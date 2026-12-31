@@ -257,6 +257,69 @@ AUSTRALIA_POS = {
 }
 
 
+# Graphe de coloration des 13 regions metropolitaines francaises : l'exemple
+# de remplacement de la carte d'Australie d'AIMA (tranche #30636, option (c)
+# du 23/12).
+#
+# Source des frontieres : ADMIN-EXPRESS COG CARTO, couche `region`, Institut
+# national de l'information geographique et forestiere (IGN), licence ouverte
+# `lov2` (Licence Ouverte 2.0). La table d'adjacence ci-dessous est celle
+# portee par la section 6 de CSP-03-Advanced (cellule 49), mesuree sur les
+# contours de la couche ; elle est reprise ici comme source unique partagee
+# par les carnets de la serie.
+#
+# Nord en haut (y > 0), ouest a gauche (x < 0), comme pour AUSTRALIA_POS : sans
+# ces positions, ``nx.spring_layout`` produirait un layout force-directed qui
+# ne suit aucune geographie (#30636).
+FRANCE_REGIONS_ADJACENCY = {
+    "HDF": ["NOR", "IDF", "GES"],
+    "NOR": ["HDF", "IDF", "CVL", "PDL", "BRE"],
+    "IDF": ["HDF", "GES", "BFC", "CVL", "NOR"],
+    "GES": ["HDF", "IDF", "BFC"],
+    "BRE": ["NOR", "PDL"],
+    "PDL": ["BRE", "NOR", "CVL", "NAQ"],
+    "CVL": ["NOR", "IDF", "BFC", "ARA", "NAQ", "PDL"],
+    "BFC": ["IDF", "GES", "ARA", "CVL"],
+    "NAQ": ["PDL", "CVL", "ARA", "OCC"],
+    "ARA": ["BFC", "CVL", "NAQ", "OCC", "PACA"],
+    "OCC": ["NAQ", "ARA", "PACA"],
+    "PACA": ["ARA", "OCC"],
+    "COR": [],
+}
+
+FRANCE_REGIONS_POS = {
+    "HDF": (0.2, 2.1),    # nord (Hauts-de-France)
+    "NOR": (-1.1, 1.7),   # nord-ouest (Normandie)
+    "BRE": (-2.0, 1.1),   # extreme-ouest (Bretagne)
+    "GES": (1.3, 1.9),    # nord-est (Grand Est)
+    "IDF": (0.3, 1.2),    # centre-nord (Ile-de-France)
+    "CVL": (0.0, 0.6),    # centre (hub de contraintes, degre 6)
+    "PDL": (-1.2, 0.4),   # ouest (Pays de la Loire)
+    "BFC": (1.1, 0.8),    # est (Bourgogne-Franche-Comte)
+    "ARA": (1.2, 0.0),    # centre-est (Auvergne-Rhone-Alpes)
+    "NAQ": (-0.7, -0.7),  # sud-ouest (Nouvelle-Aquitaine)
+    "OCC": (0.7, -1.1),   # sud (Occitanie)
+    "PACA": (1.6, -0.6),  # sud-est (Provence-Alpes-Cote d'Azur)
+    "COR": (2.4, -1.7),   # ile isolee au sud-est (Corse, degre 0)
+}
+
+FRANCE_REGION_NAMES = {
+    "HDF": "Hauts-de-France",
+    "NOR": "Normandie",
+    "BRE": "Bretagne",
+    "GES": "Grand Est",
+    "IDF": "Ile-de-France",
+    "CVL": "Centre-Val de Loire",
+    "PDL": "Pays de la Loire",
+    "BFC": "Bourgogne-Franche-Comte",
+    "ARA": "Auvergne-Rhone-Alpes",
+    "NAQ": "Nouvelle-Aquitaine",
+    "OCC": "Occitanie",
+    "PACA": "Provence-Alpes-Cote d'Azur",
+    "COR": "Corse",
+}
+
+
 def draw_csp_graph(variables: list, domains: dict, constraints: list,
                    assignment: dict = None,
                    title: str = "Graphe de contraintes",

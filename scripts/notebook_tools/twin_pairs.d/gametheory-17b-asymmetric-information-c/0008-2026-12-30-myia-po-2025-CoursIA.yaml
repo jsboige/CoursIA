@@ -1,0 +1,13 @@
+date: '2026-12-30'
+by: myia-po-2025:CoursIA
+python_sha: 9268fa7736d6bcc0147a3b27d3f9a4f87f219f79
+csharp_sha: 4a125f2b9a2f244f9c2fc7907abd332bba945720
+content_python_sha: b4b82dd17d321d44d58929654cad5269de8fd20d2645add364da78b30d099733
+content_csharp_sha: 461cfbed6cb95c9df4a92a252d4bc7b1df0439de560f33dd5b19c8d00a445855
+rust_sha: ba12e9ef334275a3f6bb56d9a9110810ee75631e
+content_rust_sha: f49978c7ff6ee4136020525781b88a4e7b1e2fd0103bfa0b219365af914d5720
+reason: Lien du lake compagnon corrige dans le carnet C# (asymmetric_information_lean/
+  -> ../asymmetric_information_lean/), alignement sur les jumeaux Python et Rust qui
+  portaient deja la cible correcte ; markdown seul, aucune cellule de code, sortie
+  ni execution_count touchee. Attestation refaite apres le commit de contenu (#8957).
+audit_kind: manual

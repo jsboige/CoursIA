@@ -841,12 +841,12 @@
       "target": "scripts/novelty_probe.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-46-Conjecture-De-Vaught-Python.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/VERIF-10-Conjecture-De-Vaught-Python.ipynb",
       "surface": "notebook",
       "target": "scripts/check.sh"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-46-Conjecture-De-Vaught-Python.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/VERIF-10-Conjecture-De-Vaught-Python.ipynb",
       "surface": "notebook",
       "target": "scripts/check.sh"
     },

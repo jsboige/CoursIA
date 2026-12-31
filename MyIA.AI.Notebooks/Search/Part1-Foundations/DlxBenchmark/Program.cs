@@ -267,9 +267,10 @@ namespace DlxBenchmark
         private static double Median(List<double> samples)
         {
             if (samples.Count == 0) return 0.0;
-            int mid = samples.Count / 2;
-            if (samples.Count % 2 == 1) return samples[mid];
-            return (samples[mid - 1] + samples[mid]) / 2.0;
+            var sorted = samples.OrderBy(x => x).ToList();
+            int mid = sorted.Count / 2;
+            if (sorted.Count % 2 == 1) return sorted[mid];
+            return (sorted[mid - 1] + sorted[mid]) / 2.0;
         }
     }
 }

@@ -23,7 +23,7 @@ Trois visages, trois statuts épistémiques distincts, et c'est le sujet du carn
 
 **Organes** : `ict.life` porté inline (BCL seule, aucun NuGet). **Notebook pédagogique** : des exercices jalonnent le texte.
 
-**Navigation** : [Index](README.md) | Suivant dans la série : [ICT-02 — Trajectoires de $\Phi$](ICT-02-PhiTrajectories-CSharp.ipynb) | Matériau phase-zero : [ICT-Life](ICT-Life-SubstratCertifie-Python.ipynb) | Pour aller plus loin, jamais prérequis — la série reviendra au Jeu de la Vie quand elle aura ses instruments : [ICT-32](ICT-32-StratificationCausaleLife-Python.ipynb) après ICT-04 (émergence causale), [ICT-31](ICT-31-ContrasteTroisSubstrats-Python.ipynb) après ICT-08/09 (contraste des substrats), [ICT-33](ICT-33-SoupCollisions-Python.ipynb) (batterie de collisions et soupes)
+**Navigation** : [Index](README.md) | Suivant dans la série : [ICT-02 — Trajectoires de $\Phi$](ICT-02-PhiTrajectories-CSharp.ipynb) | Matériau phase-zero : [ICT-Life](ICT-01b-Life-SubstratCertifie-Python.ipynb) | Pour aller plus loin, jamais prérequis — la série reviendra au Jeu de la Vie quand elle aura ses instruments : [ICT-32](ICT-32-StratificationCausaleLife-Python.ipynb) après ICT-04 (émergence causale), [ICT-31](ICT-31-ContrasteTroisSubstrats-Python.ipynb) après ICT-08/09 (contraste des substrats), [ICT-33](ICT-33-SoupCollisions-Python.ipynb) (batterie de collisions et soupes)
 
 **Jumeau Python** → [ICT-01-UniverselFragile-Python](ICT-01-UniverselFragile-Python.ipynb) — le carnet d'origine, en Python.",,,,,,,,7a8197bb8e50642b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-001,markdown,fr,0c5285cc1505b6e4,> **Statut épistémique** — **Sans verdict à ce jour** : la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne pas encore ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,0c5285cc1505b6e4,,,,,,,,,,,,,,,
@@ -928,7 +928,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-024,m
 
 **Organes** : `ict.life` porté inline (BCL seule) ; `scripts/lean/count_code_sorry.py` (sentinelle de localisation de la racine du dépôt, non importé) — **Notebook pédagogique** : des exercices jalonnent le texte.
 
-**Navigation** : [Index](README.md) | Suivant : [ICT-02 — Trajectoires de $\Phi$](ICT-02-PhiTrajectories-CSharp.ipynb) | Matériau phase-zero : [ICT-Life](ICT-Life-SubstratCertifie-Python.ipynb) | Pour aller plus loin, jamais prérequis : [ICT-32](ICT-32-StratificationCausaleLife-Python.ipynb) après ICT-04 (émergence causale) · [ICT-31](ICT-31-ContrasteTroisSubstrats-Python.ipynb) après ICT-08/09 (contraste des substrats) · [ICT-33](ICT-33-SoupCollisions-Python.ipynb) (batterie de collisions et soupes) | [jumeau Python](ICT-01-UniverselFragile-Python.ipynb)
+**Navigation** : [Index](README.md) | Suivant : [ICT-02 — Trajectoires de $\Phi$](ICT-02-PhiTrajectories-CSharp.ipynb) | Matériau phase-zero : [ICT-Life](ICT-01b-Life-SubstratCertifie-Python.ipynb) | Pour aller plus loin, jamais prérequis : [ICT-32](ICT-32-StratificationCausaleLife-Python.ipynb) après ICT-04 (émergence causale) · [ICT-31](ICT-31-ContrasteTroisSubstrats-Python.ipynb) après ICT-08/09 (contraste des substrats) · [ICT-33](ICT-33-SoupCollisions-Python.ipynb) (batterie de collisions et soupes) | [jumeau Python](ICT-01-UniverselFragile-Python.ipynb)
 
 > Carnet issu de l'EPIC #26534.",,,,,,,,4c413afb98f1b1d5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,700a1939,markdown,fr,5090b03259227133,"# ICT-01 — Universel, fragile : le substrat témoin au palier 0
@@ -955,7 +955,7 @@ Trois visages, trois statuts épistémiques distincts, et c'est le sujet du carn
 
 **Modules** : `ict/life.py`, `scripts/lean/count_code_sorry.py`. **Notebook pédagogique** : des exercices jalonnent le texte.
 
-**Navigation** : [Index](README.md) | Suivant dans la série : [ICT-02 — Trajectoires de $\Phi$](ICT-02-PhiTrajectories-Python.ipynb) | Matériau phase-zero : [ICT-Life](ICT-Life-SubstratCertifie-Python.ipynb) | Pour aller plus loin, jamais prérequis — la série reviendra au Jeu de la Vie quand elle aura ses instruments : [ICT-32](ICT-32-StratificationCausaleLife-Python.ipynb) après ICT-04 (émergence causale), [ICT-31](ICT-31-ContrasteTroisSubstrats-Python.ipynb) après ICT-08/09 (contraste des substrats), [ICT-33](ICT-33-SoupCollisions-Python.ipynb) (batterie de collisions et soupes)
+**Navigation** : [Index](README.md) | Suivant dans la série : [ICT-02 — Trajectoires de $\Phi$](ICT-02-PhiTrajectories-Python.ipynb) | Matériau phase-zero : [ICT-Life](ICT-01b-Life-SubstratCertifie-Python.ipynb) | Pour aller plus loin, jamais prérequis — la série reviendra au Jeu de la Vie quand elle aura ses instruments : [ICT-32](ICT-32-StratificationCausaleLife-Python.ipynb) après ICT-04 (émergence causale), [ICT-31](ICT-31-ContrasteTroisSubstrats-Python.ipynb) après ICT-08/09 (contraste des substrats), [ICT-33](ICT-33-SoupCollisions-Python.ipynb) (batterie de collisions et soupes)
 
 **Jumeau C#** → [ICT-01-UniverselFragile-CSharp](ICT-01-UniverselFragile-CSharp.ipynb) — le même carnet, porté en C#.",,,,,,,,5090b03259227133,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,66d749a9,markdown,fr,0c5285cc1505b6e4,> **Statut épistémique** — **Sans verdict à ce jour** : la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne pas encore ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,0c5285cc1505b6e4,,,,,,,,,,,,,,,
@@ -1267,7 +1267,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,2184404f,m
 
 **Modules** : `ict/life.py`, `scripts/lean/count_code_sorry.py` — **Notebook pédagogique** : des exercices jalonnent le texte.
 
-**Navigation** : [Index](README.md) | Suivant : [ICT-02 — Trajectoires de $\Phi$](ICT-02-PhiTrajectories-Python.ipynb) | Matériau phase-zero : [ICT-Life](ICT-Life-SubstratCertifie-Python.ipynb) | Pour aller plus loin, jamais prérequis : [ICT-32](ICT-32-StratificationCausaleLife-Python.ipynb) après ICT-04 (émergence causale) · [ICT-31](ICT-31-ContrasteTroisSubstrats-Python.ipynb) après ICT-08/09 (contraste des substrats) · [ICT-33](ICT-33-SoupCollisions-Python.ipynb) (batterie de collisions et soupes) | [jumeau C#](ICT-01-UniverselFragile-CSharp.ipynb)",,,,,,,,244e9860af4544bd,,,,,,,,,,,,,,,
+**Navigation** : [Index](README.md) | Suivant : [ICT-02 — Trajectoires de $\Phi$](ICT-02-PhiTrajectories-Python.ipynb) | Matériau phase-zero : [ICT-Life](ICT-01b-Life-SubstratCertifie-Python.ipynb) | Pour aller plus loin, jamais prérequis : [ICT-32](ICT-32-StratificationCausaleLife-Python.ipynb) après ICT-04 (émergence causale) · [ICT-31](ICT-31-ContrasteTroisSubstrats-Python.ipynb) après ICT-08/09 (contraste des substrats) · [ICT-33](ICT-33-SoupCollisions-Python.ipynb) (batterie de collisions et soupes) | [jumeau C#](ICT-01-UniverselFragile-CSharp.ipynb)",,,,,,,,244e9860af4544bd,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-02-PhiTrajectories-CSharp.ipynb,cell-000,markdown,fr,39ce8ac54e9a4596,"# ICT-02 — Trajectoires de $\Phi$
 
 **Série ICT** | Précédent : [ICT-46-Strate7-FreeCoordinates](./ICT-46-Strate7-FreeCoordinates-Python.ipynb) | Suivant : [ICT-05-AttractorLandscapesEWS](./ICT-05-AttractorLandscapesEWS-Python.ipynb) | [↑ Série ICT](README.md) | [Version Python](./ICT-02-PhiTrajectories-Python.ipynb)
@@ -3568,7 +3568,7 @@ trajectoires, les bassins et les gates sont identiques. Seules la sixième déci
 des deux plateaux affichés en section 5, et la légende de la figure 1, diffèrent
 d'une unité du dernier chiffre affiché.
 ",,,,,,,,12393e6bf886207e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-02-PhiTrajectories-CSharp.ipynb,cell-029,markdown,fr,1d0f7e3384d83183,"## Pour aller plus loin
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-02-PhiTrajectories-CSharp.ipynb,cell-029,markdown,fr,49e788ba7ba96a80,"## Pour aller plus loin
 
 - **[ICT-03 — Tri auto-organisé](ICT-03-SelfSortingMorphogenesis-Python.ipynb) et [ICT-03b — Robustesse et gratification différée](ICT-03b-RobustnessDelayedGratification-Python.ipynb)** : quand le système est trop grand pour l'IIT exacte, un toy-model de tri auto-organisé porte des trajectoires riches — mêmes questions de robustesse et de réparation, sans PyPhi.
 - **[ICT-04 — Émergence causale](ICT-04-CausalEmergence-Python.ipynb) et [ICT-04b — Du tri à la TPM](ICT-04b-SortingToTPM-CausalEmergence-Python.ipynb)** : la voie macro — le coarse-graining qui rend $\Phi$ calculable à plus grande échelle, et le pont qui ramène le toy-model vers une TPM mesurable.
@@ -3585,16 +3585,16 @@ parité, mêmes conventions d'affichage) :
 - [ICT-28 — Adoption collective et seuil de performativité](ICT-28-CollectiveAdoption-CSharp.ipynb)
 - [ICT-29 — Inoculation d'un concept](ICT-29-ConceptInoculation-CSharp.ipynb)
 - [ICT-30 — Invention inhibée](ICT-30-InhibitedInvention-CSharp.ipynb)
-- [ICT — Annexe : la contextualité du zoo de proxys est un CSP](ICT-Annexe-ProxyContextuality-CSharp.ipynb)
+- [ICT — Annexe : la contextualité du zoo de proxys est un CSP](ICT-11-Capstone-PhiFK/ICT-Annexe-ProxyContextuality-CSharp.ipynb)
 - [Argumentation strate 6 — Acceptabilité QBF](ICT-Argumentation-QBFAcceptance-CSharp.ipynb)
 - [ICT — Substrat argumentation : maintenance de la vérité (JTMS, ATMS)](ICT-Argumentation-TruthMaintenance-CSharp.ipynb)
-- [ICT-Greffe2 — Élargir son espace atteignable](ICT-Greffe2-EspaceAtteignable-CSharp.ipynb)
+- [ICT-30b — Élargir son espace atteignable](ICT-30b-EspaceAtteignable-CSharp.ipynb)
 - [ICT-Greffe5 — Attribution causale de l'intervention sur l'espace atteignable](ICT-Greffe5-AttributionCausale-CSharp.ipynb)
 
 ***
 
 > Jumeau C# de [ICT-02-PhiTrajectories-Python](ICT-02-PhiTrajectories-Python.ipynb), issu de l'issue #30321.
-",,,,,,,,1d0f7e3384d83183,,,,,,,,,,,,,,,
+",,,,,,,,49e788ba7ba96a80,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-02-PhiTrajectories-Python.ipynb,f7ec05c8,markdown,fr,3db725b78887b29b,"# ICT-02 — Trajectoires de $\Phi$
 
 **Série ICT** | Précédent : [ICT-46-Strate7-FreeCoordinates](./ICT-46-Strate7-FreeCoordinates-Python.ipynb) | Suivant : [ICT-05-AttractorLandscapesEWS](./ICT-05-AttractorLandscapesEWS-Python.ipynb) | [↑ Série ICT](README.md) | [Version C#](ICT-02-PhiTrajectories-CSharp.ipynb)
@@ -40499,7 +40499,7 @@ La chaîne étudiée est : information → quotients / fibres → transports →
 
 Les expériences comparent un recollement sain et un recollement cassé. Le témoin doit payer : un signal de défaut sans cycle exploitable ne suffit pas. La variante -b détermine si le résultat dépend du choix de marge. Le notebook conduit ainsi du recouvrement imposé par le substrat à une vérification empirique de compatibilité et à une tentative falsifiable de détecter son défaut.
 
-**Prérequis.** [ICT-Life-SubstratCertifie-Python](../ICT-Life-SubstratCertifie-Python.ipynb) (certificat B3/S23 et pont Lean `hashlife_correct`), [ICT-31-ContrasteTroisSubstrats-Python](../ICT-31-ContrasteTroisSubstrats-Python.ipynb), bases C#. Dépendances externes : ScottPlot.
+**Prérequis.** [ICT-Life-SubstratCertifie-Python](../ICT-01b-Life-SubstratCertifie-Python.ipynb) (certificat B3/S23 et pont Lean `hashlife_correct`), [ICT-31-ContrasteTroisSubstrats-Python](../ICT-31-ContrasteTroisSubstrats-Python.ipynb), bases C#. Dépendances externes : ScottPlot.
 
 **Durée estimée.** Environ 1 h.
 
@@ -40518,7 +40518,7 @@ Hashlife nous offre le contre-exemple canonique. L'algorithme de Gosper decoupe 
 - **Transport** : quand la memo reutilise une valeur calculee ailleurs, la valeur *voyage* le long de la fibre.
 - **Condition de compatibilite** : deux macrocells voisines se chevauchent sur une bande frontiere ; la regle de Life (voisinage de Moore, rayon 1) fait que l'avenir d'une cellule de bord depend de cette bande. Une cle qui l'oublie recolle deux sections incompatibles.
 
-Le pont Lean ([ICT-Life, §5](../ICT-Life-SubstratCertifie-Python.ipynb)) certifie le cas general : `hashlife_correct` dans `conway_lean/Conway/Life/HashlifeCorrectness.lean` prouve que l'evaluation Hashlife et la simulation naive produisent **le meme film**. Ce notebook rend cette compatibilite **mesurable sur instances** — puis la casse exprès, pour voir si le defaut se convertit en temoin exploitable.",,,,,,,,9c726c37b28da7e3,,,,,,,,,,,,,,,
+Le pont Lean ([ICT-Life, §5](../ICT-01b-Life-SubstratCertifie-Python.ipynb)) certifie le cas general : `hashlife_correct` dans `conway_lean/Conway/Life/HashlifeCorrectness.lean` prouve que l'evaluation Hashlife et la simulation naive produisent **le meme film**. Ce notebook rend cette compatibilite **mesurable sur instances** — puis la casse exprès, pour voir si le defaut se convertit en temoin exploitable.",,,,,,,,9c726c37b28da7e3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15k-RecollementMacroCells-CSharp.ipynb,cell-004,code,fr,f90e49b24faa94fb,"using System;
 using System.Globalization;
 using System.Collections.Generic;
@@ -40621,7 +40621,7 @@ Console.WriteLine($""  bloc 2x2: periode            = {periode(bloc)}      (atte
 Console.WriteLine($""  glider  : pas / case diag.   = {pas_diagonal(glider)}      (attendu 4 -> c/4)"");",,,,,,,,f90e49b24faa94fb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15k-RecollementMacroCells-CSharp.ipynb,cell-005,markdown,fr,5dfa49f423eb799b,"### Lecture — le moteur herite du certificat
 
-`blinker` p=2, `bloc` p=1, `glider` 4 pas par case diagonale (vitesse c/4) : le moteur reproduit les constantes canoniques du substrat certifie [ICT-Life-SubstratCertifie-Python](../ICT-Life-SubstratCertifie-Python.ipynb), lui-meme adosse au theoreme `hashlife_correct` prouve dans `conway_lean` (ICT-Life §5). Toute divergence mesuree dans la suite sera donc attributable au **recollement**, pas au moteur.",,,,,,,,5dfa49f423eb799b,,,,,,,,,,,,,,,
+`blinker` p=2, `bloc` p=1, `glider` 4 pas par case diagonale (vitesse c/4) : le moteur reproduit les constantes canoniques du substrat certifie [ICT-Life-SubstratCertifie-Python](../ICT-01b-Life-SubstratCertifie-Python.ipynb), lui-meme adosse au theoreme `hashlife_correct` prouve dans `conway_lean` (ICT-Life §5). Toute divergence mesuree dans la suite sera donc attributable au **recollement**, pas au moteur.",,,,,,,,5dfa49f423eb799b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15k-RecollementMacroCells-CSharp.ipynb,cell-006,markdown,fr,289e791340c238af,"## 2. Le cadre macrocell : patch, cle canonique, memo
 
 Le vocabulaire du §1 devient trois fonctions :
@@ -41218,11 +41218,11 @@ Ce que le strand 15b-15i n'avait pas — et que ce notebook pose :
 
 - Chantier de recollement : issue #12206; constat antérieur de trivialité : issue #7744; série ICT : issue #4588.
 - R. W. Gosper, *Hash Life*, mémo, 1984.
-- Prérequis et navigation : [ICT-Life-SubstratCertifie-Python](../ICT-Life-SubstratCertifie-Python.ipynb), [ICT-31-ContrasteTroisSubstrats-Python](../ICT-31-ContrasteTroisSubstrats-Python.ipynb), `conway_lean/Conway/Life/HashlifeCorrectness.lean`.
+- Prérequis et navigation : [ICT-Life-SubstratCertifie-Python](../ICT-01b-Life-SubstratCertifie-Python.ipynb), [ICT-31-ContrasteTroisSubstrats-Python](../ICT-31-ContrasteTroisSubstrats-Python.ipynb), `conway_lean/Conway/Life/HashlifeCorrectness.lean`.
 - **Jumeau Python** → [ICT-15k-RecollementMacroCells-Python](ICT-15k-RecollementMacroCells-Python.ipynb) — le carnet d'origine, en Python.",,,,,,,,e968d96c73054650,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15k-RecollementMacroCells-CSharp.ipynb,cell-036,markdown,fr,67def240fcd959a2,"## Pour aller plus loin
 
-- Le substrat certifié et le Hashlife formel : [ICT-Life — SubstratCertifié](../ICT-Life-SubstratCertifie-Python.ipynb), et `conway_lean/Conway/Life/HashlifeCorrectness.lean` pour la version preuve.
+- Le substrat certifié et le Hashlife formel : [ICT-Life — SubstratCertifié](../ICT-01b-Life-SubstratCertifie-Python.ipynb), et `conway_lean/Conway/Life/HashlifeCorrectness.lean` pour la version preuve.
 - Le contraste trois substrats : [ICT-31](../ICT-31-ContrasteTroisSubstrats-Python.ipynb).
 - Le volet 2 de #12206 (banc de recollement de lectures hétérogènes) et le volet 3 (`Descent.lean`) restent à brancher — voir la section Limites honnêtes ci-dessus.
 - Revenir au [cadrage de la série](../ICT-0-Framing.md).",,,,,,,,67def240fcd959a2,,,,,,,,,,,,,,,
@@ -41246,7 +41246,7 @@ La chaîne étudiée est : information → quotients / fibres → transports →
 
 Les expériences comparent un recollement sain et un recollement cassé. Le témoin doit payer : un signal de défaut sans cycle exploitable ne suffit pas. La variante -b détermine si le résultat dépend du choix de marge. Le notebook conduit ainsi du recouvrement imposé par le substrat à une vérification empirique de compatibilité et à une tentative falsifiable de détecter son défaut.
 
-**Prérequis.** [ICT-Life-SubstratCertifie-Python](../ICT-Life-SubstratCertifie-Python.ipynb) (certificat B3/S23 et pont Lean `hashlife_correct`), [ICT-31-ContrasteTroisSubstrats-Python](../ICT-31-ContrasteTroisSubstrats-Python.ipynb), bases NumPy. Dépendances externes : `numpy` et `matplotlib`.
+**Prérequis.** [ICT-Life-SubstratCertifie-Python](../ICT-01b-Life-SubstratCertifie-Python.ipynb) (certificat B3/S23 et pont Lean `hashlife_correct`), [ICT-31-ContrasteTroisSubstrats-Python](../ICT-31-ContrasteTroisSubstrats-Python.ipynb), bases NumPy. Dépendances externes : `numpy` et `matplotlib`.
 
 **Durée estimée.** Environ 1 h.
 
@@ -41267,7 +41267,7 @@ Hashlife nous offre le contre-exemple canonique. L'algorithme de Gosper decoupe 
 - **Transport** : quand la memo reutilise une valeur calculee ailleurs, la valeur *voyage* le long de la fibre.
 - **Condition de compatibilite** : deux macrocells voisines se chevauchent sur une bande frontiere ; la regle de Life (voisinage de Moore, rayon 1) fait que l'avenir d'une cellule de bord depend de cette bande. Une cle qui l'oublie recolle deux sections incompatibles.
 
-Le pont Lean ([ICT-Life, §5](../ICT-Life-SubstratCertifie-Python.ipynb)) certifie le cas general : `hashlife_correct` dans `conway_lean/Conway/Life/HashlifeCorrectness.lean` prouve que l'evaluation Hashlife et la simulation naive produisent **le meme film**. Ce notebook rend cette compatibilite **mesurable sur instances** — puis la casse exprès, pour voir si le defaut se convertit en temoin exploitable.
+Le pont Lean ([ICT-Life, §5](../ICT-01b-Life-SubstratCertifie-Python.ipynb)) certifie le cas general : `hashlife_correct` dans `conway_lean/Conway/Life/HashlifeCorrectness.lean` prouve que l'evaluation Hashlife et la simulation naive produisent **le meme film**. Ce notebook rend cette compatibilite **mesurable sur instances** — puis la casse exprès, pour voir si le defaut se convertit en temoin exploitable.
 ",,,,,,,,9c726c37b28da7e3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15k-RecollementMacroCells-Python.ipynb,calib,code,fr,cc4c6b7656395780,"import numpy as np
 
@@ -41326,7 +41326,7 @@ print(f""  glider  : pas / case diag.   = {pas_diagonal(glider)}      (attendu 4
 ",,,,,,,,cc4c6b7656395780,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15k-RecollementMacroCells-Python.ipynb,calib_lect,markdown,fr,5dfa49f423eb799b,"### Lecture — le moteur herite du certificat
 
-`blinker` p=2, `bloc` p=1, `glider` 4 pas par case diagonale (vitesse c/4) : le moteur reproduit les constantes canoniques du substrat certifie [ICT-Life-SubstratCertifie-Python](../ICT-Life-SubstratCertifie-Python.ipynb), lui-meme adosse au theoreme `hashlife_correct` prouve dans `conway_lean` (ICT-Life §5). Toute divergence mesuree dans la suite sera donc attributable au **recollement**, pas au moteur.
+`blinker` p=2, `bloc` p=1, `glider` 4 pas par case diagonale (vitesse c/4) : le moteur reproduit les constantes canoniques du substrat certifie [ICT-Life-SubstratCertifie-Python](../ICT-01b-Life-SubstratCertifie-Python.ipynb), lui-meme adosse au theoreme `hashlife_correct` prouve dans `conway_lean` (ICT-Life §5). Toute divergence mesuree dans la suite sera donc attributable au **recollement**, pas au moteur.
 ",,,,,,,,5dfa49f423eb799b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15k-RecollementMacroCells-Python.ipynb,s2,markdown,fr,289e791340c238af,"## 2. Le cadre macrocell : patch, cle canonique, memo
 
@@ -41807,11 +41807,11 @@ Ce que le strand 15b-15i n'avait pas — et que ce notebook pose :
 
 - Chantier de recollement : issue #12206; constat antérieur de trivialité : issue #7744; série ICT : issue #4588.
 - R. W. Gosper, *Hash Life*, mémo, 1984.
-- Prérequis et navigation : [ICT-Life-SubstratCertifie-Python](../ICT-Life-SubstratCertifie-Python.ipynb), [ICT-31-ContrasteTroisSubstrats-Python](../ICT-31-ContrasteTroisSubstrats-Python.ipynb), `conway_lean/Conway/Life/HashlifeCorrectness.lean`.
+- Prérequis et navigation : [ICT-Life-SubstratCertifie-Python](../ICT-01b-Life-SubstratCertifie-Python.ipynb), [ICT-31-ContrasteTroisSubstrats-Python](../ICT-31-ContrasteTroisSubstrats-Python.ipynb), `conway_lean/Conway/Life/HashlifeCorrectness.lean`.
 - **Jumeau C#** → [ICT-15k-RecollementMacroCells-CSharp](ICT-15k-RecollementMacroCells-CSharp.ipynb) — le même carnet, porté en C#.",,,,,,,,35382366986e6c3a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15k-RecollementMacroCells-Python.ipynb,24beb0b3,markdown,fr,67def240fcd959a2,"## Pour aller plus loin
 
-- Le substrat certifié et le Hashlife formel : [ICT-Life — SubstratCertifié](../ICT-Life-SubstratCertifie-Python.ipynb), et `conway_lean/Conway/Life/HashlifeCorrectness.lean` pour la version preuve.
+- Le substrat certifié et le Hashlife formel : [ICT-Life — SubstratCertifié](../ICT-01b-Life-SubstratCertifie-Python.ipynb), et `conway_lean/Conway/Life/HashlifeCorrectness.lean` pour la version preuve.
 - Le contraste trois substrats : [ICT-31](../ICT-31-ContrasteTroisSubstrats-Python.ipynb).
 - Le volet 2 de #12206 (banc de recollement de lectures hétérogènes) et le volet 3 (`Descent.lean`) restent à brancher — voir la section Limites honnêtes ci-dessus.
 - Revenir au [cadrage de la série](../ICT-0-Framing.md).",,,,,,,,67def240fcd959a2,,,,,,,,,,,,,,,
@@ -55453,9 +55453,9 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-29-ConceptInoculation-Python.ipynb,cfecae0b
 - **[ICT-30 — Invention inhibée](ICT-30-InhibitedInvention-Python.ipynb)** : l'expérience E — le revers inhibiteur du même mécanisme d'invention.
 - **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.
 ",,,,,,,,6442e2ac24d40bc4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30-InhibitedInvention-CSharp.ipynb,a089d07d,markdown,fr,6e28e337eed49b9e,"# ICT-30 — Invention inhibée (expérience E, strate 7) — jumeau C#
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30-InhibitedInvention-CSharp.ipynb,a089d07d,markdown,fr,947b69cdf5b20679,"# ICT-30 — Invention inhibée (expérience E, strate 7) — jumeau C#
 
-**Navigation** : [Index](README.md) | [ICT-Greffe2 >>](ICT-Greffe2-EspaceAtteignable-CSharp.ipynb) | [Version Python](ICT-30-InhibitedInvention-Python.ipynb)
+**Navigation** : [Index](README.md) | [ICT-30b >>](ICT-30b-EspaceAtteignable-CSharp.ipynb) | [Version Python](ICT-30-InhibitedInvention-Python.ipynb)
 
 *Jumeau du carnet [ICT-30-InhibitedInvention-Python](ICT-30-InhibitedInvention-Python.ipynb) : même expérience, même banc, porté sur le noyau `.net-csharp`, **BCL seule** (aucun paquet à installer, aucun accès GPU).*
 
@@ -55467,8 +55467,8 @@ C'est le pont vers la strate C2 (#7741, l'animat inhibé de **Henri Laborit**) :
 
 **Le couplage opposé à B.** En B, un échec de coordination *déclenche* l'invention d'un nouveau signal. En E, chaque échec **accumule** un niveau d'inhibition qui **supprime** la probabilité d'inventer : plus l'agent échoue, *moins* il invente — alors même que l'invention est sa seule issue.
 
-**Ce que le jumeau change, et ce qu'il ne change pas.** Le moteur est porté à l'identique (Roth-Erev + invention, porte d'inhibition à deux niveaux). Un seul ingrédient diffère : le générateur pseudo-aléatoire — `numpy` PCG64 côté Python, `xorshift64*` seedé côté C#. Les trajectoires ne sont donc **pas** bit-identiques, et les *verdicts* se comparent **qualitativement**. Deux écarts sont assumés et mesurés plus bas : le banc échantillonne **10 graines** au lieu de 3 (le résultat est trimodal par graine, voir §3), et les figures matplotlib deviennent des **tableaux texte**.
-",,,,,,,,6e28e337eed49b9e,,,,,,,,,,,,,,,
+**Ce que le jumeau change, et ce qu'il ne change pas.** Le moteur est porté à l'identique (Roth-Erev + invention, porte d'inhibition à deux niveaux). Un seul ingrédient diffère : le générateur pseudo-aléatoire — `numpy` PCG64 côté Python, `xorshift64*` seedé côté C#. Les trajectoires ne sont donc **pas** bit-identiques, et les *verdicts* se comparent **qualitativement**. Les 3 graines de la source (0, 1, 2) sont rejouées **en tête** de chaque échantillon, qui en ajoute 7 (10 graines au total, voir §3) : le protocole source à 3 graines se lit dans les 3 premiers tirages, imprimés et assertés à part dans chaque banc. Les figures matplotlib de la source sont restituées en **figures SVG** (`Formatter.Register<PlotSvg>`), mêmes panneaux, mêmes positions, mêmes couleurs nommées.
+",,,,,,,,947b69cdf5b20679,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30-InhibitedInvention-CSharp.ipynb,2c97c3f2,markdown,fr,ffe82a73cc80ebd6,"> **Statut épistémique** — **soutenu dans le protocole courant** : l'agent qui **peut** inventer mais **inhibe** cette extension exhibe une dette mesurable. Portée et détail dans la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md).
 ",,,,,,,,ffe82a73cc80ebd6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30-InhibitedInvention-CSharp.ipynb,e6f53426,markdown,fr,f854eef888b98c5e,"## Le moteur, porté
@@ -56251,11 +56251,11 @@ un *méta-leçon* sur la conception d'agents adaptatifs : la marge entre
 
 **Vers la suite.** Le prochain notebook de la série ICT introduit la **strate
 8** avec l'animat inhibé, en s'inspirant directement de Laborit 1979.",,,,,,,,06435928b8907ab0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30-InhibitedInvention-CSharp.ipynb,6aba8f62,markdown,fr,d24f6fe4ac668285,"## Pour aller plus loin
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30-InhibitedInvention-CSharp.ipynb,6aba8f62,markdown,fr,d9363737b83c832c,"## Pour aller plus loin
 
-- **[ICT-Greffe2 — L'espace atteignable](ICT-Greffe2-EspaceAtteignable-Python.ipynb)** : le quadruplet $(A, F, r, \pi)$ rend « élargir son espace » testable — la greffe des deux bras sur le banc de la strate 7.
+- **[ICT-30b — L'espace atteignable](ICT-30b-EspaceAtteignable-Python.ipynb)** : le quadruplet $(A, F, r, \pi)$ rend « élargir son espace » testable — la greffe des deux bras sur le banc de la strate 7.
 - **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.
-- **Registre des paires** : la fiche `scripts/notebook_tools/twin_pairs.d/ict-30-inhibited-invention.yaml` déclare ce jumeau (`parity_level: semantic`), ses écarts connus et l'attestation d'exécution.",,,,,,,,d24f6fe4ac668285,,,,,,,,,,,,,,,
+- **Registre des paires** : la fiche `scripts/notebook_tools/twin_pairs.d/ict-30-inhibited-invention.yaml` déclare ce jumeau (`parity_level: semantic`), ses écarts connus et l'attestation d'exécution.",,,,,,,,d9363737b83c832c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30-InhibitedInvention-Python.ipynb,f2278edc,markdown,fr,c5cef9bf2a1e8c6d,"# ICT-30 — Invention inhibée (expérience E, strate 7)
 
 **Navigation** : [Index](README.md) | [Jumeau C#](ICT-30-InhibitedInvention-CSharp.ipynb)
@@ -56737,20 +56737,20 @@ un *meta-leçon* sur la conception d'agents adaptatifs : la marge entre
 
 **Vers la suite.** Le prochain notebook de la série ICT introduit la **strates
 8** avec l'animat inhibé, en s'inspirant directement de Laborit 1979.",,,,,,,,9edce7b88d4234e9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30-InhibitedInvention-Python.ipynb,f91691bb,markdown,fr,1cd78e20f7d20b43,"## Pour aller plus loin
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30-InhibitedInvention-Python.ipynb,f91691bb,markdown,fr,79558bed87d01927,"## Pour aller plus loin
 
-- **[ICT-Greffe2 — L'espace atteignable](ICT-Greffe2-EspaceAtteignable-Python.ipynb)** : le quadruplet $(A, F, r, \pi)$ rend « élargir son espace » testable — la greffe des deux bras sur le banc de la strate 7.
+- **[ICT-30b — L'espace atteignable](ICT-30b-EspaceAtteignable-Python.ipynb)** : le quadruplet $(A, F, r, \pi)$ rend « élargir son espace » testable — la greffe des deux bras sur le banc de la strate 7.
 - **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.
-",,,,,,,,1cd78e20f7d20b43,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-31-ContrasteTroisSubstrats-Python.ipynb,ict31-00,markdown,fr,e651886d62ec8bc2,"[← ICT-Life — SubstratCertifie](ICT-Life-SubstratCertifie-Python.ipynb) | [↑ ICT-Series](README.md)
+",,,,,,,,79558bed87d01927,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-31-ContrasteTroisSubstrats-Python.ipynb,ict31-00,markdown,fr,e651886d62ec8bc2,"[← ICT-Life — SubstratCertifie](ICT-01b-Life-SubstratCertifie-Python.ipynb) | [↑ ICT-Series](README.md)
 
 # ICT-31 — Le contraste **mesuré** à trois substrats : bistable, Gray-Scott, Jeu de la Vie
 
-**Série ICT** | Précédent : [ICT-Life-SubstratCertifie](./ICT-Life-SubstratCertifie-Python.ipynb) | Suivant : [ICT-32-StratificationCausaleLife](./ICT-32-StratificationCausaleLife-Python.ipynb) | [↑ Série ICT](README.md)
+**Série ICT** | Précédent : [ICT-Life-SubstratCertifie](./ICT-01b-Life-SubstratCertifie-Python.ipynb) | Suivant : [ICT-32-StratificationCausaleLife](./ICT-32-StratificationCausaleLife-Python.ipynb) | [↑ Série ICT](README.md)
 
 > **Série ICT** (Integrated Causal Trajectories) — comparer le Jeu de la Vie, le substrat bistable S2 et Gray-Scott S5 avec la même batterie de mesures permet de rechercher ce qui distingue leurs dynamiques.
 
-[ICT-Life-SubstratCertifie-Python](ICT-Life-SubstratCertifie-Python.ipynb) a livré le **certificat de calibration** du substrat Jeu de la Vie, puis a **tabulé** le contraste des trois substrats (table de la section 4). Ce notebook fait la step suivante : il **mesure** ce contraste — les trois substrats passent par les **mêmes protocoles**, avec les mêmes fonctions du package `ict`, et les nombres parlent d'eux-mêmes.
+[ICT-Life-SubstratCertifie-Python](ICT-01b-Life-SubstratCertifie-Python.ipynb) a livré le **certificat de calibration** du substrat Jeu de la Vie, puis a **tabulé** le contraste des trois substrats (table de la section 4). Ce notebook fait la step suivante : il **mesure** ce contraste — les trois substrats passent par les **mêmes protocoles**, avec les mêmes fonctions du package `ict`, et les nombres parlent d'eux-mêmes.
 
 Les trois substrats (tous déjà outillés par la série — ICT-8 pour le bistable, ICT-9 pour Gray-Scott, ICT-Life pour GOL) :
 
@@ -57171,7 +57171,7 @@ Ce notebook a exécuté **le même protocole** sur les trois substrats de la bat
 2. **GOL est le seul non-réparateur** — une cellule retirée détruit le glider, sans régénération ; S5 recolle partiellement, S2 relaxe (axe R) ;
 3. **L'instrument d'enjeu `I_stake` voit S2 et S5, pas GOL** — l'invariant du glider est translationnel ; la mesure honnête de cet axe est la *déclaration* de cet aveugle (axe S).
 
-Ce que ce notebook ne fait pas : l'**émergence causale** (TPM coarse-grainée, information effective) sur ces trajectoires — le contraste fournit un point de départ pour cette étude sur les trois régimes. Les mono-substrats se creusent dans leurs notebooks respectifs : [ICT-05](ICT-05-AttractorLandscapesEWS-Python.ipynb) (paysages et early-warning du bistable), ICT-9 (morphogenèse Gray-Scott), [ICT-Life](ICT-Life-SubstratCertifie-Python.ipynb) (calibration GOL + pont Lean `hashlife_correct`).
+Ce que ce notebook ne fait pas : l'**émergence causale** (TPM coarse-grainée, information effective) sur ces trajectoires — le contraste fournit un point de départ pour cette étude sur les trois régimes. Les mono-substrats se creusent dans leurs notebooks respectifs : [ICT-05](ICT-05-AttractorLandscapesEWS-Python.ipynb) (paysages et early-warning du bistable), ICT-9 (morphogenèse Gray-Scott), [ICT-Life](ICT-01b-Life-SubstratCertifie-Python.ipynb) (calibration GOL + pont Lean `hashlife_correct`).
 
 *Suite naturelle : un instrument d'enjeu translationnel (distance entre distributions de formes), et le croisement de cette table avec l'information effective des trajectoires certifiées.*",,,,,,,,0696751a5c6b504a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-31-ContrasteTroisSubstrats-Python.ipynb,fin00000,markdown,fr,ecba73c0a3042f4e,"## À retenir
@@ -57207,7 +57207,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-32-StratificationCausaleLife-CSharp.ipynb,c
 
 **Série ICT** | Précédent : [ICT-31-ContrasteTroisSubstrats](./ICT-31-ContrasteTroisSubstrats-Python.ipynb) | Suivant : [ICT-33-SoupCollisions](./ICT-33-SoupCollisions-Python.ipynb) | [↑ Série ICT](README.md) | [Version Python](./ICT-32-StratificationCausaleLife-Python.ipynb)
 
-> **Série** : ICT (Information – Causalité – Topologie), phase narrative de l'issue #5726 — « faire du Jeu de la Vie un *vrai* substrat de stratification ICT ». Prérequis : [ICT-Life-SubstratCertifie-Python.ipynb](ICT-Life-SubstratCertifie-Python.ipynb) (phase-zero, calibration des patterns canoniques) et [ICT-04b-SortingToTPM-CausalEmergence-Python.ipynb](ICT-04b-SortingToTPM-CausalEmergence-Python.ipynb) (l'apportionment appliqué au tri).
+> **Série** : ICT (Information – Causalité – Topologie), phase narrative de l'issue #5726 — « faire du Jeu de la Vie un *vrai* substrat de stratification ICT ». Prérequis : [ICT-01b-Life-SubstratCertifie-Python.ipynb](ICT-01b-Life-SubstratCertifie-Python.ipynb) (phase-zero, calibration des patterns canoniques) et [ICT-04b-SortingToTPM-CausalEmergence-Python.ipynb](ICT-04b-SortingToTPM-CausalEmergence-Python.ipynb) (l'apportionment appliqué au tri).
 
 > **Jumeau C#.** Ce carnet est le portage en C# du carnet Python : mêmes cellules, mêmes mesures, mêmes conclusions. Les organes `ict.life` (moteur B3/S23 torique, trajectoires, patterns canoniques, strates de population et de destin) et `ict.causal_emergence` (déterminisme, dégénérescence, effectiveness, information effective, apportionment glouton, complexité émergente, `partition_profile`) y sont **réimplémentés en BCL pure** : aucun paquet NuGet, aucun réseau, aucun GPU. Le noyau est `.net-csharp` (.NET Interactive) et la culture est épinglée en invariant, si bien que chaque valeur affichée est identique à celle du carnet Python ; chaque valeur affichée est en outre confrontée à sa référence par une assertion exécutable (classe `Verif`).
 
@@ -58122,7 +58122,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-32-StratificationCausaleLife-Python.ipynb,8
 
 **Série ICT** | Précédent : [ICT-31-ContrasteTroisSubstrats](./ICT-31-ContrasteTroisSubstrats-Python.ipynb) | Suivant : [ICT-33-SoupCollisions](./ICT-33-SoupCollisions-Python.ipynb) | [↑ Série ICT](README.md) | [Version C#](./ICT-32-StratificationCausaleLife-CSharp.ipynb)
 
-> **Série** : ICT (Information – Causalité – Topologie), phase narrative de l'issue #5726 — « faire du Jeu de la Vie un *vrai* substrat de stratification ICT ». Prérequis : [ICT-Life-SubstratCertifie-Python.ipynb](ICT-Life-SubstratCertifie-Python.ipynb) (phase-zero, calibration des patterns canoniques) et [ICT-04b-SortingToTPM-CausalEmergence-Python.ipynb](ICT-04b-SortingToTPM-CausalEmergence-Python.ipynb) (l'apportionment appliqué au tri).
+> **Série** : ICT (Information – Causalité – Topologie), phase narrative de l'issue #5726 — « faire du Jeu de la Vie un *vrai* substrat de stratification ICT ». Prérequis : [ICT-01b-Life-SubstratCertifie-Python.ipynb](ICT-01b-Life-SubstratCertifie-Python.ipynb) (phase-zero, calibration des patterns canoniques) et [ICT-04b-SortingToTPM-CausalEmergence-Python.ipynb](ICT-04b-SortingToTPM-CausalEmergence-Python.ipynb) (l'apportionment appliqué au tri).
 
 La phase-zero a livré un substrat **calibré** : le moteur B3/S23 reproduit les périodes et déplacements des cinq patterns canoniques, et le théorème Lean `hashlife_correct` (track `conway_lean`, clos sans `sorry` sur `main`) garantit que ce calcul de trajectoire est correct. Ce notebook pose la question qui reste ouverte : **à quelle échelle le Jeu de la Vie est-il causalement descriptible ?** La batterie de Hoel (*Causal Emergence 2.0*, arXiv:2503.13395) — information effective, effectiveness normalisée, apportionment glouton — répond par la mesure, et la réponse a deux faces :
 
@@ -58366,7 +58366,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-33-SoupCollisions-Python.ipynb,df9d5718,mar
 **Série ICT** | Précédent : [ICT-32-StratificationCausaleLife](./ICT-32-StratificationCausaleLife-Python.ipynb) | Suivant : [ICT-07-CausalAgencyProfiles](./ICT-07-CausalAgencyProfiles-Python.ipynb) | [↑ Série ICT](README.md)
 [→ ICT-01 — Universel, fragile : la consécration du substrat témoin](ICT-01-UniverselFragile-Python.ipynb) | [↑ ICT-Series](README.md)
 
-> **Série** : ICT (Information – Causalité – Topologie), phase narrative de l'issue #5726 — « faire du Jeu de la Vie un *vrai* substrat de stratification ICT ». Prérequis : [ICT-32-StratificationCausaleLife-Python.ipynb](ICT-32-StratificationCausaleLife-Python.ipynb) (la stratification par l'ensemble sur substrat certifié) et [ICT-Life-SubstratCertifie-Python.ipynb](ICT-Life-SubstratCertifie-Python.ipynb) (phase-zero, calibration des patterns canoniques).
+> **Série** : ICT (Information – Causalité – Topologie), phase narrative de l'issue #5726 — « faire du Jeu de la Vie un *vrai* substrat de stratification ICT ». Prérequis : [ICT-32-StratificationCausaleLife-Python.ipynb](ICT-32-StratificationCausaleLife-Python.ipynb) (la stratification par l'ensemble sur substrat certifié) et [ICT-01b-Life-SubstratCertifie-Python.ipynb](ICT-01b-Life-SubstratCertifie-Python.ipynb) (phase-zero, calibration des patterns canoniques).
 
 [ICT-32](ICT-32-StratificationCausaleLife-Python.ipynb) a mesuré le Jeu de la Vie sur des ensembles **fermés et saturés** : le cycle canonique d'une part (déterminisme 1, aucune macro ne bat le micro), l'ensemble **exhaustif** des graines d'un tore d'autre part — toutes les causes possibles énumérées une fois chacune, TPM aux lignes one-hot. Il reste une troisième famille d'ensembles, celle que rencontrent les expérimentateurs du Game of Life depuis Conway : l'**ensemble ouvert et conditionné**. On ne tire pas toutes les graines ; on tire des grilles **aléatoires de densité donnée** — les fameuses *random soups* — et on regarde ce qu'elles deviennent. Ce notebook mesure ce que cette ouverture change pour la batterie ICT :
 
@@ -58645,7 +58645,7 @@ sait lire — son **domaine de competence**. Ces domaines forment le **recouvrem
   divergent, les deux sections sont **incompatibles** — un recollement sain est impossible par
   simple vote.
 
-Le pont Lean qui certifiait le cas geometrique (`hashlife_correct`, [ICT-Life](ICT-Life-SubstratCertifie-Python.ipynb)
+Le pont Lean qui certifiait le cas geometrique (`hashlife_correct`, [ICT-Life](ICT-01b-Life-SubstratCertifie-Python.ipynb)
 §5) n'a pas d'analogue ici : le substrat est **epistemique**, pas algorithmique. Ce que le
 certificat garantissait pour le quadtree (le recollement est *possible* sur ce substrat), ce
 notebook le fait **sur instances** : il mesure si les sections se recollent, et convertit
@@ -59475,7 +59475,7 @@ sait lire — son **domaine de competence**. Ces domaines forment le **recouvrem
   divergent, les deux sections sont **incompatibles** — un recollement sain est impossible par
   simple vote.
 
-Le pont Lean qui certifiait le cas geometrique (`hashlife_correct`, [ICT-Life](ICT-Life-SubstratCertifie-Python.ipynb)
+Le pont Lean qui certifiait le cas geometrique (`hashlife_correct`, [ICT-Life](ICT-01b-Life-SubstratCertifie-Python.ipynb)
 §5) n'a pas d'analogue ici : le substrat est **epistemique**, pas algorithmique. Ce que le
 certificat garantissait pour le quadtree (le recollement est *possible* sur ce substrat), ce
 notebook le fait **sur instances** : il mesure si les sections se recollent, et convertit
@@ -73719,9 +73719,9 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipyn
 
 > Carnet issu de l'EPIC #4588.
 ",,,,,,,,24dd634f192615ef,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell-000,markdown,fr,0f5bf3c7aa818a00,"# ICT-Greffe2 — Le quadruplet $(A, F, r, \pi)$ : rendre « élargir son espace » testable
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-000,markdown,fr,df952b74ff860638,"# ICT-30b — Le quadruplet $(A, F, r, \pi)$ : rendre « élargir son espace » testable
 
-**Navigation** : [Index](README.md) | [<< ICT-30 Inhibited Invention](ICT-30-InhibitedInvention-Python.ipynb) | [Version Python](ICT-Greffe2-EspaceAtteignable-Python.ipynb)
+**Navigation** : [Index](README.md) | [<< ICT-30 Inhibited Invention](ICT-30-InhibitedInvention-Python.ipynb) | [Version Python](ICT-30b-EspaceAtteignable-Python.ipynb)
 
 **Greffe 2 de la strate 7** (#13568). La strate 7 dit que les agents « élargissent leur espace ». La formule est nébuleuse — ce notebook la rend **mesurable** en nommant quatre objets, et en montrant que chacun des quatre peut bouger **indépendamment** des trois autres. Le banc consomme deux instruments déjà livrés par la série [Planners](../../SymbolicAI/Planners/README.md) :
 
@@ -73729,10 +73729,10 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell
 - **[Planners-10b](../../SymbolicAI/Planners/04-NeuroSymbolic/Planners-10b-LLM-Space-Reducer-Python.ipynb)** — le LLM comme *réducteur d'espace* (bras **restriction**, moteur [aicpp](https://github.com/Julien-Livet/aicpp)).
 
 Aucun des deux ne nomme le quadruplet complet ; aucun ne mesure le **noyau** (ce que l'ajout rend *inatteignable*). C'est ce que cette greffe ajoute — sur le **même domaine** que Planners-5c, en consommant son socle sans le re-dériver.
-",,,,,,,,0f5bf3c7aa818a00,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell-001,markdown,fr,16e8778ab95eef31,"> **Statut épistémique** — **Sans verdict à ce jour** : aucune ligne de la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.
+",,,,,,,,df952b74ff860638,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-001,markdown,fr,16e8778ab95eef31,"> **Statut épistémique** — **Sans verdict à ce jour** : aucune ligne de la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.
 ",,,,,,,,16e8778ab95eef31,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell-002,markdown,fr,cf98a1b6364a44e3,"## Le quadruplet, nommé
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-002,markdown,fr,cf98a1b6364a44e3,"## Le quadruplet, nommé
 
 | Objet | Définition opérationnelle | Se mesure par |
 |---|---|---|
@@ -73743,11 +73743,11 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell
 
 Pourquoi **quatre** objets : dire « l'agent a progressé » sans dire *lequel* des quatre a bougé ne dit rien. Élargir $A$ sans vérifier $F$ peut **contracter** $r$ (l'espace croît plus vite que le budget) ; changer $\pi$ améliore la navigation sans toucher ni $A$ ni $F$. Les trois cas de figure de la strate 7 (contraction certifiée / navigation améliorée / élargissement réel) deviennent trois **signatures différentes** sur le quadruplet — et la greffe 1 de #13565 (Beck-Fiala) fournira le témoin de contraction *certifiée* quand il sera livré.
 ",,,,,,,,cf98a1b6364a44e3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell-003,markdown,fr,47daef2e5b85fa19,"## Le socle STRIPS — copie de Planners-5c, garanties du lake
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-003,markdown,fr,47daef2e5b85fa19,"## Le socle STRIPS — copie de Planners-5c, garanties du lake
 
 Le moteur est celui de Planners-5c (copie fidèle, non modifiée). Il consomme le lake `planning_lean` **sans le re-dériver** : les trois résultats certifiés sans `sorry` qui fondent la lecture sont cités en garantie dans la section suivante.
 ",,,,,,,,47daef2e5b85fa19,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell-004,code,fr,7b7b6015cebccf7e,"using System;
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-004,code,fr,7b7b6015cebccf7e,"using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -73921,7 +73921,7 @@ public static class Verifs
 }
 
 Console.WriteLine(""Moteur STRIPS chargé (copie Planners-5c) : step + BFS budgété + politique paramétrable."");",,,,,,,,7b7b6015cebccf7e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell-005,markdown,fr,f6bce3108d27ff02,"### Ce que le lake garantit — et pourquoi il n'est pas re-dérivé ici
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-005,markdown,fr,f6bce3108d27ff02,"### Ce que le lake garantit — et pourquoi il n'est pas re-dérivé ici
 
 Le lake `planning_lean` (consommé par Planners-5b/5c) prouve, sans `sorry` :
 
@@ -73933,11 +73933,11 @@ Le lake `planning_lean` (consommé par Planners-5b/5c) prouve, sans `sorry` :
 
 L'interdit de #13568 est explicite : **réimplémenter un espace d'états, une relaxation ou une heuristique dans `ict/` alors que `planning_lean` les prouve**. Ce notebook n'en réimplémente aucune : le BFS est l'*instrument de mesure* de $A$ et $F$ (c'est le rôle qu'il a déjà dans Planners-5c), les garanties sont citées, pas re-prouvées.
 ",,,,,,,,f6bce3108d27ff02,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell-006,markdown,fr,9b68fb773e07bf37,"## Le domaine : deux rives, un gouffre, un radeau qui n'existe pas encore
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-006,markdown,fr,9b68fb773e07bf37,"## Le domaine : deux rives, un gouffre, un radeau qui n'existe pas encore
 
 Domaine de Planners-5c, copie fidèle : deux rives (colonnes 0-2 et 4-5), un gouffre (colonne 3, infranchissable), une planchette, une clé, un trésor. Trois buts : $g_1$ (balise sur la rive droite), $g_2$ (détenir le trésor), $g_3$ (détenir la clé). Dans le vocabulaire de base $A_t$, la rive droite est **inatteignable** — donc $g_1$ et $g_2$ aussi.
 ",,,,,,,,9b68fb773e07bf37,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell-007,code,fr,e63368d5759d4c49,"using System;
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-007,code,fr,e63368d5759d4c49,"using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -74040,7 +74040,7 @@ Verifs.Entier(""nombre de buts"", buts.Count, 3);
 Verifs.Vrai(""g1 exige la balise en (5,2)"", buts[""g1: balise (5,2)""].Contains(Domaine.Prop(5, 2)));
 Verifs.Vrai(""g2 exige le tresor en main"", buts[""g2: detenir le tresor""].Contains(""holding-treasure""));
 Verifs.Vrai(""g3 exige la cle en main"", buts[""g3: detenir la cle""].Contains(""holding-key""));",,,,,,,,e63368d5759d4c49,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell-008,code,fr,83127bd090369231,"using System;
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-008,code,fr,83127bd090369231,"using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -74118,11 +74118,11 @@ Verifs.Entier(""nombre de raft (un par rang)"", vocabs[2].Ops.Count(o => o.Nom.S
 Verifs.Vrai(""raft exige holding-plank et supprime la planchette tenue"",
     vocabs[2].Ops.Where(o => o.Nom.StartsWith(""raft"", StringComparison.Ordinal))
         .All(o => o.Precond.Contains(""holding-plank"") && o.Dels.Contains(""holding-plank"")));",,,,,,,,83127bd090369231,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell-009,markdown,fr,2d2e4d2fa00df1a2,"## $A$ — le différentiel d'atteignabilité **système**
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-009,markdown,fr,2d2e4d2fa00df1a2,"## $A$ — le différentiel d'atteignabilité **système**
 
 Première mesure : l'espace ambiant $A(V)$ en entier (BFS exhaustif), et les buts atteignables dans chacun.
 ",,,,,,,,2d2e4d2fa00df1a2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell-010,code,fr,0129e4f2fbdf7db6,"using System;
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-010,code,fr,0129e4f2fbdf7db6,"using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -74173,15 +74173,15 @@ Verifs.Vrai(""A_t et A_t+discard n'atteignent que g3 (la cle)"",
 Verifs.Vrai(""A_t1 et A_t1+discard atteignent les trois buts"",
     new[] { ""A_t1 (+raft)"", ""A_t1+discard"" }.All(n => nomsButsA.All(b =>
         Banc.Atteint[n].Values.Any(s => s.Contient(butsA[b])))));",,,,,,,,0129e4f2fbdf7db6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell-011,markdown,fr,9d70610139505c2b,"### Lecture : le différentiel non nul (critère 2 de #13568)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-011,markdown,fr,9d70610139505c2b,"### Lecture : le différentiel non nul (critère 2 de #13568)
 
 `+raft` fait passer de **1/3** à **3/3** buts : $g_1$ (balise) et $g_2$ (trésor) sont **nouvellement atteignables**. C'est l'élargissement réel au niveau du **système** — exactement le différentiel de Planners-5c, désormais exprimé sur le quadruplet : $A$ croît (36 → 60 états) **et** les buts bougent.
 ",,,,,,,,9d70610139505c2b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell-012,markdown,fr,54c71d08e6fbf5c2,"## Contrôle négatif : la primitive stérile (critère 3)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-012,markdown,fr,54c71d08e6fbf5c2,"## Contrôle négatif : la primitive stérile (critère 3)
 
 Un différentiel *toujours positif* ne mesure pas, il décore. Le contrôle obligatoire : un ajout de primitive qui **n'élargit rien**. `discard-plank` (jeter la planchette) est le candidat — dans $A_t$ il n'y a rien à traverser, la planchette ne sert à rien, la détruire ne peut pas aider.
 ",,,,,,,,54c71d08e6fbf5c2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell-013,code,fr,5bf3f2607d239396,"using System;
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-013,code,fr,5bf3f2607d239396,"using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -74231,7 +74231,7 @@ foreach (var nom in new[] { ""A_t1 (+raft)"", ""A_t1+discard"" })
         ok.Where(b => !baseOk.Contains(b, StringComparer.Ordinal)).OrderBy(b => b, StringComparer.Ordinal)
           .Select(b => b.Substring(0, 2)).SequenceEqual(new[] { ""g1"", ""g2"" }));
 }",,,,,,,,5bf3f2607d239396,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell-014,markdown,fr,ed780b40b69d8deb,"### Lecture : $|\Delta A|$ décore, $\Delta(\text{buts})$ discrimine
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-014,markdown,fr,ed780b40b69d8deb,"### Lecture : $|\Delta A|$ décore, $\Delta(\text{buts})$ discrimine
 
 Le résultat central du contrôle négatif : `A_t -> A_t+discard` fait croître $|A|$ de **36 à 54 états (+50 %)** sans rendre **aucun** but nouveau. Une mesure naïve de « progrès » par croissance d'espace ($|\Delta A| > 0$) validerait cet ajout — à tort. Le différentiel qui mesure est $\Delta(\text{buts atteignables})$, et lui reste **exactement nul**.
 
@@ -74240,11 +74240,11 @@ Verbatim de la sortie : « A_t -> A_t+discard nouveaux = AUCUN perdus = aucun »
 
 La leçon pour la strate 7 : « élargir son espace » n'a de valeur que relativement à ce que l'agent **veut atteindre**. Un espace qui croît de 50 % sans ouvrir aucun but est du bruit, pas du progrès.
 ",,,,,,,,ed780b40b69d8deb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell-015,markdown,fr,47e7976a9823994e,"## $F$ et $r$ : le solveur a un budget
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-015,markdown,fr,47e7976a9823994e,"## $F$ et $r$ : le solveur a un budget
 
 Le système n'est pas le solveur. Un BFS réel s'arrête à $B$ expansions — c'est le mur de Planners-10b (`BUDGET_NODES = 15 000`). Ici $F_B$ = découvert à budget $B$, $r = |F_B|/|A|$.
 ",,,,,,,,47e7976a9823994e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell-016,code,fr,f62eae2f638405b4,"using System;
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-016,code,fr,f62eae2f638405b4,"using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -74367,21 +74367,21 @@ foreach (var v in vocabsC)
     }
 }
 ",,,,,,,,f62eae2f638405b4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell-017,markdown,fr,9cd9e3943a5bc183,"### Lecture : l'élargissement non contrôlé **contracte** la liberté résiduelle
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-017,markdown,fr,9cd9e3943a5bc183,"### Lecture : l'élargissement non contrôlé **contracte** la liberté résiduelle
 
 À budget $B=30$ : $r$ chute de **94,4 %** ($A_t$) à **53,8 %** ($A_{t1}$+discard). Le prix se paie deux fois : $r$ descend de **94,4 %** ($A_t$) à **66,7 %** ($A_{t1}$), puis à **53,8 %** ($A_{t1}$+discard). Le tableau réserve un piège : $A_{t1}$+discard affiche « buts dans F : ['g2', 'g3'] » — à budget serré, `discard` fait **perdre $g_1$** du front atteignable, alors même qu'il n'ajoutait aucun but. À $B=120$, $r$ remonte à **100,0 %** partout : la contraction n'est pas une propriété du système, c'est une propriété du **budget**.
 
 
 Le quadruplet isole le paradoxe : élargir $A$ (le système peut plus) peut **réduire** $r$ (le solveur explore une part plus petite de ce qui existe). L'espace croît plus vite que le budget — c'est la face sombre de l'élargissement, invisible si on ne regarde que $A$.
 ",,,,,,,,9cd9e3943a5bc183,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell-018,markdown,fr,26bbc1664205f678,"## Le noyau : ce que la primitive ajoutée rend **inatteignable** (critère 4)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-018,markdown,fr,26bbc1664205f678,"## Le noyau : ce que la primitive ajoutée rend **inatteignable** (critère 4)
 
 L'obligation méthodologique de #13565/#13568 : ne jamais conclure « élargissement » sans chercher le **noyau** — ce que l'ajout rend inatteignable. Deux niveaux à distinguer honnêtement :
 
 1. **Noyau système** : dans STRIPS, les actions sont *optionnelles* — un ancien plan reste valide après l'ajout (monotonie de l'atteignabilité). Le noyau système est donc **vide** par construction : la mesure ci-dessus le confirme (`perdus = aucun` partout).
 2. **Noyau à budget fixe** : le solveur, lui, n'a pas cette clémence. À $B$ constant, élargir le vocabulaire dilue le budget sur plus de successeurs — des buts qui tiennent dans $F$ peuvent en sortir.
 ",,,,,,,,26bbc1664205f678,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell-019,code,fr,244533459f9cc798,"using System;
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-019,code,fr,244533459f9cc798,"using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -74485,7 +74485,7 @@ Verifs.Vrai(""discard allonge la decouverte de g2"",
 Verifs.Vrai(""h* est inchange par l'ajout de discard"",
     resNoyau[""g1: balise (5,2)""][""A_t1 (+raft)""].Distance == resNoyau[""g1: balise (5,2)""][""A_t1+discard""].Distance
     && resNoyau[""g2: detenir le tresor""][""A_t1 (+raft)""].Distance == resNoyau[""g2: detenir le tresor""][""A_t1+discard""].Distance);",,,,,,,,244533459f9cc798,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell-020,markdown,fr,f1f2f4d2c907924b,"### Lecture : le noyau non vide vit à budget fixe
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-020,markdown,fr,f1f2f4d2c907924b,"### Lecture : le noyau non vide vit à budget fixe
 
 Verbatim des expansions à la première découverte : $g_1$ « A_t=None A_t+discard=None A_t1 (+raft)=39 A_t1+discard=50 », $g_2$ « None None 33 42 », $g_3$ « 8 8 8 8 » — $g_1$ et $g_2$ exigent le raft (indisponible → `None`), $g_3$ est atteint partout en 8 expansions. La nécessité du raft se lit sur deux lignes, l'indifférence sur la troisième.
 
@@ -74495,11 +74495,11 @@ Verbatim des expansions à la première découverte : $g_1$ « A_t=None A_t+disc
 
 Lecture directe sur le tableau $F/r$ à $B=30$ : $g_1$ est **dans** $F(A_{t1})$ mais **hors** $F(A_{t1}$+discard$)$ — l'ajout de `discard` (une primitive qui ne sert à *rien*) a rendu $g_1$ inatteignable **au solveur à budget constant**. C'est le noyau : pas au système (monotonie), mais au solveur (dilution). Les deux niveaux sont mesurés et distingués — c'est exactement ce que le critère 4 exige.
 ",,,,,,,,f1f2f4d2c907924b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell-021,markdown,fr,88eff0538f65640a,"## Cas 3 — navigation : seul $\pi$ bouge (le bras Planners-10b)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-021,markdown,fr,88eff0538f65640a,"## Cas 3 — navigation : seul $\pi$ bouge (le bras Planners-10b)
 
 Troisième signature : $A$ et $F$ **inchangés**, seule la **politique** change. C'est la position de [Planners-10b](../../SymbolicAI/Planners/04-NeuroSymbolic/Planners-10b-LLM-Space-Reducer-Python.ipynb) : le LLM ne résout pas, il **réduit** l'espace exploré en premier (quelles primitives essayer d'abord) ; le solving reste déterministe. Ici, la version jouet : réordonner l'expansion — `pickup` d'abord, ou `raft` d'abord, contre l'ordre lexicographique.
 ",,,,,,,,88eff0538f65640a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell-022,code,fr,57e82b6ea1052954,"using System;
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-022,code,fr,57e82b6ea1052954,"using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -74562,7 +74562,7 @@ Verifs.Entier(""h* pour g1 (pi_raft)"", resPi[""g1: balise (5,2)""][""pi_raft""]
 Verifs.Entier(""h* pour g2 (pi_raft)"", resPi[""g2: detenir le tresor""][""pi_raft""].Distance ?? -1, 6);
 Verifs.Entier(""h* pour g3 (pi_raft)"", resPi[""g3: detenir la cle""][""pi_raft""].Distance ?? -1, 3);
 ",,,,,,,,57e82b6ea1052954,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell-023,markdown,fr,28c1a395309c6598,"### Lecture : trois signatures, un seul quadruplet
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-023,markdown,fr,28c1a395309c6598,"### Lecture : trois signatures, un seul quadruplet
 
 $\pi_{pickup}$ améliore la découverte de $g_2$ (33 → 32) et $g_3$ (8 → 7) ; $h^*$ est **inchangé** partout (la distance optimale ne dépend pas de l'ordre d'exploration — garanti par le lake : l'admissibilité de $h^+$ ne connaît pas $\pi$). La table des trois cas de la strate 7, sur le même domaine :
 
@@ -74574,7 +74574,7 @@ $\pi_{pickup}$ améliore la découverte de $g_2$ (33 → 32) et $g_3$ (8 → 7) 
 
 « L'agent a progressé » ne dit rien tant que la ligne du tableau n'est pas nommée. C'est la réponse du quadruplet à la formule nébuleuse.
 ",,,,,,,,28c1a395309c6598,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell-024,markdown,fr,d4e6ecfd09e14376,"## À retenir
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-024,markdown,fr,d4e6ecfd09e14376,"## À retenir
 
 *Planners-5c mesurait le différentiel d'atteignabilité mais n'avait pas le contrôle négatif **exécuté** (exercice 2 non résolu), ni le noyau, ni $r$. Planners-10b montrait la réduction LLM sur un autre domaine (grilles ARC-like), sans lien avec l'élargissement. La greffe :*
 
@@ -74583,14 +74583,14 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell
 3. **mesure le noyau** à deux niveaux : vide au système (monotonie STRIPS, confirmée), non vide au solveur à budget ;
 4. **discrimine les trois cas** de la strate 7 sur le même banc — le témoin de contraction *certifiée* (#13565, Beck-Fiala) viendra greffer le quatrième quand livré.
 ",,,,,,,,d4e6ecfd09e14376,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell-025,markdown,fr,03afc9b281bde92b,"## Limites
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-025,markdown,fr,03afc9b281bde92b,"## Limites
 
 - Le domaine est **petit** (36-78 états) : les effets de budget sont visibles à $B \in [30, 120]$, pas à l'échelle du mur de Planners-10b (15 000 nœuds). La structure des trois signatures est identique ; les magnitudes ne se transfèrent pas linéairement.
 - La monotonie STRIPS (noyau système vide) est une propriété du **cadre** (actions optionnelles, sans contraintes globales) : un domaine à invariants (capacité, Beck-Fiala) peut avoir un noyau système non vide — c'est l'exercice 3.
 - $\pi$ jouet : trois ordres statiques. Le réducteur de Planners-10b est *par tâche* (le LLM propose le sous-ensemble pertinent) — une politique dépendante de l'état, plus riche que nos clés de tri constantes.
 - Les proxys $|\Delta A|$, $r$ sont des **bornes d'exploration**, pas des prédicteurs de performance d'agent complet (pas de récompense, pas d'apprentissage ici).
 ",,,,,,,,03afc9b281bde92b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell-026,markdown,fr,7d8df1a1a9f8832f,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-026,markdown,fr,7d8df1a1a9f8832f,"## Vérifiez votre compréhension
 
 1. Le contrôle négatif exécuté donne « +50 % d'états, 0 but nouveau » : que prouve-t-il ?
 2. Le noyau est mesuré à deux niveaux — vide au système, non vide au solveur à budget : pourquoi les distinguer ?
@@ -74605,7 +74605,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell
 
 </details>
 ",,,,,,,,7d8df1a1a9f8832f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell-027,code,fr,ba0b375c40a9ebae,"#nullable enable
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-027,code,fr,ba0b375c40a9ebae,"#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -74640,11 +74640,11 @@ Console.WriteLine(""  (b) exp(g1) = "" + Aff(expG1) + "" | exp(g2) = "" + Aff(ex
 Console.WriteLine(""  (c) r(B=30) = "" + (rBudget30.HasValue ? rBudget30.Value.ToString(""F1"", CultureInfo.InvariantCulture) : ""non mesure"")
     + "" | conclusion = "" + (conclusion ?? ""non mesure""));
 ",,,,,,,,ba0b375c40a9ebae,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell-028,markdown,fr,e86be383f458c619,"### Exercice 2 — La politique dégradante
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-028,markdown,fr,e86be383f458c619,"### Exercice 2 — La politique dégradante
 
 Construire $\pi_{degrade}$ qui fait **pire** que l'ordre lexicographique sur au moins un but (indice : mettre les `move` inutiles en tête, ou trier par nom décroissant). Mesurer la dégradation, et vérifier que $h^*$ reste inchangé — la politique ne peut dégrader la *découverte*, jamais la *distance*.
 ",,,,,,,,e86be383f458c619,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell-029,code,fr,9e0b31817e61518e,"#nullable enable
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-029,code,fr,9e0b31817e61518e,"#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -74673,11 +74673,11 @@ Console.WriteLine(""  g1 : exp(pi_lex) = "" + Aff(expG1Lex) + "" | exp(pi_degrad
 Console.WriteLine(""  g2 : exp(pi_lex) = "" + Aff(expG2Lex) + "" | exp(pi_degrade) = "" + Aff(expG2Deg) + "" | h* = "" + Aff(hG2));
 Console.WriteLine(""  g3 : exp(pi_lex) = "" + Aff(expG3Lex) + "" | exp(pi_degrade) = "" + Aff(expG3Deg) + "" | h* = "" + Aff(hG3));
 ",,,,,,,,9e0b31817e61518e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell-030,markdown,fr,e0918b1c1611924f,"### Exercice 3 — Le noyau **système** non vide : la contrainte d'invariant
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-030,markdown,fr,e0918b1c1611924f,"### Exercice 3 — Le noyau **système** non vide : la contrainte d'invariant
 
 Le noyau système est vide en STRIPS pur (actions optionnelles). Le rendre non vide : ajouter un **invariant global** — par exemple `carry-capacity-1` (on ne peut tenir qu'un objet à la fois : chaque `pickup-x` a en précondition `hand-free`, chaque `pickup-y` supprime `hand-free`). Construire ce vocabulaire $A_{t1}^{cap}$ et montrer qu'un but **atteignable dans $A_{t1}$** devient inatteignable : le noyau système, cette fois, est mesuré non vide. C'est le pont vers la contraction **certifiée** de #13565 (Beck-Fiala).
 ",,,,,,,,e0918b1c1611924f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell-031,code,fr,34ec2366b4cbd9a5,"#nullable enable
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-031,code,fr,34ec2366b4cbd9a5,"#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -74704,7 +74704,7 @@ Console.WriteLine(""  |A|(A_t1) = "" + Aff(tailleA_T1) + "" | |A|(A_t1_cap) = ""
 Console.WriteLine(""  but perdu dans A_t1_cap = "" + (butPerdu ?? ""non mesure"")
     + "" | exp dans A_t1 = "" + Aff(expButPerdu));
 ",,,,,,,,34ec2366b4cbd9a5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell-032,markdown,fr,5a4ebcb2414856d9,"## Pour aller plus loin
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-032,markdown,fr,5a4ebcb2414856d9,"## Pour aller plus loin
 
 - Issue #13568 — la greffe 2 : quadruplet $(A, F, r, \pi)$, contrôle négatif, noyau.
 - [Planners-5c — Le différentiel d'atteignabilité](../../SymbolicAI/Planners/02-Classical/Planners-05c-Differentiel-Atteignabilite-Python.ipynb) — le socle STRIPS et le domaine, copiés fidèlement.
@@ -74714,18 +74714,18 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb,cell
 - **[ICT-Greffe4 — Le vote argumenté sur chaîne](ICT-Greffe4-VoteOnChain-Python.ipynb)** : fermer la boucle argumentation, choix social et exécution on-chain.
 - **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.
 ",,,,,,,,5a4ebcb2414856d9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,4c0d8f94,markdown,fr,91861dccac9443ee,"# ICT-Greffe2 — Le quadruplet $(A, F, r, \pi)$ : rendre « élargir son espace » testable
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,4c0d8f94,markdown,fr,2a79b32956e6a644,"# ICT-30b — Le quadruplet $(A, F, r, \pi)$ : rendre « élargir son espace » testable
 
-**Navigation** : [Index](README.md) | [<< ICT-30 Inhibited Invention](ICT-30-InhibitedInvention-Python.ipynb) | [Version C#](ICT-Greffe2-EspaceAtteignable-CSharp.ipynb) | [Version Rust](ICT-Greffe2-EspaceAtteignable-Rust.ipynb)
+**Navigation** : [Index](README.md) | [<< ICT-30 Inhibited Invention](ICT-30-InhibitedInvention-Python.ipynb) | [Version C#](ICT-30b-EspaceAtteignable-CSharp.ipynb) | [Version Rust](ICT-30b-EspaceAtteignable-Rust.ipynb)
 
 **Greffe 2 de la strate 7** (#13568). La strate 7 dit que les agents « élargissent leur espace ». La formule est nébuleuse — ce notebook la rend **mesurable** en nommant quatre objets, et en montrant que chacun des quatre peut bouger **indépendamment** des trois autres. Le banc consomme deux instruments déjà livrés par la série [Planners](../../SymbolicAI/Planners/README.md) :
 
 - **[Planners-5c](../../SymbolicAI/Planners/02-Classical/Planners-05c-Differentiel-Atteignabilite-Python.ipynb)** — le *différentiel d'atteignabilité* : ce que l'ajout d'une primitive rend possible (bras **élargissement**) ;
 - **[Planners-10b](../../SymbolicAI/Planners/04-NeuroSymbolic/Planners-10b-LLM-Space-Reducer-Python.ipynb)** — le LLM comme *réducteur d'espace* (bras **restriction**, moteur [aicpp](https://github.com/Julien-Livet/aicpp)).
 
-Aucun des deux ne nomme le quadruplet complet ; aucun ne mesure le **noyau** (ce que l'ajout rend *inatteignable*). C'est ce que cette greffe ajoute — sur le **même domaine** que Planners-5c, en consommant son socle sans le re-dériver.",,,,,,,,91861dccac9443ee,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,statut-epistemique,markdown,fr,16e8778ab95eef31,> **Statut épistémique** — **Sans verdict à ce jour** : aucune ligne de la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,16e8778ab95eef31,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,55f739aa,markdown,fr,cf98a1b6364a44e3,"## Le quadruplet, nommé
+Aucun des deux ne nomme le quadruplet complet ; aucun ne mesure le **noyau** (ce que l'ajout rend *inatteignable*). C'est ce que cette greffe ajoute — sur le **même domaine** que Planners-5c, en consommant son socle sans le re-dériver.",,,,,,,,2a79b32956e6a644,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,statut-epistemique,markdown,fr,16e8778ab95eef31,> **Statut épistémique** — **Sans verdict à ce jour** : aucune ligne de la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,16e8778ab95eef31,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,55f739aa,markdown,fr,cf98a1b6364a44e3,"## Le quadruplet, nommé
 
 | Objet | Définition opérationnelle | Se mesure par |
 |---|---|---|
@@ -74735,10 +74735,10 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,55f7
 | $\pi$ — politique | l'**ordre d'expansion** des successeurs (ici : déterministe, paramétrable) | coût en expansions de la première découverte d'un but |
 
 Pourquoi **quatre** objets : dire « l'agent a progressé » sans dire *lequel* des quatre a bougé ne dit rien. Élargir $A$ sans vérifier $F$ peut **contracter** $r$ (l'espace croît plus vite que le budget) ; changer $\pi$ améliore la navigation sans toucher ni $A$ ni $F$. Les trois cas de figure de la strate 7 (contraction certifiée / navigation améliorée / élargissement réel) deviennent trois **signatures différentes** sur le quadruplet — et la greffe 1 de #13565 (Beck-Fiala) fournira le témoin de contraction *certifiée* quand il sera livré.",,,,,,,,cf98a1b6364a44e3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,2f7edb67,markdown,fr,47daef2e5b85fa19,"## Le socle STRIPS — copie de Planners-5c, garanties du lake
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,2f7edb67,markdown,fr,47daef2e5b85fa19,"## Le socle STRIPS — copie de Planners-5c, garanties du lake
 
 Le moteur est celui de Planners-5c (copie fidèle, non modifiée). Il consomme le lake `planning_lean` **sans le re-dériver** : les trois résultats certifiés sans `sorry` qui fondent la lecture sont cités en garantie dans la section suivante.",,,,,,,,47daef2e5b85fa19,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,4d03c929,code,fr,4a0e3c9db0dbf814,"from collections import deque
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,4d03c929,code,fr,4a0e3c9db0dbf814,"from collections import deque
 
 class Operateur:
     """"""Operateur STRIPS : nom, preconditions, ajouts, suppressions (cout 1).""""""
@@ -74773,7 +74773,7 @@ def bfs_budget(initial, ops, budget=None, cle_tri=lambda o: o.nom):
     return dist, expansions
 
 print(""Moteur STRIPS charge (copie Planners-5c) : step + BFS budgete + politique parametrable."")",,,,,,,,4a0e3c9db0dbf814,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,2dc77e22,markdown,fr,f6bce3108d27ff02,"### Ce que le lake garantit — et pourquoi il n'est pas re-dérivé ici
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,2dc77e22,markdown,fr,f6bce3108d27ff02,"### Ce que le lake garantit — et pourquoi il n'est pas re-dérivé ici
 
 Le lake `planning_lean` (consommé par Planners-5b/5c) prouve, sans `sorry` :
 
@@ -74784,10 +74784,10 @@ Le lake `planning_lean` (consommé par Planners-5b/5c) prouve, sans `sorry` :
 | admissibilité $h^+ \le h^*$ | `Planning/Admissibility.lean:41` | les minorants heuristiques ne mentent jamais sur la distance |
 
 L'interdit de #13568 est explicite : **réimplémenter un espace d'états, une relaxation ou une heuristique dans `ict/` alors que `planning_lean` les prouve**. Ce notebook n'en réimplémente aucune : le BFS est l'*instrument de mesure* de $A$ et $F$ (c'est le rôle qu'il a déjà dans Planners-5c), les garanties sont citées, pas re-prouvées.",,,,,,,,f6bce3108d27ff02,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,fcb26374,markdown,fr,9b68fb773e07bf37,"## Le domaine : deux rives, un gouffre, un radeau qui n'existe pas encore
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,fcb26374,markdown,fr,9b68fb773e07bf37,"## Le domaine : deux rives, un gouffre, un radeau qui n'existe pas encore
 
 Domaine de Planners-5c, copie fidèle : deux rives (colonnes 0-2 et 4-5), un gouffre (colonne 3, infranchissable), une planchette, une clé, un trésor. Trois buts : $g_1$ (balise sur la rive droite), $g_2$ (détenir le trésor), $g_3$ (détenir la clé). Dans le vocabulaire de base $A_t$, la rive droite est **inatteignable** — donc $g_1$ et $g_2$ aussi.",,,,,,,,9b68fb773e07bf37,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,b3d33baa,code,fr,93425d0b07679b66,"COLS_GAUCHE = [0, 1, 2]
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,b3d33baa,code,fr,93425d0b07679b66,"COLS_GAUCHE = [0, 1, 2]
 COLS_DROITE = [4, 5]
 RANGS = [0, 1, 2]
 CASES = sorted({(c, r) for c in COLS_GAUCHE + COLS_DROITE for r in RANGS})  # colonne 3 = gouffre
@@ -74816,7 +74816,7 @@ BUTS = {""g1: balise (5,2)"": frozenset({prop(5, 2)}),
 
 print(f""Cases existantes : {len(CASES)} (colonne 3 = gouffre)"")
 print(f""Buts : {list(BUTS)}"")",,,,,,,,93425d0b07679b66,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,9c77d485,code,fr,c066014cb1469e3c,"def ops_avec_radeau():
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,9c77d485,code,fr,c066014cb1469e3c,"def ops_avec_radeau():
     """"""Primitive RAFT : traverser le gouffre en tenant la planchette (elargissement reel).""""""
     ops = ops_de_base()
     for r in RANGS:
@@ -74846,22 +74846,22 @@ VOCABS = {
 }
 for nom, V in VOCABS.items():
     print(f""{nom:16s} |V| = {len(V)} operateurs"")",,,,,,,,c066014cb1469e3c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,b6273d35,markdown,fr,2d2e4d2fa00df1a2,"## $A$ — le différentiel d'atteignabilité **système**
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,b6273d35,markdown,fr,2d2e4d2fa00df1a2,"## $A$ — le différentiel d'atteignabilité **système**
 
 Première mesure : l'espace ambiant $A(V)$ en entier (BFS exhaustif), et les buts atteignables dans chacun.",,,,,,,,2d2e4d2fa00df1a2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,041d4398,code,fr,9bfd103367628119,"atteint = {}
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,041d4398,code,fr,9bfd103367628119,"atteint = {}
 for nom, V in VOCABS.items():
     dist, exp = bfs_budget(INITIAL, V)
     atteint[nom] = dist
     buts_ok = [b for b, cond in BUTS.items() if any(cond <= s for s in dist)]
     print(f""{nom:16s} |A| = {len(dist):4d} etats   buts atteignables : {len(buts_ok)}/3 {sorted(b[:2] for b in buts_ok)}"")",,,,,,,,9bfd103367628119,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,969b0622,markdown,fr,9d70610139505c2b,"### Lecture : le différentiel non nul (critère 2 de #13568)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,969b0622,markdown,fr,9d70610139505c2b,"### Lecture : le différentiel non nul (critère 2 de #13568)
 
 `+raft` fait passer de **1/3** à **3/3** buts : $g_1$ (balise) et $g_2$ (trésor) sont **nouvellement atteignables**. C'est l'élargissement réel au niveau du **système** — exactement le différentiel de Planners-5c, désormais exprimé sur le quadruplet : $A$ croît (36 → 60 états) **et** les buts bougent.",,,,,,,,9d70610139505c2b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,8a955f79,markdown,fr,54c71d08e6fbf5c2,"## Contrôle négatif : la primitive stérile (critère 3)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,8a955f79,markdown,fr,54c71d08e6fbf5c2,"## Contrôle négatif : la primitive stérile (critère 3)
 
 Un différentiel *toujours positif* ne mesure pas, il décore. Le contrôle obligatoire : un ajout de primitive qui **n'élargit rien**. `discard-plank` (jeter la planchette) est le candidat — dans $A_t$ il n'y a rien à traverser, la planchette ne sert à rien, la détruire ne peut pas aider.",,,,,,,,54c71d08e6fbf5c2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,e6155d59,code,fr,c95a65f83ad0f1ec,"base_buts = {b for b, cond in BUTS.items() if any(cond <= s for s in atteint[""A_t""])}
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,e6155d59,code,fr,c95a65f83ad0f1ec,"base_buts = {b for b, cond in BUTS.items() if any(cond <= s for s in atteint[""A_t""])}
 for nom in VOCABS:
     if nom == ""A_t"":
         continue
@@ -74869,7 +74869,7 @@ for nom in VOCABS:
     nouveaux, perdus = ok - base_buts, base_buts - ok
     print(f""A_t -> {nom:16s} nouveaux = {sorted(n[:2] for n in nouveaux) if nouveaux else 'AUCUN'}   ""
           f""perdus = {sorted(p[:2] for p in perdus) if perdus else 'aucun'}"")",,,,,,,,c95a65f83ad0f1ec,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,f945c82d,markdown,fr,ed780b40b69d8deb,"### Lecture : $|\Delta A|$ décore, $\Delta(\text{buts})$ discrimine
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,f945c82d,markdown,fr,ed780b40b69d8deb,"### Lecture : $|\Delta A|$ décore, $\Delta(\text{buts})$ discrimine
 
 Le résultat central du contrôle négatif : `A_t -> A_t+discard` fait croître $|A|$ de **36 à 54 états (+50 %)** sans rendre **aucun** but nouveau. Une mesure naïve de « progrès » par croissance d'espace ($|\Delta A| > 0$) validerait cet ajout — à tort. Le différentiel qui mesure est $\Delta(\text{buts atteignables})$, et lui reste **exactement nul**.
 
@@ -74877,29 +74877,29 @@ Verbatim de la sortie : « A_t -> A_t+discard nouveaux = AUCUN perdus = aucun »
 
 
 La leçon pour la strate 7 : « élargir son espace » n'a de valeur que relativement à ce que l'agent **veut atteindre**. Un espace qui croît de 50 % sans ouvrir aucun but est du bruit, pas du progrès.",,,,,,,,ed780b40b69d8deb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,8c689cd2,markdown,fr,47e7976a9823994e,"## $F$ et $r$ : le solveur a un budget
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,8c689cd2,markdown,fr,47e7976a9823994e,"## $F$ et $r$ : le solveur a un budget
 
 Le système n'est pas le solveur. Un BFS réel s'arrête à $B$ expansions — c'est le mur de Planners-10b (`BUDGET_NODES = 15 000`). Ici $F_B$ = découvert à budget $B$, $r = |F_B|/|A|$.",,,,,,,,47e7976a9823994e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,a2a76d47,code,fr,6fd4134ea66d85f3,"for B in (30, 60, 120):
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,a2a76d47,code,fr,6fd4134ea66d85f3,"for B in (30, 60, 120):
     print(f""budget B = {B} :"")
     for nom, V in VOCABS.items():
         dist, _ = bfs_budget(INITIAL, V, B)
         r = len(dist) / len(atteint[nom])
         buts_ok = [b[:2] for b, cond in BUTS.items() if any(cond <= s for s in dist)]
         print(f""  {nom:16s} |F_B| = {len(dist):4d}   r = {r:5.1%}   buts dans F : {buts_ok}"")",,,,,,,,6fd4134ea66d85f3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,751c1c86,markdown,fr,9cd9e3943a5bc183,"### Lecture : l'élargissement non contrôlé **contracte** la liberté résiduelle
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,751c1c86,markdown,fr,9cd9e3943a5bc183,"### Lecture : l'élargissement non contrôlé **contracte** la liberté résiduelle
 
 À budget $B=30$ : $r$ chute de **94,4 %** ($A_t$) à **53,8 %** ($A_{t1}$+discard). Le prix se paie deux fois : $r$ descend de **94,4 %** ($A_t$) à **66,7 %** ($A_{t1}$), puis à **53,8 %** ($A_{t1}$+discard). Le tableau réserve un piège : $A_{t1}$+discard affiche « buts dans F : ['g2', 'g3'] » — à budget serré, `discard` fait **perdre $g_1$** du front atteignable, alors même qu'il n'ajoutait aucun but. À $B=120$, $r$ remonte à **100,0 %** partout : la contraction n'est pas une propriété du système, c'est une propriété du **budget**.
 
 
 Le quadruplet isole le paradoxe : élargir $A$ (le système peut plus) peut **réduire** $r$ (le solveur explore une part plus petite de ce qui existe). L'espace croît plus vite que le budget — c'est la face sombre de l'élargissement, invisible si on ne regarde que $A$.",,,,,,,,9cd9e3943a5bc183,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,953b4578,markdown,fr,23e73d6d94ba2b3b,"## Le noyau : ce que la primitive ajoutée rend **inatteignable** (critère 4)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,953b4578,markdown,fr,23e73d6d94ba2b3b,"## Le noyau : ce que la primitive ajoutée rend **inatteignable** (critère 4)
 
 L'obligation méthodologique de #13565/#13568 : ne jamais conclure « élargissement » sans chercher le **noyau** — ce que l'ajout rend inatteignable. Deux niveaux à distinguer honnêtement :
 
 1. **Noyau système** : dans STRIPS, les actions sont *optionnelles* — un ancien plan reste valide après l'ajout (monotonie de l'atteignabilité). Le noyau système est donc **vide** par construction : la mesure ci-dessus le confirme (`perdus = aucun` partout).
 2. **Noyau à budget fixe** : le solveur, lui, n'a pas cette clémence. À $B$ constant, élargir le vocabulaire dilue le budget sur plus de successeurs — des buts qui tenaient dans $F$ peuvent en sortir.",,,,,,,,23e73d6d94ba2b3b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,8ca67587,code,fr,32881e992b493ee5,"def expansions_pour_but(initial, V, but, cle_tri=lambda o: o.nom):
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,8ca67587,code,fr,32881e992b493ee5,"def expansions_pour_but(initial, V, but, cle_tri=lambda o: o.nom):
     """"""Expansions cumulees pour la premiere decouverte du but (BFS ordre pi).""""""
     dist = {initial: 0}
     file = deque([initial])
@@ -74919,7 +74919,7 @@ print(""Expansions necessaires a la premiere decouverte de chaque but :"")
 for b_nom, b_cond in sorted(BUTS.items()):
     ligne = ""  "".join(f""{nom}={expansions_pour_but(INITIAL, V, b_cond)[0]}"" for nom, V in VOCABS.items())
     print(f""  {b_nom:24s} {ligne}"")",,,,,,,,32881e992b493ee5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,24fe277a,markdown,fr,f1f2f4d2c907924b,"### Lecture : le noyau non vide vit à budget fixe
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,24fe277a,markdown,fr,f1f2f4d2c907924b,"### Lecture : le noyau non vide vit à budget fixe
 
 Verbatim des expansions à la première découverte : $g_1$ « A_t=None A_t+discard=None A_t1 (+raft)=39 A_t1+discard=50 », $g_2$ « None None 33 42 », $g_3$ « 8 8 8 8 » — $g_1$ et $g_2$ exigent le raft (indisponible → `None`), $g_3$ est atteint partout en 8 expansions. La nécessité du raft se lit sur deux lignes, l'indifférence sur la troisième.
 
@@ -74928,10 +74928,10 @@ Verbatim des expansions à la première découverte : $g_1$ « A_t=None A_t+disc
 - $g_2$ : **33** dans $A_{t1}$ contre **42** dans $A_{t1}$+discard.
 
 Lecture directe sur le tableau $F/r$ à $B=30$ : $g_1$ est **dans** $F(A_{t1})$ mais **hors** $F(A_{t1}$+discard$)$ — l'ajout de `discard` (une primitive qui ne sert à *rien*) a rendu $g_1$ inatteignable **au solveur à budget constant**. C'est le noyau : pas au système (monotonie), mais au solveur (dilution). Les deux niveaux sont mesurés et distingués — c'est exactement ce que le critère 4 exige.",,,,,,,,f1f2f4d2c907924b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,00f1674a,markdown,fr,88eff0538f65640a,"## Cas 3 — navigation : seul $\pi$ bouge (le bras Planners-10b)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,00f1674a,markdown,fr,88eff0538f65640a,"## Cas 3 — navigation : seul $\pi$ bouge (le bras Planners-10b)
 
 Troisième signature : $A$ et $F$ **inchangés**, seule la **politique** change. C'est la position de [Planners-10b](../../SymbolicAI/Planners/04-NeuroSymbolic/Planners-10b-LLM-Space-Reducer-Python.ipynb) : le LLM ne résout pas, il **réduit** l'espace exploré en premier (quelles primitives essayer d'abord) ; le solving reste déterministe. Ici, la version jouet : réordonner l'expansion — `pickup` d'abord, ou `raft` d'abord, contre l'ordre lexicographique.",,,,,,,,88eff0538f65640a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,4bf1a8b1,code,fr,3ed22ad7e773ee87,"pi_lex     = lambda o: o.nom
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,4bf1a8b1,code,fr,3ed22ad7e773ee87,"pi_lex     = lambda o: o.nom
 pi_pickup  = lambda o: (0 if o.nom.startswith(""pickup"") else 1, o.nom)
 pi_raft    = lambda o: (0 if o.nom.startswith(""raft"")   else 1, o.nom)
 
@@ -74940,7 +74940,7 @@ print(f""{'but':24s} {'pi_lex':>8s} {'pi_pickup':>10s} {'pi_raft':>8s}   h*"")
 for b_nom, b_cond in sorted(BUTS.items()):
     res = [expansions_pour_but(INITIAL, A_T1, b_cond, cle) for cle in (pi_lex, pi_pickup, pi_raft)]
     print(f""  {b_nom:22s} {res[0][0]:>7d} {res[1][0]:>9d} {res[2][0]:>7d}   {res[0][1]} (inchange)"")",,,,,,,,3ed22ad7e773ee87,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,848ecbd4,markdown,fr,28c1a395309c6598,"### Lecture : trois signatures, un seul quadruplet
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,848ecbd4,markdown,fr,28c1a395309c6598,"### Lecture : trois signatures, un seul quadruplet
 
 $\pi_{pickup}$ améliore la découverte de $g_2$ (33 → 32) et $g_3$ (8 → 7) ; $h^*$ est **inchangé** partout (la distance optimale ne dépend pas de l'ordre d'exploration — garanti par le lake : l'admissibilité de $h^+$ ne connaît pas $\pi$). La table des trois cas de la strate 7, sur le même domaine :
 
@@ -74951,7 +74951,7 @@ $\pi_{pickup}$ améliore la découverte de $g_2$ (33 → 32) et $g_3$ (8 → 7) 
 | **Navigation** | **inchangé** | **inchangé** | inchangé | $\pi_{pickup}$ : exp($g_3$) 8 → 7, $h^*$ stable |
 
 « L'agent a progressé » ne dit rien tant que la ligne du tableau n'est pas nommée. C'est la réponse du quadruplet à la formule nébuleuse.",,,,,,,,28c1a395309c6598,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,cad1a5fa,markdown,fr,d4e6ecfd09e14376,"## À retenir
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,cad1a5fa,markdown,fr,d4e6ecfd09e14376,"## À retenir
 
 *Planners-5c mesurait le différentiel d'atteignabilité mais n'avait pas le contrôle négatif **exécuté** (exercice 2 non résolu), ni le noyau, ni $r$. Planners-10b montrait la réduction LLM sur un autre domaine (grilles ARC-like), sans lien avec l'élargissement. La greffe :*
 
@@ -74959,13 +74959,13 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,cad1
 2. **exécute** le contrôle négatif : +50 % d'états, 0 but nouveau — la croissance d'espace n'est pas le progrès ;
 3. **mesure le noyau** à deux niveaux : vide au système (monotonie STRIPS, confirmée), non vide au solveur à budget ;
 4. **discrimine les trois cas** de la strate 7 sur le même banc — le témoin de contraction *certifiée* (#13565, Beck-Fiala) viendra greffer le quatrième quand livré.",,,,,,,,d4e6ecfd09e14376,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,990f3121,markdown,fr,03afc9b281bde92b,"## Limites
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,990f3121,markdown,fr,03afc9b281bde92b,"## Limites
 
 - Le domaine est **petit** (36-78 états) : les effets de budget sont visibles à $B \in [30, 120]$, pas à l'échelle du mur de Planners-10b (15 000 nœuds). La structure des trois signatures est identique ; les magnitudes ne se transfèrent pas linéairement.
 - La monotonie STRIPS (noyau système vide) est une propriété du **cadre** (actions optionnelles, sans contraintes globales) : un domaine à invariants (capacité, Beck-Fiala) peut avoir un noyau système non vide — c'est l'exercice 3.
 - $\pi$ jouet : trois ordres statiques. Le réducteur de Planners-10b est *par tâche* (le LLM propose le sous-ensemble pertinent) — une politique dépendante de l'état, plus riche que nos clés de tri constantes.
 - Les proxys $|\Delta A|$, $r$ sont des **bornes d'exploration**, pas des prédicteurs de performance d'agent complet (pas de récompense, pas d'apprentissage ici).",,,,,,,,03afc9b281bde92b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,0ea4e464,markdown,fr,7d8df1a1a9f8832f,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,0ea4e464,markdown,fr,7d8df1a1a9f8832f,"## Vérifiez votre compréhension
 
 1. Le contrôle négatif exécuté donne « +50 % d'états, 0 but nouveau » : que prouve-t-il ?
 2. Le noyau est mesuré à deux niveaux — vide au système, non vide au solveur à budget : pourquoi les distinguer ?
@@ -74979,7 +74979,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,0ea4
 3. Quand le domaine porte des **invariants** : la monotonie tient aux actions optionnelles sans contraintes globales ; un domaine à contrainte de capacité (l'invariant carry-capacity-1 / main-libre de l'exercice 3, ou Beck-Fiala) peut rendre un but atteignable inatteignable après greffe — le noyau système devient non vide. C'est le quatrième cas que le témoin de contraction *certifiée* (#13565) viendra greffer sur ce banc.
 
 </details>",,,,,,,,7d8df1a1a9f8832f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,be522e9f,code,fr,bd122cece039cb94,"# Exercice 1 a completer : la primitive qui piege reellement.
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,be522e9f,code,fr,bd122cece039cb94,"# Exercice 1 a completer : la primitive qui piege reellement.
 # Ajouter burn-plank (detruire la planchette AVANT pickup : etat-piege plus precoce
 # que discard -- preconditions {plank-at-x1-y1} sans holding), construire A_t1+burn,
 # mesurer : (a) |A| croit-il davantage qu'avec discard ? (b) exp(g1) et exp(g2) :
@@ -74987,22 +74987,22 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,be52
 # entre ""ajout inutile"" et ""ajout nuisible"".
 print(""Exercice a completer"")
 resultat = None  # TODO etudiant",,,,,,,,bd122cece039cb94,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,80a67260,markdown,fr,e86be383f458c619,"### Exercice 2 — La politique dégradante
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,80a67260,markdown,fr,e86be383f458c619,"### Exercice 2 — La politique dégradante
 
 Construire $\pi_{degrade}$ qui fait **pire** que l'ordre lexicographique sur au moins un but (indice : mettre les `move` inutiles en tête, ou trier par nom décroissant). Mesurer la dégradation, et vérifier que $h^*$ reste inchangé — la politique ne peut dégrader la *découverte*, jamais la *distance*.",,,,,,,,e86be383f458c619,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,7b838b9c,code,fr,b04249c7ac42f6de,"# Exercice 2 a completer : pi_degrade = lambda o: ... ; mesurer
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,7b838b9c,code,fr,b04249c7ac42f6de,"# Exercice 2 a completer : pi_degrade = lambda o: ... ; mesurer
 # expansions_pour_but(INITIAL, A_T1, BUTS[...], pi_degrade) sur les 3 buts,
 # comparer a pi_lex, confirmer h* inchange.
 print(""Exercice a completer"")
 resultat = None  # TODO etudiant",,,,,,,,b04249c7ac42f6de,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,066c6521,markdown,fr,e0918b1c1611924f,"### Exercice 3 — Le noyau **système** non vide : la contrainte d'invariant
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,066c6521,markdown,fr,e0918b1c1611924f,"### Exercice 3 — Le noyau **système** non vide : la contrainte d'invariant
 
 Le noyau système est vide en STRIPS pur (actions optionnelles). Le rendre non vide : ajouter un **invariant global** — par exemple `carry-capacity-1` (on ne peut tenir qu'un objet à la fois : chaque `pickup-x` a en précondition `hand-free`, chaque `pickup-y` supprime `hand-free`). Construire ce vocabulaire $A_{t1}^{cap}$ et montrer qu'un but **atteignable dans $A_{t1}$** devient inatteignable : le noyau système, cette fois, est mesuré non vide. C'est le pont vers la contraction **certifiée** de #13565 (Beck-Fiala).",,,,,,,,e0918b1c1611924f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,32da4001,code,fr,ef4865f2378e56f2,"# Exercice 3 a completer : construire A_t1_cap (invariant hand-free sur les pickups),
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,32da4001,code,fr,ef4865f2378e56f2,"# Exercice 3 a completer : construire A_t1_cap (invariant hand-free sur les pickups),
 # mesurer les buts atteignables, identifier le but perdu vs A_t1 -- le noyau systeme.
 print(""Exercice a completer"")
 resultat = None  # TODO etudiant",,,,,,,,ef4865f2378e56f2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,945ed9e8,markdown,fr,f19f7c3b4d170bf9,"## Pour aller plus loin
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,945ed9e8,markdown,fr,f19f7c3b4d170bf9,"## Pour aller plus loin
 
 - Issue #13568 — la greffe 2 : quadruplet $(A, F, r, \pi)$, contrôle négatif, noyau.
 - [Planners-5c — Le différentiel d'atteignabilité](../../SymbolicAI/Planners/02-Classical/Planners-05c-Differentiel-Atteignabilite-Python.ipynb) — le socle STRIPS et le domaine, copiés fidèlement.
@@ -75013,18 +75013,18 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb,945e
 - **[ICT-Greffe4 — Le vote argumenté sur chaîne](ICT-Greffe4-VoteOnChain-Python.ipynb)** : fermer la boucle argumentation, choix social et exécution on-chain.
 - **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.
 ",,,,,,,,f19f7c3b4d170bf9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-000,markdown,fr,9199ccc1a69f4685,"# ICT-Greffe2 — Le quadruplet $(A, F, r, \pi)$ : rendre « élargir son espace » testable
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-000,markdown,fr,fedc805261b1dce5,"# ICT-30b — Le quadruplet $(A, F, r, \pi)$ : rendre « élargir son espace » testable
 
-**Navigation** : [Index](README.md) | [<< ICT-30 Inhibited Invention](ICT-30-InhibitedInvention-Python.ipynb) | [Version Python](ICT-Greffe2-EspaceAtteignable-Python.ipynb) | [Version C#](ICT-Greffe2-EspaceAtteignable-CSharp.ipynb)
+**Navigation** : [Index](README.md) | [<< ICT-30 Inhibited Invention](ICT-30-InhibitedInvention-Python.ipynb) | [Version Python](ICT-30b-EspaceAtteignable-Python.ipynb) | [Version C#](ICT-30b-EspaceAtteignable-CSharp.ipynb)
 
 **Greffe 2 de la strate 7** (#13568). La strate 7 dit que les agents « élargissent leur espace ». La formule est nébuleuse — ce notebook la rend **mesurable** en nommant quatre objets, et en montrant que chacun des quatre peut bouger **indépendamment** des trois autres. Le banc consomme deux instruments déjà livrés par la série [Planners](../../SymbolicAI/Planners/README.md) :
 
 - **[Planners-5c](../../SymbolicAI/Planners/02-Classical/Planners-05c-Differentiel-Atteignabilite-Python.ipynb)** — le *différentiel d'atteignabilité* : ce que l'ajout d'une primitive rend possible (bras **élargissement**) ;
 - **[Planners-10b](../../SymbolicAI/Planners/04-NeuroSymbolic/Planners-10b-LLM-Space-Reducer-Python.ipynb)** — le LLM comme *réducteur d'espace* (bras **restriction**, moteur [aicpp](https://github.com/Julien-Livet/aicpp)).
 
-Aucun des deux ne nomme le quadruplet complet ; aucun ne mesure le **noyau** (ce que l'ajout rend *inatteignable*). C'est ce que cette greffe ajoute — sur le **même domaine** que Planners-5c, en consommant son socle sans le re-dériver.",,,,,,,,9199ccc1a69f4685,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-001,markdown,fr,16e8778ab95eef31,> **Statut épistémique** — **Sans verdict à ce jour** : aucune ligne de la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,16e8778ab95eef31,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-002,markdown,fr,cf98a1b6364a44e3,"## Le quadruplet, nommé
+Aucun des deux ne nomme le quadruplet complet ; aucun ne mesure le **noyau** (ce que l'ajout rend *inatteignable*). C'est ce que cette greffe ajoute — sur le **même domaine** que Planners-5c, en consommant son socle sans le re-dériver.",,,,,,,,fedc805261b1dce5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-001,markdown,fr,16e8778ab95eef31,> **Statut épistémique** — **Sans verdict à ce jour** : aucune ligne de la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,16e8778ab95eef31,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-002,markdown,fr,cf98a1b6364a44e3,"## Le quadruplet, nommé
 
 | Objet | Définition opérationnelle | Se mesure par |
 |---|---|---|
@@ -75034,10 +75034,10 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-0
 | $\pi$ — politique | l'**ordre d'expansion** des successeurs (ici : déterministe, paramétrable) | coût en expansions de la première découverte d'un but |
 
 Pourquoi **quatre** objets : dire « l'agent a progressé » sans dire *lequel* des quatre a bougé ne dit rien. Élargir $A$ sans vérifier $F$ peut **contracter** $r$ (l'espace croît plus vite que le budget) ; changer $\pi$ améliore la navigation sans toucher ni $A$ ni $F$. Les trois cas de figure de la strate 7 (contraction certifiée / navigation améliorée / élargissement réel) deviennent trois **signatures différentes** sur le quadruplet — et la greffe 1 de #13565 (Beck-Fiala) fournira le témoin de contraction *certifiée* quand il sera livré.",,,,,,,,cf98a1b6364a44e3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-003,markdown,fr,47daef2e5b85fa19,"## Le socle STRIPS — copie de Planners-5c, garanties du lake
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-003,markdown,fr,47daef2e5b85fa19,"## Le socle STRIPS — copie de Planners-5c, garanties du lake
 
 Le moteur est celui de Planners-5c (copie fidèle, non modifiée). Il consomme le lake `planning_lean` **sans le re-dériver** : les trois résultats certifiés sans `sorry` qui fondent la lecture sont cités en garantie dans la section suivante.",,,,,,,,47daef2e5b85fa19,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-004,code,fr,89483e01749ea324,"use std::collections::{BTreeSet, HashMap, VecDeque};
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-004,code,fr,89483e01749ea324,"use std::collections::{BTreeSet, HashMap, VecDeque};
 
 // Operateur STRIPS : preconditions, ajouts, suppressions (frozenset -> BTreeSet)
 #[derive(Clone)]
@@ -75094,7 +75094,7 @@ fn bfs_budget(initial: &BTreeSet<String>, ops: &[Op], budget: Option<usize>, cle
 }
 
 println!(""Moteur STRIPS charge (copie Planners-5c) : step + BFS budgete + politique parametrable."");",,,,,,,,89483e01749ea324,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-005,markdown,fr,f6bce3108d27ff02,"### Ce que le lake garantit — et pourquoi il n'est pas re-dérivé ici
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-005,markdown,fr,f6bce3108d27ff02,"### Ce que le lake garantit — et pourquoi il n'est pas re-dérivé ici
 
 Le lake `planning_lean` (consommé par Planners-5b/5c) prouve, sans `sorry` :
 
@@ -75105,10 +75105,10 @@ Le lake `planning_lean` (consommé par Planners-5b/5c) prouve, sans `sorry` :
 | admissibilité $h^+ \le h^*$ | `Planning/Admissibility.lean:41` | les minorants heuristiques ne mentent jamais sur la distance |
 
 L'interdit de #13568 est explicite : **réimplémenter un espace d'états, une relaxation ou une heuristique dans `ict/` alors que `planning_lean` les prouve**. Ce notebook n'en réimplémente aucune : le BFS est l'*instrument de mesure* de $A$ et $F$ (c'est le rôle qu'il a déjà dans Planners-5c), les garanties sont citées, pas re-prouvées.",,,,,,,,f6bce3108d27ff02,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-006,markdown,fr,9b68fb773e07bf37,"## Le domaine : deux rives, un gouffre, un radeau qui n'existe pas encore
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-006,markdown,fr,9b68fb773e07bf37,"## Le domaine : deux rives, un gouffre, un radeau qui n'existe pas encore
 
 Domaine de Planners-5c, copie fidèle : deux rives (colonnes 0-2 et 4-5), un gouffre (colonne 3, infranchissable), une planchette, une clé, un trésor. Trois buts : $g_1$ (balise sur la rive droite), $g_2$ (détenir le trésor), $g_3$ (détenir la clé). Dans le vocabulaire de base $A_t$, la rive droite est **inatteignable** — donc $g_1$ et $g_2$ aussi.",,,,,,,,9b68fb773e07bf37,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-007,code,fr,58a838b107fbf0c0,"use std::collections::BTreeSet;
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-007,code,fr,58a838b107fbf0c0,"use std::collections::BTreeSet;
 
 #[derive(Clone)]
 struct Op {
@@ -75191,7 +75191,7 @@ let buts: Vec<(&str, BTreeSet<String>)> = vec![
 println!(""Cases existantes : {} (colonne 3 = gouffre)"", cases.len());
 let noms: Vec<&str> = buts.iter().map(|(n, _)| *n).collect();
 println!(""Buts : {}"", py_list(&noms));",,,,,,,,58a838b107fbf0c0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-008,code,fr,712be6ef9c9b8b06,"use std::collections::BTreeSet;
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-008,code,fr,712be6ef9c9b8b06,"use std::collections::BTreeSet;
 
 #[derive(Clone)]
 struct Op {
@@ -75291,10 +75291,10 @@ let vocabs: Vec<(&str, Vec<Op>)> = vec![
 for (nom, v) in &vocabs {
     println!(""{:<16} |V| = {} operateurs"", nom, v.len());
 };",,,,,,,,712be6ef9c9b8b06,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-009,markdown,fr,2d2e4d2fa00df1a2,"## $A$ — le différentiel d'atteignabilité **système**
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-009,markdown,fr,2d2e4d2fa00df1a2,"## $A$ — le différentiel d'atteignabilité **système**
 
 Première mesure : l'espace ambiant $A(V)$ en entier (BFS exhaustif), et les buts atteignables dans chacun.",,,,,,,,2d2e4d2fa00df1a2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-010,code,fr,a8ddf94c4d71a4e4,"use std::collections::{BTreeSet, HashMap, VecDeque};
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-010,code,fr,a8ddf94c4d71a4e4,"use std::collections::{BTreeSet, HashMap, VecDeque};
 
 #[derive(Clone)]
 struct Op {
@@ -75466,13 +75466,13 @@ fn py_list(items: &[&str]) -> String {
         println!(""{:<16} |A| = {:>4} etats   buts atteignables : {}/3 {}"", nom, dist.len(), buts_ok.len(), py_list(&prefixes));
     }
 };",,,,,,,,a8ddf94c4d71a4e4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-011,markdown,fr,9d70610139505c2b,"### Lecture : le différentiel non nul (critère 2 de #13568)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-011,markdown,fr,9d70610139505c2b,"### Lecture : le différentiel non nul (critère 2 de #13568)
 
 `+raft` fait passer de **1/3** à **3/3** buts : $g_1$ (balise) et $g_2$ (trésor) sont **nouvellement atteignables**. C'est l'élargissement réel au niveau du **système** — exactement le différentiel de Planners-5c, désormais exprimé sur le quadruplet : $A$ croît (36 → 60 états) **et** les buts bougent.",,,,,,,,9d70610139505c2b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-012,markdown,fr,54c71d08e6fbf5c2,"## Contrôle négatif : la primitive stérile (critère 3)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-012,markdown,fr,54c71d08e6fbf5c2,"## Contrôle négatif : la primitive stérile (critère 3)
 
 Un différentiel *toujours positif* ne mesure pas, il décore. Le contrôle obligatoire : un ajout de primitive qui **n'élargit rien**. `discard-plank` (jeter la planchette) est le candidat — dans $A_t$ il n'y a rien à traverser, la planchette ne sert à rien, la détruire ne peut pas aider.",,,,,,,,54c71d08e6fbf5c2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-013,code,fr,6931a5f321bc3028,"use std::collections::{BTreeSet, HashMap, VecDeque};
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-013,code,fr,6931a5f321bc3028,"use std::collections::{BTreeSet, HashMap, VecDeque};
 
 #[derive(Clone)]
 struct Op {
@@ -75667,7 +75667,7 @@ fn py_list(items: &[&str]) -> String {
         println!(""A_t -> {:<16} nouveaux = {}   perdus = {}"", nom, nouveaux_str, perdus_str);
     }
 };",,,,,,,,6931a5f321bc3028,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-014,markdown,fr,ed780b40b69d8deb,"### Lecture : $|\Delta A|$ décore, $\Delta(\text{buts})$ discrimine
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-014,markdown,fr,ed780b40b69d8deb,"### Lecture : $|\Delta A|$ décore, $\Delta(\text{buts})$ discrimine
 
 Le résultat central du contrôle négatif : `A_t -> A_t+discard` fait croître $|A|$ de **36 à 54 états (+50 %)** sans rendre **aucun** but nouveau. Une mesure naïve de « progrès » par croissance d'espace ($|\Delta A| > 0$) validerait cet ajout — à tort. Le différentiel qui mesure est $\Delta(\text{buts atteignables})$, et lui reste **exactement nul**.
 
@@ -75675,10 +75675,10 @@ Verbatim de la sortie : « A_t -> A_t+discard nouveaux = AUCUN perdus = aucun »
 
 
 La leçon pour la strate 7 : « élargir son espace » n'a de valeur que relativement à ce que l'agent **veut atteindre**. Un espace qui croît de 50 % sans ouvrir aucun but est du bruit, pas du progrès.",,,,,,,,ed780b40b69d8deb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-015,markdown,fr,47e7976a9823994e,"## $F$ et $r$ : le solveur a un budget
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-015,markdown,fr,47e7976a9823994e,"## $F$ et $r$ : le solveur a un budget
 
 Le système n'est pas le solveur. Un BFS réel s'arrête à $B$ expansions — c'est le mur de Planners-10b (`BUDGET_NODES = 15 000`). Ici $F_B$ = découvert à budget $B$, $r = |F_B|/|A|$.",,,,,,,,47e7976a9823994e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-016,code,fr,968fb98ac3c64a9c,"use std::collections::{BTreeSet, HashMap, VecDeque};
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-016,code,fr,968fb98ac3c64a9c,"use std::collections::{BTreeSet, HashMap, VecDeque};
 
 #[derive(Clone)]
 struct Op {
@@ -75854,18 +75854,18 @@ fn py_list(items: &[&str]) -> String {
         }
     }
 };",,,,,,,,968fb98ac3c64a9c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-017,markdown,fr,4103411e9178f3b7,"### Lecture : l'élargissement non contrôlé **contracte** la liberté résiduelle
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-017,markdown,fr,4103411e9178f3b7,"### Lecture : l'élargissement non contrôlé **contracte** la liberté résiduelle
 
 À budget $B=30$ : $r$ chute de **94,4 %** ($A_t$) à **53,8 %** ($A_{t1}$+discard). Le prix se paie deux fois : $r$ descend de **94,4 %** ($A_t$) à **66,7 %** ($A_{t1}$), puis à **53,8 %** ($A_{t1}$+discard). Le tableau réserve un piège : $A_{t1}$+discard affiche « buts dans F : ['g2', 'g3'] » — à budget serré, `discard` fait **perdre $g_1$** du front atteignable, alors même qu'il n'ajoutait aucun but. À $B=120$, $r$ remonte à **100,0 %** partout : la contraction n'est pas une propriété du système, c'est une propriété du **budget**.
 
 Le quadruplet isole le paradoxe : élargir $A$ (le système peut plus) peut **réduire** $r$ (le solveur explore une part plus petite de ce qui existe). L'espace croît plus vite que le budget — c'est la face sombre de l'élargissement, invisible si on ne regarde que $A$.",,,,,,,,4103411e9178f3b7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-018,markdown,fr,23e73d6d94ba2b3b,"## Le noyau : ce que la primitive ajoutée rend **inatteignable** (critère 4)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-018,markdown,fr,23e73d6d94ba2b3b,"## Le noyau : ce que la primitive ajoutée rend **inatteignable** (critère 4)
 
 L'obligation méthodologique de #13565/#13568 : ne jamais conclure « élargissement » sans chercher le **noyau** — ce que l'ajout rend inatteignable. Deux niveaux à distinguer honnêtement :
 
 1. **Noyau système** : dans STRIPS, les actions sont *optionnelles* — un ancien plan reste valide après l'ajout (monotonie de l'atteignabilité). Le noyau système est donc **vide** par construction : la mesure ci-dessus le confirme (`perdus = aucun` partout).
 2. **Noyau à budget fixe** : le solveur, lui, n'a pas cette clémence. À $B$ constant, élargir le vocabulaire dilue le budget sur plus de successeurs — des buts qui tenaient dans $F$ peuvent en sortir.",,,,,,,,23e73d6d94ba2b3b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-019,code,fr,8d6b3fd861cb33d6,"use std::collections::{BTreeSet, HashMap, VecDeque};
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-019,code,fr,8d6b3fd861cb33d6,"use std::collections::{BTreeSet, HashMap, VecDeque};
 
 #[derive(Clone)]
 struct Op {
@@ -76059,7 +76059,7 @@ fn py_opt(o: Option<i64>) -> String {
         println!(""  {:<24} {}"", b_nom, ligne);
     }
 };",,,,,,,,8d6b3fd861cb33d6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-020,markdown,fr,f1f2f4d2c907924b,"### Lecture : le noyau non vide vit à budget fixe
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-020,markdown,fr,f1f2f4d2c907924b,"### Lecture : le noyau non vide vit à budget fixe
 
 Verbatim des expansions à la première découverte : $g_1$ « A_t=None A_t+discard=None A_t1 (+raft)=39 A_t1+discard=50 », $g_2$ « None None 33 42 », $g_3$ « 8 8 8 8 » — $g_1$ et $g_2$ exigent le raft (indisponible → `None`), $g_3$ est atteint partout en 8 expansions. La nécessité du raft se lit sur deux lignes, l'indifférence sur la troisième.
 
@@ -76068,10 +76068,10 @@ Verbatim des expansions à la première découverte : $g_1$ « A_t=None A_t+disc
 - $g_2$ : **33** dans $A_{t1}$ contre **42** dans $A_{t1}$+discard.
 
 Lecture directe sur le tableau $F/r$ à $B=30$ : $g_1$ est **dans** $F(A_{t1})$ mais **hors** $F(A_{t1}$+discard$)$ — l'ajout de `discard` (une primitive qui ne sert à *rien*) a rendu $g_1$ inatteignable **au solveur à budget constant**. C'est le noyau : pas au système (monotonie), mais au solveur (dilution). Les deux niveaux sont mesurés et distingués — c'est exactement ce que le critère 4 exige.",,,,,,,,f1f2f4d2c907924b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-021,markdown,fr,88eff0538f65640a,"## Cas 3 — navigation : seul $\pi$ bouge (le bras Planners-10b)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-021,markdown,fr,88eff0538f65640a,"## Cas 3 — navigation : seul $\pi$ bouge (le bras Planners-10b)
 
 Troisième signature : $A$ et $F$ **inchangés**, seule la **politique** change. C'est la position de [Planners-10b](../../SymbolicAI/Planners/04-NeuroSymbolic/Planners-10b-LLM-Space-Reducer-Python.ipynb) : le LLM ne résout pas, il **réduit** l'espace exploré en premier (quelles primitives essayer d'abord) ; le solving reste déterministe. Ici, la version jouet : réordonner l'expansion — `pickup` d'abord, ou `raft` d'abord, contre l'ordre lexicographique.",,,,,,,,88eff0538f65640a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-022,code,fr,d00254ca6f8f83ab,"use std::collections::{BTreeSet, HashMap, VecDeque};
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-022,code,fr,d00254ca6f8f83ab,"use std::collections::{BTreeSet, HashMap, VecDeque};
 
 #[derive(Clone)]
 struct Op {
@@ -76262,7 +76262,7 @@ fn expansions_pour_but(
         println!(""  {:<22} {:>7} {:>9} {:>7}   {} (inchange)"", b_nom, res[0].0.unwrap(), res[1].0.unwrap(), res[2].0.unwrap(), res[0].1.unwrap());
     }
 };",,,,,,,,d00254ca6f8f83ab,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-023,markdown,fr,28c1a395309c6598,"### Lecture : trois signatures, un seul quadruplet
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-023,markdown,fr,28c1a395309c6598,"### Lecture : trois signatures, un seul quadruplet
 
 $\pi_{pickup}$ améliore la découverte de $g_2$ (33 → 32) et $g_3$ (8 → 7) ; $h^*$ est **inchangé** partout (la distance optimale ne dépend pas de l'ordre d'exploration — garanti par le lake : l'admissibilité de $h^+$ ne connaît pas $\pi$). La table des trois cas de la strate 7, sur le même domaine :
 
@@ -76273,7 +76273,7 @@ $\pi_{pickup}$ améliore la découverte de $g_2$ (33 → 32) et $g_3$ (8 → 7) 
 | **Navigation** | **inchangé** | **inchangé** | inchangé | $\pi_{pickup}$ : exp($g_3$) 8 → 7, $h^*$ stable |
 
 « L'agent a progressé » ne dit rien tant que la ligne du tableau n'est pas nommée. C'est la réponse du quadruplet à la formule nébuleuse.",,,,,,,,28c1a395309c6598,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-024,markdown,fr,d4e6ecfd09e14376,"## À retenir
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-024,markdown,fr,d4e6ecfd09e14376,"## À retenir
 
 *Planners-5c mesurait le différentiel d'atteignabilité mais n'avait pas le contrôle négatif **exécuté** (exercice 2 non résolu), ni le noyau, ni $r$. Planners-10b montrait la réduction LLM sur un autre domaine (grilles ARC-like), sans lien avec l'élargissement. La greffe :*
 
@@ -76281,13 +76281,13 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-0
 2. **exécute** le contrôle négatif : +50 % d'états, 0 but nouveau — la croissance d'espace n'est pas le progrès ;
 3. **mesure le noyau** à deux niveaux : vide au système (monotonie STRIPS, confirmée), non vide au solveur à budget ;
 4. **discrimine les trois cas** de la strate 7 sur le même banc — le témoin de contraction *certifiée* (#13565, Beck-Fiala) viendra greffer le quatrième quand livré.",,,,,,,,d4e6ecfd09e14376,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-025,markdown,fr,03afc9b281bde92b,"## Limites
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-025,markdown,fr,03afc9b281bde92b,"## Limites
 
 - Le domaine est **petit** (36-78 états) : les effets de budget sont visibles à $B \in [30, 120]$, pas à l'échelle du mur de Planners-10b (15 000 nœuds). La structure des trois signatures est identique ; les magnitudes ne se transfèrent pas linéairement.
 - La monotonie STRIPS (noyau système vide) est une propriété du **cadre** (actions optionnelles, sans contraintes globales) : un domaine à invariants (capacité, Beck-Fiala) peut avoir un noyau système non vide — c'est l'exercice 3.
 - $\pi$ jouet : trois ordres statiques. Le réducteur de Planners-10b est *par tâche* (le LLM propose le sous-ensemble pertinent) — une politique dépendante de l'état, plus riche que nos clés de tri constantes.
 - Les proxys $|\Delta A|$, $r$ sont des **bornes d'exploration**, pas des prédicteurs de performance d'agent complet (pas de récompense, pas d'apprentissage ici).",,,,,,,,03afc9b281bde92b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-026,markdown,fr,7d8df1a1a9f8832f,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-026,markdown,fr,7d8df1a1a9f8832f,"## Vérifiez votre compréhension
 
 1. Le contrôle négatif exécuté donne « +50 % d'états, 0 but nouveau » : que prouve-t-il ?
 2. Le noyau est mesuré à deux niveaux — vide au système, non vide au solveur à budget : pourquoi les distinguer ?
@@ -76301,7 +76301,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-0
 3. Quand le domaine porte des **invariants** : la monotonie tient aux actions optionnelles sans contraintes globales ; un domaine à contrainte de capacité (l'invariant carry-capacity-1 / main-libre de l'exercice 3, ou Beck-Fiala) peut rendre un but atteignable inatteignable après greffe — le noyau système devient non vide. C'est le quatrième cas que le témoin de contraction *certifiée* (#13565) viendra greffer sur ce banc.
 
 </details>",,,,,,,,7d8df1a1a9f8832f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-027,code,fr,7351c44b0a3df0a0,"// Exercice 1 a completer : la primitive qui piege reellement.
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-027,code,fr,7351c44b0a3df0a0,"// Exercice 1 a completer : la primitive qui piege reellement.
 // Ajouter burn-plank (detruire la planchette AVANT pickup : etat-piege plus precoce
 // que discard -- preconditions {plank-at-x1-y1} sans holding), construire A_t1+burn,
 // mesurer : (a) |A| croit-il davantage qu'avec discard ? (b) exp(g1) et exp(g2) :
@@ -76309,22 +76309,22 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-0
 // entre ""ajout inutile"" et ""ajout nuisible"".
 println!(""Exercice a completer"");
 let _resultat: Option<i64> = None; // TODO etudiant",,,,,,,,7351c44b0a3df0a0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-028,markdown,fr,e86be383f458c619,"### Exercice 2 — La politique dégradante
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-028,markdown,fr,e86be383f458c619,"### Exercice 2 — La politique dégradante
 
 Construire $\pi_{degrade}$ qui fait **pire** que l'ordre lexicographique sur au moins un but (indice : mettre les `move` inutiles en tête, ou trier par nom décroissant). Mesurer la dégradation, et vérifier que $h^*$ reste inchangé — la politique ne peut dégrader la *découverte*, jamais la *distance*.",,,,,,,,e86be383f458c619,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-029,code,fr,7d94484df68a1531,"// Exercice 2 a completer : pi_degrade = lambda o: ... ; mesurer
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-029,code,fr,7d94484df68a1531,"// Exercice 2 a completer : pi_degrade = lambda o: ... ; mesurer
 // expansions_pour_but(INITIAL, A_T1, BUTS[...], pi_degrade) sur les 3 buts,
 // comparer a pi_lex, confirmer h* inchange.
 println!(""Exercice a completer"");
 let _resultat: Option<i64> = None; // TODO etudiant",,,,,,,,7d94484df68a1531,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-030,markdown,fr,e0918b1c1611924f,"### Exercice 3 — Le noyau **système** non vide : la contrainte d'invariant
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-030,markdown,fr,e0918b1c1611924f,"### Exercice 3 — Le noyau **système** non vide : la contrainte d'invariant
 
 Le noyau système est vide en STRIPS pur (actions optionnelles). Le rendre non vide : ajouter un **invariant global** — par exemple `carry-capacity-1` (on ne peut tenir qu'un objet à la fois : chaque `pickup-x` a en précondition `hand-free`, chaque `pickup-y` supprime `hand-free`). Construire ce vocabulaire $A_{t1}^{cap}$ et montrer qu'un but **atteignable dans $A_{t1}$** devient inatteignable : le noyau système, cette fois, est mesuré non vide. C'est le pont vers la contraction **certifiée** de #13565 (Beck-Fiala).",,,,,,,,e0918b1c1611924f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-031,code,fr,50fb3d986aa81bc4,"// Exercice 3 a completer : construire A_t1_cap (invariant hand-free sur les pickups),
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-031,code,fr,50fb3d986aa81bc4,"// Exercice 3 a completer : construire A_t1_cap (invariant hand-free sur les pickups),
 // mesurer les buts atteignables, identifier le but perdu vs A_t1 -- le noyau systeme.
 println!(""Exercice a completer"");
 let _resultat: Option<i64> = None; // TODO etudiant",,,,,,,,50fb3d986aa81bc4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-032,markdown,fr,87408e670eb5bb23,"## Pour aller plus loin
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-032,markdown,fr,87408e670eb5bb23,"## Pour aller plus loin
 
 - Issue #13568 — la greffe 2 : quadruplet $(A, F, r, \pi)$, contrôle négatif, noyau.
 - [Planners-5c — Le différentiel d'atteignabilité](../../SymbolicAI/Planners/02-Classical/Planners-05c-Differentiel-Atteignabilite-Python.ipynb) — le socle STRIPS et le domaine, copiés fidèlement.
@@ -76336,15 +76336,15 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb,cell-0
 - **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.
 
 > Carnet issu de l'EPIC #26534.",,,,,,,,87408e670eb5bb23,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe4-VoteOnChain-CSharp.ipynb,greffe4-csharp-00,markdown,fr,56ad7d0e2f1ca7e1,"# ICT-Greffe4 — Le vote argumenté sur chaîne : fermer la boucle Argumentation → Choix social → SmartContracts
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe4-VoteOnChain-CSharp.ipynb,greffe4-csharp-00,markdown,fr,8481e04178170d51,"# ICT-Greffe4 — Le vote argumenté sur chaîne : fermer la boucle Argumentation → Choix social → SmartContracts
 
-**Navigation** : [Index](README.md) | [<< Greffe 2 — Espace atteignable](ICT-Greffe2-EspaceAtteignable-CSharp.ipynb) | [Version Python](ICT-Greffe4-VoteOnChain-Python.ipynb)
+**Navigation** : [Index](README.md) | [<< Greffe 2 — Espace atteignable](ICT-30b-EspaceAtteignable-CSharp.ipynb) | [Version Python](ICT-Greffe4-VoteOnChain-Python.ipynb)
 
 **Greffe 4** ([#13570](https://github.com/jsboige/CoursIA/issues/13570)) : le dépôt porte déjà, séparés, les trois organes d'une **procédure de choix social argumentée** — l'argumentation de Dung (ICT/Tweety), les règles de vote (SocialChoice), le comptage exécutable et falsifiable (SmartContracts : SC-17 vote vérifiable, SC-9 gouvernance DAO, SC-13 fuzz d'invariants). Cette greffe les **branche ensemble** : les positions votées **viennent du graphe argumentatif**, l'agrégation est une **règle nommée et justifiée** (Borda), l'exécution et l'audit sont **sur chaîne**, et la robustesse est **falsifiée par fuzzing** — y compris sur un contrat volontairement cassé.
 
 > Une greffe ne redémontre pas ce que les organes prouvent déjà : elle les **consomme** (principe #13564 — nommer l'organe natif plutôt que le réimplémenter). Côté Python : `ict/argumentation.py` (DungAF, sémantique grounded), les contrats `BordaVote`/`BordaVoteBroken` du projet Foundry `greffe4-vote` (compagnon de ce notebook), et l'outillage SC-12/SC-13 (forge, invariant fuzzing).
 >
-> Côté C#, ce carnet porte **l'API** de l'organe (`DungAF`, `grounded_labeling`) dans la seule BCL .NET, qui n'a pas d'équivalent de la sémantique grounded : c'est une **réimplémentation BCL déclarée**, dont le périmètre et les limites sont consignés dans la fiche de parité des jumeaux (`scripts/notebook_tools/twin_pairs.d/`). Le contrat Foundry, lui, **n'est pas re-derivé** : il est **consommé** — `forge` est invoqué sur le projet `greffe4-vote`, le même que côté Python.",,,,,,,,56ad7d0e2f1ca7e1,,,,,,,,,,,,,,,
+> Côté C#, ce carnet **consomme aussi** l'organe : `DungAF` et `grounded_labeling` de `ict/argumentation.py` sont appelés par **Python.NET** (pont `Config/PythonNetLoader.cs`), sans réimplémentation de la sémantique grounded ; seules les extensions locales du carnet (rounds d'entrée, position) restent en C#, validées contre l'organe. Le contrat Foundry, lui, **n'est pas re-derivé** : il est **consommé** — `forge` est invoqué sur le projet `greffe4-vote`, le même que côté Python.",,,,,,,,8481e04178170d51,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe4-VoteOnChain-CSharp.ipynb,greffe4-csharp-01,markdown,fr,16e8778ab95eef31,> **Statut épistémique** — **Sans verdict à ce jour** : aucune ligne de la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,16e8778ab95eef31,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe4-VoteOnChain-CSharp.ipynb,greffe4-csharp-02,markdown,fr,4b540db090a2822b,> **Acquis et parenté** : greffe 4 (boucle fermée Argumentation → Choix social → SmartContracts) — consomme `ict/argumentation.py` et les contrats du foundry : [SC-12-Foundry-Testing-Python](../../SymbolicAI/SmartContracts/03-Foundry-Testing/SC-12-Foundry-Testing-Python.ipynb) et [SC-13-Fuzz-Invariants-Python](../../SymbolicAI/SmartContracts/03-Foundry-Testing/SC-13-Fuzz-Invariants-Python.ipynb).,,,,,,,,4b540db090a2822b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe4-VoteOnChain-CSharp.ipynb,greffe4-csharp-03,markdown,fr,3769488d79e6f86f,"## Les trois organes, et ce que chacun apporte à la boucle
@@ -76921,13 +76921,13 @@ Deux résultats à retenir :
 - [#13567](https://github.com/jsboige/CoursIA/issues/13567) — le graphe argumentatif AIF (séquencé) ; cette greffe consomme l'organe DungAF en attendant.
 - Dung (1995), *On the Acceptability of Arguments and its Fundamental Role in Nonmonotonic Reasoning* — la sémantique grounded.
 - Gibbard (1973) / Satterthwaite (1975) — le théorème d'impossibilité de la manipulation.",,,,,,,,87270b6bc18f131d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe4-VoteOnChain-Python.ipynb,08642625,markdown,fr,0daf53e3389ac9cc,"# ICT-Greffe4 — Le vote argumenté sur chaîne : fermer la boucle Argumentation → Choix social → SmartContracts
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe4-VoteOnChain-Python.ipynb,08642625,markdown,fr,3fb7b10907db2100,"# ICT-Greffe4 — Le vote argumenté sur chaîne : fermer la boucle Argumentation → Choix social → SmartContracts
 
-**Navigation** : [Index](README.md) | [<< Greffe 2 — Espace atteignable](ICT-Greffe2-EspaceAtteignable-Python.ipynb) | [Version C#](ICT-Greffe4-VoteOnChain-CSharp.ipynb)
+**Navigation** : [Index](README.md) | [<< Greffe 2 — Espace atteignable](ICT-30b-EspaceAtteignable-Python.ipynb) | [Version C#](ICT-Greffe4-VoteOnChain-CSharp.ipynb) | [Version Rust](ICT-Greffe4-VoteOnChain-Rust.ipynb)
 
 **Greffe 4** ([#13570](https://github.com/jsboige/CoursIA/issues/13570)) : le dépôt porte déjà, séparés, les trois organes d'une **procédure de choix social argumentée** — l'argumentation de Dung (ICT/Tweety), les règles de vote (SocialChoice), le comptage exécutable et falsifiable (SmartContracts : SC-17 vote vérifiable, SC-9 gouvernance DAO, SC-13 fuzz d'invariants). Cette greffe les **branche ensemble** : les positions votées **viennent du graphe argumentatif**, l'agrégation est une **règle nommée et justifiée** (Borda), l'exécution et l'audit sont **sur chaîne**, et la robustesse est **falsifiée par fuzzing** — y compris sur un contrat volontairement cassé.
 
-> Une greffe ne redémontre pas ce que les organes prouvent déjà : elle les **consomme** (principe #13564 — nommer l'organe natif plutôt que le réimplémenter). Ici : `ict/argumentation.py` (DungAF, sémantique grounded), les contrats `BordaVote`/`BordaVoteBroken` du projet Foundry `greffe4-vote` (compagnon de ce notebook), et l'outillage SC-12/SC-13 (forge, invariant fuzzing).",,,,,,,,0daf53e3389ac9cc,,,,,,,,,,,,,,,
+> Une greffe ne redémontre pas ce que les organes prouvent déjà : elle les **consomme** (principe #13564 — nommer l'organe natif plutôt que le réimplémenter). Ici : `ict/argumentation.py` (DungAF, sémantique grounded), les contrats `BordaVote`/`BordaVoteBroken` du projet Foundry `greffe4-vote` (compagnon de ce notebook), et l'outillage SC-12/SC-13 (forge, invariant fuzzing).",,,,,,,,3fb7b10907db2100,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe4-VoteOnChain-Python.ipynb,statut-epistemique,markdown,fr,16e8778ab95eef31,> **Statut épistémique** — **Sans verdict à ce jour** : aucune ligne de la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,16e8778ab95eef31,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe4-VoteOnChain-Python.ipynb,acquis-renvoi,markdown,fr,4b540db090a2822b,"> **Acquis et parenté** : greffe 4 (boucle fermée Argumentation → Choix social → SmartContracts) — consomme `ict/argumentation.py` et les contrats du foundry : [SC-12-Foundry-Testing-Python](../../SymbolicAI/SmartContracts/03-Foundry-Testing/SC-12-Foundry-Testing-Python.ipynb) et [SC-13-Fuzz-Invariants-Python](../../SymbolicAI/SmartContracts/03-Foundry-Testing/SC-13-Fuzz-Invariants-Python.ipynb).
 ",,,,,,,,4b540db090a2822b,,,,,,,,,,,,,,,
@@ -77260,7 +77260,7 @@ if not BULLETINS_V4 or not gagnants:
 else:
     print(""Gagnants atteints :"", sorted(set(gagnants)))
     print(""C2 elu par un ballot de V4 :"", ""OUI"" if ""C2"" in gagnants else ""NON"")",,,,,,,,1ba91a8de3579ea1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe4-VoteOnChain-Python.ipynb,cf6e24f6,markdown,fr,afedc065de6ac75c,"## À retenir
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe4-VoteOnChain-Python.ipynb,cf6e24f6,markdown,fr,c657939fc9593622,"## À retenir
 
 *La boucle est fermée : **les raisons** (un AF de Dung, sémantique grounded — organe `ict/argumentation.py`), **l'agrégation** (Borda, nommée et justifiée — 3-2-1 on-chain), **l'exécution et l'audit** (contrats Foundry, invariants I1/I2 fuzzés sur >1500 bulletins adverses, contre-exemple découvert par le fuzzer sur le contrat cassé). Les trois organes préexistaient, séparés, dans le dépôt ; la greffe les a **branchés** sans en réimplémenter aucun.*
 
@@ -77276,10 +77276,11 @@ Deux résultats à retenir :
 - Dung (1995), *On the Acceptability of Arguments and its Fundamental Role in Nonmonotonic Reasoning* — la sémantique grounded.
 - Gibbard (1973) / Satterthwaite (1975) — le théorème d'impossibilité de la manipulation.
 - SC-13 — Fuzz & Invariants : la paire naïf/corrigé dont `BordaVote`/`BordaVoteBroken` est la continuation directe.
-- Greffe 2 — [Espace atteignable](ICT-Greffe2-EspaceAtteignable-Python.ipynb) : la greffe précédente de la strate 7.
+- Greffe 2 — [Espace atteignable](ICT-30b-EspaceAtteignable-Python.ipynb) : la greffe précédente de la strate 7.
 - **[ICT-Greffe5 — L'attribution causale](ICT-Greffe5-AttributionCausale-Python.ipynb)** : la boucle suivante — de la décision à l'attribution.
-- **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.",,,,,,,,afedc065de6ac75c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-CSharp.ipynb,cell-000,markdown,fr,f8ec913ba3872c22,"# ICT-Greffe5 -- Attribution causale de l'intervention sur l'espace atteignable
+- **Version Rust** → [ICT-Greffe4-VoteOnChain-Rust](ICT-Greffe4-VoteOnChain-Rust.ipynb) — le même carnet, porté en Rust.
+- **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.",,,,,,,,c657939fc9593622,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-CSharp.ipynb,cell-000,markdown,fr,604805a83a9fd446,"# ICT-Greffe5 -- Attribution causale de l'intervention sur l'espace atteignable
 
 **Série ICT** | Précédent : [ICT-Greffe4-VoteOnChain](./ICT-Greffe4-VoteOnChain-Python.ipynb) | Suivant : [ICT-Dissociation-SaillancePregnance](./ICT-Dissociation-SaillancePregnance-Python.ipynb) | [↑ Série ICT](README.md) | [Version Python](ICT-Greffe5-AttributionCausale-Python.ipynb)
 
@@ -77287,9 +77288,9 @@ Greffe 5 de la serie ICT.
 
 ## Cible
 
-La **greffe 2** (`ICT-Greffe2-EspaceAtteignable.ipynb`) isole un quadruplet $(A, F, r, \pi)$ et montre que les ajouts d'operateurs STRIPS (`+raft`, `+discard`) modifient l'espace atteignable de maniere discriminante : `+raft` elargit reellement (1/3 $\to$ 3/3 buts), `+discard` decore (|A| +50 %, 0 but nouveau). Mais le protocole Greffe 2 ne pose pas la **question causale** : *l'operateur `+raft` est-il la cause de l'elargissement, ou un artefact de mesure ?*
+La **greffe 2** (`ICT-30b-EspaceAtteignable.ipynb`) isole un quadruplet $(A, F, r, \pi)$ et montre que les ajouts d'operateurs STRIPS (`+raft`, `+discard`) modifient l'espace atteignable de maniere discriminante : `+raft` elargit reellement (1/3 $\to$ 3/3 buts), `+discard` decore (|A| +50 %, 0 but nouveau). Mais le protocole Greffe 2 ne pose pas la **question causale** : *l'operateur `+raft` est-il la cause de l'elargissement, ou un artefact de mesure ?*
 
-Ce carnet repond a cette question en appliquant les estimateurs de `ict.causal_attribution` (livrés dans la greffe 1) sur un **panel experimental** construit par imitation du domaine Greffe 2 -- la relaxation STRIPS est **consommee**, jamais re-derivee (cf. CLAUDE.md section D).",,,,,,,,f8ec913ba3872c22,,,,,,,,,,,,,,,
+Ce carnet repond a cette question en appliquant les estimateurs de `ict.causal_attribution` (livrés dans la greffe 1) sur un **panel experimental** construit par imitation du domaine Greffe 2 -- la relaxation STRIPS est **consommee**, jamais re-derivee (cf. CLAUDE.md section D).",,,,,,,,604805a83a9fd446,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-CSharp.ipynb,cell-001,markdown,fr,16e8778ab95eef31,> **Statut épistémique** — **Sans verdict à ce jour** : aucune ligne de la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,16e8778ab95eef31,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-CSharp.ipynb,cell-002,markdown,fr,082dcd3c2b337787,"## Estimateurs disponibles (API close-form de `ict.causal_attribution`)
 
@@ -77855,7 +77856,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-CSharp.ipynb,cel
 Le support de ces relevés est exécutable : les cellules citées portent des assertions (`throw`) qui interrompent le carnet en cas d'écart supérieur aux tolérances nommées dans le code (`TolAffichage2` = 0.01, `TolAffichage3` = 0.001, `TolProportionAffichee` = 0.001, `TolMoyenneAffichee` = 0.01, `TolEstimateur4Decimales` = 0.0001, `TolEstimateur4DecimalesBackdoor` = 0.0001, `TolEffetAffiche2Decimales` = 0.01, `ToleranceEstimateurs` = 0.10, `TolCovarianceAffichee` = 1e-6, `TolSeuilAffiche6Decimales` = 1e-6). Les zéros décimaux du tableau sont arrondis à la précision explicitée, et ne prétendent pas établir une égalité exacte au-delà de cette précision. Aucune comparaison ne porte sur un jeu vide ; une exécution complète du carnet produit les sorties calculées indiquées ci-dessus.
 
 Différences déclarées, sans effet sur les grandeurs comparées : (1) **aléa** — les 30 positions initiales sont les tirages `RandomState(seed).randint(9)` de NumPy, repris sous forme de tableau littéral complet (un carnet C# ne peut pas rejouer le générateur MT19937 de NumPy) ; aucune autre grandeur n'est tirée, et le tableau est contrôlé à l'exécution (30 indices valides) ; (2) **exercices 1 à 3** — laissés en ébauche « à compléter » comme dans la source, avec leurs consignes et leurs indices ; (3) **paquet local** — `ict.causal_attribution` est réimplémenté en bibliothèque standard .NET (mêmes formules, mêmes seuils, mêmes libellés de verdict), sans dépendance NuGet ; (4) **fins de ligne** — les sorties rendues ici utilisent les fins de ligne de l'environnement .NET, sans changement de contenu (la comparaison texte normalise ces fins de ligne avant de conclure).",,,,,,,,ed58338594c453c5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-Python.ipynb,712af173,markdown,fr,1513fce8a39865c2,"# ICT-Greffe5 -- Attribution causale de l'intervention sur l'espace atteignable
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-Python.ipynb,712af173,markdown,fr,18bfa272ace959e6,"# ICT-Greffe5 -- Attribution causale de l'intervention sur l'espace atteignable
 
 **Série ICT** | Précédent : [ICT-Greffe4-VoteOnChain](./ICT-Greffe4-VoteOnChain-Python.ipynb) | Suivant : [ICT-Dissociation-SaillancePregnance](./ICT-Dissociation-SaillancePregnance-Python.ipynb) | [↑ Série ICT](README.md) | [jumeau C#](ICT-Greffe5-AttributionCausale-CSharp.ipynb)
 
@@ -77863,9 +77864,9 @@ Greffe 5 de la serie ICT.
 
 ## Cible
 
-La **greffe 2** (`ICT-Greffe2-EspaceAtteignable.ipynb`) isole un quadruplet $(A, F, r, \pi)$ et montre que les ajouts d'operateurs STRIPS (`+raft`, `+discard`) modifient l'espace atteignable de maniere discriminante : `+raft` elargit reellement (1/3 $\to$ 3/3 buts), `+discard` decore (|A| +50 %, 0 but nouveau). Mais le protocole Greffe 2 ne pose pas la **question causale** : *l'operateur `+raft` est-il la cause de l'elargissement, ou un artefact de mesure ?*
+La **greffe 2** (`ICT-30b-EspaceAtteignable.ipynb`) isole un quadruplet $(A, F, r, \pi)$ et montre que les ajouts d'operateurs STRIPS (`+raft`, `+discard`) modifient l'espace atteignable de maniere discriminante : `+raft` elargit reellement (1/3 $\to$ 3/3 buts), `+discard` decore (|A| +50 %, 0 but nouveau). Mais le protocole Greffe 2 ne pose pas la **question causale** : *l'operateur `+raft` est-il la cause de l'elargissement, ou un artefact de mesure ?*
 
-Ce carnet repond a cette question en appliquant les estimateurs de `ict.causal_attribution` (livrés dans la greffe 1) sur un **panel experimental** construit par imitation du domaine Greffe 2 -- la relaxation STRIPS est **consommee**, jamais re-derivee (cf. CLAUDE.md section D).",,,,,,,,1513fce8a39865c2,,,,,,,,,,,,,,,
+Ce carnet repond a cette question en appliquant les estimateurs de `ict.causal_attribution` (livrés dans la greffe 1) sur un **panel experimental** construit par imitation du domaine Greffe 2 -- la relaxation STRIPS est **consommee**, jamais re-derivee (cf. CLAUDE.md section D).",,,,,,,,18bfa272ace959e6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-Python.ipynb,statut-epistemique,markdown,fr,16e8778ab95eef31,> **Statut épistémique** — **Sans verdict à ce jour** : aucune ligne de la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,16e8778ab95eef31,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-Python.ipynb,af095d92,markdown,fr,082dcd3c2b337787,"## Estimateurs disponibles (API close-form de `ict.causal_attribution`)
 
@@ -78298,7 +78299,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-Python.ipynb,dd3
 
 - **[ICT-21-Synthèse — CrossSubstrat](ICT-21-Synthese-CrossSubstrat-Python.ipynb)** : le capstone qui branche les greffes sur les cinq substrats.
 - **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.",,,,,,,,1a64279b49b4b7ff,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,42aa5142,markdown,fr,ca6d09cac0bb9540,"# ICT-Life — Substrat de calibration certifié : le Jeu de la Vie entre dans la batterie ICT
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,42aa5142,markdown,fr,ca6d09cac0bb9540,"# ICT-Life — Substrat de calibration certifié : le Jeu de la Vie entre dans la batterie ICT
 **Navigation** : [Index](README.md) | [<< ICT-Greffe5-AttributionCausale-Python](ICT-Greffe5-AttributionCausale-Python.ipynb) | [ICT-MUH-FibreTegmark-Python >>](ICT-MUH-FibreTegmark-Python.ipynb)
 
 > **Série ICT** (Integrated Causal Trajectories) — calibration du Jeu de la Vie comme substrat certifié. Le Jeu de la Vie de Conway (règle **B3/S23** ; M. Gardner, *Mathematical Games*, Scientific American 1970) devient un substrat mesurable de la batterie ICT : une morphodynamique **2-D** à propagation d'information **localisée** — les gliders y jouent le rôle de « particules » transportant une information sur de grands horizons temporels. Et c'est la nouveauté qui fonde ce notebook : le calcul de trajectoire y est **certifié par une preuve formelle**. Le théorème `evolveHashlifeFastAtN_correct_uncond` (Lean 4, `conway_lean/Conway/Life/HashlifeCorrectness.lean`, déclaration atteignable en cherchant le nom du théorème) garantit, **sans hypothèse supplémentaire**, que l'évaluation **Hashlife** (quadtree mémoïsé, sauts temporels $2^k$) calcule *la même chose* que la simulation naïve pas-à-pas — celle-là même qu'implémente `ict.life`. Le théorème `hashlife_correct` du même fichier, lui, est **vacuously true** dès que le saut s'exerce (`p5_large_n_hyps_unsat`) : son hypothèse `BoxAssezGrand g n` est cappée à `n ≤ 2` sur grilles non-vides. La garantie non-vacuous vient donc de `evolveHashlifeFastAtN_correct_uncond` ; `hashlife_correct` n'est cité que pour sa vacuité.
@@ -78313,8 +78314,8 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,42aa5142
 6. Synthèse — le contraste avec les substrats S2 (bistable) et S5 (Gray-Scott), et la route vers le branchement batterie (`ict.agency`, `ict.stake`).
 
 **Module** : `ict/life.py`. **Notebook pédagogique** : des exercices jalonnent le texte.",,,,,,,,ca6d09cac0bb9540,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,statut-epistemique,markdown,fr,0c5285cc1505b6e4,> **Statut épistémique** — **Sans verdict à ce jour** : la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne pas encore ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,0c5285cc1505b6e4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,98fc1295,code,fr,b6a76854612c2fa8,"import os, sys
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,statut-epistemique,markdown,fr,0c5285cc1505b6e4,> **Statut épistémique** — **Sans verdict à ce jour** : la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne pas encore ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,0c5285cc1505b6e4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,98fc1295,code,fr,b6a76854612c2fa8,"import os, sys
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -78331,7 +78332,7 @@ from ict.life import (
 )
 
 print(""numpy"", np.__version__, ""| matplotlib"", plt.matplotlib.__version__)",,,,,,,,b6a76854612c2fa8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,37eef182,markdown,fr,10718c62521a19c5,"## 1. La règle B3/S23 — la morphodynamique minimale
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,37eef182,markdown,fr,10718c62521a19c5,"## 1. La règle B3/S23 — la morphodynamique minimale
 
 Sur une grille 2-D (tore : les bords sont recollés deux à deux), chaque cellule regarde ses 8 voisines de Moore :
 
@@ -78340,7 +78341,7 @@ Sur une grille 2-D (tore : les bords sont recollés deux à deux), chaque cellul
 * tout le reste **meurt** (sous-population ou étouffement).
 
 C'est tout. De cette règle locale émergent des objets globaux — oscillateurs, vaisseaux, gliders — sans qu'aucun ne soit programmé. Commençons par l'oscillateur minimal, le **blinker** : trois cellules en ligne qui basculent entre vertical et horizontal, indéfiniment.",,,,,,,,10718c62521a19c5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,84e2291d,code,fr,05c52f89c7551f6e,"blinker = embed(canonical_pattern(""blinker""), 8)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,84e2291d,code,fr,05c52f89c7551f6e,"blinker = embed(canonical_pattern(""blinker""), 8)
 film = trajectory(blinker, 2)
 
 fig, axes = plt.subplots(1, 3, figsize=(10, 3.6))
@@ -78353,40 +78354,40 @@ plt.show()
 
 for t, g in enumerate(film):
     print(f""t = {t} : cellules vivantes = {live_cells(g)}"")",,,,,,,,05c52f89c7551f6e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,b362a902,markdown,fr,3653557efe4a508f,"### Lecture du résultat
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,b362a902,markdown,fr,3653557efe4a508f,"### Lecture du résultat
 
 À $t=0$ le blinker est **horizontal** (ligne 0, colonnes 0-2) ; à $t=1$ il est **vertical** (colonne 1 — et il est à cheval sur la couture du tore : lignes 7, 0, 1) ; à $t=2$ il est redevenu horizontal — **période 2**, exactement le comportement documenté. Les deux cellules qui naissent à $t=1$ sont celles qui comptaient exactement 3 voisines : $(1,1)$ au-dessus du centre et $(7,1)$ au-dessous — la seconde **à travers la couture du tore** ; les deux extrémités horizontales (1 voisine chacune, le centre) meurent de sous-population, le centre (2 voisines) survit. Le tore n'est donc pas une commodité de bord : il participe à la dynamique dès le blinker, et il garantit qu'aucun pattern ne « tombe » du bord — ce qui compte pour mesurer des trajectoires longues.",,,,,,,,3653557efe4a508f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,55fe4cfd,markdown,fr,4c0265168f99468b,"### Exercice 1 — détecteur de still life
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,55fe4cfd,markdown,fr,4c0265168f99468b,"### Exercice 1 — détecteur de still life
 
 Un **still life** est un motif invariant par la règle : $\text{next}(g) = g$ (le bloc `OO / OO` en est le plus petit exemple). Écrivez le détecteur :
 
 * *Indice* : comparez la grille à son successeur via `next_generation` ;
 * *Étape 1* : calculer le successeur ;
 * *Étape 2* : tester l'égalité exacte (attention au type : pensez à `np.array_equal`).",,,,,,,,4c0265168f99468b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,0bc781cf,code,fr,b7618c6ea9114c8c,"def est_still_life(grille):
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,0bc781cf,code,fr,b7618c6ea9114c8c,"def est_still_life(grille):
     # Etape 1 : successeur de la grille sous B3/S23
     # Etape 2 : egalite exacte entre la grille et son successeur
     return None  # TODO etudiant
 
 print(""Exercice a completer : est_still_life (le bloc devrait repondre True)"")",,,,,,,,b7618c6ea9114c8c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,25223ceb,markdown,fr,5fddd4b84d4facc6,"## 2. La calibration canonique — le certificat du substrat
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,25223ceb,markdown,fr,5fddd4b84d4facc6,"## 2. La calibration canonique — le certificat du substrat
 
 Le module `ict.life` embarque cinq patterns canoniques et leurs constantes documentées (LifeWiki, Berlekamp-Conway-Guy 1982, Catagolue). La fonction `calibrate_all()` rejoue chaque pattern dans le moteur B3/S23 et vérifie que la **période** et le **déplacement** mesurés coïncident avec les constantes attendues. C'est le **certificat de calibration** : s'il échoue, toute mesure ICT construite sur ce substrat est invalide.",,,,,,,,5fddd4b84d4facc6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,5d45cf6f,code,fr,c7b9fa941ce14bdf,"print(f""{'pattern':<10}{'periode':>8}{'deplacement':>14}{'attendu':>24}{'verdict':>9}"")
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,5d45cf6f,code,fr,c7b9fa941ce14bdf,"print(f""{'pattern':<10}{'periode':>8}{'deplacement':>14}{'attendu':>24}{'verdict':>9}"")
 for nom, ok in calibrate_all().items():
     ref = CALIBRATION[nom]
     period, disp = period_and_displacement(embed(canonical_pattern(nom), 32), max_steps=64)
     attendu = f""p={ref['period']}, d={ref['displacement']}""
     print(f""{nom:<10}{period:>8}{str(disp):>14}{attendu:>24}{'OK' if ok else 'ECHEC':>9}"")",,,,,,,,c7b9fa941ce14bdf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,6502f8de,markdown,fr,1254be0575935571,"### Lecture du résultat — et une honnêteté méthodologique
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,6502f8de,markdown,fr,1254be0575935571,"### Lecture du résultat — et une honnêteté méthodologique
 
 Les cinq verdicts sont **OK** : le moteur B3/S23 reproduit les constantes canoniques (blinker $p{=}2$ stationnaire, pulsar $p{=}3$ stationnaire, glider $p{=}4$ diagonal, LWSS $p{=}4$ orthogonal $c/2$, bloc $p{=}1$).
 
 Le déplacement du **LWSS** mérite une note : la forme encodée dans le module n'a **pas** été copiée de mémoire (la première tentative, fautive, faisait diverger la population sans jamais cycler), mais **extraite empiriquement** — en faisant évoluer la synthèse officielle à 3 gliders du LWSS (Catagolue, objet `xq4_6frc`, règle B3/S23) dans le simulateur même, puis en isolant la phase à 9 cellules et en vérifiant ses constantes. La calibration n'est pas une cérémonie : c'est elle qui a attrapé l'erreur.",,,,,,,,1254be0575935571,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,2399a101,markdown,fr,f8b074a756ef26a9,"## 3. Le glider — une particule d'information
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,2399a101,markdown,fr,f8b074a756ef26a9,"## 3. Le glider — une particule d'information
 
 Le glider se déplace d'une case en diagonale toutes les 4 générations : vitesse $1/4$ case/génération ($c/4$, où $c$ est la « vitesse de la lumière » du Jeu de la Vie — une cellule par génération). Sa population reste **constante** (5 cellules) tandis que sa **forme est en translation** : c'est exactement ce qui en fait une *particule* — de l'information physiquement transportée sur un horizon long, la matière première que la batterie ICT veut mesurer (émergence causale macro/micro, surprise, MDL).",,,,,,,,f8b074a756ef26a9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,48c643c2,code,fr,5857be6ebd9429ce,"g0 = embed(canonical_pattern(""glider""), 16)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,48c643c2,code,fr,5857be6ebd9429ce,"g0 = embed(canonical_pattern(""glider""), 16)
 film = trajectory(g0, 12)
 
 fig, axes = plt.subplots(1, 4, figsize=(13, 4))
@@ -78400,26 +78401,26 @@ plt.show()
 p, d = period_and_displacement(embed(canonical_pattern(""glider""), 32))
 print(f""Glider : periode {p}, deplacement {d} -> vitesse diagonale {abs(d[0]) / p:.2f} case/generation (c/4)"")
 print(""Export trajectoire (t=0), format etats discrets :"", sorted(live_cells(film[0])))",,,,,,,,5857be6ebd9429ce,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,da0ab4a6,markdown,fr,4b0d89f39afe2ef9,"### Lecture du résultat
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,da0ab4a6,markdown,fr,4b0d89f39afe2ef9,"### Lecture du résultat
 
 À $t = 0, 4, 8, 12$, la même forme de 5 cellules apparaît décalée d'une case en diagonale à chaque période — la population est constante, la position avance. La dernière ligne montre le **format d'export** : la liste des cellules vivantes `(ligne, colonne)`, la représentation compacte d'un état discret directement consommable par les trajectoires ICT (`ict.trajectories`).",,,,,,,,4b0d89f39afe2ef9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,5b8604e9,markdown,fr,be1b849a1e2265ed,"### Exercice 2 — la vitesse du LWSS
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,5b8604e9,markdown,fr,be1b849a1e2265ed,"### Exercice 2 — la vitesse du LWSS
 
 Le LWSS se déplace orthogonalement à $c/2$. Mesurez-le depuis la trajectoire elle-même :
 
 * *Indice* : suivez l'origine de la boîte englobante (les indices des cellules vivantes, `np.nonzero`, donnent le coin) entre $t=0$ et $t = 4\,n$ ;
 * *Étape 1* : construire la trajectoire du LWSS sur 8 périodes (32 générations) ;
 * *Étape 2* : déplacement total ÷ temps total, en cases/génération — attendu : $0{,}5$.",,,,,,,,be1b849a1e2265ed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,6a7e125e,code,fr,5cc5828221f25a81,"def vitesse_lwss(n_periodes=8):
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,6a7e125e,code,fr,5cc5828221f25a81,"def vitesse_lwss(n_periodes=8):
     # Etape 1 : trajectoire du LWSS sur n_periodes * 4 generations
     # Etape 2 : deplacement du coin de la boite englobante / temps ecoule
     return None  # TODO etudiant
 
 print(""Exercice a completer : vitesse_lwss (attendu 0.5 case/generation, c/2)"")",,,,,,,,5cc5828221f25a81,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,09795740,markdown,fr,b25fea7875e7994d,"## 4. Signatures de population — ce que chaque famille donne à mesurer
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,09795740,markdown,fr,b25fea7875e7994d,"## 4. Signatures de population — ce que chaque famille donne à mesurer
 
 Oscillateurs et vaisseaux n'occupent pas le même coin de l'espace des trajectoires : les premiers bornent une population oscillante *sur place*, les seconds maintiennent une population constante *en translation*. La courbe de population le long du film est déjà une signature mesurable — le premier scalre que la batterie ICT pourra suivre le long d'une trajectoire GOL.",,,,,,,,b25fea7875e7994d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,32a46c00,code,fr,638cb13d375336e8,"fig, ax = plt.subplots(figsize=(9, 4.2))
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,32a46c00,code,fr,638cb13d375336e8,"fig, ax = plt.subplots(figsize=(9, 4.2))
 resumes = {}
 for nom, taille in ((""blinker"", 8), (""pulsar"", 32), (""glider"", 16), (""lwss"", 32)):
     film = trajectory(embed(canonical_pattern(nom), taille), 16)
@@ -78435,7 +78436,7 @@ plt.show()
 
 for nom, (mn, mx, fin) in resumes.items():
     print(f""{nom:<8} population min={mn:<3} max={mx:<3} finale={fin}"")",,,,,,,,638cb13d375336e8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,2228e830,markdown,fr,3e1dc86545857436,"### Lecture du résultat — le contraste des trois substrats
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,2228e830,markdown,fr,3e1dc86545857436,"### Lecture du résultat — le contraste des trois substrats
 
 Deux régimes nets : les **oscillateurs** (blinker, pulsar) présentent une population **oscillante bornée** — un attracteur périodique local ; les **vaisseaux** (glider, LWSS) se **translatent**. Attention : le discriminant n'est **pas** la constance de population — le glider la maintient exactement (5), mais le LWSS **oscille entre 9 et 12** sur sa période 4 (sortie ci-dessus : `min=9 max=12 finale=9`). Ce qui sépare un vaisseau d'un oscillateur, c'est la **translation** de la forme, pas le régime de population. C'est ce second régime — information transportée — que ni le bistable ni la réaction-diffusion ne fournissent :
 
@@ -78446,7 +78447,7 @@ Deux régimes nets : les **oscillateurs** (blinker, pulsar) présentent une popu
 | **Jeu de la Vie (B3/S23)** | ce notebook | **2-D discret** | oscillateurs + vaisseaux | **oui** (glider $c/4$, LWSS $c/2$) | **Lean `evolveHashlifeFastAtN_correct_uncond`** (#6724, #11781) — `hashlife_correct` est vacuously true dès `n ≥ 8` |
 
 Le Jeu de la Vie est le seul des trois à offrir des **trajectoires longues d'objets transporteurs** — et le seul dont le moteur de calcul est **prouvé correct dans le régime non-vacuous** (`evolveHashlifeFastAtN_correct_uncond`, sans hypothèse, Lean 4). Le théorème historique `hashlife_correct` (même fichier) reste vrai techniquement, mais par vacuité dès que le saut s'exerce — il n'établit rien dans le régime où le moteur est réellement utilisé.",,,,,,,,3e1dc86545857436,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,39ca7247,markdown,fr,75b2514d533c3bf7,"## 5. Le pont Lean — ce que `evolveHashlifeFastAtN_correct_uncond` garantit, et où `hashlife_correct` s'arrête
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,39ca7247,markdown,fr,75b2514d533c3bf7,"## 5. Le pont Lean — ce que `evolveHashlifeFastAtN_correct_uncond` garantit, et où `hashlife_correct` s'arrête
 
 La track `conway_lean` (`MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/`) formalise l'algorithme **Hashlife** de Gosper — évaluation par quadtree mémoïsé avec sauts temporels $2^k$. Le théorème central, dans `Conway/Life/HashlifeCorrectness.lean` (déclaration `evolveHashlifeFastAtN_correct_uncond`, cherchable par son nom) :
 
@@ -78457,7 +78458,7 @@ Ce théorème est **entièrement prouvé, sans hypothèse, non-vacuous** : il se
 **Pourquoi ne pas citer `hashlife_correct` ici ?** Le théorème historique `hashlife_correct` (même fichier, cherchable par son nom) est, lui, **vacuously true** dès que le saut s'exerce (`p5_large_n_hyps_unsat`, l. 6382) : son hypothèse `BoxAssezGrand g n` est cappée à `n ≤ 2` sur grilles non-vides (`boxAssezGrand_nonempty_le_two`), tandis que la garde de saut du Hashlife exige `n ≥ jumpSize ≥ 8`. Les deux ensembles sont disjoints — la preuve est valide, mais le contenu de la garantie est vide dans le régime du saut. Le `evolveHashlifeFastAtN_correct_uncond` non-vacuous est ce qui porte le substrat ; `hashlife_correct` n'est mentionné ici que pour nommer sa vacuité.
 
 **Pourquoi la calibration Python reste nécessaire** : le théorème Lean garantit l'*égalité* Hashlife ↔ naïf **dans le monde formel** — il ne garantit pas que l'implémentation Python de la branche naïve est fidèle à la règle B3/S23. Cette fidélité, c'est la calibration de la section 2 qui l'établit, contre les constantes canoniques des patterns. Les deux jambes ensemble fondent le substrat : un moteur **vérifié** (calibration) dont l'accélération éventuelle est **prouvée inoffensive** (`evolveHashlifeFastAtN_correct_uncond`, sans hypothèse). Vérifions l'état du gate sur l'arbre courant :",,,,,,,,75b2514d533c3bf7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,f97a2c0c,code,fr,353b9726733373f5,"import sys
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,f97a2c0c,code,fr,353b9726733373f5,"import sys
 from pathlib import Path
 
 
@@ -78512,7 +78513,7 @@ else:
         if r:
             print(f""  -> {f.relative_to(lake)} : {r}"")
 ",,,,,,,,353b9726733373f5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,f403567a,markdown,fr,1c3401513d995793,"### Lecture du résultat
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,f403567a,markdown,fr,1c3401513d995793,"### Lecture du résultat
 
 Le fichier `HashlifeCorrectness.lean` porte les déclarations de `hashlife_correct` (cas de base) et `hashlife_correctN` (horizon arbitraire), sans `sorry` au niveau code.
 
@@ -78523,7 +78524,7 @@ Le fichier `HashlifeCorrectness.lean` porte les déclarations de `hashlife_corre
 Les trajectoires exportées depuis `ict.life` héritent donc de la garantie **non-vacuous** complète : moteur calibré (sections 2-4) + égalité Hashlife/naïf prouvée par `evolveHashlifeFastAtN_correct_uncond` (cette section, sans hypothèse). Le théorème historique `hashlife_correct` reste vacuously true dans le régime du saut — il ne porte pas cette garantie.
 
 La troisième sortie complète le tableau : le **seul `sorry` réel du lake** `conway_lean` vit dans `HashlifeMarginFragment.lean` (et son miroir `_en`) — c'est le théorème `hashlife_correct_margin`, la correction **relativisée à la marge** (livrable B, #9568), dont le pas d'assemblage P4/P5 est admis et documenté comme cœur ouvert. Le pont se lit donc en deux crans : `hashlife_correct` inconditionnel est complet, la relativisation géométrique reste un fragment assumé.",,,,,,,,1c3401513d995793,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,214dc484,markdown,fr,7cac4cd19a1108ae,"## 6. La batterie ICT — information effective d'une dynamique certifiée
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,214dc484,markdown,fr,7cac4cd19a1108ae,"## 6. La batterie ICT — information effective d'une dynamique certifiée
 
 La phase-zero a livré le substrat ; cette section le **branche sur la batterie de mesures** (`ict/causal_emergence.py` — réimplémentation pédagogique de Hoel, *Causal Emergence 2.0*, arXiv:2503.13395 ; définitions EI : Hoel, Albantakis & Tononi, PNAS 2013). Le protocole en trois gestes :
 
@@ -78532,7 +78533,7 @@ La phase-zero a livré le substrat ; cette section le **branche sur la batterie 
 3. **Mesurer** le profil causal — `causal_profile` applique l'intervention uniforme de Hoel (le *do*) : déterminisme (suffisance), dégénérescence, et **information effective** EI = (det − deg) × log₂(n).
 
 Ce que la certification apporte à l'estimation : une TPM empirique n'a de sens que si le film est exact. Les transitions comptées ici ne sont pas des relevés bruités — la trajectoire est calculée par le moteur dont la branche Hashlife est couverte par `evolveHashlifeFastAtN_correct_uncond` (section 5, sans hypothèse). Le théorème historique `hashlife_correct` est vacuously true dans ce régime (section 5) — la garantie non-vacuous vient de l'unconditional. La chaîne de Markov mesurée est **la vraie chaîne**, pas une approximation d'échantillonnage.",,,,,,,,7cac4cd19a1108ae,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,441238ad,code,fr,f928e1373e22515c,"from ict.causal_emergence import causal_profile
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,441238ad,code,fr,f928e1373e22515c,"from ict.causal_emergence import causal_profile
 from ict.life import trajectory_symbols
 from ict.tpm_estimation import tpm_from_trajectory
 
@@ -78547,12 +78548,12 @@ for name in (""glider"", ""blinker"", ""pulsar"", ""block""):
     profils[name] = causal_profile(tpm)
     p = profils[name]
     print(f""{name:<10}{p['n']:>7}{p['determinism']:>14.3f}{p['degeneracy']:>16.4f}{p['effective_information']:>11.4f}"")",,,,,,,,f928e1373e22515c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,005aeec9,markdown,fr,957a6a34dd6676f3,"### Lecture du résultat
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,005aeec9,markdown,fr,957a6a34dd6676f3,"### Lecture du résultat
 
 Un pattern net se dégage : **EI = log₂(longueur du cycle)**, exactement. Le glider traverse 64 états distincts sur le tore 16×16 (période 4 × 16 pas de déplacement (1, 1)) → EI = 6 bits ; le blinker alterne entre 2 états → 1 bit ; le pulsar cycle sur 3 états → log₂ 3 ≈ 1,585 bit ; le block est un **point fixe** — 1 état, EI = 0 bit : son film causal ne dure qu'un instantané. Déterminisme = 1 et dégénérescence = 0 partout : B3/S23 est déterministe, et chaque état d'un cycle pur a un **unique** prédécesseur — la cause y est à la fois totalement suffisante (det = 1) et totalement nécessaire (deg = 0).
 
 **Ce que l'EI mesure ici — et ce qu'il ne mesure pas (encore).** Sur une dynamique déterministe, l'information effective de la chaîne d'états capte la **profondeur du film causal** — le nombre de bits nécessaires pour situer où l'on est dans le cycle —, pas l'émergence causale *au sens de Hoel*, qui exige la comparaison micro/macro **sous intervention** : le macro ne « bat » le micro que si le coarse-graining augmente l'EI. C'est l'objet de l'exercice 3, et le verdict est instructif : pour le glider, le quotient par translation *réduit* l'EI.",,,,,,,,957a6a34dd6676f3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,332a0580,markdown,fr,c61db07db3ef3dc2,"### Exercice 3 — le quotient par translation : le glider est-il causalement émergent ?
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,332a0580,markdown,fr,c61db07db3ef3dc2,"### Exercice 3 — le quotient par translation : le glider est-il causalement émergent ?
 
 La chaîne des 64 états du glider distingue des grilles qui ne diffèrent que par une **translation** (le même glider, décalé d'une case). Construisez la chaîne **macro** en quotientant par translation — deux grilles sont équivalentes si l'une est l'image de l'autre par `np.roll` — et comparez les deux informations effectives.
 
@@ -78560,14 +78561,14 @@ La chaîne des 64 états du glider distingue des grilles qui ne diffèrent que p
 * *Étape 1* : construire la suite des labels macro (le glider modulo translation ne conserve que ses 4 phases) ;
 * *Étape 2* : `tpm_from_trajectory` + `causal_profile` sur la suite macro ;
 * *Étape 3* : verdict — EI macro (attendu : 2 bits) contre EI micro (6 bits). Le coarse-graining **réduit** l'EI : c'est la *causal reduction* de Hoel — contrairement aux systèmes bruités où la macro-échelle gagne en déterminisme, une dynamique déterministe ne gagne rien à être coarse-grainée : fusionner des états ne peut que détruire de l'information causale.",,,,,,,,c61db07db3ef3dc2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,b95bffd2,code,fr,30cf9c18b53a207e,"def ei_quotient_translation(n_generations=64, size=16):
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,b95bffd2,code,fr,30cf9c18b53a207e,"def ei_quotient_translation(n_generations=64, size=16):
     # Etape 1 : labels macro -- deux grilles equivalentes si image l'une de l'autre par np.roll
     # Etape 2 : tpm_from_trajectory + causal_profile sur la suite macro
     # Etape 3 : retourner (ei_macro, ei_micro) et conclure : causal reduction ou emergence
     return None  # TODO etudiant
 
 print(""Exercice a completer : ei_quotient_translation"")",,,,,,,,30cf9c18b53a207e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,f8c20630,markdown,fr,1666779ae83b6d62,"## 7. Synthèse — et la suite
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,f8c20630,markdown,fr,1666779ae83b6d62,"## 7. Synthèse — et la suite
 
 **Le substrat de calibration repose sur les éléments suivants** :
 
@@ -78586,27 +78587,27 @@ La collision de deux gliders produit un débris dont la nature dépend du point 
 * *Étape 1* : construire la grille (deux `embed`, ou un seul puis écrire le miroir dedans) ;
 * *Étape 2* : évoluer ~40 générations et repérer la stabilisation (population périodique) ;
 * *Étape 3* : retourner le nombre de cellules vivantes finales et la période de l'état final.",,,,,,,,1666779ae83b6d62,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,b38c18de,code,fr,e4a8f2861769de0c,"def collision_deux_gliders():
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,b38c18de,code,fr,e4a8f2861769de0c,"def collision_deux_gliders():
     # Etape 1 : grille avec un glider et son miroir horizontal en trajectoire de collision
     # Etape 2 : evoluer ~40 generations, detecter la stabilisation (population periodique)
     # Etape 3 : retourner (population finale, periode de l'etat final)
     return None  # TODO etudiant
 
 print(""Exercice a completer : collision_deux_gliders"")",,,,,,,,e4a8f2861769de0c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,7f9a64ee-1ce5-4235-b22c-7dfbbbb00e32,markdown,fr,fa444224025340b0,"## À retenir
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,7f9a64ee-1ce5-4235-b22c-7dfbbbb00e32,markdown,fr,fa444224025340b0,"## À retenir
 
 - **Un substrat certifié.** Le Jeu de la Vie (règle **B3/S23**) entre dans la batterie ICT comme substrat **mesurable ET certifié** : la calibration canonique (glider, blinker, pulsar, LWSS) fournit des périodes et déplacements vérifiés contre les constantes documentées.
 - **Le glider est une particule d'information.** Sur ce substrat 2-D à propagation **localisée**, le glider transporte une information sur de grands horizons temporels à vitesse $c/4$ — c'est ce qui le rend exploitable par la batterie.
 - **Le calcul de trajectoire est certifié par une preuve formelle.** Le théorème `evolveHashlifeFastAtN_correct_uncond` (Lean 4) garantit, **sans hypothèse**, que l'évaluation Hashlife (quadtree mémoïsé, sauts $2^k$) calcule *la même chose* que la simulation naïve pas-à-pas de `ict.life`.
 - **La garantie non-vacuous n'est pas `hashlife_correct`.** Ce dernier est **vacuously true** dès que le saut s'exerce (hypothèse `BoxAssezGrand` cappée à `n ≤ 2` sur grilles non-vides) : il est cité pour sa **vacuité**, jamais comme garantie.
 ",,,,,,,,fa444224025340b0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,6d00a689-6a99-4fe1-a161-c8b0337a2a6d,markdown,fr,4c1fa4ccec363023,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,6d00a689-6a99-4fe1-a161-c8b0337a2a6d,markdown,fr,4c1fa4ccec363023,"## Vérifiez votre compréhension
 
 1. Pourquoi `evolveHashlifeFastAtN_correct_uncond` est-il le théorème qui **garantit** la correction du calcul de trajectoire, et non `hashlife_correct` ?
 2. Que signifie « vacuously true » pour `hashlife_correct`, et à partir de quel saut `n` devient-il vide sur grilles non-vides ?
 3. Qu'apporte le **glider** au substrat que le blinker ou le pulsar n'apportent pas (période vs propagation d'information) ?
 ",,,,,,,,4c1fa4ccec363023,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,32a4c691-fc93-4419-ade8-1d26c575b8b2,markdown,fr,a5fa84a478ced007,"## Pour aller plus loin
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,32a4c691-fc93-4419-ade8-1d26c575b8b2,markdown,fr,a5fa84a478ced007,"## Pour aller plus loin
 
 - **Le pont Lean** : la déclaration `evolveHashlifeFastAtN_correct_uncond` se retrouve dans `conway_lean/Conway/Life/HashlifeCorrectness.lean` — l'explorer montre ce que la calibration Python **doit** encore faire au-delà de la preuve.
 - **L'émergence causale** : les trajectoires certifiées sont branchées sur `ict.causal_emergence` — profil causal, information effective des cycles, et quotient par translation (Hoel) en exercice.
@@ -88909,12 +88910,12 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-CSharp.
 
 **Portage et parite -- ce qui est porte, ce qui ne l'est pas.** Ce carnet est le **jumeau C#** de `ICT-36b-RuzsaOnFactorGeometry-Python.ipynb` (issue #29792). Il rejoue le meme protocole et **retrouve les memes valeurs** la ou elles sont deterministes (les cinq cas du contrat, les comptes et marginales par quantiles, les dimensions) ; la ou elles sont stochastiques, il rend **ses propres** mesures et nomme l'ecart. Il ajoute deux choses que la source n'a pas : un **oracle en forme close** (`d[X;X] = h2(2pq) - h2(p)` pour une marginale sur Z/2Z), qui verifie les marginales stochastiques sans dependre d'aucun tirage, et une **sonde du generateur** (equilibre du dernier bit sur les tirages bruts), qui **localise l'ecart** : le dernier bit des tirages bruts du jumeau est equilibre, celui des activations ne l'est pas -- le biais du schema hash vient donc de l'**arithmetic** de l'activation (somme ponderee de termes, arrondi non symetrique), et non du generateur.
 ",,,,,,,,ea37ee1194172b21,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-CSharp.ipynb,a-retenir-cs,markdown,fr,9fb12c3cac14912b,"## À retenir
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-CSharp.ipynb,a-retenir-cs,markdown,fr,8de814064fb802d7,"## À retenir
 
 *La distance de Ruzsa lit la geometrie factorisee d'ICT-36, mais l'organe qui la porte est le carnet ANALYSE-04-PFR-Primitives (serie SciencesCalcul/Mathematiques/Analyse), porte ici en C# avec son attribution -- et ce carnet y ajoute un troisieme temoin negatif : l'identite `d[X;X] = 0` ne tient que sur les distributions uniformes sur un coset d'un sous-groupe de G (l'uniforme sur G entier n'en est que le cas `H = G`).*
 
 - Les deux temoins de l'organe restent valables : deux lois de groupe differentes donnent deux valeurs differentes pour les memes distributions ; sans inversibilite de `x -> x - y`, la distance devient negative.
-- **La mesure depend du plongement, pas seulement de l'objet** : un meme jeu d'activations rend des valeurs differentes selon le schema de quantification -- c'est le « mapping affine » que l'organ source denonceait deja. Le schema hash est le plus radical : il lit le **dernier bit de la mantisse float64**, sa valeur n'est donc pas reproductible d'une machine a l'autre (la source elle-meme le signale : 0.072061 sur sa premiere pile, 0.064937 ensuite -- la valeur que citent les cellules ci-dessus --, 0.066838 dans sa version actuelle) -- c'est la meme lecon, poussee a sa limite. Le jumeau mesure `0.059163` pour sa part, et sa **sonde** localise l'origine du biais : le dernier bit des **tirages bruts** du generateur est equilibre (`2048 / 1952`), celui des **activations** ne l'est pas (`0.64875 / 0.35125`). Le biais vient donc de l'**arithmetic** de l'activation -- la somme ponderee de termes et son arrondi non symetrique -- et non du generateur. Un schema qui lit la representation mesure l'**implementation**, pas l'objet.
+- **La mesure depend du plongement, pas seulement de l'objet** : un meme jeu d'activations rend des valeurs differentes selon le schema de quantification -- c'est le « mapping affine » que l'organ source denonceait deja. Le schema hash est le plus radical : il lit le **dernier bit de la mantisse float64**, sa valeur n'est donc pas reproductible d'une machine a l'autre (la source elle-meme le signale : 0.072061 sur sa premiere pile, 0.064937 ensuite -- la valeur que citent les cellules ci-dessus --, 0.066838 dans une version anterieure, 0.072061 de nouveau dans sa version actuelle) -- c'est la meme lecon, poussee a sa limite. Le jumeau mesure `0.059163` pour sa part, et sa **sonde** localise l'origine du biais : le dernier bit des **tirages bruts** du generateur est equilibre (`2048 / 1952`), celui des **activations** ne l'est pas (`0.64875 / 0.35125`). Le biais vient donc de l'**arithmetic** de l'activation -- la somme ponderee de termes et son arrondi non symetrique -- et non du generateur. Un schema qui lit la representation mesure l'**implementation**, pas l'objet.
 - **Ce que l'objet porte, et ce qu'il ne porte pas** : en regime orthogonal, les trois sous-espaces de dimension 8 pavent R^24 -- les activations sont une gaussienne isotrope dont la factorisation est absorbee par la rotation. Leur second ordre ne porte donc pas la factorisation : l'etendue de leur spectre empirique tombe dans la bande nulle d'une gaussienne isotrope, la ou le regime superpose la rend visible. La valeur quasi nulle que `d_ruzsa` rend sur la marginale quantifiee mesure donc l'isotropie de l'objet, non l'absence de structure -- l'instrument qui lit la factorisation est celui des sous-espaces (`max_principal_angle`, `weighted_pca`, `nc_at`).
 - **L'invariance exacte est la translation commune** : `d[X+a; Y+a] = d[X;Y]`, et non `d[X; X+a] = 0` -- le Cas 3 le tient par la mesure. Et `d[X;X] = 0` demande X uniforme sur un coset d'un sous-groupe : les quatre temoins du Cas 5 le mesurent, et le Cas 2 (qui n'est pas sur un coset) rend `0.500000`.
 - **Ce que le portage C# change, et ce qu'il ne change pas** : la formule de l'organ, les dimensions, les comptes et les verdicts sont identiques ; le **tirage** ne l'est pas (xorshift64* contre PCG64), donc les valeurs stochastiques different. La regle suivie ici est simple : **la parite chiffree la ou le protocole est deterministe, l'invariant executable la ou il est stochastique**.
@@ -88944,7 +88945,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-CSharp.
 Trois exercices non resolus, a completer. Les trois cellules precedentes (« Exemple guide 1 » a « Exemple guide 3 ») resolvent des variantes du meme objet : les garder sous les yeux pour s'en inspirer, mais **aucune n'est a recopier**-- chaque exercice mesure quelque chose de **neuf**.
 
 Regle C.1 : les stubs s'executent sans erreur (`Console.WriteLine(""Exercice a completer"")`, `resultat = null; // TODO etudiant`), aucun `raise`.
-",,,,,,,,9fb12c3cac14912b,,,,,,,,,,,,,,,
+",,,,,,,,8de814064fb802d7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-CSharp.ipynb,exercice1-cs,markdown,fr,b6d613e314b5f507,"### Exercice 1 -- d_ruzsa sur la jointure de deux coordonnees
 
 Les « Exemple guide » appliquent `d_ruzsa` a une **marginale** (une seule coordonnee quantifiee). Ici, mesurer la **jointure** de deux coordonnees `(x_i, x_j)`.
@@ -89024,11 +89025,11 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-CSharp.
 - [ICT-36e -- FLens-SNR](ICT-36e-FLens-SNR-Python.ipynb) : cette référence au plancher de bruit, construite et mesurée.
 - [ICT-36 -- FactoredGeometry](ICT-36-FLens-FactoredGeometry-Python.ipynb) : le carnet parent, source du module `ict/factor_geometry.py`.
 - **[ICT-0 — Cadrage de la serie](../ICT-0-Framing.md)** : le principe directeur de la serie ICT.",,,,,,,,179d2cef1af95347,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.ipynb,header,markdown,fr,e0905e3c0c62cc9b,"# ICT-36b -- Distance de Ruzsa appliquee a la factor geometry
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.ipynb,header,markdown,fr,29c73193ca20c783,"# ICT-36b -- Distance de Ruzsa appliquee a la factor geometry
 
 *See [ICT-36](ICT-36-FLens-FactoredGeometry-Python.ipynb) (le notebook source du module `ict/factor_geometry.py`), [issue #18405](https://github.com/jsboige/CoursIA/issues/18405) (greffe des primitives entropiques de PFR, op 3 table #12204), [ANALYSE-04-PFR-Primitives-Python.ipynb](../../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb) (organ source de `d_ruzsa` -- cellule 2).*
 
-**Navigation** : [Index ICT-Series](README.md) | [Version C#](ICT-36b-RuzsaOnFactorGeometry-CSharp.ipynb) | [ICT-36 parent](ICT-36-FLens-FactoredGeometry-Python.ipynb) | [>> ICT-36c](ICT-36c-FLens-HiguchiBridge-Python.ipynb)
+**Navigation** : [Index ICT-Series](README.md) | [Version C#](ICT-36b-RuzsaOnFactorGeometry-CSharp.ipynb) | [ICT-36 parent](ICT-36-FLens-FactoredGeometry-Python.ipynb) | [>> ICT-36c](ICT-36c-FLens-HiguchiBridge-Python.ipynb) | [Version Rust](ICT-36b-RuzsaOnFactorGeometry-Rust.ipynb)
 
 **Prerequis** : Python 3.10+, `ict/factor_geometry.py` (PR #15514, primitives extraites d'ICT-36). Aucune dependance externe (numpy + stdlib seulement).
 
@@ -89041,7 +89042,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.
 **Duree estimee** : 5-10 min (papermill local, execution bout-en-bout, code execute).
 
 **Statut epistemique** -- **Temoin de limite delivre** : l'organ `d_ruzsa` fonctionne sur son terrain (groupes abeliens, X uniforme sur un coset de sous-groupe) mais **ne transporte pas** tel quel sur les objets ICT factorises. L'op 3 de la table #12204 reste en file d'attente (cf [#18405](https://github.com/jsboige/CoursIA/issues/18405)), complete par le present temoin.
-",,,,,,,,e0905e3c0c62cc9b,,,,,,,,,,,,,,,
+",,,,,,,,29c73193ca20c783,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.ipynb,plan,markdown,fr,5bd3cb4c96625a1b,"## 1. Plan
 
 1. **Source organ et le contrat sur-revendique** : citer ANALYSE-04, premiere cellule d'invariants (invariants), cellule 2 (formule), cellule 4 (test de limite). Constat ([#18405](https://github.com/jsboige/CoursIA/issues/18405)) : `d[X;X] = 0` n'est vrai que pour X uniforme sur un **coset d'un sous-groupe** de G -- l'uniforme sur G entier n'en est que le cas `H = G`.
@@ -89581,12 +89582,12 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.
 
 **Statut op 3 de la table #12204** : reste en **file d'attente** (1 attestation locale ANALYSE-04 + 1 attestation pedagogique non-independante Infer-20). Le present carnet **ne promeut pas** l'op 3 -- il documente un test de limite, qui est l'un des deux aboutissants acceptables par #18405 (point 3 du A faire : ""Distance de Ruzsa : application sur un objet ICT a structure de groupe, ou test de limite documente""). Le temoin negatif delivre (cellule 8) est exactement le deuxieme aboutissant.
 ",,,,,,,,55d8be8b82a287ce,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.ipynb,a6b6ddd4,markdown,fr,cf67d186e3dac588,"## À retenir
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.ipynb,a6b6ddd4,markdown,fr,bfb069927fb961e8,"## À retenir
 
 *La distance de Ruzsa lit la geometrie factorisee d'ICT-36, mais l'organe qui la porte est le carnet ANALYSE-04-PFR-Primitives (serie SciencesCalcul/Mathematiques/Analyse), importe ici verbatim avec son attribution -- et ce carnet y ajoute un troisieme temoin negatif : l'identite `d[X;X] = 0` ne tient que sur les distributions uniformes sur un coset d'un sous-groupe de G (l'uniforme sur G entier n'en etant que le cas `H = G`).*
 
 - Les deux temoins de l'organe restent valables : deux lois de groupe differentes donnent deux valeurs differentes pour les memes distributions ; sans inversibilite de `x -> x - y`, la distance devient negative.
-- **La mesure dépend du plongement, pas seulement de l'objet** : un même jeu d'activations rend `d_ruzsa` = 0.000058 (signe, Z/2Z), 0.000000 (3- et 5-quantiles) et 0.066838 (hash LSB) selon le schéma de quantification -- c'est le « mapping affine » que l'organ source dénonçait déjà. Le schéma hash est le plus radical : il lit le **dernier bit de la mantisse float64**, sa valeur n'est donc pas reproductible d'une machine à l'autre (0.072061 dans la version initiale, 0.064937 lors de l’exécution archivée et 0.066838 à la cellule 9 ci-dessus) -- c'est la même leçon, poussée à sa limite.
+- **La mesure dépend du plongement, pas seulement de l'objet** : un même jeu d'activations rend `d_ruzsa` = 0.000058 (signe, Z/2Z), 0.000000 (3- et 5-quantiles) et 0.072061 (hash LSB) selon le schéma de quantification -- c'est le « mapping affine » que l'organ source dénonçait déjà. Le schéma hash est le plus radical : il lit le **dernier bit de la mantisse float64**, sa valeur n'est donc pas reproductible d'une machine à l'autre (0.072061 dans la version initiale, 0.064937 lors de l’exécution archivée, 0.066838 lors d’une exécution antérieure et 0.072061 à la cellule 9 ci-dessus) -- c'est la même leçon, poussée à sa limite.
 - **Ce que l'objet porte, et ce qu'il ne porte pas** : en régime orthogonal, les trois sous-espaces de dimension 8 pavent R^24 -- les activations sont une gaussienne isotrope dont la factorisation est absorbée par la rotation. Leur second ordre ne porte donc pas la factorisation : l'étendue de leur spectre empirique tombe dans la bande nulle d'une gaussienne isotrope, là où le régime superposé la rend visible (3.55 fois la borne haute de la bande). La valeur quasi nulle que `d_ruzsa` rend sur la marginale quantifiée mesure donc l'isotropie de l'objet, non l'absence de structure -- l'instrument qui lit la factorisation est celui des sous-espaces (`max_principal_angle`, `weighted_pca`, `nc_at`).
 - **L'invariance exacte est la translation commune** : `d[X+a; Y+a] = d[X;Y]`, et non `d[X; X+a] = 0` -- le Cas 3 le tient par la mesure (`d[X;X]`, `d[X;X+1]`, `d[X;X+2]` tous à 0.5 sur Z/4Z). Et `d[X;X] = 0` demande X uniforme sur un coset d'un sous-groupe : les quatre témoins du Cas 5 le mesurent, et le Cas 2 (qui n'est pas sur un coset) rend `0.500000`.
 - Le suivi proposé : extraire `d_ruzsa` et `entropy_bits` dans `symbolicai/lean/analyse/ruzsa.py` rendrait la greffe triviale -- issue ou PR sur la serie source, hors périmètre de ce carnet.
@@ -89613,7 +89614,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.
 Trois exercices non resolus, a completer. Les trois cellules precedentes (« Exemple guide 1 » a « Exemple guide 3 ») resolvent des variantes du meme objet : les garder sous les yeux pour s'en inspirer, mais **aucune n'est a recopier** -- chaque exercice mesure quelque chose de **neuf**.
 
 Regle C.1 : les stubs s'executent sans erreur (`print(""Exercice a completer"")`, `result = None  # TODO etudiant`), aucun `raise`.
-",,,,,,,,cf67d186e3dac588,,,,,,,,,,,,,,,
+",,,,,,,,bfb069927fb961e8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.ipynb,3064f839,markdown,fr,c7a42ed637196940,"### Exercice 1 -- d_ruzsa sur la jointure de deux coordonnees
 
 Les « Exemple guide » appliquent `d_ruzsa` a une **marginale** (une seule coordonnee quantifiee). Ici, mesurer la **jointure** de deux coordonnees `(x_i, x_j)`.

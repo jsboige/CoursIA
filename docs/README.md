@@ -14,6 +14,7 @@ Ce répertoire centralise la documentation projet déportée du CLAUDE.md. Chaqu
 | [index.qmd](index.qmd) | portail Quarto | Portail miroir du `index.md` racine — 3 liens cassés détectés (lean/README.md → lean/coordinator-workflow.md ; ../parcours.qmd → ../../parcours.qmd ; ../COURSE_CATALOG.generated.md → ../../COURSE_CATALOG.generated.md) — corrigés c.805 |
 | [PARCOURS.md](PARCOURS.md) | parcours | Schéma maturité 3 axes (éditorial / reproductibilité / revue scientifique) — décompose le `maturity` monolithique du catalogue (5 valeurs mélangées) en 3 préoccupations orthogonales auditables indépendamment. ACCEPTÉ 2026-07-23, pilote c.763 critères 1-3. Linked #8051. Triage #7422 (c.911, po-2023) |
 | [TUTORIEL-GITHUB-TP.md](TUTORIEL-GITHUB-TP.md) | tutoriel d'entrée | Tutoriel pas à pas « clic par clic » pour soumettre une correction d'exercice par PR sans connaître GitHub (compte, fork, branche, notebook via Jupyter/Colab, dépôt par Upload files, PR, review) — version débutante du mode 2 de [CONTRIBUTING.md](../CONTRIBUTING.md) ; parcours de base 100 % navigateur, avec variante locale VS Code (extensions Jupyter / Polyglot Notebooks). Ajouté 2026-10-14 |
+| [cadrage/relecture-specialistes.md](cadrage/relecture-specialistes.md) | page d'accueil | Relire un lot en spécialiste extérieur : ce que nous demandons, ce que nous devons au relecteur, et trois premiers lots avec leurs affirmations fragiles (#35728) |
 
 ### Sorties de la racine
 
@@ -38,7 +39,8 @@ Documentation vivante, active et liée depuis CLAUDE.md / `.claude/rules/`.
 |---------|-------------|
 | [reference/common-commands.md](reference/common-commands.md) | Environnement, validation notebooks, scripts CLI |
 | [reference/procedures-recurrentes.md](reference/procedures-recurrentes.md) | Workflow PR, dispatch, validation, pré-commit |
-| [reference/architecture_mcp_roo.md](reference/architecture_mcp_roo.md) | Cycle de vie, logs et diagnostic des serveurs MCP (l'inventaire des 15 outils roo-state-manager vit en amont : [HARNESS-OVERVIEW.md](https://github.com/jsboige/roo-extensions/blob/main/docs/harness/HARNESS-OVERVIEW.md) §2) |
+| [reference/coursia-sante-v1-pli2.md](reference/coursia-sante-v1-pli2.md) | Origami Santé #32605, pli 2 : coût de gouvernance (3 fenêtres UTC, classification par titre, tirage déterministe, agrégats et limites) ; organe `scripts/ci/sante_v1_capture.py` |
+| [reference/architecture_mcp_roo.md](reference/architecture_mcp_roo.md) | Démarrage, mise à jour et diagnostic des serveurs MCP (l'inventaire des 18 outils roo-state-manager vit en amont : [HARNESS-OVERVIEW.md](https://github.com/jsboige/roo-extensions/blob/main/docs/harness/HARNESS-OVERVIEW.md) §2) |
 | [reference/kernels-runtime.md](reference/kernels-runtime.md) | .NET, Python, WSL, conda envs |
 | [reference/python-kernel-census.md](reference/python-kernel-census.md) | Census des carnets Python hors canon 3.13 — prédicats explicites (A famille kernel, B langage), mesure du 2026-12-13 sur `d4e183413d` (172 carnets hors canon par runtime réel, dont 50 hors du prédicat A), tri du hors canon **par construction** (numpy 1.x, `pyphi`, 3.14, témoin, sonde) et décisions D1–D7 en forme fermée — issue [#23384](https://github.com/jsboige/CoursIA/issues/23384) |
 | [reference/series-environment.md](reference/series-environment.md) | Installation de l'environnement des séries `Search` et `SymbolicAI` (procédure + contrôle exécutable `scripts/environment/check_series_environment.py`) — issue #31231 |
@@ -318,6 +320,7 @@ Grade distinct des synthèses ci-dessus : ces documents sont **grade T-pré-enre
 | Fichier | Rôle |
 |---------|------|
 | [ict/argumentation-type-attaque-pre-enregistrement.md](ict/argumentation-type-attaque-pre-enregistrement.md) | Terrain 2 de #35130 — à graphe de Dung égal, le jugement d'un lecteur suit-il le type d'attaque ASPIC+ ? Fiche proposée avant toute lecture, gel prévu le 07/01 |
+| [ict/meme-trace-autre-raison-pre-enregistrement.md](ict/meme-trace-autre-raison-pre-enregistrement.md) | Terrain 3 de #35130 — deux variantes d'un petit modèle jouent les mêmes coups : l'état interne annonce-t-il le suivant mieux que la partie ? Fiche proposée avant toute mesure, gel prévu le 07/01 |
 | [ict/cech-discriminator-pre-enregistrement.md](ict/cech-discriminator-pre-enregistrement.md) | Discriminant nerf / H¹ pour ICT-15d — protocole verrouillé, suite de la micro-réserve Hermes sur #12248 |
 | [ict/command-following-observers-pre-enregistrement.md](ict/command-following-observers-pre-enregistrement.md) | Observateurs du suivi de commande *covert* — protocole scellé avant écriture du jouet |
 | [ict/threshold-alignment-pre-enregistrement.md](ict/threshold-alignment-pre-enregistrement.md) | Dissociation biais d'alignement / dérive précoce (Schurger 2012) — scellage v1, re-verrouillage v2 après pilote sur graine disjointe |
@@ -456,6 +459,16 @@ Preuves visuelles attachées à un chantier : elles ne vivent pas dans `transien
 | [captures/27751/README.md](captures/27751/README.md) | Preuve **visuelle** de la correction CSS qui retire le cadre vide de 150 px des vignettes de listing sans image (#10921, PR #27751) — deux copies du même site rendu servies en HTTP (avant/après), captures navigateur de la page de listing `Search` : 56 placeholders visibles sur 56 avant, **0** après, 56 cartes et leurs titres intacts dans les deux cas |
 | [captures/31407-vignettes-sudoku/README.md](captures/31407-vignettes-sudoku/README.md) | Ce que les vignettes de carte Sudoku livrées par #31407 sont réellement : la **première figure committée** de chaque carnet, grille ou non (2 grilles sur 7, les autres des courbes et des barres) ; capture de la page de listing Quarto rendue en témoin, et explication du décalage d'index de la citation arXiv du carnet Sudoku-16 |
 | [captures/29869/README.md](captures/29869/README.md) | Quatre captures exactes des sorties committées du carnet GROTH-07b ; les figures 1 et 2 varient entre exécutions malgré un code inchangé (#29869) |
+
+## Film du dépôt (docs/film-du-depot/)
+
+Le film de l'historique du dépôt — une animation [Gource](https://gource.io/) de son historique git —, les trames qui le racontent et les mesures qu'on en tire. C'est un sujet du dépôt entier : il vivait jusqu'ici dans le README de la série Vibe-Coding (#36235). Le film lui-même vit hors dépôt ; l'outillage est dans `scripts/gource/`.
+
+| Fichier | Description |
+|---------|-------------|
+| [film-du-depot/README.md](film-du-depot/README.md) | Page d'accueil du film : où le trouver, ce qu'il montre et ce qu'il ne montre pas, les jalons de l'historique, les huit trames clés |
+| [film-du-depot/releves.md](film-du-depot/releves.md) | Relevé hebdomadaire de l'équilibre de la structuration du dépôt (#31751), le plus récent en haut : une paire de trames et une lecture en chiffres par relevé |
+| [film-du-depot/fabrication.md](film-du-depot/fabrication.md) | Binaire Gource compilé avec trois patches, tables de variantes, lectures OCR et journal du moteur, recette de la capture du journal au rendu hebdomadaire |
 
 ## Audit sémantique cross-famille (docs/audit/)
 

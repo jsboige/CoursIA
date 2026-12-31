@@ -239,6 +239,34 @@ def _path_probe(text):
     return _WEB_URL.sub(" ", text)
 
 
+# --- class 4: private address of the executing network (#33244) -----------
+# An address of a private network (``192.168.``, ``10.``, ``172.16.`` to
+# ``172.31.``) committed in a notebook source or output describes the
+# executing machine's LAN -- it does not reproduce on any other machine and
+# the secrets-hygiene rule forbids inline environment literals. The founding
+# instance was the vLLM inference service (``192.168.1.10:5002``) hard-coded
+# as an ``os.environ.get(..., <address>)`` default in seven notebooks and
+# echoed by ``httpx`` INFO lines in their committed outputs. This class scans
+# BOTH surfaces the other classes miss: cell SOURCES (code and markdown --
+# the default-value literal lives there) and raw output text (``httpx``
+# lines carry the address inside a URL, which ``_path_probe`` would erase
+# before matching).
+#
+# Docker-internal ranges are exempt, measured on the corpus: ``172.17.`` and
+# ``172.18.`` (default bridges, Aspire/Orleans/KernelMemory) and
+# ``192.168.112.`` describe no real network. ``10.`` requires a port or a
+# path after the last octet: a bare ``10.0.0.0`` is a version string in .NET
+# compiler warnings (measured in Texte-10), not an address. The bound that
+# leaves: a bare ``10.x.y.z`` in prose, with neither port nor path, is not
+# flagged -- the manual sweep of #33244 covers it, the ratchet covers the
+# forms that actually leak machine topology.
+PRIVATE_ADDRESS_RE = re.compile(
+    r"(?<!\d)(?:192\.168\.(?!112\.)"
+    r"|172\.(?!17\.|18\.)(?:1[6-9]|2[0-9]|3[01])\.)\d{1,3}\.\d{1,3}"
+    r"|(?<!\d)10\.\d{1,3}\.\d{1,3}\.\d{1,3}(?=(?::\d+|/))"
+)
+
+
 # --- MACHINE_PATH : texte de programme affiche (#20120) ----------------------
 # Un chemin est une valeur EMISE PAR LE RUNTIME (il change avec la machine qui
 # a execute le carnet : le defaut) ou du TEXTE DE PROGRAMME que la cellule
@@ -476,10 +504,12 @@ def scan(nb, base_nb=None):
     (``doc:<key>`` / ``cell[<i>]:<key>``) for metadata hits. Only
     MACHINE_PATH is extended to metadata (issue #14513): metadata does not
     carry tool-failure banners, and the machine-path metadata class is what a
-    re-execution leaks.
+    re-execution leaks. PRIVATE_ADDRESS (#33244) is the one class that also
+    scans cell SOURCES (code and markdown): a default-value literal sits
+    there, invisible to every output surface.
     """
     found = {"TOOL_FAILURE": [], "MACHINE_PATH": [], "DECLARED_FALLBACK": [],
-             "PROGRAM_LITERAL": []}
+             "PROGRAM_LITERAL": [], "PRIVATE_ADDRESS": []}
     if not nb:
         return found
     for idx, text in output_texts(nb):
@@ -523,6 +553,22 @@ def scan(nb, base_nb=None):
                     found["PROGRAM_LITERAL"].append((idx, m.group(0)[:120]))
                 else:
                     found["MACHINE_PATH"].append((idx, m.group(0)[:120]))
+        # #33244: a private address inside an output (an ``httpx`` INFO line
+        # echoing the request URL). Matched on the RAW text: ``_path_probe``
+        # would erase the URL -- and the address with it -- before matching.
+        for m in PRIVATE_ADDRESS_RE.finditer(text):
+            found["PRIVATE_ADDRESS"].append((idx, m.group(0)[:120]))
+    # #33244: the default-value literal lives in the cell SOURCE, which the
+    # output loop never sees. Every cell type is scanned (code and markdown):
+    # the founding debt sat in a code default and in descriptive prose.
+    for idx, cell in enumerate(nb.get("cells", []) or []):
+        if not isinstance(cell, dict):
+            continue
+        src = _cell_source(cell)
+        if not src:
+            continue
+        for m in PRIVATE_ADDRESS_RE.finditer(src):
+            found["PRIVATE_ADDRESS"].append((idx, m.group(0)[:120]))
     # #14513: a machine path can also sit in document/cell metadata, invisible
     # to the output-only loop above -- the exact hole that let PT_11c's
     # metadata.path pass the gate green while the branch still carried the

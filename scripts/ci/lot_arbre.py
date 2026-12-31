@@ -66,6 +66,13 @@ CONTROLES: dict[str, str] = {
         "python scripts/ci/census_test_reads_outside_filter.py --repo-root . --ref HEAD "
         "--baseline scripts/tests/baseline_census_reads_outside_filter.json"
     ),
+    # Le manifeste du curriculum decrit l'arbre ; sur l'arbre de fusion, une
+    # PR qui ajoute un carnet sans le declarer le rompt. Le controle est une
+    # MESURE sur l'arbre de fusion, pas une exclusion par chemin : c'est
+    # l'attribution qui nomme la PR coupable (#34919, revue du 31/12).
+    "curriculum_manifeste": (
+        "python scripts/notebook_tools/curriculum/curriculum_qualification.py --check"
+    ),
 }
 PREFIXE_CONTROLE = "controle:"
 SCHEMA_ATTRIBUTION = "lot-attribution/v2"
@@ -507,7 +514,11 @@ def cmd_attribuer(args: argparse.Namespace) -> int:
             mesures = rapport.get("mesures", [])
             derniere = mesures[-1] if mesures else None
             coupables = rapport.get("coupables", {})
+            # Le CHEMIN du checkpoint fait partie du resume : sans lui, un
+            # lecteur du job sait COMBIEN de verdicts sont acquis, mais pas
+            # ou les lire (#34944, item 2 de la tranche du 28/12).
             ligne = (f"- {etape} : {len(mesures)} mesure(s) conservee(s); "
+                     f"checkpoint={sortie}; "
                      f"statut={rapport.get('status')}; verdict={rapport.get('verdict')}; "
                      f"candidats={coupables}")
             if derniere:

@@ -45,8 +45,9 @@ garde `assert_sae_topk_compatible` refuse tout desaccord (un `topk(50)`
 sur un SAE `L0_100` produirait une mesure a moitie de la release
 officielle, silencieusement).
 
-Usage (GPU 2 d'ai-01 STRICT — vLLM tient GPU 0-1) :
-    CUDA_VISIBLE_DEVICES=2 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
+Usage (une seule carte, designee par son identite — l'identifiant se lit par
+`nvidia-smi -L` ; un numero de carte n'est pas portable d'une machine a l'autre) :
+    CUDA_VISIBLE_DEVICES=GPU-<uuid> PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
       python extract_sae_traces.py --stage smoke
     ... --stage full --variant trained
     ... --stage full --variant control
@@ -479,13 +480,15 @@ def _guard(fn, *a, **kw):
 
 
 def guard_single_gpu() -> torch.device:
-    """Garde-fou HARD : exactement 1 GPU visible (CUDA_VISIBLE_DEVICES=2 sur ai-01)."""
+    """Garde-fou HARD : exactement 1 GPU visible (carte designee par son identite)."""
     if not torch.cuda.is_available():
         sys.exit("ERREUR: CUDA indisponible — ce pipeline exige un GPU.")
     n = torch.cuda.device_count()
     if n != 1:
-        sys.exit(f"ERREUR: {n} GPUs visibles — lancer avec CUDA_VISIBLE_DEVICES=2 "
-                 "(GPU 0-1 = vLLM, interdits).")
+        sys.exit(f"ERREUR: {n} GPUs visibles — lancer avec UNE seule carte, "
+                 "designee par son identite : CUDA_VISIBLE_DEVICES=GPU-<uuid> "
+                 "(identifiant lu par `nvidia-smi -L` ; sur ai-01, ecarter les "
+                 "cartes qui portent le vLLM de la flotte).")
     name = torch.cuda.get_device_name(0)
     total = torch.cuda.get_device_properties(0).total_memory / 2**30
     print(f"[gpu] 1 GPU visible : {name} ({total:.1f} GiB)")
@@ -1079,9 +1082,19 @@ def main() -> None:
     print(f"[load] {args.model} (bf16, forward-only) ...")
     tokenizer = AutoTokenizer.from_pretrained(args.model)
     kwargs: dict = {"dtype": torch.bfloat16}
+    # Placement direct sur la carte : `device_map` ecrit chaque tenseur a sa
+    # destination au moment de la lecture du checkpoint. Sans lui,
+    # transformers materialise d'abord la copie CPU complete du state dict
+    # (puis un `.to(device)` la recopie).
+    # Rattachement a l'erreur 1455 (os error, `safe_open`) du siege
+    # `myia-po-2024` : SUPPOSE, non mesure -- `safe_open` projette le
+    # fichier de poids avant toute copie CPU. La mesure de la charge de
+    # commit au pic sur la carte 8 Go de ce siege est demandee a
+    # `myia-po-2024:CoursIA-2` (protocole dans le body de la PR).
+    kwargs["device_map"] = {"": device}
     if args.attn:
         kwargs["attn_implementation"] = args.attn
-    model = AutoModelForCausalLM.from_pretrained(args.model, **kwargs).to(device)
+    model = AutoModelForCausalLM.from_pretrained(args.model, **kwargs)
     model.eval()
     print(f"[model] classe={type(model).__name__} "
           f"vram={torch.cuda.memory_allocated() / 2**30:.1f} GiB")

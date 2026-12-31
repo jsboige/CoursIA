@@ -42,6 +42,9 @@ familles (langues du dépôt + noyaux d'environnement déclarés, chacun avec sa
 source publiée, #29039) ; un noyau lu et absent de la table reste « inconnu »
 et son carnet tombe en `ambigu`. La sortie JSON porte l'identité de
 l'instrument exécuté (`instrument`) : une mesure se publie avec elle.
+La table des noyaux vit dans le module de classification, hors de l'identité
+de l'instrument (ce seul fichier) : sa dernière extension y est donc datée --
+2026-12-31, #23175 (`acestep`, `clipspy-31476`, `coursia-maf`).
 
 Usage:
     python scripts/notebook_tools/inventory_notebook_names.py --base origin/main

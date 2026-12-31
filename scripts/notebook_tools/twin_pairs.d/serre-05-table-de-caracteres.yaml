@@ -1,0 +1,15 @@
+- name: "SERRE-05-table-de-caracteres"
+  family: "SciencesCalcul/Mathematiques/Serre100"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-05-table-de-caracteres-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-05-table-de-caracteres-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-05-table-de-caracteres-Rust.ipynb
+  parity_level: semantic
+  known_differences:
+    - "2026-12-30 (myia-ai-01:vllm, #35908) : portage Rust std du carnet SERRE-05 (42 cellules dont 16 de code, 0 erreur, 3 cellules d'exercice en stub, une figure reecrite en SVG inline). La prose nomme `Rat` la ou la source nomme `Fraction` (cellules 14, 24, 26, 40) ; la figure de la cellule 31 est tracee a la main : les deux barres de couleur pavent exactement leur panneau (7 bandes) et les points verts sont places dans leurs cases. Les valeurs imprimees sont celles de la source (porte `rust-conformance` : 1 conforme, 0 divergence) ; la porte ne compare pas les figures."
+    - "Enregistrement de livraison (myia-po-2025:roo-extensions, harnais nb_coder stages 0-5) : portage C# de SERRE-05-table-de-caracteres-Python.ipynb. Execution reelle sur kernel .net-csharp : 16 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957). Parite semantic : portage C# ecrit a la main, sans appel a Python lu dans ses cellules (ni Python.Runtime, ni Py.Import, ni PythonEngine). Moteurs des deux cotes lus dans leurs cellules de code. Aucun verdict de pont porte : jugement de premiere main, laisse a la review."
+    - "2026-12-31 (myia-ai-01:vllm, fusion de origin/main dans #35930) : la page avait deux paires dans le registre, l'une Rust (depuis #35908), l'autre C# (celle-ci) ; le registre n'accepte qu'une paire par carnet Python, la jambe C# est donc ajoutee a la fiche existante et la fiche C# est retiree. Les attestations des deux paires sont gardees dans le meme dossier."
+  engines:
+    python: {engine: "matplotlib, numpy", entry: "matplotlib.pyplot, numpy.array"}
+    csharp: {engine: "code du carnet", entry: ".NET seul : aucun paquet NuGet, aucun appel a Python (16 cellule(s) de code)"}
+    rust: {engine: "bibliotheque standard Rust", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+  implementation_independence: distinct-engines
