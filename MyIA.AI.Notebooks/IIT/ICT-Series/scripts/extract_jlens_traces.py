@@ -1,7 +1,8 @@
 """Extraction de traces J-Lens pour ICT-24 (strate 5, #5681 Track S) — Qwen3.5-9B-Base.
 
-# BUILD-VALIDATED 2026-07-10 par ai-01 sur GPU2 (CUDA_VISIBLE_DEVICES=2 STRICT,
-# env coursia-sae torch 2.12.1+cu126, jlens 0.1.0 officiel). Contrat "tu prépares
+# BUILD-VALIDATED 2026-07-10 par ai-01 sur la carte de travail d'ai-01 (désignée ce
+# jour-là par son rang dans le runtime ; l'identité, seule forme portable, cf. Usage
+# -- env coursia-sae torch 2.12.1+cu126, jlens 0.1.0 officiel). Contrat "tu prépares
 # (po-2025), j'exécute (ai-01)" honoré : l'API jlens est confirmée au build (points
 # [CONFIRM] 1 & 2 résolus, cf infra), smoke + stage full trained/control tournés.
 # fit du lens 9B-Base = n=458 (garde-fou #2 #5681). Traces produites :
@@ -55,10 +56,10 @@ Divergence sémantique honnete vs SAE (a porter dans le verdict ICT-24)
   de co-location), MAIS le verdict doit rapporter que le tête-à-tête compare deux
   natures differentes (features SAE exactes vs token logits lens approximés).
 
-Points CONFIRMÉS par ai-01 au build GPU2 (lead strate-5, cf #5681)
+Points CONFIRMÉS par ai-01 au build sur la carte de travail (lead strate-5, cf #5681)
 -----------------------------------------------------------------
 Ces points dépendaient du comportement exact du package ``jlens`` (non exécutable
-sur po-2025 CPU-only). Statut au build 2026-07-10 (run réel GPU2) :
+sur po-2025 CPU-only). Statut au build 2026-07-10 (run réel sur la carte de travail) :
 
 1. CONFIRMÉ : ``lens.apply(model, text, positions=list(range(T)))`` accepte la liste
    complète des positions ; le readout couvre tous les tokens (T_eff == T sur les 20
@@ -88,8 +89,9 @@ Garde-fous d'honnêteté #5681 (reportés dans ``__meta__`` et le docstring)
 * #5 structurel/temporel + observationnel : ``ignition`` = lecture temporelle,
   seul le Gate 24 clamp GPU (hors ce script) est causal.
 
-Usage (GPU 2 d'ai-01 STRICT -- vLLM tient GPU 0-1) ::
-    CUDA_VISIBLE_DEVICES=2 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
+Usage (une seule carte, désignée par son identité -- l'identifiant se lit par
+`nvidia-smi -L` ; un numéro de carte n'est pas portable d'une machine à l'autre) ::
+    CUDA_VISIBLE_DEVICES=GPU-<uuid> PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
       python extract_jlens_traces.py --stage smoke
     ... --stage full --variant trained
     ... --stage full --variant control
@@ -473,8 +475,8 @@ def main() -> None:
             "prompt_sets": {kk: len(vv) for kk, vv in sets.items()},
             "n_positions_total": pos_total,
             "date": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
-            "cpu_drafted_untested": ("Drafted CPU po-2025 (torch+cpu), validé+exécuté GPU2 "
-                                     "ai-01. cf DM msg-20260710T085245."),
+            "cpu_drafted_untested": ("Drafted CPU po-2025 (torch+cpu), validé+exécuté sur "
+                                     "la carte de travail d'ai-01. cf DM msg-20260710T085245."),
         }
         arrays["__meta__"] = np.array(json.dumps(meta, ensure_ascii=False))
         np.savez_compressed(out, **arrays)
