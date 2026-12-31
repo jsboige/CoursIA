@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-po-2024:CoursIA-2
+python_sha: 9193094a72d0679cdbcf77f1742cba95a854052d
+csharp_sha: 4685c61b680f10de126c804da8ebf794fabf71ad
+content_python_sha: a34bb891dd380a988809f6a2411e89f3a2a1fbe40bcb66f75bdf2c773a794ce2
+content_csharp_sha: 98ea2699ed8bf56d236038d1cdf9c9628057579bc7ea20da07958c95beefe1d5
+rust_sha: e8d2bf867643ce38ccd9219e65c1f746b0868290
+content_rust_sha: 45d2827ddc261d5ca02ff27da96c5ec96a871dfeb9197402b39577535662fd47
+reason: 'lot 4 #34292 : prérequis en prose promu en section ## Prérequis dans le jumeau
+  C# (markdown seul, e6b11a24) ; alignement python -> csharp prerequis fermé'
+audit_kind: manual
