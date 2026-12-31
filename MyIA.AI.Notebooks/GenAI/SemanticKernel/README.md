@@ -27,7 +27,7 @@ Le parcours principal suit les numéros nus ; les lettres approfondissent un pal
 
 ### Suivre un appel de fonction de bout en bout
 
-Un assistant doit rechercher un document, puis citer un passage. Commencez par appeler la fonction de recherche avec des arguments fixés à la main. Le [contrôle de configuration](SemanticKernel-00-Environnement-Python.ipynb) permet d’identifier les paramètres requis par l’activité. Les introductions en [Python](SemanticKernel-01-Intro-Python.ipynb) et en [C#](SemanticKernel-01-Intro-CSharp.ipynb) montrent ensuite comment enregistrer le service et exposer une fonction au noyau.
+Un assistant doit rechercher un document, puis citer un passage. Commencez par appeler la fonction de recherche avec des arguments fixés à la main. Le [contrôle de configuration](SemanticKernel-00-Environnement-Python.ipynb) · [jumeau Rust](SemanticKernel-00-Environnement-Rust.ipynb) permet d’identifier les paramètres requis par l’activité. Les introductions en [Python](SemanticKernel-01-Intro-Python.ipynb) et en [C#](SemanticKernel-01-Intro-CSharp.ipynb) montrent ensuite comment enregistrer le service et exposer une fonction au noyau.
 
 Rendez au modèle la liberté de choisir cette fonction. Dans [la boucle d’agent](SemanticKernel-03-Agents-Python.ipynb), conservez le nom demandé, les arguments et la valeur renvoyée. [Les filtres et les traces](SemanticKernel-04-Filters-Observability-Python.ipynb) séparent le temps de l’appel au modèle de celui de l’outil. Pour comprendre une attente anormalement longue, repérez dans [la trace OpenTelemetry](aspire-otel/README.md) la dernière opération terminée.
 

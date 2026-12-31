@@ -45,6 +45,7 @@ from coordination.tapis_lisibles import (lanes_sans_perimetre, ligne, perimetre,
                                          pr_designee, revocation, verifiables)
 from coordination import tapis_cumul, tapis_livree
 from coordination.tapis_cumul import A_VERIFIER, COUVRE, TRANCHE
+from coordination.tapis_hors_marqueur import suffixe_perimetre
 from coordination.tapis_marqueurs import evenements
 from coordination.tapis_perimetre import attribution, couvert_par, couverture
 from coordination.tapis_preuve import Preuve, comme_preuve, preuve_gh as preuve_gh
@@ -124,8 +125,8 @@ def decider(e, comments: list[dict], code: str | None, preuve) -> str | None:
             else:
                 e.notes.append(NOTE_INFO)
         return None
-    marque, num = ligne(ev), pr_designee(ligne(ev))
-    marques = [ligne(x) for x in livres]
+    marque, num = ligne(ev) + suffixe_perimetre(ev), pr_designee(ligne(ev))
+    marques = [ligne(x) + suffixe_perimetre(x) for x in livres]
     attr = attribution(evts)
     preuve_recente = preuve(num)
     etat, detail = verdict(marque, preuve_recente, attr)

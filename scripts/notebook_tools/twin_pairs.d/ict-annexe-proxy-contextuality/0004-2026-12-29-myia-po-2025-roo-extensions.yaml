@@ -1,0 +1,11 @@
+date: '2026-12-29'
+by: myia-po-2025:roo-extensions
+python_sha: 9850d192139a71e2c39d0a757c9d0f15bf25af34
+csharp_sha: 00530be816376112f3f5853268b558b156308f2b
+content_python_sha: fecd2b74557d14b447f1e8ac91a73410cfbc618ebbbd4c02fb01765cb6a1840c
+content_csharp_sha: 04298f8724c3af8e19521f9dafa7f8c6aa2ce5b5d8bf0ff4010c32d6a618a386
+rust_sha: 418e76b8a9a63a08ab8196cd30959a24cee942dc
+content_rust_sha: 12e007bfd0078e86c18a67e3174fd967b407da1ec47f3ce919292a3ca5cf1ea2
+reason: 'fusion de main (#34189) : renumerotation de la bande ICT dans ICT-11-Capstone-PhiFK/,
+  jumeau Rust deplace et liens recales, ligne README du dossier ajoutee'
+audit_kind: measured

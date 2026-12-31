@@ -53,12 +53,15 @@ Ce qu'enseigne chaque stratégie : l'énoncé canonique montre le mécanisme du 
 par fibres, à partir de rien ; celui-ci montre comment ancrer ce comptage sur l'objet de
 courbe elliptique de la bibliothèque.
 
-**Non établi ici, et à ne pas lire dans ces énoncés** : l'identification `a_n = a_p`
-pour tout `p ≡ 1 (mod 4)`. Elle demande la théorie CM (`p = u² + v²`, `a_p = 2u`),
-que Mathlib ne porte pas ; le seul ancrage formel du branchement est l'instance
-`p = 97`. La congruence de Gauss `C(2n,n) ≡ a_p` reste une observation numérique
-(43/43 premiers, `scripts/cartier_miller/verify_trace_identification.py`), jamais une
-preuve. Le comptage à `p = 97` est fait par le noyau ; la somme de caractères en
+**Non établi ici, et à ne pas lire dans ces énoncés** : la valeur entière de la
+trace pour `p ≡ 1 (mod 4)`, que la théorie CM écrit `a_p = 2u` pour `p = u² + v²`
+et que Mathlib ne porte pas ; le seul ancrage formel de ce branchement est
+l'instance `p = 97`. La congruence de Gauss `C(2n,n) ≡ a_p (mod p)` est en revanche
+prouvée, dans le module `CartierMillerSerre` (`gauss_e1728`), avec sa forme pour la
+suite binomiale, `a_n · 8ⁿ ≡ a_p`, et le critère `binomialSeq_eq_trace_iff` :
+`a_n = a_p` dans `ZMod p` si et seulement si `8ⁿ = 1` ou la trace est nulle.
+L'identification `a_n = a_p` n'est donc pas un énoncé général : elle est fausse
+à `p = 97`. Le comptage à `p = 97` est fait par le noyau ; la somme de caractères en
 découle par l'identité — ce n'est **pas** une seconde mesure indépendante. Le
 manuscrit source est un preprint non référé, épinglé à `37a9b72`.
 -/

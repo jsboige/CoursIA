@@ -10,8 +10,8 @@ Elle répond à la remarque du mainteneur du 29/12 sur #35651 : un contrôle CI 
 
 ## Couverture
 
-- Outils de premier niveau : **349**
-- Dont cités par au moins un contrôle CI : **213**
+- Outils de premier niveau : **355**
+- Dont cités par au moins un contrôle CI : **215**
 - Sans docstring (mentionnés comme tels, jamais effacés) : **0**
 
 ## Table des outils
@@ -135,12 +135,13 @@ Elle répond à la remarque du mainteneur du 29/12 sur #35651 : un contrôle CI 
 | `check_twin_attestation_squash.py` | Verifie, sur l'arbre de FUSION, que les attestations jumelles decrivent | aucun | `scripts/notebook_tools/rust_twin_delivery_analyse.py` |
 | `check_twin_execution_heritage.py` | Heritage d'execution entre carnets jumeaux : l'artefact copie, detecte. | `scripts/ci/fast_lane_registry.d/tranche32.yaml` | aucun |
 | `check_twin_index_collisions.py` | Collision d'index du registre twin-pairs ENTRE revisions (`main` x PRs). | `.github/workflows/twin-index-collision-gate.yml`, `scripts/ci/fast_lane_registry.d/tranche61.yaml`, `scripts/ci/run_absorbed_gate.py` (+2) | aucun |
-| `check_twin_parity.py` | Detecte la derive des jumeaux Python/C# depuis le registre de parite (#8057). | `.github/workflows/twin-alignment-advisory.yml`, `.github/workflows/twin-attestation-orphan-gate.yml`, `.github/workflows/twin-index-collision-gate.yml` (+20) | `scripts/notebook_tools/check_prose_quantitative_claims.py`, `scripts/notebook_tools/check_twin_alignment.py`, `scripts/notebook_tools/check_twin_attestation_squash.py` (+6) |
+| `check_twin_parity.py` | Detecte la derive des jumeaux Python/C# depuis le registre de parite (#8057). | `.github/workflows/twin-alignment-advisory.yml`, `.github/workflows/twin-attestation-orphan-gate.yml`, `.github/workflows/twin-index-collision-gate.yml` (+20) | `scripts/notebook_tools/check_prose_quantitative_claims.py`, `scripts/notebook_tools/check_twin_alignment.py`, `scripts/notebook_tools/check_twin_attestation_squash.py` (+7) |
 | `check_twin_parity_talk.py` | Discours de parité des carnets portés — Rust ET C# (CoursIA#30919). | `scripts/ci/fast_lane_registry.d/tranche53.yaml` | aucun |
 | `check_uncommented_code.py` | Organe : code de notebook non commente (lisibilite). | `scripts/ci/fast_lane_registry.d/tranche47.yaml` | `scripts/notebook_tools/check_output_failure_text.py`, `scripts/notebook_tools/notebook_ledger.py` |
 | `check_variant_navigation.py` | Certifie la navigation des variantes d'une famille contre le registre des jumeaux. | aucun | aucun |
 | `comment_density_classify.py` | La COUCHE DE CLASSIFICATION des lignes de code, et le VERDICT du ratchet. | `scripts/ci/script_size_ceilings.d/scripts+notebook_tools+check_code_comment_density.py.json`, `scripts/ci/script_size_ceilings.d/scripts+notebook_tools+comment_density_classify.py.json` | `scripts/notebook_tools/check_code_comment_density.py` |
 | `count_exercises.py` | Count exercises per pedagogical notebook (issue #2161 tooling). | `.github/workflows/consecutive-code-cells-advisory.yml`, `.github/workflows/exercises-advisory.yml`, `.github/workflows/pedagogy-density-advisory.yml` (+4) | `scripts/notebook_tools/audit_solution_leaks.py`, `scripts/notebook_tools/check_credited_examples.py`, `scripts/notebook_tools/check_exercise_numbering.py` (+13) |
+| `count_model_family.py` | Compte les occurrences d'une famille de modeles dans les carnets GenAI. | aucun | aucun |
 | `count_notebooks_by_series.py` | Count notebooks by series and compare with README declarations. | aucun | `scripts/notebook_tools/count_exercises.py`, `scripts/notebook_tools/generate_catalog.py`, `scripts/notebook_tools/notebook_tools.py` (+1) |
 | `credited_examples_sweep.py` | credited_examples_sweep.py -- pose POST-MORTEM du label `credited-examples-lost`. | `.github/workflows/exercises-advisory.yml`, `scripts/ci/body_consuming_guards.py`, `scripts/ci/test_cost_table.json` | aucun |
 | `curriculum_taxonomy.py` | Valide, mesure et exporte les taxonomies pédagogiques adossées aux cellules du dépôt. | `.github/workflows/always-on-guards.yml`, `.github/workflows/fast-lane-shadow.yml`, `scripts/ci/fast_lane_registry.d/curriculum_prereq_guards.yaml` (+1) | `scripts/notebook_tools/curriculum_taxonomy_survey.py`, `scripts/notebook_tools/generate_curriculum_rdf.py` |
@@ -200,6 +201,7 @@ Elle répond à la remarque du mainteneur du 29/12 sur #35651 : un contrôle CI 
 | `exercises_count_decision.py` | La COUCHE DE DECISION du comptage d'exercices (#26364, tranche T7). | `scripts/ci/fast_lane_registry.d/tranche52.yaml`, `scripts/ci/script_size_ceilings.d/scripts+notebook_tools+exercises_count_decision.py.json` | `scripts/notebook_tools/check_exercise_numbering.py`, `scripts/notebook_tools/check_pr_palier.py`, `scripts/notebook_tools/count_exercises.py` |
 | `expand_catalog_markers.py` | Expand CATALOG markers in README files from COURSE_CATALOG.generated.json. | `.github/workflows/catalog-cron.yml`, `.github/workflows/catalog-drift.yml`, `scripts/ci/catalog_delivery_reroot.py` | aucun |
 | `export_choixsocial07_reference.py` | Exporte les tables de reference qui manquaient au jumeau C# de ChoixSocial-07. | aucun | aucun |
+| `export_onecurve_mesures.py` | Regroupe les mesures d'entrainement OneCurve-GS dans un artefact compact pour le carnet Gen3D-15. | aucun | aucun |
 | `extract_notebook_skeleton.py` | Extract notebook skeleton for README generation. | aucun | aucun |
 | `extract_pptx_titles.py` | Extract slide titles from a PPTX-exported content.md file. | aucun | aucun |
 | `extract_probes_source.py` | Extract a clean source-only notebook from an executed probe notebook. | aucun | aucun |
@@ -229,7 +231,7 @@ Elle répond à la remarque du mainteneur du 29/12 sur #35651 : un contrôle CI 
 | `fork_retry.py` | Reprise bornee sur pression de fork (EAGAIN) -- primitive partagee par les gardes. | aucun | `scripts/notebook_tools/check_exec_ratchet.py`, `scripts/notebook_tools/check_slot_reservation.py`, `scripts/notebook_tools/check_source_output_ratchet.py` |
 | `french_politics_officiel.py` | Grille officielle et lecture des fichiers officiels -- donnees 2024. | aucun | `scripts/notebook_tools/build_french_politics_dataset.py` |
 | `generate_16e.py` | Generate GameTheory-16e-SocialChoiceLean-Tour.ipynb as a Lean 4 kernel notebook. | aucun | aucun |
-| `generate_catalog.py` | Generate a comprehensive catalog of all notebooks in CoursIA. | `.github/workflows/catalog-cron.yml`, `.github/workflows/catalog-drift.yml`, `.github/workflows/h1-hygiene-advisory.yml` (+14) | `scripts/notebook_tools/batch_reexecute.py`, `scripts/notebook_tools/catalog_coverage.py`, `scripts/notebook_tools/catalog_health.py` (+10) |
+| `generate_catalog.py` | Generate a comprehensive catalog of all notebooks in CoursIA. | `.github/workflows/catalog-cron.yml`, `.github/workflows/catalog-drift.yml`, `.github/workflows/h1-hygiene-advisory.yml` (+14) | `scripts/notebook_tools/batch_reexecute.py`, `scripts/notebook_tools/catalog_coverage.py`, `scripts/notebook_tools/catalog_health.py` (+11) |
 | `generate_curriculum_rdf.py` | Construit un export Turtle du cursus depuis le catalogue généré. | `.github/workflows/catalog-cron.yml`, `.github/workflows/curriculum-ttl-freshness.yml`, `scripts/ci/check_curriculum_ttl_freshness.py` (+1) | `scripts/notebook_tools/curriculum_taxonomy.py` |
 | `generate_health_dashboard.py` | #4210 acceptance #4 — derive a public health dashboard from COURSE_CATALOG.generated.json. | `.github/workflows/catalog-cron.yml`, `scripts/ci/catalog_delivery_reroot.py`, `scripts/ci/test_cost_table.json` | aucun |
 | `generate_parcours.py` | Generate student learning paths (parcours) from the notebook catalog. | `.github/workflows/catalog-cron.yml`, `scripts/ci/catalog_delivery_reroot.py`, `scripts/ci/check_extraction_orphans.py` (+3) | `scripts/notebook_tools/generate_catalog.py`, `scripts/notebook_tools/generate_curriculum_rdf.py` |
@@ -252,6 +254,7 @@ Elle répond à la remarque du mainteneur du 29/12 sur #35651 : un contrôle CI 
 | `measure_residual_machine_dep.py` | Inventaire residuel des timings machine-dep en prose de notebook. | aucun | aucun |
 | `measure_runtime_variants.py` | Mesure comparative d'un carnet .NET sous plusieurs runtimes isolés. | aucun | aucun |
 | `merge_executed_outputs.py` | Replace les sorties d'un carnet execute ailleurs dans le carnet de la branche. | aucun | aucun |
+| `mesure_ecrasement_images.py` | Mesure la part de signal ecrase dans un jeu d'images (pixels au plafond 255). | aucun | `scripts/notebook_tools/export_onecurve_mesures.py` |
 | `moodle_bank.py` | Banque de QCM Moodle -> YAML diffable (issue #18223). | `scripts/ci/test_cost_table.json` | `scripts/notebook_tools/redraw_qcm_figures.py` |
 | `morph_reproduction.py` | Reproduire des demonstrations MORPH depuis un checkout Git piné. | aucun | aucun |
 | `move_notebook_cell.py` | Deplacer une cellule d'un carnet SANS re-identifier les cellules (#33471). | aucun | aucun |
@@ -271,7 +274,7 @@ Elle répond à la remarque du mainteneur du 29/12 sur #35651 : un contrôle CI 
 | `notebook_lint.py` | Unified notebook validator combining C.1, C.2, and structural checks. | aucun | `scripts/notebook_tools/check_c2_compliance.py`, `scripts/notebook_tools/validate_pr_notebooks.py` |
 | `notebook_nav_chain_analyse.py` | La couche d'ANALYSE de la chaîne de navigation (#26364, T7). | aucun | `scripts/notebook_tools/check_notebook_nav_chain.py` |
 | `notebook_size_census.py` | Measure notebook source size at a Git ref without checking out the tree. | `.github/workflows/repo-growth-cron.yml`, `scripts/ci/test_cost_table.json` | aucun |
-| `notebook_tools.py` | Consolidated Notebook Tools for CoursIA | `.github/workflows/notebook-execution-required.yml`, `.github/workflows/notebook-outputs-required.yml`, `scripts/ci/fast_lane_commenters.py` (+4) | `scripts/notebook_tools/accents_canonical_cure.py`, `scripts/notebook_tools/audit_workflow_chronology.py`, `scripts/notebook_tools/audit_workflow_path_filters.py` (+196) |
+| `notebook_tools.py` | Consolidated Notebook Tools for CoursIA | `.github/workflows/notebook-execution-required.yml`, `.github/workflows/notebook-outputs-required.yml`, `scripts/ci/fast_lane_commenters.py` (+4) | `scripts/notebook_tools/accents_canonical_cure.py`, `scripts/notebook_tools/audit_workflow_chronology.py`, `scripts/notebook_tools/audit_workflow_path_filters.py` (+200) |
 | `notebook_tools_index.py` | Genere la page d'index des outils de premier niveau de scripts/notebook_tools. | `.github/workflows/derived-pages-cron.yml` | aucun |
 | `notebook_walk.py` | Shared directory walker for the notebook scanners (#8650). | `scripts/ci/test_cost_table.json` | `scripts/notebook_tools/audit_pip_install_cells.py`, `scripts/notebook_tools/audit_solution_leaks.py`, `scripts/notebook_tools/census_frozen_subseries.py` (+24) |
 | `nse_reproduction.py` | Vérifie la reproduction pinée d'Euler et de Navier–Stokes. | aucun | aucun |
@@ -304,6 +307,7 @@ Elle répond à la remarque du mainteneur du 29/12 sur #35651 : un contrôle CI 
 | `redraw_qcm_figures.py` | Redessine la figure du reseau bayesien de la banque QCM (#18263). | aucun | `scripts/notebook_tools/moodle_bank.py` |
 | `register_python_kernelspec.py` | Enregistrement durable d'un kernelspec Python (#23997). | `scripts/ci/test_cost_table.json` | aucun |
 | `regression_scan.py` | Notebook health-regression detector (temporal git-diff + CI guard). | `.github/workflows/regression-guard.yml`, `scripts/ci/fast_lane_registry.d/tranche3.yaml`, `scripts/ci/script_size_ceilings.d/00-global.json` | `scripts/notebook_tools/check_identifier_regression.py`, `scripts/notebook_tools/check_notebook_navlinks.py`, `scripts/notebook_tools/prose_output_scan.py` (+2) |
+| `rename_candidates.py` | Diagnostic des candidats de renommage du catalogue. | `scripts/ci/script_size_ceilings.d/scripts+notebook_tools+generate_catalog.py.json` | `scripts/notebook_tools/generate_catalog.py` |
 | `rename_notebooks.py` | Renommage canonique d'une serie de notebooks (#17784, chantier A de #16231). | `scripts/ci/extraction_orphans.d/01-24807-rename-notebooks-test.json`, `scripts/ci/extraction_orphans.d/03-31806-semantickernel-rename-test.json`, `scripts/ci/extraction_orphans.d/06-31902-registres-faux-positifs.json` (+6) | `scripts/notebook_tools/check_kernel_suffix_canon.py`, `scripts/notebook_tools/inventory_names_strict.py`, `scripts/notebook_tools/move_subtree.py` (+2) |
 | `rename_notebooks_labels.py` | Libellés des liens vers un jumeau de langage (#32047, point 5). | aucun | `scripts/notebook_tools/rename_notebooks.py` |
 | `render_oversized_nbconvert.py` | Render a notebook to standalone HTML via nbconvert, without executing it. | `scripts/ci/install_scripts_tests_deps.sh`, `scripts/ci/test_cost_table.json` | aucun |
@@ -317,7 +321,9 @@ Elle répond à la remarque du mainteneur du 29/12 sur #35651 : un contrôle CI 
 | `rust_twin_delivery.py` | Machine a etats de livraison des carnets Rust jumeaux (paquet rust-twin). | `scripts/ci/body_consuming_guards.py`, `scripts/ci/test_cost_table.json` | `scripts/notebook_tools/rust_twin_delivery_analyse.py`, `scripts/notebook_tools/rust_twin_page.py` |
 | `rust_twin_delivery_analyse.py` | Couche d'analyse pure de la machine a etats de livraison des carnets Rust jumeaux. | aucun | `scripts/notebook_tools/rust_twin_delivery.py` |
 | `rust_twin_page.py` | Organe d'assemblage, de registres et de sondes des carnets Rust jumeaux (paquet rust-twin). | aucun | `scripts/notebook_tools/rust_twin_delivery.py`, `scripts/notebook_tools/rust_twin_page_analyse.py` |
-| `rust_twin_page_analyse.py` | Couche d'analyse pure de l'assemblage des carnets Rust jumeaux (paquet rust-twin). | aucun | `scripts/notebook_tools/rust_twin_delivery_analyse.py`, `scripts/notebook_tools/rust_twin_page.py` |
+| `rust_twin_page_analyse.py` | Couche d'analyse pure de l'assemblage des carnets Rust jumeaux (paquet rust-twin). | aucun | `scripts/notebook_tools/rust_twin_delivery_analyse.py`, `scripts/notebook_tools/rust_twin_page.py`, `scripts/notebook_tools/rust_twin_registry.py` |
+| `rust_twin_registry.py` | Registre des jumeaux Rust : lister les absents, ecrire l'entree, cliquet (#34240). | `scripts/ci/fast_lane_registry.d/tranche61.yaml` | aucun |
+| `sand3d_runner.py` | Runner confine : executer un programme Sand3D comme code non fiable, puis exporter et relire. | aucun | aucun |
 | `scan_arxiv_citations.py` | Scan repo-wide des citations arXiv dans les cellules markdown des notebooks. | aucun | `scripts/notebook_tools/build_covered_csv.py` |
 | `scan_cell_ordering.py` | Scan notebooks for cell-ordering and enchainement (flow) problems. | `.github/workflows/cell-order-gate.yml`, `scripts/ci/fast_lane_registry.d/tranche39.yaml`, `scripts/ci/fast_lane_registry.d/tranche55.yaml` | `scripts/notebook_tools/cell_order_ci.py`, `scripts/notebook_tools/detect_fabricated_verbatim.py`, `scripts/notebook_tools/notebook_ledger.py` (+2) |
 | `scan_class_distance.py` | CLASS_DESC_DISTANT -- opt-in triage helper of scan_cell_ordering (#29923). | aucun | `scripts/notebook_tools/scan_cell_ordering.py` |
