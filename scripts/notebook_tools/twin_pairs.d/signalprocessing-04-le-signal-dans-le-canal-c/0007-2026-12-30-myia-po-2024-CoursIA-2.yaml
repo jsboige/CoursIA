@@ -1,0 +1,11 @@
+date: '2026-12-30'
+by: myia-po-2024:CoursIA-2
+python_sha: b31a2a23616a09b410e35cf9a702514dde06f1df
+csharp_sha: 8329956b5bf8c6108a3da8614974598b7cfe6bef
+content_python_sha: fe0121e20452cbfb110eff00577d8ab2f33f00d169077f0718c80a1b823b096b
+content_csharp_sha: 5410243e30f3a07634ebc71c58d2394cb318f914c61e6dd8677773f693277709
+rust_sha: 63a886068a521c28679b2210061a4726616d5dfd
+content_rust_sha: cbc9e1cfa7a8962cf3c36bac4e3418d133a3037763478eddec51f09219858d73
+reason: 're-scellement apres update-branch main (tete cd7cf012) : les 3 jumeaux SignalProcessing-04
+  ont ete deplaces sur main depuis le fork ; contenu du carnet 04b inchange'
+audit_kind: manual
