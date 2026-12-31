@@ -13,6 +13,8 @@
     inversibilité et isomorphismes ;
   - `Linear.Matrices` — chapitre 3, section 3.C : matrices, matrice d'une
     application linéaire, produit matriciel, rang et transposée ;
+  - `Linear.Dualite` — chapitre 3, section 3.F : espace dual, base duale,
+    application duale, annihilateur, matrice de l'application duale ;
   - `Linear.Polynomes` — chapitre 4 : facteur linéaire et zéro (4.6),
     factorisation et zéros d'un exemple exact.
 
@@ -24,4 +26,5 @@ import Linear.EspacesVectoriels
 import Linear.DimensionFinie
 import Linear.ApplicationsLineaires
 import Linear.Matrices
+import Linear.Dualite
 import Linear.Polynomes

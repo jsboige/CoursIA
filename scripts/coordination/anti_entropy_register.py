@@ -853,6 +853,30 @@ REGISTRE: tuple[Entree, ...] = (
              "2026-10-28 : 1 (seul `Dynamics-09` etait alors present ; la "
              "descente T3 #20374 n'avait pas ete mergee).",
     ),
+    Entree(
+        cle="trous-numerotation-lean",
+        issue=26707,
+        titre="SymbolicAI/Lean — trous de numérotation des numéros nus",
+        commande=(sys.executable,
+                  "scripts/notebook_tools/nommage/numbering_holes.py",
+                  "MyIA.AI.Notebooks/SymbolicAI/Lean", "--json"),
+        extraction=("chemin", "totals.holes"),
+        sens="descend",
+        cible=0.0,
+        note="Nombre de numéros nus absents entre 1 et le maximum de la "
+             "racine SymbolicAI/Lean, mesuré par numbering_holes.py sur "
+             "origin/main (l'organe de tranche 0 de #26707). Les lettres "
+             "orphelines (`NNx` sans `NN` nu) ne comptent pas dans cette "
+             "grandeur : elles sont rendues à côté (`totals.orphan_letters`) "
+             "et relèvent du même geste de fournée. Cible 0 : #26707 "
+             "interdit d'ajouter un numéro en queue tant qu'il reste un "
+             "trou. Mesure du 2026-12-29 : 14 trous (18, 22-25, 30-32, "
+             "34, 35, 38, 40, 41, 43) contre 7 mesurés le 2026-11-15 sur la "
+             "même racine — la série a grandi sans boucher les trous. "
+             "PREMIERE MESURE à l'inscription : pas de reference, donc pas "
+             "de verdict fabriqué ; la reference sera la publication "
+             "balisee suivante.",
+    ),
 )
 
 
