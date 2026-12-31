@@ -1073,7 +1073,11 @@ def test_tapis_rapide_ne_lance_aucun_processus():
                                               ("tapis_position.py", 40),
                                               ("gh_lecture.py", 70),
                                               ("tapis_diff.py", 205),
-                                              ("tapis_perimetre.py", 110),
+                                              # 31/12 (#35889) : le perimetre porte les DEUX
+                                              # regles -- le joker a un seul fichier suivi
+                                              # et le registre des renommages -- apres la
+                                              # fusion de `main` : 110 -> 132 lignes.
+                                              ("tapis_perimetre.py", 132),
                                               ("tapis_preuve.py", 110),
                                               ("tapis_public.py", 40),
                                               ("tapis_dernier_grain.py", 278),
