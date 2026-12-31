@@ -8,9 +8,8 @@ sont dans la section 11 du carnet.
 
 ## Ce que le solveur rend
 
-Dans cet état d'information, c'est l'adversaire (le premier joueur) qui a
-passé ; le joueur qui tient la carte la plus faible (la `0`) parle en second
-et perdrait à l'abattage si personne ne mise. Une mise reste pourtant
+Prenez l'état d'information `0p` du poker de Kuhn. Le premier joueur a
+passé ; le second tient la carte la plus faible (la `0`), et il perdrait à l'abattage si personne ne mise. Une mise reste pourtant
 possible : l'adversaire ignore sa carte et peut se coucher. Dans la stratégie
 moyenne calculée à 300 itérations, le joueur dans cette situation mise
 environ une fois sur trois :
@@ -36,8 +35,7 @@ faut distinguer 936 états d'information selon les cartes et les enjeux
 simultanément, et pour construire l'arbre dont CFR a besoin,
 `turn_based_simultaneous_game` ordonne les décisions tout en cachant le
 premier choix au second joueur. Les valeurs numériques de Kuhn ci-dessus
-sont celles de la section 11 du même carnet, dont les sorties sont commises
-dans le dépôt.
+sont celles de la section 11 du même carnet.
 
 ## Pour aller plus loin
 
