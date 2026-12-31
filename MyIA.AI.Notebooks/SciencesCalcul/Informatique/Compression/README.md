@@ -190,10 +190,10 @@ La seconde moitié de la vidéo retrouve la même quantité par la perte d'appre
 | Temps | Ce que le passage établit | Où le lire dans la série |
 |---|---|---|
 | 0:00–1:54 | *Language Trees and Zipping* (2002) : comparer deux textes par co-compression | [03](Compression-03-LZ77-Python.ipynb), exercice 4 — la distance de compression ; source vérifiée ci-dessous |
-| 5:20–7:59 | le robot sous une nouvelle loi : 2,625 bits ; la définition de la cross-entropy | [3.0 — Théorie de l'information](../../../ML/ApprentissageProfond/DL-00-Theorie-Information-Python.ipynb), « Cross-entropy et divergence de KL » ; [InformationTheory-01](../InformationTheory/InformationTheory-01-Entropie-Et-Information-Mutuelle-Python.ipynb), section 2 |
-| 9:18–12:21 | asymétrie ; minimum en Q = P, valeur H(P) | [3.0 — Théorie de l'information](../../../ML/ApprentissageProfond/DL-00-Theorie-Information-Python.ipynb), même section ; [InformationTheory-01](../InformationTheory/InformationTheory-01-Entropie-Et-Information-Mutuelle-Python.ipynb), section 2 |
+| 5:20–7:59 | le robot sous une nouvelle loi : 2,625 bits ; la définition de la cross-entropy | [DL-00 — Théorie de l'information](../../../ML/ApprentissageProfond/DL-00-Theorie-Information-Python.ipynb), « Cross-entropy et divergence de KL » ; [InformationTheory-01](../InformationTheory/InformationTheory-01-Entropie-Et-Information-Mutuelle-Python.ipynb), section 2 |
+| 9:18–12:21 | asymétrie ; minimum en Q = P, valeur H(P) | [DL-00 — Théorie de l'information](../../../ML/ApprentissageProfond/DL-00-Theorie-Information-Python.ipynb), même section ; [InformationTheory-01](../InformationTheory/InformationTheory-01-Entropie-Et-Information-Mutuelle-Python.ipynb), section 2 |
 | 13:56–14:19 | gzip n'est pas une vraie cross-entropy et reste très loin de la limite de Shannon | [03](Compression-03-LZ77-Python.ipynb), exercice 4 |
-| 17:28–25:36 | la perte d'apprentissage ; pourquoi c'est un logarithme | [22 — Évaluation de textes générés](../../../GenAI/Texte/Texte-22-Evaluating_Generated_Text-Python.ipynb), « La perplexité, à la main » ; [02 — N-grammes](../../../NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb), « Que mesure la perplexité ? » |
+| 17:28–25:36 | la perte d'apprentissage ; pourquoi c'est un logarithme | [22 — Évaluation de textes générés](../../../GenAI/Texte/Texte-22-Evaluating_Generated_Text-Python.ipynb), « La perplexité, à la main » ; [NLP-02 — N-grammes](../../../NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb), « Que mesure la perplexité ? » |
 | 26:30 | la distillation : la cross-entropy des distributions du petit modèle et du grand | [05](Compression-05-MLCompression-Python.ipynb), « La distillation : comprimer le savoir, pas les poids » |
 | 31:35–33:19 | la divergence de KL : bits perdus par un code mal ajusté ; question ouverte pour la distillation | [InformationTheory-01](../InformationTheory/InformationTheory-01-Entropie-Et-Information-Mutuelle-Python.ipynb), section 2 |
 
@@ -226,6 +226,26 @@ Quatre références citées par la trilogie ont été relues sur leur copie arch
 - **Affirmations de la vidéo seule, non vérifiées contre une source primaire** : le théorème du codage sans bruit (Shannon 1948) ; la paternité du codage arithmétique (Elias 1960, Rissanen et Pascoe 1976) ; les mesures sur NanoGPT et Qwen ; l'analogie avec la définition de l'énergie de Newton (36:10).
 - **Le relevé horodaté complet** et les transcriptions des trois vidéos sont archivés hors dépôt : `G:\Mon Drive\MyIA\IA\Bibliographie-travaux\2026-12-22-distillations-3b1b-compression-versees\` (pages retirées du dépôt, avec leur manifeste et leurs empreintes) et `G:\Mon Drive\MyIA\IA\Bibliographie-travaux\2026-12-01-transcripts-3b1b-compression\` (sous-titres manuels, provenance).
 - **À lire avant de l'écrire** : la règle qui associe un nombre d'essais à une probabilité dans le jeu de devinette de Shannon (1951, p. 56) ; la démonstration du minimum de la cross-entropy en dimension quelconque ; une distillation avec la divergence de KL plutôt qu'avec la cross-entropy (question laissée ouverte par la vidéo, 33:19).
+
+### Lire la conférence de Sutskever avec la série
+
+La conférence d'Ilya Sutskever « An Observation on Generalization » (Simons Institute, 2023-08-14, 57 min 21 s) sert de pont entre le 06 et le reste de la série : elle affirme l'équivalence entre compression et prédiction, puis la prolonge jusqu'à la complexité de Kolmogorov et à la recherche de programme. Son **relevé horodaté complet** est archivé hors dépôt, avec sa provenance et ses limites : `G:\Mon Drive\MyIA\IA\Bibliographie-travaux\2026-12-29-releve-sutskever-observation-generalisation\RELEVE-sutskever-observation-generalisation.md`. Provenance : sous-titres **anglais manuels** de la vidéo, relevés le 2026-12-01 ; chaque citation du relevé est vérifiée contre les sous-titres et non contre la bande-son, et le relevé distingue à chaque passage la citation, l'idée, l'interprétation et la limite. Aucun extrait intégral n'est repris ici.
+
+| Temps | Ce que le passage établit | Où le lire dans la série |
+|---|---|---|
+| 15:01–15:07 | « compression is prediction » : tout compresseur est un prédicteur et réciproquement | [06](Compression-06-MDL-Kolmogorov-Python.ipynb), « Prédire avant de voir : le code préquentiel » |
+| 16:27–17:15 | l'écart entre la compression concaténée de X et Y et la somme des compressions séparées : l'information mutuelle algorithmique | [09b](Compression-09b-Entropie-Conditionnelle-Taux-Compression-Python.ipynb) — une quantité calculable, là où celle-ci ne l'est pas |
+| 19:12–19:37 | l'apprentissage non supervisé comme minimisation du regret face à l'optimum algorithmique | [06](Compression-06-MDL-Kolmogorov-Python.ipynb), section 1 — le carnet mesure une somme de coûts, pas un regret |
+| 20:48–20:54 | la complexité de Kolmogorov est le compresseur optimal, mais « not computable » | [06](Compression-06-MDL-Kolmogorov-Python.ipynb), section 3 |
+| 22:26–23:10 | l'argument de simulation : tout compresseur est simulé par K, au prix de la longueur du programme qui l'implémente | [06](Compression-06-MDL-Kolmogorov-Python.ipynb), section 1 — la facture L(H) + L(D given H) |
+| 24:01–24:47 | la descente de gradient comme recherche de programme sur un programme borné | [06](Compression-06-MDL-Kolmogorov-Python.ipynb), section 3 — le coût de calcul reste distinct de la description |
+| 26:12–26:45 | la complexité conditionnelle K(Y given X) : l'apprentissage non supervisé, version conditionnelle | [ICT-12](../../../IIT/ICT-Series/ICT-12-MDLTwoPartCode-Python.ipynb) — l'estimateur séquentiel ; [06](Compression-06-MDL-Kolmogorov-Python.ipynb) — la forme non conditionnelle |
+| 38:47–39:31 | l'écart entre l'ordre de K et l'ordre des réseaux tient à la procédure de recherche, pas au codage | [06](Compression-06-MDL-Kolmogorov-Python.ipynb), « Prédire avant de voir » — la dépendance à l'ordre |
+| 53:20–53:56 | l'effet du curriculum dépend de l'architecture : plus l'optimisation est facile, moins il pèse | [06](Compression-06-MDL-Kolmogorov-Python.ipynb), même cellule — et le pont vers [Jiang et Zhou](https://yidingjiang.github.io/blog/post/curriculum/) |
+
+Le [carnet Python](Compression-06-MDL-Kolmogorov-Python.ipynb) porte une cellule de renvoi vers ce relevé ; ses jumeaux [C#](Compression-06-MDL-Kolmogorov-CSharp.ipynb) et [Rust](Compression-06-MDL-Kolmogorov-Rust.ipynb) portent la même cellule. La lecture rejoint le [compagnon Lean](Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb), qui traite la même notion par le calcul.
+
+**Ce qui reste ouvert.** La conférence est une source orale : elle n'a pas été relue sur une publication écrite, et le relevé ne vérifie ni le fond ni les démonstrations. Les mesures citées oralement (iGPT, CIFAR-10, ImageNet) y sont rapportées, jamais reproduites. L'argument de compression conjointe est annoncé par l'orateur lui-même comme énoncé « without fully defending it » (30:01).
 
 ### Liens avec les autres parcours
 

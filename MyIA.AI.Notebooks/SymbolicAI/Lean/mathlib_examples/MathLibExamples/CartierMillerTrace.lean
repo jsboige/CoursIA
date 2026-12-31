@@ -23,7 +23,9 @@ Trois étages :
    prise dans Mathlib (`quadraticChar_card_sqrts`), pas re-démontrée.
 2. **L'identité** — `a_p = -∑ x, χ (x³ + x)` (`traceE1728_eq`) pour tout premier
    impair, d'où le cas supersingulier `p ≡ 3 (mod 4)`, où `a_p = 0`
-   (`traceE1728_eq_zero_of_mod_four_eq_three`).
+   (`traceE1728_eq_zero_of_mod_four_eq_three`). Le critère d'Euler sur `ZMod p`
+   (`quadraticChar_zmod_eq_pow`) y a sa maison unique : les couches `Serre` et
+   `Identity` l'importent au lieu de le recopier.
 3. **L'ancrage** — à `p = 97`, l'exemple chiffré du manuscrit : le noyau calcule
    `a_97 = 18` (`traceE1728_97`), le résidu de la trace est donc `C(48,24) ≡ 18`
    (`trace_97_residu_corrige`), et non `a_24 ≡ 79` : la recette de la phrase du
@@ -174,6 +176,20 @@ theorem natCard_pointE1728 (p : ℕ) [NeZero p] [Fact (Nat.Prime p)] (hp2 : p �
       (@Finite.of_fintype _ (Fintype.ofFinset (pointsAffinesE1728 p) H))) ?_
   rw [hs, nombrePointsE1728]
   omega
+
+/-- Critère d'Euler sur `ZMod p` : pour `p` premier impair, le caractère
+quadratique est la puissance `(p - 1) / 2`. Une seule maison pour toute la
+campagne : les couches `Serre` et `Identity` l'importent pour lire une somme de
+caractère comme une somme de puissances. -/
+theorem quadraticChar_zmod_eq_pow (p : ℕ) [NeZero p] [Fact (Nat.Prime p)]
+    (hp2 : p ≠ 2) (y : ZMod p) :
+    (quadraticChar (ZMod p) y : ZMod p) = y ^ ((p - 1) / 2) := by
+  have hc : ringChar (ZMod p) ≠ 2 := by
+    rwa [ZMod.ringChar_zmod_n]
+  have hhalf : p / 2 = (p - 1) / 2 := by
+    obtain ⟨k, hk⟩ := (Fact.out : Nat.Prime p).odd_of_ne_two hp2
+    omega
+  simpa only [ZMod.card, hhalf] using quadraticChar_eq_pow_of_char_ne_two' hc y
 
 /-- La trace de Frobenius est l'opposée de la somme du caractère quadratique sur les
 abscisses : `a_p = -∑ x, χ (x³ + x)`, pour tout premier impair. -/

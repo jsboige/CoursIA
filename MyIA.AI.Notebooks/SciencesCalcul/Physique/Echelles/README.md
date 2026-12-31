@@ -12,7 +12,7 @@ Cette sous-série apprend à comparer des grandeurs physiques sur plusieurs ordr
 
 ## Arc proposé — dix carnets
 
-Les dix étapes ci-dessous forment le parcours de la sous-série. Les carnets disponibles et leurs vérifications sont présentés après le tableau ; l'étape 10 reste à construire.
+Les dix étapes ci-dessous forment le parcours de la sous-série. Les carnets disponibles et leurs vérifications sont présentés après le tableau ; le parcours est complet.
 
 | Carnet | Ce qu'on y apprend | Prérequis |
 |---|---|---|
@@ -29,7 +29,7 @@ Les dix étapes ci-dessous forment le parcours de la sous-série. Les carnets di
 
 ## Carnets disponibles
 
-[Échelles-01 — L'échelle des longueurs, de Planck à l'univers observable](Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb) est la première entrée du parcours. Elle comporte trois exercices non résolus ; ses sorties committées correspondent à une exécution réelle.
+[Échelles-01 — L'échelle des longueurs, de Planck à l'univers observable](Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb) · [jumeau C#](Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-CSharp.ipynb) est la première entrée du parcours. Elle comporte trois exercices non résolus ; ses sorties committées correspondent à une exécution réelle.
 
 [Échelles-02 — Les échelles de temps en physique](Echelles-02-Echelles-Temps-Physique-Python.ipynb) · [jumeau Rust](Echelles-02-Echelles-Temps-Physique-Rust.ipynb) · [jumeau C#](Echelles-02-Echelles-Temps-Physique-CSharp.ipynb) passe des durées atomiques et nucléaires aux échelles géologiques et cosmologiques. Il distingue trois natures de durée — une mesure, un temps caractéristique, une sortie de modèle — et comporte trois exercices non résolus ; ses sorties committées correspondent à une exécution réelle.
 
@@ -53,9 +53,11 @@ Le jumeau [Échelles-06 en C#](Echelles-06-Analyse-Dimensionnelle-CSharp.ipynb) 
 
 [Échelles-07 — Lois d'échelle et exposants](Echelles-07-Lois-Echelle-Exposants-Python.ipynb) compare une puissance globale à deux ajustements de régime sur des données synthétiques réservées. Les résidus et un contrôle par différences finies distinguent l'exposant ajusté de la pente locale de la loi jouet. Le carnet comporte trois exercices non résolus ; il utilise NumPy et Matplotlib.
 
-[Échelles-08 — Température et échelles thermiques](Echelles-08-Temperature-Echelles-Thermiques-Python.ipynb) relie le kelvin à l'énergie par la constante de Boltzmann. Il distingue trois natures de température — une mesure, une sortie de modèle, une échelle d'énergie —, recalcule des constantes et des densités publiées du rayonnement, puis oppose à l'échelle d'énergie de l'atome d'hydrogène un modèle d'ionisation à l'équilibre : la mi-ionisation y tombe quarante fois plus bas. Le carnet comporte trois exercices non résolus ; ses sorties committées correspondent à une exécution réelle. Il utilise NumPy et Matplotlib.
+[Échelles-08 — Température et échelles thermiques](Echelles-08-Temperature-Echelles-Thermiques-Python.ipynb) · [jumeau Rust](Echelles-08-Temperature-Echelles-Thermiques-Rust.ipynb) relie le kelvin à l'énergie par la constante de Boltzmann. Il distingue trois natures de température — une mesure, une sortie de modèle, une échelle d'énergie —, recalcule des constantes et des densités publiées du rayonnement, puis oppose à l'échelle d'énergie de l'atome d'hydrogène un modèle d'ionisation à l'équilibre : la mi-ionisation y tombe quarante fois plus bas. Le carnet comporte trois exercices non résolus ; ses sorties committées correspondent à une exécution réelle. Il utilise NumPy et Matplotlib.
 
 [Échelles-09 — Âge et horizon cosmologiques](Echelles-09-Horizons-Cosmologiques-Python.ipynb) calcule l'âge et l'horizon des particules dans un modèle plat matière–constante cosmologique sans rayonnement. Le cas matière seule fournit des valeurs analytiques ; un contre-témoin distingue l'horizon de la distance parcourue en temps d'âge dans un espace statique. Le carnet comporte trois exercices non résolus et utilise la bibliothèque standard.
+
+[Échelles-10 — Flot de renormalisation et changement d'échelle](Echelles-10-Flot-Renormalisation-Python.ipynb) ferme le parcours. Il pose la fonction bêta d'un **modèle jouet** à un seul couplage, lit ses points fixes et leur attractivité, intègre le flot par Runge-Kutta et le confronte à la forme fermée obtenue par séparation des variables. Le carnet comporte trois contrôles indépendants — accord numérique et analytique, limite dans l'infrarouge, instant du pole — et deux contre-témoins : l'instrument de comparaison refuse une valeur fausse, et il détecte un modèle faux dont la fonction bêta a été opposée. Il comporte trois exercices non résolus et utilise la bibliothèque standard.
 
 ## Approfondissements
 
@@ -75,4 +77,6 @@ Le carnet 05 cite le même *Review of Particle Physics 2020* (tableau 1.1, p. 13
 
 Le carnet 08 cite le même *Review of Particle Physics 2020* (tableau 1.1, p. 137, pour les constantes, l'énergie de Rydberg et la constante de Wien ; tableau 2.1, p. 138, pour le Soleil nominal, le fond diffus cosmologique et la densité de baryons ; note 30, p. 139, pour les densités du rayonnement). Le facteur de Boltzmann, la loi de Planck et le modèle d'ionisation à l'équilibre n'y sont pas lus dans une publication archivée : ce sont des hypothèses de modèle, annoncées comme telles.
 
-Noyau : `python3`. Pour le carnet 01, Python 3.10 ou plus récent ; les calculs utilisent la bibliothèque standard, et `numpy` et `matplotlib` servent au tracé de l'axe. Les carnets 02 à 06 utilisent uniquement la bibliothèque standard ; le carnet 06 emploie notamment `fractions` et `math`. Les carnets 07 et 08 nécessitent Python 3.10 ou plus récent, `numpy` et `matplotlib`.
+Le carnet 10 ne cite **aucune** publication archivée : la fonction bêta qu'il étudie est postulée par le carnet lui-même, comme hypothèse de modèle annoncée. Le carnet dit explicitement qu'il ne s'agit pas de la chromodynamique quantique et qu'il ne prétend rien établir sur une théorie réelle.
+
+Noyau : `python3`. Pour le carnet 01, Python 3.10 ou plus récent ; les calculs utilisent la bibliothèque standard, et `numpy` et `matplotlib` servent au tracé de l'axe. Les carnets 02 à 06 utilisent uniquement la bibliothèque standard ; le carnet 06 emploie notamment `fractions` et `math`. Les carnets 07 et 08 nécessitent Python 3.10 ou plus récent, `numpy` et `matplotlib`. Les carnets 09 et 10 utilisent uniquement la bibliothèque standard ; le carnet 10 emploie notamment `math`. Le jumeau Rust du carnet 08 s'exécute sous le noyau `rust` (evcxr) : les calculs n'emploient que la bibliothèque standard Rust, et les figures sont tracées par `plotters` 0.3.7.

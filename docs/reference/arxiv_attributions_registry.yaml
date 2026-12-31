@@ -62,7 +62,7 @@ attributions:
   # ===== Passe 3 — GameTheory / RL / Sudoku (PR #12838) =====
   - arxiv_id: "1705.02955"
     notebook: "MyIA.AI.Notebooks/GameTheory/GameTheory-13b-Safe-Subgame-Solving-Python.ipynb"
-    cell_index: 0
+    cell_index: 1
     expected_citation: "Brown & Sandholm (2017, arXiv:1705.02955) construisent quand meme le geste"
     source_pr: "#12838"
     correction: "Brown-Sandholm arXiv ID: 1612.06947 (Foerster, mauvais auteur) -> 1705.02955 (Safe and Nested Subgame Solving, ID réel)"
