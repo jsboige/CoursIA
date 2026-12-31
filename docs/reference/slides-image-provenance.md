@@ -117,7 +117,7 @@ grande majorité, et c'est la mesure, pas un oubli.
 
 **595 images référencées** : 522 d'origine non établie, 45 d'origine déclarée sans licence
 établie, hors EPIC. Les fichiers d'image qu'aucun `slides.md` ne montre sont hors du census,
-comptés par deck dans la dernière colonne du tableau.
+comptés par deck dans la colonne « Sur disque, non référencées » du tableau.
 
 **62 médias du PPTX sont sur le disque sans être montrés** par le `slides.md` de leur deck
 (`06-apprentissage` en porte 31) : un lecteur du PPTX les voit, pas un lecteur du deck. Ils ont
