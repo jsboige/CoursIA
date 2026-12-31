@@ -147,8 +147,9 @@ MyIA.AI.Notebooks/GenAI/
     │
     ├── 05-History/                   # 📜 Racines pré-Stable-Diffusion
     │   ├── 05-0-Generateurs-Symboliques.ipynb
-    │   ├── 05-1-DiscoDiffusion-CLIP-Guided-Diffusion.ipynb
-    │   └── 05-2-CLIPasso-Semantic-Sketching.ipynb
+    │   ├── 05-1-GANs-Portraits-Moment-NFT.ipynb
+    │   ├── 05-2-DiscoDiffusion-CLIP-Guided-Diffusion.ipynb
+    │   └── 05-3-CLIPasso-Semantic-Sketching.ipynb
     │
     ├── examples/                     # 🎯 Exemples Sectoriels
     │   ├── science-diagrams.ipynb

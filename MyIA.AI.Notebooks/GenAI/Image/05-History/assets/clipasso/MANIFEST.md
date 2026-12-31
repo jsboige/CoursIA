@@ -1,6 +1,6 @@
 # Manifeste des figures — GenAI/Image/05-History/assets/clipasso
 
-Provenance des images cibles du notebook `05-2-CLIPasso-Semantic-Sketching.ipynb`.
+Provenance des images cibles du notebook `05-3-CLIPasso-Semantic-Sketching.ipynb`.
 
 > **QA visuelle déléguée (merge-gate)** : ce MANIFEST est rédigé sur la lane `myia-po-2023:CoursIA` (GLM, sans vision). Les champs mécaniques (dimensions PIL, poids octets, provenance git/livre) sont vérifiés par outil ; les champs descriptifs (`Contenu réel vérifié`, alt-text) sont des descriptions de provenance — **la vérification visuelle firsthand est déléguée au merge-gate** (ai-01 ou lane CoursIA-2 MiniMax, doctrine vision des figures).
 

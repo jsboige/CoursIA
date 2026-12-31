@@ -1,6 +1,6 @@
 # Manifeste des figures — GenAI/Image/05-History/assets/disco
 
-Artefacts du notebook `05-1-DiscoDiffusion-CLIP-Guided-Diffusion.ipynb`.
+Artefacts du notebook `05-2-DiscoDiffusion-CLIP-Guided-Diffusion.ipynb`.
 
 > **QA visuelle déléguée (merge-gate)** : ce MANIFEST est rédigé sur la lane `myia-po-2023:CoursIA` (GLM, sans vision). Les champs mécaniques (dimensions PIL, poids octets, métriques CLIP calculées par outil) sont vérifiés par outil ; les champs descriptifs sont des descriptions de provenance — **la vérification visuelle firsthand est déléguée au merge-gate** (ai-01 ou lane CoursIA-2 MiniMax, doctrine vision des figures).
 
