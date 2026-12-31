@@ -253,9 +253,9 @@
           "mesures": {
             "exercices": 0,
             "cellules_code": 5,
-            "cellules_md": 10,
-            "prose_chars": 9818,
-            "densite": 1963,
+            "cellules_md": 13,
+            "prose_chars": 13748,
+            "densite": 2749,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -1353,8 +1353,8 @@
             "exercices": 3,
             "cellules_code": 15,
             "cellules_md": 23,
-            "prose_chars": 31432,
-            "densite": 2095,
+            "prose_chars": 30062,
+            "densite": 2004,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -1535,8 +1535,8 @@
             "exercices": 4,
             "cellules_code": 20,
             "cellules_md": 36,
-            "prose_chars": 45308,
-            "densite": 2265,
+            "prose_chars": 46238,
+            "densite": 2311,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -1587,8 +1587,8 @@
             "exercices": 3,
             "cellules_code": 17,
             "cellules_md": 43,
-            "prose_chars": 47379,
-            "densite": 2787,
+            "prose_chars": 48812,
+            "densite": 2871,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
