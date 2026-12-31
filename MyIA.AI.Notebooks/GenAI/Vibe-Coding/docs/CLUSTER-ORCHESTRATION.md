@@ -196,6 +196,7 @@ Cette section est une **introduction pédagogique**. Pour le détail technique, 
 - [Architecture MCP](../../../../docs/reference/architecture_mcp_roo.md) — cycle de vie des serveurs MCP `stdio`, diagnostic, restart.
 - [Sous-agents & skills](../../../../docs/reference/subagents-reference.md) — catalogue des agents spécialistes et skills invoquables.
 - [CLAUDE.md](../../../../CLAUDE.md) + [.claude/rules/](../../../../.claude/rules/) — les règles auto-chargées (anti-régression, validation, vigilance anti-complaisance).
+- [Exploiter RooSync](exploitation-roosync.md) — les tableaux, les messages et les réservations au quotidien : épisodes datés, ce qui a cassé, ce qu'on en a tiré.
 
 Le code source des MCPs maison vit dans le dépôt dédié [roo-extensions](https://github.com/jsboige/roo-extensions).
 
