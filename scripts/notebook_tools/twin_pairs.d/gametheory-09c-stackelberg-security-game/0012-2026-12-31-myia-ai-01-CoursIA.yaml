@@ -1,0 +1,13 @@
+date: '2026-12-31'
+by: myia-ai-01:CoursIA
+python_sha: ea9005ac9740fc2ce5092deefd5e58270cfcbff5
+csharp_sha: f68c410e3a9ed621612064b55477d1b37407a417
+content_python_sha: acde0f572a2fccc8eff832130bdc98a14d5377676b751174e9746285be5bf0a5
+content_csharp_sha: c603b6acc13378527573af6a2226149e152930b203cc240f7d9b718d20330c1e
+rust_sha: d0f4e05e6911ae250447ef3b9cea742395adbd62
+content_rust_sha: a1864479f9092e26c8bea06f7e4b7af4887cfe91997d5da4777f3fb914c5e594
+reason: 'Seule la lecture de la figure change dans le carnet Python (cellule markdown)
+  : elle disait que le départage sépare les stratégies au capteur parfait et honnête,
+  alors qu''elles jouent la même allocation sur cette instance. Aucune cellule de
+  code ni sortie touchée ; le jumeau C# n''est pas concerné.'
+audit_kind: manual

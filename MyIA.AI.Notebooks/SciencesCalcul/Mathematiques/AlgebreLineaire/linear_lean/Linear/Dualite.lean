@@ -6,7 +6,7 @@
   licence CC BY-NC 4.0, version du 30 octobre 2026. Copie archivée au gisement
   partagé (chemin dans `Linear/EspacesVectoriels.lean`). L'ordre suit la
   section 3.F « Duality » (pp. 105–114) : espace dual et application duale
-  (3.110–3.120), annihilateur (3.124–3.127), noyau et image de l'application
+  (3.110–3.120), annihilateur (3.121–3.127), noyau et image de l'application
   duale (3.128–3.130), matrice de l'application duale et égalité des rangs
   (3.132–3.133).
 
@@ -15,7 +15,7 @@
   - espace dual (Axler 3.110) → `Module.Dual` ;
   - base duale (Axler 3.112, 3.116) → `Basis.dualBasis` ;
   - application duale (Axler 3.118) → `LinearMap.dualMap` ;
-  - annihilateur (Axler 3.124) → `Submodule.dualAnnihilator` ;
+  - annihilateur (Axler 3.121) → `Submodule.dualAnnihilator` ;
   - matrice de l'application duale (Axler 3.132) → `LinearMap.toMatrix` ;
   - rang d'une matrice (Axler 3.133) → `Matrix.rank`, `Matrix.rank_transpose`.
 -/
@@ -41,7 +41,7 @@ L'espace dual `V*` est l'espace des applications linéaires de `V` dans `K` ;
 Mathlib le porte comme `Module.Dual K V`, déjà muni de sa structure de
 module. La marche énonce cette structure et sa dimension. -/
 
-/-- **Axler 3.111** : l'espace dual `V*` est un espace vectoriel. Organe
+/-- **Axler 3.110** : l'espace dual `V*` est un espace vectoriel. Organe
 Mathlib : l'instance de module portée par `Module.Dual`. -/
 @[instance_reducible]
 def espace_dual_est_module : Module K (Module.Dual K V) :=
@@ -125,16 +125,16 @@ theorem duale_composition (g : V₂ →ₗ[K] V) :
     (g ∘ₗ f).dualMap = f.dualMap ∘ₗ g.dualMap :=
   (LinearMap.dualMap_comp_dualMap f g).symm
 
-/-! ### 3.124–3.127 — Annihilateur
+/-! ### 3.121–3.127 — Annihilateur
 
 L'annihilateur d'un sous-espace `W` est l'ensemble des fonctionnelles
-nulles sur `W` (Axler 3.124). Mathlib le porte par
+nulles sur `W` (Axler 3.121). Mathlib le porte par
 `Submodule.dualAnnihilator` ; la marche énonce sa caractérisation, sa
 dimension et les deux critères extrêmes (3.125–3.127). -/
 
 variable {W : Submodule K V}
 
-/-- **Axler 3.124** : une fonctionnelle appartient à l'annihilateur de `W`
+/-- **Axler 3.121** : une fonctionnelle appartient à l'annihilateur de `W`
 si et seulement si elle est nulle sur `W`. Organe Mathlib :
 `Submodule.mem_dualAnnihilator`. -/
 theorem annihilateur_caracterisation (φ : Module.Dual K V) :
@@ -149,13 +149,16 @@ theorem dimension_annihilateur [FiniteDimensional K V] :
   have h := Subspace.finrank_add_finrank_dualAnnihilator_eq W
   omega
 
-/-- **Axler 3.126** : la dimension de l'image de `T` plus celle de
-l'annihilateur de l'image de l'application duale égale la dimension de
-`V₁` — l'annihilateur de `range T*` est pris dans `V**`, dont la dimension
-égale celle de `V₁` par 3.111, ce qui évite toute identification
-`V** ≅ V`. Combinaison de la formule de Grassmann
-(`LinearMap.finrank_range_add_finrank_ker`), de 3.125 appliquée au noyau et
-à `range T*`, de 3.130 (`image_duale`) et de `Subspace.dual_finrank_eq`. -/
+/-- **Conséquence d'Axler 3.125 et 3.130, qui n'est pas un énoncé
+numéroté du livre** : la dimension de l'image de `T`
+plus celle de l'annihilateur de l'image de l'application duale égale la
+dimension de `V₁` — l'annihilateur de `range T*` est pris dans `V**`,
+dont la dimension égale celle de `V₁` par 3.111, ce qui évite toute
+identification `V** ≅ V`. Combinaison de la formule de Grassmann
+(`LinearMap.finrank_range_add_finrank_ker`), de 3.125 appliquée au noyau
+et à `range T*`, de 3.130 (`image_duale`) et de
+`Subspace.dual_finrank_eq`. Ce n'est pas l'énoncé de 3.126, qui porte
+sur `ker T*`. -/
 theorem rang_plus_annihilateur_duale [FiniteDimensional K V₁] :
     finrank K (LinearMap.range f)
       + finrank K (LinearMap.range f.dualMap).dualAnnihilator = finrank K V₁ := by
