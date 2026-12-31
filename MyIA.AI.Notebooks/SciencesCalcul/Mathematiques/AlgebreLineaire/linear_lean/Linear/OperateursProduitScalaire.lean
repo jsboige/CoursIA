@@ -18,10 +18,11 @@
   unitaires (7.44, 7.49, 7.51, 7.53), valeurs singulières (7.64 (b),
   7.65, 7.68 (a), 7.69 sens direct, paire de Schmidt de l'exercice 7E.2)
   et décomposition en valeurs singulières (7.70), puis les normes
-  d'opérateurs (7.86) et les exercices 7F.1 et 7F.5.
+  d'opérateurs (7.86), les exercices 7F.1 et 7F.5, et la majoration
+  de 7.82 (via l'identité spectrale de `T* ∘ₗ T`).
   Restent à écrire : l'autre direction de 7.31 (un opérateur normal sur
   `ℂ` est diagonalisable dans une base orthonormée, par le théorème de
-  Schur 6.38) et le reste de la section 7F (notamment 7.82, 7.84, 7.85).
+  Schur 6.38) et l'égalité de 7.84–7.85 (atteinte du maximum).
 
   Les espaces sont de dimension finie : Mathlib y fournit l'adjoint d'une
   application linéaire (`LinearMap.adjoint`, `≃ₗ⋆`) et l'algèbre de star
@@ -1507,6 +1508,98 @@ theorem normeOperateur_sub_ge (S T : E →ₗ[𝕜] F) :
   linarith
 
 end NormesOperateurs
+
+section ValeursSingulieresMax
+
+variable {𝕜 E F : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
+  [FiniteDimensional 𝕜 E] [NormedAddCommGroup F] [InnerProductSpace 𝕜 F]
+  [FiniteDimensional 𝕜 F]
+
+/-- **7.82 (cœur)** — l'identité spectrale de `T* ∘ₗ T` : si `b` est une base
+orthonormée de vecteurs propres de `T* ∘ₗ T` de valeurs propres `μ`, alors
+`‖T v‖² = ∑ i, μ i ‖⟪b i, v⟫‖²`. C'est l'égalité que la preuve d'Axler
+obtient en développant `T v` dans la décomposition en valeurs singulières ;
+elle se démontre ici par le produit scalaire `⟪T* (T v), v⟫ = ‖T v‖²`. -/
+theorem norm_sq_T_eq_sum_eigenvalues {n : ℕ} {b : OrthonormalBasis (Fin n) 𝕜 E}
+    {μ : Fin n → ℝ} {T : E →ₗ[𝕜] F}
+    (hμ : ∀ i, (LinearMap.adjoint T ∘ₗ T) (b i) = (μ i : 𝕜) • b i) (v : E) :
+    ‖T v‖ ^ 2 = ∑ i, μ i * ‖inner 𝕜 (b i) v‖ ^ 2 := by
+  have hv : v = ∑ i, inner 𝕜 (b i) v • b i := by
+    nth_rewrite 1 [← b.sum_repr v]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [b.repr_apply_apply]
+  have hSv : (LinearMap.adjoint T ∘ₗ T) v
+      = ∑ i, (inner 𝕜 (b i) v) • ((μ i : 𝕜) • b i) := by
+    nth_rewrite 1 [hv]
+    rw [map_sum]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [map_smul, hμ]
+  have hid : inner 𝕜 (T v) (T v) = inner 𝕜 ((LinearMap.adjoint T ∘ₗ T) v) v := by
+    rw [LinearMap.comp_apply]
+    exact (LinearMap.adjoint_inner_left T v (T v)).symm
+  have hinner : inner 𝕜 ((LinearMap.adjoint T ∘ₗ T) v) v
+      = ↑(∑ i, μ i * ‖inner 𝕜 (b i) v‖ ^ 2) := by
+    rw [hSv, sum_inner]
+    calc ∑ i, inner 𝕜 ((inner 𝕜 (b i) v) • ((μ i : 𝕜) • b i)) v
+        = ∑ i, ↑(μ i * ‖inner 𝕜 (b i) v‖ ^ 2) := by
+          apply Finset.sum_congr rfl
+          intro i _
+          rw [inner_smul_left, inner_smul_left, RCLike.conj_ofReal,
+            ← mul_assoc, mul_comm (starRingEnd 𝕜 (inner 𝕜 (b i) v)) (μ i : 𝕜),
+            mul_assoc, RCLike.conj_mul, ← RCLike.ofReal_pow, ← RCLike.ofReal_mul]
+      _ = ↑(∑ i, μ i * ‖inner 𝕜 (b i) v‖ ^ 2) := by
+          rw [← RCLike.ofReal_sum]
+  have h2 : (↑‖T v‖ : 𝕜) ^ 2 = ↑(∑ i, μ i * ‖inner 𝕜 (b i) v‖ ^ 2) := by
+    rw [← inner_self_eq_norm_sq_to_K, hid, hinner]
+  rw [← RCLike.ofReal_pow] at h2
+  exact_mod_cast h2
+
+/-- **7.82** — la borne supérieure : si toutes les valeurs propres de
+`T* ∘ₗ T` sont majorées par `M`, alors `‖T v‖² ≤ M ‖v‖²` pour tout `v`
+(c'est l'inégalité de Bessel appliquée au spectre). -/
+theorem norm_sq_T_le_of_eigenvalue_bound {n : ℕ} {b : OrthonormalBasis (Fin n) 𝕜 E}
+    {μ : Fin n → ℝ} {T : E →ₗ[𝕜] F} {M : ℝ}
+    (hμ : ∀ i, (LinearMap.adjoint T ∘ₗ T) (b i) = (μ i : 𝕜) • b i)
+    (hM : ∀ i, μ i ≤ M) (v : E) :
+    ‖T v‖ ^ 2 ≤ M * ‖v‖ ^ 2 := by
+  rw [norm_sq_T_eq_sum_eigenvalues hμ v]
+  calc ∑ i, μ i * ‖inner 𝕜 (b i) v‖ ^ 2
+      ≤ ∑ i, M * ‖inner 𝕜 (b i) v‖ ^ 2 := by
+        apply Finset.sum_le_sum
+        intro i _
+        exact mul_le_mul_of_nonneg_right (hM i) (sq_nonneg _)
+    _ = M * (∑ i, ‖inner 𝕜 (b i) v‖ ^ 2) := by
+        rw [← Finset.mul_sum]
+    _ = M * ‖v‖ ^ 2 := by rw [b.sum_sq_norm_inner_right]
+
+/-- **7.82 / 7.84** — la norme de l'opérateur est majorée par la racine de la
+borne supérieure du spectre de `T* ∘ₗ T`. -/
+theorem normeOperateur_le_sqrt_of_bound (T : E →ₗ[𝕜] F) {M : ℝ} (hM : 0 ≤ M)
+    (h : ∀ v, ‖T v‖ ^ 2 ≤ M * ‖v‖ ^ 2) : normeOperateur T ≤ Real.sqrt M := by
+  refine normeOperateur_le_of_bound T (Real.sqrt_nonneg M) ?_
+  intro v
+  have hsq : (Real.sqrt M * ‖v‖) ^ 2 = M * ‖v‖ ^ 2 := by
+    rw [mul_pow, Real.sq_sqrt hM]
+  have h1 : ‖T v‖ ^ 2 ≤ (Real.sqrt M * ‖v‖) ^ 2 := by
+    rw [hsq]
+    exact h v
+  have hpos : 0 ≤ Real.sqrt M * ‖v‖ :=
+    mul_nonneg (Real.sqrt_nonneg M) (norm_nonneg v)
+  nlinarith [norm_nonneg (T v)]
+
+/-- **7.82** — même énoncé que `normeOperateur_le_sqrt_of_bound`, avec la
+borne `M` donnée comme majorant des valeurs propres de `T* ∘ₗ T`. -/
+theorem normeOperateur_le_sqrt_of_eigenvalue_bound {n : ℕ}
+    {b : OrthonormalBasis (Fin n) 𝕜 E} {μ : Fin n → ℝ} {T : E →ₗ[𝕜] F} {M : ℝ}
+    (hμ : ∀ i, (LinearMap.adjoint T ∘ₗ T) (b i) = (μ i : 𝕜) • b i)
+    (hM : ∀ i, μ i ≤ M) (hM0 : 0 ≤ M) :
+    normeOperateur T ≤ Real.sqrt M :=
+  normeOperateur_le_sqrt_of_bound T hM0
+    (fun v => norm_sq_T_le_of_eigenvalue_bound hμ hM v)
+
+end ValeursSingulieresMax
 
 end
 
