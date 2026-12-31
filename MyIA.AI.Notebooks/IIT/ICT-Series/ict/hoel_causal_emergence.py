@@ -41,7 +41,7 @@ from itertools import permutations, product
 
 import numpy as np
 
-from ict.causal_emergence import causal_profile, partition_profile, validate_tpm
+from .causal_emergence import causal_profile, partition_profile, validate_tpm
 
 #: tolerances de calibrage G3 (prereg : +/-0.06 bit sur EI, +/-0.03 sur Eff/det/deg)
 CAL_TOL_BITS = 0.06

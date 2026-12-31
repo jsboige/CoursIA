@@ -1,58 +1,58 @@
 # Tableau de santé du dépôt — snapshot dérivé du catalogue
 
-> Snapshot statique généré depuis `COURSE_CATALOG.generated.json` (date catalogue : **2026-12-27**).
+> Snapshot statique généré depuis `COURSE_CATALOG.generated.json` (date catalogue : **2026-12-30**).
 > Ce fichier **n'est pas maintenu à la main** : il est dérivé du catalogue (acceptance #4 de #4210).
 > Pour le régénérer : `python scripts/notebook_tools/generate_health_dashboard.py`.
 
-**2943** notebooks référencés au catalogue.
+**3084** notebooks référencés au catalogue.
 
 ## État global
 
 | Statut | Count | % |
 |--------|-------|---|
-| READY | 2623 | 89.1% |
-| DEMO | 318 | 10.8% |
+| READY | 2735 | 88.7% |
+| DEMO | 346 | 11.2% |
 | BROKEN | 2 | 0.1% |
 
 ## Exigences d'environnement (badges)
 
 | Exigence | Notebooks concernés |
 |----------|---------------------|
-| **local** (exécutable sans GPU/cloud/WSL) | 2102 |
-| WSL requis | 208 |
-| GPU requis | 268 |
-| Cloud requis (QC / GenAI Docker) | 189 |
-| API key requise | 293 |
+| **local** (exécutable sans GPU/cloud/WSL) | 2276 |
+| WSL requis | 151 |
+| GPU requis | 276 |
+| Cloud requis (QC / GenAI Docker) | 190 |
+| API key requise | 304 |
 
 ## Distribution par série
 
 | Série | READY | DEMO | BROKEN | Total | % READY |
 |-------|-------|------|--------|-------|---------|
-| CaseStudies | 10 | 1 | 0 | 11 | 91% |
-| GameTheory | 291 | 29 | 0 | 320 | 91% |
-| GenAI | 324 | 60 | 2 | 386 | 84% |
-| IIT | 173 | 17 | 0 | 190 | 91% |
-| ML | 277 | 19 | 0 | 296 | 94% |
-| NLP | 23 | 0 | 0 | 23 | 100% |
-| Probas | 124 | 6 | 0 | 130 | 95% |
-| QuantConnect | 160 | 25 | 0 | 185 | 86% |
-| SciencesCalcul | 490 | 75 | 0 | 565 | 87% |
-| Search | 228 | 30 | 0 | 258 | 88% |
-| Sudoku | 53 | 13 | 0 | 66 | 80% |
-| SymbolicAI | 461 | 37 | 0 | 498 | 93% |
+| CaseStudies | 11 | 2 | 0 | 13 | 85% |
+| GameTheory | 295 | 30 | 0 | 325 | 91% |
+| GenAI | 327 | 62 | 2 | 391 | 84% |
+| IIT | 191 | 20 | 0 | 211 | 91% |
+| ML | 281 | 25 | 0 | 306 | 92% |
+| NLP | 23 | 2 | 0 | 25 | 92% |
+| Probas | 128 | 6 | 0 | 134 | 96% |
+| QuantConnect | 161 | 25 | 0 | 186 | 87% |
+| SciencesCalcul | 628 | 89 | 0 | 718 | 87% |
+| Search | 232 | 31 | 0 | 263 | 88% |
+| Sudoku | 57 | 13 | 0 | 70 | 81% |
+| SymbolicAI | 392 | 35 | 0 | 427 | 92% |
 | cross-series | 9 | 6 | 0 | 15 | 60% |
 
 ## Kernels
 
 | Kernel | Count |
 |--------|-------|
-| Python 3 | 1253 |
-| .NET (C#) | 705 |
-| Rust | 425 |
-| Python3 | 142 |
-| Python 3 (ipykernel) | 86 |
+| Python 3 | 1259 |
+| .NET (C#) | 735 |
+| Rust | 501 |
+| Python3 | 165 |
+| Python 3 (ipykernel) | 85 |
 | Lean 4 (WSL) | 71 |
-| .Net-Csharp | 54 |
+| .Net-Csharp | 60 |
 | Python 3.13 (coursia-argumentanalysis, ArgumentAnalysis) | 39 |
 | Python (coursia-ml-training) | 22 |
 | Python 3 (coursia-ml-training) | 15 |
@@ -114,6 +114,7 @@
 | Foundation-Py-Default | 1 |
 | Python 3.13 (coursia-py313) | 1 |
 | .NET | 1 |
+| Python 3.11 (PhysiqueML-14) | 1 |
 | .venv (3.14.3) | 1 |
 | .NET(C#) | 1 |
 | Python3-Wsl | 1 |

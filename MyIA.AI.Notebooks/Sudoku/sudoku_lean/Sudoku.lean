@@ -15,6 +15,7 @@ import Sudoku.Chains
 import Sudoku.CaseBounded
 import Sudoku.TraceCheck
 import Sudoku.Stalled
+import Sudoku.StalledUnique
 
 /-!
 # Sudoku — soundness de la propagation + réduction exact-cover (Lean 4)
@@ -169,6 +170,12 @@ Voir issue #4055 (roadmap Lean #4038).
   enveloppes `stalled_no_*` qui réfutent les prémisses des quinze règles comptées par
   `rule_class_coverage.py`, et `stalled_not_unique`. Limite assumée : le témoin a deux
   solutions, la question d'un arrêt sur un état à solution unique reste ouverte.
+- `Sudoku.StalledUnique` : l'instance **non dégénérée** de T7 étape 2 — un état 9×9
+  réel (23 cases libres, 48 candidats) dont la solution témoin est vérifiée
+  compatible, et dont le noyau **refuse** les prémisses du naked single et du hidden
+  single (`stalledUnique_no_naked_single`, `stalledUnique_no_hidden_single`,
+  `stalledUnique_singles_stop`) ; l'unicité de la solution est certifiée par l'organe
+  `scripts/stalled_unique_witness.py`, pas prouvée en Lean.
 
 ## Statut
 - Prouvé sans `sorry` : (1) la soundness des règles naked/hidden single (clé de

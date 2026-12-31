@@ -1,0 +1,13 @@
+date: '2026-12-29'
+by: myia-po-2025:CoursIA
+python_sha: 6b53d7d4a71ef9b906aaa2b3fe00a6450b99cbff
+csharp_sha: 1171123ca4cfe1840226dc4997242febc536ca5f
+content_python_sha: f468952af9cb84fc4818744ff8630d3981c7813441c7077c52d4ff96c2c71fae
+content_csharp_sha: b63c4f3ece368b043709b6de4f4aa608e8307329a92eb24a91190b98a7823179
+reason: 'Point (3) de la relecture #17824 : conclusion du jumeau C# alignee sur les
+  sorties mesurees (Weighted et Social executes par le shade ; SetAF, EAF et Bipolar
+  absents de ce shade mais livres dans des DLL soeurs commitees ; exception ADF corrigee
+  sur la sonde 7.7 : arg.adf.* = 341 types, 8 reasoners concrets) et lecture des scores
+  ISS du jumeau Python sans la valeur d''epsilon absente des sorties. Prose seule,
+  aucune cellule de code.'
+audit_kind: manual

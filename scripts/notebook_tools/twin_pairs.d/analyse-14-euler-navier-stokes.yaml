@@ -1,0 +1,11 @@
+- name: "ANALYSE-14-Euler-Navier-Stokes"
+  family: "SciencesCalcul/Mathematiques/Analyse"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-14-Euler-Navier-Stokes-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-14-Euler-Navier-Stokes-Rust.ipynb
+  parity_level: semantic
+  known_differences:
+    - "2026-12-30 (myia-po-2026:CoursIA, #29533 tranche Analyse) : paire inscrite apres le deplacement de la sous-serie vers SciencesCalcul/Mathematiques/Analyse/ -- le portage ANALYSE-14-Euler-Navier-Stokes-Rust.ipynb (cree hors de cette lane, avant la tranche) (capstone de portee, de limites et de non-claims) n'avait pas de fiche : il reprend le plan de 19 cellules du jumeau Python (4 de code, 0 erreur sous evcxr ; aucune crate declaree), et le texte de ses sorties est identique a celui du cote Python sur les 4 cellules de code, lignes vides pres (8 lignes non vides) ; aucun jumeau C# ; 4 mesures de conformite differentielle dans rust_conformance.d/analyse-14-euler-navier-stokes.yaml."
+  engines:
+    python: {engine: "bibliotheque standard Python", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+    rust: {engine: "bibliotheque standard Rust", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+  implementation_independence: independent-rewrite
