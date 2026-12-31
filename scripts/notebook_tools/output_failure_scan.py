@@ -244,7 +244,7 @@ def _path_probe(text):
 # ``172.31.``) committed in a notebook source or output describes the
 # executing machine's LAN -- it does not reproduce on any other machine and
 # the secrets-hygiene rule forbids inline environment literals. The founding
-# instance was the vLLM inference service (``192.168.0.47:5002``) hard-coded
+# instance was the vLLM inference service (``192.168.1.10:5002``) hard-coded
 # as an ``os.environ.get(..., <address>)`` default in seven notebooks and
 # echoed by ``httpx`` INFO lines in their committed outputs. This class scans
 # BOTH surfaces the other classes miss: cell SOURCES (code and markdown --

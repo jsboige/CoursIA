@@ -216,10 +216,10 @@ _PATH_WITNESSES = (
 # indistinguishable from a hole.
 _PRIVATE_ADDRESS_WITNESSES = (
     "vllm_base = os.environ.get('VLLM_BASE_URL') or "
-    '"http://192.168.0.47:5002/v1"',
-    "INFO:httpx:HTTP Request: POST http://192.168.0.47:5002/v1/"
+    '"http://192.168.1.10:5002/v1"',
+    "INFO:httpx:HTTP Request: POST http://192.168.1.10:5002/v1/"
     'chat/completions "HTTP/1.1 200 OK"',
-    "hote resolu (myia-po-2023 -> 192.168.0.46)",
+    "hote resolu (hote-exemple -> 192.168.1.11)",
     "http://172.20.3.4:5000",
     "http://10.2.3.4:8000",
     "http://10.2.3.4/v1",
@@ -440,13 +440,13 @@ def self_test(cwd=None):
     # default-value literal lives there, invisible to output scans.
     _src_only = scan({"cells": [{"cell_type": "code",
                                  "source": "u = os.environ.get('X', "
-                                           "'http://192.168.0.47:5002/v1')\n",
+                                           "'http://192.168.1.10:5002/v1')\n",
                                  "outputs": []}]})
     if len(_src_only["PRIVATE_ADDRESS"]) != 1:
         failures.append("source default not flagged: " + repr(_src_only))
     _md_only = scan({"cells": [{"cell_type": "markdown",
-                                "source": "l'hote (myia-po-2023 -> "
-                                          "192.168.0.46) se resolut",
+                                "source": "l'hote (hote-exemple -> "
+                                          "192.168.1.11) se resolut",
                                 "outputs": []}]})
     if len(_md_only["PRIVATE_ADDRESS"]) != 1:
         failures.append("markdown prose address not flagged: "

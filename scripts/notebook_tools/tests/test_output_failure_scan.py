@@ -149,16 +149,16 @@ def test_scan_ignores_markdown_and_empty_notebook():
 # --- #33244: adresse privee, source et sortie ------------------------------
 
 def test_private_address_fires_on_source_default_and_httpx_output():
-    src = "vllm_base = os.environ.get('VLLM_BASE_URL') or \"http://192.168.0.47:5002/v1\""
-    out = _stream('INFO:httpx:HTTP Request: POST http://192.168.0.47:5002/v1/'
+    src = "vllm_base = os.environ.get('VLLM_BASE_URL') or \"http://192.168.1.10:5002/v1\""
+    out = _stream('INFO:httpx:HTTP Request: POST http://192.168.1.10:5002/v1/'
                   'chat/completions "HTTP/1.1 200 OK"')
     got = mod.scan(_nb(_cell(src, [out])))
     assert [m for _, m in got["PRIVATE_ADDRESS"]] == [
-        "192.168.0.47", "192.168.0.47"]
+        "192.168.1.10", "192.168.1.10"]
 
 
 def test_private_address_scans_markdown_prose():
-    md = _nb(_cell("l'hote (myia-po-2023 -> 192.168.0.46) se resolut",
+    md = _nb(_cell("l'hote (hote-exemple -> 192.168.1.11) se resolut",
                    cell_type="markdown"))
     assert len(mod.scan(md)["PRIVATE_ADDRESS"]) == 1
 
