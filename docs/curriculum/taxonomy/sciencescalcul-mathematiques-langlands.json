@@ -14,7 +14,7 @@
     "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-03-chaine-de-modularite-vers-fermat-Python.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-04-umbral-moonshine-reseaux-niemeier-Python.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-05-szpiro-pasten-2026-Python.ipynb",
-    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-07-chabauty-kim-iwasawa-Python.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-08-bsd-rang-et-coefficient-directeur-Python.ipynb"
   ],
@@ -86,7 +86,7 @@
       "decimal_path": "1.2.8.6",
       "depth": 3,
       "label_fr": "Les opérateurs de Hecke T_p et U_p — compagnon natif du lake hecke_lean",
-      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb"
     },
     {
       "level": "notebook",
@@ -1074,27 +1074,27 @@
       "definition_en": "Native companion of the Lean lake hecke_lean: the notebook loads the modules Hecke/HeckeOperator.lean, SevenPid.lean, ElevenPid.lean, ThirteenPid.lean and FltRoute.lean and has the Lean 4 kernel execute the signatures and axiom certificates of the Hecke operators. The type checks are resolved against the compiled .olean files of the lake; the notebook only queries them.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "mur00"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "mur01"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "mur02"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "mur03"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "53ca9fa4"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "murC0"
         }
       ],
@@ -1114,15 +1114,15 @@
       "definition_en": "For prime p, the operator T_p is defined by the sum over the p + 1 left cosets Γ(1)\\{M ∈ M₂(ℤ) : det M = p}: the p triangular matrices γ_{p,j} = [[1, j], [0, p]] (j = 0…p−1) and the diagonal [[p, 0], [0, 1]]. The lake carries heckeMatrix and heckeDiagMatrix with their values, determinants and positivity; the notebook reads their signatures from the kernel.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "18660c89"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "b410509f"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "ae46b667"
         }
       ],
@@ -1142,15 +1142,15 @@
       "definition_en": "The weight-k slash action on the upper half-plane, (f |[k] γ)(τ) = det(γ)^{k−1} σ(γ) (cτ + d)^{−k} f(γ·τ), splits over the two representatives: the triangular one maps τ to (τ + j)/p, the diagonal one to pτ. The notebook has the kernel compute both behaviours and the pointwise formula.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "4085bbb7"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "93715a78"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "17808d3f"
         }
       ],
@@ -1170,23 +1170,23 @@
       "definition_en": "The operators are U_p f = Σ_{j=0}^{p−1} f |[k] γ_{p,j} and T_p f = U_p f + f |[k] diag(p, 1); the lake gives the definition, the pointwise reading (T_p f)(τ) = p^{−1} Σ_j f((τ+j)/p) + p^{k−1} f(pτ) and linearity (addition, scalar, subtraction, negation). The notebook checks these wrappers in the kernel, including the degenerate case T₀ = id.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "a61cae05"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "6f280f10"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "40a10ea9"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "c7579bd4"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "1f30137e"
         }
       ],
@@ -1206,19 +1206,19 @@
       "definition_en": "The coefficient formula, (T_p f)_n = a(np) + p^{k−1} a(n/p) if p | n and a(np) otherwise, is encoded by a definition coeffHeckeT and two conditional lemmas; the notebook computes examples at weight 12, where p^{11} (2048, 177147, 48828125) crushes the a(np) sampling. The closed equalities are silently validated by Lean.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "f8614d9f"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "e2a3663b"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "894c1899"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "6c022732"
         }
       ],
@@ -1238,31 +1238,31 @@
       "definition_en": "Kummer's historical route goes through the factoriality of Z[ζ_p]: the lake proves that Z[ζ₇], Z[ζ₁₁] and Z[ζ₁₃] are principal, by elimination of primes under a Minkowski bound and, for p = 13, through the certificate field 𝔽₂₇ = 𝔽₃[θ]/(θ³ − θ − 1). The notebook runs these eliminations, including the order of 2 in (Z/11Z)× and the relation θ³ = θ + 1.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "a1f60b2c"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "b2c71d3e"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "c3d82e4f"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "d4e93f5a"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "e5f04a6b"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "f6a15b7c"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "a7b26c8d"
         }
       ],
@@ -1287,19 +1287,19 @@
       "definition_en": "Modularity pairs an elliptic curve E over ℚ with a weight-2 eigenform of level N = the conductor of E: a_p(f) = p + 1 − #E(𝔽_p) = a_p(E), and T_p f = a_p(E) f. The notebook reads where the Hecke operators enter this equality and what the lake assumes (step 4, Wiles 1995, is not formalised).",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "mur70"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "mur71"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "mur72"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "mur74"
         }
       ],
@@ -1319,27 +1319,27 @@
       "definition_en": "The second route to Fermat: the normalised Frey curve (a ≡ c mod 8 from the square of odd numbers) is carried to S₂(Γ₀(2)), the vanishing space of the lake — the cuspidal norm lifts weight 2 to weight 6 and Mathlib gives the vanishing. The notebook runs this route to the conditional statement flt_of_full_route; the link with Γ₀(N) is that of the representatives of section 2.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "b9d4f6a2"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "e1f6a0c1"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "f2a7b1d2"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "a3b8c2e3"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "b4c9d3f4"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "d0e59fb0"
         }
       ],
@@ -1359,15 +1359,15 @@
       "definition_en": "Each #print axioms run along the sections returns only the standard axioms (no sorryAx); the notebook corroborates this by sampling three representative theorems — analysis (slash_heckeMatrix_apply), combinatorics (coeffHeckeT_of_dvd), structure (heckeT_smul). The absence of sorry in the whole lake is a fact of the build, the notebook only checks a sample.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "ac200883"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "3b98122e"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb",
           "cell_id": "536ac08f"
         }
       ],

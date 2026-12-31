@@ -3237,7 +3237,7 @@ project:
     - "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-11-Metamathematique-Empirique-Python.ipynb"
     - "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-12-CohomologieDesFaisceaux-Python.ipynb"
     - "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-13-Injectifs-Python.ipynb"
-    - "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb"
+    - "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-06-operateurs-de-hecke-natif-Lean.ipynb"
     - "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb"
     - "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-02-monstrous-moonshine-invariant-j-Python.ipynb"
     - "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-03-chaine-de-modularite-vers-fermat-Python.ipynb"
