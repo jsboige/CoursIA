@@ -33,7 +33,6 @@ jobs:
     # Declencheur `schedule` uniquement -- il ne tourne que sur la branche par
     # defaut, donc aucun code de fork ne peut l'atteindre et aucune garde
     # same-repo n'est requise (cf en-tete de check_self_hosted_runner_policy.py).
-    # Retour arriere = remettre `runs-on: ubuntu-latest` + retrait de l'allowlist.
     runs-on: ubuntu-latest
     # #23349 : borne explicite. Mesure du 2026-11-09 sur les 15 derniers
     # runs verts : max 3.0 min. Le defaut d'Actions est 6 h, et un job
