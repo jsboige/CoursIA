@@ -937,7 +937,7 @@ def page_markdown(census: dict[str, Any]) -> str:
         "| Hors EPIC | Porteurs | PPTX | Médias PPTX non montrés | Sur disque, non référencées | "
         "Retirées (déclarées) |"
     )
-    aj("|---|---|---|---|---|---|---|---|---|---|---|")
+    aj("|---|---|---|---|---|---|---|---|---|---|")
     for deck, d in par_deck.items():
         statuts = d["statuts"]
         porteurs = ", ".join(f"{k} {v}" for k, v in d["porteurs"].items()) or "—"
