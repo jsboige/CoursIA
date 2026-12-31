@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-po-2027:CoursIA-2
+python_sha: 454d502499ce1e98cc84becc82d32158731e8ef6
+csharp_sha: 1e39872808a14828abf8f8702d03803b45379d1d
+content_python_sha: 453c3329fd4aa85a1f6427b2ee4885c47959102f58a508713475faa3f7fb8355
+content_csharp_sha: f133d71f9aa80ef235ff6d899cd07fd5b6d8015b55b120b39f2a295f17f8fb06
+reason: 'Audit firsthand : prose cellules 0, 15, 17 alignee sur PCG64, assertions
+  delta et huit scores par graine, figure cellule 16 commentee ; re-execution complete
+  .net-csharp 9 cellules 0 erreur, reproduction exacte des scores de la source Python
+  (delta +0,289, moyennes +0,384/+0,095).'
+audit_kind: manual
