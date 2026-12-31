@@ -556,14 +556,14 @@ layout: two-cols
 
 <p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.13-Analyse-Erreurs.ipynb">2.13-Analyse-Erreurs.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb">MLC-09-Grokking-Generalisation-Python.ipynb</a> (double-descente).</p>
 
-<p class="notebook-reference">Notre mesure de la double descente : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb">DL-05-Phenomenes-de-Generalisation-Python.ipynb</a> — sur ce balayage, le pic attendu au seuil n'apparaît pas (figure du bas, à droite).</p>
+<p class="notebook-reference">Notre mesure de la double descente : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb">DL-05-Phenomenes-de-Generalisation-Python.ipynb</a> — creux en M = 40, pic au seuil d’interpolation M = n = 80, redescente sous le creux en M = 800 (figure du bas, à droite).</p>
 
 ::right::
 
 
 <img src="./images/img_011.png" alt="Courbe d'apprentissage : la proportion correcte sur l'ensemble de test passe de 0,5 à près de 1 quand la taille de l'ensemble d'apprentissage croît de 0 à 100 exemples ; les oscillations de la fin sont du bruit d'échantillonnage" width="380">
-<img src="./images/double_descent_ours.png" alt="Double descente : erreur quadratique de test (trait plein) et erreur d'entraînement (tirets) en fonction de la largeur M du modèle, échelles log-log (features ReLU en dimension 20, moyenne sur 20 graines) ; creux en M = 40 (0,5054), pic en M = n = 80 (157,23, écart-type 233,08 entre les graines, erreur d'entraînement 0,000027), redescente en M = 800 (0,0717)" style="display:block; margin:4px auto 0; max-width:100%;" width="380">
-<!-- provenance : sortie de la cellule index 12 de MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb (execution_count 8), sha256 c1a1eed5a96a73a8c493336c9661acc1ed3e2b0c09380a3aea30c2221cde6231 ; remplace img_012.png -->
+<img src="./images/double_descent_ours.png" alt="Double descente : erreur quadratique de test (trait plein : moyenne de 20 graines ; trait fin : leur médiane) et erreur d'entraînement (tirets) en fonction de la largeur M du modèle, échelles log-log (features ReLU en dimension 20) ; une bande claire marque la moitié centrale des 20 graines ; creux en M = 40 (0,5054), pic en M = n = 80 (157,23, moitié centrale de 12,62 à 198,66, erreur d'entraînement 0,000027), redescente en M = 800 (0,0717)" style="display:block; margin:4px auto 0; max-width:100%;" width="380">
+<!-- provenance : sortie de la cellule index 12 de MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb (execution_count 8), sha256 85c0079e55b9ec648bad1d2bca7709c62c5e10b738ff93692056c29854e06038 ; remplace img_012.png -->
 ---
 layout: two-cols
 ---
