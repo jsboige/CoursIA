@@ -2,7 +2,7 @@
 
 [↑ IA générative](../README.md) · [Les carnets du cours](../../README.md)
 
-Ce dossier rassemble les intégrations .NET de la série *The Unexpected AI Stack: C#/.NET* ([#10473](https://github.com/jsboige/CoursIA/issues/10473)) consacrées aux applications d’IA générative. Vous apprendrez à publier des routes HTTP en C#, à piloter un agent GitHub Copilot, à orchestrer des services avec Aspire et à conserver des sessions avec Orleans. Deux ateliers permettent d’examiner une application en cours d’exécution avec CSharpRepl et de mesurer le coût de ses requêtes avec Entity Framework Core.
+Ce dossier rassemble les intégrations .NET de la série *The Unexpected AI Stack: C#/.NET* ([#10473](https://github.com/jsboige/CoursIA/issues/10473)) consacrées aux applications d’IA générative. Vous apprendrez à publier des routes HTTP en C#, à piloter un agent GitHub Copilot, à orchestrer des services avec Aspire et à conserver des sessions avec Orleans. Deux ateliers permettent d’examiner une application en cours d’exécution avec CSharpRepl et de mesurer le coût de ses requêtes avec Entity Framework Core. Un troisième transforme des documents de cours en Markdown et confronte le rendu à sa source.
 
 Chaque intégration qui n’a pas déjà sa propre série pédagogique ailleurs dans le cours trouve sa place ici. Le [registre des axes](Aspire/distilled-axes-registry.md) relie les expériences aux articles dont elles sont issues. Les ateliers s’adressent aux lecteurs qui savent lire une méthode C# et connaissent le principe d’une requête HTTP.
 
@@ -28,6 +28,7 @@ La durée de vie des données se prête à une enquête semblable. Votre collèg
 | 04 | [CSharpRepl](CSharpRepl/README.md) | Changer un calcul en cours d’exécution et examiner ce qui subsiste une fois la modification retirée. Comparer `#replace` et `#wrap` dans `csharprepl-demo/`. | Licence | [Les effets de l’annulation](CSharpRepl/README.md#les-effets-de-lannulation) |
 | 05 | [Orleans](Orleans/README.md) | Retrouver une conversation par sa clé et éprouver sa persistance en arrêtant les processus qui la servent. Passer d’un acteur en mémoire au silo piloté par Aspire, puis à la persistance Redis et au cluster. | Licence et recherche | [La reprise du dialogue](#persistance-de-la-session-après-un-redémarrage) |
 | 06 | [EF Core et les requêtes compilées](EFCore-01-Requetes-Compilees-CSharp.ipynb) | Lire le SQL issu d’une expression C# et mesurer le coût d’une requête répétée sur SQLite. Comparer `EF.CompileQuery`, l’inspection par `ToQueryString()` et le paramétrage de `FromSqlInterpolated`. | Licence avancée | [Du code à la mesure](#le-coût-dune-requête) |
+| 07 | [MarkItDown : convertir un document en Markdown](MarkItDown-01-Conversion-Documents-CSharp.ipynb) | Qualifier un dépôt NuGet avant de l’intégrer, convertir des documents de cours en Markdown et **mesurer ce que la conversion perd** : fichier vide, contenu binaire, extension mensongère. | Licence | [Convertir sans perdre de vue ce qui disparaît](#convertir-sans-perdre-de-vue-ce-qui-disparaît) |
 
 ## Approfondissements — Licence et recherche
 
@@ -58,6 +59,16 @@ Lisez ensuite le SQL produit par `ToQueryString()`. Pourquoi le tri est-il desce
 Le carnet examine aussi la séparation entre le texte de la requête et la valeur recherchée. Avec `FromSqlInterpolated`, EF Core transforme le nom de fichier fourni dans l’exemple en paramètre lié. On peut ainsi vérifier comment le fournisseur traite une valeur qui contient elle-même des caractères de syntaxe SQL.
 
 Le chronométrage simplifie encore la question. Il ne garde que le seuil de durée. Chaque variante matérialise les résultats avec `ToList()`. L’une construit la requête dans la boucle, l’autre appelle un délégué préparé par `EF.CompileQuery`. Sur trois séries de 200 appels par variante, la médiane passe de 303 994 à 103 664 ticks, soit un rapport de **2,93** en faveur du délégué sur les trente lignes de cet exemple. Le chronomètre inclut la récupération des résultats sur cette petite base locale. Quelle part du temps gagneriez-vous encore si chaque appel devait traverser le réseau ?
+
+### Convertir sans perdre de vue ce qui disparaît
+
+Le carnet MarkItDown prend un fichier de cours et en fait du Markdown. La question n’est pas de savoir si la conversion réussit : elle réussit. La question est de savoir **ce qu’elle a fait du document**.
+
+Le carnet répond en confrontant le rendu à sa source. Un tableau devient une table Markdown, et l’on vérifie que l’en-tête et les valeurs s’y retrouvent. Une fiche JSON devient un bloc de code, et l’on vérifie que la valeur est là. Une page HTML devient un titre, une liste et une table — et l’on vérifie que le titre de la page et le titre du corps sont deux choses distinctes.
+
+Vient ensuite le trio qui compte. Un fichier vide est converti **sans erreur** : la conversion réussit, elle n’a rien rendu. Un contenu binaire est **refusé**, mais le message désigne un convertisseur vidéo pour un fichier qui n’en est pas un. Un fichier dont l’extension ment est rendu **tel quel** : la détection repose sur l’extension, pas sur le contenu.
+
+Le carnet montre aussi ce que la bibliothèque écrit : un dossier d’artefacts dans le répertoire courant. C’est la raison pour laquelle il déplace d’abord le noyau dans un répertoire temporaire — la bibliothèque n’est pas une fonction pure, et son répertoire courant fait partie de son contrat.
 
 ## Installation — Choisir un premier essai
 

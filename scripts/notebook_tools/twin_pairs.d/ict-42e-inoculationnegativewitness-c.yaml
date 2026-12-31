@@ -1,0 +1,11 @@
+- name: "ICT-42e-InoculationNegativeWitness C#"
+  family: IIT/ICT-Series/lentilles
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42e-InoculationNegativeWitness-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42e-InoculationNegativeWitness-CSharp.ipynb
+  parity_level: semantic
+  engines:
+    python: {engine: "ict.sae_traces (organes de la serie) + NumPy", entry: "from ict.sae_traces import ramp_alpha, ramp_band_mask, witness_alpha ; np.load des traces (cellule 4)"}
+    csharp: {engine: "BCL uniquement (.net-csharp)", entry: "lecteur NPY/NPZ maison (ZIP, System.IO.Compression) et RampAlpha/RampBandMask/WitnessAlpha reimplementes (cellule 4)"}
+  implementation_independence: independent-rewrite
+  known_differences:
+    - "Portage C# ecrit a la main (BCL uniquement, kernel .net-csharp) : lecteur NPY/NPZ maison, geometrie de la rampe (RampAlpha, RampBandMask, WitnessAlpha, TraceFilename) reimplementee depuis ict/sae_traces.py, divergence locale calculee sur l'union creuse des top-k (identique a la L1 dense, valeurs hors top-k nulles). Execution reelle : 11 cellules code, 0 erreur ; assertions executables retrouvent les 32 passes, les seuils 0.0362/0.0195, les verdicts POSITION et les cotes signes (16/16 et 12/16). Parite semantic : portage ecrit a la main des deux cotes, sans moteur externe nommable."

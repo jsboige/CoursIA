@@ -105,7 +105,7 @@ Chaque famille est un dossier de `MyIA.AI.Notebooks/`, et son nom mène à sa pr
 | Famille | Ce qu'on y apprend | Langages | Pour commencer |
 |---|---|---|---|
 | [Search](#search----algorithmes-de-recherche-et-optimisation) | Trouver un chemin, un planning ou un optimum : BFS, A*, contraintes (CSP), métaheuristiques. **La meilleure entrée pour débuter.** | Python, C#, Rust, Lean | Python |
-| [Sudoku](#sudoku----résolution-multi-paradigme) | Comparer de nombreuses méthodes sur un seul problème. | Python, C#, Rust, Lean | Python |
+| [Sudoku](#sudoku----résolution-multi-paradigme) | Comparer de nombreuses méthodes sur un seul problème, en application de Search. | Python, C#, Rust, Lean | Python |
 | [SymbolicAI](#symbolicai----raisonnement-formel) | Déduire, argumenter, planifier et prouver : Lean, Tweety, Semantic Web, Smart Contracts, Planners, SMT, Argument Analysis, CLIPS, SymPy. | Python, C#, Lean, Rust | Python ; .NET, Java ou WSL selon la sous-série |
 | [Probas](#probas----programmation-probabiliste) | Représenter l'incertitude avec Infer.NET, PyMC et Pyro, puis décider. | C#, Python, Lean, Rust | Python 3.12, ou .NET |
 | [GameTheory](#gametheory----théorie-des-jeux) | Calculer des équilibres de Nash et concevoir des règles (*mechanism design*). Sous-séries Dynamics, Coalitions, Metajeux, SocialChoice et MultiAgentRL. | Python, C#, Rust, Lean | Python ou .NET |
@@ -147,8 +147,8 @@ Une flèche signifie « plus facile après ». L'ordre est conseillé, sans êtr
 ```mermaid
 flowchart LR
     Search(["Search<br/>algorithmes de recherche"]) --> Sudoku(["Sudoku<br/>résolution multi-paradigme"])
-    Sudoku --> Complexity(["Complexity<br/>vérifier, trouver"])
-    Sudoku --> ML(["ML<br/>pipeline supervisé"])
+    Search --> Complexity(["Complexity<br/>vérifier, trouver"])
+    Search --> ML(["ML<br/>pipeline supervisé"])
     ML --> RL(["RL<br/>apprentissage par expérience"])
     ML --> GenAI(["GenAI<br/>IA générative"])
     ML --> QuantConnect(["QuantConnect<br/>trading algorithmique"])
@@ -163,15 +163,15 @@ flowchart LR
     class Search,Sudoku,Complexity,ML,RL,Probas,GameTheory,SymbolicAI,CaseStudies,GenAI,QuantConnect track;
 ```
 
-Deux itinéraires s'y lisent : Search → Sudoku → ML, sans service externe, et Probas → GameTheory. Ils se rejoignent sur RL, qui reprend les algorithmes du premier et les agents en interaction du second. NLP, Symmetry, IIT et les autres disciplines de SciencesCalcul s'ouvrent directement par leur premier carnet.
+Deux itinéraires s'y lisent : Search → ML, sans service externe, et Probas → GameTheory. Ils se rejoignent sur RL, qui reprend les algorithmes du premier et les agents en interaction du second. Sudoku est une feuille de Search : on y rejoue ses méthodes, et d'autres, sur un seul problème, et aucune autre série ne la suppose connue. NLP, Symmetry, IIT et les autres disciplines de SciencesCalcul s'ouvrent directement par leur premier carnet.
 
 #### Une seconde lecture : la construction d'*AIMA*
 
-On peut aussi ranger les séries dans l'ordre où un agent apprend à représenter ce qu'il sait. C'est le plan du manuel de Russell et Norvig, *Artificial Intelligence: A Modern Approach* (AIMA, 4e édition). À chaque étage correspond ici une série :
+On peut aussi ranger les séries dans l'ordre où un agent apprend à représenter ce qu'il sait. C'est le plan du manuel de Russell et Norvig, *Artificial Intelligence: A Modern Approach* (AIMA, 4e édition). À chaque étage correspond ici une série, ou une partie de série :
 
 ```mermaid
 flowchart LR
-    A1(["1 · Search<br/>exploration, heuristiques"]) --> A2(["2 · Sudoku<br/>satisfaction de contraintes"])
+    A1(["1 · Search<br/>exploration, heuristiques"]) --> A2(["2 · Search, partie 2<br/>satisfaction de contraintes"])
     A2 --> A3(["3 · SymbolicAI<br/>connaissances, logique, planification"])
     A3 --> A4(["4 · Probas<br/>incertitude, modèles graphiques"])
     A4 --> A4b(["5 · Décision<br/>théorie de la décision"])
@@ -182,18 +182,20 @@ flowchart LR
     A4 -.-> AP
     A4b -.-> AP
     A5 -.-> AP
+    A2 --> SU(["Sudoku<br/>pour s'exercer"])
 
     %% color: explicite -- sans lui, libelle clair sur fond clair en mode sombre GitHub (#15022) ; ton parfois plus fonce que le stroke (le stroke en couleur de texte rendrait infer illisible) : ne pas harmoniser
     classDef stage fill:#f5f5f5,stroke:#333,stroke-width:1px,color:#333;
     classDef learn fill:#eef4ff,stroke:#333,stroke-width:1px,stroke-dasharray:4 3,color:#333;
     class A1,A2,A3,A4,A4b,A5 stage;
     class AP learn;
+    class SU stage;
 ```
 
 | Étage d'*AIMA* | Série | Ce que la série y apporte |
 |---|---|---|
 | Recherche (*Part II, Problem-solving*) | **Search** | L'exploration d'un espace d'états et les heuristiques qui la guident. |
-| Contraintes (*Part II*, chapitre 6) | **Sudoku** | Un même problème pour comparer les méthodes ; [`Sudoku-06-AIMA-CSP`](MyIA.AI.Notebooks/Sudoku/Sudoku-06-AIMA-CSP-Python.ipynb) suit le cadre du livre. |
+| Contraintes (*Part II*, chapitre 6) | **Search, partie 2** | La [programmation par contraintes](MyIA.AI.Notebooks/Search/Part2-CSP/README.md) : écrire les règles, propager, puis confier le modèle à un solveur. Pour s'exercer, [`Sudoku-06-AIMA-CSP`](MyIA.AI.Notebooks/Sudoku/Sudoku-06-AIMA-CSP-Python.ipynb) reprend le cadre du livre sur une grille. |
 | Connaissances (*Part III, Knowledge, Reasoning, and Planning*) | **SymbolicAI** | Logique, graphes de connaissances, planification, solveurs SMT, preuves Lean. |
 | Incertitude (*Part IV, Uncertain Knowledge and Reasoning*) | **Probas** | Réseaux bayésiens, modèles graphiques, causalité. |
 | Décision (*Part IV*, chapitres 16 et 17) | **Probas/DecisionTheory** | D'une croyance chiffrée à une action : utilité espérée, valeur de l'information, décisions en séquence (MDP). |
@@ -208,7 +210,7 @@ Les liens pointillés rappellent que l'apprentissage sert à chaque étage : on 
 
 | Parcours | Les étapes | Il faut |
 |---|---|---|
-| **Démarrer sans service externe** | Search introduit l'exploration et les heuristiques. Sudoku compare plusieurs méthodes sur un problème constant. Complexity distingue le coût de vérifier une grille de celui d'en remplir une. ML.NET passe à l'apprentissage supervisé. | une machine ordinaire, sans clé d'API ; .NET pour les carnets C# |
+| **Démarrer sans service externe** | Search introduit l'exploration, les heuristiques et les contraintes. Complexity distingue le coût de vérifier une solution de celui d'en trouver une. ML.NET passe à l'apprentissage supervisé. En option, Sudoku compare plusieurs méthodes sur un problème constant. | une machine ordinaire, sans clé d'API ; .NET pour les carnets C# |
 | **Raisonner sous incertitude et en interaction** | Probas représente l'incertitude et apprend à décider. GameTheory ajoute des agents dont les choix dépendent les uns des autres. RL apprend ces stratégies par l'expérience. | Python, ou .NET pour une grande partie |
 | **Construire une IA vérifiable** | SymbolicAI relie logique, graphes de connaissances, planification, solveurs SMT et preuves Lean. CaseStudies les réemploie dans des systèmes hybrides complets. | Python ; .NET, Java ou WSL selon la sous-série |
 | **Déployer des modèles et des agents** | ML, GenAI et QuantConnect vont de l'entraînement à l'orchestration, au backtest et au déploiement. | selon le volet, clé d'API, Docker, GPU ou cloud QuantConnect |
@@ -326,7 +328,7 @@ Ces algorithmes alimentent Sudoku (DLX, automates), [SymbolicAI](MyIA.AI.Noteboo
 
 ### Sudoku -- Résolution multi-paradigme
 
-Que change le choix d'une méthode quand le problème reste le même ? Cette série résout des Sudoku d'une dizaine de manières. Un solveur industriel remplit une grille en une quinzaine de millisecondes : le Sudoku sert de **banc d'essai contrôlé**, où seul le paradigme varie d'un carnet à l'autre. Vous y verrez ce que chaque famille de méthodes garantit, coûte et sait généraliser, donc quand la choisir. Le Sudoku généralisé est NP-complet, de la même famille que SAT ou le voyageur de commerce. Les bases de Python ou de C# suffisent pour commencer.
+Que change le choix d'une méthode quand le problème reste le même ? Cette série résout des Sudoku d'une dizaine de manières. Un solveur industriel remplit une grille en une quinzaine de millisecondes : le Sudoku sert de **banc d'essai contrôlé**, où seul le paradigme varie d'un carnet à l'autre. Vous y verrez ce que chaque famille de méthodes garantit, coûte et sait généraliser, donc quand la choisir. Le Sudoku généralisé est NP-complet, de la même famille que SAT ou le voyageur de commerce. La série prolonge [Search](#search----algorithmes-de-recherche-et-optimisation) et aucune autre n'en dépend. Les bases de Python ou de C# suffisent pour commencer.
 
 **Pour commencer :** [le retour arrière](MyIA.AI.Notebooks/Sudoku/Sudoku-01-Backtracking-Python.ipynb) ; en C#, [la mise en place](MyIA.AI.Notebooks/Sudoku/Sudoku-00-Environment-CSharp.ipynb) · **Langages :** Python, C# et Rust ; Python seul pour le réseau, le LLM et la recherche de programmes ; Lean · **Il faut :** Python 3.10 ou plus (OR-Tools, Z3, PyTorch) ; une clé d'API pour le LLM, WSL pour Lean ; GPU facultatif · [README détaillé](MyIA.AI.Notebooks/Sudoku/README.md)
 

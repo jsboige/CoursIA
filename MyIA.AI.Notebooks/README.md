@@ -42,7 +42,7 @@ Vous pouvez lire les cellules et leurs sorties avant d'installer un noyau. Chois
 
 | Je veux apprendre à… | Point de départ | Premier essai | Suite du parcours |
 |---|---|---|---|
-| Trouver une solution sous contraintes | [Les états d'un aspirateur](Search/Part1-Foundations/Search-01-StateSpace-Python.ipynb) | Dessiner les états accessibles en une action, puis chercher un chemin qui nettoie les deux pièces. | [Search](Search/README.md) et [Sudoku](Sudoku/README.md) pour passer du chemin à l'affectation de valeurs. |
+| Trouver une solution sous contraintes | [Les états d'un aspirateur](Search/Part1-Foundations/Search-01-StateSpace-Python.ipynb) | Dessiner les états accessibles en une action, puis chercher un chemin qui nettoie les deux pièces. | [Search](Search/README.md), dont la [partie 2](Search/Part2-CSP/README.md) passe du chemin à l'affectation de valeurs ; [Sudoku](Sudoku/README.md) pour s'y exercer. |
 | Expliquer une conclusion | [Les facteurs de certitude](SymbolicAI/Clips/CLIPS-02-Facteurs-De-Certitude-Python.ipynb) | Repérer les règles qui utilisent la même observation. Que se passe-t-il si deux règles soutiennent la même conclusion ? | [SymbolicAI](SymbolicAI/README.md) pour les justifications et [Probas](Probas/README.md) pour l'inférence à partir d'un modèle probabiliste. |
 | Choisir quand les autres choisissent aussi | [Le dilemme du voyageur](GameTheory/GameTheory-02c-Travelers-Dilemma-Python.ipynb) | Calculer ce que rapporte une déclaration inférieure d'une unité à celle de l'autre joueur. | [GameTheory](GameTheory/README.md), puis [apprentissage par renforcement](ML/ApprentissageParRenforcement/README.md) pour les décisions répétées. |
 | Mesurer ce qu'un modèle a appris | [Les données et les modèles](ML/DataScienceWithAgents/02-ML-Cours/README.md) | Fixer les observations réservées au test et la règle simple à battre. | [ML](ML/README.md), puis [QuantConnect](QuantConnect/README.md) pour une prévision où la date de disponibilité de chaque donnée compte. |
@@ -232,7 +232,7 @@ La plupart des carnets de la série ont un jumeau C# ; les carnets 06 à 09 exis
 - [Physique](SciencesCalcul/Physique/README.md) : commencez par [Numerique](SciencesCalcul/Physique/Numerique/README.md) (Burgers, schémas d'ordre deux, Maxwell) ou [Jauge](SciencesCalcul/Physique/Jauge/README.md) (Noether, U(1) et SU(2), action de Wilson et confinement). Viennent ensuite Echelles, PhysiqueML, InformationQuantique (états de Werner, critère PPT, distillation), Integrales (triangle, *sunrise*, bulle), Constructeur (les lois comme tâches) et, en recherche, [Chaines](SciencesCalcul/Physique/Chaines/README.md) (intrication, règle de Born, mesure POVM).
 - [Biologie](SciencesCalcul/Biologie/README.md) : dynamiques, séquences, structures, évolution, neurones.
 - [Informatique](SciencesCalcul/Informatique/README.md) : information et signal, puis [Compression](SciencesCalcul/Informatique/Compression/README.md), cryptographie (HMAC, chiffrement homomorphe, preuves à divulgation nulle, post-quantique), automates et vérification.
-- [Complexity](SciencesCalcul/Informatique/Complexity/README.md) : machines comptées pas à pas (Hartmanis et Stearns), problèmes en ligne (secrétaire matroïdal, k-server), puis la permanente et le BosonSampling d'Aaronson et Arkhipov, calculés avec la formule de Ryser déjà vue dans [Sudoku-15](Sudoku/Sudoku-15-Infer-Python.ipynb). Côté Lean, [`busybeaver_lean`](SciencesCalcul/Informatique/Complexity/busybeaver_lean/README.md) reprend la preuve qu'une machine de 196 états a un arrêt indépendant de l'arithmétique de Peano.
+- [Complexity](SciencesCalcul/Informatique/Complexity/README.md) : machines comptées pas à pas (Hartmanis et Stearns), problèmes en ligne (secrétaire matroïdal, k-server), puis la permanente et le BosonSampling d'Aaronson et Arkhipov, calculés avec la formule de Ryser, qui sert aussi à [Sudoku-15](Sudoku/Sudoku-15-Infer-Python.ipynb). Côté Lean, [`busybeaver_lean`](SciencesCalcul/Informatique/Complexity/busybeaver_lean/README.md) reprend la preuve qu'une machine de 196 états a un arrêt indépendant de l'arithmétique de Peano.
 - [Droit](SciencesCalcul/Droit/README.md) : règles et délais, calculés sur des cas bornés.
 - [Géographie](SciencesCalcul/Geographie/README.md) : projections, cartes, accessibilité.
 
@@ -304,7 +304,7 @@ flowchart TD
     TH["Fil directeur AIMA :<br/>calculer, puis comprendre"]
 
     subgraph N1["Niveau 1 — Fondations (~30h) : modéliser et chercher"]
-        N1a["Search + Sudoku<br/>espaces d'états, contraintes"]
+        N1a["Search<br/>espaces d'états, contraintes"]
         N1b["ML<br/>modèles supervisés"]
     end
 
@@ -320,7 +320,10 @@ flowchart TD
         N3c["IIT / ICT<br/>questions de recherche"]
     end
 
+    S["Sudoku, facultatif<br/>une grille, plusieurs méthodes"]
+
     TH --> N1
+    N1a -.->|"s'exercer"| S
     N1 -->|"élargir"| N2
     N2 -->|"certifier"| N3
 ```
@@ -330,9 +333,10 @@ Pour un cours court, choisissez une question de fondations et une seule applicat
 ### Niveau 1 - Fondations (~30h)
 
 1. **[Search / Part1-Foundations](Search/Part1-Foundations/README.md)**, de Search-01 à Search-07 : espaces d'états, parcours en largeur (BFS), recherche guidée (A\*), jeux (Minimax, MCTS).
-2. **[Sudoku](Sudoku/README.md)** : toutes les méthodes comparées sur les mêmes grilles (retour arrière, contraintes, Dancing Links, réseaux de neurones).
-3. **[Search / Part2-CSP](Search/Part2-CSP/README.md)**, CSP-01 et CSP-02 : éliminer des valeurs avant de les essayer, par propagation (AC-3) et vérification anticipée (*forward checking*), puis avec CP-SAT.
-4. **[ML](ML/README.md)** : premiers modèles supervisés, avec ML.NET en C# ou scikit-learn en Python.
+2. **[Search / Part2-CSP](Search/Part2-CSP/README.md)**, CSP-01 et CSP-02 : éliminer des valeurs avant de les essayer, par propagation (AC-3) et vérification anticipée (*forward checking*), puis avec CP-SAT.
+3. **[ML](ML/README.md)** : premiers modèles supervisés, avec ML.NET en C# ou scikit-learn en Python.
+
+Pour s'exercer après les deux premières étapes, **[Sudoku](Sudoku/README.md)** compare les méthodes sur les mêmes grilles : retour arrière, contraintes, Dancing Links, réseaux de neurones. C'est une feuille du parcours, rien de ce qui suit ne la suppose connue.
 
 Python suffit, avec un noyau .NET pour les éditions C#. Pour montrer vite un résultat, passez par [GenAI/Image](GenAI/Image/README.md) ou par [QuantConnect](QuantConnect/README.md), de QC-Py-01 à QC-Py-05.
 
