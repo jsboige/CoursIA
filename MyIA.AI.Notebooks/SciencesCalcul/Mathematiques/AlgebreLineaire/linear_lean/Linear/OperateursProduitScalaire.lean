@@ -805,6 +805,83 @@ theorem not_auto_adjoint_operateur719 : ¬ auto_adjoint operateur719 := by
 
 end ExempleNormal
 
+section Exemple730
+
+/-- **Axler 7.30** — l'opérateur de `ℝ³` de matrice `[[14, -13, 8], [-13, 14, 8],
+[8, 8, -7]]` (base euclidienne canonique) : symétrique, donc auto-adjoint,
+avec base orthonormée de vecteurs propres `(1,-1,0)/√2`, `(1,1,1)/√3`,
+`(1,1,-2)/√6` et valeurs propres `27`, `9`, `-15`. -/
+noncomputable def operateur730 : EuclideanSpace ℝ (Fin 3) →ₗ[ℝ] EuclideanSpace ℝ (Fin 3) :=
+  Matrix.toEuclideanLin !![(14 : ℝ), -13, 8; -13, 14, 8; 8, 8, -7]
+
+theorem auto_adjoint_operateur730 : auto_adjoint operateur730 := by
+  rw [auto_adjoint_iff_adjoint]
+  have h := Matrix.toEuclideanLin_conjTranspose_eq_adjoint
+    (!![(14 : ℝ), -13, 8; -13, 14, 8; 8, 8, -7] : Matrix (Fin 3) (Fin 3) ℝ)
+  unfold operateur730
+  rw [← h]
+  congr 1
+  ext i j <;> fin_cases i <;> fin_cases j <;> simp [Matrix.conjTranspose, starRingEnd_apply]
+
+/-- Vecteur propre de valeur propre `27`. -/
+theorem operateur730_v1 :
+    operateur730 ((Real.sqrt 2)⁻¹ • (WithLp.toLp 2 ![(1 : ℝ), -1, 0]))
+      = (27 : ℝ) • ((Real.sqrt 2)⁻¹ • (WithLp.toLp 2 ![(1 : ℝ), -1, 0])) := by
+  ext i
+  fin_cases i <;>
+    simp [operateur730, Matrix.toEuclideanLin_apply, Matrix.mulVec, Matrix.of_apply,
+      Fin.sum_univ_three] <;> ring
+
+/-- Vecteur propre de valeur propre `9`. -/
+theorem operateur730_v2 :
+    operateur730 ((Real.sqrt 3)⁻¹ • (WithLp.toLp 2 ![(1 : ℝ), 1, 1]))
+      = (9 : ℝ) • ((Real.sqrt 3)⁻¹ • (WithLp.toLp 2 ![(1 : ℝ), 1, 1])) := by
+  ext i
+  fin_cases i <;>
+    simp [operateur730, Matrix.toEuclideanLin_apply, Matrix.mulVec, Matrix.of_apply,
+      Fin.sum_univ_three] <;> ring
+
+/-- Vecteur propre de valeur propre `-15`. -/
+theorem operateur730_v3 :
+    operateur730 ((Real.sqrt 6)⁻¹ • (WithLp.toLp 2 ![(1 : ℝ), 1, -2]))
+      = (-15 : ℝ) • ((Real.sqrt 6)⁻¹ • (WithLp.toLp 2 ![(1 : ℝ), 1, -2])) := by
+  ext i
+  fin_cases i <;>
+    simp [operateur730, Matrix.toEuclideanLin_apply, Matrix.mulVec, Matrix.of_apply,
+      Fin.sum_univ_three] <;> ring
+
+/-- Les trois vecteurs sont de norme `1`. -/
+theorem operateur730_normes :
+    ‖((Real.sqrt 2)⁻¹ • (WithLp.toLp 2 ![(1 : ℝ), -1, 0]))‖ = 1 ∧
+    ‖((Real.sqrt 3)⁻¹ • (WithLp.toLp 2 ![(1 : ℝ), 1, 1]))‖ = 1 ∧
+    ‖((Real.sqrt 6)⁻¹ • (WithLp.toLp 2 ![(1 : ℝ), 1, -2]))‖ = 1 := by
+  have h2 : |Real.sqrt 2| = Real.sqrt 2 := abs_of_nonneg (Real.sqrt_nonneg 2)
+  have h3 : |Real.sqrt 3| = Real.sqrt 3 := abs_of_nonneg (Real.sqrt_nonneg 3)
+  have h6 : |Real.sqrt 6| = Real.sqrt 6 := abs_of_nonneg (Real.sqrt_nonneg 6)
+  refine ⟨?_, ?_, ?_⟩ <;>
+    simp [EuclideanSpace.norm_eq, Fin.sum_univ_three, sq, h2, h3, h6,
+      Real.sq_sqrt (show (0:ℝ) ≤ 2 by norm_num),
+      Real.sq_sqrt (show (0:ℝ) ≤ 3 by norm_num),
+      Real.sq_sqrt (show (0:ℝ) ≤ 6 by norm_num)] <;>
+    field_simp <;>
+    norm_num [Real.sq_sqrt (show (0:ℝ) ≤ 2 by norm_num),
+      Real.sq_sqrt (show (0:ℝ) ≤ 3 by norm_num),
+      Real.sq_sqrt (show (0:ℝ) ≤ 6 by norm_num)]
+
+/-- Les trois vecteurs sont deux à deux orthogonaux. -/
+theorem operateur730_orthogonaux :
+    inner ℝ ((Real.sqrt 2)⁻¹ • (WithLp.toLp 2 ![(1 : ℝ), -1, 0]))
+      ((Real.sqrt 3)⁻¹ • (WithLp.toLp 2 ![(1 : ℝ), 1, 1])) = 0 ∧
+    inner ℝ ((Real.sqrt 2)⁻¹ • (WithLp.toLp 2 ![(1 : ℝ), -1, 0]))
+      ((Real.sqrt 6)⁻¹ • (WithLp.toLp 2 ![(1 : ℝ), 1, -2])) = 0 ∧
+    inner ℝ ((Real.sqrt 3)⁻¹ • (WithLp.toLp 2 ![(1 : ℝ), 1, 1]))
+      ((Real.sqrt 6)⁻¹ • (WithLp.toLp 2 ![(1 : ℝ), 1, -2])) = 0 := by
+  refine ⟨?_, ?_, ?_⟩ <;>
+    simp [EuclideanSpace.inner_eq_star_dotProduct, Fin.sum_univ_three,
+      inner_smul_left, inner_smul_right] <;> ring
+
+end Exemple730
+
 end
 
 end Linear
