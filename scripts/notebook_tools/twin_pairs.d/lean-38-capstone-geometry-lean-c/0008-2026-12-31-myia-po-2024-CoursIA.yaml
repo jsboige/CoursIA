@@ -1,0 +1,15 @@
+date: '2026-12-31'
+by: myia-po-2024:CoursIA
+python_sha: 63f04fd36282a9d52e64cfc964b520e86149ea83
+csharp_sha: f4caa334295d309c29f699c7398c63cc529bd88e
+content_python_sha: 47e74a66f641ff28e2543c34f67b10f384e2f57f58b7d14bd997188ac808ed52
+content_csharp_sha: a14e019b769d6d2235fe4e524a0b7398408858b45f4c1e5d029905477a7aea8a
+reason: 'Deplacement des bornes de concentration (#29533) : seul le jumeau C# bouge
+  -- dans sa cellule de navigation, les deux liens 19b et 19c (jumeaux C#) sont reecrits
+  vers ../Analyse/ (1 ligne du blob JSON). Le jumeau Python ne porte aucun lien vers
+  ces deux carnets : blob et empreinte de contenu inchanges depuis sa derniere attestation.
+  Mesure check_twin_parity --fingerprint : classage asymetrique, delta structurel
+  nul (cellules, cellules de code, sorties, execution_count) ; aucun code, aucune
+  sortie, aucun execution_count ni metadonnee ne differe entre origin/main et la tete.
+  Lecture firsthand de la lane (agent), PAS une relecture humaine.'
+audit_kind: manual
