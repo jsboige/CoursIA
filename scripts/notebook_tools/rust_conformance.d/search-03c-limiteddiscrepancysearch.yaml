@@ -11,9 +11,9 @@
 # réécrit par l'outil une fois présent.
 - name: "Search-03c-LimitedDiscrepancySearch-Python"
   family: "Search/Part1-Foundations"
-  python: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03c-LimitedDiscrepancySearch-Python.ipynb
-  csharp: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03c-LimitedDiscrepancySearch-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03c-LimitedDiscrepancySearch-Rust.ipynb
+  python: MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03c-LimitedDiscrepancySearch-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03c-LimitedDiscrepancySearch-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03c-LimitedDiscrepancySearch-Rust.ipynb
   measures:
     - id: c2_text
       description: "Sortie de la cellule 2, texte identique au jumeau Python"

@@ -113,8 +113,12 @@ def comment_guard_refusal(starts_in_comment: Sequence[bool], after_line: int,
     commentaire de bloc. ``after_line`` suit la convention de l'organe (une
     ligne de trop couvre la fin du fichier). Le message nomme le commentaire
     (ligne d'ouverture, ligne de fermeture) et la frontière libre la plus
-    proche avant lui : ce que l'agent doit écrire à la place.
+    proche avant lui : ce que l'agent doit écrire à la place. Une liste
+    vide ne refuse rien : sans ligne, aucune frontière n'est dans un
+    commentaire.
     """
+    if not starts_in_comment:
+        return None
     index = min(max(after_line, 0), len(starts_in_comment) - 1)
     if not starts_in_comment[index]:
         return None

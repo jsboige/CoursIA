@@ -20,7 +20,12 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "notebook_tools"))
 
-from census_series_progression import census, last_content_commit, _normalize_renamed_refs  # noqa: E402
+from census_series_progression import (  # noqa: E402
+    census,
+    find_accretion_runs,
+    last_content_commit,
+    _normalize_renamed_refs,
+)
 from subseries_forms import (  # noqa: E402
     FORME_A,
     FORME_B,
@@ -110,6 +115,23 @@ def test_sequenced_accretions_flaguee(repo: Path, reports: dict) -> None:
     assert [a.number for a in alpha.accretion_runs] == ["04"]
     assert alpha.accretion_runs[0].count == 8
     assert alpha.accretion_runs[0].letters == list("abcdefgh")
+
+
+def test_accretions_cinq_lettres_a_la_racine_sont_flaguees() -> None:
+    # Témoin positif : cinq lettres au même numéro à la racine de la
+    # série mesurée, l'alerte reste.
+    paths = ["Alpha/Alpha-03%s.ipynb" % L for L in "abcde"]
+    runs = find_accretion_runs(paths, "Alpha", root="Alpha")
+    assert [a.number for a in runs] == ["03"]
+    assert runs[0].count == 5
+
+
+def test_accretions_descendues_en_sous_dossier_ne_sont_pas_flaguees() -> None:
+    # Témoin négatif : les mêmes cinq lettres dans un sous-dossier
+    # (descente validée) ne rendent plus de séquence d'accrétions ;
+    # le sous-dossier est rendu à part par `census_series`.
+    paths = ["Alpha/Deep/Alpha-03%s.ipynb" % L for L in "abcde"]
+    assert find_accretion_runs(paths, "Alpha", root="Alpha") == []
 
 
 def test_trou_de_numerotation(repo: Path, reports: dict) -> None:

@@ -1,0 +1,126 @@
+# Conformité différentielle de RL-02-Wrappers-Sauvegarde-Callbacks (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Empreinte des lignes de tolérance lues à la génération : 296e9f4e53ef513a
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c7_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35258, Tolerances, cellule 7) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée ; cellule 7 : le modèle rechargé agit comme le modèle sauvegardé ; cellule 17 : cinq contrôles de 1000 en 1000, sauvegarde seulement sur un nouveau maximum
+#   - c11_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35258, Tolerances, cellule 11) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée ; cellule 7 : le modèle rechargé agit comme le modèle sauvegardé ; cellule 17 : cinq contrôles de 1000 en 1000, sauvegarde seulement sur un nouveau maximum
+#   - c14: adresse mémoire dans la sortie Python, non mesurée
+#   - c17: adresse mémoire dans la sortie Python, non mesurée
+#   - c20_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35258, Tolerances, cellule 20) : invariants du carnet Rust : un épisode qui atteint la position 0 rend exactement 1
+- name: "RL-02-Wrappers-Sauvegarde-Callbacks"
+  family: "ML/ApprentissageParRenforcement"
+  python: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-02-Wrappers-Sauvegarde-Callbacks-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-02-Wrappers-Sauvegarde-Callbacks-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-02-Wrappers-Sauvegarde-Callbacks-Rust.ipynb
+  measures:
+    - id: c4_text
+      description: "Sortie de la cellule 4, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 4 diffère du texte Python (ligne 1 : « Épisode coupé après 5 pas ; terminated=False, truncated=True » contre « Classe LimitEpisodeSteps definie : limite les episodes a N e… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c7_text
+      description: "Sortie de la cellule 7, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35258, Tolerances, cellule 7) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée ; cellule 7 : le modèle rechargé agit comme le modèle sauvegardé ; cellule 17 : cinq contrôles de 1000 en 1000, sauvegarde seulement sur un nouveau maximum"
+        csharp:
+          absent: "La cellule C# 7 diffère du texte Python (ligne 1 : « [GARDE] sauvegarde et rechargement vérifiés : mêmes actions … » contre « Reprise du modèle chargé : récompense moyenne=210.00 » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c11_text
+      description: "Sortie de la cellule 11, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35258, Tolerances, cellule 11) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée ; cellule 7 : le modèle rechargé agit comme le modèle sauvegardé ; cellule 17 : cinq contrôles de 1000 en 1000, sauvegarde seulement sur un nouveau maximum"
+        csharp:
+          absent: "La cellule C# 11 diffère du texte Python (ligne 1 : « DummyVecEnv créé : num_envs = 4 » contre « Récompense moyenne sur 10 épisodes: 465.1 » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text
+      description: "Sortie de la cellule 20, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35258, Tolerances, cellule 20) : invariants du carnet Rust : un épisode qui atteint la position 0 rend exactement 1"
+        csharp:
+          absent: "La cellule C# 20 diffère du texte Python (ligne 1 : « check_env OK : l'environnement respecte le contrat Gymnasium » contre « Récompense moyenne : 1.0 » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c24_text
+      description: "Sortie de la cellule 24, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 24 diffère du texte Python (ligne 1 : « Exercice à compléter : wrapper de normalisation des observat… » contre « Exercice a completer : wrapper de normalisation des observat… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c27_text
+      description: "Sortie de la cellule 27, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 27
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 27 diffère du texte Python (ligne 1 : « Exercice à compléter : callback d'arrêt prématuré (early sto… » contre « Exercice a completer : callback d'arret premature » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c30_text
+      description: "Sortie de la cellule 30, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 30 diffère du texte Python (ligne 1 : « Exercice à compléter : environnement GridWorld personnalisé … » contre « Exercice a completer : environnement GridWorld personnalise » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
