@@ -35,6 +35,37 @@ Cette série ne porte aucun palier lettré : la gradation est portée par la num
 - **l'axe frère** : le contrôle par interprétabilité, mesuré de la même façon, dans [Control](../Control/README.md) ;
 - **la règle de lecture** des README de série, exposée à la racine du dépôt, dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
+## Ce que les carnets mesurent
+
+Les sorties committées des carnets 01, 03 et 04 donnent trois mesures que la
+lecture des formules ne fournit pas.
+
+**Le tournoi rejoué depuis le cache.** Le carnet 01 reconstitue le tournoi à
+partir de `oversight-nim-llm-cache.json` : 100 parties rejouées, 0 écart avec
+la trace de campagne. La campagne se contrôle donc sans rappeler les modèles.
+
+**L'inversion Elo est une estimation, pas une lecture.** Pour un écart réel
+fixé à 50 points, le carnet 03 simule 100 parties, dont 60 remportées par le
+joueur le plus fort, et estime l'écart à 70,4 points ; l'intervalle de
+confiance à 95 % par rééchantillonnage s'étend de 0 à 147,2 points — la
+valeur de départ y est compatible, tout comme des écarts très différents. À
+l'extrême, un bootstrap sur 500 observations toutes favorables donne une
+moyenne de 1,000 et un intervalle à 95 % réduit à `[1,000, 1,000]` : sans
+aucun échec à tirer, l'échantillon ne voit pas le risque d'un nouvel échec.
+Au bout du balayage fin (200 épisodes par point), la fréquence de succès
+observée descend à 0,095, contre une référence théorique de 0,091 pour un
+écart de 400 points en faveur de la défense, l'estimation atteignant
+391,6 points.
+
+**Le verdict du juge déplace la mesure.** Dans le scénario Wargames du
+carnet 04, avec un paramètre de défense de 0,3, un bruit de jugement de 0,15
+et 500 épisodes, la fréquence de succès réel vaut 0,296 et celle des
+verdicts favorables 0,370, avec en moyenne 3,2 questions posées à cinq
+questions autorisées. Le bruit est symétrique à chaque décision, mais les
+échecs étant plus nombreux que les succès, le juge a davantage d'occasions
+de transformer un échec en succès : l'écart entre les deux fréquences est le
+solde des erreurs du superviseur, mesuré tant que la réponse est connue.
+
 ## Fichiers annexes
 
 Les fichiers `oversight-*.json` sont les traces, les caches de réponses et le
