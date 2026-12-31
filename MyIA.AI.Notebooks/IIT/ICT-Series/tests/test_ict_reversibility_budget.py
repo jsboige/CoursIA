@@ -526,3 +526,49 @@ def test_module_exports_all_documented_functions():
         "covariation_with_ews",
     ):
         assert hasattr(RB, name), f"ict.reversibility_budget doit exposer {name}"
+
+
+# --------------------------------------------------------------------------- #
+#  Contrat temporel : occupation finale vs premier passage (#35086)           #
+# --------------------------------------------------------------------------- #
+def test_first_passage_matches_the_native_organ_on_the_same_trajectories():
+    """Le premier passage de la primitive est celui de ``measure_returns``.
+
+    L'organe natif (:func:`ict.first_passage.measure_returns`) fait foi : la
+    primitive l'appelle, elle ne le reimplemente pas. Les deux mesures se
+    lisent sur les **memes** trajectoires parce que chaque appel recoit un
+    generateur **distinct** reinitialise a la meme graine ; un meme objet
+    generateur passe a plusieurs appels ne les apparierait pas (chaque appel
+    tire ses propres perturbations).
+    """
+    from ict.first_passage import measure_returns
+
+    def step(x):
+        return np.where(np.asarray(x, dtype=float) > 0.5, 0.0, 1.0)
+
+    anchor = np.array([0.0])
+    kwargs = dict(radius=1.0, n_samples=8, consigne_radius=0.1)
+    # Meme graine des deux cotes : les trajectoires de reference et celles
+    # tirees par la primitive sont les memes perturbations.
+    trajectories = RB.state_space_trajectories(
+        step, anchor, radius=1.0, tau=2, n_samples=8, rng=np.random.default_rng(0)
+    )
+    measures = measure_returns(trajectories, anchor, 0.1, include_initial=True)
+    passage = RB.state_space_budget_first_passage(
+        step, anchor, tau=2, rng=np.random.default_rng(0), **kwargs
+    )
+    occupancy = RB.state_space_budget_occupation(
+        step, anchor, tau=2, rng=np.random.default_rng(0), **kwargs
+    )
+    assert passage == float(measures.first_passage[-1])
+    assert occupancy == float(measures.occupancy[-1])
+
+
+def test_module_exposes_the_two_named_measures():
+    """Les deux mesures ont un nom propre (#35086)."""
+    for name in (
+        "state_space_budget_occupation",
+        "state_space_budget_first_passage",
+        "budget_curve_first_passage",
+    ):
+        assert hasattr(RB, name), f"ict.reversibility_budget doit exposer {name}"

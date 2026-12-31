@@ -72,7 +72,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from ict.signaling_convention import mutual_information
+from .signaling_convention import mutual_information
 
 
 def _softmax(propensities: np.ndarray, temperature: float,

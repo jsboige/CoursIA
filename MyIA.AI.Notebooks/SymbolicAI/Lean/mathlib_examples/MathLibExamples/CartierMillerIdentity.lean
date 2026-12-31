@@ -7,7 +7,7 @@ import MathLibExamples.CartierMillerSerre
 import MathLibExamples.CartierMillerTrace
 
 /-!
-# Réduction préfixe ↔ trace sur `y² = x³ + x` (dernier maillon P3+ de #19452)
+# Réduction du scalaire de Cartier ↔ trace sur `y² = x³ + x` (dernier maillon P3+ de #19452)
 
 Ce module est le dernier maillon de la séquence P3+ du survey de la campagne
 #19452 (distillation Cartier–Miller, Jordan, *Cartier–Miller evaluation of
@@ -21,22 +21,29 @@ produit pas les preuves manquantes ni n'arbitre la littérature.
 
 ## Ce qui est prouvé ici
 
-La réduction, sur la courbe `j = 1728`, du scalaire de Cartier polynomial
-au degré `1` à la somme de caractère quadratique sur les abscisses, puis à
-la trace de Frobenius dans `ZMod p` :
+Sur la courbe `j = 1728`, le scalaire de Cartier polynomial au degré `1`
+(l'opérateur `CartierMillerOperator.cartier`), l'opposée de la somme de
+caractère quadratique sur les abscisses et la trace de Frobenius dans `ZMod p`
+sont un seul nombre, pour tout premier impair :
 
 * `cartier_scalaire_eq_sommeCaractere` : le coefficient de degré `1` de
   `C(X² · (X³ + X)^((p - 1)/2))` vaut l'opposée de la somme de puissances
-  `∑ x, (x³ + x)^((p - 1)/2)` ;
+  `∑ x, (x³ + x)^((p - 1)/2)`. Route directe, en trois pas, qui ne compte aucun
+  point : `coeff_cartier` (degré `1` → coefficient en `p + 1`), `coeff_X_pow_mul`
+  (→ coefficient en `p - 1`), puis l'identité coefficients ↔ valeurs de la couche
+  `Serre` (`scalaireCartierE1728_eq_neg_somme`) ;
+* `sommeCaractereE1728_eq_neg_trace` : la somme de caractère est l'opposée de la
+  trace de Frobenius réduite modulo `p` ;
 * `cartier_descente_e1728` : la descente de Cartier le long du polynôme de
   la courbe, `C((X³ + X)ᵖ · g) = (X³ + X) · C(g)` ;
 * le cas supersingulier `p ≡ 3 (mod 4)` : le scalaire de Cartier est nul,
   et le cas chiffré `p = 97` par transport de la trace déjà calculée.
 
-La chaîne repose sur trois résultats déjà livrés : `serre_e1728`
-(formule de Serre sur `j = 1728`), `traceE1728_eq` (trace = opposée de la
-somme du caractère) et `cartier_pow_mul` (descente de Cartier sur les
-puissances).
+Les deux routes se rejoignent : `serre_e1728` (formule de Serre sur `j = 1728`)
+identifie le même scalaire à la trace en passant par le comptage des points,
+`traceE1728_eq` (trace = opposée de la somme du caractère) et le critère d'Euler
+(`CartierMillerTrace.quadraticChar_zmod_eq_pow`) ; `cartier_descente_e1728` est
+`cartier_pow_mul` sur le polynôme de la courbe.
 
 ## Ce qui n'est pas prouvé
 
@@ -64,40 +71,30 @@ noncomputable def sommeCaractereE1728 (p : ℕ) [NeZero p] : ZMod p :=
   ∑ x : ZMod p, (x ^ 3 + x) ^ ((p - 1) / 2)
 
 /-- La somme de caractère est l'opposée de la trace de Frobenius réduite
-modulo `p`. On convertit le caractère quadratique en puissance par le
-critère d'Euler, puis on applique `traceE1728_eq`. -/
+modulo `p`, pour tout premier impair. On convertit le caractère quadratique en
+puissance par le critère d'Euler (`CartierMillerTrace.quadraticChar_zmod_eq_pow`),
+puis on applique `traceE1728_eq`. -/
 theorem sommeCaractereE1728_eq_neg_trace (p : ℕ) [NeZero p] [Fact p.Prime]
-    (hp5 : 5 ≤ p) :
+    (hp2 : p ≠ 2) :
     sommeCaractereE1728 p = -(CartierMillerTrace.traceE1728 p : ZMod p) := by
-  have hp2 : p ≠ 2 := by omega
-  have hc : ringChar (ZMod p) ≠ 2 := by simpa only [ZMod.ringChar_zmod_n] using hp2
-  have hhalf : p / 2 = (p - 1) / 2 := by
-    obtain ⟨k, hk⟩ := (Fact.out : Nat.Prime p).odd_of_ne_two hp2
-    omega
-  have hchi (y : ZMod p) : (quadraticChar (ZMod p) y : ZMod p)
-      = y ^ ((p - 1) / 2) := by
-    simpa only [ZMod.card, hhalf] using quadraticChar_eq_pow_of_char_ne_two' hc y
   rw [CartierMillerTrace.traceE1728_eq p hp2, Int.cast_neg, Int.cast_sum]
-  simp_rw [hchi]
+  simp_rw [CartierMillerTrace.quadraticChar_zmod_eq_pow p hp2]
   simp [sommeCaractereE1728]
 
 /-- Le scalaire de Cartier au degré `1` est l'opposée de la somme de
-caractère : la réduction préfixe ↔ trace sur `j = 1728`. Chaîne :
-`scalaireCartierE1728_eq_cartier` (raccord à l'opérateur), `serre_e1728`
-(formule de Serre), `sommeCaractereE1728_eq_neg_trace`. -/
+caractère : la réduction du scalaire de Cartier ↔ somme de caractère sur
+`j = 1728`, pour tout premier impair. Route directe, sans comptage des points :
+`coeff_cartier` (degré `1` → coefficient en `p + 1`), `coeff_X_pow_mul`
+(→ coefficient en `p - 1`), par le raccord `scalaireCartierE1728_eq_cartier`,
+puis l'identité coefficients ↔ valeurs `scalaireCartierE1728_eq_neg_somme`. -/
 theorem cartier_scalaire_eq_sommeCaractere (p : ℕ) [NeZero p] [Fact p.Prime]
-    (hp5 : 5 ≤ p) (hp : 0 < p) :
+    (hp2 : p ≠ 2) (hp : 0 < p) :
     (CartierMillerOperator.cartier p hp
       (X ^ 2 * (X ^ 3 + X : (ZMod p)[X]) ^ ((p - 1) / 2))).coeff 1
       = -sommeCaractereE1728 p := by
-  calc (CartierMillerOperator.cartier p hp
-        (X ^ 2 * (X ^ 3 + X : (ZMod p)[X]) ^ ((p - 1) / 2))).coeff 1
-      = CartierMillerSerre.scalaireCartierE1728 p :=
-        (CartierMillerSerre.scalaireCartierE1728_eq_cartier p hp).symm
-    _ = (CartierMillerTrace.traceE1728 p : ZMod p) :=
-        CartierMillerSerre.serre_e1728 p hp5
-    _ = -sommeCaractereE1728 p := by
-        rw [sommeCaractereE1728_eq_neg_trace p hp5, neg_neg]
+  rw [← CartierMillerSerre.scalaireCartierE1728_eq_cartier p hp,
+    CartierMillerSerre.scalaireCartierE1728_eq_neg_somme p hp2]
+  rfl
 
 /-- Descente de Cartier le long du polynôme de la courbe : multiplier par
 `(X³ + X)ᵖ` avant `C` revient à multiplier par `X³ + X` après. C'est
@@ -111,18 +108,17 @@ theorem cartier_descente_e1728 (p : ℕ) [Fact p.Prime] (hp : 1 < p)
   CartierMillerOperator.cartier_pow_mul p hp (X ^ 3 + X) g
 
 /-- Si `p ≡ 3 (mod 4)`, la courbe est supersingulière : la trace est nulle
-et le scalaire de Cartier au degré `1` est donc nul. -/
+et le scalaire de Cartier au degré `1` est donc nul, pour tout premier impair. -/
 theorem cartier_scalaire_eq_zero_of_mod_four_eq_three (p : ℕ) [NeZero p]
-    [Fact p.Prime] (hp5 : 5 ≤ p) (hp4 : p % 4 = 3) (hp : 0 < p) :
+    [Fact p.Prime] (hp2 : p ≠ 2) (hp4 : p % 4 = 3) (hp : 0 < p) :
     (CartierMillerOperator.cartier p hp
       (X ^ 2 * (X ^ 3 + X : (ZMod p)[X]) ^ ((p - 1) / 2))).coeff 1 = 0 := by
   have hz : (CartierMillerTrace.traceE1728 p : ZMod p) = 0 := by
-    have h := CartierMillerTrace.traceE1728_eq_zero_of_mod_four_eq_three p
-      (by omega) hp4
+    have h := CartierMillerTrace.traceE1728_eq_zero_of_mod_four_eq_three p hp2 hp4
     rw [h]
     exact Int.cast_zero
   rw [← CartierMillerSerre.scalaireCartierE1728_eq_cartier p hp,
-    CartierMillerSerre.serre_e1728 p hp5, hz]
+    CartierMillerSerre.serre_e1728 p hp2, hz]
 
 /-- La somme de caractère vaut `-18` dans `ZMod 97`, par transport de la
 trace déjà calculée par le noyau ; ce n'est pas un calcul indépendant de

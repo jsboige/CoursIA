@@ -1,0 +1,421 @@
+# Conformité différentielle de ANALYSE-12-Comptage-Matching-Lean (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Empreinte des lignes de tolérance lues à la génération : d5b4774342fcbc0e
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c6_text : lignes déclarées par la spec (#35254, Tolerances, cellule 6) : réconciliation de séquences -- absent côté Rust : « fichier : ..\..\..\GameTheory\assignment_lean\Assignment\Counting.lean (82 lignes) » (1 ligne(s) retirée(s) côté Python) ; propres à Rust : aucun (0 ligne(s) retirée(s) côté Rust) ; 28 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 5 ligne(s) vide(s) côté Python, 5 côté Rust -- tolérance : absentes côté Rust -- 1 mesure de séquence
+- name: "ANALYSE-12-Comptage-Matching-Lean"
+  family: "SciencesCalcul/Mathematiques/Analyse"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Rust.ipynb
+  measures:
+    - id: c4_text
+      description: "Sortie de la cellule 4, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 4 diffère du texte Python (ligne 1 : « culture invariante : courante=True, par défaut=True, interfa… » contre « toolchain du lac : leanprover/lean4:v4.33.0 » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c4_toolchain_du_lac
+      description: "« toolchain du lac : » de la cellule 4, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^toolchain\\ du\\ lac\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^toolchain\\ du\\ lac\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 4
+          pattern: "(?m:^toolchain\\ du\\ lac\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c6_text
+      description: "Sortie de la cellule 6 : séquence identique au jumeau Python après réconciliation des lignes déclarées (28 lignes communes comparées à l'octet près ; lignes d'un seul côté : lignes déclarées par la spec (#35254, Tolerances, cellule 6))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "\\Afichier\\ :\\ \\.\\.\\\\\\.\\.\\\\\\.\\.\\\\GameTheory\\\\assignment_lean\\\\Assignment\\\\Counting\\.lean\\ \\(82\\ lignes\\)[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)(\\-\\-\\-\\ lignes\\ 23\\-32\\ \\-\\-\\-)[ \\t]*(?:\\r\\n|\\r|\\n)\\ 23\\ \\|\\ /\\-\\-\\ Matrice\\ d'adjacence\\ entiere\\ d'un\\ graphe\\ biparti\\ sur\\ `Fin\\ n\\ ×\\ Fin\\ n`\\ :[ \\t]*(?:\\r\\n|\\r|\\n)\\ 24\\ \\|\\ `1`\\ si\\ l'arete\\ existe,\\ `0`\\ sinon\\.\\ \\-/[ \\t]*(?:\\r\\n|\\r|\\n)\\ 25\\ \\|\\ def\\ adjMatrix\\ \\(B\\ :\\ Matrix\\ \\(Fin\\ n\\)\\ \\(Fin\\ n\\)\\ Bool\\)\\ :\\ Matrix\\ \\(Fin\\ n\\)\\ \\(Fin\\ n\\)\\ ℕ\\ :=[ \\t]*(?:\\r\\n|\\r|\\n)\\ 26\\ \\|\\ \\ \\ B\\.map\\ fun\\ b\\ =>\\ if\\ b\\ then\\ 1\\ else\\ 0[ \\t]*(?:\\r\\n|\\r|\\n)\\ 27\\ \\|[ \\t]*(?:\\r\\n|\\r|\\n)\\ 28\\ \\|\\ /\\-\\-\\ L'ensemble\\ des\\ couplages\\ parfaits\\ d'un\\ graphe\\ biparti\\ :\\ les\\ permutations[ \\t]*(?:\\r\\n|\\r|\\n)\\ 29\\ \\|\\ dont\\ toutes\\ les\\ aretes\\ ligne\\ `i`\\ vers\\ colonne\\ `σ\\ i`\\ sont\\ presentes\\.\\ \\-/[ \\t]*(?:\\r\\n|\\r|\\n)\\ 30\\ \\|\\ def\\ perfectMatchingSet\\ \\(B\\ :\\ Matrix\\ \\(Fin\\ n\\)\\ \\(Fin\\ n\\)\\ Bool\\)\\ :[ \\t]*(?:\\r\\n|\\r|\\n)\\ 31\\ \\|\\ \\ \\ \\ \\ Finset\\ \\(Equiv\\.Perm\\ \\(Fin\\ n\\)\\)\\ :=[ \\t]*(?:\\r\\n|\\r|\\n)\\ 32\\ \\|\\ \\ \\ Finset\\.univ\\.filter\\ fun\\ σ\\ =>\\ ∀\\ i,\\ B\\ i\\ \\(σ\\ i\\)[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)\\-\\-\\-\\ lignes\\ 50\\-57\\ \\-\\-\\-[ \\t]*(?:\\r\\n|\\r|\\n)\\ 50\\ \\|\\ /\\-\\-\\ \\*\\*Le\\ pont\\*\\*\\ :\\ le\\ permanent\\ \\(Mathlib\\)\\ de\\ la\\ matrice\\ d'adjacence\\ 0/1\\ egale[ \\t]*(?:\\r\\n|\\r|\\n)\\ 51\\ \\|\\ le\\ nombre\\ de\\ couplages\\ parfaits\\ du\\ graphe\\ biparti\\.\\ C'est\\ la\\ formalisation[ \\t]*(?:\\r\\n|\\r|\\n)\\ 52\\ \\|\\ locale\\ du\\ point\\ d'entree\\ des\\ familles\\ 113\\ \\(FPRAS\\ pour\\ compter\\)\\ et\\ 126[ \\t]*(?:\\r\\n|\\r|\\n)\\ 53\\ \\|\\ \\(cloture\\ SDP\\)\\ d'openai/math,\\ citees\\ avec\\ leur\\ statut\\ epistemique\\ dans\\ le[ \\t]*(?:\\r\\n|\\r|\\n)\\ 54\\ \\|\\ carnet\\ ANALYSE\\-12\\.\\ \\-/[ \\t]*(?:\\r\\n|\\r|\\n)\\ 55\\ \\|\\ theorem\\ card_eq_permanent\\ \\(B\\ :\\ Matrix\\ \\(Fin\\ n\\)\\ \\(Fin\\ n\\)\\ Bool\\)\\ :[ \\t]*(?:\\r\\n|\\r|\\n)\\ 56\\ \\|\\ \\ \\ \\ \\ \\(perfectMatchingSet\\ B\\)\\.card\\ =\\ \\(adjMatrix\\ B\\)\\.permanent\\ :=\\ by[ \\t]*(?:\\r\\n|\\r|\\n)\\ 57\\ \\|\\ \\ \\ classical[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)\\-\\-\\-\\ lignes\\ 74\\-80\\ \\-\\-\\-[ \\t]*(?:\\r\\n|\\r|\\n)\\ 74\\ \\|\\ /\\-\\-\\ Corollaire\\ du\\ pont\\ sur\\ le\\ graphe\\ complet\\ :\\ le\\ permanent\\ de\\ la\\ matrice[ \\t]*(?:\\r\\n|\\r|\\n)\\ 75\\ \\|\\ tout\\-un\\ est\\ le\\ factoriel\\ de\\ n\\ \\(temoin\\ croise\\ avec\\ `Fintype\\.card_perm`\\)\\.\\ \\-/[ \\t]*(?:\\r\\n|\\r|\\n)\\ 76\\ \\|\\ theorem\\ permanent_complete_eq_factorial\\ \\(B\\ :\\ Matrix\\ \\(Fin\\ n\\)\\ \\(Fin\\ n\\)\\ Bool\\)[ \\t]*(?:\\r\\n|\\r|\\n)\\ 77\\ \\|\\ \\ \\ \\ \\ \\(h\\ :\\ ∀\\ i\\ j,\\ B\\ i\\ j\\)\\ :[ \\t]*(?:\\r\\n|\\r|\\n)\\ 78\\ \\|\\ \\ \\ \\ \\ \\(adjMatrix\\ B\\)\\.permanent\\ =\\ Nat\\.factorial\\ \\(Fintype\\.card\\ \\(Fin\\ n\\)\\)\\ :=\\ by[ \\t]*(?:\\r\\n|\\r|\\n)\\ 79\\ \\|\\ \\ \\ rw\\ \\[←\\ card_eq_permanent\\ B,\\ card_eq_factorial\\ B\\ h,\\ Finset\\.card_univ,[ \\t]*(?:\\r\\n|\\r|\\n)\\ 80\\ \\|\\ \\ \\ \\ \\ Fintype\\.card_perm\\][ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "\\A[ \\t]*(?:\\r\\n|\\r|\\n)(\\-\\-\\-\\ lignes\\ 23\\-32\\ \\-\\-\\-)[ \\t]*(?:\\r\\n|\\r|\\n)\\ 23\\ \\|\\ /\\-\\-\\ Matrice\\ d'adjacence\\ entiere\\ d'un\\ graphe\\ biparti\\ sur\\ `Fin\\ n\\ ×\\ Fin\\ n`\\ :[ \\t]*(?:\\r\\n|\\r|\\n)\\ 24\\ \\|\\ `1`\\ si\\ l'arete\\ existe,\\ `0`\\ sinon\\.\\ \\-/[ \\t]*(?:\\r\\n|\\r|\\n)\\ 25\\ \\|\\ def\\ adjMatrix\\ \\(B\\ :\\ Matrix\\ \\(Fin\\ n\\)\\ \\(Fin\\ n\\)\\ Bool\\)\\ :\\ Matrix\\ \\(Fin\\ n\\)\\ \\(Fin\\ n\\)\\ ℕ\\ :=[ \\t]*(?:\\r\\n|\\r|\\n)\\ 26\\ \\|\\ \\ \\ B\\.map\\ fun\\ b\\ =>\\ if\\ b\\ then\\ 1\\ else\\ 0[ \\t]*(?:\\r\\n|\\r|\\n)\\ 27\\ \\|[ \\t]*(?:\\r\\n|\\r|\\n)\\ 28\\ \\|\\ /\\-\\-\\ L'ensemble\\ des\\ couplages\\ parfaits\\ d'un\\ graphe\\ biparti\\ :\\ les\\ permutations[ \\t]*(?:\\r\\n|\\r|\\n)\\ 29\\ \\|\\ dont\\ toutes\\ les\\ aretes\\ ligne\\ `i`\\ vers\\ colonne\\ `σ\\ i`\\ sont\\ presentes\\.\\ \\-/[ \\t]*(?:\\r\\n|\\r|\\n)\\ 30\\ \\|\\ def\\ perfectMatchingSet\\ \\(B\\ :\\ Matrix\\ \\(Fin\\ n\\)\\ \\(Fin\\ n\\)\\ Bool\\)\\ :[ \\t]*(?:\\r\\n|\\r|\\n)\\ 31\\ \\|\\ \\ \\ \\ \\ Finset\\ \\(Equiv\\.Perm\\ \\(Fin\\ n\\)\\)\\ :=[ \\t]*(?:\\r\\n|\\r|\\n)\\ 32\\ \\|\\ \\ \\ Finset\\.univ\\.filter\\ fun\\ σ\\ =>\\ ∀\\ i,\\ B\\ i\\ \\(σ\\ i\\)[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)\\-\\-\\-\\ lignes\\ 50\\-57\\ \\-\\-\\-[ \\t]*(?:\\r\\n|\\r|\\n)\\ 50\\ \\|\\ /\\-\\-\\ \\*\\*Le\\ pont\\*\\*\\ :\\ le\\ permanent\\ \\(Mathlib\\)\\ de\\ la\\ matrice\\ d'adjacence\\ 0/1\\ egale[ \\t]*(?:\\r\\n|\\r|\\n)\\ 51\\ \\|\\ le\\ nombre\\ de\\ couplages\\ parfaits\\ du\\ graphe\\ biparti\\.\\ C'est\\ la\\ formalisation[ \\t]*(?:\\r\\n|\\r|\\n)\\ 52\\ \\|\\ locale\\ du\\ point\\ d'entree\\ des\\ familles\\ 113\\ \\(FPRAS\\ pour\\ compter\\)\\ et\\ 126[ \\t]*(?:\\r\\n|\\r|\\n)\\ 53\\ \\|\\ \\(cloture\\ SDP\\)\\ d'openai/math,\\ citees\\ avec\\ leur\\ statut\\ epistemique\\ dans\\ le[ \\t]*(?:\\r\\n|\\r|\\n)\\ 54\\ \\|\\ carnet\\ ANALYSE\\-12\\.\\ \\-/[ \\t]*(?:\\r\\n|\\r|\\n)\\ 55\\ \\|\\ theorem\\ card_eq_permanent\\ \\(B\\ :\\ Matrix\\ \\(Fin\\ n\\)\\ \\(Fin\\ n\\)\\ Bool\\)\\ :[ \\t]*(?:\\r\\n|\\r|\\n)\\ 56\\ \\|\\ \\ \\ \\ \\ \\(perfectMatchingSet\\ B\\)\\.card\\ =\\ \\(adjMatrix\\ B\\)\\.permanent\\ :=\\ by[ \\t]*(?:\\r\\n|\\r|\\n)\\ 57\\ \\|\\ \\ \\ classical[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)\\-\\-\\-\\ lignes\\ 74\\-80\\ \\-\\-\\-[ \\t]*(?:\\r\\n|\\r|\\n)\\ 74\\ \\|\\ /\\-\\-\\ Corollaire\\ du\\ pont\\ sur\\ le\\ graphe\\ complet\\ :\\ le\\ permanent\\ de\\ la\\ matrice[ \\t]*(?:\\r\\n|\\r|\\n)\\ 75\\ \\|\\ tout\\-un\\ est\\ le\\ factoriel\\ de\\ n\\ \\(temoin\\ croise\\ avec\\ `Fintype\\.card_perm`\\)\\.\\ \\-/[ \\t]*(?:\\r\\n|\\r|\\n)\\ 76\\ \\|\\ theorem\\ permanent_complete_eq_factorial\\ \\(B\\ :\\ Matrix\\ \\(Fin\\ n\\)\\ \\(Fin\\ n\\)\\ Bool\\)[ \\t]*(?:\\r\\n|\\r|\\n)\\ 77\\ \\|\\ \\ \\ \\ \\ \\(h\\ :\\ ∀\\ i\\ j,\\ B\\ i\\ j\\)\\ :[ \\t]*(?:\\r\\n|\\r|\\n)\\ 78\\ \\|\\ \\ \\ \\ \\ \\(adjMatrix\\ B\\)\\.permanent\\ =\\ Nat\\.factorial\\ \\(Fintype\\.card\\ \\(Fin\\ n\\)\\)\\ :=\\ by[ \\t]*(?:\\r\\n|\\r|\\n)\\ 79\\ \\|\\ \\ \\ rw\\ \\[←\\ card_eq_permanent\\ B,\\ card_eq_factorial\\ B\\ h,\\ Finset\\.card_univ,[ \\t]*(?:\\r\\n|\\r|\\n)\\ 80\\ \\|\\ \\ \\ \\ \\ Fintype\\.card_perm\\][ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*\\s*\\Z"
+          transform: text
+    - id: c8_text
+      description: "Sortie de la cellule 8, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 8 diffère du texte Python (ligne 1 : « CITÉ — sortie stockée du carnet Python (cellule 8), recopiée… » contre « @Assignment.card_eq_permanent : ∀ {n : ℕ} (B : Matrix (Fin n… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c8_matrix_permanent_zero
+      description: "« @Matrix.permanent_zero : » de la cellule 8, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^@Matrix\\.permanent_zero\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^@Matrix\\.permanent_zero\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "(?m:^@Matrix\\.permanent_zero\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c8_matrix_permanent_one
+      description: "« @Matrix.permanent_one : » de la cellule 8, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^@Matrix\\.permanent_one\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^@Matrix\\.permanent_one\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "(?m:^@Matrix\\.permanent_one\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c8_matrix_permanent_transpose
+      description: "« @Matrix.permanent_transpose : » de la cellule 8, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^@Matrix\\.permanent_transpose\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^@Matrix\\.permanent_transpose\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "(?m:^@Matrix\\.permanent_transpose\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c8_assignment_card_eq_permanent_depends_on_
+      description: "« 'Assignment.card_eq_permanent' depends on axioms: » de la cellule 8, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^'Assignment\\.card_eq_permanent'\\ depends\\ on\\ axioms:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^'Assignment\\.card_eq_permanent'\\ depends\\ on\\ axioms:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "(?m:^'Assignment\\.card_eq_permanent'\\ depends\\ on\\ axioms:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c8_matrix_permanent_transpose_depends_on_ax
+      description: "« 'Matrix.permanent_transpose' depends on axioms: » de la cellule 8, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^'Matrix\\.permanent_transpose'\\ depends\\ on\\ axioms:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^'Matrix\\.permanent_transpose'\\ depends\\ on\\ axioms:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "(?m:^'Matrix\\.permanent_transpose'\\ depends\\ on\\ axioms:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c8_rc
+      description: "« rc = » de la cellule 8, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^rc\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^rc\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "(?m:^rc\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c11_text
+      description: "Sortie de la cellule 11, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 11 diffère du texte Python (ligne 1 : « …def  count_matchings  attendu (cité) » contre « …def  count_matchings » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c11_k3_3
+      description: "« K3,3 = » de la cellule 11, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m:^K3,3\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "(?m:^K3,3\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 11
+          pattern: "(?m:^K3,3\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c13_text
+      description: "Sortie de la cellule 13, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 13 diffère du texte Python (ligne 1 : « …cluses) : 0 écart(s) — attendu (cité du carnet Python) : 530… » contre « …cluses) : 0 écart(s) » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c16_text
+      description: "Sortie de la cellule 16, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 16 diffère du texte Python (ligne 1 : « CITÉ — sortie Lean de la source Python : » contre « 2 » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c16_pont_card_eq_permanent_recoupe_sur_les_t
+      description: "« pont card_eq_permanent recoupé sur les témoins : » de la cellule 16, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^pont\\ card_eq_permanent\\ recoupé\\ sur\\ les\\ témoins\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^pont\\ card_eq_permanent\\ recoupé\\ sur\\ les\\ témoins\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^pont\\ card_eq_permanent\\ recoupé\\ sur\\ les\\ témoins\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c19_text
+      # 2026-12-30 (#35768, revue ai-01) : le libellé Rust de la ligne « contre-épreuve » perd « Python »
+      # (les valeurs sont calculées en Rust). Les deux côtés comparent donc le texte hors cette ligne ;
+      # ses quatre valeurs restent couvertes par c19_contre_epreuve_python.
+      description: "Sortie de la cellule 19, texte identique au jumeau Python hors la ligne « contre-épreuve »"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\r?\\n\\s*\\r?\\ncontre-épreuve[^\\n]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\r?\\n\\s*\\r?\\ncontre-épreuve[^\\n]*\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 19 diffère du texte Python (ligne 1 : « CITÉ — sortie stockée du carnet Python (cellule 19), recopié… » contre « @permanent_zero : ∀ {n : Type u_1} [inst : DecidableEq n] [i… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c19_permanent_zero
+      description: "« @permanent_zero : » de la cellule 19, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "(?m:^@permanent_zero\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "(?m:^@permanent_zero\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 19
+          pattern: "(?m:^@permanent_zero\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c19_permanent_one
+      description: "« @permanent_one : » de la cellule 19, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "(?m:^@permanent_one\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "(?m:^@permanent_one\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 19
+          pattern: "(?m:^@permanent_one\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c19_matrix_permanent_zero_depends_on_axioms
+      description: "« 'Matrix.permanent_zero' depends on axioms: » de la cellule 19, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "(?m:^'Matrix\\.permanent_zero'\\ depends\\ on\\ axioms:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "(?m:^'Matrix\\.permanent_zero'\\ depends\\ on\\ axioms:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 19
+          pattern: "(?m:^'Matrix\\.permanent_zero'\\ depends\\ on\\ axioms:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c19_matrix_permanent_one_depends_on_axioms
+      description: "« 'Matrix.permanent_one' depends on axioms: » de la cellule 19, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "(?m:^'Matrix\\.permanent_one'\\ depends\\ on\\ axioms:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "(?m:^'Matrix\\.permanent_one'\\ depends\\ on\\ axioms:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 19
+          pattern: "(?m:^'Matrix\\.permanent_one'\\ depends\\ on\\ axioms:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c19_contre_epreuve_python
+      description: "« contre-épreuve » de la cellule 19 (libellé « contre-épreuve Python : » côté Python et C#), même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "(?m:^contre\\-épreuve\\ Python\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          # 2026-12-30 (#35768, revue ai-01) : le libellé Rust perd « Python » — les valeurs sont calculées en Rust.
+          cell: 19
+          pattern: "(?m:^contre\\-épreuve\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 19
+          pattern: "(?m:^contre\\-épreuve\\ Python\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c24_text
+      description: "Sortie de la cellule 24, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c26_text
+      description: "Sortie de la cellule 26, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 26
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 26
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c28_text
+      description: "Sortie de la cellule 28, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text

@@ -1,0 +1,19 @@
+date: '2026-12-29'
+by: myia-po-2026:CoursIA
+python_sha: 9319d861691ef0f13a549a04fc07991b70c91804
+csharp_sha: d7530caaa3cf715fd5ef74fd9d825d85f1591acb
+content_python_sha: b32ee5c2d44ce68ab66304047182665a374e9ed971c80b41c12f552a1e4b9541
+content_csharp_sha: 3d03d74716b9548565ea92804fd5c668b261c0f17c54b665207869e6ab7266b7
+reason: 'PR #35433, depuis l''attestation 0016 : cellules 0, 8, 9 et 23 relues cote
+  a cote. Cellule 0 : lien de navigation Lean-20 re-pointe vers ../../../SymbolicAI/Lean/
+  ; cellule 8 : localisateur de lac -- le lac mimo_lean est un dossier frere du carnet
+  sous InformationTheory, l''ancien chemin SymbolicAI/Lean/mimo_lean reste couvert
+  ; cellule 9 : commentaire de chemin ; cellule 23 : chemin de Descent.lean et liens
+  des carnets associes (../Verif/ -> ../../../SymbolicAI/Lean/Verif/). Memes cibles
+  de liens et memes editions de code dans les deux langages. Les cellules 8 et 9 sont
+  celles d''origin/main (mesure JSON cellule a cellule : la tete ne differe de main
+  que par la cellule 23, markdown, sur chaque cote), de meme que la sortie de la cellule
+  9 cote C# (ligne interprete du compteur canonique : python, chemin de recherche
+  du noyau). Aucune divergence de fond nouvelle. Attestation emise apres le commit
+  des carnets, en derniere operation (cf #8957).'
+audit_kind: manual
