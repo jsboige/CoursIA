@@ -13,6 +13,12 @@
 #
 # Empreinte des lignes de tolérance lues à la génération : cc02ae19ef3b40d9
 #
+# Édition manuelle du 31/12 (CoursIA#36174) : les tableaux des cellules 6 et 18
+# sont affichés en HTML côté Rust (myia_nb::table::affiche_table) ; c6_text et
+# c18_table comparent les nombres et les libellés avec la transformation
+# text_spaces, qui neutralise la mise en page. Le côté C# est désormais comparé
+# aussi (absent remplacé par la mesure, même texte une fois les espaces réduits).
+#
 # Cellules non mesurées (motif relevé à la génération) :
 #   - c3: ligne d'environnement (versions) en tête, non mesurée (1 côté Python, 0 côté Rust)
 #   - c3_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#36133, Tolerances, cellule 3) : invariants, pas le texte de la source
@@ -51,20 +57,22 @@
         csharp:
           absent: "La cellule C# 5 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c6_text
-      description: "Sortie de la cellule 6, texte identique au jumeau Python"
+      description: "Tableau de la cellule 6 : mêmes nombres et libellés ; mise en page neutralisée (colonnes du texte Python et C#, cellules de la table HTML Rust)"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 6
           pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
+          transform: text_spaces
         rust:
           cell: 6
           pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
+          transform: text_spaces
         csharp:
-          absent: "La cellule C# 6 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_spaces
     - id: c9_text
       description: "Sortie de la cellule 9, texte identique au jumeau Python"
       tolerance: 0
@@ -412,21 +420,23 @@
           cell: 15
           pattern: "(?m:^API\\ exposee\\ par\\ KuhnMunkres\\.lean\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
-    - id: c18_text
-      description: "Sortie de la cellule 18, texte identique au jumeau Python"
+    - id: c18_table
+      description: "Tableau de la cellule 18 : mêmes nombres et libellés ; mise en page neutralisée (colonnes du texte Python et C#, cellules de la table HTML Rust)"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 18
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
+          pattern: "(?s)\\A\\s*(.*?)\\s*Totaux FR"
+          transform: text_spaces
         rust:
           cell: 18
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
+          pattern: "(?s)(module theoremes.*)\\Z"
+          transform: text_spaces
         csharp:
-          absent: "La cellule C# 18 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          cell: 18
+          pattern: "(?s)\\A\\s*(.*?)\\s*Totaux FR"
+          transform: text_spaces
     - id: c18_totaux_fr
       description: "« Totaux FR : » de la cellule 18, même valeur sur les trois côtés"
       tolerance: 0

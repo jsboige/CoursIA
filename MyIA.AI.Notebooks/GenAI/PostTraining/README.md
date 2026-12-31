@@ -35,7 +35,7 @@ Les variantes du palier 11 sont présentées sous [Approfondissements](#autour-d
 
 | # | Notebook | Ce qu'on y apprend | Public et prérequis | Pour approfondir |
 |---|---|---|---|---|
-| 01 | [Introduction au post-training](PT-01-intro_post_training-Python.ipynb) · [jumeau Rust](PT-01-intro_post_training-Rust.ipynb) | Choisir un signal de supervision et lire une estimation de coût ou de mémoire. | Entrée du parcours ; CPU. | Arbre de décision et hypothèses des estimations. |
+| 01 | [Introduction au post-training](PT-01-intro_post_training-Python.ipynb) | Choisir un signal de supervision et lire une estimation de coût ou de mémoire. | Entrée du parcours ; CPU. | Arbre de décision et hypothèses des estimations. |
 | 02 | [Référence SFT](PT-02-sft_baseline-Python.ipynb) | Préparer données et template, construire la loss supervisée et entraîner un adaptateur LoRA. | PyTorch et Transformers ; entraînement GPU optionnel. | Qualité des données, rang LoRA, contrôle du run. |
 | 03 | [Optimisation directe de préférences](PT-03-dpo_direct_preference-Python.ipynb) | Relier Bradley–Terry, modèle de référence et loss DPO ; évaluer des paires choisies/rejetées. | Après 02 ; GPU pour le run. | Sensibilité à beta et séparation des données. |
 | 04 | [GRPO et raisonnement](PT-04-grpo-Python.ipynb) | Construire avantages de groupe, clipping et pénalité KL, puis un dispositif d'évaluation. | Après 02–03 ; tests CPU, entraînement conditionnel GPU. | Palier 08, [variantes 11](#autour-de-11--modèles-de-langage-et-répétition-des-expériences) et palier 13. |
