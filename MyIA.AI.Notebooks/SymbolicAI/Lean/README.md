@@ -805,7 +805,7 @@ Les notebooks GameTheory side tracks (16b-16f) formalisent en Lean 4 des résult
 
 Le notebook Lean-5 (tactiques) et Lean-6 (Mathlib) sont des prérequis directs pour les side tracks Lean de GameTheory.
 
-Un carnet de la série voisine lit, lui, une **formalisation publiée** en Lean 4 : [GameTheory-02f — Apt et Zvesper, formalisation publiée](../GameTheory/GameTheory-02f-Lean-Apt-Zvesper-Formalisation-Publiee-Lean.ipynb) exécute dans un kernel Lean réel le théorème 1 d'Apt et Zvesper (arXiv:1010.5595) du paquet `arxiv-1010-5595` de *formal-papers*, et montre où la formalisation s'écarte du papier — un cas limite que le papier autorise, qu'une garde prouvée nécessaire répare.
+Un carnet de la série voisine lit, lui, une **formalisation publiée** en Lean 4 : [GameTheory-02f — Apt et Zvesper, formalisation publiée](../../GameTheory/GameTheory-02f-Lean-Apt-Zvesper-Formalisation-Publiee-Lean.ipynb) exécute dans un kernel Lean réel le théorème 1 d'Apt et Zvesper (arXiv:1010.5595) du paquet `arxiv-1010-5595` de *formal-papers*, et montre où la formalisation s'écarte du papier — un cas limite que le papier autorise, qu'une garde prouvée nécessaire répare.
 
 ### Lean et SmartContracts
 
