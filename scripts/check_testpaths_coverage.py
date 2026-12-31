@@ -458,7 +458,12 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
     # fichier était alors tenu par la PR ouverte #32206 ; celle-ci a fusionné
     # le 2026-12-16, l'écart se referme ici. Plancher mesuré sur les onze
     # cibles : 400.
+    # #27214 residu : `test_coverage_report.py` (11 tests, generation des
+    # documents verifies et fraicheur de COUVERTURE.md) rejoint la jambe
+    # sudoku dans la PR qui l'ajoute ; sa cible est declaree ici le jour
+    # meme. Plancher releve a la mesure des seize cibles.
     ".github/workflows/sudoku-tests.yml": [
+        "MyIA.AI.Notebooks/Sudoku/tests/test_coverage_report.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_ecarts_27533.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_frontier_v2.py",
