@@ -10,6 +10,10 @@
       "note": "Sonde d'outillage : carnet de reproduction d'un bug (ex dotnet-restore-bug-17361.ipynb), hors corpus pedagogique. Ce n'est pas un carnet de cours, son nom ne suit donc pas le canon des series."
     },
     {
+      "path_glob": "scripts/notebook_tools/tests/fixtures/scan_media_render_noyau/*",
+      "note": "Fixtures de test, hors corpus pedagogique : les six carnets de `scripts/notebook_tools/tests/fixtures/scan_media_render_noyau/` sont les temoins executes (sorties reelles d'un noyau ipykernel, CPU, sans reseau) du test `scripts/notebook_tools/tests/test_scan_media_render_noyau.py`, qui les lit par leur nom (`FIXTURES`, ligne 27) et dont chaque cas est nomme d'apres le fichier qu'il scanne (`_scan(texte_seul_print)`, `_scan(image_natif_display)`, ...). Ces noms sont la cle de lecture des cas, pas un titre de cours : les mettre au canon changerait le contrat du test sans rien apprendre a un lecteur. Table de #31815."
+    },
+    {
       "path_glob": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/*",
       "note": "Convention de serie documentee : les carnets de la serie Serre100 portent le nom nu NN-slug[-Kernel].ipynb, sans prefixe de serie alphabetique (preuve : tableau « Parcours principal » de MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/README.md, entrees 01 a 31, et la chaine de navigation portee par la ligne **Navigation** de chaque carnet : << NN precedent | Index | NN suivant >>). Les paliers d'accretion (01b, 20b, 20c, 30b) suivent la meme forme (NN + lettre). Renommer un seul carnet briserait la forme commune de la serie et ses liens de navigation ; la famille est declaree ici plutot que de la faire devier carnet par carnet (#29835, palier 30b)."
     },
@@ -28,6 +32,10 @@
     {
       "path_glob": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Annexe-*",
       "note": "Annexe speculative NON NUMEROTEE par la carte de reference de la serie (MyIA.AI.Notebooks/IIT/ICT-Series/README.md:257, arbitrage #13908) : elle instruit le transfert vers CSP (#7290) sans etre un jalon de strate. La renommer ICT-NN contredirait la carte."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/IIT/ICT-Series/*/ICT-Annexe-*",
+      "note": "Meme annexe speculative non numerotee que l'entree `ICT-Series/ICT-Annexe-*`, rangee dans le dossier de son capstone (`ICT-11-Capstone-PhiFK/`) : le README de la serie liste la paire Python (`ICT-11-Capstone-PhiFK/ICT-Annexe-ProxyContextuality-Python.ipynb`) et C# (`ICT-11-Capstone-PhiFK/ICT-Annexe-ProxyContextuality-CSharp.ipynb`) sous le titre « Annexe — la contextualite du zoo de proxys est un CSP (annexe speculative, non numerotee) » (MyIA.AI.Notebooks/IIT/ICT-Series/README.md:276, arbitrage #13908). Le glob de l'entree precedente ne descend pas dans un sous-dossier ; la renommer ICT-NN contredirait la carte. Table de #31815."
     },
     {
       "path_glob": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-*",
@@ -114,6 +122,10 @@
       "note": "Archive de la serie Planners : « Une version anterieure du carnet 4 est conservee dans `_archive/`, hors parcours » (MyIA.AI.Notebooks/SymbolicAI/Planners/README.md:163). Le temoin d'une version qui n'est plus lue n'a pas a porter le nom canon de la serie. Table de #31812."
     },
     {
+      "path_glob": "MyIA.AI.Notebooks/ML/ApprentissageProfond/_archive/*",
+      "note": "Archive de la serie ApprentissageProfond (03-Deep-Learning) : les trois carnets 3.9a, 3.9d et 3.9f sont les versions retirees d'une experience de compression, consignees au registre de `MyIA.AI.Notebooks/ML/ApprentissageProfond/_archive/README.md` (section « Registre », lignes 17 a 19 : FUSE le 2026-10-29, ABSORBED le 2026-10-27, FUSE le 2026-10-30, chacune avec son successeur), et « exclues du rendu, de la maintenance pedagogique et des reexecutions » (meme README, ligne 7). Temoin historique hors parcours actif : ni prefixe de serie ni suffixe de noyau n'y ont de sens, et le renommer donnerait a une version retiree l'apparence d'un carnet actif. Table de #31815."
+    },
+    {
       "path_glob": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/RDF.Net-Legacy/*",
       "note": "Carnet monolithique DEPRECIE : le README de la serie le classe « ARCHIVE », non maintenue, et renvoie a la serie SW qui a repris chaque section (MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/README.md:93). Le renommer au canon lui donnerait l'apparence d'un carnet actif. Table de #31812."
     },
@@ -136,6 +148,10 @@
     {
       "path_glob": "MyIA.AI.Notebooks/GenAI/Image/examples/*",
       "note": "Exemples d'usage autonomes de la serie GenAI/Image, sans ordinal : les trois carnets (Image-history-geography, Image-literature-visual, Image-science-diagrams) ont recu par la table v3 de #31805 (commentaire du 2026-12-14, « forme autonome sans ordinal ») la forme Image-<titre>-Python, que le README du dossier presente (MyIA.AI.Notebooks/GenAI/Image/examples/README.md, tableau « Notebooks par domaine »). L'organe strict ne lit un prefixe de serie que suivi d'un numero : aucun index n'existe pour ces trois exemples independants et l'inventer ferait naitre une fausse position de parcours. Table de #31805 ; lot 5 de #34916."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/Probas/Probas-Capstone-Percolation-Bayesienne-Python.ipynb",
+      "note": "Capstone de la serie mere Probas, a la racine de la serie et sans numero de palier : sa cellule 0 le donne comme « capstone de la série mère » qui consomme les cinq sous-séries, et le README de la serie le presente au-dessus d'elles (MyIA.AI.Notebooks/Probas/README.md:96, section « Sous-séries » ; aussi :24 et :144). Aucun prefixe de sous-serie ne lui convient et un numero le ferait passer pour une etape d'une progression qu'il conclut : il reste a la racine, inchangé, par la validation de l'adjoint du 2026-12-04 sur #29627 (commentaire 7411641290 : « Ligne retirée — confirmé. Inchangé à la racine ») et le dispatch du 2026-12-22 (commentaire 7953694875 : « ne pas les déplacer ») ; sa ligne de presentation a ete livree par la PR #35624. Table de #31809."
     }
   ]
 }

@@ -1,0 +1,12 @@
+date: '2026-12-30'
+by: myia-po-2028:CoursIA-2
+python_sha: f4eb8d11d52d06b7626236e84912c9f8481c473f
+csharp_sha: 6ec6b2419459ec0dcb1b5321c1caa36531fbed96
+content_python_sha: 430aeb8ce156f2610c72d93b02c9feb811ecb3e0119ec2a00109ca84819807d8
+content_csharp_sha: 1e7e2d0cc3461b5fedbaac3ed839b55dc9f62619f699118c1e782a90478f4434
+rust_sha: 16e908274904f621affee5fa006cd9f22e048b85
+content_rust_sha: 5744f1ba00a2604f20fb0dbbbc9ae41cd0c31acf842c68daae260fef2aa036ba
+reason: '35767 : partie Python corrige (72 sans Nash pur != conflit pur, 8 opposés
+  exacts, ligne 78 classes 9/57/12) ; C# repris de #35518 merge 30/12 06:09Z ; audit
+  firsthand'
+audit_kind: manual

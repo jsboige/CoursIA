@@ -58,6 +58,34 @@ La porte reste le seuil lui-meme : 3x, 2 hits, 24 h, pool >= 4, mediane >=
 30 s. L'exclusion porte sur le PERIMETRE du comparatif (quels jobs la garde
 compare entre eux), pas sur le seuil.
 
+LE POOL EST CELUI DE LA FLOTTE SELF-HOSTED
+-------------------------------------------
+Meme perimetre, autre population : la garde compare un runner de la flotte a
+la mediane des runners de la flotte pour la meme cle de job. Le pool ne
+melange plus les runners GitHub-hosted.
+
+Mesure (#35030 et ses soeurs #34942, #35029, #35519 -- log glissant de la
+branche `data/runner-variance-guard`, les 4 entrees du 29/12 21:54Z au
+30/12 20:28Z) : SEPT runners sur QUATRE hotes distincts sont signales --
+`myia-po-2028-linux-docker-{1,2,3}`, `myia-po-2023-linux-docker-1`,
+`myia-po-2027-linux-docker-{1,5}`, `myia-po-2025-linux-docker-1` -- sur deux
+cles de job, TOUS en `conclusion: success`, ratios de 3,11 a 6,99 contre une
+mediane de pool de 0,52 a 1,07 min. Aucun hote n'est singled out : le signal
+suit la CLASSE de runner, pas un hote lent.
+
+Le decoupage par etape des deux instances de #35030 (jobs 160870818840 et
+160874425625, runner `myia-po-2028-linux-docker-3`) dit la meme chose : sur
+2 min 08 de job, 39 s de purge du work dir (git), 21 s de checkout
+(`fetch-depth: 0`), 37 s d'organes de body (API `gh`), 18 s de voie rapide
+-- des ATTENTES reseau et disque, pas un temps de calcul.
+
+Un runner hosted n'est ni le sujet de la garde ni un comparateur honnete
+pour elle : l'instrument de caracterisation l'ecarte deja pour cette
+raison (« elles ne disent rien de la variance du pool self-hosted »,
+`characterize_runner_variance.py`). La porte reste le seuil lui-meme : 3x,
+2 hits, 24 h, pool >= 4, mediane >= 30 s. Ce qui change, c'est la POPULATION
+de reference.
+
 CE QUE LE MODULE NE FAIT PAS
 -----------------------------
 Il ne parle a aucune issue : la recherche d'issue par titre et l'ouverture
@@ -83,6 +111,44 @@ LOG_WINDOW_HOURS = 24.0
 # est un job d'orchestration, sa duree est une attente de file, pas un temps de
 # calcul. La cle exclue n'entre ni au numerateur ni au pool.
 EXCLUDED_JOB_KEYS = frozenset({"PR gate :: PR gate"})
+
+# LE POOL DE COMPARAISON EST CELUI DE LA FLOTTE SELF-HOSTED
+# -------------------------------------------------------
+# Le perimetre du comparatif a change le 2026-12-30 (#35030 et ses soeurs
+# #34942, #35029, #35519). La garde comparait une instance self-hosted a la
+# mediane d'un pool de MEME cle de job, pool ou la mediane etait dominee par
+# les runners GitHub-hosted : le seuil designait alors la CLASSE de runner,
+# pas un hote lent.
+#
+# Mesure (log glissant de la branche `data/runner-variance-guard`, les 4
+# entrees du 29/12 21:54Z au 30/12 20:28Z) : SEPT runners sur QUATRE hotes
+# distincts sont signales -- myia-po-2028-linux-docker-{1,2,3},
+# myia-po-2023-linux-docker-1, myia-po-2027-linux-docker-{1,5},
+# myia-po-2025-linux-docker-1 -- sur deux cles de job, tous en
+# `conclusion: success`, ratios de 3,11 a 6,99 contre une mediane de pool de
+# 0,52 a 1,07 min. Aucun hote n'est singled out : le signal suit la classe.
+#
+# Le debut du decoupage par etape des deux instances de #35030 (jobs
+# 160870818840 et 160874425625, runner `myia-po-2028-linux-docker-3`) dit la
+# meme chose : 39 s + 21 s + 37 s + 18 s sur 2 min 08, de la purge du work dir
+# (git), du checkout (`fetch-depth: 0`), des organes de body (API `gh`) et de
+# la voie rapide -- des ATTENTES reseau et disque, pas un temps de calcul.
+#
+# Le pool se limite donc a la flotte self-hosted, celle que la garde surveille
+# : l'instrument de caracterisation dit deja la meme chose -- « les jobs sans
+# runner (hosted, annulees avant placement) sont ecartees : elles ne disent
+# rien de la variance du pool self-hosted » (`characterize_runner_variance.py`).
+# Un runner hosted n'est ni le sujet de la garde, ni un comparateur honnete
+# pour elle.
+#
+# LE SEUIL NE BOUGE PAS : ni 3x, ni 2 hits, ni 24 h, ni pool >= 4, ni mediane
+# >= 30 s. Ce qui change, c'est la POPULATION de reference.
+POOL_RULE = "self-hosted-only/v2"
+
+# Le prefixe des runners GitHub-hosted dans le nom de runner. Sert de
+# REPLI quand le job ne porte pas ses labels (donnees synthetiques, anciens
+# enregistrements) : le discriminant normal reste le label `self-hosted`.
+HOSTED_RUNNER_PREFIX = "GitHub Actions"
 
 # Le support durable du log glissant : une BRANCHE DE DONNEES, pas une issue.
 # Une branche et un fichier versionne tiennent (durable, lisibles par un
@@ -141,6 +207,23 @@ def job_key(run: dict, job: dict) -> str:
     return f"{run.get('name') or '?'} :: {job.get('name') or '?'}"
 
 
+def runner_class(job: dict) -> str:
+    """La classe du runner qui a porte le job : `self-hosted` ou `hosted`.
+
+    Le discriminant normal est le LABEL `self-hosted` du job : c'est ce que
+    GitHub renvoie pour un runner de la flotte, et ce que la garde surveille.
+    Un job sans label (donnee synthetique, ancien enregistrement) tombe sur
+    le NOM du runner : les runners GitHub-hosted s'appellent `GitHub Actions
+    N`, les runners de la flotte portent un nom de famille
+    (`myia-ai-01-linux-docker-3`).
+    """
+    labels = job.get("labels") or []
+    if labels:
+        return "self-hosted" if "self-hosted" in {str(label).lower() for label in labels} else "hosted"
+    name = str(job.get("runner_name") or "")
+    return "hosted" if name.startswith(HOSTED_RUNNER_PREFIX) else "self-hosted"
+
+
 def find_slow_instances(
     runs: list[dict],
     threshold: float = DEFAULT_THRESHOLD,
@@ -158,11 +241,21 @@ def find_slow_instances(
     Les cles de `EXCLUDED_JOB_KEYS` sont hors du comparatif : elles n'entrent
     ni au numerateur (aucune instance lente comptee) ni au pool (aucune
     mediane tiree d'elles).
+
+    Le POOL et le NUMERATEUR se limitent a la flotte self-hosted
+    (`POOL_RULE`) : un runner GitHub-hosted n'est ni le sujet de la garde ni
+    un comparateur honnete pour elle -- sa duree mesure un runner GitHub,
+    pas un runner de la flotte (#35030). Chaque instance lente porte la
+    regle de pool qui l'a produite : le log glissant conserve les instances
+    deja ecrites pendant 24 h, et la garde doit cesser de les signaler des
+    le deploiement, pas seulement ne plus en produire.
     """
     pools: dict[str, list[tuple[float, dict, dict]]] = {}
     for run in runs:
         for job in run.get("jobs", []):
             if job.get("status") != "completed" or not job.get("runner_name"):
+                continue
+            if runner_class(job) != "self-hosted":
                 continue
             key = job_key(run, job)
             if key in EXCLUDED_JOB_KEYS:
@@ -188,6 +281,12 @@ def find_slow_instances(
                     "pool_median_minutes": round(median, 2),
                     "ratio": round(minutes / median, 2),
                     "conclusion": job.get("conclusion"),
+                    # LA REGLE DE POOL qui a produit cette instance : elle
+                    # permet a l'evaluation de distinguer une instance
+                    # mesuree sous la regle courante d'une instance deja
+                    # ecrite dans le log glissant sous une regle ancienne
+                    # (celle-ci compare a un pool melange).
+                    "pool_rule": POOL_RULE,
                     # L'OCCURRENCE du run lent : sans elle, la preuve publiee
                     # porte l'heure de la MESURE (le `ts` de l'entree de log)
                     # et deux occurrences distinctes deviennent deux lignes
@@ -285,6 +384,13 @@ def evaluate_signals(log: list[dict], min_hits: int = DEFAULT_MIN_HITS) -> list[
     portent les instances de ces cles pendant toute la fenetre de 24 h, et
     la garde doit cesser de les signaler des le deploiement, pas seulement
     ne plus en produire.
+
+    Meme raison pour la REGLE DE POOL (`POOL_RULE`) : une instance deja
+    ecrite sous une regle ancienne a ete comparee a un pool melange
+    (hosted + self-hosted). Elle est ECARTEE, comme le serait une instance
+    d'une cle exclue : le log se vide de ces instances a la deployment, et
+    la garde repart sur la regle courante. Une instance mesuree sous la
+    regle courante porte `pool_rule`, et celle-la compte.
     """
     per_runner: dict[str, dict] = {}
     for entry in log:
@@ -295,6 +401,8 @@ def evaluate_signals(log: list[dict], min_hits: int = DEFAULT_MIN_HITS) -> list[
             for instance in payload.get("slow", []):
                 job = str(instance.get("job") or "?")
                 if job in EXCLUDED_JOB_KEYS:
+                    continue
+                if str(instance.get("pool_rule") or "") != POOL_RULE:
                     continue
                 record["by_job"].setdefault(job, []).append(
                     {"ts": entry.get("ts"), **instance})

@@ -1,0 +1,12 @@
+date: '2026-12-30'
+by: myia-po-2028:CoursIA-2
+python_sha: efd3287806a5e2948e806efa19ee9e9e3a890d7e
+csharp_sha: e48fa718c7a45cbebf4e5bade3389b6bd0c35179
+content_python_sha: 1cf7c51d49e6415f8b3470216c2a9516cf121d33f06674e0fcb4aa21a1149713
+content_csharp_sha: fa14697d7b2359b18f9392379560f7cd1eeb315969c5138735f1ed29d38fbc51
+rust_sha: 16e908274904f621affee5fa006cd9f22e048b85
+content_rust_sha: 5744f1ba00a2604f20fb0dbbbc9ae41cd0c31acf842c68daae260fef2aa036ba
+reason: '35767 : prose markdown des cellules 29, 30 et 41 corrigees (72 jeux sans
+  Nash pur != conflit pur ; 8 opposés exacts sur 72) ; contenu code inchange, controle
+  firsthand'
+audit_kind: manual
