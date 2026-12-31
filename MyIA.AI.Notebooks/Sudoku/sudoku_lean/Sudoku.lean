@@ -11,6 +11,7 @@ import Sudoku.HiddenSets
 import Sudoku.LockedCandidates
 import Sudoku.Wings
 import Sudoku.Fish
+import Sudoku.FinnedFish
 import Sudoku.Chains
 import Sudoku.CaseBounded
 import Sudoku.TraceCheck
@@ -128,6 +129,20 @@ Voir issue #4055 (roadmap Lean #4038).
   XYZ (`witness_xyz_wing_fires`), et la géométrie de la cible est indispensable — sans
   la seconde aile (`counterexample_xy_wing_target_blind_to_wing₂`) ni le pivot
   (`counterexample_xyz_wing_target_blind_to_pivot`) l'élimination n'est plus justifiée.
+- `Sudoku.FinnedFish` : les **poissons à ailerons** (T5i de #31021) — la prémisse
+  `FinnedFish` (bases disjointes, autant de couvertures que de bases, positions
+  candidates et ailerons confinés dans un même bloc), le cœur
+  `finned_elim_justified` (deux cas : un aileron porte la valeur, ou le principe
+  des tiroirs remplit les couvertures), les instances `finned_x_wing_elim_justified`
+  et `finned_swordfish_elim_justified`, l'instance 9×9
+  `finned_elim_justified_nine`, 0 `sorry`. Les témoins bornent l'énoncé : l'X-Wing
+  à ailerons élimine bien une valeur encore candidate
+  (`witness_finned_x_wing_fires`), et cinq variantes sont fausses — sans `fins_mem`
+  (`counterexample_finned_without_fins_mem`), sans égalité des cardinaux
+  (`counterexample_finned_without_equal_card`), et cible aileron
+  (`counterexample_finned_target_is_fin`), position
+  (`counterexample_finned_target_is_spot`) ou hors du bloc
+  (`counterexample_finned_target_outside_block`).
 - `Sudoku.Chains` : les **règles de chaîne** (T5f de #29197) — la **liaison forte**
   (deux cases d'une portée, seules candidates d'une valeur qui doit y figurer : l'une
   ou l'autre la porte, jamais ensemble), la chaîne alternée `ChainS` (lien fort /

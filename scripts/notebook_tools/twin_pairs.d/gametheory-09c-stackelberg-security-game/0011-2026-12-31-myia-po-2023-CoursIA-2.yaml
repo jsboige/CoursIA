@@ -1,0 +1,10 @@
+date: '2026-12-31'
+by: myia-po-2023:CoursIA-2
+python_sha: df4c726201f3d15ef0b90be3047a65e5fed9558c
+csharp_sha: f68c410e3a9ed621612064b55477d1b37407a417
+content_python_sha: 1295683c5d2fe494c67247c9dd911649f7cbf784955c9b401ffe6c6c66847def
+content_csharp_sha: c603b6acc13378527573af6a2226149e152930b203cc240f7d9b718d20330c1e
+rust_sha: d0f4e05e6911ae250447ef3b9cea742395adbd62
+content_rust_sha: a1864479f9092e26c8bea06f7e4b7af4887cfe91997d5da4777f3fb914c5e594
+reason: re-attestation apres passage markdown revue coordinateur PR 35985
+audit_kind: manual

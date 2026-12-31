@@ -214,7 +214,7 @@ Ces notebooks n'importent aucun module d'un lake du dépôt. Le lanceur leur dem
 | `SciencesCalcul/Mathematiques/Riemann200/16-ce-que-lean-enonce-vraiment.ipynb` | `python3` | `SymbolicAI/Lean/formal_logic_lean` | `v4.33.1` |
 | `SciencesCalcul/Mathematiques/Riemann200/17-l-autre-hypothese-de-riemann.ipynb` | `python3` | `SymbolicAI/Lean/formal_logic_lean` | `v4.33.1` |
 | `SciencesCalcul/Mathematiques/Serre100/SERRE-01-corps-finis-borne-hasse-Python.ipynb` | `python3` | `SymbolicAI/Lean/formal_logic_lean` | `v4.33.1` |
-| `Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb` | `python3` | `Search/search_lean` ; `SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean` | `v4.33.0` |
+| `Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb` | `python3` | `Search/search_lean` ; `SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Lean-03b-Formalized-Formal-Logic-Lean-Python.ipynb` | `python3` | `SymbolicAI/Lean/formal_logic_lean` | `v4.33.1` |
 | `SymbolicAI/Lean/Lean-07b-Examples-Python.ipynb` | `python3-wsl` | `Search/discrepancy_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Lean-11b-TorchLean-Python.ipynb` | `python3` | `SymbolicAI/Lean/torchlean_lean` | `v4.35.0` |

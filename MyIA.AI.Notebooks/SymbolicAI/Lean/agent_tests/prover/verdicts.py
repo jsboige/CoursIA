@@ -81,6 +81,13 @@ def derive_result_kind(result, final_sorry, original_sorry) -> str:
                           attempts). Tells a coordinator to change
                           model/provider (tool-calling capability), NOT more
                           iterations.
+      unmeasured       -> the final verification build was refused by the
+                          confined organ and the bounded wait (#35514 point 3)
+                          did not admit it: no build ran, so the run is
+                          neither a success, a failure nor no_progress. It
+                          leaves the denominator of the tables and carries
+                          its refusal reason; a table with more than a
+                          quarter of unmeasured runs has no conclusion.
       no_progress      -> diagnostic data only
 
     Real progress outranks the outage flag: a run that lowered the sorry count
@@ -177,4 +184,11 @@ def derive_result_kind(result, final_sorry, original_sorry) -> str:
         if not result.get("attempts"):
             return "no_attempt"
         return "freeze_loop"
+    # #35514 point 3: the final verification was refused by the confined
+    # organ and the bounded wait did not admit it. Ranked last among the
+    # pathology flags, like freeze_loop: real progress above still outranks
+    # it, and it only reclassifies what would otherwise be no_progress.
+    # Legacy-safe: field absent -> falsy -> no_progress.
+    if isinstance(result, dict) and result.get("unmeasured"):
+        return "unmeasured"
     return "no_progress"

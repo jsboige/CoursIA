@@ -1,0 +1,11 @@
+date: '2026-12-30'
+by: myia-po-2024:CoursIA-2
+python_sha: 87c202422ea6ca57a1a432ec7e2a7de15cf96a1d
+csharp_sha: cf14233a65f0e2cacc952ecb3f7cea1b48f60992
+content_python_sha: 7679082194eb2080e3614629c909cde763eca260c9840050a8ff3f2c15b07bc6
+content_csharp_sha: e350b30b63eab52f45f66432bff1e213c95f77f5b985e121cd5a7f64d126c309
+rust_sha: b80b894783284c3d94ea4731694f4c2676928371
+content_rust_sha: 342e27d1c03ebb6d117beac90da5123c316d522f9ca7a6cd848c7830c3b9ed29
+reason: 'geste C2 #17417 : remontee d''un niveau, profondeur des liens markdown et
+  ../data/ -> data/, re-executions PyDS-04/05/06'
+audit_kind: manual
