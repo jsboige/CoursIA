@@ -48241,11 +48241,11 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14-ArrowOfTimeReversibilization-Python.ipyn
 - **ICT-19** (Enjeu battery) — la batterie I_stake d'auto-maintien, l'autre jambe que l'index d'agentivité ne capte pas.
 - **ICT-8 / ICT-9 / ICT-13** — les substrats S2, S4/S5 et S3 de ce panel, chacun dans son carnet de la série.
 - Le lien avec les early-warning signals d'ICT-8 : un signal précurseur se lit comme un épuisement de budget de réversibilité.",,,,,,,,1a358343e7497708,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14b-ReversibilityBudget-CSharp.ipynb,cell-000,markdown,fr,6e636dd2db4aa8d5,"# ICT-18b — Budget de réversibilité : la jambe « fin » de la réversibilisation — jumeau C#
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14b-ReversibilityBudget-CSharp.ipynb,cell-000,markdown,fr,0dc2d0a090fb2808,"# ICT-18b — Budget de réversibilité : la jambe « fin » de la réversibilisation — jumeau C#
 
 > *Integrated Causal Trajectories*. Pont avec [ICT-18](ICT-14-ArrowOfTimeReversibilization-Python.ipynb) (le *moyen*), [ICT-19](ICT-15-EnjeuBattery-Python.ipynb) (l'*enjeu*), [ICT-05](ICT-05-AttractorLandscapesEWS-Python.ipynb) / [ICT-05b](ICT-05b-AgencyRegeneration-Python.ipynb) / [ICT-13](ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb).
 
-**Navigation** : [README](README.md) | [ICT-0-Framing](ICT-0-Framing.md) | [sous-serie ICT-19](ICT-15-EnjeuBattery-Python.ipynb) -> [ICT-20](lentilles/ICT-20-FeatureCatastrophes-Python.ipynb) | [ICT-48 -- Origami Wolfram, pli 2](ICT-14d-WolframClasses-ThermoSignature-Python.ipynb) | [Suivant >>](ICT-18c-FlecheCompression-MDL-Python.ipynb) | [jumeau Python](ICT-14b-ReversibilityBudget-Python.ipynb)
+**Navigation** : [README](README.md) | [ICT-0-Framing](ICT-0-Framing.md) | [sous-serie ICT-19](ICT-15-EnjeuBattery-Python.ipynb) -> [ICT-20](lentilles/ICT-20-FeatureCatastrophes-Python.ipynb) | [ICT-48 -- Origami Wolfram, pli 2](ICT-14d-WolframClasses-ThermoSignature-Python.ipynb) | [Suivant >>](ICT-14c-FlecheCompression-MDL-Python.ipynb) | [jumeau Python](ICT-14b-ReversibilityBudget-Python.ipynb)
 
 ***
 
@@ -48253,7 +48253,7 @@ ICT-18 a outillé le **moyen** de la réversibilisation — la production d'entr
 
 La lecture-ressource tient en une phrase : *résister à l'entropie coûte, et ce que cette dépense **permet** est la capacité de revenir — la compétence de régénération au sens de Levin.* Ce notebook mesure cette capacité comme la **fraction de perturbations** depuis lesquelles le système regagne sa région de consigne en moins de $\tau$ pas (version *espace d'états*, primaire, robuste), et la compare à la **distance à la projection réversible $P_\text{rev}$** (version *travail*, secondaire, issue de `ict/time_arrow.py`).
 
-Trois prédictions falsifiables sont **pré-enregistrées** (section suivante) **avant** les cellules qui les testent. Un verdict de dissociation ou d'échec est un résultat, pas un échec de livraison.",,,,,,,,6e636dd2db4aa8d5,,,,,,,,,,,,,,,
+Trois prédictions falsifiables sont **pré-enregistrées** (section suivante) **avant** les cellules qui les testent. Un verdict de dissociation ou d'échec est un résultat, pas un échec de livraison.",,,,,,,,0dc2d0a090fb2808,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14b-ReversibilityBudget-CSharp.ipynb,cell-001,markdown,fr,baa14bcb679954c2,"> **Statut épistémique** — 3 claims, verdicts distingués :
 > - **reproduit dans le modèle** : Le budget `B_state` s'épuise au pli de bifurcation.
 > - **reproduit dans le modèle** : Dissiper plus (↑ σ) ne régénère pas plus (B_state stable).
@@ -49351,11 +49351,11 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14b-ReversibilityBudget-CSharp.ipynb,cell-0
 ***
 
 > Carnet issu de l'EPIC #26534.",,,,,,,,10cfbb4b98a438c1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14b-ReversibilityBudget-Python.ipynb,header,markdown,fr,bc9fd579a3e178f1,"# ICT-18b — Budget de réversibilité : la jambe « fin » de la réversibilisation
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14b-ReversibilityBudget-Python.ipynb,header,markdown,fr,b6d193f5172b88f4,"# ICT-18b — Budget de réversibilité : la jambe « fin » de la réversibilisation
 
 > *Integrated Causal Trajectories*. Pont avec [ICT-18](ICT-14-ArrowOfTimeReversibilization-Python.ipynb) (le *moyen*), [ICT-19](ICT-15-EnjeuBattery-Python.ipynb) (l'*enjeu*), [ICT-05](ICT-05-AttractorLandscapesEWS-Python.ipynb) / [ICT-05b](ICT-05b-AgencyRegeneration-Python.ipynb) / [ICT-13](ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb).
 
-**Navigation** : [README](README.md) | [ICT-0-Framing](ICT-0-Framing.md) | [sous-serie ICT-19](ICT-15-EnjeuBattery-Python.ipynb) -> [ICT-20](lentilles/ICT-20-FeatureCatastrophes-Python.ipynb) | [ICT-48 -- Origami Wolfram, pli 2](ICT-14d-WolframClasses-ThermoSignature-Python.ipynb) | [Suivant >>](ICT-18c-FlecheCompression-MDL-Python.ipynb) | [jumeau C#](ICT-14b-ReversibilityBudget-CSharp.ipynb)
+**Navigation** : [README](README.md) | [ICT-0-Framing](ICT-0-Framing.md) | [sous-serie ICT-19](ICT-15-EnjeuBattery-Python.ipynb) -> [ICT-20](lentilles/ICT-20-FeatureCatastrophes-Python.ipynb) | [ICT-48 -- Origami Wolfram, pli 2](ICT-14d-WolframClasses-ThermoSignature-Python.ipynb) | [Suivant >>](ICT-14c-FlecheCompression-MDL-Python.ipynb) | [jumeau C#](ICT-14b-ReversibilityBudget-CSharp.ipynb)
 
 ***
 
@@ -49363,7 +49363,7 @@ ICT-18 a outillé le **moyen** de la réversibilisation — la production d'entr
 
 La lecture-ressource tient en une phrase : *résister à l'entropie coûte, et ce que cette dépense **permet** est la capacité de revenir — la compétence de régénération au sens de Levin.* Ce notebook mesure cette capacité comme la **fraction de perturbations** depuis lesquelles le système regagne sa région de consigne en moins de $\tau$ pas (version *espace d'états*, primaire, robuste), et la compare à la **distance à la projection réversible $P_\text{rev}$** (version *travail*, secondaire, issue de `ict/time_arrow.py`).
 
-Trois prédictions falsifiables sont **pré-enregistrées** (section suivante) **avant** les cellules qui les testent. Un verdict de dissociation ou d'échec est un résultat, pas un échec de livraison.",,,,,,,,bc9fd579a3e178f1,,,,,,,,,,,,,,,
+Trois prédictions falsifiables sont **pré-enregistrées** (section suivante) **avant** les cellules qui les testent. Un verdict de dissociation ou d'échec est un résultat, pas un échec de livraison.",,,,,,,,b6d193f5172b88f4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14b-ReversibilityBudget-Python.ipynb,c49939e9,markdown,fr,baa14bcb679954c2,"> **Statut épistémique** — 3 claims, verdicts distingués :
 > - **reproduit dans le modèle** : Le budget `B_state` s'épuise au pli de bifurcation.
 > - **reproduit dans le modèle** : Dissiper plus (↑ σ) ne régénère pas plus (B_state stable).
@@ -49713,7 +49713,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14b-ReversibilityBudget-Python.ipynb,fin000
 - **ICT-19** (Enjeu battery) — la jambe « enjeu » : l'auto-maintien mesuré comme une batterie I_stake.
 - **ICT-8** (Attractor landscapes / EWS) — les early-warning signals que la lecture-ressource unifie ici : un signal précurseur est un épuisement de budget.
 - **ICT-13** (Axelrod) — le substrat S3 de la prédiction P3, dans son carnet de la série.",,,,,,,,d5d33bb974448d61,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,daf6be1c,markdown,fr,83c3f671da898c5b,"# ICT-18c — La flèche du temps relue en compression
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,daf6be1c,markdown,fr,83c3f671da898c5b,"# ICT-18c — La flèche du temps relue en compression
 
 **Navigation** : [<< ICT-18b](ICT-14b-ReversibilityBudget-Python.ipynb) | [README](README.md) | [ICT-19 >>](ICT-15-EnjeuBattery-Python.ipynb)
 
@@ -49724,7 +49724,7 @@ Ruffini décompose le coût d'une description en deux termes (§4.7) : `L`, la l
 **Le résultat, annoncé d'entrée.** Sur un tableau auto-triant (`n = 12`, deux régimes), le **MDL total ne désigne pas la bonne flèche** : il donne même un léger avantage au sens inversé, et le **profil du résidu est plat**. Les deux grandeurs nommées par C2 sont donc **réfutées comme porteuses de la flèche** — et la réfutation n'est pas une affaire de bruit : pour un code adaptatif à alphabet fixe, le coût total est **exactement invariant par renversement** (mesuré ici à `0,0` bit près), parce qu'il ne dépend que des comptes finaux. Ce qui porte la flèche, en revanche, est mesuré : un jumeau **réversibilisé** de la même trajectoire se décrit **1,7 fois plus court** (régime entraîné), alors que sa production d'entropie est nulle et que son erreur de bilan détaillé vaut `10⁻⁸`. La flèche est dans l'**excès de description** sur ce jumeau, pas dans l'asymétrie avant/arrière — ce que Ruffini énonçait lui-même : « it is certainly not a property of the data itself » (§4.4).
 
 Le carnet déroule le protocole, publie les six nombres, et calcule les verdicts **à partir des seuils scellés** — y compris quand ils contredisent l'hypothèse de départ.",,,,,,,,83c3f671da898c5b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,65fb5ecb,markdown,fr,c166d8db5a60d6ba,"## 1. Ce que dit la source, mot pour mot
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,65fb5ecb,markdown,fr,c166d8db5a60d6ba,"## 1. Ce que dit la source, mot pour mot
 
 Trois passages portent C2 ; ils sont relus sur la copie archivée (612 174 octets, SHA-256 `ff47303e…52e72`, `G:\Mon Drive\MyIA\IA\Bibliographie IA\InformationTheory\`), pas sur un résumé :
 
@@ -49733,7 +49733,7 @@ Trois passages portent C2 ; ils sont relus sur la copie archivée (612 174 octet
 - **§4.4, p. 55** : « Is this a problem related to the Kolmogorov Complexity of the Past and of the Future? It is certainly not a property of the data itself. »
 
 La troisième phrase est une **prédiction** : si l'asymétrie passé/futur n'est pas une propriété de la donnée, alors un code qui ne voit que la donnée — c'est le cas d'un MDL à deux parties — ne doit pas la trouver. Le banc est construit pour que cette prédiction puisse être démentie, pas pour l'illustrer.",,,,,,,,c166d8db5a60d6ba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,04a1aa13,markdown,fr,9bec72ab73c9f6e1,"## 2. La question, et ce qui est scellé
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,04a1aa13,markdown,fr,9bec72ab73c9f6e1,"## 2. La question, et ce qui est scellé
 
 Trois lectures possibles de « la flèche du temps relue en compression » :
 
@@ -49744,7 +49744,7 @@ Trois lectures possibles de « la flèche du temps relue en compression » :
 | **H3** | la flèche est dans l'**excès sur un jumeau réversibilisé** | la donnée seule ne suffit pas ; la dynamique porte l'asymétrie |
 
 L'instance (`n = 12`, graine `4242`), les seuils, le plancher de bruit et la règle de verdict sont **fixés dans le pré-enregistrement**, avant ce carnet, et ne sont pas recalibrés ici. La clause de réfutation de l'issue est reprise telle quelle : la revendication tombe si les grandeurs **ne sont pas monotones** le long de la trajectoire réelle, ou si elles **ne distinguent pas** la réelle de son inversée.",,,,,,,,9bec72ab73c9f6e1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,b295842b,code,fr,78fc0d18b2ab5983,"import io
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,b295842b,code,fr,78fc0d18b2ab5983,"import io
 import math
 import os
 import random
@@ -49797,7 +49797,7 @@ SEED_Z2 = 2027  # second tirage, pour le plancher de bruit
 print(""ict:"", getattr(ict, ""__version__"", ""dev""), ""| numpy:"", np.__version__)
 print(""racine de la serie :"", ICT_ROOT)
 print(""instance :"", N, ""cellules, graine"", SEED)",,,,,,,,78fc0d18b2ab5983,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,eed5e689,markdown,fr,601a337e9c63834b,"## 3. Le substrat : un système hors d'équilibre contrôlable
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,eed5e689,markdown,fr,601a337e9c63834b,"## 3. Le substrat : un système hors d'équilibre contrôlable
 
 `ict/self_sorting.py` — déjà utilisé par ICT-03 — décrit un tableau dont chaque cellule applique une règle locale (`bubble` regarde à droite, `insertion` regarde à gauche). L'ordre global n'est imposé par personne : il **émerge**. L'objet intéressant ici n'est pas le résultat mais la **trajectoire** dans l'espace des configurations, c'est-à-dire la suite des permutations visitées.
 
@@ -49809,7 +49809,7 @@ Deux régimes, pour séparer deux choses que la littérature confond souvent :
 - **B — entraîné** : toutes les 40 activations, une perturbation de 2 échanges. Le système ne se stabilise jamais : c'est un **régime stationnaire hors d'équilibre**, sans transitoire. Si la flèche mesurée en A n'était qu'un artefact de l'exploration initiale, elle doit disparaître ici.
 
 **Organe d'abord.** Aucune règle de tri n'est réécrite dans ce carnet ; la matrice de transition, la distribution stationnaire, la réversibilisation et les témoins `sigma` / `db_error` viennent de `ict`. Deux ajouts locaux seulement, déclarés : le **code préfixe** (dix lignes de comptage, même famille de prior que `two_part_code`) et l'**échantillonneur** inverse-CDF du jumeau (trois lignes utiles ; la matrice, elle, vient de l'organe).",,,,,,,,601a337e9c63834b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,e0e1259e,code,fr,1208eb058733b71d,"def build_regime(kind):
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,e0e1259e,code,fr,1208eb058733b71d,"def build_regime(kind):
     """"""Trajectoire du tableau auto-triant : 'A' transitoire, 'B' entraine.""""""
     vals = list(range(N - 1, -1, -1))                                    # pire cas
     algos = [""bubble"" if i % 2 == 0 else ""insertion"" for i in range(N)]  # chimere
@@ -49824,8 +49824,8 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,e0e1
 
 
 print(""regime A et B construits"")",,,,,,,,1208eb058733b71d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,b873ac54,markdown,fr,cef7e683bbc59d1c,"Les deux trajectoires sont construites une fois, puis réutilisées par toutes les cellules de mesure : la reproductibilité vient de la graine, pas d'une répétition des tirages.",,,,,,,,cef7e683bbc59d1c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,718c1be1,code,fr,5fae27136e271bd5,"A = build_regime(""A"")
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,b873ac54,markdown,fr,cef7e683bbc59d1c,"Les deux trajectoires sont construites une fois, puis réutilisées par toutes les cellules de mesure : la reproductibilité vient de la graine, pas d'une répétition des tirages.",,,,,,,,cef7e683bbc59d1c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,718c1be1,code,fr,5fae27136e271bd5,"A = build_regime(""A"")
 B = build_regime(""B"")
 
 
@@ -49844,17 +49844,17 @@ print(""A : etat final            "", A[-1])
 print(""A : inversions restantes  "", inversions(A[-1]), ""sur"", N * (N - 1) // 2)
 print(""A : ordre croissant atteint ?"", A[-1] == tuple(range(N)))
 print(""B : ordre croissant atteint ?"", B[-1] == tuple(range(N)))",,,,,,,,5fae27136e271bd5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,81cf6021,markdown,fr,c30653b808734773,"Trois faits de lecture, avant toute mesure :
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,81cf6021,markdown,fr,c30653b808734773,"Trois faits de lecture, avant toute mesure :
 
 - la trace contient **plus de configurations que d'échanges** : un pas d'activation qui n'aboutit à aucun échange ré-enregistre la même configuration. Ces *stutters* sont la dynamique réelle, on ne les lisse pas ;
 - le régime A converge en 138 pas vers un **piège local** — ici la configuration « pairs puis impairs » `(0, 2, 4, 6, 8, 10, 1, 3, 5, 7, 9, 11)`, qui conserve **15 inversions sur 66**. Le piège est structuré, ce n'est pas un désordre résiduel : chaque algotype ne pousse que dans un sens, et aucun n'a de mouvement valide sur cette configuration ;
 - le régime B visite 300 configurations distinctes sur 1315 pas (`22,8 %`) : un système continuellement relancé — le régime où « la donnée seule » devrait, selon §4.4, ne plus rien porter.",,,,,,,,c30653b808734773,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,cd2402c2,markdown,fr,86d984ec0eed0442,"## 4. Les deux grandeurs
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,cd2402c2,markdown,fr,86d984ec0eed0442,"## 4. Les deux grandeurs
 
 **Grandeur 1 — `L`, le MDL total.** `ict.mdl.two_part_code` apprend une matrice de transition sur la première moitié des transitions (prior de Krichevsky–Trofimov), puis code la seconde moitié sous le modèle appris. Il rend `model_bits` (`M` de Ruffini) et `residual_bits` (`E`). L'alphabet est **fixé** aux configurations visitées et injecté dans les deux sens : aucune direction ne reçoit un alphabet plus favorable que l'autre, et aucune transition ne « s'échappe » hors de l'alphabet.
 
 **Grandeur 2 — le profil du résidu.** Un code **préfixe** d'ordre 1 : à chaque pas, le coût `−log₂ P̂(s_t | s_{t−1})` sous les comptes accumulés jusqu'à `t−1`. Il donne, pas par pas, *où* le modèle paie l'imprévu — ce que le total de `two_part_code` écrase. La statistique retenue est la **part du résidu tombant dans la première moitié**. Le code préfixe calcule aussi le coût de l'état seul (ordre 0), qui servira de témoin.",,,,,,,,86d984ec0eed0442,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,cde16748,code,fr,3b221b36fce49441,"def prefix_costs(states, alphabet):
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,cde16748,code,fr,3b221b36fce49441,"def prefix_costs(states, alphabet):
     """"""Code prefixe a alphabet fixe : cout de l'etat (ordre 0) et residu (ordre 1 KT).
 
     A chaque pas t, la probabilite predictive est celle des comptes accumules
@@ -49889,12 +49889,12 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,cde1
 
 
 print(""code prefixe defini"")",,,,,,,,3b221b36fce49441,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,2dbf30b5,markdown,fr,1d5031dfbc63ab71,"### Le jumeau réversibilisé, et le plancher de bruit
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,2dbf30b5,markdown,fr,1d5031dfbc63ab71,"### Le jumeau réversibilisé, et le plancher de bruit
 
 `ict.time_arrow` fournit `transition_matrix`, `stationary_distribution` et `reversibilize` : `P_rev` est la matrice détaillé-équilibrée la plus proche de la dynamique réelle. On en **échantillonne** une trajectoire de même longueur — le « jumeau », qui a le même alphabet et la même longueur, mais aucune flèche par construction (`sigma ≈ 0`, `db_error ≈ 0`).
 
 Le **plancher de bruit** se mesure, il ne se suppose pas : deux tirages indépendants du même jumeau n'ont déjà pas la même longueur de description, parce qu'ils ne visitent pas le même nombre de configurations. Toute asymétrie réelle/inversée inférieure à ce plancher n'est pas mesurable et sera rapportée comme telle.",,,,,,,,1d5031dfbc63ab71,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,919539e6,code,fr,6656aa20a9f914cb,"def sample_from(P, start_idx, n_steps, seed):
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,919539e6,code,fr,6656aa20a9f914cb,"def sample_from(P, start_idx, n_steps, seed):
     """"""Echantillonneur inverse-CDF declare : la matrice vient de `ict.time_arrow`.""""""
     rng = random.Random(seed)
     out, cur = [start_idx], start_idx
@@ -49912,10 +49912,10 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,9195
 
 
 print(""echantillonneur defini"")",,,,,,,,6656aa20a9f914cb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,433e27be,markdown,fr,b9fb8b7dd3e8d5e9,"## 5. La mesure
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,433e27be,markdown,fr,b9fb8b7dd3e8d5e9,"## 5. La mesure
 
 Une seule fonction, appliquée telle quelle aux deux régimes : elle construit l'alphabet, les trajectoires (réelle, inversée, deux jumeaux), mesure les deux grandeurs et les témoins de l'organe, puis rapporte l'asymétrie, le plancher et le ratio d'excès. Aucun paramètre n'est ajusté d'un régime à l'autre.",,,,,,,,b9fb8b7dd3e8d5e9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,9f002237,code,fr,2c8d401b17c1a819,"def law(traj, alphabet, idx):
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,9f002237,code,fr,2c8d401b17c1a819,"def law(traj, alphabet, idx):
     """"""Couts d'une trajectoire : etat, residu, part du residu dans la premiere moitie, MDL total.""""""
     c, r = prefix_costs(traj, alphabet)
     L = two_part_code(traj, states_to_index=idx)[""total_bits""]  # MDL total, meme organe que C1
@@ -49974,14 +49974,14 @@ def analyse(name, real):
     print(f""db_error: reelle {res['db_real']:.4f} | inversee {res['db_reversed']:.4f} | jumeau {res['db_z']:.2e}"")
     print(f""L(reelle) / L(jumeau) = {res['ratio_exces']:.3f}"")
     return res",,,,,,,,2c8d401b17c1a819,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,003bc81b,markdown,fr,fb7cca45d4035335,## 6. Régime A — le transitoire,,,,,,,,fb7cca45d4035335,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,3dd07800,code,fr,99913584f58d815d,"resA = analyse(""A"", A)",,,,,,,,99913584f58d815d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,e5b682aa,markdown,fr,0d9a9228c81190cd,"**Lecture.** L'asymétrie entre le sens réel et le sens inversé existe — environ `−4,4 %` — mais elle est de **mauvais signe** : c'est le sens *inversé* qui se décrit le plus court, et l'écart est **inférieur au plancher de bruit** mesuré sur cette instance (`≈ 7,5 %`). Autrement dit, le code ne distingue pas les deux sens au-delà de ce que deux tirages de la *même* loi diffèrent entre eux.
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,003bc81b,markdown,fr,fb7cca45d4035335,## 6. Régime A — le transitoire,,,,,,,,fb7cca45d4035335,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,3dd07800,code,fr,99913584f58d815d,"resA = analyse(""A"", A)",,,,,,,,99913584f58d815d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,e5b682aa,markdown,fr,0d9a9228c81190cd,"**Lecture.** L'asymétrie entre le sens réel et le sens inversé existe — environ `−4,4 %` — mais elle est de **mauvais signe** : c'est le sens *inversé* qui se décrit le plus court, et l'écart est **inférieur au plancher de bruit** mesuré sur cette instance (`≈ 7,5 %`). Autrement dit, le code ne distingue pas les deux sens au-delà de ce que deux tirages de la *même* loi diffèrent entre eux.
 
 Le déséquilibre du code préfixe vaut `0,0` bit : le résidu total est **exactement identique** dans les deux sens. Ce n'est pas une coïncidence numérique ; la section suivante en donne la preuve pour le coût d'**état**, et sa portée exacte pour le **résidu** — qui est plus étroite qu'on ne l'a d'abord écrit.
 
 Le profil, lui, ne montre aucune concentration : la part du résidu dans la première moitié vaut `0,515`, à un demi-point de l'étalement parfait.",,,,,,,,0d9a9228c81190cd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,bbd6732d,code,fr,b2acd6264842ba21,"def rho(y):
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,bbd6732d,code,fr,b2acd6264842ba21,"def rho(y):
     """"""Correlation de rang (Spearman) entre l'indice de pas et la valeur.""""""
     x = np.arange(len(y), dtype=float)
     x = x - x.mean()
@@ -49999,7 +49999,7 @@ for nom, traj in ((""A"", A), (""B"", B)):
     print(f""  rho(pas, residu)         = {rho(r):+.3f} (reelle) | {rho(rr):+.3f} (inversee)"")
     print(f""  somme du cout d'etat     = {sum(c):.1f} (reelle) | {sum(cr):.1f} (inversee)"")
     print(f""  somme du residu          = {sum(r):.1f} (reelle) | {sum(rr):.1f} (inversee)"")",,,,,,,,b2acd6264842ba21,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,aaf4cca2,markdown,fr,f22eb225d6239403,"### Pourquoi le total ne *peut* pas porter la flèche
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,aaf4cca2,markdown,fr,f22eb225d6239403,"### Pourquoi le total ne *peut* pas porter la flèche
 
 Les deux sommes **d'état** sont égales **exactement**, dans les deux régimes. Ce n'est pas propre à ce système : pour un code d'ordre 0 — celui de l'état — c'est une propriété de tout code adaptatif à alphabet fixe.
 
@@ -50012,7 +50012,7 @@ La cellule suivante mesure où s'arrête cette coïncidence : elle tient sur A e
 Conséquence : une asymétrie du *total* ne peut venir que d'un code qui n'est pas symétrique — par exemple `two_part_code`, qui apprend sur la **première moitié** puis évalue la seconde. Les `−4,4 %` du régime A sont donc un effet du **point de partage**, pas de la flèche du temps. C'est un résultat négatif net, et il explique d'avance l'échec de H1 et de H2.
 
 Les corrélations de rang le confirment, chiffres en main : le coût de l'**état** par pas **augmente** le long de la trajectoire réelle (`rho = +0,30` en A, `+0,41` en B), tandis que le **résidu** est quasi décorrélé de l'indice (`−0,13` en A, `−0,04` en B). Aucune des deux grandeurs n'est donc **monotone décroissante** — la première clause de réfutation de l'issue tombe aussi.",,,,,,,,f22eb225d6239403,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,3e786472,code,fr,959cf6895dea25ac,"# --- Portee exacte de l'invariance : ou la preuve d'ordre 0 s'arrete-t-elle ? -------------
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,3e786472,code,fr,959cf6895dea25ac,"# --- Portee exacte de l'invariance : ou la preuve d'ordre 0 s'arrete-t-elle ? -------------
 def marche_permutations(n_valeurs, n_steps, seed):
     """"""Marche aleatoire sur les permutations : noyau symetrique, aucune fleche par construction.""""""
     rng = random.Random(seed)
@@ -50039,18 +50039,18 @@ for nom, traj in (
     cr, rr = prefix_costs(list(reversed(traj)), alpha)
     print(f""{nom:28s} | alphabet {len(alpha):3d} | ""
           f""ecart etat {sum(c) - sum(cr):+.3e} bit | ecart residu {sum(r) - sum(rr):+.3e} bit"")",,,,,,,,959cf6895dea25ac,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,6b42a8ea,markdown,fr,1ab72a5faa1ae8cd,"**Lecture — portée exacte de l'invariance.** L'écart d'**état** est nul partout, y compris sur les marches : l'invariance d'ordre 0 est bien une propriété du **code**, pas de la trajectoire. L'écart de **résidu**, lui, vaut exactement zéro sur les trois trajectoires clairsemées — les deux régimes du banc et la marche sur les permutations de 12, à longueur égale — et cesse de l'être dès que l'alphabet est saturé et que chaque état est quitté plusieurs fois : `+7,8·10⁻²` bit à longueur égale, `+4,29·10⁻¹` bit sur 500 pas.
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,6b42a8ea,markdown,fr,1ab72a5faa1ae8cd,"**Lecture — portée exacte de l'invariance.** L'écart d'**état** est nul partout, y compris sur les marches : l'invariance d'ordre 0 est bien une propriété du **code**, pas de la trajectoire. L'écart de **résidu**, lui, vaut exactement zéro sur les trois trajectoires clairsemées — les deux régimes du banc et la marche sur les permutations de 12, à longueur égale — et cesse de l'être dès que l'alphabet est saturé et que chaque état est quitté plusieurs fois : `+7,8·10⁻²` bit à longueur égale, `+4,29·10⁻¹` bit sur 500 pas.
 
 Ce que la section précédente démontre est donc exact pour le coût d'**état** ; l'égalité du **résidu** est une observation sur ces trajectoires-là. Le marcheur symétrique la réfute sans sortir de la famille des codes adaptatifs à alphabet fixe — et c'est ce que le §6 affirmait à tort en généralisant.",,,,,,,,1ab72a5faa1ae8cd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,32455a7e,markdown,fr,db0a59495654cf75,## 7. Régime B — l'entraîné,,,,,,,,db0a59495654cf75,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,aedfadb9,code,fr,1aae0c8a6e0af3f7,"resB = analyse(""B"", B)",,,,,,,,1aae0c8a6e0af3f7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,148e36f0,markdown,fr,9322e404a3e03e79,"**Lecture.** Ici l'asymétrie réelle/inversée s'effondre à `−0,08 %`, pour un plancher de bruit de `≈ 38 %` : le total ne dit plus **rien** de la direction. Le résidu reste étalé (`0,502` contre `0,499`).
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,32455a7e,markdown,fr,db0a59495654cf75,## 7. Régime B — l'entraîné,,,,,,,,db0a59495654cf75,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,aedfadb9,code,fr,1aae0c8a6e0af3f7,"resB = analyse(""B"", B)",,,,,,,,1aae0c8a6e0af3f7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,148e36f0,markdown,fr,9322e404a3e03e79,"**Lecture.** Ici l'asymétrie réelle/inversée s'effondre à `−0,08 %`, pour un plancher de bruit de `≈ 38 %` : le total ne dit plus **rien** de la direction. Le résidu reste étalé (`0,502` contre `0,499`).
 
 Et pourtant le système est franchement hors d'équilibre : `sigma ≈ 4,5` bits et `db_error ≈ 0,44` pour la trajectoire réelle, contre `8·10⁻¹⁵` et `2,6·10⁻⁸` pour le jumeau réversibilisé. La flèche existe donc bien — elle n'est simplement pas là où C2 la cherchait. Le seul nombre qui la trahit est le **ratio d'excès** `L(réelle) / L(jumeau)`, qui vaut `≈ 1,7` : la trajectoire réelle coûte près du double de la trajectoire la plus proche qui n'a aucune flèche. Ce surcoût est la part de description qu'aucune donnée détaillé-équilibrée ne peut expliquer.",,,,,,,,9322e404a3e03e79,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,e672be57,markdown,fr,c187b5037d800c3a,"## 8. Les verdicts, calculés à partir des seuils scellés
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,e672be57,markdown,fr,c187b5037d800c3a,"## 8. Les verdicts, calculés à partir des seuils scellés
 
 Les constantes ci-dessous sont celles du pré-enregistrement ; elles ne sont pas modifiées après lecture des nombres. Le verdict de C2 est ensuite dérivé mécaniquement de la table du §6 du document scellé.",,,,,,,,c187b5037d800c3a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,3ee79052,code,fr,da795a8d9819198e,"# Seuils scelles (pre-enregistrement §5) : aucun n'est recalibre apres la mesure.
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,3ee79052,code,fr,da795a8d9819198e,"# Seuils scelles (pre-enregistrement §5) : aucun n'est recalibre apres la mesure.
 MARGE, FACTEUR_BRUIT = 0.10, 2.0  # H1 : asymetrie d'au moins 10 % ET 2 fois le plancher de bruit
 H2_HAUT, H2_BAS, H2_PLAT = 0.60, 0.40, 0.10  # H2 : concentration du residu dans la premiere moitie
 EXCES, SIGMA_MIN, DB_MIN, EPS = 1.30, 0.5, 0.05, 1e-6  # H3 : exces, temoins, seuil d'equilibre detaille
@@ -50083,7 +50083,7 @@ else:
 
 print()
 print(""Verdict C2 (#30657) :"", c2)",,,,,,,,da795a8d9819198e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,6bf7429d,markdown,fr,195e6ea8e0483d7a,"| Hypothèse | Mesure décisive | Verdict |
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,6bf7429d,markdown,fr,195e6ea8e0483d7a,"| Hypothèse | Mesure décisive | Verdict |
 |---|---|---|
 | **H1** — le sens naturel compresse mieux (régime A) | asymétrie `−4,4 %`, de signe contraire et sous le plancher `7,5 %` | **réfutée** |
 | **H1′** — idem en régime entraîné | asymétrie `−0,08 %`, plancher `38 %` | **réfutée** |
@@ -50093,10 +50093,10 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,6bf7
 **Verdict porté sur C2 : partiellement réfutée.** Les deux grandeurs que l'issue nomme — MDL de l'état et MDL du résidu — ne portent pas la flèche du temps : **sur ces deux trajectoires**, leur total est invariant par renversement et leur profil est plat. L'invariance d'**ordre 0** est une propriété du code ; celle du **résidu** est une observation sur des trajectoires clairsemées, et la mesure ajoutée au §6 en borne la portée. Une grandeur MDL en porte une, mesurée au même endroit : l'**excès** de la trajectoire réelle sur son jumeau réversibilisé, corroboré indépendamment par `sigma` et `db_error`. C'est exactement ce que Ruffini énonçait : l'asymétrie passé/futur « is certainly not a property of the data itself » — elle est dans la dynamique qui a produit la donnée, et il faut donc un **jumeau** pour la mesurer.
 
 Ce verdict est aussi une leçon de méthode : une hypothèse réfutée par un **théorème** vaut mieux qu'une hypothèse réfutée par du bruit, parce qu'elle dit *pourquoi* le protocole ne pouvait pas marcher. Encore faut-il que le théorème couvre ce qu'on lui fait dire : ici il couvre le coût d'état, et l'égalité du résidu est mesurée — exactement nulle sur ces trajectoires, fausse dès que l'alphabet est saturé.",,,,,,,,195e6ea8e0483d7a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,00f5eafc,markdown,fr,13496619880bc244,"## 9. Voir le profil
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,00f5eafc,markdown,fr,13496619880bc244,"## 9. Voir le profil
 
 Le total est aveugle à la direction ; une figure rend visible ce que les nombres disent : deux courbes de résidu cumulé qui montent au même rythme, sans qu'aucune ne prenne l'avantage.",,,,,,,,13496619880bc244,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,ce55fd20,code,fr,0708e930c01cb4fb,"fig, axes = plt.subplots(1, 2, figsize=(11, 3.6))
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,ce55fd20,code,fr,0708e930c01cb4fb,"fig, axes = plt.subplots(1, 2, figsize=(11, 3.6))
 for ax, (nom, traj) in zip(axes, ((""A — transitoire"", A), (""B — entraîné"", B))):
     alpha = sorted(set(traj))
     _, r = prefix_costs(traj, alpha)
@@ -50120,11 +50120,11 @@ for nom, traj in ((""A"", A), (""B"", B)):
     _, rr = prefix_costs(list(reversed(traj)), alpha)
     print(f""regime {nom} : residu final reel {sum(r):.1f} | inverse {sum(rr):.1f}"")
     print(f""          les deux courbes se rejoignent au pas {len(traj) - 1}"")",,,,,,,,0708e930c01cb4fb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,a43cb170,markdown,fr,93da2c35ecc6e8c8,"Les deux courbes se rejoignent exactement au dernier pas, dans les deux régimes — l'image du théorème du §6. Ce qui ne se voit pas sur cette figure est précisément ce qui porte la flèche : l'écart entre la trajectoire réelle et son jumeau, mesuré au §7.",,,,,,,,93da2c35ecc6e8c8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,b860266f,markdown,fr,2db949ed326e36f1,"## Exercices
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,a43cb170,markdown,fr,93da2c35ecc6e8c8,"Les deux courbes se rejoignent exactement au dernier pas, dans les deux régimes — l'image du théorème du §6. Ce qui ne se voit pas sur cette figure est précisément ce qui porte la flèche : l'écart entre la trajectoire réelle et son jumeau, mesuré au §7.",,,,,,,,93da2c35ecc6e8c8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,b860266f,markdown,fr,2db949ed326e36f1,"## Exercices
 
 Les trois exercices suivants prolongent la mesure ; ils se font avec les organes déjà importés.",,,,,,,,2db949ed326e36f1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,be45ea77,code,fr,2c3a1b1bb6dd9c55,"# Exercice 1 -- la taille change-t-elle le verdict ?
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,be45ea77,code,fr,2c3a1b1bb6dd9c55,"# Exercice 1 -- la taille change-t-elle le verdict ?
 # Refaites la mesure du regime A avec N2 = 8 cellules (meme graine 4242), et
 # comparez l'asymetrie reelle/inversee a celle de N = 12.
 # Question : le signe de l'asymetrie est-il stable, et le plancher de bruit
@@ -50135,8 +50135,8 @@ asym_N2 = None      # TODO etudiant : valeur mesuree
 plancher_N2 = None  # TODO etudiant : valeur mesuree
 print(""Exercice a completer"")
 print(asym_N2, plancher_N2)",,,,,,,,2c3a1b1bb6dd9c55,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,03580028,markdown,fr,eda9a18070df616b,"**Indice 1.** Le plus court est de rendre `build_regime` paramétrable en `n`, puis de réutiliser `analyse` telle quelle. Attendez-vous à ce que le plancher de bruit **augmente** quand la trajectoire raccourcit : moins de pas, moins de configurations visitées, donc plus de variabilité d'un tirage du jumeau à l'autre.",,,,,,,,eda9a18070df616b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,e8bb0bbf,code,fr,9f858bf5b6dcc3a7,"# Exercice 2 -- une perturbation plus forte
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,03580028,markdown,fr,eda9a18070df616b,"**Indice 1.** Le plus court est de rendre `build_regime` paramétrable en `n`, puis de réutiliser `analyse` telle quelle. Attendez-vous à ce que le plancher de bruit **augmente** quand la trajectoire raccourcit : moins de pas, moins de configurations visitées, donc plus de variabilité d'un tirage du jumeau à l'autre.",,,,,,,,eda9a18070df616b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,e8bb0bbf,code,fr,9f858bf5b6dcc3a7,"# Exercice 2 -- une perturbation plus forte
 # En regime B, portez la perturbation de 2 a 6 echanges par cycle (40 cycles
 # de 40 pas, graine 4242). Mesurez sigma, db_error et le ratio d'exces.
 # Question : une dynamique plus violemment relancee produit-elle une flèche
@@ -50146,8 +50146,8 @@ sigma_fort = None       # TODO etudiant
 ratio_fort = None       # TODO etudiant
 print(""Exercice a completer"")
 print(sigma_fort, ratio_fort)",,,,,,,,9f858bf5b6dcc3a7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,32df2855,markdown,fr,92af753784e7c4ba,"**Indice 2.** `perturb(n_swaps=6)` suffit ; le reste de la chaîne ne change pas. Regardez aussi le jumeau : `sigma_jumeau` et `db_jumeau` doivent rester à `10⁻⁸` ou moins, quelle que soit la force de la perturbation — c'est le contrôle qui garantit que l'effet mesuré vient bien de la dynamique réelle et non du code.",,,,,,,,92af753784e7c4ba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,30d9f3fc,code,fr,35abf03e5f319215,"# Exercice 3 -- un systeme sans flèche
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,32df2855,markdown,fr,92af753784e7c4ba,"**Indice 2.** `perturb(n_swaps=6)` suffit ; le reste de la chaîne ne change pas. Regardez aussi le jumeau : `sigma_jumeau` et `db_jumeau` doivent rester à `10⁻⁸` ou moins, quelle que soit la force de la perturbation — c'est le contrôle qui garantit que l'effet mesuré vient bien de la dynamique réelle et non du code.",,,,,,,,92af753784e7c4ba,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,30d9f3fc,code,fr,35abf03e5f319215,"# Exercice 3 -- un systeme sans flèche
 # Construisez une chaine de Markov SYMETRIQUE sur quelques configurations
 # (par exemple un marcheur aleatoire sur les permutations de 4 valeurs, ou un
 # echantillonneur de Metropolis a cible uniforme), echantillonnez-en une
@@ -50158,8 +50158,8 @@ sigma_sym = None  # TODO etudiant
 ratio_sym = None  # TODO etudiant
 print(""Exercice a completer"")
 print(sigma_sym, ratio_sym)",,,,,,,,35abf03e5f319215,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,4b181c83,markdown,fr,0e7d9b76ba10d5d2,"**Indice 3.** Un marcheur aléatoire sur les permutations a une matrice de transition symétrique : `reversibilize` ne la change pas, donc le jumeau est la trajectoire elle-même et le ratio d'excès doit tomber à `≈ 1`. C'est le témoin négatif du banc : sans lui, un ratio d'excès de `1,7` ne prouverait rien.",,,,,,,,0e7d9b76ba10d5d2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,e7a5eab6,markdown,fr,8a2b32a01bed76fc,"## Références et suite
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,4b181c83,markdown,fr,0e7d9b76ba10d5d2,"**Indice 3.** Un marcheur aléatoire sur les permutations a une matrice de transition symétrique : `reversibilize` ne la change pas, donc le jumeau est la trajectoire elle-même et le ratio d'excès doit tomber à `≈ 1`. C'est le témoin négatif du banc : sans lui, un ratio d'excès de `1,7` ne prouverait rien.",,,,,,,,0e7d9b76ba10d5d2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,e7a5eab6,markdown,fr,8a2b32a01bed76fc,"## Références et suite
 
 - **Source primaire** : Giulio Ruffini, *Information, complexity, brains and reality (Kolmogorov Manifesto)*, Starlab Technical Note TN00054, 2007, [arXiv:0704.1147](https://arxiv.org/abs/0704.1147), §4.4 (la flèche du temps) et §4.7 (`E = L − M`). Copie archivée citée au §1.
 - **Pré-enregistrement** : `docs/ict/ruffini-c2-fleche-du-temps-compression-pre-enregistrement.md` — seuils, instance, plancher de bruit et règle de verdict, commités avant ce carnet.
@@ -115818,7 +115818,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42-InoculationBifurcation-Pilot-C
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36i-FLens-TroisSpectres-Python.ipynb,c6936ce6,markdown,fr,2ca3776a870563cf,"Les deux panneaux de la figure disent la même chose autrement : à gauche, des courbes qui se déplacent avec `m` sans reproduire l'ordre des dimensions de boîtes, signe que le plongement domine le signal ; à droite, des points sans alignement, signe qu'il n'y a pas de relation fonctionnelle entre les deux nombres.
 
 **Ce que cela ne dit pas.** Cela ne dit pas que l'instrument de PT-15b est faux. Sur son terrain — des représentations de grande dimension, où le spectre est dense et où la loi de puissance est **observée** et non supposée, avec un diagnostic explicite de Clauset-Shalizi-Newman (alpha de Hill, distance KS, rapport de vraisemblance puissance contre exponentielle, par l'organe `ict.scale_free`) — il mesure quelque chose de réel. Cela dit que son résultat **ne se transporte pas** sur un objet de dimension 2 par un plongement arbitraire. Le pont entre les deux axes doit donc être énoncé comme ce qu'il est : une analogie de forme, avec un domaine de validité à vérifier côté par côté, et non une identité de grandeur.",,,,,,,,2ca3776a870563cf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,3d0e461f,markdown,fr,4053541223410427,"## La question prédictive
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,3d0e461f,markdown,fr,4053541223410427,"## La question prédictive
 
 La flèche se lit ici comme une asymétrie de **description** entre passé et futur. La question prédictive la prolonge : si le modèle court du passé est le bon, à quelle cote annonce-t-il le prochain état, et un modèle plus long que lui ferait-il mieux ? Le carnet [Compression-06c — Le prior universel, calculé](../../SciencesCalcul/Informatique/Compression/Compression-06c-Prior-Universel-Melange-Bayesien-Python.ipynb) calcule ce pas sur une classe finie de modèles — prior `2^-longueur`, mélange bayésien, expectimax.",,,,,,,,4053541223410427,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,1049f36e,code,fr,0be266705e8a636a,"// Témoins de fragilité : même masse (2 gliders, 10 cases), seul l'offset varie.
