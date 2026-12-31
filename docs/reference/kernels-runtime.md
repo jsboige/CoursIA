@@ -896,7 +896,7 @@ La section 8 du carnet `GenAI/Audio/02-Advanced/Audio-02-12-Conversion-Voix-Chan
 | Env conda | `diffsinger`, Python **3.10**, dans WSL (Ubuntu) — `conda create -n diffsinger --clone rvc` puis pip (voir ligne Construction) |
 | Construction | `pip install pycwt PyWavelets PyYAML resampy pretty-midi miditoolkit pyloudnorm praat-parselmouth "scikit-image<0.22" jieba webrtcvad g2pM pypinyin munch h5py lightning einops tqdm pandas matplotlib soundfile`, puis `pip install --no-deps numpy==1.23.5 scipy==1.11.4` |
 | Code amont | `~/DiffSinger2` (clone de `openvpi/DiffSinger`, branche `master`, commit `d32e41d701aef199e885ac8077f8449a07e0393f`, licence MIT) ; entrée `inference/svs/ds_e2e.py`, config `usr/configs/midi/e2e/opencpop/ds100_adj_rel.yaml` |
-| Poids | 6 fichiers de l'espace Hugging Face `Silentlin/DiffSinger` (modèle acoustique `0228_opencpop_ds100_rel`, estimateur de hauteur `0102_xiaoma_pe`, vocodeur `0109_hifigan_bigpopcs_hop128`, et leurs `config.yaml`), 239 Mo au total, téléchargés à la première exécution et contrôlés par sha256 par la cellule |
+| Poids | Ceux de l'espace Hugging Face `Silentlin/DiffSinger` : modèle acoustique `0228_opencpop_ds100_rel`, estimateur de hauteur `0102_xiaoma_pe`, vocodeur `0109_hifigan_bigpopcs_hop128`, chacun avec son `config.yaml` ; 239 Mo au total, téléchargés à la première exécution et contrôlés par sha256 par la cellule |
 | Stack mesurée (2026-12-31, po-2027) | Python 3.10.21 · torch 2.4.1+cpu · numpy 1.23.5 · scipy 1.11.4 · lightning 2.6.6 · librosa 0.11.0 · soundfile 0.14.0 |
 | Usage | Exécution de la section 8 du carnet 02-12 sur **CPU** — pas de GPU requis ; le carnet reste sous le kernelspec `rvc-wsl` et pilote cet env par sous-processus |
 
