@@ -86,6 +86,8 @@ La décomposition intégrée (ΦID) étudie ensuite comment l'information prése
 
 La section 11 du même carnet définit la **couverture de Markov**, la frontière qui sépare une région interne du reste : une fois ses états connus, l'intérieur n'apprend plus rien sur l'extérieur, soit $I(\mu;\eta\mid b)=0$ (Ramstead et al., 2023). Le carnet mesure cette quantité sur un modèle exact à cinq états. Un lien direct de l'extérieur vers l'intérieur, ajouté en contre-témoin, la rend positive.
 
+Le carnet [Information entre régions — accrétion C# from scratch](Neurones-04b-Information-entre-Regions-From-Scratch-CSharp.ipynb) (Neurones-04b, Master, probabilités discrètes) réécrit en C# les mesures de la bibliothèque `dit`, qui n'existe qu'en Python : la décomposition partielle et la décomposition intégrée y sont réimplémentées avec la seule bibliothèque standard, et le carnet en retrouve les valeurs.
+
 ### Décoder un enregistrement réel
 
 Neurones-10 part d'une seconde de magnétoencéphalographie réelle (OpenNeuro ds000117, un participant) et demande si la personne regardait un visage célèbre ou une image brouillée. Une sonde linéaire est testée sur une acquisition entière tenue à l'écart. Le signal brut atteint 0,81. Les jetons d'Universal Brain Model, poids figés, donnent 0,70, comme ceux du même réseau aux poids tirés au hasard. Moyenner tous les jetons efface tout. Le réseau au hasard et les étiquettes mélangées séparent « mieux que le hasard » de « grâce à l'entraînement ».

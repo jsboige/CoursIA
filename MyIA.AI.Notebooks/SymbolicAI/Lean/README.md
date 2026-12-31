@@ -2,9 +2,9 @@
 
 <!-- CATALOG-STATUS
 series: SymbolicAI-Lean
-pedagogical_count: 126
-breakdown: Lean=126
-maturity: BETA=117, ALPHA=5, DRAFT=4
+pedagogical_count: 75
+breakdown: Lean=75
+maturity: BETA=68, ALPHA=5, DRAFT=2
 -->
 
 [← SemanticWeb](../SemanticWeb/README.md) | [↑ SymbolicAI](../README.md) | [Planners →](../Planners/README.md)
@@ -203,13 +203,13 @@ Tous les notebooks incluent une **barre de navigation** en haut et en bas permet
 
 | # | Notebook | Contenu | Durée |
 |---|----------|---------|-------|
-| 18 | [Search-03e-AStar-Optimality-Lean-Python](../../Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb) | Optimalité de A* sous heuristique admissible : graphe pondéré ℝ≥0 et coût additif `pathCost`, prédicats `Admissible`/`Consistent`, théorème phare `admissible_le_suffix_cost` (borne en f), téléscopage `consistent_implies_path_bound` + monotonie de f - companion `search_lean` (lake `Search/`, 0 sorry, registre #3801 prong B) | 35 min |
+| 18 | [Search-03e-AStar-Optimality-Lean-Python](../../Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb) | Optimalité de A* sous heuristique admissible : graphe pondéré ℝ≥0 et coût additif `pathCost`, prédicats `Admissible`/`Consistent`, théorème phare `admissible_le_suffix_cost` (borne en f), téléscopage `consistent_implies_path_bound` + monotonie de f - companion `search_lean` (lake `Search/`, 0 sorry, registre #3801 prong B) | 35 min |
 
 ### Partie 7 : Digestions de résultats profonds et companions (Sendov, Tao, PFR, MIMO, Galois, ERC-20, calibration, décision, Hopf S⁶, Hecke, groupes formels, Euler et Navier–Stokes, Geometry)
 
 | # | Notebook | Contenu | Durée |
 |---|----------|---------|-------|
-| 20 | [Lean-20-Capstone-Digestions-Tao-Python](Lean-20-Capstone-Digestions-Tao-Python.ipynb) · [jumeau C#](Lean-20-Capstone-Digestions-Tao-CSharp.ipynb) | **Capstone (escalier)** vers la sous-série [ANALYSE](../../SciencesCalcul/Mathematiques/Analyse/README.md), qui digère le travail formel de T. Tao : les gestes de la digestion (lire, raconter, extraire, admettre), la table de routage des quatre carnets et de leurs lacs (`teorth/sendov`, `teorth/analysis`, `teorth/pfr`), la marche montée à la main (règle de chaîne et distance de Ruzsa sur F₂³, le signal « compression ⇒ structure » de PFR), et la surface de la sous-série mesurée plutôt que déclarée — kernel `python3`, 3 exercices | 25 min |
+| 20 | [Lean-20-Capstone-Digestions-Tao-Python](Lean-20-Capstone-Digestions-Tao-Python.ipynb) · [jumeau C#](Lean-20-Capstone-Digestions-Tao-CSharp.ipynb) · [jumeau Rust](Lean-20-Capstone-Digestions-Tao-Rust.ipynb) | **Capstone (escalier)** vers la sous-série [ANALYSE](../../SciencesCalcul/Mathematiques/Analyse/README.md), qui digère le travail formel de T. Tao : les gestes de la digestion (lire, raconter, extraire, admettre), la table de routage des quatre carnets et de leurs lacs (`teorth/sendov`, `teorth/analysis`, `teorth/pfr`), la marche montée à la main (règle de chaîne et distance de Ruzsa sur F₂³, le signal « compression ⇒ structure » de PFR), et la surface de la sous-série mesurée plutôt que déclarée — kernel `python3`, 3 exercices | 25 min |
 | ANALYSE-01 | [ANALYSE-01-Sendov-Lean-Python](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-01-Sendov-Lean-Python.ipynb) | Ouverture de la sous-série [ANALYSE](../../SciencesCalcul/Mathematiques/Analyse/README.md) (dossier `Analyse/`) — la conjecture de Sendov (preuve L. Mazur 2026, digestion et formalisation T. Tao) : pour un polynôme dont tous les zéros sont dans le disque unité, chaque zéro a un point critique à distance ≤ 1 — énoncé, illustrations numériques des cas, contexte de la preuve | 45 min |
 | ANALYSE-02 | [ANALYSE-02-Tao-Lean-Python](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-02-Tao-Lean-Python.ipynb) | Le manuel *Analysis I* de T. Tao en lac Lean 4 (`teorth/analysis`) : architecture du lac, philosophie d'auto-contenance vs Mathlib, cinq lemmes emblématiques parmi 44k LOC, méta-récit single-agent vs cluster distribué | 40 min |
 | ANALYSE-03 | [ANALYSE-03-PFR-Lean](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-03-PFR-Lean.ipynb) | La conjecture PFR (polynomial Freiman–Ruzsa, ZMod 2) : méthode entropique de la preuve `teorth/pfr` — énoncé combinatoire, illustrations cosets dans F₂³, `#check` réels et axiomes du lac compilé | 45 min |
@@ -250,7 +250,7 @@ Tous les notebooks incluent une **barre de navigation** en haut et en bas permet
 | 46 | [Lean-46-Conjecture-De-Vaught-Python](Lean-46-Conjecture-De-Vaught-Python.ipynb) · [jumeau Rust](Lean-46-Conjecture-De-Vaught-Rust.ipynb) | La conjecture de Vaught (1961) et ses deux formulations — ensemble parfait contre cardinal, distinguées avant tout résultat : le contre-exemple de la chaîne AFK (`L_{ω₁,ω}`) et son transfert au premier ordre par la note Hexagon, la phrase du README de MatthewHT sur l'absence d'hypothèse sur le continu, le théorème de Morley (exactement ℵ₁ modèles pour tout contre-exemple) et son rôle, le statut de chaque maillon (préprint, dépôts Lean, note, page OLP qualifiée d'annuaire) et les limites déclarées par les dépôts (Comparator, licences) — kernel `python3`, exécuté sans erreur, 3 exercices | 45 min |
 | 47 | [Lean-47-Ultrafiltres-Tao-Sheydvasser-Python](Lean-47-Ultrafiltres-Tao-Sheydvasser-Python.ipynb) · [jumeau Rust](Lean-47-Ultrafiltres-Tao-Sheydvasser-Rust.ipynb) | Les ultrafiltres lus dans deux exposés archivés — le billet de T. Tao (2007) et la page de S. Sheydvasser (2026) — puis confrontés à l'API de Mathlib. Ce qui se **calcule** : les filtres d'un poset fini énumérés (12 sur les diviseurs de 60, dont 3 ultrafiltres, tous principaux), l'emboîtement des filtres `2^n Z` de la topologie 2-adique, la chaîne des extensions du filtre cofini sur des ensembles périodiques (ce que chaque filtre décide, ce qu'il laisse indécis), la suite alternée et ses `q`-limites, la dictature sur un électoral de trois votants ; ce qui se **lit** dans les sources : les quatre lois de la p-limite et l'invariance par translation que Tao abandonne, le prolongement non constructif de tout filtre en un ultrafiltre et ce que ZF laisse ouvert, les noms réels de Mathlib (`Ultrafilter.exists_le`, `Ultrafilter.of`, `Filter.cofinite`, théorème de Łoś), la faisabilité d'un carnet compagnon et la cartographie du dépôt ; kernel `python3`, exécuté sans erreur, 3 exercices | 90 min |
 | 48 | [Lean-48-MORPH-Compilateur-De-Proofs-Lean-Python](Lean-48-MORPH-Compilateur-De-Proofs-Lean-Python.ipynb) | MORPH lu de bout en bout : compilation d'un proof-sketch, vérification par le noyau Lean, décompilation déterministe et aller-retour ; un contre-exemple à l'inférence et des benchmarks recalculés depuis les lignes brutes, avec conclusions limitées par la taille de l'échantillon — kernel `python3`, exécution complète sans erreur, 3 exercices | 60 min |
-| 49 | [Lean-49-Compacite-Premier-Ordre-Python](Lean-49-Compacite-Premier-Ordre-Python.ipynb) | Compacité du premier ordre (Sheydvasser 2026) : coloration de graphes et `T > n`, puis trois théorèmes prouvés dans le lake `compactness_lean` (ensembles finis satisfiables, pas de modèle fini pour toutes les bornes, modèle infini) avec audit d'axiomes — kernel `python3`, exécution complète sans erreur, 3 exercices | 45 min |
+| 49 | [VERIF-09-Compacite-Premier-Ordre-Python](../../SciencesCalcul/Informatique/Verification/VERIF-09-Compacite-Premier-Ordre-Python.ipynb) | Compacité du premier ordre (Sheydvasser 2026) : coloration de graphes et `T > n`, puis trois théorèmes prouvés dans le lake `compactness_lean` (désormais sous `Verification/`, avec le carnet) (ensembles finis satisfiables, pas de modèle fini pour toutes les bornes, modèle infini) avec audit d'axiomes — kernel `python3`, exécution complète sans erreur, 3 exercices | 45 min |
 
 La sous-série **[Riemann 200](../../SciencesCalcul/Mathematiques/Riemann200/README.md)** (bicentenaire de Bernhard Riemann) s'ouvre par cette marche, sans escalier dédié pour l'instant : chaque texte fondateur y devient une **distillation calculée** — l'énoncé mesuré dans une sortie, démontrable en Lean quand Mathlib le permet, exerçable. Le versant preuves vit dans le lake compagnon [`riemann200_lean/`](../../SciencesCalcul/Mathematiques/Riemann200/riemann200_lean/) — le pôle en s = 1 et la divergence des inverses des premiers dans [`Memoire1859.lean`](../../SciencesCalcul/Mathematiques/Riemann200/riemann200_lean/Riemann200/Memoire1859.lean), la forme ε du liminf dans [`LiminfForme.lean`](../../SciencesCalcul/Mathematiques/Riemann200/riemann200_lean/Riemann200/LiminfForme.lean) — même maison que [`serre100_lean/`](../../SciencesCalcul/Mathematiques/Serre100/serre100_lean/). Le carnet capstone citant la sous-série depuis la racine reste à poser.
 
@@ -272,7 +272,7 @@ La sous-série **[Riemann 200](../../SciencesCalcul/Mathematiques/Riemann200/REA
 
 | Numéro manquant | Ce qui est arrivé au carnet | Où il est aujourd'hui |
 |---|---|---|
-| n° 18 | parti dans la série Search, puis descendu dans la sous-série Analyse | [Search-03e-AStar-Optimality-Lean-Python](../../Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb) ; [ANALYSE-01-Sendov-Lean-Python](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-01-Sendov-Lean-Python.ipynb) |
+| n° 18 | parti dans la série Search, puis descendu dans la sous-série Analyse | [Search-03e-AStar-Optimality-Lean-Python](../../Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb) ; [ANALYSE-01-Sendov-Lean-Python](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-01-Sendov-Lean-Python.ipynb) |
 | n° 22 | descendu dans les sous-séries MIMO et Galois | [MIMO-02-Detection-Flips-Lean-Python](../../SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb) ; [GALOIS-03-Probleme-Inverse-M23-Python](../../SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb) |
 | n° 23 | descendu dans la sous-série Galois (devenu 22), puis dans la sous-série Verif | [VERIF-02-ERC20-Invariant-Lean-Python](../../SciencesCalcul/Informatique/Verification/VERIF-02-ERC20-Invariant-Lean-Python.ipynb), ligne 23 du fil de lecture |
 | n° 24 | descendu dans la sous-série Verif | [VERIF-04-Calibration-Lean](../../SciencesCalcul/Informatique/Verification/VERIF-04-Calibration-Lean.ipynb), ligne 24 du fil de lecture |
@@ -392,7 +392,7 @@ La table de réallocation de la série — pour chaque carnet : chemin actuel, d
 | 19b | [Lean-19b-Borne-Chernoff-Python](Lean-19b-Borne-Chernoff-Python.ipynb) | 7 | 3 | **NOUVEAU** (kernel `python3`) |
 | 19c | [Lean-19c-Borne-Bernstein-Python](Lean-19c-Borne-Bernstein-Python.ipynb) | 6 | 0 | **NOUVEAU** (kernel `python3`) |
 | 19d | [Lean-19d-Inference-Bayesian-Beta-Binomial-Python](Lean-19d-Inference-Bayesian-Beta-Binomial-Python.ipynb) | 8 | 0 | **NOUVEAU** (kernel `python3`) |
-| 18 | [Search-03e-AStar-Optimality-Lean-Python](../../Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb) | 11 | 0 | **NOUVEAU** |
+| 18 | [Search-03e-AStar-Optimality-Lean-Python](../../Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb) | 11 | 0 | **NOUVEAU** |
 | 20 | [Lean-20-Capstone-Digestions-Tao-Python](Lean-20-Capstone-Digestions-Tao-Python.ipynb) | 5 | 3 | **NOUVEAU** |
 | ANALYSE-01 | [ANALYSE-01-Sendov-Lean-Python](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-01-Sendov-Lean-Python.ipynb) | 10 | 0 | **NOUVEAU** (kernel `python3`) |
 | ANALYSE-02 | [ANALYSE-02-Tao-Lean-Python](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-02-Tao-Lean-Python.ipynb) | 9 | 0 | **NOUVEAU** (kernel `python3`) |
@@ -431,7 +431,7 @@ La table de réallocation de la série — pour chaque carnet : chemin actuel, d
 | 46 | [Lean-46-Conjecture-De-Vaught-Python](Lean-46-Conjecture-De-Vaught-Python.ipynb) | 7 | 3 | **NOUVEAU** (kernel `python3`) |
 | 47 | [Lean-47-Ultrafiltres-Tao-Sheydvasser-Python](Lean-47-Ultrafiltres-Tao-Sheydvasser-Python.ipynb) | 9 | 3 | **NOUVEAU** (kernel `python3`) |
 | 48 | [Lean-48-MORPH-Compilateur-De-Proofs-Lean-Python](Lean-48-MORPH-Compilateur-De-Proofs-Lean-Python.ipynb) | 13 | 3 | **NOUVEAU** (kernel `python3`) |
-| 49 | [Lean-49-Compacite-Premier-Ordre-Python](Lean-49-Compacite-Premier-Ordre-Python.ipynb) | 10 | 3 | **NOUVEAU** (kernel `python3`, lake `compactness_lean`) |
+| 49 | [VERIF-09-Compacite-Premier-Ordre-Python](../../SciencesCalcul/Informatique/Verification/VERIF-09-Compacite-Premier-Ordre-Python.ipynb) | 10 | 3 | **NOUVEAU** (kernel `python3`, lake `compactness_lean`, carnet et lac descendus sous `Verification/`) |
 | LINEAR-01 | [LINEAR-01-Espaces-Vectoriels-Lean](../../SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb) | 10 | 0 | **NOUVEAU** (kernel `lean4-wsl-linear`, lake `linear_lean`) |
 | LINEAR-02 | [LINEAR-02-Applications-Lineaires-Lean](../../SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb) | 9 | 0 | **NOUVEAU** (kernel `lean4-wsl-linear`, lake `linear_lean`) |
 
@@ -659,7 +659,6 @@ Lean/
 ├── Lean-46-Conjecture-De-Vaught-Python.ipynb # Python kernel - conjecture de Vaught : ensemble parfait contre cardinal, contre-exemple AFK (L_{ω₁,ω}) et transfert au premier ordre (Hexagon), théorème de Morley, statut de chaque maillon
 ├── Lean-47-Ultrafiltres-Tao-Sheydvasser-Python.ipynb # Python kernel - ultrafiltres : filtres d'un poset fini énumérés, topologie 2-adique, chaîne des extensions du filtre cofini, p-limite de Tao (2007) et dictature du vote, boîte noire et limites de ZF (Sheydvasser 2026), API Mathlib lue, faisabilité d'un carnet compagnon
 ├── Lean-48-MORPH-Compilateur-De-Proofs-Lean-Python.ipynb # Python kernel - MORPH : compilation d'un proof-sketch, vérification par le noyau Lean, décompilation déterministe, contre-exemple et lecture prudente de benchmarks recalculés
-├── Lean-49-Compacite-Premier-Ordre-Python.ipynb # Python kernel - compacité du premier ordre : coloration de graphes, T > n, trois théorèmes prouvés dans le lake compactness_lean avec audit d'axiomes
 ├── _run_lean_snippet.sh            # Helper WSL : run Lean snippet avec cache Mathlib
 ├── lean_runner.py                  # Module Python multi-backend
 ├── README.md
@@ -805,6 +804,8 @@ Les notebooks GameTheory side tracks (16b-16f) formalisent en Lean 4 des résult
 | Gale-Shapley (stable marriage) | `game_theory_lean/StableMarriage/GaleShapley.lean` | (pas de notebook dédié) | 0 sorry. `gale_shapley_stable`, `gale_shapley_man_optimal` (via `exists_isManOptimal`, `Lattice.lean`) et `gale_shapley_woman_pessimal` prouvés. |
 
 Le notebook Lean-5 (tactiques) et Lean-6 (Mathlib) sont des prérequis directs pour les side tracks Lean de GameTheory.
+
+Un carnet de la série voisine lit, lui, une **formalisation publiée** en Lean 4 : [GameTheory-02f — Apt et Zvesper, formalisation publiée](../../GameTheory/GameTheory-02f-Lean-Apt-Zvesper-Formalisation-Publiee-Lean.ipynb) exécute dans un kernel Lean réel le théorème 1 d'Apt et Zvesper (arXiv:1010.5595) du paquet `arxiv-1010-5595` de *formal-papers*, et montre où la formalisation s'écarte du papier — un cas limite que le papier autorise, qu'une garde prouvée nécessaire répare.
 
 ### Lean et SmartContracts
 

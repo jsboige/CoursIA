@@ -7293,7 +7293,7 @@ def test_gh_calls_pin_utf8_regression_12811(monkeypatch):
             "pageInfo": {"hasNextPage": False, "endCursor": None},
             "nodes": [{"number": 1, "title": "x " + bad_char,
                        "headRefName": "b", "body": "",
-                       "additions": 0, "deletions": 0,
+                       "additions": 0, "deletions": 0, "changedFiles": 0,
                        "files": {"totalCount": 0, "nodes": []}}],
         }}},
     }, ensure_ascii=False).encode("utf-8")
@@ -8882,6 +8882,7 @@ def _graphql_node(number, files=(), total=None, title=None, renamed=()):
         "body": "",
         "additions": 0,
         "deletions": 0,
+        "changedFiles": len(paths) if total is None else total,
         "files": {
             "totalCount": len(paths) if total is None else total,
             "nodes": paths,
@@ -9159,6 +9160,42 @@ def test_open_prs_complete_raises_on_refetch_count_mismatch(monkeypatch,
     msg = str(excinfo.value)
     assert "incomplete" in msg.lower()
     assert "99" in msg and "150" in msg
+
+
+def test_open_prs_rejects_rest_limit_despite_capped_graphql_count(
+        monkeypatch, _isolated_open_prs):
+    """#36096 : 3000 lus ne suffisent pas pour 10308 fichiers modifies."""
+    first_hundred = [f"f/{i}.py" for i in range(100)]
+    node = _graphql_node(32023, files=first_hundred, total=3000)
+    node["changedFiles"] = 10308
+    rest_payload = json.dumps([{"filename": f"f/{i}.py"} for i in range(3000)])
+
+    def fake_run(cmd, **kwargs):
+        if cmd[1:3] == ["repo", "view"]:
+            stdout = "jsboige/CoursIA"
+        elif "graphql" in cmd:
+            stdout = json.dumps(_graphql_page([node]))
+        elif "pulls" in " ".join(cmd):
+            stdout = rest_payload
+        else:
+            raise AssertionError(f"unexpected gh call: {cmd!r}")
+        return subprocess.CompletedProcess(cmd, returncode=0, stdout=stdout, stderr="")
+
+    monkeypatch.setattr(clc.subprocess, "run", fake_run)
+    with pytest.raises(clc.OpenPrsIncompleteError) as excinfo:
+        clc._gh_open_prs_complete()
+    assert "3000" in str(excinfo.value) and "10308" in str(excinfo.value)
+    assert "changedFiles" in clc._OPEN_PRS_QUERY_FIRST
+    assert "changedFiles" in clc._OPEN_PRS_QUERY_NEXT
+
+
+def test_open_prs_refuses_missing_changed_files(monkeypatch, _isolated_open_prs):
+    node = _graphql_node(7)
+    del node["changedFiles"]
+    monkeypatch.setattr(clc, "_gh_repo_name_with_owner", lambda: "jsboige/CoursIA")
+    monkeypatch.setattr(clc, "_gh_graphql", lambda q, v=None: _graphql_page([node]))
+    with pytest.raises(clc.OpenPrsIncompleteError, match="changedFiles"):
+        clc._gh_open_prs_complete()
 
 
 def test_open_prs_refetch_timeout_is_incomplete_not_traceback(

@@ -347,8 +347,25 @@ def ops_de(copie: Copie, repo: Path) -> list[Op]:
         return [op_randbelow("RandBelow(n)"), op_choice("PyChoice(R(n))")]
     if n == "GT16e":
         return [op_randbelow("g.Suivant(n)")]
+    if n == "ICT12b":
+        return [op_uniformes("g.Random()"), op_randbelow("g.RandBelow(n)"),
+                op_choice("g.Choice(R(n))")]
     if n == "ICTProxy":
         return [op_randbelow("g.RandBelow(n)")]
+    if n == "ICT35":
+        def numpy_shuffle(seed: int) -> list[int]:
+            rs, out = _np(seed), []
+            for size in TAILLES:
+                values = list(range(size))
+                rs.shuffle(values)
+                out.extend(values)
+            return out
+        return [op_randbelow("g.Below(n)"), op_shuffle(),
+                Op("numpy_mots", "var h = new PythonRandom((uint)Seed, true);" +
+                   _boucle(N_MOTS, "h.NextWord()"), mots_numpy),
+                Op("numpy_shuffle", "var h = new PythonRandom((uint)Seed, true);" +
+                   f"foreach (var n in {_arr(TAILLES)}) {{ var x = Enumerable.Range(0, n).ToArray();"
+                   " h.Shuffle(x, true); foreach (var v in x) o.Add(F(v)); }", numpy_shuffle)]
     if n == "Compression08":
         return [op_choice("g.Choice(R(n))"), op_intervalle("randint", "g.Randint(a, b)")]
     if n == "Frontieres04":
@@ -415,7 +432,7 @@ def generateur(copie: Copie, classe: str) -> str:
     """Expression C# construisant le generateur amorce par `Seed`."""
     if copie.nom == "DecPyMC06":
         return "Semer(Seed)"
-    if copie.nom in ("GenAI13c", "GT16e", "Frontieres09", "Geometry03b"):
+    if copie.nom in ("GenAI13c", "GT16e", "Frontieres09", "Geometry03b", "ICT35"):
         cast = "ulong" if copie.nom == "GenAI13c" else "uint"
         return f"new {classe}(({cast})Seed)"
     return f"new {classe}(Seed)"

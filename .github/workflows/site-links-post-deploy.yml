@@ -19,6 +19,19 @@ name: Site links post-deploy (advisory)
 # par GitHub -- il doit survivre a une panne du parc self-hosted (lecon
 # linux-runner-starvation-advisory : un observateur qui tourne sur ce qu'il
 # observe meurt avec lui).
+#
+# Le relais du verdict (#35726, critere 7)
+# ---------------------------------------
+# Un run rouge de ce workflow ne laisse de trace que dans l'onglet Actions.
+# Mesure du 2026-12-30 (40 runs lus du 29/12 20:17Z au 30/12 01:46Z) :
+# 4 runs rouges (30/12 01:33Z, 29/12 23:41Z, 29/12 23:10Z, 29/12 22:56Z),
+# et aucun suivi par issue : le verdict ne quittait pas l'onglet Actions.
+# Il est donc RELAYE vers **un seul commentaire**, sur
+# **une issue de suivi** (#35765), reecrit en place a chaque passage
+# (VERT, ECHEC ou RUN ANNULE) : un etat courant, pas un mur de commentaires.
+# L'ecriture passe par `scripts/ci/site_links_relay.py`, qui s'appuie sur
+# `guard_comment_upsert.py` (PATCH en place) et relit le corps publie
+# (longueur minimale, structure JSON, identite) -- regle gh-posting-hygiene.
 
 on:
   workflow_run:
@@ -28,10 +41,16 @@ on:
 
 permissions:
   contents: read   # checkout du script
+  issues: write    # commentaire de suivi sur l'issue de relais (#35765)
 
 concurrency:
   group: site-links-post-deploy
   cancel-in-progress: true   # un nouveau deploy remplace le check precedent
+
+env:
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  # Issue de suivi ou le verdict est relaye (commentaire unique, tenu a jour).
+  TRACKING_ISSUE: "35765"
 
 jobs:
   check:
@@ -65,8 +84,12 @@ jobs:
           python-version: '3.13'
 
       - name: Check published site links
+        # Le rapport JSON est conserve : c'est lui que le relais relit pour
+        # composer le commentaire de suivi (et lui seul -- le corps du
+        # commentaire ne sort pas des logs).
+        id: links
         run: |
-          python scripts/ci/check_site_links.py --json
+          python scripts/ci/check_site_links.py --json > "$RUNNER_TEMP/site_links.json"
 
       - name: Check the published JupyterLite lot
         # Pli 2.2 de l'Epic #27543 : le lot de carnets Python publie sous
@@ -75,10 +98,24 @@ jobs:
         # Un manifeste absent = lot non deploye : ce n'est pas un lien
         # casse, le garde le dit et sort en vert (le job de construction du
         # site, lui, a echoue -- c'est la qu'il faut regarder).
+        id: lot
         run: |
           python scripts/ci/check_jupyterlite_lot.py --json
+
+      - name: Relay the verdict to the tracking issue
+        # `always()` : le relais doit partir meme quand le garde est rouge --
+        # c'est precisement le cas qu'il faut relayer. L'issue porte un
+        # commentaire UNIQUE, reecrit en place a chaque passage.
+        if: always()
+        run: |
+          python scripts/ci/site_links_relay.py \
+            --issue "$TRACKING_ISSUE" \
+            --report "$RUNNER_TEMP/site_links.json" \
+            --links-outcome "${{ steps.links.outcome }}" \
+            --lot-outcome "${{ steps.lot.outcome }}" \
+            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
 
       - name: Summary on failure
         if: failure()
         run: |
-          echo "::error::Garde des liens du site publie en echec. Deux causes possibles (voir la sortie de l'etape precedente) : un lien interne ne resout pas (rc 1, lignes BROKEN), ou l'instrument n'a pas pu sonder (rc 2, lignes INSTRUMENT — timeout/DNS/reseau en cours de sonde, ou troncature max_links : verdict incomplet). Une erreur reseau n'est pas un lien casse. Ce garde est advisory : il ne bloque aucune PR."
+          echo "::error::Garde des liens du site publie en echec. Deux causes possibles (voir la sortie de l'etape precedente) : un lien interne ne resout pas (rc 1, lignes BROKEN), ou l'instrument n'a pas pu sonder (rc 2, lignes INSTRUMENT — timeout/DNS/reseau en cours de sonde, ou troncature max_links : verdict incomplet). Une erreur reseau n'est pas un lien casse. Le verdict est relaye sur l'issue de suivi #${TRACKING_ISSUE}. Ce garde est advisory : il ne bloque aucune PR."

@@ -78,6 +78,10 @@ GLOBAL_SCOPE_PATHS = {
 RENDER_PIPELINE_SCRIPTS = {
     "scripts/ci/quarto_sync_resources.py",
     "scripts/ci/quarto_render_timing.py",
+    # #35875 : ecrit _site/llms.txt a chaque deploy -- une modification du
+    # generateur change le site servi, donc rendu complet (et pas un scope
+    # sur la seule liste de documents rendus).
+    "scripts/ci/generate_llms_txt.py",
     "scripts/curriculum/generate_prereq_map.py",
     "scripts/curriculum/prereq_map_derive.py",
     "scripts/notebook_tools/build_jupyterlite_site.py",
