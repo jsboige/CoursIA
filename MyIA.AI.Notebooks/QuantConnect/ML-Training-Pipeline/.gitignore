@@ -16,6 +16,11 @@ scripts/results/**
 
 # Le *.csv nu de QuantConnect/.gitignore, reposé ici pour shadow/ uniquement (#34244).
 shadow/*.csv
+# Reouvertures : ici, juste apres la regle, pas dans le parent -- un
+# .gitignore plus profond bat le fichier parent quelle que soit l'ordre
+# dans le parent (#34105 lot 3, negations mortes avant ce deplacement).
+!shadow/passes.csv
+!shadow/failures.csv
 
 # Python
 __pycache__/

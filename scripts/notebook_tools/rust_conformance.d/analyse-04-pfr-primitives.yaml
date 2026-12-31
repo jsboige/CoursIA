@@ -5,7 +5,7 @@
 # MT19937 de CPython recopie pour le tirage dirichlet de la cellule 4).
 # Le cote C# n'existe pas pour cette serie (ANALYSE est Python + Rust seulement).
 - name: "ANALYSE-04 Primitives PFR"
-  family: "SymbolicAI/Lean (ANALYSE)"
+  family: "SciencesCalcul/Mathematiques/Analyse"
   python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb
   rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-04-PFR-Primitives-Rust.ipynb
   measures:
