@@ -40,7 +40,7 @@ Documentation vivante, active et liée depuis CLAUDE.md / `.claude/rules/`.
 | [reference/common-commands.md](reference/common-commands.md) | Environnement, validation notebooks, scripts CLI |
 | [reference/procedures-recurrentes.md](reference/procedures-recurrentes.md) | Workflow PR, dispatch, validation, pré-commit |
 | [reference/coursia-sante-v1-pli2.md](reference/coursia-sante-v1-pli2.md) | Origami Santé #32605, pli 2 : coût de gouvernance (3 fenêtres UTC, classification par titre, tirage déterministe, agrégats et limites) ; organe `scripts/ci/sante_v1_capture.py` |
-| [reference/architecture_mcp_roo.md](reference/architecture_mcp_roo.md) | Cycle de vie, logs et diagnostic des serveurs MCP (l'inventaire des 15 outils roo-state-manager vit en amont : [HARNESS-OVERVIEW.md](https://github.com/jsboige/roo-extensions/blob/main/docs/harness/HARNESS-OVERVIEW.md) §2) |
+| [reference/architecture_mcp_roo.md](reference/architecture_mcp_roo.md) | Démarrage, mise à jour et diagnostic des serveurs MCP (l'inventaire des 18 outils roo-state-manager vit en amont : [HARNESS-OVERVIEW.md](https://github.com/jsboige/roo-extensions/blob/main/docs/harness/HARNESS-OVERVIEW.md) §2) |
 | [reference/kernels-runtime.md](reference/kernels-runtime.md) | .NET, Python, WSL, conda envs |
 | [reference/python-kernel-census.md](reference/python-kernel-census.md) | Census des carnets Python hors canon 3.13 — prédicats explicites (A famille kernel, B langage), mesure du 2026-12-13 sur `d4e183413d` (172 carnets hors canon par runtime réel, dont 50 hors du prédicat A), tri du hors canon **par construction** (numpy 1.x, `pyphi`, 3.14, témoin, sonde) et décisions D1–D7 en forme fermée — issue [#23384](https://github.com/jsboige/CoursIA/issues/23384) |
 | [reference/series-environment.md](reference/series-environment.md) | Installation de l'environnement des séries `Search` et `SymbolicAI` (procédure + contrôle exécutable `scripts/environment/check_series_environment.py`) — issue #31231 |
@@ -459,6 +459,16 @@ Preuves visuelles attachées à un chantier : elles ne vivent pas dans `transien
 | [captures/27751/README.md](captures/27751/README.md) | Preuve **visuelle** de la correction CSS qui retire le cadre vide de 150 px des vignettes de listing sans image (#10921, PR #27751) — deux copies du même site rendu servies en HTTP (avant/après), captures navigateur de la page de listing `Search` : 56 placeholders visibles sur 56 avant, **0** après, 56 cartes et leurs titres intacts dans les deux cas |
 | [captures/31407-vignettes-sudoku/README.md](captures/31407-vignettes-sudoku/README.md) | Ce que les vignettes de carte Sudoku livrées par #31407 sont réellement : la **première figure committée** de chaque carnet, grille ou non (2 grilles sur 7, les autres des courbes et des barres) ; capture de la page de listing Quarto rendue en témoin, et explication du décalage d'index de la citation arXiv du carnet Sudoku-16 |
 | [captures/29869/README.md](captures/29869/README.md) | Quatre captures exactes des sorties committées du carnet GROTH-07b ; les figures 1 et 2 varient entre exécutions malgré un code inchangé (#29869) |
+
+## Film du dépôt (docs/film-du-depot/)
+
+Le film de l'historique du dépôt — une animation [Gource](https://gource.io/) de son historique git —, les trames qui le racontent et les mesures qu'on en tire. C'est un sujet du dépôt entier : il vivait jusqu'ici dans le README de la série Vibe-Coding (#36235). Le film lui-même vit hors dépôt ; l'outillage est dans `scripts/gource/`.
+
+| Fichier | Description |
+|---------|-------------|
+| [film-du-depot/README.md](film-du-depot/README.md) | Page d'accueil du film : où le trouver, ce qu'il montre et ce qu'il ne montre pas, les jalons de l'historique, les huit trames clés |
+| [film-du-depot/releves.md](film-du-depot/releves.md) | Relevé hebdomadaire de l'équilibre de la structuration du dépôt (#31751), le plus récent en haut : une paire de trames et une lecture en chiffres par relevé |
+| [film-du-depot/fabrication.md](film-du-depot/fabrication.md) | Binaire Gource compilé avec trois patches, tables de variantes, lectures OCR et journal du moteur, recette de la capture du journal au rendu hebdomadaire |
 
 ## Audit sémantique cross-famille (docs/audit/)
 

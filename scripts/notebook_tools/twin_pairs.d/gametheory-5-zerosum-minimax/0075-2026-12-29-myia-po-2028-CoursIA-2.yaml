@@ -1,0 +1,12 @@
+date: '2026-12-29'
+by: myia-po-2028:CoursIA-2
+python_sha: adc7cba4cbbfa468fc1c0f7b15e24fdf56e7444e
+csharp_sha: c7700e7db3075ebdbc6b0bf76077e02a41c2713d
+content_python_sha: 4b3e37c9523c7242cf7261081667e57d2b7ee93016a0c71216aed4b9d04e4c0f
+content_csharp_sha: e2aa0cd3213513a89666503d1be6663be66e9aa28fd0ae6c9d0250efe6800628
+rust_sha: 324326961c272887e553669232111e0815ffaeed
+content_rust_sha: b890abb51eb8e2455a13c81cc74332391fee587be0d47e293b1382fb736c44d1
+reason: '#30244 tranche 05 : lien du palier parent du seul jumeau C# vers GameTheory-04-NashEquilibrium-CSharp
+  (au lieu du jumeau Python) ; jumeau Python inchange, aucune cellule de code touchee,
+  parite semantique preservee, audit firsthand.'
+audit_kind: manual
