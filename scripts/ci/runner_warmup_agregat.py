@@ -64,6 +64,19 @@ class AgregatIncomplet(ValueError):
     """
 
 
+def sous_analyse(document: Any) -> Any:
+    """L'analyse de demande contenue dans un document produit par l'organe.
+
+    `scripts/ci/measure_runner_demand.py --output` ecrit un document qui
+    porte DEUX parties : `analysis` (le rendu) et `snapshot` (la collecte
+    brute). Cette fonction rend l'analyse : le document tel quel s'il ne
+    porte que l'analyse, la partie `analysis` sinon.
+    """
+    if isinstance(document, dict) and isinstance(document.get("analysis"), dict):
+        return document["analysis"]
+    return document
+
+
 def _ligne(row: dict[str, Any]) -> dict[str, Any]:
     """La ligne d'agregat d'un runner, denominateurs compris."""
     montee = row.get("queue_wait_minutes") or {}
@@ -131,12 +144,12 @@ def main(argv: list[str] | None = None) -> int:
                         help="fichier de sortie ; stdout si absent")
     args = parser.parse_args(argv)
     try:
-        analyse = json.loads(args.analyse.read_text(encoding="utf-8"))
+        document = json.loads(args.analyse.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as erreur:
         print(f"analyse illisible : {erreur}", file=sys.stderr)
         return 2
     try:
-        agregat = extraire(analyse, args.motif)
+        agregat = extraire(sous_analyse(document), args.motif)
     except AgregatIncomplet as erreur:
         print(f"analyse incomplete : {erreur}", file=sys.stderr)
         return 2

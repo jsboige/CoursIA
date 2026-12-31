@@ -105,9 +105,20 @@ def test_une_analyse_incomplete_est_refusee_et_ne_rend_pas_de_table_vide():
     """CONTROLE NEGATIF : une analyse sans `by_runner` leve, elle ne rend
     pas une table vide -- une table vide se lit comme « aucune montee »."""
     with pytest.raises(mod.AgregatIncomplet):
-        mod.extraire({"window": {}, "denominateurs": {}})
+        mod.extraire({"window": {}})
     with pytest.raises(mod.AgregatIncomplet):
         mod.extraire("pas un objet")
+
+
+def test_le_document_de_l_organe_est_develope_sur_son_analyse():
+    """`measure_runner_demand.py --output` ecrit un document a deux parties
+    (`analysis` et `snapshot`) : l'agregat prend l'analyse, et un document
+    qui ne porte que l'analyse passe tel quel."""
+    analyse = _analyse([_runner("a", 2, 2, 0.5, 0.9, 1.0)])
+    document = {"analysis": analyse, "snapshot": {"runs": []}}
+    assert mod.sous_analyse(document) is analyse
+    assert mod.sous_analyse(analyse) is analyse
+    assert mod.sous_analyse({"pas": "une analyse"}) == {"pas": "une analyse"}
 
 
 def test_le_motif_qui_ne_selectionne_rien_rend_une_table_vide_nommee():
