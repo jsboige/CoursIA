@@ -98,6 +98,12 @@ flowchart LR
   situe les réglages d’identité (OAuth, LDAP, SAML, mode d’inscription) du côté
   de l’administration. Selon la version et le déploiement, une partie de ces
   réglages peut relever du panneau et une autre de la configuration du serveur.
+- **Équipes *(v0.14.0 — d'après les notes de version, non exercé par nos
+  tests)*.** Le partage peut aussi viser une **équipe** : un dossier, un
+  modèle ou une base de connaissances se partage à ses membres. À ne pas
+  confondre avec les dossiers d'équipe de la v0.10, qui sont des dossiers
+  partagés à un groupe. Le schéma ci-dessus reste celui des groupes : il n'a
+  pas été étendu aux équipes.
 
 ---
 
@@ -167,5 +173,6 @@ cours. Voir la [politique du dossier ombrelle](../README.md#sécurité--pas-de-s
 ---
 
 *Architecture — Tour de la plateforme (Epic #4433, fermée — parcours livré ; parent #4427). FR-first.
-Édition **v0.10** (dossiers d'équipe + config d'authentification ajoutés au RBAC).
+Édition **v0.10** (dossiers d'équipe + config d'authentification ajoutés au RBAC) ;
+complément **v0.14.0** signalé (équipes), d'après les notes de version.
 Diagrammes Mermaid (rendus nativement par GitHub).*

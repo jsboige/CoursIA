@@ -31,7 +31,7 @@ Les cinq premières étapes sont accessibles sans prérequis technique. Pour pra
 | 5 | [Notes et réglages](#5--notes-historique-et-mémoire) | Distinguer historique, préférences et souvenirs. | [Exercice 3](#exercice-3--personnaliser-son-espace) · Retrouver un fil et une invite. |
 | 6 | [Administration](#6--administration-et-isolation-des-établissements) | Suivre les droits d’un compte jusqu’à une ressource. | [Exercice 4](#exercice-4--cartographier-les-accès-sur-schéma) · Dessiner les limites d’accès. |
 
-Les [six captures commentées](assets/README.md) montrent Open WebUI 0.11.0. Les espaces qui pourraient révéler les documents, les comptes ou les échanges d’un établissement sont présentés à l’aide de [schémas](architecture.md). Avant de refaire une image, lisez les [consignes de sécurité](#sécurité--aucun-secret-dans-ce-tour).
+Les [six captures commentées](assets/README.md) montrent Open WebUI 0.11.0. Les instances du cours servent la version 0.14.3 depuis le 23 décembre 2026 ; les images n’ont pas été renouvelées depuis, et plusieurs écrans ont changé entre-temps : la [note de version v0.12 à v0.14](../Playwright-OWUI/WHATS-NEW-v0.12-v0.14.md) dit lesquels. Les espaces qui pourraient révéler les documents, les comptes ou les échanges d’un établissement sont présentés à l’aide de [schémas](architecture.md). Avant de refaire une image, lisez les [consignes de sécurité](#sécurité--aucun-secret-dans-ce-tour).
 
 ### 1 — Connexion et première vue
 
@@ -180,7 +180,7 @@ Une étudiante de l’établissement A peut utiliser le tuteur de son groupe. Po
 
 ## Installation — Choisir un terrain d’essai
 
-L’édition de juillet 2026 décrivait Open WebUI 0.10.2. Elle introduisait le raisonnement affiché et la compaction, les dossiers d’équipe et l’import de dossiers, la mémoire et les réglages d’authentification. Les images ont été renouvelées en 0.11.0. Si l’interface diffère, relevez sa version, le rôle du compte et le nom du panneau.
+L’édition de juillet 2026 décrivait Open WebUI 0.10.2. Elle introduisait le raisonnement affiché et la compaction, les dossiers d’équipe et l’import de dossiers, la mémoire et les réglages d’authentification. Les images ont été renouvelées en 0.11.0. Si l’interface diffère, relevez sa version, le rôle du compte et le nom du panneau. La version se lit aussi hors de l’interface, dans le champ `version` de la route `/api/config` de l’instance.
 
 ### Sécurité — Aucun secret dans ce tour
 
