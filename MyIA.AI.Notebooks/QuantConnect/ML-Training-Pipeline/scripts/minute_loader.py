@@ -41,10 +41,15 @@ _TRADING_DATA_ROOT_MSG = (
 
 
 def _trading_data_root() -> Path:
-    """Racine des donnees Trading, lue dans TRADING_DATA_ROOT (obligatoire)."""
+    """Racine des donnees Trading, lue dans TRADING_DATA_ROOT (obligatoire).
+
+    Meme contrat que `intraday_loader._trading_data_root` : l'absence de la
+    variable est levee en `FileNotFoundError` (etat « donnees introuvables »),
+    sans reintroduire de defaut.
+    """
     brut = os.environ.get("TRADING_DATA_ROOT")
     if not brut:
-        raise RuntimeError(_TRADING_DATA_ROOT_MSG)
+        raise FileNotFoundError(_TRADING_DATA_ROOT_MSG)
     return Path(brut)
 
 

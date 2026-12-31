@@ -37,10 +37,17 @@ _TRADING_DATA_ROOT_MSG = (
 
 
 def _trading_data_root() -> Path:
-    """Racine des donnees Trading, lue dans TRADING_DATA_ROOT (obligatoire)."""
+    """Racine des donnees Trading, lue dans TRADING_DATA_ROOT (obligatoire).
+
+    Une variable absente est levee en `FileNotFoundError`, le type que les
+    appelants attrapent deja pour l'etat « donnees introuvables »
+    (`hmm_regime_vol.load_panel` n'attrape que celui-la) : sans la variable,
+    le fichier ne peut pas etre localise, ce qui est exactement cet etat.
+    Aucun defaut n'est reintroduit.
+    """
     brut = os.environ.get("TRADING_DATA_ROOT")
     if not brut:
-        raise RuntimeError(_TRADING_DATA_ROOT_MSG)
+        raise FileNotFoundError(_TRADING_DATA_ROOT_MSG)
     return Path(brut)
 
 
@@ -81,7 +88,8 @@ def load_bitstamp_btc(path: Path | str | None = None) -> IntradayDataset:
         elif STITCHED_BTC_CSV.exists():
             return _load_stitched_bitstamp()
         else:
-            raise RuntimeError(_TRADING_DATA_ROOT_MSG)
+            # Ni la variable ni le repli versionne : aucune source a lire.
+            raise FileNotFoundError(_TRADING_DATA_ROOT_MSG)
     if not p.exists():
         if path is None and STITCHED_BTC_CSV.exists():
             return _load_stitched_bitstamp()
