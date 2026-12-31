@@ -253,7 +253,7 @@ dans l'environnement du conteneur. L'écart est documenté, avec sa condition de
 25 décembre 2026, des valeurs de secrets ont été trouvées dans des transcripts de
 session — sorties par des vidages d'environnement, par des lignes de processus et par
 une configuration MCP développée en clair sur une ligne de commande ; onze jetons
-vivants, exposés depuis juin. Trois règles en découlent, en service depuis le 26
+retrouvés. Trois règles en découlent, en service depuis le 26
 décembre : une référence `${VAR}` se transmet telle quelle à l'exécution de l'agent, qui
 la développe lui-même — jamais dans un argument de processus (#57) ; une garde d'outil
 bloque chez l'agent les vidages d'environnement et les listes de processus (elle n'est
