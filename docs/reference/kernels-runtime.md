@@ -911,7 +911,7 @@ La section 8 du carnet `GenAI/Audio/02-Advanced/Audio-02-12-Conversion-Voix-Chan
 | Stack mesurée (2026-12-31, po-2027) | Python 3.10.21 · torch 2.4.1+cpu · numpy 1.23.5 · scipy 1.11.4 · lightning 2.6.6 · librosa 0.11.0 · soundfile 0.14.0 |
 | Usage | Exécution de la section 8 du carnet 02-12 sur **CPU** — pas de GPU requis ; le carnet reste sous le kernelspec `rvc-wsl` et pilote cet env par sous-processus |
 
-**Siège Miniforge (mesuré 2026-12-31, po-2024, #36201).** La cellule de la section 8 écrit en dur le préfixe `~/miniconda3` (`etc/profile.d/conda.sh` et `envs/diffsinger/bin/python`). Sur un siège Miniforge, le lien symbolique `~/miniconda3 -> ~/miniforge3` le fait résoudre : la cellule crée alors l'env et vérifie les poids comme décrit ci-dessus. Les octets de `assets/02-12-diffsinger-voix.wav` dépendent du siège : des exécutions répétées de ce siège redonnent toujours le même fichier, différent de celui commis (produit sur le siège po-2027), toutes les mesures imprimées étant égales.
+**Siège Miniforge (mesuré 2026-12-31, po-2024, #36201).** La cellule de la section 8 écrit en dur le préfixe `~/miniconda3` (`etc/profile.d/conda.sh` et `envs/diffsinger/bin/python`). Sur un siège Miniforge, le lien symbolique `~/miniconda3 -> ~/miniforge3` le fait résoudre : la cellule crée alors l'env et vérifie les poids comme décrit ci-dessus. Les octets de `assets/02-12-diffsinger-voix.wav` dépendent du siège : des exécutions répétées de ce siège redonnent toujours le même fichier — celui que le carnet embarque depuis #36300 —, différent de celui que le siège po-2027 avait produit auparavant, toutes les mesures imprimées étant égales.
 
 ### Env dédié ArgumentAnalysis — `coursia-argumentanalysis` (2026-12-08, #30552)
 
