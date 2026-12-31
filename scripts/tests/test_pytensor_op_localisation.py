@@ -128,6 +128,24 @@ def test_scrub_machine_paths_retire_les_chemins_de_machine():
     assert "{OUT_DIR}" in scrube
 
 
+def test_le_scrub_eface_la_forme_brute_du_chemin():
+    """La forme brute est celle que porte l'agregat, pas la forme resolue.
+
+    Sous Linux, `resolve()` d'un chemin Windows le prefixe par le repertoire
+    courant : la forme resolue ne matche jamais la forme brute du JSON.
+    """
+    texte = '{"compiledir": "D:/machine/essai/default"}'
+    scrube = op_localisation.scrub_machine_paths(texte, Path("D:/machine/essai"))
+    assert scrube == '{"compiledir": "{OUT_DIR}/default"}'
+
+
+def test_une_aiguille_sans_racine_ne_corrompt_pas_le_json():
+    """Un dossier de travail sans racine ne remplace pas un mot partout."""
+    texte = '{"note": "essai.reussi"}'
+    scrube = op_localisation.scrub_machine_paths(texte, Path("essai"))
+    assert scrube == texte
+
+
 def test_assert_no_machine_path_refuse_un_chemin_absolu():
     with pytest.raises(SystemExit):
         op_localisation.assert_no_machine_path('{"p": "C:/Users/quelquun/x"}')

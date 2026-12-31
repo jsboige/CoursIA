@@ -135,6 +135,51 @@ def cache_inventory(compiledir: Path) -> dict[str, Any]:
     return {"n_files": len(entries), "digest": digest, "files": entries}
 
 
+def _ancre_chemin(path: Path) -> bool:
+    """Vrai si le chemin porte une racine de lecteur, de partage ou de systeme.
+
+    `Path.is_absolute()` est faux sous POSIX pour `D:/machine/essai` : ce
+    chemin y est *relatif*. Il porte pourtant la racine d'une machine
+    Windows, et c'est la graphie que l'agregat peut contenir.
+    """
+    texte = str(path)
+    return (
+        path.is_absolute()
+        or bool(re.match(r"^[A-Za-z]:[\\/]", texte))
+        or texte.startswith("\\\\")
+    )
+
+
+def _aiguilles(path: Path) -> list[str]:
+    """Les graphies d'un chemin a effacer de l'agregat, la plus longue d'abord.
+
+    Deux graphies comptent : la forme **resolue** (le chemin tel que le
+    systeme de fichiers le designe) et la forme **brute** (celle que
+    l'appelant a ecrite, et que l'agregat porte). Sous Linux, la forme
+    resolue d'un `out_dir` relatif est prefixee par le repertoire courant :
+    elle ne matche jamais la forme brute que porte le JSON. Sans la forme
+    brute, le scrub est mort sur tout runner non-Windows -- c'est-a-dire
+    sur le runner qui produit l'agregat.
+
+    Une aiguille sans separateur (`essai`) remplacerait le mot partout dans
+    le JSON : elle est ecartee.
+    """
+    formes: list[str] = []
+    for candidat in (path.resolve(), path):
+        if not _ancre_chemin(candidat):
+            continue
+        for forme in (candidat.as_posix(), str(candidat)):
+            if (
+                forme
+                and len(forme) > 1
+                and forme not in (".", "..")
+                and ("/" in forme or "\\" in forme)
+                and forme not in formes
+            ):
+                formes.append(forme)
+    return sorted(formes, key=len, reverse=True)
+
+
 def scrub_machine_paths(text: str, out_dir: Path) -> str:
     """Remplace les chemins de machine par des jetons stables.
 
@@ -142,17 +187,18 @@ def scrub_machine_paths(text: str, out_dir: Path) -> str:
     machine, ni sa racine de depot, ni le dossier personnel de l'utilisateur.
     Precedent : la suite de revue du 25/12 (#34596) avait refuse un agregat
     qui portait 16 chemins de machine.
+
+    L'ordre des racines est significant : le dossier de travail d'abord,
+    puis la racine de depot, puis le dossier personnel. Sous CI, le dossier
+    personnel est un **prefixe** de la racine de depot : l'inverse
+    laisserait `{HOME}/work/...` dans l'agregat.
     """
-    replacements = [
-        (out_dir.resolve().as_posix(), "{OUT_DIR}"),
-        (str(out_dir.resolve()), "{OUT_DIR}"),
-        (REPO_ROOT.resolve().as_posix(), "{REPO}"),
-        (str(REPO_ROOT.resolve()), "{REPO}"),
-        (Path.home().as_posix(), "{HOME}"),
-        (str(Path.home()), "{HOME}"),
-    ]
-    for needle, token in replacements:
-        if needle:
+    for path, token in (
+        (out_dir, "{OUT_DIR}"),
+        (REPO_ROOT, "{REPO}"),
+        (Path.home(), "{HOME}"),
+    ):
+        for needle in _aiguilles(path):
             text = text.replace(needle, token)
     return text
 
