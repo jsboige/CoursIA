@@ -69,8 +69,21 @@
           cell: 10
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
-    - id: c12_text
-      description: "Sortie de la cellule 12 du carnet Rust (cellule 16 du carnet Python, qui a une section 4 de plus), texte identique"
+    - id: c13_text
+      description: "Sortie de la cellule 13 (section 4, âge à un décalage vers le rouge), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c16_text
+      description: "Sortie de la cellule 16 (exercice 1), texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
@@ -79,11 +92,11 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 12
+          cell: 16
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
-    - id: c14_text
-      description: "Sortie de la cellule 14 du carnet Rust (cellule 18 du carnet Python, qui a une section 4 de plus), texte identique"
+    - id: c18_text
+      description: "Sortie de la cellule 18 (exercice 2), texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
@@ -92,11 +105,11 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 14
+          cell: 18
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
-    - id: c16_text
-      description: "Sortie de la cellule 16 du carnet Rust (cellule 20 du carnet Python, qui a une section 4 de plus), texte identique"
+    - id: c20_text
+      description: "Sortie de la cellule 20 (exercice 3), texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
@@ -105,6 +118,6 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 16
+          cell: 20
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text

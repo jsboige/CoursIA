@@ -5,6 +5,7 @@
   parity_level: semantic
   known_differences:
     - "2026-12-30 (myia-ai-01:vllm, #35911) : portage Rust std du carnet Echelles-09 (18 cellules dont 8 de code, 0 erreur, 3 cellules d'exercice en stub, aucune figure, aucune crate tierce). Seule la ligne de navigation du jumeau Python diffeere ; les valeurs imprimees sont celles de la source (porte `rust-conformance` : 1 conforme, 0 divergence)."
+    - "2026-12-31 (myia-ai-01:vllm, #35911) : la section 4 de la source (age a un decalage vers le rouge) est portee en Rust, avec les lectures qui l'encadrent et les deux blocs de fin ; le jumeau compte 24 cellules comme la source et les indices `cell:` de `rust_conformance.d` sont alignes sur la meme numerotation (section 4 en 13, exercices en 16, 18, 20). La cellule 13 est re-executee dans le noyau `rust` (evcxr) : les cinq lignes imprimees sont identiques a la source (13.7962, 5.8456, 3.2734, 0.4722 Ga ; a = 0.5644 pour la moitie de l age)."
   engines:
     python: {engine: "bibliotheque standard Python", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
     rust: {engine: "bibliotheque standard Rust", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
