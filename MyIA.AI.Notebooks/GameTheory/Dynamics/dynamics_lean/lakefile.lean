@@ -11,11 +11,11 @@ open Lake DSL
 -- Les modules sont deplaces tels quels (git mv, aucun contenu modifie) :
 -- les noms d'import RepeatedGames.* et ProgramGames.* sont inchanges.
 --
--- Compte de sorry : 1 declaration distincte, dans RepeatedGames
--- (FR + sibling EN) : folk_theorem_discounted (Folk.lean, STRETCH hors scope).
--- Le panel (RepeatedGames/Panel.lean, Terrains P1, P2 et P3) n'a plus
--- d'ancre. Aucun sorry dans ProgramGames. Mathlib au meme pin que le hub
--- d'origine (db584cd6).
+-- Compte de sorry : 0. Le dernier, folk_theorem_discounted (Folk.lean et
+-- sibling EN), est fermé (passe 40 de #1453 : construction gloutonne de
+-- poids, δ* = 3/4). Le panel (RepeatedGames/Panel.lean, Terrains P1, P2
+-- et P3) n'a plus d'ancre. Aucun sorry dans ProgramGames. Mathlib au meme
+-- pin que le hub d'origine (db584cd6).
 
 package «dynamics_lean» where
   leanOptions := #[

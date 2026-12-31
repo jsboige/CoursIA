@@ -1,0 +1,294 @@
+{
+  "objet": "Témoin de mesure du Pli 3 (issue #35947) : deux builds bornés des points d'entrée des carnets « cohomologie de de Rham » et « lemme de Morse », et lecture `#print axioms` de huit déclarations.",
+  "date_relevé_utc": "2026-12-30T22:35:15Z",
+  "amont": {
+    "dépôt": "https://github.com/qinz1yang/differential-geometry",
+    "tag": "v0.1.3",
+    "commit": "7a48598d35109aa99d1cc678e2724c213cdf4ff3",
+    "licence": "Apache-2.0",
+    "dépendance": "lac d'enveloppe MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean, dépendance par tag épinglé ; aucune source amont recopiée dans ce dépôt"
+  },
+  "machine": {
+    "identifiant": "myia-po-2025",
+    "environnement": "WSL Ubuntu (lac de travail hors dépôt)",
+    "outil": "lake 5.0.0-src+819816b",
+    "toolchain": "leanprover/lean4:v4.33.1",
+    "mathlib_rev": "0df444a360eaa60ab8c11dca51a86af692955474",
+    "manifest_sha256": "ef3cb2d9b1635502fa061aa0a6c782aa7383e3a88226a4e97821a439073bef85"
+  },
+  "note_compteur_lake": "Le compteur « Build completed successfully (N jobs) » de Lake est cumulatif pour tout le lac : il monte de 3706 à 3842 alors que 4 modules amont seulement sont élaborés dans le second build. Le nombre de modules amont se lit dans les fichiers .olean et dans les lignes « Built ». ",
+  "builds": [
+    {
+      "nom": "témoin Pli3Visit",
+      "cible": "Pli3Visit (imports Tensor/Exterior/Cochain et Topology/Morse/ExtremumChart)",
+      "commande": "lake build (cible par défaut, lac amont froid)",
+      "unité_systemd": "pli3-build.service",
+      "code_retour": 0,
+      "date_début_utc": "2026-12-30T21:48:21Z",
+      "date_fin_utc": "2026-12-30T21:51:53Z",
+      "durée_secondes": 209,
+      "modules_amont_élaborés": 80,
+      "compteur_jobs_lake": 3706,
+      "message_final": "Build completed successfully (3706 jobs).",
+      "bornes": {
+        "threads": 6,
+        "mémoire_Go": 24,
+        "échange_Go": 8,
+        "temps_secondes": null
+      },
+      "taille_lake_Mo": 836
+    },
+    {
+      "nom": "témoin complémentaire Pli3VisitPoincare",
+      "cible": "Pli3VisitPoincare (import Tensor/Exterior/GlobalPoincare)",
+      "commande": "lake build (cible par défaut, lac amont déjà chaud)",
+      "unité_systemd": "pli3-build2.service",
+      "code_retour": 0,
+      "date_début_utc": "2026-12-30T22:34:24Z",
+      "date_fin_utc": "2026-12-30T22:35:15Z",
+      "durée_build_secondes": 45,
+      "durée_lecture_axiomes_secondes": 5,
+      "modules_amont_élaborés": 4,
+      "modules_amont_total": 84,
+      "compteur_jobs_lake": 3842,
+      "message_final": "Build completed successfully (3842 jobs).",
+      "bornes": {
+        "threads": 6,
+        "mémoire_Go": 24,
+        "échange_Go": 8,
+        "temps_secondes": 1500
+      },
+      "taille_lake_Mo": 849
+    }
+  ],
+  "modules_amont_construits": [
+    "DifferentialGeometry.Analysis.Calculus.AnalyticTransfer",
+    "DifferentialGeometry.Analysis.Calculus.Derivative.AlmostEverywhereLipschitz",
+    "DifferentialGeometry.Analysis.Calculus.Derivative.ParametricIntervalIntegral",
+    "DifferentialGeometry.Analysis.Calculus.Potential",
+    "DifferentialGeometry.Analysis.Calculus.SmoothExtension.Local",
+    "DifferentialGeometry.Analysis.Calculus.Taylor",
+    "DifferentialGeometry.Bundle.TangentCoordChange",
+    "DifferentialGeometry.Bundle.TangentSpace",
+    "DifferentialGeometry.Tensor.Alternating.Bundle.Defs",
+    "DifferentialGeometry.Tensor.Alternating.Composition",
+    "DifferentialGeometry.Tensor.Alternating.Coordinates.Basis",
+    "DifferentialGeometry.Tensor.Alternating.Coordinates.MultiKroneckerDelta",
+    "DifferentialGeometry.Tensor.Alternating.Curry",
+    "DifferentialGeometry.Tensor.Alternating.Flip",
+    "DifferentialGeometry.Tensor.Alternating.Reindexing.Domain",
+    "DifferentialGeometry.Tensor.Alternating.Reindexing.FiniteEquivalence",
+    "DifferentialGeometry.Tensor.Alternating.Reindexing.Permutation",
+    "DifferentialGeometry.Tensor.Alternating.Shuffle.Decomposition",
+    "DifferentialGeometry.Tensor.Alternating.Shuffle.Derivative",
+    "DifferentialGeometry.Tensor.Alternating.Shuffle.Placement",
+    "DifferentialGeometry.Tensor.Alternating.Shuffle.Split",
+    "DifferentialGeometry.Tensor.Alternating.Wedge",
+    "DifferentialGeometry.Tensor.Exterior.Basic",
+    "DifferentialGeometry.Tensor.Exterior.Cochain",
+    "DifferentialGeometry.Tensor.Exterior.Defs",
+    "DifferentialGeometry.Tensor.Exterior.Exact",
+    "DifferentialGeometry.Tensor.Exterior.GlobalPoincare",
+    "DifferentialGeometry.Tensor.Exterior.Model",
+    "DifferentialGeometry.Tensor.Exterior.Poincare",
+    "DifferentialGeometry.Tensor.Exterior.Pullback",
+    "DifferentialGeometry.Tensor.Multilinear.Bundle.Basis",
+    "DifferentialGeometry.Tensor.Multilinear.Bundle.Defs",
+    "DifferentialGeometry.Tensor.Multilinear.Bundle.Fiber",
+    "DifferentialGeometry.Tensor.Multilinear.Composition",
+    "DifferentialGeometry.Tensor.Multilinear.Curry.Basic",
+    "DifferentialGeometry.Tensor.Multilinear.Flip",
+    "DifferentialGeometry.Tensor.Multilinear.PredualBasis",
+    "DifferentialGeometry.Tensor.Multilinear.Smoothness.LinearIsometry",
+    "DifferentialGeometry.Tensor.Product.Defs",
+    "DifferentialGeometry.Tensor.Product.HomEquiv",
+    "DifferentialGeometry.Tensor.RSTensor.Defs",
+    "DifferentialGeometry.Topology.Attachment.Basic",
+    "DifferentialGeometry.Topology.Attachment.Defs",
+    "DifferentialGeometry.Topology.Attachment.Union",
+    "DifferentialGeometry.Topology.Handle.Defs",
+    "DifferentialGeometry.Topology.Manifold.ContMDiff.Interior",
+    "DifferentialGeometry.Topology.Manifold.InteriorAtlas",
+    "DifferentialGeometry.Topology.Manifold.InteriorChart",
+    "DifferentialGeometry.Topology.Manifold.MFDeriv.Affine",
+    "DifferentialGeometry.Topology.Manifold.MFDeriv.Interior",
+    "DifferentialGeometry.Topology.Manifold.ModelWithCorners",
+    "DifferentialGeometry.Topology.Manifold.OpenSubtype",
+    "DifferentialGeometry.Topology.Manifold.RegularZero.Atlas",
+    "DifferentialGeometry.Topology.Manifold.RegularZero.Coordinates",
+    "DifferentialGeometry.Topology.Manifold.RegularZero.Tangent",
+    "DifferentialGeometry.Topology.Morse.Affine",
+    "DifferentialGeometry.Topology.Morse.Attachment.ModelCell",
+    "DifferentialGeometry.Topology.Morse.CriticalImageNull",
+    "DifferentialGeometry.Topology.Morse.CriticalPoint",
+    "DifferentialGeometry.Topology.Morse.Defs",
+    "DifferentialGeometry.Topology.Morse.ExtremumChart",
+    "DifferentialGeometry.Topology.Morse.ExtremumIndex",
+    "DifferentialGeometry.Topology.Morse.HessianNaturality",
+    "DifferentialGeometry.Topology.Morse.InteriorRestriction",
+    "DifferentialGeometry.Topology.Morse.ModelTransport",
+    "DifferentialGeometry.Topology.Morse.NormalForm.Euclidean",
+    "DifferentialGeometry.Topology.Morse.NormalForm.Local",
+    "DifferentialGeometry.Topology.Morse.NormalForm.Manifold",
+    "DifferentialGeometry.Topology.Morse.RegularZeroAtlas",
+    "DifferentialGeometry.Topology.Morse.RegularZeroCoordinates",
+    "DifferentialGeometry.Topology.Morse.RegularZeroTangent",
+    "DifferentialGeometry.Topology.Morse.RelativePerturbation",
+    "DifferentialGeometry.Topology.Morse.RelativePerturbationChart",
+    "DifferentialGeometry.Topology.Morse.RelativePerturbationDifferential",
+    "DifferentialGeometry.Topology.Morse.RelativePerturbationFamily",
+    "DifferentialGeometry.Topology.Morse.RelativePerturbationHessian",
+    "DifferentialGeometry.Topology.Morse.RelativePerturbationManifold",
+    "DifferentialGeometry.Topology.Morse.RelativePerturbationMorse",
+    "DifferentialGeometry.Topology.Morse.RelativePerturbationPositive",
+    "DifferentialGeometry.Topology.Morse.RelativePerturbationZeroLocus",
+    "DifferentialGeometry.Topology.VectorField.DiffeomorphLinearization",
+    "DifferentialGeometry.Topology.VectorField.Linearization",
+    "DifferentialGeometry.Topology.VectorField.PartialDiffeomorphLinearization",
+    "DifferentialGeometry.Topology.VectorField.VerticalLinearization"
+  ],
+  "modules": {
+    "DifferentialGeometry/Tensor/Exterior/Cochain.lean": {
+      "sha256": "a5864260f3f52a10656e96ce35bffb98224efbd122457fe7de22c265c275b31a",
+      "lignes": 202,
+      "déclarations_clés": [
+        "deRhamCochainComplex",
+        "deRhamCochainComplex_X",
+        "deRhamCochainComplex_d",
+        "deRhamCohomology",
+        "pullbackCochainMap",
+        "pullbackCochainMap_id",
+        "pullbackCochainMap_comp",
+        "pullbackCohomologyMap",
+        "pullbackCohomologyMap_id",
+        "pullbackCohomologyMap_comp"
+      ]
+    },
+    "DifferentialGeometry/Tensor/Exterior/Exact.lean": {
+      "sha256": "ba7f31c824ffd433373a76fc37cb7da16489c4014165ed042e186a04a88b93fc",
+      "lignes": 44,
+      "déclarations_clés": [
+        "isClosed",
+        "isExact",
+        "exact_closed",
+        "isClosed_iff_mem_ker",
+        "isExact_iff_mem_range"
+      ]
+    },
+    "DifferentialGeometry/Tensor/Exterior/Poincare.lean": {
+      "sha256": "79b0c59685afb54190bd0eb79b8556a89747dc160489689b2c1d384cf05ef600",
+      "lignes": 258,
+      "déclarations_clés": [
+        "exists_local_potential_of_exteriorDerivative_eq_zero_on",
+        "exists_local_potential"
+      ]
+    },
+    "DifferentialGeometry/Tensor/Exterior/GlobalPoincare.lean": {
+      "sha256": "091e1d43054975b335f3bf41bf06ee46e5c9b43ac55c61bc10f340cd80d915c8",
+      "lignes": 448,
+      "déclarations_clés": [
+        "exists_global_potential"
+      ]
+    },
+    "DifferentialGeometry/Topology/Morse/ExtremumChart.lean": {
+      "sha256": "81ddb41e1a572f1d0b595269d0a13ccc1a0b824d3d5a256b8402dd663a1720fc",
+      "lignes": 120,
+      "déclarations_clés": [
+        "exists_quadratic_chart_of_isLocalMin",
+        "exists_quadratic_chart_of_isLocalMax"
+      ]
+    },
+    "DifferentialGeometry/Topology/Morse/ExtremumIndex.lean": {
+      "sha256": "35ee1ffeeecf7f24575105c7429b2bb5803a6c7e35e90514a05991bfc2fb304f",
+      "lignes": 230,
+      "déclarations_clés": [
+        "minimum_morse_index_eq_zero",
+        "maximum_morse_index_eq_finrank",
+        "isLocalMin_iff_morse_index_eq_zero",
+        "isLocalMax_iff_morse_index_eq_finrank"
+      ]
+    },
+    "DifferentialGeometry/Topology/Morse/NormalForm/Manifold.lean": {
+      "sha256": "56af56270e29602689082d5a8163f74815310be15253f5a0e449b6a44e282fa3",
+      "lignes": 1500,
+      "déclarations_clés": [
+        "morse_lemma",
+        "morse_lemma_of_contMDiff",
+        "morse_lemma_smooth",
+        "isCriticalPointAt_iff_chart_fderiv"
+      ]
+    }
+  },
+  "axiomes": {
+    "DifferentialGeometry.DifferentialForm.pullbackCochainMap_id": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "DifferentialGeometry.DifferentialForm.pullbackCohomologyMap_id": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "DifferentialGeometry.DifferentialForm.pullbackCochainMap_comp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "DifferentialGeometry.DifferentialForm.exact_closed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "DifferentialGeometry.DifferentialForm.exists_local_potential": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "DifferentialGeometry.DifferentialForm.exists_global_potential": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "DifferentialGeometry.Topology.Morse.exists_quadratic_chart_of_isLocalMin": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "DifferentialGeometry.Topology.Morse.exists_quadratic_chart_of_isLocalMax": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "contrôles": {
+    "axiomes_standard": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "axiomes_interdits": [
+      "sorryAx",
+      "Lean.ofReduceBool",
+      "Lean.trustCompiler"
+    ],
+    "lecture": "#print axioms sur les huit déclarations ci-dessus : sorryAx est absent, chaque preuve ne dépend que des trois axiomes standard.",
+    "croisement_clotures": "84 modules construits = 33 (clôture de Tensor/Exterior/Cochain) + 47 (clôture de Topology/Morse/ExtremumChart) + 4 (ajouts de Tensor/Exterior/GlobalPoincare), les trois ensembles étant deux à deux disjoints ; même total que la liste des fichiers .olean du lac.",
+    "fermeture_poincaré": {
+      "tête": "DifferentialGeometry.Topology.ThreeManifold.Poincare",
+      "modules_hors_tête": 14196,
+      "tête_construite": false,
+      "modules_de_la_fermeture_non_construits": 14114,
+      "modules_construits_hors_fermeture": [
+        "DifferentialGeometry.Tensor.Exterior.Cochain"
+      ],
+      "famille_interdite": [
+        "ThreeManifold",
+        "RicciFlow",
+        "Surgery",
+        "Perelman"
+      ],
+      "modules_de_la_famille_interdite_dans_la_clôture_des_cibles": 0
+    }
+  }
+}

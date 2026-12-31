@@ -2,11 +2,11 @@
 """Le VERDICT d'un lot qualifie : ce qui fait avancer le curseur.
 
 Une lecture qui echoue n'est pas une decision : le fil illisible, le mur
-atteint, l'echeance et l'issue absente REFUSENT la prise en charge. Seul
-un verdict **connu** fait avancer le curseur ; un lot PARTIEL laisse le
-curseur en place sur le numero non decide (peer, 19/11). Un refus ne
-RETIRE pas la couverture des autres : le numero refuse est PARKE et
-revient au tour suivant.
+atteint, le temps manque (`NON_MESURE`) et l'issue absente REFUSENT la prise
+en charge. Seul un verdict **connu** fait avancer le curseur ; un lot
+PARTIEL laisse le curseur en place sur le numero non decide (peer, 19/11).
+Un refus ne RETIRE pas la couverture des autres : le numero refuse est
+PARKE et revient au tour suivant.
 """
 from __future__ import annotations
 

@@ -1,0 +1,11 @@
+date: '2026-12-30'
+by: myia-po-2025:CoursIA
+python_sha: 9d13589e6bcc1d9a467ff63e61383146cd5d07a1
+csharp_sha: bd378e1864da6760b802b0b65bc2aa4bf15d0e46
+content_python_sha: 3cb45f328d114b40e91553752a87741f3db854c3952de7e5cad11082b7a5ada8
+content_csharp_sha: a18687e235583ecb5d63c2bdd7d6c1cc9469d5ea5e65d367d9fd62a9f72b09d4
+reason: 'Main a deplace le jumeau C# par une ligne de barre de navigation (#34994,
+  commit a498e6e43d0fa) : 1 insertion markdown, cellules de code et sorties byte-identiques,
+  ids de cellules preserves ; parite native-both et verdict SOTA-OK inchanges. Relecture
+  du carnet fusionne apres update-branch de la PR #35432.'
+audit_kind: manual

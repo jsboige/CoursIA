@@ -40,8 +40,8 @@ from __future__ import annotations
 
 import re
 
-from coordination import (tapis_occupation_base, tapis_occupation_reintroduction,
-                          tapis_occupation_rapport)
+from coordination import (tapis_marqueurs, tapis_occupation_base,
+                          tapis_occupation_reintroduction, tapis_occupation_rapport)
 
 #: Le label d'urne : il route l'issue vers la cloture, il ne la livre pas.
 LABEL_URNE = "candidate-delivered"
@@ -65,7 +65,6 @@ NOTE_URNE = ("label candidate-delivered : urne de cloture (coordinateur, adjoint
 _CLOSE_RE = re.compile(r"(?i)\b(?:closes|fixes|resolves)\s+#(\d+)\b")
 _GRAIN_RE = re.compile(r"(?im)^[ \t>*]*Grain:.*$")
 _CITE_RE = re.compile(r"#(\d+)\b")
-_LANE_RE = re.compile(r"\blane\s+([A-Za-z0-9._-]+:[A-Za-z0-9._-]+)")
 
 #: Le rendu des exclusions et la section courte vivent dans le module
 #: extrait ; les alias gardent les appelants intacts.
@@ -90,11 +89,21 @@ def lane_de_pr(pr: dict) -> str | None:
     Le login est partage (`jsboige` pour toutes les lanes) : l'auteur ne dit
     rien, seul le tag `lane` le fait. Une PR sans tag n'est attribuable a
     personne -- elle est donc traitee comme celle d'une autre lane.
+
+    **Un seul lecteur** dans le tapis (#35798) : celui de la voie legere
+    (`tapis_marqueurs.lane_de_pr`), qui lit la forme markdown usuelle
+    (``lane `m:w` ``) comme la forme nue. Deux lecteurs qui divergent
+    rendent une PR bien ecrite **inattribuable** -- donc occupante pour
+    toute la fleet, meme pour sa propre lane (mesure du 30/12 : sept PRs
+    ouvertes de `myia-ai-01:CoursIA-2` dont la lane n'etait pas lue).
     """
-    for texte in (pr.get("body") or "", pr.get("title") or ""):
-        if m := _LANE_RE.search(texte):
-            return m.group(1).rstrip(".")
-    return None
+    lane = tapis_marqueurs.lane_de_pr(pr)
+    if lane:
+        return lane
+    titre = pr.get("title") or ""
+    if not titre:
+        return None
+    return tapis_marqueurs.lane_de_pr({**pr, "body": titre})
 
 
 def refs_legitimes(texte: str) -> set[int]:

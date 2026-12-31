@@ -11,9 +11,9 @@
 # réécrit par l'outil une fois présent.
 - name: "Search-03f-Reparer-Localement-Sous-Garantie"
   family: "Search/Part1-Foundations"
-  python: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb
-  csharp: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03f-Reparer-Localement-Sous-Garantie-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03f-Reparer-Localement-Sous-Garantie-Rust.ipynb
+  python: MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03f-Reparer-Localement-Sous-Garantie-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03f-Reparer-Localement-Sous-Garantie-Rust.ipynb
   measures:
     - id: c1_text
       description: "Sortie de la cellule 1, texte identique au jumeau Python"

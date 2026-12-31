@@ -2,9 +2,9 @@
 
 <!-- CATALOG-STATUS
 series: SymbolicAI-Lean
-pedagogical_count: 126
-breakdown: Lean=126
-maturity: BETA=117, ALPHA=5, DRAFT=4
+pedagogical_count: 75
+breakdown: Lean=75
+maturity: BETA=68, ALPHA=5, DRAFT=2
 -->
 
 [← SemanticWeb](../SemanticWeb/README.md) | [↑ SymbolicAI](../README.md) | [Planners →](../Planners/README.md)
@@ -209,7 +209,7 @@ Tous les notebooks incluent une **barre de navigation** en haut et en bas permet
 
 | # | Notebook | Contenu | Durée |
 |---|----------|---------|-------|
-| 20 | [Lean-20-Capstone-Digestions-Tao-Python](Lean-20-Capstone-Digestions-Tao-Python.ipynb) · [jumeau C#](Lean-20-Capstone-Digestions-Tao-CSharp.ipynb) | **Capstone (escalier)** vers la sous-série [ANALYSE](../../SciencesCalcul/Mathematiques/Analyse/README.md), qui digère le travail formel de T. Tao : les gestes de la digestion (lire, raconter, extraire, admettre), la table de routage des quatre carnets et de leurs lacs (`teorth/sendov`, `teorth/analysis`, `teorth/pfr`), la marche montée à la main (règle de chaîne et distance de Ruzsa sur F₂³, le signal « compression ⇒ structure » de PFR), et la surface de la sous-série mesurée plutôt que déclarée — kernel `python3`, 3 exercices | 25 min |
+| 20 | [Lean-20-Capstone-Digestions-Tao-Python](Lean-20-Capstone-Digestions-Tao-Python.ipynb) · [jumeau C#](Lean-20-Capstone-Digestions-Tao-CSharp.ipynb) · [jumeau Rust](Lean-20-Capstone-Digestions-Tao-Rust.ipynb) | **Capstone (escalier)** vers la sous-série [ANALYSE](../../SciencesCalcul/Mathematiques/Analyse/README.md), qui digère le travail formel de T. Tao : les gestes de la digestion (lire, raconter, extraire, admettre), la table de routage des quatre carnets et de leurs lacs (`teorth/sendov`, `teorth/analysis`, `teorth/pfr`), la marche montée à la main (règle de chaîne et distance de Ruzsa sur F₂³, le signal « compression ⇒ structure » de PFR), et la surface de la sous-série mesurée plutôt que déclarée — kernel `python3`, 3 exercices | 25 min |
 | ANALYSE-01 | [ANALYSE-01-Sendov-Lean-Python](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-01-Sendov-Lean-Python.ipynb) | Ouverture de la sous-série [ANALYSE](../../SciencesCalcul/Mathematiques/Analyse/README.md) (dossier `Analyse/`) — la conjecture de Sendov (preuve L. Mazur 2026, digestion et formalisation T. Tao) : pour un polynôme dont tous les zéros sont dans le disque unité, chaque zéro a un point critique à distance ≤ 1 — énoncé, illustrations numériques des cas, contexte de la preuve | 45 min |
 | ANALYSE-02 | [ANALYSE-02-Tao-Lean-Python](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-02-Tao-Lean-Python.ipynb) | Le manuel *Analysis I* de T. Tao en lac Lean 4 (`teorth/analysis`) : architecture du lac, philosophie d'auto-contenance vs Mathlib, cinq lemmes emblématiques parmi 44k LOC, méta-récit single-agent vs cluster distribué | 40 min |
 | ANALYSE-03 | [ANALYSE-03-PFR-Lean](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-03-PFR-Lean.ipynb) | La conjecture PFR (polynomial Freiman–Ruzsa, ZMod 2) : méthode entropique de la preuve `teorth/pfr` — énoncé combinatoire, illustrations cosets dans F₂³, `#check` réels et axiomes du lac compilé | 45 min |
@@ -804,6 +804,8 @@ Les notebooks GameTheory side tracks (16b-16f) formalisent en Lean 4 des résult
 | Gale-Shapley (stable marriage) | `game_theory_lean/StableMarriage/GaleShapley.lean` | (pas de notebook dédié) | 0 sorry. `gale_shapley_stable`, `gale_shapley_man_optimal` (via `exists_isManOptimal`, `Lattice.lean`) et `gale_shapley_woman_pessimal` prouvés. |
 
 Le notebook Lean-5 (tactiques) et Lean-6 (Mathlib) sont des prérequis directs pour les side tracks Lean de GameTheory.
+
+Un carnet de la série voisine lit, lui, une **formalisation publiée** en Lean 4 : [GameTheory-02f — Apt et Zvesper, formalisation publiée](../../GameTheory/GameTheory-02f-Lean-Apt-Zvesper-Formalisation-Publiee-Lean.ipynb) exécute dans un kernel Lean réel le théorème 1 d'Apt et Zvesper (arXiv:1010.5595) du paquet `arxiv-1010-5595` de *formal-papers*, et montre où la formalisation s'écarte du papier — un cas limite que le papier autorise, qu'une garde prouvée nécessaire répare.
 
 ### Lean et SmartContracts
 

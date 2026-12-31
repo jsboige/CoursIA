@@ -275,6 +275,10 @@ def test_workflow_targets_match_manifest():
         "ProgramGames.FairBot", "ProgramGames.FairBot_en",
         "RepeatedGames", "RepeatedGames_en",
         "RepeatedGames.Discounting", "RepeatedGames.Discounting_en",
+        # Passe 40 (#1453) : folk_theorem_discounted est prouvé, le lac
+        # dynamics est a 0 sorry -- Folk.lean et son miroir deviennent des
+        # cibles d'axiomes, et le plancher du lac tombe a 0.
+        "RepeatedGames.Folk", "RepeatedGames.Folk_en",
         "RepeatedGames.GrimTrigger", "RepeatedGames.GrimTrigger_en",
         # Passe 36 (#1453) : Panel.lean vit dans le lac dynamics et porte les
         # cibles d'axiomes RepeatedGames.Panel et RepeatedGames.Panel_en.

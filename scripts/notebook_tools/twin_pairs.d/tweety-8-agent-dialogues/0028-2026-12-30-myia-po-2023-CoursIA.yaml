@@ -1,0 +1,10 @@
+date: '2026-12-30'
+by: myia-po-2023:CoursIA
+python_sha: 9189f257e172cd89680685ae3b63d4d4e9e68115
+csharp_sha: d072c671e8970d9265ea170220543e0927753a8a
+content_python_sha: aa886299584fe0f19a9e70ef0fdcb2be23eff244d966f2571679bf2020bdc626
+content_csharp_sha: a2cc8e6f42ce303e5121e30c0184e1e2669409ffb84ad2f2a28212dd3350af2b
+reason: 'Lecture des deux carnets : la note Python distingue maintenant le dialogue
+  IKVM separé des reconstructions C# et ne revendique plus de conformite entre implementations.
+  Aucun algorithme ni sortie Python modifie ; scenarios et calculs restent distincts.'
+audit_kind: manual
