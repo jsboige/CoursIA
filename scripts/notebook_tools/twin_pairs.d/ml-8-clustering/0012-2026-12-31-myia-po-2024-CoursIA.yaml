@@ -1,0 +1,13 @@
+date: '2026-12-31'
+by: myia-po-2024:CoursIA
+python_sha: fbf8360873781f0d9caa904d8e5ed831656fdbd5
+csharp_sha: 562c32499eb90bc746113852f1b4eabd4cadd8a3
+content_python_sha: be0851836b98432efe4e9cc676db0c2855dc3182f81e7f6056e86913f25b39be
+content_csharp_sha: 65590698269d94c62668b7c8b7c6f5f3fcd783a3112315c85add3427b95c52a4
+reason: 'Densification markdown-only PR #36262 (commit 64597189102) : ML-08-Clustering-Python,
+  trois cellules markdown enrichies (axes de la figure des segments, lecture coude
+  / Davies-Bouldin, mecanique de predict par transform) ; code byte-identique, sorties
+  et execution_count inchanges. Cote C# inchange (relecture firsthand cellules 19
+  a 26 : les memes notions y sont deja exposees dans ses propres mots ; la figure
+  n''existe pas cote C#).'
+audit_kind: manual
