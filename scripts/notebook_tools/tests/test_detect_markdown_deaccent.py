@@ -5,6 +5,12 @@ issue's explicit rule: "le durcissement se valide par ses faux négatifs ...
 jamais par ses hits"). So the suite pins the forms the instrument MUST catch
 and the homographs it MUST NOT auto-flag, plus the FR/EN prose gate.
 
+#16638 adds the two false-negative guards of the 30/12 visit: a hesitant form
+(participle spelled like a present or a noun) stays `auto` only under an
+auxiliary, and a mandated form is still caught inside link targets, bare
+URLs and HTML tags, which are masked before counting on both sides.
+Link labels and the `alt`/`title` text of a tag stay prose.
+
 Pure functions with tmp_path fixtures -- no I/O on the real repo.
 """
 
@@ -205,3 +211,199 @@ def test_french_stopword_shared_word_not_in_both_notably():
     # `on`, `sur`, `des` are legitimate in both; allow a tiny overlap but not a
     # large one that would let a single word decide both directions.
     assert len(overlap) < 5, f"FR/EN stopword overlap too large: {sorted(overlap)}"
+
+
+# --- #16638: hesitant participle/present forms -----------------------------------
+#
+# `montre`, `donne`, `borne`... are a legitimate present tense or a noun; only
+# their accented twin is a participle. The twin control used to auto-flag every
+# occurrence (13 forms, 13 146 `auto` occurrences on `main` at `7e774310047f0`).
+# The fault can exist only under an auxiliary, so the rule is CONDITIONAL, never
+# a blanket exclusion: a blanket one would hide « il a montre », « est calcule ».
+
+GOVERNED_CASES = [
+    ("Gauss a montre que les classes forment un groupe.", "montre",
+     "Cela a déjà été montré sur un exemple."),
+    ("L'ordre topologique est calcule une fois.", "calcule",
+     "Le même ordre a été calculé à la main."),
+    ("Le bras B n'a pas montre de gain.", "montre", "Le gain a été montré."),
+    ("Le mel a ete calcule par fenetrage.", "calcule", "Le maximum est calculé."),
+    ("Qu'a-t-il donne comme domaine ?", "donne", "Le domaine a été donné."),
+    ("Que s'est-il passe au premier tour ?", "passe", "Rien ne s'est passé."),
+    ("Le modèle est déjà charge dans le conteneur.", "charge",
+     "Le modèle a été chargé une fois."),
+    ("Le score est donc calcule modulo deux.", "calcule",
+     "Le score a été calculé."),
+    ("Ce notebook a explore le paradigme.", "explore",
+     "Le paradigme a été exploré."),
+    ("Le problème peut maintenant etre passe a un autre plan.", "passe",
+     "Le problème a été passé à un autre plan."),
+    ("La stratégie est optimale etant donne les croyances.", "donne",
+     "Le domaine a été donné."),
+]
+
+NOT_GOVERNED_CASES = [
+    ("Le notebook montre la méthode.", "montre", "Cela a été montré."),
+    ("La table affiche la vérité terrain.", "affiche", "Le résultat a été affiché."),
+    ("C'est la borne de l'algorithme.", "borne", "L'algorithme est borné."),
+    ("C'est ce qui borne l'algorithme.", "borne", "L'algorithme est borné."),
+    ("Une écoute à 85 % porte l'espérance à 110.", "porte",
+     "Le défaut a été porté à la cellule suivante."),
+    ("Le quantile à 5 % passe de 0,38 à −0,67.", "passe", "Rien ne s'est passé."),
+    ("À charge nulle, le service répond.", "charge", "Le modèle a été chargé."),
+    ("La cellule 5a compte les mots.", "compte", "Chaque mot a été compté."),
+    ("Le cas (a) porte sur la variante.", "porte",
+     "Le défaut a été porté à la cellule suivante."),
+    ("A donne à A et AB.", "donne", "Le domaine a été donné."),
+    ("CMA-ES ajoute un pas au rang.", "ajoute", "Un pas a été ajouté."),
+    ("Le jeu a 3 joueurs montre le défaut.", "montre", "Le défaut a été montré."),
+]
+
+
+def test_hesitant_forms_stay_out_of_the_exclusion_lists():
+    """The rule is conditional: the forms never enter a blanket exclusion, and
+    the five mandated forms are not hesitant."""
+    assert dmd.PARTICIPLE_HESITANT, "the hesitant set must not be emptied"
+    assert not (dmd.PARTICIPLE_HESITANT & HOMOGRAPH_EXCLUSIONS), (
+        "a hesitant form must stay a candidate under an auxiliary"
+    )
+    assert not (dmd.PARTICIPLE_HESITANT & EN_COGNAT_EXCLUSIONS)
+    for form in ACCEPTANCE_FORMS:
+        assert form not in dmd.PARTICIPLE_HESITANT
+
+
+@pytest.mark.parametrize("sentence,form,twin", GOVERNED_CASES)
+def test_hesitant_form_under_auxiliary_is_auto_flagged(sentence, form, twin):
+    """FALSE NEGATIVE guard: « il a montre », « est calcule » are real missing
+    accents and must stay auto-flagged, twin or no twin."""
+    nb = _notebook([_md(twin), _md(sentence)])
+    result = find_candidates(nb)
+    assert result["language"] == "fr", f"fixture must be French: {sentence}"
+    assert result["auto"].get(form) == 1, (
+        f"false negative: « {sentence} » must auto-flag `{form}`, "
+        f"got auto={result['auto']}"
+    )
+    assert form not in result["homograph"]
+
+
+@pytest.mark.parametrize("sentence,form,twin", NOT_GOVERNED_CASES)
+def test_hesitant_form_present_or_noun_is_homograph(sentence, form, twin):
+    """The legitimate present and the noun are not faults: `homograph`, never
+    `auto`, even with the accented twin in the same notebook."""
+    nb = _notebook([_md(twin), _md(sentence)])
+    result = find_candidates(nb)
+    assert result["language"] == "fr", f"fixture must be French: {sentence}"
+    assert form not in result["auto"], (
+        f"false positive: « {sentence} » must not auto-flag `{form}`"
+    )
+    assert result["homograph"].get(form) == 1, (
+        f"`{form}` must be reported as a homograph, got {result['homograph']}"
+    )
+
+
+def test_hesitant_rule_reaches_the_lexicon_branch(monkeypatch):
+    """Should the cure dictionary ever admit a hesitant form, the lexicon
+    fallback obeys the same rule: silent for a present, signaled under an
+    auxiliary (no accented twin anywhere)."""
+    monkeypatch.setattr(dmd, "LEXICON_DEACCENTED",
+                        dmd.LEXICON_DEACCENTED | {"montre"})
+    present = find_candidates(_notebook([_md("Le notebook montre la méthode.")]))
+    assert "montre" not in present["lexicon"]
+    assert present["auto"] == {}
+    participle = find_candidates(
+        _notebook([_md("Gauss a montre que les classes forment un groupe.")]))
+    assert participle["lexicon"].get("montre") == 1
+
+
+def test_cli_exit_code_follows_the_hesitant_rule(tmp_path, capsys):
+    """The advisory wiring reads the CLI rc: a notebook whose only unaccented
+    forms are hesitant presents is clean (0); one governed form makes it 2."""
+    twin = "Cela a été montré, calculé et donné."
+    clean = _write_nb(tmp_path / "clean.ipynb",
+                      [_md(twin), _md("Le notebook montre et calcule la valeur "
+                                      "qu'il donne ensuite.")])
+    assert dmd.main([str(clean), "--json", "--fail-on-findings"]) == 0
+    fault = _write_nb(tmp_path / "fault.ipynb",
+                      [_md(twin), _md("Gauss a montre que les classes forment "
+                                      "un groupe.")])
+    capsys.readouterr()
+    assert dmd.main([str(fault), "--json", "--fail-on-findings"]) == 2
+
+
+# --- #16638: non-prose spans ------------------------------------------------------
+
+def test_link_target_is_counted_neither_as_fault_nor_as_twin():
+    """A link target is not prose, on both sides: its unaccented form is no
+    fault, its accented form is no positive control."""
+    nb = _notebook([
+        _md("Voir [les détails techniques](#details-techniques)."),
+        _md("Voir [le document](Probas-01-Théorème-Central-Limite.ipynb) et "
+            "le theoreme qui suit."),
+    ])
+    result = find_candidates(nb)
+    assert result["language"] == "fr"
+    assert "details" not in result["auto"]
+    # The accented twin lived only in a link target: `theoreme` falls back to
+    # the lexicon bucket -- still a finding, never a silence.
+    assert "theoreme" not in result["auto"]
+    assert result["lexicon"].get("theoreme") == 1
+
+
+def test_link_label_stays_prose():
+    """Only the target is masked: the label of a link is prose."""
+    nb = _notebook([
+        _md("le théorème central"),
+        _md("Voir [le theoreme central](probas.md) pour la suite."),
+    ])
+    result = find_candidates(nb)
+    assert result["auto"].get("theoreme") == 1
+
+
+def test_bare_url_is_not_prose():
+    nb = _notebook([
+        _md("Voir https://example.org/details-techniques : peu de détails ici."),
+        _md("Voir https://example.org/theoreme-de-bayes et le théorème."),
+        _md("le theoreme est faux"),
+    ])
+    result = find_candidates(nb)
+    assert "details" not in result["auto"]
+    assert result["auto"].get("theoreme") == 1  # la seule occurrence en prose
+
+
+def test_html_tag_name_is_masked_its_alt_text_is_not():
+    """A tag name and its technical attributes are not prose; `alt` (and
+    `title`) is -- the cure's own doctrine keeps `alt` out of its mask."""
+    nb = _notebook([
+        _md("<details><summary>Solution</summary>Peu de détails ici."
+            "</details>"),
+        _md('<img src="details-techniques.png" alt="details de la figure" '
+            'width="300">'),
+        _md('<span title="theoreme a relire">note</span> et le théorème.'),
+        _md('<img src="theoreme-central.png" alt="une figure">'),
+    ])
+    result = find_candidates(nb)
+    assert result["language"] == "fr"
+    assert result["auto"].get("details") == 1, (
+        "the `alt` text is prose and the `src` value is not: exactly one "
+        f"`details` must be flagged, got auto={result['auto']}"
+    )
+    assert result["auto"].get("theoreme") == 1, (
+        "the `title` text is prose and the `src` value is not: exactly one "
+        f"`theoreme` must be flagged, got auto={result['auto']}"
+    )
+    assert result["lexicon"] == {}
+
+
+def test_angle_bracket_that_opens_no_tag_masks_nothing():
+    """A `<` in prose never swallows what follows: the candidates of the rest
+    of the line are still counted (two QC notebooks lost a whole paragraph to
+    an open pattern, measure of 30/12/2026)."""
+    nb = _notebook([
+        _md("la tête, la théorie, le théorème, montré"),
+        _md("Si SMA200 <SMA50) : Sharpe **1.233** en tete du classement, la "
+            "theorie tient et le theoreme est montre par Gauss."),
+        _md("La liste est du type <int> et la theorie tient encore."),
+    ])
+    result = find_candidates(nb)
+    assert result["language"] == "fr"
+    assert result["auto"] == {"tete": 1, "theorie": 2, "theoreme": 1, "montre": 1}

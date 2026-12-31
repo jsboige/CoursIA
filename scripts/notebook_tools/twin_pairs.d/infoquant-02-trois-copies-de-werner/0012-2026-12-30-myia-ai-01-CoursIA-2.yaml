@@ -1,0 +1,11 @@
+date: '2026-12-30'
+by: myia-ai-01:CoursIA-2
+python_sha: b4307bc53f79f37fe78cfc4ab4627c4bb37eea83
+csharp_sha: 1a5d1463f087306fd8bd5cba44631f5f72dc4341
+content_python_sha: 5e19276f4ad895d2c867771c9b35409ac2b85ee4e1cd27f2a5bb277bac3325b3
+content_csharp_sha: 843625bbbbacf92e95ff58b0a58ef0e518154adbfb0d1531ec0151df2e1bf4f8
+reason: 'PR #35758 (chaine de navigation de la sous-serie InformationQuantique) :
+  ajout d''une cellule markdown de navigation en tete des cotes Python et C# ; aucun
+  code, sortie ni index de cellule modifie. Re-signature du contenu sur la tete de
+  la PR, en DERNIERE operation (#8957).'
+audit_kind: manual
