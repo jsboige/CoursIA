@@ -1,0 +1,16 @@
+date: '2026-12-30'
+by: myia-po-2025:CoursIA
+python_sha: 5bbf75c4ab27fe63a83576abdde608bd9148139a
+csharp_sha: 6e67ae0f469d391f3a1928039406eb3cb59418f1
+content_python_sha: 95085a2658f63e490a0b2a98b82723027aa179caf3d71f6f78fe7a8942f61f95
+content_csharp_sha: 2f0c2b55b9ad5c38e121210d30e43efd0489e24f7ed62e6ea8e706c2a568f580
+reason: 'Tranche D du residuel des intros (#20844), cote C# seul : cellule markdown
+  0 reecrite (retrait du marqueur de campagne « marathon #4956 », renvoi vers le jumeau
+  Python reellement present au lieu d''un fichier inexistant, ajout d''une section
+  « Objectifs d''apprentissage » calquee sur celle du jumeau Python). Aucune cellule
+  de code, aucune sortie, aucun execution_count, aucune metadonnee, aucun identifiant
+  de cellule touche ; cellule 0 verifiee byte-identique a la reference generee. Asymetrie
+  unilaterale assumee : la section Objectifs rapproche les deux cotes. Attestation
+  = rebaseline des blobs post-tranche, pas une reparation de parite. --update en DERNIERE
+  operation (cf #8957).'
+audit_kind: manual

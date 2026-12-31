@@ -21,6 +21,13 @@ une fenetre entierement refusee — le **repli chronologique** prend le relais,
 comme le fait le cap de livraisons. Les grains **non qualifies** restent
 DECLARES dans le rapport ; aucun n'est servi en silence.
 
+**L'enveloppe de la qualification est PROPRE** (arbitrage du 30/12, #35798) :
+elle part de son propre debut et dispose de `BUDGET_QUALIFICATION_S` (60 s),
+au lieu de se partager les 55 s de la commande. Une selection lente ne coupe
+donc plus la qualification, et un grain dont le fil n'a pas ete lu est
+refuse `NON_MESURE` — affiche « non mesure », il reste **candidat** : le
+repli chronologique le repropose au lieu de le retirer du pool.
+
 **La lecture du cap est resserree sur la machine de la lane** (#28884) : le
 cap compte les livraisons de la lane dans les PR fusionnees sur 7 jours, et
 la recherche GitHub ne lui rend que les corps qui citent sa machine -- le
@@ -34,21 +41,24 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from coordination import (gh_bulk, tapis_cap_livraisons, tapis_diff,
+from coordination import (gh_bulk, tapis_borne, tapis_cap_livraisons, tapis_diff,
                          tapis_leger_rapport, tapis_repli, tapis_repli_cause)
 from coordination import tapis_service_secours
+from coordination import tapis_fil_complet
 from coordination import tapis_qualification as tq
 
 #: Le mur PROPRE de la qualification : il borne la LECTURE DES FILS quand
-#: l'appelant ne donne aucune echeance (appel direct). Au point d'entree, la
-#: qualification partage la part du tirage (I6 de #28114) -- lecture du pool,
-#: cap, qualification et repli -- et le temps du repli y est reserve.
-MUR_QUALIFICATION_S = 60
+#: l'appelant ne donne aucune echeance (appel direct). Depuis l'arbitrage du
+#: 30/12 (#35798), c'est l'enveloppe de la qualification elle-meme : elle
+#: n'est plus PLIEE dans les 55 s du tirage -- lecture du pool, cap,
+#: qualification et repli se partagent, mais la qualification garde sa part.
+#: Le temps du repli y reste reserve.
+MUR_QUALIFICATION_S = tapis_borne.BUDGET_QUALIFICATION_S
 
 #: Le TEMPS DU REPLI est RESERVE (reserve du coordinateur, I6 de #28114,
 #: 25/11) : le repli chronologique lit le cache local et publie le rapport --
-#: il doit avoir la place meme quand la qualification a consomme le budget.
-#: La qualification s'arrete donc a `echeance - RESERVE_REPLI_S`.
+#: il doit avoir la place meme quand la qualification a consume le budget.
+#: La qualification s'arrete donc a `enveloppe - RESERVE_REPLI_S`.
 RESERVE_REPLI_S = 5
 
 #: La part minimale laissee a la QUALIFICATION par le cap de livraisons : le
@@ -60,25 +70,31 @@ RESERVE_QUALIFICATION_S = 10
 
 def qualifier(file: list, lane: str, maintenant: datetime, jours: int,
               prs: list[dict], run,
-              echeance: float | None = None) -> tuple[list, dict, Exception | None]:
+              budget_qualification_s: float | None = None
+              ) -> tuple[list, dict, Exception | None]:
     """Qualifie la fenetre servie sur le FIL COMPLET de chaque grain.
 
     Rend `(file_confirmee, qualif, erreur)`. L'erreur n'est pas un verdict :
     elle rend la main au repli chronologique -- une qualification en panne ne
     sert **jamais** une file non qualifiee.
 
-    `echeance` est celle du **point d'entree** (monotone, I6 de #28114) : la
-    qualification ne repart pas d'une horloge neuve, elle partage le budget
-    de la commande, et le temps du REPLI y est reserve. Sans echeance (appel
-    direct), le mur propre de la qualification s'applique.
+    **L'enveloppe est PROPRE** (arbitrage du 30/12, #35798) : la
+    qualification part de SON debut et dispose de `BUDGET_QUALIFICATION_S`,
+    moins la reserve du REPLI. Elle ne se partage plus avec les 55 s du
+    tirage -- une selection de 40 s ne la coupe plus, et un grain dont le
+    fil n'a pas ete lu est refuse `NON_MESURE` (« non mesure »), ce qui le
+    laisse CANDIDAT au lieu de le retirer du pool.
     """
     debut = time.monotonic()
     nums = [e.numero for e in file]
-    # L'ECHEANCE est celle du point d'entree, MOINS le temps du repli : un
-    # etage qui a consomme sa part voit l'etage suivant etre COUPE plutot
-    # qu'attendu (fail-CLOSED : une decision non prise ne sert rien).
-    fin = (echeance - RESERVE_REPLI_S if echeance is not None
-           else debut + MUR_QUALIFICATION_S)
+    # L'ECHEANCE de la qualification est celle de SON enveloppe, MOINS le
+    # temps du repli : un etage qui a consomme sa part voit l'etage suivant
+    # etre COUPE plutot qu'attendu (fail-CLOSED : une decision non prise ne
+    # sert rien). Elle ne descend plus de l'echeance de la commande : c'est
+    # ce qui separe les deux enveloppes.
+    enveloppe = (MUR_QUALIFICATION_S if budget_qualification_s is None
+                 else float(budget_qualification_s))
+    fin = tapis_borne.echeance(enveloppe, debut) - RESERVE_REPLI_S
     try:
         # La PREUVE de la livraison, comme sur les deux autres appelants de
         # cette qualification (`tapis_prise_en_charge.py`, `tapis_vagues.py`) :
@@ -93,13 +109,23 @@ def qualifier(file: list, lane: str, maintenant: datetime, jours: int,
     except Exception as exc:  # noqa: BLE001 - une qualification en panne ne sert rien
         return file, {}, exc
     confirmes = {e.numero for e in servis}
+    # Le refus « NON MESURE » (faute de temps) n'est PAS une decision : le
+    # fil du grain n'a pas ete lu. Il est separe des refus DECIDES pour que
+    # le repli chronologique le propose encore -- un grain non mesure reste
+    # CANDIDAT (arbitrage du 30/12), il n'est pas retire du pool.
+    non_mesures = {n: v for n, v in ecartees.items()
+                   if v.get("code") == tapis_fil_complet.NON_MESURE}
+    ecartees_decides = {n: v for n, v in ecartees.items() if n not in non_mesures}
     qualif = {
         "candidats": len(nums), "servis": len(confirmes),
         "ecartees": [{"numero": n, "code": v.get("code"), "motif": v.get("motif")}
-                     for n, v in sorted(ecartees.items())],
+                     for n, v in sorted(ecartees_decides.items())],
+        "non_mesures": [{"numero": n, "code": v.get("code"), "motif": v.get("motif")}
+                        for n, v in sorted(non_mesures.items())],
         "illisibles": list(illisibles),
         "non_qualifies": [n for n in nums
-                          if n not in confirmes and n not in ecartees],
+                          if n not in confirmes and n not in ecartees_decides
+                          and n not in non_mesures],
         "appels": appels, "secondes": chrono.get("secondes"),
         "premier_servable_s": chrono.get("premier_servable_s"),
         "budget_epuise": bool(arrete),
@@ -228,8 +254,11 @@ def servir(classe: dict, file: list, fenetre: dict, origami: dict, lane: str,
             tapis_repli_cause.cap_livraisons(tapis_cap_livraisons.FENETRE_J)))
     if rendu is not None:
         return rendu
+    # La qualification a sa PROPRE enveloppe (arbitrage du 30/12) : elle ne
+    # recoit plus l'echeance de la commande. Le partage de l'enveloppe
+    # commanditaire reste aux etages reseau de la fenetre (le CAP).
     file, qualif, erreur = qualifier(file, lane, maintenant, jours,
-                                     classe["prs"], run, echeance=echeance)
+                                     classe["prs"], run)
     if erreur is not None:
         print(f"Qualification en echec ({erreur}) : repli chronologique.",
               file=sys.stderr)
@@ -269,6 +298,8 @@ def servir(classe: dict, file: list, fenetre: dict, origami: dict, lane: str,
         # c'est precisement ce que le repli sert. Filtrer les deux ensemble
         # vidait la file du repli des que la qualification ne confirmait rien
         # (#29288) : le tirage de secours ne rendait plus la main.
+        # Le refus « NON MESURE » (faute de temps) n'est PAS de ce nombre :
+        # rien n'a ete mesure sur ce grain, il reste CANDIDAT.
         refuses = {e["numero"] for e in q.get("ecartees", [])
                    if isinstance(e, dict) and e.get("numero") is not None}
         if refuses:
@@ -325,6 +356,9 @@ def texte_qualification(q: dict) -> list[str]:
                       + (", budget epuise" if q.get("budget_epuise") else "") + ").")
     for e in q.get("ecartees") or []:
         lignes.append(f"  #{e['numero']}  ecarte -- {e['code']} : {e['motif']}")
+    for e in q.get("non_mesures") or []:
+        lignes.append(f"  #{e['numero']}  NON MESURE -- {e['motif']} "
+                      "-- le grain reste candidat, il n'a pas ete decide")
     if q.get("non_qualifies"):
         apercu = ", ".join(f"#{n}" for n in q["non_qualifies"][:12])
         suite = " ..." if len(q["non_qualifies"]) > 12 else ""

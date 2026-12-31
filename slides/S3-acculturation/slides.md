@@ -108,8 +108,15 @@ layout: section
 
 **Définitions multiples**
 
+<div class="grid grid-cols-2 gap-1 my-3 text-center text-base leading-tight">
+<div class="bg-slate-200 py-3">Penser<br>comme l'homme</div>
+<div class="bg-slate-200 py-3">Penser<br>de façon rationnelle</div>
+<div class="bg-slate-200 py-3">Agir<br>comme l'homme</div>
+<div class="bg-orange-700 text-white font-bold py-3">Agir<br>de façon rationnelle</div>
+</div>
+
 - Notre angle : « Agir de façon rationnelle »
-- Conception d'agents
+  - → Conception d'agents
 
 </div>
 
@@ -143,8 +150,8 @@ layout: section
 <div v-click="1">
 
 - 1940-70 : Enthousiasme des débuts
-  - Turing, Dartmouth, Lisp
-  - Samuel, Newell & Simon
+  - McCulloch & Pitts (cerveau = circuit logique), Turing, Dartmouth, Lisp
+  - Samuel (jeu de dames), Newell & Simon (logique), Gelernter (géométrie), Robinson (raisonneur)
 
 </div>
 
@@ -157,7 +164,9 @@ layout: section
   - Systèmes experts
 - 1980s : L'IA devient une industrie
   - Robotique, vision
+  - 1986 : retour des réseaux de neurones (rétropropagation)
 - 1990s : L'IA devient une science
+  - 1995 : agents intelligents, diagnostic, algorithmes génétiques
 
 > **État de l'art** : voir la slide « Développement (2/2) » pour la chronologie moderne (1997 → 2025).
 
@@ -166,12 +175,11 @@ layout: section
 
 # Développement (2/2)
 
-- **2000s** : Data mining, apprentissage bayésien, web sémantique, prouveurs automatiques
+- **2000s** : Data mining, apprentissage bayésien, web sémantique, prouveurs automatiques, jeu de dames résolu (2007)
 - **2010s** : Explosion du deep learning et du big data
   - 2014 : GANs (génération d'images), 2016 : AlphaGo (Go)
-  - 2017 : Transformers ("Attention is All You Need")
-  - 2018 : AlphaZero (échecs, Go, shogi sans connaissances humaines)
-  - 2019 : Pluribus (poker), AlphaStar (Starcraft 2)
+  - 2017 : Transformers ("Attention is All You Need"), Libratus (poker)
+  - 2018 : AlphaZero (échecs, Go, shogi sans connaissances humaines), 2019 : Pluribus (poker), AlphaStar (Starcraft 2)
 
 <div v-click class="flex gap-5 items-center justify-center my-1">
   <img src="./images/img_007.jpg" class="h-8 object-contain" alt="Logo DARPA" />
@@ -186,7 +194,7 @@ layout: section
   - Stable Diffusion, Midjourney, DALL-E : génération d'images
   - 2025 : agents IA autonomes, vibe coding, IA multimodale
 
-> **Chronologie cle** : Turing (1950) → Dartmouth (1956) → Hiver IA (1974) → Deep Blue (1997) → AlphaGo (2016) → ChatGPT (2022) → Agents IA (2025)
+> **Chronologie clé** : Turing (1950) → Dartmouth (1956) → Hiver IA (1974) → Deep Blue (1997) → AlphaGo (2016) → ChatGPT (2022) → Agents IA (2025)
 
 
 ---
@@ -624,6 +632,7 @@ layout: default
 - En profondeur
 - Bidirectionnelle
 - Ex: Où sont mes clefs ?
+- Exploration locale : diapositive suivante
 
 </div>
 
@@ -653,7 +662,7 @@ layout: default
 ---
 
 
-# Stratégies d'exploration (2/2)
+# Stratégies d'exploration (2/2) : exploration locale
 
 <div class="grid grid-cols-2 gap-x-8 text-sm -mt-1">
 
@@ -680,7 +689,7 @@ layout: default
 <img src="./images/img_028.png" class="max-h-[100px] w-full object-contain" alt="Croisement sur le problème des huit reines : deux échiquiers parents combinés par addition et permutation" />
 <img src="./images/img_029.png" class="max-h-[100px] w-full object-contain" alt="Progression du backtracking sur le problème des N-reines : trois plateaux successifs (4 reines, 3 reines, 2 reines) illustrant le retour arrière après violation de contrainte" />
 <img src="./images/img_030.png" class="max-h-[100px] w-full object-contain" alt="Paysage d'optimisation avec trajectoire de descente" />
-<img src="./images/img_031.png" class="max-h-[100px] w-full object-contain" />
+<img src="./images/img_031.png" class="max-h-[100px] w-full object-contain" alt="Arbre minimax du morpion : MAX (X) et MIN (O) jouent tour à tour jusqu'aux états terminaux, d'utilité -1, 0 ou +1" />
 <img src="./images/img_032.png" class="max-h-[100px] w-full object-contain" alt="Représentations d'états : atomique, factorisée, structurée" />
 <img src="./images/img_033.png" class="max-h-[100px] w-full object-contain" alt="Niveaux d'abstraction imbriqués d'un espace d'états" />
 </div>
@@ -877,37 +886,39 @@ layout: default
 
 <div>
 
-**Enoncés**
+**Bases de connaissances**
 
-- Langage
-- Syntaxe
-- Sémantique
+- Énoncés
+- Langage : syntaxe, sémantique
 - Types de logiques
-
-**Inférence**
-
-- Propriétés
-- correction, consistance, complétude
 
 </div>
 
 <div>
 
-**Bases de connaissances**
-
 **Raisonnement**
 
-</div>
+- Inférence
+- Propriétés : correction, consistance, complétude
 
 </div>
 
-<div class="flex justify-center gap-10 mt-2">
-<img src="./images/img_035.png" class="max-h-[200px] w-[42%] object-contain" alt="Schéma de sémantique : énoncés reliés par « a pour conséquence » et « causent » aux aspects du monde réel" />
-<img src="./images/img_036.png" class="max-h-[200px] w-[42%] object-contain" alt="Illustration Winograd : ordinateur échangeant phrases et conclusions avec un humain et un robot" />
 </div>
 
+<div class="grid grid-cols-2 gap-8 mt-2">
+<img src="./images/img_036.png" class="max-h-[120px] w-full object-contain" alt="Utilisateur, ordinateur et monde : l'utilisateur fournit des énoncés, l'ordinateur rend des conclusions" />
+<img src="./images/img_035.png" class="max-h-[120px] w-full object-contain" alt="Schéma de sémantique : énoncés reliés par « a pour conséquence » et « causent » aux aspects du monde réel" />
+</div>
 
-
+<svg viewBox="0 0 640 224" class="w-[560px] mx-auto" role="img" aria-label="Pyramide des logiques : la logique propositionnelle à la base, la logique du premier ordre au-dessus, puis les logiques modale (dont temporelle) et d'ordre supérieur ; à côté, les logiques polyvalentes, probabilistes, floue et non monotones" style="font-size: 17px; text-anchor: middle; fill: #1e293b">
+  <rect x="170" y="180" width="300" height="38" fill="#ffffff" stroke="#475569" /><text x="320" y="205">Propositionnelle</text>
+  <rect x="200" y="142" width="240" height="38" fill="#1e293b" /><text x="320" y="167" fill="#ffffff">Premier ordre</text>
+  <rect x="210" y="20" width="160" height="122" fill="#e2e8f0" stroke="#475569" /><text x="290" y="44">Modale</text>
+  <rect x="240" y="58" width="116" height="84" fill="#fed7aa" stroke="#475569" /><text x="298" y="82">Temporelle</text>
+  <rect x="282" y="102" width="150" height="40" fill="#c2410c" /><text x="357" y="128" fill="#ffffff">Ordre supérieur</text>
+  <text x="80" y="60">Polyvalentes</text><text x="80" y="122">Probabilistes</text><text x="80" y="204">Floue</text>
+  <text x="555" y="60">Non monotones</text>
+</svg>
 
 <p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02-Basic-Logics-Python.ipynb">Tweety-02-Basic-Logics-Python.ipynb</a>.</p>
 ---
@@ -951,28 +962,31 @@ layout: default
 - Modélise
   - Objets, Propriétés
   - Relations, Fonctions
-- Quantificateurs:
-  - Il existe x - x
-  - Pour chaque x - x
+- Quantificateurs :
+  - Il existe x : ∃x
+  - Pour chaque x : ∀x
 - Sémantiques multiples
   - de base de données
 
+<img src="./images/img_040.png" class="max-h-[170px] w-auto object-contain mx-auto mt-2" alt="Réseau sémantique : Mammals, Persons, Mary, John reliés par liens d'héritage et propriétés" />
 
 </div>
 <div>
 
-**Exemple: investigation**
+**Exemple : investigation**
 
-- Missile(x) ET Possède(Corée, x) => Vend(West, x ,Corée)
-- Missile(x) => Arme(x)
-- Enemy(x,America) => Hostile(x)
-- Américain(x) ET Arme(y) ET Vend(x,y,z) ET Hostile(z) => Criminel(x)
+<div class="text-sm italic">
+
+« La loi stipule que c'est un crime pour un Américain de vendre des armes à des nations hostiles. La Corée du Nord, un ennemi de l'Amérique, possède des missiles et tous ses missiles lui ont été vendus par le colonel West, qui est américain. »
 
 </div>
-</div>
 
-<div class="flex justify-center mt-2">
-  <img src="./images/img_040.png" class="max-h-[190px] w-auto object-contain" alt="Réseau sémantique : Mammals, Persons, Mary, John reliés par liens d'héritage et propriétés" />
+- Missile(x) ∧ Possède(Corée, x) → Vend(West, x, Corée)
+- Missile(x) → Arme(x)
+- Ennemi(x, Amérique) → Hostile(x)
+- Américain(x) ∧ Arme(y) ∧ Vend(x, y, z) ∧ Hostile(z) → Criminel(x)
+
+</div>
 </div>
 
 <p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-05-Quantifiers-Proofs-Python.ipynb">Z3-05-Quantifiers-Proofs-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02c-FOL-CSharp.ipynb">Tweety-02c-FOL-CSharp.ipynb</a>.</p>
@@ -987,7 +1001,7 @@ layout: default
 <div class="bg-slate-800 text-white px-4 py-2 text-base font-bold text-center">Qu'est-ce qu'un argument ?</div>
 </div>
 
-<div class="grid grid-cols-2 gap-5 -mt-2">
+<div class="grid grid-cols-2 gap-5 mt-5">
 <div>
 
 - Principes de conduite intellectuelle
@@ -1003,22 +1017,20 @@ layout: default
 </div>
 <div>
 
-**Qu'est-ce qu'un argument?**
-
 - Standards
   - procédural efficace
   - éthique important
 - Une proposition (conclusion) supportée par
-  - D'autres proposition (Prémisses)
+  - D'autres propositions (Prémisses)
   - Le raisonnement
-- Argument =/= Opinion
+- Argument ≠ Opinion
 - Déduction vs Induction
-  - Déduction  nécessité logique
-  - Induction  Corroboration
+  - Déduction → nécessité logique
+  - Induction → Corroboration
   - Prémisses particulières
-  - Argument Moral  principe
-  - Légal  loi, jurisprudence etc.
-  - Esthétique  critère
+  - Argument Moral → principe
+  - Légal → loi, jurisprudence etc.
+  - Esthétique → critère
 
 </div>
 </div>
@@ -1217,7 +1229,7 @@ layout: section
 **Le monde est incertain**
 
 - Entrées incertaines
-  - Données manquantes,  bruitées
+  - Données manquantes, bruitées
   - Connaissance incertaine
   - Causalités complexes
   - Environnement stochastique
@@ -1358,7 +1370,7 @@ layout: section
   - Prime
   - Utilité espérée
   - biaisée (malédiction)
-  - + Humains pas rationnel
+  - \+ Humains pas rationnels
 - Prise de décision simple
   - Réseaux de décision
 - Décision complexe
@@ -1736,7 +1748,7 @@ layout: section
 
 **Principe**
 
-- Attributs  Décision
+- Attributs → Décision
 - A partir d'exemples
 
 **Techniques**
@@ -1786,7 +1798,7 @@ layout: section
 
 <div class="grid grid-cols-2 gap-2 absolute top-[130px] right-[20px] w-[600px]">
 <img src="./images/img_090.png" class="max-h-[190px] w-full object-contain" alt="Neurone biologique : dendrites, soma, axone — l'inspiration des réseaux artificiels" />
-<img src="./images/img_091.png" class="max-h-[190px] w-full object-contain" />
+<img src="./images/img_091.png" class="max-h-[190px] w-full object-contain" alt="Neurone artificiel : entrées pondérées et biais, somme, fonction d'activation g, sortie a = g(in)" />
 <img src="./images/img_092.png" class="max-h-[190px] w-full object-contain" alt="Réseau de neurones fully-connected : une entrée, quatre neurones cachés, dix sorties" />
 <img src="./images/img_093.png" class="max-h-[190px] w-full object-contain" alt="Fonctions d'activation : sigmoïde, tanh, ReLU, Leaky ReLU, Maxout, ELU — formules et courbes" />
 </div>
@@ -2047,7 +2059,7 @@ layout: section
   - Agent réflex = apprentissage de politique
 - 2 familles
   - Passif (politique fixée)
-  - Actif  nécessité d'explorer
+  - Actif → nécessité d'explorer
 - Approximations
   - Modèles paramétriques
   - Deep Q-learning
@@ -2106,8 +2118,8 @@ layout: section
   - Analyse de sentiments
 - Recherche d'information
   - Indexation
-  - + traitement requêtes
-  - + score  résultats
+  - \+ traitement requêtes
+  - \+ score → résultats
 
 <img src="./images/img_122.png" class="w-full max-w-[400px] mx-auto max-h-[76px] object-contain mt-4" alt="Formule de probabilité jointe d'une séquence par chaîne de Markov : produit des P(ci | ci-2:i-1)" />
 
@@ -2263,20 +2275,18 @@ Le <strong>NLU</strong> est un sous-ensemble du <strong>NLP</strong> : les tâch
 
 **Processus de création**
 
-- Définition des objectifs
-  - Fonctions, besoins etc.
-- Définition du processus
-  - Arborescence narrative
+- Définition des objectifs : fonctions, besoins etc.
+- Définition du processus : arborescence narrative
 - Spécifications / Périmètre
 - Identifier / rassembler les données
   - FAQ, DB, KB
-- Budgétisation (10000 à 500K)
-- Choix des canaux
-  - Mobile, réseaux sociaux etc.
-- Choix technologique
-- Réalisation + entraînement
-- Mise en production
+- Budgétisation (10 000 à 500 000 €)
+- Choix des canaux : mobile, réseaux sociaux etc.
+- Choix technologique : pile technologique + prestataires
+- Réalisation : développement + entraînement
+- Communication : mise en production
 - Amélioration
+  - Métriques, affinage des modèles, de l'arborescence, des fonctions
 
 
 </div>

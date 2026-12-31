@@ -8,7 +8,10 @@ Quand une capture dense des mêmes résidus est disponible (``--dense`` ou
 sous le même contrat d'alignement (model/layer/seed/variant + tokens égaux).
 Sans capture dense, F-Lens et S-Lens restent des absences explicites : une
 absence n'est jamais un accord nul. Les quatre instruments sont rapportés
-**séparément** — jamais fusionnés en un score unique.
+**séparément** — jamais fusionnés en un score unique. La lecture principale
+exclut les positions 0 à 15 pour les quatre instruments ; les comptes et
+verdicts historiques SAE/J-Lens restent disponibles séparément. La cible de
+S-Lens est l'indice relatif à la fenêtre, dont l'origine est la position 16.
 """
 
 from __future__ import annotations
@@ -84,6 +87,23 @@ def _per_set_summary(measured: dict, flens: dict, slens: dict) -> list[dict]:
     return rows
 
 
+def _after_initial_positions(doc: dict, first: int = 16) -> dict:
+    """Copie les traces sur une plage commune, sans modifier les données originales."""
+    prompts = {}
+    for key, entry in doc["prompts"].items():
+        length = len(entry["tokens"])
+        if length <= first:
+            raise ValueError(f"prompt trop court pour retirer {first} positions : {key}")
+        for field in ("ids", "vals", "resid"):
+            if field in entry and len(entry[field]) != length:
+                raise ValueError(f"traces désalignées : {field} du prompt {key}")
+        prompts[key] = {
+            name: value[first:].copy() if name in ("tokens", "ids", "vals", "resid")
+            else value for name, value in entry.items()
+        }
+    return {**doc, "prompts": prompts}
+
+
 def contrast(traces_dir: str | Path, *, n_null: int = 200,
              dense: str | Path | None = None) -> dict:
     """Rapporte séparément accord temporel, dissociation et absences de mesure.
@@ -109,8 +129,17 @@ def contrast(traces_dir: str | Path, *, n_null: int = 200,
         if not np.array_equal(left, right):
             raise ValueError(f"traces désalignées : tokens du prompt {prompt}")
 
-    measured = colocalize_lenses(
+    # Cette entrée attend les traces historiques commençant à zéro. Refuser
+    # les nouvelles extractions tronquées plutôt que retirer deux fois 16 tokens.
+    if any(doc["meta"].get("first_position", 0) != 0 for doc in (sae, jlens)):
+        raise ValueError("traces non historiques : first_position doit valoir 0")
+    historical = colocalize_lenses(
         sae, jlens, n_null=n_null, rng=np.random.default_rng(0)
+    )
+    adjusted_sae = _after_initial_positions(sae)
+    adjusted_jlens = _after_initial_positions(jlens)
+    measured = colocalize_lenses(
+        adjusted_sae, adjusted_jlens, n_null=n_null, rng=np.random.default_rng(0)
     )
     if measured["n_skipped"] or measured["n_prompts"] != len(sae["prompts"]):
         raise ValueError("traces désalignées : prompts non comparés")
@@ -121,6 +150,18 @@ def contrast(traces_dir: str | Path, *, n_null: int = 200,
                       "layer": sae["meta"]["layer"],
                       "seed": sae["meta"]["seed"],
                       "prompts": measured["n_prompts"]},
+        "positions": {"first": 16, "reference": "indices du prompt d'origine"},
+        "sae_jlens_historical": {
+            "first_position": 0,
+            "counts": {name: historical[f"n_{name}"] for name in
+                       ("colocalized", "dissociated", "chance", "undefined")},
+            "per_prompt": [
+                {"prompt": list(item["prompt"]), "verdict": item["verdict"],
+                 "sae_ignitions": item["n_ign_a"],
+                 "jlens_ignitions": item["n_ign_b"]}
+                for item in historical["per_prompt"]
+            ],
+        },
         "sae_jlens": {
             "counts": counts,
             "per_prompt": [
@@ -139,7 +180,9 @@ def contrast(traces_dir: str | Path, *, n_null: int = 200,
 
     dense_path = Path(dense) if dense is not None else root / TRACE_NAMES["dense"]
     if dense_path.exists():
-        loaded = _aligned_dense(dense_path, sae)
+        loaded = _after_initial_positions(_aligned_dense(dense_path, sae))
+        # S-Lens utilise des indices relatifs à la fenêtre retenue ; leur origine
+        # est la position 16 du prompt. Les quatre mesures partagent cette fenêtre.
         # top_k borne par la dimension : une capture de test de petite dim
         # reste mesurable, une nulle non appariee serait muette.
         top_k = min(16, int(loaded["meta"]["d_model"]))
