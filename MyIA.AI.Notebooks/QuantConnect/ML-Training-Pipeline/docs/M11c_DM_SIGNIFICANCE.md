@@ -152,9 +152,10 @@ the pedagogy slides in favour of either #1 or #2.
 
 ## Cross-references
 
-- M11a (h=1/5/10) : `m11a_har_kelly_simulation/_verdict.md` (14/21 raw BEATS)
-- M11b (h=15/20) : `docs/M11b_HAR_KELLY_LONG_HORIZONS.md` (13/14 raw BEATS) + `m11b_har_kelly_long_horizons/_verdict.md`
-- M10 HAR vs GARCH vol prediction : `m10_har_garch_per_coin/_verdict.md` (12/21 BEATS — same caveat about per-combo significance applies)
+- M11a (h=1/5/10) : `MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/results/m11a_har_kelly_simulation/results.json` (14/21 raw BEATS)
+- M11b (h=15/20) : `docs/M11b_HAR_KELLY_LONG_HORIZONS.md` (13/14 raw BEATS) + `MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/results/m11b_har_kelly_long_horizons/results.json`
+- M3 HAR classic, DM retroactif : `MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/docs/DM_RETROACTIF.md` — 12/21 BEATS p<0.05 (same caveat about per-combo significance applies)
+- HAR vs GARCH vol prediction : `MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/docs/M10_REALIZED_GARCH.md` — Realized GARCH NO BEATS (0/21 combos)
 - M8 SOTA direction prediction : 0/96 BEATS — direction prediction was the wrong primitive for transformers, but Δ-Sharpe-significance applies symmetrically (none would have crossed p<0.05 even if a "winner" had emerged).
 
 ## Reproducibility
