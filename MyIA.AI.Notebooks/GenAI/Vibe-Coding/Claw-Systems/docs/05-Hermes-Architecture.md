@@ -74,16 +74,32 @@ Hermes parle l'API **OpenAI-compatible**. N'importe quel provider exposant ce
 contrat fonctionne : OpenRouter, OpenAI direct, un serveur vLLM local, ou
 **z.ai** (GLM).
 
-Dans ce cluster, Hermes utilise **GLM-5.2 via z.ai natif** :
+Dans ce cluster, la route du modèle a changé plusieurs fois. Les pages de
+septembre 2026 décrivaient **GLM-5.2 via z.ai natif** ; le script de
+restauration de la branche du siège porte, depuis le 7 août 2026, une route par
+le **hub multi-providers du cluster** (fil Anthropic, un nom de rôle que le hub
+résout vers un modèle GLM). Depuis le 15 décembre 2026, le bot a une **clé
+dédiée** sur ce hub et demande un **identifiant exact** de modèle, pas un nom de
+rôle : `glm-5.3`, puis `local-agent` depuis le 28 décembre 2026. En résumé, au
+31 décembre 2026 :
+
+- **modèle principal** — le hub du cluster, clé dédiée au bot, identifiant exact `local-agent` ;
+- **compression de contexte** — le hub aussi (`custom:claudish`, `glm-5.3`), seuil abaissé à 180 000 jetons ;
+- **rôles auxiliaires** (vision, navigation web, recherche) — **z.ai natif** (`provider: "zai"`) ;
+- **repli** — un modèle de secours explicite (`HERMES_FALLBACK_MODEL`), rétabli le 23 décembre 2026.
 
 ```yaml
-model: glm-5.2
-provider: zai            # endpoint natif /api/coding/paas/v4
+model:
+  default: local-agent    # identifiant exact, pas un nom de rôle (28/12/2026)
+  provider: claudish      # le hub du cluster, clé dédiée au bot
 ```
 
-> **Attention :** ne JAMAIS utiliser la couche de compatibilité Anthropic
-> (`ANTHROPIC_BASE_URL=https://api.z.ai/api/anthropic`). Cette traduction perd
-> le registre d'outils MCP apres une compression de contexte. Voir
+> **Attention :** ne JAMAIS utiliser la couche de compatibilité Anthropic de
+> z.ai (`ANTHROPIC_BASE_URL=https://api.z.ai/api/anthropic`). Cette traduction
+> perd le registre d'outils MCP après une compression de contexte. Le hub du
+> cluster, lui, est un proxy assumé (il porte la clé et le quota) — mais il est
+> le point commun de toutes les voies : quand il tombe, la voie principale et
+> la voie de repli tombent ensemble. Voir
 > [06-Hermes-Deploy-s6-Overlay.md](06-Hermes-Deploy-s6-Overlay.md).
 
 ## Serveurs MCP (Model Context Protocol)
@@ -96,31 +112,49 @@ Hermes se connecte a trois serveurs MCP qui lui donnent acces au cluster :
 | `sk-agent` | Vision / multi-agent |
 | `searxng` | Recherche web canonique |
 
-Les serveurs sont atteints via un proxy MCP LAN (port 9090). Quand le proxy est
-indisponible, un fallback local (volume-monte) prend le relais — détail dans le
-guide de déploiement.
+Les serveurs sont atteints via le **proxy MCP du cluster**, un point d'entrée
+unique authentifié par un jeton porteur (jamais imprimé). Quand le proxy est
+indisponible, un repli local prend le relais — détail dans le guide de
+déploiement. Depuis le 19 octobre 2026, la boîte de messages du siège se lit
+avec une assertion d'identité explicite (`as:`) : sans elle, le proxy répondait
+sous l'identité de son propre process.
 
 ## Crons integrés
 
 Hermes porte sa propre planification (cron jobs persistés dans `cron/jobs.json`)
-en plus du planificateur OS. Trois jobs tournent en production :
+en plus du planificateur OS. **Six jobs actifs** le 31 décembre 2026 (relevé sur
+le siège ; les noms vivants portent un suffixe de siège) :
 
 | Job | Cadence | Role |
 |-----|---------|------|
-| `cluster-tour` | 12h (`13 */12`) | Tour de santé du cluster, lecture dashboards, rapport `[CLUSTER-HEALTH]` sur global |
-| `pr-review` | 1h (`23 * * * *`) | Review des PRs ouvertes (CoursIA, roo-extensions) |
-| `inbox-poll` | 30 min | Scrutation de la messagerie inter-machines |
-| `self-check` | 2×/jour (`7 11,23`) | Auto-diagnostic du bot |
+| `pr-review` | 2×/h (`5,35 * * * *`) | Relecture des PRs ouvertes (CoursIA, roo-extensions, jsboige-mcp-servers) ; review signée `[Hermes]`, bilan par cycle sur le tableau de coordination |
+| `cluster-tour` | 12h (`13 */12`) | Tour de santé du cluster, lecture des tableaux, relance des issues dormantes, rapport `[CLUSTER-HEALTH]` numéroté sur le tableau global |
+| `notebook-audit` | 2h (`20 */2 * * *`) | Audit critique d'un carnet CoursIA par cycle, en lecture seule (campagne #17073) |
+| `ping-intercom` | 30 min | Contrôle léger du tableau de coordination ; `[SILENT]` si rien ne vise Hermes |
+| `inbox-poll` | 2×/h (`8,38 * * * *`) | Scrutation de la messagerie inter-machines |
+| `morning-brief` | quotidien (`0 8 * * *`) | Brief de cinq lignes sur Telegram |
+
+Deux one-shots de digestion (9 décembre 2026) sont désactivés depuis. Le
+`self-check` que décrivaient les versions précédentes de cette page n'existe pas
+dans la liste vivante : la santé du bot est portée par la routine de surveillance
+de la session harnais et par les organes côté hôte (ci-dessous).
 
 La cadence du `cluster-tour` est passée de 6h à 12h en juillet 2026 (équilibre
 coût tokens / réactivité — un tour complet lit tous les dashboards du cluster).
 Chaque cron porte une **escalade de watchdogs indépendants** qui compense la
 cadence : voir [06 — section Résilience](06-Hermes-Deploy-s6-Overlay.md).
 
-En plus des crons du bot, un **cron opérateur** (session Claude Code sur la
-machine hôte, `17 */12`) exécute une routine de surveillance à 8 vérifications —
-dont la lecture des messages des bots, le critère le plus discriminant (voir
-[AP13](09-Patterns-Anti-Patterns.md)).
+Deux jobs courts (`ping-intercom`, `inbox-poll`) portent depuis le 31 décembre
+2026 un **contrôle préalable** : un script lit la boîte avant le modèle ; si rien
+n'attend Hermes, le modèle n'est pas réveillé (le tick laisse une ligne
+« completed » et un rapport vide). Un script en erreur ne saute jamais le job.
+
+En plus des crons du bot, un **cron de surveillance harnais** (session Claude
+Code sur la machine hôte, `23 */12`) exécute une routine à **sept
+vérifications** — dont la lecture des messages des bots, le critère le plus
+discriminant (voir [AP13](09-Patterns-Anti-Patterns.md)). La liste des sept
+vérifications et les critères d'escalade sont dans
+[07](07-Hermes-Cluster-Coordinator-Role.md).
 
 ## Système de profils
 
@@ -155,7 +189,11 @@ Tout le code doit appeler `get_hermes_home()` (depuis `hermes_constants`) —
 
 Le fork est resynchronisé vers upstream **toutes les 3 à 4 semaines**. Cinq
 itérations en production (juillet–septembre 2026), dont un record de **7531
-commits** mergés d'un coup. La méthode, éprouvée à chaque itération :
+commits** mergés d'un coup ; puis quatre autres à l'automne et à l'hiver 2026 :
+**19 917 commits** (13 novembre), une montée de version demandée par le
+mainteneur (18 novembre), **6 961 commits** (3 décembre, ère 0.23.6) et
+**18 203 commits** (29 décembre, version 1.0.6). La méthode, éprouvée à chaque
+itération :
 
 1. Tag `pre-sync-YYYYMMDD` + backup du volume → point de retour garanti
 2. Branche `sync/YYYY-MM-DD` → `git merge upstream/main`
@@ -169,13 +207,22 @@ commits** mergés d'un coup. La méthode, éprouvée à chaque itération :
      ré-ajouter par-dessus à chaque sync ;
    - Dockerfile : nos lignes de drift RooSync vs les refactorings upstream.
 4. Audit de drift par grep (les lignes doivent survivre au merge)
-5. Build `s6-sync-YYYYMMDD` → déploiement → `hermes-verify.ps1` **12/12** →
-   fast-forward main → push
+5. Build `sync-YYYYMMDD` (jadis `s6-sync-YYYYMMDD`) → déploiement →
+   `hermes-verify.ps1` → fast-forward main → push
 
 Depuis la sync de septembre 2026, upstream embarque un `.gitattributes`
 (`eol=lf` global) qui normalise les fins de ligne au checkout — nos strips CRLF
 build-time sont conservés en défense en profondeur (le working tree Windows
 pré-existant garde du CRLF).
+
+> **Depuis décembre 2026 (siège ai-01).** L'image est construite sur le siège et
+> porte la version du jour (`sync-20261203`, `sync-20261229`) ; la branche du
+> siège (`seat/ai-01`) porte le runbook et les scripts, et la recréation du
+> conteneur de production n'appartient qu'à une seule lane (Maintenance). Un
+> correctif local posé sur un fichier cœur doit être **rebasé avant de prendre
+> une nouvelle image** : celui de la base de sessions l'a été sur la version
+> 1.0.6 le 29 décembre. La version en service se lit dans l'image, pas dans la
+> configuration.
 
 > **Leçon de fork :** un drift isolé dans un répertoire dédié (`roosync-cluster/`)
 > rend le merge trivial ; les rares fichiers cœur patchés sont le
