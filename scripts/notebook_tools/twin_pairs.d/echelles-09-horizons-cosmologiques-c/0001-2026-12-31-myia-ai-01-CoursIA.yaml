@@ -1,8 +1,0 @@
-date: '2026-12-31'
-by: myia-ai-01:CoursIA
-python_sha: 3cc2cb6e6772bcf695a7e9030806e54a097371a4
-csharp_sha: 683841ef6520e0a66ea80abf88859c79cba1bc5f
-content_python_sha: c40f35f0130c644faccc2ad12a9af540857341daee2226dd4e2e71f6b1e16e56
-content_csharp_sha: a2bb3e2f3f51f1f3b64d1f4acd4dea35c26e9290c5f90676c410aa2057bb037f
-reason: 'Premiere attestation de la paire Python/C#, a la revue de #36216 : sorties comparees cellule par cellule, memes valeurs.'
-audit_kind: manual
