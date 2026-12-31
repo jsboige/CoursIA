@@ -52,7 +52,7 @@ except ImportError:  # pragma: no cover - l'environnement CI installe PyYAML
     print("Erreur : PyYAML requis (pip install pyyaml).", file=sys.stderr)
     raise SystemExit(2)
 
-from twin_pairs_layout import discover_fiches  # noqa: E402
+from twin_pairs_layout import AUDIT_NAME_RE, discover_fiches  # noqa: E402
 
 
 def _load_entry(path: Path) -> list[dict]:
@@ -116,7 +116,16 @@ def touched_pairs(
             touched.add(path_to_name[normalized])
             continue
         if normalized.startswith(registry_prefix):
-            slug = normalized[len(registry_prefix):].split("/", 1)[0]
+            # Disposition miroir (#31742) : le slug n'est pas le premier
+            # segment (c'est le nom de la famille). Une attestation
+            # `<NNNN>-<annee>-….yaml` vit dans le dossier de sa fiche : le
+            # slug est le dossier parent ; une fiche `<slug>.yaml` porte le
+            # slug dans son nom, à n'importe quelle profondeur.
+            rest = normalized[len(registry_prefix) :].split("/")
+            if AUDIT_NAME_RE.match(rest[-1]):
+                slug = rest[-2] if len(rest) >= 2 else ""
+            else:
+                slug = Path(rest[-1]).stem
             touched.update(slug_to_names.get(slug, []))
     return touched
 
