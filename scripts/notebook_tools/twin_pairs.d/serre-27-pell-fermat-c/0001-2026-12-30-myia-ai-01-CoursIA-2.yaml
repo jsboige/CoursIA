@@ -1,0 +1,14 @@
+date: '2026-12-30'
+by: myia-ai-01:CoursIA-2
+python_sha: ffb47e9c6620e8c1cc4cbd57586d57d978f013f8
+csharp_sha: 8b3d72ac0e55050ffdf1581e65b5f55c2bc18ae6
+content_python_sha: ab70f1874d60d01d20f271c4e0873362e586bc69cd1c0cdf83c79a6aae756800
+content_csharp_sha: 2ceec631014ccf53307e02554d2e780bbab58b7d9cd7c7db53c957de4519aa9a
+reason: 'Portage C# de SERRE-27-pell-fermat-Python.ipynb (lecture firsthand des deux
+  cotes) : 36 cellules de part et d''autre, meme suite de types (MMCM x13), 13 cellules
+  de code ; execution reelle du jumeau C# sous le noyau .net-csharp le 30/12 : 13/13
+  cellules, 0 erreur, 0 avertissement CS8632, figure image/svg+xml presente (9472
+  caracteres) ; les 90 couples traces, les quatre limites de cadre et la minimalite
+  de chaque couple sont imprimes et controles dans la cellule 19 ; meme 36 cellules,
+  meme prose, les stubs rendent null comme le None de la source.'
+audit_kind: manual

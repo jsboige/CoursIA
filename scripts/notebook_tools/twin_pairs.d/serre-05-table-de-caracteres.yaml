@@ -1,0 +1,11 @@
+- name: "SERRE-05-table-de-caracteres"
+  family: "SciencesCalcul/Mathematiques/Serre100"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-05-table-de-caracteres-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-05-table-de-caracteres-Rust.ipynb
+  parity_level: semantic
+  known_differences:
+    - "2026-12-30 (myia-ai-01:vllm, #35908) : portage Rust std du carnet SERRE-05 (42 cellules dont 16 de code, 0 erreur, 3 cellules d'exercice en stub, une figure reecrite en SVG inline). La prose nomme `Rat` la ou la source nomme `Fraction` (cellules 14, 24, 26, 40) ; la figure de la cellule 31 est tracee a la main : les deux barres de couleur pavent exactement leur panneau (7 bandes) et les points verts sont places dans leurs cases. Les valeurs imprimees sont celles de la source (porte `rust-conformance` : 1 conforme, 0 divergence) ; la porte ne compare pas les figures."
+  engines:
+    python: {engine: "matplotlib, numpy", entry: "matplotlib.pyplot, numpy.array"}
+    rust: {engine: "bibliotheque standard Rust", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+  implementation_independence: distinct-engines
