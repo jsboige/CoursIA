@@ -239,6 +239,7 @@ Le répertoire `docs/` contient :
 | [exploitation-roosync.md](docs/exploitation-roosync.md) | Exploiter RooSync : ce qui tient la flotte ensemble (tableaux, messages, réservations), les pannes datées et ce qu'on en a tiré |
 | [CARTE-ESPACES.md](docs/CARTE-ESPACES.md) | Carte des espaces de la série (#14526) : inventaire mesuré des workspaces et voisins, classification, arborescence cible et plan de PRs atomiques |
 | [ROSTER-MACHINES.md](docs/ROSTER-MACHINES.md) | Roster daté des identités machine:workspace du cluster (#14527) : quatre groupes (actifs, dormants, joignables par WAKE, redondants) par faisceau de preuves, en attente du choix utilisateur |
+| [exploitation-memoire-du-cluster.md](docs/exploitation-memoire-du-cluster.md) | Mémoire du cluster : pourquoi et comment elle est passée d'un partage de fichiers à une base PostgreSQL — ce que c'est, l'ordre des gestes, les épisodes datés de l'exploitation, ce qui se mesure mieux depuis (#4427) |
 | [Claude-Code/docs/](Claude-Code/docs/) | Documentation Claude Code (installation, concepts, aide-mémoire) |
 | [Roo-Code/docs/](Roo-Code/docs/) | Documentation Roo Code (installation, guide) |
 | [activites/](../activites/) | Activités pédagogiques (déménagées hors Vibe-Coding, #18223 — lieu unique `GenAI/activites/`) |
