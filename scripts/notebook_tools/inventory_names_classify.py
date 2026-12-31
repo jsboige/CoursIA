@@ -118,6 +118,11 @@ WITNESS_HINTS = ("docker-configurations/notebook-runner/witness/",)
 # 2026-12-08 (#30552) : `coursia-argumentanalysis`, env conda dedie,
 # kernelspec pose par #31140 ; nom publie dans `docs/reference/kernels-runtime.md`.
 #
+# 2026-12-31 (#23175) : trois noyaux d'environnement, publies dans
+# `docs/reference/kernels-runtime.md` et mesures `python` dans leur carnet
+# porteur, entrent dans la table : `acestep`, `clipspy-31476`, `coursia-maf`.
+# Sur l'arbre aligne ba710e8ce9, `ambigu` passe de 5 a 1.
+#
 # Familles canoniques : (prefixe, famille). Les langues du depot.
 # `conda` est python : l'unique noyau `conda-torch` du corpus declare
 # `language_info.name == python` (mesure du 2026-11-28).
@@ -155,11 +160,14 @@ KERNEL_FAMILY_PREFIXES = (
 # par `lean` : le plus long prefixe gagne, il n'est plus range a tort
 # dans la famille Lean.
 KERNEL_LOCAL = (
+    ("acestep", "python", "docs/reference/kernels-runtime.md"),
     ("arviz110", "python", "docs/reference/kernels-runtime.md"),
     ("basicpitch-t4", "python", "COURSE_CATALOG.generated.json"),
+    ("clipspy-31476", "python", "docs/reference/kernels-runtime.md"),
     ("coursia-argumentanalysis", "python", "docs/reference/kernels-runtime.md"),
     ("coursia-drift", "python", "docs/reference/kernels-runtime.md"),
     ("coursia-genai-audio", "python", "COURSE_CATALOG.generated.json"),
+    ("coursia-maf", "python", "docs/reference/kernels-runtime.md"),
     ("coursia-ml-training", "python", "docs/reference/kernels-runtime.md"),
     ("coursia-py313", "python", "docs/reference/kernels-runtime.md"),
     ("dia-tts", "python", "docs/reference/kernels-runtime.md"),
