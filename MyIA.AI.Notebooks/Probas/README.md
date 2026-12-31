@@ -67,7 +67,7 @@ Changer de modèle pour mieux représenter les trajets longs et partir plus tôt
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
 | 06 | Évaluer une compétence : [C#](Infer/Infer-06-Skills-IRT-CSharp.ipynb) · [Python](PyMC/PyMC-06-Skills-IRT-Python.ipynb) | Séparer difficulté de la question et aptitude de l’élève ; interpréter une réussite sans confondre les deux paramètres. | Master | — |
-| 07 | Classer des joueurs : [C#](Infer/Infer-07-TrueSkill-CSharp.ipynb) · [Python](PyMC/PyMC-07-TrueSkill-Python.ipynb) | Après un match, réviser à la fois le niveau estimé et son incertitude ; un débutant et un vétéran ne reçoivent pas la même correction. | Master | [07b](Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb) |
+| 07 | Classer des joueurs : [C#](Infer/Infer-07-TrueSkill-CSharp.ipynb) · [Python](PyMC/PyMC-07-TrueSkill-Python.ipynb) | Après un match, réviser à la fois le niveau estimé et son incertitude ; un débutant et un vétéran ne reçoivent pas la même correction. | Master | [07b](Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb) · [07b Python](PyMC/PyMC-07b-TrueSkill-Formules-Fermees-Python.ipynb) |
 | 08 | Classifier : [C#](Infer/Infer-08-Classification-CSharp.ipynb) · [Python](PyMC/PyMC-08-Classification-Python.ipynb) | Transformer un score latent en probabilité, puis vérifier si les fréquences observées correspondent aux probabilités annoncées. | Master | [15 — processus gaussien (C#)](Infer/Infer-15-Sparse-Gaussian-Process.ipynb) · [en Python](PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb) |
 | 09 | Choisir un modèle : [C#](Infer/Infer-09-Model-Selection-CSharp.ipynb) · [Python](PyMC/PyMC-09-Model-Selection-Python.ipynb) | Un ajustement plus précis aux observations n’est pas forcément plus prédictif. Comparer l’évidence en C# et la validation par retrait d’une observation en Python. | Master | — |
 | 10 | Extraire des thèmes : [C#](Infer/Infer-10-Topic-Models-CSharp.ipynb) · [Python](PyMC/PyMC-10-Topic-Models-Python.ipynb) | Relier documents, thèmes et mots ; étudier comment les lois a priori influencent les thèmes que l’on peut distinguer. | Master | — |
@@ -97,7 +97,7 @@ Sur le mélange du cycliste, VMP attribue à la première composante une moyenne
 
 ### Autour de 07 et 11 : isoler le calcul
 
-[Classement en forme fermée](Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb) retrouve la mise à jour EP pour un duel avant de coupler plusieurs rencontres. [Instrumenter le modèle hiérarchique](PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb) sépare le coût de compilation du coût de chaque campagne de tirages.
+[Classement en forme fermée](Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb) retrouve la mise à jour EP pour un duel avant de coupler plusieurs rencontres ; côté PyMC, [les formes fermées de TrueSkill](PyMC/PyMC-07b-TrueSkill-Formules-Fermees-Python.ipynb) isolent la même mise à jour. [Instrumenter le modèle hiérarchique](PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb) sépare le coût de compilation du coût de chaque campagne de tirages.
 
 ## Sous-séries — de la licence à la recherche
 
