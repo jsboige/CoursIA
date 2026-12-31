@@ -37,3 +37,22 @@ Le protocole d'annotation multi-annotateurs produit un corpus dont **l'accord in
 - **ColBERT Humor** (200 000 textes courts EN, granularité binaire, **contrôles non-humoristiques intégrés**) : licence MIT vérifiée à la source à l'étape 1 — **re-vérifiée au geste de téléchargement**, et la publication (Moradnejad et al.) est **archivée au gisement bibliographique avant tout téléchargement**, chemin cité au manifeste ([bibliography-hygiene](../../../.claude/rules/bibliography-hygiene.md)).
 - **Aucun corpus au dépôt** avant ces préconditions. Ensuite : échantillon borné + manifeste (SHA, provenance, licence, date, compteurs) ; corpus complet hors dépôt (règle 512 Ko).
 - Le volet **FR** vient du protocole enseignant (scénarii Argumentum FR), pas d'un dataset externe ; l'écart EN/FR est chiffré au carnet 02.
+
+## Pilotes mesurés
+
+Deux annotateurs de familles distinctes — Qwen (`qwen3.6-35b-a3b`) et GLM via claudish (`glm-5.2`) — ont annoté le même échantillon ColBERT Humor (empreinte du corpus identique dans les deux rapports, `5b48647e…`). Le jeu source ne donne aucune référence humaine pour la forme dominante ou l'intensité : les kappas ci-dessous mesurent l'accord entre les deux modèles, pas une exactitude.
+
+| Rapport | Forme (kappa, paires) | Intensité (kappa, paires) | Second classement de la forme (kappa, paires) |
+|---|---|---|---|
+| [Essai sur 10 textes](../../../scripts/results/humor-20301-pilot-10.json) | 0,667 sur 10 | 0,769 sur 9 | 1,000 sur 8 |
+| [Essai sur 500 textes](../../../scripts/results/humor-20301-pilot-500.json) | 0,337 sur 456 | 0,524 sur 495 | 0,429 sur 443 |
+
+Sur le grand pilote, l'accord brut de première attribution atteint 59 % (269 cas sur 456), contre environ 38 % attendus au hasard selon les fréquences marginales d'usage. La stabilité individuelle au reclassage est de 422/500 pour Qwen et 272/443 pour GLM. Le kappa du second classement repasse sous le plancher de signal de 0,6 : 249 demandes de désambiguïsation ont été déclenchées, sans éliminer aucun texte.
+
+Pour vérifier la répartition des textes avant tout appel de modèle, le mode sans appel de `annotation_campaign.py` :
+
+```bash
+python scripts/humor_detection/annotation_campaign.py --dry-run --corpus chemin/dataset.csv --out essais-humour --limit 500 --seed 42
+```
+
+Licence à relever au geste : le rapport de 500 textes cite MIT pour le dépôt GitHub effectif de téléchargement et CC BY 4.0 pour la fiche de données IEEE Dataport (DOI 10.21227/fw8e-z983) ; le rapport de 10 textes cite uniquement cette dernière licence, pour la même adresse de téléchargement. Attribution, provenance, empreinte et référence de la publication (arXiv 2004.12765) sont conservées dans les rapports ; le corpus complet reste hors dépôt.
