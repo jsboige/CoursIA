@@ -1,0 +1,23 @@
+date: '2026-12-31'
+by: myia-ai-01:vllm
+python_sha: 01a2e089c3699d264f79ffbc1b5df80e7d219932
+csharp_sha: 1bc8a59a4d9384976873a959eedf30a59923afc0
+content_python_sha: 564d41c719c5efe57f68470c19add922d9cf0cb5d626f3eb2a85a24165a8a14c
+content_csharp_sha: 1d978ee9c079ceb5694c361b88859700d38539e7f31e4578381f2ab58cdf9980
+rust_sha: 132c8507c9d9ff14b79c67ba8c85ef458c14e018
+content_rust_sha: 993cc3975d00f2e385c9108179beab3510b4b1e2577836ad03c84d4692baf1ee
+reason: '2026-12-31 (myia-ai-01:vllm, PR #36183, revue coordinatrice du 09:52:09Z
+  et P3 Hermes) : les trois carnets de la paire réédités ensemble (sources seules,
+  sorties des cellules Python et C# non retouchées ; Rust rejoué sous evcxr frais,
+  16 cellules de code, 0 divergence de sortie, execution_count inchangés). Rust :
+  fonctions remises dans la cellule qui les explique (§1, §2, §3, §4) ; sw_realise,
+  sw_oracle_optimal et les bras _ => 0 / _ => "o4" supprimés (un nom inconnu arrête
+  le calcul). Markdown identique dans les trois langues : §0 rôles (information symétrique),
+  §4 12,5 paires par cellule, §5/§7/§9 bande ±0,1 gelée et inatteignable par le bruit
+  (écart-type exact 1,92 ; moyenne de 50 paires ≈ 0,27), attentes exactes 3,75 / 4,50
+  / 1,50 / 2,25 et écarts +0,75 / −2,25 / −1,50, H1 ne prouve rien par lui-même ;
+  Exercice 2 indice corrigé (3,225 = −0,525 sous le nul, o4 25 % → 42,5 %) ; « Shapley-Waldman
+  » → bien-être social (sw) ; Q3 always_a_prime hors optimum (écart 1,00 au §4). Conformité
+  rust_conformance : 530 mesures conformes, 0 divergence. Attestation manuelle posée
+  en dernière opération sur les blobs committés (3608ca019f).'
+audit_kind: manual

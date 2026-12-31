@@ -26,7 +26,7 @@
       "IIT/ICT-Series/ICT-03b-RobustnessDelayedGratification-Python.ipynb",
       "IIT/ICT-Series/ICT-05b-AgencyRegeneration-Python.ipynb",
       "IIT/ICT-Series/ICT-14-ArrowOfTimeReversibilization-Python.ipynb",
-      "IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb"
+      "IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb"
     ],
     "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats": [
       "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb",
@@ -76,7 +76,7 @@
     ],
     "Probas/PyMC": [
       "Probas/PyMC/PyMC-18-Survival-Analysis-Python.ipynb",
-      "Probas/PyMC/PyMC-Observabilite-OTel.ipynb"
+      "Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb"
     ],
     "QuantConnect/Python": [
       "QuantConnect/Python/QC-Py-Cloud-05-MLP-Forecasting-Python.ipynb"

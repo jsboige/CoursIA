@@ -75,6 +75,12 @@ Les carnets 00a, 00b et 00c téléchargent Fashion-MNIST par `torchvision` ; leu
 
 Les jumeaux C# s'exécutent dans .NET Interactive, avec `#r "nuget:TorchSharp-cpu, 0.107.0"`.
 
+## Ce que les sorties committées montrent
+
+**Le rang achète de la capacité d'entraînement, pas de la qualité sur du texte réservé.** Dans [FT-02](FT-02-QLoRA-Quantization-Python.ipynb), la perplexité moyenne sur le texte réservé passe de 24,964 au rang 4 à 34,383 au rang 64, alors même que la perte d'entraînement diminue. Le choix du rang se fait donc sur la mesure réservée, jamais sur la perte d'entraînement seule.
+
+**DPO apprend vite ce qu'il a vu, et moins bien ce qu'il n'a pas vu.** Dans [FT-04](FT-04-RLHF-DPO-Python.ipynb), après trois époques, le modèle place la réponse attendue en tête pour 105 des 108 paires d'entraînement et pour 10 des 18 paires d'évaluation jamais vues. Les paires sont séparées par fonds avant la fabrication des variantes : c'est cette séparation qui rend l'écart mesurable.
+
 ## Pour aller plus loin
 
 ### Concepts clés

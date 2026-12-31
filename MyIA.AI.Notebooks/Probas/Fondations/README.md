@@ -12,6 +12,12 @@ Une moyenne de mesures indépendantes et une moyenne de tirages successifs d'une
 - Vous creusez un palier : confrontez la variance groupée aux moyennes de chaque chaîne.
 - Vous cherchez la recherche en cours : passez du mélange bimodal au problème inverse de percolation.
 
+### Deux raisons de recommencer un calcul
+
+Pour le [théorème central limite](Probas-01-CLT-Theoreme-Central-Limite-Python.ipynb), répéter le tirage de lots indépendants permet d'étudier la distribution de leurs moyennes : les observations d'origine peuvent rester dissymétriques. Comparez leur histogramme à celui des moyennes de lots de tailles croissantes, en gardant à l'esprit les hypothèses du théorème.
+
+Avec [Metropolis](Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb), chaque proposition dépend du point courant. Une proposition refusée laisse la chaîne sur place : cet état répété compte dans l'estimation. Si l'autocorrélation est positive et persistante, le nombre de tirages surestime l'information disponible par rapport à autant de tirages indépendants. Comparez plusieurs chaînes et leur taille effective estimée plutôt que de vous fier à un seul histogramme.
+
 ## Parcours principal — licence et master
 
 | Expérience | Notebook | Ce qu'on y apprend | Public | Pour approfondir |

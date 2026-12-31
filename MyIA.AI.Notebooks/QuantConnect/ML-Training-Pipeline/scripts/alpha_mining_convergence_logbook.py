@@ -225,7 +225,7 @@ def execute_notebook_up_to_ga(nb: dict, idx: int) -> dict:
                     continue
                 source = "".join(cell["source"])
                 if source.strip():
-                    exec(compile(source, "<QC-Py-42 cellule %d>" % i, "exec"), namespace)
+                    exec(compile(source, "<QC-Py-26b cellule %d>" % i, "exec"), namespace)
     finally:
         deap_algorithms.eaMuPlusLambda = original
     namespace["__stdout__"] = buffer.getvalue()
@@ -493,7 +493,7 @@ def write_curve(path: Path, per_seed: dict, seeds, best_fixed_name: str, fixed: 
                      % (best_fixed_name, fixed[best_fixed_name]))
     ax.set_xlabel("generation")
     ax.set_ylabel("fitness (IC d'entrainement - 0.001 x taille de l'expression)")
-    ax.set_title("Alpha mining par evolution : convergence par generation (QC-Py-42)")
+    ax.set_title("Alpha mining par evolution : convergence par generation (QC-Py-26b)")
     # Legende hors du cadre : a l'interieur, elle recouvrait la courbe de la
     # graine 0 (0.1001 a partir de la generation 4).
     ax.legend(fontsize=8, loc="center left", bbox_to_anchor=(1.01, 0.5))

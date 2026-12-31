@@ -1616,7 +1616,9 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     # compteurs d'etat du depot restent surveilles.
     #
     # Mesures FIGEES du film Gource 4K de la serie Vibe-Coding (EPIC #28070,
-    # PR #28786) : les « N lignes » ci-dessous comptent les lignes de texte
+    # PR #28786) -- page docs/film-du-depot/fabrication.md depuis #36235 (la
+    # section a demenage du README de la serie) : les « N lignes » ci-dessous
+    # comptent les lignes de texte
     # que l'OCR de Windows lit sur une TRAME du film, pas les lignes d'un
     # fichier du depot. Le film est livre hors depot et ne change pas : la
     # mesure ne derive avec aucun commit de CoursIA. Meme classe que le run
@@ -1625,7 +1627,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     # au jour du rendu) ne sont PAS exempte : ils ont ete retires de la prose
     # au profit du predicat.
     ArtifactExemption(
-        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/README.md",
+        path="docs/film-du-depot/fabrication.md",
         motif=re.compile(r"la date : 151 lignes"),
         raison=(
             "Film Gource 4K livre hors depot (PR #28786) : lignes de texte "
@@ -1635,7 +1637,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
         ),
     ),
     ArtifactExemption(
-        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/README.md",
+        path="docs/film-du-depot/fabrication.md",
         motif=re.compile(r"profondeur 2 ; 66 lignes"),
         raison=(
             "Meme film, meme compteur OCR, meme extrait en profondeur 1. "
@@ -1643,7 +1645,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
         ),
     ),
     ArtifactExemption(
-        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/README.md",
+        path="docs/film-du-depot/fabrication.md",
         motif=re.compile(r"profondeur 1 ; 41 lignes"),
         raison=(
             "Meme film, meme compteur OCR, meme extrait en profondeur 1 avec "
@@ -1651,7 +1653,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
         ),
     ),
     ArtifactExemption(
-        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/README.md",
+        path="docs/film-du-depot/fabrication.md",
         motif=re.compile(r"mesure donne 828 lignes"),
         raison=(
             "Meme compteur OCR sur le film entier livre (182 trames) : total "
