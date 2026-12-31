@@ -41,9 +41,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          cell: 4
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
+          absent: "Le texte C# utilise CRLF sur Windows ; les trois lignes sont comparées séparément ci-dessous."
     - id: c4_vitesse_du_choc_ul_1_2_ur_0_4
       description: "« vitesse du choc (uL=1.2, uR=0.4) : » de la cellule 4, même valeur sur les trois côtés"
       tolerance: 0
@@ -254,7 +252,24 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "La cellule C# 18 diffère du texte Python (ligne 2 : « … | intérieur du fan 0.705 ; coin gauche 0.729 ; coin droit 0… » contre « … | intérieur du fan  0.705 ; coin gauche  0.729 ; coin droit… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "La cellule C# 18 diffère du texte Python par les espaces de mise en forme des valeurs régionales ; la comparaison stricte porte sur Python et Rust. Les valeurs sont contrôlées dans le carnet C#."
+    - id: c18_godunov_ordre_global
+      description: "Ordre global de Godunov sur la raréfaction, comparé entre les trois carnets"
+      tolerance: 0.0005
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(?m)^Godunov\s+ordre global\s+([0-9.]+)'
+          transform: float
+        rust:
+          cell: 18
+          pattern: '(?m)^Godunov\s+ordre global\s+([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 18
+          pattern: '(?m)^Godunov\s+ordre global\s+([0-9.]+)'
+          transform: float
     - id: c18_reproduction_de_numerique_01
       description: "« reproduction de Numérique-01 : » de la cellule 18, même valeur sur les trois côtés"
       tolerance: 0
