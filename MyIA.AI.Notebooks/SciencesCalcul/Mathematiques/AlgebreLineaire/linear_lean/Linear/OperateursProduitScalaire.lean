@@ -16,11 +16,11 @@
   l'opérateur de 7.19 sur `ℂ²` (7.33), opérateurs positifs (7.34 ;
   7.38, sens (a) ⇒ (b) et (f) ⇒ (a) ; 7.43), isométries et opérateurs
   unitaires (7.44, 7.49, 7.51, 7.53), valeurs singulières (7.64 (b),
-  7.65, 7.68 (a), 7.69 sens direct, paire de Schmidt de l'exercice 7E.2).
+  7.65, 7.68 (a), 7.69 sens direct, paire de Schmidt de l'exercice 7E.2)
+  et décomposition en valeurs singulières (7.70).
   Restent à écrire : l'autre direction de 7.31 (un opérateur normal sur
   `ℂ` est diagonalisable dans une base orthonormée, par le théorème de
-  Schur 6.38), puis la décomposition en valeurs singulières 7.70 et la
-  section 7F.
+  Schur 6.38) et la section 7F.
 
   Les espaces sont de dimension finie : Mathlib y fournit l'adjoint d'une
   application linéaire (`LinearMap.adjoint`, `≃ₗ⋆`) et l'algèbre de star
@@ -1357,6 +1357,84 @@ theorem inner_T_of_eigenvectors_adjoint_comp_self {T : E →ₗ[𝕜] F} {μ ν 
     exact absurd (by exact_mod_cast this : ν = μ) (Ne.symm hμν)
   · rw [h1, h]
     simp
+
+/-- **Vers 7.70** — si `a` est un vecteur propre de `T* ∘ₗ T` de valeur
+propre réelle `μ`, alors `⟪T a, T b⟫ = μ ⟪a, b⟫` pour tout `b` :
+`⟪T a, T b⟫ = ⟪T* (T a), b⟫`. -/
+theorem inner_T_of_eigenvector {T : E →ₗ[𝕜] F} {μ : ℝ} {a : E}
+    (ha : (LinearMap.adjoint T ∘ₗ T) a = (μ : 𝕜) • a) (b : E) :
+    inner 𝕜 (T a) (T b) = (μ : 𝕜) * inner 𝕜 a b := by
+  rw [LinearMap.comp_apply] at ha
+  have hcast : (starRingEnd 𝕜) (μ : 𝕜) = (μ : 𝕜) := by simp
+  rw [← LinearMap.adjoint_inner_left T b (T a), ha, inner_smul_left, hcast]
+
+/-- **Axler 7.70** — décomposition en valeurs singulières : pour `T : E →ₗ[𝕜] F`
+entre espaces de dimension finie, il existe une base orthonormée `e` de `E`,
+des nombres réels `s i ≥ 0` et des vecteurs `f i` de `F`, orthonormés sur
+l'ensemble des `i` où `s i ≠ 0`, tels que
+`T v = ∑ i, (s i : 𝕜) • ⟪e i, v⟫ • f i` pour tout `v`
+(coefficient `⟪e i, v⟫`, linéaire en `v`, convention de Mathlib). On prend `e` base
+orthonormée de vecteurs propres de `T* ∘ₗ T`, `s i = √μ i` et
+`f i = (s i)⁻¹ • T (e i)` quand `s i ≠ 0` (0 sinon) ; les termes à `s i = 0`
+s'évanouissent car `‖T (e i)‖² = μ i = 0`. -/
+theorem singular_value_decomposition (T : E →ₗ[𝕜] F) :
+    ∃ (e : OrthonormalBasis (Fin (Module.finrank 𝕜 E)) 𝕜 E)
+      (s : Fin (Module.finrank 𝕜 E) → ℝ) (f : Fin (Module.finrank 𝕜 E) → F),
+      (∀ i, 0 ≤ s i) ∧
+      (∀ i, s i ≠ 0 → ∀ j, s j ≠ 0 → inner 𝕜 (f i) (f j) = if i = j then 1 else 0) ∧
+      (∀ v : E, T v = ∑ i, (s i : 𝕜) • inner 𝕜 (e i) v • f i) := by
+  obtain ⟨b, μ, hμ, hμnonneg⟩ := eigenvalues_adjoint_comp_self_nonneg T
+  set s : Fin (Module.finrank 𝕜 E) → ℝ := fun i => Real.sqrt (μ i) with hs_def
+  set f : Fin (Module.finrank 𝕜 E) → F :=
+    fun i => if h : s i ≠ 0 then ((s i : 𝕜))⁻¹ • T (b i) else 0 with hf_def
+  have hs : ∀ i, s i = Real.sqrt (μ i) := fun i => rfl
+  have hs_nonneg : ∀ i, 0 ≤ s i := fun i => Real.sqrt_nonneg _
+  have hμ_eq : ∀ i, μ i = (s i) ^ 2 := fun i => (Real.sq_sqrt (hμnonneg i)).symm
+  have hf_pos : ∀ i, s i ≠ 0 → f i = ((s i : 𝕜))⁻¹ • T (b i) :=
+    fun i hi => dif_pos hi
+  refine ⟨b, s, f, hs_nonneg, ?_, ?_⟩
+  · intro i hi j hj
+    by_cases hEq : i = j
+    · subst hEq
+      rw [if_pos rfl]
+      have hsK : (s i : 𝕜) ≠ 0 := by exact_mod_cast hi
+      have hnorm : inner 𝕜 (T (b i)) (T (b i)) = ((s i : 𝕜)) ^ 2 := by
+        rw [inner_self_eq_norm_sq_to_K, ← RCLike.ofReal_pow,
+          norm_sq_T_of_eigenvector_adjoint_comp_self (hμ i) (b.orthonormal.norm_eq_one i),
+          hμ_eq i, RCLike.ofReal_pow]
+      rw [hf_pos i hi, inner_smul_left, inner_smul_right, hnorm]
+      have hcast : (starRingEnd 𝕜) (((s i : 𝕜))⁻¹) = ((s i : 𝕜))⁻¹ := by
+        rw [map_inv₀]; simp
+      rw [hcast]
+      field_simp
+    · rw [if_neg hEq, hf_pos i hi, hf_pos j hj, inner_smul_left, inner_smul_right,
+        inner_T_of_eigenvector (hμ i) (b j), b.orthonormal.2 hEq, mul_zero]
+      simp
+  · intro v
+    have hv : v = ∑ i, inner 𝕜 (b i) v • b i := by
+      nth_rewrite 1 [← b.sum_repr v]
+      apply Finset.sum_congr rfl
+      intro i _
+      rw [b.repr_apply_apply]
+    nth_rewrite 1 [hv]
+    rw [map_sum]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [map_smul]
+    by_cases hi : s i = 0
+    · have hμ0 : μ i = 0 := by
+        have h : (s i) ^ 2 = μ i := by rw [hs i]; exact Real.sq_sqrt (hμnonneg i)
+        rw [hi] at h
+        norm_num at h
+        exact h.symm
+      have hn : ‖T (b i)‖ ^ 2 = μ i :=
+        norm_sq_T_of_eigenvector_adjoint_comp_self (hμ i) (b.orthonormal.norm_eq_one i)
+      rw [hμ0, sq_eq_zero_iff, norm_eq_zero] at hn
+      rw [hn, smul_zero, hi]
+      simp
+    · have hsK : (s i : 𝕜) ≠ 0 := by exact_mod_cast hi
+      rw [hf_pos i hi, smul_smul, smul_smul, mul_comm (s i : 𝕜) (inner 𝕜 (b i) v),
+        mul_assoc, mul_inv_cancel₀ hsK, mul_one]
 
 end ValeursSingulieres
 

@@ -33,7 +33,7 @@ l'Epic #24838 sanctionne « `.lean` quand c'est possible » (veto notebooks du
 | `Linear/Polynomes.lean` | facteur linéaire et zéro, nombre de zéros, division, factorisations sur `ℂ` et sur `ℝ` | 4.6, 4.8, 4.9, 4.12-4.16 |
 | `Linear/Eigenvalues.lean` | sous-espaces invariants, valeurs et vecteurs propres, existence sur `ℂ`, polynôme minimal | 5.1, 5.2, 5.5, 5.8, 5.11, 5.12, 5.15-5.19, 5.22, 5.27 |
 | `Linear/ProduitScalaire.lean` | produit scalaire dans la convention d'Axler, norme, orthogonalité, Cauchy–Schwarz, familles orthonormées | 6.2, 6.6-6.14, 6.17, 6.21, 6.22 |
-| `Linear/OperateursProduitScalaire.lean` | adjoint, opérateurs auto-adjoints et normaux, théorème spectral, trois exemples, opérateurs positifs, isométries et unitaires, valeurs singulières | 7.1, 7.5, 7.6, 7.9, 7.10, 7.12, 7.14, 7.16, 7.18-7.23, 7.26, 7.27, 7.29, 7.30, 7.31 (sens (c) ⇒ (a)), 7.33, 7.34, 7.38 (sens (a) ⇒ (b) et (f) ⇒ (a)), 7.43, 7.44, 7.49 ((a) ⇔ (b) ⇔ (c)), 7.51, 7.53 ((a) ⇔ (b)), 7.64 (b), 7.65, 7.68 (a), 7.69 (sens direct), exercice 7E.2 |
+| `Linear/OperateursProduitScalaire.lean` | adjoint, opérateurs auto-adjoints et normaux, théorème spectral, trois exemples, opérateurs positifs, isométries et unitaires, valeurs singulières | 7.1, 7.5, 7.6, 7.9, 7.10, 7.12, 7.14, 7.16, 7.18-7.23, 7.26, 7.27, 7.29, 7.30, 7.31 (sens (c) ⇒ (a)), 7.33, 7.34, 7.38 (sens (a) ⇒ (b) et (f) ⇒ (a)), 7.43, 7.44, 7.49 ((a) ⇔ (b) ⇔ (c)), 7.51, 7.53 ((a) ⇔ (b)), 7.64 (b), 7.65, 7.68 (a), 7.69 (sens direct), exercice 7E.2, 7.70 |
 | `Linear.lean` | agrégateur racine | — |
 
 Les compagnons `LINEAR-01` (chapitres 1-2) et `LINEAR-02` (applications
