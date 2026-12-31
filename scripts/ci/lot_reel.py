@@ -14,9 +14,10 @@ la joue a leur place, pour un lot :
    statut que l'organe peut contredire.
 
 Lot vert : toutes les PRs sont vertes. Lot rouge : le job `Lot -- recherche du
-coupable` a deja rejoue les seuls tests rouges PR par PR ; la ou les coupables
-sont rouges, les autres vertes. Si le coupable n'est pas nomme : une relance,
-puis le lot est coupe en deux.
+coupable` a deja rejoue les seuls tests rouges PR par PR ; les coupables nommes
+sont rouges des qu'ils sont nommes, verdict complet ou partiel. Attribution
+complete, les autres sont vertes ; attribution partielle, elles sont coupees en
+deux. Sans coupable nomme : une relance, puis le lot est coupe en deux.
 
 Une PR dont la suite lourde a ete annulee ou morte par delai avant de conclure
 (`pr_gate.CONCLUSION_UNCONCLUDED`) entre aussi dans le lot : `PR gate` lit son
@@ -437,20 +438,105 @@ def ecrire_etat(etat: dict) -> None:
         raise
 
 
+def _coupables_nommees(rapport: dict, numeros: list[int]) -> dict[int, list[str]]:
+    """Les coupables nommes du rapport, restreints au lot et aux listes non vides."""
+    brut = rapport.get("coupables")
+    if not isinstance(brut, dict):
+        return {}
+    nommees: dict[int, list[str]] = {}
+    for numero, tests in brut.items():
+        if isinstance(numero, int):
+            cle = numero
+        elif isinstance(numero, str) and numero.isdigit():
+            cle = int(numero)
+        else:
+            continue
+        if cle in numeros and isinstance(tests, list) and tests:
+            nommees[cle] = list(tests)
+    return nommees
+
+
+def _paires_interaction(rapport: dict) -> set[frozenset[int]]:
+    """Paires connues dont l'interaction seule fait echouer un test inexplique.
+
+    Une paire est connue si une mesure a deux PRs est rouge sur un test
+    inexplique, alors que les deux mesures a une PR et la mesure de `main`
+    sont vertes sur ce test. Sans paire mesuree, aucune coupe n'est imposee.
+    """
+    mesures = rapport.get("mesures")
+    inexpliques = set(rapport.get("inexpliques") or [])
+    if not isinstance(mesures, list) or not inexpliques:
+        return set()
+
+    def rouges_de(groupe: set[int]) -> set[str] | None:
+        for mesure in mesures:
+            if isinstance(mesure, dict) and isinstance(mesure.get("prs"), list) \
+                    and set(mesure["prs"]) == groupe:
+                return set(mesure.get("rouges") or [])
+        return None
+
+    sur_main = rouges_de(set()) or set()
+    paires: set[frozenset[int]] = set()
+    for mesure in mesures:
+        if not isinstance(mesure, dict) or not isinstance(mesure.get("prs"), list) \
+                or len(mesure["prs"]) != 2:
+            continue
+        if not set(mesure.get("rouges") or []) & (inexpliques - sur_main):
+            continue
+        for singleton in ({mesure["prs"][0]}, {mesure["prs"][1]}):
+            rouges = rouges_de(singleton)
+            if rouges is None or rouges & inexpliques:
+                break
+        else:
+            paires.add(frozenset(mesure["prs"]))
+    return paires
+
+
+def _couper(restantes: list[int], paires: set[frozenset[int]]) -> list[dict]:
+    """Coupe le reste en deux moities equilibrees, en separant chaque paire
+    d'interaction connue. Une seule PR restante se rejoue telle quelle."""
+    if not restantes:
+        return []
+    if len(restantes) == 1:
+        return [{"prs": restantes, "origine": "dichotomie"}]
+    moities: list[list[int]] = [[], []]
+    for numero in restantes:
+        cible = 0 if len(moities[0]) <= len(moities[1]) else 1
+        if any(paire - {numero} <= set(moities[cible]) for paire in paires):
+            cible = 1 - cible
+        moities[cible].append(numero)
+    return [{"prs": moities[0], "origine": "dichotomie"},
+            {"prs": moities[1], "origine": "dichotomie"}]
+
+
 def decider(lot: dict, run: dict, rapport: dict | None) -> dict:
     """Ce qu'un lot termine entraine. Pure : aucune lecture, aucune ecriture.
 
     Rend `verts`, `rouges` ({pr: tests}), `sans_verdict` ({pr: motif}, quand aucun
     test n'est nomme), `relancer`, et `scinder` (deux moities).
+
+    Les coupables nommes sont exploites des que le rapport les donne, verdict
+    complet ou non : le verdict `non-attribue` ne veut dire que des echecs
+    restent inexpliques, pas que les coupables connus sont a douter. Attribution
+    complete, les autres sont vertes ; attribution partielle, elles sont
+    rejouees en moities et seules les nominees sont rouges, des le premier
+    essai. Sans coupable nomme, une relance puis la dichotomie ordinaire.
     """
     numeros = [p["pr"] for p in lot["prs"]]
     rapport = rapport or {}
     suite: dict = {"verts": [], "rouges": {}, "sans_verdict": {}, "relancer": False, "scinder": []}
     if run["conclusion"] == "success":
         return {**suite, "verts": numeros}
+    nommees = _coupables_nommees(rapport, numeros)
     if rapport.get("verdict") == "attribue":
-        rouges = {int(n): t for n, t in rapport["coupables"].items()}
-        return {**suite, "verts": [n for n in numeros if n not in rouges], "rouges": rouges}
+        # Attribution complete, coupables ou rouge deja sur `main` : les PRs
+        # non nominees sont vertes, meme quand aucune n'est nommee.
+        return {**suite, "verts": [n for n in numeros if n not in nommees],
+                "rouges": nommees}
+    if nommees:
+        restantes = [n for n in numeros if n not in nommees]
+        return {**suite, "rouges": nommees,
+                "scinder": _couper(restantes, _paires_interaction(rapport))}
     if run["run_attempt"] < 2:
         return {**suite, "relancer": True}
     if len(numeros) == 1:

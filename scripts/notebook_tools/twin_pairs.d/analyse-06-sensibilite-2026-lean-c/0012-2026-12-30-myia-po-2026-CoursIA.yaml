@@ -1,0 +1,15 @@
+date: '2026-12-30'
+by: myia-po-2026:CoursIA
+python_sha: 142e9f6bc006190fba18ab3e42e7be04b9b8ab47
+csharp_sha: 3c743bab5c4c4522775474a3bef7d104135021a5
+content_python_sha: 0e6955ce288c3853790447af6fc51a9c5a7c8c59da23af1f95e6409bad997a09
+content_csharp_sha: 7592884816a13c4c099bac13afd9d856016be054809c7273a8f4d5f8e7460e4c
+rust_sha: 406edb057a0d58d1e212f051a13ee95c7d06dc9b
+content_rust_sha: 8e99528764a5de1f5a045f8ca1226afb546d02cc4e75950127c4eee0f4c27bd9
+reason: 'seconde passe #35402 : cellule 8 des trois carnets ANALYSE-06 bornee par
+  motifs sans la ligne set_option (Sens2026.lean lignes 66-89) ; Python FR re-execute
+  (10/10, 0 erreur), jumeau EN a sorties recopiees du FR (render_notebook.py --reprovenance),
+  jumeau Rust re-execute sous evcxr (10 cellules de code, 0 erreur, cellule 8 a 53
+  objets) ; les 10 sorties de code du Rust egalent celles du Python ; conformite Rust
+  35/35'
+audit_kind: manual
