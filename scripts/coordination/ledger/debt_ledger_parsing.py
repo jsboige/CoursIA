@@ -246,6 +246,12 @@ ISSUE_DEBT_FIELDS: tuple[FieldSpec, ...] = (
 
 GPU_RESERVATION_STATES: tuple[str, ...] = ("held", "released", "stale")
 
+#: Verdicts de la porte de RAM de l'hote, tels que les rend le workspace
+#: Maintenance (`monitoring/memory/check_memory_headroom.ps1`). ``NON_MESURE``
+#: est le verdict de l'organe lui-meme quand il ne peut pas mesurer : il est
+#: un niveau a part entière, pas une absence de champ.
+GPU_RESERVATION_RAM_LEVELS: tuple[str, ...] = ("VERT", "ORANGE", "ROUGE", "NON_MESURE")
+
 GPU_RESERVATION_FIELDS: tuple[FieldSpec, ...] = (
     FieldSpec(
         "state",
@@ -277,6 +283,24 @@ GPU_RESERVATION_FIELDS: tuple[FieldSpec, ...] = (
         "issue",
         "issue-ref",
         description="The execution issue this hold serves ('owner/repo#N'), when one exists.",
+    ),
+    FieldSpec(
+        "vram_free_gib",
+        "decimal",
+        description=(
+            "Free VRAM measured on the device (GiB), published by the machine that "
+            "carries the card. Absent = not measured : a released reservation does "
+            "not prove the card is free."
+        ),
+    ),
+    FieldSpec(
+        "ram_level",
+        "enum",
+        values=GPU_RESERVATION_RAM_LEVELS,
+        description=(
+            "Verdict of the host RAM gate at publication time (VERT/ORANGE/ROUGE/"
+            "NON_MESURE). Absent = not measured."
+        ),
     ),
 )
 
@@ -654,6 +678,14 @@ def normalize_field_value(spec: FieldSpec, value: Any, entity: dict[str, Any]) -
             )
         return value
     if spec.kind == "hours":
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
+            raise ObservationError(
+                "invalid_field_value", f"{spec.name}={value!r} is not a non-negative number"
+            )
+        return round(float(value), 3)
+    if spec.kind == "decimal":
+        # Nombre non signe, arrondi a trois decimales : la meme normalisation
+        # que "hours", sans la semantique d'heures.
         if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
             raise ObservationError(
                 "invalid_field_value", f"{spec.name}={value!r} is not a non-negative number"

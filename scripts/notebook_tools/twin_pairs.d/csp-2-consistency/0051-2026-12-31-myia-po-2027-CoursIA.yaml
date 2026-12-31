@@ -1,0 +1,12 @@
+date: '2026-12-31'
+by: myia-po-2027:CoursIA
+python_sha: eb18834f173edef194315680b825f940b728ea1d
+csharp_sha: 44e2493553ec0e4ecc4726cc091f3752e6802212
+content_python_sha: 8f3ebeae3c935a2e803bae16b272ff28e7f922475a8f92475119a5fe83bd7844
+content_csharp_sha: f5ecc3026f1027f7bf5bc4362b077b79b8c63410f89948e25d518aae6faee2e3
+rust_sha: 41a2093b7f3b6f65450995dc0df8915ed2cd60d8
+content_rust_sha: 32517e38077040940621f797e2b639a7ce43743e992f00d754dcfb5f7e680aa4
+reason: 're-execution des deux jumeaux apres correction du ratchet de sortie (cellule
+  41 : 96 -> 18 objets de sortie cote Rust) ; parite de texte c41_text reverifiee
+  par check_rust_conformance.py --entry csp-02-consistency (1 conforme, 0 divergence)'
+audit_kind: manual

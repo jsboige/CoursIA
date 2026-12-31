@@ -103,10 +103,30 @@ class Observation:
     issue: str
     observation_id: str
     evidence: str
+    #: VRAM **libre mesuree** sur le device au moment de l'observation (Go).
+    #: Publiee par la machine qui porte la carte ; absente = marge non mesuree.
+    vram_free_gib: float | None = None
+    #: Niveau de la porte de RAM de l'hote au moment de l'observation
+    #: ("VERT" / "ORANGE" / "ROUGE"), calcule par la porte de CE hote.
+    ram_level: str = ""
 
     @property
     def device(self) -> str:
         return f"{self.machine}#gpu{self.gpu_index}"
+
+
+def _opt_float(value: Any) -> float | None:
+    """Un nombre opcional, lu sans faire echouer la lecture de l'observation.
+
+    Une observation publiee par une machine tierce peut porter un champ
+    absent, vide ou mal forme : elle reste lisible, le champ devient `None`.
+    """
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
 
 
 def parse_observation(payload: dict[str, Any]) -> Observation | None:
@@ -132,6 +152,8 @@ def parse_observation(payload: dict[str, Any]) -> Observation | None:
         issue=str(fields.get("issue") or ""),
         observation_id=str(payload.get("observation_id") or ""),
         evidence=str(payload.get("evidence") or ""),
+        vram_free_gib=_opt_float(fields.get("vram_free_gib")),
+        ram_level=str(fields.get("ram_level") or "").strip().upper(),
     )
 
 
