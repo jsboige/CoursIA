@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-po-2024:CoursIA-2
+python_sha: 77eac4d6edfbd656a6b366bb55e1708796052084
+csharp_sha: 06d6d820ef1fa3aa188a0ae2bba6a7c8e7cd284f
+content_python_sha: e156e8f0b9c76f56a555b8d04d5d94a5004fb3563fca5841b2b513f7cba81665
+content_csharp_sha: 768193574404bdb5b442ebadebb1c45ead350457be557eced6215d74b848a304
+rust_sha: 0e97e15b75adc49cebe565eb1a8b463c3ca88e0d
+content_rust_sha: 3613e95cfdd9d27a7a065fa9499462d21d4103f60a28674e5ac25da9da31ff56
+reason: re-attestation apres re-execution du jumeau Python de Coalitions-07 en 3.13
+  et scrub du chemin machine du jumeau Rust
+audit_kind: manual
