@@ -21,7 +21,7 @@ redemarrages, et expose le bot Telegram + les jobs cron.
 ### Tokens requis
 
 1. **Telegram Bot Token** — via [@BotFather](https://t.me/BotFather)
-2. **Clé du hub du cluster, dédiée au bot** — modèle principal et compression de contexte ; et une **clé z.ai** pour les rôles auxiliaires (vision, navigation web, recherche). Deux réglages non secrets accompagnent la clé : l'identifiant exact du modèle principal (`HERMES_MAIN_MODEL`) et, en option, un modèle de repli (`HERMES_FALLBACK_MODEL`)
+2. **Clé du hub du cluster, dédiée au bot** — modèle principal et compression de contexte ; sur ce siège, les rôles auxiliaires (vision, navigation web, recherche) déclarent `provider: "zai"` et passent par le même hub (voir « Route du modèle »). Deux réglages non secrets accompagnent la clé : l'identifiant exact du modèle principal (`HERMES_MAIN_MODEL`) et, en option, un modèle de repli (`HERMES_FALLBACK_MODEL`)
 3. **GitHub CLI token** (`gh auth`) — pour les jobs pr-review, sous le compte de service du bot (`clusterManager-Myia`)
 4. **MCP auth bearer** — jeton du proxy MCP du cluster
 5. **Whisper bearer** — pour le STT cluster (optionnel)
@@ -96,7 +96,7 @@ configuration idempotente et reproductible.
 configuration a partir des secrets a chaque boot, dans cet ordre :
 
 1. Charge les secrets depuis `/opt/data/.env.secrets`
-2. Positionne la **route du modèle** : le hub du cluster (`provider: "claudish"`), et le **modèle principal** par son identifiant exact — `HERMES_MAIN_MODEL` est recopié dans `model.default` à **chaque** amorçage ; la compression de contexte suit la même route ; les rôles auxiliaires restent sur z.ai
+2. Positionne la **route du modèle** : le hub du cluster (`provider: "claudish"`), et le **modèle principal** par son identifiant exact — `HERMES_MAIN_MODEL` est recopié dans `model.default` à **chaque** amorçage ; la compression de contexte suit la même route ; les rôles auxiliaires déclarent `provider: "zai"`, leur base (`GLM_BASE_URL`) et leur clé (`GLM_API_KEY`) étant réglées sur le hub dans `.env`
 3. Supprime la contamination `provider: "auto"` et `base_url` OpenRouter
 4. Ajoute la config de déploiement RooSync (providers auxiliaires, STT, MCPs, approvals)
 5. **Auto-detection MCP** : sonde le proxy MCP du cluster. Si injoignable, active le repli local
@@ -195,10 +195,15 @@ Plus les modifs de `docker/main-wrapper.sh` (shebang + override HOME — patches
 
 ## Route du modèle (CRITIQUE)
 
-Au 31 décembre 2026, sur le siège ai-01 : le **modèle principal** et la
-**compression de contexte** passent par le **hub multi-providers du cluster**
-(`provider: "claudish"`, clé dédiée au bot) ; les **rôles auxiliaires** (vision,
-navigation web, recherche) restent sur le **z.ai natif** (`provider: "zai"`).
+Au 31 décembre 2026, sur le siège ai-01, les trois routes passent par le **hub
+multi-providers du cluster** : le **modèle principal** et la **compression de
+contexte** par le fil Anthropic (`provider: "claudish"`, clé dédiée au bot) ; les
+**rôles auxiliaires** (vision, navigation web, recherche) par l'ingress compatible
+OpenAI du hub — leur configuration dit `provider: "zai"`, mais sur ce siège la
+base de ce fournisseur est `GLM_BASE_URL`, réglée sur le hub, et sa clé
+`GLM_API_KEY` est celle du bot au hub (mesuré le 31 décembre 2026 dans le
+conteneur : `resolve_provider_client("zai")` rend la base du hub). Aucun appel
+direct à z.ai : pas de clé z.ai dans les secrets du siège.
 Pour z.ai, **ne jamais** utiliser sa couche de compatibilité Anthropic : elle
 perd le registre d'outils MCP après compaction.
 
@@ -207,7 +212,7 @@ model:
   default: local-agent      # identifiant exact (HERMES_MAIN_MODEL), 28/12/2026
   provider: claudish
 fallback_providers:
-  - provider: zai
+  - provider: zai            # nom du fournisseur ; sa base est GLM_BASE_URL (le hub)
     model: claude-sonnet-4-6   # HERMES_FALLBACK_MODEL, rétabli le 23/12/2026
 auxiliary:
   compression:
@@ -220,7 +225,9 @@ sur le modèle principal déclenchait le repli, le second modèle (`glm-4.5-air`
 répondait 502 au hub, et le run mourait 24 à 28 secondes avant la réinitialisation
 du quota — sans chaîne, le run attend et passe. Elle est **rétablie le 23 décembre
 2026** avec un autre modèle (`claude-sonnet-4-6`, servi en 1,3 à 2,8 s), sur le même
-hub et la même clé : le repli achète un changement de modèle, pas un quota séparé.
+hub et la même clé (`provider: zai` → `GLM_BASE_URL` = le hub, `GLM_API_KEY` = la
+clé du bot au hub ; mesuré le 31 décembre 2026) : le repli achète un changement de
+modèle, pas un quota séparé.
 Elle reste une option explicite (`HERMES_FALLBACK_MODEL` non vide).
 
 Surveiller les `tool_use_error` après compaction — redémarrer la session si observé.
