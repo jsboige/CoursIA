@@ -665,6 +665,38 @@ class TestGsplat310Environment(unittest.TestCase):
             self.assertNotIn("unknown_kernel", r.stdout)
 
 
+class TestPy310GpuEnvironment(unittest.TestCase):
+    """#31802 : `py310-gpu` est l'environnement PYTHON du carnet `ML/Vision/4.6c`
+    -- kernelspec `{"display_name": "Py310-Gpu", "language": "py310-gpu",
+    "name": "py310-gpu"}`. Avant son entree dans la table miroir, le noyau etait
+    `unknown_kernel` (verdict `info`) : le suffixe `-Python` que lui donne le
+    renommage canonique n'etait pas verifie."""
+
+    def test_le_noyau_py310_gpu_appartient_a_la_famille_python(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "cksc_py310gpu_under_test", _SCRIPT)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.assertEqual(mod.kernel_family("py310-gpu"), "python")
+
+    def test_le_carnet_py310_gpu_est_controle_par_la_garde(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            base = _init_repo(repo)
+            cfg = _write_config(repo, [])
+            _write(repo, "MyIA.AI.Notebooks/ML/Vision/"
+                         "CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb",
+                   _notebook("py310-gpu"))
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-qm", "carnet py310-gpu")
+
+            r = _run_guard(repo, cfg, base)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertNotIn("unknown_kernel", r.stdout)
+            self.assertNotIn("no_kernel_suffix", r.stdout)
+
+
 class TestGitTransientSpawnRetry(unittest.TestCase):
     """EAGAIN au spawn = contention de processus transitoire (pytest-xdist
     -n 4 sur le runner). Sans reprise, le garde crashait en traceback : exit 1,

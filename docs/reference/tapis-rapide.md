@@ -1,6 +1,6 @@
 # Tapis rapide — la voie légère du tirage des grains
 
-> REFERENCE — vivante — dernière révision 2026-12-25
+> REFERENCE — vivante — dernière révision 2026-12-29
 
 Issue : [#22983](https://github.com/jsboige/CoursIA/issues/22983). Code : `scripts/coordination/tapis_rapide.py`
 (fonctions pures et CLI), `scripts/coordination/tapis_marqueurs.py` (lecture des marqueurs de fil, extraite
@@ -758,6 +758,7 @@ personne ne pouvait nommer, et laissait passer des modules du chemin qui ne l'é
 | `scripts/coordination/plafond_epic.py` | le **plafond hebdomadaire des EPICs** (#22500 point 3) : la visite qui arme le plafond, et le motif rendu — module **partagé** avec le contrôle de claim, une seule règle pour les deux organes (#30488) |
 | `scripts/coordination/requalify_merged_exclusions.py` | le **détecteur de la famille du reste** : `preuves_reste_fenetre` conjoint le mot du reste à son contexte ; appelé par `tapis_livree.reste_annonce` pour le marqueur de livraison (#32138) |
 | `scripts/coordination/tapis_doctrine_livraison.py` | la **doctrine de la livraison prouvée** : une livraison dont la clause `paths:` est couverte par le diff d'une PR **fusionnée**, et qui livre ce que sa propre lane avait réclamé, retire l'issue de la rotation (#33309) — le module lui-même ne décide rien : il rend le verdict, le tapis l'applique |
+| `scripts/coordination/tapis_cumul.py` | la preuve **cumulée** des livraisons : une issue livrée en **plusieurs tranches** est couverte par l'**union** des diffs de ses PR, pas par la seule dernière (mesure du 21/12 : 4 issues sur 15 servies quand même sur la fenêtre du cycle c0394 — #32078, #32068, #32103, #32153) — module **pur** (il lit des marqueurs et des preuves, il n'appelle ni GitHub ni le disque) ; la décision reste dans `coordination.tapis_diff` (#26364) |
 
 ### Ce qui déclenche le repli, et ce que le cap y devient
 

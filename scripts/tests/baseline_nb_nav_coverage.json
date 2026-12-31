@@ -25,7 +25,7 @@
     "IIT/ICT-Series": [
       "IIT/ICT-Series/ICT-03b-RobustnessDelayedGratification-Python.ipynb",
       "IIT/ICT-Series/ICT-05b-AgencyRegeneration-Python.ipynb",
-      "IIT/ICT-Series/ICT-18-ArrowOfTimeReversibilization-Python.ipynb",
+      "IIT/ICT-Series/ICT-14-ArrowOfTimeReversibilization-Python.ipynb",
       "IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb"
     ],
     "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats": [
@@ -33,12 +33,12 @@
       "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb"
     ],
     "IIT/ICT-Series/ICT-15-IntegratedComplexity": [
-      "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15b-SensitivityCanonicity-Python.ipynb",
-      "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15c-MetaProxyObstruction-CSharp.ipynb",
-      "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15d-CechObstruction-CSharp.ipynb",
-      "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15e-Bridge2-RecoverabilityAgency-Python.ipynb",
-      "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15g-EmpiricalHuangExploitation-Python.ipynb",
-      "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15h-Bridge1bis-AsymmetricFamily-CSharp.ipynb"
+      "IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15b-SensitivityCanonicity-Python.ipynb",
+      "IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15c-MetaProxyObstruction-CSharp.ipynb",
+      "IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15d-CechObstruction-CSharp.ipynb",
+      "IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15e-Bridge2-RecoverabilityAgency-Python.ipynb",
+      "IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15g-EmpiricalHuangExploitation-Python.ipynb",
+      "IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15h-Bridge1bis-AsymmetricFamily-CSharp.ipynb"
     ],
     "IIT/ICT-Series/lentilles": [
       "IIT/ICT-Series/lentilles/ICT-42e-InoculationNegativeWitness-Python.ipynb",
@@ -59,12 +59,12 @@
       "SciencesCalcul/Informatique/InformationTheory/InformationTheory-08-Theorie-De-L-Information-Des-Reseaux-Python.ipynb"
     ],
     "ML/DataScienceWithAgents/02-ML-Cours": [
-      "ML/DataScienceWithAgents/02-ML-Cours/2.11c-Lasso-SOTA-Comparison.ipynb",
-      "ML/DataScienceWithAgents/02-ML-Cours/2.11f-Comparaison-Optimisation-Convexe.ipynb",
+      "ML/DataScienceWithAgents/02-ML-Cours/MLC-11c-Lasso-SOTA-Comparison-Python.ipynb",
+      "ML/DataScienceWithAgents/02-ML-Cours/MLC-11f-Comparaison-Optimisation-Convexe-Python.ipynb",
       "ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb"
     ],
     "ML/Vision": [
-      "ML/Vision/4.2b-Lean-GradientFlow-Vanishing.ipynb",
+      "ML/Vision/CV-02b-Lean-GradientFlow-Vanishing-Lean.ipynb",
       "ML/Vision/CV-03-TransferLearning-ResNet-Python.ipynb"
     ],
     "ML/ML.Net": [

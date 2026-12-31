@@ -1,0 +1,11 @@
+date: '2026-12-29'
+by: myia-po-2025:roo-extensions
+python_sha: c92839258be5c1f74daf1bbb2f70b02c8112a597
+csharp_sha: bc4de45bcf282c8c908a9f6f98da8d286cbbfa0b
+content_python_sha: 9eb7ddb4d34576c30f7012ec0404b47bd4a8f62deb1f4989f4f993f6b531db30
+content_csharp_sha: 0f297f371888b46af2c421e0454e1dafd848eed87db9afb1249b273865c4c915
+rust_sha: ce15b90a6fa34f95c31521b1999358f192227550
+content_rust_sha: 0e746a533dfa1825f8a3315c5b46df74a9f06e5abdd4ef7024f033f5485cb292
+reason: 'fusion de main (#35293) : lignes de navigation du jumeau Python conservees
+  + lien jumeau Rust ; liens GOL-01 du jumeau Rust repointes vers SciencesCalcul/Informatique/Automata'
+audit_kind: measured

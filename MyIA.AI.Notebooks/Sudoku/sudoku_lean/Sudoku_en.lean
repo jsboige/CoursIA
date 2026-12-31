@@ -12,8 +12,10 @@ import Sudoku.LockedCandidates_en
 import Sudoku.Wings_en
 import Sudoku.Fish_en
 import Sudoku.Chains_en
+import Sudoku.CaseBounded_en
 import Sudoku.TraceCheck_en
 import Sudoku.Stalled_en
+import Sudoku.StalledUnique_en
 
 /-!
 # Sudoku — soundness of propagation + exact-cover reduction (Lean 4)
@@ -138,6 +140,16 @@ OR-Tools, .NET). See issue #4055 (Lean roadmap #4038).
   hypotheses are not free (`witness_x_chain_not_justified`,
   `witness_skyscraper_not_justified`, `witness_two_string_kite_not_justified`,
   `witness_remote_pairs_not_justified`, `witness_coloring_not_justified`).
+- `Sudoku.CaseBounded`: the **bounded-case rules** (T5g of #31021) — `xy_chain_elim`
+  (XY-chain by induction on the derivation, closed on `z`), `w_wing_elim_justified`
+  and `empty_rectangle_elim_justified` (solution-level premises, dichotomy), each
+  with its exact-preservation version, 0 `sorry`. Witnesses bound the statement:
+  each rule does fire its elimination (`witness_xy_chain_fires`,
+  `witness_w_wing_fires`, `witness_empty_rectangle_fires`), and three
+  counterexamples show the target's geometry is essential
+  (`counterexample_xy_chain_target_blind_to_last`,
+  `counterexample_w_wing_target_blind_to_wing₂`,
+  `counterexample_empty_rectangle_pivot_blind_to_row`).
 - `Sudoku.TraceCheck`: the **computable checker of the premises of a step and the
   replay of a trace** (T6 of #29197) — the geometry of the 9×9 as indexed scopes
   (`Scope9`), the pair and the candidate derived from the state (`isPeer9`, `candB`)
@@ -156,6 +168,12 @@ OR-Tools, .NET). See issue #4055 (Lean roadmap #4038).
   `rule_class_coverage.py`, and `stalled_not_unique`. Acknowledged limit: the witness
   has two solutions; the question of a stop on a state with a unique solution remains
   open.
+- `Sudoku.StalledUnique`: the **non-degenerate instance** of T7 step 2 — a real 9×9
+  state (23 free cells, 48 candidates) whose witness solution is verified compatible,
+  and whose naked-single and hidden-single premises the kernel **refuses**
+  (`stalledUnique_no_naked_single`, `stalledUnique_no_hidden_single`,
+  `stalledUnique_singles_stop`); the uniqueness of the solution is certified by the
+  organ `scripts/stalled_unique_witness.py`, not proved in Lean.
 
 ## Status
 - Proved without `sorry`: (1) the soundness of the naked/hidden single rules

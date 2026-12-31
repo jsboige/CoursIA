@@ -1,7 +1,7 @@
 - name: "ML DataScience 3.0c neurone formel"
-  family: "ML/DataScienceWithAgents/03-Deep-Learning"
-  python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0c-Le-Neurone-Formel-Python.ipynb
-  rust: MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0c-Le-Neurone-Formel-Rust.ipynb
+  family: "ML/ApprentissageProfond"
+  python: MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-00c-Le-Neurone-Formel-Python.ipynb
+  rust: MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-00c-Le-Neurone-Formel-Rust.ipynb
   measures:
     - id: c1_peripherique
       description: "Peripherique annonce en tete de carnet"

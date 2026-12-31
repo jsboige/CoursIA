@@ -76,6 +76,10 @@ L'arc, les dépendances, les références et les conditions d'exécution sont do
 
 [PhysiqueML](PhysiqueML/README.md) est la sous-série d'apprentissage informé par la physique. Sa [cartographie](PhysiqueML/README.md) rattache les méthodes d'un dépôt amont sous licence MIT aux socles déjà présents dans CoursIA — signal et transformée de Fourier, volumes finis, systèmes dynamiques, filtrage bayésien, représentation spectrale — et distingue ce qui reste à construire : chaque lien est un témoin de comparaison, pas une duplication. [PhysiqueML-00 — Révision mathématique](PhysiqueML/PhysiqueML-00-Revue-Mathematique-Python.ipynb) ouvre la série par les outils que ces méthodes partagent : décomposition en valeurs singulières, moindres carrés, équations différentielles ordinaires, différences finies, transformée de Fourier, conditionnement gaussien et différentiation automatique. Les résultats y sont confrontés à un témoin analytique ou numérique, et le carnet énonce ce que l'expérience permet de conclure, y compris lorsque la méthode sous-performe.
 
+## Méthode — comment la série applique le contrat
+
+La série applique le [contrat des cinq points du hub](../README.md#méthode--le-contrat-des-cinq-points). Le calcul s'écrit à partir de l'équation (discrétisation, quadrature, énumération), ou s'appuie sur un outil validé d'abord contre une valeur connue. Le contrôle indépendant prend la forme d'une solution exacte, d'une valeur de référence ou d'un jumeau C# ou Rust sans code commun. Jauge et Intégrales exigent que le contrôle sache échouer. Numérique et Chaînes séparent par écrit ce qui est mesuré de ce qui est repris d'une source. Quand un énoncé Lean est en jeu, le carnet dit ce que la preuve ne couvre pas (voir [Preuve et code](#preuve-et-code--ce-quun-énoncé-formel-couvre)).
+
 ## Approfondissements — Licence avancée et Master
 
 Cette section relie les branches. Les approfondissements propres à chaque sous-série sont dans son README ; l'arc Échelles est détaillé dans les repères ci-dessus.
@@ -175,7 +179,7 @@ Aucun carnet ne demande de GPU, et tous sont livrés avec leurs sorties. Les car
 Depuis la racine du dépôt :
 
 ```bash
-python -m venv .venv-physique
+python -m venv .venv-physique   # python3 si la commande python n'existe pas
 source .venv-physique/bin/activate
 python -m pip install jupyterlab ipykernel numpy scipy sympy matplotlib mpmath pandas
 python -m ipykernel install --user --name coursia-physique --display-name "Python — Physique"

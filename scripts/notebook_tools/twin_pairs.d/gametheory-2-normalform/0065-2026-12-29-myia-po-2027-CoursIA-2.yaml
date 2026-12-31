@@ -1,0 +1,11 @@
+date: '2026-12-29'
+by: myia-po-2027:CoursIA-2
+python_sha: 2128f40af00350fee462195d55b47c3dda998afc
+csharp_sha: 7d6cd1f204b8850d6cb495f633d50bd4e6f881c3
+content_python_sha: a92177f6f034441fdb354d8ba7acf8334f417ae9fe8023cdc037f6a1b28deaef
+content_csharp_sha: 7363234342d942d18ef3ae92d1393c945bcd220597a77e5f2a20344d7c430832
+rust_sha: a5a02d376ef5dec1dc30a9de3331c509c7f07921
+content_rust_sha: f427fc9e0afad82ad0fd167bc1a4f467de542db3f97fcfecc4919504b4e1d33a
+reason: 're-attestation apres merge origin/main : conflit cellule 0 markdown-only
+  (adresses publiques main + paragraphe d''ancre BOOK_MAPPING), diff verifie firsthand'
+audit_kind: manual

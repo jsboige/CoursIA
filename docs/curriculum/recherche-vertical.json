@@ -45,9 +45,9 @@
       "notebooks": [
         "ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-Python.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-Python.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.10-Optimisation-Hyperparametres.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.13-Analyse-Erreurs.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb"
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-10-Optimisation-Hyperparametres-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-13-Analyse-Erreurs-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-14-Explicabilite-SHAP-LIME-Contrefactuels-Python.ipynb"
       ]
     },
     {
@@ -66,7 +66,7 @@
       "notebooks": [
         "IIT/IIT-01-IntroToPyPhi-Python.ipynb",
         "IIT/ICT-Series/ICT-02-PhiTrajectories-Python.ipynb",
-        "IIT/ICT-Series/ICT-16-MDLTwoPartCode-Python.ipynb",
+        "IIT/ICT-Series/ICT-12-MDLTwoPartCode-Python.ipynb",
         "IIT/ICT-Series/ICT-13b-Grokking-CompressionProgress-Python.ipynb",
         "IIT/ICT-Series/lentilles/ICT-21-SAETrajectoires-Python.ipynb"
       ]

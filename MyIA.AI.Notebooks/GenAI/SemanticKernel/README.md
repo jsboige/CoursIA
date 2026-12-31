@@ -2,9 +2,9 @@
 
 <!-- CATALOG-STATUS
 series: GenAI-SemanticKernel
-pedagogical_count: 28
-breakdown: SemanticKernel=28
-maturity: BETA=22, TEMPLATE=3, DRAFT=2, ALPHA=1
+pedagogical_count: 30
+breakdown: SemanticKernel=30
+maturity: BETA=24, TEMPLATE=3, DRAFT=2, ALPHA=1
 -->
 
 [← Documentation GenAI](../README.md) | [↑ ..](../README.md) | [→ Génération de texte](../Texte/README.md)
@@ -122,6 +122,8 @@ Les [pilotes d’évaluation](eval-pilots/README.md) apprennent enfin à disting
 ## Prérequis
 
 ### Python
+
+Utilisez `python3` si la commande `python` n'existe pas.
 
 ```bash
 # Environnement recommandé

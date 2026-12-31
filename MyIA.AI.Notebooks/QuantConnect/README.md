@@ -4,9 +4,9 @@ pagetitle: "QuantConnect AI Trading - Série Éducative CoursIA"
 
 <!-- CATALOG-STATUS
 series: QuantConnect
-pedagogical_count: 181
-breakdown: Python=84, projects=61, ML-Training-Pipeline=18, kelly_lean=16, CSharp=2
-maturity: BETA=126, DRAFT=44, ALPHA=10, TEMPLATE=1
+pedagogical_count: 186
+breakdown: Python=89, projects=61, ML-Training-Pipeline=18, kelly_lean=16, CSharp=2
+maturity: BETA=130, DRAFT=44, ALPHA=11, TEMPLATE=1
 -->
 
 [← Notebooks](../README.md) | [↑ ..](../README.md) | [→ CaseStudies](../CaseStudies/README.md)
@@ -123,8 +123,8 @@ Ces carnets approfondissent un palier du parcours principal. Ils se lisent aprè
 
 | Carnet | Ce qu'on y apprend |
 |--------|--------------------|
-| [QC-Py-40-PaperTrading-Binance-Python](Python/QC-Py-40-PaperTrading-Binance-Python.ipynb) | Paper trading crypto via Binance |
-| [QC-Py-41-PaperTrading-IBKR-Python](Python/QC-Py-41-PaperTrading-IBKR-Python.ipynb) | Paper trading via Interactive Brokers |
+| [QC-Py-27b-PaperTrading-Binance-Python](Python/QC-Py-27b-PaperTrading-Binance-Python.ipynb) | Paper trading crypto via Binance |
+| [QC-Py-27c-PaperTrading-IBKR-Python](Python/QC-Py-27c-PaperTrading-IBKR-Python.ipynb) | Paper trading via Interactive Brokers |
 
 ### Recherche
 
@@ -132,11 +132,11 @@ Ces carnets portent chacun une question de recherche avec protocole complet (wal
 
 | Carnet | Question et verdict |
 |--------|---------------------|
-| [QC-Py-42-Alpha-Mining-Evolution-Python](Python/QC-Py-42-Alpha-Mining-Evolution-Python.ipynb) | Un moteur de recherche peut-il **produire** des alphas plausibles ? Évolution génétique d'expressions et bras LLM au même budget : l'évolution passe la conjonction (`BEATS` net de frais), le bras LLM, plus précis au quotidien mais plus dispersé entre seeds, reste `INCONCLUSIVE` |
-| [QC-Py-43-Diffusion-Series-Synthetiques-Python](Python/QC-Py-43-Diffusion-Series-Synthetiques-Python.ipynb) | La diffusion synthétise-t-elle mieux qu'un bootstrap i.i.d. ? Oui sur le vol-clustering, sans égaler le réel ; l'augmentation de données reste `INCONCLUSIF` |
-| [QC-Py-44-Agent-Trading-Multi-LLM-Python](Python/QC-Py-44-Agent-Trading-Multi-LLM-Python.ipynb) | La délibération multi-agents bat-elle le single-shot ? Un cadre complet (débat bull/bear, mémoire) ne se décrète pas significatif : verdict `INCONCLUSIVE` — l'edge mesuré vient de la précision, pas du biais |
-| [QC-Py-45-Noyau-Risque-Deterministe-Python](Python/QC-Py-45-Noyau-Risque-Deterministe-Python.ipynb) | Un noyau de risque déterministe réduit-il le drawdown sans coûter de rendement ? Verdict `BEATS` sur le drawdown contre les deux témoins ; sur ces ETF, ce sont les stops qui font le travail |
-| [QC-Py-46-External-Etalon-FinanceBench-Python](Python/QC-Py-46-External-Etalon-FinanceBench-Python.ipynb) | Que mesure un étalon externe ? Le même modèle s'effondre de 92,1 % à 25,0 % sans le cadre — l'étalon mesure la compétence du pipeline, pas la question seule |
+| [QC-Py-26b-Alpha-Mining-Evolution-Python](Python/QC-Py-26b-Alpha-Mining-Evolution-Python.ipynb) | Un moteur de recherche peut-il **produire** des alphas plausibles ? Évolution génétique d'expressions et bras LLM au même budget : l'évolution passe la conjonction (`BEATS` net de frais), le bras LLM, plus précis au quotidien mais plus dispersé entre seeds, reste `INCONCLUSIVE` |
+| [QC-Py-24b-Diffusion-Series-Synthetiques-Python](Python/QC-Py-24b-Diffusion-Series-Synthetiques-Python.ipynb) | La diffusion synthétise-t-elle mieux qu'un bootstrap i.i.d. ? Oui sur le vol-clustering, sans égaler le réel ; l'augmentation de données reste `INCONCLUSIF` |
+| [QC-Py-26c-Agent-Trading-Multi-LLM-Python](Python/QC-Py-26c-Agent-Trading-Multi-LLM-Python.ipynb) | La délibération multi-agents bat-elle le single-shot ? Un cadre complet (débat bull/bear, mémoire) ne se décrète pas significatif : verdict `INCONCLUSIVE` — l'edge mesuré vient de la précision, pas du biais |
+| [QC-Py-26d-Noyau-Risque-Deterministe-Python](Python/QC-Py-26d-Noyau-Risque-Deterministe-Python.ipynb) | Un noyau de risque déterministe réduit-il le drawdown sans coûter de rendement ? Verdict `BEATS` sur le drawdown contre les deux témoins ; sur ces ETF, ce sont les stops qui font le travail |
+| [QC-Py-26e-External-Etalon-FinanceBench-Python](Python/QC-Py-26e-External-Etalon-FinanceBench-Python.ipynb) | Que mesure un étalon externe ? Le même modèle s'effondre de 92,1 % à 25,0 % sans le cadre — l'étalon mesure la compétence du pipeline, pas la question seule |
 
 ### Stratégies déployées sur QC Cloud
 

@@ -1,0 +1,12 @@
+date: '2026-12-27'
+by: myia-po-2025:CoursIA
+python_sha: 452a18544161f67c9ee06c404c065ce278dc768f
+csharp_sha: 56f2d5d47c1586638223240f91c29bac2d79fa3f
+content_python_sha: eb7551b5e3a6cc5fd21970d0e8f97b2bd358dacb5bd9fb147fa301ba7192984e
+content_csharp_sha: 8c5d892593907f39a3177d3ce80551301448094609a8623240bf6547afe5b8eb
+rust_sha: 91ec6763753d250147f26d3a73cd67a4ec23978f
+content_rust_sha: d41b9ffcd359331e8bd0b4caa9fb07d684cf478c16a1af0ad7c6296a7b31d12c
+reason: '#34209 : côté C# modifié (références publiques à la place du chemin privé)
+  ; le jumeau Python porte encore son chemin, il est tenu par une PR ouverte et sera
+  traité ensuite. Source markdown seule.'
+audit_kind: manual
