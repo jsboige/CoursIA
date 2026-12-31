@@ -368,7 +368,7 @@ La table de réallocation de la série — pour chaque carnet : chemin actuel, d
 | 13i | [Lean-13i-JeuxNonLocaux-I3322-Lean-Python](Lean-13i-JeuxNonLocaux-I3322-Lean-Python.ipynb) | 12 | 3 | **NOUVEAU** (kernel `python3-lean`) |
 | 14 | [Lean-14-Finiteness-Derivatives-Lean-Python](Lean-14-Finiteness-Derivatives-Lean-Python.ipynb) | 6 | 3 | **NOUVEAU** |
 | 14b | [Lean-14b-Finiteness-Lean](Lean-14b-Finiteness-Lean.ipynb) | 10 | 3 | **NOUVEAU** (kernel `lean4-wsl`) |
-| GROTH-02 | [Grothendieck/GROTH-02-Tribut-Python](../../SciencesCalcul/Mathematiques/Grothendieck/GROTH-02-Tribut-Python.ipynb) | 12 | 4 | **NOUVEAU** (hommage) |
+| GROTH-02 | [Grothendieck/GROTH-02-Tribut-Python](../../SciencesCalcul/Mathematiques/Grothendieck/GROTH-02-Tribut-Python.ipynb) | 15 | 4 | **NOUVEAU** (hommage) |
 | GROTH-03 | [Grothendieck/GROTH-03-Atelier-Python](../../SciencesCalcul/Mathematiques/Grothendieck/GROTH-03-Atelier-Python.ipynb) | 18 | 3 | **NOUVEAU** |
 | GROTH-04 | [Grothendieck/GROTH-04-Companion-Lean](../../SciencesCalcul/Mathematiques/Grothendieck/GROTH-04-Companion-Lean.ipynb) | 20 | 0 | **NOUVEAU** (kernel `lean4-wsl`) |
 | 15 | [Lean-15-Lean-Grothendieck-Visuel-Python](Lean-15-Lean-Grothendieck-Visuel-Python.ipynb) | 17 | 3 | **NOUVEAU** (kernel `python3`) |
@@ -401,7 +401,7 @@ La table de réallocation de la série — pour chaque carnet : chemin actuel, d
 | ANALYSE-05 | [ANALYSE-05-KLS-Lean-Python](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-05-KLS-Lean-Python.ipynb) | 12 | 3 | **NOUVEAU** (kernel `python3`) |
 | ANALYSE-09 | [ANALYSE-09-Tuilage-Aperiodique-Python](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-09-Tuilage-Aperiodique-Python.ipynb) | 5 | 3 | **NOUVEAU** (kernel `python3`) |
 | MIMO-01 | [MIMO-01-Descente-Budget-Lean-Python](../../SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb) | 9 | 4 | **NOUVEAU** |
-| MIMO-02 | [MIMO-02-Detection-Flips-Lean-Python](../../SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb) | 13 | 4 | **NOUVEAU** |
+| MIMO-02 | [MIMO-02-Detection-Flips-Lean-Python](../../SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb) | 14 | 4 | **NOUVEAU** |
 | MIMO-03 | [MIMO-03-Converse-Native-Lean](../../SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb) | 16 | 0 | **NOUVEAU** (kernel `lean4-wsl`) |
 | MIMO-04 | [MIMO-04-Capstone-Digestion-Python](../../SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb) | 9 | 3 | **NOUVEAU** (kernel python3, capstone de la sous-série) |
 | GALOIS-03 | [GALOIS-03-Probleme-Inverse-M23-Python](../../SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb) | 20 | 0 | **NOUVEAU** (kernel `python3`) |
@@ -426,7 +426,7 @@ La table de réallocation de la série — pour chaque carnet : chemin actuel, d
 | 29 | [Lean-29-Capstone-Langlands-Python](Lean-29-Capstone-Langlands-Python.ipynb) | 9 | 3 | **NOUVEAU** (kernels `python3`, `rust`) |
 | 21 | [Lean-21-Capstone-MIMO-Python](Lean-21-Capstone-MIMO-Python.ipynb) | 3 | 0 | **NOUVEAU** (kernel `python3`) |
 | 42 | [Lean-42-Poincare-Conjecture-Python](Lean-42-Poincare-Conjecture-Python.ipynb) | 10 | 3 | **NOUVEAU** (kernel `python3`) |
-| 44 | [Lean-44-Trace-Frobenius-1728-Lean](Lean-44-Trace-Frobenius-1728-Lean.ipynb) | 8 | 2 | **NOUVEAU** (kernel `lean4-wsl`, premier consommateur du lake `mathlib_examples`) |
+| 44 | [Lean-44-Trace-Frobenius-1728-Lean](Lean-44-Trace-Frobenius-1728-Lean.ipynb) | 11 | 2 | **NOUVEAU** (kernel `lean4-wsl`, premier consommateur du lake `mathlib_examples`) |
 | 45 | [Lean-45-Specification-Executable-Interpreteur-Certifie-Lean-Python](Lean-45-Specification-Executable-Interpreteur-Certifie-Lean-Python.ipynb) | 12 | 3 | **NOUVEAU** (kernel `python3-lean`) |
 | 46 | [VERIF-10-Conjecture-De-Vaught-Python](../../SciencesCalcul/Informatique/Verification/VERIF-10-Conjecture-De-Vaught-Python.ipynb) | 7 | 3 | **NOUVEAU** (kernel `python3`, carnet descendu sous `Verification/`) |
 | 47 | [Lean-47-Ultrafiltres-Tao-Sheydvasser-Python](Lean-47-Ultrafiltres-Tao-Sheydvasser-Python.ipynb) | 9 | 3 | **NOUVEAU** (kernel `python3`) |
