@@ -1,0 +1,15 @@
+date: '2026-12-31'
+by: myia-ai-01:vllm
+python_sha: 8152ac36117ef9050df9375aa4874bc4812a2ada
+csharp_sha: 01d23f9663bf37c18eb43c51bed70ef82be8e699
+content_python_sha: 308e28df6a396eca133789def99cf0f669872a69a8703c1f1c004dc69147bfa7
+content_csharp_sha: 9488fecd998b174d708c40194c16ff04389901e56f3756552f3b26def45c23a7
+rust_sha: c82518a78de726764a5ed03b4d4f83fc00b3f131
+content_rust_sha: 30d9e12e19d1454b0d54d5d29e8056af53d8ac683cf3c3c91929b942a9460c55
+reason: 'Rebase de publication (origin/main 8b71e5c242 fusionnee) : le Python ne differe
+  de main que par la ligne de navigation du jumeau Rust (diff relu : 1 ligne ajoutee,
+  1 retiree) ; le C# est inchange depuis la derniere attestation (meme blob) ; le
+  cote Rust est neuf, porte par le harnais nb_coder (critique approve 15:05:56Z),
+  conforme : 19 mesures dont 3 a trois cotes dans rust_conformance.d/ict-15d-cechobstruction.yaml,
+  rejouees sur la branche.'
+audit_kind: manual
