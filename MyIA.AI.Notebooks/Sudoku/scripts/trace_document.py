@@ -660,8 +660,13 @@ def render_coverage(result: Dict) -> str:
                  f"{totals['accepted']} ; refuses {totals['refused']} ; "
                  f"resolues {totals['solved']} ; residuelles "
                  f"{totals['stalled']} ; {totals['steps']} pas comptes.")
+    lines.append("Un compte dit combien de fois une règle est la première "
+                 "applicable dans `RULE_ORDER`, pas combien de fois elle "
+                 "s'appliquait : une règle placée après une règle plus "
+                 "générale peut rester à zéro sans être inutile sur ces "
+                 "corpus.")
     if result["rules_never_fired"]:
-        lines.append("Regles qui ne tirent dans aucun document accepte : "
+        lines.append("Règles qui ne tirent dans aucun document accepté : "
                      + ", ".join(f"`{r}`" for r in result["rules_never_fired"]))
     if result["refused"]:
         lines.append("Documents refuses (non comptes) : "

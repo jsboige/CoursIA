@@ -95,12 +95,17 @@ def test_suivre_distingue_dossier_clos_sans_appariement_et_temoin(tmp_path, monk
                         lambda depot, shas: {c.sha: c.chemins for c in commits})
     monkeypatch.setattr(origami_suivi, "commits_touchant",
                         lambda *a, **kw: [])
+    monkeypatch.setattr(origami_suivi, "statuts_du_commit",
+                        lambda depot, sha: [("M", "docs/a.md")])
 
     suivis = origami_suivi.suivre(tmp_path, [100, 300, 400], temoins={400},
                                   maintenant=DEBUT + timedelta(days=200))
 
     par_numero = {s.numero: s for s in suivis}
     assert par_numero[100].livraison is not None
+    assert par_numero[100].fusion is not None
+    assert par_numero[100].fusion["modifies"] == 1
+    assert par_numero[300].fusion is None
     assert par_numero[100].fenetres[30]["etat"] == "stable"
     assert par_numero[300].livraison is None
     assert par_numero[300].fenetres[30]["etat"] == origami_suivi.INCONNU
@@ -142,10 +147,9 @@ def test_une_fenetre_non_echue_est_notee_telle():
     (elle se mesure), celles de 30 et 90 jours ne le sont pas.
     """
     commits = [_commit("aaaa", 0, corps="Closes #100")]
-    _, couvertures = _citations(commits)
     maintenant = DEBUT + timedelta(days=10)
     etats = {j: origami_suivi.etat_de_la_fenetre(100, commits[0], j, commits,
-                                                 maintenant, couvertures)["etat"]
+                                                 maintenant)["etat"]
              for j in origami_suivi.FENETRES}
     assert etats[7] == "stable"
     assert etats[30] == origami_suivi.NON_ECHU
@@ -159,10 +163,8 @@ def test_une_reprise_citant_le_dossier_est_induite():
         _commit("bbbb", 10, corps="fix(docs): reprise\n\nCloses #100",
                 chemins=("docs/a.md",)),
     ]
-    _, couvertures = _citations(commits)
     fenetre = origami_suivi.etat_de_la_fenetre(100, commits[0], 30, commits,
-                                               DEBUT + timedelta(days=200),
-                                               couvertures)
+                                               DEBUT + timedelta(days=200))
     assert fenetre["etat"] == "reprise"
     assert fenetre["reprises"] == 1
     assert fenetre["induites"] == 1
@@ -175,10 +177,8 @@ def test_une_reprise_portant_la_portee_du_dossier_est_induite():
         _commit("aaaa", 0, corps="Closes #100"),
         _commit("bbbb", 10, sujet="fix(docs,#100): une reprise"),
     ]
-    _, couvertures = _citations(commits)
     fenetre = origami_suivi.etat_de_la_fenetre(100, commits[0], 30, commits,
-                                               DEBUT + timedelta(days=200),
-                                               couvertures)
+                                               DEBUT + timedelta(days=200))
     assert fenetre["etat"] == "reprise"
     assert fenetre["induites"] == 1
 
@@ -190,10 +190,8 @@ def test_une_reprise_sans_lien_reste_sans_lien_attribuable():
         _commit("bbbb", 10, corps="fix(docs): reprise sans lien",
                 chemins=("docs/a.md",)),
     ]
-    _, couvertures = _citations(commits)
     fenetre = origami_suivi.etat_de_la_fenetre(100, commits[0], 30, commits,
-                                               DEBUT + timedelta(days=200),
-                                               couvertures)
+                                               DEBUT + timedelta(days=200))
     assert fenetre["etat"] == "reprise"
     assert fenetre["reprises"] == 1
     assert fenetre["induites"] == 0
@@ -207,10 +205,9 @@ def test_une_reprise_apres_la_borne_ne_compte_pas():
         _commit("bbbb", 40, corps="fix(docs): reprise tardive",
                 chemins=("docs/a.md",)),
     ]
-    _, couvertures = _citations(commits)
     maintenant = DEBUT + timedelta(days=200)
     etats = {j: origami_suivi.etat_de_la_fenetre(100, commits[0], j, commits,
-                                                 maintenant, couvertures)["etat"]
+                                                 maintenant)["etat"]
              for j in origami_suivi.FENETRES}
     assert etats[7] == "stable"
     assert etats[30] == "stable"
@@ -223,10 +220,8 @@ def test_une_reprise_hors_chemins_livres_ne_compte_pas():
         _commit("aaaa", 0, corps="Closes #100", chemins=("docs/a.md",)),
         _commit("bbbb", 10, corps="fix(autre): sans rapport", chemins=("src/b.py",)),
     ]
-    _, couvertures = _citations(commits)
     fenetre = origami_suivi.etat_de_la_fenetre(100, commits[0], 30, commits,
-                                               DEBUT + timedelta(days=200),
-                                               couvertures)
+                                               DEBUT + timedelta(days=200))
     assert fenetre["etat"] == "stable"
 
 
@@ -305,7 +300,9 @@ def test_les_limites_disent_ce_que_la_mesure_ne_demontre_pas():
     assert any("non echu" in l for l in limites)
     assert any("temoins" in l for l in limites)
     assert any("inconnu" in l for l in limites)
-    assert any("J+0" in l and "pas couvert" in l for l in limites)
+    assert any("J+0" in l for l in limites)
+    assert any("preexistante" in l for l in limites)
+    assert any("sans lien" in l for l in limites)
 
 
 def test_un_suivi_se_serialise():
@@ -440,3 +437,208 @@ def test_le_module_se_lance_comme_script():
         cwd=racine, timeout=120)
     assert proces.returncode == 0, proces.stderr
     assert "--depot" in proces.stdout
+
+
+# ---------------------------------------------------------------------------
+# Point 2 de #32606 (#35502) : la dette preexistante, et la mesure a la fusion
+# ---------------------------------------------------------------------------
+
+
+def test_une_reprise_couvrant_un_autre_dossier_est_preexistante():
+    """Une reprise qui couvre un autre dossier est une dette **preexistante**.
+
+    La dette est attribuee a cet autre dossier -- pas a la livraison : la
+    mesure la sort du tas `sans lien` et publie le dossier qu'elle couvre.
+    """
+    commits = [
+        _commit("aaaa", 0, corps="Closes #100", chemins=("docs/a.md",)),
+        _commit("bbbb", 10, corps="fix(docs): reprise d'un autre dossier\n\nSee #200",
+                chemins=("docs/a.md",)),
+    ]
+    fenetre = origami_suivi.etat_de_la_fenetre(100, commits[0], 30, commits,
+                                               DEBUT + timedelta(days=200))
+    assert fenetre["etat"] == "reprise"
+    assert fenetre["reprises"] == 1
+    assert fenetre["preexistantes"] == 1
+    assert fenetre["induites"] == 0
+    assert fenetre["sans_lien"] == 0
+    assert fenetre["dossiers_preexistants"] == [200]
+
+
+def test_une_reprise_qui_couvre_les_deux_dossiers_reste_induite():
+    """Un commit qui couvre le dossier livre ET un autre appartient au livre."""
+    commits = [
+        _commit("aaaa", 0, corps="Closes #100", chemins=("docs/a.md",)),
+        _commit("bbbb", 10, corps="fix(docs): reprise\n\nSee #100\nSee #200",
+                chemins=("docs/a.md",)),
+    ]
+    fenetre = origami_suivi.etat_de_la_fenetre(100, commits[0], 30, commits,
+                                               DEBUT + timedelta(days=200))
+    assert fenetre["induites"] == 1
+    assert fenetre["preexistantes"] == 0
+    assert fenetre["dossiers_preexistants"] == []
+
+
+def test_une_reprise_sans_citation_reste_sans_lien():
+    """Ni le dossier livre ni un autre : l'attribution demeure inconnue."""
+    commits = [
+        _commit("aaaa", 0, corps="Closes #100", chemins=("docs/a.md",)),
+        _commit("bbbb", 10, corps="fix(docs): reprise muette",
+                chemins=("docs/a.md",)),
+    ]
+    fenetre = origami_suivi.etat_de_la_fenetre(100, commits[0], 30, commits,
+                                               DEBUT + timedelta(days=200))
+    assert fenetre["sans_lien"] == 1
+    assert fenetre["preexistantes"] == 0
+    assert fenetre["induites"] == 0
+
+
+def test_les_effectifs_comptent_la_dette_preexistante():
+    """Les effectifs rendent la ventilation des reprises, pas seulement le total."""
+    suivi = Suivi(numero=100, livraison=_commit("aaaa", 0), type_livraison="fermeture")
+    suivi.fenetres[30] = {"jours": 30, "etat": "reprise", "reprises": 2,
+                          "induites": 0, "preexistantes": 1, "sans_lien": 1}
+    compte = origami_suivi.effectifs([suivi], 30)
+    assert compte["reprises_preexistantes"] == 1
+    assert compte["reprises_induites"] == 0
+    assert compte["reprises_sans_lien"] == 1
+
+
+def test_est_un_test_suit_la_convention_du_depot():
+    """Un fichier de test se reconnait a son chemin, pas a son contenu."""
+    assert origami_suivi.est_un_test("scripts/tests/test_origami_suivi.py")
+    assert origami_suivi.est_un_test("scripts/ci/tests/foo.py")
+    assert origami_suivi.est_un_test("scripts/foo_test.py")
+    assert not origami_suivi.est_un_test("scripts/coordination/origami_suivi.py")
+    assert not origami_suivi.est_un_test("docs/tests.md")
+
+
+def test_la_mesure_a_la_fusion_compte_les_statuts_et_les_tests(monkeypatch):
+    """J+0 : statuts des chemins livres, fichiers de test, prealable."""
+
+    def statuts(depot, sha):
+        return [("A", "scripts/tests/test_a.py"), ("M", "scripts/a.py"),
+                ("R", "docs/b.md"), ("D", "docs/vieux.md")]
+
+    monkeypatch.setattr(origami_suivi, "statuts_du_commit", statuts)
+    monkeypatch.setattr(origami_suivi, "commits_touchant", lambda *a, **kw: [])
+    livraison = _commit("aaaa", 0, corps="Closes #100",
+                        chemins=("scripts/a.py", "scripts/tests/test_a.py"))
+
+    fusion = origami_suivi.mesure_a_la_fusion(Path("."), 100, livraison,
+                                              "fermeture")
+
+    assert fusion["jours"] == 0
+    assert fusion["sha"] == "aaaa"
+    assert fusion["nature"] == "fermeture"
+    assert fusion["chemins_livres"] == 4
+    assert fusion["ajoutes"] == 1
+    assert fusion["modifies"] == 1
+    assert fusion["renommes"] == 1
+    assert fusion["supprimes"] == 1
+    assert fusion["tests_livres"] == 1
+    assert fusion["prealable"]["commits"] == 0
+
+
+def _depot_livraison(tmp_path: Path) -> Path:
+    """Un depot jetable : un commit d'un autre dossier, puis la livraison."""
+    depot = tmp_path / "depot"
+    depot.mkdir()
+    for commande in (["git", "init", "-q", str(depot)],
+                     ["git", "-C", str(depot), "config", "user.email", "t@t.t"],
+                     ["git", "-C", str(depot), "config", "user.name", "temoin"]):
+        subprocess.run(commande, check=True)
+
+    def commit(message: str, date: str, fichiers: dict[str, str]) -> None:
+        for nom, contenu in fichiers.items():
+            cible = depot / nom
+            cible.parent.mkdir(parents=True, exist_ok=True)
+            cible.write_text(contenu, encoding="utf-8")
+        subprocess.run(["git", "-C", str(depot), "add", "."], check=True)
+        env = {**os.environ, "GIT_AUTHOR_DATE": date, "GIT_COMMITTER_DATE": date}
+        subprocess.run(["git", "-C", str(depot), "commit", "-q", "-m", message],
+                       check=True, env=env)
+
+    commit("fix(x): travail d'un autre dossier\n\nSee #200", _date_il_y_a(5),
+           {"a.md": "v1\n"})
+    commit("feat(x): la livraison\n\nCloses #12345", _date_il_y_a(1),
+           {"a.md": "v2\n", "tests/test_x.py": "def test_x():\n    pass\n"})
+    return depot
+
+
+def test_la_mesure_a_la_fusion_sur_un_depot_jetable(tmp_path):
+    """J+0 mesure sur un vrai depot : statuts, tests, dette prealable.
+
+    L'activite prealable de la livraison est de la dette preexistante :
+    un commit d'un autre dossier (#200) a touche le meme chemin cinq jours
+    avant. La fenetre J+30 est non echue -- la livraison date d'hier.
+    """
+    depot = _depot_livraison(tmp_path)
+
+    suivis = {s.numero: s for s in origami_suivi.suivre(depot, [12345], ref="HEAD")}
+    fusion = suivis[12345].fusion
+
+    assert fusion is not None
+    assert fusion["jours"] == 0
+    assert fusion["nature"] == "fermeture"
+    assert fusion["chemins_livres"] == 2
+    assert fusion["modifies"] == 1
+    assert fusion["ajoutes"] == 1
+    assert fusion["tests_livres"] == 1
+    assert fusion["prealable"]["commits"] == 1
+    assert fusion["prealable"]["autres_dossiers"] == 1
+    assert fusion["prealable"]["meme_dossier"] == 0
+    assert fusion["prealable"]["dossiers"] == [200]
+    assert suivis[12345].fenetres[30]["etat"] == origami_suivi.NON_ECHU
+
+
+def test_statuts_du_commit_lit_un_renommage(tmp_path):
+    """Un renommage est un statut `R` ; le chemin rendu est le chemin final."""
+    depot = tmp_path / "depot-renomme"
+    depot.mkdir()
+    for commande in (["git", "init", "-q", str(depot)],
+                     ["git", "-C", str(depot), "config", "user.email", "t@t.t"],
+                     ["git", "-C", str(depot), "config", "user.name", "temoin"]):
+        subprocess.run(commande, check=True)
+    (depot / "a.md").write_text("meme contenu\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(depot), "add", "."], check=True)
+    subprocess.run(["git", "-C", str(depot), "commit", "-q", "-m", "init"],
+                   check=True)
+    subprocess.run(["git", "-C", str(depot), "mv", "a.md", "b.md"], check=True)
+    subprocess.run(["git", "-C", str(depot), "commit", "-q", "-m", "renomme"],
+                   check=True)
+    sha = subprocess.run(["git", "-C", str(depot), "rev-parse", "HEAD"],
+                         capture_output=True, text=True, encoding="utf-8",
+                         errors="replace", check=True).stdout.strip()
+
+    assert origami_suivi.statuts_du_commit(depot, sha) == [("R", "b.md")]
+
+
+def test_effectifs_fusion_compte_statuts_et_prealable():
+    """Les effectifs J+0 separent les prealables par attribution."""
+    livre = Suivi(numero=100, livraison=_commit("aaaa", 0),
+                  type_livraison="fermeture",
+                  fusion={"ajoutes": 2, "modifies": 1, "supprimes": 0,
+                          "renommes": 0, "tests_livres": 1,
+                          "prealable": {"commits": 3, "meme_dossier": 1,
+                                        "autres_dossiers": 1, "sans_lien": 1}})
+    sans_test = Suivi(numero=200, livraison=_commit("bbbb", 0),
+                      type_livraison="lien",
+                      fusion={"ajoutes": 0, "modifies": 0, "supprimes": 0,
+                              "renommes": 0, "tests_livres": 0,
+                              "prealable": {"commits": 0, "meme_dossier": 0,
+                                            "autres_dossiers": 0,
+                                            "sans_lien": 0}})
+    temoin = Suivi(numero=300, temoignage=True)
+
+    compte = origami_suivi.effectifs_fusion([livre, sans_test, temoin])
+
+    assert compte["livraisons_mesurees"] == 2
+    assert compte["ajoutes"] == 2
+    assert compte["modifies"] == 1
+    assert compte["tests_livres"] == 1
+    assert compte["livraisons_sans_test"] == 1
+    assert compte["prealable_commits"] == 3
+    assert compte["prealable_autres_dossiers"] == 1
+    assert compte["prealable_sans_lien"] == 1
+

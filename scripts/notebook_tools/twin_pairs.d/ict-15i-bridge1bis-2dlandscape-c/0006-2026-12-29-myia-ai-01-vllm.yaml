@@ -1,0 +1,10 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 178d988da2997be07736b5396de79d41d3caf313
+csharp_sha: ee0c44ab2cf9a2c4aeaaa204fe22bd32e67313fb
+content_python_sha: 07acea0a6cb658fefb012268f25f1bb3d117e14b86657c531c3ca845e031e2c5
+content_csharp_sha: d5f97215538c9a9c7b8ddeb9136dd2b6041cc8770564c98bc00bb4b8ba714504
+reason: 'Both pages re-executed and re-read after the correction of #35639: same family
+  of 54 minima, same section 6 (coupled axes), same verdicts; the differences between
+  the two generators are listed in the C# page.'
+audit_kind: manual

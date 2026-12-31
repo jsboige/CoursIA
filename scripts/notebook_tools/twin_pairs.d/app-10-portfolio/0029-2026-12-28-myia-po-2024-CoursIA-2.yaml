@@ -1,0 +1,13 @@
+date: '2026-12-28'
+by: myia-po-2024:CoursIA-2
+python_sha: eb44a0585e8903a8a0e1e52cf9f874bc95537244
+csharp_sha: df894c58cf9859449a2117bbf2bf27e21f399146
+content_python_sha: 377462d02593f17410e5e6d6261cbd8d13011cd2a30fcd043bf7abcf9a650750
+content_csharp_sha: 75e9bf2fb6f9a5ba192d1f142c798421ddefb61a27a07acebda92a652406c6f5
+reason: 'Edition unilaterale cote Python seul (cellule 0, markdown : ligne d''accretion
+  vers App-10b). Audit firsthand 2026-12-28 : 65 cellules base et head, 0 cellule
+  de code modifiee, 0 sortie modifiee, 0 metadonnee de notebook modifiee ; seul le
+  markdown de la cellule 0 change ; cote C# inchange. Parite semantique inchangee
+  : attestation (le blob SHA se deplace), pas reparation. Precedent 0013 (meme situation,
+  cote C#).'
+audit_kind: manual

@@ -125,6 +125,11 @@ EXEMPT_DOCUMENTED: dict[str, str] = {
     # designe une autre lane que l'auteur. L'exemption est la decision
     # ecrite.
     "lane-pr-identity-advisory.yml": "#31403",
+    # advisory du CONTRAT DE RETOUR des extractions (#13902, item 4) : le
+    # verdict porte sur le CORPS de la PR (extraction declaree, sous-module
+    # nomme). Une extraction vers CoursIA ne touche en general aucun fichier
+    # du sous-module : un filtre `paths:` manquerait exactement ces PR-la.
+    "extraction-return-advisory.yml": "#13902",
 }
 
 

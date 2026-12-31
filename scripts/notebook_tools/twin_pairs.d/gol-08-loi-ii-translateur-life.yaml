@@ -1,0 +1,11 @@
+- name: "GOL-08-Loi-II-Translateur-Life"
+  family: "SciencesCalcul/Informatique/Automata"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-08-Loi-II-Translateur-Life-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-08-Loi-II-Translateur-Life-Rust.ipynb
+  parity_level: semantic
+  known_differences:
+    - "portage Rust std du carnet GOL-08 (26 cellules dont 10 de code, 0 erreur, 3 cellules d'exercice en stub, figures aucune) : le generateur et le verificateur sont separes comme dans la source, les formats True/False et les tuples sont rendus comme Python ; les 10 cellules de code produisent un texte identique a celui du jumeau Python (comparaison a la main, cellule par cellule), et le lien 'jumeau Rust' auto-reference de l'en-tete a ete retire (constat mineur du critique)."
+  engines:
+    python: {engine: "numpy", entry: "numpy.pad"}
+    rust: {engine: "bibliotheque standard Rust", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+  implementation_independence: distinct-engines

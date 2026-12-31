@@ -1,0 +1,297 @@
+# Conformité différentielle de SERRE-07-zeros-fonctions-l-gaps-gue (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c34_text: côté Rust déclaré absent -- ecart declare par la spec (#35132, Tolerances, cellule 34), seule difference entre les deux textes : écart déclaré ; `decale la densite d'un facteur log` → `ajoute log(q)/(2 pi) a la densite des zeros`
+#   - c37_text: côté Rust déclaré absent -- ecart declare par la spec (#35132, Tolerances, cellule 37), seule difference entre les deux textes : écart déclaré (conducteur de χ₄) ; `0.006` → `0.000`
+#   - c41: figure côté Python, aucune ligne chiffrée à comparer
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c39_text : lignes déclarées par la spec (#35132, Tolerances, cellule 39) : réconciliation de séquences -- absent côté Rust : « mediane empirique = 0.820 », « empirique = 0.876 » (2 ligne(s) retirée(s) côté Python) ; propres à Rust : « mediane empirique = 0.953 », « empirique = 1.092 » (2 ligne(s) retirée(s) côté Rust) ; 1 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 1 ligne(s) vide(s) côté Python, 1 côté Rust -- tolérance : absentes côté Rust ; propres au jumeau Rust -- 1 mesure de séquence
+#   - c45_text : valeur non comparée, déclarée par la spec (#35132, Tolerances, cellule 45) : écart déclaré -- 4 morceaux mesurés
+- name: "SERRE-07-zeros-fonctions-l-gaps-gue"
+  family: "SciencesCalcul/Mathematiques/Serre100"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-07-zeros-fonctions-l-gaps-gue-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-07-zeros-fonctions-l-gaps-gue-Rust.ipynb
+  measures:
+    - id: c4_text
+      description: "Sortie de la cellule 4, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c6_text
+      description: "Sortie de la cellule 6, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c9_text
+      description: "Sortie de la cellule 9, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c12_text
+      description: "Sortie de la cellule 12, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c14_text
+      description: "Sortie de la cellule 14, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c16_text
+      description: "Sortie de la cellule 16, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c19_text
+      description: "Sortie de la cellule 19, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c22_text
+      description: "Sortie de la cellule 22, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c25_text
+      description: "Sortie de la cellule 25, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c27_text
+      description: "Sortie de la cellule 27, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 27
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c30_text
+      description: "Sortie de la cellule 30, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c32_text
+      description: "Sortie de la cellule 32, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 32
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 32
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c34_text
+      description: "Sortie de la cellule 34, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "ecart declare par la spec (#35132, Tolerances, cellule 34), seule difference entre les deux textes : écart déclaré ; `decale la densite d'un facteur log` → `ajoute log(q)/(2 pi) a la densite des zeros`"
+    - id: c37_text
+      description: "Sortie de la cellule 37, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "ecart declare par la spec (#35132, Tolerances, cellule 37), seule difference entre les deux textes : écart déclaré (conducteur de χ₄) ; `0.006` → `0.000`"
+    - id: c39_text
+      description: "Sortie de la cellule 39 : séquence identique au jumeau Python après réconciliation des lignes déclarées (1 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#35132, Tolerances, cellule 39))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 39
+          pattern: "\\A\\ \\ mediane\\ empirique\\ =\\ 0\\.820\\ \\|\\ mediane\\ Wigner\\ =\\ 0\\.960\\ \\|\\ Poisson\\ =\\ 0\\.693[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ moment\\ d'ordre\\ 2\\ empirique\\ =\\ 0\\.876\\ \\|\\ Wigner\\ =\\ 1\\.178\\ \\|\\ Poisson\\ =\\ 2\\.000[ \\t]*(?:\\r\\n|\\r|\\n)(Densite\\ de\\ Wigner\\ normalisee\\ \\(aire\\ =\\ 1\\.00\\)\\ ;\\ mediane\\ et\\ moment\\ du\\ bon\\ cote)[ \\t]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 39
+          pattern: "\\A\\ \\ mediane\\ empirique\\ =\\ 0\\.953\\ \\|\\ mediane\\ Wigner\\ =\\ 0\\.960\\ \\|\\ Poisson\\ =\\ 0\\.693[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ moment\\ d'ordre\\ 2\\ empirique\\ =\\ 1\\.092\\ \\|\\ Wigner\\ =\\ 1\\.178\\ \\|\\ Poisson\\ =\\ 2\\.000[ \\t]*(?:\\r\\n|\\r|\\n)(Densite\\ de\\ Wigner\\ normalisee\\ \\(aire\\ =\\ 1\\.00\\)\\ ;\\ mediane\\ et\\ moment\\ du\\ bon\\ cote)[ \\t]*\\s*\\Z"
+          transform: text
+    - id: c45_text_l1
+      description: "Sortie de la cellule 45, ligne 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré » (#35132, Tolerances, cellule 45))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 45
+          pattern: "(?m:^(Exercice\\ 1\\ a\\ completer\\ :\\ Newton\\ sur\\ N\\(T\\)\\ =\\ 100,\\ puis\\ ecart\\ avec\\ gammas\\[99\\])[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 45
+          pattern: "(?m:^(Exercice\\ 1\\ a\\ completer\\ :\\ Newton\\ sur\\ N\\(T\\)\\ =\\ 100,\\ puis\\ ecart\\ avec\\ gammas\\[99\\])[ \\t]*\\r?$)"
+          transform: text
+    - id: c45_text_l2p1
+      description: "Sortie de la cellule 45, ligne 2, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré » (#35132, Tolerances, cellule 45))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 45
+          pattern: "(?m:^(\\ \\ attendu\\ :)[ \\t\\f\\v]+(?:(?:T\\ \\~\\ 236\\.85|T\\ \\~\\ 236\\.8))[ \\t\\f\\v]+pour\\ le\\ compte\\ lisse,\\ gamma_100\\ \\~\\ 236\\.5\\ pour\\ l'escalier[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 45
+          pattern: "(?m:^(\\ \\ attendu\\ :)[ \\t\\f\\v]+(?:(?:T\\ \\~\\ 236\\.85|T\\ \\~\\ 236\\.8))[ \\t\\f\\v]+pour\\ le\\ compte\\ lisse,\\ gamma_100\\ \\~\\ 236\\.5\\ pour\\ l'escalier[ \\t]*\\r?$)"
+          transform: text
+    - id: c45_text_l2p2
+      description: "Sortie de la cellule 45, ligne 2, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré » (#35132, Tolerances, cellule 45))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 45
+          pattern: "(?m:^\\ \\ attendu\\ :[ \\t\\f\\v]+(?:(?:T\\ \\~\\ 236\\.85|T\\ \\~\\ 236\\.8))[ \\t\\f\\v]+(pour\\ le\\ compte\\ lisse,\\ gamma_100\\ \\~\\ 236\\.5\\ pour\\ l'escalier)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 45
+          pattern: "(?m:^\\ \\ attendu\\ :[ \\t\\f\\v]+(?:(?:T\\ \\~\\ 236\\.85|T\\ \\~\\ 236\\.8))[ \\t\\f\\v]+(pour\\ le\\ compte\\ lisse,\\ gamma_100\\ \\~\\ 236\\.5\\ pour\\ l'escalier)[ \\t]*\\r?$)"
+          transform: text
+    - id: c45_text_structure
+      description: "Sortie de la cellule 45 : ordre des lignes et des jetons identique au jumeau Python (tolérance « écart déclaré » (#35132, Tolerances, cellule 45) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 45
+          pattern: "\\A\\s*\\s*(Exercice)[ \\t\\f\\v]+1[ \\t\\f\\v]+a[ \\t\\f\\v]+completer[ \\t\\f\\v]+:[ \\t\\f\\v]+Newton[ \\t\\f\\v]+sur[ \\t\\f\\v]+N\\(T\\)[ \\t\\f\\v]+=[ \\t\\f\\v]+100,[ \\t\\f\\v]+puis[ \\t\\f\\v]+ecart[ \\t\\f\\v]+avec[ \\t\\f\\v]+gammas\\[99\\][ \\t]*\\r?\\n[ \\t]*attendu[ \\t\\f\\v]+:[ \\t\\f\\v]+(?:(?:T\\ \\~\\ 236\\.85|T\\ \\~\\ 236\\.8))[ \\t\\f\\v]+pour[ \\t\\f\\v]+le[ \\t\\f\\v]+compte[ \\t\\f\\v]+lisse,[ \\t\\f\\v]+gamma_100[ \\t\\f\\v]+\\~[ \\t\\f\\v]+236\\.5[ \\t\\f\\v]+pour[ \\t\\f\\v]+l'escalier\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 45
+          pattern: "\\A\\s*\\s*(Exercice)[ \\t\\f\\v]+1[ \\t\\f\\v]+a[ \\t\\f\\v]+completer[ \\t\\f\\v]+:[ \\t\\f\\v]+Newton[ \\t\\f\\v]+sur[ \\t\\f\\v]+N\\(T\\)[ \\t\\f\\v]+=[ \\t\\f\\v]+100,[ \\t\\f\\v]+puis[ \\t\\f\\v]+ecart[ \\t\\f\\v]+avec[ \\t\\f\\v]+gammas\\[99\\][ \\t]*\\r?\\n[ \\t]*attendu[ \\t\\f\\v]+:[ \\t\\f\\v]+(?:(?:T\\ \\~\\ 236\\.85|T\\ \\~\\ 236\\.8))[ \\t\\f\\v]+pour[ \\t\\f\\v]+le[ \\t\\f\\v]+compte[ \\t\\f\\v]+lisse,[ \\t\\f\\v]+gamma_100[ \\t\\f\\v]+\\~[ \\t\\f\\v]+236\\.5[ \\t\\f\\v]+pour[ \\t\\f\\v]+l'escalier\\s*\\s*\\Z"
+          transform: text
+    - id: c47_text
+      description: "Sortie de la cellule 47, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 47
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 47
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c49_text
+      description: "Sortie de la cellule 49, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 49
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 49
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text

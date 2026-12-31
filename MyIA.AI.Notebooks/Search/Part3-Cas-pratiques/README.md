@@ -134,6 +134,7 @@ Quand l'espace est trop vaste ou l'objectif trop irrégulier pour les méthodes 
 |---|----------|--------------------|--------|------------------|
 | 1 | [App-09-EdgeDetection-Python](App-09-EdgeDetection-Python.ipynb) — jumeau [C#](App-09-EdgeDetection-CSharp.ipynb) | Algorithmes génétiques pour découvrir des filtres de convolution. Le jumeau C# transpose le problème en GeneticSharp (.NET) | Licence | [Partie 4 — Métaheuristiques](../Part4-Metaheuristics/README.md) |
 | 2 | [App-10-Portfolio-Python](App-10-Portfolio-Python.ipynb) — jumeau [C#](App-10-Portfolio-CSharp.ipynb) | Optimisation multi-objectif et frontière de Pareto par algorithme génétique. Le jumeau C# transpose le problème en GeneticSharp (.NET) | Licence | — |
+| 2b | [App-10b-Portefeuille-Arrondi-Certifie-Python](App-10b-Portefeuille-Arrondi-Certifie-Python.ipynb) | Accrétion d'App-10 : arrondi en actions entières d'un optimum continu, réparation en nombres entiers par Z3 et certification par un vérificateur sans solveur, en arithmétique exacte | Licence | [VERIF-08](../../SciencesCalcul/Informatique/Verification/VERIF-08-Contrat-Ambigu-Z3-Python.ipynb) |
 | 3 | [App-13-TSP-Metaheuristics-Python](App-13-TSP-Metaheuristics-Python.ipynb) — jumeau [C#](App-13-TSP-Metaheuristics-CSharp.ipynb) · [Rust](App-13-TSP-Metaheuristics-Rust.ipynb) | Le TSP attaqué par quatre méthodes concurrentes : recuit simulé, génétique, colonies de fourmis, OR-Tools routing. Le jumeau C# refait force brute, plus proche voisin, 2-opt et recuit simulé sur permutations *from-scratch* | Licence | — |
 | 4 | [App-17-VRP-Logistics-Python](App-17-VRP-Logistics-Python.ipynb) — jumeaux [C#](App-17-VRP-Logistics-CSharp.ipynb), [Python](App-17-VRP-Logistics-Metaheuristiques-Python.ipynb) et [Rust](App-17-VRP-Logistics-Rust.ipynb) | Tournées de véhicules : recuit, GA, ACO et CP-SAT confrontés. Les jumeaux refont Nearest-Neighbor, cheapest-insertion, 2-opt et recuit simulé *from-scratch* — le Python vérifie ses solutions contre OR-Tools, le Rust reformule le VRP en MILP flot résolu par HiGHS | Licence | — |
 | 5 | [App-18-HyperparameterTuning-Python](App-18-HyperparameterTuning-Python.ipynb) — jumeaux [C#](App-18-HyperparameterTuning-CSharp.ipynb) et [Python](App-18-HyperparameterTuning-Implementation-Manuelle-Python.ipynb) | Optimisation ML : bayésienne, GA, PSO, Optuna — la boucle qui se referme, on optimise l'optimiseur. Les jumeaux refont Grid/Random Search, GP-EI, GA et PSO *from-scratch* sur l'objectif k-NN CV 5-fold (parité #4956) | Licence | [Rustuna vs Optuna](App-18c-HyperparameterTuning-Rustuna-vs-Optuna-Python.ipynb) |
@@ -149,13 +150,17 @@ Le terrain d'application le plus direct de la [Partie 1](../Part1-Foundations/RE
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|----------|--------------------|--------|------------------|
-| 1 | [App-25-RushHour-Admissible-Astar-Python](App-25-RushHour-Admissible-Astar-Python.ipynb) · [jumeau Rust](App-25-RushHour-Admissible-Astar-Rust.ipynb) | Rush Hour 6x6 : BFS, A\* (heuristique admissible par comptage des voitures bloquantes) et recherche gloutonne *from-scratch* (stdlib Python seule), instances générées par scramble, benchmark à l'état près | Découverte | — |
+| 1 | [App-25-RushHour-Admissible-Astar-Python](App-25-RushHour-Admissible-Astar-Python.ipynb) · [jumeau Rust](App-25-RushHour-Admissible-Astar-Rust.ipynb) | Rush Hour 6x6 : BFS, A\* (heuristique admissible par comptage des voitures bloquantes) et recherche gloutonne *from-scratch* (stdlib Python seule), instances générées par scramble, benchmark à l'état près | Découverte | [Base de motifs](App-25b-Base-Motifs-RushHour-Python.ipynb) |
 | 2 | [App-26-15Puzzle-Admissible-Astar-Python](App-26-15Puzzle-Admissible-Astar-Python.ipynb) — jumeau [C#](App-26-15Puzzle-Admissible-Astar-CSharp.ipynb) · [Rust](App-26-15Puzzle-Admissible-Astar-Rust.ipynb) | 15-puzzle : A\* et heuristiques admissibles **mesurées** (Manhattan contre linear conflict), résolvabilité par parité des inversions, contraste avec un glouton sous-optimal. Le jumeau C# refait l'espace d'états en .NET avec l'état encodé dans un `ulong` (4 bits par case, parité #4956) | Licence | — |
 | 3 | [App-27-8Puzzle-PBeFS-vs-Astar-Python](App-27-8Puzzle-PBeFS-vs-Astar-Python.ipynb) | 8-puzzle : **deux moteurs** sur la même instance — l'A\* du dépôt, chargé depuis `Search-03-Informed-Python` (aucune réimplémentation), et **PBeFS** (C++20, LGPL-3.0, construit depuis un commit épinglé). But de Korf aligné, chemins vérifiés coup par coup, **coûts comparables** (26) et **compteurs non comparables** (départages et conventions de comptage différents) ; témoin non admissible : le score de séquence annonce 69 coups là où il en reste 26 ; section 9 : HDA\* parallèle contre l'A\* séquentiel (optimalité conservée, prix de la communication mesuré) | Licence | [#30951](https://github.com/jsboige/CoursIA/issues/30951) · témoin séquentiel [#31474](https://github.com/jsboige/CoursIA/issues/31474) |
 
 ## Approfondissements
 
 Les extensions lettrées creusent un palier du parcours ; elles ne le font pas avancer.
+
+### Autour de 25 — Rush Hour et bases de motifs
+
+La [base de motifs Rush Hour](App-25b-Base-Motifs-RushHour-Python.ipynb) construit une relaxation et vérifie son admissibilité sur des composantes explorées exhaustivement, dont une grille synthétique à treize véhicules. Elle compare plusieurs choix de motifs à une heuristique de blocage, en distinguant le coût de construction de la table du coût de recherche ; le résultat dépend de la composante et ne garantit pas un gain de temps général.
 
 ### Autour de 2 — GraphColoring
 
@@ -225,6 +230,7 @@ Le [pont SOTA Rustuna vs Optuna](App-18c-HyperparameterTuning-Rustuna-vs-Optuna-
 | App-9 EdgeDetection | Search-5 (GA) | pygad, scikit-image |
 | App-09-CSharp EdgeDetection | Search-5 (GA) | GeneticSharp (.NET) |
 | App-10 Portfolio | Search-5 (GA), Search-9 (PL) | pygad |
+| App-10b Arrondi certifié | App-10, Search-9 (PL) | cvxpy, z3 |
 | App-10-CSharp Portfolio | Search-5 (GA) | GeneticSharp (.NET) |
 | App-13 TSP-Metaheuristics | Search-4, Search-5 | ortools |
 | App-13-CSharp TSP-Metaheuristics | Search-4 (LocalSearch), Search-11 (SA) | dotnet-interactive |
@@ -247,6 +253,7 @@ Le [pont SOTA Rustuna vs Optuna](App-18c-HyperparameterTuning-Rustuna-vs-Optuna-
 | Notebook | Fondations requises | Dépendances |
 |----------|--------------------|-------------|
 | App-25 RushHour | Search-1 (espace d'états), Search-2 (BFS), Search-3 (A*) | Python 3.10+ (stdlib seule) |
+| App-25b Base de motifs Rush Hour | App-25 (Rush Hour, A*), Search-03b (bases de motifs) | Python 3.10+ (stdlib seule) |
 | App-26 15Puzzle | Search-1 (espace d'états), Search-2 (BFS), Search-3 (A*) | numpy, matplotlib |
 | App-26-CSharp 15Puzzle | Search-1 (espace d'états), Search-2 (BFS), Search-3 (A*) | dotnet-interactive |
 | App-27 8Puzzle PBeFS vs A* | Search-1 (espace d'états), Search-3 (A*) | PBeFS (C++20, construit depuis git), stdlib |

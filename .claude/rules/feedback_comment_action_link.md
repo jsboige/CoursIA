@@ -1,3 +1,7 @@
+---
+paths: "{.claude/skills/pr-review/**,.github/**}"
+---
+
 # Commentaire infra = action ou silence — pointeur (corps chargé à la demande) (P3 de #15511)
 
 S'applique à **tous les agents** du cluster CoursIA (workers `po-*` + coordinateur `ai-01`) qui commentent une PR.

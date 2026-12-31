@@ -1,0 +1,10 @@
+date: '2026-12-30'
+by: myia-po-2028:claudish
+python_sha: d7517f6d9d70f4a3db46c085a5db89e5e5d36c1b
+csharp_sha: b5941dcdfcada9b36ccef7520b97243172e9301c
+content_python_sha: a304ff0373cd1d06024d1bb01d576ebe8a6199246c726170e0f77a1ddbd8f5a3
+content_csharp_sha: c1a87e21975928ffa818771bc349c2b357f0a8c13444f6608b2f954cd497939e
+reason: 'Comparaison des sorties conservees des gates 12 et 13 : ecarts de valeurs
+  et de classements documentes dans le carnet et le registre ; leur cause reste indeterminee.
+  Aucun verdict de parite numerique.'
+audit_kind: manual

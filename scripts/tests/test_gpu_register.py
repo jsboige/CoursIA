@@ -90,7 +90,7 @@ def mesure_fictive(**kwargs) -> object:
     """
     defauts = dict(
         pair=mod.Pair(280 * GIB, 383 * GIB, channel="reference"),
-        gpu_index=2,
+        gpu_index=2, gpu_uuid="GPU-b2d7d542-280b-79f8-2d92-56e57409784d",
         gpu_used_mib=40,
         gpu_total_mib=24564,
         gpu_bus_id="00000000:72:00.0",
@@ -198,9 +198,10 @@ def test_le_registre_nomme_l_instrument_et_le_canal():
 
 
 def test_le_registre_porte_la_garde_de_commande_du_gpu():
+    """La garde nomme la CARTE, pas son emplacement (mesure du 29/12)."""
     texte = mod.render(mesure_fictive())
     assert "CUDA_DEVICE_ORDER=PCI_BUS_ID" in texte
-    assert "CUDA_VISIBLE_DEVICES=2" in texte
+    assert "CUDA_VISIBLE_DEVICES=GPU-b2d7d542-280b-79f8-2d92-56e57409784d" in texte
 
 
 def test_le_registre_porte_l_etat_du_gpu_et_le_disque():
@@ -385,10 +386,9 @@ PANNE = "NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA d
 #: en recoit plus. C'est ce qui rend le temoin discriminant sur les DEUX
 #: versions de l'organe (avant / apres le correctif).
 CHAMPS_GPU = {
-    "memory.used": "40",
-    "memory.total": "24564",
-    "pci.bus_id": "00000000:72:00.0",
-    "utilization.gpu": "0",
+    "memory.used": "40", "memory.total": "24564",
+    "pci.bus_id": "00000000:72:00.0", "utilization.gpu": "0",
+    "uuid": "GPU-b2d7d542-280b-79f8-2d92-56e57409784d",
 }
 
 
