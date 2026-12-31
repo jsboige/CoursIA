@@ -44,7 +44,7 @@ jobs:
     # 2026-09-01) : garde Python pur, sans secret ni usage du GITHUB_TOKEN. La garde
     # same-repo ci-dessous saute les PRs de fork (pr_gate.py compte `skipped` comme
     # OK) : aucun code de fork n'atteint le runner. Retour arriere = revert de la PR.
-    runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
+    runs-on: ubuntu-latest
     if: github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository
     # Plafond 10 -> 20 min (#25181). Mesure du 2026-11-14 par l'organe du
     # depot (`scripts/ci/measure_declared_ceiling.py --workflow

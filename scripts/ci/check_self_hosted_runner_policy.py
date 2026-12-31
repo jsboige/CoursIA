@@ -146,7 +146,6 @@ DEDICATED_LABEL_SETS = (REQUIRED_LABELS, LINUX_RUNNER_LABELS, WAITER_LABELS)
 SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     # Issue #25136 / PR #25168 (owner jsboige): CPU-only notebook ID ratchet;
     # same-repository PR guard, read-only contents permission, no secrets.
-    "notebook-cell-id-ratchet.yml",
     # naming-canon-advisory.yml (#31801) : inventaire Git revisionne de tous
     # les notebooks (base + PR), blobless et couteux en lecture ; job borne,
     # contents: read, meme depot uniquement. Routage hybride conserve le pool
@@ -158,7 +157,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     #   Entree ajoutee par le repair du rouge WORKFLOW_NOT_ALLOWED (check-run
     #   149912480993) : la PR routait le job self-hosted sans toucher cette
     #   allowlist fail-closed. Rollback = revert de la PR.
-    "frozen-aggregates-witness.yml",
     # tranche 3d (#14283) : premier consommateur GitHub-hosted du depot une
     # fois secret-scan bascule -- 2650 runs same-repo du 2026-08-28 au
     # 2026-09-02, timeout 25 min, aucun filtre `paths:`.
@@ -192,8 +190,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     "pr-gate-stale-sweep.yml",
     "windows-self-hosted-tests.yml",
     "linux-self-hosted-tests.yml",
-    "banner-guard.yml",
-    "prose-counts-guard.yml",
     # prose-output-numbers-sweep.yml (#27231) : balayage cron hebdomadaire
     #   (schedule + workflow_dispatch) pur-Python stdlib, exit 0 PAR
     #   CONSTRUCTION, GITHUB_TOKEN absent (contents: read seul). Aucun
@@ -201,9 +197,7 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     #   #14283, meme profil que grain-orphans-sweep). Rollback = revert de
     #   la PR (l'entree disparait de l'allowlist).
     "prose-output-numbers-sweep.yml",
-    "notebook-interp-positioning.yml",
     "cell-order-gate.yml",
-    "pip-leak-guard.yml",
     # 2026-10-27 (lane myia-ai-01:CoursIA, lot 2 de l'extension Q35 etape 2) :
     #   ces 11 workflows MIGRENT vers ubuntu-latest -- l'organe
     #   `scripts/ci/audit_self_hosted_needs.py` les certifie sans aucun besoin
@@ -212,15 +206,12 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     #   garde anti-fork est conservee dans chaque fichier. Sortis de
     #   SELF_HOSTED_WORKFLOW_ALLOWLIST dans le meme commit. Precedent :
     #   repeated-prose-advisory.yml (#17443).
-    "notebook-navlink-check.yml",
-    "notebook-nav-chain-guard.yml",
     # 2026-12-01 (lane myia-ai-01:CoursIA-2, issue #24224) : le troisieme
     #   garde de navigation (deficit de BARRE par dossier). Meme profil que
     #   les deux soeurs ci-dessus (#13378 tranche 1) : garde Python pur
     #   (stdlib seule), aucun secret, aucun usage du GITHUB_TOKEN au-dela
     #   de `contents: read`, garde same-repo dans le job (les PRs de fork
     #   sont sautees), declencheur `workflow_dispatch` seul.
-    "notebook-nav-coverage-advisory.yml",
     # tranche 3b (#14283, meme decision, meme owner) : suite des gardes PR
     #   pure-Python. Fondue dans la meme PR que 3a -- les scinder aurait produit
     #   un conflit sur cette meme ancre pour zero benefice de relecture.
@@ -341,12 +332,8 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     #   (`--force-with-lease`) et ouvre une PR de livraison. Rollback = revert
     #   de la PR (l'entree disparait de l'allowlist).
     "derived-pages-cron.yml",
-    "detect-dup-selftest.yml",
     "dotnet-nuget-block-advisory.yml",
-    "epic-charter-advisory.yml",
-    "epic-neglect-sweep.yml",
     "exercises-advisory.yml",
-    "grain-orphans-sweep.yml",
     "h1-hygiene-advisory.yml",
     # #12156 piste 1 (owner myia-po-2024:CoursIA) : advisory epic-wide-sur-
     #   umbrella. Balayage cron hebdomadaire (schedule + workflow_dispatch)
@@ -365,7 +352,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     #   l'erreur : 12 runs, 12 `failure`, du 2026-09-03 au 2026-09-14, zero
     #   balayage effectif. Le job est repasse sur `ubuntu-latest`.
     "machine-dep-timing-advisory.yml",
-    "machine-dep-timing-inventory.yml",
     "mermaid-fill-color-advisory.yml",
     # #26459/#26465 (owner myia-ai-01:CoursIA-2, PR #26465) : advisory de
     #   l'etat du MIROIR D'OBJETS du pool de runners. L'etat (le compteur
@@ -407,7 +393,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     #   classe que organ-duplication-advisory.yml et live-read-freshness.yml.
     #   Rollback = revert de la PR (l'entree disparait de l'allowlist).
     "mirror-state-pr-advisory.yml",
-    "orphan-branch-scan.yml",
     "outputs-text-fragmentation-advisory.yml",
     "pedagogy-density-advisory.yml",
     # pr-gate-missing-advisory.yml : supprime par #14477 -- sa detection est
@@ -430,7 +415,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     #   cote job pour les operations de decision -- uniquement pour ouvrir
     #   l'issue (token du runner, scope contenu par les permissions).
     #   Rollback = revert de la PR (l'entree disparait de l'allowlist).
-    "queue-ghost-watch.yml",
     "qc-research-monitor.yml",
     # repo-size-advisory.yml : migre ubuntu-latest par Q35 etape 2 (#17397,
     # PR dediee myia-ai-01:CoursIA-2 c.206, 5 workflows agregateurs,
@@ -440,8 +424,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     "slides-build-advisory.yml",
     "slow-lane.yml",
     "translation-parity.yml",
-    "twin-parity-cron.yml",
-    "twin-parity-drift-audit.yml",
     # twin-rebaseline-cron.yml (#32027) : cron quotidien pure-Python qui
     # rebaseline les attestations orphelines par squash (contenu identique
     # prouve par content_<side>_sha) ; declencheurs schedule +
@@ -458,16 +440,13 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     #   quarto-pages-deploy : jobs build/validate-pr routes en fin de chantier
     #   (tarball, voir l'entree dediee) ; seul `deploy` reste exclu (Pages/OIDC).
     "bare-cross-dir-load-gate.yml",
-    "base-not-main-advisory.yml",
     # concurrency-conj-guard.yml : migre ubuntu-latest par Q35 etape 2
     # (#17397, PR dediee myia-ai-01:CoursIA-2 c.206, 5 workflows
     # agregateurs, 2026-10-06). Sorti de SELF_HOSTED_WORKFLOW_ALLOWLIST
     # dans le meme commit. Precedent : #17443 (po-2023, 4 agregateurs).
     "degenerate-figure-gate.yml",
-    "exercise-leak-ci.yml",
     "fabricated-output-gate.yml",
     "fast-lane-shadow.yml",
-    "lane-claim-guard.yml",
     # linux-runner-version-pin-advisory.yml (#15201, owner
     #   myia-po-2023:CoursIA) : organe cron schedule+workflow_dispatch
     #   UNIQUEMENT (advisory par construction, doctrine #12817), runs-on
@@ -521,7 +500,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     #   le job self-hosted sans toucher cette allowlist fail-closed -- meme
     #   classe que ci-overflow-controller.yml.
     #   Rollback = revert de la PR (l'entree disparait de l'allowlist).
-    "ci-overflow-probe.yml",
     # runner-starvation-advisory.yml (#14846, owner myia-po-2027:CoursIA-2) :
     #   jumeau de linux-runner-starvation-advisory.yml (#13378) etendu aux
     #   2 labels waiter + lean (matrice GitHub Actions, 2 entrees include).
@@ -546,11 +524,9 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     "markdown-table-guard.yml",
     "md-content-loss-gate.yml",
     "ml-tests.yml",
-    "notebook-output-failure-ratchet.yml",
     # jumeau output-flood (#14959, meme forme moteur que le failure-ratchet
     #   ci-dessus : garde Python pur stdlib, garde same-repo au niveau job,
     #   shell workflow_dispatch-only absorbe par fast-lane TRANCHE2).
-    "notebook-output-flood-ratchet.yml",
     # jumeau output-collapse (#15327, owner myia-po-2023:CoursIA) : verdict
     #   BLOQUANT depuis T2 de #21424, rendu par fast-lane TRANCHE2 (entree 5,
     #   check-run `Output-collapse ratchet (base vs PR)`), shell
@@ -595,7 +571,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     # besoin local REEL : l'organe `audit_self_hosted_needs.py` ne le voit pas
     # (il classifie le workflow, pas la suite qu'il execute).
     "scripts-tests.yml",
-    "series-naming-gate.yml",
     # registre TRANCHE14 (issue #16762, owner myia-po-2023:CoursIA) : meme
     #   profil que repeated-prose-advisory.yml (TRANCHE7) ci-dessus --
     #   vehicule workflow_dispatch-ONLY servant de cible d'identite au
@@ -825,8 +800,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     #   `has_local_need = false`, `families = []`, re-mesure du 28/12).
     #   Rollback = revert de la PR (les entrees reviennent).
     "pr-path-collision-advisory.yml",
-    "repeated-prose-advisory.yml",
-    "repo-size-advisory.yml",
     # 2026-12-20 (#33009, lane myia-ai-01:CoursIA-2) : `repo-growth-cron.yml`
     #   releve HEBDOMADAIRE de la CROISSANCE de l'historique (octets de blobs
     #   ajoutes sur sept jours). Meme runner que `repo-size-advisory.yml` : le
@@ -837,8 +810,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     #   `Scripts Tests (CPU) (3)` du 20/12, PR #33078) : la PR routait le job
     #   self-hosted sans toucher cette allowlist fail-closed. Rollback =
     #   revert de la PR (l'entree disparait de l'allowlist).
-    "repo-growth-cron.yml",
-    "testpaths-coverage-guard.yml",
     "notebook-outputs-required.yml",
     # 2026-10-27 (#22461, lane myia-ai-01:CoursIA-2) : les 26 workflows
     #   deports vers ubuntu-latest par #22820/#22821/#22822 REDEVIENNENT
@@ -1096,7 +1067,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     #   organ-duplication-advisory.yml, docs-transients-guard.yml et
     #   live-read-freshness.yml.
     #   Rollback = revert de la PR (l'entree disparait de l'allowlist).
-    "corroboration-python-nu.yml",
 }
 LOCAL_REUSABLE_PREFIX = "./.github/workflows/"
 SAME_REPO_REUSABLE_PATTERN = re.compile(

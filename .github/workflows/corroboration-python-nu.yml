@@ -51,7 +51,7 @@ jobs:
     # Les labels du pool po-2026 : un job a ces labels n'est tire QUE par un
     # slot natif WSL du pool (ni ubuntu-latest, ni les conteneurs Docker).
     # La mesure est donc par construction celle d'un slot `coursia-linux`.
-    runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
 
     env:
