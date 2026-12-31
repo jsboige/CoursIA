@@ -155,8 +155,6 @@ de conclure à un dénombrement exhaustif.
 Depuis ce répertoire, travaillez dans une copie si vous souhaitez conserver les mesures de
 départ : le pilote réécrit les deux fichiers de `results/`.
 
-départ : le pilote réécrit les deux fichiers de `results/`.
-
 ## Ce qui est ailleurs dans le dépôt
 
 - L'**inventaire des autres implémentations** de Dancing Links (dépôts Epita, EPF et ECE,
@@ -192,6 +190,4 @@ exécution locale les remplace : ne les committez que pour publier de nouvelles 
 Pour explorer les optimisations, reprenez dans le même carnet la comparaison entre lignes
 denses, matrice réduite et représentation creuse. Pour étudier ce qui rend une couverture
 vérifiable, rapprochez le [certificat Python](../../../Sudoku/dlx_certificates.py) de la
-[formalisation en Lean](../../../Sudoku/sudoku_lean/Sudoku/ExactCover.lean).
-
 [formalisation en Lean](../../../Sudoku/sudoku_lean/Sudoku/ExactCover.lean).
