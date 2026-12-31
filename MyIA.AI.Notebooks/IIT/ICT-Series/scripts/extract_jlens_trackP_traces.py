@@ -1,8 +1,9 @@
 """Extraction de traces J-Lens pour ICT-24 (strate 5, #5681 Track P) — Qwen3.5-4B persona.
 
 CONTRAT de répartition (honoré) : po-2025 prépare le code CPU-side (ce script, sans
-GPU requis pour le prep), ai-01 lance l'extraction GPU2 (``CUDA_VISIBLE_DEVICES=2``
-STRICT) et la valide. Drafted CPU po-2025 2026-07-11 ; GPU2 run = ai-01.
+GPU requis pour le prep), ai-01 lance l'extraction sur la carte de travail
+(``CUDA_VISIBLE_DEVICES=GPU-<uuid>``, cf. Usage) et la valide. Drafted CPU po-2025
+2026-07-11 ; run sur la carte de travail = ai-01.
 
 Track P = piste **persona** du tête-à-tête #5681, DISTINCTE de Track S (structure).
 Là où Track S confronte SAE <-> J-lens sur le MÊME substrat (Qwen3.5-9B-Base, prompts
@@ -54,15 +55,17 @@ Fidélité du miroir Track S (exigence #5681 "miroir extract_jlens_traces.py")
 * CE QUI EST TRACK-P-SPÉCIFIQUE (pas importé) : :data:`PERSONA_PROMPT_SETS` (le
   substrat persona contrasté, distinct des :data:`PROMPT_SETS` de structure).
 
-Usage GPU2-strict (ai-01)
--------------------------
+Usage (une seule carte, désignée par son identité)
+-----------------------------------------------------
 ::
 
-    CUDA_VISIBLE_DEVICES=2 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \\
+    # l'identifiant de la carte se lit par `nvidia-smi -L` ; un numéro de carte
+    # n'est pas portable d'une machine à l'autre :
+    CUDA_VISIBLE_DEVICES=GPU-<uuid> PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \\
         python extract_jlens_trackP_traces.py --stage smoke
     # puis full trained + control :
-    CUDA_VISIBLE_DEVICES=2 python extract_jlens_trackP_traces.py --stage full --variant trained
-    CUDA_VISIBLE_DEVICES=2 python extract_jlens_trackP_traces.py --stage full --variant control
+    CUDA_VISIBLE_DEVICES=GPU-<uuid> python extract_jlens_trackP_traces.py --stage full --variant trained
+    CUDA_VISIBLE_DEVICES=GPU-<uuid> python extract_jlens_trackP_traces.py --stage full --variant control
 
 References
 ----------
@@ -369,7 +372,8 @@ def main() -> None:
             "n_positions_total": pos_total,
             "date": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
             "cpu_drafted_untested": ("Drafted CPU po-2025 (torch+cpu) 2026-07-11, "
-                                     "extraction GPU2 ai-01 (contrat de répartition #5681). "
+                                     "extraction sur la carte de travail d'ai-01 "
+                                     "(contrat de répartition #5681). "
                                      "Cf DM msg-20260711T132815-0unnkf."),
         }
         arrays["__meta__"] = np.array(json.dumps(meta, ensure_ascii=False))
