@@ -18,11 +18,11 @@
   unitaires (7.44, 7.49, 7.51, 7.53), valeurs singulières (7.64 (b),
   7.65, 7.68 (a), 7.69 sens direct, paire de Schmidt de l'exercice 7E.2)
   et décomposition en valeurs singulières (7.70), puis les normes
-  d'opérateurs (7.86), les exercices 7F.1 et 7F.5, et la majoration
-  de 7.82 (via l'identité spectrale de `T* ∘ₗ T`).
+  d'opérateurs (7.86), les exercices 7F.1 et 7F.5, et 7.82–7.85
+  (norme = racine de la plus grande valeur propre de `T* ∘ₗ T`).
   Restent à écrire : l'autre direction de 7.31 (un opérateur normal sur
   `ℂ` est diagonalisable dans une base orthonormée, par le théorème de
-  Schur 6.38) et l'égalité de 7.84–7.85 (atteinte du maximum).
+  Schur 6.38).
 
   Les espaces sont de dimension finie : Mathlib y fournit l'adjoint d'une
   application linéaire (`LinearMap.adjoint`, `≃ₗ⋆`) et l'algèbre de star
@@ -1598,6 +1598,41 @@ theorem normeOperateur_le_sqrt_of_eigenvalue_bound {n : ℕ}
     normeOperateur T ≤ Real.sqrt M :=
   normeOperateur_le_sqrt_of_bound T hM0
     (fun v => norm_sq_T_le_of_eigenvalue_bound hμ hM v)
+
+/-- **7.84 / 7.85 (borne inférieure)** — si `v` est un vecteur propre unitaire
+de `T* ∘ₗ T` de valeur propre `μ`, alors `√μ ≤ ‖T‖` : la valeur `‖T v‖` est
+atteinte sur la boule unité. -/
+theorem sqrt_eigenvalue_le_normeOperateur {T : E →ₗ[𝕜] F} {μ : ℝ} {v : E}
+    (hv : (LinearMap.adjoint T ∘ₗ T) v = (μ : 𝕜) • v) (hv1 : ‖v‖ = 1) :
+    Real.sqrt μ ≤ normeOperateur T := by
+  have hsq : ‖T v‖ ^ 2 = μ :=
+    norm_sq_T_of_eigenvector_adjoint_comp_self hv hv1
+  have hle : ‖T v‖ ≤ normeOperateur T := by
+    have h := ContinuousLinearMap.le_opNorm (T.toContinuousLinearMap : E →L[𝕜] F) v
+    rw [hv1, mul_one] at h
+    exact h
+  have hμ : μ ≤ (normeOperateur T) ^ 2 := by
+    rw [← hsq]
+    exact pow_le_pow_left₀ (norm_nonneg _) hle 2
+  calc Real.sqrt μ ≤ Real.sqrt ((normeOperateur T) ^ 2) := Real.sqrt_le_sqrt hμ
+    _ = normeOperateur T := Real.sqrt_sq (normeOperateur_nonneg T)
+
+/-- **7.84 / 7.85** — la norme de l'opérateur vaut la racine de la plus grande
+valeur propre de `T* ∘ₗ T` : borne supérieure (7.82) et borne inférieure
+atteinte en un vecteur propre unitaire associé. -/
+theorem normeOperateur_eq_sqrt_max_eigenvalue {n : ℕ}
+    {b : OrthonormalBasis (Fin n) 𝕜 E} {μ : Fin n → ℝ} {T : E →ₗ[𝕜] F}
+    (hn : Nonempty (Fin n))
+    (hμ : ∀ i, (LinearMap.adjoint T ∘ₗ T) (b i) = (μ i : 𝕜) • b i)
+    (hμnn : ∀ i, 0 ≤ μ i) :
+    ∃ i₀, (∀ i, μ i ≤ μ i₀) ∧ normeOperateur T = Real.sqrt (μ i₀) := by
+  haveI := hn
+  obtain ⟨i₀, -, hi₀⟩ := Finset.exists_max_image Finset.univ μ Finset.univ_nonempty
+  refine ⟨i₀, fun i => hi₀ i (Finset.mem_univ i), ?_⟩
+  apply le_antisymm
+  · exact normeOperateur_le_sqrt_of_eigenvalue_bound hμ
+      (fun i => hi₀ i (Finset.mem_univ i)) (hμnn i₀)
+  · exact sqrt_eigenvalue_le_normeOperateur (hμ i₀) (b.orthonormal.norm_eq_one i₀)
 
 end ValeursSingulieresMax
 
