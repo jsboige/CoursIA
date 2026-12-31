@@ -1,0 +1,10 @@
+date: '2026-12-31'
+by: myia-ai-01:CoursIA
+python_sha: 0153c3f4c7b5886f205954392850fa9038207dde
+csharp_sha: e054155422fa9a4e255a9ff49caabc1b80088988
+content_python_sha: 4051c9239fe2f37256f6da190d95b59c9c185ddf205ce188224fa9a6dd3c0691
+content_csharp_sha: e5636395199be578e4fd88c2117e5ed731ffd1748db425ce2c8400b8fadd51e8
+reason: 'Seule différence du carnet C# depuis la dernière attestation : le lien de
+  navigation vers DecInfer-07c, renommé par cette PR. Aucune cellule de code ni sortie
+  ne change.'
+audit_kind: manual
