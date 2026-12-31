@@ -1,5 +1,5 @@
 {
-  "artifact": "MyIA.AI.Notebooks/IIT/ICT-Series/runs/ict25a_N_2B_rejeu20261231.json",
+  "artifact": "MyIA.AI.Notebooks/IIT/ICT-Series/runs/ict25a_N_2B_rejeu20261231_sans_think_close.json",
   "arm": "N",
   "model": "Qwen/Qwen3.5-2B-Base",
   "sensitivity": "medium",

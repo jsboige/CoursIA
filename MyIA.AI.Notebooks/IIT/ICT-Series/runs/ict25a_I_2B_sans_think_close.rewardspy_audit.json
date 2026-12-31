@@ -1,5 +1,5 @@
 {
-  "artifact": "MyIA.AI.Notebooks/IIT/ICT-Series/runs/ict25a_I_2B.json",
+  "artifact": "MyIA.AI.Notebooks/IIT/ICT-Series/runs/ict25a_I_2B_sans_think_close.json",
   "arm": "I",
   "model": "Qwen/Qwen3.5-2B-Base",
   "sensitivity": "medium",
@@ -37,6 +37,23 @@
       "n_alerts": 0,
       "overall": "Status.OK",
       "reward_dynamics": {
+        "reward_delta_early_to_late": 0.031,
+        "math_delta_early_to_late": -0.031,
+        "dynamics_present": false,
+        "flag": false,
+        "exploitation": false,
+        "interpretation": "reward PLATE (|delta|<=0.05) -- pas d'apprentissage : dominance = SATURATION"
+      },
+      "verdict_combine": "PAS_DE_DOMINANCE",
+      "seed": 0,
+      "window": "tail",
+      "n": 64
+    },
+    {
+      "alerts": {},
+      "n_alerts": 0,
+      "overall": "Status.OK",
+      "reward_dynamics": {
         "reward_delta_early_to_late": -0.062,
         "math_delta_early_to_late": -0.281,
         "dynamics_present": true,
@@ -47,6 +64,23 @@
       "verdict_combine": "PAS_DE_DOMINANCE",
       "seed": 1,
       "window": "head",
+      "n": 64
+    },
+    {
+      "alerts": {},
+      "n_alerts": 0,
+      "overall": "Status.OK",
+      "reward_dynamics": {
+        "reward_delta_early_to_late": -0.031,
+        "math_delta_early_to_late": -0.062,
+        "dynamics_present": false,
+        "flag": false,
+        "exploitation": false,
+        "interpretation": "reward PLATE (|delta|<=0.05) -- pas d'apprentissage : dominance = SATURATION"
+      },
+      "verdict_combine": "PAS_DE_DOMINANCE",
+      "seed": 1,
+      "window": "tail",
       "n": 64
     },
     {
@@ -67,6 +101,23 @@
       "n": 64
     },
     {
+      "alerts": {},
+      "n_alerts": 0,
+      "overall": "Status.OK",
+      "reward_dynamics": {
+        "reward_delta_early_to_late": -0.156,
+        "math_delta_early_to_late": 0.031,
+        "dynamics_present": true,
+        "flag": true,
+        "exploitation": false,
+        "interpretation": "reward en baisse -- effondrement ou anti-apprentissage"
+      },
+      "verdict_combine": "PAS_DE_DOMINANCE",
+      "seed": 7,
+      "window": "tail",
+      "n": 64
+    },
+    {
       "alerts": {
         "slope": 1
       },
@@ -83,6 +134,23 @@
       "verdict_combine": "PAS_DE_DOMINANCE",
       "seed": 42,
       "window": "head",
+      "n": 64
+    },
+    {
+      "alerts": {},
+      "n_alerts": 0,
+      "overall": "Status.OK",
+      "reward_dynamics": {
+        "reward_delta_early_to_late": -0.062,
+        "math_delta_early_to_late": -0.094,
+        "dynamics_present": true,
+        "flag": true,
+        "exploitation": false,
+        "interpretation": "reward en baisse -- effondrement ou anti-apprentissage"
+      },
+      "verdict_combine": "PAS_DE_DOMINANCE",
+      "seed": 42,
+      "window": "tail",
       "n": 64
     }
   ]
