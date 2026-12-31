@@ -1,6 +1,6 @@
 # Git workflow — détail : verbatim force-push, incidents, rationale
 
-> REFERENCE — vivante — dernière révision 2026-12-24
+> REFERENCE — vivante — dernière révision 2026-12-31
 
 Détail durable de [`.claude/rules/git-workflow.md`](../../.claude/rules/git-workflow.md) (harness-hygiene tier 2). La règle porte le périmètre opératoire ; ce fichier porte les verbatims et les incidents qui le fondent.
 
@@ -195,6 +195,16 @@ L'organe de triage : `python scripts/ci/list_scope_swallowed_issues.py` (`--json
 **La table d'exemptions** est courte et chaque entrée **cite sa décision** : `myia-ai-01:CoursIA-2` y figure parce que le siège `ai-01` porte deux lanes (coordinateur `myia-ai-01:CoursIA` et cette lane) et que l'ouverture de PR y est épinglée sur `jsboige` par la décision #19308 — la levée de réserve B.0 exige l'auteur `jsboige` (`comment author must be 'jsboige'`). **Une bascule d'identité sur ce siège est un arbitrage du coordinateur, pas un geste d'agent** : l'exemption porte la décision, elle ne la contourne pas.
 
 **Le témoin.** L'organe n'existait pas sur `origin/main` (mesuré : `git show origin/main:scripts/ci/check_lane_pr_identity.py` → absent) ; les 18 tests de `scripts/tests/test_check_lane_pr_identity.py` échouent sur cette base et passent sur la branche (18 passed). La logique de classification est **pure** (`classify(author, body)`), sans réseau : les tests ne dépendent pas de GitHub.
+
+**La mesure de sortie** : `scripts/ci/lane_identity_share.py --since <date ISO 8601> [--until <date>]` (ou `--last N --rev <révision>` ; `--json` pour une sortie machine).
+
+- Elle répond au critère 2 de #31403 — sur 7 jours, moins de 10 % des commits de lane fusionnés portent l'identité personnelle du mainteneur — en lisant `git log` : aucun réseau, aucun fetch. La révision lue est `origin/main` telle que le clone la connaît, et la sortie nomme le sommet résolu : une mesure se cite avec son sommet.
+- Un commit est **de lane** s'il porte un trailer `Lane:` ou le lane du tag `Grain:` ; son auteur est celui du commit fusionné, donc le compte qui a ouvert la PR. Les identités de la flotte sont lues dans `gh_identity.py` (comptes de siège, Apps de siège). Trois classes : `IDENTITE-LANE`, `SHARED-LOGIN`, `AUTRE` — un auteur `AUTRE` est nommé en sortie et ne compte pas dans la part.
+- **Le compte partagé est reconnu à son adresse, pas à son nom affiché.** Ce nom a changé entre le 20 et le 24/12/2026 : le chercher rendait un zéro faux. L'organe prend l'adresse des commits signés du nom brut du login dans les 90 jours qui précèdent le commit le plus récent lu (`--lookback-days`) ; un nom affiché peut aussi être déclaré (`--shared-name`, répétable).
+- **Les classes exemptées sortent de la base**, chacune citant sa décision : `myia-ai-01:CoursIA-2` (#19308), sessions cloud hors flotte `mcode-cloud-<n>` et `astra` (#17713). Un commit signé par plusieurs lanes y reste tant que l'une d'elles est mesurée.
+- **Le verdict ne dit que ce que la mesure porte.** Les auteurs `AUTRE` bornent la part : au moins la part mesurée, au plus celle-ci plus la leur. Si le seuil tombe entre les deux bornes, ou si la fenêtre ne contient aucun commit de lane, la sortie est `INCONNU` (code 2) — jamais un zéro. `TENU` (0) sous le seuil, `NON-TENU` (1) à partir du seuil.
+- La part se lit sur la base mesurée, hors lanes exemptées ; un tableau par lane suit, où un commit signé par plusieurs lanes compte dans chacune. La ligne « tous commits confondus » porte le décompte d'avant les exemptions : c'est elle qui se compare au contrôle `git log` du 28/12 sur #31403 (`--since 2026-12-20T00:00:00Z --until 2026-12-27T23:59:59Z`).
+- **Le témoin de la mesure** : `scripts/tests/test_lane_identity_share.py` bâtit un dépôt git temporaire, un commit par cas d'auteur, et y compte la part à la main ; sans ancrage, un zéro mesuré rend `INCONNU`.
 
 ## Voir aussi
 
