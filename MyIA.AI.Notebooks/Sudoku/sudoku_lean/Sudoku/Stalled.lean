@@ -51,7 +51,10 @@ généralement s'il résout tout état à solution unique. La mesure Python de T
 (`rule_class_coverage.py`) en a trouvé 82 sur 186 grilles du pilote (tous à solution
 unique, le plus simple à 23 cases vides) ; leur formalisation Lean demande de calculer
 les prémisses sur des combinaisons arbitraires de cellules, ce que ce module ne fait
-pas. Rien ici ne tranche cette question.
+pas. Rien ici ne tranche cette question. La suite est le module
+`Sudoku.StalledUnique` : il formalise le plus simple de ces états d'arrêt — un
+état 9×9 à solution unique — et refute, par `decide`, les prémisses du naked single
+et du hidden single.
 -/
 
 namespace Sudoku
