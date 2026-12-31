@@ -106,7 +106,7 @@ grande majorité, et c'est la mesure, pas un oubli.
 | 03-logique | 40 | 0 | 33 | 7 | PPTX-media 38, nomme 2 | partiel (39/45) | 1 | 67 |
 | 04-probabilites | 64 | 57 | 0 | 7 | PPTX-media 57, genere 7 | partiel (64/110) | 7 | 105 |
 | 05-theorie-des-jeux | 47 | 46 | 0 | 1 | PPTX-media 47 | certifié | 7 | 36 |
-| 06-apprentissage | 92 | 85 | 3 | 4 | PPTX-media 87, nomme 5 | certifié | 53 | 443 |
+| 06-apprentissage | 92 | 85 | 3 | 4 | PPTX-media 87, nomme 5 | certifié | 53 | 181 |
 | 07-elargissements | 8 | 2 | 6 | 0 | PPTX-media 2, nomme 6 | — | — | 37 |
 | 08-ia-generative | 33 | 33 | 0 | 0 | PPTX-media 33 | partiel (33/36) | 0 | 20 |
 | 09-traitement-automatique-langues | 0 | 0 | 0 | 0 | — | — | — | 6 |
