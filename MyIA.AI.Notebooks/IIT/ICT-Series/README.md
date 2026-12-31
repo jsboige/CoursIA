@@ -36,6 +36,21 @@ La perte vaut 0,0345. Une autre manière de regrouper les états, choisie par un
 
 **Que reste-t-il d’une conclusion quand on retire une prémisse ?** Dans le [carnet de révision des croyances](ICT-Argumentation-TruthMaintenance-Python.ipynb), retirer A fait perdre son soutien à C. B reste admis, car une seconde justification s’applique en l’absence de A. La trace distingue une proposition devenue indéterminée d’une proposition réfutée. C’est une autre façon de suivre dans le temps ce qui maintient une organisation.
 
+### De quoi une trajectoire est-elle la trace ?
+
+Une trajectoire est une suite d’états. Pour l’étudier, il faut préciser ce qu’on appelle un état, à quels instants on le relève et comment on passe au suivant. Dans le tri, la permutation dit où se trouve chaque élément. Le nombre d’inversions indique à quelle distance du but se trouve le tableau pour un tri par échanges adjacents. La seconde description est excellente pour mesurer une progression. Elle peut confondre deux situations qui n’offrent pas les mêmes échanges au pas suivant.
+
+Cette distinction permet de choisir une expérience dans la série.
+
+| Ce qu’on cherche à expliquer | Ce que l’on suit | Expérience à lire |
+|---|---|---|
+| Le retour à une organisation après perturbation | Les configurations et les transitions qui ramènent au régime initial | [Le tri auto-organisé](ICT-03-SelfSortingMorphogenesis-Python.ipynb) puis les regroupements de [04b](ICT-04b-SortingToTPM-CausalEmergence-Python.ipynb) |
+| L’apparition d’une préférence | Les déplacements d’un agent, les événements perçus, les actions permises | [Les champs de valence et les animats](ICT-08-ValenceFieldsAndAnimats/README.md) |
+| L’accord de plusieurs mesures sur une même dynamique | Les états visités, leur fréquence, les voisinages et le codage des observations | [Les expériences de complexité intégrée](ICT-11-Capstone-PhiFK/ICT-15-IntegratedComplexity-Python.ipynb) |
+| L’information qu’une activation permet de lire ou de modifier | Les positions dans le texte, les couches du modèle et les effets d’une intervention | [Les lentilles](lentilles/README.md) |
+
+Le résultat peut changer parce que la dynamique a changé ou parce que la nouvelle description distingue des états que l’ancienne confondait. Les carnets donnent des moyens d’examiner ces deux possibilités séparément.
+
 ## Prérequis & environnement
 
 Le package `ict/` expose **deux voies d'installation** selon ce qu'on en fait (issue [#8076](https://github.com/jsboige/CoursIA/issues/8076), split d'extra [#25381](https://github.com/jsboige/CoursIA/issues/25381)) :
@@ -430,7 +445,17 @@ Ces cinq expériences font de la **coopération un opérateur** plutôt qu'un é
 | [ICT-Greffe4-VoteOnChain-Python](ICT-Greffe4-VoteOnChain-Python.ipynb) · [version C#](ICT-Greffe4-VoteOnChain-CSharp.ipynb) · [version Rust](ICT-Greffe4-VoteOnChain-Rust.ipynb) | Greffe 4 — boucle fermée | **Le vote argumenté sur chaîne : Argumentation → Choix social → SmartContracts branchés** *(greffe 4, consomme `ict/argumentation.py` + foundry SC-12/13)* — les positions **dérivées du graphe** (4 lectures du même AF de Dung → 4 bulletins sincères via `grounded_labeling` sur sous-graphes induits, zéro saisie manuelle), la règle **nommée et justifiée** (Borda 3-2-1 : O(L) on-chain, gagnant toujours garanti vs cycles Condorcet, manipulabilité canonique assumée), la **manipulation exhibée** (vote-balle de V3 : 9-8-7 sincère → 8-7-6, bascule stricte par omission de la moitié de sa position argumentative ; l'enterrage ne force qu'une égalité 8-8-8 — lemme m=3), et l'**audit falsifié** (invariants I1/I2 fuzzés verts sur 1536 bulletins adverses sur `BordaVote`, **cassés par le fuzzer** (`5 > 3`, contre-exemple rétréci à 1 appel) sur `BordaVoteBroken`) | [#13570](https://github.com/jsboige/CoursIA/issues/13570) |
 | [ICT-Greffe5-AttributionCausale-Python](ICT-Greffe5-AttributionCausale-Python.ipynb) · [jumeau C#](ICT-Greffe5-AttributionCausale-CSharp.ipynb) · [jumeau Rust](ICT-Greffe5-AttributionCausale-Rust.ipynb) | Greffe 5 — attribution | **Attribution causale de l'intervention sur l'espace atteignable** *(tranche 3/3, consomme `ict.causal_attribution` tranche 1/3 [#13916](https://github.com/jsboige/CoursIA/issues/13916))* : la greffe 2 montre que `+raft` élargit réellement (1/3 → 3/3 buts) quand `+discard` décore — mais sans poser la question causale ; les estimateurs d'attribution sur un panel expérimental construit par imitation du domaine Greffe 2 répondent : l'opérateur est-il la **cause** de l'élargissement, ou un artefact de mesure ? | [#13903](https://github.com/jsboige/CoursIA/issues/13903) |
 
-> La **double lecture du sigle** (« Integrated Complexity Theory » ↔ « Integrated Causal Trajectories ») est documentée dans [ICT-0-Framing § « Double lecture du sigle »](ICT-0-Framing.md#double-lecture-du-sigle). La strate 5 réalise littéralement la théorie fondatrice (identité MDL #5099, convergence $\Phi/F/K$ #5090, LLM comme substrat #5102).
+> La **double lecture du sigle** (« Integrated Complexity Theory » ↔ « Integrated Causal Trajectories ») est documentée dans [ICT-0-Framing § « Double lecture du sigle »](ICT-0-Framing.md#double-lecture-du-sigle). La strate 5 étudie les liens entre longueur de description (#5099), indicateurs d’intégration, surprise et compression (#5090), en particulier sur les modèles de langage (#5102). La convergence de ces grandeurs reste à établir.
+
+### Pourquoi une famille peut-elle être plus simple à décrire qu’un exemple ?
+
+Le [carnet de lecture sur Tegmark et Schmidhuber](ICT-13d-MUHFibreTegmark-Python.ipynb) met cette idée à l’épreuve sur des ensembles finis. Une règle courte suffit pour décrire toutes les suites binaires d’une longueur donnée. Pour en désigner une en particulier, il faut encore dire laquelle. Retrouvez cette distinction dans [le code en deux parties](ICT-12-MDLTwoPartCode-Python.ipynb) en séparant ce qui décrit le modèle de ce qui permet d’identifier les observations à l’intérieur de ce modèle. Ces exemples précisent le sens du mot « simple » dans l’argument de compression et laissent ouverte la portée cosmologique du texte d’origine.
+
+### Quand une correction modifie la conclusion
+
+Dans les expériences sur les modèles de langage, on peut d’abord étalonner un détecteur de rupture sur des [traces synthétiques](lentilles/ICT-20-FeatureCatastrophes-Python.ipynb), puis éprouver la stabilité de [caractéristiques d’un modèle](lentilles/ICT-21-SAETrajectoires-Python.ipynb) sur des consignes réservées. Une sonde capable de lire une propriété avant qu’elle se manifeste dans les réponses suggère une étape à étudier. Pour tester son rôle, le parcours passe de la lecture à l’intervention.
+
+L’[essai apparié](lentilles/ICT-42d-InoculationMatchedPair-Python.ipynb) compare deux manières d’atteindre la même intensité à la même position. En intégrant la valeur absolue de l’écart, on mesure de combien les courbes s’éloignent et on oublie laquelle domine. [La reprise du calcul](lentilles/ICT-42f-ReadingGrid-SignedArea-Sham-Python.ipynb) conserve le signe, puis mesure sur le même indicateur l’écart produit par la discrétisation seule. À l’échelle 9B, l’aire de −0,0350 dépasse en valeur absolue le seuil de 0,00082. L’intervention constante diverge davantage que la rampe, à l’inverse de la première interprétation. Il reste à départager mémoire et dynamique de relâchement.
 
 ## Approfondissements
 
@@ -439,6 +464,25 @@ Les chemins suivants complètent l'escalier des strates sans lui substituer un o
 - Les [cinq expériences de coopération et de symbolisation](#dimension-d2--coopération-signalisation-et-invention-de-symboles-cinq-expériences-ae) explorent un axe transverse, distinct de la strate 7.
 - Le [dossier des lentilles](lentilles/README.md) regroupe les carnets par instrument de lecture du substrat.
 - La [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) situe les hypothèses, contrôles et limites par question ; la [généalogie de la représentation interne](../../../docs/ict/genealogy-representation-interne.md) propose un fil diachronique complémentaire.
+
+### Retrouver une expérience à partir d’un ancien support
+
+La progression commence maintenant par un automate dont on connaît la règle et dont on peut observer les collisions. Le carnet sur les trajectoires de Φ qui ouvrait autrefois la série vient juste après. Les lettres regroupent autour d’une même question les variantes techniques qui occupaient parfois un numéro entier.
+
+| Objet de l’ancien cours | Où le reprendre | Suite de l’expérience |
+|---|---|---|
+| Tri auto-organisé, anciens 02 à 04 | [03](ICT-03-SelfSortingMorphogenesis-Python.ipynb) | 03b éprouve la robustesse, 03c l’agrégation de tableaux hétérogènes. |
+| Émergence causale, anciens 05 à 07 | [04](ICT-04-CausalEmergence-Python.ipynb) | 04b reconstruit les transitions du tri, 04c étudie les signatures d’échelle. |
+| Attracteurs, catastrophes et agentivité, anciens 08 à 11 | [05](ICT-05-AttractorLandscapesEWS-Python.ipynb) à [07](ICT-07-CausalAgencyProfiles-Python.ipynb) | Suivre un changement de régime, puis comparer les agents dans chaque régime. |
+| Champs de valence, ancien 12 | [08a à 08e](ICT-08-ValenceFieldsAndAnimats/README.md) | Apprentissage d’une valeur, prégnance, inhibition puis valeur de l’information. |
+| Surprise et batterie d’enjeu | [10](ICT-10-FreeEnergySurprise-Python.ipynb) et [15](ICT-15-EnjeuBattery-Python.ipynb) | Ces carnets et leurs approfondissements sont maintenant accessibles directement à ce niveau. |
+| Inoculation, ancien 25 | [17](ICT-17-InoculationRL-Python.ipynb) | Le titre interne reprend encore l’ancien numéro. |
+
+Après l’expérience, choisissez le prolongement selon la question posée. Les comparaisons de campagnes d’entraînement des anciens 25b, 47b et 48 se lisent dans [PostTraining, de PT-19 à PT-21](../../GenAI/PostTraining/README.md). La machine de Gödel, les règles 30 et 110 et les combinateurs des anciens 49 à 51 relèvent des modèles de calcul étudiés dans [Complexity](../../SciencesCalcul/Informatique/Complexity/README.md). Le numéro 49 des lentilles concerne désormais la fidélité entre tailles de modèles.
+
+### Reproduire une mesure à partir des pièces disponibles
+
+Les [corpus](corpus/README.md) documentent les textes, leur provenance et leurs conditions d’accès. Les [traces d’exécution](runs/README.md) permettent de retrouver les paramètres et certaines étapes des calculs. Pour reproduire une divergence, vérifiez que vous disposez du même passage, du même découpage et des états intermédiaires nécessaires. Quand un relevé ne conserve que le début et la fin d’un entraînement, on peut comparer ces extrémités. Retrouver l’instant où les exécutions se séparent exige un enregistrement plus complet.
 
 ## Socle théorique transverse — lire Thom (1991) avec la série
 
