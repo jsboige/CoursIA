@@ -1,0 +1,9 @@
+date: '2026-12-31'
+by: myia-po-2027:CoursIA-2
+python_sha: 5dfb7725914b58f5d5fb7e44bd3c736de4c2f235
+csharp_sha: 65d8506ac0e3aef40a3b370bb37db417ec49111a
+content_python_sha: d229a19d541763e4b8a9cbe4979f4ea36dd25b1d7b96461847c4068db06879af
+content_csharp_sha: b93f84db470f9922dc11f1258f2f25ecae52eb893340813485d65bba6873c96b
+reason: 'ancre O&R 4.2/4.3 corrigée Strategies -> Actions selon le titre vérifié du
+  PDF ; chemin G: retiré du jumeau Rust ; diff markdown-only'
+audit_kind: measured

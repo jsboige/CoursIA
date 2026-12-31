@@ -1,0 +1,21 @@
+date: '2026-12-31'
+by: myia-ai-01:vllm
+python_sha: de51bbc9cc1bbb3eea7b0e3a879c758c667bb943
+csharp_sha: 4bfa1353fc7a477a156bc4af495abded06e709bb
+content_python_sha: de94f599b18b8dcd296389775befd26c567909b131d2b541f474e0bfd19ff58d
+content_csharp_sha: cb2410a1c2d89891876c569cfb207cba56dca31415310594ce685e7f06d6d825
+rust_sha: 7e76e7f85caee74d1b94cb44c4d0d84d156fd1df
+content_rust_sha: 7a439afa8f4785230d9cfd46b35df08442cab29089de203dcf0c5c1ef2a1f3be
+reason: 'Fusion de origin/main dans la branche (demande du coordinateur, message du
+  31/12), puis lecture en première main sur l''arbre fusionné. La page Python diffère
+  de celle de main par une seule ligne de texte (cellule 0, le lien vers le jumeau
+  Rust ; 0 cellule de code et 0 sortie changées, mesuré cellule par cellule) ; elle
+  compte 30 cellules (11 de code), le jumeau Rust aussi. Côté C# : le jumeau est celui
+  de main (blob 4bfa1353), identique à celui qu''atteste l''attestation du 29/12 de
+  sa lane ; je ne l''ai pas relu. Côté Rust : jumeau inchangé depuis l''attestation
+  du 29/12 (blob 7e76e7f8). Texte imprimé comparé cellule à cellule, fins de ligne
+  mises à part : identique sur 7 cellules de code sur 11 ; cellule 4, la bannière
+  de PyPhi, que la crate locale n''imprime pas ; cellules 9, 13 et 16, les figures
+  (SVG dessiné par le code du jumeau, sans texte). Non rejoué ici : l''exécution du
+  jumeau Rust.'
+audit_kind: manual

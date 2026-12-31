@@ -1,0 +1,10 @@
+date: '2026-12-31'
+by: myia-ai-01:CoursIA
+python_sha: e3e9780ca2d69bbeba3e7eab4dadbb6b3f518052
+csharp_sha: 8b9c40ee5dd16247a80dd11b93e8e7139140d7ea
+content_python_sha: b19c9ab6412b2ca3f2919f92ac3a304812b9af1b62e17d218fbd487eb973b19a
+content_csharp_sha: d65de0f4139f3b90e442b82966c7b16a9794d2401077d352ecb48271ed6d5d5c
+rust_sha: 8b75b58778b7b3d36a387eec6854d9b6c0478407
+content_rust_sha: 39e8096158c53cfac94023ce85b47872758dc45e461b34e2ccc69992bf968442
+reason: formulation de la bande H0 corrigée à l'identique dans les trois carnets
+audit_kind: manual
