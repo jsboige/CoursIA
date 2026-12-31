@@ -81,6 +81,6 @@ Le déploiement n'est pas la fin de la responsabilité. La série [GenAI/Securit
 
 ## Pourquoi ce parcours existe
 
-Le tri du 26/09 (analyse externe, coordination ai-01) constatait que « IA, société et responsabilité » n'était « suivi par aucun parcours de bout en bout » alors que **tous les ingrédients existent** — l'issue #17984 (confidentialité différentielle, fiches données/modèle) a depuis été livrée dans [2.15](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-15-Donnee-Comme-Responsabilite-Python.ipynb), fermant le dernier trou mesuré. Ce parcours ne crée aucun contenu : il **ordonne** l'existant en un chemin d'apprenant avec une thèse.
+Le tri du 26/09 (analyse externe, coordination ai-01) constatait que « IA, société et responsabilité » n'était « suivi par aucun parcours de bout en bout » alors que **tous les ingrédients existent** — l'issue #17984 (confidentialité différentielle, fiches données/modèle) a depuis été livrée dans [MLC-15](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-15-Donnee-Comme-Responsabilite-Python.ipynb), fermant le dernier trou mesuré. Ce parcours ne crée aucun contenu : il **ordonne** l'existant en un chemin d'apprenant avec une thèse.
 
 *Item 2 du front vivant de [#13844](https://github.com/jsboige/CoursIA/issues/13844). La ligne de ce parcours dans la table de `PARCOURS.md` est ajoutée dans une PR distincte, après merge de la PR #20849 qui porte la ligne du parcours IA hybride (paths claimés séparément pour éviter la collision).*

@@ -238,7 +238,9 @@ def scan_text(text: str, origin: str, chains: dict[str, list[str]]) -> list[dict
 def iter_scannable(root: Path = ROOT) -> Iterable[Path]:
     """Fichiers de prose et carnets du depot, hors dependances."""
     for path in root.rglob("*"):
-        if SKIP_DIRS & set(path.parts):
+        # Parties RELATIVES : un worktree loge sous `.tmp/` etait saute en entier,
+        # et la mesure rendait un faux zero.
+        if SKIP_DIRS & set(path.relative_to(root).parts):
             continue
         if path.suffix in SCAN_SUFFIXES:
             yield path
