@@ -47,6 +47,14 @@ directement sur l'instance, voir [Métriques](#métriques-relevées)) :
 AI-Engine Pro 3.4.1, **88 outils MCP exposés**, **6 environnements
 d'embeddings** coexistants, ~1600 vecteurs indexés.
 
+**Relevé du 31/12/2026, même méthode** : AI-Engine Pro 3.8.7,
+**95 outils MCP exposés** sur la route HTTP (94 à l'index REST), toujours
+**6 environnements d'embeddings**, 1 818 lignes dans le magasin de
+vecteurs dont 1 563 à jour. La suite du parcours — ce que le
+protocole et l'exploitation ont changé depuis la première rédaction —
+est en [Parcours 3](#ce-que-le-protocole-a-changé-depuis-la-première-rédaction)
+et en [Parcours 5](#parcours-5--faire-tourner-lensemble).
+
 ---
 
 ## Parcours 0 — L'architecture en modules
@@ -265,20 +273,23 @@ d'outils et pilote le site par conversation, sans glue code.
 
 ### Le catalogue réellement exposé
 
-Relevé sur l'installation, l'endpoint retourne **88 outils**, qui se
-répartissent en deux couches très différentes :
+Relevé sur l'installation, l'endpoint retournait **88 outils** à la
+première rédaction, et en retourne **95** au relevé du 31/12/2026.
+Dans les deux cas, ils se répartissent en couches très différentes :
 
-| Couche | Nombre | Préfixe | Nature |
-|--------|--------|---------|--------|
-| Natifs WordPress | 37 | `wp_*` | Posts, users, comments, media, taxonomies, options |
-| Natifs WooCommerce | 25 | `wc_*` | Produits, commandes, stocks, clients, avis, rapports de vente |
-| Natifs AI-Engine | 2 | `mwai_*` | Vision, génération d'image |
-| **Métier, développés pour le site** | **24** | `livresagites_*` | **Verbes du domaine éditorial** |
+| Couche | Nombre (31/12/2026) | Nombre (premier relevé) | Préfixe | Nature |
+|--------|---------------------|-------------------------|---------|--------|
+| Natifs WordPress | 43 | 37 | `wp_*` | Posts, users, comments, media, taxonomies, options |
+| Natifs WooCommerce | 25 | 25 | `wc_*` | Produits, commandes, stocks, clients, avis, rapports de vente |
+| Natifs AI-Engine | 2 | 2 | `mwai_*` | Vision, génération d'image |
+| **Métier, développés pour le site** | **24** | **24** | `livresagites_*` | **Verbes du domaine éditorial** |
+| Sonde de vie | 1 | — | `mcp_*` | Répond « présent » ; c'est un outil, pas une méthode |
 
-Les 64 outils natifs sont du **CRUD générique** : ils décrivent
-WordPress, pas le métier. Un agent qui n'aurait qu'eux devrait
-reconstituer la logique éditoriale à coups de requêtes sur des
-tables et des métadonnées — fragile, verbeux, et dangereux.
+Les outils natifs (64 au premier relevé, 70 au second) sont du
+**CRUD générique** : ils décrivent WordPress, pas le métier. Un agent
+qui n'aurait qu'eux devrait reconstituer la logique éditoriale à coups
+de requêtes sur des tables et des métadonnées — fragile, verbeux, et
+dangereux.
 
 Les 24 outils métier sont d'une autre nature. Ils portent des
 **verbes du domaine**, dont voici des représentants :
@@ -374,6 +385,44 @@ Deux remarques valables pour tout déploiement :
   un dépôt, ni dans une capture d'écran, ni dans un fichier de
   configuration versionné. Voir la note de méthode ci-dessous.
 
+### Ce que le protocole a changé depuis la première rédaction
+
+*Quatre mesures prises sur l'installation en décembre 2026 (AI-Engine Pro
+3.8.7), en lecture seule ; la date de chacune est dans sa puce. Les
+chemins sont notés tels qu'ils se lisent sur toute installation ; le
+jeton n'y figure jamais.*
+
+- **Une seule route, en Streamable HTTP** (31/12/2026) :
+  `POST /wp-json/mcp/v1/http`, jeton dans l'en-tête `Authorization`.
+  Les routes de l'ancien transport (`/sse`, `/messages`) répondent
+  **404** depuis la 3.6. Un client, un script de test ou une page de
+  documentation encore réglés sur l'ancien transport échouent sans
+  explication : on les réaligne, on ne les contourne pas.
+- **Deux registres d'outils, qui ne disent pas le même nombre**
+  (31/12/2026) : la route HTTP en liste **95**, l'index REST
+  (`/wp-json/mcp/v1/tools`) en liste **94**. L'outil absent du second
+  est la sonde de vie : sur la route HTTP, `ping` est un **outil**
+  (`tools/call`), pas une méthode JSON-RPC, et un compteur lu au
+  mauvais registre sous-estime le catalogue.
+- **Une seconde route porte le jeton dans le chemin** (31/12/2026) :
+  `POST /wp-json/mcp/v1/<jeton>`. Elle répond 200 sans en-tête
+  d'autorisation, et **404** — pas 401 — quand le jeton est faux.
+  C'est elle qu'empruntent les clients réels observés sur
+  l'installation (155 requêtes sur 157 au journal d'accès, du 27 au
+  30/12/2026). Un jeton dans le chemin se retrouve dans **tous les
+  journaux** : on ne lit jamais une ligne brute de ce journal — heure,
+  code et empreinte du jeton seulement.
+- **Les serveurs MCP externes ne démarrent pas avec toutes les API**
+  (décembre 2026) : sur la 3.8.7, ils partent par l'API *Responses*
+  ou par l'API *Anthropic*, pas par *Chat Completions*. Quand un
+  chatbot « ne voit pas ses outils », l'API choisie est à regarder
+  avant le serveur.
+
+> **Leçon transposable.** Un catalogue d'outils n'est pas un nombre :
+> c'est *une route*, *un registre* et *une date*. Mesurer les trois,
+> et inscrire la date à côté du chiffre — sinon la prochaine lecture
+> croira à une dérive ce qui n'est qu'un changement de version.
+
 ---
 
 ## Parcours 4 — AI Forms, ou le formulaire comme machine à états
@@ -454,6 +503,83 @@ suppose d'énumérer ses chemins, pas de relire ses champs.
 
 ---
 
+## Parcours 5 — Faire tourner l'ensemble
+
+> Trois leçons d'exploitation, tirées de la mise en service du site
+> public et des contrôles qui le surveillent en 2026. Elles ne
+> dépendent d'aucune donnée du site : structures et gestes seulement.
+
+Un déploiement ne se juge pas à son installation mais à ce qu'il laisse
+voir et à ce que ses contrôles mesurent réellement. Les trois points
+ci-dessous valent pour tout WordPress qui sert du public.
+
+### 1. Un CMS n'a pas de « fichier de travail »
+
+AI-Engine crée son journal à la racine du répertoire des médias
+(`wp-content/uploads/`) tant que son réglage `logs_path` est vide. C'est
+le comportement par défaut, lu dans le code de la 3.8.7
+(`classes/logging.php`, fonction `get_logs_path`) ; seul le nom du
+fichier est aléatoire. Or ce répertoire est celui que le serveur sert
+sans demander de compte, et l'obscurité d'un nom n'est pas un contrôle :
+un listage ouvert ou un réglage affiché le donne.
+
+L'ordre des gestes compte. **Fermer d'abord** — règle du serveur :
+journaux, scripts et archives sous `uploads/` refusés, listage
+interdit. **Corriger la cause ensuite** — écrire le journal ailleurs
+que sous `uploads/`.
+
+Une garde de répertoire se prouve par des fichiers qui **existent** :
+un fichier absent répond 404 avec ou sans règle, il ne prouve rien. On
+interroge un fichier présent, on attend un refus strict, et l'on garde
+un témoin servi, qui doit continuer de répondre.
+
+> **Leçon transposable.** Sur un CMS, un « fichier de travail »
+> n'existe pas : tout ce qu'une extension écrit sous le répertoire servi
+> est une publication. L'inventaire de ce qu'une extension écrit
+> (journal, sauvegarde, cache) fait partie de sa revue de sécurité,
+> au même titre que ses routes.
+
+### 2. Le site « opérationnel » est le site public, pas la copie locale
+
+Quatre régressions consécutives ont été déclarées « site
+opérationnel » sur un test de fumée vert **en local**, alors que le
+site public était cassé d'une façon nouvelle à chaque fois :
+pages vides, puis feuilles de style pointant vers l'adresse locale.
+Deux causes, deux règles :
+
+- Les deux constantes d'URL de WordPress (`WP_HOME`, `WP_SITEURL`) se
+  déduisent de l'en-tête laissé par le proxy inverse ; écrites en dur,
+  elles envoient tous les visiteurs vers une adresse qu'eux seuls
+  n'ont pas.
+- Ce qui doit survivre à un redémarrage vit dans un volume nommé du
+  conteneur, pas dans une liaison vers un dossier de synchronisation
+  cloud : celui-ci met plusieurs minutes à se remplir après le
+  démarrage, et le site démarre avant lui.
+
+Un test de fumée ne vaut que pour **l'adresse qu'il interroge**. Il
+se lance sur le site public, et « opérationnel » ne s'écrit pas sans
+avoir regardé la page rendue.
+
+### 3. Une sonde verte n'est pas une mesure
+
+Deux exemples, tous deux mesurés :
+
+- Un script de fumée cumulant deux cibles rendait un code de sortie
+  nul **même en panne**.
+- Un contrôle de validateurs interrogeait une option et une table qui
+  n'existent pas sous ce nom (préfixe réel des tables, nom réel de
+  l'option) : il ne pouvait ni passer ni échouer sur le bon objet.
+
+Dans les deux cas, le correctif a été de faire mesurer à la sonde
+quelque chose de réel : deux appels séparés, lus séparément ; une
+requête à un catalogue qui existe.
+
+> **Leçon transposable.** Avant de faire confiance à un contrôle, lui
+> faire prouver qu'il peut rougir — le casser exprès, une fois, et lire
+> son code de sortie.
+
+---
+
 ## Note de méthode — pourquoi il n'y a aucune capture
 
 Ce dossier ne contient **aucune capture d'écran**, et c'est un choix
@@ -521,6 +647,10 @@ comptages, pas de contenus.
   Parcours 3 sont donnés avec un préfixe substitué `<domaine>_`.
   Ce qui compte pédagogiquement est le *verbe*, pas le préfixe.
 - **Aucune capture d'écran**, pour la raison exposée ci-dessus.
+- **Rien de nominatif dans les ajouts du 31/12/2026** : ni nom de
+  chatbot, ni nom de domaine, ni nom d'hôte, ni identifiant
+  d'environnement. Les mesures sont datées ; les chemins restent
+  génériques.
 
 ---
 
@@ -531,17 +661,31 @@ Relevés directement sur l'installation observée. Ce sont des
 mesures de performance : aucun benchmark n'a été conduit, et aucune
 latence n'est publiée ici.
 
-| Grandeur | Valeur relevée |
-|----------|----------------|
-| Version AI-Engine | Pro 3.4.1 |
-| Outils MCP exposés au total | 88 |
-| dont natifs WordPress (`wp_*`) | 37 |
-| dont natifs WooCommerce (`wc_*`) | 25 |
-| dont natifs AI-Engine (`mwai_*`) | 2 |
-| dont **outils métier** développés pour le site | **24** |
-| Environnements d'embeddings coexistants | 6 |
-| Vecteurs indexés, tous environnements confondus | ~1600 |
-| Familles de modules AI-Engine | 3 (Client, Server, Admin) |
+| Grandeur | Premier relevé | Relevé du 31/12/2026 |
+|----------|----------------|----------------------|
+| Version AI-Engine | Pro 3.4.1 | Pro 3.8.7 |
+| Version WordPress | — | 7.1.5 |
+| Outils MCP exposés sur la route HTTP | 88 | 95 |
+| — même catalogue, lu à l'index REST (`/tools`) | — | 94 |
+| dont natifs WordPress (`wp_*`) | 37 | 43 |
+| dont natifs WooCommerce (`wc_*`) | 25 | 25 |
+| dont natifs AI-Engine (`mwai_*`) | 2 | 2 |
+| dont sonde de vie (`mcp_*`) | — | 1 |
+| dont **outils métier** développés pour le site | **24** | **24** |
+| Environnements d'embeddings coexistants | 6 | 6 |
+| Environnements de modèles (fournisseurs) | — | 4 |
+| Serveurs MCP externes consommés | — | 2 |
+| Chatbots | — | 6 (1 de repli sans fonction, 4 à 5 fonctions, 1 à 12) |
+| Lignes dans le magasin de vecteurs | ~1600 | 1 818 |
+| — dont à jour (`ok`) | — | 1 563 |
+| — dont périmées (`stale`) | — | 143 |
+| — dont orphelines (`orphan`) | — | 112 |
+| Familles de modules AI-Engine | 3 (Client, Server, Admin) | inchangé |
+
+**Ce que le second relevé ajoute.** Le nombre de lignes du magasin de
+vecteurs n'est pas un corpus : 255 lignes sur 1 818 (14 %) sont
+périmées ou orphelines. Le compte brut embellit l'index ; l'état par
+ligne dit ce qui sert vraiment.
 
 > **Ce que ces chiffres ne disent pas.** Ni la latence, ni le coût
 > par requête, ni la qualité du retrieval. Ces grandeurs-là dépendent
