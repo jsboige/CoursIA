@@ -1,2 +1,0 @@
-OK: 0 NEW finding vs baseline (0 connus, 3163 notebook(s) au graphe).
-navchain_exit=0

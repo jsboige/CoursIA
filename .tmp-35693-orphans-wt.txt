@@ -1,3 +1,0 @@
-[extraction-orphans] 1 chemin(s) supprime(s)/deplace(s), 1 consommateurs scannes (0 trop volumineux).
-ORPHANED-CONSUMER MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Rust.ipynb -> MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb (forme: relpath+basename)
-orphans_exit=1

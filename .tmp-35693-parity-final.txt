@@ -1,3 +1,0 @@
-
-Total : 1 paire(s) | OK=1 MISMATCH=0 NO_AUDIT=0
-parity_exit=0

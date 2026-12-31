@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-30
+> REFERENCE — vivante — dernière révision 2026-12-31
 
 # Registre des revues scientifiques — `scientific_reviewed_by`
 
