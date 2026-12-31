@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-29
+> REFERENCE — vivante — dernière révision 2026-12-30
 
 # Registre des revues scientifiques — `scientific_reviewed_by`
 
@@ -656,7 +656,7 @@ fera se périmer dès que le code de la série bougera.
   review_date: "2026-09-21"
   evidence_pr: "#14831"
   notes: "Recherche active — appréciation posée au sign-off du schéma."
-- notebook_path: IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb
+- notebook_path: IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb
   confidence: research
   reviewed_code_sha: 78dcd615d49bea6ab90a23683f323117bb95d127c922b45f1366b4d448f15cb3
   review_date: "2026-09-21"

@@ -28709,7 +28709,7 @@ MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-01-Sendov-Lean-Py
 
 | Notebook precedent | Notebook suivant |
 |---|---|
-| [A* Optimalite (Search-03e)](../../../Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb) | [ANALYSE-02 - Analysis-I Tao Workflow](ANALYSE-02-Tao-Lean-Python.ipynb) |
+| [A* Optimalite (Search-03e)](../../../Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb) | [ANALYSE-02 - Analysis-I Tao Workflow](ANALYSE-02-Tao-Lean-Python.ipynb) |
 
 ***
 
@@ -30877,7 +30877,7 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/VERIF-02-ERC20-Invari
 - **Lake `erc20_lean`** (`MyIA.AI.Notebooks/SymbolicAI/SmartContracts/erc20_lean/`) — la version Lean 4 + Mathlib : `ERC20/State.lean` (modèle), `ERC20/Ops.lean` (transitions), `ERC20/Invariant.lean` (préservation).
 - **EPIC #4980** — convention i18n Lean (aggrégateur bilingue inline FR-EN dans `ERC20.lean`, sibling pair dans `ERC20_en.lean`).
 - **Rule C.6** (mandat user 2026-08-19) — préférence pour un compagnon kernel `lean4-wsl` à côté du notebook Python ; le pattern actuel (subprocess `lake env lean`) reste mergeable, le kernel Lean natif est une suite à explorer.
-- Notebooks associés : `[Lean-22 (Galois)](../../Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb)`, `[Lean-21 (MIMO)](../InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb)`, `[Lean-20 (PFR)](../../Mathematiques/Analyse/ANALYSE-03-PFR-Lean.ipynb)`, `[Lean-13 (Kochen-Specker)](../../../SymbolicAI/Lean/Lean-13-Kochen-Specker-Lean-Python.ipynb)`, `[A* Optimalite (Search-03e)](../../../Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb)`.
+- Notebooks associés : `[Lean-22 (Galois)](../../Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb)`, `[Lean-21 (MIMO)](../InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb)`, `[Lean-20 (PFR)](../../Mathematiques/Analyse/ANALYSE-03-PFR-Lean.ipynb)`, `[Lean-13 (Kochen-Specker)](../../../SymbolicAI/Lean/Lean-13-Kochen-Specker-Lean-Python.ipynb)`, `[A* Optimalite (Search-03e)](../../../Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb)`.
 ",,,,,,,,c5e7950ac476103f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-06-Mathlib-Essentials-Lean.ipynb,enr6_01,markdown,fr,1aeee3c42aa30e4f,"### Pourquoi ces imports ouvrent toute la bibliothèque
 
@@ -59081,7 +59081,7 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detectio
   Hanson-Wright, mesures gaussiennes -- dependance externe de la Phase 3b.
 - **Mathlib 4** : `MeasureTheory`, `ProbabilityTheory`, espaces de Hilbert.
 - Notebooks associes : [ANALYSE-03 (PFR)](../../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-03-PFR-Lean.ipynb),
-  [A* Optimalite (Search-03e)](../../../Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb),
+  [A* Optimalite (Search-03e)](../../../Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb),
   [Lean-6 (Mathlib)](../../../SymbolicAI/Lean/Lean-06-Mathlib-Essentials-Lean.ipynb).",,,,,,,,fa286ddb4dbd7837,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,c0,markdown,fr,c930eb688ef61a3f,"# MIMO-03 : le lake `mimo_lean` par ses énoncés — compagnon formel natif
 
