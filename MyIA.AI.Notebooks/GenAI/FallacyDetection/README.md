@@ -17,7 +17,7 @@ Série de notebooks pour la **détection et classification de sophismes** (falla
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 01 | [Fallacy-01-taxonomy-intro-Python.ipynb](Fallacy-01-taxonomy-intro-Python.ipynb) | Introduction : sophismes formels/informels, taxonomie Argumentum vs taxonomies académiques (≥ 3 exercices) | Découverte | [Survey SOTA](../../../docs/research/fallacy-detection-survey.md) |
+| 01 | [Fallacy-01-taxonomy-intro-Python.ipynb](Fallacy-01-taxonomy-intro-Python.ipynb) · [jumeau C#](Fallacy-01-taxonomy-intro-CSharp.ipynb) | Introduction : sophismes formels/informels, taxonomie Argumentum vs taxonomies académiques (≥ 3 exercices) | Découverte | [Survey SOTA](../../../docs/research/fallacy-detection-survey.md) |
 | 02 | [Fallacy-02-fallacy-datasets-landscape-Python.ipynb](Fallacy-02-fallacy-datasets-landscape-Python.ipynb) | Paysage des datasets annotés en accès réel (≥ 3 exercices) | Découverte | [Survey SOTA](../../../docs/research/fallacy-detection-survey.md) |
 | 03 | [Fallacy-03-taxonomy-coverage-gap-Python.ipynb](Fallacy-03-taxonomy-coverage-gap-Python.ipynb) · [jumeau C#](Fallacy-03-taxonomy-coverage-gap-CSharp.ipynb) | Écart de couverture taxonomique académique vs Argumentum (≥ 3 exercices) | Découverte | [Survey SOTA](../../../docs/research/fallacy-detection-survey.md) |
 | 04 | [Fallacy-04-coverage-matrix-Python.ipynb](Fallacy-04-coverage-matrix-Python.ipynb) | Matrice de couverture cross-notebooks N×M (sophismes, formalismes, domaines, preuve) + heatmap (≥ 3 exercices) | Recherche | [Survey SOTA](../../../docs/research/fallacy-detection-survey.md) |

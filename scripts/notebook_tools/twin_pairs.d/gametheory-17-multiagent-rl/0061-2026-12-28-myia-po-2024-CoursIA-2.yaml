@@ -1,0 +1,11 @@
+date: '2026-12-28'
+by: myia-po-2024:CoursIA-2
+python_sha: b5125471be13d86680355574af7ac7f59ebb1fc4
+csharp_sha: 073ccb43b665ffbedc02149dd50a634d1c462927
+content_python_sha: 1a985b9db70848ab5261b6c7336813185f9be575672fa3f25d007918c4af6939
+content_csharp_sha: e48572f941318239a34e6294220ca444c8ec84ee9200ffca08bf2d11ae96aa45
+rust_sha: c98ecdf0a13f37a889e197f14ef077228e7fcea7
+content_rust_sha: c45999088c138bc5dbb49134d1fb9a1b6148a25849cb44f419151817b54c9597
+reason: '#35120 §1 carnet 17 : énoncés 1-4 séparés en une cellule par exercice (37-40),
+  cellules de travail 38/39 -> 41/42'
+audit_kind: manual

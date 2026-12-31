@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-po-2024:CoursIA-2
+python_sha: 9ce15a9f5c2b6bc04e4b1c264825717a4edb1976
+csharp_sha: 6c840324d6ee87a96092585dc79e7d711f613fa5
+content_python_sha: 813ad6ef2b7f91bea1358e71236382538ce58136a9adc225d354b9b5db7c0cd7
+content_csharp_sha: 6b7c39e9366ed8939f7a8cdde0079586b7d8976588b4d33eb0cb57fee9f02a94
+rust_sha: 705ba24035e2f95f125ee8d4589c88818c0ce286
+content_rust_sha: 50234aff606a19ba270f17bf3501ad8e02c5c033d21c1ffd10c746a900244bd4
+reason: 'réserve coordinateur 6572460436 : §8 découpé, une cellule de travail sous
+  chaque énoncé 1-4, ré-exécution complète (a60617fc)'
+audit_kind: manual

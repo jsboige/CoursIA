@@ -1,0 +1,13 @@
+date: '2026-12-31'
+by: myia-po-2028:CoursIA-2
+python_sha: 4b0b48aaa00ae91e452088ef1cceb2067ec3374c
+csharp_sha: 687cbeea453d966752a40301f13e2e64b1c4b8be
+content_python_sha: 56ac08cdeffcadc2eefb4dcb3004907fcf0e72dd5920cc89304efb52401c0a6d
+content_csharp_sha: 75601692a6c0055ecb4204d9bbada55edf07c3cfcaa9764242400393771055a4
+rust_sha: ea9681b074c04c6da7884d3948853eafde2243f8
+content_rust_sha: 345e07e873904de87cd6bf677f3c612c0492aa15ebd939c137f8eefb2cb62ad2
+reason: 'Relecture des trois jumeaux apres re-execution integrale CSharp : sources
+  inchangees (cellule 7 toujours 4 AFs, 0 occurrence 5 AFs), seule la sequence d''execution
+  (execution_count/outputs) a ete normalisee pour le ratchet exec-sequence; Python
+  et Rust CLEAN, contenus identiques.'
+audit_kind: manual

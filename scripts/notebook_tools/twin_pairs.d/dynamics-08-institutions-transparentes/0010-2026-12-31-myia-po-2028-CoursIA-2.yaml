@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-po-2028:CoursIA-2
+python_sha: 380a2f5a27bbaecf1765003fe2de51a2d6084cbc
+csharp_sha: 2bcf6403abf58f2679e1be8f6d58cffd22b43f5e
+content_python_sha: 8284b9ed2b26b2c0d7a64f9d98d07f894dbfece74f204ad1aa61ad97a03d15bf
+content_csharp_sha: 0687337626e69b97c21ce22a1728e2549e6e6aeab9126ffe7a4be8b401e9b433
+reason: 'PR #36137 : lien de chaine unique cote Python (cellule 0 -> Dynamics-11)
+  ; fingerprint : python bouge non-structurel, aucun compteur, C# inchange. Pas de
+  relecture des deux cotes requise au-dela du fingerprint (ajout d''un seul lien de
+  navigation).'
+audit_kind: manual
