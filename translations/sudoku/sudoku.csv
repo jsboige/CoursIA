@@ -10564,7 +10564,7 @@ Console.WriteLine(solved.ToString());
 Console.WriteLine($""Erreurs restantes vs grille initiale: {solved.NbErrors(easySudoku)}"");
 Console.WriteLine($""Temps de resolution: {startTime.Elapsed.TotalMilliseconds:F1} ms"");
 ",,,,,,,,3ea230bdf9c61b7d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-15-Infer-Python.ipynb,ef5ff599,markdown,fr,69a0b324f5d50d97,"# Sudoku-15-Infer-Python : Résolution Probabiliste avec NumPyro
+MyIA.AI.Notebooks/Sudoku/Sudoku-15-Infer-Python.ipynb,ef5ff599,markdown,fr,0285f9d56fcdbd3c,"# Sudoku-15-Infer-Python : Résolution Probabiliste avec NumPyro
 
 **Navigation** : [<< Choco](Sudoku-11-Choco-Python.ipynb) | [Index](README.md) | [Neural Network >>](Sudoku-16-NeuralNetwork-Python.ipynb)
 
@@ -10577,7 +10577,11 @@ A la fin de ce notebook, vous saurez :
 4. **Comparer** avec l'approche Infer.NET RobustProbabilisticSolver du notebook C#
 5. **Évaluer** la v4 : facteurs AllDiff d'arité 9 (messages exacts par permanente) face au critère « Medium ≥ 80 % sans propagation déterministe »
 
-**Durée estimee** : ~45 min | **Prérequis** : Sudoku-00 Environment, probabilités bayesiennes
+**Durée estimee** : ~45 min
+
+### Prérequis
+
+- Sudoku-00 Environment, probabilités bayesiennes
 
 ***
 
@@ -10593,7 +10597,7 @@ Ce notebook implemente l'équivalent Python du **RobustProbabilisticSolver** du 
 | **Contraintes** | Dures (`ConstrainFalse`) | Douces (`numpyro.factor`) |
 | **Variables** | `VariableArray<int>` | Dirichlet (continu) |
 | **Itérations** | 50 EP itérations | 300+ SVI itérations |
-| **Performance (Easy)** | ~33ms (modèle compile) | ~5-6s (CPU) |",,,,,,,,69a0b324f5d50d97,,,,,,,,,,,,,,,
+| **Performance (Easy)** | ~33ms (modèle compile) | ~5-6s (CPU) |",,,,,,,,0285f9d56fcdbd3c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-15-Infer-Python.ipynb,6572477a,markdown,fr,85a7482a5bcb5d3c,## 1. Installation et Imports,,,,,,,,85a7482a5bcb5d3c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-15-Infer-Python.ipynb,7cf1c89c,code,fr,f7b485ee2bab031e,"import numpy as np
 import time
@@ -59048,7 +59052,7 @@ MyIA.AI.Notebooks/Sudoku/Sudoku-14-BDD-Rust.ipynb,cell-039,markdown,fr,1843580b2
 3. Dans quel cas choisir la représentation BDD/MDD (comptage, représentation canonique) plutôt que le solveur SMT Z3 ?
 
 > Carnet issu de l'EPIC #26534.",,,,,,,,1843580b2adbf2da,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-15-Infer-CSharp.ipynb,08160f56,markdown,fr,777de0aa1a1a5de8,"### Prérequis mémoire : environ 12 Go pour ce notebook
+MyIA.AI.Notebooks/Sudoku/Sudoku-15-Infer-CSharp.ipynb,08160f56,markdown,fr,50af84d44775a74c,"### Prérequis mémoire : environ 12 Go pour ce notebook
 
 Avant de lancer ce carnet, une précision de taille : le modèle probabiliste compilé par Infer.NET demande **environ 12 Go de mémoire**. Ce n'est pas une recommandation de confort, c'est une condition d'exécution — sans elle, le carnet n'échoue pas à la fin mais au milieu, sur une erreur qui ne parle pas de mémoire.
 
@@ -59061,11 +59065,15 @@ Avant de lancer ce carnet, une précision de taille : le modèle probabiliste co
 - PowerShell : `$env:DOTNET_GCHeapHardLimitPercent = ""0x5F""` (95 % de la limite, soit 12,69 Go sur le conteneur de 13,35 Gio) ;
 - Linux / macOS : `export DOTNET_GCHeapHardLimitPercent=0x5F`.
 
+Le dépôt fournit un lanceur reproductible qui pose la variable avant le démarrage du noyau : 
+`python scripts/notebook_tools/execute_sudoku_infer_csharp.py` (depuis la racine du clone). 
+Il réexécute le carnet de bout en bout avec le plafond de tas relevé, sans export manuel.
+
 Avec ce réglage, le carnet s'exécute de bout en bout, avec un pic mesuré de 12,3 Go.
 
 **D'où vient cette taille.** Le modèle encode chaque contrainte de la grille comme une contrainte `ConstrainFalse` portant sur un élément du tableau, et le compilateur d'Infer.NET les déroule toutes : le coût mémoire suit le nombre de contraintes, pas le nombre de variables.
 
-**Le réglage est-il nécessaire partout ?** Non — il ne compte que là où une limite de mémoire est imposée, c'est-à-dire en conteneur. Sur une machine sans plafond, il suffit de disposer de cette mémoire. Le carnet propose par ailleurs un chemin « modèle précompilé », nettement moins gourmand.",,,,,,,,777de0aa1a1a5de8,,,,,,,,,,,,,,,
+**Le réglage est-il nécessaire partout ?** Non — il ne compte que là où une limite de mémoire est imposée, c'est-à-dire en conteneur. Sur une machine sans plafond, il suffit de disposer de cette mémoire. Le carnet propose par ailleurs un chemin « modèle précompilé », nettement moins gourmand.",,,,,,,,50af84d44775a74c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-15-Infer-CSharp.ipynb,791281f1,markdown,fr,daecabbb09ea4484,"## Vérifiez votre compréhension
 
 1. **Pourquoi le solveur naïf est-il si lent à chaque nouvelle grille ?**
@@ -59100,7 +59108,7 @@ MyIA.AI.Notebooks/Sudoku/Sudoku-15-Infer-CSharp.ipynb,791281f1,markdown,fr,daeca
    Une fois la DLL posée, le **rechargement se mesure en millisecondes** (71 ms mesurés) sans repasser par la chaîne Infer.NET — la compilation Roslyn n'a lieu qu'une fois. Sur les 15 grilles les plus dures de top95, la DLL v4 en résout **9/15** (la plus dure résolue : grille #7, avec 14 redémarrages).
    </details>
 ",,,,,,,,daecabbb09ea4484,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-15-Infer-CSharp.ipynb,2ffa55f1,markdown,fr,32ffd429e1090dd4,"## Pour aller plus loin
+MyIA.AI.Notebooks/Sudoku/Sudoku-15-Infer-CSharp.ipynb,2ffa55f1,markdown,fr,e61919eb0f7ff473,"## Pour aller plus loin
 
 - [Série Probas](../Probas/README.md) — la programmation probabiliste sous Infer.NET au complet : les distributions, l'inférence exacte et approximée, dont EP est un maillon.
 - [Sudoku-10 OR-Tools](Sudoku-10-ORTools-CSharp.ipynb) et [Sudoku-12 Z3](Sudoku-12-Z3-CSharp.ipynb) — les solveurs déterministes du contraste : là où EP échoue stochastiquement, CP-SAT et SMT **garantissent** la solution. La lecture croisée des deux carnets est la meilleure façon de situer ce que l'approche probabiliste achète (modélisation, incertitude quantifiée) et ce qu'elle coûte (garantie).
@@ -59108,11 +59116,11 @@ MyIA.AI.Notebooks/Sudoku/Sudoku-15-Infer-CSharp.ipynb,2ffa55f1,markdown,fr,32ffd
 - [Sudoku-15 — Solveurs probabilistes (Python)](Sudoku-15-Infer-Python.ipynb) — le jumeau Python (NumPyro, BP), dont la **v4** (`Arity9MaxProductSolver`) que ce carnet porte fidèlement côté Infer.NET : mêmes taux sur les trois corpus.
 - [Complexity-05 — Compter est plus dur que vérifier (C#)](../SciencesCalcul/Informatique/Complexity/Complexity-05-CountingHarder-Permanent-CSharp.ipynb) — la permanente, même somme que le déterminant sans les signes, et sa #P-difficulté (théorème de Valiant) ; [Complexity-05b (C#)](../SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-CSharp.ipynb) — la formule de Ryser et la frontière quantique du BosonSampling ; [Complexity-05c](../SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb) — la même permanente dans le modèle des circuits arithmétiques, où le signe disparaît en caractéristique 2 et où permanente et déterminant sont alors le même polynôme (carnet Python, sans jumeau C#).
 - [Coalitions-04 — Kuhn-Munkres](../GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb) — le problème d'affectation résolu par le Kuhn-Munkres natif de la v4, avec sa lecture par dualité ; sa formalisation Lean dans le lake [`assignment_lean`](../GameTheory/assignment_lean/README.md), parcourue par [Coalitions-05](../GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb).
-- [ANALYSE-12 — Compter les couplages parfaits](../SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) — le pont entre les deux : trouver un couplage parfait est polynomial (affectation hongroise), le compter est #P (permanente).
+- [ANALYSE-12 — Compter les couplages parfaits](../SciencesCalcul/Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) — le pont entre les deux : trouver un couplage parfait est polynomial (affectation hongroise), le compter est #P (permanente).
 - [App-21 — Voice leading minimal par affectation (C#)](../Search/Part3-Cas-pratiques/App-21-VoiceLeading-CSharp.ipynb) — le même problème d'affectation, au service du mouvement des voix.
 - Les exercices de ce carnet — l'instrumentation de la v3 (compter les replis, relever les marges) et le critère d'**entropie minimale** sont la porte d'entrée naturelle vers l'hybride probabiliste + contraintes.
-",,,,,,,,32ffd429e1090dd4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-15-Infer-Python.ipynb,15291c93,markdown,fr,528b0528cb81500d,"## Pour aller plus loin
+",,,,,,,,e61919eb0f7ff473,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Sudoku/Sudoku-15-Infer-Python.ipynb,15291c93,markdown,fr,5a81d05a3a62182d,"## Pour aller plus loin
 
 - **Suite de la série** : [Sudoku-16 — Résolution par réseaux de neurones](Sudoku-16-NeuralNetwork-Python.ipynb).
 - **Jumeau C#** : [Sudoku-15-Infer-CSharp.ipynb](Sudoku-15-Infer-CSharp.ipynb) — les solveurs Infer.NET, dont la **v3** (décimation EP + propagation + repli borné) et la **v4**, portage fidèle de ce carnet (Kuhn-Munkres + permanente de Ryser).
@@ -59120,9 +59128,9 @@ MyIA.AI.Notebooks/Sudoku/Sudoku-15-Infer-Python.ipynb,15291c93,markdown,fr,528b0
 - **Alternative recommandée** : [Sudoku-10 — OR-Tools CP-SAT](Sudoku-10-ORTools-Python.ipynb) pour la production.
 - **La permanente derrière le sum-product** : [Complexity-05 — Compter est plus dur que vérifier](../SciencesCalcul/Informatique/Complexity/Complexity-05-CountingHarder-Permanent-Python.ipynb) — la permanente, même somme que le déterminant sans les signes, et sa #P-difficulté (théorème de Valiant) ; [Complexity-05b](../SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb) — la formule de Ryser, qui calcule exactement le message sum-product d'un facteur AllDiff d'arité 9, puis la frontière quantique du BosonSampling ; [Complexity-05c](../SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb) — la même permanente replacée dans le modèle des circuits arithmétiques, où le signe disparaît en caractéristique 2 et où permanente et déterminant sont alors le même polynôme.
 - **Le max-product est une affectation** : [Coalitions-04 — Kuhn-Munkres](../GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb) — le problème d'affectation résolu par le hongrois de la v4, avec sa lecture par dualité ; sa formalisation Lean dans le lake [`assignment_lean`](../GameTheory/assignment_lean/README.md), parcourue par [Coalitions-05](../GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb).
-- **Le pont entre les deux** : [ANALYSE-12 — Compter les couplages parfaits](../SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) — trouver un couplage parfait est polynomial (affectation hongroise), le compter est #P (permanente).
+- **Le pont entre les deux** : [ANALYSE-12 — Compter les couplages parfaits](../SciencesCalcul/Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) — trouver un couplage parfait est polynomial (affectation hongroise), le compter est #P (permanente).
 - **Une application musicale de l'affectation** : [App-21 — Voice leading minimal](../Search/Part3-Cas-pratiques/App-21-VoiceLeading-Python.ipynb) — la même primitive, `scipy.optimize.linear_sum_assignment`, pour conduire les voix d'un accord à l'autre.
-",,,,,,,,528b0528cb81500d,,,,,,,,,,,,,,,
+",,,,,,,,5a81d05a3a62182d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-16-NeuralNetwork-Python.ipynb,3b5de99d,markdown,fr,1c84dbf586c9d308,"## Vérifiez votre compréhension
 
 1. Pourquoi le RRN (~350K paramètres) atteint-il 83,5 % de grilles correctes alors que les baselines CNN/MLP du même ordre de paramètres stagnent à 0 % ?

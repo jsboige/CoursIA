@@ -60,8 +60,8 @@ porte. `rang_manquant` mesure un retrait dans l'arbre (ou un rang jamais extrait
 erreur de l'organe.
 
 Témoin à réponse connue, rejoué par `pytest tests/test_image_provenance.py -k temoin` : un mot
-de contenu de l'`alt` se retrouve dans le texte de la diapositive PPTX reconstituée **71 fois
-sur 130 essais**, contre **15** pour une diapositive tirée au hasard (graine 7, 4 decks
+de contenu de l'`alt` se retrouve dans le texte de la diapositive PPTX reconstituée **86 fois
+sur 146 essais**, contre **20** pour une diapositive tirée au hasard (graine 7, 4 decks
 certifiés). Sans cet écart, deux erreurs de cumul pourraient se compenser sans qu'on le voie.
 L'écart agrégé ne dit pas qu'il tient deck par deck :
 
@@ -70,9 +70,9 @@ L'écart agrégé ne dit pas qu'il tient deck par deck :
 | `05-theorie-des-jeux` | 47 | 19 | 2 | 3.0 | 2.6e-13 | soutient |
 | `06-apprentissage` | 47 | 28 | 4 | 4.5 | 1.0e-20 | soutient |
 | `S1-argumentation` | 8 | 1 | 0 | 0.3 | 0.247 | non concluant |
-| `S2-ia-exploratoire-symbolique` | 28 | 23 | 9 | 7.9 | 3.3e-14 | soutient |
+| `S2-ia-exploratoire-symbolique` | 44 | 38 | 14 | 9.3 | 2.1e-30 | soutient |
 
-« Hasard tiré » est la part de chaque deck dans les 15 du tirage au sort ; « hasard attendu »
+« Hasard tiré » est la part de chaque deck dans les 20 du tirage au sort ; « hasard attendu »
 est l'espérance exacte du même tirage ; la colonne suivante est la probabilité d'obtenir au
 moins autant de touches par hasard. Le témoin **soutient** un deck tant que cette probabilité
 reste au plus de 1 %.

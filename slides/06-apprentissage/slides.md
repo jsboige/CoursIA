@@ -202,7 +202,13 @@ layout: dense
 - Exemple pour le restaurant
 - La classification est positive ou négative
 
-<img src="./images/img_004.png" alt="Table des 12 exemples du restaurant : attributs d'entree et but Attendre" style="display:block; margin:10px auto; max-width:100%;" width="656">
+<div class="fig-band" style="left:40px; right:40px; top:182px; height:342px; --fig-h: 342px;">
+
+<img src="./images/img_004.png" alt="Table des 12 exemples du restaurant : attributs d'entree et but Attendre">
+
+</div>
+
+
 
 
 ---
@@ -210,16 +216,27 @@ layout: dense
 
 # Arbres de décision
 
+<div class="fig-col" style="--text-w: 50%;">
+
+
 - Un type de représentation pour les hypothèses
 - Logiquement équivalent à une proposition disjonctive:
 - But ⇔ (Chemin1 ∨ Chemin2 ∨ Chemin3)
 - Exemple du restaurant:
 
-<img src="./images/img_005.png" alt="Arbre de decision du restaurant : Clients, AttenteEstimee, Faim, Reservation" style="display:block; margin:10px auto; max-width:100%;" width="422">
 
 <!-- Frontiere de decision : arbre = decoupage orthogonal, foret = ensemble lisse -->
 
 <p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb">MLC-04-Arbres-Forets-Ensembles-Python.ipynb</a>.</p>
+
+</div>
+
+<div class="fig-band" style="right:40px; top:96px; width:440px; height:380px; --fig-h: 380px;">
+
+<img src="./images/img_005.png" alt="Arbre de decision du restaurant : Clients, AttenteEstimee, Faim, Reservation">
+
+</div>
+
 
 
 ---
@@ -234,7 +251,13 @@ layout: dense
 - un chemin pour chaque exemple, mais il ne généralisera pas
 - On préfère un arbre plus compact
 
-<img src="./images/img_006.png" alt="Table de verite de A xor B et l'arbre de decision equivalent" style="display:block; margin:10px auto; max-width:100%;" width="628">
+<div class="fig-band" style="left:40px; right:40px; top:261px; height:263px; --fig-h: 263px;">
+
+<img src="./images/img_006.png" alt="Table de verite de A xor B et l'arbre de decision equivalent">
+
+</div>
+
+
 
 
 ---
@@ -263,7 +286,6 @@ layout: dense
 - But: trouver un petit arbre consistant avec les exemples
 - Idée: choisir (récursivement) l’attribut le plus important comme racine de l’arbre (du sous arbre)
 
-<img src="./images/img_007.png" alt="Pseudocode APPRENTISSAGE-ARBRE-DECISION (AIMA)" style="display:block; margin:8px auto 0; max-width:100%;" width="640">
 
 <div style="margin:6px auto 0; max-width:86%; background:#0f172a; color:#e2e8f0; border-left:4px solid #2563EB; border-radius:6px; padding:6px 12px; font-size:0.56em; line-height:1.3;">
 <strong style="color:#60a5fa;">Notre implémentation</strong> · <code style="color:#93c5fd;">MLC-04-Arbres-Forets-Ensembles-Python.ipynb</code> → <code style="color:#93c5fd;">DecisionTreeClassifier.fit</code>
@@ -271,6 +293,13 @@ layout: dense
 arbre.fit(X_train, y_train)                       # deduit recursivement les coupures
 # accuracy mesuree dans le carnet : entrainement 1.000, test 0.918 (jeu du sein)</pre>
 </div>
+
+<div class="fig-band" style="left:40px; right:40px; top:243px; height:281px; --fig-h: 281px;">
+
+<img src="./images/img_007.png" alt="Pseudocode APPRENTISSAGE-ARBRE-DECISION (AIMA)">
+
+</div>
+
 
 
 ---
@@ -281,7 +310,13 @@ arbre.fit(X_train, y_train)                       # deduit recursivement les cou
 - Idée: un bon attribut  divise les exemples en sous-ensembles discriminants (positifs ou négatifs)
 - Clients ? Est un meilleur choix
 
-<img src="./images/img_008.png" alt="Deux splits compares : Clients separe mieux les exemples que Type" style="display:block; margin:10px auto; max-width:100%;" width="900">
+<div class="fig-band" style="left:40px; right:40px; top:155px; height:369px; --fig-h: 369px;">
+
+<img src="./images/img_008.png" alt="Deux splits compares : Clients separe mieux les exemples que Type">
+
+</div>
+
+
 
 
 ---
@@ -398,7 +433,13 @@ $$\operatorname{reste}(A) = \sum_{i=1}^{v} \frac{p_i+n_i}{p+n}\, I\!\left(\frac{
 - Substantiellement plus simple que l’arbre « naturel »
 - Une hypothèse plus complexe n’est pas requise par les données
 
-<img src="./images/img_010.png" alt="Arbre appris sur les 12 exemples du restaurant" style="display:block; margin:10px auto; max-width:100%;" width="482">
+<div class="fig-band" style="left:40px; right:40px; top:182px; height:342px; --fig-h: 342px;">
+
+<img src="./images/img_010.png" alt="Arbre appris sur les 12 exemples du restaurant">
+
+</div>
+
+
 
 
 ---
@@ -554,7 +595,7 @@ layout: two-cols
 <!-- fermeture dense-list AVANT ::right:: : un div ouvert qui traverse le separateur de colonnes atterrit dans deux conteneurs Slidev et casse le template Vue (Element is missing end tag, build head 22472d3c1828). -->
 
 
-<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.13-Analyse-Erreurs.ipynb">2.13-Analyse-Erreurs.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb">MLC-09-Grokking-Generalisation-Python.ipynb</a> (double-descente).</p>
+<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-13-Analyse-Erreurs-Python.ipynb">MLC-13-Analyse-Erreurs-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb">MLC-09-Grokking-Generalisation-Python.ipynb</a> (double-descente).</p>
 
 <p class="notebook-reference">Notre mesure de la double descente : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb">DL-05-Phenomenes-de-Generalisation-Python.ipynb</a> — creux en M = 40, pic au seuil d’interpolation M = n = 80, redescente sous le creux en M = 800 (figure du bas, à droite).</p>
 
@@ -596,12 +637,14 @@ $$T = \sum_{j=1}^{J} \frac{(N\hat{p}_j - N p_j)^2}{N p_j}$$
 
 
 ---
-layout: two-cols
+layout: default
 ---
 
 
 # Choix de la meilleure hypothèse
 
+
+<div class="fig-col" style="--text-w: 50%;">
 
 <div class="dense-list">
 
@@ -624,13 +667,15 @@ layout: two-cols
 
 </div>
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.10-Optimisation-Hyperparametres.ipynb">2.10-Optimisation-Hyperparametres.ipynb</a>.</p>
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-10-Optimisation-Hyperparametres-Python.ipynb">MLC-10-Optimisation-Hyperparametres-Python.ipynb</a>.</p>
 
 
-::right::
 
 
-<div class="img-grid">
+
+</div>
+
+<div class="fig-band cols2" style="right: 40px; top: 96px; width: 400px; height: 424px; --fig-h: 320px;">
 
 <img src="./images/img_014.png" alt="Précision et rappel : un plan croise les éléments pertinents et les éléments sélectionnés ; le cercle regroupe les vrais positifs, à gauche les faux négatifs, à droite les faux positifs, ailleurs les vrais négatifs ; la précision est la part des éléments sélectionnés qui sont pertinents, le rappel la part des éléments pertinents qui ont été sélectionnés">
 <img src="./images/img_015.png" alt="Découpage des données : l'ensemble de données se sépare en ensemble de test et ensemble d'entraînement ; l'ensemble d'entraînement se sépare en estimation des paramètres (évaluation sur le test) et en sélection du modèle (validation, puis entraînement et modèle final)">
@@ -671,7 +716,7 @@ $$\hat{h}^* = \operatorname*{argmin}_{h \in \mathcal{H}} \operatorname{Coût}(h)
 :deep(.loss-stack p) { margin: 6px 0; }
 </style>
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb">2.11-Regularisation-Sparse-LASSO.ipynb</a> (pénalisation de la complexité).</p>
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-11-Regularisation-Sparse-LASSO-Python.ipynb">MLC-11-Regularisation-Sparse-LASSO-Python.ipynb</a> (pénalisation de la complexité).</p>
 
 
 ---
@@ -838,20 +883,21 @@ layout: two-cols
 - Apprend sur des datasets linéairement séparable
 - vs Arbre de décision: bon sur majorité, mauvais sur restaurant
 
-<div class="img-grid">
+
+
+<div class="fig-band cols2" style="left:40px; right:40px; top:261px; height:263px; --fig-h: 263px;">
+
 <img src="./images/img_025.png" alt="img_025.png">
+
 <img src="./images/img_026.png" alt="img_026.png">
+
 </div>
 
-<style scoped>
-/* Deux figures empilees en pleine largeur sous six puces : la seconde
-   commencait sous le bas du canvas. Mesure : ink 0.0068 (sous le seuil par
-   defaut de 0.01, parce que l'amorce visible est etroite — le seuil ne voit
-   pas un element dont seule une bande centrale depasse). Elles passent en
-   grille deux colonnes, hauteur auto (le theme impose sinon 300 px par
-   grille, dont 180 px de vide sous une rangee de 118 px). */
-:deep(.img-grid) { height: auto !important; }
-</style>
+<!-- Les deux figures passent en bande absolue (`.fig-band cols2`) : la grille
+   `.img-grid` leur donnait une boite a largeur fixe (46 %, plafond 118 px),
+   qui letterboxait les images. La bande garde leur rapport naturel et le
+   budget de hauteur declare par la diapo. -->
+
 
 
 ---
@@ -1128,7 +1174,7 @@ Pourquoi ajouter des couches peut-il rendre un réseau plus difficile à entraî
 <style scoped>
 .resnet-frame { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 46%); align-items:center; gap:24px; margin-bottom:12px; font-size:17px; line-height:1.25; }
 .resnet-frame h2, .resnet-frame p { margin:3px 0; }
-.resnet-frame img { width:auto; max-width:100%; max-height:135px; margin:auto; object-fit:contain; }
+.resnet-frame img { width:auto; max-width:100%; max-height:170px; margin:auto; object-fit:contain; }
 </style>
 
 ---
@@ -1160,6 +1206,9 @@ layout: default
 
 # Réseaux antagonistes génératifs (GANs)
 
+<div class="fig-col" style="--text-w: 55%;">
+
+
 <div class="dense-list xl-dense">
 
 - Principe
@@ -1182,7 +1231,15 @@ layout: default
 - Nettoyage audio
 </div>
 
-<img src="./images/img_054.png" alt="img_054.png" class="img-fit">
+</div>
+
+<div class="fig-band" style="right:40px; top:96px; width:400px; height:428px; --fig-h: 428px;">
+
+<img src="./images/img_054.png" alt="img_054.png">
+
+</div>
+
+
 
 
 ---
@@ -2468,23 +2525,28 @@ $$U^\pi(s) = R(s) + \gamma \sum_{s'} P(s' \mid s, \pi(s))\, U^\pi(s')$$
 - Borner le nombre d’ajustements
 - Heuristique pour prioriser les ajustements :  « prioritized sweeping » / balayage hierachisé
 
-<div class="img-grid">
-<img src="./images/img_105.png" alt="img_105.png">
-<img src="./images/img_106.png" alt="img_106.png">
-</div>
 
 <p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb">RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb</a> (MDP, ADP, TD, Q-learning).</p>
 
 
 </div>
 
+
+<div class="fig-band cols2" style="left:40px; right:40px; top:356px; height:168px; --fig-h: 168px;">
+
+<img src="./images/img_105.png" alt="img_105.png">
+
+<img src="./images/img_106.png" alt="img_106.png">
+
+</div>
+
 <style scoped>
 /* #24171 (point 3) : cette diapo sortait de 162 px sous le canvas 980x552
-   (mesure scan_slidev_composition, 2026-11-11, deck 06). La grille gardait
-   le budget fixe de 300 px du theme alors que ses deux figures
-   n'occupaient qu'une rangee de 118 px. Hauteur auto + liste resserree. */
-:deep(.img-grid) { height: auto !important; }
-:deep(.dense-list ul) { font-size: 0.80em; }
+   (mesure scan_slidev_composition, 2026-11-11, deck 06). Les figures sont
+   desormais posees en bande absolue (`.fig-band cols2`) -- la grille
+   `.img-grid` a largeur fixe est retiree -- et la liste dense se resserre
+   pour leur laisser la place. */
+:deep(.dense-list ul) { font-size: 0.72em; }
 </style>
 ---
 layout: two-cols
@@ -2753,8 +2815,19 @@ Le réseau reçoit l’état $s$ (par exemple, une pile d’images Atari) et pr�
 ---
 
 
-<img src="./images/img_136.png" alt="Fiche récapitulative AlphaGo Zero : self-play, réseau, MCTS" style="display:block; margin:0 auto; height:450px; width:auto;">
 
+
+
+<div class="fig-band" style="left:0px; right:0px; top:0px; height:552px; --fig-h: 552px;">
+
+<!-- Fiche plein cadre : cette diapo n'a ni titre ni texte, la bande couvre
+     tout le canvas (980x552) pour que la fiche recapitulative AlphaGo Zero
+     reste lisible. Choix declare -- exception au principe "le titre reste en
+     pleine largeur" du contrat figure. -->
+
+<img src="./images/img_136.png" alt="Fiche récapitulative AlphaGo Zero : self-play, réseau, MCTS">
+
+</div>
 
 ---
 

@@ -20,7 +20,7 @@ Le parcours s’adresse aux étudiants qui connaissent les dérivées partielles
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 01 | Burgers et volumes finis · [Python](Numerique-01-Burgers-Volumes-Finis-Python.ipynb) · [C#](Numerique-01-Burgers-Volumes-Finis-CSharp.ipynb) · [Rust](Numerique-01-Burgers-Volumes-Finis-Rust.ipynb) | Prédire la vitesse d’un choc par un bilan de flux. Comparer les schémas de Godunov et de Rusanov sur un choc et une raréfaction. | Licence | [01b en Python](Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb) · [01b en C#](Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-CSharp.ipynb) |
+| 01 | Burgers et volumes finis · [Python](Numerique-01-Burgers-Volumes-Finis-Python.ipynb) · [C#](Numerique-01-Burgers-Volumes-Finis-CSharp.ipynb) · [Rust](Numerique-01-Burgers-Volumes-Finis-Rust.ipynb) | Prédire la vitesse d’un choc par un bilan de flux. Comparer les schémas de Godunov et de Rusanov sur un choc et une raréfaction. | Licence | [01b en Python](Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb) · [01b en C#](Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-CSharp.ipynb) · [01b en Rust](Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Rust.ipynb) |
 | 02 | Maxwell relativiste · [C piloté par Python](Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb) | Suivre une impulsion en espace-temps plat. Mesurer séparément le déplacement, la conservation et la diffusion numérique. | Licence avancée ; lire du C aide | [La phase de l’onde](#autour-de-02--suivre-une-impulsion-sur-un-cercle) |
 
 ## Approfondissements — Licence avancée

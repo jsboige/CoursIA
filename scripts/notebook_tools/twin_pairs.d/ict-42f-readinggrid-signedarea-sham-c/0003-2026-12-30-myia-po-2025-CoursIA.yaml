@@ -1,0 +1,12 @@
+date: '2026-12-30'
+by: myia-po-2025:CoursIA
+python_sha: 54cc9f81f7a2b7c46920679e004aee31a4fc67cb
+csharp_sha: fe8f8cabae2b4b282115f60700a4110146c7d986
+content_python_sha: 12c23788d619ead9eaf6056f75dcd6445a028bcef825fe0181e406260faca531
+content_csharp_sha: c9a6b68c629c7e619df1a3d1af0878bba667e2c6a340fa6eeacf01863cc799aa
+reason: 'Revue de la PR #35700 : tolerance d''ExigerMemeValeur resserree a la borne
+  de l''arrondi (avec auto-test), controle (v) ajoute pour exercer la seconde condition
+  de la fonction de verdict, point terminal de la grille documente ; les deux carnets
+  reexecutes (9 cellules de code, 0 erreur), discrimination prouvee par mutants hors
+  depot.'
+audit_kind: manual

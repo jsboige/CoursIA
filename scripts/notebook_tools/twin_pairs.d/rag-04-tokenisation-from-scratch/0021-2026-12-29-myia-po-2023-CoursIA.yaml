@@ -1,0 +1,11 @@
+date: '2026-12-29'
+by: myia-po-2023:CoursIA
+python_sha: 47131bb2af5c7492428ee6d0f3da8f007daf1738
+csharp_sha: 2637e51d78c3281a307a8204a088afc2a9fbd397
+content_python_sha: 5f5851e30813e958fb9bf77fb34d80efaa26022282239d869021146b40daf9e3
+content_csharp_sha: 88a1699dd67e2840ed28d395856580d421ad0c4f56a1a3660697f147a934665e
+reason: 'Corrections markdown des deux carnets : la fusion or+beau est un fragment
+  de corbeau, et les frequences de paires sont recalculees apres chaque fusion. Sources
+  code et sorties preservees sur les deux cotes ; BPE et tokenizer Qwen restent les
+  moteurs de la paire semantique.'
+audit_kind: manual
