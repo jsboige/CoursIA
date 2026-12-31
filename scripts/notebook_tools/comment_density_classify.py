@@ -457,24 +457,24 @@ def added_cells(base_nb: dict | None, head_nb: dict) -> list[dict]:
 
     Deux lectures, dans cet ordre :
 
-    - quand les cellules portent un ``id`` (nbformat 4.5), l'id fait foi :
-      une cellule MODIFIEE garde son id, elle n'est donc pas une cellule
-      ajoutee ;
-    - sans id, l'alignement des sources (``difflib``) distingue l'INSERTION
-      d'une MODIFICATION : un bloc ``replace`` est une modification, pas un
-      apport.
+    - quand TOUTES les cellules des deux cotes portent un ``id``
+      (nbformat 4.5), l'id fait foi : une cellule MODIFIEE garde son id,
+      elle n'est donc pas une cellule ajoutee ;
+    - sinon, l'alignement des sources (``difflib``) distingue l'INSERTION
+      d'une MODIFICATION (APPROXIMATION : sans id, une insertion collee a
+      une modification est lue comme une modification).
 
-    Le stock herite n'entre jamais dans le resultat : c'est lui qui rendait
-    l'apport de la PR invisible (#26782).
+    L'id ne fait foi que s'il est UNIVERSEL : sinon la cellule sans id
+    serait ecartee de l'apport, qui redeviendrait invisible (#36111).
+    Le stock herite n'entre jamais dans le resultat (#26782).
     """
     cells = list(head_nb.get("cells") or [])
     if base_nb is None:
         return cells
     base_cells = list(base_nb.get("cells") or [])
     base_ids = {c.get("id") for c in base_cells if c.get("id")}
-    if base_ids and any(c.get("id") for c in cells):
-        return [c for c in cells
-                if c.get("id") and c["id"] not in base_ids]
+    if base_cells and all(c.get("id") for c in base_cells + cells):
+        return [c for c in cells if c["id"] not in base_ids]
     matcher = difflib.SequenceMatcher(
         a=[_signature(c) for c in base_cells],
         b=[_signature(c) for c in cells])

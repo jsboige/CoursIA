@@ -716,6 +716,37 @@ def test_sans_id_un_bloc_insere_est_une_cellule_ajoutee():
     assert added_cells(base, modifie) == []
 
 
+def test_un_id_manquant_bascule_sur_l_alignement_des_sources():
+    """L'id ne fait foi que s'il est UNIVERSEL.
+
+    La base porte un id, la tete en porte un de moins : le cas existe sur
+    le depot (carnets mixtes, cf #36111). Si l'id partial restait decisif,
+    la cellule ajoutee sans id serait ecartee de l'apport -- et l'apport
+    redevenirait invisible : le carnet rouge resterait lu comme propre.
+    L'alignement des sources prend alors le relais, la cellule est rendue,
+    et le verdict redevient RED.
+    """
+    base = _nb_avec_ids([("c0", _propre())])
+    tete = {
+        "cells": [
+            {"cell_type": "code", "execution_count": 1, "metadata": {},
+             "outputs": [], "id": "c0", "source": _propre().splitlines(True)},
+            {"cell_type": "code", "execution_count": 2, "metadata": {},
+             "outputs": [], "source": _sans_commentaire().splitlines(True)},
+        ],
+        "metadata": {"kernelspec": {"name": "python3",
+                                    "display_name": "python3"}},
+        "nbformat": 4, "nbformat_minor": 5,
+    }
+    ajoutes = added_cells(base, tete)
+    assert len(ajoutes) == 1, ajoutes
+    assert "".join(ajoutes[0]["source"]).startswith("w0 = 0 * 3")
+    apport = added_stats(base, tete)
+    assert apport["code_lines"] == 45 and apport["density"] == 0, apport
+    v = verdict(notebook_stats(base), notebook_stats(tete), None, apport)
+    assert v["verdict"] == "RED", v
+
+
 def test_l_apport_ne_porte_que_les_cellules_ajoutees():
     """La mesure de l'apport ne doit pas compter le stock : c'est la
     difference qui rend le verdict lisible."""
