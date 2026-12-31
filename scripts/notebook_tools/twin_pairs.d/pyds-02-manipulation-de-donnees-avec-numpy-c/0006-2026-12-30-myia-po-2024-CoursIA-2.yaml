@@ -1,0 +1,9 @@
+date: '2026-12-30'
+by: myia-po-2024:CoursIA-2
+python_sha: 7065b89fadd70be8f5a871fdcfe0130aeb686e81
+csharp_sha: f86dab52970a139aea59e6f9f0f41280c49ff5a0
+content_python_sha: 78f9e784b138623f94ddae10d1a8d6ed702ae11b0b00684121781f28771a02ed
+content_csharp_sha: 4678d9b76924d7e1c09fafd019a86b5832dda005d0ca42cd3a5746a747a716aa
+reason: 'geste C2 #17417 : remontee d''un niveau, profondeur des liens markdown et
+  ../data/ -> data/, re-executions PyDS-04/05/06'
+audit_kind: manual

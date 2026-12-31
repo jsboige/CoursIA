@@ -374,6 +374,14 @@ def cmd_content(
     motif nomme. Mesure du 2026-11-12 (19:07Z, ai-01) : la tache a rendu
     rc 0, son journal n'a trace que « declenchement », et AUCUN run n'a ete
     cree -- l'instrument voyait son propre code de sortie, pas l'effet.
+    Un workflow SUSPENDU est un etat ATTENDU, pas une defaillance du
+    declencheur : l'API refuse le dispatch (HTTP 422, « on a disabled
+    workflow ») et le lanceur sort alors en 0 plutot que de propager le
+    refus. Mesure du 2026-12-31 (lane myia-ai-01:CoursIA-2, ai-01) : le
+    passage horaire ecrivait ce refus et rendait 422 toutes les heures
+    depuis la suspension du workflow (22/12) -- un etat stable se lisait
+    comme une panne du declencheur. Le MOTIF du refus est lu dans la
+    sortie du meme essai : tout autre refus garde son code de sortie.
     """
     log = "%LOCALAPPDATA%\\CoursIA\\overflow_trigger\\logs\\overflow_trigger.log"
     dispatch = "gh workflow run %GH_WORKFLOW% --repo %GH_REPO%"
@@ -420,12 +428,34 @@ def cmd_content(
         + read_before
         + f'echo [%DATE% %TIME%] declenchement de %GH_WORKFLOW% sur %GH_REPO% '
         f'(intervalle minimal %GH_MIN_INTERVAL% min)>> "%LOG%"\r\n'
-        f'{dispatch} >> "%LOG%" 2>&1\r\n'
+        # La SORTIE du declenchement est capturee dans un fichier : c'est
+        # elle qui porte le MOTIF du refus. Un workflow suspendu se dit
+        # « on a disabled workflow » (HTTP 422) : c'est un etat ATTENDU.
+        # `call` garde la main quand `gh` resolut vers un WRAPPER
+        # (un `gh.cmd` pose sur le PATH) : sans lui, un batch appele
+        # depuis un batch ne rend PAS la main -- le lanceur s'arreterait
+        # sur le premier `gh` de type wrapper, avant meme de lire le
+        # refus. Le code de sortie du callee reste dans ERRORLEVEL.
+        f'call {dispatch} > "%LOG%.out" 2>&1\r\n'
         # Le code de sortie est capture DANS une variable : dans un bloc
         # `if (...)`, `%ERRORLEVEL%` est developpe a la PARSE du bloc, donc
-        # il vaudrait celui d'avant le declenchement.
+        # il vaudrait celui d'avant le declenchement. Le capture precede le
+        # `type` qui recopie la sortie dans le journal : `type` remet
+        # ERRORLEVEL a 0 et effacerait le refus qu'on veut lire.
         'set "RC=%ERRORLEVEL%"\r\n'
+        'type "%LOG%.out" >> "%LOG%"\r\n'
         'if not "%RC%"=="0" (\r\n'
+        # `findstr` lit le motif DANS la sortie de l'essai qui vient d'echouer.
+        # `if not errorlevel 1` = findstr a TROUVE (code 0) : `errorlevel`
+        # est evalue a l'execution, la ou `%ERRORLEVEL%` serait developpe
+        # a la parse du bloc.
+        '  findstr /C:"disabled workflow" "%LOG%.out" >nul\r\n'
+        '  if not errorlevel 1 (\r\n'
+        '    >> "%LOG%" echo [%DATE% %TIME%] workflow suspendu : '
+        'declenchement inutile, sortie 0\r\n'
+        '    echo 0 > "%LOG%.rc"\r\n'
+        "    exit /b 0\r\n"
+        "  )\r\n"
         '  >> "%LOG%" echo [%DATE% %TIME%] declenchement REFUSE rc=%RC%'
         " -- aucun run demande\r\n"
         '  echo %RC% > "%LOG%.rc"\r\n'
