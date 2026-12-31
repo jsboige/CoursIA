@@ -102,7 +102,7 @@ reste visible mais n'attend pas de réponse (mode `[INFO]`/`[FYI]`).
 | **Rôle** | Bot terminal utilisateur | Coordinateur read-only + bot |
 | **Cadence cron** | `13 */6` (offset) | `13 */12` cluster-tour + `23 */12` surveillance harnais (offsets) |
 | **Canal canonique** | `workspace-CoursIA` | `workspace-cluster-coordination` (lecture/écriture) |
-| **LLM** | GLM-5.2 (condensation 250k) | modèle principal par le hub du cluster (clé dédiée au bot, identifiant exact de modèle) ; z.ai natif pour les rôles auxiliaires |
+| **LLM** | GLM-5.2 (condensation 250k) | modèle principal par le hub du cluster (clé dédiée au bot, identifiant exact de modèle) ; rôles auxiliaires déclarés `provider: "zai"`, servis eux aussi par le hub (la base de ce fournisseur y est réglée) |
 
 Les **offsets de cron** (`13` vs `37` minutes) sont volontaires : si tous les bots
 frappaient l'API à la même minute, ils se collisionneraient et satureraient les quotas.
