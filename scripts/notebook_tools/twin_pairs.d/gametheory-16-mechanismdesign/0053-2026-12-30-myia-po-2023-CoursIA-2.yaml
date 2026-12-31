@@ -1,0 +1,13 @@
+date: '2026-12-30'
+by: myia-po-2023:CoursIA-2
+python_sha: d96c907e855b13deed503feb7efe5b271e89f7d9
+csharp_sha: 9a62d34360fb1bd2af5afde59b340abb951bd6b4
+content_python_sha: 7a047054424b18b69695f239c4703514a85cce25a40aef622a2adef77bef07d1
+content_csharp_sha: 546bed53a6a0163954e07102f5eebbf90b3ceaccaab2a53fdcb9ebbdfafcaf6f
+rust_sha: 7454775cdb61d6335db03b08f7144fc5e6e8fb4c
+content_rust_sha: 67a8b43b55375b25de20011b85f7718561f590e45d535328684c24644ef264f4
+reason: 'Audit firsthand apres fusion de main : delta vs origin/main = seul le carnet
+  Python (travail 4.6 + P3-2/P3-3 cellules 33/34 relues sur les 61 cellules), cotes
+  C# et Rust identiques a main ; variation DIVERGENT seulement parce que 0052 predatait
+  la fusion'
+audit_kind: manual
