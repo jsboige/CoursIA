@@ -8,12 +8,15 @@ missing, invalid, or non-ancestor cache base also forces a full render.
 
 Deletions and renames no longer force a full render (#31958): the old output
 is listed in the remove list the workflow applies to the cached site before
-rendering, the new document renders in the limited scope, and unchanged pages
-linking to the old path are added to that scope. Inbound anchor references
-are handled the same way: instead of a full render, the unchanged pages
-linking to an anchor of a changed document join the limited scope. When such
-a linking page cannot be mapped back to a source document on disk, the scope
-fails closed to a full render rather than publishing a stale page.
+rendering, and the new document renders in the limited scope. Only unchanged
+pages citing an *anchor* of the old document are added to that scope;
+``_anchor_target`` ignores plain links without a fragment, so a plain link
+to a vanished file is already dead in the source and is caught by the link
+guard. Inbound anchor references are handled the same way: instead of a full
+render, the unchanged pages linking to an anchor of a changed document join
+the limited scope. When such a linking page cannot be mapped back to a source
+document on disk, the scope fails closed to a full render rather than
+publishing a stale page.
 
 CI machinery the deploy job never executes cannot alter the rendered site:
 scripts outside RENDER_PIPELINE_SCRIPTS (and their local-import closure) and

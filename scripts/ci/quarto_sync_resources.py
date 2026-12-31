@@ -54,9 +54,19 @@ RENDER_DOCUMENT_SUFFIXES = (".ipynb", ".qmd", ".md")
 
 
 def delta_rows(base: str, head: str, repo_root: Path) -> list[tuple[str, str]]:
-    """Return (status, path) pairs changed between base and head."""
+    """Return (status, path) pairs changed between base and head.
+
+    ``--no-renames`` is load-bearing: with Git's default rename detection a
+    renamed resource surfaces as a single ``R`` row, which the ``AM`` filter
+    drops, so the new path would never be copied into the cached site (the
+    old path is removed by ``plan_removals`` upstream). Seen as a deletion
+    plus an addition, the addition lands here and is synced.
+    """
     result = subprocess.run(
-        ["git", "-c", "core.quotePath=false", "diff", "--name-status", "--diff-filter=AM", base, head],
+        [
+            "git", "-c", "core.quotePath=false", "diff", "--name-status",
+            "--no-renames", "--diff-filter=AM", base, head,
+        ],
         cwd=repo_root,
         check=True,
         capture_output=True,
