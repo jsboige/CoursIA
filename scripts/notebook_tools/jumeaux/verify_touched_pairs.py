@@ -123,7 +123,7 @@ def touched_pairs(
 def _changed_files(repo_root: Path, base: str) -> list[str] | None:
     """Chemins modifiés entre `base` et HEAD, ou None si git ne répond pas."""
     proc = subprocess.run(
-        ["git", "diff", "--name-only", base, "HEAD"],
+        ["git", "-c", "core.quotePath=false", "diff", "--name-only", base, "HEAD"],
         cwd=repo_root,
         capture_output=True,
         text=True,
