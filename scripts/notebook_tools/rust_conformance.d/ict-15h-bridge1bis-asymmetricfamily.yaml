@@ -1,0 +1,160 @@
+# Conformité différentielle de ICT-15h-Bridge1bis-AsymmetricFamily (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Empreinte des lignes de tolérance lues à la génération : 1111972798bd0349
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c4: figure côté Python, aucune ligne chiffrée à comparer
+#   - c9_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35257, Tolerances, cellule 9) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée
+#   - c12_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35257, Tolerances, cellule 12) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée
+#   - c17_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35257, Tolerances, cellule 17) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée
+#   - c22_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35257, Tolerances, cellule 22) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée
+- name: "ICT-15h-Bridge1bis-AsymmetricFamily"
+  family: "IIT/ICT-Series/ICT-11-Capstone-PhiFK"
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15h-Bridge1bis-AsymmetricFamily-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15h-Bridge1bis-AsymmetricFamily-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15h-Bridge1bis-AsymmetricFamily-Rust.ipynb
+  measures:
+    - id: c6_text
+      description: "Sortie de la cellule 6, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 6 diffère du texte Python (ligne 1 : « Puits (a=1, b=2, c=0.8) : deux minima non interchangeables » contre « Puits (a=1.0, b=2.0, c=0.8) : deux minima non interchangeabl… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c9_text
+      description: "Sortie de la cellule 9, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35257, Tolerances, cellule 9) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée"
+        csharp:
+          absent: "La cellule C# 9 diffère du texte Python (ligne 1 : « …a-width BRUT         : rho = +0.746 » contre « …a-width BRUT        : rho = +0.746 » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c12_text
+      description: "Sortie de la cellule 12, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35257, Tolerances, cellule 12) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée"
+        csharp:
+          absent: "La cellule C# 12 diffère du texte Python (ligne 1 : « …0 max=1.000 std=0.326 » contre « …0 max=1.000 std=0.329 » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c15_text
+      description: "Sortie de la cellule 15, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 15 diffère du texte Python (ligne 1 : « …cice a completer -- miroir C# de l'exercice 1 du jumeau Pyth… » contre « …cice a completer -- voir tests/test_basin_asym.py » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c17_text
+      description: "Sortie de la cellule 17, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35257, Tolerances, cellule 17) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée"
+        csharp:
+          absent: "La cellule C# 17 diffère du texte Python (ligne 1 : « …=+0.746 stratif=+0.427 | rho(sr)=+0.324 rho(wr)=+0.676 rho(b… » contre « …=+0.746 stratif=+0.471 | rho(sr)=+0.408 rho(wr)=+0.633 rho(b… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c17_verdict_dominant
+      description: "« Verdict dominant : » de la cellule 17, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "(?m:^Verdict\\ dominant\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "(?m:^Verdict\\ dominant\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 17
+          pattern: "(?m:^Verdict\\ dominant\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c20_text
+      description: "Sortie de la cellule 20, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c22_text
+      description: "Sortie de la cellule 22, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35257, Tolerances, cellule 22) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée"
+        csharp:
+          absent: "La cellule C# 22 diffère du texte Python (ligne 3 : « … recovery)    = +0.821 » contre « … recovery)    = +0.837 » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c25_text
+      description: "Sortie de la cellule 25, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 25
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text

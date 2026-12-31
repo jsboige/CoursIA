@@ -24,6 +24,15 @@ import sys
 import unittest
 from pathlib import Path
 
+import pytest
+
+# Comme pour test_syllable_variability : la garde fast-lane rejoue ce fichier
+# des que n'importe quel module de scripts/tts_verification/ bouge, et le
+# runner de la voie rapide n'installe ni numpy, ni scipy. Saut propre sans
+# dependances ; la suite lourde continue de le jouer.
+pytest.importorskip("numpy")
+pytest.importorskip("scipy")
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from mos_protocol import (  # noqa: E402
