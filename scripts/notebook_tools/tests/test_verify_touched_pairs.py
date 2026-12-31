@@ -1,0 +1,202 @@
+"""Tests de verify_touched_pairs.py (#32027 F3) : bornage PR-scopé de
+`--verify-recorded-sha`.
+
+Contrats épinglés :
+- build_indexes lit les fichiers d'entrée de premier niveau, ignore les
+  fichiers de méta (`_schema.yaml`) et les sous-dossiers d'audits ;
+- touched_pairs rattache un chemin déclaré (python/csharp/rust) et un
+  fichier du registre (entrée ou audit) à la bonne paire, et ignore les
+  chemins hors registre ;
+- _verify_one propage l'exit code de l'organe et rend None quand le
+  rapport JSON est illisible (panne d'outil, jamais un constat) ;
+- main rend 0 sans paire touchée, 1 sur MISMATCH, 2 sur panne d'outil.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+import textwrap
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "jumeaux"))
+
+import verify_touched_pairs as vtp  # noqa: E402
+
+
+def _write_entry(registry: Path, slug: str, name: str, **sides: str) -> None:
+    lines = [f'- name: "{name}"', "  family: Fam/Test"]
+    for side, path in sides.items():
+        lines.append(f"  {side}: {path}")
+    (registry / f"{slug}.yaml").write_text(
+        "\n".join(lines) + "\n", encoding="utf-8"
+    )
+
+
+@pytest.fixture()
+def registry(tmp_path: Path) -> Path:
+    reg = tmp_path / "twin_pairs.d"
+    reg.mkdir()
+    _write_entry(
+        reg,
+        "alpha",
+        "Alpha-01",
+        python="nb/Alpha-01-Python.ipynb",
+        csharp="nb/Alpha-01-CSharp.ipynb",
+    )
+    _write_entry(
+        reg,
+        "beta",
+        "Beta-02",
+        python="nb/Beta-02-Python.ipynb",
+        rust="nb/Beta-02-Rust.ipynb",
+    )
+    (reg / "_schema.yaml").write_text("- name: 'SCHEMA'\n", encoding="utf-8")
+    audit_dir = reg / "alpha"
+    audit_dir.mkdir()
+    (audit_dir / "0001-2026-01-01-lane.yaml").write_text(
+        "date: 2026-01-01\n", encoding="utf-8"
+    )
+    return reg
+
+
+def test_build_indexes_maps_all_sides_and_ignores_meta(registry: Path) -> None:
+    path_to_name, slug_to_names = vtp.build_indexes(registry)
+    assert path_to_name["nb/Alpha-01-Python.ipynb"] == "Alpha-01"
+    assert path_to_name["nb/Alpha-01-CSharp.ipynb"] == "Alpha-01"
+    assert path_to_name["nb/Beta-02-Rust.ipynb"] == "Beta-02"
+    assert "SCHEMA" not in slug_to_names.values()
+    assert slug_to_names == {"alpha": ["Alpha-01"], "beta": ["Beta-02"]}
+
+
+def test_touched_pairs_by_declared_path(registry: Path) -> None:
+    indexes = vtp.build_indexes(registry)
+    touched = vtp.touched_pairs(
+        ["nb/Beta-02-Rust.ipynb", "README.md"], registry, registry.parent, *indexes
+    )
+    assert touched == {"Beta-02"}
+
+
+def test_touched_pairs_by_registry_entry_and_audit(registry: Path) -> None:
+    # Chemins relatifs à la racine, comme `git diff --name-only` les rend :
+    # un préfixe de registre absolu ne matcherait jamais (bug corrigé).
+    indexes = vtp.build_indexes(registry)
+    touched = vtp.touched_pairs(
+        [
+            "twin_pairs.d/alpha.yaml",
+            "twin_pairs.d/alpha/0001-2026-01-01-lane.yaml",
+        ],
+        registry,
+        registry.parent,
+        *indexes,
+    )
+    assert touched == {"Alpha-01"}
+
+
+def _stub_tool(tmp_path: Path, *, report: dict | None, exit_code: int) -> Path:
+    tool = tmp_path / "stub_tool.py"
+    body = textwrap.dedent(
+        f"""
+        import json, sys
+        if {report is not None}:
+            print(json.dumps({report!r}))
+        sys.exit({exit_code})
+        """
+    )
+    tool.write_text(body, encoding="utf-8")
+    return tool
+
+
+def test_verify_one_propagates_exit_and_report(tmp_path: Path) -> None:
+    report = {
+        "mode": "verify_recorded_sha",
+        "pairs": [{"name": "Alpha-01", "status": "MISMATCH"}],
+    }
+    tool = _stub_tool(tmp_path, report=report, exit_code=1)
+    exit_code, parsed = vtp._verify_one(tmp_path, tool, "Alpha-01")
+    assert exit_code == 1
+    assert parsed == report
+
+
+def test_verify_one_unreadable_report_is_none(tmp_path: Path) -> None:
+    tool = _stub_tool(tmp_path, report=None, exit_code=3)
+    exit_code, parsed = vtp._verify_one(tmp_path, tool, "Alpha-01")
+    assert exit_code == 3
+    assert parsed is None
+
+
+def _run_main(
+    monkeypatch: pytest.MonkeyPatch,
+    registry: Path,
+    changed: list[str],
+    verify_results: dict[str, tuple[int, dict | None]],
+    capsys: pytest.CaptureFixture[str],
+) -> int:
+    # main() exige l'organe canonique sous <repo>/scripts/notebook_tools/ :
+    # un fichier factice suffit, _verify_one est monkeypatché.
+    tool_dir = registry.parent / "scripts" / "notebook_tools"
+    tool_dir.mkdir(parents=True, exist_ok=True)
+    (tool_dir / "check_twin_parity.py").write_text("# stub\n", encoding="utf-8")
+    monkeypatch.setattr(vtp, "_changed_files", lambda root, base: list(changed))
+    monkeypatch.setattr(
+        vtp,
+        "_verify_one",
+        lambda root, tool, name: verify_results[name],
+    )
+    rc = vtp.main(
+        ["--base", "abc123", "--repo-root", str(registry.parent), "--registry", str(registry)]
+    )
+    return rc
+
+
+def test_main_no_touched_pair_is_green(
+    monkeypatch: pytest.MonkeyPatch,
+    registry: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    # tool/registry checks in main() need a real check_twin_parity.py path :
+    # monkeypatch the is_file guard by pointing repo-root at a fixture tree.
+    rc = _run_main(monkeypatch, registry, ["README.md"], {}, capsys)
+    out = json.loads(capsys.readouterr().out)
+    assert out["total"] == 0 and out["touched"] == []
+
+
+def test_main_mismatch_is_red(
+    monkeypatch: pytest.MonkeyPatch,
+    registry: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    report = {
+        "mode": "verify_recorded_sha",
+        "pairs": [{"name": "Alpha-01", "status": "MISMATCH"}],
+    }
+    rc = _run_main(
+        monkeypatch,
+        registry,
+        ["nb/Alpha-01-Python.ipynb"],
+        {"Alpha-01": (1, report)},
+        capsys,
+    )
+    assert rc == 1
+    out = json.loads(capsys.readouterr().out)
+    assert out["mismatch"] == 1 and out["ok"] == 0
+
+
+def test_main_tool_failure_is_distinct_exit_2(
+    monkeypatch: pytest.MonkeyPatch,
+    registry: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    rc = _run_main(
+        monkeypatch,
+        registry,
+        ["nb/Alpha-01-Python.ipynb"],
+        {"Alpha-01": (2, None)},
+        capsys,
+    )
+    assert rc == 2
+    out = json.loads(capsys.readouterr().out)
+    assert out["tool_failure"] == 1 and out["mismatch"] == 0
