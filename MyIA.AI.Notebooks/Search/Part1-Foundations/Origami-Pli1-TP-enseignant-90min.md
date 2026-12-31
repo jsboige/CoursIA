@@ -6,7 +6,7 @@ Distribuer séparément la [fiche élève](Origami-Pli1-TP-eleve-90min.md). Ques
 
 ## Préparation
 
-- Vérifier que Python et Jupyter fonctionnent et ouvrir [Search-03d — Weighted A*](./Search-03d-WeightedAstar-Python.ipynb). Prévoir le matériel en binôme et une projection. Les rappels sont [Search-02](./Search-02-Uninformed-Python.ipynb) et [Search-03](./Search-03-Informed-Python.ipynb).
+- Vérifier que Python et Jupyter fonctionnent et ouvrir [Search-03d — Weighted A*](InformedSearch/Search-03d-WeightedAstar-Python.ipynb). Prévoir le matériel en binôme et une projection. Les rappels sont [Search-02](./Search-02-Uninformed-Python.ipynb) et [Search-03](./Search-03-Informed-Python.ipynb).
 - Dans un kernel neuf, exécuter les cellules `32a831be` (terrain) et `aa008f41` (algorithmes), puis `02135c13` (balayage). La grille de démonstration a la graine 42. Ne pas écraser `optimal` lorsqu'on passe à la grille de graine 0.
 - Les mesures ci-dessous sont reproductibles avec l'ordre de voisins du carnet : haut, bas, gauche, droite. Les extractions comptent le but ; `best_first` peut réextraire un état. Ces nombres ne sont ni des états distincts ni des temps mesurés.
 
@@ -81,7 +81,7 @@ Les assertions vérifient les chemins et les coûts, pas l'optimalité. Les cont
 1. **File et parents difficiles :** donner l'initialisation `deque([start])` et `{start: None}` ; faire tracer deux retraits à la main. Puis fournir la fonction BFS si nécessaire, sans donner le tableau.
 2. **Coût confondu avec étapes :** faire calculer à la main le coût d'un trajet à trois cases dont deux ont des coûts différents, en excluant le départ.
 3. **Garantie confondue avec observation :** demander ce que change une heuristique admissible, puis distinguer « testé sur une grille » et « démontré sous hypothèses ».
-4. **Binômes rapides :** changer la graine, relever les trois mesures et expliquer que les conclusions chiffrées peuvent changer ; proposer ensuite [Search-03e](./Search-03e-AStar-Optimality-Lean-Python.ipynb) pour l'optimalité d'A*.
+4. **Binômes rapides :** changer la graine, relever les trois mesures et expliquer que les conclusions chiffrées peuvent changer ; proposer ensuite [Search-03e](./InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb) pour l'optimalité d'A*.
 
 ## Contrôle des acquis : réponses attendues
 

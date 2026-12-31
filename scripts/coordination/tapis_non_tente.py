@@ -5,9 +5,11 @@ Trois etats se distinguer pour un numero propose par le tirage :
 
 - un **verdict TERMINAL** (confirme, ou ecarte par une regle de contenu) :
   le curseur passe, le numero est acquitte ;
-- un **refus de lecture** (`FIL_ILLISIBLE`, `MUR_EPUISE`, `ECHEANCE`,
+- un **refus de lecture** (`FIL_ILLISIBLE`, `MUR_EPUISE`, `NON_MESURE`,
   `ABSENT`) : rien n'a ete decide non plus, mais la lecture a echoue --
   le numero est parque dans la file de reprise, et le curseur passe ;
+  `NON_MESURE` dit en plus que le refus vient du **temps** manque
+  (arbitrage du 30/12, #35798) : rien n'a ete mesure sur ce grain ;
 - un grain **NON TENTE** : propose, et jamais qualifie -- la qualification
   s'est arretee avant lui (budget, echeance, fin de vague). Rien n'a ete
   decide sur lui, et il ne se confond avec aucun des deux etats ci-dessus :

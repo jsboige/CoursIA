@@ -2,8 +2,8 @@
 
 Lake Lean 4 portant le socle d'algèbre linéaire de *Linear Algebra Done
 Right* (Sheldon Axler, 4e éd., Springer 2024), écrit en **marches `.lean`** —
-l'Epic #24838 sanctionne « `.lean` quand c'est possible » tant que le seuil
-de 400 issues ouvertes n'est pas repassé (veto notebooks du 2026-11-03).
+l'Epic #24838 sanctionne « `.lean` quand c'est possible » (veto notebooks du
+2026-11-03, levé le 2026-11-12 par #26129).
 
 ## Source, licence, archivage
 
