@@ -1,0 +1,19 @@
+date: '2026-12-29'
+by: myia-po-2025:CoursIA
+python_sha: 09072311ff79ee802361796642b3d5f55e2840f7
+csharp_sha: 2df598203570a9b45ad9daa1380ea9321d46ae12
+content_python_sha: 6f00571b25839a552feaac04b70e59698a6baceb85fc6aefc653c262d1cbc373
+content_csharp_sha: 22467b85e2281821681cd2eccffd8efb3b9b08cfb14303cf99eadf386e4ae98d
+rust_sha: 2c9c3d5b145265e918afd93a8786507d8e5e217e
+content_rust_sha: e9a9b36f244fefff10fcc8d50bbdb92bf7a20d8e1e1947884ce91f4e434ae4b0
+reason: 'Apres fusion de origin/main dans la branche (commit bde479f8d604f), relecture
+  des trois cotes. Contre l''audit 0015 (2026-12-25), les jumeaux Python et C# ont
+  change sur les memes 5 cellules markdown (52, 53, 55, 65, 68) : l''annexe des sources
+  passe des chemins de disque prive aux references publiques (arXiv, DOI) -- edition
+  #34209, symetrique sur les deux cotes. Aucune cellule de code, aucune sortie et
+  aucun execution_count ne bouge (compare cellule a cellule contre les blobs attestes)
+  ; 72 cellules dont 20 de code sur les trois cotes, metadata identique. Le jumeau
+  Rust est reste identique (blob 2c9c3d5b) et ne porte aucun chemin prive. Puce de
+  navigation : un lien ''Version Rust'' cote Python, une puce ''Jumeau C#'' cote C#,
+  aucun lien retour cote Rust.'
+audit_kind: manual

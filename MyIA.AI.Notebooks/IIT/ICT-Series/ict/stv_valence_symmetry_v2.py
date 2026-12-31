@@ -57,7 +57,7 @@ from multiprocessing import Pool
 import numpy as np
 
 from ict import stv_valence_symmetry as v1
-from ict.stv_valence_symmetry import (
+from .stv_valence_symmetry import (
     DT,
     K,
     LOCK_MAX,

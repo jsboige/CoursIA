@@ -507,7 +507,11 @@ def cmd_attribuer(args: argparse.Namespace) -> int:
             mesures = rapport.get("mesures", [])
             derniere = mesures[-1] if mesures else None
             coupables = rapport.get("coupables", {})
+            # Le CHEMIN du checkpoint fait partie du resume : sans lui, un
+            # lecteur du job sait COMBIEN de verdicts sont acquis, mais pas
+            # ou les lire (#34944, item 2 de la tranche du 28/12).
             ligne = (f"- {etape} : {len(mesures)} mesure(s) conservee(s); "
+                     f"checkpoint={sortie}; "
                      f"statut={rapport.get('status')}; verdict={rapport.get('verdict')}; "
                      f"candidats={coupables}")
             if derniere:

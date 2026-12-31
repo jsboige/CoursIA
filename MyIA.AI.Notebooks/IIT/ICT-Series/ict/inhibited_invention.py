@@ -41,8 +41,8 @@ from typing import Dict, List, Optional
 
 import numpy as np
 
-from ict.symbol_invention import InventingSignalingGame
-from ict.signaling_convention import mutual_information
+from .symbol_invention import InventingSignalingGame
+from .signaling_convention import mutual_information
 
 
 class InhibitedInventingGame(InventingSignalingGame):

@@ -1,0 +1,12 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: bb91196fcea20a9ee153e502ccce43148d68247d
+csharp_sha: 55309dbff0767556da7465dc58d82ace37965d7c
+content_python_sha: cf6602888d4675d78e692c38cba28a1de3f63515b52815f332cc7a6d17945d1b
+content_csharp_sha: 7fe5024b94575b8ac2eed83f1efef6315cf58f9b7c6d4b9c5bd7c0bd2c046585
+rust_sha: 2c1d9e81f41735fd5a05579072282c493ddc8f28
+content_rust_sha: 4e9aaacb17bc392eb55aef28893fb23dd24d1ca333f27fc905f8b7c29dc94c9d
+reason: 'Premiere attestation des trois cotes (issue #34950) : les six cellules de
+  code ont le meme texte de sortie dans les jumeaux Python, C# et Rust, compare cellule
+  par cellule le 2026-12-29 ; plan des 23 cellules identique.'
+audit_kind: manual

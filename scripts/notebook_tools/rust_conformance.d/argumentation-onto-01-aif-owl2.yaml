@@ -265,15 +265,15 @@
       sides:
         python:
           cell: 13
-          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(variante\\ d'etude\\ :\\ liens\\ transverses\\ \\ \\ Fallacies_fr\\.links\\.svg\\ \\ \\ \\ \\ \\ \\ \\ 1,933,263\\ octets)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(variante\\ d'etude\\ :\\ liens\\ transverses\\ \\ \\ Fallacies_fr\\.links\\.svg\\ \\ \\ \\ \\ \\ \\ \\ 1,934,021\\ octets)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
           cell: 13
-          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(variante\\ d'etude\\ :\\ liens\\ transverses\\ \\ \\ Fallacies_fr\\.links\\.svg\\ \\ \\ \\ \\ \\ \\ \\ 1,933,263\\ octets)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(variante\\ d'etude\\ :\\ liens\\ transverses\\ \\ \\ Fallacies_fr\\.links\\.svg\\ \\ \\ \\ \\ \\ \\ \\ 1,934,021\\ octets)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
           cell: 13
-          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(variante\\ d'etude\\ :\\ liens\\ transverses\\ \\ \\ Fallacies_fr\\.links\\.svg\\ \\ \\ \\ \\ \\ \\ \\ 1,933,263\\ octets)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(variante\\ d'etude\\ :\\ liens\\ transverses\\ \\ \\ Fallacies_fr\\.links\\.svg\\ \\ \\ \\ \\ \\ \\ \\ 1,934,021\\ octets)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
     - id: c13_fig3
       description: "Ligne 3 du texte imprimé avec la figure de la cellule 13"
@@ -282,15 +282,15 @@
       sides:
         python:
           cell: 13
-          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(variante\\ attribuee\\ :\\ noeuds\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Fallacies_fr\\.content\\.svg\\ \\ \\ \\ \\ \\ 2,745,990\\ octets)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(variante\\ attribuee\\ :\\ noeuds\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Fallacies_fr\\.content\\.svg\\ \\ \\ \\ \\ \\ 2,746,748\\ octets)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
           cell: 13
-          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(variante\\ attribuee\\ :\\ noeuds\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Fallacies_fr\\.content\\.svg\\ \\ \\ \\ \\ \\ 2,745,990\\ octets)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(variante\\ attribuee\\ :\\ noeuds\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Fallacies_fr\\.content\\.svg\\ \\ \\ \\ \\ \\ 2,746,748\\ octets)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
           cell: 13
-          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(variante\\ attribuee\\ :\\ noeuds\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Fallacies_fr\\.content\\.svg\\ \\ \\ \\ \\ \\ 2,745,990\\ octets)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(variante\\ attribuee\\ :\\ noeuds\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Fallacies_fr\\.content\\.svg\\ \\ \\ \\ \\ \\ 2,746,748\\ octets)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
     - id: c13_fig4
       description: "Ligne 4 du texte imprimé avec la figure de la cellule 13"
@@ -299,15 +299,15 @@
       sides:
         python:
           cell: 13
-          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(carte\\ interactive\\ \\(svg\\-pan\\-zoom\\)\\ \\ \\ \\ \\ \\ \\ Fallacies_cards_fr\\.html\\ \\ \\ \\ \\ \\ \\ 6,318,785\\ octets)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(carte\\ interactive\\ \\(svg\\-pan\\-zoom\\)\\ \\ \\ \\ \\ \\ \\ Fallacies_cards_fr\\.html\\ \\ \\ \\ \\ \\ \\ 6,325,018\\ octets)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
           cell: 13
-          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(carte\\ interactive\\ \\(svg\\-pan\\-zoom\\)\\ \\ \\ \\ \\ \\ \\ Fallacies_cards_fr\\.html\\ \\ \\ \\ \\ \\ \\ 6,318,785\\ octets)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(carte\\ interactive\\ \\(svg\\-pan\\-zoom\\)\\ \\ \\ \\ \\ \\ \\ Fallacies_cards_fr\\.html\\ \\ \\ \\ \\ \\ \\ 6,325,018\\ octets)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
           cell: 13
-          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(carte\\ interactive\\ \\(svg\\-pan\\-zoom\\)\\ \\ \\ \\ \\ \\ \\ Fallacies_cards_fr\\.html\\ \\ \\ \\ \\ \\ \\ 6,318,785\\ octets)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(carte\\ interactive\\ \\(svg\\-pan\\-zoom\\)\\ \\ \\ \\ \\ \\ \\ Fallacies_cards_fr\\.html\\ \\ \\ \\ \\ \\ \\ 6,325,018\\ octets)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
     - id: c16_fig2
       description: "Ligne 2 du texte imprimé avec la figure de la cellule 16"
