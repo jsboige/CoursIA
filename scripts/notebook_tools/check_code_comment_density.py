@@ -104,7 +104,6 @@ Exit 1 (mode ratchet seul) ssi au moins un carnet change est rouge.
 from __future__ import annotations
 
 import argparse
-import difflib
 import json
 import re
 import subprocess
@@ -143,6 +142,7 @@ MIN_CODE_LINES = comment_density_classify.MIN_CODE_LINES
 classify_python = comment_density_classify.classify_python
 classify_csharp = comment_density_classify.classify_csharp
 verdict = comment_density_classify.verdict
+added_cells = comment_density_classify.added_cells
 
 # Seuils de l'axe lisibilite (spec #26782, point 3) : ils restent ici, ils ne
 # servent qu'aux statistiques de l'organe.
@@ -429,44 +429,6 @@ def read_notebook_at(ref, path, cwd=None):
 # ---------------------------------------------------------------------------
 # L'APPORT de la PR : les cellules AJOUTEES, pas le stock du carnet.
 # ---------------------------------------------------------------------------
-
-
-def _signature(cell: dict) -> tuple:
-    """Identite de contenu d'une cellule : type + source concatenee."""
-    return (cell.get("cell_type"), "".join(cell.get("source") or []))
-
-
-def added_cells(base_nb: dict | None, head_nb: dict) -> list[dict]:
-    """Cellules de la tete ABSENTES de la base : l'apport de la PR.
-
-    Deux lectures, dans cet ordre :
-
-    - quand les cellules portent un ``id`` (nbformat 4.5), l'id fait foi :
-      une cellule MODIFIEE garde son id, elle n'est donc pas une cellule
-      ajoutee ;
-    - sans id, l'alignement des sources (``difflib``) distingue l'INSERTION
-      d'une MODIFICATION : un bloc ``replace`` est une modification, pas un
-      apport.
-
-    Le stock herite n'entre jamais dans le resultat : c'est lui qui rendait
-    l'apport de la PR invisible (#26782).
-    """
-    cells = list(head_nb.get("cells") or [])
-    if base_nb is None:
-        return cells
-    base_cells = list(base_nb.get("cells") or [])
-    base_ids = {c.get("id") for c in base_cells if c.get("id")}
-    if base_ids and any(c.get("id") for c in cells):
-        return [c for c in cells
-                if c.get("id") and c["id"] not in base_ids]
-    matcher = difflib.SequenceMatcher(
-        a=[_signature(c) for c in base_cells],
-        b=[_signature(c) for c in cells])
-    ajoutes: list[dict] = []
-    for tag, _i1, _i2, j1, j2 in matcher.get_opcodes():
-        if tag == "insert":
-            ajoutes.extend(cells[j1:j2])
-    return ajoutes
 
 
 def added_stats(base_nb: dict | None, head_nb: dict) -> dict | None:

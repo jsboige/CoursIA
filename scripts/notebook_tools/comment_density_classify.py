@@ -11,9 +11,12 @@ COMPTE des lignes par classe et le VERDICT du ratchet.
 Ce module ne parle à PERSONNE : ni réseau, ni disque, ni horloge, ni journal.
 Il ne lit aucun carnet et n'écrit aucun fichier : il reçoit des lignes de
 code DÉJÀ lues et rend des COMPTES (les lignes de code et de commentaire
-d'une cellule) et des VERDICTS (RED, OK, ALREADY_BELOW, NOT_JUDGED). Seule
-la bibliothèque standard est importée (``io``, ``re``, ``tokenize``) :
-rien d'autre n'a de prise sur lui.
+d'une cellule) et des VERDICTS (RED, OK, ALREADY_BELOW, NOT_JUDGED). Il
+reçoit aussi des LISTES de cellules DÉJÀ lues et rend les CELLULES
+AJOUTÉES (celles que la PR apporte) -- c'est une question de classement,
+comme le reste de ce module. Seule
+la bibliothèque standard est importée (``difflib``, ``io``, ``re``,
+``tokenize``) : rien d'autre n'a de prise sur lui.
 
 L'organe garde ce qui lui appartient : la LECTURE des carnets, les
 STATISTIQUES agrégées par langue, le plumbing git, l'auto-test interne et les
@@ -29,6 +32,9 @@ Ce qui est décidé ici
   code au dénominateur, sans quoi un carnet dont chaque ligne porterait un
   commentaire de fin de ligne réduirait le dénominateur à zéro et
   échapperait au garde par construction ;
+* l'IDENTIFICATION des cellules AJOUTÉES par la PR : une cellule MODIFIÉE
+  garde son ``id``, elle n'est donc pas un apport ; sans ``id``,
+  l'alignement des sources distingue l'INSERTION d'une modification ;
 * le VERDICT du ratchet : un carnet AJOUTÉ sous le seuil rouge, un carnet
   MODIFIÉ qui passe sous le seuil rouge, la dette héritée (déjà sous le
   seuil à la base) reste ADVISORY, un carnet de moins de 40 lignes de code
@@ -39,6 +45,7 @@ la lecture, les statistiques et les effets.
 """
 from __future__ import annotations
 
+import difflib
 import io
 import re
 import tokenize
@@ -438,6 +445,44 @@ def count_lines(source: str, classes: list[str], lang: str) -> dict:
     code += sum(1 for line, c in zip(lignes, classes)
                 if c == COMMENT and _has_code_before_comment(line, lang))
     return {"code": code, "comment": comment}
+
+
+def _signature(cell: dict) -> tuple:
+    """Identite de contenu d'une cellule : type + source concatenee."""
+    return (cell.get("cell_type"), "".join(cell.get("source") or []))
+
+
+def added_cells(base_nb: dict | None, head_nb: dict) -> list[dict]:
+    """Cellules de la tete ABSENTES de la base : l'apport de la PR.
+
+    Deux lectures, dans cet ordre :
+
+    - quand les cellules portent un ``id`` (nbformat 4.5), l'id fait foi :
+      une cellule MODIFIEE garde son id, elle n'est donc pas une cellule
+      ajoutee ;
+    - sans id, l'alignement des sources (``difflib``) distingue l'INSERTION
+      d'une MODIFICATION : un bloc ``replace`` est une modification, pas un
+      apport.
+
+    Le stock herite n'entre jamais dans le resultat : c'est lui qui rendait
+    l'apport de la PR invisible (#26782).
+    """
+    cells = list(head_nb.get("cells") or [])
+    if base_nb is None:
+        return cells
+    base_cells = list(base_nb.get("cells") or [])
+    base_ids = {c.get("id") for c in base_cells if c.get("id")}
+    if base_ids and any(c.get("id") for c in cells):
+        return [c for c in cells
+                if c.get("id") and c["id"] not in base_ids]
+    matcher = difflib.SequenceMatcher(
+        a=[_signature(c) for c in base_cells],
+        b=[_signature(c) for c in cells])
+    ajoutes: list[dict] = []
+    for tag, _i1, _i2, j1, j2 in matcher.get_opcodes():
+        if tag == "insert":
+            ajoutes.extend(cells[j1:j2])
+    return ajoutes
 
 
 # ---------------------------------------------------------------------------
