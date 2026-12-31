@@ -2,7 +2,7 @@
 
 > **Grade C explicite.** Ce document **scelle** le protocole de la revendication **C2** de l'issue [#30657](https://github.com/jsboige/CoursIA/issues/30657) **avant l'écriture du carnet de mesure**. Il suit la discipline de la veille de la série ICT : source primaire lue et archivée, pré-enregistrement commité avant l'implémentation, seuils et critères de réfutation fixés d'avance, verdict borné (tranches Assembly Theory, Metzinger, Butlin, Cech).
 >
-> **Cycle du 2026-12-06**, lane `myia-po-2027:CoursIA`. Claim : commentaire [7456603803](https://github.com/jsboige/CoursIA/issues/30657#issuecomment-7456603803). Carnet porteur : `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb`.
+> **Cycle du 2026-12-06**, lane `myia-po-2027:CoursIA`. Claim : commentaire [7456603803](https://github.com/jsboige/CoursIA/issues/30657#issuecomment-7456603803). Carnet porteur : `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb`.
 
 ## 1. Source primaire et archivage
 

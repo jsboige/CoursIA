@@ -1,0 +1,16 @@
+date: '2026-12-31'
+by: myia-po-2027:CoursIA
+python_sha: 7b405e9fde7bc94559d81021a09a36609bbda974
+csharp_sha: 404d98cda26998cb7f92753a223d0fc840b3ee06
+content_python_sha: ceb7c1f87e987975b51ae70348b0ee28176b000f38b88b216a2f9f9339fd89f7
+content_csharp_sha: f3bb06309acd04ddd8bbbfe262b0e0c6c30decb6135d22b961df06d5cab8d208
+rust_sha: 756b2cf270ab575855d0dacf614fdf4dded34a29
+content_rust_sha: 70c95d43c9536b77f13aaf785dcd27f32a2022f532e2f7ec40e0352b730c10f5
+reason: 'Affichage calcule cote Python (#18874, 31/12) : bannieres et tableaux traces
+  a la main remplaces par des pandas.DataFrame dans les cellules 5, 8, 13, 16, 22,
+  25, 28, 35, 37, 67 ; banniere seule retiree en 20 ; cellule 67 fixee sur une graine
+  et un ouvrier uniques. Re-execution complete : 39 cellules de code, 0 erreur, 106
+  cellules, memes id. Ecart de forme documente dans known_differences ; grandeurs
+  pivots inchangees (41 mesures de conformite OK, motifs python remesures sur le tableau,
+  motifs rust inchanges). Jumeaux C# et Rust : 0 cellule touchee.'
+audit_kind: manual

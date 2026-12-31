@@ -1,0 +1,10 @@
+date: '2026-12-31'
+by: myia-ai-01:CoursIA
+python_sha: d1bbc8abdd54711ad82cd1721d357731759232c4
+csharp_sha: 093294388f98f23233c3d6e3d315be9527a2f839
+content_python_sha: 3cb942391c3a22469aa8a4c484e9fc1230d71bf2596c21197c393e606a089ae6
+content_csharp_sha: ff726dba427a8ed8e9e9f276ae7d8f57ba3a765f16c05e2dc201369399d66f04
+reason: 'Première attestation : 58 cellules de chaque côté, mêmes types, valeurs de
+  sortie concordantes ; côté C#, l''inventaire de Mathlib (cellule 46) affiche les
+  valeurs relevées par la source, annoncées comme non mesurées'
+audit_kind: manual
