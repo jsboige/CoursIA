@@ -10581,9 +10581,9 @@ TorchSharp et libtorch calculent réellement les réseaux, gradients et mises à
 
 Les éventuels avertissements CS1701 indiquent une différence de versions de références entre TorchSharp, .NET Interactive et le runtime ; ils restent visibles dans les sorties.
 ",,,,,,,,1bcfb817e3aa6726,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT-08-grpo_from_scratch_toy_env-CSharp.ipynb,80e0fbde,code,fr,5d107c0d8b2ad923,"#r ""nuget: TorchSharp-cpu, 0.107.0""
+MyIA.AI.Notebooks/GenAI/PostTraining/PT-08-grpo_from_scratch_toy_env-CSharp.ipynb,80e0fbde,code,fr,fd1edf5c1fe0d882,"#r ""nuget: TorchSharp-cpu, 0.107.0""
 #r ""nuget: Microsoft.Z3, 4.12.2""
-#load ""../../SymbolicAI/SMT/Z3-API/Z3NativeLoader.cs""
+#load ""../../SymbolicAI/SolveursSMT/Z3/Z3NativeLoader.cs""
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10600,10 +10600,10 @@ torch.set_num_threads(1);
 torch.manual_seed(42);
 // Bibliothèque native de Z3 hors Windows et macOS Intel (voir Z3NativeLoader.cs).
 Z3NativeLoader.Register(typeof(Z3.Context).Assembly);
-Console.WriteLine($"".NET {Environment.Version} ; TorchSharp-cpu 0.107.0 ; libtorch CPU 2.10.0 ; Z3 {Z3.Version.FullVersion} ; torch threads={torch.get_num_threads()} ; seed=42"");",,,,,,,,5d107c0d8b2ad923,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT-08-grpo_from_scratch_toy_env-CSharp.ipynb,g14d2p01,markdown,fr,acea28d90b65f682,"### Lecture du résultat
+Console.WriteLine($"".NET {Environment.Version} ; TorchSharp-cpu 0.107.0 ; libtorch CPU 2.10.0 ; Z3 {Z3.Version.FullVersion} ; torch threads={torch.get_num_threads()} ; seed=42"");",,,,,,,,fd1edf5c1fe0d882,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/PostTraining/PT-08-grpo_from_scratch_toy_env-CSharp.ipynb,g14d2p01,markdown,fr,c65f02f68901c2a2,"### Lecture du résultat
 
-La bannière montre l'environnement en place avant tout entraînement : calculs TorchSharp en CPU mono-thread avec une graine fixée, et bibliothèque native de Z3 fournie par le paquet NuGet ou, hors Windows et macOS Intel, trouvée par le chargeur partagé [`Z3NativeLoader.cs`](../../SymbolicAI/SMT/Z3-API/Z3NativeLoader.cs) (sa version ne s'affiche qu'une fois la bibliothèque chargée). Les versions affichées appartiennent à cette machine ; les avertissements CS1701 qui apparaissent plus bas sont de simples notices d'alignement de versions (cf. introduction).",,,,,,,,acea28d90b65f682,,,,,,,,,,,,,,,
+La bannière montre l'environnement en place avant tout entraînement : calculs TorchSharp en CPU mono-thread avec une graine fixée, et bibliothèque native de Z3 fournie par le paquet NuGet ou, hors Windows et macOS Intel, trouvée par le chargeur partagé [`Z3NativeLoader.cs`](../../SymbolicAI/SolveursSMT/Z3/Z3NativeLoader.cs) (sa version ne s'affiche qu'une fois la bibliothèque chargée). Les versions affichées appartiennent à cette machine ; les avertissements CS1701 qui apparaissent plus bas sont de simples notices d'alignement de versions (cf. introduction).",,,,,,,,c65f02f68901c2a2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT-08-grpo_from_scratch_toy_env-CSharp.ipynb,b71dea96,markdown,fr,51584392a90ebde4,"## 1. Le fil rouge : baseline du critic ou du groupe
 
 PPO apprend une valeur $V(s)$ ; ce GRPO soustrait la moyenne empirique des récompenses des $G$ actions d'un même prompt et divise par leur écart-type. Cette moyenne inclut la récompense courante et n'est pas une valeur exacte connue. Un groupe constant ne fournit pas de préférence.",,,,,,,,51584392a90ebde4,,,,,,,,,,,,,,,
@@ -11026,14 +11026,14 @@ RLOO est l'estimateur **leave-one-out** classique du contrôle de variance Monte
 
 **Prérequis C#** · .NET Interactive, TorchSharp CPU, Z3 4.12.2. La configuration Linux figure dans le README.
 **Durée pédagogique** · 45 min.",,,,,,,,d4e6508738c965d2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT-09-rloo_from_scratch_toy_env-CSharp.ipynb,f7e9bff7,markdown,fr,b9c84c5cc0404d7a,"## Installation et configuration
+MyIA.AI.Notebooks/GenAI/PostTraining/PT-09-rloo_from_scratch_toy_env-CSharp.ipynb,f7e9bff7,markdown,fr,da328dd0a92e08bc,"## Installation et configuration
 
 On retrouve la contrainte de PT-08, $s^2+a=b$, avec $0\le a\le5$ et huit actions $s\in\{0,\ldots,7\}$. Le nombre d’actions et l’encodage peuvent différer de PT-08. Le test attribue une récompense binaire à la racine entière correcte. Z3 vérifie le prédicat et l’entraînement exploite son équivalent vectorisé.
 
-Le MLP de 1 416 paramètres est un acteur seul. TorchSharp utilise le moteur libtorch sur CPU. Hors Windows et macOS Intel, le chargeur partagé [`Z3NativeLoader.cs`](../../SymbolicAI/SMT/Z3-API/Z3NativeLoader.cs) trouve la bibliothèque native de Z3, par exemple celle du paquet Python `z3-solver` (voir le [README](README.md)).",,,,,,,,b9c84c5cc0404d7a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT-09-rloo_from_scratch_toy_env-CSharp.ipynb,77bcfc2b,code,fr,f8e3a02d12526f6d,"#r ""nuget: TorchSharp-cpu, 0.107.0""
+Le MLP de 1 416 paramètres est un acteur seul. TorchSharp utilise le moteur libtorch sur CPU. Hors Windows et macOS Intel, le chargeur partagé [`Z3NativeLoader.cs`](../../SymbolicAI/SolveursSMT/Z3/Z3NativeLoader.cs) trouve la bibliothèque native de Z3, par exemple celle du paquet Python `z3-solver` (voir le [README](README.md)).",,,,,,,,da328dd0a92e08bc,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/PostTraining/PT-09-rloo_from_scratch_toy_env-CSharp.ipynb,77bcfc2b,code,fr,f1f9235cac725e58,"#r ""nuget: TorchSharp-cpu, 0.107.0""
 #r ""nuget: Microsoft.Z3, 4.12.2""
-#load ""../../SymbolicAI/SMT/Z3-API/Z3NativeLoader.cs""
+#load ""../../SymbolicAI/SolveursSMT/Z3/Z3NativeLoader.cs""
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -11050,7 +11050,7 @@ using Z3 = Microsoft.Z3;
 Z3NativeLoader.Register(typeof(Z3.Context).Assembly);
 torch.set_num_threads(1);
 torch.manual_seed(42);
-Console.WriteLine($"".NET {Environment.Version}, TorchSharp CPU 0.107.0, threads={torch.get_num_threads()}, Z3 {Z3.Version.FullVersion}, graine 42."");",,,,,,,,f8e3a02d12526f6d,,,,,,,,,,,,,,,
+Console.WriteLine($"".NET {Environment.Version}, TorchSharp CPU 0.107.0, threads={torch.get_num_threads()}, Z3 {Z3.Version.FullVersion}, graine 42."");",,,,,,,,f1f9235cac725e58,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT-09-rloo_from_scratch_toy_env-CSharp.ipynb,01afb2c5,markdown,fr,4c1d416bcb45d580,"La sortie indique le runtime choisi, le nombre de threads et la version du solveur natif.",,,,,,,,4c1d416bcb45d580,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT-09-rloo_from_scratch_toy_env-CSharp.ipynb,bd6fc329,code,fr,5802ce7f9a859c06,"const int MaxA = 5, Actions = 8, MaxB = (Actions - 1) * (Actions - 1) + MaxA;
 const int Invites = 32, Semence = 42;
@@ -11440,9 +11440,9 @@ MyIA.AI.Notebooks/GenAI/PostTraining/PT-10-gae_from_scratch_toy_env-CSharp.ipynb
 
 **Prérequis C#** · .NET Interactive, TorchSharp CPU, Z3 4.12.2. La configuration Linux figure dans le README.
 **Durée pédagogique** · 45 min.",,,,,,,,532015556bb4c16f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT-10-gae_from_scratch_toy_env-CSharp.ipynb,eab4f355,code,fr,f8e3a02d12526f6d,"#r ""nuget: TorchSharp-cpu, 0.107.0""
+MyIA.AI.Notebooks/GenAI/PostTraining/PT-10-gae_from_scratch_toy_env-CSharp.ipynb,eab4f355,code,fr,f1f9235cac725e58,"#r ""nuget: TorchSharp-cpu, 0.107.0""
 #r ""nuget: Microsoft.Z3, 4.12.2""
-#load ""../../SymbolicAI/SMT/Z3-API/Z3NativeLoader.cs""
+#load ""../../SymbolicAI/SolveursSMT/Z3/Z3NativeLoader.cs""
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -11459,7 +11459,7 @@ using Z3 = Microsoft.Z3;
 Z3NativeLoader.Register(typeof(Z3.Context).Assembly);
 torch.set_num_threads(1);
 torch.manual_seed(42);
-Console.WriteLine($"".NET {Environment.Version}, TorchSharp CPU 0.107.0, threads={torch.get_num_threads()}, Z3 {Z3.Version.FullVersion}, graine 42."");",,,,,,,,f8e3a02d12526f6d,,,,,,,,,,,,,,,
+Console.WriteLine($"".NET {Environment.Version}, TorchSharp CPU 0.107.0, threads={torch.get_num_threads()}, Z3 {Z3.Version.FullVersion}, graine 42."");",,,,,,,,f1f9235cac725e58,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT-10-gae_from_scratch_toy_env-CSharp.ipynb,g3pt1001,markdown,fr,9cb468015592fcd7,"### Lecture du résultat
 
 La bannière confirme l'environnement avant tout entraînement : TorchSharp en CPU sur un seul thread, la graine fixée et le solveur Z3 chargé. Les tirages du carnet dépendent de cette graine.",,,,,,,,9cb468015592fcd7,,,,,,,,,,,,,,,
@@ -11656,9 +11656,9 @@ void ImprimerEpoques(string nom, double[] history)
 }
 var reinforce42 = EntrainerReinforce();
 ImprimerEpoques(""REINFORCE"", reinforce42);",,,,,,,,bf3f0e37555fee76,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT-10-gae_from_scratch_toy_env-CSharp.ipynb,g3pt1004,markdown,fr,f00c5f43d115bc78,"### Lecture du résultat
+MyIA.AI.Notebooks/GenAI/PostTraining/PT-10-gae_from_scratch_toy_env-CSharp.ipynb,g3pt1004,markdown,fr,9e3a2cbeceb3efab,"### Lecture du résultat
 
-Sur la graine de référence, la récompense moyenne passe de 0,141 à l'époque 0 à 0,875 à l'époque 99, après un léger recul à l'époque 20. C'est la référence REINFORCE avec baseline de lot, contre laquelle GAE est comparé dans la suite.",,,,,,,,f00c5f43d115bc78,,,,,,,,,,,,,,,
+Sur la graine de référence, la récompense moyenne passe de 0,141 à l'époque 0 à 0,883 à l'époque 99, après un léger recul à l'époque 20. C'est la référence REINFORCE avec baseline de lot, contre laquelle GAE est comparé dans la suite.",,,,,,,,9e3a2cbeceb3efab,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT-10-gae_from_scratch_toy_env-CSharp.ipynb,d4d41679,markdown,fr,f1b2059452304829,"## 4. GAE : l'avantage bootstrappé via value head
 
 GAE (Schulman et al., 2015) définit l'avantage comme une **moyenne géométrique** pondérée par λ des n-step advantages :
@@ -11711,9 +11711,9 @@ if (!identique || !double.IsFinite(td42.VariationCritic) || td42.VariationCritic
     throw new InvalidOperationException(""Le contrôle de l'indépendance de λ ou de l'apprentissage du critic a échoué."");
 Console.WriteLine($""GAE λ=0 / λ=0.95, trajectoires identiques : {identique}."");
 Console.WriteLine($""Variation L1 des poids du critic sur la graine 42 : {td42.VariationCritic:F4}."");",,,,,,,,bf95d26c1d7d40b6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT-10-gae_from_scratch_toy_env-CSharp.ipynb,g3pt1005,markdown,fr,278ed2bf895a9d83,"### Lecture du résultat
+MyIA.AI.Notebooks/GenAI/PostTraining/PT-10-gae_from_scratch_toy_env-CSharp.ipynb,g3pt1005,markdown,fr,d69e9b46d50e0299,"### Lecture du résultat
 
-Deux constats en sortie : les trajectoires de λ=0 et λ=0,95 sont strictement identiques (attendu en une étape, où GAE se réduit à TD(0)), et la variation L1 des poids du critic est non nulle — la value head a bien bougé pendant l'entraînement. La récompense finit à 0,812, sous les 0,875 de REINFORCE sur cette graine.",,,,,,,,278ed2bf895a9d83,,,,,,,,,,,,,,,
+Deux constats en sortie : les trajectoires de λ=0 et λ=0,95 sont strictement identiques (attendu en une étape, où GAE se réduit à TD(0)), et la variation L1 des poids du critic est non nulle — la value head a bien bougé pendant l'entraînement. La récompense finit à 0,812, sous les 0,883 de REINFORCE sur cette graine.",,,,,,,,d69e9b46d50e0299,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT-10-gae_from_scratch_toy_env-CSharp.ipynb,77ea327c,markdown,fr,b0c283b61cf91ad0,"## 5. Comparaison multi-seed : REINFORCE vs GAE-TD0 vs GAE-0.95
 
 Un seul seed n'est pas statistiquement significatif. On entraîne les 3 méthodes sur **5 seeds** (0, 7, 42, 99, 123) et on compare la distribution du **reward final** (epoch 99) et de la **trajectoire** (epochs 0-99).",,,,,,,,b0c283b61cf91ad0,,,,,,,,,,,,,,,
@@ -11750,9 +11750,9 @@ double erreurStandard = Dispersion(deltas) / Math.Sqrt(graines.Length - 1);
 string statistique = erreurStandard > 0 ? $""{deltas.Average() / erreurStandard:F3}"" : ""écarts constants"";
 Console.WriteLine($""Δ apparié GAE − REINFORCE : {deltas.Average():F3}, t = {statistique}, deltas positifs {deltas.Count(x => x > 0)}/{graines.Length}."");
 Console.WriteLine($""Trajectoires GAE identiques aux deux λ, pour {graines.Length}/{graines.Length} graines."");",,,,,,,,bb428857674c2cca,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT-10-gae_from_scratch_toy_env-CSharp.ipynb,g3pt1006,markdown,fr,96f74dd063df0add,"### Lecture du résultat
+MyIA.AI.Notebooks/GenAI/PostTraining/PT-10-gae_from_scratch_toy_env-CSharp.ipynb,g3pt1006,markdown,fr,6f77bb71c10f75fb,"### Lecture du résultat
 
-Sur les cinq graines, les deux variantes de GAE restent strictement identiques. L'écart apparié GAE − REINFORCE vaut −0,005 (t = −0,115) et n'est positif que pour deux graines sur cinq : sur ce banc et ces graines, le mini-critic n'apporte aucun gain mesurable sur la baseline de lot. La section 7 explique pourquoi en une étape.",,,,,,,,96f74dd063df0add,,,,,,,,,,,,,,,
+Sur les cinq graines, les deux variantes de GAE restent strictement identiques. L'écart apparié GAE − REINFORCE vaut −0,008 (t = −0,185) et n'est positif que pour deux graines sur cinq : sur ce banc et ces graines, le mini-critic n'apporte aucun gain mesurable sur la baseline de lot. La section 7 explique pourquoi en une étape.",,,,,,,,6f77bb71c10f75fb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT-10-gae_from_scratch_toy_env-CSharp.ipynb,d5c75b2a,markdown,fr,39cd8ab26b9542ec,"## 6. Visualisation : trajectoires superposées
 
 Chaque courbe donne la moyenne de cinq trajectoires. La bande est la moyenne plus ou moins un écart-type inter-graines. La superposition des deux courbes GAE est contrôlée à chaque étape, pour toutes les graines.",,,,,,,,39cd8ab26b9542ec,,,,,,,,,,,,,,,
@@ -11816,9 +11816,9 @@ var courbes = methodes.Select((nom, i) =>
     return (nom, couleurs[i], moyennes, ecarts);
 }).ToArray();
 Tracer(""PT-10 — Récompense en une étape"", ""Époque"", courbes);",,,,,,,,79b1289a76d8da88,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT-10-gae_from_scratch_toy_env-CSharp.ipynb,g3pt1007,markdown,fr,83a7ff263678ed56,"### Lecture du résultat
+MyIA.AI.Notebooks/GenAI/PostTraining/PT-10-gae_from_scratch_toy_env-CSharp.ipynb,g3pt1007,markdown,fr,88dccf8419a28f35,"### Lecture du résultat
 
-Le graphique superpose les trois trajectoires moyennes avec leur bande de dispersion inter-graines : les deux courbes GAE y sont confondues (égalité contrôlée à chaque époque pour chaque graine). En fin d'entraînement, les moyennes ne se séparent pas (0,811 pour REINFORCE contre 0,806 pour GAE), et la dispersion de REINFORCE est plus large (écart type 0,092 contre 0,054).",,,,,,,,83a7ff263678ed56,,,,,,,,,,,,,,,
+Le graphique superpose les trois trajectoires moyennes avec leur bande de dispersion inter-graines : les deux courbes GAE y sont confondues (égalité contrôlée à chaque époque pour chaque graine). En fin d'entraînement, les moyennes ne se séparent pas (0,814 pour REINFORCE contre 0,806 pour GAE), et la dispersion de REINFORCE est plus large (écart type 0,096 contre 0,054).",,,,,,,,88dccf8419a28f35,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT-10-gae_from_scratch_toy_env-CSharp.ipynb,8a53e3b4,markdown,fr,df807289e12f1f22,"## 7. Interprétation : pourquoi GAE collapse en 1-step
 
 Le tableau compare cinq trajectoires appariées. La dispersion et l’écart apparié se lisent en sortie. Le nombre de graines est faible pour généraliser à d’autres bancs. Voici la raison algébrique de l’égalité entre les deux λ :
@@ -17121,7 +17121,7 @@ Le papier rapporte ce phénomène en système : sur les tâches *réussies*, l'i
 
 C'est la limite structurelle du vericoding, assumée par le papier et par ce notebook : **la preuve certifie le programme contre la spec — la qualité de la spec reste un jugement humain** (ou un juge LLM, avec ses propres limites).
 ",,,,,,,,490dcef1bace8c08,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT-16-vericoding_formal_verification-Python.ipynb,7f69ec01,markdown,fr,d0dadaa36b9dd096,"## 6. Parallèle avec le gate `proof-integrity` du dépôt
+MyIA.AI.Notebooks/GenAI/PostTraining/PT-16-vericoding_formal_verification-Python.ipynb,7f69ec01,markdown,fr,b903f5e0c6152524,"## 6. Parallèle avec le gate `proof-integrity` du dépôt
 
 Ce dépôt fait tourner en CI un gate d'intégrité de preuves Lean (`LeanVerifier.check_axioms(module, fail_on_sorry=True)`) qui rejette trois classes d'axiomes interdits. Le pipeline de ce notebook est son homologue standalone, transposé à la génération :
 
@@ -17134,7 +17134,7 @@ Ce dépôt fait tourner en CI un gate d'intégrité de preuves Lean (`LeanVerifi
 
 La colonne manquante est la plus importante : **aucun des deux n'attrape la spécification creuse** — c'est la leçon de LC0033, et la raison pour laquelle le dépôt exige des revues humaines sur les énoncés, pas seulement des gates sur les preuves.
 
-**Contre-exemple exécutable dans la série Z3-API** : [Z3-21 — Vérification appliquée : contrat faible vs priorité](../../SymbolicAI/SMT/Z3-API/Z3-21-Verification-Appliquee-Contrat-Faible-Python.ipynb) prolonge ce constat avec un budget à répartir entre demandes plafonnées. Le contrat faible (conservation et plafonds) valide une répartition qui ne sert rien ; le contrat fort (service dans l'ordre de priorité) l'exclut. Le carnet écrit les deux contrats en SMT, cherche avec Z3 un témoin du contrat fort compatible avec le faible, le rejoue sur le code généré et sur un mutant, confronte l'encodage à une énumération exhaustive indépendante et distingue `sat`, `unsat` dans le domaine déclaré et `unknown`.",,,,,,,,d0dadaa36b9dd096,,,,,,,,,,,,,,,
+**Contre-exemple exécutable dans la série Z3-API** : [Z3-21 — Vérification appliquée : contrat faible vs priorité](../../SymbolicAI/SolveursSMT/Z3/Z3-21-Verification-Appliquee-Contrat-Faible-Python.ipynb) prolonge ce constat avec un budget à répartir entre demandes plafonnées. Le contrat faible (conservation et plafonds) valide une répartition qui ne sert rien ; le contrat fort (service dans l'ordre de priorité) l'exclut. Le carnet écrit les deux contrats en SMT, cherche avec Z3 un témoin du contrat fort compatible avec le faible, le rejoue sur le code généré et sur un mutant, confronte l'encodage à une énumération exhaustive indépendante et distingue `sat`, `unsat` dans le domaine déclaré et `unknown`.",,,,,,,,b903f5e0c6152524,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT-16-vericoding_formal_verification-Python.ipynb,e5b7c9d2a4f1,markdown,fr,854d1bfcc576242c,"## 7. Le langage naturel n'aide pas — débat de clôture
 
 L'abstract du papier pose le contraste fondateur : le **vericoding** génère du code depuis une *spécification formelle*, le **vibe coding** depuis une *description en langage naturel*. La section résultats mesure ce que l'information « vibe » apporte réellement : sur les tâches **Verina** (l'une des dix sources du benchmark), les auteurs ont rejoué le protocole en injectant les descriptions informelles dans le prompt, *en plus* de la spécification formelle.

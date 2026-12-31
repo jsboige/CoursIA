@@ -4585,9 +4585,9 @@ Dans ce notebook, nous avons :
 
 **Retour au sommaire** : [Index Sudoku](README.md)
 ",,,,,,,,3d72bc146b3a6fc7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-12-Z3-CSharp.ipynb,89962877,markdown,fr,35ce2dec288ba4b0,"# Sudoku-12 : Résolution avec Z3 SMT Solver (C#)
+MyIA.AI.Notebooks/Sudoku/Sudoku-12-Z3-CSharp.ipynb,89962877,markdown,fr,ead815cd22277cc4,"# Sudoku-12 : Résolution avec Z3 SMT Solver (C#)
 
-**Navigation** : [<< Sudoku-11 Choco C#](Sudoku-11-Choco-CSharp.ipynb) | [Index](README.md) | [Sudoku-13 Symbolic Automata C# >>](Sudoku-13-SymbolicAutomata-CSharp.ipynb)
+**Navigation** : [<< Sudoku-11 Choco C#](Sudoku-11-Choco-CSharp.ipynb) | [Index](README.md) | [Sudoku-12b — Z3.Linq (C#)](Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb) | [Sudoku-13 Symbolic Automata C# >>](Sudoku-13-SymbolicAutomata-CSharp.ipynb)
 
 ## Objectifs d'apprentissage
 
@@ -4622,12 +4622,12 @@ Un SMT solver combine des techniques de résolution SAT (Satisfiability) avec de
 
 ## Configuration de l'environnement
 
-La cellule suivante restaure le package NuGet `Microsoft.Z3`. Sous Linux et sous macOS Apple Silicon, ce package ne contient pas la bibliothèque native de Z3 : la cellule charge alors celle du paquet Python `z3-solver`, par `Z3NativeLoader.cs` de la série [Z3-API](../SymbolicAI/SMT/Z3-API/README.md) (voir l'en-tête du fichier). Pour utiliser la même version de Z3 que le package NuGet : `pip install z3-solver==4.12.2.0`.",,,,,,,,35ce2dec288ba4b0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-12-Z3-CSharp.ipynb,9016b055,code,fr,d8e7047416f39220,"#r ""nuget: Microsoft.Z3""
-#load ""../SymbolicAI/SMT/Z3-API/Z3NativeLoader.cs""
+La cellule suivante restaure le package NuGet `Microsoft.Z3`. Sous Linux et sous macOS Apple Silicon, ce package ne contient pas la bibliothèque native de Z3 : la cellule charge alors celle du paquet Python `z3-solver`, par `Z3NativeLoader.cs` de la série [Z3-API](../SymbolicAI/SolveursSMT/Z3/README.md) (voir l'en-tête du fichier). Pour utiliser la même version de Z3 que le package NuGet : `pip install z3-solver==4.12.2.0`.",,,,,,,,ead815cd22277cc4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Sudoku/Sudoku-12-Z3-CSharp.ipynb,9016b055,code,fr,32b335a5269fa1eb,"#r ""nuget: Microsoft.Z3""
+#load ""../SymbolicAI/SolveursSMT/Z3/Z3NativeLoader.cs""
 
 // Bibliotheque native de Z3 hors Windows et macOS Intel (voir Z3NativeLoader.cs)
-Z3NativeLoader.Register(typeof(Microsoft.Z3.Context).Assembly);",,,,,,,,d8e7047416f39220,,,,,,,,,,,,,,,
+Z3NativeLoader.Register(typeof(Microsoft.Z3.Context).Assembly);",,,,,,,,32b335a5269fa1eb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-12-Z3-CSharp.ipynb,5f811f2c,markdown,fr,1a1aa61f9226af68,"### Lecture du résultat : le package Microsoft.Z3 4.12.2 est restauré
 
 La sortie committée affiche « Installed Packages » avec « Microsoft.Z3, 4.12.2 » : le binding .NET de Z3 est bien restauré depuis NuGet — c'est le seul package listé — et l'appel `Z3NativeLoader.Register(...)` qui suit ne lève aucune erreur, ce qui valide la chaîne de chargement de la bibliothèque native sur cette machine.
@@ -6156,12 +6156,12 @@ Crucialement, RE# est **non-backtracking** et compile vers des automates dont la
 **Caveat honnête** : RE# est **recognition-only**. Il *reconnaît* (valide) ; il ne *génère* aucun témoin. Pour produire une grille, il faudra Z3 (section 6).
 
 > **Note technique (environnement)** : `Resharp` est un **package NuGet standard** (non modifié), mais `#r ""nuget: Resharp""` ne suffit pas sous le kernel `.net-csharp` : le restore aboutit, puis RE# échoue **à l'exécution** avec `FileNotFoundException: FSharp.Core, Version=10.0.0.0` - le kernel ne lie pas le runtime F# via une référence NuGet. On charge donc les DLL **par chemin relatif** vers un dossier `.deploy` **committé dans le dépôt** (`SymbolicAI/SMT/Resharp/.deploy/` : `Resharp.dll`, `Resharp.Runtime.dll` et surtout `FSharp.Core.dll` 10.x, assembly 10.0.0.0). Résultat : reproductible après un simple clone, hors-ligne, sans aucun chemin utilisateur code en dur.",,,,,,,,a34adb49b9424003,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,ad89452f,code,fr,858566a434931089,"// RE# via DLL in-repo (.deploy, portable) : pas de #r ""nuget:"" sous papermill, et plus aucun chemin utilisateur code en dur.
+MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,ad89452f,code,fr,e8b25b48a15fe189,"// RE# via DLL in-repo (.deploy, portable) : pas de #r ""nuget:"" sous papermill, et plus aucun chemin utilisateur code en dur.
 // Resharp + Resharp.Runtime (net8.0) + FSharp.Core 10.x (assembly 10.0.0.0) co-localises dans le dossier .deploy committe ;
 // chemin relatif au notebook, reproductible sur toute machine. Le kernel .net-csharp tourne sous net8.0.
-#r ""../SymbolicAI/SMT/Resharp/.deploy/FSharp.Core.dll""
-#r ""../SymbolicAI/SMT/Resharp/.deploy/Resharp.Runtime.dll""
-#r ""../SymbolicAI/SMT/Resharp/.deploy/Resharp.dll""
+#r ""../SymbolicAI/SolveursSMT/Resharp/.deploy/FSharp.Core.dll""
+#r ""../SymbolicAI/SolveursSMT/Resharp/.deploy/Resharp.Runtime.dll""
+#r ""../SymbolicAI/SolveursSMT/Resharp/.deploy/Resharp.dll""
 using System.Diagnostics;
 
 // Smoke test : l'INTERSECTION & est first-class dans UNE chaîne. C'est l'operateur
@@ -6180,7 +6180,7 @@ Console.WriteLine();
 Console.WriteLine(""RE# supporte aussi le complement ~ et le wildcard _ (first-class, documentes"");
 Console.WriteLine(""par le moteur). Nous nous appuyons ici sur l'INTERSECTION &: c'est elle qui"");
 Console.WriteLine(""encode de maniere robuste la contrainte de ligne Sudoku ci-dessous."");
-",,,,,,,,858566a434931089,,,,,,,,,,,,,,,
+",,,,,,,,e8b25b48a15fe189,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,8ab75967,markdown,fr,7bfd149e9a881342,"### Interprétation : RE# valide, ne résout pas
 
 RE# rend l'**intersection** (`&`) et le **complément** (`~`) first-class dans une chaîne unique, compilée en temps linéaire. C'est précisément le barreau intermédiaire qui manquait en 2020 : fini le spaghetti builder `MkAnd(MkLike(...))`, fini l'explosion DFA.
@@ -6247,7 +6247,7 @@ var exoRe = new Resharp.Regex(ligneAvec5Avant7);
 Console.WriteLine(""Exercice a completer : 5 doit apparaitre avant 7."");
 Console.WriteLine($""  '123456789' (5 avant 7) -> valide attendu, obtenu : {(exoRe.Matches(""123456789"").Length > 0 ? ""valide"" : ""rejet"")}"");
 Console.WriteLine($""  '987654321' (7 avant 5) -> rejet attendu,  obtenu : {(exoRe.Matches(""987654321"").Length > 0 ? ""valide"" : ""rejet"")}"");",,,,,,,,ea4991b463a9b6a5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,veanes-sud-m2lstr,markdown,fr,3b7347598fa7cafe,"## Annexe A — Les théories derrière le `&` : M2L-str et décomposition monadique
+MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,veanes-sud-m2lstr,markdown,fr,ecb5c382df738227,"## Annexe A — Les théories derrière le `&` : M2L-str et décomposition monadique
 
 L'exercice 1 (section 5) exprime "" 5 avant 7 "" comme une **intersection de regex** (`& .*5.*7.*`). Mais cette même contrainte admet une **troisième** écriture - ni regex, ni système d'inégalités : une **formule de logique monadique du second ordre sur les chaînes** (M2L-str). "" Il existe une position du 5 strictement avant une position du 7 "" s'écrit littéralement
 
@@ -6263,18 +6263,18 @@ L'intérêt de ce registre : un **compilateur de logique** (D'Antoni & Veanes, P
 | **Logique M2L-str** (Veanes & D'Antoni) | `exists x,y. x<y && P_5(x) && P_7(y)` | le compilateur logique vers SFA |
 | **Contraintes** (Z3, section 6) | `Distinct` + appartenances | le solveur SMT |
 
-> **Le même `&`, vu d'en haut.** Les trois registres partagent l'**algèbre de Boole** des langages réguliers (cf notebook [10](../SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb), section 3). La conjonction logique `&&` de M2L-str, l'intersection `&` de RE# et le `re.inter` SMT-LIB sont **la même opération** dans trois notations. Mais la *forme* sous laquelle on émet cette conjonction décide si Z3 atterrit le 9x9 (section 6b) - une question que la théorie de Veanes nomme **décomposition monadique**, et que l'ordre `x < y` de cet exercice illustre justement par la négative (cf section 6b).",,,,,,,,3b7347598fa7cafe,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,edd4a220,markdown,fr,d9416ce62dbeddaa,"## 6. Le résolveur - Z3 produit le témoin
+> **Le même `&`, vu d'en haut.** Les trois registres partagent l'**algèbre de Boole** des langages réguliers (cf notebook [10](../SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb), section 3). La conjonction logique `&&` de M2L-str, l'intersection `&` de RE# et le `re.inter` SMT-LIB sont **la même opération** dans trois notations. Mais la *forme* sous laquelle on émet cette conjonction décide si Z3 atterrit le 9x9 (section 6b) - une question que la théorie de Veanes nomme **décomposition monadique**, et que l'ordre `x < y` de cet exercice illustre justement par la négative (cf section 6b).",,,,,,,,ecb5c382df738227,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,edd4a220,markdown,fr,117577bb72e7d8cf,"## 6. Le résolveur - Z3 produit le témoin
 
 RE# sait *vérifier* ; il ne sait pas *produire*. Pour résoudre un puzzle Sudoku, il faut un **résolveur**. C'est le rôle de Z3, et c'est le barreau 2 de 2020 - mais cette fois **sans le cap de 21 caractères**, parce qu'on appelle Z3 **directement** (sans passer par le chemin SFAz3 de AutomataDotNet qui était muré).
 
 L'idée : encoder les contraintes `Ligne & Colonne & Bloc` non plus comme un regex symbolique, mais comme des **assertions SMT** sur 81 variables entières, puis demander à Z3 un **modèle = la grille solution**.
 
-> **Note technique** : comme pour RE#, on charge Z3 via référence DLL à **chemin relatif** + un `NativeLibrary.SetDllImportResolver` pour la librairie native (le `#r ""nuget:""` se bloquerait sous papermill) : `libz3.dll` du `.deploy` sous Windows, ailleurs celle du paquet Python `z3-solver`, chargée par [`Z3NativeLoader.cs`](../SymbolicAI/SMT/Z3-API/Z3NativeLoader.cs) (`pip install z3-solver==4.12.2.0` donne la même version de Z3 que le `.deploy`). Les binaires Z3 et le fork Automata (section 6b) vivent dans le `.deploy` de leurs **submodules** respectifs (`SymbolicAI/SMT/Z3.Linq` et `.../Automata`, série Z3) - à initialiser via `git submodule update --init`. Plus aucun chemin utilisateur code en dur.",,,,,,,,d9416ce62dbeddaa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,5a7a038b,code,fr,3fbe7f4594cca178,"// Z3 chargee par chemin RELATIF au depot (.deploy) + resolver natif (libz3.dll), pas de #r ""nuget:"" sous papermill.
+> **Note technique** : comme pour RE#, on charge Z3 via référence DLL à **chemin relatif** + un `NativeLibrary.SetDllImportResolver` pour la librairie native (le `#r ""nuget:""` se bloquerait sous papermill) : `libz3.dll` du `.deploy` sous Windows, ailleurs celle du paquet Python `z3-solver`, chargée par [`Z3NativeLoader.cs`](../SymbolicAI/SolveursSMT/Z3/Z3NativeLoader.cs) (`pip install z3-solver==4.12.2.0` donne la même version de Z3 que le `.deploy`). Les binaires Z3 et le fork Automata (section 6b) vivent dans le `.deploy` de leurs **submodules** respectifs (`SymbolicAI/SMT/Z3.Linq` et `.../Automata`, série Z3) - à initialiser via `git submodule update --init`. Plus aucun chemin utilisateur code en dur.",,,,,,,,117577bb72e7d8cf,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,5a7a038b,code,fr,409eb6e65f521f33,"// Z3 chargee par chemin RELATIF au depot (.deploy) + resolver natif (libz3.dll), pas de #r ""nuget:"" sous papermill.
 // Plus aucun chemin utilisateur code en dur. Les binaires Z3 proviennent du .deploy du submodule Z3.Linq (serie Z3).
-#r ""../SymbolicAI/SMT/Z3.Linq/.deploy/Microsoft.Z3.dll""
-#load ""../SymbolicAI/SMT/Z3-API/Z3NativeLoader.cs""
+#r ""../SymbolicAI/SolveursSMT/Z3.Linq/.deploy/Microsoft.Z3.dll""
+#load ""../SymbolicAI/SolveursSMT/Z3/Z3NativeLoader.cs""
 using Microsoft.Z3;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -6287,8 +6287,8 @@ NativeLibrary.SetDllImportResolver(typeof(Context).Assembly, (name, assembly, pa
         string asmDir = Path.GetDirectoryName(typeof(Context).Assembly.Location);
         string[] cands = {
             Path.Combine(asmDir ?? ""."", ""libz3.dll""),
-            Path.GetFullPath(""../SymbolicAI/SMT/Z3.Linq/.deploy/libz3.dll""),
-            ""../SymbolicAI/SMT/Z3.Linq/.deploy/libz3.dll""
+            Path.GetFullPath(""../SymbolicAI/SolveursSMT/Z3.Linq/.deploy/libz3.dll""),
+            ""../SymbolicAI/SolveursSMT/Z3.Linq/.deploy/libz3.dll""
         };
         foreach (var c in cands) if (File.Exists(c) && NativeLibrary.TryLoad(c, out IntPtr h)) return h;
     }
@@ -6298,7 +6298,7 @@ else
     Z3NativeLoader.Register(typeof(Context).Assembly);
 var ctx = new Context();
 Console.WriteLine($""Z3 charge (native libz3 resolue, .deploy submodule Z3.Linq). Version {Microsoft.Z3.Version.FullVersion}."");
-",,,,,,,,3fbe7f4594cca178,,,,,,,,,,,,,,,
+",,,,,,,,409eb6e65f521f33,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,53fcffb0,code,fr,f7c91da663b934e3,"using Microsoft.Z3;
 using System.Text;
 
@@ -6394,7 +6394,7 @@ MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,a3872431,markdo
 Z3 a **produit** la grille solution - le *témoin* - en quelques dizaines de millisecondes. C'est le barreau 2 de 2020, mais **sans le cap de 21 caractères** : on appelle Z3 directement, pas via le chemin SFAz3 qui était tronqué. C'est ce résolveur qui entre dans le benchmark Sudoku multi-paradigmes (aux côtés d'Infer.NET, du PSO, du réseau de neurones) : il **résout réellement** le dataset.
 
 C'est aussi le ""cop-out"" de l'ancienne version de ce notebook qu'on tue ici : non, ""utiliser Z3 directement"" n'est pas une dégression honteuse par rapport aux automates - c'est le **complément indispensable** du vérificateur RE#. *Solving* (Z3) et *matching* (RE#) sont les deux faces de la série.",,,,,,,,5dce5514462485be,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,a6b00001,markdown,fr,fc5e008a68c228e6,"## 6b. Les deux murs tombent - et la dernière marche, c'est la forme d'émission
+MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,a6b00001,markdown,fr,cf1de5f53f17c0e5,"## 6b. Les deux murs tombent - et la dernière marche, c'est la forme d'émission
 
 Le barreau 2 (2020) butait sur **deux murs**, tous deux liés à la matérialisation d'un automate : l'explosion du produit de DFA (mur 1) ET le cap du témoin à ~21 caractères (mur 2, [issue #6](https://github.com/AutomataDotNet/Automata/issues/6)). Le **fork Automata** (modernisation net8.0, MyIntelligenceAgency) change de moteur : son `RegexToSMTConverter` compile la syntaxe de surface `&` / `~` vers la **théorie des chaînes SMT-LIB 2.6** (`re.inter`, `re.comp`, `re.range`, `re.loop`, `str.to_re`) - le dialecte que Z3 consomme **directement**.
 
@@ -6404,20 +6404,20 @@ Restait une dernière marche, le 9x9. Et là, ce n'est ni le substrat ni le mote
 
 | Échelle | Forme d'émission du tous-distincts | Témoin via la théorie des chaînes Z3 |
 |---------|-----------------------------------|--------------------------------------|
-| **`A & ~B` général** (mot de passe, entrée de test) | `re.inter` / `re.comp` | **rapide** (~100 ms, cf [notebook 10](../SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb)) |
+| **`A & ~B` général** (mot de passe, entrée de test) | `re.inter` / `re.comp` | **rapide** (~100 ms, cf [notebook 10](../SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb)) |
 | **Grille 4x4** (Shidoku) | appartenance **fondue** en `re.inter` | **atterrit** (~1,7 s, cellule plus bas) |
-| **1 ligne 9x9** (9 cases) | appartenance **fondue** en `re.inter` (10-way) | **atterrit** mais lent (~12,5 s) |
+| **Ligne unique 9x9** (9 cases) | appartenance **fondue** en `re.inter` (10-way) | **atterrit** (mesuré en cellule 22) |
 | **Grille 9x9** | appartenance **fondue** en `re.inter` (27 groupes qui se chevauchent) | **`unknown`** (au-delà d'une minute - le produit d'automates sature) |
 | **Grille 9x9** | appartenance **éclatée** : chaque `.*d.*` en `str.contains` natif | **atterrit** (~53 s en .NET, ~12 s z3-py - section 6c) |
 | **Grille 9x9** | inégalités 2 à 2 (= `Distinct` développé) | **atterrit** (~0,8 s, cellule suivante) |
 
-La grille 9x9 n'est bloquée ni par un mur d'automate, ni par le substrat chaîne, ni même par l'appartenance régulière : elle l'est seulement quand on **fond** les 27 intersections k-way en un produit `re.inter` que Z3 doit matérialiser au solve. **Éclate** ce même `&` d'appartenances en la primitive native `str.contains` (un par chiffre - section 6c) et la grille atterrit, sans une seule inégalité. Les inégalités 2 à 2 (ci-dessous) atterrissent plus vite encore, mais elles **quittent** le regex ; la forme la plus pure - le regex qui se suffit à lui-même - est `str.contains`. Le critère décisif n'est donc pas ""appartenance vs inégalité"" ni ""1D vs 2D"" : c'est **produit d'automates fondu vs primitive native éclatée**.",,,,,,,,fc5e008a68c228e6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,a6b00002,code,fr,fd32e146671a8801,"// Le fork Automata compile la MEME intersection 10-way que RE# vérifie (section 5) vers la
+La grille 9x9 n'est bloquée ni par un mur d'automate, ni par le substrat chaîne, ni même par l'appartenance régulière : elle l'est seulement quand on **fond** les 27 intersections k-way en un produit `re.inter` que Z3 doit matérialiser au solve. **Éclate** ce même `&` d'appartenances en la primitive native `str.contains` (un par chiffre - section 6c) et la grille atterrit, sans une seule inégalité. Les inégalités 2 à 2 (ci-dessous) atterrissent plus vite encore, mais elles **quittent** le regex ; la forme la plus pure - le regex qui se suffit à lui-même - est `str.contains`. Le critère décisif n'est donc pas ""appartenance vs inégalité"" ni ""1D vs 2D"" : c'est **produit d'automates fondu vs primitive native éclatée**.",,,,,,,,cf1de5f53f17c0e5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,a6b00002,code,fr,dd73ab2a4fc286ff,"// Le fork Automata compile la MEME intersection 10-way que RE# vérifie (section 5) vers la
 // THEORIE DES CHAINES de Z3 (re.inter / re.comp / re.range), PAS vers un produit d'automates.
 // On boucle la chaîne SMT -> Z3 -> témoin, puis on CROISE les moteurs : le témoin doit être
 // VALIDE par le verificateur RE# `ligneValide` (section 5).
-#r ""../SymbolicAI/SMT/Automata/.deploy/System.CodeDom.dll""
-#r ""../SymbolicAI/SMT/Automata/.deploy/Microsoft.Automata.dll""
+#r ""../SymbolicAI/SolveursSMT/Automata/.deploy/System.CodeDom.dll""
+#r ""../SymbolicAI/SolveursSMT/Automata/.deploy/Microsoft.Automata.dll""
 using System;
 using System.Linq;
 using System.Diagnostics;
@@ -6460,8 +6460,9 @@ Console.WriteLine($""  temps generation temoin : {sw.Elapsed.TotalMilliseconds:F
 Console.WriteLine();
 Console.WriteLine(""Mur 2 (cap ~21 char) : disparu - temoin complet de 9 caracteres."");
 Console.WriteLine(""Mur 1 (explosion DFA) : non rencontre - aucun produit d'automates n'est construit."");
-Console.WriteLine(""Cout dans le solveur de chaines : ~10 s sur cette intersection 10-way (1D),"");
-Console.WriteLine(""vs ~100 ms pour un 'A & ~B' general (NB06). Et une GRILLE entiere (2D) ? -> cellule suivante."");",,,,,,,,fd32e146671a8801,,,,,,,,,,,,,,,
+Console.WriteLine($""Cout dans le solveur de chaines : {sw.Elapsed.TotalMilliseconds:F0} ms sur cette intersection 10-way (1D),"");
+Console.WriteLine(""vs ~100 ms pour un 'A & ~B' general (NB06). Et une GRILLE entiere (2D) ? -> cellule suivante."");
+",,,,,,,,dd73ab2a4fc286ff,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,a6b00005,markdown,fr,fb2caec2e060f750,"### La boucle est bouclée : notre regex résout une grille COMPLETE (4x4)
 
 Une ligne, c'est 1D. Une **grille** est 2D : chaque case appartient simultanément à une ligne, une colonne ET un bloc. Donnons à Z3 les 16 cases d'un **Shidoku** (Sudoku 4x4) comme 16 chaînes d'un caractère, et imposons que **chaque ligne, chaque colonne et chaque bloc** satisfasse *la même* intersection - **notre regex** `^[1-4]{4}$ & .*1.* & .*2.* & .*3.* & .*4.*`. Aucun produit d'automates, aucun cap de témoin : le fork compile notre regex en théorie des chaînes, et Z3 **produit la grille entière**.
@@ -6519,14 +6520,14 @@ if (st4 == Status.SATISFIABLE) {
 } else {
     Console.WriteLine($""Statut inattendu : {st4}"");
 }",,,,,,,,43f995e9c1316c1b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,a6b00003,code,fr,5ad2d6518736b42c,"int groupes = 9 + 9 + 9;                        // 27
+MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,a6b00003,code,fr,6d1daecf3747e660,"int groupes = 9 + 9 + 9;                        // 27
 int sousContraintesParGroupe = 1 + 9;           // 1 longueur + 9 presences de chiffre
 int total = groupes * sousContraintesParGroupe; // 270
 
 Console.WriteLine($""Grille 9x9 (encodage APPARTENANCE) = {groupes} groupes x {sousContraintesParGroupe} = {total} sous-contraintes."");
 Console.WriteLine();
 Console.WriteLine(""Le 4x4 ATTERRIT par NOTRE regex (appartenance a l'intersection). Et le 9x9 par la meme voie ?"");
-Console.WriteLine(""  - une SEULE ligne (intersection 10-way) demande deja ~10 s (mesure plus haut) ;"");
+Console.WriteLine($""  - une SEULE ligne (intersection 10-way) demande deja {sw.Elapsed.TotalMilliseconds:F0} ms (stopwatch ouvert en cellule 22) ;"");
 Console.WriteLine(""  - lignes/colonnes/blocs se CHEVAUCHENT (chaque case appartient a 3 groupes) :"");
 Console.WriteLine(""    a 81 cases, le tous-distincts en APPARTENANCE regex sature -> Z3 'unknown' (> 60 s, section 8)."");
 Console.WriteLine();
@@ -6534,7 +6535,7 @@ Console.WriteLine(""ATTENTION au diagnostic : ce n'est PAS le substrat chaine qu
 Console.WriteLine(""C'est l'ENCODAGE du tous-distincts en appartenance reguliere qui ne passe pas l'echelle."");
 Console.WriteLine(""On garde les memes 81 chaines d'un caractere, et on ecrit le tous-distincts EN INEGALITES 2 A 2"");
 Console.WriteLine(""  -> la grille 9x9 COMPLETE atterrit en theorie des chaines (cellule suivante)."");
-Console.WriteLine(""En production : Distinct sur 81 entiers (section 6, ~47 ms) - meme idee, sucre syntaxique du 2 a 2."");",,,,,,,,5ad2d6518736b42c,,,,,,,,,,,,,,,
+Console.WriteLine(""En production : Distinct sur 81 entiers (section 6, ~47 ms) - meme idee, sucre syntaxique du 2 a 2."");",,,,,,,,6d1daecf3747e660,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,a6b00007md,markdown,fr,d65dd66260549abc,"### Une autre voie qui atterrit : le tous-distincts en inégalités 2 à 2 (plus rapide, mais hors regex)
 
 La section 6c a fait atterrir le 9x9 **dans le regex** (appartenance pure, `str.contains`). Il existe une **autre** forme d'émission qui atterrit, plus rapide encore - mais qui, elle, **quitte** l'appartenance régulière : écrire le tous-distincts en **inégalités 2 à 2**.
@@ -6630,7 +6631,7 @@ if (st9 == Status.SATISFIABLE) {
 } else {
     Console.WriteLine($""Statut inattendu : {st9}"");
 }",,,,,,,,7a6d6dc41bd449f5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,a6b00004,markdown,fr,a2ff4a768df53069,"### Interprétation : les deux murs tombent, et la forme d'émission franchit le 9x9
+MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,a6b00004,markdown,fr,221f9694919d0426,"### Interprétation : les deux murs tombent, et la forme d'émission franchit le 9x9
 
 La chaîne moderne **débride le témoin** : une ligne Sudoku (intersection 10-way) produit désormais un témoin réel, **valide par RE#** (validation croisée inter-moteurs ci-dessus) - chose impossible en 2020 sous le cap des 21 caractères. Et aucun produit d'automates n'est construit, donc le ""trop d'états"" de 2020 ne se produit pas. Les deux murs sont derrière nous.
 
@@ -6644,8 +6645,8 @@ Reste la dernière marche, le 9x9, et c'est la **forme d'émission** du même `&
 | chaînes Z3, tous-distincts en **inégalités 2 à 2** | (oui) | **grille complète** | **atterrit (~0,8 s)** |
 | Z3 `Distinct` (entiers) | - | grille complète | **~38 ms (production)** |
 
-> **Murs tombés, forme d'émission décisive.** Le payoff *général* de la génération de témoin `A & ~B` est démontré dans le notebook **[10 - Générer un témoin depuis A & ~B](../SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb)** de la série Z3. Le Sudoku, lui, montre la leçon la plus fine : ce n'est ni le moteur ni le substrat, ni même ""appartenance vs inégalité"" qui décide, mais la **forme d'émission** du même `&` d'appartenances - *fondu* en `re.inter` (sature au 9x9) vs *éclaté* en `str.contains` natif (atterrit). Le regex *n'est pas* le mauvais outil : bien émis, il atterrit la grille 9x9 complète, sans une seule inégalité.",,,,,,,,a2ff4a768df53069,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,veanes-sud-monadic,markdown,fr,1e90bc5d96a087d3,"### La théorie derrière la "" forme d'émission "" : la décomposition monadique (Veanes, CAV'14)
+> **Murs tombés, forme d'émission décisive.** Le payoff *général* de la génération de témoin `A & ~B` est démontré dans le notebook **[10 - Générer un témoin depuis A & ~B](../SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb)** de la série Z3. Le Sudoku, lui, montre la leçon la plus fine : ce n'est ni le moteur ni le substrat, ni même ""appartenance vs inégalité"" qui décide, mais la **forme d'émission** du même `&` d'appartenances - *fondu* en `re.inter` (sature au 9x9) vs *éclaté* en `str.contains` natif (atterrit). Le regex *n'est pas* le mauvais outil : bien émis, il atterrit la grille 9x9 complète, sans une seule inégalité.",,,,,,,,221f9694919d0426,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,veanes-sud-monadic,markdown,fr,d555eb0aa02d7052,"### La théorie derrière la "" forme d'émission "" : la décomposition monadique (Veanes, CAV'14)
 
 Le tableau de la section 6b est un constat **empirique** : fondue en `re.inter`, l'appartenance sature ; éclatée en `str.contains`, elle atterrit. Cette observation porte un **nom** et possède une **théorie** chez Veanes : la **décomposition monadique** (*Monadic Décomposition*, M. Veanes, N. Bjorner, L. Nachmanson, S. Bereg, CAV 2014).
 
@@ -7110,7 +7111,7 @@ Toutes les voies, mesurées (kernel `.net-csharp` pour les lignes C#/.NET ; z3-p
 4. **La voie symbolique atterrit - le 9x9 inclus - à condition de la bonne forme d'émission.** Ce n'est pas ""les voies élégantes explosent toujours"" : c'est plus fin. P2 (DFA -> SMT) explose en états (mur 1, section 6b) ; P3 (appartenance **fondue** en `re.inter`) ne termine pas (`unknown`) ; mais la **même** appartenance **éclatée** en `str.contains` (P3'', le regex qui se suffit) **atterrit la grille 9x9 complète**, et les inégalités 2 à 2 (P3') aussi - `Distinct` sur 81 entiers, qui n'en est que le sucre, est un résolveur de production encore plus rapide. Le critère décisif n'est ni le moteur ni le substrat (chaîne vs entier), c'est **la forme d'émission de l'intersection** : produit d'automates fondu (sature) vs primitive native éclatée (atterrit).
 
 > **Synthèse du banc.** Reconnaître (RE#) est linéaire et portable ; résoudre par appartenance **fondue** sature à l'échelle ; mais la **même** appartenance **éclatée** en `str.contains` - en restant un regex, 0 inégalité - **atterrit** le 9x9 ; les inégalités (chaînes P3' ou entiers `Distinct`), et même un simple backtracking C#, atterrissent plus vite encore. La leçon transversale : choisir la **bonne forme d'émission**, pas le substrat le plus spectaculaire. Le DLX serait l'optimum ([Sudoku-02](Sudoku-02-DancingLinks-CSharp.ipynb)), mais on ne cherchait pas l'optimum : on cherchait à comprendre *pourquoi* chaque voie réussit ou échoue. Voir les sections 6 et 6b (Z3 et le fork Automata) et 4-5 (RE# reconnaissance).",,,,,,,,b9c9abf1f7bd58c6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,bench00cons,markdown,fr,e8c664dfbad943b2,"### Tableau consolidant - le regex n'est PAS le mauvais outil
+MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,bench00cons,markdown,fr,80c65f2a30e85d67,"### Tableau consolidant - le regex n'est PAS le mauvais outil
 
 En croisant **forme d'émission** et **moteur**, le verdict est net : la voie symbolique *atterrit* réellement une grille de Sudoku - 4x4 **et** 9x9. Ce qui décide la réussite n'est ni le moteur, ni le substrat (chaîne vs entier), mais (a) la **forme d'émission** du tous-distincts et (b) la **portabilité du dialecte**.
 
@@ -7128,7 +7129,7 @@ En croisant **forme d'émission** et **moteur**, le verdict est net : la voie sy
 
 > Une matrice plus large (40+ moteurs : .NET, PCRE2, Perl, Python, Boost, RE2, std::regex, ICU, Rust, Java...) se compare commodément avec l'outil **[RegExpress](https://github.com/Viorel/RegExpress)** (Viorel, v3.26) - utile pour *voir* la variété de comportements `(?R)` / lookbehind / backref d'un coup d'oeil. C'est une GUI Windows (WPF), non scriptable en headless : les lignes ci-dessus, elles, sont **mesurées** (in-notebook pour .NET/Z3/RE# ; `pcre2grep`/`perl`/Python reproductibles hors notebook). RegExpress est cité comme **référence**, pas reproduit ici.
 
-> **Note sur les durées (mandat #9377/#9434)** : les **durées wall-clock** de cette table sont **machine-dépendantes** par construction (compile Z3 + solver + charge CPU runner) et **drainées**. Les **verdictis SAT/timeout/faux-neg/récursion/rejet/reconnaissance** sont **reproductibles d'une exécution à l'autre** et conservés. Les **mesures exactes** restent **visibles** dans les cellules de mesure amont (section 6b et 6c, ainsi que le notebook parent **[10 - Générer un témoin depuis A & ~B](../SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb)** qui donne les ~100 ms pour le cas général). La **tendance qualitative** (atlas SAT vs unknown vs timeout vs rejet compile) est l'argument pédagogique : la décision qualitative **résolu / non résolu** discrimine la grille 9x9 entière, et se lit indépendamment des durées.
+> **Note sur les durées (mandat #9377/#9434)** : les **durées wall-clock** de cette table sont **machine-dépendantes** par construction (compile Z3 + solver + charge CPU runner) et **drainées**. Les **verdictis SAT/timeout/faux-neg/récursion/rejet/reconnaissance** sont **reproductibles d'une exécution à l'autre** et conservés. Les **mesures exactes** restent **visibles** dans les cellules de mesure amont (section 6b et 6c, ainsi que le notebook parent **[10 - Générer un témoin depuis A & ~B](../SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb)** qui donne les ~100 ms pour le cas général). La **tendance qualitative** (atlas SAT vs unknown vs timeout vs rejet compile) est l'argument pédagogique : la décision qualitative **résolu / non résolu** discrimine la grille 9x9 entière, et se lit indépendamment des durées.
 
 **Verdict.** Le regex **atterrit** : grille 4x4 complète depuis notre intersection `&`, **et grille 9x9 complète** dès qu'on éclate le tous-distincts en `str.contains` natif (0 inégalité, le regex se suffit). ""Le mauvais outil"" était un diagnostic trop court : le bon outil suit la **forme d'émission** (produit d'automates fondu vs primitive native) et le **dialecte** (la récursion PCRE n'est pas .NET).
 
@@ -7141,8 +7142,8 @@ L'intuition de l'auteur (""la réécriture du parser était sans doute au progra
 - **dZ3** (""Symbolic Boolean Derivatives..."", PLDI 2021) : pousse les dérivées au cas **booléen** - résoudre directement `A & ~B & ...` dans Z3, soit exactement `Ligne & Colonne & Bloc`. C'est la brique qui *résout* sans matérialiser d'automate.
 - **RE#** (POPL 2025) : ramène `&` / `~` en **citoyens de première classe** d'un matcher à dérivées, en temps linéaire - mais toujours *reconnaissance*, sans témoin.
 
-Mon avis : la capacité que visait le projet (de l'intersection `&`/`~` *vers une grille résolue*) n'a jamais été celle de SRM/RE# (reconnaissance), mais celle de la voie Z3 - d'abord SFAz3 (capée), puis la théorie des chaînes à la dZ3 (non capée, sans produit). La ""réécriture du parser"" qui débloque le 9x9, c'est précisément ce glissement : **regex -> SFA** devient **regex -> contraintes SMT sur les chaînes** - et, dernière marche, émettre chaque appartenance `.*d.*` comme la primitive native `str.contains` plutôt que de la fondre en `re.inter`. Le fork `Automata` (Epic #2979) câble enfin cette voie : `&`/`~` en surface BREX, `RegexToSMTConverter` vers SMT-LIB 2.6, et le cap #6 levé. Bon repo, bonne idée, bon moment - il manquait la plomberie, désormais posée.",,,,,,,,e8c664dfbad943b2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,855aa43e,markdown,fr,70588839a7542eb7,"## Synthèse - reconnaître != résoudre, et la forme d'émission décide
+Mon avis : la capacité que visait le projet (de l'intersection `&`/`~` *vers une grille résolue*) n'a jamais été celle de SRM/RE# (reconnaissance), mais celle de la voie Z3 - d'abord SFAz3 (capée), puis la théorie des chaînes à la dZ3 (non capée, sans produit). La ""réécriture du parser"" qui débloque le 9x9, c'est précisément ce glissement : **regex -> SFA** devient **regex -> contraintes SMT sur les chaînes** - et, dernière marche, émettre chaque appartenance `.*d.*` comme la primitive native `str.contains` plutôt que de la fondre en `re.inter`. Le fork `Automata` (Epic #2979) câble enfin cette voie : `&`/`~` en surface BREX, `RegexToSMTConverter` vers SMT-LIB 2.6, et le cap #6 levé. Bon repo, bonne idée, bon moment - il manquait la plomberie, désormais posée.",,,,,,,,80c65f2a30e85d67,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,855aa43e,markdown,fr,1cd824b2ca761497,"## Synthèse - reconnaître != résoudre, et la forme d'émission décide
 
 Les deux murs de 2020 étaient des murs **de l'automate** ; ils tombent ensemble dès qu'on change de moteur. Restait le 9x9, et c'est la **forme d'émission** de l'intersection qui le franchit : le regex, bien émis, **atterrit réellement** la grille - sans une seule inégalité.
 
@@ -7158,13 +7159,13 @@ Les deux murs de 2020 étaient des murs **de l'automate** ; ils tombent ensemble
 
 **Leçon** : décrire une contrainte par intersection régulière (`Ligne & Colonne & Bloc`) est une représentation élégante qui **atterrit** la grille - 4x4 complète, **et 9x9 complète** sans quitter l'appartenance régulière. Ce qui décide la réussite n'est ni le moteur (DFA vs dérivées vs SMT) ni le substrat (chaîne vs entier), mais la **forme d'émission du tous-distincts** : *fondu* en un produit d'automates (`re.inter`/`str.in_re`), il sature à l'échelle des 27 groupes qui se chevauchent ; *éclaté* en la primitive native `str.contains` (= `.*d.*` par chiffre), il atterrit - et les inégalités 2 à 2 (dont `Distinct` est le sucre) plus vite encore, mais hors du regex. RE# en est le vérificateur linéaire, pas le solveur ; l'ironie (RE# valide plus vite qu'il ne produit) est le pont entre cette série Sudoku et la série Z3 (Epic #1206).
 
-La **chaîne moderne** (section 6b, et notebook [10](../SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb) de la série Z3) fait tomber **les deux murs** de 2020 : `&`/`~` compile vers la théorie des chaînes de Z3, qui ne cape aucun témoin et ne construit aucun produit d'automates. Le revers n'est donc pas ""Z3 string-theory ne sait pas faire le Sudoku"" - il le fait, le 9x9 inclus (cf section 6c) - mais ""il faut émettre l'appartenance dans la bonne forme : `str.contains` natif, pas `re.inter` fondu"".
+La **chaîne moderne** (section 6b, et notebook [10](../SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb) de la série Z3) fait tomber **les deux murs** de 2020 : `&`/`~` compile vers la théorie des chaînes de Z3, qui ne cape aucun témoin et ne construit aucun produit d'automates. Le revers n'est donc pas ""Z3 string-theory ne sait pas faire le Sudoku"" - il le fait, le 9x9 inclus (cf section 6c) - mais ""il faut émettre l'appartenance dans la bonne forme : `str.contains` natif, pas `re.inter` fondu"".
 
 Le **banc d'essai** (section 8 ci-dessus) confirme empiriquement chaque case de ce tableau : le regex déroulé s'effondre (timeout, faux négatif), la voie chaînes-en-appartenance-fondue fait `unknown`, la **même** appartenance éclatée en `str.contains` (P3'') et les inégalités (P3') et `Distinct` atterrissent, et le backtracking C# naïf est le vainqueur discret. Le DLX, lui, est l'optimum dédié : cf [Sudoku-02-DancingLinks](Sudoku-02-DancingLinks-CSharp.ipynb).
 
 > **Footnote d'homonymie** : **Damian** Conway (luminaire des regex Perl, dont relève le folklore du barreau 1) n'est pas **John** Conway (le Game of Life, hero de notre série Lean #2162). Les deux Conway se croisent dans ce notebook.
 
-Les tableaux consolidés du banc d'essai complet sont en **annexe B** ; les cadres théoriques qui expliquent *pourquoi* la forme d'émission décide (M2L-str, décomposition monadique de Veanes) en **annexe A**.",,,,,,,,70588839a7542eb7,,,,,,,,,,,,,,,
+Les tableaux consolidés du banc d'essai complet sont en **annexe B** ; les cadres théoriques qui expliquent *pourquoi* la forme d'émission décide (M2L-str, décomposition monadique de Veanes) en **annexe A**.",,,,,,,,1cd824b2ca761497,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,b71a1c63,markdown,fr,ada5968d6ca4dee0,"## Exercice 3 : classifier recognition vs solving (conceptuel)
 
 **Objectif :**
@@ -7187,7 +7188,7 @@ Console.WriteLine(""(a) Verifier qu'une grille remplie respecte les regles : RE#
 Console.WriteLine(""(b) Resoudre un puzzle a partir de cases vides       : Z3  -> ..."");
 Console.WriteLine(""(c) Verifier qu'une chaine = 9 chiffres distincts    : ... -> ..."");
 Console.WriteLine(""(d) Trouver une permutation de 1..9 maximisant un critere : ... -> ..."");",,,,,,,,5925546ab1bd4ffb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,03783737,markdown,fr,5264fc79c8613f1b,"***
+MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,03783737,markdown,fr,397f154152944b07,"***
 
 ## 9. Références & connexions
 
@@ -7206,7 +7207,7 @@ MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,03783737,markdo
 ### Connexions dans cette série
 - **[Sudoku-12 Z3 C#](Sudoku-12-Z3-CSharp.ipynb)** : le résolveur Z3 explore en profondeur (bit-vectors, optimisations). Ce notebook (13) présente le même Z3 sous l'angle narratif ""regex symbolique -> SMT -> témoin"".
 - **Epic #1206 (Z3.Linq DSL)** : un autre ""geste"" de l'auteur (2018), étendre un front-end déclaratif pour laisser Z3 témoigner. La compilation regex -> SMT et le DSL Z3.Linq sont **le même geste dans deux librairies**.
-- **[Notebook 10 - Générer un témoin depuis A & ~B](../SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb)** : le fork Automata levé le cap du témoin (#6) et généralise `A & ~B` (mots de passe, entrées de test) - le cas où la théorie des chaînes de Z3 est rapide. La section 6b ci-dessus mesure le spectre (rapide en général, lent sur une ligne, `unknown` à 81).
+- **[Notebook 10 - Générer un témoin depuis A & ~B](../SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb)** : le fork Automata levé le cap du témoin (#6) et généralise `A & ~B` (mots de passe, entrées de test) - le cas où la théorie des chaînes de Z3 est rapide. La section 6b ci-dessus mesure le spectre (rapide en général, lent sur une ligne, `unknown` à 81).
 - **Epic #2162 (Game of Life, Lean)** : **John** Conway, à ne pas confondre avec **Damian** (regex).
 
 ### La preuve Lean derrière RE#
@@ -7220,8 +7221,8 @@ MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,03783737,markdo
 - Les deux murs de 2020 (explosion DFA, cap témoin ~21 char) étaient des murs **de l'automate** : ils tombent **ensemble** dès qu'on change de moteur (`&`/`~` -> théorie des chaînes Z3).
 - La dernière marche, le 9x9, se franchit par la **forme d'émission** du même `&` d'appartenances : *fondu* en `re.inter` il sature (`unknown`) ; *éclaté* en la primitive native `str.contains` (= `.*d.*` par chiffre) il **atterrit la grille 9x9 complète** (~53 s en .NET, ~12 s z3-py) - 0 inégalité, le regex se suffit à lui-même.
 - Les inégalités 2 à 2 (~0,8 s) et `Distinct` sur 81 entiers (~38 ms) atterrissent plus vite encore - mais elles quittent le regex. Question de **forme d'émission**, pas de mur ni de substrat.
-- L'**ironie** : le vérificateur le plus élégant (RE#) certifie, plus vite que Z3 n'a résolu, une grille qu'il ne peut pas produire.",,,,,,,,5264fc79c8613f1b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-Python.ipynb,92986127,markdown,fr,8c17b7f173db7530,"***
+- L'**ironie** : le vérificateur le plus élégant (RE#) certifie, plus vite que Z3 n'a résolu, une grille qu'il ne peut pas produire.",,,,,,,,397f154152944b07,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-Python.ipynb,92986127,markdown,fr,d83825371ef286e6,"***
 **Navigation** : [<< Sudoku-12 Z3 Python](Sudoku-12-Z3-Python.ipynb) | [Index](README.md) | [Sudoku-14 BDD Python >>](Sudoku-14-BDD-Python.ipynb)
 
 ***
@@ -7229,6 +7230,8 @@ MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-Python.ipynb,92986127,markdo
 # Sudoku-13 : Le Sudoku comme Regex Symbolique — twin Python (Conway -> BREX/Rex -> RE#)
 
 > **Twin Python** de [Sudoku-13-SymbolicAutomata-CSharp](Sudoku-13-SymbolicAutomata-CSharp.ipynb). Ce notebook reprend, **côté Python**, la tentation de représenter un Sudoku non pas comme un monstre PCRE à backtracking, mais comme une **chaîne déclarative tractable**.
+
+> **Version Rust** : [Sudoku-13-SymbolicAutomata-Rust](Sudoku-13-SymbolicAutomata-Rust.ipynb) — même structure de carnet, BDD mini-Sudoku écrit à la main.
 
 ## Complémentarité (registre SOTA axe-2, parité lib-vs-lib)
 
@@ -7238,7 +7241,7 @@ MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-Python.ipynb,92986127,markdo
 | **Python (z3-solver + regex + automata-lib)** | PyPI, idiomatique Python | **la récursivité `(?&rec)` du module `regex`** — capability que .NET REJETE |
 
 **Le point de bascule** : les Sudoku-en-un-regex célèbres (Conway, ikegami PerlMonks 471168) reposent sur la **récursion `(?R)`/`(?&nom)`** — un langage **non régulier**. Le twin C# démontre (cellule 15) que `System.Text.RegularExpressions` **rejette** cette syntaxe à la construction. Le module Python [`regex`](https://pypi.org/project/regex/) la **supporte** : ce twin peut donc *exécuter* une approche récursive que le twin C# ne fait qu'évoquer. C'est la valeur complémentaire — pas un simple miroir.
-",,,,,,,,8c17b7f173db7530,,,,,,,,,,,,,,,
+",,,,,,,,d83825371ef286e6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-Python.ipynb,94288333,markdown,fr,1729e09cb6da048b,"## 1. Introduction : un Sudoku comme grand regex ?
 
 L'idée : représenter chaque contrainte Sudoku (ligne, colonne, bloc) comme un **motif regex**, puis les **combiner** (intersection / conjunction de lookaheads) pour obtenir un seul prédicat déclaratif. Un moteur d'automates ou un solveur SMT peut alors soit *reconnaître* une grille valide, soit *produire* une solution.
@@ -7490,13 +7493,13 @@ print(f""Z3 (barreau 3)         : resolu en {dt_z3*1000:.1f} ms"")
 identique = grille_bt == solution
 print(f""Les deux solveurs donnent la meme grille : {identique}"")
 ",,,,,,,,3e2bfa80267c8532,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-Python.ipynb,253accad,markdown,fr,675337dd778b7211,"## 8. Reconnaissance vs résolution — le tableau comparatif
+MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-Python.ipynb,253accad,markdown,fr,3c00b748837b8025,"## 8. Reconnaissance vs résolution — le tableau comparatif
 
 Trois outils, trois rôles distincts. La reconnaissance (regex) certifie en temps linéaire ce qu'elle ne sait pas produire. La résolution (Z3) produit. La récursion (`regex` `(?&rec)`) franchit la frontière du régulier — le seul outil des trois qui puisse exprimer un Sudoku-en-un-regex.
 
 Le tableau qui s'affiche ci-dessous est la synthèse de l'échelle entière du notebook : **reconnaître** (le motif lookahead, la théorie des chaînes — dire d'une chaîne donnée si elle est valide), **résoudre** (Z3 sur 81 entiers — produire une solution), **optimiser** (le `Optimize` de Sudoku-12 — produire la meilleure). Trois rôles que le folklore PCRE du barreau 1 précisément confond, et que la suite du notebook sépare proprement.
 
-**Un rôle que ce carnet ne couvre pas** : *produire un mot du langage* d'un automate symbolique — exhiber un mot accepté par `A & ~B` — et non décider l'appartenance d'un mot donné. Ce rôle se distingue du témoin-solution de la section 4, qui est la grille rendue par Z3, et non un mot d'un langage d'automate. Le carnet [10 — Générer un témoin depuis `A & ~B`](../SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb) le traite ; le jumeau C# y renvoie déjà.",,,,,,,,675337dd778b7211,,,,,,,,,,,,,,,
+**Un rôle que ce carnet ne couvre pas** : *produire un mot du langage* d'un automate symbolique — exhiber un mot accepté par `A & ~B` — et non décider l'appartenance d'un mot donné. Ce rôle se distingue du témoin-solution de la section 4, qui est la grille rendue par Z3, et non un mot d'un langage d'automate. Le carnet [10 — Générer un témoin depuis `A & ~B`](../SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb) le traite ; le jumeau C# y renvoie déjà.",,,,,,,,3c00b748837b8025,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-Python.ipynb,c9bb7c1f,markdown,fr,ec093af73005034a,"| Tâche | Outil | Rôle |
 |---|---|---|
 | Vérifier une ligne/grille déjà remplie | re (lookaheads) | reconnaissance |
@@ -33889,14 +33892,14 @@ Le titre du notebook est ""Le Sudoku comme Regex Symbolique"". Il a resolu la pr
 
 > Provenance : Process metadata (lane, prev PR) deporte en pied de cellule. Issue de reference : #19240 (Tranche B, fille de #14446).
 ",,,,,,,,305f7483704af3b0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,79345137,code,fr,e3e7926e09c63f09,"// === Annexe S10 : constructeur d'automate symbolique direct via Microsoft.Z3 (SMT-LIB 2.6 emis en C#) ===
+MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,79345137,code,fr,867f944778149bcb,"// === Annexe S10 : constructeur d'automate symbolique direct via Microsoft.Z3 (SMT-LIB 2.6 emis en C#) ===
 // Ce que cette cellule montre : la theorie des chaines Z3 (regex SMT-LIB 2.6) tient le role de
 // **constructeur d'automate symbolique**. On emet le terme regex PAR CONCATENATION C# (un
 // compilateur SMT-LIB inline) ; le moteur Microsoft.Z3 le resout et fournit le temoin.
 // Aucune dependance externe (pas de fork Automata) : juste la lib Microsoft.Z3 officielle.
 // (Cellule auto-suffisante : charge Z3 ellememe au lieu de dependre de la cellule 17.)
-#r ""../SymbolicAI/SMT/Z3.Linq/.deploy/Microsoft.Z3.dll""
-#load ""../SymbolicAI/SMT/Z3-API/Z3NativeLoader.cs""
+#r ""../SymbolicAI/SolveursSMT/Z3.Linq/.deploy/Microsoft.Z3.dll""
+#load ""../SymbolicAI/SolveursSMT/Z3/Z3NativeLoader.cs""
 using Microsoft.Z3;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -33914,8 +33917,8 @@ NativeLibrary.SetDllImportResolver(typeof(Context).Assembly, (name, assembly, pa
         string asmDir = Path.GetDirectoryName(typeof(Context).Assembly.Location);
         string[] cands = {
             Path.Combine(asmDir ?? ""."", ""libz3.dll""),
-            Path.GetFullPath(""../SymbolicAI/SMT/Z3.Linq/.deploy/libz3.dll""),
-            ""../SymbolicAI/SMT/Z3.Linq/.deploy/libz3.dll""
+            Path.GetFullPath(""../SymbolicAI/SolveursSMT/Z3.Linq/.deploy/libz3.dll""),
+            ""../SymbolicAI/SolveursSMT/Z3.Linq/.deploy/libz3.dll""
         };
         foreach (var c in cands) if (File.Exists(c) && NativeLibrary.TryLoad(c, out IntPtr h)) return h;
     }
@@ -33970,7 +33973,8 @@ if (status == Status.SATISFIABLE) {
     Console.WriteLine(""  - sortie commitee : voir exec_count + outputs de cette cellule"");
 } else {
     Console.WriteLine($""Statut inattendu : {status}"");
-}",,,,,,,,e3e7926e09c63f09,,,,,,,,,,,,,,,
+}
+",,,,,,,,867f944778149bcb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,5d3832dc,markdown,fr,53af30f9ff033aab,"### Interprétation - ce qu'on vient de voir
 
 Trois choses, mesurees :
@@ -55003,7 +55007,7 @@ Pour **comparer à égalité** des solveurs de la même famille (CP) venus d'éc
 ### Lectures
 
 - Choco-solver (TASC, Université de Nantes) — la librairie de programmation par contraintes utilisée ici.",,,,,,,,bd79400b18d06346,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-12-Z3-CSharp.ipynb,f2block-12cs,markdown,fr,1a60d78705547328,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/Sudoku/Sudoku-12-Z3-CSharp.ipynb,f2block-12cs,markdown,fr,ba4241ff1ec2dd1b,"## Vérifiez votre compréhension
 
 **1. Pourquoi encoder les cases en `BitVec` de 4 bits plutôt qu'en entiers 32 bits ?**
 
@@ -55032,7 +55036,7 @@ En deux requêtes : trouver **S1**, puis ajouter la contrainte « solution ≠ S
 ## Pour aller plus loin
 
 - **[Sudoku-12b — Z3.Linq (C#)](Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb)** : le même moteur Z3 piloté par une couche d'expressions LINQ fluents.
-- **[La série Z3-API](../SymbolicAI/SMT/Z3-API/README.md)** : le parcours complet du solveur — tactiques, preuves, applications.",,,,,,,,1a60d78705547328,,,,,,,,,,,,,,,
+- **[La série Z3-API](../SymbolicAI/SolveursSMT/Z3/README.md)** : le parcours complet du solveur — tactiques, preuves, applications.",,,,,,,,ba4241ff1ec2dd1b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-12-Z3-Python.ipynb,0d6c31dc,markdown,fr,49f82374932b6100,"## À retenir
 
 **Z3** (prouveur SMT de Microsoft Research, open-source sous licence MIT) résout le Sudoku en **SMT** (Satisfiable Modulo Théories) : on écrit les contraintes en logique du premier ordre et Z3 détermine la satisfaisabilité. Le carnet met en regard deux encodages — **entiers** (`Int`) et **bit-vectors** (`BitVec`).
@@ -56611,7 +56615,7 @@ MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb,11fea2ec,markdown,fr
 [<< Sudoku-12 Z3 C#](Sudoku-12-Z3-CSharp.ipynb) | [Index](README.md) | [Sudoku-13 Automates symboliques >>](Sudoku-13-SymbolicAutomata-CSharp.ipynb) | [port Rust du carnet 12](Sudoku-12-Z3-Rust.ipynb)
 
 **Série :** Sudoku (accrétion du notebook 12) · **Kernel :** .NET (C#) · **Prérequis :** [Sudoku-12-Z3-CSharp](Sudoku-12-Z3-CSharp.ipynb) (Z3 brut)",,,,,,,,8a166c25e3c8aeb6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb,b6c8eb6f,markdown,fr,7823b3ab14f7586d,"## Vue d'ensemble : le même moteur, une couche d'expression fluente
+MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb,b6c8eb6f,markdown,fr,38271db7ff0a6f4e,"## Vue d'ensemble : le même moteur, une couche d'expression fluente
 
 [Sudoku-12](Sudoku-12-Z3-CSharp.ipynb) résout le Sudoku avec l'API **Z3 brute** : on fabrique soi-même les `IntExpr`, les `BoolExpr`, on appelle `solver.Check()` puis on relit le modèle cellule par cellule. C'est la voie directe — et la plus verbeuse.
 
@@ -56627,7 +56631,7 @@ Ce binding a une **histoire** : né en 2009 dans une série de trois articles de
 
 **Pourquoi une accrétion de Sudoku-12 et pas un nouveau numéro ?** Le Linq2Z3 approfondit le palier Z3 (même solveur, couche d'expression plus riche) au lieu de l'étendre en un survol de plus — c'est la convention d'accrétion de la série (la base compte comme `a`, la première accrétion est `b`).
 
-**Positionnement vis-à-vis de la série SMT.** La série [`SymbolicAI/SMT/Z3-Linq2Z3/`](../SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb) enseigne le binding en profondeur (modélisation, modes, cas d'usage). Ce notebook est le pont côté série Sudoku : il raconte **l'évolution du binding** telle qu'elle se lit dans son code, ancrée à chaque marche. Pour la pratique de modélisation, voir [02 — Théorème vs Arrays](../SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb) et [05 — Tableaux imbriqués](../SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb).",,,,,,,,7823b3ab14f7586d,,,,,,,,,,,,,,,
+**Positionnement vis-à-vis de la série SMT.** La série [`SymbolicAI/SMT/Z3-Linq2Z3/`](../SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb) enseigne le binding en profondeur (modélisation, modes, cas d'usage). Ce notebook est le pont côté série Sudoku : il raconte **l'évolution du binding** telle qu'elle se lit dans son code, ancrée à chaque marche. Pour la pratique de modélisation, voir [02 — Théorème vs Arrays](../SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb) et [05 — Tableaux imbriqués](../SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb).",,,,,,,,38271db7ff0a6f4e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb,d7d3b185,markdown,fr,975569fa301a8f58,"## L'échelle des quatre barreaux
 
 | Barreau | Forme du modèle | Ancrage dans le code | Ce qu'il apporte |
@@ -56641,9 +56645,9 @@ Chaque barreau est démontré **exécuté** dans ce notebook, sur le même moteu
 MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb,4f9c10d4,markdown,fr,60dbe9bd5bf816aa,"### Configuration de l'environnement
 
 Le binding vit dans le sous-module `SymbolicAI/SMT/Z3.Linq` (fork de `endjin/Z3.Linq`), qui embarque un dossier `.deploy/` préassemblé : les DLL `Microsoft.Z3` (le moteur), `Z3.Linq` (le binding) et `ExpressionUtils` (dépendance de réécriture d'expressions).",,,,,,,,60dbe9bd5bf816aa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb,1dbe8bc8,code,fr,107c44a2132927c4,"#r ""../SymbolicAI/SMT/Z3.Linq/.deploy/Microsoft.Z3.dll""
-#r ""../SymbolicAI/SMT/Z3.Linq/.deploy/ExpressionUtils.dll""
-#r ""../SymbolicAI/SMT/Z3.Linq/.deploy/Z3.Linq.dll""
+MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb,1dbe8bc8,code,fr,31e59d44a633006d,"#r ""../SymbolicAI/SolveursSMT/Z3.Linq/.deploy/Microsoft.Z3.dll""
+#r ""../SymbolicAI/SolveursSMT/Z3.Linq/.deploy/ExpressionUtils.dll""
+#r ""../SymbolicAI/SolveursSMT/Z3.Linq/.deploy/Z3.Linq.dll""
 
 using Z3.Linq;
 using Microsoft.Z3;
@@ -56656,7 +56660,7 @@ using System.Diagnostics;
 
 Console.WriteLine($""Z3.Linq   v{typeof(Z3Context).Assembly.GetName().Version}"");
 Console.WriteLine($""Microsoft.Z3 v{typeof(Context).Assembly.GetName().Version}"");
-Console.WriteLine(""Imports OK"");",,,,,,,,107c44a2132927c4,,,,,,,,,,,,,,,
+Console.WriteLine(""Imports OK"");",,,,,,,,31e59d44a633006d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb,fc114b12,markdown,fr,9006d46e6684e64a,"### Outils d'affichage
 
 Une grille 1D aplatie (81 cellules, index `i * 9 + j`) et une grille imbriquée `int[][]` — les deux formes que les barreaux vont croiser.",,,,,,,,9006d46e6684e64a,,,,,,,,,,,,,,,
@@ -56710,7 +56714,7 @@ int[] WIKI_PUZZLE = {
 };
 
 Console.WriteLine($""Puzzle temoin charge : {WIKI_PUZZLE.Count(v => v != 0)} indices non nuls"");",,,,,,,,aa48a6c4b22466f3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb,3a571402,markdown,fr,b06853a7f8708a6d,"## 1. Barreau 1 — 2009 : le binding et son premier Sudoku, une propriété par cellule
+MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb,3a571402,markdown,fr,9a1c73d1a9f0ca82,"## 1. Barreau 1 — 2009 : le binding et son premier Sudoku, une propriété par cellule
 
 L'origine est une série de trois articles de **Bart De Smet** (avril et septembre 2009, conservés sur archive.org et re-déposés dans le fork sous `docs/blogs/`) :
 
@@ -56720,7 +56724,7 @@ L'origine est une série de trois articles de **Bart De Smet** (avril et septemb
 
 Le Sudoku d'origine du binding est [`SudokuTable.cs`](https://github.com/MyIntelligenceAgency/Z3.Linq/blob/20984bf/solutions/Z3.Linq.Examples/Sudoku/SudokuTable.cs) : **une classe où chaque cellule est une propriété typée distincte** — `Cell11`, `Cell12`, … `Cell99`, soit 81 propriétés `int`. Le théorème se construit avec une contrainte `.Where(...)` par propriété, et `Z3Methods.Distinct(...)` porte l'unicité.
 
-Pour toucher ce rung du doigt sans recopier 220 lignes, voici sa déclinaison fidèle sur un **Sudoku 4x4** (16 propriétés, valeurs 1 à 4, blocs 2x2) :",,,,,,,,b06853a7f8708a6d,,,,,,,,,,,,,,,
+Pour toucher ce rung du doigt sans recopier les 81 propriétés, voici sa déclinaison fidèle sur un **Sudoku 4x4** (16 propriétés, valeurs 1 à 4, blocs 2x2) :",,,,,,,,9a1c73d1a9f0ca82,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb,acdcbb7f,code,fr,c5ac587043305642,"// Barreau 1 : la classe-modele, une propriete par cellule (forme de SudokuTable.cs)
 public class SudokuTable4
 {
@@ -56810,17 +56814,17 @@ sw1.Stop();
 Console.WriteLine($""Resolution 4x4 en {sw1.ElapsedMilliseconds} ms"");
 Console.WriteLine();
 Console.Write(sol1.ToString());",,,,,,,,4a3f715606fd7715,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb,4e6b5286,markdown,fr,df333a1bbd51273c,"### Interprétation 1 — le rung propriétés : le DSL existe, l'échelle n'existe pas encore
+MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb,4e6b5286,markdown,fr,1249aba1a810da92,"### Interprétation 1 — le rung propriétés : le DSL existe, l'échelle n'existe pas encore
 
 Le binding fonctionne dès 2009 : `NewTheorem<SudokuTable4>()` fabrique les 16 inconnues Z3 à partir des propriétés, chaque `Where` compile une expression C# en contrainte SMT, et `Solve()` rend **une instance remplie** de la classe — pas un modèle à relire index par index. C'est déjà un saut ergonomique énorme sur le Z3 brut de Sudoku-12.
 
 Mais regardez **ce que le code a dû faire pour tenir sur ce rung** :
 
-- la classe `SudokuTable` réelle compte **81 propriétés** et 220 lignes (l'artefact la génère telle quelle) ;
+- la classe `SudokuTable` réelle compte **81 propriétés** (l'artefact la génère telle quelle) ;
 - les bornes 1..9 de l'artefact sont construites **par réflexion sur des noms en chaîne** (`""Cell{0}{1}""`, cf. `SudokuTheorem.cs`) — parce qu'une expression lambda ne peut pas écrire `t.Cell{i}{j}` ;
 - les neuf contraintes `Distinct` de blocs du 9x9 sont **écrites une à une**, chacune avec neuf arguments nommés.
 
-Sur notre 4x4, douze contraintes d'unité explicites ont suffi. Sur un 9x9 il en faut 27 ; sur un 16x16, 48 — et la classe doit d'abord exister, propriété par propriété. **Le rung propriétés ne passe pas à l'échelle : c'est exactement le problème que le rung suivant vient résoudre.**",,,,,,,,df333a1bbd51273c,,,,,,,,,,,,,,,
+Sur notre 4x4, douze contraintes d'unité explicites ont suffi. Sur un 9x9 il en faut 27 ; sur un 16x16, 48 — et la classe doit d'abord exister, propriété par propriété. **Le rung propriétés ne passe pas à l'échelle : c'est exactement le problème que le rung suivant vient résoudre.**",,,,,,,,1249aba1a810da92,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb,56c6760b,markdown,fr,1c8d022d21743d85,"## 2. Barreau 2 — les collections indicées (mode *Constants*)
 
 Le deuxième rung repose sur le **mode *Constants*** du binding (fork `MyIntelligenceAgency/Z3.Linq`) : le théorème accepte une **collection indicée** comme inconnue — `List<int>`, `IList<int>`, `int[]` — et le DSL gagne un réglage :
@@ -56905,7 +56909,7 @@ sw2.Stop();
 
 Console.WriteLine($""Mode Constants : resolution en {sw2.ElapsedMilliseconds} ms"");
 DisplayFlat(sol2.Cells.ToArray(), ""Solution (mode Constants)"");",,,,,,,,927a938dbb1e74c8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb,4978fcca,markdown,fr,6d0a0063592871b5,"### Interprétation 2 — boucles et closures remplacent la réflexion
+MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb,4978fcca,markdown,fr,7297ccc1aef9a4d8,"### Interprétation 2 — boucles et closures remplacent la réflexion
 
 Comparez les deux barreaux sur le même geste « chaque cellule entre 1 et 9 » :
 
@@ -56914,7 +56918,7 @@ Comparez les deux barreaux sur le même geste « chaque cellule entre 1 et 9 » 
 
 L'indice reste aplati (`i * 9 + j`) — la grille est un `List<int>` de 81 éléments, la géométrie est arithmétique modulaire dans les contraintes de blocs (`start`, `+9`, `+18`). Notez la `capture de closure` (`var i1 = i`) : sans cette copie locale, toutes les lambdas referenceraient la même variable de boucle et le théorème résolu serait faux — c'est le piège classique du rung, celui que la sortie du notebook 02 de la série SMT documente aussi.
 
-La classe modèle est passée de 220 lignes (81 propriétés) à **4 lignes** (1 collection).",,,,,,,,6d0a0063592871b5,,,,,,,,,,,,,,,
+La classe modèle est passée de 81 propriétés à **une seule collection**.",,,,,,,,7297ccc1aef9a4d8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb,ccf7a0cb,code,fr,3a2cde7e50c52d25,"// Barreau 2 (bis) : le meme theoreme, le meme puzzle, en mode Array
 var sw2b = Stopwatch.StartNew();
 var ctx2b = new Z3Context { DefaultCollectionHandling = CollectionHandling.Array };
@@ -57139,20 +57143,20 @@ MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb,248073bf,code,fr,112
 // Etape 3 : si Solve() renvoie null, expliquer pourquoi dans un Console.WriteLine
 
 Console.WriteLine(""Exercice a completer : etendre le theoreme aux diagonales et tester la satisfiabilite."");",,,,,,,,1125dd73696b3905,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb,e726bb29,markdown,fr,b8e9a81f9b89c325,"## Conclusion — ce que raconte l'échelle
+MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb,e726bb29,markdown,fr,576c5dadd6038198,"## Conclusion — ce que raconte l'échelle
 
 Les quatre barreaux ne changent **ni le solveur, ni le problème** : c'est le Z3 de Sudoku-12 à chaque marche, sur le même puzzle témoin, avec trois solutions identiques vérifiées en sortie. Ce qui change de rung en rung, c'est le **coût d'expression du modèle** :
 
 | Rung | Classe modèle (9x9) | Contraintes écrites | Forme compilée |
 |---|---|---|---|
-| 1 — propriétés | 220 lignes, 81 propriétés | réflexion + 27 `Distinct` explicites | nœuds `Member` |
-| 2 — collections | 4 lignes, `List<int>` | boucles + closures | `Call get_Item` / constantes plates ou `Store`/`Select` |
-| 3 — jagged | 4 lignes, `int[][]` | boucles, indices à deux dimensions | `ArrayIndex` imbriqués |
+| 1 — propriétés | 81 propriétés | réflexion + 27 `Distinct` explicites | nœuds `Member` |
+| 2 — collections | une collection `List<int>` | boucles + closures | `Call get_Item` / constantes plates ou `Store`/`Select` |
+| 3 — jagged | un tableau `int[][]` | boucles, indices à deux dimensions | `ArrayIndex` imbriqués |
 | 4 — `int[,]` | — | — | appel `Get(i, j)` exhibé en section 4, non routé à ce jour |
 
 La leçon transférable dépasse le binding : **une API déclarative gagne ses marches une forme d'expression à la fois**. Chaque rung de `Z3.Linq` est un type de nœud que le *visitor* a appris à compiler vers SMT — et le rung manquant se diagnostique exactement ainsi : exhiber le nœud, montrer qu'aucun routage ne le prend.
 
-**Pour aller plus loin :** la série [`SymbolicAI/SMT/Z3-Linq2Z3/`](../SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb) — en particulier [02 : Théorème vs Arrays](../SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb) (les deux stratégies de modélisation), [03 : comparaison des modes](../SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-03-Sudoku-Modes-Comparison-CSharp.ipynb) et [05 : tableaux imbriqués et grilles 2D](../SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb) (l'encodage `Store`/`Select` imbriqué côté Z3 brut).",,,,,,,,b8e9a81f9b89c325,,,,,,,,,,,,,,,
+**Pour aller plus loin :** la série [`SymbolicAI/SMT/Z3-Linq2Z3/`](../SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb) — en particulier [02 : Théorème vs Arrays](../SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb) (les deux stratégies de modélisation), [03 : comparaison des modes](../SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-03-Sudoku-Modes-Comparison-CSharp.ipynb) et [05 : tableaux imbriqués et grilles 2D](../SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb) (l'encodage `Store`/`Select` imbriqué côté Z3 brut).",,,,,,,,576c5dadd6038198,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb,064a1f5e,markdown,fr,f2b105b23470ed50,"### Provenance et ancrages
 
 - **Articles fondateurs** (Bart De Smet, 2009, conservés sur archive.org, re-déposés dans le fork sous `docs/blogs/`) : *Exploring the Z3 Theorem Prover* (15 avril 2009) · *LINQ to the Unexpected* (19 avril 2009) · *Theorem Solving on Steroids* (27 septembre 2009).
@@ -57164,12 +57168,12 @@ MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb,064a1f5e,markdown,fr
 ***
 
 [Sudoku-12 Z3 C#](Sudoku-12-Z3-CSharp.ipynb) | [Index](README.md) | [Sudoku-13 Automates symboliques >>](Sudoku-13-SymbolicAutomata-CSharp.ipynb)",,,,,,,,f2b105b23470ed50,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb,f2block-12bcs,markdown,fr,2cebb03a1ddda7de,"## À retenir
+MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb,f2block-12bcs,markdown,fr,dc1d3aa010279e14,"## À retenir
 
 L'échelle de ce carnet monte **quatre barreaux d'expression du même problème** — et le banc d'essai mesure que **ni le solveur, ni la solution ne changent** :
 
-- Barreau 1 (le binding 2009) : **une propriété par cellule** — 16 propriétés pour un 4×4, résolu en **145 ms** ; inextensible à la main (81 propriétés pour le 9×9, 256 pour un 16×16).
-- Barreau 2 (collections indicées, mode *Constants*) : le 9×9 **tout en boucles** de modèle, résolu en **72 ms** ; barreau 3 (`int[][]` jagged) : **47 ms** ; barreau 4 (`int[,]` rectangulaire) : **51 ms**.
+- Barreau 1 (le binding 2009) : **une propriété par cellule** — 16 propriétés pour un 4×4, résolu en **une centaine de millisecondes** ; inextensible à la main (81 propriétés pour le 9×9, 256 pour un 16×16).
+- Barreau 2 (collections indicées, mode *Constants*), barreau 3 (`int[][]` jagged) et barreau 4 (`int[,]` rectangulaire) : le 9×9 **tout en boucles** de modèle, résolu chaque fois en **moins de deux dixièmes de seconde** ; les temps exacts sont dans les sorties et bougent d'une exécution à l'autre.
 - Les trois solutions du 9×9 sont **identiques, et vérifiées telles** : la sortie du barreau 3 conclut `Identique a la solution Constants : True`, celle du barreau 4 `Identique a la solution du barreau 2 : True`.
 - Ce qui change de barreau en barreau, c'est la **forme compilée** de l'indexation — la sonde du carnet le montre : `a[1][2]` devient `ArrayIndex`, `l[1]` devient `Call get_Item(1)`, `g[1, 2]` devient `Call Get(1, 2)`.
 
@@ -57183,7 +57187,7 @@ Une propriété par cellule veut dire **81 propriétés écrites à la main** po
 
 </details>
 
-**2. Pourquoi les temps (72 / 47 / 51 ms) diffèrent-ils si le solveur est le même ?**
+**2. Pourquoi les temps des barreaux 2, 3 et 4 diffèrent-ils si le solveur est le même ?**
 
 <details><summary>Réponse</summary>
 
@@ -57202,7 +57206,7 @@ Le **solveur** (le Z3 de Sudoku-12), le **problème** (le puzzle témoin, ses 27
 ## Pour aller plus loin
 
 - **[Sudoku-12 — Z3 (C#)](Sudoku-12-Z3-CSharp.ipynb)** : le solveur sous-jacent, ses quatre formulations directes.
-- **Les articles fondateurs de Bart De Smet (2009)** — cités et ancrés dans la section *Provenance et ancrages* ci-dessus.",,,,,,,,2cebb03a1ddda7de,,,,,,,,,,,,,,,
+- **Les articles fondateurs de Bart De Smet (2009)** — cités et ancrés dans la section *Provenance et ancrages* ci-dessus.",,,,,,,,dc1d3aa010279e14,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,f2block-13cs,markdown,fr,08ee379369d02b0a,"## Vérifiez votre compréhension
 
 **1. Le banc d'essai .NET du regex déroulé rend trois sortes de résultats — lesquelles, et sur quelles grilles ?**
@@ -65976,20 +65980,21 @@ double z3Min = resultats.Min(r => r.MsZ3), z3Max = resultats.Max(r => r.MsZ3);
 Console.WriteLine();
 Console.WriteLine($""Sur {echantillon.Count} grilles : le backtracking naif est premier {nNaifPremier} fois, Z3 {nZ3Premier} fois ; les deux solveurs rendent la meme grille {nMemeGrille} fois sur {echantillon.Count}."");
 Console.WriteLine($""Backtracking : de {naifMin:F1} ms a {naifMax:F1} ms. Z3 : de {z3Min:F1} ms a {z3Max:F1} ms."");",,,,,,,,6fd9688579eff699,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,a7c1e004,markdown,fr,c97ab5d8fc7194d4,"### Lecture du résultat — le classement dépend de la grille, du moteur et de la machine
+MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb,a7c1e004,markdown,fr,f6fe0a86c5cb4176,"### Lecture du résultat — le classement dépend de la grille, du moteur et de la machine
 
 La sortie imprimée ci-dessus est la mesure ; elle porte sur **cet échantillon sélectionné** et sur cette
 machine, et ne vaut pas classement général.
 
 Trois lectures, dans l'ordre de ce que la section établit :
 
-1. **Sur ce runtime, le backtracking naïf l'emporte sur les douze grilles.** Z3 n'est plus rapide sur
-   aucune d'elles. C'est le résultat déjà annoncé par la section 8 : le même algorithme récursif y est
-   présenté comme un ordre de grandeur plus rapide en C# qu'en Python, parce que la pile d'appels est
-   légère et que l'itération n'alloue pas par essai. Le banc d'essai de la section 8 qualifiait le naïf récursif de
-   « vainqueur discret » ; ici, il prend les douze grilles.
-2. **Le jumeau Python, sur ce même échantillon, mesure l'inverse.** Le tableau équivalent côté Python donne
-   Z3 gagnant sur cinq des douze grilles — parce que le même backtracking y est interprété, donc pénalisé,
+1. **Sur ce runtime, le backtracking naïf l'emporte sur onze des douze grilles.** L'exception est
+   `Sudoku_gen_facile.txt #4`, la grille où le naïf est le plus lent : les deux temps y sont proches, et une
+   autre exécution peut inverser leur ordre. C'est le résultat déjà annoncé par la section 8 : le même
+   algorithme récursif y est présenté comme un ordre de grandeur plus rapide en C# qu'en Python, parce que la
+   pile d'appels est légère et que l'itération n'alloue pas par essai. Le banc d'essai de la section 8
+   qualifiait le naïf récursif de « vainqueur discret » ; ici, il prend presque toutes les grilles.
+2. **Le jumeau Python, sur ce même échantillon, mesure un autre partage.** Le tableau équivalent côté Python
+   donne Z3 gagnant sur cinq des douze grilles — parce que le même backtracking y est interprété, donc pénalisé,
    alors que Z3 est la même librairie native des deux côtés. Le classement n'est donc pas une propriété de
    la grille : il est la propriété du **couple (grille, implémentation, machine)**. Deux jumeaux qui
    exécutent le même algorithme sur les mêmes entrées peuvent classer les solveurs différemment ; seul le
@@ -66001,7 +66006,7 @@ Trois lectures, dans l'ordre de ce que la section établit :
 Ces observations ne concluent rien sur Z3 en général : une mesure unique d'un solveur et une médiane de
 trois de l'autre disent où se trouve l'inversion sur cet échantillon, pas pourquoi elle a lieu. Le rôle
 d'une heuristique de choix de case est mesuré ailleurs, dans
-[Sudoku-18 — Comparaison des solveurs](Sudoku-18-Comparison-Python.ipynb) et son jumeau C#.",,,,,,,,c97ab5d8fc7194d4,,,,,,,,,,,,,,,
+[Sudoku-18 — Comparaison des solveurs](Sudoku-18-Comparison-Python.ipynb) et son jumeau C#.",,,,,,,,f6fe0a86c5cb4176,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-CSharp.ipynb,3d6fa9ff,markdown,fr,e6e5627cf07072be,"### Et sur des grilles plus difficiles ? — mesurer par niveau de difficulté
 
 La lecture de la section 4 est prudente : le test apparié y est mené sur huit puzzles d'un même niveau, et son verdict ne s'étend pas automatiquement à d'autres puzzles. Testons cette prudence au lieu de la supposer : mesurons les **deux** solveurs sur des grilles classées par niveau de difficulté.

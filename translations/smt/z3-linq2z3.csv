@@ -1,5 +1,5 @@
 notebook,cell_id,cell_type,src_lang,src_hash,text_fr,text_en,text_es,text_ar,text_fa,text_zh,text_ru,text_pt,hash_fr,hash_en,hash_es,hash_ar,hash_fa,hash_zh,hash_ru,hash_pt,src_hash_en,src_hash_es,src_hash_ar,src_hash_fa,src_hash_zh,src_hash_ru,src_hash_pt,translate_policy
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb,bf6b6393,markdown,fr,1ef29e32f4903323,"# LINQ to Z3 - Résolution de Contraintes Déclarative
+MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb,bf6b6393,markdown,fr,e270cdc93b548cb9,"# LINQ to Z3 - Résolution de Contraintes Déclarative
 
 **Navigation** : [Index SymbolicAI](../../README.md) | [Série Z3](README.md) | [>> Sudoku Théorem vs Array](Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb)
 
@@ -31,7 +31,7 @@ Le geste du carnet appartient au chapitre 2 « Basics » de **Yurichev, *SAT/SMT
 
 Aucune instance n'est reprise à l'identique : l'ouvrage travaille sur des systèmes de trois inconnues et sur des énigmes sans donnée commune au carnet, et l'énigme des missionnaires et des cannibales n'y figure pas — les mots « missionary » et « cannibal » n'apparaissent nulle part dans les six cent soixante-six pages. Le livre écrit en Python avec l'API Z3 directe, le carnet en C# avec la liaison Z3.Linq, et il conserve la trace de chaque exécution.
 
-Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (section et folio relevés sur la page de l'ouvrage archivé).",,,,,,,,1ef29e32f4903323,,,,,,,,,,,,,,,
+Référence publique : Yurichev, Dennis — *SAT/SMT by Example* (édition du 12 février 2023), https://web.archive.org/web/20230310055857/https://sat-smt.codes/SAT_SMT_by_example.pdf.",,,,,,,,e270cdc93b548cb9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb,af777fe7,code,fr,ab6444dce2e770a0,"#r ""../Z3.Linq/.deploy/Microsoft.Z3.dll""
 #r ""../Z3.Linq/.deploy/ExpressionUtils.dll""
 #r ""../Z3.Linq/.deploy/Z3.Linq.dll""
@@ -640,7 +640,7 @@ public class PlanningProblem
 // var solution = theorem.Optimize(...);
 
 Console.WriteLine(""Exercice a completer : modeliser un probleme de planification avec Z3.Linq"");",,,,,,,,e1275576fe8691fb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb,a1b2c3d4,markdown,fr,b032b0a2ff9233fc,"# Sudoku : Théorème Explicite vs Modèle Implicite par Arrays
+MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb,a1b2c3d4,markdown,fr,ac71171b913d06fb,"# Sudoku : Théorème Explicite vs Modèle Implicite par Arrays
 
 **Navigation** : [Index SymbolicAI](../../README.md) | [Serie Z3](README.md) | [<< Introduction Linq2Z3](Linq2Z3-01-Intro-CSharp.ipynb)
 
@@ -673,7 +673,7 @@ Cette transition illustre l'innovation apportee par la branche EPFdevelopment du
 
 ## Source
 
-L'encodage par tableau d'une grille de 9 par 9 vient de **Yurichev, *SAT/SMT by Example*** (édition du 12 février 2023) : §8.1.2 « Simple sudoku in SMT using functions and array » (p. 212) pose exactement les mêmes contraintes que ce carnet — domaine 1..9, une valeur par case, trois cases distinctes par bloc de 3x3. L'**instance**, en revanche, n'est pas celle du livre : la grille de la section §8.1 (p. 205) est le « world's hardest sudoku » (`..53.....8......2..7..1.5..4....53...1..7...6..32...8..6.5....9..4....3......97..`, 23 indices), et le carnet en résout une autre, à 30 indices. Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (sections et folios relevés sur les pages de l'ouvrage archivé).",,,,,,,,b032b0a2ff9233fc,,,,,,,,,,,,,,,
+L'encodage par tableau d'une grille de 9 par 9 vient de **Yurichev, *SAT/SMT by Example*** (édition du 12 février 2023) : §8.1.2 « Simple sudoku in SMT using functions and array » (p. 212) pose exactement les mêmes contraintes que ce carnet — domaine 1..9, une valeur par case, trois cases distinctes par bloc de 3x3. L'**instance**, en revanche, n'est pas celle du livre : la grille de la section §8.1 (p. 205) est le « world's hardest sudoku » (`..53.....8......2..7..1.5..4....53...1..7...6..32...8..6.5....9..4....3......97..`, 23 indices), et le carnet en résout une autre, à 30 indices. Référence publique : Yurichev, Dennis — *SAT/SMT by Example* (édition du 12 février 2023), https://web.archive.org/web/20230310055857/https://sat-smt.codes/SAT_SMT_by_example.pdf.",,,,,,,,ac71171b913d06fb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb,360fa043,markdown,fr,625d18604e80d651,"### Vue d'ensemble : deux stratégies de modelisation du même Sudoku
 
 ```mermaid
@@ -1255,7 +1255,7 @@ Dans les notebooks suivants de la serie Z3, le modèle implicite par arrays sera
 ***
 
 **Navigation** : [<< Introduction Linq2Z3](Linq2Z3-01-Intro-CSharp.ipynb) | [Serie Z3](README.md) | [Index SymbolicAI](../../README.md)",,,,,,,,3d440bfc4938f095,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-03-Sudoku-Modes-Comparison-CSharp.ipynb,02bb7e6d,markdown,fr,f53d75b7229aa7ea,"# Sudoku 4x4 : comparaison des modes `Array` et `Constants`
+MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-03-Sudoku-Modes-Comparison-CSharp.ipynb,02bb7e6d,markdown,fr,850406dff9526176,"# Sudoku 4x4 : comparaison des modes `Array` et `Constants`
 
 **Navigation** : [Index SymbolicAI](../../README.md) | [Série Z3](README.md) | [<< Sudoku Theorem vs Array](Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb) | [Array Theory >>](Linq2Z3-04-Array-Theory-CSharp.ipynb)
 
@@ -1277,7 +1277,7 @@ Le cadre est celui du chapitre 12 « Latin squares » (p. 346) de **Yurichev, *S
 
 Aucune instance n'est reprise à l'identique : l'ouvrage engendre un carré latin d'ordre treize par un encodeur maison, le carnet un carré latin d'ordre quatre sans indice, et l'instance de Sudoku du livre — vingt-trois indices — n'est pas celle du carnet. Les deux modes du carnet convergent sur une même grille ; l'ouvrage, lui, compare trois solveurs sur une même instance. Le livre écrit en Python, le carnet en C# avec la liaison Z3.Linq.
 
-Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (section et folio relevés sur la page de l'ouvrage archivé).",,,,,,,,f53d75b7229aa7ea,,,,,,,,,,,,,,,
+Référence publique : Yurichev, Dennis — *SAT/SMT by Example* (édition du 12 février 2023), https://web.archive.org/web/20230310055857/https://sat-smt.codes/SAT_SMT_by_example.pdf.",,,,,,,,850406dff9526176,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-03-Sudoku-Modes-Comparison-CSharp.ipynb,bd398b0e,markdown,fr,cb36d3445f73c3ca,"### Vue d'ensemble : un même Sudoku, deux modes d'encodage des collections
 
 ```mermaid
@@ -1475,7 +1475,7 @@ Ce notebook a démontré que l'enum `CollectionHandling` — historiquement du *
 ***
 
 **Navigation** : [Index SymbolicAI](../../README.md) | [Série Z3](README.md) | [<< Sudoku Theorem vs Array](Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb) | [Array Theory >>](Linq2Z3-04-Array-Theory-CSharp.ipynb)",,,,,,,,bc2e1efea9924f84,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-04-Array-Theory-CSharp.ipynb,a1b2c3d0,markdown,fr,a670d94af6c52fca,"# Théorie des Tableaux Z3 — Select, Store et Switching
+MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-04-Array-Theory-CSharp.ipynb,a1b2c3d0,markdown,fr,da434c7b76d0edc3,"# Théorie des Tableaux Z3 — Select, Store et Switching
 
 **Navigation** : [Index SymbolicAI](../../README.md) | [Série Z3](README.md) | [<< Sudoku Modes Comparison](Linq2Z3-03-Sudoku-Modes-Comparison-CSharp.ipynb) | [Nested Arrays 2D >>](Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb)
 
@@ -1510,7 +1510,7 @@ Le carnet reprend l'**encadré** — un tableau SMT unique, indexé, non modifia
 
 Les axiomes de McCarthy que le carnet énonce et fait vérifier ne figurent pas dans l'ouvrage — le nom « McCarthy » n'y apparaît sur aucune de ses 666 pages — et le constructeur `const` comme l'axiome d'extensionalité présentés en section dedicated y sont eux aussi absents : l'ouvrage ne mentionne l'extensionalité qu'au passage dans l'énumération des logiques SMT-LIB (`QF_AX`, p. 19).
 
-Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (section et folio relevés sur la page de l'ouvrage archivé).",,,,,,,,a670d94af6c52fca,,,,,,,,,,,,,,,
+Référence publique : Yurichev, Dennis — *SAT/SMT by Example* (édition du 12 février 2023), https://web.archive.org/web/20230310055857/https://sat-smt.codes/SAT_SMT_by_example.pdf.",,,,,,,,da434c7b76d0edc3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-04-Array-Theory-CSharp.ipynb,b2c3d4e1,code,fr,b1283f3158597e02,"#r ""../Z3.Linq/.deploy/Microsoft.Z3.dll""
 #r ""../Z3.Linq/.deploy/ExpressionUtils.dll""
 #r ""../Z3.Linq/.deploy/Z3.Linq.dll""
@@ -2313,7 +2313,7 @@ Ce notebook a exploré la **théorie des tableaux** dans Z3 à travers trois con
 ***
 
 **Navigation** : [Index SymbolicAI](../../README.md) | [Série Z3](README.md) | [<< Sudoku Modes Comparison](Linq2Z3-03-Sudoku-Modes-Comparison-CSharp.ipynb) | [Nested Arrays 2D >>](Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb)",,,,,,,,f2d5bc0f34a36915,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb,a225c9d1,markdown,fr,e88b85e5d86173c3,"# Tableaux Imbriqués et Grilles 2D : API Déclarative `Theorem<Grid>`
+MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb,a225c9d1,markdown,fr,d3ea5c4e92510567,"# Tableaux Imbriqués et Grilles 2D : API Déclarative `Theorem<Grid>`
 
 **Navigation** : [Index SymbolicAI](../../README.md) | [Série Z3](README.md) | [<< Array Theory](Linq2Z3-04-Array-Theory-CSharp.ipynb) | [Meal Planner >>](Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb)
 
@@ -2350,7 +2350,7 @@ Le carnet travaille en revanche une **instance propre** et, surtout, un **encoda
 
 Les instances diffèrent également : Sudoku **9×9 à 23 indices** chez l'auteur contre **4×4 à 4 indices** dans le carnet ; carré latin normalisé d'ordre **13** chez l'auteur contre **3×3** dans le carnet ; Knut Vik **5×5 et 7×7** chez l'auteur contre des grilles **3×3 et 4×4** dans le carnet — et le « magic square » de l'ouvrage (p. 346) y désigne un carré latin, non le carré à somme constante `S = N(N²+1)/2 = 15` que le carnet résout en section 3. L'API `Theorem<Grid>` et le support `int[][]` du fork Z3.Linq sont, eux, entièrement **propres au carnet** (le paquet NuGet public 2.0.1 ne gère qu'un seul niveau de collection).
 
-Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (section et folio relevés sur la page de l'ouvrage archivé).",,,,,,,,e88b85e5d86173c3,,,,,,,,,,,,,,,
+Référence publique : Yurichev, Dennis — *SAT/SMT by Example* (édition du 12 février 2023), https://web.archive.org/web/20230310055857/https://sat-smt.codes/SAT_SMT_by_example.pdf.",,,,,,,,d3ea5c4e92510567,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb,816df432,markdown,fr,1663aa4418ca57c7,"### Deux encodages canoniques d'une grille 2D en SMT
 
 Modéliser une grille 2D dans la théorie des tableaux de Z3 n'a rien d'évident : le type SMT de base est un tableau **unidimensionnel** `(Array Index Elem)`. Il existe donc **deux stratégies** pour représenter une structure bidimensionnelle, et le choix a des conséquences sur la façon dont on écrit `select` et `store`. Ce notebook utilise exclusivement la seconde — mais il est essentiel de connaître les deux pour comprendre ce que l'on choisit.
@@ -2974,7 +2974,7 @@ Lorsque le fork sera publié sur NuGet (version ≥ 2.0.2 avec `int[][]`), ce no
 ***
 
 **Navigation** : [Index SymbolicAI](../../README.md) | [Série Z3](README.md) | [<< Array Theory](Linq2Z3-04-Array-Theory-CSharp.ipynb) | [Meal Planner >>](Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb)",,,,,,,,e82bf03ca68e2cba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb,1c6a7f3f,markdown,fr,ef805214ea4be19d,"# Notebook 06 — Meal-Planner declaratif : du modèle Z3 au plan hebdomadaire visualise
+MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb,1c6a7f3f,markdown,fr,389e9259bc92af30,"# Notebook 06 — Meal-Planner declaratif : du modèle Z3 au plan hebdomadaire visualise
 
 **Navigation** : [Index Z3](./README.md) | [Index SymbolicAI](../../README.md) | [Index general](../../../README.md) | [Notebook précédent (Nested Arrays)](Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb)
 
@@ -3004,7 +3004,7 @@ L'optimisation sous contraintes dures que le carnet pratique a sa contrepartie d
 
 Aucune instance n'est reprise à l'identique : l'ouvrage optimise un achat de popsicles, une répartition de fichiers, des machines virtuelles ou un tour de golf ; le carnet compose des menus, et aucune donnée de l'ouvrage ne lui ressemble. Le livre écrit en Python avec l'API Z3 directe, le carnet en C# avec la liaison Z3.Linq. L'ouvrage n'a aucune notion d'apport nutritionnel, là où le carnet travaille sur un corpus de dix aliments.
 
-Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (section et folio relevés sur la page de l'ouvrage archivé).",,,,,,,,ef805214ea4be19d,,,,,,,,,,,,,,,
+Référence publique : Yurichev, Dennis — *SAT/SMT by Example* (édition du 12 février 2023), https://web.archive.org/web/20230310055857/https://sat-smt.codes/SAT_SMT_by_example.pdf.",,,,,,,,389e9259bc92af30,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb,324e2277,code,fr,267e18dd4f75101d,"#r ""../Z3.Linq/.deploy/Microsoft.Z3.dll""
 #r ""../Z3.Linq/.deploy/ExpressionUtils.dll""
 #r ""../Z3.Linq/.deploy/Z3.Linq.dll""
@@ -4906,11 +4906,15 @@ notebook de données 07 ; la variante « deux stacks » (DSL `Z3.Linq` vs API br
 
 **Navigation** : [Index Z3](./README.md) | [Notebook précédent (Nested Arrays)](Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb)
 ",,,,,,,,2706d03f1370d02a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,4a6c161c,markdown,fr,4bd3ba35da1f44e4,"# 07 — Données réelles & externe : Ciqual × RecipeML (couche de données, 0 Z3)
+MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,4a6c161c,markdown,fr,aa69b9edb5c945a8,"# Z3-CSharp-16b — Meal-Planner : couche de données réelles (Ciqual × RecipeML)
 
-> **Bloc meal-planner — notebook « Données & externe »** ([Epic #4677](https://github.com/jsboige/CoursIA/issues/4677)). Il porte à l'échelle réelle — Ciqual complet × plusieurs milliers de recettes **RecipeML** — la couche **données** du planificateur. La modélisation Z3 vit ailleurs : [06](Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb) la pose sur un corpus jouet, [09](Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb) la résout à l'échelle sur le cache produit ici.
+**Navigation** : [<< 16 - Meal-Planner](Z3-16-Meal-Planner-CSharp.ipynb) | [README Z3-API](README.md) | [16c - Capstone patient >>](Z3-16c-Meal-Planner-Patient-Capstone-CSharp.ipynb)
 
-Avant qu'un solveur SMT puisse planifier un menu, il faut **charger et préparer des données réelles**. Ce notebook **ne résout rien (0 Z3)** : son livrable est la **couche de données propre** que les notebooks de modélisation et de capstone ([08](Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb), [09](Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb)) consommeront.
+*Compagnon « data layer » du module [Z3-CSharp-16 — Meal-Planner](Z3-16-Meal-Planner-CSharp.ipynb) (strate SMT, planificateur #1206).*
+
+Avant qu'un solveur SMT puisse planifier un menu, il faut **charger et préparer des données réelles**. Ce notebook **ne résout rien (0 Z3)** : son livrable est la **couche de données propre** que les notebooks de modélisation et de capstone consommeront. Le cache `data/meals/mealplan_cache.json` est **partagé** avec le jumeau [Python 16b](Z3-16b-Meal-Planner-Data-External-Python.ipynb) (pin #8901) : les deux stacks produisent la même matière première.
+
+> **Provenance** : ce carnet est le rapatriement de `Z3-Linq2Z3/07_Meal_Planner_Data_External` sous la numérotation canonique de la série Z3-API (Slot: #27288 — l'issue attendait ce jumeau, le contenu existait déjà sous l'ancien nom ; aucune donnée régénérée, la logique est celle éprouvée par le jumeau Python 16b qui en est le port).
 
 ## Deux sources, une jointure de *data fusion*
 
@@ -4919,13 +4923,16 @@ Avant qu'un solveur SMT puisse planifier un menu, il faut **charger et préparer
 | **Ciqual (ANSES 2025)** | référentiel nutrition | XML | composition de 3484 aliments **par 100 g** ; noms **anglais** (`alim_nom_eng`) |
 | **RecipeML** (archive culinaire) | corpus recettes | XML auto-décrit | `<ing>` = `<amt><qty>` + `<unit>` + `<item>` — **avec les quantités** |
 
-Le corpus RecipeML porte **quoi** (les ingrédients), Ciqual porte **combien** (la nutrition). Aucune clé commune ne les relie : seul un **appariement lexical approximatif** (item anglais ↔ `alim_nom_eng`) fait le pont. C'est de la **fusion de données réelle** — pas un `join` jouet.
+Le corpus RecipeML porte **quoi** (les ingrédients), Ciqual porte **combien** (la nutrition). Aucune clé
+commune ne les relie : seul un **appariement lexical approximatif** (item anglais ↔ `alim_nom_eng`) fait
+le pont. C'est de la **fusion de données réelle** — pas un `join` jouet.
 
 ## Le fil conducteur : trois obstacles que les corpus jouets masquaient
 
 1. **Pas de clé commune** → **appariement lexical flou** (sac-de-mots + index inversé). Section 3.
 2. **Les ingrédients ont des quantités en unités culinaires** (`2 cups`, `1 teaspoon`) → il faut **normaliser en grammes** avant toute agrégation nutritionnelle. Section 5. *C'est le point que les premières ébauches du planificateur à l'échelle escamotaient en sommant les teneurs per-100g comme si chaque ingrédient pesait 100 g.*
 3. **La couverture d'appariement est inégale** → on **gate** les recettes par qualité de match (100 % / ≥80 % / ≥50 %) pour ne livrer au solveur qu'un sous-ensemble **propre**. Sections 6-7.
+
 
 ```mermaid
 flowchart LR
@@ -4939,14 +4946,14 @@ flowchart LR
     J --> A
     G --> A[""agrégation PONDÉRÉE par la masse""]
     A -->|""gate ≥80%""| C[""cache JSON propre""]
-    C -.->|""consommé par""| M[""08 capstone · 09 échelle""]
+    C -.->|""consommé par""| M[""16c capstone · 16d échelle""]
     %% color: explicite -- sans lui, libelle clair sur fond clair en mode sombre GitHub (#15022) ; ton parfois plus fonce que le stroke (le stroke en couleur de texte rendrait infer illisible) : ne pas harmoniser
     style Q fill:#f7e3c5,color:#7a5300
     style R fill:#f7e3c5,color:#7a5300
     style C fill:#c8e6f7,color:#0c5460
     style M fill:#eeeeee,color:#333333
 ```
-",,,,,,,,4bd3ba35da1f44e4,,,,,,,,,,,,,,,
+",,,,,,,,aa69b9edb5c945a8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,e774b47c,markdown,fr,62402e8af878af34,"## Objectifs d'apprentissage
 
 - Réaliser une **jointure de data fusion** entre un corpus de recettes (RecipeML, ingrédients anglais) et une base nutritionnelle (Ciqual `alim_nom_eng`), via **rapprochement lexical flou**.
@@ -4957,15 +4964,15 @@ MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16b-Meal-Planner-Data-External-CS
 
 - Notions LINQ-to-objects et LINQ-to-XML.
 - Aucune dépendance Z3 : ce notebook est **purement data-engineering** (0 solveur).",,,,,,,,62402e8af878af34,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,061c60b8,markdown,fr,b59a39957cf4af8d,"## 1. Données : Ciqual 2025 + archive RecipeML
+MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,061c60b8,markdown,fr,c88416007fca19a2,"## 1. Données : Ciqual 2025 + archive RecipeML
 
-Les données sont volumineuses et **hors dépôt** (`data/meals/` est gitignore). Si le dossier est absent, exécutez d'abord le téléchargeur :
+Les données sont volumineuses et **hors dépôt** (`data/meals/` est gitignore, **partagé avec le jumeau Python 16b**). Le carnet suppose d'être exécuté depuis son dossier `Z3-API/`. Si le dossier est absent, exécutez d'abord le téléchargeur partagé (il vit dans la série historique Z3-Linq2Z3) :
 
 ```bash
-python download_meal_data.py --areas Ciqual RecipeML
+python ../Z3-Linq2Z3/download_meal_data.py --areas Ciqual RecipeML --dest data/meals
 ```
 
-Ciqual ANSES 2025 (DOI 10.57745/RDMHWY, licence etalab 2.0) est une base **normalisée en 4 fichiers** : `const` (constituants), `alim` (aliments), `compo` (compositions, ~66 Mo) et `alim_grp` (groupes). On la lit **en flux** (`XmlReader`) pour ne garder que les **constituants contraints**. L'archive RecipeML est un ensemble de fichiers XML `<recipe>` auto-décrits.",,,,,,,,b59a39957cf4af8d,,,,,,,,,,,,,,,
+Ciqual ANSES 2025 (DOI 10.57745/RDMHWY, licence etalab 2.0) est une base **normalisée en fichiers séparés** : `const` (constituants), `alim` (aliments), `compo` (compositions, ~66 Mo) et `alim_grp` (groupes). On la lit **en flux** (`XmlReader`) pour ne garder que les **constituants contraints**. L'archive RecipeML est un ensemble de fichiers XML `<recipe>` auto-décrits.",,,,,,,,c88416007fca19a2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,138bdfcd,code,fr,003e8520a05bc66d,"// ---- dependances (0 Z3 : purement data-engineering) ----
 using System;
 using System.IO;
@@ -5382,11 +5389,13 @@ Console.WriteLine(""Echantillon 100% apparie (energie kJ, prot g, gluc g, lip g,
 foreach (var r in built.Where(x => x.cover >= 1.0 && x.vec.Any(v => v > 0)).Take(4))
     Console.WriteLine($""   {r.title,-46} [{string.Join("", "", r.vec.Select(x => Math.Round(x, 1)))}]"");
 ",,,,,,,,74181e04d0f4b6a4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,4a52d6c2,markdown,fr,fa0c85c63cbba875,"## 7. Sous-ensembles gatés par qualité + cache JSON
+MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,4a52d6c2,markdown,fr,9107802c092db91f,"## 7. Sous-ensembles gatés par qualité + cache JSON
 
-Le levier de **montée en charge piloté par la donnée** : plutôt qu'un plafond arbitraire (`10 → 100 → 1000`), on livre au solveur des sous-ensembles **gatés par la qualité d'appariement**. Le sous-ensemble **solveur-usable** (≥ 80 % des ingrédients appariés) est sérialisé en cache `mealplan_cache.json` — la matière première **propre** que les notebooks de modélisation ([08](Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb) capstone, [09](Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb) échelle) consommeront, sans re-parser Ciqual ni ré-apparier.
+Le levier de **montée en charge piloté par la donnée** : plutôt qu'un plafond arbitraire (`10 → 100 → 1000`), on livre au solveur des sous-ensembles **gatés par la qualité d'appariement**. Le sous-ensemble **solveur-usable** (≥ 80 % des ingrédients appariés) est sérialisé en cache `mealplan_cache.json` — la matière première **propre** que les notebooks de modélisation ([16c](Z3-16c-Meal-Planner-Patient-Capstone-CSharp.ipynb) capstone, [16d](Z3-16d-Meal-Planner-Convergence-Scale-Python.ipynb) échelle) consommeront, sans re-parser Ciqual ni ré-apparier.
 
-> Le cache vit sous `data/meals/` (gitignore) : il est **régénéré** à l'exécution, jamais commité.",,,,,,,,fa0c85c63cbba875,,,,,,,,,,,,,,,
+> Le cache vit sous `data/meals/` — **versionné au dépôt** (exception `.gitignore` #8901, ~555 Ko) : il est reconstruit par ce carnet quand il change (nouvelle source, nouveau pin RecipeML), et **lu directement** par 16c/16d entre deux régénérations. Pas de re-parser Ciqual ni de ré-apparier à chaque exécution.
+>
+> **Correspondance de numérotation** : les carnets **08/09** de `Z3-Linq2Z3`, cités par la sortie committée héritée de la cellule suivante, sont les **16c/16d** de `Z3-API` — 16c est le capstone patient (08), 16d le passage à l'échelle (09). La sortie n'est pas réécrite : le carnet est rapatrié sans ré-exécution.",,,,,,,,9107802c092db91f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,97771d00,code,fr,2dc1b1a9c75c01e8,"// ---- cache JSON du sous-ensemble solveur-usable (>=80% apparie) ----
 var usable = built.Where(r => r.cover >= 0.8 && r.vec.Any(v => v > 0))
                   .Select(r => new Dictionary<string, object>
@@ -5460,7 +5469,7 @@ if (profilParCategorie is null)
 else
     foreach (var row in profilParCategorie) Console.WriteLine(row);
 ",,,,,,,,2fa7632066bd0638,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,7f331fa9,markdown,fr,864912a1e5b42a5b,"## Conclusion — la couche de données du bloc meal-planner
+MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,7f331fa9,markdown,fr,2829df32a207361b,"## Conclusion — la couche de données du bloc meal-planner
 
 Ce notebook construit la **couche de données propre** du planificateur de repas, sans jamais appeler de solveur (**0 Z3**) :
 
@@ -5470,10 +5479,10 @@ Ce notebook construit la **couche de données propre** du planificateur de repas
 
 La leçon transverse est celle du **data-engineering** : les données réelles arrivent hétérogènes (référentiel per-100g, corpus culinaire impérial) et ne se joignent pas proprement ; il faut apparier, normaliser, et **mesurer la qualité** avant de livrer quoi que ce soit à un solveur. Ces structures typées sont la matière première des notebooks suivants du bloc meal-planner :
 
-- **Modélisation déclarative** ([06](Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb)) — index/booléens, `MkITE`, exclusion d'allergène, théorème hiérarchique ;
-- **Capstone patient** ([08](Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb)) — théorème 4 niveaux + restrictions `Min`/`Max` ;
-- **Convergence à l'échelle** ([09](Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb)) — garder Z3 tractable quand le sous-ensemble grandit.",,,,,,,,864912a1e5b42a5b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb,63d594d6,markdown,fr,9078520db795929b,"# 08 — Capstone hiérarchique : du squelette `int[][]` réel aux restrictions patient (port fidèle)
+- **Modélisation déclarative** ([16 - Meal-Planner](Z3-16-Meal-Planner-CSharp.ipynb)) — index/booléens, `MkITE`, exclusion d'allergène, théorème hiérarchique ;
+- **Capstone patient** ([16c](Z3-16c-Meal-Planner-Patient-Capstone-CSharp.ipynb)) — théorème 4 niveaux + restrictions `Min`/`Max` ;
+- **Convergence à l'échelle** ([16d](Z3-16d-Meal-Planner-Convergence-Scale-Python.ipynb)) — garder Z3 tractable quand le sous-ensemble grandit.",,,,,,,,2829df32a207361b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb,63d594d6,markdown,fr,ef3b6b867bf7c791,"# 08 — Capstone hiérarchique : du squelette `int[][]` réel aux restrictions patient (port fidèle)
 
 [< Série Z3](README.md) | Capstone MealPlanner capstone (*Part of* #4617, *See* #1206)
 **Navigation** : [<< 06 — Modélisation du plan](Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb) | [Série Z3](README.md) | [09 — Convergence à l'échelle >>](Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb)
@@ -5482,7 +5491,7 @@ Ce notebook est le **cœur solveur** du capstone MealPlanner. Il porte **fidèle
 `PlanificateurDeMenus.Create` du Demo2 d'origine
 ([fork Z3.Linq, branche `EPFdevelopment`](https://github.com/MyIntelligenceAgency/Z3.LinqBinding)),
 et le construit en **deux mouvements** sur le **corpus réel** Ciqual ANSES 2025 × Recettes
-(`mealplan_cache.json`, produit par la [couche de données 07] — [07](../Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb)) :
+(`mealplan_cache.json`, produit par la [couche de données 07] — [07](../Z3/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb)) :
 
 - **Mouvement 1 — le squelette structurel `int[][]` sur les recettes reelles du cache.** Bornes de créneau par
   rôle (entrée, plat, accompagnement…), montée en gamme, permutation totale (`Distinct` cross-row en
@@ -5522,15 +5531,15 @@ Deux sections du livre en montrent la mécanique, sans en reprendre les données
 
 Aucune instance n'est reprise à l'identique : l'ouvrage ne connaît ni patient, ni bornes par constituant, ni corpus de recettes ; ses instances sont des machines virtuelles, des fichiers de sauvegarde ou une matrice d'affectation. Le carnet encode en C# avec la liaison Z3.Linq sur un cache de recettes ; l'ouvrage écrit en Python avec l'API Z3 directe, et distingue les clauses dures des préférences pondérées, ce que le carnet ne fait pas.
 
-Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (section et folio relevés sur la page de l'ouvrage archivé).",,,,,,,,9078520db795929b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb,38ab910e,markdown,fr,f9051319b3fb6a87,"## 0. Dependances et corpus
+Référence publique : Yurichev, Dennis — *SAT/SMT by Example* (édition du 12 février 2023), https://web.archive.org/web/20230310055857/https://sat-smt.codes/SAT_SMT_by_example.pdf.",,,,,,,,ef3b6b867bf7c791,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb,38ab910e,markdown,fr,684e6d46d040f4da,"## 0. Dependances et corpus
 
-Le notebook charge le cache `mealplan_cache.json` produit par [07](../Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb).
+Le notebook charge le cache `mealplan_cache.json` produit par [07](../Z3/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb).
 Si le cache est absent : executer 07 (ou `python download_meal_data.py` puis 07). **Echec bruyant**, pas
 de corpus de substitution (règle SOTA : on raisonne sur les vraies données nutritionnelles).
 
 Le fork Z3.Linq est charge depuis `.deploy/` (script de build unique, cf README) — même build que
-toute la serie, incluant le support `int[][]` et `CollectionHandling.Array`.",,,,,,,,f9051319b3fb6a87,,,,,,,,,,,,,,,
+toute la serie, incluant le support `int[][]` et `CollectionHandling.Array`.",,,,,,,,684e6d46d040f4da,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb,350f2193,code,fr,7e397bb2764dda1a,"#r ""../Z3.Linq/.deploy/Microsoft.Z3.dll""
 #r ""../Z3.Linq/.deploy/ExpressionUtils.dll""
 #r ""../Z3.Linq/.deploy/Z3.Linq.dll""
@@ -5991,11 +6000,11 @@ int ExerciceConstituantSel()
 }
 ExerciceConstituantSel();
 ",,,,,,,,61c72c1c909bb1c3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb,0a278a03,markdown,fr,81a764bb96a5644e,"## Conclusion
+MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb,0a278a03,markdown,fr,3a209594bf7ba4a9,"## Conclusion
 
 Ce notebook a porté **fidèlement** le cœur solveur du Demo2 (`PlanificateurDeMenus.Create`) en deux
 mouvements sur le **corpus réel** Ciqual × Recettes construit par
-[07 (couche de données)](../Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb) :
+[07 (couche de données)](../Z3/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb) :
 
 - **Mouvement 1 — la structure prime sur l'échelle.** Le même `int[][]` modélise un plan de 7 jours sur
   un vrai catalogue de plusieurs centaines de plats ; c'est la *structure en créneaux* (et non le nombre de plats) qui fait
@@ -6013,7 +6022,7 @@ La place de ce notebook dans le capstone #4617 :
 
 | Slice | Notebook | Apport |
 |-------|----------|--------|
-| A | [07](../Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb) | construction du corpus (cache Ciqual x Recettes, 0 SMT) |
+| A | [07](../Z3/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb) | construction du corpus (cache Ciqual x Recettes, 0 SMT) |
 | **C** | **08 (ce notebook)** | **squelette structurel réel + théorème hiérarchique à restrictions patient (port fidèle)** |
 | B+D | [09](Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb) | convergence à l'échelle réelle (RecipeML × Ciqual, trois encodages comparés) |
 
@@ -6025,12 +6034,12 @@ disjonction-liée naïve explose dès la construction).
 
 ***
 
-*Série SMT / Z3.Linq — voir le [README](README.md) pour le parcours complet.*",,,,,,,,81a764bb96a5644e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb,a6f26a1c,markdown,fr,ccb34ed78bf8b3eb,"# 09 — Convergence à l'échelle : l'encodage décide de la tractabilité
+*Série SMT / Z3.Linq — voir le [README](README.md) pour le parcours complet.*",,,,,,,,3a209594bf7ba4a9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb,a6f26a1c,markdown,fr,c61612418c981612,"# 09 — Convergence à l'échelle : l'encodage décide de la tractabilité
 
 [10 — Génération de témoins →](Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb)
 
-**Le maillon final du bloc meal-planner.** La modélisation déclarative ([06](Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb)) a posé les modèles du planificateur sur un corpus jouet ; la couche de données ([07](../Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb)) a construit le corpus réel — recettes RecipeML appariées à Ciqual ANSES 2025 **sans faux positifs** et agrégées **pondérées par la masse**. Ce notebook branche enfin le solveur sur ces données réelles, et y rencontre le problème que les corpus jouets masquaient : à l'échelle, l'encodage naïf explose dès la **construction**, l'encodage le plus **compact** (théorie des tableaux) devient **insoluble**, et seul l'encodage **one-hot pseudo-booléen** se construit instantanément et se résout.
+**Le maillon final du bloc meal-planner.** La modélisation déclarative ([06](Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb)) a posé les modèles du planificateur sur un corpus jouet ; la couche de données ([07](../Z3/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb)) a construit le corpus réel — recettes RecipeML appariées à Ciqual ANSES 2025 **sans faux positifs** et agrégées **pondérées par la masse**. Ce notebook branche enfin le solveur sur ces données réelles, et y rencontre le problème que les corpus jouets masquaient : à l'échelle, l'encodage naïf explose dès la **construction**, l'encodage le plus **compact** (théorie des tableaux) devient **insoluble**, et seul l'encodage **one-hot pseudo-booléen** se construit instantanément et se résout.
 
 > **Stack : B (API `Microsoft.Z3` brute)** — le cœur de la leçon est l'encodage **pseudo-booléen** (`MkPBEq` / `MkPBLe` / `MkPBGe`), une famille de contraintes que le DSL Z3.Linq n'expose pas (cf. [README, « Les deux stacks »](README.md#les-deux-stacks)).
 
@@ -6046,8 +6055,8 @@ Le livre traite ce choix d'encodage en deux endroits, sans jamais mesurer le cas
 
 Aucune instance n'est reprise à l'identique : l'ouvrage découpe un jouet de carton en plaques, le carnet compose des menus, et aucune donnée n'est commune. Le livre écrit en Python avec l'API Z3 directe, le carnet en C# avec la liaison Z3.Linq — laquelle n'offre pas les contraintes pseudo-booléennes, ce qui oblige le carnet à passer par l'API brute pour cette comparaison, et c'est là qu'il trouve l'écart de neuf fois entre la contrainte native et son expansion.
 
-Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (section et folio relevés sur la page de l'ouvrage archivé).",,,,,,,,ccb34ed78bf8b3eb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb,228ddea8,markdown,fr,18542273ea96ab18,"## Objectifs d'apprentissage
+Référence publique : Yurichev, Dennis — *SAT/SMT by Example* (édition du 12 février 2023), https://web.archive.org/web/20230310055857/https://sat-smt.codes/SAT_SMT_by_example.pdf.",,,,,,,,c61612418c981612,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb,228ddea8,markdown,fr,8638a8910e780cf6,"## Objectifs d'apprentissage
 
 - Consommer la **couche de données** construite par le notebook 07 (cache JSON : vecteurs nutritionnels **pondérés par la masse**, appariement curé sans faux positifs).
 - Comprendre pourquoi un encodage SMT **naïf** explose dès la **construction** à l'échelle.
@@ -6056,15 +6065,15 @@ MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Conv
 
 ## Prérequis
 
-- Notebooks [06](Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb) (modélisation déclarative du menu) et [07](../Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb) (couche de données Ciqual × RecipeML).
+- Notebooks [06](Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb) (modélisation déclarative du menu) et [07](../Z3/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb) (couche de données Ciqual × RecipeML).
 - Notebooks [04](Linq2Z3-04-Array-Theory-CSharp.ipynb) (théorie des tableaux Z3) et [14](Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb) (`Optimize` / pseudo-booléen).
-",,,,,,,,18542273ea96ab18,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb,8c05b088,markdown,fr,f374d29f7544a306,"## 1. Données : le cache solveur-usable du notebook 07
+",,,,,,,,8638a8910e780cf6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb,8c05b088,markdown,fr,bb1a4c4ecc05cbfb,"## 1. Données : le cache solveur-usable du notebook 07
 
-Ce notebook ne refait **aucun** data-engineering : il charge `data/meals/mealplan_cache.json`, le sous-ensemble **solveur-usable** (couverture d'appariement ≥ 80 %) sérialisé par le [notebook 07](../Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb). Chaque recette y porte un vecteur nutritionnel (énergie kJ, protéines, glucides, lipides, sel) agrégé **pondéré par la masse réelle des ingrédients** — le contraire du raccourci per-100g qui rendait toute somme fictive.
+Ce notebook ne refait **aucun** data-engineering : il charge `data/meals/mealplan_cache.json`, le sous-ensemble **solveur-usable** (couverture d'appariement ≥ 80 %) sérialisé par le [notebook 07](../Z3/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb). Chaque recette y porte un vecteur nutritionnel (énergie kJ, protéines, glucides, lipides, sel) agrégé **pondéré par la masse réelle des ingrédients** — le contraire du raccourci per-100g qui rendait toute somme fictive.
 
 Si le cache est absent, exécutez d'abord le notebook 07 de bout en bout (il télécharge au besoin ses sources via `python download_meal_data.py --areas Ciqual RecipeML`).
-",,,,,,,,f374d29f7544a306,,,,,,,,,,,,,,,
+",,,,,,,,bb1a4c4ecc05cbfb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb,03d5ad90,code,fr,29da10795e947bef,"#r ""../Z3.Linq/.deploy/Microsoft.Z3.dll""
 #r ""../Z3.Linq/.deploy/ExpressionUtils.dll""
 #r ""../Z3.Linq/.deploy/Z3.Linq.dll""
@@ -6445,20 +6454,20 @@ MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Conv
 // Etape 1 : pour rcap in {100, 300, R}, mesurer les deux temps.
 // Etape 2 : observer que le naif croit en R (construction) tandis que le one-hot reste constructible.
 Console.WriteLine(""Exercice 4 a completer : mesure comparative de l'explosion."");",,,,,,,,c5d0c2b48100b57f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb,f1016fd6,markdown,fr,b73e7f7f023839a0,"## Conclusion
+MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb,f1016fd6,markdown,fr,a64bacfaeb5cc47d,"## Conclusion
 
 ### Points clés à retenir
 
-- La **séparation données / modélisation** paie : le notebook [07](../Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb) livre un cache curé (appariement sans faux positifs, agrégation pondérée par la masse) ; ce notebook n'a plus qu'à encoder et résoudre. Un solveur ne rattrape jamais des données mal jointes.
+- La **séparation données / modélisation** paie : le notebook [07](../Z3/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb) livre un cache curé (appariement sans faux positifs, agrégation pondérée par la masse) ; ce notebook n'a plus qu'à encoder et résoudre. Un solveur ne rattrape jamais des données mal jointes.
 - À l'échelle, **l'encodage prime sur la compacité** : one-hot pseudo-booléen (construit + résolu) > théorie des tableaux (compacte mais `unknown`) > naïf (explose à la construction).
 - **« Plus de données = contraintes enablantes »** : bien encodé, un gros corpus se résout sans énumération.
 - Le **partitionnement par catégorie** (section 4) réduit R par créneau **et** impose la structure du menu (entrée → dessert) : c'est le chemin vers le corpus RecipeML complet (5 215 recettes brutes).
 
 ### Clôture du bloc meal-planner (Epic #4677, capstone #4617)
 
-Ce notebook clôt l'arc du planificateur de repas : [06](Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb) pose les modèles Z3 sur un corpus jouet, [07](../Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb) construit la couche de données réelle Ciqual × RecipeML, [08](Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb) pousse le théorème patient en capstone déclaratif, et ce notebook fait converger le problème fidèle à l'échelle réelle. La leçon structurante : la puissance du solveur Z3 ne compense **pas** un mauvais encodage — c'est la reformulation **one-hot pseudo-booléenne** qui fait converger le planificateur (les fenêtres nutritionnelles patient deviennent des contraintes cardinales pondérées natives `MkPBGe`/`MkPBLe`, et l'espace de recherche rétrécit aux sélecteurs booléens plutôt qu'à l'énumération disjonctive des compositions). La même leçon d'encodage vaut pour tout problème combinatoire où le corpus grossit.
-",,,,,,,,b73e7f7f023839a0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,13e003ad,markdown,fr,19160bdc167a7be0,"# 10 — Générer un témoin depuis `A & ~B` (fork Automata vivant)
+Ce notebook clôt l'arc du planificateur de repas : [06](Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb) pose les modèles Z3 sur un corpus jouet, [07](../Z3/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb) construit la couche de données réelle Ciqual × RecipeML, [08](Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb) pousse le théorème patient en capstone déclaratif, et ce notebook fait converger le problème fidèle à l'échelle réelle. La leçon structurante : la puissance du solveur Z3 ne compense **pas** un mauvais encodage — c'est la reformulation **one-hot pseudo-booléenne** qui fait converger le planificateur (les fenêtres nutritionnelles patient deviennent des contraintes cardinales pondérées natives `MkPBGe`/`MkPBLe`, et l'espace de recherche rétrécit aux sélecteurs booléens plutôt qu'à l'énumération disjonctive des compositions). La même leçon d'encodage vaut pour tout problème combinatoire où le corpus grossit.
+",,,,,,,,a64bacfaeb5cc47d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,13e003ad,markdown,fr,64e30d87072ec7a1,"# 10 — Générer un témoin depuis `A & ~B` (fork Automata vivant)
 
 [← 09 — Convergence à l’échelle](Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb) | [11 — Ordonnancement Job Shop →](Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb)
 
@@ -6499,7 +6508,7 @@ La même question est posée, et résolue autrement, au chapitre 6 « Regular ex
 
 Aucune instance n'est reprise à l'identique : le motif de l'ouvrage impose un chiffre, une suite de lettres et une terminaison, le carnet travaille sur des motifs de lettres et de chiffres, et la politique de mot de passe n'apparaît nulle part dans le livre. L'ouvrage produit son témoin par exécution symbolique, le carnet par l'algèbre des automates puis par la théorie des chaînes de SMT-LIB, en C# avec la liaison Z3.Linq.
 
-Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (section et folio relevés sur la page de l'ouvrage archivé).",,,,,,,,19160bdc167a7be0,,,,,,,,,,,,,,,
+Référence publique : Yurichev, Dennis — *SAT/SMT by Example* (édition du 12 février 2023), https://web.archive.org/web/20230310055857/https://sat-smt.codes/SAT_SMT_by_example.pdf.",,,,,,,,64e30d87072ec7a1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb,76086898,code,fr,a3172888c69408b3,"// Le fork est déployé en submodule sibling (Windows/PowerShell : scripts/environment/automata-build-deploy.ps1 ;
 // Linux/macOS : scripts/environment/automata-build-deploy.sh — jumeau cross-platform, mêmes commandes dotnet).
 // .deploy/ contient Microsoft.Automata.dll (pure-managed, fork net8.0) + sa dépendance System.CodeDom.
@@ -6873,7 +6882,7 @@ MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generatio
 ***
 
 `<<` [06 — Meal Planner hiérarchique](Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb) | [Sudoku-13 — Automates symboliques `>>`](../../../Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb)",,,,,,,,3297dedc8d942f99,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb,f4109dfc,markdown,fr,b2a2c04b23ec6c45,"[← 10 — Génération de témoins](Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb) | [12 — Coloration de Petersen →](Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb) | [README Z3](README.md)
+MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb,f4109dfc,markdown,fr,ca673bc4522abd36,"[← 10 — Génération de témoins](Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb) | [12 — Coloration de Petersen →](Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb) | [README Z3](README.md)
 
 ***
 
@@ -6911,7 +6920,7 @@ L'ordonnancement d'atelier est le sujet même de la section 22.8 « Job Shop Sch
 
 Aucune instance n'est reprise à l'identique : l'ouvrage donne un atelier de dix machines et un de trois machines, dont la durée optimale est onze alors que la charge de la machine la plus chargée plafonne à dix — l'optimum n'y colle donc pas à la borne, contrairement à l'instance du carnet. Le livre écrit en Python avec l'API Z3 directe, le carnet en C# avec la liaison Z3.Linq, et l'ordonnancement que le carnet minimise y est celui d'un atelier, pas d'un tour de golf.
 
-Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (section et folio relevés sur la page de l'ouvrage archivé).",,,,,,,,b2a2c04b23ec6c45,,,,,,,,,,,,,,,
+Référence publique : Yurichev, Dennis — *SAT/SMT by Example* (édition du 12 février 2023), https://web.archive.org/web/20230310055857/https://sat-smt.codes/SAT_SMT_by_example.pdf.",,,,,,,,ca673bc4522abd36,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb,2acdaa53,code,fr,01bd8e76488ace2a,"#r ""../Z3.Linq/.deploy/Microsoft.Z3.dll""
 #r ""../Z3.Linq/.deploy/ExpressionUtils.dll""
 #r ""../Z3.Linq/.deploy/Z3.Linq.dll""
@@ -7477,7 +7486,7 @@ Le **Job Shop Scheduling** est un problème NP-difficile en général. Sur notre
 - Pour des instances plus grandes, des solveurs spécialisés (Google OR-Tools CP-SAT, CPLEX) sont préférables
 
 **Référence** : *Garey & Johnson (1979)* — Computers and Intractability (NP-complétude du JSP général)",,,,,,,,e0958a23c48d5cd6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb,fe129563,markdown,fr,df760418f6de3fe3,"# Notebook 12 - Coloration de graphe : le graphe de Petersen
+MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb,fe129563,markdown,fr,ab70964748dc8057,"# Notebook 12 - Coloration de graphe : le graphe de Petersen
 
 **Navigation** : [Index Z3](./README.md) | [Index SymbolicAI](../../README.md) | [Index général](../../../README.md) | [← 11 — Ordonnancement Job Shop](Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb) | [13 — Cryptarithmes →](Linq2Z3-13-Cryptarithmetic-SMT-CSharp.ipynb)
 
@@ -7508,7 +7517,7 @@ Le chapitre 9 « Graph coloring » (p. 317) de **Yurichev, *SAT/SMT by Example**
 
 Aucune instance n'est reprise à l'identique : le mot « Petersen » n'apparaît nulle part dans l'ouvrage, qui colorie une carte, des comités, des groupes et des registres. Le livre écrit en Python avec l'API Z3 directe, le carnet en C# avec la liaison Z3.Linq, et il cherche son nombre chromatique par le même mécanisme de questions successives que l'allocation de registres.
 
-Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (section et folio relevés sur la page de l'ouvrage archivé).",,,,,,,,df760418f6de3fe3,,,,,,,,,,,,,,,
+Référence publique : Yurichev, Dennis — *SAT/SMT by Example* (édition du 12 février 2023), https://web.archive.org/web/20230310055857/https://sat-smt.codes/SAT_SMT_by_example.pdf.",,,,,,,,ab70964748dc8057,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb,c03d60a1,markdown,fr,67f7155947c5b389,"### Vue d'ensemble : du graphe à sa coloration optimale
 
 ```mermaid
@@ -9323,7 +9332,7 @@ RealExpr py = (RealExpr)ctx.MkConst(""py"", rs);
 // Etape 3 : opt.MkMinimize(ctx.MkAdd(ctx.MkMul(px,px), ctx.MkMul(py,py)));
 // Etape 4 : opt.Check() -> minimum exact = 8 en px = py = 2 (distance √8)
 Console.WriteLine(""Exercice 3 à compléter."");",,,,,,,,fb80304af4391c4b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-17-Unsat-Cores-CSharp.ipynb,9e82d5d8,markdown,fr,522ec7b2079fd49c,"# 17 — UNSAT cores Z3 : expliquer l'insatisfiabilité (le « pourquoi »)
+MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-17-Unsat-Cores-CSharp.ipynb,9e82d5d8,markdown,fr,e0aa3de3675c6448,"# 17 — UNSAT cores Z3 : expliquer l'insatisfiabilité (le « pourquoi »)
 
 > Notebook de la série **Z3 / SMT** (Track C#, [Z3.Linq](../Z3.Linq/) fork).
 > Troisième et dernière théorie-capacité **jamais exercée** dans les notebooks 01-16 :
@@ -9359,7 +9368,7 @@ Le §3.13.2 part d'un **tableur 2D** dont deux cellules se référencent mutuell
 
 Le carnet reprend le **mécanisme** — fournir les contraintes comme hypothèses traçables, lire le **core minimal**, en déduire la contrainte à relâcher — mais **pas l'instance** : aucune cellule de tableur, aucune circularité, aucun graphe aléatoire n'est repris. Les exemples sont propres au carnet et linéaires (`x ≥ 3`, `x ≤ 5`, `x = 10` → core `{(&lt;= x 5), (= x 10)}` ; spécification de réunion sur `h` → core `{(= h 12), (not (= h 12))}`), et le bloc B6 y ajoute ce que l'ouvrage ignore : la lecture du core par le DSL Z3.Linq, `Theorem<T>.Explain()`, qui rend le core minimal sous forme de `ConstraintRef (Index, Expression)` — le même core `{#0, #2}` obtenu des deux côtés.
 
-Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (section et folio relevés sur la page de l'ouvrage archivé).",,,,,,,,522ec7b2079fd49c,,,,,,,,,,,,,,,
+Référence publique : Yurichev, Dennis — *SAT/SMT by Example* (édition du 12 février 2023), https://web.archive.org/web/20230310055857/https://sat-smt.codes/SAT_SMT_by_example.pdf.",,,,,,,,e0aa3de3675c6448,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-17-Unsat-Cores-CSharp.ipynb,6f927439,markdown,fr,db2fbc005eefe084,"## 1. Du verdict à l'explication
 
 Jusqu'ici, la série posait une question binaire :
@@ -9641,7 +9650,7 @@ IntExpr k = ctx.MkIntConst(""k"");
 // Etape 3 : compter solver.UnsatCore -> doit valoir 2 (deux égalités incompatibles suffisent,
 //           aucun core minimal ne contient les trois)
 Console.WriteLine(""Exercice 3 à compléter."");",,,,,,,,8c7b543fbb27cdf1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-18-Einsteins-Riddle-CSharp.ipynb,dc7a6d82,markdown,fr,0b2970e1e3eb6320,"<- [17 - Unsat Cores](Linq2Z3-17-Unsat-Cores-CSharp.ipynb) | [README Z3](README.md)
+MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-18-Einsteins-Riddle-CSharp.ipynb,dc7a6d82,markdown,fr,1fb2ab066555c422,"<- [17 - Unsat Cores](Linq2Z3-17-Unsat-Cores-CSharp.ipynb) | [README Z3](README.md)
 
 ***
 
@@ -9671,7 +9680,7 @@ L'espace de recherche est colossal : 5 attributs x 5! permutations chacun = (120
 
 ## Source
 
-Le livre-ancrage de la série (**Yurichev, *SAT/SMT by Example***, édition du 12 février 2023) présente cette même famille de problème en §8.2 « Zebra puzzle (AKA Einstein puzzle) » (p. 232) : cinq maisons, cinq groupes d'attributs, **quinze** indices numérotés, et pour conclusion « who owns the zebra? » — la réponse canonique étant que c'est le Japonais. Le carnet garde le **cadre d'encodage** du livre (une variable entière par couple attribut/valeur, `Distinct` par groupe, voisinage encodé en différence de 1), mais résout une **autre instance** : les mêmes **quinze** indices, mais des attributs renommés (le « Japonais » du livre devient ici l'« Allemand », le zèbre devient le **poisson**), et la position de la verte inversée (immédiatement à gauche de la blanche, et non à droite de l'ivoire). D'où la solution affichée : « l'Allemand qui possède le poisson ». Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (section et folio relevés sur la page de l'ouvrage archivé).",,,,,,,,0b2970e1e3eb6320,,,,,,,,,,,,,,,
+Le livre-ancrage de la série (**Yurichev, *SAT/SMT by Example***, édition du 12 février 2023) présente cette même famille de problème en §8.2 « Zebra puzzle (AKA Einstein puzzle) » (p. 232) : cinq maisons, cinq groupes d'attributs, **quinze** indices numérotés, et pour conclusion « who owns the zebra? » — la réponse canonique étant que c'est le Japonais. Le carnet garde le **cadre d'encodage** du livre (une variable entière par couple attribut/valeur, `Distinct` par groupe, voisinage encodé en différence de 1), mais résout une **autre instance** : les mêmes **quinze** indices, mais des attributs renommés (le « Japonais » du livre devient ici l'« Allemand », le zèbre devient le **poisson**), et la position de la verte inversée (immédiatement à gauche de la blanche, et non à droite de l'ivoire). D'où la solution affichée : « l'Allemand qui possède le poisson ». Référence publique : Yurichev, Dennis — *SAT/SMT by Example* (édition du 12 février 2023), https://web.archive.org/web/20230310055857/https://sat-smt.codes/SAT_SMT_by_example.pdf.",,,,,,,,1fb2ab066555c422,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-18-Einsteins-Riddle-CSharp.ipynb,4fd7735c,code,fr,36a8cf47c83a3682,"#r ""../Z3.Linq/.deploy/Microsoft.Z3.dll""
 #r ""../Z3.Linq/.deploy/ExpressionUtils.dll""
 #r ""../Z3.Linq/.deploy/Z3.Linq.dll""
@@ -10539,7 +10548,7 @@ MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-18-Einsteins-Riddle-
 // Etape 4 : verifier l'unicite (bloquer iterativement comme l'exemple guide 2)
 Console.WriteLine(""Exercice 3 a completer : resolvez le mini-Zebra aux 8 indices imposes"");
 ",,,,,,,,232b2057dab8bd1f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-19-Solver-Choice-and-Tactics-CSharp.ipynb,b10c0001,markdown,fr,dbb74af22c5259b7,"# 19 - B10 : solveur et chaine de tactiques configurables
+MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-19-Solver-Choice-and-Tactics-CSharp.ipynb,b10c0001,markdown,fr,f46fb76917f49ec1,"# 19 - B10 : solveur et chaine de tactiques configurables
 
 **Navigation** : [Index SymbolicAI](../../README.md) | [Serie Z3](README.md) | [<< 18 - Einstein](Linq2Z3-18-Einsteins-Riddle-CSharp.ipynb) | [20 - Theorem Rewriters >>](Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb)
 
@@ -10567,7 +10576,7 @@ La question du carnet — quel solveur, et quel réglage — a sa réponse dans 
 
 Aucune instance n'est reprise à l'identique : l'ouvrage n'a pas la grille du carnet, et son tableau croisé porte sur une autre instance. Deux usages s'y opposent même — le livre recommande d'ajuster la logique au fragment de problème, le carnet mesure que le solveur, appelé par l'API brute, accepte un énoncé hors fragment, et que la liaison en DSL le refuse. Le livre écrit en Python avec l'API Z3 directe, le carnet en C# avec la liaison Z3.Linq, et il met en regard le langage de requête et l'API brute sur le même énoncé.
 
-Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (section et folio relevés sur la page de l'ouvrage archivé).",,,,,,,,dbb74af22c5259b7,,,,,,,,,,,,,,,
+Référence publique : Yurichev, Dennis — *SAT/SMT by Example* (édition du 12 février 2023), https://web.archive.org/web/20230310055857/https://sat-smt.codes/SAT_SMT_by_example.pdf.",,,,,,,,f46fb76917f49ec1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-19-Solver-Choice-and-Tactics-CSharp.ipynb,b10c0002,markdown,fr,6abdb4b94ad62e4d,"> **Stack : A+B** - le DSL (`Z3.Linq`) expose le choix de solveur par une **propriete de contexte** ; l'API brute (`Microsoft.Z3`) expose les memes solveurs par des **appels de fabrique** (`MkSolver`, `MkSimpleSolver`, `MkSolver(logic)`). Les deux ecritures sont exercees sur la **meme instance**, et le resultat compare cellule par cellule.
 
 Ce carnet ferme le **dernier item du backlog DSL** (#4616) : les neuf premiers (`B1` a `B9`) sont demontres dans la serie (`14`, `12`, `15`, `11`, `17`, `16`, `02`, `01`), le dixieme - le choix du solveur - n'etait demontre nulle part.",,,,,,,,6abdb4b94ad62e4d,,,,,,,,,,,,,,,
@@ -11017,7 +11026,7 @@ Trois choses a retenir :
 Ce carnet ferme le backlog DSL (#4616) : les dix items sont desormais demontres dans la serie. Il reste un sujet jumeau, hors de ce carnet : les **points d'extension de reecriture** du binding (`[TheoremPredicateRewriter]`, `[TheoremGlobalRewriter]`), qui permettent d'ecrire ses propres regles de reecriture du DSL - un autre carnet, une autre PR.
 
 **Navigation** : [Index SymbolicAI](../../README.md) | [Serie Z3](README.md) | [<< 18 - Einstein](Linq2Z3-18-Einsteins-Riddle-CSharp.ipynb) | [20 - Theorem Rewriters >>](Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb)",,,,,,,,86d073a04482dc9b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb,c20m01,markdown,fr,979cbde23ce9b59e,"<- [19 - Solver Choice and Tactics](Linq2Z3-19-Solver-Choice-and-Tactics-CSharp.ipynb) | [README Z3](README.md)
+MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb,c20m01,markdown,fr,1c071cd3d0d5580e,"<- [19 - Solver Choice and Tactics](Linq2Z3-19-Solver-Choice-and-Tactics-CSharp.ipynb) | [README Z3](README.md)
 
 ***
 
@@ -11077,7 +11086,7 @@ Le carnet 20 ne reprend **ni ces expressions ni cette API** : il démontre les d
 
 Le lien avec §4.5 est donc **thématique** — faire agir une transformation sur la spécification avant que le solveur ne la résolve — et non une instance reprise ; la section suivante de l'ouvrage (§4.6, p. 114) prolonge le même thème en prouvant l'équivalence de deux écritures par absence de contre-exemple, démarche que le carnet rencontre par l'autre chemin, le cœur insatisfiable.
 
-Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (section et folio relevés sur la page de l'ouvrage archivé).",,,,,,,,979cbde23ce9b59e,,,,,,,,,,,,,,,
+Référence publique : Yurichev, Dennis — *SAT/SMT by Example* (édition du 12 février 2023), https://web.archive.org/web/20230310055857/https://sat-smt.codes/SAT_SMT_by_example.pdf.",,,,,,,,1c071cd3d0d5580e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb,c20m02,markdown,fr,6813ca26a4273762,"## La surface publique : deux attributs, deux points d'appel
 
 Le fork expose ces deux mécanismes par des **attributs** — c'est toute la surface publique :

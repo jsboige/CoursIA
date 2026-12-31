@@ -38992,7 +38992,7 @@ draw_triangle(A, B, C, M)
 
 d = {name: np.linalg.norm(M - P) for name, P in [('MA', A), ('MB', B), ('MC', C)]}
 print(""Distances mesurees sur la figure :"", {k: round(float(v), 10) for k, v in d.items()})",,,,,,,,8d59183a1a3eb85b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,7100102b,markdown,fr,7d5b6424bd96b7da,"Les trois distances affichées coïncident : la figure **suggère** fortement le théorème. Mais une figure n'est pas une preuve, pour deux raisons distinctes :
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,7100102b,markdown,fr,5d1889dbce206097,"Les trois distances affichées coïncident : la figure **suggère** fortement le théorème. Mais une figure n'est pas une preuve, pour deux raisons distinctes :
 
 1. elle peut être **mal tracée** — des erreurs d'arrondi ou un dessin approximatif peuvent faire ressembler un triangle quelconque à un triangle rectangle ;
 2. surtout, elle n'est qu'**un seul exemple**. Le théorème parle de *tous* les triangles rectangles, une infinité.
@@ -39002,7 +39002,7 @@ Ce notebook répond à la seconde objection par une machinerie explicite, puis m
 > **Pour aller plus loin — Surviving proofs, *Why Do We Care About Proofs?* (29/08/2026)**
 > Sheydvasser insiste sur le fait qu'une preuve n'est pas seulement un certificat de certitude, mais une *stratégie* qui éclaire. Une figure approchée ne donne ni l'un ni l'autre : ni la certitude (deux tracés peuvent se ressembler sans prouver la même chose), ni la stratégie (la méthode qui a produit le tracé reste cachée). Le passage « figure → équations » qu'on amorce ici commence précisément à *exposer* la stratégie, en remplaçant le coup d'œil par des polynômes explicites.
 > *Senia Sheydvasser, The Deranged Mathematician (Substack), URL https://derangedmathematician.substack.com/p/why-do-we-care-about-proofs*
-> *Archivé : G:\Mon Drive\MyIA\IA\Bibliographie IA\Pedagogie-Proves\Sheydvasser-Surviving-Proofs\2026-08-29_why-do-we-care-about-proofs.html*",,,,,,,,7d5b6424bd96b7da,,,,,,,,,,,,,,,
+> *Senia Sheydvasser, « Why Do We Care About Proofs? », The Deranged Mathematician (Substack), 29 août 2026, https://derangedmathematician.substack.com/p/why-do-we-care-about-proofs*",,,,,,,,5d1889dbce206097,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,4d794257,markdown,fr,9438512e3607d646,"## 2. Traduire l'énoncé en polynômes
 
 Écrivons l'énoncé avec des coordonnées inconnues : $A(x_A, y_A)$, $B(x_B, y_B)$, $C(x_C, y_C)$, $M(x_M, y_M)$.
@@ -39096,7 +39096,7 @@ MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-
 > *Chaque fois que j'ai fabriqué un triangle rectangle, le milieu de l'hypoténuse était équidistant des trois sommets.*
 
 Dix mille confirmations d'un coup — et pourtant, aucun mathématicien ne crierait « preuve ». La section 5 dira exactement pourquoi. Mais d'abord, assurons-nous que la machinerie ne répond pas « oui » à tout.",,,,,,,,92e37e75e8da41ba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,f01cd65a,markdown,fr,8e5169d4ec6a12c3,"## 4. Témoin négatif : la machinerie sait aussi dire non
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,f01cd65a,markdown,fr,0f6f0ca077d999bf,"## 4. Témoin négatif : la machinerie sait aussi dire non
 
 Un test qui valide tout ne prouve rien. Testons un **énoncé faux**, avec la même machinerie, sans prévenir le code :
 
@@ -39107,7 +39107,7 @@ Traduction : $M'$ milieu de $[AB]$, conclusion $C' \equiv M'A^2 - M'C^2 = 0$. Si
 > **Pour aller plus loin — Surviving proofs, *Counterexamples and Contradictions* (12/09/2026)**
 > Sheydvasser recommande de chercher le **contre-exemple le plus simple d'abord**, puis de raffiner. Ici, l'énoncé piège (M' milieu de [AB] équidistant de A et C) est précisément ce genre de contre-exemple *catégorique* — un seul test sur la bonne expression suffit, sans statistique. C'est le pattern « essayer de réfuter avant de chercher à prouver » que l'article 2 défend : si la machinerie ne sait pas dire non, elle ne sait rien dire.
 > *Senia Sheydvasser, The Deranged Mathematician (Substack), URL https://derangedmathematician.substack.com/p/counterexamples-and-contradictions*
-> *Archivé : G:\Mon Drive\MyIA\IA\Bibliographie IA\Pedagogie-Proves\Sheydvasser-Surviving-Proofs\2026-09-12_counterexamples-and-contradictions.html*",,,,,,,,8e5169d4ec6a12c3,,,,,,,,,,,,,,,
+> *Senia Sheydvasser, « Counterexamples and Contradictions », The Deranged Mathematician (Substack), 12 septembre 2026, https://derangedmathematician.substack.com/p/counterexamples-and-contradictions*",,,,,,,,0f6f0ca077d999bf,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,2aa48fe4,code,fr,63b8088f9f883636,"xMp = (xA + xB) / 2            # milieu M' du cote [AB]
 yMp = (yA + yB) / 2
 Cp = sp.expand((xMp - xA)**2 + (yMp - yA)**2 - ((xMp - xC)**2 + (yMp - yC)**2))
@@ -39124,14 +39124,14 @@ print(f""  max |C'| = {np.abs(Cpv).max():.0f}"")
 # Que vaut exactement C' sur une figure qui satisfait l'hypothese ?
 AC2 = (xC - xA)**2 + (yC - yA)**2
 print(""Identite exacte C' + AC^2 - H = 0 ?"", sp.expand(Cp + AC2 - H) == 0)",,,,,,,,63b8088f9f883636,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,6d91e641,markdown,fr,73919e86a2a14cd0,"**Lecture du résultat.** L'énoncé piège est rejeté sur **toutes** les figures : le test **discrimine**, il n'est pas un moulin à « oui ». Et le rejet est catégorique, pas statistique : la dernière ligne le montre, l'identité exacte $C' = H - AC^2$ vaut pour *toute* figure — donc $C' = -AC^2$ sur les figures rectangle en $A$, strictement négatif dès que $C \neq A$.
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,6d91e641,markdown,fr,ca50c0ce731dcd24,"**Lecture du résultat.** L'énoncé piège est rejeté sur **toutes** les figures : le test **discrimine**, il n'est pas un moulin à « oui ». Et le rejet est catégorique, pas statistique : la dernière ligne le montre, l'identité exacte $C' = H - AC^2$ vaut pour *toute* figure — donc $C' = -AC^2$ sur les figures rectangle en $A$, strictement négatif dès que $C \neq A$.
 
 Le test numérique distingue donc déjà trois régimes : **toujours vrai** (le fil rouge), **toujours faux** (le piège ci-dessus), et — l'exercice 2 en fabriquera un — **parfois vrai** : un énoncé qui ne tient que sur une sous-famille de figures. Cette catégorie intermédiaire, la plus sournoise pour un test numérique, est exactement celle que l'algèbre du notebook 02 traitera proprement, via les **conditions de non-dégénérescence**.
 
 > **Pour aller plus loin — Surviving proofs, *Counterexamples and Contradictions* (12/09/2026, suite)**
 > Sheydvasser note qu'un contre-exemple *exact* (ici, l'identité $C' = H - AC^2$ qui vaut $-AC^2 < 0$ sur tout triangle rectangle non dégénéré) est plus probant qu'un rejet statistique. La machinerie numérique fait ici *les deux* : elle rejette sur 10 000 figures, mais la cellule markdown qui suit exhibe l'identité algébrique qui fonde le rejet. C'est exactement le geste « contre-exemple d'abord, puis explication » qu'elle recommande dans son article 2.
 > *Senia Sheydvasser, The Deranged Mathematician (Substack), URL https://derangedmathematician.substack.com/p/counterexamples-and-contradictions*
-> *Archivé : G:\Mon Drive\MyIA\IA\Bibliographie IA\Pedagogie-Proves\Sheydvasser-Surviving-Proofs\2026-09-12_counterexamples-and-contradictions.html*",,,,,,,,73919e86a2a14cd0,,,,,,,,,,,,,,,
+> *Senia Sheydvasser, « Counterexamples and Contradictions », The Deranged Mathematician (Substack), 12 septembre 2026, https://derangedmathematician.substack.com/p/counterexamples-and-contradictions*",,,,,,,,ca50c0ce731dcd24,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,06fd8e28,markdown,fr,8bdd6b4e7afcc0b3,"## 5. Pourquoi ce n'est pas encore une preuve
 
 L'objection logique au test numérique tient en un fait d'algèbre élémentaire :
@@ -39159,7 +39159,7 @@ MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-
 2. peut-on la **majorer**, sans connaître le polynôme d'avance ?
 
 La réponse à ces deux questions est un théorème célèbre, et c'est lui qui sauve l'honneur du test numérique.",,,,,,,,c06428cab54f2556,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,50004117,markdown,fr,470ba172a00eef8f,"## 6. Schwartz–Zippel : le test devient preuve probabiliste
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,50004117,markdown,fr,1fd9b480d847add0,"## 6. Schwartz–Zippel : le test devient preuve probabiliste
 
 > **Lemme (Schwartz–Zippel, 1980).** Soit $P \neq 0$ un polynôme de degré total $d$ en $n$ variables, et $S$ un ensemble fini de nombres. Si on tire chaque variable **indépendamment et uniformément** dans $S$, alors
 > $$\Pr\big[\,P(x_1, \dots, x_n) = 0\,\big] \;\le\; \frac{d}{|S|}.$$
@@ -39171,7 +39171,7 @@ Vérifions le lemme **empiriquement** sur un polynôme non nul de degré 2, en c
 > **Pour aller plus loin — Surviving proofs, *Heuristics and Numerics* (19/09/2026)**
 > Sheydvasser insiste : « accumuler des données n'est pas inférer ; il faut un *modèle* qu'on cherche à réfuter ». Le lemme Schwartz-Zippel est précisément cette formalisation : un polynôme non nul est un *modèle* dont la probabilité de faux-zéro sous tirage uniforme est bornée par $d/|S|$. Le test numérique devient une preuve probabiliste *parce qu'on a exhibé le modèle* — c'est le geste « formuler un modèle réfutable » qu'elle recommande.
 > *Senia Sheydvasser, The Deranged Mathematician (Substack), URL https://derangedmathematician.substack.com/p/heuristics-and-numerics*
-> *Archivé : G:\Mon Drive\MyIA\IA\Bibliographie IA\Pedagogie-Proves\Sheydvasser-Surviving-Proofs\2026-09-19_heuristics-and-numerics.html*",,,,,,,,470ba172a00eef8f,,,,,,,,,,,,,,,
+> *Senia Sheydvasser, « Heuristics and Numerics », The Deranged Mathematician (Substack), 19 septembre 2026, https://derangedmathematician.substack.com/p/heuristics-and-numerics*",,,,,,,,1fd9b480d847add0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,65cb7bcb,code,fr,58e178c379818ba5,"# Mesure du taux d'annulation d'un polynome non nul de degre 2 sur des grilles entieres.
 # Polynome temoin : P(u, v) = u*v + u^2  (non nul, degre total 2).
 def zero_rate_on_grid(half_span):
@@ -39440,7 +39440,7 @@ G3 = sp.groebner([H2a, H2b], xB, yB, xC, yC, xD, yD, order='lex')
 print(""G3 ="", G3)
 reste3 = G3.reduce(CONCL)[1]
 print(""reste de CONCL :"", reste3, ""| nul ?"", reste3 == 0)",,,,,,,,be3a739ed461c675,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,cell-02-21,markdown,fr,bd2cf53b52d59fd7,"### Lecture du résultat — l'échec est informatif
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,cell-02-21,markdown,fr,3ca6bdb034d6da93,"### Lecture du résultat — l'échec est informatif
 
 Le reste est non nul : la machine **ne démontre pas** l'alignement à partir des seules hypothèses. Mais lisez la base :
 
@@ -39451,11 +39451,11 @@ Le troisième élément contient **la conclusion elle-même, multipliée par $y_
 > **Pour aller plus loin — Surviving proofs, *The Importance of Understanding* (05/09/2026)**
 > Sheydvasser recommande, en principe 2, de *situer un échec dans son réseau de concepts*. Ici, la base de Gröbner $G_3$ ne démontre pas l'alignement à partir des seules hypothèses, mais elle exhibe **la conclusion elle-même** dans la base — c'est exactement l'inverse d'un mur silencieux : l'échec *dit quelque chose*. C'est le geste « lire structurellement » qu'elle défend à l'article 1 : un polynôme dans une base de Gröbner n'est pas juste un terme technique, c'est une position dans un réseau qui révèle où la preuve *manque*.
 > *Senia Sheydvasser, The Deranged Mathematician (Substack), URL https://derangedmathematician.substack.com/p/the-importance-of-understanding*
-> *Archivé : G:\Mon Drive\MyIA\IA\Bibliographie IA\Pedagogie-Proves\Sheydvasser-Surviving-Proofs\2026-09-05_the-importance-of-understanding.html*",,,,,,,,bd2cf53b52d59fd7,,,,,,,,,,,,,,,
+> *Senia Sheydvasser, « The Importance of Understanding », The Deranged Mathematician (Substack), 5 septembre 2026, https://derangedmathematician.substack.com/p/the-importance-of-understanding*",,,,,,,,3ca6bdb034d6da93,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,code-02-22,code,fr,45ddf25d36311ab3,"# Contre-exemple : B = A rend les deux hypotheses trivialement vraies
 sub_BA = {xB: 0, yB: 0, xC: 1, yC: 0, xD: 0, yD: 1}
 print(""H2a ="", H2a.subs(sub_BA), ""| H2b ="", H2b.subs(sub_BA), ""| CONCL ="", CONCL.subs(sub_BA))",,,,,,,,45ddf25d36311ab3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,cell-02-23,markdown,fr,5768be0b2a084da9,"### Lecture du résultat — le théorème est faux tel qu'énoncé
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,cell-02-23,markdown,fr,9144fa788c7eba32,"### Lecture du résultat — le théorème est faux tel qu'énoncé
 
 Avec $B = A$ : les deux hypothèses valent $0$ *trivialement* (le vecteur $\vec{AB}$ est nul, « perpendiculaire » à tout), et la conclusion vaut $1$ — $C = (1,0)$ et $D = (0,1)$ ne sont pas alignés avec $A$.
 
@@ -39464,7 +39464,7 @@ Le théorème géométrique, énoncé avec des mots, sous-entendait **$B \neq A$
 > **Pour aller plus loin — Surviving proofs, *Counterexamples and Contradictions* (12/09/2026)**
 > Sheydvasser recommande de chercher le contre-exemple le plus simple d'abord. Ici, $B = A$ est exactement ce contre-exemple *catégorique* : il rend les deux hypothèses trivialement vraies (le vecteur $\vec{AB}$ est nul, donc perpendiculaire à tout) et la conclusion trivialement fausse. C'est le pattern Sheydvasser art. 2 : « dégénéré par construction → généraliser l'énoncé pour exclure la dégénérescence » — ici en exigeant $B \neq A$, ce que la cellule [25] fait explicitement par saturation de l'idéal.
 > *Senia Sheydvasser, The Deranged Mathematician (Substack), URL https://derangedmathematician.substack.com/p/counterexamples-and-contradictions*
-> *Archivé : G:\Mon Drive\MyIA\IA\Bibliographie IA\Pedagogie-Proves\Sheydvasser-Surviving-Proofs\2026-09-12_counterexamples-and-contradictions.html*",,,,,,,,5768be0b2a084da9,,,,,,,,,,,,,,,
+> *Senia Sheydvasser, « Counterexamples and Contradictions », The Deranged Mathematician (Substack), 12 septembre 2026, https://derangedmathematician.substack.com/p/counterexamples-and-contradictions*",,,,,,,,9144fa788c7eba32,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,cell-02-24,markdown,fr,8ae8800e27d13c7c,"### §7 — L'astuce de Ritt : rendre $g$ inversible
 
 L'astuce (due à Ritt, systématisée par Wu) est d'une élégance totale : pour imposer $g \neq 0$, on adjoint à l'idéal le polynôme
@@ -73006,14 +73006,14 @@ MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-
 4. Le reste concerne l'idéal qui conserve l'ancienne hypothèse sur les coordonnées initiales. Le cisaillement ne préserve pas l'orthogonalité. Pour `a = 1`, le triangle obtenu n'est plus rectangle en B, même si $M$ reste le milieu de $[AC]$. L'énoncé Lean emploie directement `⟪u, v⟫_ℝ = 0` sans coordonnées, mais son hypothèse doit toujours être vérifiée.
 
 </details>",,,,,,,,84c0f0eef7d0c995,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb,52387427,markdown,fr,5fff660637866289,"### Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb,52387427,markdown,fr,933f09bfe2bb39bb,"### Pour aller plus loin
 
 - **Reprendre le fil rouge par trois méthodes** : [Geometry-01 — De la figure à l'équation](Geometry-01-From-Figure-To-Equation-Python.ipynb), [Geometry-02 — Prouver par l'algèbre](Geometry-02-From-Equation-To-Proof-Python.ipynb) et [Geometry-03 — La méthode de Wu](Geometry-03-Wu-Method-Python.ipynb) donnent les trois regards dont ce carnet mesure le pont avec le noyau.
 - **Explorer les accrétions** : [Geometry-02b — Saturation et Nullstellensatz](Geometry-02b-Saturation-Nullstellensatz-Python.ipynb) formalise les conditions de non-dégénérescence ; [Geometry-03b — Décomposition de Ritt](Geometry-03b-Ritt-Decomposition-Python.ipynb) poursuit l'élimination ; [Geometry-04 — DD+AR](Geometry-04-DD-AR-Python.ipynb) et [Geometry-04b — IMO-AG-30](Geometry-04b-IMO-AG-30-Python.ipynb) relient le calcul algébrique au raisonnement synthétique.
 - **Suivre l'accrétion suivante** : [Geometry-05b — La largeur moyenne](Geometry-05b-Largeur-Moyenne-Python.ipynb) quitte le cadre algébrique pour une quantité géométrique — la largeur moyenne `W(K)` d'un polygone convexe, calculée exactement puis approchée par deux estimateurs numériques.
 - **Entrer dans le lac** : [Lean-38 — Capstone Geometry Lean/Python](Lean-38-Capstone-Geometry-Lean-Python.ipynb) est l'escalier d'entrée déjà cité ; le [README de `geometry_lean`](geometry_lean/README.md) documente les modules et leur vérification, dont le pont Gröbner et la décomposition de Ritt.
-- **Comparer avec un autre organe de décision** : la série [SMT/Z3](../../../SymbolicAI/SMT/README.md) rend une décision sous contraintes et produit des contre-exemples — une autre manière de faire vérifier un raisonnement par une machine, complémentaire du certificat algébrique et du terme de preuve.
-",,,,,,,,5fff660637866289,,,,,,,,,,,,,,,
+- **Comparer avec un autre organe de décision** : la série [SMT/Z3](../../../SymbolicAI/SolveursSMT/README.md) rend une décision sous contraintes et produit des contre-exemples — une autre manière de faire vérifier un raisonnement par une machine, complémentaire du certificat algébrique et du terme de preuve.
+",,,,,,,,933f09bfe2bb39bb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-04-Geometrie-Hyperbolique-Python.ipynb,23386bd0,markdown,fr,5f2a9b90b2083cc1,"### Lecture du résultat
 
 SnapPy triangule le complémentaire de `4_1` en **deux tétraèdres idéaux**, et rend pour chacun une forme `z = 0.5 + 0.866...i` — aux erreurs d'arrondi près (`0.49999999999999956+0.8660254037844379j` et sa voisine), c'est `e^{i.pi/3}`, la racine sixième de l'unité : le tétraèdre **idéal régulier**. Le volume par tétraèdre (`1.0149416064096537`) est déjà imprimé par le moteur : c'est le volume de Bloch-Wigner `D(e^{i.pi/3})`, que la section 2 recalculera de zéro par une voie indépendante. Les deux tétraèdres portent des formes voisines mais distinctes au dernier bit (l'une `z`, l'autre son image par `z -> 1/(1-z)` à l'arrondi près) : ce ne sont pas deux copies d'un même hasard, c'est la contrainte de raccordement qui s'annonce déjà dans les valeurs.",,,,,,,,5f2a9b90b2083cc1,,,,,,,,,,,,,,,
@@ -83595,13 +83595,13 @@ MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-
 
 </details>
 ",,,,,,,,b9ffe618fb53078a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,94f77516,markdown,fr,247dc7b404ad23d4,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,94f77516,markdown,fr,03afef215f4f9f92,"## Pour aller plus loin
 
 - **Passer du test au certificat** : [Geometry-02 — Prouver par l'algèbre](Geometry-02-From-Equation-To-Proof-Python.ipynb) remplace le « il a tenu sur 10 000 figures » par un reste **nul** dans une base de Gröbner, et [Geometry-03 — La méthode de Wu](Geometry-03-Wu-Method-Python.ipynb) en donne la version incrémentale, sans réécriture globale.
 - **Le corpus de référence des encodages** : S.-C. Chou, *Mechanical Geometry Theorem Proving* (1988) — le recueil qui normalise le geste « figure → polynômes » et ses conditions de non-dégénérescence.
 - **Lire la borne de Schwartz–Zippel comme un instrument** : le tableau de la §5 (0.4000, 0.1818, 0.0952, 0.0198) donne la probabilité de faux accord selon la taille du tirage — le même lemme fonde les tests aléatoires de recherche de contre-exemples.
-- **Dans ce dépôt** : la série [SMT/Z3](../../../SymbolicAI/SMT/README.md) rend la version **décisionnelle** du même geste — au lieu de mesurer un taux d'accord, Z3 *produit* le contre-exemple.
-",,,,,,,,247dc7b404ad23d4,,,,,,,,,,,,,,,
+- **Dans ce dépôt** : la série [SMT/Z3](../../../SymbolicAI/SolveursSMT/README.md) rend la version **décisionnelle** du même geste — au lieu de mesurer un taux d'accord, Z3 *produit* le contre-exemple.
+",,,,,,,,03afef215f4f9f92,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,6788995e,markdown,fr,556c1b571c02be62,"#### 3.1 — L'exemple annoncé, exécuté : un ordre des diviseurs dit « non » sur un polynôme de l'idéal
 
 L'affirmation qui précède mérite un calcul. Exécutons-la sur l'exemple qu'elle cite.
@@ -83742,12 +83742,12 @@ MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equatio
 
 </details>
 ",,,,,,,,0c81f74869b2a42c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,4dc78f00,markdown,fr,688f2843ed30baf1,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,4dc78f00,markdown,fr,1e890be1cb2a71d6,"## Pour aller plus loin
 
 - **L'astuce de saturation, poussée jusqu'au bout** : [Geometry-02b — Saturation et Nullstellensatz](Geometry-02b-Saturation-Nullstellensatz-Python.ipynb) calcule l'idéal saturé `I : g^∞` comme un idéal du plan, exhibe ses générateurs, et exécute la dérivation du Nullstellensatz faible → fort avec les cofacteurs à l'appui.
 - **La voie incrémentale** : [Geometry-03 — La méthode de Wu](Geometry-03-Wu-Method-Python.ipynb) remplace la base de Gröbner par la pseudo-division et les ensembles caractéristiques — le moteur que les systèmes de preuve géométrique ont préféré.
-- **Dans ce dépôt** : la série [SMT/Z3](../../../SymbolicAI/SMT/README.md) installe l'organe `real_geometry_bridge.py` utilisé ici — la décision sous contraintes comme organe natif à côté du certificat algébrique.
-",,,,,,,,688f2843ed30baf1,,,,,,,,,,,,,,,
+- **Dans ce dépôt** : la série [SMT/Z3](../../../SymbolicAI/SolveursSMT/README.md) installe l'organe `real_geometry_bridge.py` utilisé ici — la décision sous contraintes comme organe natif à côté du certificat algébrique.
+",,,,,,,,1e890be1cb2a71d6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb,c000,markdown,fr,22c99dfcba969dd3,"# Geometry 02b — Saturation et Nullstellensatz : l'opération derrière l'astuce
 
 **Public : Licence** — accrétion du notebook [02](Geometry-02-From-Equation-To-Proof-Python.ipynb) (*From Equation to Proof*), qu'elle suppose lu ; la série se lit sans ouvrir cette lettre (cf [README](README.md)).
@@ -128202,3 +128202,48 @@ MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-10-Reflexion-Thur
 
 Carnet de distillation reflexif issu du pli 1 de l'Epic Origami #20404 (issue #20426), grain `DEEP/notebook-python`.
 ",,,,,,,,da46044bcbe5f8f0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,37497f68,markdown,fr,7de54d471dbf3496,"#### 3.2 — L'ordre des monômes change le reste : l'exemple de $f = x^2 + 2xy + 1$
+
+La section 3 invoque deux dépendances : l'ordre des **diviseurs** et l'ordre des **monômes**. Le 3.1 a exécuté la première. Cet exemple-ci garde la même liste de diviseurs, $P = [xy + 1,\ x + y]$, dans le même ordre pour tous les calculs, et ne fait varier que l'ordre des monômes.
+
+**Le polynôme.** $f = x^2 + 2xy + 1$. Contrairement au 3.1, aucune factorisation visible ne le trahit. Il **appartient** pourtant à l'idéal $\langle xy + 1,\ x + y \rangle$ : la combinaison $f = (xy + 1) + x\,(x + y)$, une fois développée, le montre.
+
+**Prédiction, écrite avant le calcul.** Sous `lex` avec $x > y$, on prédit `reste 0` (quotients $[1,\ x]$, `appartenance lue : True`). Sous `lex` avec $y > x$, on prédit un reste **non nul**, `x**2 - 1` (quotients $[2,\ 0]$, `appartenance lue : False`) : un faux « non ». Sous `grevlex`, on prédit de nouveau `reste 0` (quotients $[1,\ x]$, `appartenance lue : True`).
+
+**Le témoin.** $f_{\text{témoin}} = xy$, divisé par la même liste $[xy + 1,\ x + y]$ sous les trois ordres, doit rendre le **même reste partout** : `-1`, donc `appartenance lue : False`. Ce « non » est correct : le point $(x, y) = (-1, 1)$ annule les deux générateurs mais pas $xy$. Le témoin montre ce qu'est un cas insensible à l'ordre : quand l'ordre des monômes ne change pas la marche de la division, le reste ne bouge pas.
+
+**La réparation.** La réduction de $f$ par la base de Gröbner de $P$ doit rendre `0` sous les trois ordres. Les bases elles-mêmes dépendent de l'ordre : on attend `[x + y, y**2 - 1]` sous `lex` $x > y$, `[x + y, x**2 - 1]` sous `lex` $y > x$, `[y**2 - 1, x + y]` sous `grevlex`.
+
+**Deux issues affaibliraient l'affirmation.** Le même reste sous les trois ordres : l'ordre des monômes ne compterait pas. Un reste non nul après réduction par la base : la réparation échouerait.",,,,,,,,7de54d471dbf3496,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,d7474dcb,code,fr,89802353889c5d9b,"# L'exemple de l'ordre des monomes : f = x^2 + 2*x*y + 1 est dans l'ideal <x*y + 1, x + y>
+f_mon = x ** 2 + 2 * x * y + 1
+P_mon = [x * y + 1, x + y]
+
+print(""factorisation de f :"", sp.factor(f_mon))
+print(""identite (x*y + 1) + x*(x + y) - f :"", sp.expand((x * y + 1) + x * (x + y) - f_mon))
+
+# Division naive : meme dividende, memes diviseurs dans le meme ordre, seul l'ordre des monomes change
+for nom, variables, ordre in ordres:
+    quotients, reste = sp.reduced(f_mon, P_mon, *variables, order=ordre)
+    print(f""naive | {nom} | quotients {quotients} | reste {reste} | appartenance lue : {reste == 0}"")
+
+# Temoin : f = x*y, memes diviseurs, meme code ; le reste ne doit pas dependre de l'ordre des monomes
+f_temoin = x * y
+for nom, variables, ordre in ordres:
+    quotients, reste = sp.reduced(f_temoin, P_mon, *variables, order=ordre)
+    print(f""temoin | {nom} | quotients {quotients} | reste {reste} | appartenance lue : {reste == 0}"")
+
+# La reparation : le reste par la base de Groebner ne depend pas de l'ordre des monomes
+for nom, variables, ordre in ordres:
+    base = [p.as_expr() for p in sp.groebner(P_mon, *variables, order=ordre).polys]
+    reste = sp.reduced(f_mon, base, *variables, order=ordre)[1]
+    print(f""par la base | {nom} | {base} | reste {reste}"")",,,,,,,,89802353889c5d9b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,91514e4c,markdown,fr,aa2638d894a8b0f6,"### Lecture du résultat — l'ordre des monômes tranche le reste
+
+**Même dividende, mêmes diviseurs, deux restes.** La liste $P = [xy + 1,\ x + y]$ n'a pas bougé ; seul l'ordre des monômes change. Les sorties le montrent : sous `lex, x > y`, `quotients [1, x] | reste 0 | appartenance lue : True` ; sous `lex, y > x`, `quotients [2, 0] | reste x**2 - 1 | appartenance lue : False` ; sous `grevlex`, `quotients [1, x] | reste 0 | appartenance lue : True`. La ligne `identite (x*y + 1) + x*(x + y) - f : 0` confirme l'appartenance, que `factorisation de f : x**2 + 2*x*y + 1` ne laissait pas voir.
+
+**Pourquoi.** Sous `lex, x > y`, les têtes des diviseurs sont $xy$ (pour $xy + 1$) et $x$ (pour $x + y$) : $f$ se réduit en $x\,(x + y)$, puis en $1\cdot(xy + 1)$, d'où `quotients [1, x]` et un reste nul. Sous `lex, y > x`, la tête de $x + y$ devient $y$ : le monôme dominant de $f$ est $2xy$, que $xy + 1$ absorbe en prenant $2$ (`quotients [2, 0]`) ; il reste $x^2 - 1$, dont aucun monôme n'est divisible par les têtes $xy$ et $y$. L'algorithme s'arrête et laisse `reste x**2 - 1` — un faux « non ». Sous `grevlex`, la tête de $x + y$ est de nouveau $x$ : le même chemin qu'en `lex, x > y` mène à `reste 0`.
+
+**Le témoin.** Divisé par la même liste sous les trois ordres, $xy$ rend partout `quotients [1, 0] | reste -1 | appartenance lue : False`. La raison est stable : la tête de $xy + 1$ est $xy$ sous les trois ordres, donc le premier pas retire $xy + 1$ tout entier et laisse $-1$, qu'aucune tête ne divise. Ce « non » est correct : le point $(x, y) = (-1, 1)$ annule les deux générateurs mais pas $xy$. Le témoin montre qu'un reste insensible à l'ordre est ce qu'on attend quand la marche de la division ne change pas.
+
+**La réparation.** Par la base de Gröbner, $f$ rend `reste 0` sous les trois ordres : `par la base | lex, x > y | [x + y, y**2 - 1] | reste 0`, `par la base | lex, y > x | [x + y, x**2 - 1] | reste 0`, `par la base | grevlex | [y**2 - 1, x + y] | reste 0`. Les bases elles-mêmes dépendent de l'ordre des monômes — les trois listes imprimées diffèrent — mais leur reste de $f$ est nul dans tous les cas : l'appartenance se lit sans dépendre du choix de l'ordre, ce que la division naïve ne sait pas faire.",,,,,,,,aa2638d894a8b0f6,,,,,,,,,,,,,,,

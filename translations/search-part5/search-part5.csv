@@ -1,6 +1,6 @@
 notebook,cell_id,cell_type,src_lang,src_hash,text_fr,text_en,text_es,text_ar,text_fa,text_zh,text_ru,text_pt,hash_fr,hash_en,hash_es,hash_ar,hash_fa,hash_zh,hash_ru,hash_pt,src_hash_en,src_hash_es,src_hash_ar,src_hash_fa,src_hash_zh,src_hash_ru,src_hash_pt,translate_policy
-MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-01-EdgeColoring-Tutte-CSharp.ipynb,34da5363,code,fr,8f22401738a1d471,"#r ""nuget: Microsoft.Z3, 4.12.2""
-#load ""../../SymbolicAI/SMT/Z3-API/Z3NativeLoader.cs""
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-01-EdgeColoring-Tutte-CSharp.ipynb,34da5363,code,fr,8a71f9c96cae6f03,"#r ""nuget: Microsoft.Z3, 4.12.2""
+#load ""../../SymbolicAI/SolveursSMT/Z3/Z3NativeLoader.cs""
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,7 +15,7 @@ int SEED = 42;
 int N_TRIES_PAR_TAILLE = 12;
 
 Console.WriteLine($""Configuration : batch={BATCH_MODE}, seed={SEED}, essais_par_taille={N_TRIES_PAR_TAILLE}"");
-",,,,,,,,8f22401738a1d471,,,,,,,,,,,,,,,
+",,,,,,,,8a71f9c96cae6f03,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-01-EdgeColoring-Tutte-CSharp.ipynb,29994c43,markdown,fr,26071eb6c39074c8,"# Frontieres-01 : Coloration d'arêtes et conjecture de Tutte (C#)
 
 **Navigation** : [Version Python](Frontieres-01-EdgeColoring-Tutte-Python.ipynb) | [Version Rust](Frontieres-01-EdgeColoring-Tutte-Rust.ipynb) | [Série Search](../README.md)

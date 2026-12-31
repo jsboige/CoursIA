@@ -6989,13 +6989,13 @@ BATCH_MODE = ""true""
 N_SWEEP = 50
 SEEDS = 12
 N_ORACLE = 8",,,,,,,,9aeefb36853e7d91,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb,c02b0131b4,markdown,fr,f0f56bda0b3cc216,"# Complexity-02b — Le seuil du 3-SAT, mesuré contre la densité
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb,c02b0131b4,markdown,fr,18b692bdcc42bb2f,"# Complexity-02b — Le seuil du 3-SAT, mesuré contre la densité
 
-**Navigation** : [Index](README.md) | [Version C#](Complexity-02b-SAT-PhaseTransition-CSharp.ipynb) | [02 — Vérifier ou trouver](Complexity-02-P-NP-Reduction-Python.ipynb) | [03 — Plus de temps, plus de problèmes →](Complexity-03-HierarchieTemporelle-Python.ipynb)
+**Navigation** : [Index](README.md) | [Version C#](Complexity-02b-SAT-PhaseTransition-CSharp.ipynb) | [02 — Vérifier ou trouver](Complexity-02-P-NP-Reduction-Python.ipynb) | [03 — Plus de temps, plus de problèmes →](Complexity-03-HierarchieTemporelle-Python.ipynb) | [Version Rust](Complexity-02b-SAT-PhaseTransition-Rust.ipynb)
 
 La série parle de « densité-seuil `4,267n` ». Ce carnet trace la courbe qui donne un sens à ces mots :
 le taux de satisfaisabilité et le coût de la recherche, **contre `m/n`**, à taille fixe — et le contrôle
-discriminant qui montre que ce n'est pas le seuil qui coûte cher, c'est le problème.",,,,,,,,f0f56bda0b3cc216,,,,,,,,,,,,,,,
+discriminant qui montre que ce n'est pas le seuil qui coûte cher, c'est le problème.",,,,,,,,18b692bdcc42bb2f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb,c02b02aa84,markdown,fr,8e5209e4294642a0,"## 0. Pourquoi ce carnet
 
 Le palier [02 — Vérifier ou trouver : P, NP, certificat, réduction](Complexity-02-P-NP-Reduction-Python.ipynb)
@@ -7016,7 +7016,7 @@ Ce carnet prend l'**autre axe**. `n` fixe, on fait varier le nombre de clauses. 
 
 Ce carnet ne prétend pas établir la valeur du seuil. Il mesure une **bande** et déclare sa résolution.
 ",,,,,,,,8e5209e4294642a0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb,c02b03915c,markdown,fr,cbc4459de57ed043,"## 1. Trois niveaux, et un quatrième pour ce qu'on ne fait pas
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb,c02b03915c,markdown,fr,164cb2f3f18b336b,"## 1. Trois niveaux, et un quatrième pour ce qu'on ne fait pas
 
 La série distingue **Mesuré** (produit par une cellule de ce carnet), **Cité** (vient d'une source
 externe, non reproduit ici) et **Absent** (ni l'un ni l'autre). Ce carnet ajoute un quatrième statut,
@@ -7030,7 +7030,8 @@ celui qu'on oublie le plus souvent : **non résolu par la mesure** — l'expéri
 | Le coût de la recherche culmine dans la bande de transition | **Mesuré** (avec la dépendance à la statistique) |
 | Le 2-SAT a un seuil de satisfaisabilité, et un pic de coût d'un ordre de grandeur moindre que le 3-SAT | **Mesuré** |
 | La bande de transition se resserre quand `n` croît | **Mesuré**, grossièrement (trois tailles) |
-| Le pic de coût survit au changement d'heuristique de branchement | **Mesuré** (§6) — formes stables, valeurs qui s'écartent || La valeur `4,267` du seuil 3-SAT | **Cité** — et **non résolu** par cet échantillon (voir §7) |
+| Le pic de coût survit au changement d'heuristique de branchement | **Mesuré** (§6) — formes stables, valeurs qui s'écartent |
+| La valeur `4,267` du seuil 3-SAT | **Cité** — et **non résolu** par cet échantillon (voir §7) |
 | Le seuil exact pour `n → ∞`, `k = 3` | **Absent** — aucune valeur n'en est démontrée : elle est inconnue (voir ci-dessous) |
 
 **Ce qui est démontré, et ce qui ne l'est pas.** La dernière ligne mérite d'être lue précisément, parce
@@ -7046,7 +7047,7 @@ are*, IJCAI-91) et Mitchell, Selman & Levesque (*Hard and easy distributions of 
 sont nommées ici au niveau **Cité**, comme Friedgut pour l'existence du seuil net. Elles n'ont pas été
 relues pour ce carnet, et aucun chiffre n'en est recopié : tout ce qui est affirmé quantitativement
 ci-dessous est produit par les cellules.
-",,,,,,,,cbc4459de57ed043,,,,,,,,,,,,,,,
+",,,,,,,,164cb2f3f18b336b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb,c02b04a8a4,code,fr,e9259384d79414e4,"import itertools
 import random
 import statistics
@@ -7282,21 +7283,21 @@ duree_3sat = time.perf_counter() - debut
 afficher(res_3sat, f""3-SAT, n = {N_SWEEP}, {SEEDS} instances par point"")
 print(f""duree du balayage : {duree_3sat:.1f} s"")
 ",,,,,,,,ae1e7e6cd6ee50d2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb,c02b140cad,markdown,fr,11609f1a703eff56,"### Lecture du résultat — trois régimes, et le ventre au milieu
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb,c02b140cad,markdown,fr,c843301ada0aed45,"### Lecture du résultat — trois régimes, et le ventre au milieu
 
 Trois régimes se lisent d'un trait, et ils ne se ressemblent pas :
 
 - **en dessous de 3,5** — toutes les instances sont satisfaisables, et le coût est **plat** : une vingtaine
   de nœuds. Le problème est facile, et il l'est pour une raison simple : il y a peu de clauses, donc peu
   de contraintes, donc DPLL trouve une affectation avec très peu de retour arrière.
-- **entre 4,0 et 5,0** — la fraction satisfaisable tombe (0,83 → 0,33), et le coût décolle de plus d'un
+- **entre 4,0 et 5,0** — la fraction satisfaisable tombe de 0,83 à 0,08 (0,33 à 4,50), et le coût décolle de plus d'un
   ordre de grandeur. C'est la bande où les deux régimes se mélangent.
 - **à 6,0** — plus rien n'est satisfaisable, et le coût **redescend** sous son niveau de la bande. Une
   instance insatisfaisable est souvent réfutée vite : la contradiction est locale et la propagation seule
   la trouve. « Difficile » n'est donc pas synonyme de « sans solution » — c'est le mélange des deux qui coûte.
 
 Ce dernier point est le plus utile pédagogiquement : la difficulté n'est pas une fonction croissante de la
-densité. Elle a un **ventre**, et il faut le voir pour le croire.",,,,,,,,11609f1a703eff56,,,,,,,,,,,,,,,
+densité. Elle a un **ventre**, et il faut le voir pour le croire.",,,,,,,,c843301ada0aed45,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb,c02b153466,markdown,fr,13331b6190239b33,"### 3.1 Les deux courbes, côte à côte
 
 Deux panneaux, même axe des abscisses : à gauche la fraction satisfaisable, à droite le coût. La bande de
@@ -7363,7 +7364,7 @@ res_2sat = balayer(N_SWEEP, 2, densites_2sat, range(SEEDS))
 duree_2sat = time.perf_counter() - debut
 afficher(res_2sat, f""2-SAT, n = {N_SWEEP}, {SEEDS} instances par point"")
 print(f""duree du balayage : {duree_2sat:.1f} s"")",,,,,,,,723412d4b400cf02,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb,c02b2070c4,markdown,fr,13e9d02251186854,"### Lecture du résultat — le 2-SAT a un seuil, et un relief d'un autre ordre de grandeur
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb,c02b2070c4,markdown,fr,e1f52c18853883ba,"### Lecture du résultat — le 2-SAT a un seuil, et un relief d'un autre ordre de grandeur
 
 Le 2-SAT **a** une transition : les douze instances de `m/n = 1,0` sont satisfaisables, celles de `2,0`
 ne le sont plus, et le passage se fait entre les deux (0,83 à `1,20`). Le seuil existe donc bien.
@@ -7376,7 +7377,7 @@ Le coût, lui, bouge — mais d'un ordre de grandeur moindre. Au pire point du p
 Les deux balayages partagent un point, `m/n = 4,26` soit `m = 213` pour `n = 50` : là, le 3-SAT culmine à
 **1059** nœuds et le 2-SAT à **5**, un facteur **212**. C'est la comparaison à retenir, parce qu'elle
 porte sur la même taille, le même nombre de clauses et le même solveur. Le « près de dix fois » vient de
-l'appariement inverse — le pic du 2-SAT (`1,20`) contre un point du 3-SAT hors de sa bande critique : il
+l'appariement inverse — le pic du 2-SAT (`1,20`) contre le pic du 3-SAT (`4,26`), chacun pris à sa propre densité : il
 mélange deux densités, là où le facteur 212 les fixe.
 
 Ce que l'instrument mesure ici, et qu'il faut nommer précisément, c'est un **mécanisme** : la propagation
@@ -7396,11 +7397,11 @@ observe ; ce n'est pas ce que le carnet a mesuré. Un compteur de nœuds sur dou
 
 La formulation exacte, si l'on veut la garder en une ligne : **« à générateur, solveur et taille
 identiques, les deux valeurs de `k` ont un seuil et un ventre ; ce qui change est l'ordre de grandeur
-du ventre — ×7,4 pour `k = 2` (15 → 111 nœuds), ×35 pour `k = 3` (31 → 1059) »** — observation
+du ventre — ×7,4 pour `k = 2` (15 → 111 nœuds), ×34 pour `k = 3` (31 → 1059) »** — observation
 compatible avec la différence de classe, et non démonstration de celle-ci. Lire le contraste comme
 « le 2-SAT n'a pas de ventre » serait une lecture que le tableau ci-dessus réfute : sa colonne `max`
 passe de 15 à 111 puis retombe à 7.
-",,,,,,,,13e9d02251186854,,,,,,,,,,,,,,,
+",,,,,,,,e1f52c18853883ba,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb,c02b2122cc,code,fr,047eaad3aaee417b,"fig, axe = plt.subplots(figsize=(5.6, 3.4))
 axe.plot([r[""densite""] for r in res_3sat], [r[""maximum""] for r in res_3sat],
          ""^-"", color=""#c53030"", label=""3-SAT (NP-complet)"")
@@ -7419,10 +7420,10 @@ pic_3sat = max(r[""maximum""] for r in res_3sat)
 pic_2sat = max(r[""maximum""] for r in res_2sat)
 print(f""pic 3-SAT : {pic_3sat} noeuds   pic 2-SAT : {pic_2sat} noeuds   ""
       f""rapport : {pic_3sat / pic_2sat:.0f}x"")",,,,,,,,047eaad3aaee417b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb,c02b226995,markdown,fr,67e8838f5197933f,"### Lecture de la comparaison
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb,c02b226995,markdown,fr,b15ccb0457ec7643,"### Lecture de la comparaison
 
 Les deux courbes ne se contentent pas d'être à des hauteurs différentes : elles n'ont pas la même
-**forme**. Celle du 3-SAT a un large ventre — un pic à environ 35 fois son plateau — et redescend sans
+**forme**. Celle du 3-SAT a un large ventre — un pic à environ 34 fois son plateau — et redescend sans
 rejoindre son niveau de départ ; celle du 2-SAT garde un relief étroit (7,4 fois son plateau) puis
 s'effondre *sous* son propre plateau de départ. Un facteur constant entre deux courbes parallèles aurait
 seulement dit « le 3-SAT est plus cher » — un résultat sans intérêt. C'est la différence de **forme** et
@@ -7433,7 +7434,7 @@ Une limite de la comparaison, à écrire plutôt qu'à taire : les deux balayage
 intervalle de densité, parce que leurs seuils ne sont pas au même endroit. La comparaison porte donc sur
 les **pics**, pas sur les profils point par point. Comparer les profils exigerait de recentrer chaque
 courbe sur sa propre densité critique — c'est l'exercice 1.
-",,,,,,,,67e8838f5197933f,,,,,,,,,,,,,,,
+",,,,,,,,b15ccb0457ec7643,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb,c02b235afc,markdown,fr,053fd008e6135bb4,"## 5. La bande se resserre-t-elle quand `n` croît ?
 
 Une transition de phase, au sens physique, s'affûte : la bande de mélange se resserre à mesure que le
@@ -7585,7 +7586,7 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-Phas
 # TODO etudiant : ecrire verifier(instance, affectation) qui compte les litteraux lus,
 #                 puis afficher le rapport (noeuds DPLL) / (litteraux verifies)
 print(""Exercice 3 a completer : cout d'un certificat contre cout de la recherche"")",,,,,,,,cd8b67c5d7bfb1ab,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb,c02b34c1e9,markdown,fr,c3dfc063066cebcb,"## À retenir
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb,c02b34c1e9,markdown,fr,a4c8f66a26383e24,"## À retenir
 
 | Ce que le carnet a produit | Où |
 |---|---|
@@ -7605,32 +7606,33 @@ des bornes démontrées.* La nuance coûte une phrase et évite deux confusions 
 valeur citée comme une valeur mesurée, ou comme une valeur démontrée.
 
 Ce qui reste ouvert, et qui n'est pas un oubli : la localisation fine du seuil (taille et volume hors
-budget), la robustesse des profils à l'heuristique de branchement, et le régime asymptotique — dont seul
+budget) et le régime asymptotique — dont seul
 le fait qu'il existe un seuil net est démontré ; sa valeur pour `k = 3` reste une prédiction.
 
-**Navigation** : [Index](README.md) | [02 — Vérifier ou trouver](Complexity-02-P-NP-Reduction-Python.ipynb) | [03c — Naviguer le Zoo](Complexity-03c-ComplexityZoo-Navigation-Python.ipynb) | [03 — Plus de temps, plus de problèmes →](Complexity-03-HierarchieTemporelle-Python.ipynb)
-",,,,,,,,c3dfc063066cebcb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb,fin-verif-02b,markdown,fr,cec2144fbefba343,"## Vérifiez votre compréhension
+**Navigation** : [Index](README.md) | [02 — Vérifier ou trouver](Complexity-02-P-NP-Reduction-Python.ipynb) | [03c — Naviguer le Zoo](Complexity-03c-ComplexityZoo-Navigation-Python.ipynb) | [03 — Plus de temps, plus de problèmes →](Complexity-03-HierarchieTemporelle-Python.ipynb) | [Version Rust](Complexity-02b-SAT-PhaseTransition-Rust.ipynb)
+",,,,,,,,a4c8f66a26383e24,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb,fin-verif-02b,markdown,fr,8ea497d09f6e774d,"## Vérifiez votre compréhension
 
 1. À densité 4,26 et $n = 50$, $P(\text{sat})$ mesurée vaut 0,67, et le balayage des tailles donne 0,92 ; 0,67 ; 0,50 pour $n = 20, 30, 40$ à la même densité. Pourquoi cette seule table ne suffit-elle pas à « valider » le seuil 4,267 ?
-2. Le 3-SAT culmine à 1 059 nœuds DPLL au pire (médiane 148) autour de 4,26, en 17,5 s ; le 2-SAT ne dépasse jamais 111 nœuds, en 0,2 s. Que montrent les pics de coût observés pour les deux familles, et quelle est leur portée ?
-3. Le tableau « À retenir » ci-dessus classe 4,267 comme « Cité ». Qu'est-ce qui sépare cette valeur du théorème de seuil évoqué en §6, et que mesure précisément le carnet ?
+2. Le 3-SAT culmine à 1 059 nœuds DPLL au pire (médiane 148) autour de 4,26 ; le 2-SAT ne dépasse jamais 111 nœuds. Que montrent les pics de coût observés pour les deux familles, et quelle est leur portée ?
+3. Le tableau « À retenir » ci-dessus classe 4,267 comme « Cité ». Qu'est-ce qui sépare cette valeur du théorème de seuil évoqué en §7, et que mesure précisément le carnet ?
 
 <details><summary>Réponses</summary>
 
-1. À densité fixée, la fraction observée diminue quand $n$ croît : 0,92 à $n = 20$ contre 0,50 à $n = 40$ montre une transition encore large — le seuil n'est une marche raide qu'à la limite $n \to \infty$. La mesure est compatible avec 4,267 sans le prouver : c'est une prédiction non rigoureuse, pas un théorème.
+1. À densité fixée, la fraction observée diminue de $n = 20$ à $n = 40$ (0,92 → 0,67 → 0,50), puis remonte à 0,67 à $n = 50$ dans cet échantillon : la décroissance n'est pas monotone. La transition reste large — le seuil n'est une marche raide qu'à la limite $n \to \infty$. La mesure est compatible avec 4,267 sans le prouver : c'est une prédiction non rigoureuse, pas un théorème.
 2. Le seuil est un phénomène de structure — les deux problèmes en ont un. Les deux familles présentent un relief de coût dans cet échantillon : les pics sont 111 et 1 059 nœuds. Ce sont des mesures de ce DPLL ; elles ne démontrent pas les classes de complexité. Le 2-SAT est polynomial et le 3-SAT NP-complet, résultats théoriques distincts.
 3. Le théorème garantit l'existence d'un seuil ; la valeur 4,267 est une prédiction de la littérature, citée sans preuve. Le carnet, lui, mesure des $P(\text{sat})$ et des nœuds DPLL sur instances finies — il établit la compatibilité, jamais l'asymptotique.
 
 </details>
-",,,,,,,,cec2144fbefba343,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb,fin-plus-02b,markdown,fr,2f045c592d471921,"## Pour aller plus loin
+",,,,,,,,8ea497d09f6e774d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb,fin-plus-02b,markdown,fr,8b10a8a5dff93667,"## Pour aller plus loin
 
 - **Carnet suivant** : [Complexity-02c — XOR-SAT : la transition de phase sans le mur](Complexity-02c-XOR-SAT-Phase-Transition-Python.ipynb) — le même phénomène de seuil sur des systèmes linéaires $\mathrm{GF}(2)$, où l'élimination de Gauss reste polynomiale : le seuil sans le mur.
+- **Version Rust** → [Complexity-02b-SAT-PhaseTransition-Rust](Complexity-02b-SAT-PhaseTransition-Rust.ipynb) — le même carnet, porté en Rust.
 - **Dans la même série** : [Complexity-02 — Vérifier ou trouver : P, NP et la réduction](Complexity-02-P-NP-Reduction-Python.ipynb) — pourquoi le mur du 3-SAT est celui de toute la classe NP ; [Complexity-03 — Plus de temps, plus de problèmes](Complexity-03-HierarchieTemporelle-Python.ipynb) — le budget de temps devient une hiérarchie de classes.
-- **Carnet voisin d'une autre série** : [Z3-02 — Sudoku (Python)](../../../SymbolicAI/SMT/Z3-API/Z3-02-Sudoku-Python.ipynb) — un solveur SAT/SMT en pratique : il explore les mêmes arbres de recherche que DPLL, sans vous montrer ses nœuds.
-- **Lectures** : la discussion du seuil (théorème de Friedgut, prédiction 4,267) et les références complètes sont en §6 du présent carnet ; le contraste seuil/mur est repris mesures en main dans le carnet suivant.
-",,,,,,,,2f045c592d471921,,,,,,,,,,,,,,,
+- **Carnet voisin d'une autre série** : [Z3-02 — Sudoku (Python)](../../../SymbolicAI/SolveursSMT/Z3/Z3-02-Sudoku-Python.ipynb) — un solveur SAT/SMT en pratique : il explore les mêmes arbres de recherche que DPLL, sans vous montrer ses nœuds.
+- **Lectures** : les références sont nommées en §1, le théorème de seuil et la prédiction 4,267 sont discutés en §7 ; le contraste seuil/mur est repris mesures en main dans le carnet suivant.
+",,,,,,,,8b10a8a5dff93667,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-000,markdown,fr,1df671e056cbf7f7,"# Complexity-02c — La transition de phase sans mur : les systèmes linéaires aléatoires sur GF(2)
 
 **Navigation** : [Index](README.md) | [02 — Vérifier ou trouver : P, NP](Complexity-02-P-NP-Reduction-CSharp.ipynb) | [03 — Plus de temps, plus de problèmes](Complexity-03-HierarchieTemporelle-Python.ipynb) | [jumeau Python](Complexity-02c-XOR-SAT-Phase-Transition-Python.ipynb)
@@ -7674,7 +7676,7 @@ sur $\mathrm{GF}(2)$ est l'`XOR` : c'est pour ça qu'on parle de « systèmes XO
 L'élimination de Gauss y décide de la compatibilité en $O(n^3)$ et donne le **rang** $r$ :
 s'il y a solution, il y en a exactement $2^{n-r}$ (les $n-r$ variables libres). Nous allons
 tracer $P(\text{sat})$ et le rang contre la densité $m/n$.",,,,,,,,7caee7277b992148,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-003,code,fr,971fcd09540a8e31,"using System;
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-003,code,fr,a8f258d310f7dc44,"using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -7684,7 +7686,7 @@ CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
 
 // Les tirages C# utilisent System.Random, distinct du générateur NumPy.
-// Chaque expérience repart de la graine 42, comme dans le protocole source.
+// Chaque expérience repart de la graine 42.
 (int[,] A, int[] b) gen_instance(int m, int n, Random rng)
 {
     var A = new int[m, n];
@@ -7776,7 +7778,7 @@ string graphique_svg(double[] x, double[][] series, string[] couleurs, string ti
     svg.Append(""<text x='370' y='380' text-anchor='middle' font-size='13'>"" + ech(axeX) + ""</text>"");
     svg.Append(""<text x='15' y='195' text-anchor='middle' transform='rotate(-90 15 195)' font-size='13'>"" + ech(axeY) + ""</text></svg>"");
     return svg.ToString();
-}",,,,,,,,971fcd09540a8e31,,,,,,,,,,,,,,,
+}",,,,,,,,a8f258d310f7dc44,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-004,markdown,fr,fec8dcf76bb682f6,"### Lecture — un système linéaire, un rang
 
 Chaque équation est une ligne de $A$ ; l'instance est $Ax=b$ sur $\mathrm{GF}(2)$.
@@ -7842,19 +7844,12 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-
 
 On balaye la densité $m/n$ de $0{,}5$ à $2$, $n$ fixé à $40$, et on mesure la fréquence
 $P(\text{sat})$ d'instances satisfaisables sur $N$ tirages par point.",,,,,,,,275918d4ae9ecebb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-009,code,fr,c1aa7f52f7bd1da9,"// Les valeurs Python citées sont arrondies à 0,01 ; les tirages C# sont distincts.
-// Les marges incluent les fluctuations d'échantillonnage et l'arrondi des références.
-const double tolerancePsat = 0.15;
-// Le croisement interpole deux fréquences indépendantes de celles de Python ;
-// 0,12 en densité laisse une marge pour ces fluctuations et l'arrondi cité.
-const double toleranceCroisement = 0.12;
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-009,code,fr,f1e9e025b865019d,"// Balayage de la densité m/n de 0,50 à 2,00 par pas de 0,05 ; chaque densité
+// est mesurée sur NPsat instances aléatoires tirées avec la graine fixée 42.
 int nPsat = 40, NPsat = 300;
 double[] dens_psat = Enumerable.Range(0, 31).Select(i => 0.5 + 0.05 * i).ToArray();
 double[] psat = new double[dens_psat.Length];
-double[] referencePsat = { 1.00, 0.99, 0.97, 0.88, 0.61, 0.23, 0.07, 0.01, 0.01, 0.00 };
 var rngPsat = new Random(42);
-Console.WriteLine($""Tolérance absolue aux valeurs Python citées : {tolerancePsat:F2} ; graine C# : 42"");
-Console.WriteLine($""Tolérance absolue au croisement Python cité : {toleranceCroisement:F2} en densité"");
 Console.WriteLine(""densite m/n  |  P(sat)   (syst. GF(2), n=40, N=300)"");
 for (int i = 0; i < dens_psat.Length; i++)
 {
@@ -7862,6 +7857,8 @@ for (int i = 0; i < dens_psat.Length; i++)
     int sat = 0;
     for (int essai = 0; essai < NPsat; essai++)
     {
+        // La fréquence de compatibilité mesure la part d'instances dont le
+        // système linéaire sur GF(2) admet une solution.
         var instance = gen_instance(m, nPsat, rngPsat);
         if (gauss_gf2(instance.A, instance.b).sat) sat++;
     }
@@ -7869,17 +7866,7 @@ for (int i = 0; i < dens_psat.Length; i++)
     verifier(psat[i] >= 0 && psat[i] <= 1, ""Fréquence hors de [0,1]"");
     if (i >= 6 && i <= 15)
         Console.WriteLine($""  {dens_psat[i],4:F2}     |  {psat[i],4:F2}"");
-}
-Console.WriteLine(""Comparaison : densite | C# mesure | Python cite | ecart absolu | verdict"");
-double ecartMaxPsat = 0;
-for (int j = 0; j < referencePsat.Length; j++)
-{
-    int i = j + 6;
-    double ecart = Math.Abs(psat[i] - referencePsat[j]);
-    ecartMaxPsat = Math.Max(ecartMaxPsat, ecart);
-    Console.WriteLine($""{dens_psat[i]:F2} | {psat[i]:F3} | {referencePsat[j]:F2} | {ecart:F3} | {(ecart <= tolerancePsat ? ""CONFORME"" : ""ECART"")}"");
-    verifier(ecart <= tolerancePsat, ""Écart P(sat) supérieur à la tolérance déclarée"");
-}",,,,,,,,c1aa7f52f7bd1da9,,,,,,,,,,,,,,,
+}",,,,,,,,f1e9e025b865019d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-010,code,fr,1c89c633cb4d4d8e,"// Figure — P(sat) contre la densite m/n (GF(2), n=40, N=300)
 Microsoft.DotNet.Interactive.Formatting.Formatter.Register<string>((value, writer) => writer.Write(value), ""image/svg+xml"");
 Console.WriteLine(""densite m/n | P(sat) mesure"");
@@ -7889,25 +7876,23 @@ string svgPsat = graphique_svg(dens_psat, new[] { psat }, new[] { ""steelblue"" 
     ""P(sat) — systemes lineaires aleatoires sur GF(2)"", ""densite m/n"", ""P(sat)"",
     -0.05, 1.05, new[] { 1.0 });
 display(svgPsat, ""image/svg+xml"");",,,,,,,,1c89c633cb4d4d8e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-011,markdown,fr,cd6c98a2a0cd6151,"### Lecture du résultat — la chute près de 1
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-011,markdown,fr,9840d80389a85277,"### Lecture du résultat — la chute près de 1
 
-Dans les mesures C#, $P(\text{sat})$ vaut $0{,}95$ à $m/n=0{,}90$, $0{,}87$ à $0{,}95$, $0{,}63$ à $1{,}00$ et $0{,}24$ à $1{,}05$. La référence Python citée donne respectivement $0{,}97$, $0{,}88$, $0{,}61$ et $0{,}23$ ; les tirages sont différents.
+Dans les mesures C#, $P(\text{sat})$ vaut $0{,}95$ à $m/n=0{,}90$, $0{,}87$ à $0{,}95$, $0{,}63$ à $1{,}00$ et $0{,}24$ à $1{,}05$.
 
-Une interpolation linéaire des mesures C# place approximativement les croisements à 90 % et 10 % à $0{,}93$ et $1{,}09$. La médiane interpolée vaut $1{,}02$ à l'arrondi, comme le calcule la section 7. Sous le seuil, les lignes sont généralement indépendantes et le système est presque toujours compatible ; au-dessus, la saturation du rang rend les équations supplémentaires susceptibles de créer des contradictions.",,,,,,,,cd6c98a2a0cd6151,,,,,,,,,,,,,,,
+Une interpolation linéaire des mesures C# place approximativement les croisements à 90 % et 10 % à $0{,}93$ et $1{,}09$. La médiane interpolée vaut $1{,}02$ à l'arrondi, comme le calcule la section 7. Sous le seuil, les lignes sont généralement indépendantes et le système est presque toujours compatible ; au-dessus, la saturation du rang rend les équations supplémentaires susceptibles de créer des contradictions.",,,,,,,,9840d80389a85277,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-012,markdown,fr,5a230121204a3dd8,"## 4. Le coût : un genou, pas une explosion
 
 C'est ici que se joue la thèse. On trace, sur le **même balayage**, la quantité qui joue le rôle
 du « coût » : le **rang** de $A$ (et les variables libres $n - \text{rang}$). Si ce système
 cachait un mur, on y verrait une explosion au seuil. Elle n'y est pas.",,,,,,,,5a230121204a3dd8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-013,code,fr,d54f629c476fff9d,"// Les références Python ci-dessous sont arrondies à un chiffre après la virgule.
-// Tolérance absolue déclarée avant le calcul : 0,35 rang, arrondi compris.
-const double toleranceRang = 0.35;
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-013,code,fr,b7d8564b7fa82ee5,"// Balayage de la densité : pour chaque densité, le rang moyen de la matrice
+// de l'instance est mesuré sur NRang tirages à graine fixée ; le nombre de
+// variables libres (n - rang) en découle directement.
 int nRang = 40, NRang = 200;
 double[] dens_rang = Enumerable.Range(0, 16).Select(i => 0.5 + 0.1 * i).ToArray();
 double[] rang_moyens = new double[dens_rang.Length];
-double[] referenceRang = { 20.0, 24.0, 28.0, 32.0, 36.0, 39.1, 39.9, 40.0, 40.0, 40.0, 40.0, 40.0, 40.0, 40.0, 40.0, 40.0 };
 var rngRang = new Random(42);
-Console.WriteLine($""Tolérance absolue aux rangs Python cités : {toleranceRang:F2} ; graine C# : 42"");
 Console.WriteLine(""densite m/n  |  rang moyen  |  libres (n-rang)  |  m"");
 for (int i = 0; i < dens_rang.Length; i++)
 {
@@ -7922,17 +7907,7 @@ for (int i = 0; i < dens_rang.Length; i++)
     }
     rang_moyens[i] = (double)sommeRangs / NRang;
     Console.WriteLine($""  {dens_rang[i],4:F2}     |  {rang_moyens[i],6:F1}      |  {nRang - rang_moyens[i],6:F1}          |  {m}"");
-}
-// Comparer les moyennes calculées aux valeurs Python citées et arrondies.
-Console.WriteLine(""Comparaison : densite | C# mesure | Python cite | ecart absolu | verdict"");
-double ecartMaxRang = 0;
-for (int i = 0; i < dens_rang.Length; i++)
-{
-    double ecart = Math.Abs(rang_moyens[i] - referenceRang[i]);
-    ecartMaxRang = Math.Max(ecartMaxRang, ecart);
-    Console.WriteLine($""{dens_rang[i]:F2} | {rang_moyens[i]:F3} | {referenceRang[i]:F1} | {ecart:F3} | {(ecart <= toleranceRang ? ""CONFORME"" : ""ECART"")}"");
-    verifier(ecart <= toleranceRang, ""Écart de rang supérieur à la tolérance déclarée"");
-}",,,,,,,,d54f629c476fff9d,,,,,,,,,,,,,,,
+}",,,,,,,,b7d8564b7fa82ee5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-014,code,fr,91f98e5d2adee0a4,"// Figure — rang moyen contre la densite m/n (GF(2), n=40)
 Console.WriteLine(""densite m/n | rang moyen mesure"");
 for (int i = 0; i < dens_rang.Length; i++)
@@ -7941,17 +7916,17 @@ string svgRang = graphique_svg(dens_rang, new[] { rang_moyens }, new[] { ""steel
     ""Rang de A — genou polynomial au seuil, pas de mur"", ""densite m/n"", ""rang moyen"",
     0, 42, new[] { 1.0 });
 display(svgRang, ""image/svg+xml"");",,,,,,,,91f98e5d2adee0a4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-015,markdown,fr,4d2f89aec8aedb2e,"### Lecture du résultat — le rang sature
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-015,markdown,fr,a94f54e4055d8b6f,"### Lecture du résultat — le rang sature
 
-Dans la table C#, le rang moyen vaut $35{,}9$ à $m/n=0{,}90$, $39{,}2$ à $1{,}00$ et $39{,}9$ à $1{,}10$, sur $n=40$. Les nombres correspondants de variables libres sont $4{,}1$, $0{,}8$ et $0{,}1$. La référence Python citée donne $36{,}0$, $39{,}1$ et $39{,}9$ pour les rangs.
+Dans la table C#, le rang moyen vaut $35{,}9$ à $m/n=0{,}90$, $39{,}2$ à $1{,}00$ et $39{,}9$ à $1{,}10$, sur $n=40$. Les nombres correspondants de variables libres sont $4{,}1$, $0{,}8$ et $0{,}1$.
 
-Le rang présente un genou et sature à la dimension $n$ ; ce n'est pas une mesure directe du nombre d'opérations. L'élimination de Gauss demeure polynomiale, y compris au-delà du seuil.",,,,,,,,4d2f89aec8aedb2e,,,,,,,,,,,,,,,
+Le rang présente un genou et sature à la dimension $n$ ; ce n'est pas une mesure directe du nombre d'opérations. L'élimination de Gauss demeure polynomiale, y compris au-delà du seuil.",,,,,,,,a94f54e4055d8b6f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-016,markdown,fr,cbbccef1407b7baa,"## 5. Le contrôle discriminant : seuil sans pic (GF(2)) face au pic (3-SAT)
 
 Pour que le contraste soit **mesuré et non affirmé**, on rejoue le même protocole sur le 3-SAT
 (compagnon 02b) : un DPLL avec compteur de nœuds, balayé en densité autour de **son** seuil
 (4,267). La comparaison des deux courbes de coût est la thèse du notebook.",,,,,,,,cbbccef1407b7baa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-017,code,fr,cbc379c959f25aaf,"// Un littéral positif code la variable v ; un littéral négatif code -v-1.
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-017,code,fr,cdecbdf82d044642,"// Un littéral positif code la variable v ; un littéral négatif code -v-1.
 bool? lit_val(int lit, Dictionary<int, bool> assg)
 {
     int v = lit >= 0 ? lit : -lit - 1;
@@ -8019,18 +7994,12 @@ List<int[]> gen_3sat(int n, int m, Random rng)
     return clauses;
 }
 
-// Tolérances absolues déclarées avant calcul ; Python est cité, C# utilise System.Random.
-const double toleranceSat3 = 0.40;
-const double toleranceNoeuds3 = 1200.0;
-double[] refSat3 = { 0.97, 0.97, 0.93, 0.88, 0.88, 0.88, 0.80, 0.78, 0.70, 0.72, 0.53, 0.42, 0.40, 0.35, 0.28, 0.17 };
-double[] refNoeuds3 = { 438, 559, 713, 566, 653, 715, 721, 873, 853, 963, 1036, 1140, 1139, 1141, 1186, 1143 };
 int n3 = 20, N3 = 40;
 double[] dens3 = Enumerable.Range(0, 16).Select(i => 3.5 + 0.1 * i).ToArray();
 double[] nodes_moyens = new double[dens3.Length];
 double[] psat3 = new double[dens3.Length];
 int[] plafonds3 = new int[dens3.Length];
 var rng3 = new Random(42);
-Console.WriteLine($""Graine C# 42 ; tolérances absolues : P(sat) {toleranceSat3:F2}, nœuds {toleranceNoeuds3:F0}."");
 Console.WriteLine(""densite m/n  |  P(sat)  |  noeuds DPLL moyens  (3-SAT, n=20, N=40, cap=3000)"");
 for (int i = 0; i < dens3.Length; i++)
 {
@@ -8047,20 +8016,7 @@ for (int i = 0; i < dens3.Length; i++)
     psat3[i] = (double)sats / N3;
     nodes_moyens[i] = (double)somme / N3;
     Console.WriteLine($""  {dens3[i],4:F2}     |  {psat3[i],4:F2}  |  {nodes_moyens[i],10:F0}"");
-}
-Console.WriteLine(""densite | ecart P(sat) Python cite | ecart noeuds Python cite | plafonds | verdict"");
-double ecartMaxSat3 = 0, ecartMaxNoeuds3 = 0;
-for (int i = 0; i < dens3.Length; i++)
-{
-    double ep = Math.Abs(psat3[i] - refSat3[i]);
-    double en = Math.Abs(nodes_moyens[i] - refNoeuds3[i]);
-    ecartMaxSat3 = Math.Max(ecartMaxSat3, ep);
-    ecartMaxNoeuds3 = Math.Max(ecartMaxNoeuds3, en);
-    bool conforme = ep <= toleranceSat3 && en <= toleranceNoeuds3;
-    Console.WriteLine($""{dens3[i]:F2} | {ep:F3} | {en:F1} | {plafonds3[i]} | {(conforme ? ""CONFORME"" : ""ECART"")}"");
-    verifier(conforme, ""Écart 3-SAT supérieur à la tolérance déclarée"");
-}
-Console.WriteLine(""Les verdicts négatifs après plafond sont indéterminés ; la fréquence reproduit la convention bornée de la source."");",,,,,,,,cbc379c959f25aaf,,,,,,,,,,,,,,,
+}",,,,,,,,cdecbdf82d044642,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-018,code,fr,63f25d663aa530a7,"// Validation du DPLL 3-SAT contre l'enumeration exhaustive (memorandum de l'oracle h6)
 bool exhaustive_3sat(List<int[]> clauses, int n)
 {
@@ -8122,27 +8078,15 @@ Ce que la figure doit faire apparaître : la courbe du GF(2) **sature sans jamai
 genou, pas un pic — tandis que celle du 3-SAT **culmine** au voisinage de son seuil (le $4{,}267$ de
 02b est **cité** ; la position du maximum mesuré ici est un **Mesuré**, à la précision de $n = 20$ et
 $N = 40$ près).",,,,,,,,5334cd1978bd0d8c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-021,code,fr,57e7a13f5df810b1,"// Figure comparative — le meme balayage de densite pour les deux familles (0,5 a 5,0)
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-021,code,fr,a77fd88deaa59897,"// Figure comparative — le meme balayage de densite pour les deux familles (0,5 a 5,0)
 // Les deux couts sont normalises par leur propre maximum (1 = maximum de la courbe) :
 // on compare les FORMES (un genou sans pic face a un pic), pas des unites differentes
 // (le rang d'une matrice n'est pas un nombre de noeuds de DPLL).
-// Tolérances absolues aux références Python arrondies, déclarées avant calcul.
-const double toleranceRangCommun = 0.50;
-const double toleranceNoeudsCommun = 1200.0;
-// Le maximum et sa position sont sensibles au bruit de 40 tirages par densité.
-// Les marges autorisent un déplacement de huit pas et 400 nœuds ; le facteur
-// DPLL cumule en outre les fluctuations des deux extrémités du balayage.
-const double toleranceDensitePic = 0.80;
-const double toleranceMaximumDpll = 400.0;
-const double toleranceFacteurRang = 0.10;
-const double toleranceFacteurDpll = 35.0;
 double[] dens_commun = Enumerable.Range(0, 46).Select(i => 0.5 + 0.1 * i).ToArray();
 double[] rang_commun = new double[dens_commun.Length];
 double[] noeuds_commun = new double[dens_commun.Length];
 var rngX = new Random(42);
 var rngS = new Random(42);
-Console.WriteLine($""Graines C# 42 ; tolérances absolues : rang {toleranceRangCommun:F2}, nœuds {toleranceNoeudsCommun:F0}."");
-Console.WriteLine($""Tolérances aux références Python citées : densité du pic {toleranceDensitePic:F2}, maximum {toleranceMaximumDpll:F0} nœuds, facteurs rang {toleranceFacteurRang:F2} et DPLL {toleranceFacteurDpll:F1}."");
 for (int i = 0; i < dens_commun.Length; i++)
 {
     int m = (int)Math.Round(dens_commun[i] * 40, MidpointRounding.ToEven);
@@ -8183,61 +8127,28 @@ double facteurDpll = noeuds_commun[noeuds_commun.Length - 1] / noeuds_commun[0];
 Console.WriteLine($""pic DPLL mesure : m/n = {dens_commun[iPeak]:F2} ({maxNoeudsCommun:F0} noeuds moyens)"");
 Console.WriteLine($""facteurs de croissance sur le balayage : rang GF(2) x{facteurRang:F1} , noeuds DPLL x{facteurDpll:F1}"");
 Console.WriteLine($""Instances ayant atteint le plafond : {plafondsCommun}"");
-// Les références ci-dessous sont les sorties arrondies du jumeau Python, citées.
-void comparerCommun(string nom, double mesure, double cite, double tolerance)
-{
-    double ecart = Math.Abs(mesure - cite);
-    Console.WriteLine($""{nom} | C# mesure {mesure:F3} | Python cite {cite:F3} | ecart {ecart:F3} | tolerance {tolerance:F3} | {(ecart <= tolerance ? ""CONFORME"" : ""ECART"")}"");
-    verifier(ecart <= tolerance, ""Écart à la référence Python : "" + nom);
-}
-comparerCommun(""densité du pic DPLL"", dens_commun[iPeak], 4.60, toleranceDensitePic);
-comparerCommun(""maximum DPLL"", maxNoeudsCommun, 1270.0, toleranceMaximumDpll);
-comparerCommun(""facteur de croissance du rang"", facteurRang, 2.0, toleranceFacteurRang);
-comparerCommun(""facteur de croissance DPLL"", facteurDpll, 76.9, toleranceFacteurDpll);
-int[] indicesRefCommun = { 0, 3, 5, 7, 15, 30, 38, 45 };
-double[] refRangCommun = { 20.0, 32.0, 39.1, 40.0, 40.0, 40.0, 40.0, 40.0 };
-double[] refNoeudsCommun = { 13, 17, 17, 20, 48, 329, 728, 991 };
-double ecartMaxRangCommun = 0, ecartMaxNoeudsCommun = 0;
-Console.WriteLine(""densite | ecart rang Python cite | ecart noeuds Python cite | verdict"");
-for (int j = 0; j < indicesRefCommun.Length; j++)
-{
-    int i = indicesRefCommun[j];
-    double er = Math.Abs(rang_commun[i] - refRangCommun[j]);
-    double en = Math.Abs(noeuds_commun[i] - refNoeudsCommun[j]);
-    ecartMaxRangCommun = Math.Max(ecartMaxRangCommun, er);
-    ecartMaxNoeudsCommun = Math.Max(ecartMaxNoeudsCommun, en);
-    bool conforme = er <= toleranceRangCommun && en <= toleranceNoeudsCommun;
-    Console.WriteLine($""{dens_commun[i]:F2} | {er:F3} | {en:F3} | {(conforme ? ""CONFORME"" : ""ECART"")}"");
-    verifier(conforme, ""Écart du balayage commun supérieur à la tolérance déclarée"");
-}
 string svgCommun = graphique_svg(dens_commun, new[] { rangNorm, noeudsNorm }, new[] { ""steelblue"", ""firebrick"" },
     ""GF(2) bleu et 3-SAT rouge — balayage commun"", ""densite m/n"", ""valeur normalisee"",
     0, 1.05, new[] { 1.0, 4.267 });
-display(svgCommun, ""image/svg+xml"");",,,,,,,,57e7a13f5df810b1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-022,markdown,fr,76f20f00b3eb73a0,"### Lecture du résultat — la thèse : le seuil n'implique pas le mur
+display(svgCommun, ""image/svg+xml"");",,,,,,,,a77fd88deaa59897,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-022,markdown,fr,5e790c73439ee999,"### Lecture du résultat — la thèse : le seuil n'implique pas le mur
 
 Le 3-SAT voit son coût augmenter sur le balayage de densité, tandis que la fréquence des verdicts satisfaisables diminue. À cette taille et avec ce plafond, la localisation d'un pic reste incertaine ; le seuil de 4,267 indiqué par 02b est **Cité**. Le système GF(2), lui, présente un seuil de satisfaisabilité net alors que son rang sature : un genou, pas une explosion.
 
-La figure comparative mesure les deux familles **sur la même grille**. Le rang moyen de GF(2) sature à 40, la dimension du problème, vers $m/n = 1{,}2$ ; il croît d'un facteur **× 2,0** sur le balayage. Les nœuds DPLL augmentent fortement, mais le maximum mesuré dépend des tirages : la source Python cite un maximum à $m/n = 4{,}60$, tandis que la table précédente donne les mesures de ce carnet, obtenues avec un générateur différent.
+La figure comparative mesure les deux familles **sur la même grille**. Le rang moyen de GF(2) sature à 40, la dimension du problème, vers $m/n = 1{,}2$ ; il croît d'un facteur **× 2,0** sur le balayage. Les nœuds DPLL augmentent fortement, mais le maximum mesuré dépend des tirages : la table précédente donne les mesures de ce carnet, obtenues avec un générateur différent.
 
-Ce contraste montre qu'un seuil de satisfaisabilité n'implique pas à lui seul un mur de coût. Le rang est ici un indicateur de structure, tandis que les nœuds DPLL mesurent le travail d'un solveur particulier ; ces mesures finies ne constituent pas à elles seules une preuve de complexité exponentielle.",,,,,,,,76f20f00b3eb73a0,,,,,,,,,,,,,,,
+Ce contraste montre qu'un seuil de satisfaisabilité n'implique pas à lui seul un mur de coût. Le rang est ici un indicateur de structure, tandis que les nœuds DPLL mesurent le travail d'un solveur particulier ; ces mesures finies ne constituent pas à elles seules une preuve de complexité exponentielle.",,,,,,,,5e790c73439ee999,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-023,markdown,fr,e1ee0328468e1479,"## 6. L'affûtage avec n : la bande se resserre
 
 Une transition de phase **s'aiguïse** quand le système grossit. À densité fixe au-dessus du seuil,
 si la matrice est de rang plein, la probabilité de compatibilité conditionnelle vaut $2^{-(m-n)}$.
 Elle décroît alors **exponentiellement** avec $n$. À taille finie, le déficit de rang modifie la
 probabilité ; les fréquences mesurées comportent aussi des fluctuations d'échantillonnage.",,,,,,,,e1ee0328468e1479,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-024,code,fr,f6344e4627c3bfe1,"// Les références Python sont citées et arrondies ; le générateur C# est distinct.
-// Tolérance absolue déclarée avant les tirages : 0,15, incluant fluctuation et arrondi.
-const double toleranceAffutage = 0.15;
-int[] taillesAffutage = { 10, 20, 40, 60 };
-double[] refAffutage = { 0.217, 0.058, 0.000, 0.000 };
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-024,code,fr,7c8d3387a4efe784,"int[] taillesAffutage = { 10, 20, 40, 60 };
 // Valeurs exactes de 2^{-(m-n)} pour les quatre tailles et m = 1,2 n.
 double[] refTheoriqueAffutage = { 0.25, 0.0625, 0.00390625, 0.000244140625 };
 double[] mesuresAffutage = new double[taillesAffutage.Length];
 var rngAffutage = new Random(42);
-double ecartMaxAffutage = 0;
-Console.WriteLine($""Graine C# : 42 ; tolérance absolue aux valeurs Python citées : {toleranceAffutage:F2}"");
 Console.WriteLine(""n   |  m/n=1.2  |  P(sat) mesure  |  2^{-(m-n)} theorique"");
 for (int i = 0; i < taillesAffutage.Length; i++)
 {
@@ -8261,29 +8172,19 @@ for (int i = 0; i < taillesAffutage.Length; i++)
     int m = (int)Math.Round(1.2 * taillesAffutage[i], MidpointRounding.ToEven);
     double theorique = Math.Pow(2.0, -(m - taillesAffutage[i]));
     Console.WriteLine($""{taillesAffutage[i]} | {theorique:F12} | {refTheoriqueAffutage[i]:F12} | {Math.Abs(theorique - refTheoriqueAffutage[i]):F12}"");
-}
-// Les écarts aux valeurs citées ne sont pas des tirages Python recalculés.
-Console.WriteLine(""n | C# mesure | Python cite | ecart absolu | verdict"");
-for (int i = 0; i < taillesAffutage.Length; i++)
-{
-    double ecart = Math.Abs(mesuresAffutage[i] - refAffutage[i]);
-    ecartMaxAffutage = Math.Max(ecartMaxAffutage, ecart);
-    bool conforme = ecart <= toleranceAffutage;
-    Console.WriteLine($""{taillesAffutage[i]} | {mesuresAffutage[i]:F3} | {refAffutage[i]:F3} | {ecart:F3} | {(conforme ? ""CONFORME"" : ""ECART"")}"");
-    verifier(conforme, ""Écart d'affûtage supérieur à la tolérance déclarée"");
-}",,,,,,,,f6344e4627c3bfe1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-025,markdown,fr,525a96461da665ee,"### Lecture du résultat — la transition s'aiguïse
+}",,,,,,,,7c8d3387a4efe784,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-025,markdown,fr,4fdf0916d1bbddd4,"### Lecture du résultat — la transition s'aiguïse
 
-À densité $1{,}2$, les mesures C# sont $0{,}200$, $0{,}058$, $0{,}000$ et $0{,}000$ pour les tailles successives de la table. La référence Python cite respectivement $0{,}217$, $0{,}058$, $0{,}000$ et $0{,}000$. La formule $2^{-(m-n)}$ donne $0{,}250$, environ $0{,}062$, $0{,}004$ et une valeur arrondie à $0{,}000$.
+À densité $1{,}2$, les mesures C# sont $0{,}200$, $0{,}058$, $0{,}000$ et $0{,}000$ pour les tailles successives de la table. La formule $2^{-(m-n)}$ donne $0{,}250$, environ $0{,}062$, $0{,}004$ et une valeur arrondie à $0{,}000$.
 
-La fréquence passe ainsi de 20 % à zéro observé entre $n=10$ et $n=40$ ; une fréquence observée nulle ne prouve pas que la probabilité soit nulle. La formule indiquée décrit le comportement lorsque la matrice a rang plein ; à taille finie, le déficit de rang et les fluctuations d'échantillonnage affectent la comparaison.",,,,,,,,525a96461da665ee,,,,,,,,,,,,,,,
+La fréquence passe ainsi de 20 % à zéro observé entre $n=10$ et $n=40$ ; une fréquence observée nulle ne prouve pas que la probabilité soit nulle. La formule indiquée décrit le comportement lorsque la matrice a rang plein ; à taille finie, le déficit de rang et les fluctuations d'échantillonnage affectent la comparaison.",,,,,,,,4fdf0916d1bbddd4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-026,markdown,fr,d44f8e5e329a2a2f,"## 7. Résolution et épistémologie : Cité contre Mesuré
 
 La **position** du seuil est un **théorème** : le rang générique d'une matrice aléatoire
 $m \times n$ sur $\mathrm{GF}(2)$ bascule à $m = n$, d'où le seuil exact $m/n = 1$. C'est un
 résultat **Cité**. La **bande** que nous avons mesurée est un résultat **Mesuré**, et elle doit
 être cohérente avec le théorème dans la limite de la résolution de l'échantillon.",,,,,,,,d44f8e5e329a2a2f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-027,code,fr,ded8f8fe034d6aa4,"int NSeuil = 300;
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-027,code,fr,a43aafb5a067576d,"int NSeuil = 300;
 double errSeuil = 1.0 / Math.Sqrt(NSeuil);
 // Mesure : densite ou P(sat) croise 0,5, par interpolation sur les points de la section 3
 double cross = double.NaN;
@@ -8302,14 +8203,10 @@ Console.WriteLine(""seuil theorique (Cite)  : 1.00  (le rang generique bascule a
 Console.WriteLine($""P(sat) croise 0,5 a     : {cross:F2}   (mesure par interpolation, N={NSeuil})"");
 Console.WriteLine($""ecart a la theorie      : {ecartSeuil:F2}   (borne 1/sqrt(N) = {errSeuil:F3})"");
 Console.WriteLine($""coherent avec le theoreme : {coherentSeuil}"");
-// Tolérance déclarée et annoncée en section 3, avant les tirages de la courbe.
-double ecartCroisementPython = Math.Abs(cross - 1.01);
-Console.WriteLine($""Python cite : 1.01 ; ecart absolu : {ecartCroisementPython:F3} ; tolerance : {toleranceCroisement:F2}"");
-verifier(coherentSeuil, ""Croisement hors du critère déclaré"");
-verifier(ecartCroisementPython <= toleranceCroisement, ""Écart au croisement Python cité trop grand"");",,,,,,,,ded8f8fe034d6aa4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-028,markdown,fr,2f0b0fa9afd2c428,"### Lecture du résultat — Cité et Mesuré
+verifier(coherentSeuil, ""Croisement hors du critère déclaré"");",,,,,,,,a43aafb5a067576d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-028,markdown,fr,d7ae4514d3155696,"### Lecture du résultat — Cité et Mesuré
 
-Le croisement C# interpolé s'affiche à $1{,}02$, contre $1{,}01$ pour la référence Python citée. Son écart affiché au seuil cité $1{,}00$ est $0{,}02$. Il satisfait le critère du carnet, à savoir un écart inférieur à deux fois $1/\sqrt{300} \approx 0{,}058$. Cette borne est un critère de comparaison choisi ici ; elle ne constitue pas à elle seule un intervalle de confiance pour la densité interpolée.",,,,,,,,2f0b0fa9afd2c428,,,,,,,,,,,,,,,
+Le croisement C# interpolé s'affiche à $1{,}02$. Son écart au seuil cité $1{,}00$ est $0{,}02$. Il satisfait le critère du carnet, à savoir un écart inférieur à deux fois $1/\sqrt{300} \approx 0{,}058$. Cette borne est un critère de comparaison choisi ici ; elle ne constitue pas à elle seule un intervalle de confiance pour la densité interpolée.",,,,,,,,d7ae4514d3155696,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-029,markdown,fr,2494766a4ce6e0ee,"## 8. Exercices
 
 Trois exercices, exécutables sans erreur volontaire (stubs non bloquants).",,,,,,,,2494766a4ce6e0ee,,,,,,,,,,,,,,,
@@ -8329,11 +8226,13 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-
 // ne forme-t-il PAS de pic au seuil, alors que le 3-SAT en forme un ?
 // TODO etudiant
 Console.WriteLine(""Exercice a completer"");",,,,,,,,13afec1bec488f75,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-033,markdown,fr,6b5fbc66fad06318,"## À retenir
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-033,markdown,fr,f560ad441384585e,"## À retenir
 
 Les systèmes linéaires aléatoires denses sur $\mathrm{GF}(2)$ présentent un seuil de satisfaisabilité près de $m/n=1$, tandis que leur résolution par élimination de Gauss reste polynomiale. Dans les mesures C#, le rang moyen vaut $39{,}2$ à $m/n=1$ et $39{,}9$ à $1{,}1$ ; la médiane interpolée de $P(\text{sat})$ s'affiche à $1{,}02$. À densité $1{,}2$, la fréquence observée passe de $20\,\%$ à $n=10$ à zéro observé à $n=40$.
 
-Les valeurs Python citées dans les comparaisons diffèrent car les générateurs produisent des tirages distincts. Le contrôle 3-SAT montre une augmentation du nombre de nœuds DPLL sur le balayage : ce compteur et le rang ne mesurent pas la même quantité, et les expériences finies ne prouvent pas à elles seules une complexité exponentielle. Le message central est qu'un seuil de satisfaisabilité n'implique pas à lui seul un mur de coût.",,,,,,,,6b5fbc66fad06318,,,,,,,,,,,,,,,
+Le contrôle 3-SAT montre une augmentation du nombre de nœuds DPLL sur le balayage : ce compteur et le rang ne mesurent pas la même quantité, et les expériences finies ne prouvent pas à elles seules une complexité exponentielle. Le message central est qu'un seuil de satisfaisabilité n'implique pas à lui seul un mur de coût.
+
+Ce carnet est le jumeau C# de Complexity-02c-Python ; la parité avec le jumeau est attestée hors carnet, pas par des contrôles dans les cellules.",,,,,,,,f560ad441384585e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-034,markdown,fr,6a59afc7a285c146,"## Vérifiez votre compréhension
 
 1. Entre les densités $0{,}95$ et $1{,}10$, les mesures C# de $P(\text{sat})$ passent de $0{,}87$ à $0{,}05$ ($n=40$, $N=300$). Quel mécanisme algébrique place la bascule près de $m=n$ ?
@@ -8349,20 +8248,20 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-
 4. Oui : l'écart affiché $0{,}02$ est inférieur à $2/\sqrt{300}$.
 
 </details>",,,,,,,,6a59afc7a285c146,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-035,markdown,fr,68ea51cf2fd6b84e,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,cell-035,markdown,fr,5a213c26ac7a309b,"## Pour aller plus loin
 
 - **Carnet suivant** : [Complexity-03 — Plus de temps, plus de problèmes](Complexity-03-HierarchieTemporelle-Python.ipynb) — le seuil sans le mur pose la question du prix exact du temps : une hiérarchie de classes.
 - **Jumeau Python** → [Complexity-02c-XOR-SAT-Phase-Transition-Python](Complexity-02c-XOR-SAT-Phase-Transition-Python.ipynb) — le carnet d'origine, en Python.
 - **Dans la même série** : [Complexity-02b — 3-SAT : la transition de phase et le mur](Complexity-02b-SAT-PhaseTransition-Python.ipynb) — le même phénomène de seuil, cette fois avec le pic exponentiel de DPLL ; [Complexity-02 — Vérifier ou trouver : P, NP et la réduction](Complexity-02-P-NP-Reduction-Python.ipynb) — la réduction qui transporte le mur.
-- **Carnet voisin d'une autre série** : [Z3-01 — Introduction (Python)](../../../SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb) — poser le même système d'équations à un solveur SMT : il répond sans voir le seuil que vous venez de mesurer.
-- **Lectures** : le théorème de seuil (Friedgut) et la prédiction 4,267 sont discutés et référencés au §6 de [Complexity-02b](Complexity-02b-SAT-PhaseTransition-Python.ipynb).",,,,,,,,68ea51cf2fd6b84e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-Python.ipynb,dc5f6bb9,markdown,fr,921a771c5899327c,"# Complexity-02c — La transition de phase sans mur : les systèmes linéaires aléatoires sur GF(2)
+- **Carnet voisin d'une autre série** : [Z3-01 — Introduction (Python)](../../../SymbolicAI/SolveursSMT/Z3/Z3-01-Introduction-Python.ipynb) — poser le même système d'équations à un solveur SMT : il répond sans voir le seuil que vous venez de mesurer.
+- **Lectures** : le théorème de seuil (Friedgut) et la prédiction 4,267 sont discutés et référencés en §1 et en §7 de [Complexity-02b](Complexity-02b-SAT-PhaseTransition-Python.ipynb).",,,,,,,,5a213c26ac7a309b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-Python.ipynb,dc5f6bb9,markdown,fr,58f52f8918f2f677,"# Complexity-02c — La transition de phase sans mur : les systèmes linéaires aléatoires sur GF(2)
 
-**Navigation** : [Index](README.md) | [02 — Vérifier ou trouver : P, NP](Complexity-02-P-NP-Reduction-Python.ipynb) | [03 — Plus de temps, plus de problèmes](Complexity-03-HierarchieTemporelle-Python.ipynb) | [jumeau C#](Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb)
+**Navigation** : [Index](README.md) | [02 — Vérifier ou trouver : P, NP](Complexity-02-P-NP-Reduction-Python.ipynb) | [03 — Plus de temps, plus de problèmes](Complexity-03-HierarchieTemporelle-Python.ipynb) | [jumeau C#](Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb) | [Suivant >>](Complexity-02d-NeuroSAT-Guidage-SAT-Python.ipynb) | [jumeau Rust](Complexity-02c-XOR-SAT-Phase-Transition-Rust.ipynb)
 
 **Niveau** : Recherche (approfondissement du palier 02)
 
-**Hommage** : le seuil de satisfaisabilité des systèmes d'équations linéaires aléatoires sur $\mathrm{GF}(2)$ (Mézard, Ricci-Tersenghi & Zecchina, 2003)",,,,,,,,921a771c5899327c,,,,,,,,,,,,,,,
+**Hommage** : le seuil de satisfaisabilité des systèmes d'équations linéaires aléatoires sur $\mathrm{GF}(2)$ (Mézard, Ricci-Tersenghi & Zecchina, 2003)",,,,,,,,58f52f8918f2f677,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-Python.ipynb,2fd73a43,markdown,fr,08e617ecec52342f,"## 0. Pourquoi ce notebook
 
 Approfondissement du palier [02 — P, NP et la réduction](Complexity-02-P-NP-Reduction-Python.ipynb),
@@ -8518,17 +8417,16 @@ plt.legend()
 plt.tight_layout()
 plt.show()
 ",,,,,,,,2a2d81abba3d8c89,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-Python.ipynb,ce34233c,markdown,fr,09c7a518b60e810e,"### Lecture du résultat — la chute franche à 1
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-Python.ipynb,ce34233c,markdown,fr,3b7e823ecfadcbe1,"### Lecture du résultat — la chute franche à 1
 
 La table donne la bascule entière : $0{,}97$ à $m/n = 0{,}90$, $0{,}88$ à $0{,}95$,
 $0{,}61$ à $1{,}00$, $0{,}23$ à $1{,}05$, $0{,}01$ à $1{,}15$ — interpolés sur cette table,
 les croisements à $90\,\%$ et $10\,\%$ de probabilité tombent à $m/n \approx 0{,}94$ et
 $\approx 1{,}09$ : la bascule occupe une bande d'environ $\pm 0{,}08$ autour du seuil. En
-dessous, les $m$ lignes sont indépendantes ($r = m < n$) : aucune ligne contradictoire ne peut
-apparaître, le système est presque toujours compatible. Au-dessus, $r$ sature à $n$ et chaque
+dessous, chaque ligne nouvelle a une probabilité $2^{r-n}$ d'être combinaison des $r$ précédentes : c'est rare tant que $r$ reste loin de $n$ ; sous le seuil le système est presque toujours compatible (P(sat) = $0{,}99$ à $0{,}85$ et $0{,}97$ à $0{,}90$), mais des lignes contradictoires apparaissent quand même. Au-dessus, $r$ sature à $n$ et chaque
 équation supplémentaire a une chance sur deux d'être incompatible : la chute. La médiane de
 la bascule tombe à $1{,}01$ (mesurée précisément en section 7), exactement là où l'algèbre
-linéaire place le seuil : une **transition de phase** au sens propre, à $m/n = 1$.",,,,,,,,09c7a518b60e810e,,,,,,,,,,,,,,,
+linéaire place le seuil : une **transition de phase** au sens propre, à $m/n = 1$.",,,,,,,,3b7e823ecfadcbe1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-Python.ipynb,8d46950d,markdown,fr,83e246e0533e4e5b,"## 4. Le coût : un genou, pas une explosion
 
 C'est ici que se joue la thèse. On trace, sur le **même balayage**, la quantité qui joue le rôle
@@ -8789,16 +8687,16 @@ for n in (10, 20, 40, 60):
     N = 400
     sat = sum(gauss_gf2(*gen_instance(m, n, rng))[0] for _ in range(N))
     print(f""{n:3d} |  1.20      |  {sat/N:6.3f}          |  {2.0 ** (-(m - n)):6.3f}"")",,,,,,,,8a6e25a835478502,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-Python.ipynb,cae4d3c5,markdown,fr,0c71445d29c72a14,"### Lecture du résultat — la transition s'aiguïse
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-Python.ipynb,cae4d3c5,markdown,fr,777ea412c21fe7f8,"### Lecture du résultat — la transition s'aiguïse
 
 À densité fixée à $1{,}2$ (l'excédent $s = m - n$ vaut 2, 4, 8 puis 12), la mesure épouse
 la prédiction $2^{-s}$ : $0{,}217$ contre $0{,}250$ à $n=10$, $0{,}058$ contre $0{,}062$ à
 $n=20$, puis $0{,}000$ contre $0{,}004$ et $0{,}000$ — l'écart au premier point tient dans
 la fluctuation d'échantillonnage ($N = 400$, soit $\sim 2\,\sigma$ au pire) : la théorie
 n'est pas réfutée, elle est bordée. La conséquence visible est l'extinction : **de 22 % à
-0 % entre $n=10$ et $n=40$** — une seule décennie de taille suffit à éteindre la
+0 % entre $n=10$ et $n=40$** — un facteur 4 en taille suffit à éteindre la
 satisfaisabilité à densité donnée. La bande de transition se resserre autour de $m/n = 1$ :
-l'affûtage suit la taille du système comme pour toute transition de phase.",,,,,,,,0c71445d29c72a14,,,,,,,,,,,,,,,
+l'affûtage suit la taille du système comme pour toute transition de phase.",,,,,,,,777ea412c21fe7f8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-Python.ipynb,12e50a4c,markdown,fr,fbdbc7c2e065876d,"## 7. Résolution et épistémologie : Cité contre Mesuré
 
 La **position** du seuil est un **théorème** : le rang générique d'une matrice aléatoire
@@ -8822,13 +8720,13 @@ print(f""P(sat) croise 0,5 a     : {cross:.2f}   (mesure par interpolation, N={N
 print(f""ecart a la theorie      : {abs(cross - 1.0):.2f}   (borne 1/sqrt(N) = {err:.3f})"")
 print(f""coherent avec le theoreme : {abs(cross - 1.0) <= 2 * err}"")
 ",,,,,,,,c9dfa2cc7d4b09ed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-Python.ipynb,910c880b,markdown,fr,c201c268a9143e55,"### Lecture du résultat — un Mesuré qui tient sa promesse
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-Python.ipynb,910c880b,markdown,fr,53cfe5ad67a474d7,"### Lecture du résultat — un Mesuré qui tient sa promesse
 
 Le croisement mesuré tombe à $1{,}01$ : l'écart au théorème ($1{,}00$) est $0{,}01$, bien
-sous la borne statistique $1/\sqrt{N} = 0{,}058$ — le Mesuré est compatible à moins de
-$0{,}2\,\sigma$. Le **Mesuré** confirme le **Cité** sans le surprendre : c'est le rôle d'un
+sous la borne statistique $1/\sqrt{N} = 0{,}058$ — le Mesuré est compatible à environ un quart de sigma ($0{,}25\,\sigma$).
+Le **Mesuré** confirme le **Cité** sans le surprendre : c'est le rôle d'un
 banc, pas de le contredire. Sa valeur ajoutée est de chiffrer *à quel point* la mesure tient
-la prédiction — ici, à l'épaisseur du bruit d'échantillonnage.",,,,,,,,c201c268a9143e55,,,,,,,,,,,,,,,
+la prédiction — ici, à l'épaisseur du bruit d'échantillonnage.",,,,,,,,53cfe5ad67a474d7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-Python.ipynb,4f5b1719,markdown,fr,2494766a4ce6e0ee,"## 8. Exercices
 
 Trois exercices, exécutables sans erreur volontaire (stubs non bloquants).",,,,,,,,2494766a4ce6e0ee,,,,,,,,,,,,,,,
@@ -8863,7 +8761,7 @@ dans la **classe de complexité** : le pic du 3-SAT est le mur exponentiel de la
 NP-complétude. C'est, mesuré sur instances, le sens opérationnel de la distinction P/NP
 introduite au palier 02 : **un problème peut avoir une structure (un seuil) sans être dur ;
 c'est la NP-complétude, pas la structure, qui fait le mur.**",,,,,,,,52c9ecb197d0911f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-Python.ipynb,fin-verif-02c,markdown,fr,dd162958e77e7771,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-Python.ipynb,fin-verif-02c,markdown,fr,07b61ab0ba7afadf,"## Vérifiez votre compréhension
 
 1. Entre les densités 0,95 et 1,10, $P(\text{sat})$ passe de 0,88 à 0,07 ($n = 40$, $N = 300$). Quel mécanisme algébrique place la bascule à $m = n$ ?
 2. À densité 1,2, la mesure donne 0,217 à $n = 10$ contre $2^{-(m-n)} = 0,250$ ; puis 0,058 contre 0,062 ($n = 20$) et 0,000 contre 0,004 ($n = 40$). Pourquoi la mesure rejoint-elle la formule quand $n$ croît ?
@@ -8872,21 +8770,22 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-
 
 <details><summary>Réponses</summary>
 
-1. Le rang du système : chaque ligne aléatoire est indépendante des précédentes sauf avec probabilité $2^{r-n}$. Le rang moyen suit $m$ au chiffre près jusqu'à 0,9 (36,0 sur 40), puis plafonne — 39,1 à 1,00 (0,9 variable libre), 39,9 à 1,10, 40,0 à partir de 1,20 : une fois le rang plein, chaque équation supplémentaire ne fait que restreindre le noyau.
+1. Le rang du système : chaque ligne aléatoire est indépendante des précédentes sauf avec probabilité $2^{r-n}$. Le rang moyen suit $m$ au chiffre près jusqu'à 0,9 (36,0 sur 40), puis plafonne — 39,1 à 1,00 (0,9 variable libre), 39,9 à 1,10, 40,0 à partir de 1,20 : une fois le rang plein, le noyau est trivial ; chaque équation supplémentaire restreint l'image de $A$, c'est-à-dire les seconds membres compatibles, et non le noyau.
 2. L'écart se referme à mesure que $n$ grandit (0,217 → 0,058 → 0,000 contre 0,250 → 0,062 → 0,004) : $2^{-(m-n)}$ décrit le régime asymptotique, et le résidu à petit $n$ est un effet de taille finie — c'est le sens de ce balayage.
-3. Dans la classe. Le seuil, les deux l'ont (1,00 ici ; vers 4,3–4,7 pour le 3-SAT à $n = 20$) ; le mur de coût est le privilège du problème NP-complet — le 2-SAT de 02b montre la même dissociation.
+3. Dans la classe. Le seuil, les deux l'ont (1,00 ici ; vers 4,3–4,7 pour le 3-SAT à $n = 20$) ; le mur de coût est le privilège du problème NP-complet — le 2-SAT de 02b a un seuil et un renflement d'un ordre de grandeur moindre (×7,4 contre ×34 pour le 3-SAT).
 4. Oui : l'écart mesuré (0,01) est en dessous de deux fois la borne (0,116) ; le carnet conclut « cohérent avec le théorème » sur ce critère exact.
 
 </details>
-",,,,,,,,dd162958e77e7771,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-Python.ipynb,fin-plus-02c,markdown,fr,bd3a1ee1cc2496df,"## Pour aller plus loin
+",,,,,,,,07b61ab0ba7afadf,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-Python.ipynb,fin-plus-02c,markdown,fr,521d9b4fad8bc80d,"## Pour aller plus loin
 
 - **Carnet suivant** : [Complexity-03 — Plus de temps, plus de problèmes](Complexity-03-HierarchieTemporelle-Python.ipynb) — le seuil sans le mur pose la question du prix exact du temps : une hiérarchie de classes.
 - **Jumeau C#** → [Complexity-02c-XOR-SAT-Phase-Transition-CSharp](Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb) — le même carnet, porté en C#.
+- **Jumeau Rust** → [Complexity-02c-XOR-SAT-Phase-Transition-Rust](Complexity-02c-XOR-SAT-Phase-Transition-Rust.ipynb) — le même carnet, porté en Rust.
 - **Dans la même série** : [Complexity-02b — 3-SAT : la transition de phase et le mur](Complexity-02b-SAT-PhaseTransition-Python.ipynb) — le même phénomène de seuil, cette fois avec le pic exponentiel de DPLL ; [Complexity-02 — Vérifier ou trouver : P, NP et la réduction](Complexity-02-P-NP-Reduction-Python.ipynb) — la réduction qui transporte le mur.
-- **Carnet voisin d'une autre série** : [Z3-01 — Introduction (Python)](../../../SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb) — poser le même système d'équations à un solveur SMT : il répond sans voir le seuil que vous venez de mesurer.
-- **Lectures** : le théorème de seuil (Friedgut) et la prédiction 4,267 sont discutés et référencés au §6 de [Complexity-02b](Complexity-02b-SAT-PhaseTransition-Python.ipynb).
-",,,,,,,,bd3a1ee1cc2496df,,,,,,,,,,,,,,,
+- **Carnet voisin d'une autre série** : [Z3-01 — Introduction (Python)](../../../SymbolicAI/SolveursSMT/Z3/Z3-01-Introduction-Python.ipynb) — poser le même système d'équations à un solveur SMT : il répond sans voir le seuil que vous venez de mesurer.
+- **Lectures** : le théorème de seuil (Friedgut) et la prédiction 4,267 sont discutés et référencés en §1 et en §7 de [Complexity-02b](Complexity-02b-SAT-PhaseTransition-Python.ipynb).
+",,,,,,,,521d9b4fad8bc80d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03-HierarchieTemporelle-CSharp.ipynb,intro-hierarchy,markdown,fr,1f48594c34522105,"# Complexity-03 — Plus de temps, plus de problèmes
 
 **Navigation** : [Index](README.md) | [Version Python](Complexity-03-HierarchieTemporelle-Python.ipynb) | [02 — Vérifier ou trouver](Complexity-02-P-NP-Reduction-Python.ipynb) | [03b — Hartmanis–Stearns](Complexity-03b-HartmanisStearns-HierarchieTemporelle-Python.ipynb) | [03b (C#) — Hartmanis–Stearns](Complexity-03b-HartmanisStearns-HierarchieTemporelle-CSharp.ipynb) | [03c — Zoo navigable](Complexity-03c-ComplexityZoo-Navigation-Python.ipynb) | [English →](Complexity-03-HierarchieTemporelle-Python_en.ipynb)
@@ -13523,7 +13422,7 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barriere
     return None
 
 ecart_deux_algorithmes()",,,,,,,,3ae57ff88fc8c974,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb,275d2743,markdown,fr,95efb69e9db2f6e0,"## 9. Conclusion
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb,275d2743,markdown,fr,b2308eca63f0efee,"## 9. Conclusion
 
 | Geste | Où | Ce qui a été fait | Niveau |
 |---|---|---|---|
@@ -13536,13 +13435,13 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barriere
 
 La conclusion en une phrase : **cinq claims d'existence de programme sont énoncés sur une machine de neuf instructions définie dans le fichier même qui les porte — et la machine, réimplémentée, tombe d'accord avec le compte à la main pendant que le quotient des puissances vaut 1,007 à n = 8 000, sans déterminer le rapport des temps.**
 
-### Références (copie archivée au gisement)
+### Références
 
-- **Article** — Josh Alman & Virginia Vassilevska Williams, *Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs*, arXiv:2610.06783v1, 5 octobre 2026, 76 p. : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Automata\Complexity Theory and Hardness\2026 - Alman Vassilevska Williams - Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs (arXiv 2610.06783v1).pdf`
+- **Article** — Josh Alman & Virginia Vassilevska Williams, *Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs*, arXiv:2610.06783v1, 5 octobre 2026, 76 p. : https://arxiv.org/abs/2610.06783v1
 - **Formalisation** (lue au 28 octobre 2026) : [anthropics/formal-math · 3sum-apsp](https://github.com/anthropics/formal-math/tree/main/3sum-apsp) — `EndStatement.lean`, `README.md`, `docs/MACHINE.md`
 - **Dans la série** : [03d — la réfutation annoncée de l'ETH](Complexity-03d-ETH-Refutation-Annoncee-Lean-Python.ipynb) · [07c — le bilan mathocalypse](Complexity-07c-LeBilanMathocalypse-Python.ipynb) · [03b — Hartmanis & Stearns et le gap Mathlib](Complexity-03b-HartmanisStearns-HierarchieTemporelle-Python.ipynb)
 
-*Issue de suivi : #23140. Carnet écrit le 28 octobre 2026 ; les faits datés (formalisation, statut des preuves) sont ceux de cette date.*",,,,,,,,95efb69e9db2f6e0,,,,,,,,,,,,,,,
+*Issue de suivi : #23140. Carnet écrit le 28 octobre 2026 ; les faits datés (formalisation, statut des preuves) sont ceux de cette date.*",,,,,,,,b2308eca63f0efee,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb,fin-aretenir-03e,markdown,fr,0f29a28e905f5405,"## À retenir
 
 1. **Cinq claims d'existence sur une machine de neuf instructions.** Exact Triangle en $O(n^{3-0{,}0017})$, 3SUM en $O(n^{1{,}9992})$, produit (min,+) et APSP en $O(n^{2{,}99942})$, k-Clique de poids nul en $O(n^{k-0{,}0017\lfloor k/3 \rfloor})$ — énoncés dans le fichier même qui définit la machine qui les exécute.
@@ -13564,13 +13463,13 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barriere
 
 </details>
 ",,,,,,,,e752cc475b282998,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb,fin-plus-03e,markdown,fr,f5cc84ecb5d4d6a4,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb,fin-plus-03e,markdown,fr,fce2242db3555386,"## Pour aller plus loin
 
 - **Carnet suivant** : [Complexity-04 — Algorithmes en ligne](Complexity-04-OnlineAlgorithms-Python.ipynb) — quitter le monde des bornes pour celui des décisions sans connaître la suite : skis, pagination, secrétaire. | [jumeau Rust](Complexity-03e-Barrieres-Exposants-WordRAM-Rust.ipynb)
 - **Dans la même série** : [Complexity-03d — la réfutation annoncée de l'ETH](Complexity-03d-ETH-Refutation-Annoncee-Lean-Python.ipynb) — le frère de ce carnet, autre annonce vérifiée à la source ; [Complexity-07c — le bilan mathocalypse](Complexity-07c-LeBilanMathocalypse-Python.ipynb) — où ces claims prennent place dans le panorama.
-- **Carnet voisin d'une autre série** : [Z3-20 — La machine de Gödel (Python)](../../../SymbolicAI/SMT/Z3-API/Z3-20-Machine-de-Goedel-Python.ipynb) — une autre machine à programmes, cette fois pour démontrer plutôt que décider.
-- **Lectures** : Alman et Vassilevska Williams (2026), *Truly Subquadratic 3SUM and Truly Subcubic APSP* — copie archivée au gisement partagé (chemin complet dans les Références de la Conclusion ci-dessus), où la formalisation `3sum-apsp` est aussi référencée.
-",,,,,,,,f5cc84ecb5d4d6a4,,,,,,,,,,,,,,,
+- **Carnet voisin d'une autre série** : [Z3-20 — La machine de Gödel (Python)](../../../SymbolicAI/SolveursSMT/Z3/Z3-20-Machine-de-Goedel-Python.ipynb) — une autre machine à programmes, cette fois pour démontrer plutôt que décider.
+- **Lectures** : Alman et Vassilevska Williams (2026), *Truly Subquadratic 3SUM and Truly Subcubic APSP* — https://arxiv.org/abs/2610.06783v1 (références de la Conclusion ci-dessus), où la formalisation `3sum-apsp` est aussi référencée.
+",,,,,,,,fce2242db3555386,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Rust.ipynb,cell-000,code,fr,af0d3a1e58957aa6,"// Parameters — BATCH_MODE = ""true"" (papermill) : jamais lue",,,,,,,,af0d3a1e58957aa6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Rust.ipynb,cell-001,markdown,fr,fdd6d5ccffd52b9e,"# Complexity-03e — Barrières d'exposants et word RAM : lire une formalisation à la machine
 
@@ -14139,7 +14038,7 @@ fn ecart_deux_algorithmes() -> Option<BTreeMap<&'static str, Vec<(f64, f64, f64)
 }
 
 ecart_deux_algorithmes();",,,,,,,,5ad348917e4f2088,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Rust.ipynb,cell-025,markdown,fr,1d01b38d7b1d6cb3,"## 9. Conclusion
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Rust.ipynb,cell-025,markdown,fr,1bd1eaf4066289fe,"## 9. Conclusion
 
 | Geste | Où | Ce qui a été fait | Niveau |
 |---|---|---|---|
@@ -14152,13 +14051,13 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barriere
 
 La conclusion en une phrase : **cinq claims d'existence de programme sont énoncés sur une machine de neuf instructions définie dans le fichier même qui les porte — et la machine, réimplémentée, tombe d'accord avec le compte à la main pendant que le quotient des puissances vaut 1,007 à n = 8 000, sans déterminer le rapport des temps.**
 
-### Références (copie archivée au gisement)
+### Références
 
-- **Article** — Josh Alman & Virginia Vassilevska Williams, *Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs*, arXiv:2610.06783v1, 5 octobre 2026, 76 p. : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Automata\Complexity Theory and Hardness\2026 - Alman Vassilevska Williams - Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs (arXiv 2610.06783v1).pdf`
+- **Article** — Josh Alman & Virginia Vassilevska Williams, *Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs*, arXiv:2610.06783v1, 5 octobre 2026, 76 p. : https://arxiv.org/abs/2610.06783v1
 - **Formalisation** (lue au 28 octobre 2026) : [anthropics/formal-math · 3sum-apsp](https://github.com/anthropics/formal-math/tree/main/3sum-apsp) — `EndStatement.lean`, `README.md`, `docs/MACHINE.md`
 - **Dans la série** : [03d — la réfutation annoncée de l'ETH](Complexity-03d-ETH-Refutation-Annoncee-Lean-Python.ipynb) · [07c — le bilan mathocalypse](Complexity-07c-LeBilanMathocalypse-Python.ipynb) · [03b — Hartmanis & Stearns et le gap Mathlib](Complexity-03b-HartmanisStearns-HierarchieTemporelle-Python.ipynb)
 
-*Issue de suivi : #23140. Carnet écrit le 28 octobre 2026 ; les faits datés (formalisation, statut des preuves) sont ceux de cette date.*",,,,,,,,1d01b38d7b1d6cb3,,,,,,,,,,,,,,,
+*Issue de suivi : #23140. Carnet écrit le 28 octobre 2026 ; les faits datés (formalisation, statut des preuves) sont ceux de cette date.*",,,,,,,,1bd1eaf4066289fe,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Rust.ipynb,cell-026,markdown,fr,c3d8ff04d9d62680,"## À retenir
 
 1. **Cinq claims d'existence sur une machine de neuf instructions.** Exact Triangle en $O(n^{3-0{,}0017})$, 3SUM en $O(n^{1{,}9992})$, produit (min,+) et APSP en $O(n^{2{,}99942})$, k-Clique de poids nul en $O(n^{k-0{,}0017\lfloor k/3 \rfloor})$ — énoncés dans le fichier même qui définit la machine qui les exécute.
@@ -14178,14 +14077,14 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barriere
 3. Le noyau ne connaît que des exposants entiers ; $1{,}9992 = 2499/1250$, donc l'inégalité s'écrit $T(n)^{1250} \leq K \cdot n^{2499}$ pour $n \geq 2$ — même contenu, forme à exposants entiers.
 
 </details>",,,,,,,,32972240f92332f2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Rust.ipynb,cell-028,markdown,fr,80e4e7ac7eb6e01f,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Rust.ipynb,cell-028,markdown,fr,0d34332b042a48e4,"## Pour aller plus loin
 
 - **Carnet suivant** : [Complexity-04 — Algorithmes en ligne](Complexity-04-OnlineAlgorithms-Python.ipynb) — quitter le monde des bornes pour celui des décisions sans connaître la suite : skis, pagination, secrétaire.
 - **Dans la même série** : [Complexity-03d — la réfutation annoncée de l'ETH](Complexity-03d-ETH-Refutation-Annoncee-Lean-Python.ipynb) — le frère de ce carnet, autre annonce vérifiée à la source ; [Complexity-07c — le bilan mathocalypse](Complexity-07c-LeBilanMathocalypse-Python.ipynb) — où ces claims prennent place dans le panorama.
-- **Carnet voisin d'une autre série** : [Z3-20 — La machine de Gödel (Python)](../../../SymbolicAI/SMT/Z3-API/Z3-20-Machine-de-Goedel-Python.ipynb) — une autre machine à programmes, cette fois pour démontrer plutôt que décider.
-- **Lectures** : Alman et Vassilevska Williams (2026), *Truly Subquadratic 3SUM and Truly Subcubic APSP* — copie archivée au gisement partagé (chemin complet dans les Références de la Conclusion ci-dessus), où la formalisation `3sum-apsp` est aussi référencée.
+- **Carnet voisin d'une autre série** : [Z3-20 — La machine de Gödel (Python)](../../../SymbolicAI/SolveursSMT/Z3/Z3-20-Machine-de-Goedel-Python.ipynb) — une autre machine à programmes, cette fois pour démontrer plutôt que décider.
+- **Lectures** : Alman et Vassilevska Williams (2026), *Truly Subquadratic 3SUM and Truly Subcubic APSP* — https://arxiv.org/abs/2610.06783v1 (références de la Conclusion ci-dessus), où la formalisation `3sum-apsp` est aussi référencée.
 
-> Carnet issu de l'EPIC #26534.",,,,,,,,80e4e7ac7eb6e01f,,,,,,,,,,,,,,,
+> Carnet issu de l'EPIC #26534.",,,,,,,,0d34332b042a48e4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03f-ReductionsTriangle-Lopsided-CSharp.ipynb,9b6a0245,markdown,fr,0137b740984d3b38,"# Complexity-03f — La chaîne des réductions : de 3SUM au triangle lopsided
 
 **Navigation** : [Index](README.md) | [Version Python](Complexity-03f-ReductionsTriangle-Lopsided-Python.ipynb) | [03e — Word RAM](Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb) | [03g — Les trois barrières →](Complexity-03g-Trois-Barrieres-Python.ipynb)
@@ -21017,15 +20916,15 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-Exposant
 - [Version Python](Complexity-03i-ExposantLogarithmique-Fourier-Python.ipynb)
 
 > **Bandeau d'honnêteté du jumeau.** Ce carnet **lit** le même préprint daté du 24 novembre 2026 que le jumeau Python ; il n'implémente **aucun** de ses circuits, et le préprint ne donne aucune constante explicite pour sa borne supérieure. Le port C# reprend le plan de la source (compte de portes du réseau FFT, argument de Morgenstern rejoué en arithmétique exacte, forme numérique de l'écart) ; les seules différences sont celles documentées dans l'attestation twin (BCL, `BigInteger`, `System.Random`). Aucun `lake build` n'est lancé ici.",,,,,,,,52b59c55ba589fa9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb,4e4b1387,markdown,fr,2a8c71d50b8c20c6,"## 0. Pourquoi ce carnet
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb,4e4b1387,markdown,fr,950a6349fff4aa58,"## 0. Pourquoi ce carnet
 
-Le 24 novembre 2026, la même journée a vu paraître deux préprints de la même famille : celui qui, d'après le carnet [03h](Complexity-03h-ExposantProduitMatriciel-NineQuarts-Python.ipynb), **ferme** l'exposant du produit matriciel ($\omega = 9/4$), et celui-ci, qui **encadre** le coût de la transformée de Fourier. Les deux ont la même forme — une borne inférieure et une borne supérieure **au même exposant logarithmique**, sur le modèle de circuit le plus permissif qu'on sache écrire — et c'est cette forme que la série n'avait pas encore rencontrée.
+Le 24 novembre 2026, la même journée a vu paraître deux préprints de la même famille : celui qui, d'après le carnet [03h](Complexity-03h-ExposantProduitMatriciel-NineQuarts-Python.ipynb), **ferme** l'exposant du produit matriciel ($\omega = 9/4$), et celui-ci, qui **encadre** le coût de la transformée de Fourier. Les deux sont datés du même jour ; celui-ci a la forme d'un encadrement à exposant partagé, celui de 03h ferme son exposant.
 
 Le [03e](Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb) a lu la formalisation de speedups d'octobre ; le [03f](Complexity-03f-ReductionsTriangle-Lopsided-Python.ipynb) a marché la chaîne des réductions qui les propage ; le [03d](Complexity-03d-ETH-Refutation-Annoncee-Lean-Python.ipynb) a lu une réfutation annoncée. Tous décrivaient une **amélioration** : une borne supérieure meilleure, parfois une borne inférieure qui n'avait pas suivi. Ce carnet-ci lit un **encadrement** : la borne inférieure rejoint la borne supérieure en exposant, et ce qui était un algorithme devient un **exposant**. Le 03g tient, lui, les trois **barrières de preuve** — relativisation, preuves naturelles, algébrisation.
 
 Le résultat, en une phrase : pour une transformée de Fourier sur un groupe abélien fini d'ordre $N$, le nombre minimal de **portes linéaires binaires** par échantillon est $(\log N)^{1/2+o(1)}$ — ni $\log N$ (la FFT de 1965), ni une constante. La FFT est donc **dépassable** (des circuits font mieux en exposant) mais **pas de beaucoup** (le gain par échantillon est au plus d'un facteur $\sqrt{\log N}$, à la constante $c$ près) : c'est l'objet de l'issue #28733.
 
-Ce carnet fait trois choses, et rien de plus : (1) poser le **modèle** exactement, parce que tout le résultat vit dedans et qu'un compte de portes n'est pas un temps ; (2) **compter** les portes de la FFT à la main, exactement, puis rejouer l'argument de Morgenstern et montrer pourquoi il ne franchit pas le modèle à scalaires bornés ; (3) **calculer la forme de l'écart** — pourquoi il est asymptotique, et pourquoi aucune taille où il se réalise ne peut être nommée tant que la constante $C$ du théorème n'est pas connue — avant de dire ce qui reste ouvert.",,,,,,,,2a8c71d50b8c20c6,,,,,,,,,,,,,,,
+Ce carnet fait trois choses, et rien de plus : (1) poser le **modèle** exactement, parce que tout le résultat vit dedans et qu'un compte de portes n'est pas un temps ; (2) **compter** les portes de la FFT à la main, exactement, puis rejouer l'argument de Morgenstern et montrer pourquoi il ne franchit pas le modèle à scalaires bornés ; (3) **calculer la forme de l'écart** — pourquoi il est asymptotique, et pourquoi aucune taille où il se réalise ne peut être nommée tant que la constante $C$ du théorème n'est pas connue — avant de dire ce qui reste ouvert.",,,,,,,,950a6349fff4aa58,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb,2ea4ccfd,code,fr,7ed3780a5f41e63b,"using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -21052,9 +20951,9 @@ long Seed = 20261124;
 var rng = new Random((int)Seed);
 Console.WriteLine($""Runtime observe : .NET {Environment.Version} ; BCL uniquement (aucun paquet NuGet). SEED = {Seed}."");
 Console.WriteLine(""Les tirages aleatoires C# (System.Random) different des tirages numpy (PCG64) du jumeau Python par construction ; seules la structure et les verifications sont equivalentes."");",,,,,,,,7ed3780a5f41e63b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb,eebe04cd,markdown,fr,0d09eb342f63ddfc,"## 1. Le modèle, mot pour mot
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb,eebe04cd,markdown,fr,9ff4d81850983bd1,"## 1. Le modèle, mot pour mot
 
-Tout le résultat vit dans le modèle, et le préprint le définit en quatre phrases (§1, p. 1 ; copie archivée au gisement, lue le 26 novembre 2026) :
+Tout le résultat vit dans le modèle, et le préprint le définit en quatre phrases (§1, p. 1 ; lu le 26 novembre 2026) :
 
 > « Write $C_K(T)$ for the smallest number of gates in an acyclic linear circuit computing a matrix $T$ over a field $K$. Each gate forms $au + bv$ from two available values, with arbitrary $a, b \in K$. An output may select and scale a single input or gate value, or return zero. All logarithms in the paper are to base two. »
 
@@ -21080,7 +20979,7 @@ Trois précisions que le modèle impose, et qu'on oublie facilement :
 2. **Ce qui est gratuit change tout.** Une multiplication par un twiddle ne coûte rien : le papillon complexe et le papillon entier ont donc le **même** prix. Un compte de portes n'est pas un compte d'opérations arithmétiques.
 3. **Le corps compte.** Sur $\mathbb{C}$ toutes les racines existent ; sur un corps fini il faut la racine primitive et $N$ inversible. Le résultat vaut sur tout corps qui satisfait ces deux conditions — l'abstract : « This holds over every field in which $N$ is invertible and which contains the required roots of unity. »
 
-Le préprint avertit enfin, au §1.3, qu'« over $\mathbb{Q}$ the map that adds the sum of all inputs to each input is dense and invertible, yet has a linear-size circuit ». Autrement dit : **le nombre d'entrées non nulles d'une matrice ne dit rien de son coût**. La section 2 en fait une mesure.",,,,,,,,0d09eb342f63ddfc,,,,,,,,,,,,,,,
+Le préprint avertit enfin, au §1.3, qu'« over $\mathbb{Q}$ the map that adds the sum of all inputs to each input is dense and invertible, yet has a linear-size circuit ». Autrement dit : **le nombre d'entrées non nulles d'une matrice ne dit rien de son coût**. La section 2 en fait une mesure.",,,,,,,,9ff4d81850983bd1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb,8d6771a9,markdown,fr,28b7dca515418962,"## 2. Compter les portes de la FFT, exactement
 
 Le réseau papillon radix-2 traite $N = 2^k$ entrées en $k$ étages de $N/2$ papillons. Chaque papillon $(u, v) \mapsto (u+v,\; u-v)$ est **deux** portes au sens du préprint : l'une de coefficients $(1, 1)$, l'autre de coefficients $(1, -1)$ ; et les sorties du dernier étage **sont** les sorties, que sélectionner est gratuit. Le compte attendu est donc exactement $N\log_2 N$, sans terme d'ordre inférieur.
@@ -21204,7 +21103,7 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-Exposant
 Le compte mesuré **égale** $N\log_2 N$ sur toute la plage ($2$ portes à $N = 2$, $10\,240$ à $N = 1\,024$), et la matrice reconstruite est **exactement** celle de Hadamard, sans permutation ni changement de signe. La colonne du calcul naïf montre l'écart avec une multiplication dense : à $N = 1\,024$, $1\,047\,552$ portes contre $10\,240$, soit un facteur $102{,}3$ — l'écart entre le produit matrice-vecteur et la FFT, compté ici dans le modèle du préprint, où seule la porte est facturée.
 
 Deux remarques de méthode. D'abord, le compte ne dépend pas des valeurs : le programme est le même pour tout $x$, et le vérifier sur une entrée suffit à vérifier le compteur, pas la correction — d'où le troisième contrôle, qui porte sur la matrice. Ensuite, la reconstruction matricielle coûte $N^2$ coefficients — $1\,024 \times 1\,024$ à la dernière ligne — et la cellule s'arrête à cette taille ; le **compteur**, lui, ne coûte rien, et le réseau se poursuit au-delà sans rien changer à la formule.",,,,,,,,3f1df22108b81069,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb,77182659,code,fr,ff068249cf11f3f5,"// Renversement de bits sur k bits.
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb,77182659,code,fr,e51af78d20241637,"// Renversement de bits sur k bits.
 static int RenverserBits(int i, int k)
 {
     int r = 0;
@@ -21225,7 +21124,7 @@ static (List<(Complex a, int i, Complex b, int j)> prog, List<int> position) Pro
     Complex[] w = new Complex[N];
     for (int t = 0; t < N; t++)
         w[t] = Complex.FromPolarCoordinates(1.0, -2.0 * Math.PI * t / N);
-    var prog = new List<(Complex, int, Complex, int)>();
+    var prog = new List<(Complex, int, Complex, int)>(N * k);  // N*k portes : taille connue, liste jamais recopiee
     var position = new List<int>();
     for (int p = 0; p < N; p++) position.Add(RenverserBits(p, k));
     int taille = 2;
@@ -21254,15 +21153,16 @@ static (List<(Complex a, int i, Complex b, int j)> prog, List<int> position) Pro
 static Complex[] EvaluerDft(List<(Complex a, int i, Complex b, int j)> programme, Complex[] x)
 {
     int N = x.Length;
-    var fils = new List<Complex>();
-    for (int p = 0; p < N; p++) fils.Add(x[p]);
+    var fils = new Complex[N + programme.Count];  // un fil par entree, puis un par porte
+    x.CopyTo(fils, 0);
+    int poses = N;  // fils deja calcules
     foreach (var g in programme)
     {
-        if (g.i < 0 || g.i >= fils.Count || g.j < 0 || g.j >= fils.Count)
+        if (g.i < 0 || g.i >= poses || g.j < 0 || g.j >= poses)
             throw new InvalidOperationException(""une porte lit un fil futur"");
-        fils.Add(g.a * fils[g.i] + g.b * fils[g.j]);
+        fils[poses++] = g.a * fils[g.i] + g.b * fils[g.j];
     }
-    return fils.ToArray();
+    return fils;
 }
 
 // DFT directe O(N^2) : la reference de comparaison (le jumeau Python utilise numpy.fft.fft).
@@ -21410,7 +21310,7 @@ foreach (int N in new[] { 2, 4, 8, 16, 32 })
         if (fils[sorties[i]] != attendu) { exact = false; break; }
     }
     Console.WriteLine($""{N,7} {prog.Count,9} {2 * N - 1,7} {N * (N - 1),15} {DeterminantBareiss(T),16} {exact.ToString().PadLeft(16)}"");
-}",,,,,,,,ff068249cf11f3f5,,,,,,,,,,,,,,,
+}",,,,,,,,e51af78d20241637,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb,7759db24,markdown,fr,fcaf31a489f45e95,"### Lecture du résultat — le twiddle est gratuit, et une matrice dense peut être linéaire
 
 Le papillon complexe coûte exactement le même nombre de portes que le papillon entier — $N\log_2 N$ encore — et la matrice reconstruite à $N = 8$ est celle de Fourier, à l'erreur d'arrondi près. L'erreur relative maximum, lue dans la sortie de la cellule, reste au niveau du bruit de virgule flottante (de l'ordre de $10^{-16}$) : le réseau est correct, et son prix ne dépend pas du fait que les coefficients soient des racines de l'unité. **Dans ce modèle, une multiplication par un twiddle est gratuite** ; c'est pourquoi un compte de portes, dans ce modèle, ne se compare pas tel quel à un compte d'opérations arithmétiques.
@@ -21507,13 +21407,13 @@ L'argument a une condition, et le second tableau la rend visible. **Relâcher la
 | écart entre la borne inférieure et la FFT | un facteur $2$ | un facteur $\sqrt{\log N}$ par échantillon, à la constante $c$ près |
 
 La borne inférieure du préprint ne peut donc plus venir du volume. Elle vient d'ailleurs, et le §1.3 le dit en une phrase : « Rank and the number of nonzero entries each describe one way a matrix can be easy to compute. Neither by itself explains the Fourier bound. » La preuve teste les deux ensemble — elle est **citée**, pas rejouée : ce carnet n'en implémente rien.",,,,,,,,64cd1fa472c27c97,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb,4c14d0c4,markdown,fr,52ae7d56b91656e2,"## 4. L'écart : $\sqrt{\log N}$, et pourquoi aucune taille où il se réalise ne peut être nommée
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb,4c14d0c4,markdown,fr,9a806a1e050c3354,"## 4. L'écart : $\sqrt{\log N}$, et pourquoi aucune taille où il se réalise ne peut être nommée
 
 Les deux bornes du préprint s'écrivent par échantillon : $c\sqrt{k}$ en bas, $C(1+k)^{1/2+\varepsilon}$ en haut, où $k = \log_2 N$. La FFT, elle, coûte $k$ portes par échantillon. L'écart entre ce qu'on sait faire ($k$) et ce que la borne supérieure promet ($C(1+k)^{1/2+\varepsilon}$) est donc un facteur $k/(1+k)^{1/2+\varepsilon}$ : il **croît**, mais lentement, et il est commandé par une constante $C$ que le préprint ne donne pas.
 
 La cellule suivante calcule trois choses, toutes par évaluation de formules — rien n'y est mesuré au sens expérimental : (1) le rapport $k/(1+k)^{1/2+\varepsilon}$ pour $\varepsilon \in \{0 ; 0{,}1 ; 0{,}25\}$ ; (2) la taille $k^{*}$ à partir de laquelle la borne supérieure descend sous le coût de la FFT, pour quelques valeurs de $C$ — c'est-à-dire la taille à partir de laquelle le circuit promis par la borne supérieure coûterait moins de portes que la FFT ; (3) l'exposant empirique de $k^{*}$ en fonction de $C$, à comparer à la prédiction $k^{*} \approx C^{1/(1/2-\varepsilon)}$ que donne l'inversion de $k \approx C\,k^{1/2+\varepsilon}$.
 
-Le prédicat $k > C(1+k)^{1/2+\varepsilon}$ est **monotone** pour les $C \ge 1$ de la cellule : la fonction $f(k) = k - C(1+k)^p$ (avec $p = 1/2 + \varepsilon < 1$) est strictement négative en $k = 1$, puisque $C\,2^p > 1$ ; sa dérivée $1 - Cp(1+k)^{p-1}$ est croissante, donc $f$ décroît puis croît et ne s'annule qu'une fois. La dichotomie rend bien la plus petite taille, et non un point intermédiaire.",,,,,,,,52ae7d56b91656e2,,,,,,,,,,,,,,,
+Le prédicat $k > C(1+k)^{1/2+\varepsilon}$ est **monotone** pour les $C \ge 1$ de la cellule : la fonction $f(k) = k - C(1+k)^p$ (avec $p = 1/2 + \varepsilon < 1$) est strictement négative en $k = 1$, puisque $C\,2^p > 1$ ; sa dérivée $f'(k) = 1 - Cp(1+k)^{p-1}$ est croissante (car $p - 1 < 0$), donc $f$ est convexe et ne s'annule qu'une fois sur $k \ge 1$ ; au-delà de ce zéro, `au_dessus(k)` reste vrai, ce qui valide la dichotomie. La dichotomie rend bien la plus petite taille, et non un point intermédiaire.",,,,,,,,9a806a1e050c3354,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb,aae68789,code,fr,d172ae172b7c158c,"// Plus petit k tel que k > C * (1 + k) ** (0.5 + eps), ou -1 si k_max ne suffit pas.
 static long Croisement(long C, double eps, long kMax = 1000000000L)
 {
@@ -21578,15 +21478,15 @@ foreach (double eps in new[] { 0.0, 0.1, 0.25 })
             + $""theorie {1 / (0.5 - eps),6:F3}"");
     }
 }",,,,,,,,d172ae172b7c158c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb,4bd069b1,markdown,fr,371f21576dcaaa62,"### Lecture du résultat — le gain est réel, lent, et commandé par la constante
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb,4bd069b1,markdown,fr,369fcf01141fcf28,"### Lecture du résultat — le gain est réel, lent, et commandé par la constante
 
 Trois lectures, dans l'ordre des tableaux.
 
-**Le rapport croît, mais très lentement.** À $k = 24$, le rapport vaut $4{,}8$ dans le cas le plus favorable des trois ($\varepsilon = 0$), $3{,}5$ avec $\varepsilon = 0{,}1$, $2{,}1$ avec $\varepsilon = 0{,}25$. À $k = 1\,024$ — $N$ à plus de 300 chiffres décimaux —, il vaut $32{,}0$, $16{,}0$ et $5{,}7$ : multiplier $N$ par $2^{1\,000}$ n'a même pas multiplié le gain par dix. Le gain calculé est un **facteur**, jamais un changement d'échelle.
+**Le rapport croît, mais très lentement.** À $k = 24$, le rapport vaut $4{,}800$ dans le cas le plus favorable des trois ($\varepsilon = 0$), $3{,}479$ avec $\varepsilon = 0{,}1$, $2{,}147$ avec $\varepsilon = 0{,}25$. À $k = 1\,024$ — $N$ à plus de 300 chiffres décimaux —, il vaut $31{,}984$, $15{,}991$ et $5{,}653$ : multiplier $N$ par $2^{1\,000}$ n'a même pas multiplié le gain par dix. Le gain calculé est un **facteur**, jamais un changement d'échelle.
 
 **La constante décide de tout.** À $\varepsilon = 0$, avec $C = 1$, la borne bat la FFT dès $k = 2$ ; avec $C = 4$, il faut $k = 17$ ; avec $C = 16$, $k = 257$ ; avec $C = 64$, $k = 4\,097$ — où $N$ compte $1\,234$ chiffres décimaux. Le préprint ne donne **aucune** valeur de $C$ : le théorème dit seulement qu'elle dépend de $\varepsilon$. C'est une limite de l'énoncé lui-même, pas de sa lecture : sans $C$, aucune ligne de ce tableau ne dit à quelle taille le gain apparaît.
 
-**L'exposant empirique suit la prédiction, et s'en approche quand $C$ grandit.** Sur les trois valeurs $C = 4$, $16$, $64$, le quotient de $k^{*}$ d'une constante à la suivante donne $1{,}959$ puis $1{,}997$ pour $\varepsilon = 0$ (prédiction $2$), $2{,}458$ puis $2{,}499$ pour $\varepsilon = 0{,}1$ (prédiction $2{,}5$), $3{,}992$ puis $4{,}000$ pour $\varepsilon = 0{,}25$ (prédiction $4$). La convergence vers $1/(1/2-\varepsilon)$ à mesure que $C$ grandit est un bon contrôle : la loi $k^{*} \approx C^{1/(1/2-\varepsilon)}$ est bien celle que le calcul suit, et elle rend visible la raison structurelle du problème — pour que le gain apparaisse tôt, il faut une constante petite, et pour $C$ grand la taille requise explose en $C^2$, $C^{2{,}5}$ ou $C^4$.",,,,,,,,371f21576dcaaa62,,,,,,,,,,,,,,,
+**L'exposant empirique suit la prédiction, et s'en approche quand $C$ grandit.** Sur les trois valeurs $C = 4$, $16$, $64$, le quotient de $k^{*}$ d'une constante à la suivante donne $1{,}959$ puis $1{,}997$ pour $\varepsilon = 0$ (prédiction $2$), $2{,}458$ puis $2{,}499$ pour $\varepsilon = 0{,}1$ (prédiction $2{,}5$), $3{,}992$ puis $4{,}000$ pour $\varepsilon = 0{,}25$ (prédiction $4$). La convergence vers $1/(1/2-\varepsilon)$ à mesure que $C$ grandit est un bon contrôle : la loi $k^{*} \approx C^{1/(1/2-\varepsilon)}$ est bien celle que le calcul suit, et elle rend visible la raison structurelle du problème — pour que le gain apparaisse tôt, il faut une constante petite, et pour $C$ grand la taille requise explose en $C^2$, $C^{2{,}5}$ ou $C^4$.",,,,,,,,369fcf01141fcf28,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb,695e2471,code,fr,6d6d7c1cb314a11f,"// Exposant e tel que n = 2^e, pour n entier puissance de 2.
 static int PuissanceDeDeux(BigInteger n)
 {
@@ -21685,9 +21585,9 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-Exposant
 À $N = 2$, le circuit à deux portes de la section 2 et la borne inférieure se touchent : la marge vaut exactement $1$, et l'inégalité $c \cdot 2\sqrt{1} \le 2$ impose $c \le 1$. C'est la seule constante que ce carnet peut fixer, et elle vient d'un circuit, pas d'une mesure.
 
 Partout ailleurs, la marge entre le circuit exhibé ($Nk$ portes) et la borne ($N\sqrt{k}$) vaut exactement $\sqrt{k}$ — la colonne du tableau, qui retrouve le rapport de la section 4 sans avoir été calculée de la même façon. C'est le contrôle attendu : les deux sections lisent le même écart, l'une par le haut (ce que promet la borne supérieure), l'autre par le bas (ce que garantit la borne inférieure). Il n'y a pas de contradiction, et il n'y a pas de démonstration non plus : la borne inférieure reste **citée**, elle n'est ni rejouée ni vérifiée ici. Tout ce que ce carnet peut en dire est qu'elle est cohérente avec les circuits qu'il écrit, et que son énoncé porte sur tous les circuits — ce qu'aucune cellule ne parcourt.",,,,,,,,d02c461baf8213eb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb,d1476151,markdown,fr,2a8916931a43011c,"## 6. Statut de la formalisation, tel que trouvé
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb,d1476151,markdown,fr,deab04b69432a6d1,"## 6. Statut de la formalisation, tel que trouvé
 
-Le PDF ne dit **rien** du Lean : ni « Lean » ni « formaliz » n'y apparaissent une seule fois (relevé sur le texte extrait du fichier archivé au gisement, le 26 novembre 2026). Le statut de formalisation ne se lit donc pas dans l'article — il se lit **à côté**, dans le dossier qui le publie, et c'est là que ce carnet le prend, tel qu'il est écrit.
+Le PDF ne dit **rien** du Lean : ni « Lean » ni « formaliz » n'y apparaissent une seule fois (relevé sur le texte extrait du PDF, le 26 novembre 2026). Le statut de formalisation ne se lit donc pas dans l'article — il se lit **à côté**, dans le dossier qui le publie, et c'est là que ce carnet le prend, tel qu'il est écrit.
 
 ### Ce que le dossier du preprint déclare
 
@@ -21715,7 +21615,7 @@ La portée écrit « the forward and **normalized** inverse Fourier transforms �
 
 ### Ce que ce carnet ne fait pas
 
-Aucun `lake build` n'est lancé ici : sur ce poste, un lac complet dépasse la mémoire disponible, et la compilation de preuve appartient aux runners. Les chemins ci-dessus sont donc **rapportés** — lus dans les fichiers qui les nomment, le 26 novembre 2026 — et non vérifiés par une exécution. C'est le niveau **Cité** de la section suivante : un développement Lean qui se déclare à ces emplacements, pour un article qui ne le mentionne pas.",,,,,,,,2a8916931a43011c,,,,,,,,,,,,,,,
+Aucun `lake build` n'est lancé ici : sur ce poste, un lac complet dépasse la mémoire disponible, et la compilation de preuve appartient aux runners. Les chemins ci-dessus sont donc **rapportés** — lus dans les fichiers qui les nomment, le 26 novembre 2026 — et non vérifiés par une exécution. C'est le niveau **Cité** de la section suivante : un développement Lean qui se déclare à ces emplacements, pour un article qui ne le mentionne pas.",,,,,,,,deab04b69432a6d1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb,ae3d28bd,markdown,fr,e8488be5bb0b8e1b,"## 7. Mesuré, cité, ouvert
 
 Le carnet tient trois registres séparés : ce qu'il a **exécuté**, ce qu'il a **lu** dans une source, et ce que **personne n'a établi** à ce jour. Le théorème du papier est dans le deuxième — aucun des circuits qui font tenir ses deux bornes n'est exécuté ici.
@@ -21792,7 +21692,7 @@ foreach (double eps in new[] { 0.0, 0.1, 0.25 })
 {
     Console.WriteLine($""eps={eps,-5} mesure = {ExposantEmpirique(eps)}   theorie = {1 / (0.5 - eps):F3}"");
 }",,,,,,,,15d45284b2d1514d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb,fb8edd43,markdown,fr,0f39bc7ec9df0580,"## 9. Conclusion
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb,fb8edd43,markdown,fr,3ff8fa329e347d0d,"## 9. Conclusion
 
 | Geste | Où | Ce qui a été fait | Niveau |
 |---|---|---|---|
@@ -21807,14 +21707,14 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-Exposant
 
 La conclusion en une phrase : **la transformée de Fourier de $N$ points se calcule avec $N\log_2 N$ portes — exactement, et c'est mesuré — alors qu'un théorème de novembre 2026 l'encadre entre $c\,N\sqrt{\log N}$ et $C\,N(\log N)^{1/2+\varepsilon}$ : un gain d'exposant, lu et non rejoué, dont aucune taille où il battrait la FFT ne peut être nommée tant que $C$ reste inconnu.**
 
-### Références (copie archivée au gisement)
+### Références
 
-- **Préprint** — OpenAI, *The logarithmic exponent of finite Fourier transforms*, OpenAI Math Release preprint, édition du 24 novembre 2026, identifiant `OAI:The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026` : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Automata\Complexity Theory and Hardness\2026 - OpenAI - The logarithmic exponent of finite Fourier transforms (openai-math preprint, 24 Nov 2026).pdf`
+- **Préprint** — OpenAI, *The logarithmic exponent of finite Fourier transforms*, OpenAI Math Release preprint, édition du 24 novembre 2026, identifiant `OAI:The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026` : https://github.com/openai/math/blob/main/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf
 - **Statut de formalisation** — le `README.md` du dossier du préprint et `lean/docs/130.md`, dans le dépôt `openai/math`, lus le 26 novembre 2026 ; aucun fichier `.lean` n'a été ouvert et aucun `lake build` lancé.
 - **Cités d'après la bibliographie et la section 1.2 du préprint, originaux non lus** — James W. Cooley & John W. Tukey, *An algorithm for the machine calculation of complex Fourier series*, Mathematics of Computation 19(90):297-301, 1965 ; Jacques Morgenstern, *Note on a lower bound on the linear complexity of the fast Fourier transform*, Journal of the ACM 20(2):305-306, 1973.
 - **Dans la série** : [03 — Plus de temps, plus de problèmes](Complexity-03-HierarchieTemporelle-Python.ipynb) · [03d — la réfutation annoncée de l'ETH](Complexity-03d-ETH-Refutation-Annoncee-Lean-Python.ipynb) · [03e — barrières d'exposants, word RAM](Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb) · [03f — la chaîne des réductions](Complexity-03f-ReductionsTriangle-Lopsided-Python.ipynb)
 
-*Issue de suivi : #28733. Carnet écrit le 26 novembre 2026 ; les faits datés (préprint, statut de formalisation) sont ceux de cette date.*",,,,,,,,0f39bc7ec9df0580,,,,,,,,,,,,,,,
+*Issue de suivi : #28733. Carnet écrit le 26 novembre 2026 ; les faits datés (préprint, statut de formalisation) sont ceux de cette date.*",,,,,,,,3ff8fa329e347d0d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb,3cf15366,markdown,fr,d378dca5af749131,"## À retenir
 
 1. **Le modèle ne facture que les portes.** Chaque porte forme $au + bv$ ; les scalaires, les twiddles, la lecture des sorties et l'indexation ne coûtent rien. Dans ce modèle, la FFT radix-2 coûte exactement $N\log_2 N$ portes — 2 à $N = 2$, $10\,240$ à $N = 1\,024$ — contre $N(N-1)$ pour le produit matrice-vecteur, soit $1\,047\,552$ à $N = 1\,024$ : un facteur $102{,}3$, **mesuré**.
@@ -21837,30 +21737,30 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-Exposant
 3. Parce que la borne est asymptotique et que sa constante $C$ n'est pas donnée. Le croisement avec la FFT croît comme $C^{2}$ pour $\varepsilon = 0$ : il vaut $k^{*} = 4\,097$ dès $C = 64$, taille où $N$ compte $1\,234$ chiffres décimaux. Et même croisé, le gain est un **facteur** — au plus $\sqrt{k}$ — quand la FFT de $2^{64}$ échantillons coûte déjà de l'ordre de $10^{21}$ portes : un facteur n'est pas un changement d'échelle.
 
 </details>",,,,,,,,1c71de7f9b44c9e2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb,f3d01bc1,markdown,fr,dac8db816fbb39d7,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb,f3d01bc1,markdown,fr,2039898af74e112e,"## Pour aller plus loin
 
 - **Le frère de la même journée** : l'autre préprint du 24 novembre 2026, *The matrix multiplication exponent is nine fourths*, ferme l'exposant du produit matriciel là où celui-ci encadre celui de la transformée de Fourier. Il est lu dans le carnet [03h — L'exposant du produit matriciel est 9/4](Complexity-03h-ExposantProduitMatriciel-NineQuarts-Python.ipynb) de cette série. Comparer les deux est un exercice en soi : même forme d'énoncé, deux statuts différents — un exposant **clos** d'un côté, un encadrement à exposant **partagé** de l'autre, avec $\varepsilon = 0$ toujours ouvert.
 - **Dans la même série** : [03e — barrières d'exposants, word RAM](Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb) — le même geste, sur une autre source : lire un modèle de calcul à la machine avant de croire un exposant ; [03f — la chaîne des réductions, du 3SUM au triangle lopsided](Complexity-03f-ReductionsTriangle-Lopsided-Python.ipynb) — comment un gain d'exposant se propage.
-- **Carnet voisin d'une autre série** : [Z3-20 — La machine de Gödel (Python)](../../../SymbolicAI/SMT/Z3-API/Z3-20-Machine-de-Goedel-Python.ipynb) — un programme qui ne se réécrit que sur preuve, le temps de preuve étant compté dans l'utilité : une autre façon de faire payer un programme, par ce qu'il prouve plutôt que par ce qu'il calcule.
-- **Lectures** : le préprint d'OpenAI (24 novembre 2026) — copie archivée au gisement partagé, chemin complet dans les Références de la Conclusion ci-dessus. Jacques Morgenstern (1973) et James Cooley & John Tukey (1965) y sont cités : leurs originaux n'ont **pas** été lus pour écrire ce carnet, et leurs résultats y sont rapportés d'après la section 1.2 du préprint ; les autres travaux de cette section (Ailon, l'algorithme de [34, Theorem 1.1]) ne le sont que par leur mention.",,,,,,,,dac8db816fbb39d7,,,,,,,,,,,,,,,
+- **Carnet voisin d'une autre série** : [Z3-20 — La machine de Gödel (Python)](../../../SymbolicAI/SolveursSMT/Z3/Z3-20-Machine-de-Goedel-Python.ipynb) — un programme qui ne se réécrit que sur preuve, le temps de preuve étant compté dans l'utilité : une autre façon de faire payer un programme, par ce qu'il prouve plutôt que par ce qu'il calcule.
+- **Lectures** : le préprint d'OpenAI (24 novembre 2026) — https://github.com/openai/math/blob/main/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf (références de la Conclusion ci-dessus). Jacques Morgenstern (1973) et James Cooley & John Tukey (1965) y sont cités : leurs originaux n'ont **pas** été consultés pour écrire ce carnet, et leurs résultats y sont rapportés d'après la section 1.2 du préprint ; les autres travaux de cette section (Ailon, l'algorithme de [34, Theorem 1.1]) ne le sont que par leur mention.",,,,,,,,2039898af74e112e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-Python.ipynb,427203b3,code,fr,d8cfd07b7b0f3965,"# Parameters
 BATCH_MODE = ""true""",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-Python.ipynb,d5c6dbce,markdown,fr,41e13838b424aaf9,"# Complexity-03i — L'exposant logarithmique de la FFT : des portes en $(\log N)^{1/2+o(1)}$
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-Python.ipynb,d5c6dbce,markdown,fr,ac9f47efa7732ec4,"# Complexity-03i — L'exposant logarithmique de la FFT : des portes en $(\log N)^{1/2+o(1)}$
 
 **Série Complexity — accrétion de 03** · Public : **Recherche** · Hommage : **James Cooley & John Tukey** (*An algorithm for the machine calculation of complex Fourier series*, 1965) et **Jacques Morgenstern** (*Note on a lower bound on the linear complexity of the fast Fourier transform*, 1973) — deux travaux cités d'après la bibliographie du préprint, dont ce carnet compte le circuit de l'un et rejoue l'argument de l'autre ; **OpenAI** (*The logarithmic exponent of finite Fourier transforms*, 24 novembre 2026) pour l'encadrement qui, dans un modèle plus général, les remplace.
 
-**Navigation** : [Version C#](Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb) | [Index de la série](README.md) | [03 — Plus de temps, plus de problèmes](Complexity-03-HierarchieTemporelle-Python.ipynb) | [03b — Hartmanis & Stearns](Complexity-03b-HartmanisStearns-HierarchieTemporelle-Python.ipynb) | [03c — Zoo et oracles](Complexity-03c-ComplexityZoo-Navigation-Python.ipynb) | [03d — la réfutation annoncée de l'ETH](Complexity-03d-ETH-Refutation-Annoncee-Lean-Python.ipynb) | [03e — barrières d'exposants, word RAM](Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb) | [03f — la chaîne des réductions](Complexity-03f-ReductionsTriangle-Lopsided-Python.ipynb) | [03h — L'exposant du produit matriciel est 9/4](Complexity-03h-ExposantProduitMatriciel-NineQuarts-Python.ipynb) | [07c — le bilan mathocalypse](Complexity-07c-LeBilanMathocalypse-Python.ipynb)
+**Navigation** : [Version C#](Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb) | [Index de la série](README.md) | [03 — Plus de temps, plus de problèmes](Complexity-03-HierarchieTemporelle-Python.ipynb) | [03b — Hartmanis & Stearns](Complexity-03b-HartmanisStearns-HierarchieTemporelle-Python.ipynb) | [03c — Zoo et oracles](Complexity-03c-ComplexityZoo-Navigation-Python.ipynb) | [03d — la réfutation annoncée de l'ETH](Complexity-03d-ETH-Refutation-Annoncee-Lean-Python.ipynb) | [03e — barrières d'exposants, word RAM](Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb) | [03f — la chaîne des réductions](Complexity-03f-ReductionsTriangle-Lopsided-Python.ipynb) | [03h — L'exposant du produit matriciel est 9/4](Complexity-03h-ExposantProduitMatriciel-NineQuarts-Python.ipynb) | [07c — le bilan mathocalypse](Complexity-07c-LeBilanMathocalypse-Python.ipynb) | [Version Rust](Complexity-03i-ExposantLogarithmique-Fourier-Rust.ipynb)
 
-> **Bandeau d'honnêteté.** Ce carnet **lit** un préprint daté du 24 novembre 2026 ; il n'implémente **aucun** de ses circuits, et le préprint ne donne aucune constante explicite pour sa borne supérieure. Ce qui est mesuré ici est autre chose, et chaque cellule dit quoi : le **compte de portes** d'un réseau FFT écrit à la main pour de petites tailles, l'argument de **Morgenstern** rejoué en arithmétique exacte, et la **forme numérique** de l'écart entre les deux bornes. Le préprint est auto-publié et n'a pas été relu ; son statut de formalisation est relevé au README du dossier qui le porte, écrit tel que trouvé. Aucun `lake build` n'est lancé ici.",,,,,,,,41e13838b424aaf9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-Python.ipynb,1a13e3a9,markdown,fr,2a8c71d50b8c20c6,"## 0. Pourquoi ce carnet
+> **Bandeau d'honnêteté.** Ce carnet **lit** un préprint daté du 24 novembre 2026 ; il n'implémente **aucun** de ses circuits, et le préprint ne donne aucune constante explicite pour sa borne supérieure. Ce qui est mesuré ici est autre chose, et chaque cellule dit quoi : le **compte de portes** d'un réseau FFT écrit à la main pour de petites tailles, l'argument de **Morgenstern** rejoué en arithmétique exacte, et la **forme numérique** de l'écart entre les deux bornes. Le préprint est auto-publié et n'a pas été relu ; son statut de formalisation est relevé au README du dossier qui le porte, écrit tel que trouvé. Aucun `lake build` n'est lancé ici.",,,,,,,,ac9f47efa7732ec4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-Python.ipynb,1a13e3a9,markdown,fr,950a6349fff4aa58,"## 0. Pourquoi ce carnet
 
-Le 24 novembre 2026, la même journée a vu paraître deux préprints de la même famille : celui qui, d'après le carnet [03h](Complexity-03h-ExposantProduitMatriciel-NineQuarts-Python.ipynb), **ferme** l'exposant du produit matriciel ($\omega = 9/4$), et celui-ci, qui **encadre** le coût de la transformée de Fourier. Les deux ont la même forme — une borne inférieure et une borne supérieure **au même exposant logarithmique**, sur le modèle de circuit le plus permissif qu'on sache écrire — et c'est cette forme que la série n'avait pas encore rencontrée.
+Le 24 novembre 2026, la même journée a vu paraître deux préprints de la même famille : celui qui, d'après le carnet [03h](Complexity-03h-ExposantProduitMatriciel-NineQuarts-Python.ipynb), **ferme** l'exposant du produit matriciel ($\omega = 9/4$), et celui-ci, qui **encadre** le coût de la transformée de Fourier. Les deux sont datés du même jour ; celui-ci a la forme d'un encadrement à exposant partagé, celui de 03h ferme son exposant.
 
 Le [03e](Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb) a lu la formalisation de speedups d'octobre ; le [03f](Complexity-03f-ReductionsTriangle-Lopsided-Python.ipynb) a marché la chaîne des réductions qui les propage ; le [03d](Complexity-03d-ETH-Refutation-Annoncee-Lean-Python.ipynb) a lu une réfutation annoncée. Tous décrivaient une **amélioration** : une borne supérieure meilleure, parfois une borne inférieure qui n'avait pas suivi. Ce carnet-ci lit un **encadrement** : la borne inférieure rejoint la borne supérieure en exposant, et ce qui était un algorithme devient un **exposant**. Le 03g tient, lui, les trois **barrières de preuve** — relativisation, preuves naturelles, algébrisation.
 
 Le résultat, en une phrase : pour une transformée de Fourier sur un groupe abélien fini d'ordre $N$, le nombre minimal de **portes linéaires binaires** par échantillon est $(\log N)^{1/2+o(1)}$ — ni $\log N$ (la FFT de 1965), ni une constante. La FFT est donc **dépassable** (des circuits font mieux en exposant) mais **pas de beaucoup** (le gain par échantillon est au plus d'un facteur $\sqrt{\log N}$, à la constante $c$ près) : c'est l'objet de l'issue #28733.
 
-Ce carnet fait trois choses, et rien de plus : (1) poser le **modèle** exactement, parce que tout le résultat vit dedans et qu'un compte de portes n'est pas un temps ; (2) **compter** les portes de la FFT à la main, exactement, puis rejouer l'argument de Morgenstern et montrer pourquoi il ne franchit pas le modèle à scalaires bornés ; (3) **calculer la forme de l'écart** — pourquoi il est asymptotique, et pourquoi aucune taille où il se réalise ne peut être nommée tant que la constante $C$ du théorème n'est pas connue — avant de dire ce qui reste ouvert.",,,,,,,,2a8c71d50b8c20c6,,,,,,,,,,,,,,,
+Ce carnet fait trois choses, et rien de plus : (1) poser le **modèle** exactement, parce que tout le résultat vit dedans et qu'un compte de portes n'est pas un temps ; (2) **compter** les portes de la FFT à la main, exactement, puis rejouer l'argument de Morgenstern et montrer pourquoi il ne franchit pas le modèle à scalaires bornés ; (3) **calculer la forme de l'écart** — pourquoi il est asymptotique, et pourquoi aucune taille où il se réalise ne peut être nommée tant que la constante $C$ du théorème n'est pas connue — avant de dire ce qui reste ouvert.",,,,,,,,950a6349fff4aa58,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-Python.ipynb,9b8bb9b3,code,fr,e47f4415af7c25c4,"import math
 import time
 
@@ -21869,9 +21769,9 @@ import numpy as np
 SEED = 20261124  # tout le carnet est rejouable a l'identique
 rng = np.random.default_rng(SEED)
 print(f""Imports OK : math, time, numpy {np.__version__}. SEED = {SEED}."")",,,,,,,,e47f4415af7c25c4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-Python.ipynb,85fb9823,markdown,fr,0d09eb342f63ddfc,"## 1. Le modèle, mot pour mot
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-Python.ipynb,85fb9823,markdown,fr,9ff4d81850983bd1,"## 1. Le modèle, mot pour mot
 
-Tout le résultat vit dans le modèle, et le préprint le définit en quatre phrases (§1, p. 1 ; copie archivée au gisement, lue le 26 novembre 2026) :
+Tout le résultat vit dans le modèle, et le préprint le définit en quatre phrases (§1, p. 1 ; lu le 26 novembre 2026) :
 
 > « Write $C_K(T)$ for the smallest number of gates in an acyclic linear circuit computing a matrix $T$ over a field $K$. Each gate forms $au + bv$ from two available values, with arbitrary $a, b \in K$. An output may select and scale a single input or gate value, or return zero. All logarithms in the paper are to base two. »
 
@@ -21897,7 +21797,7 @@ Trois précisions que le modèle impose, et qu'on oublie facilement :
 2. **Ce qui est gratuit change tout.** Une multiplication par un twiddle ne coûte rien : le papillon complexe et le papillon entier ont donc le **même** prix. Un compte de portes n'est pas un compte d'opérations arithmétiques.
 3. **Le corps compte.** Sur $\mathbb{C}$ toutes les racines existent ; sur un corps fini il faut la racine primitive et $N$ inversible. Le résultat vaut sur tout corps qui satisfait ces deux conditions — l'abstract : « This holds over every field in which $N$ is invertible and which contains the required roots of unity. »
 
-Le préprint avertit enfin, au §1.3, qu'« over $\mathbb{Q}$ the map that adds the sum of all inputs to each input is dense and invertible, yet has a linear-size circuit ». Autrement dit : **le nombre d'entrées non nulles d'une matrice ne dit rien de son coût**. La section 2 en fait une mesure.",,,,,,,,0d09eb342f63ddfc,,,,,,,,,,,,,,,
+Le préprint avertit enfin, au §1.3, qu'« over $\mathbb{Q}$ the map that adds the sum of all inputs to each input is dense and invertible, yet has a linear-size circuit ». Autrement dit : **le nombre d'entrées non nulles d'une matrice ne dit rien de son coût**. La section 2 en fait une mesure.",,,,,,,,9ff4d81850983bd1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-Python.ipynb,dc0620dc,markdown,fr,28b7dca515418962,"## 2. Compter les portes de la FFT, exactement
 
 Le réseau papillon radix-2 traite $N = 2^k$ entrées en $k$ étages de $N/2$ papillons. Chaque papillon $(u, v) \mapsto (u+v,\; u-v)$ est **deux** portes au sens du préprint : l'une de coefficients $(1, 1)$, l'autre de coefficients $(1, -1)$ ; et les sorties du dernier étage **sont** les sorties, que sélectionner est gratuit. Le compte attendu est donc exactement $N\log_2 N$, sans terme d'ordre inférieur.
@@ -22162,13 +22062,13 @@ L'argument a une condition, et le second tableau la rend visible. **Relâcher la
 | écart entre la borne inférieure et la FFT | un facteur $2$ | un facteur $\sqrt{\log N}$ par échantillon, à la constante $c$ près |
 
 La borne inférieure du préprint ne peut donc plus venir du volume. Elle vient d'ailleurs, et le §1.3 le dit en une phrase : « Rank and the number of nonzero entries each describe one way a matrix can be easy to compute. Neither by itself explains the Fourier bound. » La preuve teste les deux ensemble — elle est **citée**, pas rejouée : ce carnet n'en implémente rien.",,,,,,,,64cd1fa472c27c97,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-Python.ipynb,7c5491fb,markdown,fr,52ae7d56b91656e2,"## 4. L'écart : $\sqrt{\log N}$, et pourquoi aucune taille où il se réalise ne peut être nommée
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-Python.ipynb,7c5491fb,markdown,fr,9a806a1e050c3354,"## 4. L'écart : $\sqrt{\log N}$, et pourquoi aucune taille où il se réalise ne peut être nommée
 
 Les deux bornes du préprint s'écrivent par échantillon : $c\sqrt{k}$ en bas, $C(1+k)^{1/2+\varepsilon}$ en haut, où $k = \log_2 N$. La FFT, elle, coûte $k$ portes par échantillon. L'écart entre ce qu'on sait faire ($k$) et ce que la borne supérieure promet ($C(1+k)^{1/2+\varepsilon}$) est donc un facteur $k/(1+k)^{1/2+\varepsilon}$ : il **croît**, mais lentement, et il est commandé par une constante $C$ que le préprint ne donne pas.
 
 La cellule suivante calcule trois choses, toutes par évaluation de formules — rien n'y est mesuré au sens expérimental : (1) le rapport $k/(1+k)^{1/2+\varepsilon}$ pour $\varepsilon \in \{0 ; 0{,}1 ; 0{,}25\}$ ; (2) la taille $k^{*}$ à partir de laquelle la borne supérieure descend sous le coût de la FFT, pour quelques valeurs de $C$ — c'est-à-dire la taille à partir de laquelle le circuit promis par la borne supérieure coûterait moins de portes que la FFT ; (3) l'exposant empirique de $k^{*}$ en fonction de $C$, à comparer à la prédiction $k^{*} \approx C^{1/(1/2-\varepsilon)}$ que donne l'inversion de $k \approx C\,k^{1/2+\varepsilon}$.
 
-Le prédicat $k > C(1+k)^{1/2+\varepsilon}$ est **monotone** pour les $C \ge 1$ de la cellule : la fonction $f(k) = k - C(1+k)^p$ (avec $p = 1/2 + \varepsilon < 1$) est strictement négative en $k = 1$, puisque $C\,2^p > 1$ ; sa dérivée $1 - Cp(1+k)^{p-1}$ est croissante, donc $f$ décroît puis croît et ne s'annule qu'une fois. La dichotomie rend bien la plus petite taille, et non un point intermédiaire.",,,,,,,,52ae7d56b91656e2,,,,,,,,,,,,,,,
+Le prédicat $k > C(1+k)^{1/2+\varepsilon}$ est **monotone** pour les $C \ge 1$ de la cellule : la fonction $f(k) = k - C(1+k)^p$ (avec $p = 1/2 + \varepsilon < 1$) est strictement négative en $k = 1$, puisque $C\,2^p > 1$ ; sa dérivée $f'(k) = 1 - Cp(1+k)^{p-1}$ est croissante (car $p - 1 < 0$), donc $f$ est convexe et ne s'annule qu'une fois sur $k \ge 1$ ; au-delà de ce zéro, `au_dessus(k)` reste vrai, ce qui valide la dichotomie. La dichotomie rend bien la plus petite taille, et non un point intermédiaire.",,,,,,,,9a806a1e050c3354,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-Python.ipynb,92dc2008,code,fr,3b430417fd70209b,"def croisement(C, eps, k_max=10 ** 9):
     """"""Plus petit k tel que k > C * (1 + k) ** (0.5 + eps), ou None si k_max ne suffit pas.""""""
     def au_dessus(k):
@@ -22224,15 +22124,15 @@ for eps in [0.0, 0.1, 0.25]:
         print(f""eps={eps:<5} entre C={C1:2d} et C={C2:2d} : mesure {mesure:6.3f}   ""
               f""theorie {1 / (0.5 - eps):6.3f}"")
 ",,,,,,,,3b430417fd70209b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-Python.ipynb,25613a3a,markdown,fr,371f21576dcaaa62,"### Lecture du résultat — le gain est réel, lent, et commandé par la constante
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-Python.ipynb,25613a3a,markdown,fr,369fcf01141fcf28,"### Lecture du résultat — le gain est réel, lent, et commandé par la constante
 
 Trois lectures, dans l'ordre des tableaux.
 
-**Le rapport croît, mais très lentement.** À $k = 24$, le rapport vaut $4{,}8$ dans le cas le plus favorable des trois ($\varepsilon = 0$), $3{,}5$ avec $\varepsilon = 0{,}1$, $2{,}1$ avec $\varepsilon = 0{,}25$. À $k = 1\,024$ — $N$ à plus de 300 chiffres décimaux —, il vaut $32{,}0$, $16{,}0$ et $5{,}7$ : multiplier $N$ par $2^{1\,000}$ n'a même pas multiplié le gain par dix. Le gain calculé est un **facteur**, jamais un changement d'échelle.
+**Le rapport croît, mais très lentement.** À $k = 24$, le rapport vaut $4{,}800$ dans le cas le plus favorable des trois ($\varepsilon = 0$), $3{,}479$ avec $\varepsilon = 0{,}1$, $2{,}147$ avec $\varepsilon = 0{,}25$. À $k = 1\,024$ — $N$ à plus de 300 chiffres décimaux —, il vaut $31{,}984$, $15{,}991$ et $5{,}653$ : multiplier $N$ par $2^{1\,000}$ n'a même pas multiplié le gain par dix. Le gain calculé est un **facteur**, jamais un changement d'échelle.
 
 **La constante décide de tout.** À $\varepsilon = 0$, avec $C = 1$, la borne bat la FFT dès $k = 2$ ; avec $C = 4$, il faut $k = 17$ ; avec $C = 16$, $k = 257$ ; avec $C = 64$, $k = 4\,097$ — où $N$ compte $1\,234$ chiffres décimaux. Le préprint ne donne **aucune** valeur de $C$ : le théorème dit seulement qu'elle dépend de $\varepsilon$. C'est une limite de l'énoncé lui-même, pas de sa lecture : sans $C$, aucune ligne de ce tableau ne dit à quelle taille le gain apparaît.
 
-**L'exposant empirique suit la prédiction, et s'en approche quand $C$ grandit.** Sur les trois valeurs $C = 4$, $16$, $64$, le quotient de $k^{*}$ d'une constante à la suivante donne $1{,}959$ puis $1{,}997$ pour $\varepsilon = 0$ (prédiction $2$), $2{,}458$ puis $2{,}499$ pour $\varepsilon = 0{,}1$ (prédiction $2{,}5$), $3{,}992$ puis $4{,}000$ pour $\varepsilon = 0{,}25$ (prédiction $4$). La convergence vers $1/(1/2-\varepsilon)$ à mesure que $C$ grandit est un bon contrôle : la loi $k^{*} \approx C^{1/(1/2-\varepsilon)}$ est bien celle que le calcul suit, et elle rend visible la raison structurelle du problème — pour que le gain apparaisse tôt, il faut une constante petite, et pour $C$ grand la taille requise explose en $C^2$, $C^{2{,}5}$ ou $C^4$.",,,,,,,,371f21576dcaaa62,,,,,,,,,,,,,,,
+**L'exposant empirique suit la prédiction, et s'en approche quand $C$ grandit.** Sur les trois valeurs $C = 4$, $16$, $64$, le quotient de $k^{*}$ d'une constante à la suivante donne $1{,}959$ puis $1{,}997$ pour $\varepsilon = 0$ (prédiction $2$), $2{,}458$ puis $2{,}499$ pour $\varepsilon = 0{,}1$ (prédiction $2{,}5$), $3{,}992$ puis $4{,}000$ pour $\varepsilon = 0{,}25$ (prédiction $4$). La convergence vers $1/(1/2-\varepsilon)$ à mesure que $C$ grandit est un bon contrôle : la loi $k^{*} \approx C^{1/(1/2-\varepsilon)}$ est bien celle que le calcul suit, et elle rend visible la raison structurelle du problème — pour que le gain apparaisse tôt, il faut une constante petite, et pour $C$ grand la taille requise explose en $C^2$, $C^{2{,}5}$ ou $C^4$.",,,,,,,,369fcf01141fcf28,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-Python.ipynb,6c805ddc,code,fr,b1f8b524abbd2259,"print(""Temps d'une FFT complexe dans numpy -- une implementation, pas le modele en portes"")
 print()
 debit = 0.0
@@ -22321,9 +22221,9 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-Exposant
 À $N = 2$, le circuit à deux portes de la section 2 et la borne inférieure se touchent : la marge vaut exactement $1$, et l'inégalité $c \cdot 2\sqrt{1} \le 2$ impose $c \le 1$. C'est la seule constante que ce carnet peut fixer, et elle vient d'un circuit, pas d'une mesure.
 
 Partout ailleurs, la marge entre le circuit exhibé ($Nk$ portes) et la borne ($N\sqrt{k}$) vaut exactement $\sqrt{k}$ — la colonne du tableau, qui retrouve le rapport de la section 4 sans avoir été calculée de la même façon. C'est le contrôle attendu : les deux sections lisent le même écart, l'une par le haut (ce que promet la borne supérieure), l'autre par le bas (ce que garantit la borne inférieure). Il n'y a pas de contradiction, et il n'y a pas de démonstration non plus : la borne inférieure reste **citée**, elle n'est ni rejouée ni vérifiée ici. Tout ce que ce carnet peut en dire est qu'elle est cohérente avec les circuits qu'il écrit, et que son énoncé porte sur tous les circuits — ce qu'aucune cellule ne parcourt.",,,,,,,,d02c461baf8213eb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-Python.ipynb,9dcc397d,markdown,fr,2a8916931a43011c,"## 6. Statut de la formalisation, tel que trouvé
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-Python.ipynb,9dcc397d,markdown,fr,deab04b69432a6d1,"## 6. Statut de la formalisation, tel que trouvé
 
-Le PDF ne dit **rien** du Lean : ni « Lean » ni « formaliz » n'y apparaissent une seule fois (relevé sur le texte extrait du fichier archivé au gisement, le 26 novembre 2026). Le statut de formalisation ne se lit donc pas dans l'article — il se lit **à côté**, dans le dossier qui le publie, et c'est là que ce carnet le prend, tel qu'il est écrit.
+Le PDF ne dit **rien** du Lean : ni « Lean » ni « formaliz » n'y apparaissent une seule fois (relevé sur le texte extrait du PDF, le 26 novembre 2026). Le statut de formalisation ne se lit donc pas dans l'article — il se lit **à côté**, dans le dossier qui le publie, et c'est là que ce carnet le prend, tel qu'il est écrit.
 
 ### Ce que le dossier du preprint déclare
 
@@ -22351,7 +22251,7 @@ La portée écrit « the forward and **normalized** inverse Fourier transforms �
 
 ### Ce que ce carnet ne fait pas
 
-Aucun `lake build` n'est lancé ici : sur ce poste, un lac complet dépasse la mémoire disponible, et la compilation de preuve appartient aux runners. Les chemins ci-dessus sont donc **rapportés** — lus dans les fichiers qui les nomment, le 26 novembre 2026 — et non vérifiés par une exécution. C'est le niveau **Cité** de la section suivante : un développement Lean qui se déclare à ces emplacements, pour un article qui ne le mentionne pas.",,,,,,,,2a8916931a43011c,,,,,,,,,,,,,,,
+Aucun `lake build` n'est lancé ici : sur ce poste, un lac complet dépasse la mémoire disponible, et la compilation de preuve appartient aux runners. Les chemins ci-dessus sont donc **rapportés** — lus dans les fichiers qui les nomment, le 26 novembre 2026 — et non vérifiés par une exécution. C'est le niveau **Cité** de la section suivante : un développement Lean qui se déclare à ces emplacements, pour un article qui ne le mentionne pas.",,,,,,,,deab04b69432a6d1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-Python.ipynb,d5491cc5,markdown,fr,e8488be5bb0b8e1b,"## 7. Mesuré, cité, ouvert
 
 Le carnet tient trois registres séparés : ce qu'il a **exécuté**, ce qu'il a **lu** dans une source, et ce que **personne n'a établi** à ce jour. Le théorème du papier est dans le deuxième — aucun des circuits qui font tenir ses deux bornes n'est exécuté ici.
@@ -22430,7 +22330,7 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-Exposant
 
 for eps in [0.0, 0.1, 0.25]:
     print(f""eps={eps:<5} mesure = {exposant_empirique(eps)}   theorie = {1 / (0.5 - eps):.3f}"")",,,,,,,,5520290e469ab0e3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-Python.ipynb,db10d891,markdown,fr,0b625413d8e91648,"## 9. Conclusion
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-Python.ipynb,db10d891,markdown,fr,75b1557d37eb74bf,"## 9. Conclusion
 
 | Geste | Où | Ce qui a été fait | Niveau |
 |---|---|---|---|
@@ -22445,14 +22345,14 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-Exposant
 
 La conclusion en une phrase : **la transformée de Fourier de $N$ points se calcule avec $N\log_2 N$ portes — exactement, et c'est mesuré — alors qu'un théorème de novembre 2026 l'encadre entre $c\,N\sqrt{\log N}$ et $C\,N(\log N)^{1/2+\varepsilon}$ : un gain d'exposant, lu et non rejoué, dont aucune taille où il battrait la FFT ne peut être nommée tant que $C$ reste inconnu.**
 
-### Références (copie archivée au gisement)
+### Références
 
-- **Préprint** — OpenAI, *The logarithmic exponent of finite Fourier transforms*, OpenAI Math Release preprint, édition du 24 novembre 2026, identifiant `OAI:The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026` : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Automata\Complexity Theory and Hardness\2026 - OpenAI - The logarithmic exponent of finite Fourier transforms (openai-math preprint, 24 Nov 2026).pdf`
+- **Préprint** — OpenAI, *The logarithmic exponent of finite Fourier transforms*, OpenAI Math Release preprint, édition du 24 novembre 2026, identifiant `OAI:The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026` : https://github.com/openai/math/blob/main/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf
 - **Statut de formalisation** — le `README.md` du dossier du préprint et `lean/docs/130.md`, dans le dépôt `openai/math`, lus le 26 novembre 2026 ; aucun fichier `.lean` n'a été ouvert et aucun `lake build` lancé.
 - **Cités d'après la bibliographie et la section 1.2 du préprint, originaux non lus** — James W. Cooley & John W. Tukey, *An algorithm for the machine calculation of complex Fourier series*, Mathematics of Computation 19(90):297-301, 1965 ; Jacques Morgenstern, *Note on a lower bound on the linear complexity of the fast Fourier transform*, Journal of the ACM 20(2):305-306, 1973.
 - **Dans la série** : [03 — Plus de temps, plus de problèmes](Complexity-03-HierarchieTemporelle-Python.ipynb) · [03d — la réfutation annoncée de l'ETH](Complexity-03d-ETH-Refutation-Annoncee-Lean-Python.ipynb) · [03e — barrières d'exposants, word RAM](Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb) · [03f — la chaîne des réductions](Complexity-03f-ReductionsTriangle-Lopsided-Python.ipynb)
 
-*Issue de suivi : #28733. Carnet écrit le 26 novembre 2026 ; les faits datés (préprint, statut de formalisation) sont ceux de cette date.*",,,,,,,,0b625413d8e91648,,,,,,,,,,,,,,,
+*Issue de suivi : #28733. Carnet écrit le 26 novembre 2026 ; les faits datés (préprint, statut de formalisation) sont ceux de cette date.*",,,,,,,,75b1557d37eb74bf,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-Python.ipynb,7eeb7e19,markdown,fr,d378dca5af749131,"## À retenir
 
 1. **Le modèle ne facture que les portes.** Chaque porte forme $au + bv$ ; les scalaires, les twiddles, la lecture des sorties et l'indexation ne coûtent rien. Dans ce modèle, la FFT radix-2 coûte exactement $N\log_2 N$ portes — 2 à $N = 2$, $10\,240$ à $N = 1\,024$ — contre $N(N-1)$ pour le produit matrice-vecteur, soit $1\,047\,552$ à $N = 1\,024$ : un facteur $102{,}3$, **mesuré**.
@@ -22475,12 +22375,12 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-Exposant
 3. Parce que la borne est asymptotique et que sa constante $C$ n'est pas donnée. Le croisement avec la FFT croît comme $C^{2}$ pour $\varepsilon = 0$ : il vaut $k^{*} = 4\,097$ dès $C = 64$, taille où $N$ compte $1\,234$ chiffres décimaux. Et même croisé, le gain est un **facteur** — au plus $\sqrt{k}$ — quand la FFT de $2^{64}$ échantillons coûte déjà de l'ordre de $10^{21}$ portes : un facteur n'est pas un changement d'échelle.
 
 </details>",,,,,,,,1c71de7f9b44c9e2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-Python.ipynb,cb510547,markdown,fr,dac8db816fbb39d7,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-Python.ipynb,cb510547,markdown,fr,2039898af74e112e,"## Pour aller plus loin
 
 - **Le frère de la même journée** : l'autre préprint du 24 novembre 2026, *The matrix multiplication exponent is nine fourths*, ferme l'exposant du produit matriciel là où celui-ci encadre celui de la transformée de Fourier. Il est lu dans le carnet [03h — L'exposant du produit matriciel est 9/4](Complexity-03h-ExposantProduitMatriciel-NineQuarts-Python.ipynb) de cette série. Comparer les deux est un exercice en soi : même forme d'énoncé, deux statuts différents — un exposant **clos** d'un côté, un encadrement à exposant **partagé** de l'autre, avec $\varepsilon = 0$ toujours ouvert.
 - **Dans la même série** : [03e — barrières d'exposants, word RAM](Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb) — le même geste, sur une autre source : lire un modèle de calcul à la machine avant de croire un exposant ; [03f — la chaîne des réductions, du 3SUM au triangle lopsided](Complexity-03f-ReductionsTriangle-Lopsided-Python.ipynb) — comment un gain d'exposant se propage.
-- **Carnet voisin d'une autre série** : [Z3-20 — La machine de Gödel (Python)](../../../SymbolicAI/SMT/Z3-API/Z3-20-Machine-de-Goedel-Python.ipynb) — un programme qui ne se réécrit que sur preuve, le temps de preuve étant compté dans l'utilité : une autre façon de faire payer un programme, par ce qu'il prouve plutôt que par ce qu'il calcule.
-- **Lectures** : le préprint d'OpenAI (24 novembre 2026) — copie archivée au gisement partagé, chemin complet dans les Références de la Conclusion ci-dessus. Jacques Morgenstern (1973) et James Cooley & John Tukey (1965) y sont cités : leurs originaux n'ont **pas** été lus pour écrire ce carnet, et leurs résultats y sont rapportés d'après la section 1.2 du préprint ; les autres travaux de cette section (Ailon, l'algorithme de [34, Theorem 1.1]) ne le sont que par leur mention.",,,,,,,,dac8db816fbb39d7,,,,,,,,,,,,,,,
+- **Carnet voisin d'une autre série** : [Z3-20 — La machine de Gödel (Python)](../../../SymbolicAI/SolveursSMT/Z3/Z3-20-Machine-de-Goedel-Python.ipynb) — un programme qui ne se réécrit que sur preuve, le temps de preuve étant compté dans l'utilité : une autre façon de faire payer un programme, par ce qu'il prouve plutôt que par ce qu'il calcule.
+- **Lectures** : le préprint d'OpenAI (24 novembre 2026) — https://github.com/openai/math/blob/main/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf (références de la Conclusion ci-dessus). Jacques Morgenstern (1973) et James Cooley & John Tukey (1965) y sont cités : leurs originaux n'ont **pas** été consultés pour écrire ce carnet, et leurs résultats y sont rapportés d'après la section 1.2 du préprint ; les autres travaux de cette section (Ailon, l'algorithme de [34, Theorem 1.1]) ne le sont que par leur mention.",,,,,,,,2039898af74e112e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03j-QIP-Deux-Messages-CSharp.ipynb,0ffd7152,markdown,fr,2cc52d75c4acc502,"# Complexity-03j — Deux messages suffisent : `QIP(2)` et le sum-check compressé
 
 **Série Complexity — accrétion de 03** · Public : **Recherche** · Hommage : **Yupan Liu** (l'annonce du 23 novembre 2026) et **Rahul Jain, Zhengfeng Ji, Sarvagya Upadhyay & John Watrous** (la base établie, 2011)
@@ -62153,15 +62053,17 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independ
 - **La lecture.** `¬H` est `Π₁` : vrai dans `ℕ`, indémontrable dans PA. L'indépendance se lit en modèles — un modèle non standard où la machine s'arrête après un nombre non standard de pas.
 - **Le témoin.** Le paquet `PA196` est consommé tel quel, au commit épinglé, par la clause `from git … / ""PA196""` : aucun fork, aucune copie. Build sous l'organe borné, audit d'axiomes limité à `propext`, `Classical.choice`, `Quot.sound` — aucun `sorryAx`. L'audit gardé de l'amont (`#guard_msgs`) compile dans le même build : il ne pouvait pas en être autrement sans faire échouer la compilation.
 - **Les nombres.** `data/pa196.tm` rend 196 états exactement `0…195` et un alphabet binaire ; les 58 154 pas et la réduction de 13 états restent des valeurs de lecture, re-prouvées par la trace de l'amont et non par ce carnet.",,,,,,,,887152d19cc743c3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,lec-02c-c09,markdown,fr,c11decc53feebef4,"### Lecture du résultat — la chute nette de P(sat)
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,lec-02c-c09,markdown,fr,1999e8b97c9b33e6,"### Lecture du résultat — la chute nette de P(sat)
 
-La fréquence de compatibilité passe de presque 1 à presque 0 en traversant le seuil $m/n = 1$ : la transition est nette, sans plateau, parce que le rang de la matrice bascule à $m = n$. Chaque verdict CONFORME de la seconde table indique que l'écart entre la mesure affichée et la référence citée reste dans la tolérance déclarée en tête de cellule.",,,,,,,,c11decc53feebef4,,,,,,,,,,,,,,,
+La fréquence de compatibilité passe de presque 1 à presque 0 en traversant le seuil $m/n = 1$ : la transition est nette, sans plateau, parce que le rang de la matrice bascule à $m = n$.
+
+Le balayage couvre les densités de $0{,}50$ à $2{,}00$ : sous le seuil, les inconnues restent plus nombreuses que les équations et presque toutes les instances sont compatibles ; au-dessus, les équations se multiplient plus vite que les inconnues et la compatibilité devient rare. La netteté observée est aussi une propriété de la taille finie — $n = 40$ et $N = 300$ tirages par densité : plus $n$ croît, plus la transition se resserre autour de $m/n = 1$.",,,,,,,,1999e8b97c9b33e6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,lec-02c-c13,markdown,fr,b7b72dda34c96fa5,"### Lecture du résultat — le genou du rang
 
 Le rang moyen croît avec le nombre d'équations tant qu'elles restent indépendantes, puis sature à la dimension $n$ : au-delà du seuil, les équations ajoutées sont presque toutes redondantes et les variables libres tendent vers zéro. C'est ce genou — croissance puis saturation — et non une explosion, qui joue ici le rôle de coût.",,,,,,,,b7b72dda34c96fa5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,lec-02c-c17,markdown,fr,397087f2e6f6aa40,"### Lecture du résultat — P(sat) chute pendant que le coût croît
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,lec-02c-c17,markdown,fr,09f52f63c486e1cb,"### Lecture du résultat — P(sat) chute pendant que le coût croît
 
-Sur le balayage 3,50 à 5,00 propre au 3-SAT (n = 20, 40 instances par densité), la fréquence de satisfaisabilité baisse dans son ensemble : proche de 1 au début du balayage, elle n'est plus que de l'ordre d'un cinquième à un quart à la fin. Elle n'est pas monotone : avec 40 instances, une seule instance déplace la fréquence d'un quarantième, et le hasard de l'échantillonnage suffit à produire une remontée d'une densité à la suivante. Le nombre moyen de nœuds du solveur suit la tendance inverse : de l'ordre de quelques centaines de nœuds au début du balayage, il atteint plus du double à la fin, lui aussi en reculant parfois d'un pas au suivant. Le coût moyen croît donc pendant que la probabilité de satisfaisabilité décroît, sans que cette table fixe la position d'un maximum. Les verdicts négatifs rendus après plafond sont indéterminés, comme le rappelle la dernière ligne de la sortie.",,,,,,,,397087f2e6f6aa40,,,,,,,,,,,,,,,
+Sur le balayage 3,50 à 5,00 propre au 3-SAT (n = 20, 40 instances par densité), la fréquence de satisfaisabilité baisse dans son ensemble : proche de 1 au début du balayage, elle n'est plus que de l'ordre d'un cinquième à un quart à la fin. Elle n'est pas monotone : avec 40 instances, une seule instance déplace la fréquence d'un quarantième, et le hasard de l'échantillonnage suffit à produire une remontée d'une densité à la suivante. Le nombre moyen de nœuds du solveur suit la tendance inverse : de l'ordre de quelques centaines de nœuds au début du balayage, il atteint plus du double à la fin, lui aussi en reculant parfois d'un pas au suivant. Le coût moyen croît donc pendant que la probabilité de satisfaisabilité décroît, sans que cette table fixe la position d'un maximum. Les verdicts négatifs rendus après plafond sont indéterminés.",,,,,,,,09f52f63c486e1cb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-CSharp.ipynb,lec-02c-c18,markdown,fr,71bb89c685af99be,"### Lecture du résultat — l'oracle valide le DPLL
 
 Zéro désaccord entre le solveur et l'énumération exhaustive sur les petites instances, et aucun plafond atteint : comme l'élimination de Gauss en section 2, le DPLL est validé empiriquement sur cet échantillon avant d'être utilisé pour les grandes courbes. Ces deux zéros ne dépendent pas du tirage : la cellule les vérifie et s'arrête dès que l'un des deux manque. Ce contrôle fini ne constitue pas une preuve de correction pour tout $n$.",,,,,,,,71bb89c685af99be,,,,,,,,,,,,,,,

@@ -29642,9 +29642,9 @@ La sortie affiche d'abord le Turtle de `ex:BookShape` — quatre property shapes
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-08-SHACL-Python.ipynb,lecture-severites,markdown,fr,299d45901ca3befc,"### Lecture des sévérités multiples
 
 La sortie affiche « Conforms: False » avec « Results (5) » de sévérités mélangées : une seule `sh:Violation` (nom absent pour charlie), deux `sh:Warning` sur `foaf:mbox` et deux `sh:Info` sur `ex:phone`, toutes deux pour bob et charlie. Chacun de ces résultats suffirait à mettre le booléen `conforms` à `False` ; la sévérité sert à les trier : ici, seul le nom manquant est une erreur.",,,,,,,,299d45901ca3befc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-Python.ipynb,00000003,markdown,fr,b4712ac15d885e58,"# SW-16 — Proof-Carrying Ontologies : le certificat d'inférence
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-Python.ipynb,00000003,markdown,fr,954fcc28c796afb7,"# SW-16 — Proof-Carrying Ontologies : le certificat d'inférence
 
-**Navigation** : [Index](README.md) | [<< SW-15](SW-15-Coup-Argumentatif-Python.ipynb) | [Jumeau C#](SW-16-ProofCarryingOntologies-CSharp.ipynb)
+**Navigation** : [Index](README.md) | [<< SW-15](SW-15-Coup-Argumentatif-Python.ipynb) | [Jumeau C#](SW-16-ProofCarryingOntologies-CSharp.ipynb) | [Jumeau Rust](SW-16-ProofCarryingOntologies-Rust.ipynb)
 
 **Concept** : SW-13 a comparé les raisonneurs OWL (owlrl, HermiT, reasonable) — tous répondent *oui* ou *non*, aucun n'explique *pourquoi il le croit*. Ce notebook introduit le **proof-carrying inference** : chaque conclusion s'accompagne d'un **certificat** qu'un checker **indépendant** accepte ou rejette. Le concept est incarné par la plateforme [open-ontologies](https://github.com/fabio-rovai/open-ontologies) (Fabio Rovai, MIT, moteur Rust + checkers Lean 4 prouvés sound, préprint [arXiv:2605.09184](https://arxiv.org/abs/2605.09184)), dont le README s'ouvre sur une phrase qui vaut un cours :
 
@@ -29680,7 +29680,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-Python.ip
 - Python 3.10+ ; aucune clé API requise ;
 - la section 6 télécharge un binaire (~58 Mo sous Windows, ~77 Mo sous Linux) au premier passage (ensuite mis en cache local).
 
-### Durée estimée : 50 minutes",,,,,,,,b4712ac15d885e58,,,,,,,,,,,,,,,
+### Durée estimée : 50 minutes",,,,,,,,954fcc28c796afb7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-Python.ipynb,0000000a,code,fr,2b9a0f5ad448116c,"# Outillage de ce notebook : stdlib uniquement pour le moteur jouet.
 import json, hashlib, os, platform, shutil, subprocess, sys, urllib.request
 from pathlib import Path
@@ -30535,7 +30535,7 @@ Dix affirmations, 131 occurrences, 37 fichiers, +483/−150 lignes. Les correcti
 Et la discipline va jusqu'aux **tests** : `no_stale_tool_count_survives_anywhere` vérifie que les comptes des docs sont **dérivés** du code, pas retapés à la main — un compteur qui dérive fait échouer la CI.
 
 **La leçon est vivante, et ce notebook s'y est plié lui-même.** Le chiffre « pizza ≈ 1 345 axiomes » circulait dans le corps de l'issue d'origine de ce notebook : introuvable dans le dépôt au tag — nous ne l'avons pas répété, et la section 6 ne cite que des **mesures** (1 944 triplets, 99 classes, 218 individus sur `data/pizza.owl` ; 258 dérivations). De même, le README du tag v1.4.0 annonce « **114 tools** » alors que le sweep de septembre en comptait 109 : le compte évolue vite, on cite **tag + date**, jamais un nombre nu. C'est la même règle que ce dépôt applique à ses propres notebooks (valeurs dérivées des sorties, jamais retapées) — deux projets indépendants, la même conclusion : **un claim non mesuré est une dette**.",,,,,,,,bd11987edd8db655,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-Python.ipynb,00000129,markdown,fr,ab2ce491fbd1be94,"## 9. Avec une preuve, sans une preuve — la table fil rouge, définitive
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-Python.ipynb,00000129,markdown,fr,f0abe4cca84cf0bc,"## 9. Avec une preuve, sans une preuve — la table fil rouge, définitive
 
 | Question | Sans preuve (SW-13 : owlrl, HermiT…) | Avec certificat — jouet (sections 2-5) | Avec certificat — open-ontologies v1.4.0 (section 6) |
 |---|---|---|---|
@@ -30550,7 +30550,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-Python.ip
 
 - **[SW-13-Reasoners-Python](SW-13-Reasoners-Python.ipynb)** — le gap que ce notebook comble : benchmark de raisonneurs sans preuve transportable ;
 - **#16751 / #16741** (vericoding vs vibe coding, Epic Tegmark) — le pont désigné : *prouver les programmes générés par LLM* côté code, *prouver les inférences d'une base de connaissances* côté données. open-ontologies incarne la boucle complète : un LLM écrit l'ontologie (plugin Claude/MCP, ~120 outils `onto_*`), le moteur certifie, Lean prouve le certificat — « l'agent écrit, la machine prouve » ;
-- **[Z3-Linq2Z3](../SMT/Z3-Linq2Z3/)** — open-ontologies utilise Z3 et cvc5 comme **oracles différentiels** ; nos notebooks SMT sont le prérequis naturel du geste « croiser plusieurs vérificateurs sur le même objet » ;
+- **[Z3-Linq2Z3](../SolveursSMT/Z3-Linq2Z3/)** — open-ontologies utilise Z3 et cvc5 comme **oracles différentiels** ; nos notebooks SMT sont le prérequis naturel du geste « croiser plusieurs vérificateurs sur le même objet » ;
 - **[SW-15](SW-15-Coup-Argumentatif-Python.ipynb) / [Tweety](../Tweety/)** — les justifications minimales (prémisses qui soutiennent une conclusion, exemple guidé 3) résonnent avec les *warrants* de l'argumentation formelle : notre slice minimal est l'analogue épistémique d'un argument sans attaque ;
 - **#5721** (prior art) — l'ingénierie ontologique Argumentum → CoursIA (SKOS, AIF.owl) : l'ontologie AIF de SW-15 et la validation certifiée de SW-16 sont les deux moitiés d'un même programme ;
 - **[Lean](../Lean/)** — la série pousse l'idée à son terme : ici le checker est *décrit*, là-bas il est *prouvé*.
@@ -30566,7 +30566,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-Python.ip
 
 **Ce qui reste ouvert** — et c'est le programme : la provenance des assertions (issue #158 ouverte au tag : le certificat le plus juste ne prouve rien si le graphe asserté ment) ; la réfutation certifiée ; et pour ce dépôt, la déclinaison Lean du checker jouet — un compagnon à kernel Lean qui compilerait `horn_certificate_sound` sur notre mini-table de règles serait le prolongement naturel (la série [Lean](../Lean/README.md) en a tous les outils).
 
-**Ressources** : open-ontologies au tag [v1.4.0](https://github.com/fabio-rovai/open-ontologies/tree/v1.4.0) (moteur + `lean/OOCert` + `docs/decisions/`) ; Rovai, *Open Ontologies: Tool-Augmented Ontology Engineering with Stable Matching Alignment*, arXiv:2605.09184 (2026) ; Cuenca Grau, Horrocks, Kazakov et Sattler, *Modular Reuse of Ontologies: Theory and Practice*, JAIR 31, 2008 ; Necula, *Proof-Carrying Code*, POPL 1997.",,,,,,,,ab2ce491fbd1be94,,,,,,,,,,,,,,,
+**Ressources** : open-ontologies au tag [v1.4.0](https://github.com/fabio-rovai/open-ontologies/tree/v1.4.0) (moteur + `lean/OOCert` + `docs/decisions/`) ; Rovai, *Open Ontologies: Tool-Augmented Ontology Engineering with Stable Matching Alignment*, arXiv:2605.09184 (2026) ; Cuenca Grau, Horrocks, Kazakov et Sattler, *Modular Reuse of Ontologies: Theory and Practice*, JAIR 31, 2008 ; Necula, *Proof-Carrying Code*, POPL 1997.",,,,,,,,f0abe4cca84cf0bc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-Python.ipynb,exercices-intro,markdown,fr,d3762a821d579600,"## Exercices
 
 Les exemples guides 1 a 6 ci-dessus demontrent les briques (1 a 3 : mecanismes generiques ; 4 a 6 : les domaines memes des exercices qui suivent) ; les exercices 4 a 6 qui suivent reclament de les **transposer** a des domaines nouveaux :
@@ -45037,7 +45037,8 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ip
 L'algorithme est volontairement naïf — ce n'est pas lui qui doit être subtil, c'est le certificat. À chaque tour, on essaie d'unifier les prémisses de chaque règle avec les triplets déjà connus ; chaque inférence **nouvelle** est ajoutée **et enregistrée comme une étape de dérivation** : la règle, la conclusion, les prémisses *concrètes* qui l'ont produite. On s'arrête au point fixe.
 
 C'est la seule différence avec la clôture owlrl de SW-13 : owlrl rend un ensemble de triplets inférés ; ici, chaque triplet inféré arrive avec son *pourquoi*. Une variable liée deux fois à des valeurs différentes échoue (décision 0008 d'open-ontologies : *a binding is data and evidence admits one reading*).",,,,,,,,98b216fe9b66866a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ipynb,cell-06,code,fr,8e005f0ece5dab9e,"// Moteur Horn naïf : forward chaining avec émission d'étapes de dérivation.
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ipynb,cell-06,code,fr,1a7845d332867b3f,"#nullable enable annotations
+// Moteur Horn naïf : forward chaining avec émission d'étapes de dérivation.
 record EtapeDerivation(string Rule, (string S, string P, string O) Conclusion, List<(string S, string P, string O)> Premises);
 
 static Dictionary<string, string>? MatchMoteur(string[] patron, (string S, string P, string O) triple) {
@@ -45109,7 +45110,7 @@ for (int i = 0; i < derivations.Count; i++) {
     var prem = string.Join("" ; "", d.Premises.Select(p => $""{Court(p.S)}/{Court(p.P)}/{Court(p.O)}""));
     Console.WriteLine($""  [{i}] {d.Rule,-20} {Court(d.Conclusion.S)}/{Court(d.Conclusion.P)}/{Court(d.Conclusion.O)}"");
     Console.WriteLine($""       <- {prem}"");
-}",,,,,,,,8e005f0ece5dab9e,,,,,,,,,,,,,,,
+}",,,,,,,,1a7845d332867b3f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ipynb,cell-07,markdown,fr,ab3fa0a27a2d76f0,"### Interprétation — ce que le point fixe ne dit pas
 
 **Sortie obtenue** : 9 faits assertés, 18 faits au point fixe, 9 inférences en 3 itérations.
@@ -45132,7 +45133,8 @@ Un **certificat d'inférence** est un fichier autonome contenant tout ce qu'un t
 4. la **claim** à certifier.
 
 Le format jouet est JSON (`sw16-toy-cert/1`), écrit par `System.Text.Json` — exactement le même schéma que le jumeau Python, pour que les deux certificats soient interopérables. open-ontologies utilise le même contenu en TSV (`oo-cert/1` : `règle <TAB> s p o <TAB> prémisses…`) — nous le vérifierons tel quel en section 6. La propriété décisive : **vérifier ne coûte pas plus que lire** — aucun raisonnement, aucune recherche de point fixe, juste une relecture d'étapes déjà écrites.",,,,,,,,2dff04cd15a765a5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ipynb,cell-09,code,fr,3fb56b641a00513e,"// Émission du certificat : le moteur sérialise règles + faits + dérivations.
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ipynb,cell-09,code,fr,ea34bd1db9896486,"#nullable enable annotations
+// Émission du certificat : le moteur sérialise règles + faits + dérivations.
 var WORK = Directory.CreateDirectory(""sw16-work"");
 
 var jsonOpts = new JsonSerializerOptions {
@@ -45176,7 +45178,7 @@ Console.WriteLine($""\nExemple — étape 7 (multi-sauts, prémisses dérivées)
 Console.WriteLine($""  règle      : {der7[""rule""]}"");
 Console.WriteLine($""  conclusion : {Court(c7[0]!.GetValue<string>())}/{Court(c7[1]!.GetValue<string>())}/{Court(c7[2]!.GetValue<string>())}"");
 foreach (var p in der7[""premises""]!.AsArray())
-    Console.WriteLine($""  prémisses  : {Court(p![0]!.GetValue<string>())}/{Court(p![1]!.GetValue<string>())}/{Court(p![2]!.GetValue<string>())}"");",,,,,,,,3fb56b641a00513e,,,,,,,,,,,,,,,
+    Console.WriteLine($""  prémisses  : {Court(p![0]!.GetValue<string>())}/{Court(p![1]!.GetValue<string>())}/{Court(p![2]!.GetValue<string>())}"");",,,,,,,,ea34bd1db9896486,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ipynb,cell-10,markdown,fr,e69631f2b181a1bf,"### Lecture du certificat
 
 **Sortie obtenue** : le fichier `sw16-work/certificat-margherita.json` porte la table de règles, les 9 faits assertés et les 9 dérivations ordonnées.
@@ -45194,7 +45196,8 @@ Le checker ne re-déduit **rien** : aucun point fixe, aucune recherche de règle
 Et l'indépendance n'est pas qu'une intention : le checker ci-dessous porte sa **propre unification** (`LierPatronChecker`), écrite sans appeler la moindre fonction du moteur — ni `MatchMoteur`, ni `ForwardChain`. La cellule le **prouve mécaniquement** en scannant l'IL compilé du checker : chaque instruction `call`/`callvirt` est résolue vers le nom de la méthode appelée, et aucun nom du moteur n'y figure. Un moteur bogué ne peut donc pas contaminer la vérification par un helper partagé.
 
 Deux verdicts positifs, calqués sur la sémantique d'open-ontologies : `entailed` si seules des règles intégrées soutiennent la claim ; `entailed_under_supplied_rules` si une règle **fournie** intervient — une règle que vous avez écrite est une supposition que le certificat transporte, jamais un fait qu'il établit. Un verdict négatif est `rejected` avec des **raisons nommées**.",,,,,,,,0c12f95fa63f16a5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ipynb,cell-12,code,fr,f393e515054ca7c6,"// Checker indépendant : vérifie le certificat, ne re-déduit rien.
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ipynb,cell-12,code,fr,9e1347ad8f735c4d,"#nullable enable annotations
+// Checker indépendant : vérifie le certificat, ne re-déduit rien.
 public static class CheckerCertificat {
 
     public static Dictionary<string, string>? LierPatronChecker(string[] patron, (string S, string P, string O) ground) {
@@ -45371,7 +45374,7 @@ Console.WriteLine(""  "" + JsonSerializer.Serialize(
     CheckerCertificat.VerifierCertificat(certificate, claimAllergene, builtinRules), compactOpts));
 Console.WriteLine(""Claim 2 — margherita/type/Consumable (règles intégrées seules) :"");
 Console.WriteLine(""  "" + JsonSerializer.Serialize(
-    CheckerCertificat.VerifierCertificat(certificate, claimType, builtinRules), compactOpts));",,,,,,,,f393e515054ca7c6,,,,,,,,,,,,,,,
+    CheckerCertificat.VerifierCertificat(certificate, claimType, builtinRules), compactOpts));",,,,,,,,9e1347ad8f735c4d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ipynb,cell-13,markdown,fr,ab2bce86b1552ef3,"### Interprétation — deux verdicts, pas un
 
 **Sortie obtenue** : la claim allergène reçoit `entailed_under_supplied_rules` avec `rules_used: [""allergenPropagation""]` ; la claim de type reçoit `entailed` avec `rules_used: [""rdfs11"", ""rdfs9""]`.
@@ -45395,7 +45398,8 @@ Un checker qui accepterait tout serait décoratif : la valeur se **démontre** e
 | **E — règle intégrée réécrite** | la table du certificat redéfinit `rdfs9` de sorte qu'un simple type suffise à conclure « margherita porte le gluten » | les règles intégrées sont celles du checker |
 
 La forge D reproduit en miniature la classe de défauts que le différentiel multi-kernels d'open-ontologies a réellement attrapés sur son propre moteur (README v1.4.0 : cinq « false cleans », une règle concluant un triplet non sérialisable, deux kernels en désaccord sur des certificats pourtant valides de part et d'autre).",,,,,,,,edbc392123cb7491,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ipynb,cell-15,code,fr,6f6946ed93523388,"// Cinq forges, cinq rejets nommés — le résultat falsifiable.
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ipynb,cell-15,code,fr,895d44d0c5c25c1f,"#nullable enable annotations
+// Cinq forges, cinq rejets nommés — le résultat falsifiable.
 static JsonObject CopieProfonde(JsonObject o) => (JsonObject)JsonNode.Parse(o.ToJsonString())!;
 
 static JsonObject ForgeAjout(JsonObject cert, JsonObject etape) {
@@ -45464,7 +45468,7 @@ foreach (var (nom, forge, claim) in new[] {
     Console.WriteLine($""{nom} : verdict = {((string)verdict[""verdict""]!).ToUpper()}"");
     foreach (var p in (List<string>)verdict[""problems""]!)
         Console.WriteLine($""    REJET — {p}"");
-}",,,,,,,,6f6946ed93523388,,,,,,,,,,,,,,,
+}",,,,,,,,895d44d0c5c25c1f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ipynb,cell-16,markdown,fr,dc09f5dbb7d364ec,"### Interprétation — ce que les rejets garantissent
 
 **Sortie obtenue** : les cinq forges sont rejetées, chacune pour une raison nommée — `PREMISE_NOT_AVAILABLE` (A), `SELF_SUPPORT` (B), `UNIFICATION_FAILED` (C), `PREMISE_NOT_AVAILABLE` sur l'étape 0 réordonnée (D), `BUILTIN_RULE_REDEFINED` (E).
@@ -45488,7 +45492,8 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ip
 (d) vérifier la claim `tomatoSauce/type/AllergenSource` — quel verdict, et quelle différence avec (c) ?
 
 Indice de lecture : le verdict dépend de la marche arrière `RulesAtteintes` — quelles règles soutiennent chaque claim ?",,,,,,,,ce4339113993b20d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ipynb,cell-18,code,fr,ec87bde5c47b6bf8,"// Exemple guidé 1 — ontologie étendue, certificat émis, deux verdicts.
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ipynb,cell-18,code,fr,2ec10a7392e1c27b,"#nullable enable annotations
+// Exemple guidé 1 — ontologie étendue, certificat émis, deux verdicts.
 var assertedEx1 = new List<(string, string, string)>(asserted) {
     (Q(""margherita""), Q(""containsIngredient""), Q(""tomatoSauce"")),
     (Q(""tomatoSauce""), Q(""hasAllergen""), Q(""nightshade"")),
@@ -45518,7 +45523,7 @@ var v2 = CheckerCertificat.VerifierCertificat(certificatEx1, claimVeg, builtinRu
 Console.WriteLine(""Claim (c) margherita/hasAllergen/nightshade : ""
     + JsonSerializer.Serialize(v1, compactOpts));
 Console.WriteLine(""Claim (d) tomatoSauce/type/AllergenSource   : ""
-    + JsonSerializer.Serialize(v2, compactOpts));",,,,,,,,ec87bde5c47b6bf8,,,,,,,,,,,,,,,
+    + JsonSerializer.Serialize(v2, compactOpts));",,,,,,,,2ec10a7392e1c27b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ipynb,cell-19,markdown,fr,a78bb929438699c8,"### Lecture — Exemple guidé 1 : deux statuts épistémiques dans un même fichier
 
 La claim (c) reçoit `entailed_under_supplied_rules` — elle repose sur `allergenPropagation`, une règle fournie. La claim (d) reçoit `entailed` — elle ne mobilise que `rdfs9` sur des faits assertés. Le même certificat porte donc **deux statuts épistémiques différents**, lisibles dans le fichier : c'est toute la différence avec SW-13, où les deux conclusions seraient de simples triplets inférés, indiscernables.",,,,,,,,a78bb929438699c8,,,,,,,,,,,,,,,
@@ -45672,7 +45677,8 @@ Note d'honnêteté (README v1.4.0) : *« The proofs are ahead of the published r
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ipynb,cell-27,markdown,fr,dcdbf6b2679c34d4,"### Notre checker jouet vérifie le certificat réel
 
 Le format `oo-cert/1` est un TSV : `règle <TAB> s p o <TAB> s p o [<TAB> s p o]` — règle, conclusion, puis une prémisse par groupe de trois (les mêmes informations que notre JSON jouet, sérialisées autrement). Notre `VerifierOoCert` ci-dessous applique la **même procédure** (unification sous une seule substitution, disponibilité ordonnée) avec la **même unification propre au checker** (`LierPatronChecker`) — aucune fonction du moteur n'intervient ici non plus. Deux exécutions : le certificat **tel qu'émis**, puis une copie **trafiquée** (le sujet de la première conclusion est réécrit) — un checker qui n'accepterait que ne vaudrait rien.",,,,,,,,dcdbf6b2679c34d4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ipynb,cell-28,code,fr,9acd4b322d54f834,"// Vérification du certificat oo-cert/1 réel — puis d'une copie trafiquée.
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ipynb,cell-28,code,fr,d3400b38630d0988,"#nullable enable annotations
+// Vérification du certificat oo-cert/1 réel — puis d'une copie trafiquée.
 public static class CheckerTsv {
 
     static (string, string, string) VersTermsTsv(string line) {
@@ -45781,7 +45787,7 @@ if (integriteOk) {
     Console.WriteLine($""  total_problems (mesure de CE run): {resForge[""total_problems""]} — ""
         + ""variable entre exécutions, jamais une garantie"");
     Console.WriteLine($""  raisons observées                : {string.Join("", "", (List<string>)resForge[""reasons""]!)}"");
-}",,,,,,,,9acd4b322d54f834,,,,,,,,,,,,,,,
+}",,,,,,,,d3400b38630d0988,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ipynb,cell-29,markdown,fr,44f5449cd54e25a8,"### Interprétation — un checker de quelques dizaines de lignes face à un moteur de production
 
 **Sortie obtenue** : le certificat émis par le binaire passe **intégralement** (258 étapes, 0 problème) ; la copie trafiquée est **rejetée**, et le rejet contient `CONCLUSION_MISMATCH` — l'étape forgée (sujet suffixé `FORGE`) ne se reconstruit depuis aucune prémisse. C'est l'**invariant** que nous clamons, et rien de plus : le **nombre** de problèmes varie d'une exécution à l'autre, car l'ordre des dérivations du binaire n'est **pas stable** (constaté firsthand : deux problèmes sur une exécution, un seul sur la suivante). Quand une dérivation aval suit l'étape empoisonnée dans l'ordre du fichier, elle tombe en `PREMISE_NOT_AVAILABLE` — une cascade **possible**, jamais garantie. C'est pourquoi la cellule imprime un résumé stable : rejet + présence de `CONCLUSION_MISMATCH`, le total étant présenté comme mesure de run, pas comme promesse.
@@ -45843,7 +45849,8 @@ Le README d'open-ontologies contient une ligne qui se relit deux fois : une *ret
 (a) marcher en arrière depuis la claim : quelles étapes (transitivement) la soutiennent, et quels faits assertés utilisent-elles ;
 (b) reconstruire un certificat ne contenant que ces étapes (dans l'ordre original) et ces faits ;
 (c) vérifier que le sous-certificat **passe** le checker sur la claim, et qu'il est **minimal** : retirer n'importe quelle étape restante fait échouer la claim.",,,,,,,,3b67ec10e134c84e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ipynb,cell-36,code,fr,4386bf67d6825060,"// Exemple guidé 3 — slice minimal et test de minimalité.
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ipynb,cell-36,code,fr,0bf6181ebe7dc08a,"#nullable enable annotations
+// Exemple guidé 3 — slice minimal et test de minimalité.
 static JsonObject CertificatMinimal(JsonObject cert, (string S, string P, string O) claim) {
     // Marche arrière : étapes et faits assertés soutenant (transitivement) la claim.
     var derivationsArr = cert[""derivations""]!.AsArray();
@@ -45903,7 +45910,7 @@ Console.WriteLine($""Verdict sur la claim : {verdictSous[""verdict""]}  ""
 bool minimal = Enumerable.Range(0, sousCert[""derivations""]!.AsArray().Count)
     .All(k => !(bool)CheckerCertificat.VerifierCertificat(
         Ampute(sousCert, k), claimType, builtinRules)[""claim_supported""]!);
-Console.WriteLine($""Minimalité (retrait de chaque étape casse la claim) : {minimal}"");",,,,,,,,4386bf67d6825060,,,,,,,,,,,,,,,
+Console.WriteLine($""Minimalité (retrait de chaque étape casse la claim) : {minimal}"");",,,,,,,,0bf6181ebe7dc08a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ipynb,cell-37,markdown,fr,ef59ca42930637e6,"### Lecture — Exemple guidé 3 : trois étapes sur neuf suffisent
 
 Pour la claim `margherita/type/Consumable`, le slice complet tombe à **3 étapes sur 9** (et 4 faits assertés sur 9) : l'étape `rdfs9` finale, l'étape `rdfs9` qui établit `margherita/type/Pizza`, et l'étape `rdfs11` qui établit `Pizza/subClassOf/Consumable`. Le retrait de n'importe laquelle casse la claim — c'est la définition opérationnelle d'un slice **qui préserve**, par opposition à un slice qui ne fait que couvrir. open-ontologies pousse cette idée jusqu'au théorème de localité (Cuenca Grau, Horrocks, Kazakov et Sattler, JAIR 31, 2008) pour ses modules d'ontologie — un théorème **cité**, pas machine-checké : voir la section 7.",,,,,,,,ef59ca42930637e6,,,,,,,,,,,,,,,
@@ -45961,7 +45968,7 @@ Et la discipline va jusqu'aux **tests** : `no_stale_tool_count_survives_anywhere
 
 **La règle vaut pour tout exposé de mesures.** Un compte se cite avec son **tag et sa date**, jamais nu : le README de la v1.4.0 annonce 114 outils là où l'audit de septembre en comptait 109 — le nombre évolue vite, et une phrase qui le fige devient fausse sans qu'on y touche. C'est la même conclusion que celle des mainteneurs d'open-ontologies : **un claim non mesuré est une dette**.
 ",,,,,,,,a785831f532a9601,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ipynb,cell-42,markdown,fr,517a411ab6be0a2a,"## 9. Avec une preuve, sans une preuve — la table fil rouge, définitive
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ipynb,cell-42,markdown,fr,574b9d839f240562,"## 9. Avec une preuve, sans une preuve — la table fil rouge, définitive
 
 | Question | Sans preuve (SW-13 : owlrl, HermiT…) | Avec certificat — jouet (sections 2-5) | Avec certificat — open-ontologies v1.4.0 (section 6) |
 |---|---|---|---|
@@ -45976,7 +45983,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ip
 
 - **[SW-13-Reasoners](SW-13-Reasoners-CSharp.ipynb)** — le gap que ce notebook comble : benchmark de raisonneurs sans preuve transportable ;
 - **#16751 / #16741** (vericoding vs vibe coding, Epic Tegmark) — le pont désigné : *prouver les programmes générés par LLM* côté code, *prouver les inférences d'une base de connaissances* côté données. open-ontologies incarne la boucle complète : un LLM écrit l'ontologie (plugin Claude/MCP, ~120 outils `onto_*`), le moteur certifie, Lean prouve le certificat — « l'agent écrit, la machine prouve » ;
-- **[Z3-Linq2Z3](../SMT/Z3-Linq2Z3/)** — open-ontologies utilise Z3 et cvc5 comme **oracles différentiels** ; nos notebooks SMT sont le prérequis naturel du geste « croiser plusieurs vérificateurs sur le même objet » ;
+- **[Z3-Linq2Z3](../SolveursSMT/Z3-Linq2Z3/)** — open-ontologies utilise Z3 et cvc5 comme **oracles différentiels** ; nos notebooks SMT sont le prérequis naturel du geste « croiser plusieurs vérificateurs sur le même objet » ;
 - **[SW-15](SW-15-Coup-Argumentatif-Python.ipynb) / [Tweety](../Tweety/)** — les justifications minimales (prémisses qui soutiennent une conclusion, exemple guidé 3) résonnent avec les *warrants* de l'argumentation formelle : notre slice minimal est l'analogue épistémique d'un argument sans attaque ;
 - **#5721** (prior art) — l'ingénierie ontologique Argumentum → CoursIA (SKOS, AIF.owl) : l'ontologie AIF de SW-15 et la validation certifiée de SW-16 sont les deux moitiés d'un même programme ;
 - **[Lean](../Lean/)** — la série pousse l'idée à son terme : ici le checker est *décrit*, là-bas il est *prouvé*.
@@ -45992,7 +45999,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ip
 
 **Ce qui reste ouvert** — et c'est le programme : la provenance des assertions (issue #158 ouverte au tag : le certificat le plus juste ne prouve rien si le graphe asserté ment) ; la réfutation certifiée ; et pour ce dépôt, la déclinaison Lean du checker jouet — un compagnon à kernel Lean qui compilerait `horn_certificate_sound` sur notre mini-table de règles serait le prolongement naturel (la série [Lean](../Lean/README.md) en a tous les outils).
 
-**Ressources** : open-ontologies au tag [v1.4.0](https://github.com/fabio-rovai/open-ontologies/tree/v1.4.0) (moteur + `lean/OOCert` + `docs/decisions/`) ; Rovai, *Open Ontologies: Tool-Augmented Ontology Engineering with Stable Matching Alignment*, arXiv:2605.09184 (2026) ; Cuenca Grau, Horrocks, Kazakov et Sattler, *Modular Reuse of Ontologies: Theory and Practice*, JAIR 31, 2008 ; Necula, *Proof-Carrying Code*, POPL 1997.",,,,,,,,517a411ab6be0a2a,,,,,,,,,,,,,,,
+**Ressources** : open-ontologies au tag [v1.4.0](https://github.com/fabio-rovai/open-ontologies/tree/v1.4.0) (moteur + `lean/OOCert` + `docs/decisions/`) ; Rovai, *Open Ontologies: Tool-Augmented Ontology Engineering with Stable Matching Alignment*, arXiv:2605.09184 (2026) ; Cuenca Grau, Horrocks, Kazakov et Sattler, *Modular Reuse of Ontologies: Theory and Practice*, JAIR 31, 2008 ; Necula, *Proof-Carrying Code*, POPL 1997.",,,,,,,,574b9d839f240562,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/RDF.Net-Legacy/RDF.Net.ipynb,803fb1db,markdown,fr,09ff6c7c4fc7476f,"## Où est le contenu de ce carnet ?
 
 Ce carnet est conservé comme archive de référence : son contenu a été ventilé dans la série `SW-`, maintenue et rejouable. La série s'est étendue depuis la création de ce carnet — la liste à jour est dans le [README de la série](../README.md).

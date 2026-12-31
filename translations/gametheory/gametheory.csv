@@ -39662,7 +39662,7 @@ def verifier_pareto(regle, profil, cand_x, cand_y):
 # Concluez sur le theoreme d'Arrow.
 print(""Exercice a completer : Theoreme d Arrow et proprietes d agregation"")
 ",,,,,,,,6cb89dbeb0e90ce9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb,35fbfe8e,markdown,fr,cd7f1548a74b484f,"# SocialChoice 04 : Agregation Computationnelle - SAT et DPLL (twin C# .NET)
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb,35fbfe8e,markdown,fr,0717a91406b11553,"# ChoixSocial 04 : Agregation Computationnelle - SAT et DPLL (twin C# .NET)
 
 > **Twin C# .NET de `GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-Python.ipynb`** (Python, PySAT + Z3).
 > Marathon **#4956** (jumeaux .NET <-> Python), Prong B (#3801) : solveur SAT **DPLL from-scratch** (BCL .NET 9, **0 NuGet**), coherent avec `01-Arrow-Csharp` et `ChoixSocial-03-Voting-Methods-CSharp`.
@@ -39674,7 +39674,7 @@ MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregati
 ### Navigation
 
 [<< ChoixSocial-03-Voting-Methods-CSharp.ipynb](ChoixSocial-03-Voting-Methods-CSharp.ipynb) | [Index](README.md) | [ChoixSocial-05-Gibbard-Satterthwaite-CSharp.ipynb >>](ChoixSocial-05-Gibbard-Satterthwaite-CSharp.ipynb)
-",,,,,,,,cd7f1548a74b484f,,,,,,,,,,,,,,,
+",,,,,,,,0717a91406b11553,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb,44399c4e,markdown,fr,b8376545abb01a69,"## 0. Configuration
 
 Les trois setters de culture (InvariantCulture) sont requis pour la persistance cross-cell (con `01-Arrow-Csharp`).",,,,,,,,b8376545abb01a69,,,,,,,,,,,,,,,
@@ -40329,7 +40329,7 @@ MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregati
 L'encodage de Sen est typiquement **3-4x plus compact** en clauses que celui d'Arrow sur la même instance, car l'axiome IIA -- qui compare chaque paire de profils partageant le même ordre sur une paire d'alternatives -- genere un nombre de clauses quadratique en le nombre de profils. La liberte minimale, elle, n'ajoute qu'une clause unitaire par paire de liberte par profil.
 
 > **Limite du DPLL from-scratch (Prong B #3801, verdict honnete).** Sans apprentissage de clauses (clause-learning CDCL), DPLL explore un arbre de branchement exponentiel. Sur ces instances modestes (216 variables), le UNSAT est trouve en temps raisonnable, mais le passage a l'echelle (4+ alternatives ou 3+ votants) devient prohibitif. Les solveurs CDCL industriels (Glucose, CaDiCaL) gerent ces tailles grace a l'apprentissage de clauses et aux heuristiques VSIDS. La couverture SMT via Microsoft.Z3 (NuGet) est l'extension naturelle pour les instances plus larges (cf. Python original Partie 2).",,,,,,,,d0c9b8ee1e8b90cf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb,z3-tranche3-0,markdown,fr,60ab00d0da293375,"***
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb,z3-tranche3-0,markdown,fr,8cc8a1e7d9d4a338,"***
 
 ## 7. Theoreme d'Arrow par SMT : Z3 et variables entieres
 
@@ -40339,9 +40339,9 @@ L'avantage du SMT : les contraintes d'**ordre total** (transitivite, antisymetri
 
 **Verdict SOTA (EPIC #3801) : RECOVERABLE-LOCAL.** Microsoft.Z3 4.12.2 (version max publiee sur NuGet) est installable et invocable en kernel `.net-csharp` (confirme cycle précédent : `x>0 AND x<0` -> UNSATISFIABLE, `x>5` -> SATISFIABLE x=6). On execute donc le **vrai solveur Z3**, pas un workaround.
 
-Sous Linux et sous macOS Apple Silicon, le package NuGet ne contient pas la bibliothèque native de Z3 : la cellule suivante charge alors celle du paquet Python `z3-solver`, celui du twin Python, par `Z3NativeLoader.cs` de la série [Z3-API](../../SymbolicAI/SMT/Z3-API/README.md) (voir l'en-tête du fichier). Pour utiliser la même version de Z3 que le package NuGet : `pip install z3-solver==4.12.2.0`.",,,,,,,,60ab00d0da293375,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb,z3-tranche3-1,code,fr,e7e57e3ed7bc9153,"#r ""nuget: Microsoft.Z3, 4.12.2""
-#load ""../../SymbolicAI/SMT/Z3-API/Z3NativeLoader.cs""
+Sous Linux et sous macOS Apple Silicon, le package NuGet ne contient pas la bibliothèque native de Z3 : la cellule suivante charge alors celle du paquet Python `z3-solver`, celui du twin Python, par `Z3NativeLoader.cs` de la série [Z3-API](../../SymbolicAI/SolveursSMT/Z3/README.md) (voir l'en-tête du fichier). Pour utiliser la même version de Z3 que le package NuGet : `pip install z3-solver==4.12.2.0`.",,,,,,,,8cc8a1e7d9d4a338,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb,z3-tranche3-1,code,fr,3b9351347c954c03,"#r ""nuget: Microsoft.Z3, 4.12.2""
+#load ""../../SymbolicAI/SolveursSMT/Z3/Z3NativeLoader.cs""
 using Microsoft.Z3;
 
 // Bibliotheque native de Z3 hors Windows et macOS Intel (voir Z3NativeLoader.cs)
@@ -40472,7 +40472,8 @@ Console.WriteLine($""  Contraintes (assert): {arrZ3.NConstraints}"");
 Console.WriteLine($""  Resultat            : {z3Status.ToString().ToLower()}"");
 Console.WriteLine($""  Temps               : {z3Watch.Elapsed.TotalMilliseconds:F1} ms"");
 if (z3Status == Status.UNSATISFIABLE)
-    Console.WriteLine(""=> Arrow verifie : Pareto + IIA + non-dictature = IMPOSSIBLE (SMT entiers)"");",,,,,,,,e7e57e3ed7bc9153,,,,,,,,,,,,,,,
+    Console.WriteLine(""=> Arrow verifie : Pareto + IIA + non-dictature = IMPOSSIBLE (SMT entiers)"");
+",,,,,,,,3b9351347c954c03,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb,z3-tranche3-2,code,fr,5e543395d8583151,"// === Relaxation : 2 alternatives = SAT, et benchmark SAT vs SMT ===
 // Avec 2 alternatives, aucun cycle n'est possible : le theoreme d'Arrow ne tient plus.
 var z3Ctx2 = new Context();
@@ -126794,13 +126795,26 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-13d-Optimistic-CFR-Python.ipynb,a9e7761c
 - **Dans la même série** : [GameTheory-13 — CFR](GameTheory-13-ImperfectInfo-CFR-Python.ipynb) — le socle (regret circuits, Deep CFR) réutilisé ici ; [GameTheory-13f — Ataraxos, le patron](GameTheory-13f-Ataraxos-Patron-Python.ipynb) — la même famille de mise à jour au temps de test.
 - **Lectures** : Farina, Kroer, Brown & Sandholm (2019), *Stable-Predictive Optimistic Counterfactual Regret Minimization*, PMLR 97 — l'OFTRL et sa prédiction contrefactuelle ; Brown & Sandholm (2019), *Solving Imperfect-Information Games via Discounted Regret Minimization*, AAAI — le DCFR ; Farina, Kroer & Sandholm (2019), *Regret Circuits: Composability of Regret Minimizers*, ICML 2019 — le socle compositionnel.
 ",,,,,,,,fa6318fe97d82e1d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-CSharp.ipynb,titre,markdown,fr,27c3fde2cd50f898,"# GameTheory-13e : Réviser un modèle d'adversaire -- changer d'avis en perdant le moins possible
+MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-CSharp.ipynb,titre,markdown,fr,9dde24e8f19d878a,"# GameTheory-13e : Réviser un modèle d'adversaire -- changer d'avis en perdant le moins possible
 
-**Navigation** : [<< 13d-Optimistic-CFR](GameTheory-13d-Optimistic-CFR-Python.ipynb) | [Index](README.md) | [13f-Ataraxos-Patron >>](GameTheory-13f-Ataraxos-Patron-Python.ipynb)
+**Navigation** : [<< 13d-Optimistic-CFR](GameTheory-13d-Optimistic-CFR-CSharp.ipynb) | [Index](README.md) | [13f-Ataraxos-Patron >>](GameTheory-13f-Ataraxos-Patron-CSharp.ipynb) | [Version Rust](GameTheory-13e-Revision-Croyances-Adversaire-Rust.ipynb)
 
 **Kernel** : .NET C# ; source primaire : [carnet Python versionné](GameTheory-13e-Revision-Croyances-Adversaire-Python.ipynb). Z3 est invoqué par Microsoft.Z3 4.12.2 et le chargeur partagé ; les références bibliographiques sont héritées.
 
 ***
+
+## Prérequis
+
+Dans le [jeu à information imparfaite de 13](GameTheory-13-ImperfectInfo-CFR-CSharp.ipynb), une même observation peut correspondre à plusieurs situations. Ici, l’inconnue est le **type** de l’adversaire, c’est-à-dire la règle qui détermine sa réponse à nos coups.
+
+Supposons que l’adversaire suive l’une de ces deux règles. Le punisseur reste prudent tant que nous n’avons jamais attaqué. Le bluffeur attaque juste après un coup *Milieu* et joue *Sécuriser* dans les autres cas.
+
+| Notre historique | Punisseur | Bluffeur |
+|---|---|---|
+| Aucun coup | Sécuriser | Sécuriser |
+| Un seul coup, *Milieu* | Sécuriser | Attaquer |
+
+Le premier coup permet-il de les départager ? Les deux règles prédisent *Sécuriser*. Après notre *Milieu*, observer *Attaquer* écarte le punisseur. Ce raisonnement ne demande qu’une intersection d’ensembles. Avec les huit types du jeu complet, plusieurs règles peuvent encore convenir. Que faut-il retirer de nos croyances si aucune ne convient ?
 
 ## Concept
 
@@ -126831,13 +126845,12 @@ Le témoin visé, en trois morceaux mesurés :
 1. la **trace de révision** -- quels noyaux, quelle incision, quels atomes survivent ;
 2. le **coût des attitudes rivales** -- refuser et réinitialiser, contre le type vrai, en gain cumulé ;
 3. le **contrôle négatif** -- une évidence cohérente avec la base doit produire une expansion pure,
-   c'est-à-dire zéro incision.
-",,,,,,,,27c3fde2cd50f898,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-CSharp.ipynb,setup,code,fr,9ff9fbc8b20a9836,"#r ""nuget: Microsoft.Z3, 4.12.2""
-#load ""../SymbolicAI/SMT/Z3-API/Z3NativeLoader.cs""
+   c'est-à-dire zéro incision.",,,,,,,,9dde24e8f19d878a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-CSharp.ipynb,setup,code,fr,8a730515354ede2f,"#r ""nuget: Microsoft.Z3, 4.12.2""
+#load ""../SymbolicAI/SolveursSMT/Z3/Z3NativeLoader.cs""
 Z3NativeLoader.Register(typeof(Microsoft.Z3.Context).Assembly);
 Console.WriteLine($""Z3 natif : {Microsoft.Z3.Version.FullVersion}"");
-",,,,,,,,9ff9fbc8b20a9836,,,,,,,,,,,,,,,
+",,,,,,,,8a730515354ede2f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-CSharp.ipynb,env,markdown,fr,b3cace3198fc652e,"### Environnement opérationnel
 
 Microsoft.Z3 4.12.2 avec le chargeur canonique et le moteur natif affiché en sortie est l'organe de consistance : chaque contrôle de cohérence et chaque
@@ -127602,17 +127615,16 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-CSharp
 
 </details>
 ",,,,,,,,649d958b7a0a0495,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-CSharp.ipynb,63028042,markdown,fr,dbb873c57d4f69e9,"## Pour aller plus loin
+MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-CSharp.ipynb,63028042,markdown,fr,8b42582787449192,"## Pour aller plus loin
 
-- **Carnet suivant** : [GameTheory-13f — Ataraxos, le patron](GameTheory-13f-Ataraxos-Patron-Python.ipynb) — le même geste, en appris : un réseau de croyances au lieu d'une révision symbolique.
-- **Dans la même série** : [GameTheory-13d — Optimistic CFR](GameTheory-13d-Optimistic-CFR-Python.ipynb) — la mise à jour de regret, et sa version optimiste ; [GameTheory-13b — Safe Subgame Solving](GameTheory-13b-Safe-Subgame-Solving-Python.ipynb) — la réparation d'un blueprint, autre forme de révision.
+- **Carnet suivant** : [GameTheory-13f — Ataraxos, le patron](GameTheory-13f-Ataraxos-Patron-CSharp.ipynb) — le même geste, en appris : un réseau de croyances au lieu d'une révision symbolique.
+- **Dans la même série** : [GameTheory-13d — Optimistic CFR](GameTheory-13d-Optimistic-CFR-CSharp.ipynb) — la mise à jour de regret, et sa version optimiste ; [GameTheory-13b — Safe Subgame Solving](GameTheory-13b-Safe-Subgame-Solving-CSharp.ipynb) — la réparation d'un blueprint, autre forme de révision.
 - **Lectures** : Alchourron, Gärdenfors & Makinson (1985), *On the Logic of Theory Change* — la triade expansion / contraction / révision ; Darwiche & Pearl (1994) — la révision itérée, dont la limite est assumée dans la conclusion de ce carnet.
-- **Hors série** : [Tweety-04 — Belief Revision](../SymbolicAI/Tweety/Tweety-04-Belief-Revision-Python.ipynb) — la première attestation, sur bases propositionnelles et JVM.
-",,,,,,,,dbb873c57d4f69e9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-CSharp.ipynb,26e04390,markdown,fr,178a37abd131b63d,"***
+- **Hors série** : [Tweety-04 — Belief Revision](../SymbolicAI/Tweety/Tweety-04-Belief-Revision-Python.ipynb) — la première attestation, sur bases propositionnelles et JVM.",,,,,,,,8b42582787449192,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-CSharp.ipynb,26e04390,markdown,fr,968b6c3a80eecbe1,"***
 
-**Navigation** : [<< 13d-Optimistic-CFR](GameTheory-13d-Optimistic-CFR-Python.ipynb) | [Index](README.md) | [13g-Ataraxos-Organe-Natif >>](GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb)
-",,,,,,,,178a37abd131b63d,,,,,,,,,,,,,,,
+**Navigation** : [<< 13d-Optimistic-CFR](GameTheory-13d-Optimistic-CFR-CSharp.ipynb) | [Index](README.md) | [13f-Ataraxos-Patron >>](GameTheory-13f-Ataraxos-Patron-CSharp.ipynb)
+",,,,,,,,968b6c3a80eecbe1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-Python.ipynb,titre,markdown,fr,9657152221026ed7,"# GameTheory-13e : Réviser un modèle d'adversaire -- changer d'avis en perdant le moins possible
 
 **Navigation** : [<< 13d-Optimistic-CFR](GameTheory-13d-Optimistic-CFR-Python.ipynb) | [Index](README.md) | [13f-Ataraxos-Patron >>](GameTheory-13f-Ataraxos-Patron-Python.ipynb)
@@ -192682,9 +192694,9 @@ Les regles de vote **polynomiales** de SC-03 (Condorcet, Borda, Copeland) sont c
 
 **Navigation** : [<< ChoixSocial-06-Mobius-Aggregation-Pouvoir-Manipulation-Python](ChoixSocial-06-Mobius-Aggregation-Pouvoir-Manipulation-Python.ipynb) | [ChoixSocial-08-Kemeny-RankedPairs-Dodgson-Python >>](ChoixSocial-08-Kemeny-RankedPairs-Dodgson-Python.ipynb) | [Index](README.md)
 ",,,,,,,,fd428ca9b27c422d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodgson-CSharp.ipynb,cell-000,markdown,fr,6860e5eb74556c24,"# SocialChoice 08 - Kemeny, Ranked Pairs et Dodgson : trois regles computationnellement dures (jumeau C# .NET)
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodgson-CSharp.ipynb,cell-000,markdown,fr,de0711c5809f2239,"# ChoixSocial 08 - Kemeny, Ranked Pairs et Dodgson : trois regles computationnellement dures (jumeau C# .NET)
 
-**Navigation** : [Predecessor: [ChoixSocial-07-Committees-Core-CSharp]] | [Index](../README.md)
+**Navigation** : [Predecessor: [ChoixSocial-07-Committees-Core-CSharp]] | [Index](../README.md) | [Version Rust](ChoixSocial-08-Kemeny-RankedPairs-Dodgson-Rust.ipynb)
 
 **Autres notebooks** : [ChoixSocial-03-Voting-Methods-CSharp.ipynb](ChoixSocial-03-Voting-Methods-CSharp.ipynb) (regles polynomiales) | [ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb](ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb) (encodage SAT des theoremes d'impossibilite) | [Jumeau Python](ChoixSocial-08-Kemeny-RankedPairs-Dodgson-Python.ipynb)
 
@@ -192709,14 +192721,14 @@ Ces trois regles sont le **contrepoint computationnel** des regles polynomiales 
 
 ### Duree estimee : 35 minutes
 
-> *Ancres savantes -- Kemeny, J.G. (1959), Mathematics without numbers, Daedalus 88(4):577-591 (Kemeny score : classement qui maximise la somme des accords pairwise, la regle de Kemeny) ; Young, H.P. & Levenglick, A. (1978), A consistent extension of Condorcet's election principle, SIAM Journal on Applied Mathematics 35(2):285-300 (caracterisation axiomatique de Kemeny : unique regle a satisfaire Condorcet-coherence + neutralite, voir aussi Handbook ch. 4 §4.1-4.2) ; Tideman, T.N. (1987), Independence of clones as a criterion for voting rules, Social Choice and Welfare 4(3):185-206 (Ranked Pairs, Handbook ch. 4 §4.5, Theoreme 4.15, Brill et Fischer 2012) ; Dodgson, C. (1876), A method of taking votes upon more than two issues, manuscrit non publie, reimprime dans McLean, I. & Urken, A.B. (1995), Classics of Social Choice, University of Michigan Press, pp. 273-287 (Dodgson score, manuscrit redige par l'auteur d'Alice au pays des merveilles ; voir Handbook ch. 5 §5.3) ; Caragiannis, I., Hemaspaandra, E. & Hemaspaandra, L. (2016), Dodgson's Rule and Young's Rule, in Handbook of Computational Social Choice (Brandt et al. ed.), ch. 5, pp. 121-143, Cambridge University Press, ISBN 978-1-107-06043-2 (NP-durete de la determination du gagnant Dodgson, §5.3 Winner-Problem Complexity) ; Brandt, F., Conitzer, V., Endriss, U., Lang, J., Procaccia, A.D. (2016), Handbook of Computational Social Choice, Cambridge University Press, ISBN 978-1-107-06043-2 (ouvrage d'ancrage, ch. 4 §4.5 ranked pairs, ch. 2 §2.7 Kemeny regle, ch. 4 §4.1-4.2 Kemeny, ch. 5 §5.3 Dodgson et NP-durete, source biblio cluster : `G:\Mon Drive\MyIA\IA\Bibliographie IA\GameTheory\Social Choice, Voting and Welfare\2016 - Brandt Conitzer Endriss Lang - Handbook of Computational Social Choice.pdf`).*",,,,,,,,6860e5eb74556c24,,,,,,,,,,,,,,,
+> *Ancres savantes -- Kemeny, J.G. (1959), Mathematics without numbers, Daedalus 88(4):577-591 (Kemeny score : classement qui maximise la somme des accords pairwise, la regle de Kemeny) ; Young, H.P. & Levenglick, A. (1978), A consistent extension of Condorcet's election principle, SIAM Journal on Applied Mathematics 35(2):285-300 (caracterisation axiomatique de Kemeny : unique regle a satisfaire Condorcet-coherence + neutralite, voir aussi Handbook ch. 4 §4.1-4.2) ; Tideman, T.N. (1987), Independence of clones as a criterion for voting rules, Social Choice and Welfare 4(3):185-206 (Ranked Pairs, Handbook ch. 4 §4.5, Theoreme 4.15, Brill et Fischer 2012) ; Dodgson, C. (1876), A method of taking votes upon more than two issues, manuscrit non publie, reimprime dans McLean, I. & Urken, A.B. (1995), Classics of Social Choice, University of Michigan Press, pp. 273-287 (Dodgson score, manuscrit redige par l'auteur d'Alice au pays des merveilles ; voir Handbook ch. 5 §5.3) ; Caragiannis, I., Hemaspaandra, E. & Hemaspaandra, L. (2016), Dodgson's Rule and Young's Rule, in Handbook of Computational Social Choice (Brandt et al. ed.), ch. 5, pp. 121-143, Cambridge University Press, ISBN 978-1-107-06043-2 (NP-durete de la determination du gagnant Dodgson, §5.3 Winner-Problem Complexity) ; Brandt, F., Conitzer, V., Endriss, U., Lang, J., Procaccia, A.D. (2016), Handbook of Computational Social Choice, Cambridge University Press, ISBN 978-1-107-06043-2 (ouvrage d'ancrage, ch. 4 §4.5 ranked pairs, ch. 2 §2.7 Kemeny regle, ch. 4 §4.1-4.2 Kemeny, ch. 5 §5.3 Dodgson et NP-durete, source biblio cluster : `G:\Mon Drive\MyIA\IA\Bibliographie IA\GameTheory\Social Choice, Voting and Welfare\2016 - Brandt Conitzer Endriss Lang - Handbook of Computational Social Choice.pdf`).*",,,,,,,,de0711c5809f2239,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodgson-CSharp.ipynb,cell-001,markdown,fr,78dcd8df5b9ac753,"***
 
 ## 0. Configuration et imports
 
 Ce carnet utilise les tableaux 2D et LINQ pour les manipulations de matrices et l'enumeration recursive des permutations (Kemeny est resolu par enumeration exhaustive des `m!` permutations possibles).",,,,,,,,78dcd8df5b9ac753,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodgson-CSharp.ipynb,cell-002,code,fr,a90b36d6bc889219,"#r ""nuget: Microsoft.Z3, 4.12.2""
-#load ""../../SymbolicAI/SMT/Z3-API/Z3NativeLoader.cs""
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodgson-CSharp.ipynb,cell-002,code,fr,45fd569b00c17a5a,"#r ""nuget: Microsoft.Z3, 4.12.2""
+#load ""../../SymbolicAI/SolveursSMT/Z3/Z3NativeLoader.cs""
 // Configuration et imports (chargement Z3 canonique de la serie, miroir SC-04)
 using System;
 using System.Collections.Generic;
@@ -192792,7 +192804,8 @@ Console.WriteLine(""Configuration OK : SocialChoice 08 - Kemeny, Ranked Pairs, D
 Console.WriteLine($""Runtime .NET version : {Environment.Version}"");
 Console.WriteLine($""Microsoft.Z3 version : {typeof(Context).Assembly.GetName().Version}"");
 Console.WriteLine($""Z3 version : {Microsoft.Z3.Version.FullVersion}"");
-Console.WriteLine($""Culture : {CultureInfo.CurrentCulture.Name}"");",,,,,,,,a90b36d6bc889219,,,,,,,,,,,,,,,
+Console.WriteLine($""Culture : {CultureInfo.CurrentCulture.Name}"");
+",,,,,,,,45fd569b00c17a5a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodgson-CSharp.ipynb,cell-003,markdown,fr,971eb66ad56d51ee,"### Configuration de l'environnement
 
 Le carnet utilise principalement les tableaux 2D pour les calculs de matrices pairwise et l'enumeration recursive des permutations pour enumerer les classements. Pour `m <= 6` alternatives, l'enumeration directe reste rapide ; au-dela, il faut basculer sur une formulation ILP/SAT, presentee en section 4.",,,,,,,,971eb66ad56d51ee,,,,,,,,,,,,,,,
@@ -193345,7 +193358,7 @@ L'enumeration et Z3 trouvent le meme score optimal et le meme ensemble de vainqu
 
 Pour verifier chaque candidat, on maximise a nouveau le score en imposant sa premiere place. Il est vainqueur exactement lorsque cet optimum contraint egale l'optimum global.
 ",,,,,,,,1f6749aadb79bb9e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodgson-CSharp.ipynb,cell-020,markdown,fr,4069b2416fbb503a,"***
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodgson-CSharp.ipynb,cell-020,markdown,fr,1ad195380d64b00c,"***
 
 ## 5. Resume
 
@@ -193357,8 +193370,8 @@ Ce carnet a presente les trois regles computationnellement dures du choix social
 | Ranked Pairs | **Polynomial** (tri + verrouillage, departage fixe) ; **NP-complet** pour decider si une alternative est gagnante sur l'ensemble des departages | Tideman 1987, Handbook ch. 4 §4.5 (Thm 4.15, Brill-Fischer 2012) |
 | Dodgson | NP-dur (programmation dynamique sur les victoires pour les petits profils) | Dodgson 1876, Handbook ch. 5 §5.3, Caragiannis-E.Hemaspaandra-L.Hemaspaandra 2016 |
 
-**Ancrage bibliographique** : le Handbook of Computational Social Choice (Brandt-Conitzer-Endriss-Lang-Procaccia, 2016, ISBN 978-1-107-06043-2) est la reference canonique pour ces trois regles. Source biblio cluster : `G:\Mon Drive\MyIA\IA\Bibliographie IA\GameTheory\Social Choice, Voting and Welfare\2016 - Brandt Conitzer Endriss Lang - Handbook of Computational Social Choice.pdf`. Les trois regles presentent un **probleme non trivial** (axe 2 de #3801) : la determination du gagnant est structurellement NP-dure (Kemeny, Dodgson), ce qui fait du solveur un outil preuve du contenu - et non un gadget.
-",,,,,,,,4069b2416fbb503a,,,,,,,,,,,,,,,
+**Ancrage bibliographique** : le Handbook of Computational Social Choice (Brandt-Conitzer-Endriss-Lang-Procaccia, 2016, ISBN 978-1-107-06043-2) est la reference canonique pour ces trois regles. Les trois regles presentent un **probleme non trivial** (axe 2 de #3801) : la determination du gagnant est structurellement NP-dure (Kemeny, Dodgson), ce qui fait du solveur un outil preuve du contenu - et non un gadget.
+",,,,,,,,1ad195380d64b00c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodgson-CSharp.ipynb,cell-021,markdown,fr,b5c45dadf0c36da2,"***
 
 ## Exercices
@@ -193476,7 +193489,7 @@ MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodg
 
 Pour `m=4` alternatives, l'enumeration Kemeny necessite `4! = 24` permutations, instantane. Pour Dodgson, la programmation dynamique conserve des vecteurs de victoires dont le nombre augmente avec les electeurs et les alternatives. Les Kemeny winners et Dodgson winners coincident sur certaines classes de profils (ceux ou Kemeny winner est deja Condorcet winner, score Dodgson = 0) mais peuvent diverger sur d'autres (voir Handbook ch. 5 §5.4 pour les exemples theoriques).
 ",,,,,,,,6724a51a1a5c53b3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodgson-CSharp.ipynb,cell-032,markdown,fr,4265fdf06fb66aa3,"***
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodgson-CSharp.ipynb,cell-032,markdown,fr,1f113172ebb40e84,"***
 
 ## References bibliographiques
 
@@ -193486,11 +193499,11 @@ MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodg
 - Dodgson, C. (1876). A method of taking votes upon more than two issues. Manuscrit non publie, reimprime dans McLean, I. & Urken, A.B. (1995), Classics of Social Choice, University of Michigan Press, pp. 273-287.
 - Caragiannis, I., Hemaspaandra, E. & Hemaspaandra, L. (2016). Dodgson's Rule and Young's Rule. In *Handbook of Computational Social Choice* (Brandt, Conitzer, Endriss, Lang & Procaccia ed.), ch. 5, pp. 121-143. Cambridge University Press. **Ancrage du carnet pour Dodgson** : §5.3 Winner-Problem Complexity. (L'article *Computational Social Choice Meets Databases* existe, mais il est de Kimelfeld, Kolaitis et Stoyanovich, IJCAI 2018, p. 317-323, et porte sur le vote dans un contexte de bases de donnees -- il n'est pas l'ancre Dodgson.)
 - Brill, M. & Fischer, F. (2012). The Price of Neutrality for the Ranked Pairs Method. AAAI. **Ancrage du carnet pour la nuance NP-completude Ranked Pairs** : Theoreme 4.15, Handbook ch. 4 §4.5.
-- Brandt, F., Conitzer, V., Endriss, U., Lang, J., Procaccia, A.D. (2016). *Handbook of Computational Social Choice*. Cambridge University Press. ISBN 978-1-107-06043-2. Source biblio cluster : `G:\Mon Drive\MyIA\IA\Bibliographie IA\GameTheory\Social Choice, Voting and Welfare\2016 - Brandt Conitzer Endriss Lang - Handbook of Computational Social Choice.pdf`.
+- Brandt, F., Conitzer, V., Endriss, U., Lang, J., Procaccia, A.D. (2016). *Handbook of Computational Social Choice*. Cambridge University Press. ISBN 978-1-107-06043-2.
 
 
 > **Lien avec SC-03 et SC-04** : ce carnet complete la ferme des regles de vote presentee dans SC-03 par les regles Kemeny, Ranked Pairs et Dodgson. SC-04 presente l'encodage SAT/Z3 des theoremes d'impossibilite (Arrow, Sen) ; la section 4 de ce carnet transpose cette approche a l'optimisation Kemeny. Les trois carnets (SC-03 polynomial, SC-04 SAT/Z3 theoremes, SC-08 regles computationnelles) forment le triplet pedagogique du cluster.
-",,,,,,,,4265fdf06fb66aa3,,,,,,,,,,,,,,,
+",,,,,,,,1f113172ebb40e84,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodgson-CSharp.ipynb,cell-033,markdown,fr,10d953390635c629,"***
 
 ## À retenir
@@ -194708,13 +194721,16 @@ regles ; le profil discriminant en fin de section montre qu'elle change le comit
 recherche exhaustive -- y compris pour Monroe, dont l'affectation equilibree est verifiee
 quota par quota.
 ",,,,,,,,3fe4a8747cc7b404,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-09-Committees-STV-Monroe-ChamberlinCourant-CSharp.ipynb,cell-010,code,fr,39953e723891ff83,"// Z3 Optimize : Chamberlin-Courant et Monroe (contrainte d'equilibre des charges)
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-09-Committees-STV-Monroe-ChamberlinCourant-CSharp.ipynb,cell-010,code,fr,563c9fe3716d44a7,"// Z3 Optimize : Chamberlin-Courant et Monroe (contrainte d'equilibre des charges)
 #r ""nuget: Microsoft.Z3, 4.12.2""
-#load ""../../SymbolicAI/SMT/Z3-API/Z3NativeLoader.cs""
+#load ""../../SymbolicAI/SolveursSMT/Z3/Z3NativeLoader.cs""
 using Microsoft.Z3;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+
+// Bibliothèque native de Z3 hors Windows et macOS Intel (voir Z3NativeLoader.cs).
+Z3NativeLoader.Register(typeof(Context).Assembly);
 
 public static class Sc09Random
 {
@@ -194958,7 +194974,7 @@ Console.WriteLine(""un representant de rang <= 2, et le comite de CC ne vaudrait
 if (!okM || !okCC) throw new InvalidOperationException(""Z3 doit retrouver l'optimum des deux regles"");
 if (!quotasOkD) throw new InvalidOperationException(""L'affectation de monroe_z3 doit respecter les quotas d'equilibre"");
 if (WMzD.OrderBy(c => c).SequenceEqual(WCCzD.OrderBy(c => c)))
-    throw new InvalidOperationException(""Le profil doit discriminer Monroe et CC"");",,,,,,,,39953e723891ff83,,,,,,,,,,,,,,,
+    throw new InvalidOperationException(""Le profil doit discriminer Monroe et CC"");",,,,,,,,563c9fe3716d44a7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-09-Committees-STV-Monroe-ChamberlinCourant-CSharp.ipynb,cell-011,markdown,fr,871451f88a696911,"## 6. Experimentation : fil rouge + profils aleatoires
 
 Comparons les trois regles sur le fil rouge, puis sur un echantillon aleatoire de profils (mesure du taux d'accord des comites elus).
@@ -195923,7 +195939,7 @@ Le carnet prolonge SC-07 (core electoral) et SC-08 (Kemeny / Ranked Pairs / Dodg
 
 **References.** Lang, J. & Xia, L. (2016). *Voting in Combinatorial Domains*. In *Handbook of Computational Social Choice* (Brandt, Conitzer, Endriss, Lang & Procaccia ed.), ch. 9, pp. 197-252. Cambridge University Press. Ancrage du carnet : p. 207-210 pour Chamberlin-Courant, Monroe, PLNE et NP-completude. ISBN 978-1-107-06043-2 ; Elkind, E., Faliszewski, P., Skowron, P. & Slinko, A. (2017). *Properties of Multiwinner Voting Rules*. Social Choice and Welfare 48(3):599-632 (article, pas un chapitre du Handbook -- le Handbook le cite sous ""Elkind et al. 2014a"") ; Monroe, B.L. (1995). *Fully Proportional Representation*. American Political Science Review 89(4):925-940 ; Chamberlin, J. & Courant, P. (1983). *Representative Deliberations* ; Brams, S. & Potthoff, R. (1998). *Utilitarian Fairness in Committee Selection* (resolution PLNE de Chamberlin-Courant) ; Procaccia, A., Rosenschein, J. & Zohar, A. (2008). *On the complexity of achieving proportional representation* (Social Choice and Welfare, NP-completude) ; Lu, T. & Boutilier, C. (2011a). *Budgeted Social Choice* (NP-completude, cadre budgeted). Notebooks voisins : 01-Arrow, ChoixSocial-03-Voting-Methods-Python, 04-SAT-Z3, ChoixSocial-07-Committees-Core-Python, ChoixSocial-08-Kemeny-RankedPairs-Dodgson-Python.
 ",,,,,,,,4bd29b0dc3e2740b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-10-Manipulation-Strategique-MultiWinner-CSharp.ipynb,sc10cs-intro,markdown,fr,5498dbf2410830b8,"# 10 — Manipulation stratégique et règles à comité (C#)
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-10-Manipulation-Strategique-MultiWinner-CSharp.ipynb,sc10cs-intro,markdown,fr,10ded856f05e09cf,"# 10 — Manipulation stratégique et règles à comité (C#)
 
 **Navigation** : [<< ChoixSocial-09 (série Python)](ChoixSocial-09-Committees-STV-Monroe-ChamberlinCourant-Python.ipynb) · [<< ChoixSocial-04 (jumeau C# précédent)](ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb) | [Twin Python](ChoixSocial-10-Manipulation-Strategique-MultiWinner-Python.ipynb) · [>> ChoixSocial-11 (suivant)](ChoixSocial-11-Vote-Par-Approbation-CSharp.ipynb) | [Index](README.md)
 
@@ -195938,7 +195954,7 @@ MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-10-Manipulation-Strategiqu
 
 ## Prérequis et conventions
 
-- Kernel `.net-csharp` (.NET 9) ; Z3 est chargé par le package NuGet `Microsoft.Z3`.
+- Kernel `.net-csharp` (.NET 9) ; Z3 est chargé par le package NuGet `Microsoft.Z3` ; hors Windows et macOS Intel, sa bibliothèque native est trouvée par [`Z3NativeLoader.cs`](../../SymbolicAI/SolveursSMT/Z3/Z3NativeLoader.cs).
 - Un bulletin est un ordre strict complet ; un comité est un ensemble trié.
 - À égalité, les candidats puis les comités sont départagés par ordre ordinal croissant. L'utilité est `m - rang` du meilleur membre du comité, avec rang commençant à 1.
 - Le STV utilise le quota de Droop, transfère les surplus et complète par les survivants classés par voix décroissantes puis ordre ordinal.
@@ -195952,8 +195968,9 @@ MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-10-Manipulation-Strategiqu
 | 5–7 | Énumérations exhaustives |
 | 8 | Recherche symbolique Z3 et comparaison brute |
 | 9 | Exercices |
-| 10 | Conclusion |",,,,,,,,5498dbf2410830b8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-10-Manipulation-Strategique-MultiWinner-CSharp.ipynb,sc10cs-code1,code,fr,78401c7f86cbb1e2,"#r ""nuget: Microsoft.Z3, 4.12.2""
+| 10 | Conclusion |",,,,,,,,10ded856f05e09cf,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-10-Manipulation-Strategique-MultiWinner-CSharp.ipynb,sc10cs-code1,code,fr,314e9115035bce3e,"#r ""nuget: Microsoft.Z3, 4.12.2""
+#load ""../../SymbolicAI/SolveursSMT/Z3/Z3NativeLoader.cs""
 
 using System;
 using System.Collections.Generic;
@@ -195961,11 +195978,14 @@ using System.Globalization;
 using System.Linq;
 using Microsoft.Z3;
 
+// Bibliothèque native de Z3 hors Windows et macOS Intel (voir Z3NativeLoader.cs).
+Z3NativeLoader.Register(typeof(Context).Assembly);
+
 // Fix the numeric culture so tie-sensitive examples and printed results are reproducible.
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
-Console.WriteLine(""Configuration OK : manipulation stratégique à comité — C# .NET 9"");",,,,,,,,78401c7f86cbb1e2,,,,,,,,,,,,,,,
+Console.WriteLine(""Configuration OK : manipulation stratégique à comité — C# .NET 9"");",,,,,,,,314e9115035bce3e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-10-Manipulation-Strategique-MultiWinner-CSharp.ipynb,sc10cs-setup-read,markdown,fr,ec3bba92c64e3ba1,"### Lecture du résultat
 
 La ligne `Configuration OK` ne s’affiche qu’après le chargement du paquet NuGet du solveur et la fixation de la culture invariante : l’environnement est prêt, et les impressions qui suivent ne dépendent pas des réglages régionaux de la machine. Aucun scrutin n’est encore produit à ce stade ; les cinq règles sont implémentées dans la cellule de code de la section 1.",,,,,,,,ec3bba92c64e3ba1,,,,,,,,,,,,,,,

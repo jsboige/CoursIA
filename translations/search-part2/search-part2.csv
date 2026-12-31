@@ -195,7 +195,7 @@ public class CSP {
 }
 
 Console.WriteLine(""Classe CSP C# définie."");",,,,,,,,43ea809cea39381d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-CSharp.ipynb,c59de729,markdown,fr,c93cda3bea766165,"***
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-CSharp.ipynb,c59de729,markdown,fr,27f76eefff7cd778,"***
 
 ## 3. Exemple : coloration de carte de l'Australie (~8 min)
 
@@ -211,9 +211,9 @@ Le problème classique de coloration de carte consiste à colorier les régions 
 
 Sans contraintes, $3^7 = 2187$ combinaisons sont envisageables. Les contraintes eliminent la majorite.
 
-Le deck du cours présente un second exemple juste après celui-ci : le **cryptarithme** `TWO + TWO = FOUR`, où les variables sont des chiffres et les contraintes des égalités arithmétiques. La sémantique du cryptarithme est déjà portée par le dépôt : le carnet [Z3-10-Cryptarithmetic-CSharp](../../SymbolicAI/SMT/Z3-API/Z3-10-Cryptarithmetic-CSharp.ipynb) résout par Z3 l'addition `SEND + MORE = MONEY` — celle que l'exercice 3 de ce carnet demande de modéliser — et pose la preuve d'unicité en exercice ; son jumeau Python pose en outre `TWO + TWO = FOUR` en exercice à compléter. Ce carnet n'en rejoue pas la résolution : il montre la modélisation CSP et renvoie aux carnets qui la portent.
-",,,,,,,,c93cda3bea766165,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-CSharp.ipynb,eb8596f9,code,fr,e25597ffe960174f,"// Coloration de l'Australie : variables, domaines, voisins, contrainte binaire
+Le deck du cours présente un second exemple juste après celui-ci : le **cryptarithme** `TWO + TWO = FOUR`, où les variables sont des chiffres et les contraintes des égalités arithmétiques. La sémantique du cryptarithme est déjà portée par le dépôt : le carnet [Z3-10-Cryptarithmetic-CSharp](../../SymbolicAI/SolveursSMT/Z3/Z3-10-Cryptarithmetic-CSharp.ipynb) résout par Z3 l'addition `SEND + MORE = MONEY` — celle que l'exercice 3 de ce carnet demande de modéliser — et pose la preuve d'unicité en exercice ; son jumeau Python pose en outre `TWO + TWO = FOUR` en exercice à compléter. Ce carnet n'en rejoue pas la résolution : il montre la modélisation CSP et renvoie aux carnets qui la portent.
+",,,,,,,,27f76eefff7cd778,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-CSharp.ipynb,eb8596f9,code,fr,013391fcd1843915,"// Coloration de l'Australie : variables, domaines, voisins, contrainte binaire
 var australiaVars = new List<string> { ""WA"", ""NT"", ""SA"", ""Q"", ""NSW"", ""V"", ""T"" };
 
 var australiaDomains = new Dictionary<string, List<object>>();
@@ -228,6 +228,13 @@ var australiaNeighbors = new Dictionary<string, List<string>> {
     { ""V"",   new List<string> { ""SA"", ""NSW"" } },
     { ""T"",   new List<string>() }  // Tasmanie isolee
 };
+
+// Representation canonique du graphe de contraintes (#30890) : les degres
+// sont derives UNE fois de la seule liste d'adjacences ci-dessus. Le
+// tableau imprime en fin de cellule est la source unique : la vue ASCII
+// de la cellule 11 lit `australiaDegrees` au lieu de recrire les degres
+// en dur.
+var australiaDegrees = australiaVars.ToDictionary(v => v, v => australiaNeighbors[v].Count);
 
 Func<string, object, string, object, bool> differentColors =
     (v1, val1, v2, val2) => !val1.Equals(val2);
@@ -244,8 +251,21 @@ Console.WriteLine();
 Console.WriteLine(""Adjacences :"");
 foreach (var v in australiaVars) {
     Console.WriteLine($""  {v,3} -> [{string.Join("", "", australiaNeighbors[v])}]"");
-}",,,,,,,,e25597ffe960174f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-CSharp.ipynb,1484605f,code,fr,f86454d05c936657,"// Visualisation du graphe de contraintes, sans matplotlib (convention des carnets C#)
+}
+
+// Tableau des degres (representation canonique, #30890) : meme rendu que
+// `ConstraintGraph.degree_table()` cote Python -- trie par degre
+// decroissant, puis par nom.
+Console.WriteLine();
+Console.WriteLine(""Tableau des degres (source unique, cite par la vue ASCII de la cellule 11) :"");
+Console.WriteLine(""Variable | Degre | Voisins"");
+Console.WriteLine(""|----------|-------|---------|"");
+foreach (var v in australiaVars
+    .OrderByDescending(x => australiaDegrees[x])
+    .ThenBy(x => x)) {
+    Console.WriteLine($""| {v,-8} | {australiaDegrees[v],5} | {string.Join("", "", australiaNeighbors[v])}"");
+}",,,,,,,,013391fcd1843915,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-CSharp.ipynb,1484605f,code,fr,5b3a2f5c697a07c3,"// Visualisation du graphe de contraintes, sans matplotlib (convention des carnets C#)
 // Deux vues complementaires, toutes deux lues sur `australiaNeighbors` :
 //   1. une carte en texte, nord en haut et ouest a gauche ;
 //   2. la matrice d'adjacence symetrique, qui ne peut pas mentir sur les aretes.
@@ -256,19 +276,21 @@ MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-CSharp.ipynb,1484605f,cod
 // pour une seule figure), ce que le ratchet Output-flood refuse.
 // Chaque noeud porte son propre degre sur sa ligne : deux noeuds voisins sur la
 // meme ligne textuelle (WA a l'ouest, Q au nord-est) ne partagent pas d'etiquette.
+// Les degres ci-dessus sont lus dans `australiaDegrees` (cellule 9, source
+// unique), jamais reecrits en dur.
 var vue = new System.Text.StringBuilder();
 vue.AppendLine(""Graphe de contraintes - Australie (vue texte)"");
 vue.AppendLine(""============================================="");
 vue.AppendLine();
 vue.AppendLine(""Carte (nord en haut, ouest a gauche) :"");
 vue.AppendLine();
-vue.AppendLine(""                    NT  (deg 3 - Territoire du Nord)"");
-vue.AppendLine(""            WA  (deg 2)     Q  (deg 3 - Queensland)"");
-vue.AppendLine(""                    SA  (deg 5 - hub, noeud le plus contraint)"");
-vue.AppendLine(""                        NSW  (deg 3)"");
-vue.AppendLine(""                        V  (deg 2 - Victoria, au sud de NSW)"");
+vue.AppendLine($""                    NT  (deg {australiaDegrees[""NT""]} - Territoire du Nord)"");
+vue.AppendLine($""            WA  (deg {australiaDegrees[""WA""]})     Q  (deg {australiaDegrees[""Q""]} - Queensland)"");
+vue.AppendLine($""                    SA  (deg {australiaDegrees[""SA""]} - hub, noeud le plus contraint)"");
+vue.AppendLine($""                        NSW  (deg {australiaDegrees[""NSW""]})"");
+vue.AppendLine($""                        V  (deg {australiaDegrees[""V""]} - Victoria, au sud de NSW)"");
 vue.AppendLine();
-vue.AppendLine(""            T  (deg 0 - Tasmanie, ile sans aucune arete)"");
+vue.AppendLine($""            T  (deg {australiaDegrees[""T""]} - Tasmanie, ile sans aucune arete)"");
 vue.AppendLine();
 
 // Matrice d'adjacence : 1 = contrainte ""couleurs differentes""
@@ -298,7 +320,7 @@ vue.AppendLine($""Aretes : {edgeCount / 2} paires de contraintes binaires (regio
 vue.AppendLine(asymetries == 0
     ? ""Symetrie : OK (chaque adjacence est declaree des deux cotes)""
     : $""Symetrie : {asymetries} adjacence(s) declaree(s) d un seul cote"");
-Console.Write(vue.ToString());",,,,,,,,f86454d05c936657,,,,,,,,,,,,,,,
+Console.Write(vue.ToString());",,,,,,,,5b3a2f5c697a07c3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-CSharp.ipynb,72e0ef68,markdown,fr,46a37e6766d3adb7,"**Interprétation** : le graphe de contraintes de l'Australie a 7 noeuds et 9 arêtes. SA (Australie-Méridionale) est le noeud le plus contraint (5 voisins) -- c est lui qui elimine le plus de combinaisons. T (Tasmanie) est isolee : n importe quelle couleur lui convient.
 
 **Points clés** :
@@ -1093,7 +1115,7 @@ MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb,6bbfc428,cod
         return constraints
 
 print(""Classe CSP definie."")",,,,,,,,b01916a365b63d30,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb,2cc4242f,markdown,fr,a11f1856fb7b50e7,"***
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb,2cc4242f,markdown,fr,9c1cebb658def0f2,"***
 
 ## 3. Exemple : coloration de carte de l'Australie (~8 min)
 
@@ -1109,8 +1131,8 @@ Le problème classique de coloration de carte consiste à colorier les régions 
 
 Combien de combinaisons possibles (sans contraintes) ? $3^7 = 2187$. Les contraintes vont éliminer la grande majorité de ces combinaisons.
 
-Le deck du cours présente un second exemple juste après celui-ci : le **cryptarithme** `TWO + TWO = FOUR`, où les variables sont des chiffres et les contraintes des égalités arithmétiques. Le carnet [Z3-10-Cryptarithmetic-Python](../../SymbolicAI/SMT/Z3-API/Z3-10-Cryptarithmetic-Python.ipynb) porte déjà cette sémantique : il pose `TWO + TWO = FOUR` en exercice à compléter, et résout par Z3 l'addition `SEND + MORE = MONEY` — celle que l'exercice 3 de ce carnet demande de modéliser — dont il prouve l'unicité. Ce carnet n'en rejoue pas la résolution : il montre la modélisation CSP et renvoie au carnet qui la porte.
-",,,,,,,,a11f1856fb7b50e7,,,,,,,,,,,,,,,
+Le deck du cours présente un second exemple juste après celui-ci : le **cryptarithme** `TWO + TWO = FOUR`, où les variables sont des chiffres et les contraintes des égalités arithmétiques. Le carnet [Z3-10-Cryptarithmetic-Python](../../SymbolicAI/SolveursSMT/Z3/Z3-10-Cryptarithmetic-Python.ipynb) porte déjà cette sémantique : il pose `TWO + TWO = FOUR` en exercice à compléter, et résout par Z3 l'addition `SEND + MORE = MONEY` — celle que l'exercice 3 de ce carnet demande de modéliser — dont il prouve l'unicité. Ce carnet n'en rejoue pas la résolution : il montre la modélisation CSP et renvoie au carnet qui la porte.
+",,,,,,,,9c1cebb658def0f2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb,b076149b,code,fr,59eb6da0375a4813,"# Definition du probleme de coloration de l'Australie
 australia_vars = ['WA', 'NT', 'SA', 'Q', 'NSW', 'V', 'T']
 
@@ -24115,7 +24137,7 @@ fn australia_csp() -> Csp<String, String> {
     Csp::new(variables, domains, neighbors, different_colours)
 }
 ",,,,,,,,a9c00598e3fb6f42,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb,cell-006,markdown,fr,53028be463eb49d8,"***
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb,cell-006,markdown,fr,c5376c271baa25e5,"***
 
 ## 3. Exemple : coloration de carte de l'Australie (~8 min)
 
@@ -24131,7 +24153,7 @@ Le problème classique de coloration de carte consiste à colorier les régions 
 
 Combien de combinaisons possibles (sans contraintes) ? $3^7 = 2187$. Les contraintes vont éliminer la grande majorité de ces combinaisons.
 
-Le deck du cours présente un second exemple juste après celui-ci : le **cryptarithme** `TWO + TWO = FOUR`, où les variables sont des chiffres et les contraintes des égalités arithmétiques. La sémantique du cryptarithme est déjà portée par le dépôt : le carnet [Z3-10-Cryptarithmetic-Python](../../SymbolicAI/SMT/Z3-API/Z3-10-Cryptarithmetic-Python.ipynb) pose `TWO + TWO = FOUR` en exercice à compléter, et résout par Z3 l'addition `SEND + MORE = MONEY` — celle que l'exercice 3 de ce carnet demande de modéliser — dont il prouve l'unicité. Le dépôt ne porte pas encore de jumeau Rust de ce carnet : le renvoi pointe donc vers la version Python qui porte la sémantique. Ce carnet n'en rejoue pas la résolution : il montre la modélisation CSP et renvoie au carnet qui la porte.",,,,,,,,53028be463eb49d8,,,,,,,,,,,,,,,
+Le deck du cours présente un second exemple juste après celui-ci : le **cryptarithme** `TWO + TWO = FOUR`, où les variables sont des chiffres et les contraintes des égalités arithmétiques. La sémantique du cryptarithme est déjà portée par le dépôt : le carnet [Z3-10-Cryptarithmetic-Python](../../SymbolicAI/SolveursSMT/Z3/Z3-10-Cryptarithmetic-Python.ipynb) pose `TWO + TWO = FOUR` en exercice à compléter, et résout par Z3 l'addition `SEND + MORE = MONEY` — celle que l'exercice 3 de ce carnet demande de modéliser — dont il prouve l'unicité. Le dépôt ne porte pas encore de jumeau Rust de ce carnet : le renvoi pointe donc vers la version Python qui porte la sémantique. Ce carnet n'en rejoue pas la résolution : il montre la modélisation CSP et renvoie au carnet qui la porte.",,,,,,,,c5376c271baa25e5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb,cell-007,code,fr,3ff92550412b4151,"// Definition du probleme de coloration de l'Australie (CSP binaire).
 // La construction est la fonction canonique australia_csp() de la
 // cellule 5, fondee sur le Csp generique : aucun type, litteral ni
@@ -45455,7 +45477,7 @@ Console.WriteLine(""Paquet Microsoft.Z3 4.12.2 restauré."");",,,,,,,,f240f34f3b
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-CSharp.ipynb,32cb1668,markdown,fr,a09a57cb65a73055,"Le paquet .NET est restauré. La cellule suivante enregistre le chargeur de la bibliothèque native décrit en tête du carnet, avant le premier appel à Z3 ; sous Windows x64 et macOS Intel, elle laisse le paquet NuGet fournir la sienne.
 
 Cette ligne nomme la version du moteur **natif** effectivement lié, pas seulement celle du paquet managé. L'écart entre les deux se manifeste de façon asymétrique : l'API .NET compile et s'exécute, mais une constante ou un statut peut changer de sens. D'où l'amorce qui résout la bibliothèque native avant le premier appel solveur, plutôt que de laisser l'erreur surgir au milieu du modèle. L'architecture et la description du système disent quel chargeur a été retenu : le paquet NuGet sous Windows x64 et macOS Intel, le chargeur partagé de la série Z3-API partout ailleurs.",,,,,,,,a09a57cb65a73055,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-CSharp.ipynb,d4c44109,code,fr,d699706717e55856,"#load ""../../SymbolicAI/SMT/Z3-API/Z3NativeLoader.cs""
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-CSharp.ipynb,d4c44109,code,fr,ef6257b2ec17fb2f,"#load ""../../SymbolicAI/SolveursSMT/Z3/Z3NativeLoader.cs""
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -45469,7 +45491,7 @@ using Microsoft.Z3;
 Z3NativeLoader.Register(typeof(Context).Assembly);
 // Culture invariante pour toutes les cellules : les durees s'ecrivent avec un point decimal quelle que soit la locale de la machine.
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
-Console.WriteLine($""Moteur natif : {Microsoft.Z3.Version.FullVersion}; plateforme : {RuntimeInformation.OSDescription}; architecture : {RuntimeInformation.ProcessArchitecture}"");",,,,,,,,d699706717e55856,,,,,,,,,,,,,,,
+Console.WriteLine($""Moteur natif : {Microsoft.Z3.Version.FullVersion}; plateforme : {RuntimeInformation.OSDescription}; architecture : {RuntimeInformation.ProcessArchitecture}"");",,,,,,,,ef6257b2ec17fb2f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-CSharp.ipynb,2903d1cd,markdown,fr,9aea06f29a7fe151,"La bibliothèque native de Z3 est chargée : le moteur répond depuis C# et rapporte sa version avec la plateforme hôte. Tout appel solveur ultérieur passera donc par ce moteur natif.
 
 La sortie est un témoin d'environnement, pas un résultat de problème. Elle confirme que le moteur est joignable depuis C#, qu'il répond depuis sa bibliothèque native, et qu'il rapporte la version attendue `4.12.2.0`. Le nom du système affiché est le numéro de noyau rapporté par le runtime, qui ne coïncide pas toujours avec le nom commercial de l'édition ; il ne change rien au raisonnement, il localise seulement l'exécution. Un échec ici invaliderait tout ce qui suit : c'est pourquoi il se vérifie avant la construction de la moindre instance.",,,,,,,,9aea06f29a7fe151,,,,,,,,,,,,,,,
@@ -45523,11 +45545,11 @@ MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-CSharp.ipynb,1fc4be53,
 var chronoBrut = Stopwatch.StartNew();
 var brut = Oracle(petite); chronoBrut.Stop();
 Console.WriteLine($""Oracle : {brut.Length} capteurs [{string.Join("", "", brut)}], couverture {petite.Valide(brut)}, temps {chronoBrut.Elapsed.TotalMilliseconds:F3} ms."");",,,,,,,,3b05ecbd3b8c0ee4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-CSharp.ipynb,2f495776,markdown,fr,bdc0226bccb93b8e,"L'oracle a contrôlé géométriquement la couverture et parcouru les tailles dans l'ordre : la première taille trouvée est minimale. La durée affichée dépend de la machine et ne doit pas être extrapolée à la grande grille.
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-CSharp.ipynb,2f495776,markdown,fr,887abc2442878452,"L'oracle a contrôlé géométriquement la couverture et parcouru les tailles dans l'ordre : la première taille trouvée est minimale. La durée affichée dépend de la machine et ne doit pas être extrapolée à la grande grille.
 
 Deux placements, un même cardinal : l'oracle rend `[1, 7]`, `Optimize` rend `[1, 10]`. Relus sur trois colonnes, `1` est la case $(0,1)$, `7` la case $(2,1)$ et `10` la case $(3,1)$ ; les deux paires couvrent la grille, mais pas de la même façon — dans la première le second capteur est plus central, dans la seconde il est en bord. C'est l'illustration concrète d'une règle qui reviendra : **l'accord porte sur la cardinalité, pas sur les indices**. Une comparaison exigeant l'égalité des ensembles déclarerait à tort une divergence.
 
-Les deux durées ne mesurent pas la même chose — 3,413 ms pour une énumération précoce sur 12 cases, 4174,144 ms pour l'optimisation et sa réfutation sur 60 cases — et l'espace, lui, est $2^{48}$ fois plus grand.",,,,,,,,bdc0226bccb93b8e,,,,,,,,,,,,,,,
+Les deux durées ne mesurent pas la même chose — quelques millisecondes pour une énumération précoce sur 12 cases, quelques secondes pour l'optimisation et sa réfutation sur 60 cases — et l'espace, lui, est $2^{48}$ fois plus grand.",,,,,,,,887abc2442878452,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-CSharp.ipynb,cec3876a,markdown,fr,6caaf618f35de8ef,"### Exercice 1 — Budget de capteurs
 
 Sur la grande grille construite plus bas, imposez $\sum x_i \le K$ avec un `Solver` et cherchez le plus petit budget admissible. Comparez-le à l'optimum Z3. Le squelette retourne une valeur absente tant que l'exercice n'est pas complété.
@@ -45641,13 +45663,13 @@ MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-CSharp.ipynb,fa2a6f7e,
     return null;
 }
 Console.WriteLine(ProuverBorne(petite, zpetit.Optimum)?.ToString() ?? ""Exercice 3 à compléter : aucune preuve produite."");",,,,,,,,90339500dd9b2fa4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-CSharp.ipynb,9cdff6c9,markdown,fr,f5f23ae21420d5a6,"## Conclusion et références
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-CSharp.ipynb,9cdff6c9,markdown,fr,13602ac5bf10db79,"## Conclusion et références
 
 Ce que ce carnet transmet n'est pas une recette de performance, c'est une forme de modèle. Les variables disent ce qu'on choisit, les contraintes disent ce qui doit être vrai, l'objectif dit ce qu'on minimise — et la question « en existe-t-il une plus petite ? » se pose comme un problème séparé, avec son propre statut. Cette séparation survit au changement de langage et de moteur, parce que les contraintes de couverture ne dépendent ni de l'un ni de l'autre. Le modèle déclaratif relie CP, SAT et SMT de la même manière.
 
 Trois limites s'attachent aux nombres affichés dans ce carnet, et elles se lisent avec eux.
 
-**Les durées** — 3.413 ms pour l'oracle exhaustif sur 4×3, 4174.144 ms pour l'optimisation et sa preuve sur 10×6 — sont celles d'une machine, d'une exécution et d'une version du moteur. Elles situent un ordre de grandeur et ne promettent rien sur une autre instance ni sur un autre poste.
+**Les durées** — quelques millisecondes pour l'oracle exhaustif sur 4×3, quelques secondes pour l'optimisation et sa preuve sur 10×6 — sont celles d'une machine, d'une exécution et d'une version du moteur. Elles situent un ordre de grandeur et ne promettent rien sur une autre instance ni sur un autre poste.
 
 **L'accord entre l'oracle et `Optimize`** porte sur la cardinalité, 2 dans les deux cas, et non sur les indices : l'oracle retient `[1, 7]`, l'optimiseur `[1, 10]`, et les deux placements sont optimaux. Confondre les deux mesures ferait conclure à tort à un désaccord.
 
@@ -45655,7 +45677,7 @@ Trois limites s'attachent aux nombres affichés dans ce carnet, et elles se lise
 
 - de Moura et Bjørner (2008), « Z3: An Efficient SMT Solver », TACAS, LNCS 4956, 357–371.
 - Garey et Johnson (1979), *Computers and Intractability*, W. H. Freeman.
-- Bardin, Bjørner et Cadar (2019), « Bringing CP, SAT and SMT together », [Dagstuhl Reports 9(2):27](https://doi.org/10.4230/DagRep.9.2.27).",,,,,,,,f5f23ae21420d5a6,,,,,,,,,,,,,,,
+- Bardin, Bjørner et Cadar (2019), « Bringing CP, SAT and SMT together », [Dagstuhl Reports 9(2):27](https://doi.org/10.4230/DagRep.9.2.27).",,,,,,,,13602ac5bf10db79,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Python.ipynb,6b41f4a8,markdown,fr,e15cd7228a48b7d1,"# CSP-10-Optimisation-Z3-Python : Couverture Minimale avec le Solveur SMT Z3
 
 **Navigation** : [<< CSP-09-Distributed-Python](CSP-09-Distributed-Python.ipynb) | [Index CSP](README.md) | [Partie 3 : Cas pratiques >>](../Part3-Cas-pratiques/README.md) | [jumeau Rust](CSP-10-Optimisation-Z3-Rust.ipynb)
