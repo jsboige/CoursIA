@@ -61,6 +61,12 @@ premier rang manquant sur le disque : un fichier retire decale tous les suivants
 l'organe prefere ne rien dire plutot que deplacer une image sur une mauvaise diapositive.
 Le deck est dit ``certifie`` quand il porte exactement les ``total_images`` rangs annonces.
 
+**Un rang peut etre retire de facon declaree (#36164).** ``image_provenance_retirements.tsv``
+porte une ligne par rang ``img_NNN`` remplace par du texte, dont le retrait du disque est
+voulu (date, issue, motif) : l'organe le compte parmi les ``retirees_declarees``, il ne
+decale pas le cumul des rangs suivants et ne fait pas de ``rang_manquant``. Un retrait non
+declare reste un rang manquant : la page distingue les deux comptes.
+
 **Un ``img_*`` n'est pas forcement un media du PPTX.** Une image remplacee depuis la
 baseline garde son nom : ``S3-acculturation/images/img_101.png`` est generee par le
 ``gen_img_101.py`` voisin (#12278). La regle lit donc le generateur voisin avant le nom.
@@ -94,6 +100,10 @@ from urllib.parse import unquote
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DECLARATIONS = "slides/_tools/image_provenance_declarations.tsv"
+# Retraits declares (#36164) : un rang remplace par du texte, dont le retrait du
+# disque est voulu. Lu a cote des declarations (meme dossier) ; absent = aucun.
+RETIREMENTS_NOM = "image_provenance_retirements.tsv"
+RETIREMENT_COLUMNS = ["deck", "image", "date", "issue", "motif"]
 PAGE_MD = "docs/reference/slides-image-provenance.md"
 PAGE_TSV = "docs/reference/slides-image-provenance.tsv"
 BASELINE_COMMIT = "29531827cf9"
@@ -168,6 +178,15 @@ class Declaration:
     preuve: str
 
 
+@dataclass(frozen=True)
+class Retrait:
+    """Un rang `img_NNN` retire du disque de facon declaree (#36164)."""
+
+    date: str
+    issue: str
+    motif: str
+
+
 @dataclass
 class Ligne:
     """Une image referencee, avec tout ce que l'arbre etablit sur elle."""
@@ -193,10 +212,11 @@ class IndexPptx:
     presents: int
     diapositive_du_rang: dict[int, int]
     rang_manquant: int | None
+    retirees: int = 0  # rangs declares retires (#36164), comptes dans 1..total
 
     @property
     def certifie(self) -> bool:
-        return self.rang_manquant is None and self.presents == self.total
+        return self.rang_manquant is None and self.presents + self.retirees == self.total
 
 
 @dataclass(frozen=True)
@@ -307,8 +327,12 @@ def resoudre(src: str, deck: Path, racine: Path) -> Path | None | str:
     return None
 
 
-def index_pptx(deck: Path, dossier_images: Path) -> IndexPptx | None:
-    """Rang d'un ``img_NNN`` vers la diapositive du PPTX, jusqu'au premier rang manquant."""
+def index_pptx(deck: Path, dossier_images: Path, retires: frozenset[int] = frozenset()) -> IndexPptx | None:
+    """Rang d'un ``img_NNN`` vers la diapositive du PPTX, jusqu'au premier rang manquant.
+
+    Un rang declare retire (#36164) compte comme vu pour le cumul : le retrait
+    est indexe, il ne decale pas les rangs suivants ni ne fait de ``rang_manquant``.
+    """
     inventaire = deck / "extracted" / "inventory.json"
     if not inventaire.is_file():
         return None
@@ -335,10 +359,11 @@ def index_pptx(deck: Path, dossier_images: Path) -> IndexPptx | None:
 
     diapositive_du_rang: dict[int, int] = {}
     r = 1
-    while r <= rang and r in presents:
+    while r <= rang and (r in presents or r in retires):
         diapositive_du_rang[r] = rang_par_diapositive[r]
         r += 1
-    return IndexPptx(rang, len(presents), diapositive_du_rang, r if r <= rang else None)
+    retirees = len({x for x in retires if 1 <= x <= rang})
+    return IndexPptx(rang, len(presents), diapositive_du_rang, r if r <= rang else None, retirees)
 
 
 def _mots_temoin(texte: str) -> list[str]:
@@ -476,6 +501,46 @@ def lire_declarations(chemin: Path, connues: set[tuple[str, str]]) -> dict[tuple
     return sorties
 
 
+def lire_retirements(
+    chemin: Path, racine: Path, connues: set[tuple[str, str]]
+) -> dict[tuple[str, str], Retrait]:
+    """Relit les retraits declares (#36164) : un rang `img_NNN` absent du disque,
+    non montre, et documente (date, issue, motif). Fichier absent = aucun retrait."""
+    if not chemin.is_file():
+        return {}
+    lignes = chemin.read_text(encoding="utf-8").splitlines()
+    if not lignes:
+        return {}
+    entete = lignes[0].split("\t")
+    if entete != RETIREMENT_COLUMNS:
+        raise ErreurDeclarations(f"entete attendue {RETIREMENT_COLUMNS}, lue {entete}")
+    sorties: dict[tuple[str, str], Retrait] = {}
+    for numero, ligne in enumerate(lignes[1:], 2):
+        if not ligne.strip() or ligne.lstrip().startswith("#"):
+            continue
+        champs = [c.strip() for c in ligne.split("\t")]
+        if len(champs) != len(RETIREMENT_COLUMNS):
+            raise ErreurDeclarations(f"ligne {numero} : {len(champs)} champs, {len(RETIREMENT_COLUMNS)} attendus")
+        deck, image, date, issue, motif = champs
+        cle = (deck, image)
+        if not NOM_MEDIA.match(Path(image).stem):
+            raise ErreurDeclarations(f"ligne {numero} : {deck}/{image} n'est pas un rang img_NNN")
+        if cle in connues:
+            raise ErreurDeclarations(f"ligne {numero} : {deck}/{image} est encore montre par un deck")
+        if (racine / deck / image).is_file():
+            raise ErreurDeclarations(f"ligne {numero} : {deck}/{image} est encore sur le disque")
+        if cle in sorties:
+            raise ErreurDeclarations(f"ligne {numero} : {deck}/{image} declare retire deux fois")
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+            raise ErreurDeclarations(f"ligne {numero} : date {date!r}, attendu AAAA-MM-JJ")
+        if not re.fullmatch(r"#\d+", issue):
+            raise ErreurDeclarations(f"ligne {numero} : issue {issue!r}, attendu #NNNN")
+        if not motif:
+            raise ErreurDeclarations(f"ligne {numero} : motif vide")
+        sorties[cle] = Retrait(date, issue, motif)
+    return sorties
+
+
 def _collecter(racine: Path) -> tuple[
     dict[tuple[str, str], Ligne], list[tuple[str, int, str]], list[tuple[str, int, str]]
 ]:
@@ -514,6 +579,16 @@ def recenser(racine: Path, declarations_chemin: Path) -> dict[str, Any]:
     racine = racine.resolve()
     lignes, non_resolues, distantes = _collecter(racine)
     declarations = lire_declarations(declarations_chemin, set(lignes))
+    # Retraits declares (#36164), lus a cote des declarations ; un rang retire
+    # compte pour le cumul de l'index PPTX, il ne fait pas de rang manquant.
+    retirements = lire_retirements(
+        declarations_chemin.parent / RETIREMENTS_NOM, racine, set(lignes)
+    )
+    retirements_par_deck: dict[str, set[int]] = defaultdict(set)
+    for deck, image in retirements:
+        nom = NOM_MEDIA.match(Path(image).stem)
+        if nom:
+            retirements_par_deck[deck].add(int(nom.group(1)))
 
     # Diapositive PPTX : un index par deck, lu sur le dossier d'images de la premiere ligne.
     indices: dict[str, IndexPptx | None] = {}
@@ -527,7 +602,11 @@ def recenser(racine: Path, declarations_chemin: Path) -> dict[str, Any]:
         if ligne.deck not in indices:
             parent = Path(ligne.image).parent
             dossiers_indexes[ligne.deck] = "" if parent == Path(".") else parent.as_posix()
-            indices[ligne.deck] = index_pptx(racine / ligne.deck, racine / ligne.deck / parent)
+            indices[ligne.deck] = index_pptx(
+                racine / ligne.deck,
+                racine / ligne.deck / parent,
+                frozenset(retirements_par_deck.get(ligne.deck, ())),
+            )
         index = indices[ligne.deck]
         rang = int(nom.group(1))
         if index is None:
@@ -600,6 +679,7 @@ def recenser(racine: Path, declarations_chemin: Path) -> dict[str, Any]:
             "pptx_presents": index.presents if index is not None else None,
             "pptx_non_montres": max(index.presents - len(montres), 0) if index is not None else None,
             "pptx_certifie": index.certifie if index is not None else None,
+            "retirees_declarees": index.retirees if index is not None else 0,
         }
 
     # Sources secondaires : les ``deck-*.md`` d'un deck multi-fichiers, inclus ou non par un ``src:``.
@@ -854,9 +934,10 @@ def page_markdown(census: dict[str, Any]) -> str:
     aj("")
     aj(
         "| Deck | Images référencées | Origine non établie | Origine déclarée, licence non établie "
-        "| Hors EPIC | Porteurs | PPTX | Médias PPTX non montrés | Sur disque, non référencées |"
+        "| Hors EPIC | Porteurs | PPTX | Médias PPTX non montrés | Sur disque, non référencées | "
+        "Retirées (déclarées) |"
     )
-    aj("|---|---|---|---|---|---|---|---|---|")
+    aj("|---|---|---|---|---|---|---|---|---|---|---|")
     for deck, d in par_deck.items():
         statuts = d["statuts"]
         porteurs = ", ".join(f"{k} {v}" for k, v in d["porteurs"].items()) or "—"
@@ -870,7 +951,7 @@ def page_markdown(census: dict[str, Any]) -> str:
         aj(
             f"| {deck} | {d['referencees']} | {statuts.get(STATUT_NON_ETABLIE, 0)} | "
             f"{statuts.get(STATUT_DECLAREE, 0)} | {statuts.get(STATUT_HORS, 0)} | {porteurs} | {pptx} | "
-            f"{non_montres} | {d['non_referencees']} |"
+            f"{non_montres} | {d['non_referencees']} | {d.get('retirees_declarees', 0)} |"
         )
     total_ref = sum(d["referencees"] for d in par_deck.values())
     total_non = sum(d["statuts"].get(STATUT_NON_ETABLIE, 0) for d in par_deck.values())

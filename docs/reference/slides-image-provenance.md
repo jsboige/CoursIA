@@ -99,21 +99,21 @@ grande majorité, et c'est la mesure, pas un oubli.
 
 ## Résultat — un deck, une ligne
 
-| Deck | Images référencées | Origine non établie | Origine déclarée, licence non établie | Hors EPIC | Porteurs | PPTX | Médias PPTX non montrés | Sur disque, non référencées |
-|---|---|---|---|---|---|---|---|---|
-| 01-introduction | 38 | 38 | 0 | 0 | PPTX-media 34, PPTX-rendu 4 | partiel (38/40) | 4 | 43 |
-| 02-resolution-problemes | 52 | 48 | 0 | 4 | PPTX-media 46, genere 4, nomme 2 | partiel (55/56) | 9 | 106 |
-| 03-logique | 40 | 0 | 33 | 7 | PPTX-media 38, nomme 2 | partiel (39/45) | 1 | 67 |
-| 04-probabilites | 64 | 57 | 0 | 7 | PPTX-media 57, genere 7 | partiel (64/110) | 7 | 105 |
-| 05-theorie-des-jeux | 47 | 46 | 0 | 1 | PPTX-media 47 | certifié | 7 | 36 |
-| 06-apprentissage | 92 | 89 | 2 | 1 | PPTX-media 91, nomme 1 | certifié | 49 | 177 |
-| 07-elargissements | 8 | 2 | 6 | 0 | PPTX-media 2, nomme 6 | — | — | 37 |
-| 08-ia-generative | 33 | 33 | 0 | 0 | PPTX-media 33 | partiel (33/36) | 0 | 20 |
-| 09-traitement-automatique-langues | 0 | 0 | 0 | 0 | — | — | — | 6 |
-| S1-argumentation | 20 | 19 | 0 | 1 | PPTX-media 9, nomme 11 | certifié | 0 | 30 |
-| S2-ia-exploratoire-symbolique | 54 | 54 | 0 | 0 | PPTX-media 54 | certifié | 0 | 54 |
-| S3-acculturation | 125 | 118 | 3 | 4 | PPTX-media 120, genere 1, nomme 4 | partiel (123/135) | 3 | 66 |
-| S4-trading-algorithmique | 0 | 0 | 0 | 0 | — | — | — | 243 |
+| Deck | Images référencées | Origine non établie | Origine déclarée, licence non établie | Hors EPIC | Porteurs | PPTX | Médias PPTX non montrés | Sur disque, non référencées | Retirées (déclarées) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 01-introduction | 38 | 38 | 0 | 0 | PPTX-media 34, PPTX-rendu 4 | partiel (38/40) | 4 | 43 | 0 |
+| 02-resolution-problemes | 52 | 48 | 0 | 4 | PPTX-media 46, genere 4, nomme 2 | partiel (55/56) | 9 | 106 | 0 |
+| 03-logique | 40 | 0 | 33 | 7 | PPTX-media 38, nomme 2 | partiel (39/45) | 1 | 67 | 0 |
+| 04-probabilites | 64 | 57 | 0 | 7 | PPTX-media 57, genere 7 | partiel (64/110) | 7 | 105 | 0 |
+| 05-theorie-des-jeux | 47 | 46 | 0 | 1 | PPTX-media 47 | certifié | 7 | 36 | 0 |
+| 06-apprentissage | 92 | 89 | 2 | 1 | PPTX-media 91, nomme 1 | certifié | 49 | 177 | 0 |
+| 07-elargissements | 8 | 2 | 6 | 0 | PPTX-media 2, nomme 6 | — | — | 37 | 0 |
+| 08-ia-generative | 33 | 33 | 0 | 0 | PPTX-media 33 | partiel (33/36) | 0 | 20 | 0 |
+| 09-traitement-automatique-langues | 0 | 0 | 0 | 0 | — | — | — | 6 | 0 |
+| S1-argumentation | 20 | 19 | 0 | 1 | PPTX-media 9, nomme 11 | certifié | 0 | 30 | 0 |
+| S2-ia-exploratoire-symbolique | 54 | 54 | 0 | 0 | PPTX-media 54 | certifié | 0 | 54 | 0 |
+| S3-acculturation | 125 | 118 | 3 | 4 | PPTX-media 120, genere 1, nomme 4 | partiel (123/135) | 3 | 66 | 0 |
+| S4-trading-algorithmique | 0 | 0 | 0 | 0 | — | — | — | 243 | 0 |
 
 **573 images référencées** : 504 d'origine non établie, 44 d'origine déclarée sans licence
 établie, hors EPIC. Les fichiers d'image qu'aucun `slides.md` ne montre sont hors du census,
