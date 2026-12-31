@@ -4,7 +4,7 @@
 
 ## Objectifs et matériel
 
-Vous allez distinguer le nombre d'étapes d'un chemin, son coût et le travail de recherche ; comparer BFS, A* et A* pondéré sur une même grille ; puis discuter une garantie. Il faut Python et le carnet [Search-03d — Weighted A*](./Search-03d-WeightedAstar-Python.ipynb). Les rappels se trouvent dans [Search-02 — recherche non informée](./Search-02-Uninformed-Python.ipynb) et [Search-03 — recherche informée](./Search-03-Informed-Python.ipynb).
+Vous allez distinguer le nombre d'étapes d'un chemin, son coût et le travail de recherche ; comparer BFS, A* et A* pondéré sur une même grille ; puis discuter une garantie. Il faut Python et le carnet [Search-03d — Weighted A*](InformedSearch/Search-03d-WeightedAstar-Python.ipynb). Les rappels se trouvent dans [Search-02 — recherche non informée](./Search-02-Uninformed-Python.ipynb) et [Search-03 — recherche informée](./Search-03-Informed-Python.ipynb).
 
 **Production attendue :** un tableau de mesures reproductibles, un chemin vérifié et une conclusion argumentée. Gardez cette fiche séparée du guide enseignant.
 

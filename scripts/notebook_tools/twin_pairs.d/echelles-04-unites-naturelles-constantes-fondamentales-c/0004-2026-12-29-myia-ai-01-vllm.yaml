@@ -1,0 +1,10 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 0c08486e477e53342efff15d7d1caf7cb945b74b
+csharp_sha: e8a0724abf06bc01eff14a0d6cafd530e1a92e8d
+content_python_sha: ee3cf4926a6df1bbe774dc160ac5b7a1bdcf92cd0da79ccdc3e0cb0d8c12aaa6
+content_csharp_sha: 77c9f863e4a22ff78d91b98c89765b15cabd03926d8c95d59c382d6851dfbefa
+reason: 'Fusion de main : le carnet Python y a gagne une cellule de prose et une lecture
+  recrite (#35435), le carnet C# ne change ici que le libelle de son lien vers le
+  jumeau Python ; aucune cellule de code ni sortie ne bouge des deux cotes.'
+audit_kind: manual

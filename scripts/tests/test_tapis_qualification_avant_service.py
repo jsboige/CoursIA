@@ -229,19 +229,23 @@ def test_une_fenetre_entierement_refusee_bascule_sur_le_repli(monkeypatch,
     assert rapport["qualification"]["repli"], "le motif du repli est dit"
 
 
-def test_le_budget_de_la_commande_borne_la_qualification(monkeypatch, tmp_path):
-    """I6 (#28114) : le budget est celui de la COMMANDE, pas celui de l'etage.
+def test_la_qualification_a_son_propre_enveloppe(monkeypatch, tmp_path):
+    """La qualification a sa PROPRE enveloppe (arbitrage du 30/12, #35798).
 
-    La reserve du coordinateur (25/11) : la qualification repartait d'une
-    horloge **neuve** (`debut + MUR_QUALIFICATION_S`, calculee apres la
-    lecture du pool), si bien qu'une selection de 25 s suivie de 40 s de
-    qualification depassait le contrat de 60 s de la commande entiere -- et le
-    repli n'avait plus de place.
+    I6 (#28114) partageait le budget de la COMMANDE entre la selection et la
+    qualification : une selection de 25 s suivie de 40 s de qualification
+    depassait le contrat de 60 s de la commande entiere -- et le repli
+    n'avait plus de place. La reserve du coordinateur (25/11) corrigeait le
+    symptome en PLIANT la qualification dans les 55 s du tirage : une
+    selection de 28 s laissait alors la qualification sans temps, et chaque
+    grain dont le fil n'avait pas ete lu etait refuse `ECHEANCE` -- lu comme
+    « issue indisponible » alors que rien n'avait ete mesure.
 
     Le test est au **point d'entree** (`tirage`), horloge controlee : la
-    selection consomme 28 s du budget de 30 s ; la qualification doit etre
-    **COUPEE** (fail-CLOSED : une decision non prise ne sert rien) et le repli
-    prendre le relais. Les **refus** et les candidats **non lus** restent
+    selection consomme 28 s du budget de 30 s ; la qualification part de SON
+    debut et dispose de `BUDGET_QUALIFICATION_S`, elle n'est donc PAS coupee.
+    La SELECTION reste bornee par le budget de la commande -- c'est elle qui
+    decide du partage. Les **refus** et les candidats **non lus** restent
     explicitement distingues.
     """
     import time as _time
@@ -273,6 +277,7 @@ def test_le_budget_de_la_commande_borne_la_qualification(monkeypatch, tmp_path):
     def faux_qualification(candidats, lane, maintenant, jours, prs, run,
                            echeance=None, **kw):
         vue["echeance_qualif"] = echeance
+        vue["debut_qualif"] = kw.get("debut")
         vue["candidats"] = list(candidats)
         arrete = horloge_fausse() > echeance
         vue["arrete"] = arrete
@@ -301,12 +306,16 @@ def test_le_budget_de_la_commande_borne_la_qualification(monkeypatch, tmp_path):
         "la selection ne repart pas sur une horloge neuve (60 s)"
     assert ecart >= budget_s - 1.0, \
         "l'echeance de la selection est celle du point d'entree"
-    assert vue["echeance_qualif"] == (vue["echeance_lecture"]
+    # La qualification a sa PROPRE enveloppe : elle part de son debut, et le
+    # temps du repli y reste reserve.
+    assert vue["echeance_qualif"] == (vue["debut_qualif"]
+                                      + tapis_leger_fenetre.MUR_QUALIFICATION_S
                                       - tapis_leger_fenetre.RESERVE_REPLI_S), \
-        "la qualification partage l'echeance, moins le temps du repli"
-    # La selection a consomme sa part : la qualification est COUPEE.
-    assert vue["arrete"] is True, "la qualification est coupee, pas attendue"
-    assert rapport["qualification"]["budget_epuise"] is True
+        "la qualification a son enveloppe propre, moins le temps du repli"
+    # La selection a consomme sa part : la qualification n'en est PAS coupee.
+    assert vue["arrete"] is False, \
+        "la qualification n'est pas coupee par la selection"
+    assert rapport["qualification"]["budget_epuise"] is False
     # Les REFUS et les candidats NON LUS restent distingues.
     refus = {e["numero"] for e in rapport["qualification"]["ecartees"]}
     non_qualifies = set(rapport["qualification"]["non_qualifies"])

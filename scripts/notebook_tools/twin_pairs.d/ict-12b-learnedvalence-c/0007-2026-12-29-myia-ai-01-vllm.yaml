@@ -1,0 +1,14 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 660498ab16df2876cac4f666c248b13de19aa6fa
+csharp_sha: 3698a86b869c5b06aec05c6eff4db251d431c44f
+content_python_sha: 363cd64eccd04ea4cf48591b59c2abf0bd62ddbfb989a71b0d03a8f91ea59c0d
+content_csharp_sha: ea68d8b49ff080004b249dd0d7e3d1fcd0746270314ccf7ca059255eb213cdc1
+rust_sha: 4644911c4cba75b6f10f86aed9b517e96404fba4
+content_rust_sha: 7414a6e089a2adb700cb198e4954aa6a08eaa29ff196c422d327682a25218e1a
+reason: 'Cellule de mise en place du carnet Rust corrigee : elle porte la regle et
+  les bancs de ict/learned_valence.py, elle ne charge pas ce module ; les bancs de
+  distinction acceptent une fermeture (exercice 3). Carnet reexecute en entier, toutes
+  les autres sorties identiques. Le carnet Python ne change que par son lien de navigation
+  ; le carnet C# ne change pas.'
+audit_kind: manual

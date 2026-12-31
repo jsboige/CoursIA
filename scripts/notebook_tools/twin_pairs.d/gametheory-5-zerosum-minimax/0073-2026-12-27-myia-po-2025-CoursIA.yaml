@@ -1,0 +1,12 @@
+date: '2026-12-27'
+by: myia-po-2025:CoursIA
+python_sha: b3caa0bb429719b3b1fdb99f0cd2c453ef8f4b1e
+csharp_sha: 13679ea7850d19b24115af6d6005ee416fa26b2a
+content_python_sha: 3ad39492b328f32f3a11233a5b10e622c9aac7502b3c64fbddfebbfd5eed244d
+content_csharp_sha: d49046f7fcfc6ab1f14154669a675de84b7cc960f5f73f45a701c3ab41baeab2
+rust_sha: 62f769856916eed55cdca931bf37a0c72e323bb9
+content_rust_sha: bccef0a4b18240877735259a0c2903bc192522c462e050d32951d0eea064d1e1
+reason: '#34209 : côtés Python et Rust modifiés (références publiques à la place du
+  chemin privé) ; le côté C# est modifié par la PR ouverte #35154 et sera traité après
+  son atterrissage. Sources markdown seules, code et sorties intacts.'
+audit_kind: manual

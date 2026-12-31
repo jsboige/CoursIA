@@ -1,0 +1,11 @@
+- name: "QCPipeline-18-M15-LSTM-RV-SC-Validation C#"
+  family: QuantConnect/ML-Training-Pipeline
+  python: MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-18-M15-LSTM-RV-SC-Validation-Python.ipynb
+  csharp: MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-18-M15-LSTM-RV-SC-Validation-CSharp.ipynb
+  parity_level: semantic
+  engines:
+      python: {engine: "m11g_fee_aware_kelly, NumPy, pandas et realized_variance", entry: "importe par le jumeau Python (cellules 3, 9) : m11g_fee_aware_kelly, numpy, pandas, realized_variance"}
+      csharp: {engine: "MathNet.Numerics et Microsoft.Data", entry: "paquets NuGet lus dans ses cellules : MathNet.Numerics 5.0.0, Microsoft.Data.Analysis 0.24.0 ; calcul ecrit dans le carnet, aucun appel a Python (8 cellule(s) de code)"}
+  implementation_independence: distinct-engines
+  known_differences:
+    - "Enregistrement de livraison (myia-po-2025:roo-extensions, harnais nb_coder stages 0-5) : portage C# de QCPipeline-18-M15-LSTM-RV-SC-Validation-Python.ipynb. Execution reelle sur kernel .net-csharp : 8 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957). Parite semantic : portage C# ecrit a la main, sans appel a Python lu dans ses cellules (ni Python.Runtime, ni Py.Import, ni PythonEngine) ; paquets NuGet lus dans ses cellules : MathNet.Numerics 5.0.0, Microsoft.Data.Analysis 0.24.0. Moteurs lus dans les imports seuls (une cellule ne dit pas si un paquet fait le travail du carnet ou s'il aide seulement le calcul ecrit) : valeur a confirmer par qui a lu le portage. Aucun verdict de pont porte : jugement de premiere main, laisse a la review."
