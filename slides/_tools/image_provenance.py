@@ -128,6 +128,11 @@ DECL_COLUMNS = ["deck", "image", "origine", "licence", "remplacable", "preuve"]
 MARQUEURS_SOURCE = re.compile(r"\b(AIMA|Russell|Norvig|Wikipedia|Wikimedia|Wikiversity)\b")
 
 TAG_IMG = re.compile(r"<img\b[^>]*>|!\[[^\]]*\]\([^)]*\)")
+# Composant Slidev du deck 06 : <LearningFigure file="img_001.png" alt="..." /> ; le
+# composant resout le fichier sous <deck>/images/ (glob '../images/*'), d'ou la
+# normalisation en "images/<fichier>" dans references_diapositive (#36162).
+TAG_LEARNING_FIGURE = re.compile(r"<LearningFigure\b[^>]*>")
+FILE_PROP = re.compile(r'file="([^"]+)"')
 SRC = re.compile(r'(?:src|srcset)="([^"]+)"|\]\(([^)\s]+)[^)]*\)')
 ALT = re.compile(r'alt="([^"]*)"')
 URL_CSS = re.compile(r"url\(['\"]?([^)'\"]+)['\"]?\)")
@@ -262,7 +267,7 @@ def split_slides(texte: str) -> list[str]:
 
 
 def references_diapositive(corps: str) -> list[Reference]:
-    """Les images montrees par une diapositive : balise img, markdown, puis url() CSS."""
+    """Les images montrees par une diapositive : balise img, markdown, LearningFigure, puis url() CSS."""
     vues: list[Reference] = []
     for marquage in TAG_IMG.finditer(corps):
         texte = marquage.group(0)
@@ -272,6 +277,16 @@ def references_diapositive(corps: str) -> list[Reference]:
         src = (cible.group(1) or cible.group(2) or "").strip()
         alt = ALT.search(texte)
         vues.append(Reference(src, (alt.group(1) if alt else "").strip()))
+    for marquage in TAG_LEARNING_FIGURE.finditer(corps):
+        texte = marquage.group(0)
+        cible = FILE_PROP.search(texte)
+        if not cible:
+            continue
+        fichier = cible.group(1).strip()
+        if "/" not in fichier and "\\" not in fichier:
+            fichier = f"images/{fichier}"
+        alt = ALT.search(texte)
+        vues.append(Reference(fichier, (alt.group(1) if alt else "").strip()))
     dans_balise = {v.src for v in vues}
     for cible in URL_CSS.finditer(TAG_IMG.sub("", corps)):
         src = cible.group(1).strip()

@@ -124,6 +124,14 @@ def test_decoupe_suivant_la_regle_slidev() -> None:
     assert "img_003" in corps[3]
 
 
+def test_learningfigure_normalisee_sous_images() -> None:
+    """#36162 : ``<LearningFigure file="img_001.png" />`` est une image du deck, sous images/."""
+    vues = ip.references_diapositive(
+        '<LearningFigure file="img_001.png" alt="Six observations" />'
+    )
+    assert vues == [ip.Reference("images/img_001.png", "Six observations")]
+
+
 def test_porteurs_et_diapositive_pptx(tmp_path: Path) -> None:
     racine = _arbre(tmp_path)
     census = ip.recenser(racine, tmp_path / SANS_DECLARATIONS)
