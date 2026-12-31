@@ -2693,33 +2693,74 @@ layout: dense
 
 # Q-learning
 
-<div v-click="1" class="q-step"><section><h2>Valeur d’une action</h2><p>Q(s, a) estime le gain futur associé à l’action a dans l’état s. La meilleure valeur d’état prend le maximum sur les actions.</p><p>Avec un modèle des transitions, on peut calculer une espérance sur les états suivants.</p></section><div><LearningFigure file="img_110.png" alt="Valeur d’état et maximum des valeurs d’action" /><LearningFigure file="img_111.png" alt="Équation de valeur d’action avec modèle de transition" /></div></div>
+<!-- Equations en KaTeX (#36053) : les quatre exports d'equations (img_110,
+     img_111, img_112, img_113) sont remplaces par du texte mathematique.
+     Le pseudo-code img_109 reste une figure : il passe dans une bande du
+     contrat figure, peint a son echelle naturelle (427x181). img_112 repetait
+     la mise a jour de Q que l'etape 2 ecrit deja : elle n'est pas reproduite,
+     la regle est composee une seule fois, en affichage. Les etapes 1 et 2
+     occupent une premiere rangee de deux colonnes, l'etape 3 et le
+     pseudo-code une seconde. -->
+
+<div class="q-grid">
+
+<div v-click="1" class="q-step">
+
+<h2>Valeur d’une action</h2>
+
+$Q(s,a)$ estime le gain futur associé à l’action $a$ dans l’état $s$. La meilleure valeur d’état prend le maximum sur les actions :
+
+$$U(s) = \max_a Q(s,a)$$
+
+Avec un modèle des transitions, on peut calculer une espérance sur les états suivants :
+
+$$Q(s,a) = R(s) + \gamma \sum_{s'} P(s' \mid s,a)\, \max_{a'} Q(s',a')$$
+
+</div>
 
 <div v-click="2" class="q-step">
 
-<section>
-
-## Apprendre sans modèle
+<h2>Apprendre sans modèle</h2>
 
 Observer $(s,a,r,s')$, calculer la cible, puis corriger **la seule entrée** $Q(s,a)$ :
 
-$Q(s,a) \gets Q(s,a) + \alpha\,[r + \gamma\max_b Q(s',b) - Q(s,a)]$.
+$$Q(s,a) \gets Q(s,a) + \alpha\,\big[r + \gamma\, \max_b Q(s',b) - Q(s,a)\big]$$
 
 Si $s'$ est terminal, la cible est $r$. L’exploration guide le choix de la prochaine action, pas le maximum de la cible.
 
-</section>
-
-<div><LearningFigure file="img_112.png" alt="Mise à jour temporelle de Q" /><LearningFigure file="img_109.png" alt="Pseudo-code de référence de l’agent Q-learning" /></div>
 </div>
 
-<div v-click="3" class="q-step"><section><h2>Sarsa : une autre cible</h2><p>State–action–reward–state–action : Q-learning prend le maximum (hors politique), tandis que Sarsa évalue l’action choisie (sur politique).</p><p>Le nombre d’échantillons requis dépend du problème et de l’exploration.</p></section><div><LearningFigure file="img_113.png" alt="Mise à jour Sarsa avec l’action suivante choisie" /></div></div>
+</div>
+
+<div v-click="3" class="q-step q-step-last">
+
+<h2>Sarsa : une autre cible</h2>
+
+State–action–reward–state–action : Q-learning prend le maximum (hors politique), tandis que Sarsa évalue l’action choisie (sur politique).
+
+$$Q(s,a) \gets Q(s,a) + \alpha\,\big[R(s) + \gamma\, Q(s',a') - Q(s,a)\big]$$
+
+Le nombre d’échantillons requis dépend du problème et de l’exploration.
+
+</div>
+
+<div class="fig-band" style="right:40px; top:245px; width:440px; height:181px; --fig-h: 181px;">
+
+<img v-click="2" src="./images/img_109.png" alt="Pseudo-code de référence de l’agent Q-learning">
+
+</div>
 
 <style scoped>
-.q-step { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 38%); align-items:center; gap:18px; margin-bottom:8px; font-size:17px; line-height:1.25; }
-.q-step h2, .q-step p { margin:3px 0; }
-.q-step section p + p { margin-top:6px; }
-.q-step > div { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); align-items:center; justify-items:center; gap:10px; }
-.q-step img { display:block; width:auto; max-width:100%; height:92px; object-fit:contain; }
+/* Contrat figure (style.css, section 7) : le pseudo-code est en bande
+   absolue, a son echelle naturelle ; les equations sont du texte KaTeX.
+   Les 4 px de marge droite gardent les colonnes a l'interieur du cadre
+   (bord droit du contenu `dense` : 944 px, cadre : 940 px). */
+.q-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; align-items: start; padding-right: 4px; }
+.q-step h2 { margin: 0 0 4px; font-size: 1.25em; line-height: 1.2; }
+.q-step p { margin: 4px 0; line-height: 1.25; }
+.q-step-last { max-width: 440px; margin-top: 16px; }
+.q-step :deep(.katex-display) { margin: 6px 0; text-align: left; font-size: 0.95em; }
+.q-step :deep(.katex-display > .katex) { text-align: left; }
 </style>
 
 
@@ -2730,12 +2771,21 @@ layout: dense
 
 # Généralisation et approximations
 
+<!-- Equations en KaTeX (#36053) : les quatre exports d'equations (img_114 a
+     img_117) sont remplaces par du texte mathematique, a droite de la liste,
+     chacun sous le terme de la liste qui l'annonce. La diapo ne porte plus
+     d'image : le contrat figure ne s'y applique plus. -->
+
+<div class="gen-grid">
+
+<div class="gen-list">
+
 - Jusqu’à présent: Q-fonctions = table
 - → pas réaliste pour les espaces conséquents, besoin d’un espace d’hypothèses approximatif
 - ≈ fonction d’évaluation pour les jeux, somme pondérée etc.
 - → compromis sur la taille pour la convergence, généralisation
 - Cas le plus simple: estimation directe d’utilité
-- =Apprentissage supervisé de paramètres θi
+- =Apprentissage supervisé de paramètres $\theta_i$
 - Fonction d’erreur, apprentissage en ligne
 - Règle Widrow-Hoff / delta de maj::
 - ≈ gradient avec réseaux de neurones
@@ -2746,21 +2796,56 @@ layout: dense
 - Si observable → Apprentissage inductif
 - Sinon plus difficile (HMM)
 
-<div class="img-grid">
-<img src="./images/img_114.png" alt="img_114.png">
-<img src="./images/img_115.png" alt="img_115.png">
-<img src="./images/img_116.png" alt="img_116.png">
-<img src="./images/img_117.png" alt="img_117.png">
+</div>
+
+<div class="gen-eqs">
+
+<div class="gen-eq">
+
+**Fonction d’erreur**
+
+$$E_j(s) = \tfrac{1}{2}\,\big(\hat{U}_\theta(s) - u_j(s)\big)^2$$
+
+</div>
+
+<div class="gen-eq">
+
+**Règle Widrow-Hoff**
+
+$$\theta_i \gets \theta_i - \alpha\, \frac{\partial E_j(s)}{\partial \theta_i} = \theta_i + \alpha\,\big(u_j(s) - \hat{U}_\theta(s)\big)\, \frac{\partial \hat{U}_\theta(s)}{\partial \theta_i}$$
+
+</div>
+
+<div class="gen-eq">
+
+**Pour TD**
+
+$$\theta_i \gets \theta_i + \alpha\,\big[R(s) + \gamma\, \hat{U}_\theta(s') - \hat{U}_\theta(s)\big]\, \frac{\partial \hat{U}_\theta(s)}{\partial \theta_i}$$
+
+</div>
+
+<div class="gen-eq">
+
+**Pour Q-learning**
+
+$$\theta_i \gets \theta_i + \alpha\,\big[R(s) + \gamma\, \max_{a'} \hat{Q}_\theta(s',a') - \hat{Q}_\theta(s,a)\big]\, \frac{\partial \hat{Q}_\theta(s,a)}{\partial \theta_i}$$
+
+</div>
+
+</div>
+
 </div>
 
 <style scoped>
-/* #24171 (point 3) : cette diapo sortait de 70 px sous le canvas 980x552
-   (mesure scan_slidev_composition, 2026-11-11, deck 06). Les quatre
-   equations etaient empilees en pleine largeur. Elles passent en grille
-   deux colonnes a hauteur bornee ; aucune equation n'est retiree. */
-:deep(.img-grid) { height: auto !important; }
-:deep(.img-grid img) { max-height: 70px; }
-:deep(ul) { font-size: 0.80em; line-height: 1.2; }
+/* Contrat figure (style.css, section 7) : plus d'image sur cette diapo.
+   Les 4 px de marge droite gardent les colonnes a l'interieur du cadre
+   (bord droit du contenu `dense` : 944 px, cadre : 940 px). */
+.gen-grid { display: grid; grid-template-columns: 404px minmax(0, 1fr); column-gap: 20px; align-items: start; padding-right: 4px; }
+.gen-list { line-height: 1.25; }
+.gen-eq { margin-bottom: 18px; }
+.gen-eq > p { margin: 0 0 4px; line-height: 1.2; color: #34495E; }
+.gen-eq :deep(.katex-display) { margin: 2px 0; text-align: left; font-size: 15px; }
+.gen-eq :deep(.katex-display > .katex) { text-align: left; }
 </style>
 
 
@@ -2882,51 +2967,82 @@ Le réseau reçoit l’état $s$ (par exemple, une pile d’images Atari) et pr�
 <p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06-DQN-Policy-Gradient-Python.ipynb">RL-06-DQN-Policy-Gradient-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-03-Experience-Replay-HER-Python.ipynb">RL-03-Experience-Replay-HER-Python.ipynb</a> (replay).</p>
 
 ---
+layout: dense
+---
+
 
 # Deep Q learning — exploration et avancées
 
+<!-- Equations en KaTeX (#36053) : les six exports d'equations (img_129,
+     img_131 a img_135) sont remplaces par du texte mathematique, sous le
+     groupe de la liste qui les annonce. Les deux diagrammes (img_128,
+     img_130) restent des figures et passent dans la bande du contrat figure,
+     a droite. Aucun n'atteint son echelle naturelle (413x366 et 717x423) :
+     a cote du texte, ces deux figures ne tiennent pas dans le cadre a leur
+     echelle naturelle ; la bande les peint par remplissage d'eau, la figure
+     la plus haute reduite la premiere. La bande part du haut de la colonne
+     de texte : le diagramme, borne en hauteur, y gagne 28 px.
+     La diapo passe au layout `dense` : en `default` (corps a 18 px, colonne
+     qui commence 26 px plus bas), la meme composition sort du cadre (bas du
+     texte a 613 px) ; en `dense`, la colonne mesure 447 px, bas du texte a
+     509 px pour un cadre a 524 px. -->
+
+<div class="fig-col" style="--text-w: 484px;">
+
 - Récentes avancées
 - Q-learning double
-- Pb: surestimation de Q (malédication de l’optimiseur)
-- → Double estimateur Q1 et Q2 découplés (non biaisés)
+- Pb: surestimation de $Q$ (malédication de l’optimiseur)
+- → Double estimateur $Q_1$ et $Q_2$ découplés (non biaisés)
+
+$$Q_1(s,a) \to r + \gamma\, Q_2\big(s',\ \arg\max_a Q_1(s',a)\big)$$
+
+$$Q_2(s,a) \to r + \gamma\, Q_1\big(s',\ \arg\max_a Q_2(s',a)\big)$$
+
 - Architecture de réseaux en duels
 - Utilisation couplée d’un réseau d’état et d’un réseau pour Q
 - Replay d’expériences priorisées
 - Identification des transitions les plus intéressantes
 - Priorité	             puis probabilités d’échantillon:
+
+$$\mathit{error} = \big|Q(s,a) - T(S)\big| \qquad p = (\mathit{error} + \varepsilon)^{\alpha} \qquad P_i = \frac{p_i}{\sum_k p_k}$$
+
+<div class="adv-lib">
+
 - Librairies généralistes:
 - Open Spiel
 - Acme
 - Stable-baseline
 
-<div class="img-grid cols3">
-<img src="./images/img_128.png" alt="img_128.png">
-<img src="./images/img_129.png" alt="img_129.png">
-<img src="./images/img_130.png" alt="img_130.png">
-<img src="./images/img_131.png" alt="img_131.png">
-<img src="./images/img_132.png" alt="img_132.png">
-<img src="./images/img_133.png" alt="img_133.png">
-<img src="./images/img_134.png" alt="img_134.png">
-<img src="./images/img_135.png" alt="img_135.png">
 </div>
 
-<style scoped>
-/* #24171 (point 3) : cette diapo sortait de 251 px sous le canvas 980x552
-   (mesure scan_slidev_composition, 2026-11-11, deck 06). Les huit
-   figures formaient trois rangees sous une liste de douze lignes, et la
-   reference de carnet passait sous le canvas. Quatre colonnes a hauteur
-   bornee, liste resserree : deux rangees au lieu de trois. */
-:deep(.img-grid) { height: auto !important; }
-:deep(.img-grid.cols3 img) { width: 23%; max-height: 60px; }
-    /* les deux diagrammes (1er et 3e) passent a 150 px de hauteur et 30 % de largeur */
-    :deep(.img-grid.cols3 img:nth-child(1)),
-    :deep(.img-grid.cols3 img:nth-child(3)) { width: 30%; max-height: 150px; }
-:deep(ul) { font-size: 0.76em; line-height: 1.18; column-count: 2; column-gap: 28px; }
-    :deep(li) { break-inside: avoid; }
-</style>
+<p class="adv-perte">Pseudo-code du DQN (à droite), perte :</p>
+
+$$L = \tfrac{1}{2}\Big[\underbrace{r + \max_{a'} Q(s',a')}_{\text{cible}} - \underbrace{Q(s,a)}_{\text{prédiction}}\Big]^2$$
 
 <p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-13-Curiosite-RND-Python.ipynb">RL-13-Curiosite-RND-Python.ipynb</a> (exploration et curiosité).</p>
 
+</div>
+
+<div class="fig-band stack" style="right:40px; top:62px; width:400px; height:458px; --fig-h: 458px; gap: 12px;">
+
+<img src="./images/img_128.png" style="--h: 210px;" alt="Réseau de valeurs Q : l’état en entrée, un réseau, une valeur Q en sortie par action">
+
+<img src="./images/img_130.png" style="--h: 236px;" alt="Pseudo-code du DQN avec rejeu d’expériences : mémoire D, choix ε-glouton, cible tt, perte quadratique">
+
+</div>
+
+<style scoped>
+/* Contrat figure (style.css, section 7) : les deux diagrammes sont en bande
+   absolue a droite ; les equations sont du texte KaTeX dans la colonne. */
+:deep(ul) { margin: 6px 0; font-size: 0.94em; line-height: 1.2; }
+:deep(li) { line-height: 1.2; }
+:deep(.adv-lib ul) { display: flex; flex-wrap: wrap; column-gap: 26px; }
+:deep(.adv-lib li:first-child) { flex-basis: 100%; }
+:deep(.katex-display) { margin: 5px 0; text-align: left; font-size: 14.2px; }
+:deep(.katex-display > .katex) { text-align: left; }
+.adv-perte { margin: 6px 0 0; font-size: 0.9em; line-height: 1.2; color: #34495E; }
+.notebook-reference { margin: 6px 0 0; font-size: 0.8em; line-height: 1.2; }
+</style>
 
 ---
 
