@@ -1,0 +1,12 @@
+date: '2026-12-31'
+by: myia-po-2028:CoursIA-2
+python_sha: cb049f19e82d6457abb51b2015cb83696f91c7f9
+csharp_sha: ebe73f89eb7317d0dd9c451b896ca4736c52dbb7
+content_python_sha: a82f5c95900f37206fd68569adb0ee487e27c9b3428a6fdc8621a681303f604b
+content_csharp_sha: f2834f987ccc9d354fd0d25d49b5d85a991bfa2675ba6dc3b458621140e5e113
+reason: 'Apres merge origin/main : blob C# passe de 56a958eadd a ebe73f89eb puis a
+  la tete combinee (f2834f98) ; relecture firsthand du diff contre origin/main : contenu
+  = correction de citation arXiv:2004.03819 -> Zyla et al. PTEP 2020 083C01 DOI ptaa104
+  dans les trois jumeaux (0 occurrence restante, 2 par carnet), plus metadonnees d''execution
+  Papermill.'
+audit_kind: manual
