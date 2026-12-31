@@ -9,6 +9,7 @@ lock, et ne pas bloquer une config localhost valide (Ollama/vLLM).
 """
 
 import argparse
+import asyncio
 import sys
 import unittest
 from pathlib import Path
@@ -79,6 +80,26 @@ class TestEffectiveAgentProviders(unittest.TestCase):
                 _args(director_provider="openrouter")
             ),
         )
+
+
+class TestRoutingDisplay(unittest.TestCase):
+    def test_summary_precedes_refusal_and_uses_resolved_map(self):
+        args = _args(search_provider="custom-search")
+        demo = {"name": "test", "file": None, "line": 1, "difficulty": "test"}
+        with mock.patch.object(run_prover_bg, "DEMOS", {45: demo}), \
+             mock.patch.object(run_prover_bg, "appliquer_backend", return_value=(None, "test")), \
+             mock.patch.object(run_prover_bg, "resolve_target_line", return_value=(1, "ok")), \
+             mock.patch.object(run_prover_bg, "_validate_provider_credentials", return_value=["missing"]), \
+             mock.patch.object(run_prover_bg, "_bg") as output:
+            result = asyncio.run(run_prover_bg.main(args))
+        lines = [call.args[0] for call in output.call_args_list]
+        routing = next(i for i, line in enumerate(lines) if line.startswith("PROVIDER_GATE_ROUTING "))
+        refusal = next(i for i, line in enumerate(lines) if "refusing to launch" in line)
+        self.assertLess(routing, refusal)
+        self.assertIn("(carte de contrôle)", lines[routing])
+        self.assertIn("coordinator=openrouter", lines[routing])
+        self.assertIn("search=custom-search", lines[routing])
+        self.assertEqual(result, 5)
 
 
 class TestValidateProviderCredentials(unittest.TestCase):

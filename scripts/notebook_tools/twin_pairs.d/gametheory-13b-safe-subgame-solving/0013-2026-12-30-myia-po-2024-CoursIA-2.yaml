@@ -1,0 +1,9 @@
+date: '2026-12-30'
+by: myia-po-2024:CoursIA-2
+python_sha: 5f12fa40ca4ec0fe8d632d2c478be34ed137068c
+csharp_sha: efdf523037394db6ea655311de1b8c75bf5bbd77
+content_python_sha: d5b772e63ad3853cde6c8801e8dd2aa0c7e14070767081bb566163f5a81218de
+content_csharp_sha: 627cabda3b1e25f5bdc3c5322ed2bc29f23112367d9c1e0d90c4c6a906fb6b91
+reason: 'rebaseline apres ajout de la cellule raw quarto-vignette en tete du jumeau
+  Python (PR #35569, reserve Hermes P1)'
+audit_kind: manual

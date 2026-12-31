@@ -149,6 +149,25 @@ PARCOURS = {
     },
 }
 
+# Les seances jouables. Elles ne sont pas des carnets : ni le catalogue ni le
+# filtrage de parcours ne les voient, et sans ce registre la page
+# `docs/curriculum/recherche.md` ne peut pas lesmentionner (#35767).
+#
+# La liste est EXPLICITE : une page de parcours ne decouvre pas le disque, et
+# un fichier absent ne doit pas produire un lien mort dans une page regeneree
+# chaque jour. Une entree dont le fichier manque est donc omise de la page.
+SEANCES = {
+    "recherche": [
+        {
+            "titre": "Un bon score, deux histoires",
+            "duree": "90 minutes",
+            "href": "seances/un-bon-score-deux-histoires.md",
+            "etudiant": "seances/un-bon-score-deux-histoires-etudiant.md",
+        },
+    ],
+}
+
+
 
 def _carries_generated_marker(path: Path) -> bool:
     """True si le fichier existant porte l'en-tete de page generee en tete.
@@ -395,6 +414,31 @@ def generate_parcours_page(
         f"| ALPHA | {alpha} |",
         "",
     ])
+
+    # Les seances jouables (#35767) : la page les porte, l'automatisation les
+    # regenere chaque jour. Une seance dont la fiche n'est pas sur le disque
+    # est omise plutot que d'emettre un lien mort.
+    rangees_seances = []
+    for seance in SEANCES.get(parcours_id, []):
+        if not (PARCOURS_DIR / seance["href"]).exists():
+            continue
+        if seance.get("etudiant") and (PARCOURS_DIR / seance["etudiant"]).exists():
+            feuille = f"[feuille étudiante]({seance['etudiant']})"
+        else:
+            feuille = "—"
+        rangees_seances.append(
+            f"| {seance['titre']} | {seance['duree']} | "
+            f"[fiche de l'enseignant]({seance['href']}) | {feuille} |"
+        )
+    if rangees_seances:
+        lines.extend([
+            "## Séances",
+            "",
+            "| Séance | Durée | Fiche | Feuille |",
+            "|---|---|---|---|",
+            *rangees_seances,
+            "",
+        ])
 
     for key, items in sorted(by_serie.items()):
         lines.extend([

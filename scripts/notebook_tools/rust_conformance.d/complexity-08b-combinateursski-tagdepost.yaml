@@ -229,7 +229,7 @@
           pattern: "(?m:^church\\(5\\)\\ en\\ S/K\\ pur\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c17_text
-      description: "Sortie de la cellule 17, texte identique au jumeau Python"
+      description: "Sortie de la cellule 17, texte identique au jumeau Python ; le cote C# est compare apres normalisation des fins de ligne (text_lf)"
       tolerance: 0
       reference: python
       sides:
@@ -242,40 +242,76 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "La cellule C# 17 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
-    - id: c17_round_trip_0_7
-      description: "« round-trip 0..7 : » de la cellule 17, même valeur sur les trois côtés"
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+    - id: c17_h_point_fixe
+      description: "« F = K v : H = » de la cellule 17, même valeur sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 17
-          pattern: "(?m:^round\\-trip\\ 0\\.\\.7\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          pattern: "(?m:^F\\ =\\ K\\ v\\ :\\ H\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
           cell: 17
-          pattern: "(?m:^round\\-trip\\ 0\\.\\.7\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          pattern: "(?m:^F\\ =\\ K\\ v\\ :\\ H\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
           cell: 17
-          pattern: "(?m:^round\\-trip\\ 0\\.\\.7\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          pattern: "(?m:^F\\ =\\ K\\ v\\ :\\ H\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
-    - id: c17_2_3
-      description: "« 2 + 3 = » de la cellule 17, même valeur sur les trois côtés"
+    - id: c17_pas_3_normal
+      description: "« pas  3 : » de la cellule 17 (trace de l'ordre normal), même valeur sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 17
-          pattern: "(?m:^2\\ \\+\\ 3\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          pattern: "(?m:^[ \\t]*pas\\ \\ 3\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
           cell: 17
-          pattern: "(?m:^2\\ \\+\\ 3\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          pattern: "(?m:^[ \\t]*pas\\ \\ 3\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
           cell: 17
-          pattern: "(?m:^2\\ \\+\\ 3\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          pattern: "(?m:^[ \\t]*pas\\ \\ 3\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c17_ordre_normal_k_v
+      description: "« ordre normal    : » de la cellule 17 (bloc F = K v), même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "(?m:^[ \\t]*ordre\\ normal\\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "(?m:^[ \\t]*ordre\\ normal\\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 17
+          pattern: "(?m:^[ \\t]*ordre\\ normal\\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c17_ordre_applicatif_k_v
+      description: "« ordre applicatif: » de la cellule 17 (bloc F = K v), même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "(?m:^[ \\t]*ordre\\ applicatif:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "(?m:^[ \\t]*ordre\\ applicatif:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 17
+          pattern: "(?m:^[ \\t]*ordre\\ applicatif:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c20_text
       description: "Sortie de la cellule 20, texte identique au jumeau Python"
@@ -291,40 +327,40 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "La cellule C# 20 diffère du texte Python (ligne 4 : « §6 — Church-Rosser : C# = 1 forme(s) [f (f (f (f (f x))))] ;… » contre « <fin> » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
-    - id: c20_formes_normales_distinctes
-      description: "« formes normales distinctes : » de la cellule 20, même valeur sur les trois côtés"
+          absent: "La cellule C# 20 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_round_trip_0_7
+      description: "« round-trip 0..7 : » de la cellule 20, même valeur sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 20
-          pattern: "(?m:^formes\\ normales\\ distinctes\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          pattern: "(?m:^round\\-trip\\ 0\\.\\.7\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
           cell: 20
-          pattern: "(?m:^formes\\ normales\\ distinctes\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          pattern: "(?m:^round\\-trip\\ 0\\.\\.7\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
           cell: 20
-          pattern: "(?m:^formes\\ normales\\ distinctes\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          pattern: "(?m:^round\\-trip\\ 0\\.\\.7\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
-    - id: c20_pas_de_reduction
-      description: "« pas de reduction : » de la cellule 20, même valeur sur les trois côtés"
+    - id: c20_2_3
+      description: "« 2 + 3 = » de la cellule 20, même valeur sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 20
-          pattern: "(?m:^pas\\ de\\ reduction\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          pattern: "(?m:^2\\ \\+\\ 3\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
           cell: 20
-          pattern: "(?m:^pas\\ de\\ reduction\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          pattern: "(?m:^2\\ \\+\\ 3\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
           cell: 20
-          pattern: "(?m:^pas\\ de\\ reduction\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          pattern: "(?m:^2\\ \\+\\ 3\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c23_text
       description: "Sortie de la cellule 23, texte identique au jumeau Python"
@@ -340,74 +376,40 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "La cellule C# 23 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
-    - id: c23_graine_10_halted_etats
-      description: "« graine '10'               -> halted    | etats: » de la cellule 23, même valeur sur les trois côtés"
+          absent: "La cellule C# 23 diffère du texte Python (ligne 4 : « §7 — Church-Rosser : C# = 1 forme(s) [f (f (f (f (f x))))] ;… » contre « <fin> » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c23_formes_normales_distinctes
+      description: "« formes normales distinctes : » de la cellule 23, même valeur sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 23
-          pattern: "(?m:^graine\\ '10'\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\->\\ halted\\ \\ \\ \\ \\|\\ etats:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          pattern: "(?m:^formes\\ normales\\ distinctes\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
           cell: 23
-          pattern: "(?m:^graine\\ '10'\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\->\\ halted\\ \\ \\ \\ \\|\\ etats:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          pattern: "(?m:^formes\\ normales\\ distinctes\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
           cell: 23
-          pattern: "(?m:^graine\\ '10'\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\->\\ halted\\ \\ \\ \\ \\|\\ etats:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          pattern: "(?m:^formes\\ normales\\ distinctes\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
-    - id: c23_graine_1001010010000_cycle_etats
-      description: "« graine '1001010010000'    -> cycle     | etats: » de la cellule 23, même valeur sur les trois côtés"
+    - id: c23_pas_de_reduction
+      description: "« pas de reduction : » de la cellule 23, même valeur sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 23
-          pattern: "(?m:^graine\\ '1001010010000'\\ \\ \\ \\ \\->\\ cycle\\ \\ \\ \\ \\ \\|\\ etats:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          pattern: "(?m:^pas\\ de\\ reduction\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
           cell: 23
-          pattern: "(?m:^graine\\ '1001010010000'\\ \\ \\ \\ \\->\\ cycle\\ \\ \\ \\ \\ \\|\\ etats:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          pattern: "(?m:^pas\\ de\\ reduction\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
           cell: 23
-          pattern: "(?m:^graine\\ '1001010010000'\\ \\ \\ \\ \\->\\ cycle\\ \\ \\ \\ \\ \\|\\ etats:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
-          transform: text
-    - id: c23_graine_110101_cycle_etats
-      description: "« graine '110101'           -> cycle     | etats: » de la cellule 23, même valeur sur les trois côtés"
-      tolerance: 0
-      reference: python
-      sides:
-        python:
-          cell: 23
-          pattern: "(?m:^graine\\ '110101'\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\->\\ cycle\\ \\ \\ \\ \\ \\|\\ etats:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
-          transform: text
-        rust:
-          cell: 23
-          pattern: "(?m:^graine\\ '110101'\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\->\\ cycle\\ \\ \\ \\ \\ \\|\\ etats:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
-          transform: text
-        csharp:
-          cell: 23
-          pattern: "(?m:^graine\\ '110101'\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\->\\ cycle\\ \\ \\ \\ \\ \\|\\ etats:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
-          transform: text
-    - id: c23_graine_periodique_31_elements_cycle_long
-      description: "« graine periodique (31 elements) -> cycle | longueur max atteinte : » de la cellule 23, même valeur sur les trois côtés"
-      tolerance: 0
-      reference: python
-      sides:
-        python:
-          cell: 23
-          pattern: "(?m:^graine\\ periodique\\ \\(31\\ elements\\)\\ \\->\\ cycle\\ \\|\\ longueur\\ max\\ atteinte\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
-          transform: text
-        rust:
-          cell: 23
-          pattern: "(?m:^graine\\ periodique\\ \\(31\\ elements\\)\\ \\->\\ cycle\\ \\|\\ longueur\\ max\\ atteinte\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
-          transform: text
-        csharp:
-          cell: 23
-          pattern: "(?m:^graine\\ periodique\\ \\(31\\ elements\\)\\ \\->\\ cycle\\ \\|\\ longueur\\ max\\ atteinte\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          pattern: "(?m:^pas\\ de\\ reduction\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c26_text
       description: "Sortie de la cellule 26, texte identique au jumeau Python"
@@ -424,137 +426,220 @@
           transform: text
         csharp:
           absent: "La cellule C# 26 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
-    - id: c26_blocs_de_largeur_4_absents_de_la_trace
-      description: "« blocs de largeur 4 absents de la trace : » de la cellule 26, même valeur sur les trois côtés"
+    - id: c26_graine_10_halted_etats
+      description: "« graine '10'               -> halted    | etats: » de la cellule 26, même valeur sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 26
+          pattern: "(?m:^graine\\ '10'\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\->\\ halted\\ \\ \\ \\ \\|\\ etats:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 26
+          pattern: "(?m:^graine\\ '10'\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\->\\ halted\\ \\ \\ \\ \\|\\ etats:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 26
+          pattern: "(?m:^graine\\ '10'\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\->\\ halted\\ \\ \\ \\ \\|\\ etats:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c26_graine_1001010010000_cycle_etats
+      description: "« graine '1001010010000'    -> cycle     | etats: » de la cellule 26, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "(?m:^graine\\ '1001010010000'\\ \\ \\ \\ \\->\\ cycle\\ \\ \\ \\ \\ \\|\\ etats:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 26
+          pattern: "(?m:^graine\\ '1001010010000'\\ \\ \\ \\ \\->\\ cycle\\ \\ \\ \\ \\ \\|\\ etats:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 26
+          pattern: "(?m:^graine\\ '1001010010000'\\ \\ \\ \\ \\->\\ cycle\\ \\ \\ \\ \\ \\|\\ etats:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c26_graine_110101_cycle_etats
+      description: "« graine '110101'           -> cycle     | etats: » de la cellule 26, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "(?m:^graine\\ '110101'\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\->\\ cycle\\ \\ \\ \\ \\ \\|\\ etats:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 26
+          pattern: "(?m:^graine\\ '110101'\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\->\\ cycle\\ \\ \\ \\ \\ \\|\\ etats:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 26
+          pattern: "(?m:^graine\\ '110101'\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\->\\ cycle\\ \\ \\ \\ \\ \\|\\ etats:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c26_graine_periodique_31_elements_cycle_long
+      description: "« graine periodique (31 elements) -> cycle | longueur max atteinte : » de la cellule 26, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "(?m:^graine\\ periodique\\ \\(31\\ elements\\)\\ \\->\\ cycle\\ \\|\\ longueur\\ max\\ atteinte\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 26
+          pattern: "(?m:^graine\\ periodique\\ \\(31\\ elements\\)\\ \\->\\ cycle\\ \\|\\ longueur\\ max\\ atteinte\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 26
+          pattern: "(?m:^graine\\ periodique\\ \\(31\\ elements\\)\\ \\->\\ cycle\\ \\|\\ longueur\\ max\\ atteinte\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c29_text
+      description: "Sortie de la cellule 29, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 29 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c29_blocs_de_largeur_4_absents_de_la_trace
+      description: "« blocs de largeur 4 absents de la trace : » de la cellule 29, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
           pattern: "(?m:^blocs\\ de\\ largeur\\ 4\\ absents\\ de\\ la\\ trace\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 26
+          cell: 29
           pattern: "(?m:^blocs\\ de\\ largeur\\ 4\\ absents\\ de\\ la\\ trace\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 26
+          cell: 29
           pattern: "(?m:^blocs\\ de\\ largeur\\ 4\\ absents\\ de\\ la\\ trace\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
-    - id: c26_1111_absent
-      description: "« 1111 absent : » de la cellule 26, même valeur sur les trois côtés"
+    - id: c29_1111_absent
+      description: "« 1111 absent : » de la cellule 29, même valeur sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 29
           pattern: "(?m:^1111\\ absent\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 26
+          cell: 29
           pattern: "(?m:^1111\\ absent\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 26
+          cell: 29
           pattern: "(?m:^1111\\ absent\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
-    - id: c26_thue_morse_64
-      description: "« Thue-Morse (64) : » de la cellule 26, même valeur sur les trois côtés"
+    - id: c29_thue_morse_64
+      description: "« Thue-Morse (64) : » de la cellule 29, même valeur sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 29
           pattern: "(?m:^Thue\\-Morse\\ \\(64\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 26
+          cell: 29
           pattern: "(?m:^Thue\\-Morse\\ \\(64\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 26
+          cell: 29
           pattern: "(?m:^Thue\\-Morse\\ \\(64\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
-    - id: c26_fibonacci_34
-      description: "« Fibonacci (34)  : » de la cellule 26, même valeur sur les trois côtés"
+    - id: c29_fibonacci_34
+      description: "« Fibonacci (34)  : » de la cellule 29, même valeur sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 29
           pattern: "(?m:^Fibonacci\\ \\(34\\)\\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 26
+          cell: 29
           pattern: "(?m:^Fibonacci\\ \\(34\\)\\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 26
+          cell: 29
           pattern: "(?m:^Fibonacci\\ \\(34\\)\\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
-    - id: c31_text
-      description: "Sortie de la cellule 31, texte identique au jumeau Python"
+    - id: c34_text
+      description: "Sortie de la cellule 34, texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 31
+          cell: 34
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 31
+          cell: 34
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          cell: 31
+          cell: 34
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
-    - id: c33_text
-      description: "Sortie de la cellule 33, texte identique au jumeau Python"
+    - id: c36_text
+      description: "Sortie de la cellule 36, texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 33
+          cell: 36
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 33
+          cell: 36
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          cell: 33
+          cell: 36
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
-    - id: c35_text
-      description: "Sortie de la cellule 35, texte identique au jumeau Python"
+    - id: c38_text
+      description: "Sortie de la cellule 38, texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 35
+          cell: 38
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 35
+          cell: 38
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "La cellule C# 35 diffère du texte Python (ligne 2 : « Indice : Combinateurs.TagEvolve(graine) renvoie (trace, verd… » contre « Indice : cb.tag_evolve(graine) renvoie (trace, verdict) ; le… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
-    - id: c35_exercice_a_completer
-      description: "« Exercice a completer : » de la cellule 35, même valeur sur les trois côtés"
+          absent: "La cellule C# 38 diffère du texte Python (ligne 2 : « Indice : Combinateurs.TagEvolve(graine) renvoie (trace, verd… » contre « Indice : cb.tag_evolve(graine) renvoie (trace, verdict) ; le… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c38_exercice_a_completer
+      description: "« Exercice a completer : » de la cellule 38, même valeur sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 35
+          cell: 38
           pattern: "(?m:^Exercice\\ a\\ completer\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 35
+          cell: 38
           pattern: "(?m:^Exercice\\ a\\ completer\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 35
+          cell: 38
           pattern: "(?m:^Exercice\\ a\\ completer\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text

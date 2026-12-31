@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-po-2025:CoursIA
+python_sha: d70522f29c606103c837eb05167a29916026fbf5
+csharp_sha: d454a1717fe5fe78e0aecbba8f68bce9b52530b2
+content_python_sha: 05fcdecfa6a6ee55b624caef199ab75ef6a9ebb11fb1dad16d03d0f92870f21f
+content_csharp_sha: 0c59aae86fec5f7ab3fcb301d063b519acca24d733d59de97ed9930afb9ca6c1
+reason: 'Relocalisation de la paire au renommage #35395 (ML/ApprentissageProfond,
+  carnets DL-NN) : la source Python reprend le lien entrant [Version C#] dans sa cellule
+  0 (une ligne de markdown), le jumeau C# corrige quatre liens de sa cellule 0 (DL-07-Distillation-Maitre-Eleve-Python,
+  DL-09-Compression-Quantization-FP-Python, profondeur du lien GenAI ../../ au lieu
+  de ../../../, profondeur du lien docs ../../../ au lieu de ../../../../). Les 39
+  autres cellules sont identiques a la tete d''avant fusion (verifie cellule par cellule),
+  aucune cellule de code n''est modifiee d''un cote ni de l''autre, et les sorties
+  committées restent celles de l''execution reelle du 2026-12-28 (noyau .net-csharp,
+  13 cellules de code, 0 erreur).'
+audit_kind: manual

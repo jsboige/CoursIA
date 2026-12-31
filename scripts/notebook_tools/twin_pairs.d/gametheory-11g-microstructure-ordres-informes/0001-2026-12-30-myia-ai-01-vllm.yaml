@@ -1,0 +1,6 @@
+date: '2026-12-30'
+by: myia-ai-01:vllm
+python_sha: 48c555bd1d140940ac723379267dc6b169b4377c
+content_python_sha: 39f27a60e9e9be61b5a41999bf738e0bc5f2ccc5b685e5d91e7eb2abeb28aead
+rust_sha: b8a6f2c397c4407f0916ad659c0f941198eef0d4
+content_rust_sha: 7c87c273c4f589265fbc5399fa62ec9a9fa33d195aef05c620359ea2d363d87e

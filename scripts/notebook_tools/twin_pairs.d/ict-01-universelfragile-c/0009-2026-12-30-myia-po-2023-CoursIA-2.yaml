@@ -1,0 +1,13 @@
+date: '2026-12-30'
+by: myia-po-2023:CoursIA-2
+python_sha: 1d73b41d7f9f5f7bafa4992215c40a39e801d208
+csharp_sha: f1aee7093c47be2dda6b8e00b1819eccdea8dfda
+content_python_sha: b06817b1a29c4bb97beeb04b673f01ab4b47fb3dab16e3fa9c3db6546ad0e683
+content_csharp_sha: 994bb2fc3ead50592a32076c816ae0d6d651ae3b98cae2dc433b3cacb5d3ae78
+rust_sha: 86777dd1f6910ac7805aad01b279f4a8c67ed9c0
+content_rust_sha: c4482c2d7971773aab5a813bf1304f06609bfee8c6a395a07b6447a9e0fd2c59
+reason: 'lien ICT-01b dans le jumeau Rust ICT-01, cellules 0 et 24 : seule la cible
+  du lien Navigation change (ICT-Life -> ICT-01b-Life-SubstratCertifie-Python.ipynb),
+  libelle conserve, markdown seul, audit firsthand du diff 2 lignes ; Python et C#
+  inchanges'
+audit_kind: manual

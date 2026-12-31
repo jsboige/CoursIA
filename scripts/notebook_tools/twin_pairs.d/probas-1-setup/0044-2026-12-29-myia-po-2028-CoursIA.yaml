@@ -1,0 +1,12 @@
+date: '2026-12-29'
+by: myia-po-2028:CoursIA
+python_sha: 66401cbf370c8f3320b71fbe506e27b95823016c
+csharp_sha: 059a9a29677c58bbe5ae00a6a12ee3d557cd4fe3
+content_python_sha: 2152012e638139418b96376da3772fb65d033353f2cec71ddca21bb6cce78ac8
+content_csharp_sha: 3ba9a91082bd0284a6fb5f2238f985e143097446b2970f32b25a3988c5202cfe
+reason: 'Geste 6 de #29627 : renvoi vers le MCMC de Fondations ajoute en markdown
+  dans PyMC-01-Setup-Python (bullet Pour aller plus loin, 664bf294) et Infer-01-Setup-CSharp
+  (nouvelle cellule Pour aller plus loin avant la Conclusion, 77a5baf4). Edition markdown
+  seule, 0 cellule de code, 0 output, 0 execution_count touche ; les deux cotes derivent
+  du meme geste documentaire.'
+audit_kind: manual

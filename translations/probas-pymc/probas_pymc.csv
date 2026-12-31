@@ -9090,7 +9090,7 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-11-Modeles-Hierarchiques.ipynb,abdd40c2,code,
 # Etape 2 : verifier theta_new.mean() ~= mu_post  et  theta_new.std() ~= sigma_theta post.
 votre_moyenne_predite = 0.0  # TODO etudiant : theta_new.mean()
 print(""Exercice 3 a completer"")",,,,,,,,fc548e87cc84c6af,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-11-Modeles-Hierarchiques.ipynb,661512f3,markdown,fr,d2108ca53811ca06,"## Conclusion
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11-Modeles-Hierarchiques.ipynb,661512f3,markdown,fr,001e110517d59965,"## Conclusion
 
 Les **modèles hiérarchiques** resolvent le dilemme pooling/no-pooling par un **prior de population partage**. PyMC les exprime naturellement : un vecteur de paramètres `theta[c]` tire d'une loi commune `(mu, sigma_theta)`, avec l'indexation `theta[group_index]` qui rattache chaque observation a sa classe.
 
@@ -9104,9 +9104,9 @@ Le source Infer.NET infere par **Expectation Propagation** (analytique pour la f
 
 Sur ce modèle gaussien a 8 classes, EP et NUTS convergent vers le même posterieur ; sur des hiérarchies plus profondes ou non-gaussiennes, NUTS reste fiable la ou EP doit approximer.
 
-> **Poursuivre avec** : [Observabilité OTel >>](PyMC-Observabilite-OTel.ipynb) — instrumenter ce modèle hiérarchique avec OpenTelemetry (spans de compilation/échantillonnage) : le carnet d'observabilité reprend le terrain des classes de TP modélisé ici et l'instrumente bout en bout.
+> **Poursuivre avec** : [Observabilité OTel >>](PyMC-11b-Observabilite-OTel-Python.ipynb) — instrumenter ce modèle hiérarchique avec OpenTelemetry (spans de compilation/échantillonnage) : le carnet d'observabilité reprend le terrain des classes de TP modélisé ici et l'instrumente bout en bout.
 
-> **Jumeau de** [`Infer-11-Modèles-Hiérarchiques.ipynb`](../Infer/Infer-11-Modeles-Hierarchiques-CSharp.ipynb) *(Infer.NET / C#, inférence EP)* -- Epic [#4956](https://github.com/jsboige/CoursIA/issues/4956).",,,,,,,,d2108ca53811ca06,,,,,,,,,,,,,,,
+> **Jumeau de** [`Infer-11-Modèles-Hiérarchiques.ipynb`](../Infer/Infer-11-Modeles-Hierarchiques-CSharp.ipynb) *(Infer.NET / C#, inférence EP)* -- Epic [#4956](https://github.com/jsboige/CoursIA/issues/4956).",,,,,,,,001e110517d59965,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-11-Modeles-Hierarchiques.ipynb,references-pymc12-8081,markdown,fr,544387d89ba92c00,"## Références
 
 Ce notebook est le **jumeau Python** (PyMC v5 / NUTS) de `Infer-11-Modèles-Hiérarchiques` (Infer.NET / EP, parité #4956). La théorie du pooling partiel et de la rétraction est **identique** ; les références canoniques sont reprises ci-dessous, augmentées des sources spécifiques à l'inférence par échantillonnage (NUTS, funnel, paramétrisation non-centrée).
@@ -17149,12 +17149,12 @@ au-dela de ce notebook.
 - Salvatier J., Wiecki T. V., Fonnesbeck C. (2016), « Probabilistic programming in Python using PyMC3 », *PeerJ Computer Science* 2:e55 — moteur NUTS utilisé ici.
 - Relation a la serie : [PyMC-11](PyMC-11-Modeles-Hierarchiques.ipynb) (modèles hiérarchiques),
   [PyMC-17](PyMC-17-Change-Point.ipynb) (rupture — ou le taux change brusquement).",,,,,,,,994371f3cc4eefff,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,titre,markdown,fr,9c141b11b7ce4090,"# Observabilité OTel — instrumenter un modèle PyMC avec OpenTelemetry
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,titre,markdown,fr,9c141b11b7ce4090,"# Observabilité OTel — instrumenter un modèle PyMC avec OpenTelemetry
 
 **Durée estimee** : 40 minutes
 
 > **Pilier 3 des dépôts *agent-friendly* : context-enriched logging and telemetry.** Ce notebook est le carnet Python de référence du dépôt pour l'**instrumentation d'un modèle bayésien** avec [OpenTelemetry](https://opentelemetry.io/docs/languages/python/) — le miroir exact de ce que la série [Aspire/OTel (.NET)](../../GenAI/Integrations-DotNet/Aspire/README.md) fait côté C#. Le modèle témoin est le modèle hiérarchique de [PyMC-11](PyMC-11-Modeles-Hierarchiques.ipynb) ; ici, on ne change pas le modèle, on rend son **exécution observable du dehors** : qui a tourné, combien de temps, avec quels réglages, dans quelle hiérarchie d'appels.",,,,,,,,9c141b11b7ce4090,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,pourquoi,markdown,fr,77de0788b8258ab7,"## Pourquoi instrumenter un modèle probabiliste
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,pourquoi,markdown,fr,77de0788b8258ab7,"## Pourquoi instrumenter un modèle probabiliste
 
 Un notebook PyMC typique répond à « quel est le posterior ? » ; il laisse muettes les questions d'**exécution** : combien de temps a coûté la compilation par rapport à l'échantillonnage ? Quel `target_accept` a réellement servi ? Les diagnostics ArviZ disent si la chaîne a convergé, pas **comment elle a tourné**. En production — ou devant un agent qui doit relancer, comparer ou auditer des runs — cette couche manquante s'appelle la **télémétrie**.
 
@@ -17163,7 +17163,7 @@ Le standard ouvert de l'instrumentation est OpenTelemetry (OTel) : une **trace**
 **Ce que ce carnet fait** : un modèle hiérarchique à deux niveaux, instrumenté manuellement à trois étages — compilation (`pymc.compile.build`, `pymc.compile.fast`), échantillonnage (`pymc.sample`), contrôle postérieur (`posterior.check`) — avec export console (visible dans les sorties) et capture en mémoire (comparable programmatiquement).
 
 **Convention honnête sur les noms de spans** : `pymc.sample` et `pymc.compile.*` sont des noms que **notre wrapper pose** autour des appels PyMC correspondants — ce ne sont pas des points d'API publics de PyMC. PyMC n'expose pas de télémétrie OTel native ; l'instrumentation manuelle est justement l'objet du cours.",,,,,,,,77de0788b8258ab7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,imports,code,fr,da6800211fec2f6a,"# Imports et versions — l'environnement d'exécution fait partie de la preuve
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,imports,code,fr,da6800211fec2f6a,"# Imports et versions — l'environnement d'exécution fait partie de la preuve
 import sys
 from importlib.metadata import version as pkg_version
 
@@ -17180,15 +17180,15 @@ print(""arviz           "", az.__version__)
 print(""opentelemetry-api"", pkg_version(""opentelemetry-api""))
 print(""opentelemetry-sdk"", pkg_version(""opentelemetry-sdk""))
 print(""numpy           "", np.__version__)",,,,,,,,da6800211fec2f6a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,lecture-imports,markdown,fr,2cfa8791e9fb9f10,"**Lecture.** Les versions rendues ci-dessus sont celles qui ont produit les sorties de ce carnet — un modèle MCMC n'est interprétable qu'avec son environnement. Aucune clé d'API, aucun réseau : tout l'instrument exporte vers la **console locale** (et une zone mémoire), jamais vers un collecteur distant.",,,,,,,,2cfa8791e9fb9f10,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,modele-temoin,markdown,fr,2c4a9000a23bb8e4,"## Le modèle témoin — hiérarchique à deux niveaux
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,lecture-imports,markdown,fr,2cfa8791e9fb9f10,"**Lecture.** Les versions rendues ci-dessus sont celles qui ont produit les sorties de ce carnet — un modèle MCMC n'est interprétable qu'avec son environnement. Aucune clé d'API, aucun réseau : tout l'instrument exporte vers la **console locale** (et une zone mémoire), jamais vers un collecteur distant.",,,,,,,,2cfa8791e9fb9f10,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,modele-temoin,markdown,fr,2c4a9000a23bb8e4,"## Le modèle témoin — hiérarchique à deux niveaux
 
 On reprend le terrain de [PyMC-11](PyMC-11-Modeles-Hierarchiques.ipynb) : des classes de TP dont on mesure les scores d'élèves. Chaque classe a un effet propre, mais les effets partagent une moyenne et une dispersion de population — le **partial pooling**. Le modèle est écrit en paramétrisation **non centrée** (`theta = mu + sigma_c * z`), la recette anti-funnel de la série.
 
 Le modèle est **nommé** (`classes_hierarchiques`) : ce nom se propage dans tous les artefacts de l'exécution — le log NUTS, le posterior (les variables y sont préfixées `classes_hierarchiques::…`) et nos attributs de spans. Nommer un modèle est le premier geste d'observabilité : il rend chaque artefact traçable à son modèle d'origine.
 
 La hiérarchie à deux niveaux donne un modèle d'environ une dizaine de dimensions libres (`mu`, `sigma_c`, `sigma_obs`, huit offsets `z_c`) — assez pour que la compilation et l'échantillonnage aient des coûts **visiblement distincts**, assez simple pour tenir en quelques secondes.",,,,,,,,2c4a9000a23bb8e4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,donnees,code,fr,054c48c0cccb52cd,"# Donnees synthetiques : 8 classes, effectifs tres inegaux (le shrinkage aura de quoi mordre)
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,donnees,code,fr,054c48c0cccb52cd,"# Donnees synthetiques : 8 classes, effectifs tres inegaux (le shrinkage aura de quoi mordre)
 rng = np.random.default_rng(20261001)
 
 CLASSES = [""A"", ""B"", ""C"", ""D"", ""E"", ""F"", ""G"", ""H""]
@@ -17205,8 +17205,8 @@ scores = np.concatenate(scores_par_classe)
 print(f""classes : {len(CLASSES)}, eleves : {len(scores)}"")
 for k, c in enumerate(CLASSES):
     print(f""  classe {c} : n={effectifs[k]:>2}, moyenne observee={scores_par_classe[k].mean():.3f}"")",,,,,,,,054c48c0cccb52cd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,lecture-donnees,markdown,fr,a01189d34a44a9b9,"**Lecture.** Les effectifs vont de quelques élèves à des classes pleines : les moyennes observées des petites classes sont bruyantes, et c'est précisément ce que le partial pooling corrigera — l'interprétation postérieure viendra après l'instrumentation, au [tableau récapitulatif](#posterior).",,,,,,,,a01189d34a44a9b9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,construction,code,fr,a1a24d63b4425e11,"# Modele hierarchique non centre (meme ecriture que PyMC-11)
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,lecture-donnees,markdown,fr,a01189d34a44a9b9,"**Lecture.** Les effectifs vont de quelques élèves à des classes pleines : les moyennes observées des petites classes sont bruyantes, et c'est précisément ce que le partial pooling corrigera — l'interprétation postérieure viendra après l'instrumentation, au [tableau récapitulatif](#posterior).",,,,,,,,a01189d34a44a9b9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,construction,code,fr,a1a24d63b4425e11,"# Modele hierarchique non centre (meme ecriture que PyMC-11)
 coords = {""classe"": CLASSES}
 with pm.Model(""classes_hierarchiques"", coords=coords) as modele:
     mu = pm.Normal(""mu"", mu=3.0, sigma=2.0)                     # niveau population
@@ -17218,8 +17218,8 @@ with pm.Model(""classes_hierarchiques"", coords=coords) as modele:
 
 print(modele)
 print(""variables libres :"", modele.free_RVs)",,,,,,,,a1a24d63b4425e11,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,lecture-construction,markdown,fr,92a79a406124fa20,"**Lecture.** `pm.Model` construit un **graphe symbolique** — rien n'est encore compilé ni exécuté. Les deux étapes suivantes (compiler la densité, échantillonner) sont celles que nous allons rendre observables : c'est là que la durée d'une exécution se joue.",,,,,,,,92a79a406124fa20,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,otel-setup,markdown,fr,373707b0decff2cf,"## Mettre en place OpenTelemetry
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,lecture-construction,markdown,fr,92a79a406124fa20,"**Lecture.** `pm.Model` construit un **graphe symbolique** — rien n'est encore compilé ni exécuté. Les deux étapes suivantes (compiler la densité, échantillonner) sont celles que nous allons rendre observables : c'est là que la durée d'une exécution se joue.",,,,,,,,92a79a406124fa20,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,otel-setup,markdown,fr,373707b0decff2cf,"## Mettre en place OpenTelemetry
 
 Trois pièces suffisent pour une trace visible dans un notebook :
 
@@ -17228,7 +17228,7 @@ Trois pièces suffisent pour une trace visible dans un notebook :
 - un **processeur** — ici `SimpleSpanProcessor`, qui exporte **synchrone** à la fin de chaque span (idéal en pédagogie : le span apparaît dans la cellule qui le termine ; en production on préférerait `BatchSpanProcessor`, asynchrone).
 
 Le premier span ci-dessous (`otel.smoke`) sert de contrôle : si ses lignes JSON apparaissent dans la sortie, la chaîne provider → processeur → exporteur est fermée.",,,,,,,,373707b0decff2cf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,otel-init,code,fr,74aa8e4a69c38cc8,"# Installation OTel locale : provider global + export console synchrone
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,otel-init,code,fr,74aa8e4a69c38cc8,"# Installation OTel locale : provider global + export console synchrone
 import sys as _sys
 from opentelemetry import trace
 from opentelemetry.sdk.trace import TracerProvider
@@ -17244,7 +17244,7 @@ with tracer.start_as_current_span(""otel.smoke"") as span:
     span.set_attribute(""demo"", ""verification de la chaine d'export"")
     span.set_attribute(""runtime"", ""notebook"")
 print(""--- span otel.smoke termine : sa fiche JSON ci-dessus ferme la boucle ---"")",,,,,,,,74aa8e4a69c38cc8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,lecture-anatomie,markdown,fr,5f13eedceacad048,"**Anatomie d'un span.** Dans la fiche JSON rendue ci-dessus, repérer :
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,lecture-anatomie,markdown,fr,5f13eedceacad048,"**Anatomie d'un span.** Dans la fiche JSON rendue ci-dessus, repérer :
 
 - `name` — le nom du span, la clé de lecture d'une trace ;
 - `context.trace_id` / `context.span_id` — les identifiants (une même exécution partage son `trace_id`) ;
@@ -17253,7 +17253,7 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,lecture-anatomie,mar
 - `attributes` — les faits du run (`draws`, `chains`, `target_accept`...) : **c'est ici que la configuration devient relisible sans rouvrir le code**.
 
 Ces cinq champs sont tout ce qu'un agent ou un ops relit pour reconstituer une exécution.",,,,,,,,5f13eedceacad048,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,instru-compilation,markdown,fr,8933d52e96bc38f3,"## Instrumenter la compilation
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,instru-compilation,markdown,fr,8933d52e96bc38f3,"## Instrumenter la compilation
 
 Avant d'échantillonner, PyMC compile le graphe symbolique en fonctions numériques (via PyTensor). Nous posons deux spans **wrappers** autour des appels réels :
 
@@ -17261,7 +17261,7 @@ Avant d'échantillonner, PyMC compile le graphe symbolique en fonctions numériq
 - `pymc.compile.fast` — la compilation rapide du gradient (`compile_dlogp`, mode *fast*) : la voie qu'emprunte NUTS à chaque pas.
 
 Les attributs posés (`model.name`, nombre de variables, mode) décrivent **ce qui** a été compilé — la durée du span dit **ce que ça a coûté**.",,,,,,,,8933d52e96bc38f3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,instru-compilation-code,code,fr,d8cf079187ec6f13,"# Compilation instrumentee : deux spans wrappers autour des appels PyTensor de PyMC
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,instru-compilation-code,code,fr,d8cf079187ec6f13,"# Compilation instrumentee : deux spans wrappers autour des appels PyTensor de PyMC
 with tracer.start_as_current_span(""pymc.compile.build"") as s_build:
     s_build.set_attribute(""model.name"", modele.name)
     s_build.set_attribute(""model.free_vars"", len(modele.free_RVs))
@@ -17277,13 +17277,13 @@ with tracer.start_as_current_span(""pymc.compile.fast"") as s_fast:
 pt = modele.initial_point()
 print(""logp(initial point) ="", float(logp_fn(pt)))
 print(""deux spans pymc.compile.* termines -- durees dans leurs fiches ci-dessus"")",,,,,,,,d8cf079187ec6f13,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,lecture-compilation,markdown,fr,b4335b14b37df422,"**Lecture.** Sur un modèle de cette taille, la compilation se compte en secondes et l'échantillonnage aussi — mais les **proportions** sont la leçon : sur des runs courts, le coût fixe de compilation pèse autant que l'échantillonnage lui-même. Une trace répond à cette question sans chronomètre manuel, et surtout **sans modifier le modèle**.",,,,,,,,b4335b14b37df422,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,instru-sample,markdown,fr,f64ac580e7165f5c,"## Instrumenter l'échantillonnage
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,lecture-compilation,markdown,fr,b4335b14b37df422,"**Lecture.** Sur un modèle de cette taille, la compilation se compte en secondes et l'échantillonnage aussi — mais les **proportions** sont la leçon : sur des runs courts, le coût fixe de compilation pèse autant que l'échantillonnage lui-même. Une trace répond à cette question sans chronomètre manuel, et surtout **sans modifier le modèle**.",,,,,,,,b4335b14b37df422,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,instru-sample,markdown,fr,f64ac580e7165f5c,"## Instrumenter l'échantillonnage
 
 Le span `pymc.sample` enveloppe l'appel `pm.sample` et porte **toute la configuration du run en attributs** : `draws`, `tune`, `chains`, `target_accept`, `random_seed`. Un span fils `posterior.check` enregistre les verdicts ArviZ (R-hat max, ESS bulk min, divergences) — la hiérarchie parent/enfant dit explicitement : *ce diagnostic appartient à ce run*.
 
 La barre de progression est coupée (`progressbar=False`) pour que la sortie de la cellule reste lisible : la trace console est ici l'objet d'étude.",,,,,,,,f64ac580e7165f5c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,instru-sample-code,code,fr,e227d8416be4ba29,"# Echantillonnage instrumente : span parent pymc.sample + span fils posterior.check
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,instru-sample-code,code,fr,e227d8416be4ba29,"# Echantillonnage instrumente : span parent pymc.sample + span fils posterior.check
 DRAWS, TUNE, CHAINS, TARGET_ACCEPT, SEED = 500, 500, 2, 0.9, 20261001
 
 with tracer.start_as_current_span(""pymc.sample"") as s_sample:
@@ -17309,19 +17309,19 @@ with tracer.start_as_current_span(""pymc.sample"") as s_sample:
         s_check.set_attribute(""verdict"", ""converge"" if float(sum_df[""r_hat""].max()) < 1.05 else ""a examiner"")
 
 print(""--- spans pymc.sample et posterior.check termines ---"")",,,,,,,,e227d8416be4ba29,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,lecture-sample,markdown,fr,a41095846c143521,"**Lecture de la trace.** Dans la sortie ci-dessus, deux fiches se suivent : `posterior.check` (le fils, terminé en premier), puis son parent `pymc.sample`. Vérifier sur les fiches que le `trace_id` est **le même** pour toute l'exécution, et que `parent_id` du contrôle pointe vers le `span_id` de l'échantillonnage : c'est la hiérarchie qui transforme une liste de durées en **récit d'exécution**.
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,lecture-sample,markdown,fr,a41095846c143521,"**Lecture de la trace.** Dans la sortie ci-dessus, deux fiches se suivent : `posterior.check` (le fils, terminé en premier), puis son parent `pymc.sample`. Vérifier sur les fiches que le `trace_id` est **le même** pour toute l'exécution, et que `parent_id` du contrôle pointe vers le `span_id` de l'échantillonnage : c'est la hiérarchie qui transforme une liste de durées en **récit d'exécution**.
 ",,,,,,,,a41095846c143521,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,posterior,code,fr,3e13f7934c282115,"# Le posterior, pour l'interpretation statistique (le modele n'a pas change)
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,posterior,code,fr,3e13f7934c282115,"# Le posterior, pour l'interpretation statistique (le modele n'a pas change)
 import pandas as pd
 
 tab = az.summary(idata, var_names=vars_resume)
 with pd.option_context(""display.max_rows"", None):
     display(tab)",,,,,,,,3e13f7934c282115,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,lecture-posterior,markdown,fr,31ee9f9e9f42a0e8,"**Lecture statistique** — indépendante de l'instrumentation, elle confirme le modèle témoin : `theta` des petites classes (F, G, H) s'est rétracté vers `mu` (shrinkage du partial pooling), les classes pleines conservent leurs moyennes observées. Le point du carnet : cette lecture statistique et la lecture **d'exécution** de la trace sont deux colonnes différentes du même run — ArviZ interprète la chaîne, OTel décrit le run.",,,,,,,,31ee9f9e9f42a0e8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,capture-memoire,markdown,fr,961608ce5ff459eb,"## La trace comme donnée — capture en mémoire
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,lecture-posterior,markdown,fr,31ee9f9e9f42a0e8,"**Lecture statistique** — indépendante de l'instrumentation, elle confirme le modèle témoin : `theta` des petites classes (F, G, H) s'est rétracté vers `mu` (shrinkage du partial pooling), les classes pleines conservent leurs moyennes observées. Le point du carnet : cette lecture statistique et la lecture **d'exécution** de la trace sont deux colonnes différentes du même run — ArviZ interprète la chaîne, OTel décrit le run.",,,,,,,,31ee9f9e9f42a0e8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,capture-memoire,markdown,fr,961608ce5ff459eb,"## La trace comme donnée — capture en mémoire
 
 L'export console est pédagogique mais verbeux : pour **comparer** des runs, il faut la trace sous forme manipulable. OTel fournit `InMemorySpanExporter` : on monte un second provider — local, non global — qui accumule les spans terminés dans une liste Python. On relance un échantillonnage court dans ce bac, puis on dresse le tableau des spans (nom, durée en millisecondes, attributs).",,,,,,,,961608ce5ff459eb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,capture-memoire-code,code,fr,65d301de4c0e1607,"# Second provider LOCAL (hors global) : capture en memoire pour comparaison programmatique
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,capture-memoire-code,code,fr,65d301de4c0e1607,"# Second provider LOCAL (hors global) : capture en memoire pour comparaison programmatique
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
 mem_provider = TracerProvider()
@@ -17347,15 +17347,15 @@ rows = [{
     **{k: v for k, v in sp.attributes.items()},
 } for sp in spans]
 display(pd.DataFrame(rows))",,,,,,,,65d301de4c0e1607,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,lecture-capture,markdown,fr,9668f31790c6b139,"**Lecture.** Le tableau ci-dessus est le produit final de l'instrumentation : une exécution résumée en lignes comparables. Brancher un exporteur OTLP au lieu de l'exporteur mémoire — sans toucher au code instrumenté — enverrait les mêmes spans vers un collecteur (Jaeger, Tempo...) : c'est toute la portée du standard.",,,,,,,,9668f31790c6b139,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,exercice-1,markdown,fr,35c6ad21cd54c4e5,"### Exercice 1 — Instrumenter la génération des données
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,lecture-capture,markdown,fr,9668f31790c6b139,"**Lecture.** Le tableau ci-dessus est le produit final de l'instrumentation : une exécution résumée en lignes comparables. Brancher un exporteur OTLP au lieu de l'exporteur mémoire — sans toucher au code instrumenté — enverrait les mêmes spans vers un collecteur (Jaeger, Tempo...) : c'est toute la portée du standard.",,,,,,,,9668f31790c6b139,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,exercice-1,markdown,fr,35c6ad21cd54c4e5,"### Exercice 1 — Instrumenter la génération des données
 
 La partie amont du pipeline (générer les scores) n'est pas instrumentée. Compléter `generer_donnees_instrumentee` pour qu'elle produise les mêmes données que la cellule témoin **sous un span `data.generate`** portant les attributs `n_classes`, `n_eleves` et `seed`.
 
 **Ce que l'exercice fait mesurer** — le réflexe de base : toute étape qui produit un artefact (ici, le dataset) mérite son span, sinon la première ligne du récit d'exécution manque.
 
 **Indices** : reprendre la cellule de génération telle quelle et l'envelopper d'un `with tracer.start_as_current_span(""data.generate"") as span:` ; `span.set_attribute(""n_eleves"", int(scores.shape[0]))` ; le span doit se terminer **après** la génération complète.",,,,,,,,35c6ad21cd54c4e5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,exercice-1-code,code,fr,b4d28d81ce9647ed,"# Exercice 1 -- a completer : generation de donnees sous span data.generate
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,exercice-1-code,code,fr,b4d28d81ce9647ed,"# Exercice 1 -- a completer : generation de donnees sous span data.generate
 def generer_donnees_instrumentee(seed, tracer_ref):
     # Retourne (classe_idx, scores) generes avec ce seed, sous un span data.generate
     # portant les attributs n_classes, n_eleves et seed.
@@ -17367,14 +17367,14 @@ def generer_donnees_instrumentee(seed, tracer_ref):
 
 # resultat = generer_donnees_instrumentee(20261001, tracer)  # decommenter une fois complete
 print(""Exercice 1 a completer : generation de donnees sous span data.generate."")",,,,,,,,b4d28d81ce9647ed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,exercice-2,markdown,fr,38f91543c430e829,"### Exercice 2 — Budget d'incertitude : `draws` contre la durée
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,exercice-2,markdown,fr,38f91543c430e829,"### Exercice 2 — Budget d'incertitude : `draws` contre la durée
 
 Re-échantillonner le modèle avec `draws` et `tune` divisés (par exemple deux cents au lieu de cinq cents, mêmes `chains` et `target_accept`), sous un span `pymc.sample` aux attributs à jour, suivi du contrôle `posterior.check`.
 
 **Ce que l'exercice fait mesurer** — la question de budget la plus courante : la durée du run tombe-t-elle **linéairement** avec `draws`, et que paie-t-on en diagnostic (`r_hat.max` monte-t-il, `ess_bulk.min` descend-il) ? Répondre par les attributs des spans, pas au chronomètre.
 
 **Indices** : s'inspirer de la cellule d'échantillonnage instrumenté ; comparer les attributs `duree` du span et `r_hat.max` du contrôle entre les deux configurations ; une phrase de verdict suffit.",,,,,,,,38f91543c430e829,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,exercice-2-code,code,fr,f625abfd080eb901,"# Exercice 2 -- a completer : run court instrumente, comparaison des attributs
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,exercice-2-code,code,fr,f625abfd080eb901,"# Exercice 2 -- a completer : run court instrumente, comparaison des attributs
 def run_court_instrumente(draws, tune, tracer_ref):
     # Echantillonne le modele sous span pymc.sample (attributs a jour) + posterior.check.
     # Retourne (duree_ms_du_span, r_hat_max, ess_bulk_min) lus depuis les spans.
@@ -17386,14 +17386,14 @@ def run_court_instrumente(draws, tune, tracer_ref):
 
 # comparaison = run_court_instrumente(200, 200, tracer_mem)  # decommenter ensuite
 print(""Exercice 2 a completer : budget draws contre duree, lu dans les spans."")",,,,,,,,f625abfd080eb901,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,exercice-3,markdown,fr,50b6cce2bbd07a36,"### Exercice 3 — Modèle aplati : ce que la hiérarchie change… à la trace
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,exercice-3,markdown,fr,50b6cce2bbd07a36,"### Exercice 3 — Modèle aplati : ce que la hiérarchie change… à la trace
 
 Construire le modèle **pooled** (un `theta` unique partagé par toutes les classes — plus de `z_c` ni `sigma_c`), l'instrumenter comme le témoin (spans `pymc.compile.build`, `pymc.compile.fast`, `pymc.sample`, `posterior.check`) et comparer les traces des deux modèles.
 
 **Ce que l'exercice fait mesurer** — la structure d'un modèle se lit aussi dans sa télémétrie : moins de variables libres (attribut `model.free_vars`), compilation plus courte, convergence plus facile (`r_hat.max`)… et un posterior qui a **perdu** le shrinkage. La trace ne remplace pas l'analyse statistique ; elle l'accompagne.
 
 **Indices** : écrire le modèle pooled dans un nouveau `pm.Model` ; conserver les mêmes données et le même `random_seed` ; comparer les tableaux de spans côte à côte (l'exporteur mémoire retourne une liste triable).",,,,,,,,50b6cce2bbd07a36,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,exercice-3-code,code,fr,a9a7e420576ac8a2,"# Exercice 3 -- a completer : modele pooled instrumente, comparaison des traces
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,exercice-3-code,code,fr,a9a7e420576ac8a2,"# Exercice 3 -- a completer : modele pooled instrumente, comparaison des traces
 def run_pooled_instrumente(tracer_ref):
     # Construit le modele pooled, l'echantillonne sous spans instruments.
     # Retourne la liste des spans termines (exporteur memoire local a creer).
@@ -17404,21 +17404,21 @@ def run_pooled_instrumente(tracer_ref):
 
 # spans_pooled = run_pooled_instrumente(tracer_mem)  # decommenter ensuite
 print(""Exercice 3 a completer : modele pooled instrumente, traces comparees."")",,,,,,,,a9a7e420576ac8a2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,limites,markdown,fr,15ef68e0fc3d53ee,"## Limites et anti-claims
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,limites,markdown,fr,15ef68e0fc3d53ee,"## Limites et anti-claims
 
 - **Console exporter = pédagogie.** En production, `ConsoleSpanExporter` n'est pas une destination : on branche `OTLPSpanExporter` vers un collecteur — le code instrumenté ne change pas d'une ligne, c'est l'intérêt du standard.
 - **Jamais un span par draw.** Instrumenter l'intérieur de la boucle MCMC produirait des millions de spans ; la granularité pertinente est l'appel (`sample`, `compile`), éventuellement le diagnostic.
 - **Wrappers, pas de télémétrie native.** PyMC n'expose pas de spans OTel publics : les noms `pymc.sample` / `pymc.compile.*` sont **notre convention** documentée, posée autour des appels réels. Ne pas les présenter comme des points d'API PyMC.
 - **La trace ne juge pas le modèle.** R-hat et ESS restent dans `posterior.check` en attributs : la décision statistique appartient à ArviZ et au modélisateur ; OTel décrit l'exécution, il ne remplace pas le diagnostic.
 - **Rejouabilité.** `random_seed` fixé : les durées varient d'une machine à l'autre, les quantités statistiques non.",,,,,,,,15ef68e0fc3d53ee,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,references,markdown,fr,5560e94a953e83e5,"## Références
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,references,markdown,fr,5560e94a953e83e5,"## Références
 
 - OpenTelemetry — [Python SDK : traces](https://opentelemetry.io/docs/languages/python/) et [spans (spécification)](https://opentelemetry.io/docs/specs/otel/trace/api/#span).
 - PyMC — [Documentation](https://www.pymc.io/projects/docs/en/stable/) (échantillonnage `pm.sample`, compilation `Model.compile_logp`/`compile_dlogp`).
 - ArviZ — [Diagnostics](https://python.arviz.org/) (R-hat, ESS, divergences).
 - [PyMC-11 — Modèles Hiérarchiques](PyMC-11-Modeles-Hierarchiques.ipynb) — le modèle témoin : partial pooling, shrinkage, paramétrisation non centrée.
 - Série [Aspire/OTel (.NET)](../../GenAI/Integrations-DotNet/Aspire/README.md) — le miroir C#/.NET de ce carnet (Aspire, OTLP, dashboards).",,,,,,,,5560e94a953e83e5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,retour,markdown,fr,54be075c336da4e6,**Retour** : [Série PyMC](README.md) | [Série Probas](../README.md) | [PyMC-11 — Modèles Hiérarchiques](PyMC-11-Modeles-Hierarchiques.ipynb),,,,,,,,54be075c336da4e6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,retour,markdown,fr,54be075c336da4e6,**Retour** : [Série PyMC](README.md) | [Série Probas](../README.md) | [PyMC-11 — Modèles Hiérarchiques](PyMC-11-Modeles-Hierarchiques.ipynb),,,,,,,,54be075c336da4e6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,7c287afa,markdown,fr,38b7ca626adf2887,"### Quatre questions sur les mêmes observations
 
 Avant de recevoir $y_t$, quelle loi prédit-on pour $z_t$ ? Après réception, quelle loi **filtrée** obtient-on ? Une fois la séquence terminée, que change le **lissage** ? Enfin, quelle **trajectoire entière** maximise la probabilité conditionnelle ? Cette dernière question ne se résout pas en choisissant séparément l'état le plus probable à chaque instant.
@@ -17468,8 +17468,8 @@ for t, y_t in enumerate(y_toy):
     print(f""{t:2d} {y_t:7.3f} {predit[t, 1]:11.4f} {filtre[t, 1]:11.4f} {lisse[t, 1]:10.4f}"")
 print(f""Modes marginaux : {choix_locaux}, masse jointe = {poids_finaux[indice_local]:.4f}"")
 print(f""Mode joint      : {chemins[indice_joint]}, masse jointe = {poids_finaux[indice_joint]:.4f}"")",,,,,,,,d586792e4a09ecf7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,0f8623ba,markdown,fr,9be34947e6383b1d,"À $t=2$, le filtre préfère encore l’état 0 ($P(z_2=1)\simeq 0{,}431$). En tenant compte de la quatrième observation, le lissage préfère l’état 1 ($\simeq 0{,}568$). À $t=3$, il n’y a plus d’observation future : filtrage et lissage coïncident.
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,0f8623ba,markdown,fr,92eb81071130ceb2,"À $t=2$, le filtre préfère encore l’état 0 ($P(z_2=1)\simeq 0{,}431$). En tenant compte de la quatrième observation, le lissage préfère l’état 1 ($\simeq 0{,}568$). À $t=3$, il n’y a plus d’observation future : filtrage et lissage coïncident.
 
 Les modes marginaux donnent `0011`. Ce chemin a une probabilité conditionnelle d’environ 25,25 %, contre 25,95 % pour `0000` : les observations favorisent localement un changement de régime, mais la transition hors de l’état 0 pénalise le chemin qui le réalise. Le choix dépend de la perte : les modes marginaux minimisent le nombre moyen d’états mal classés, tandis que le mode joint maximise la probabilité d’avoir toute la trajectoire juste.
 
-L’énumération vérifie les trois lois marginales en conditionnant les mêmes chemins complets sur des préfixes d’observations différents. Elle sert ici de témoin indépendant ; pour obtenir le chemin joint sur une longue série, on utilise la programmation dynamique de [Viterbi](../../NLP/03-HMM-Viterbi.ipynb), pas l’énumération.",,,,,,,,9be34947e6383b1d,,,,,,,,,,,,,,,
+L’énumération vérifie les trois lois marginales en conditionnant les mêmes chemins complets sur des préfixes d’observations différents. Elle sert ici de témoin indépendant ; pour obtenir le chemin joint sur une longue série, on utilise la programmation dynamique de [Viterbi](../../NLP/NLP-03-HMM-Viterbi-Python.ipynb), pas l’énumération.",,,,,,,,92eb81071130ceb2,,,,,,,,,,,,,,,

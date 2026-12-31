@@ -673,3 +673,113 @@ def test_cli_refuse_configuration_invalide(tmp_path, capsys, reference, absence)
     report = json.loads(capsys.readouterr().out)
     assert rc == 1
     assert report["entries"][0]["measures"][0]["failures"]
+
+
+def test_text_spaces_neutralise_la_mise_en_page_d_une_table(tmp_path):
+    """Transformation `text_spaces` : une table en colonnes alignees (Python) et
+    la meme suite de nombres en une ligne (table HTML Rust) sont conformes ;
+    un nombre different reste detecte. Sous `text` brut, les deux textes
+    different par leurs espaces : c'est bien la transformation qui rapproche."""
+    root = tmp_path / "repo"
+    _mini_notebook(root / "python.ipynb",
+                   "jeu               quota 4  quota 5\npoids President        3        3\n")
+    _mini_notebook(root / "rust_compact.ipynb",
+                   "jeu quota 4 quota 5 poids President 3 3\n")
+    _mini_notebook(root / "altere.ipynb",
+                   "jeu quota 4 quota 5 poids President 3 4\n")
+    pattern = "\\A\\s*(.*?)\\s*\\Z"
+
+    def _entry(rust_notebook: str, transform: str) -> list[dict]:
+        return [{
+            "name": "table mise en page", "python": "python.ipynb",
+            "rust": rust_notebook,
+            "measures": [{
+                "id": "table", "reference": "python", "tolerance": 0,
+                "sides": {
+                    "python": {"cell": 0, "pattern": pattern, "transform": transform},
+                    "rust": {"cell": 0, "pattern": pattern, "transform": transform},
+                }}]}]
+
+    registry = _write_registry(tmp_path / "r_spaces", _entry("rust_compact.ipynb", "text_spaces"))
+    rc, report = crc.run(registry, root)
+    assert rc == 0, report["entries"][0]["findings"]
+    assert report["entries"][0]["measures"][0]["status"] == "OK"
+
+    registry = _write_registry(tmp_path / "r_raw", _entry("rust_compact.ipynb", "text"))
+    rc, report = crc.run(registry, root)
+    assert rc == 1, "sous `text` brut, les espaces de colonne comptent"
+    assert report["entries"][0]["measures"][0]["status"] == "DIVERGENCE"
+
+    registry = _write_registry(tmp_path / "r_alt", _entry("altere.ipynb", "text_spaces"))
+    rc, report = crc.run(registry, root)
+    assert rc == 1, "`text_spaces` ne doit pas masquer un nombre different"
+
+
+def _notebook_with_outputs(path: Path, outputs: list[dict]) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    nb = {
+        "cells": [{
+            "cell_type": "code", "execution_count": 1, "metadata": {},
+            "outputs": outputs, "source": ["print(1)"],
+        }],
+        "metadata": {"kernelspec": {"name": "rust"}},
+        "nbformat": 4, "nbformat_minor": 5,
+    }
+    path.write_text(json.dumps(nb, ensure_ascii=False, indent=1), encoding="utf-8")
+    return path
+
+
+_TABLE_HTML = (
+    '<table>\n<thead>\n<tr><th>module</th>'
+    '<th style="text-align:right">theoremes</th></tr>\n</thead>\n<tbody>\n'
+    '<tr><td>Counting</td><td style="text-align:right">{n}</td></tr>\n'
+    '</tbody>\n</table>'
+)
+_TOOK_HTML = '<span style="color: rgba(0,0,0,0.4);">Took 4809ms</span>'
+
+
+def test_une_table_html_est_lue_par_son_texte_visible(tmp_path):
+    """Une sortie `text/html` sans `text/plain` qui porte une `<table>` (carnet
+    Rust : `myia_nb::table::affiche_table`) est lue par son texte visible : la
+    mesure retrouve les nombres de la table. Le decorateur `<span>Took Nms</span>`
+    d'evcxr, lui, n'entre pas dans le texte de la cellule."""
+    root = tmp_path / "repo"
+    _mini_notebook(root / "python.ipynb", "module  theoremes\nCounting         4\n")
+    rust_outputs = [
+        {"output_type": "stream", "name": "stdout", "text": ["Totaux : 4\n"]},
+        {"output_type": "execute_result", "execution_count": 1, "metadata": {},
+         "data": {"text/html": [_TABLE_HTML.format(n=4)]}},
+        {"output_type": "execute_result", "execution_count": 1, "metadata": {},
+         "data": {"text/html": [_TOOK_HTML]}},
+    ]
+    _notebook_with_outputs(root / "rust.ipynb", rust_outputs)
+    alt_outputs = [
+        {"output_type": "stream", "name": "stdout", "text": ["Totaux : 5\n"]},
+        {"output_type": "execute_result", "execution_count": 1, "metadata": {},
+         "data": {"text/html": [_TABLE_HTML.format(n=5)]}},
+    ]
+    _notebook_with_outputs(root / "altere.ipynb", alt_outputs)
+
+    text = crc.read_notebook_outputs(root / "rust.ipynb")[0]
+    assert "Counting 4" in text and "Took" not in text
+
+    def _entry(rust_notebook: str) -> list[dict]:
+        return [{
+            "name": "table html", "python": "python.ipynb", "rust": rust_notebook,
+            "measures": [{
+                "id": "table", "reference": "python", "tolerance": 0,
+                "sides": {
+                    "python": {"cell": 0, "pattern": "\\A\\s*(.*?)\\s*\\Z",
+                               "transform": "text_spaces"},
+                    "rust": {"cell": 0, "pattern": "(?s)(module theoremes.*)\\Z",
+                             "transform": "text_spaces"},
+                }}]}]
+
+    registry = _write_registry(tmp_path / "r_html", _entry("rust.ipynb"))
+    rc, report = crc.run(registry, root)
+    assert rc == 0, report["entries"][0]["findings"]
+    assert report["entries"][0]["measures"][0]["values"]["rust"] == "module theoremes Counting 4"
+
+    registry = _write_registry(tmp_path / "r_html_alt", _entry("altere.ipynb"))
+    rc, report = crc.run(registry, root)
+    assert rc == 1, "un nombre de la table HTML qui change doit diverger"

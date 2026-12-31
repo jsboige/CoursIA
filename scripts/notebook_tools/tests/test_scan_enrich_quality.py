@@ -411,6 +411,62 @@ class TestSolutionLeak:
         f = scan_solution_leak(cells)
         assert _cats(f) == {"SOLUTION_LEAK"} and f[0]["severity"] == "HIGH"
 
+    def test_sorry_inside_a_nested_lean_block_comment_is_not_an_exercise(self):
+        """#34815, remontée de revue sur #34870 : le commentaire de bloc Lean
+        s'imbrique. Un `sorry` à l'intérieur du bloc interne appartient au
+        commentaire, pas au code : la cellule n'est pas un exercice, l'extrait
+        Lean qui la précède n'est pas une solution fuitée.
+
+        Avec `src.find("-/", i + 2)`, la fermeture interne fermait le bloc
+        externe et le `sorry` ressortait en code : faux positif de la classe
+        (h), la seule de sévérité HIGH du module."""
+        cells = [
+            _md("### 4.1 Preuve de Piccirillo (2020) -- Le formalisme Lean\n"
+                "La chaine logique, module par module :\n"
+                "```lean\n"
+                "def AreMutants (k1 k2 : Knot) : Prop :=\n"
+                "  exists (d1 d2 : KnotDiagram), ...\n"
+                "theorem conway_trivial_alexander : delta(conway) = 1\n"
+                "```\n"
+                "La cellule suivante lit `knot_lean/Knots/Conway.lean`."),
+            _code("/- note : AreMutants et conway_trivial_alexander\n"
+                  "   /- mention -/\n"
+                  "sorry\n"
+                  "   -/\n"
+                  "def AreMutants (k1 k2 : Knot) : Prop := by\n"
+                  "  exact AreMutants_refl k1 k2\n"),
+        ]
+        assert scan_solution_leak(cells) == []
+
+    def test_sorry_after_a_nested_lean_block_comment_is_still_seen(self):
+        """Le jumeau positif : le `sorry` est APRÈS la fermeture du bloc
+        externe, donc en position de code -- la cellule reste un exercice et
+        l'extrait qui la précède reste une fuite."""
+        cells = [
+            _md("### Exercice 1\n```lean\ntheorem exo1_self_zero :\n"
+                "    PacLearning.trueError Dcoin (fun _ => true) (fun _ => true) = 0 := by\n"
+                "  exact PacLearning.trueError_self Dcoin (fun _ => true)\n```"),
+            _code("/- note /- mention : sorry -/ fin -/\n"
+                  "theorem exo1_self_zero :\n"
+                  "    PacLearning.trueError Dcoin (fun _ => true) (fun _ => true) = 0 := by\n"
+                  "  sorry\n"),
+        ]
+        f = scan_solution_leak(cells)
+        assert _cats(f) == {"SOLUTION_LEAK"} and f[0]["severity"] == "HIGH"
+
+    def test_unclosed_nested_lean_block_comment_keeps_the_sorry_visible(self):
+        """Le bloc externe reste ouvert à la fin de la source : une source
+        malformée ne doit pas cacher un `sorry` réel, comme pour un bloc non
+        imbriqué non fermé."""
+        cells = [
+            _md("### Exercice 1\n```lean\ntheorem exo1_self_zero :\n"
+                "    PacLearning.trueError Dcoin (fun _ => true) (fun _ => true) = 0 := by\n"
+                "  exact PacLearning.trueError_self Dcoin (fun _ => true)\n```"),
+            _code("/- note /- mention -/ theorem exo1_self_zero : True := by sorry\n"),
+        ]
+        f = scan_solution_leak(cells)
+        assert _cats(f) == {"SOLUTION_LEAK"} and f[0]["severity"] == "HIGH"
+
     def test_python_raw_string_with_escaped_quote_does_not_hide_solution_leak(self):
         src = r'''pattern = r"\""
 s = "x"

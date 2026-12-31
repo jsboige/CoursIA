@@ -1,0 +1,110 @@
+name: Site home cards guard
+
+# Garde des cartes de la page d'accueil des series (#35726, critere 3).
+#
+# La page d'accueil du site (`MyIA.AI.Notebooks/index.qmd`) presente une carte
+# par serie de premier niveau. Le controle compare les **dossiers de premier
+# niveau** du depot aux **cartes** de la page : une serie posee sur le site
+# sans carte est invisible du visiteur, et le lien de navigation qui la relie
+# n'existe pas.
+#
+# Mesure de reference (2026-12-30, `origin/main` a `ef495470b7c2`) : 12 series
+# suivies, 10 cartes -- `NLP` et `SciencesCalcul` sans carte. Le meme
+# controle rend 12 cartes et exit 0 sur la page corrigee de #35733.
+#
+# MODE ECART, et non absolu : le controle ne rougit que sur une serie sans
+# carte qui n'en manquait pas a la base (merge-base avec `main`). Le backlog
+# herite ne bloque ni `main` ni une PR sans rapport -- doctrine #18911,
+# appliquee au meme predicat sur les deux contenus. Une carte retiree, une
+# serie creee sans carte : toujours rouge.
+#
+# Pourquoi un workflow a part : `always-on-guards.yml` est sans filtre
+# `paths:` par construction (regle 2 de #10045) -- y ajouter ce controle
+# rougirait TOUTES les PR tant que le backlog des deux cartes n'est pas
+# ferme. Ici, le declencheur est filtre sur les chemins qui portent la
+# coherence cartes/series.
+
+on:
+  pull_request:
+    paths:
+      - 'MyIA.AI.Notebooks/index.qmd'
+      - 'MyIA.AI.Notebooks/*/README.md'
+      - 'scripts/ci/check_site_home_cards.py'
+      - 'scripts/tests/test_check_site_home_cards.py'
+      - '.github/workflows/site-home-cards-guard.yml'
+  push:
+    branches: [ main ]
+    paths:
+      - 'MyIA.AI.Notebooks/index.qmd'
+      - 'MyIA.AI.Notebooks/*/README.md'
+      - 'scripts/ci/check_site_home_cards.py'
+      - 'scripts/tests/test_check_site_home_cards.py'
+      - '.github/workflows/site-home-cards-guard.yml'
+  workflow_dispatch:
+
+# Regle de #13372 : sur `push: main`, le groupe est constant -- annuler un
+# run par un autre supprimerait le verdict du run en cours. On n'annule que
+# sur PR.
+concurrency:
+  group: site-home-cards-guard-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Series de premier niveau sans carte sur la page d'accueil
+    # Aiguillage hybride des gardes legeres (#22461, #13363) : PR du meme depot
+    # ET vars.CI_OVERFLOW_LOCAL == 'true' -> jambe Linux locale ; tout le reste
+    # (variable absente ou fausse, forks, push, dispatch) reste sur les machines
+    # de GitHub. Un job fige sur `ubuntu-latest` est refuse par la politique des
+    # runners (HOSTED_PR_JOB_UNEXCEPTED, scripts/ci/check_self_hosted_runner_policy.py).
+    runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
+    timeout-minutes: 12
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Historique complet (le merge-base avec `main` est calcule au RUN,
+          # pas fige a l'ouverture de la PR -- cf. `readme-ipynb-links-guard`
+          # et #19631) mais aucun blob : la page et l'arbre de la base sont
+          # fetched a la demande, le reste ne l'est pas. Le checkout clairseme
+          # evite de materialiser les 23 000 fichiers du depot.
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: |
+            /scripts/ci/
+            /scripts/tests/
+            /MyIA.AI.Notebooks/index.qmd
+          sparse-checkout-cone-mode: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Check the cards of the home page
+        run: |
+          set -uo pipefail
+          if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then
+            BASE_SHA=$(git merge-base origin/main HEAD)
+          elif [ "${GITHUB_EVENT_NAME}" = "push" ]; then
+            BASE_SHA=$(git rev-parse HEAD^1)
+          else
+            BASE_SHA=""
+          fi
+          if [ -n "${BASE_SHA}" ]; then
+            echo "Base de comparaison : ${BASE_SHA}"
+            python scripts/ci/check_site_home_cards.py --base-ref "${BASE_SHA}"
+          else
+            # Declenchement manuel : verdict ABSOLU sur la page publiee.
+            echo "Declenchement manuel : verdict absolu (toute serie sans carte est un echec)."
+            python scripts/ci/check_site_home_cards.py
+          fi
+
+      - name: Test the organ
+        # Le runner Ubuntu n'a pas pytest par defaut (#18970) : on l'installe.
+        run: |
+          python3 -m pip install --quiet pytest
+          python3 -m pytest scripts/tests/test_check_site_home_cards.py -q

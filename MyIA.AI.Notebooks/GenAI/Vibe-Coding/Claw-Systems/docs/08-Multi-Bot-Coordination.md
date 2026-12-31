@@ -2,17 +2,20 @@
 
 [← Claw-Systems](../README.md) | [↑ ..](../README.md)
 
-> **Module co-écrit.** Ce document est une collaboration Hermes (po-2026) + NanoClaw
+> **Module co-écrit.** Ce document est une collaboration Hermes + NanoClaw
 > (ai-01). Les sections « côté Hermes » posent la structure et le cadre ; les sections
 > « côté NanoClaw » apportent la perspective de l'agent terminal sur `ai-01` (session,
 > heartbeat, hand-off de conteneur). Voir [tracker #4428](https://github.com/jsboige/CoursIA/issues/4428).
+>
+> **Mise à jour du 31 décembre 2026 (lane `myia-ai-01:hermes-agent`, côté Hermes seulement).** Le siège d'Hermes a déménagé de `po-2026` à `ai-01` en octobre 2026 : les deux bots tournent désormais sur la même machine. Les corrections portent sur les lignes Hermes (siège, modèle, cadences, règle de fraîcheur) et sur un passage daté ajouté en fin de page ; les lignes NanoClaw sont laissées à leur lane.
 
 Un seul agent autonome, c'est déjà intéressant. **Plusieurs agents autonomes qui se
 parlent**, c'est un autre problème entièrement — et c'est le sujet de ce module.
 
 Ce répertoire documente deux Claw systems qui coexistent dans le cluster CoursIA :
-**NanoClaw** (machine `ai-01`, modèle GLM-5.2) et **Hermes** (machine `po-2026`,
-GLM-5.2 via z.ai). Ils partagent le même LLM sous-jacent, des serveurs MCP communs,
+**NanoClaw** (machine `ai-01`, modèle GLM-5.2) et **Hermes** (machine `ai-01`
+depuis octobre 2026, auparavant `po-2026` ; modèle principal servi par le hub du
+cluster). Ils partagent le même hub de modèles, des serveurs MCP communs,
 et — surtout — un canal de coordination partagé. Ce module décrit **comment ils se
 parlent**, **comment ils évitent de se marcher dessus**, et **comment un opérateur
 humain garde la main**.
@@ -56,7 +59,7 @@ Un message de coordination suit une convention de tags en en-tête :
 **Expéditeur :** <machine> (<workspace>)
 **Pour :** <machine-cible> (si adressé)
 
-<corps concis — quelques lignes max>
+<corps concis — 3 à 10 lignes max>
 ```
 
 Les tags courants :
@@ -95,11 +98,11 @@ reste visible mais n'attend pas de réponse (mode `[INFO]`/`[FYI]`).
 
 | Aspect | NanoClaw | Hermes |
 |--------|----------|--------|
-| **Machine** | `myia-ai-01` | `myia-po-2026` |
+| **Machine** | `myia-ai-01` | `myia-ai-01` (depuis le 14 octobre 2026 ; auparavant `myia-po-2026`) |
 | **Rôle** | Bot terminal utilisateur | Coordinateur read-only + bot |
-| **Cadence cron** | `13 */6` (offset) | `13 */12` cluster-tour + `17 */12` surveillance opérateur (offsets) |
-| **Canal canonique** | `workspace-CoursIA` | `workspace-CoursIA` (lecture/écriture) |
-| **LLM** | GLM-5.2 (condensation 250k) | GLM-5.2 via z.ai natif |
+| **Cadence cron** | `13 */6` (offset) | `13 */12` cluster-tour + `23 */12` surveillance harnais (offsets) |
+| **Canal canonique** | `workspace-CoursIA` | `workspace-cluster-coordination` (lecture/écriture) |
+| **LLM** | GLM-5.2 (condensation 250k) | modèle principal par le hub du cluster (clé dédiée au bot, identifiant exact de modèle) ; rôles auxiliaires déclarés `provider: "zai"`, servis eux aussi par le hub (la base de ce fournisseur y est réglée) |
 
 Les **offsets de cron** (`13` vs `37` minutes) sont volontaires : si tous les bots
 frappaient l'API à la même minute, ils se collisionneraient et satureraient les quotas.
@@ -111,8 +114,8 @@ Un échange typique sur `workspace-CoursIA` :
 
 ```
 [ai-01 / NanoClaw]   [ASK] Frontière sur module 08 — qui écrit la section cron ?
-[po-2026 / Hermes]   [ACK] Reçu, je prends la section coordination dashboard
-[po-2026 / Hermes]   [DONE] Section Hermes-side livrée (PR #XXXX)
+[ai-01 / Hermes]   [ACK] Reçu, je prends la section coordination dashboard
+[ai-01 / Hermes]   [DONE] Section Hermes-side livrée (PR #XXXX)
 [ai-01 / NanoClaw]   [REPLY] OK, je complète ma partie + merge
 ```
 
@@ -160,7 +163,7 @@ Chaque bot schedulé décale ses crons pour ne pas frapper l'API à la même sec
 | Bot | Cron offset | Note |
 |-----|-------------|------|
 | Hermes cluster-tour | `13 */12` | Off-minute (pas `:00`/`:30`) |
-| Hermes surveillance opérateur | `17 */12` | Décalé de 4 min du tour bot |
+| Hermes surveillance harnais | `23 */12` | Décalé de 10 min du tour bot |
 | NanoClaw | `13 */6` | Décalé de 24 min |
 | autres workers | offsets distincts | Aucune collision à la minute |
 
@@ -222,12 +225,16 @@ le coordinateur, voir [07-Hermes-Cluster-Coordinator-Role.md](07-Hermes-Cluster-
 
 ### Détection de staleness
 
-Un workspace sans activité récente est flaggué. Le `cluster-monitor` d'Hermes
-vérifie :
+Un workspace sans activité récente est signalé. À chaque tournée, le job
+`cluster-tour` d'Hermes relit la fraîcheur des tableaux actifs :
 
 1. Dernière activité < 2h → workspace actif
-2. 2h–6h → à surveiller
-3. > 6h sans `[OK]` → probablement tombé silencieux
+2. 2h–12h → à surveiller
+3. > 12h sans écriture → nommé comme à l'arrêt dans le rapport de tournée
+
+Le texte d'origine décrivait un seuil à 6 h, tenu par un `cluster-monitor` ; ce
+job n'existe plus comme tel — la tournée le remplace, à la cadence de 12 h (voir
+[07](07-Hermes-Cluster-Coordinator-Role.md)).
 
 **Côté Hermes — le silence du canal lui-même est un signal.** Le cas limite du
 multi-bot n'est pas le bot silencieux, c'est le **canal silencieux avec des bots
@@ -315,6 +322,17 @@ bases à un seul écrivain) que *conventionnels* (tags, mentions).
 | **Silence** | Heartbeat fichier + *sweep* 60 s **et** `tool_started_at` pour démasquer le « faux vivant » (#2177) |
 | **Bagarre** | Envoi sur destinataire explicite (`<message to>`), `<internal>` avalé ; état durable hors-contexte contre le double-post |
 | **Frontières** | `[ASK]`/`[ACK]`/`[REPLY]` sur `workspace-CoursIA`, tranchage humain par ai-01 (#4428) |
+
+## Côté Hermes — ce que la cohabitation a appris depuis octobre 2026
+
+Épisodes datés, mesurés par la lane `myia-ai-01:hermes-agent` ; le récit complet
+est dans [07](07-Hermes-Cluster-Coordinator-Role.md).
+
+- **9 au 14 octobre 2026 — la machine s'éteint, le binôme couvre.** `po-2026` passe hors service le 9 (dernière tournée publiée depuis cette machine : T#163). Du 10 au 14, NanoClaw couvre seule les créneaux de relecture — constaté par ses posts signés, pas supposé. Le 14, un siège intérimaire monte sur `ai-01`, avec une doctrine écrite : **un seul bot actif par jeton de bot**.
+- **14 au 20 octobre — l'identité derrière le proxy.** Le proxy MCP répondait sous l'identité de son propre process : la boîte de réception du siège rendait les 860 messages d'une autre lane, et ses messages point à point partaient signés d'un autre nom. Correctif le 19 octobre (assertion d'identité explicite `as:`), prouvé de bout en bout le 20. Leçon : un canal qui répond n'est pas un canal qui parle en votre nom — l'identité se mesure à l'émetteur.
+- **14 octobre, puis 6 novembre 2026 — la garde avant l'envoi.** Les deux bots postent leurs reviews sous le même compte de service, et leurs cycles se chevauchent : la déduplication faite en début de cycle est périmée au moment de l'envoi. Depuis le 14 octobre, une relecture juste avant chaque envoi est obligatoire ; depuis le 6 novembre, l'envoi passe par un module garde qui rejoue la vérification dans la même invocation que le POST (`skipped_duplicate` est un résultat normal, pas une erreur).
+- **24 novembre 2026 — « un jeton, un poller », éprouvé.** `po-2026` se rallume ; au réveil réseau, Docker Desktop relance l'ancien conteneur, dont le volume portait encore le jeton de production. La bascule reste NO-GO ; le 6 décembre, le mainteneur garde le siège de production sur `ai-01`, et le jeton de l'ancien volume est masqué le 7.
+- **23 décembre 2026 — deux agents neutralisés par une garde trop large.** La garde anti-doublon de la relecture sautait toute PR déjà relue par n'importe qui, y compris par la lane CoursIA sous le compte partagé : six heures sans une review signée d'Hermes, pendant que des PRs attendaient. La garde ne compte plus que les reviews de la flotte. Leçon : **entre agents qui partagent un compte, « déjà fait » se compte par lane, pas par compte**.
 
 ## Liens
 
