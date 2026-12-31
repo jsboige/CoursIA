@@ -85,17 +85,14 @@ runs:
           sleep $((attempt * 15))
         done
 
-    # #27727 : le `path` archive tout `~/.elan/toolchains`, or le runner
-    # porte deja une toolchain preinstallee et le restore ramene celle de
-    # l'entree precedente : sans prune, chaque entree archive deux
-    # toolchains. Mesure du 31/12 (evict_orphan_caches.py --json) : l'entree
-    # `elan-toolchain-Linux-leanprover-lean4-v4.35.0` pèse 1474 MiB, contre
-    # ~700 MiB pour les autres versions -- 3,8 Go de toolchains sur 10 Go de
-    # quota, et ce sont ces entrees gonflees qui evincent les `lake-*`.
-    # On ne garde que le repertoire de la version demandee (nom ecape par
-    # elan, cf. le pas `Resolve` ci-dessus). Fail-open : si aucun repertoire
-    # ne porte exactement le nom ecape, on ne supprime rien -- le save
-    # archive l'arbre entier comme avant, jamais un repertoire vide.
+    # #27727 : le `path` archive tout `~/.elan/toolchains`. Une entree peut donc
+    # porter plus que la toolchain demandee : le 31/12, celle de `v4.35.0` pese
+    # 1474 MiB alors que l'archive officielle en fait 567 ; les trois autres
+    # versions tiennent en 698 a 712 MiB. On ne garde que le repertoire de la
+    # version demandee (nom echappe par elan, cf. le pas `Resolve`).
+    # Fail-open : si aucun repertoire ne porte exactement le nom echappe, on ne
+    # supprime rien. Une entree deja trop grosse n'est pas reecrite (cle
+    # existante) : elle se supprime une fois a la main.
     - name: Prune non-requested toolchains before save
       if: steps.toolchain.outputs.safe != '' && github.ref == 'refs/heads/main' && steps.toolchain-cache.outputs.cache-hit != 'true'
       shell: bash

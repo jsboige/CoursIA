@@ -93,12 +93,10 @@ def test_no_fourth_copy_escapes_the_guard():
 
 
 def test_save_prunes_non_requested_toolchains():
-    """#27727 : le `path` archive tout `~/.elan/toolchains`, or le runner
-    porte deja une toolchain preinstallee -- sans prune, chaque entree
-    archive deux toolchains (mesure du 31/12 : l'entree v4.35.0 pèse
-    1474 MiB, contre ~700 MiB pour les autres versions). Le prune doit
-    preceder le save et ne garder que le repertoire de la version
-    demandee, nom ecape par elan (`/` -> `--`, `:` -> `---`)."""
+    """#27727 : le `path` archive tout `~/.elan/toolchains` ; le 31/12, l'entree
+    v4.35.0 pesait 1474 MiB contre environ 700 pour les autres. Le prune doit
+    preceder le save et ne garder que le repertoire de la version demandee,
+    nom echappe par elan (`/` -> `--`, `:` -> `---`)."""
     lignes = ORGAN.read_text(encoding="utf-8").splitlines()
     index_save = next(
         i for i, ligne in enumerate(lignes) if "actions/cache/save@v4" in ligne
@@ -109,7 +107,7 @@ def test_save_prunes_non_requested_toolchains():
     )
     assert prune < index_save, "le prune doit preceder le save"
     bloc = "\n".join(lignes[prune:index_save])
-    assert "sed 's|/|--|g; s|:|---|g'" in bloc, "le nom ecape d'elan doit etre recalcute"
+    assert "sed 's|/|--|g; s|:|---|g'" in bloc, "le nom echappe d'elan doit etre recalcule"
     assert '! -name "$ESCAPED"' in bloc, "seul le repertoire de la version demandee doit etre garde"
     assert 'github.ref == \'refs/heads/main\'' in bloc, (
         "le prune ne doit tourner que quand le save va tourner (main)"
