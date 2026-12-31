@@ -15,10 +15,12 @@ modèle **hors campagne**, et chaque provenance est donnée.
   toute mesure, quatre témoins, cas cachés choisis par une autre lane,
   résultats donnés par taille de modèle (#20299).
 - **Lane** : `myia-ai-01:CoursIA-2`. **Échéance** : 10/01.
-- **Amendements** : deux, datés des 30 et 31/12/2026 (voir « Amendements »
+- **Amendements** : trois, datés des 30 et 31/12/2026 (voir « Amendements »
   ci-dessous). Le premier fixe des paramètres laissés ouverts sans changer
   les seuils ; le second gèle un suivi postérieur des cas cachés avant leur
-  remise et ne modifie pas les critères scellés de la campagne canonique.
+  remise et ne modifie pas les critères scellés de la campagne canonique ; le
+  troisième range les archives de fidélité du jumeau dans `traces/jumeau/` et
+  ne touche à aucun seuil, critère ni chiffre.
 
 ---
 
@@ -74,7 +76,7 @@ valeurs attendues ; les issues affaiblissantes A1 à A4.
    python scripts/extract_sae_fidelity.py \
      --model Qwen/Qwen3-1.7B \
      --sae-repo Qwen/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50 \
-     --layer-frac 0.5 --allow-sibling
+     --layer-frac 0.5 --allow-sibling --out-dir traces/jumeau
 
    # M2 — traces sparse du jumeau
    python scripts/extract_sae_traces.py \
@@ -92,7 +94,7 @@ valeurs attendues ; les issues affaiblissantes A1 à A4.
    python scripts/extract_sae_fidelity.py ... --permute-decoder 0 --out-dir traces/temoin
    ```
 
-   L'artefact M1 est nommé `traces/calib_fidelity_qwen3-1-7b_layer14of28.npz`
+   L'artefact M1 est nommé `traces/jumeau/calib_fidelity_qwen3-1-7b_layer14of28.npz`
    ; celui de M2 `traces/ict21_sae_qwen3-17b_layer14of28_trained.npz`. Les
    traces du **modèle de base** ne sont pas re-produites : elles sont déjà
    dans le dépôt (`traces/ict21_sae_qwen3-17b-base_layer14of28_trained.npz`,
@@ -169,6 +171,35 @@ porte sur M2 seulement ; il ne prétend pas mesurer M1/FVU ni M3.
 ne constitue pas un intervalle de confiance sur une population de prompts.
 La batterie cachée fournit une validation indépendante de contenu, pas une
 preuve de généralisation à tous les textes.
+
+### Amendement n° 3 — le répertoire des archives du jumeau, 31/12/2026
+
+**Pourquoi cet amendement existe.** Les archives de fidélité du jumeau
+(`calib_fidelity_qwen3-1-7b_layer14of28.npz` et sa variante `sanspos0`) ont
+été produites dans `traces/`, à l'emplacement que la fiche annonçait. Or le
+registre des traces de calibration (`ict/sae_scales.py`) balaie
+`traces/calib_fidelity_*.npz` et n'admet que les traces dont le modèle est
+l'un des sept backbones enregistrés : une trace mesurée en appariement
+`sibling` — le SAE appris sur la base, appliqué au jumeau — n'est pas une
+calibration de backbone, elle n'a pas sa place dans ce registre. Les deux
+archives du jumeau sont donc déplacées dans `traces/jumeau/`, comme les
+témoins le sont dans `traces/temoin/`.
+
+**Ce que cet amendement ne fait pas.** Il ne modifie aucun seuil, aucun
+critère, aucun chiffre mesuré et aucune provenance : les deux fichiers sont
+déplacés à l'octet près (empreinte SHA-256 inchangée pour les deux — seul le
+chemin change). Il ne touche pas aux traces M2 (`ict21_sae_*`), qui ne
+font pas partie de la famille balayée par le registre et restent en place.
+
+**Ce qu'il fixe.**
+
+1. **Les archives de fidélité du jumeau vivent dans `traces/jumeau/`.** Les
+   commandes qui les produisent portent `--out-dir traces/jumeau` ; le
+   tableau de la §3 et les chemins cités dans la fiche de résultats suivent.
+2. **Le registre des calibrations n'est pas modifié.** Aucune trace de
+   calibration d'un backbone enregistré n'est déplacée : le cliquet
+   (`test_traces_committees_forment_un_cliquet_d_au_moins_quatre_backbones`)
+   reste vérifié sur le même ensemble de traces qu'avant.
 
 ---
 
@@ -311,7 +342,7 @@ sont pas un résultat de la campagne.
 
 | Mesure | Artefact | Ce qu'il porte |
 |---|---|---|
-| M1 | `traces/calib_fidelity_qwen3-1-7b_layer14of28.npz` | `counts_*`, `l0_vals_*`, rapport JSON, meta (modèle, SAE, couche, **appariement**) |
+| M1 | `traces/jumeau/calib_fidelity_qwen3-1-7b_layer14of28.npz` | `counts_*`, `l0_vals_*`, rapport JSON, meta (modèle, SAE, couche, **appariement**) |
 | M1 témoins | `traces/temoin/…_temoin_constant_…npz`, `…_temoin_permute<G>_…npz` | les mêmes quantités, reconstruction constante ou décodeur permuté |
 | M2 | `traces/` (traces sparse des deux modèles) + `runs/sondes_m2_panneau.json` | panneau de features, contrastes signés, null de permutation |
 | M3 | `runs/reread_control_<slug>.json` | part divergente par prompt, témoins, verdict |

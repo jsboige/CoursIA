@@ -284,7 +284,7 @@ choisis par une autre lane.
 
 | Artefact | Contenu |
 |---|---|
-| `traces/calib_fidelity_qwen3-1-7b_layer14of28.npz` | M1, jumeau |
+| `traces/jumeau/calib_fidelity_qwen3-1-7b_layer14of28.npz` | M1, jumeau |
 | `traces/calib_fidelity_qwen3-1-7b-base_layer14of28.npz` | M1, base (déjà dans le dépôt) |
 | `traces/temoin/calib_fidelity_qwen3-1-7b_temoin_constant_layer14of28.npz` | M1, témoin 1 |
 | `traces/temoin/calib_fidelity_qwen3-1-7b_temoin_permute0_layer14of28.npz` | M1, témoin 2 (G = 0) |
@@ -300,13 +300,22 @@ choisis par une autre lane.
 | `runs/sondes_m2_panneau_caches_posthoc.json` | §7.4, panneau sans premier jeton appliqué aux cas cachés |
 | `scripts/analyse_sondes_panneau_caches_posthoc.py` | l'organe du §7.4 (panneau du §3 appliqué aux cas cachés) |
 | `traces/calib_fidelity_qwen3-1-7b-base_sanspos0_layer14of28.npz` | §8, M1 de la base, population sans la position initiale |
-| `traces/calib_fidelity_qwen3-1-7b_sanspos0_layer14of28.npz` | §8, M1 du jumeau, population sans la position initiale |
+| `traces/jumeau/calib_fidelity_qwen3-1-7b_sanspos0_layer14of28.npz` | §8, M1 du jumeau, population sans la position initiale |
 | `scripts/analyse_m1_positions.py` | l'organe du §8 (met les deux populations en regard) |
 
 Les traces de la **base** pour M2 (`traces/ict21_sae_qwen3-17b-base_layer14of28_trained.npz`)
 ne sont pas re-produites : elles sont déjà dans le dépôt, produites par le
 même organe sur les mêmes jeux, et la fiche les renvoyait déjà comme
 référence publiée.
+
+Les deux archives de fidélité du **jumeau** vivent dans `traces/jumeau/` : elles
+sont mesurées en appariement `sibling` — le SAE appris sur la base, appliqué
+au jumeau conversationnel — et ne sont donc pas des calibrations de backbone.
+Le registre des traces de calibration (`ict/sae_scales.py`) n'admet que les
+traces d'un des sept backbones enregistrés ; les deux fichiers y ont donc été
+déplacés **tels quels** (empreinte SHA-256 inchangée), comme les témoins le
+sont dans `traces/temoin/`. Voir l'amendement n° 3 de la fiche de
+pré-enregistrement.
 
 **Rejouer le panneau** (CPU, ~2 s) :
 
@@ -622,7 +631,7 @@ python scripts/extract_sae_fidelity.py --model Qwen/Qwen3-1.7B-Base \
 # jumeau (le SAE a été appris sur la base : la lignee doit être declaree)
 python scripts/extract_sae_fidelity.py --model Qwen/Qwen3-1.7B \
   --sae-repo Qwen/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50 --layer-frac 0.5 \
-  --variant-tag sanspos0 --allow-sibling --out-dir traces
+  --variant-tag sanspos0 --allow-sibling --out-dir traces/jumeau
 ```
 
 Analyse (CPU, quelques secondes) :
@@ -630,7 +639,7 @@ Analyse (CPU, quelques secondes) :
 ```bash
 python scripts/analyse_m1_positions.py \
   --base-trace traces/calib_fidelity_qwen3-1-7b-base_sanspos0_layer14of28.npz \
-  --twin-trace traces/calib_fidelity_qwen3-1-7b_sanspos0_layer14of28.npz
+  --twin-trace traces/jumeau/calib_fidelity_qwen3-1-7b_sanspos0_layer14of28.npz
 ```
 
 **Ce que la mesure ne dit pas.** Elle porte sur la seule batterie
