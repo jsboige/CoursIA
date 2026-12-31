@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-ai-01:CoursIA
+python_sha: 1491369714c3431be8cbd2187b7bd09fac8af377
+csharp_sha: a7a60b5e49bc50222f7a734cafc284702cc9a133
+content_python_sha: 80298f9a7e7494301cf5f53705cf23e0237e24c7119a18533b4051a481fe9fbd
+content_csharp_sha: 8befa3a60756ce1adea56b99ccc2fc81157efb5f44e578a77776ef5d84b4a529
+rust_sha: 6ce7f6f03863bafa62579f455eebdc6b3977a00a
+content_rust_sha: 1e5c5e07b8d0fe3c92680b10db183d9a24a3b7f8e6cf732f0682cf454888ef36
+reason: Deux mots accentués dans une cellule markdown du carnet Python ; code et sorties
+  inchangés, côté C# inchangé.
+audit_kind: manual
