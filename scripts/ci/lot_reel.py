@@ -70,6 +70,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+# `merge_ready` (l'echantillon de l'attestation jumelle) habite le dossier
+# voisin : il est ajoute EN DERNIER, pour ne rien masquer (rien de ce
+# dossier ne porte le nom d'un module de `scripts/ci`).
+sys.path.append(str(Path(__file__).resolve().parents[1] / "coordination"))
 import lot_arbre  # noqa: E402
 import lot_reel_selection  # noqa: E402
 import lot_statut  # noqa: E402
@@ -89,9 +93,13 @@ ARTEFACT = "lot-attribution"
 #: Etats de la suite lourde (`suite_lourde`) dont le verdict revient au lot.
 A_JUGER = lot_reel_selection.A_JUGER
 
-#: Taille max du lot : garde le coût de la recherche du coupable à 25 rejeux
-#: individuels au plus après le test commun. La suite complète, elle, est fixe.
-TAILLE_MAX = 25
+#: Taille max du lot : borne le nombre de rejeux individuels que la recherche
+#: du coupable peut costing apres le test commun (la suite complete, elle, est
+#: fixe). Porte a 80 le 31/12 (#34919) : un lot de 96 PR est passe (run
+#: 52871329985) dans la limite de 60 min du job ; un lot de 25 et un lot de 96
+#: occupent les deux memes machines une seule fois -- la taille ne coute
+#: presque rien, l'attente coute tout.
+TAILLE_MAX = 80
 #: Ecart minimal entre deux departs : laisse le temps au lot de se remplir.
 INTERVALLE_S = 90 * 60
 #: Un lot sans resultat au bout de ce delai est abandonne ; ses PRs repartent. Le
@@ -202,6 +210,10 @@ class Forge:
             nodes { number isDraft baseRefName headRefOid mergeable
               headRepository { nameWithOwner }
               reviews(last: 5, author: "%s", states: [APPROVED]) { nodes { commit { oid } } }
+              toutes: reviews(last: 20) { nodes { state submittedAt commit { oid } } }
+              refus: reviews(last: 10, states: [CHANGES_REQUESTED]) { nodes {
+                state submittedAt commit { oid } } }
+              files(first: 100) { nodes { path } }
               commits(last: 1) { nodes { commit { status {
                 context(name: "%s") { state creator { login } } } } } } } } } }""" % (
             COORDINATEUR, CONTEXTE)
@@ -224,6 +236,25 @@ class Forge:
             "--jq", ".check_runs[] | {name, conclusion} | tojson",
         )
         return [json.loads(ligne) for ligne in sortie.splitlines() if ligne.strip()]
+
+    def attestation_twin(self, pr: dict) -> str | None:
+        """L'attestation jumelle de cette PR decrit-elle l'arbre de fusion ?
+
+        Personne ne publie ce verdict sur GitHub : `merge_ready` le calcule au
+        moment du merge, sur l'arbre de fusion. Le lot doit le calculer
+        lui-meme, AVANT de composer -- une PR dont l'attestation est perimee
+        rouge le lot pour une cause qui n'est pas son verdict (#34919).
+
+        La mesure est celle de `merge_ready` : meme organe, meme arbre, meme
+        motif. L'import est local -- `merge_ready` importe `lot_reel`, et le
+        sens inverse se bouclerait au niveau du module.
+        """
+        import merge_ready  # noqa: PLC0415 -- import tardif : merge_ready importe lot_reel
+
+        runner = merge_ready.SubprocessRunner()
+        fichiers = [{"path": chemin} for chemin in pr.get("fichiers") or []]
+        return merge_ready.twin_attestation_reason(
+            runner, pr["pr"], pr["tete"], fichiers)
 
     def statut(self, tete: str, vert: bool, description: str, url: str) -> None:
         self.api(f"statuses/{tete}", entree={
@@ -375,7 +406,8 @@ def eligibles(prs: list[dict]) -> list[dict]:
 def choisir(forge: Forge, etat: dict, seules: list[int]) -> tuple[list[dict], int]:
     """Rend le prochain lot et le nombre d'approuvees a juger laisse hors lot."""
     return lot_reel_selection.choisir(
-        forge, etat, seules, suite_lourde, TAILLE_MAX, DEPOT, COORDINATEUR)
+        forge, etat, seules, suite_lourde, TAILLE_MAX, DEPOT, COORDINATEUR,
+        attestation_twin=forge.attestation_twin)
 
 
 # --- le tour ---------------------------------------------------------------------------
@@ -814,6 +846,10 @@ def tour(maintenant: bool = False, a_blanc: bool = False, seules: list[int] | No
     prs, approuvees_hors_lot = choisir(forge, etat, seules or [])
     dit.append(partir(forge, etat, prs, a_blanc) if prs else "aucune PR a tester")
     dit.append(f"{approuvees_hors_lot} PR approuvee(s) restent hors du lot")
+    ecartees = etat.get("ecartees") or {}
+    if ecartees:
+        dit.append("PR(s) ecartee(s) du lot : "
+                   + ", ".join(f"{numero} ({motif})" for numero, motif in sorted(ecartees.items())))
     return " | ".join(dit)
 
 

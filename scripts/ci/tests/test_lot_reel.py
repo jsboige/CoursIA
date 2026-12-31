@@ -183,6 +183,43 @@ def test_les_prs_qui_n_entrent_pas_dans_un_lot(ecart: dict) -> None:
     assert lot_reel.eligibles([_pr(1, **ecart)]) == []
 
 
+# --- la derniere revue decide (#34919) ------------------------------------------------
+
+
+def _revue(oid: str, state: str, submitted_at: str) -> dict:
+    """Une revue, avec son etat et son heure (les deux portent le verdict)."""
+    return {"commit": {"oid": oid}, "state": state, "submittedAt": submitted_at}
+
+
+def test_une_pr_refusee_sur_la_tete_courante_n_entrent_pas_dans_un_lot() -> None:
+    """L'approbation posee AVANT le refus ne vaut plus rien (#34919)."""
+    approuvee = {"nodes": [{"commit": {"oid": "t1"}}]}
+    refus = {"nodes": [_revue("t1", "CHANGES_REQUESTED", "2026-12-31T02:00:00Z")]}
+    assert lot_reel.eligibles([_pr(1, reviews=approuvee, refus=refus)]) == []
+
+
+def test_un_refus_porte_sur_une_ancienne_tete_n_ecarte_pas_la_pr() -> None:
+    """Une revue parle de la tete qu'elle a vue, pas de la tete courante."""
+    refus = {"nodes": [_revue("vieux", "CHANGES_REQUESTED", "2026-12-31T02:00:00Z")]}
+    prs = [_pr(1, refus=refus)]
+    assert [p["pr"] for p in lot_reel.eligibles(prs)] == [1]
+
+
+def test_une_approbation_postee_apres_un_refus_laisse_passer_la_pr() -> None:
+    """La DERNIERE voix decide : une approbation plus recente redonne la PR."""
+    voix = {"nodes": [_revue("t1", "CHANGES_REQUESTED", "2026-12-31T02:00:00Z"),
+                      _revue("t1", "APPROVED", "2026-12-31T03:00:00Z")]}
+    prs = [_pr(1, toutes=voix)]
+    assert [p["pr"] for p in lot_reel.eligibles(prs)] == [1]
+
+
+def test_une_revue_sans_etat_n_est_pas_un_refus() -> None:
+    """Une revue qui ne dit rien du droit de fusionner n'en dit rien du lot."""
+    voix = {"nodes": [{"commit": {"oid": "t1"}}]}
+    prs = [_pr(1, toutes=voix)]
+    assert [p["pr"] for p in lot_reel.eligibles(prs)] == [1]
+
+
 class Forge:
     """GitHub simule : note ce que l'organe y ecrit."""
 
@@ -196,6 +233,14 @@ class Forge:
         self.panne_de_main: str | None = None
         self.commentaires: list[str] = []
         self.gestes: list[str] = []
+        #: Le verdict jumelle rendu par PR (None = conforme).
+        self.attestations: dict[int, str | None] = {}
+        #: Les PRs dont l'attestation a ete demandee.
+        self.attestations_consultes: list[int] = []
+
+    def attestation_twin(self, pr: dict) -> str | None:
+        self.attestations_consultes.append(pr["pr"])
+        return self.attestations.get(pr["pr"])
 
     def en_service(self): return self.service
     def main_attend(self):
@@ -249,6 +294,101 @@ def test_le_lot_reprend_une_pr_aux_jambes_annulees() -> None:
     assert approuvees_hors_lot == 0
 
 
+# --- les PRs ecartees du lot (#34919) --------------------------------------------------
+
+
+def test_un_lot_de_plus_de_vingt_cinq_prs_tient_dans_un_seul_lot() -> None:
+    """Le plafond est a 80 : un lot de 96 PR a passe dans la limite du job."""
+    assert lot_reel.TAILLE_MAX == 80
+    forge = Forge([_pr(n) for n in range(1, 97)],
+                  {f"t{n}": SAUTEE for n in range(1, 97)})
+    choisis, _ = lot_reel.choisir(forge, _etat(), [])
+    assert len(choisis) == 80
+
+
+@pytest.mark.parametrize("chemin, attendu", [
+    ("MyIA.AI.Notebooks/NLP/NLP-99-Nouveau-Python.ipynb", "test_manifeste_livre_est_valide"),
+    ("MyIA.AI.Notebooks/IIT/IIT-99-Nouveau-Python.ipynb", "test_manifeste_livre_est_valide"),
+    ("docs/curriculum/qualification/manifest.json", "test_manifeste_livre_est_valide"),
+    ("MyIA.AI.Notebooks/GameTheory/GT-99-CSharp.ipynb", "test_mt19937_confrontation"),
+    ("scripts/notebook_tools/mt19937_inventaire.py", "test_mt19937_confrontation"),
+    ("scripts/coordination/tapis_rapide.py", "test_main_freshness_organes"),
+    ("docs/reference/tapis-rapide.md", "test_main_freshness_organes"),
+])
+def test_une_pr_qui_touche_le_sujet_d_un_test_que_le_lot_seul_joue_est_ecartee(
+        chemin: str, attendu: str) -> None:
+    """La CI de la PR ne joue pas ce test : le lot le jouerait, et rougirait."""
+    pr = _pr(1, files={"nodes": [{"path": chemin}]})
+    forge = Forge([pr], {"t1": SAUTEE})
+    etat = _etat()
+
+    choisis, _ = lot_reel.choisir(forge, etat, [])
+
+    assert choisis == []
+    assert attendu in etat["ecartees"]["1"]
+
+
+def test_une_pr_qui_ne_touche_aucun_sujet_entere_dans_le_lot() -> None:
+    pr = _pr(1, files={"nodes": [{"path": "scripts/ci/lot_reel.py"}]})
+    forge = Forge([pr], {"t1": SAUTEE})
+    etat = _etat()
+
+    choisis, _ = lot_reel.choisir(forge, etat, [])
+
+    assert [p["pr"] for p in choisis] == [1]
+    assert etat["ecartees"] == {}
+
+
+def test_une_attestation_jumelle_perimee_ecarte_la_pr_du_lot() -> None:
+    """Le verdict n'est publie sur GitHub par personne : il se calcule ici."""
+    pr = _pr(1, files={"nodes": [
+        {"path": "scripts/notebook_tools/twin_pairs.d/ict-35-pilot.yaml"}]})
+    forge = Forge([pr], {"t1": SAUTEE})
+    forge.attestations[1] = "twin-attestation-mismatch:le blob atteste n'est pas dans l'arbre"
+    etat = _etat()
+
+    choisis, _ = lot_reel.choisir(forge, etat, [])
+
+    assert choisis == []
+    assert etat["ecartees"]["1"].startswith("twin-attestation-mismatch")
+    assert forge.attestations_consultes == [1]
+
+
+def test_une_attestation_conforme_laisse_la_pr_dans_le_lot() -> None:
+    pr = _pr(1, files={"nodes": [
+        {"path": "scripts/notebook_tools/twin_pairs.d/ict-35-pilot.yaml"}]})
+    forge = Forge([pr], {"t1": SAUTEE})
+    forge.attestations[1] = None
+    etat = _etat()
+
+    choisis, _ = lot_reel.choisir(forge, etat, [])
+
+    assert [p["pr"] for p in choisis] == [1]
+    assert etat["ecartees"] == {}
+
+
+def test_le_verdict_jumelle_ne_se_demande_pour_une_pr_hors_registre() -> None:
+    """Hors du registre, la mesure ne couterait qu'un fetch pour rien."""
+    pr = _pr(1, files={"nodes": [{"path": "scripts/ci/lot_reel.py"}]})
+    forge = Forge([pr], {"t1": SAUTEE})
+
+    lot_reel.choisir(forge, _etat(), [])
+
+    assert forge.attestations_consultes == []
+
+
+def test_un_lot_demande_pr_par_pr_ignore_les_ecartements() -> None:
+    """`--pr` est une decision de l'operateur : elle passe devant les regles."""
+    pr = _pr(1, files={"nodes": [{"path": "MyIA.AI.Notebooks/NLP/NLP-99-Python.ipynb"}]})
+    forge = Forge([pr], {"t1": SAUTEE})
+    etat = _etat()
+
+    choisis, _ = lot_reel.choisir(forge, etat, [1])
+
+    assert [p["pr"] for p in choisis] == [1]
+    assert etat["ecartees"] == {}
+
+
 def test_une_moitie_en_attente_part_avant_le_reste() -> None:
     etat = _etat(a_scinder=[[9], [2, 3]])
     forge = Forge([_pr(1), _pr(2), _pr(3)])
@@ -259,12 +399,14 @@ def test_une_moitie_en_attente_part_avant_le_reste() -> None:
 
 
 def test_une_moitie_est_completee_avec_les_approuvees_a_juger() -> None:
+    # Assez de PRs pour depasser le plafond (80) : la moitie se complete
+    # jusqu'a lui, et le reste reste hors lot.
     approuvees = [
         _pr(n, reviews={"nodes": [{"commit": {"oid": f"t{n}"}}]})
-        for n in range(2, 32)
+        for n in range(2, 92)
     ]
     prs = [_pr(1), *approuvees]
-    forge = Forge(prs, {f"t{n}": SAUTEE for n in range(1, 32)})
+    forge = Forge(prs, {f"t{n}": SAUTEE for n in range(1, 92)})
     choisis, approuvees_hors_lot = lot_reel.choisir(
         forge, _etat(a_scinder=[{"prs": [1], "origine": "sans_execution"}]), []
     )
@@ -272,7 +414,7 @@ def test_une_moitie_est_completee_avec_les_approuvees_a_juger() -> None:
     assert len(choisis) == lot_reel.TAILLE_MAX
     assert 1 in [pr["pr"] for pr in choisis]
     assert sum(pr["approuvee"] for pr in choisis) == lot_reel.TAILLE_MAX - 1
-    assert approuvees_hors_lot == 6
+    assert approuvees_hors_lot == 11
 
 
 def test_une_moitie_de_dichotomie_ne_puise_pas_dans_le_reste() -> None:
