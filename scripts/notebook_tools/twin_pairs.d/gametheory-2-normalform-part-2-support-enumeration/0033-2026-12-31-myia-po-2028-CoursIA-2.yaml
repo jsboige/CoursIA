@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-po-2028:CoursIA-2
+python_sha: 4330af6416037d63eb21a97efaabf9dc0d041fad
+csharp_sha: 3488325188e30d86c2a8e634c803fff94bb92888
+content_python_sha: 88d3b220cf388d3033c27ab58ee57d203bde558328a8721e2698c7b1c7e767c7
+content_csharp_sha: 5c15489955b4826bbbb383c28786f1185cb9ce414620f285d767c5adca6370f8
+rust_sha: d1bcc1ba3718cc439945ef55f49583050950cbcf
+content_rust_sha: 30a2ef09ccc9b677fecf9d4028269329a4a2f1216ad122206606c06584ff5b7b
+reason: '#30244 tranche GT-02-Part2 C# : lien prev Python redondant retire de la navigation
+  (markdown seul)'
+audit_kind: manual
