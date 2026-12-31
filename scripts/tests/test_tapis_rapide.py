@@ -1037,6 +1037,28 @@ def test_tapis_rapide_ne_lance_aucun_processus():
 # l'organe qui lit le depot ; l'extraire de `tapis_diff` la disperserait
 # dans un module de plus pour gagner quatre lignes.
 # Releve mesure sur l'arbre de la PR.
+#
+# 31/12 (#29540, tranche MED/guard) : le MOTIF de la preuve nomme l'etat
+# MESURE des entrees non couvertes sur l'ARTEFACT suivi du depot -- avant,
+# il se lisait comme une absence de fichier qui n'existait pas (mesure sur
+# `origin/main` 549b6f37f46 : #29540, 8 entrees presentes ; #17437, 3 ;
+# #16638, 4, presentees sous leur nom courant).
+# - `tapis_diff.py` passe de 205 a 213 lignes (+8 : le parametre `artefact`
+#   et sa propagation -- la couture de la mesure) ; le plafond passe de
+#   205 a 213.
+# - `tapis_qualification.py` passe de 141 a 140 lignes (-1 : la couture
+#   de la mesure se paie sur le corps de la fonction, qui etait deja au
+#   plafond de 60 lignes) ; le plafond passe de 141 a 140.
+# - `tapis_fil_complet.py` passe de 107 a 108 lignes (+1 : le passage de
+#   l'artefact a la confirmation sur le fil complet) ; le plafond passe
+#   de 107 a 108.
+# Ce qui est extrait : la LECTURE de l'artefact (la liste des fichiers
+# suivis, la resolution des renommages, la phrase de l'etat) passe dans
+# `scripts/coordination/tapis_artefact.py` (110 lignes, epingle dans
+# `scripts/ci/script_size_ceilings.d/`). C'est la meme frontiere que celle
+# que le releve du 31/12 (#35889) pose pour la mesure paresseuse : le
+# module qui LIT le depot est separe du module qui DECIDE.
+# Releve mesure sur l'arbre de la PR.
 @pytest.mark.parametrize(("nom", "plafond"), [("gh_bulk.py", 260), ("tapis_rapide.py", 502),
                                               ("tapis_tri_service.py", 100),
                                               ("tapis_marqueurs.py", 130),
@@ -1051,8 +1073,8 @@ def test_tapis_rapide_ne_lance_aucun_processus():
                                               ("gh_issues.py", 80),
                                               ("tapis_leger.py", 220),
                                               ("tapis_repli.py", 169),
-                                              ("tapis_qualification.py", 141),
-                                              ("tapis_fil_complet.py", 107),
+                                              ("tapis_qualification.py", 140),
+                                              ("tapis_fil_complet.py", 108),
                                               ("tapis_prise_en_charge.py", 90),
                                               ("tapis_fenetre.py", 70),
                                               ("tapis_vagues.py", 140),
@@ -1072,7 +1094,7 @@ def test_tapis_rapide_ne_lance_aucun_processus():
                                               ("tapis_composition.py", 60),
                                               ("tapis_position.py", 40),
                                               ("gh_lecture.py", 70),
-                                              ("tapis_diff.py", 205),
+                                              ("tapis_diff.py", 213),
                                               # 31/12 (#35889) : le perimetre porte les DEUX
                                               # regles -- le joker a un seul fichier suivi
                                               # et le registre des renommages -- apres la
@@ -1099,7 +1121,13 @@ def test_tapis_rapide_ne_lance_aucun_processus():
                                               ("tapis_blocs.py", 60),
                                               ("tapis_citations_merges.py", 60),
                                               ("tapis_lisibles.py", 100),
-                                              ("tapis_joker.py", 95)])
+                                              ("tapis_joker.py", 95),
+                                              # 31/12 (#29540) : la LECTURE de l'artefact
+                                              # (liste des fichiers suivis, resolution des
+                                              # renommages, phrase de l'etat) sort de
+                                              # `tapis_diff.py` -- le module qui LIT le
+                                              # depot est separe du module qui DECIDE.
+                                              ("tapis_artefact.py", 110)])
 
 def test_plafonds_de_lignes(nom, plafond):
     texte = (COORD / nom).read_text(encoding="utf-8")

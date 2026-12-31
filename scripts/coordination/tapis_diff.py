@@ -42,81 +42,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from coordination.tapis_lisibles import (lanes_sans_perimetre, ligne, perimetre,
                                          pr_designee, revocation, verifiables)
-from coordination import tapis_cumul, tapis_joker, tapis_livree, tapis_renommages
+from coordination import tapis_artefact, tapis_cumul, tapis_joker, tapis_livree
 from coordination.tapis_cumul import A_VERIFIER, COUVRE, TRANCHE
 from coordination.tapis_hors_marqueur import suffixe_perimetre
 from coordination.tapis_marqueurs import evenements
 from coordination.tapis_perimetre import attribution, couvert_par, couverture
 from coordination.tapis_preuve import Preuve, comme_preuve, preuve_gh as preuve_gh
 
-import check_lane_claim
-
 NOTE_INFO = ("[INFO] candidate-delivered : une route vers l'urne de cloture, "
              "pas une preuve -- c'est le diff de la PR qui decide")
-
-
-def artefact_depot() -> list[str] | None:
-    """Les fichiers **suivis** du depot : la mesure de presence sur l'artefact.
-
-    La lecture est memoisee par `check_lane_claim` : un `git ls-files` par
-    passe, pas par issue. `None` si la lecture echoue -- alors aucune
-    mesure n'est prise et le motif reste muet sur l'artefact (fail-CLOSED :
-    on ne pretend rien mesure qu'on n'a pas mesure).
-    """
-    return tapis_joker.suivis()
-
-
-def presence_artefact(entrees: list[str], artefact: list[str] | None,
-                      root: str | None = None) -> dict[str, bool]:
-    """L'etat de chaque entree sur l'**artefact** suivi du depot.
-
-    Une entree est **presente** si un fichier suivi porte son nom, ou le nom
-    courant qu'elle a pris depuis (registre des renommages, resolu dans les
-    DEUX sens : #34962). Une entree en glob est presente si elle touche au
-    moins un fichier suivi.
-
-    `artefact` est la liste des fichiers suivis ; `None` ou vide : **aucune
-    mesure** -- le motif reste alors celui d'avant.
-    """
-    if not artefact:
-        return {}
-    norm = {check_lane_claim._normcase_path(f) for f in artefact}
-    etat: dict[str, bool] = {}
-    for entree in entrees:
-        trouve = False
-        for version in tapis_renommages.versions(entree, root):
-            if check_lane_claim._normcase_path(version) in norm:
-                trouve = True
-                break
-            if tapis_joker.est_glob(version) and any(
-                    check_lane_claim._full_path_matches(f, version) for f in artefact):
-                trouve = True
-                break
-        etat[entree] = trouve
-    return etat
-
-
-def _etat_artefact(etroits: list[str], artefact) -> str:
-    """L'etat mesure sur l'artefact, en une phrase -- vide si aucune mesure.
-
-    Le motif « manque ... » nomme un ecart entre le perimetre du marqueur de
-    livraison et celui que l'issue porte ; il ne dit pas que les fichiers
-    sont absents du depot. La mesure le dit (mesure du 31/12, #29540 :
-    #29540, #17437, #16638) : sans elle, la lane qui lit le motif va
-    mesurer sur `main` ce qui y est deja livre.
-    """
-    etat = presence_artefact(etroits, artefact)
-    if not etat:
-        return ""
-    presents = [e for e in etroits if etat[e]]
-    absents = [e for e in etroits if not etat[e]]
-    phrase = (f" -- {len(presents)}/{len(etroits)} de ces entrees sont presentes "
-              "dans l'arbre suivi du depot (renommages resolus) : le manque est "
-              "un ecart de perimetre entre marqueurs, pas une absence de "
-              "fichier")
-    if absents:
-        phrase += f" -- absentes de l'arbre suivi : {', '.join(absents)}"
-    return phrase
 
 
 def verdict(ligne: str, preuve, attribution: list[str] | None = None, suivis=None,
@@ -164,7 +98,7 @@ def verdict(ligne: str, preuve, attribution: list[str] | None = None, suivis=Non
     if etroits:
         detail = (f"PR #{pr} : livraison complete mais perimetre plus etroit "
                   f"que l'issue -- manque {', '.join(etroits)}")
-        return TRANCHE, detail + _etat_artefact(etroits, artefact)
+        return TRANCHE, detail + tapis_artefact.etat_phrase(etroits, artefact)
     return COUVRE, f"PR #{pr} : le diff couvre le perimetre ({len(couverts)})"
 
 
@@ -200,8 +134,7 @@ def decider(e, comments: list[dict], code: str | None, preuve,
     marques = [ligne(x) + suffixe_perimetre(x) for x in livres]
     attr = attribution(evts)
     # La mesure des fichiers suivis n'est lue que si un perimetre porte un
-    # joker : le tapis lit des centaines d'issues par passe (revue du 31/12,
-    # lot de 02:02Z -- `test_tapis_vagues.py` ne peut pas lancer de processus).
+    # joker : le tapis lit des centaines d'issues par passe (31/12, 02:02Z).
     entrees = [e for m in marques for e in perimetre(m)]
     mesure = tapis_joker.mesure(entrees + list(attr or []))
     preuve_recente = preuve(num)
@@ -243,7 +176,7 @@ def appliquer(etats, lec, preuve, artefact=None) -> None:
     if preuve is None:
         return
     if artefact is None:
-        artefact = artefact_depot()
+        artefact = tapis_artefact.artefact_depot()
     issues = {it["number"]: it for it in lec.issues}
     for e in etats:
         it = issues.get(e.numero) or {}
@@ -266,7 +199,8 @@ def main(argv: list[str] | None = None) -> int:
     diff = [f for f in args.diff.split(",") if f]
     attr = [f.strip() for f in args.attribution.split(",") if f.strip()] or None
     preuve = Preuve(tuple(diff), args.etat, args.fusionne) if diff else None
-    code, detail = verdict(args.marqueur, preuve, attr, artefact=artefact_depot())
+    code, detail = verdict(args.marqueur, preuve, attr,
+                   artefact=tapis_artefact.artefact_depot())
     reste = tapis_livree.reste_annonce(args.marqueur) if code == COUVRE else None
     if reste is not None:
         code, detail = TRANCHE, (f"{detail} -- le marqueur de livraison nomme un reste : "

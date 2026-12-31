@@ -66,7 +66,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from coordination import tapis_diff, tapis_fenetre, tapis_lot, tapis_reprise_livree
+from coordination import tapis_artefact, tapis_fenetre, tapis_lot, tapis_reprise_livree
 from coordination import tapis_preuves
 from coordination import tapis_fil_complet, tapis_rapide, tapis_verdict
 
@@ -86,14 +86,9 @@ def qualifier(candidats: list[int], lane: str, maintenant: datetime, jours: int,
               ) -> tuple[list, dict, list[int], bool, int, dict]:
     """Qualifie les candidats PRIS EN CHARGE, dans l'ordre donne.
 
-    Rend `(servis, ecartees, echecs, arrete, appels, chrono)`. `preuve` rend
-    le diff d'une PR : sans lui, LIVREE reste pose sur le marqueur.
-    """
-    # La mesure de presence sur l'arbre suivi du depot (l'etat dit par le
-    # motif de l'ecart) : une lecture par qualification, memoisee par
-    # `check_lane_claim`.
-    if artefact is None:
-        artefact = tapis_diff.artefact_depot()
+    Rend `(servis, ecartees, echecs, arrete, appels, chrono)` ; `preuve` rend
+    le diff d'une PR : sans lui, LIVREE reste pose sur le marqueur."""
+    artefact = artefact if artefact is not None else tapis_artefact.artefact_depot()
     issues: dict[int, dict] = {}
     confirmes: dict[int, object] = {}
     ecartees: dict[int, dict] = {}
@@ -101,9 +96,7 @@ def qualifier(candidats: list[int], lane: str, maintenant: datetime, jours: int,
     exclus: set[int] = set()
     notes_urne: dict[int, str] = {}
     prs_par_issue = tapis_rapide._prs_par_issue(prs)
-    arrete = False
-    appels = 0
-    premier: float | None = None
+    arrete, appels, premier = False, 0, None
     i = 0
     while i < len(candidats):
         if echeance is not None and horloge() > echeance:
@@ -116,14 +109,13 @@ def qualifier(candidats: list[int], lane: str, maintenant: datetime, jours: int,
         lec = tapis_lot.lec(list(issues.values()), maintenant, appels, prs)
         etats = tapis_preuves.etats_de_tranche(lec, notes_urne, prs_par_issue,
                                                lane, maintenant, jours, issues)
-        tapis_reprise_livree.appliquer(etats, lec, preuve, lane, maintenant, jours,
-                                      prs_par_issue, artefact)
+        tapis_reprise_livree.appliquer(etats, lec, preuve, lane, maintenant,
+                                      jours, prs_par_issue, artefact)
         for e in etats:
             if e.ecart and e.numero not in ecartees:
                 ecartees[e.numero] = {"numero": e.numero, "code": e.ecart,
-                                      "motif": e.motif,
-                                      "fenetre_suffit": tapis_fenetre.suffit(
-                                          issues.get(e.numero))}
+                                      "motif": e.motif, "fenetre_suffit":
+                                      tapis_fenetre.suffit(issues.get(e.numero))}
         retenus = [e for e in etats if e.ecart is None and e.numero not in exclus
                    and e.numero not in confirmes]
         if not retenus:
