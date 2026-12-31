@@ -12,7 +12,8 @@
   parties réelle et imaginaire (7.23), expressions quadratiques (7.26),
   polynôme minimal d'un opérateur auto-adjoint (7.27), théorème spectral
   (7.29) et son exemple sur `ℝ³` (7.30), théorème spectral complexe,
-  direction (c) ⇒ (a) (7.31). Restent à écrire : l'autre direction de 7.31
+  direction (c) ⇒ (a) (7.31), base orthonormée de vecteurs propres de
+  l'opérateur de 7.19 sur `ℂ²` (7.33). Restent à écrire : l'autre direction de 7.31
   (un opérateur normal sur `ℂ` est diagonalisable dans une base
   orthonormée, par le théorème de Schur 6.38), puis les sections 7C
   (opérateurs positifs), 7D (isométries et opérateurs unitaires), 7E et 7F
@@ -886,6 +887,64 @@ theorem operateur730_orthogonaux :
       inner_smul_left, inner_smul_right] <;> ring
 
 end Exemple730
+
+section Exemple733
+
+/-- **Axler 7.33** — l'opérateur de `ℂ²` de l'exemple 7.19 (matrice
+`[[2, -3], [3, 2]]`) possède la base orthonormée de vecteurs propres
+`(i, 1)/√2` et `(-i, 1)/√2`, de valeurs propres `2 + 3i` et `2 - 3i` :
+il est diagonal dans cette base. -/
+theorem operateur733_v1 :
+    operateur719 (WithLp.toLp 2 ![Complex.I, 1])
+      = (2 + 3 * Complex.I) • (WithLp.toLp 2 ![Complex.I, 1]) := by
+  ext i
+  fin_cases i <;>
+    simp [operateur719, Matrix.toEuclideanLin_apply, Matrix.mulVec, Matrix.of_apply,
+      Fin.sum_univ_two] <;>
+    ring_nf <;>
+    (first | (rw [Complex.I_sq]) | skip) <;>
+    ring
+
+/-- Second vecteur propre, de valeur propre `2 - 3i`. -/
+theorem operateur733_v2 :
+    operateur719 (WithLp.toLp 2 ![-Complex.I, 1])
+      = (2 - 3 * Complex.I) • (WithLp.toLp 2 ![-Complex.I, 1]) := by
+  ext i
+  fin_cases i <;>
+    simp [operateur719, Matrix.toEuclideanLin_apply, Matrix.mulVec, Matrix.of_apply,
+      Fin.sum_univ_two] <;>
+    ring_nf <;>
+    (first | (rw [Complex.I_sq]) | skip) <;>
+    ring
+
+/-- Les deux vecteurs propres normalisés ont la norme `1`. -/
+theorem operateur733_normes :
+    ‖(((Real.sqrt 2 : ℂ))⁻¹ • (WithLp.toLp 2 ![Complex.I, 1]))‖ = 1 ∧
+    ‖(((Real.sqrt 2 : ℂ))⁻¹ • (WithLp.toLp 2 ![-Complex.I, 1]))‖ = 1 := by
+  have h2 : ‖((Real.sqrt 2 : ℝ) : ℂ)‖ = Real.sqrt 2 := by simp
+  refine ⟨?_, ?_⟩ <;>
+    simp [EuclideanSpace.norm_eq, Fin.sum_univ_two, sq, h2] <;>
+    field_simp <;>
+    norm_num [Real.sq_sqrt (show (0:ℝ) ≤ 2 by norm_num)]
+
+/-- Les deux vecteurs propres sont orthogonaux. -/
+theorem operateur733_orthogonaux :
+    inner ℂ (((Real.sqrt 2 : ℂ))⁻¹ • (WithLp.toLp 2 ![Complex.I, 1]))
+      (((Real.sqrt 2 : ℂ))⁻¹ • (WithLp.toLp 2 ![-Complex.I, 1])) = 0 := by
+  rw [inner_smul_left, inner_smul_right, starRingEnd_apply,
+    EuclideanSpace.inner_toLp_toLp]
+  simp [dotProduct, Fin.sum_univ_two, Complex.star_def, Complex.conj_I,
+    Complex.conj_ofReal, star_inv₀] <;> ring
+
+/-- L'opérateur est diagonal dans cette base de vecteurs propres. -/
+theorem operateur733_diagonal (a b : ℂ) :
+    operateur719 (a • (WithLp.toLp 2 ![Complex.I, 1])
+      + b • (WithLp.toLp 2 ![-Complex.I, 1]))
+      = a • ((2 + 3 * Complex.I) • (WithLp.toLp 2 ![Complex.I, 1]))
+        + b • ((2 - 3 * Complex.I) • (WithLp.toLp 2 ![-Complex.I, 1])) := by
+  rw [map_add, map_smul, map_smul, operateur733_v1, operateur733_v2]
+
+end Exemple733
 
 end
 
