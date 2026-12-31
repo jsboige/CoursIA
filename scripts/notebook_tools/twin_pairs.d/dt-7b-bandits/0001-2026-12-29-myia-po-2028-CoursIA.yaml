@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-po-2028:CoursIA
+python_sha: 86143121282e12f94f318279670979b1ad6ca859
+csharp_sha: ec3c5fb2bae52620c11dcf4ded671d78ea6ff96b
+content_python_sha: 8c35b712b0aace4b453338be90856052369ff396a809f2881c10c82ec5ca6fe8
+content_csharp_sha: 3ec97344d75e3148d5b6f091dcf4ebfe2b31fd1c9f3d166f225819f9394d95f4
+reason: 'Enregistrement de la paire apres le renommage DecInfer-08-Thompson-Sampling-CSharp
+  -> DecInfer-07c-Thompson-Sampling-CSharp (#29627 geste 2). Lecture des deux cotes
+  : DecPyMC-07b-Bandits-Python (33 cellules, Thompson Sampling par formule conjuguee
+  puis echantillonnage, diagnostics ArviZ) et DecInfer-07c-Thompson-Sampling-CSharp
+  (40 cellules, Thompson Sampling par le moteur Infer.NET EP/VMP). Parite du concept
+  Thompson Sampling, pas du fichier entier (DecPyMC-07b couvre aussi les bandits de
+  l''etape, apparies dans dt-7-sequential). Le carnet C# garde une etiquette de moteur
+  heritee DecInfer-08-Thompson-Sampling-engFG en cellule de code 9 (residu declare,
+  sorties intactes).'
+audit_kind: manual
