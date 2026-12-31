@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-17
+> REFERENCE — vivante — dernière révision 2026-12-31
 
 <!--
   FICHIER MANUEL — grille de rédaction, écrite à la main. Ni le catalogue ni
