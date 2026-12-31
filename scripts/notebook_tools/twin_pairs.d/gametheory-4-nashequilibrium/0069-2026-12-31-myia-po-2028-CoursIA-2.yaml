@@ -1,0 +1,10 @@
+date: '2026-12-31'
+by: myia-po-2028:CoursIA-2
+python_sha: ccb9506a3ee88057279260510974732a0ca738e4
+csharp_sha: 33fd6d2b5618873de1894e809bd8fd397fd13654
+content_python_sha: 4cc84f033efa1d0d34b1d2eb5932aa3fd66961690188eac4f3ff7206461dd078
+content_csharp_sha: 921394b2d10dd09380b772369d33de7d8bdd52d8a55e8764559552b51c5b0c0a
+rust_sha: 90ad2cc2ee4eb9321948ded8de37a8171d89af8d
+content_rust_sha: a5c379c20e38abdfe39261753397d2fe8190c13841b1612d7206469800decaea
+reason: '35874: grille 120, palette sans classe 0, re-execution complete'
+audit_kind: manual
