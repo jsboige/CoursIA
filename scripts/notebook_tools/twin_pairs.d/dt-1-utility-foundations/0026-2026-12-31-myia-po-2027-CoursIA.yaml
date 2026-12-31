@@ -1,0 +1,19 @@
+date: '2026-12-31'
+by: myia-po-2027:CoursIA
+python_sha: c2e1fcebb7fc013d64cf8489503bba06ea6b1e4b
+csharp_sha: 2ff737cf290f4e2ed23a4e82766a7f1c8f4ba2e6
+content_python_sha: 77356b4ff43969914fbd8b7d17bf079127cc24d0065ed15a53381f65f5ce9abb
+content_csharp_sha: 7f94f9211000a9bf5db6328994518c2c8ff4ff2a423bd9766467f9ba9013701e
+reason: 'Fournee Probas de #26783, cote C# seul (Python inchange). DecInfer-01 C#
+  : cellules 23 et 41 passent a FactorGraphHelper.GetLatestFactorGraphDisplay(modelScope,
+  caption).Display() -- le type dual-MIME (image/svg+xml + text/html) deja porte par
+  le helper partage FactorGraphHelper.cs ; les deux moteurs recoivent FactorGraphHelper.ConfigureEngine(<portee>)
+  avant leur inference, ce qui place chaque .gv dans GeneratedSource/<portee> et resout
+  le choix entre deux Model_*.gv du meme dossier (defaut #25276) sans code local de
+  selection. Cellule 4 : NuGet epingle a 0.4.2504.701 (la version que le carnet resolvait
+  deja, sortie committee ; la restauration non epinglee echoue sur SDK 10.0.400).
+  Re-execution .net-csharp complete (56/56 cellules, 0 erreur) ; comparaison cellule
+  par cellule : memes valeurs imprimees, seules les fins de ligne des flux et la version
+  .NET imprimee (dynamique, machine) changent. Attestation en derniere operation,
+  apres strip du bandeau et commit.'
+audit_kind: manual
