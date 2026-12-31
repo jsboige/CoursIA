@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-po-2026:CoursIA-2
+python_sha: 048fb4afdf2221a95c289da0afe1bdac4a448a63
+csharp_sha: 81116f49d9b891f0340c2c30d7c5b041f25237bc
+content_python_sha: 7aae3f57b651efe03c39137af73639c286a51ae02fbf4c10cddefe9d022c5a3f
+content_csharp_sha: fbdeefafca0e6670f7913ebc0dbc2a453d89900ca7c7d98a8fd9b8d83d8b46ab
+rust_sha: 0e6a5a09e7c3c00679ebe86c05887a17c35e07d7
+content_rust_sha: 0b31353ad40a38b43ab77e08c2df8d79fd3c08c2cb221ce6aaa7e5145ab18868
+reason: Moyennes initiales corrigées et sorties comparées après exécution des trois
+  carnets
+audit_kind: manual

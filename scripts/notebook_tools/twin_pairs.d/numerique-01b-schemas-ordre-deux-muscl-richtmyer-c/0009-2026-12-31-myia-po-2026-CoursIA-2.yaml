@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-po-2026:CoursIA-2
+python_sha: eba3a5dc20fc3db39afc8ba477b39e3839498777
+csharp_sha: 7b84a56608a4e1713271362bc3f7f75fc0ceae17
+content_python_sha: 3697d1d5b056ee88f6e94cf9f1e3a2be0fd5d813fffc8a0fbf3fa424ed6b114a
+content_csharp_sha: 0d86b5cc9072b0c4ab4cdba699b6c7416c5f41262208398833ba27c981703794
+rust_sha: d1751539c705036ee1239d3e0b028e1f7b405f33
+content_rust_sha: b6f0379aa506a993b82df6be0113f41a3ac290acb26c71021ec9d682b971a5f9
+reason: 'Relecture des trois carnets : contrôles initiaux déplacés sans perte, sorties
+  réexécutées et conformité Rust vérifiée.'
+audit_kind: manual

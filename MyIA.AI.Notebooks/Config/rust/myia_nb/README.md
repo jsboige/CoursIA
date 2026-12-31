@@ -1,6 +1,6 @@
 # `myia_nb` — l'aide partagée des carnets Rust
 
-Crate locale, sans dépendance, qui porte ce que chaque carnet Rust du dépôt recopiait : l'affichage « à la Python » des valeurs, la mesure d'un temps d'exécution, et le moteur MCTS (module `mcts`) que les carnets Rust de la série Search réécrivaient chacun de leur côté.
+Crate locale, sans dépendance, qui porte ce que chaque carnet Rust du dépôt recopiait : l'affichage « à la Python » des valeurs, la mesure d'un temps d'exécution, les tableaux en HTML (module `table`), et le moteur MCTS (module `mcts`) que les carnets Rust de la série Search réécrivaient chacun de leur côté.
 
 ## Pourquoi une crate
 
@@ -37,6 +37,10 @@ Un `:dep` ajouté en cours de carnet recompile la session et efface les variable
 | `py_tup(v)` | `(1, 2)`, `(1,)` pour un singleton, `()` pour le vide |
 | `time_it(f)` | le résultat du calcul et sa `Duration` ; le calcul est exécuté **une fois** |
 | `ms(d)` | `12.345 ms`, trois décimales |
+| `table::html_table(entetes, lignes)` | une table HTML : en-têtes (`<th>`), lignes (`<td>`), colonnes numériques alignées à droite |
+| `table::affiche_table(entetes, lignes)` | la même table, affichée par le protocole `text/html` d'evcxr (`EVCXR_BEGIN_CONTENT text/html`) |
+
+**Les tableaux s'affichent en HTML.** Un carnet Rust qui imitait le `print(df.to_string())` de pandas recopiait un formateur de colonnes de largeur fixe, et sa mise en page ne ressemblait à celle d'aucun autre côté du triplet. `table::affiche_table` rend un vrai tableau dans Jupyter ; la conformité compare les nombres, pas la mise en page (`transform: text_spaces` côté registre).
 
 ## Modules de modélisation
 
@@ -72,6 +76,8 @@ Plusieurs carnets de la série ML-Cours tirent de cette crate leurs moteurs, por
 ```bash
 cargo test --manifest-path MyIA.AI.Notebooks/Config/rust/myia_nb/Cargo.toml
 ```
+
+Les tests de la caisse tournent en CI sur `myia-nb-tests.yml`.
 
 Aucune dépendance, aucun réseau : la crate se construit avec la toolchain épinglée du pli 0. Le dossier `target/` et le fichier `Cargo.lock` sont ignorés : une bibliothèque sans dépendance ne publie pas de verrou, dont le format dépend de la version de `cargo` qui l'a produit.
 

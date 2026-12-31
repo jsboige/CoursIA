@@ -1,5 +1,8 @@
 """Grokking transformer — track experimental GPU-2 (issue #7258, piece 3).
 
+« track GPU-2 » est le nom du track tel que titré dans l'issue #7258 ; il ne
+désigne pas une carte. La carte se désigne par son identité -- cf. Usage.
+
 Extrait l'architecture canonique ``GrokTransformer`` du notebook
 ``ICT-13b-Grokking-CompressionProgress-Python.ipynb`` et l'instrumentalise pour le
 **capstone micro/macro** (issue capstone #7259) : capturer dans la *meme*
@@ -33,12 +36,14 @@ Usage
 CPU smoke (sans GPU) :
     python scripts/train_grok_transformer.py --smoke
 
-Run court multi-seed (GPU 2, apres green-light coord) :
-    CUDA_VISIBLE_DEVICES=2 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
+Run court multi-seed (apres green-light coord) :
+    # la carte se designe par son IDENTITE (identifiant lu par `nvidia-smi -L`) ;
+    # un numero de carte n'est pas portable d'une machine a l'autre :
+    CUDA_VISIBLE_DEVICES=GPU-<uuid> PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
         python scripts/train_grok_transformer.py --seeds 0 1 7 42 --steps 4000
 
 Run complet (5 seeds) :
-    CUDA_VISIBLE_DEVICES=2 python scripts/train_grok_transformer.py
+    CUDA_VISIBLE_DEVICES=GPU-<uuid> python scripts/train_grok_transformer.py
 
 Sortie : ``results/grok_transformer/<timestamp>_seed<seed>.json`` par seed +
 ``<timestamp>_summary.json`` (capstone co-localisation cross-seed). Les

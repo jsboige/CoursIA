@@ -167,8 +167,8 @@ Les carnets suivants approfondissent ce palier.
 
 ## Prérequis — découverte
 
-- [`03-Deep-Learning`](../ApprentissageProfond/README.md) en entier — en particulier [DL-04 (Attention-Transformer from scratch)](../ApprentissageProfond/DL-04-Attention-Transformer-From-Scratch-Python.ipynb) qui partage le mécanisme résiduel.
-- NumPy niveau [PythonDonnees (01), carnet 1.2](../PythonDonnees/notebooks/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb) (broadcast, produits matriciels).
+- [`03-Deep-Learning`](../ApprentissageProfond/README.md) en entier — en particulier [3.4 (Attention-Transformer from scratch)](../ApprentissageProfond/DL-04-Attention-Transformer-From-Scratch-Python.ipynb) qui partage le mécanisme résiduel.
+- NumPy niveau [PythonDonnees (01), carnet 1.2](../PythonDonnees/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb) (broadcast, produits matriciels).
 - PyTorch CPU (installé via `pip install torch torchvision`).
 
 ## Installation — pratique, tous niveaux

@@ -213,8 +213,8 @@ Le socle feedforward se referme sur le diagnostic : reconnaître lequel des méc
 - [02-ML-Cours](../DataScienceWithAgents/02-ML-Cours/README.md) en entier — en particulier [2.2 (descente de
   gradient)](../DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb), [2.8 (théorie PAC, la borne que
   ce notebook confronte)](../DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb) et
-  [MLC-09 (le grokking boîte noire que le DL-05 rouvre à la main)](../DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb)
-- NumPy niveau [1.2](../PythonDonnees/notebooks/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb)
+  [2.9 (le grokking boîte noire que le 3.5 rouvre à la main)](../DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb)
+- NumPy niveau [1.2](../PythonDonnees/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb)
   (produits matriciels, broadcast)
 
 ## Installation — pratique, tous niveaux
