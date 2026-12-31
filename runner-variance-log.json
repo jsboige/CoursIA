@@ -1,43 +1,6 @@
 {
  "entries": [
   {
-   "ts": "2026-12-30T13:08:20.762937Z",
-   "runners": {
-    "myia-po-2027-linux-docker-1": {
-     "host": "myia-po-2027-linux-docker",
-     "slow": [
-      {
-       "job": "Scripts & Notebook-Tools Tests :: Lot attribution tests",
-       "duration_minutes": 2.43,
-       "pool_median_minutes": 0.61,
-       "ratio": 4.0,
-       "conclusion": "success",
-       "run_id": 52747932748,
-       "job_id": 163257288290,
-       "started_at": "2026-12-30T12:15:36Z",
-       "completed_at": "2026-12-30T12:18:02Z"
-      }
-     ]
-    },
-    "myia-po-2023-linux-docker-1": {
-     "host": "myia-po-2023-linux-docker",
-     "slow": [
-      {
-       "job": "Scripts & Notebook-Tools Tests :: Lot attribution tests",
-       "duration_minutes": 4.25,
-       "pool_median_minutes": 0.61,
-       "ratio": 6.99,
-       "conclusion": "success",
-       "run_id": 52750806492,
-       "job_id": 163266986855,
-       "started_at": "2026-12-30T12:33:24Z",
-       "completed_at": "2026-12-30T12:37:39Z"
-      }
-     ]
-    }
-   }
-  },
-  {
    "ts": "2026-12-30T20:28:55.498690Z",
    "runners": {
     "myia-po-2028-linux-docker-1": {
@@ -424,6 +387,159 @@
        "job_id": 163954282352,
        "started_at": "2026-12-31T11:26:19Z",
        "completed_at": "2026-12-31T11:30:00Z"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "ts": "2026-12-31T18:59:29.071804Z",
+   "runners": {
+    "myia-po-2027-linux-docker-3": {
+     "host": "myia-po-2027-linux-docker",
+     "slow": [
+      {
+       "job": "Notebook outputs required (H.4 schema) :: Detect notebook changes (outputs-required)",
+       "duration_minutes": 4.05,
+       "pool_median_minutes": 0.52,
+       "ratio": 7.84,
+       "conclusion": "success",
+       "pool_rule": "self-hosted-only/v2",
+       "run_id": 53014231207,
+       "job_id": 164151303112,
+       "started_at": "2026-12-31T18:08:36Z",
+       "completed_at": "2026-12-31T18:12:39Z"
+      }
+     ]
+    },
+    "myia-po-2027-linux-docker-1": {
+     "host": "myia-po-2027-linux-docker",
+     "slow": [
+      {
+       "job": "Notebook outputs required (H.4 schema) :: Detect notebook changes (outputs-required)",
+       "duration_minutes": 1.85,
+       "pool_median_minutes": 0.52,
+       "ratio": 3.58,
+       "conclusion": "success",
+       "pool_rule": "self-hosted-only/v2",
+       "run_id": 53015238825,
+       "job_id": 164154676421,
+       "started_at": "2026-12-31T18:15:34Z",
+       "completed_at": "2026-12-31T18:17:25Z"
+      },
+      {
+       "job": "banner-guard :: probeAddresses banner guard (main-repo notebooks)",
+       "duration_minutes": 1.92,
+       "pool_median_minutes": 0.53,
+       "ratio": 3.65,
+       "conclusion": "success",
+       "pool_rule": "self-hosted-only/v2",
+       "run_id": 53014825018,
+       "job_id": 164153402430,
+       "started_at": "2026-12-31T18:12:58Z",
+       "completed_at": "2026-12-31T18:14:53Z"
+      }
+     ]
+    },
+    "myia-po-2028-linux-docker-1": {
+     "host": "myia-po-2028-linux-docker",
+     "slow": [
+      {
+       "job": "Scripts & Notebook-Tools Tests :: Lot attribution tests",
+       "duration_minutes": 4.15,
+       "pool_median_minutes": 0.58,
+       "ratio": 7.11,
+       "conclusion": "success",
+       "pool_rule": "self-hosted-only/v2",
+       "run_id": 53015706046,
+       "job_id": 164156240599,
+       "started_at": "2026-12-31T18:19:13Z",
+       "completed_at": "2026-12-31T18:23:22Z"
+      }
+     ]
+    },
+    "myia-po-2028-linux-docker-2": {
+     "host": "myia-po-2028-linux-docker",
+     "slow": [
+      {
+       "job": "Notebook Execution Required :: Detect notebook changes",
+       "duration_minutes": 1.67,
+       "pool_median_minutes": 0.55,
+       "ratio": 3.03,
+       "conclusion": "success",
+       "pool_rule": "self-hosted-only/v2",
+       "run_id": 53015866621,
+       "job_id": 164156790588,
+       "started_at": "2026-12-31T18:21:16Z",
+       "completed_at": "2026-12-31T18:22:56Z"
+      }
+     ]
+    },
+    "myia-po-2027-linux-docker-5": {
+     "host": "myia-po-2027-linux-docker",
+     "slow": [
+      {
+       "job": "Notebook Execution Required :: Detect notebook changes",
+       "duration_minutes": 2.83,
+       "pool_median_minutes": 0.55,
+       "ratio": 5.15,
+       "conclusion": "success",
+       "pool_rule": "self-hosted-only/v2",
+       "run_id": 53018262914,
+       "job_id": 164164749503,
+       "started_at": "2026-12-31T18:36:45Z",
+       "completed_at": "2026-12-31T18:39:35Z"
+      }
+     ]
+    },
+    "myia-po-2023-linux-docker-1": {
+     "host": "myia-po-2023-linux-docker",
+     "slow": [
+      {
+       "job": "Notebook Execution Required :: Detect notebook changes",
+       "duration_minutes": 5.82,
+       "pool_median_minutes": 0.55,
+       "ratio": 10.58,
+       "conclusion": "success",
+       "pool_rule": "self-hosted-only/v2",
+       "run_id": 53019092547,
+       "job_id": 164167546892,
+       "started_at": "2026-12-31T18:43:23Z",
+       "completed_at": "2026-12-31T18:49:12Z"
+      }
+     ]
+    },
+    "myia-po-2028-linux-docker-3": {
+     "host": "myia-po-2028-linux-docker",
+     "slow": [
+      {
+       "job": "Notebook Execution Required :: Static validation (H.1/H.3/C.1)",
+       "duration_minutes": 3.98,
+       "pool_median_minutes": 0.69,
+       "ratio": 5.76,
+       "conclusion": "success",
+       "pool_rule": "self-hosted-only/v2",
+       "run_id": 53013628673,
+       "job_id": 164150306843,
+       "started_at": "2026-12-31T18:06:47Z",
+       "completed_at": "2026-12-31T18:10:46Z"
+      }
+     ]
+    },
+    "myia-po-2027-linux-docker-4": {
+     "host": "myia-po-2027-linux-docker",
+     "slow": [
+      {
+       "job": "Notebook Execution Required :: Static validation (H.1/H.3/C.1)",
+       "duration_minutes": 4.02,
+       "pool_median_minutes": 0.69,
+       "ratio": 5.81,
+       "conclusion": "success",
+       "pool_rule": "self-hosted-only/v2",
+       "run_id": 53016864213,
+       "job_id": 164160351099,
+       "started_at": "2026-12-31T18:27:33Z",
+       "completed_at": "2026-12-31T18:31:34Z"
       }
      ]
     }
