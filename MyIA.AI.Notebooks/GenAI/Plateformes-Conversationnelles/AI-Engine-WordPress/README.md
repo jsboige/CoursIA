@@ -44,8 +44,8 @@ Prérequis en plus : aucun pour ces deux lectures.
 
 ## Ce que les carnets mesurent
 
-Deux mesures des carnets compagnons donnent un contenu que le parcours
-général ne laisse pas deviner.
+Les carnets compagnons mesurent des comportements que le parcours général
+ne laisse pas deviner.
 
 **Une salutation préparée n'est pas une recherche.** Le profil *Valmont*
 du tour est chargé par un code court inséré dans la page, et sa salutation
