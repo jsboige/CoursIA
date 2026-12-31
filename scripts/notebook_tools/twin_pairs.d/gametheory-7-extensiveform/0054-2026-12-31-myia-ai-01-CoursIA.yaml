@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-ai-01:CoursIA
+python_sha: 9c1d49decfdbbbc7252cefee11ecbbdd4ead1b0f
+csharp_sha: 2837ade6b8d3331347107b0d6883362d67373387
+content_python_sha: c85c7b5286c1facd1fe60b09c55bead266583abf046137d0fffd434758a92ecc
+content_csharp_sha: 9e4f06aadaf5b59752906427996621cff40bb06a908b65a386d4e5eb85ef9d2a
+rust_sha: e35e22b713bc250b3258158185e1b851f01d00e3
+content_rust_sha: dadf63026fc278fffd55a1ad45b4e1d33cf85f39ce146c2d920a0097efe6ee68
+reason: Ajout d'une cellule d'ancrage aux manuels, confrontée aux tables des matières
+  des exemplaires archivés ; aucune cellule de code ni sortie changée.
+audit_kind: manual
