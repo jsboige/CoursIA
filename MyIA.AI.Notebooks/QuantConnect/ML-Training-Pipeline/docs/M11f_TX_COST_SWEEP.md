@@ -65,8 +65,10 @@
 | BTC h=15 | +0.305 | +0.016 | -94.9% | sensible |
 | BTC h=20 | +0.313 | +0.044 | -86.0% | sensible |
 | SOL h=15 | +0.070 | -0.232 | -434.2% | NON ROBUSTE (Δ négatif dès 50 bps) |
-| XRP h=20 | +0.74 | +0.55 | -26% | ROBUSTE |
-| DOT h=20 | +0.87 | +0.75 | -13% | TRÈS ROBUSTE |
+| XRP h=20 | +0.744 | +0.545 | -26.7% | ROBUSTE |
+| DOT h=20 | +0.867 | +0.754 | -13.0% | TRÈS ROBUSTE |
+
+La colonne Δ-decay est la décroissance relative du Δ entre 5 et 100 bps, soit (Δ100 − Δ5) / Δ5, calculée sur les valeurs non arrondies de l'agrégat `MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/results/m11f_tx_cost_sweep/results.json`. Recalculée depuis les cellules arrondies du tableau, elle s'écarte d'un dixième de point sur quatre lignes (ex. LTC h=20 : -19,6 % au lieu de -19,5 %) et de 2,8 points sur SOL h=15, dont le Δ à 5 bps n'a que deux chiffres significatifs (-431,4 % au lieu de -434,2 %).
 
 → Sur les 29 combos dont le Δ 5 bps est positif, la décroissance médiane du Δ entre 5 et 100 bps est la plus faible aux horizons longs (-26.7 % à h=20, -46.0 % à h=15) et la plus forte à h=1 (-89.9 %) — turnover plus faible. Ce n'est pas systématique : à h=20, SOL-USD (+0.259 → -0.140) et ETH-USD (+0.010 → -0.246) passent négatifs à 100 bps, et sur BTC-USD h=15 décroît de -94.9 %, plus que h=1 (-89.9 %).
 
@@ -95,7 +97,7 @@
 
 ## Cross-references
 
-- M11a/b : K60 raw BEATS (`project_m11a_har_kelly_beats.md`)
+- M11a/b : K60 raw BEATS (`M11b_HAR_KELLY_LONG_HORIZONS.md`, agrégats `MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/results/m11a_har_kelly_simulation/results.json` et `MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/results/m11b_har_kelly_long_horizons/results.json`)
 - M11c : DM test rétroactif (`M11c_DM_SIGNIFICANCE.md`) — base pour méthodo LW2008 réutilisée
 - M11d : HMM regime conditioning HURTS (`M11d_HMM_REGIME_KELLY.md`)
 - M11e : ensemble equal-weight DILUE (`M11e_ENSEMBLE.md`)

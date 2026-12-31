@@ -1,0 +1,176 @@
+# Conformité différentielle de NLP-09-FastText-Subword-Vectors (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Empreinte des lignes de tolérance lues à la génération : 0017e658d7eed617
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c9_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35257, Tolerances, cellule 9) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée
+#   - c14: figure côté Python, 1 ligne(s) de son texte mesurée(s), 1 absente(s) ou différente(s) côté Rust : « perte initiale 3.381 -> finale 2.960 »
+#   - c17_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35257, Tolerances, cellule 17) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée
+#   - c22_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35257, Tolerances, cellule 22) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée
+- name: "NLP-09-FastText-Subword-Vectors"
+  family: "NLP"
+  python: MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb
+  csharp: MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Rust.ipynb
+  measures:
+    - id: c2_text
+      description: "Sortie de la cellule 2, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 2 diffère du texte Python (ligne 1 : « .NET 10.0.16 | MathNet 5.0.0.0 » contre « tokens: 98   vocab: 36 » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c4_text
+      description: "Sortie de la cellule 4, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 4 diffère du texte Python (ligne 1 : « chaton     → <ch, <cha, <chat, <chato, ato, aton, aton>, cha… » contre « chaton     -> ['<ch', '<cha', '<chat', '<chato', 'ato', 'ato… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c7_text
+      description: "Sortie de la cellule 7, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 7 diffère du texte Python (ligne 1 : « Tables : S 418x24, Wp 36x24, biais 36 ; mot sans fragment co… » contre « tables S : (418, 24), Wp : (36, 24), biais : (36,) » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c9_text
+      description: "Sortie de la cellule 9, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35257, Tolerances, cellule 9) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée"
+        csharp:
+          absent: "La cellule C# 9 diffère du texte Python (ligne 1 : « Différences finies bornées : erreur maximale 2.159E-011 » contre « ecart max gradient analytique vs differences finies : 5.77e-… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c12_text
+      description: "Sortie de la cellule 12, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c14_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 14"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(reference\\ uniforme\\ ln\\(V\\)\\ =\\ 3\\.584\\ :\\ perte\\ finale\\ sous\\ cette\\ référence)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(reference\\ uniforme\\ ln\\(V\\)\\ =\\ 3\\.584\\ :\\ perte\\ finale\\ sous\\ cette\\ référence)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 14 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c17_text
+      description: "Sortie de la cellule 17, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35257, Tolerances, cellule 17) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée"
+        csharp:
+          absent: "La cellule C# 17 diffère du texte Python (ligne 1 : « pommier        → pomme (0.83), fruit (0.65), couronne (0.60)… » contre « pommier        (OOV) -> pomme (0.89), poire (0.44), chiot (0… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text
+      description: "Sortie de la cellule 20, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c22_text
+      description: "Sortie de la cellule 22, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35257, Tolerances, cellule 22) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée"
+        csharp:
+          absent: "La cellule C# 22 diffère du texte Python (ligne 1 : « pommier        vocabulaire mot : non | top3 pomme, fruit, co… » contre « Mots novel / dans le vocabulaire word2vec (36 mots) ? » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c26_text
+      description: "Sortie de la cellule 26, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 26
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 26
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text

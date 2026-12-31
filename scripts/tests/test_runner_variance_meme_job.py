@@ -33,6 +33,7 @@ sys.path.insert(0, str(REPO_ROOT / "scripts" / "ci"))
 
 import runner_variance_decision  # noqa: E402
 from runner_variance_decision import (  # noqa: E402
+    POOL_RULE,
     decide,
     evaluate_signals,
     find_slow_instances,
@@ -54,13 +55,19 @@ def _host_of(runner_name: object) -> str | None:
 
 
 def _hit(job: str, minutes: float, median: float) -> dict:
-    """Une instance lente : un job, sa duree et la mediane du pool."""
+    """Une instance lente : un job, sa duree et la mediane du pool.
+
+    Elle porte la REGLE DE POOL qui l'a produite : une instance mesuree sous
+    une regle ancienne (comparaison a un pool melange hosted + self-hosted)
+    est ecartee a l'evaluation, comme une instance d'une cle exclue.
+    """
     return {
         "job": job,
         "duration_minutes": minutes,
         "pool_median_minutes": median,
         "ratio": round(minutes / median, 2),
         "conclusion": "success",
+        "pool_rule": POOL_RULE,
     }
 
 

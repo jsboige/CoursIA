@@ -68,3 +68,43 @@
         python: {cell: 12, pattern: 'distinguer \|0> et \|\+\> : s = 0\.707107 \| succès optimal ([0-9.]+)', transform: float}
         csharp: {cell: 12, pattern: 'distinguer \|0> et \|\+\> : s = 0\.707107 \| succès optimal ([0-9.]+)', transform: float}
         rust: {cell: 12, pattern: 'distinguer \|0> et \|\+\> : s = 0\.707107 \| succès optimal ([0-9.]+)', transform: float}
+    - id: diagonale_copie_trois_etats
+      description: "Copie par CNOT des trois états de même diagonale : lignes complètes des mesures sur la sortie, de la fidélité d'Uhlmann et du second CNOT"
+      reference: python
+      tolerance: 0
+      sides:
+        python: {cell: 17, pattern: '(plus \|[^\n]*\r?\nmoins \|[^\n]*\r?\nI/2 \|[^\n]*)', transform: text_lf}
+        csharp: {cell: 17, pattern: '(plus \|[^\n]*\r?\nmoins \|[^\n]*\r?\nI/2 \|[^\n]*)', transform: text_lf}
+        rust: {cell: 17, pattern: '(plus \|[^\n]*\r?\nmoins \|[^\n]*\r?\nI/2 \|[^\n]*)', transform: text_lf}
+    - id: diagonale_xx_phi_moins
+      description: "Corrélation XX de l'état moins : seule XX sépare les trois états de même diagonale"
+      reference: python
+      tolerance: 0.000000001
+      sides:
+        python: {cell: 17, pattern: 'moins \|[^\n]* \| XX = (-?[0-9.]+) \|', transform: float}
+        csharp: {cell: 17, pattern: 'moins \|[^\n]* \| XX = (-?[0-9.]+) \|', transform: float}
+        rust: {cell: 17, pattern: 'moins \|[^\n]* \| XX = (-?[0-9.]+) \|', transform: float}
+    - id: diagonale_fidelite_plus
+      description: "Fidélité d'Uhlmann de la sortie plus avec la copie idéale"
+      reference: python
+      tolerance: 0.000000001
+      sides:
+        python: {cell: 17, pattern: 'plus \|[^\n]* = ([0-9.]+) \| second CNOT', transform: float}
+        csharp: {cell: 17, pattern: 'plus \|[^\n]* = ([0-9.]+) \| second CNOT', transform: float}
+        rust: {cell: 17, pattern: 'plus \|[^\n]* = ([0-9.]+) \| second CNOT', transform: float}
+    - id: diagonale_fidelite_moins
+      description: "Fidélité d'Uhlmann de la sortie moins avec la copie idéale : Phi- est orthogonal à moins x moins"
+      reference: python
+      tolerance: 0.000000001
+      sides:
+        python: {cell: 17, pattern: 'moins \|[^\n]* = ([0-9.]+) \| second CNOT', transform: float}
+        csharp: {cell: 17, pattern: 'moins \|[^\n]* = ([0-9.]+) \| second CNOT', transform: float}
+        rust: {cell: 17, pattern: 'moins \|[^\n]* = ([0-9.]+) \| second CNOT', transform: float}
+    - id: diagonale_retour_plus
+      description: "Écart à l'entrée après le second CNOT pour l'état plus"
+      reference: python
+      tolerance: 0.000000001
+      sides:
+        python: {cell: 17, pattern: '(?m)^plus \|[^\n]* = ([0-9.]+)\r?$', transform: float}
+        csharp: {cell: 17, pattern: '(?m)^plus \|[^\n]* = ([0-9.]+)\r?$', transform: float}
+        rust: {cell: 17, pattern: '(?m)^plus \|[^\n]* = ([0-9.]+)\r?$', transform: float}

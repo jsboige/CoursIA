@@ -65,3 +65,4 @@ import CooperativeGames.Basic
 import CooperativeGames.ConeKernel
 import CooperativeGames.GroupShapley
 import CooperativeGames.Shapley
+import CooperativeGames.LoiV

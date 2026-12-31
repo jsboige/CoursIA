@@ -1,0 +1,12 @@
+date: '2026-12-29'
+by: myia-po-2025:roo-extensions
+python_sha: 9385d03e8b25cfa27cc2ba3032fb8341f7daa924
+csharp_sha: 7a241a78c99fd2d3b1b4d3358203e31b876b9a66
+content_python_sha: 71deca26caea43eae32baaff12bd01101bcfb1a2027d4899d2ac0ff4c35b31e0
+content_csharp_sha: 53f4abde00172d9052c1429bfd1742ec40859255419c26a03e196d3556e318a4
+rust_sha: 3e05bca0e1f955c4d1886ce104f6ce714cc86487
+content_rust_sha: 9cc165e0ad26da2b4559a11f00edd193032fe02054e1602298aca01627c1dfdc
+reason: Corrections de lecture verifiees contre les sorties imprimees des deux cotes
+  (table de convergence, comparaison CFL 0.9, Partie 6) ; texte et commentaire de
+  code uniquement, aucune re-execution, aucune sortie modifiee.
+audit_kind: manual

@@ -1,0 +1,11 @@
+date: '2026-12-30'
+by: myia-po-2024:CoursIA-2
+python_sha: be0c004b048e7b389c3d08e49b75474a7d25b181
+csharp_sha: 438ecea6509e1b12e83bdbca8398d7a284fa8b11
+content_python_sha: a1b43aed907e184e408af8c18315eb9dd433bb715181e7c2b0ea3527485ddc6c
+content_csharp_sha: 2f7d63a7cce0da10e01e392773e5c2408c1b4b02f70cc57feb352bdeb310d1d1
+rust_sha: 1c793758e576edb43d1e7a072f9790efb55809f3
+content_rust_sha: 9ac8bd665e624da5877456e6be647397793433c9b4a85abebcac2a529a99da9a
+reason: re-scellement apres update-branch main (67 commits, jumeaux Python/C#/Rust
+  et attestation 0017 fusionnes) ; strip probeAddresses conserve (scan 0 ligne)
+audit_kind: manual

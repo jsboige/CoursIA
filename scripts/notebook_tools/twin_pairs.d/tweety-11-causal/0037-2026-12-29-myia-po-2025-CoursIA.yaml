@@ -1,0 +1,12 @@
+date: '2026-12-29'
+by: myia-po-2025:CoursIA
+python_sha: bc85663bbd90fc36eb0ca9bd36e5d5fd8b768112
+csharp_sha: 5074666d95ad5527fbd882ccf8a94bea3da20921
+content_python_sha: c2157c56a5a0d89803bed4bc62d6669e8ba8d56672f26708cccc114f2879f4ad
+content_csharp_sha: f2b19a4bf2ba9b17630c2f304decdea69b4748bfe0fe9cf22915daa5083500e5
+reason: 'Relecture ai-01 point (6) sur le jumeau C# : la cellule markdown ''diag-refuted-10471''
+  renvoyait a la ''cellule 17'' pour l''annonce 13/13, perimee par le deplacement
+  de la cellule de verdict (PR #10471) ; reference remplacee par un renvoi au contenu
+  (section 6). Lecture firsthand des 35 cellules C# et du jumeau Python : 0 cellule
+  de code, 0 output, 0 execution_count modifies ; parite semantique inchangee.'
+audit_kind: manual
