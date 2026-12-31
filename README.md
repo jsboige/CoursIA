@@ -53,6 +53,8 @@ Pour exécuter immédiatement, commencer par [Mise en route](#mise-en-route), pu
 
 Le répertoire [docs/](docs/README.md) rassemble ensuite les références d'infrastructure, de validation et de contribution.
 
+Pour savoir ce que le dépôt a produit, ce qu'il a consommé et comment une tâche va de l'issue à la fusion, lire [Ce que le dépôt a produit, et comment](docs/cadrage/cout-visible-production-jetons.md).
+
 ## Cartographie rapide du dépôt
 
 ```text

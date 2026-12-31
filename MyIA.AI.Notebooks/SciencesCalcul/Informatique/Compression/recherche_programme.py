@@ -28,11 +28,18 @@ Ce que le chercheur paie pour ses exceptions, au-dela de leur **type** : leur
 le type ne dit pas ou elle se trouve. Un decodeur qui recoit la regle, la
 permutation et la liste des types d'exceptions ne sait pas reconstruire le
 document sans savoir, en plus, quelles positions portent ces exceptions. Le
-module facture donc ce choix : par document, le nombre d'exceptions `e`, puis
-le rang de leur placement parmi les `C(n, e)` combinaisons possibles, soit
-`log2(C(n, e))` bits. `details_documents` expose ce que le chercheur a paye,
+module facture donc ce choix : par document, le rang de leur placement parmi
+les `C(n, e)` combinaisons possibles, soit `log2(C(n, e))` bits
+(`bits_emplacements`).
+
+Lire ce rang demande de connaitre le nombre `e` d'exceptions du document. Ce
+nombre est donc paye lui aussi (`bits_nombres`) : un decodeur qui le
+recevrait gratuitement en lirait autant de la longueur d'une liste. Un seul
+bit dit d'abord, pour tout le corpus, s'il y a une exception ; s'il y en a
+une, chaque document paie son nombre, code de facon uniforme entre `0` et
+`n` bornes comprises. `details_documents` expose ce que le chercheur a paye,
 document par document ; `decoder_document` reconstruit la suite des types a
-partir du seul contenu paye.
+partir du seul contenu paye, et ne lit aucune longueur de liste.
 
 Cout : deux conventions sont possibles et les deux sont calculees.
 * `plafonds = True` : longueurs entieres (plafond de `log2`), la convention
@@ -51,7 +58,7 @@ import sys
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, Iterator, List, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -71,6 +78,7 @@ class ResultatRecherche:
     bits_permutations: float
     bits_erreurs: float
     bits_emplacements: float
+    bits_nombres: float
     nb_erreurs: int
     exceptions_par_document: Tuple[int, ...]
     nb_positions: int
@@ -267,10 +275,35 @@ def positions_depuis_rang(
     return tuple(positions)
 
 
+def bits_nombres_exceptions(
+    exceptions: Sequence[int], nb_positions: int, plafonds: bool = True
+) -> float:
+    """Cout du nombre d'exceptions de chaque document (`bits_nombres`).
+
+    Un seul bit dit d'abord, pour tout le corpus, s'il y a une exception.
+    S'il y en a une, chaque document paie son nombre, code de facon uniforme
+    entre `0` et `nb_positions` bornes comprises : le decodeur sait ainsi ou
+    s'arrete ce nombre sans lire la longueur d'une liste. Un corpus sans
+    exception ne paie donc que le bit.
+
+    Ce bit de corpus n'est pas gratuit quand il y a des exceptions : sans
+    lui, un code uniforme paierait le meme nombre de bits par document, soit
+    un de moins en tout. Il est garde parce qu'il est ce que paie un
+    chercheur qui ne se trompe nulle part. Le cout uniforme du nombre est la
+    convention du module (`bits_choix`), pas un minimum : un code adapte a la
+    repartition observee des nombres paierait moins.
+    """
+    bits = rs.bits_choix(2, plafonds)
+    if any(exceptions):
+        bits += len(exceptions) * rs.bits_choix(nb_positions + 1, plafonds)
+    return bits
+
+
 def decoder_document(
     regle: Sequence[int],
     permutation: Sequence[int],
-    types_exceptions: Sequence[int],
+    nb_exceptions: int,
+    types_exceptions: Iterator[int],
     rang: int,
     positions_regulieres: Sequence[int],
     nb_types: int,
@@ -278,21 +311,28 @@ def decoder_document(
     """Reconstruit la suite des types d'un document, a partir du seul contenu paye.
 
     Le decodeur recoit la regle (partagee par le corpus), la permutation du
-    document, les types des exceptions et le rang de leur placement. Il n'en
-    sait pas davantage, et n'en a pas besoin. `positions_regulieres` est la
-    liste des numeros d'enregistrement reguliers : c'est une propriete du
+    document, le nombre d'exceptions du document (`bits_nombres`), la suite de
+    leurs types (`bits_erreurs`) et le rang de leur placement
+    (`bits_emplacements`). Il n'en sait pas davantage, et n'en a pas besoin.
+    `types_exceptions` est un flux : le decodeur y prend `nb_exceptions`
+    types, il n'en mesure pas la longueur -- cette longueur est une
+    information payee, elle ne se lit pas gratis. `positions_regulieres` est
+    la liste des numeros d'enregistrement reguliers : c'est une propriete du
     format, la meme pour tous les documents, et non une information payee.
     """
-    positions = positions_depuis_rang(
-        rang, len(types_exceptions), len(positions_regulieres)
-    )
+    if nb_exceptions < 0:
+        raise ValueError("nombre d'exceptions negatif")
+    positions = positions_depuis_rang(rang, nb_exceptions, len(positions_regulieres))
     ensemble = set(positions)
     suite: List[int] = []
-    suivant = 0
     for rang_position, t in enumerate(positions_regulieres):
         if rang_position in ensemble:
-            suite.append(int(types_exceptions[suivant]))
-            suivant += 1
+            try:
+                suite.append(int(next(types_exceptions)))
+            except StopIteration as arret:
+                raise ValueError(
+                    "le flux de types est plus court que le nombre d'exceptions paye"
+                ) from arret
         else:
             suite.append(int(permutation[regle_polynomiale(regle, int(t), nb_types)]))
     return tuple(suite)
@@ -375,6 +415,11 @@ def chercher_programme(
     `types` a la forme `(n_doc, R)` : les types des `R` premiers
     enregistrements de chaque document. La regle est partagee par le corpus
     (comme dans la recette) ; la permutation est propre a chaque document.
+
+    Le cout d'un candidat est tout ce qu'un decodeur doit recevoir : la
+    regle (une fois), la permutation de chaque document, puis, pour les
+    exceptions de chaque document, leur nombre, leurs types et le rang de
+    leur placement.
     """
     n_doc, nb_enregistrements = types.shape
     nb_types = modele.nb_types
@@ -410,11 +455,13 @@ def chercher_programme(
             bits_emplacements += rs.bits_choix(
                 _combinaison(nb_regulieres, nb_exceptions), plafonds
             )
+        bits_nombres = bits_nombres_exceptions(exceptions, nb_regulieres, plafonds)
         bits_total = (
             bits_famille
             + n_doc * bits_permutation
             + bits_erreurs
             + bits_emplacements
+            + bits_nombres
         )
         candidat = ResultatRecherche(
             degre=degre,
@@ -424,6 +471,7 @@ def chercher_programme(
             bits_permutations=n_doc * bits_permutation,
             bits_erreurs=bits_erreurs,
             bits_emplacements=bits_emplacements,
+            bits_nombres=bits_nombres,
             nb_erreurs=int(erreurs.sum()),
             exceptions_par_document=tuple(exceptions),
             nb_positions=nb_regulieres * n_doc,
@@ -500,6 +548,7 @@ def comparer(
             ligne[f"taux_erreur_recherche_{degre}"] = resultat.taux_erreur
             ligne[f"bits_erreurs_recherche_{degre}"] = resultat.bits_erreurs
             ligne[f"bits_emplacements_recherche_{degre}"] = resultat.bits_emplacements
+            ligne[f"bits_nombres_recherche_{degre}"] = resultat.bits_nombres
         lignes.append(ligne)
     return lignes
 

@@ -1,0 +1,14 @@
+date: '2026-12-29'
+by: myia-po-2026:CoursIA
+python_sha: 2ab130eaab0452cb580e034e215df6c2cff96a0b
+csharp_sha: 9d103f94228c35c2a7a058745f6df9f7eb55123c
+content_python_sha: 6120cb4eaf2d8f8a2e54f015734fca7d4ac5f1ea777ab1196e9a61cae98f8385
+content_csharp_sha: 4161772533f5f420b03bbb1ea04bf3fe8617dbb435a5a542eb343c86a48fde12
+reason: 'PR #35433 (tranche Analyse), depuis l''attestation 0008 : une seule cellule
+  a bouge de chaque cote. Cellule 17 markdown (ids a6b6ddd4 cote Python, a-retenir-cs
+  cote C#) : le nom de serie de l''organ ANALYSE-04-PFR-Primitives passe de serie
+  SymbolicAI/Lean/Analyse a serie SciencesCalcul/Mathematiques/Analyse (deux occurrences
+  par cote, meme edition des deux cotes). Aucune cellule de code, aucune sortie, aucun
+  compteur touches. Parite de fond inchangee. Attestation emise apres le commit des
+  carnets, en derniere operation (cf #8957).'
+audit_kind: manual

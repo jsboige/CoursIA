@@ -44,7 +44,10 @@ dist/
 # LEAN CLI & QuantConnect
 # ===============================
 # Local data directory (market data downloaded by LEAN)
-data/
+# Triplet canonique : `data/` seul exclut le repertoire et git ne descend
+# plus dedans, `!data/README.md` ne peut alors rien rouvrir (#34105 lot 3).
+data/**
+!data/**/
 !data/README.md
 
 # Backtest results (results/ descendu dans ML-Training-Pipeline/.gitignore, #34244)
@@ -96,15 +99,19 @@ mlruns/
 datasets/**
 !datasets/**/
 !datasets/**/README.md
-!datasets/yfinance/crypto_panier/  # Stage 3a anti-bias crypto panier (2.5 MB, pedagogical)
+# Stage 3a anti-bias crypto panier (2.5 MB, pedagogical) : reouvrir le
+# contenu, pas seulement le repertoire (la forme repertoire seule etait
+# morte : `datasets/**` gagne sur tout fichier dedans, #34105 lot 3).
+!datasets/yfinance/crypto_panier/**
 # Le *.csv nu est descendu dans ML-Training-Pipeline/.gitignore (shadow/ uniquement) :
 # les mesures/*.csv des projets deviennent visibles (#34244).
 *.parquet
 *.feather
 # Negations : le commentaire va sur sa propre ligne (un # en fin de ligne fait partie du motif)
 !assets/*.csv
-!ML-Training-Pipeline/shadow/passes.csv
-!ML-Training-Pipeline/shadow/failures.csv
+# Les negations shadow/ vivent dans ML-Training-Pipeline/.gitignore,
+# juste apres `shadow/*.csv` : un .gitignore plus profond bat le parent
+# quelle que soit l'ordre ici (#34105 lot 3).
 
 # ===============================
 # IDEs
