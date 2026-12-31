@@ -150,7 +150,7 @@ Ce lake porte le **port d'asouther4** (preuve alternative déclarée, sans licen
 voir `NOTICE.md`). La **preuve canonique indépendante** (coalitions décisives, Lean core,
 `Fin n`) vit dans `lean_game_defs/SocialChoice.lean`. La comparaison des deux
 stratégies — axiomes atteints, longueur, généralité, ce que chacune enseigne — est
-dans le carnet `../01b-Lean-SocialChoice-Formal.ipynb`.
+dans le carnet `../ChoixSocial-01b-Lean-SocialChoice-Formal-Lean.ipynb`.
 
 ## CI
 

@@ -204,10 +204,10 @@ Trois sous-modules FR + leurs siblings EN, absorbés depuis l'ancien
 **Théorèmes clés** (`namespaces Solution`, `ShapleyValue`, `Mobius`,
 `BondarevaCone`) :
 
-- `bondareva_shapley_forward` — un jeu **balancé** (toute pondération
-  positive satisfait `∑ w_S v(S) ≤ v(N)`) appartient au cœur
-- `bondareva_shapley_backward` — réciproque : tout jeu du cœur est
-  équilibré
+- `bondareva_shapley_forward` — tout jeu dont le cœur est non vide
+  est **balancé** (toute pondération positive satisfait `∑ w_S v(S) ≤ v(N)`)
+- `bondareva_shapley_backward` — réciproque : tout jeu **balancé** a
+  un cœur non vide
 - `bondareva_shapley` — **équivalence** (théorème fondateur de
   Bondareva-Shapley, 1963)
 - `marginalVector_mem_core` — le vecteur de contributions marginales est
@@ -234,12 +234,13 @@ Trois sous-modules FR + leurs siblings EN, absorbés depuis l'ancien
 
 ## Théorème de Bondareva-Shapley — chemin de preuve
 
-`CooperativeGames.Basic` énonce le théorème et prouve la direction
-`forward`. La **preuve complète** (`bondareva_shapley_forward` +
-`bondareva_shapley_backward` = `bondareva_shapley`) vit dans
-`CooperativeGames.ConeKernel` où la machinerie `BondarevaCone.augCone`
-(cône augmenté) + le **séparateur** (`separatingFunctional_none_neg`)
-sont introduits.
+`CooperativeGames.Basic` énonce le théorème et prouve les deux
+directions : `bondareva_shapley_forward` (cœur non vide ⇒ balancé) et
+`bondareva_shapley_backward` (balancé ⇒ cœur non vide), assemblées en
+`bondareva_shapley`. La preuve de la direction `backward` s'appuie sur
+la machinerie de `CooperativeGames.ConeKernel` : le cône augmenté
+`BondarevaCone.augCone` et le **séparateur**
+(`separatingFunctional_none_neg`).
 
 ## Quatre axiomes de Shapley — formalisation
 

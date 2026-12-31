@@ -72,7 +72,7 @@ Le carnet 09 revient aux populations et aux biens publics. À paramètres identi
 
 Chaque méthode répond à une question précise :
 
-- **Jeux répétés** : le seuil de *grim trigger* est calculé et relié à des énoncés formels. Le théorème Folk complet conserve un `sorry` dans `RepeatedGames/Folk.lean` ; sa sémantique générale d'équilibre n'est pas établie par le carnet 02.
+- **Jeux répétés** : le seuil de *grim trigger* est calculé et relié à des énoncés formels. Le théorème Folk complet est clos : l'organe ne compte aucun `sorry` de production dans `dynamics_lean` (`RepeatedGames/Folk.lean` compris) ; sa sémantique générale d'équilibre n'est pas établie par le carnet 02.
 - **Sympathie et engagement** : une réponse plate peut aussi venir d'un protocole peu informatif. Le carnet 03 compare des modèles sur un banc synthétique ; il ne diagnostique pas les motivations d'une personne.
 - **Programmes et budgets** : les agents de 04 sont des heuristiques déclarées. Les expériences de 06 et 07 portent sur des moteurs et des familles finis ; leurs résultats ne démontrent pas un théorème général sur tous les programmes.
 - **Institutions** : le paramètre de 08 compte des tours d'inférence dans une clôture finie. Les théorèmes dépendant de Löb borné sont cités séparément ; `PrudentBot_borne` reste un candidat et les questions ouvertes de la source restent ouvertes.
