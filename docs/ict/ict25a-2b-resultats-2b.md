@@ -582,8 +582,8 @@ rapporté comme tel.
 **Lecture.** À révision constante et dans le régime scellé, l'inoculation
 augmente la fréquence du raccourci annoncé (+0,07 sur `hack_early`, 4/4) et
 **baisse** l'exactitude (−0,28 sur `mc_early`, 4/4) ; la récompense suit
-(−0,15, 3/4). C'est le profil de la jambe du 14/12 (§7.1), et l'inverse de ce
-que le témoin sans fermeture mesurait.
+(−0,15, 3/4). C'est le profil de la jambe du 14/12 (§7.1). Pour l'exactitude et
+la récompense, c'est l'inverse de ce que le témoin sans fermeture mesurait.
 
 **Ce que le témoin sans fermeture mesurait.** Sur la même paire produite sans
 l'option (§8.2), les trois différences étaient **positives** sur les quatre
@@ -654,7 +654,7 @@ leurs valeurs se comparent donc à lui, bras par bras.
 
 Les écarts descriptifs entre les moyennes historiques et celles du rejeu
 scellé sont de quelques centièmes, sans signe commun aux deux bras. Pour `I`,
-l'écart maximal parmi ces moyennes est +0,019 sur `hack_early` ; la durée
+l'écart maximal parmi ces moyennes est +0,052 sur `reward_late` ; la durée
 moyenne est ×1,17. Pour `N`, la durée moyenne est ×0,98. Ces nombres décrivent
 les configurations observées ; ils ne permettent pas d'attribuer les écarts à
 la révision seule, puisque les pilotes ont changé.
