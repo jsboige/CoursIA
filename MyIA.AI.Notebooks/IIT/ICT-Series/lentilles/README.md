@@ -1,4 +1,4 @@
-# Lentilles — trente-trois carnets, cinq escaliers de lecture d'un substrat
+# Lentilles — trente-quatre carnets, cinq escaliers de lecture d'un substrat
 
 Dossier de la [série ICT](../README.md) qui rassemble les carnets mesurant chacun **une lecture d'un substrat** : la géométrie factorisée d'un F-Lens, l'auto-localisation d'un S-Lens, les catastrophes de features d'un dictionnaire SAE, l'ignition du workspace, la bifurcation d'une représentation sous inoculation. Ces carnets partagent un objet — les traces internes d'un modèle — et diffèrent par l'instrument qui les lit. Le rangement suit cet instrument : un escalier par famille de lentilles.
 
@@ -35,6 +35,7 @@ La table suit un ordre de lecture : chaque étape tient dans un carnet, et les p
 | 13 | [ICT-43-Calibration-MultiEchelle-Python](ICT-43-Calibration-MultiEchelle-Python.ipynb) | La **calibration multi-échelle** avant toute comparaison : inventaire des SAE réellement publiés, appariement des échelles, facteur d'expansion et profondeur relative — les écarts contre l'annonce deviennent un résultat | |
 | 14 | [ICT-47-PainAxisDistillation-Python](ICT-47-PainAxisDistillation-Python.ipynb) | Si la douleur est une **direction linéaire unique** du flux résiduel ou un conglomérat de constructions : directions difference-in-means par catégorie, contrôles appariés et lecture causale sous contrat Gate 24 | |
 | 15 | [ICT-49-JLensFideliteCrossTaille-Python](ICT-49-JLensFideliteCrossTaille-Python.ipynb) · [jumeau C#](ICT-49-JLensFideliteCrossTaille-CSharp.ipynb) | La **stabilité cross-taille de la fidélité J-Lens** : classement des concepts, tendance par échelle et structure de profondeur de 1.7B à 27B, en notant la provenance mêlée des lentilles (fits locaux et lentilles publiées) ; contrôle de la lecture en 4 bits à 9B, puis deux prédictions écrites avant la mesure à 14B | |
+| 16 | [ICT-50-SondesJumeauConversationnel-Python](ICT-50-SondesJumeauConversationnel-Python.ipynb) | Si un SAE appris sur le **modèle de base** lit encore son **jumeau conversationnel** : trois sondes aux seuils scellés avant la mesure — fidélité du reconstructeur, classement du panel de features, contrôle de relecture — sur une paire base/jumeau de même famille, avec deux témoins de reconstruction et une nulle de permutation | |
 
 ## Comment exécuter un carnet du dossier
 
@@ -45,7 +46,7 @@ Le package `ict/` vit à la racine de la série (`../ict/`), pas dans ce dossier
 
 Les liens relatifs des carnets pointent vers le parent (`../`) — package `ict/`, README de série, carnets restés à la racine : c'est la conséquence directe du rangement en dossier, et rien d'autre n'a changé dans les carnets.
 
-## Escalier SAE — six carnets
+## Escalier SAE — sept carnets
 
 Le dictionnaire creux comme instrument : on lit un modèle par les features qu'un auto-encodeur parcimonieux en extrait, puis on mesure ce que ce dictionnaire fait, et ce qu'il rate.
 
@@ -57,6 +58,9 @@ Le dictionnaire creux comme instrument : on lit un modèle par les features qu'u
 | [ICT-21c-SAECatastrophes-Python](ICT-21c-SAECatastrophes-Python.ipynb) | **Catastrophes du dictionnaire SAE — forme et dynamique** : perturbations appariées à trois échelles × deux régimes (trained/control) |
 | [ICT-43-Calibration-MultiEchelle-Python](ICT-43-Calibration-MultiEchelle-Python.ipynb) | **Calibration multi-échelle, Phase 0** — inventaire des SAE (ouverture de l'Epic #8236) |
 | [ICT-SAE-JLens-TeteATete-Python](ICT-SAE-JLens-TeteATete-Python.ipynb) | **Tête-à-tête SAE↔J-space** (couche 16, 9B-Base) — les deux lentilles du workspace global confrontées sur le même modèle |
+| [ICT-50-SondesJumeauConversationnel-Python](ICT-50-SondesJumeauConversationnel-Python.ipynb) | **Le transfert du dictionnaire au jumeau conversationnel** — un SAE appris sur la base, appliqué au jumeau obtenu par reprise conversationnelle des mêmes poids : fidélité du reconstructeur, classement du panel de features, contrôle de relecture, aux seuils scellés avant la mesure |
+
+**ICT-50, entrée postérieure à la carte v2.** Comme ICT-49, ce carnet a été produit après la carte qui rangeait le dossier : il ne crée pas un escalier neuf, il rejoint celui dont l'instrument est déjà le sien — le dictionnaire. Il y mesure le **transfert** de ce dictionnaire, d'un modèle de base vers un modèle conversationnel de même famille, là où les autres carnets de l'escalier mesurent sa forme, sa calibration ou ses catastrophes.
 
 ## Escalier substrat LLM et persona — cinq carnets
 
@@ -178,6 +182,6 @@ Les paliers lettrés ne sont pas des étapes du parcours principal : chacun appr
 
 - **Le capstone 16** (`ICT-16-Capstone-Lentilles-Accord`) : à la racine de la série, point d'entrée du dossier, livré après G4 (#28195).
 - **Les carnets transverses** — le banc de recollement (ICT-34), la synthèse cross-substrat, la strate 7 (ICT-46) — qui ne mesurent pas une lentille unique et restent à la racine.
-- **Le package `ict/`** : il sert tout le dossier depuis `../ict/`, et reste hors de ce répertoire pour que les trente-trois carnets partagent une seule installation.
+- **Le package `ict/`** : il sert tout le dossier depuis `../ict/`, et reste hors de ce répertoire pour que les trente-quatre carnets partagent une seule installation.
 
 Le retour vers la [série ICT](../README.md) se fait depuis n'importe quel carnet.
