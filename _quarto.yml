@@ -2533,7 +2533,7 @@ project:
     - "MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb"
     - "MyIA.AI.Notebooks/Probas/PyMC/PyMC-17-Change-Point-Python.ipynb"
     - "MyIA.AI.Notebooks/Probas/PyMC/PyMC-18-Survival-Analysis-Python.ipynb"
-    - "MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb"
+    - "MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb"
     - "MyIA.AI.Notebooks/QuantConnect/CSharp/QC-06b-Valorisation-Derives-CSharp.ipynb"
     - "MyIA.AI.Notebooks/QuantConnect/CSharp/QC-12b-Validite-Backtests-CSharp.ipynb"
     - "MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-00-Companion-CSharp.ipynb"
