@@ -1,0 +1,11 @@
+- name: "GOL-09-Perplexite-Structurelle-Hashlife C#"
+  family: SciencesCalcul/Informatique/Automata
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-09-Perplexite-Structurelle-Hashlife-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-09-Perplexite-Structurelle-Hashlife-CSharp.ipynb
+  parity_level: semantic
+  engines:
+      python: {engine: "pandas", entry: "importe par le jumeau Python (cellules 4) : pandas"}
+      csharp: {engine: "Microsoft.Data", entry: "paquets NuGet lus dans ses cellules : Microsoft.Data.Analysis 0.24.0 ; calcul ecrit dans le carnet, aucun appel a Python (6 cellule(s) de code)"}
+  implementation_independence: distinct-engines
+  known_differences:
+    - "Enregistrement de livraison (myia-po-2025:roo-extensions, harnais nb_coder stages 0-5) : portage C# de GOL-09-Perplexite-Structurelle-Hashlife-Python.ipynb. Execution reelle sur kernel .net-csharp : 6 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957). Parite semantic : portage C# ecrit a la main, sans appel a Python lu dans ses cellules (ni Python.Runtime, ni Py.Import, ni PythonEngine) ; paquets NuGet lus dans ses cellules : Microsoft.Data.Analysis 0.24.0. Moteurs lus dans les imports seuls (une cellule ne dit pas si un paquet fait le travail du carnet ou s'il aide seulement le calcul ecrit) : valeur a confirmer par qui a lu le portage. Aucun verdict de pont porte : jugement de premiere main, laisse a la review."
