@@ -55,6 +55,6 @@ Si tu n'as que 22 minutes : carnet 2 en diagonale (section heuristique admissibl
 
 ## Suite
 
-- La preuve formelle d'optimalité : [Search-03e-AStar-Optimality-Lean-Python.ipynb](Search-03e-AStar-Optimality-Lean-Python.ipynb).
+- La preuve formelle d'optimalité : [Search-03e-AStar-Optimality-Lean-Python.ipynb](InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb).
 - Le TP enseignant de 90 minutes (même question, production différente) : tranche suivante de #34970.
 - La version guidée par IA de cette fiche : Epic Origami #32596.
