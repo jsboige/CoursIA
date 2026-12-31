@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "coordination"))
 import install_merge_ready_task as tache  # noqa: E402
 import lot_reel  # noqa: E402
+import lot_reel_selection  # noqa: E402
 import lot_statut  # noqa: E402
 import matrix_legs  # noqa: E402
 
@@ -220,6 +221,18 @@ def test_une_revue_sans_etat_n_est_pas_un_refus() -> None:
     assert [p["pr"] for p in lot_reel.eligibles(prs)] == [1]
 
 
+def test_un_commentaire_apres_un_refus_ne_leve_pas_le_refus() -> None:
+    """Seuls `APPROVED` et `CHANGES_REQUESTED` sont des verdicts (revue du 31/12).
+
+    Un commentaire n'est pas un verdict : il ne parle pas du droit de
+    fusionner, donc il n'efface pas le refus qui le precede.
+    """
+    voix = {"nodes": [_revue("t1", "CHANGES_REQUESTED", "2026-12-31T02:00:00Z"),
+                      _revue("t1", "COMMENTED", "2026-12-31T04:00:00Z")]}
+    prs = [_pr(1, toutes=voix)]
+    assert lot_reel.eligibles(prs) == []
+
+
 class Forge:
     """GitHub simule : note ce que l'organe y ecrit."""
 
@@ -237,10 +250,18 @@ class Forge:
         self.attestations: dict[int, str | None] = {}
         #: Les PRs dont l'attestation a ete demandee.
         self.attestations_consultes: list[int] = []
+        #: Le verdict MT19937 rendu par PR (None = la PR ne rompt pas l'inventaire).
+        self.mesures: dict[int, str | None] = {}
+        #: Les PRs dont la mesure MT19937 a ete demandee.
+        self.mesures_consultees: list[int] = []
 
     def attestation_twin(self, pr: dict) -> str | None:
         self.attestations_consultes.append(pr["pr"])
         return self.attestations.get(pr["pr"])
+
+    def mesure_mt19937(self, pr: dict) -> str | None:
+        self.mesures_consultees.append(pr["pr"])
+        return self.mesures.get(pr["pr"])
 
     def en_service(self): return self.service
     def main_attend(self):
@@ -306,26 +327,56 @@ def test_un_lot_de_plus_de_vingt_cinq_prs_tient_dans_un_seul_lot() -> None:
     assert len(choisis) == 80
 
 
-@pytest.mark.parametrize("chemin, attendu", [
-    ("MyIA.AI.Notebooks/NLP/NLP-99-Nouveau-Python.ipynb", "test_manifeste_livre_est_valide"),
-    ("MyIA.AI.Notebooks/IIT/IIT-99-Nouveau-Python.ipynb", "test_manifeste_livre_est_valide"),
-    ("docs/curriculum/qualification/manifest.json", "test_manifeste_livre_est_valide"),
-    ("MyIA.AI.Notebooks/GameTheory/GT-99-CSharp.ipynb", "test_mt19937_confrontation"),
-    ("scripts/notebook_tools/mt19937_inventaire.py", "test_mt19937_confrontation"),
-    ("scripts/coordination/tapis_rapide.py", "test_main_freshness_organes"),
-    ("docs/reference/tapis-rapide.md", "test_main_freshness_organes"),
+@pytest.mark.parametrize("chemin", [
+    # Les sujets que la CI d'une PR seule ne joue pas : ils ne sont plus une
+    # liste d'exclusion. Une PR qui les touche entre dans le lot -- c'est
+    # l'arbre de fusion qui est mesure, et l'attribution nomme la coupable.
+    "MyIA.AI.Notebooks/NLP/NLP-99-Nouveau-Python.ipynb",
+    "MyIA.AI.Notebooks/IIT/IIT-99-Nouveau-Python.ipynb",
+    "MyIA.AI.Notebooks/GameTheory/GT-99-CSharp.ipynb",
+    "scripts/notebook_tools/mt19937_inventaire.py",
+    "scripts/coordination/tapis_rapide.py",
 ])
-def test_une_pr_qui_touche_le_sujet_d_un_test_que_le_lot_seul_joue_est_ecartee(
-        chemin: str, attendu: str) -> None:
-    """La CI de la PR ne joue pas ce test : le lot le jouerait, et rougirait."""
+def test_une_pr_qui_touche_un_sujet_jadis_exclu_entere_dans_le_lot(chemin: str) -> None:
+    """Une PR ecartee n'a aucune sortie : 21 PRs n'auraient jamais ete mergees."""
     pr = _pr(1, files={"nodes": [{"path": chemin}]})
     forge = Forge([pr], {"t1": SAUTEE})
     etat = _etat()
 
     choisis, _ = lot_reel.choisir(forge, etat, [])
 
+    assert [p["pr"] for p in choisis] == [1]
+    assert etat["ecartees"] == {}
+
+
+def test_une_pr_qui_ajoute_une_copie_non_declaree_est_ecartee() -> None:
+    """La comparaison est une MESURE : le motif nomme le fichier fautif."""
+    pr = _pr(1, files={"nodes": [{"path": "scripts/ci/Fantome.cs"}]})
+    forge = Forge([pr], {"t1": SAUTEE})
+    forge.mesures[1] = ("test-jamais-seul:scripts/notebook_tools/tests/"
+                        "test_mt19937_confrontation.py : copie non declaree : "
+                        "scripts/ci/Fantome.cs")
+    etat = _etat()
+
+    choisis, _ = lot_reel.choisir(forge, etat, [])
+
     assert choisis == []
-    assert attendu in etat["ecartees"]["1"]
+    assert "copie non declaree" in etat["ecartees"]["1"]
+    assert "Fantome.cs" in etat["ecartees"]["1"]
+    assert forge.mesures_consultees == [1]
+
+
+def test_une_pr_qui_porte_des_copies_conformes_entere_dans_le_lot() -> None:
+    """La mesure passe : la PR entre, meme si elle touche un carnet CSharp."""
+    pr = _pr(1, files={"nodes": [{"path": "MyIA.AI.Notebooks/Fantome-CSharp.ipynb"}]})
+    forge = Forge([pr], {"t1": SAUTEE})
+    forge.mesures[1] = None
+    etat = _etat()
+
+    choisis, _ = lot_reel.choisir(forge, etat, [])
+
+    assert [p["pr"] for p in choisis] == [1]
+    assert etat["ecartees"] == {}
 
 
 def test_une_pr_qui_ne_touche_aucun_sujet_entere_dans_le_lot() -> None:
@@ -337,6 +388,62 @@ def test_une_pr_qui_ne_touche_aucun_sujet_entere_dans_le_lot() -> None:
 
     assert [p["pr"] for p in choisis] == [1]
     assert etat["ecartees"] == {}
+
+
+# --- la mesure MT19937, PR par PR (#34919) --------------------------------------------
+
+CARNET_CSHARP = "MyIA.AI.Notebooks/Fantome-CSharp.ipynb"
+COPIE_DECLAREE = "MyIA.AI.Notebooks/Declaree-CSharp.ipynb"
+
+
+def _carnet(marqueur: bool, noyau: str = ".net-csharp") -> str:
+    """Un carnet dont une cellule de code porte -- ou non -- la constante."""
+    source = "var a = 1812433253u;" if marqueur else "var a = 1u;"
+    return json.dumps({"metadata": {"kernelspec": {"name": noyau}},
+                       "cells": [{"cell_type": "code", "source": [source]}]})
+
+
+def test_une_copie_non_declaree_ajoutee_est_le_fichier_fautif() -> None:
+    entrees = [{"chemin": CARNET_CSHARP, "statut": "added", "texte": _carnet(True)}]
+    fautif = lot_reel_selection.fautif_mt19937(entrees, frozenset({COPIE_DECLAREE}))
+    assert fautif == (CARNET_CSHARP, "copie non declaree")
+
+
+def test_une_copie_declaree_retiree_est_le_fichier_fautif() -> None:
+    entrees = [{"chemin": COPIE_DECLAREE, "statut": "removed", "texte": ""}]
+    fautif = lot_reel_selection.fautif_mt19937(entrees, frozenset({COPIE_DECLAREE}))
+    assert fautif == (COPIE_DECLAREE, "copie declaree retiree")
+
+
+def test_une_copie_declaree_sans_son_marqueur_est_le_fichier_fautif() -> None:
+    entrees = [{"chemin": COPIE_DECLAREE, "statut": "modified", "texte": _carnet(False)}]
+    fautif = lot_reel_selection.fautif_mt19937(entrees, frozenset({COPIE_DECLAREE}))
+    assert fautif == (COPIE_DECLAREE, "copie declaree sans son marqueur")
+
+
+def test_une_copie_declaree_intacte_n_est_pas_fautive() -> None:
+    entrees = [{"chemin": COPIE_DECLAREE, "statut": "modified", "texte": _carnet(True)}]
+    assert lot_reel_selection.fautif_mt19937(entrees, frozenset({COPIE_DECLAREE})) is None
+
+
+def test_un_carnet_qui_n_est_pas_csharp_ne_porte_pas_de_copie() -> None:
+    """L'inventaire ne compte que les carnets `.net-csharp`."""
+    entrees = [{"chemin": CARNET_CSHARP, "statut": "added",
+                "texte": _carnet(True, noyau="python3")}]
+    assert lot_reel_selection.fautif_mt19937(entrees, frozenset()) is None
+
+
+def test_un_fichier_sans_la_constante_ne_porte_pas_de_copie() -> None:
+    entrees = [{"chemin": "scripts/ci/Fantome.cs", "statut": "added", "texte": "var a = 1u;"}]
+    assert lot_reel_selection.fautif_mt19937(entrees, frozenset()) is None
+
+
+def test_la_constante_dans_un_markdown_ne_porte_pas_de_copie() -> None:
+    """Seules les cellules de code comptent."""
+    texte = json.dumps({"metadata": {"kernelspec": {"name": ".net-csharp"}},
+                        "cells": [{"cell_type": "markdown", "source": ["1812433253"]}]})
+    entrees = [{"chemin": CARNET_CSHARP, "statut": "added", "texte": texte}]
+    assert lot_reel_selection.fautif_mt19937(entrees, frozenset()) is None
 
 
 def test_une_attestation_jumelle_perimee_ecarte_la_pr_du_lot() -> None:
