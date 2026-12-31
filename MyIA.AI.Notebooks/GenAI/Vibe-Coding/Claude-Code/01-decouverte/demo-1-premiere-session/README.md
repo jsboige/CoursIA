@@ -20,7 +20,7 @@ Pour découvrir les échanges sans lancer de modèle, consultez les sorties des 
 - Node.js 18+ installé (`node --version`) — requis uniquement pour le proxy OpenRouter (brique d'accès aux modèles), pas pour l'installation native de Claude Code
 - Compte OpenRouter avec clé API
 
-Ces prérequis correspondent au parcours OpenRouter ; d'autres accès au modèle sont possibles. La configuration directe décrite ci-dessous ne nécessite pas de proxy local. Node.js est nécessaire si vous choisissez l'installation par npm, mais pas pour l'installation native.
+Ces prérequis correspondent au parcours OpenRouter ; d'autres accès au modèle sont possibles. La configuration directe décrite ci-dessous ne nécessite pas de proxy local. La mention « uniquement pour le proxy » ci-dessus est trop restrictive : Node.js est aussi nécessaire si vous choisissez l'installation par npm, mais pas pour l'installation native.
 
 ## Étapes
 
