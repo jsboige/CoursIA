@@ -1,0 +1,17 @@
+date: '2026-12-31'
+by: myia-po-2024:CoursIA
+python_sha: 196d8fca8cee66a3bbabf4aba81989f23195057f
+csharp_sha: 9102187d21f7dd345b5afcc7ae72057344c9a148
+content_python_sha: 747ab2a3983af99135938b2b1fb428d7725afefeb1771745c10aeedfc3a1a18a
+content_csharp_sha: 3fa2a1261673fafa79e5ae968bbf1e9c287b0bf10151177674ce5e63bf132298
+rust_sha: c63613e6ab8f92189cd68cedff70d6e8b89bcb78
+content_rust_sha: a3f49eb6be834dc2a0e051b57b7cf33334f487d5ada0022863fe8e6edba54e05
+reason: 'cote Rust declare dans la fiche (cle rust: ajoutee par rust_twin_registry.py
+  write pour le cliquet de la voie rapide, tranche #29533) ; cotes python et csharp
+  inchanges depuis l''attestation 0003 (aucun compteur ne bouge) ; cote Rust : premiere
+  empreinte enregistree, apres lecture firsthand des sorties commitees -- memes 16
+  cellules dans le meme ordre que le jumeau Python, 6 cellules de code executees sans
+  erreur, cellules 2, 5 et 8 aux lignes identiques apres normalisation (rust_conformance.d/lean-19c-borne-bernstein.yaml,
+  3 mesures) ; pour python/csharp la mesure est structurelle, pour Rust c''est une
+  lecture des sorties commitees, pas une re-execution.'
+audit_kind: measured
