@@ -446,6 +446,83 @@ def test_la_constante_dans_un_markdown_ne_porte_pas_de_copie() -> None:
     assert lot_reel_selection.fautif_mt19937(entrees, frozenset()) is None
 
 
+#: Le cas #36022 : une PR qui ajoute une copie ET la declare dans la meme PR.
+COPIE_AJOUTEE = "MyIA.AI.Notebooks/IIT/ICT-12b-ModeleLePlusSimple-MDL-CSharp.ipynb"
+
+
+def _inventaire_avec(noms: list[str]) -> str:
+    """Le source de l'inventaire tel qu'une PR l'ecrit : les noms y figurent."""
+    lignes = [f'    Copie("ICT{nombre}", "MyIA.AI.Notebooks/IIT/{nom}", '
+              f'(), "cpython", "GenrandUint32"),'
+              for nombre, nom in enumerate(noms)]
+    return "COPIES = (\n" + "\n".join(lignes) + "\n)\n"
+
+
+class ForgeInventaire(lot_reel.Forge):
+    """Le Forge reel, sans GitHub : seules les lectures de fichiers sont simulees.
+
+    L'inventaire des copies, lui, est le vrai : la mesure se joue sur les
+    copies que le depot declare reellement.
+    """
+
+    def __init__(self, fichiers, contenus):
+        self.fichiers = fichiers
+        self.contenus = contenus
+
+    def fichiers_de(self, numero):
+        return self.fichiers
+
+    def contenu_a(self, chemin, tete):
+        return (chemin in self.contenus, self.contenus.get(chemin, ""))
+
+
+def _pr_qui_ajoute_une_copie(copie: str, inventaire: str) -> tuple[dict, ForgeInventaire]:
+    """Une PR qui ajoute une copie et touche l'inventaire."""
+    fichiers = [{"chemin": copie, "statut": "added", "precedent": ""},
+                {"chemin": lot_reel_selection.INVENTAIRE_MT19937,
+                 "statut": "modified", "precedent": ""}]
+    contenus = {copie: _carnet(True),
+                lot_reel_selection.INVENTAIRE_MT19937: inventaire}
+    pr = {"pr": 36022, "tete": "tete",
+          "fichiers": [f["chemin"] for f in fichiers]}
+    return pr, ForgeInventaire(fichiers, contenus)
+
+
+def test_une_copie_ajoutee_et_declaree_dans_la_meme_pr_est_retenue() -> None:
+    """L'inventaire du robot est lu sur `main` : sans la lecture de
+    l'inventaire a la tete de la PR, la copie serait mesuree « non declaree »
+    et la PR n'entrerait jamais dans un lot automatique."""
+    pr, forge = _pr_qui_ajoute_une_copie(
+        COPIE_AJOUTEE, _inventaire_avec([Path(COPIE_AJOUTEE).name]))
+    assert forge.mesure_mt19937(pr) is None
+
+
+def test_une_copie_ajoutee_sans_declaration_dans_la_meme_pr_est_le_fichier_fautif() -> None:
+    """Le contraire : la meme PR, dont l'inventaire ne declare pas la copie."""
+    pr, forge = _pr_qui_ajoute_une_copie(
+        COPIE_AJOUTEE,
+        _inventaire_avec(["ICT-03-SelfSortingMorphogenesis-CSharp.ipynb"]))
+    mesure = forge.mesure_mt19937(pr)
+    assert mesure is not None
+    assert "copie non declaree" in mesure
+    assert COPIE_AJOUTEE in mesure
+
+
+def test_une_copie_retiree_avec_sa_declaration_dans_la_meme_pr_n_est_pas_fautive() -> None:
+    """Le retrait d'une copie et de sa declaration est coherent : l'arbre de
+    fusion porte les deux, la copie n'y est plus declaree."""
+    copie = lot_reel.Forge._inventaire_mt19937().COPIES[0].carnet
+    fichiers = [{"chemin": copie, "statut": "removed", "precedent": ""},
+                {"chemin": lot_reel_selection.INVENTAIRE_MT19937,
+                 "statut": "modified", "precedent": ""}]
+    contenus = {lot_reel_selection.INVENTAIRE_MT19937:
+                _inventaire_avec(["ICT-03-SelfSortingMorphogenesis-CSharp.ipynb"])}
+    pr = {"pr": 36023, "tete": "tete",
+          "fichiers": [f["chemin"] for f in fichiers]}
+    forge = ForgeInventaire(fichiers, contenus)
+    assert forge.mesure_mt19937(pr) is None
+
+
 def test_une_attestation_jumelle_perimee_ecarte_la_pr_du_lot() -> None:
     """Le verdict n'est publie sur GitHub par personne : il se calcule ici."""
     pr = _pr(1, files={"nodes": [

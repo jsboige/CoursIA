@@ -29,6 +29,7 @@ import json
 import re
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from typing import Protocol
 
 A_JUGER = ("sautee", "interrompue")
@@ -55,6 +56,11 @@ SUFFIXES_MT = (".cs", ".csx")
 
 #: La convention des carnets C# : le nom de la compagne porte `-CSharp`.
 MARQUEUR_CARNET_MT = "-CSharp.ipynb"
+
+#: Le module qui declare les copies de MT19937. Une PR qui le touche peut
+#: declarer une copie qu'elle ajoute dans la meme PR : l'inventaire du robot
+#: est lu sur `main`, il ne porte pas encore cette declaration (cas #36022).
+INVENTAIRE_MT19937 = "scripts/notebook_tools/mt19937_inventaire.py"
 
 #: Le motif rappele quand la comparaison echoue : le test que la mesure
 #: remplace, et le nom du fichier fautif.
@@ -120,6 +126,70 @@ def porte_mt(chemin: str, texte: str) -> bool:
             return False
         return bool(MT_RE.search(_sources_code(texte)))
     return False
+
+
+def touches_de(fichiers: list[dict]) -> list[dict]:
+    """Les touches de la PR : un renommage ajoute l'ancien nom comme retire.
+
+    `fichiers` : une entree par fichier de l'API REST --
+    `{"chemin", "statut", "precedent"}`. `statut` vaut ``"renamed"`` pour un
+    deplacement, et `precedent` porte alors l'ancien chemin.
+    """
+    touches: list[dict] = []
+    for fichier in fichiers:
+        chemin = str(fichier.get("chemin") or "")
+        statut = str(fichier.get("statut") or "")
+        precedent = str(fichier.get("precedent") or "")
+        if statut == "renamed" and precedent:
+            touches.append({"chemin": precedent, "statut": "removed"})
+        touches.append({"chemin": chemin, "statut": statut})
+    return touches
+
+
+def _nom_de_fichier(chemin: str) -> str:
+    """Le nom du fichier, chemin de depot compris."""
+    return Path(chemin).name
+
+
+def declarations_de_la_pr(touches: list[dict], texte_inventaire: str) -> frozenset[str]:
+    """Les copies que la PR declare elle-meme dans l'inventaire, a sa tete.
+
+    `touches` : une entree par fichier touche par la PR --
+    `{"chemin", "statut"}`. `statut` vaut ``"removed"`` pour un fichier
+    supprime.
+
+    Le robot lit l'inventaire sur `main`. Une PR qui **ajoute** une copie ET
+    la declare dans la meme PR verrait sa copie mesuree « non declaree »
+    (cas #36022) : on lit donc l'inventaire a la tete de la PR, et on y
+    cherche les noms de fichiers que la PR touche.
+    """
+    declares: set[str] = set()
+    for entree in touches:
+        chemin = str(entree.get("chemin") or "")
+        if entree.get("statut") == "removed":
+            continue
+        nom = _nom_de_fichier(chemin)
+        if nom and nom in texte_inventaire:
+            declares.add(chemin)
+    return frozenset(declares)
+
+
+def declarations_retirees_de_la_pr(touches: list[dict],
+                                   texte_inventaire: str) -> frozenset[str]:
+    """Les copies dont la PR retire la declaration en meme temps que le fichier.
+
+    Le fichier a disparu et son nom ne figure plus dans l'inventaire a la
+    tete : l'arbre de fusion est coherent, la copie n'y est plus declaree.
+    """
+    retires: set[str] = set()
+    for entree in touches:
+        chemin = str(entree.get("chemin") or "")
+        if entree.get("statut") != "removed":
+            continue
+        nom = _nom_de_fichier(chemin)
+        if nom and nom not in texte_inventaire:
+            retires.add(chemin)
+    return frozenset(retires)
 
 
 def fautif_mt19937(entrees: list[dict],
@@ -270,10 +340,10 @@ def choisir(forge: ForgeSelection, etat: dict, seules: list[int],
     candidates = eligibles(forge.prs_ouvertes(), depot, coordinateur)
     if seules:
         # Un lot demandé PR par PR est une decision de l'operateur : les
-        # ecarlements automatiques ne s'y appliquent pas.
+        # ecartements automatiques ne s'y appliquent pas.
         etat["ecartees"] = {}
         return [p for p in candidates if p["pr"] in seules], 0
-    # Les PRs ecartees leaves le lot AVANT le comptage des pannes : une PR
+    # Les PRs ecartees laissent le lot AVANT le comptage des pannes : une PR
     # ecartee n'a pas ete jugee, elle ne peut pas non plus compter comme telle.
     candidates, ecartees = ecarter(candidates, attestation_twin, mesure_mt19937)
     etat["ecartees"] = {str(numero): motif for numero, motif in ecartees}

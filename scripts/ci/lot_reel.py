@@ -337,7 +337,22 @@ class Forge:
                 and len(fichiers) < BORNE_FICHIERS_GRAPHQL:
             return None
         entrees: list[dict] = []
-        for fichier in self.fichiers_de(pr["pr"]):
+        complets = self.fichiers_de(pr["pr"])
+        # L'inventaire du robot est lu sur `main` : une PR qui ajoute une copie
+        # ET la declare dans la meme PR verrait sa copie mesuree « non declaree »
+        # (cas #36022). On lit donc l'inventaire a la tete de la PR : les
+        # declarations qu'elle y porte s'ajoutent aux copies declarees, et une
+        # declaration retiree dans la meme PR cesse de compter.
+        if any(f["chemin"] == lot_reel_selection.INVENTAIRE_MT19937 for f in complets):
+            present, texte = self.contenu_a(lot_reel_selection.INVENTAIRE_MT19937,
+                                            pr["tete"])
+            if present:
+                touches = lot_reel_selection.touches_de(complets)
+                declares = ((declares
+                             - lot_reel_selection.declarations_retirees_de_la_pr(
+                                 touches, texte))
+                            | lot_reel_selection.declarations_de_la_pr(touches, texte))
+        for fichier in complets:
             chemin, statut = fichier["chemin"], fichier["statut"]
             if statut == "renamed" and fichier["precedent"] in declares:
                 # le nom precedent d'une copie declaree : elle a quitte le depot
