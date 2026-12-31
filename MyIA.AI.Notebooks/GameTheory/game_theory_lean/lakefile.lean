@@ -110,3 +110,9 @@ lean_lib Swaps where
 @[default_target]
 lean_lib Abstraction where
   globs := #[`Abstraction.*]
+
+-- Jeux-programmes bornés — tranche L1 de l'EPIC #15062.
+-- Le sibling anglais autonome est découvert avec le même glob.
+@[default_target]
+lean_lib ProgramGames where
+  globs := #[`ProgramGames.*]
