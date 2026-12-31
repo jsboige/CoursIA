@@ -1,0 +1,22 @@
+date: '2026-12-29'
+by: myia-po-2026:CoursIA-2
+python_sha: cb04d2d1da233a334d1e3683ccca7e182a603ac7
+csharp_sha: e792aefef8e3200ba1c65e1894e1d8b7389b0525
+content_python_sha: 76be07365f98fd6422b4c5d31d5c6e66241a43e4d989bb0234597a70a5219c0a
+content_csharp_sha: 7dfb530540ee936d0e5b1edc5bf1be73a9428d116a743808b6cf1563594859e1
+rust_sha: 1273149b99b5eacf6956b9a0d38ff8cd5fa48a84
+content_rust_sha: 5454a171a212d2e20b8ec2dfd02d7fdf533816a9bcc1a14583f84bd2caf1bc2a
+reason: 'Bump du sous-module Argumentum (adaa47e6 vers f1b596cd, PR 35427) : le jumeau
+  Rust est re-execute a son tour, comme les jumeaux Python et C# l''avaient ete. Execution
+  reelle par papermill (noyau rust/evcxr, 58 cellules, 20 de code, 0 erreur, sous-module
+  initialise a f1b596cd dans le worktree). La cellule 13 mesure sur place les tailles
+  des exports au nouveau pin (Fallacies_fr.links.svg 1,934,021 octets ; Fallacies_fr.content.svg
+  2,746,748 octets ; Fallacies_cards_fr.html 6,325,018 octets ; Fallacies_fr.svg 2,959,019
+  octets, inchange) et affiche la carte interactive ; la cellule 27 n''affiche plus
+  l''avis « Sous-module absent ». Une seule ligne de source change : le tableau de
+  secours tailles_citees suit les tailles du carnet Python au pin. Le registre rust_conformance.d
+  de la serie (mesures c13_fig2, c13_fig3, c13_fig4) est realigne sur ces tailles
+  : 1 conforme, 0 divergence. Les jumeaux Python et C# sont inchanges depuis l''attestation
+  0009 ; seules les empreintes du cote Rust changent. Attestation manuelle : lecture
+  cible par cible des sorties des cellules 13 et 27 avant et apres execution.'
+audit_kind: manual

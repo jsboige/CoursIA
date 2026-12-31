@@ -237,6 +237,14 @@ FIXTURES_DECLARED: tuple[str, ...] = (
     "scripts/notebook_tools/check_duplicate_notebook_index.py",
 )
 
+# Le triple genere des dependances (#34971) appartient a sa regeneration
+# planifiee (`catalog-cron.yml`) : une PR de renommage prend la version de `main`.
+DEPENDENCY_GENERATED_FILES = (
+    "docs/curriculum/manifeste-dependances.json", "docs/curriculum/manifeste-dependances.md",
+    "docker-configurations/notebook-runner/requirements-learning.txt",
+    "docker-configurations/notebook-runner/requirements-learning.lock.txt",
+)
+
 # ---------------------------------------------------------------------------
 # Racine du depot (resolue depuis git, testable sur un depot temporaire)
 # ---------------------------------------------------------------------------
@@ -381,8 +389,10 @@ def scan_referents(forms_list: list[RefForms], repo: Path | None = None) -> Plan
         # registre qu'il a produit un nom qu'il n'a jamais produit.
         if rel == LEDGER_RELPATH:
             continue
-        # Le catalogue appartient a sa regeneration (I4) : jamais reecrit ici.
-        if rel.rsplit("/", 1)[-1].startswith(CATALOG_BASENAME_PREFIX):
+        # Le catalogue appartient a sa regeneration (I4) : jamais reecrit ici,
+        # pas plus que le triple genere des dependances (#34971).
+        if (rel.rsplit("/", 1)[-1].startswith(CATALOG_BASENAME_PREFIX)
+                or rel in DEPENDENCY_GENERATED_FILES):
             continue
         p = repo / rel
         # Un referent textuel ne vit que dans un fichier texte : ~2 200
@@ -1057,6 +1067,7 @@ def report(plan: Plan, pairs: list[tuple[str, str]]) -> None:
         print(f"== REFERENCES FRAGMENTEES (source JSON scindee en elements) : {len(plan.fragmented)} -- manuel")
         for rel, i in plan.fragmented:
             print(f"   {rel} cell {i}")
+    print("== hors renommage (regeneration planifiee, #34971) : " + ", ".join(DEPENDENCY_GENERATED_FILES))
 
 
 # ---------------------------------------------------------------------------
@@ -1111,6 +1122,8 @@ def rebase_helper(apply: bool, repo: Path | None = None) -> int:
         if rel.startswith(LEDGER_DIR_RELPATH + "/") or rel == LEDGER_DIR_RELPATH:
             # Meme raison pour les fichiers du repertoire (#30717).
             continue
+        if rel in DEPENDENCY_GENERATED_FILES:
+            continue  # regeneration planifiee (#34971), comme le catalogue
         if rel.endswith(".ipynb"):
             # Fail-closed : sur un notebook en cours d'iteration, la decision
             # d'editer une cellule appartient a la lane qui la re-execute (C.2).

@@ -56,6 +56,18 @@ Re-deriver la liste : lister les runs ``scripts-tests.yml`` declenches par
 depot. Un fichier qui rougit pour une raison d'ENVIRONNEMENT (memoire,
 runner, reseau) n'a rien a faire ici : il ne dit rien de la fusion.
 
+Re-derivation du 2026-12-29 (fenetre depuis le 2026-11-05, 268 runs en
+echec sur ``main``, ids ``FAILED`` lus dans les journaux) : 115 ids
+distincts, 61 fichiers. Les fichiers qui lisent un fichier COMMITE du
+depot y sont : le registre de parite et son index, l'inventaire Lean, le
+cliquet de taille des scripts, le registre anti-entropie, le registre
+d'axiomes et ses freres i18n, le manifeste de curriculum, le tableau de
+renommage, le baseline de densite pedagogique. Les fichiers qui n'ont
+rouge que pour une raison d'ENVIRONNEMENT ou de service (pile GenAI,
+watch-area, rendu Quarto, versions de bibliotheques, pivots de build
+Lean, slots de reservation) sont ecartes : leur verdict ne bouge pas avec
+l'arbre fusionne.
+
 Usage::
 
     python scripts/coordination/premerge_combined_check.py --pr 24801 --json
@@ -106,6 +118,31 @@ INTEGRITY_TESTS: tuple[str, ...] = (
     # ajuste son plafond -- au lieu de la merger et de rougir `main`
     # (mesure du 2026-11-14 : 7 PRs ouvertes touchaient un fichier epingle).
     "scripts/tests/test_script_size_ratchet.py",
+    # #35531 / #35395 -- le baseline de densite pedagogique est un CANON
+    # commite : 1451 cles, triees, jamais repetees. Une PR de renommage
+    # qui remplace une cle SUR PLACE y laisse deux inversions de tri, et
+    # `main` rougit APRES le merge vert de la PR (run 52459624391 du
+    # 29/12, `Scripts Tests (CPU) (3)`). Le fichier de test lit le JSON
+    # commite -- donc l'arbre fusionne -- et son verdict bouge avec lui.
+    "scripts/notebook_tools/tests/test_pedagogy_density_update_baseline.py::TestCommittedBaselineIsCanonical",
+    # Re-derivation du 29/12 (268 runs `scripts-tests.yml` en echec sur `main`
+    # depuis le 05/11) : cinq fichiers lisent un fichier COMMITE du depot --
+    # la reference de densite (ci-dessus), un manifeste livre, un index de
+    # parite, un registre de decisions i18n, un plafond de noms de base. Un
+    # renommage ou une resolution de conflit les fait rougir APRES le
+    # merge vert de la PR ; joues sur l'arbre fusionne, ils retiennent la
+    # PR fautive. On ne prend que LE test qui lit le fichier commite : les
+    # autres tests de ces fichiers sont invariants ou coûteux.
+    "scripts/tests/test_curriculum_qualification.py::test_manifeste_livre_est_valide",
+    "scripts/notebook_tools/tests/test_twin_index_collisions_ordinal_date.py::test_main_ne_porte_aucune_inversion_de_tout_haut",
+    "scripts/tests/test_axiom_i18n_siblings.py::test_the_decisions_file_matches_the_recomputed_measurement",
+    "scripts/tests/test_check_testpaths_coverage.py::test_duplicate_basenames_plafond_sur_main_actuel",
+    # #35964 (30/12) -- les naissances des lacs Lean : un lac ajoute sans son
+    # epingle, ou une page regeneree qui le revele, rougit `main` APRES le
+    # merge vert. Les trois tests lisent l'arbre fusionne (moins de 3 s).
+    "scripts/lean/tests/test_lean_material_map.py::test_tout_lac_du_depot_porte_une_epingle",
+    "scripts/lean/tests/test_lean_material_map.py::test_chaque_lac_de_la_page_porte_une_epingle",
+    "scripts/lean/tests/test_lean_material_map.py::test_les_epingles_valent_la_colonne_de_la_page",
 )
 
 DEFAULT_TIMEOUT_S = 600
