@@ -103,10 +103,13 @@ arch>=6.1.0  # GARCH models for volatility baseline tests
 # ===============================
 # QC-Py-23c : from timesfm import TimesFM_2p5_200M_torch ; le paquet exige torch, laissé
 # en commentaire plus haut (installation séparée, CPU ou CUDA), et les poids sont
-# chargés depuis le hub HuggingFace. Aucune version n'est annoncée dans le carnet.
-# Le carnet QC-Py-23c importe `TimesFM_2p5_200M_torch` (poids google/timesfm-2.5-200m-pytorch)
-# et ne cite aucune version : aucune borne n'est posée ici.
-timesfm
+# chargés depuis le hub HuggingFace. Le carnet ne cite aucune version : la borne est celle
+# du seul environnement de run consigné au dépôt qui expose ce symbole
+# (ML-Training-Pipeline/docs/M18_TimesFM.md:210, timesfm 3.0.1, avec
+# ML-Training-Pipeline/scripts/m18_tsfm_benchmark.py:224 qui appelle
+# timesfm.TimesFM_2p5_200M_torch.from_pretrained). La 3.0.2 de PyPI n'a pas pu être vérifiée
+# depuis le bac à sable de cette PR (pas de réseau) : c'est la version prouvée qui est fixée.
+timesfm==3.0.1
 
 # ===============================
 # Configuration & Environment
