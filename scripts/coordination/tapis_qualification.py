@@ -66,7 +66,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from coordination import tapis_fenetre, tapis_lot, tapis_reprise_livree
+from coordination import tapis_diff, tapis_fenetre, tapis_lot, tapis_reprise_livree
 from coordination import tapis_preuves
 from coordination import tapis_fil_complet, tapis_rapide, tapis_verdict
 
@@ -81,13 +81,19 @@ CODES_NON_TERMINAUX = tuple(tapis_fil_complet.CODES_REFUS) + (tapis_lot.ABSENT,)
 
 def qualifier(candidats: list[int], lane: str, maintenant: datetime, jours: int,
               prs: list[dict], run, echeance: float | None = None, lot: int = LOT,
-              horloge=time.monotonic, debut: float | None = None, preuve=None
+              horloge=time.monotonic, debut: float | None = None, preuve=None,
+              artefact=None
               ) -> tuple[list, dict, list[int], bool, int, dict]:
     """Qualifie les candidats PRIS EN CHARGE, dans l'ordre donne.
 
     Rend `(servis, ecartees, echecs, arrete, appels, chrono)`. `preuve` rend
     le diff d'une PR : sans lui, LIVREE reste pose sur le marqueur.
     """
+    # La mesure de presence sur l'arbre suivi du depot (l'etat dit par le
+    # motif de l'ecart) : une lecture par qualification, memoisee par
+    # `check_lane_claim`.
+    if artefact is None:
+        artefact = tapis_diff.artefact_depot()
     issues: dict[int, dict] = {}
     confirmes: dict[int, object] = {}
     ecartees: dict[int, dict] = {}
@@ -110,7 +116,8 @@ def qualifier(candidats: list[int], lane: str, maintenant: datetime, jours: int,
         lec = tapis_lot.lec(list(issues.values()), maintenant, appels, prs)
         etats = tapis_preuves.etats_de_tranche(lec, notes_urne, prs_par_issue,
                                                lane, maintenant, jours, issues)
-        tapis_reprise_livree.appliquer(etats, lec, preuve, lane, maintenant, jours, prs_par_issue)
+        tapis_reprise_livree.appliquer(etats, lec, preuve, lane, maintenant, jours,
+                                      prs_par_issue, artefact)
         for e in etats:
             if e.ecart and e.numero not in ecartees:
                 ecartees[e.numero] = {"numero": e.numero, "code": e.ecart,
@@ -123,7 +130,7 @@ def qualifier(candidats: list[int], lane: str, maintenant: datetime, jours: int,
             continue
         conf, rejet, rates, n = tapis_fil_complet.confirmer(
             retenus, lec, lane, maintenant, jours, echeance, horloge,
-            preuve=preuve, prs_par_issue=prs_par_issue)
+            preuve=preuve, prs_par_issue=prs_par_issue, artefact=artefact)
         appels += n
         echecs.extend(rates)
         for e in conf:

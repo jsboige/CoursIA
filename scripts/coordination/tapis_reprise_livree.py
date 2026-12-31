@@ -51,7 +51,7 @@ def _reprendre(e, it: dict, comments: list[dict], ancetres: list[int], ctx: dict
 
 
 def appliquer(etats: list, lec, preuve, lane: str, maintenant: datetime,
-              jours: int, prs_par_issue: dict | None = None) -> None:
+              jours: int, prs_par_issue: dict | None = None, artefact=None) -> None:
     """La preuve retire LIVREE : les grains retombes reprennent leur decision.
 
     Une fenetre partielle ne decide pas LIVREE : l'etat differe est retenu,
@@ -60,8 +60,8 @@ def appliquer(etats: list, lec, preuve, lane: str, maintenant: datetime,
     if preuve is None:
         return
     livres = [e for e in etats if e.ecart == "LIVREE"]
-    rendus, differees = tapis_repartie.sur_fenetre(etats, lec, preuve)
-    tapis_diff.appliquer(rendus, lec, preuve)
+    rendus, differees = tapis_repartie.sur_fenetre(etats, lec, preuve, artefact)
+    tapis_diff.appliquer(rendus, lec, preuve, artefact)
     tombes = [e for e in livres if e.ecart is None]
     for e in differees:
         e.ecart, e.motif = None, ""
@@ -75,12 +75,12 @@ def appliquer(etats: list, lec, preuve, lane: str, maintenant: datetime,
 
 
 def decider(e, comments: list[dict], code: str | None, preuve, ouvertes: dict,
-            parents: dict, ctx: dict, prs_par_issue: dict | None = None) -> str | None:
+            parents: dict, ctx: dict, prs_par_issue: dict | None = None, artefact=None) -> str | None:
     """La meme reprise, sur le fil COMPLET deja lu par `confirmer`."""
     if preuve is None:
         return code
     livre = code == "LIVREE"
-    code = tapis_repartie.sur_fil_complet(e, comments, code, preuve)
+    code = tapis_repartie.sur_fil_complet(e, comments, code, preuve, artefact)
     if not livre or code is not None:
         return code
     it = {**ouvertes[e.numero], "comments": comments,

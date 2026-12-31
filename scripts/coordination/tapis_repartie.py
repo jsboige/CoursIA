@@ -172,7 +172,7 @@ def a_agreger(comments: list[dict], preuve) -> list:
     return livres if len(livres) > 1 and not _unique_couvre(comments, preuve) else []
 
 
-def sur_fenetre(etats: list, lec, preuve) -> tuple[list, list]:
+def sur_fenetre(etats: list, lec, preuve, artefact=None) -> tuple[list, list]:
     """(rendus, differees) : ce que la fenetre laisse a la voie unique, et ce
     qu'elle reporte au fil complet.
 
@@ -190,11 +190,11 @@ def sur_fenetre(etats: list, lec, preuve) -> tuple[list, list]:
         elif not tapis_fenetre.suffit(it):
             differees.append(e)
         else:
-            e.ecart = sur_fil_complet(e, it.get("comments") or [], e.ecart, preuve)
+            e.ecart = sur_fil_complet(e, it.get("comments") or [], e.ecart, preuve, artefact)
     return rendus, differees
 
 
-def sur_fil_complet(e, comments: list[dict], code: str | None, preuve) -> str | None:
+def sur_fil_complet(e, comments: list[dict], code: str | None, preuve, artefact=None) -> str | None:
     """Decide sur un fil PROUVE complet : la voie unique, l'union si elle ne
     suffit pas, et la DOCTRINE de la livraison prouvee en dernier recours.
 
@@ -205,11 +205,11 @@ def sur_fil_complet(e, comments: list[dict], code: str | None, preuve) -> str | 
     ferme, et elle ne touche pas les autres ecarts.
     """
     if code != "LIVREE":
-        return tapis_diff.decider(e, comments, code, preuve)
+        return tapis_diff.decider(e, comments, code, preuve, artefact)
     preuve = functools.lru_cache(preuve)  # chaque PR lue une fois par decision
     livres = a_agreger(comments, preuve)
     rendu = decider(e, livres, comments, preuve) if livres else \
-        tapis_diff.decider(e, comments, code, preuve)
+        tapis_diff.decider(e, comments, code, preuve, artefact)
     if rendu == "LIVREE":
         return rendu
     motif = tapis_doctrine_livraison.retrait(comments, preuve)
