@@ -3,10 +3,10 @@
   python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-EnjeuBattery-Python.ipynb
   csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-EnjeuBattery-CSharp.ipynb
   rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-EnjeuBattery-Rust.ipynb
-  numbering_exception: "La source Python est renumérotée ICT-15 par la tranche G4 ; le jumeau C# garde son nom historique ICT-19 (signalé dans la navigation du carnet)."
+  numbering_exception: "Levée le 2026-12-31 par le reste de G4 (#28195) : le jumeau C# suit la numérotation de la source Python (ICT-15). L'exception historique (C# en ICT-19) n'est plus en vigueur."
   parity_level: native-both
   bridge_verdict: SOTA-OK
-  bridge_verdict_reason: "Le paquet `ict` est un module Python local du depot, sans equivalent .NET qualifie : la voie SOTA est le pont qualifie Python.NET (`pythonnet` 3.1.0 + `Config/PythonNetLoader.cs`), effectivement branche et execute sur le noyau `.net-csharp`. Le cote C# appelle donc les organes Python natifs plutot que de les reimplementer. L'accretion 'from scratch' (BCL .NET seule, ICT-19c) est livree a cote et n'est pas un jumeau. Côté Rust (evcxr) : crates myia_nb."
+  bridge_verdict_reason: "Le paquet `ict` est un module Python local du depot, sans equivalent .NET qualifie : la voie SOTA est le pont qualifie Python.NET (`pythonnet` 3.1.0 + `Config/PythonNetLoader.cs`), effectivement branche et execute sur le noyau `.net-csharp`. Le cote C# appelle donc les organes Python natifs plutot que de les reimplementer. L'accretion 'from scratch' (BCL .NET seule, ICT-15c) est livree a cote et n'est pas un jumeau. Côté Rust (evcxr) : crates myia_nb."
   engines:
     python: {engine: "ict package on numpy", entry: "ict.stake.stake_index, ict.reaction_diffusion.GrayScott, ict.agency.recovery_score, ict.time_arrow.entropy_production"}
     csharp: {engine: "ict package on numpy", entry: "pont Python.NET qualifie (pythonnet 3.1.0) : PythonNetLoader.Initialize + Py.CreateScope + scope.Exec, memes points d'entree `ict` que le cote Python"}
