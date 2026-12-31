@@ -41,7 +41,7 @@ Quatre règles viennent de pannes réelles sur `roo-state-manager`.
 | **Répondre vite à `tools/list`** | Charger tous les outils au démarrage prenait 8,6 secondes. La liste est maintenant un fichier statique, et le code d'un outil se charge à son premier appel. |
 | **Ne rien écrire sur la sortie standard** | Elle porte le protocole. Un seul `console.log` au mauvais endroit casse l'échange. Le serveur renvoie donc tous ses messages vers la sortie d'erreur. |
 | **Démarrer même s'il manque une dépendance** | Sans l'index sémantique, la recherche échoue avec un message clair, et les autres outils continuent. |
-| **Borner la durée de chaque appel** | Un appel est resté bloqué 22 heures sur une dépendance morte. La limite est de 2 minutes par défaut, et plus longue pour les outils lourds. |
+| **Borner la durée de chaque appel** | Un appel est resté 22 heures sans réponse ni erreur. La limite est de 2 minutes par défaut, et plus longue pour les outils lourds. |
 
 ## 3. Mettre à jour un serveur pendant que des sessions tournent
 
