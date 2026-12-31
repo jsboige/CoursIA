@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-po-2028:CoursIA-2
+python_sha: 07aa5844be0c23ee5f84548b8932cba4a7e9bea0
+csharp_sha: 5b6c31f0747b7b76f465a0d4453260c1749ca864
+content_python_sha: b277b9c059e1072b145d74775a44612cd4b0f1a1d1923ab74d0ca53433662855
+content_csharp_sha: 35aad8f0f92e2717fae32411028b2320fdced783d141d0b72159f550cf8d3dd0
+rust_sha: 2985a14a03a45d0d5b27adf239b439c78cd7fa88
+content_rust_sha: 46876435154cf5ce7b9bd2ab30cbb9dabac02925f2645588add3b8dfb0a7012d
+reason: 'Réparation revue #36205 : nuance 0 NuGet au corps du carnet (annexe OpenSpiel
+  via pythonnet) ; sources de code et sorties inchangées, jumeaux Python et Rust inchangés.'
+audit_kind: manual

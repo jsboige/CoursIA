@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-po-2028:CoursIA-2
+python_sha: 09409379e3cda7747c55c31957a6f397203f7198
+csharp_sha: 2dfd362698c6f38f44973bdf48a369e8d5f89a51
+content_python_sha: 351e5785c2bb07fb1a1ab7a4efae918720877a5df69a2241a10de7176bd5793e
+content_csharp_sha: 94fe72f987fbc146fbab018a41862f7a3cdad2b6f8ffc193873f8e338366e5a0
+rust_sha: 705ba24035e2f95f125ee8d4589c88818c0ce286
+content_rust_sha: 50234aff606a19ba270f17bf3501ad8e02c5c033d21c1ffd10c746a900244bd4
+reason: 'Réparation revue #36205 : nuance aucune dépendance externe au corps du carnet
+  (annexe S10 via pythonnet) ; code et sorties inchangés.'
+audit_kind: manual
