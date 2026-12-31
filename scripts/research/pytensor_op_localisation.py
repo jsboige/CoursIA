@@ -552,7 +552,12 @@ def run(out_dir: Path, json_path: Path, n_points: int) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    # `RawDescriptionHelpFormatter` : la docstring garde sa mise en forme
+    # (titres et separateurs) au lieu d'etre reecrite en un seul paragraphe
+    # illisible par argparse.
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     sub = parser.add_subparsers(dest="command", required=True)
 
     run_parser = sub.add_parser("run", help="mesure les variantes et ecrit l'agregat")
