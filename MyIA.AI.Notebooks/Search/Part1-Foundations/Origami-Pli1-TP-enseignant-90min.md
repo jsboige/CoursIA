@@ -6,7 +6,7 @@ Distribuer séparément la [fiche élève](Origami-Pli1-TP-eleve-90min.md). Ques
 
 ## Préparation
 
-- Vérifier que Python et Jupyter fonctionnent et ouvrir [Search-03d — Weighted A*](./Search-03d-WeightedAstar-Python.ipynb). Prévoir le matériel en binôme et une projection. Les rappels sont [Search-02](./Search-02-Uninformed-Python.ipynb) et [Search-03](./Search-03-Informed-Python.ipynb).
+- Vérifier que Python et Jupyter fonctionnent et ouvrir [Search-03d — Weighted A*](InformedSearch/Search-03d-WeightedAstar-Python.ipynb). Prévoir le matériel en binôme et une projection. Les rappels sont [Search-02](./Search-02-Uninformed-Python.ipynb) et [Search-03](./Search-03-Informed-Python.ipynb).
 - Dans un kernel neuf, exécuter les cellules `32a831be` (terrain) et `aa008f41` (algorithmes), puis `02135c13` (balayage). La grille de démonstration a la graine 42. Ne pas écraser `optimal` lorsqu'on passe à la grille de graine 0.
 - Les mesures ci-dessous sont reproductibles avec l'ordre de voisins du carnet : haut, bas, gauche, droite. Les extractions comptent le but ; `best_first` peut réextraire un état. Ces nombres ne sont ni des états distincts ni des temps mesurés.
 

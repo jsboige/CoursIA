@@ -596,7 +596,7 @@ layout: section
 </div>
 
 
-<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.13-Analyse-Erreurs.ipynb">2.13-Analyse-Erreurs.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb">MLC-09-Grokking-Generalisation-Python.ipynb</a> (double-descente).</p>
+<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-13-Analyse-Erreurs-Python.ipynb">MLC-13-Analyse-Erreurs-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb">MLC-09-Grokking-Generalisation-Python.ipynb</a> (double-descente).</p>
 
 </div>
 
@@ -667,7 +667,7 @@ layout: default
 
 </div>
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.10-Optimisation-Hyperparametres.ipynb">2.10-Optimisation-Hyperparametres.ipynb</a>.</p>
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-10-Optimisation-Hyperparametres-Python.ipynb">MLC-10-Optimisation-Hyperparametres-Python.ipynb</a>.</p>
 
 </div>
 
@@ -714,7 +714,7 @@ $$\hat{h}^* = \operatorname*{argmin}_{h \in \mathcal{H}} \operatorname{Coût}(h)
 :deep(.loss-stack p) { margin: 6px 0; }
 </style>
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb">2.11-Regularisation-Sparse-LASSO.ipynb</a> (pénalisation de la complexité).</p>
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-11-Regularisation-Sparse-LASSO-Python.ipynb">MLC-11-Regularisation-Sparse-LASSO-Python.ipynb</a> (pénalisation de la complexité).</p>
 
 
 ---

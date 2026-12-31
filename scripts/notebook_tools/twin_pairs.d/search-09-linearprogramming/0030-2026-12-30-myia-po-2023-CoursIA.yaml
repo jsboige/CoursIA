@@ -1,0 +1,11 @@
+date: '2026-12-30'
+by: myia-po-2023:CoursIA
+python_sha: c53f8c90d23ba959f7dc227a577c14e716f972bb
+csharp_sha: fbb6c0c1ed660c4bf1a78f7e910de35f4b830854
+content_python_sha: fd51d326dd5569161f5d622ceb26e776a58d9e4dfed8200ece694872215fd788
+content_csharp_sha: 33b10fbc4ae4a49adc41ed5c5271cd01f0926e70166323f25335f2a77f2ca41a
+rust_sha: 8ab76869e57a788007e1d7de1ca4c4c2652806d8
+content_rust_sha: 6ba6558a6470b5e0b5219b43e8209baa8ce9d77e2ac25dd629eb132a35d2f607
+reason: Lien de navigation Python vers le jumeau Rust ajouté ; modification markdown
+  seule, calculs et sorties inchangés.
+audit_kind: manual

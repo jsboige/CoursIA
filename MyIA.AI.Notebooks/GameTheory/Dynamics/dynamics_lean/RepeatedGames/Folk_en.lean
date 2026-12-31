@@ -62,15 +62,18 @@ import Mathlib.Topology.Basic
 
   These proofs use polytope topology, extreme-point arguments, and
   minmax-constrained optimization — substantially harder than GrimTrigger.
-  Several lemmas carry `sorry` as placeholders; the prover BG harness will
-  attempt them in later iterations but they are flagged as low-priority.
+  The module's last `sorry`, on `folk_theorem_discounted`, is closed
+  (2026-12-30, #1453): the greedy weight construction realizes the feasible
+  target as a discounted MEAN payoff, at a fixed δ, for every δ ≥ 3/4.
 
   Type-forced definitions (lesson Lidman L39, PR #4899): `IndividuallyRational`
   is bounded by `g.P` and `Feasible` is a convex constraint on the four joint
   actions, **so correctness is forced by the type system, not by any cited
-  numerical data** (no KnotInfo-style tables, no source labels). The `sorry`
-  on `folk_theorem_discounted` is the genuine hard direction (Fudenberg–Maskin
-  polytope topology, OUT of scope of the GrimTrigger sprint).
+  numerical data** (no KnotInfo-style tables, no source labels). The target
+  `folk_theorem_discounted` carried that `sorry`; what stays out of scope is
+  the equilibrium layer of the Fudenberg–Maskin theorem (resistance to
+  unilateral deviations): the statement asks for a trajectory, not a strategy
+  profile.
 -/
 
 namespace RepeatedGames_en
@@ -497,6 +500,300 @@ theorem folk_theorem_discounted_unnormalized_refuted :
     exact hmul
   linarith
 
+/-! ## Greedy weight construction (proof of `folk_theorem_discounted`)
+
+At a fixed discount factor `d`, we look for a trajectory whose discounted mean
+payoff `(1 - d) * ∑' k, d ^ k * f (a k)` is exactly `∑ i, w₀ i * f i` for every
+payoff function `f` on the four vertices, where `w₀` is the feasibility
+distribution. The idea: deal `w₀` out step by step. We start from
+`weightSeq d w₀ 0 = w₀` and, at each step, `(1 - d)` is taken from the index of
+largest residual weight (`pickMax`) before renormalizing by `d`. Below, `w n i`
+abbreviates `weightSeq d w₀ n i`:
+
+    weightSeq d w₀ (n + 1) i = (w n i - (1 - d) * [i = pickMax (w n)]) / d.
+
+Three facts carry the proof: the residual weights sum to `1` at every step
+(`weightSeq_sum`); for `d ≥ 3/4` the weights stay non-negative
+(`weightSeq_nonneg`: the largest weight is at least `1/4`, and the amount taken
+`1 - d` at most `1/4`); the residual term `d ^ n * ∑ i, w n i * f i` tends to
+`0` (`residual_tendsto_zero`). The trajectory `n ↦ actionOf (pickMax (w n))`
+then has exactly `w₀` as its discounted visit distribution (`limit_identity`,
+applied to the indicator functions of the vertices).
+
+This is a balanced-word argument (greedy scheduling), with no polytope
+topology: it builds a trajectory that realizes the target, not an equilibrium.
+-/
+
+/-- Index of a maximal weight of `w`: a single index, chosen once and for all. -/
+private noncomputable def pickMax (w : Fin 4 → ℝ) : Fin 4 :=
+  Classical.choose (Finset.exists_max_image Finset.univ w Finset.univ_nonempty)
+
+private theorem pickMax_spec (w : Fin 4 → ℝ) : ∀ i : Fin 4, w i ≤ w (pickMax w) := by
+  intro i
+  exact (Classical.choose_spec (Finset.exists_max_image Finset.univ w Finset.univ_nonempty)).2 i
+    (Finset.mem_univ i)
+
+/-- Residual weights after `n` steps: at each step, `(1 - d)` is taken from the index of maximal weight, then the weights are renormalized by `d`. -/
+private noncomputable def weightSeq (d : ℝ) (w₀ : Fin 4 → ℝ) : ℕ → Fin 4 → ℝ
+  | 0 => w₀
+  | n + 1 => fun i =>
+      (weightSeq d w₀ n i - (1 - d) * (if i = pickMax (weightSeq d w₀ n) then 1 else 0)) / d
+
+private theorem weightSeq_zero (d : ℝ) (w₀ : Fin 4 → ℝ) : weightSeq d w₀ 0 = w₀ := rfl
+
+private theorem weightSeq_succ (d : ℝ) (w₀ : Fin 4 → ℝ) (n : ℕ) (i : Fin 4) :
+    weightSeq d w₀ (n + 1) i =
+      (weightSeq d w₀ n i - (1 - d) *
+        (if i = pickMax (weightSeq d w₀ n) then 1 else 0)) / d := rfl
+
+/-- Sum invariant: the residual weights total `1` at every step. -/
+private theorem weightSeq_sum (d : ℝ) (w₀ : Fin 4 → ℝ) (hd : d ≠ 0)
+    (hw₀ : ∑ i, w₀ i = 1) : ∀ n, ∑ i, weightSeq d w₀ n i = 1 := by
+  intro n
+  induction n with
+  | zero => exact hw₀
+  | succ n ih =>
+      simp only [weightSeq_succ]
+      rw [← Finset.sum_div]
+      have hsum : ∑ i : Fin 4, (weightSeq d w₀ n i - (1 - d) *
+          (if i = pickMax (weightSeq d w₀ n) then 1 else 0))
+          = 1 - (1 - d) := by
+        rw [Finset.sum_sub_distrib, ih]
+        have hite : ∑ i : Fin 4, (if i = pickMax (weightSeq d w₀ n) then (1:ℝ) else 0) = 1 := by
+          rw [Finset.sum_ite_eq' Finset.univ (pickMax (weightSeq d w₀ n)) (fun _ => (1:ℝ))]
+          simp
+        rw [← Finset.mul_sum, hite, mul_one]
+      rw [hsum]
+      field_simp
+      ring
+/-- Sign invariant: for `3/4 ≤ d < 1`, the residual weights stay non-negative — the maximal weight is at least `1/4`, and the amount taken `1 - d` at most `1/4`. -/
+private theorem weightSeq_nonneg (d : ℝ) (w₀ : Fin 4 → ℝ)
+    (hd0 : 0 < d) (hd1 : d < 1) (hd34 : (3:ℝ)/4 ≤ d)
+    (hw₀ : ∀ i, 0 ≤ w₀ i) (hwsum : ∑ i, w₀ i = 1) :
+    ∀ n i, 0 ≤ weightSeq d w₀ n i := by
+  intro n
+  induction n with
+  | zero => intro i; exact hw₀ i
+  | succ n ih =>
+      intro i
+      rw [weightSeq_succ]
+      by_cases hpi : i = pickMax (weightSeq d w₀ n)
+      · rw [if_pos hpi]
+        have hmax : (1:ℝ)/4 ≤ weightSeq d w₀ n (pickMax (weightSeq d w₀ n)) := by
+          have hsum := weightSeq_sum d w₀ (ne_of_gt hd0) hwsum n
+          have hle : ∀ j, weightSeq d w₀ n j ≤ weightSeq d w₀ n (pickMax (weightSeq d w₀ n)) :=
+            fun j => pickMax_spec _ j
+          have hcard : (∑ j : Fin 4, weightSeq d w₀ n j)
+              ≤ 4 * weightSeq d w₀ n (pickMax (weightSeq d w₀ n)) := by
+            calc ∑ j, weightSeq d w₀ n j
+                ≤ ∑ _j : Fin 4, weightSeq d w₀ n (pickMax (weightSeq d w₀ n)) :=
+                  Finset.sum_le_sum (fun j _ => hle j)
+              _ = 4 * weightSeq d w₀ n (pickMax (weightSeq d w₀ n)) := by
+                  simp [Finset.sum_const, Finset.card_univ, Fintype.card_fin]
+          linarith
+        have hsub : 0 ≤ weightSeq d w₀ n i - (1 - d) * 1 := by
+          rw [hpi, mul_one]
+          linarith
+        exact div_nonneg hsub (le_of_lt hd0)
+      · rw [if_neg hpi]
+        simp only [mul_zero, sub_zero]
+        exact div_nonneg (ih i) (le_of_lt hd0)
+
+/-- One step of the recursion, read the other way round: `w n i = (1 - d) * [i = pickMax (w n)] + d * w (n + 1) i`. -/
+private theorem residual_identity (d : ℝ) (w₀ : Fin 4 → ℝ) (hd : d ≠ 0) :
+    ∀ n i, weightSeq d w₀ n i
+        = (1 - d) * (if i = pickMax (weightSeq d w₀ n) then 1 else 0)
+          + d * weightSeq d w₀ (n + 1) i := by
+  intro n i
+  rw [weightSeq_succ]
+  field_simp
+  ring
+
+/-- The initial weight is the discounted sum of the amounts already taken, plus the residual `d ^ n * w n`. -/
+private theorem residual_formula (d : ℝ) (w₀ : Fin 4 → ℝ) (hd : d ≠ 0) :
+    ∀ n, w₀ = fun i => (1 - d) * ∑ k ∈ Finset.range n, d ^ k *
+          (if i = pickMax (weightSeq d w₀ k) then (1:ℝ) else 0)
+        + d ^ n * weightSeq d w₀ n i := by
+  intro n
+  induction n with
+  | zero => simp [weightSeq_zero]
+  | succ n ih =>
+      ext i
+      have hri := residual_identity d w₀ hd n i
+      have ihn := congrFun ih i
+      rw [ihn, hri]
+      simp only [Finset.sum_range_succ]
+      ring
+
+/-- Joint action corresponding to vertex `i : Fin 4` (order: CC, CD, DC, DD). -/
+private def actionOf : Fin 4 → PDAction × PDAction
+  | ⟨0, _⟩ => (PDAction.cooperate, PDAction.cooperate)
+  | ⟨1, _⟩ => (PDAction.cooperate, PDAction.defect)
+  | ⟨2, _⟩ => (PDAction.defect, PDAction.cooperate)
+  | _ => (PDAction.defect, PDAction.defect)
+
+/-- Stage payoff of the row player on vertex `i`. -/
+private def payoffRowOf (g : PrisonersDilemma) (i : Fin 4) : ℝ :=
+  stagePayoff g (actionOf i).1 (actionOf i).2
+/-- Stage payoff of the column player on vertex `i`. -/
+private def payoffColOf (g : PrisonersDilemma) (i : Fin 4) : ℝ :=
+  stagePayoff g (actionOf i).2 (actionOf i).1
+
+private lemma actionOf_zero : actionOf 0 = (PDAction.cooperate, PDAction.cooperate) := rfl
+private lemma actionOf_one : actionOf 1 = (PDAction.cooperate, PDAction.defect) := rfl
+private lemma actionOf_two : actionOf 2 = (PDAction.defect, PDAction.cooperate) := rfl
+private lemma actionOf_three : actionOf 3 = (PDAction.defect, PDAction.defect) := rfl
+
+private lemma payoffRowOf_values (g : PrisonersDilemma) :
+    payoffRowOf g 0 = g.R ∧ payoffRowOf g 1 = g.S ∧
+    payoffRowOf g 2 = g.T ∧ payoffRowOf g 3 = g.P := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    simp only [payoffRowOf, actionOf_zero, actionOf_one, actionOf_two, actionOf_three, stagePayoff]
+
+private lemma payoffColOf_values (g : PrisonersDilemma) :
+    payoffColOf g 0 = g.R ∧ payoffColOf g 1 = g.T ∧
+    payoffColOf g 2 = g.S ∧ payoffColOf g 3 = g.P := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    simp only [payoffColOf, actionOf_zero, actionOf_one, actionOf_two, actionOf_three, stagePayoff]
+
+/-- Finite payoff identity for an arbitrary payoff `f : Fin 4 → ℝ`. -/
+private theorem finite_identity (g : PrisonersDilemma) (d : ℝ) (w₀ : Fin 4 → ℝ)
+    (hd : d ≠ 0) (f : Fin 4 → ℝ) (n : ℕ) :
+    (1 - d) * ∑ k ∈ Finset.range n, d ^ k * f (pickMax (weightSeq d w₀ k))
+      + d ^ n * ∑ i, weightSeq d w₀ n i * f i
+    = ∑ i, w₀ i * f i := by
+  induction n with
+  | zero => simp [weightSeq_zero]
+  | succ n ih =>
+      have step : ∑ i, weightSeq d w₀ n i * f i
+          = (1 - d) * f (pickMax (weightSeq d w₀ n))
+            + d * ∑ i, weightSeq d w₀ (n + 1) i * f i := by
+        have h1 : ∑ i, weightSeq d w₀ n i * f i
+            = ∑ i, ((1 - d) * (if i = pickMax (weightSeq d w₀ n) then (1:ℝ) else 0)
+                + d * weightSeq d w₀ (n + 1) i) * f i := by
+          apply Finset.sum_congr rfl
+          intro i _
+          rw [residual_identity d w₀ hd n i]
+        rw [h1]
+        have h2 : ∑ i, ((1 - d) * (if i = pickMax (weightSeq d w₀ n) then (1:ℝ) else 0)
+                + d * weightSeq d w₀ (n + 1) i) * f i
+            = ∑ i, ((1 - d) * (if i = pickMax (weightSeq d w₀ n) then (1:ℝ) else 0) * f i)
+              + ∑ i, (d * weightSeq d w₀ (n + 1) i) * f i := by
+          rw [← Finset.sum_add_distrib]
+          apply Finset.sum_congr rfl
+          intro i _; ring
+        rw [h2]
+        have hite : ∑ i, ((1 - d) * (if i = pickMax (weightSeq d w₀ n) then (1:ℝ) else 0) * f i)
+            = (1 - d) * f (pickMax (weightSeq d w₀ n)) := by
+          have hterm : ∀ i ∈ Finset.univ,
+              ((1 - d) * (if i = pickMax (weightSeq d w₀ n) then (1:ℝ) else 0) * f i)
+              = if i = pickMax (weightSeq d w₀ n)
+                then (1 - d) * f (pickMax (weightSeq d w₀ n)) else 0 := by
+            intro i _; by_cases hi : i = pickMax (weightSeq d w₀ n) <;> simp [hi]
+          rw [Finset.sum_congr rfl hterm]
+          rw [Finset.sum_ite_eq' Finset.univ (pickMax (weightSeq d w₀ n))
+            (fun _ => (1 - d) * f (pickMax (weightSeq d w₀ n)))]
+          simp
+        rw [hite]
+        have hterm2 : ∀ i ∈ Finset.univ,
+            (d * weightSeq d w₀ (n + 1) i) * f i
+            = d * (weightSeq d w₀ (n + 1) i * f i) := by
+          intro i _; ring
+        rw [Finset.sum_congr rfl hterm2, Finset.mul_sum]
+      simp only [Finset.sum_range_succ, pow_succ, mul_add]
+      linear_combination ih - d ^ n * step
+
+/-- The residual is bounded: the weights are non-negative and sum to 1. -/
+private theorem residual_bound (d : ℝ) (w₀ : Fin 4 → ℝ) (hd0 : 0 < d) (hd1 : d < 1)
+    (hd34 : (3:ℝ)/4 ≤ d) (hw₀ : ∀ i, 0 ≤ w₀ i) (hwsum : ∑ i, w₀ i = 1)
+    (f : Fin 4 → ℝ) (n : ℕ) :
+    |∑ i, weightSeq d w₀ n i * f i| ≤ |f 0| + |f 1| + |f 2| + |f 3| := by
+  have hnonneg : ∀ i, 0 ≤ weightSeq d w₀ n i :=
+    fun i => weightSeq_nonneg d w₀ hd0 hd1 hd34 hw₀ hwsum n i
+  have hsum1 := weightSeq_sum d w₀ (ne_of_gt hd0) hwsum n
+  have hle : ∀ i, |f i| ≤ |f 0| + |f 1| + |f 2| + |f 3| := by
+    intro i
+    have h := Finset.single_le_sum (f := fun j => |f j|)
+      (fun j _ => abs_nonneg (f j)) (Finset.mem_univ i)
+    rwa [Fin.sum_univ_four] at h
+  calc |∑ i, weightSeq d w₀ n i * f i|
+      ≤ ∑ i, |weightSeq d w₀ n i * f i| := Finset.abs_sum_le_sum_abs _ _
+    _ = ∑ i, weightSeq d w₀ n i * |f i| := by
+        apply Finset.sum_congr rfl
+        intro i _
+        rw [abs_mul, abs_of_nonneg (hnonneg i)]
+    _ ≤ (|f 0| + |f 1| + |f 2| + |f 3|) * ∑ i, weightSeq d w₀ n i := by
+        calc ∑ i, weightSeq d w₀ n i * |f i|
+            ≤ ∑ i, weightSeq d w₀ n i * (|f 0| + |f 1| + |f 2| + |f 3|) :=
+              Finset.sum_le_sum (fun i _ => mul_le_mul_of_nonneg_left (hle i) (hnonneg i))
+          _ = (|f 0| + |f 1| + |f 2| + |f 3|) * ∑ i, weightSeq d w₀ n i := by
+              rw [Finset.mul_sum]
+              apply Finset.sum_congr rfl
+              intro i _; ring
+    _ = |f 0| + |f 1| + |f 2| + |f 3| := by rw [hsum1, mul_one]
+/-- Summability: each payoff of the trajectory is bounded by `d ^ k * ∑ i, |f i|`. -/
+private theorem summable_pickMax {d : ℝ} (hd0 : 0 < d) (hd1 : d < 1)
+    (w₀ : Fin 4 → ℝ) (f : Fin 4 → ℝ) :
+    Summable (fun k : ℕ => d ^ k * f (pickMax (weightSeq d w₀ k))) := by
+  have hgeo : HasSum (fun k : ℕ => d ^ k) ((1 - d)⁻¹) :=
+    hasSum_geometric_of_lt_one (le_of_lt hd0) hd1
+  have hB : ∀ j : Fin 4, |f j| ≤ ∑ i, |f i| := by
+    intro j
+    exact Finset.single_le_sum (fun i _ => abs_nonneg (f i)) (Finset.mem_univ j)
+  refine Summable.of_norm_bounded ⟨(1 - d)⁻¹ * (∑ i, |f i|),
+    HasSum.mul_right (∑ i, |f i|) hgeo⟩ ?_
+  intro k
+  rw [Real.norm_eq_abs, abs_mul, abs_of_pos (pow_pos hd0 k)]
+  exact mul_le_mul_of_nonneg_left (hB _) (pow_nonneg (le_of_lt hd0) k)
+
+/-- The residual term `d ^ n * ∑ i, w n i * f i` tends to `0`. -/
+private theorem residual_tendsto_zero {d : ℝ} (hd0 : 0 < d) (hd1 : d < 1)
+    (hd34 : (3 : ℝ) / 4 ≤ d) (w₀ : Fin 4 → ℝ) (hw₀ : ∀ i, 0 ≤ w₀ i)
+    (hwsum : ∑ i, w₀ i = 1) (f : Fin 4 → ℝ) :
+    Filter.Tendsto (fun n : ℕ => d ^ n * ∑ i, weightSeq d w₀ n i * f i)
+      Filter.atTop (nhds 0) := by
+  set B : ℝ := |f 0| + |f 1| + |f 2| + |f 3| with hB
+  have hbound : ∀ n : ℕ,
+      ‖d ^ n * ∑ i, weightSeq d w₀ n i * f i‖ ≤ d ^ n * B := by
+    intro n
+    rw [Real.norm_eq_abs, abs_mul, abs_of_pos (pow_pos hd0 n)]
+    exact mul_le_mul_of_nonneg_left
+      (residual_bound d w₀ hd0 hd1 hd34 hw₀ hwsum f n) (pow_nonneg (le_of_lt hd0) n)
+  have hlim : Filter.Tendsto (fun n : ℕ => d ^ n * B) Filter.atTop (nhds 0) := by
+    have h := (tendsto_pow_atTop_nhds_zero_of_abs_lt_one (show |d| < 1 by
+      rw [abs_of_pos hd0]; exact hd1)).mul_const B
+    simpa using h
+  exact squeeze_zero_norm hbound hlim
+
+/-- Limit identity: for every payoff function `f` on the vertices, the discounted mean payoff of the trajectory `n ↦ pickMax (weightSeq d w₀ n)` is exactly `∑ i, w₀ i * f i`. -/
+private theorem limit_identity (g : PrisonersDilemma) {d : ℝ} (hd0 : 0 < d) (hd1 : d < 1)
+    (hd34 : (3 : ℝ) / 4 ≤ d) (w₀ : Fin 4 → ℝ) (hw₀ : ∀ i, 0 ≤ w₀ i)
+    (hwsum : ∑ i, w₀ i = 1) (f : Fin 4 → ℝ) :
+    (1 - d) * (∑' k : ℕ, d ^ k * f (pickMax (weightSeq d w₀ k)))
+      = ∑ i, w₀ i * f i := by
+  have hsum := summable_pickMax hd0 hd1 w₀ f
+  have hlim1 : Filter.Tendsto
+      (fun n : ℕ => (1 - d) * ∑ k ∈ Finset.range n, d ^ k * f (pickMax (weightSeq d w₀ k)))
+      Filter.atTop (nhds ((1 - d) * ∑' k : ℕ, d ^ k * f (pickMax (weightSeq d w₀ k)))) :=
+    hsum.hasSum.tendsto_sum_nat.const_mul (1 - d)
+  have hlim2 : Filter.Tendsto
+      (fun n : ℕ => (1 - d) * ∑ k ∈ Finset.range n, d ^ k * f (pickMax (weightSeq d w₀ k))
+        + d ^ n * ∑ i, weightSeq d w₀ n i * f i)
+      Filter.atTop
+        (nhds ((1 - d) * ∑' k : ℕ, d ^ k * f (pickMax (weightSeq d w₀ k)) + 0)) :=
+    hlim1.add (residual_tendsto_zero hd0 hd1 hd34 w₀ hw₀ hwsum f)
+  have heq : (fun n : ℕ => (1 - d) * ∑ k ∈ Finset.range n, d ^ k * f (pickMax (weightSeq d w₀ k))
+        + d ^ n * ∑ i, weightSeq d w₀ n i * f i)
+      = fun _ => ∑ i, w₀ i * f i := by
+    funext n
+    exact finite_identity g d w₀ (ne_of_gt hd0) f n
+  rw [heq] at hlim2
+  have hconst : Filter.Tendsto (fun _ : ℕ => ∑ i, w₀ i * f i) Filter.atTop
+      (nhds (∑ i, w₀ i * f i)) := tendsto_const_nhds
+  have huniq := tendsto_nhds_unique hlim2 hconst
+  simpa using huniq
+
+
 /-- The DISCOUNTED Folk theorem (Fudenberg–Maskin 1986, simplified for 2x2),
 
     NORMALIZED form (#15655):
@@ -517,17 +814,30 @@ theorem folk_theorem_discounted_unnormalized_refuted :
     range allowed by the lower bound.
 
     The conclusion is a **real equation** (`(1 - d) * discountedPayoff … =
-    u_row ∧ … = u_col`), not `True`: the `sorry` thus carries the genuine debt
-    (existence of a trajectory realizing the target vector — the
-    Fudenberg–Maskin construction alternating target action / punishment
-    phase, using convexity of the feasible-payoff polytope). Do NOT close on
-    `True`: with a trivial conclusion the `sorry` would yield a "−1" with no
-    mathematics (lesson #10188). The deeper layer — resistance to one-shot
-    unilateral deviation (sustainment as SPNE) — is the full
-    Fudenberg–Maskin wall, out of scope of this grain (see
-    `grim_trigger_sustains_iff` for the grim-trigger special case, proven).
+    u_row ∧ … = u_col`), not `True`: for every δ ∈ [δ*, 1), it asks for a
+    trajectory whose discounted mean payoff realizes the target vector
+    EXACTLY. Do NOT close on `True`: with a trivial conclusion, an empty proof
+    would yield a "−1" with no mathematics (lesson #10188).
 
-    Genuine STRETCH: BG priority LOW (cf Issue #4880 closing criteria 1). -/
+    Proof (closure #1453, 2026-12-30): greedy weight construction, described
+    in the section of the same name. The feasibility weights
+    `w₀ = (pCC, pCD, pDC, pDD)` are dealt out step by step (`weightSeq`): at
+    each step `(1 - d)` is taken from the largest residual weight
+    (`pickMax`), then the weights are renormalized by `d`. For `d ≥ 3/4` the
+    amount taken never exceeds the largest weight (which is at least `1/4`),
+    so the weights stay non-negative; `limit_identity` then says that the
+    trajectory playing the chosen vertex has discounted mean payoff
+    `∑ i, w₀ i * f i`, for every payoff function `f` on the four vertices.
+    Hence `δ* = 3/4`, for the row player (`f = payoffRowOf`) as for the
+    column player (`f = payoffColOf`).
+
+    Two limits of the statement, to be read before citing the theorem. It asks
+    for a **trajectory**, not a strategy profile: resistance to unilateral
+    deviation (sustainment as SPNE) remains the full Fudenberg–Maskin wall,
+    out of scope of this grain (see `grim_trigger_sustains_iff` for the
+    grim-trigger special case, proven). And the proof uses neither
+    `IndividuallyRational` nor the "strict IR" hypothesis, which serve to
+    place the target in the equilibrium version of the theorem. -/
 theorem folk_theorem_discounted (g : PrisonersDilemma) :
     ∀ (u_row u_col : ℝ),
       IndividuallyRational g u_row u_col →
@@ -546,11 +856,16 @@ theorem folk_theorem_discounted (g : PrisonersDilemma) :
   -- so the sum of the two series is ≥ 2 / (1 - d) > 4 = u_row + u_col once
   -- d > 1/2 — no trajectory realizes the raw pair near 1).
   --
-  -- STRETCH (Fudenberg–Maskin 1986): existence of a joint-action trajectory
-  -- realizing the target payoff vector (u_row, u_col) as a discounted mean
-  -- payoff, for all δ close enough to 1. Requires convexity of the
-  -- feasible-payoff polytope and an extreme-point argument; a multi-page
-  -- proof, not one tactic.
+  -- Proof (closure #1453): greedy weight construction, section
+  -- "Greedy weight construction" above. The feasibility weights
+  -- w₀ = (pCC, pCD, pDC, pDD) are dealt out step by step by `weightSeq`: at
+  -- each step (1 - d) is taken from the largest residual weight
+  -- (`pickMax`), then the weights are renormalized by d. For d ≥ 3/4 the
+  -- amount taken never exceeds the largest weight (at least 1/4), so the
+  -- weights stay non-negative, and `limit_identity` gives the discounted
+  -- mean payoff of the played trajectory: ∑ i, w₀ i * f i, for every payoff
+  -- function f. Hence δ* = 3/4, applied to `payoffRowOf` (row) and
+  -- `payoffColOf` (column).
   --
   -- Statement edge repaired (2026-08-15): the old quantifier "∀ d ≥ δ*"
   -- (no d < 1 bound) made the theorem FALSE — at d ≥ 1 the series
@@ -558,7 +873,50 @@ theorem folk_theorem_discounted (g : PrisonersDilemma) :
   -- u ≠ 0 is realizable (witness: g = ⟨3, 2, 1, 0⟩, u = (2, 2), d = 2).
   -- The "d < 1" bound repairs without strengthening: the prover picks δ* ≥ 0,
   -- hence d ∈ [δ*, 1) ⊆ [0, 1) and the series converge absolutely.
-  sorry
+  intro u_row u_col _hir hfeas _hstrict
+  obtain ⟨pCC, pCD, pDC, pDD, hsum, hpCC, hpCD, hpDC, hpDD, hr, hc⟩ := hfeas
+  refine ⟨3 / 4, by norm_num, ?_⟩
+  intro d hd_ge hd_lt
+  have hd0 : 0 < d := by linarith
+  have hd34 : (3 : ℝ) / 4 ≤ d := hd_ge
+  set w₀ : Fin 4 → ℝ := fun i =>
+    if i = 0 then pCC else if i = 1 then pCD else if i = 2 then pDC else pDD with hw₀def
+  have hw₀ : ∀ i, 0 ≤ w₀ i := by
+    intro i
+    fin_cases i <;> simp [hw₀def, hpCC, hpCD, hpDC, hpDD]
+  have hwsum : ∑ i, w₀ i = 1 := by
+    rw [Fin.sum_univ_four]
+    simp [hw₀def, hsum]
+  refine ⟨fun n => actionOf (pickMax (weightSeq d w₀ n)), ?_, ?_⟩
+  · have hlim := limit_identity g hd0 hd_lt hd34 w₀ hw₀ hwsum (payoffRowOf g)
+    have hdp : discountedPayoff g d (fun n => actionOf (pickMax (weightSeq d w₀ n)))
+        = ∑' k : ℕ, d ^ k * payoffRowOf g (pickMax (weightSeq d w₀ k)) := by
+      unfold discountedPayoff payoffRowOf
+      rfl
+    rw [hdp, hlim]
+    rw [Fin.sum_univ_four]
+    obtain ⟨v0, v1, v2, v3⟩ := payoffRowOf_values g
+    rw [v0, v1, v2, v3]
+    simp only [hw₀def]
+    simp
+    exact hr.symm
+  · show (1 - d) * discountedPayoff g d
+        (fun n => ((actionOf (pickMax (weightSeq d w₀ n))).2,
+                   (actionOf (pickMax (weightSeq d w₀ n))).1)) = u_col
+    have hlim := limit_identity g hd0 hd_lt hd34 w₀ hw₀ hwsum (payoffColOf g)
+    have hdp : discountedPayoff g d
+        (fun n => ((actionOf (pickMax (weightSeq d w₀ n))).2,
+                   (actionOf (pickMax (weightSeq d w₀ n))).1))
+        = ∑' k : ℕ, d ^ k * payoffColOf g (pickMax (weightSeq d w₀ k)) := by
+      unfold discountedPayoff payoffColOf
+      rfl
+    rw [hdp, hlim]
+    rw [Fin.sum_univ_four]
+    obtain ⟨v0, v1, v2, v3⟩ := payoffColOf_values g
+    rw [v0, v1, v2, v3]
+    simp only [hw₀def]
+    simp
+    exact hc.symm
 
 /-- Boundary case δ = 0: with no weight on the future, the discounted values
     collapse to the stage payoffs — the repeated game reduces to the one-shot

@@ -1,0 +1,13 @@
+date: '2026-12-30'
+by: myia-po-2025:CoursIA
+python_sha: b23e44f12dac89508d267f180c3a13ff11415437
+csharp_sha: d31fee23506b663f47a6def66aefd6da60416f91
+content_python_sha: fd2b7f4a76662c3d12a244e63186ec887fa3e3884fd24c88fc043bce090a3fff
+content_csharp_sha: 7797e31f39f6a4c428838a8501f8b8635311210f313c351919405de37da6d802
+reason: 'Cote Python seul : ajout du controle du 30/12 (grille cinq cibles de fenetrage
+  par six ordres, temoin bruit independant, temoin fenetres melangees, remesure d''une
+  seule grandeur), de la lecture 7 datee, statut epistemique affaibli et date, lectures
+  1, 4 et 5 completees, A retenir reecrit ; sorties re-executees. Cote CSharp inchange
+  : les quatre verdicts publies restent identiques des deux cotes dans l''ordre d''insertion
+  ; le controle n''a pas de port CSharp, rattrapage differe derriere la PR 32023.'
+audit_kind: manual

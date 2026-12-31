@@ -1,0 +1,5 @@
+{
+  "path": "scripts/ci/lot_reel.py",
+  "lines": 840,
+  "note": "Plafond pose dans #35946 (PR #35950) : 840 lignes mesurees sur l'arbre de la PR. Le decideur exploite desormais les coupables nommees meme quand le verdict est non-attribue (un test d'interaction inexplique ou une PR dependante ne masque plus les fautifs deja identifies) : helpers _coupables_nommees, _paires_interaction et _couper, plus la branche partielle de decider() et la mise a jour du docstring. Avant : 754 lignes. Le decoupage de lot_reel.py en modules distincts reste la cible T7 ; ce plafond doit redescendre avec la scission."
+}
