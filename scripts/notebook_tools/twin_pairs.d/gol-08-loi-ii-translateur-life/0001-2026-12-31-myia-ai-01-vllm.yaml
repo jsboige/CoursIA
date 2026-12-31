@@ -1,0 +1,10 @@
+date: '2026-12-31'
+by: myia-ai-01:vllm
+python_sha: 7555f4f87ecdb7b12c261a12bf4f43cb2412c4d7
+content_python_sha: 370f4d41f86d73f512755a31b6bd6d5a62606ccbe530c55716e0b5d3d8ac95ce
+rust_sha: 23fe6be6c8f92d626c26e9f1aeb24053dbcdd3e3
+content_rust_sha: c6893438a8300a1d26790e990a7f8b82260b8d950d2b1849bf22043bca889e16
+reason: 'audit a la main de ce cycle : les 10 cellules de code du jumeau Rust produisent
+  un texte identique a celui du jumeau Python (comparaison cellule par cellule, lignes
+  de duree mises a part) ; l''en-tete du jumeau Rust a ete nettoye de son lien auto-reference'
+audit_kind: manual
