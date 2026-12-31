@@ -472,8 +472,10 @@ def test_le_lanceur_distingue_le_workflow_suspendu_d_un_refus_reel():
     assert "workflow suspendu" in content
     # La sortie du declenchement est capturee AVANT d'etre recopiée dans le
     # journal : c'est elle qui porte le motif.
-    assert 'gh workflow run %GH_WORKFLOW% --repo %GH_REPO% -f '
-    'min_interval=%GH_MIN_INTERVAL% > "%LOG%.out" 2>&1' in content
+    assert (
+        'gh workflow run %GH_WORKFLOW% --repo %GH_REPO% -f '
+        'min_interval=%GH_MIN_INTERVAL% > "%LOG%.out" 2>&1'
+    ) in content
     # Le refus qui n'est pas une suspension garde son code de sortie.
     assert "declenchement REFUSE rc=%RC%" in content
     assert 'echo %RC% > "%LOG%.rc"' in content
