@@ -549,20 +549,18 @@ theorem roots_prod_quadratique (qs : List (ℝ × ℝ))
       ih (fun bc hbc => h bc (List.mem_cons_of_mem head hbc))]
     simp
 
-/-- **Comptage en zéros** : dans la factorisation réelle de `p`, le
+/-- **Comptage en zéros, forme générale** : pour **toute** factorisation de
+`p` en facteurs linéaires et quadratiques de discriminant négatif, le
 multi-ensemble des zéros réels de `p` est exactement la liste `rs` des
-facteurs linéaires, avec multiplicités. C'est ce qui fixe `rs` (et donc le
-nombre de facteurs de chaque type) là où l'équation de degré seule ne le
-peut pas. -/
-theorem roots_factorisation_reelle (p : Polynomial ℝ) (hp : p ≠ 0)
-    (_hpdeg : p.degree ≠ 0) :
-    ∃ (a : ℝ) (rs : List ℝ) (qs : List (ℝ × ℝ)),
-      p = C a * (rs.map fun r => X - C r).prod
-        * (qs.map fun bc => X ^ 2 + C bc.1 * X + C bc.2).prod
-      ∧ (∀ bc ∈ qs, bc.1 ^ 2 - 4 * bc.2 < 0)
-      ∧ p.roots = (rs : Multiset ℝ) := by
-  obtain ⟨a, rs, qs, hfac, hdisc⟩ := factorisation_reelle_existence p hp _hpdeg
-  refine ⟨a, rs, qs, hfac, hdisc, ?_⟩
+facteurs linéaires, avec multiplicités. La preuve n'utilise que `hfac` et
+`hdisc` : c'est ce qui fixe `rs` (et donc le nombre de facteurs de chaque
+type) là où l'équation de degré seule ne le peut pas. -/
+theorem roots_de_factorisation {p : Polynomial ℝ} (hp : p ≠ 0)
+    {a : ℝ} {rs : List ℝ} {qs : List (ℝ × ℝ)}
+    (hfac : p = C a * (rs.map fun r => X - C r).prod
+      * (qs.map fun bc => X ^ 2 + C bc.1 * X + C bc.2).prod)
+    (hdisc : ∀ bc ∈ qs, bc.1 ^ 2 - 4 * bc.2 < 0) :
+    p.roots = (rs : Multiset ℝ) := by
   have ha : a ≠ 0 := by
     intro h; rw [h] at hfac; simp at hfac; exact hp hfac
   obtain ⟨_, hlinne⟩ := natDegree_prod_lineaire rs
@@ -572,6 +570,20 @@ theorem roots_factorisation_reelle (p : Polynomial ℝ) (hp : p ≠ 0)
     roots_mul (mul_ne_zero (C_ne_zero.mpr ha) hlinne),
     roots_C, roots_prod_lineaire rs, roots_prod_quadratique qs hdisc]
   simp
+
+/-- **Comptage en zéros** : dans la factorisation réelle de `p`, le
+multi-ensemble des zéros réels de `p` est exactement la liste `rs` des
+facteurs linéaires, avec multiplicités. Corollaire de
+`roots_de_factorisation` appliqué à l'existence de la factorisation. -/
+theorem roots_factorisation_reelle (p : Polynomial ℝ) (hp : p ≠ 0)
+    (_hpdeg : p.degree ≠ 0) :
+    ∃ (a : ℝ) (rs : List ℝ) (qs : List (ℝ × ℝ)),
+      p = C a * (rs.map fun r => X - C r).prod
+        * (qs.map fun bc => X ^ 2 + C bc.1 * X + C bc.2).prod
+      ∧ (∀ bc ∈ qs, bc.1 ^ 2 - 4 * bc.2 < 0)
+      ∧ p.roots = (rs : Multiset ℝ) := by
+  obtain ⟨a, rs, qs, hfac, hdisc⟩ := factorisation_reelle_existence p hp _hpdeg
+  exact ⟨a, rs, qs, hfac, hdisc, roots_de_factorisation hp hfac hdisc⟩
 
 /-- **Axler 4.16, comptage des facteurs** : dans la factorisation réelle de
 `p`, le degré de `p` est le nombre de facteurs linéaires plus deux fois le
