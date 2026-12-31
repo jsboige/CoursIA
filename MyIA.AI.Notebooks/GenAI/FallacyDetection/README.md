@@ -28,7 +28,7 @@ Série de notebooks pour la **détection et classification de sophismes** (falla
 Cette série ne porte aucun palier lettré : la gradation est portée par la numérotation du parcours principal. Les prolongements sont dans les documents de la chaîne des phases :
 
 - **le survey SOTA fondateur**, qui porte les sources primaires de la détection de sophismes : [docs/research/fallacy-detection-survey.md](../../../docs/research/fallacy-detection-survey.md) ;
-- **la chaîne des phases**, avec le livrable et le statut de chaque phase, detaillee juste apres ;
+- **la chaîne des phases**, avec le livrable et le statut de chaque phase, détaillée juste après ;
 - **l'inventaire des SAE Qwen**, qui est le gate de succès de l'EPIC : [_research/qwen_sae_inventory.md](../_research/qwen_sae_inventory.md) ;
 - **la règle de lecture** des README de série, exposée à la racine du dépôt, dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
