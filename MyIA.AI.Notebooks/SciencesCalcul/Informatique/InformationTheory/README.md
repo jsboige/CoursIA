@@ -4,7 +4,7 @@
 
 Combien d'information transporte une source, combien un canal bruité peut-il en transmettre, et comment approche-t-on cette borne en pratique ? La série fait des questions de Shannon des **objets calculables** : d'abord la mesure (entropie, information mutuelle, capacité d'un canal), puis la correction (distance de Hamming, décodage par syndrome), puis l'**approche de la capacité** (turbocodes, information extrinsèque), enfin le réseau, où un seul émetteur vers un seul récepteur ne suffit plus. Tous les calculs s'exécutent sur CPU avec numpy, sans GPU.
 
-L'entrée est accessible avec Python et les probabilités discrètes : l'entropie se construit dès le carnet 01, et chaque carnet suivant introduit les outils qu'il emploie. La série est en cours de constitution : les carnets publiés couvrent la mesure (01 et 01b), la correction (03), l'approche de la capacité (07) et les réseaux (08), et la numération laisse les places des carnets suivants.
+L'entrée est accessible avec Python et les probabilités discrètes : l'entropie se construit dès le carnet 01, et chaque carnet suivant introduit les outils qu'il emploie. La série est en cours de constitution : les carnets publiés couvrent la mesure (01 et 01b), la correction (03 et 04), l'approche de la capacité (07) et les réseaux (08), et la numération laisse les places des carnets suivants.
 
 ## Objectifs
 
