@@ -11,9 +11,12 @@ COMPTE des lignes par classe et le VERDICT du ratchet.
 Ce module ne parle à PERSONNE : ni réseau, ni disque, ni horloge, ni journal.
 Il ne lit aucun carnet et n'écrit aucun fichier : il reçoit des lignes de
 code DÉJÀ lues et rend des COMPTES (les lignes de code et de commentaire
-d'une cellule) et des VERDICTS (RED, OK, ALREADY_BELOW, NOT_JUDGED). Seule
-la bibliothèque standard est importée (``io``, ``re``, ``tokenize``) :
-rien d'autre n'a de prise sur lui.
+d'une cellule) et des VERDICTS (RED, OK, ALREADY_BELOW, NOT_JUDGED). Il
+reçoit aussi des LISTES de cellules DÉJÀ lues et rend les CELLULES
+AJOUTÉES (celles que la PR apporte) -- c'est une question de classement,
+comme le reste de ce module. Seule
+la bibliothèque standard est importée (``difflib``, ``io``, ``re``,
+``tokenize``) : rien d'autre n'a de prise sur lui.
 
 L'organe garde ce qui lui appartient : la LECTURE des carnets, les
 STATISTIQUES agrégées par langue, le plumbing git, l'auto-test interne et les
@@ -29,6 +32,9 @@ Ce qui est décidé ici
   code au dénominateur, sans quoi un carnet dont chaque ligne porterait un
   commentaire de fin de ligne réduirait le dénominateur à zéro et
   échapperait au garde par construction ;
+* l'IDENTIFICATION des cellules AJOUTÉES par la PR : une cellule MODIFIÉE
+  garde son ``id``, elle n'est donc pas un apport ; sans ``id``,
+  l'alignement des sources distingue l'INSERTION d'une modification ;
 * le VERDICT du ratchet : un carnet AJOUTÉ sous le seuil rouge, un carnet
   MODIFIÉ qui passe sous le seuil rouge, la dette héritée (déjà sous le
   seuil à la base) reste ADVISORY, un carnet de moins de 40 lignes de code
@@ -39,6 +45,7 @@ la lecture, les statistiques et les effets.
 """
 from __future__ import annotations
 
+import difflib
 import io
 import re
 import tokenize
@@ -440,17 +447,65 @@ def count_lines(source: str, classes: list[str], lang: str) -> dict:
     return {"code": code, "comment": comment}
 
 
+def _signature(cell: dict) -> tuple:
+    """Identite de contenu d'une cellule : type + source concatenee."""
+    return (cell.get("cell_type"), "".join(cell.get("source") or []))
+
+
+def added_cells(base_nb: dict | None, head_nb: dict) -> list[dict]:
+    """Cellules de la tete ABSENTES de la base : l'apport de la PR.
+
+    Deux lectures, dans cet ordre :
+
+    - quand TOUTES les cellules des deux cotes portent un ``id``
+      (nbformat 4.5), l'id fait foi : une cellule MODIFIEE garde son id,
+      elle n'est donc pas une cellule ajoutee ;
+    - sinon, l'alignement des sources (``difflib``) distingue l'INSERTION
+      d'une MODIFICATION (APPROXIMATION : sans id, une insertion collee a
+      une modification est lue comme une modification).
+
+    L'id ne fait foi que s'il est UNIVERSEL : sinon la cellule sans id
+    serait ecartee de l'apport, qui redeviendrait invisible (#36111).
+    Le stock herite n'entre jamais dans le resultat (#26782).
+    """
+    cells = list(head_nb.get("cells") or [])
+    if base_nb is None:
+        return cells
+    base_cells = list(base_nb.get("cells") or [])
+    base_ids = {c.get("id") for c in base_cells if c.get("id")}
+    if base_cells and all(c.get("id") for c in base_cells + cells):
+        return [c for c in cells if c["id"] not in base_ids]
+    matcher = difflib.SequenceMatcher(
+        a=[_signature(c) for c in base_cells],
+        b=[_signature(c) for c in cells])
+    ajoutes: list[dict] = []
+    for tag, _i1, _i2, j1, j2 in matcher.get_opcodes():
+        if tag == "insert":
+            ajoutes.extend(cells[j1:j2])
+    return ajoutes
+
+
 # ---------------------------------------------------------------------------
 # Verdicts.
 # ---------------------------------------------------------------------------
 
 def verdict(base_stats: dict | None, head_stats: dict,
-            base_remeasure: dict | None = None) -> dict:
+            base_remeasure: dict | None = None,
+            ajout_stats: dict | None = None) -> dict:
     """Rouge ssi apport/regression de la PR (spec #26782 point 2).
 
     ``base_remeasure`` porte l'etat publie de la remesure d'une base sans
     noyau (#30625) : le motif du refus distingue une base VRAIMENT sans code
     d'une base qu'une tete polyglotte empeche de remesurer.
+
+    ``ajout_stats`` porte la mesure des CELLULES AJOUTEES par la PR (le
+    sous-ensemble des cellules de la tete absentes de la base). Elles sont
+    jugees POUR ELLES-MEMES : une dette heritee n'etouffe plus l'apport de
+    la PR, et un carnet bien commente qui recoit une cellule de 45 lignes
+    sans commentaire rougit quand meme (#26782, tranche de fermeture du
+    31/12 : « le ratchet passe en bloquant, sur les cellules ajoutees
+    seulement »). Sans ce parametre, le comportement d'avant est intact :
+    le verdict ne depend que du carnet entier.
     """
     head_lines = head_stats["code_lines"]
     head_dens = head_stats["density"]
@@ -459,6 +514,19 @@ def verdict(base_stats: dict | None, head_stats: dict,
                 "reason": f"{head_lines} lignes de code < {MIN_CODE_LINES}"}
     if head_dens is None:
         return {"verdict": "NOT_JUDGED", "reason": "aucune ligne de code"}
+    # L'APPORT de la PR est juge avant le carnet entier : des cellules
+    # ajoutees sans commentaire sont rouges meme dans un carnet propre, et
+    # meme quand le carnet porte une dette heritee.
+    if ajout_stats is not None:
+        aj_code = ajout_stats.get("code_lines", 0)
+        aj_dens = ajout_stats.get("density")
+        if (aj_code >= MIN_CODE_LINES and aj_dens is not None
+                and aj_dens < MIN_DENSITY):
+            return {"verdict": "RED",
+                    "reason": (f"cellules ajoutees sous le seuil "
+                               f"({aj_code} lignes de code, {aj_dens:.1%})"),
+                    "density": head_dens, "code_lines": head_lines,
+                    "added_density": aj_dens, "added_code_lines": aj_code}
     if head_dens >= MIN_DENSITY:
         return {"verdict": "OK",
                 "density": head_dens, "code_lines": head_lines}
