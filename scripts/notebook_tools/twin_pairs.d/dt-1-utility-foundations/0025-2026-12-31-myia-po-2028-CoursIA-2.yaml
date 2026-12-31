@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-po-2028:CoursIA-2
+python_sha: c2e1fcebb7fc013d64cf8489503bba06ea6b1e4b
+csharp_sha: fb4162d3d58f541f0df6744c44b3029592c066e9
+content_python_sha: 77356b4ff43969914fbd8b7d17bf079127cc24d0065ed15a53381f65f5ce9abb
+content_csharp_sha: fc263873cb916d2d70c34889c3b638b15d7c532c2e5209a187ce025239302007
+reason: 'Cote Python relu : cellule 26, annotations de figure separees (boites blanches,
+  fleches colorees), memes valeurs (prime 600, EU) ; cote C# DecInfer-01 relu : pas
+  de figure equivalente (exercice TODO 5), contenu pedagogique inchange. Presentation
+  seule, aucune valeur modifiee.'
+audit_kind: manual

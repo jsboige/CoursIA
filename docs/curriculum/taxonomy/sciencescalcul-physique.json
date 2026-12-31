@@ -11,6 +11,8 @@
   "notebooks": [
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-Python.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02-Born-Unitarite-Incertitude-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Rust.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-Python.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-04-Indiscernabilite-Spin-Statistique-Python.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-05-Energie-Hamiltonien-Premiere-Puissance-Python.ipynb",
@@ -66,8 +68,24 @@
     },
     {
       "level": "notebook",
-      "path": "SciencesCalcul/Physique/Chaines/03",
+      "path": "SciencesCalcul/Physique/Chaines/02b",
       "decimal_path": "1.1.1.3",
+      "depth": 3,
+      "label_fr": "La règle de Born comme cohérence entre croyances, puis l’ami de Wigner — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Chaines/02b-Rust",
+      "decimal_path": "1.1.1.4",
+      "depth": 3,
+      "label_fr": "La règle de Born comme cohérence entre croyances, puis l’ami de Wigner — Rust",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Rust.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Chaines/03",
+      "decimal_path": "1.1.1.5",
       "depth": 3,
       "label_fr": "La mesure : le lavage à un acte et la POVM",
       "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-Python.ipynb"
@@ -75,7 +93,7 @@
     {
       "level": "notebook",
       "path": "SciencesCalcul/Physique/Chaines/04",
-      "decimal_path": "1.1.1.4",
+      "decimal_path": "1.1.1.6",
       "depth": 3,
       "label_fr": "L’indiscernabilité et le signe spin-statistique",
       "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-04-Indiscernabilite-Spin-Statistique-Python.ipynb"
@@ -83,7 +101,7 @@
     {
       "level": "notebook",
       "path": "SciencesCalcul/Physique/Chaines/05",
-      "decimal_path": "1.1.1.5",
+      "decimal_path": "1.1.1.7",
       "depth": 3,
       "label_fr": "L’énergie et l’Hamiltonien : l’opérateur à première puissance et le pas",
       "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-05-Energie-Hamiltonien-Premiere-Puissance-Python.ipynb"
@@ -91,7 +109,7 @@
     {
       "level": "notebook",
       "path": "SciencesCalcul/Physique/Chaines/06",
-      "decimal_path": "1.1.1.6",
+      "decimal_path": "1.1.1.8",
       "depth": 3,
       "label_fr": "L’intégrale de chemin comme somme finie d’enregistrements",
       "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-06-Integrale-Chemin-Somme-Finie-Enregistrements-Python.ipynb"
@@ -99,7 +117,7 @@
     {
       "level": "notebook",
       "path": "SciencesCalcul/Physique/Chaines/07",
-      "decimal_path": "1.1.1.7",
+      "decimal_path": "1.1.1.9",
       "depth": 3,
       "label_fr": "La fonction de Wigner et le signe à N corps",
       "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-07-Fonction-Wigner-Signe-N-Corps-Python.ipynb"
@@ -107,7 +125,7 @@
     {
       "level": "notebook",
       "path": "SciencesCalcul/Physique/Chaines/08",
-      "decimal_path": "1.1.1.9",
+      "decimal_path": "1.1.1.10",
       "depth": 3,
       "label_fr": "Les corollaires de mécanique quantique à leurs racines établies",
       "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-08-Corollaires-Quantique-Racines-Python.ipynb"
@@ -115,7 +133,7 @@
     {
       "level": "notebook",
       "path": "SciencesCalcul/Physique/Chaines/09",
-      "decimal_path": "1.1.1.10",
+      "decimal_path": "1.1.1.11",
       "depth": 3,
       "label_fr": "La coordonnée d’ordre et la chaîne série (2,2)",
       "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-09-Coordonnee-Ordre-Chaine-Serie-Python.ipynb"
@@ -123,7 +141,7 @@
     {
       "level": "notebook",
       "path": "SciencesCalcul/Physique/Chaines/10",
-      "decimal_path": "1.1.1.11",
+      "decimal_path": "1.1.1.12",
       "depth": 3,
       "label_fr": "Le groupe des rotations comme automorphismes des directions dérivées",
       "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-10-Groupe-Rotations-Automorphismes-Directions-Python.ipynb"
@@ -131,7 +149,7 @@
     {
       "level": "notebook",
       "path": "SciencesCalcul/Physique/Chaines/11",
-      "decimal_path": "1.1.1.12",
+      "decimal_path": "1.1.1.13",
       "depth": 3,
       "label_fr": "Le groupe de Lorentz et la signature un contre trois",
       "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-11-Groupe-Lorentz-Signature-Un-Contre-Trois-Python.ipynb"
@@ -139,7 +157,7 @@
     {
       "level": "notebook",
       "path": "SciencesCalcul/Physique/Chaines/12",
-      "decimal_path": "1.1.1.13",
+      "decimal_path": "1.1.1.14",
       "depth": 3,
       "label_fr": "Les boosts et l’unité une",
       "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-12-Boosts-Et-L-Unite-Une-Python.ipynb"
@@ -147,7 +165,7 @@
     {
       "level": "notebook",
       "path": "SciencesCalcul/Physique/Chaines/13",
-      "decimal_path": "1.1.1.14",
+      "decimal_path": "1.1.1.15",
       "depth": 3,
       "label_fr": "Le spin, l’hélicité et le groupe spin-c",
       "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-13-Spin-Helicite-Groupe-Spin-C-Python.ipynb"
@@ -155,7 +173,7 @@
     {
       "level": "notebook",
       "path": "SciencesCalcul/Physique/Chaines/14",
-      "decimal_path": "1.1.1.15",
+      "decimal_path": "1.1.1.16",
       "depth": 3,
       "label_fr": "P, C, T et CPT",
       "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-14-P-C-T-Et-CPT-Python.ipynb"
@@ -163,7 +181,7 @@
     {
       "level": "notebook",
       "path": "SciencesCalcul/Physique/Chaines/15",
-      "decimal_path": "1.1.1.16",
+      "decimal_path": "1.1.1.17",
       "depth": 3,
       "label_fr": "Le théorème d’ordre : mouvements de groupe et transferts",
       "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-15-Theoreme-D-Ordre-Python.ipynb"
@@ -171,7 +189,7 @@
     {
       "level": "notebook",
       "path": "SciencesCalcul/Physique/Chaines/16",
-      "decimal_path": "1.1.1.17",
+      "decimal_path": "1.1.1.18",
       "depth": 3,
       "label_fr": "L’invariance de jauge comme clause connue : le groupe de face",
       "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb"
@@ -1845,6 +1863,468 @@
       ],
       "prerequisites": [
         "cea80753-4e17-547a-80ed-1b331b89579c"
+      ],
+      "matches": []
+    },
+    {
+      "id": "77b1e5e3-de30-551c-9b24-dd0222d62cba",
+      "path": "sciencescalcul/born-coherence-croyances",
+      "decimal_path": "18",
+      "depth": 0,
+      "label_fr": "La règle de Born comme cohérence entre croyances, puis l’ami de Wigner",
+      "label_en": "The Born rule as coherence between beliefs, then Wigner’s friend",
+      "definition_fr": "Accrétion de Chaînes 02, lue dans trois articles de revue ([FMS 2014], [Fuchs 2017], [DFS 2020]) : le nombre p = Tr(ρP) s’interprète comme le prix d’un ticket — un degré de croyance — et la règle de Born comme une contrainte de cohérence entre croyances. Le carnet mesure ce que cette lecture produit sur un qubit (livre de prix, boule de Bloch, seuil) et rejoue l’ami de Wigner. Standing : c’est une interprétation distillée (QBisme), ni démontrée ni réfutée par le carnet ; aucune des sources ne dérive la règle de Born d’un pari hollandais.",
+      "definition_en": "An accretion to Chaînes 02, read in three review articles ([FMS 2014], [Fuchs 2017], [DFS 2020]): the number p = Tr(ρP) is read as the price of a ticket — a degree of belief — and the Born rule as a coherence constraint between beliefs. The notebook measures what this reading yields on a qubit (price book, Bloch ball, threshold) and replays Wigner’s friend. Standing: it is a distilled interpretation (QBism), neither proved nor refuted by the notebook; none of the sources derives the Born rule from a Dutch book.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Python.ipynb",
+          "cell_id": "a7a659ac"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Python.ipynb",
+          "cell_id": "10e1b49f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Python.ipynb",
+          "cell_id": "f13829fa"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Rust.ipynb",
+          "cell_id": "cell-000"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Rust.ipynb",
+          "cell_id": "cell-001"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Rust.ipynb",
+          "cell_id": "cell-033"
+        }
+      ],
+      "prerequisites": [
+        "ee736992-8e8f-5db4-95e7-25c29e1e4dad",
+        "2daf196a-fed0-5c15-8a49-8cdb5da6390d"
+      ],
+      "matches": []
+    },
+    {
+      "id": "acfbeb4e-d58a-5212-81be-0a7417de4081",
+      "path": "sciencescalcul/born-coherence-croyances/prix-dun-ticket",
+      "decimal_path": "18.1",
+      "depth": 1,
+      "label_fr": "Un degré de croyance est le prix d’un ticket",
+      "label_en": "A degree of belief is the price of a ticket",
+      "definition_fr": "Un ticket sur un événement E paie 1 euro si E se réalise, 0 sinon ; assigner la probabilité p à E, c’est tenir p pour son prix juste — l’acheter en dessous, le vendre au-dessus. [FMS 2014], section IV, ajoute que le prix est une annonce de disposition à parier, pas une propriété objective du monde. Le carnet traite au prix affiché : la perte affichée est une borne supérieure de ce que l’adversaire peut extraire.",
+      "definition_en": "A ticket on an event E pays 1 euro if E happens, 0 otherwise; assigning probability p to E means holding p as its fair price — buying below, selling above. [FMS 2014], section IV, adds that the price is an announcement of willingness to bet, not an objective feature of the world. The notebook trades at the posted price: the displayed loss is an upper bound on what the adversary can extract.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Python.ipynb",
+          "cell_id": "0215fbba"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Python.ipynb",
+          "cell_id": "2e1ea6c5"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Rust.ipynb",
+          "cell_id": "cell-003"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Rust.ipynb",
+          "cell_id": "cell-005"
+        }
+      ],
+      "prerequisites": [
+        "77b1e5e3-de30-551c-9b24-dd0222d62cba"
+      ],
+      "matches": []
+    },
+    {
+      "id": "df5d74be-c34e-557c-9da5-7f1ec18960d2",
+      "path": "sciencescalcul/born-coherence-croyances/pari-hollandais",
+      "decimal_path": "18.2",
+      "depth": 1,
+      "label_fr": "La cohérence au sens du pari hollandais",
+      "label_en": "Dutch-book coherence",
+      "definition_fr": "Un livre de prix est incohérent s’il existe une combinaison d’achats et de ventes, toutes acceptables aux prix de l’agent, dont le bilan est une perte dans chaque issue possible. Sur les deux issues d’une même mesure (σz), avec q(z+) = a et q(z−) = b, la perte certaine vaut |1 − (a + b)| : 0,200000 pour (0,7 ; 0,5) et 0,300000 pour (0,4 ; 0,3), vérifié issue par issue. La normalisation q(z+) + q(z−) = 1 est obtenue par la seule cohérence, sans mécanique quantique.",
+      "definition_en": "A price book is incoherent if some combination of purchases and sales, all acceptable at the agent’s prices, loses in every possible outcome. On the two outcomes of a single measurement (σz), with q(z+) = a and q(z−) = b, the certain loss is |1 − (a + b)|: 0.200000 for (0.7; 0.5) and 0.300000 for (0.4; 0.3), checked outcome by outcome. The normalisation q(z+) + q(z−) = 1 follows from coherence alone, without quantum mechanics.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Python.ipynb",
+          "cell_id": "0215fbba"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Python.ipynb",
+          "cell_id": "2e1ea6c5"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Rust.ipynb",
+          "cell_id": "cell-003"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Rust.ipynb",
+          "cell_id": "cell-005"
+        }
+      ],
+      "prerequisites": [
+        "77b1e5e3-de30-551c-9b24-dd0222d62cba",
+        "acfbeb4e-d58a-5212-81be-0a7417de4081"
+      ],
+      "matches": []
+    },
+    {
+      "id": "b2c34cd3-f167-5ec7-963e-cf598ddd6257",
+      "path": "sciencescalcul/born-coherence-croyances/silence-mesures-incompatibles",
+      "decimal_path": "18.3",
+      "depth": 1,
+      "label_fr": "Ce que la théorie des probabilités ne dit pas : mesures incompatibles",
+      "label_en": "What probability theory does not say: incompatible measurements",
+      "definition_fr": "La cohérence impose q(n+) + q(n−) = 1 à l’intérieur de chaque mesure, mais ne relie pas les croyances portant sur des mesures incompatibles : [Fuchs 2017] parle de trois distributions sans lien a priori, [DFS 2020] note que la règle de Born place des contraintes additionnelles là où « pure probability theory is simply silent ». Un ticket sur z+ et un ticket sur x+ ne peuvent pas être réglés en une seule partie : il n’existe pas de pari hollandais littéral punissant un livre portant sur des projecteurs incompatibles.",
+      "definition_en": "Coherence imposes q(n+) + q(n−) = 1 inside each measurement, but does not relate beliefs about incompatible measurements: [Fuchs 2017] speaks of three distributions with no a priori relationship, [DFS 2020] notes the Born rule places additional constraints where “pure probability theory is simply silent”. A ticket on z+ and a ticket on x+ cannot be settled in one run: no literal Dutch book punishes a book over incompatible projectors.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Python.ipynb",
+          "cell_id": "3379fbf3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Rust.ipynb",
+          "cell_id": "cell-006"
+        }
+      ],
+      "prerequisites": [
+        "77b1e5e3-de30-551c-9b24-dd0222d62cba",
+        "df5d74be-c34e-557c-9da5-7f1ec18960d2"
+      ],
+      "matches": []
+    },
+    {
+      "id": "99ab3760-6234-5d67-ab94-e2733f68e8d4",
+      "path": "sciencescalcul/born-coherence-croyances/critere-consistance-interne",
+      "decimal_path": "18.4",
+      "depth": 1,
+      "label_fr": "La règle de Born comme critère de consistance interne",
+      "label_en": "The Born rule as an internal consistency criterion",
+      "definition_fr": "Chez [DFS 2020], la règle de Born fonctionne comme exigence de consistance interne : si les croyances p_j, ρ et E_j d’un agent ne la satisfont pas, il doit en modifier au moins une — le formalisme ne prescrit ni laquelle ni comment. La norme est interne : l’agent est puni pour se contredire, non pour avoir mal deviné le monde ; « a quantum state has no “ontic hold” on the world » ([Fuchs 2017]). Une lecture normative n’est pas une preuve de la règle.",
+      "definition_en": "For [DFS 2020], the Born rule functions as an internal consistency requirement: if an agent’s beliefs p_j, ρ and E_j do not satisfy it, the agent should modify at least one — the formalism prescribes neither which nor how. The norm is internal: the agent is punished for contradicting itself, not for guessing the world wrong; “a quantum state has no ‘ontic hold’ on the world” ([Fuchs 2017]). A normative reading is not a proof of the rule.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Python.ipynb",
+          "cell_id": "3379fbf3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Python.ipynb",
+          "cell_id": "728f27c4"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Rust.ipynb",
+          "cell_id": "cell-006"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Rust.ipynb",
+          "cell_id": "cell-011"
+        }
+      ],
+      "prerequisites": [
+        "77b1e5e3-de30-551c-9b24-dd0222d62cba",
+        "b2c34cd3-f167-5ec7-963e-cf598ddd6257"
+      ],
+      "matches": []
+    },
+    {
+      "id": "daa8381c-90c3-5c1c-800e-e169c4a59310",
+      "path": "sciencescalcul/born-coherence-croyances/trois-prix-etat-unique",
+      "decimal_path": "18.5",
+      "depth": 1,
+      "label_fr": "Trois prix sur trois axes fixent un unique état",
+      "label_en": "Three prices on three axes fix a unique state",
+      "definition_fr": "Pour un qubit, ρ = ½(Id + r·σ) et P_n = ½(Id + n·σ) donnent Tr(ρP_n) = (1 + r·n)/2 ; coter a_i sur l’axe i revient à poser r_i = 2a_i − 1. Trois prix sur trois axes orthogonaux fixent donc le vecteur de Bloch, l’état, et tous les autres prix ([Fuchs 2017] : les trois premières probabilités sont informationally complete). Le système est de rang 3 : une solution au plus.",
+      "definition_en": "For a qubit, ρ = ½(Id + r·σ) and P_n = ½(Id + n·σ) give Tr(ρP_n) = (1 + r·n)/2; quoting a_i on axis i amounts to setting r_i = 2a_i − 1. Three prices on three orthogonal axes therefore fix the Bloch vector, the state, and every other price ([Fuchs 2017]: the first three probabilities are informationally complete). The system has rank 3: at most one solution.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Python.ipynb",
+          "cell_id": "8590244c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Rust.ipynb",
+          "cell_id": "cell-007"
+        }
+      ],
+      "prerequisites": [
+        "77b1e5e3-de30-551c-9b24-dd0222d62cba",
+        "99ab3760-6234-5d67-ab94-e2733f68e8d4"
+      ],
+      "matches": []
+    },
+    {
+      "id": "7fe767f0-c0c1-5c3e-9e8a-24a20fcab068",
+      "path": "sciencescalcul/born-coherence-croyances/livre-admissible-boule-de-bloch",
+      "decimal_path": "18.6",
+      "depth": 1,
+      "label_fr": "Livre admissible, boule de Bloch et matrice positive",
+      "label_en": "Admissible price book, Bloch ball and positive matrix",
+      "definition_fr": "Livre A (0,9 ; 0,5 ; 0,8) : r = (0,8 ; 0 ; 0,6), |r| = 1, état pur, prix imposé 0,904145 pour n = (1,1,1)/√3. Livre B (0,9 ; 0,9 ; 0,9) : |r| = 1,385641 et plus petite valeur propre −0,192820 — la matrice n’est pas positive et aucun état ne porte ces trois prix. Chaque prix reste entre 0 et 1 et chaque mesure normalisée : ce qui condamne le livre B est la boule de Bloch, c’est-à-dire la géométrie des états quantiques.",
+      "definition_en": "Book A (0.9; 0.5; 0.8): r = (0.8; 0; 0.6), |r| = 1, a pure state, imposed price 0.904145 for n = (1,1,1)/√3. Book B (0.9; 0.9; 0.9): |r| = 1.385641 and smallest eigenvalue −0.192820 — the matrix is not positive and no state carries these three prices. Every price lies in [0, 1] and every measurement is normalised: what condemns book B is the Bloch ball, that is, the geometry of quantum states.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Python.ipynb",
+          "cell_id": "83d91af5"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Rust.ipynb",
+          "cell_id": "cell-009"
+        }
+      ],
+      "prerequisites": [
+        "77b1e5e3-de30-551c-9b24-dd0222d62cba",
+        "daa8381c-90c3-5c1c-800e-e169c4a59310"
+      ],
+      "matches": []
+    },
+    {
+      "id": "d4585d66-bc5f-5997-877d-66bb10120d1e",
+      "path": "sciencescalcul/born-coherence-croyances/arbitrage-meme-ticket",
+      "decimal_path": "18.7",
+      "depth": 1,
+      "label_fr": "Le pari sur un même ticket : une perte certaine de |q − p*|",
+      "label_en": "The bet on a single ticket: a certain loss of |q − p*|",
+      "definition_fr": "Le même agent qui tient l’état ρ et cote séparément le ticket sur n à un prix q ≠ p* tient deux engagements contradictoires sur le même événement : l’adversaire achète à p* et revend à q (ou l’inverse), pour une perte certaine |q − p*| quel que soit le résultat. Mesuré avec p* = 0,904145 : 0,045855 pour q = 0,95 et 0,054145 pour q = 0,85. Le pari porte sur un seul ticket — ce n’est pas un arbitrage entre mesures incompatibles.",
+      "definition_en": "The same agent who holds state ρ and separately quotes the ticket on n at a price q ≠ p* holds two contradictory commitments on the same event: the adversary buys at p* and resells at q (or the other way round), for a certain loss |q − p*| whatever the outcome. Measured with p* = 0.904145: 0.045855 for q = 0.95 and 0.054145 for q = 0.85. The bet is on a single ticket — not an arbitrage between incompatible measurements.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Python.ipynb",
+          "cell_id": "728f27c4"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Rust.ipynb",
+          "cell_id": "cell-011"
+        }
+      ],
+      "prerequisites": [
+        "77b1e5e3-de30-551c-9b24-dd0222d62cba",
+        "daa8381c-90c3-5c1c-800e-e169c4a59310"
+      ],
+      "matches": []
+    },
+    {
+      "id": "29f24e6c-2dc0-5dd0-ace2-12da88d0b93c",
+      "path": "sciencescalcul/born-coherence-croyances/protocole-tirage-axe",
+      "decimal_path": "18.8",
+      "depth": 1,
+      "label_fr": "Le protocole à tirage d’axe : le prix de l’excès de croyance",
+      "label_en": "The random-axis protocol: the price of excess belief",
+      "definition_fr": "Construction propre au carnet : l’agent publie trois prix, une même préparation est répétée, un axe est tiré au sort à chaque partie (probabilité 1/3) et l’agent achète α_i = 2a_i − 1 unités du ticket « + » de cet axe. Coût moyen = (Σα_i + ‖α‖²)/6 (somme signée : α_i < 0 est une vente) et gain moyen maximal = (‖α‖ − ‖α‖²)/6, atteint pour r = α/‖α‖ ; le bilan est négatif pour tout état dès que ‖α‖ > 1. Seuil symétrique a* = (1 + 1/√3)/2 = 0,788675 ; à a = 0,9 la perte minimale est 0,089060 par partie. C’est une perte en espérance, non un pari perdu à coup sûr.",
+      "definition_en": "The notebook’s own construction: the agent publishes three prices, one preparation is repeated, an axis is drawn at random each run (probability 1/3) and the agent buys α_i = 2a_i − 1 units of the “+” ticket of that axis. Mean cost = (Σα_i + ‖α‖²)/6 (signed sum: α_i < 0 is a sale) and maximum mean gain = (‖α‖ − ‖α‖²)/6, attained at r = α/‖α‖; the balance is negative for every state as soon as ‖α‖ > 1. Symmetric threshold a* = (1 + 1/√3)/2 = 0.788675; at a = 0.9 the minimum loss is 0.089060 per run. It is a loss in expectation, not a certain loss in one run.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Python.ipynb",
+          "cell_id": "672997fc"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Python.ipynb",
+          "cell_id": "e758f11e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Rust.ipynb",
+          "cell_id": "cell-013"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Rust.ipynb",
+          "cell_id": "cell-015"
+        }
+      ],
+      "prerequisites": [
+        "77b1e5e3-de30-551c-9b24-dd0222d62cba",
+        "7fe767f0-c0c1-5c3e-9e8a-24a20fcab068"
+      ],
+      "matches": []
+    },
+    {
+      "id": "0a23ab6e-eef9-57b4-b4dd-56910c2794e0",
+      "path": "sciencescalcul/born-coherence-croyances/contraste-classique-coherence",
+      "decimal_path": "18.9",
+      "depth": 1,
+      "label_fr": "Ce que le protocole mesure : un coût de croyance, pas une contradiction logique",
+      "label_en": "What the protocol measures: a cost of belief, not a logical contradiction",
+      "definition_fr": "Trois prix à 0,9 sur x, y, z ne violent ni la théorie des probabilités ni un modèle classique où chaque système porterait trois résultats prédéterminés : l’agent peut y être trompé ou mal informé, et son livre reste cohérent à l’intérieur de chaque mesure. Ce qu’ils contredisent, c’est la boule de Bloch. Les théorèmes de Bell et de Kochen–Specker, qui excluent les modèles à résultats prédéterminés, sont hors du propos (Chaînes 08 traite CHSH).",
+      "definition_en": "Three prices at 0.9 on x, y, z violate neither probability theory nor a classical model where each system carries three predetermined results: the agent may simply be misinformed, and the book stays coherent inside each measurement. What they contradict is the Bloch ball. Bell’s and Kochen–Specker’s theorems, which rule out predetermined-result models, are out of scope (Chaînes 08 covers CHSH).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Python.ipynb",
+          "cell_id": "e758f11e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Rust.ipynb",
+          "cell_id": "cell-015"
+        }
+      ],
+      "prerequisites": [
+        "77b1e5e3-de30-551c-9b24-dd0222d62cba",
+        "29f24e6c-2dc0-5dd0-ace2-12da88d0b93c"
+      ],
+      "matches": []
+    },
+    {
+      "id": "3d533384-374a-5eb1-9ee1-506246611228",
+      "path": "sciencescalcul/born-coherence-croyances/coherence-single-user",
+      "decimal_path": "18.10",
+      "depth": 1,
+      "label_fr": "La cohérence est single-user : deux agents, deux états, pas de fusion",
+      "label_en": "Coherence is single-user: two agents, two states, no merging",
+      "definition_fr": "Pour [FMS 2014], les règles de cohérence contraignent un seul agent : imposer un pari hollandais à la réunion des livres de deux agents n’a pas de sens ; [DFS 2020] qualifie la règle de Born de critère single-agent. Deux agents peuvent donc assigner deux états différents au même système sans se contredire. Mesuré : Alice (|0>, z+ à 1, x+ à 0,5) et Bob (Id/2, 0,5 et 0,5) sont chacun cohérents ; leur livre « fusionné » offrirait un arbitrage de 0,500000 qui n’engage personne — les agents se corrigent en communiquant, non en fusionnant.",
+      "definition_en": "For [FMS 2014], coherence rules constrain any single agent: imposing a Dutch book on the union of two agents’ books makes no sense; [DFS 2020] calls the Born rule a single-agent criterion. Two agents may therefore assign two different states to the same system without contradicting each other. Measured: Alice (|0>, z+ at 1, x+ at 0.5) and Bob (Id/2, 0.5 and 0.5) are each coherent; their “merged” book would offer an arbitrage of 0.500000 that commits nobody — agents correct each other by communicating, not by merging.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Python.ipynb",
+          "cell_id": "cafbb10e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Python.ipynb",
+          "cell_id": "3ee65be6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Rust.ipynb",
+          "cell_id": "cell-017"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Rust.ipynb",
+          "cell_id": "cell-019"
+        }
+      ],
+      "prerequisites": [
+        "77b1e5e3-de30-551c-9b24-dd0222d62cba",
+        "df5d74be-c34e-557c-9da5-7f1ec18960d2"
+      ],
+      "matches": []
+    },
+    {
+      "id": "ebf384d8-1287-5506-b56c-74ed041e9c76",
+      "path": "sciencescalcul/born-coherence-croyances/ami-wigner-deux-protocoles",
+      "decimal_path": "18.11",
+      "depth": 1,
+      "label_fr": "L’ami de Wigner : p(+) = 1 sans demander, 0,5 après avoir demandé",
+      "label_en": "Wigner’s friend: p(+) = 1 without asking, 0.5 after asking",
+      "definition_fr": "Décor de [DFS 2020] : l’amie mesure un spin dans un laboratoire fermé ; Wigner, dehors, assigne l’état intriqué |Φ⟩ = α|ψ1⟩|χ1⟩ + β|ψ2⟩|χ2⟩ (α = β = 1/√2) et envisage la mesure M_W = {|Φ⟩⟨Φ|, Id − |Φ⟩⟨Φ|}. Modélisé sur un qubit et un qutrit (dimension 6), U est unitaire et l’état construit coïncide avec l’équation (2). S’il applique M_W directement, p(+) = 1 ; s’il demande d’abord, P(up) = P(down) = 0,5, p(+|up) = p(+|down) = 0,5, total 0,5 — deux protocoles, deux expériences, écart 0,5.",
+      "definition_en": "Setting of [DFS 2020]: the friend measures a spin in a closed lab; Wigner, outside, assigns the entangled state |Φ⟩ = α|ψ1⟩|χ1⟩ + β|ψ2⟩|χ2⟩ (α = β = 1/√2) and contemplates M_W = {|Φ⟩⟨Φ|, Id − |Φ⟩⟨Φ|}. Modelled on a qubit and a qutrit (dimension 6), U is unitary and the constructed state matches equation (2). Applying M_W directly gives p(+) = 1; asking first gives P(up) = P(down) = 0.5, p(+|up) = p(+|down) = 0.5, total 0.5 — two protocols, two experiments, gap 0.5.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Python.ipynb",
+          "cell_id": "f71fa855"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Python.ipynb",
+          "cell_id": "1abb4000"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Python.ipynb",
+          "cell_id": "577fbca1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Rust.ipynb",
+          "cell_id": "cell-020"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Rust.ipynb",
+          "cell_id": "cell-022"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Rust.ipynb",
+          "cell_id": "cell-024"
+        }
+      ],
+      "prerequisites": [
+        "77b1e5e3-de30-551c-9b24-dd0222d62cba",
+        "3d533384-374a-5eb1-9ee1-506246611228"
+      ],
+      "matches": []
+    },
+    {
+      "id": "e7d4a4eb-0700-5207-b75e-6fcab07fd705",
+      "path": "sciencescalcul/born-coherence-croyances/etape-disputee-ami-wigner",
+      "decimal_path": "18.12",
+      "depth": 1,
+      "label_fr": "L’étape disputée : le « 1/2 » de Baumann–Brukner attribué à l’amie",
+      "label_en": "The disputed step: Baumann–Brukner’s “1/2” attributed to the friend",
+      "definition_fr": "Baumann et Brukner obtiennent 1/2 pour l’amie ; les valeurs conditionnelles 0,5 sont arithmétiquement exactes. [DFS 2020] conteste non le calcul mais l’attribution : faire fonder sa prédiction par l’amie sur l’état |ψ1⟩|χ1⟩ (ou |ψ2⟩|χ2⟩) revient à lui faire assigner un état à elle-même, contre la séparation agent/système — « QBism don’t do third-person » ([Fuchs 2017]). Le 1/2 est calculé du point de vue de Wigner.",
+      "definition_en": "Baumann and Brukner obtain 1/2 for the friend; the conditional values 0.5 are arithmetically correct. [DFS 2020] contests not the arithmetic but the attribution: having the friend base her prediction on the state |ψ1⟩|χ1⟩ (or |ψ2⟩|χ2⟩) amounts to her assigning a state to herself, against the agent/system separation — “QBism don’t do third-person” ([Fuchs 2017]). The 1/2 is computed from Wigner’s standpoint.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Python.ipynb",
+          "cell_id": "577fbca1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Rust.ipynb",
+          "cell_id": "cell-024"
+        }
+      ],
+      "prerequisites": [
+        "77b1e5e3-de30-551c-9b24-dd0222d62cba",
+        "ebf384d8-1287-5506-b56c-74ed041e9c76"
+      ],
+      "matches": []
+    },
+    {
+      "id": "fe299a93-c022-5ee9-be77-2fba95c3ebff",
+      "path": "sciencescalcul/born-coherence-croyances/probabilite-amie-inderivable",
+      "decimal_path": "18.13",
+      "depth": 1,
+      "label_fr": "Ce que l’amie peut annoncer : sa probabilité n’est pas dérivable du scénario",
+      "label_en": "What the friend can announce: her probability is not derivable from the scenario",
+      "definition_fr": "Pour [DFS 2020], la probabilité de l’amie pour « + » dépend de ses états, unitaires et POVM antérieurs sur le laboratoire et Wigner, et ne peut pas être dérivée des données du scénario de Baumann–Brukner : le carnet ne la calcule pas. Elle doit faire l’analyse à sa première personne en traitant Wigner comme un système physique (principe copernicien quantique). Exemple guidé 3 (construction propre au carnet) : un troisième agent A, pour qui Wigner est un qutrit, obtient p(+) = 0,5 — comme Wigner après avoir demandé — sur l’état réduit mixte de pureté 0,5.",
+      "definition_en": "For [DFS 2020], the friend’s probability for “+” depends on her prior states, unitaries and POVMs regarding the lab and Wigner, and cannot be derived from the details provided in the Baumann–Brukner thought experiment: the notebook does not compute it. She must reason in the first person, treating Wigner as a physical system (quantum Copernican principle). Guided example 3 (the notebook’s own construction): a third agent A, for whom Wigner is a qutrit, obtains p(+) = 0.5 — as Wigner after asking — on the reduced mixed state of purity 0.5.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Python.ipynb",
+          "cell_id": "577fbca1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Python.ipynb",
+          "cell_id": "33eae2a4"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Rust.ipynb",
+          "cell_id": "cell-024"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Rust.ipynb",
+          "cell_id": "cell-026"
+        }
+      ],
+      "prerequisites": [
+        "77b1e5e3-de30-551c-9b24-dd0222d62cba",
+        "e7d4a4eb-0700-5207-b75e-6fcab07fd705"
+      ],
+      "matches": []
+    },
+    {
+      "id": "83c3cb84-16ca-5b34-918f-59a67d5be1d5",
+      "path": "sciencescalcul/born-coherence-croyances/ecart-intrication-poids",
+      "decimal_path": "18.14",
+      "depth": 1,
+      "label_fr": "L’écart 1 − (|α|⁴ + |β|⁴) mesure l’intrication, et rien de plus",
+      "label_en": "The gap 1 − (|α|⁴ + |β|⁴) measures entanglement, and nothing more",
+      "definition_fr": "Pour |Φ⟩ = α|0,1⟩ + β|1,2⟩ : p(+) sans demander vaut 1, p(+|up) = |α|², p(+) après avoir demandé = |α|⁴ + |β|⁴ ; l’écart 2|α|²|β|² s’annule pour un état factorisable (α = 0 ou β = 0) et est maximal à α² = 0,5. Il mesure l’intrication entre la particule et le second protagoniste — le même écart se calcule avec un simple appareil ([DFS 2020], §3). La communication vérifie la thèse : P(up) = 0,5 pour Wigner avant le rapport (état réduit Id/2), 1 pour l’amie, 1 pour Wigner après le rapport.",
+      "definition_en": "For |Φ⟩ = α|0,1⟩ + β|1,2⟩: p(+) without asking is 1, p(+|up) = |α|², p(+) after asking = |α|⁴ + |β|⁴; the gap 2|α|²|β|² vanishes for a factorisable state (α = 0 or β = 0) and is maximal at α² = 0.5. It measures the entanglement between the particle and the second protagonist — the same gap is computed with a mere apparatus ([DFS 2020], §3). Communication checks the thesis: P(up) = 0.5 for Wigner before the report (reduced state Id/2), 1 for the friend, 1 for Wigner after the report.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Python.ipynb",
+          "cell_id": "33eae2a4"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Python.ipynb",
+          "cell_id": "c9888532"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Rust.ipynb",
+          "cell_id": "cell-026"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Rust.ipynb",
+          "cell_id": "cell-028"
+        }
+      ],
+      "prerequisites": [
+        "77b1e5e3-de30-551c-9b24-dd0222d62cba",
+        "ebf384d8-1287-5506-b56c-74ed041e9c76"
       ],
       "matches": []
     }

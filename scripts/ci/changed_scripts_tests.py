@@ -204,6 +204,9 @@ EXTRA_SELECTORS: dict[str, tuple[str, ...]] = {
         # arete #33637 : test_lean_python_setup_shell.py execute le script
         # d'installation du noyau python3-wsl via une ancre __file__
         "MyIA.AI.Notebooks/SymbolicAI/Lean/scripts/setup_wsl_python.sh",
+        # arete #35385 : test_verify_tweety_tools.py charge verify_all_tweety
+        # depuis Tweety/scripts via une ancre __file__ (parents[2])
+        "MyIA.AI.Notebooks/SymbolicAI/Tweety/scripts/",
     ),
     "tests": ("scripts/ci/", "scripts/notebook_tools/"),
     # arete #30906 : test_check_new_notebook_ids.py (garde cliquet des ids

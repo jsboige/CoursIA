@@ -296,6 +296,8 @@ layout: default
 
 *Notebooks : [Tweety-02-Basic-Logics-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02-Basic-Logics-Python.ipynb) (propositionnelle et premier ordre) · [Tweety-03-Advanced-Logics-CSharp](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-CSharp.ipynb) (description, modale, QBF, conditionnelle) · [Lean-01-Setup-Lean-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-01-Setup-Lean-Python.ipynb) (ordre superieur).*
 
+*Autres familles : **polyvalentes** (plus de deux valeurs de vérité), **probabilistes** (degrés de croyance), **floues** (degrés de vérité), **temporelles** (le temps), **non-monotones** (conclusion révisable).*
+
 ---
 layout: section
 ---
@@ -458,7 +460,10 @@ class: fig
 </div>
 
 <template #visual>
+<figure class="m-0">
 <img src="./images/img_011.png" alt="Équivalences logiques — Russell et Norvig, AIMA 4e édition, figure 7.11" />
+<figcaption class="text-xs text-slate-500 mt-1 leading-snug">Équivalences standards, nommées en français (la figure est en anglais) : commutativité et associativité de ET et de OU · élimination de la double négation · contraposition (A =&gt; B) ≡ (NON B =&gt; NON A) · élimination de l'implication (A =&gt; B) ≡ (NON A OU B) · élimination du biconditionnel · lois de De Morgan : NON(A ET B) ≡ (NON A OU NON B) et NON(A OU B) ≡ (NON A ET NON B) · distributivité de ET sur OU et de OU sur ET.</figcaption>
+</figure>
 </template>
 
 </TeachingStep>
@@ -478,6 +483,10 @@ layout: default
 
 - Au plus un litteral positif: P OU NON Q1 OU ... OU NON Qm
 - Equivaut a: (Q1 ET Q2 ET ... ET Qm) => P
+
+## Clause de but
+
+- Clause sans litteral positif (tous les litteraux sont negatifs), utilisee comme requete
 
 ## Règle de resolution
 
@@ -504,6 +513,11 @@ class: fig
 3. Appliquer la resolution jusqu'a obtenir la clause vide (contradiction) ou ne plus pouvoir progresser
 
 **Résultat** : si la clause vide est derivee, alors KB |= alpha (preuve par refutation).
+
+## Reductio ad absurdum
+
+- Pour prouver alpha, on suppose NON alpha et on derive une contradiction : c'est la preuve par refutation
+- A => B s'ecrit NON(A ET NON B)
 
 <template #visual>
 <img src="./images/img_015.png" alt="Pseudocode PL-RESOLUTION : clauses de KB et de NON alpha, résolution par paires jusqu'à la clause vide ou point fixe — Russell et Norvig, AIMA 3e édition, figure 7.12 (p. 255) : le nom PL-RESOLUTION est celui de l'édition 3 (PL-RESOLVE en édition 4)" />
@@ -874,6 +888,7 @@ layout: default
 
 ## Logique du premier ordre
 
+- Modelise le monde en termes d'objets, de proprietes, de relations et de fonctions
 - Permet d'exprimer des generalites
 - "Pour tout x, s'il y a du Wumpus en x, alors il y a une odeur dans toutes les cases adjacentes"
 - Une seule formule pour toutes les cases
@@ -1570,7 +1585,7 @@ layout: default
   - Noeuds = arguments
   - Aretes = attaques
 - Notion d'ensembles stables / extensions (pas d'attaques internes)
-- Exemple : si A attaque B et B attaque C, alors {A, C} est une extension stable
+- Exemple : si A attaque B et B attaque C, alors \{A, C\} est une extension stable
 
 ---
 layout: default

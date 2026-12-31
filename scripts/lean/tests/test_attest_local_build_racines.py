@@ -102,9 +102,9 @@ def test_le_defaut_vient_du_clone_principal(tmp_path, monkeypatch):
     assert organ.scratch_root() == clone / ".tmp"
     assert organ.pivot_root() == clone / ".tmp" / "pivots"
     assert organ.build_cache_root() == clone / ".tmp" / "cache"
-    assert organ._worktree_path(4242) == clone / ".tmp" / "wt-4242"
+    assert organ._worktree_path(4242) == clone / ".tmp" / "at-4242"
     assert organ._worktree_path_backend(4242, "wsl") == (
-        clone / ".tmp" / "wt-4242-wsl"
+        clone / ".tmp" / "at-4242-wsl"
     )
 
 
@@ -124,7 +124,7 @@ def test_le_defaut_vient_du_clone_principal_meme_depuis_un_worktree_lie(
     assert organ.main_clone_root() == clone
     assert organ.pivot_root() == clone / ".tmp" / "pivots"
     assert organ.build_cache_root() == clone / ".tmp" / "cache"
-    assert organ._worktree_path(4242) == clone / ".tmp" / "wt-4242"
+    assert organ._worktree_path(4242) == clone / ".tmp" / "at-4242"
     # Et jamais du dossier du worktree : ce serait ecrit hors du clone.
     assert organ.pivot_root() != wt.parent / "coursia-lean-pivots"
 

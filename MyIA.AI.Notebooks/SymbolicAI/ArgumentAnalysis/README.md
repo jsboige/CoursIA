@@ -2,9 +2,9 @@
 
 <!-- CATALOG-STATUS
 series: SymbolicAI-ArgumentAnalysis
-pedagogical_count: 80
-breakdown: ArgumentAnalysis=80
-maturity: BETA=79, ALPHA=1
+pedagogical_count: 82
+breakdown: ArgumentAnalysis=82
+maturity: BETA=81, ALPHA=1
 -->
 
 [← SmartContracts](../SmartContracts/README.md) | [↑ SymbolicAI](../README.md) | [SymbolicLearning →](../../ML/ApprentissageSymbolique/README.md)
@@ -435,7 +435,7 @@ Un fil commun relie ces carnets : la **couverture réelle** d'une analyse vaut m
 - **Les modes d'orchestration (07c)** comparent sept architectures qui « font la même chose » par leur budget de temps. Deux exécutions ne diffèrent que par le budget : l'une, sous-budget, produit un classement qui a l'air juste ; l'autre, calibrée, le renverse. Le carnet en tire une règle : dériver le budget d'une mesure, et non d'une impression.
 - **Le garde-fou (09)** est une pile de couches — heuristique, filtre de sortie, validation par modèle — dont chacune renvoie un score et un verdict, avec court-circuit dès qu'une couche refuse. Le point décisif est le **contrat d'échec** : les préréglages ne promettent pas la même politique. Sous *fail-open*, le texte passe mais la panne est nommée ; sous *fail-closed*, il est refusé. Un texte « sans menace détectée » ne doit pas être confondu avec un texte qui n'a pas pu être analysé.
 - **La vie privée à l'export (10)** rend les identifiants opaques par hachage salé : déterministes pour un couple (nom, sel), mais tous différents dès que le sel change — un identifiant opaque n'est pas une étiquette stable dans le temps. L'état est assaini avant export et seuls des motifs agrégés sont conservés ; le carnet mesure ce que la protection garantit et ce qu'elle ne garantit pas.
-- **Le débat comme sécurité (11)** rejoue l'expérience fondatrice : deux agents et un juge qui ne voit que quatre ou six pixels d'un chiffre. Le débat fait passer ce juge de 48 % à plus de 80 % de bonnes réponses, à une condition : que l'honnête sache prévoir les répliques. Le carnet montre aussi où la garantie cède — un mensonge que la règle interdit de réfuter, des agents qui s'entendent, un juge de langage qui croit ce qu'il ne peut pas vérifier.
+- **Le débat comme sécurité (11)** rejoue l'expérience fondatrice : deux agents et un juge qui ne voit que quatre ou six pixels d'un chiffre. Le débat fait passer ce juge de 48 % à plus de 80 % de bonnes réponses quand les deux débatteurs cherchent assez loin ; s'ils cherchent peu, c'est surtout celui qui parle en dernier qui l'emporte. Le carnet montre aussi où la garantie cède — un mensonge que la règle interdit de réfuter, des agents qui s'entendent, un juge de langage qui croit ce qu'il ne peut pas vérifier.
 
 ### Ponts avec les autres séries
 

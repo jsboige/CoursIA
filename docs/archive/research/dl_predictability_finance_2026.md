@@ -51,7 +51,7 @@
 1. **Zhang et al. NIPS 2018** (arxiv 1811.03711): Dilated RNN/CNN reduce vol MSE 20-30% vs GARCH on 5 equity indices.
 2. **Roszyk & Slepaczuk 2024** (SSRN): Hybrid GARCH-LSTM outperforms standalone GARCH and standalone LSTM. Combination captures both stylized facts (GARCH) and nonlinear patterns (LSTM).
 3. **Unified GARCH-GRU 2025** (arxiv 2504.09380): GRU hybrid consistently outperforms across 4 asset classes. GARCH provides structural prior, GRU learns residuals.
-4. **Wei et al. 2025** (arxiv 2407.16780): LSTM-GARCH+VIX achieves best QLIKE on SP500, VIX, individual stocks. Exogenous VIX adds 5-10% improvement.
+4. **Roszyk & Ślepaczuk 2024** (arxiv 2407.16780): *The Hybrid Forecast of S&P 500 Volatility ensembled from VIX, GARCH and LSTM models*. LSTM-GARCH+VIX achieves best QLIKE on SP500, VIX, individual stocks. Exogenous VIX adds 5-10% improvement.
 
 **Additional corroboration from subagent**:
 - GINN (Xu et al. 2024): GARCH-Informed Neural Networks, superior R-squared
@@ -160,7 +160,7 @@
 | 1 | Zhang et al. 2018 | Deep Learning Framework for Financial TS Using Stacked AE and LSTM | NIPS 2018 Workshop | https://arxiv.org/abs/1811.03711 |
 | 2 | Roszyk & Slepaczuk 2024 | GARCH vs ML in volatility forecasting | SSRN | https://papers.ssrn.com/ |
 | 3 | Unified GARCH-GRU 2025 | Unified Framework: GARCH with GRU | arXiv 2504.09380 | https://arxiv.org/abs/2504.09380 |
-| 4 | Wei et al. 2025 | Hybrid LSTM-GARCH with VIX | arXiv 2407.16780 | https://arxiv.org/abs/2407.16780 |
+| 4 | Roszyk & Ślepaczuk 2024 | The Hybrid Forecast of S&P 500 Volatility ensembled from VIX, GARCH and LSTM models | arXiv 2407.16780 | https://arxiv.org/abs/2407.16780 |
 | 5 | Vukovic et al. 2024 | DL for stock prediction: systematic review | Mathematics 12(19) | https://doi.org/10.3390/math12193066 |
 | 6 | Paskaleva & Vasenska 2025 | Comparative DL vs ML for Financial TS | Conference 2025 | - |
 | 7 | Seeking SOTA 2026 | Seeking SOTA Financial TS Forecasting: Critical Review | arXiv 2603.15506 | https://arxiv.org/abs/2603.15506 |

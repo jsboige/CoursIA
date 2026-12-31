@@ -4,9 +4,9 @@ pagetitle: "Search - Algorithmes de Recherche et Programmation par Contraintes"
 
 <!-- CATALOG-STATUS
 series: Search
-pedagogical_count: 258
-breakdown: Part1-Foundations=86, Part3-Cas-pratiques=67, Part4-Metaheuristics=46, Part5-Frontieres=30, Part2-CSP=29
-maturity: BETA=253, ALPHA=5
+pedagogical_count: 263
+breakdown: Part1-Foundations=88, Part3-Cas-pratiques=70, Part4-Metaheuristics=46, Part5-Frontieres=30, Part2-CSP=29
+maturity: BETA=257, ALPHA=6
 -->
 
 # Search — algorithmes de recherche et programmation par contraintes
@@ -93,7 +93,7 @@ Deux lacs accompagnent la série ; leur inventaire tenu à jour est [LEAN_INVENT
 
 | Lac | Ce qu'il formalise | Carnet câblé |
 |-----|--------------------|--------------|
-| [`search_lean`](search_lean/README.md) | Le cœur mathématique de l'optimalité de A\* : le lemme de chemin (`h` bornée par le coût du suffixe), la borne en `g + h` sur un préfixe, la consistance (télescopage) et le coût optimal construit et atteint sur type de sommets fini — sur des graphes à arcs validés (`Option`). L'optimalité **opérationnelle** de l'algorithme (file de priorité, sommets fermés, arrêt) n'y est pas démontrée. | [Search-03e-AStar-Optimality-Lean-Python](Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb) |
+| [`search_lean`](search_lean/README.md) | Le cœur mathématique de l'optimalité de A\* : le lemme de chemin (`h` bornée par le coût du suffixe), la borne en `g + h` sur un préfixe, la consistance (télescopage) et le coût optimal construit et atteint sur type de sommets fini — sur des graphes à arcs validés (`Option`). L'optimalité **opérationnelle** de l'algorithme (file de priorité, sommets fermés, arrêt) n'y est pas démontrée. | [Search-03e-AStar-Optimality-Lean-Python](Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb) |
 | [`discrepancy_lean`](discrepancy_lean/README.md) | La discrépance combinatoire : colorer en ±1 les éléments d'un système d'ensembles en minimisant la pire somme colorée (Beck–Fiala, Komlós, Bansal–Jiang 2025). | [Search-09e-Komlos-Lean](Part1-Foundations/Search-09e-Komlos-Lean.ipynb) |
 
 La double culture, simulation et preuve, se lit ainsi : les carnets Python montrent qu'une heuristique admissible *conduit* à l'optimum sur les instances essayées ; le lac formalise les bornes sur les chemins qui fondent cet argument — `h` bornée par le coût du suffixe, borne en `g + h` sur un préfixe, coût optimal atteint sur un type de sommets fini. Ni la borne en `g + h` ni l'optimalité opérationnelle (A\* renvoie un chemin optimal) ne se déduisent du seul lemme de suffixe : ce sont des énoncés distincts, le dernier n'est pas démontré par le lac. [Search-09d-BeckFiala-Lean-Python](Part1-Foundations/Search-09d-BeckFiala-Lean-Python.ipynb) est le pont Python vers `discrepancy_lean`, avec CP-SAT en oracle exact.
