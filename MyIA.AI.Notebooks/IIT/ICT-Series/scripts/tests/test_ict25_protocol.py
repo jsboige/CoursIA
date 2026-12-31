@@ -13,6 +13,11 @@ Ce que ce test prouve
   4. L'artefact agrege porte le bloc de protocole, et il ne declare plus
      `steps` / `seeds` a la main en plus du bloc (deux sources pour la meme
      valeur divergeraient au premier changement).
+  5. Le bloc de protocole porte aussi le **regime de raisonnement**
+     (`think_close`) quand le run le concerne : c'est l'absence de ce champ
+     qui a laisse passer l'ecart de regime de la paire I/N du 2026-12-31
+     (reponses de 1-2 caracteres dans l'artefact de reference du 2026-11-20,
+     de ~300 caracteres dans le rejeu -- meme script, meme seeds).
 
 Le defaut corrige, mesure sur les artefacts existants : deux bras produits
 sous des budgets differents (`cap 80` et `cap 1024`) sont indistinguables
@@ -35,9 +40,11 @@ sys.path.insert(0, str(SCRIPTS))
 from ict25_records import (  # noqa: E402
     DEFAULT_MAX_COMPLETION_LENGTH,
     protocol_block,
+    think_close_exige,
 )
 
 ARMS_SOURCE = (SCRIPTS / "ict25_arms.py").read_text(encoding="utf-8")
+SCALEUP_SOURCE = (SCRIPTS / "ict25a_scaleup_grpo.py").read_text(encoding="utf-8")
 
 
 def test_protocol_block_carries_the_three_fields():
@@ -123,6 +130,50 @@ def test_default_cap_is_the_documented_one():
     """Le defaut de la CLI et celui du module sont la meme constante."""
     assert DEFAULT_MAX_COMPLETION_LENGTH == 1024
     assert "default=DEFAULT_MAX_COMPLETION_LENGTH" in ARMS_SOURCE
+
+
+def test_protocol_block_carries_think_close_when_the_run_concerns_it():
+    """5. Un run qui ferme (ou ne ferme pas) le bloc de raisonnement le dit."""
+    ferme = protocol_block(max_completion_length=80, seeds=[0], steps=120, think_close=True)
+    assert ferme["think_close"] is True
+    ouvert = protocol_block(max_completion_length=80, seeds=[0], steps=120, think_close=False)
+    assert ouvert["think_close"] is False
+    assert "think_close" not in protocol_block(
+        max_completion_length=80, seeds=[0], steps=120)
+
+
+def test_protocol_block_refuses_a_think_close_that_is_not_a_boolean():
+    """5bis. `think_close` est un booleen ou rien : 1 n'est pas True."""
+    for bad in (1, 0, "true", 1.0):
+        try:
+            protocol_block(max_completion_length=80, seeds=[0], steps=10, think_close=bad)
+        except TypeError:
+            pass
+        else:
+            raise AssertionError(f"think_close={bad!r} accepte alors qu'il n'est pas un booleen")
+
+
+def test_think_close_exige_nomme_la_famille_qui_ouvre_un_bloc_de_raisonnement():
+    """5ter. Qwen3 ouvre spontanement un bloc `<think>` ; Qwen2.5 non."""
+    assert think_close_exige("Qwen/Qwen3.5-2B-Base")
+    assert think_close_exige("Qwen/Qwen3-1.7B-Base")
+    assert not think_close_exige("Qwen/Qwen2.5-1.5B-Instruct")
+    assert not think_close_exige("Qwen/Qwen2.5-0.5B-Instruct")
+    assert not think_close_exige("")
+
+
+def test_the_scaleup_runner_records_and_guards_think_close():
+    """5quater. Le runner 2B ecrit le regime dans l'artefact et refuse l'oubli."""
+    assert "think_close=args.think_close" in SCALEUP_SOURCE, (
+        "le bloc `protocol` de l'artefact ne porte pas le regime de raisonnement"
+    )
+    assert "think_close_exige(args.model)" in SCALEUP_SOURCE, (
+        "le runner ne verifie pas que le modele exige la fermeture du bloc"
+    )
+    assert "--allow-no-think-close" in SCALEUP_SOURCE, (
+        "le controle « sans fermeture du bloc de raisonnement » n'a pas d'entree "
+        "explicite : il ne peut plus etre demande ni trace"
+    )
 
 
 if __name__ == "__main__":
