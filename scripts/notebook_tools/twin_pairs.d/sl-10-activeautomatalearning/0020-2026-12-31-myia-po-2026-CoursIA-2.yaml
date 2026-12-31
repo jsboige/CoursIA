@@ -1,0 +1,10 @@
+date: '2026-12-31'
+by: myia-po-2026:CoursIA-2
+python_sha: f7f515f48b955bd25c1f4f90e1355ec000710914
+csharp_sha: 1a40f6b1cb9523cbbabe90a9eb17e2eec0058b68
+content_python_sha: a38b3e20f3ea3ddbac03bb5305114816ff3fee7b7497bf0e7dba841607d719ee
+content_csharp_sha: c3738fa2721b88194dad3cba3add7973ab58280ff751d5643501ba44a0f4dffe
+reason: Ajout convergent du témoin A2 dans les deux carnets, exécutions réelles et
+  mesure de conformité Rust ; les tirages empiriques diffèrent selon le générateur
+  et l'ordre des paires.
+audit_kind: manual
