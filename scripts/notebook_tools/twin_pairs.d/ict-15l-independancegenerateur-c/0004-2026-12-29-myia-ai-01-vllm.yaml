@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 43c32d0afd7348af4a870a52535b571a90391d9e
+csharp_sha: 4e2c52541a454f9a8f205adb1103238bcee7ad3b
+content_python_sha: f1b0d04979c6df02358dc2a3afcb2598bc274d7e4a8dbdbda0a0b3655113aedb
+content_csharp_sha: 4dea8333eebc50426055eeb5b5bce5261c21b3a1f789e37de2041d18da7fe9da
+rust_sha: a5d6a206ed6f78287ce1adc899b21b03da08c690
+content_rust_sha: 08c7b795700a0ca759d2965c2c2543509126a54bae25b4e6ab6ed4568a9c0976
+reason: 'auto:nav_filter v2 — insertion canonique added-final-pointer de [ICT-15l-IndependanceGenerateur-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15l-IndependanceGenerateur-Python.ipynb
+  (libellé « jumeau Rust », cellules 24) ; comparée exactement au blob attesté cf8056d6ec09
+  / contenu c0d49a566815 (attestation scripts/notebook_tools/twin_pairs.d/ict-15l-independancegenerateur-c/0003-2026-12-23-myia-po-2023-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
