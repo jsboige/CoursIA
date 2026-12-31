@@ -20,9 +20,9 @@ Algorithmes de recherche classique, satisfaction de contraintes (CSP), résoluti
 
 | Métrique | Valeur |
 |----------|--------|
-| Notebooks | 326 |
+| Notebooks | 327 |
 | PRODUCTION | 0 |
-| BETA | 326 |
+| BETA | 327 |
 | ALPHA | 0 |
 
 ## Search/Part1-Foundations (86 notebooks)
@@ -44,19 +44,19 @@ Algorithmes de recherche classique, satisfaction de contraintes (CSP), résoluti
 | 13 | [Search-03-Informed (C#) : Recherche Informée](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-CSharp.ipynb) | BETA | Oui |
 | 14 | [Search-03-Informed-Python : Algorithmes de Recherche…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-Python.ipynb) | BETA | Oui |
 | 15 | [Search-03-Informed-Python : Algorithmes de Recherche…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-Rust.ipynb) | BETA | Oui |
-| 16 | [Search-03b (C#) — Bases de données de motifs (Pattern…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03b-PatternDatabases-CSharp.ipynb) | BETA | Oui |
-| 17 | [Search-03b — Bases de données de motifs (Pattern…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03b-PatternDatabases-Python.ipynb) | BETA | Oui |
-| 18 | [Search-03b — Bases de données de motifs (Pattern…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03b-PatternDatabases-Rust.ipynb) | BETA | Oui |
-| 19 | [Search-03c (C#) — Recherche à écart limité (Limited…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03c-LimitedDiscrepancySearch-CSharp.ipynb) | BETA | Oui |
-| 20 | [Search-03c — Recherche à écart limité (Limited…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03c-LimitedDiscrepancySearch-Python.ipynb) | BETA | Oui |
-| 21 | [Search-03c (Rust) — Recherche à écart limité (Limited…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03c-LimitedDiscrepancySearch-Rust.ipynb) | BETA | Oui |
-| 22 | [Search-03d (C#) — Weighted A\* : recherche à…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03d-WeightedAstar-CSharp.ipynb) | BETA | Oui |
-| 23 | [Search-03d — Weighted A\* : recherche à sous-optimalité…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03d-WeightedAstar-Python.ipynb) | BETA | Oui |
-| 24 | [Search-03d — Weighted A\* : recherche à sous-optimalité…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03d-WeightedAstar-Rust.ipynb) | BETA | Oui |
+| 16 | [Search-03b (C#) — Bases de données de motifs (Pattern…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03b-PatternDatabases-CSharp.ipynb) | BETA | Oui |
+| 17 | [Search-03b — Bases de données de motifs (Pattern…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03b-PatternDatabases-Python.ipynb) | BETA | Oui |
+| 18 | [Search-03b — Bases de données de motifs (Pattern…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03b-PatternDatabases-Rust.ipynb) | BETA | Oui |
+| 19 | [Search-03c (C#) — Recherche à écart limité (Limited…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03c-LimitedDiscrepancySearch-CSharp.ipynb) | BETA | Oui |
+| 20 | [Search-03c — Recherche à écart limité (Limited…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03c-LimitedDiscrepancySearch-Python.ipynb) | BETA | Oui |
+| 21 | [Search-03c (Rust) — Recherche à écart limité (Limited…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03c-LimitedDiscrepancySearch-Rust.ipynb) | BETA | Oui |
+| 22 | [Search-03d (C#) — Weighted A\* : recherche à…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03d-WeightedAstar-CSharp.ipynb) | BETA | Oui |
+| 23 | [Search-03d — Weighted A\* : recherche à sous-optimalité…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03d-WeightedAstar-Python.ipynb) | BETA | Oui |
+| 24 | [Search-03d — Weighted A\* : recherche à sous-optimalité…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03d-WeightedAstar-Rust.ipynb) | BETA | Oui |
 | 25 | [Search-03e : A* et l'optimalité sous heuristique…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb) | BETA | Non |
-| 26 | [Search-03f · Réparer localement sous garantie : la…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03f-Reparer-Localement-Sous-Garantie-CSharp.ipynb) | BETA | Oui |
-| 27 | [Search-03f · Réparer localement sous garantie : la…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb) | BETA | Oui |
-| 28 | [Search-03f · Réparer localement sous garantie : la…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03f-Reparer-Localement-Sous-Garantie-Rust.ipynb) | BETA | Oui |
+| 26 | [Search-03f · Réparer localement sous garantie : la…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03f-Reparer-Localement-Sous-Garantie-CSharp.ipynb) | BETA | Oui |
+| 27 | [Search-03f · Réparer localement sous garantie : la…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb) | BETA | Oui |
+| 28 | [Search-03f · Réparer localement sous garantie : la…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03f-Reparer-Localement-Sous-Garantie-Rust.ipynb) | BETA | Oui |
 | 29 | [Search-04-LocalSearch (C#) : Recherche Locale et…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch-CSharp.ipynb) | BETA | Oui |
 | 30 | [Search-04-LocalSearch-Python : Recherche Locale et…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch-Python.ipynb) | BETA | Oui |
 | 31 | [Search-04-LocalSearch-Python : Recherche Locale et…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch-Rust.ipynb) | BETA | Oui |
@@ -307,7 +307,7 @@ Algorithmes de recherche classique, satisfaction de contraintes (CSP), résoluti
 | 29 | [Frontières-13 — Audit de garanties d'approximation : le…](../../MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-13-Approximation-Guarantee-Audit-Python.ipynb) | BETA | Oui |
 | 30 | [Frontières-13 — Audit de garanties d'approximation : le…](../../MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-13-Approximation-Guarantee-Audit-Rust.ipynb) | BETA | Oui |
 
-## Sudoku (69 notebooks)
+## Sudoku (70 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
@@ -380,3 +380,4 @@ Algorithmes de recherche classique, satisfaction de contraintes (CSP), résoluti
 | 67 | [Sudoku-23 — AlexNot : le programme comme objet…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-23-AlexNot-ProgramSearch-Python.ipynb) | BETA | Oui |
 | 68 | [Sudoku-24 — AlexNot : la comparaison à grammaire égale](../../MyIA.AI.Notebooks/Sudoku/Sudoku-24-AlexNot-BudgetComparison-Python.ipynb) | BETA | Oui |
 | 69 | [Sudoku-25 — AlexNot : comparer à budget d’audits égal](../../MyIA.AI.Notebooks/Sudoku/Sudoku-25-AlexNot-EqualOracleBudget-Python.ipynb) | BETA | Oui |
+| 70 | [Sudoku-26 — Deux lectures de la difficulté, comparées…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-26-DifficultyCalibration-Python.ipynb) | BETA | Oui |

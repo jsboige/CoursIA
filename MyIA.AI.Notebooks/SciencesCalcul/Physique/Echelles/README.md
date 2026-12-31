@@ -29,7 +29,7 @@ Les dix étapes ci-dessous forment le parcours de la sous-série. Les carnets di
 
 ## Carnets disponibles
 
-[Échelles-01 — L'échelle des longueurs, de Planck à l'univers observable](Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb) est la première entrée du parcours. Elle comporte trois exercices non résolus ; ses sorties committées correspondent à une exécution réelle.
+[Échelles-01 — L'échelle des longueurs, de Planck à l'univers observable](Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb) · [jumeau C#](Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-CSharp.ipynb) est la première entrée du parcours. Elle comporte trois exercices non résolus ; ses sorties committées correspondent à une exécution réelle.
 
 [Échelles-02 — Les échelles de temps en physique](Echelles-02-Echelles-Temps-Physique-Python.ipynb) · [jumeau Rust](Echelles-02-Echelles-Temps-Physique-Rust.ipynb) · [jumeau C#](Echelles-02-Echelles-Temps-Physique-CSharp.ipynb) passe des durées atomiques et nucléaires aux échelles géologiques et cosmologiques. Il distingue trois natures de durée — une mesure, un temps caractéristique, une sortie de modèle — et comporte trois exercices non résolus ; ses sorties committées correspondent à une exécution réelle.
 
