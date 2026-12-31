@@ -1249,8 +1249,8 @@
             "exercices": 6,
             "cellules_code": 27,
             "cellules_md": 58,
-            "prose_chars": 44567,
-            "densite": 1650,
+            "prose_chars": 45799,
+            "densite": 1696,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -1478,13 +1478,13 @@
             "outillage": 1,
             "autonomie": 3
           },
-          "justification": "Prérequis : la section « Prérequis » annonce les notebooks 1 à 11, en particulier le notebook 11 (types, équilibres bayésiens de Nash) — prérequis explicite dans la série (P2) ; s'y ajoute un formalisme que le corpus n'enseigne nulle part ailleurs : le modèle de réputation de Kreps-Wilson et la solution KMRW, dont le recensement des sources de 2 886 carnets et 8 412 fichiers texte ne trouve que des mentions dans des ledgers de projet (P3). Outillage : numpy et matplotlib, sans bibliothèque de théorie des jeux (O1). Autonomie : les cinq exercices font traiter le jeu Beer-Quiche, écrire la réputation face à plusieurs adversaires simultanés, le cheap talk avec vérification, le paradoxe de la chaîne de magasins et le dilemme du prisonnier répété avec réputation (A3). Niveau D3 = max(3, 3). Recherche R2 : l'exercice 3 fait varier la probabilité de vérification et demande ce qu'il advient de la quantité d'information transmise, l'exercice 5 demande si la réputation est un avantage ou un coût : ce sont des questions de mesure dont la réponse n'est pas posée d'avance.",
+          "justification": "Prérequis : la section « Prérequis » annonce les notebooks 1 à 11, en particulier le notebook 11 (types, équilibres bayésiens de Nash) — prérequis explicite dans la série (P2) ; s'y ajoute un formalisme que le corpus n'enseigne nulle part ailleurs : le modèle de réputation de Kreps-Wilson et la solution KMRW, dont le recensement des sources de 2 886 carnets et 8 412 fichiers texte ne trouve que des mentions dans des ledgers de projet (P3). Outillage : numpy et matplotlib, sans bibliothèque de théorie des jeux (O1). Autonomie : cinq énoncés — le jeu Beer-Quiche, la réputation face à plusieurs adversaires simultanés, le cheap talk avec vérification, le paradoxe de la chaîne de magasins et le dilemme du prisonnier répété avec réputation — se traitent dans quatre cellules de travail, les exercices 2 et 3 partageant la même (A3). Niveau D3 = max(3, 3). Recherche R2 : l'exercice 3 fait varier la probabilité de vérification et demande ce qu'il advient de la quantité d'information transmise, l'exercice 5 demande si la réputation est un avantage ou un coût : ce sont des questions de mesure dont la réponse n'est pas posée d'avance.",
           "mesures": {
-            "exercices": 5,
+            "exercices": 4,
             "cellules_code": 13,
-            "cellules_md": 23,
-            "prose_chars": 27194,
-            "densite": 2091,
+            "cellules_md": 25,
+            "prose_chars": 27217,
+            "densite": 2093,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
