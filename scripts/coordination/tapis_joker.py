@@ -51,6 +51,23 @@ def suivis(repo_root: str | None = None) -> list[str] | None:
     return check_lane_claim._git_tracked_files(repo_root)
 
 
+def mesure(entrees: list[str], injectee: list[str] | None = None) -> list[str] | None:
+    """La liste des fichiers suivis -- lue sur place **seulement** si l'un des
+    perimetres porte un joker.
+
+    Le tapis lit des centaines d'issues par passe ; mesurer la liste pour une
+    issue dont le perimetre n'a aucun joker coute un `git ls-files` pour rien
+    (et casse les tests dont la sentinelle interdit tout processus).
+    `injectee` : une mesure deja fournie par l'appelant (les tests la
+    fournissent) -- elle est rendue telle quelle, sans lecture.
+    """
+    if injectee is not None:
+        return injectee
+    if any(est_glob(e) for e in entrees):
+        return suivis()
+    return None
+
+
 def designe(entree: str, suivis: list[str] | None) -> list[str]:
     """Les fichiers suivis que l'entree designe -- le matcher de
     `check_lane_claim`, pas un autre."""

@@ -157,7 +157,7 @@ def retrait(comments: list[dict], preuve) -> str | None:
     evts = evenements(comments)
     if not evts or preuve is None:
         return None
-    mesure = tapis_joker.suivis()
+    mesure = tapis_joker.mesure([e for ev in evts for e in perimetre(f"[{ev.marque}] {ev.reste}")])
     if _bloque(evts, preuve, mesure):
         return None
     derniere = _derniere_livraison(comments)

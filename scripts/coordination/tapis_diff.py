@@ -52,16 +52,16 @@ NOTE_INFO = ("[INFO] candidate-delivered : une route vers l'urne de cloture, "
              "pas une preuve -- c'est le diff de la PR qui decide")
 
 
-def verdict(ligne: str, preuve, attribution: list[str] | None = None, suits=None) -> tuple[str, str]:
+def verdict(ligne: str, preuve, attribution: list[str] | None = None, suivis=None) -> tuple[str, str]:
     """(verdict, detail) -- sans preuve, l'issue reste dans la rotation.
 
     `preuve` porte les fichiers modifies de la PR **et l'etat de la PR** (`Preuve`) ; une liste de fichiers seule est une preuve **incomplete**
     (etat inconnu), fail-CLOSED. `attribution` est le perimetre porte par l'issue : la livraison doit le couvrir ; inconnu (`None`) ou global (`[]`), le diff n'atteste qu'une **tranche**, l'issue reste dans la rotation.
-    `suivis` est la liste des fichiers suivis : elle dit ce qu'un **joker** designe (arbitrage du 30/12) ; `None` : la mesure est prise au depot.
+    `suivis` est la liste des fichiers suivis : elle dit ce qu'un **joker** designe (arbitrage du 30/12) ; `None` : la mesure est prise au depot **seulement si le perimetre porte un joker** (sinon le tapis lance un `git ls-files` pour une issue qui n'en a pas besoin).
     """
-    mesure = tapis_joker.suivis() if suits is None else suits
     pr = pr_designee(ligne)
     per = perimetre(ligne)
+    mesure = tapis_joker.mesure(list(per) + list(attribution or []), suivis)
     if pr is None:
         return A_VERIFIER, "marqueur sans PR designee : rien a verifier"
     if not per:
@@ -128,7 +128,11 @@ def decider(e, comments: list[dict], code: str | None, preuve) -> str | None:
     marque, num = ligne(ev), pr_designee(ligne(ev))
     marques = [ligne(x) for x in livres]
     attr = attribution(evts)
-    mesure = tapis_joker.suivis()
+    # La mesure des fichiers suivis n'est lue que si un perimetre porte un
+    # joker : le tapis lit des centaines d'issues par passe (revue du 31/12,
+    # lot de 02:02Z -- `test_tapis_vagues.py` ne peut pas lancer de processus).
+    entrees = [e for m in marques for e in perimetre(m)]
+    mesure = tapis_joker.mesure(entrees + list(attr or []))
     preuve_recente = preuve(num)
     etat, detail = verdict(marque, preuve_recente, attr, mesure)
     if code == "LIVREE" and len(marques) > 1 and etat != COUVRE:

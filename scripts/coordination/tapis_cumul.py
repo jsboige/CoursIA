@@ -53,7 +53,7 @@ def _liste_prs(nums: list[int]) -> str:
 
 
 def verdict_cumule(marques: list[str], preuves, attribution: list[str] | None = None,
-                   suits=None) -> tuple[str, str]:
+                   suivis=None) -> tuple[str, str]:
     """(verdict, detail) -- la preuve **cumulee** de plusieurs livraisons.
 
     `marques` : les marqueurs de livraison lisibles, dans l'ordre du fil.
@@ -99,7 +99,7 @@ def verdict_cumule(marques: list[str], preuves, attribution: list[str] | None = 
                          "couvre pas l'attribution : l'issue reste dans la "
                          "rotation")
     nom = _liste_prs(retenues)
-    couverts, partiels, manquants = couverture(fichiers, per, suits)
+    couverts, partiels, manquants = couverture(fichiers, per, suivis)
     if manquants:
         return TRANCHE, (f"PR {nom} : diffs cumules partiels -- manque "
                          f"{', '.join(manquants)}")
@@ -117,7 +117,7 @@ def verdict_cumule(marques: list[str], preuves, attribution: list[str] | None = 
         return TRANCHE, (f"PR {nom} : attribution globale (marqueur sans clause "
                          "`paths:`) -- les diffs cumules attestent une tranche, "
                          "l'issue reste dans la rotation")
-    etroits = [a for a in attribution if not couvert_par(a, per, suits)]
+    etroits = [a for a in attribution if not couvert_par(a, per, suivis)]
     if etroits:
         return TRANCHE, (f"PR {nom} : livraison complete mais perimetre plus "
                          f"etroit que l'issue -- manque {', '.join(etroits)}")

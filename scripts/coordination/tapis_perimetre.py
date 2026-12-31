@@ -36,7 +36,7 @@ from coordination.tapis_lisibles import ouverture_par_lane
 
 
 def couverture(diff: list[str], paths: list[str],
-               suits=None) -> tuple[list[str], list[str], list[str]]:
+               suivis=None) -> tuple[list[str], list[str], list[str]]:
     """(couverts, partiels, manquants) sur les entrees d'un perimetre.
 
     - une entree **explicite** presente dans le diff est **couverte** ;
@@ -51,7 +51,7 @@ def couverture(diff: list[str], paths: list[str],
     """
     couverts, partiels, manquants = [], [], []
     for p in paths:
-        r = resoudre(p, suits) or p
+        r = resoudre(p, suivis) or p
         touche = any(check_lane_claim._full_path_matches(f, r) for f in diff)
         if est_glob(r):
             (partiels if touche else manquants).append(r)
@@ -87,7 +87,7 @@ def attribution(evts) -> list[str] | None:
     return per
 
 
-def couvert_par(entree: str, tranche: list[str], suits=None) -> bool:
+def couvert_par(entree: str, tranche: list[str], suivis=None) -> bool:
     """L'entree d'attribution est-elle couverte par le perimetre livre ?
 
     Une entree explicite est couverte par une tranche qui la nomme, ou par
@@ -96,12 +96,12 @@ def couvert_par(entree: str, tranche: list[str], suits=None) -> bool:
     (fail-CLOSED). Un **joker a un seul fichier suivi** vaut ce fichier : il
     est couvert par la tranche qui le nomme.
     """
-    e = resoudre(entree, suits) or entree
+    e = resoudre(entree, suivis) or entree
     if est_glob(e):
         return False
     ne = check_lane_claim._normcase_path(e)
     for t in tranche:
-        r = resoudre(t, suits) or t
+        r = resoudre(t, suivis) or t
         if est_glob(r):
             if check_lane_claim._full_path_matches(e, r):
                 return True

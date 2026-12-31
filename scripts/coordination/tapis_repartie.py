@@ -118,8 +118,8 @@ def agreger(livres: list, attr: list[str] | None, preuve) -> tuple[str, str]:
     if not attr:
         return TRANCHE, "attribution globale, ou melee d'un claim sans clause `paths:`"
     lus = livres[:LIVRAISONS_MAX]
-    mesure = tapis_joker.suivis()
     declares = [p for livre in lus for p in perimetre(_ligne(livre))]
+    mesure = tapis_joker.mesure(declares + list(attr))
     manques = [a for a in attr if not couvert_par(a, declares, mesure)]
     prouvees: list = []
     for livre in lus if not manques else []:

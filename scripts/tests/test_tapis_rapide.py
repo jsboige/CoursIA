@@ -1024,6 +1024,18 @@ def test_tapis_rapide_ne_lance_aucun_processus():
 # la borne, le refus fail-CLOSED, la qualification d'un grain. Les
 # disperser dans un module voisin disperserait le contrat qu'ils portent
 # (la separation des deux enveloppes, le vocabulaire des refus).
+# 31/12 (#35889, revue du 31/12) : deux plafonds releves sur l'arbre de la
+# PR, avec la raison de la croissance.
+# - `tapis_joker.py` passe de 74 a 91 lignes (+17 : la MESURE paresseuse
+#   `tapis_joker.mesure`, qui ne lit la liste des fichiers suivis que si un
+#   perimetre porte un joker) ; le plafond passe de 80 a 95.
+# - `tapis_diff.py` passe de 200 a 204 lignes (+4 : la meme mesure, prise
+#   dans `decider` sur les perimetres de TOUS les marqueurs et sur
+#   l'attribution) ; le plafond passe de 200 a 205.
+# Rien a extraire : la mesure est la.frontiere entre le module pur
+# (`tapis_cumul`, qui ne doit mesurer que ce que l'appelant lui donne) et
+# l'organe qui lit le depot ; l'extraire de `tapis_diff` la disperserait
+# dans un module de plus pour gagner quatre lignes.
 # Releve mesure sur l'arbre de la PR.
 @pytest.mark.parametrize(("nom", "plafond"), [("gh_bulk.py", 260), ("tapis_rapide.py", 502),
                                               ("tapis_tri_service.py", 100),
@@ -1060,7 +1072,7 @@ def test_tapis_rapide_ne_lance_aucun_processus():
                                               ("tapis_composition.py", 60),
                                               ("tapis_position.py", 40),
                                               ("gh_lecture.py", 70),
-                                              ("tapis_diff.py", 200),
+                                              ("tapis_diff.py", 205),
                                               ("tapis_perimetre.py", 110),
                                               ("tapis_preuve.py", 110),
                                               ("tapis_public.py", 40),
@@ -1083,7 +1095,7 @@ def test_tapis_rapide_ne_lance_aucun_processus():
                                               ("tapis_blocs.py", 60),
                                               ("tapis_citations_merges.py", 60),
                                               ("tapis_lisibles.py", 100),
-                                              ("tapis_joker.py", 80)])
+                                              ("tapis_joker.py", 95)])
 
 def test_plafonds_de_lignes(nom, plafond):
     texte = (COORD / nom).read_text(encoding="utf-8")
