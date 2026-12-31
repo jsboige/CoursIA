@@ -46,7 +46,7 @@ sont pas comptés dans la colonne « PR 1 (racine) » : cette colonne ne compte 
 sous-série `Analyse` portait 50 carnets, dont 20 n'ont pas de ligne de table. La tranche
 #35433 (2026-12-30) a déplacé la sous-série vers
 `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/` sans compléter ces lignes ; la
-section 3 garde donc la mesure de la PR 1 pour les 30 carnets qu'elle décrit.
+section 3 garde la mesure de la PR 1 pour les 30 carnets qu'elle décrit et ajoute la traçabilité des vingt autres.
 
 Les commandes qui produisent chaque colonne sont en fin de document (section 8).
 
@@ -153,9 +153,36 @@ hors catalogue généré et hors `docs/`) ·
 | `Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python_en.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/` | Lean digère un résultat d'analyse ; sujet : Sogge local smoothing and Kakeya (openai/math, family 079) | `calibration_lean` | 6 | — |
 | `Analyse/ANALYSE-14-Euler-Navier-Stokes-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/` | l'écoulement devient simulable et vérifiable ; sujet : Euler et Navier–Stokes — reproduction pinée, chaînes de preuve classées, chronologie et… | `kls_lean` (dir.) | 6 | — |
 
-> Etat mesure au 2026-12-30 : la tranche Analyse est livree (#35433, 2026-12-30). Le dossier `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/` n'existe plus : ses 50 carnets ont ete renommes vers `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/` avec le lac `kls_lean` et `ruzsa.py`. La colonne Destination garde la repartition proposee par la PR 1 ; la tranche a range les 50 carnets sous ce seul dossier, qui en porte 51 avec `ANALYSE-19`, deja sur place. `ANALYSE-11`, classe « outil » dans la table, a suivi la sous-serie. La table garde la mesure de la PR 1 ; les vingt carnets sans ligne le restent.
+> Etat mesure au 2026-12-30 : la tranche Analyse est livree (#35433, 2026-12-30). Le dossier `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/` n'existe plus : ses 50 carnets ont ete renommes vers `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/` avec le lac `kls_lean` et `ruzsa.py`. La colonne Destination garde la repartition proposee par la PR 1 ; la tranche a range les 50 carnets sous ce seul dossier, qui en porte 51 avec `ANALYSE-19`, deja sur place. `ANALYSE-11`, classe « outil » dans la table, a suivi la sous-serie. La table garde la mesure de la PR 1 ; le complément ci-dessous identifie les vingt autres carnets déplacés.
 >
-> Les vingt carnets sans ligne, mesures sur `origin/main` avant la tranche : `ANALYSE-06` C# et Rust, `ANALYSE-09` Rust, `ANALYSE-10` et `ANALYSE-12` C#, `ANALYSE-14` Rust, `ANALYSE-14b` C# et Python, `ANALYSE-14c` Python, `ANALYSE-14d` C# et Python, `ANALYSE-15`, `ANALYSE-16`, `ANALYSE-17` et `ANALYSE-18` Python et Rust, `ANALYSE-20` Python.
+> Les vingt carnets absents de la table initiale sont identifiés ci-dessous par leur chemin et leur destination effectivement livrée. Les colonnes historiques de classification, de liens et de PRs ne sont pas reconstituées a posteriori.
+
+#### Complément de traçabilité : vingt carnets déplacés
+
+Les chemins suivants sont relatifs à `MyIA.AI.Notebooks/` : le préfixe source est `SymbolicAI/Lean/Analyse/` et le préfixe destination est `SciencesCalcul/Mathematiques/Analyse/`. La fusion #35433 (`086380f640c`) conserve chaque nom ci-dessous.
+
+| Nom sous les deux préfixes | Destination livrée |
+|---|---|
+| `ANALYSE-06-Sensibilite-2026-Lean-CSharp.ipynb` | Analyse |
+| `ANALYSE-06-Sensibilite-2026-Lean-Rust.ipynb` | Analyse |
+| `ANALYSE-09-Tuilage-Aperiodique-Rust.ipynb` | Analyse |
+| `ANALYSE-10-Reflexion-Thurston-CSharp.ipynb` | Analyse |
+| `ANALYSE-12-Comptage-Matching-Lean-CSharp.ipynb` | Analyse |
+| `ANALYSE-14-Euler-Navier-Stokes-Rust.ipynb` | Analyse |
+| `ANALYSE-14b-Lire-Ecoulement-CSharp.ipynb` | Analyse |
+| `ANALYSE-14b-Lire-Ecoulement-Python.ipynb` | Analyse |
+| `ANALYSE-14c-Certificats-Chaine-Euler-Python.ipynb` | Analyse |
+| `ANALYSE-14d-Chronologie-Navier-Stokes-CSharp.ipynb` | Analyse |
+| `ANALYSE-14d-Chronologie-Navier-Stokes-Python.ipynb` | Analyse |
+| `ANALYSE-15-Pisot-Substitution-Conjecture-Python.ipynb` | Analyse |
+| `ANALYSE-15-Pisot-Substitution-Conjecture-Rust.ipynb` | Analyse |
+| `ANALYSE-16-Krzyz-Coefficient-Conjecture-Python.ipynb` | Analyse |
+| `ANALYSE-16-Krzyz-Coefficient-Conjecture-Rust.ipynb` | Analyse |
+| `ANALYSE-17-Digestion-Preuve-Generee-IA-Sous-Espace-Invariant-Python.ipynb` | Analyse |
+| `ANALYSE-17-Digestion-Preuve-Generee-IA-Sous-Espace-Invariant-Rust.ipynb` | Analyse |
+| `ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-Python.ipynb` | Analyse |
+| `ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-Rust.ipynb` | Analyse |
+| `ANALYSE-20-Novikov-Conjecture-Python.ipynb` | Analyse |
 
 ### `Galois` — 2 carnets
 
