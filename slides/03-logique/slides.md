@@ -296,7 +296,7 @@ layout: default
 
 *Notebooks : [Tweety-02-Basic-Logics-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02-Basic-Logics-Python.ipynb) (propositionnelle et premier ordre) · [Tweety-03-Advanced-Logics-CSharp](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-CSharp.ipynb) (description, modale, QBF, conditionnelle) · [Lean-01-Setup-Lean-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-01-Setup-Lean-Python.ipynb) (ordre superieur).*
 
-*Autres familles : **polyvalentes** (plus de deux valeurs de vérité), **probabilistes** (degrés de croyance), **floue** (degrés de vérité), **temporelles** (le temps), **non-monotones** (conclusion révisable).*
+*Autres familles : **polyvalentes** (plus de deux valeurs de vérité), **probabilistes** (degrés de croyance), **floues** (degrés de vérité), **temporelles** (le temps), **non-monotones** (conclusion révisable).*
 
 ---
 layout: section
