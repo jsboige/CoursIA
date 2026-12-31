@@ -302,6 +302,7 @@ Suivi d'origine, par livrable : grille des trois régimes de lecture #7399 · ma
 | [ict/dissociations-matrix.md](ict/dissociations-matrix.md) | Matrice de dissociations 4-objets `(s, q, π, W)` |
 | [ict/d1-c4-rencontre-meta.md](ict/d1-c4-rencontre-meta.md) | Méta-cadrage : rencontre D1 ↔ C4 (le formel et l'opérationnel) |
 | [ict/dalrymple-2024-gs-ai-distillation.md](ict/dalrymple-2024-gs-ai-distillation.md) | Distillation CB2 — Dalrymple et al. 2024, "Towards Guaranteed Safe AI" |
+| [ict/ganado-2026-salvinorin-kor-distillation.md](ict/ganado-2026-salvinorin-kor-distillation.md) | Distillation (#35630) — Ganado et al. 2026, « Opioid Receptors in Psychedelia » : revue neuropharmacologique du salvinorin A (KOR direct) face aux psychédéliques classiques (5-HT2A), **aucune donnée MEG/EEG propre** et 0 occurrence des 11 méthodes de #20463 — comptes mesurés sur le PDF archivé, écarts de fréquence avec l'extraction HTML de l'issue explicités ; note de lecture **LIGHT** rattachée à #20463, sans carnet |
 | [ict/hoffman-interface-distillation-case12.md](ict/hoffman-interface-distillation-case12.md) | Case 12 — Hoffman interface theory : dissociation FBT émergente en toy 3-bit |
 | [ict/hoffman-interface-distillation-case13.md](ict/hoffman-interface-distillation-case13.md) | Case 13 — Hoffman interface theory : toy N=16 RÉFUTE la mise à l'échelle monotone de la dissociation FBT |
 | [ict/hoffman-interface-distillation-case14.md](ict/hoffman-interface-distillation-case14.md) | Case 14 — Hoffman interface theory : toy N=8, M=2, compression bit2 → NULL INSTRUMENTAL |
@@ -317,6 +318,7 @@ Grade distinct des synthèses ci-dessus : ces documents sont **grade T-pré-enre
 | Fichier | Rôle |
 |---------|------|
 | [ict/argumentation-type-attaque-pre-enregistrement.md](ict/argumentation-type-attaque-pre-enregistrement.md) | Terrain 2 de #35130 — à graphe de Dung égal, le jugement d'un lecteur suit-il le type d'attaque ASPIC+ ? Fiche proposée avant toute lecture, gel prévu le 07/01 |
+| [ict/meme-trace-autre-raison-pre-enregistrement.md](ict/meme-trace-autre-raison-pre-enregistrement.md) | Terrain 3 de #35130 — deux variantes d'un petit modèle jouent les mêmes coups : l'état interne annonce-t-il le suivant mieux que la partie ? Fiche proposée avant toute mesure, gel prévu le 07/01 |
 | [ict/cech-discriminator-pre-enregistrement.md](ict/cech-discriminator-pre-enregistrement.md) | Discriminant nerf / H¹ pour ICT-15d — protocole verrouillé, suite de la micro-réserve Hermes sur #12248 |
 | [ict/command-following-observers-pre-enregistrement.md](ict/command-following-observers-pre-enregistrement.md) | Observateurs du suivi de commande *covert* — protocole scellé avant écriture du jouet |
 | [ict/threshold-alignment-pre-enregistrement.md](ict/threshold-alignment-pre-enregistrement.md) | Dissociation biais d'alignement / dérive précoce (Schurger 2012) — scellage v1, re-verrouillage v2 après pilote sur graine disjointe |
@@ -545,6 +547,7 @@ Documents qui positionnent le dépôt face à un texte externe (déclarations, m
 |---------|-------------|
 | [cadrage/README.md](cadrage/README.md) | Index agrégateur (tableau par communauté, veilles, règles d'agrégation) — l'entrée canonique de la famille |
 | [cadrage/singapore-consensus-self-audit.md](cadrage/singapore-consensus-self-audit.md) | Audit du cluster selon les 10 principes agentic du Singapore Consensus (R11 companion, P1-P10, #16757) |
+| [cadrage/cout-visible-production-jetons.md](cadrage/cout-visible-production-jetons.md) | Page de mesure (hors agrégation par communauté : ce n'est pas un document de position) — ce que le dépôt a produit et consommé depuis 2025, chaque chiffre avec la commande qui le recalcule, son niveau (vérifié / rapporté / non mesuré) et la période couverte ; les dépenses y sont dites « relevé en cours, publié après validation » ; relevés agrégés dans `cadrage/donnees-cout-visible/`. Issue #34979 |
 
 Migration par tranches close (#17525) : Grothendieck lens et Leiden position (tranche 2, #19022), puis Magnifica Humanitas dialogue (tranche 3, #19283) vivent désormais tous dans `docs/cadrage/` — l'index agrégateur est l'entrée canonique de la famille.
 

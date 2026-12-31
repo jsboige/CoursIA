@@ -1,0 +1,11 @@
+date: '2026-12-30'
+by: myia-po-2028:CoursIA-2
+python_sha: 4c81caca1c9863296bbcd9d48fce001d877ede89
+csharp_sha: cfe8fa1610b18e578bbcdf880323b70f1e9c2af4
+content_python_sha: dcb8b3f1341d602985484b57c225ff8a2ff4b726367b1f29bf0fd9dd8028e443
+content_csharp_sha: 4098ffcadab2009e5161e11c267c3a62d9fcc6174c02bde052f4592dc9798e6d
+rust_sha: 8cbc87f6afc2eb3c48832be0a5cbbdf92e1df9f3
+content_rust_sha: 131b15d3184061d75d693d5725a9ec84e4750f7b22178eab633f44dc88ecbb7b
+reason: lien nav C# vers Search-03b repointé vers InformedSearch/ (markdown seul,
+  code et sorties inchanges)
+audit_kind: manual
