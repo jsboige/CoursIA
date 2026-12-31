@@ -34,16 +34,17 @@ l'heuristique pour explorer moins de nœuds que BFS.
 
 ## Approche : ce qui est prouvé, et à quel niveau
 
-Le lac ne modélise **pas** l'algorithme de A* (ni sélection dans une file de priorité,
-ni ensemble fermé, ni condition d'arrêt ; ni distinction entre recherche arborescente et
-recherche dans le graphe, avec ou sans réouverture). Trois niveaux d'énoncés s'y lisent,
-à ne pas confondre ([#34880](https://github.com/jsboige/CoursIA/issues/34880)) :
+Le lac comprend un modèle **relationnel partiel** de recherche : sélection minimale en
+`g + h`, frontière, ensemble fermé et arrêt. Il distingue les politiques arborescente,
+sans réouverture et avec réouverture, sans implémenter une file exécutable. La politique
+avec réouverture ne compare pas encore les meilleurs coûts connus. Trois niveaux
+d'énoncés sont à distinguer ([#34880](https://github.com/jsboige/CoursIA/issues/34880)) :
 
 | Niveau | Énoncé | Où |
 |---|---|---|
 | 1. Lemme de chemin | sous heuristique admissible, `h(nœud) ≤ pathCost(suffixe)` : l'heuristique en un sommet d'un chemin valide ne dépasse pas le coût du suffixe restant | `admissible_le_suffix_cost` (`Astar/Optimality.lean`) ; sous consistance seule, `consistent_implies_path_bound` |
 | 2. Borne en `g + h` | sur un chemin valide `pre ++ x :: suf`, `pathCost(pre) + h(x) ≤ pathCost(pre ++ x :: suf)` : `g` est le coût du **préfixe déjà parcouru** | `admissible_prefix_bound` (`Astar/Optimality.lean`, via `hStar`) ; `consistent_prefix_bound` (`Astar/Consistency.lean`, sans `hStar`) |
-| 3. Optimalité opérationnelle | « A* renvoie un chemin de coût optimal » | **non démontrée** : exige la sélection dans la file de priorité, la gestion des sommets fermés, la condition d'arrêt et la variante de recherche considérée |
+| 3. Optimalité opérationnelle | « A* renvoie un chemin de coût optimal » | **non démontrée** : le modèle partiel prouve la validité et le coût exact d'un chemin renvoyé, pas son optimalité ni l'existence d'une exécution qui termine |
 
 Le niveau 2 ne se déduit pas du niveau 1 seul : il ajoute le coût du préfixe parcouru.
 Le coût optimal est lui-même **construit** (`optimalCost`, `Astar/OptimalCost.lean`) :
@@ -76,6 +77,7 @@ opérationnelle : ils portent sur les chemins et le coût optimal.
 - [`Astar/OptimalCost.lean`](Astar/OptimalCost.lean) — `Reaches`, `optimalCost`, suppression des boucles, `exists_optimal_pathFrom` (atteinte), `optimal_suffix_le`.
 - [`Astar/Consistency.lean`](Astar/Consistency.lean) — `consistent_implies_path_bound` (consistance ⟹ admissibilité, téléscopage), `consistent_prefix_bound`, `consistent_implies_f_monotone`, `consistent_le_optimalCost`.
 - [`Astar/Examples.lean`](Astar/Examples.lean) — témoins contrôlés sur `u --0--> v --2--> w` : arc absent rejeté, arc de poids nul accepté, chaîne valide, but inatteignable, consistance restreinte aux arcs existants.
+- [`Astar/SearchState.lean`](Astar/SearchState.lean) — transitions relationnelles, invariants de validité sur les exécutions finies et témoins de sélection ; optimalité et terminaison restent ouvertes.
 - Fichiers jumeaux anglais `_en.lean` pour chaque module (convention #4980, même corps hors docstrings).
 - [`Szpiro.lean`](Szpiro.lean) / [`Szpiro_en.lean`](Szpiro_en.lean) — ancrage Mathlib des bornes de Pasten 2026 (#16549, voir section dédiée).
 
@@ -101,8 +103,8 @@ pas via `le_trans`. Le fait clé : un suffixe d'un chemin valide allant au but v
 but (`suffix_pathFrom`).
 
 *Mécanisme de la borne en `f` — pourquoi l'admissibilité garantit l'optimalité de A\** :
-les deux derniers nœuds sont **hors lac** (non formalisés) ; ils situent l'énoncé dans
-l'argument d'optimalité, ils ne sont pas prouvés ici.*
+la sélection minimale est modélisée par une relation ; l'optimalité du résultat reste
+**non démontrée**. Ce schéma situe l'énoncé dans l'argument d'optimalité.*
 
 ```mermaid
 flowchart TD
@@ -110,7 +112,7 @@ flowchart TD
     PATH["Chemin start → goal<br/>PathFrom (G := G) start goal p · coût pathCost p"]
     HADM["Heuristique admissible<br/>Admissible h hStar : ∀ n, h n ≤ hStar n"]
     BOUND["Lemme de chemin en chaque nœud<br/>h(p.get i) ≤ pathCost(p.drop i)<br/><i>admissible_le_suffix_cost (phase 1)</i>"]
-    STAR["A* déploie le nœud de f = g + h minimal<br/><i>hors lac : non formalisé</i>"]
+    STAR["Sélection minimale en f = g + h<br/><i>relation partielle : SearchState</i>"]
     OPT["Chemin optimal renvoyé<br/><i>hors lac : non formalisé</i>"]
 
     WG --> PATH
@@ -155,8 +157,8 @@ consistance à l'arc `(hd, w)` donne `h hd ≤ cost(hd, w) + h w`, et
 valides, et un chemin valide l'atteint quand `V` est fini (`exists_optimal_pathFrom`) ;
 `isTrueRemainingCost_iff` relie les deux notions. Une heuristique consistante nulle au but
 minore ce coût optimal (`consistent_le_optimalCost`). Ce que le lake ne démontre toujours
-pas est l'optimalité opérationnelle de l'algorithme (file de priorité, sommets fermés,
-arrêt) : voir la section « Approche ».
+pas est l'optimalité opérationnelle de l'algorithme : le modèle relationnel de sélection,
+sommets fermés et arrêt reste partiel ; voir la section « Approche ».
 
 ## Consistance ⟹ `f = g + h` monotone (pas de ré-expansion) — phase 3
 
@@ -170,11 +172,11 @@ theorem consistent_implies_f_monotone (h : V → NNReal)
 
 Sous une heuristique **consistante**, la fonction d'évaluation `f = g + h` (coût déjà
 parcouru `g` + heuristique `h`) est **croissante** le long des **arcs existants** : si `g`
-progresse du poids de l'arc (`g n' = g n + cost n n'`, `HasArc n n'`), alors `f` n'augmente
+progresse du poids de l'arc (`g n' = g n + cost n n'`, `HasArc n n'`), alors `f` ne diminue
 pas (`f n ≤ f n'`). C'est la forme locale, par arc, du téléscopage ci-dessus ; elle fonde
 l'absence de ré-expansion des sommets fermés dans les présentations usuelles de A*, sans
-la démontrer : la non-ré-expansion suppose une file de priorité et un ensemble fermé que
-le lac ne modélise pas.
+la démontrer : le modèle relationnel de frontière et d'ensemble fermé ne prouve pas encore
+la propriété d'optimalité qui justifie cette politique.
 
 **Preuve** (0 `sorry`, axiomes `[propext, Classical.choice, Quot.sound]`) :
 `g n' + h n' = g n + cost n n' + h n' ≥ g n + h n` par consistance
@@ -183,13 +185,12 @@ le lac ne modélise pas.
 **Abstraction.** `g` est laissé paramètre (non calculé) : le résultat vaut pour toute
 fonction de coût déjà parcouru satisfaisant la relation d'avancement par arc,
 indépendamment du chemin spécifique. La formalisation de la **« non-ré-expansion »
-elle-même** (modélisation de la file de priorité, open/closed sets, terminaison) est la
-**phase 4** (cf #4048) — on prouve ici le **lemme mathématique central** qui en est la
-cause exacte, pas l'algorithme complet.
+elle-même** reste à démontrer (cf #4048), malgré le modèle relationnel partiel des
+frontières et ensembles fermés — on prouve ici un lemme mathématique, pas l'algorithme complet.
 
 *Synthèse — hiérarchie des propriétés d'heuristique : la consistance (forte, locale par
 arc) donne l'admissibilité par téléscopage et la monotonie de `f` le long des arcs ;
-les deux derniers nœuds sont hors lac (non formalisés) :*
+la non-ré-expansion opérationnelle n'est pas démontrée :*
 
 ```mermaid
 flowchart TD
@@ -280,8 +281,9 @@ Ce livrable couvre les phases 1-3 (#4048) :
 
 Phases suivantes (suivi #4048, #34880) :
 
-- [ ] Modélisation de la file de priorité, des sommets fermés et de la condition d'arrêt ; preuve « A* renvoie le chemin optimal » bout-en-bout (hors lac aujourd'hui)
-- [ ] Distinction recherche arborescente / recherche dans le graphe, avec ou sans réouverture
+- [x] Modèle relationnel partiel de sélection, frontière, sommets fermés et arrêt ; validité des chemins renvoyés sur les exécutions finies (`Astar/SearchState.lean`).
+- [ ] File exécutable, terminaison, complétude et preuve « A* renvoie un chemin optimal ».
+- [ ] Compléter la politique avec réouverture : génération des successeurs et comparaison des meilleurs coûts connus.
 
 ## Références
 
