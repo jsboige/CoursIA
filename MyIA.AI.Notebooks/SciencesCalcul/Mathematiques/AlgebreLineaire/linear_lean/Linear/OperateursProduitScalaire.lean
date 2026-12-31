@@ -707,6 +707,69 @@ theorem normal_of_orthonormalBasis_eigenvectors {n : ℕ}
 
 end OperateursNormaux
 
+section PolynomeMinimal
+
+variable {𝕜 : Type*} [RCLike 𝕜] {V : Type*} [NormedAddCommGroup V]
+  [InnerProductSpace 𝕜 V] [FiniteDimensional 𝕜 V]
+
+omit [FiniteDimensional 𝕜 V] in
+/-- Évaluation d'un produit de facteurs linéaires sur un vecteur propre :
+`p(T) (b j) = ∏_{a ∈ s} ((μ j : 𝕜) - a) • b j`, par récurrence sur `s`. -/
+theorem aeval_prod_X_sub_C_apply {n : ℕ} (b : OrthonormalBasis (Fin n) 𝕜 V)
+    (μ : Fin n → ℝ) (T : V →ₗ[𝕜] V) (hT : ∀ i, T (b i) = (μ i : 𝕜) • b i)
+    (s : Finset 𝕜) (j : Fin n) :
+    Polynomial.aeval (T : Module.End 𝕜 V)
+        (∏ a ∈ s, (Polynomial.X - Polynomial.C a)) (b j)
+      = (∏ a ∈ s, ((μ j : 𝕜) - a)) • b j := by
+  induction s using Finset.induction with
+  | empty => simp
+  | insert a _ ha ih =>
+    have hfac : Polynomial.aeval (T : Module.End 𝕜 V) (Polynomial.X - Polynomial.C a)
+        = T - a • (1 : Module.End 𝕜 V) := by
+      rw [map_sub, Polynomial.aeval_X, Polynomial.aeval_C,
+        Algebra.algebraMap_eq_smul_one]
+    rw [Finset.prod_insert ha, map_mul, hfac, Module.End.mul_apply, ih]
+    simp only [map_smul, LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply,
+      smul_smul, hT j, smul_sub, smul_smul]
+    rw [Finset.prod_insert ha]
+    module
+
+/-- **Axler 7.27** — le polynôme minimal d'un opérateur auto-adjoint est
+sans facteur carré et se scinde en facteurs linéaires distincts : il
+divise le produit des `X - (μ i : 𝕜)` sur les valeurs propres distinctes,
+qui s'annule sur chaque vecteur de la base orthonormée propre. -/
+theorem minpoly_auto_adjoint (T : V →ₗ[𝕜] V) (hT : auto_adjoint T) :
+    Squarefree (minpoly 𝕜 T) ∧ (minpoly 𝕜 T).Splits := by
+  obtain ⟨b, μ, hμ⟩ := auto_adjoint_orthonormalBasis_eigenvectors T hT
+  set S : Finset 𝕜 := Finset.univ.image (fun i => (μ i : 𝕜)) with hSdef
+  set p : Polynomial 𝕜 := ∏ a ∈ S, (Polynomial.X - Polynomial.C a) with hpdef
+  have hp_ne : p ≠ 0 :=
+    Finset.prod_ne_zero_iff.mpr (fun a _ => Polynomial.X_sub_C_ne_zero a)
+  have hp_aeval : Polynomial.aeval (T : Module.End 𝕜 V) p = 0 := by
+    apply b.toBasis.ext
+    intro j
+    show Polynomial.aeval (T : Module.End 𝕜 V) p (b j) = (0 : Module.End 𝕜 V) (b j)
+    rw [LinearMap.zero_apply, aeval_prod_X_sub_C_apply b μ T hμ S j,
+      Finset.prod_eq_zero
+        (Finset.mem_image.mpr ⟨j, Finset.mem_univ j, rfl⟩) (sub_self _),
+      zero_smul]
+  have hdvd : minpoly 𝕜 T ∣ p := minpoly.dvd 𝕜 T hp_aeval
+  have hp_sq : Squarefree p := by
+    apply Finset.squarefree_prod_of_pairwise_isCoprime
+    · intro a _ b _ hab
+      exact (Polynomial.isCoprime_X_sub_C_of_isUnit_sub
+        (isUnit_iff_ne_zero.mpr (sub_ne_zero.mpr hab))).isRelPrime
+    · intro a _
+      exact (Polynomial.irreducible_X_sub_C a).squarefree
+  have hp_splits : p.Splits := by
+    rw [Polynomial.splits_prod_iff (fun a _ => Polynomial.X_sub_C_ne_zero a)]
+    intro a _
+    exact Polynomial.Splits.X_sub_C a
+  exact ⟨Squarefree.squarefree_of_dvd hdvd hp_sq,
+    Polynomial.Splits.of_dvd hp_splits hp_ne hdvd⟩
+
+end PolynomeMinimal
+
 end
 
 end Linear
