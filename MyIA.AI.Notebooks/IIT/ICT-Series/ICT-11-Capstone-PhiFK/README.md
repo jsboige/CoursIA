@@ -65,6 +65,7 @@ Cette sous-série n'en contient pas. Elle est elle-même une **sous-série** de 
 - **La compression en code en deux parties** — le scalaire K, seul : [ICT-12 — MDL](../ICT-12-MDLTwoPartCode-Python.ipynb).
 - **La matrice des dissociations** — la factorisation qui nomme les grandeurs manipulées ici : [`docs/ict/dissociations-matrix.md`](../../../../docs/ict/dissociations-matrix.md).
 - **La jambe formelle de la borne de Huang** — le lake [`sensitivity_lean`](../../../SymbolicAI/Lean/sensitivity_lean/) (Lean 4).
+- **L'annexe sur la contextualité du zoo de proxys** — [ICT-Annexe-ProxyContextuality-Python](ICT-Annexe-ProxyContextuality-Python.ipynb) · [C#](ICT-Annexe-ProxyContextuality-CSharp.ipynb) · [Rust](ICT-Annexe-ProxyContextuality-Rust.ipynb) : annexe spéculative de la série ICT, non numérotée — le transfert de la contextualité de Kochen–Specker vers un problème de satisfaction de contraintes, dont le résultat est **négatif** (issue [#7290](https://github.com/jsboige/CoursIA/issues/7290)).
 - **Le cadre du pont courbure-récupérabilité** — l'Epic [#9531](https://github.com/jsboige/CoursIA/issues/9531), et le protocole des ponts [#8077](https://github.com/jsboige/CoursIA/issues/8077).
 - **Le retour vers la série** — [ICT-0 — Cadrage](../ICT-0-Framing.md).
 

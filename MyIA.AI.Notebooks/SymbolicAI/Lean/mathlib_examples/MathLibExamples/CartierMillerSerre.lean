@@ -1,7 +1,10 @@
 import Mathlib.Algebra.Polynomial.Eval.Degree
+import Mathlib.Algebra.Polynomial.Expand
+import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 import Mathlib.Tactic
+import MathLibExamples.CartierMillerCoefficients
 import MathLibExamples.CartierMillerOperator
 import MathLibExamples.CartierMillerTrace
 
@@ -24,7 +27,28 @@ a deux temps, et le premier ne compte aucun point :
 Le scalaire associé à `dx/y` est ici représenté par un coefficient polynomial ;
 le module ne construit ni les différentielles de la courbe ni l'action géométrique
 sur celles-ci. Il ne prouve pas la formule générale de Serre, le cas exceptionnel
-`τ = χ` ni l'identité explicite du manuscrit de la campagne #19452.
+`τ = χ` ni l'identité explicite du manuscrit sur une courbe générale.
+
+La couche ajoute deux résultats sur le coefficient binomial central, qui portent
+la congruence que le manuscrit appelle (37) :
+
+3. **Le coefficient central** — le terme de degré `4n` de `(X³ + X)^(2n)` est
+   `C(2n,n)` (`coeff_pow_e1728`) : l'identité est algébrique, sans compte de points.
+4. **La congruence** — pour tout premier `p = 4n + 1`, le coefficient binomial
+   central `C(2n,n)` est congru à la trace de Frobenius modulo `p`
+   (`gauss_e1728`), et le terme `a_n` de la suite binomiale satisfait
+   `a_n · 8ⁿ = a_p` (`binomialSeq_mul_pow_eq_trace`). Le critère
+   (`binomialSeq_eq_trace_iff`) dit quand `a_n` et `a_p` coïncident : exactement
+   quand `8ⁿ = 1` modulo `p`, ou quand la trace est nulle.
+
+La congruence (37) du manuscrit s'écrit avec la coordonnée `2u` de la théorie de
+la multiplication complexe (`p = u² + q²`, `a_p = 2u`). Ce module établit sa forme
+en trace : `C(2n,n) ≡ a_p` et `a_n · 8ⁿ ≡ a_p`, pour tout premier `p = 4n + 1`,
+sans multiplication complexe. Le passage de `a_p` à `2u`, la non-nullité de la
+trace pour `p ≡ 1 (mod 4)` et la description des premiers où `8ⁿ = 1` restent
+hors de la couche. La phrase de prose du manuscrit — la trace est l'entier pair
+de l'intervalle de Hasse de résidu `a_n` — n'est donc exacte que sur les premiers
+où `8ⁿ = 1` modulo `p`.
 -/
 
 open Polynomial Finset
@@ -131,6 +155,97 @@ theorem scalaireCartierE1728_eq_cartier (p : ℕ) [NeZero p] (hp : 0 < p) :
         (X ^ 2 * (X ^ 3 + X : (ZMod p)[X]) ^ ((p - 1) / 2))).coeff 1 := by
   rw [CartierMillerOperator.coeff_cartier, scalaireCartierE1728]
   rw [show p * 1 + 1 = p - 1 + 2 by omega, coeff_X_pow_mul]
+
+/-! ### Le coefficient binomial central et sa congruence avec la trace -/
+
+/-- **Le coefficient binomial central.** Dans tout semi-anneau commutatif, le
+terme de degré `4n` de `(X³ + X)^(2n)` est `C(2n,n)`. L'identité est algébrique :
+`(X³ + X)^(2n) = X^(2n) · (X² + 1)^(2n)`, et le terme cherché est celui de degré
+`2n` dans le second facteur. Aucun point n'est compté. -/
+theorem coeff_pow_e1728 (R : Type*) [CommSemiring R] (n : ℕ) :
+    ((X ^ 3 + X : R[X]) ^ (2 * n)).coeff (4 * n) = ((2 * n).choose n : R) := by
+  have h : (X ^ 3 + X : R[X]) ^ (2 * n)
+      = X ^ (2 * n) * expand R 2 ((X + 1) ^ (2 * n)) := by
+    rw [map_pow, map_add, expand_X, map_one, ← mul_pow]
+    congr 1
+    ring
+  rw [h, show 4 * n = n * 2 + 2 * n by omega, coeff_X_pow_mul,
+    coeff_expand_mul (by norm_num), coeff_X_add_one_pow]
+
+/-- **La congruence du coefficient central avec la trace.** Pour tout premier
+`p = 4n + 1`, le coefficient binomial central `C(2n,n)` est congru à la trace de
+Frobenius modulo `p` : le terme de degré `p - 1` de `(X³ + X)^((p - 1) / 2)` est
+`C(2n,n)` (`coeff_pow_e1728`), et ce terme est la trace réduite modulo `p` par la
+formule de Serre. C'est la forme en trace de la congruence (37) du manuscrit. -/
+theorem gauss_e1728 (p : ℕ) [NeZero p] [Fact p.Prime] (n : ℕ) (hp : p = 4 * n + 1) :
+    ((2 * n).choose n : ZMod p) = (CartierMillerTrace.traceE1728 p : ZMod p) := by
+  have hp2 : p ≠ 2 := by
+    rw [hp]
+    omega
+  have h : scalaireCartierE1728 p = ((2 * n).choose n : ZMod p) := by
+    rw [scalaireCartierE1728, show (p - 1) / 2 = 2 * n by omega,
+      show p - 1 = 4 * n by omega, coeff_pow_e1728]
+  rw [← h, serre_e1728 p hp2]
+
+/-- **Le terme de la suite multiplié par `8ⁿ`.** Pour tout premier `p = 4n + 1`,
+le terme `a_n = C(2n,n) · 8⁻ⁿ` de la suite binomiale satisfait `a_n · 8ⁿ = a_p`
+dans `ZMod p`. C'est la forme que porte l'énoncé du manuscrit : la congruence
+lie `a_n` à la trace **à `8ⁿ` près**, pas directement. -/
+theorem binomialSeq_mul_pow_eq_trace (p : ℕ) [NeZero p] [Fact p.Prime] (n : ℕ)
+    (hp : p = 4 * n + 1) :
+    CartierMillerCoefficients.binomialSeq (F := ZMod p) n * 8 ^ n
+      = (CartierMillerTrace.traceE1728 p : ZMod p) := by
+  have hp2 : p ≠ 2 := by
+    rw [hp]
+    omega
+  have h8 : (8 : ZMod p) ≠ 0 :=
+    CartierMillerCoefficients.eight_ne_zero_zmod p (Fact.out) hp2
+  rw [CartierMillerCoefficients.binomialSeq, mul_assoc, ← mul_pow, inv_mul_cancel₀ h8,
+    one_pow, mul_one, gauss_e1728 p n hp]
+
+/-- **Le critère.** Pour tout premier `p = 4n + 1`, le terme `a_n` de la suite
+binomiale est égal à la trace de Frobenius dans `ZMod p` si et seulement si
+`8ⁿ = 1` modulo `p` ou si la trace est nulle. L'identification `a_n = a_p` n'est
+donc pas une question ouverte : elle est fausse dès que `8ⁿ ≠ 1` et `a_p ≠ 0`,
+et c'est le cas à `p = 97`. Trancher la disjonction demande plus : que la trace
+ne s'annule pas pour `p ≡ 1 (mod 4)` relève de la théorie de la multiplication
+complexe, hors de la couche, et la description des premiers où `8ⁿ = 1` n'y
+figure pas davantage. -/
+theorem binomialSeq_eq_trace_iff (p : ℕ) [NeZero p] [Fact p.Prime] (n : ℕ)
+    (hp : p = 4 * n + 1) :
+    CartierMillerCoefficients.binomialSeq (F := ZMod p) n
+        = (CartierMillerTrace.traceE1728 p : ZMod p)
+      ↔ (8 ^ n : ZMod p) = 1 ∨ (CartierMillerTrace.traceE1728 p : ZMod p) = 0 := by
+  have hp2 : p ≠ 2 := by
+    rw [hp]
+    omega
+  have h8 : (8 : ZMod p) ≠ 0 :=
+    CartierMillerCoefficients.eight_ne_zero_zmod p (Fact.out) hp2
+  have h := binomialSeq_mul_pow_eq_trace p n hp
+  constructor
+  · intro heq
+    have hzero : CartierMillerCoefficients.binomialSeq (F := ZMod p) n
+        * ((8 ^ n : ZMod p) - 1) = 0 := by
+      have h' : CartierMillerCoefficients.binomialSeq (F := ZMod p) n * (8 ^ n : ZMod p)
+          = CartierMillerCoefficients.binomialSeq (F := ZMod p) n := by
+        rw [h, heq]
+      rw [mul_sub, mul_one, h', sub_self]
+    rcases mul_eq_zero.mp hzero with hzero' | hunit
+    · right
+      rw [← heq]
+      exact hzero'
+    · left
+      exact sub_eq_zero.mp hunit
+  · rintro (hunit | htrace)
+    · have h' := h
+      rw [hunit, mul_one] at h'
+      exact h'
+    · have h' : CartierMillerCoefficients.binomialSeq (F := ZMod p) n
+        * (8 ^ n : ZMod p) = 0 := by
+        rw [h, htrace]
+      rcases mul_eq_zero.mp h' with hzero' | hunit
+      · rw [hzero', htrace]
+      · exact (pow_ne_zero n h8 hunit).elim
 
 /-! ### L'exemple `p = 97` -/
 

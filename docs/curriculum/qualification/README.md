@@ -1,6 +1,6 @@
 # Qualification des carnets — difficulté et dimension recherche
 
-> REFERENCE — vivante — dernière révision 2026-12-29
+> REFERENCE — vivante — dernière révision 2026-12-31
 
 Ce répertoire qualifie chaque carnet du corpus sur **deux axes distincts** :
 
@@ -27,7 +27,7 @@ veut empêcher.
 | [echelle-difficulte.md](echelle-difficulte.md) | l'échelle `D1..D4`, ses trois critères, la règle de dérivation |
 | [dimension-recherche.md](dimension-recherche.md) | l'axe `R0..R3` et sa justification par carnet |
 | [manifest.json](manifest.json) | **la donnée** : une entrée par carnet, avec la justification et les mesures |
-| [pilot-nlp.md](pilot-nlp.md) | la série pilote (`NLP`, 11 carnets) qualifiée et lue |
+| [pilot-nlp.md](pilot-nlp.md) | la série pilote (`NLP`, 25 carnets au manifeste ; 23 lus dans la page) qualifiée et lue |
 | [pilot-iit.md](pilot-iit.md) | le second pilote (`IIT`, 16 carnets) qualifié et lu |
 
 ## L'organe
@@ -45,10 +45,21 @@ python scripts/notebook_tools/curriculum/curriculum_qualification.py --fields --
 
 `--check` **échoue** (exit 1) sur un carnet absent du manifeste, une valeur hors
 énumération, une justification absente, un niveau qui ne se dérive pas de la
-règle, ou une **dérive** — des mesures enregistrées qui ne correspondent plus à
-l'arbre, parce que le carnet a changé depuis sa qualification.
+règle, ou une **dérive des exercices ou des cellules de code** — les mesures
+enregistrées ne correspondent plus à l'arbre sur ce que le carnet *demande* à
+l'étudiant : il faut le requalifier.
 
-Il **signale sans échouer** une densité pédagogique sous le plancher de 1200
+Il **signale sans échouer** une **dérive limitée à la prose** (`prose_chars`,
+`densite`, `cellules_md`) : une phrase corrigée ailleurs, un découpage de cellule
+markdown ou une note de densité ne changent pas ce que le carnet demande, donc
+ne remettent pas en cause la qualification ; l'avertissement renvoie à
+`--refresh`. Sans cette distinction, une simple phrase corrigée dans un carnet
+qualifié bloquait un lot de fusion —
+[#36018](https://github.com/jsboige/CoursIA/issues/36018),
+[#36055](https://github.com/jsboige/CoursIA/issues/36055),
+[#35769](https://github.com/jsboige/CoursIA/issues/35769).
+
+Il signale de même une densité pédagogique sous le plancher de 1200
 ([#13410](https://github.com/jsboige/CoursIA/issues/13410)) : c'est un défaut
 d'enrichissement à corriger, pas une raison de requalifier. Un carnet sous-dense
 n'est pas pour autant un carnet difficile.
@@ -72,6 +83,33 @@ fraîcheur — pas le jugement.
    (seul le bloc `mesures` est réécrit — les valeurs déclarées ne le sont
    jamais) ;
 5. relancer `--check`.
+
+## Séries à sélection — le carnet Explicitement désigné
+
+Une série peut déclarer une **sélection** : la liste explicite des carnets
+qu'elle qualifie (chemins relatifs au dépôt). La série est alors en **mode
+sélection** : l'organe exige une **bijection** entre la `selection` et les
+fiches de la série.
+
+En mode sélection, le reste du dossier **n'est pas qualifié** : l'organe ne
+demande rien de lui et ne prétend pas le couvrir. Une série **sans** la clé
+`selection` reste en **mode dossier** : tous les carnets du dossier doivent
+y figurer.
+
+`--check` échoue (exit 1) sur :
+
+- une `selection` mal formée (liste vide, ce n'est pas une liste, une entrée
+  qui n'est pas un chemin relatif) ;
+- une entrée dupliquée dans la `selection`, ou une fiche en double ;
+- un chemin de la `selection` qui sort du dossier de la série ;
+- un chemin de la `selection` absent de l'arbre ;
+- un chemin de la `selection` sans fiche, ou une fiche absente de la
+  `selection`.
+
+Le mode sélection est ce qui permet de qualifier un **parcours** — une
+partie d'une série — sans prétendre avoir qualifié la série entière. Il ne
+dit rien du reste du dossier : un carnet non sélectionné n'a **ni** niveau
+**ni** axe recherche, et l'organe ne le réclame pas.
 
 ## Séquencement dans l'EPIC #24993
 

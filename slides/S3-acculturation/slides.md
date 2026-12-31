@@ -816,7 +816,7 @@ layout: default
 
 **Heuristiques du solveur**
 
-- **MRV** : la ville la plus contrainte d'abord (Paris 1, Clermont-Ferrand 2, Lyon 3…)
+- **MRV** : la ville la plus contrainte d'abord (Paris 1, Clermont-Ferrand 2, Lyon 3…) ; à domaine égal, départage par le **degré** — la ville la plus connectée d'abord
 - **LCV** : la couleur qui prune le moins les voisines
 - **AC3 / forward checking** : 22 filtrages de domaines — **0 backtrack**
 

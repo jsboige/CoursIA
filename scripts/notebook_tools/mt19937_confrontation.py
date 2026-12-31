@@ -347,6 +347,9 @@ def ops_de(copie: Copie, repo: Path) -> list[Op]:
         return [op_randbelow("RandBelow(n)"), op_choice("PyChoice(R(n))")]
     if n == "GT16e":
         return [op_randbelow("g.Suivant(n)")]
+    if n == "ICT12b":
+        return [op_uniformes("g.Random()"), op_randbelow("g.RandBelow(n)"),
+                op_choice("g.Choice(R(n))")]
     if n == "ICTProxy":
         return [op_randbelow("g.RandBelow(n)")]
     if n == "ICT35":
