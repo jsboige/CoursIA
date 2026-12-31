@@ -15,9 +15,10 @@ already public in the repository, so there is nothing to triage. The
 workflow runs it only in scoped mode, after the render step; full renders
 rebuild ``_site`` from scratch and need no sync.
 
-Deletions and renames never reach this organ: ``force_full_for_rows`` in
-``quarto_incremental_render.py`` forces a full render for them, so a
-stale cached resource is never retained.
+Deletions and the old side of a rename are handled upstream:
+``plan_removals`` in ``quarto_incremental_render.py`` lists the old path,
+and the workflow deletes it from ``_site`` before rendering. The new side
+of a rename reaches this organ as an addition (see ``delta_rows``).
 """
 from __future__ import annotations
 
