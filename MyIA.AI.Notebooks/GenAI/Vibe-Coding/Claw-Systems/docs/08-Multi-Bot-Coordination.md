@@ -56,7 +56,7 @@ Un message de coordination suit une convention de tags en en-tête :
 **Expéditeur :** <machine> (<workspace>)
 **Pour :** <machine-cible> (si adressé)
 
-<corps concis — quelques lignes max>
+<corps concis — 3 à 10 lignes max>
 ```
 
 Les tags courants :

@@ -20,12 +20,12 @@ Algorithmes de recherche classique, satisfaction de contraintes (CSP), résoluti
 
 | Métrique | Valeur |
 |----------|--------|
-| Notebooks | 318 |
+| Notebooks | 327 |
 | PRODUCTION | 0 |
-| BETA | 318 |
+| BETA | 327 |
 | ALPHA | 0 |
 
-## Search/Part1-Foundations (84 notebooks)
+## Search/Part1-Foundations (86 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
@@ -68,51 +68,53 @@ Algorithmes de recherche classique, satisfaction de contraintes (CSP), résoluti
 | 37 | [Search-05c : bibliothèques évolutives — DEAP et PyGAD](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05c-Bibliotheques-Evolutives-Python.ipynb) | BETA | Oui |
 | 38 | [Search-05d : TSP et solveurs exacts — l'algorithme…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05d-TSP-Solveurs-Exacts-CSharp.ipynb) | BETA | Oui |
 | 39 | [Search-05d : TSP et solveurs exacts — l'algorithme…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05d-TSP-Solveurs-Exacts-Python.ipynb) | BETA | Oui |
-| 40 | [Search-05e : Pont finance et bras LLM en C#](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb) | BETA | Non |
-| 41 | [Search-05e : Pont finance et bras LLM — évolution…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Python.ipynb) | BETA | Non |
-| 42 | [Search-06 — Recherche adversariale (jeux à somme nulle)…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch-CSharp.ipynb) | BETA | Oui |
-| 43 | [Search-06-AdversarialSearch-Python : Recherche…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch-Python.ipynb) | BETA | Oui |
-| 44 | [Search-06-AdversarialSearch-Rust : Recherche…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch-Rust.ipynb) | BETA | Oui |
-| 45 | [Search-07-MCTS-And-Beyond (C#) : Monte Carlo Tree…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond-CSharp.ipynb) | BETA | Oui |
-| 46 | [Search-07-MCTS-And-Beyond-Python : Monte Carlo Tree…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond-Python.ipynb) | BETA | Oui |
-| 47 | [Search-08-DancingLinks-CSharp : L'algorithme X et…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-08-DancingLinks-CSharp.ipynb) | BETA | Oui |
-| 48 | [Search-08-DancingLinks-Python : L'algorithme X et…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-08-DancingLinks-Python.ipynb) | BETA | Oui |
-| 49 | [Search-08-DancingLinks : L'algorithme X et Dancing…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-08-DancingLinks-Rust.ipynb) | BETA | Oui |
-| 50 | [Search-09 : Programmation Linéaire et Simplexe (C# /…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09-LinearProgramming-CSharp.ipynb) | BETA | Oui |
-| 51 | [Search-09-LinearProgramming-Python : Programmation…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09-LinearProgramming-Python.ipynb) | BETA | Oui |
-| 52 | [Search-09b — Minima fallacieux et relaxation SDP…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09b-SpuriousMinima-CSharp.ipynb) | BETA | Oui |
-| 53 | [Search-09b : Minima fallacieux — le paysage de la…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09b-SpuriousMinima-Python.ipynb) | BETA | Oui |
-| 54 | [Search-09c — Discrépance combinatoire : colorier ±1…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09c-CombinatorialDiscrepancy-CSharp.ipynb) | BETA | Oui |
-| 55 | [Search-09c — Discrépance combinatoire : colorier ±1…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09c-CombinatorialDiscrepancy-Python.ipynb) | BETA | Oui |
-| 56 | [Search-09d - Beck-Fiala (la noix disc <= 2k-1) et le…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09d-BeckFiala-Lean-Python.ipynb) | BETA | Oui |
-| 57 | [Search-09e — Discrépance combinatoire : la couche…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09e-Komlos-Lean.ipynb) | BETA | Oui |
-| 58 | [Search-09f : Du linéaire au convexe — l'escalier LP QP…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-CSharp.ipynb) | BETA | Oui |
-| 59 | [Search-09f : Du linéaire au convexe — l'escalier LP QP…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-Python.ipynb) | BETA | Oui |
-| 60 | [Search-10 (C#) : Automates Finis Classiques — jumeau…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-CSharp.ipynb) | BETA | Oui |
-| 61 | [Search-10 : Automates Symboliques avec Z3](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb) | BETA | Non |
-| 62 | [Search-11 (C#) : Métaheuristiques — Optimisation par…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11-Metaheuristics-CSharp.ipynb) | BETA | Oui |
-| 63 | [Search-11-métaheuristiques : Optimisation avec MEALPy](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11-Metaheuristics-Python.ipynb) | BETA | Oui |
-| 64 | [Search-11-métaheuristiques : PSO, ABC, SA et BRO écrits…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11-Metaheuristics-Rust.ipynb) | BETA | Oui |
-| 65 | [Search-11b : Métaheuristiques d'optimisation (C# /…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11b-Metaheuristiques-Deep-CSharp.ipynb) | BETA | Oui |
-| 66 | [Search-11b (Part 2) : Particle Swarm Optimization (C# /…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11b-Metaheuristiques-Deep-Part2-CSharp.ipynb) | BETA | Oui |
-| 67 | [Search-11b-Métaheuristiques-Deep-Part3 : Artificial Bee…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11b-Metaheuristiques-Deep-Part3-CSharp.ipynb) | BETA | Oui |
-| 68 | [Search-11b-Métaheuristiques-Deep-Part4 : Benchmark…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11b-Metaheuristiques-Deep-Part4-CSharp.ipynb) | BETA | Oui |
-| 69 | [Search-11c — Sélection empirique d'algorithmes : deux…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb) | BETA | Oui |
-| 70 | [Search-11d — Descente sous budget : la loi derrière les…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11d-Descente-Sous-Budget-CSharp.ipynb) | BETA | Oui |
-| 71 | [Search-11d — Descente sous budget : la loi derrière les…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11d-Descente-Sous-Budget-Python.ipynb) | BETA | Oui |
-| 72 | [Search-11d — Descente sous budget : la loi derrière les…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11d-Descente-Sous-Budget-Rust.ipynb) | BETA | Oui |
-| 73 | [Search-12 — Branch-and-bound et qualité de borne](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-12-BranchAndBound-Borne-LP-CSharp.ipynb) | BETA | Oui |
-| 74 | [Search-12 — Branch-and-bound et qualité de borne](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-12-BranchAndBound-Borne-LP-Python.ipynb) | BETA | Oui |
-| 75 | [Search-12 — Branch-and-bound et qualité de borne](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-12-BranchAndBound-Borne-LP-Rust.ipynb) | BETA | Oui |
-| 76 | [Search-12a — Composer des regards : play forward,…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-12a-Composer-Regards-CSharp.ipynb) | BETA | Oui |
-| 77 | [Search-12a — Composer des regards : play forward,…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-12a-Composer-Regards-Python.ipynb) | BETA | Oui |
-| 78 | [Search-12a — Composer des regards : play forward,…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-12a-Composer-Regards-Rust.ipynb) | BETA | Oui |
-| 79 | [Search-13 — Groupes automatiques : le problème du mot…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-13-AutomaticGroups-WordProblem-CSharp.ipynb) | BETA | Oui |
-| 80 | [Search-13 — Groupes automatiques : le problème du mot…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-13-AutomaticGroups-WordProblem-Python.ipynb) | BETA | Oui |
-| 81 | [Search-13 — Groupes automatiques : le problème du mot…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-13-AutomaticGroups-WordProblem-Rust.ipynb) | BETA | Oui |
-| 82 | [Search-13a — Traverser des murs : chemins minimaux…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-13a-Traverser-Murs-Certifies-CSharp.ipynb) | BETA | Oui |
-| 83 | [Search-13a — Traverser des murs : chemins minimaux…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-13a-Traverser-Murs-Certifies-Python.ipynb) | BETA | Oui |
-| 84 | [Search-13a — Traverser des murs : chemins minimaux…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-13a-Traverser-Murs-Certifies-Rust.ipynb) | BETA | Oui |
+| 40 | [Search-05d : TSP et solveurs exacts — l'algorithme…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05d-TSP-Solveurs-Exacts-Rust.ipynb) | BETA | Oui |
+| 41 | [Search-05e : Pont finance et bras LLM en C#](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-CSharp.ipynb) | BETA | Non |
+| 42 | [Search-05e : Pont finance et bras LLM — évolution…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05e-Pont-Finance-Bras-LLM-Python.ipynb) | BETA | Non |
+| 43 | [Search-06 — Recherche adversariale (jeux à somme nulle)…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch-CSharp.ipynb) | BETA | Oui |
+| 44 | [Search-06-AdversarialSearch-Python : Recherche…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch-Python.ipynb) | BETA | Oui |
+| 45 | [Search-06-AdversarialSearch-Rust : Recherche…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch-Rust.ipynb) | BETA | Oui |
+| 46 | [Search-07-MCTS-And-Beyond (C#) : Monte Carlo Tree…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond-CSharp.ipynb) | BETA | Oui |
+| 47 | [Search-07-MCTS-And-Beyond-Python : Monte Carlo Tree…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond-Python.ipynb) | BETA | Oui |
+| 48 | [Search-07-MCTS-And-Beyond (Rust) : Monte Carlo Tree…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond-Rust.ipynb) | BETA | Oui |
+| 49 | [Search-08-DancingLinks-CSharp : L'algorithme X et…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-08-DancingLinks-CSharp.ipynb) | BETA | Oui |
+| 50 | [Search-08-DancingLinks-Python : L'algorithme X et…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-08-DancingLinks-Python.ipynb) | BETA | Oui |
+| 51 | [Search-08-DancingLinks : L'algorithme X et Dancing…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-08-DancingLinks-Rust.ipynb) | BETA | Oui |
+| 52 | [Search-09 : Programmation Linéaire et Simplexe (C# /…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09-LinearProgramming-CSharp.ipynb) | BETA | Oui |
+| 53 | [Search-09-LinearProgramming-Python : Programmation…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09-LinearProgramming-Python.ipynb) | BETA | Oui |
+| 54 | [Search-09b — Minima fallacieux et relaxation SDP…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09b-SpuriousMinima-CSharp.ipynb) | BETA | Oui |
+| 55 | [Search-09b : Minima fallacieux — le paysage de la…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09b-SpuriousMinima-Python.ipynb) | BETA | Oui |
+| 56 | [Search-09c — Discrépance combinatoire : colorier ±1…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09c-CombinatorialDiscrepancy-CSharp.ipynb) | BETA | Oui |
+| 57 | [Search-09c — Discrépance combinatoire : colorier ±1…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09c-CombinatorialDiscrepancy-Python.ipynb) | BETA | Oui |
+| 58 | [Search-09d - Beck-Fiala (la noix disc <= 2k-1) et le…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09d-BeckFiala-Lean-Python.ipynb) | BETA | Oui |
+| 59 | [Search-09e — Discrépance combinatoire : la couche…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09e-Komlos-Lean.ipynb) | BETA | Oui |
+| 60 | [Search-09f : Du linéaire au convexe — l'escalier LP QP…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-CSharp.ipynb) | BETA | Oui |
+| 61 | [Search-09f : Du linéaire au convexe — l'escalier LP QP…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-Python.ipynb) | BETA | Oui |
+| 62 | [Search-10 (C#) : Automates Finis Classiques — jumeau…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-CSharp.ipynb) | BETA | Oui |
+| 63 | [Search-10 : Automates Symboliques avec Z3](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb) | BETA | Non |
+| 64 | [Search-11 (C#) : Métaheuristiques — Optimisation par…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11-Metaheuristics-CSharp.ipynb) | BETA | Oui |
+| 65 | [Search-11-métaheuristiques : Optimisation avec MEALPy](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11-Metaheuristics-Python.ipynb) | BETA | Oui |
+| 66 | [Search-11-métaheuristiques : PSO, ABC, SA et BRO écrits…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11-Metaheuristics-Rust.ipynb) | BETA | Oui |
+| 67 | [Search-11b : Métaheuristiques d'optimisation (C# /…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11b-Metaheuristiques-Deep-CSharp.ipynb) | BETA | Oui |
+| 68 | [Search-11b (Part 2) : Particle Swarm Optimization (C# /…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11b-Metaheuristiques-Deep-Part2-CSharp.ipynb) | BETA | Oui |
+| 69 | [Search-11b-Métaheuristiques-Deep-Part3 : Artificial Bee…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11b-Metaheuristiques-Deep-Part3-CSharp.ipynb) | BETA | Oui |
+| 70 | [Search-11b-Métaheuristiques-Deep-Part4 : Benchmark…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11b-Metaheuristiques-Deep-Part4-CSharp.ipynb) | BETA | Oui |
+| 71 | [Search-11c — Sélection empirique d'algorithmes : deux…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb) | BETA | Oui |
+| 72 | [Search-11d — Descente sous budget : la loi derrière les…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11d-Descente-Sous-Budget-CSharp.ipynb) | BETA | Oui |
+| 73 | [Search-11d — Descente sous budget : la loi derrière les…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11d-Descente-Sous-Budget-Python.ipynb) | BETA | Oui |
+| 74 | [Search-11d — Descente sous budget : la loi derrière les…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11d-Descente-Sous-Budget-Rust.ipynb) | BETA | Oui |
+| 75 | [Search-12 — Branch-and-bound et qualité de borne](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-12-BranchAndBound-Borne-LP-CSharp.ipynb) | BETA | Oui |
+| 76 | [Search-12 — Branch-and-bound et qualité de borne](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-12-BranchAndBound-Borne-LP-Python.ipynb) | BETA | Oui |
+| 77 | [Search-12 — Branch-and-bound et qualité de borne](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-12-BranchAndBound-Borne-LP-Rust.ipynb) | BETA | Oui |
+| 78 | [Search-12a — Composer des regards : play forward,…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-12a-Composer-Regards-CSharp.ipynb) | BETA | Oui |
+| 79 | [Search-12a — Composer des regards : play forward,…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-12a-Composer-Regards-Python.ipynb) | BETA | Oui |
+| 80 | [Search-12a — Composer des regards : play forward,…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-12a-Composer-Regards-Rust.ipynb) | BETA | Oui |
+| 81 | [Search-13 — Groupes automatiques : le problème du mot…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-13-AutomaticGroups-WordProblem-CSharp.ipynb) | BETA | Oui |
+| 82 | [Search-13 — Groupes automatiques : le problème du mot…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-13-AutomaticGroups-WordProblem-Python.ipynb) | BETA | Oui |
+| 83 | [Search-13 — Groupes automatiques : le problème du mot…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-13-AutomaticGroups-WordProblem-Rust.ipynb) | BETA | Oui |
+| 84 | [Search-13a — Traverser des murs : chemins minimaux…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-13a-Traverser-Murs-Certifies-CSharp.ipynb) | BETA | Oui |
+| 85 | [Search-13a — Traverser des murs : chemins minimaux…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-13a-Traverser-Murs-Certifies-Python.ipynb) | BETA | Oui |
+| 86 | [Search-13a — Traverser des murs : chemins minimaux…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-13a-Traverser-Murs-Certifies-Rust.ipynb) | BETA | Oui |
 
 ## Search/Part2-CSP (29 notebooks)
 
@@ -148,7 +150,7 @@ Algorithmes de recherche classique, satisfaction de contraintes (CSP), résoluti
 | 28 | [CSP-10-Optimisation-Z3-Python : Couverture Minimale…](../../MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Python.ipynb) | BETA | Oui |
 | 29 | [CSP-10-Optimisation-Z3-Rust : Couverture Minimale avec…](../../MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Rust.ipynb) | BETA | Oui |
 
-## Search/Part3-Cas-pratiques (65 notebooks)
+## Search/Part3-Cas-pratiques (67 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
@@ -176,47 +178,49 @@ Algorithmes de recherche classique, satisfaction de contraintes (CSP), résoluti
 | 22 | [App-9 : Detection de bords par algorithmes génétiques](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-09-EdgeDetection-Python.ipynb) | BETA | Oui |
 | 23 | [App-10-CSharp : Optimisation de portefeuille par…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-10-Portfolio-CSharp.ipynb) | BETA | Oui |
 | 24 | [App-10 : Optimisation de portefeuille par algorithme…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-10-Portfolio-Python.ipynb) | BETA | Oui |
-| 25 | [App-11-CSharp : Picross (Nonogrammes) — Jumeau C#](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-11-Picross-CSharp.ipynb) | BETA | Oui |
-| 26 | [App-11 - Picross (Nonogrammes)](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-11-Picross-Python.ipynb) | BETA | Oui |
-| 27 | [App-12 (C#) : Puissance 4 -- Comparaison d'algorithmes…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-12-ConnectFour-CSharp.ipynb) | BETA | Oui |
-| 28 | [App-12 : Puissance 4 -- Comparaison d'algorithmes IA…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-12-ConnectFour-Python.ipynb) | BETA | Oui |
-| 29 | [App-13-CSharp : TSP (Voyageur de Commerce) — Jumeau C#](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-13-TSP-Metaheuristics-CSharp.ipynb) | BETA | Oui |
-| 30 | [App-13 : Le Problème du Voyageur de Commerce (TSP)](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-13-TSP-Metaheuristics-Python.ipynb) | BETA | Oui |
-| 31 | [App-14-ConnectFour-Adversarial-CSharp — Jumeau C# :…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-14-ConnectFour-Adversarial-CSharp.ipynb) | BETA | Oui |
-| 32 | [App-14 - Connect Four : Benchmark Adversarial Search](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-14-ConnectFour-Adversarial-Python.ipynb) | BETA | Oui |
-| 33 | [Search App-14 — Connect Four : le benchmark adversarial…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-14-ConnectFour-Adversarial-Rust.ipynb) | BETA | Oui |
-| 34 | [App-15-CSharp : Planification de Calendrier Sportif --…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-15-SportsScheduling-CSharp.ipynb) | BETA | Oui |
-| 35 | [App-15 : Planification de Calendrier Sportif (CSP)](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-15-SportsScheduling-Python.ipynb) | BETA | Oui |
-| 36 | [App-16-Crossword-CSP (C#)](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-16-Crossword-CSP-CSharp.ipynb) | BETA | Oui |
-| 37 | [App-16 : Générateur de Mots Croises (CSP)](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-16-Crossword-CSP-Python.ipynb) | BETA | Oui |
-| 38 | [App-17-CSharp : Vehicle Routing Problem (VRP) — Twin C#…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-17-VRP-Logistics-CSharp.ipynb) | BETA | Oui |
-| 39 | [App-17-Python : Vehicle Routing Problem (VRP) — Twin…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-17-VRP-Logistics-Metaheuristiques-Python.ipynb) | BETA | Oui |
-| 40 | [App-17 : Vehicle Routing Problem (VRP)](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-17-VRP-Logistics-Python.ipynb) | BETA | Oui |
-| 41 | [App-17 : Vehicle Routing Problem (VRP)](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-17-VRP-Logistics-Rust.ipynb) | BETA | Oui |
-| 42 | [App-18-CSharp : Optimisation d'Hyperparamètres - Jumeau…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-18-HyperparameterTuning-CSharp.ipynb) | BETA | Oui |
-| 43 | [App-18-Python : Optimisation d'Hyperparamètres (Python…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-18-HyperparameterTuning-Implementation-Manuelle-Python.ipynb) | BETA | Oui |
-| 44 | [App-18: Optimisation d'Hyperparametres - Approches…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-18-HyperparameterTuning-Python.ipynb) | BETA | Oui |
-| 45 | [App-18c — Rustuna vs Optuna : mesurer un portage Rust…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-18c-HyperparameterTuning-Rustuna-vs-Optuna-Python.ipynb) | BETA | Oui |
-| 46 | [App-19 (C#) — Génération procédurale par Wave Function…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-19-ProceduralGeneration-WFC-CSharp.ipynb) | BETA | Oui |
-| 47 | [App-19 — Génération procédurale de niveaux via WFC +…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-19-ProceduralGeneration-WFC-Python.ipynb) | BETA | Oui |
-| 48 | [App-20-CSharp : Benchmark compare des solveurs Sudoku…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-20-SudokuBenchmark-CSharp.ipynb) | BETA | Oui |
-| 49 | [App-20 — Benchmark comparatif des solveurs Sudoku…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-20-SudokuBenchmark-Python.ipynb) | BETA | Oui |
-| 50 | [Voice leading minimal par affectation](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-21-VoiceLeading-CSharp.ipynb) | BETA | Oui |
-| 51 | [Voice Leading Minimal par Affectation — l'algorithme de…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-21-VoiceLeading-Python.ipynb) | BETA | Oui |
-| 52 | [App-22 (C#) — Sélection empirique d'algorithmes : trois…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-CSharp.ipynb) | BETA | Oui |
-| 53 | [App-22 — Sélection empirique d'algorithmes : trois…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ipynb) | BETA | Oui |
-| 54 | [App-22 — Sélection empirique d'algorithmes : trois…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Rust.ipynb) | BETA | Oui |
-| 55 | [App-23 — Cryptanalyse différentielle de PRESENT par SAT…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptanalysis-SAT-CSharp.ipynb) | BETA | Oui |
-| 56 | [App-23 — Cryptanalyse différentielle de PRESENT par SAT](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptanalysis-SAT-Python.ipynb) | BETA | Oui |
-| 57 | [App-24-CSharp — Sparse index tracking](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-24-Sparse-Index-Tracking-Walk-Forward-CSharp.ipynb) | BETA | Oui |
-| 58 | [App-24 — Sparse index tracking](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-24-Sparse-Index-Tracking-Walk-Forward-Python.ipynb) | BETA | Oui |
-| 59 | [Search App-25 — Rush Hour : l'A* admissible sur un…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-25-RushHour-Admissible-Astar-CSharp.ipynb) | BETA | Oui |
-| 60 | [Search App-25 — Rush Hour : l'A* admissible sur un…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-25-RushHour-Admissible-Astar-Python.ipynb) | BETA | Oui |
-| 61 | [Search App-25 — Rush Hour : l'A* admissible sur un…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-25-RushHour-Admissible-Astar-Rust.ipynb) | BETA | Oui |
-| 62 | [App-26-CSharp : le 15-puzzle, A* et heuristiques…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-26-15Puzzle-Admissible-Astar-CSharp.ipynb) | BETA | Oui |
-| 63 | [App-26 — Le 15-puzzle : l'A* et ses heuristiques…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-26-15Puzzle-Admissible-Astar-Python.ipynb) | BETA | Oui |
-| 64 | [App-26 — Le 15-puzzle : l'A* et ses heuristiques…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-26-15Puzzle-Admissible-Astar-Rust.ipynb) | BETA | Oui |
-| 65 | [App-27 — Le 8-puzzle : PBeFS contre l'A* du dépôt, à…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-27-8Puzzle-PBeFS-vs-Astar-Python.ipynb) | BETA | Oui |
+| 25 | [App-10b : Arrondi certifié d'un portefeuille optimal](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-10b-Portefeuille-Arrondi-Certifie-Python.ipynb) | BETA | Oui |
+| 26 | [App-11-CSharp : Picross (Nonogrammes) — Jumeau C#](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-11-Picross-CSharp.ipynb) | BETA | Oui |
+| 27 | [App-11 - Picross (Nonogrammes)](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-11-Picross-Python.ipynb) | BETA | Oui |
+| 28 | [App-12 (C#) : Puissance 4 -- Comparaison d'algorithmes…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-12-ConnectFour-CSharp.ipynb) | BETA | Oui |
+| 29 | [App-12 : Puissance 4 -- Comparaison d'algorithmes IA…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-12-ConnectFour-Python.ipynb) | BETA | Oui |
+| 30 | [App-13-CSharp : TSP (Voyageur de Commerce) — Jumeau C#](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-13-TSP-Metaheuristics-CSharp.ipynb) | BETA | Oui |
+| 31 | [App-13 : Le Problème du Voyageur de Commerce (TSP)](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-13-TSP-Metaheuristics-Python.ipynb) | BETA | Oui |
+| 32 | [App-13 : Le Problème du Voyageur de Commerce (TSP) —…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-13-TSP-Metaheuristics-Rust.ipynb) | BETA | Oui |
+| 33 | [App-14-ConnectFour-Adversarial-CSharp — Jumeau C# :…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-14-ConnectFour-Adversarial-CSharp.ipynb) | BETA | Oui |
+| 34 | [App-14 - Connect Four : Benchmark Adversarial Search](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-14-ConnectFour-Adversarial-Python.ipynb) | BETA | Oui |
+| 35 | [Search App-14 — Connect Four : le benchmark adversarial…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-14-ConnectFour-Adversarial-Rust.ipynb) | BETA | Oui |
+| 36 | [App-15-CSharp : Planification de Calendrier Sportif --…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-15-SportsScheduling-CSharp.ipynb) | BETA | Oui |
+| 37 | [App-15 : Planification de Calendrier Sportif (CSP)](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-15-SportsScheduling-Python.ipynb) | BETA | Oui |
+| 38 | [App-16-Crossword-CSP (C#)](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-16-Crossword-CSP-CSharp.ipynb) | BETA | Oui |
+| 39 | [App-16 : Générateur de Mots Croises (CSP)](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-16-Crossword-CSP-Python.ipynb) | BETA | Oui |
+| 40 | [App-17-CSharp : Vehicle Routing Problem (VRP) — Twin C#…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-17-VRP-Logistics-CSharp.ipynb) | BETA | Oui |
+| 41 | [App-17-Python : Vehicle Routing Problem (VRP) — Twin…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-17-VRP-Logistics-Metaheuristiques-Python.ipynb) | BETA | Oui |
+| 42 | [App-17 : Vehicle Routing Problem (VRP)](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-17-VRP-Logistics-Python.ipynb) | BETA | Oui |
+| 43 | [App-17 : Vehicle Routing Problem (VRP)](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-17-VRP-Logistics-Rust.ipynb) | BETA | Oui |
+| 44 | [App-18-CSharp : Optimisation d'Hyperparamètres - Jumeau…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-18-HyperparameterTuning-CSharp.ipynb) | BETA | Oui |
+| 45 | [App-18-Python : Optimisation d'Hyperparamètres (Python…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-18-HyperparameterTuning-Implementation-Manuelle-Python.ipynb) | BETA | Oui |
+| 46 | [App-18: Optimisation d'Hyperparametres - Approches…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-18-HyperparameterTuning-Python.ipynb) | BETA | Oui |
+| 47 | [App-18c — Rustuna vs Optuna : mesurer un portage Rust…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-18c-HyperparameterTuning-Rustuna-vs-Optuna-Python.ipynb) | BETA | Oui |
+| 48 | [App-19 (C#) — Génération procédurale par Wave Function…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-19-ProceduralGeneration-WFC-CSharp.ipynb) | BETA | Oui |
+| 49 | [App-19 — Génération procédurale de niveaux via WFC +…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-19-ProceduralGeneration-WFC-Python.ipynb) | BETA | Oui |
+| 50 | [App-20-CSharp : Benchmark compare des solveurs Sudoku…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-20-SudokuBenchmark-CSharp.ipynb) | BETA | Oui |
+| 51 | [App-20 — Benchmark comparatif des solveurs Sudoku…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-20-SudokuBenchmark-Python.ipynb) | BETA | Oui |
+| 52 | [Voice leading minimal par affectation](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-21-VoiceLeading-CSharp.ipynb) | BETA | Oui |
+| 53 | [Voice Leading Minimal par Affectation — l'algorithme de…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-21-VoiceLeading-Python.ipynb) | BETA | Oui |
+| 54 | [App-22 (C#) — Sélection empirique d'algorithmes : trois…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-CSharp.ipynb) | BETA | Oui |
+| 55 | [App-22 — Sélection empirique d'algorithmes : trois…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ipynb) | BETA | Oui |
+| 56 | [App-22 — Sélection empirique d'algorithmes : trois…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Rust.ipynb) | BETA | Oui |
+| 57 | [App-23 — Cryptanalyse différentielle de PRESENT par SAT…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptanalysis-SAT-CSharp.ipynb) | BETA | Oui |
+| 58 | [App-23 — Cryptanalyse différentielle de PRESENT par SAT](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptanalysis-SAT-Python.ipynb) | BETA | Oui |
+| 59 | [App-24-CSharp — Sparse index tracking](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-24-Sparse-Index-Tracking-Walk-Forward-CSharp.ipynb) | BETA | Oui |
+| 60 | [App-24 — Sparse index tracking](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-24-Sparse-Index-Tracking-Walk-Forward-Python.ipynb) | BETA | Oui |
+| 61 | [Search App-25 — Rush Hour : l'A* admissible sur un…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-25-RushHour-Admissible-Astar-CSharp.ipynb) | BETA | Oui |
+| 62 | [Search App-25 — Rush Hour : l'A* admissible sur un…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-25-RushHour-Admissible-Astar-Python.ipynb) | BETA | Oui |
+| 63 | [Search App-25 — Rush Hour : l'A* admissible sur un…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-25-RushHour-Admissible-Astar-Rust.ipynb) | BETA | Oui |
+| 64 | [App-26-CSharp : le 15-puzzle, A* et heuristiques…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-26-15Puzzle-Admissible-Astar-CSharp.ipynb) | BETA | Oui |
+| 65 | [App-26 — Le 15-puzzle : l'A* et ses heuristiques…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-26-15Puzzle-Admissible-Astar-Python.ipynb) | BETA | Oui |
+| 66 | [App-26 — Le 15-puzzle : l'A* et ses heuristiques…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-26-15Puzzle-Admissible-Astar-Rust.ipynb) | BETA | Oui |
+| 67 | [App-27 — Le 8-puzzle : PBeFS contre l'A* du dépôt, à…](../../MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-27-8Puzzle-PBeFS-vs-Astar-Python.ipynb) | BETA | Oui |
 
 ## Search/Part4-Metaheuristics (45 notebooks)
 
@@ -303,7 +307,7 @@ Algorithmes de recherche classique, satisfaction de contraintes (CSP), résoluti
 | 29 | [Frontières-13 — Audit de garanties d'approximation : le…](../../MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-13-Approximation-Guarantee-Audit-Python.ipynb) | BETA | Oui |
 | 30 | [Frontières-13 — Audit de garanties d'approximation : le…](../../MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-13-Approximation-Guarantee-Audit-Rust.ipynb) | BETA | Oui |
 
-## Sudoku (65 notebooks)
+## Sudoku (70 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
@@ -348,27 +352,32 @@ Algorithmes de recherche classique, satisfaction de contraintes (CSP), résoluti
 | 39 | [Sudoku 12b : Linq2Z3 — l'histoire d'un binding, de 81…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb) | BETA | Oui |
 | 40 | [Sudoku-13 : Le Sudoku comme Regex Symbolique -…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb) | BETA | Oui |
 | 41 | [Sudoku-13 : Le Sudoku comme Regex Symbolique — twin…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-Python.ipynb) | BETA | Oui |
-| 42 | [Sudoku-14 : Automates avec BDD/MDD - Approche Pure](../../MyIA.AI.Notebooks/Sudoku/Sudoku-14-BDD-CSharp.ipynb) | BETA | Oui |
-| 43 | [Sudoku-14 : Automates avec BDD/MDD - Approche Pure…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-14-BDD-Python.ipynb) | BETA | Oui |
-| 44 | [Sudoku-14 : Automates avec BDD/MDD - Approche Pure…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-14-BDD-Rust.ipynb) | BETA | Oui |
-| 45 | [Résolution de Sudoku avec Infer.NET](../../MyIA.AI.Notebooks/Sudoku/Sudoku-15-Infer-CSharp.ipynb) | BETA | Oui |
-| 46 | [Sudoku-15-Infer-Python : Résolution Probabiliste avec…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-15-Infer-Python.ipynb) | BETA | Oui |
-| 47 | [Sudoku-15 — Inférence probabiliste par facteurs AllDiff…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-15-Infer-Rust.ipynb) | BETA | Oui |
-| 48 | [Sudoku-16 : Résolution par Réseaux de Neurones](../../MyIA.AI.Notebooks/Sudoku/Sudoku-16-NeuralNetwork-Python.ipynb) | BETA | Non |
-| 49 | [Notebook 17: Résolution de Sudoku avec Large Language…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-17-LLM-Python.ipynb) | BETA | Non |
-| 50 | [Comparaison des Solveurs de Sudoku](../../MyIA.AI.Notebooks/Sudoku/Sudoku-18-Comparison-CSharp.ipynb) | BETA | Oui |
-| 51 | [Comparaison des Solveurs de Sudoku](../../MyIA.AI.Notebooks/Sudoku/Sudoku-18-Comparison-Python.ipynb) | BETA | Oui |
-| 52 | [Sudoku-Rust-Comparison : Comparaison des Solveurs de…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-18-Comparison-Rust.ipynb) | BETA | Oui |
-| 53 | [Sudoku-18b — Comparaison statistique honnête de…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-CSharp.ipynb) | BETA | Oui |
-| 54 | [Sudoku-18b - Comparaison statistique honnête de…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-Python.ipynb) | BETA | Oui |
-| 55 | [Sudoku-18b — Comparaison statistique honnête de…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-Rust.ipynb) | BETA | Oui |
-| 56 | [Sudoku-19 — Soundness de la propagation de contraintes…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-19-Lean-Propagation-Lean.ipynb) | BETA | Non |
-| 57 | [Sudoku-20 : La hiérarchie de difficulté des corpus,…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-20-CorpusAudit-CSharp.ipynb) | BETA | Oui |
-| 58 | [Sudoku-20 : La hiérarchie de difficulté des corpus,…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-20-CorpusAudit-Python.ipynb) | BETA | Oui |
-| 59 | [Mesures de difficulté reproductibles sur le corpus…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-21-DifficultyMeasures-CSharp.ipynb) | BETA | Oui |
-| 60 | [Mesures de difficulté reproductibles sur le corpus…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-21-DifficultyMeasures-Python.ipynb) | BETA | Oui |
-| 61 | [Distribution du corpus : classes de symétrie et…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-CSharp.ipynb) | BETA | Oui |
-| 62 | [Distribution du corpus : classes de symétrie et…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-Python.ipynb) | BETA | Oui |
-| 63 | [Distribution du corpus : classes de symétrie et…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-Rust.ipynb) | BETA | Oui |
-| 64 | [Sudoku-23 — AlexNot : le programme comme objet…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-23-AlexNot-ProgramSearch-Python.ipynb) | BETA | Oui |
-| 65 | [Sudoku-24 — AlexNot : la comparaison à grammaire égale](../../MyIA.AI.Notebooks/Sudoku/Sudoku-24-AlexNot-BudgetComparison-Python.ipynb) | BETA | Oui |
+| 42 | [Sudoku-13 : Le Sudoku comme Regex Symbolique — twin…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-Rust.ipynb) | BETA | Oui |
+| 43 | [Sudoku-14 : Automates avec BDD/MDD - Approche Pure](../../MyIA.AI.Notebooks/Sudoku/Sudoku-14-BDD-CSharp.ipynb) | BETA | Oui |
+| 44 | [Sudoku-14 : Automates avec BDD/MDD - Approche Pure…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-14-BDD-Python.ipynb) | BETA | Oui |
+| 45 | [Sudoku-14 : Automates avec BDD/MDD - Approche Pure…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-14-BDD-Rust.ipynb) | BETA | Oui |
+| 46 | [Résolution de Sudoku avec Infer.NET](../../MyIA.AI.Notebooks/Sudoku/Sudoku-15-Infer-CSharp.ipynb) | BETA | Oui |
+| 47 | [Sudoku-15-Infer-Python : Résolution Probabiliste avec…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-15-Infer-Python.ipynb) | BETA | Oui |
+| 48 | [Sudoku-15 — Inférence probabiliste par facteurs AllDiff…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-15-Infer-Rust.ipynb) | BETA | Oui |
+| 49 | [Sudoku-16 : Résolution par Réseaux de Neurones](../../MyIA.AI.Notebooks/Sudoku/Sudoku-16-NeuralNetwork-Python.ipynb) | BETA | Non |
+| 50 | [Notebook 17: Résolution de Sudoku avec Large Language…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-17-LLM-Python.ipynb) | BETA | Non |
+| 51 | [Comparaison des Solveurs de Sudoku](../../MyIA.AI.Notebooks/Sudoku/Sudoku-18-Comparison-CSharp.ipynb) | BETA | Oui |
+| 52 | [Comparaison des Solveurs de Sudoku](../../MyIA.AI.Notebooks/Sudoku/Sudoku-18-Comparison-Python.ipynb) | BETA | Oui |
+| 53 | [Sudoku-Rust-Comparison : Comparaison des Solveurs de…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-18-Comparison-Rust.ipynb) | BETA | Oui |
+| 54 | [Sudoku-18b — Comparaison statistique honnête de…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-CSharp.ipynb) | BETA | Oui |
+| 55 | [Sudoku-18b - Comparaison statistique honnête de…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-Python.ipynb) | BETA | Oui |
+| 56 | [Sudoku-18b — Comparaison statistique honnête de…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-Rust.ipynb) | BETA | Oui |
+| 57 | [Sudoku-19 — Soundness de la propagation de contraintes…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-19-Lean-Propagation-Lean.ipynb) | BETA | Non |
+| 58 | [Sudoku-20 : La hiérarchie de difficulté des corpus,…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-20-CorpusAudit-CSharp.ipynb) | BETA | Oui |
+| 59 | [Sudoku-20 : La hiérarchie de difficulté des corpus,…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-20-CorpusAudit-Python.ipynb) | BETA | Oui |
+| 60 | [Sudoku-20 : La hiérarchie de difficulté des corpus,…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-20-CorpusAudit-Rust.ipynb) | BETA | Oui |
+| 61 | [Mesures de difficulté reproductibles sur le corpus…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-21-DifficultyMeasures-CSharp.ipynb) | BETA | Oui |
+| 62 | [Mesures de difficulté reproductibles sur le corpus…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-21-DifficultyMeasures-Python.ipynb) | BETA | Oui |
+| 63 | [Mesures de difficulté reproductibles sur le corpus…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-21-DifficultyMeasures-Rust.ipynb) | BETA | Oui |
+| 64 | [Distribution du corpus : classes de symétrie et…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-CSharp.ipynb) | BETA | Oui |
+| 65 | [Distribution du corpus : classes de symétrie et…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-Python.ipynb) | BETA | Oui |
+| 66 | [Distribution du corpus : classes de symétrie et…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-Rust.ipynb) | BETA | Oui |
+| 67 | [Sudoku-23 — AlexNot : le programme comme objet…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-23-AlexNot-ProgramSearch-Python.ipynb) | BETA | Oui |
+| 68 | [Sudoku-24 — AlexNot : la comparaison à grammaire égale](../../MyIA.AI.Notebooks/Sudoku/Sudoku-24-AlexNot-BudgetComparison-Python.ipynb) | BETA | Oui |
+| 69 | [Sudoku-25 — AlexNot : comparer à budget d’audits égal](../../MyIA.AI.Notebooks/Sudoku/Sudoku-25-AlexNot-EqualOracleBudget-Python.ipynb) | BETA | Oui |
+| 70 | [Sudoku-26 — Deux lectures de la difficulté, comparées…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-26-DifficultyCalibration-Python.ipynb) | BETA | Oui |

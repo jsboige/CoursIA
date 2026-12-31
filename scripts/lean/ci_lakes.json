@@ -731,17 +731,17 @@
     },
     {
       "lake": "kls",
-      "project-path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/kls_lean",
+      "project-path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/kls_lean",
       "display-name": "kls_lean",
       "sorry-baseline": "0",
       "sorry-filter-mode": "real",
       "axiom-target-modules": "*",
       "axiom-declarations": "KLS.convexOn_half_sq,KLS.gaussProfile_logConcave,KLS.thick_Icc,KLS.thick_mono,KLS.thick_subset",
       "paths": [
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/kls_lean/**.lean",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/kls_lean/lakefile.lean",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/kls_lean/lean-toolchain",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/kls_lean/lake-manifest.json"
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/kls_lean/**.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/kls_lean/lakefile.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/kls_lean/lean-toolchain",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/kls_lean/lake-manifest.json"
       ],
       "axiom-include-i18n-siblings": "false"
     },
@@ -794,6 +794,20 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/lake-manifest.json"
       ],
       "axiom-include-i18n-siblings": "false"
+    },
+    {
+      "lake": "compactnesslean",
+      "project-path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/compactness_lean",
+      "display-name": "compactness_lean",
+      "sorry-baseline": "0",
+      "sorry-filter-mode": "real",
+      "axiom-target-modules": "*",
+      "paths": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/compactness_lean/**.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/compactness_lean/lakefile.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/compactness_lean/lean-toolchain"
+      ],
+      "axiom-include-i18n-siblings": "true"
     }
   ]
 }

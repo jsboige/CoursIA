@@ -1,0 +1,16 @@
+date: '2026-12-28'
+by: myia-po-2025:roo-extensions
+python_sha: 5cb544349cba5483362310aeb4ee1758fc040eee
+csharp_sha: c43e787eed7381287c1ed55b203c65da85d25583
+content_python_sha: aae26e11f420cf4dc4be223ab95cecc6d362045f963db738eff3ce4bb056c630
+content_csharp_sha: 98759b8e967eef8b5c49ef6b6b6aa1a05f7511aaeda1c62edf301801f52ce8fb
+rust_sha: 237d1143ddaae22380e1452060f9b213ebdf7897
+content_rust_sha: e9ab90cfb923db55034fdd0ddfa3e28235e6a5e0d8b4790af25da5648da1a628
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [Texte-10g-Speculative_Decoding-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/GenAI/Texte/Texte-10g-Speculative_Decoding-Python.ipynb
+  (libellé « Version Rust », cellules 0) ; comparée exactement au blob attesté 121e37d90c43
+  / contenu 391bce0dce4c (attestation scripts/notebook_tools/twin_pairs.d/genai-texte-10g-speculative-decoding/0005-2026-12-14-myia-po-2023-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
