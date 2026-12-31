@@ -8,12 +8,12 @@
 
 Le Pli 1 a livré le lac d'enveloppe et ses mesures ([origami-pli1-mesures.md](origami-pli1-mesures.md)) ; le Pli 2 a livré le carnet `Lean-42` sur la conjecture de Poincaré ([origami-pli2-note-conception.md](origami-pli2-note-conception.md)). Le Pli 3 ouvre la lecture des autres pièces de l'amont, celles qui se compilent sans la fermeture de Poincaré. Cette première tranche porte **deux carnets** :
 
-| Ordre | Matière | Module d'entrée | Fermeture d'imports (mesurée au Pli 1) |
+| Ordre | Matière | Module d'entrée | Fermeture d'imports |
 | --- | --- | --- | --- |
 | 1 | Cohomologie de de Rham | `DifferentialGeometry.Tensor.Exterior.Cochain` | clôture du complexe de cochaînes, disjointe de celle du carnet 2 |
 | 2 | Lemme de Morse | `DifferentialGeometry.Topology.Morse.ExtremumChart` | clôture du lemme de Morse, disjointe de celle du carnet 1 |
 
-Les deux fermetures sont disjointes, et leur taille n'est pas figée ici : elle est tenue par le témoin [`temoin-pli3.json`](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/GeometrieDifferentielle/temoin-pli3.json) et relue par les carnets eux-mêmes.
+Les deux fermetures sont disjointes, et leur taille n'est pas figée ici : le carnet 1 la recalcule depuis le graphe d'imports du clone et la recoupe avec la liste des modules construits que porte le témoin [`temoin-pli3.json`](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/GeometrieDifferentielle/temoin-pli3.json).
 
 Les marches suivantes (Bonnet–Myers, principe du maximum, monotonie de Perelman) ne sont pas ouvertes ici ; leur état mesuré est porté en commentaire de l'issue.
 
@@ -73,14 +73,13 @@ Relevé du 2026-12-30, machine `myia-po-2025`, WSL, deux unités `systemd-run` b
 | Début / fin (UTC) | `2026-12-30T21:48:21Z` / `2026-12-30T21:51:53Z` |
 | Modules amont élaborés | tous frais : les deux fermetures sont disjointes — le compte exact est tenu par le témoin |
 | Lake / toolchain | `5.0.0-src+819816b` / `leanprover/lean4:v4.33.1` |
-| Avertissements / erreurs | 0 / 0 |
 | `#print axioms` (8 déclarations) | `[propext, Classical.choice, Quot.sound]` — ni `sorryAx`, ni `native_decide` |
 
-Un second build, `Pli3VisitPoincare`, a été ajouté le même jour pour couvrir les lemmes de Poincaré lus par le carnet 1 : code retour 0, `2026-12-30T22:34:24Z` / `2026-12-30T22:35:15Z`, quelques modules de plus que le premier — le compte exact et le détail sont dans le témoin. Le message final de Lake mentionne un compteur de « jobs » qui change d'un build à l'autre : ce compteur est cumulatif pour tout le lac et ne compte pas les modules — le nombre de modules se lit dans les fichiers `.olean` et dans les lignes « Built ».
+Un second build, `Pli3VisitPoincare`, a été ajouté le même jour pour couvrir les lemmes de Poincaré lus par le carnet 1 : code retour 0, `2026-12-30T22:34:24Z` / `2026-12-30T22:35:15Z` ; il n'élabore qu'une poignée de modules, en plus de ceux du premier build — le compte exact et le détail sont dans le témoin. Le message final de Lake mentionne un compteur de « jobs » qui change d'un build à l'autre : ce compteur est cumulatif pour tout le lac et ne compte pas les modules — le nombre de modules se lit dans les fichiers `.olean` et dans les lignes « Built ».
 
 ## 6. Ce que les carnets devront prouver
 
-Les carnets lisent `temoin-pli3.json` et vérifient trois choses : le code retour, l'absence d'axiome interdit, et l'identité du commit amont. Quand le clone de l'amont est présent sur la machine (`.lake/packages/DifferentialGeometry`), ils recalculent l'empreinte SHA-256 des **sept** fichiers amont qu'ils lisent (quatre pour le carnet 1, trois pour le carnet 2) et la comparent à celle du témoin ; ils relisent ensuite les énoncés et les blocs d'hypothèses dans les fichiers eux-mêmes. Le carnet 1 recalcule en outre les clôtures d'imports depuis le graphe du clone et les compare à la liste des `.olean` produits par Lake. Quand le clone est absent, ils disent qu'ils ne peuvent pas, et la cellule s'exécute quand même.
+Les carnets lisent `temoin-pli3.json` et vérifient trois choses : le code retour, l'absence d'axiome interdit, et l'identité des fichiers amont, par leurs empreintes (le commit amont est affiché pour être recopié, non comparé). Quand le clone de l'amont est présent sur la machine (`.lake/packages/DifferentialGeometry`), ils recalculent l'empreinte SHA-256 des **sept** fichiers amont qu'ils lisent (quatre pour le carnet 1, trois pour le carnet 2) et la comparent à celle du témoin ; ils relisent ensuite les énoncés et les blocs d'hypothèses dans les fichiers eux-mêmes. Le carnet 1 recalcule en outre les clôtures d'imports depuis le graphe du clone et les compare à la liste des `.olean` produits par Lake. Quand le clone est absent, ils disent qu'ils ne peuvent pas, et la cellule s'exécute quand même.
 
 ## 7. Ordre des marches — et la suite
 

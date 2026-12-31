@@ -47,7 +47,7 @@ L'amont est une **dépendance** : le lac [`differential_lean`](../../../Symbolic
 
 ### Ce que les deux carnets ne font pas
 
-Ils ne compilent rien : ils **lisent** un relevé et en recalculent la cohérence. Ils ne prouvent pas la relation de Morse ni les inégalités de Morse — ils les constatent sur un exemple. Ils n'extraient pas la carte construite par la preuve amont : les cartes qu'ils écrivent sont les leurs. Ils ne touchent pas à la fermeture de la conjecture de Poincaré, jamais construite ici.
+Ils ne compilent rien : ils **lisent** un relevé et en recalculent la cohérence. Ils ne prouvent pas la relation de Morse ni les inégalités de Morse — ils les constatent sur un exemple. Ils n'extraient pas la carte construite par la preuve amont : les cartes qu'ils écrivent sont les leurs. Ils ne construisent rien de la fermeture de la conjecture de Poincaré, jamais construite ici : le carnet 01 en mesure seulement l'étendue, depuis le graphe d'imports du clone.
 
 ## Le témoin Lean
 
@@ -59,7 +59,7 @@ Ils ne compilent rien : ils **lisent** un relevé et en recalculent la cohérenc
 | Code retour | 0 pour les deux |
 | Modules amont élaborés | tous frais au premier build, quelques modules de plus au second — le compte exact est tenu par le témoin |
 | `#print axioms` | 8 déclarations, toutes en `[propext, Classical.choice, Quot.sound]` — aucun `sorryAx` |
-| Fermeture de Poincaré | **jamais construite** — la clôture de sa tête englobe presque tout le paquet amont ; aucun module de la famille `ThreeManifold`, `RicciFlow`, `Surgery` ou `Perelman` dans la clôture des cibles |
+| Fermeture de Poincaré | **jamais construite** — la clôture de sa tête couvre la grande majorité du paquet amont (part mesurée par le carnet 01) ; aucun module de la famille `ThreeManifold`, `RicciFlow`, `Surgery` ou `Perelman` dans la clôture des cibles |
 
 Le carnet 01 recalcule les clôtures d'imports depuis le graphe du clone et les compare à la liste des `.olean` produits par Lake : deux voies indépendantes, le même ensemble. C'est cette vérification — et non la lecture du relevé — qui fonde le témoin.
 
