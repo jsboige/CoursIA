@@ -85,8 +85,8 @@ rôle : `glm-5.3`, puis `local-agent` depuis le 28 décembre 2026. En résumé, 
 
 - **modèle principal** — le hub du cluster, clé dédiée au bot, identifiant exact `local-agent` ;
 - **compression de contexte** — le hub aussi (`custom:claudish`, `glm-5.3`), seuil abaissé à 180 000 jetons ;
-- **rôles auxiliaires** (vision, navigation web, recherche) — **z.ai natif** (`provider: "zai"`) ;
-- **repli** — un modèle de secours explicite (`HERMES_FALLBACK_MODEL`), rétabli le 23 décembre 2026.
+- **rôles auxiliaires** (vision, navigation web, recherche) — déclarés `provider: "zai"` ; sur ce siège, la base de ce fournisseur est `GLM_BASE_URL`, réglée sur le hub, avec la clé du bot au hub (mesuré le 31 décembre 2026) ;
+- **repli** — un modèle de secours explicite (`HERMES_FALLBACK_MODEL`), rétabli le 23 décembre 2026, servi par le même hub avec la même clé.
 
 ```yaml
 model:
