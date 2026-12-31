@@ -55,7 +55,12 @@ permissions:
 jobs:
   check:
     name: Series de premier niveau sans carte sur la page d'accueil
-    runs-on: ubuntu-latest
+    # Aiguillage hybride des gardes legeres (#22461, #13363) : PR du meme depot
+    # ET vars.CI_OVERFLOW_LOCAL == 'true' -> jambe Linux locale ; tout le reste
+    # (variable absente ou fausse, forks, push, dispatch) reste sur les machines
+    # de GitHub. Un job fige sur `ubuntu-latest` est refuse par la politique des
+    # runners (HOSTED_PR_JOB_UNEXCEPTED, scripts/ci/check_self_hosted_runner_policy.py).
+    runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
     timeout-minutes: 12
     steps:
       - name: Checkout
