@@ -8,10 +8,11 @@ appel git ; selection : 30 s ; qualification : 60 s ; cap : 60 s par
 tranche) -- la commande pouvait depasser son contrat.
 
 Ce module rend les **primitives** de la borne : `echeance()` (le point de
-fin, pose au point d'entree), `restant()` / `expire()`, `timeout_borne()`
-(timeout d'un appel, borne par le restant), `part()` (budget d'un etage,
-plafonne par l'echeance), `sous_echeance()` (lecture **abandonnee** au
-passage de l'echeance -- fail-OPEN) et `fetteur_sous_borne()`.
+fin, pose au point d'entree -- ou au debut de l'etage quand l'etage a sa
+propre enveloppe), `restant()` / `expire()`, `timeout_borne()` (timeout d'un
+appel, borne par le restant), `part()` (budget d'un etage, plafonne par
+l'echeance), `sous_echeance()` (lecture **abandonnee** au passage de
+l'echeance -- fail-OPEN) et `fetteur_sous_borne()`.
 
 Aucun appel reseau ici : le module est pur, il se teste sans `gh`.
 """
@@ -40,6 +41,15 @@ FRAICHEUR_S = 30.0
 #: decisionnel (la selection) garde son budget dans le cas normal (23,7 s
 #: mesurees -> 31,3 s pour un tirage qui en demande 48).
 BUDGET_S = 55.0
+
+#: L'enveloppe PROPRE de la QUALIFICATION (arbitrage du 30/12, #35798) : elle
+#: lit le FIL COMPLET des grains retenus (un appel REST par grain). Elle etait
+#: PLIEE dans les 55 s de la commande : une selection de 40 s la laissait sans
+#: temps, et chaque grain non lu etait refuse `ECHEANCE` -- lu comme « issue
+#: indisponible » alors que rien n'avait ete mesure. Elle a donc sa propre
+#: enveloppe, posee a SON debut (`echeance`) : la commande vaut desormais le
+#: tirage (55 s) PUIS la qualification (60 s).
+BUDGET_QUALIFICATION_S = 60.0
 
 
 def part(echeance_: float | None, part_s: float) -> float | None:

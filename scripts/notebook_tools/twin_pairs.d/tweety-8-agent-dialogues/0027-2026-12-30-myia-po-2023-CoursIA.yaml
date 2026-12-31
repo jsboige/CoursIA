@@ -1,0 +1,13 @@
+date: '2026-12-30'
+by: myia-po-2023:CoursIA
+python_sha: 8585e85e945433a42f1a5c857f4bd65da2453e83
+csharp_sha: d072c671e8970d9265ea170220543e0927753a8a
+content_python_sha: ac48165d9ed87bcfad739a5fc3398a7994b8224911d6dcf7c87d92e0c39593af
+content_csharp_sha: a2cc8e6f42ce303e5121e30c0184e1e2669409ffb84ad2f2a28212dd3350af2b
+reason: 'Lecture des deux carnets apres fusion de la PR 35715 : sujets communs Dung,
+  dialogues et loteries ; Python explore JPype et calcule les sous-graphes, C# implemente
+  un protocole et un Monte-Carlo distincts puis execute un exemple Tweety via IKVM.
+  La PR 35802 modifie les explications, deux impressions et la position de la conclusion,
+  sans changer les algorithmes. La sortie PRO ne prouve aucune equivalence des protocoles
+  ; aucune comparaison systematique de conformite ne figure dans ces carnets.'
+audit_kind: manual

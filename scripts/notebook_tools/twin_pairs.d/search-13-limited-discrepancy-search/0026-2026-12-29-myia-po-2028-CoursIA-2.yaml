@@ -1,0 +1,10 @@
+date: '2026-12-29'
+by: myia-po-2028:CoursIA-2
+python_sha: 3740abd9238298e9318c9dc012f31a2b625d5c44
+csharp_sha: e70da2b650fb08844bea02d0fb89d57b848cad06
+content_python_sha: 12e8bd37e7d82e780d360a9b04036860791dac811a6eeaede124d80b35e37493
+content_csharp_sha: a968d7d894900c15245c7f1f491c017ec40c34035163fbb8d6886414b92d7501
+reason: 'Rescellage apres descente 03b..03g dans InformedSearch/ (#30720) : audit
+  firsthand des 33 carnets touches — differences markdown seules (cibles de liens
+  recalculees), aucune cellule code ni sortie modifiee.'
+audit_kind: manual
