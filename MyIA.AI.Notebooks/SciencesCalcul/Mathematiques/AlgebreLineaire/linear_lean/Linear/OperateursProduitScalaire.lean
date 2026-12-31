@@ -770,6 +770,41 @@ theorem minpoly_auto_adjoint (T : V →ₗ[𝕜] V) (hT : auto_adjoint T) :
 
 end PolynomeMinimal
 
+section ExempleNormal
+
+/-- **Axler 7.19** — l'opérateur de `ℂ²` de matrice `[[2, -3], [3, 2]]`
+(avec la base euclidienne canonique) : normal mais non auto-adjoint. -/
+noncomputable def operateur719 : EuclideanSpace ℂ (Fin 2) →ₗ[ℂ] EuclideanSpace ℂ (Fin 2) :=
+  Matrix.toEuclideanLin !![(2 : ℂ), -3; 3, 2]
+
+theorem adjoint_operateur719 :
+    LinearMap.adjoint operateur719 =
+      Matrix.toEuclideanLin !![(2 : ℂ), 3; -3, 2] := by
+  have h := Matrix.toEuclideanLin_conjTranspose_eq_adjoint
+    (!![(2 : ℂ), -3; 3, 2] : Matrix (Fin 2) (Fin 2) ℂ)
+  unfold operateur719
+  rw [← h]
+  congr 1
+  ext i j <;> fin_cases i <;> fin_cases j <;> simp [Matrix.conjTranspose, starRingEnd_apply]
+
+theorem normal_operateur719 : normal operateur719 := by
+  rw [normal_iff_commute, adjoint_operateur719]
+  ext v i
+  fin_cases i <;>
+    simp [operateur719, Matrix.toEuclideanLin_apply, Matrix.mulVec, Matrix.of_apply,
+      Fin.sum_univ_two, Module.End.mul_apply] <;> ring
+
+theorem not_auto_adjoint_operateur719 : ¬ auto_adjoint operateur719 := by
+  rw [auto_adjoint_iff_adjoint, adjoint_operateur719]
+  intro h
+  have hM : (!![(2 : ℂ), 3; -3, 2] : Matrix (Fin 2) (Fin 2) ℂ)
+      = !![(2 : ℂ), -3; 3, 2] :=
+    LinearEquiv.injective Matrix.toEuclideanLin h
+  have h01 := congrFun (congrFun hM 0) 1
+  norm_num [Matrix.of_apply] at h01
+
+end ExempleNormal
+
 end
 
 end Linear
