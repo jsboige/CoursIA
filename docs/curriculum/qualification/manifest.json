@@ -436,10 +436,36 @@
             "exercices": 3,
             "cellules_code": 14,
             "cellules_md": 24,
-            "prose_chars": 17693,
-            "densite": 1263,
+            "prose_chars": 17744,
+            "densite": 1267,
             "densite_plancher": 1200,
             "kernel": "Python 3",
+            "exigences": {
+              "api": false,
+              "gpu": false,
+              "cloud": false,
+              "wsl": false
+            }
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Rust.ipynb",
+          "difficulte": "D3",
+          "recherche": "R2",
+          "criteres": {
+            "prerequis": 2,
+            "outillage": 1,
+            "autonomie": 3
+          },
+          "justification": "Le carnet 07, l'algèbre linéaire et la descente de gradient sont les prérequis (P2). Les modèles, les gradients analytiques, l'échantillonneur, les tables et la figure SVG sont écrits en Rust, avec la bibliothèque standard et la crate locale du dépôt qui rejoue le générateur de NumPy : aucune crate tierce n'est à installer (O1). Les exercices « Vérifier le gradient skip-gram », « Échantillonnage pondéré » et « Rareté et stabilité » demandent une vérification numérique qui doit refuser un gradient perturbé, un tirage par l'inverse de la fonction de répartition et une mesure de stabilité entre deux entraînements (A3). Les voisinages appris sont mesurés et confrontés à l'espace SVD, avec prudence sur les rotations et les graines (R2).",
+          "mesures": {
+            "exercices": 3,
+            "cellules_code": 14,
+            "cellules_md": 24,
+            "prose_chars": 18300,
+            "densite": 1307,
+            "densite_plancher": 1200,
+            "kernel": "Rust",
             "exigences": {
               "api": false,
               "gpu": false,
