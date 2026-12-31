@@ -268,6 +268,7 @@ class TestInnerLauncherGate(unittest.TestCase):
         routing = next(i for i, line in enumerate(lines) if line.startswith("[GATE] ROUTING "))
         refusal = next(i for i, line in enumerate(lines) if "refusing to launch" in line)
         self.assertLess(routing, refusal)
+        self.assertIn("(carte de contrôle)", lines[routing])
         self.assertIn("coordinator=openrouter", lines[routing])
         self.assertIn("search=zai", lines[routing])
         self.assertEqual(summary["result_kind"], "provider_gate")

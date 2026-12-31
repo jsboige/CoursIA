@@ -432,7 +432,7 @@ def run_prover(demo_num: int = None, filepath: str = None, line: int = None,
         # AutonomousProver dials a single agent on ``provider`` — gating the
         # multi-agent map here would false-refuse the launch.
         eff = {"reasoning": provider}
-    print(f"[GATE] ROUTING {format_routing_summary(eff)}", flush=True)
+    print(f"[GATE] ROUTING (carte de contrôle) {format_routing_summary(eff)}", flush=True)
     gate_problems = validate_provider_credentials(eff, PROVIDERS)
     if gate_problems:
         for _p in gate_problems:

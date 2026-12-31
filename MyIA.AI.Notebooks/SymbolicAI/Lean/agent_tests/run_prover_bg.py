@@ -285,7 +285,7 @@ async def main(args: argparse.Namespace) -> int:
         f"max_iter={args.max_iter} workflow_timeout={args.workflow_timeout}s"
     )
     eff = _effective_agent_providers(args)
-    _bg(f"PROVIDER_GATE_ROUTING {format_routing_summary(eff)}")
+    _bg(f"PROVIDER_GATE_ROUTING (carte de contrôle) {format_routing_summary(eff)}")
 
     # #1453 fail-fast: refuse to launch when a routed provider has no
     # credentials, BEFORE stubbing the target or taking the tree lock.

@@ -96,6 +96,7 @@ class TestRoutingDisplay(unittest.TestCase):
         routing = next(i for i, line in enumerate(lines) if line.startswith("PROVIDER_GATE_ROUTING "))
         refusal = next(i for i, line in enumerate(lines) if "refusing to launch" in line)
         self.assertLess(routing, refusal)
+        self.assertIn("(carte de contrôle)", lines[routing])
         self.assertIn("coordinator=openrouter", lines[routing])
         self.assertIn("search=custom-search", lines[routing])
         self.assertEqual(result, 5)
