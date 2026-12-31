@@ -1,0 +1,17 @@
+date: '2026-12-30'
+by: myia-ai-01:vllm
+python_sha: 4325da6d6bc63403a1fbcd6e6ac3cbad609d0aa4
+csharp_sha: 8dc162bf241995e316fcdd19ca2f6b0390b364ca
+content_python_sha: fcf5a8817d264243f0e81bdd95cc3fdace0caf9b970e972e9347c120586cb22a
+content_csharp_sha: 13c31cf3ec2f68e3484de9cd88821a59f0810ca17901c9f8ba1e7b68ea232f61
+rust_sha: 19f905ea50481eeb2c1ff8316e6ff6198b28fbc6
+content_rust_sha: 57b8ce15142a6e2fed5d213a840f0a4d4ebe434a5e65d0fc7befe1ba7e0c18a5
+reason: 'Corrections des trois constats d''Hermes du 30/12 (commentaire 8224960885
+  sur #17211), relues a la main sur le diff (20:28Z) : cote Python, 5 cellules changent
+  (9, 18, 19, 22, 23), source seul -- 0 sortie, 0 execution_count, 0 metadonnee ;
+  cote C#, 4 cellules (18, 19, 22, 23), source seul ; cote Rust, 5 cellules (9, 18,
+  19, 22, 23), source seul. 25 cellules dans chacun des trois carnets, metadonnees
+  de carnet inchangees. Commentaire du bit de poids faible (cellule 9, Python et Rust),
+  etape 4 de l''exercice 1 et question de l''exercice 3 (cellules 18 a 23) : aucune
+  re-execution due.'
+audit_kind: manual

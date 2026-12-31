@@ -1132,6 +1132,500 @@
           }
         }
       ]
+    },
+    {
+      "id": "GameTheory",
+      "path": "MyIA.AI.Notebooks/GameTheory",
+      "statut": "parcours",
+      "selection": [
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-01-Setup-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-02-NormalForm-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-02-NormalForm-Part2-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-03-Topology2x2-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-04-NashEquilibrium-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-05-ZeroSum-Minimax-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-06-EvolutionTrust-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-07-ExtensiveForm-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-08-CombinatorialGames-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-09-BackwardInduction-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-10-ForwardInduction-SPE-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-11-BayesianGames-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-12-ReputationGames-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-13-ImperfectInfo-CFR-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-14-DifferentialGames-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-15-CooperativeGames-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL-Python.ipynb"
+      ],
+      "notebooks": [
+        {
+          "path": "MyIA.AI.Notebooks/GameTheory/GameTheory-01-Setup-Python.ipynb",
+          "difficulte": "D2",
+          "recherche": "R0",
+          "criteres": {
+            "prerequis": 1,
+            "outillage": 4,
+            "autonomie": 2
+          },
+          "justification": "Prérequis : la section « Prérequis » n'annonce que Python 3.9 et NumPy, aucun prérequis hors de la série (P1). Outillage : le carnet fait installer nashpy (§2.2) puis OpenSpiel (§2.3) et configure WSL pour OpenSpiel sous Windows (§2.7) : installation et exécution WSL, donc outillage cumulé (O4). Autonomie : les trois exercices font écrire une stratégie strictement dominante et éliminer des actions, résoudre un équilibre mixte à la main et vérifier un équilibre par les meilleures réponses : la méthode est donnée, il faut l'appliquer et vérifier sur un témoin numérique (A2). Niveau D2 = max(1, 2). Recherche R0 : carnet d'installation et de vocabulaire, sans protocole de mesure propre ni question posée.",
+          "mesures": {
+            "exercices": 3,
+            "cellules_code": 26,
+            "cellules_md": 58,
+            "prose_chars": 37306,
+            "densite_plancher": 1200,
+            "kernel": "Python 3",
+            "exigences": {
+              "api": false,
+              "gpu": false,
+              "cloud": false,
+              "wsl": true
+            }
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks/GameTheory/GameTheory-02-NormalForm-Python.ipynb",
+          "difficulte": "D3",
+          "recherche": "R0",
+          "criteres": {
+            "prerequis": 2,
+            "outillage": 2,
+            "autonomie": 3
+          },
+          "justification": "Prérequis : la section « Prérequis » annonce le notebook 1 (Setup) et les notions d'algèbre linéaire sur les matrices — prérequis explicite dans la série (P2). Outillage : nashpy, bibliothèque du domaine (O2). Autonomie : les quatre exercices font construire un dilemme du prisonnier à trois actions, un matching pennies généralisé à trois faces, un jeu de coordination avec communication (cheap talk) et implémenter l'élimination itérée des stratégies faiblement dominées (IEWDS) (A3). Niveau D3 = max(2, 3). Recherche R0 : les équilibres cherchés sont ceux de jeux classiques, dont la solution est connue d'avance.",
+          "mesures": {
+            "exercices": 3,
+            "cellules_code": 17,
+            "cellules_md": 33,
+            "prose_chars": 31844,
+            "densite": 1873,
+            "densite_plancher": 1200,
+            "kernel": "Python 3",
+            "exigences": {
+              "api": false,
+              "gpu": false,
+              "cloud": false,
+              "wsl": false
+            }
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks/GameTheory/GameTheory-02-NormalForm-Part2-Python.ipynb",
+          "difficulte": "D2",
+          "recherche": "R0",
+          "criteres": {
+            "prerequis": 2,
+            "outillage": 2,
+            "autonomie": 2
+          },
+          "justification": "Prérequis : la section « Prérequis » annonce la tranche 1 du notebook 2 et l'algèbre linéaire (système linéaire, élimination de Gauss) — prérequis explicite dans la série (P2). Outillage : nashpy (O2). Autonomie : les trois exercices appliquent une méthode donnée : relever les trois équilibres de la bataille des sexes, résoudre une matrice 5x5 par la bibliothèque, calculer le nombre C(2N, N) - 1 de paires de supports à examiner pour N pris dans un ensemble fourni (A2). Niveau D2 = max(2, 2). Recherche R0 : chaque exercice a un résultat attendu, fixé par la théorie.",
+          "mesures": {
+            "exercices": 3,
+            "cellules_code": 15,
+            "cellules_md": 23,
+            "prose_chars": 29209,
+            "densite": 1947,
+            "densite_plancher": 1200,
+            "kernel": "Python 3",
+            "exigences": {
+              "api": false,
+              "gpu": false,
+              "cloud": false,
+              "wsl": false
+            }
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks/GameTheory/GameTheory-03-Topology2x2-Python.ipynb",
+          "difficulte": "D3",
+          "recherche": "R1",
+          "criteres": {
+            "prerequis": 2,
+            "outillage": 2,
+            "autonomie": 3
+          },
+          "justification": "Prérequis : la section « Prérequis » annonce les notebooks 1 à 3 — prérequis explicite dans la série (P2). Le lemme de Burnside et le comptage d'orbites ne sont pas hors corpus : le carnet GenAI Image-05-0d-Groupes-De-Frise-Python enseigne le lemme et ses orbites (fonction `orbites_cellule`), donc pas de formalisme hors série (P2, pas P3). Outillage : networkx pour le graphe des échanges, matplotlib pour les figures (O2). Autonomie : les trois exercices du §9.8 font compter les jeux par le lemme de Burnside, cartographier quatre jeux célèbres et vérifier que le renommage et les swaps commutent ; le §11.3 fait construire la classification automatique des jeux 2x2 par structure d'équilibres de Nash (A3). Niveau D3 = max(2, 3). Recherche R1 : les formes canoniques et les classifieurs forment un instrument réutilisable, dont les verdicts (144 classes, 78 jeux de Rapoport-Guyer, signatures 18, 108 et 18) sont établis dans le corps du carnet.",
+          "mesures": {
+            "exercices": 6,
+            "cellules_code": 27,
+            "cellules_md": 58,
+            "prose_chars": 45799,
+            "densite": 1696,
+            "densite_plancher": 1200,
+            "kernel": "Python 3",
+            "exigences": {
+              "api": false,
+              "gpu": false,
+              "cloud": false,
+              "wsl": false
+            }
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks/GameTheory/GameTheory-04-NashEquilibrium-Python.ipynb",
+          "difficulte": "D3",
+          "recherche": "R2",
+          "criteres": {
+            "prerequis": 2,
+            "outillage": 2,
+            "autonomie": 3
+          },
+          "justification": "Prérequis : la section « Prérequis » annonce les notebooks 1 à 3 — prérequis explicite dans la série (P2). Outillage : nashpy et la programmation linéaire de scipy (O2). Autonomie : les cinq exercices font écrire l'élimination itérative des stratégies dominées, résoudre l'équilibre mixte du jeu du Poulet, construire un jeu 3x3 résoluble par élimination dominée et explorer le Stag Hunt quand varie le gain du lièvre (A3). Niveau D3 = max(2, 3). Recherche R2 : l'exercice 2, seuil de dégénérescence du RPS biaisé, est un balayage du gain g dont la réponse n'est pas posée d'avance (« à partir de quelle valeur de g »), comme le Stag Hunt dont la conclusion dépend du gain du lièvre.",
+          "mesures": {
+            "exercices": 5,
+            "cellules_code": 23,
+            "cellules_md": 36,
+            "prose_chars": 38046,
+            "densite": 1654,
+            "densite_plancher": 1200,
+            "kernel": "Python 3",
+            "exigences": {
+              "api": false,
+              "gpu": false,
+              "cloud": false,
+              "wsl": false
+            }
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks/GameTheory/GameTheory-05-ZeroSum-Minimax-Python.ipynb",
+          "difficulte": "D3",
+          "recherche": "R1",
+          "criteres": {
+            "prerequis": 2,
+            "outillage": 2,
+            "autonomie": 3
+          },
+          "justification": "Prérequis : la section « Prérequis » annonce les notebooks 1 à 4 — prérequis explicite dans la série (P2). Outillage : nashpy et `scipy.optimize.linprog` (O2). Autonomie : les quatre exercices font vérifier la frontière sur un jeu au choix, résoudre un Colonel Blotto à 5 soldats et 2 champs de bataille, vérifier le théorème minimax sur un jeu personnalisé et détecter un point-selle en stratégies pures (A3). Niveau D3 = max(2, 3). Recherche R1 : le solveur linéaire associé au jeu est un instrument réutilisable, dont le verdict (primal égal au dual, niveaux de sécurité égaux) est connu d'avance ; le carnet en porte un témoin rationnel exact.",
+          "mesures": {
+            "exercices": 4,
+            "cellules_code": 18,
+            "cellules_md": 33,
+            "prose_chars": 42247,
+            "densite": 2347,
+            "densite_plancher": 1200,
+            "kernel": "Python 3",
+            "exigences": {
+              "api": false,
+              "gpu": false,
+              "cloud": false,
+              "wsl": false
+            }
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks/GameTheory/GameTheory-06-EvolutionTrust-Python.ipynb",
+          "difficulte": "D4",
+          "recherche": "R2",
+          "criteres": {
+            "prerequis": 2,
+            "outillage": 2,
+            "autonomie": 4
+          },
+          "justification": "Prérequis : la section « Prérequis » annonce les notebooks 1 à 5 — prérequis explicite dans la série (P2). Le dilemme du prisonnier et la stratégie d'Axelrod ne sont pas hors corpus (ICT-09 AxelrodStrategicMorphodynamics). Outillage : la bibliothèque axelrod, servie de comparaison de référence (O2). Autonomie : les cinq exercices montent des bancs de tournois dont le verdict ne peut pas être lu sur l'arbre d'un jeu : l'écart d'exploitabilité entre deux panneaux, le seuil de coopération selon l'horizon, l'effet du bruit uniforme et la valeur de `forgiveness` qui maximise le score (A4). Niveau D4 = max(2, 4). Recherche R2 : les exercices 1 et 2 posent des questions de mesure (« l'écart vient-il de la stratégie ou du panel ? », « le seuil dépend-il de l'ombre du futur ? ») dont la réponse vient d'une comparaison contrôlée et n'est pas posée d'avance.",
+          "mesures": {
+            "exercices": 5,
+            "cellules_code": 30,
+            "cellules_md": 55,
+            "prose_chars": 53412,
+            "densite": 1780,
+            "densite_plancher": 1200,
+            "kernel": "Python 3",
+            "exigences": {
+              "api": false,
+              "gpu": false,
+              "cloud": false,
+              "wsl": false
+            }
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks/GameTheory/GameTheory-07-ExtensiveForm-Python.ipynb",
+          "difficulte": "D3",
+          "recherche": "R0",
+          "criteres": {
+            "prerequis": 2,
+            "outillage": 3,
+            "autonomie": 3
+          },
+          "justification": "Prérequis : la section « Prérequis » annonce les notebooks 1 à 6 — prérequis explicite dans la série (P2). Outillage : pyspiel (OpenSpiel), dont l'installation incombe à l'étudiant (O3). Autonomie : les trois exercices font résoudre l'ultimatum par induction arrière, construire l'arbre d'un jeu séquentiel à 3 joueurs et vérifier un équilibre de Nash parfait en sous-jeux (A3). Niveau D3 = max(2, 3). Recherche R0 : chaque exercice porte sur un arbre fixé, dont la solution par induction arrière est déterminée.",
+          "mesures": {
+            "exercices": 3,
+            "cellules_code": 15,
+            "cellules_md": 23,
+            "prose_chars": 31432,
+            "densite": 2095,
+            "densite_plancher": 1200,
+            "kernel": "Python 3",
+            "exigences": {
+              "api": false,
+              "gpu": false,
+              "cloud": false,
+              "wsl": false
+            }
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks/GameTheory/GameTheory-08-CombinatorialGames-Python.ipynb",
+          "difficulte": "D3",
+          "recherche": "R0",
+          "criteres": {
+            "prerequis": 2,
+            "outillage": 1,
+            "autonomie": 3
+          },
+          "justification": "Prérequis : la section « Prérequis » annonce les notebooks 1 à 6 — prérequis explicite dans la série (P2). Le théorème de Sprague-Grundy et les jeux impartiaux ne sont pas hors corpus : la piste Lean `Conway/Nim.lean` (projet `Conway.lean`) énonce le théorème et l'équivalence de tout jeu impartial à un tas de Nim (P2, pas P3). Outillage : numpy et matplotlib, sans bibliothèque de théorie des jeux (O1). Autonomie : les trois exercices font écrire la classification P/N d'un jeu de soustraction à ensemble arbitraire, vérifier le théorème de Sprague-Grundy et trouver un coup gagnant par la table de Grundy (A3). Niveau D3 = max(2, 3). Recherche R0 : le théorème est établi, chaque exercice a un résultat attendu.",
+          "mesures": {
+            "exercices": 4,
+            "cellules_code": 13,
+            "cellules_md": 28,
+            "prose_chars": 27665,
+            "densite": 2128,
+            "densite_plancher": 1200,
+            "kernel": "Python 3",
+            "exigences": {
+              "api": false,
+              "gpu": false,
+              "cloud": false,
+              "wsl": false
+            }
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks/GameTheory/GameTheory-09-BackwardInduction-Python.ipynb",
+          "difficulte": "D3",
+          "recherche": "R0",
+          "criteres": {
+            "prerequis": 2,
+            "outillage": 2,
+            "autonomie": 3
+          },
+          "justification": "Prérequis : la section « Prérequis » annonce les notebooks 7 et 8 — prérequis explicite dans la série (P2). Outillage : le paquet `ict` de la série IIT, importé dans le dépôt (`ict.strategic_morphodynamics`) (O2). Autonomie : les cinq exercices font écrire l'induction arrière sur un ultimatum à 3 tours, un duel, un jeu de Stackelberg, un jeu séquentiel et un jeu de Take-Away (variante de Nim) (A3). Niveau D3 = max(2, 3). Recherche R0 : les jeux sont à horizon fini et à information parfaite, leur solution par récurrence est déterminée.",
+          "mesures": {
+            "exercices": 5,
+            "cellules_code": 18,
+            "cellules_md": 31,
+            "prose_chars": 31665,
+            "densite": 1759,
+            "densite_plancher": 1200,
+            "kernel": "Python 3",
+            "exigences": {
+              "api": false,
+              "gpu": false,
+              "cloud": false,
+              "wsl": false
+            }
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks/GameTheory/GameTheory-10-ForwardInduction-SPE-Python.ipynb",
+          "difficulte": "D3",
+          "recherche": "R0",
+          "criteres": {
+            "prerequis": 2,
+            "outillage": 1,
+            "autonomie": 3
+          },
+          "justification": "Prérequis : la section « Prérequis » annonce les notebooks 7 à 9 — prérequis explicite dans la série (P2). Outillage : numpy et matplotlib, sans bibliothèque de théorie des jeux (O1). Autonomie : les cinq exercices font résoudre le jeu Beer-Quiche, une négociation avec options extérieures, un engagement séquentiel, un jeu d'entrée avec signal de prix et identifier les équilibres parfaits en sous-jeux (A3). Niveau D3 = max(2, 3). Recherche R0 : chaque exercice porte sur un jeu fixé, dont les équilibres sont calculables.",
+          "mesures": {
+            "exercices": 5,
+            "cellules_code": 14,
+            "cellules_md": 31,
+            "prose_chars": 29685,
+            "densite": 2120,
+            "densite_plancher": 1200,
+            "kernel": "Python 3",
+            "exigences": {
+              "api": false,
+              "gpu": false,
+              "cloud": false,
+              "wsl": false
+            }
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks/GameTheory/GameTheory-11-BayesianGames-Python.ipynb",
+          "difficulte": "D3",
+          "recherche": "R1",
+          "criteres": {
+            "prerequis": 2,
+            "outillage": 2,
+            "autonomie": 3
+          },
+          "justification": "Prérequis : la section « Prérequis » annonce les notebooks 1 à 10 — prérequis explicite dans la série (P2). La règle de Bayes, l'enchère de Vickrey et la sélection adverse ne sont pas hors corpus (Probas DecisionTheory DecInfer pour Bayes, Search Part5-Frontieres pour Vickrey et VCG, Actuariat pour la sélection adverse). Outillage : le moteur `bayesian_equilibria` du dossier et scipy.integrate (O2). Autonomie : les quatre exercices font dériver l'enchère tout-payer, implémenter le mécanisme de révélation par l'enchère de Vickrey, traiter la sélection adverse (Akerlof) et calculer un équilibre de Nash bayésien (A3). Niveau D3 = max(2, 3). Recherche R1 : le moteur `bayesian_equilibria` et son validateur (§3bis) sont un instrument réutilisable, dont le verdict (un candidat accepté ou refusé comme équilibre bayésien) est connu d'avance.",
+          "mesures": {
+            "exercices": 4,
+            "cellules_code": 19,
+            "cellules_md": 40,
+            "prose_chars": 37111,
+            "densite": 1953,
+            "densite_plancher": 1200,
+            "kernel": "Python 3",
+            "exigences": {
+              "api": false,
+              "gpu": false,
+              "cloud": false,
+              "wsl": false
+            }
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks/GameTheory/GameTheory-12-ReputationGames-Python.ipynb",
+          "difficulte": "D3",
+          "recherche": "R2",
+          "criteres": {
+            "prerequis": 3,
+            "outillage": 1,
+            "autonomie": 3
+          },
+          "justification": "Prérequis : la section « Prérequis » annonce les notebooks 1 à 11, en particulier le notebook 11 (types, équilibres bayésiens de Nash) — prérequis explicite dans la série (P2) ; s'y ajoute un formalisme que le corpus n'enseigne nulle part ailleurs : le modèle de réputation de Kreps-Wilson et la solution KMRW, dont le recensement des sources de 2 886 carnets et 8 412 fichiers texte ne trouve que des mentions dans des ledgers de projet (P3). Outillage : numpy et matplotlib, sans bibliothèque de théorie des jeux (O1). Autonomie : cinq énoncés — le jeu Beer-Quiche, la réputation face à plusieurs adversaires simultanés, le cheap talk avec vérification, le paradoxe de la chaîne de magasins et le dilemme du prisonnier répété avec réputation — se traitent dans quatre cellules de travail, les exercices 2 et 3 partageant la même (A3). Niveau D3 = max(3, 3). Recherche R2 : l'exercice 3 fait varier la probabilité de vérification et demande ce qu'il advient de la quantité d'information transmise, l'exercice 5 demande si la réputation est un avantage ou un coût : ce sont des questions de mesure dont la réponse n'est pas posée d'avance.",
+          "mesures": {
+            "exercices": 4,
+            "cellules_code": 13,
+            "cellules_md": 25,
+            "prose_chars": 27217,
+            "densite": 2093,
+            "densite_plancher": 1200,
+            "kernel": "Python 3",
+            "exigences": {
+              "api": false,
+              "gpu": false,
+              "cloud": false,
+              "wsl": false
+            }
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks/GameTheory/GameTheory-13-ImperfectInfo-CFR-Python.ipynb",
+          "difficulte": "D3",
+          "recherche": "R1",
+          "criteres": {
+            "prerequis": 3,
+            "outillage": 3,
+            "autonomie": 3
+          },
+          "justification": "Prérequis : la section « Prérequis » annonce les notebooks 1 à 11, en particulier le notebook 7 (formes ExtensiveForm) — prérequis explicite dans la série (P2) ; s'y ajoute un formalisme que le corpus n'enseigne nulle part ailleurs : le regret contrefactuel, le regret matching et les circuits de regret sur le treeplex, dont le recensement des sources ne trouve que des mentions dans des ledgers de projet (P3). Outillage : pyspiel et `open_spiel.python.algorithms` pour CFR, MCCFR et l'exploitabilité, avec installation d'OpenSpiel à la charge de l'étudiant (O3). Autonomie : les neuf exercices font écrire la distance à l'équilibre de Nash, compléter la transformation affine (théorème 4.2), vérifier la décomposition produit (théorème 4.1), traiter la composabilité et le piège ligne/colonne, faire tourner CFR sur pierre-feuille-ciseaux, analyser la convergence, tester les variantes MCCFR, construire un jeu personnalisé et implémenter CFR sur Kuhn Poker (A3). Niveau D3 = max(3, 3). Recherche R1 : le solveur CFR et ses variantes sont un instrument réutilisable, dont les verdicts (la valeur -1/18 et le membre 1/3 de Kuhn, la solution analytique) sont établis dans le corps du carnet.",
+          "mesures": {
+            "exercices": 7,
+            "cellules_code": 31,
+            "cellules_md": 50,
+            "prose_chars": 55888,
+            "densite": 1802,
+            "densite_plancher": 1200,
+            "kernel": "Python (GameTheory WSL + OpenSpiel)",
+            "exigences": {
+              "api": false,
+              "gpu": true,
+              "cloud": false,
+              "wsl": false
+            }
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks/GameTheory/GameTheory-14-DifferentialGames-Python.ipynb",
+          "difficulte": "D3",
+          "recherche": "R0",
+          "criteres": {
+            "prerequis": 2,
+            "outillage": 2,
+            "autonomie": 3
+          },
+          "justification": "Prérequis : la section « Prérequis » annonce les notebooks 1 à 12 et les notions de calcul différentiel — prérequis explicite dans la série et notion de niveau licence (P2). L'équation de Hamilton-Jacobi-Bellman n'est pas hors corpus : le support slides/05-theorie-des-jeux la pose dans sa section sur les jeux différentiels. Outillage : scipy (`odeint`, `solve_ivp`, `minimize`) (O2). Autonomie : les six exercices font poser un Stackelberg asymétrique, un jeu LQ à somme nulle, la valeur d'engagement, un Stackelberg à 3 joueurs, un jeu de poursuite et un jeu différentiel linéaire-quadratique (A3). Niveau D3 = max(2, 3). Recherche R0 : les exercices appliquent les équations du cours à des instances fixées ; les contrôles négatifs du §4.5 sont exécutés dans le corps du carnet.",
+          "mesures": {
+            "exercices": 4,
+            "cellules_code": 20,
+            "cellules_md": 36,
+            "prose_chars": 45308,
+            "densite": 2265,
+            "densite_plancher": 1200,
+            "kernel": "Python 3",
+            "exigences": {
+              "api": false,
+              "gpu": false,
+              "cloud": false,
+              "wsl": false
+            }
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks/GameTheory/GameTheory-15-CooperativeGames-Python.ipynb",
+          "difficulte": "D3",
+          "recherche": "R1",
+          "criteres": {
+            "prerequis": 2,
+            "outillage": 2,
+            "autonomie": 3
+          },
+          "justification": "Prérequis : la section « Prérequis » annonce les notebooks 1 à 13 — prérequis explicite dans la série (P2). La valeur de Shapley et la condition de Bondareva-Shapley ne sont pas hors corpus : la série IIT les enseigne (ICT-46, fonctions `ict.order_interaction.shapley_value_exact` et `bondareva_shapley_condition`). Outillage : le paquet `cooperative_games` du dossier, réutilisé par la sous-série Coalitions, avec pandas et scipy.stats (O2). Autonomie : les quatre exercices font traiter un jeu de vote au Conseil de l'UE, le noyau d'un jeu de partage, la contribution marginale dans un jeu de vote et programmer la valeur de Shapley à partir de sa définition (A3). Niveau D3 = max(2, 3). Recherche R1 : le paquet `cooperative_games` est un instrument réutilisable, dont les verdicts (la valeur exacte 1/3, le noyau vide du jeu de majorité) sont établis dans le corps du carnet.",
+          "mesures": {
+            "exercices": 4,
+            "cellules_code": 27,
+            "cellules_md": 42,
+            "prose_chars": 70930,
+            "densite": 2627,
+            "densite_plancher": 1200,
+            "kernel": "Python 3 (ipykernel)",
+            "exigences": {
+              "api": false,
+              "gpu": false,
+              "cloud": false,
+              "wsl": false
+            }
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-Python.ipynb",
+          "difficulte": "D3",
+          "recherche": "R1",
+          "criteres": {
+            "prerequis": 2,
+            "outillage": 1,
+            "autonomie": 3
+          },
+          "justification": "Prérequis : la section « Prérequis » annonce les notebooks 1 à 13, en particulier le notebook 11 (types, équilibres bayésiens de Nash) — prérequis explicite dans la série (P2). Le principe de révélation, VCG et Gale-Shapley ne sont pas hors corpus (Search Part5-Frontieres CombinatorialAuctions-WDP-VCG). Outillage : numpy et matplotlib ; les classes `Mechanism` et l'algorithme de Gale-Shapley sont écrits dans le carnet (O1). Autonomie : les six exercices font implémenter une enchère tout-payer et la vérifier par `is_ic`, compter les paires bloquantes, calculer VCG pour des biens publics, examiner la manipulation dans Gale-Shapley et traiter une enchère combinatoire (A3). Niveau D3 = max(2, 3). Recherche R1 : les mécanismes et leur vérificateur (`is_ic`) sont un instrument réutilisable, dont le verdict (compatibilité avec les incitations, stabilité) est connu d'avance.",
+          "mesures": {
+            "exercices": 3,
+            "cellules_code": 17,
+            "cellules_md": 43,
+            "prose_chars": 47379,
+            "densite": 2787,
+            "densite_plancher": 1200,
+            "kernel": "Python 3",
+            "exigences": {
+              "api": false,
+              "gpu": false,
+              "cloud": false,
+              "wsl": false
+            }
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL-Python.ipynb",
+          "difficulte": "D3",
+          "recherche": "R1",
+          "criteres": {
+            "prerequis": 2,
+            "outillage": 3,
+            "autonomie": 3
+          },
+          "justification": "Prérequis : la section « Prérequis » annonce les notebooks 1 à 14 et les bases de l'apprentissage par renforcement — prérequis explicite dans la série (P2). L'apprentissage par renforcement n'est pas hors corpus : il est enseigné dans la série QuantConnect et dans ML ApprentissageParRenforcement. Outillage : pyspiel et `open_spiel.python.algorithms` (fictitious play, exploitabilité, `rl_environment`), avec installation d'OpenSpiel à la charge de l'étudiant (O3). Autonomie : les six exercices font calculer l'exploitabilité d'une stratégie, suivre la convergence du fictitious play, jouer un RPS biaisé, un matching pennies, l'apprentissage Q indépendant et le suivi du taux de victoire (A3). Niveau D3 = max(2, 3). Recherche R1 : les algorithmes self-play, fictitious play, NFSP et PSRO forment un instrument réutilisable, dont le comportement attendu (la convergence vers l'uniforme sur pierre-feuille-ciseaux) est connu d'avance.",
+          "mesures": {
+            "exercices": 6,
+            "cellules_code": 14,
+            "cellules_md": 27,
+            "prose_chars": 25867,
+            "densite": 1847,
+            "densite_plancher": 1200,
+            "kernel": "Python (GameTheory WSL + OpenSpiel)",
+            "exigences": {
+              "api": false,
+              "gpu": false,
+              "cloud": false,
+              "wsl": false
+            }
+          }
+        }
+      ]
     }
   ]
 }
