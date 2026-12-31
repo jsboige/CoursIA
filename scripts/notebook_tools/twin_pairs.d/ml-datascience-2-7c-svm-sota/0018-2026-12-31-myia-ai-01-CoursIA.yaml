@@ -1,0 +1,9 @@
+date: '2026-12-31'
+by: myia-ai-01:CoursIA
+python_sha: 3d7f2841821bedf4ace580facb977577a5fd8533
+csharp_sha: 85f8979250652c782a9fb8ee1930e54dece08e89
+content_python_sha: a66ee13ed00675e00a1857d83e8106cae774dd3e9ea24ba464ffe0d177ce692d
+content_csharp_sha: 683e8f37c86201ef325c63d3e94585a68a4372cbf03f4aeb45dcc7422d53129e
+reason: 'Libellés des liens MLC et DL alignés sur les index livrés (#35398) : markdown
+  seul, code et sorties identiques à main (comparaison cellule par cellule)'
+audit_kind: manual
