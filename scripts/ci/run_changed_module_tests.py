@@ -67,6 +67,16 @@ runner n'a pas de quoi le jouer, son rouge ne dirait rien de la PR. Mesure du
 29/12 sur #35521 : `prover/test_fleet_bench.py`, `ModuleNotFoundError` sur la
 pile LLM, jamais installee en CI.
 
+Une suite qui a son propre dossier de configuration (`pyproject.toml` ou
+`pytest.ini` sous la racine, par exemple `IIT/ICT-Series`) est jouee depuis ce
+dossier, comme le fait son workflow. Lancee depuis la racine du depot, elle
+prenait le paquet `scripts/` de la racine pour le sien et ne trouvait plus
+`ict` : deux PR sans defaut etaient rouges le 30/12 (#36067, #35809).
+
+Un module de test qui se saute lui-meme a la collecte (`pytest.importorskip`)
+est NEUTRE, avec sa raison : pytest rend alors 5, « aucun test collecte », ce
+qui n'est pas un echec.
+
 Aucun fichier lie : rien a jouer, sortie 0.
 
 Au-dela de `--max-files` fichiers de test selectionnes, le garde ne joue rien
@@ -86,7 +96,7 @@ import re
 import subprocess
 import sys
 import time
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any, Iterable, Mapping
 
 CI_DIR = Path(__file__).resolve().parent
@@ -107,6 +117,9 @@ ROOT = CI_DIR.parents[1]
 LINK_RULES = ("R2-convention", "R3-reference", "R5-suite-locale")
 
 DEFAULT_MAX_FILES = 60
+
+#: Code de sortie de pytest quand rien n'est collecte.
+NO_TESTS_COLLECTED = 5
 
 #: Inventaire de la dette des testpaths ; sa rubrique `unplayed` liste les
 #: fichiers de test qu'aucune jambe de CI ne collecte.
@@ -179,6 +192,46 @@ def linked_tests(
 #: Nom du module manquant, tel que Python le nomme dans l'exception
 #: (`ModuleNotFoundError: No module named 'numpy'`).
 MODULE_NOT_FOUND_RE = re.compile(r"No module named ['\"]([^'\"]+)['\"]")
+
+
+#: Fichiers qui font d'un dossier une suite pytest a part entiere.
+SUITE_MARKERS = ("pytest.ini", "pyproject.toml")
+
+#: Ligne `-rs` d'un module saute a la collecte : `SKIPPED [1] chemin:27: raison`.
+SKIPPED_RE = re.compile(r"^SKIPPED \[\d+\] .+?:\d+: (.+)$", re.MULTILINE)
+
+
+def suite_of(root: Path, rel: str) -> tuple[str, str]:
+    """Dossier de lancement et dossier de suite d'un fichier de test.
+
+    Le premier est l'ancetre le plus HAUT qui porte un marqueur de suite
+    (`python -m pytest` met ce dossier en tete de `sys.path` : le paquet de la
+    suite s'importe) ; le second est l'ancetre le plus PROCHE, qui separe deux
+    suites d'un meme paquet (`ICT-Series/tests` et `ICT-Series/ict/tests` ont
+    chacune leur configuration). `("", "")` : la racine du depot.
+    """
+    marked = [
+        parent.as_posix()
+        for parent in PurePosixPath(rel).parents
+        if parent.as_posix() != "."
+        and any((root / parent / name).is_file() for name in SUITE_MARKERS)
+    ]
+    return (marked[-1], marked[0]) if marked else ("", "")
+
+
+def by_suite(root: Path, paths: Iterable[str]) -> list[tuple[str, list[str]]]:
+    """Groupes `(dossier de lancement, chemins relatifs a ce dossier)`."""
+    groups: dict[tuple[str, str], list[str]] = {}
+    for path in paths:
+        start, nearest = suite_of(root, path)
+        rel = path[len(start) + 1:] if start else path
+        groups.setdefault((start, nearest), []).append(rel)
+    return [(start, rels) for (start, _nearest), rels in groups.items()]
+
+
+def skip_reasons(output: str) -> list[str]:
+    """Raisons des modules sautes a la collecte, uniques, ordre stable."""
+    return list(dict.fromkeys(m.strip() for m in SKIPPED_RE.findall(output or "")))
 
 
 def missing_module_names(output: str) -> list[str]:
@@ -350,20 +403,24 @@ def main(argv: list[str] | None = None) -> int:
     # L'enfant ne voit pas les canaux de body de la PR (#35339) : la collecte
     # ne juge pas le corps de la PR a la place du fichier de test.
     def collect(paths: list[str]) -> tuple[int, str, bool]:
-        """Collecte `paths` ; rend (code, sortie texte, budget atteint)."""
-        timeout = None if deadline is None else deadline - time.monotonic()
-        if timeout is not None and timeout <= 0:
-            return 0, "", True
-        try:
-            proc = subprocess.run(
-                [sys.executable, "-m", "pytest", "--collect-only", "-q", *paths],
-                cwd=root, timeout=timeout, capture_output=True, text=True,
-                encoding="utf-8", errors="replace",
-                env=child_env(os.environ),
-            )
-        except subprocess.TimeoutExpired:
-            return 0, "", True
-        return proc.returncode, (proc.stdout or "") + (proc.stderr or ""), False
+        """Collecte `paths` par suite ; rend (code, sortie texte, budget atteint)."""
+        code, text = 0, ""
+        for start, rels in by_suite(root, paths):
+            timeout = None if deadline is None else deadline - time.monotonic()
+            if timeout is not None and timeout <= 0:
+                return 0, "", True
+            try:
+                proc = subprocess.run(
+                    [sys.executable, "-m", "pytest", "--collect-only", "-q", "-rs", *rels],
+                    cwd=root / start, timeout=timeout, capture_output=True, text=True,
+                    encoding="utf-8", errors="replace",
+                    env=child_env(os.environ),
+                )
+            except subprocess.TimeoutExpired:
+                return 0, "", True
+            code = code or proc.returncode
+            text += (proc.stdout or "") + (proc.stderr or "")
+        return code, text, False
 
     rc, _out, timed_out = collect(files)
     if timed_out:
@@ -374,7 +431,7 @@ def main(argv: list[str] | None = None) -> int:
 
     playable: list[str] = list(files)
     if rc != 0:
-        playable, neutrals, reds = [], [], []
+        playable, neutrals, skipped, reds = [], [], [], []
         base_files: list[str] | None = None
         for path in files:
             frc, fout, ftimed = collect([path])
@@ -385,6 +442,10 @@ def main(argv: list[str] | None = None) -> int:
                 return 0
             if frc == 0:
                 playable.append(path)
+                continue
+            reasons = skip_reasons(fout)
+            if frc == NO_TESTS_COLLECTED and reasons:
+                skipped.append((path, reasons))
                 continue
             missing = missing_module_names(fout)
             if base_files is None:
@@ -397,6 +458,9 @@ def main(argv: list[str] | None = None) -> int:
         for path, libs in neutrals:
             print(f"[tests-modules-modifies] NEUTRE {path} : bibliotheque absente de "
                   f"la voie rapide ({', '.join(libs)}) ; la suite lourde couvre ce fichier")
+        for path, reasons in skipped:
+            print(f"[tests-modules-modifies] NEUTRE {path} : module saute a la "
+                  f"collecte ({' ; '.join(reasons)})")
         if reds:
             for path, names in reds:
                 if names:
@@ -408,9 +472,9 @@ def main(argv: list[str] | None = None) -> int:
             return rc
         if not playable:
             print(f"[tests-modules-modifies] aucun fichier collectable : "
-                  f"{len(neutrals)} neutre(s) ; la suite lourde couvre la PR")
+                  f"{len(neutrals) + len(skipped)} neutre(s) ; la suite lourde couvre la PR")
             return 0
-        print(f"[tests-modules-modifies] {len(neutrals)} fichier(s) neutre(s) ecarte(s), "
+        print(f"[tests-modules-modifies] {len(neutrals) + len(skipped)} fichier(s) neutre(s) ecarte(s), "
               f"{len(playable)} joue(s)")
 
     # Phase 2 -- les tests, dans un budget de temps. Certains temoins sont
@@ -418,20 +482,26 @@ def main(argv: list[str] | None = None) -> int:
     # rapide, 163 s a elles seules) ; le budget est coupe, comme le plafond
     # de fichiers : aucun verdict sur cette PR, la suite lourde reste le
     # filet. 0 = pas de budget.
-    run_cmd = [sys.executable, "-m", "pytest", "-q", *playable]
-    try:
-        proc = subprocess.run(
-            run_cmd,
-            cwd=root,
-            timeout=args.run_budget or None,
-            env=child_env(os.environ),
-        )
-    except subprocess.TimeoutExpired:
-        print(f"[tests-modules-modifies] budget de temps atteint "
-              f"({args.run_budget} s) : aucun verdict sur cette PR, "
-              "la suite lourde la couvre", file=sys.stderr)
-        return 0
-    return proc.returncode
+    run_deadline = time.monotonic() + args.run_budget if args.run_budget else None
+    code = 0
+    for start, rels in by_suite(root, playable):
+        remaining = None if run_deadline is None else run_deadline - time.monotonic()
+        try:
+            if remaining is not None and remaining <= 0:
+                raise subprocess.TimeoutExpired("pytest", args.run_budget)
+            proc = subprocess.run(
+                [sys.executable, "-m", "pytest", "-q", *rels],
+                cwd=root / start,
+                timeout=remaining,
+                env=child_env(os.environ),
+            )
+        except subprocess.TimeoutExpired:
+            print(f"[tests-modules-modifies] budget de temps atteint "
+                  f"({args.run_budget} s) : aucun verdict sur la suite "
+                  f"{start or 'de la racine'}, la suite lourde la couvre", file=sys.stderr)
+            break
+        code = code or proc.returncode
+    return code
 
 
 if __name__ == "__main__":
