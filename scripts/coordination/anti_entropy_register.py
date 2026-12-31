@@ -409,13 +409,75 @@ REGISTRE: tuple[Entree, ...] = (
         # de branche du correctif ne survivra pas au squash ; l'EMPREINTE du
         # code de l'instrument est la voie qui tient apres la fusion, quel que
         # soit le jour du squash.
-        reference=Reference(0.0, "2026-12-08",
-                            "issue #23175 (noyau #30552/#31140), visite du "
-                            "2026-12-08 -- instrument corrige : le noyau "
-                            "`coursia-argumentanalysis`, publie dans "
+        #
+        # DIX-SEPTIEME rebasage (2026-12-31, #23175, lane
+        # myia-po-2026:CoursIA) -- et le septieme qui change la GRANDEUR :
+        # trois noyaux d'environnement, mesures `python` dans leur carnet
+        # porteur et publies dans `docs/reference/kernels-runtime.md`,
+        # entrent dans la table (`acestep`, `clipspy-31476`,
+        # `coursia-maf`). Sur le meme arbre aligne (origin/main =
+        # ba710e8ce9), l'instrument d'avant rend 5 et l'instrument corrige
+        # 1 : 4 carnets au nom canonique y etaient `ambigu` pour un noyau
+        # mesure et publie mais absent de la table ; celui qui reste nomme
+        # sa raison (`noyau-inconnu` : PhysiqueML-14, noyau `physiqueml14`,
+        # mesure `python`, publie nulle part hors le manifeste de
+        # dependances genere). Comparer 1 a 5 fabriquerait un verdict sur
+        # deux grandeurs : la reference repart NEUVE, comme le demande le
+        # critere 2 de l'issue, et la reference precedente (0) rejoint
+        # l'historique.
+        #
+        # Le code de l'instrument change pour un autre motif que la table :
+        # depuis le 2026-12-12 elle vit dans le module de classification
+        # voisin, hors de l'identite `path@commit` du seul script -- une
+        # extension de la table n'y changeait ni l'identite ni l'empreinte,
+        # et la serie du registre aurait lu la baisse 5 -> 1 comme un
+        # progres du depot. La docstring de l'instrument date l'extension.
+        # L'identite declaree est le commit de branche (le squash de la PR
+        # la remplacera ; l'empreinte du code normalise est la voie qui
+        # tient apres la fusion) ; une identite d'instrument a plusieurs
+        # fichiers reste a ecrire.
+        reference=Reference(1.0, "2026-12-31",
+                            "issue #23175 (noyaux mesures et publies), visite "
+                            "du 2026-12-31 -- instrument corrige : les noyaux "
+                            "`acestep`, `clipspy-31476` et `coursia-maf`, "
+                            "publies dans kernels-runtime.md, entrent dans la "
+                            "table ; les 4 carnets porteurs, au nom "
+                            "canonique, repassent en conforme ; reste 1 "
+                            "(`physiqueml14`, noyau non publie)",
+                            instrument=("scripts/notebook_tools/"
+                                        "inventory_notebook_names.py"
+                                        "@e9b0839080724a8c55019948168a2e3c2efe4670"),
+                            empreinte=("8354d96ee5faa5463c144b4b0654188f"
+                                       "cf070fd50c263ef28edbf7aa63c09bc7")),
+        # Les points anterieurs de la serie, avec leur SOURCE et
+        # l'IDENTITE de l'instrument qui les a produits. L'identite
+        # declaree est celle du PRODUISANT : c'est elle qui fait le
+        # groupe de la serie (cf `serie_par_instrument`), et c'est elle
+        # qui permet de lire la serie de l'instrument d'avant #23193 —
+        # celle-la meme qui vaut « RECULE » (776 -> 813 -> 840).
+        historique=(
+            # Reference rebassee precedente (dix-septieme rebasage, #23175,
+            # 2026-12-31) : la reference 0.0 du 2026-12-08, vivante jusqu'a
+            # ce rebasage. Elle declarait l'identite de branche f169e031
+            # (PR #34140), morte au squash 2a5e3950 pose sur main le
+            # 2026-12-27 ; le code de l'instrument est le meme (empreinte
+            # fb47e650 inchangee). Comme pour les points 28 et 5 de la
+            # serie, le point declare l'identite RESOLVABLE de main -- le
+            # squash 2a5e3950 -- et date le point du jour ou cette
+            # identite est devenue derivable : a la fin du 08/12 le
+            # squash n'existait pas encore. Les commentaires internes
+            # retracent les rebasages d'identite qui l'ont reconduite
+            # jusqu'au seizieme.
+            Reference(0.0, "2026-12-27",
+                            "issue #23175 (noyau #30552/#31140), "
+                            "reference rebassee precedente (reference "
+                            "vivante jusqu'au dix-septieme rebasage ; "
+                            "instrument corrige : le "
+                            "noyau `coursia-argumentanalysis`, publie dans "
                             "kernels-runtime.md, entre dans la table ; les 21 "
                             "carnets de SymbolicAI/ArgumentAnalysis, au nom "
-                            "canonique, repassent en conforme",
+                            "canonique, repassent en conforme ; identite "
+                            "resoluble = squash 2a5e3950 de #34140)",
                             # Rebasage du 2026-12-12 (tranche T7 de #26364, lane
                             # mcode-cloud-74) : la couche de CLASSIFICATION sort de
                             # l'instrument dans un module pur voisin. Le code de
@@ -613,16 +675,9 @@ REGISTRE: tuple[Entree, ...] = (
                             # documente au huitieme rebasage.
                             instrument=("scripts/notebook_tools/"
                                         "inventory_notebook_names.py"
-                                        "@f169e0311817d1240365e582d2c4a075db17ad26"),
+                                        "@2a5e3950252c7d4bfd4758e7af888bf7f32c7aa2"),
                             empreinte=("fb47e6501290eb83984e721f7202fe9a"
                                        "60619ef34c383317f1bff85c72579136")),
-        # Les points anterieurs de la serie, avec leur SOURCE et
-        # l'IDENTITE de l'instrument qui les a produits. L'identite
-        # declaree est celle du PRODUISANT : c'est elle qui fait le
-        # groupe de la serie (cf `serie_par_instrument`), et c'est elle
-        # qui permet de lire la serie de l'instrument d'avant #23193 —
-        # celle-la meme qui vaut « RECULE » (776 -> 813 -> 840).
-        historique=(
             Reference(1.0, "2026-12-07",
                       "issue #30854 (canon #5081), reference rebassee "
                       "precedente (mesuree le 2026-12-06 sur la branche du "
