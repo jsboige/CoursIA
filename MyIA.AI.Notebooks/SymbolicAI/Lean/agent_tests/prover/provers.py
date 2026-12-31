@@ -736,7 +736,7 @@ def _compile_final_verify(tactic_tools, *, deadline_s: float | None = None,
     """
     result = premier if premier is not None else json.loads(tactic_tools.compile())
     if not result.get("organ_refused") \
-            or not _organ_refusal_retryable(result.get("organ_refusal_reason")):
+            or not _organ_refusal_retryable(result.get("organ_refused_reason")):
         return result
     borne = _FINAL_VERIFY_WAIT_CAP_S if deadline_s is None \
         else max(0.0, min(_FINAL_VERIFY_WAIT_CAP_S, deadline_s))
@@ -745,7 +745,7 @@ def _compile_final_verify(tactic_tools, *, deadline_s: float | None = None,
         sleep(min(30.0, borne - (monotonic() - debut)))
         result = json.loads(tactic_tools.compile())
         if not result.get("organ_refused") \
-                or not _organ_refusal_retryable(result.get("organ_refusal_reason")):
+                or not _organ_refusal_retryable(result.get("organ_refused_reason")):
             break
     return result
 

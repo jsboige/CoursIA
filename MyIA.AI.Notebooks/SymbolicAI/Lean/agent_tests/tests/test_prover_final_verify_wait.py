@@ -60,20 +60,20 @@ class _Outils:
 
 
 _REFUS_CAP = {"organ_refused": True,
-              "organ_refusal_reason": "cap machine-wide 8: population native 8 + budget demande 2 > cap"}
+              "organ_refused_reason": "cap machine-wide 8: population native 8 + budget demande 2 > cap"}
 _REFUS_EPINGLE = {"organ_refused": True,
-                  "organ_refusal_reason": "cache .lake/build present sans epingle connue : "
+                  "organ_refused_reason": "cache .lake/build present sans epingle connue : "
                                           "origine inconnue, l'auto-epinglage ne tranche pas"}
 _REFUS_TELEMETRIE = {"organ_refused": True,
-                     "organ_refusal_reason": "telemetrie indisponible: commit (fail-closed)"}
+                     "organ_refused_reason": "telemetrie indisponible: commit (fail-closed)"}
 _VERT = {"success": True, "sorry_count": 0}
 
 
 def test_une_epingle_ou_la_telemetrie_ne_se_ressaiera_pas():
     env = _helpers()
-    assert env["_organ_refusal_retryable"](_REFUS_EPINGLE["organ_refusal_reason"]) is False
-    assert env["_organ_refusal_retryable"](_REFUS_TELEMETRIE["organ_refusal_reason"]) is False
-    assert env["_organ_refusal_retryable"](_REFUS_CAP["organ_refusal_reason"]) is True
+    assert env["_organ_refusal_retryable"](_REFUS_EPINGLE["organ_refused_reason"]) is False
+    assert env["_organ_refusal_retryable"](_REFUS_TELEMETRIE["organ_refused_reason"]) is False
+    assert env["_organ_refusal_retryable"](_REFUS_CAP["organ_refused_reason"]) is True
     assert env["_organ_refusal_retryable"]("budget insuffisant (binding=ram)") is True
 
 
@@ -126,6 +126,19 @@ def test_un_premier_verdict_refuse_est_reutilise_sans_recompiler():
     resultat = env["_compile_final_verify"](outils, deadline_s=600, premier=_REFUS_CAP,
                                             sleep=horloge.sleep, monotonic=horloge.monotonic)
     assert resultat == _VERT and outils.appels == 1
+
+
+def test_la_cle_lue_est_celle_emise_par_compile():
+    """Les verdicts factices portent la clé que `TacticTools.compile()`
+    émet réellement (`tools.py`), pas une orthographe voisine : la réserve
+    de PR #35961 (la lecture d'une clé absente rendait tout refus
+    retirable, attente jusqu'à 600 s)."""
+    source = (ROOT / "prover" / "tools.py").read_text(encoding="utf-8")
+    assert '"organ_refused_reason":' in source
+    assert '"organ_refusal_reason":' not in source
+    for refus in (_REFUS_CAP, _REFUS_EPINGLE, _REFUS_TELEMETRIE):
+        assert "organ_refused_reason" in refus
+        assert "organ_refusal_reason" not in refus
 
 
 def test_le_kind_non_mesure_derive_du_drapeau_unmeasured():
