@@ -472,7 +472,7 @@ def collect_targets(targets: Sequence[str], root: Path) -> list[Path]:
             path = root / path
         if path.is_dir():
             for candidate in sorted(path.rglob("*")):
-                if SKIP_DIRS & set(candidate.parts):
+                if SKIP_DIRS & set(candidate.relative_to(path).parts):
                     continue
                 if candidate.suffix in (".md", ".ipynb"):
                     found.append(candidate)

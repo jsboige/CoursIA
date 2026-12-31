@@ -1,9 +1,0 @@
-date: '2026-12-30'
-by: myia-po-2028:CoursIA-2
-python_sha: d27aaf392bc67411ec37ebda9ad5af6249f10890
-csharp_sha: 71fd2cf0dbc0a26128ec22971f20d9e40f5439d6
-content_python_sha: 253d820ec8ca81250b38b6f9566c95ad69d9fdee8d3e74bec79b6d60745b9522
-content_csharp_sha: db8898c1ecc3e434024232350c5cb399dc67fa3e013e02681f9c32758909dae2
-reason: libelles de navigation DL/MLC alignes sur nouveaux index (#35398), markdown
-  seul, code et sorties intacts
-audit_kind: manual

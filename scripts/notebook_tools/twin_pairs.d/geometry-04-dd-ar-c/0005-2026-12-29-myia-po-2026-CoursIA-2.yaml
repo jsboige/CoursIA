@@ -1,0 +1,17 @@
+date: '2026-12-29'
+by: myia-po-2026:CoursIA-2
+python_sha: 9b45ed6f0fa74eb65a7df66b3b089b35cca798a6
+csharp_sha: 1e7200b306f0489724131ee4d04916af79aad6e0
+content_python_sha: d71700dcf0702d97f069a4ed341b89a2fad768367eeaddd95989921655bce4c4
+content_csharp_sha: e0e313f034d719d493c9b00d72abbb67afc0d5d2d692dd510f6fe8cca3e46ef6
+reason: 'Alignement de la règle perp_para sur les quatre placements de la droite commune
+  (issue #33191, point 4). Le jumeau Python indexe désormais les faits perp par droite
+  commune, comme le jumeau C#, et porte le même témoin exécuté : les deux carnets
+  affichent « temoin perp_para : 4 positions sur 4 ». Re-exécution complète du carnet
+  Python (11 cellules, 0 erreur). Fil rouge inchangé : mêmes tours, mêmes faits, mêmes
+  résidus. Après alignement, 10 des 11 cellules de code ont des sorties identiques
+  dans les deux carnets ; la onzième imprime le même reste du paragraphe 4 dans la
+  notation de chaque outil. Côté C#, une ligne markdown du tableau de parité (cellule
+  30) élargit le périmètre comparé au témoin de la règle ; code, sorties et métadonnées
+  inchangés.'
+audit_kind: manual
