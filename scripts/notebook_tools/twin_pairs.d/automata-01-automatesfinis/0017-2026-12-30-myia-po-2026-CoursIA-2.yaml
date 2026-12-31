@@ -1,0 +1,10 @@
+date: '2026-12-30'
+by: myia-po-2026:CoursIA-2
+python_sha: d6a258d3693d97ae4cb3edfccec1e5a657b6839c
+csharp_sha: 4e6cb3f73be58ddacafa8d16017e0c60a3aaa5b7
+content_python_sha: a0820ac0eb446b25a2cc2d09147c72d4496e5cee040751ec4c697435ccd63ddc
+content_csharp_sha: f475e21d721fcc1e121b73a7290c0d7b2581d234822044642847ba6cc49fb60b
+reason: 'Re-execution du jumeau Python apres ajout de commentaires dans deux cellules
+  de code de la section 5 (organe check_uncommented_code, #26690) ; sorties identiques
+  a l''attestation 0016, jumeau C# inchange'
+audit_kind: manual
