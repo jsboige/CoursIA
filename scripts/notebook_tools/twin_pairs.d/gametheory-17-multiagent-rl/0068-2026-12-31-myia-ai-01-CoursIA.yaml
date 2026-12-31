@@ -1,0 +1,12 @@
+date: '2026-12-31'
+by: myia-ai-01:CoursIA
+python_sha: 65b46c8930241ff54d1d04c875067e530da3334b
+csharp_sha: 6c840324d6ee87a96092585dc79e7d711f613fa5
+content_python_sha: 9b7d6e588463f109864a73942dd051818a2a8101691e4d7e51b3a45b45703250
+content_csharp_sha: 6b7c39e9366ed8939f7a8cdde0079586b7d8976588b4d33eb0cb57fee9f02a94
+rust_sha: 705ba24035e2f95f125ee8d4589c88818c0ce286
+content_rust_sha: 50234aff606a19ba270f17bf3501ad8e02c5c033d21c1ffd10c746a900244bd4
+reason: 'rejeu complet du carnet Python sous 3.11.18 avec pokerkit : sorties texte
+  des cellules inchangées identiques à main ; énoncés et cellules de travail des exercices
+  séparés, code du cours inchangé'
+audit_kind: manual

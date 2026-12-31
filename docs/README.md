@@ -460,6 +460,16 @@ Preuves visuelles attachées à un chantier : elles ne vivent pas dans `transien
 | [captures/31407-vignettes-sudoku/README.md](captures/31407-vignettes-sudoku/README.md) | Ce que les vignettes de carte Sudoku livrées par #31407 sont réellement : la **première figure committée** de chaque carnet, grille ou non (2 grilles sur 7, les autres des courbes et des barres) ; capture de la page de listing Quarto rendue en témoin, et explication du décalage d'index de la citation arXiv du carnet Sudoku-16 |
 | [captures/29869/README.md](captures/29869/README.md) | Quatre captures exactes des sorties committées du carnet GROTH-07b ; les figures 1 et 2 varient entre exécutions malgré un code inchangé (#29869) |
 
+## Film du dépôt (docs/film-du-depot/)
+
+Le film de l'historique du dépôt — une animation [Gource](https://gource.io/) de son historique git —, les trames qui le racontent et les mesures qu'on en tire. C'est un sujet du dépôt entier : il vivait jusqu'ici dans le README de la série Vibe-Coding (#36235). Le film lui-même vit hors dépôt ; l'outillage est dans `scripts/gource/`.
+
+| Fichier | Description |
+|---------|-------------|
+| [film-du-depot/README.md](film-du-depot/README.md) | Page d'accueil du film : où le trouver, ce qu'il montre et ce qu'il ne montre pas, les jalons de l'historique, les huit trames clés |
+| [film-du-depot/releves.md](film-du-depot/releves.md) | Relevé hebdomadaire de l'équilibre de la structuration du dépôt (#31751), le plus récent en haut : une paire de trames et une lecture en chiffres par relevé |
+| [film-du-depot/fabrication.md](film-du-depot/fabrication.md) | Binaire Gource compilé avec trois patches, tables de variantes, lectures OCR et journal du moteur, recette de la capture du journal au rendu hebdomadaire |
+
 ## Audit sémantique cross-famille (docs/audit/)
 
 Cadrage **méthodologique** de l'audit sémantique (grade B-méthodologique, EPIC #4208 + #8052). Les **comptes-rendus** de cycle et les **findings** ne vivent pas ici : dashboard RooSync pour l'éphémère, issue GitHub pour l'actionnable (règle HARD [audit-cross-source-distillation.md](../.claude/rules/audit-cross-source-distillation.md)).
