@@ -510,8 +510,42 @@ d'une population à partir de l'autre.
 
 | Modèle | FVU tous jetons | FVU **sans** la position initiale | Jetons | Variance expliquée (tous → sans) |
 |---|---:|---:|---:|---:|
-| Base | 0,6855 | **0,2930** | 2 759 → 2 739 | 31,5 % → **70,7 %** |
+| Base | 0,6855 (scellée) · **0,685** (ce run) | **0,2930** | 2 759 → 2 739 | 31,5 % → **70,7 %** |
 | Jumeau | 0,7104 | **0,3811** | 2 759 → 2 739 | 29,0 % → **61,9 %** |
+
+**Deux valeurs pour la base, et pourquoi.** La valeur **scellée** de la base
+(0,6855 — FVU 522,005148, 31 889 features mortes) vient de l'exécution
+d'origine de l'archive `traces/calib_fidelity_qwen3-1-7b-base_layer14of28.npz`
+(PR #12938) ; la valeur **de ce run** (0,685 — FVU 521,811432, 31 890
+features mortes) est celle que porte l'artefact `..._base_sanspos0_...npz`
+livré ici, sur la population « tous jetons » de la même passe. L'écart est
+petit mais **non nul** : 0,04 % sur la MSE, une feature sur le compte des
+mortes, et le FVU arrondi au 4ᵉ chiffre. Il n'est pas dû à un seuil, ni à un
+jeu de prompts différent (2 759 jetons dans les deux cas, mêmes 5 jeux) :
+l'archive d'origine a été produite **avant** que l'organe n'écrive le bloc
+`pairing` dans sa meta (PR #35380) et n'a pas été rejouée depuis.
+
+**La re-mesure indépendante du 31/12 (04:05Z, carte 2 de `myia-ai-01`).** Le
+même organe, exécuté une seconde fois sur la même carte et le même commit, rend
+**les chiffres de l'artefact de ce run au chiffre près** : FVU 0,685, MSE
+521,811432, 31 890 features mortes, 2 759 jetons, en **23,7 s** de mur. La
+valeur de ce run est donc reproductible ; la valeur scellée, elle, n'est pas
+rejouable par l'organe d'aujourd'hui — d'où les deux chiffres affichés, et
+l'écart de 0,04 % qu'il ne faut pas confondre avec un effet de la population.
+
+```text
+python scripts/extract_sae_fidelity.py --model Qwen/Qwen3-1.7B-Base \
+  --sae-repo Qwen/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50 --layer 14 \
+  --out-dir traces
+[set] code_python: {'n_tokens': 625, 'reconstruction_mse': 397.605419, 'fvu': 0.6848, 'l0_measured': 50.0}
+[out] traces/calib_fidelity_qwen3-1-7b-base_layer14of28.npz (0.3 Mo)
+[done] 23.7s
+```
+
+La variance expliquée est **inchangée** dans les deux lectures : 1 − 0,6855 =
+0,3145 et 1 − 0,685 = 0,315, soit 31,5 % dans les deux cas ; les 70,7 % et les
+61,9 % du tableau sont ceux de la population sans premier jeton, qui ne bouge
+pas. Aucun verdict du §1 n'est déplacé par cette distinction.
 
 FVU par jeu, sans la position initiale — base : `code_python` 0,2995 ·
 `prose_fr` 0,3103 · `dialogue` 0,3205 · `math` 0,3336 · `narrative_en` 0,3222 ;
