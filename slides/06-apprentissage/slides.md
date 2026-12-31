@@ -2982,6 +2982,10 @@ layout: dense
      echelle naturelle ; la bande les peint par remplissage d'eau, la figure
      la plus haute reduite la premiere. La bande part du haut de la colonne
      de texte : le diagramme, borne en hauteur, y gagne 28 px.
+     La perte du DQN porte le facteur gamma : l'export d'equation d'origine
+     l'omettait, alors que le pseudo-code voisin (img_130) et les deux cibles
+     du double Q-learning l'ecrivent — ecart delibere, ce n'est plus une
+     transcription fidele (revue ai-01 du 31/12).
      La diapo passe au layout `dense` : en `default` (corps a 18 px, colonne
      qui commence 26 px plus bas), la meme composition sort du cadre (bas du
      texte a 613 px) ; en `dense`, la colonne mesure 447 px, bas du texte a
@@ -2991,7 +2995,7 @@ layout: dense
 
 - Récentes avancées
 - Q-learning double
-- Pb: surestimation de $Q$ (malédication de l’optimiseur)
+- Pb: surestimation de $Q$ (malédiction de l’optimiseur)
 - → Double estimateur $Q_1$ et $Q_2$ découplés (non biaisés)
 
 $$Q_1(s,a) \to r + \gamma\, Q_2\big(s',\ \arg\max_a Q_1(s',a)\big)$$
@@ -3017,7 +3021,7 @@ $$\mathit{error} = \big|Q(s,a) - T(S)\big| \qquad p = (\mathit{error} + \varepsi
 
 <p class="adv-perte">Pseudo-code du DQN (à droite), perte :</p>
 
-$$L = \tfrac{1}{2}\Big[\underbrace{r + \max_{a'} Q(s',a')}_{\text{cible}} - \underbrace{Q(s,a)}_{\text{prédiction}}\Big]^2$$
+$$L = \tfrac{1}{2}\Big[\underbrace{r + \gamma \max_{a'} Q(s',a')}_{\text{cible}} - \underbrace{Q(s,a)}_{\text{prédiction}}\Big]^2$$
 
 <p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-13-Curiosite-RND-Python.ipynb">RL-13-Curiosite-RND-Python.ipynb</a> (exploration et curiosité).</p>
 
