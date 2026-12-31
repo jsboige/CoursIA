@@ -1,0 +1,10 @@
+date: '2026-12-31'
+by: myia-po-2023:CoursIA-2
+python_sha: c37c57f2235f0d6df38b0b9ee496589fe56a860a
+csharp_sha: fe8f8cabae2b4b282115f60700a4110146c7d986
+content_python_sha: 80605bcca9bb18f6b3049ab3a31f55d48f04c374adc351e2f85c058075e63c07
+content_csharp_sha: c9a6b68c629c7e619df1a3d1af0878bba667e2c6a340fa6eeacf01863cc799aa
+reason: 'Audit firsthand : diff Python vs origin/main = 2 cellules markdown (bullets
+  prose sur langue/genre), aucun code ni sortie touche ; cote C# inchangee ; la variation
+  est une seule prose, le SHA 0003 enregistre le blob de main, pas la tete'
+audit_kind: manual
