@@ -463,8 +463,9 @@ theorem finnedCounterFin_compatible :
   · intro c v hv
     fin_cases c <;> simp_all [finnedState, finnedCounterSolutionFin]
 
-/-- The target `8` is a fin, hence a position: the elimination is not
-    justified there. -/
+/-- The target `8` is a fin: it is a position, and `fins_iff` puts it outside every
+    cover. Such a target therefore always breaks two premises at once, and the
+    elimination is not justified there. -/
 theorem counterexample_finned_target_is_fin :
     ((8 : Fin 9) ∈ finnedFish.fins) ∧ ((8 : Fin 9) ∈ finnedFish.spots) ∧
       ¬ Justified finnedScopes (candidateBoard finnedScopes finnedState)
@@ -473,47 +474,112 @@ theorem counterexample_finned_target_is_fin :
     show (8 : Fin 9) ∈ ({0, 1, 8, 3, 4, 6} : Finset (Fin 9)) by decide,
     finned_not_justified_of_solution finnedCounterFin_compatible (by decide)⟩
 
-/-- Cell `0` is a witness position and the solution carries `0` there:
-    the elimination is not justified there. -/
-theorem counterexample_finned_target_is_spot :
-    ((0 : Fin 9) ∈ finnedFish.spots) ∧
-      ¬ Justified finnedScopes (candidateBoard finnedScopes finnedState)
-        (Effect.elim 0 0) :=
-  ⟨show (0 : Fin 9) ∈ ({0, 1, 8, 3, 4, 6} : Finset (Fin 9)) by decide,
-    finned_not_justified_of_solution finned_compatible (by decide)⟩
+/-- A small finned fish on the scopes of the first counterexample: the base
+    `{0, 1, 2}` also serves as the block, and the fin `1` lies in it. The fish is
+    complete; only the chosen target can break a premise of the rule. -/
+def finnedSmallFish :
+    FinnedFish finnedCounterScopesA finnedCounterState (0 : Fin 3) where
+  base := {({0, 1, 2} : Finset (Fin 4))}
+  base_mem := by
+    intro r hr
+    rw [Finset.mem_singleton.mp hr]
+    decide
+  base_disjoint := by
+    intro a ha b hb hne
+    exact (hne ((Finset.mem_singleton.mp ha).trans (Finset.mem_singleton.mp hb).symm)).elim
+  cover := {({0, 3} : Finset (Fin 4))}
+  cover_mem := by
+    intro u hu
+    rw [Finset.mem_singleton.mp hu]
+    decide
+  card_eq := by decide
+  spots := {0, 1}
+  spots_iff := by
+    intro r hr c hc
+    obtain rfl := Finset.mem_singleton.mp hr
+    fin_cases c
+    · exact ⟨fun _ => finned_candidate_of_no_clue rfl (by intro d; fin_cases d <;> decide),
+        fun _ => by decide⟩
+    · exact ⟨fun _ => finned_candidate_of_no_clue rfl (by intro d; fin_cases d <;> decide),
+        fun _ => by decide⟩
+    · constructor
+      · intro h; exact absurd h (by decide)
+      · intro hcan; exact absurd hcan.1 (by decide)
+    · exact absurd hc (by decide)
+  nonempty := by
+    intro r hr
+    obtain rfl := Finset.mem_singleton.mp hr
+    exact ⟨0, by decide, by decide⟩
+  fins := {1}
+  fins_iff := by
+    intro c
+    fin_cases c <;> decide
+  block := {0, 1, 2}
+  block_mem := by decide
+  fins_mem := by
+    intro f hf
+    rw [Finset.mem_singleton.mp hf]
+    decide
 
-/-- A solution carrying `0` at cell `1`, in a cover but outside
-    the block: `1, 0, 3, 2, 1, 3, 0, 3, 2`. -/
-def finnedCounterSolutionOutside : Solution (Fin 9) (Fin 4) := fun c =>
-  if c = 0 ∨ c = 4 then 1 else if c = 1 ∨ c = 6 then 0 else if c = 3 ∨ c = 8 then 2 else 3
+/-- The base of the small fish is a full house: the presence premise holds. -/
+theorem finnedSmallFish_present :
+    ∀ σ : Solution (Fin 4) (Fin 3),
+      State.Compatible finnedCounterScopesA finnedCounterState σ →
+      ∀ a ∈ finnedSmallFish.base, ∃ c ∈ a, σ c = 0 := by
+  intro σ hσ a ha
+  obtain rfl := Finset.mem_singleton.mp ha
+  exact hidden_present_of_full_house _ (by decide) (by decide) 0 σ hσ
 
-set_option maxHeartbeats 1000000 in
-/-- The outside solution respects the witness scopes and clues. -/
-theorem finnedCounterOutside_compatible :
-    State.Compatible finnedScopes finnedState finnedCounterSolutionOutside := by
+/-- The solution carrying `0` at position `0`: `0, 1, 2, 1`. -/
+def finnedCounterSolutionSpot : Solution (Fin 4) (Fin 3) := fun c =>
+  if c = 0 then 0 else if c = 2 then 2 else 1
+
+/-- This solution respects the scopes and the clue. -/
+theorem finnedCounterSpot_compatible :
+    State.Compatible finnedCounterScopesA finnedCounterState finnedCounterSolutionSpot := by
   refine ⟨?_, ?_⟩
   · intro s hs
-    simp only [finnedScopes, Finset.mem_union, finnedBases, finnedCovers,
-      Finset.mem_insert, Finset.mem_singleton] at hs
-    rcases hs with ((rfl | rfl) | (rfl | rfl)) | rfl
+    simp only [finnedCounterScopesA, Finset.mem_insert, Finset.mem_singleton] at hs
+    rcases hs with rfl | rfl | rfl
     all_goals
       intro c d hc hd heq
-      fin_cases c <;> fin_cases d <;> simp_all [finnedCounterSolutionOutside]
+      fin_cases c <;> fin_cases d <;> simp_all [finnedCounterSolutionSpot]
   · intro c v hv
-    fin_cases c <;> simp_all [finnedState, finnedCounterSolutionOutside]
+    fin_cases c <;> simp_all [finnedCounterState, finnedCounterSolutionSpot]
 
-/-- Outside the block, injectivity no longer ties the target to the fin:
-    the elimination is not justified. -/
+/-- The target `0` is in the cover and in the block, but it is a position: a
+    compatible solution carries `0` there. Only the premise that the target is not a
+    position is broken. -/
+theorem counterexample_finned_target_is_spot :
+    (({0, 3} : Finset (Fin 4)) ∈ finnedSmallFish.cover) ∧
+      ((0 : Fin 4) ∈ ({0, 3} : Finset (Fin 4))) ∧
+      ((0 : Fin 4) ∈ finnedSmallFish.block) ∧
+      ((0 : Fin 4) ∈ finnedSmallFish.spots) ∧
+      ¬ Justified finnedCounterScopesA
+        (candidateBoard finnedCounterScopesA finnedCounterState) (Effect.elim 0 0) :=
+  ⟨show (({0, 3} : Finset (Fin 4)) ∈ ({({0, 3} : Finset (Fin 4))} : Finset (Finset (Fin 4))))
+      by decide,
+    by decide,
+    show (0 : Fin 4) ∈ ({0, 1, 2} : Finset (Fin 4)) by decide,
+    show (0 : Fin 4) ∈ ({0, 1} : Finset (Fin 4)) by decide,
+    finned_not_justified_of_solution finnedCounterSpot_compatible (by decide)⟩
+
+/-- The target `3` is in the cover and is not a position, but it is outside the
+    block: injectivity no longer ties it to the fin `1`, which carries `0`. Only the
+    block premise is broken. -/
 theorem counterexample_finned_target_outside_block :
-    ((1 : Fin 9) ∈ ({1, 4} : Finset (Fin 9))) ∧
-      (({1, 4} : Finset (Fin 9)) ∈ finnedFish.cover) ∧
-      ((1 : Fin 9) ∉ finnedFish.block) ∧
-      ¬ Justified finnedScopes (candidateBoard finnedScopes finnedState)
-        (Effect.elim 1 0) :=
-  ⟨by decide,
-    show (({1, 4} : Finset (Fin 9)) ∈ finnedCovers) by decide,
-    show ((1 : Fin 9) ∉ ({6, 7, 8} : Finset (Fin 9))) by decide,
-    finned_not_justified_of_solution finnedCounterOutside_compatible (by decide)⟩
+    (({0, 3} : Finset (Fin 4)) ∈ finnedSmallFish.cover) ∧
+      ((3 : Fin 4) ∈ ({0, 3} : Finset (Fin 4))) ∧
+      ((3 : Fin 4) ∉ finnedSmallFish.block) ∧
+      ((3 : Fin 4) ∉ finnedSmallFish.spots) ∧
+      ¬ Justified finnedCounterScopesA
+        (candidateBoard finnedCounterScopesA finnedCounterState) (Effect.elim 3 0) :=
+  ⟨show (({0, 3} : Finset (Fin 4)) ∈ ({({0, 3} : Finset (Fin 4))} : Finset (Finset (Fin 4))))
+      by decide,
+    by decide,
+    show (3 : Fin 4) ∉ ({0, 1, 2} : Finset (Fin 4)) by decide,
+    show (3 : Fin 4) ∉ ({0, 1} : Finset (Fin 4)) by decide,
+    finned_not_justified_of_solution finnedCounterA_compatible (by decide)⟩
 
 end Sudoku_en
 
