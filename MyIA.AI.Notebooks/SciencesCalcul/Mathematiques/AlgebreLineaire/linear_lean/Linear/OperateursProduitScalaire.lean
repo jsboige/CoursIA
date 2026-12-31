@@ -17,10 +17,11 @@
   7.38, sens (a) ⇒ (b) et (f) ⇒ (a) ; 7.43), isométries et opérateurs
   unitaires (7.44, 7.49, 7.51, 7.53), valeurs singulières (7.64 (b),
   7.65, 7.68 (a), 7.69 sens direct, paire de Schmidt de l'exercice 7E.2)
-  et décomposition en valeurs singulières (7.70).
+  et décomposition en valeurs singulières (7.70), puis les normes
+  d'opérateurs (7.86) et les exercices 7F.1 et 7F.5.
   Restent à écrire : l'autre direction de 7.31 (un opérateur normal sur
   `ℂ` est diagonalisable dans une base orthonormée, par le théorème de
-  Schur 6.38) et la section 7F.
+  Schur 6.38) et le reste de la section 7F (notamment 7.82, 7.84, 7.85).
 
   Les espaces sont de dimension finie : Mathlib y fournit l'adjoint d'une
   application linéaire (`LinearMap.adjoint`, `≃ₗ⋆`) et l'algèbre de star
@@ -1437,6 +1438,75 @@ theorem singular_value_decomposition (T : E →ₗ[𝕜] F) :
         mul_assoc, mul_inv_cancel₀ hsK, mul_one]
 
 end ValeursSingulieres
+
+section NormesOperateurs
+
+variable {𝕜 E F G : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
+  [FiniteDimensional 𝕜 E] [NormedAddCommGroup F] [InnerProductSpace 𝕜 F]
+  [FiniteDimensional 𝕜 F] [NormedAddCommGroup G] [InnerProductSpace 𝕜 G]
+  [FiniteDimensional 𝕜 G]
+
+/-- **Axler 7.86** — la norme d'un opérateur `T ∈ L(E, F)` : le supremum de
+`‖T v‖` sur la boule unité. Délégation à la norme d'opérateur de Mathlib
+(`ContinuousLinearMap.opNorm`), la section 7F d'Axler n'en donnant pas
+d'autre définition ; le passage de `E →ₗ[𝕜] F` à `E →L[𝕜] F` passe par
+`LinearMap.toContinuousLinearMap` (espace de dimension finie). -/
+def normeOperateur (T : E →ₗ[𝕜] F) : ℝ :=
+  ‖(T.toContinuousLinearMap : E →L[𝕜] F)‖
+
+/-- La norme d'un opérateur est non négative. -/
+theorem normeOperateur_nonneg (T : E →ₗ[𝕜] F) : 0 ≤ normeOperateur T :=
+  norm_nonneg _
+
+/-- **Axler 7.86 (conséquence)** — si `‖T v‖ ≤ M ‖v‖` pour tout `v`, alors
+`‖T‖ ≤ M` : c'est la lecture « supremum sur la boule unité » de la
+définition. -/
+theorem normeOperateur_le_of_bound (T : E →ₗ[𝕜] F) {M : ℝ} (hM : 0 ≤ M)
+    (h : ∀ v, ‖T v‖ ≤ M * ‖v‖) : normeOperateur T ≤ M :=
+  ContinuousLinearMap.opNorm_le_bound (T.toContinuousLinearMap : E →L[𝕜] F) hM h
+
+/-- **Exercice 7F.5** — sous-multiplicativité : `‖S ∘ₗ T‖ ≤ ‖S‖ ‖T‖`. -/
+theorem normeOperateur_comp_le (S : F →ₗ[𝕜] G) (T : E →ₗ[𝕜] F) :
+    normeOperateur (S ∘ₗ T) ≤ normeOperateur S * normeOperateur T := by
+  have hcomp : (S ∘ₗ T).toContinuousLinearMap
+      = (S.toContinuousLinearMap : F →L[𝕜] G).comp (T.toContinuousLinearMap : E →L[𝕜] F) := by
+    ext v
+    rfl
+  simp only [normeOperateur]
+  rw [hcomp]
+  exact ContinuousLinearMap.opNorm_comp_le _ _
+
+/-- **Exercice 7F.1** — inégalité triangulaire inversée :
+`‖S‖ − ‖T‖ ≤ ‖S − T‖`. On écrit `S = (S − T) + T` et on applique
+l'inégalité triangulaire, puis le symétrique. -/
+theorem normeOperateur_sub_ge (S T : E →ₗ[𝕜] F) :
+    normeOperateur S - normeOperateur T ≤ normeOperateur (S - T) := by
+  have hsum : (S.toContinuousLinearMap : E →L[𝕜] F)
+      = (S - T).toContinuousLinearMap + (T.toContinuousLinearMap : E →L[𝕜] F) := by
+    simp only [map_sub]
+    rw [sub_add_cancel]
+  have h1 : normeOperateur S ≤ normeOperateur (S - T) + normeOperateur T := by
+    simp only [normeOperateur]
+    rw [hsum]
+    exact norm_add_le _ _
+  have hsum' : (T.toContinuousLinearMap : E →L[𝕜] F)
+      = (T - S).toContinuousLinearMap + (S.toContinuousLinearMap : E →L[𝕜] F) := by
+    simp only [map_sub]
+    rw [sub_add_cancel]
+  have h2 : normeOperateur T ≤ normeOperateur (T - S) + normeOperateur S := by
+    simp only [normeOperateur]
+    rw [hsum']
+    exact norm_add_le _ _
+  have hneg : (S - T).toContinuousLinearMap
+      = -((T - S).toContinuousLinearMap : E →L[𝕜] F) := by
+    simp only [map_sub, neg_sub]
+  have heq : normeOperateur (T - S) = normeOperateur (S - T) := by
+    simp only [normeOperateur]
+    rw [hneg]
+    exact (norm_neg _).symm
+  linarith
+
+end NormesOperateurs
 
 end
 
