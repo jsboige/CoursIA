@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-po-2028:CoursIA-2
+python_sha: 8477e411f5de32260245044a7c19a5e30603c0e9
+csharp_sha: bfc9f944ce0575bca8e7850daf7d19df5c4f6788
+content_python_sha: 19bc2d2169535b89b3acabb2ed53a1fe615e7c1f793c4e9ee3492783ad0f21e2
+content_csharp_sha: b4d342ef63b434d8bb07bdc29264563ef9957d2293a7f1818abfb0927ff13064
+reason: 'Cote Python relu : cellule 3, ajout de 2 lignes de commentaire d''en-tete
+  sur les imports et operateurs do/observe, code inchange ; cote C# Infer-05 relu
+  : cellule 3 deja commentee (// Installation Infer.NET), contenu inchange. Presentation
+  seule.'
+audit_kind: manual

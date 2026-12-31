@@ -53,7 +53,7 @@ Algorithmes de recherche classique, satisfaction de contraintes (CSP), résoluti
 | 22 | [Search-03d (C#) — Weighted A\* : recherche à…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03d-WeightedAstar-CSharp.ipynb) | BETA | Oui |
 | 23 | [Search-03d — Weighted A\* : recherche à sous-optimalité…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03d-WeightedAstar-Python.ipynb) | BETA | Oui |
 | 24 | [Search-03d — Weighted A\* : recherche à sous-optimalité…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03d-WeightedAstar-Rust.ipynb) | BETA | Oui |
-| 25 | [Search-03e : A* et l'optimalité sous heuristique…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb) | BETA | Non |
+| 25 | [Search-03e : A* et l'optimalité sous heuristique…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb) | BETA | Non |
 | 26 | [Search-03f · Réparer localement sous garantie : la…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03f-Reparer-Localement-Sous-Garantie-CSharp.ipynb) | BETA | Oui |
 | 27 | [Search-03f · Réparer localement sous garantie : la…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb) | BETA | Oui |
 | 28 | [Search-03f · Réparer localement sous garantie : la…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03f-Reparer-Localement-Sous-Garantie-Rust.ipynb) | BETA | Oui |
