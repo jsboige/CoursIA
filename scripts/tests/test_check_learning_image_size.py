@@ -80,6 +80,61 @@ def test_le_message_mentionne_le_ceiling_en_gib():
 
 
 # --------------------------------------------------------------------------
+# Deux images, deux plafonds : `taille` (learning) et `taille_codespaces`
+# --------------------------------------------------------------------------
+
+def test_le_plafond_codespaces_se_lit_dans_sa_section(tmp_path):
+    """L'image `:codespaces` a son propre plafond, sous une autre cle."""
+    chemin = _politique(tmp_path, {
+        "taille": {"plafond_octets": 42, "motif": "m", "source": "s"},
+        "taille_codespaces": {"plafond_octets": 7, "motif": "mc", "source": "sc"},
+    })
+    assert cis.lire_plafond(chemin)[0] == 42
+    plafond, section = cis.lire_plafond(chemin, "taille_codespaces")
+    assert plafond == 7
+    assert section["motif"] == "mc"
+
+
+def test_une_section_absente_est_une_erreur_pas_un_repli(tmp_path):
+    """Pas de repli silencieux sur `taille` : une cle absente est une erreur."""
+    chemin = _politique(tmp_path, {"taille": {"plafond_octets": 42}})
+    with pytest.raises(ValueError, match="taille_codespaces"):
+        cis.lire_plafond(chemin, "taille_codespaces")
+
+
+def test_le_message_d_echec_nomme_la_section_visee():
+    """Le remede doit viser le bon bloc de la politique."""
+    ok, message = cis.verdict(10 * GIB, 4 * GIB, "taille_codespaces")
+    assert not ok
+    assert "taille_codespaces" in message
+
+
+def test_la_politique_du_depot_declare_un_plafond_codespaces():
+    """Le plafond de `:codespaces` doit etre chiffre, motive et source."""
+    plafond, section = cis.lire_plafond(section="taille_codespaces")
+    assert plafond > 0
+    assert section.get("motif"), "le plafond codespaces doit porter un motif"
+    assert section.get("source"), "le plafond codespaces doit porter une source"
+    # les deux plafonds sont distincts : celui de Codespaces est le plus serre
+    plafond_learning, _ = cis.lire_plafond()
+    assert plafond < plafond_learning
+
+
+def test_le_cli_rend_le_verdict_de_la_section_demandee(tmp_path, monkeypatch, capsys):
+    chemin = _politique(tmp_path, {
+        "taille": {"plafond_octets": 10 * GIB},
+        "taille_codespaces": {"plafond_octets": 6 * GIB},
+    })
+    monkeypatch.setattr(cis, "taille_image", lambda image, timeout=900: 7 * GIB)
+    rc = cis.main(["--image", "x:y", "--politique", str(chemin),
+                   "--section", "taille_codespaces"])
+    assert rc == cis.EXIT_DEPASSE
+    assert "6.00 Gio" in capsys.readouterr().out
+    # meme image, l'autre section : elle passe
+    assert cis.main(["--image", "x:y", "--politique", str(chemin)]) == cis.EXIT_OK
+
+
+# --------------------------------------------------------------------------
 # La mesure : lecture d'un export `docker save`, dans les deux formats
 # --------------------------------------------------------------------------
 

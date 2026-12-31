@@ -10,12 +10,10 @@ Deux lectures, ecrites une seule fois :
    PR et declare un perimetre, et qu'aucune retractation posterieure
    (`[NOT-DELIVERED]`, `[INFO] candidate-delivered-revoked`) n'a desarmee.
 
-`tapis_perimetre` lit la premiere, `tapis_diff` et `tapis_repartie` la
-seconde. Extrait de `tapis_diff.py` pour tenir son plafond de lignes (03/12).
+`tapis_perimetre` lit la premiere, `tapis_diff` et `tapis_repartie` la seconde.
 
 Aucune lecture n'est reecrite : la clause `paths:`, la PR designee et la
-retractation sont celles de `scripts/check_lane_claim.py` et de
-`scripts/coordination/delivery_grammar.py`, les organes qui font autorite.
+retractation sont celles de `check_lane_claim.py` et `delivery_grammar.py`.
 """
 from __future__ import annotations
 
@@ -28,6 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_lane_claim
 import delivery_grammar
+from coordination.tapis_hors_marqueur import perimetre_hors_marqueur
 from coordination.tapis_marqueurs import _JAMAIS, _dt, FERME, OUVRE, evenements
 
 
@@ -83,10 +82,11 @@ def revocation(comments: list[dict]) -> datetime:
 
 def verifiables(evts, borne) -> list:
     """Les livraisons LISIBLES par un diff : elles designent une PR, declarent
-    un perimetre, et aucune retractation ne les a desarmees."""
+    un perimetre -- celui de la ligne du marqueur ou, a defaut, celui nomme
+    HORS de cette ligne (#12072) -- et aucune retractation ne les a desarmees."""
     return [e for e in evts
             if e.marque == "DELIVERED" and e.quand > borne
-            and pr_designee(ligne(e)) and perimetre(ligne(e))]
+            and pr_designee(ligne(e)) and (perimetre(ligne(e)) or perimetre_hors_marqueur(e))]
 
 
 def derniere(comments: list[dict]):

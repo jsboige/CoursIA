@@ -133,8 +133,8 @@ def test_le_worktree_wsl_a_son_propre_racine():
     assert wsl.name.endswith("-wsl")
     # Sous le scratch du clone principal, jamais a la racine d'un disque
     # (#34120), et d'un nom COURT : le chemin que `lean.exe` ecrit compte.
-    assert natif == organ.scratch_root() / "wt-23506"
-    assert wsl == organ.scratch_root() / "wt-23506-wsl"
+    assert natif == organ.scratch_root() / "at-23506"
+    assert wsl == organ.scratch_root() / "at-23506-wsl"
 
 
 def test_le_worktree_reste_deterministe_par_backend():

@@ -1,0 +1,14 @@
+date: '2026-12-28'
+by: myia-po-2023:CoursIA-2
+python_sha: 5bc5ea4a3fde1d3508f9cd69ee4003934a1a6f8f
+csharp_sha: e930843a04255098812d55530ac905386224d206
+content_python_sha: b07de01c5b1e0e356651fd9996cb269c0d47dcada65d9065dce6a97a3c7b9849
+content_csharp_sha: a8794b76230f5eb1382e082a38e7be3380ce9dd8955f1c39b5d09539bf608ddd
+rust_sha: 1852eef9e4d0acd86ab0abff611d5fa4fe42bb14
+content_rust_sha: 2d18e4a1e379ce07f9074c6e86aa34e0f2034a3e82194959bbd4d6e2057e893d
+reason: 'Tranche #35251 16 §4.6 cote Python : attribution corrige (Conitzer & Sandholm
+  2004, ref. 5), verification calcule les outcomes produits des cinq deviations de
+  type a et le tableau exact des quatre politiques, titre 4.6.3 corrige. Cotes C#
+  et Rust inchanges : memes defauts a corriger en tranches suivantes (Rust bloque
+  par #35250). Re-execution Papermill 17/17, 0 erreur.'
+audit_kind: manual

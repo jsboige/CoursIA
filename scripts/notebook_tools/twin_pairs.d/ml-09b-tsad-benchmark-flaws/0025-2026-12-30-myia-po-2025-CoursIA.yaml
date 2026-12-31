@@ -1,0 +1,18 @@
+date: '2026-12-30'
+by: myia-po-2025:CoursIA
+python_sha: f48539b4093a1558dd7da9af0bb9aaa792c01c27
+csharp_sha: 7597e55990a2502159da07aaa9e5b0ec637b9c54
+content_python_sha: 42ab12f27f82bd852e6df2fad3349f1a5d2c4325364fc22e76af602c12be8072
+content_csharp_sha: e90ed24b3543ac5493d0e71df30780f16d28ad792ab3ac3cca6d8a138e517201
+reason: 'Relecture manuelle des deux cotes sur le carnet fusionne (branche a jour
+  de origin/main 3cb61e9f3f42) : la PR ne touche que le jumeau C#, delta relue cellule
+  par cellule = 8 cellules markdown completees (9, 12, 14, 17, 22, 24, 25, 30), 44
+  cellules des deux cotes, 0 ajoutee, 0 supprimee, ordre des identifiants preserve,
+  cellules de code, sorties, execution_count identiques a main ; les 8 ajouts sont
+  relus sur les sorties du carnet fusionne (SPC 0.905 et MLP 0.901 sur tiltAPB4, SPC
+  0.195 et MLP 0.968 sur InternalBleeding16, SPC 0.967, 0.788 et 0.420 sur WalkingAceleration5)
+  ; jumeau Python intact, asymetrie declaree au manifeste (parity_level semantic,
+  redressement de densite #13410) ; l attestation 0019 de la branche est masquee par
+  la 0022 publiee sur main apres le deplacement du jumeau C# (#35256, sections 5 et
+  6), d ou cette nouvelle attestation.'
+audit_kind: manual

@@ -1,6 +1,6 @@
 # Tapis rapide — la voie légère du tirage des grains
 
-> REFERENCE — vivante — dernière révision 2026-12-29
+> REFERENCE — vivante — dernière révision 2026-12-31
 
 Issue : [#22983](https://github.com/jsboige/CoursIA/issues/22983). Code : `scripts/coordination/tapis_rapide.py`
 (fonctions pures et CLI), `scripts/coordination/tapis_marqueurs.py` (lecture des marqueurs de fil, extraite
@@ -731,6 +731,8 @@ personne ne pouvait nommer, et laissait passer des modules du chemin qui ne l'é
 | `scripts/coordination/tapis_leger_rapport.py` | le **rapport** du tirage léger : l'état de chaque grain et l'action à faire — extrait de `tapis_leger.py` |
 | `scripts/coordination/tapis_leger_texte_occupation.py` | la section **occupation** de la sortie texte du tirage léger — extraite de `tapis_leger_texte.py` |
 | `scripts/coordination/tapis_lisibles.py` | ce que le fil rend **lisible** : le dernier claim de chaque lane et les livraisons qu'un diff peut vérifier (#24461) — extraite de `tapis_diff.py` |
+| `scripts/coordination/tapis_renommages.py` | le **registre des renommages** appliqué à la preuve de livraison : un carnet renommé entre le marqueur et le diff garde le même nom des deux côtés (#35792) |
+| `scripts/coordination/tapis_hors_marqueur.py` | le **périmètre hors de la ligne du marqueur** : la clause `paths:` écrite sur sa propre ligne, relue par le parseur d'autorité (#35810) |
 | `scripts/coordination/tapis_occupation.py` | l'**occupation** d'un grain : l'urne de clôture (`candidate-delivered`) et la PR qui le tient — les deux marques, une seule décision, sur métadonnées seules (#28090) |
 | `scripts/coordination/tapis_public.py` | le **lot public** : la proposition comprise (la tranche, les ancres) — la voie que les tests rejouent |
 | `scripts/coordination/tapis_avance.py` | l'**avance** du curseur, bornée au lot : les trois états (décidé / parqué / sauté) |
@@ -759,6 +761,7 @@ personne ne pouvait nommer, et laissait passer des modules du chemin qui ne l'é
 | `scripts/coordination/requalify_merged_exclusions.py` | le **détecteur de la famille du reste** : `preuves_reste_fenetre` conjoint le mot du reste à son contexte ; appelé par `tapis_livree.reste_annonce` pour le marqueur de livraison (#32138) |
 | `scripts/coordination/tapis_doctrine_livraison.py` | la **doctrine de la livraison prouvée** : une livraison dont la clause `paths:` est couverte par le diff d'une PR **fusionnée**, et qui livre ce que sa propre lane avait réclamé, retire l'issue de la rotation (#33309) — le module lui-même ne décide rien : il rend le verdict, le tapis l'applique |
 | `scripts/coordination/tapis_cumul.py` | la preuve **cumulée** des livraisons : une issue livrée en **plusieurs tranches** est couverte par l'**union** des diffs de ses PR, pas par la seule dernière (mesure du 21/12 : 4 issues sur 15 servies quand même sur la fenêtre du cycle c0394 — #32078, #32068, #32103, #32153) — module **pur** (il lit des marqueurs et des preuves, il n'appelle ni GitHub ni le disque) ; la décision reste dans `coordination.tapis_diff` (#26364) |
+| `scripts/coordination/tapis_joker.py` | la **mesure d'un joker** : un glob qui ne désigne qu'**un** fichier suivi vaut ce fichier (arbitrage du 30/12, #35016) ; au-delà d'un fichier, il reste un glob et bloque par prudence — module **pur** (la liste des fichiers suivis lui est **injectée** ; la mesure vient de l'appelant, `tapis_cumul` reste pur) ; la décision reste dans `coordination.tapis_perimetre` — il offre aussi la **mesure paresseuse** (`tapis_joker.mesure`) : la liste des fichiers suivis n'est lue que si un périmètre porte un joker, sinon le tapis lance un `git ls-files` pour une issue qui n'en a pas besoin (revue du 31/12) |
 
 ### Ce qui déclenche le repli, et ce que le cap y devient
 
