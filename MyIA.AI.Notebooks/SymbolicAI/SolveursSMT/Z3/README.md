@@ -96,7 +96,7 @@ Des compagnons regroupés par palier : chaque palier prolonge un notebook du par
 
 **Yurichev, Dennis — *SAT/SMT by Example* (édition publique du 12 février 2023, 666 pages)** — l'ouvrage-ancrage de la série. Compendium pratique de résolution SAT/SMT par l'exemple, centré Z3 et PySMT, organisé en chapitres thématiques (théories, tactiques, optimisation, puzzles, UNSAT cores, bit-vectors, arithmétique réelle, etc.) qui correspondent chapitre par chapitre aux notebooks de cette série. Gisement : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Satisfiability and SMT Solvers\2023 - SAT_SMT_by_example.pdf` (16,45 Mo, magic bytes `%PDF`).
 
-### Index chapitré (série Z3-API ↔ Yurichev)
+### Index chapitré (série Z3 ↔ Yurichev)
 
 | Carnet | Section Yurichev | Thème |
 |--------|-----------------|-------|
@@ -303,7 +303,7 @@ Confirmation de la **tranche R2 de #19278** : lecture effective, carnet par carn
 
 | Thème du livre | Notebook porteur | Section Yurichev (folio imprimé) | Vérification |
 |----------------|------------------|-----------------------------|--------------|
-| Solver API, theories, modèles | série Z3-API entière | Ch. 1 Introduction (p. 11), Ch. 2 Basics (p. 14) | OK (la série entière relève du livre ; pas d'inventaire chapitre-par-chapitre) |
+| Solver API, theories, modèles | série Z3 entière | Ch. 1 Introduction (p. 11), Ch. 2 Basics (p. 14) | OK (la série entière relève du livre ; pas d'inventaire chapitre-par-chapitre) |
 | Array theory, Nested arrays | `Z3-Linq2Z3/Linq2Z3-04-Array-Theory-CSharp`, `Linq2Z3-05-Nested-Arrays-2D-CSharp` | Ch. 8 §8.1 Sudoku (p. 205) + §8.1.2 Simple sudoku in SMT using functions and array (p. 212), Ch. 12 Latin squares (p. 346) + §12.4 Magic/Latin square of Knut Vik design (p. 361) | OK (section et folio relevés sur la page de l'ouvrage archivé) |
 | Cryptarithmetic | `Z3-Linq2Z3/Linq2Z3-13-Cryptarithmetic-SMT-CSharp` | Ch. 8 §8.10 Alphametics (p. 276) | OK (section et folio relevés sur la page de l'ouvrage archivé) |
 | MaxSAT / Optimize | `Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp` | Ch. 14 MaxSAT/MaxSMT (p. 383), Ch. 10 Knapsack problems (p. 332) | OK (section et folio relevés sur la page de l'ouvrage archivé) |

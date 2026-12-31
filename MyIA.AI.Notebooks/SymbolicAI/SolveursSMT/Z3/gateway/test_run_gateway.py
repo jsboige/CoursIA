@@ -75,7 +75,7 @@ class TestPreflight(unittest.TestCase):
         serves = (core_dir() / run_gateway.SERVICE_NOTEBOOK).resolve()
         self.assertTrue(serves.is_file(), serves)
         self.assertEqual(serves.name, "Z3-02-Sudoku-Python.ipynb")
-        self.assertEqual(serves.parent.name, "Z3-API")
+        self.assertEqual(serves.parent.name, "Z3")
         # L'ancien carnet de service dedie est retire : sa fonction est portee
         # par les cellules de la section 4 du carnet phare.
         self.assertFalse((core_dir() / "z3-sudoku-service.ipynb").exists())

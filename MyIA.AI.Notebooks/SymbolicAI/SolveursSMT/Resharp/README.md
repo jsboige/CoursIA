@@ -17,7 +17,7 @@ C’est cette seconde lecture que le carnet C# traduit en une intersection d’e
 | Se repérer | [Resharp-01 — Introduction](Resharp-01-Introduction-Python.ipynb) | Lire un motif comme une conjonction : présence par assertions, ordre par assertion enchaînée. |
 | Reconnaître | [Sudoku-13 en C#](../../../Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb) | Réunir la longueur et les conditions de présence en un seul motif RE#. |
 | Traduire | [Sudoku-13 en Python](../../../Sudoku/Sudoku-13-SymbolicAutomata-Python.ipynb) | Exprimer les mêmes conditions par des assertions d’anticipation avec `re`, puis passer aux chaînes de Z3. |
-| Chercher | [Chaînes et expressions régulières dans Z3](../Z3-API/Z3-04-Strings-Regex-Python.ipynb) | Demander au solveur de trouver une chaîne qui appartient à un langage. |
+| Chercher | [Chaînes et expressions régulières dans Z3](../Z3/Z3-04-Strings-Regex-Python.ipynb) | Demander au solveur de trouver une chaîne qui appartient à un langage. |
 
 ## Approfondissements — Licence
 
@@ -35,7 +35,7 @@ Le carnet interroge `Matches` et vérifie s’il existe une correspondance. Ses 
 
 ### Un témoin, puis une grille
 
-Z3 propose `987654321` comme témoin d’une contrainte de chaîne. RE# le reconnaît. Plus loin, le carnet soumet au même motif les neuf lignes d’une grille produite par Z3. Toutes passent. On peut mesurer la portée exacte de ce contrôle en répétant neuf fois la première ligne. Chaque copie serait acceptée, et chaque colonne contiendrait neuf fois le même chiffre. La [modélisation de la grille](../Z3-API/Z3-02-Sudoku-Python.ipynb) ajoute les contraintes de colonnes, de blocs et d’indices.
+Z3 propose `987654321` comme témoin d’une contrainte de chaîne. RE# le reconnaît. Plus loin, le carnet soumet au même motif les neuf lignes d’une grille produite par Z3. Toutes passent. On peut mesurer la portée exacte de ce contrôle en répétant neuf fois la première ligne. Chaque copie serait acceptée, et chaque colonne contiendrait neuf fois le même chiffre. La [modélisation de la grille](../Z3/Z3-02-Sudoku-Python.ipynb) ajoute les contraintes de colonnes, de blocs et d’indices.
 
 Pour pousser l’expérience, reprenez l’exercice « 5 avant 7 ». Dans la sortie C# enregistrée, `987654321` passe encore alors qu’elle devrait être rejetée. Le motif à compléter n’exige encore que neuf chiffres. La contrainte de ligne valide, elle, garantit déjà que 5 et 7 sont présents. Quelle condition permettrait de contrôler leur ordre, sans imposer qu’ils soient voisins ?
 
@@ -44,9 +44,9 @@ Pour pousser l’expérience, reprenez l’exercice « 5 avant 7 ». Dans la sor
 Depuis le répertoire du carnet `Sudoku-13`, les références sont relatives à `Sudoku/`. Conservez les fichiers ensemble et dans l’ordre utilisé par le carnet.
 
 ```csharp
-#r "../SymbolicAI/SMT/Resharp/.deploy/FSharp.Core.dll"
-#r "../SymbolicAI/SMT/Resharp/.deploy/Resharp.Runtime.dll"
-#r "../SymbolicAI/SMT/Resharp/.deploy/Resharp.dll"
+#r "../SymbolicAI/SolveursSMT/Resharp/.deploy/FSharp.Core.dll"
+#r "../SymbolicAI/SolveursSMT/Resharp/.deploy/Resharp.Runtime.dll"
+#r "../SymbolicAI/SolveursSMT/Resharp/.deploy/Resharp.dll"
 ```
 
 Le carnet associe les bibliothèques `net8.0` à `FSharp.Core` de version d’assemblage `10.0.0.0`. Après le chargement, essayez d’abord l’intersection `.*5.*&.*7.*` sur des chaînes contenant les deux chiffres, puis un seul. Ce petit essai sépare une difficulté de chargement d’une erreur dans le motif de Sudoku. La variante Python explore le même raisonnement sans charger ces DLL.

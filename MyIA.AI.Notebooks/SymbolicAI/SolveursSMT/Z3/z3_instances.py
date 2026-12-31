@@ -1,4 +1,4 @@
-"""Corpus d'instances Z3 exporte par la serie Z3-API.
+"""Corpus d'instances Z3 exporte par la serie Z3.
 
 Objet
 -----

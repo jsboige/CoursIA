@@ -25,7 +25,7 @@ Hors serveur, la cellule annotée `# POST /sudoku/solve` reprend le puzzle de d�
 Depuis la racine du dépôt, placez-vous dans le dossier du service :
 
 ```bash
-cd MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway
+cd MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/gateway
 ```
 
 Dans un environnement Python dédié, installez [les dépendances du service](requirements.txt) et de quoi exécuter le carnet. Le début du cours importe aussi Matplotlib pour dessiner les grilles.
@@ -143,7 +143,7 @@ Le lanceur prend pour point de départ son propre dossier, le communique au noya
 Pour vérifier aussi l'appel depuis la racine du dépôt, sans démarrer le service :
 
 ```bash
-python MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/run_gateway.py --check-only
+python MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/gateway/run_gateway.py --check-only
 ```
 
 Le code de sortie attendu est `0` si le pré-contrôle réussit, `2` s'il refuse le démarrage. Après lancement du service, le puzzle ci-dessus doit recevoir `sat` ; la réponse `error` présentée plus haut illustre séparément le cas historique où le noyau survit sans son cœur. Ces indications ne sont pas un nouveau rejeu.
