@@ -2,6 +2,7 @@
   family: SymbolicAI/Lean
   python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-19c-Borne-Bernstein-Python.ipynb
   csharp: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-19c-Borne-Bernstein-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-19c-Borne-Bernstein-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Formules close deterministes des deux cotes (Hoeffding sqrt(L/2N), Chernoff sqrt(2Lp(1-p)/N), Bernstein par resolution quadratique, Poisson t_B) : aucune library statistique, aucun moteur externe, aucun tirage aleatoire -- les deux carnets derivent les memes bornes en arithmetique IEEE 754 double. La parite est prouvee par execution differentielle : les sorties de flux commitees sont identiques ligne a ligne (45/45 lignes : tableau BSC 20 instances, agregats MOYENNE/MEDIANE, bilans 12/20 et 20/20, tableau Poisson 5 instances)."
@@ -11,3 +12,4 @@
     - "C# declare new Random(42) en miroir de random.seed(42), declenche mais jamais consomme -- toutes les bornes sont en formule fermee, identiquement a la source."
     - "Les trois exercices sont des stubs C.1 compilables a TODO etudiant des deux cotes ; aucune solution n'est revelee."
     - "BCL seulement cote C# (System, System.Collections.Generic, System.Globalization, System.Linq) ; aucun NuGet, aucun appel externe, aucune figure, aucun package Python."
+    - "Côté Rust (entrée ajoutée le 2026-12-31 par myia-po-2024:CoursIA, phrase lue dans les sorties commitées) : Lean-19c-Borne-Bernstein-Rust.ipynb porte 16 cellules dont 6 de code, toutes exécutées sous le noyau rust, 0 erreur, dans le même ordre que le jumeau Python ; les trois cellules qui impriment (2, 5 et 8) rendent les mêmes lignes, séparées par une ligne vide dans la sortie commitée -- égalité stricte du texte après normalisation, 3 mesures dans rust_conformance.d/lean-19c-borne-bernstein.yaml ; calcul en bibliothèque standard Rust seulement (aucun :dep, aucun use) là où le jumeau Python n'importe que math et random ; la graine 42 est inerte des deux côtés, toutes les bornes étant en formule fermée ; les trois exercices sont des stubs C.1 à TODO étudiant, sans sortie, comme côté Python."
