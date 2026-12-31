@@ -52,7 +52,7 @@ Les ateliers Claude Code / Roo Code introduisent les MCP (Model Context Protocol
 | **markitdown** | Conversion PDF/DOCX → Markdown ; extraction de contenu de slides ou de documents pédagogiques | [common-commands.md](../../../../docs/reference/common-commands.md) |
 | **playwright** | Automation web (navigateur headless) ; exécution de quantbooks QC Cloud en fallback, tests E2E | [common-commands.md](../../../../docs/reference/common-commands.md) |
 
-Ces serveurs tournent en `stdio` et sont gérés par le client MCP (cycle de vie, restart au changement de fichier source). Le diagnostic de leur démarrage est documenté dans [Architecture MCP](../../../../docs/reference/architecture_mcp_roo.md). L'intérêt pédagogique : chacun est un **vrai outil SOTA branché**, pas une simulation — un agent qui en a besoin l'invoque réellement, obtient sa vraie sortie, et la commet.
+Ces serveurs tournent en `stdio` : chaque session lance les siens et les arrête avec elle. Leur démarrage, leur mise à jour et leur diagnostic sont documentés dans [Architecture MCP](../../../../docs/reference/architecture_mcp_roo.md). L'intérêt pédagogique : chacun est un **vrai outil SOTA branché**, pas une simulation — un agent qui en a besoin l'invoque réellement, obtient sa vraie sortie, et la commet.
 
 Ces serveurs sont déclarés dans `.mcp.json` (configuration de projet) et `~/.claude.json` (configuration globale). **Aucun secret n'est committé** : les jetons vivent dans `.secrets/master.env` (gitignoré), source unique propagée vers les `.env` consommateurs par [`scripts/secrets/render_envs.py`](../../../../scripts/secrets/render_envs.py) (cf. [secrets-management.md](../../../../docs/genai/secrets-management.md)). Cette discipline — secrets hors-du-repo, jamais de littéral inline — est l'un des garde-fous les plus répétés du harnais.
 
@@ -197,7 +197,7 @@ Les principales séries-workspaces pédagogiques accessibles depuis le dépôt :
 Cette section est une **introduction pédagogique**. Pour le détail technique, ces documents sont la source autoritaire :
 
 - [Topologie cluster](../../../../docs/reference/cluster-agents.md) — machines, GPUs, spécialisations par famille, dispatch par Epic GitHub.
-- [Architecture MCP](../../../../docs/reference/architecture_mcp_roo.md) — cycle de vie des serveurs MCP `stdio`, diagnostic, restart.
+- [Architecture MCP](../../../../docs/reference/architecture_mcp_roo.md) — qui lance les serveurs MCP, comment ils démarrent, se mettent à jour et tombent en panne.
 - [Sous-agents & skills](../../../../docs/reference/subagents-reference.md) — catalogue des agents spécialistes et skills invoquables.
 - [CLAUDE.md](../../../../CLAUDE.md) + [.claude/rules/](../../../../.claude/rules/) — les règles auto-chargées (anti-régression, validation, vigilance anti-complaisance).
 - [Exploiter RooSync](exploitation-roosync.md) — les tableaux, les messages et les réservations au quotidien : épisodes datés, ce qui a cassé, ce qu'on en a tiré.
