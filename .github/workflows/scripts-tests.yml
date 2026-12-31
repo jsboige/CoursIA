@@ -1382,6 +1382,20 @@ jobs:
             --ref HEAD \
             --baseline scripts/tests/baseline_census_reads_outside_filter.json
 
+      # #34919 : le manifeste du curriculum est une MESURE de l'arbre de
+      # fusion, pas une exclusion par chemin. Le controle est joue dans la
+      # jambe du lot seulement : sur une PR isolee, il dirait que la PR casse
+      # le manifeste alors que c'est l'arbre de fusion qui le casse --
+      # l'attribution (`lot_arbre attribuer`) nomme la PR coupable. C'est ce
+      # qui remplace la liste des sujets exclus (une PR exclue n'a aucune
+      # sortie : les 21 PRs ouvertes, dont tous les carnets `-CSharp`,
+      # n'auraient jamais ete mergees par le robot).
+      - name: Manifeste du curriculum sur l'arbre de fusion (#34919)
+        id: curriculum_manifeste
+        if: always() && startsWith(github.ref, 'refs/heads/lot/') && steps.checkout.outcome == 'success' && steps.tete_arbre.outcome == 'success'
+        run: |
+          python scripts/notebook_tools/curriculum/curriculum_qualification.py --check
+
       # #25510 : chaque jambe d'un lot dit son etat et CE QUI est rouge, pour
       # que le job `attribution` ne rejoue que cela, PR par PR. Une jambe verte
       # le dit aussi : une jambe muette est une jambe morte.
