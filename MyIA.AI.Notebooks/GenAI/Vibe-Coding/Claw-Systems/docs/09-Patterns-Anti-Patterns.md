@@ -537,7 +537,7 @@ détruite ; jamais reproduit sur une base vive.
 ### AP19 — Un secret dans la ligne de commande (25/12/2026)
 
 **Symptôme :** des valeurs de secrets dans des transcripts de session — 21 transcripts,
-11 jetons vivants, exposés depuis juin.
+11 jetons retrouvés.
 
 **Cause racine :** trois chemins de sortie, tous dans la plomberie : des vidages
 d'environnement demandés à l'agent ; des listes de processus, où une configuration MCP
