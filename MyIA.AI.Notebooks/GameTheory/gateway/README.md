@@ -8,8 +8,9 @@ sont dans la section 11 du carnet.
 
 ## Ce que le solveur rend
 
-Le joueur qui tient la carte la plus faible (la `0`) et qui vient de passer la
-parole perdrait à l'abattage si personne ne mise. Une mise reste pourtant
+Dans cet état d'information, c'est l'adversaire (le premier joueur) qui a
+passé ; le joueur qui tient la carte la plus faible (la `0`) parle en second
+et perdrait à l'abattage si personne ne mise. Une mise reste pourtant
 possible : l'adversaire ignore sa carte et peut se coucher. Dans la stratégie
 moyenne calculée à 300 itérations, le joueur dans cette situation mise
 environ une fois sur trois :
@@ -30,13 +31,13 @@ joueur obtiendrait en passant seul à la meilleure réponse contre la
 stratégie rendue ; `nash_conv` en est la somme.
 
 Le solveur accepte aussi `leduc_poker` et `matrix_rps`. Au poker de Leduc, il
-faut distinguer des centaines d'états d'information selon les cartes et les
-enjeux ; au jeu de pierre-papier-ciseaux, chacun choisit simultanément, et
-pour construire l'arbre dont CFR a besoin, `turn_based_simultaneous_game`
-ordonne les décisions tout en cachant le premier choix au second joueur.
-Les valeurs numériques de ces deux jeux ne sont pas reprises ici : elles ne
-figurent pas dans les sorties commises du dépôt, seulement dans les
-artefacts de la branche `claude/astra-3973-gametheory-gateway`.
+faut distinguer 936 états d'information selon les cartes et les enjeux
+(section 7 du carnet) ; au jeu de pierre-papier-ciseaux, chacun choisit
+simultanément, et pour construire l'arbre dont CFR a besoin,
+`turn_based_simultaneous_game` ordonne les décisions tout en cachant le
+premier choix au second joueur. Les valeurs numériques de Kuhn ci-dessus
+sont celles de la section 11 du même carnet, dont les sorties sont commises
+dans le dépôt.
 
 ## Pour aller plus loin
 
