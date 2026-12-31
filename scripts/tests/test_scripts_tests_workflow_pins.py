@@ -20,7 +20,7 @@ peut pas annuler un run qui n'est pas le sien.
 
 **3. Le shell.** Toute etape qui declare un `shell:` declare `bash`. Les
 etapes du job `scripts-tests` tournent sur des runners **Linux**
-self-hosted ; un shell declare differently (`pwsh`, `sh`, `cmd`) executerait
+self-hosted ; un shell declare differemment (`pwsh`, `sh`, `cmd`) executerait
 les scripts de la jambe d'une autre facon, et l'echec serait attribuable au
 diff d'une PR tierce. Le test verifie aussi qu'il existe **au moins une**
 etape qui declare un shell : sans cela, l'epinglage serait vide et
@@ -34,6 +34,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -47,6 +48,27 @@ CANCEL_IN_PROGRESS_ATTENDU = "${{ github.event_name == 'pull_request' }}"
 
 def _workflow() -> dict:
     return yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+
+
+def _shell_par_defaut(workflow: dict) -> str | None:
+    """Le shell impose par defaut a toutes les etapes, ou `None`.
+
+    La cle a regarder est `shell` **dans** `defaults.run` : tester la presence
+    de `run` ne dit rien du shell, et laissait passer un
+    `defaults: {run: {shell: sh}}`.
+    """
+    defaut = workflow.get("defaults") or {}
+    run_defaut = defaut.get("run") or {}
+    return run_defaut.get("shell")
+
+
+def _refuser_un_shell_par_defaut(workflow: dict) -> None:
+    """Leve `AssertionError` si le workflow impose un shell par defaut."""
+    shell = _shell_par_defaut(workflow)
+    assert shell is None, (
+        f"le workflow declare un `defaults.run.shell: {shell}` : le shell par "
+        "defaut serait impose a toutes les etapes, y compris celles qui n'en "
+        "declaraient pas")
 
 
 def test_le_workflow_expose_sa_concurrence():
@@ -73,7 +95,7 @@ def test_un_push_sur_main_n_annule_jamais_la_verification():
 
 def test_le_groupe_de_concurrence_est_propre_a_la_jambe():
     """Le groupe commence par `scripts-tests-` : aucun autre run ne peut
-    shares le groupe et annuler celui-ci."""
+    partager le groupe et annuler celui-ci."""
     groupe = str(_workflow()["concurrency"]["group"])
     assert groupe.startswith("scripts-tests-"), (
         f"le groupe de concurrence ne commence plus par `scripts-tests-` : {groupe}")
@@ -102,8 +124,17 @@ def test_toute_etape_qui_declaire_un_shell_declare_bash():
 def test_le_workflow_ne_donne_pas_de_shell_par_defaut():
     """Aucun `defaults.run.shell` : le shell par defaut d'un runner Linux est
     deja `bash -e`, un `defaults` le changerait pour toutes les etapes."""
-    defaut = _workflow().get("defaults")
-    assert not defaut or "run" not in (defaut.get("run") or {}), (
-        "le workflow declare un `defaults.run.shell` : le shell par defaut "
-        "serait impose a toutes les etapes, y compris celles qui n'en "
-        "declaraient pas")
+    _refuser_un_shell_par_defaut(_workflow())
+
+
+def test_le_controle_negatif_refuse_un_shell_par_defaut():
+    """Le controle doit refuser un `defaults: {run: {shell: sh}}`.
+
+    C'est exactement le cas que la forme precedente laissait passer : elle
+    testait la presence de `run` dans `defaults`, pas la presence de `shell`
+    **dedans**. Un workflow qui impose `sh` a toutes ses etapes passait le
+    test, et l'epinglage ne pinait rien.
+    """
+    faux = {"defaults": {"run": {"shell": "sh"}}}
+    with pytest.raises(AssertionError):
+        _refuser_un_shell_par_defaut(faux)
