@@ -80,6 +80,38 @@ def test_touched_pairs_by_declared_path(registry: Path) -> None:
     assert touched == {"Beta-02"}
 
 
+def test_build_indexes_finds_fiche_in_mirror_subfolder(tmp_path: Path) -> None:
+    """Disposition miroir (#31742) : une fiche déplacée sous
+    `twin_pairs.d/<famille>/<slug>.yaml` reste lue par `build_indexes`.
+
+    Controle negatif : avec la lecture plate d'avant (`glob("*.yaml")`), la
+    paire n'entre pas dans les index et le controle reste vert sans la voir.
+    """
+    reg = tmp_path / "twin_pairs.d"
+    sub = reg / "GenAI" / "FallacyDetection"
+    sub.mkdir(parents=True)
+    _write_entry(
+        sub,
+        "fallacy-03",
+        "Fallacy-03",
+        python="nb/Fallacy-03-Python.ipynb",
+        csharp="nb/Fallacy-03-CSharp.ipynb",
+    )
+    audit_dir = sub / "fallacy-03"
+    audit_dir.mkdir()
+    (audit_dir / "0001-2026-12-31-lane.yaml").write_text(
+        "date: 2026-12-31\n", encoding="utf-8"
+    )
+    path_to_name, slug_to_names = vtp.build_indexes(reg)
+    assert path_to_name["nb/Fallacy-03-Python.ipynb"] == "Fallacy-03"
+    assert path_to_name["nb/Fallacy-03-CSharp.ipynb"] == "Fallacy-03"
+    assert slug_to_names == {"fallacy-03": ["Fallacy-03"]}
+    touched = vtp.touched_pairs(
+        ["nb/Fallacy-03-CSharp.ipynb"], reg, reg.parent, path_to_name, slug_to_names
+    )
+    assert touched == {"Fallacy-03"}
+
+
 def test_touched_pairs_by_registry_entry_and_audit(registry: Path) -> None:
     # Chemins relatifs à la racine, comme `git diff --name-only` les rend :
     # un préfixe de registre absolu ne matcherait jamais (bug corrigé).
