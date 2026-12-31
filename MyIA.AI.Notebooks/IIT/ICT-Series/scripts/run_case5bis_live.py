@@ -37,8 +37,10 @@ Sortie : JSON alimente ``ict.attention_schema_causal`` (``run
 --behavior-json``). Aucun verdict n'est fabrique ici : les verdicts vivent
 dans le module numpy (memes regles pour tous les axes).
 
-Usage (po-2023, GPU-1 = RTX 3090, cf #15547) :
-    CUDA_VISIBLE_DEVICES=1 python scripts/run_case5bis_live.py \
+Usage (po-2023, une seule carte -- RTX 3090, cf #15547 -- designee par son
+identite, lu par `nvidia-smi -L` ; un numero de carte n'est pas portable d'une
+machine a l'autre) :
+    CUDA_VISIBLE_DEVICES=GPU-<uuid> python scripts/run_case5bis_live.py \
         --traces-dir traces --out ict/results/case5bis_behavior.json
 """
 from __future__ import annotations

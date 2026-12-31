@@ -1,0 +1,11 @@
+- name: "GameTheory-11g-Microstructure-Ordres-Informes"
+  family: "GameTheory"
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-11g-Microstructure-Ordres-Informes-Python.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-11g-Microstructure-Ordres-Informes-Rust.ipynb
+  parity_level: semantic
+  known_differences:
+    - "2026-12-30 (myia-ai-01:vllm, #35911) : portage Rust du carnet GameTheory-11g (21 cellules dont 7 de code, 0 erreur, 3 cellules d'exercice en stub, aucune figure). Les tirages sont rejoues par la crate locale `myia_nb` du depot (`pyrandom`), aucune crate tierce ; la prose dit « fonctions Rust » la ou la source dit « fonctions Python ». Les valeurs imprimees sont celles de la source (porte `rust-conformance` : 1 conforme, 0 divergence)."
+  engines:
+    python: {engine: "bibliotheque standard Python", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+    rust: {engine: "bibliotheque standard Rust", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+  implementation_independence: independent-rewrite
