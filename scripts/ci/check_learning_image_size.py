@@ -11,7 +11,9 @@ un Codespace reel, `rapport.md` du dossier de mesure).
 Ce garde-fou compare la **taille decompressee** de l'image construite au
 **plafond declare** dans
 `docker-configurations/notebook-runner/learning_image_policy.json` (section
-`taille`). Au-dessus du plafond : exit 1, avec un message qui dit quoi faire.
+`taille`, ou celle que nomme `--section` : `taille_codespaces` pour l'image
+`:codespaces`). Au-dessus du plafond : exit 1, avec un message qui dit quoi
+faire.
 
 La grandeur mesuree
 -------------------
@@ -51,6 +53,8 @@ USAGE
 -----
     python scripts/ci/check_learning_image_size.py --image ghcr.io/jsboige/coursia-learning:smoke
     python scripts/ci/check_learning_image_size.py --image ... --json
+    # L'image Codespaces `:codespaces` a son propre plafond (section de la politique) :
+    python scripts/ci/check_learning_image_size.py --image ...:codespaces --section taille_codespaces
     # Mesure seule, sans verdict (utile pour le journal de construction) :
     python scripts/ci/check_learning_image_size.py --image ... --mesure-seule
     # Mesurer une archive deja exportee (sans appeler Docker) :
@@ -80,19 +84,24 @@ EXIT_INSTRUMENT = 2
 GIB = 1024 ** 3
 
 
-def lire_plafond(politique: Path = POLITIQUE) -> Tuple[int, Dict[str, str]]:
+def lire_plafond(politique: Path = POLITIQUE,
+                 section: str = "taille") -> Tuple[int, Dict[str, str]]:
     """Le plafond declare (en octets) et les champs qui l'expliquent.
 
     Le champ `plafond_octets` est obligatoire : une politique sans plafond
-    est une omission, pas une declaration.
+    est une omission, pas une declaration. `section` nomme le bloc de la
+    politique : `taille` pour l'image `learning`, `taille_codespaces` pour
+    l'image `:codespaces` (deux images, deux plafonds : le disque d'un
+    Codespace n'est pas celui d'un poste local).
     """
     donnees = json.loads(politique.read_text(encoding="utf-8"))
-    section = donnees.get("taille") or {}
-    plafond = section.get("plafond_octets")
+    bloc = donnees.get(section) or {}
+    plafond = bloc.get("plafond_octets")
     if not isinstance(plafond, int) or plafond <= 0:
         raise ValueError(
-            "la politique %s ne declare pas de taille.plafond_octets" % politique)
-    return plafond, section
+            "la politique %s ne declare pas de %s.plafond_octets"
+            % (politique, section))
+    return plafond, bloc
 
 
 def _lire_json(tar: tarfile.TarFile, nom: str) -> object:
@@ -246,10 +255,13 @@ def taille_inspect(image: str) -> int:
         raise RuntimeError("taille d'image illisible : %r" % texte)
 
 
-def verdict(taille: int, plafond: int) -> Tuple[bool, str]:
+def verdict(taille: int, plafond: int,
+            section: str = "taille") -> Tuple[bool, str]:
     """L'image tient-elle sous le plafond ? (oui/non, message).
 
     Message d'echec : il dit quoi faire, pas seulement ce qui est mesure.
+    `section` est le bloc de la politique dont le plafond a ete lu, nomme
+    dans le message pour que le remede vise le bon chiffre.
     """
     if taille <= plafond:
         return True, ("taille decompressee %.2f Gio <= plafond %.2f Gio"
@@ -261,10 +273,10 @@ def verdict(taille: int, plafond: int) -> Tuple[bool, str]:
         "paquets hors verrou) dans "
         "docker-configurations/notebook-runner/Dockerfile ; (2) si la place "
         "reellement disponible dans un Codespace a change, declarer un nouveau "
-        "plafond dans learning_image_policy.json (section `taille`), avec un "
+        "plafond dans learning_image_policy.json (section `%s`), avec un "
         "motif et une source. Sans plafond juge, une image trop grosse ne "
         "sera vue qu'a l'ouverture d'un Codespace, en conteneur de recovery."
-        % (taille / GIB, plafond / GIB, (taille - plafond) / GIB))
+        % (taille / GIB, plafond / GIB, (taille - plafond) / GIB, section))
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
@@ -272,6 +284,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parseur.add_argument("--image", default="ghcr.io/jsboige/coursia-learning:smoke",
                           help="image construite a mesurer")
     parseur.add_argument("--politique", default=str(POLITIQUE))
+    parseur.add_argument("--section", default="taille",
+                          help="bloc de la politique qui porte le plafond "
+                               "(defaut: taille ; image Codespaces: "
+                               "taille_codespaces)")
     parseur.add_argument("--timeout", type=int, default=900,
                           help="plafond de la mesure `docker save`, en secondes")
     parseur.add_argument("--archive", default=None,
@@ -295,15 +311,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return EXIT_OK
 
     try:
-        plafond, section = lire_plafond(Path(args.politique))
+        plafond, section = lire_plafond(Path(args.politique), args.section)
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print("instrument casse : %s" % exc, file=sys.stderr)
         return EXIT_INSTRUMENT
 
-    ok, message = verdict(taille, plafond)
+    ok, message = verdict(taille, plafond, args.section)
     if args.json:
         print(json.dumps({
             "image": args.image,
+            "section": args.section,
             "taille_octets": taille,
             "plafond_octets": plafond,
             "verdict": "OK" if ok else "TROP_GROSSE",
