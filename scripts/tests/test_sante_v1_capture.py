@@ -9,11 +9,13 @@ d'une issue synthetique.
 from __future__ import annotations
 
 import hashlib
+import json
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "ci"))
 
+import sante_v1_capture  # noqa: E402
 from sante_v1_capture import (  # noqa: E402
     FENETRES,
     agreger,
@@ -22,6 +24,7 @@ from sante_v1_capture import (  # noqa: E402
     comparaison_ouvertes,
     echantillonner,
     etendue,
+    evenements,
     mediane,
     normaliser,
     trajectoire,
@@ -195,3 +198,22 @@ def test_agreger_mediane_par_famille() -> None:
 
 def test_fenetres_quotas_du_protocole() -> None:
     assert [quota for _d, _f, quota in FENETRES] == [3, 3, 4]
+
+
+def test_evenements_ecarte_les_renvois_venus_d_une_issue(monkeypatch) -> None:
+    # GitHub range sous "cross-referenced" les renvois d'une PR ET d'une issue
+    renvois = [
+        {"num": 101, "est_pr": True, "state": "closed", "merged": "2026-09-03T00:00:00Z"},
+        {"num": 102, "est_pr": True, "state": "closed", "merged": None},
+        {"num": 103, "est_pr": False, "state": "open", "merged": None},
+    ]
+
+    def faux_gh(args: list[str]) -> str:
+        if any("timeline" in a for a in args):
+            return "\n".join(json.dumps(r) for r in renvois)
+        return ""
+
+    monkeypatch.setattr(sante_v1_capture, "_gh", faux_gh)
+    prs = evenements(7)["prs"]
+    assert sorted(prs) == [101, 102]
+    assert prs[101]["merged_at"] is not None

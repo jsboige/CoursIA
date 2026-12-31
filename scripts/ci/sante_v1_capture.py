@@ -173,7 +173,9 @@ def evenements(numero: int) -> dict[str, Any]:
 
     ``commentaires`` : (created_at, login, corps tronque a 400 caracteres).
     ``prs`` : numeros de PR referencees, avec leur etat au moment de la
-    capture.
+    capture. GitHub classe aussi les renvois venus d'une autre **issue** sous
+    ``cross-referenced`` : ils sont ecartes, sans quoi une issue souvent citee
+    passe pour une issue a beaucoup de PR.
     """
     commentaires: list[tuple[str, str, str]] = []
     corps = _gh(
@@ -202,6 +204,7 @@ def evenements(numero: int) -> dict[str, Any]:
             "--jq",
             ".[] | select(.event == \"cross-referenced\") | "
             "{created_at, num: .source.issue.number, state: .source.issue.state, "
+            "est_pr: (.source.issue.pull_request != null), "
             "merged: .source.issue.pull_request.merged_at, "
             "title: .source.issue.title} | @json",
         ]
@@ -210,6 +213,8 @@ def evenements(numero: int) -> dict[str, Any]:
         if not ligne.strip():
             continue
         item = json.loads(ligne)
+        if not item["est_pr"]:
+            continue
         prs[item["num"]] = {
             "numero": item["num"],
             "state": item["state"],

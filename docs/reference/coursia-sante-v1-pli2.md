@@ -5,7 +5,7 @@ Pli 1 (« trajectoires de 50 issues ») livré le 18/12/2026 par la lane
 `mcode-cloud-192:CoursIA`, sans fichier du dépôt. Ce document est le pli 2.
 Organe : [`scripts/ci/sante_v1_capture.py`](../../scripts/ci/sante_v1_capture.py),
 tests : [`scripts/tests/test_sante_v1_capture.py`](../../scripts/tests/test_sante_v1_capture.py)
-(12 tests, `--self-test` vert). Capture du 30/12/2026, bornes UTC incluses.
+(13 tests, `--self-test` vert). Capture du 30/12/2026, bornes UTC incluses.
 
 ## 1. Protocole v1 (figé avant lecture des résultats)
 
@@ -57,7 +57,7 @@ remplissable). Répartition : 15 en septembre, 15 en octobre, 20 en décembre
 (quotas 3/3/4). L'organe exclut les numéros déjà tirés avant de remplir un
 quota, puis remplit depuis toutes les fenêtres en excluant l'ensemble déjà
 pris ; un premier jet qui tirait le complément avant d'enregistrer le quota
-duait des doublons (9 uniques sur 10 mesurés, corrigé et testé).
+produisait des doublons (9 uniques sur 10 mesurés, corrigé et testé).
 
 ## 4. Mesures par famille (issues fermées de l'échantillon)
 
@@ -68,15 +68,17 @@ fermeture ; `derive_fermeture` = dernier geste avant fermeture → fermeture ;
 part — 6 issues en ont, dont #14167 et #14032, dont les premières mesures
 donnaient une dérive négative et une inactivité supérieure au délai) ;
 `reprises` = tranches d'activité − 1 ; couverture = issue avec commentaire,
-PR référencée ou marqueur DELIVERED.
+PR référencée ou marqueur DELIVERED. Les PRs référencées ne comptent que les
+renvois venus d'une PR : GitHub range sous le même événement les renvois venus
+d'une autre issue, soit ici 187 des 495 renvois de l'échantillon.
 
 | Famille | Délai médian (h) | Étendue (h) | Dérive médiane (h) | Inactivité médiane (h) | Reprises médianes | Commentaires médians | PRs référencées médianes | Couverture | Fermées *completed* |
 |---|---|---|---|---|---|---|---|---|---|
-| Portages | 84,6 | 1 022,4 | 2,6 | 70,6 | 1,5 | 3,0 | 5,0 | 10/10 | 10/10 |
-| Gouvernance | 167,9 | 839,1 | 0,0 | 104,3 | 1,0 | 3,5 | 4,0 | 10/10 | 10/10 |
-| Consolidation | 256,6 | 863,1 | 0,0 | 237,7 | 3,5 | 10,0 | 7,5 | 10/10 | 10/10 |
-| Recherche | 269,1 | 411,2 | 0,0 | 243,7 | 2,0 | 5,5 | 6,0 | 10/10 | 10/10 |
-| Création pédagogique | 121,6 | 342,6 | 0,0 | 74,5 | 1,0 | 2,0 | 6,0 | 10/10 | 10/10 |
+| Portages | 84,6 | 1 022,4 | 2,6 | 70,6 | 1,5 | 3,0 | 3,5 | 10/10 | 10/10 |
+| Gouvernance | 167,9 | 839,1 | 0,0 | 104,3 | 1,0 | 3,5 | 2,5 | 10/10 | 10/10 |
+| Consolidation | 256,6 | 863,1 | 0,0 | 237,7 | 3,5 | 10,0 | 3,5 | 10/10 | 10/10 |
+| Recherche | 269,1 | 411,2 | 0,0 | 243,7 | 2,0 | 5,5 | 3,0 | 10/10 | 10/10 |
+| Création pédagogique | 121,6 | 342,6 | 0,0 | 74,5 | 1,0 | 2,0 | 2,0 | 10/10 | 10/10 |
 
 Médiane des commentaires de bot (login contenant `[bot]`, `github-actions`,
 `clusterManager-Myia`, `Hermes`) : **0,0 dans les cinq familles**. La trace
@@ -98,8 +100,8 @@ Décomposition par proxies, non additive aux médianes :
 - **Fond et maintenance** : non séparables par ces proxies. Le délai moins
   l'inactivité et la dérive borne le temps d'activité, sans dire ce qui relève
   du fond et ce qui relève de la maintenance ; le nombre de PRs référencées
-  (médiane 7,5 pour Consolidation, 4,0 pour Gouvernance) est un indicateur de
-  surface, pas une preuve de maintenance.
+  (médiane 3,5 pour Consolidation et Portages, 2,0 pour Création pédagogique)
+  est un indicateur de surface, pas une preuve de maintenance.
 
 **Temps humain contre délai GitHub** : le temps humain n'est pas observé par
 GitHub (aucun horodatage de travail humain dans les métadonnées). Ce qui est
@@ -151,13 +153,13 @@ protocole v1 est conservé tel quel.
 
 | # | État | Délai (h) | Dérive (h) | Inactivité (h) | Reprises | Commentaires | PRs (mergées) | DELIVERED |
 |---|---|---|---|---|---|---|---|---|
-| 17066 | fermée *completed* | 33,9 | 17,5 | 0,0 | 0 | 42 | 125 (80) | — |
-| 11044 | ouverte, réouverte | — | — | 2 938,6 | 16 | 152 | 153 (87) | 8 |
-| 32290 | fermée *completed* | 174,7 | 0,0 | 131,6 | 2 | 7 | 5 (3) | — |
-| 32232 | fermée *completed* | 115,8 | 0,0 | 83,9 | 1 | 5 | 3 (1) | — |
+| 17066 | fermée *completed* | 33,9 | 17,5 | 0,0 | 0 | 42 | 84 (80) | — |
+| 11044 | ouverte, réouverte | — | — | 2 938,6 | 16 | 152 | 90 (87) | 8 |
+| 32290 | fermée *completed* | 174,7 | 0,0 | 131,6 | 2 | 7 | 3 (3) | — |
+| 32232 | fermée *completed* | 115,8 | 0,0 | 83,9 | 1 | 5 | 1 (1) | — |
 
 #17066 est un contre-exemple à « plus de commentaires = plus de lenteur » :
-42 commentaires, 125 PRs référencées, délai total de 33,9 h, aucune inactivité
+42 commentaires, 84 PRs référencées, délai total de 33,9 h, aucune inactivité
 > 24 h. #11044 est l'inverse : réouverte, 16 reprises, 2 938,6 h d'inactivité
 cumulée. #32290 et #32232 sont des cas ordinaires, proches des médianes.
 
