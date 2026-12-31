@@ -143,5 +143,5 @@ tests `scripts/tests/test_simulate_har_kelly_debias.py` (19) ; séries OOS 35 CS
 - M11a (h=1/5/10) : `MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/results/m11a_har_kelly_simulation/results.json` (14/21 BEATS)
 - M3 HAR classic, DM retroactif : `MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/docs/DM_RETROACTIF.md` — 12/21 BEATS p<0.05
 - HAR vs GARCH vol prediction : `MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/docs/M10_REALIZED_GARCH.md` — Realized GARCH NO BEATS (0/21 combos)
-- M8 SOTA direction prediction : 0/96 BEATS (contrast — transformers add no direction alpha)
-- M5 HMM regime-switching HAR : 1/6 BEATS (regime models WEAKER than classic HAR — confirms HAR is the local optimum)
+- M8 SOTA direction prediction : 0/96 BEATS (`MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/results/m8_sota_overnight/_verdict_full.md` — contrast : transformers add no direction alpha)
+- M5 HMM regime-switching HAR : 1/6 BEATS (`MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/docs/M5_HMM_REGIME.md` — regime models WEAKER than classic HAR, confirms HAR is the local optimum)
