@@ -1,6 +1,6 @@
 # Scripts du dépôt — référence maintenance & alignement d'environnement
 
-> REFERENCE — vivante — dernière révision 2026-12-29
+> REFERENCE — vivante — dernière révision 2026-12-30
 
 Référence des scripts réutilisables du dépôt CoursIA. **Règle générale (CLAUDE.md)** : ne jamais écrire un script ad-hoc d'exécution / validation / maintenance — il existe presque toujours un outil dédié ici. Si manquant, l'ajouter dans `scripts/notebook_tools/` (pas à la racine `scripts/`).
 
@@ -21,11 +21,12 @@ Les scripts `scripts/fix_*.py` / `scripts/recycle_*.py` à la racine sont des on
 | `pyodide_suffisance.py` | Suffisance d'un carnet pour le bundle JupyterLite (publie des fichiers, n'installe rien) : un import n'est fourni que par la distribution, l'installation du carnet lui-meme, ou un module de sa serie livre avec le carnet. Trois classes d'ecart (`dependance_locale`, `hors_serie`, `absent_distribution`). **Organe natif** : le deploiement (#27699) l'importe, il ne le reimplemente pas |
 | `fix_epic_refs.py` | Retire la clause de coordination EPIC des en-tetes de carnets (phase 3 de l'EPIC #20250) et depose une note de pied. `--scan` mesure sans ecrire ; par defaut ne lit que les carnets suivis par git (`--include-untracked` pour le disque) ; un carnet au JSON illisible est signale et ignore, jamais une avortee. Ecrit via le writer canonique `write_notebook` (un carnet non canonique est normalise, pas refuse) |
 | `notebook_size_census.py` | Recense les sources des carnets dans un ref Git, sans checkout ni lecture des sorties : cellules, mots de markdown, lignes de code, titres, charge. Classe les béhémoths, les gros et les carnets trop petits (une seule classe par carnet, priorité behemoth > gros > trop petit) et compte ceux qui n'ont pas de verdict écrit. Périmètre et seuils versionnés : #29161 / Epic #29160 |
+| `count_model_family.py` | Compte les occurrences d'une famille de modèles dans un carnet (cellules de code, cellules markdown, sorties commises) et rejoue les chiffres cités par la section 10 de `docs/genai/model-mapping.md` : la méthode est **épinglée** (occurrences, sensible à la casse, motif par famille dans `PINNED_PATTERNS`) et le commit de mesure est celui que le document déclare (`origin/main@<sha>`). Un chiffre cité qui ne se reproduit pas sort en exit 1 avec la valeur mesurée. `--pins` affiche la table des épingles |
 
 ### Ce qu'un agent tape au clavier
 
-Le dossier `scripts/notebook_tools/` compte 349 outils de premier niveau (mesure du
-29/12/2026) : la
+Le dossier `scripts/notebook_tools/` compte 355 outils de premier niveau (mesure du
+30/12/2026) : la
 version exhaustive et mécanique est la page générée
 [`notebook-tools-index.md`](notebook-tools-index.md) (une ligne par outil : rôle,
 fichiers de CI qui citent son nom ; régénérée par
