@@ -1,0 +1,10 @@
+date: '2026-12-31'
+by: myia-po-2024:CoursIA-3
+python_sha: be59a6f47488335733ae3a56cddec3efaf4a7e8b
+csharp_sha: 070dc878dec25a6a5e0f5226ca4aae66683efd7f
+content_python_sha: 2913007948aa3982caa882de8f70bd6663bb0262ebfe5cbe60814aefafd6230c
+content_csharp_sha: 2f59da41dab1792038db534c40f3e1babd91c049ea9c279f07989e9eda8c2365
+reason: 'Renommage SymbolicAI/SMT -> SolveursSMT et Z3-API -> Z3 (#32231). Seuls des
+  liens relatifs changent, en cellule markdown : C# 19. Aucune cellule de code ni
+  sortie touchee ; parite inchangee.'
+audit_kind: manual

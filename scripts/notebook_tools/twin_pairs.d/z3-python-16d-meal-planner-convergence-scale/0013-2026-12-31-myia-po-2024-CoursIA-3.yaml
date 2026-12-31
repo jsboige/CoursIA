@@ -1,0 +1,10 @@
+date: '2026-12-31'
+by: myia-po-2024:CoursIA-3
+python_sha: a852add49bd98ae0afda3bcbac174ce649c610a2
+csharp_sha: 747dc27cdcef1b9bfe40f223c9a937d618ac611d
+content_python_sha: a748ba9bbf805646bb32a5a6705d0dece99a5720da6864096ad7c1c48b296009
+content_csharp_sha: 489606e3254090a06605259b93a3c249121b5eab4d1894a9e9ba73c3dfee008f
+reason: 'Renommage SymbolicAI/SMT -> SolveursSMT et Z3-API -> Z3 (#32231). Chemin
+  en cellule de code 3 des deux cotes, les deux carnets re-executes en entier. Sorties
+  relues : autres menus tires par le solveur, memes statuts. Parite inchangee.'
+audit_kind: manual
