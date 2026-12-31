@@ -21,7 +21,7 @@ Z/512, qui n'est pas celle du tore.
 
 Les effectivités viennent de ``ict.causal_emergence.partition_profile``, la
 règle de Life de ``ict.life.next_generation``, la distance de l'organe
-``SymbolicAI/Lean/Analyse/ruzsa.py``. Ce couple a d'abord été calculé hors du
+``SciencesCalcul/Mathematiques/Analyse/ruzsa.py``. Ce couple a d'abord été calculé hors du
 dépôt le 19/12/2026 (commentaire de #32077) ; ce module le rejoue avec les
 fonctions de la série.
 
@@ -66,10 +66,12 @@ from typing import Callable, Dict, List, Sequence
 
 import numpy as np
 
-from ict.causal_emergence import effectiveness, partition_profile
-from ict.life import next_generation
+from .causal_emergence import effectiveness, partition_profile
+from .life import next_generation
 
-_RUZSA = Path(__file__).resolve().parents[3] / "SymbolicAI" / "Lean" / "Analyse" / "ruzsa.py"
+_RUZSA = (
+    Path(__file__).resolve().parents[3] / "SciencesCalcul" / "Mathematiques" / "Analyse" / "ruzsa.py"
+)
 
 
 def _charger_ruzsa():

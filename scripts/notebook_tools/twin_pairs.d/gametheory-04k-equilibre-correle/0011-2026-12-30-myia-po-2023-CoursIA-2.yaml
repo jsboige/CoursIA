@@ -1,0 +1,11 @@
+date: '2026-12-30'
+by: myia-po-2023:CoursIA-2
+python_sha: d2cd4cd04e3b8135dabfb803597b3a29dda6efb0
+csharp_sha: 3f6fd23989831d938b8108f97854dfb54ce3e631
+content_python_sha: 1de0499a7425d1169e7549402913dfd50eb450f3e083d6e9bc4290d08b135564
+content_csharp_sha: 1f8af4af984223fdf88960b0788cb54b0c102fd19e6d1f4098c8b5198f050f9a
+rust_sha: ea6223089111a5e05f717a55920902879a49f86c
+content_rust_sha: b599b0453be8d2e885e0f92fd5b673fe6f972515cc351a8ae00f3f2583ce7d52
+reason: Figure a la premiere apparition de l'equilibre correle cote Python uniquement
+  (cellule figure + lecture) ; asymetrie declaree, jumeaux C#/Rust inchanges
+audit_kind: manual

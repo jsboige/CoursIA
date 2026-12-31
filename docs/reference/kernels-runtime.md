@@ -1,6 +1,6 @@
 # Kernels & Runtime — Cluster CoursIA
 
-> REFERENCE — vivante — dernière révision 2026-12-29
+> REFERENCE — vivante — dernière révision 2026-12-31
 
 Document de référence détaillant l'inventaire kernels obligatoire sur toute machine du cluster (cf CLAUDE.md règle H.2).
 
@@ -499,6 +499,8 @@ Le défaut est donc au **lancement**, pas dans les envs. `python3-wsl` et `pytho
 
 ### MYIA-PO-2027 (mesuré 2026-11-17T10:45Z — rangée d'origine : #24883, commentaire `6945968196`)
 
+> **Classe #23997 re-mesurée sur ce siège le 2026-12-30** : 40 enregs avant geste, **1 offender** (`sudoku15-numpyro`), **0** après le geste (40 enregs). Détail, geste et preuve d'exécution : « Réparation du 2026-12-30 » plus bas. La rangée ci-dessous reste le relevé daté du 17/11 : elle n'est pas re-mesurée par ce geste.
+
 | Kernelspec | Python | numpy | Executable |
 |---|---|---|---|
 | `.net-csharp` / `.net-fsharp` / `.net-powershell` | non-Python (dotnet-interactive) | - | `dotnet` |
@@ -521,6 +523,16 @@ Le défaut est donc au **lancement**, pas dans les envs. `python3-wsl` et `pytho
 **Canon de re-exécution po-2027** : `python3` → **(3.13.16, numpy 2.5.4)**, `D:/dev/CoursIA/venv` (venv du projet).
 
 Prédicat #23997 re-attesté après retrait : `check_kernelspec_temp_paths.py --check-exists` → `CLEAN : aucun interpreteur sous un chemin temporaire`.
+
+**Réparation du 2026-12-30 — la classe est à 0 sur ce siège.** Mesure **avant** : 40 enregs, **1 offender** ; son enregistrement, relu par le même organe sur la `kernel.json` d'avant geste : `{"kernel": "sudoku15-numpyro", "reason": "REPO_TMP", "interpreter": "D:\\dev\\CoursIA\\.tmp\\venv-sudoku15\\Scripts\\python.exe", "exists": true}`, verdict `OFFENDERS` (rc 1). Le noyau a été enregistré **après** le relevé du 17/11 : il n'apparaît ni dans la table ci-dessus, ni dans le dossier #23997.
+
+- **Geste dicté par l'usage, pas par la classe.** `git grep -l "sudoku15-numpyro" origin/main` → **aucun résultat** : aucun carnet ne déclare ce noyau, et le retrait semblait s'imposer (précédent `torch2121`). Mais le venv du projet — l'interpréteur de `python3` sur ce siège — n'a **ni `numpyro` ni `jax`** (`import numpyro` → `ModuleNotFoundError`), alors que deux carnets de `main` importent `numpyro` sous le noyau `python3` : `Probas/PyMC/PyMC-02-Gaussian-Mixtures-Python.ipynb` et `Sudoku/Sudoku-15-Infer-Python.ipynb`. Retirer le noyau aurait ôté la **seule** capacité numpyro du siège (règle H.2). Il est **repointé, pas retiré**.
+- **Repointage** : le venv est copié vers un emplacement durable, `%USERPROFILE%\.venvs\sudoku15-numpyro` (`robocopy /E`, rc 1 = fichiers copiés) ; `argv[0]` de `%APPDATA%\jupyter\kernels\sudoku15-numpyro\kernel.json` passe de `D:\dev\CoursIA\.tmp\venv-sudoku15\Scripts\python.exe` à `%USERPROFILE%\.venvs\sudoku15-numpyro\Scripts\python.exe`. Sauvegarde d'avant mutation : `kernel.json.bak-repo-tmp-argv-20261230`, à côté du fichier. Le venv d'origine est **laissé en place** : rien n'est supprimé.
+- **Preuve d'exécution** : noyau démarré **par son nom** (`jupyter_client.manager.start_new_kernel(kernel_name="sudoku15-numpyro")`), `sys.executable` → `%USERPROFILE%\.venvs\sudoku15-numpyro\Scripts\python.exe` ; `numpyro 0.20.0`, `jax 0.9.0.1`, `numpy 2.5.5`, Python 3.13.15, `status: ok`.
+- Mesure **après** : même organe, route par défaut (`sys.executable -m jupyter kernelspec list --json`), lancé par l'interpréteur canon du siège `D:/dev/CoursIA/venv` → `{"kernels": 40, "offenders": [], "verdict": "CLEAN"}` (rc 0). Les deux entrées documentées de l'organe rendent le même verdict sur la même population (40 noms) : `--kernelspec-dir "%APPDATA%\jupyter\kernels"` et `--from-json` alimenté par `python -m jupyter_client.kernelspecapp list --json`.
+- **Écart connu du siège, non réparé par ce geste** : le même organe lancé par le Python système (`C:\Program Files\Python313`, où `jupyter_client` 8.9.1 est en site utilisateur) rend `INCIDENT` (rc 2) — sa commande sous-jacente répond `Jupyter command 'jupyter-kernelspec' not found.` Le lanceur existe, dans `%APPDATA%\Python\Python313\Scripts`, qui n'est ni dans le `PATH` utilisateur persistant ni dans le `PATH` machine. Sur ce siège, lancer l'organe par le venv du projet.
+
+**Canon de re-exécution po-2027, précision du 30/12** : `python3` ne porte pas `numpyro` sur ce siège ; les carnets qui l'importent y disposent du noyau `sudoku15-numpyro` (Python 3.13.15, numpy 2.5.5, numpyro 0.20.0, jax 0.9.0.1), démarré et sondé par son nom — leur ré-exécution complète sous ce noyau n'a pas été refaite par ce geste.
 
 ### MYIA-AI-01 (mesuré 2026-11-25T16:21Z, re-mesuré 2026-12-01T01:26Z — rangée d'origine : #24883, commentaire `7168022065`)
 
@@ -766,6 +778,7 @@ des sièges manquants et à la publication de leurs mesures réelles.
 | **coursia-ml-training** | 3.11.15 | `%USERPROFILE%\miniconda3\envs\coursia-ml-training` | ML training (PyTorch CUDA 12.6 RTX 4090, sklearn, scipy, hmmlearn, pyarrow) |
 | **coursia-sae** | 3.12.13 | `%USERPROFILE%\miniconda3\envs\coursia-sae` | Traces SAE / substrat LLM série ICT (ICT-21+, #5643) : torch 2.12 CUDA 12.6, transformers 5.x. Extraction GPU = `CUDA_VISIBLE_DEVICES=2` obligatoire (cf Quick Reference GPU) |
 | **coursia-argumentanalysis** | **3.13.16** | `%USERPROFILE%\miniconda3\envs\coursia-argumentanalysis` | Série `SymbolicAI/ArgumentAnalysis` — env **dédié** (semantic-kernel 1.47.0), cf. § « Env dédié ArgumentAnalysis » ci-dessous |
+| **physiqueml14** | **3.11** | Chemin non mesuré | [PhysiqueML-14](../../MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-14-PhysicsNeMo-NeuralOperator-Python.ipynb) : environnement dédié avec `nvidia-physicsnemo==2.3.0`, `neuraloperator==2.0.0` et PyTorch ; CUDA facultatif. Versions des paquets et noyau déclarés dans le carnet, sans présumer leur installation sur ai-01. |
 | `mcp-jupyter` | 3.10+ | `%USERPROFILE%\miniconda3\envs\mcp-jupyter` | MCP Jupyter server (kernels Python du MCP) |
 | `epita_symbolic_ai` | 3.10+ | `%USERPROFILE%\.conda\envs\epita_symbolic_ai` | EPITA SymbolicAI : `rdflib`, `owlready2`, `reasonable`, `pyshacl` |
 | `epita_symbolic_ai_sherlock` | 3.10+ | `%USERPROFILE%\.conda\envs\epita_symbolic_ai_sherlock` | Variante Sherlock |
@@ -873,6 +886,19 @@ Le carnet `GenAI/Audio/02-Advanced/02-11-SVS-Singing-Voice-RVC.ipynb` (conversio
 | Usage | Exécution du carnet 02-11 (SVS/RVC) sur **CPU** — pas de GPU requis ; checkpoint v2 ungated ~55 Mo téléchargé depuis Hugging Face au premier chargement |
 
 **Sémantique du cwd, mesurée.** Papermill exécuté avec le carnet **à son emplacement final** (`02-Advanced/`) démarre le kernel avec cwd = ce répertoire : `Path("assets/...")` résout. En revanche un kernel géré par MCP (`execute_on_kernel`) démarre avec cwd = home WSL — le carnet ne doit donc être exécuté que via Papermill depuis son répertoire, pas cellule par cellule via MCP.
+
+### Env dédié DiffSinger — `diffsinger` (py3.10 + DiffSinger CPU, 2026-12-31, #25355)
+
+La section 8 du carnet `GenAI/Audio/02-Advanced/Audio-02-12-Conversion-Voix-Chantee-Python.ipynb` (synthèse de voix chantée) pilote le code amont `openvpi/DiffSinger` (branche `master`, commit `d32e41d`), qui ne tourne pas dans l'env `rvc` : il importe `scipy.signal.kaiser`, une fonction fenêtre que scipy 1.13 a retirée de l'espace de noms `scipy.signal`. **La cellule crée l'env elle-même** (clone de `rvc`, puis pip, puis pins) : aucune installation manuelle n'est due. La ligne est ici pour la relecture, et pour un siège qui voudrait préparer l'env avant la première exécution.
+
+| Élément | Valeur |
+|---------|--------|
+| Env conda | `diffsinger`, Python **3.10**, dans WSL (Ubuntu) — `conda create -n diffsinger --clone rvc` puis pip (voir ligne Construction) |
+| Construction | `pip install pycwt PyWavelets PyYAML resampy pretty-midi miditoolkit pyloudnorm praat-parselmouth "scikit-image<0.22" jieba webrtcvad g2pM pypinyin munch h5py lightning einops tqdm pandas matplotlib soundfile`, puis `pip install --no-deps numpy==1.23.5 scipy==1.11.4` |
+| Code amont | `~/DiffSinger2` (clone de `openvpi/DiffSinger`, branche `master`, commit `d32e41d701aef199e885ac8077f8449a07e0393f`, licence MIT) ; entrée `inference/svs/ds_e2e.py`, config `usr/configs/midi/e2e/opencpop/ds100_adj_rel.yaml` |
+| Poids | Ceux de l'espace Hugging Face `Silentlin/DiffSinger` : modèle acoustique `0228_opencpop_ds100_rel`, estimateur de hauteur `0102_xiaoma_pe`, vocodeur `0109_hifigan_bigpopcs_hop128`, chacun avec son `config.yaml` ; 239 Mo au total, téléchargés à la première exécution et contrôlés par sha256 par la cellule |
+| Stack mesurée (2026-12-31, po-2027) | Python 3.10.21 · torch 2.4.1+cpu · numpy 1.23.5 · scipy 1.11.4 · lightning 2.6.6 · librosa 0.11.0 · soundfile 0.14.0 |
+| Usage | Exécution de la section 8 du carnet 02-12 sur **CPU** — pas de GPU requis ; le carnet reste sous le kernelspec `rvc-wsl` et pilote cet env par sous-processus |
 
 ### Env dédié ArgumentAnalysis — `coursia-argumentanalysis` (2026-12-08, #30552)
 

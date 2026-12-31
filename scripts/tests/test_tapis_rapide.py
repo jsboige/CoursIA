@@ -1011,6 +1011,32 @@ def test_tapis_rapide_ne_lance_aucun_processus():
 # qui est deja le SEAM de la grammaire des livraisons ; la mesurer ici
 # disperserait la couture en deux modules pour gagner trois lignes.
 # Releve mesure sur l'arbre de la PR.
+#
+# 30/12 (#35798, arbitrage du coordinateur) : la QUALIFICATION a sa propre
+# enveloppe de temps, separee des 55 s du tirage. `tapis_borne.py` passe de
+# 139 a 149 lignes (+10 : la constante `BUDGET_QUALIFICATION_S` et le renvoi
+# a la borne propre) ; `tapis_fil_complet.py` passe de 100 a 107 lignes (+7 :
+# le code de refus `NON_MESURE`, son motif et la constante qui le publie) ;
+# `tapis_qualification.py` passe de 139 a 141 lignes (+2 : la phrase de
+# docstring qui dit ce qu'est un refus faute de temps -- rien n'a ete
+# mesure, le grain reste candidat).
+# Rien a extraire : les trois ajouts sont des **coutures** de leur module --
+# la borne, le refus fail-CLOSED, la qualification d'un grain. Les
+# disperser dans un module voisin disperserait le contrat qu'ils portent
+# (la separation des deux enveloppes, le vocabulaire des refus).
+# 31/12 (#35889, revue du 31/12) : deux plafonds releves sur l'arbre de la
+# PR, avec la raison de la croissance.
+# - `tapis_joker.py` passe de 74 a 91 lignes (+17 : la MESURE paresseuse
+#   `tapis_joker.mesure`, qui ne lit la liste des fichiers suivis que si un
+#   perimetre porte un joker) ; le plafond passe de 80 a 95.
+# - `tapis_diff.py` passe de 200 a 204 lignes (+4 : la meme mesure, prise
+#   dans `decider` sur les perimetres de TOUS les marqueurs et sur
+#   l'attribution) ; le plafond passe de 200 a 205.
+# Rien a extraire : la mesure est la frontiere entre le module pur
+# (`tapis_cumul`, qui ne doit mesurer que ce que l'appelant lui donne) et
+# l'organe qui lit le depot ; l'extraire de `tapis_diff` la disperserait
+# dans un module de plus pour gagner quatre lignes.
+# Releve mesure sur l'arbre de la PR.
 @pytest.mark.parametrize(("nom", "plafond"), [("gh_bulk.py", 260), ("tapis_rapide.py", 502),
                                               ("tapis_tri_service.py", 100),
                                               ("tapis_marqueurs.py", 130),
@@ -1025,8 +1051,8 @@ def test_tapis_rapide_ne_lance_aucun_processus():
                                               ("gh_issues.py", 80),
                                               ("tapis_leger.py", 220),
                                               ("tapis_repli.py", 169),
-                                              ("tapis_qualification.py", 140),
-                                              ("tapis_fil_complet.py", 100),
+                                              ("tapis_qualification.py", 141),
+                                              ("tapis_fil_complet.py", 107),
                                               ("tapis_prise_en_charge.py", 90),
                                               ("tapis_fenetre.py", 70),
                                               ("tapis_vagues.py", 140),
@@ -1046,8 +1072,12 @@ def test_tapis_rapide_ne_lance_aucun_processus():
                                               ("tapis_composition.py", 60),
                                               ("tapis_position.py", 40),
                                               ("gh_lecture.py", 70),
-                                              ("tapis_diff.py", 200),
-                                              ("tapis_perimetre.py", 110),
+                                              ("tapis_diff.py", 205),
+                                              # 31/12 (#35889) : le perimetre porte les DEUX
+                                              # regles -- le joker a un seul fichier suivi
+                                              # et le registre des renommages -- apres la
+                                              # fusion de `main` : 110 -> 132 lignes.
+                                              ("tapis_perimetre.py", 132),
                                               ("tapis_preuve.py", 110),
                                               ("tapis_public.py", 40),
                                               ("tapis_dernier_grain.py", 278),
@@ -1061,14 +1091,15 @@ def test_tapis_rapide_ne_lance_aucun_processus():
                                               ("tapis_attente.py", 40),
                                               ("tapis_leger_texte.py", 80),
                                               ("tapis_cap_livraisons.py", 160),
-                                              ("tapis_borne.py", 140),
+                                              ("tapis_borne.py", 149),
                                               ("tapis_labels.py", 120),
                                               ("tapis_occupation.py", 298),
                                               ("tapis_leger_rapport.py", 50),
                                               ("tapis_leger_texte_occupation.py", 33),
                                               ("tapis_blocs.py", 60),
                                               ("tapis_citations_merges.py", 60),
-                                              ("tapis_lisibles.py", 100)])
+                                              ("tapis_lisibles.py", 100),
+                                              ("tapis_joker.py", 95)])
 
 def test_plafonds_de_lignes(nom, plafond):
     texte = (COORD / nom).read_text(encoding="utf-8")

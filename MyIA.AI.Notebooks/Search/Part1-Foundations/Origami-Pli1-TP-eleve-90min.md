@@ -4,7 +4,7 @@
 
 ## Objectifs et matériel
 
-Vous allez distinguer le nombre d'étapes d'un chemin, son coût et le travail de recherche ; comparer BFS, A* et A* pondéré sur une même grille ; puis discuter une garantie. Il faut Python et le carnet [Search-03d — Weighted A*](./Search-03d-WeightedAstar-Python.ipynb). Les rappels se trouvent dans [Search-02 — recherche non informée](./Search-02-Uninformed-Python.ipynb) et [Search-03 — recherche informée](./Search-03-Informed-Python.ipynb).
+Vous allez distinguer le nombre d'étapes d'un chemin, son coût et le travail de recherche ; comparer BFS, A* et A* pondéré sur une même grille ; puis discuter une garantie. Il faut Python et le carnet [Search-03d — Weighted A*](InformedSearch/Search-03d-WeightedAstar-Python.ipynb). Les rappels se trouvent dans [Search-02 — recherche non informée](./Search-02-Uninformed-Python.ipynb) et [Search-03 — recherche informée](./Search-03-Informed-Python.ipynb).
 
 **Production attendue :** un tableau de mesures reproductibles, un chemin vérifié et une conclusion argumentée. Gardez cette fiche séparée du guide enseignant.
 
@@ -53,7 +53,7 @@ Reprenez vos trois réponses initiales et corrigez-les. Remettez le tableau, les
 
 ## 5. Extension — 10 min
 
-Recommencez sur une autre graine avec les mêmes trois algorithmes. La méthode la plus rapide en nombre d'extractions donne-t-elle encore le chemin le plus coûteux ? Notez l'instance et les trois mesures ; ne généralisez pas à partir d'une seule exécution. Pour la preuve d'optimalité d'A*, voir [Search-03e](./Search-03e-AStar-Optimality-Lean-Python.ipynb).
+Recommencez sur une autre graine avec les mêmes trois algorithmes. La méthode la plus rapide en nombre d'extractions donne-t-elle encore le chemin le plus coûteux ? Notez l'instance et les trois mesures ; ne généralisez pas à partir d'une seule exécution. Pour la preuve d'optimalité d'A*, voir [Search-03e](./InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb).
 
 ## Si la séance est réduite à 45 min
 

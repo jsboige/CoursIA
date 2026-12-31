@@ -160,16 +160,27 @@ def _planchers() -> list[dict]:
     return plancher
 
 
-def _evaluer_condition(expr: str, etats: dict[str, str | None]) -> bool:
+#: La ref d'un lot de PRs, et celle d'une PR isolee : un plancher peut etre
+#: reserve au lot (#34919, manifeste du curriculum).
+REF_LOT = "refs/heads/lot/20261231T000000Z"
+REF_PR = "refs/pull/1/merge"
+
+
+def _evaluer_condition(expr: str, etats: dict[str, str | None], ref: str = REF_LOT) -> bool:
     """Evalue le sous-ensemble d'expressions GitHub qu'utilisent ces etapes.
 
     Formes reconnues : `always()`, `steps.<id>.outcome == '<v>'`,
-    `steps.<id>.outcome != '<v>'`, jointes par `&&`. Toute autre forme LEVE :
-    une expression qu'on ne comprend pas ne doit jamais passer pour vraie.
+    `steps.<id>.outcome != '<v>'`, `startsWith(github.ref, '<prefixe>')`,
+    jointes par `&&`. Toute autre forme LEVE : une expression qu'on ne
+    comprend pas ne doit jamais passer pour vraie.
     """
     resultat = True
     for terme in (t.strip() for t in expr.split("&&")):
         if terme == "always()":
+            continue
+        prefixe = re.fullmatch(r"startsWith\(github\.ref, '([^']+)'\)", terme)
+        if prefixe:
+            resultat = resultat and ref.startswith(prefixe.group(1))
             continue
         m = re.fullmatch(r"steps\.([A-Za-z0-9_-]+)\.outcome\s*(==|!=)\s*'([a-z]+)'", terme)
         if not m:
@@ -180,10 +191,13 @@ def _evaluer_condition(expr: str, etats: dict[str, str | None]) -> bool:
     return resultat
 
 
-def _executees(etats: dict[str, str | None]) -> list[str]:
-    """Les planchers que l'evaluation de leur `if` lancerait dans cet etat."""
+def _executees(etats: dict[str, str | None], ref: str = REF_LOT) -> list[str]:
+    """Les planchers que l'evaluation de leur `if` lancerait dans cet etat.
+
+    Par defaut sur la ref d'un lot, la seule ou TOUS les planchers se lancent.
+    """
     return [str(e.get("name") or e.get("id")) for e in _planchers()
-            if _evaluer_condition(str(e.get("if")), etats)]
+            if _evaluer_condition(str(e.get("if")), etats, ref)]
 
 
 def test_les_planchers_exigent_le_succes_du_checkout_et_de_l_etape_d_arbre():
@@ -210,6 +224,14 @@ def test_checkout_et_arbre_en_succes_autorisent_tous_les_planchers():
     plancher = _planchers()
     executees = _executees({ID_CHECKOUT: "success", STEP_ID: "success"})
     assert len(executees) == len(plancher), (len(executees), len(plancher))
+
+
+def test_le_manifeste_du_curriculum_est_reserve_au_lot():
+    """#34919 : sur une PR isolee, ce plancher accuserait la PR d'un ecart qui
+    vient de l'arbre de fusion. Les autres planchers, eux, tournent partout."""
+    etats = {ID_CHECKOUT: "success", STEP_ID: "success"}
+    reserves = set(_executees(etats, REF_LOT)) - set(_executees(etats, REF_PR))
+    assert reserves == {"Manifeste du curriculum sur l'arbre de fusion (#34919)"}
 
 
 def test_la_politique_de_debit_du_job_est_calibree_sur_le_tir():

@@ -40,7 +40,7 @@ Une **politique** indique comment choisir une action à partir de ce que l’age
 
 | # | Notebook | Ce qu'on y apprend | Durée indicative | Pour approfondir |
 |---|---|---|---|---|
-| 01 | [Le chariot et la perche](RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb) · [C#](RL-01-Premiers-Pas-Stable-Baselines3-CSharp.ipynb) | Utiliser Stable-Baselines3 pour entraîner une politique PPO et comparer son retour à celui d’un joueur aléatoire. | 25 à 30 min | [01b](#retour-sur-la-piste) · [01c](#retour-sur-la-piste) |
+| 01 | [Le chariot et la perche](RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb) · [C#](RL-01-Premiers-Pas-Stable-Baselines3-CSharp.ipynb) | Utiliser Stable-Baselines3 pour entraîner une politique PPO et comparer son retour à celui d’un joueur aléatoire. | 25 à 30 min | [01b](#retour-sur-la-piste) · [01c](#retour-sur-la-piste) · [01d](#retour-sur-la-piste) |
 | 02 | [Suivre et reprendre une expérience](RL-02-Wrappers-Sauvegarde-Callbacks-Python.ipynb) · [C#](RL-02-Wrappers-Sauvegarde-Callbacks-CSharp.ipynb) · [Rust](RL-02-Wrappers-Sauvegarde-Callbacks-Rust.ipynb) | Transformer les observations, suivre plusieurs parties en parallèle, sauvegarder les poids et contrôler la reprise. | 35 à 40 min | [Deux boucles de mesure](#deux-boucles-de-mesure) |
 | 03 | [Se garer à une place donnée](RL-03-Experience-Replay-HER-Python.ipynb) · [C#](RL-03-Experience-Replay-HER-CSharp.ipynb) | Réutiliser les transitions d’une manœuvre avec un autre but et recalculer la récompense pour SAC ou DDPG. | 40 à 45 min | [Changer de but](#la-mémoire-et-le-but) |
 | 04 | [Choisir le bras d’une machine à sous](RL-04-Bandits-Manchots-Python.ipynb) · [C#](RL-04-Bandits-Manchots-CSharp.ipynb) · [Rust](RL-04-Bandits-Manchots-Rust.ipynb) | Estimer le manque à gagner quand on explore les bras ou qu’on revient vers le meilleur connu. | 25 à 30 min | [04b](#le-prix-de-la-curiosité) |
@@ -91,18 +91,21 @@ Les implémentations de [PPO](RL-06c-PPO-Depuis-Zero-Python.ipynb) et de [GRPO](
 
 Le carnet 01 permet de voir apprendre une politique en quelques lignes. Dans la sortie Python, le joueur aléatoire tient 21,92 pas en moyenne. La politique initiale du réseau en tient déjà 95,08. Le modèle entraîné avec PPO (*Proximal Policy Optimization*) atteint 405,09 sur cent épisodes. Pour estimer le progrès dû à l’entraînement, laquelle des deux premières valeurs prendriez-vous comme référence ?
 
-Les expériences suivantes repartent du même problème avec leurs propres contrôleurs. L’une construit des règles à la main. L’autre cherche à les extraire d’une politique entraînée.
+Les expériences suivantes repartent du même problème avec leurs propres contrôleurs. L’une construit des règles à la main. L’autre cherche à les extraire d’une politique entraînée. La troisième reprend les règles de la première comme un texte à réécrire : un agent de code propose une modification, le programme est recompilé puis rejoué.
 
 | # | Carnet | Durée indicative | Expérience |
 |---|---|---|---|
 | 01b | [Lire les bits de signe](RL-01b-Synthese-Logique-Bitwise-Python.ipynb) · [C#](RL-01b-Synthese-Logique-Bitwise-CSharp.ipynb) · [Rust](RL-01b-Synthese-Logique-Bitwise-Rust.ipynb) | 20 à 25 min | Comparer un contrôleur à quatre règles à un régulateur linéaire et à PPO. Retirer une règle ou ajouter du bruit. |
 | 01c | [Distiller une politique en Prolog](RL-01c-Distillation-Politique-Prolog-Python.ipynb) | 45 à 60 min | Apprendre des clauses à partir des réponses du réseau, vérifier leur traduction puis redonner le chariot à l’élève. |
+| 01d | [Faire écrire le contrôleur par un agent de code](RL-01d-Controleur-Ecrit-Par-Agent-De-Code-Python.ipynb) | 45 à 60 min | Proposer, recompiler et rejouer des politiques écrites comme des programmes. Chercher ce qu’une recherche au budget fixé d’avance, à la main ou mécanique, retrouve des quatre règles de 01b. |
 
 Le contrôleur de 01b tient 500 pas sur chacune des séries d’essais présentées au départ. Sur les états traversés par le régulateur linéaire, il propose pourtant des milliers de gestes différents. À proximité de l’équilibre, plusieurs façons de maintenir la perche debout donnent le même score. La limite de temps les rend difficiles à départager.
 
 Pour retrouver les chiffres de l’introduction, ouvrez 01c. La position et la vitesse du chariot, l’angle et la vitesse angulaire de la perche définissent les quatre dimensions de la grille. L’enseignant choisit l’action la plus probable au centre de chaque case de cette grille de 6 × 6 × 12 × 12 positions. Les cinq règles de l’élève donnent la même réponse que lui dans 91,55 % des cas. SWI-Prolog et la transcription Python des règles s’accordent sur **toute** la grille. L’écart entre 483,5 et 198,1 subsiste une fois la traduction vérifiée.
 
 Laissez maintenant l’élève conduire et demandez à l’enseignant ce qu’il aurait fait dans les situations rencontrées. C’est le principe de DAgger. Après trois passages, l’accord sur la grille tombe à 76,08 % et le retour remonte à 243,1. L’élève a perdu des points à l’examen écrit et en a gagné sur la piste. Pour comprendre pourquoi, il faudrait pondérer chaque désaccord par la fréquence de visite de la situation et par les conséquences du geste.
+
+Dans 01d, ces règles deviennent un texte à réécrire. Une recherche qui propose d’ajouter ou de retirer un morceau du programme, et ne garde une proposition que si son score augmente, s’arrête sous le plafond, même après avoir tout essayé : trois passages complets plus loin, le retour moyen reste à 288,70 sur les vingt graines qui ont servi à chercher. Un morceau pris seul fait perdre ; deux pris ensemble font gagner. Lire le programme autrement, comme un aiguillage entre le signe de l’angle et celui de la vitesse angulaire, change le résultat : le balayage de cette famille atteint le plafond à la 45ᵉ proposition, et 43 de ses programmes y parviennent. À capteur exact, aucun ne se distingue du régulateur linéaire. Il faut bruiter le capteur ou changer le monde pour les départager, puis lire chaque écart avec son erreur standard : sur les 14 conditions comparées, les 9 égalités des quatre règles viennent toutes du plafond.
 
 ### Deux boucles de mesure
 

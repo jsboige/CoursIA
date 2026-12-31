@@ -1,0 +1,13 @@
+date: '2026-12-31'
+by: myia-po-2028:CoursIA-2
+python_sha: f9ca5373b89f2da2bff65723bdd7ee1b9b017b47
+csharp_sha: d3f82b11b0862d22bd51bfea6ac78b077a5c164e
+content_python_sha: 4f2ade4edd3c7fb3d971c4334418ea6cd3a84f3ca4a3e96d057eeff1d59448b3
+content_csharp_sha: 551d6f0249a79becbb76dad1f79e323a713aac6c19c8f67084e1bb379dc19fd5
+reason: 'Lecture complète des deux carnets C# et Python après la ré-exécution : données,
+  calculs de survie, sorties numériques, interprétations et comparaisons restent inchangés
+  ; seul le placement de la légende de la figure Python change pour dégager la bande
+  et l''escalier autour de 1500 h. Le fingerprint confirme 0 cellule (code/markdown),
+  exercice, stub, solution, assertion ou sortie structurelle ajoutée/supprimée ; C#
+  inchangé. Non-parité de contenu absente, delta limité à la mise en page de la figure.'
+audit_kind: manual
