@@ -1,0 +1,13 @@
+date: '2026-12-29'
+by: myia-po-2026:CoursIA-2
+python_sha: a8058f47b80caecc5a2f9f31817564344e0e04cf
+content_python_sha: 35063d0a9418cc79615c0554788af51aaa2242ffb2d8be7a0dbe37ee2e42ec8e
+rust_sha: 7ce218460ad9aa9abaecc4ca26c580642edfb84c
+content_rust_sha: 0bd06e20ae3fcc21573cb4a48c80e68ce5a36633e303ed04fcbe55ae506f4361
+reason: 'relecture humaine apres le commit 16ad4cd051b (docs(gametheory,#34209), PR
+  #35169) : deux cellules markdown du carnet Python (cellules 0 et 9) remplacent des
+  chemins GDrive prives par des references publiques (URL Hexagon, DOI, arXiv) ; mesure
+  sur les JSON parses avant/apres : 0 cellule de code modifiee, 0 sortie, 0 execution_count
+  deplace, metadonnees identiques ; carnet Rust byte-identique a l attestation du
+  28/12 ; parite semantique inchangee.'
+audit_kind: manual

@@ -1,0 +1,13 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 798f4ca32e582cf41faf9f231a7b87b8332315ff
+csharp_sha: cdc1270bb2a785732fe01e699b2a8277ce8e739a
+content_python_sha: 87e5847a7a8051dd8de69b8479352957f250a57d92b252dfb56c963cf7eed90d
+content_csharp_sha: 8ea4d5d930a16c7e04527d2d08dedf4cba4528394251f93c123f49c955f87e51
+rust_sha: c21b62e3a286151d03428bfc65874e40ce2944c9
+content_rust_sha: 40d02ce5d028363b8c00096920131a5a88ec80c6265541e9d3b27f18efbdef4c
+reason: 'Relecture de la serie 7 : les marqueurs d''etapes des cellules 20, 22 et
+  24 du cote Rust lisaient `# Étape N` (marqueur de commentaire Python) et la cellule
+  22 ecrivait `rt = recovery_time(...)`, affectation Python. Etapes en **Étape N**,
+  affectation avec let. Texte seul : aucune cellule de code ni sortie ne change.'
+audit_kind: manual

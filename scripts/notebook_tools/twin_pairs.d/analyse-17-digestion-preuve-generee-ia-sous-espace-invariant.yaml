@@ -1,0 +1,11 @@
+- name: "ANALYSE-17-Digestion-Preuve-Generee-IA-Sous-Espace-Invariant"
+  family: "SciencesCalcul/Mathematiques/Analyse"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-17-Digestion-Preuve-Generee-IA-Sous-Espace-Invariant-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-17-Digestion-Preuve-Generee-IA-Sous-Espace-Invariant-Rust.ipynb
+  parity_level: semantic
+  known_differences:
+    - "2026-12-30 (myia-po-2026:CoursIA, #29533 tranche Analyse) : paire inscrite apres le deplacement de la sous-serie vers SciencesCalcul/Mathematiques/Analyse/ -- le portage ANALYSE-17-Digestion-Preuve-Generee-IA-Sous-Espace-Invariant-Rust.ipynb (cree hors de cette lane, avant la tranche) n'avait pas de fiche : il reprend le plan de 33 cellules du jumeau Python (10 de code, 0 erreur sous evcxr ; aucune crate declaree cote Rust, numpy cote Python) ; le texte de ses sorties est identique a celui du cote Python sur 9 des 10 cellules de code, lignes vides pres ; ecart residuel mesure sur la cellule de code 6 (temoin 4, cas d = 3, D = 8) : la norme du residu vaut 2.220446049250313e-16 cote Rust contre 4.440892098500626e-16 cote Python, une ligne sur les huit ; aucun jumeau C# ; 19 mesures de conformite differentielle dans rust_conformance.d/analyse-17-digestion-preuve-generee-ia-sous-espace-invariant.yaml."
+  engines:
+    python: {engine: "Mathlib, numpy", entry: "Mathlib, numpy.array"}
+    rust: {engine: "bibliotheque standard Rust", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+  implementation_independence: distinct-engines

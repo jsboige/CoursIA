@@ -40,7 +40,7 @@ from typing import Dict, Optional, Sequence, Tuple
 
 import numpy as np
 
-from ict.signaling_convention import _softmax, mutual_information
+from .signaling_convention import _softmax, mutual_information
 
 
 class AdoptionGame:

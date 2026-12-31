@@ -1,0 +1,8 @@
+date: '2026-12-31'
+by: myia-po-2025:CoursIA
+python_sha: 92e12dfea20855300ae34750704d01a9bcac66af
+csharp_sha: 92e1b50a6ea90d278f9dcfb766f2a70c183f8536
+content_python_sha: 7abce44501442ecc9ab1b5fccfd92d55d82152dfe819d4b7917865bb84103100
+content_csharp_sha: f597561085a4a125043fa1d6962340d5550cb8e02b65271fc60fb29f0bc1d068
+reason: 'commentaires POURQUOI dans la cellule 17 du jumeau C# : code et sorties inchanges'
+audit_kind: manual

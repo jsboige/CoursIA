@@ -1,0 +1,88 @@
+{
+  "schema": "gpu-jobs/v1",
+  "note": "La DEMANDE GPU de la flotte, declaree par le tenancier du registre. Ce fichier n'est pas l'etat d'un device : c'est ce qu'il reste a lancer. Chaque job porte sa SOURCE (la ligne qui l'etablit) et son ETAT : un job `bloque` n'est pas une cible, il attend un evenement nomme. Le plan (`scripts/coordination/gpu_dispatch.py plan --jobs scripts/coordination/gpu_jobs.json`) refuse un job dont le device n'a pas de preuve d'etat fraiche ; il ne dispense d'aucune condition de `bloque`.",
+  "jobs": [
+    {
+      "id": "sondes-m3-relecture",
+      "vram_gib": 5.0,
+      "est_minutes": 15,
+      "priority": 2,
+      "issue": "jsboige/CoursIA#35181",
+      "actor": "myia-ai-01:CoursIA-2",
+      "note": "Jambe de RELECTURE du controle M3 : le serveur produit le texte, ce job le rejoue en teacher forcing sur Qwen3-1.7B et compare les positions generees. Candidat naturel a la carte 8 Go (poids bf16 ~3,4 Go + cache KV court).",
+      "source": "fiche docs/ict/sondes-pre-enregistrement.md §4 (C3) ; PR #35380",
+      "blocked": "PR #35380 non mergee : la fiche doit etre fusionnee AVANT toute mesure"
+    },
+    {
+      "id": "sondes-m1-m2-fidelite",
+      "vram_gib": 6.0,
+      "est_minutes": 60,
+      "priority": 2,
+      "issue": "jsboige/CoursIA#35181",
+      "actor": "myia-ai-01:CoursIA-2",
+      "note": "M1 (fidelite de reconstruction du SAE, base puis jumeau, couche 14/28, memes textes) et M2 (reponse connue d'avance retrouvee ou non).",
+      "source": "fiche docs/ict/sondes-pre-enregistrement.md §4 (C1, C2) ; PR #35380",
+      "blocked": "PR #35380 non mergee ; passage apres le creneau ICT-25 du 29/12 07:45Z-12:15Z"
+    },
+    {
+      "id": "ict25-v7-creneau-2912",
+      "vram_gib": 20.0,
+      "ram_gib": 16.0,
+      "est_minutes": 270,
+      "priority": 3,
+      "issue": "jsboige/CoursIA#1454",
+      "actor": "myia-ai-01:CoursIA-2",
+      "note": "ICT-25 v7 dans le creneau annonce par le coordinateur (29/12 07:45Z-12:15Z). CONTROLE 1 NON SATISFAIT a ce jour : la PR #35323 doit etre mergee sur main avant le lancement. CONTROLE 2 (porte de RAM de l'hote) mesure ORANGE le 28/12 a 18:37Z : 33 Go disponibles, un lot de 16 Go en laisserait 17, sous le plancher de 24,9 Go ; cause : 162,2 Go engages par le WSL des runners CI. Besoin RAM de 16 Go declare d'apres la consigne du coordinateur (« arret sous 16 Go libres »).",
+      "source": "DM du coordinateur myia-ai-01:CoursIA du 28/12 ; issue #1454 ; porte de RAM : D:\\Maintenance\\monitoring\\memory\\check_memory_headroom.ps1",
+      "blocked": "controle 1 : PR #35323 mergee sur main (mesure le 28/12 18:35Z : non satisfaite) ; controle 2 : check_memory_headroom.ps1 -NeedGB 16 doit rendre 0 (mesure le 28/12 18:37Z : ORANGE, exit 1)"
+    },
+    {
+      "id": "grpo-qwen35-9b-seed-0",
+      "vram_gib": 11.0,
+      "est_minutes": 550,
+      "priority": 1,
+      "issue": "jsboige/CoursIA#15293",
+      "actor": "myia-ai-01:CoursIA-2",
+      "note": "SECOND BACKBONE de l'etage 8-14B : Qwen3.5-9B (arbitrage ai-01 du 2026-12-22, commentaire 7960032895 sur #15293). C'est le seul job du plan qui fait avancer l'acceptance de #15293 (« >= 4 graines sur >= 2 backbones >= 8-9B ») : le bras Qwen3-8B est COMPLET (5 graines completes : 0, 1, 7, 42, 99 — tableau du doc P15293 et summary.json regenere), et le bras 9B n'a qu'un smoke de 3 steps, qui mesure un COUT et pas un signal. Cout observe : 247 s/step sur le smoke 9B ; 550 min par graine = estimation de planification, a recaler sur le wallclock du run reel. Smoke Qwen3-8B termine : besoin hote observe 16,61 GiB, mais il ne certifie pas le besoin propre du Qwen3.5-9B, qui reste non declare.",
+      "source": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/docs/P15293_GRPO_8B_14B.md (« Verdict a ce budget ») ; arbitrage ai-01 du 2026-12-22 sur #15293 ; cout : MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/results/m19_minicpm5_grpo/qwen35_9b_seed42_smoke.json (step_time 247,1 / 256,8 / 239,0 s ; wallclock 2 954 s) ; VRAM 11,0 Go = estimation (nvidia-smi : 9 892 MiB sur le harnais 8B NF4 le 28/12, plus delta estime de poids NF4 9B : 1,46 B parametres x 0,5 octet = 0,73 Go) ; smoke Qwen3-8B termine : besoin hote observe 16,61 GiB, besoin propre du Qwen3.5-9B non declare",
+      "cmd": "python -u MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/probe_15099_dapo_grpo.py run --model qwen35_9b --seed 0 --abort-if-no-signal 20",
+      "blocked": "Smoke Qwen3-8B termine : besoin hote observe 16,61 GiB, mais cette mesure ne qualifie pas le 9B. Besoin propre au Qwen3.5-9B non declare ; avant tout run complet, mesurer et declarer ram_gib avec sa source, puis check_memory_headroom.ps1 -NeedGB <ram_gib> doit rendre VERT."
+    },
+    {
+      "id": "grpo-qwen35-9b-seed-1",
+      "vram_gib": 11.0,
+      "est_minutes": 550,
+      "priority": 1,
+      "issue": "jsboige/CoursIA#15293",
+      "actor": "myia-ai-01:CoursIA-2",
+      "note": "Graine 1 du second backbone (meme protocole que la graine 0 : dataset DAPO, seuil de garde 20, budget 384). Meme source que la graine 0.",
+      "source": "meme source que grpo-qwen35-9b-seed-0",
+      "cmd": "python -u MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/probe_15099_dapo_grpo.py run --model qwen35_9b --seed 1 --abort-if-no-signal 20",
+      "blocked": "Smoke Qwen3-8B termine : besoin hote observe 16,61 GiB, mais cette mesure ne qualifie pas le 9B. Besoin propre au Qwen3.5-9B non declare ; avant tout run complet, mesurer et declarer ram_gib avec sa source, puis check_memory_headroom.ps1 -NeedGB <ram_gib> doit rendre VERT."
+    },
+    {
+      "id": "grpo-qwen35-9b-seed-7",
+      "vram_gib": 11.0,
+      "est_minutes": 550,
+      "priority": 1,
+      "issue": "jsboige/CoursIA#15293",
+      "actor": "myia-ai-01:CoursIA-2",
+      "note": "Graine 7 du second backbone (jeu de graines identique a celui du bras 8B : 0, 1, 7, 42). Meme source que la graine 0.",
+      "source": "meme source que grpo-qwen35-9b-seed-0",
+      "cmd": "python -u MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/probe_15099_dapo_grpo.py run --model qwen35_9b --seed 7 --abort-if-no-signal 20",
+      "blocked": "Smoke Qwen3-8B termine : besoin hote observe 16,61 GiB, mais cette mesure ne qualifie pas le 9B. Besoin propre au Qwen3.5-9B non declare ; avant tout run complet, mesurer et declarer ram_gib avec sa source, puis check_memory_headroom.ps1 -NeedGB <ram_gib> doit rendre VERT."
+    },
+    {
+      "id": "grpo-qwen35-9b-seed-42",
+      "vram_gib": 11.0,
+      "est_minutes": 550,
+      "priority": 1,
+      "issue": "jsboige/CoursIA#15293",
+      "actor": "myia-ai-01:CoursIA-2",
+      "note": "Graine 42 du second backbone (quatrieme graine du bras 9B : elle ferme le compte « >= 4 graines » de l'acceptance de #15293). Meme source que la graine 0.",
+      "source": "meme source que grpo-qwen35-9b-seed-0",
+      "cmd": "python -u MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/probe_15099_dapo_grpo.py run --model qwen35_9b --seed 42 --abort-if-no-signal 20",
+      "blocked": "Smoke Qwen3-8B termine : besoin hote observe 16,61 GiB, mais cette mesure ne qualifie pas le 9B. Besoin propre au Qwen3.5-9B non declare ; avant tout run complet, mesurer et declarer ram_gib avec sa source, puis check_memory_headroom.ps1 -NeedGB <ram_gib> doit rendre VERT."
+    }
+  ]
+}

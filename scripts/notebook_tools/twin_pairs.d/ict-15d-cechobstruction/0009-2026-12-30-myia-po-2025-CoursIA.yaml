@@ -1,0 +1,15 @@
+date: '2026-12-30'
+by: myia-po-2025:CoursIA
+python_sha: b23e44f12dac89508d267f180c3a13ff11415437
+csharp_sha: 01d23f9663bf37c18eb43c51bed70ef82be8e699
+content_python_sha: fd2b7f4a76662c3d12a244e63186ec887fa3e3884fd24c88fc043bce090a3fff
+content_csharp_sha: 9488fecd998b174d708c40194c16ff04389901e56f3756552f3b26def45c23a7
+reason: 'Lecture manuelle des deux cotes apres la PR 35847 : le carnet Python porte
+  le controle du 2026-12-30 (bruit independant et colonnes melangees) et l''enonce
+  affaibli et date ; le jumeau CSharp ne rejoue pas ce controle (reimplementation
+  des formules, pas le module ict.cech_obstruction) et porte desormais le meme enonce
+  affaibli et date, avec ses propres valeurs et la mention explicite de l''absence
+  de port CSharp. Le cote CSharp bouge seul dans cette attestation parce que le cote
+  Python etait deja atteste dans la branche de la PR 35847 ; l''ecart est voulu et
+  declare.'
+audit_kind: manual

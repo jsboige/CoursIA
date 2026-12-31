@@ -29,8 +29,10 @@ d'action, quand `preuve` est fourni : le classement reste sur le marqueur, la
 bascule reste a arbitrer.
 
 **fail-CLOSED.** Une decision qui n'a pas pu etre prise REFUSE le grain : le
-grain porte son code de refus (`FIL_ILLISIBLE`, `MUR_EPUISE`, `ECHEANCE`) et
-son motif, il n'est pas servi. Un grain non qualifie ne s'engage pas.
+grain porte son code de refus (`FIL_ILLISIBLE`, `MUR_EPUISE`, `NON_MESURE`) et
+son motif, il n'est pas servi. Un grain non qualifie ne s'engage pas. Le
+refus `NON_MESURE` (faute de temps) dit ce qu'il est : rien n'a ete mesure
+sur ce grain, il n'a pas ete decide (arbitrage du 30/12, #35798).
 
 **Chaque numero demande recoit un verdict** (`coordination.tapis_lot`) : lu,
 illisible, ou absent de la reponse -- aucun ne disparait sans motif.

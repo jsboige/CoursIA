@@ -901,7 +901,7 @@
           cell: 51
           pattern: '(Exercice\s+a\s+completer)'
         rust:
-          cell: 46
+          cell: 47
           pattern: '(Exercice\s+a\s+completer)'
     - id: c49_l01
       tolerance: 0
@@ -911,7 +911,7 @@
           cell: 53
           pattern: '(Exercice\s+a\s+completer\s+:\s+Duopole\s+dynamique\s+LQ\s+\(equations\s+differentielles\))'
         rust:
-          cell: 48
+          cell: 49
           pattern: '(Exercice\s+a\s+completer\s+:\s+Duopole\s+dynamique\s+LQ\s+\(equations\s+differentielles\))'
     - id: c21_l04
       description: "Cellule 21, ligne 3 : sorties du voisinage au moins une fois, egales des deux cotes (12/12)"
