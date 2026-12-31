@@ -1,0 +1,20 @@
+date: '2026-12-30'
+by: myia-po-2026:CoursIA-2
+python_sha: b631c666dbe53abb053a621d11b99de232fbb999
+csharp_sha: 6ebe6f666efdf68e2338ebaf8aa9deddc02c2ae0
+content_python_sha: b72a893d59473df7f9a3685e9cf227348791f0a62c37bdd113f62b86d5098b2d
+content_csharp_sha: 5d16ca4b5cbb6bb426784fc06b611066d0ce2879e0970308333bd33fdceeabae
+rust_sha: 4abb818c6fd50772fcce6c9502b084d40c54b59c
+content_rust_sha: 3b509652c706a8890b6ed4738901bc03672432f2f19a0b37ecb3ed4e5946f0b2
+reason: '2026-12-30 (myia-po-2026:CoursIA-2, #35748) : la cellule BM25 de chacun des
+  trois jumeaux (Python 11, C# 21, Rust 11) imprime desormais l''idf des termes de
+  la requete, le facteur de longueur pour chaque longueur du corpus, puis le facteur
+  de frequence et la contribution de recherche a longueur de document fixee pour f
+  = 1, 2, 3, 10, avec leurs plafonds ; la cellule de lecture 12 des jumeaux Python
+  et Rust renvoie a ces lignes. Lecture de premiere main des trois carnets : les fonctions
+  de score bm25_score et Bm25TermContribution sont inchangees. Les trois carnets ont
+  ete re-executes sur des copies hors depot (python3, .net-csharp, rust) sans erreur
+  ; les autres cellules de code de chaque carnet redonnent leur sortie commise ; la
+  sortie de la cellule 11 est identique octet par octet entre Python et Rust (check_rust_conformance
+  : 1 conforme, 0 divergence).'
+audit_kind: manual

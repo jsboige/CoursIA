@@ -598,12 +598,15 @@ layout: section
 
 <p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-13-Analyse-Erreurs-Python.ipynb">MLC-13-Analyse-Erreurs-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb">MLC-09-Grokking-Generalisation-Python.ipynb</a> (double-descente).</p>
 
+<p class="notebook-reference">Notre mesure : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb">DL-05-Phenomenes-de-Generalisation-Python.ipynb</a>.</p>
+
 </div>
 
 <div class="fig-band stack" style="right:40px; top:90px; width:400px; height:430px; --fig-h: 228px; gap: 16px;">
 
-<img src="./images/img_011.png" style="--h: 228px;">
-<img src="./images/img_012.png" style="--h: 186px;">
+<img src="./images/img_011.png" alt="Courbe d'apprentissage : la proportion correcte sur l'ensemble de test passe de 0,5 à près de 1 quand la taille de l'ensemble d'apprentissage croît de 0 à 100 exemples ; les oscillations de la fin sont du bruit d'échantillonnage" style="--h: 228px;">
+<img src="./images/double_descent_ours.png" alt="Double descente : erreur quadratique de test (trait plein : moyenne de 20 graines ; trait fin : leur médiane) et erreur d'entraînement (tirets) en fonction de la largeur M du modèle, échelles log-log (features ReLU en dimension 20) ; une bande claire marque la moitié centrale des 20 graines ; creux en M = 40 (0,5054), pic en M = n = 80 (157,23, moitié centrale de 12,62 à 198,66, erreur d'entraînement 0,000027), redescente en M = 800 (0,0717)" style="--h: 186px;">
+<!-- provenance : sortie de la cellule index 12 de MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb (execution_count 8), sha256 85c0079e55b9ec648bad1d2bca7709c62c5e10b738ff93692056c29854e06038 ; remplace img_012.png -->
 
 </div>
 ---
@@ -674,9 +677,9 @@ layout: default
 <div class="fig-band grid" style="right:40px; top:90px; width:576px; height:429px; --fig-h: 429px; gap: 10px;">
 
 <div class="fig-row" style="height: 429px;">
-<img src="./images/img_014.png" style="max-width: 236px;">
+<img src="./images/img_014.png" alt="Précision et rappel : un plan croise les éléments pertinents et les éléments sélectionnés ; le cercle regroupe les vrais positifs, à gauche les faux négatifs, à droite les faux positifs, ailleurs les vrais négatifs ; la précision est la part des éléments sélectionnés qui sont pertinents, le rappel la part des éléments pertinents qui ont été sélectionnés" style="max-width: 236px;">
 
-<img src="./images/img_015.png" style="max-width: 330px;">
+<img src="./images/img_015.png" alt="Découpage des données : l'ensemble de données se sépare en ensemble de test et ensemble d'entraînement ; l'ensemble d'entraînement se sépare en estimation des paramètres (évaluation sur le test) et en sélection du modèle (validation, puis entraînement et modèle final)" style="max-width: 330px;">
 
 </div>
 
@@ -813,7 +816,8 @@ layout: section
 
 <div class="fig-band" style="right:40px; top:90px; width:440px; height:355px; --fig-h: 355px; gap: 16px;">
 
-<img src="./images/img_021.png" alt="Nuage à deux classes et frontière de décision linéaire d'erreur minimale" style="--h: 355px;">
+<img src="./images/svm_lineaire_ours.png" alt="SVM à noyau linéaire sur les demi-lunes (make_moons, 300 points) : nuage à deux classes et droite de décision apprise, accuracy 0,850" style="--h: 355px;">
+<!-- provenance : sortie de la cellule index 5 de MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Python.ipynb (execution_count 3), sha256 c7c9bc6dfe871594a9cde6ee3edbb655070df0a2a6ef9b0cfd4e200ec666e36d ; remplace img_021.png -->
 
 </div>
 ---
@@ -866,12 +870,13 @@ layout: section
 <div class="fig-band grid" style="right:40px; top:90px; width:576px; height:433px; --fig-h: 433px; gap: 10px;">
 
 <div class="fig-row" style="height: 177px;">
-<img src="./images/img_023.png" style="max-width: 576px;">
+<img src="./images/img_023.png" alt="Neurone artificiel : les entrées pondérées (biais a₀ = −1 et poids W₀ᵢ, Wⱼᵢ) sont sommées, la somme passe par la fonction d'activation g, la sortie aᵢ alimente les liens de sortie" style="max-width: 576px;">
 
 </div>
 
 <div class="fig-row" style="height: 246px;">
-<img src="./images/img_024.png" style="max-width: 576px;">
+<img src="./images/neurone_biologique_fr.png" alt="Schéma d'un neurone biologique : dendrite, noyau, corps cellulaire ou soma, axone, terminaison neuronale et synapses ; l'axone d'une autre cellule forme une synapse sur le corps cellulaire" style="max-width: 576px;">
+<!-- provenance : copie de slides/S3-acculturation/images/img_005.png (media du PPTX du deck S3-acculturation) : meme schema du neurone biologique, libelles en francais et sans le pointeur de la souris, sha256 27e0d4d21a260610052dffda19346bb6f2726420e3f8ab48a236a912a591f98a ; remplace img_024.png -->
 
 </div>
 
@@ -1810,7 +1815,10 @@ $$y_i(w \cdot x_i + b) \geq 1 \quad \forall i$$
 
 <!-- SVM : hyperplan optimal, vecteurs supports sur la marge maximale -->
 
-<img src="./images/img_086.png" alt="Astuce du noyau : données non séparables projetées en surface de décision" style="display:block; margin:6px auto 0; max-width:100%;" width="470">
+<img src="./images/kernel_trick_ours.png" alt="Le kernel trick mesuré sur les demi-lunes : à gauche le SVM à noyau linéaire (frontière droite, accuracy 0,850), à droite le SVM à noyau RBF (frontière courbe, accuracy 0,897, vecteurs supports entourés en vert)" style="display:block; margin:4px auto 0; max-width:100%;" width="400">
+
+<p class="notebook-reference">Mesuré dans <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Python.ipynb">MLC-07-Modeles-Non-Parametriques-Python.ipynb</a> (noyau linéaire contre RBF).</p>
+<!-- provenance : sortie de la cellule index 7 de MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Python.ipynb (execution_count 4), sha256 1573e27fb08e480c31dd559fd23b0f0f0713d9513646c190863cd91dbb1c1c9a ; remplace img_086.png -->
 </div>
 ---
 

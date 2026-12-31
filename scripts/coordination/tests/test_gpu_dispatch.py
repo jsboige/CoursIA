@@ -553,6 +553,81 @@ def test_jobs_sont_ordonnes_par_priorite_puis_par_taille():
     assert [a.job.job_id for a in assignments] == ["urgent", "gros", "petit"]
 
 
+def test_le_registre_des_jobs_gpu_ne_comporte_aucune_entree_muette():
+    """Aucun job du registre ne doit etre muet.
+
+    Un job sans `cmd` ni `blocked` n'est ni launchable (le plan n'invente pas
+    de commande : cf. `launch_command`) ni explicable (personne ne sait ce
+    qui l'attend) ; il occupe une place dans la file sans rien dire.
+
+    Ce temoin garde l'invariant le plus faible, qui reste vrai **hors ligne** :
+    la peremption des conditions (une condition qui nomme un evenement deja
+    passe) ne se voit qu'avec GitHub, et elle a ete traitee a la main le
+    30/12 -- la PR #35380 etait fusionnee depuis le 30/12 05:53Z alors que la
+    condition du job `sondes-m3-relecture` disait encore « non mergee ».
+    """
+    registre = Path(__file__).resolve().parents[1] / "gpu_jobs.json"
+    jobs = gd._load_jobs(registre)
+    assert jobs, "le registre des jobs GPU est vide"
+
+    for job in jobs:
+        assert job.cmd or job.blocked, (
+            f"job {job.job_id} muet : ni commande ni condition bloquante")
+        assert job.vram_gib > 0, f"job {job.job_id} : besoin de VRAM absent"
+        assert job.est_minutes > 0, f"job {job.job_id} : duree estimee absente"
+        assert job.issue, f"job {job.job_id} : issue absente"
+        assert job.actor, f"job {job.job_id} : acteur absent"
+
+
+def test_les_commandes_du_registre_designent_un_interpreteur_explicite():
+    """TEMOIN NEGATIF : une commande qui dit « python » sans dire lequel echoue.
+
+    Mesure du 30/12 18:33Z sur la machine de la lane : le `python` du PATH est
+    `C:\\Python314\\python.exe`, qui n'a **ni `trl` ni `peft`** — la commande
+    declaree pour le bras GRPO 9B echouait donc au premier import, sans
+    toucher la carte. La commande doit nommer l'interpreteur qui porte la
+    pile (ici `coursia-ml-training`, valide par le selftest du probe :
+    60/60 le 30/12 18:29Z).
+    """
+    registre = Path(__file__).resolve().parents[1] / "gpu_jobs.json"
+    jobs = gd._load_jobs(registre)
+
+    for job in jobs:
+        if not job.cmd:
+            continue
+        first = job.cmd.split()[0]
+        assert first not in ("python", "python3", "python.exe"), (
+            f"job {job.job_id} : commande ambigue ({first}) — "
+            "l'interpreteur doit etre nomme (le `python` du PATH n'a pas la pile)")
+        assert "/" in first or "\\" in first, (
+            f"job {job.job_id} : interpreteur non explicite ({first})")
+
+
+def test_les_conditions_statiques_ne_figent_pas_la_porte_de_ram():
+    """TEMOIN NEGATIF : une porte instantanee figee dans le registre le tue.
+
+    La porte de RAM de l'hote est interrogee a **chaque plan** par l'organe
+    (`gpu_dispatch.py plan` interroge `check_memory_headroom.ps1` avec le
+    besoin declare du job et refuse en `MEMORY_GATE`). Ecrire son verdict
+    dans la condition statique d'un job figeait une mesure qui perime en
+    quelques minutes : les sept jobs du registre etaient `BLOCKED` sur des
+    verdicts de RAM deja depasses (lecon : une condition bloquante perimee
+    garde le plan mort).
+    """
+    registre = Path(__file__).resolve().parents[1] / "gpu_jobs.json"
+    jobs = gd._load_jobs(registre)
+
+    for job in jobs:
+        if not job.blocked:
+            continue
+        assert "check_memory_headroom" not in job.blocked, (
+            f"job {job.job_id} : condition statique figee sur la porte de RAM "
+            "(elle est interrogee a chaque plan)")
+        assert "ORANGE" not in job.blocked, (
+            f"job {job.job_id} : condition statique figee sur un verdict "
+            "instantane (ORANGE) — le plan la lit comme une cause permanente")
+
+
 def test_job_bloque_est_lu_et_ne_recoit_aucune_commande(tmp_path):
     jobs_path = tmp_path / "jobs.json"
     jobs_path.write_text(json.dumps({

@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "coordination"))
 import install_merge_ready_task as tache  # noqa: E402
 import lot_reel  # noqa: E402
+import lot_reel_selection  # noqa: E402
 import lot_statut  # noqa: E402
 import matrix_legs  # noqa: E402
 
@@ -183,6 +184,55 @@ def test_les_prs_qui_n_entrent_pas_dans_un_lot(ecart: dict) -> None:
     assert lot_reel.eligibles([_pr(1, **ecart)]) == []
 
 
+# --- la derniere revue decide (#34919) ------------------------------------------------
+
+
+def _revue(oid: str, state: str, submitted_at: str) -> dict:
+    """Une revue, avec son etat et son heure (les deux portent le verdict)."""
+    return {"commit": {"oid": oid}, "state": state, "submittedAt": submitted_at}
+
+
+def test_une_pr_refusee_sur_la_tete_courante_n_entrent_pas_dans_un_lot() -> None:
+    """L'approbation posee AVANT le refus ne vaut plus rien (#34919)."""
+    approuvee = {"nodes": [{"commit": {"oid": "t1"}}]}
+    refus = {"nodes": [_revue("t1", "CHANGES_REQUESTED", "2026-12-31T02:00:00Z")]}
+    assert lot_reel.eligibles([_pr(1, reviews=approuvee, refus=refus)]) == []
+
+
+def test_un_refus_porte_sur_une_ancienne_tete_n_ecarte_pas_la_pr() -> None:
+    """Une revue parle de la tete qu'elle a vue, pas de la tete courante."""
+    refus = {"nodes": [_revue("vieux", "CHANGES_REQUESTED", "2026-12-31T02:00:00Z")]}
+    prs = [_pr(1, refus=refus)]
+    assert [p["pr"] for p in lot_reel.eligibles(prs)] == [1]
+
+
+def test_une_approbation_postee_apres_un_refus_laisse_passer_la_pr() -> None:
+    """La DERNIERE voix decide : une approbation plus recente redonne la PR."""
+    voix = {"nodes": [_revue("t1", "CHANGES_REQUESTED", "2026-12-31T02:00:00Z"),
+                      _revue("t1", "APPROVED", "2026-12-31T03:00:00Z")]}
+    prs = [_pr(1, toutes=voix)]
+    assert [p["pr"] for p in lot_reel.eligibles(prs)] == [1]
+
+
+def test_une_revue_sans_etat_n_est_pas_un_refus() -> None:
+    """Une revue qui ne dit rien du droit de fusionner n'en dit rien du lot."""
+    voix = {"nodes": [{"commit": {"oid": "t1"}}]}
+    prs = [_pr(1, toutes=voix)]
+    assert [p["pr"] for p in lot_reel.eligibles(prs)] == [1]
+
+
+def test_un_commentaire_apres_un_refus_ne_leve_pas_le_refus() -> None:
+    """Seuls `APPROVED` et `CHANGES_REQUESTED` sont des verdicts (revue du 31/12).
+
+    Un commentaire n'est pas un verdict : il ne parle pas du droit de
+    fusionner, donc il n'efface pas le refus qui le precede.
+    """
+    voix = {"nodes": [_revue("t1", "CHANGES_REQUESTED", "2026-12-31T02:00:00Z"),
+                      _revue("t1", "COMMENTED", "2026-12-31T04:00:00Z")]}
+    prs = [_pr(1, toutes=voix)]
+    assert lot_reel.eligibles(prs) == []
+
+
 class Forge:
     """GitHub simule : note ce que l'organe y ecrit."""
 
@@ -196,6 +246,22 @@ class Forge:
         self.panne_de_main: str | None = None
         self.commentaires: list[str] = []
         self.gestes: list[str] = []
+        #: Le verdict jumelle rendu par PR (None = conforme).
+        self.attestations: dict[int, str | None] = {}
+        #: Les PRs dont l'attestation a ete demandee.
+        self.attestations_consultes: list[int] = []
+        #: Le verdict MT19937 rendu par PR (None = la PR ne rompt pas l'inventaire).
+        self.mesures: dict[int, str | None] = {}
+        #: Les PRs dont la mesure MT19937 a ete demandee.
+        self.mesures_consultees: list[int] = []
+
+    def attestation_twin(self, pr: dict) -> str | None:
+        self.attestations_consultes.append(pr["pr"])
+        return self.attestations.get(pr["pr"])
+
+    def mesure_mt19937(self, pr: dict) -> str | None:
+        self.mesures_consultees.append(pr["pr"])
+        return self.mesures.get(pr["pr"])
 
     def en_service(self): return self.service
     def main_attend(self):
@@ -249,6 +315,264 @@ def test_le_lot_reprend_une_pr_aux_jambes_annulees() -> None:
     assert approuvees_hors_lot == 0
 
 
+# --- les PRs ecartees du lot (#34919) --------------------------------------------------
+
+
+def test_un_lot_de_plus_de_vingt_cinq_prs_tient_dans_un_seul_lot() -> None:
+    """Le plafond est a 80 : un lot de 96 PR a passe dans la limite du job."""
+    assert lot_reel.TAILLE_MAX == 80
+    forge = Forge([_pr(n) for n in range(1, 97)],
+                  {f"t{n}": SAUTEE for n in range(1, 97)})
+    choisis, _ = lot_reel.choisir(forge, _etat(), [])
+    assert len(choisis) == 80
+
+
+@pytest.mark.parametrize("chemin", [
+    # Les sujets que la CI d'une PR seule ne joue pas : ils ne sont plus une
+    # liste d'exclusion. Une PR qui les touche entre dans le lot -- c'est
+    # l'arbre de fusion qui est mesure, et l'attribution nomme la coupable.
+    "MyIA.AI.Notebooks/NLP/NLP-99-Nouveau-Python.ipynb",
+    "MyIA.AI.Notebooks/IIT/IIT-99-Nouveau-Python.ipynb",
+    "MyIA.AI.Notebooks/GameTheory/GT-99-CSharp.ipynb",
+    "scripts/notebook_tools/mt19937_inventaire.py",
+    "scripts/coordination/tapis_rapide.py",
+])
+def test_une_pr_qui_touche_un_sujet_jadis_exclu_entere_dans_le_lot(chemin: str) -> None:
+    """Une PR ecartee n'a aucune sortie : 21 PRs n'auraient jamais ete mergees."""
+    pr = _pr(1, files={"nodes": [{"path": chemin}]})
+    forge = Forge([pr], {"t1": SAUTEE})
+    etat = _etat()
+
+    choisis, _ = lot_reel.choisir(forge, etat, [])
+
+    assert [p["pr"] for p in choisis] == [1]
+    assert etat["ecartees"] == {}
+
+
+def test_une_pr_qui_ajoute_une_copie_non_declaree_est_ecartee() -> None:
+    """La comparaison est une MESURE : le motif nomme le fichier fautif."""
+    pr = _pr(1, files={"nodes": [{"path": "scripts/ci/Fantome.cs"}]})
+    forge = Forge([pr], {"t1": SAUTEE})
+    forge.mesures[1] = ("test-jamais-seul:scripts/notebook_tools/tests/"
+                        "test_mt19937_confrontation.py : copie non declaree : "
+                        "scripts/ci/Fantome.cs")
+    etat = _etat()
+
+    choisis, _ = lot_reel.choisir(forge, etat, [])
+
+    assert choisis == []
+    assert "copie non declaree" in etat["ecartees"]["1"]
+    assert "Fantome.cs" in etat["ecartees"]["1"]
+    assert forge.mesures_consultees == [1]
+
+
+def test_une_pr_qui_porte_des_copies_conformes_entere_dans_le_lot() -> None:
+    """La mesure passe : la PR entre, meme si elle touche un carnet CSharp."""
+    pr = _pr(1, files={"nodes": [{"path": "MyIA.AI.Notebooks/Fantome-CSharp.ipynb"}]})
+    forge = Forge([pr], {"t1": SAUTEE})
+    forge.mesures[1] = None
+    etat = _etat()
+
+    choisis, _ = lot_reel.choisir(forge, etat, [])
+
+    assert [p["pr"] for p in choisis] == [1]
+    assert etat["ecartees"] == {}
+
+
+def test_une_pr_qui_ne_touche_aucun_sujet_entere_dans_le_lot() -> None:
+    pr = _pr(1, files={"nodes": [{"path": "scripts/ci/lot_reel.py"}]})
+    forge = Forge([pr], {"t1": SAUTEE})
+    etat = _etat()
+
+    choisis, _ = lot_reel.choisir(forge, etat, [])
+
+    assert [p["pr"] for p in choisis] == [1]
+    assert etat["ecartees"] == {}
+
+
+# --- la mesure MT19937, PR par PR (#34919) --------------------------------------------
+
+CARNET_CSHARP = "MyIA.AI.Notebooks/Fantome-CSharp.ipynb"
+COPIE_DECLAREE = "MyIA.AI.Notebooks/Declaree-CSharp.ipynb"
+
+
+def _carnet(marqueur: bool, noyau: str = ".net-csharp") -> str:
+    """Un carnet dont une cellule de code porte -- ou non -- la constante."""
+    source = "var a = 1812433253u;" if marqueur else "var a = 1u;"
+    return json.dumps({"metadata": {"kernelspec": {"name": noyau}},
+                       "cells": [{"cell_type": "code", "source": [source]}]})
+
+
+def test_une_copie_non_declaree_ajoutee_est_le_fichier_fautif() -> None:
+    entrees = [{"chemin": CARNET_CSHARP, "statut": "added", "texte": _carnet(True)}]
+    fautif = lot_reel_selection.fautif_mt19937(entrees, frozenset({COPIE_DECLAREE}))
+    assert fautif == (CARNET_CSHARP, "copie non declaree")
+
+
+def test_une_copie_declaree_retiree_est_le_fichier_fautif() -> None:
+    entrees = [{"chemin": COPIE_DECLAREE, "statut": "removed", "texte": ""}]
+    fautif = lot_reel_selection.fautif_mt19937(entrees, frozenset({COPIE_DECLAREE}))
+    assert fautif == (COPIE_DECLAREE, "copie declaree retiree")
+
+
+def test_une_copie_declaree_sans_son_marqueur_est_le_fichier_fautif() -> None:
+    entrees = [{"chemin": COPIE_DECLAREE, "statut": "modified", "texte": _carnet(False)}]
+    fautif = lot_reel_selection.fautif_mt19937(entrees, frozenset({COPIE_DECLAREE}))
+    assert fautif == (COPIE_DECLAREE, "copie declaree sans son marqueur")
+
+
+def test_une_copie_declaree_intacte_n_est_pas_fautive() -> None:
+    entrees = [{"chemin": COPIE_DECLAREE, "statut": "modified", "texte": _carnet(True)}]
+    assert lot_reel_selection.fautif_mt19937(entrees, frozenset({COPIE_DECLAREE})) is None
+
+
+def test_un_carnet_qui_n_est_pas_csharp_ne_porte_pas_de_copie() -> None:
+    """L'inventaire ne compte que les carnets `.net-csharp`."""
+    entrees = [{"chemin": CARNET_CSHARP, "statut": "added",
+                "texte": _carnet(True, noyau="python3")}]
+    assert lot_reel_selection.fautif_mt19937(entrees, frozenset()) is None
+
+
+def test_un_fichier_sans_la_constante_ne_porte_pas_de_copie() -> None:
+    entrees = [{"chemin": "scripts/ci/Fantome.cs", "statut": "added", "texte": "var a = 1u;"}]
+    assert lot_reel_selection.fautif_mt19937(entrees, frozenset()) is None
+
+
+def test_la_constante_dans_un_markdown_ne_porte_pas_de_copie() -> None:
+    """Seules les cellules de code comptent."""
+    texte = json.dumps({"metadata": {"kernelspec": {"name": ".net-csharp"}},
+                        "cells": [{"cell_type": "markdown", "source": ["1812433253"]}]})
+    entrees = [{"chemin": CARNET_CSHARP, "statut": "added", "texte": texte}]
+    assert lot_reel_selection.fautif_mt19937(entrees, frozenset()) is None
+
+
+#: Le cas #36022 : une PR qui ajoute une copie ET la declare dans la meme PR.
+COPIE_AJOUTEE = "MyIA.AI.Notebooks/IIT/ICT-12b-ModeleLePlusSimple-MDL-CSharp.ipynb"
+
+
+def _inventaire_avec(noms: list[str]) -> str:
+    """Le source de l'inventaire tel qu'une PR l'ecrit : les noms y figurent."""
+    lignes = [f'    Copie("ICT{nombre}", "MyIA.AI.Notebooks/IIT/{nom}", '
+              f'(), "cpython", "GenrandUint32"),'
+              for nombre, nom in enumerate(noms)]
+    return "COPIES = (\n" + "\n".join(lignes) + "\n)\n"
+
+
+class ForgeInventaire(lot_reel.Forge):
+    """Le Forge reel, sans GitHub : seules les lectures de fichiers sont simulees.
+
+    L'inventaire des copies, lui, est le vrai : la mesure se joue sur les
+    copies que le depot declare reellement.
+    """
+
+    def __init__(self, fichiers, contenus):
+        self.fichiers = fichiers
+        self.contenus = contenus
+
+    def fichiers_de(self, numero):
+        return self.fichiers
+
+    def contenu_a(self, chemin, tete):
+        return (chemin in self.contenus, self.contenus.get(chemin, ""))
+
+
+def _pr_qui_ajoute_une_copie(copie: str, inventaire: str) -> tuple[dict, ForgeInventaire]:
+    """Une PR qui ajoute une copie et touche l'inventaire."""
+    fichiers = [{"chemin": copie, "statut": "added", "precedent": ""},
+                {"chemin": lot_reel_selection.INVENTAIRE_MT19937,
+                 "statut": "modified", "precedent": ""}]
+    contenus = {copie: _carnet(True),
+                lot_reel_selection.INVENTAIRE_MT19937: inventaire}
+    pr = {"pr": 36022, "tete": "tete",
+          "fichiers": [f["chemin"] for f in fichiers]}
+    return pr, ForgeInventaire(fichiers, contenus)
+
+
+def test_une_copie_ajoutee_et_declaree_dans_la_meme_pr_est_retenue() -> None:
+    """L'inventaire du robot est lu sur `main` : sans la lecture de
+    l'inventaire a la tete de la PR, la copie serait mesuree « non declaree »
+    et la PR n'entrerait jamais dans un lot automatique."""
+    pr, forge = _pr_qui_ajoute_une_copie(
+        COPIE_AJOUTEE, _inventaire_avec([Path(COPIE_AJOUTEE).name]))
+    assert forge.mesure_mt19937(pr) is None
+
+
+def test_une_copie_ajoutee_sans_declaration_dans_la_meme_pr_est_le_fichier_fautif() -> None:
+    """Le contraire : la meme PR, dont l'inventaire ne declare pas la copie."""
+    pr, forge = _pr_qui_ajoute_une_copie(
+        COPIE_AJOUTEE,
+        _inventaire_avec(["ICT-03-SelfSortingMorphogenesis-CSharp.ipynb"]))
+    mesure = forge.mesure_mt19937(pr)
+    assert mesure is not None
+    assert "copie non declaree" in mesure
+    assert COPIE_AJOUTEE in mesure
+
+
+def test_une_copie_retiree_avec_sa_declaration_dans_la_meme_pr_n_est_pas_fautive() -> None:
+    """Le retrait d'une copie et de sa declaration est coherent : l'arbre de
+    fusion porte les deux, la copie n'y est plus declaree."""
+    copie = lot_reel.Forge._inventaire_mt19937().COPIES[0].carnet
+    fichiers = [{"chemin": copie, "statut": "removed", "precedent": ""},
+                {"chemin": lot_reel_selection.INVENTAIRE_MT19937,
+                 "statut": "modified", "precedent": ""}]
+    contenus = {lot_reel_selection.INVENTAIRE_MT19937:
+                _inventaire_avec(["ICT-03-SelfSortingMorphogenesis-CSharp.ipynb"])}
+    pr = {"pr": 36023, "tete": "tete",
+          "fichiers": [f["chemin"] for f in fichiers]}
+    forge = ForgeInventaire(fichiers, contenus)
+    assert forge.mesure_mt19937(pr) is None
+
+
+def test_une_attestation_jumelle_perimee_ecarte_la_pr_du_lot() -> None:
+    """Le verdict n'est publie sur GitHub par personne : il se calcule ici."""
+    pr = _pr(1, files={"nodes": [
+        {"path": "scripts/notebook_tools/twin_pairs.d/ict-35-pilot.yaml"}]})
+    forge = Forge([pr], {"t1": SAUTEE})
+    forge.attestations[1] = "twin-attestation-mismatch:le blob atteste n'est pas dans l'arbre"
+    etat = _etat()
+
+    choisis, _ = lot_reel.choisir(forge, etat, [])
+
+    assert choisis == []
+    assert etat["ecartees"]["1"].startswith("twin-attestation-mismatch")
+    assert forge.attestations_consultes == [1]
+
+
+def test_une_attestation_conforme_laisse_la_pr_dans_le_lot() -> None:
+    pr = _pr(1, files={"nodes": [
+        {"path": "scripts/notebook_tools/twin_pairs.d/ict-35-pilot.yaml"}]})
+    forge = Forge([pr], {"t1": SAUTEE})
+    forge.attestations[1] = None
+    etat = _etat()
+
+    choisis, _ = lot_reel.choisir(forge, etat, [])
+
+    assert [p["pr"] for p in choisis] == [1]
+    assert etat["ecartees"] == {}
+
+
+def test_le_verdict_jumelle_ne_se_demande_pour_une_pr_hors_registre() -> None:
+    """Hors du registre, la mesure ne couterait qu'un fetch pour rien."""
+    pr = _pr(1, files={"nodes": [{"path": "scripts/ci/lot_reel.py"}]})
+    forge = Forge([pr], {"t1": SAUTEE})
+
+    lot_reel.choisir(forge, _etat(), [])
+
+    assert forge.attestations_consultes == []
+
+
+def test_un_lot_demande_pr_par_pr_ignore_les_ecartements() -> None:
+    """`--pr` est une decision de l'operateur : elle passe devant les regles."""
+    pr = _pr(1, files={"nodes": [{"path": "MyIA.AI.Notebooks/NLP/NLP-99-Python.ipynb"}]})
+    forge = Forge([pr], {"t1": SAUTEE})
+    etat = _etat()
+
+    choisis, _ = lot_reel.choisir(forge, etat, [1])
+
+    assert [p["pr"] for p in choisis] == [1]
+    assert etat["ecartees"] == {}
+
+
 def test_une_moitie_en_attente_part_avant_le_reste() -> None:
     etat = _etat(a_scinder=[[9], [2, 3]])
     forge = Forge([_pr(1), _pr(2), _pr(3)])
@@ -259,12 +583,14 @@ def test_une_moitie_en_attente_part_avant_le_reste() -> None:
 
 
 def test_une_moitie_est_completee_avec_les_approuvees_a_juger() -> None:
+    # Assez de PRs pour depasser le plafond (80) : la moitie se complete
+    # jusqu'a lui, et le reste reste hors lot.
     approuvees = [
         _pr(n, reviews={"nodes": [{"commit": {"oid": f"t{n}"}}]})
-        for n in range(2, 32)
+        for n in range(2, 92)
     ]
     prs = [_pr(1), *approuvees]
-    forge = Forge(prs, {f"t{n}": SAUTEE for n in range(1, 32)})
+    forge = Forge(prs, {f"t{n}": SAUTEE for n in range(1, 92)})
     choisis, approuvees_hors_lot = lot_reel.choisir(
         forge, _etat(a_scinder=[{"prs": [1], "origine": "sans_execution"}]), []
     )
@@ -272,7 +598,7 @@ def test_une_moitie_est_completee_avec_les_approuvees_a_juger() -> None:
     assert len(choisis) == lot_reel.TAILLE_MAX
     assert 1 in [pr["pr"] for pr in choisis]
     assert sum(pr["approuvee"] for pr in choisis) == lot_reel.TAILLE_MAX - 1
-    assert approuvees_hors_lot == 6
+    assert approuvees_hors_lot == 11
 
 
 def test_une_moitie_de_dichotomie_ne_puise_pas_dans_le_reste() -> None:

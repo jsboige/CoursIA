@@ -1,0 +1,12 @@
+date: '2026-12-30'
+by: myia-po-2023:CoursIA-2
+python_sha: 1d73b41d7f9f5f7bafa4992215c40a39e801d208
+csharp_sha: f1aee7093c47be2dda6b8e00b1819eccdea8dfda
+content_python_sha: b06817b1a29c4bb97beeb04b673f01ab4b47fb3dab16e3fa9c3db6546ad0e683
+content_csharp_sha: 994bb2fc3ead50592a32076c816ae0d6d651ae3b98cae2dc433b3cacb5d3ae78
+rust_sha: 19d133aa6b54a9974d71dbd0d8783dd6eac033b8
+content_rust_sha: 5f827798decc956eebf885fd83f38db07d36f7b918d5605783ae39dbd9cb7221
+reason: 'Merge origin/main ee8449df01: cellules markdown 0 et 24 enrichies des lignes
+  jumeau Rust de main (#35524) ; lien ICT-01b conserve, aucune cellule de code ni
+  sortie modifiee (audit firsthand f057e023 -> 1d73b41d)'
+audit_kind: manual

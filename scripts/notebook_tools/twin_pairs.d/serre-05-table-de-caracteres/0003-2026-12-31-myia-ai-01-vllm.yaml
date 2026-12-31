@@ -1,0 +1,20 @@
+date: '2026-12-31'
+by: myia-ai-01:vllm
+python_sha: c1252bbd41418b5610f134ccb0a94048dd02bf2b
+csharp_sha: 987bd50cfdc38a39eb3c654c680c0fca44ea1b17
+content_python_sha: d05ac2dd121629f49e13e71e73c69a186946567513aad838a431cd63353610bd
+content_csharp_sha: ec8bec33da7ff83d96c032cad8a575128b4f6444ee5fedb2a5d7345f0cf272d8
+reason: 'Fusion de origin/main dans la branche (demande du coordinateur, message du
+  31/12), puis lecture en première main sur l''arbre fusionné. La page Python compte
+  42 cellules (16 de code) et le jumeau C# 42 cellules (16 de code). La fusion ne
+  change la page Python que par la ligne de navigation de la cellule 0 (le lien «
+  jumeau Rust » venu de main ; 0 cellule de code et 0 sortie changées, mesuré cellule
+  par cellule) et ne touche pas le jumeau (octets identiques). Texte imprimé comparé
+  cellule à cellule, fins de ligne mises à part : identique sur 14 cellules ; cellule
+  27, une ligne vide de plus dans le jumeau, valeurs identiques ; cellule 31, la figure
+  — un SVG de 16 372 caractères dessiné par le code du jumeau à la place de la figure
+  matplotlib. Jumeau rejoué dans un noyau .net-csharp neuf sur ce siège : 16 cellules
+  de code sur 16 reproduisent les sorties commitées (texte et SVG), aucune erreur.
+  Non relu ici : le code du jumeau ligne par ligne (portage d''une autre lane, approuvé
+  par son critique).'
+audit_kind: manual

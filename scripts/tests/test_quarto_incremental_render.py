@@ -45,12 +45,62 @@ def test_other_workflow_does_not_force_full() -> None:
     ) is None
 
 
-def test_deleted_page_forces_full_even_when_old_output_might_remain() -> None:
-    assert qir.force_full_for_rows([("D", "docs/old-guide.md")])
+def test_deleted_page_becomes_a_removal_not_a_full_render() -> None:
+    # #31958 point 2: the old output is removed from the cached site and
+    # the delta stays scoped, instead of forcing a full render.
+    filtered, removals, vanished, unsafe = qir.plan_removals([("D", "docs/old-guide.md")])
+    assert filtered == []
+    assert removals == ["docs/old-guide.html"]
+    assert vanished == ["docs/old-guide.md"]
+    assert unsafe is None
 
 
-def test_renamed_page_forces_full_to_remove_old_output() -> None:
-    assert qir.force_full_for_rows([("R100", "docs/new-guide.md", "docs/old-guide.md", "100")])
+def test_renamed_page_becomes_removal_plus_new_document() -> None:
+    filtered, removals, vanished, unsafe = qir.plan_removals(
+        [("R", "docs/new-guide.md", "docs/old-guide.md", "100")]
+    )
+    assert filtered == [("M", "docs/new-guide.md")]
+    assert removals == ["docs/old-guide.html"]
+    assert vanished == ["docs/old-guide.md"]
+    assert unsafe is None
+
+
+def test_renamed_asset_becomes_removal_only() -> None:
+    filtered, removals, vanished, unsafe = qir.plan_removals(
+        [("R", "data/new.csv", "data/old.csv", "100")]
+    )
+    assert filtered == []
+    assert removals == ["data/old.csv"]
+    assert vanished == []
+    assert unsafe is None
+
+
+def test_deleted_source_helper_becomes_removal() -> None:
+    # Helpers are published as resources under _site/<path>; deleting one
+    # removes that resource instead of forcing a full render.
+    filtered, removals, vanished, unsafe = qir.plan_removals(
+        [("D", "MyIA.AI.Notebooks/Config/Settings.cs")]
+    )
+    assert filtered == []
+    assert removals == ["MyIA.AI.Notebooks/Config/Settings.cs"]
+    assert vanished == []
+    assert unsafe is None
+
+
+@pytest.mark.parametrize("row", [
+    ("D", "_quarto.yml"),
+    ("D", "styles.css"),
+    ("D", "scripts/ci/quarto_render_scope.py"),
+    ("D", ".quarto-ignore"),
+    ("R", "docs/new-guide.md", "_quarto.yml", "100"),
+    ("R", "scripts/ci/quarto_render_scope.py", "docs/old-guide.md", "100"),
+])
+def test_fail_closed_paths_stay_full_on_delete_or_rename(row: tuple[str, ...]) -> None:
+    # #31958 point 3: project-wide inputs keep the full render, deletion
+    # and rename included.
+    filtered, removals, vanished, unsafe = qir.plan_removals([row])
+    assert unsafe is not None
+    assert filtered == removals == vanished == []
 
 
 def test_quarto_link_postprocessor_can_run_over_cached_html() -> None:
@@ -97,8 +147,10 @@ def test_quarto_ignore_stays_fail_closed() -> None:
 
 
 def test_deleted_source_helper_still_forces_full() -> None:
-    # Deletions stay fail-closed, whatever the extension.
-    assert qir.force_full_for_rows([("D", "MyIA.AI.Notebooks/Config/Settings.cs")]) is not None
+    # A deletion reaching force_full_for_rows is a programming error: D/R
+    # rows are consumed by plan_removals first. The guard stays fail-closed
+    # if one slips through.
+    assert qir.force_full_for_rows([("D", "_quarto.yml")]) is not None
 
 
 def test_asset_extensions_do_not_force_full() -> None:
@@ -107,15 +159,19 @@ def test_asset_extensions_do_not_force_full() -> None:
     assert qir.force_full_for_rows([("M", "MyIA.AI.Notebooks/X/figure.png")]) is None
     assert qir.force_full_for_rows([("A", "MyIA.AI.Notebooks/X/figure.png")]) is None
     assert qir.force_full_for_rows([("M", "MyIA.AI.Notebooks/X/data.csv")]) is None
-    assert qir.force_full_for_rows([("D", "MyIA.AI.Notebooks/X/figure.png")]) is not None
+    # Deletion of an asset: removal from the cached site, not a full render.
+    _, removals, _, unsafe = qir.plan_removals([("D", "MyIA.AI.Notebooks/X/figure.png")])
+    assert removals == ["MyIA.AI.Notebooks/X/figure.png"]
+    assert unsafe is None
 
 
 def test_choose_scope_falls_back_when_qrs_identifies_global_trigger(monkeypatch) -> None:
     monkeypatch.setattr(qir.qrs, "changed_files", lambda base, head: [("M", "styles.css")])
     monkeypatch.setattr(qir.qrs, "config_named_assets", lambda: frozenset())
-    mode, files, reason = qir.choose_scope("base", "head", ["docs/guide.md"])
+    mode, files, reason, removals = qir.choose_scope("base", "head", ["docs/guide.md"])
     assert mode == "full"
     assert files == []
+    assert removals == []
     assert "deployment-wide" in reason
 
 
@@ -124,28 +180,122 @@ def test_empty_delta_without_cached_site_forces_full(tmp_path, monkeypatch) -> N
     monkeypatch.setattr(qir.qrs, "changed_files", lambda base, head: [("M", "slides/deck.md")])
     monkeypatch.setattr(qir.qrs, "config_named_assets", lambda: frozenset())
 
-    mode, files, reason = qir.choose_scope("base", "head", ["docs/guide.qmd"])
+    mode, files, reason, removals = qir.choose_scope("base", "head", ["docs/guide.qmd"])
 
     assert mode == "full"
     assert files == []
+    assert removals == []
     assert "cached site" in reason
 
 
-def test_changed_page_with_inbound_anchor_forces_full(tmp_path, monkeypatch) -> None:
+def _seed_site(tmp_path, monkeypatch, index_html: str, sources: list[str]) -> None:
     site = tmp_path / "_site"
-    site.mkdir()
-    (site / "index.html").write_text(
-        '<a href="docs/guide.html#installation">Guide</a>', encoding="utf-8"
-    )
+    site.mkdir(exist_ok=True)
+    (site / "index.html").write_text(index_html, encoding="utf-8")
+    for source in sources:
+        path = tmp_path / source
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("# seed\n", encoding="utf-8")
     monkeypatch.setattr(qir, "REPO_ROOT", tmp_path)
-    monkeypatch.setattr(qir.qrs, "changed_files", lambda base, head: [("M", "docs/guide.qmd")])
     monkeypatch.setattr(qir.qrs, "config_named_assets", lambda: frozenset())
 
-    mode, files, reason = qir.choose_scope("base", "head", ["docs/guide.qmd"])
+
+def test_changed_page_with_inbound_anchor_adds_linking_page(tmp_path, monkeypatch) -> None:
+    # #31958 point 1: the unchanged page linking to an anchor of the
+    # changed document joins the limited scope instead of forcing a full
+    # render.
+    _seed_site(
+        tmp_path, monkeypatch,
+        '<a href="docs/guide.html#installation">Guide</a>',
+        ["index.qmd", "docs/guide.qmd"],
+    )
+    monkeypatch.setattr(qir.qrs, "changed_files", lambda base, head: [("M", "docs/guide.qmd")])
+
+    mode, files, reason, removals = qir.choose_scope(
+        "base", "head", ["docs/guide.qmd", "index.qmd"]
+    )
+
+    assert mode == "scoped"
+    assert files == ["docs/guide.qmd", "index.qmd"]
+    assert removals == []
+    assert "inbound-linking" in reason
+
+
+def test_inbound_page_without_source_fails_closed(tmp_path, monkeypatch) -> None:
+    # The limited render would be wrong here and must be seen: the linking
+    # page has no source document on disk, so it cannot be re-rendered and
+    # the scope falls back to a full render.
+    _seed_site(
+        tmp_path, monkeypatch,
+        '<a href="docs/guide.html#installation">Guide</a>',
+        ["docs/guide.qmd"],
+    )
+    monkeypatch.setattr(qir.qrs, "changed_files", lambda base, head: [("M", "docs/guide.qmd")])
+
+    mode, files, reason, removals = qir.choose_scope(
+        "base", "head", ["docs/guide.qmd", "index.qmd"]
+    )
 
     assert mode == "full"
     assert files == []
-    assert "anchor" in reason
+    assert removals == []
+    assert "cannot be mapped" in reason
+
+
+def test_deleted_document_is_scoped_with_removal(tmp_path, monkeypatch) -> None:
+    _seed_site(tmp_path, monkeypatch, "<main>Home</main>", ["docs/old-guide.md"])
+    monkeypatch.setattr(qir.qrs, "changed_files", lambda base, head: [("D", "docs/old-guide.md")])
+
+    mode, files, reason, removals = qir.choose_scope("base", "head", ["docs/old-guide.md"])
+
+    assert mode == "empty"
+    assert files == []
+    assert removals == ["docs/old-guide.html"]
+
+
+def test_renamed_document_renders_new_and_removes_old(tmp_path, monkeypatch) -> None:
+    _seed_site(tmp_path, monkeypatch, "<main>Home</main>", ["docs/new-guide.md"])
+    monkeypatch.setattr(
+        qir.qrs, "changed_files",
+        lambda base, head: [("R", "docs/new-guide.md", "docs/old-guide.md", "100")],
+    )
+
+    mode, files, reason, removals = qir.choose_scope("base", "head", ["docs/new-guide.md"])
+
+    assert mode == "scoped"
+    assert files == ["docs/new-guide.md"]
+    assert removals == ["docs/old-guide.html"]
+
+
+def test_renamed_document_adds_pages_linking_to_old_path(tmp_path, monkeypatch) -> None:
+    _seed_site(
+        tmp_path, monkeypatch,
+        '<a href="docs/old-guide.html#start">Guide</a>',
+        ["index.qmd", "docs/new-guide.md"],
+    )
+    monkeypatch.setattr(
+        qir.qrs, "changed_files",
+        lambda base, head: [("R", "docs/new-guide.md", "docs/old-guide.md", "100")],
+    )
+
+    mode, files, reason, removals = qir.choose_scope(
+        "base", "head", ["docs/new-guide.md", "index.qmd"]
+    )
+
+    assert mode == "scoped"
+    assert files == ["docs/new-guide.md", "index.qmd"]
+    assert removals == ["docs/old-guide.html"]
+
+
+def test_quarto_yml_change_still_forces_full_via_choose_scope(monkeypatch) -> None:
+    monkeypatch.setattr(qir.qrs, "changed_files", lambda base, head: [("M", "_quarto.yml")])
+    monkeypatch.setattr(qir.qrs, "config_named_assets", lambda: frozenset())
+
+    mode, files, reason, removals = qir.choose_scope("base", "head", ["docs/guide.md"])
+
+    assert mode == "full"
+    assert files == []
+    assert removals == []
 
 
 def test_self_anchor_on_rerendered_page_does_not_force_full(tmp_path) -> None:
@@ -182,3 +332,9 @@ def test_render_list_file_contains_one_source_per_line(tmp_path) -> None:
     assert output.read_text(encoding="utf-8") == (
         "docs/guide.qmd\nMyIA.AI.Notebooks/example.ipynb\n"
     )
+
+
+def test_remove_list_file_contains_one_cached_path_per_line(tmp_path) -> None:
+    output = tmp_path / "quarto" / "remove-list.txt"
+    qir.write_remove_list(output, ["docs/old-guide.html", "data/old.csv"])
+    assert output.read_text(encoding="utf-8") == "docs/old-guide.html\ndata/old.csv\n"

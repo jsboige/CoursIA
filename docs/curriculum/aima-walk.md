@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-24
+> REFERENCE — vivante — dernière révision 2026-12-31
 
 <!--
   FICHIER MANUEL — parcours narratif pilote (EPIC #13844 Phase 2, issue #15807).
@@ -73,7 +73,7 @@ sont nommés en **Angles morts** en fin de page.
 2. **[`Search-02-Uninformed-Python.ipynb`](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb)** (1 h) + **[`Search-02b-NetworkX-Python.ipynb`](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02b-NetworkX-Python.ipynb)** (45 min) — BFS,
    DFS, coût uniforme, puis la mise en œuvre NetworkX. *Suppose : Phase 1.*
 3. **[`Search-03-Informed-Python.ipynb`](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-Python.ipynb)** (45 min) — A*, admissibilité, cohérence.
-   **[`Search-03e-AStar-Optimality-Lean-Python.ipynb`](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb)** (30 min) — compagnon formel : l'optimalité d'A*
+   **[`Search-03e-AStar-Optimality-Lean-Python.ipynb`](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb)** (30 min) — compagnon formel : l'optimalité d'A*
    relue sur le notebook (cf #13685).
 
 ### Phase 2 — Au-delà du classique : recherche locale (AIMA ch. 4) — Search-04→05, ~2 h 15
