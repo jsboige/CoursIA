@@ -1,0 +1,10 @@
+date: '2026-12-29'
+by: myia-po-2023:CoursIA-2
+python_sha: 63bfc534ec32c635b1fa59c5a1422da0360bade1
+csharp_sha: 663dca93b73ce039411605418da348f97c1ef61d
+content_python_sha: f91c331b259288c2759f286efc32149ce0229900e486ba7b8552802514067de0
+content_csharp_sha: 131a949bd4276395fee9bbe0d92625a4a088e8d5fafb0b26ce6b32dced247547
+reason: 'Audit firsthand : diff merge-base..HEAD ne contient que des substitutions
+  de renumerotation ICT-18->ICT-14 / ICT-19->ICT-15 (cellules markdown) ; aucun contenu,
+  code ni sortie ; rename ICT-18->ICT-14 C#'
+audit_kind: manual
