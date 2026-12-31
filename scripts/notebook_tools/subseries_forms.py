@@ -21,8 +21,11 @@ et l'organe qui la consomme le signale au lieu de la laisser passer en silence.
 Le registre ne classe que des sous-séries dont la forme a été lue dans leurs
 carnets ; l'analyse étendue aux autres séries racines (critère C1 de la revue
 de clôture de `myia-ai-01`) alimente ce même registre, tranche par tranche :
-la première (19/12, `GameTheory`, `Probas`, `IIT/ICT-Series`) est en place,
-les suivantes (séries racines restantes) viendront la compléter.
+la première (19/12, `GameTheory`, `Probas`, `IIT/ICT-Series`) et la troisième
+(30/12, séries racines restantes) sont en place ; la deuxième (séries avec
+sous-séries visibles au recensement) n'a rien à classer. Restent sans entrée
+les dossiers qui ne sont pas des sous-séries au sens de la doctrine §4ter, et
+les sous-séries de second niveau, qui n'ont pas été lues une par une.
 """
 
 from __future__ import annotations
@@ -53,6 +56,16 @@ FORMES = (FORME_A, FORME_B, FORME_MIXTE)
 # l'analyse aux séries racines `GameTheory`, `Probas` et `IIT/ICT-Series`, sur
 # `origin/main` au commit `f78aa92a8a`. Le registre en porte dix : la onzième
 # est retirée (voir le commentaire de `GameTheory`, ci-dessous).
+#
+# Source des entrées de la tranche 3 : issue #29933, commentaires « Livrable 1
+# (suite) — tranche 3a, 3b et 3c » du 2026-12-30 (commentaires 8222092466,
+# 8222099244 et 8222108937), qui étend l'analyse aux séries racines restantes
+# (`GenAI`, `ML`, `SymbolicAI`, `QuantConnect`, `Search`, `SciencesCalcul`,
+# `cross-series`), sur `origin/main` au commit `e6a31efec585`. Le coordinateur
+# retient ces formes le 2026-12-31 (commentaire 8240730584). Les dossiers qui
+# ne sont pas des sous-séries au sens de la doctrine §4ter (portage, hub,
+# conteneur, archive, catalogue, palier de la série mère, projet d'un carnet)
+# et `SymbolicAI/Lean`, hors périmètre, restent sans entrée.
 SUB_SERIES_FORMS: dict[str, str] = {
     "Probas/DecisionTheory": FORME_A,
     "Probas/Causalite": FORME_A,
@@ -77,6 +90,62 @@ SUB_SERIES_FORMS: dict[str, str] = {
     "IIT/ICT-Series/lentilles": FORME_MIXTE,
     "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats": FORME_A,
     "IIT/ICT-Series/ICT-11-Capstone-PhiFK": FORME_B,
+    # Tranche 3 — `GenAI`.
+    "GenAI/00-GenAI-Environment": FORME_A,
+    "GenAI/Image": FORME_A,
+    "GenAI/Audio": FORME_A,
+    "GenAI/Video": FORME_A,
+    "GenAI/Texte": FORME_A,
+    "GenAI/SemanticKernel": FORME_A,
+    "GenAI/FineTuning": FORME_A,
+    "GenAI/PostTraining": FORME_A,
+    "GenAI/Vibe-Coding": FORME_A,
+    "GenAI/RAG-et-Memoire-Semantique": FORME_A,
+    "GenAI/Plateformes-Conversationnelles": FORME_A,
+    "GenAI/CaseStudies": FORME_A,
+    "GenAI/Security": FORME_A,
+    "GenAI/3D": FORME_B,
+    "GenAI/FallacyDetection": FORME_B,
+    "GenAI/HumorDetection": FORME_B,
+    # Tranche 3 — `ML`.
+    "ML/PythonDonnees": FORME_A,
+    "ML/ApprentissageProfond": FORME_A,
+    "ML/Vision": FORME_A,
+    "ML/Vision/Scattering": FORME_A,
+    "ML/AgentsDonnees": FORME_A,
+    "ML/OrchestrationAgents": FORME_A,
+    "ML/ML.Net": FORME_A,
+    "ML/ApprentissageSymbolique": FORME_A,
+    "ML/ApprentissageParRenforcement": FORME_A,
+    # Tranche 3 — `SymbolicAI`.
+    "SymbolicAI/Tweety": FORME_A,
+    "SymbolicAI/SMT": FORME_A,
+    "SymbolicAI/SymPy": FORME_A,
+    "SymbolicAI/ArgumentAnalysis": FORME_A,
+    "SymbolicAI/Planners": FORME_A,
+    "SymbolicAI/SemanticWeb": FORME_A,
+    "SymbolicAI/SmartContracts": FORME_A,
+    # Tranche 3 — `QuantConnect`. Deux clés y sont imbriquées : la plus
+    # spécifique prime, `Python/research` (banc de recherche) sous `Python`
+    # (sous-domaine).
+    "QuantConnect/Python": FORME_A,
+    "QuantConnect/research": FORME_B,
+    "QuantConnect/ML-Training-Pipeline": FORME_B,
+    "QuantConnect/Python/research": FORME_B,
+    # Tranche 3 — `Search`.
+    "Search/Part1-Foundations": FORME_A,
+    "Search/Part2-CSP": FORME_A,
+    "Search/Part3-Cas-pratiques": FORME_A,
+    "Search/Part4-Metaheuristics": FORME_A,
+    "Search/Part5-Frontieres": FORME_B,
+    # Tranche 3 — `SciencesCalcul`, `cross-series`.
+    "SciencesCalcul/Mathematiques": FORME_A,
+    "SciencesCalcul/Physique": FORME_A,
+    "SciencesCalcul/Biologie": FORME_A,
+    "SciencesCalcul/Informatique": FORME_A,
+    "SciencesCalcul/Droit": FORME_A,
+    "SciencesCalcul/Geographie": FORME_A,
+    "cross-series/AgentSystems": FORME_A,
 }
 
 

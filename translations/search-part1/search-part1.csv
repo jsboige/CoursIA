@@ -13822,7 +13822,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-CSharp.ipynb,1f226
 - Korf, R. E. (1985). *Depth-first Iterative-Deepening: An Optimal Admissible Tree Search*. Artificial Intelligence 27(1):97-109.
 - Russell, S. & Norvig, P. (2020). *Artificial Intelligence: A Modern Approach* (4th ed.), Pearson — ch. 3.5.
 
-**Carnets suivants de la série** : [Search-03e — Optimalité de A*](Search-03e-AStar-Optimality-Lean-Python.ipynb) (admissibilité vs consistance, contre-exemples) · [Search-04 — Recherche locale](Search-04-LocalSearch-CSharp.ipynb) (hill-climbing, recuit, algorithmes génétiques).
+**Carnets suivants de la série** : [Search-03e — Optimalité de A*](InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb) (admissibilité vs consistance, contre-exemples) · [Search-04 — Recherche locale](Search-04-LocalSearch-CSharp.ipynb) (hill-climbing, recuit, algorithmes génétiques).
 
 ***
 
@@ -33927,7 +33927,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03d-WeightedAst
 5. **Le port C# n'y change rien — et le rend explicite** : `PriorityQueue<TElement, TPriority>` natif .NET 6+ (min-heap, sémantique identique à `heapq`), clés `(int, int)` par `ValueTuple` dans le `Dictionary`, heuristique typée `Func<(int,int),(int,int),int>`. Weighted A\* est language-agnostic.",,,,,,,,0c949d9e4b4dce09,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03d-WeightedAstar-Python.ipynb,e2ad45f9,markdown,fr,2c5a732b288a0b5a,"# Search-03d — Weighted A\* : recherche à sous-optimalité bornée
 
-**Navigation** : [<< Search-03c — LDS](Search-03c-LimitedDiscrepancySearch-Python.ipynb) | [Index](../README.md) | [Search-03e — optimalité de A\* >>](../Search-03e-AStar-Optimality-Lean-Python.ipynb) | [jumeau Rust](Search-03d-WeightedAstar-Rust.ipynb) | [Version C#](Search-03d-WeightedAstar-CSharp.ipynb)
+**Navigation** : [<< Search-03c — LDS](Search-03c-LimitedDiscrepancySearch-Python.ipynb) | [Index](../README.md) | [Search-03e — optimalité de A\* >>](Search-03e-AStar-Optimality-Lean-Python.ipynb) | [jumeau Rust](Search-03d-WeightedAstar-Rust.ipynb) | [Version C#](Search-03d-WeightedAstar-CSharp.ipynb)
 
 > **Partie 3 — Recherche avancée.** Ce notebook complète le **triptyque** de la
 > Partie 3 sur la question « l'heuristique ne suffit pas à résoudre à l'optimum ».
@@ -34345,7 +34345,7 @@ c'est choisir son budget d'erreur — un compromis honnête, quantitatif, et qui
 > à « garantir une qualité calculable » — justo avant que la Partie 4 n'abandonne toute
 > garantie.
 ",,,,,,,,74956341dae70667,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,153addc9,markdown,fr,b8234e5f09927147,"# Search-03e : A* et l'optimalité sous heuristique admissible — visite formelle de `search_lean`
+MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb,153addc9,markdown,fr,b8234e5f09927147,"# Search-03e : A* et l'optimalité sous heuristique admissible — visite formelle de `search_lean`
 
 **Navigation** : [<< Lean-17b Knots Invariants](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-02-Invariants-Python.ipynb) | [Index](README.md) | [Search-03f — réparer localement →](Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb)
 
@@ -34363,7 +34363,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Pyth
 ***
 
 **Le pont** : Search-03e ↔ Lean-6 (Mathlib / `NNReal`, `List`, `linarith`) ↔ Lean-12b (cérémonie `#check` / `#print axioms`, c.8256) ↔ Search-03-Informed-Python (A* heuristique en Python, vue empirique). Search-03e est la version *formelle* de Search-3 : on calcule les chemins en Python sur des cas concrets, on prouve l'optimalité en Lean.",,,,,,,,b8234e5f09927147,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,54d2b874,markdown,fr,ad154ccd63bad347,"## Introduction : pourquoi formaliser l'optimalité de A\* ?
+MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb,54d2b874,markdown,fr,ad154ccd63bad347,"## Introduction : pourquoi formaliser l'optimalité de A\* ?
 
 L'algorithme **A\*** (Hart, Nilsson & Raphael, 1968) déploie le nœud de fonction
 d'évaluation `f(n) = g(n) + h(n)` minimale — `g` coût déjà parcouru, `h`
@@ -34394,7 +34394,7 @@ consistance⟹admissible → (5) Coût optimal construit, témoins, chaîne caus
 ***
 
 **Le pont** : A* unifie BFS / UCS / Dijkstra / A* dans un cadre unique. Lean-12b (Sensitivity) unifie aussi 4 techniques distinctes en un seul cadre. Search-03e reprend la structure modulaire (vocabulaire / lemme / théorème / portée) de Lean-12b mais pour l'algorithmique plutôt que l'algèbre linéaire. Search-03-Informed-Python est la sister empirique.",,,,,,,,ad154ccd63bad347,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,06366578,code,fr,f8d7d57932e3a265,"import subprocess
+MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb,06366578,code,fr,f8d7d57932e3a265,"import subprocess
 import textwrap
 import re
 import os
@@ -34562,7 +34562,7 @@ def run_lean(snippet, timeout_s=300):
     rc, out, err = wsl(write_cmd + chr(10) + exec_cmd, timeout=timeout_s)
     return out + err
 ",,,,,,,,f8d7d57932e3a265,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,c8f96298,code,fr,e65d7b2baaf6d8b9,"# Verification : le lake search_lean est a 0 sorry (6 modules)
+MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb,c8f96298,code,fr,e65d7b2baaf6d8b9,"# Verification : le lake search_lean est a 0 sorry (6 modules)
 import re
 SORRY_RE = re.compile(r'^\s*sorry\s*$|:=\s*by\s*sorry|:=\s*sorry\s*$|\bexact\s+sorry\b|^\s*[\u00b7-]\s*sorry\b')
 ASTAR_MODULES = ['Graph', 'Heuristic', 'Optimality', 'OptimalCost', 'Consistency', 'Examples']
@@ -34575,7 +34575,7 @@ for mod in ASTAR_MODULES:
 print(f""\nTotal sorry ({len(ASTAR_MODULES)} modules) : {total_sorry}"")
 print(f""search_lean est FORMELLEMENT CERTIFIE : {'OUI' if total_sorry == 0 else 'NON'}"")
 ",,,,,,,,e65d7b2baaf6d8b9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,4d0b1a42,code,fr,ae19544100399506,"# Build du lake (confirme que les preuves compilent reellement).
+MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb,4d0b1a42,code,fr,ae19544100399506,"# Build du lake (confirme que les preuves compilent reellement).
 # run_lake_build capture le VRAI exit code de lake (pas celui de `tail`, qui
 # masquerait un echec) : invocation reelle du backend natif ou WSL, sans
 # court-circuit.
@@ -34608,7 +34608,7 @@ else:
         if err.strip():
             print(err.strip()[-300:])
 ",,,,,,,,ae19544100399506,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,ad0e26ad,markdown,fr,6a9f2fbfa5dff109,"## 1. Graphes pondérés, arcs et chemins valides
+MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb,ad0e26ad,markdown,fr,6a9f2fbfa5dff109,"## 1. Graphes pondérés, arcs et chemins valides
 
 Le modèle abstrait de `search_lean` pose un **graphe orienté pondéré** à arêtes
 non-négatives (`NNReal ≡ ℝ≥0`). La non-négativité des poids est exactement
@@ -34623,10 +34623,10 @@ somme (récursive) des poids de ses arcs consécutifs (`pathCost`).
 ***
 
 **Le pont** : `NNReal` est utilisé dans Lean-6 (Mathlib / `Data.NNReal`) pour toute mesure d'une grandeur physique (durée, coût, probabilité). Search-03e l'instancie pour les poids d'arêtes. Search-03-Informed-Python et App-2-GraphColoring emploient `Real` ou `Int` en Python — Search-03e est plus rigoureux sur la non-négativité.",,,,,,,,6a9f2fbfa5dff109,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,a1b07c38,code,fr,f9e90ccfcbfc9471,"# Source : WeightedGraph (edge Option), HasArc, cost, IsValidPath, pathCost, PathFrom
+MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb,a1b07c38,code,fr,f9e90ccfcbfc9471,"# Source : WeightedGraph (edge Option), HasArc, cost, IsValidPath, pathCost, PathFrom
 display_lean_module('Graph', max_lines=80, highlight=[25, 31, 43, 52, 60])
 ",,,,,,,,f9e90ccfcbfc9471,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,d1a30e36,markdown,fr,b3567bb1ef2468da,"### Lecture : `WeightedGraph`, `HasArc`, `pathCost`, `PathFrom`
+MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb,d1a30e36,markdown,fr,b3567bb1ef2468da,"### Lecture : `WeightedGraph`, `HasArc`, `pathCost`, `PathFrom`
 
 | Symbole Lean | Lecture |
 |--------------|---------|
@@ -34650,7 +34650,7 @@ seulement du coût additif des chemins.
 ***
 
 **Le pont** : `pathCost` est `Finset.sum` en Lean-6 (Mathlib / BigOperators), et `IsValidPath` est `List.Chain` en Lean-6 (Mathlib / Data.List.Chain). Search-03e les spécialise pour les graphes pondérés. Search-03-Informed-Python calcule `pathCost` explicitement en Python sur des cas concrets.",,,,,,,,b3567bb1ef2468da,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,726d522b,markdown,fr,1f38247389403d24,"## 2. Heuristique admissible et consistante
+MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb,726d522b,markdown,fr,1f38247389403d24,"## 2. Heuristique admissible et consistante
 
 Deux prédicats centraux structurent toute la théorie :
 
@@ -34674,10 +34674,10 @@ ET consistante — A\* avec heuristique nulle se réduit à la recherche à coû
 ***
 
 **Le pont** : l'admissibilité est `∀ n, h n ≤ hStar n` en Lean-6 (Mathlib, un simple `∀`). La consistance est `∀ n n', G.HasArc n n' → h n ≤ cost n n' + h n'` (idem, restreinte aux arcs existants). Search-03e ne réinvente rien — il **instancie** les concepts de Lean-6 dans le cadre des graphes pondérés. Search-03-Informed-Python vérifie empiriquement l'admissibilité sur des exemples concrets.",,,,,,,,1f38247389403d24,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,0f97f3e5,code,fr,288fa22350f36ebe,"# Source : Admissible, Consistent (sur arcs existants) + lemmas compagnons
+MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb,0f97f3e5,code,fr,288fa22350f36ebe,"# Source : Admissible, Consistent (sur arcs existants) + lemmas compagnons
 display_lean_module('Heuristic', highlight=[39, 46, 59, 67, 74, 80])
 ",,,,,,,,288fa22350f36ebe,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,85e7c5cf,markdown,fr,971f5abf83c2e8e4,"### Lecture : pourquoi `h ≡ 0` est admissible (connexion à Dijkstra)
+MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb,85e7c5cf,markdown,fr,971f5abf83c2e8e4,"### Lecture : pourquoi `h ≡ 0` est admissible (connexion à Dijkstra)
 
 Les lemmas `zero_admissible` et `zero_consistent` (prouvés,
 `zero_le` en `ℝ≥0`) sont l'ancrage pédagogique : **Dijkstra est le cas particulier
@@ -34696,7 +34696,7 @@ pour A\* admissible s'applique donc *a fortiori* à Dijkstra.
 ***
 
 **Le pont** : `zero_admissible` est l'archétype du lemme trivial mais pédagogiquement crucial. Lean-6 (Mathlib) regorge de tels lemmes (`add_zero`, `mul_one`, etc.) qui ancrent les structures algébriques. Search-03e ancre la théorie A* dans un lemme analogue. Search-03-Informed-Python illustre les trois heuristiques (`h ≡ 0`, euclidienne, Manhattan) en Python.",,,,,,,,971f5abf83c2e8e4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,c942eb65,markdown,fr,22f86e7c266c463b,"## 3. Théorème phare : lemme de suffixe et borne en `g + h`
+MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb,c942eb65,markdown,fr,22f86e7c266c463b,"## 3. Théorème phare : lemme de suffixe et borne en `g + h`
 
 C'est le cœur mathématique de l'argument d'optimalité de A\*. On garde `hStar`
 abstrait — une fonction satisfaisant la propriété de **borne inférieure**
@@ -34724,10 +34724,10 @@ théorème du lake.
 ***
 
 **Le pont** : la structure induction sur les listes + lemme auxiliaire est la même qu'en Lean-6 / `Mathlib.Data.List`. Lean-12b utilise la même structure pour la sensibilité booléenne. Search-03e l'instancie pour A*. Search-03-Informed-Python illustre cette optimalité empiriquement sur des graphes concrets.",,,,,,,,22f86e7c266c463b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,291a2a3b,code,fr,dd211c88692804c2,"# Source : IsTrueRemainingCost + theoreme phare admissible_le_suffix_cost + borne g+h
+MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb,291a2a3b,code,fr,dd211c88692804c2,"# Source : IsTrueRemainingCost + theoreme phare admissible_le_suffix_cost + borne g+h
 display_lean_module('Optimality', highlight=[49, 56, 97, 113])
 ",,,,,,,,dd211c88692804c2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,a19783f4,markdown,fr,bd81b62eab427e61,"### Lecture : le mécanisme exact d'optimalité
+MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb,a19783f4,markdown,fr,bd81b62eab427e61,"### Lecture : le mécanisme exact d'optimalité
 
 Le théorème `admissible_le_suffix_cost` (Optimality.lean, mis en évidence ci-dessus)
 se prouve en **deux pas** :
@@ -34757,7 +34757,7 @@ préfixe courant, pas un autre coût. (Hart, Nilsson & Raphael, 1968.)
 ***
 
 **Le pont** : l'induction sur les listes est `List.recOn` en Lean-6 / `Mathlib`. Le lemme auxiliaire `suffix_pathFrom` est un `List.drop` + induction. Search-03e ne réinvente rien — il utilise les primitives de Lean-6 sur le type `PathFrom`. Lean-12b (Sensitivity) utilise exactement la même structure pour ses preuves spectrales.",,,,,,,,bd81b62eab427e61,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,928ccb5c,markdown,fr,bb3fedf03c74ba86,"## 4. Consistance ⟹ admissible (le téléscopage)
+MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb,928ccb5c,markdown,fr,bb3fedf03c74ba86,"## 4. Consistance ⟹ admissible (le téléscopage)
 
 La **consistance** est locale (par arc existant) ; l'**admissibilité** est globale.
 Le pont est un **téléscopage** : le long des arcs d'un chemin **valide**
@@ -34785,10 +34785,10 @@ pas.
 ***
 
 **Le pont** : la récurrence sur la queue est `List.recOn` (Lean-6 / Mathlib). La tactique `linarith` est Lean-6 / `Mathlib.Tactic.Linarith`. Search-03e ne dépend que de Lean-6 pour ces preuves. Lean-12b (Sensitivity) utilise la même mécanique pour les preuves spectrales (`f² = n Id` puis optimalité).",,,,,,,,bb3fedf03c74ba86,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,223eaff2,code,fr,029bbc6185fccb7d,"# Source : telescopage consistent_implies_path_bound + borne g+h + monotonicite de f
+MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb,223eaff2,code,fr,029bbc6185fccb7d,"# Source : telescopage consistent_implies_path_bound + borne g+h + monotonicite de f
 display_lean_module('Consistency', highlight=[58, 95, 108, 133, 161])
 ",,,,,,,,029bbc6185fccb7d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,05bb11e7,markdown,fr,1b5991fd4d6abd4c,"### Lecture : du local au global, et l'efficacité
+MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb,05bb11e7,markdown,fr,1b5991fd4d6abd4c,"### Lecture : du local au global, et l'efficacité
 
 Le théorème `consistent_implies_path_bound` (mis en évidence) prouve le
 téléscopage par **récurrence sur la queue de la liste**, avec `linarith` pour
@@ -34813,7 +34813,7 @@ opérationnelle (file de priorité + sommets fermés) n'est pas modélisée par 
 ***
 
 **Le pont** : `linarith` est `Mathlib.Tactic.Linarith` en Lean-6. L'induction sur les listes est `List.recOn` en Lean-6 / `Mathlib.Data.List`. Search-03e est **structurellement** un Lean-6 (Mathlib) instance : il ne réinvente aucune tactique, il assemble les primitives existantes pour A*. Lean-12b fait pareil pour la sensibilité.",,,,,,,,1b5991fd4d6abd4c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,b454a17d,markdown,fr,652d8606b91545a3,"## 5. Coût optimal construit, témoins, et chaîne causale
+MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb,b454a17d,markdown,fr,652d8606b91545a3,"## 5. Coût optimal construit, témoins, et chaîne causale
 
 `Astar/OptimalCost.lean` construit le **coût optimal** `optimalCost start goal` =
 borne inférieure des coûts des chemins **valides** (`sInf` dans `ℝ≥0`). Quand le
@@ -34859,7 +34859,7 @@ optimal » relèverait de modéliser l'algorithme lui-même (cf #14824).
 ***
 
 **Le pont** : Search-03e et Lean-12b sont **structurellement jumeaux** : preuve par induction sur les listes, théorème final issu d'une accumulation locale → globale. C'est le **template** de la série Lean : un grand théorème décomposé en modules factorisés pour réutilisation.",,,,,,,,652d8606b91545a3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,10e00a65,markdown,fr,1cd4f2092481e185,"## 6. Exemple guidé et exercices
+MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb,10e00a65,markdown,fr,1cd4f2092481e185,"## 6. Exemple guidé et exercices
 
 On manipule les structures de `search_lean`. D'abord un **exemple guidé résolu**
 (les signatures réelles, lues directement depuis les sources du lake), puis
@@ -34875,7 +34875,7 @@ de bout en bout.
 
 **Le pont** : Search-03-Informed-Python (Python, sister de Search-03e) illustre la même triade d'exercices (prédiction, reproduction, contre-exemple) sur le même sujet A*. Search-03e est la **version formelle** de Search-3 : ce qu'on observe empiriquement en Python est **prouvé** en Lean dans ce notebook.
 ",,,,,,,,1cd4f2092481e185,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,45115592,code,fr,0de5d9743b0cf020,"# Exemple guide (RESOLU) : signatures des theoremes phares.
+MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb,45115592,code,fr,0de5d9743b0cf020,"# Exemple guide (RESOLU) : signatures des theoremes phares.
 # On extrait les DECLARATIONS reelles depuis les sources du lake (lecture
 # directe, independante de l'env) plutot que via `lake env lean` (qui requiert
 # les oleans Mathlib, absents sur cette machine -- convention Lean-15).
@@ -34907,7 +34907,7 @@ for mod, names in [
         print(f""    {sigs.get(nm, '(non trouve -- verifier le nom)')}"")
 print(""--- fin ---"")
 ",,,,,,,,0de5d9743b0cf020,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,e98124bf,code,fr,3d81832cf0d90a03,"# Exercice 1 : un graphe pondere concret -- predisez puis verifiez un cout
+MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb,e98124bf,code,fr,3d81832cf0d90a03,"# Exercice 1 : un graphe pondere concret -- predisez puis verifiez un cout
 #
 # Objectif : on definit un WeightedGraph sur Fin 3. Predisez (de tête) le cout du
 # chemin [0, 1, 2], et ce que vaut edge 0 2 (arc absent ou de poids nul ?).
@@ -34936,7 +34936,7 @@ print(""--- Exercice 1 (squelette a completer) ---"")
 print(snippet_ex1)
 print(""--- fin ---"")
 ",,,,,,,,3d81832cf0d90a03,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,3dbe2a83,code,fr,17dfe26c1170edc5,"# Exercice 2 : prouvez a la main que l'heuristique nulle est admissible
+MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb,3dbe2a83,code,fr,17dfe26c1170edc5,"# Exercice 2 : prouvez a la main que l'heuristique nulle est admissible
 #
 # Objectif : completer le `sorry` du `example` SANS utiliser le lemme
 # `zero_admissible` du lake.
@@ -34960,7 +34960,7 @@ print(""--- Exercice 2 (preuve a completer) ---"")
 print(snippet_ex2)
 print(""--- fin ---"")
 ",,,,,,,,17dfe26c1170edc5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,efa74d77,code,fr,8c324f842752f1ae,"# Exercice 3 : exhibez une heuristique NON admissible (contre-exemple)
+MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb,efa74d77,code,fr,8c324f842752f1ae,"# Exercice 3 : exhibez une heuristique NON admissible (contre-exemple)
 #
 # Objectif : construire une heuristique `h_bad` qui VIOLE `Admissible`.
 # Indice : une constante `fun _ => 100` n'est admissible que si `hStar ≤ 100`
@@ -34989,7 +34989,7 @@ print(""--- Exercice 3 (contre-exemple a construire) ---"")
 print(snippet_ex3)
 print(""--- fin ---"")
 ",,,,,,,,8c324f842752f1ae,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,1259861b,markdown,fr,99c1b0627a28eb68,"## À retenir
+MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb,1259861b,markdown,fr,99c1b0627a28eb68,"## À retenir
 
 - **Le modèle** (`Graph`) : un graphe pondéré à valeurs dans `ℝ≥0` avec des arcs
   **explicites** (`edge : V → V → Option NNReal`) : un arc absent (`none`) n'est
@@ -35100,7 +35100,7 @@ C'est la même opération que le *safe subgame solving* attesté côté GameTheo
 
 **Palier « mémoire bornée » (§7 à §11).** La première moitié de ce carnet comptait le travail ; la seconde mesure l'autre prix d'une garantie — la **mémoire**. A\*, IDA\* et A\* à frontière plafonnée sont confrontés sur les mêmes instances du taquin 8, jusqu'à ce qu'un plafond trop bas fasse perdre à l'algorithme son optimalité — silencieusement (exercices 7 à 9).
 
-**Navigation** : [<< Search-03e — optimalité de A\*](../Search-03e-AStar-Optimality-Lean-Python.ipynb) | [Index](../README.md) | [retour au parent Search-03 (A\*) ↑](../Search-03-Informed-Python.ipynb) | [jumeau C#](Search-03f-Reparer-Localement-Sous-Garantie-CSharp.ipynb) | [jumeau Rust](Search-03f-Reparer-Localement-Sous-Garantie-Rust.ipynb)
+**Navigation** : [<< Search-03e — optimalité de A\*](Search-03e-AStar-Optimality-Lean-Python.ipynb) | [Index](../README.md) | [retour au parent Search-03 (A\*) ↑](../Search-03-Informed-Python.ipynb) | [jumeau C#](Search-03f-Reparer-Localement-Sous-Garantie-CSharp.ipynb) | [jumeau Rust](Search-03f-Reparer-Localement-Sous-Garantie-Rust.ipynb)
 ",,,,,,,,3c435744e5d80c04,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb,op6-monde,code,fr,e2329c46c23b3b52,"# Le monde : grille 24x16, 4-connexe, couts unitaires. Un couloir muré force le passage.
 import heapq
@@ -35933,7 +35933,7 @@ faible (chaque table est une bijection, la couverture est complète) est satisfa
 dans les deux cas : c'est la composition **sur les triples** qui tranche, et c'est
 précisément ce que personne n'écrit.
 
-**Navigation** : [<< Search-03e — optimalité de A\*](../Search-03e-AStar-Optimality-Lean-Python.ipynb) | [Index](../README.md) | [retour au parent Search-03 (A\*) ↑](../Search-03-Informed-Python.ipynb) | [jumeau C#](Search-03f-Reparer-Localement-Sous-Garantie-CSharp.ipynb) | [jumeau Rust](Search-03f-Reparer-Localement-Sous-Garantie-Rust.ipynb)",,,,,,,,6c5f30dd8595e45b,,,,,,,,,,,,,,,
+**Navigation** : [<< Search-03e — optimalité de A\*](Search-03e-AStar-Optimality-Lean-Python.ipynb) | [Index](../README.md) | [retour au parent Search-03 (A\*) ↑](../Search-03-Informed-Python.ipynb) | [jumeau C#](Search-03f-Reparer-Localement-Sous-Garantie-CSharp.ipynb) | [jumeau Rust](Search-03f-Reparer-Localement-Sous-Garantie-Rust.ipynb)",,,,,,,,6c5f30dd8595e45b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05b-NaturalEvolutionStrategies-Python.ipynb,dc958fcc,markdown,fr,62d00a72bf8c5bee,"# Search-05b : Natural Evolution Stratégies (NES)
 
 **Navigation** : [<< Search-5 Algorithmes génétiques](Search-05-GeneticAlgorithms-Python.ipynb) | [Index](../README.md) | [Search-05c Bibliothèques évolutives >>](Search-05c-Bibliotheques-Evolutives-Python.ipynb)
@@ -45391,7 +45391,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03d-WeightedAst
 - **Jumeau .NET** : [Search-03d-WeightedAstar-CSharp](Search-03d-WeightedAstar-CSharp.ipynb) — la même expérience en C#, avec ses propres mesures.
 - **Jumeau Rust** : [Search-03d-WeightedAstar-Rust](Search-03d-WeightedAstar-Rust.ipynb) — la même expérience en Rust (kernel evcxr), avec les mêmes mesures.
 - **Carnet voisin** : [Search-03c-LimitedDiscrepancySearch-Python](Search-03c-LimitedDiscrepancySearch-Python.ipynb) — l'axe orthogonel : borner les écarts à l'heuristique en **conservant** l'optimalité, là où Weighted A\* relâche l'optimalité de façon **bornée**.
-- **Dans la même série** : [Search-03b-PatternDatabases-Python](Search-03b-PatternDatabases-Python.ipynb) (renforcer l'heuristique) et [Search-03e-AStar-Optimality-Lean-Python](../Search-03e-AStar-Optimality-Lean-Python.ipynb) (le pôle optimal et l'admissibilité, avec une visite formelle du kernel `search_lean`).
+- **Dans la même série** : [Search-03b-PatternDatabases-Python](Search-03b-PatternDatabases-Python.ipynb) (renforcer l'heuristique) et [Search-03e-AStar-Optimality-Lean-Python](Search-03e-AStar-Optimality-Lean-Python.ipynb) (le pôle optimal et l'admissibilité, avec une visite formelle du kernel `search_lean`).
 - **Exercices du carnet** : l'exemple guidé de l'exercice 1 trace la frontière de Pareto et son « genou » (contribution `nicodanq`, PR #28289) et son exercice de remplacement teste la stabilité du genou d'une grille à l'autre, l'exercice 2 mesure la violation de la borne par une heuristique inadmissible (point 5), l'exercice 3 implémente ARA\*, qui raffine la solution vers l'optimal avec le temps restant.
 - **Lectures** : Pohl, I. (1970), *Heuristic Search Viewed as Path Finding in a Graph*, Artificial Intelligence 1(3-4) — la formalisation de Weighted A\* et de sa borne, déjà nommée par le carnet ; Likhachev, M., Gordon, G., & Thrun, S. (2003), *ARA\* — Anytime A\* with provably optimal cost bound* — l'extension *anytime* de l'exercice 3, également nommée par le carnet.",,,,,,,,f5575a03456ccd45,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05b-NaturalEvolutionStrategies-Python.ipynb,fin-search05b,markdown,fr,5f8b0cebc8114ef9,"## À retenir
@@ -45556,7 +45556,7 @@ La distance arrière s'obtient sur les arcs inversés en conservant leur coût o
 
 ## Pour aller plus loin
 
-[Search-03e — Optimalité d'A*](Search-03e-AStar-Optimality-Lean-Python.ipynb) et [Search-03b — Pattern databases](Search-03b-PatternDatabases-Python.ipynb).
+[Search-03e — Optimalité d'A*](InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb) et [Search-03b — Pattern databases](Search-03b-PatternDatabases-Python.ipynb).
 
 **Navigation** : [Search-11d](Search-11d-Descente-Sous-Budget-Python.ipynb) | [Version C#](Search-12a-Composer-Regards-CSharp.ipynb) | [Search-13](Search-13-AutomaticGroups-WordProblem-Python.ipynb) | [Version Rust](Search-12a-Composer-Regards-Rust.ipynb)
 ",,,,,,,,5b31d814d8d366a4,,,,,,,,,,,,,,,
@@ -50672,7 +50672,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03d-WeightedAst
 - **Jumeau Python** : [Search-03d-WeightedAstar-Python](Search-03d-WeightedAstar-Python.ipynb) — la version originale Python de ce carnet.
 - **Jumeau .NET** : [Search-03d-WeightedAstar-CSharp](Search-03d-WeightedAstar-CSharp.ipynb) — la même expérience en C#, avec ses propres mesures.
 - **Carnet voisin** : [Search-03c-LimitedDiscrepancySearch-Python](Search-03c-LimitedDiscrepancySearch-Python.ipynb) — l'axe orthogonal : borner les écarts à l'heuristique en **conservant** l'optimalité, là où Weighted A\* relâche l'optimalité de façon **bornée**.
-- **Dans la même série** : [Search-03b-PatternDatabases-Python](Search-03b-PatternDatabases-Python.ipynb) (renforcer l'heuristique) et [Search-03e-AStar-Optimality-Lean-Python](../Search-03e-AStar-Optimality-Lean-Python.ipynb) (le pôle optimal et l'admissibilité, avec une visite formelle du kernel `search_lean`).
+- **Dans la même série** : [Search-03b-PatternDatabases-Python](Search-03b-PatternDatabases-Python.ipynb) (renforcer l'heuristique) et [Search-03e-AStar-Optimality-Lean-Python](Search-03e-AStar-Optimality-Lean-Python.ipynb) (le pôle optimal et l'admissibilité, avec une visite formelle du kernel `search_lean`).
 - **Exercices du carnet** : l'exercice 1 trace la frontière de Pareto et son « genou » (point 4), l'exercice 2 mesure la violation de la borne par une heuristique inadmissible (point 5), l'exercice 3 implémente ARA\*, qui raffine la solution vers l'optimal avec le temps restant.
 - **Lectures** : Pohl, I. (1970), *Heuristic Search Viewed as Path Finding in a Graph*, Artificial Intelligence 1(3-4) — la formalisation de Weighted A\* et de sa borne, déjà nommée par le carnet ; Likhachev, M., Gordon, G., & Thrun, S. (2003), *ARA\* — Anytime A\* with provably optimal cost bound* — l'extension *anytime* de l'exercice 3, également nommée par le carnet.
 
@@ -50733,7 +50733,7 @@ C'est la même opération que le *safe subgame solving* attesté côté GameTheo
 
 **Palier « mémoire bornée » (§7 à §11).** La première moitié de ce carnet comptait le travail ; la seconde mesure l'autre prix d'une garantie — la **mémoire**. A\*, IDA\* et A\* à frontière plafonnée sont confrontés sur les mêmes instances du taquin 8, jusqu'à ce qu'un plafond trop bas fasse perdre à l'algorithme son optimalité — silencieusement (exercices 7 à 9).
 
-**Navigation** : [<< Search-03e — optimalité de A\*](../Search-03e-AStar-Optimality-Lean-Python.ipynb) | [Index](../README.md) | [retour au parent Search-03 (A\*) ↑](../Search-03-Informed-Python.ipynb) | [jumeau Python](Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb)",,,,,,,,60e2ead969e52755,,,,,,,,,,,,,,,
+**Navigation** : [<< Search-03e — optimalité de A\*](Search-03e-AStar-Optimality-Lean-Python.ipynb) | [Index](../README.md) | [retour au parent Search-03 (A\*) ↑](../Search-03-Informed-Python.ipynb) | [jumeau Python](Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb)",,,,,,,,60e2ead969e52755,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03f-Reparer-Localement-Sous-Garantie-CSharp.ipynb,cell-001,code,fr,60cf5e71573af9c0,"// Le monde : grille 24x16, 4-connexe, couts unitaires. Un couloir muré force le passage.
 using System;
 using System.Collections.Generic;
@@ -52069,7 +52069,7 @@ Ce carnet constitue une **seconde attestation de l'opération 6**, réparer loca
 
 La séquence de changements montre l'enchaînement des réparations. Les tables de fenêtres donnent un autre témoin : une composition incorrecte peut produire une marche exploitable malgré des vérifications locales, et sa correction rétablit la cohérence. Le taquin met ensuite en regard travail, mémoire et optimalité pour A\*, IDA\* et une frontière plafonnée.
 
-Dans la série Search, ce carnet prolonge [Search-03 — recherche informée et A\*](../Search-03-Informed-Python.ipynb) et [Search-03e — optimalité de A\*](../Search-03e-AStar-Optimality-Lean-Python.ipynb). Pour approfondir, on pourra étudier D\* Lite lorsque l'agent découvre le monde en se déplaçant, ainsi que les coûts de terrain pondérés. L'[index de la série](../README.md) rassemble les autres carnets.",,,,,,,,56b5b64610667994,,,,,,,,,,,,,,,
+Dans la série Search, ce carnet prolonge [Search-03 — recherche informée et A\*](../Search-03-Informed-Python.ipynb) et [Search-03e — optimalité de A\*](Search-03e-AStar-Optimality-Lean-Python.ipynb). Pour approfondir, on pourra étudier D\* Lite lorsque l'agent découvre le monde en se déplaçant, ainsi que les coûts de terrain pondérés. L'[index de la série](../README.md) rassemble les autres carnets.",,,,,,,,56b5b64610667994,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03f-Reparer-Localement-Sous-Garantie-CSharp.ipynb,cell-074,markdown,fr,5797b7530f0c3cb7,"***
 
 ## Attestation de parité
@@ -52124,7 +52124,7 @@ C'est la même opération que le *safe subgame solving* attesté côté GameTheo
 
 **Palier « mémoire bornée » (§7 à §11).** La première moitié de ce carnet comptait le travail ; la seconde mesure l'autre prix d'une garantie — la **mémoire**. A\*, IDA\* et A\* à frontière plafonnée sont confrontés sur les mêmes instances du taquin 8, jusqu'à ce qu'un plafond trop bas fasse perdre à l'algorithme son optimalité — silencieusement (exercices 7 à 9).
 
-**Navigation** : [<< Search-03e — optimalité de A\*](../Search-03e-AStar-Optimality-Lean-Python.ipynb) | [Index](../README.md) | [retour au parent Search-03 (A\*) ↑](../Search-03-Informed-Python.ipynb) | [jumeau Python](Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb) | [jumeau C#](Search-03f-Reparer-Localement-Sous-Garantie-CSharp.ipynb)",,,,,,,,81064048b8c5d6c3,,,,,,,,,,,,,,,
+**Navigation** : [<< Search-03e — optimalité de A\*](Search-03e-AStar-Optimality-Lean-Python.ipynb) | [Index](../README.md) | [retour au parent Search-03 (A\*) ↑](../Search-03-Informed-Python.ipynb) | [jumeau Python](Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb) | [jumeau C#](Search-03f-Reparer-Localement-Sous-Garantie-CSharp.ipynb)",,,,,,,,81064048b8c5d6c3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03f-Reparer-Localement-Sous-Garantie-Rust.ipynb,cell-001,code,fr,53d0184894bd3420,"use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap, HashSet};
 
@@ -57142,7 +57142,7 @@ faible (chaque table est une bijection, la couverture est complète) est satisfa
 dans les deux cas : c'est la composition **sur les triples** qui tranche, et c'est
 précisément ce que personne n'écrit.
 
-**Navigation** : [<< Search-03e — optimalité de A\*](../Search-03e-AStar-Optimality-Lean-Python.ipynb) | [Index](../README.md) | [retour au parent Search-03 (A\*) ↑](../Search-03-Informed-Python.ipynb) | [jumeau Python](Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb) | [jumeau C#](Search-03f-Reparer-Localement-Sous-Garantie-CSharp.ipynb)",,,,,,,,d427911b47896c81,,,,,,,,,,,,,,,
+**Navigation** : [<< Search-03e — optimalité de A\*](Search-03e-AStar-Optimality-Lean-Python.ipynb) | [Index](../README.md) | [retour au parent Search-03 (A\*) ↑](../Search-03-Informed-Python.ipynb) | [jumeau Python](Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb) | [jumeau C#](Search-03f-Reparer-Localement-Sous-Garantie-CSharp.ipynb)",,,,,,,,d427911b47896c81,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03f-Reparer-Localement-Sous-Garantie-Rust.ipynb,cell-074,markdown,fr,b9e5936ca4535715,"***
 
 ## Références et provenance
@@ -66218,7 +66218,7 @@ Sur la famille fortement corrélée, avec `1.19%` d'écart, contre `0.00%` sur l
 
 - **La formulation LP** : [Search-09 — Programmation linéaire](Search-09-LinearProgramming-Python.ipynb) §6 (formulation PLNE et appel à un solveur, PuLP/CBC, 5 objets).
 - **La borne comme barrière** : [Search-11d — Descente sous budget](Search-11d-Descente-Sous-Budget-Python.ipynb) (la même borne LP, utilisée cette fois pour borner un voisinage de descente locale).
-- **La borne admissible dans un graphe** : [Search-03b — Pattern databases](Search-03b-PatternDatabases-Python.ipynb) (la même idée de borne, mais sur des graphes d'états) et [Search-03e — Optimalité d'A*](Search-03e-AStar-Optimality-Lean-Python.ipynb) (ce qui sépare une borne *admissible* d'une borne *consistante*).
+- **La borne admissible dans un graphe** : [Search-03b — Pattern databases](Search-03b-PatternDatabases-Python.ipynb) (la même idée de borne, mais sur des graphes d'états) et [Search-03e — Optimalité d'A*](InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb) (ce qui sépare une borne *admissible* d'une borne *consistante*).
 
 **Navigation** : [<< Search-11d — Descente sous budget](Search-11d-Descente-Sous-Budget-Python.ipynb) | [Index](../README.md) | [Search-12a — Composer des regards >>](Search-12a-Composer-Regards-Python.ipynb) | [Version Rust](Search-12-BranchAndBound-Borne-LP-Rust.ipynb)
 ",,,,,,,,659452b3055d9f0e,,,,,,,,,,,,,,,
@@ -67248,7 +67248,7 @@ Sur la famille fortement corrélée, avec `1.34%` d'écart, contre `0.17%` sur l
 
 - **La formulation LP** : [Search-09 — Programmation linéaire](Search-09-LinearProgramming-Python.ipynb) §6 (formulation PLNE et appel à un solveur, PuLP/CBC, 5 objets).
 - **La borne comme barrière** : [Search-11d — Descente sous budget](Search-11d-Descente-Sous-Budget-Rust.ipynb) (la même borne LP, utilisée cette fois pour borner un voisinage de descente locale).
-- **La borne admissible dans un graphe** : [Search-03b — Pattern databases](Search-03b-PatternDatabases-Python.ipynb) (la même idée de borne, mais sur des graphes d'états) et [Search-03e — Optimalité d'A*](Search-03e-AStar-Optimality-Lean-Python.ipynb) (ce qui sépare une borne *admissible* d'une borne *consistante*).
+- **La borne admissible dans un graphe** : [Search-03b — Pattern databases](Search-03b-PatternDatabases-Python.ipynb) (la même idée de borne, mais sur des graphes d'états) et [Search-03e — Optimalité d'A*](InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb) (ce qui sépare une borne *admissible* d'une borne *consistante*).
 
 **Attestation de parité** — les écarts entre la source Python et ce port Rust, tous mesurés sur des instances distinctes (générateurs différents, `SplitMix64` ici, PCG64 de NumPy là) :
 
@@ -67470,7 +67470,7 @@ Inverser un arc conserve son coût ; cela rend les distances restantes exactes. 
 
 ## Pour aller plus loin
 
-[Search-03e — Optimalité d'A*](Search-03e-AStar-Optimality-Lean-Python.ipynb) et [Search-03b — Pattern databases](Search-03b-PatternDatabases-Python.ipynb). Les trois exercices portent sur la projection, la pondération et la métrique uniforme.",,,,,,,,a20f0aa874e92626,,,,,,,,,,,,,,,
+[Search-03e — Optimalité d'A*](InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb) et [Search-03b — Pattern databases](Search-03b-PatternDatabases-Python.ipynb). Les trois exercices portent sur la projection, la pondération et la métrique uniforme.",,,,,,,,a20f0aa874e92626,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-12a-Composer-Regards-Python.ipynb,d1c02ad5,markdown,fr,d0c02fa3f0183945,"### Exercice 2 — A* pondéré
 
 Pour ε = 1, 1,5, 2, 3, utiliser `f=g+εh`, départager les nœuds par `(f,g,ligne,colonne)` et appeler `expansion(noeud,g)` pour chaque nœud fermé, but compris. Retourner le coût et le chemin ; le harnais rejoue le front et compte les expansions observées. L'heuristique est un paramètre : les fixtures utilisent successivement le guide nul et une distance exacte. Ne pas supposer que l'optimalité casse sur ce terrain.",,,,,,,,d0c02fa3f0183945,,,,,,,,,,,,,,,
@@ -83003,7 +83003,7 @@ La distance arrière s'obtient sur les arcs inversés en conservant leur coût o
 
 ## Pour aller plus loin
 
-[Search-03e — Optimalité d'A*](Search-03e-AStar-Optimality-Lean-Python.ipynb) et [Search-03b — Pattern databases](Search-03b-PatternDatabases-Python.ipynb).
+[Search-03e — Optimalité d'A*](InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb) et [Search-03b — Pattern databases](Search-03b-PatternDatabases-Python.ipynb).
 
 **Navigation** : [Search-11d](Search-11d-Descente-Sous-Budget-Python.ipynb) | [Version Python](Search-12a-Composer-Regards-Python.ipynb) | [Version C#](Search-12a-Composer-Regards-CSharp.ipynb) | [Search-13](Search-13-AutomaticGroups-WordProblem-Python.ipynb)",,,,,,,,022a6968919156e5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-13a-Traverser-Murs-Certifies-Rust.ipynb,cell-000,markdown,fr,5fdf77691419ae42,"# Search-13a — Traverser des murs : chemins minimaux certifiés
