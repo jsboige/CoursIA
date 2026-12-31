@@ -1,8 +1,14 @@
 # Demo 1 - Agent Explore
 
+[← Orchestration des tâches](../README.md) · [Projet de départ](../../01-decouverte/demo-2-references-contexte/ressources/projet-exemple/README.md) · [Construire un plan →](../demo-2-agent-plan/README.md)
+
 ## Objectif
 
 Apprendre à utiliser l'agent Explore pour naviguer, comprendre et cartographier un codebase inconnu.
+
+Pour découvrir le projet, suivez les étapes dans l'ordre ; si vous connaissez déjà son code, commencez par la vérification des imports. Pour préparer un atelier, délimitez d'abord le dossier à examiner, puis choisissez un trajet à faire suivre au groupe.
+
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
 ## Durée estimée
 
@@ -113,6 +119,31 @@ Génère un fichier ARCHITECTURE.md qui documente :
 5. Points d'entrée et flux principaux
 ```
 
+## Vérifier une carte d'imports
+
+Dans une copie du [projet exemple](../../01-decouverte/demo-2-references-contexte/ressources/projet-exemple/README.md), comparez les imports de `src/main.py` et de `tests/test_utils.py`. Pour chaque flèche du diagramme, relevez le symbole, son emplacement et le fichier qui le définit. Distinguez une définition introuvable dans le périmètre examiné d'un fichier que vous n'avez pas encore consulté.
+
+Vous pouvez construire cette carte à la main. Pour essayer la délégation à Explore, utilisez Claude Code avec un accès au modèle et vérifiez dans la trace si le sous-agent a effectivement été appelé. Ouvrez la copie à la racine contenant `src/` et `tests/` ; dans un grand dépôt, précisez le dossier, la question et la profondeur de recherche souhaitée. Le [guide d'installation](../../docs/INSTALLATION-CLAUDE-CODE.md) prépare la partie assistée.
+
+Avant de donner votre propre diagnostic, demandez une première carte dans la conversation et la liste des fichiers effectivement ouverts ; autorisez séparément l'écriture du rapport après avoir relu cette carte. Relisez chaque flèche : une autre personne doit pouvoir retrouver sa source sans rouvrir votre conversation. `Glob`, `Grep` et `Read` se complètent dans un ordre adapté à la question ; pour un emplacement connu, une référence comme `@src/main.py` peut suffire.
+
+Les tests importent les fonctions de `src.utils` ; le programme principal utilise les utilitaires et demande aussi `User` à `models.user`. Recherchez ce dernier module dans la copie avant de tracer une flèche vers sa définition. Cette comparaison explique pourquoi une suite de tests limitée peut réussir sans établir que le programme démarre. Deux chemins d'import vers le même fichier ne prouvent pas que les commandes bénéficient du même contexte d'exécution : ouvrez les sources et vérifiez les conditions de lancement. Notez également dans la trace si une délégation à Explore a réellement eu lieu.
+
+Vérifiez notamment que `main.py` utilise `format_name` et `calculate_age` sans appeler directement `validate_email`, tandis que les tests importent ces trois fonctions. Le bloc final appelle `main()` seulement après la réussite des imports du module. Une flèche en pointillé peut représenter l'import demandé de `models.user` dont la définition n'a pas été trouvée dans le dossier. Pour chaque flèche, conservez fichier et ligne ; une permission manquante, un répertoire ignoré ou une limite de contexte ne prouvent pas l'absence d'une définition. Dans `ARCHITECTURE.md`, indiquez le périmètre examiné, un trajet commenté et les questions ouvertes ; convenez d'une graphie unique si l'atelier emploie aussi `architecture.md`.
+
+```mermaid
+flowchart LR
+    Tests["tests/test_utils.py"] -->|src.utils| Fonctions["src/utils.py"]
+    Entree["src/main.py"] -->|utils| Fonctions
+    Entree -.->|User| Absent["models.user non trouvé dans le dossier"]
+```
+
+### Comparer avec un autre trajet
+
+Dans le [projet de statistiques](../../notebooks/examples/sample_project/main.py), retrouvez les appels à `calculate_statistics` et `format_report`, puis leurs définitions dans [utils.py](../../notebooks/examples/sample_project/utils.py). Distinguez les preuves du trajet des données des éléments de la trace qui établiraient une délégation effective à un sous-agent. Le [carnet Vibe-04](../../notebooks/Vibe-04-Claude-CLI-Agents-Python.ipynb) propose aussi une exploration de ce projet.
+
+Pour le trajet HTTP proposé plus haut, choisissez une route et une révision précise de [Flask](https://github.com/pallets/flask) ou [Express](https://github.com/expressjs/express) ; suivez son enregistrement jusqu'à la réponse et repérez où une erreur modifie le parcours.
+
 ## Exercice pratique
 
 ### Mission
@@ -183,6 +214,8 @@ Explore ce projet et identifie :
 - Le contexte a une limite : très grands projets = exploration partielle
 
 ## Ressources
+
+Le [guide de séance](docs/guide-agent.md), les [tâches de l'atelier](../taches-demo.md), l'[aide-mémoire](../../docs/CHEAT-SHEET.md) et la [documentation des sous-agents](https://code.claude.com/docs/en/sub-agents) accompagnent la vérification de la carte et de sa transmission.
 
 - [Projet exemple Flask](https://github.com/pallets/flask)
 - [Documentation agents](https://code.claude.com/docs/en/agents)

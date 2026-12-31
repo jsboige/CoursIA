@@ -1,5 +1,7 @@
 # Demo 3 - MCP et Hooks
 
+[← Skills et sous-agents](../demo-2-skills-subagents/README.md) · [Automatisation avancée](../README.md) · [Exercices](../taches-demo.md)
+
 ## Objectif
 
 Étendre Claude Code avec des serveurs MCP et automatiser des actions avec des Hooks.
@@ -7,6 +9,10 @@
 ## Durée estimée
 
 **50 minutes**
+
+Pour interroger le catalogue, préparez un dossier Python et suivez le parcours du client ; il fonctionne seul. Pour observer Claude Code, reliez le serveur à une session puis filtrez les événements ; pour les services réels, comparez les vérifications nécessaires avant de connecter un moteur de recherche ou une forge.
+
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
 ## Concepts
 
@@ -30,6 +36,8 @@ MCP est un protocole standard pour connecter Claude Code à des outils externes.
 | Stdio | Processus local | CLI tools |
 | SSE | Server-Sent Events | Streaming |
 
+Un transport HTTP n'implique pas que l'API du service soit une API REST compatible MCP : vérifiez le protocole et le transport annoncés par le serveur.
+
 ### Hooks
 
 Les Hooks sont des actions automatiques déclenchées par des événements.
@@ -40,6 +48,124 @@ Les Hooks sont des actions automatiques déclenchées par des événements.
 | PostToolUse | Après l'utilisation d'un outil |
 | UserPromptSubmit | Quand l'utilisateur envoie un message |
 | Stop | Quand Claude termine |
+
+### Exercice complémentaire : prouver une consultation
+
+Dans un dossier d'essai vide, construisez un petit serveur MCP local exposant un outil `pages` sur deux livres fictifs, puis un client qui liste les outils et interroge deux titres connus et un inconnu. Avec le transport `stdio`, le client lance le serveur comme processus local et échange avec lui par ses flux d'entrée et de sortie. Réservez la sortie standard au protocole et envoyez les diagnostics vers l'erreur standard. Cet exemple de catalogue est à créer : il n'est pas fourni par la démonstration SearXNG ci-dessous.
+
+Comme jeu de contrôle, associez 120 pages à *Le Phare* et 80 au *Pont* ; une recherche de *La Jetée* retourne « Titre inconnu ». Le client doit distinguer cette réponse métier normale d'une erreur de communication. Dans un environnement Python isolé, consultez la documentation du SDK MCP et les aides de votre version avant l'installation et la configuration locale ; prévoyez aussi le retrait du seul serveur ajouté pour l'exercice.
+
+Pour réaliser ce contrôle, utilisez Python 3.11 ou ultérieur et installez le SDK dans un environnement virtuel d'essai avec `python -m pip install "mcp>=1.29,<2"`, puis créez `catalogue.py` :
+
+```python
+from mcp.server.fastmcp import FastMCP
+
+service = FastMCP("bibliotheque")
+
+
+@service.tool()
+def pages(titre: str) -> str:
+    """Donne le nombre de pages d'un livre fictif."""
+    catalogue = {"Le Phare": 120, "Le Pont": 80}
+    if titre not in catalogue:
+        return "Titre inconnu"
+    return f"{catalogue[titre]} pages"
+
+
+if __name__ == "__main__":
+    service.run(transport="stdio")
+```
+
+Créez `verifier.py` à côté, puis lancez `python verifier.py` depuis ce dossier :
+
+```python
+import asyncio
+import sys
+
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+
+async def verifier():
+    serveur = StdioServerParameters(command=sys.executable, args=["catalogue.py"])
+    async with stdio_client(serveur) as (lecture, ecriture):
+        async with ClientSession(lecture, ecriture) as session:
+            await session.initialize()
+            outils = await session.list_tools()
+            print([outil.name for outil in outils.tools])
+            for titre in ("Le Phare", "Le Pont", "La Jetée"):
+                resultat = await session.call_tool("pages", {"titre": titre})
+                if resultat.isError:
+                    raise RuntimeError(resultat.content)
+                print(titre, resultat.content[0].text)
+
+
+asyncio.run(verifier())
+```
+
+La sortie attendue comprend `['pages']`, puis `Le Phare 120 pages`, `Le Pont 80 pages` et `La Jetée Titre inconnu`. Si le client s'arrête avant la liste, vérifiez l'interpréteur, le chemin du script et le démarrage du serveur. Sous Bash, dans ce dossier, vérifiez que le nom est libre avec `claude mcp list`, puis ajoutez le serveur au projet :
+
+```bash
+interpreteur=$(python -c 'import sys; print(sys.executable)')
+claude mcp add --transport stdio --scope local bibliotheque -- "$interpreteur" "$PWD/catalogue.py"
+claude mcp list
+```
+
+Avant l'ajout, consultez `claude mcp add --help` pour vérifier la syntaxe de votre version. Après connexion à Claude Code, consultez `/mcp`, demandez explicitement l'appel de l'outil et vérifiez son nom, son argument et sa réponse dans la trace. Examinez l'appel proposé avant de l'autoriser. Modifiez ensuite une donnée fictive, reconnectez le serveur et comparez la nouvelle réponse : une valeur correcte seule ne prouve pas qu'un outil a été appelé. Si le serveur ou le hook n'apparaît pas, le [guide des carnets](../../notebooks/README.md#réponses-qui-décrivent-votre-propre-configuration-claude-code) décrit un mode sûr qui désactive ces personnalisations : contrôlez votre configuration sans renoncer aux protections nécessaires.
+
+Pour cette étape, utilisez [Claude Code configuré](../../docs/INSTALLATION-CLAUDE-CODE.md) dans le projet d'essai seulement.
+
+Pour observer l'événement, créez dans votre copie un hook `PostToolUse` filtré sur le nom exact de l'outil ; testez aussi une lecture de fichier hors filtre. Un titre inconnu peut être une réponse normale : l'avis du hook prouve la consultation, pas la présence du livre. Préservez les réglages existants et ne journalisez ni arguments privés ni secrets.
+
+Créez `avis.py` dans le dossier d'essai :
+
+```python
+import json
+import sys
+
+evenement = json.load(sys.stdin)
+if (
+    evenement.get("hook_event_name") == "PostToolUse"
+    and evenement.get("tool_name") == "mcp__bibliotheque__pages"
+):
+    print(json.dumps({"systemMessage": "Catalogue consulté"}))
+```
+
+Sous Bash, testez directement le filtre ; seul le premier événement doit produire un message :
+
+```bash
+echo '{"hook_event_name":"PostToolUse","tool_name":"mcp__bibliotheque__pages"}' | python avis.py
+echo '{"hook_event_name":"PostToolUse","tool_name":"Read"}' | python avis.py
+```
+
+Pour une configuration locale neuve, placez l'objet suivant dans `.claude/settings.local.json`. Si le fichier existe, intégrez seulement cette règle à la liste existante sans écraser les autres réglages :
+
+```json
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "^mcp__bibliotheque__pages$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/avis.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+Dans une nouvelle session, contrôlez le chargement avec `/hooks`, puis comparez les traces d'une consultation du catalogue et d'un appel `Read`. En cas de silence, vérifiez l'événement, le nom exact de l'outil et l'interpréteur accessible. À la fin de l'essai, retirez uniquement la règle ajoutée et, si vous avez ajouté ce serveur, exécutez `claude mcp remove --scope local bibliotheque` depuis ce projet.
+
+Après l'installation du hook, comparez aussi les appels pour *Le Pont* et *La Jetée* : une réponse « Titre inconnu » peut être une consultation aboutie et produire le même avis. Un tour peut contenir plusieurs appels ; comparez une action déclenchée après chaque appel réussi à une notification de fin de tour. Sur une copie, imaginez deux modifications réussies et un contrôle de style sans réécriture : combien de diagnostics et de notifications attendez-vous ? Vérifiez le comportement et les événements disponibles dans la documentation de votre version.
+
+Dans le [carnet Vibe-05](../../notebooks/Vibe-05-Claude-CLI-Automatisation-Python.ipynb), une fonction simule un contrôle avant écriture et un autre exemple cherche un fichier de tests associé. Ces vérifications locales ne prouvent ni qu'une session a déclenché un hook réel, ni que les tests passent : il faut respectivement examiner la trace d'appel et exécuter les tests.
+
+Dans l'extrait fictif du carnet, le contrôle signale deux motifs : une possible clé API et un import avec astérisque. Ce résultat porte uniquement sur l'exemple fourni ; une absence d'alerte ne prouve pas l'absence de secrets.
 
 ## Étapes
 
@@ -65,6 +191,8 @@ docker run -d --name searxng -p 8181:8080 -v "$(pwd)/searxng:/etc/searxng" searx
 ```
 
 #### Configuration locale (.mcp.json)
+
+Une réponse JSON de SearXNG montre que son interface de recherche répond ; elle ne suffit pas à établir que cette URL expose un serveur MCP. Avant de configurer le client, identifiez le serveur qui expose effectivement l'outil de recherche et son transport. Utilisez un environnement d'essai et préservez toute configuration existante : la commande ci-dessous écrase `.mcp.json` si ce fichier existe.
 
 ```bash
 cat > .mcp.json << 'EOF'
@@ -120,6 +248,8 @@ EOF
 
 #### Configurer le token (non versionné)
 
+Attention : la commande suivante **écrase** le fichier indiqué s'il existe. Ne l'exécutez pas sur votre configuration ; ne placez aucun vrai jeton dans un exemple ou un fichier versionné. Dans un projet d'essai, préservez les réglages existants et utilisez un secret fourni par l'environnement avec les droits minimaux nécessaires.
+
 ```bash
 cat > .claude/settings.local.json << 'EOF'
 {
@@ -146,6 +276,8 @@ Crée une issue sur mon-repo avec le titre "Test MCP" et une description
 ### Étape 3 : Configurer des Hooks basiques (10 min)
 
 #### Configuration dans settings.json
+
+La commande ci-dessous écrase `.claude/settings.json` et son exemple de syntaxe peut dépendre de la version. Dans une copie d'essai, consultez la référence des hooks de votre version et fusionnez seulement les réglages nécessaires ; ne remplacez pas une configuration existante. Pour un dépôt distant, commencez par une lecture avec des droits limités : créer une issue est une action publique distincte.
 
 ```bash
 cat > .claude/settings.json << 'EOF'
@@ -313,6 +445,8 @@ Créez une configuration MCP + Hooks complète pour votre projet.
 ### Livrable
 
 Configuration fonctionnelle testée.
+
+Remettez aussi les observations d'un appel ciblé et d'un appel hors périmètre, ainsi que la procédure pour retirer seulement vos ajouts. La documentation du [protocole MCP](https://modelcontextprotocol.io/), de la [connexion des serveurs](https://code.claude.com/docs/en/mcp) et des [hooks](https://code.claude.com/docs/en/hooks) permet de vérifier transports, portées et syntaxe pour votre version.
 
 ## Serveurs MCP populaires
 

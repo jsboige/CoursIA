@@ -1,5 +1,7 @@
 # Demo 2 - Références et Contexte
 
+[← Première session](../demo-1-premiere-session/README.md) · [Découverte](../README.md) · [Orchestration de tâches →](../../02-orchestration-taches/README.md)
+
 ## Objectif
 
 Maîtriser les @-mentions pour référencer des fichiers et comprendre le fichier CLAUDE.md comme mémoire de projet.
@@ -7,6 +9,10 @@ Maîtriser les @-mentions pour référencer des fichiers et comprendre le fichie
 ## Durée estimée
 
 **45 minutes**
+
+Pour mener l'enquête sans assistant, partez du projet Python et prédisez les résultats des deux commandes avant de les lancer. Pour pratiquer les références, comparez les demandes sur une copie ; pour une séance en binôme, gardez le dernier quart d'heure pour tester la passation dans une nouvelle conversation.
+
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
 ## Prérequis
 
@@ -61,7 +67,23 @@ mon-projet/
 
 Les tests appellent les utilitaires, mais ne démarrent pas le programme. Comparez leurs imports avec ceux de `src/main.py` : ce dernier attend un module `models.user` absent des fichiers fournis. Le but de la démo est de repérer cet écart à partir du contexte, sans inventer ni créer le fichier manquant.
 
+Installer au hasard un paquet nommé `models` pourrait masquer l'origine du problème ; vérifiez plutôt le répertoire de travail et les modules effectivement accessibles.
+
+Si vos résultats diffèrent, comparez les chemins de recherche de Python et le contenu du dossier de votre copie avant de conclure.
+
+Avant de lancer ces commandes, prédisez ce que chacune vérifie et le résultat que vous attendez. Dans un environnement Python isolé, installez les dépendances de la copie avec `python -m pip install -r requirements.txt` depuis sa racine. Le fichier indique pytest, Black et Flake8 ; aucune clé de modèle n'est nécessaire pour ces essais locaux.
+
+Sur une copie et depuis sa racine, lancez séparément `python -m pytest -q tests/` puis `python src/main.py` : notez les commandes, le dossier et leurs résultats distincts. Le programme utilise notamment l'attribut `is_active`, mais cet usage ne suffit pas à déduire la valeur par défaut d'un nouvel utilisateur. Avant d'annoncer que la démonstration fonctionne, distinguez les tests réussis du lancement effectivement vérifié.
+
+Conservez les sorties des essais à côté de la note de passation, en retirant toute donnée sensible avant de la partager.
+
+Le [carnet Vibe-03](../../notebooks/Vibe-03-Claude-CLI-References-Python.ipynb) examine un autre projet, consacré aux statistiques et aux rapports. Repérez dans ses sorties une lecture tronquée et une proposition de consignes en attente de validation ; transposez la démarche au projet utilisateurs en vérifiant les chemins de votre copie.
+
+Dans ce second projet, confrontez [le programme principal](../../notebooks/examples/sample_project/main.py), [les calculs](../../notebooks/examples/sample_project/utils.py) et [leurs tests](../../notebooks/examples/sample_project/tests/test_utils.py) : ces derniers couvrent notamment une liste vide, un élément et la médiane de quatre valeurs. Observez aussi les cellules qui lisent directement des fichiers pour construire une demande, puis comparez les consignes proposées à l'[exemple de fichier de projet](../../notebooks/examples/CLAUDE.md).
+
 ### Étape 2 : Utiliser les @-mentions (15 min)
+
+Après la [première session](../demo-1-premiere-session/README.md), réservez les fichiers de la copie à cet exercice et placez-vous à sa racine.
 
 Lancez Claude Code dans le dossier du projet :
 
@@ -94,6 +116,28 @@ claude
 @src/**/*.py Quelles classes sont définies dans les fichiers fournis, et quelles classes le code importe-t-il ? Cite les chemins et distingue les deux cas.
 ```
 
+#### Préparer une passation vérifiable
+
+Avant l'envoi, vérifiez le chemin sélectionné après la saisie de chaque `@` ; si une référence manque, contrôlez d'abord le répertoire courant et la casse. Demandez une lecture sans modification, limitée aux fichiers cités pour cette première passe.
+
+Demandez d'abord une conclusion fondée uniquement sur `@src/utils.py` et `@tests/test_utils.py`, puis élargissez à `@src/main.py` et à l'arborescence. Notez quelle nouvelle pièce change la conclusion et ce que les tests autorisent réellement à annoncer : faites préciser un exemple de ce que peut annoncer une exécution réussie des tests, et la partie de la démonstration qui reste à vérifier. Pour chaque dépendance locale, faites citer où sa définition a été cherchée. Le programme utilise notamment `User` et son attribut `is_active` pour afficher « Oui » ou « Non » ; cherchez `src/models/user.py` dans votre copie avant de conclure que la classe existe. La présence de `validate_email` dans les utilitaires ne prouve pas non plus qu'une adresse est validée à la création d'un utilisateur. Si une classe complète est proposée, repérez les choix inventés et discutez-les avant toute réparation.
+
+Pour chaque fonction, faites citer un comportement couvert par les tests et un cas sur lequel ils ne concluent pas.
+
+Dans votre copie, une consigne de passation peut demander de présenter séparément les résultats des tests et ceux du démarrage, avec commande, dossier et résultat observé. Si un essai n'a pas été effectué, indiquez-le ; demandez un accord avant de créer le module manquant. Le gabarit peut montrer une arborescence différente : ne recopiez pas un dossier de modèles sans vérifier sa présence dans votre copie. Ouvrez ensuite une nouvelle conversation et demandez une note fondée sur les fichiers, sans exécuter de commande ni modifier le projet ; vérifiez si les consignes distinguent résultats observés et attendus. Si une consigne reste ambiguë, rectifiez le `CLAUDE.md` de la copie puis vérifiez à nouveau la passation.
+
+Pour prolonger l'enquête, relevez dans les tests le cas d'une année de naissance future pour `calculate_age` : que prouve-t-il sans créer d'utilisateur ? Puis formulez une nouvelle règle pour `validate_email` : refuser `a@b.` mais continuer à accepter `a@b.c`. Le contrôle actuel cherche un point dans le domaine ; pour cet exercice, exigez au moins un caractère après le dernier point. Avant de modifier quoi que ce soit, demandez un contre-exemple et un témoin ; comparez les tests proposés avec les comportements actuels.
+
+En binôme, confiez le même problème à deux groupes. Donnez au premier le code et la règle ; demandez en plus au second de proposer un exemple qui doit changer et un autre qui doit rester accepté avant toute modification. Comparez les tests, puis inversez les rôles pour discuter de l'effet des consignes.
+
+Avant correction, prédisez puis vérifiez les deux premiers cas depuis la racine de la copie :
+
+```bash
+python -c "from src.utils import validate_email; print(validate_email('a@b'), validate_email('a@b.'))"
+```
+
+La copie fournie affiche `False True`. Vérifiez aussi que `a@b.c` est accepté. Les tests proposés détecteraient-ils une correction trop large qui refuserait les deux adresses contenant un point ? Discutez aussi de ce que la comparaison permet, ou non, d'attribuer aux consignes.
+
 ### Étape 3 : Générer CLAUDE.md (10 min)
 
 #### Génération automatique
@@ -112,6 +156,8 @@ Ouvrez le fichier `CLAUDE.md` généré et observez :
 - La structure du fichier
 - Les informations détectées automatiquement
 - Les sections proposées
+
+Sur votre copie, comparez cette proposition au [gabarit fourni](ressources/template-claude-md.md) et aux résultats réellement observés. Corrigez toute affirmation présentant l'affichage des fiches comme opérationnel tant que le module manquant n'a pas été fourni et le démarrage vérifié.
 
 ### Étape 4 : Personnaliser CLAUDE.md (15 min)
 
@@ -243,6 +289,9 @@ Fichier `CLAUDE.md` dans votre workspace.
 - [Projet exemple](ressources/projet-exemple/)
 - [Template CLAUDE.md](ressources/template-claude-md.md)
 - [Documentation officielle](https://docs.anthropic.com/en/docs/claude-code/memory)
+- [Mémoire et instructions de projet en français](https://code.claude.com/docs/fr/memory)
+- [Guide de séance](docs/guide-agent.md) pour répartir la lecture et choisir les fichiers à inclure dans la conversation.
+- [Exploration avec un agent](../../02-orchestration-taches/demo-1-agent-explore/README.md) pour prolonger l'enquête sur les imports.
 
 ---
 

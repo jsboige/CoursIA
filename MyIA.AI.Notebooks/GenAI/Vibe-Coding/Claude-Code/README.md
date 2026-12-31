@@ -2,6 +2,8 @@
 
 Bienvenue dans les ateliers pratiques pour **Claude Code**, l'assistant de codage agentique développé par Anthropic.
 
+[↑ Vibe Coding](../README.md) · [Ouvrir les carnets](notebooks/README.md) · [Ateliers Roo Code](../Roo-Code/README.md) · [Suivre une requête avec Claudish](../Claudish/README.md)
+
 ## Objectifs de la formation
 
 Cette formation vous permettra de :
@@ -19,6 +21,12 @@ Cette formation vous permettra de :
 - Un compte **OpenRouter** avec une clé API
 - Connaissances de base en programmation
 
+Pour les ateliers locaux, prévoyez également Git et un environnement Python isolé.
+
+OpenRouter est la configuration proposée pour ce parcours, mais d'autres accès à un modèle sont possibles selon votre installation. Les sorties enregistrées des carnets et les essais Python locaux se consultent sans solliciter un modèle.
+
+Après installation, `claude --help` présente les options disponibles ; dans une session interactive, consultez `/help` et `/status`. Vérifiez la destination et le coût des appels avant de solliciter un modèle, et gardez les clés hors du projet et des sorties partagées.
+
 ## Structure des ateliers
 
 | N° | Atelier | Durée | Niveau | Description |
@@ -30,6 +38,44 @@ Cette formation vous permettra de :
 | 05 | [Automatisation Avancée](05-automatisation-avancee/) | 3-4h | Avancé | Skills, Subagents, MCP, Hooks |
 
 **Durée totale estimée : 13-16 heures**
+
+## Enquêter avant de modifier
+
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Les ateliers peuvent être répartis sur plusieurs séances en binôme : prise en main et enquête, revue, construction, puis automatisation ; les carnets se lisent en parallèle.
+
+Pour découvrir les sessions, commencez par l'[atelier de découverte](01-decouverte/README.md) ; sans accès à un modèle, suivez plutôt les sorties enregistrées des [carnets](notebooks/README.md). Pour une séance de développement, commencez par les cas du formulaire ci-dessous avant de construire BookTracker. Pour étudier la délégation, confiez la même question à deux lecteurs et gardez le résultat de référence jusqu'à leurs réponses.
+
+Avant de tester, ouvrez le [README du projet exemple](01-decouverte/demo-2-references-contexte/ressources/projet-exemple/README.md) et dessinez séparément les imports à partir de `tests/test_utils.py` et de `src/main.py`. Si vous sollicitez Explore, demandez-lui de citer ses sources pour chaque flèche.
+
+Dans les [utilitaires du projet exemple](01-decouverte/demo-2-references-contexte/ressources/projet-exemple/src/utils.py), essayez `validate_email("a@b.")`. Si la règle choisie interdit un domaine terminé par un point, ce cas fournit un test de refus ; `a@b.c` sert de témoin à conserver. Essayez aussi `a@b@c.d` pour exercer le cas où le découpage produit trop de morceaux. Une couverture élevée n'établit pas à elle seule que la règle est respectée. Comparez aussi les imports du test et du programme principal : leur réussite peut ne pas avoir la même portée. Pour chaque flèche du graphe obtenu, demandez quel fichier et quelle ligne la justifient ; représentez séparément le module `models.user` attendu mais absent.
+
+Quand les tests passent et que la couverture atteint 100 %, qui choisit le prochain exemple susceptible de contredire la solution ? Gardez cette question pour la revue, même si l'assistant propose lui-même des cas.
+
+Dans une copie, ajoutez d'abord le test de refus de `a@b@c.d` : il peut couvrir la dernière instruction non exercée de `src.utils`. Ajoutez ensuite le test exigeant le refus de `a@b.` sans modifier la fonction : l'échec peut coexister avec 100 % de couverture des instructions du module. Le [détail de l'expérience](04-creation-code/demo-2-tests-automatises/README.md) distingue les deux suites et leur périmètre.
+
+Dans le [gestionnaire de tâches](03-assistant-developpeur/demo-2-debug-refactor/ressources/projet-buggy/app.py), essayez une sauvegarde interrompue **dans une copie placée dans un dossier vide** : que deviendrait un fichier de travail préexistant ? Comparez ensuite `git diff`, `git diff --cached` et `git show -1` pour distinguer modifications en cours, sélectionnées et enregistrées.
+
+La sauvegarde ouvre `tasks.json` en écriture avant que la sérialisation d'une date échoue. Inspectez le fichier produit dans votre dossier d'essai et définissez la garantie attendue pour protéger une sauvegarde précédente.
+
+Pour le projet [BookTracker à construire](04-creation-code/README.md), décidez où la bibliothèque est enregistrée. Après avoir ajouté un livre et fermé le terminal, prévoyez le résultat d'une consultation depuis le même dossier puis depuis un autre si chaque dossier possède sa propre base SQLite. Faites suivre votre notice par un autre groupe et notez où ses lecteurs ont besoin d'aide.
+
+Pour confronter deux lectures d'un calcul, comparez les données `0, 1, 2` et les mêmes valeurs augmentées d'un milliard : leur écart-type de population reste proche de 0,8165. Dans [Vibe-04](notebooks/Vibe-04-Claude-CLI-Agents-Python.ipynb), examinez l'effet des arrondis et la méthode de Welford ; identifiez aussi la fonction effectivement couverte par les tests avant d'en tirer une conclusion sur la dispersion.
+
+Dans la sortie conservée du carnet, la formule qui soustrait deux grands nombres arrondis donne `0.0000` pour la série décalée, tandis que Welford retrouve `0.8165` en un passage. Les tests de `normalize_data` ne suffisent pas à établir ce résultat pour le calcul de dispersion.
+
+Pour vérifier qu'une partie de cette enquête a réellement été déléguée, recherchez dans l'activité de la session l'appel au sous-agent et la mission transmise : un assistant qui joue plusieurs rôles ne démontre pas à lui seul cette délégation.
+
+Pour travailler sur les carnets, ouvrez Jupyter dans `notebooks/` avec un noyau Python ayant accès à `helpers/` et `examples/`. Pour une lecture sans appel externe, consultez les sorties déjà enregistrées sans réexécuter les cellules. Le réglage de simulation dépend du carnet : dans un noyau neuf, le module partagé démarre avec `SIMULATION_MODE = False`. Les configurations des carnets 01 et 02 transmettent leur variable au module ; celle du carnet 03 importe les fonctions sans effectuer ce réglage. Vérifiez la configuration effective avant toute exécution et ne déduisez pas qu'un mode de la CLI empêche à lui seul les appels réseau.
+
+Dans [Vibe-01](notebooks/Vibe-01-Claude-CLI-Bases-Python.ipynb), distinguez le décodage de l'enveloppe JSON de celui du document contenu dans la réponse. Dans [Vibe-03](notebooks/Vibe-03-Claude-CLI-References-Python.ipynb), recherchez les éventuelles troncatures avant de juger la réponse : il faut savoir quelles parties du projet ont effectivement été transmises.
+
+Si la réponse décrit la configuration propre de l'assistant plutôt que le projet demandé, examinez le contexte hérité. La [procédure des carnets](notebooks/README.md#réponses-qui-décrivent-votre-propre-configuration-claude-code) propose un terminal extérieur à la session, puis la réintroduction progressive des consignes utiles. Le mode sûr peut aussi écarter celles que l'exercice cherche à étudier.
+
+Dans le [catalogue fictif](05-automatisation-avancee/demo-3-mcp-hooks/README.md), distinct de la base BookTracker, l'outil donne le nombre de pages d'un livre. « Titre inconnu » peut accompagner l'avis « Catalogue consulté » : l'outil a répondu sans trouver le livre. Dans [Vibe-05](notebooks/Vibe-05-Claude-CLI-Automatisation-Python.ipynb), un contrôle de présence d'un fichier de tests peut lui aussi réussir pour un fichier vide. Distinguez la propriété observée de celle que vous souhaitez réellement vérifier.
+
+Pour confronter deux démarches, confiez le programme et la règle de validation à un groupe, puis la règle seule à un autre groupe chargé d'écrire des tests avant de voir la solution. Gardez quelques adresses à part et comparez, à temps de travail comparable, les erreurs détectées et les comportements valides refusés. Inversez ensuite les rôles : l'expérience acquise peut elle aussi influencer la comparaison.
+
+Pour comparer une revue spécialisée à une demande unique, gardez aussi la même version du projet, le même modèle et un budget comparable. Préparez des exemples comportant des défauts connus et d'autres corrects ; comptez séparément les défauts retrouvés, les alertes injustifiées et les modifications qui font échouer un test auparavant réussi.
 
 ## Installation rapide
 
@@ -48,6 +94,8 @@ claude --version
 
 Alternative npm (uniquement si votre poste interdit les binaires hors gestionnaire de paquets) : `npm install -g @anthropic-ai/claude-code` — détails dans le [guide d'installation](docs/INSTALLATION-CLAUDE-CODE.md).
 
+Sur Colab, la [matrice de préparation](docs/COLAB-PREFLIGHT-MATRICE.md) distingue installation, accès au service et essai sur serveur simulé.
+
 **Depuis Google Colab**, c'est la voie npm qui est mesurée : `npm install -g @anthropic-ai/claude-code` (11,5 s, code retour 0), binaire dans `/tools/node/bin` — déjà dans le `PATH` du runtime, et il survit au redémarrage de session. Un jeton absent y est signalé en moins de trois secondes ; un jeton refusé, lui, reste muet, donc bornez chaque appel. Recette complète et trace datée : [OpenRouter + Colab](docs/OPENROUTER_SETUP.md#étape-5-bis--depuis-google-colab-le-cas-qui-echouait-en-tp).
 
 ### 2. Configurer OpenRouter
@@ -65,6 +113,10 @@ claude /status
 ```
 
 ## Préparation de l'environnement
+
+Avant toute préparation, sauvegardez séparément les travaux existants : le script PowerShell supprime **tout** le répertoire du participant si vous acceptez son remplacement, même lorsque `-Workshop` ne sélectionne qu'un atelier. L'option `-Force` supprime sans confirmation.
+
+Pour consulter les espaces présents sans lancer leur nettoyage, l'option `-List` du script PowerShell [clean-workspaces.ps1](Scripts/clean-workspaces.ps1) affiche leur liste avant de terminer.
 
 Chaque participant dispose d'un espace de travail isolé. Pour préparer votre environnement :
 
@@ -183,6 +235,8 @@ Une série de **notebooks Jupyter** pour apprendre et expérimenter avec `claude
 ## Comparaison avec Roo Code
 
 Si vous avez déjà utilisé les [Ateliers Roo Code](../Roo-Code/), voici les principales différences :
+
+Le [comparatif détaillé](../docs/COMPARAISON-CLAUDE-ROO.md) permet d'examiner fournisseur, mémoire, serveurs MCP et permissions ; vérifiez les possibilités pour les versions que vous utilisez.
 
 | Aspect | Claude Code | Roo Code |
 |--------|-------------|----------|

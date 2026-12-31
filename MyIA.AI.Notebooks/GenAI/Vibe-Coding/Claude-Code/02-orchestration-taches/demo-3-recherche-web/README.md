@@ -1,5 +1,13 @@
 # Demo 3 - Recherche Web
 
+[← Mode Plan](../demo-2-agent-plan/README.md) · [Orchestration des tâches](../README.md) · [Assistant développeur →](../../03-assistant-developpeur/README.md)
+
+Un conseil recommande `python -m pytest` pour résoudre un import. Distinguez un module présent mais introuvable d'un fichier réellement absent avant d'appliquer ce conseil.
+
+Pour découvrir les outils, commencez par une recherche et l'ouverture d'une page. Pour approfondir un problème concret, confrontez ensuite le conseil sur pytest à l'essai local. Pour préparer une veille collective, privilégiez le rapport sourcé et ses limites.
+
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
+
 ## Objectif
 
 Utiliser les outils WebSearch et WebFetch pour intégrer des informations externes dans votre workflow de développement.
@@ -63,6 +71,22 @@ Depuis la documentation FastAPI, montre-moi 3 exemples d'utilisation de Depends
 pour l'injection de dépendances
 ```
 
+Pour chaque exemple, expliquez où la fonction de dépendance est déclarée et ce que reçoit la route. Distinguez l'exemple effectivement lu de votre adaptation ; relevez les versions de Python et de FastAPI si les annotations diffèrent. Par exemple, imaginez plusieurs routes qui acceptent les mêmes paramètres de pagination et cherchez comment partager leur traitement.
+
+#### Confronter un conseil à un essai local
+
+Dans le [projet d'exemple](../../01-decouverte/demo-2-references-contexte/ressources/projet-exemple/README.md), comparez les imports de `tests/test_utils.py` à ceux de `src/main.py`. Cherchez dans la documentation de pytest ce que change l'invocation `python -m pytest` pour le chemin de recherche des modules, puis confrontez l'explication aux deux fichiers : trouver `src.utils` pour les tests ne crée pas le module `models.user` demandé par le programme principal.
+
+Consultez la [page officielle de pytest sur son invocation](https://docs.pytest.org/en/stable/how-to/usage.html) et retrouvez le passage sur `sys.path` : `python -m pytest` ajoute le répertoire courant au chemin de recherche, mais ne crée pas un module absent. Demandez le titre de la section et la version concernée ; l'adresse `stable` peut changer, donc notez aussi le jour de consultation.
+
+Depuis la racine d'une copie du projet, avec pytest installé, comparez `python -m pytest -q tests/` et `python src/main.py`. Dans l'environnement isolé utilisé pour l'atelier, les tests des utilitaires passent alors que le lancement échoue sur le module `models` absent. Notez vos propres résultats avant de conclure.
+
+Vérifiez les appels d'outils visibles et consultez les pages citées : une réponse ne prouve pas qu'une page a été lue. Si les outils web sont indisponibles, utilisez le navigateur et distinguez les passages lus des pages inaccessibles. Avant toute recherche externe, remplacez chemins personnels, identifiants, clés et extraits privés par un exemple fictif.
+
+Pour la recherche assistée, ouvrez [Claude Code configuré](../../docs/INSTALLATION-CLAUDE-CODE.md) dans un dossier de démonstration. La disponibilité des outils web dépend de la configuration, des permissions et de l'accès au réseau.
+
+Pour comparer des performances, fixez d'abord la base, la requête, le volume de données et le nombre de connexions ; relevez versions et conditions inconnues. Recherchez aussi le pilote et le nombre de requêtes utilisés, puis indiquez les écarts avec votre propre cas. Le débit et le temps de réponse au 95e percentile répondent à des questions différentes : sans conditions comparables, décrivez plutôt une expérience à mener. Une fonctionnalité requise et vérifiable peut également guider le choix.
+
 ### Étape 3 : Comparaison technologique (10 min)
 
 #### Demander une comparaison
@@ -125,6 +149,8 @@ Réalisez une veille technologique sur un sujet de votre choix et produisez un r
    incluant : état de l'art, recommandations, et ressources.
    ```
 
+Pour rendre cette veille vérifiable, choisissez une question précise : comment préparer des données partagées sans qu'un test modifie l'état initial d'un autre ? Comparez les [fixtures pytest](https://docs.pytest.org/en/stable/how-to/fixtures.html) et la préparation des tests avec [unittest](https://docs.python.org/3/library/unittest.html). Recherchez un exemple reproductible de partage accidentel d'état, puis distinguez les passages lus directement des essais réalisés localement. Indiquez les versions, les incertitudes et la condition qui ferait changer votre recommandation.
+
 ### Livrable
 
 Fichier `veille-techno.md` avec :
@@ -132,6 +158,10 @@ Fichier `veille-techno.md` avec :
 - Sources utilisées
 - Recommandations
 - Liens utiles
+
+Pour chaque affirmation importante, rattachez le passage source à l'essai effectué et à son résultat ; signalez les désaccords et les points non vérifiés. Indiquez aussi le besoin concret et les contraintes qui motivent la recommandation. Pour chaque source, conservez le lien direct, la date de consultation et, lorsqu'elles sont connues, la version ou la date de publication. Lisez les instructions des pages avant de reprendre une commande ; le rapport doit permettre à une autre personne de vérifier la recommandation.
+
+Les [tâches de l'atelier](../taches-demo.md) proposent d'autres sujets et le [guide de séance](docs/guide-agent.md) fournit une trame de présentation à adapter aux sources réellement consultées.
 
 ## Bonnes pratiques
 

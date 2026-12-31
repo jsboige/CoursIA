@@ -1,5 +1,7 @@
 # Demo 2 - Skills et Subagents
 
+[← Commandes personnalisées](../demo-1-slash-commands/README.md) · [Automatisation avancée](../README.md) · [MCP et hooks →](../demo-3-mcp-hooks/README.md)
+
 ## Objectif
 
 Créer des Skills réutilisables et comprendre l'orchestration de Subagents pour des tâches complexes.
@@ -7,6 +9,10 @@ Créer des Skills réutilisables et comprendre l'orchestration de Subagents pour
 ## Durée estimée
 
 **60 minutes**
+
+Pour explorer le phénomène, exécutez le calcul Python et confrontez-le au carnet. Pour construire une compétence, essayez la même consigne sur deux fichiers différents ; pour organiser une revue, précisez ce que reçoit chaque lecteur et cherchez une observation qui pourrait contredire sa conclusion.
+
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
 ## Concepts
 
@@ -56,6 +62,72 @@ Les Subagents sont des instances de Claude spécialisées :
 - Pas de nesting (agents dans agents)
 
 ## Étapes
+
+#### Exercice de revue numérique
+
+Pour une revue concrète, comparez l'écart-type de population de `[0, 1, 2]` à celui de `[1000000000, 1000000001, 1000000002]` : il doit valoir environ `0,8165` dans les deux cas. Une formule qui soustrait le carré de la moyenne à la moyenne des carrés peut perdre la dispersion par arrondi sur la seconde série. Le [carnet Vibe-04](../../notebooks/Vibe-04-Claude-CLI-Agents-Python.ipynb) permet de confronter cette prédiction à plusieurs calculs.
+
+Dans une copie de travail, créez une compétence `.claude/skills/revue-calcul/SKILL.md` qui demande de citer le calcul, de proposer une série et sa translation, de prédire le résultat puis de distinguer prédiction et observation. Testez aussi la compétence sur un fichier qui ne calcule aucune dispersion : elle doit savoir signaler que son sujet ne s'applique pas.
+
+Python 3 suffit pour exécuter le calcul ; pour essayer la compétence, préparez [Claude Code](../../docs/INSTALLATION-CLAUDE-CODE.md) dans le projet d'essai.
+
+Par exemple, dans le fichier de cette compétence, adaptez les consignes suivantes à votre environnement :
+
+```markdown
+---
+name: revue-calcul
+description: Relire le calcul de dispersion d'une série numérique en Python.
+disable-model-invocation: true
+---
+
+Lis le fichier demandé sans le modifier.
+Identifie la quantité à préserver et cite la ligne qui la met en jeu.
+Propose deux séries non vides qui ne diffèrent que par une translation.
+Précise le résultat attendu à la main avant de proposer un test.
+Sépare les résultats observés des prédictions.
+Si le fichier ne calcule aucune dispersion, signale-le et arrête la revue.
+```
+
+À la racine du projet, vérifiez que la compétence figure au menu, puis invoquez `/revue-calcul mesures.py` avec des permissions limitées à la lecture. Cherchez une prédiction chiffrée et une référence à la soustraction. Essayez ensuite `/revue-calcul bonjour.py` sur un fichier qui ne contient que `print("Bonjour")` ; comparez les réponses. L'option de frontmatter réserve ici son invocation à l'utilisateur. Consultez `claude --version` et l'aide de votre installation avant cet essai. Le [guide des carnets](../../notebooks/README.md#réponses-qui-décrivent-votre-propre-configuration-claude-code) décrit un mode sûr qui désactive les personnalisations, dont les skills : vérifiez la configuration active si la compétence n'apparaît pas, sans désactiver les protections nécessaires à votre environnement.
+
+Pour reproduire le phénomène sans appel à un modèle, exécutez cet exemple sur des séries non vides :
+
+```python
+from math import sqrt
+
+
+def dispersion(valeurs):
+    total = carres = 0.0
+    for x in valeurs:
+        total += x
+        carres += x * x
+    n = len(valeurs)
+    moyenne = total / n
+    return sqrt(max(0.0, carres / n - moyenne * moyenne))
+
+
+for debut in (0.0, 1e9):
+    serie = [debut, debut + 1, debut + 2]
+    print(f"{dispersion(serie):.4f}")
+```
+
+La seconde valeur peut être nulle alors que la dispersion attendue reste identique : les écarts à la moyenne valent dans les deux cas −1, 0 et 1, donc la moyenne de leurs carrés est 2/3 et l'écart-type de population est environ 0,8165. Dans la formule ci-dessus, la soustraction porte sur deux grands nombres déjà arrondis ; le `max` évite une racine négative, mais ne restitue pas l'information perdue.
+
+Pour la série décalée, les termes soustraits sont proches de 10¹⁸ alors que la variance cherchée est de l'ordre de l'unité. À cette échelle, les flottants usuels ne représentent pas chaque entier ; les arrondis peuvent effacer la différence avant le calcul de la racine. Dans les sorties conservées de Vibe-04, le calcul centré en deux passages et la méthode de Welford donnent tous deux `0.8165` pour la série décalée, alors que la formule ci-dessus y donne zéro.
+
+Dans le projet statistique du carnet, `calculate_statistics` arrondit l'écart-type à deux décimales pour le rapport : distinguez cette valeur présentée des quatre décimales des sorties de comparaison ci-dessus.
+
+Comparez la formule en un passage à un calcul centré en deux passages et à l'algorithme de Welford ; le second passage suppose que les données puissent être relues. Si la compétence doit être invoquée uniquement à votre initiative, vérifiez dans la documentation de votre version l'option de frontmatter `disable-model-invocation: true`. Dans Vibe-04, distinguez les tests de `normalize_data` d'un test de la formule de dispersion : leur réussite ne démontre pas à elle seule la stabilité numérique de cette dernière. La sortie enregistrée de la relance indépendante indique 19 tests réussis et un code de retour nul ; le carnet peut aussi reconstruire le fichier de tests depuis une réponse textuelle s'il est absent. La sortie de pytest seule ne prouve donc pas qui a écrit le fichier.
+
+Un sous-agent dispose de son propre contexte : il peut ne pas avoir accès à la conversation précédente ni au contenu de la compétence invoquée. Confiez-lui une lecture indépendante en lui transmettant le fichier, les données et le but, sans lui imposer le diagnostic. Cherchez dans les traces un appel effectif et le résultat retourné ; une réponse de la session principale ne prouve pas qu'une délégation a eu lieu. Le mode Plan et un sous-agent Plan sont deux mécanismes distincts.
+
+Par exemple, demandez à Explore de lire `mesures.py` sans le modifier, de calculer l'écart-type attendu pour les deux séries, puis de citer les lignes pertinentes et de proposer une vérification indépendante. Confiez à un lecteur la comparaison des coûts et à un autre la conception d'un test de non-régression. Pour chaque changement proposé, consignez le bénéfice attendu, la propriété à préserver et l'essai qui départagerait les solutions. Un flux impossible à rejouer peut rendre un calcul en deux passages inapplicable malgré son exactitude.
+
+Dans la synthèse, comparez aussi la lisibilité des solutions avec leur coût et leur exactitude : ces critères peuvent conduire à des choix différents selon le contexte.
+
+Pour une compétence de conception d'API FastAPI, remontez d'une route au service appelé et vérifiez que les imports des modèles existent dans le projet. Consultez la [référence des skills](https://code.claude.com/docs/en/skills) et limitez les permissions à la lecture pour l'essai de revue.
+
+Dans Vibe-04, une cellule construit une demande à partir du rôle `security_reviewer` pour simuler cet agent ; ne confondez pas cette formulation avec une preuve de délégation effective. Plus loin, le bloc d'exécution parallèle est commenté et la sortie enregistrée indique qu'il est désactivé.
 
 ### Étape 1 : Créer un Skill simple (15 min)
 
@@ -453,6 +525,10 @@ tags: [tag1, tag2]
 ### Livrable
 
 Skill fonctionnel et testé.
+
+Joignez aux instructions un exemple pertinent, un contre-exemple et vos observations. Pour le skill de conception d'API, vérifiez les chemins des modèles et exemples référencés depuis `SKILL.md` ; si plusieurs routes utilisent la pagination, décidez où placer leur règle commune. Pour une revue plus large, retenez les questions de qualité, de protection des données, de performance et de tests qui concernent effectivement le projet.
+
+Les [tâches 2, 3 et 6 de l'atelier](../taches-demo.md) permettent de comparer plusieurs rôles ; la [référence des sous-agents](https://code.claude.com/docs/en/sub-agents) aide à vérifier les outils et le contexte accessibles dans votre version. La démonstration MCP et hooks suivante invite à suivre séparément l'appel d'un outil et l'action déclenchée à son retour.
 
 ## Points clés à retenir
 

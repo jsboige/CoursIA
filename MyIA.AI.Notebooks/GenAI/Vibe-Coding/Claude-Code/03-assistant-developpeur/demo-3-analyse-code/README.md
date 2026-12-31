@@ -1,5 +1,7 @@
 # Demo 3 - Analyse de Code
 
+[← Débogage et refactorisation](../demo-2-debug-refactor/README.md) · [Assistant développeur](../README.md) · [Création de code →](../../04-creation-code/README.md)
+
 ## Objectif
 
 Apprendre à utiliser Claude Code pour évaluer la qualité du code, analyser les dépendances et identifier les axes d'amélioration.
@@ -7,6 +9,8 @@ Apprendre à utiliser Claude Code pour évaluer la qualité du code, analyser le
 ## Durée estimée
 
 **40 minutes**
+
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
 ## Concepts
 
@@ -49,6 +53,61 @@ Analyse la complexité de @src/ :
 | 11-20 | Modérée, attention requise |
 | 21-50 | Élevée, refactoring conseillé |
 | > 50 | Très élevée, refactoring urgent |
+
+#### Relier la mesure à un risque observable
+
+Pour lire le programme, commencez par ses responsabilités ; pour vérifier les chiffres d'un rapport, reproduisez le relevé ci-dessous sur une copie. En revue collective, confrontez ensuite deux ordres de priorité et les conséquences qui les justifient.
+
+Python 3 suffit pour cette mesure avec `ast`. Pour une lecture assistée, ouvrez [Claude Code](../../docs/INSTALLATION-CLAUDE-CODE.md) dans le dossier de la copie ; gardez les essais susceptibles d'écrire `tasks.json` à l'écart de toute sauvegarde utile.
+
+Examinez le [gestionnaire de tâches fourni](../demo-2-debug-refactor/ressources/projet-buggy/app.py) sans l'exécuter : `Task` porte les champs et `TaskManager` gère notamment la collection et la sauvegarde. Un relevé avec le module standard `ast` peut compter les méthodes définies directement dans chaque classe, mais il faut préciser cette convention ; ce nombre ne mesure pas à lui seul la qualité du programme.
+
+Repérez aussi comment `main` crée deux tâches et demande leur sauvegarde. Le gestionnaire attribue les identifiants, filtre, recherche et calcule des statistiques : ces responsabilités ont-elles les mêmes raisons de changer ? Deux tâches peuvent par ailleurs partager une liste d'étiquettes sans appel direct entre elles.
+
+Avec cette convention, en incluant les constructeurs et sans compter les méthodes héritées, on relève quatre méthodes dans `Task` et onze dans `TaskManager`. Reproduisez le comptage sur la version étudiée avant de comparer ces nombres à un seuil. Depuis le dossier contenant `app.py`, ce relevé lit le fichier sans exécuter son programme principal :
+
+```python
+import ast
+from pathlib import Path
+
+arbre = ast.parse(Path("app.py").read_text(encoding="utf-8"))
+for classe in (noeud for noeud in arbre.body if isinstance(noeud, ast.ClassDef)):
+    methodes = [noeud for noeud in classe.body if isinstance(noeud, (ast.FunctionDef, ast.AsyncFunctionDef))]
+    print(classe.name, len(methodes))
+```
+
+Complétez ce relevé en affichant également les noms des méthodes de chaque classe ; vérifiez ainsi quelles responsabilités se cachent derrière les deux nombres.
+
+Pour `search_tasks`, relevez la boucle, le test et le `or` avant de comparer les scores d'outils différents. La recherche distingue les majuscules des minuscules : décidez de la règle souhaitée et testez deux graphies. Classez également les méthodes par responsabilité : lesquelles devraient changer si le format JSON était remplacé ?
+
+Comparez ensuite le graphe des imports au trajet des données : `json` et `datetime` viennent de la bibliothèque standard, tandis que `Task.to_dict` transmet des dates à `TaskManager.save_to_file`, qui les envoie à `json.dump`. Une méthode courte peut présenter un risque important : l'écriture du fichier commence avant que la sérialisation des dates échoue. Pour tester ce scénario, utilisez une copie dans un dossier vide ; ne manipulez pas une sauvegarde utile.
+
+Le schéma suivant représente l'écriture **tentée**, pas la preuve d'un fichier valide :
+
+```mermaid
+flowchart LR
+    A["main"] --> B["TaskManager.save_to_file"]
+    B --> C["Task.to_dict"]
+    C -->|dates et autres champs| D["Dictionnaires"]
+    D --> E["json.dump"]
+    E --> F["tasks.json"]
+```
+
+Relisez le fichier produit pour déterminer si la sauvegarde a abouti. Si vous avez corrigé le projet pendant la séance précédente, comparez votre copie à l'original avant de reprendre ce diagnostic.
+
+Un seuil de complexité aide à choisir une zone à relire, sans prouver qu'elle doit être refactorisée en priorité. Le comptage des expressions booléennes dépend de l'outil : indiquez sa version et ses options. Un graphe d'imports statique peut manquer un chargement dynamique ou une dépendance au format des données ; une ligne exécutée ne prouve pas que sa valeur a été vérifiée.
+
+Pour étudier le couplage, confrontez aussi les appels et les objets partagés au graphe des imports. Pour la couverture, indiquez la suite exécutée, son périmètre et si la mesure porte sur les lignes ou les branches. La [référence de `ast`](https://docs.python.org/3/library/ast.html) décrit les nœuds utilisés par le relevé.
+
+Pour chaque constat, citez la méthode et la ligne de code, distinguez l'effet observé du risque supposé et proposez une vérification reproductible susceptible de contredire votre hypothèse. Pour chaque chiffre, donnez la méthode de calcul ou indiquez que la mesure est indisponible. Dans le rapport, associez chaque constat à sa conséquence et à un essai ; si vous attribuez une note globale, par exemple de A à F, publiez le barème et expliquez le traitement des données manquantes.
+
+Examinez aussi les contrats documentés de suppression, de chargement et de recherche : une méthode commentée peut laisser indéterminé le sort des données en cas d'erreur. Avant toute extraction, identifiez la difficulté précise à résoudre, par exemple une répétition, un nom ambigu ou un groupe de paramètres récurrent.
+
+Pour le `quality-report.md` de la [tâche 7](../taches-demo.md), commencez par une décision justifiée, indiquez la version du fichier analysé, les mesures reproductibles, le graphe et les limites des mesures. Comparez notamment le risque de sauvegarde interrompue au filtrage de deux tâches partageant une étiquette. Après correction, provoquez une erreur de conversion sur une copie et vérifiez que la sauvegarde précédente reste lisible ; ajoutez une étiquette à une seule tâche et contrôlez les deux résultats du filtrage. Prévoyez d'abord deux semaines pour protéger les comportements par des tests, puis une période de réorganisation dont l'intérêt est mesurable. Votre priorité changerait-elle si les tâches étaient jetables et les filtres utilisés en permanence ?
+
+Pour commencer le rapport, essayez de formuler la décision et sa justification en deux phrases ; le reste du document permettra au lecteur de contrôler les preuves.
+
+Pour comparer appels et imports sur un second terrain, examinez le [programme de statistiques](../../notebooks/examples/sample_project/main.py). Le [carnet Vibe-05](../../notebooks/Vibe-05-Claude-CLI-Automatisation-Python.ipynb) illustre séparément une proposition de message de commit et un contrôle automatisé de contenu.
 
 ### Étape 2 : Analyse des dépendances (10 min)
 
@@ -148,6 +207,8 @@ Réalisez un audit de qualité complet sur un projet.
    Crée un plan d'action avec des sprints de 2 semaines pour
    améliorer la qualité du code.
    ```
+
+Pour le premier sprint, choisissez les comportements à protéger et les tests associés ; pour le second, proposez une réorganisation dont l'intérêt pourra être mesuré.
 
 ### Livrable
 

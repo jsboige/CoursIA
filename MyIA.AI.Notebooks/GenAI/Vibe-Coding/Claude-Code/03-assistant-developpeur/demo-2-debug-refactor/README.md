@@ -1,5 +1,7 @@
 # Demo 2 - Debug et Refactoring
 
+[← Commits et revue](../demo-1-commit-review/README.md) · [Assistant développeur](../README.md) · [Analyse de code →](../demo-3-analyse-code/README.md)
+
 ## Objectif
 
 Apprendre à utiliser Claude Code pour identifier, corriger des bugs et améliorer du code existant de manière sécurisée.
@@ -7,6 +9,10 @@ Apprendre à utiliser Claude Code pour identifier, corriger des bugs et amélior
 ## Durée estimée
 
 **50 minutes**
+
+Pour mener l'enquête, ouvrez le programme fourni à côté de l'exercice. Avant de l'exécuter, préparez une copie sans données à conserver ; pour réorganiser le code, définissez d'abord ce que la sauvegarde doit préserver, puis essayez les variantes de l'atelier.
+
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
 ## Concepts
 
@@ -80,6 +86,53 @@ Claude va :
 3. Proposer des corrections
 4. Suggérer des améliorations
 
+#### Enquête sur le projet fourni
+
+Dans une copie de [`ressources/projet-buggy/app.py`](ressources/projet-buggy/app.py), créez deux objets `Task` sans préciser leurs étiquettes. Ajoutez `urgent` au premier : comparez leurs listes avec `is`, puis vérifiez que la seconde tâche a aussi reçu l'étiquette. Écrivez un test qui exige leur indépendance avant de corriger la valeur par défaut partagée. Décidez séparément si une liste fournie par l'appelant doit être copiée.
+
+Gardez le programme d'origine comme témoin et copiez `app.py` dans un dossier vide : il utilise la bibliothèque standard de Python 3. Depuis ce dossier, `python app.py` affiche d'abord les deux listes identiques, puis les statistiques de deux tâches en attente, avant de rencontrer une erreur de sérialisation des dates. Le programme ouvre `tasks.json` en écriture dans le répertoire courant : ne lancez pas cet essai là où un fichier utile pourrait être écrasé. Pour l'étape assistée, ouvrez [Claude Code](../../docs/INSTALLATION-CLAUDE-CODE.md) dans la copie.
+
+Pour rendre le partage observable, exécutez cet extrait dans une session Python neuve, depuis le dossier contenant `app.py` :
+
+```python
+from app import Task
+
+courses = Task("Courses")
+revision = Task("Révision")
+courses.add_tag("urgent")
+print(courses.tags is revision.tags)
+print(revision.tags)
+```
+
+Dans le code fourni, `DEFAULT_TAGS` existe avant les appels au constructeur ; `add_tag` utilise `append` pour modifier cette même liste sur place. Sur le code fourni, la première ligne affiche `True` et la seconde `['urgent']`. L'identité des listes révèle le partage ; leur simple égalité ne suffirait pas à le démontrer. Dans un fichier `test_app.py` de la copie, traduisez le comportement attendu :
+
+```python
+import unittest
+from app import Task
+
+
+class TestEtiquettes(unittest.TestCase):
+    def test_deux_taches_independantes(self):
+        premiere = Task("Courses")
+        seconde = Task("Révision")
+        premiere.add_tag("urgent")
+        self.assertEqual(seconde.tags, [])
+```
+
+Lancez `python -m unittest -v test_app` : sur le code fourni, ce test échoue. Une correction possible consiste à utiliser `None` comme valeur par défaut et à créer une liste dans le constructeur. Après correction, testez également le cas où l'appelant transmet une liste puis la modifie : la tâche doit-elle conserver cette référence ou copier la liste ?
+
+La sauvegarde est un autre défaut : le fichier est ouvert en écriture avant que `json.dump` ne rencontre les dates `datetime`. Un fichier peut donc exister tout en restant illisible ; une représentation possible est une chaîne ISO 8601, à condition de définir aussi sa conversion à la lecture et le traitement d'une date d'achèvement absente. Travaillez dans un dossier vide, sans `tasks.json` utile. Choisissez une représentation des dates et vérifiez aussi le chargement : le code fourni recrée la date de création, ne restaure ni l'identifiant ni la date d'achèvement, et ne met pas à jour `next_id`. Dans un gestionnaire neuf, chargez une tâche terminée avec un identifiant et des dates connus, comparez les champs et ajoutez une tâche pour contrôler le prochain identifiant. Décidez si le chargement remplace ou fusionne les tâches et comment préserver la dernière sauvegarde valide si l'écriture échoue.
+
+Pour tester la lecture indépendamment de l'écriture défectueuse, préparez à la main un JSON valide avec une tâche terminée, un identifiant connu et deux dates distinctes. Après avoir protégé les comportements choisis par des tests, envisagez d'extraire la conversion JSON du gestionnaire : les mêmes tests doivent réussir avant et après cette réorganisation.
+
+Formalisez aussi les comportements attendus pour une statistique sans tâche, la suppression d'un identifiant absent, la lecture d'un fichier manquant et la recherche d'une étiquette avec une casse différente. Le programme actuel lève respectivement `ZeroDivisionError`, `ValueError` et `FileNotFoundError` pour les trois premiers cas ; le filtrage distingue `Urgent` de `urgent`.
+
+Précisez si une statistique sans tâche doit valoir zéro ou rester indéfinie, et distinguez un premier démarrage d'un fichier attendu mais introuvable. Pour un identifiant absent, `get_task` retourne `None` avant que `remove_task` ne lève `ValueError`. Dans `Task.to_dict`, les dates restent des objets `datetime` : l'encodeur JSON par défaut ne les convertit pas automatiquement.
+
+Décidez aussi du résultat attendu si la même suppression est demandée une seconde fois. Après chaque correction, rejouez les tests et relisez le diff avant de poursuivre.
+
+Transférez ensuite la démarche à d'autres domaines : avec trois unités à cinq euros, prévoyez la valeur du stock, puis tentez d'en retirer quatre et définissez l'état qui doit rester inchangé en cas de refus. Pour des commandes de création, modification et suppression d'une fiche, déterminez quelles données conserver pour annuler chaque opération, notamment pour reconstruire une fiche supprimée. Dans l'historique, rendez chaque correction et chaque refactorisation identifiables séparément.
+
 ### Étape 2 : Debug complexe (15 min)
 
 #### Le bug subtil
@@ -126,6 +179,8 @@ class Cache:
 Analyse le code et trouve le bug.
 Propose aussi des améliorations pour le rendre plus robuste.
 ```
+
+Pour vérifier l'hypothèse, remplissez un petit cache, videz-le, ajoutez de nouvelles clés puis provoquez une éviction. Comparez les clés encore présentes à l'ordre d'accès : une ancienne clé ne doit plus intervenir après `clear()`. Écrivez un test de cette séquence avant la correction.
 
 ### Étape 3 : Refactoring basique (10 min)
 
@@ -295,6 +350,10 @@ Utilisez le fichier dans `ressources/projet-buggy/app.py`.
 4. **Documenter**
    - Expliquer les choix architecturaux
    - Mettre à jour la documentation
+
+## Ressources pour poursuivre
+
+Le [tutoriel Python](https://docs.python.org/3/tutorial/controlflow.html) explique l'évaluation des arguments par défaut ; les références de [`json`](https://docs.python.org/3/library/json.html) et [`unittest`](https://docs.python.org/3/library/unittest.html) détaillent conversions et assertions. Les [tâches 3 à 6](../taches-demo.md) prolongent ces exercices, puis la [séance d'analyse](../demo-3-analyse-code/README.md) aide à classer les changements.
 
 ## Points clés à retenir
 

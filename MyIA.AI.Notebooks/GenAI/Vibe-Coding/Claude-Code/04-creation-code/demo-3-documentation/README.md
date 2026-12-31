@@ -1,5 +1,7 @@
 # Demo 3 - Documentation
 
+[← Tests automatisés](../demo-2-tests-automatises/README.md) · [Création de code](../README.md) · [Automatisation avancée →](../../05-automatisation-avancee/README.md)
+
 ## Objectif
 
 Apprendre à générer une documentation professionnelle et complète pour vos projets.
@@ -7,6 +9,10 @@ Apprendre à générer une documentation professionnelle et complète pour vos p
 ## Durée estimée
 
 **40 minutes**
+
+Pour essayer l'exemple, préparez la copie du projet statistique et suivez le parcours des docstrings. Pour présenter votre propre projet, faites rejouer sa première commande par une autre personne ; pour entretenir la documentation, choisissez les exemples à vérifier lorsque le code change.
+
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
 ## Concepts
 
@@ -64,9 +70,54 @@ def fonction(param1: str, param2: int = 0) -> dict:
 Ne modifie pas la logique, uniquement ajouter documentation.
 ```
 
+#### Vérifier le sens d'un exemple numérique
+
+Dans une copie du [projet de statistiques](../../notebooks/examples/sample_project/), examinez `utils.py` et sa fonction `calculate_statistics`. Pour les valeurs `[1, 3]`, l'écart-type de population vaut `1.0` ; l'écart-type d'échantillon vaudrait environ `1.41`. La docstring doit préciser la convention utilisée plutôt que simplement promettre un « écart-type ».
+
+Ce projet est distinct de celui qui valide les adresses dans l'atelier précédent. Vous pouvez effectuer ces vérifications à la main ou utiliser [Claude Code](../../docs/INSTALLATION-CLAUDE-CODE.md) pour préparer les propositions. Depuis le dossier de la copie contenant `utils.py` et `tests/`, activez un environnement virtuel et établissez une référence avant vos modifications :
+
+```bash
+python -m doctest -v utils.py
+python -m pip install pytest
+python -m pytest -q tests/
+```
+
+La première commande utilise la bibliothèque standard ; la suite initiale contient 13 tests. Consultez aussi `tests/test_utils.py` pour vérifier le comportement attendu sur une liste vide. Rejouez ces vérifications après vos changements.
+
+La moyenne est 2 et la somme des carrés des écarts est 2 : divisée par l'effectif 2, elle donne une variance de 1 ; divisée par `n - 1`, elle donne une variance de 2. Comparez les rubriques `Args`, `Returns`, `Raises` et `Example` de la docstring aux champs réellement renvoyés. Le dictionnaire contient aussi la médiane, le minimum, le maximum, l'effectif et l'écart-type.
+
+Ajoutez à la docstring de votre copie cet exemple, en conservant l'indentation des exemples existants :
+
+```pycon
+>>> calculate_statistics([1, 3])["std_dev"]
+1.0
+```
+
+Lancez ensuite `python -m doctest -v utils.py` depuis ce dossier. Le doctest existant vérifie la moyenne : sa réussite seule ne vérifie ni l'écart-type ni les autres valeurs du dictionnaire. Sa première instruction crée le dictionnaire sans affichage ; la seconde vérifie la moyenne affichée :
+
+```pycon
+>>> stats = calculate_statistics([1, 2, 3, 4, 5])
+>>> stats["mean"]
+3.0
+```
+
+Le code arrondit la moyenne et l'écart-type à deux décimales et lève `ValueError` pour une liste vide. Dans une copie, modifiez le dénominateur puis relancez le doctest avant et après l'ajout de l'exemple à deux valeurs : quelle vérification révèle le changement ?
+
+Demandez ensuite une docstring pour `normalize_data`, sans modification de logique et dans le style des fonctions voisines : incluez un exemple exécutable pour une liste vide et un autre pour une série constante, et demandez les lignes du code qui les justifient. Dans ce module, `normalize_data([7, 7, 7])` renvoie `[0.5, 0.5, 0.5]` et `normalize_data([])` renvoie `[]`. Ce choix de `0.5`, milieu de l'intervalle de sortie, est propre au module : la formule soustrait le minimum et divise par l'étendue, qui vaut zéro pour une série constante. Promettre seulement des valeurs entre 0 et 1 laisserait le comportement de la série constante indéterminé.
+
 ### Étape 2 : Générer le README (15 min)
 
 #### Template complet
+
+Adaptez ce modèle aux faits vérifiés : une commande d'installation publiée, une licence ou un badge ne doivent être annoncés qu'après vérification de leur existence et de leur portée. Pour un projet local comme BookTracker, indiquez aussi le dossier du projet et le répertoire où la base est créée.
+
+Pour le projet de statistiques, une première commande reproductible sous Bash, lancée depuis le dossier contenant `utils.py`, est :
+
+```bash
+python -c 'from utils import calculate_statistics as stats; print(stats([1, 3])["std_dev"])'
+```
+
+La sortie attendue est `1.0`. Faites rejouer cet essai depuis une copie neuve : le lecteur doit pouvoir identifier les prérequis et le dossier de départ sans supposer qu'un paquet a été publié.
 
 ```
 Génère un README.md professionnel avec cette structure :
@@ -225,6 +276,8 @@ curl -X GET "http://api.example.com/books?genre=fiction&limit=10"
 [Pour chaque endpoint du projet]
 ```
 
+Pour une API réellement implémentée, comparez une requête valide et une entrée refusée, puis confrontez le schéma OpenAPI aux réponses des tests. Dans l'API de recettes des [tâches](../taches-demo.md), choisissez une route testée et relevez méthode, chemin, paramètres, corps éventuel, statut et contenu. Inspectez le rendu dans Swagger UI : une page bien présentée peut malgré tout omettre un paramètre obligatoire. Si le projet n'expose qu'une interface en ligne de commande, documentez plutôt ses arguments, options et codes de retour.
+
 ### Étape 4 : Créer un guide utilisateur (5 min)
 
 ```
@@ -256,6 +309,8 @@ Crée un guide utilisateur pour ce projet couvrant :
    - Liens utiles
    - Support
 ```
+
+Pour une FAQ du projet de statistiques, partez de l'écart entre les deux résultats obtenus avec `[1, 3]` : donnez les valeurs, le calcul et la convention à vérifier dans l'autre outil. Réservez les instructions de contribution à `CONTRIBUTING.md` et l'historique des changements de comportement à `CHANGELOG.md` lorsque ces fichiers sont maintenus.
 
 ## Exercice pratique
 
@@ -325,6 +380,8 @@ npm install -g markdownlint-cli
 markdownlint README.md
 ```
 
+Dans une copie du projet de statistiques, cherchez aussi quelle vérification automatisée, exécutée en intégration continue, détecterait un changement du dénominateur de la variance et déclencherait une alerte. Comparez le doctest initial à celui enrichi avec `[1, 3]` : une vérification de présentation seule ne garantit pas le résultat numérique.
+
 ## Points clés à retenir
 
 1. **Documentation = Premier contact** : Soignez-la
@@ -334,6 +391,8 @@ markdownlint README.md
 3. **Maintenez à jour** : Documentation obsolète est pire que pas de doc
 
 4. **Ciblez l'audience** : Adaptez le niveau de détail
+
+Les [tâches 6 à 8](../taches-demo.md) précisent les livrables. Pour examiner les outils donnés à un rédacteur et les propositions de docstrings, consultez respectivement les carnets [Vibe-04](../../notebooks/Vibe-04-Claude-CLI-Agents-Python.ipynb) et [Vibe-05](../../notebooks/Vibe-05-Claude-CLI-Automatisation-Python.ipynb).
 
 ---
 
