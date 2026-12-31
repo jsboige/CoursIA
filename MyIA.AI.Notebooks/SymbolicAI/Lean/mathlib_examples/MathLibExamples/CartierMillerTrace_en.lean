@@ -23,7 +23,9 @@ Three tiers:
    taken from Mathlib (`quadraticChar_card_sqrts`), not proved again.
 2. **The identity** — `a_p = -∑ x, χ (x³ + x)` (`traceE1728_eq`) for every odd prime,
    hence the supersingular case `p ≡ 3 (mod 4)`, where `a_p = 0`
-   (`traceE1728_eq_zero_of_mod_four_eq_three`).
+   (`traceE1728_eq_zero_of_mod_four_eq_three`). Euler's criterion over `ZMod p`
+   (`quadraticChar_zmod_eq_pow`) has its single home here: the `Serre` and
+   `Identity` layers import it instead of copying it.
 3. **The anchor** — at `p = 97`, the manuscript's worked example: the kernel computes
    `a_97 = 18` (`traceE1728_97`), so the residue of the trace is `C(48,24) ≡ 18`
    (`trace_97_residu_corrige`), and not `a_24 ≡ 79`: the recipe of the manuscript's
@@ -174,6 +176,19 @@ theorem natCard_pointE1728 (p : ℕ) [NeZero p] [Fact (Nat.Prime p)] (hp2 : p �
       (@Finite.of_fintype _ (Fintype.ofFinset (pointsAffinesE1728 p) H))) ?_
   rw [hs, nombrePointsE1728]
   omega
+
+/-- Euler's criterion over `ZMod p`: for an odd prime `p`, the quadratic
+character is the power `(p - 1) / 2`. A single home for the whole campaign: the
+`Serre` and `Identity` layers import it to read a character sum as a power sum. -/
+theorem quadraticChar_zmod_eq_pow (p : ℕ) [NeZero p] [Fact (Nat.Prime p)]
+    (hp2 : p ≠ 2) (y : ZMod p) :
+    (quadraticChar (ZMod p) y : ZMod p) = y ^ ((p - 1) / 2) := by
+  have hc : ringChar (ZMod p) ≠ 2 := by
+    rwa [ZMod.ringChar_zmod_n]
+  have hhalf : p / 2 = (p - 1) / 2 := by
+    obtain ⟨k, hk⟩ := (Fact.out : Nat.Prime p).odd_of_ne_two hp2
+    omega
+  simpa only [ZMod.card, hhalf] using quadraticChar_eq_pow_of_char_ne_two' hc y
 
 /-- The Frobenius trace is the opposite of the quadratic-character sum over the
 abscissae: `a_p = -∑ x, χ (x³ + x)`, for every odd prime. -/

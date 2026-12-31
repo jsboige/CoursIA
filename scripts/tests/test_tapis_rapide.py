@@ -1011,6 +1011,20 @@ def test_tapis_rapide_ne_lance_aucun_processus():
 # qui est deja le SEAM de la grammaire des livraisons ; la mesurer ici
 # disperserait la couture en deux modules pour gagner trois lignes.
 # Releve mesure sur l'arbre de la PR.
+#
+# 30/12 (#35798, arbitrage du coordinateur) : la QUALIFICATION a sa propre
+# enveloppe de temps, separee des 55 s du tirage. `tapis_borne.py` passe de
+# 139 a 149 lignes (+10 : la constante `BUDGET_QUALIFICATION_S` et le renvoi
+# a la borne propre) ; `tapis_fil_complet.py` passe de 100 a 107 lignes (+7 :
+# le code de refus `NON_MESURE`, son motif et la constante qui le publie) ;
+# `tapis_qualification.py` passe de 139 a 141 lignes (+2 : la phrase de
+# docstring qui dit ce qu'est un refus faute de temps -- rien n'a ete
+# mesure, le grain reste candidat).
+# Rien a extraire : les trois ajouts sont des **coutures** de leur module --
+# la borne, le refus fail-CLOSED, la qualification d'un grain. Les
+# disperser dans un module voisin disperserait le contrat qu'ils portent
+# (la separation des deux enveloppes, le vocabulaire des refus).
+# Releve mesure sur l'arbre de la PR.
 @pytest.mark.parametrize(("nom", "plafond"), [("gh_bulk.py", 260), ("tapis_rapide.py", 502),
                                               ("tapis_tri_service.py", 100),
                                               ("tapis_marqueurs.py", 130),
@@ -1025,8 +1039,8 @@ def test_tapis_rapide_ne_lance_aucun_processus():
                                               ("gh_issues.py", 80),
                                               ("tapis_leger.py", 220),
                                               ("tapis_repli.py", 169),
-                                              ("tapis_qualification.py", 140),
-                                              ("tapis_fil_complet.py", 100),
+                                              ("tapis_qualification.py", 141),
+                                              ("tapis_fil_complet.py", 107),
                                               ("tapis_prise_en_charge.py", 90),
                                               ("tapis_fenetre.py", 70),
                                               ("tapis_vagues.py", 140),
@@ -1061,7 +1075,7 @@ def test_tapis_rapide_ne_lance_aucun_processus():
                                               ("tapis_attente.py", 40),
                                               ("tapis_leger_texte.py", 80),
                                               ("tapis_cap_livraisons.py", 160),
-                                              ("tapis_borne.py", 140),
+                                              ("tapis_borne.py", 149),
                                               ("tapis_labels.py", 120),
                                               ("tapis_occupation.py", 298),
                                               ("tapis_leger_rapport.py", 50),
