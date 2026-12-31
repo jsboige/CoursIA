@@ -25,9 +25,11 @@
     norme (6.7, 6.9), orthogonalité (6.10–6.13), Cauchy–Schwarz (6.14),
     inégalité triangulaire (6.17), égalité du parallélogramme (6.21) et
     familles orthonormées (6.22) ;
-  - `Linear.OperateursProduitScalaire` — chapitre 7, section 7A : adjoints
-    (7.1, 7.5, 7.6, 7.9), opérateurs auto-adjoints (7.10, 7.12, 7.14, 7.16)
-    et opérateurs normaux (7.18, 7.20–7.22).
+  - `Linear.OperateursProduitScalaire` — chapitre 7 : adjoints (7.1, 7.5,
+    7.6, 7.9), opérateurs auto-adjoints (7.10, 7.12, 7.14, 7.16), opérateurs
+    normaux (7.18, 7.20–7.22), parties réelle et imaginaire (7.23),
+    expressions quadratiques (7.26), théorème spectral (7.29) et théorème
+    spectral complexe, direction (c) ⇒ (a) (7.31).
 
   Chaque module porte l'ordre d'Axler et délègue les résultats à Mathlib.
   Cette tranche est FR seule ; les jumeaux `_en` (convention #4980) sont une
