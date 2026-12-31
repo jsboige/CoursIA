@@ -815,9 +815,9 @@ Inférence probabiliste (Infer.NET, Pyro, PyMC), théorie de l'information inté
 | 14 | [Infer-10-Topic-Models-CSharp : Latent Dirichlet…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-10-Topic-Models-CSharp.ipynb) | BETA | Oui |
 | 15 | [11. Modèles Hiérarchiques Bayésiens — Pooling Partiel…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-11-Modeles-Hierarchiques-CSharp.ipynb) | BETA | Oui |
 | 16 | [Infer-12-Crowdsourcing-CSharp : Agregation de Labels et…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb) | BETA | Oui |
-| 17 | [Infer-13-Sequences : Hidden Markov Models et Series…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-13-Sequences.ipynb) | BETA | Oui |
-| 18 | [Infer-14-Recommenders : systèmes de Recommandation](../../MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb) | BETA | Oui |
-| 19 | [Infer-15-Sparse-Gaussian-Process : Processus Gaussiens…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-15-Sparse-Gaussian-Process.ipynb) | BETA | Oui |
+| 17 | [Infer-13-Sequences-CSharp : Hidden Markov Models et Series…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-13-Sequences-CSharp.ipynb) | BETA | Oui |
+| 18 | [Infer-14-Recommenders-CSharp : systèmes de Recommandation](../../MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders-CSharp.ipynb) | BETA | Oui |
+| 19 | [Infer-15-Sparse-Gaussian-Process-CSharp : Processus Gaussiens…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-15-Sparse-Gaussian-Process-CSharp.ipynb) | BETA | Oui |
 | 20 | [Infer-16 — Filtre de Kalman : systèmes dynamiques…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-16-Kalman-Filter-CSharp.ipynb) | BETA | Oui |
 | 21 | [Infer-16b — Modèles bayésiens dynamiques : le capstone…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-16b-Modeles-Bayesiens-Dynamiques-DotNet-CSharp.ipynb) | BETA | Oui |
 | 22 | [Infer-17 — Détection de Rupture (Change-Point) :…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-17-Change-Point-CSharp.ipynb) | BETA | Oui |

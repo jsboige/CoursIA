@@ -223,8 +223,8 @@
           }
         },
         {
-          "path": "Probas/Infer/Infer-14-Recommenders.ipynb",
-          "title": "Infer-14-Recommenders : systèmes de Recommandation",
+          "path": "Probas/Infer/Infer-14-Recommenders-CSharp.ipynb",
+          "title": "Infer-14-Recommenders-CSharp : systèmes de Recommandation",
           "duration_minutes": 90,
           "kernel": ".NET (C#)",
           "execution_constraints": {

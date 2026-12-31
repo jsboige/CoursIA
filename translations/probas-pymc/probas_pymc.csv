@@ -10237,7 +10237,7 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-12-Crowdsourcing.ipynb,ref-dawid-skene-1979,m
 - **Kim, H.-C. and Ghahramani, Z. (2012).** *Bayesian Classifier Combination.* Proceedings of AISTATS 2012, PMLR 22:619-627 — La version bayesienne de Dawid-Skene (BCC).
 - **Karger, D. R., Oh, S. and Shah, D. (2011).** *Iterative Learning for Reliable Crowdsourcing Systems.* Advances in Neural Information Processing Systems 24 (NIPS 2011) — Allocation iterative d'annotateurs pour l'apprentissage actif.
 ",,,,,,,,035667fc62a9e438,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-13-Sequences.ipynb,92536383,markdown,fr,2dc0d78188f917c4,"# PyMC-13 — Modèles de Sequences et Chaînes de Markov Cachees
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-13-Sequences.ipynb,92536383,markdown,fr,0749f359e8bf8668,"# PyMC-13 — Modèles de Sequences et Chaînes de Markov Cachees
 
 **Série** : Programmation Probabiliste avec PyMC (port Python de la série Infer.NET)
 **Durée estimee** : 65 minutes
@@ -10252,9 +10252,9 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-13-Sequences.ipynb,92536383,markdown,fr,2dc0d
 
 ***
 
-**Navigation** : [PyMC-12](PyMC-12-Crowdsourcing.ipynb) | [PyMC-14](PyMC-14-Recommenders.ipynb) | [Infer.NET original](../Infer/Infer-13-Sequences.ipynb)
+**Navigation** : [PyMC-12](PyMC-12-Crowdsourcing.ipynb) | [PyMC-14](PyMC-14-Recommenders.ipynb) | [Infer.NET original](../Infer/Infer-13-Sequences-CSharp.ipynb)
 
-**Plan** : 1. structure d'un HMM — 2. classification indépendante — 3. Forward-Backward — 4. régimes météo — 5. inférence MCMC des émissions — 6. détection d'anomalies (ventes) — 7. motif finding — 8. résumé des concepts — 9. exercice (HMM 3 états).",,,,,,,,2dc0d78188f917c4,,,,,,,,,,,,,,,
+**Plan** : 1. structure d'un HMM — 2. classification indépendante — 3. Forward-Backward — 4. régimes météo — 5. inférence MCMC des émissions — 6. détection d'anomalies (ventes) — 7. motif finding — 8. résumé des concepts — 9. exercice (HMM 3 états).",,,,,,,,0749f359e8bf8668,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-13-Sequences.ipynb,575970fa,code,fr,79ad326d925dffc4,"# Dependances : installer silencieusement seulement ce qui manque.
 # (import-guards deterministes : pas de sortie bruyante 'Requirement already satisfied'
 #  qui fuie le chemin machine, cf #3436 cause A.)
@@ -10959,7 +10959,7 @@ machine_prior = np.array([0.8, 0.15, 0.05])  # majoritairement normal
 print(""Exercice a completer : implementez l'inference HMM 3 etats"")
 print(""Donnees capteur :"", capteur)
 print(""Etats attendus : Normal(1-4), Degrade(5-8), Panne(9-12), Degrade(13-14), Normal(15-16)"")",,,,,,,,4b107cb133422f2d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-13-Sequences.ipynb,4d7cd001,markdown,fr,20f76764dfd8c5a4,"## Conclusion
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-13-Sequences.ipynb,4d7cd001,markdown,fr,b392ff5be429e071,"## Conclusion
 
 Les modèles de sequences temporelles (HMM, ARIMA, modèles d'état) capturent les dependances temporelles dans les données ordonnees.
 
@@ -10970,7 +10970,7 @@ Les modèles de sequences temporelles (HMM, ARIMA, modèles d'état) capturent l
 
 ***
 
-**Navigation** : [PyMC-12](PyMC-12-Crowdsourcing.ipynb) | **PyMC-13** | [PyMC-14](PyMC-14-Recommenders.ipynb) | [Infer.NET original](../Infer/Infer-13-Sequences.ipynb)
+**Navigation** : [PyMC-12](PyMC-12-Crowdsourcing.ipynb) | **PyMC-13** | [PyMC-14](PyMC-14-Recommenders.ipynb) | [Infer.NET original](../Infer/Infer-13-Sequences-CSharp.ipynb)
 
 **Prochaine étape** : [PyMC-14 — Systèmes de Recommandation](PyMC-14-Recommenders.ipynb)
 
@@ -10982,19 +10982,19 @@ Les modèles de sequences temporelles (HMM, ARIMA, modèles d'état) capturent l
 - Viterbi, A. J. (1967). *Error Bounds for Convolutional Codes and an Asymptotically Optimum Decoding Algorithm.* IEEE Trans. Information Theory 13(2).
 - Rabiner, L. R. (1989). *A Tutorial on Hidden Markov Models and Selected Applications in Speech Recognition.* Proceedings of the IEEE 77(2).
 
-Chaque section a produit une sortie mesurable : classification saturée, points ambigus lissés, régimes météo retrouvés, émissions inférées par MCMC, bloc promo détecté, motif AAC commun aux trois séquences. Durée estimée de la séance : 60 minutes, comme annoncé en ouverture.",,,,,,,,20f76764dfd8c5a4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,d2969a06,markdown,fr,3397f9967fac0d6e,"# PyMC-14-Recommenders : Systèmes de Recommandation Probabilistes
+Chaque section a produit une sortie mesurable : classification saturée, points ambigus lissés, régimes météo retrouvés, émissions inférées par MCMC, bloc promo détecté, motif AAC commun aux trois séquences. Durée estimée de la séance : 60 minutes, comme annoncé en ouverture.",,,,,,,,b392ff5be429e071,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,d2969a06,markdown,fr,308bb85afd66e2c8,"# PyMC-14-Recommenders : Systèmes de Recommandation Probabilistes
 
 **Navigation** : [Index](../README.md) | [PyMC-15 >>](PyMC-15-Sparse-Gaussian-Process.ipynb)
 
 **Serie** : Programmation Probabiliste avec PyMC (14/18)
 
-**Adapte de** : [Infer-14-Recommenders](../Infer/Infer-14-Recommenders.ipynb) (Infer.NET / C#)
+**Adapte de** : [Infer-14-Recommenders-CSharp](../Infer/Infer-14-Recommenders-CSharp.ipynb) (Infer.NET / C#)
 
 **Objectifs** : Implementer des systèmes de recommandation bayesiens avec PyMC
 **Prerequis** : PyMC-1 a PyMC-13, bases d'algebre lineaire
 **Durée estimee** : 45 minutes
-**Outils** : PyMC, ArviZ, NumPy, SciPy, Matplotlib",,,,,,,,3397f9967fac0d6e,,,,,,,,,,,,,,,
+**Outils** : PyMC, ArviZ, NumPy, SciPy, Matplotlib",,,,,,,,308bb85afd66e2c8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,006afef1,code,fr,79ad326d925dffc4,"# Dependances : installer silencieusement seulement ce qui manque.
 # (import-guards deterministes : pas de sortie bruyante 'Requirement already satisfied'
 #  qui fuie le chemin machine, cf #3436 cause A.)
@@ -12364,7 +12364,7 @@ profils_sans_proposition = None  # TODO etudiant : profils qui ne recoivent aucu
 
 print(""Exercice a completer"")
 ",,,,,,,,51046121e77f7d72,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,f5156a33,markdown,fr,8cfc5800f2d24b24,"## Conclusion
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,f5156a33,markdown,fr,2624a6a753c2aaeb,"## Conclusion
 
 Les systèmes de recommandation bayesiens estiment les préférences utilisateur a partir d'interactions observees, avec une quantification de l'incertitude.
 
@@ -12405,7 +12405,7 @@ Les systèmes de recommandation bayesiens estiment les préférences utilisateur
 
 ***
 
-**Navigation** : [PyMC-13](PyMC-13-Sequences.ipynb) | **PyMC-14** | [Infer.NET original](../Infer/Infer-14-Recommenders.ipynb) | [Index](README.md)",,,,,,,,8cfc5800f2d24b24,,,,,,,,,,,,,,,
+**Navigation** : [PyMC-13](PyMC-13-Sequences.ipynb) | **PyMC-14** | [Infer.NET original](../Infer/Infer-14-Recommenders-CSharp.ipynb) | [Index](README.md)",,,,,,,,2624a6a753c2aaeb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,ref-pmf-recommenders,markdown,fr,6797c93ac5a68bbe,"
 ## References
 
@@ -14097,7 +14097,7 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process-CSharp.ipynb,b3096
 - **Temps à $N=200$** : le petit budget HSGP est 2,0 fois plus rapide que le dense (449 ms contre 886 ms), le gros budget 9,3 fois plus lent (8 256 ms). C'est le régime $N \ll m^2$ : à 200 points et 400 coefficients, on paie plus de coefficients qu'on n'économise de factorisations. La source observe l'inverse parce que son dense passe par NUTS ; le jumeau ne fait qu'une optimisation par valeur de $\ell$.
 - **À $N=1200$** : les deux méthodes gardent la même qualité, la log-loss tombe à 0,034, et le rapport de temps mesuré vaut ×3,3 — dont un facteur 1,95 vient de la taille des grilles, le reste du coût par valeur. Le champ HSGP suit toujours la référence dense, avec un écart moyen de 0,093 : l'approximation de rang réduit mord un peu plus quand les données se resserrent.
 - **Choix du budget $m$** : trop petit, l'approximation sous-apprend (exercice 4) ; trop grand, on paie des coefficients inutiles, comme le montre $m=[20,20]$ à $N=200$. Le papier HSGP recommande de couvrir le domaine avec $c \approx 2{-}4$ fois l'étendue des données et d'augmenter $m$ jusqu'à ce que les prédictions se stabilisent — c'est la comparaison $m=[10,10]$ contre $m=[20,20]$ exécutée ici.",,,,,,,,4cf21b4c3213429b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process-CSharp.ipynb,8bf0707c,markdown,fr,f5bcfe15afe52c9a,"## 7. Synthèse
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process-CSharp.ipynb,8bf0707c,markdown,fr,a962a5fdcc35eb81,"## 7. Synthèse
 
 | Aspect | PyMC (carnet source) | Jumeau C# (ce carnet) |
 |--------|----------------------|------------------------|
@@ -14138,10 +14138,10 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process-CSharp.ipynb,8bf07
 
 **Relation à la série.**
 
-- Jumeau amont : [Infer-15-Sparse-Gaussian-Process](../Infer/Infer-15-Sparse-Gaussian-Process.ipynb) (Infer.NET, EP, SparseGP, jumeau probit).
+- Jumeau amont : [Infer-15-Sparse-Gaussian-Process-CSharp](../Infer/Infer-15-Sparse-Gaussian-Process-CSharp.ipynb) (Infer.NET, EP, SparseGP, jumeau probit).
 - Thème connexe : [PyMC-09-Model-Selection](PyMC-09-Model-Selection.ipynb) (sélection bayésienne de modèle, lié à l'ARD).
 - Thème connexe : [PyMC-10-Topic-Models](PyMC-10-Topic-Models.ipynb) (modèle hiérarchique).
-- Thème connexe : [PyMC-14-Recommenders](PyMC-14-Recommenders.ipynb) (factorisation matricielle).",,,,,,,,f5bcfe15afe52c9a,,,,,,,,,,,,,,,
+- Thème connexe : [PyMC-14-Recommenders](PyMC-14-Recommenders.ipynb) (factorisation matricielle).",,,,,,,,a962a5fdcc35eb81,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process-CSharp.ipynb,bfaa5f5e,markdown,fr,fa99b4dbec80bd4d,"## 8. Exercices
 
 Les quatre exercices suivants font manipuler les leviers du GP bayésien vus ci-dessus : le choix du **noyau** (exercice 1), la **dureté du dataset** (exercice 2), l'**effet du prior sur la longueur de corrélation** $\ell$ (exercice 3, en écho de la section 5) et le **budget de bases HSGP** (exercice 4, en écho de la section 6). Chaque énoncé est autosuffisant : il s'agit de reconstruire le modèle de la section 3 avec la variation demandée, en réutilisant le moteur du préambule.
@@ -14378,11 +14378,11 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process-CSharp.ipynb,e0647
 
 **Retour à la série** : pour la classification par processus gaussien vue sous l'angle EP et noyau sparse, voir le jumeau Infer.NET ; pour la sélection de modèle et l'ARD dans un cadre complètement bayésien, voir [PyMC-09](PyMC-09-Model-Selection.ipynb).
 ",,,,,,,,22f45872522a43b9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb,65abe950,markdown,fr,b72b720d7c4cf0f6,"# PyMC-15 : Processus Gaussiens et frontières non linéaires
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb,65abe950,markdown,fr,8e5f34b91ee1263c,"# PyMC-15 : Processus Gaussiens et frontières non linéaires
 
 **Navigation** : [Index](../README.md) | [<< PyMC-14](PyMC-14-Recommenders.ipynb) | [PyMC-16 >>](PyMC-16-Kalman-Filter.ipynb)
 
-**Équivalent Infer.NET** : [Infer-15-Sparse-Gaussian-Process](../Infer/Infer-15-Sparse-Gaussian-Process.ipynb)
+**Équivalent Infer.NET** : [Infer-15-Sparse-Gaussian-Process-CSharp](../Infer/Infer-15-Sparse-Gaussian-Process-CSharp.ipynb)
 **Jumeau C#** : [Version C#](PyMC-15-Sparse-Gaussian-Process-CSharp.ipynb)
 
 **Série** : Programmation Probabiliste avec PyMC (16 / parité Infer.NET, #4956)
@@ -14400,8 +14400,8 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb,65abe950,mar
 - Comparer l'effet de la **longueur de corrélation** (length-scale) du noyau
 - **Exécuter le GP scalable** (HSGP) : mur $O(N^3)$ du dense, budgets de bases, mesure temps/qualité à $N=200$ puis $N=1200$
 
-> Ce notebook est le port Python (PyMC) du notebook Infer.NET [Infer-15-Sparse-Gaussian-Process](../Infer/Infer-15-Sparse-Gaussian-Process.ipynb). L'API PyMC (`pm.gp`) diffère de l'API Infer.NET (`SparseGP`) mais le paradigme — un prior gaussien sur les fonctions, bruité puis seuillée pour la classification — est identique.
-",,,,,,,,b72b720d7c4cf0f6,,,,,,,,,,,,,,,
+> Ce notebook est le port Python (PyMC) du notebook Infer.NET [Infer-15-Sparse-Gaussian-Process-CSharp](../Infer/Infer-15-Sparse-Gaussian-Process-CSharp.ipynb). L'API PyMC (`pm.gp`) diffère de l'API Infer.NET (`SparseGP`) mais le paradigme — un prior gaussien sur les fonctions, bruité puis seuillée pour la classification — est identique.
+",,,,,,,,8e5f34b91ee1263c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb,1f6d5047,markdown,fr,a8702c74eeb41eef,"## 1. Le processus gaussien : un prior sur des fonctions
 
 Un **processus gaussien (GP)** est une distribution de probabilité sur des fonctions : pour tout ensemble fini de points, les valeurs de la fonction suivent conjointement une loi gaussienne. Le GP est specifie par sa fonction **moyenne** $m(x)$ (souvent nulle) et sa fonction de **covariance** $k(x, x')$ — le **noyau**.
@@ -14876,7 +14876,7 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb,hsgp-lecture
 - **À N=1200** : HSGP tient ~36 s avec une log-loss **meilleure** (plus de données → posterior plus confiant et mieux placé). Le bras dense, lui, est *estimé* à ~52 min par extrapolation Cholesky-dominée — hypothèse explicite : le coût par pas NUTS suit le coût de la Cholesky. À $N = 6400$, la même chaîne extrapolée donne ~24 h : c'est le mur, la factorisation mesurée passant de 3,2 ms ($N{=}200$) à 3,1 s ($N{=}6400$).
 - **Choix du budget $m$** : trop petit, l'approximation sous-apprend (exercice 4) ; trop grand, on paie des coefficients inutiles. Le papier HSGP recommande de couvrir le domaine avec $c \approx 2{-}4$ fois l'étendue des données et d'augmenter $m$ jusqu'à ce que les prédictions se stabilisent — exactement la comparaison `m=[10,10]` vs `m=[20,20]` exécutée ici.
 ",,,,,,,,1695217a0be9e74b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb,8cc890a3,markdown,fr,8e6b1d162b68ee13,"## 7. Synthese
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb,8cc890a3,markdown,fr,d15a1595b27cea2e,"## 7. Synthese
 
 | Aspect | Infer.NET (Infer-15) | PyMC (ce notebook) |
 |--------|----------------------|---------------------|
@@ -14915,11 +14915,11 @@ Le paradigme est le même en Infer.NET et PyMC ; seule l'API et la méthode d'in
 
 **Relation a la série.**
 
-- Jumeau C# : [Infer-15-Sparse-Gaussian-Process](../Infer/Infer-15-Sparse-Gaussian-Process.ipynb) (Infer.NET, EP, SparseGP, jumeau Probit).
+- Jumeau C# : [Infer-15-Sparse-Gaussian-Process-CSharp](../Infer/Infer-15-Sparse-Gaussian-Process-CSharp.ipynb) (Infer.NET, EP, SparseGP, jumeau Probit).
 - Thème connexe : [PyMC-10-Topic-Models](PyMC-10-Topic-Models.ipynb) (LDA, modèle hiérarchique différent).
 - Thème connexe : [PyMC-09-Model-Selection](PyMC-09-Model-Selection.ipynb) (sélection bayesienne de modèle, lie a ARD).
 - Thème connexe : [PyMC-14-Recommenders](PyMC-14-Recommenders.ipynb) (Recommenders, factorisation matricielle, méthode complémentaire pour données de grande dimension).
-",,,,,,,,8e6b1d162b68ee13,,,,,,,,,,,,,,,
+",,,,,,,,d15a1595b27cea2e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb,p16frmwidp0,markdown,fr,382321e17ca4f062,"## 8. Exercices
 
 Les quatre exercices suivants vous font manipuler les leviers du GP bayésien vus ci-dessus : le choix du **noyau** (exercice 1), la **dureté du dataset** (exercice 2), l'**effet du prior sur la longueur de corrélation** $\ell$ (exercice 3, en écho de la section 5) et le **budget de bases HSGP** (exercice 4, en écho de la section 6). Chaque stub est self-contained : reconstruisez le modèle de la section 3 avec la variation demandée.",,,,,,,,382321e17ca4f062,,,,,,,,,,,,,,,
