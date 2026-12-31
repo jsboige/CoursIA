@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-11-16
+> REFERENCE — vivante — dernière révision 2026-12-31
 
 ## Note de conception — tranche ICT-12 « Valence / Animats » (ICT-12 + 12b + 12c + 12d + 12e) — phase 2
 
