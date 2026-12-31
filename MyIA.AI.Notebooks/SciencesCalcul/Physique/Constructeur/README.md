@@ -47,7 +47,7 @@ Comparez la matrice de Gram avant et après une copie, puis opposez une base ort
 
 ### Constructeur-05 — Exclure un état : le théorème de Pusey, Barrett et Rudolph
 
-[Python](Constructeur-05-Exclusion-Etats-PBR-Python.ipynb)
+[Python](Constructeur-05-Exclusion-Etats-PBR-Python.ipynb) · [C#](Constructeur-05-Exclusion-Etats-PBR-CSharp.ipynb)
 
 Après le chapitre 04, demandez si une mesure peut exclure à tous les coups l'une de deux préparations d'un qubit décrites par des états non orthogonaux. Le carnet montre par le calcul que rien ne l'exclut sur un seul système, construit sur deux systèmes la mesure dont chaque issue exclut une paire de préparations, puis suit le circuit de l'article jusqu'à son seuil, établit que ce seuil vaut pour toute mesure et non pour ce seul circuit, et regarde ce que les zéros deviennent sous un petit bruit. Un contre-modèle décrit l'état comme une connaissance et montre ce que le théorème laisse ouvert. Trois exercices portent sur la probabilité interdite, l'argument ontique et la frontière en nombre de systèmes.
 
