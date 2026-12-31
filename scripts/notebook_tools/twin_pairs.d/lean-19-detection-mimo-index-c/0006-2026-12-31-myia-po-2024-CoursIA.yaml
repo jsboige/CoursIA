@@ -1,0 +1,14 @@
+date: '2026-12-31'
+by: myia-po-2024:CoursIA
+python_sha: 67a48206b764d1cb97247f5b051028c400873e22
+csharp_sha: 2ae382f673a8842448e3bcb6d9998e7437f5e30a
+content_python_sha: fd4cdacfcd6818b1b4e5c51d4f121907a4cfd149322f450ee26eb4bd53e12610
+content_csharp_sha: 31390cd6ab19e15918857b976265edf2fbabfb6d54fd72af7b485190c4fbc081
+rust_sha: 0afae80c7e6997390d0a40f5f02963f15c4470a7
+content_rust_sha: f019fa46a3c45327538131454e28ff1088d9ff2b3c279106cf7a10f827eefa71
+reason: 'Relecture firsthand apres fusion de main (#35599, jumeau Rust de Lean-19)
+  : le cote Python et le cote Rust ne changent que dans la cellule 0 de navigation
+  (liens vers Lean-19b et Lean-19c, desormais sous SciencesCalcul/Mathematiques/Analyse/)
+  ; le cote C# est inchange. Aucun code, aucune sortie, aucun compteur d''execution
+  n''est touche : la variation est limitee aux cellules markdown de navigation.'
+audit_kind: manual
