@@ -1079,9 +1079,19 @@ def main() -> None:
     print(f"[load] {args.model} (bf16, forward-only) ...")
     tokenizer = AutoTokenizer.from_pretrained(args.model)
     kwargs: dict = {"dtype": torch.bfloat16}
+    # Placement direct sur la carte : `device_map` ecrit chaque tenseur a sa
+    # destination au moment de la lecture du checkpoint. Sans lui,
+    # transformers materialise d'abord la copie CPU complete du state dict
+    # (puis un `.to(device)` la recopie).
+    # Rattachement a l'erreur 1455 (os error, `safe_open`) du siege
+    # `myia-po-2024` : SUPPOSE, non mesure -- `safe_open` projette le
+    # fichier de poids avant toute copie CPU. La mesure de la charge de
+    # commit au pic sur la carte 8 Go de ce siege est demandee a
+    # `myia-po-2024:CoursIA-2` (protocole dans le body de la PR).
+    kwargs["device_map"] = {"": device}
     if args.attn:
         kwargs["attn_implementation"] = args.attn
-    model = AutoModelForCausalLM.from_pretrained(args.model, **kwargs).to(device)
+    model = AutoModelForCausalLM.from_pretrained(args.model, **kwargs)
     model.eval()
     print(f"[model] classe={type(model).__name__} "
           f"vram={torch.cuda.memory_allocated() / 2**30:.1f} GiB")

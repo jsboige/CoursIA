@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-po-2027:CoursIA-2
+python_sha: 0b15a4bb7775a02f03e8432d4f55f86ff3f4f88b
+csharp_sha: 2b53bee872158ac2b52306ffedd6b1c682752c5b
+content_python_sha: 2c9dfb7b081117acfe4c97d4e31280096f0f522ea9d6983f5867afb98b4ee9d8
+content_csharp_sha: a343a4b9717cafa9b4413808fcd11637a2021a9ef3810cc5c6428e5e52a6c1bc
+reason: 'Relecture firsthand : diff du commit fb84a7003f698 = 1 ligne markdown dans
+  la cellule 29 du jumeau C# distinguant 22/12 (cache du siege) et 25/12 (jeu fige
+  v2 Python, 241 reponses) ; cote Python inchange ; registre relue (entree 25/12,
+  #32431). Sans re-execution.'
+audit_kind: manual

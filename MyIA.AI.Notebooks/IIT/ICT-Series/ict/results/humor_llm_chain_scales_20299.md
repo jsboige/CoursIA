@@ -1,5 +1,8 @@
 # Chaine humour ICT-35 : comparaison inter-tailles (#20299)
 
+<!-- ICT:MAIN-PARTE-MAINS : sentinelle de la garde de non-ecrasement (#35334). Ce rapport est tenu a la main ; `ict/humor_scales.py` refuse de le reecrire et dit ce qui aurait disparu. -->
+
+- **rapport tenu a la main** : ce fichier porte une lecture redactee que l'organe `ict.humor_scales` ne sait pas produire -- la section « Variante de graine sur le palier 0.8B », comparee au rejeu de graine `humor_llm_chain_20299_0p8b_seed2.json`. Le regenerer effacerait de la prose commitee ; le garde refuse l'ecriture et nomme le compte exact des lignes qui auraient disparu, au moment de la tentative. La source de verite reste le `.json` commite, que le carnet ICT-35 rend deja (`ICT-35-HumorCausalProbe-Pilot-Python.ipynb:2171`). Reecrire ce rapport est une decision editoriale : elle se prend avec le travail de reecriture de la section, pas a la place.
 - palier de tete : **qwen3.6-35b-a3b** (`humor_llm_chain_20299_35b_a3b`)
 - protocole identique a chaque palier : meme graine, meme version de prompt, meme temperature, meme `top_p`, meme budget de tokens, meme ensemble d'items
 - aucune moyenne entre paliers : chaque ligne est un palier

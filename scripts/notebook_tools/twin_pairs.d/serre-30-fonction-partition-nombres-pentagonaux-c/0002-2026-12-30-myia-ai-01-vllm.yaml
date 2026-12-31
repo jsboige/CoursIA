@@ -1,0 +1,12 @@
+date: '2026-12-30'
+by: myia-ai-01:vllm
+python_sha: 6efb94206e7b06f00798902495d527b536d9b266
+csharp_sha: c9e6eab6c7e3149e47f2e9338b5307cac245c101
+content_python_sha: b7799c31cc632b54745dc75ceb24be16c66854b5e8f5e7287d780d95bd5c35d1
+content_csharp_sha: 03e31a73f2027c408934579ae90bf2c45f8793762b9340e78a4bfbaeb69cb152
+reason: 'Serie C# 2 : le type de restitution de la figure et ses deux appels Formatter
+  ont ete deplaces dans la cellule qui affiche la figure (cellule d''en-tete executee
+  sans sortie, regle du depot detect_svg_empty_display) ; aucune sortie n''a ete reecrite,
+  les deux carnets ont ete re-executes sur le noyau .net-csharp et leurs sorties sont
+  identiques.'
+audit_kind: manual

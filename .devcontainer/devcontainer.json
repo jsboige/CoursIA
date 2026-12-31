@@ -1,6 +1,6 @@
 {
-  "name": "CoursIA - image d'apprentissage (7 noyaux canoniques)",
-  "image": "ghcr.io/jsboige/coursia-learning:latest",
+  "name": "CoursIA - image Codespaces (python3, .NET, Rust ; Lean 4 a la demande)",
+  "image": "ghcr.io/jsboige/coursia-learning:codespaces",
   "remoteUser": "root",
   "hostRequirements": {
     "cpus": 2,
@@ -14,7 +14,6 @@
         "ms-toolsai.jupyter",
         "ms-python.python",
         "ms-dotnettools.dotnet-interactive-vscode",
-        "leanprover.lean4",
         "rust-lang.rust-analyzer"
       ]
     }
