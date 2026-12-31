@@ -1,4 +1,4 @@
-# Conformité différentielle de Lean-46-Conjecture-De-Vaught (portage Rust nb_coder).
+# Conformité différentielle de VERIF-10-Conjecture-De-Vaught (portage Rust nb_coder).
 #
 # Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
 # des carnets : correspondance par index de cellule (le portage garde la
@@ -10,10 +10,10 @@
 # divergence est un écart d'API documenté : une entrée corrigée à la main
 # n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
 # d'une PR suit les révisions du carnet).
-- name: "Lean-46-Conjecture-De-Vaught"
-  family: "SymbolicAI/Lean"
-  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-46-Conjecture-De-Vaught-Python.ipynb
-  rust: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-46-Conjecture-De-Vaught-Rust.ipynb
+- name: "VERIF-10-Conjecture-De-Vaught"
+  family: "SciencesCalcul/Informatique/Verification"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/VERIF-10-Conjecture-De-Vaught-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/VERIF-10-Conjecture-De-Vaught-Rust.ipynb
   measures:
     - id: c3_text
       description: "Sortie de la cellule 3, texte identique au jumeau Python"
