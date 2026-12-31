@@ -358,6 +358,89 @@ theorem normal_orthogonal_eigenvectors (T : E →ₗ[𝕜] E) {μ ν : 𝕜} {v 
 
 end Normal
 
+section PartiesReelles
+
+variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
+  [FiniteDimensional ℂ V]
+
+/-- **Axler 7.23** — partie réelle d'un opérateur sur un espace à produit
+scalaire complexe : `T₁ = (T + T†) / 2`, auto-adjointe. -/
+noncomputable def partie_reelle (T : V →ₗ[ℂ] V) : V →ₗ[ℂ] V :=
+  (2 : ℂ)⁻¹ • (T + LinearMap.adjoint T)
+
+/-- **Axler 7.23** — partie imaginaire : `T₂ = (T - T†) / (2i)`,
+auto-adjointe. -/
+noncomputable def partie_imaginaire (T : V →ₗ[ℂ] V) : V →ₗ[ℂ] V :=
+  (2 * Complex.I)⁻¹ • (T - LinearMap.adjoint T)
+
+theorem adjoint_partie_reelle (T : V →ₗ[ℂ] V) :
+    LinearMap.adjoint (partie_reelle T) = partie_reelle T := by
+  have hstar : (starRingEnd ℂ) ((2 : ℂ)⁻¹) = (2 : ℂ)⁻¹ := by
+    rw [starRingEnd_apply, star_inv₀, Complex.star_def, Complex.conj_ofNat]
+  unfold partie_reelle
+  rw [map_smulₛₗ, hstar, map_add, LinearMap.adjoint_adjoint,
+    add_comm (LinearMap.adjoint T) T]
+
+theorem adjoint_partie_imaginaire (T : V →ₗ[ℂ] V) :
+    LinearMap.adjoint (partie_imaginaire T) = partie_imaginaire T := by
+  have hstar : (starRingEnd ℂ) ((2 * Complex.I)⁻¹) = -((2 * Complex.I)⁻¹) := by
+    rw [starRingEnd_apply, star_inv₀, star_mul, Complex.star_def, Complex.conj_ofNat,
+      Complex.conj_I, mul_comm (-Complex.I) (2 : ℂ), mul_neg, inv_neg]
+  unfold partie_imaginaire
+  rw [map_smulₛₗ, hstar, map_sub, LinearMap.adjoint_adjoint, neg_smul]
+  have hsub : LinearMap.adjoint T - T = -(T - LinearMap.adjoint T) := by abel
+  rw [hsub, smul_neg, neg_neg]
+
+theorem decomposition_parties (T : V →ₗ[ℂ] V) :
+    T = partie_reelle T + Complex.I • partie_imaginaire T := by
+  have hI : Complex.I * (2 * Complex.I)⁻¹ = (2 : ℂ)⁻¹ := by field_simp
+  rw [partie_reelle, partie_imaginaire]
+  ext x
+  simp only [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.add_apply,
+    LinearMap.sub_apply, smul_add, smul_sub, smul_smul]
+  rw [hI]
+  module
+
+theorem adjoint_decomposition (T : V →ₗ[ℂ] V) :
+    LinearMap.adjoint T = partie_reelle T - Complex.I • partie_imaginaire T := by
+  conv_lhs => rw [decomposition_parties T]
+  rw [map_add, adjoint_partie_reelle, map_smulₛₗ, adjoint_partie_imaginaire,
+    starRingEnd_apply, Complex.star_def, Complex.conj_I]
+  rw [sub_eq_add_neg, neg_smul]
+
+/-- **Axler 7.23** — un opérateur complexe est normal si et seulement si
+ses parties réelle et imaginaire commutent. -/
+theorem normal_iff_parties_commute (T : V →ₗ[ℂ] V) :
+    normal T ↔ partie_reelle T * partie_imaginaire T
+      = partie_imaginaire T * partie_reelle T := by
+  have hdiff : T * LinearMap.adjoint T - LinearMap.adjoint T * T
+      = (Complex.I : ℂ) • ((2 : ℂ) • (partie_imaginaire T * partie_reelle T
+          - partie_reelle T * partie_imaginaire T)) := by
+    have hT := decomposition_parties T
+    have hTadj := adjoint_decomposition T
+    set A := partie_reelle T with hAdef
+    set B := partie_imaginaire T with hBdef
+    rw [hTadj, hT]
+    simp only [add_mul, mul_add, sub_mul, mul_sub, smul_mul_assoc, mul_smul_comm,
+      smul_smul, smul_sub]
+    module
+  constructor
+  · intro hT
+    have hzero : T * LinearMap.adjoint T - LinearMap.adjoint T * T = 0 :=
+      sub_eq_zero.mpr ((normal_iff_commute T).mp hT)
+    rw [hdiff] at hzero
+    rcases smul_eq_zero.mp hzero with hI | h2
+    · exact absurd hI Complex.I_ne_zero
+    · rcases smul_eq_zero.mp h2 with h2' | hsub
+      · norm_num at h2'
+      · exact (sub_eq_zero.mp hsub).symm
+  · intro hab
+    have hcomm : T * LinearMap.adjoint T = LinearMap.adjoint T * T := by
+      rw [← sub_eq_zero, hdiff, hab, sub_self, smul_zero, smul_zero]
+    exact (normal_iff_commute T).mpr hcomm
+
+end PartiesReelles
+
 end
 
 end Linear
