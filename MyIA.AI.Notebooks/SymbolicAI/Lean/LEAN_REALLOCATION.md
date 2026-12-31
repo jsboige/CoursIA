@@ -161,28 +161,28 @@ hors catalogue généré et hors `docs/`) ·
 
 Les chemins suivants sont relatifs à `MyIA.AI.Notebooks/` : le préfixe source est `SymbolicAI/Lean/Analyse/` et le préfixe destination est `SciencesCalcul/Mathematiques/Analyse/`. La fusion #35433 (`086380f640c`) conserve chaque nom ci-dessous.
 
-| Nom sous les deux préfixes | Destination livrée |
-|---|---|
-| `ANALYSE-06-Sensibilite-2026-Lean-CSharp.ipynb` | Analyse |
-| `ANALYSE-06-Sensibilite-2026-Lean-Rust.ipynb` | Analyse |
-| `ANALYSE-09-Tuilage-Aperiodique-Rust.ipynb` | Analyse |
-| `ANALYSE-10-Reflexion-Thurston-CSharp.ipynb` | Analyse |
-| `ANALYSE-12-Comptage-Matching-Lean-CSharp.ipynb` | Analyse |
-| `ANALYSE-14-Euler-Navier-Stokes-Rust.ipynb` | Analyse |
-| `ANALYSE-14b-Lire-Ecoulement-CSharp.ipynb` | Analyse |
-| `ANALYSE-14b-Lire-Ecoulement-Python.ipynb` | Analyse |
-| `ANALYSE-14c-Certificats-Chaine-Euler-Python.ipynb` | Analyse |
-| `ANALYSE-14d-Chronologie-Navier-Stokes-CSharp.ipynb` | Analyse |
-| `ANALYSE-14d-Chronologie-Navier-Stokes-Python.ipynb` | Analyse |
-| `ANALYSE-15-Pisot-Substitution-Conjecture-Python.ipynb` | Analyse |
-| `ANALYSE-15-Pisot-Substitution-Conjecture-Rust.ipynb` | Analyse |
-| `ANALYSE-16-Krzyz-Coefficient-Conjecture-Python.ipynb` | Analyse |
-| `ANALYSE-16-Krzyz-Coefficient-Conjecture-Rust.ipynb` | Analyse |
-| `ANALYSE-17-Digestion-Preuve-Generee-IA-Sous-Espace-Invariant-Python.ipynb` | Analyse |
-| `ANALYSE-17-Digestion-Preuve-Generee-IA-Sous-Espace-Invariant-Rust.ipynb` | Analyse |
-| `ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-Python.ipynb` | Analyse |
-| `ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-Rust.ipynb` | Analyse |
-| `ANALYSE-20-Novikov-Conjecture-Python.ipynb` | Analyse |
+| Nom sous les deux préfixes |
+|---|
+| `ANALYSE-06-Sensibilite-2026-Lean-CSharp.ipynb` |
+| `ANALYSE-06-Sensibilite-2026-Lean-Rust.ipynb` |
+| `ANALYSE-09-Tuilage-Aperiodique-Rust.ipynb` |
+| `ANALYSE-10-Reflexion-Thurston-CSharp.ipynb` |
+| `ANALYSE-12-Comptage-Matching-Lean-CSharp.ipynb` |
+| `ANALYSE-14-Euler-Navier-Stokes-Rust.ipynb` |
+| `ANALYSE-14b-Lire-Ecoulement-CSharp.ipynb` |
+| `ANALYSE-14b-Lire-Ecoulement-Python.ipynb` |
+| `ANALYSE-14c-Certificats-Chaine-Euler-Python.ipynb` |
+| `ANALYSE-14d-Chronologie-Navier-Stokes-CSharp.ipynb` |
+| `ANALYSE-14d-Chronologie-Navier-Stokes-Python.ipynb` |
+| `ANALYSE-15-Pisot-Substitution-Conjecture-Python.ipynb` |
+| `ANALYSE-15-Pisot-Substitution-Conjecture-Rust.ipynb` |
+| `ANALYSE-16-Krzyz-Coefficient-Conjecture-Python.ipynb` |
+| `ANALYSE-16-Krzyz-Coefficient-Conjecture-Rust.ipynb` |
+| `ANALYSE-17-Digestion-Preuve-Generee-IA-Sous-Espace-Invariant-Python.ipynb` |
+| `ANALYSE-17-Digestion-Preuve-Generee-IA-Sous-Espace-Invariant-Rust.ipynb` |
+| `ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-Python.ipynb` |
+| `ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-Rust.ipynb` |
+| `ANALYSE-20-Novikov-Conjecture-Python.ipynb` |
 
 ### `Galois` — 2 carnets
 
