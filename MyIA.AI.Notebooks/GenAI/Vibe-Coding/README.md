@@ -458,6 +458,9 @@ Le répertoire `docs/` contient :
 | [CLUSTER-ORCHESTRATION.md](docs/CLUSTER-ORCHESTRATION.md) | Orchestration cluster (coordinateur/workers, MCPs maison, RooSync) — le vibe-coding à l'échelle d'une flotte |
 | [CARTE-ESPACES.md](docs/CARTE-ESPACES.md) | Carte des espaces de la série (#14526) : inventaire mesuré des workspaces et voisins, classification, arborescence cible et plan de PRs atomiques |
 | [ROSTER-MACHINES.md](docs/ROSTER-MACHINES.md) | Roster daté des identités machine:workspace du cluster (#14527) : quatre groupes (actifs, dormants, joignables par WAKE, redondants) par faisceau de preuves, en attente du choix utilisateur |
+| [exploitation-disques.md](docs/exploitation-disques.md) | Exploitation Maintenance — disques qui se remplissent : bandes d'alerte, porte d'admission, épisodes mesurés (#4427) |
+| [exploitation-memoire.md](docs/exploitation-memoire.md) | Exploitation Maintenance — mémoire qui manque : famine, pression de commit, machine virtuelle pleine (#4427) |
+| [exploitation-redemarrages.md](docs/exploitation-redemarrages.md) | Exploitation Maintenance — redémarrages, veilles et machines muettes : les pannes types et comment on les reconnaît (#4427) |
 | [Claude-Code/docs/](Claude-Code/docs/) | Documentation Claude Code (installation, concepts, aide-mémoire) |
 | [Roo-Code/docs/](Roo-Code/docs/) | Documentation Roo Code (installation, guide) |
 | [activites/](../activites/) | Activités pédagogiques (déménagées hors Vibe-Coding, #18223 — lieu unique `GenAI/activites/`) |
