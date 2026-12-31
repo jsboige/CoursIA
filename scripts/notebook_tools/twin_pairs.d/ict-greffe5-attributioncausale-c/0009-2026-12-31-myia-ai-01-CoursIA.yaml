@@ -1,0 +1,12 @@
+date: '2026-12-31'
+by: myia-ai-01:CoursIA
+python_sha: ba4ba091e702cb3e9b5027fbc13002c9828ef7db
+csharp_sha: 8129fe6b68266f72d2e7b549615b24b504cdeadf
+content_python_sha: 7b4599c51b9e6dfb014beb409e72787d4493096310394c0712394335cdb8d83f
+content_csharp_sha: 1071f1636689c5f99b37b46b739b257ab027fc8312b957bc7e5068eab48111bc
+rust_sha: 9bb49c0b56de5c206ea8757264ebb60ba38408a2
+content_rust_sha: a88697fd4e0aefb0b61c076c23a34b0a33110a8f060bfa7f3a63685524047c07
+reason: 'Fusion de main : la derniere empreinte (0008) datait d''avant le jumeau Rust.
+  Parite relue sur l''arbre fusionne : conformite Rust sans ecart, carnets Python
+  et Rust inchanges sur le fond, seuls des liens ont suivi des renommages.'
+audit_kind: manual
