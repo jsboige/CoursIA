@@ -15,7 +15,7 @@
   direction (c) ⇒ (a) (7.31), base orthonormée de vecteurs propres de
   l'opérateur de 7.19 sur `ℂ²` (7.33), opérateurs positifs (7.34 ;
   7.38, sens (a) ⇒ (b) et (f) ⇒ (a) ; 7.43), isométries et opérateurs
-  unitaires (7.44, 7.49, 7.52, 7.53). Restent à écrire : l'autre direction
+  unitaires (7.44, 7.49, 7.51, 7.53). Restent à écrire : l'autre direction
   de 7.31 (un opérateur normal sur `ℂ` est diagonalisable dans une base
   orthonormée, par le théorème de Schur 6.38), puis les sections 7E et 7F
   (valeurs singulières).
@@ -1126,11 +1126,11 @@ theorem isometrie_iff_inner {S : E →ₗ[𝕜] F} :
   · intro h v
     exact norm_eq_of_inner_self_re_eq (congrArg RCLike.re (h v v))
 
-/-- **Axler 7.52** — un opérateur `S` est unitaire s'il est une isométrie
+/-- **Axler 7.51** — un opérateur `S` est unitaire s'il est une isométrie
 inversible. -/
 def unitaire (S : E →ₗ[𝕜] E) : Prop := isometrie S ∧ Function.Bijective S
 
-/-- **Axler 7.53 (a) ⇔ (d)** — `S` est unitaire si et seulement si
+/-- **Axler 7.53 (a) ⇔ (b)** — `S` est unitaire si et seulement si
 `S* ∘ₗ S = id` et `S ∘ₗ S* = id` : la seconde égalité suit de la première
 par surjectivité, et réciproquement les deux égalités donnent l'isométrie
 et la bijectivité. -/
