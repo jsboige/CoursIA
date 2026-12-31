@@ -1075,6 +1075,18 @@ jobs:
       - name: "Installer les dependances declarees par les modules testes (mpmath, trueskill)"
         run: pip install --quiet "mpmath>=1.3" "trueskill>=0.4.5,<1"
 
+      # #35521 -- la suite du prouveur, chaine d'import suivante apres dotenv.
+      # `prover/provers.py` importe `otel_setup`, qui importe le SDK
+      # opentelemetry en tete : quatre fichiers de test mouraient a la
+      # collecte (test_provider_gate_18709, test_reverify_tri_state,
+      # test_run_prover_bg_gate, test_structural_proof_gate) sur toute PR
+      # qui touche le prouveur ET un fichier de `scripts/**` -- le plafond de
+      # taille, donc presque toutes. Memes trois paquets et memes versions
+      # que la suite lourde (`install_scripts_tests_deps.sh`), pour que les
+      # tests soient JOUES et non sautes.
+      - name: "Installer les dependances de la suite du prouveur (opentelemetry-sdk, pydantic, openai)"
+        run: pip install --quiet "opentelemetry-sdk>=1.20.0" "pydantic==2.12.5" "openai==2.24.0"
+
       # Porte de fast-lane-shadow.yml :: fast-lane. Le moteur emet un
       # check-run nomme par garde absorbe (API Checks) : la granularite
       # visible sur la PR est preservee, seule l'infrastructure etait

@@ -18,7 +18,13 @@ Ce fichier porte deux temoins :
 * le **TEMOIN DE CONTRAT** (`fixtures/lean_exec_command_golden.json`) :
   la sortie OBSERVEE de la commande sur une matriz de cas enregistres,
   ecrite depuis le code d'AVANT la deplacement des decisions. Apres, elle
-  se rejoue et doit rendre la meme chose, octet pour octet.
+  se rejoue et doit rendre la meme chose, octet pour octet. Le temoin a
+  ete RE-ENREGISTRE apres le changement DELIBERE du contrat du 29/12
+  (issue #31773, point 3 ; PR #35554) : le motif de verdict sort sur
+  stderr dans les DEUX modes, la sortie JSON restant pure sur stdout.
+  Les cinq scenarios en mode ``--json`` portent donc desormais le motif
+  sur stderr, la ou le temoin d'avant portait ``stderr`` vide ; les seize
+  autres scenarios sont inchanges octet pour octet.
 
 Les valeurs mesurees sur la machine (memoire disponible, commit, espace
 disque, identifiant de run, duree, numero de processus) sont masquees :
@@ -652,12 +658,16 @@ def _rejouer(spec: dict) -> dict:
 
 @POSIX_SEULEMENT
 def test_le_contrat_de_la_commande_est_inchange():
-    """Le temoin de contrat : la commande rend la MEME chose qu'avant.
+    """Le temoin de contrat : la commande rend la MEME chose qu'au dernier
+    enregistrement.
 
     Les cas sont ceux de la matrice enregistree : admission accordee,
     refus de budget, refus de cap avec attente, file pleine, budget de
     threads, choix de backend (lacune, epingle, bascule, cache d'origine
-    inconnue, registre illisible).
+    inconnue, registre illisible). Le dernier enregistrement est celui du
+    29/12 (PR #35554, point 3 de #31773) : le motif de verdict sort sur
+    stderr dans les DEUX modes. Un changement du contrat se decide et
+    s'ecrit ; il ne se constate pas par un temoin rouge.
     """
     golden = json.loads(GOLDEN_PATH.read_text(encoding="utf-8"))
     attendus = {spec["nom"]: spec for spec in golden["scenarios"]}

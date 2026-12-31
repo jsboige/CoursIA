@@ -449,22 +449,40 @@ def test_le_tapis_precharge_l_activite_en_phase_reseau(monkeypatch):
     C'est ce qui rend la lecture des claims SANS reseau : sans ce
     prefetch, le LECTEUR demanderait `gh pr view` -- une fois par issue
     que la PR reference (25 appels mesures le 2026-11-05).
+
+    #24823 tranche 5 -- le prefetch porte sur le SUPER-ENSEMBLE des PRs
+    ouvertes dont le corps reference une issue du pool. La PREDICTION
+    (`prefetch_claim_activity`, qui ne couvre que les claims PERIMES
+    predictibles) ne le couvre pas : deux PRs mesurees le 29/12 (#35493,
+    lane po-2027 ; #35340, lane po-2024) etaient demandees par le lecteur
+    et absentes de la prediction -- l'une des deux est tombee DANS LA
+    BOUCLE. Le super-ensemble, lui, couvre par construction tout ce que
+    la boucle peut demander.
     """
     appele: dict = {}
 
-    def faux(numbers, cache_path=None, threshold_h=48.0, my_lane=None):
-        appele["numbers"] = list(numbers)
-        appele["cache_path"] = cache_path
-        appele["my_lane"] = my_lane
-        return 3
+    clc_faux = types.SimpleNamespace(
+        _collect_delivered_pr_refs=lambda nums: [],
+        _prefetch_pr_states=lambda refs: {},
+        _PR_STATE_CACHE={},
+        _PR_ACTIVITY_CACHE={},
+        _OPEN_PRS_MEMO=[],
+        open_prs_from_cache=lambda cache_path: [
+            {"number": 71, "body": "refs #1 -- lane myia-po-2023:CoursIA-2"},
+            {"number": 72, "body": "rien a voir"},
+        ],
+        _referenced_issue_numbers=lambda body: ({1} if "#1" in body else set()),
+        set_snapshot=lambda snapshot: None)
 
-    monkeypatch.setattr(pig, "_claim_reader_module",
-                        lambda: types.SimpleNamespace(
-                            prefetch_claim_activity=faux,
-                            _collect_delivered_pr_refs=lambda nums: [],
-                            _prefetch_pr_states=lambda refs: {},
-                            _PR_STATE_CACHE={},
-                            set_snapshot=lambda snapshot: None))
+    def faux(numbers):
+        appele["numbers"] = list(numbers)
+        for number in numbers:
+            clc_faux._PR_ACTIVITY_CACHE[number] = {"commits": [],
+                                                    "comments": []}
+        return len(numbers)
+
+    clc_faux.prefetch_pr_activity = faux
+    monkeypatch.setattr(pig, "_claim_reader_module", lambda: clc_faux)
     monkeypatch.setattr(pig, "_gh_snapshot_module",
                         lambda: types.SimpleNamespace(
                             load_snapshot=lambda repo: {"meta": {}}))
@@ -478,11 +496,82 @@ def test_le_tapis_precharge_l_activite_en_phase_reseau(monkeypatch):
     monkeypatch.delenv("PYTEST_CURRENT_TEST")
     etats, activites = pig._belt_pr_prefetches([1, 2], "myia-ai-01:CoursIA-2",
                                                "c:/tmp/x.json")
-    assert activites == 3
     assert etats == 0
-    assert appele["numbers"] == [1, 2]
-    assert appele["cache_path"] == "c:/tmp/x.json"
-    assert appele["my_lane"] == "myia-ai-01:CoursIA-2"
+    assert activites == 1
+    # Le super-ensemble : la PR qui reference #1 (dans la fenetre), pas
+    # celle qui n'y reference rien.
+    assert appele["numbers"] == [71]
+
+
+def _lecteur_faux(cache_activite: dict):
+    """Un LECTEUR factice pour la phase reseau du tapis."""
+    return types.SimpleNamespace(
+        _collect_delivered_pr_refs=lambda nums: [],
+        _prefetch_pr_states=lambda refs: {},
+        _PR_STATE_CACHE={},
+        _PR_ACTIVITY_CACHE=cache_activite,
+        _OPEN_PRS_MEMO=[],
+        open_prs_from_cache=lambda cache_path: [
+            {"number": 71, "body": "refs #1"}],
+        _referenced_issue_numbers=lambda body: ({1} if "#1" in body else set()),
+        set_snapshot=lambda snapshot: None)
+
+
+def test_le_repli_unitaire_ne_relit_pas_une_pr_deja_en_cache(monkeypatch):
+    """#24823 tranche 6 -- la tranche d'extension ne relit pas les PRs que le
+    lot amont a deja remplies.
+
+    Temoin NEGATIF du fix : `prefetch_pr_activity` rend 0 quand il n'y a
+    RIEN a charger (le cache est plein) ; un repli unitaire non filtre
+    relisait alors chaque PR -- 64 `gh pr view` DANS LA BOUCLE (mesure du
+    29/12, tranche 5 : c'etaient 64 PRs DEJA en cache).
+    """
+    appele = {"unitaire": 0}
+
+    def faux_activite(pr_number):
+        appele["unitaire"] += 1
+        return {"commits": [], "comments": []}
+
+    monkeypatch.setattr(pig, "_gh_pr_activity", faux_activite)
+    clc_faux = _lecteur_faux({71: {"commits": [], "comments": []}})
+    clc_faux.prefetch_pr_activity = lambda numbers: 0
+    monkeypatch.setattr(pig, "_claim_reader_module", lambda: clc_faux)
+    monkeypatch.setattr(pig, "_gh_snapshot_module",
+                        lambda: types.SimpleNamespace(
+                            load_snapshot=lambda repo: {"meta": {}}))
+    monkeypatch.delenv("PYTEST_CURRENT_TEST", raising=False)
+
+    etats, activites = pig._belt_pr_prefetches([1, 2], "myia-ai-01:CoursIA-2",
+                                               "c:/tmp/x.json")
+    assert appele["unitaire"] == 0
+    assert activites == 0
+    assert etats == 0
+
+
+def test_le_repli_unitaire_charge_une_pr_absente_du_cache(monkeypatch):
+    """Controle POSITIF du fix : une PR que le lot n'a pas remplie est lue
+    UNITAIREMENT -- ici, en phase reseau, jamais dans la boucle."""
+    appele = {"unitaire": []}
+
+    def faux_activite(pr_number):
+        appele["unitaire"].append(pr_number)
+        return {"commits": [], "comments": []}
+
+    monkeypatch.setattr(pig, "_gh_pr_activity", faux_activite)
+    cache: dict = {}
+    clc_faux = _lecteur_faux(cache)
+    clc_faux.prefetch_pr_activity = lambda numbers: 0
+    monkeypatch.setattr(pig, "_claim_reader_module", lambda: clc_faux)
+    monkeypatch.setattr(pig, "_gh_snapshot_module",
+                        lambda: types.SimpleNamespace(
+                            load_snapshot=lambda repo: {"meta": {}}))
+    monkeypatch.delenv("PYTEST_CURRENT_TEST", raising=False)
+
+    etats, activites = pig._belt_pr_prefetches([1, 2], "myia-ai-01:CoursIA-2",
+                                               "c:/tmp/x.json")
+    assert appele["unitaire"] == [71]
+    assert 71 in cache
+    assert activites == 1
 
 
 def test_la_prediction_des_prs_porte_sur_les_claims_perimes(monkeypatch):

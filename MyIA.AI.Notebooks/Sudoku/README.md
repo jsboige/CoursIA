@@ -4,9 +4,9 @@ pagetitle: "Sudoku — comparer les méthodes de résolution"
 
 <!-- CATALOG-STATUS
 series: Sudoku
-pedagogical_count: 66
-breakdown: root=66
-maturity: BETA=65, DRAFT=1
+pedagogical_count: 70
+breakdown: root=70
+maturity: BETA=70
 -->
 
 [↑ Parcours de notebooks](../README.md) · [Search : recherche et contraintes](../Search/README.md)
@@ -87,6 +87,7 @@ Le public indiqué reprend la profondeur des contenus : les preuves du palier 19
 | 23 | AlexNot — [Python](Sudoku-23-AlexNot-ProgramSearch-Python.ipynb) | Exécuter le solveur symbolique AlexNot sur un exemple ARC borné, puis cartographier son langage de programmes face à celui des recettes Sudoku. | Recherche | — |
 | 24 | AlexNot, comparaison — [Python](Sudoku-24-AlexNot-BudgetComparison-Python.ipynb) | Comparer l'énumération exhaustive et une recherche guidée inspirée d'AlexNot sous une borne de grammaire commune (motif ≤ 3), puis distinguer cette comparaison d'une expérience à nombre égal de présentations à l'écran ; rapporter diversité et généralisation sur un jeu d'évaluation séparé. | Recherche | — |
 | 25 | AlexNot, budget d'audits égal — [Python](Sudoku-25-AlexNot-EqualOracleBudget-Python.ipynb) | Donner à l'énumération et à la recherche évolutive le même nombre d'audits de recettes, sous une grammaire commune, puis comparer ce que leurs recettes font sur 48 grilles d'évaluation. | Recherche | — |
+| 26 | Deux lectures de la difficulté — [Python](Sudoku-26-DifficultyCalibration-Python.ipynb) | Confronter deux classificateurs de difficulté construits par des étudiants — une échelle à cinq niveaux et un score pondéré, trois niveaux et un nombre de nœuds de recherche — sur les mêmes 187 grilles des six corpus, toutes certifiées à solution unique par un oracle commun ; rapporter leurs accords de rang et leurs désaccords. | Recherche | — |
 
 ## Approfondissements — Licence et Recherche
 

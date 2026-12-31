@@ -18,7 +18,9 @@
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Rust.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-05-Nombres-Sans-Dimension-Python.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
-    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb"
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-08-Temperature-Echelles-Thermiques-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-09-Horizons-Cosmologiques-Python.ipynb"
   ],
   "notebook_tree": [
     {
@@ -121,6 +123,22 @@
       "depth": 3,
       "label_fr": "Lois d'échelle et exposants — Python",
       "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Echelles/08",
+      "decimal_path": "1.1.4.11",
+      "depth": 3,
+      "label_fr": "Température et échelles thermiques — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-08-Temperature-Echelles-Thermiques-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Echelles/09",
+      "decimal_path": "1.1.4.12",
+      "depth": 3,
+      "label_fr": "Âge et horizon cosmologiques — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-09-Horizons-Cosmologiques-Python.ipynb"
     }
   ],
   "concepts": [
@@ -2169,6 +2187,350 @@
           "kind": "close"
         }
       ]
+    },
+    {
+      "id": "969c4369-39f8-51e4-b9dc-f24268e79bf4",
+      "path": "sciencescalcul/temperature-echelles-thermiques",
+      "decimal_path": "8",
+      "depth": 0,
+      "label_fr": "Température et échelles thermiques",
+      "label_en": "Temperature and thermal scales",
+      "definition_fr": "Le carnet convertit une énergie en kelvin par la constante de Boltzmann, contrôle le pont sur deux valeurs publiées, distingue trois natures de température — mesurée, sortie de modèle, échelle caractéristique —, recalcule les constantes et densités publiées du rayonnement, puis éprouve par un modèle d'ionisation l'inférence qu'une échelle d'énergie serait une température de transition.",
+      "definition_en": "The notebook converts an energy into kelvin through the Boltzmann constant, checks the bridge on two published values, distinguishes three kinds of temperature — measured, model output, characteristic scale —, recomputes the published radiation constants and densities, then tests with an ionisation model the inference that an energy scale would be a transition temperature.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-08-Temperature-Echelles-Thermiques-Python.ipynb",
+          "cell_id": "354fabb3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-08-Temperature-Echelles-Thermiques-Python.ipynb",
+          "cell_id": "6bdf8a40"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-08-Temperature-Echelles-Thermiques-Python.ipynb",
+          "cell_id": "64a3e28b"
+        }
+      ],
+      "prerequisites": [
+        "399dba6c-d74f-5675-87de-baad9c7ced92",
+        "fe20f6df-0777-5f97-994b-06403347a4cc",
+        "40d027a0-e4c8-5562-980d-87631f2c17b4"
+      ],
+      "matches": []
+    },
+    {
+      "id": "33964689-2d9f-50e7-b123-bc2a1b8ac782",
+      "path": "sciencescalcul/temperature-echelles-thermiques/pont-kelvin-energie-exact",
+      "decimal_path": "8.1",
+      "depth": 1,
+      "label_fr": "Le kelvin est une énergie déguisée : un pont exact, contrôlé sur deux valeurs publiées",
+      "label_en": "The kelvin is a disguised energy: an exact bridge, checked on two published values",
+      "definition_fr": "k, N_A, c, h et e sont des constantes à valeur définie : convertir revient à multiplier ou diviser par k. Le recalcul de k en eV/K retrouve la table à 1,7e-11 en relatif ; 1 eV vaut 11 604,5 K et 1 K vaut 0,086173 meV ; le produit N_A k est la constante molaire des gaz parfaits, 8,314 462 618 J/(mol K). À 300 K, kT vaut 0,025852 eV et son inverse 38,681727 eV^-1 tombe dans l'incertitude publiée [38,681 740(22)]^-1 (écart relatif −3,3e-7 pour une incertitude annoncée de 5,7e-7). Ce contrôle porte sur les unités et les valeurs employées, pas sur un système physique : la conversion est un changement d'axe et ne dit rien de la température d'un objet.",
+      "definition_en": "k, N_A, c, h and e are defining constants: converting amounts to multiplying or dividing by k. Recomputing k in eV/K matches the table to 1.7e-11 relative; 1 eV equals 11,604.5 K and 1 K equals 0.086173 meV; the product N_A k is the molar gas constant, 8.314462618 J/(mol K). At 300 K, kT equals 0.025852 eV and its inverse 38.681727 eV^-1 falls within the published uncertainty [38.681740(22)]^-1 (relative gap −3.3e-7 for an announced uncertainty of 5.7e-7). This check bears on the units and values used, not on a physical system: conversion is a change of axis and says nothing about the temperature of an object.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-08-Temperature-Echelles-Thermiques-Python.ipynb",
+          "cell_id": "b4d1d9d5"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-08-Temperature-Echelles-Thermiques-Python.ipynb",
+          "cell_id": "f6e5d62c"
+        }
+      ],
+      "prerequisites": [
+        "969c4369-39f8-51e4-b9dc-f24268e79bf4"
+      ],
+      "matches": []
+    },
+    {
+      "id": "d97678c7-ccfd-5a6b-937a-47b9611a8da6",
+      "path": "sciencescalcul/temperature-echelles-thermiques/trois-natures-de-temperature",
+      "decimal_path": "8.2",
+      "depth": 1,
+      "label_fr": "Trois natures de température : mesurée, sortie de modèle, échelle caractéristique",
+      "label_en": "Three kinds of temperature: measured, model output, characteristic scale",
+      "definition_fr": "La température actuelle du fond diffus, T0 = 2,7255 ± 0,0006 K, est mesurée ; sa conversion donne kT0 = 0,2349 ± 0,0001 meV. La température effective du Soleil, déduite par L = 4πR²σT⁴ des grandeurs nominales du tableau 2.1 (L = 3,828e26 W, R = 6,957e8 m), vaut 5 772,0 K, la valeur annoncée par la table. L'énergie de Rydberg, 13,6057 eV, correspond à 157 888 K : une échelle caractéristique, associée à aucun système à cette température. La constante de Stefan-Boltzmann recalculée par π²k⁴/(60ħ³c²) vaut 5,670 374 419e-8 W m^-2 K^-4. Le statut de la valeur change ce que le nombre autorise à conclure : l'accord sur la température effective atteste la cohérence interne du calcul, pas la nature de la surface du Soleil.",
+      "definition_en": "The current cosmic microwave background temperature, T0 = 2.7255 ± 0.0006 K, is measured; its conversion gives kT0 = 0.2349 ± 0.0001 meV. The Sun's effective temperature, deduced through L = 4πR²σT⁴ from the nominal quantities of table 2.1 (L = 3.828e26 W, R = 6.957e8 m), is 5772.0 K, the value announced by the table. The Rydberg energy, 13.6057 eV, corresponds to 157,888 K: a characteristic scale, attached to no system at that temperature. The Stefan-Boltzmann constant recomputed from π²k⁴/(60ħ³c²) is 5.670374419e-8 W m^-2 K^-4. The status of the value changes what the number allows one to conclude: agreement on the effective temperature attests the internal consistency of the calculation, not the nature of the Sun's surface.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-08-Temperature-Echelles-Thermiques-Python.ipynb",
+          "cell_id": "6cf4fd0e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-08-Temperature-Echelles-Thermiques-Python.ipynb",
+          "cell_id": "3562c795"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-08-Temperature-Echelles-Thermiques-Python.ipynb",
+          "cell_id": "7ec731ab"
+        }
+      ],
+      "prerequisites": [
+        "969c4369-39f8-51e4-b9dc-f24268e79bf4",
+        "33964689-2d9f-50e7-b123-bc2a1b8ac782"
+      ],
+      "matches": []
+    },
+    {
+      "id": "b1a87347-549f-5f73-a1b8-4cb066f381ab",
+      "path": "sciencescalcul/temperature-echelles-thermiques/facteur-boltzmann-est-une-largeur",
+      "decimal_path": "8.3",
+      "depth": 1,
+      "label_fr": "Le facteur de Boltzmann est une largeur, pas l'énergie d'une particule",
+      "label_en": "The Boltzmann factor is a width, not the energy of a particle",
+      "definition_fr": "À l'équilibre, le poids relatif d'un état situé à l'énergie E au-dessus du fondamental est exp(−E/kT), relation posée comme hypothèse de modèle. À E = kT ce poids vaut e^-1 ≈ 0,37. Pour l'énergie de Rydberg, le facteur vaut 10^-0,4 à l'échelle de la Rydberg (157 888 K), 10^-11,9 à la température nominale du Soleil (5 772 K) et 10^-25 159 à celle du fond diffus (2,7255 K) : le même seuil est franchissable ou non selon la largeur de la distribution. Une température unique suppose l'équilibre ; hors équilibre, plusieurs grandeurs peuvent résumer la population des états.",
+      "definition_en": "At equilibrium, the relative weight of a state at energy E above the ground state is exp(−E/kT), posed as a model assumption. At E = kT this weight equals e^-1 ≈ 0.37. For the Rydberg energy the factor is 10^-0.4 at the Rydberg scale (157,888 K), 10^-11.9 at the Sun's nominal temperature (5,772 K) and 10^-25,159 at the CMB temperature (2.7255 K): the same threshold is reachable or not depending on the width of the distribution. A single temperature presupposes equilibrium; out of equilibrium, several quantities may summarise the state population.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-08-Temperature-Echelles-Thermiques-Python.ipynb",
+          "cell_id": "002018cc"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-08-Temperature-Echelles-Thermiques-Python.ipynb",
+          "cell_id": "a3f60603"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-08-Temperature-Echelles-Thermiques-Python.ipynb",
+          "cell_id": "f706d083"
+        }
+      ],
+      "prerequisites": [
+        "969c4369-39f8-51e4-b9dc-f24268e79bf4",
+        "d97678c7-ccfd-5a6b-937a-47b9611a8da6"
+      ],
+      "matches": []
+    },
+    {
+      "id": "9e9a92df-3510-510e-a7f4-7c8793b4c8c1",
+      "path": "sciencescalcul/temperature-echelles-thermiques/recalculer-constantes-rayonnement",
+      "decimal_path": "8.4",
+      "depth": 1,
+      "label_fr": "Recalculer les constantes et densités publiées du rayonnement",
+      "label_en": "Recomputing the published radiation constants and densities",
+      "definition_fr": "Quatre grandeurs sont recalculées depuis leur formule publiée et comparées à la valeur du tableau : σ par π²k⁴/(60ħ³c²) (écart relatif 3,3e-11), la constante de Wien b = hc/(kx) avec x racine de 5(1−e^-x) = x trouvée par bissection, x = 4,965114, b = 2,897 771 955e-3 m K (écart 6,4e-11), soit des pics à 502,0 nm pour le Soleil et 1,0632 mm pour le fond diffus ; la racine jumelle de la luminance par fréquence, 3(1−e^-x) = x, vaut 2,821439 et montre que le pic dépend de la variable choisie. Pour le fond diffus à T0, n_γ = 2ζ(3)/π²(kT/ħc)³ = 410,7268 cm^-3 (publié 410,7(3), écart 6,5e-5), l'énergie volumique 0,26057 eV cm^-3 (table ≈ 0,260) et la masse volumique 4,64509e-34 g cm^-3 (publié 4,645(4)e-34, écart 2,0e-5). Ces accords attestent la bonne transcription des formules et des unités, pas la validité du modèle du corps noir.",
+      "definition_en": "Four quantities are recomputed from their published formula and compared with the table value: σ through π²k⁴/(60ħ³c²) (relative gap 3.3e-11), the Wien constant b = hc/(kx) with x the root of 5(1−e^-x) = x found by bisection, x = 4.965114, b = 2.897771955e-3 m K (gap 6.4e-11), giving peaks at 502.0 nm for the Sun and 1.0632 mm for the CMB; the twin root for luminance per unit frequency, 3(1−e^-x) = x, equals 2.821439 and shows the peak depends on the chosen variable. For the CMB at T0, n_γ = 2ζ(3)/π²(kT/ħc)³ = 410.7268 cm^-3 (published 410.7(3), gap 6.5e-5), the volumetric energy 0.26057 eV cm^-3 (table ≈ 0.260) and the mass density 4.64509e-34 g cm^-3 (published 4.645(4)e-34, gap 2.0e-5). These agreements attest the correct transcription of formulas and units, not the validity of the blackbody model.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-08-Temperature-Echelles-Thermiques-Python.ipynb",
+          "cell_id": "cae0b895"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-08-Temperature-Echelles-Thermiques-Python.ipynb",
+          "cell_id": "0e4adba2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-08-Temperature-Echelles-Thermiques-Python.ipynb",
+          "cell_id": "040ffe27"
+        }
+      ],
+      "prerequisites": [
+        "969c4369-39f8-51e4-b9dc-f24268e79bf4",
+        "d97678c7-ccfd-5a6b-937a-47b9611a8da6"
+      ],
+      "matches": []
+    },
+    {
+      "id": "f0510328-4276-56a4-aac7-1c26e455a6d0",
+      "path": "sciencescalcul/temperature-echelles-thermiques/temoin-echelle-energie-n-est-pas-transition",
+      "decimal_path": "8.5",
+      "depth": 1,
+      "label_fr": "Témoin : une échelle d'énergie n'est pas une température de transition",
+      "label_en": "Witness: an energy scale is not a transition temperature",
+      "definition_fr": "L'inférence mise à l'épreuve — l'hydrogène ne resterait atomique qu'en dessous de 157 888 K, où kT égale son énergie d'ionisation — est contredite par un modèle annoncé comme tel : gaz d'hydrogène pur à l'équilibre (H, p, e), statistique classique des gaz parfaits, loi d'action de masse n_p n_e/n_H = n_Q,e exp(−χ/kT) avec χ l'énergie de Rydberg, densité de baryons proportionnelle à celle des photons au rapport η = n_b/n_γ = 6,123e-10 calculé aux densités actuelles. La fraction ionisée x_e = 2/(1+√(1+4/s)), s = n_Q,e exp(−χ/kT)/n_b, atteint 0,5 à 3 762,1 K dans ce modèle, soit un rapport de 42,0 avec l'échelle de Rydberg ; à 157 888 K, il reste 8,9e-16 d'atomes. L'écart s'explique par la densité d'états : à la transition n_Q,e/n_b = 8,42e17 et χ/kT = 41,97 = ln(2n_Q/n_b). La température trouvée est celle du modèle (équilibre, hydrogène pur, η aux densités actuelles), pas une température de recombinaison mesurée.",
+      "definition_en": "The inference under test — hydrogen would remain atomic only below 157,888 K, where kT equals its ionisation energy — is contradicted by a model announced as such: pure hydrogen gas at equilibrium (H, p, e), classical ideal-gas statistics, mass-action law n_p n_e/n_H = n_Q,e exp(−χ/kT) with χ the Rydberg energy, baryon density proportional to the photon density with ratio η = n_b/n_γ = 6.123e-10 computed from the present densities. The ionised fraction x_e = 2/(1+√(1+4/s)), s = n_Q,e exp(−χ/kT)/n_b, reaches 0.5 at 3,762.1 K in this model, a ratio of 42.0 to the Rydberg scale; at 157,888 K, 8.9e-16 of atoms remain. The gap is explained by the density of states: at the transition n_Q,e/n_b = 8.42e17 and χ/kT = 41.97 = ln(2n_Q/n_b). The temperature found is the model's (equilibrium, pure hydrogen, η at present densities), not a measured recombination temperature.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-08-Temperature-Echelles-Thermiques-Python.ipynb",
+          "cell_id": "2d0f1786"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-08-Temperature-Echelles-Thermiques-Python.ipynb",
+          "cell_id": "61cdfb30"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-08-Temperature-Echelles-Thermiques-Python.ipynb",
+          "cell_id": "481857b8"
+        }
+      ],
+      "prerequisites": [
+        "969c4369-39f8-51e4-b9dc-f24268e79bf4",
+        "b1a87347-549f-5f73-a1b8-4cb066f381ab",
+        "9e9a92df-3510-510e-a7f4-7c8793b4c8c1"
+      ],
+      "matches": []
+    },
+    {
+      "id": "12086304-e4e8-5b19-91b8-0162400137c8",
+      "path": "sciencescalcul/temperature-echelles-thermiques/ce-que-chaque-instrument-etablit",
+      "decimal_path": "8.6",
+      "depth": 1,
+      "label_fr": "Ce que chaque instrument établit, et ce qu'il n'établit pas",
+      "label_en": "What each instrument establishes, and what it does not",
+      "definition_fr": "Le tableau de synthèse sépare quatre instruments : la conversion par k établit une échelle d'énergie en kelvins, pas qu'un système se trouve à cette température ; le recalcul depuis les formules établit la bonne transcription de constantes et densités publiées, pas la validité du modèle du corps noir hors de son cadre ; le facteur de Boltzmann établit la largeur de la distribution des énergies à l'équilibre, pas l'énergie d'une particule donnée ; la loi d'action de masse établit la température de mi-ionisation dans le modèle, pas une température de transition mesurée.",
+      "definition_en": "The summary table separates four instruments: conversion by k establishes an energy scale in kelvins, not that a system is at that temperature; recomputation from published formulas establishes the correct transcription of published constants and densities, not the validity of the blackbody model outside its domain; the Boltzmann factor establishes the width of the energy distribution at equilibrium, not the energy of a given particle; the mass-action law establishes the half-ionisation temperature in the model, not a measured transition temperature.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-08-Temperature-Echelles-Thermiques-Python.ipynb",
+          "cell_id": "64a3e28b"
+        }
+      ],
+      "prerequisites": [
+        "969c4369-39f8-51e4-b9dc-f24268e79bf4",
+        "d97678c7-ccfd-5a6b-937a-47b9611a8da6",
+        "b1a87347-549f-5f73-a1b8-4cb066f381ab",
+        "9e9a92df-3510-510e-a7f4-7c8793b4c8c1",
+        "f0510328-4276-56a4-aac7-1c26e455a6d0"
+      ],
+      "matches": []
+    },
+    {
+      "id": "72768519-7a1d-5ffa-b06c-398209d1dd59",
+      "path": "sciencescalcul/age-et-horizon-cosmologiques",
+      "decimal_path": "9",
+      "depth": 0,
+      "label_fr": "Âge et horizon cosmologiques",
+      "label_en": "Cosmological age and horizon",
+      "definition_fr": "Le carnet calcule dans un modèle plat matière + constante cosmologique l'âge t0 = ∫da/[aH(a)] et le rayon propre actuel de l'horizon des particules Dp = c∫da/[a²H(a)], les contrôle sur les solutions fermées du modèle matière seule, mesure la convergence numérique et la sensibilité aux paramètres, et distingue un âge, une distance de Hubble et un horizon.",
+      "definition_en": "The notebook computes, in a flat matter + cosmological constant model, the age t0 = ∫da/[aH(a)] and the present proper radius of the particle horizon Dp = c∫da/[a²H(a)], checks them against the closed-form matter-only solutions, measures numerical convergence and sensitivity to the parameters, and distinguishes an age, a Hubble distance and a horizon.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-09-Horizons-Cosmologiques-Python.ipynb",
+          "cell_id": "863df96b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-09-Horizons-Cosmologiques-Python.ipynb",
+          "cell_id": "7b35e3f6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-09-Horizons-Cosmologiques-Python.ipynb",
+          "cell_id": "b2098e3a"
+        }
+      ],
+      "prerequisites": [
+        "b2b2f81b-9794-50e7-ae53-051e6e7f9b9a",
+        "8b9e25e2-9063-5a3a-8179-5b6b63d6f7c5",
+        "969c4369-39f8-51e4-b9dc-f24268e79bf4"
+      ],
+      "matches": []
+    },
+    {
+      "id": "4e37a5e0-67c0-50fe-8a1a-be0eb9ef62ce",
+      "path": "sciencescalcul/age-et-horizon-cosmologiques/modele-plat-integrales-sans-singularite",
+      "decimal_path": "9.1",
+      "depth": 1,
+      "label_fr": "Modèle plat, deux intégrales et le changement de variable qui les régularise",
+      "label_en": "Flat model, two integrals and the change of variable that regularises them",
+      "definition_fr": "Avec a0 = 1, H(a) = H0√(Ω_m a^-3 + Ω_Λ) et Ω_Λ = 1 − Ω_m ; l'âge t0 = ∫0^1 da/[aH(a)] et le rayon propre actuel de l'horizon des particules Dp = c∫0^1 da/[a²H(a)], ni rayon physique d'un objet ni horizon des événements. La substitution a = x² rend les intégrandes régulières, 2x²/√(Ω_m + Ω_Λx⁶) pour l'âge et 2/√(Ω_m + Ω_Λx⁶) pour l'horizon, intégrées par la règle de Simpson (n = 4096). Constantes : H0 = 67,4 km/s/Mpc donne un temps de Hubble de 14,50730 Ga et la même longueur en milliards d'années-lumière ; l'exemple publié est le Review of Particle Physics 2020, h = 0,674, Ω_m = 0,315, Ω_Λ = 0,685, âge 13,797 Ga, issu d'un ajustement à davantage de composantes.",
+      "definition_en": "With a0 = 1, H(a) = H0√(Ω_m a^-3 + Ω_Λ) and Ω_Λ = 1 − Ω_m; the age t0 = ∫0^1 da/[aH(a)] and the present proper radius of the particle horizon Dp = c∫0^1 da/[a²H(a)], neither the physical radius of an object nor the event horizon. The substitution a = x² makes the integrands regular, 2x²/√(Ω_m + Ω_Λx⁶) for the age and 2/√(Ω_m + Ω_Λx⁶) for the horizon, integrated by Simpson's rule (n = 4096). Constants: H0 = 67.4 km/s/Mpc gives a Hubble time of 14.50730 Ga and the same length in billion light-years; the published example is the Review of Particle Physics 2020, h = 0.674, Ω_m = 0.315, Ω_Λ = 0.685, age 13.797 Ga, from a fit with more components.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-09-Horizons-Cosmologiques-Python.ipynb",
+          "cell_id": "7b35e3f6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-09-Horizons-Cosmologiques-Python.ipynb",
+          "cell_id": "54e33287"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-09-Horizons-Cosmologiques-Python.ipynb",
+          "cell_id": "6b7bda06"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-09-Horizons-Cosmologiques-Python.ipynb",
+          "cell_id": "ba141f9b"
+        }
+      ],
+      "prerequisites": [
+        "72768519-7a1d-5ffa-b06c-398209d1dd59",
+        "b2b2f81b-9794-50e7-ae53-051e6e7f9b9a",
+        "8b9e25e2-9063-5a3a-8179-5b6b63d6f7c5"
+      ],
+      "matches": []
+    },
+    {
+      "id": "ecf9569a-67d4-5372-ba50-37f58b447c3a",
+      "path": "sciencescalcul/age-et-horizon-cosmologiques/controle-independant-contre-temoin-convergence",
+      "decimal_path": "9.2",
+      "depth": 1,
+      "label_fr": "Contrôle indépendant par les solutions fermées, contre-témoin ct0, convergence numérique",
+      "label_en": "Independent check by closed forms, ct0 counter-witness, numerical convergence",
+      "definition_fr": "Pour Ω_m = 1, les primitives exactes donnent t0 = 2/(3H0) = 9,671535 Ga et Dp = 2c/H0 = 29,014606 Gal : les deux quadratures retrouvent ces valeurs à 1e-10 près. Le contre-témoin remplace l'horizon par ct0 : l'écart, 19,343071 Gal, est détecté. Pour Ω_m = 0,315, le modèle rend un âge de 13,7962 Ga et un horizon de 47,0063 Gal ; le raffinement de 2048 à 4096 subdivisions change l'âge de 1,79e-13 Ga et l'horizon de 1,71e-13 Gal ; l'âge s'écarte de −0,0008 Ga de la valeur PDG 2020 (13,797 Ga).",
+      "definition_en": "For Ω_m = 1, the exact primitives give t0 = 2/(3H0) = 9.671535 Ga and Dp = 2c/H0 = 29.014606 Gly: both quadratures match these values to 1e-10. The counter-witness replaces the horizon by ct0: the gap, 19.343071 Gly, is detected. For Ω_m = 0.315, the model gives an age of 13.7962 Ga and a horizon of 47.0063 Gly; refining from 2048 to 4096 subdivisions changes the age by 1.79e-13 Ga and the horizon by 1.71e-13 Gly; the age differs by −0.0008 Ga from the PDG 2020 value (13.797 Ga).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-09-Horizons-Cosmologiques-Python.ipynb",
+          "cell_id": "abd267f7"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-09-Horizons-Cosmologiques-Python.ipynb",
+          "cell_id": "cd2a5f49"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-09-Horizons-Cosmologiques-Python.ipynb",
+          "cell_id": "9884be90"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-09-Horizons-Cosmologiques-Python.ipynb",
+          "cell_id": "fb90cd5e"
+        }
+      ],
+      "prerequisites": [
+        "72768519-7a1d-5ffa-b06c-398209d1dd59",
+        "4e37a5e0-67c0-50fe-8a1a-be0eb9ef62ce"
+      ],
+      "matches": []
+    },
+    {
+      "id": "5746e4ec-9f20-5b21-90f3-6e7d8ddf81e7",
+      "path": "sciencescalcul/age-et-horizon-cosmologiques/sensibilite-et-limites",
+      "decimal_path": "9.3",
+      "depth": 1,
+      "label_fr": "Sensibilité aux paramètres et limites du modèle",
+      "label_en": "Sensitivity to parameters and limits of the model",
+      "definition_fr": "À densités relatives fixées, l'âge et l'horizon sont proportionnels à 1/H0 : doubler H0 divise les deux par deux (vérifié à 1e-12 près). À plat, varier Ω_m modifie aussi Ω_Λ — ce n'est pas une variation indépendante dans un ajustement statistique : Ω_m = 0,25 donne 14,707 Ga et 51,616 Gal ; 0,315 donne 13,796 Ga et 47,006 Gal ; 0,40 donne 12,882 Ga et 42,630 Gal. Le raffinement numérique ne mesure ni les incertitudes sur les paramètres ni l'erreur due à l'omission du rayonnement ; le modèle ne prétend pas ajuster les observations.",
+      "definition_en": "At fixed relative densities, age and horizon are proportional to 1/H0: doubling H0 halves both (verified to 1e-12). In a flat model, varying Ω_m also changes Ω_Λ — not an independent variation in a statistical fit: Ω_m = 0.25 gives 14.707 Ga and 51.616 Gly; 0.315 gives 13.796 Ga and 47.006 Gly; 0.40 gives 12.882 Ga and 42.630 Gly. Numerical refinement measures neither parameter uncertainties nor the error from omitting radiation; the model does not claim to fit observations.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-09-Horizons-Cosmologiques-Python.ipynb",
+          "cell_id": "06dffd2c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-09-Horizons-Cosmologiques-Python.ipynb",
+          "cell_id": "d663d829"
+        }
+      ],
+      "prerequisites": [
+        "72768519-7a1d-5ffa-b06c-398209d1dd59",
+        "ecf9569a-67d4-5372-ba50-37f58b447c3a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "2578b41b-b9a0-5e59-98dd-aa11cd58adb3",
+      "path": "sciencescalcul/age-et-horizon-cosmologiques/age-distance-horizon-questions-distinctes",
+      "decimal_path": "9.4",
+      "depth": 1,
+      "label_fr": "Un âge, une distance de Hubble et un horizon répondent à des questions distinctes",
+      "label_en": "An age, a Hubble distance and a horizon answer distinct questions",
+      "definition_fr": "Le bilan distingue trois objets que la même intégrale ne confond pas : un âge, une distance de Hubble c/H0 instantanée — « pas automatiquement un horizon » — et un rayon propre d'horizon. Les résultats numériques dépendent des composantes retenues ; la vérification analytique sur le cas matière seule et l'étude de convergence contrôlent l'implémentation, pas l'adéquation du modèle aux données.",
+      "definition_en": "The summary distinguishes three objects the same integral does not conflate: an age, an instantaneous Hubble distance c/H0 — 'not automatically a horizon' — and a proper horizon radius. The numerical results depend on the retained components; the analytical check on the matter-only case and the convergence study control the implementation, not the adequacy of the model to the data.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-09-Horizons-Cosmologiques-Python.ipynb",
+          "cell_id": "6b7bda06"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-09-Horizons-Cosmologiques-Python.ipynb",
+          "cell_id": "b2098e3a"
+        }
+      ],
+      "prerequisites": [
+        "72768519-7a1d-5ffa-b06c-398209d1dd59",
+        "4e37a5e0-67c0-50fe-8a1a-be0eb9ef62ce",
+        "ecf9569a-67d4-5372-ba50-37f58b447c3a",
+        "5746e4ec-9f20-5b21-90f3-6e7d8ddf81e7"
+      ],
+      "matches": []
     }
   ]
 }
