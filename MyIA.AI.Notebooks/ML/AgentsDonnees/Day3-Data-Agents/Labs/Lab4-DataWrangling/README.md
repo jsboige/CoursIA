@@ -14,7 +14,7 @@ La troisième journée commence par un fichier assez petit pour refaire les calc
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 04 | [Préparer les transactions avec pandas](AgD-04-DataWrangling-Python.ipynb) | Diagnostiquer les valeurs absentes, choisir une règle de remplacement et vérifier les agrégats après conversion. | Bases de pandas | [Retrouver les 480](#le-total-dépend-de-la-clé) |
+| 04 | [Préparer les transactions avec pandas](AgD-04-DataWrangling-Python.ipynb) · [jumeau C#](AgD-04-DataWrangling-CSharp.ipynb) | Diagnostiquer les valeurs absentes, choisir une règle de remplacement et vérifier les agrégats après conversion. | Bases de pandas | [Retrouver les 480](#le-total-dépend-de-la-clé) |
 
 Le carnet s'ouvre sur la « règle des 80/20 », selon laquelle la préparation des données prend l'essentiel du temps d'un projet. Ici, trois décisions transforment le tableau initial.
 
