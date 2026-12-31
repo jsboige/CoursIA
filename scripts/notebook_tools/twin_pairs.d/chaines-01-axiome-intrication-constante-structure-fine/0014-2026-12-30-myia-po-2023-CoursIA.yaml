@@ -1,0 +1,11 @@
+date: '2026-12-30'
+by: myia-po-2023:CoursIA
+python_sha: 6e53d27787b6a6b6886ce935c285807b86c2f76d
+csharp_sha: 005f7dc21ee52a260328e49e55a18bffd4f4afbd
+content_python_sha: ef322378829406692ebade16af507caa719adfc21766c1e7f48d07f722a3255e
+content_csharp_sha: 8b93f2dd21102d0a8f512cd4944749d208716842c9c21c8e7366ca3a90f9e6ae
+rust_sha: 64ed977d3510d0ce6b827358acb25ac8c96fc793
+content_rust_sha: 525303e66f23aea87f67c88f4eef402000a8c7c1459061b48884901f4a455d8f
+reason: Renvoi commun vers les preuves Lean de comptage ; cellules de calcul et sorties
+  conservees.
+audit_kind: manual

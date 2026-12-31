@@ -25,8 +25,8 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03d-ETH-Refu
 MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb	Coalitions-04 -- l'algorithme de Kuhn-Munkres
 MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb	Coalitions-05 -- le lac assignment_lean par son certificat
 MyIA.AI.Notebooks/GameTheory/assignment_lean/README.md	assignment_lean (lac Lean) -- card_eq_permanent
-# --- Le pont formel (SymbolicAI / Lean) ---
-MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb	ANALYSE-12 -- comptage des couplages parfaits
+# --- Le pont formel (SciencesCalcul / Mathematiques / Analyse) ---
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb	ANALYSE-12 -- comptage des couplages parfaits
 # --- Les consommateurs de la formule (Sudoku, Search) ---
 MyIA.AI.Notebooks/Sudoku/Sudoku-15-Infer-Python.ipynb	Sudoku-15 (Python) -- resolution probabiliste, formule de Ryser
 MyIA.AI.Notebooks/Sudoku/Sudoku-15-Infer-CSharp.ipynb	Sudoku-15 (C#) -- jumeau de Sudoku-15

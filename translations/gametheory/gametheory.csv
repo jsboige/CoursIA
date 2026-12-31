@@ -57268,13 +57268,13 @@ et `05b`), optimiser (ce carnet), borner (`03g`).
 **Navigation série** : [Metajeux-04](../Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb) ·
 [GOL-08](../../SciencesCalcul/Informatique/Automata/GOL-08-Loi-II-Translateur-Life-Python.ipynb) ·
 [GameTheory-6i](../GameTheory-06i-Ensembles-Limites-Poincare-Bendixson-Python.ipynb) · **GT-23**",,,,,,,,b3425c8688196a4a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb,8e4fb8ab,markdown,fr,d8df9879d29dd088,"# Coalitions-05 — Le lake `assignment_lean` par son certificat (compagnon natif)
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb,8e4fb8ab,markdown,fr,bf94a43c67645dae,"# Coalitions-05 — Le lake `assignment_lean` par son certificat (compagnon natif)
 
-**Navigation** : [<< Coalitions-04 Munkres-Affectation (track principal)](Coalitions-04-Munkres-Affectation-Python.ipynb) | [Index](../README.md) | [`assignment_lean/`](../assignment_lean/)
+**Navigation** : [<< Coalitions-04 Munkres-Affectation (track principal)](Coalitions-04-Munkres-Affectation-Python.ipynb) | [Index](../README.md) | [`assignment_lean/`](../assignment_lean/) | [Coalitions-06 Topologie des jeux simples >>](Coalitions-06-Topologie-Jeux-Simples-Python.ipynb)
 
 **Autruche pédagogique** : le notebook [Coalitions-04](Coalitions-04-Munkres-Affectation-Python.ipynb) *implémente* la méthode hongroise en Python (labels, arbre hongrois, `scipy.optimize.linear_sum_assignment`) et vérifie son triple test **numériquement**. Ce compagnon 23b exécute le **lake Lean `assignment_lean`** sous kernel natif `lean4-wsl` : les mêmes énoncés — dualité faible, certificat à gap nul, invariant de sortie, resserrement hongrois — deviennent des théorèmes **prouvés par le noyau**, et nous terminons sur une preuve complète qu'une affectation concrète 3×3 est optimale, sans énumérer les factorielles.
 
-Hommage : James R. Munkres (1930–2026), co-éponyme de l'algorithme de Kuhn-Munkres (Kuhn 1955 ; Munkres 1957) — le récit historique est dans le [Coalitions-04](Coalitions-04-Munkres-Affectation-Python.ipynb).",,,,,,,,d8df9879d29dd088,,,,,,,,,,,,,,,
+Hommage : James R. Munkres (1930–2026), co-éponyme de l'algorithme de Kuhn-Munkres (Kuhn 1955 ; Munkres 1957) — le récit historique est dans le [Coalitions-04](Coalitions-04-Munkres-Affectation-Python.ipynb).",,,,,,,,bf94a43c67645dae,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb,92e52352,markdown,fr,6bb27e5c78b45a92,"***
 ## 1. Le lake importé — quatre modules, une chaîne
 
@@ -57520,20 +57520,20 @@ Il change le **couple**, pas la valeur. Le `#eval` rend **0** : les hypothéses 
 
 </details>
 ",,,,,,,,eb0dc663c1ef28f7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb,coal05-plus-loin,markdown,fr,db71d597f9b02045,"## Pour aller plus loin
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb,coal05-plus-loin,markdown,fr,50b578f4d5c28242,"## Pour aller plus loin
 
 - [Index de la sous-série Coalitions](README.md) — le fil de la sous-série et ce que chaque carnet y ajoute.
 - [Index de la série GameTheory](../README.md) — la place du certificat Lean parmi les autres carnets de la série.
 
 - [Complexity-05 — Compter est plus dur que vérifier](../../SciencesCalcul/Informatique/Complexity/Complexity-05-CountingHarder-Permanent-Python.ipynb) — la permanente et sa #P-difficulté (théorème de Valiant) : le module `Counting` du lake relie le permanent de la matrice d'adjacence au nombre de couplages parfaits (`card_eq_permanent`), nombre difficile à calculer en général, alors que l'affectation optimale de ce carnet se trouve en temps polynomial ; [Complexity-05b](../../SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb) en donne la formule de Ryser.
-- [ANALYSE-12 — Compter les couplages parfaits](../../SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) — le même pont permanente ↔ couplages que `card_eq_permanent`, lu depuis la série Analyse.
+- [ANALYSE-12 — Compter les couplages parfaits](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) — le même pont permanente ↔ couplages que `card_eq_permanent`, lu depuis la série Analyse.
 - [Sudoku-15 — Solveurs probabilistes](../../Sudoku/Sudoku-15-Infer-Python.ipynb) — l'affectation hongroise comme message max-product exact d'un facteur *AllDiff* d'arité 9, la permanente de Ryser comme message sum-product.
 - [Complexity-05c — la permanente en circuits arithmétiques](../../SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb) — le même pont `card_eq_permanent` replacé dans le modèle des circuits : la permanente comme polynôme à évaluer, et la disparition du signe en caractéristique 2, où permanente et déterminant sont le même polynôme.
 - [Sudoku-15 — Solveurs probabilistes (C#)](../../Sudoku/Sudoku-15-Infer-CSharp.ipynb) — le jumeau Infer.NET du carnet cité plus haut : le Kuhn-Munkres y tourne comme message max-product, la permanente de Ryser comme message sum-product, sur les mêmes corpus.
 - [assignment_lean — le README du lake](../assignment_lean/README.md) — la charpente, les déclarations publiques de la chaîne importée, et ce que le lake laisse hors de son périmètre.
 
 Le carnet `Coalitions-04` traite la même affectation côté Python (`scipy.optimize.linear_sum_assignment`) et la vérifie numériquement : lire les deux ensemble fait apparaître ce qui sépare une affectation d'une preuve. Le lake reste la référence — `assignment_lean/` expose les déclarations publiques de la chaîne importée, toutes vérifiées ici, dont le certificat d'optimalité et le lemme de resserrement.
-",,,,,,,,db71d597f9b02045,,,,,,,,,,,,,,,
+",,,,,,,,50b578f4d5c28242,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb,d787de17-refs,markdown,fr,554f983f00b0cc58,"## Références
 
 - Lake : [`assignment_lean/`](../assignment_lean/) — README (charpente, hors-scope, build), issue #12598 (hommage Munkres 1930–2026)

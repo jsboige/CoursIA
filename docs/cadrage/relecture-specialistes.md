@@ -54,7 +54,7 @@ Avant cela, elle n'affiche rien. Une relecture faite par des agents ne donne jam
 
 ## Les trois premiers lots
 
-Le temps indiqué couvre la lecture du texte et un regard sur le code. Les phrases entre guillemets sont celles des carnets au 30 décembre 2026.
+Le temps indiqué couvre la lecture du texte et un regard sur le code. Les phrases entre guillemets sont celles des carnets au 31 décembre 2026.
 
 ### Lot « Probabilités » (environ une heure)
 
@@ -62,7 +62,7 @@ Page de la série : [Fondations des probabilités](../../MyIA.AI.Notebooks/Proba
 
 | Carnet | Affirmation fragile | Pourquoi nous en doutons |
 |---|---|---|
-| [Théorème central limite](../../MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-Python.ipynb) | « une seule condition (variance finie) décide de tout », y compris que « la limite est gaussienne » | Une loi symétrique avec P(\|X\| > x) = 1/x² a une variance infinie. Ses sommes, divisées par √(n ln n), tendent pourtant vers une gaussienne. Seule l'échelle √n est perdue. |
+| [Théorème central limite](../../MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-Python.ipynb) | pour obtenir une limite gaussienne, la variance finie « n'est nécessaire que pour l'obtenir à l'échelle `sqrt(n)` » | Phrase corrigée le 30 décembre : nous avions écrit que la variance finie décidait de tout. Contre-exemple : une loi symétrique avec P(\|X\| > x) = 1/x² a une variance infinie, et ses sommes, divisées par √(n ln n), tendent quand même vers une gaussienne. La nouvelle phrase est-elle juste pour toute loi ? |
 | [Échantillonnage de Metropolis](../../MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb) | échantillonner est « la seule voie honnête » | Les deux exemples du carnet ont une ou deux dimensions. Un calcul direct sur une grille y donne la variance (6,5) et la corrélation (0,8) exactes, là où les chaînes du second exemple ne se mélangent pas. |
 | [Cohérence et pari hollandais](../../MyIA.AI.Notebooks/Probas/Fondations/Probas-03-Coherence-Pari-Hollandais-Python.ipynb) | la démonstration « dépend d'un modèle de prix et d'acceptation des paris » | Le carnet nomme l'achat et la vente au même prix. Il ne dit pas que des paris acceptables un par un doivent le rester une fois réunis. Quelles hypothèses faut-il écrire ? |
 
@@ -72,9 +72,9 @@ Page de la série : [Théorie des jeux](../../MyIA.AI.Notebooks/GameTheory/READM
 
 | Carnet | Affirmation fragile | Pourquoi nous en doutons |
 |---|---|---|
-| [Topologie des jeux 2×2](../../MyIA.AI.Notebooks/GameTheory/GameTheory-03-Topology2x2-Python.ipynb), sections 1, 2, 5 et 9 | les jeux sans équilibre pur sont ceux où « les intérêts sont parfaitement opposés » | Sur les 72 jeux ordinaux sans équilibre pur, 8 seulement ont des intérêts exactement opposés. |
+| [Topologie des jeux 2×2](../../MyIA.AI.Notebooks/GameTheory/GameTheory-03-Topology2x2-Python.ipynb), sections 1, 2, 5 et 9 | sans équilibre pur, l'équilibre « est mixte - les joueurs doivent randomiser » | Le carnet ne connaît que l'ordre des préférences, de 1 à 4. Or les probabilités dépendent des gains chiffrés. Dans un même jeu, remplacer le gain 4 par 100 pour les deux joueurs garde tous les rangs, mais la probabilité de la première ligne passe de 1/4 à 1/100. Que peut-on dire d'un équilibre mixte quand on n'a que des rangs ? |
 | [Routage et prix de l'anarchie](../../MyIA.AI.Notebooks/GameTheory/GameTheory-04h-Routing-PriceOfAnarchy-Python.ipynb) | la borne 4/3 est « une propriété de la classe affine » | Sur le même réseau, un coût en racine carrée donne 1,17, sous la borne. Quelle est la bonne classe de coûts ? |
-| [Évolution de la confiance](../../MyIA.AI.Notebooks/GameTheory/GameTheory-06-EvolutionTrust-Python.ipynb), sections 4 à 5bis, 7 et 7bis | « il suffit de 2 % de TitForTat », quelle que soit la part de tricheurs entre 50 et 95 % | Le balayage avance par pas de 1 %. Avec un pas dix fois plus fin, le seuil passe de 1,8 % à 1,3 %. Simulé vingt fois plus longtemps, il tombe à 0,4 % ou moins. Avec des parties de 5 tours, il monte à 16 % ou plus. |
+| [Évolution de la confiance](../../MyIA.AI.Notebooks/GameTheory/GameTheory-06-EvolutionTrust-Python.ipynb), sections 4 à 5bis, 7 et 7bis | « un petit noyau suffit » : 2 % de TitForTat, de 50 à 95 % de tricheurs | Le carnet dit déjà que ce seuil dépend du pas de recherche et de la durée simulée. Il laisse en exercice l'effet de la longueur des parties, qui est fort : avec 5 tours au lieu de 200, il faut 16 % de TitForTat ou plus. Quelle condition écrire à côté de la phrase ? |
 
 ### Lot « Théorie intégrée et complexité » (environ une heure et demie)
 
@@ -83,7 +83,7 @@ Page de la série : [ICT](../../MyIA.AI.Notebooks/IIT/ICT-Series/README.md), l'i
 | Carnet | Affirmation fragile | Pourquoi nous en doutons |
 |---|---|---|
 | [Coordonnées libres](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-46-Strate7-FreeCoordinates-Python.ipynb), sections 9 à 11 | « le premier poseur capture la coordonnée » | La section 11 montre que non : le second ne perd que si la valeur ajoutée diminue. L'introduction et la section 9 gardent l'ancienne phrase. |
-| [Obstruction de Čech](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15d-CechObstruction-Python.ipynb) | l'instrument « démontre sa capacité à discriminer » | Trois colonnes de bruit donnent le même verdict 200 fois sur 200. |
+| [Obstruction de Čech](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15d-CechObstruction-Python.ipynb) | les trois mesures « s'accordent plus que le hasard » | L'étiquette du carnet a été corrigée le 30 décembre : elle sort aussi sur du bruit. Il reste le score, comparé à des colonnes mélangées. Mais mélanger efface aussi la lenteur des signaux. Trois marches aléatoires indépendantes, de même longueur, passent sous la plus haute valeur du carnet (0,666) 132 fois sur 1 000, et sous la plus basse (0,458) 53 fois. Du bruit sans mémoire n'y passe jamais. Quel témoin faut-il prendre ? |
 | [Nerf discriminant](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15j-NerveDiscriminant-Python.ipynb) | au-dessus du seuil 0,05, « on accepte qu'il y a une boucle structurelle » | Trente points tirés au hasard dépassent ce seuil 399 fois sur 400, avec une valeur médiane de 0,33. Deux des trois systèmes jugés « non triviaux » sont en dessous, à 0,11 et 0,10. |
 
 ## Pour les agents du dépôt

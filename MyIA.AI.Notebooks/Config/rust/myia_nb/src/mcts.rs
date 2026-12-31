@@ -149,13 +149,30 @@ impl<E, A> NoeudMcts<E, A> {
     /// il maximise donc l'oppose de l'exploitation. Un noeud jamais visite vaut
     /// `INFINITY` : il est choisi en premier, une fois.
     pub fn ucb1(&self, arene: &[Self], c: f64) -> f64 {
+        self.ucb1_avec(arene, c, Convention::NegamaxRacine)
+    }
+
+    /// Le score UCB1 dans la convention demandee.
+    ///
+    /// La convention change le signe de l'exploitation, parce qu'elle change ce
+    /// que le noeud compte : en negamax, le noeud compte la valeur de son
+    /// propre camp et le parent (son adversaire) prend l oppose ; en victoires
+    /// par joueur, le noeud compte deja les victoires du camp qui vient de
+    /// jouer vers ce noeud -- le meme camp que celui du parent -- et la
+    /// proportion se lit telle quelle : le parent maximise ainsi les
+    /// victoires qu'il a lui-meme obtenues.
+    pub fn ucb1_avec(&self, arene: &[Self], c: f64, convention: Convention) -> f64 {
         if self.visites == 0 {
             return f64::INFINITY;
         }
         let visites_parent = self.parent.map_or(self.visites, |p| arene[p].visites);
         let exploitation = self.victoires / self.visites as f64;
         let exploration = c * ((visites_parent as f64).ln() / self.visites as f64).sqrt();
-        -exploitation + exploration // negamax : le parent (adversaire) veut minimiser notre gain
+        match convention {
+            // negamax : le parent (adversaire) veut minimiser notre gain
+            Convention::NegamaxRacine => -exploitation + exploration,
+            Convention::VictoiresParJoueur => exploitation + exploration,
+        }
     }
 
     /// L'enfant de meilleur score UCB1.
@@ -163,9 +180,14 @@ impl<E, A> NoeudMcts<E, A> {
     /// A score egal, le premier venu dans l'ordre d'insertion est retenu, comme
     /// le `max` d'une liste Python.
     pub fn meilleur_enfant_ucb1(&self, arene: &[Self], c: f64) -> usize {
+        self.meilleur_enfant_ucb1_avec(arene, c, Convention::NegamaxRacine)
+    }
+
+    /// L'enfant de meilleur score UCB1 dans la convention demandee.
+    pub fn meilleur_enfant_ucb1_avec(&self, arene: &[Self], c: f64, convention: Convention) -> usize {
         let mut meilleur = self.enfants[0].1;
         for &(_, enfant) in &self.enfants[1..] {
-            if arene[enfant].ucb1(arene, c) > arene[meilleur].ucb1(arene, c) {
+            if arene[enfant].ucb1_avec(arene, c, convention) > arene[meilleur].ucb1_avec(arene, c, convention) {
                 meilleur = enfant;
             }
         }
@@ -200,6 +222,27 @@ impl<E, A> NoeudMcts<E, A> {
             .and_then(|actions| actions.pop())
     }
 
+    /// Les actions qui n'ont pas encore ete expanduees.
+    ///
+    /// La liste est vide tant qu'elle n'a pas ete etablie : elle l'est a la
+    /// premiere expansion, par `init_actions_non_explorees`.
+    pub fn actions_restantes(&self) -> &[A] {
+        self.actions_non_explorees.as_deref().unwrap_or(&[])
+    }
+
+    /// Retire l'action indiquee de la liste des actions non explorees.
+    ///
+    /// Rend l'action retiree, `None` si elle n'y etait pas. Comme la
+    /// `list.remove` de Python, la PREMIERE occurrence est retiree.
+    pub fn retirer_action(&mut self, action: &A) -> Option<A>
+    where
+        A: PartialEq,
+    {
+        let actions = self.actions_non_explorees.as_mut()?;
+        let index = actions.iter().position(|a| a == action)?;
+        Some(actions.remove(index))
+    }
+
     /// Toutes les actions ont-elles ete expanduees ?
     ///
     /// La liste des actions est etablie au premier appel ; elle est ensuite
@@ -212,6 +255,81 @@ impl<E, A> NoeudMcts<E, A> {
         self.actions_non_explorees
             .as_ref()
             .map_or(true, |actions| actions.is_empty())
+    }
+}
+
+/// La convention de comptage des gains d'une simulation.
+///
+/// Les carnets Rust de la serie Search n'utilisent pas tous la meme
+/// convention, parce que leurs jumeaux Python n'en utilisent pas la meme :
+/// chacun est la reference de son carnet, et un carnet Rust qui ne reprend
+/// pas la convention de son jumeau affiche des chiffres differents. La crate
+/// porte donc les deux, et le carnet choisit.
+///
+/// | Convention | Ce que le noeud compte | Ce que la selection maximise |
+/// |---|---|---|
+/// | [`Convention::NegamaxRacine`] | la valeur du camp qui joue A ce noeud | l oppose de cette valeur (le parent est l adversaire) |
+/// | [`Convention::VictoiresParJoueur`] | les victoires du camp qui vient de jouer vers ce noeud (le camp du parent) | cette proportion |
+///
+/// La difference se voit surtout sur une nulle : en negamax, une nulle vaut
+/// `0.0` et les deux camps se neutralisent ; en victoires par joueur, une
+/// nulle vaut un demi-point pour chacun des deux camps.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Convention {
+    /// Negamax a reference racine : le gain de chaque simulation est rapporte
+    /// au joueur de la racine, et la selection prend l oppose de l exploitation.
+    /// C'est la convention du carnet Search-07.
+    NegamaxRacine,
+    /// Compte de victoires : chaque noeud compte les victoires du camp qui
+    /// vient de jouer VERS ce noeud -- c'est-a-dire le joueur dont le coup a
+    /// mene a ce noeud, qui est le camp du parent -- une nulle valant un
+    /// demi-point pour chacun des deux camps. C'est la convention du carnet
+    /// App-12 (Puissance 4) et celle de son jumeau Python, dont le noeud
+    /// porte `player` = « le joueur qui vient de jouer pour atteindre ce
+    /// noeud ».
+    VictoiresParJoueur,
+}
+
+/// La politique d'expansion : le coup que l arbre retient a chaque
+/// expansion.
+///
+/// Comme la politique de rollout, elle recoit les actions restantes et le
+/// generateur ; elle rend l action a expandre.
+pub trait PolitiqueExpansion<A> {
+    /// L'action a expandre parmi celles qui restent, `None` s'il n'en reste
+    /// aucune.
+    fn choisir_expansion(&self, actions: &[A], alea: &mut PyRandom) -> Option<A>;
+}
+
+/// L'expansion deterministe : la DERNIERE action de la liste.
+///
+/// C'est le comportement par defaut du moteur : le carnet Search-07 compte
+/// ses actions dans l'ordre inverse de `jeu.actions` et n'y tire aucun
+/// hasard.
+pub struct ExpansionDeterministe;
+
+impl<A: Copy> PolitiqueExpansion<A> for ExpansionDeterministe {
+    fn choisir_expansion(&self, actions: &[A], _alea: &mut PyRandom) -> Option<A> {
+        actions.last().copied()
+    }
+}
+
+/// L'expansion aleatoire : une action tiree au hasard parmi celles qui
+/// restent.
+///
+/// Elle consomme exactement un tirage du generateur par expansion, comme le
+/// `random.choice` de CPython que le carnet App-12 utilise pour choisir son
+/// coup non explore. Le carnet Rust peut ainsi rejouer le meme flux de
+/// tirages que son jumeau Python.
+pub struct ExpansionAleatoire;
+
+impl<A: Copy> PolitiqueExpansion<A> for ExpansionAleatoire {
+    fn choisir_expansion(&self, actions: &[A], alea: &mut PyRandom) -> Option<A> {
+        if actions.is_empty() {
+            return None;
+        }
+        let index = alea.randbelow(actions.len() as u64) as usize;
+        Some(actions[index])
     }
 }
 
@@ -271,17 +389,24 @@ impl std::fmt::Display for Stats {
 /// La recherche EMPRUNTE le jeu (`&J`) et le generateur (`&mut PyRandom`), que
 /// les cellules se passent explicitement. A chaque recherche correspond un
 /// nouvel arbre (`arene`).
-pub struct Mcts<'a, J: JeuSommeNulle + ?Sized, P: PolitiqueRollout<J::Action> = RolloutUniforme> {
+pub struct Mcts<
+    'a,
+    J: JeuSommeNulle + ?Sized,
+    P: PolitiqueRollout<J::Action> = RolloutUniforme,
+    E: PolitiqueExpansion<J::Action> = ExpansionDeterministe,
+> {
     jeu: &'a J,
     c: f64,
+    convention: Convention,
     politique: P,
+    expansion: E,
     /// L'arbre de la recherche courante.
     pub arene: Vec<NoeudMcts<J::Etat, J::Action>>,
     /// Les compteurs de la recherche courante.
     pub stats: Stats,
 }
 
-impl<'a, J: JeuSommeNulle + ?Sized> Mcts<'a, J, RolloutUniforme> {
+impl<'a, J: JeuSommeNulle + ?Sized> Mcts<'a, J, RolloutUniforme, ExpansionDeterministe> {
     /// Une recherche dont le rollout est uniforme.
     ///
     /// `c` est le parametre d'exploration (l'optimum theorique vaut `sqrt(2)`).
@@ -290,13 +415,44 @@ impl<'a, J: JeuSommeNulle + ?Sized> Mcts<'a, J, RolloutUniforme> {
     }
 }
 
-impl<'a, J: JeuSommeNulle + ?Sized, P: PolitiqueRollout<J::Action>> Mcts<'a, J, P> {
+impl<'a, J: JeuSommeNulle + ?Sized, P: PolitiqueRollout<J::Action>> Mcts<'a, J, P, ExpansionDeterministe> {
     /// Une recherche dont la politique de rollout est choisie par l'appelant.
+    ///
+    /// La convention de comptage est le negamax a reference racine et
+    /// l'expansion est deterministe : ce sont les choix du carnet Search-07.
     pub fn avec_politique(jeu: &'a J, c: f64, politique: P) -> Self {
+        Mcts::complet(
+            jeu,
+            c,
+            Convention::NegamaxRacine,
+            politique,
+            ExpansionDeterministe,
+        )
+    }
+}
+
+impl<'a, J: JeuSommeNulle + ?Sized, P: PolitiqueRollout<J::Action>, E: PolitiqueExpansion<J::Action>>
+    Mcts<'a, J, P, E>
+{
+    /// Une recherche entierement configuree.
+    ///
+    /// Le carnet choisit la convention de comptage (celle de son jumeau
+    /// Python), la politique de rollout et la politique d'expansion. Les
+    /// raccourcis `nouveau` et `avec_politique` correspondent au negamax a
+    /// reference racine avec expansion deterministe.
+    pub fn complet(
+        jeu: &'a J,
+        c: f64,
+        convention: Convention,
+        politique: P,
+        expansion: E,
+    ) -> Self {
         Mcts {
             jeu,
             c,
+            convention,
             politique,
+            expansion,
             arene: Vec::new(),
             stats: Stats {
                 selections: 0,
@@ -307,9 +463,19 @@ impl<'a, J: JeuSommeNulle + ?Sized, P: PolitiqueRollout<J::Action>> Mcts<'a, J, 
         }
     }
 
+    /// La convention de comptage en usage.
+    pub fn convention(&self) -> Convention {
+        self.convention
+    }
+
     /// La politique de rollout en usage.
     pub fn politique(&self) -> &P {
         &self.politique
+    }
+
+    /// La politique d'expansion en usage.
+    pub fn politique_expansion(&self) -> &E {
+        &self.expansion
     }
 
     /// Execute MCTS depuis l'etat donne.
@@ -336,13 +502,15 @@ impl<'a, J: JeuSommeNulle + ?Sized, P: PolitiqueRollout<J::Action>> Mcts<'a, J, 
     ) -> (Option<J::Action>, f64, u32) {
         self.arene = vec![NoeudMcts::nouveau(etat.clone(), None, None)];
         // Convention negamax a reference fixe : le gain de chaque rollout est
-        // rapporte au joueur de la RACINE, quel qu'il soit (MAX ou MIN).
+        // rapporte au joueur de la RACINE, quel qu'il soit (MAX ou MIN). Le
+        // signe des statistiques remontees et la lecture de la valeur retouree
+        // en decoulent -- et ne dependent plus de qui joue a la racine.
         let joueur_racine = self.jeu.joueur(etat);
 
         for _ in 0..iterations {
-            let noeud = self.selection(0);
-            let resultat = self.simulation(alea, noeud);
-            self.backpropagation(noeud, resultat, joueur_racine);
+            let noeud = self.selection(alea, 0);
+            let etat_final = self.simulation(alea, noeud);
+            self.backpropagation(noeud, &etat_final, joueur_racine);
         }
 
         if self.arene[0].enfants.is_empty() {
@@ -354,7 +522,10 @@ impl<'a, J: JeuSommeNulle + ?Sized, P: PolitiqueRollout<J::Action>> Mcts<'a, J, 
         let meilleur = self.arene[0].meilleur_enfant_visites(&self.arene);
         let n = &self.arene[meilleur];
         let valeur = if n.visites > 0 {
-            -n.victoires / n.visites as f64
+            match self.convention {
+                Convention::NegamaxRacine => -n.victoires / n.visites as f64,
+                Convention::VictoiresParJoueur => n.victoires / n.visites as f64,
+            }
         } else {
             0.0
         };
@@ -362,28 +533,37 @@ impl<'a, J: JeuSommeNulle + ?Sized, P: PolitiqueRollout<J::Action>> Mcts<'a, J, 
     }
 
     /// Descend dans l'arbre jusqu'a trouver un noeud a explorer.
-    fn selection(&mut self, mut noeud: usize) -> usize {
+    fn selection(&mut self, alea: &mut PyRandom, mut noeud: usize) -> usize {
         self.stats.selections += 1;
 
         while !self.jeu.est_terminal(&self.arene[noeud].etat) {
             if !self.arene[noeud].est_fully_expanded(self.jeu) {
-                return self.expansion(noeud);
+                return self.expansion(alea, noeud);
             }
-            noeud = self.arene[noeud].meilleur_enfant_ucb1(&self.arene, self.c);
+            noeud = self.arene[noeud].meilleur_enfant_ucb1_avec(&self.arene, self.c, self.convention);
         }
         noeud
     }
 
     /// Ajoute un nouvel enfant a l'arbre.
-    fn expansion(&mut self, noeud: usize) -> usize {
+    ///
+    /// L'action expandue est choisie par la politique d'expansion : la
+    /// DERNIERE de la liste par defaut (l'ordre inverse de `jeu.actions`, la
+    /// case 8 avant la case 0 au Morpion), ou une action tiree au hasard si le
+    /// carnet le demande.
+    fn expansion(&mut self, alea: &mut PyRandom, noeud: usize) -> usize {
         self.stats.expansions += 1;
 
         self.arene[noeud].init_actions_non_explorees(self.jeu);
-        // `pop` retire le DERNIER coup legal de la liste : l'ordre d'expansion
-        // est l'ordre inverse de `jeu.actions` (au Morpion, la case 8 est
-        // expandue avant la case 0).
-        let Some(action) = self.arene[noeud].prochaine_action() else {
+        let action = {
+            let actions = self.arene[noeud].actions_restantes();
+            self.expansion.choisir_expansion(actions, alea)
+        };
+        let Some(action) = action else {
             return noeud; // liste vide : plus rien a expandre
+        };
+        let Some(action) = self.arene[noeud].retirer_action(&action) else {
+            return noeud;
         };
         let nouvel_etat = self.jeu.resultat(&self.arene[noeud].etat, action);
         let enfant = self.arene.len();
@@ -395,16 +575,11 @@ impl<'a, J: JeuSommeNulle + ?Sized, P: PolitiqueRollout<J::Action>> Mcts<'a, J, 
 
     /// Simule une partie aleatoire depuis le noeud.
     ///
-    /// Rend le resultat du point de vue du joueur a la RACINE de la recherche
-    /// courante : on remonte jusqu'au noeud sans parent.
-    fn simulation(&mut self, alea: &mut PyRandom, noeud: usize) -> f64 {
+    /// Rend l'ETAT FINAL de la simulation : la convention de comptage decide
+    /// ensuite ce qu'elle en fait (valeur du point de vue de la racine, ou
+    /// victoires du camp qui vient de jouer).
+    fn simulation(&mut self, alea: &mut PyRandom, noeud: usize) -> J::Etat {
         self.stats.simulations += 1;
-
-        let mut racine_courante = noeud;
-        while let Some(parent) = self.arene[racine_courante].parent {
-            racine_courante = parent;
-        }
-        let joueur_racine = self.jeu.joueur(&self.arene[racine_courante].etat);
 
         let mut etat = self.arene[noeud].etat.clone();
         while !self.jeu.est_terminal(&etat) {
@@ -412,26 +587,52 @@ impl<'a, J: JeuSommeNulle + ?Sized, P: PolitiqueRollout<J::Action>> Mcts<'a, J, 
             let action = self.politique.choisir(&actions, alea);
             etat = self.jeu.resultat(&etat, action);
         }
-
-        self.jeu.utilite(&etat, joueur_racine)
+        etat
     }
 
     /// Remonte le resultat dans l'arbre.
     ///
-    /// `resultat` est vu du point de vue du joueur de la racine. A chaque
-    /// noeud on stocke la valeur du point de vue du joueur qui joue A CE NOEUD :
-    /// meme signe si ce joueur est celui de la racine, oppose sinon.
-    fn backpropagation(&mut self, mut noeud: usize, resultat: f64, joueur_racine: Joueur) {
+    /// En negamax a reference racine, le resultat est vu du point de vue du
+    /// joueur de la racine ; a chaque noeud on stocke la valeur du point de vue
+    /// du joueur qui joue A CE NOEUD : meme signe si ce joueur est celui de la
+    /// racine, oppose sinon.
+    ///
+    /// En victoires par joueur, chaque noeud compte les victoires du camp qui
+    /// vient de jouer vers ce noeud -- c'est-a-dire du camp adverse de celui
+    /// qui joue a ce noeud, qui est le camp du parent -- et une nulle vaut un
+    /// demi-point pour chacun des deux camps.
+    fn backpropagation(&mut self, mut noeud: usize, etat_final: &J::Etat, joueur_racine: Joueur) {
         self.stats.backprops += 1;
 
+        let resultat_racine = self.jeu.utilite(etat_final, joueur_racine);
+
         loop {
+            let camp = self.jeu.joueur(&self.arene[noeud].etat);
+            let gain = match self.convention {
+                Convention::NegamaxRacine => {
+                    if camp == joueur_racine {
+                        resultat_racine
+                    } else {
+                        -resultat_racine
+                    }
+                }
+                Convention::VictoiresParJoueur => {
+                    let utilite = self.jeu.utilite(etat_final, camp);
+                    if utilite > 0.0 {
+                        // Le camp qui joue ici a gagne : l'autre a perdu.
+                        0.0
+                    } else if utilite < 0.0 {
+                        // Le camp qui joue ici a perdu : l'autre a gagne.
+                        1.0
+                    } else {
+                        // Nulle : un demi-point pour chacun.
+                        0.5
+                    }
+                }
+            };
             let n = &mut self.arene[noeud];
             n.visites += 1;
-            if self.jeu.joueur(&n.etat) == joueur_racine {
-                n.victoires += resultat;
-            } else {
-                n.victoires += -resultat;
-            }
+            n.victoires += gain;
             match n.parent {
                 Some(parent) => noeud = parent,
                 None => break,
@@ -699,5 +900,176 @@ mod tests {
         }
         let jeu = JeuAffiche(TicTacToe);
         assert_eq!(jeu.afficher(&jeu.etat_initial()), "grille");
+    }
+
+    #[test]
+    fn l_expansion_deterministe_renvoie_la_derniere_action() {
+        let actions = [0usize, 1, 2, 3];
+        let mut alea = PyRandom::new(9);
+        assert_eq!(ExpansionDeterministe.choisir_expansion(&actions, &mut alea), Some(3));
+    }
+
+    #[test]
+    fn l_expansion_aleatoire_consomme_un_tirage_par_expansion() {
+        // Meme generateur, meme ordre de tirage : meme action. C'est ce qui
+        // permet a un carnet Rust de rejouer le flux de son jumeau Python.
+        let actions = [0usize, 1, 2, 3, 4];
+        let mut alea = PyRandom::new(5);
+        let mut reference = PyRandom::new(5);
+        let choisi = ExpansionAleatoire.choisir_expansion(&actions, &mut alea);
+        let attendu = actions[reference.randbelow(actions.len() as u64) as usize];
+        assert_eq!(choisi, Some(attendu));
+    }
+
+    #[test]
+    fn l_expansion_aleatoire_ne_tire_pas_quand_la_liste_est_vide() {
+        let mut alea = PyRandom::new(5);
+        let vide: [usize; 0] = [];
+        assert_eq!(ExpansionAleatoire.choisir_expansion(&vide, &mut alea), None);
+    }
+
+    #[test]
+    fn retirer_action_enleve_la_premiere_occurrence() {
+        let jeu = TicTacToe;
+        let mut noeud = NoeudMcts::nouveau(jeu.etat_initial(), None, None);
+        noeud.init_actions_non_explorees(&jeu);
+        assert_eq!(noeud.actions_restantes().len(), 9);
+        assert_eq!(noeud.retirer_action(&4), Some(4));
+        assert!(!noeud.actions_restantes().contains(&4));
+        assert_eq!(noeud.actions_restantes().len(), 8);
+        // Une action absente ne retire rien.
+        assert_eq!(noeud.retirer_action(&4), None);
+        assert_eq!(noeud.actions_restantes().len(), 8);
+    }
+
+    #[test]
+    fn ucb1_en_victoires_par_joueur_prend_l_exploitation_telle_quelle() {
+        let jeu = TicTacToe;
+        let mut racine = NoeudMcts::nouveau(jeu.etat_initial(), None, None);
+        racine.visites = 16;
+        let mut enfant = NoeudMcts::nouveau(jeu.etat_initial(), Some(0), Some(4));
+        enfant.visites = 4;
+        enfant.victoires = 2.0;
+        let arene = vec![racine, enfant];
+        // Meme exploration qu'en negamax, mais l'exploitation n'est pas opposee :
+        // le noeud compte deja les victoires du camp du parent.
+        let attendu = 0.5 + 1.41 * ((16f64).ln() / 4.0).sqrt();
+        let obtenu = arene[1].ucb1_avec(&arene, 1.41, Convention::VictoiresParJoueur);
+        assert!((obtenu - attendu).abs() < 1e-12);
+    }
+
+    /// Un jeu ou toute partie se termine sur une nulle : aucun camp ne gagne.
+    struct JeuNul;
+
+    impl JeuSommeNulle for JeuNul {
+        type Etat = ();
+        type Action = usize;
+
+        fn etat_initial(&self) {}
+        fn joueur(&self, _etat: &()) -> Joueur {
+            Joueur::Max
+        }
+        fn actions(&self, _etat: &()) -> Vec<usize> {
+            vec![0]
+        }
+        fn resultat(&self, _etat: &(), _action: usize) {}
+        fn est_terminal(&self, _etat: &()) -> bool {
+            true
+        }
+        fn utilite(&self, _etat: &(), _joueur: Joueur) -> f64 {
+            0.0
+        }
+    }
+
+    #[test]
+    fn la_nulle_vaut_un_demi_point_en_victoires_par_joueur() {
+        // Temoin : sur une nulle, le negamax n'ajoute rien, la convention
+        // « victoires par joueur » ajoute un demi-point -- comme le fait le
+        // carnet de Puissance 4.
+        let jeu = JeuNul;
+        let mut alea = PyRandom::new(1);
+        let mut negamax = Mcts::nouveau(&jeu, 1.41);
+        negamax.recherche(&mut alea, &(), 10);
+        let total_negamax: f64 = negamax.arene.iter().map(|n| n.victoires).sum();
+        assert_eq!(total_negamax, 0.0);
+
+        let mut alea = PyRandom::new(1);
+        let mut par_joueur = Mcts::complet(
+            &jeu,
+            1.41,
+            Convention::VictoiresParJoueur,
+            RolloutUniforme,
+            ExpansionAleatoire,
+        );
+        par_joueur.recherche(&mut alea, &(), 10);
+        let total: f64 = par_joueur.arene.iter().map(|n| n.victoires).sum();
+        // Dix simulations, chacune demi-point pour le noeud de la racine.
+        assert_eq!(total, 5.0);
+    }
+
+    /// Un jeu sans nulle possible : une seule case, que MAX remplit et gagne.
+    struct JeuUneCase;
+
+    impl JeuSommeNulle for JeuUneCase {
+        type Etat = u8;
+        type Action = usize;
+
+        fn etat_initial(&self) -> u8 {
+            0
+        }
+        fn joueur(&self, etat: &u8) -> Joueur {
+            if *etat == 0 {
+                Joueur::Max
+            } else {
+                Joueur::Min
+            }
+        }
+        fn actions(&self, etat: &u8) -> Vec<usize> {
+            if *etat == 0 {
+                vec![0]
+            } else {
+                Vec::new()
+            }
+        }
+        fn resultat(&self, _etat: &u8, _action: usize) -> u8 {
+            1
+        }
+        fn est_terminal(&self, etat: &u8) -> bool {
+            *etat == 1
+        }
+        fn utilite(&self, etat: &u8, joueur: Joueur) -> f64 {
+            if *etat == 0 {
+                return 0.0;
+            }
+            if joueur == Joueur::Max {
+                1.0
+            } else {
+                -1.0
+            }
+        }
+    }
+
+    #[test]
+    fn les_conventions_lisent_la_meme_valeur_sur_un_jeu_sans_nulle() {
+        // Sur un jeu sans nulle possible, les deux conventions ne different que
+        // par le signe de l'exploitation et par la maniere de lire la valeur :
+        // elles choisissent le meme coup et rendent la meme valeur.
+        let jeu = JeuUneCase;
+        let mut alea = PyRandom::new(42);
+        let mut negamax = Mcts::nouveau(&jeu, 1.41);
+        let (action_a, valeur_a) = negamax.recherche(&mut alea, &jeu.etat_initial(), 50);
+        let mut alea = PyRandom::new(42);
+        let mut par_joueur = Mcts::complet(
+            &jeu,
+            1.41,
+            Convention::VictoiresParJoueur,
+            RolloutUniforme,
+            ExpansionDeterministe,
+        );
+        let (action_b, valeur_b) = par_joueur.recherche(&mut alea, &jeu.etat_initial(), 50);
+        assert_eq!(action_a, action_b);
+        assert_eq!(action_a, Some(0));
+        assert_eq!(valeur_a, 1.0);
+        assert_eq!(valeur_b, 1.0);
     }
 }
