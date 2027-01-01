@@ -49,7 +49,7 @@ Dans les problèmes à satisfaction de contraintes, où des variables doivent ê
 - <https://leanprover.github.io/>
 - <http://tweetyproject.org/>
 
-**Série du dépôt** : [`SymbolicAI/SMT/`](../../SymbolicAI/SMT/) (Z3, Choco), [`SymbolicAI/Lean/`](../../SymbolicAI/Lean/) (Lean), [`SymbolicAI/Tweety/`](../../SymbolicAI/Tweety/) (Tweety).
+**Série du dépôt** : [`SymbolicAI/SolveursSMT/`](../../SymbolicAI/SolveursSMT/) (Z3, Choco), [`SymbolicAI/Lean/`](../../SymbolicAI/Lean/) (Lean), [`SymbolicAI/Tweety/`](../../SymbolicAI/Tweety/) (Tweety).
 
 ## 3. Raisonnement : arguments fallacieux
 

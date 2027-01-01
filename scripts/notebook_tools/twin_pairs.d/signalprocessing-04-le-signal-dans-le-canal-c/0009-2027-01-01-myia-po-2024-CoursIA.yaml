@@ -1,0 +1,16 @@
+date: '2027-01-01'
+by: myia-po-2024:CoursIA
+python_sha: b31a2a23616a09b410e35cf9a702514dde06f1df
+csharp_sha: 24077a7eca247f75e7a597e0f2cfad091f2eb8df
+content_python_sha: fe0121e20452cbfb110eff00577d8ab2f33f00d169077f0718c80a1b823b096b
+content_csharp_sha: 40cc7432ab5b969dbcfd19c6a1c63b56a3723875034e3eb0fb1bec168c7711cb
+rust_sha: 63a886068a521c28679b2210061a4726616d5dfd
+content_rust_sha: cbc9e1cfa7a8962cf3c36bac4e3418d133a3037763478eddec51f09219858d73
+reason: '#31679 : reserve du secretariat myia-po-2028 — la note de la lecture du §3
+  (cellule 12) donnait les multiplicateurs x2.00 et x1.27 pour independants du bruit
+  tire ; elle dit desormais que seul x2.00 est independant du tirage, et que x1.27
+  est la valeur arrondie, pour le S/N de ce carnet, du rapport log2(1 + 2 S/N) /
+  log2(1 + S/N) ; markdown seul, aucune cellule de code ni sortie changee (sorties
+  de la re-execution en place deja commitee : 12 cellules, 0 erreur) ; le jumeau
+  Python est inchange (seul le carnet C# bouge)'
+audit_kind: manual

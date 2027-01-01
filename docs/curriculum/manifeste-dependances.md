@@ -1,3 +1,5 @@
+<!-- FICHIER GENERE par scripts/notebook_tools/dependances/dependency_manifest.py : ne pas editer a la main -->
+
 # Manifeste des dependances du cursus
 
 Fichier genere par `scripts/notebook_tools/dependances/dependency_manifest.py` (#27544) sur `1bb9328cd85857fc0fc3c9a14c3e7ee1672ad2f8`, sans reseau. Politique : `scripts/notebook_tools/dependency_manifest_policy.json`. Ne pas editer a la main : la sortie est regeneree a chaque execution de l'organe.

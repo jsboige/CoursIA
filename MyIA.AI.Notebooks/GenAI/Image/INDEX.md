@@ -127,7 +127,7 @@ MyIA.AI.Notebooks/GenAI/
     │
     ├── 02-Advanced/                  # 🟠 Avancé (Docker)
     │   ├── Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb
-    │   ├── 02-3-Generation-Image-MMDiT.ipynb
+    │   ├── Image-02-3-Generation-Image-MMDiT-Python.ipynb
     │   ├── Image-02-4-Z-Image-Lumina2-Python.ipynb
     │   ├── Image-02-5-Bonsai-Image-Ternary-Python.ipynb
     │   └── Image-02-6-Few-Step-Generative-Models-IMM-TVM-Python.ipynb
@@ -135,7 +135,7 @@ MyIA.AI.Notebooks/GenAI/
     ├── 03-Orchestration/             # 🔴 Orchestration (Docker)
     │   ├── Image-03-1-Multi-Model-Comparison-Python.ipynb
     │   ├── Image-03-2-Workflow-Orchestration-Python.ipynb
-    │   ├── 03-3-Performance-Optimization.ipynb
+    │   ├── Image-03-3-Performance-Optimization-Python.ipynb
     │   └── Image-03-4-VLM-Character-Design-Workflow-Python.ipynb
     │
     ├── 04-Applications/              # 🔴 Applications Métier
@@ -211,7 +211,7 @@ Le guide indique aussi les [approfondissements](05-History/README.md#approfondis
 | **Image-01-5b-Edition-Image-Prompt-Iterations-Python** | Qwen 2.5 | 3h | ⭐⭐ | ✅ Requis |
 | **Image-01-5c-Edition-Image-Prompt-Workflows-Python** | Qwen-Image 2.1 | — | ⭐⭐ | ✅ Requis (instance comfyui-qwen) |
 | **Image-02-2-Generation-Image-Haute-Qualite-Python** | FLUX.1 | 3h | ⭐⭐ | ✅ Requis |
-| **02-3-Generation-Image-MMDiT** | SD 3.5 | 3h | ⭐⭐ | ✅ Requis |
+| **Image-02-3-Generation-Image-MMDiT-Python** | SD 3.5 | 3h | ⭐⭐ | ✅ Requis |
 | **Image-02-4-Z-Image-Lumina2-Python** | Z-Image (Lumina-2) | — | ⭐⭐ | ✅ Requis (ComfyUI) |
 | **Image-02-5-Bonsai-Image-Ternary-Python** | Bonsai-Image (1.58-bit) | — | ⭐⭐ | ✅ Requis (quantization ternaire) |
 | **Image-02-6-Few-Step-Generative-Models-IMM-TVM-Python** | IMM (CIFAR-10), TVM (ImageNet-256) | — | ⭐⭐ | — (exécution locale, poids officiels) |
@@ -232,7 +232,7 @@ Le guide indique aussi les [approfondissements](05-History/README.md#approfondis
 |----------|-------|-------|------------|--------------|
 | **Image-03-1-Multi-Model-Comparison-Python** | Benchmarking | 2h | ⭐⭐⭐ | Docker, ComfyUI |
 | **Image-03-2-Workflow-Orchestration-Python** | Pipelines | 2h30 | ⭐⭐⭐ | Docker, Async |
-| **03-3-Performance-Optimization** | Scaling | 2h | ⭐⭐⭐ | Docker, Queue |
+| **Image-03-3-Performance-Optimization-Python** | Scaling | 2h | ⭐⭐⭐ | Docker, Queue |
 | **Image-03-4-VLM-Character-Design-Workflow-Python** | Character design VLM | 50min | ⭐⭐⭐ | ComfyUI, VLM in-graph |
 
 **Status** : 🚧 Infrastructure Docker en cours
@@ -505,13 +505,13 @@ Le guide indique aussi les [approfondissements](05-History/README.md#approfondis
 1. `GenAIEnv-00-2-Docker-Services-Management-Python` (20min)
 2. `Image-01-5b-Edition-Image-Prompt-Iterations-Python` (3h)
 3. `Image-02-2-Generation-Image-Haute-Qualite-Python` (3h)
-4. `02-3-Generation-Image-MMDiT` (3h)
+4. `Image-02-3-Generation-Image-MMDiT-Python` (3h)
 5. Infrastructure Docker setup (5h40)
 
 **Phase 2 : Orchestration (12h)**
 6. `Image-03-1-Multi-Model-Comparison-Python` (2h)
 7. `Image-03-2-Workflow-Orchestration-Python` (2h30)
-8. `03-3-Performance-Optimization` (2h)
+8. `Image-03-3-Performance-Optimization-Python` (2h)
 9. Benchmarking suite (5h30)
 
 **Phase 3 : Production Deployment (23h)**

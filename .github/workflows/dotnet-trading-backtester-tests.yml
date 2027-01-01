@@ -12,9 +12,9 @@ on:
       # #32168 : le gitlink du sous-module Z3.Linq porte les binaires .deploy
       # consomes par le HintPath de Shared -- un bump de gitlink doit declencher
       # ce workflow (Backtester.Tests construit Shared).
-      - 'MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq/**'
+      - 'MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3.Linq/**'
       # chemin exact du gitlink (sans barre finale) : le glob /** ne le matche pas (#32168)
-      - 'MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq'
+      - 'MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3.Linq'
   pull_request:
     types: [opened, synchronize, edited, reopened]
     paths:
@@ -23,9 +23,9 @@ on:
       - 'dotnet/MyIA.Trading.Converter/**'
       - 'dotnet/MyIA.AI.Shared/**'
       - '.github/workflows/dotnet-trading-backtester-tests.yml'
-      - 'MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq/**'
+      - 'MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3.Linq/**'
       # chemin exact du gitlink (sans barre finale) : le glob /** ne le matche pas (#32168)
-      - 'MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq'
+      - 'MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3.Linq'
   workflow_dispatch:
 
 permissions:
@@ -54,7 +54,7 @@ jobs:
       # natif libz3.dll est copie au sortie par le csproj de Shared.
       - name: Init Z3.Linq submodule (.deploy binaries for the FOL bridge)
         shell: bash
-        run: git submodule update --init MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq
+        run: git submodule update --init MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3.Linq
 
       - uses: actions/setup-dotnet@v4
         with:

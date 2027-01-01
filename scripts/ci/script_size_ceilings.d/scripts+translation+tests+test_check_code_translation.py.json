@@ -1,0 +1,5 @@
+{
+  "path": "scripts/translation/tests/test_check_code_translation.py",
+  "lines": 807,
+  "note": "Epingle le 01/01/2027 dans la PR #35412 (#35372) : suite de la garde des cellules de code. Un temoin accepte et un temoin refuse par famille de langage (Python, C#, Rust, Lean) et par point de la revue du 31/12 : cles, chemins, interpolations, affichage concatene. Aucune logique de garde ne vit ici ; le fichier suit la couverture."
+}

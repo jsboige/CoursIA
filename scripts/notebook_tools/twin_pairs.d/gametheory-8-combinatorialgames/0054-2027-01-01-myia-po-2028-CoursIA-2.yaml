@@ -1,0 +1,9 @@
+date: '2027-01-01'
+by: myia-po-2028:CoursIA-2
+python_sha: 9fed1c184c449cf664e01dea4ea8d944a3ba1a36
+csharp_sha: ed820c46a11be547ace057a50a3e05edfb66f289
+content_python_sha: aaed047bb00d8aa3799ea0bb378c9d3df675386b615555eadb70eced4d113d3f
+content_csharp_sha: bfbb1849d1b521c76870aba84847152d3f2eed4cb498f66f76219badacd60ed7
+reason: 're-attestation apres deplacement des blocs de references en fin de carnet
+  (#33471) : diff markdown seul, aucune cellule de code ni sortie modifiee'
+audit_kind: manual

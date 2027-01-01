@@ -70,7 +70,11 @@ VERBATIM_POLICY = "verbatim"
 
 def load_csv(path: str) -> list[dict]:
     with open(path, encoding="utf-8-sig", newline="") as f:
-        return list(csv.DictReader(f))
+        reader = csv.DictReader(f, strict=True)
+        columns = reader.fieldnames or []
+        if len(columns) != len(set(columns)):
+            raise ValueError("colonnes dupliquées : lecture suspendue pour préserver le CSV")
+        return list(reader)
 
 
 def write_csv(path: str, rows: list[dict]) -> None:
@@ -83,6 +87,16 @@ def write_csv(path: str, rows: list[dict]) -> None:
             w.writerow({col: row.get(col, "") for col in CSV_COLUMNS})
 
 
+def validate_verbatim_sources(rows: list[dict], langs: list[str]) -> None:
+    """Refuse une provenance verbatim incohérente sans modifier les lignes."""
+    for row in rows:
+        if (row.get("translate_policy", "").strip() == VERBATIM_POLICY
+                and not row.get("src_hash")
+                and any(row.get(f"src_hash_{lang}") for lang in langs)):
+            raise ValueError("empreinte source absente pour une copie verbatim : "
+                             "anciennes métadonnées conservées")
+
+
 def verbatim_copies(rows: list[dict], langs: list[str]) -> list[dict]:
     """Pose ``text_<lang> := text_fr`` sur les lignes ``verbatim`` et les retourne.
 
@@ -92,6 +106,8 @@ def verbatim_copies(rows: list[dict], langs: list[str]) -> list[dict]:
     même résultat.
     """
     kept = [r for r in rows if r.get("translate_policy", "").strip() == VERBATIM_POLICY]
+    # Vérifier toutes les lignes avant la première mutation.
+    validate_verbatim_sources(kept, langs)
     for r in kept:
         fr_text = r.get("text_fr", "")
         fr_hash = r.get("hash_fr") or cell_hash(fr_text)
