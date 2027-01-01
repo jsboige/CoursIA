@@ -13,7 +13,7 @@
 
 ## Comment lire ce guide
 
-[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Pour découvrir Roslyn, partez des diagnostics du carnet ; pour examiner une règle, retrouvez son test ; pour l'intégrer, essayez-la dans un projet consommateur témoin.
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Pour un parcours de niveau licence, partez d'un nœud de l'arbre syntaxique dans le carnet, repérez le diagnostic localisé puis examinez le code proposé par l'action de correction, notamment [le cas SQL](#ce-que-les-diagnostics-établissent). Pour examiner une règle, retrouvez son test ; pour l'intégrer, essayez-la dans un projet consommateur témoin.
 
 ## Pourquoi ce dossier
 
