@@ -46,7 +46,7 @@ La série [Structures](Biologie/Structures/README.md) part de la géométrie des
 2. **Énergie d’une chaîne sur un réseau carré.** Le [modèle hydrophobe et polaire](Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb) énumère les conformations, borne le nombre de contacts et étudie la marche qui cherche le minimum. Pour des chaînes de longueur douze, 87 séquences sur 4 096 présentent un pli optimal unique dans ce modèle. Pour retrouver ce nombre, il faut préciser quelles conformations désignent le même pli.
 3. **Appariements de l’ARN.** Le [calcul sur le cercle](Biologie/Structures/Structures-03-ARN-Circulaire-Repliement-Paires-Python.ipynb) confronte dénombrement et programmation linéaire en nombres entiers. Sur les 512 séquences de neuf bases de l’alphabet binaire étudié, 510 admettent au moins une paire. Parmi ces 510, aucune n’a un optimum unique. Toutes les paires autorisées valent un point. Pour prédire un repliement par énergie minimale, il faudrait changer le critère lui-même.
 
-Le parcours mobilise géométrie dans l’espace, graphes, optimisation combinatoire et probabilités. Pour travailler la modélisation, rapprochez-le des [contraintes de Search](../Search/Part2-CSP/README.md) et des [solveurs SMT](../SymbolicAI/SMT/README.md).
+Le parcours mobilise géométrie dans l’espace, graphes, optimisation combinatoire et probabilités. Pour travailler la modélisation, rapprochez-le des [contraintes de Search](../Search/Part2-CSP/README.md) et des [solveurs SMT](../SymbolicAI/SolveursSMT/README.md).
 
 ## Approfondissements — relier les parcours
 

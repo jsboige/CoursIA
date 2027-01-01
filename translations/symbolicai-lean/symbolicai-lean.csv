@@ -73161,14 +73161,14 @@ MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-
 4. Le reste concerne l'idéal qui conserve l'ancienne hypothèse sur les coordonnées initiales. Le cisaillement ne préserve pas l'orthogonalité. Pour `a = 1`, le triangle obtenu n'est plus rectangle en B, même si $M$ reste le milieu de $[AC]$. L'énoncé Lean emploie directement `⟪u, v⟫_ℝ = 0` sans coordonnées, mais son hypothèse doit toujours être vérifiée.
 
 </details>",,,,,,,,84c0f0eef7d0c995,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb,52387427,markdown,fr,5fff660637866289,"### Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb,52387427,markdown,fr,933f09bfe2bb39bb,"### Pour aller plus loin
 
 - **Reprendre le fil rouge par trois méthodes** : [Geometry-01 — De la figure à l'équation](Geometry-01-From-Figure-To-Equation-Python.ipynb), [Geometry-02 — Prouver par l'algèbre](Geometry-02-From-Equation-To-Proof-Python.ipynb) et [Geometry-03 — La méthode de Wu](Geometry-03-Wu-Method-Python.ipynb) donnent les trois regards dont ce carnet mesure le pont avec le noyau.
 - **Explorer les accrétions** : [Geometry-02b — Saturation et Nullstellensatz](Geometry-02b-Saturation-Nullstellensatz-Python.ipynb) formalise les conditions de non-dégénérescence ; [Geometry-03b — Décomposition de Ritt](Geometry-03b-Ritt-Decomposition-Python.ipynb) poursuit l'élimination ; [Geometry-04 — DD+AR](Geometry-04-DD-AR-Python.ipynb) et [Geometry-04b — IMO-AG-30](Geometry-04b-IMO-AG-30-Python.ipynb) relient le calcul algébrique au raisonnement synthétique.
 - **Suivre l'accrétion suivante** : [Geometry-05b — La largeur moyenne](Geometry-05b-Largeur-Moyenne-Python.ipynb) quitte le cadre algébrique pour une quantité géométrique — la largeur moyenne `W(K)` d'un polygone convexe, calculée exactement puis approchée par deux estimateurs numériques.
 - **Entrer dans le lac** : [Lean-38 — Capstone Geometry Lean/Python](Lean-38-Capstone-Geometry-Lean-Python.ipynb) est l'escalier d'entrée déjà cité ; le [README de `geometry_lean`](geometry_lean/README.md) documente les modules et leur vérification, dont le pont Gröbner et la décomposition de Ritt.
-- **Comparer avec un autre organe de décision** : la série [SMT/Z3](../../../SymbolicAI/SMT/README.md) rend une décision sous contraintes et produit des contre-exemples — une autre manière de faire vérifier un raisonnement par une machine, complémentaire du certificat algébrique et du terme de preuve.
-",,,,,,,,5fff660637866289,,,,,,,,,,,,,,,
+- **Comparer avec un autre organe de décision** : la série [SMT/Z3](../../../SymbolicAI/SolveursSMT/README.md) rend une décision sous contraintes et produit des contre-exemples — une autre manière de faire vérifier un raisonnement par une machine, complémentaire du certificat algébrique et du terme de preuve.
+",,,,,,,,933f09bfe2bb39bb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-04-Geometrie-Hyperbolique-Python.ipynb,23386bd0,markdown,fr,5f2a9b90b2083cc1,"### Lecture du résultat
 
 SnapPy triangule le complémentaire de `4_1` en **deux tétraèdres idéaux**, et rend pour chacun une forme `z = 0.5 + 0.866...i` — aux erreurs d'arrondi près (`0.49999999999999956+0.8660254037844379j` et sa voisine), c'est `e^{i.pi/3}`, la racine sixième de l'unité : le tétraèdre **idéal régulier**. Le volume par tétraèdre (`1.0149416064096537`) est déjà imprimé par le moteur : c'est le volume de Bloch-Wigner `D(e^{i.pi/3})`, que la section 2 recalculera de zéro par une voie indépendante. Les deux tétraèdres portent des formes voisines mais distinctes au dernier bit (l'une `z`, l'autre son image par `z -> 1/(1-z)` à l'arrondi près) : ce ne sont pas deux copies d'un même hasard, c'est la contrainte de raccordement qui s'annonce déjà dans les valeurs.",,,,,,,,5f2a9b90b2083cc1,,,,,,,,,,,,,,,
@@ -83752,13 +83752,13 @@ MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-
 
 </details>
 ",,,,,,,,b9ffe618fb53078a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,94f77516,markdown,fr,247dc7b404ad23d4,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb,94f77516,markdown,fr,03afef215f4f9f92,"## Pour aller plus loin
 
 - **Passer du test au certificat** : [Geometry-02 — Prouver par l'algèbre](Geometry-02-From-Equation-To-Proof-Python.ipynb) remplace le « il a tenu sur 10 000 figures » par un reste **nul** dans une base de Gröbner, et [Geometry-03 — La méthode de Wu](Geometry-03-Wu-Method-Python.ipynb) en donne la version incrémentale, sans réécriture globale.
 - **Le corpus de référence des encodages** : S.-C. Chou, *Mechanical Geometry Theorem Proving* (1988) — le recueil qui normalise le geste « figure → polynômes » et ses conditions de non-dégénérescence.
 - **Lire la borne de Schwartz–Zippel comme un instrument** : le tableau de la §5 (0.4000, 0.1818, 0.0952, 0.0198) donne la probabilité de faux accord selon la taille du tirage — le même lemme fonde les tests aléatoires de recherche de contre-exemples.
-- **Dans ce dépôt** : la série [SMT/Z3](../../../SymbolicAI/SMT/README.md) rend la version **décisionnelle** du même geste — au lieu de mesurer un taux d'accord, Z3 *produit* le contre-exemple.
-",,,,,,,,247dc7b404ad23d4,,,,,,,,,,,,,,,
+- **Dans ce dépôt** : la série [SMT/Z3](../../../SymbolicAI/SolveursSMT/README.md) rend la version **décisionnelle** du même geste — au lieu de mesurer un taux d'accord, Z3 *produit* le contre-exemple.
+",,,,,,,,03afef215f4f9f92,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,6788995e,markdown,fr,556c1b571c02be62,"#### 3.1 — L'exemple annoncé, exécuté : un ordre des diviseurs dit « non » sur un polynôme de l'idéal
 
 L'affirmation qui précède mérite un calcul. Exécutons-la sur l'exemple qu'elle cite.
@@ -83899,12 +83899,12 @@ MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equatio
 
 </details>
 ",,,,,,,,0c81f74869b2a42c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,4dc78f00,markdown,fr,688f2843ed30baf1,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb,4dc78f00,markdown,fr,1e890be1cb2a71d6,"## Pour aller plus loin
 
 - **L'astuce de saturation, poussée jusqu'au bout** : [Geometry-02b — Saturation et Nullstellensatz](Geometry-02b-Saturation-Nullstellensatz-Python.ipynb) calcule l'idéal saturé `I : g^∞` comme un idéal du plan, exhibe ses générateurs, et exécute la dérivation du Nullstellensatz faible → fort avec les cofacteurs à l'appui.
 - **La voie incrémentale** : [Geometry-03 — La méthode de Wu](Geometry-03-Wu-Method-Python.ipynb) remplace la base de Gröbner par la pseudo-division et les ensembles caractéristiques — le moteur que les systèmes de preuve géométrique ont préféré.
-- **Dans ce dépôt** : la série [SMT/Z3](../../../SymbolicAI/SMT/README.md) installe l'organe `real_geometry_bridge.py` utilisé ici — la décision sous contraintes comme organe natif à côté du certificat algébrique.
-",,,,,,,,688f2843ed30baf1,,,,,,,,,,,,,,,
+- **Dans ce dépôt** : la série [SMT/Z3](../../../SymbolicAI/SolveursSMT/README.md) installe l'organe `real_geometry_bridge.py` utilisé ici — la décision sous contraintes comme organe natif à côté du certificat algébrique.
+",,,,,,,,1e890be1cb2a71d6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02b-Saturation-Nullstellensatz-Python.ipynb,c000,markdown,fr,22c99dfcba969dd3,"# Geometry 02b — Saturation et Nullstellensatz : l'opération derrière l'astuce
 
 **Public : Licence** — accrétion du notebook [02](Geometry-02-From-Equation-To-Proof-Python.ipynb) (*From Equation to Proof*), qu'elle suppose lu ; la série se lit sans ouvrir cette lettre (cf [README](README.md)).

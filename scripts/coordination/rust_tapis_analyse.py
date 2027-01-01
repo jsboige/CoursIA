@@ -69,7 +69,7 @@ STATIONS: tuple[dict, ...] = (
         "numero": 4,
         "titre": "SymbolicAI",
         "series": (
-            "SymbolicAI/SMT",
+            "SymbolicAI/SolveursSMT",
             "SymbolicAI/SemanticWeb",
             "SymbolicAI/ArgumentAnalysis",
             "SymbolicAI/Planners",
