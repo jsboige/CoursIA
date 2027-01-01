@@ -84,7 +84,7 @@ python -m pytest -q tests/
 
 La première commande utilise la bibliothèque standard ; la suite initiale contient 13 tests. Consultez aussi `tests/test_utils.py` pour vérifier le comportement attendu sur une liste vide. Rejouez ces vérifications après vos changements.
 
-La moyenne est 2 et la somme des carrés des écarts est 2 : divisée par l'effectif 2, elle donne une variance de 1 ; divisée par `n - 1`, elle donne une variance de 2. Comparez les rubriques `Args`, `Returns`, `Raises` et `Example` de la docstring aux champs réellement renvoyés. Le dictionnaire contient aussi la médiane, le minimum, le maximum, l'effectif et l'écart-type.
+La moyenne est 2 et la somme des carrés des écarts est 2 : divisée par l'effectif 2, elle donne une variance de 1 ; divisée par `n - 1`, elle donne une variance de 2. La racine carrée de chaque variance donne respectivement un écart-type de 1 et d'environ 1,41. Comparez les rubriques `Args`, `Returns`, `Raises` et `Example` de la docstring aux champs réellement renvoyés. Le dictionnaire contient aussi la médiane, le minimum, le maximum, l'effectif et l'écart-type.
 
 Ajoutez à la docstring de votre copie cet exemple, en conservant l'indentation des exemples existants :
 
@@ -101,7 +101,7 @@ Lancez ensuite `python -m doctest -v utils.py` depuis ce dossier. Le doctest exi
 3.0
 ```
 
-Le code arrondit la moyenne et l'écart-type à deux décimales et lève `ValueError` pour une liste vide. Dans une copie, modifiez le dénominateur puis relancez le doctest avant et après l'ajout de l'exemple à deux valeurs : quelle vérification révèle le changement ?
+Le code arrondit la moyenne et l'écart-type à deux décimales et lève `ValueError` pour une liste vide. L'exemple permet de confronter la phrase sur la convention au résultat du code ; la phrase explique ce que l'exemple vérifie. Dans une copie, modifiez le dénominateur puis relancez le doctest avant et après l'ajout de l'exemple à deux valeurs : quelle vérification révèle le changement ?
 
 Demandez ensuite uniquement une nouvelle docstring pour `normalize_data`, sans modifier le code et dans le style des fonctions voisines : incluez un exemple exécutable pour une liste vide et un autre pour une série constante, et demandez séparément les lignes du code qui les justifient. Vérifiez la portée de l'intervention dans le diff. Dans ce module, `normalize_data([7, 7, 7])` renvoie `[0.5, 0.5, 0.5]` et `normalize_data([])` renvoie `[]`. Ce choix de `0.5`, milieu de l'intervalle de sortie, est propre au module : la formule soustrait le minimum et divise par l'étendue, qui vaut zéro pour une série constante. Promettre seulement des valeurs entre 0 et 1 laisserait le comportement de la série constante indéterminé.
 
@@ -312,7 +312,7 @@ Crée un guide utilisateur pour ce projet couvrant :
    - Support
 ```
 
-Pour une FAQ du projet de statistiques, partez de l'écart entre les deux résultats obtenus avec `[1, 3]` : donnez les valeurs, le calcul et la convention à vérifier dans l'autre outil. Réservez les instructions de contribution à `CONTRIBUTING.md` et l'historique des changements de comportement à `CHANGELOG.md` lorsque ces fichiers sont maintenus.
+Pour une FAQ du projet de statistiques, partez de l'écart entre les deux résultats obtenus avec `[1, 3]` : expliquez en quelques lignes les valeurs, le calcul et la convention à vérifier dans l'autre outil. Réservez les instructions de contribution à `CONTRIBUTING.md` et l'historique des changements de comportement à `CHANGELOG.md` lorsque ces fichiers sont maintenus.
 
 ## Exercice pratique
 
