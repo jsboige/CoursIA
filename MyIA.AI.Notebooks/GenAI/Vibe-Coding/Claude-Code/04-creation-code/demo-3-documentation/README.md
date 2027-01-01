@@ -10,7 +10,7 @@ Apprendre à générer une documentation professionnelle et complète pour vos p
 
 **40 minutes**
 
-Deux programmes peuvent afficher `1` et `1,41` pour l'écart-type des valeurs 1 et 3 : avant de conclure à un bug, vérifiez leur convention. Pour essayer l'exemple, préparez la copie du projet statistique et suivez le parcours des docstrings. Pour présenter votre propre projet, faites rejouer sa première commande par une autre personne ; pour entretenir la documentation, choisissez les exemples à vérifier lorsque le code change.
+Deux programmes peuvent afficher `1` et `1,41` pour l'écart-type des valeurs 1 et 3 : avant de conclure à un bug, vérifiez leur convention. Au fil du parcours, demandez-vous pourquoi ce nombre apparaît, comment le reproduire, quelles données l'API accepte et que faire si une autre valeur apparaît. Pour essayer l'exemple, préparez la copie du projet statistique et suivez le parcours des docstrings. Pour présenter votre propre projet, faites rejouer sa première commande par une autre personne ; pour entretenir la documentation, choisissez les exemples à vérifier lorsque le code change.
 
 [Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
