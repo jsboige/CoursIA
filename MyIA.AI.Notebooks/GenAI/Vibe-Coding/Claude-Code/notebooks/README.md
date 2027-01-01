@@ -12,6 +12,8 @@ Cette série de notebooks Jupyter permet d'apprendre et d'expérimenter avec Cla
 
 **Précision importante :** ce réglage n'est pas transmis de la même façon dans tous les carnets. Les sorties enregistrées peuvent être lues sans appel ; avant toute exécution, consultez la distinction entre les carnets 01–02 et 03–05 dans la section [mode simulation](#mode-simulation-sans-api).
 
+Trois façons de parcourir les exercices : demandez une réponse courte et contrôlez sa forme ; variez ensuite la conversation et les fichiers disponibles en gardant la question fixe ; enfin, éprouvez une recommandation et décidez à quelles conditions automatiser son contrôle. Avant la revue, demandez-vous quelle réponse le programme attend, quels fichiers et quelle conversation sont disponibles, et quel test pourrait démentir le conseil.
+
 ## Prérequis
 
 Avant d'exécuter ces notebooks, assurez-vous d'avoir :
@@ -63,6 +65,10 @@ Cette série ne porte aucun palier lettré : la gradation est portée par la num
 - **05 — Contrôles distincts.** Le contrôle de présence d'un fichier de tests peut donner un avis favorable à un fichier vide. Cela ne démontre pas que des tests ont été exécutés ni que le calcul est correct : ajoutez une assertion avec une valeur attendue et exécutez-la. De même, un contrôle Python simulé ne prouve pas qu'un hook réel a été déclenché dans une session.
 
 Pour comparer une revue spécialisée à une demande unique, gardez la même version du projet, le même modèle et un budget comparable ; mesurez séparément les défauts retrouvés, les alertes injustifiées et les modifications qui cassent un test existant.
+
+Préparez des cas de référence comportant à la fois des défauts connus et des fonctions correctes. Le contre-exemple numérique du carnet 04 permet notamment de juger un conseil indépendamment de la fluidité de son explication : cherchez les valeurs qui le démentent avant de modifier le code.
+
+Dans le carnet 01, conservez le diagnostic initial de décodage transmis au modèle : vous pourrez distinguer une réponse correcte dès le premier essai d'une correction après relance. Dans le carnet 03, examinez les tests de liste vide, d'élément isolé et de médiane entre deux observations avant de choisir les règles à conserver entre sessions. Dans le carnet 04, confrontez les consignes d'exploration, de planification et de rédaction de tests aux traces disponibles. Dans le carnet 05, distinguez l'inventaire des fichiers, la demande de revue et l'avis reçu ; les exemples de contrôle de message et de recherche de fichier de test ne prouvent pas à eux seuls le déclenchement d'un hook réel.
 
 Depuis le dossier `notebooks`, avec `pytest` installé dans l'environnement du noyau, le mini-projet peut être testé séparément avec `python -m pytest -q examples/sample_project/tests`. Le noyau doit pouvoir accéder aux dossiers `helpers` et `examples`. Réservez les essais qui écrivent à une copie du mini-projet ; comparez aussi les consignes et extensions actives avant d'interpréter deux sessions.
 
@@ -208,6 +214,8 @@ env $U CLAUDE_CODE_SAFE_MODE=1 python -m papermill Vibe-04-Claude-CLI-Agents-Pyt
 Un dossier de configuration vide (`CLAUDE_CONFIG_DIR` pointé vers un répertoire neuf) ne convient pas : la CLI s'y considère comme non connectée.
 
 Après l'exécution, cherchez dans les sorties les mots `scratchpad`, `MCP`, `cycle`, `permission` et `session` : chacun peut signaler une fuite de la configuration locale.
+
+Si la réponse décrit votre environnement personnel plutôt que le mini-projet, fermez le noyau et lancez Jupyter depuis un terminal extérieur à la session de l'assistant. Établissez un point de comparaison avec le mode sûr seulement si votre version le propose, puis reprenez la même question en réintroduisant uniquement les consignes prévues pour l'exercice. Examinez les sorties avant de les enregistrer ou de partager le carnet : le mode sûr peut aussi écarter le contexte de projet que l'on cherche justement à étudier.
 
 ### « Les permissions bloquent l'écriture / l'exécution »
 
