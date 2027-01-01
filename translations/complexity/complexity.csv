@@ -39512,7 +39512,7 @@ théorique est : **quelle est la classe** des circuits qu'on peut simuler en **p
 classique ?
 Les chronos affichés incluent construction, probabilités et CDF : ils varient avec le JIT, les allocations et le matériel. Les petites tailles ne sont pas nécessairement ordonnées en temps ; la taille du vecteur et la masse contrôlée décrivent précisément le travail exécuté.
 ",,,,,,,,78f74dd4cd09d04b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06-Simuler-Circuit-Quantique-Classiquement-CSharp.ipynb,e99224ec,markdown,fr,05748ed22d6a6bbe,"### Exercice 1 — Décompte #P de la simulation universelle
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06-Simuler-Circuit-Quantique-Classiquement-CSharp.ipynb,e99224ec,markdown,fr,ba74f612406ce928,"### Exercice 1 — Décompte #P de la simulation universelle
 
 On a vu qu'un circuit quantique produit une distribution de mesure sur 2^n chaînes. Pour
 un circuit universel arbitraire, **calculer exactement cette distribution** est #P-dur
@@ -39525,8 +39525,7 @@ le démontre pour le boson sampling via la permanente).
 3. Calculer les 16 probabilités en sortie (vecteur d'état × mesure) ;
 4. Vérifier que la somme des probabilités vaut 1, et observer la **distribution**
    (est-elle proche de l'uniforme, piquée sur quelques chaînes, autre ?) ;
-5. Comparer au temps de calcul de la simulation Gottesman-Knill sur ce même circuit
-   (cas dégénéré : pas de porte T → la simulation polynomiale doit suffire).
+5. Comparer sur une variante du circuit SANS la porte T, où la simulation par stabilisateurs s'applique ; sur le circuit complet, avec T, elle ne s'applique pas.
 
 Le tableau stabilisateur ne traite pas directement T. Cela ne prouve ni qu’un T impose un coût exponentiel, ni que le circuit particulier est universel.
 
@@ -39534,7 +39533,7 @@ Le tableau stabilisateur ne traite pas directement T. Cela ne prouve ni qu’un 
 **API C#** : fournir un CircuitReponse contenant la liste des portes (H/T/CX, qubits 0 à 3), la matrice 16×16 et les seize probabilités. La garde confronte toutes les colonnes au plan de portes et les probabilités à la colonne initiale ; elle n’accepte pas une matrice normalisée arbitraire. Le jeu de portes est universel, sans que votre circuit fini le soit à lui seul.
 
 Convention : qubit 0 est le bit de poids faible ; les portes s’appliquent dans l’ordre de la liste, par multiplication à gauche.
-",,,,,,,,05748ed22d6a6bbe,,,,,,,,,,,,,,,
+",,,,,,,,ba74f612406ce928,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06-Simuler-Circuit-Quantique-Classiquement-CSharp.ipynb,5a19f12e,code,fr,b3e146b81eac2360,"// Portes H, T, CX sur 4 qubits : le vecteur d'etat de dimension 16 porte l'amplitude complexe de chaque base.
 #nullable enable
 record Porte(string Nom,int Qubit,int Cible=-1);
@@ -39734,7 +39733,7 @@ approfondi dans le carnet [06b](Complexity-06b-AaronsonGottesman-Dequantificatio
 - Nielsen & Chuang, *Quantum Computation and Quantum Information*, 10th anniv. ed. (2010),
   ch. 10 sur la stabilité et la simulation ;
 - Aaronson, *BQP and the Polynomial Hierarchy* (2009), pour la conjecture BQP ⊄ PH.",,,,,,,,9f2aa4074595eac2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06-Simuler-Circuit-Quantique-Classiquement-CSharp.ipynb,fin-verif-06,markdown,fr,3ada3bef7c8b2334,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06-Simuler-Circuit-Quantique-Classiquement-CSharp.ipynb,fin-verif-06,markdown,fr,d43bcbcf85556d27,"## Vérifiez votre compréhension
 
 1. Vers $n \approx 28$–$30$, le vecteur d'état déborde la mémoire d'un poste standard ($2^{30} \times 16$ octets $\approx 17{,}2$ Go). Pourquoi ce coût dépend-t-il **seulement** de $n$ — et pas de la profondeur du circuit ni du nombre de portes ?
 2. L'échantillonnage direct du §3 est quasi-constant par qubit (4 à 28 qubits, même ordre de temps) — et le carnet insiste : ce n'est **pas** Gottesman-Knill. Que mesure-t-il exactement, et où vit le vrai Gottesman-Knill ?
@@ -39747,19 +39746,17 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06-Simuler-C
 3. Il établit que la sous-famille **Clifford** (H, S, CNOT) se simule en polynomial classique : cette terre-là ne demande pas de moteur quantique. Il ne dit rien des circuits universels : ajouter $T$ sort du seul jeu Clifford, sans prouver une difficulté exponentielle ; la méthode vectorielle générale coûte $O(2^n \cdot \mathrm{poly}(n, p))$. La question de fond — existe-t-il du quantique non simulable — reste exactement là.
 
 </details>
-
-Distinguez dans votre raisonnement décision déterministe et simulation probabiliste : la première hypothèse concerne P, la seconde BPP. Définir BQP inclut un temps polynomial et une erreur bornée sur les deux types d’instances, amplifiable par répétition.
-",,,,,,,,3ada3bef7c8b2334,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06-Simuler-Circuit-Quantique-Classiquement-CSharp.ipynb,fin-plus-06,markdown,fr,023aa58e5b983510,"## Pour aller plus loin
+",,,,,,,,d43bcbcf85556d27,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06-Simuler-Circuit-Quantique-Classiquement-CSharp.ipynb,fin-plus-06,markdown,fr,013ce2c77dc6da5f,"## Pour aller plus loin
 
 - **Carnet suivant** : [Complexity-06b — Aaronson-Gottesman : déquantification](Complexity-06b-AaronsonGottesman-Dequantification-Python.ipynb) — l'arbitre par stabilisateurs qui exécute le cas Clifford en $O(n^2)$ et refuse poliment la première porte $T$.
 - **Dans la même série** : [Complexity-06c — Classical at heart](Complexity-06c-ClassicalAtHeart-Python.ipynb) — la question miroir : implémenter une opération quantique à partir d'un oracle classique ; [Complexity-05b — La permanente, frontière quantique](Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb) — quand le mur du comptage devient un candidat d'avantage.
 - **Carnet voisin d'une autre série** : [Lean-13b — La borne de Tsirelson](../../Physique/InformationQuantique/Lean-13b-CHSH-Tsirelson-Lean.ipynb) — la même frontière classique/quantique, cette fois digérée en Lean : le jeu de CHSH borne le score du classique à 2 et celui de l'intriqué à $2\sqrt{2}$.
 - **Lectures** : les sources (Aaronson-Arkhipov 2013, Aaronson-Gottesman 2004, Nielsen-Chuang ch. 10, Aaronson 2009) figurent en fin de section « À retenir » ; la source Aaronson-Arkhipov (arXiv 1011.3245) est archivée au gisement partagé (dossier `Bibliographie IA/Consciousness/`), les trois autres références n'y ont pas de copie à ce jour.
-",,,,,,,,023aa58e5b983510,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06-Simuler-Circuit-Quantique-Classiquement-Python.ipynb,a28718f8,markdown,fr,6e4349af24bd77d1,"# Complexity-06 — Simuler un circuit quantique classiquement
+",,,,,,,,013ce2c77dc6da5f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06-Simuler-Circuit-Quantique-Classiquement-Python.ipynb,a28718f8,markdown,fr,913d4a383a34706f,"# Complexity-06 — Simuler un circuit quantique classiquement
 
-**Navigation** : [<< Complexity-05b — La permanente, frontière quantique](Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb) | [Index de la série](README.md) | [Version C#](Complexity-06-Simuler-Circuit-Quantique-Classiquement-CSharp.ipynb) | [Complexity-06b — Aaronson-Gottesman, stabilisation et déquantification >>](Complexity-06b-AaronsonGottesman-Dequantification-Python.ipynb)
+**Navigation** : [<< Complexity-05b — La permanente, frontière quantique](Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb) | [Index de la série](README.md) | [Version C#](Complexity-06-Simuler-Circuit-Quantique-Classiquement-CSharp.ipynb) | [Complexity-06b — Aaronson-Gottesman, stabilisation et déquantification >>](Complexity-06b-AaronsonGottesman-Dequantification-Python.ipynb) | [Version Rust](Complexity-06-Simuler-Circuit-Quantique-Classiquement-Rust.ipynb)
 
 > **Public : Licence.** Le pont avec la déquantification et la stabilisation de Gottesman est
 > approfondi dans le carnet [06b](Complexity-06b-AaronsonGottesman-Dequantification-Python.ipynb) ;
@@ -39786,7 +39783,7 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06-Simuler-C
 5. énoncer ce que la **simulation classique** d'un circuit quantique universel nous
    apprend sur la frontière BQP/P.
 
-**Durée estimée** : 45 minutes.",,,,,,,,6e4349af24bd77d1,,,,,,,,,,,,,,,
+**Durée estimée** : 45 minutes.",,,,,,,,913d4a383a34706f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06-Simuler-Circuit-Quantique-Classiquement-Python.ipynb,d6833c96,markdown,fr,2609bc9a5cb8c689,"## 1. Ce que simuler classiquement signifie
 
 Un circuit quantique à k portes et n qubits prépare un état
@@ -39920,7 +39917,7 @@ du quantique ; c'est aussi elle qui rend la simulation classique **utilisable** 
 cas Clifford, et rapidement coûteuse pour de grands circuits sans structure exploitable ; de petits circuits restent simulables.
 La nature de l’algorithme classique compte : décision déterministe polynomiale pour tout BQP implique P = BQP ; simulation probabiliste fidèle polynomiale implique BPP = BQP. Ces deux conclusions ne sont pas interchangeables, et ce banc ne démontre aucune des deux.
 ",,,,,,,,4e17a5464a6142be,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06-Simuler-Circuit-Quantique-Classiquement-Python.ipynb,2ce67f21,markdown,fr,87c02a332cf7ede1,"## Exercices
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06-Simuler-Circuit-Quantique-Classiquement-Python.ipynb,2ce67f21,markdown,fr,124ada14590d1c67,"## Exercices
 
 Les trois exercices suivent le canevas : **mesure → compréhension → conjecture**. Le
 lecteur complète l'implémentation et consigne observations et chiffrements dans les
@@ -39939,8 +39936,7 @@ le démontre pour le boson sampling via la permanente).
 3. Calculer les 16 probabilités en sortie (vecteur d'état × mesure) ;
 4. Vérifier que la somme des probabilités vaut 1, et observer la **distribution**
    (est-elle proche de l'uniforme, piquée sur quelques chaînes, autre ?) ;
-5. Comparer au temps de calcul de la simulation Gottesman-Knill sur ce même circuit
-   (cas dégénéré : pas de porte T → la simulation polynomiale doit suffire).
+5. Comparer sur une variante du circuit SANS la porte T, où la simulation par stabilisateurs s'applique ; sur le circuit complet, avec T, elle ne s'applique pas.
 
 Le tableau stabilisateur ne traite pas directement T. Cela ne prouve ni qu’un T impose un coût exponentiel, ni que le circuit particulier est universel.
 
@@ -39972,10 +39968,10 @@ Le tableau stabilisateur ne traite pas directement T. Cela ne prouve ni qu’un 
    **O(poly(n))** pour les circuits universels était trouvé, que deviendrait la valeur
    algorithmique du calcul quantique ?
 Distinguez dans votre raisonnement décision déterministe et simulation probabiliste : la première hypothèse concerne P, la seconde BPP. Définir BQP inclut un temps polynomial et une erreur bornée sur les deux types d’instances, amplifiable par répétition.
-",,,,,,,,87c02a332cf7ede1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06-Simuler-Circuit-Quantique-Classiquement-Python.ipynb,44845efc,code,fr,7e992afabecb8205,"# === Cellule de verification pour les exercices ===
+",,,,,,,,124ada14590d1c67,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06-Simuler-Circuit-Quantique-Classiquement-Python.ipynb,44845efc,code,fr,b0359b00e3d35619,"# === Cellule de verification pour les exercices ===
 #
-# Les trois cellules ci-dessous sont les points d'entree pour tester vos implementations.
+# Les trois fonctions ci-dessous sont les points d'entree pour tester vos implementations.
 # Elles DOIVENT s'executer sans erreur meme si les implementations sont incompletes :
 # chaque bloc TODO rend None : le harnais rapporte alors l'absence de solution
 # au lieu de lever une exception volontaire (regle C.1).
@@ -40020,7 +40016,7 @@ def exercice_3():
     # O(2^n) et conjecturer sur l'avenir algorithmique du calcul quantique.
     return None  # TODO etudiant
 
-_safe_run(""Exercice 3 - BQP / P"", exercice_3)",,,,,,,,7e992afabecb8205,,,,,,,,,,,,,,,
+_safe_run(""Exercice 3 - BQP / P"", exercice_3)",,,,,,,,b0359b00e3d35619,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06-Simuler-Circuit-Quantique-Classiquement-Python.ipynb,93896334,markdown,fr,9f2aa4074595eac2,"## À retenir
 
 Ce carnet a posé la frontière de la simulation classique d'un circuit quantique par le
@@ -40041,7 +40037,7 @@ approfondi dans le carnet [06b](Complexity-06b-AaronsonGottesman-Dequantificatio
 - Nielsen & Chuang, *Quantum Computation and Quantum Information*, 10th anniv. ed. (2010),
   ch. 10 sur la stabilité et la simulation ;
 - Aaronson, *BQP and the Polynomial Hierarchy* (2009), pour la conjecture BQP ⊄ PH.",,,,,,,,9f2aa4074595eac2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06-Simuler-Circuit-Quantique-Classiquement-Python.ipynb,fin-verif-06,markdown,fr,3ada3bef7c8b2334,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06-Simuler-Circuit-Quantique-Classiquement-Python.ipynb,fin-verif-06,markdown,fr,d43bcbcf85556d27,"## Vérifiez votre compréhension
 
 1. Vers $n \approx 28$–$30$, le vecteur d'état déborde la mémoire d'un poste standard ($2^{30} \times 16$ octets $\approx 17{,}2$ Go). Pourquoi ce coût dépend-t-il **seulement** de $n$ — et pas de la profondeur du circuit ni du nombre de portes ?
 2. L'échantillonnage direct du §3 est quasi-constant par qubit (4 à 28 qubits, même ordre de temps) — et le carnet insiste : ce n'est **pas** Gottesman-Knill. Que mesure-t-il exactement, et où vit le vrai Gottesman-Knill ?
@@ -40054,16 +40050,15 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06-Simuler-C
 3. Il établit que la sous-famille **Clifford** (H, S, CNOT) se simule en polynomial classique : cette terre-là ne demande pas de moteur quantique. Il ne dit rien des circuits universels : ajouter $T$ sort du seul jeu Clifford, sans prouver une difficulté exponentielle ; la méthode vectorielle générale coûte $O(2^n \cdot \mathrm{poly}(n, p))$. La question de fond — existe-t-il du quantique non simulable — reste exactement là.
 
 </details>
-
-Distinguez dans votre raisonnement décision déterministe et simulation probabiliste : la première hypothèse concerne P, la seconde BPP. Définir BQP inclut un temps polynomial et une erreur bornée sur les deux types d’instances, amplifiable par répétition.
-",,,,,,,,3ada3bef7c8b2334,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06-Simuler-Circuit-Quantique-Classiquement-Python.ipynb,fin-plus-06,markdown,fr,023aa58e5b983510,"## Pour aller plus loin
+",,,,,,,,d43bcbcf85556d27,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06-Simuler-Circuit-Quantique-Classiquement-Python.ipynb,fin-plus-06,markdown,fr,8df0203b030891d1,"## Pour aller plus loin
 
 - **Carnet suivant** : [Complexity-06b — Aaronson-Gottesman : déquantification](Complexity-06b-AaronsonGottesman-Dequantification-Python.ipynb) — l'arbitre par stabilisateurs qui exécute le cas Clifford en $O(n^2)$ et refuse poliment la première porte $T$.
+- **Version Rust** → [Complexity-06-Simuler-Circuit-Quantique-Classiquement-Rust](Complexity-06-Simuler-Circuit-Quantique-Classiquement-Rust.ipynb) — le même carnet, porté en Rust.
 - **Dans la même série** : [Complexity-06c — Classical at heart](Complexity-06c-ClassicalAtHeart-Python.ipynb) — la question miroir : implémenter une opération quantique à partir d'un oracle classique ; [Complexity-05b — La permanente, frontière quantique](Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb) — quand le mur du comptage devient un candidat d'avantage.
 - **Carnet voisin d'une autre série** : [Lean-13b — La borne de Tsirelson](../../Physique/InformationQuantique/Lean-13b-CHSH-Tsirelson-Lean.ipynb) — la même frontière classique/quantique, cette fois digérée en Lean : le jeu de CHSH borne le score du classique à 2 et celui de l'intriqué à $2\sqrt{2}$.
 - **Lectures** : les sources (Aaronson-Arkhipov 2013, Aaronson-Gottesman 2004, Nielsen-Chuang ch. 10, Aaronson 2009) figurent en fin de section « À retenir » ; la source Aaronson-Arkhipov (arXiv 1011.3245) est archivée au gisement partagé (dossier `Bibliographie IA/Consciousness/`), les trois autres références n'y ont pas de copie à ce jour.
-",,,,,,,,023aa58e5b983510,,,,,,,,,,,,,,,
+",,,,,,,,8df0203b030891d1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06b-AaronsonGottesman-Dequantification-CSharp.ipynb,9cce5037,code,fr,fb2a2e10c09f48bb,"// Charger le pont ciblé Stim et fixer la culture des sorties numériques.
 #r ""nuget: pythonnet,3.1.0""
 #load ""../../../Config/PythonNetLoader.cs""
