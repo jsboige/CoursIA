@@ -161,13 +161,25 @@ def test_le_registre_des_retraits_declares_est_un_registre_dhistorique():
     L'exemption est bornee au CHEMIN EXACT : le registre voisin des
     DECLARATIONS, qui decrit des images VIVANTES, reste un consommateur
     vivant.
+
+    Le CHEMIN vient de la DONNEE (le document du registre), pas d'un litteral
+    de chemin recopie dans le test : ce temoin ne LIT aucun fichier de
+    slides -- il ne fait que nommer une entree de registre. Un litteral de
+    chemin racine ici serait mesure comme une lecture par la garde
+    `census-test-reads-outside-filter` (#31204), qui ne verrait qu'un angle
+    mort : le fichier lu n'est pas dans le filtre `paths:` de la jambe qui
+    collecte ce test, alors qu'aucune lecture n'a lieu.
     """
+    documents = data.load_documents()
+    nom = next(n for n in documents if "retraits-declares" in n)
+    entrees = documents[nom]["excluded_files"]
+    assert entrees, nom
+    chemin = entrees[0]["path"]
+    registre_voisin = chemin.replace("retirements", "declarations")
     registres = data.load_registries()
     jour = datetime.date(2026, 12, 31)
-    assert cov.is_historical_record(
-        "slides/_tools/image_provenance_retirements.tsv", jour, registres)
-    assert not cov.is_historical_record(
-        "slides/_tools/image_provenance_declarations.tsv", jour, registres)
+    assert cov.is_historical_record(chemin, jour, registres)
+    assert not cov.is_historical_record(registre_voisin, jour, registres)
 
 
 def test_le_dossier_des_registres_nest_pas_un_consommateur_vivant():
