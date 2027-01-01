@@ -101,6 +101,13 @@ LANES_URNE_DELIVERED = frozenset({
     "myia-po-2028:CoursIA-3",  # secretaire
 })
 
+#: G5 (#29540 T6, decision du 30/11, sign-off mainteneur) : une lane ne
+#: reclame que ses ``NB_CLAIMS`` premiers grains du tirage ; le reste de sa
+#: file est inscrit en ``reservations`` dans le fichier de tirage.
+NB_CLAIMS = 2
+#: Une reservation expire apres ``RESERVATION_TTL_CYCLES`` cycles sans PR.
+RESERVATION_TTL_CYCLES = 2
+
 
 def store_dir() -> Path:
     base = os.environ.get("LOCALAPPDATA") or str(Path.home() / ".local" / "share")
@@ -712,6 +719,18 @@ def record(assignment: dict, belt: dict | None, now: datetime,
     non plus (27/11, ``belt_occupation``). ``open_prs`` est la lecture des PRs
     ouvertes ; ``None`` quand elle n'a pas pu etre faite -- une absence de
     mesure, ecrite dans la repartition, jamais un ensemble vide.
+
+    **Claims et reservations (G5, #29540 T6)** : la file d'une lane ne porte
+    que ses ``NB_CLAIMS`` premiers grains, ce que la lane peut reclamer au
+    tirage. Les suivants sont des ``reservations`` inscrites dans le tirage
+    (visibles de toutes les lanes, jamais reclamees). Une reservation porte
+    ``cycles_sans_pr`` : incremente d'un a chaque ``record`` quand le tirage
+    precedent la portait deja et qu'aucune PR ouverte ne la porte. A
+    ``RESERVATION_TTL_CYCLES`` cycles sans PR, elle expire : elle sort du
+    tirage et figure sous ``reservations_expirees`` (le grain revient au
+    tapis). Sans lecture des PRs ouvertes (``open_prs is None``), l'expiration
+    n'est pas mesuree : le compteur precedent est conserve tel quel, jamais
+    devine.
     """
     titles = {int(p["number"]): p for p in grains_du_belt(belt)}
     index = (bo.index_par_issue(open_prs, pr_lane, pr_issue_refs)
@@ -722,6 +741,7 @@ def record(assignment: dict, belt: dict | None, now: datetime,
     avertissements: list[dict] = []
     hors_tirage: list[dict] = []
     avertissements_flux: list[dict] = []
+    reservations_expirees: list[dict] = []
     fetteur = run if run is not None else bc.fetteur_memoise()
     for lane, info in assignment["lanes"].items():
         if avec_cap:
@@ -769,7 +789,17 @@ def record(assignment: dict, belt: dict | None, now: datetime,
                                   "n'est plus couverte ; la repartition est "
                                   "enregistree, le coordinateur decide"})
             queue.append({"number": n, "title": p.get("title"), "family": family_of(p) if p else None})
-        lanes[lane] = {"arc": info.get("arc"), "queue": queue}
+        claims, restes = queue[:NB_CLAIMS], queue[NB_CLAIMS:]
+        reservations = []
+        for item in restes:
+            cycles = _cycles_sans_pr(previous, lane, item["number"], index)
+            if cycles is not None and cycles >= RESERVATION_TTL_CYCLES:
+                reservations_expirees.append({"lane": lane, **item,
+                                              "cycles_sans_pr": cycles})
+            else:
+                reservations.append({**item, "cycles_sans_pr": cycles or 0})
+        lanes[lane] = {"arc": info.get("arc"), "queue": claims,
+                       "reservations": reservations}
     result = {"assigned_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "lanes": lanes,
               "occupation": "mesuree" if index is not None else "non mesuree",
               "equite": equite_dispatch(assignment, belt, previous)}
@@ -780,7 +810,33 @@ def record(assignment: dict, belt: dict | None, now: datetime,
         result["hors_tirage"] = hors_tirage
     if avertissements_flux:
         result["avertissements_flux"] = avertissements_flux
+    if reservations_expirees:
+        result["reservations_expirees"] = reservations_expirees
     return result
+
+
+def _cycles_sans_pr(previous: dict | None, lane: str, numero: int,
+                    index: dict | None) -> int | None:
+    """Cycles sans PR d'une reservation, comptes depuis le tirage precedent.
+
+    ``None`` quand la lecture des PRs ouvertes n'a pas ete faite (``index``
+    absent) : l'expiration n'est alors pas mesuree. Un numero deja porte
+    par une PR ouverte repart a zero ; sinon le compteur du tirage precedent
+    (``0`` si la reservation est neuve) est incremente d'un.
+    """
+    if index is None:
+        precedent = (previous or {}).get("lanes", {}).get(lane, {})
+        for item in precedent.get("reservations", []):
+            if int(item.get("number", -1)) == numero:
+                return int(item.get("cycles_sans_pr", 0))
+        return 0
+    if numero in index:
+        return 0
+    precedent = (previous or {}).get("lanes", {}).get(lane, {})
+    for item in precedent.get("reservations", []):
+        if int(item.get("number", -1)) == numero:
+            return int(item.get("cycles_sans_pr", 0)) + 1
+    return 0
 
 
 def _load_previous(arg: str | None) -> dict | None:

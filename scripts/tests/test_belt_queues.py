@@ -457,3 +457,63 @@ def test_le_board_dit_que_l_equite_n_est_pas_mesuree():
     res = bq.board({"picks": [_pick(1)]}, [A], None, NOW)
     assert res["equite_pool"]["mesure"] == "non mesuree"
     assert "NON MESUREE" in bq.render_board(res)
+
+
+# --- Claims et reservations (G5, #29540 T6) --------------------------------
+#
+# Deux premiers grains reclameables ; le reste de la file est une
+# reservation inscrite dans le tirage, expiree apres 2 cycles sans PR.
+
+def test_record_limite_la_file_aux_deux_premiers_et_reserve_le_reste():
+    belt = {"picks": [_pick(n) for n in (5, 6, 7, 8)]}
+    rec = bq.record({"lanes": {A: {"queue": [5, 6, 7, 8]}}}, belt, NOW)
+    assert [it["number"] for it in rec["lanes"][A]["queue"]] == [5, 6]
+    assert [(it["number"], it["cycles_sans_pr"])
+            for it in rec["lanes"][A]["reservations"]] == [(7, 0), (8, 0)]
+    assert "reservations_expirees" not in rec
+
+
+def test_record_sans_reservation_porte_la_cle_vide():
+    belt = {"picks": [_pick(5)]}
+    rec = bq.record({"lanes": {A: {"queue": [5]}}}, belt, NOW)
+    assert rec["lanes"][A]["reservations"] == []
+
+
+def _precedent_avec_reservation(numero, cycles):
+    return {"lanes": {A: {"queue": [], "reservations": [
+        {"number": numero, "title": "t", "family": None,
+         "cycles_sans_pr": cycles}]}}}
+
+
+def test_record_incremente_la_reservation_sans_pr_ouverte():
+    belt = {"picks": [_pick(n) for n in (5, 6, 7)]}
+    rec = bq.record({"lanes": {A: {"queue": [5, 6, 7]}}}, belt, NOW,
+                    previous=_precedent_avec_reservation(7, 0), open_prs=[])
+    assert rec["lanes"][A]["reservations"][0]["cycles_sans_pr"] == 1
+
+
+def test_record_expire_une_reservation_a_deux_cycles_sans_pr():
+    belt = {"picks": [_pick(n) for n in (5, 6, 7)]}
+    rec = bq.record({"lanes": {A: {"queue": [5, 6, 7]}}}, belt, NOW,
+                    previous=_precedent_avec_reservation(7, 1), open_prs=[])
+    assert rec["lanes"][A]["reservations"] == []
+    assert rec["reservations_expirees"][0]["number"] == 7
+    assert rec["reservations_expirees"][0]["cycles_sans_pr"] == 2
+
+
+def test_record_une_pr_ouverte_repart_le_compteur_de_la_reservation():
+    belt = {"picks": [_pick(n) for n in (5, 6, 7)]}
+    pr = {"number": 42, "title": "fix(x,#7): travail",
+          "body": "Grain: MED/tooling — lane %s — prev: MED/tooling #1\nSee #7" % A}
+    rec = bq.record({"lanes": {A: {"queue": [5, 6, 7]}}}, belt, NOW,
+                    previous=_precedent_avec_reservation(7, 1), open_prs=[pr])
+    assert rec["lanes"][A]["reservations"][0]["cycles_sans_pr"] == 0
+    assert "reservations_expirees" not in rec
+
+
+def test_record_sans_lecture_des_prs_ne_fait_expiter_aucune_reservation():
+    belt = {"picks": [_pick(n) for n in (5, 6, 7)]}
+    rec = bq.record({"lanes": {A: {"queue": [5, 6, 7]}}}, belt, NOW,
+                    previous=_precedent_avec_reservation(7, 1), open_prs=None)
+    assert rec["lanes"][A]["reservations"][0]["cycles_sans_pr"] == 1
+    assert "reservations_expirees" not in rec

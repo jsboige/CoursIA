@@ -20,6 +20,7 @@ Le protocole suppose **un seul agent actif par couple `machine:workspace`** : un
 5. **Poser le `[CLAIMED]` au dispatch** (commentaire d'issue au nom de la lane servie), sans attendre que le worker le pose : la fenêtre décision → claim est celle du coordinateur à couvrir.
 6. **Partitionner explicitement par fichier** dès que plusieurs lanes convergent sur une même cible. Syntaxe : `paths: glob1, glob2` — sans clause, le claim reste **epic-wide**. Détail : [partitionnement](../../docs/reference/lane-claim-detail.md#partitionnement-par-fichier-10419-11755).
 7. **Lire les DEUX dashboards avant de provisionner** (R3 [coordinator-discipline.md](coordinator-discipline.md)) — nécessaire mais insuffisant seul : il ne couvre pas la fenêtre inter-cycle, couverte par les points 5-6.
+8. **Claims au tirage limités aux 2 premiers grains (G5, #29540)** : au tirage, une lane ne réclame que ses **2 premiers grains** ; les suivants de sa file sont des **réservations** inscrites dans le fichier de tirage, visibles de toutes les lanes et jamais réclamées. Une réservation **expire après 2 cycles sans PR** : le grain revient au tapis. L'organe qui pose les 2 claims, inscrit les réservations et les fait expirer est `scripts/coordination/belt_queues.py record` (champs `reservations` / `reservations_expirees` du tirage) ; une règle sans son organe ne mord pas.
 
 ## Forme canonique de la clause `paths:`
 
