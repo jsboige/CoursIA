@@ -119,7 +119,7 @@ Trois bornes de méthode subsistent. L'OCR de Windows lit mal un nom en fondu ou
 
    Ce qui se reproduit, aux fins de ligne près, c'est cette entrée, et non le film. Le film est un rendu **OpenGL** multi-échantillonné : deux rendus lancés depuis le même journal peuvent différer d'un bit sans que la procédure soit en faute, et leur égalité binaire n'a **pas** été mesurée ici. Ce que la procédure garantit, ce sont les ingrédients — la révision, le journal ci-dessus par son empreinte, les réglages de l'étape 4 — pas le fichier vidéo lui-même.
 
-4. **Rendu** (depuis la racine du clone ; `-s 0.25` = 0,25 s de vidéo par jour d'historique, l'auto-skip de Gource compresse les périodes sans commit) :
+4. **Rendu** (depuis la racine du clone ; `-s 0.25` = 0,25 s de vidéo par jour d'historique, l'auto-skip de Gource compresse les périodes sans commit). Choisissez des chemins de sortie libres : `ffmpeg -y` peut remplacer une vidéo existante, et le rendu écrit aussi le journal des boîtes :
 
    ```bash
    gource --log-format custom --viewport 3840x2160 --multi-sampling \
