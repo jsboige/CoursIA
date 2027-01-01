@@ -17,9 +17,9 @@ Série de notebooks pour la **détection et classification de sophismes** (falla
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 01 | [Fallacy-01-taxonomy-intro-Python.ipynb](Fallacy-01-taxonomy-intro-Python.ipynb) | Introduction : sophismes formels/informels, taxonomie Argumentum vs taxonomies académiques (≥ 3 exercices) | Découverte | [Survey SOTA](../../../docs/research/fallacy-detection-survey.md) |
+| 01 | [Fallacy-01-taxonomy-intro-Python.ipynb](Fallacy-01-taxonomy-intro-Python.ipynb) · [jumeau C#](Fallacy-01-taxonomy-intro-CSharp.ipynb) | Introduction : sophismes formels/informels, taxonomie Argumentum vs taxonomies académiques (≥ 3 exercices) | Découverte | [Survey SOTA](../../../docs/research/fallacy-detection-survey.md) |
 | 02 | [Fallacy-02-fallacy-datasets-landscape-Python.ipynb](Fallacy-02-fallacy-datasets-landscape-Python.ipynb) | Paysage des datasets annotés en accès réel (≥ 3 exercices) | Découverte | [Survey SOTA](../../../docs/research/fallacy-detection-survey.md) |
-| 03 | [Fallacy-03-taxonomy-coverage-gap-Python.ipynb](Fallacy-03-taxonomy-coverage-gap-Python.ipynb) | Écart de couverture taxonomique académique vs Argumentum (≥ 3 exercices) | Découverte | [Survey SOTA](../../../docs/research/fallacy-detection-survey.md) |
+| 03 | [Fallacy-03-taxonomy-coverage-gap-Python.ipynb](Fallacy-03-taxonomy-coverage-gap-Python.ipynb) · [jumeau C#](Fallacy-03-taxonomy-coverage-gap-CSharp.ipynb) | Écart de couverture taxonomique académique vs Argumentum (≥ 3 exercices) | Découverte | [Survey SOTA](../../../docs/research/fallacy-detection-survey.md) |
 | 04 | [Fallacy-04-coverage-matrix-Python.ipynb](Fallacy-04-coverage-matrix-Python.ipynb) | Matrice de couverture cross-notebooks N×M (sophismes, formalismes, domaines, preuve) + heatmap (≥ 3 exercices) | Recherche | [Survey SOTA](../../../docs/research/fallacy-detection-survey.md) |
 | 05 | [Fallacy-05-dataset-builder-Python.ipynb](Fallacy-05-dataset-builder-Python.ipynb) | Phase 2, tranche A : produit cartésien Scénarii × taxonomies, équilibrage par exposant $\alpha$, splits déterministes sans fuite de scénario, prompts sans circularité (3 exercices) | Recherche | [Survey SOTA](../../../docs/research/fallacy-detection-survey.md) |
 
@@ -28,7 +28,7 @@ Série de notebooks pour la **détection et classification de sophismes** (falla
 Cette série ne porte aucun palier lettré : la gradation est portée par la numérotation du parcours principal. Les prolongements sont dans les documents de la chaîne des phases :
 
 - **le survey SOTA fondateur**, qui porte les sources primaires de la détection de sophismes : [docs/research/fallacy-detection-survey.md](../../../docs/research/fallacy-detection-survey.md) ;
-- **la chaîne des phases**, avec le livrable et le statut de chaque phase, detaillee juste apres ;
+- **la chaîne des phases**, avec le livrable et le statut de chaque phase, détaillée juste après ;
 - **l'inventaire des SAE Qwen**, qui est le gate de succès de l'EPIC : [_research/qwen_sae_inventory.md](../_research/qwen_sae_inventory.md) ;
 - **la règle de lecture** des README de série, exposée à la racine du dépôt, dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
@@ -45,6 +45,36 @@ Cette série ne porte aucun palier lettré : la gradation est portée par la num
 | 3 — Fine-tuning (série FT) | mémorisation du motif général→particulier | Phase 3 |
 | 4 — Post-training (série PT) | utilisation du workflow | Phase 4 |
 | 5 — Analyse SAE (strate 6 ICT) | features « motif » FT vs PT | gate de succès, Phase 5 |
+
+## Approfondissements pédagogiques
+
+### Du nom au sens
+
+Dans le carnet 03, les treize étiquettes de LOGIC et les vingt-trois de MAFALDA partagent neuf noms : l'union fait vingt-sept noms, contre 894 feuilles dans la [taxonomie Argumentum](../../SymbolicAI/ArgumentAnalysis/data/argumentum_fallacies_taxonomy.csv). Ce rapport de tailles ne tranche pas la couverture : une catégorie large peut recouvrir plusieurs feuilles, et deux étiquettes de même nom peuvent s'employer différemment.
+
+Le [corpus aligné](data/academic/aligned/aligned_corpus.jsonl) travaille sur les décisions réelles : le [rapport de jointure](data/academic/aligned/join_report.json) distingue 128 correspondances par libellé exact et 97 par rapprochement explicite, pour 225 couples texte–nœud issus de MAFALDA. Même une correspondance exacte de libellés se lit avec la [notice d'alignement](data/academic/NOTICE-ACADEMIC-ALIGNMENT) ; une ligne marquée `PARTIAL` demande ce que l'une des définitions permet et que l'autre exclut.
+
+### Ce que compte une ligne
+
+![Matrice par carnet des cellules, exécutions, exercices, mentions de sophismes, formalismes et domaines](assets/fallacy_coverage_matrix.png)
+
+La couleur se lit à l'intérieur d'une ligne, dont le maximum vaut un. Dans la colonne du carnet 03, le nombre 36 additionne les entrées des deux listes avant le retrait des neuf doublons : il répond à une autre question que le 27 précédent. De même, les lignes « Cellules » et « Exécutées » peuvent coïncider quand un exercice attend encore la solution. Le [script de calcul](../../../scripts/notebook_tools/fallacy_coverage_matrix.py) permet d'inspecter chaque règle de comptage.
+
+### Du scénario à la consigne
+
+Le constructeur du carnet 05 associe les [167 scénarii](data/argumentum_scenarii_cards.csv) aux 1 407 nœuds de sophismes et aux 222 nœuds de [vertus argumentatives](../../SymbolicAI/ArgumentAnalysis/data/argumentum_virtues_taxonomy.csv) : 272 043 couples possibles. Le [manifeste](data/phase2/manifest.json) fixe l'exposant d'équilibrage à 0,5, les budgets à 12 000 sophismes et 2 000 vertus, et la graine à 0 ; les scénarii sont répartis avant la constitution des exemples.
+
+| Usage | Scénarii distincts | Couples retenus |
+|---|---|---:|
+| Entraînement | 117 | 14 000 |
+| Validation | 25 | 1 629 |
+| Test | 25 | 3 258 |
+
+Une ligne comme `test-F798-2.2.8` relie un nœud à un scénario ; l'identifiant `pair_id`, le lot `split` et le chemin `scenario_path` permettent de retracer le tirage. La polarité, la clé `node_pk`, la famille, la profondeur et l'indicateur `is_leaf` situent la cible dans les arbres. Le texte lui-même reste à rédiger à partir de la consigne.
+
+### Deux textes pour un même rôle
+
+Le [lot français](data/teacher/val_fr.jsonl) contient déjà des textes générés. Un risque d'apprentissage de surface apparaît si le personnage qui parle trahit à lui seul la réponse : le [générateur de paires](../../../scripts/fallacy_detection/paired_scenario_corpus.py) conserve le scénario et le locuteur, puis fait varier le raisonnement. Sur 60 tentatives, les contrôles automatiques en retiennent 55 ; le [corpus apparié](data/teacher/paired_scenario_corpus.jsonl) contient ainsi 110 textes. Le [rapport lisible](data/teacher/paired_scenario_report.md) et les [résultats détaillés](data/teacher/paired_scenario_report.json) donnent une exactitude de 0,500 pour la meilleure règle fondée sur le seul rôle. **Exercice.** Cachez les étiquettes et examinez la longueur des phrases ou les connecteurs employés : un autre indice permettrait-il de retrouver la réponse sans examiner l'argument ?
 
 ## Corpus `data/jessynoo_rfallacy_anonymized.csv`
 

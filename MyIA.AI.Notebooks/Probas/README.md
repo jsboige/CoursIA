@@ -13,11 +13,13 @@ maturity: BETA=132, ALPHA=1, DRAFT=1
 
 [↑ Notebooks](../README.md) · [Catalogue](../../COURSE_CATALOG.generated.md)
 
+La programmation probabiliste décrit par un programme comment des causes inconnues pourraient produire les données observées. Avec PyMC en Python et Infer.NET en C#, vous apprendrez à réviser des hypothèses, à prédire une nouvelle observation et à évaluer l’intérêt d’une décision ou d’une mesure supplémentaire.
+
 Deux cyclistes peuvent avoir le même temps moyen de trajet sans avoir le même risque de retard. Une distribution prédictive permet de poser la question utile : quelle est la probabilité de manquer le rendez-vous ? Cette série apprend à construire cette distribution, à vérifier ce qu'elle explique, puis à choisir une action quand les erreurs n'ont pas toutes le même coût. Elle s'adresse aux lecteurs familiers des probabilités conditionnelles et de Python ou C#. Les effectifs figurent dans le catalogue.
 
 ## Comment lire ce README — découverte
 
-Vous pouvez [choisir sa vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) sans changer de parcours.
+Le guide [Choisir sa vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) permet de suivre le même parcours à différentes profondeurs.
 
 - Vous découvrez : choisissez un langage et lisez les paliers numérotés dans l'ordre.
 - Vous creusez un palier : ouvrez son jumeau ou suivez la dernière colonne ; les lettres désignent des détours facultatifs.
@@ -42,6 +44,12 @@ On écrit comment les données auraient pu être produites : une loi a priori po
 
 Construire un modèle à partir d’hypothèses explicites ; interpréter un intervalle prédictif ; comparer deux approximations sur le même problème ; distinguer conditionnement et intervention ; enfin, intégrer coûts et préférences pour décider. Pour vérifier le dernier acquis, changer le coût du retard **sans changer la distribution** : la meilleure heure de départ peut changer, pas le modèle des trajets.
 
+### Du temps de trajet à l’heure de départ
+
+Reprenez les trajets du cycliste dans [PyMC](PyMC/PyMC-02-Gaussian-Mixtures-Python.ipynb) ou [Infer.NET](Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb). Fixez une heure de rendez-vous et comparez deux heures de départ. Pour chacune, comptez dans les trajets simulés la part qui dépasserait le temps disponible. Vous venez de transformer une distribution en un risque de retard.
+
+Changer de modèle pour mieux représenter les trajets longs et partir plus tôt sont deux décisions différentes. La première s’évalue sur des trajets tenus à l’écart de l’ajustement. La seconde dépend de ce que vous coûte une minute d’avance ou de retard. Et si l’heure du départ modifie elle-même la circulation rencontrée, il faut encore comprendre comment ont été choisis les départs observés. C’est le passage de la [prédiction](PyMC/README.md) à la [causalité](Causalite/README.md), puis à la [décision](DecisionTheory/README.md).
+
 ## Parcours principal — licence et master
 
 ### Des observations au graphe — licence
@@ -59,11 +67,11 @@ Construire un modèle à partir d’hypothèses explicites ; interpréter un int
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
 | 06 | Évaluer une compétence : [C#](Infer/Infer-06-Skills-IRT-CSharp.ipynb) · [Python](PyMC/PyMC-06-Skills-IRT-Python.ipynb) | Séparer difficulté de la question et aptitude de l’élève ; interpréter une réussite sans confondre les deux paramètres. | Master | — |
-| 07 | Classer des joueurs : [C#](Infer/Infer-07-TrueSkill-CSharp.ipynb) · [Python](PyMC/PyMC-07-TrueSkill-Python.ipynb) | Après un match, réviser à la fois le niveau estimé et son incertitude ; un débutant et un vétéran ne reçoivent pas la même correction. | Master | [07b](Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb) |
+| 07 | Classer des joueurs : [C#](Infer/Infer-07-TrueSkill-CSharp.ipynb) · [Python](PyMC/PyMC-07-TrueSkill-Python.ipynb) | Après un match, réviser à la fois le niveau estimé et son incertitude ; un débutant et un vétéran ne reçoivent pas la même correction. | Master | [07b](Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb) · [07b Python](PyMC/PyMC-07b-TrueSkill-Formules-Fermees-Python.ipynb) |
 | 08 | Classifier : [C#](Infer/Infer-08-Classification-CSharp.ipynb) · [Python](PyMC/PyMC-08-Classification-Python.ipynb) | Transformer un score latent en probabilité, puis vérifier si les fréquences observées correspondent aux probabilités annoncées. | Master | [15 — processus gaussien (C#)](Infer/Infer-15-Sparse-Gaussian-Process.ipynb) · [en Python](PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb) |
 | 09 | Choisir un modèle : [C#](Infer/Infer-09-Model-Selection-CSharp.ipynb) · [Python](PyMC/PyMC-09-Model-Selection-Python.ipynb) | Un ajustement plus précis aux observations n’est pas forcément plus prédictif. Comparer l’évidence en C# et la validation par retrait d’une observation en Python. | Master | — |
 | 10 | Extraire des thèmes : [C#](Infer/Infer-10-Topic-Models-CSharp.ipynb) · [Python](PyMC/PyMC-10-Topic-Models-Python.ipynb) | Relier documents, thèmes et mots ; étudier comment les lois a priori influencent les thèmes que l’on peut distinguer. | Master | — |
-| 11 | Partager entre groupes : [C#](Infer/Infer-11-Modeles-Hierarchiques-CSharp.ipynb) · [Python](PyMC/PyMC-11-Modeles-Hierarchiques-Python.ipynb) | Entre une moyenne commune et une moyenne indépendante par groupe, le partage partiel ramène davantage les groupes peu observés vers la population. | Master | [Instrumentation](PyMC/PyMC-Observabilite-OTel.ipynb) |
+| 11 | Partager entre groupes : [C#](Infer/Infer-11-Modeles-Hierarchiques-CSharp.ipynb) · [Python](PyMC/PyMC-11-Modeles-Hierarchiques-Python.ipynb) | Entre une moyenne commune et une moyenne indépendante par groupe, le partage partiel ramène davantage les groupes peu observés vers la population. | Master | [Instrumentation](PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb) |
 | 12 | Agréger des annotations : [C#](Infer/Infer-12-Crowdsourcing-CSharp.ipynb) · [Python](PyMC/PyMC-12-Crowdsourcing-Python.ipynb) | Comparer le vote majoritaire à une estimation qui apprend la fiabilité des annotateurs en même temps que les étiquettes. | Master | — |
 
 ### Exploiter une structure temporelle ou spatiale — master
@@ -89,7 +97,7 @@ Sur le mélange du cycliste, VMP attribue à la première composante une moyenne
 
 ### Autour de 07 et 11 : isoler le calcul
 
-[Classement en forme fermée](Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb) retrouve la mise à jour EP pour un duel avant de coupler plusieurs rencontres. [Instrumenter le modèle hiérarchique](PyMC/PyMC-Observabilite-OTel.ipynb) sépare le coût de compilation du coût de chaque campagne de tirages.
+[Classement en forme fermée](Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb) retrouve la mise à jour EP pour un duel avant de coupler plusieurs rencontres ; côté PyMC, [les formes fermées de TrueSkill](PyMC/PyMC-07b-TrueSkill-Formules-Fermees-Python.ipynb) isolent la même mise à jour. [Instrumenter le modèle hiérarchique](PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb) sépare le coût de compilation du coût de chaque campagne de tirages.
 
 ## Sous-séries — de la licence à la recherche
 
@@ -123,6 +131,10 @@ Le [capstone de la série mère](Probas-Capstone-Percolation-Bayesienne-Python.i
 
 ### Décider : pourquoi une moyenne ne suffit pas — licence avancée
 
+**Quand vaut-il la peine d’acheter une information ?** Dans le [cas de souscription en assurance](DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb), le questionnaire modifie l’estimation du risque. Les deux réponses possibles conduisent pourtant à accepter le dossier. Pour cette décision, le renseignement rapporte donc zéro avant même de payer les 15 € du questionnaire.
+
+L’examen médical, lui, peut faire franchir le seuil de refus. Dans les hypothèses du carnet, il vaut 311 € en moyenne par candidat et coûte 90 €, soit un gain net de 221 €. La classification parfaite fournirait un plafond de 558 €. Pour refaire le calcul, choisissez la meilleure action après chaque résultat possible, pondérez les gains par les probabilités des résultats et retranchez le gain de la meilleure action sans examen. Le prix de l’examen intervient en dernier.
+
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
 | 01 | [DecInfer 01](DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb) · [DecPyMC 01](DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb) | Passer de préférences entre loteries à une utilité espérée. | Master | [01b](DecisionTheory/DecInfer/DecInfer-01b-ExpectedUtility-Lean.ipynb) · [01c](DecisionTheory/DecInfer/DecInfer-01c-Coherence-Lean.ipynb) |
@@ -131,8 +143,8 @@ Le [capstone de la série mère](Probas-Capstone-Percolation-Bayesienne-Python.i
 | 04 | [DecInfer 04](DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb) · [DecPyMC 04](DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb) | Relier observations, actions et conséquences dans un réseau de décision. | Master | — |
 | 05 | [DecInfer 05](DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb) · [DecPyMC 05](DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb) | Comparer le prix d’un test au gain attendu en décision. | Master | — |
 | 06 | [DecInfer 06](DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb) · [DecPyMC 06](DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb) | Décider à partir d’informations imparfaites dans un système expert. | Master | — |
-| 07 | [DecInfer 07](DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb) · [DecPyMC 07](DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb) | Choisir une politique plutôt qu’une action isolée ; comparer exploration et exploitation quand les récompenses changent. | Master | [DecInfer 07b — Gittins](DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb) · [DecPyMC 07b — Bandits](DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb) · [DecPyMC 07c — POMDP](DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb) |
-| 08 | [DecInfer 08](DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb) · [DecPyMC 08](DecisionTheory/DecPyMC/DecPyMC-08-Actuariat-Capstone-Python.ipynb) | En C#, mesurer le regret d’une politique de bandit ; en Python, passer de la perte attendue à la prime d’assurance. | Master | — |
+| 07 | [DecInfer 07](DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb) · [DecPyMC 07](DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb) | Choisir une politique plutôt qu’une action isolée ; comparer exploration et exploitation quand les récompenses changent. | Master | [DecInfer 07b — Gittins](DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb) · [DecInfer 07c — Thompson](DecisionTheory/DecInfer/DecInfer-07c-Thompson-Sampling-CSharp.ipynb) · [DecPyMC 07b — Bandits](DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb) · [DecPyMC 07c — POMDP](DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb) |
+| 08 | [DecPyMC 08](DecisionTheory/DecPyMC/DecPyMC-08-Actuariat-Capstone-Python.ipynb) | Passer de la perte attendue à la prime d’assurance. | Master | — |
 | 09 | [ReglesDeDecision-01b](DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) | Comparer les prescriptions des règles de décision face à un prédicteur. | Master | — |
 
 ![Utilité de la richesse : racine carrée, logarithme et droite neutre au risque](assets/readme/probas-utility-functions.png)

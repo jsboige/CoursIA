@@ -8,7 +8,7 @@
 
 Stratégie de vol-targeting GARCH(1,1) sur six actifs (SPY, EFA, EEM, TLT, GLD, DBC). Chaque lundi, un actif au-dessus de sa moyenne à 200 jours (SMA200) reçoit le poids `min(10 % / volatilité annualisée prévue, 30 %)` ; en dessous, il sort du portefeuille (poids nul). Quand la somme des poids dépasse 1, ils sont divisés par cette somme. Le modèle GARCH est ré-estimé tous les 22 jours de bourse sur une fenêtre d'apprentissage de 500 jours.
 
-**Ce que la règle fait en pratique (#34690).** Le plafond de 30 % s'applique dès que la volatilité prévue est sous 33,3 %, ce qui est presque toujours le cas de ces six ETF. Sur les nœuds QC, le plafond fixe 98,5 % des poids non nuls dans le backtest 2018-01 → 2025-01, et 97,0 % dans le backtest 2023-11 → 2026-07-28. Le portefeuille est alors un panier à poids égaux des actifs au-dessus de leur SMA200 : 30 % chacun jusqu'à trois actifs, 1/k au-delà. Ce sont donc le filtre de tendance et le plafond qui décident des poids, pas la prévision de variance : un témoin sans aucune prévision (mode `flat`) a des rendements journaliers corrélés à 0,998 et 0,999 avec ceux de la stratégie, selon la fenêtre. La mesure est dans la section « Ce que décide la prévision ».
+**Ce que la règle fait en pratique (#34690).** Le plafond de 30 % s'applique dès que la volatilité prévue est sous 33,3 %, ce qui est presque toujours le cas de ces six ETF. Sur les nœuds QC, le plafond fixe 99,4 % des poids non nuls dans le backtest 2018-01 → 2025-01, et 97,5 % dans le backtest 2023-11 → 2026-07-28 (après l'alignement de la vraisemblance, #34782 ; 98,5 % et 97,0 % avant). Le portefeuille est alors un panier à poids égaux des actifs au-dessus de leur SMA200 : 30 % chacun jusqu'à trois actifs, 1/k au-delà. Ce sont donc le filtre de tendance et le plafond qui décident des poids, pas la prévision de variance : un témoin sans aucune prévision (mode `flat`) a des rendements journaliers corrélés à 0,998 et 0,999 avec ceux de la stratégie, selon la fenêtre (mesure #34690, avant l'alignement). La mesure est dans les sections « Ce que décide la prévision » et « Vraisemblance GARCH alignée ».
 
 ## Comment exécuter
 
@@ -51,7 +51,7 @@ Vérifiée sur QC Cloud (projet 33245149, backtest `a0f7a5b59e878becd574612b8579
 |---------|--------|------|-------|-----|
 | 2018-2025 (alignée) | 0.325 | 6.97 % | 10.80 % | 14.9 % |
 
-La force de la stratégie est le contrôle du risque, pas le rendement. Un MaxDD de 10.80 % est le plus serré des baselines dorsales à ce jour (cf GlobalMacro-Regime 22.8 %, HAR-RV-J-Kelly 37.1 %, Cloud-VolTargeting mono-actif 38.2 %) — ce sont le filtre de tendance SMA200 et le plafond de 30 % par actif qui contiennent les drawdowns : le témoin sans prévision de variance (mode `flat`, #34690) a un drawdown maximal de 10,9 %, contre 10,6 % pour la stratégie dans la même mesure. Le Sharpe de 0.325 est positif mais modeste, et le PSR de 14.9 % rend peu probable un vrai Sharpe supérieur à 1 ([lire le PSR](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)). Notablement, elle bat Cloud-VolTargeting (mono-actif SPY, vol réalisée, clamp 150 %) à la fois sur le Sharpe (0.325 vs 0.207) et le MaxDD (10.8 % vs 38.2 %). Cet écart ne s'attribue pas à la prévision GARCH : le témoin `flat` s'en passe, sans écart de Sharpe établi avec la stratégie (#34690). Restent la diversification sur six actifs, le filtre de tendance et l'absence de levier, que cette comparaison ne sépare pas. Promue Tier 4 (Untested) vers Tier 2 (Historique). Voir le doc comparative-backtests pour la table cross-strategy.
+La force de la stratégie est le contrôle du risque, pas le rendement. Un MaxDD de 10.80 % est le plus serré des baselines dorsales à ce jour (cf GlobalMacro-Regime 22.8 %, HAR-RV-J-Kelly 37.1 %, Cloud-VolTargeting mono-actif 38.2 %) — ce sont le filtre de tendance SMA200 et le plafond de 30 % par actif qui contiennent les drawdowns : le témoin sans prévision de variance (mode `flat`, #34690) a un drawdown maximal de 10,9 %, contre 10,9 % pour la stratégie après l'alignement de la vraisemblance (#34782 ; 10,6 % avant). Le Sharpe de 0.325 est positif mais modeste, et le PSR de 14.9 % rend peu probable un vrai Sharpe supérieur à 1 ([lire le PSR](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)). Notablement, elle bat Cloud-VolTargeting (mono-actif SPY, vol réalisée, clamp 150 %) à la fois sur le Sharpe (0.325 vs 0.207) et le MaxDD (10.8 % vs 38.2 %). Cet écart ne s'attribue pas à la prévision GARCH : le témoin `flat` s'en passe, sans écart de Sharpe établi avec la stratégie (#34690). Restent la diversification sur six actifs, le filtre de tendance et l'absence de levier, que cette comparaison ne sépare pas. Promue Tier 4 (Untested) vers Tier 2 (Historique). Voir le doc comparative-backtests pour la table cross-strategy.
 
 ## Mesure contre des références détenues (#21778)
 
@@ -111,7 +111,7 @@ Statistiques QC des mêmes backtests. Le Sharpe QC déduit un taux sans risque, 
 
 **Lecture.** Sur la fenêtre codée, la stratégie rend environ deux fois moins que SPY détenu (7,0 % contre 13,7 % par an), avec une volatilité deux fois plus faible et un drawdown trois fois plus faible. Par unité de risque, à taux nul, elle fait jeu égal avec SPY détenu et le 60/40 ; aucun écart n'est mesurable, et l'année 2018 passée en liquidités pèse dans les deux sens. Après la fenêtre codée, la stratégie rend autant que SPY détenu avec deux tiers de sa volatilité ; ses écarts de Sharpe sont larges en point, mais 389 séances ne suffisent pas à les distinguer de zéro.
 
-**La prévision GARCH n'apporte rien de mesurable.** Sur les deux fenêtres, la stratégie et `rv21` ont des rendements journaliers corrélés à 0,998 ou plus. Sur la fenêtre codée, GARCH fait mieux en point, sans écart significatif. Après elle, c'est la volatilité réalisée sur 21 séances qui fait mieux : l'écart de Sharpe est significatif sans correction (p = 0,021), et à la limite après Holm (0,059). Le bootstrap place son intervalle à 95 % entièrement sous zéro. Cet écart venait en partie de la récursion de la prévision GARCH, décrite plus bas : une fois celle-ci corrigée, il se réduit de moitié et n'est plus significatif (p de Ledoit-Wolf 0,160, p de Holm 0,479, intervalle bootstrap contenant zéro ; section « Significativité de la version corrigée »). Cette corrélation ne dit rien de la qualité des deux prévisions. Sur le code corrigé, 97,0 à 98,5 % des poids non nuls de la stratégie et 93,8 à 98,5 % de ceux de `rv21` sont au plafond de 30 %, donc indépendants de la variance prévue (#34690, section « Ce que décide la prévision ») ; cette part n'a pas été mesurée sur le code d'avant la correction.
+**La prévision GARCH n'apporte rien de mesurable.** Sur les deux fenêtres, la stratégie et `rv21` ont des rendements journaliers corrélés à 0,998 ou plus. Sur la fenêtre codée, GARCH fait mieux en point, sans écart significatif. Après elle, c'est la volatilité réalisée sur 21 séances qui fait mieux : l'écart de Sharpe est significatif sans correction (p = 0,021), et à la limite après Holm (0,059). Le bootstrap place son intervalle à 95 % entièrement sous zéro. Cet écart venait en partie de la récursion de la prévision GARCH, décrite plus bas : une fois celle-ci corrigée, il se réduit de moitié et n'est plus significatif (p de Ledoit-Wolf 0,160, p de Holm 0,479, intervalle bootstrap contenant zéro ; section « Significativité de la version corrigée »). Cette corrélation ne dit rien de la qualité des deux prévisions. Sur le code corrigé par #21782, 97,0 à 98,5 % des poids non nuls de la stratégie et 93,8 à 98,5 % de ceux de `rv21` sont au plafond de 30 %, donc indépendants de la variance prévue (#34690, section « Ce que décide la prévision ») ; pour la stratégie, la part passe à 97,5 et 99,4 % après l'alignement de la vraisemblance (#34782). Cette part n'a pas été mesurée sur le code d'avant la correction.
 
 **La convention de Sharpe change le classement.** Sous la convention QC, la stratégie reste derrière SPY détenu (0,329 contre 0,496) ; à taux nul, elle le dépasse en point (0,809 contre 0,758). La stratégie est deux fois moins volatile (8,9 % contre 19,4 % par an sur les traces) : la même déduction du taux sans risque pèse environ deux fois plus sur son Sharpe. La prédiction écrite dans #21778 plaçait la stratégie sous SPY détenu à taux nul ; la mesure l'a réfutée. Les autres prédictions tiennent : contrôle tenu, verdict `INCONCLUSIVE`, corrélation avec `rv21` au-dessus de 0,9.
 
@@ -199,6 +199,8 @@ Après la fenêtre codée, les trois p brutes (Ledoit-Wolf, écart moyen, bootst
 Sur la seconde fenêtre, le Sharpe QC de la stratégie passe de 0,269 à 0,195 avec ces trois séances, qui lui font perdre 1,6 %. Avec un taux sans risque déduit et une volatilité d'environ 11 %, un écart de CAGR de 0,85 point suffit à le déplacer de 0,07. Ce chiffre tient à la date de fin du backtest, pas à un écart de performance de la stratégie.
 
 ## Ce que décide la prévision : plafond, témoin `flat` et règle `portfolio` (#34690)
+
+**Alignement postérieur.** Les chiffres de cette section ont été mesurés sur le code d'avant l'alignement de la vraisemblance GARCH (#34782). Ce qui bouge pour `strategy` et `portfolio` est mesuré dans la section « Vraisemblance GARCH alignée » ; `rv21`, `flat` et `portfolio-rv21` n'appellent pas l'estimation et ne bougent pas.
 
 La règle de `main.py` donne à chaque actif retenu le poids `min(10 % / volatilité prévue, 30 %)`. Cette section répond à deux questions : combien de poids le plafond de 30 % fixe-t-il à la place de la prévision, et que devient le portefeuille quand la prévision décide vraiment des poids ?
 
@@ -377,9 +379,97 @@ Ce qui est mesuré :
 
 Ce qui est supposé, sans être mesuré : le plafond sert aussi de réserve de liquidités quand peu d'actifs sont en tendance, puisque chaque actif retenu ne reçoit alors que 30 %. `portfolio` perd cette réserve, et concentre davantage : son plus gros poids dépasse 30 % sur un tiers des lundis investis du premier backtest. Cela pourrait expliquer son drawdown plus profond.
 
-Ce que la mesure ne dit pas : elle ne juge pas la prévision GARCH elle-même, seulement ce que deux règles de poids en font. Un défaut de la vraisemblance dans `_garch_loglik`, trouvé pendant la pré-mesure, est suivi à part (#34782).
+Ce que la mesure ne dit pas : elle ne juge pas la prévision GARCH elle-même, seulement ce que deux règles de poids en font. Un défaut de la vraisemblance dans `_garch_loglik`, trouvé pendant la pré-mesure, est corrigé par #34790 et mesuré dans la section « Vraisemblance GARCH alignée » (#34782).
 
 **Conséquence.** `strategy` reste le mode par défaut et aucun des trois nouveaux modes n'est promu. Le projet se lit désormais comme un panier à poids égaux des actifs en tendance, plafonné à 30 % par actif ; la prévision GARCH y est calculée, mais elle ne déplace presque aucun poids.
+
+## Vraisemblance GARCH alignée (#34782)
+
+`_garch_loglik` mettait la variance à jour avec le rendement du jour avant de noter ce même rendement : la variance « connaissait » le rendement qu'elle notait, ce qui favorisait toujours l'alpha le plus haut de la grille. Depuis #34790, `rets[i]` est noté avec la variance connue avant lui, puis la variance est mise à jour, dans le même ordre que `_cond_var_series`. `Vol-Ensemble-Conservative` portait le même défaut dans `_garch_ll` ; il est corrigé par #35605.
+
+**Protocole.** Écrit sur #34782 avant le premier backtest. Dix backtests sur les nœuds QC, lancés le 2026-12-25 de 19:48Z à 20:05Z : `strategy` et `portfolio`, avant et après, sur les deux fenêtres de #34690 (2018-01-01 → 2025-01-01 et 2023-11-01 → 2026-07-28). Avant : `main.py` de #34803 plus un journal de fin de backtest ; après : le même, plus le changement de #34790. Avant et après ont tourné l'un derrière l'autre sur la même base de prix : leurs écarts se lisent entre eux, pas contre les tableaux des sections précédentes.
+
+**Contrôles.** Le code « avant » rejoue les backtests de #34803 ordre pour ordre, prix compris. Avant correctif, toutes les estimations retiennent le couple (0,20 ; 0,75). Le mode `rv21`, qui n'appelle pas l'estimation, ne bouge pas après correctif : mêmes ordres, mêmes statistiques.
+
+### Couples retenus, mode `strategy`
+
+| Couple (alpha ; bêta) | Persistance | 2018-01 → 2025-01 avant | après | 2023-11 → 2026-07-28 avant | après |
+|---|---:|---:|---:|---:|---:|
+| (0,05 ; 0,75) | 0,80 | 0 | 28 | 0 | 6 |
+| (0,05 ; 0,80) | 0,85 | 0 | 3 | 0 | 0 |
+| (0,05 ; 0,85) | 0,90 | 0 | 5 | 0 | 5 |
+| (0,05 ; 0,90) | 0,95 | 0 | 90 | 0 | 33 |
+| (0,10 ; 0,75) | 0,85 | 0 | 9 | 0 | 17 |
+| (0,10 ; 0,80) | 0,90 | 0 | 19 | 0 | 5 |
+| (0,10 ; 0,85) | 0,95 | 0 | 72 | 0 | 10 |
+| (0,15 ; 0,75) | 0,90 | 0 | 21 | 0 | 18 |
+| (0,15 ; 0,80) | 0,95 | 0 | 42 | 0 | 20 |
+| (0,20 ; 0,75) | 0,95 | 384 | 95 | 114 | 0 |
+| **Estimations** | | 384 | 384 | 114 | 114 |
+| **Couples distincts** | | 1 | 10 | 1 | 8 |
+| **Au bord alpha + bêta = 0,95** | | 384 (100,0 %) | 299 (77,9 %) | 114 (100,0 %) | 63 (55,3 %) |
+| **Alpha moyen** | | 0,200 | 0,117 | 0,200 | 0,097 |
+| **Persistance moyenne** | | 0,950 | 0,930 | 0,950 | 0,915 |
+
+Avant correctif, la recherche ne choisissait rien : elle rendait toujours le couple de plus grand alpha, (0,20 ; 0,75). Après, dix couples sont retenus sur la première fenêtre et huit sur la seconde. La grille reste contraignante : 77,9 % puis 55,3 % des estimations tombent encore sur la persistance la plus haute que la grille admet (alpha + bêta = 0,95).
+
+### Statistiques QC et de trace
+
+La seconde fenêtre porte ses statistiques de trace et son test sur les séances du 2025-01-02 au 2026-07-23, comme dans #34690.
+
+| Fenêtre | Mode | Code | Ordres | Sharpe QC | Rendement annuel QC | Drawdown QC | PSR | Sharpe de trace (taux nul) | Volatilité | Rendement annualisé | Drawdown max | Séances |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2018-01 → 2025-01 | `strategy` | avant | 825 | 0,325 | 6,941 % | 10,600 % | 1,422 % | 0,804 | 8,87 % | 6,97 % | 10,61 % | 1761 |
+| 2018-01 → 2025-01 | `strategy` | après | 824 | 0,315 | 6,879 % | 10,900 % | 1,318 % | 0,785 | 9,03 % | 6,90 % | 10,94 % | 1761 |
+| 2018-01 → 2025-01 | `portfolio` | avant | 1134 | 0,184 | 5,345 % | 14,800 % | 0,433 % | 0,667 | 8,35 % | 5,36 % | 14,78 % | 1761 |
+| 2018-01 → 2025-01 | `portfolio` | après | 1113 | 0,169 | 5,188 % | 14,100 % | 0,377 % | 0,651 | 8,34 % | 5,21 % | 14,09 % | 1761 |
+| 2023-11 → 2026-07-28 | `strategy` | avant | 275 | 0,195 | 8,565 % | 10,300 % | 5,103 % | 1,618 | 11,81 % | 20,21 % | 10,28 % | 389 |
+| 2023-11 → 2026-07-28 | `strategy` | après | 276 | 0,207 | 8,702 % | 10,300 % | 5,343 % | 1,632 | 11,85 % | 20,48 % | 10,28 % | 389 |
+| 2023-11 → 2026-07-28 | `portfolio` | avant | 409 | 0,019 | 6,658 % | 10,100 % | 2,343 % | 1,495 | 9,79 % | 15,20 % | 10,08 % | 389 |
+| 2023-11 → 2026-07-28 | `portfolio` | après | 400 | 0,088 | 7,321 % | 10,300 % | 3,227 % | 1,601 | 10,04 % | 16,84 % | 10,33 % | 389 |
+
+### Compteurs du journal
+
+Les compteurs de `strategy` portent sur les lundis investis (275 sur 281 décidés sur la première fenêtre, 84 sur 84 sur la seconde) ; pour `portfolio`, les deux dernières colonnes de poids sont des décomptes de lundis sur ces mêmes lundis investis.
+
+| Fenêtre | Mode | Code | Poids non nuls | Au plafond de 30 % | Lundis où la somme dépasse 1 | Facteur `portfolio` < 1 | Plus gros poids au-dessus de 30 % | Plus gros poids au-dessus de 50 % | Exposition moyenne |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 2018-01 → 2025-01 | `strategy` | avant | 1098 | 1082 (98,5 %) | 191 (68,0 %) | — | — | — | 86,96 % |
+| 2018-01 → 2025-01 | `strategy` | après | 1098 | 1091 (99,4 %) | 191 (68,0 %) | — | — | — | 87,19 % |
+| 2018-01 → 2025-01 | `portfolio` | avant | 1098 | — | — | 141 (51,3 %) | 93 | 13 | 83,97 % |
+| 2018-01 → 2025-01 | `portfolio` | après | 1098 | — | — | 173 (62,9 %) | 78 | 7 | 82,62 % |
+| 2023-11 → 2026-07-28 | `strategy` | avant | 404 | 392 (97,0 %) | 71 (84,5 %) | — | — | — | 96,67 % |
+| 2023-11 → 2026-07-28 | `strategy` | après | 404 | 394 (97,5 %) | 71 (84,5 %) | — | — | — | 96,67 % |
+| 2023-11 → 2026-07-28 | `portfolio` | avant | 404 | — | — | 42 (50,0 %) | 15 | 0 | 88,07 % |
+| 2023-11 → 2026-07-28 | `portfolio` | après | 404 | — | — | 50 (59,5 %) | 9 | 0 | 88,16 % |
+
+### Ordres, traces et écart de Sharpe
+
+| Fenêtre | Mode | Ordres avant | Ordres après | Ordres communs | Premier écart | Écart max des traces | Écart final |
+|---|---|---:|---:|---:|---|---:|---:|
+| 2018-01 → 2025-01 | `strategy` | 825 | 824 | 510 | 2020-03-09 (rang 180) | 1,12 % | −0,41 % |
+| 2018-01 → 2025-01 | `portfolio` | 1134 | 1113 | 82 | 2019-01-07 (rang 1) | 2,24 % | −1,02 % |
+| 2023-11 → 2026-07-28 | `strategy` | 275 | 276 | 198 | 2025-10-27 (rang 151) | 0,35 % | 0,35 % |
+| 2023-11 → 2026-07-28 | `portfolio` | 409 | 400 | 19 | 2024-11-04 (rang 1) | 1,78 % | 1,71 % |
+
+Test de l'écart de Sharpe après contre avant (Ledoit-Wolf, bootstrap stationnaire, écart moyen ; Holm sur les trois p) :
+
+| Fenêtre | Mode | Séances | Sharpe après | Sharpe avant | Écart | Corrélation des rendements | Ledoit-Wolf p (Holm) | Bootstrap IC 95 % (p Holm) | Écart moyen p (Holm) | Rejet à 5 % |
+|---|---|---:|---:|---:|---:|---:|---:|---|---:|---|
+| 2018-01 → 2025-01 | `strategy` | 1761 | 0,785 | 0,804 | −0,019 | 0,9983 | 0,370 (0,740) | [−0,052 ; +0,013] (0,681) | 0,810 (0,810) | non |
+| 2018-01 → 2025-01 | `portfolio` | 1761 | 0,651 | 0,668 | −0,017 | 0,9917 | 0,734 (1,000) | [−0,108 ; +0,071] (1,000) | 0,719 (1,000) | non |
+| 2023-11 → 2026-07-28 | `strategy` | 389 | 1,634 | 1,620 | +0,014 | 0,9999 | 0,124 (0,247) | [−0,001 ; +0,032] (0,247) | 0,059 (0,177) | non |
+| 2023-11 → 2026-07-28 | `portfolio` | 389 | 1,603 | 1,497 | +0,106 | 0,9956 | 0,154 (0,307) | [−0,058 ; +0,268] (0,307) | 0,077 (0,231) | non |
+
+Les Sharpe de ce tableau sont ceux de l'organe `significance.py` ; ceux du tableau de statistiques viennent du script d'analyse et diffèrent d'au plus 0,002 (le dénominateur de l'écart-type n'est pas le même).
+
+### Prédictions et lecture
+
+Les quatre prédictions du protocole, écrites avant la mesure, tiennent : plusieurs couples distincts sur les deux fenêtres, avec alpha moyen 0,117 et 0,930 de persistance sur la première (0,11 et 0,93 annoncés) et 0,097 et 0,915 sur la seconde (plus bas que l'annonce) ; les ordres changent en mode `strategy` ; la part des poids au plafond monte de moins d'un point ; l'écart maximal des traces est plus grand en mode `portfolio` qu'en mode `strategy` sur les deux fenêtres.
+
+**Ce que le correctif change.** Le plafond de 30 % lie encore plus de poids qu'avant : 99,4 % au lieu de 98,5 % sur la première fenêtre, 97,5 % au lieu de 97,0 % sur la seconde. En mode `strategy`, la stratégie par défaut change peu : les traces s'écartent d'au plus 1,12 % et 0,35 %, le premier ordre qui diffère vient bien après le début des deux backtests, et aucun écart de Sharpe n'est établi entre avant et après, sur aucune des quatre comparaisons. En mode `portfolio`, où la prévision décide des poids, l'effet est plus grand : écart maximal des traces de 2,24 % et 1,78 %, et le premier ordre diffère déjà. Le facteur `portfolio` inférieur à 1 passe de 51,3 % à 62,9 % des lundis investis sur la première fenêtre, et de 50,0 % à 59,5 % sur la seconde.
+
+**Ce que la mesure ne dit pas.** Elle ne porte que sur `Vol-GARCH-Target` ; `Vol-Ensemble-Conservative` est corrigé par #35605, sans nouvelle mesure QC. Les modes `spy`, `6040`, `flat` et `portfolio-rv21` n'ont pas été rejoués après correctif : ils n'appellent pas l'estimation. « Non établi » n'est pas « nul » : sur la seconde fenêtre, le test de l'écart de rendement moyen donne p = 0,059 (mode `strategy`) et 0,077 (mode `portfolio`) avant correction de Holm, sur 389 séances. Enfin, les comparaisons ne valent que pour la soirée du 2026-12-25 : les prix ajustés QC bougent à chaque distribution, et ces tableaux ne se comparent pas, au dernier chiffre, à ceux des sections précédentes.
 
 ## Fichiers
 

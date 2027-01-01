@@ -4,12 +4,14 @@ pagetitle: "Sudoku — comparer les méthodes de résolution"
 
 <!-- CATALOG-STATUS
 series: Sudoku
-pedagogical_count: 69
-breakdown: root=69
-maturity: BETA=69
+pedagogical_count: 70
+breakdown: root=70
+maturity: BETA=70
 -->
 
 [↑ Parcours de notebooks](../README.md) · [Search : recherche et contraintes](../Search/README.md)
+
+# Sudoku — résoudre une grille, vérifier une solution et comparer les méthodes
 
 Comment résoudre la même grille par des méthodes aussi différentes que le retour arrière, la programmation par contraintes et un réseau de neurones ? Le Sudoku offre un problème commun pour étudier ce que chaque représentation rend possible : explorer des candidats, propager une déduction, déclarer les règles à un solveur ou apprendre à prédire les cases.
 
@@ -55,6 +57,14 @@ flowchart LR
     E --> F["Comparer, prouver, auditer"]
 ```
 
+### Une grille, trois vérifications à faire dans l’ordre
+
+Conservez une copie des indices de départ. Sur une même grille, le [retour arrière](Sudoku-01-Backtracking-Python.ipynb), [Dancing Links](Sudoku-02-DancingLinks-Python.ipynb) et le [réseau de neurones](Sudoku-16-NeuralNetwork-Python.ipynb) produisent des objets que l’on peut soumettre au même premier contrôle.
+
+1. **La grille proposée est-elle valide ?** Vérifiez chaque indice, puis chaque ligne, colonne et bloc. Une seule case erronée peut invalider une prédiction presque parfaite. Notez séparément les cases dont la valeur était déjà donnée.
+2. **La solution est-elle unique ?** Repartez des seuls indices et poursuivez la recherche après la première solution, jusqu’à en trouver une seconde ou à épuiser les possibilités. Dans [l’étude de la difficulté](Sudoku-21-DifficultyMeasures-Python.ipynb), la recherche qui choisit la case au plus petit domaine et la couverture exacte donnent le même verdict d’unicité sur les 18 grilles de l’échantillon.
+3. **Pourquoi cette grille coûte-t-elle plus cher à résoudre ?** Dans [l’audit des corpus](Sudoku-20-CorpusAudit-Python.ipynb), relevez d’abord les cases remplies par propagation, puis les décisions prises pour continuer. La [preuve Lean](Sudoku-19-Lean-Propagation-Lean.ipynb) explique pourquoi une élimination justifiée conserve les solutions. Une grille peut encore exiger un choix une fois ces éliminations épuisées.
+
 ## Parcours principal — Découverte, Licence et lectures avancées
 
 Le public indiqué reprend la profondeur des contenus : les preuves du palier 19 et la méthodologie du 20 demandent une lecture avancée. Les bases de récursion de 01 préparent 02 et 06 ; les contraintes de 06–07 préparent les solveurs et la preuve de propagation. Les paliers 15–16 supposent probabilités et apprentissage, 19 une initiation à Lean.
@@ -87,6 +97,7 @@ Le public indiqué reprend la profondeur des contenus : les preuves du palier 19
 | 23 | AlexNot — [Python](Sudoku-23-AlexNot-ProgramSearch-Python.ipynb) | Exécuter le solveur symbolique AlexNot sur un exemple ARC borné, puis cartographier son langage de programmes face à celui des recettes Sudoku. | Recherche | — |
 | 24 | AlexNot, comparaison — [Python](Sudoku-24-AlexNot-BudgetComparison-Python.ipynb) | Comparer l'énumération exhaustive et une recherche guidée inspirée d'AlexNot sous une borne de grammaire commune (motif ≤ 3), puis distinguer cette comparaison d'une expérience à nombre égal de présentations à l'écran ; rapporter diversité et généralisation sur un jeu d'évaluation séparé. | Recherche | — |
 | 25 | AlexNot, budget d'audits égal — [Python](Sudoku-25-AlexNot-EqualOracleBudget-Python.ipynb) | Donner à l'énumération et à la recherche évolutive le même nombre d'audits de recettes, sous une grammaire commune, puis comparer ce que leurs recettes font sur 48 grilles d'évaluation. | Recherche | — |
+| 26 | Deux lectures de la difficulté — [Python](Sudoku-26-DifficultyCalibration-Python.ipynb) | Confronter deux classificateurs de difficulté construits par des étudiants — une échelle à cinq niveaux et un score pondéré, trois niveaux et un nombre de nœuds de recherche — sur les mêmes 187 grilles des six corpus, toutes certifiées à solution unique par un oracle commun ; rapporter leurs accords de rang et leurs désaccords. | Recherche | — |
 
 ## Approfondissements — Licence et Recherche
 
@@ -265,6 +276,8 @@ La question du **biais du générateur** — qu'une grille symétrique soit prod
 [25 — AlexNot : budget d'audits égal](Sudoku-25-AlexNot-EqualOracleBudget-Python.ipynb) reprend la comparaison du carnet 24 en égalisant ce qui coûte : le nombre de recettes effectivement auditées. Pour chacune des cinq graines, l'énumération tirée au hasard reçoit exactement autant d'audits que la recherche évolutive en a consommé (de 41 à 66, sous un plafond de 80). Aucun des deux bras ne résout entièrement une seule des 48 grilles d'évaluation. Les recettes issues de l'évolution y font pourtant plus de pas cumulés pour les cinq graines (732 à 1 313, contre 284 à 740), sur un nombre de grilles touchées identique. Aucune recette retenue ne se révèle fausse.
 
 C'est ce carnet 25 qui **tient le sujet de la synthèse de programmes par optimisation** ouvert par [#30417](https://github.com/jsboige/CoursIA/issues/30417) (recherche évolutive de *programmes*, dans l'esprit de FunSearch / AlphaEvolve : un génome-programme, un évaluateur systématique, une correction certifiée par l'oracle exact). Envisagé un temps comme un carnet `MGS-22` de la série Search/Part4-Metaheuristics, le sujet reste ici, dans la série Sudoku : les modules qu'il consomme (`scripts/recipe_kernel.py`, `recipe_search.py`, `recipe_evolution.py`, `recipe_compare.py`) appartiennent à cette série, et aucun carnet MGS supplémentaire n'est créé pour lui. La confrontation à la voie symbolique concurrente n'a pas été conduite contre le carnet SL-06 lui-même — ses moteurs (`janus_swi`, `clingo`, `popper`, `lernd`) ne sont pas des dépendances de la série — mais contre un moteur de programmation logique inductive réel, Aleph 5 sur SWI-Prolog : sur les mêmes grilles et avec le vocabulaire d'atomes du noyau, il retrouve trois des quatre règles visées à l'identique et la quatrième équivalente à une borne près ; la mesure, son protocole et ses limites sont dans `scripts/recipe_ilp.py`, que `scripts/recipe_compare.py` restitue.
+
+**Que signifie un budget commun dans cette comparaison ?** Dans [l’expérience sur les recettes](Sudoku-24-AlexNot-BudgetComparison-Python.ipynb), la taille maximale du motif fixe le langage de recherche. Le nombre d’évaluations et le temps de calcul restent propres à chaque méthode. Sur les 78 grilles réservées à l’évaluation, l’énumération en résout 23. La recherche guidée en résout 23 pour quatre graines et 22 pour la graine 42. Pour aller au-delà du score, comparez les identifiants des grilles résolues. Deux méthodes à égalité peuvent être intéressantes à combiner si elles réussissent sur des grilles différentes.
 
 ### Réseaux relationnels récurrents
 

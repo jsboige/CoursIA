@@ -1,0 +1,11 @@
+date: '2026-12-29'
+by: myia-po-2025:CoursIA
+python_sha: a4fc70dc22af04a840a27e78209d0ec2af32365b
+csharp_sha: 17a0e7baedaabab6706b1ca92386eb5a7b0178d7
+content_python_sha: bfc66d3fba4dc6ce4aabbfe08264a314dc38dd9edbd4ffc4d4cce54a9f8b86a7
+content_csharp_sha: 0ad5d39e3697222c67355ca147070d610952bc1e303dc75d7e084be05e3f1b7a
+reason: 'Relais markdown du grain g22-ml-5 sur le seul jumeau C# ; base certifiee
+  OK par l''organe, delta mesure = markdown seul (cellules non-markdown : source +
+  sorties identiques a origin/main) ; autre jumeau intact ; numeros de sortie relus
+  sur les sorties de origin/main (SPC 0.195 / MLP 0.968, etiquettes 0-based).'
+audit_kind: manual

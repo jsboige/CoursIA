@@ -1,7 +1,7 @@
 - name: "PyDS-04-Visualisation_Matplotlib_Seaborn C#"
-  family: ML/PythonDonnees/notebooks
-  python: MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb
-  csharp: MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb
+  family: ML/PythonDonnees
+  python: MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Solver-free by design : ni matplotlib ni seaborn n'existent en .NET, et Microsoft.Data.Analysis ne sait que ranger des colonnes. Le jumeau ecrit donc sa propre boite a outils de trace (quelques centaines de lignes) qui produit du SVG, et rejoue les memes gestes pedagogiques que la source : choisir un graphique selon la question, demontrer l'axe tronque et la surcharge, passer d'une couche descriptive a une couche statistique (nuages par groupe, densites, grille de croisements, carte de correlations). Python trace avec pandas + matplotlib + seaborn ; C# lit le meme CSV de 344 lignes (19 valeurs manquantes conservees), calcule les memes quantites et les porte par des assertions executees : correlations globales (-0.235 / 0.656 / 0.595 / -0.584 / -0.472 / 0.871) et par espece (0.391 / 0.654 / 0.643), effectifs par bande, medianes de masse, effectifs par ile, 333 observations completes, et pic de densite lissee (38.78 pour les Adelie)."

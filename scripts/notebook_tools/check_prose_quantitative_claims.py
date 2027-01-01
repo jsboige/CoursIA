@@ -1616,7 +1616,9 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     # compteurs d'etat du depot restent surveilles.
     #
     # Mesures FIGEES du film Gource 4K de la serie Vibe-Coding (EPIC #28070,
-    # PR #28786) : les « N lignes » ci-dessous comptent les lignes de texte
+    # PR #28786) -- page docs/film-du-depot/fabrication.md depuis #36235 (la
+    # section a demenage du README de la serie) : les « N lignes » ci-dessous
+    # comptent les lignes de texte
     # que l'OCR de Windows lit sur une TRAME du film, pas les lignes d'un
     # fichier du depot. Le film est livre hors depot et ne change pas : la
     # mesure ne derive avec aucun commit de CoursIA. Meme classe que le run
@@ -1625,7 +1627,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     # au jour du rendu) ne sont PAS exempte : ils ont ete retires de la prose
     # au profit du predicat.
     ArtifactExemption(
-        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/README.md",
+        path="docs/film-du-depot/fabrication.md",
         motif=re.compile(r"la date : 151 lignes"),
         raison=(
             "Film Gource 4K livre hors depot (PR #28786) : lignes de texte "
@@ -1635,7 +1637,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
         ),
     ),
     ArtifactExemption(
-        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/README.md",
+        path="docs/film-du-depot/fabrication.md",
         motif=re.compile(r"profondeur 2 ; 66 lignes"),
         raison=(
             "Meme film, meme compteur OCR, meme extrait en profondeur 1. "
@@ -1643,7 +1645,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
         ),
     ),
     ArtifactExemption(
-        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/README.md",
+        path="docs/film-du-depot/fabrication.md",
         motif=re.compile(r"profondeur 1 ; 41 lignes"),
         raison=(
             "Meme film, meme compteur OCR, meme extrait en profondeur 1 avec "
@@ -1651,7 +1653,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
         ),
     ),
     ArtifactExemption(
-        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/README.md",
+        path="docs/film-du-depot/fabrication.md",
         motif=re.compile(r"mesure donne 828 lignes"),
         raison=(
             "Meme compteur OCR sur le film entier livre (182 trames) : total "
@@ -1956,6 +1958,84 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
         raison=(
             "Descriptions de figures (grille 9x9) et inventaire du MANIFEST "
             "lui-meme : pas des compteurs de carnet."
+        ),
+    ),
+    # PR #35777 (carne 19 de la serie Riemann200, reecrit) : les mesures de ce
+    # carnet portent sur un DEPOT EXTERNE epingle (constantterm/gln, commit
+    # 2e2c0bf), dont la copie archivee au gisement est verifiee par empreinte
+    # sha256 (controle H0). Aucun de ces chiffres ne derive avec CE depot :
+    # les retirer de la prose detruirait la comparaison que le carnet fait
+    # entre ce qu'il mesure lui-meme et ce que la page publie. Meme categorie
+    # que l'exemption plby/HopfProblem plus haut.
+    ArtifactExemption(
+        path=(
+            "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/"
+            "19-baez-post-millennium-1.ipynb"
+        ),
+        motif=re.compile(
+            r"37 779 lignes|18 164 373 lignes|129 496 fichiers|516 lignes"
+            r"|29 lignes|29\*\* lignes|779 lines|667 lines|000 000 lignes"
+        ),
+        raison=(
+            "Mesures du depot EXTERNE epingle constantterm/gln (commit 2e2c0bf), "
+            "relues sur la copie archivee au gisement et verifiees par empreinte "
+            "sha256 (controle H0 du carnet) : elles ne derivent pas avec le depot "
+            "CoursIA, et la prose doit pouvoir les opposer a ce que publie la "
+            "page de verification. Motif etroit : les seuls nombres cites."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/README.md",
+        motif=re.compile(r"37 779 lignes"),
+        raison=(
+            "Index de serie : meme mesure du depot externe epingle que dans le "
+            "carnet, citee pour que le lecteur sache de quoi il parle."
+        ),
+    ),
+    # Revue du 22/12 sur #33428 (commentaire 7938465099) : ces quatre tournures
+    # chiffrees sont des CONSIGNES de redaction (gabarit de message, longueur
+    # conseillee d'un exemple, ordre de grandeur illustratif, regle de
+    # repetition d'un fait critique) -- pas un etat du depot. Le guard les
+    # signalait avant #33428, qui les avait neutralisees ; la revue demande de
+    # les retablir, d'ou ces exemptions motivees. Motifs etroits : la phrase
+    # exacte, toute reecriture re-signale l'occurrence.
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claw-Systems/docs/08-Multi-Bot-Coordination.md",
+        motif=re.compile(r"<corps concis — 3 à 10 lignes max>"),
+        raison=(
+            "Longueur conseillee du corps d'un message de coordination dans le "
+            "gabarit (3 a 10 lignes) : consigne de redaction, pas une mesure "
+            "d'un artefact du depot. Tournure retablie par la revue du 22/12 "
+            "(#33428)."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/04-creation-code/demo-3-documentation/README.md",
+        motif=re.compile(r"Exemple minimal fonctionnel en 5 lignes max\."),
+        raison=(
+            "Longueur conseillee de l'exemple Quick Start (5 lignes max) : "
+            "consigne de redaction, pas une mesure d'un artefact du depot. "
+            "Tournure retablie par la revue du 22/12 (#33428)."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claw-Systems/docs/00-Philosophie-Agentic-Engineering.md",
+        motif=re.compile(r"Un humain qui lit un fichier de 1500 lignes scrolle"),
+        raison=(
+            "Ordre de grandeur illustratif pour un lecteur humain (un fichier "
+            "de 1500 lignes), pas la taille mesuree d'un fichier du depot. "
+            "Tournure retablie par la revue du 22/12 (#33428, point "
+            "facultatif)."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claw-Systems/docs/00-Philosophie-Agentic-Engineering.md",
+        motif=re.compile(r"un fait critique répété 3 fois dans 3 fichiers proches"),
+        raison=(
+            "Regle de redaction (un fait critique repete dans trois fichiers "
+            "proches -- CLAUDE.md, MEMORY.md, rule file), pas un compte de "
+            "fichiers du depot. Tournure retablie par la revue du 22/12 "
+            "(#33428)."
         ),
     ),
 )
