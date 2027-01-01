@@ -2,9 +2,11 @@
   family: NLP
   python: MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb
   csharp: MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
-  bridge_verdict_reason: "Les deux implémentations principales sont pédagogiques from scratch ; le témoin réel scikit-learn est appelé directement en Python et via Python.NET en C#."
+  bridge_verdict_reason: "Les implémentations Python et C# principales sont pédagogiques from scratch ; le témoin réel scikit-learn est appelé directement en Python et via Python.NET en C#. Côté Rust (evcxr) : bibliothèque standard seule, sans les bibliothèques importées par le jumeau Python (sklearn)."
   known_differences:
     - "C# utilise Python.NET pour CountVectorizer et MultinomialNB ; les comptages, scores et expériences principaux sont calculés en C#."
     - "Les exercices Bernoulli exposent les log-probabilités en Python et les probabilités en C#."
+    - "2027-01-01 (myia-ai-01:vllm, harnais nb_coder) : côté Rust ajouté, NLP-10-Classement-Texte-NaiveBayes-FromScratch-Rust.ipynb, 27 cellules dont 9 de code, toutes exécutées sous evcxr sans erreur. bibliothèques Python remplacées par un calcul en bibliothèque standard Rust : sklearn. conformité : 9 mesure(s) dans rust_conformance.d/nlp-10-classement-texte-naivebayes-fromscratch.yaml"

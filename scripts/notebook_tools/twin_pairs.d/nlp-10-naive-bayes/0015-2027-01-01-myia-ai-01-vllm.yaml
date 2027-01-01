@@ -1,0 +1,17 @@
+date: '2027-01-01'
+by: myia-ai-01:vllm
+python_sha: 9871553a74f6cb77eda5395d43b145e384af3ca4
+csharp_sha: f5332d09f7169a4a0017d28b782fd47a8b758bbe
+content_python_sha: 64c19e82d8058b714f2bcb5fa47fb86fef62d15fca5a06ee13fc7420a8313d68
+content_csharp_sha: 97385e52633b94d9a2e1628ab2ab858feac3828712171c3f3b4e146456c40ada
+rust_sha: 2cc197a385aafa0587f22ab0227d0640accb6897
+content_rust_sha: fef7bd690aed979cdfb724cb7ff9c2fab0823ea4ec6732acdd84e4fecde225dd
+reason: 'auto:nav_filter v2 — insertion canonique added-final-pointer+extended-nav-bar
+  de [NLP-10-Classement-Texte-NaiveBayes-FromScratch-Rust.ipynb] dans le jumeau Python
+  MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb
+  (libellé « Rust », cellules 0,26) ; comparée exactement au blob attesté da88b52ef8a1
+  / contenu 508aac8b9c7c (attestation scripts/notebook_tools/twin_pairs.d/nlp-10-naive-bayes/0014-2026-12-27-myia-po-2028-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
