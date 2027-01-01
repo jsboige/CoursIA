@@ -185,22 +185,64 @@ def test_no_duplicate_pair_names():
     assert not dupes, f"noms de paires dupliques : {dupes}"
 
 
-def test_no_duplicate_notebook_paths():
-    """Un notebook ne doit apparaitre que dans une seule paire."""
-    seen: dict[str, str] = {}
+def _relation_path_collisions(entries: list[dict]) -> list[str]:
+    """Refuse les doublons de relation sans interdire plusieurs variantes.
+
+    Un même notebook peut être relié à plusieurs variantes de sa famille
+    (par exemple un port C# et un jumeau natif). En revanche, une relation
+    identique ne peut pas être enregistrée deux fois, ni un notebook partagé
+    entre des familles différentes.
+    """
+    path_families: dict[str, set[str]] = {}
+    relations: dict[tuple[str, frozenset[str]], str] = {}
     collisions = []
-    for entry in _entries():
-        # rust (#27098 organe 1) : conditionnel -- les paires binaires n'ont pas la cle,
-        # et un path absent ne compte pas comme doublon (garder None hors de ``seen``).
-        for side in ("python", "csharp", "rust"):
-            path = entry.get(side)
-            if not path:
-                continue
-            if path in seen:
-                collisions.append(f"{path} : {seen[path]} et {entry.get('name')}")
-            else:
-                seen[path] = entry.get("name", "?")
-    assert not collisions, "notebooks enregistres deux fois : " + "; ".join(collisions)
+    for entry in entries:
+        name = entry.get("name", "?")
+        family = entry.get("family", "?")
+        paths = [entry.get(side) for side in ("python", "csharp", "rust")
+                 if entry.get(side)]
+        if len(paths) != len(set(paths)):
+            collisions.append(f"{name} : un notebook apparait plusieurs fois dans la relation")
+        relation = (family, frozenset(paths))
+        previous = relations.setdefault(relation, name)
+        if previous != name:
+            collisions.append(f"relation {sorted(paths)} : {previous} et {name}")
+        for path in paths:
+            families = path_families.setdefault(path, set())
+            if families and family not in families:
+                collisions.append(
+                    f"{path} : familles distinctes {sorted(families)} et {family}"
+                )
+            families.add(family)
+    return collisions
+
+
+def test_no_duplicate_notebook_paths():
+    """Les variantes partagent un notebook seulement dans des relations distinctes."""
+    collisions = _relation_path_collisions(_entries())
+    assert not collisions, "relations de notebooks en collision : " + "; ".join(collisions)
+
+
+def test_path_partage_entre_variantes_distinctes_est_accepte():
+    """Un même carnet peut avoir plusieurs variantes dans la même famille."""
+    entries = [
+        {"name": "Pair A", "family": "Probas", "python": "shared.ipynb",
+         "csharp": "native.ipynb"},
+        {"name": "Pair B", "family": "Probas", "python": "shared.ipynb",
+         "csharp": "port.ipynb"},
+    ]
+    assert _relation_path_collisions(entries) == []
+
+
+def test_path_partage_entre_familles_distinctes_reste_refuse():
+    """Le partage accidentel d'un carnet entre familles distinctes reste rouge."""
+    entries = [
+        {"name": "Pair A", "family": "Probas", "python": "shared.ipynb",
+         "csharp": "a.ipynb"},
+        {"name": "Pair B", "family": "Decision", "python": "shared.ipynb",
+         "csharp": "b.ipynb"},
+    ]
+    assert _relation_path_collisions(entries)
 
 
 def test_required_keys_present():
