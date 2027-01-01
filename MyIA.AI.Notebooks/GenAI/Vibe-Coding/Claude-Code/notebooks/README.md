@@ -23,10 +23,7 @@ Avant d'exécuter ces notebooks, assurez-vous d'avoir :
    claude --version
    ```
 
-2. **OpenRouter configuré** (ou Anthropic directement) :
-   ```bash
-   claude /status
-   ```
+2. **OpenRouter configuré** (ou Anthropic directement) : lancez `claude` dans le terminal, puis saisissez `/status` dans la session interactive pour consulter la configuration.
 
 3. **Python 3.9+** avec les dépendances :
    ```bash
