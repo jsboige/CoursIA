@@ -1,6 +1,6 @@
 # Tapis rapide — la voie légère du tirage des grains
 
-> REFERENCE — vivante — dernière révision 2026-12-31
+> REFERENCE — vivante — dernière révision 2027-01-01
 
 Issue : [#22983](https://github.com/jsboige/CoursIA/issues/22983). Code : `scripts/coordination/tapis_rapide.py`
 (fonctions pures et CLI), `scripts/coordination/tapis_marqueurs.py` (lecture des marqueurs de fil, extraite
@@ -762,6 +762,7 @@ personne ne pouvait nommer, et laissait passer des modules du chemin qui ne l'é
 | `scripts/coordination/tapis_doctrine_livraison.py` | la **doctrine de la livraison prouvée** : une livraison dont la clause `paths:` est couverte par le diff d'une PR **fusionnée**, et qui livre ce que sa propre lane avait réclamé, retire l'issue de la rotation (#33309) — le module lui-même ne décide rien : il rend le verdict, le tapis l'applique |
 | `scripts/coordination/tapis_cumul.py` | la preuve **cumulée** des livraisons : une issue livrée en **plusieurs tranches** est couverte par l'**union** des diffs de ses PR, pas par la seule dernière (mesure du 21/12 : 4 issues sur 15 servies quand même sur la fenêtre du cycle c0394 — #32078, #32068, #32103, #32153) — module **pur** (il lit des marqueurs et des preuves, il n'appelle ni GitHub ni le disque) ; la décision reste dans `coordination.tapis_diff` (#26364) |
 | `scripts/coordination/tapis_joker.py` | la **mesure d'un joker** : un glob qui ne désigne qu'**un** fichier suivi vaut ce fichier (arbitrage du 30/12, #35016) ; au-delà d'un fichier, il reste un glob et bloque par prudence — module **pur** (la liste des fichiers suivis lui est **injectée** ; la mesure vient de l'appelant, `tapis_cumul` reste pur) ; la décision reste dans `coordination.tapis_perimetre` — il offre aussi la **mesure paresseuse** (`tapis_joker.mesure`) : la liste des fichiers suivis n'est lue que si un périmètre porte un joker, sinon le tapis lance un `git ls-files` pour une issue qui n'en a pas besoin (revue du 31/12) |
+| `scripts/coordination/tapis_artefact.py` | la **lecture de l'état de présence** des entrées de périmètre non couvertes sur l'arbre suivi : les renommages sont résolus, sans modifier le verdict de tranche (#29540) |
 
 ### Ce qui déclenche le repli, et ce que le cap y devient
 
