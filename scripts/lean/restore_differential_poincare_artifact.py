@@ -13,6 +13,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -311,6 +312,29 @@ def _exclude_build_dir(package: Path) -> None:
         pass
 
 
+def _force_remove_tree(path: Path) -> None:
+    """Supprime un arbre en forcant les droits, comme le fait Git sur ses packs.
+
+    Un clone Git marque ses fichiers `pack` en lecture seule : sur Windows,
+    `shutil.rmtree` echoue alors sur ces fichiers et laisse l'arriere-plan
+    derriere, ce qui fait echouer le clone suivant sur « destination path
+    already exists » — une cause masquee par une autre. Chaque fichier est
+    donc rendu inscriptible avant d'etre supprime.
+    """
+    def _on_error(function, path_to_fix, _exc_info):
+        try:
+            os.chmod(path_to_fix, stat.S_IWRITE)
+        except OSError:
+            pass
+        try:
+            function(path_to_fix)
+        except OSError:
+            pass
+
+    if path.exists():
+        shutil.rmtree(path, onerror=_on_error)
+
+
 def materialize_package(project: Path) -> Path:
     """Rend le paquet amont disponible à la révision épinglée.
 
@@ -339,16 +363,20 @@ def materialize_package(project: Path) -> Path:
     else:
         package.parent.mkdir(parents=True, exist_ok=True)
         staging = package.parent / f"{package.name}.staging"
-        if staging.exists():
-            shutil.rmtree(staging)
+        _force_remove_tree(staging)
         try:
             _git(["clone", "--depth", "1", "--branch", DEPENDENCY_TAG,
                   UPSTREAM_URL, str(staging)], timeout=3600)
-            if _head_revision(staging) != DEPENDENCY_REV:
-                raise ToolError("le tag superficiel ne porte pas la révision épinglée")
+            shallow_head = _head_revision(staging)
+            if shallow_head != DEPENDENCY_REV:
+                raise ToolError(
+                    "le clone superficiel ne porte pas la révision épinglée : "
+                    f"HEAD vaut {shallow_head!r} "
+                    "(HEAD illisible : le clone n'a pas abouti) "
+                    f"au lieu de {DEPENDENCY_REV}"
+                )
         except ToolError:
-            if staging.exists():
-                shutil.rmtree(staging, ignore_errors=True)
+            _force_remove_tree(staging)
             _git(["clone", UPSTREAM_URL, str(staging)], timeout=3600)
             _git(["checkout", "--detach", DEPENDENCY_REV], cwd=staging, timeout=1800)
         head = _head_revision(staging)

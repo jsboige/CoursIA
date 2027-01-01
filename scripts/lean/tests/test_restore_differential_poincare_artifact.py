@@ -326,3 +326,22 @@ def test_install_refuses_to_overwrite_a_different_local_artifact(tmp_path):
 
     with pytest.raises(organ.ArtifactError, match="refus d'écraser"):
         organ._install_archive(project, work, archive, files)
+
+
+def test_staging_tree_is_removed_even_when_git_marked_it_read_only(tmp_path):
+    """Un clone Git marque ses packs en lecture seule : l'effacement force.
+
+    Sans ce traitement, l'effacement echoue sur Windows, laisse l'arriere-plan
+    en place, et le clone suivant echoue sur « destination path already
+    exists » — une cause masquee par une autre.
+    """
+    staging = tmp_path / "DifferentialGeometry.staging"
+    pack = staging / ".git" / "objects" / "pack"
+    pack.mkdir(parents=True)
+    blob = pack / "pack-0123456789.pack"
+    blob.write_bytes(b"contenu")
+    blob.chmod(0o444)
+
+    organ._force_remove_tree(staging)
+
+    assert not staging.exists()
