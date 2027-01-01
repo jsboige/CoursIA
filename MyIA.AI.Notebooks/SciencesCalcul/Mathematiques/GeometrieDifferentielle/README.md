@@ -1,14 +1,14 @@
-# GEODIFF — géométrie différentielle : de Rham et Morse, lus dans l'amont Lean
+# GEODIFF — géométrie différentielle : de Rham, Morse et Bonnet-Myers, lus dans l'amont Lean
 
 [SciencesCalcul/Mathematiques](../README.md) · [Note de conception du Pli 3](../../../../docs/lean/origami-pli3-note-conception.md) · [Série Lean](../../../SymbolicAI/Lean/README.md)
 
-Sous-série de [SciencesCalcul/Mathematiques](../README.md), ouverte par le Pli 3 de l'EPIC Origami [#18205](https://github.com/jsboige/CoursIA/issues/18205) (issue [#35947](https://github.com/jsboige/CoursIA/issues/35947)). Elle lit deux pièces de la géométrie différentielle dans un **amont Lean** — [`qinz1yang/differential-geometry`](https://github.com/qinz1yang/differential-geometry), épinglé sur le tag `v0.1.3`, licence Apache-2.0 — et elle les **mesure** avant de les commenter : chaque carnet commence par la mathématique, fait le calcul à la main, contrôle ce calcul par un contre-témoin qui doit échouer, puis lit l'énoncé formel mot à mot et le confronte à son manuel.
+Sous-série de [SciencesCalcul/Mathematiques](../README.md), ouverte par le Pli 3 de l'EPIC Origami [#18205](https://github.com/jsboige/CoursIA/issues/18205) (issue [#35947](https://github.com/jsboige/CoursIA/issues/35947)). Elle lit trois pièces de la géométrie différentielle dans un **amont Lean** — [`qinz1yang/differential-geometry`](https://github.com/qinz1yang/differential-geometry), épinglé sur le tag `v0.1.3`, licence Apache-2.0 — et elle les **mesure** avant de les commenter : chaque carnet commence par la mathématique, fait le calcul à la main, contrôle ce calcul par un contre-témoin qui doit échouer, puis lit l'énoncé formel mot à mot et le confronte à son manuel.
 
-L'amont est une **dépendance** : le lac [`differential_lean`](../../../SymbolicAI/Lean/differential_lean/README.md) reste où il est, le tag est épinglé, et **aucune source amont n'est recopiée** dans ce dépôt. Ce que le dépôt garde, ce sont les carnets et le relevé de mesure — [`temoin-pli3.json`](temoin-pli3.json).
+L'amont est une **dépendance** : le lac [`differential_lean`](../../../SymbolicAI/Lean/differential_lean/README.md) reste où il est, le tag est épinglé, et **aucune source amont n'est recopiée** dans ce dépôt. Ce que le dépôt garde, ce sont les carnets et les relevés de mesure — [`temoin-pli3.json`](temoin-pli3.json) pour les carnets 01 et 02, [`temoin-pli3-bonnet-myers.json`](temoin-pli3-bonnet-myers.json) pour le carnet 03.
 
 ## Comment lire ce README
 
-- **Vous découvrez** : ouvrez [GEODIFF-01](GEODIFF-01-Cohomologie-DeRham-Lean-Python.ipynb), puis [GEODIFF-02](GEODIFF-02-Lemme-De-Morse-Lean-Python.ipynb). Chacun est autonome ; le second suppose seulement la notion de carte locale, installée par le premier.
+- **Vous découvrez** : ouvrez [GEODIFF-01](GEODIFF-01-Cohomologie-DeRham-Lean-Python.ipynb), puis [GEODIFF-02](GEODIFF-02-Lemme-De-Morse-Lean-Python.ipynb), puis [GEODIFF-03](GEODIFF-03-Bonnet-Myers-Lean-Python.ipynb). Chacun est autonome ; le second suppose seulement la notion de carte locale, installée par le premier, et le troisième seulement la notion de courbure de Gauss, qu'il calcule lui-même.
 - **Vous creusez** : chaque carnet sépare ce qu'il **calcule**, ce qu'il **lit** (l'énoncé amont, mot à mot) et ce qu'il **cite** (le manuel, avec sa page).
 - **Vous vérifiez** : le [témoin](#le-témoin-lean) dit ce qui a été compilé, sur quelle machine, et ce qui ne l'a **pas** été.
 
@@ -18,6 +18,7 @@ L'amont est une **dépendance** : le lac [`differential_lean`](../../../Symbolic
 |---|---|---|---|
 | 01 | [Cohomologie de de Rham — une forme fermée qui n'est pas exacte](GEODIFF-01-Cohomologie-DeRham-Lean-Python.ipynb) | La forme d'angle $\omega = \frac{x\,\mathrm{d}y - y\,\mathrm{d}x}{x^2+y^2}$ sur le plan privé de l'origine : fermée, exacte sur le plan fendu, **pas** exacte sur le plan épointé — l'intégrale le long d'un lacet vaut $2\pi$ fois le nombre de tours, mesuré par deux routes indépendantes. Puis l'énoncé amont lu mot à mot : `isClosed`, `isExact`, `exact_closed`, le lemme de Poincaré local, le lemme global sous l'hypothèse de connexité simple, et le complexe de de Rham avec son image réciproque | Licence avancée / Master : intégration, formes différentielles, topologie algébrique. Outil : Python standard, aucune dépendance |
 | 02 | [Lemme de Morse — la forme quadratique lue au point critique](GEODIFF-02-Lemme-De-Morse-Lean-Python.ipynb) | La hauteur sur un tore debout : quatre points critiques, tous non dégénérés, d'indices $2$, $1$, $0$, $1$ ; le polynôme de Morse et la relation $n_0 - n_1 + n_2 = 0$. Puis une carte **écrite** sur la sphère où la hauteur est exactement $1 - r^2/2$, à comparer avec la carte du graphique. Puis l'énoncé amont lu mot à mot : `exists_quadratic_chart_of_isLocalMin`, `exists_quadratic_chart_of_isLocalMax`, `morse_lemma`, et l'indice par la signature négative de la hessienne | Licence avancée / Master : matrices symétriques, valeurs propres, coordonnées locales. Outil : Python standard, aucune dépendance |
+| 03 | [Théorème de Bonnet-Myers — une borne de diamètre, lue dans l'amont Lean](GEODIFF-03-Bonnet-Myers-Lean-Python.ipynb) | La sphère de rayon $r$, où la borne $\pi/\sqrt{K_{\min}} = \pi r$ est **atteinte** par le diamètre mesuré ; l'ellipsoïde aplati $(2, 2, 1)$, où la courbure de Gauss varie — minimale aux pôles, maximale à l'équateur — et où la borne $\pi/\sqrt{K_{\min}} = 4\pi$ laisse une marge mesurée ; le paraboloïde, où la minoration $K > 0$ échoue et où le diamètre est infini. Puis l'énoncé amont lu mot à mot : `bonnet_myers_diameter_le_of_complete_metric`, son hypothèse `RicciBoundedBelow`, et ses conditions de complétude, de type compact et de connexité | Licence avancée / Master : géométrie riemannienne, courbure de Gauss, diamètres intrinsèques. Outil : Python standard, aucune dépendance |
 
 ## Objectifs
 
@@ -27,7 +28,8 @@ L'amont est une **dépendance** : le lac [`differential_lean`](../../../Symbolic
 2. lire un énoncé Lean de géométrie différentielle en remontant à ses hypothèses, et dire ce que l'amont prouve et ce qu'il ne prouve pas ;
 3. lire l'indice d'un point critique sur la seule hessienne, et construire la carte qui rend la fonction exactement quadratique ;
 4. **contrôler** un théorème : seul un contre-témoin qui échoue quand on retire une hypothèse prouve que le contrôle mord ;
-5. distinguer trois statuts de texte — mesuré, cité, ouvert — et ne pas les confondre.
+5. distinguer trois statuts de texte — mesuré, cité, ouvert — et ne pas les confondre ;
+6. lire une **borne** géométrique comme une garantie uniforme : dire ce qu'elle garantit, ce qu'elle laisse, et ce qui advient quand l'hypothèse qui la fonde manque.
 
 ## Approfondissements
 
@@ -45,9 +47,16 @@ L'amont est une **dépendance** : le lac [`differential_lean`](../../../Symbolic
 - **Lu** : trois fichiers amont — `Topology/Morse/ExtremumChart.lean`, `Topology/Morse/ExtremumIndex.lean`, `Topology/Morse/NormalForm/Manifold.lean` — avec leurs empreintes et leurs énoncés.
 - **Cité** : Liviu I. Nicolaescu, *An Invitation to Morse Theory* (seconde édition, manuscrit de l'auteur), p. 6 (définition de l'indice, exemple de la sphère), p. 10 (théorème de Morse), p. 14 (corollaire, forme normale dans des coordonnées adaptées).
 
-### Ce que les deux carnets ne font pas
+### Carnet 03 — Bonnet-Myers
 
-Ils ne compilent rien : ils **lisent** un relevé et en recalculent la cohérence. Ils ne prouvent pas la relation de Morse ni les inégalités de Morse — ils les constatent sur un exemple. Ils n'extraient pas la carte construite par la preuve amont : les cartes qu'ils écrivent sont les leurs. Ils ne construisent rien de la fermeture de la conjecture de Poincaré, jamais construite ici : le carnet 01 en mesure seulement l'étendue, depuis le graphe d'imports du clone.
+- **Calculé** : la courbure de Gauss par les formes fondamentales (différences finies centrées) sur la sphère, l'ellipsoïde aplati et le paraboloïde ; le diamètre intrinsèque par un maillage de surface de révolution et l'algorithme de Dijkstra, à trois résolutions, avec l'écart mesuré à la borne sur la sphère ($+0{,}1175$, $+0{,}0593$, $+0{,}0298$ — l'écart se divise par deux à chaque raffinement) ; la demi-longueur du méridien de l'ellipsoïde, calculée indépendamment par intégration de l'ellipse de demi-axes $2$ et $1$.
+- **Contrôlé** : le paraboloïde. La courbure y est strictement positive mais tend vers 0 : aucun $K > 0$ ne convient comme minorant sur toute la surface, et le diamètre est infini — la distance du sommet à un point de rayon $R$ vaut au moins $R^2/2$, par la variation de hauteur. **Le contrôle échoue quand on retire l'hypothèse de minoration.**
+- **Lu** : deux fichiers amont — `Geometry/Comparison/BonnetMyers/Diameter.lean` et `Geometry/Comparison/BonnetMyers/RicciBound.lean` — avec leurs empreintes SHA-256, leurs blocs d'hypothèses et la définition de `RicciBoundedBelow`.
+- **Cité** : le journal du Pli 1, [`docs/lean/origami-pli1-mesures.md`](../../../../docs/lean/origami-pli1-mesures.md) — le `#print axioms` du théorème, daté du 2026-10-08 et attribué à `myia-po-2025`, avec son compteur de build et ses trois relevés indépendants.
+
+### Ce que les carnets ne font pas
+
+Ils ne compilent rien : ils **lisent** un relevé et en recalculent la cohérence. Ils ne prouvent pas la relation de Morse ni les inégalités de Morse — ils les constatent sur un exemple ; de même, ils ne prouvent pas le théorème de Bonnet-Myers, ils en mesurent les conséquences sur trois surfaces. Ils n'extraient pas la carte construite par la preuve amont : les cartes qu'ils écrivent sont les leurs. Ils ne construisent rien de la fermeture de la conjecture de Poincaré, jamais construite ici : le carnet 01 en mesure seulement l'étendue, depuis le graphe d'imports du clone.
 
 ## Le témoin Lean
 
@@ -63,12 +72,15 @@ Ils ne compilent rien : ils **lisent** un relevé et en recalculent la cohérenc
 
 Le carnet 01 recalcule les clôtures d'imports depuis le graphe du clone et les compare à la liste des `.olean` produits par Lake : deux voies indépendantes, le même ensemble. C'est cette vérification — et non la lecture du relevé — qui fonde le témoin.
 
+Le carnet 03 a son propre témoin, [`temoin-pli3-bonnet-myers.json`](temoin-pli3-bonnet-myers.json). Celui-ci ne porte pas une compilation nouvelle : il porte la **reprise** du relevé du Pli 1 — l'empreinte SHA-256 du fichier amont lu, la date et la machine de la mesure d'origine, la liste des axiomes et l'absence de `sorryAx` — et il **distingue** ce qui a été mesuré ailleurs de ce qui a été recalculé ici. Le carnet 03 recalcule l'empreinte du fichier amont et la compare à celle du témoin : c'est cette comparaison, et non la reprise du relevé, qui fonde le témoin. Aucun `lake build` n'est lancé sur la machine qui exécute ce carnet.
+
 ## Exercices
 
 Les trois exercices de chaque carnet s'exécutent sans erreur tant qu'ils ne sont pas complétés : ils affichent alors ce qui manque au lieu d'échouer.
 
 - Carnet 01 — l'indice de lacet ; les dérivées analytiques exactes de la forme d'angle ; le théorème de Green sur un polygone, et le point où son hypothèse échoue.
 - Carnet 02 — l'indice d'une hessienne $2 \times 2$ ; la recherche numérique des points critiques par grille puis Newton ; la carte de Morse de la sphère, écrite et vérifiée.
+- Carnet 03 — la borne de Bonnet-Myers d'un ellipsoïde quelconque ; le contrôle négatif du paraboloïde, à formuler ; l'estimation d'un diamètre intrinsèque et son erreur.
 
 ## Ressources
 
@@ -79,5 +91,5 @@ Les trois exercices de chaque carnet s'exécutent sans erreur tant qu'ils ne son
 ## Liens avec les autres séries
 
 - La série [Lean](../../../SymbolicAI/Lean/README.md) porte le lac et les carnets « outil » ; cette sous-série porte les carnets « sujet ».
-- Le carnet `Lean-42` du Pli 2 lit la conjecture de Poincaré ; les deux carnets d'ici lisent les pièces **qui se compilent sans elle** — et disent explicitement que la fermeture n'est pas construite.
+- Le carnet `Lean-42` du Pli 2 lit la conjecture de Poincaré ; les trois carnets d'ici lisent les pièces **qui se compilent sans elle** — et disent explicitement que la fermeture n'est pas construite.
 - La série [Analyse](../Analyse/README.md) et [Geometry](../Geometry/README.md) abordent d'autres faces de l'analyse et de la géométrie.

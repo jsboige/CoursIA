@@ -1,0 +1,42 @@
+{
+  "objet": "Témoin de mesure du carnet GEODIFF-03 (Bonnet-Myers) : lecture de l'énoncé amont au tag v0.1.3, et reprise du #print axioms mesuré au Pli 1.",
+  "date_relevé_utc": "2027-01-01T02:55:00Z",
+  "amont": {
+    "dépôt": "https://github.com/qinz1yang/differential-geometry",
+    "tag": "v0.1.3",
+    "commit": "7a48598d35109aa99d1cc678e2724c213cdf4ff3",
+    "licence": "Apache-2.0",
+    "dépendance": "lac d'enveloppe MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean, dépendance par tag épinglé ; aucune source amont recopiée dans ce dépôt"
+  },
+  "mesure_ici": {
+    "machine": "myia-ai-01",
+    "environnement": "Windows, exécution Python (kernel python3), aucune dépendance externe",
+    "nature": "relecture d'octets (empreinte SHA-256) et calcul numérique de courbure par différences finies ; aucun `lake build` n'est lancé sur cette machine",
+    "build": "AUCUN — le build Lean n'est pas rejoué ici ; la mesure de compilation est celle du Pli 1, reprise et attribuée"
+  },
+  "fichier_lu": {
+    "chemin": "DifferentialGeometry/Geometry/Comparison/BonnetMyers/Diameter.lean",
+    "sha256": "60b61c3a95ee662e788093f151c21d7f2ab691937cb62e355df3066af164cdd1",
+    "lignes": 625,
+    "namespace": "DifferentialGeometry.Geometry.Riemannian.BonnetMyers",
+    "declarations_lues": [
+      "bonnet_myers_pairwise_edist_le_of_complete_metric",
+      "bonnet_myers_diameter_le_of_complete_metric"
+    ],
+    "provenance": "archive GitHub du tag v0.1.3 (codeload), extraite dans le répertoire de dépendance `.lake/packages/DifferentialGeometry` du lac d'enveloppe ; l'empreinte ci-dessus est recalculée par le carnet sur les octets présents"
+  },
+  "fichier_de_definition": {
+    "chemin": "DifferentialGeometry/Geometry/Comparison/BonnetMyers/RicciBound.lean",
+    "declaration": "RicciBoundedBelow g κ := ∀ (x : M) (v : TangentSpace I x), κ * (g.inner x v v : ℝ) ≤ ricciTensor (I := I) g x v v"
+  },
+  "axiomes": {
+    "source": "docs/lean/origami-pli1-mesures.md — journal du Pli 1, relevé du 2026-10-08 sur myia-po-2025 (WSL, lake 5.0.0-src+819816b, toolchain leanprover/lean4:v4.33.1)",
+    "déclaration": "DifferentialGeometry.Geometry.Riemannian.BonnetMyers.bonnet_myers_diameter_le_of_complete_metric",
+    "axiomes": ["propext", "Classical.choice", "Quot.sound"],
+    "sorryAx": false,
+    "native_decide": false,
+    "nombre_de_relevés_indépendants": 2,
+    "compteur_jobs_du_build_cité": "Build completed successfully (4223 jobs)."
+  },
+  "réserve": "Le #print axioms date du 2026-10-08 et porte sur un clone amont d'alors ; le carnet ne rejoue pas le build. Il vérifie que le nom qualifié de la déclaration et l'empreinte du fichier au tag v0.1.3 sont celles de la mesure, et laisse au lecteur le soin de juger du reste."
+}
