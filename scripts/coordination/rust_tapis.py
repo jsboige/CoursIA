@@ -112,9 +112,6 @@ from rust_tapis_analyse import (  # noqa: E402,F401
     STATIONS,
     _COLONNES,
     _ISO,
-    _TITRE_LOT,
-    _TITRE_PAGE,
-    _TITRE_STATION,
     _age_heures,
     _amorce,
     _cellule,
@@ -136,6 +133,7 @@ from rust_tapis_analyse import (  # noqa: E402,F401
     claims_actifs,
     corps_synthese,
     detecter_doubles,
+    est_issue_du_chemin,
     etat_de_page,
     lanes_actives,
     pool_pages,
@@ -239,8 +237,7 @@ def _issues_du_chemin() -> list[dict]:
     resultat: list[dict] = []
     for issue in items:
         titre = issue.get("title") or ""
-        if not (_TITRE_STATION.match(titre) or _TITRE_LOT.match(titre)
-                or _TITRE_PAGE.match(titre)):
+        if not est_issue_du_chemin(titre):
             continue
         resultat.append({
             "number": issue["number"],
@@ -259,6 +256,34 @@ def _commentaires(issue: int) -> list[dict]:
 def _prs_ouvertes() -> list[dict]:
     """Les PRs ouvertes (metadonnees)."""
     return _api(f"repos/{DEPOT_GH}/pulls?state=open&per_page=100")
+
+
+def _etat_pr(pr: int) -> str:
+    """L'etat d'une PR : ``OPEN``, ``MERGED`` ou ``CLOSED``."""
+    data = json.loads(_gh(["gh", "api", f"repos/{DEPOT_GH}/pulls/{pr}"], timeout=60))
+    if data.get("merged"):
+        return "MERGED"
+    return data.get("state") or "CLOSED"
+
+
+def _etats_pr(refs: set[int], prs_ouverts: list[dict]) -> dict[int, str]:
+    """L'etat des PRs citees par les marqueurs `[DELIVERED]`.
+
+    Les PRs ouvertes sont deja connues (un seul appel) ; les autres sont lues
+    une par une. Une PR illisible vaut **CLOSED** : une information absente
+    ne bloque jamais une lane.
+    """
+    etats: dict[int, str] = {}
+    ouverts = {int(p["number"]) for p in prs_ouverts}
+    for ref in sorted(refs):
+        if ref in ouverts:
+            etats[ref] = "OPEN"
+            continue
+        try:
+            etats[ref] = _etat_pr(ref)
+        except (RuntimeError, OSError, ValueError):
+            etats[ref] = "CLOSED"
+    return etats
 
 
 def _fichiers_pr(pr: int) -> list[str]:
@@ -299,6 +324,7 @@ def _parse_claims(issue: dict, commentaires: list[dict]) -> list[Claim]:
                 url=ev.url or "",
                 action=ev.get("action", "open"),
                 titre_issue=issue.get("title") or "",
+                pr_ref=ev.get("pr_ref"),
             ))
     return claims
 
@@ -486,10 +512,16 @@ def collecter(repo: str, ttl_cache: int = 900) -> dict:
     prs = _prs_ouvertes()
     indexe = prs_par_fichier(prs)
 
+    # L'etat des PRs citees par les `[DELIVERED]` : sous la semantique v2, une
+    # livraison dont la PR est encore ouverte **ne libere pas** la lane.
+    refs = {c.pr_ref for c in claims if c.pr_ref}
+    pr_states = _etats_pr(refs, prs) if refs else {}
+
     donnees = {
         "pages": [vars(p) for p in pages],
         "issues": issues,
         "claims": [vars(c) for c in claims],
+        "pr_states": pr_states,
         "prs_index": {
             chemin: [{"number": p["number"], "title": p.get("title", ""),
                       "head": p.get("head", {})} for p in prs_liste]
@@ -519,7 +551,7 @@ def main(argv: list[str] | None = None) -> int:
     donnees = collecter(args.repo, args.cache_ttl)
     pages, issues, claims, prs_index = _reconstruire(donnees)
 
-    actifs = claims_actifs(claims)
+    actifs = claims_actifs(claims, donnees.get("pr_states"))
     issue_par_page = {}
     for page in pages:
         issue = _issue_de_page(issues, page)

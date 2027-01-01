@@ -50,7 +50,7 @@ NOMS_DEPLACES = (
     "_specifieur", "_statut_spec", "_amorce", "_codeur", "_age_heures",
     "_couvre_epic_wide", "etat_de_page", "signaux", "lanes_actives",
     "detecter_doubles", "_reconstruire", "prs_rust", "_cellule",
-    "table_station", "corps_synthese",
+    "table_station", "corps_synthese", "est_issue_du_chemin",
 )
 
 NOMS_IMPURS_RESTES = (
@@ -58,6 +58,7 @@ NOMS_IMPURS_RESTES = (
     "_prs_ouvertes", "_fichiers_pr", "_parse_claims", "prs_par_fichier",
     "_upsert", "corps_station", "corps_hors_chemin", "publier",
     "_charger_cache", "_ecrire_cache", "collecter", "main",
+    "_etat_pr", "_etats_pr",
 )
 
 # --- La pureté du module, sur son ARBRE SYNTAXTIQUE ------------------------
@@ -324,6 +325,58 @@ def test_le_reducteur_de_claims_ouvre_et_ferme():
     actifs = analyse.claims_actifs(claims)
     assert list(actifs) == ["lane-a"]
     assert actifs["lane-a"].paths == ("c",)
+
+
+def test_le_reducteur_v2_ne_libere_pas_une_livraison_en_vol():
+    """Une `[DELIVERED]` dont la PR est ouverte ne libere pas la lane (#12386).
+
+    Semantique v2 du protocole de claim : la substance est en vol, la lane
+    reste bloquee sur le perimetre livre jusqu'a la fusion de la PR. Avant ce
+    correctif, la livraison fermait le verrou : les autres pages du meme lot
+    passaient en « portee sans claim », un signal **faux** (mesure a 12 pages
+    de la campagne le 2027-01-01).
+    """
+    page = RACINE + "Sudoku/Sudoku-01-Backtracking-Rust.ipynb"
+    claims = [
+        analyse.Claim(lane="lane-a", issue=1, marker="CLAIMED",
+                      created_at="2027-01-01T10:00:00Z", paths=(page,)),
+        analyse.Claim(lane="lane-a", issue=1, marker="DELIVERED",
+                      created_at="2027-01-01T11:00:00Z", paths=(page,),
+                      action="close", pr_ref=36500),
+    ]
+    # PR ouverte : la lane reste bloquee sur la page livree.
+    actifs = analyse.claims_actifs(claims, {36500: "OPEN"})
+    assert "lane-a" in actifs, "une livraison en vol ne libere pas la lane"
+    assert actifs["lane-a"].paths == (page,)
+    # PR fusionnee : la lane reste bloquee (v2 : open_locked).
+    assert "lane-a" in analyse.claims_actifs(claims, {36500: "MERGED"})
+    # PR fermee sans fusion : la livraison libere.
+    assert analyse.claims_actifs(claims, {36500: "CLOSED"}) == {}
+    # Livraison sans reference de PR : fermeture (v1).
+    sans_pr = [analyse.Claim(lane="lane-a", issue=1, marker="DELIVERED",
+                              created_at="2027-01-01T11:00:00Z", paths=(page,),
+                              action="close")]
+    assert analyse.claims_actifs(sans_pr) == {}
+
+
+def test_les_titres_de_la_campagne_sont_retenus():
+    """Toutes les variantes de titre de la campagne portent des claims.
+
+    Le filtre ne lisait que les lots « Rust std » : les lots « Rust · vllm
+    n°47 » et le grand tapis « Pli 2 bis » (ou les claims de pages sont
+    poses) etaient **ignores** -- leurs commentaires n'etaient jamais lus et
+    leurs pages semblaient sans claim actif.
+    """
+    assert analyse.est_issue_du_chemin(
+        "[Origami Rust] Lot « Rust · vllm n°47 » — cinq jumeaux Rust")
+    assert analyse.est_issue_du_chemin(
+        "[Origami Rust · Pli 2 bis] Le grand tapis des portages Rust")
+    assert analyse.est_issue_du_chemin(
+        "[Origami Rust] Lot « Rust std · Vibe n°13 » — NLP,IIT,MIMO")
+    assert analyse.est_issue_du_chemin("[Chemin Rust · Station 2] Search fondations")
+    assert analyse.est_issue_du_chemin("Spec portage Rust -- Sudoku-01-Backtracking")
+    assert not analyse.est_issue_du_chemin("Un ticket sans rapport")
+    assert not analyse.est_issue_du_chemin("")
 
 
 def test_la_cellule_claim_tronque_le_perimetre():
