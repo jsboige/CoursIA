@@ -2,7 +2,7 @@
 # Astar — racine du sous-lac `search_lean` (A* optimalité)
 
 Agrégateur canonique français du sous-lac `search_lean` (namespace `Astar`).
-Regroupe les six briques de la formalisation en Lean 4 / Mathlib 4 de
+Regroupe les briques de la formalisation en Lean 4 / Mathlib 4 de
 l'**optimalité de A*** sous heuristique admissible (Hart, Nilsson & Raphael,
 1968).
 
@@ -34,12 +34,15 @@ l'**optimalité de A*** sous heuristique admissible (Hart, Nilsson & Raphael,
   arc absent rejeté, arc de poids nul accepté, but inatteignable, et
   consistance restreinte aux arcs existants.
 
+- `Astar.SearchState` — relation de transitions partielle : sélection minimale
+  en `g + h`, frontière, sommets fermés et arrêt ; préservation de la validité
+  des chemins et de leur coût sur toute exécution finie.
+
 ## Portée
 
-Ces énoncés portent sur les **chemins** et le **coût optimal**, non sur
-l'**algorithme** de A* : ni file de priorité, ni sommets fermés, ni condition
-d'arrêt ne sont modélisés, et la recherche arborescente n'y est pas
-distinguée de la recherche dans le graphe (avec ou sans réouverture).
+Le modèle opérationnel est relationnel et partiel : il ne fournit ni file
+exécutable ni preuve de terminaison, de complétude ou d'optimalité. La variante
+avec réouverture ne compare pas encore les meilleurs coûts connus.
 
 ## Convention i18n #4980 (sibling pair)
 
@@ -71,3 +74,4 @@ import Astar.Optimality
 import Astar.OptimalCost
 import Astar.Consistency
 import Astar.Examples
+import Astar.SearchState

@@ -113,6 +113,22 @@ Docker selon le profil, et liste pour chaque manque la commande de
 remédiation. Sortie humaine par défaut, JSON via `--json`. Code retour
 `0` = prêt, `1` = au moins un manque, `2` = profil inconnu.
 
+## Relier expérimentation et vérification
+
+Un même sujet peut se lire par des expériences et par des propriétés formelles.
+Les deux approches se complètent : tester des exemples peut révéler un défaut,
+mais ne prouve pas une propriété pour tous les cas. Inversement, une preuve
+porte sur son modèle et ses hypothèses ; elle ne certifie pas automatiquement
+un programme voisin.
+
+| Fil | Expérimenter | Examiner les garanties |
+|---|---|---|
+| **Recherche sur graphes** | [Weighted A*](MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03d-WeightedAstar-Python.ipynb) compare coût et exploration quand le poids de l'heuristique varie. | [A* et bornes admissibles](MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb) présente les hypothèses et les bornes du modèle Lean. Ces bornes ne constituent pas une preuve de l'implémentation Python ni de sa variante pondérée. |
+| **Choix social** | [Méthodes de vote](MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Python.ipynb) explore des profils et illustre les tensions d'Arrow et de Sen. | La [rampe Lean du choix social](docs/curriculum/symbolic-formalization.md#lean-pour-le-choix-social--trois-parcours) conduit aux définitions et aux énoncés ; comparer leurs hypothèses à celles des exemples Python. Une simulation finie ne démontre pas un théorème général. |
+| **Contrats intelligents** | [Fuzz et invariants](MyIA.AI.Notebooks/SymbolicAI/SmartContracts/03-Foundry-Testing/SC-13-Fuzz-Invariants-Python.ipynb) cherche des contre-exemples par tests générés. | [Vérification formelle](MyIA.AI.Notebooks/SymbolicAI/SmartContracts/03-Foundry-Testing/SC-14-Formal-Verification-Python.ipynb) présente les spécifications et le vérificateur SMT du compilateur : lire les verdicts avec les limites et hypothèses de chaque vérification. |
+
+Pour prolonger ces rapprochements, la [clé de lecture inter-séries](docs/cadrage/grothendieckian-lens.md) explore notamment les changements de représentation et le passage du local au global. Le [guide historique](docs/archive/visitor-navigation-guide.md) conserve les parcours et ponts d'origine ; ses chiffres et ses liens ne sont pas maintenus.
+
 ## Vues du catalogue (par domaine)
 
 Cinq pages listent les notebooks par thème. Elles sont **régénérées
