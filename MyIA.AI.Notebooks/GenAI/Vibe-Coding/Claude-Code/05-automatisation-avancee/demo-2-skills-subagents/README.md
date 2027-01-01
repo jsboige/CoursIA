@@ -71,7 +71,7 @@ Dans un dossier d'essai, créez d'abord `mesures.py` avec l'exemple ci-dessous. 
 
 Python 3 suffit pour exécuter le calcul ; pour essayer la compétence, préparez [Claude Code](../../docs/INSTALLATION-CLAUDE-CODE.md) dans le projet d'essai.
 
-Par exemple, dans le fichier de cette compétence, adaptez les consignes suivantes à votre environnement :
+Par exemple, dans le fichier de cette compétence, adaptez les consignes suivantes à votre environnement. L'en-tête YAML nomme la compétence et décrit sa portée ; son corps donne la méthode. Vous pourrez ajouter un dossier `examples/` pour conserver les cas ayant permis d'affiner ces consignes :
 
 ```markdown
 ---
