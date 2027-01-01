@@ -11,10 +11,6 @@
     {
       "path": "scripts/notebook_tools/tests/fixtures/z3_20_csharp_26613_sources_only.nb.json",
       "reason": "#32231 (deplacement de SymbolicAI/SMT vers SymbolicAI/SolveursSMT) : fixture figee, copie des sources du carnet a la revision du defaut #26613 ; ses liens sont ceux de cette revision."
-    },
-    {
-      "path": "scripts/tests/baseline_nb_nav_coverage.json",
-      "reason": "#32231 (deplacement de SymbolicAI/SMT vers SymbolicAI/SolveursSMT) : ligne de base figee ; elle garde la cle d'origine du carnet Linq2Z3-20, et le fragment baseline_nb_nav_coverage.d/2027-01-01-refactor-32231-solveurs-smt.json inscrit la meme dette au nouveau chemin."
     }
   ],
   "generic_mentions": [
