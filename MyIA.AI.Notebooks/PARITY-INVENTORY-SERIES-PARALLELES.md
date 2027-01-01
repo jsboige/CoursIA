@@ -150,9 +150,20 @@ Familles du périmètre **sans aucune paire** : `GameTheory/Dynamics/` (1 carnet
 
 `check_twin_parity.py` ne couvre que les paires **enregistrées** : les 3 trous du §3 et les 2 célibataires de trios Part3 lui sont invisibles par construction. À l'inverse, les 19 compagnon-b et 2 décalées Part3 enregistrées ne sont pas des anomalies pour la garde (exception documentée) — c'est la doctrine #12933 qui les appelle décalées. Les deux lectures sont cohérentes : le registre décrit l'état, la doctrine décrit la cible.
 
-## 6. Recommandations de mapping — NON LIVRÉES
+## 6. Recommandations de mapping
 
 Conformément au format P0, les recommandations de renommage (aligner les 19 compagnon-b, trancher App-12b/12c, App-14, GT-16f, GT-13b-vs-13c, compléter le registre sur les 3 trous + 2 trios, unifier les graphies de suffixe) sont **renvoyées à l'arbitrage de l'EPIC** : chaque renommage est un cycle atomique par famille (P2 : « une PR ne renumérote qu'une famille ») et doit être précédé d'une décision de mapping explicite.
+
+> **État mesuré au 2026-01-02** (myia-po-2028:CoursIA-2, #12933 ; mesure firsthand sur `origin/main` `c3e1905bef` — `git ls-tree` et entrées du registre lus à la date de mesure ; le paragraphe ci-dessus est conservé tel que mesuré par P2 au 2026-10-28) :
+>
+> - **19 compagnon-b alignés** : Part3 éliminée (#25341, `b` retiré côté CSharp) ; SW-02..SW-07 renommés de même (#25325). Relevé à la mesure : `SW-02` à `SW-05` portent le même numéro des deux côtés, suffixe `-CSharp` ; aucun compagnon `b` asymétrique ne subsiste dans ces familles.
+> - **App-12b/12c et App-14 tranchés** (#26503) : `App-12-ConnectFour-{Python,CSharp,Rust}` et `App-14-ConnectFour-Adversarial-{Python,CSharp,Rust}` — relevé à la mesure, plus aucun `App-12b`/`App-12c`/`App-14b` dans l'arbre.
+> - **GT-16f consommé** (#22742) : les deux carnets `GameTheory-16f-*` sont absents de l'arbre à la mesure ; le contenu Munkres vit dans `Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb` + le lake `assignment_lean/` (cf. §3, bloc du 2026-10-31).
+> - **GT-13b-vs-13c aligné** : les jumeaux portent désormais tous deux le numéro `13b` (`GameTheory-13b-Safe-Subgame-Solving-{Python,CSharp,Rust}`) et l'entrée `twin_pairs.d/gametheory-13b-safe-subgame-solving.yaml` enregistre la paire, divergence d'accrétion portée par `numbering_exception` documentée (cf. §3).
+> - **Registre complété sur les 3 trous + 2 trios, dans les limites du schéma** : trou 1 (GT-06f) et trou 3 (GT-16f) consommés par la consolidation #20316 (relocalisation / suppression, cf. §3) ; trou 2 (GT-13b↔13c) enregistré le 2026-10-31 ; les 2 trios Part3 (App-17b/18b-Python) restent **hors schéma du registre** — une entrée vaut exactement deux carnets `python:` + `csharp:`, et tout enregistrement dupliquant un carnet fait rougir `test_no_duplicate_notebook_paths` (mesuré à l'époque, cf. §3) ; ils sont documentés en prose dans les entrées `app-17`/`app-18`. L'extension du schéma aux paires n-aires n'a pas été décidée ; ce n'est plus une anomalie en attente, c'est une décision ouverte, consignée ici.
+> - **Graphies de suffixe unifiées** : Planners aligné le 2026-11-17 (#12933) et SymbolicLearning SL-01..SL-10 le 2026-11-18 (#12933) ; à la mesure, **zéro fichier `-Csharp.ipynb`** dans tout l'arbre (relevé `git ls-tree`, 0 occurrence) — la graphie canonique `-CSharp` est partout.
+>
+> **Conclusion** : les recommandations de renommage de la section 6 sont livrées. Il ne reste que la décision ouverte sur l'extension du schéma du registre aux trios (paires n-aires), qui ne bloque plus aucun renommage. L'EPIC #12933 peut être fermée sur cette mesure ; la PR qui porte ce bloc est la trace de la clôture.
 
 ## 7. Périmètres couverts par les inventaires existants
 
