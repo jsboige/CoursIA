@@ -410,6 +410,7 @@ Atteignez 80% de couverture sur un module existant.
 - Suite de tests complète
 - Couverture > 80%
 - Rapport de couverture HTML
+- Pour les tâches 4 et 5, explication des cas qui restent fragiles malgré la couverture obtenue
 
 ## Bonnes pratiques
 
