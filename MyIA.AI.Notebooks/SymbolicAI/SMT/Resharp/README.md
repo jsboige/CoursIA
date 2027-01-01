@@ -14,7 +14,7 @@ C’est cette seconde lecture que le carnet C# traduit en une intersection d’e
 
 | Étape | Support | Ce qu'on y apprend |
 |---|---|---|
-| Se repérer | [Resharp-01 — Introduction](Resharp-01-Introduction-Python.ipynb) | Lire un motif comme une conjonction : présence par assertions, ordre par assertion enchaînée. |
+| Se repérer | [Resharp-01 — Introduction](Resharp-01-Introduction-Python.ipynb) · [jumeau Rust](Resharp-01-Introduction-Rust.ipynb) | Lire un motif comme une conjonction : présence par assertions, ordre par assertion enchaînée. |
 | Reconnaître | [Sudoku-13 en C#](../../../Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb) | Réunir la longueur et les conditions de présence en un seul motif RE#. |
 | Traduire | [Sudoku-13 en Python](../../../Sudoku/Sudoku-13-SymbolicAutomata-Python.ipynb) | Exprimer les mêmes conditions par des assertions d’anticipation avec `re`, puis passer aux chaînes de Z3. |
 | Chercher | [Chaînes et expressions régulières dans Z3](../Z3-API/Z3-04-Strings-Regex-Python.ipynb) | Demander au solveur de trouver une chaîne qui appartient à un langage. |
