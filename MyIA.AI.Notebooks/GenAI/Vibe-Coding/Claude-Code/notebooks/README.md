@@ -8,7 +8,7 @@ Cette série de notebooks Jupyter permet d'apprendre et d'expérimenter avec Cla
 - **Vous voulez de la mémoire entre deux appels** : le carnet sur les sessions explique pourquoi `claude -p` est sans état et comment reprendre une conversation par son identifiant.
 - **Vous voulez brancher votre contexte** : le carnet sur les références montre les `@-mentions`, les plages de lignes et le rôle de `CLAUDE.md`.
 - **Vous industrialisez** : les deux derniers carnets couvrent les agents intégrés et les sous-agents, puis l'automatisation par scripts, commandes slash et hooks.
-- **Vous n'avez pas de clé API** : le mode simulation décrit plus bas permet de rédiger et de relire les carnets sans consommer de quota.
+- **Vous n'avez pas de clé API** : relisez les sorties enregistrées ; le réglage de simulation décrit plus bas doit être vérifié avant toute exécution.
 
 **Précision importante :** ce réglage n'est pas transmis de la même façon dans tous les carnets. Les sorties enregistrées peuvent être lues sans appel ; avant toute exécution, consultez la distinction entre les carnets 01–02 et 03–05 dans la section [mode simulation](#mode-simulation-sans-api).
 
@@ -40,7 +40,7 @@ Avant d'exécuter ces notebooks, assurez-vous d'avoir :
 | 04 | [Claude CLI — Agents et Sous-agents](Vibe-04-Claude-CLI-Agents-Python.ipynb) | Les agents intégrés : `Explore` pour la recherche de code, `Plan` pour la planification, la création de sous-agents personnalisés et la parallélisation de tâches — et ce que le mode `-p` refuse d'approuver, donc quels outils leur donner. | Licence | 30 min | [Cheat sheet](../docs/CHEAT-SHEET.md) |
 | 05 | [Claude CLI — Automatisation avancée](Vibe-05-Claude-CLI-Automatisation-Python.ipynb) | Construire un pipeline d'automatisation : `subprocess` vers la CLI, intégration dans des scripts Bash ou PowerShell, commandes slash (`/commit`, `/review`), hooks `PreToolUse`/`PostToolUse`, et une revue de code automatisée. | Recherche | 30 min | [Documentation officielle](https://docs.claude.com/code) |
 
-Les durées sont indicatives et valent pour une lecture active ; le mode simulation décrit plus bas permet de parcourir les carnets sans clé API.
+Les durées sont indicatives et valent pour une lecture active ; les sorties enregistrées permettent une première lecture sans appel externe.
 
 Pour une lecture sans appel externe, consultez les sorties déjà enregistrées : le réglage de simulation doit être vérifié par carnet avant toute réexécution. Les numéros construisent progressivement une revue ; le carnet 04 permet aussi d'examiner directement un contre-exemple numérique.
 
@@ -113,15 +113,15 @@ jupyter lab
 
 ### Mode Simulation (Sans API)
 
-Si vous n'avez pas de clé API configurée, les notebooks peuvent fonctionner en mode simulation. Definissez la variable dans la première cellule :
+Dans les carnets 01 et 02, vous pouvez demander la simulation dans la cellule de configuration avant de l'exécuter :
 
 ```python
 SIMULATION_MODE = True
 ```
 
-Les appels a Claude seront simules avec des réponses d'exemple.
+Dans ces deux carnets, la cellule transmet la valeur locale à `helpers.claude_cli.SIMULATION_MODE` ; le helper fournit alors des réponses d'exemple pour ses appels simulés. Cela ne démontre pas à lui seul que toutes les cellules évitent les appels externes.
 
-Cette instruction générale doit être précisée : dans les carnets 01 et 02, la cellule de configuration transmet la valeur locale à `helpers.claude_cli.SIMULATION_MODE`. Choisissez `True` avant d'exécuter cette cellule. Dans les cellules de configuration des carnets 03, 04 et 05, les fonctions sont importées sans cette affectation ; dans un noyau neuf, le module démarre avec `SIMULATION_MODE = False`. Une variable locale seule ne suffit donc pas à garantir la simulation pour ces carnets. Pour éviter tout appel externe, limitez-vous aux sorties enregistrées ou aux calculs locaux, ou vérifiez explicitement l'état du module avant chaque essai. Un noyau déjà utilisé peut conserver un état différent.
+Choisissez `True` avant d'exécuter cette cellule. Dans les cellules de configuration des carnets 03, 04 et 05, les fonctions sont importées sans cette affectation ; dans un noyau neuf, le module démarre avec `SIMULATION_MODE = False`. Une variable locale seule ne suffit donc pas à garantir la simulation pour ces carnets. Pour éviter tout appel externe, limitez-vous aux sorties enregistrées ou aux calculs locaux vérifiés. Avant tout autre essai, examinez aussi les appels de la cellule : vérifier l'état du module ne suffit pas pour ceux qui ne passent pas par son helper. Un noyau déjà utilisé peut conserver un état différent.
 
 ## Coûts API
 
