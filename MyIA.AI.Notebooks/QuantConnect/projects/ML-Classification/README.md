@@ -88,7 +88,9 @@ Le [carnet local](quantbook.ipynb) illustre la transmission d’un modèle par l
 
 `compute_features` de [main.py](main.py) reprend les définitions du carnet sur les **260 dernières clôtures** : RSI à moyenne simple sur quatorze écarts, EMA et MACD exponentiels (`adjust=False`), rendements `pct_change`, volatilité `rolling(...).std()` (donc divisée par n − 1). `volatility_20d` porte sur vingt rendements, soit vingt et une clôtures, et non plus sur un maximum de dix-neuf rendements qui la laissait à zéro. Pendant les 260 séances de préchauffage, `OnData` accumule les clôtures sans négocier : la fenêtre est pleine au premier jour négocié.
 
-Le contrôle joint est [`check_feature_parity.py`](check_feature_parity.py). Il applique les formules du carnet à une série de clôtures déterministe et les compare aux quinze valeurs de `main.py` à la même date ; il vérifie aussi qu'un modèle absent ou illisible arrête le chargement. À fenêtre égale, l'écart relatif maximal mesuré vaut 4,1e-16 (précision machine) ; contre un historique de 520 clôtures, l'écart d'amorçage de l'EMA 50 reste sous 2,6e-7 en relatif.
+Le contrôle joint est [`check_feature_parity.py`](check_feature_parity.py). Il applique les formules du carnet à une série de clôtures déterministe et les compare aux quinze valeurs de `main.py` à la même date ; il vérifie aussi qu'un modèle absent ou illisible arrête le chargement.
+
+À fenêtre égale (260 clôtures, même date), l'écart relatif maximal mesuré vaut **4,068e-16**, et il ne porte que sur les deux volatilités — `volatility_10d` (4,068e-16) et `volatility_20d` (1,863e-16). Les treize autres variables (RSI, les trois EMA, les trois MACD, les trois rendements, les trois ratios de prix) tombent à 0,000e+00 : l'écart vient du calcul d'écart-type de pandas (roulement, ddof = 1) face à celui de NumPy, pas d'une divergence de formule. Contre un historique de 520 clôtures, l'écart d'amorçage de l'EMA 50 (et du ratio `price_ema50_ratio`) reste à **2,513e-07** en relatif, pour un seuil de 5e-05.
 
 ## Conventions de nommage — PEP 8 et API LEAN
 

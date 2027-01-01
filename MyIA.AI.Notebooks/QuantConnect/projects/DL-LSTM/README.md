@@ -107,6 +107,8 @@ Le backtest tourne sur le projet Cloud `CoursIA-DL-LSTM-36433` (id 42041292), du
 
 La fenêtre de backtest est courte (142 séances) et aucune comparaison à un achat-conservation de SPY n'est reportée ici. Le [relevé historique](../../../../docs/qc/qc-strategies-status.md) cite un Sharpe de 0,525 et un recul de 32,5 % sur 2 766 jours ; ces chiffres antérieurs ne se rattachent ni à cette fenêtre ni au modèle régénéré.
 
+**Borne temporelle de l'apprentissage.** Les 756 barres du trainer couvrent les séances du **2023-06-05 au 2026-06-09**. La demande est relative — 756 séances sans date de fin, appelée dans `Initialize` alors que le backtest commence le 2026-06-10 — donc elle s'arrête à la veille du premier jour négocié : le checkpoint n'a pas vu la fenêtre testée. La même demande relative figure dans le carnet compagnon `QC-Py-Research-02-LSTM-Python.ipynb`, dont les **sorties committées** affichent `Donnees chargees: 756 jours` puis `Periode: 2023-06-05 a 2026-06-09` (cellule `cell-982cac5d`, `execution_count` 3) : c'est de là que vient la borne. Le journal `Debug` du trainer Cloud (`history rows=… from … to …`) la donnerait directement, mais le MCP `qc-mcp-lite` ne publie que les statistiques d'un backtest et l'interface web demande une authentification ; au pire, une inclusion accidentelle de la clôture du 2026-06-10 masquerait une séance sur les 142 négociées.
+
 ## Fichiers
 
 - `main.py` — stratégie (algorithme LEAN, LSTM PyTorch unidirectionnel chargé depuis l'Object Store, SPY en barres journalières)

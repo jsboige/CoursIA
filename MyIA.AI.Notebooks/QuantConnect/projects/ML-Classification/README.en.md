@@ -29,7 +29,7 @@ This strategy **requires a pre-trained model** stored in QC ObjectStore. It cann
 
 ## Controls and backtest
 
-`python projects/ML-Classification/check_feature_parity.py` compares the fifteen features computed by `main.py` with the notebook formulas at the same date (max relative gap 4.1e-16 on the same window; 2.5e-7 against a 520-close history) and checks that a missing or unreadable model raises.
+`python projects/ML-Classification/check_feature_parity.py` compares the fifteen features computed by `main.py` with the notebook formulas at the same date and checks that a missing or unreadable model raises. On the same window (260 closes), the max relative gap is 4.068e-16 and it falls only on the two volatilities (`volatility_10d` 4.068e-16, `volatility_20d` 1.863e-16) — pandas rolling standard deviation against the NumPy one, not a formula gap; the thirteen other features are exactly 0.000e+00. Against a 520-close history, the EMA 50 warm-up gap is 2.513e-07 (threshold 5e-05).
 
 Cloud backtest `CoursIA-ML-Classification-36433` (project 42041267), 2026-06-10 to 2027-01-01: 142 tradeable dates, 13 orders, Sharpe -0.446, CAGR -4.154%, max drawdown 12.800%, net profit -2.352%.
 
