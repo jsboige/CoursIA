@@ -958,7 +958,7 @@ Le carnet `GenAI/Audio/02-Advanced/02-11-SVS-Singing-Voice-RVC.ipynb` (conversio
 
 ### Env dédié DiffSinger — `diffsinger` (py3.10 + DiffSinger CPU, 2026-12-31, #25355)
 
-La section 8 du carnet `GenAI/Audio/02-Advanced/Audio-02-12-Conversion-Voix-Chantee-Python.ipynb` (synthèse de voix chantée) pilote le code amont `openvpi/DiffSinger` (branche `master`, commit `d32e41d`), qui ne tourne pas dans l'env `rvc` : il importe `scipy.signal.kaiser`, une fonction fenêtre que scipy 1.13 a retirée de l'espace de noms `scipy.signal`. **La cellule crée l'env elle-même** (clone de `rvc`, puis pip, puis pins) : aucune installation manuelle n'est due. La ligne est ici pour la relecture, et pour un siège qui voudrait préparer l'env avant la première exécution.
+La section 8 du carnet `GenAI/Audio/02-Advanced/Audio-02-12-Conversion-Voix-Chantee-Python.ipynb` (synthèse de voix chantée) pilote le code amont `openvpi/DiffSinger` (branche `master`, commit `d32e41d`), qui ne tourne pas dans l'env `rvc` : il importe `scipy.signal.kaiser`, une fonction fenêtre que scipy 1.13 a retirée de l'espace de noms `scipy.signal`. **La cellule crée l'env elle-même** (clone de `rvc`, puis pip, puis pins) : aucune installation manuelle n'est due — le préfixe conda est dérivé de l'interpréteur en cours (`Path(sys.executable).parent.parent.parent.parent` — quatre `parent`, de `<préfixe>/envs/<env>/bin/python` jusqu'au préfixe), Miniconda comme Miniforge. La ligne est ici pour la relecture, et pour un siège qui voudrait préparer l'env avant la première exécution.
 
 | Élément | Valeur |
 |---------|--------|
