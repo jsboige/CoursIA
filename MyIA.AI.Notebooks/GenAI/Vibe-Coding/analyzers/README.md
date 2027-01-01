@@ -97,6 +97,8 @@ analyzers/
     └── AgentSafetyAnalyzerTests.cs       # 26 tests (6 analyseur + 5 AGSEC004 + 1 codefix + 5 pragma + 9 AGSEC005)
 ```
 
+Pour étudier une règle, partez de `Initialize` dans [l'analyseur](AgentSafetyAnalyzer/AgentSafetyAnalyzer.cs), puis recherchez deux [tests](AgentSafetyAnalyzer.Tests/AgentSafetyAnalyzerTests.cs) qui diffèrent par la nature de l'argument. Le projet autonome cible `netstandard2.0` et référence Roslyn 4.12 ; le projet de tests cible `net8.0`. Les versions du carnet et celles du projet ne sont donc pas nécessairement identiques.
+
 ## Build & test (CPU-only, pas d'Aspire requis)
 
 ```bash
