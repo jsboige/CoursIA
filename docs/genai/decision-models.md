@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-24
+> REFERENCE — vivante — dernière révision 2027-01-01
 
 # Modèles de décision — relevé et shortlist (issue #18204, Pli 1)
 
