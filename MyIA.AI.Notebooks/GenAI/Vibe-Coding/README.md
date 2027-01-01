@@ -117,6 +117,7 @@ Proxy/routeur qui rend les assistants (Claude Code, Roo Code) et les bots (Herme
 |----------|-------------|
 | [README](Claudish/README.md) | Vue d'ensemble, écosystème 3 tiers, pipeline |
 | [Proxy en détail](Claudish/docs/Claudish-Proxy.md) | Principe wire, topologie, router, connecter un agent, avancées du fork, troubleshooting |
+| [Cascades de secours](Claudish/docs/Cascades-De-Secours.md) | Cascade ordonnée par rôle quand un forfait est épuisé : ce qui déclenche une bascule, le délai par marche, le maintien de session, les avis — et les épisodes mesurés (état au 2026-12-31) |
 | [Config](Claudish/configs/claudish.env.secrets.example) | Template de configuration (placeholders uniquement) |
 
 ## Mémoire sémantique et grounding — voir la section dédiée
@@ -240,6 +241,9 @@ Le répertoire `docs/` contient :
 | [CARTE-ESPACES.md](docs/CARTE-ESPACES.md) | Carte des espaces de la série (#14526) : inventaire mesuré des workspaces et voisins, classification, arborescence cible et plan de PRs atomiques |
 | [ROSTER-MACHINES.md](docs/ROSTER-MACHINES.md) | Roster daté des identités machine:workspace du cluster (#14527) : quatre groupes (actifs, dormants, joignables par WAKE, redondants) par faisceau de preuves, en attente du choix utilisateur |
 | [exploitation-memoire-du-cluster.md](docs/exploitation-memoire-du-cluster.md) | Mémoire du cluster : pourquoi et comment elle est passée d'un partage de fichiers à une base PostgreSQL — ce que c'est, l'ordre des gestes, les épisodes datés de l'exploitation, ce qui se mesure mieux depuis (#4427) |
+| [exploitation-disques.md](docs/exploitation-disques.md) | Exploitation Maintenance — disques qui se remplissent : bandes d'alerte, porte d'admission, épisodes mesurés (#4427) |
+| [exploitation-memoire.md](docs/exploitation-memoire.md) | Exploitation Maintenance — mémoire qui manque : famine, pression de commit, machine virtuelle pleine (#4427) |
+| [exploitation-redemarrages.md](docs/exploitation-redemarrages.md) | Exploitation Maintenance — redémarrages, veilles et machines muettes : les pannes types et comment on les reconnaît (#4427) |
 | [Claude-Code/docs/](Claude-Code/docs/) | Documentation Claude Code (installation, concepts, aide-mémoire) |
 | [Roo-Code/docs/](Roo-Code/docs/) | Documentation Roo Code (installation, guide) |
 | [activites/](../activites/) | Activités pédagogiques (déménagées hors Vibe-Coding, #18223 — lieu unique `GenAI/activites/`) |

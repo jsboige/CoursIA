@@ -486,12 +486,20 @@ lacs qui restent sont en section 6.
 | `Lean-48-MORPH-Compilateur-De-Proofs-Lean-Python.ipynb` | outil | reste en place | reste dans l'outillage Lean ; sujet : Lean-48 — MORPH : compiler un proof-sketch vers Lean 4, et le relire sans modèle de langage | — | 5 | — |
 | `Lean-49-Compacite-Premier-Ordre-Python.ipynb` | ambig | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/` | la logique mathématique devient vérifiable ; sujet : Lean-49 — La compacité du premier ordre : ce qu'elle voit, et ce qu'elle ne voit pas | `compactness_lean` | 4 | — |
 
+> Etat mesuré au 2026-12-31 (lane myia-po-2024:CoursIA) : les six carnets `Lean-19b` et `Lean-19c` (bornes de Chernoff et de Bernstein, trois kernels chacun) ont quitté la racine — déplacement `git mv` sans renommage, les noms de fichiers sont inchangés, vers `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/` (#36211). La destination de la PR 1 pour ces six lignes, `MyIA.AI.Notebooks/Probas/Fondations/`, est remplacée par la décision du 20/12 (sous-série à nommer : probabilités ou analyse) ; la sous-série nommée est `Analyse`. Aucun lac ne bouge : les six carnets citent `mimo_lean`, dont le tronc est sous `Informatique/InformationTheory/` depuis #32401. La table ci-dessus garde la mesure de la PR 1 ; les six carnets figurent dans la table « Les carnets qui ont quitté la racine depuis la PR 1 », avec leurs liens entrants remesurés.
+
 #### Les carnets qui ont quitté la racine depuis la PR 1
 
 | Carnet | Chemin actuel | PR du déplacement | Liens entrants |
 |---|---|---|---:|
 | `Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb` | #33834 | 16 |
 | `Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python_en.ipynb` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python_en.ipynb` | #33834 | 7 |
+| `Lean-19b-Borne-Chernoff-CSharp.ipynb` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-19b-Borne-Chernoff-CSharp.ipynb` | #36211 | 9 |
+| `Lean-19b-Borne-Chernoff-Python.ipynb` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-19b-Borne-Chernoff-Python.ipynb` | #36211 | 23 |
+| `Lean-19b-Borne-Chernoff-Rust.ipynb` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-19b-Borne-Chernoff-Rust.ipynb` | #36211 | 9 |
+| `Lean-19c-Borne-Bernstein-CSharp.ipynb` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-19c-Borne-Bernstein-CSharp.ipynb` | #36211 | 11 |
+| `Lean-19c-Borne-Bernstein-Python.ipynb` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-19c-Borne-Bernstein-Python.ipynb` | #36211 | 16 |
+| `Lean-19c-Borne-Bernstein-Rust.ipynb` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-19c-Borne-Bernstein-Rust.ipynb` | #36211 | 7 |
 | `Lean-38-Capstone-Geometry-Lean-Python.ipynb` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb` | #30518 | 22 |
 | `Lean-42-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb` | #31289 | 1 |
 | `Lean-42-Independance-Arithmetique-BusyBeaver-Lean-Python_en.ipynb` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python_en.ipynb` | #31289 | 1 |

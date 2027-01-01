@@ -1,0 +1,9 @@
+date: '2026-12-31'
+by: myia-po-2028:CoursIA-2
+python_sha: e2167d7883d4451270b671a82b632f117935ba81
+csharp_sha: f096d46cb93ee11cf4b4b8a4a7d8f79b36686c78
+content_python_sha: 133da9edfcccd6f351a9334f65497c0f73c73cfbc7c6e938bd0f64a64ca0851d
+content_csharp_sha: 4a167a20dca2ed5577eb97219fd920a7a561d96534644d1c67f0b45345912dfa
+reason: 'cas 6 de #35231 : corrections de titres et retrait Papadimitriou dans les
+  trois jumeaux Dynamics-06, markdown seul'
+audit_kind: manual

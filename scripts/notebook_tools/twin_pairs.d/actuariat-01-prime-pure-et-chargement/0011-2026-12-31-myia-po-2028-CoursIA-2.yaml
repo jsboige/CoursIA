@@ -1,0 +1,12 @@
+date: '2026-12-31'
+by: myia-po-2028:CoursIA-2
+python_sha: 98980a5558f701de206ad115999a93f12af7ae7f
+csharp_sha: 7af8b0fc6b41a9178d61f53c702db6e5231a84d3
+content_python_sha: 22f2d3cf5ca9c900d7027d5cefaf1c25cc5cab43f10502e1c14a430e4c0e01fb
+content_csharp_sha: e47297fa06227ada65da95628be03dbe3f5c222a56eba2399df223d083b24694
+rust_sha: f7fbf25091bb3f2e30fe6523e6d4a431fc081797
+content_rust_sha: e7de12d9f1766a7e732a75332bbd7e48b23605ab82df6f6699e313cb6c3f0ab4
+reason: 'B5 (#29627) : cas mesure securite 70->90 % ajoute cote Python et cote Rust
+  (meme exemple analytique deterministe, re-executes) ; cote C# non modifie, synchronisation
+  C# reporte explicitement. Lecture firsthand des deux cotes modifies.'
+audit_kind: manual

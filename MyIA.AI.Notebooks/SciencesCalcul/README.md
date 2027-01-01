@@ -52,7 +52,7 @@ Le parcours mobilise géométrie dans l’espace, graphes, optimisation combinat
 
 Une équation différentielle relie les dynamiques de population aux modèles physiques : les carnets invitent à comparer une solution de référence et une approximation, sans confondre accord numérique et preuve générale. L'information fournit une autre perspective sur les mêmes questions de représentation et de mesure ; les applications quantiques relient notamment algèbre linéaire, physique et théorie de l'information.
 
-Les six parcours vivent désormais sous ce hub, chacun dans son dossier ; seules les séries d'outils restent à leur emplacement. Les preuves Lean restent dans leurs séries et sont reliées depuis les sujets qu'elles éclairent, sans déplacement de leurs bibliothèques.
+Les six parcours vivent sous ce hub, chacun dans son dossier ; seules les séries d'outils restent à leur emplacement. Les preuves Lean restent dans leurs séries et sont reliées depuis les sujets qu'elles éclairent, sans déplacement de leurs bibliothèques.
 
 Le calcul exact a sa série d'outil dans la famille SymbolicAI : [SymPy](../SymbolicAI/SymPy/README.md) apprend à construire, transformer et résoudre des expressions, puis à passer au numérique et à lire une preuve. Les carnets de ce hub s'en servent ; ils n'enseignent pas l'outil.
 
