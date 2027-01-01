@@ -2,10 +2,13 @@
   family: SciencesCalcul/Mathematiques/Grothendieck
   python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-10-SheavesOnSpaces-Python.ipynb
   csharp: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-10-SheavesOnSpaces-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-10-SheavesOnSpaces-Rust.ipynb
   parity_level: semantic
   engines:
       python: {engine: "code du carnet", entry: "bibliotheque standard Python seule, aucun module importe hors standard (13 cellule(s) de code)"}
       csharp: {engine: "code du carnet", entry: ".NET seul : aucun paquet NuGet, aucun appel a Python (13 cellule(s) de code)"}
+      rust: {engine: "code du carnet", entry: "bibliotheque standard seule (noyau evcxr), aucun :dep (13 cellule(s) de code)"}
   implementation_independence: independent-rewrite
   known_differences:
     - "Enregistrement de livraison (myia-po-2025:roo-extensions, harnais nb_coder stages 0-5) : portage C# de GROTH-10-SheavesOnSpaces-Python.ipynb. Execution reelle sur kernel .net-csharp : 13 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957). Parite semantic : portage C# ecrit a la main, sans appel a Python lu dans ses cellules (ni Python.Runtime, ni Py.Import, ni PythonEngine). Moteurs des deux cotes lus dans leurs cellules de code. Aucun verdict de pont porte : jugement de premiere main, laisse a la review."
+    - "2027-01-01 (myia-ai-01:vllm, harnais nb_coder) : côté Rust ajouté, GROTH-10-SheavesOnSpaces-Rust.ipynb, 31 cellules dont 13 de code, toutes exécutées sous evcxr sans erreur. conformité : 23 mesure(s) dans rust_conformance.d/groth-10-sheavesonspaces.yaml. écarts et cellules non mesurées : c2_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#36499, Tolerances, cellule 2) : invariants, pas le commité : les cellules Rust gardent une sortie vide (zéro caractère) ; ces déclarations sont citées dans la note markdown qui précède la cellule ; c4_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#36499, Tolerances, cellule 4) : invariants, pas le commité : les cellules Rust gardent une sortie vide (zéro caractère) ; ces déclarations sont citées dans la note markdown qui précède la cellule ; c24_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#36499, Tolerances, cellule 24) : invariants, pas le commité : les cellules Rust gardent une sortie vide (zéro caractère) ; ces déclarations sont citées dans la note markdown qui précède la cellule"
