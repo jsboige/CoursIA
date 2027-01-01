@@ -1,18 +1,24 @@
 date: '2027-01-01'
 by: myia-po-2024:CoursIA-2
 python_sha: d251f307568c0917c4a03dccc5fda03a94551600
-csharp_sha: 53597d6869c89ea6f6c4756247b56c590bd4de09
+csharp_sha: f6bebae2e673e6216fc82f3a8c686bc14b812774
 content_python_sha: a050b432cb04e23cd2e73041123c23c1c8197f189b1e2b018e07c83bf6405c94
-content_csharp_sha: 408d27568d6e720b5a5d787df4b4d552aa5897657515cf529df11d99dfb5023f
+content_csharp_sha: 1c69d40ba300447c10287a7f8771aaef3b1b6e3334fe52a90ec0a05ecb19702c
 rust_sha: 12f5cc102058479cc6d117fe87d8ebaa97d10d2e
 content_rust_sha: d0f08eea798f6c1a8dd849974691a5d60bc83bb1c0740956a203d0cca8804c75
-reason: 'Lecture manuelle des trois cotes : les cotes Python et Rust portaient deja
-  une section Statut epistemique (une ligne, renvoi a la matrice de dissociations)
-  ; le port C# en etait depourvu et recoit la section en quatre elements, avec ses
-  propres valeurs issues du generateur System.Random du BCL, distinct de PCG64 (repair_gain
-  +0,9500, ecart-type 0,1511 ; time_to_recover strict 437 et large 334 pas ; I_stake(S3)
-  +0,9596 contre +0,6780 cote Python). Ce lot ne modifie que le cote C#. Ecart assume
-  et declare : les valeurs des deux ports ne sont pas comparables (generateurs differents
-  par construction), le registre porte deja cette difference connue ; l''ajout est
-  documentaire et ne change ni la mesure ni le protocole.'
+reason: 'Lecture manuelle des trois cotes a la tete e4e30fb3e64 : les cotes Python
+  et Rust portent deja une section Statut epistemique et ne sont pas modifies par
+  ce lot ; le port C# en etait depourvu, il recoit la section en quatre elements (commit
+  a16f61d351c), corrigee par le present commit apres relecture cellule par cellule
+  du carnet C# (seule la cellule markdown en index 1 a bouge : aucune cellule de code,
+  aucune sortie, aucun execution_count). Les valeurs citees sont celles du port C#,
+  issues du generateur System.Random du BCL, distinct de PCG64 (repair_gain +0,9500,
+  ecart-type 0,1511 ; time_to_recover strict 437 et large 334 pas ; I_stake(S3) +0,9596
+  contre +0,6780 cote Python). La section dit desormais que la valeur de S3 est propre
+  au flux System.Random de cette execution, sans replication qui isole le role de
+  chaque implementation, et que les gates ENJEU-1 et ENJEU-2 restent PASS dans le
+  jumeau Python, resultat de ce port distinct. Ecart assume et declare : les valeurs
+  des deux ports ne sont pas comparables (generateurs differents par construction),
+  le registre porte deja cette difference connue ; cet ajout est documentaire et ne
+  change ni la mesure ni le protocole.'
 audit_kind: manual
