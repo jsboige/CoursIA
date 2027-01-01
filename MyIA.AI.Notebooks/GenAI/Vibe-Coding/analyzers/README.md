@@ -79,7 +79,7 @@ Process.Start("/usr/bin/safe-tool", "--safe-flag", userInput);  // reviewed: whi
 #pragma warning restore AGSEC001
 ```
 
-Le contrôle local `IsSuppressedByPragma` examine les directives dans les *leading trivia* du nœud suspect ; il est appelé pour `AGSEC001` à `AGSEC004`, pas pour `AGSEC005`. Il distingue notamment les identifiants de règle et les directives sans identifiant. Ce parcours local ne démontre pas à lui seul la portée complète d'une séquence `disable … restore …` dans un bloc : comparez les diagnostics effectivement émis par le compilateur avant, pendant et après cette portée.
+Le contrôle local `IsSuppressedByPragma` examine les directives dans les *leading trivia* du nœud suspect ; il est appelé pour `AGSEC001` à `AGSEC004`, pas pour `AGSEC005`. Il distingue notamment les identifiants de règle et les directives sans identifiant. La portée d'une séquence `disable … restore …` dans un bloc n'a pas été essayée dans cette lecture : comparez les diagnostics effectivement émis par le compilateur avant, pendant et après cette portée.
 
 L'exemple ci-dessus ne permet pas, à lui seul, de démontrer la suppression : son premier argument est une chaîne constante, donc `AGSEC001` ne le signalerait déjà pas sans directive. Pour éprouver le pragma, comparez un appel dont le premier argument n'est pas constant, avec et sans suppression ; gardez les mêmes arguments et contrôles dans les deux cas.
 
