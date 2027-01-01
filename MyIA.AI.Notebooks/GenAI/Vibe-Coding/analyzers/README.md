@@ -51,7 +51,7 @@ matché pour orienter le développeur vers le bon provider.
 
 ### Ce que les diagnostics établissent
 
-Comparez deux appels à `Process.Start` : une recherche textuelle peut compter les deux, tandis que `SemanticModel.GetConstantValue` permet d'examiner si le premier argument est connu à la compilation. Une constante C# nommée peut également avoir une valeur connue, même si son nom ressemble à celui d'une variable ordinaire.
+Comparez deux appels à `Process.Start` : une recherche textuelle peut compter les deux. L'arbre syntaxique décrit la forme de chaque appel ; le modèle sémantique permet de poser une autre question pendant la compilation, avant toute exécution : `SemanticModel.GetConstantValue` détermine si le premier argument a une valeur connue. Une constante C# nommée peut également avoir une valeur connue, même si son nom ressemble à celui d'une variable ordinaire.
 
 Dans la sortie enregistrée du carnet, les lignes 7, 8 et 9 de l'extrait portent respectivement `AGSEC001`, `AGSEC002` et `AGSEC003`. Relisez-les en demandant d'où vient la commande, si la valeur SQL voyage séparément du texte et quels fichiers l'application a le droit de lire. Il s'agit de la trace enregistrée, pas d'une nouvelle exécution.
 
