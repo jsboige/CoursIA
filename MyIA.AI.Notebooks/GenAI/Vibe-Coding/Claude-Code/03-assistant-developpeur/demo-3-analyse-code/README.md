@@ -54,7 +54,7 @@ Analyse la complexité de @src/ :
 |------------|------------|
 | 1-10 | Simple, facile à tester |
 | 11-20 | Modérée, attention requise |
-| 21-50 | Élevée, refactoring conseillé |
+| 21-50 | Élevée, passage à examiner |
 | > 50 | Très élevée, passage à examiner |
 
 Ces plages sont des repères indicatifs, non des preuves qu'une modification est urgente : confrontez-les aux conséquences et aux tests.
