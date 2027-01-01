@@ -1,7 +1,7 @@
 - name: "ICT-35b-HumorCausalPairs-SAE C#"
   family: IIT/ICT-Series
-  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35b-HumorCausalPairs-SAE-Python.ipynb
-  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35b-HumorCausalPairs-SAE-CSharp.ipynb
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18b-HumorCausalPairs-SAE-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18b-HumorCausalPairs-SAE-CSharp.ipynb
   parity_level: native-both
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: >-
@@ -19,7 +19,7 @@
     SOTA-OK : la source et le jumeau sont deux des ways d'acceder au MEME
     moteur, comparees valeur par valeur, et la sortie commitee est la vraie
     sortie de cet organe. L'accretion 'from scratch' (BCL .NET seule,
-    ICT-35f-HumorCausalPairs-SAE-From-Scratch-CSharp.ipynb) est livree a cote et
+    ICT-18f-HumorCausalPairs-SAE-From-Scratch-CSharp.ipynb) est livree a cote et
     n'est pas un jumeau.
   engines:
     python: {engine: "ict package on numpy", entry: "ict.humor_pairs.load_corpus_dur, build_pairs, build_prompts_json, measure_humor_differential"}
@@ -63,7 +63,7 @@
       consignes, les indices et les references de section de la source sont
       conserves.
     - >-
-      Accretion 'from scratch' livree a cote : ICT-35f-HumorCausalPairs-SAE-From-Scratch-CSharp.ipynb
+      Accretion 'from scratch' livree a cote : ICT-18f-HumorCausalPairs-SAE-From-Scratch-CSharp.ipynb
       (BCL .NET seule, aucun paquet NuGet ni reseau) reecrit les mesures en C#
       autonome. Ce n'est pas un jumeau : aucune entree de registre, et le carnet
       Python ne le presente pas comme sa 'Version C#'.

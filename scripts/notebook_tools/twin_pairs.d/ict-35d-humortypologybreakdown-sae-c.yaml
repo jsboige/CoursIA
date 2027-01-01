@@ -1,7 +1,7 @@
 - name: "ICT-35d-HumorTypologyBreakdown-SAE C#"
   family: IIT/ICT-Series
-  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35d-HumorTypologyBreakdown-SAE-Python.ipynb
-  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35d-HumorTypologyBreakdown-SAE-CSharp.ipynb
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18d-HumorTypologyBreakdown-SAE-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18d-HumorTypologyBreakdown-SAE-CSharp.ipynb
   parity_level: semantic
   engines:
     python: {engine: "paquet ict maison", entry: "ict.humor_pairs (measure_humor_differential, summarize_global_max_null) et ict.humor_typology (split_by_type, per_pair_deltas, bootstrap_mean_ic, feature_z, final_verdict) + NumPy"}

@@ -173,7 +173,7 @@ dans le dossier du 28/11).
 | `GenAI/Video/02-Advanced/Video-02-2-Generation-Video-Legere-Python.ipynb` | 3.12.13 | GPU | `torch` cuda |
 | `GenAI/Video/03-Orchestration/Video-03-2-Video-Workflow-Orchestration-Python.ipynb` | 3.12.13 | API externe | orchestration + LLM |
 | `GenAI/Video/04-Applications/Video-04-5-Video-Cloud-API-Python.ipynb` | 3.11.9 | sans barrière (lecture) | API vidéo cloud |
-| `IIT/ICT-Series/ICT-35e-HumorCompression-Python.ipynb` | 3.8.0 | hors canon par construction | `requires-python >=3.9,<3.10` : le canon ne peut pas l'héberger — voir § 5 et § 9.1 |
+| `IIT/ICT-Series/ICT-18e-HumorCompression-Python.ipynb` | 3.8.0 | hors canon par construction | `requires-python >=3.9,<3.10` : le canon ne peut pas l'héberger — voir § 5 et § 9.1 |
 | `IIT/IIT-10-ModeleBoucle-PhiSubstratVsDeroule-Python.ipynb` | 3.9.23 | hors canon par construction | `pyphi` — voir § 5 |
 | `RL/PostTraining/RLPT-00e-DPO-TRL-Python.ipynb` | 3.14.3 | hors canon par construction | au-dessus du canon |
 | `SciencesCalcul/Informatique/Compression/Compression-06c-…-Python.ipynb` | — | version non déclarée | exécuté par papermill le 2026-12-06, version non enregistrée |
@@ -432,7 +432,7 @@ La lecture des pins n'est pas réimplémentée : le détecteur natif
 
 ### 9.1 Ce que la partition corrige
 
-`ICT-35e-HumorCompression-Python.ipynb` était classé « sans barrière » en § 4 : la
+`ICT-18e-HumorCompression-Python.ipynb` était classé « sans barrière » en § 4 : la
 lecture du code n'y voyait aucune barrière. La série `ICT-Series` épingle
 `requires-python >=3.9,<3.10` — le carnet est **bloqué par contrat**, comme `IIT-10`.
 Sa ré-exécution sous 3.13 a été **tentée puis abandonnée** : l'organe de drift écrit que
