@@ -117,6 +117,7 @@ Proxy/routeur qui rend les assistants (Claude Code, Roo Code) et les bots (Herme
 |----------|-------------|
 | [README](Claudish/README.md) | Vue d'ensemble, écosystème 3 tiers, pipeline |
 | [Proxy en détail](Claudish/docs/Claudish-Proxy.md) | Principe wire, topologie, router, connecter un agent, avancées du fork, troubleshooting |
+| [Cascades de secours](Claudish/docs/Cascades-De-Secours.md) | Cascade ordonnée par rôle quand un forfait est épuisé : ce qui déclenche une bascule, le délai par marche, le maintien de session, les avis — et les épisodes mesurés (état au 2026-12-31) |
 | [Config](Claudish/configs/claudish.env.secrets.example) | Template de configuration (placeholders uniquement) |
 
 ## Mémoire sémantique et grounding — voir la section dédiée
