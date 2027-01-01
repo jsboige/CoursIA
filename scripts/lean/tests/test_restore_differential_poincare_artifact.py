@@ -345,3 +345,24 @@ def test_staging_tree_is_removed_even_when_git_marked_it_read_only(tmp_path):
     organ._force_remove_tree(staging)
 
     assert not staging.exists()
+
+
+def test_git_carries_the_safe_directory_exception_on_its_own_command(monkeypatch, tmp_path):
+    """Sur un volume qui n'enregistre pas les droits, Git refuse tout.
+
+    L'exception est portee par la commande (`-c safe.directory=...`) et
+    n'ecrit rien dans la configuration globale de la machine.
+    """
+    captured: dict[str, list[str]] = {}
+
+    def fake_run(command, **_kwargs):
+        captured["command"] = list(command)
+        return SimpleNamespace(stdout="7a48598d35109aa99d1cc678e2724c213cdf4ff3", stderr="")
+
+    monkeypatch.setattr(organ.subprocess, "run", fake_run)
+    organ._git(["rev-parse", "HEAD"], cwd=tmp_path)
+
+    command = captured["command"]
+    assert command[0] == "git"
+    assert f"safe.directory={tmp_path.resolve()}" in command
+    assert command[-2:] == ["rev-parse", "HEAD"]

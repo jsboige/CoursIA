@@ -267,9 +267,18 @@ def _verify_extracted(root: Path, files: list[dict[str, Any]]) -> None:
 
 
 def _git(args: list[str], cwd: Path | None = None, timeout: int = 1800) -> str:
+    command = ["git"]
+    if cwd is not None:
+        # Sur un volume qui n'enregistre pas les droits (exFAT, SMB), Git
+        # refuse toute commande dans le depot par la protection « dubious
+        # ownership ». L'exception est portee par la commande elle-meme
+        # (`-c safe.directory=...`), sans ecriture dans la configuration
+        # globale de la machine.
+        command += ["-c", f"safe.directory={Path(cwd).resolve()}"]
+    command += args
     try:
         result = subprocess.run(
-            ["git", *args], cwd=str(cwd) if cwd else None, check=True,
+            command, cwd=str(cwd) if cwd else None, check=True,
             capture_output=True, text=True, encoding="utf-8", errors="replace",
             timeout=timeout,
         )
