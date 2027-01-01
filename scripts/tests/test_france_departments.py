@@ -17,6 +17,7 @@ independantes (contours 1000 m et couche region ADMIN-EXPRESS) decrivent
 alors la meme carte.
 """
 
+import json
 import sys
 from pathlib import Path
 
@@ -140,3 +141,79 @@ def test_quotient_par_region_egal_a_l_instance_des_13_regions():
 
 def test_frontieres_de_la_corse_nulles():
     assert fd.quotient_par_region()["94"] == []
+
+
+# --- Contours et positions ---------------------------------------------------
+
+def test_contours_couvrent_les_quatre_vingt_seize_departements():
+    contours = fd.contours()
+    assert len(contours) == 96
+    assert set(contours) == set(fd.adjacence())
+
+
+def test_chaque_contour_est_un_anneau_ferme():
+    for nom, anneaux in fd.contours().items():
+        assert anneaux, nom
+        for anneau in anneaux:
+            assert len(anneau) >= 4, nom
+            assert anneau[0] == anneau[-1], nom
+
+
+def test_positions_couvrent_les_quatre_vingt_seize_departements():
+    positions = fd.positions()
+    assert len(positions) == 96
+    assert set(positions) == set(fd.adjacence())
+
+
+def test_chaque_centre_tombe_dans_son_contour():
+    contours = fd.contours()
+    for nom, (x, y) in fd.positions().items():
+        xs = [px for anneau in contours[nom] for px, _ in anneau]
+        ys = [py for anneau in contours[nom] for _, py in anneau]
+        assert min(xs) <= x <= max(xs), nom
+        assert min(ys) <= y <= max(ys), nom
+
+
+def test_la_carte_est_orientee_nord_en_haut():
+    """L'orientation mesuree sur les centres : nord en haut, est a droite."""
+    positions = fd.positions()
+    assert max(positions, key=lambda nom: positions[nom][1]) == "Pas-de-Calais"
+    assert min(positions, key=lambda nom: positions[nom][1]) == "Corse-du-Sud"
+    assert min(positions, key=lambda nom: positions[nom][0]) == "Finistère"
+    assert max(positions, key=lambda nom: positions[nom][0]) == "Haute-Corse"
+
+
+def test_le_plus_grand_polygone_gagne(tmp_path):
+    """Le centre retenu est celui du plus grand anneau, pas celui d'un ilot."""
+    chemin = tmp_path / "departements.geojson"
+    chemin.write_text(
+        json.dumps(
+            {
+                "type": "FeatureCollection",
+                "features": [
+                    {
+                        "type": "Feature",
+                        "properties": {"code": "01", "nom": "Ain", "region": "84"},
+                        "geometry": {
+                            "type": "MultiPolygon",
+                            "coordinates": [
+                                [[[1.0, 1.0], [1.2, 1.0], [1.2, 1.2], [1.0, 1.2], [1.0, 1.0]]],
+                                [
+                                    [
+                                        [10.0, 20.0],
+                                        [12.0, 20.0],
+                                        [12.0, 22.0],
+                                        [10.0, 22.0],
+                                        [10.0, 20.0],
+                                    ]
+                                ],
+                            ],
+                        },
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    assert len(fd.contours(chemin)["Ain"]) == 2
+    assert fd.positions(chemin)["Ain"] == pytest.approx((11.0, 21.0))

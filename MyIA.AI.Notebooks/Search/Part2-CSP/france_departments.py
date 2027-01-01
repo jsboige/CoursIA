@@ -18,6 +18,8 @@ Fonctions :
     :func:`departements`  les 96 départements métropolitains (Corse comprise)
     :func:`adjacence`     le graphe de voisinage, sous forme de dictionnaire
     :func:`graphe`        le même graphe, en objet NetworkX
+    :func:`contours`      les anneaux extérieurs de chaque département
+    :func:`positions`     le centre de chaque département, pour placer une étiquette
 """
 
 from __future__ import annotations
@@ -33,8 +35,10 @@ __all__ = [
     "EMPLACEMENT_SHA256",
     "NOMS_REGION_INSEE",
     "adjacence",
+    "contours",
     "departements",
     "graphe",
+    "positions",
     "quotient_par_region",
     "racine_depot",
     "regions",
@@ -207,3 +211,70 @@ def quotient_par_region(chemin: Optional[Path] = None) -> Dict[str, List[str]]:
                 voisins[code_gauche].add(code_droite)
                 voisins[code_droite].add(code_gauche)
     return {code: sorted(voisins[code]) for code in sorted(voisins)}
+
+
+def _anneaux_exterieurs(geometrie: Dict[str, Any]) -> List[List[Any]]:
+    """Anneaux exterieurs d'une geometrie : le premier anneau de chaque polygone."""
+    return [polygone[0] for polygone in _polygones(geometrie) if polygone]
+
+
+def contours(
+    chemin: Optional[Path] = None
+) -> Dict[str, List[List[Tuple[float, float]]]]:
+    """Contours des departements metropolitains, en (longitude, latitude).
+
+    Chaque departement a pour valeur la liste de ses anneaux exterieurs, chacun
+    comme la suite de ses sommets dans l'ordre du fichier. Les trous ne sont pas
+    retenus : le contour sert a dessiner la forme, pas a mesurer une frontiere.
+    """
+    source = chemin or chemin_geojson()
+    brut = json.loads(Path(source).read_text(encoding="utf-8"))
+    formes: Dict[str, List[List[Tuple[float, float]]]] = {}
+    for entree in brut["features"]:
+        proprietes = entree["properties"]
+        if not _CODE_METROPOLITAIN.match(str(proprietes["code"])):
+            continue
+        formes[proprietes["nom"]] = [
+            [(float(point[0]), float(point[1])) for point in anneau]
+            for anneau in _anneaux_exterieurs(entree["geometry"])
+        ]
+    return dict(sorted(formes.items()))
+
+
+def _aire_signee(anneau: List[Tuple[float, float]]) -> float:
+    """Aire algebrique d'un anneau ferme (formule du polygone)."""
+    return (
+        sum(
+            anneau[i][0] * anneau[i + 1][1] - anneau[i + 1][0] * anneau[i][1]
+            for i in range(len(anneau) - 1)
+        )
+        / 2.0
+    )
+
+
+def positions(chemin: Optional[Path] = None) -> Dict[str, Tuple[float, float]]:
+    """Centre de chaque departement, en (longitude, latitude).
+
+    C'est le centre de gravite du plus grand anneau de son contour, par la
+    formule du polygone : il tombe a l'interieur d'une forme convexe, pres du
+    milieu d'une forme etroite. Il place une etiquette sur une carte ; il ne
+    dit rien de la capitale du departement. Un anneau d'aire nulle retombe sur
+    la moyenne de ses sommets.
+    """
+    centres: Dict[str, Tuple[float, float]] = {}
+    for nom, anneaux in contours(chemin).items():
+        principal = max(anneaux, key=lambda anneau: abs(_aire_signee(anneau)))
+        aire = _aire_signee(principal)
+        if aire == 0.0:
+            centres[nom] = (
+                sum(point[0] for point in principal) / len(principal),
+                sum(point[1] for point in principal) / len(principal),
+            )
+            continue
+        somme_x = somme_y = 0.0
+        for (x_i, y_i), (x_j, y_j) in zip(principal, principal[1:]):
+            croise = x_i * y_j - x_j * y_i
+            somme_x += (x_i + x_j) * croise
+            somme_y += (y_i + y_j) * croise
+        centres[nom] = (somme_x / (6.0 * aire), somme_y / (6.0 * aire))
+    return centres
