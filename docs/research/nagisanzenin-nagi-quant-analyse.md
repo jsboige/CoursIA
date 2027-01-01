@@ -12,7 +12,7 @@
 
 Les 24 piliers Lean du dépôt compilent ici un par un, sous Lean 4.37.1 épinglé — le commit de Lean des receipts amont, sur une autre plateforme. Les 318 commandes `#print axioms` rendent chacune une déclaration : 107 ne dépendent d'aucun axiome, 211 ne dépendent que des trois axiomes standard du noyau (`propext`, `Quot.sound`, `Classical.choice`). Aucune erreur de compilation, aucun `sorry`, aucun axiome déclaré. Déclaration par déclaration, le rejeu reproduit les 24 receipts amont sans écart.
 
-Les chiffres mis en avant par le dépôt — 24 modules, 318 audits, 3 333 déclarations, zéro `Classical.choice` dans les piliers XVIII à XXIV — sont reproduits. Les deux réserves ouvertes dans l'issue tiennent encore à ce HEAD : le script de vérification amont n'épingle pas sa version de Lean et n'écrit pas le code de sortie qu'il prétend mesurer, et son résumé JSON décrit une série ancienne de 18 piliers, sur une autre machine.
+Les chiffres mis en avant par le dépôt — 24 piliers, 318 audits, 3 333 déclarations, zéro `Classical.choice` dans les piliers XVIII à XXIV — sont reproduits. Les deux réserves ouvertes dans l'issue tiennent encore à ce HEAD : le script de vérification amont n'épingle pas sa version de Lean et n'écrit pas le code de sortie qu'il prétend mesurer, et son résumé JSON décrit une série ancienne de 18 piliers, sur une autre machine.
 
 Ce que ces preuves établissent : des identités et des inégalités exactes sur des objets que chaque pilier définit lui-même. Ce qu'elles n'établissent pas : que ces objets modélisent fidèlement l'algorithme de quantification implanté, ni les résultats empiriques annoncés.
 
@@ -20,8 +20,8 @@ Ce que ces preuves établissent : des identités et des inégalités exactes sur
 
 | Affirmation | Source dans le dépôt |
 |---|---|
-| « [318 axiom checks](formal/receipts/) » | `README.md:26` |
-| « With Lean 4.37.1 installed, recompile the 24 modules and refresh the logs for 318 axiom checks. » | `README.md:175` |
+| « [318 axiom checks](https://github.com/nagisanzenin/nagi-quant/tree/702c1c15c2b60c1e2d377e93810d152e8c5e498e/formal/receipts) » | `README.md:26` |
+| « With Lean 4.37.1 installed, recompile … and refresh the logs for 318 axiom checks. » | `README.md:175` |
 | « Total (24/24 Pillars) — Pure Lean 4.37.1 core — 318 — `0 sorry`, `0` custom axioms (`0 Classical.choice` in Pillars XVIII–XXIV; `3,333` declarations) » | `formal/README.md:37` |
 | « 24 self-contained Lean 4.37.1 files — 318 — … (`3,333` declarations) » | `theory/00_UNIFIED_THEORY.md:366` |
 
@@ -113,7 +113,7 @@ Lectures de la table :
 | `Classical.choice` dans les piliers XVIII à XXIV | 0 | 0 (piliers 18 à 24) | reproduit |
 | Receipts | un par pilier | 24 receipts, 24 comparés, 0 écart sur les noms et les ensembles d'axiomes | reproduit |
 
-Deux nuances. D'une part les 318 déclarations auditées sont les seules que le dépôt soumette à `#print axioms` : les 2 388 énoncés de théorème ou de lemme ne le sont pas tous. L'absence de `sorry` sur l'ensemble des déclarations ne vient donc pas de `#print axioms`, mais de l'avertissement que Lean émet pour toute déclaration qui l'utilise — et qu'aucune compilation ici n'a produit. D'autre part l'absence d'axiome déclaré vaut pour le code lu : 0 ligne `axiom` hors commentaires.
+Deux nuances. D'une part les 318 déclarations auditées sont les seules que le dépôt soumette à `#print axioms` : les 2 388 énoncés de théorème ou de lemme ne le sont pas tous. L'absence de `sorry` sur l'ensemble des déclarations ne vient donc pas de `#print axioms`, mais de l'avertissement que Lean émet pour toute déclaration qui l'utilise — et qu'aucune compilation ici n'a produit. D'autre part l'absence d'axiome déclaré vaut pour le code lu : aucune ligne `axiom` hors commentaires.
 
 ## 6. Les deux réserves de l'issue, relues à ce HEAD (vérifié)
 
