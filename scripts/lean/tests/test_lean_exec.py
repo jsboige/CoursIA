@@ -2562,12 +2562,18 @@ def test_find_orphans_ignore_une_racine_recyclee(tmp_path):
         f"open(r'{pidfile}','w').write(str(p.pid));"
         "time.sleep(120)"
     )
+    # L'ecriture enfant ci-dessus n'est pas forcee : le fichier peut exister
+    # vide au moment ou le test le lit (ValueError int('')). On attend donc
+    # un contenu non vide, pas seulement l'existence du fichier.
     parent = _sleeper_isole([PY, "-c", commande])
     try:
         deadline = time.time() + 15
-        while time.time() < deadline and not pidfile.exists():
+        while time.time() < deadline and not (
+            pidfile.exists() and pidfile.read_text().strip()
+        ):
             time.sleep(0.2)
-        assert pidfile.exists(), "le parent n'a pas ecrit le pid de l'enfant"
+        assert pidfile.exists() and pidfile.read_text().strip(), (
+            "le parent n'a pas ecrit le pid de l'enfant")
         enfant = int(pidfile.read_text().strip())
         naissance = pids.birth(parent.pid)
         assert naissance is not None
@@ -2576,7 +2582,7 @@ def test_find_orphans_ignore_une_racine_recyclee(tmp_path):
         assert le.find_orphans(parent.pid, None, naissance - 3600.0) == [], (
             "une racine recyclee ne doit attribuer aucun descendant")
     finally:
-        if pidfile.exists():
+        if pidfile.exists() and pidfile.read_text().strip():
             le.kill_pids([int(pidfile.read_text().strip())])
         le.kill_pids([parent.pid])
         parent.wait(timeout=30)
