@@ -67,8 +67,8 @@ TOKEN_RE = re.compile(r"\w[\w.\-]*")
 
 # Caracteres consideres comme appartenant a un token : une frontiere est un
 # caractere hors de cet ensemble (ou le debut/la fin du body). Le point est
-# EXCLU : il termine une phrase (`Percolation-02-Lean.`) et precede
-# l'extension (`Percolation-02-Lean.ipynb`) -- dans les deux cas la citation
+# EXCLU : il termine une phrase (`Percolation-02-Noyau-Fini-Lean.`) et precede
+# l'extension (`Percolation-02-Noyau-Fini-Lean.ipynb`) -- dans les deux cas la citation
 # est valide, le stem s'arretant avant le point.
 WORD_CHARS = r"A-Za-z0-9_\-"
 

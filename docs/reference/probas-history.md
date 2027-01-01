@@ -52,9 +52,9 @@ L'objectif du portage (intent original, 2024) : **rendre la série accessible au
 | 11 | Topic Models (LDA) | Latent Dirichlet Allocation | **NumPyro** | **Absorbé** (`PyMC-10-Topic-Models-Python.ipynb`) |
 | 12 | Modèles Hiérarchiques | Partial pooling | PyMC | **Absorbé** (`PyMC-11-Modeles-Hierarchiques-Python.ipynb`) |
 | 13 | Crowdsourcing | Worker reliability, Dawid-Skene | PyMC | **Absorbé** (`PyMC-12-Crowdsourcing-Python.ipynb`) |
-| 14 | Sequences (HMM) | Hidden Markov Models | **NumPyro ou hmmlearn** | **Absorbé** (`PyMC-13-Sequences.ipynb`) |
-| 15 | Recommenders | Collaborative filtering | PyMC | **Absorbé** (`PyMC-14-Recommenders.ipynb`) |
-| 16 | Sparse Gaussian Process | Kernel sparse, inducing points | PyMC | **Absorbé** (`PyMC-15-Sparse-Gaussian-Process.ipynb`) |
+| 14 | Sequences (HMM) | Hidden Markov Models | **NumPyro ou hmmlearn** | **Absorbé** (`PyMC-13-Sequences-Python.ipynb`) |
+| 15 | Recommenders | Collaborative filtering | PyMC | **Absorbé** (`PyMC-14-Recommenders-Python.ipynb`) |
+| 16 | Sparse Gaussian Process | Kernel sparse, inducing points | PyMC | **Absorbé** (`PyMC-15-Sparse-Gaussian-Process-Python.ipynb`) |
 | 17 | Kalman Filter | Filtre de Kalman, état-espace | PyMC | **Absorbé** (`PyMC-16-Kalman-Filter-Python.ipynb`) |
 | 18 | Change Point Detection | Détection de ruptures | PyMC | **Absorbé** (`PyMC-17-Change-Point-Python.ipynb`) |
 | 19 | Survival Analysis | Modèles de survie, censures | PyMC (lifelines) | **Absorbé** (`PyMC-18-Survival-Analysis-Python.ipynb`) |

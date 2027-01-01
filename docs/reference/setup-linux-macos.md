@@ -242,7 +242,7 @@ L'enregistrement refuse un interpréteur placé dans un dossier temporaire et sa
 cd MyIA.AI.Notebooks/Probas/Applications/Percolation/percolation_lean
 lake exe cache get && lake build      # une fois : télécharge Mathlib (environ 7 Go)
 cd -
-python scripts/notebook_tools/notebook_tools.py execute MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-02-Lean.ipynb --kernel lean4-wsl --cwd MyIA.AI.Notebooks/Probas/Applications/Percolation/percolation_lean
+python scripts/notebook_tools/notebook_tools.py execute MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-02-Noyau-Fini-Lean.ipynb --kernel lean4-wsl --cwd MyIA.AI.Notebooks/Probas/Applications/Percolation/percolation_lean
 ```
 
 Mesuré sous Ubuntu 24.04 sur Percolation-02 et sur Lean-08b (projet `grothendieck_lean`) : mêmes sorties que celles publiées.
