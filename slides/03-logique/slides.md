@@ -1036,30 +1036,6 @@ layout: default
 
 ---
 layout: default
----
-
-# Axiomes et ingenierie des données
-
-## Axiomes de base
-
-- Enonces consideres comme vrais sans demonstration
-- Fondements de la base de connaissances
-
-## Ingenierie des données
-
-- Processus de formalisation des connaissances
-- Identifier les objets, relations et proprietes pertinentes
-- Formuler les axiomes corrects
-
-## Exemple: Monde du Wumpus
-
-- "Toutes les cases adjacentes au Wumpus sentent mauvais"
-  - ∀x (Wumpus(x) => ∀y (Adjacent(y,x) => Odeur(y)))
-- "Il n'y a pas de Wumpus dans la case de depart"
-  - NON Wumpus([1,1])
-
----
-layout: default
 class: fig
 ---
 
@@ -1243,6 +1219,30 @@ layout: default
 - Que si necessaire
 - Accepter ses propres erreurs
 - Eviter si possible de mentionner la notion d'argument fallacieux
+
+---
+layout: default
+---
+
+# Axiomes et ingenierie des données
+
+## Axiomes de base
+
+- Enonces consideres comme vrais sans demonstration
+- Fondements de la base de connaissances
+
+## Ingenierie des données
+
+- Processus de formalisation des connaissances
+- Identifier les objets, relations et proprietes pertinentes
+- Formuler les axiomes corrects
+
+## Exemple: Monde du Wumpus
+
+- "Toutes les cases adjacentes au Wumpus sentent mauvais"
+  - ∀x (Wumpus(x) => ∀y (Adjacent(y,x) => Odeur(y)))
+- "Il n'y a pas de Wumpus dans la case de depart"
+  - NON Wumpus([1,1])
 
 ---
 layout: default
