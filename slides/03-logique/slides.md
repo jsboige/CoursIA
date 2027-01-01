@@ -840,6 +840,8 @@ layout: default
 - Modèle transitionnel, axiomes
 - Hybride / SatPlan
 
+
+<p class="nb-foot"><strong>Questions ?</strong> Pause de fin de section : on revient sur ce qui vient d'etre vu avant de passer a la suite.</p>
 ---
 class: nb-map nb-k96
 ---
@@ -1829,6 +1831,8 @@ layout: default
 - Unification, Modus ponens elargi, chainage avant et arriere
 - Resolution, ameliorations
 
+
+<p class="nb-foot"><strong>Questions ?</strong> Pause de fin de section : on revient sur ce qui vient d'etre vu avant de passer a la suite.</p>
 ---
 layout: default
 ---
@@ -1847,6 +1851,8 @@ layout: default
 - Modèle
 - Fondes sur un but
 
+
+<p class="nb-foot"><strong>Questions ?</strong> Pause de fin de section : on revient sur ce qui vient d'etre vu avant de passer a la suite.</p>
 ---
 layout: default
 ---
@@ -2857,6 +2863,8 @@ JDK 17 + 35 JARs telecharges automatiquement par le notebook de setup. Aucune in
 
 # Tweety — cartographie des notebooks
 
+La série Tweety : du setup JVM aux logiques formelles, révision de croyances et argumentation. On suit l'ordre des lignes ; sans notebook, la cartographie situe le parcours.
+
 | # | Notebook | Thème | Duree |
 |---|----------|-------|-------|
 | 1 | [Setup](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-01-Setup-Python.ipynb) | JVM, JARs, outils externes | 20 min |
@@ -2997,6 +3005,8 @@ layout: section
 
 # II. Lean 4 (40 min)
 
+
+**Quarante minutes de pratique Lean 4** : on installe l'environnement, on lit les fondations (types dépendants, preuves), puis on relie Mathlib et les notebooks IA. La cartographie suit ; chaque ligne donne le thème et la durée.
 ---
 
 # Qu'est-ce que Lean 4 ?
@@ -3018,6 +3028,8 @@ Reference : de Moura & Ullrich, *"The Lean 4 Theorem Prover and Programming Lang
 ---
 
 # Lean — cartographie des notebooks
+
+La série Lean : installation, types dépendants et preuves, puis Mathlib et les notebooks IA vérifiés. On suit l'ordre des lignes ; sans notebook, la cartographie situe le parcours.
 
 | # | Notebook | Thème | Duree |
 |---|----------|-------|-------|
