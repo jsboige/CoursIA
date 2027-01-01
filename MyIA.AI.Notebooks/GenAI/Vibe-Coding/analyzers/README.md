@@ -11,6 +11,10 @@
 > Sub-grain #10500d — registry de suppressions `#pragma warning disable AGSECxxx`.
 > Sub-grain #10500e — extension `AGSEC005` (credentials hardcodées).
 
+## Comment lire ce guide
+
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Pour découvrir Roslyn, partez des diagnostics du carnet ; pour examiner une règle, retrouvez son test ; pour l'intégrer, essayez-la dans un projet consommateur témoin.
+
 ## Pourquoi ce dossier
 
 Le notebook [`Vibe-01-Roslyn-Code-Guardrails-CSharp`](Vibe-01-Roslyn-Code-Guardrails-CSharp.ipynb),
