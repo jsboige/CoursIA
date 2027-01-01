@@ -23,7 +23,15 @@ This strategy **requires a pre-trained model** stored in QC ObjectStore. It cann
 - Predicts market direction (up/down) at T+1 using a RandomForest classifier
 - Goes long when predicted probability > 0.55
 - Liquidates when predicted probability < 0.45
-- Trades SPY daily
+- Trades SPY daily from 2026-06-10 to 2027-01-01 (after both training histories), with 260 warm-up closes
+- Computes the fifteen features with the notebook formulas (simple-average RSI, ewm with adjust=False, pct_change returns, rolling std with ddof=1) on the last 260 closes
+- Stops with an explicit error when `classification_model` is missing or unreadable
+
+## Controls and backtest
+
+`python projects/ML-Classification/check_feature_parity.py` compares the fifteen features computed by `main.py` with the notebook formulas at the same date (max relative gap 4.1e-16 on the same window; 2.5e-7 against a 520-close history) and checks that a missing or unreadable model raises.
+
+Cloud backtest `CoursIA-ML-Classification-36433` (project 42041267), 2026-06-10 to 2027-01-01: 142 tradeable dates, 13 orders, Sharpe -0.446, CAGR -4.154%, max drawdown 12.800%, net profit -2.352%.
 
 ## PEP8 Compliance
 

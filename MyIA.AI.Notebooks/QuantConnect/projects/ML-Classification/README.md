@@ -1,6 +1,6 @@
 # ML-Classification — Prévoir le sens de SPY avec une forêt chargée depuis l'Object Store
 
-Ce projet LEAN charge depuis l'Object Store de QuantConnect une forêt aléatoire entraînée dans un carnet de recherche, puis l'applique chaque jour à SPY : position acheteuse au-dessus d'une probabilité de hausse de 0,55, liquidation sous 0,45. Sans modèle enregistré, l'algorithme ne prend aucune décision. Sur la période de test du [carnet](quantbook.ipynb), la forêt reconnaît 13 des 324 séances de hausse, et le carnet conclut `NO BEATS`.
+Ce projet LEAN charge depuis l'Object Store de QuantConnect une forêt aléatoire entraînée dans un carnet de recherche, puis l'applique chaque jour à SPY : position acheteuse au-dessus d'une probabilité de hausse de 0,55, liquidation sous 0,45. Sans modèle enregistré ou lisible, l'algorithme s'arrête avec un message explicite. Sur la période de test du [carnet](quantbook.ipynb), la forêt reconnaît 13 des 324 séances de hausse, et le carnet conclut `NO BEATS`.
 
 ## Quand la forêt manque les jours de hausse
 
@@ -57,11 +57,11 @@ Sur les cinq graines, l’exactitude moyenne vaut 50,9 %, contre 55,0 % pour la 
 - Prend position long lorsque la probabilité prédite dépasse 0,55
 - Liquide la position lorsque la probabilité prédite passe sous 0,45
 - Entre les deux seuils, conserve la décision précédente
-- Trade SPY en quotidien, du 1er janvier 2018 au 1er janvier 2025, avec 100 000 dollars de capital initial sur marge et 50 séances de préchauffage
+- Trade SPY en quotidien, du 10 juin 2026 au 1er janvier 2027, avec 100 000 dollars de capital initial sur marge et 260 séances de préchauffage (la fenêtre de calcul des quinze variables)
 
 ## Prérequis — Un modèle enregistré avant le backtest
 
-Cette stratégie **nécessite un modèle pré-entraîné** stocké dans l'Object Store de QuantConnect. Sans l'artefact, `load_model` journalise l'erreur et laisse le modèle vide : le backtest se déroule, mais `OnData` s'arrête avant toute décision et aucun ordre n'est passé. Le [relevé Cloud](../../../../docs/qc/qc-strategies-status.md) de la tranche 25 a enregistré sur le projet `35167230` une erreur d'exécution, `joblib.loads` n'existant pas ; [main.py](main.py) lit désormais les octets avec `joblib.load`.
+Cette stratégie **nécessite un modèle pré-entraîné** stocké dans l'Object Store de QuantConnect. Sans l'artefact, ou si les octets enregistrés sont illisibles, `load_model` lève une erreur qui arrête l'algorithme avec un message explicite nommant la clé et le carnet à exécuter ; aucun backtest ne se déroule à vide. Le [relevé Cloud](../../../../docs/qc/qc-strategies-status.md) de la tranche 25 a enregistré sur le projet `35167230` une erreur d'exécution, `joblib.loads` n'existant pas ; [main.py](main.py) lit désormais les octets avec `joblib.load`.
 
 ### Étapes de configuration
 
@@ -86,18 +86,32 @@ Le [carnet local](quantbook.ipynb) illustre la transmission d’un modèle par l
 
 ### Quinze valeurs dans le bon ordre
 
-Le programme construit son vecteur à la main. Comparez une même date dans les deux environnements, en commençant par `volatility_20d`. Le carnet calcule l’écart-type glissant de vingt rendements. Dans `build_features`, même lorsque la fenêtre contient soixante prix, la boucle extrait au plus dix-neuf rendements. La condition qui en exige vingt échoue donc toujours et cette entrée vaut zéro.
+`compute_features` de [main.py](main.py) reprend les définitions du carnet sur les **260 dernières clôtures** : RSI à moyenne simple sur quatorze écarts, EMA et MACD exponentiels (`adjust=False`), rendements `pct_change`, volatilité `rolling(...).std()` (donc divisée par n − 1). `volatility_20d` porte sur vingt rendements, soit vingt et une clôtures, et non plus sur un maximum de dix-neuf rendements qui la laissait à zéro. Pendant les 260 séances de préchauffage, `OnData` accumule les clôtures sans négocier : la fenêtre est pleine au premier jour négocié.
 
-Le contrôle le plus simple consiste à choisir une suite de prix dont les variations changent d’un jour à l’autre. Avant de comparer les probabilités dans les deux environnements, exigez que leurs variables aient le même ordre, la même définition et la même valeur à l’arrondi près.
+Le contrôle joint est [`check_feature_parity.py`](check_feature_parity.py). Il applique les formules du carnet à une série de clôtures déterministe et les compare aux quinze valeurs de `main.py` à la même date ; il vérifie aussi qu'un modèle absent ou illisible arrête le chargement. À fenêtre égale, l'écart relatif maximal mesuré vaut 4,1e-16 (précision machine) ; contre un historique de 520 clôtures, l'écart d'amorçage de l'EMA 50 reste sous 2,6e-7 en relatif.
 
 ## Conventions de nommage — PEP 8 et API LEAN
 
-Les méthodes propres au projet (`load_model`, `setup_indicators`, `build_features`, `execute_trading_logic`) utilisent le naming `snake_case` selon les conventions PEP 8. Les méthodes appelées par le moteur (`Initialize`, `OnData`, `OnEndOfAlgorithm`) conservent leur naming PascalCase comme l'exige l'API.
+Les méthodes propres au projet (`load_model`, `build_features`, `execute_trading_logic`) et les fonctions de calcul (`compute_features`, `_ewm`) utilisent le naming `snake_case` selon les conventions PEP 8. Les méthodes appelées par le moteur (`Initialize`, `OnData`, `OnEndOfAlgorithm`) conservent leur naming PascalCase comme l'exige l'API.
 
 ## Exécution — Du carnet à LEAN
 
 Utilisez un espace de recherche isolé avec les données journalières de SPY et les dépendances Python de la forêt. La cellule de sauvegarde écrit les deux clés ci-dessus. Vérifiez leur destination avant de l’exécuter et ne chargez que des artefacts de confiance. Pour comprendre la transmission, suivez `Initialize`, `load_model`, `OnData`, puis `execute_trading_logic`.
 
-La fenêtre par défaut de [main.py](main.py) commence en 2018. La forêt de la coupe unique a déjà vu des données allant jusqu’en octobre 2023. Pour évaluer un modèle figé, commencez après la fin de son apprentissage, une fois sa dernière cible observable. Le seul succès du chargement ne garantit aucune indépendance temporelle.
+La fenêtre par défaut de [main.py](main.py) va du 10 juin 2026 au 1er janvier 2027. Elle commence après les deux historiques d'apprentissage : le carnet du cours apprend jusqu’au 6 novembre 2025 (test jusqu’au 9 juin 2026), le [carnet local](quantbook.ipynb) jusqu’au 20 octobre 2023 (test jusqu’au 30 décembre 2025). Le seul succès du chargement ne garantit aucune indépendance temporelle : pour évaluer un modèle figé, commencez après sa dernière cible observable.
+
+### Backtest relancé sur QuantConnect
+
+Le 1er janvier 2027, le [main.py](main.py) corrigé a tourné sur QuantConnect Cloud, projet `CoursIA-ML-Classification-36433` (identifiant 42041267), sur la fenêtre 2026-06-10 → 2027-01-01. La forêt enregistrée sous `classification_model` s'est chargée sans erreur et l'algorithme a passé 13 ordres sur 142 séances négociables.
+
+| Backtest Cloud | Valeur |
+|---|---:|
+| Sharpe | −0,446 |
+| Croissance annualisée | −4,154 % |
+| Recul maximal | 12,800 % |
+| Profit net | −2,352 % (−1 285,06 $) |
+| Sharpe probabiliste | 9,694 % |
+
+Ces chiffres portent sur une fenêtre hors des deux historiques d'apprentissage ; ils ne comparent pas la forêt à SPY conservé sur la même période.
 
 [Configurer LEAN](../../GETTING-STARTED.md) · [Étudier la construction des variables](../ML-FeatureEngineering/README.md) · [Passer du signe à l’amplitude](../ML-Regression/README.md) · [Retrouver les projets](../README.md)

@@ -1,25 +1,56 @@
-# DL-LSTM — Prévoir la clôture de SPY avec un LSTM bidirectionnel
+# DL-LSTM — Prévoir la clôture de SPY avec un LSTM
 
-Ce projet QuantConnect entraîne dans un carnet QuantBook un LSTM PyTorch bidirectionnel (deux couches de 50 unités) qui prévoit la clôture suivante de SPY à partir des vingt dernières. L'algorithme LEAN recharge un modèle depuis l'Object Store, achète quand la hausse prévue dépasse 1 % et liquide sous −1 %. Sur les 554 dates de test du carnet, le LSTM se trompe en moyenne de 9,94 dollars, contre 3,63 pour la simple recopie de la dernière clôture ; le verdict du carnet est INCONCLUSIVE.
+Ce projet QuantConnect recharge dans l'Object Store le modèle qu'entraîne le carnet compagnon [QC-Py-Research-02-LSTM-Python](../../Python/research/QC-Py-Research-02-LSTM-Python.ipynb) : un LSTM PyTorch unidirectionnel, deux couches de 50 unités, qui prévoit la clôture suivante de SPY à partir des soixante dernières. L'algorithme LEAN achète quand la hausse prévue dépasse 1 % et liquide sous −1 % ; sans modèle lisible, il s'arrête avec un message explicite. Un backtest Cloud du 10 juin 2026 au 1er janvier 2027, postérieur aux historiques d'apprentissage, donne un Sharpe de 0,707 et un rendement annualisé de 14,0 %.
 
 **Classe d'actifs :** actions US via ETF (SPY)
-**Cloud project ID :** aucun (exécution locale ; `cloud-id` vide dans `config.json`)
+**Cloud project ID :** aucun dans `config.json` (le backtest de ce README a tourné dans le projet Cloud `CoursIA-DL-LSTM-36433`, créé pour l'occasion)
 
 ## Le dernier prix est un adversaire difficile
 
-Pour prévoir la prochaine clôture de SPY, commencez par recopier celle d’aujourd’hui. Cette règle de persistance ne demande aucun entraînement. Sur les dates de test du [carnet](quantbook.ipynb), elle se trompe en moyenne de 3,63 dollars. Le réseau LSTM se trompe de 9,94 dollars. Sa simulation de portefeuille affiche pourtant un Sharpe de 1,691. Comment ces résultats peuvent-ils coexister ?
+Pour prévoir la prochaine clôture de SPY, commencez par recopier celle d’aujourd’hui. Cette règle de persistance ne demande aucun entraînement. Sur les dates de test du [carnet du projet](quantbook.ipynb), elle se trompe en moyenne de 3,63 dollars. Le réseau LSTM de ce carnet se trompe de 9,94 dollars. Sa simulation de portefeuille affiche pourtant un Sharpe de 1,691. Comment ces résultats peuvent-ils coexister ?
 
 ## Comment lire ce README — Découverte
 
 [Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-Regardez [la courbe des prix](lstm_results.png) en gardant la persistance sous les yeux. Retrouvez ensuite [les erreurs sur les mêmes dates](#objectif--prévoir-la-clôture-suivante) et [les jours où la prévision déclenche un ordre](#mesures--quand-une-erreur-change-la-position). Pour lancer LEAN, vérifiez d’abord [la clé du modèle](#exécution).
+Regardez [la courbe des prix](lstm_results.png) en gardant la persistance sous les yeux. Retrouvez ensuite [les erreurs sur les mêmes dates](#le-carnet-de-recherche-du-projet--un-lstm-bidirectionnel) et [les jours où la prévision déclenche un ordre](#mesures--quand-une-erreur-change-la-position). Pour lancer LEAN, vérifiez d’abord [le format attendu de la clé du modèle](#exécution).
 
-## Description
+## L'algorithme LEAN et le modèle du carnet compagnon
+
+`main.py` charge dans l'Object Store la clé `lstm_spy_model`, au format écrit par [QC-Py-Research-02-LSTM-Python](../../Python/research/QC-Py-Research-02-LSTM-Python.ipynb) : un dictionnaire `torch.save` contenant `model_state_dict`, `hidden_size`, `num_layers`, `seq_length`, `scaler_min` et `scaler_max`. Le réseau est **unidirectionnel** — `nn.LSTM(input_size=1, hidden_size=50, num_layers=2, batch_first=True, dropout=0.2)` puis une couche linéaire `fc` (50 → 1) —, exactement la classe que définit le carnet. Les clés du `state_dict` sont donc `lstm.*` et `fc.*` ; un réseau bidirectionnel ou muni de `fc1`/`fc2` est refusé au chargement.
+
+À chaque barre journalière, l'algorithme ajoute la clôture à sa fenêtre, la borne à `seq_length` cours (soixante pour le modèle en Object Store) et attend la fin de l'échauffement avant de prévoir. La fenêtre est normalisée avec les bornes `scaler_min` / `scaler_max` enregistrées dans le checkpoint — celles de l'apprentissage du carnet, pas celles du backtest —, passée au réseau, puis dénormalisée en prix. Le rendement prévu qui en découle déclenche l'achat au-delà de +1 %, la liquidation sous −1 %, et la position est conservée entre les deux.
+
+| Paramètre | Valeur |
+|--------|-------|
+| Modèle | LSTM unidirectionnel (PyTorch), deux couches de 50 unités, puis `fc` (50 → 1) |
+| Fenêtre | `seq_length` lue dans le checkpoint — 60 pour le modèle en Object Store |
+| Rééquilibrage | Quotidien (une décision à chaque barre journalière) |
+| Seuils | achat au-dessus de +1 % de hausse prévue, liquidation sous −1 % |
+| Clé Object Store lue | `lstm_spy_model` |
+| Échauffement | `seq_length` clôtures accumulées sans négocier |
+| Période et capital | 2026-06-10 → 2027-01-01, 100 000 dollars sur marge |
+
+Les bornes de normalisation et la longueur de séquence viennent du checkpoint : un modèle ré-entraîné sur une autre fenêtre se substitue sans modifier `main.py`, tant que le format du dictionnaire reste celui du carnet.
+
+**Modèle absent ou illisible.** `LoadModel` lève une `RuntimeError` — et l'algorithme s'arrête — quand la clé manque dans l'Object Store, quand la lecture est nulle, quand `torch.load` échoue, quand une clé du checkpoint manque ou quand le `state_dict` ne correspond pas à la classe attendue. Le message nomme la clé et le carnet à ré-exécuter (`Re-executer QC-Py-Research-02-LSTM-Python.ipynb pour le regenerer.`). Aucun réseau neuf n'est construit pour trader à la place.
+
+## Contrôle joint : même fenêtre, même prévision
+
+`check_prediction_parity.py` fait tourner côte à côte le carnet et l'algorithme, sans QuantConnect :
+
+- un checkpoint au format du carnet (mêmes clés, scalaire NumPy pour les bornes) est écrit dans un faux Object Store ; `LoadModel` le charge et donne des clés `state_dict` identiques (`lstm.*`, `fc.*`), `seq_length` 60 ;
+- une même fenêtre de soixante clôtures passe des deux côtés : l'entrée normalisée est identique et les deux prévisions coïncident au chiffre près (`-0.0650420263` → 88,27 dollars sur la série synthétique de graine 20270101) ;
+- un appel `torch.load(..., weights_only=True)` échoue sur ce checkpoint (les bornes sont des scalaires NumPy) : `weights_only=False` est donc nécessaire, et le carnet est la source de confiance ;
+- clé absente, octets corrompus et ancien réseau bidirectionnel sont tous refusés avec le message explicite — la fin du contrôle affiche chaque `RuntimeError` et sort en code 0.
+
+## Le carnet de recherche du projet — un LSTM bidirectionnel
+
+Le carnet local [quantbook.ipynb](quantbook.ipynb) est une **expérience distincte** : un LSTM bidirectionnel sur 2015 → 2026-01-01, qui enregistre son modèle sous `lstm_spy_research_validation_model` pour ne pas écraser l'artefact que consomme `main.py`. Les chiffres qui suivent décrivent ce carnet-là, pas le modèle chargé par l'algorithme.
 
 Stratégie LSTM de deep learning sous **PyTorch**. Prédit le **prix normalisé** de SPY à J+1 à partir d'une séquence de 20 prix normalisés (min-max scaling ajusté sur le train uniquement) ; la prédiction est dénormalisée en prix, puis convertie en rendement prédit pour la décision d'achat/liquidation.
 
-## Objectif — Prévoir la clôture suivante
+### Objectif — Prévoir la clôture suivante
 
 À la clôture, le réseau dispose des vingt derniers prix. Deux couches LSTM bidirectionnelles de cinquante unités parcourent cette séquence dans les deux sens. Le parcours à rebours commence au dernier cours déjà connu. Le prix de la séance suivante reste à l’extérieur de la fenêtre.
 
@@ -40,7 +71,7 @@ La [figure enregistrée](lstm_results.png) juxtapose les pertes d’apprentissag
 
 Le réseau sous-estime le prix en moyenne. Il prévoit correctement la direction dans 44,2 % des cas. Annoncer systématiquement une hausse donne 58,5 % sur ces mêmes dates.
 
-## Mesures — Quand une erreur change la position
+### Mesures — Quand une erreur change la position
 
 Le portefeuille commence en liquidités. Une prévision de hausse supérieure à 1 % le fait acheter. Une prévision de baisse supérieure à 1 % en valeur absolue lui fait vendre ses parts. Entre les deux seuils, il conserve sa position. Ainsi, prévoir 100,60 dollars pour demain quand SPY clôture à 100 laisse le portefeuille investi s’il l’était déjà, en liquidités sinon.
 
@@ -57,34 +88,42 @@ La prévision est évaluée tous les jours. Le portefeuille, lui, ne supporte le
 
 </details>
 
-## Paramètres de l'algorithme LEAN
+## Backtest relancé sur QuantConnect
 
-| Paramètre | Valeur |
-|--------|-------|
-| Modèle | LSTM bidirectionnel (PyTorch), deux couches de 50 unités, puis `fc1` et `fc2` |
-| Rééquilibrage | Quotidien (une décision à chaque barre journalière) |
-| Seuils | achat au-dessus de +1 % de hausse prévue, liquidation sous −1 % |
-| Clé Object Store lue | `lstm_spy_model` |
-| Période et capital | 2025-01-01 → 2026-01-01, 100 000 dollars |
+Le backtest tourne sur le projet Cloud `CoursIA-DL-LSTM-36433` (id 42041292), du 10 juin 2026 au 1er janvier 2027, soit après les historiques des deux apprentissages (le carnet compagnon charge jusqu'au 2026-06-09 ; le carnet du projet jusqu'au 2026-01-01). Le modèle `lstm_spy_model` a été régénéré le 1er janvier 2027 par un algorithme d'entraînement jetable — projet Cloud `CoursIA-DL-LSTM-trainer-36433` (id 42041334) — qui rejoue la procédure du carnet compagnon : historique quotidien de 756 barres, normalisation min-max sur toute la série, séquences de 60, 100 époques en Adam à 0,001, perte MSE, lots de 32, graine 42 fixée pour la reproductibilité, puis écriture du checkpoint sous `lstm_spy_model`. La clé contenait auparavant un ancien modèle bidirectionnel : le premier backtest s'était arrêté à l'initialisation sur le message explicite de `LoadModel` (`Missing key(s) in state_dict: "fc.weight", "fc.bias". Unexpected key(s): "fc1.weight"…`), ce qui démontre le comportement attendu sans modèle compatible.
 
-Le [relevé historique](../../../../docs/qc/qc-strategies-status.md) cite un Sharpe de 0,525, un rendement annualisé de 11,29 % et un recul de 32,5 % sur 2 766 jours. Il ne permet pas de rattacher cette mesure au modèle du test de 554 dates ni à l’année 2025 seule.
+| Mesure | Valeur |
+|---|---:|
+| Séances négociées | 142 |
+| Ordres | 8 |
+| Sharpe | 0,707 |
+| Rendement annualisé | 14,001 % |
+| Recul maximal | 3,900 % |
+| Profit net | 7,626 % (7 625,97 $) |
+| Ratio de Sharpe probabiliste | 36,947 % |
+| Sortino | 0,354 |
+| Frais | −8,00 $ |
+| Équité finale | 107 625,97 $ |
+
+La fenêtre de backtest est courte (142 séances) et aucune comparaison à un achat-conservation de SPY n'est reportée ici. Le [relevé historique](../../../../docs/qc/qc-strategies-status.md) cite un Sharpe de 0,525 et un recul de 32,5 % sur 2 766 jours ; ces chiffres antérieurs ne se rattachent ni à cette fenêtre ni au modèle régénéré.
 
 ## Fichiers
 
-- `main.py` — stratégie (algorithme LEAN, modèle LSTM PyTorch embarqué, SPY en barres journalières)
-- `quantbook.ipynb` — notebook de recherche QuantBook : entraînement du LSTM PyTorch sur les prix normalisés SPY, découpage chronologique apprentissage / validation / test (1 916, 276 et 554 dates cibles, soit environ 80/20 entre apprentissage-validation et test) avec évaluation sur le test
+- `main.py` — stratégie (algorithme LEAN, LSTM PyTorch unidirectionnel chargé depuis l'Object Store, SPY en barres journalières)
+- `check_prediction_parity.py` — contrôle joint carnet / algorithme : même fenêtre de soixante clôtures, même prévision ; refus d'un modèle absent, corrompu ou incompatible
+- `quantbook.ipynb` — carnet de recherche local (LSTM bidirectionnel, 2015 → 2026-01-01, clé `lstm_spy_research_validation_model`) ; ne fournit pas le modèle de `main.py`
 - `config.json` — configuration du projet (identifiant Cloud vide)
-- `lstm_results.png` — pertes d'apprentissage et de validation, cent premières prévisions de test
+- `lstm_results.png` — pertes d'apprentissage et de validation, cent premières prévisions de test (carnet du projet)
 - `ARCHIVE.md` — état antérieur aux sorties actuelles du carnet
 
-[quantbook.ipynb](quantbook.ipynb) contient l’apprentissage PyTorch, l’évaluation et la sauvegarde du modèle de recherche. [main.py](main.py) charge un modèle existant et traite les barres journalières. La [configuration](config.json) laisse l’identifiant Cloud vide. [L’archive](ARCHIVE.md) décrit un état antérieur aux sorties actuelles du carnet.
+[quantbook.ipynb](quantbook.ipynb) contient l’apprentissage PyTorch, l’évaluation et la sauvegarde du modèle de recherche. [main.py](main.py) charge le modèle du carnet compagnon et traite les barres journalières. La [configuration](config.json) laisse l’identifiant Cloud vide. [L’archive](ARCHIVE.md) décrit un état antérieur aux sorties actuelles du carnet.
 
 ## Exécution
 
 **Lean CLI :** `lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/DL-LSTM"`
-**QC Cloud :** pas encore déployé ; copier les fichiers dans un nouveau projet QC Cloud pour le lancer.
+**QC Cloud :** copier `main.py` dans un projet Cloud et lancer le backtest.
 
-**Vérifiez les deux clés de l’Object Store.** Le carnet écrit `lstm_spy_research_validation_model`. L’algorithme lit `lstm_spy_model`. Avant de le lancer, assurez-vous que cette seconde clé contient un modèle compatible et de provenance connue. Vérifiez les poids, les bornes de normalisation, la longueur de séquence et la dernière date utilisée pour apprendre. Le [carnet de recherche associé au message de chargement](../../Python/research/QC-Py-Research-02-LSTM-Python.ipynb) écrit bien `lstm_spy_model`. Il définit toutefois un réseau unidirectionnel avec une couche de sortie `fc`, alors que `main.py` attend un réseau bidirectionnel avec `fc1` et `fc2`. Une clé identique ne garantit donc pas que les poids puissent être chargés. Pour un essai isolé, utilisez une copie du programme et une clé distincte pointant vers un export compatible. Conservez le modèle de recherche et ses métadonnées.
+**Le format de la clé `lstm_spy_model`.** Le carnet compagnon [QC-Py-Research-02-LSTM-Python](../../Python/research/QC-Py-Research-02-LSTM-Python.ipynb) écrit dans l'Object Store un dictionnaire `{'model_state_dict', 'hidden_size', 'num_layers', 'seq_length', 'scaler_min', 'scaler_max'}` produit par `torch.save`. `main.py` attend exactement ce format et cette architecture unidirectionnelle. Le carnet local du projet écrit, lui, sous une autre clé (`lstm_spy_research_validation_model`) un réseau bidirectionnel : il ne peut pas alimenter l'algorithme, et un tel réseau déposé sous `lstm_spy_model` fait échouer le chargement avec un message explicite. Pour un essai isolé, utilisez une copie du programme et une clé distincte, et conservez le modèle de recherche et ses métadonnées.
 
 Avec [LEAN et les données journalières](../../GETTING-STARTED.md), lancez depuis la racine du dépôt la commande suivante.
 
@@ -92,6 +131,6 @@ Avec [LEAN et les données journalières](../../GETTING-STARTED.md), lancez depu
 lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/DL-LSTM"
 ```
 
-Le programme couvre 2025 avec 100 000 dollars au départ. Contrôlez le journal de chargement. Sans modèle disponible, aucune prévision n’est possible. Le programme commence à remplir sa propre liste de prix après la mise en route du moteur et attend vingt cours avant la première décision.
+Le programme couvre 2026-06-10 → 2027-01-01 avec 100 000 dollars au départ. Sans modèle lisible, l'algorithme s'arrête à l'initialisation. Sinon il remplit sa fenêtre pendant l'échauffement et attend soixante clôtures avant la première décision.
 
 [Retrouver les projets](../README.md) · [Passer du prix au rendement](../ML-DeepLearning/README.md) · [Passer du rendement à son signe](../LSTM-Forecasting/README.md)
