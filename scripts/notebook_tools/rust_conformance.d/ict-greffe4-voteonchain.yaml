@@ -18,9 +18,9 @@
 #   - c17_seg2: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35254, Tolerances, cellule 17) : invariants du carnet Rust : seules les lignes de résultat sont reprises
 - name: "ICT-Greffe4-VoteOnChain"
   family: "IIT/ICT-Series"
-  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe4-VoteOnChain-Python.ipynb
-  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe4-VoteOnChain-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe4-VoteOnChain-Rust.ipynb
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45g-VoteOnChain-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45g-VoteOnChain-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45g-VoteOnChain-Rust.ipynb
   measures:
     - id: c5_text
       description: "Sortie de la cellule 5, texte identique au jumeau Python"

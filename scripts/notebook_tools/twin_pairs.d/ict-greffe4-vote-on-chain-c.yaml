@@ -1,8 +1,8 @@
 - name: "ICT-Greffe4 Vote on chain C#"
   family: IIT/ICT-Series
-  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe4-VoteOnChain-Python.ipynb
-  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe4-VoteOnChain-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe4-VoteOnChain-Rust.ipynb
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45g-VoteOnChain-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45g-VoteOnChain-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45g-VoteOnChain-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Le cote Python consomme deux organes natifs du depot : le module `ict/argumentation.py` (DungAF, grounded_labeling) et le projet Foundry `greffe4-vote` (BordaVote / BordaVoteBroken). Cote C#, le projet Foundry est consomme, jamais re-derive (forge 1.9.0 + forge-std, solc 0.8.28) : le contrat est le meme artefact des cotes Python et C#, seul le lanceur change ; depuis la re-execution du 2026-12-17, la chaine d'outils est la MEME des cotes Python et C# (forge 1.9.0, mesuree) et la graine du fuzzer est FIXEE des cotes Python et C# -- les deux ecarts de sortie anterieurs sont declares ci-dessous comme resolus. L'API de l'organe d'argumentation est appelee par le pont Python.NET (`pythonnet,3.1.0` sur NuGet, pont `Config/PythonNetLoader.cs`) : DungAF et grounded_labeling du module Python sont exerce, pas reimplementes. Les mesures du 2026-12-09 restent valables pour le constat inverse : aucun paquet NuGet .NET n'implemente la semantique de Dung avec labeling grounding (`dotnet package search argumentation` ne renvoie que le moteur logique `Incipit.LogosLink.ArgumentationEngine` 2.3.1, sans equivalent de `grounded_labeling` ; `dotnet package search dung` ne renvoie que des homonymes d'auteur) -- d'ou le pont vers l'organe Python, qui est la voie canonique et est exerce dans le carnet. Côté Rust (evcxr) : bibliothèque standard seule."

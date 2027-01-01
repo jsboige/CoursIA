@@ -19,9 +19,9 @@
 #   - c3_text : lignes déclarées par la spec (#35254, Tolerances, cellule 3) : réconciliation de séquences -- absent côté Rust : « organe argumentation : argumentation.py », « organe truth_maintenance: truth_maintenance.py » (2 ligne(s) retirée(s) côté Python) ; propres à Rust : aucun (0 ligne(s) retirée(s) côté Rust) ; 1 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 1 ligne(s) vide(s) côté Python, 1 côté Rust -- tolérance : absentes côté Rust -- 1 mesure de séquence
 - name: "ICT-Argumentation-TruthMaintenance"
   family: "IIT/ICT-Series"
-  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-TruthMaintenance-Python.ipynb
-  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-TruthMaintenance-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-TruthMaintenance-Rust.ipynb
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45d-TruthMaintenance-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45d-TruthMaintenance-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45d-TruthMaintenance-Rust.ipynb
   measures:
     - id: c3_text
       description: "Sortie de la cellule 3 : séquence identique au jumeau Python après réconciliation des lignes déclarées (1 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#35254, Tolerances, cellule 3))"

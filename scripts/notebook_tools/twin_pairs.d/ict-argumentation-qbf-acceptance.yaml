@@ -1,8 +1,8 @@
 - name: "ICT-Argumentation QBF Acceptance"
   family: IIT/ICT-Series
-  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-QBFAcceptance-Python.ipynb
-  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-QBFAcceptance-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-QBFAcceptance-Rust.ipynb
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45e-QBFAcceptance-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45e-QBFAcceptance-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45e-QBFAcceptance-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Solver-free by design : le moteur QBF resout par enumeration exhaustive (table de verite recursive, espace 2^n affiche) et le moteur de Dung rejoue grounded/admissible/preferred sur des cadres jouet. Python importe les moteurs depuis ict/ ; C# les reecrit sur la seule BCL (AST de formules + point fixe de la fonction caracteristique). Aucun solveur externe canonique : les cotes Python et C# recomptent les memes verdicts. Côté Rust (evcxr) : bibliothèque standard seule."
