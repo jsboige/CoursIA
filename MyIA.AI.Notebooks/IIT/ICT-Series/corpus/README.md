@@ -29,9 +29,9 @@ Code porté : [`ict/extracts_tiers.py`](../ict/extracts_tiers.py) ; validation :
 
 | # | Notebook ou série | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 01 | [Trajectoires de croyance](../ICT-Argumentation-BeliefTrajectories-Python.ipynb) | Suivre ce que l’arrivée d’un argument fait aux énoncés déjà acceptés. | Licence | [Calcul sur les graphes](../ict/argumentation.py) |
-| 02 | [Spécimens et témoins](../ICT-Argumentation-BeliefTrajectories-Part2-SpecimensEtTemoins-Python.ipynb) | Confronter les sections 8bis et 8ter aux textes, puis lire les prédictions de la section 8quater avant les résultats. | Licence et master | [Transcriptions et provenance](public/fables_tier.json) |
-| 03 | [Projet de synthèse en argumentation](../ICT-Argumentation-Capstone-Python.ipynb) | Distinguer une source indisponible, un passage codable et des canaux contradictoires. | Master et recherche | [Fiches du film](references/chaplin_dictateur_1940.json) · [Notice des cas historiques](encrypted/README.md) |
+| 01 | [Trajectoires de croyance](../ICT-45-BeliefTrajectories-Python.ipynb) | Suivre ce que l’arrivée d’un argument fait aux énoncés déjà acceptés. | Licence | [Calcul sur les graphes](../ict/argumentation.py) |
+| 02 | [Spécimens et témoins](../ICT-45b-SpecimensEtTemoins-Python.ipynb) | Confronter les sections 8bis et 8ter aux textes, puis lire les prédictions de la section 8quater avant les résultats. | Licence et master | [Transcriptions et provenance](public/fables_tier.json) |
+| 03 | [Projet de synthèse en argumentation](../ICT-45f-Capstone-Python.ipynb) | Distinguer une source indisponible, un passage codable et des canaux contradictoires. | Master et recherche | [Fiches du film](references/chaplin_dictateur_1940.json) · [Notice des cas historiques](encrypted/README.md) |
 
 ## Approfondissements — Licence et master
 
@@ -189,7 +189,7 @@ un dashboard (cf. règle secrets-hygiene).
 
 ## Copie locale du discours final (capstone d'argumentation)
 
-Le capstone `ICT-Argumentation-Capstone-Python.ipynb` (témoin 2, section 7)
+Le capstone `ICT-45f-Capstone-Python.ipynb` (témoin 2, section 7)
 lit le discours final du *Dictateur* sur une **copie locale hors dépôt** dont
 le chemin arrive par la variable d'environnement `ICT_CHAPLIN_SPEECH_HTML` :
 aucune valeur par défaut, aucun chemin écrit dans le carnet (décision Q272,
@@ -210,9 +210,9 @@ export ICT_CHAPLIN_SPEECH_HTML="<chemin de la copie HTML>"
 
 Les [fiches du *Dictateur*](references/chaplin_dictateur_1940.json) associent deux scènes du film de 1940. Avant d’ouvrir les sorties du carnet, écrivez ce que devrait faire un instrument qui reconnaîtrait la structure d’un discours, puis ce que ferait un instrument sensible seulement au décor ou à quelques mots.
 
-**Le discours final.** Le barbier parle à la place du dictateur. L’expérience cherche une forme d’englobement avec une orientation inversée. Pour la retrouver dans le [volet sur les témoins](../ICT-Argumentation-BeliefTrajectories-Part2-SpecimensEtTemoins-Python.ipynb), regardez qui porte la dernière intervention et ce qu’elle fait aux arguments qui précèdent. Distinguez ce graphe construit à la main du test de disponibilité et de langue du projet de synthèse.
+**Le discours final.** Le barbier parle à la place du dictateur. L’expérience cherche une forme d’englobement avec une orientation inversée. Pour la retrouver dans le [volet sur les témoins](../ICT-45b-SpecimensEtTemoins-Python.ipynb), regardez qui porte la dernière intervention et ce qu’elle fait aux arguments qui précèdent. Distinguez ce graphe construit à la main du test de disponibilité et de langue du projet de synthèse.
 
-À la section 7 du [projet de synthèse](../ICT-Argumentation-Capstone-Python.ipynb), le deuxième témoin utilise une copie HTML locale hors dépôt si `ICT_CHAPLIN_SPEECH_HTML` désigne un fichier lisible. Pour une copie dont vous disposez légalement, définissez la variable avant de démarrer le noyau.
+À la section 7 du [projet de synthèse](../ICT-45f-Capstone-Python.ipynb), le deuxième témoin utilise une copie HTML locale hors dépôt si `ICT_CHAPLIN_SPEECH_HTML` désigne un fichier lisible. Pour une copie dont vous disposez légalement, définissez la variable avant de démarrer le noyau.
 
 ```bash
 export ICT_CHAPLIN_SPEECH_HTML="/chemin/vers/la-copie-locale.html"
@@ -230,10 +230,10 @@ Dans un tableau d’expériences, gardez des colonnes distinctes pour la source 
   Jean de La Fontaine — transcription modernisée (ſ→s, accents) de l'édition
   Barbin 1678 relue sur Wikisource (`Fables de La Fontaine (éd. Barbin)/1/…`,
   texte validé). Domaine public. Codage AF expert des deux spécimens :
-  notebook `ICT-Argumentation-BeliefTrajectories-Part2-SpecimensEtTemoins-Python.ipynb` §8bis/§8ter.
+  notebook `ICT-45b-SpecimensEtTemoins-Python.ipynb` §8bis/§8ter.
 
 ## Ressources — Tous niveaux
 
 - [Lecteurs et résumés](../ict/extracts_tiers.py) et [validateur du corpus](../ict/validate_extracts_tiers.py) pour examiner les règles de diffusion et les contrôles de format.
-- [Trajectoires de croyance](../ICT-Argumentation-BeliefTrajectories-Python.ipynb) pour retrouver le passage du graphe fixe aux arrivées successives.
-- [Exercices sur les spécimens et témoins](../ICT-Argumentation-BeliefTrajectories-Part2-SpecimensEtTemoins-Python.ipynb) pour modifier l’ordre ou la finesse du codage et vérifier quelles conclusions résistent.
+- [Trajectoires de croyance](../ICT-45-BeliefTrajectories-Python.ipynb) pour retrouver le passage du graphe fixe aux arrivées successives.
+- [Exercices sur les spécimens et témoins](../ICT-45b-SpecimensEtTemoins-Python.ipynb) pour modifier l’ordre ou la finesse du codage et vérifier quelles conclusions résistent.

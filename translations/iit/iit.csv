@@ -3568,7 +3568,7 @@ trajectoires, les bassins et les gates sont identiques. Seules la sixième déci
 des deux plateaux affichés en section 5, et la légende de la figure 1, diffèrent
 d'une unité du dernier chiffre affiché.
 ",,,,,,,,12393e6bf886207e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-02-PhiTrajectories-CSharp.ipynb,cell-029,markdown,fr,49e788ba7ba96a80,"## Pour aller plus loin
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-02-PhiTrajectories-CSharp.ipynb,cell-029,markdown,fr,385c900fba50e19d,"## Pour aller plus loin
 
 - **[ICT-03 — Tri auto-organisé](ICT-03-SelfSortingMorphogenesis-Python.ipynb) et [ICT-03b — Robustesse et gratification différée](ICT-03b-RobustnessDelayedGratification-Python.ipynb)** : quand le système est trop grand pour l'IIT exacte, un toy-model de tri auto-organisé porte des trajectoires riches — mêmes questions de robustesse et de réparation, sans PyPhi.
 - **[ICT-04 — Émergence causale](ICT-04-CausalEmergence-Python.ipynb) et [ICT-04b — Du tri à la TPM](ICT-04b-SortingToTPM-CausalEmergence-Python.ipynb)** : la voie macro — le coarse-graining qui rend $\Phi$ calculable à plus grande échelle, et le pont qui ramène le toy-model vers une TPM mesurable.
@@ -3586,15 +3586,15 @@ parité, mêmes conventions d'affichage) :
 - [ICT-29 — Inoculation d'un concept](ICT-29-ConceptInoculation-CSharp.ipynb)
 - [ICT-30 — Invention inhibée](ICT-30-InhibitedInvention-CSharp.ipynb)
 - [ICT — Annexe : la contextualité du zoo de proxys est un CSP](ICT-11-Capstone-PhiFK/ICT-Annexe-ProxyContextuality-CSharp.ipynb)
-- [Argumentation strate 6 — Acceptabilité QBF](ICT-Argumentation-QBFAcceptance-CSharp.ipynb)
-- [ICT — Substrat argumentation : maintenance de la vérité (JTMS, ATMS)](ICT-Argumentation-TruthMaintenance-CSharp.ipynb)
+- [Argumentation strate 6 — Acceptabilité QBF](ICT-45e-QBFAcceptance-CSharp.ipynb)
+- [ICT — Substrat argumentation : maintenance de la vérité (JTMS, ATMS)](ICT-45d-TruthMaintenance-CSharp.ipynb)
 - [ICT-30b — Élargir son espace atteignable](ICT-30b-EspaceAtteignable-CSharp.ipynb)
 - [ICT-Greffe5 — Attribution causale de l'intervention sur l'espace atteignable](ICT-Greffe5-AttributionCausale-CSharp.ipynb)
 
 ***
 
 > Jumeau C# de [ICT-02-PhiTrajectories-Python](ICT-02-PhiTrajectories-Python.ipynb), issu de l'issue #30321.
-",,,,,,,,49e788ba7ba96a80,,,,,,,,,,,,,,,
+",,,,,,,,385c900fba50e19d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-02-PhiTrajectories-Python.ipynb,f7ec05c8,markdown,fr,3db725b78887b29b,"# ICT-02 — Trajectoires de $\Phi$
 
 **Série ICT** | Précédent : [ICT-46-Strate7-FreeCoordinates](./ICT-46-Strate7-FreeCoordinates-Python.ipynb) | Suivant : [ICT-05-AttractorLandscapesEWS](./ICT-05-AttractorLandscapesEWS-Python.ipynb) | [↑ Série ICT](README.md) | [Version C#](ICT-02-PhiTrajectories-CSharp.ipynb)
@@ -58606,10 +58606,10 @@ Les trois exercices du carnet, chacun faisant varier un levier de l'ensemble ouv
 - **[ICT-01 — Universel, fragile : la consécration du substrat témoin](ICT-01-UniverselFragile-Python.ipynb)** : le capstone de la strate 0 — consacre le témoin sur ses trois faces (certifié, universel cité, fragile mesuré) et consomme la batterie de collisions de ce carnet.
 - **[ICT-07 — Profils d'agence causale](ICT-07-CausalAgencyProfiles-Python.ipynb)** : la suite du fil Life — des substrats stratifiés aux profils d'agence qui s'y mesurent.
 - **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.",,,,,,,,d9be0d14f5eb5218,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11b-BancRecollementLectures-CSharp.ipynb,258d81d4,markdown,fr,e66cb33b6266bf75,"
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11b-BancRecollementLectures-CSharp.ipynb,258d81d4,markdown,fr,70e25a9917351d6a,"
 # ICT-34 — Le banc de recollement des lectures : quatre specialistes, un seul verdict
 
-**Série ICT** | [Version Python](./ICT-11b-BancRecollementLectures-Python.ipynb) | Précédent : — | Suivant : [ICT-Argumentation-Capstone](./ICT-Argumentation-Capstone-Python.ipynb) | [↑ Série ICT](README.md)
+**Série ICT** | [Version Python](./ICT-11b-BancRecollementLectures-Python.ipynb) | Précédent : — | Suivant : [ICT-45f-Capstone](./ICT-45f-Capstone-Python.ipynb) | [↑ Série ICT](README.md)
 
 > **Prototype.** Ce notebook transpose a un **recouvrement disciplinaire** le banc de
 > [ICT-15k](ICT-15-IntegratedComplexity/ICT-15k-RecollementMacroCells-Python.ipynb) (recouvrement **geometrique** du quadtree de
@@ -58624,7 +58624,7 @@ Verdict `TRIVIAL` (#7744) : *l'experience avait mesure la mauvaise chose*.
 [ICT-15k](ICT-15-IntegratedComplexity/ICT-15k-RecollementMacroCells-Python.ipynb) a corrige sur un substrat **impose** (les bords
 du quadtree definis avant les sections). Le present notebook corrige sur un substrat
 **disciplinaire** : quatre lectures specialistes d'un meme corpus, dont les domaines de
-competence sont **mesures**, pas choisis.",,,,,,,,e66cb33b6266bf75,,,,,,,,,,,,,,,
+competence sont **mesures**, pas choisis.",,,,,,,,70e25a9917351d6a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11b-BancRecollementLectures-CSharp.ipynb,5f381e77,markdown,fr,16e8778ab95eef31,> **Statut épistémique** — **Sans verdict à ce jour** : aucune ligne de la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,16e8778ab95eef31,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11b-BancRecollementLectures-CSharp.ipynb,a102431e,markdown,fr,d4b94e22f5e6e2be,"
 ## 1. Le recouvrement disciplinaire
@@ -59435,10 +59435,10 @@ est le pas suivant — et c'est la ou la non-trivialite reelle du recollement se
 
 - **[ICT-35 — HumorCausalProbe](ICT-35-HumorCausalProbe-Pilot-Python.ipynb)** : le carnet suivant de la série, qui applique la sonde causale à un substrat de lectures sur l'humour.
 - **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.",,,,,,,,295954bc7d0ba1db,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11b-BancRecollementLectures-Python.ipynb,50e4f15f,markdown,fr,003ac5bf09b6d063,"
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11b-BancRecollementLectures-Python.ipynb,50e4f15f,markdown,fr,e9c04bf1c302d898,"
 # ICT-34 — Le banc de recollement des lectures : quatre specialistes, un seul verdict
 
-**Série ICT** | [Version C#](./ICT-11b-BancRecollementLectures-CSharp.ipynb) | Précédent : — | Suivant : [ICT-Argumentation-Capstone](./ICT-Argumentation-Capstone-Python.ipynb) | [↑ Série ICT](README.md)
+**Série ICT** | [Version C#](./ICT-11b-BancRecollementLectures-CSharp.ipynb) | Précédent : — | Suivant : [ICT-45f-Capstone](./ICT-45f-Capstone-Python.ipynb) | [↑ Série ICT](README.md)
 
 > **Prototype.** Ce notebook transpose a un **recouvrement disciplinaire** le banc de
 > [ICT-15k](ICT-15-IntegratedComplexity/ICT-15k-RecollementMacroCells-Python.ipynb) (recouvrement **geometrique** du quadtree de
@@ -59454,7 +59454,7 @@ Verdict `TRIVIAL` (#7744) : *l'experience avait mesure la mauvaise chose*.
 du quadtree definis avant les sections). Le present notebook corrige sur un substrat
 **disciplinaire** : quatre lectures specialistes d'un meme corpus, dont les domaines de
 competence sont **mesures**, pas choisis.
-",,,,,,,,003ac5bf09b6d063,,,,,,,,,,,,,,,
+",,,,,,,,e9c04bf1c302d898,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11b-BancRecollementLectures-Python.ipynb,statut-epistemique,markdown,fr,16e8778ab95eef31,> **Statut épistémique** — **Sans verdict à ce jour** : aucune ligne de la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,16e8778ab95eef31,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11b-BancRecollementLectures-Python.ipynb,35f42fe3,markdown,fr,d4b94e22f5e6e2be,"
 ## 1. Le recouvrement disciplinaire
@@ -63524,10 +63524,10 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35e-HumorCompression-Python.ipynb,6e531707,
 - **La source** : Jürgen Schmidhuber, *Driven by Compression Progress* (2009), section 2.16 — copie archivée dans le gisement bibliographique `G:\Mon Drive\MyIA\IA\Bibliographie IA\MachineLearning\Deep Learning Foundations\`.
 - **Code** : `ict/humor_compression.py` — instrument (trois coûts, différentiels, tests appariés) et sa batterie de tests `tests/test_humor_compression.py`.
 - **Le Concern qui a requalifié ce carnet** : [#30657, commentaire du 2026-12-07](https://github.com/jsboige/CoursIA/issues/30657#issuecomment-7496270312), et le Concern d'origine sur la colonne vertébrale de la démarche : [#14458, commentaire du 2026-09-03](https://github.com/jsboige/CoursIA/pull/14458#issuecomment-5525030620) — la boussole des stades de maturation de l'humour, à construire avant toute nouvelle mesure.",,,,,,,,d943d2b40823ef1e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-46-Strate7-FreeCoordinates-Python.ipynb,e732b4cb,markdown,fr,a1171f675f63e2d1,"# ICT-46 — Strate 7 : freebits de second ordre, le banc exécutable
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-46-Strate7-FreeCoordinates-Python.ipynb,e732b4cb,markdown,fr,7fb6db6a2fa4c78f,"# ICT-46 — Strate 7 : freebits de second ordre, le banc exécutable
 
-**Série ICT** | Précédent : [ICT-Argumentation-Capstone](./ICT-Argumentation-Capstone-Python.ipynb) | Suivant : [ICT-02-PhiTrajectories](./ICT-02-PhiTrajectories-Python.ipynb) | [↑ Série ICT](README.md)
-**Navigation** : [Index](README.md) | [45 — Inoculation & bifurcation 9B](lentilles/ICT-42b-InoculationBifurcation-9B-Python.ipynb) | [46b — Le banc unique de la strate 7](ICT-46b-BancUnique-Strate7-Python.ipynb) | [47 — L'axe douleur](lentilles/ICT-47-PainAxisDistillation-Python.ipynb) | [Graines d'argumentation](ICT-Argumentation-BeliefTrajectories-Python.ipynb)
+**Série ICT** | Précédent : [ICT-45f-Capstone](./ICT-45f-Capstone-Python.ipynb) | Suivant : [ICT-02-PhiTrajectories](./ICT-02-PhiTrajectories-Python.ipynb) | [↑ Série ICT](README.md)
+**Navigation** : [Index](README.md) | [45 — Inoculation & bifurcation 9B](lentilles/ICT-42b-InoculationBifurcation-9B-Python.ipynb) | [46b — Le banc unique de la strate 7](ICT-46b-BancUnique-Strate7-Python.ipynb) | [47 — L'axe douleur](lentilles/ICT-47-PainAxisDistillation-Python.ipynb) | [Graines d'argumentation](ICT-45-BeliefTrajectories-Python.ipynb)
 
 **La strate 7** : le cadrage D1 posait l'objet — les *free coordinates* / freebits de second ordre — et ses six proxys mesurables, en prose ([`strate7-cadres-libres.md`](https://github.com/jsboige/CoursIA/blob/main/docs/ict/strate7-cadres-libres.md)). Ce notebook est l'organe : il fait **tourner** le contraste qui définit la strate.
 
@@ -63542,7 +63542,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-46-Strate7-FreeCoordinates-Python.ipynb,e73
 3. les deux lectures du geste d'Aaronson coexistent avec leurs grades (§7), sous le contrat de falsifiabilité.
 4. deux règles d'admission concurrentes rendent le choix *observable* — le litige est mesurable et la politique de composition change le jeu public (§8) ; la composition des coups commute en langage mais pas en paiement : le premier poseur capture la coordonnée (§9).
 
-Compagnon : module [`ict/free_coordinates.py`](ict/free_coordinates.py) (17 tests verts dans `tests/test_free_coordinates.py`).",,,,,,,,a1171f675f63e2d1,,,,,,,,,,,,,,,
+Compagnon : module [`ict/free_coordinates.py`](ict/free_coordinates.py) (17 tests verts dans `tests/test_free_coordinates.py`).",,,,,,,,7fb6db6a2fa4c78f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-46-Strate7-FreeCoordinates-Python.ipynb,statut-epistemique,markdown,fr,16e8778ab95eef31,> **Statut épistémique** — **Sans verdict à ce jour** : aucune ligne de la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,16e8778ab95eef31,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-46-Strate7-FreeCoordinates-Python.ipynb,424313fc,markdown,fr,f75bc414aeb711c6,"## 1. Le banc : jeu évolutif $G_t$ et deux types de coups
 
@@ -67578,33 +67578,33 @@ et sa suite de tests · `docs/ict/synthese-invariants-dissociations-obstructions
 (section dédiée) · [ICT-15d](ICT-15-IntegratedComplexity/ICT-15d-CechObstruction-Python.ipynb) pour la leçon d'origine sur les verdicts vides.
 
 - **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.",,,,,,,,0bc18cf1eb6fb542,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45b-SpecimensEtTemoins-Python.ipynb,2180fa76,markdown,fr,b25c2d6a25c2b937,"# ICT — Substrat argumentation : spécimens fabulistiques et témoins inversés (Phase B, volet 2)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45b-SpecimensEtTemoins-Python.ipynb,2180fa76,markdown,fr,296fa550382afe69,"# ICT — Substrat argumentation : spécimens fabulistiques et témoins inversés (Phase B, volet 2)
 
 > **Part of** [](https://github.com/jsboige/CoursIA/issues/4588) — *Integrated Causal Trajectories*, graine strate 6. See #7289.
 >
-> **Ce volet** est le deuxième des trois. Il met l'instrument du [volet 1](ICT-Argumentation-BeliefTrajectories-Python.ipynb) sur des **spécimens** : deux fables de La Fontaine codées en AF, puis une paire appariée de témoins Chaplin qui sépare la forme du contenu. Le tier historique est au [volet 3](ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique-Python.ipynb).
+> **Ce volet** est le deuxième des trois. Il met l'instrument du [volet 1](ICT-45-BeliefTrajectories-Python.ipynb) sur des **spécimens** : deux fables de La Fontaine codées en AF, puis une paire appariée de témoins Chaplin qui sépare la forme du contenu. Le tier historique est au [volet 3](ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique-Python.ipynb).
 
-**Navigation** : [README](README.md) | [<< volet 1 — l'instrument](ICT-Argumentation-BeliefTrajectories-Python.ipynb) | [>> volet 3 — tier historique](ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique-Python.ipynb)
+**Navigation** : [README](README.md) | [<< volet 1 — l'instrument](ICT-45-BeliefTrajectories-Python.ipynb) | [>> volet 3 — tier historique](ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique-Python.ipynb)
 
 ***
-",,,,,,,,b25c2d6a25c2b937,,,,,,,,,,,,,,,
+",,,,,,,,296fa550382afe69,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45b-SpecimensEtTemoins-Python.ipynb,f14f84ad,markdown,fr,49e1c3754aa38297,"> **Statut épistémique de ce volet** — **reproduit dans le modèle (périmètre : spécimens codés)** : deux fables de La Fontaine codées **expertement** (Le Loup et l'Agneau, Le Loup et le Chien), puis une paire appariée de témoins bâtie sur le discours final de Chaplin (1940) — même forme, contenu inversé. Ce que ce volet établit : la **fermeture** d'un récit d'englobement n'est **pas structurelle** (à ordres mêlés, les deux graphes laissent revenir la diversité), elle est **chronologique** — le dernier arrivant décide ; et l'instrument **sait refuser** de mesurer (P-tém-3) sur un témoin dont les deux canaux se contredisent, ce qui est la première lame du carnet où l'échec était possible. Ce que ce volet ne tranche pas : la portée de P-tém-1 sur le tier historique, mesurée au [volet 3](ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique-Python.ipynb).
 ",,,,,,,,49e1c3754aa38297,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45b-SpecimensEtTemoins-Python.ipynb,95fd5020,markdown,fr,ad1c0c73a509cd66,"## Ce que couvre ce volet, et ce qu'il suppose
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45b-SpecimensEtTemoins-Python.ipynb,95fd5020,markdown,fr,666525fb08f75587,"## Ce que couvre ce volet, et ce qu'il suppose
 
 | | |
 |---|---|
 | **Objectif** | soumettre l'instrument à des **spécimens** — deux fables codées en AF, une paire appariée de témoins — et éprouver le **refus de mesurer** comme un résultat |
-| **Prérequis** | le [volet 1](ICT-Argumentation-BeliefTrajectories-Python.ipynb) — régimes, agrégation multi-ordres, σ/K, budget de retour, null à degrés conservés |
+| **Prérequis** | le [volet 1](ICT-45-BeliefTrajectories-Python.ipynb) — régimes, agrégation multi-ordres, σ/K, budget de retour, null à degrés conservés |
 | **Durée** | une séance |
 | **Suite** | [volet 3](ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique-Python.ipynb) — corpus chiffré, oracles, codages des deux discours, fermeture comme trajectoire |
-",,,,,,,,ad1c0c73a509cd66,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45b-SpecimensEtTemoins-Python.ipynb,d8649793,markdown,fr,ef8879db786d3a90,"## Le socle repris du volet 1
+",,,,,,,,666525fb08f75587,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45b-SpecimensEtTemoins-Python.ipynb,d8649793,markdown,fr,2b7d1440bcdf71a9,"## Le socle repris du volet 1
 
-Ce volet ne redéfinit pas l'instrument : il reprend les cellules du [volet 1](ICT-Argumentation-BeliefTrajectories-Python.ipynb) qui le posent — setup, régimes, agrégation multi-ordres, budget de retour. C'est une **copie pédagogique déclarée** : `deliberative_af`, `populist_af`, `regime_aggregated`, `regime_sigma_K`, `rng` et `belief_return_budget` sont ceux du volet 1, et les cellules ci-dessous rendent donc, en sortie, les mesures de calibration de ce volet. Elles ne sont pas re-mesurées ici : un lecteur qui veut leurs verdicts les lit au volet 1, où ils sont commentés.
+Ce volet ne redéfinit pas l'instrument : il reprend les cellules du [volet 1](ICT-45-BeliefTrajectories-Python.ipynb) qui le posent — setup, régimes, agrégation multi-ordres, budget de retour. C'est une **copie pédagogique déclarée** : `deliberative_af`, `populist_af`, `regime_aggregated`, `regime_sigma_K`, `rng` et `belief_return_budget` sont ceux du volet 1, et les cellules ci-dessous rendent donc, en sortie, les mesures de calibration de ce volet. Elles ne sont pas re-mesurées ici : un lecteur qui veut leurs verdicts les lit au volet 1, où ils sont commentés.
 
 Pourquoi la cellule du budget est reprise **avec** sa démonstration, et non réduite à sa définition : `belief_return_budget` tire dans le `rng` global du carnet, créé avec la graine 42. Retirer les tirages de la démonstration décalerait l'état du générateur, et les budgets des deux spécimens ne seraient plus ceux du volet 1. Les ordres d'arrivée, eux, sont tirés d'un générateur seedé indépendamment (2024), à la taille de chaque graphe.
-",,,,,,,,ef8879db786d3a90,,,,,,,,,,,,,,,
+",,,,,,,,2b7d1440bcdf71a9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45b-SpecimensEtTemoins-Python.ipynb,imports,code,fr,35cd8207288acebe,"import os, sys, io, itertools
 ICT_ROOT = os.path.abspath('.')
 if ICT_ROOT not in sys.path:
@@ -68515,7 +68515,7 @@ flips_texte = None      # TODO etudiant : bascules a l'ordre du texte
 flips_inverse = None    # TODO etudiant : bascules a l'ordre inverse
 print(""Exercice a completer : compter les bascules des deux ordres et nommer leur cible"")
 ",,,,,,,,27391d9513467539,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45b-SpecimensEtTemoins-Python.ipynb,d0002378,markdown,fr,129ecad6dd225942,"## À retenir
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45b-SpecimensEtTemoins-Python.ipynb,d0002378,markdown,fr,8c2932f45a9a5140,"## À retenir
 
 - Un récit d'englobement se ferme par **l'ordre du texte**, pas par la topologie : à ordres mêlés, la diversité revient.
 - Le **dernier arrivant** décide — et il décide en sens inverse selon que le récit capture ou libère.
@@ -68523,35 +68523,35 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45b-SpecimensEtTemoins-Python.ipynb,d000237
 
 ## Pour aller plus loin
 
-- **[volet 1](ICT-Argumentation-BeliefTrajectories-Python.ipynb) — l'instrument** : régimes, σ, K, spectre, null à degrés conservés, et les quatre verdicts de calibration.
+- **[volet 1](ICT-45-BeliefTrajectories-Python.ipynb) — l'instrument** : régimes, σ, K, spectre, null à degrés conservés, et les quatre verdicts de calibration.
 - **[volet 3](ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique-Python.ipynb) — tier historique** : le corpus chiffré, les deux oracles, les codages des deux discours.
-- **[ICT-Argumentation-TruthMaintenance](ICT-Argumentation-TruthMaintenance-Python.ipynb)** : la maintenance de vérité dans la même strate.
+- **[ICT-45d-TruthMaintenance](ICT-45d-TruthMaintenance-Python.ipynb)** : la maintenance de vérité dans la même strate.
 
 ***
 
 > Carnet issu de l'EPIC #4588. Découpé selon le plan de ventilation de #29398.
-",,,,,,,,129ecad6dd225942,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique-Python.ipynb,eccadd2c,markdown,fr,4f78165dd0a5da77,"# ICT — Substrat argumentation : tier historique et fermeture comme trajectoire (Phase B, volet 3)
+",,,,,,,,8c2932f45a9a5140,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique-Python.ipynb,eccadd2c,markdown,fr,492705d120eb2540,"# ICT — Substrat argumentation : tier historique et fermeture comme trajectoire (Phase B, volet 3)
 
 > **Part of** [](https://github.com/jsboige/CoursIA/issues/4588) — *Integrated Causal Trajectories*, graine strate 6. See #7289.
 >
-> **Ce volet** est le dernier des trois. Il charge le **tier chiffré** des cas historiques, branche les deux oracles, code les deux discours en AF, puis cherche **où vit la fermeture** : dans le graphe, dans le compte des bascules, ou dans leur cible. Il porte le récapitulatif d'arc. Instrument au [volet 1](ICT-Argumentation-BeliefTrajectories-Python.ipynb), spécimens au [volet 2](ICT-Argumentation-BeliefTrajectories-Part2-SpecimensEtTemoins-Python.ipynb).
+> **Ce volet** est le dernier des trois. Il charge le **tier chiffré** des cas historiques, branche les deux oracles, code les deux discours en AF, puis cherche **où vit la fermeture** : dans le graphe, dans le compte des bascules, ou dans leur cible. Il porte le récapitulatif d'arc. Instrument au [volet 1](ICT-45-BeliefTrajectories-Python.ipynb), spécimens au [volet 2](ICT-45b-SpecimensEtTemoins-Python.ipynb).
 
-**Navigation** : [README](README.md) | [<< volet 2 — spécimens et témoins](ICT-Argumentation-BeliefTrajectories-Part2-SpecimensEtTemoins-Python.ipynb) | [>> TruthMaintenance](ICT-Argumentation-TruthMaintenance-Python.ipynb)
+**Navigation** : [README](README.md) | [<< volet 2 — spécimens et témoins](ICT-45b-SpecimensEtTemoins-Python.ipynb) | [>> TruthMaintenance](ICT-45d-TruthMaintenance-Python.ipynb)
 
 ***
-",,,,,,,,4f78165dd0a5da77,,,,,,,,,,,,,,,
+",,,,,,,,492705d120eb2540,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique-Python.ipynb,d1384e78,markdown,fr,38bf9486d16897d3,"> **Statut épistémique de ce volet** — **reproduit dans le modèle (périmètre : deux discours historiques codés, deux oracles)** : le corpus chiffré se charge de bout en bout en émission opaque et refuse **fermé** une mauvaise passphrase ; la sémantique *grounded* de la série est validée contre TweetyProject, puis contre l'organe EPITA, sur le même banc de cas canoniques et aléatoires ; les deux discours (Anschluss 1938, Matsui 1933) sont codés expertement et vérifient les trois seuils P-h. Sur **P-tém-1**, le résultat est net et partiellement contre-intuitif : la fermeture n'est **ni dans le graphe** (la TPM ne voit que la finesse du codage), **ni dans le compte des bascules** (P-traj-1 et P-traj-2 reculent) ; elle est dans la **cible** des extinctions de l'ordre du texte (P-traj-3 passe), et la stabilité de cette cible sous inversion sépare le témoin du discours historique (P-traj-4 recule en prédiction universelle). La transposition à un **corpus** réel d'argumentation reste ouverte : c'est la jonction d'**organe** qui est fermée ici, pas la mesure d'un corpus.
 ",,,,,,,,38bf9486d16897d3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique-Python.ipynb,092826f0,markdown,fr,b3cc94e5b192c524,"## Ce que couvre ce volet, et ce qu'il suppose
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique-Python.ipynb,092826f0,markdown,fr,c36e36fee1c67969,"## Ce que couvre ce volet, et ce qu'il suppose
 
 | | |
 |---|---|
 | **Objectif** | charger le tier chiffré, brancher les deux oracles, coder les deux discours, puis localiser la fermeture — graphe, compte des bascules, ou cible |
-| **Prérequis** | les volets [volet 1](ICT-Argumentation-BeliefTrajectories-Python.ipynb) et [volet 2](ICT-Argumentation-BeliefTrajectories-Part2-SpecimensEtTemoins-Python.ipynb) ; `TWEETY_HOME` (ou `download_tweety_tools.py --lib-dir`) pour l'oracle natif, la pile `SymbolicAI/ArgumentAnalysis` pour l'organe EPITA, et la passphrase de cours de `.env.example` pour le corpus |
+| **Prérequis** | les volets [volet 1](ICT-45-BeliefTrajectories-Python.ipynb) et [volet 2](ICT-45b-SpecimensEtTemoins-Python.ipynb) ; `TWEETY_HOME` (ou `download_tweety_tools.py --lib-dir`) pour l'oracle natif, la pile `SymbolicAI/ArgumentAnalysis` pour l'organe EPITA, et la passphrase de cours de `.env.example` pour le corpus |
 | **Durée** | une à deux séances — les tranches TPM et les nulls à degrés conservés dominent le temps de calcul |
 | **Aucune sortie par défaut** | sans organe, la cellule nomme l'absence et **aucun chiffre n'est produit** : un chiffre par défaut serait indiscernable d'une mesure |
-",,,,,,,,b3cc94e5b192c524,,,,,,,,,,,,,,,
+",,,,,,,,c36e36fee1c67969,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique-Python.ipynb,264d49f9,markdown,fr,e9e640d8d50df57b,"## Le socle repris du volet 1
 
 L'instrument n'est pas redéfini ici : `deliberative_af`, `populist_af`, `regime_aggregated`, `regime_sigma_K`, `rng` et `belief_return_budget` sont ceux du volet 1 — **copie pédagogique déclarée**. S'y ajoutent `degree_preserving_null` (le null à degrés conservés) et `zcol` (la colonne z, qui rend **VIDE** sur un null dégénéré), du même volet.
@@ -69778,32 +69778,32 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Part3-Tier
 Ce substrat (S-arg) prépare la **strate 6** (horizon collaboration agentique et altérité, #7291) : la thèse unificatrice — la réversibilisation comme maintien d'agents autres capables de coopérer — y sera soumise à un **contrat de falsifiabilité** écrit avant tout run.
 
 > **Garde-fou** (issue #7289) : les verdicts ci-dessus portent sur des **topologies** (symétrique vs asymétrique), jamais sur le contenu d'un discours réel. Toute transposition à un corpus réel (Argumentum, `argumentation_analysis`) devra reconduire les mêmes mesures structurelles — et accepter qu'un discours « de son camp » puisse être classé irréversibiliste si la topologie le mesure ainsi.",,,,,,,,c2f748fce3bee4a6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique-Python.ipynb,9627153e,markdown,fr,810375280cff5421,"## Pour aller plus loin
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique-Python.ipynb,9627153e,markdown,fr,71a0af4447af75c0,"## Pour aller plus loin
 
-- **[volet 2](ICT-Argumentation-BeliefTrajectories-Part2-SpecimensEtTemoins-Python.ipynb) — spécimens et témoins** : les deux fables et la paire appariée de témoins, où la fermeture est chronologique.
-- **[volet 1](ICT-Argumentation-BeliefTrajectories-Python.ipynb) — l'instrument** : régimes, σ, K, spectre, null à degrés conservés.
-- **[ICT-Argumentation-QBFAcceptance — l'acceptabilité comme énoncé quantifié](ICT-Argumentation-QBFAcceptance-Python.ipynb)** : l'entrée de la strate 6 — les quantificateurs booléens, du ∀ sceptique au ∃ crédule.
-- **[ICT-Argumentation-TruthMaintenance](ICT-Argumentation-TruthMaintenance-Python.ipynb)** : la maintenance de vérité dans la même strate.
+- **[volet 2](ICT-45b-SpecimensEtTemoins-Python.ipynb) — spécimens et témoins** : les deux fables et la paire appariée de témoins, où la fermeture est chronologique.
+- **[volet 1](ICT-45-BeliefTrajectories-Python.ipynb) — l'instrument** : régimes, σ, K, spectre, null à degrés conservés.
+- **[ICT-45e-QBFAcceptance — l'acceptabilité comme énoncé quantifié](ICT-45e-QBFAcceptance-Python.ipynb)** : l'entrée de la strate 6 — les quantificateurs booléens, du ∀ sceptique au ∃ crédule.
+- **[ICT-45d-TruthMaintenance](ICT-45d-TruthMaintenance-Python.ipynb)** : la maintenance de vérité dans la même strate.
 - **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.
 
 ***
 
 > Carnet issu de l'EPIC #4588. Découpé selon le plan de ventilation de #29398.
-",,,,,,,,810375280cff5421,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45-BeliefTrajectories-Python.ipynb,63256eaf,markdown,fr,4e2aaa0bfecf268d,"# ICT — Substrat argumentation : trajectoires de croyance et dette d'irréversibilité du discours (Phase B, volet 1 — l'instrument)
+",,,,,,,,71a0af4447af75c0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45-BeliefTrajectories-Python.ipynb,63256eaf,markdown,fr,9b4f7e63a7cfc452,"# ICT — Substrat argumentation : trajectoires de croyance et dette d'irréversibilité du discours (Phase B, volet 1 — l'instrument)
 
-> **Part of** [](https://github.com/jsboige/CoursIA/issues/4588) — *Integrated Causal Trajectories*, graine strate 6. See #7289. Pont [ICT-13](ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb) (Axelrod), [ICT-18](ICT-14-ArrowOfTimeReversibilization-Python.ipynb) (σ), [ICT-18b](ICT-14b-ReversibilityBudget-Python.ipynb) (budget B), série [Tweety-5](../../SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb) (Dung AF).
+> **Part of** [](https://github.com/jsboige/CoursIA/issues/4588) — *Integrated Causal Trajectories*, graine strate 6. See #7289. Pont [ICT-09](ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb) (Axelrod), [ICT-14](ICT-14-ArrowOfTimeReversibilization-Python.ipynb) (σ), [ICT-14b](ICT-14b-ReversibilityBudget-Python.ipynb) (budget B), série [Tweety-5](../../SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb) (Dung AF).
 >
 > **Phase A** (grounding : TPM sur états de croyance depuis un AF de Dung) = PR #7336, VERDICT PASS. Ce carnet est la **Phase B** : le substrat argumentation soumis au zoo ICT (σ, K, spectre, budget). Il est découpé en **trois volets** ; celui-ci pose l'instrument et tranche les prédictions structurelles.
 
-**Navigation** : [README](README.md) | [ICT-0-Framing](ICT-0-Framing.md) | [>> volet 2 — spécimens et témoins](ICT-Argumentation-BeliefTrajectories-Part2-SpecimensEtTemoins-Python.ipynb) | [<< amont : ICT-46 — strate 7](ICT-46-Strate7-FreeCoordinates-Python.ipynb)
+**Navigation** : [README](README.md) | [ICT-0-Framing](ICT-0-Framing.md) | [>> volet 2 — spécimens et témoins](ICT-45b-SpecimensEtTemoins-Python.ipynb) | [<< amont : ICT-46 — strate 7](ICT-46-Strate7-FreeCoordinates-Python.ipynb)
 
 ***
 
-S3 (Axelrod, ICT-13) est notre substrat culturel actuel : des agents qui copient des traits. Le substrat argumentation est structurellement plus riche : les états sont des **états de croyance structurés** (les labellings `in/out/undec` d'un AF de Dung), les transitions sont des **actes argumentatifs typés** (l'arrivée d'un argument), et le graphe d'attaque est un **objet spectral naturel**. La **dette d'irréversibilité du discours** (cadrage user 2026-07-18) devient ici mesurable : un régime discursif qui bascule les croyances à sens unique (irréversible, σ élevé) tout en restant compressible (slogans, K faible) s'oppose à un régime délibératif (mises à jour réversibles, σ faible ; nuance incompressible, K élevé).
+S3 (Axelrod, ICT-09) est notre substrat culturel actuel : des agents qui copient des traits. Le substrat argumentation est structurellement plus riche : les états sont des **états de croyance structurés** (les labellings `in/out/undec` d'un AF de Dung), les transitions sont des **actes argumentatifs typés** (l'arrivée d'un argument), et le graphe d'attaque est un **objet spectral naturel**. La **dette d'irréversibilité du discours** (cadrage user 2026-07-18) devient ici mesurable : un régime discursif qui bascule les croyances à sens unique (irréversible, σ élevé) tout en restant compressible (slogans, K faible) s'oppose à un régime délibératif (mises à jour réversibles, σ faible ; nuance incompressible, K élevé).
 
 **Garde-fou anti-idéologique (issue #7289)** : les régimes sont définis par des propriétés **structurelles mesurables** (asymétrie des transitions, compressibilité, spectre du graphe), **jamais** par l'étiquetage a priori d'un contenu. Le notebook doit pouvoir classer un discours « de son propre camp » comme irréversibiliste si les mesures le disent.
-",,,,,,,,4e2aaa0bfecf268d,,,,,,,,,,,,,,,
+",,,,,,,,9b4f7e63a7cfc452,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45-BeliefTrajectories-Python.ipynb,de5ee0e6,markdown,fr,91d402d6b6f45c7b,"> **Statut épistémique de ce volet** — **reproduit dans le modèle (périmètre : régimes structurels synthétiques)** : la dissociation discursive est mesurée sur l'anneau délibératif et la cascade populiste, par σ, K (code MDL deux parties) et le spectre du Laplacien symétrisé du graphe d'attaque. Trois prédictions structurelles sont tranchées ici — **P-disc-1 PARTIEL** (σ n'est pas discriminant à cette taille, la discrimination passe à K), **P-disc-2 PASS** (le spectre sépare les régimes, sur le graphe non orienté), **P-disc-3 PARTIEL** (la diversité est regagnable, faiblement) — et le contrôle apparié **P-disc-4 PARTIEL**. Ce que ce volet **ne tranche pas** : la fermeture d'un récit d'englobement (P-tém-1) et sa lecture de trajectoire, qui vivent sur les spécimens et le tier historique — volets 2 et 3. Portée et détail dans la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md).
 ",,,,,,,,91d402d6b6f45c7b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45-BeliefTrajectories-Python.ipynb,cf34f190,markdown,fr,d5b41de34ae95295,"## Ce que couvre ce volet, et ce qu'il suppose
@@ -70358,24 +70358,24 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45-BeliefTrajectories-Python.ipynb,d653b9e2
 - Le **spectre** du graphe d'attaque est une lecture complémentaire — à condition de se souvenir qu'il lit le graphe **symétrisé**, où la direction des attaques a disparu.
 - Un **null à degrés conservés** est indispensable : sans lui, une signature peut n'être que la finesse du graphe. Et un null qui dégénère rend un verdict **VIDE**, jamais un z-score.
 ",,,,,,,,c5466a17b9c0d123,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45-BeliefTrajectories-Python.ipynb,fe15da00,markdown,fr,c2374c0339e40804,"## Pour aller plus loin
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45-BeliefTrajectories-Python.ipynb,fe15da00,markdown,fr,5d123f880b12af89,"## Pour aller plus loin
 
-- **[volet 2](ICT-Argumentation-BeliefTrajectories-Part2-SpecimensEtTemoins-Python.ipynb) — spécimens et témoins** : deux fables de La Fontaine codées en AF, puis la paire appariée de témoins Chaplin — la première lame où l'échec de l'instrument était possible.
+- **[volet 2](ICT-45b-SpecimensEtTemoins-Python.ipynb) — spécimens et témoins** : deux fables de La Fontaine codées en AF, puis la paire appariée de témoins Chaplin — la première lame où l'échec de l'instrument était possible.
 - **[volet 3](ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique-Python.ipynb) — tier historique** : le corpus chiffré, les deux oracles (TweetyProject, organe EPITA argumentum), les codages des deux discours, et la fermeture lue comme propriété de trajectoire.
-- **[ICT-Argumentation-TruthMaintenance](ICT-Argumentation-TruthMaintenance-Python.ipynb)** : la maintenance de vérité dans la même strate.
+- **[ICT-45d-TruthMaintenance](ICT-45d-TruthMaintenance-Python.ipynb)** : la maintenance de vérité dans la même strate.
 - **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur.
 
 ***
 
 > Carnet issu de l'EPIC #4588. Découpé selon le plan de ventilation de #29398.
-",,,,,,,,c2374c0339e40804,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45f-Capstone-Python.ipynb,3bebe9fc,markdown,fr,8fac2f5b89e40581,"# ICT — Argumentation et croyances : le capstone du palier 20
+",,,,,,,,5d123f880b12af89,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45f-Capstone-Python.ipynb,3bebe9fc,markdown,fr,f6a1b57dafb02226,"# ICT — Argumentation et croyances : le capstone du palier 20
 
-**Navigation** : [Index](README.md) | [<< TruthMaintenance](ICT-Argumentation-TruthMaintenance-Python.ipynb) | [aval : Greffe4](ICT-Greffe4-VoteOnChain-Python.ipynb)
+**Navigation** : [Index](README.md) | [<< TruthMaintenance](ICT-45d-TruthMaintenance-Python.ipynb) | [aval : Greffe4](ICT-45g-VoteOnChain-Python.ipynb) | [section QBF de l’acceptabilité](ICT-45e-QBFAcceptance-Python.ipynb#7-extraction-dune-stratégie-qbf--de-la-validité-à-la-fonction-de-skolem)
 
 **Tête du palier 20.** Ce carnet est le premier document de la série qui tient les cinq maillons de la strate 6 sur le même texte : un corpus réel codé argument par argument, la même trajectoire de croyance soumise à plusieurs lectures concurrentes, quatre témoins négatifs qui peuvent rougir, et le triplet (σ, K, ordre) rendu par un seul appel d'organe.
 
-**Ce qu'il ajoute aux trois carnets de graine.** `ICT-Argumentation-BeliefTrajectories`, `-QBFAcceptance` et `-TruthMaintenance` restent les accrétions du palier : ce carnet les consomme sans les dupliquer. Trois choses n'existaient nulle part avant :
+**Ce qu'il ajoute aux trois carnets de graine.** `ICT-45-BeliefTrajectories`, `ICT-45e-QBFAcceptance` et `ICT-45d-TruthMaintenance` restent les accrétions du palier : ce carnet les consomme sans les dupliquer. Trois choses n'existaient nulle part avant :
 
 1. **le triplet assemblé** — `ict.triplet.assembler_triplet` rend (σ, K, ordre) en un appel, là où la graine faisait trois lectures dispersées dans trois formats ;
 2. **le test de non-dégénérescence de l'instrument** (section 2) : à ordre narratif unique, σ et K ne dépendent pas du graphe d'attaque. Ce n'est pas une nuance, c'est la condition de validité de toute lecture qui les compare ;
@@ -70383,7 +70383,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45f-Capstone-Python.ipynb,3bebe9fc,markdown
 
 **Statut épistémique.** Reproduit dans le modèle et mesuré ci-dessous : la chaîne s'exécute de bout en bout, les organes sont invoqués et non réécrits, et K sépare les régimes discursifs dans le sens prédit. En ré-établissement : la jambe σ, que ce carnet rapporte comme **non résolue** avec sa cause mesurée, au lieu d'un `z = +inf` qui ne veut rien dire.
 
-**Ce carnet ne rejoue pas** : ni solveur de Dung, ni sémantique de labelling, ni estimateur d'entropie, ni compresseur. Tous sont dans `ict/`, invoqués par import.",,,,,,,,8fac2f5b89e40581,,,,,,,,,,,,,,,
+**Ce carnet ne rejoue pas** : ni solveur de Dung, ni sémantique de labelling, ni estimateur d'entropie, ni compresseur. Tous sont dans `ict/`, invoqués par import.",,,,,,,,f6a1b57dafb02226,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45f-Capstone-Python.ipynb,77b55dae,markdown,fr,d6b33419ec71d829,"## Le corpus : provenance, licences, et ce qui n'entre pas dans le dépôt
 
 Le corpus du palier 20 est à quatre tiers. Ce carnet n'en consomme qu'un, et le dit :
@@ -71251,10 +71251,10 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45f-Capstone-Python.ipynb,bca38d34,markdown
 **Ce qui reste ouvert.** Définir des protocoles distincts pour les engagements incompatibles, les réinterprétations et les révisions coûteuses, puis mesurer séparément leur coût ; invoquer les opérateurs de révision CrMas plutôt que les événements abstraits `add` / `retract` ; et appliquer le protocole des quatre lectures à un corpus **annoté** de taille suffisante, seul moyen de donner une marge à la comparaison du témoin 4. La réinterprétation est ici représentée par le basculement entre les extrémités d'une attaque existante ; les révisions coûteuses par trois cycles de quatre événements, identiques dans leur motif abstrait aux alternances des engagements incompatibles. Ce sont des scénarios déclarés, pas des annotations humaines.
 
 **Ce que ce carnet ne fait pas, et le dit.** Il ne rejoue pas les trois carnets de graine (ils restent les accrétions du palier), il ne déchiffre pas le corpus chiffré nommé (la passphrase n'est pas disponible sur cette lane, ces pièces restent `SOURCE_INDISPONIBLE`), et il ne fabrique aucun extrait d'une œuvre sous droits : le discours de Chaplin est récupéré à l'exécution et seuls ses comptes sont publiés.",,,,,,,,0dbecb036865bf1d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45f-Capstone-Python.ipynb,ea282c1e,markdown,fr,190889acdd79996f,"## Pour aller plus loin
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45f-Capstone-Python.ipynb,ea282c1e,markdown,fr,4eac973f7cf8f8e6,"## Pour aller plus loin
 
-- **[ICT-Greffe4 — Le vote argumenté sur chaîne](ICT-Greffe4-VoteOnChain-Python.ipynb)** : la boucle fermée Argumentation → Choix social → SmartContracts — les mesures de ce capstone deviennent des bulletins vérifiables.
-- **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.",,,,,,,,190889acdd79996f,,,,,,,,,,,,,,,
+- **[ICT-45g — Le vote argumenté sur chaîne (greffe 4)](ICT-45g-VoteOnChain-Python.ipynb)** : la boucle fermée Argumentation → Choix social → SmartContracts — les mesures de ce capstone deviennent des bulletins vérifiables.
+- **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.",,,,,,,,4eac973f7cf8f8e6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45f-Capstone-Python.ipynb,fa3003bb,markdown,fr,48813fbde8c0f1a7,"## 8. Quatre familles de trajectoires non monotones
 
 Les sections 2–5 ont isolé une limite de protocole : l'arrivée monotone interdit le retrait d'un engagement. La nouvelle API `belief_trajectory_events` garde le solveur grounded et l'AF induit, mais expose des événements `add` / `retract` explicites ; l'ancienne API reste inchangée. Les quatre intitulés sont opérationnalisés comme scénarios sur les deux AF publics déjà codés : **retrait**, **engagements incompatibles**, **réinterprétation** et **révision coûteuse**.
@@ -71416,19 +71416,19 @@ for family in FAMILLES_EVENEMENTS:
     verdict_sigma = 'SIGMA_BELOW_NULL' if r['sigma_z'] < 0 else 'SIGMA_AT_OR_ABOVE_NULL'
     verdict_k = 'K_BELOW_NULL' if r['K_z'] < 0 else 'K_AT_OR_ABOVE_NULL'
     print('%-29s %s ; %s' % (family, verdict_sigma, verdict_k))",,,,,,,,e915ff3a5aa7575a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45e-QBFAcceptance-CSharp.ipynb,cell-000,markdown,fr,7da5ca42380fa787,"# Argumentation strate 6 — Acceptabilité QBF : quantificateurs par énumération, crédule et sceptique
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45e-QBFAcceptance-CSharp.ipynb,cell-000,markdown,fr,03428ca9fac89d1a,"# Argumentation strate 6 — Acceptabilité QBF : quantificateurs par énumération, crédule et sceptique
 
-**Navigation** : [Index](README.md) | [<< TruthMaintenance](ICT-Argumentation-TruthMaintenance-Python.ipynb) | [>> Capstone](ICT-Argumentation-Capstone-Python.ipynb) | [Version Python](ICT-Argumentation-QBFAcceptance-Python.ipynb)
+**Navigation** : [Index](README.md) | [<< TruthMaintenance](ICT-45d-TruthMaintenance-Python.ipynb) | [>> Capstone](ICT-45f-Capstone-Python.ipynb) | [Version Python](ICT-45e-QBFAcceptance-Python.ipynb)
 
 **Série** : ICT-Series (strate 6, argumentation).
 
-Ce carnet est le troisième de la famille `ICT-Argumentation-*` : après les trajectoires de croyance Dung ([`ICT-Argumentation-BeliefTrajectories-Python`](ICT-Argumentation-BeliefTrajectories-Python.ipynb)) et la mémoire de justification JTMS/ATMS (`ICT-Argumentation-TruthMaintenance-Python`), il ajoute l'angle **complexité computationnelle** : lire l'*acceptabilité* d'un argument comme une **formule booléenne quantifiée** (QBF) — et la résoudre à la main, par énumération naïve, pour voir ce que « quantifier » veut dire.
+Ce carnet est le troisième des carnets de graine de la strate 6 (famille `ICT-45*`) : après les trajectoires de croyance Dung ([`ICT-45-BeliefTrajectories-Python`](ICT-45-BeliefTrajectories-Python.ipynb)) et la mémoire de justification JTMS/ATMS (`ICT-45d-TruthMaintenance-Python`), il ajoute l'angle **complexité computationnelle** : lire l'*acceptabilité* d'un argument comme une **formule booléenne quantifiée** (QBF) — et la résoudre à la main, par énumération naïve, pour voir ce que « quantifier » veut dire.
 
 **Cadre.** Une QBF est une formule propositionnelle dont les variables sont préfixées de quantificateurs ∀ (pour tout) et ∃ (il existe). Décider si une QBF est valide est le problème canonique **PSPACE-complet** (Papadimitriou 1994) : chaque bloc de quantificateurs multiplie le travail de l'évaluateur. Notre moteur n'est PAS un solveur SOTA — c'est le contraire assumé : une **énumération exhaustive** en `2^n` qui rend chaque quantificateur visible comme une boucle. C'est précisément la leçon : le quantificateur n'est pas une notation, c'est un coût.
 
 **Statut épistémique.** Ce carnet est une *restitution pédagogique mesurée* : chaque valeur affichée est recalculée par le code de la cellule qui l'imprime, et les contrôles `CONFORME=` rejouent les invariants à chaque exécution — aucun chiffre n'est écrit à la main. La preuve différentielle « 16/16 surfaces identiques » et les 21 gates à littéraux figés de [`ict/tests/test_qbf.py`](ict/tests/test_qbf.py) (tête `a5ac1a5d`) concernaient le **port Python** (`ict/qbf.py`) face au module EPITA `qbf_native.py` : ils ne mesurent pas cette implémentation C#. Le jumeau C# rejoue les mêmes instances (mêmes cadres, mêmes préfixes de quantificateurs, mêmes matrices) et recalcule les mêmes valeurs ; l'attestation de fin de carnet énonce précisément ce qui est vérifié ici — la parité sémantique des instances et des valeurs — et ce qui ne l'est pas.
 
-**Organ-first — copie pédagogique déclarée.** Le moteur C# `IctCSharp` est un port déclaré du module EPITA `argumentation_analysis/agents/core/logic/qbf_native.py` (né au commit `0d2ac1b0`), enseigné par le notebook EPITA `belief_revision.ipynb` §5. Aucun moteur QBF n'existe sous forme d'organe invoquable dans ce dépôt : la seule sémantique Dung réelle du jumeau vit dans `IctCSharp.DungFramework`, qui fournit notamment `PreferredExtensions` (l'organe calcule désormais la sémantique dont la question sceptique a besoin). Les détails vivent dans la section conclusion.",,,,,,,,7da5ca42380fa787,,,,,,,,,,,,,,,
+**Organ-first — copie pédagogique déclarée.** Le moteur C# `IctCSharp` est un port déclaré du module EPITA `argumentation_analysis/agents/core/logic/qbf_native.py` (né au commit `0d2ac1b0`), enseigné par le notebook EPITA `belief_revision.ipynb` §5. Aucun moteur QBF n'existe sous forme d'organe invoquable dans ce dépôt : la seule sémantique Dung réelle du jumeau vit dans `IctCSharp.DungFramework`, qui fournit notamment `PreferredExtensions` (l'organe calcule désormais la sémantique dont la question sceptique a besoin). Les détails vivent dans la section conclusion.",,,,,,,,03428ca9fac89d1a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45e-QBFAcceptance-CSharp.ipynb,cell-001,markdown,fr,48ec04e727e558ee,"## 1. Setup — les organes
 
 Deux organes BCL : `IctCSharp.DungFramework` (cadres de Dung, labeling grounded — et extensions préférées) et `IctCSharp.QbfEngine` (AST à quantificateurs, parseur, énumérateur, acceptabilité crédule/sceptique). Convention de la série : BCL-only, déterminisme complet, CPU pur. Les sorties n'impriment que des noms d'organes — aucun chemin machine.",,,,,,,,48ec04e727e558ee,,,,,,,,,,,,,,,
@@ -72384,11 +72384,11 @@ if (!conforme)
     throw new InvalidOperationException($""Verdict sceptique inattendu : {rt.Accepted}"");
 }",,,,,,,,cc7ad0c5683785e9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45e-QBFAcceptance-CSharp.ipynb,cell-026,markdown,fr,aa1727d32195f976,"Récapitulons la dualité telle que le code la montre, colonne par colonne : la question crédule parcourt les **admissibles** (ensembles sans conflit qui se défendent — sans exigence de maximalité) et s'arrête au premier témoin ; la question sceptique parcourt les **préférées** (les admissibles maximaux, obtenus par l'organe) et exige la présence dans toutes. Entre les deux collections, la maximalité : elle ne change aucun statut sur les cas symétriques (Nixon), mais elle change tout dès qu'un argument non attaqué vient compléter les mondes possibles — `c` rejoint chaque préférée du Nixon sans jamais être mis en cause. L'agent crédule et l'agent sceptique divergent exactement là où la structure rend un monde inévitable pour l'un et contingent pour l'autre.",,,,,,,,aa1727d32195f976,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45e-QBFAcceptance-CSharp.ipynb,cell-027,markdown,fr,eb571089bf2d42a0,"## 6. Le pont : théorème de Dung relu comme inclusion, et témoin négatif
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45e-QBFAcceptance-CSharp.ipynb,cell-027,markdown,fr,41274bab03bbdc05,"## 6. Le pont : théorème de Dung relu comme inclusion, et témoin négatif
 
-Il reste à relier les deux organes du carnet précédent et celui-ci. Le théorème structurel (Dung 1995) : **l'extension grounded est incluse dans chaque extension préférée**. Le grounded — construit par point fixe du labeling (voir [`ICT-Argumentation-BeliefTrajectories-Python`](ICT-Argumentation-BeliefTrajectories-Python.ipynb)) — est le noyau minimal ; chaque préférée est un monde maximal cohérent avec ce noyau. En langage quantifié : ce qui est accepté *sans hypothèse* (∀ implicite du point fixe) survit dans *tous* les mondes maximaux.
+Il reste à relier les deux organes du carnet précédent et celui-ci. Le théorème structurel (Dung 1995) : **l'extension grounded est incluse dans chaque extension préférée**. Le grounded — construit par point fixe du labeling (voir [`ICT-45-BeliefTrajectories-Python`](ICT-45-BeliefTrajectories-Python.ipynb)) — est le noyau minimal ; chaque préférée est un monde maximal cohérent avec ce noyau. En langage quantifié : ce qui est accepté *sans hypothèse* (∀ implicite du point fixe) survit dans *tous* les mondes maximaux.
 
-Le bloc suivant est le **témoin négatif** du carnet : il échoue si l'organe Dung dérive, si `PreferredExtensions` diverge de la sémantique, ou si le labeling grounded change. Il rejoue l'inclusion sur quatre instances à chaque exécution.",,,,,,,,eb571089bf2d42a0,,,,,,,,,,,,,,,
+Le bloc suivant est le **témoin négatif** du carnet : il échoue si l'organe Dung dérive, si `PreferredExtensions` diverge de la sémantique, ou si le labeling grounded change. Il rejoue l'inclusion sur quatre instances à chaque exécution.",,,,,,,,41274bab03bbdc05,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45e-QBFAcceptance-CSharp.ipynb,cell-028,code,fr,8c215bdaf4635fe8,"using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -72464,7 +72464,7 @@ object Exercice3EcartGroundedSceptique()
 }
 
 Exercice3EcartGroundedSceptique();",,,,,,,,1dc57a0118f58927,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45e-QBFAcceptance-CSharp.ipynb,cell-032,markdown,fr,40a4f75e534db00b,"## À retenir
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45e-QBFAcceptance-CSharp.ipynb,cell-032,markdown,fr,b5815e113e8076fe,"## À retenir
 
 *Ce que le carnet a établi. (1) Les quantificateurs booléens se lisent stratégiquement — ordre de jeu, répondant intérieur — et l'ordre n'est pas commutatif (§2). (2) Un parseur à précédences sans parenthèses fait des choix de lecture qu'il faut savoir voir (§3). (3) L'acceptabilité crédule est un ∃ **matérialisé** par l'énumération des coalitions défensives — la chaîne défensive et le cycle impair sont les deux cas qui cassent l'intuition individuelle (§4). (4) L'acceptabilité sceptique est un ∀ sur les extensions préférées, calculées par l'organe natif Dung que ce carnet dote de `PreferredExtensions` (§5). (5) Le théorème grounded ⊆ chaque préférée relie ce carnet au carnet Dung précédent — témoin négatif rejoué à chaque exécution (§6).*
 
@@ -72484,25 +72484,25 @@ Les trois exercices du carnet, chacun bornant une marche du quantificateur :
 
 **Références.** Dung, P. M. (1995). *On the Acceptability of Arguments and its Fundamental Role in Nonmonotonic Reasoning, Logic Programming, and n-Person Games*. Artificial Intelligence 77. · Papadimitriou, C. (1994). *Computational Complexity* — QBF et la hiérarchie polynomiale. · Pollock, J. (1987). *Defeasible Reasoning* — le Nixon diamond. · Source distillée : `2025-Epita-Intelligence-Symbolique`, `argumentation_analysis/agents/core/logic/qbf_native.py`.
 
-- **[ICT-Argumentation-TruthMaintenance — la révision des croyances](ICT-Argumentation-TruthMaintenance-Python.ipynb)** : la couche révision du substrat argumentation — du JTMS à l'ATMS.
+- **[ICT-45d-TruthMaintenance — la révision des croyances](ICT-45d-TruthMaintenance-Python.ipynb)** : la couche révision du substrat argumentation — du JTMS à l'ATMS.
 - **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.
 
-**Suivant — strate 6** : [→ ICT-Argumentation-TruthMaintenance-Python](ICT-Argumentation-TruthMaintenance-Python.ipynb) — la couche révision des croyances (JTMS/ATMS), troisième carnet de la strate avant le capstone.
+**Suivant — strate 6** : [→ ICT-45d-TruthMaintenance-Python](ICT-45d-TruthMaintenance-Python.ipynb) — la couche révision des croyances (JTMS/ATMS), troisième carnet de la strate avant le capstone.
 
-> Carnet issu de l'EPIC #4588.",,,,,,,,40a4f75e534db00b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45e-QBFAcceptance-Python.ipynb,0edd9247,markdown,fr,fc34598fa865c584,"# Argumentation strate 6 — Acceptabilité QBF : quantificateurs par énumération, crédule et sceptique
+> Carnet issu de l'EPIC #4588.",,,,,,,,b5815e113e8076fe,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45e-QBFAcceptance-Python.ipynb,0edd9247,markdown,fr,f2bb3c0e765f5169,"# Argumentation strate 6 — Acceptabilité QBF : quantificateurs par énumération, crédule et sceptique
 
-**Navigation** : [Index](README.md) | [<< TruthMaintenance](ICT-Argumentation-TruthMaintenance-Python.ipynb) | [>> Capstone](ICT-Argumentation-Capstone-Python.ipynb) | [Version C#](ICT-Argumentation-QBFAcceptance-CSharp.ipynb)
+**Navigation** : [Index](README.md) | [<< TruthMaintenance](ICT-45d-TruthMaintenance-Python.ipynb) | [>> Capstone](ICT-45f-Capstone-Python.ipynb) | [Version C#](ICT-45e-QBFAcceptance-CSharp.ipynb) | [Version Rust](ICT-45e-QBFAcceptance-Rust.ipynb)
 
 **Série** : ICT-Series (strate 6, argumentation) · **Epic** [#4588](https://github.com/jsboige/CoursIA/issues/4588) · **Issue** [#17339](https://github.com/jsboige/CoursIA/issues/17339) — distillation Triple Distillation, volet ICT.
 
-Ce carnet est le troisième de la famille `ICT-Argumentation-*` : après les trajectoires de croyance Dung ([`ICT-Argumentation-BeliefTrajectories-Python`](ICT-Argumentation-BeliefTrajectories-Python.ipynb)) et la mémoire de justification JTMS/ATMS (`ICT-Argumentation-TruthMaintenance-Python`), il ajoute l'angle **complexité computationnelle** : lire l'*acceptabilité* d'un argument comme une **formule booléenne quantifiée** (QBF) — et la résoudre à la main, par énumération naïve, pour voir ce que « quantifier » veut dire.
+Ce carnet est le troisième des carnets de graine de la strate 6 (famille `ICT-45*`) : après les trajectoires de croyance Dung ([`ICT-45-BeliefTrajectories-Python`](ICT-45-BeliefTrajectories-Python.ipynb)) et la mémoire de justification JTMS/ATMS (`ICT-45d-TruthMaintenance-Python`), il ajoute l'angle **complexité computationnelle** : lire l'*acceptabilité* d'un argument comme une **formule booléenne quantifiée** (QBF) — et la résoudre à la main, par énumération naïve, pour voir ce que « quantifier » veut dire.
 
 **Cadre.** Une QBF est une formule propositionnelle dont les variables sont préfixées de quantificateurs ∀ (pour tout) et ∃ (il existe). Décider si une QBF est valide est le problème canonique **PSPACE-complet** (Papadimitriou 1994) : chaque bloc de quantificateurs multiplie le travail de l'évaluateur. Notre moteur n'est PAS un solveur SOTA — c'est le contraire assumé : une **énumération exhaustive** en `2^n` qui rend chaque quantificateur visible comme une boucle. C'est précisément la leçon : le quantificateur n'est pas une notation, c'est un coût.
 
 **Statut épistémique.** Ce carnat est une *restitution pédagogique mesurée* : les sorties committées proviennent d'un port dont la fidélité à la source est prouvée par **exécution différentielle** (16/16 surfaces identiques, tête `a5ac1a5d`) et par des littéraux figés dans [`ict/tests/test_qbf.py`](ict/tests/test_qbf.py) (21 gates). Aucun chiffre de ce carnet n'est écrit à la main : chaque valeur citée dans la prose est lue sur la sortie committée de la cellule qui la produit.
 
-**Organ-first — copie pédagogique déclarée.** Le moteur [`ict/qbf.py`](ict/qbf.py) est un port déclaré du module EPITA `argumentation_analysis/agents/core/logic/qbf_native.py` (né au commit `0d2ac1b0`), enseigné par le notebook EPITA `belief_revision.ipynb` §5. Aucun moteur QBF n'existe sous forme d'organe invoquable dans ce dépôt : la seule sémantique Dung réelle vit dans [`ict/argumentation.py`](ict/argumentation.py), que ce carnet **étend** d'une fonction `preferred_extensions` (l'organe calcule désormais la sémantique dont la question sceptique a besoin). Les détails vivent dans la section conclusion.",,,,,,,,fc34598fa865c584,,,,,,,,,,,,,,,
+**Organ-first — copie pédagogique déclarée.** Le moteur [`ict/qbf.py`](ict/qbf.py) est un port déclaré du module EPITA `argumentation_analysis/agents/core/logic/qbf_native.py` (né au commit `0d2ac1b0`), enseigné par le notebook EPITA `belief_revision.ipynb` §5. Aucun moteur QBF n'existe sous forme d'organe invoquable dans ce dépôt : la seule sémantique Dung réelle vit dans [`ict/argumentation.py`](ict/argumentation.py), que ce carnet **étend** d'une fonction `preferred_extensions` (l'organe calcule désormais la sémantique dont la question sceptique a besoin). Les détails vivent dans la section conclusion.",,,,,,,,f2bb3c0e765f5169,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45e-QBFAcceptance-Python.ipynb,feaad7ac,markdown,fr,947c8f0e20ad07bc,"## 1. Setup — les organes
 
 Deux organes : [`ict.argumentation`](ict/argumentation.py) (cadres de Dung, labeling grounded — et depuis ce carnet, extensions préférées) et [`ict.qbf`](ict/qbf.py) (AST à quantificateurs, parseur, énumérateur, acceptabilité crédule/sceptique). Convention de la série : numpy-free, déterminisme complet, CPU pur. Les sorties n'impriment que des `basename` — aucun chemin machine.",,,,,,,,947c8f0e20ad07bc,,,,,,,,,,,,,,,
@@ -72662,11 +72662,11 @@ print('tweety preferred :', sorted(rt['preferred_extensions']))
 print('a sceptiquement accepte :', rt['accepted'])
 assert rt['accepted'] is True",,,,,,,,1263400be60f3453,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45e-QBFAcceptance-Python.ipynb,31e05926,markdown,fr,aa1727d32195f976,"Récapitulons la dualité telle que le code la montre, colonne par colonne : la question crédule parcourt les **admissibles** (ensembles sans conflit qui se défendent — sans exigence de maximalité) et s'arrête au premier témoin ; la question sceptique parcourt les **préférées** (les admissibles maximaux, obtenus par l'organe) et exige la présence dans toutes. Entre les deux collections, la maximalité : elle ne change aucun statut sur les cas symétriques (Nixon), mais elle change tout dès qu'un argument non attaqué vient compléter les mondes possibles — `c` rejoint chaque préférée du Nixon sans jamais être mis en cause. L'agent crédule et l'agent sceptique divergent exactement là où la structure rend un monde inévitable pour l'un et contingent pour l'autre.",,,,,,,,aa1727d32195f976,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45e-QBFAcceptance-Python.ipynb,9686d627,markdown,fr,e9e28ef07a425215,"## 6. Le pont : théorème de Dung relu comme inclusion, et témoin négatif
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45e-QBFAcceptance-Python.ipynb,9686d627,markdown,fr,1a97b0ac9717b36e,"## 6. Le pont : théorème de Dung relu comme inclusion, et témoin négatif
 
-Il reste à relier les deux organes du carnet précédent et celui-ci. Le théorème structurel (Dung 1995) : **l'extension grounded est incluse dans chaque extension préférée**. Le grounded — construit par point fixe du labeling (voir [`ICT-Argumentation-BeliefTrajectories-Python`](ICT-Argumentation-BeliefTrajectories-Python.ipynb)) — est le noyau minimal ; chaque préférée est un monde maximal cohérent avec ce noyau. En langage quantifié : ce qui est accepté *sans hypothèse* (∀ implicite du point fixe) survit dans *tous* les mondes maximaux.
+Il reste à relier les deux organes du carnet précédent et celui-ci. Le théorème structurel (Dung 1995) : **l'extension grounded est incluse dans chaque extension préférée**. Le grounded — construit par point fixe du labeling (voir [`ICT-45-BeliefTrajectories-Python`](ICT-45-BeliefTrajectories-Python.ipynb)) — est le noyau minimal ; chaque préférée est un monde maximal cohérent avec ce noyau. En langage quantifié : ce qui est accepté *sans hypothèse* (∀ implicite du point fixe) survit dans *tous* les mondes maximaux.
 
-Le bloc suivant est le **témoin négatif** du carnet : il échoue si l'organe Dung dérive, si `preferred_extensions` diverge de la sémantique, ou si le labeling grounded change. Il rejoue l'inclusion sur quatre instances à chaque exécution.",,,,,,,,e9e28ef07a425215,,,,,,,,,,,,,,,
+Le bloc suivant est le **témoin négatif** du carnet : il échoue si l'organe Dung dérive, si `preferred_extensions` diverge de la sémantique, ou si le labeling grounded change. Il rejoue l'inclusion sur quatre instances à chaque exécution.",,,,,,,,1a97b0ac9717b36e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45e-QBFAcceptance-Python.ipynb,09749562,code,fr,9b934fcf8b9854b9,"cas = [
     (""nixon 2"", arg.nixon_diamond()),
     (""tweety"", arg.tweety_bird()),
@@ -72702,7 +72702,7 @@ def exercice_3_ecart_grounded_sceptique():
 
 exercice_3_ecart_grounded_sceptique()
 ",,,,,,,,6ee3016d34b38cfa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45e-QBFAcceptance-Python.ipynb,a05514bd,markdown,fr,bdf4b073e5e21503,"## À retenir
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45e-QBFAcceptance-Python.ipynb,a05514bd,markdown,fr,cc3926ee7dc7c76a,"## À retenir
 
 *Ce que le carnet a établi. (1) Les quantificateurs booléens se lisent stratégiquement — ordre de jeu, répondant intérieur — et l'ordre n'est pas commutatif (§2). (2) Un parseur à précédences sans parenthèses fait des choix de lecture qu'il faut savoir voir (§3). (3) L'acceptabilité crédule est un ∃ **matérialisé** par l'énumération des coalitions défensives — la chaîne défensive et le cycle impair sont les deux cas qui cassent l'intuition individuelle (§4). (4) L'acceptabilité sceptique est un ∀ sur les extensions préférées, calculées par l'organe natif Dung que ce carnet dote de `preferred_extensions` (§5). (5) Le théorème grounded ⊆ chaque préférée relie ce carnet au carnet Dung précédent — témoin négatif rejoué à chaque exécution (§6).*
 
@@ -72720,15 +72720,15 @@ Les trois exercices du carnet, chacun bornant une marche du quantificateur :
 
 **Références.** Dung, P. M. (1995). *On the Acceptability of Arguments and its Fundamental Role in Nonmonotonic Reasoning, Logic Programming, and n-Person Games*. Artificial Intelligence 77. · Papadimitriou, C. (1994). *Computational Complexity* — QBF et la hiérarchie polynomiale. · Pollock, J. (1987). *Defeasible Reasoning* — le Nixon diamond. · Source distillée : `2025-Epita-Intelligence-Symbolique`, `argumentation_analysis/agents/core/logic/qbf_native.py`.
 
-- **[ICT-Argumentation-TruthMaintenance — la révision des croyances](ICT-Argumentation-TruthMaintenance-Python.ipynb)** : la couche révision du substrat argumentation — du JTMS à l'ATMS.
+- **[ICT-45d-TruthMaintenance — la révision des croyances](ICT-45d-TruthMaintenance-Python.ipynb)** : la couche révision du substrat argumentation — du JTMS à l'ATMS.
 - **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.
 
-**Suivant — strate 6** : [→ ICT-Argumentation-TruthMaintenance-Python](ICT-Argumentation-TruthMaintenance-Python.ipynb) — la couche révision des croyances (JTMS/ATMS), troisième carnet de la strate avant le capstone.",,,,,,,,bdf4b073e5e21503,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45d-TruthMaintenance-CSharp.ipynb,cell-000,markdown,fr,4a635e95fe4f4a5f,"# ICT — Substrat argumentation : maintenance de la verite, du JTMS a l'ATMS (strate 6)
+**Suivant — strate 6** : [→ ICT-45d-TruthMaintenance-Python](ICT-45d-TruthMaintenance-Python.ipynb) — la couche révision des croyances (JTMS/ATMS), troisième carnet de la strate avant le capstone.",,,,,,,,cc3926ee7dc7c76a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45d-TruthMaintenance-CSharp.ipynb,cell-000,markdown,fr,7f4ce4063c00d213,"# ICT — Substrat argumentation : maintenance de la verite, du JTMS a l'ATMS (strate 6)
 
-**Navigation** : [Index](README.md) | [<< BeliefTrajectories](ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique-Python.ipynb) | [>> QBFAcceptance](ICT-Argumentation-QBFAcceptance-Python.ipynb) | [jumeau Python](ICT-Argumentation-TruthMaintenance-Python.ipynb)
+**Navigation** : [Index](README.md) | [<< BeliefTrajectories](ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique-Python.ipynb) | [>> QBFAcceptance](ICT-45e-QBFAcceptance-Python.ipynb) | [jumeau Python](ICT-45d-TruthMaintenance-Python.ipynb)
 
-Carnet de **distillation** : le materiau source est la distillation-outil EPITA 2025 Argumentation, projet `1.4.1-JTMS` (issues EPITA #1961 phase 4, pipeline arrete le 15/09). Il complete l'instrument [`ICT-Argumentation-BeliefTrajectories-Python`](ICT-Argumentation-BeliefTrajectories-Python.ipynb) (Phase B, #7742) : la ou la Phase B suivait la **trajectoire** de croyances d'un debat sous semantique grounded, ce carnet distille les **mecanismes de revision** eux-memes — comment un systeme de croyances maintient sa coherence quand une premisse tombe. Trois objets : le JTMS (un seul etat courant, revise par evenement), l'ATMS (tous les environnements d'hypotheses d'un coup), et le pont vers l'AF de Dung deja porte par l'organe `ict.argumentation` (Phase A, #7336).",,,,,,,,4a635e95fe4f4a5f,,,,,,,,,,,,,,,
+Carnet de **distillation** : le materiau source est la distillation-outil EPITA 2025 Argumentation, projet `1.4.1-JTMS` (issues EPITA #1961 phase 4, pipeline arrete le 15/09). Il complete l'instrument [`ICT-45-BeliefTrajectories-Python`](ICT-45-BeliefTrajectories-Python.ipynb) (Phase B, #7742) : la ou la Phase B suivait la **trajectoire** de croyances d'un debat sous semantique grounded, ce carnet distille les **mecanismes de revision** eux-memes — comment un systeme de croyances maintient sa coherence quand une premisse tombe. Trois objets : le JTMS (un seul etat courant, revise par evenement), l'ATMS (tous les environnements d'hypotheses d'un coup), et le pont vers l'AF de Dung deja porte par l'organe `ict.argumentation` (Phase A, #7336).",,,,,,,,7f4ce4063c00d213,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45d-TruthMaintenance-CSharp.ipynb,cell-001,markdown,fr,f85412dca4365e54,"> **Statut epistemique** — **Sans verdict a ce jour** : aucune ligne de la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne ce notebook ; son statut epistemique sera porte par la matrice le cas echeant.
 
 > **Declaration organ-first** (regle `organ-first-implementation`) : ce carnet est une **copie pedagogique declaree** du projet EPITA `1.4.1-JTMS` (fichiers `jtms.py` et `atms.py`, mesures firsthand a la tete `487210fb` du clone local le 2026-09-22). Le port Python vit dans l'organe [`ict/truth_maintenance.py`](ict/truth_maintenance.py) ; sa **fidelite est prouvee par execution differentielle** contre le code source original : 5 corpus/cas (corpus `simple_beliefs` avec et sans premisse, cas cycle, ATMS avec purge retroactive, corpus `no_justification`) produisent des tables **byte-identiques** — les valeurs de reference de ce carnet sont citees depuis la source. Le port C# des organes vit dans ce carnet. Divergences declarees : pas de `networkx` (SCC par fermeture d'accessibilite), pas de `pyvis` (tables au lieu de HTML), pas d'emojis, nom de methode orthographie. Les **quirks mesures** de la source sont conserves et enseignes, pas corriges (sections 3 et 4).",,,,,,,,f85412dca4365e54,,,,,,,,,,,,,,,
@@ -73165,30 +73165,31 @@ object exercice_3_pont_limite()
 }
 Console.WriteLine(""Exercice 3 a completer — la limite du pont."");
 var resultat_3 = exercice_3_pont_limite();",,,,,,,,f986ea681c354391,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45d-TruthMaintenance-CSharp.ipynb,cell-022,markdown,fr,d42992213da7e030,"## À retenir
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45d-TruthMaintenance-CSharp.ipynb,cell-022,markdown,fr,a64d73447d64ea62,"## À retenir
 
 *Ce carnet a distille la couche **revision** de l'argumentation : un moteur JTMS qui maintient un etat courant revisable (avec sa negation-as-failure mesuree et son refus de mesurer les boucles), un moteur ATMS qui porte tous les mondes d'hypotheses simultanement (avec sa purge retroactive et son nogood non persistant — quirk conserve, perte documentee), et un pont vers la semantique grounded de l'organe Phase A, verifie par temoin negatif. La **fidelite** n'est pas une impression : chaque valeur affichee est comparee aux references citees de la source EPITA (tete `487210fb`), et les gates 1-6 des tests de l'organe Python (`ict/tests/test_truth_maintenance.py`) rejouent ces litteraux a chaque CI.*
 
-**Sources et provenance** : distillation-outil EPITA 2025 Argumentation, projet `1.4.1-JTMS` (`jtms.py`, `atms.py`, corpus `Beliefs/*.json`), issues EPITA #1961 phase 4 — port Python declare dans [`ict/truth_maintenance.py`](ict/truth_maintenance.py), port C# dans ce carnet. Organe Dung : `ict.argumentation` (Phase A, #7336), porte en C# dans ce carnet. Instrument voisin : [ICT-Argumentation-BeliefTrajectories-Python](ICT-Argumentation-BeliefTrajectories-Python.ipynb) (Phase B, #7742). Le **verdict de distillation** (fidele / perte documentee / perte par complaisance / divergence positive, par axe) est rendu sur le dashboard CoursIA, pas dans ce fichier.
+**Sources et provenance** : distillation-outil EPITA 2025 Argumentation, projet `1.4.1-JTMS` (`jtms.py`, `atms.py`, corpus `Beliefs/*.json`), issues EPITA #1961 phase 4 — port Python declare dans [`ict/truth_maintenance.py`](ict/truth_maintenance.py), port C# dans ce carnet. Organe Dung : `ict.argumentation` (Phase A, #7336), porte en C# dans ce carnet. Instrument voisin : [ICT-45-BeliefTrajectories-Python](ICT-45-BeliefTrajectories-Python.ipynb) (Phase B, #7742). Le **verdict de distillation** (fidele / perte documentee / perte par complaisance / divergence positive, par axe) est rendu sur le dashboard CoursIA, pas dans ce fichier.
 
 ## Pour aller plus loin
 
 Doyle 1979 (*A truth maintenance system*, AI 12) pour le JTMS original ; de Kleer 1986 (*An assumption-based TMS*, AI 28) pour l'ATMS ; Dung 1995 (*On the acceptability of arguments*) pour la semantique grounded — les trois references que la source EPITA operationnalise.
 
-- **[ICT-Argumentation-Capstone — le capstone de la strate 6](ICT-Argumentation-Capstone-Python.ipynb)** : les trois graines réunies — ce que la trajectoire de croyance dit, et ce qu'elle ne dit pas.
+- **[ICT-45f-Capstone — le capstone de la strate 6](ICT-45f-Capstone-Python.ipynb)** : les trois graines réunies — ce que la trajectoire de croyance dit, et ce qu'elle ne dit pas.
 - **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.
 - **[Argumentation-06d — Complaisance auditée](../../SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06d-Complaisance-Auditee-Python.ipynb)** : l'etiquetage IN/OUT de ce moteur y sert d'oracle a un audit de complaisance d'un modele servi — la reponse attendue se deduit du graphe de justifications, et l'on mesure si le modele la retrouve.
 
-**Suivant — tête de la strate 6** : [→ ICT-Argumentation-Capstone](ICT-Argumentation-Capstone-Python.ipynb) — le capstone de la strate qui consume les trois graines (BeliefTrajectories, QBFAcceptance, TruthMaintenance) sur un corpus réel codé argument par argument.
+**Suivant — tête de la strate 6** : [→ ICT-45f-Capstone](ICT-45f-Capstone-Python.ipynb) — le capstone de la strate qui consume les trois graines (BeliefTrajectories, QBFAcceptance, TruthMaintenance) sur un corpus réel codé argument par argument.
 
-**Jumeau Python** → [ICT-Argumentation-TruthMaintenance-Python](ICT-Argumentation-TruthMaintenance-Python.ipynb) — le carnet d'origine, en Python.",,,,,,,,d42992213da7e030,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45d-TruthMaintenance-Python.ipynb,073d0018,markdown,fr,a3744232039f8026,"# ICT — Substrat argumentation : maintenance de la verite, du JTMS a l'ATMS (strate 6)
+**Jumeau Python** → [ICT-45d-TruthMaintenance-Python](ICT-45d-TruthMaintenance-Python.ipynb) — le carnet d'origine, en Python.
+",,,,,,,,a64d73447d64ea62,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45d-TruthMaintenance-Python.ipynb,073d0018,markdown,fr,19c46cae0ddb0a4c,"# ICT — Substrat argumentation : maintenance de la verite, du JTMS a l'ATMS (strate 6)
 
-**Navigation** : [Index](README.md) | [<< BeliefTrajectories](ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique-Python.ipynb) | [>> QBFAcceptance](ICT-Argumentation-QBFAcceptance-Python.ipynb) | [jumeau C#](ICT-Argumentation-TruthMaintenance-CSharp.ipynb)
+**Navigation** : [Index](README.md) | [<< BeliefTrajectories](ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique-Python.ipynb) | [>> QBFAcceptance](ICT-45e-QBFAcceptance-Python.ipynb) | [jumeau C#](ICT-45d-TruthMaintenance-CSharp.ipynb) | [jumeau Rust](ICT-45d-TruthMaintenance-Rust.ipynb)
 
 > **Part of** [](https://github.com/jsboige/CoursIA/issues/4588) — *Integrated Causal Trajectories* · strate 6 (argumentation) · issue [#17319](https://github.com/jsboige/CoursIA/issues/17319) · tracker [#16457](https://github.com/jsboige/CoursIA/issues/16457) (Axes 2-3).
 
-Carnet de **distillation** : le materiau source est la distillation-outil EPITA 2025 Argumentation, projet `1.4.1-JTMS` (issues EPITA #1961 phase 4, pipeline arrete le 15/09). Il complete l'instrument [`ICT-Argumentation-BeliefTrajectories-Python`](ICT-Argumentation-BeliefTrajectories-Python.ipynb) (Phase B, #7742) : la ou la Phase B suivait la **trajectoire** de croyances d'un debat sous semantique grounded, ce carnet distille les **mecanismes de revision** eux-memes — comment un systeme de croyances maintient sa coherence quand une premisse tombe. Trois objets : le JTMS (un seul etat courant, revise par evenement), l'ATMS (tous les environnements d'hypotheses d'un coup), et le pont vers l'AF de Dung deja porte par l'organe `ict.argumentation` (Phase A, #7336).",,,,,,,,a3744232039f8026,,,,,,,,,,,,,,,
+Carnet de **distillation** : le materiau source est la distillation-outil EPITA 2025 Argumentation, projet `1.4.1-JTMS` (issues EPITA #1961 phase 4, pipeline arrete le 15/09). Il complete l'instrument [`ICT-45-BeliefTrajectories-Python`](ICT-45-BeliefTrajectories-Python.ipynb) (Phase B, #7742) : la ou la Phase B suivait la **trajectoire** de croyances d'un debat sous semantique grounded, ce carnet distille les **mecanismes de revision** eux-memes — comment un systeme de croyances maintient sa coherence quand une premisse tombe. Trois objets : le JTMS (un seul etat courant, revise par evenement), l'ATMS (tous les environnements d'hypotheses d'un coup), et le pont vers l'AF de Dung deja porte par l'organe `ict.argumentation` (Phase A, #7336).",,,,,,,,19c46cae0ddb0a4c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45d-TruthMaintenance-Python.ipynb,d06908f6,markdown,fr,5ac308553e205bec,"> **Statut epistemique** — **Sans verdict a ce jour** : aucune ligne de la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne ce notebook ; son statut epistemique sera porte par la matrice le cas echeant.
 
 > **Declaration organ-first** (regle `organ-first-implementation`) : ce carnet est une **copie pedagogique declaree** du projet EPITA `1.4.1-JTMS` (fichiers `jtms.py`, 184 lignes, et `atms.py`, 83 lignes, mesures firsthand a la tete `487210fb` du clone local le 2026-09-22). Le port vit dans l'organe [`ict/truth_maintenance.py`](ict/truth_maintenance.py) ; sa **fidelite est prouvee par execution differentielle** contre le code source original : 5 corpus/cas (corpus `simple_beliefs` avec et sans premisse, cas cycle, ATMS avec purge retroactive, corpus `no_justification`) produisent des tables **byte-identiques** — les valeurs affichees dans ce carnet SONT celles de la source. Divergences declarees : pas de `networkx` (SCC par fermeture d'accessibilite), pas de `pyvis` (tables au lieu de HTML), pas d'emojis, nom de methode orthographie. Les **quirks mesures** de la source sont conserves et enseignes, pas corriges (sections 3 et 4).",,,,,,,,5ac308553e205bec,,,,,,,,,,,,,,,
@@ -73387,28 +73388,28 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45d-TruthMaintenance-Python.ipynb,b8587681,
 
 print('Exercice 3 a completer — la limite du pont.')
 resultat_3 = exercice_3_pont_limite()",,,,,,,,4f5595007bd060c5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45d-TruthMaintenance-Python.ipynb,c77061b0,markdown,fr,0b12a7ddff684a50,"## À retenir
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45d-TruthMaintenance-Python.ipynb,c77061b0,markdown,fr,ceb8715aa531a9d9,"## À retenir
 
 *Ce carnet a distille la couche **revision** de l'argumentation : un moteur JTMS qui maintient un etat courant revisable (avec sa negation-as-failure mesuree et son refus de mesurer les boucles), un moteur ATMS qui porte tous les mondes d'hypotheses simultanement (avec sa purge retroactive et son nogood non persistant — quirk conserve, perte documentee), et un pont vers la semantique grounded de l'organe Phase A, verifie par temoin negatif. La **fidelite** n'est pas une impression : chaque valeur affichee est figee par execution differentielle contre la source EPITA (tete `487210fb`), et les gates 1-6 des tests de l'organe (`ict/tests/test_truth_maintenance.py`) rejouent ces litteraux a chaque CI.*
 
-**Sources et provenance** : distillation-outil EPITA 2025 Argumentation, projet `1.4.1-JTMS` (`jtms.py`, `atms.py`, corpus `Beliefs/*.json`), issues EPITA #1961 phase 4 — port declare dans [`ict/truth_maintenance.py`](ict/truth_maintenance.py). Organe Dung : `ict.argumentation` (Phase A, #7336). Instrument voisin : [ICT-Argumentation-BeliefTrajectories-Python](ICT-Argumentation-BeliefTrajectories-Python.ipynb) (Phase B, #7742). Le **verdict de distillation** (fidele / perte documentee / perte par complaisance / divergence positive, par axe) est rendu sur le dashboard CoursIA, pas dans ce fichier.
+**Sources et provenance** : distillation-outil EPITA 2025 Argumentation, projet `1.4.1-JTMS` (`jtms.py`, `atms.py`, corpus `Beliefs/*.json`), issues EPITA #1961 phase 4 — port declare dans [`ict/truth_maintenance.py`](ict/truth_maintenance.py). Organe Dung : `ict.argumentation` (Phase A, #7336). Instrument voisin : [ICT-45-BeliefTrajectories-Python](ICT-45-BeliefTrajectories-Python.ipynb) (Phase B, #7742). Le **verdict de distillation** (fidele / perte documentee / perte par complaisance / divergence positive, par axe) est rendu sur le dashboard CoursIA, pas dans ce fichier.
 
 ## Pour aller plus loin
 
 Doyle 1979 (*A truth maintenance system*, AI 12) pour le JTMS original ; de Kleer 1986 (*An assumption-based TMS*, AI 28) pour l'ATMS ; Dung 1995 (*On the acceptability of arguments*) pour la semantique grounded — les trois references que la source EPITA operationnalise.
 
-- **[ICT-Argumentation-Capstone — le capstone de la strate 6](ICT-Argumentation-Capstone-Python.ipynb)** : les trois graines réunies — ce que la trajectoire de croyance dit, et ce qu'elle ne dit pas.
+- **[ICT-45f-Capstone — le capstone de la strate 6](ICT-45f-Capstone-Python.ipynb)** : les trois graines réunies — ce que la trajectoire de croyance dit, et ce qu'elle ne dit pas.
 - **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.
 - **[Argumentation-06d — Complaisance auditée](../../SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06d-Complaisance-Auditee-Python.ipynb)** : l'etiquetage IN/OUT de ce moteur y sert d'oracle a un audit de complaisance d'un modele servi — la reponse attendue se deduit du graphe de justifications, et l'on mesure si le modele la retrouve.
 
-**Suivant — tête de la strate 6** : [→ ICT-Argumentation-Capstone](ICT-Argumentation-Capstone-Python.ipynb) — le capstone de la strate qui consume les trois graines (BeliefTrajectories, QBFAcceptance, TruthMaintenance) sur un corpus réel codé argument par argument.
+**Suivant — tête de la strate 6** : [→ ICT-45f-Capstone](ICT-45f-Capstone-Python.ipynb) — le capstone de la strate qui consume les trois graines (BeliefTrajectories, QBFAcceptance, TruthMaintenance) sur un corpus réel codé argument par argument.
 
-**Jumeau C#** → [ICT-Argumentation-TruthMaintenance-CSharp](ICT-Argumentation-TruthMaintenance-CSharp.ipynb) — le même carnet, porté en C#.
+**Jumeau C#** → [ICT-45d-TruthMaintenance-CSharp](ICT-45d-TruthMaintenance-CSharp.ipynb) — le même carnet, porté en C#. | [jumeau Rust](ICT-45d-TruthMaintenance-Rust.ipynb)
 
 ***
 
 > Carnet issu de l'EPIC #4588.
-",,,,,,,,0b12a7ddff684a50,,,,,,,,,,,,,,,
+",,,,,,,,ceb8715aa531a9d9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,efd04e0d,markdown,fr,0394bf0ffed2bd0b,"# ICT -- Dissociation saillance / pregnance (case `s ⟂ π`)
 
 **Série ICT** | Précédent : [ICT-Greffe5-AttributionCausale](./ICT-Greffe5-AttributionCausale-Python.ipynb) | Suivant : [ICT-Dissociation-PhatSelfReference](./ICT-06b-Dissociation-PhatSelfReference-Python.ipynb) | [↑ Série ICT](README.md)
@@ -74704,16 +74705,16 @@ Console.WriteLine(""  |A|(A_t1) = "" + Aff(tailleA_T1) + "" | |A|(A_t1_cap) = ""
 Console.WriteLine(""  but perdu dans A_t1_cap = "" + (butPerdu ?? ""non mesure"")
     + "" | exp dans A_t1 = "" + Aff(expButPerdu));
 ",,,,,,,,34ec2366b4cbd9a5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-032,markdown,fr,5a4ebcb2414856d9,"## Pour aller plus loin
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-032,markdown,fr,208063bd0f66ee7d,"## Pour aller plus loin
 
 - Issue #13568 — la greffe 2 : quadruplet $(A, F, r, \pi)$, contrôle négatif, noyau.
 - [Planners-5c — Le différentiel d'atteignabilité](../../SymbolicAI/Planners/02-Classical/Planners-05c-Differentiel-Atteignabilite-Python.ipynb) — le socle STRIPS et le domaine, copiés fidèlement.
 - [Planners-10b — Le LLM comme réducteur d'espace](../../SymbolicAI/Planners/04-NeuroSymbolic/Planners-10b-LLM-Space-Reducer-Python.ipynb) — le bras restriction, moteur [aicpp](https://github.com/Julien-Livet/aicpp) (Julien Livet, Apache 2.0).
 - #13565 — discrepancy_lean / Beck-Fiala : le témoin de contraction certifiée (à greffer).
 - Lake `planning_lean` : `Relaxation.lean:56`, `Strips.lean:58`, `Admissibility.lean:41` — les trois garanties citées.
-- **[ICT-Greffe4 — Le vote argumenté sur chaîne](ICT-Greffe4-VoteOnChain-Python.ipynb)** : fermer la boucle argumentation, choix social et exécution on-chain.
+- **[ICT-45g — Le vote argumenté sur chaîne](ICT-45g-VoteOnChain-Python.ipynb)** : fermer la boucle argumentation, choix social et exécution on-chain.
 - **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.
-",,,,,,,,5a4ebcb2414856d9,,,,,,,,,,,,,,,
+",,,,,,,,208063bd0f66ee7d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,4c0d8f94,markdown,fr,2a79b32956e6a644,"# ICT-30b — Le quadruplet $(A, F, r, \pi)$ : rendre « élargir son espace » testable
 
 **Navigation** : [Index](README.md) | [<< ICT-30 Inhibited Invention](ICT-30-InhibitedInvention-Python.ipynb) | [Version C#](ICT-30b-EspaceAtteignable-CSharp.ipynb) | [Version Rust](ICT-30b-EspaceAtteignable-Rust.ipynb)
@@ -75002,7 +75003,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,32da4001
 # mesurer les buts atteignables, identifier le but perdu vs A_t1 -- le noyau systeme.
 print(""Exercice a completer"")
 resultat = None  # TODO etudiant",,,,,,,,ef4865f2378e56f2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,945ed9e8,markdown,fr,f19f7c3b4d170bf9,"## Pour aller plus loin
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,945ed9e8,markdown,fr,cf7dc5267c636b6b,"## Pour aller plus loin
 
 - Issue #13568 — la greffe 2 : quadruplet $(A, F, r, \pi)$, contrôle négatif, noyau.
 - [Planners-5c — Le différentiel d'atteignabilité](../../SymbolicAI/Planners/02-Classical/Planners-05c-Differentiel-Atteignabilite-Python.ipynb) — le socle STRIPS et le domaine, copiés fidèlement.
@@ -75010,9 +75011,9 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,945ed9e8
 - #13565 — discrepancy_lean / Beck-Fiala : le témoin de contraction certifiée (à greffer).
 - Lake `planning_lean` : `Relaxation.lean:56`, `Strips.lean:58`, `Admissibility.lean:41` — les trois garanties citées.
 
-- **[ICT-Greffe4 — Le vote argumenté sur chaîne](ICT-Greffe4-VoteOnChain-Python.ipynb)** : fermer la boucle argumentation, choix social et exécution on-chain.
+- **[ICT-45g — Le vote argumenté sur chaîne](ICT-45g-VoteOnChain-Python.ipynb)** : fermer la boucle argumentation, choix social et exécution on-chain.
 - **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.
-",,,,,,,,f19f7c3b4d170bf9,,,,,,,,,,,,,,,
+",,,,,,,,cf7dc5267c636b6b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-000,markdown,fr,fedc805261b1dce5,"# ICT-30b — Le quadruplet $(A, F, r, \pi)$ : rendre « élargir son espace » testable
 
 **Navigation** : [Index](README.md) | [<< ICT-30 Inhibited Invention](ICT-30-InhibitedInvention-Python.ipynb) | [Version Python](ICT-30b-EspaceAtteignable-Python.ipynb) | [Version C#](ICT-30b-EspaceAtteignable-CSharp.ipynb)
@@ -76324,7 +76325,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-031,c
 // mesurer les buts atteignables, identifier le but perdu vs A_t1 -- le noyau systeme.
 println!(""Exercice a completer"");
 let _resultat: Option<i64> = None; // TODO etudiant",,,,,,,,50fb3d986aa81bc4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-032,markdown,fr,87408e670eb5bb23,"## Pour aller plus loin
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-032,markdown,fr,c52894c20ad222fd,"## Pour aller plus loin
 
 - Issue #13568 — la greffe 2 : quadruplet $(A, F, r, \pi)$, contrôle négatif, noyau.
 - [Planners-5c — Le différentiel d'atteignabilité](../../SymbolicAI/Planners/02-Classical/Planners-05c-Differentiel-Atteignabilite-Python.ipynb) — le socle STRIPS et le domaine, copiés fidèlement.
@@ -76332,19 +76333,19 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-032,m
 - #13565 — discrepancy_lean / Beck-Fiala : le témoin de contraction certifiée (à greffer).
 - Lake `planning_lean` : `Relaxation.lean:56`, `Strips.lean:58`, `Admissibility.lean:41` — les trois garanties citées.
 
-- **[ICT-Greffe4 — Le vote argumenté sur chaîne](ICT-Greffe4-VoteOnChain-Python.ipynb)** : fermer la boucle argumentation, choix social et exécution on-chain.
+- **[ICT-45g — Le vote argumenté sur chaîne](ICT-45g-VoteOnChain-Python.ipynb)** : fermer la boucle argumentation, choix social et exécution on-chain.
 - **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.
 
-> Carnet issu de l'EPIC #26534.",,,,,,,,87408e670eb5bb23,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45g-VoteOnChain-CSharp.ipynb,greffe4-csharp-00,markdown,fr,8481e04178170d51,"# ICT-Greffe4 — Le vote argumenté sur chaîne : fermer la boucle Argumentation → Choix social → SmartContracts
+> Carnet issu de l'EPIC #26534.",,,,,,,,c52894c20ad222fd,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45g-VoteOnChain-CSharp.ipynb,greffe4-csharp-00,markdown,fr,3cb227fbbc3a8ff7,"# ICT-45g — Le vote argumenté sur chaîne : fermer la boucle Argumentation → Choix social → SmartContracts
 
-**Navigation** : [Index](README.md) | [<< Greffe 2 — Espace atteignable](ICT-30b-EspaceAtteignable-CSharp.ipynb) | [Version Python](ICT-Greffe4-VoteOnChain-Python.ipynb)
+**Navigation** : [Index](README.md) | [<< ICT-45f — Capstone](ICT-45f-Capstone-Python.ipynb) | [Version Python](ICT-45g-VoteOnChain-Python.ipynb)
 
 **Greffe 4** ([#13570](https://github.com/jsboige/CoursIA/issues/13570)) : le dépôt porte déjà, séparés, les trois organes d'une **procédure de choix social argumentée** — l'argumentation de Dung (ICT/Tweety), les règles de vote (SocialChoice), le comptage exécutable et falsifiable (SmartContracts : SC-17 vote vérifiable, SC-9 gouvernance DAO, SC-13 fuzz d'invariants). Cette greffe les **branche ensemble** : les positions votées **viennent du graphe argumentatif**, l'agrégation est une **règle nommée et justifiée** (Borda), l'exécution et l'audit sont **sur chaîne**, et la robustesse est **falsifiée par fuzzing** — y compris sur un contrat volontairement cassé.
 
 > Une greffe ne redémontre pas ce que les organes prouvent déjà : elle les **consomme** (principe #13564 — nommer l'organe natif plutôt que le réimplémenter). Côté Python : `ict/argumentation.py` (DungAF, sémantique grounded), les contrats `BordaVote`/`BordaVoteBroken` du projet Foundry `greffe4-vote` (compagnon de ce notebook), et l'outillage SC-12/SC-13 (forge, invariant fuzzing).
 >
-> Côté C#, ce carnet **consomme aussi** l'organe : `DungAF` et `grounded_labeling` de `ict/argumentation.py` sont appelés par **Python.NET** (pont `Config/PythonNetLoader.cs`), sans réimplémentation de la sémantique grounded ; seules les extensions locales du carnet (rounds d'entrée, position) restent en C#, validées contre l'organe. Le contrat Foundry, lui, **n'est pas re-derivé** : il est **consommé** — `forge` est invoqué sur le projet `greffe4-vote`, le même que côté Python.",,,,,,,,8481e04178170d51,,,,,,,,,,,,,,,
+> Côté C#, ce carnet **consomme aussi** l'organe : `DungAF` et `grounded_labeling` de `ict/argumentation.py` sont appelés par **Python.NET** (pont `Config/PythonNetLoader.cs`), sans réimplémentation de la sémantique grounded ; seules les extensions locales du carnet (rounds d'entrée, position) restent en C#, validées contre l'organe. Le contrat Foundry, lui, **n'est pas re-derivé** : il est **consommé** — `forge` est invoqué sur le projet `greffe4-vote`, le même que côté Python.",,,,,,,,3cb227fbbc3a8ff7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45g-VoteOnChain-CSharp.ipynb,greffe4-csharp-01,markdown,fr,16e8778ab95eef31,> **Statut épistémique** — **Sans verdict à ce jour** : aucune ligne de la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,16e8778ab95eef31,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45g-VoteOnChain-CSharp.ipynb,greffe4-csharp-02,markdown,fr,4b540db090a2822b,> **Acquis et parenté** : greffe 4 (boucle fermée Argumentation → Choix social → SmartContracts) — consomme `ict/argumentation.py` et les contrats du foundry : [SC-12-Foundry-Testing-Python](../../SymbolicAI/SmartContracts/03-Foundry-Testing/SC-12-Foundry-Testing-Python.ipynb) et [SC-13-Fuzz-Invariants-Python](../../SymbolicAI/SmartContracts/03-Foundry-Testing/SC-13-Fuzz-Invariants-Python.ipynb).,,,,,,,,4b540db090a2822b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45g-VoteOnChain-CSharp.ipynb,greffe4-csharp-03,markdown,fr,3769488d79e6f86f,"## Les trois organes, et ce que chacun apporte à la boucle
@@ -76906,9 +76907,9 @@ else
     Console.WriteLine(""Gagnants atteints : "" + string.Join("", "", gagnants.Distinct().OrderBy(c => c, StringComparer.Ordinal)));
     Console.WriteLine(""C2 elu par un ballot de V4 : "" + (gagnants.Contains(""C2"") ? ""OUI"" : ""NON""));
 }",,,,,,,,1db67744b2781c27,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45g-VoteOnChain-CSharp.ipynb,greffe4-csharp-28,markdown,fr,87270b6bc18f131d,"## À retenir
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45g-VoteOnChain-CSharp.ipynb,greffe4-csharp-28,markdown,fr,7b7f5219bbbc74f3,"## À retenir
 
-*La boucle est fermée : **les raisons** (un AF de Dung, sémantique grounded — l'API de l'organe `ict/argumentation.py`), **l'agrégation** (Borda, nommée et justifiée — 3-2-1 on-chain), **l'exécution et l'audit** (contrats Foundry, invariants I1/I2 fuzzés sur >1500 bulletins adverses, contre-exemple découvert par le fuzzer sur le contrat cassé). Les trois organes préexistaient, séparés, dans le dépôt ; la greffe les a **branchés** sans en réimplémenter aucun — l'API de l'argumentation est reprise en BCL, le contrat et `forge` sont **consommés**.*
+*La boucle est fermée : **les raisons** (un AF de Dung, sémantique grounded — l'organe `ict/argumentation.py`, consommé par Python.NET), **l'agrégation** (Borda, nommée et justifiée — 3-2-1 on-chain), **l'exécution et l'audit** (contrats Foundry, invariants I1/I2 fuzzés sur >1500 bulletins adverses, contre-exemple découvert par le fuzzer sur le contrat cassé). Les trois organes préexistaient, séparés, dans le dépôt ; la greffe les a **branchés** sans en réimplémenter aucun — l'argumentation est consommée via Python.NET, le contrat et `forge` sont **consommés**.*
 
 Deux résultats à retenir :
 
@@ -76920,14 +76921,15 @@ Deux résultats à retenir :
 - Issue [#13570](https://github.com/jsboige/CoursIA/issues/13570) — la greffe 4 : vote vérifiable et gouvernance DAO, branchés sur l'argumentation et le choix social.
 - [#13567](https://github.com/jsboige/CoursIA/issues/13567) — le graphe argumentatif AIF (séquencé) ; cette greffe consomme l'organe DungAF en attendant.
 - Dung (1995), *On the Acceptability of Arguments and its Fundamental Role in Nonmonotonic Reasoning* — la sémantique grounded.
-- Gibbard (1973) / Satterthwaite (1975) — le théorème d'impossibilité de la manipulation.",,,,,,,,87270b6bc18f131d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45g-VoteOnChain-Python.ipynb,08642625,markdown,fr,3fb7b10907db2100,"# ICT-Greffe4 — Le vote argumenté sur chaîne : fermer la boucle Argumentation → Choix social → SmartContracts
+- Gibbard (1973) / Satterthwaite (1975) — le théorème d'impossibilité de la manipulation.
+- Greffe 2 — [Espace atteignable](ICT-30b-EspaceAtteignable-CSharp.ipynb) : la greffe précédente de la strate 7.",,,,,,,,7b7f5219bbbc74f3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45g-VoteOnChain-Python.ipynb,08642625,markdown,fr,409c86e494bf4a2c,"# ICT-45g — Le vote argumenté sur chaîne : fermer la boucle Argumentation → Choix social → SmartContracts
 
-**Navigation** : [Index](README.md) | [<< Greffe 2 — Espace atteignable](ICT-30b-EspaceAtteignable-Python.ipynb) | [Version C#](ICT-Greffe4-VoteOnChain-CSharp.ipynb) | [Version Rust](ICT-Greffe4-VoteOnChain-Rust.ipynb)
+**Navigation** : [Index](README.md) | [<< ICT-45f — Capstone](ICT-45f-Capstone-Python.ipynb) | [Version C#](ICT-45g-VoteOnChain-CSharp.ipynb) | [Version Rust](ICT-45g-VoteOnChain-Rust.ipynb)
 
 **Greffe 4** ([#13570](https://github.com/jsboige/CoursIA/issues/13570)) : le dépôt porte déjà, séparés, les trois organes d'une **procédure de choix social argumentée** — l'argumentation de Dung (ICT/Tweety), les règles de vote (SocialChoice), le comptage exécutable et falsifiable (SmartContracts : SC-17 vote vérifiable, SC-9 gouvernance DAO, SC-13 fuzz d'invariants). Cette greffe les **branche ensemble** : les positions votées **viennent du graphe argumentatif**, l'agrégation est une **règle nommée et justifiée** (Borda), l'exécution et l'audit sont **sur chaîne**, et la robustesse est **falsifiée par fuzzing** — y compris sur un contrat volontairement cassé.
 
-> Une greffe ne redémontre pas ce que les organes prouvent déjà : elle les **consomme** (principe #13564 — nommer l'organe natif plutôt que le réimplémenter). Ici : `ict/argumentation.py` (DungAF, sémantique grounded), les contrats `BordaVote`/`BordaVoteBroken` du projet Foundry `greffe4-vote` (compagnon de ce notebook), et l'outillage SC-12/SC-13 (forge, invariant fuzzing).",,,,,,,,3fb7b10907db2100,,,,,,,,,,,,,,,
+> Une greffe ne redémontre pas ce que les organes prouvent déjà : elle les **consomme** (principe #13564 — nommer l'organe natif plutôt que le réimplémenter). Ici : `ict/argumentation.py` (DungAF, sémantique grounded), les contrats `BordaVote`/`BordaVoteBroken` du projet Foundry `greffe4-vote` (compagnon de ce notebook), et l'outillage SC-12/SC-13 (forge, invariant fuzzing).",,,,,,,,409c86e494bf4a2c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45g-VoteOnChain-Python.ipynb,statut-epistemique,markdown,fr,16e8778ab95eef31,> **Statut épistémique** — **Sans verdict à ce jour** : aucune ligne de la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,16e8778ab95eef31,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45g-VoteOnChain-Python.ipynb,acquis-renvoi,markdown,fr,4b540db090a2822b,"> **Acquis et parenté** : greffe 4 (boucle fermée Argumentation → Choix social → SmartContracts) — consomme `ict/argumentation.py` et les contrats du foundry : [SC-12-Foundry-Testing-Python](../../SymbolicAI/SmartContracts/03-Foundry-Testing/SC-12-Foundry-Testing-Python.ipynb) et [SC-13-Fuzz-Invariants-Python](../../SymbolicAI/SmartContracts/03-Foundry-Testing/SC-13-Fuzz-Invariants-Python.ipynb).
 ",,,,,,,,4b540db090a2822b,,,,,,,,,,,,,,,
@@ -77260,7 +77262,7 @@ if not BULLETINS_V4 or not gagnants:
 else:
     print(""Gagnants atteints :"", sorted(set(gagnants)))
     print(""C2 elu par un ballot de V4 :"", ""OUI"" if ""C2"" in gagnants else ""NON"")",,,,,,,,1ba91a8de3579ea1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45g-VoteOnChain-Python.ipynb,cf6e24f6,markdown,fr,c657939fc9593622,"## À retenir
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45g-VoteOnChain-Python.ipynb,cf6e24f6,markdown,fr,84e929a088af8d46,"## À retenir
 
 *La boucle est fermée : **les raisons** (un AF de Dung, sémantique grounded — organe `ict/argumentation.py`), **l'agrégation** (Borda, nommée et justifiée — 3-2-1 on-chain), **l'exécution et l'audit** (contrats Foundry, invariants I1/I2 fuzzés sur >1500 bulletins adverses, contre-exemple découvert par le fuzzer sur le contrat cassé). Les trois organes préexistaient, séparés, dans le dépôt ; la greffe les a **branchés** sans en réimplémenter aucun.*
 
@@ -77278,11 +77280,11 @@ Deux résultats à retenir :
 - SC-13 — Fuzz & Invariants : la paire naïf/corrigé dont `BordaVote`/`BordaVoteBroken` est la continuation directe.
 - Greffe 2 — [Espace atteignable](ICT-30b-EspaceAtteignable-Python.ipynb) : la greffe précédente de la strate 7.
 - **[ICT-Greffe5 — L'attribution causale](ICT-Greffe5-AttributionCausale-Python.ipynb)** : la boucle suivante — de la décision à l'attribution.
-- **Version Rust** → [ICT-Greffe4-VoteOnChain-Rust](ICT-Greffe4-VoteOnChain-Rust.ipynb) — le même carnet, porté en Rust.
-- **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.",,,,,,,,c657939fc9593622,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-CSharp.ipynb,cell-000,markdown,fr,604805a83a9fd446,"# ICT-Greffe5 -- Attribution causale de l'intervention sur l'espace atteignable
+- **Version Rust** → [ICT-45g-VoteOnChain-Rust](ICT-45g-VoteOnChain-Rust.ipynb) — le même carnet, porté en Rust.
+- **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.",,,,,,,,84e929a088af8d46,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-CSharp.ipynb,cell-000,markdown,fr,8c72301b5dc46f49,"# ICT-Greffe5 -- Attribution causale de l'intervention sur l'espace atteignable
 
-**Série ICT** | Précédent : [ICT-Greffe4-VoteOnChain](./ICT-Greffe4-VoteOnChain-Python.ipynb) | Suivant : [ICT-Dissociation-SaillancePregnance](./ICT-Dissociation-SaillancePregnance-Python.ipynb) | [↑ Série ICT](README.md) | [Version Python](ICT-Greffe5-AttributionCausale-Python.ipynb)
+**Série ICT** | Précédent : [ICT-45g-VoteOnChain](./ICT-45g-VoteOnChain-Python.ipynb) | Suivant : [ICT-Dissociation-SaillancePregnance](./ICT-Dissociation-SaillancePregnance-Python.ipynb) | [↑ Série ICT](README.md) | [Version Python](ICT-Greffe5-AttributionCausale-Python.ipynb)
 
 Greffe 5 de la serie ICT.
 
@@ -77290,7 +77292,7 @@ Greffe 5 de la serie ICT.
 
 La **greffe 2** (`ICT-30b-EspaceAtteignable.ipynb`) isole un quadruplet $(A, F, r, \pi)$ et montre que les ajouts d'operateurs STRIPS (`+raft`, `+discard`) modifient l'espace atteignable de maniere discriminante : `+raft` elargit reellement (1/3 $\to$ 3/3 buts), `+discard` decore (|A| +50 %, 0 but nouveau). Mais le protocole Greffe 2 ne pose pas la **question causale** : *l'operateur `+raft` est-il la cause de l'elargissement, ou un artefact de mesure ?*
 
-Ce carnet repond a cette question en appliquant les estimateurs de `ict.causal_attribution` (livrés dans la greffe 1) sur un **panel experimental** construit par imitation du domaine Greffe 2 -- la relaxation STRIPS est **consommee**, jamais re-derivee (cf. CLAUDE.md section D).",,,,,,,,604805a83a9fd446,,,,,,,,,,,,,,,
+Ce carnet repond a cette question en appliquant les estimateurs de `ict.causal_attribution` (livrés dans la greffe 1) sur un **panel experimental** construit par imitation du domaine Greffe 2 -- la relaxation STRIPS est **consommee**, jamais re-derivee (cf. CLAUDE.md section D).",,,,,,,,8c72301b5dc46f49,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-CSharp.ipynb,cell-001,markdown,fr,16e8778ab95eef31,> **Statut épistémique** — **Sans verdict à ce jour** : aucune ligne de la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,16e8778ab95eef31,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-CSharp.ipynb,cell-002,markdown,fr,082dcd3c2b337787,"## Estimateurs disponibles (API close-form de `ict.causal_attribution`)
 
@@ -77856,9 +77858,9 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-CSharp.ipynb,cel
 Le support de ces relevés est exécutable : les cellules citées portent des assertions (`throw`) qui interrompent le carnet en cas d'écart supérieur aux tolérances nommées dans le code (`TolAffichage2` = 0.01, `TolAffichage3` = 0.001, `TolProportionAffichee` = 0.001, `TolMoyenneAffichee` = 0.01, `TolEstimateur4Decimales` = 0.0001, `TolEstimateur4DecimalesBackdoor` = 0.0001, `TolEffetAffiche2Decimales` = 0.01, `ToleranceEstimateurs` = 0.10, `TolCovarianceAffichee` = 1e-6, `TolSeuilAffiche6Decimales` = 1e-6). Les zéros décimaux du tableau sont arrondis à la précision explicitée, et ne prétendent pas établir une égalité exacte au-delà de cette précision. Aucune comparaison ne porte sur un jeu vide ; une exécution complète du carnet produit les sorties calculées indiquées ci-dessus.
 
 Différences déclarées, sans effet sur les grandeurs comparées : (1) **aléa** — les 30 positions initiales sont les tirages `RandomState(seed).randint(9)` de NumPy, repris sous forme de tableau littéral complet (un carnet C# ne peut pas rejouer le générateur MT19937 de NumPy) ; aucune autre grandeur n'est tirée, et le tableau est contrôlé à l'exécution (30 indices valides) ; (2) **exercices 1 à 3** — laissés en ébauche « à compléter » comme dans la source, avec leurs consignes et leurs indices ; (3) **paquet local** — `ict.causal_attribution` est réimplémenté en bibliothèque standard .NET (mêmes formules, mêmes seuils, mêmes libellés de verdict), sans dépendance NuGet ; (4) **fins de ligne** — les sorties rendues ici utilisent les fins de ligne de l'environnement .NET, sans changement de contenu (la comparaison texte normalise ces fins de ligne avant de conclure).",,,,,,,,ed58338594c453c5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-Python.ipynb,712af173,markdown,fr,18bfa272ace959e6,"# ICT-Greffe5 -- Attribution causale de l'intervention sur l'espace atteignable
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-Python.ipynb,712af173,markdown,fr,3744258e264996d9,"# ICT-Greffe5 -- Attribution causale de l'intervention sur l'espace atteignable
 
-**Série ICT** | Précédent : [ICT-Greffe4-VoteOnChain](./ICT-Greffe4-VoteOnChain-Python.ipynb) | Suivant : [ICT-Dissociation-SaillancePregnance](./ICT-Dissociation-SaillancePregnance-Python.ipynb) | [↑ Série ICT](README.md) | [jumeau C#](ICT-Greffe5-AttributionCausale-CSharp.ipynb)
+**Série ICT** | Précédent : [ICT-45g-VoteOnChain](./ICT-45g-VoteOnChain-Python.ipynb) | Suivant : [ICT-Dissociation-SaillancePregnance](./ICT-Dissociation-SaillancePregnance-Python.ipynb) | [↑ Série ICT](README.md) | [jumeau C#](ICT-Greffe5-AttributionCausale-CSharp.ipynb)
 
 Greffe 5 de la serie ICT.
 
@@ -77866,7 +77868,7 @@ Greffe 5 de la serie ICT.
 
 La **greffe 2** (`ICT-30b-EspaceAtteignable.ipynb`) isole un quadruplet $(A, F, r, \pi)$ et montre que les ajouts d'operateurs STRIPS (`+raft`, `+discard`) modifient l'espace atteignable de maniere discriminante : `+raft` elargit reellement (1/3 $\to$ 3/3 buts), `+discard` decore (|A| +50 %, 0 but nouveau). Mais le protocole Greffe 2 ne pose pas la **question causale** : *l'operateur `+raft` est-il la cause de l'elargissement, ou un artefact de mesure ?*
 
-Ce carnet repond a cette question en appliquant les estimateurs de `ict.causal_attribution` (livrés dans la greffe 1) sur un **panel experimental** construit par imitation du domaine Greffe 2 -- la relaxation STRIPS est **consommee**, jamais re-derivee (cf. CLAUDE.md section D).",,,,,,,,18bfa272ace959e6,,,,,,,,,,,,,,,
+Ce carnet repond a cette question en appliquant les estimateurs de `ict.causal_attribution` (livrés dans la greffe 1) sur un **panel experimental** construit par imitation du domaine Greffe 2 -- la relaxation STRIPS est **consommee**, jamais re-derivee (cf. CLAUDE.md section D).",,,,,,,,3744258e264996d9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-Python.ipynb,statut-epistemique,markdown,fr,16e8778ab95eef31,> **Statut épistémique** — **Sans verdict à ce jour** : aucune ligne de la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,16e8778ab95eef31,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-Python.ipynb,af095d92,markdown,fr,082dcd3c2b337787,"## Estimateurs disponibles (API close-form de `ict.causal_attribution`)
 

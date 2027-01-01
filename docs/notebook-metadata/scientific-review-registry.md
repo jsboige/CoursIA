@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-31
+> REFERENCE — vivante — dernière révision 2027-01-01
 
 # Registre des revues scientifiques — `scientific_reviewed_by`
 
@@ -638,7 +638,7 @@ fera se périmer dès que le code de la série bougera.
   review_date: "2026-09-21"
   evidence_pr: "#14831"
   notes: "Recherche active — appréciation posée au sign-off du schéma."
-- notebook_path: IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Python.ipynb
+- notebook_path: IIT/ICT-Series/ICT-45-BeliefTrajectories-Python.ipynb
   confidence: research
   reviewed_code_sha: 276b875f9daaaba7d32edc0d159586a7fc1fae79e0df0f6ff9d1c131e71cad04
   review_date: "2026-09-21"
@@ -662,7 +662,7 @@ fera se périmer dès que le code de la série bougera.
   review_date: "2026-09-21"
   evidence_pr: "#14831"
   notes: "Recherche active — appréciation posée au sign-off du schéma."
-- notebook_path: IIT/ICT-Series/ICT-Greffe4-VoteOnChain-Python.ipynb
+- notebook_path: IIT/ICT-Series/ICT-45g-VoteOnChain-Python.ipynb
   confidence: research
   reviewed_code_sha: ea3e139e4c64d512b596e189ca259587939842eb40f912608bb825e45d703ac5
   review_date: "2026-09-21"

@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-30
+> REFERENCE — vivante — dernière révision 2027-01-01
 
 # Contrat de falsifiabilité de la thèse unificatrice — strate 6
 

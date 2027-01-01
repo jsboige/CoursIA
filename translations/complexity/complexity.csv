@@ -58922,7 +58922,7 @@ long ecartTravail = 0;
 Console.WriteLine(string.Format(CultureInfo.InvariantCulture,
     ""Exercice a completer : monde C sans amelioration prouvable, prix du gel d'OOPS (travail frais = {0}, travail gele = {1}, ecart = {2})."",
     travailFrais, travailGele, ecartTravail));",,,,,,,,538016c72b9b826e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08c-MachinesDeGoedel-CSharp.ipynb,cell-031,markdown,fr,003cc07bb3f09eca,"## 10. Conclusion et ponts
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08c-MachinesDeGoedel-CSharp.ipynb,cell-031,markdown,fr,d117533691ce7638,"## 10. Conclusion et ponts
 
 *Carnet d'origine ICT (anciennement ICT-49), rattaché à la série Complexity — voir le [registre des renommages](../../../../docs/reference/rename-ledger.tsv).*
 
@@ -58934,11 +58934,11 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08c-Machines
 
 - [ICT-17b — Grokking et compression-progress](../../../IIT/ICT-Series/ICT-13b-Grokking-CompressionProgress-Python.ipynb) : l'autre pilier du strand Schmidhuber — la compression comme moteur de l'apprentissage, éprouvée à l'entraînement.
 - [ICT-46 — Strate 7, Free Coordinates](../../../IIT/ICT-Series/ICT-46-Strate7-FreeCoordinates-Python.ipynb) : les degrés de liberté qu'un système garde ouverts — l'auto-modification prouvée est le cas où l'ouverture est *contrôlée par théorème*.
-- [ICT-Argumentation-TruthMaintenance-Python](../../../IIT/ICT-Series/ICT-Argumentation-TruthMaintenance-Python.ipynb) : la révision de croyances sans preuve formelle — le contraste opérationnel du switchbit.
+- [ICT-45d-TruthMaintenance-Python](../../../IIT/ICT-Series/ICT-45d-TruthMaintenance-Python.ipynb) : la révision de croyances sans preuve formelle — le contraste opérationnel du switchbit.
 - Veine vericoding [#16741](https://github.com/jsboige/CoursIA/issues/16741) : la self-modification certifiée comme cas limite extrême.
 - La numérotation de Gödel et le lemme diagonal, instrumentés : organe [`ict.godel_demonstration`](../../../IIT/ICT-Series/ict/godel_demonstration.py).
 
-**Dans la même accrétion** : [Complexity-08 — La règle 30 comme générateur d'aléa, la règle 110 et son universalité](Complexity-08-WolframRule30Aleatoire-Rule110Universelle-Python.ipynb) mesure la thèse empirique de Wolfram 1986 et expose le théorème de Cook 2004 — le partage entre ce qui se mesure et ce qui se prouve, poursuivi.",,,,,,,,003cc07bb3f09eca,,,,,,,,,,,,,,,
+**Dans la même accrétion** : [Complexity-08 — La règle 30 comme générateur d'aléa, la règle 110 et son universalité](Complexity-08-WolframRule30Aleatoire-Rule110Universelle-Python.ipynb) mesure la thèse empirique de Wolfram 1986 et expose le théorème de Cook 2004 — le partage entre ce qui se mesure et ce qui se prouve, poursuivi.",,,,,,,,d117533691ce7638,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08c-MachinesDeGoedel-CSharp.ipynb,cell-032,markdown,fr,e6c7209ff847ce2c,"## 11. Références
 
 - **Schmidhuber, J. (2006).** *Gödel Machines: Fully Self-Referential Optimal Universal Self-Improvers.* arXiv:cs/0309048v5 (TR IDSIA-19-03, version 2006). Lecture intégrale archivée — `G:\Mon Drive\MyIA\IA\Bibliographie IA\MachineLearning\Deep Learning Foundations\2006 - Schmidhuber - Goedel Machines.pdf`. C'est la source primaire de toutes les citations du carnet (eq. 1-2, Th. 4.1, Method 5.1, Th. 5.1, §3.2, §4.4, §5.2, §6.4, FAQ 7).
@@ -59259,7 +59259,7 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08c-Machines
 #           minuscule ici, mais reel a l'echelle du papier.
 # TODO etudiant
 print(""Exercice a completer : monde C sans amelioration prouvable, prix du gel d'OOPS."")",,,,,,,,84c12fa2322b1980,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08c-MachinesDeGoedel-Python.ipynb,cell-ict49-031,markdown,fr,003cc07bb3f09eca,"## 10. Conclusion et ponts
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08c-MachinesDeGoedel-Python.ipynb,cell-ict49-031,markdown,fr,d117533691ce7638,"## 10. Conclusion et ponts
 
 *Carnet d'origine ICT (anciennement ICT-49), rattaché à la série Complexity — voir le [registre des renommages](../../../../docs/reference/rename-ledger.tsv).*
 
@@ -59271,11 +59271,11 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08c-Machines
 
 - [ICT-17b — Grokking et compression-progress](../../../IIT/ICT-Series/ICT-13b-Grokking-CompressionProgress-Python.ipynb) : l'autre pilier du strand Schmidhuber — la compression comme moteur de l'apprentissage, éprouvée à l'entraînement.
 - [ICT-46 — Strate 7, Free Coordinates](../../../IIT/ICT-Series/ICT-46-Strate7-FreeCoordinates-Python.ipynb) : les degrés de liberté qu'un système garde ouverts — l'auto-modification prouvée est le cas où l'ouverture est *contrôlée par théorème*.
-- [ICT-Argumentation-TruthMaintenance-Python](../../../IIT/ICT-Series/ICT-Argumentation-TruthMaintenance-Python.ipynb) : la révision de croyances sans preuve formelle — le contraste opérationnel du switchbit.
+- [ICT-45d-TruthMaintenance-Python](../../../IIT/ICT-Series/ICT-45d-TruthMaintenance-Python.ipynb) : la révision de croyances sans preuve formelle — le contraste opérationnel du switchbit.
 - Veine vericoding [#16741](https://github.com/jsboige/CoursIA/issues/16741) : la self-modification certifiée comme cas limite extrême.
 - La numérotation de Gödel et le lemme diagonal, instrumentés : organe [`ict.godel_demonstration`](../../../IIT/ICT-Series/ict/godel_demonstration.py).
 
-**Dans la même accrétion** : [Complexity-08 — La règle 30 comme générateur d'aléa, la règle 110 et son universalité](Complexity-08-WolframRule30Aleatoire-Rule110Universelle-Python.ipynb) mesure la thèse empirique de Wolfram 1986 et expose le théorème de Cook 2004 — le partage entre ce qui se mesure et ce qui se prouve, poursuivi.",,,,,,,,003cc07bb3f09eca,,,,,,,,,,,,,,,
+**Dans la même accrétion** : [Complexity-08 — La règle 30 comme générateur d'aléa, la règle 110 et son universalité](Complexity-08-WolframRule30Aleatoire-Rule110Universelle-Python.ipynb) mesure la thèse empirique de Wolfram 1986 et expose le théorème de Cook 2004 — le partage entre ce qui se mesure et ce qui se prouve, poursuivi.",,,,,,,,d117533691ce7638,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08c-MachinesDeGoedel-Python.ipynb,cell-ict49-032,markdown,fr,88c79b0eb2b95c9b,"## 11. Références
 
 - **Schmidhuber, J. (2006).** *Gödel Machines: Fully Self-Referential Optimal Universal Self-Improvers.* arXiv:cs/0309048v5 (TR IDSIA-19-03, version 2006). Lecture intégrale archivée — `G:\Mon Drive\MyIA\IA\Bibliographie IA\MachineLearning\Deep Learning Foundations\2006 - Schmidhuber - Goedel Machines.pdf`. C'est la source primaire de toutes les citations du carnet (eq. 1-2, Th. 4.1, Method 5.1, Th. 5.1, §3.2, §4.4, §5.2, §6.4, FAQ 7).

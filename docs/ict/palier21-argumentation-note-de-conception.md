@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-11-16
+> REFERENCE — vivante — dernière révision 2027-01-01
 
 # Palier 21 — « Argumentation et croyances » — note de conception (capstone strate 6)
 
@@ -25,7 +25,7 @@
 
 | Objet | État mesuré |
 |---|---|
-| Graine strate 6 | Trois carnets exécutés présents : `ICT-Argumentation-BeliefTrajectories-Python`, `‑QBFAcceptance‑Python`, `‑TruthMaintenance‑Python`. |
+| Graine strate 6 | Trois carnets exécutés présents : `ICT-45-BeliefTrajectories-Python`, `ICT-45e-QBFAcceptance-Python`, `ICT-45d-TruthMaintenance-Python`. |
 | Organes argumentation | `ict/argumentation.py` : `DungAF`, `grounded_labeling`, `preferred_extensions`, `belief_trajectory`, `state_signature`, `belief_transition_matrix`, `discourse_irreversibility`, `RefusDeMesure` + quatre `REFUS_CODES`, `segmenter_enonces`, `est_codable`, `verdict_canaux`. |
 | Organes de mesure | `ict/time_arrow.py` (`entropy_production`, `trajectory_asymmetry`), `ict/mdl.py` (`two_part_code`, `tpm_description_length`), `ict/compression.py` (`compressed_length`), `ict/spectral.py`. |
 | Parité Tweety | 212 cas, par `labelling_from_extension` (#23665, MERGED) ; l'organe native exige JDK 17 + JAR et **n'est pas disponible sur cette machine** — le témoin de parité est donc à router, pas à rejouer localement. |

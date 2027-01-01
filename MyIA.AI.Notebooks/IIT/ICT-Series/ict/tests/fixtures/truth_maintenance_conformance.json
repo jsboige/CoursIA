@@ -1,6 +1,6 @@
 {
   "schema": "ict-truth-maintenance-conformance/v1",
-  "notice": "Jeu de conformance partage entre l'organe Python ict.truth_maintenance et le port C# natif du carnet ICT-Argumentation-TruthMaintenance-CSharp. Les operations sont rejouees a l'identique par les deux implementations ; les valeurs attendues sont mesurees par l'organe Python, dont la fidelite a la source EPITA 1.4.1-JTMS (tete 487210fb) est prouvee par execution differentielle. Les tables se comparent comme des applications (l'ordre des cles n'est pas une donnee). Regeneration : python ict/tests/test_truth_maintenance_conformance.py --update.",
+  "notice": "Jeu de conformance partage entre l'organe Python ict.truth_maintenance et le port C# natif du carnet ICT-45d-TruthMaintenance-CSharp. Les operations sont rejouees a l'identique par les deux implementations ; les valeurs attendues sont mesurees par l'organe Python, dont la fidelite a la source EPITA 1.4.1-JTMS (tete 487210fb) est prouvee par execution differentielle. Les tables se comparent comme des applications (l'ordre des cles n'est pas une donnee). Regeneration : python ict/tests/test_truth_maintenance_conformance.py --update.",
   "jtms": [
     {
       "id": "simple-premisse-puis-retrait",
