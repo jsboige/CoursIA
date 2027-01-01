@@ -90,7 +90,10 @@ class DLLSTMAlgorithm(QCAlgorithm):
         # scaler_min / scaler_max du checkpoint avec les extremes de cette
         # fenetre (mesure du 2027-01-01 ; voir la section "Borne temporelle de
         # l'apprentissage" du README) -- c'est une inference, pas une
-        # observation. Le backtest commence apres ces trois historiques.
+        # observation. Les dates posees ci-dessous sont celles du rejeu de la
+        # sonde : dans ce rejeu, le backtest commence apres ces trois
+        # historiques. Le run du trainer n'ayant pas ete observe, la position
+        # reelle du debut de backtest du trainer reste une inference.
         self.SetStartDate(2026, 6, 10)
         self.SetEndDate(2027, 1, 1)
         self.SetCash(100000)
