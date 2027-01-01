@@ -356,3 +356,71 @@ def test_le_script_passe_par_l_enregistrement_controle():
     assert "lens.save(str(out))" not in source
     assert '"lens_dtype": audit["lens_dtype"]' in source
     assert '"lens_non_finite": audit["lens_non_finite"]' in source
+
+
+# --------------------------------------------------------------------------- #
+# Provenance : le fichier enregistre ne dit pas de quel ajustement il vient
+# --------------------------------------------------------------------------- #
+def _fiche(lens: Path, *, model: str, sha256: str | None = None) -> Path:
+    """Ecrit le fiche d'ajustement voisin d'une lentille, comme le fit le fait."""
+    stats = {
+        "model": model,
+        "source_layers": [7, 14],
+        "d_model": D_MODEL,
+        "lens_sha256": sha256 if sha256 is not None else cff.sha256_file(lens),
+    }
+    chemin = cff.fit_stats_path(lens)
+    chemin.write_text(json.dumps(stats, indent=2), encoding="utf-8")
+    return chemin
+
+
+def test_le_fiche_d_ajustement_attribue_la_lentille(tmp_path):
+    """Le fichier enregistre ne porte ni modele ni empreinte : le fiche les porte."""
+    lens = _ecrire(
+        tmp_path, {7: torch.eye(2), 14: torch.eye(2)}, name="qwen3-1-7b_jacobian_lens.pt"
+    )
+    fiche = _fiche(lens, model="Qwen/Qwen3-1.7B-Base")
+
+    bilan = cff.audit_lens_file(lens)
+    assert bilan["provenance"]["status"] == "conforme"
+    assert bilan["provenance"]["model"] == "Qwen/Qwen3-1.7B-Base"
+    assert bilan["provenance"]["lens_sha256"] == bilan["sha256"]
+    assert bilan["provenance"]["stats_path"] == str(fiche)
+
+
+def test_une_lentille_sans_fiche_est_auditee_mais_non_attribuee(tmp_path):
+    lens = _ecrire(tmp_path, {7: torch.eye(2)})
+    bilan = cff.audit_lens_file(lens)
+    assert bilan["provenance"]["status"] == "absent"
+    assert bilan["provenance"]["model"] is None
+
+
+def test_un_fiche_qui_decrit_un_autre_fichier_est_signale_incoherent(tmp_path):
+    lens = _ecrire(tmp_path, {7: torch.eye(2)}, name="qwen3-5-2b_jacobian_lens.pt")
+    _fiche(lens, model="Qwen/Qwen3.5-2B-Base", sha256="0" * 64)
+
+    bilan = cff.audit_lens_file(lens)
+    assert bilan["provenance"]["status"] == "incoherent"
+    assert bilan["provenance"]["model"] == "Qwen/Qwen3.5-2B-Base"
+
+
+def test_le_code_de_sortie_3_tombe_sur_une_provenance_incoherente(tmp_path, capsys):
+    lens = _ecrire(tmp_path, {7: torch.eye(2)}, name="qwen3-5-2b_jacobian_lens.pt")
+    _fiche(lens, model="Qwen/Qwen3.5-2B-Base", sha256="0" * 64)
+
+    assert cff.main([str(lens)]) == 3
+    assert "provenance : INCOHÉRENTE" in capsys.readouterr().out
+
+
+def test_l_absence_de_fiche_ne_change_pas_le_code_de_sortie(tmp_path, capsys):
+    lens = _ecrire(tmp_path, {7: torch.eye(2)})
+    assert cff.main([str(lens)]) == 0
+    assert "provenance : non attestée" in capsys.readouterr().out
+
+
+def test_la_finitude_l_emporte_sur_la_provenance(tmp_path):
+    lens = _ecrire(
+        tmp_path, {7: torch.full((2, 2), 1e16)}, name="cassee_jacobian_lens.pt"
+    )
+    _fiche(lens, model="Qwen/Qwen3.5-2B-Base", sha256="0" * 64)
+    assert cff.main([str(lens)]) == 1

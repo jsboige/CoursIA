@@ -27,7 +27,21 @@ Usage ::
 
 Code de sortie : ``0`` si chaque fichier est entièrement fini, ``1`` dès
 qu'une entrée est infinie ou ``NaN``, ``2`` si un fichier ne peut pas être lu
-(l'audit est alors incomplet, quel que soit le verdict des autres).
+(l'audit est alors incomplet, quel que soit le verdict des autres), ``3`` si
+une fiche d'ajustement accompagne le fichier mais ne décrit pas **ce**
+fichier (voir « provenance » ci-dessous). La finitude reste prioritaire :
+une lentille non finie sort en ``1``, l'incoherence de provenance en ``3``.
+
+Provenance : la finitude ne dit rien de l'origine d'une lentille — le
+fichier enregistre ne porte ni identifiant de modele ni empreinte, seulement
+``{"J", "n_prompts", "source_layers", "d_model"}``. L'audit lit donc, quand il
+existe, le fiche d'ajustement ``{tag}_fit_stats.json`` ecrit par
+``fit_jlens_local.py`` à côté de la lentille : il nomme le modèle ajusté et
+porte ``lens_sha256``, l'empreinte du fichier enregistre. Quand ce fiche
+existe, l'audit compare son empreinte à celle du fichier audite : la
+correspondance atteste que le fichier est bien celui de cet ajustement.
+L'absence du fiche n'est pas une falsification (le fichier a pu être copié
+ailleurs) : elle est signalee, pas sanctionnee.
 """
 
 from __future__ import annotations
@@ -125,6 +139,63 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def fit_stats_path(lens_path: Path) -> Path:
+    """Chemin du fiche d'ajustement attendu à côté d'une lentille.
+
+    ``fit_jlens_local.py`` ecrit ``{tag}_jacobian_lens.pt`` et
+    ``{tag}_fit_stats.json`` dans le meme dossier ; le fiche porte le modele
+    ajuste et l'empreinte de la lentille enregistree.
+    """
+    stem = lens_path.name[: -len(lens_path.suffix)] if lens_path.suffix else lens_path.name
+    if stem.endswith("_jacobian_lens"):
+        stem = stem[: -len("_jacobian_lens")]
+    return lens_path.with_name(f"{stem}_fit_stats.json")
+
+
+def read_fit_stats(lens_path: Path) -> tuple[Path | None, dict | None]:
+    """Lit le fiche d'ajustement voisine, s'il existe et se lit.
+
+    Retourne ``(chemin, contenu)`` ; ``(None, None)`` quand le fiche est
+    absent ou illisible : l'absence de provenance n'est pas une falsification,
+    elle se signale.
+    """
+    path = fit_stats_path(lens_path)
+    if not path.is_file():
+        return None, None
+    try:
+        stats = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return path, None
+    if not isinstance(stats, dict):
+        return path, None
+    return path, stats
+
+
+def check_provenance(lens_path: Path, digest: str) -> dict:
+    """Rattache le fichier audite a l'ajustement qui l'a produit.
+
+    Trois etats, distincts et falsifiables : ``absent`` (pas de fiche a cote),
+    ``conforme`` (le fiche existe et son ``lens_sha256`` est l'empreinte du
+    fichier audite) et ``incoherent`` (le fiche existe mais decrit un autre
+    fichier). L'état ``incoherent`` est le seul qui sort en code 3.
+    """
+    path, stats = read_fit_stats(lens_path)
+    report = {
+        "status": "absent",
+        "stats_path": str(path) if path else None,
+        "model": None,
+        "lens_sha256": None,
+        "sha256": digest,
+    }
+    if stats is None:
+        return report
+    expected = stats.get("lens_sha256")
+    report["model"] = stats.get("model")
+    report["lens_sha256"] = expected
+    report["status"] = "conforme" if expected == digest else "incoherent"
+    return report
+
+
 def load_lens_file(path: str | Path) -> dict:
     """Lit le fichier comme ``JacobianLens.load`` : même appel ``torch.load``.
 
@@ -150,17 +221,38 @@ def audit_lens_file(path: str | Path) -> dict:
     path = Path(path)
     checkpoint = load_lens_file(path)
     report = audit_jacobians(checkpoint["J"])
+    digest = sha256_file(path)
     report.update(
         {
             "file": str(path),
-            "sha256": sha256_file(path),
+            "sha256": digest,
             "size_bytes": path.stat().st_size,
             "n_prompts": checkpoint.get("n_prompts"),
             "source_layers": checkpoint.get("source_layers"),
             "d_model": checkpoint.get("d_model"),
+            "provenance": check_provenance(path, digest),
         }
     )
     return report
+
+
+def provenance_line(provenance: dict) -> str:
+    """Ligne lisible de la provenance : elle nomme le modèle ajusté quand il est connu.
+
+    La finitude ne dit rien de l'origine : sans fiche d'ajustement à côté, la
+    lentille est auditee mais **non attribuee** — la ligne le dit plutot que de
+    laisser croire a une identification.
+    """
+    status = provenance.get("status", "absent")
+    model = provenance.get("model")
+    if status == "conforme":
+        return f"  provenance : ajustement conforme (modèle ajusté : {model})"
+    if status == "incoherent":
+        return (
+            "  provenance : INCOHÉRENTE — le fiche "
+            f"{provenance.get('stats_path')} décrit un autre fichier"
+        )
+    return "  provenance : non attestée (aucun fiche d'ajustement à côté)"
 
 
 def format_report(report: dict, *, all_layers: bool = False) -> str:
@@ -175,6 +267,7 @@ def format_report(report: dict, *, all_layers: bool = False) -> str:
         f" | n_prompts {report['n_prompts']} | couches {report['source_layers']}"
         f" | d_model {report['d_model']}",
         f"  dtype enregistré : {', '.join(report['dtypes'])}",
+        provenance_line(report.get("provenance") or {}),
         f"  entrées {report['n_entries']} | infinies {report['n_inf']}"
         f" | NaN {report['n_nan']} | plus grande magnitude finie : {largest}",
     ]
@@ -235,7 +328,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"lentille : {item['file']}\n  ILLISIBLE : {item['error']}")
     if unreadable:
         return 2
-    return 0 if all(r["finite"] for r in reports) else 1
+    if not all(r["finite"] for r in reports):
+        return 1
+    if any((r.get("provenance") or {}).get("status") == "incoherent" for r in reports):
+        return 3
+    return 0
 
 
 if __name__ == "__main__":
