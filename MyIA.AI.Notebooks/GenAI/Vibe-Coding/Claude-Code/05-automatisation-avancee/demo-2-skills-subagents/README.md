@@ -374,7 +374,7 @@ EOF
 | Agent | Usage | Invocation |
 |-------|-------|------------|
 | Explore | Navigation codebase | Automatique ou explicite |
-| Plan | Planification | `--permission-mode plan` |
+| Plan | Planification | Demander une délégation à un sous-agent Plan et vérifier l'appel dans la trace |
 | General | Tâches diverses | Task tool |
 
 #### Invocation explicite
