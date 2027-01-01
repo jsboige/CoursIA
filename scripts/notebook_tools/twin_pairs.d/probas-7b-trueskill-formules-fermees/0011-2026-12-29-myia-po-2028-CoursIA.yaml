@@ -1,0 +1,11 @@
+date: '2026-12-29'
+by: myia-po-2028:CoursIA
+python_sha: 37ef58363e5ffe493385bb62906350570840332c
+csharp_sha: aa9dcf6df820bb4655816fc979b4b248ecccafd2
+content_python_sha: b38c8af884767f74e5376c551037795a33669a771e17780005dba0b2e08beeda
+content_csharp_sha: 151b5d9a2f1a439732a91bbade2a476372896f8e30e4829d2d7a207220a74e74
+reason: 'Geste 5 de #29627 : ajout d''un renvoi vers le nouveau PyMC-07b-TrueSkill-Formules-Fermees-Python
+  dans la cellule d''introduction des deux jumeaux Infer-07b (Python et C#), markdown
+  seulement. Relu : 1 ligne de prose ajoutee de chaque cote, 0 cellule de code modifiee,
+  0 sortie modifiee, parite semantique inchangee.'
+audit_kind: manual

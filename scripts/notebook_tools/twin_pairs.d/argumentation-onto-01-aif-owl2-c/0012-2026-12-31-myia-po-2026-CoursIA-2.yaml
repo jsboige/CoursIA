@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-po-2026:CoursIA-2
+python_sha: 999130ccfa3f0796bc3d6485261a1c34fdeaa378
+csharp_sha: 965a3793a83bc3b00e6e73704729865737012b5e
+content_python_sha: 35b93464fb5fcfb54c122c5622d7af88eae927b0acd39103b8dd618ee236a0d1
+content_csharp_sha: 5dff761408a7df0a7eef5832cc17a1af943460a1b7baa7ae0ac5818d2de35f81
+rust_sha: 2b4d180c6f518d92bd49eb9da5ef506b96a28ec8
+content_rust_sha: 6448d149082db3763d0823cc742b6de915d22a6ed246bc925544d39602cc31c5
+reason: Libelle individus corrige dans les trois carnets ; executions Python, C# et
+  Rust sans erreur, 49 mesures de conformite concordantes selon le registre.
+audit_kind: manual
