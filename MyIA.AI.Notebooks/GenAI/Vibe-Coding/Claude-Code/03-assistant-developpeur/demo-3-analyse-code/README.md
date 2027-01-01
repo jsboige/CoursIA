@@ -58,7 +58,7 @@ Analyse la complexité de @src/ :
 
 Pour lire le programme, commencez par ses responsabilités ; pour vérifier les chiffres d'un rapport, reproduisez le relevé ci-dessous sur une copie. En revue collective, confrontez ensuite deux ordres de priorité et les conséquences qui les justifient.
 
-Python 3 suffit pour cette mesure avec `ast`. Pour une lecture assistée, ouvrez [Claude Code](../../docs/INSTALLATION-CLAUDE-CODE.md) dans le dossier de la copie ; gardez les essais susceptibles d'écrire `tasks.json` à l'écart de toute sauvegarde utile.
+Python 3 suffit pour cette mesure avec `ast`. Placez `app.py` et le relevé ci-dessous, nommé `releve.py`, dans un répertoire neuf sans fichier `tasks.json` à conserver. Pour une lecture assistée, ouvrez [Claude Code](../../docs/INSTALLATION-CLAUDE-CODE.md) dans ce dossier.
 
 Examinez le [gestionnaire de tâches fourni](../demo-2-debug-refactor/ressources/projet-buggy/app.py) sans l'exécuter : `Task` porte les champs et `TaskManager` gère notamment la collection et la sauvegarde. Un relevé avec le module standard `ast` peut compter les méthodes définies directement dans chaque classe, mais il faut préciser cette convention ; ce nombre ne mesure pas à lui seul la qualité du programme.
 
@@ -99,7 +99,7 @@ Un seuil de complexité aide à choisir une zone à relire, sans prouver qu'elle
 
 Pour étudier le couplage, confrontez aussi les appels et les objets partagés au graphe des imports. Pour la couverture, indiquez la suite exécutée, son périmètre et si la mesure porte sur les lignes ou les branches. La [référence de `ast`](https://docs.python.org/3/library/ast.html) décrit les nœuds utilisés par le relevé.
 
-Pour chaque constat, citez la méthode et la ligne de code, distinguez l'effet observé du risque supposé et proposez une vérification reproductible susceptible de contredire votre hypothèse. Pour chaque chiffre, donnez la méthode de calcul ou indiquez que la mesure est indisponible. Dans le rapport, associez chaque constat à sa conséquence et à un essai ; si vous attribuez une note globale, par exemple de A à F, publiez le barème et expliquez le traitement des données manquantes.
+Dans la copie, vous pouvez demander : « Analyse @app.py sans le modifier. Pour chaque constat, cite la méthode et la ligne, distingue l'effet observé du risque supposé et propose un essai qui pourrait te donner tort. Pour chaque chiffre, donne la méthode de calcul ou marque la mesure comme indisponible. » Dans le rapport, associez chaque constat à sa conséquence et à un essai ; si vous attribuez une note globale, par exemple de A à F, publiez le barème et expliquez le traitement des données manquantes.
 
 Examinez aussi les contrats documentés de suppression, de chargement et de recherche : une méthode commentée peut laisser indéterminé le sort des données en cas d'erreur. Avant toute extraction, identifiez la difficulté précise à résoudre, par exemple une répétition, un nom ambigu ou un groupe de paramètres récurrent.
 
