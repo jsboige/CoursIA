@@ -55,6 +55,8 @@ Dans un dossier d'essai vide, construisez un petit serveur MCP local exposant un
 
 Comme jeu de contrôle, associez 120 pages à *Le Phare* et 80 au *Pont* ; une recherche de *La Jetée* retourne « Titre inconnu ». Le client doit distinguer cette réponse métier normale d'une erreur de communication. Dans un environnement Python isolé, consultez la documentation du SDK MCP et les aides de votre version avant l'installation et la configuration locale ; prévoyez aussi le retrait du seul serveur ajouté pour l'exercice.
 
+La valeur 120 apparaît aussi dans le sujet [BookTracker](../../04-creation-code/demo-1-generation-projet/README.md) : comment savoir si une réponse l'a reprise de la conversation ou provient d'une consultation effective ? Les données du catalogue ci-dessous sont fictives et ne touchent pas à votre bibliothèque personnelle. L'essai Python fonctionne sans Claude Code ; une trace de session reste nécessaire pour vérifier ensuite l'appel du serveur par Claude Code.
+
 Pour réaliser ce contrôle, utilisez Python 3.11 ou ultérieur et installez le SDK dans un environnement virtuel d'essai avec `python -m pip install "mcp>=1.29,<2"`, puis créez `catalogue.py` :
 
 ```python
@@ -166,6 +168,8 @@ Après l'installation du hook, comparez aussi les appels pour *Le Pont* et *La J
 Dans le [carnet Vibe-05](../../notebooks/Vibe-05-Claude-CLI-Automatisation-Python.ipynb), une fonction simule un contrôle avant écriture et un autre exemple cherche un fichier de tests associé. Ces vérifications locales ne prouvent ni qu'une session a déclenché un hook réel, ni que les tests passent : il faut respectivement examiner la trace d'appel et exécuter les tests.
 
 Dans l'extrait fictif du carnet, le contrôle signale deux motifs : une possible clé API et un import avec astérisque. Ce résultat porte uniquement sur l'exemple fourni ; une absence d'alerte ne prouve pas l'absence de secrets.
+
+Pour prolonger l'exercice, reprenez les [tâches 4, 5 et 7](../taches-demo.md), une capacité à la fois : serveur MCP, hook, puis pipeline. Pour le serveur de recherche, identifiez le protocole et le transport effectivement proposés, par exemple HTTP en continu (*Streamable HTTP*), sans confondre une réponse JSON avec un service MCP. Gardez les identifiants hors du dépôt et livrez uniquement des configurations sans secret.
 
 ## Étapes
 
