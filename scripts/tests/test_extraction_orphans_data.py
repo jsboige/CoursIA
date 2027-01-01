@@ -152,6 +152,24 @@ def test_le_module_de_decision_ne_lit_aucun_fichier():
         REPO_ROOT / "scripts" / "ci" / "extraction_orphans_coverage.py"
     ).read_text(encoding="utf-8")
 
+def test_le_registre_des_retraits_declares_est_un_registre_dhistorique():
+    """TEMOIN : le registre des RETRAITS DECLARES des images de slides
+    (#36164) cite, par construction, les images RETIREES de l'arbre -- il
+    n'est pas un consommateur vivant et la garde ne doit pas le signaler
+    (faux positif mesure sur #36165, forme `tail`, 2 constats).
+
+    L'exemption est bornee au CHEMIN EXACT : le registre voisin des
+    DECLARATIONS, qui decrit des images VIVANTES, reste un consommateur
+    vivant.
+    """
+    registres = data.load_registries()
+    jour = datetime.date(2026, 12, 31)
+    assert cov.is_historical_record(
+        "slides/_tools/image_provenance_retirements.tsv", jour, registres)
+    assert not cov.is_historical_record(
+        "slides/_tools/image_provenance_declarations.tsv", jour, registres)
+
+
 def test_le_dossier_des_registres_nest_pas_un_consommateur_vivant():
     """TEMOIN : un fichier du dossier des registres cite par construction des
     chemins RETIRES (c'est son objet) ; la garde ne doit pas le signaler comme
