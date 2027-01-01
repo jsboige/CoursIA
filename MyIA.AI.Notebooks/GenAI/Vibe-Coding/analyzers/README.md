@@ -45,6 +45,8 @@ matché pour orienter le développeur vers le bon provider.
 
 ### Ce que les diagnostics établissent
 
+Comparez deux appels à `Process.Start` : une recherche textuelle peut compter les deux, tandis que `SemanticModel.GetConstantValue` permet d'examiner si le premier argument est connu à la compilation. Une constante C# nommée peut également avoir une valeur connue, même si son nom ressemble à celui d'une variable ordinaire.
+
 Une valeur connue du compilateur n'est pas nécessairement sûre : elle peut désigner une opération interdite. Inversement, une valeur calculée peut déjà avoir été contrôlée. Les règles signalent des motifs à examiner ; elles ne vérifient pas toutes les autorisations ni les contrôles en amont. Pour `AGSEC004`, le nom de méthode est reconnu par son suffixe sans établir à lui seul le type du récepteur ; `SendAsync` peut recevoir un objet requête plutôt qu'une URL.
 
 Le correctif SQL remplace une concaténation par une interpolation : dans les deux cas, la valeur rejoint encore le texte de la requête. **L'interpolation ne paramètre pas la requête.** Pour protéger la commande, utilisez les paramètres du fournisseur SQL et vérifiez séparément le texte transmis et les valeurs liées.
