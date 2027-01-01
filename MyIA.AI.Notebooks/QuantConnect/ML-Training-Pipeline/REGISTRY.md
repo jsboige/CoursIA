@@ -1276,7 +1276,7 @@ honest verdict). Full method + results per rung: `docs/L<n>_*.md` + `scripts/res
 | L1 | TSMOM multi-asset | NO BEATS | net Sharpe -0.15 to 0.38 vs 1.13 for buy-and-hold | `docs/L1_tsmom.md` |
 | L2 | Carry + dual momentum | NO BEATS | best CS 252d delta -0.314 | `docs/L2_dual_momentum.md` |
 | L3 | Trend long-horizon | INCONCLUSIVE | 1/75 signal, median AUC 0.509 | `results/l3_trend_long_horizon/` |
-| L4 | Decision Transformer (action-based) | NO BEATS | 0/25 signal, median AUC 0.496, causal protocol (#21187) ; the former "24/26" used realized future returns as an input | `docs/L4_decision_transformer.md` |
+| L4 | Decision Transformer (action-based) | NO BEATS | 0/25 signal (VIX excluded, it has no volume; 0/26 cells in `results.json`), median AUC 0.496 over the 26 cells, causal protocol (#21187) ; the former "24/26" used realized future returns as an input | `docs/L4_decision_transformer.md` |
 | L5 | Vol-targeted trend composite | NO BEATS | delta -0.236 vs S4 v2, t=-2.49, DSR 0.074 | `docs/L5_vol_targeted_composite.md` |
 | (side) | PatchTST forecast-based (mislabeled "L5" before 2026-06-12) | NO BEATS | 0/26, median AUC 0.501 | `results/l5_patchtst/` |
 
