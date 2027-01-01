@@ -67,7 +67,7 @@ Les Subagents sont des instances de Claude spécialisées :
 
 Pour une revue concrète, comparez l'écart-type de population de `[0, 1, 2]` à celui de `[1000000000, 1000000001, 1000000002]` : il doit valoir environ `0,8165` dans les deux cas. Une formule qui soustrait le carré de la moyenne à la moyenne des carrés peut perdre la dispersion par arrondi sur la seconde série. Le [carnet Vibe-04](../../notebooks/Vibe-04-Claude-CLI-Agents-Python.ipynb) permet de confronter cette prédiction à plusieurs calculs.
 
-Dans une copie de travail, créez une compétence `.claude/skills/revue-calcul/SKILL.md` qui demande de citer le calcul, de proposer une série et sa translation, de prédire le résultat puis de distinguer prédiction et observation. Testez aussi la compétence sur un fichier qui ne calcule aucune dispersion : elle doit savoir signaler que son sujet ne s'applique pas.
+Dans un dossier d'essai, créez d'abord `mesures.py` avec l'exemple ci-dessous. Dans cette copie de travail, créez une compétence `.claude/skills/revue-calcul/SKILL.md` qui demande de citer le calcul, de proposer une série et sa translation, de prédire le résultat puis de distinguer prédiction et observation. Testez aussi la compétence sur un fichier qui ne calcule aucune dispersion : elle doit savoir signaler que son sujet ne s'applique pas.
 
 Python 3 suffit pour exécuter le calcul ; pour essayer la compétence, préparez [Claude Code](../../docs/INSTALLATION-CLAUDE-CODE.md) dans le projet d'essai.
 
@@ -90,7 +90,7 @@ Si le fichier ne calcule aucune dispersion, signale-le et arrête la revue.
 
 À la racine du projet, vérifiez que la compétence figure au menu, puis invoquez `/revue-calcul mesures.py` avec des permissions limitées à la lecture. Cherchez une prédiction chiffrée et une référence à la soustraction. Essayez ensuite `/revue-calcul bonjour.py` sur un fichier qui ne contient que `print("Bonjour")` ; comparez les réponses. L'option de frontmatter réserve ici son invocation à l'utilisateur. Consultez `claude --version` et l'aide de votre installation avant cet essai. Le [guide des carnets](../../notebooks/README.md#réponses-qui-décrivent-votre-propre-configuration-claude-code) décrit un mode sûr qui désactive les personnalisations, dont les skills : vérifiez la configuration active si la compétence n'apparaît pas, sans désactiver les protections nécessaires à votre environnement.
 
-Dans un dossier d'essai, créez `mesures.py` avec l'exemple suivant, inspiré de Vibe-04. Avant de le lancer sans appel à un modèle, dessinez les trois positions autour de leur moyenne et prédisez la dispersion. Les séries sont non vides :
+Dans `mesures.py`, recopiez cet exemple inspiré de Vibe-04. Avant de le lancer sans appel à un modèle, dessinez les trois positions autour de leur moyenne et prédisez la dispersion. Les séries sont non vides :
 
 ```python
 from math import sqrt
