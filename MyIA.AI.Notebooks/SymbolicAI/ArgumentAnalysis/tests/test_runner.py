@@ -1487,6 +1487,73 @@ def _drive_conversational(runner, close=None):
     return asyncio.run(runner.run_conversational(max_turns=2))
 
 
+def test_conversation_passes_the_requested_turn_cap_to_semantic_kernel():
+    """Le plafond demandé remplace le plafond implicite de cinq tours."""
+    AGC = _agc()
+    AGC.YIELD_NAMES = ["ProjectManagerAgent"] * 8
+    runner = AnalysisRunner(_kernel(), "svc", _state(), max_turns=6)
+
+    out = asyncio.run(runner.run_conversational(max_turns=6))
+
+    assert AGC.instances[-1].termination_strategy.maximum_iterations == 6
+    assert out["turns"] == 6
+    assert out["max_turns"] == 6
+
+
+def test_conversation_real_group_chat_respects_six_turns():
+    """La boucle SK réelle reçoit six réponses d'un canal simulé, sans réseau."""
+    import subprocess
+    import textwrap
+
+    script = textwrap.dedent('''
+        import asyncio
+        import sys
+        from unittest.mock import patch
+        from semantic_kernel import Kernel
+        from semantic_kernel.agents.chat_completion.chat_completion_agent import ChatCompletionAgent
+        from semantic_kernel.agents.group_chat.agent_chat import AgentChat
+        from semantic_kernel.agents.strategies.termination.default_termination_strategy import DefaultTerminationStrategy
+        from semantic_kernel.contents import AuthorRole, ChatMessageContent
+        from argumentation_lib._shared_state import RhetoricalAnalysisState
+        import argumentation_lib._runner as runner
+
+        calls = []
+        async def fake_channel(self, agent):
+            calls.append(agent.name)
+            yield ChatMessageContent(role=AuthorRole.ASSISTANT, content="ok", name=agent.name)
+
+        def factory(name):
+            return lambda *args, **kwargs: ChatCompletionAgent(kernel=Kernel(), name=name)
+
+        async def run():
+            if sys.argv[1] == "default":
+                runner._iteration_cap = lambda _: DefaultTerminationStrategy()
+            with patch.object(runner, "_ensure_nl_to_logic_plugin"), \\
+                 patch.object(runner, "create_pm_agent", factory("ProjectManagerAgent")), \\
+                 patch.object(runner, "create_informal_agent", factory("InformalAgent")), \\
+                 patch.object(runner, "create_logic_agent", factory("LogicAgent")), \\
+                 patch.object(AgentChat, "invoke_agent", fake_channel):
+                result = await runner.AnalysisRunner(
+                    Kernel(), "svc", RhetoricalAnalysisState("texte")
+                ).run_conversational(max_turns=6)
+            print(f"turns={result['turns']} calls={len(calls)}")
+            assert result["turns"] == 6 and len(calls) == 6
+
+        asyncio.run(run())
+    ''')
+    def run(mode):
+        return subprocess.run(
+            [sys.executable, "-c", script, mode], cwd=_ARG_ANALYSIS_DIR,
+            capture_output=True, text=True, encoding="utf-8", timeout=60,
+        )
+
+    negative = run("default")
+    assert negative.returncode != 0 and "turns=5 calls=5" in negative.stdout
+    positive = run("explicit")
+    assert positive.returncode == 0, positive.stderr
+    assert "turns=6 calls=6" in positive.stdout
+
+
 def test_conversation_opens_one_task_per_agent_not_one_shared():
     """run_conversational : chaque agent porte l'identifiant de SA tâche,
     jamais un identifiant commun (réserve Hermes v2, head 375c09c13e)."""
