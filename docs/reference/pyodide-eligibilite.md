@@ -7,7 +7,7 @@ La famille Python se lit sur la langue declaree (`language_info.name`), le nom d
 noyau ne servant que de repli : un carnet sans langue ni noyau Python n'est pas
 compte -- le census ne suppose pas Python par defaut. Le compte d'une serie peut
 donc etre inferieur au nombre de fichiers `.ipynb` qu'elle contient.
-Census : **1802** carnets Python, **760** eligibles, **1042** refuses.
+Census : **1803** carnets Python, **761** eligibles, **1042** refuses.
 
 Source de verite des paquets : `pyodide-lock.json` (ABI 2026_0, Python 3.14.2, wasm32, emscripten_5_0_3 ; 357 paquets),
 commite avec le rapport (`docs/reference/pyodide-lock.json`), ainsi que le cache des sondes
@@ -103,7 +103,7 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 | Lean | 35 | 20 | 15 | 1 | 5 | 2 | 8 | 10 |
 | ML-Training-Pipeline | 18 | 11 | 7 | 0 | 0 | 0 | 1 | 7 |
 | ML.Net | 15 | 11 | 4 | 1 | 0 | 0 | 2 | 3 |
-| Mathematiques | 130 | 116 | 14 | 0 | 0 | 1 | 8 | 8 |
+| Mathematiques | 131 | 117 | 14 | 0 | 0 | 1 | 8 | 8 |
 | Metajeux | 7 | 5 | 2 | 1 | 0 | 0 | 1 | 0 |
 | MultiAgentRL | 4 | 3 | 1 | 0 | 0 | 0 | 0 | 1 |
 | MyIA.AI.Notebooks/CaseStudies | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -129,12 +129,12 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 | PythonDonnees | 6 | 4 | 2 | 0 | 0 | 0 | 0 | 2 |
 | RAG-et-Memoire-Semantique | 14 | 0 | 14 | 4 | 1 | 5 | 3 | 14 |
 | Reseau-Electrique-Intelligent | 2 | 1 | 1 | 0 | 0 | 0 | 1 | 0 |
+| SMT | 27 | 1 | 26 | 0 | 0 | 1 | 25 | 1 |
 | Security | 12 | 4 | 8 | 3 | 3 | 6 | 0 | 2 |
 | SemanticKernel | 20 | 2 | 18 | 0 | 11 | 10 | 3 | 17 |
 | SemanticWeb | 24 | 1 | 23 | 0 | 4 | 7 | 2 | 22 |
 | SmartContracts | 32 | 9 | 23 | 0 | 3 | 17 | 20 | 18 |
 | SocialChoice | 15 | 8 | 7 | 0 | 0 | 1 | 5 | 1 |
-| SolveursSMT | 27 | 1 | 26 | 0 | 0 | 1 | 25 | 1 |
 | SymPy | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Texte | 54 | 5 | 49 | 22 | 22 | 25 | 5 | 37 |
 | Tweety | 20 | 0 | 20 | 0 | 0 | 2 | 19 | 16 |
@@ -171,7 +171,7 @@ disait. Le comptage avant/apres est donc sur la meme population :
 
 | Mesure | Avant | Apres |
 |---|---:|---:|
-| Carnets eligibles | 1012 | 760 |
+| Carnets eligibles | 1013 | 761 |
 
 Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suffisance`).
 
@@ -560,6 +560,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python.ipynb` | Mathematiques | python3 | sympy==1.14.0 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/GeometrieDifferentielle/GEODIFF-01-Cohomologie-DeRham-Lean-Python.ipynb` | Mathematiques | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/GeometrieDifferentielle/GEODIFF-02-Lemme-De-Morse-Lean-Python.ipynb` | Mathematiques | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/GeometrieDifferentielle/GEODIFF-03-Bonnet-Myers-Lean-Python.ipynb` | Mathematiques | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8, numpy==2.4.6, sympy==1.14.0 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-Python.ipynb` | Mathematiques | python3 | sympy==1.14.0 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb` | Mathematiques | python3 | sympy==1.14.0 | - |
@@ -867,6 +868,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb` | PythonDonnees | python3 | matplotlib==3.10.8, numpy==2.4.6, pandas==3.0.2 | - |
 | `MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb` | PythonDonnees | python3 | pandas==3.0.2 | - |
 | `MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb` | Reseau-Electrique-Intelligent | python3 | numpy==2.4.6 | - |
+| `MyIA.AI.Notebooks/SymbolicAI/SMT/Resharp/Resharp-01-Introduction-Python.ipynb` | SMT | python3 | - | - |
 | `MyIA.AI.Notebooks/GenAI/Security/Oversight/Security-02-Oversight-Scaling-Laws-Analytics-Python.ipynb` | Security | python3 | numpy==2.4.6, scipy==1.18.0 | - |
 | `MyIA.AI.Notebooks/GenAI/Security/Oversight/Security-03-Oversight-Scaling-Laws-Statistics-Python.ipynb` | Security | python3 | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0 | - |
 | `MyIA.AI.Notebooks/GenAI/Security/Oversight/Security-04-Oversight-Scaling-Laws-Wargames-Python.ipynb` | Security | python3 | numpy==2.4.6 | - |
@@ -891,7 +893,6 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-07-Committees-Core-Python.ipynb` | SocialChoice | python3 | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0 | - |
 | `MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-12-Repartition-Des-Sieges-Europeennes-2024-Python.ipynb` | SocialChoice | python3 | - | - |
 | `MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb` | SocialChoice | python3 | - | - |
-| `MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Resharp/Resharp-01-Introduction-Python.ipynb` | SolveursSMT | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/SymPy/SymPy-01-Expressions-Symboles-Python.ipynb` | SymPy | python3 | mpmath==1.4.1, sympy==1.14.0 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/SymPy/SymPy-02-Simplification-Reecriture-Python.ipynb` | SymPy | python3 | numpy==2.4.6, sympy==1.14.0 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/SymPy/SymPy-03-Resolution-Python.ipynb` | SymPy | python3 | mpmath==1.4.1, sympy==1.14.0 | - |
@@ -1003,12 +1004,12 @@ fichier `pyodide-refus.tsv`, une ligne par carnet refuse.
 | PythonDonnees | suffisance | - |
 | RAG-et-Memoire-Semantique | cle, gpu, import_absent, reseau, suffisance | faiss (1), pypdfium2 (1), tokenizers (1) |
 | Reseau-Electrique-Intelligent | import_absent | ortools.sat.python (1) |
+| SMT | import_absent, reseau, suffisance | z3 (25) |
 | Security | cle, gpu, reseau, suffisance | - |
 | SemanticKernel | cle, import_absent, reseau, suffisance | System (1), System.IO (1), System.Reflection (1), a2a (1), a2a.client (1), a2a.helpers.proto_helpers (1) |
 | SemanticWeb | cle, import_absent, reseau, suffisance | owlready2 (2), jdk4py (1), reasonable (1) |
 | SmartContracts | cle, import_absent, reseau, suffisance | solcx (16), xrpl (2), xrpl.models.transactions (2), xrpl.utils (2), bitcoin (1), bitcoin.core (1) |
 | SocialChoice | import_absent, reseau, suffisance | z3 (4), pysat.solvers (2), pysat.formula (1) |
-| SolveursSMT | import_absent, reseau, suffisance | z3 (25) |
 | Texte | cle, gpu, import_absent, reseau, suffisance | __main__ (1), bitsandbytes (1), jevlike (1), jevlike.data (1), jevlike.model (1), jevlike.train (1) |
 | Tweety | import_absent, reseau, suffisance | jpype (17), jpype.types (14), java.util (10), org.tweetyproject.arg.dung.syntax (9), org.tweetyproject.logics.pl.syntax (8), org.tweetyproject.arg.dung.reasoner (7) |
 | Vibe-Coding | suffisance | - |

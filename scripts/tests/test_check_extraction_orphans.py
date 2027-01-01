@@ -929,18 +929,18 @@ def test_le_registre_des_retraits_declares_nest_pas_signale(tmp_path, monkeypatc
     repo.mkdir()
     _git(repo, "init", "-q")
     (repo / "slides" / "06-apprentissage" / "images").mkdir(parents=True)
-    (repo / "slides" / "06-apprentissage" / "images" / "img_134.png").write_bytes(
+    (repo / "slides" / "06-apprentissage" / "images" / "img_fictive.png").write_bytes(
         b"\x89PNG\r\n\x1a\n")
     (repo / "slides" / "_tools").mkdir(parents=True)
     (repo / "slides" / "_tools" / "image_provenance_retirements.tsv").write_text(
         "deck\timage\tdate\tissue\tmotif\n"
-        "06-apprentissage\timages/img_134.png\t2026-12-31\t#36053\tune equation\n",
+        "06-apprentissage\timages/img_fictive.png\t2026-12-31\t#36053\tune equation\n",
         encoding="utf-8")
     (repo / "slides" / "_tools" / "image_provenance_declarations.tsv").write_text(
         "deck\timage\torigine\n"
-        "06-apprentissage\timages/img_134.png\tgeneree\n", encoding="utf-8")
+        "06-apprentissage\timages/img_fictive.png\tgeneree\n", encoding="utf-8")
     _commit_all(repo, "base")
-    _git(repo, "rm", "-q", "slides/06-apprentissage/images/img_134.png")
+    _git(repo, "rm", "-q", "slides/06-apprentissage/images/img_fictive.png")
     _commit_all(repo, "drop")
     rc, out = _run(repo, monkeypatch)
     consumers = {f["consumer"] for f in out["findings"]}

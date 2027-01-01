@@ -746,7 +746,7 @@ class: nb-concept nb-center nb-k90
 layout: default
 ---
 
-# Agents fondes sur la logique propositionnelle (1/2)
+# Agents fondes sur la logique propositionnelle (1/3)
 
 ## Etat actuel du monde (cf Wumpus)
 
@@ -773,7 +773,7 @@ class: fig
 ---
 
 
-# Agents fondes sur la logique propositionnelle (2/2)
+# Agents fondes sur la logique propositionnelle (2/3)
 
 <TeachingStep placement="end" size="lg">
 
@@ -1248,7 +1248,7 @@ layout: default
 layout: default
 ---
 
-# Sémantique de la logique du premier ordre (details)
+# Sémantique de la logique du premier ordre (1/2)
 
 ## Transposition dans le monde
 
@@ -1761,7 +1761,7 @@ h2 { margin-top: 0.3em !important; margin-bottom: 0.1em !important; }
 layout: default
 ---
 
-# Agents a base de connaissance (1/2)
+# Agents a base de connaissance (1/3)
 
 ## 3 architectures (par ordre de complexite)
 
@@ -1777,7 +1777,7 @@ layout: default
 class: fig
 ---
 
-# Agents a base de connaissance (2/2)
+# Agents a base de connaissance (2/3)
 
 <TeachingStep placement="end" size="lg">
 

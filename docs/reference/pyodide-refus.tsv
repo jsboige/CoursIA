@@ -306,11 +306,11 @@ MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-4-Generation-Image-Locale-F
 MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-5-Edition-Image-Prompt-Python.ipynb	Image	cle,reseau,suffisance	cle=1;reseau=requests;suffisance=absent_distribution:dotenv : absent de la distribution
 MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb	Image	cle,reseau,suffisance	cle=2;reseau=qwen-image-edit.myia.io,requests;suffisance=absent_distribution:dotenv : absent de la distribution
 MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-5c-Edition-Image-Prompt-Workflows-Python.ipynb	Image	cle,reseau,suffisance	cle=2;reseau=qwen-image-edit.myia.io,requests;suffisance=hors_serie:core.comfyui_client : module hors serie non livre par le bundle;absent_distribution:dotenv : absent de la distribution
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb	Image	cle,gpu,import_absent,suffisance	gpu=torch,usage CUDA explicite;cle=2;import_absent=psutil;suffisance=absent_distribution:diffusers : absent de la distribution;absent_distribution:dotenv : absent de la distribution
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb	Image	cle,gpu,import_absent,suffisance	gpu=torch,usage CUDA explicite;cle=2;import_absent=psutil;suffisance=absent_distribution:diffusers : absent de la distribution;absent_distribution:dotenv : absent de la distribution
 MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb	Image	cle,gpu,reseau,suffisance	gpu=torch,usage CUDA explicite;cle=4;reseau=api.replicate.com,fal.run,requests;suffisance=absent_distribution:diffusers : absent de la distribution;absent_distribution:dotenv : absent de la distribution
 MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-4-Z-Image-Lumina2-Python.ipynb	Image	cle,reseau,suffisance	cle=2;reseau=qwen-image-edit.myia.io,requests;suffisance=absent_distribution:dotenv : absent de la distribution
 MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-6-Few-Step-Generative-Models-IMM-TVM-Python.ipynb	Image	gpu,import_absent,reseau,suffisance	gpu=torch,torch.distributed,usage CUDA explicite;reseau=api.ngc.nvidia.com;import_absent=calculate_metrics,dnnlib,generate_images;suffisance=absent_distribution:torch_utils : absent de la distribution;hors_serie:training.encoders : module hors serie non livre par le bundle
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb	Image	cle,gpu,reseau,suffisance	gpu=torch,usage CUDA explicite;cle=2;reseau=localhost:8188,requests;suffisance=absent_distribution:dotenv : absent de la distribution;absent_distribution:transformers : absent de la distribution;absent_distribution:xformers : absent de la distribution
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb	Image	cle,gpu,reseau,suffisance	gpu=torch,usage CUDA explicite;cle=2;reseau=localhost:8188,requests;suffisance=absent_distribution:dotenv : absent de la distribution;absent_distribution:transformers : absent de la distribution;absent_distribution:xformers : absent de la distribution
 MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-1-Multi-Model-Comparison-Python.ipynb	Image	cle,reseau,suffisance	cle=1;reseau=localhost:17861,localhost:8188,requests;suffisance=absent_distribution:dotenv : absent de la distribution
 MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-2-Workflow-Orchestration-Python.ipynb	Image	cle,reseau,suffisance	cle=2;reseau=localhost:8188,requests;suffisance=absent_distribution:dotenv : absent de la distribution
 MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-4-VLM-Character-Design-Workflow-Python.ipynb	Image	cle,reseau,suffisance	cle=1;reseau=requests;suffisance=absent_distribution:dotenv : absent de la distribution
@@ -690,6 +690,32 @@ MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-10-RAG-Visuel-Embedding-Co
 MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-11-Alignement-Representationnel-Cross-Modal-Python.ipynb	RAG-et-Memoire-Semantique	gpu,suffisance	gpu=torch,usage CUDA explicite;suffisance=absent_distribution:transformers : absent de la distribution
 MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-12-Redaction-Rapport-STORM-Python.ipynb	RAG-et-Memoire-Semantique	cle,reseau,suffisance	cle=2;reseau=models.myia.io;suffisance=absent_distribution:knowledge_storm : absent de la distribution;absent_distribution:knowledge_storm.collaborative_storm : absent de la distribution;absent_distribution:knowledge_storm.lm : absent de la distribution;absent_distribution:knowledge_storm.rm : absent de la distribution
 MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb	Reseau-Electrique-Intelligent	import_absent	import_absent=ortools.sat.python
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb	SMT	import_absent	import_absent=z3
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb	SMT	import_absent	import_absent=z3
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-02-Sudoku-Python.ipynb	SMT	import_absent	import_absent=z3
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-03-Tactics-Python.ipynb	SMT	import_absent	import_absent=z3
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-04-Strings-Regex-Python.ipynb	SMT	import_absent	import_absent=z3
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-05-Quantifiers-Proofs-Python.ipynb	SMT	import_absent	import_absent=z3
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-06-Advanced-Optimization-Python.ipynb	SMT	import_absent	import_absent=z3
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-08-Ordonnancement-Python.ipynb	SMT	import_absent	import_absent=z3
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-09-Enigme-Einstein-Python.ipynb	SMT	import_absent	import_absent=z3
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-10-Cryptarithmetic-Python.ipynb	SMT	import_absent	import_absent=z3
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-Python.ipynb	SMT	import_absent	import_absent=z3
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-12-Real-Arithmetic-Python.ipynb	SMT	import_absent	import_absent=z3
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-Python.ipynb	SMT	import_absent	import_absent=z3
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13b-UnsatCores-MUS-Python.ipynb	SMT	import_absent	import_absent=z3
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-14-BitVectors-Overflow-Python.ipynb	SMT	import_absent	import_absent=z3
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-15-Nested-Arrays-2D-Python.ipynb	SMT	import_absent	import_absent=z3
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-Python.ipynb	SMT	import_absent	import_absent=z3
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-Python.ipynb	SMT	suffisance	suffisance=absent_distribution:truststore : absent de la distribution
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16c-Meal-Planner-Patient-Capstone-Python.ipynb	SMT	import_absent	import_absent=z3
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16d-Meal-Planner-Convergence-Scale-Python.ipynb	SMT	import_absent	import_absent=z3
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16e-Meal-Planner-Optimize-Python.ipynb	SMT	import_absent	import_absent=z3
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-17-Array-Theory-Python.ipynb	SMT	import_absent	import_absent=z3
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-18-Sudoku-Modes-Python.ipynb	SMT	import_absent	import_absent=z3
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-19-Optimization-Lexicographic-Python.ipynb	SMT	import_absent	import_absent=z3
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-20-Machine-de-Goedel-Python.ipynb	SMT	import_absent	import_absent=z3
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-21-Verification-Appliquee-Contrat-Faible-Python.ipynb	SMT	import_absent,reseau	reseau=localhost:11434;import_absent=z3
 MyIA.AI.Notebooks/GenAI/Security/Capability/Security-12-Capability-Plan-Data-Separation-Python.ipynb	Security	reseau	reseau=localhost:11434
 MyIA.AI.Notebooks/GenAI/Security/Control/Security-08-Control-Refusal-Direction-Python.ipynb	Security	gpu	gpu=torch,torch.nn,torch.nn.functional,usage CUDA explicite
 MyIA.AI.Notebooks/GenAI/Security/Oversight/Security-01-Oversight-Scaling-Laws-Nim-Python.ipynb	Security	cle,reseau	cle=1;reseau=models.myia.io
@@ -769,32 +795,6 @@ MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodg
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-09-Committees-STV-Monroe-ChamberlinCourant-Python.ipynb	SocialChoice	import_absent	import_absent=z3
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-10-Manipulation-Strategique-MultiWinner-Python.ipynb	SocialChoice	import_absent	import_absent=z3
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-13-Acceptation-Differee-Quotas-Parcoursup-Python.ipynb	SocialChoice	reseau	reseau=data.enseignementsup-recherche.gouv.fr,requests
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-01-Introduction-Python.ipynb	SolveursSMT	import_absent	import_absent=z3
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-01b-Style-Declaratif-Linq-Python.ipynb	SolveursSMT	import_absent	import_absent=z3
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-02-Sudoku-Python.ipynb	SolveursSMT	import_absent	import_absent=z3
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-03-Tactics-Python.ipynb	SolveursSMT	import_absent	import_absent=z3
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-04-Strings-Regex-Python.ipynb	SolveursSMT	import_absent	import_absent=z3
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-05-Quantifiers-Proofs-Python.ipynb	SolveursSMT	import_absent	import_absent=z3
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-06-Advanced-Optimization-Python.ipynb	SolveursSMT	import_absent	import_absent=z3
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-08-Ordonnancement-Python.ipynb	SolveursSMT	import_absent	import_absent=z3
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-09-Enigme-Einstein-Python.ipynb	SolveursSMT	import_absent	import_absent=z3
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-10-Cryptarithmetic-Python.ipynb	SolveursSMT	import_absent	import_absent=z3
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-11-Graph-Coloring-Python.ipynb	SolveursSMT	import_absent	import_absent=z3
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-12-Real-Arithmetic-Python.ipynb	SolveursSMT	import_absent	import_absent=z3
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-13-UnsatCores-Python.ipynb	SolveursSMT	import_absent	import_absent=z3
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-13b-UnsatCores-MUS-Python.ipynb	SolveursSMT	import_absent	import_absent=z3
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-14-BitVectors-Overflow-Python.ipynb	SolveursSMT	import_absent	import_absent=z3
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-15-Nested-Arrays-2D-Python.ipynb	SolveursSMT	import_absent	import_absent=z3
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16-Meal-Planner-Python.ipynb	SolveursSMT	import_absent	import_absent=z3
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16b-Meal-Planner-Data-External-Python.ipynb	SolveursSMT	suffisance	suffisance=absent_distribution:truststore : absent de la distribution
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16c-Meal-Planner-Patient-Capstone-Python.ipynb	SolveursSMT	import_absent	import_absent=z3
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16d-Meal-Planner-Convergence-Scale-Python.ipynb	SolveursSMT	import_absent	import_absent=z3
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16e-Meal-Planner-Optimize-Python.ipynb	SolveursSMT	import_absent	import_absent=z3
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-17-Array-Theory-Python.ipynb	SolveursSMT	import_absent	import_absent=z3
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-18-Sudoku-Modes-Python.ipynb	SolveursSMT	import_absent	import_absent=z3
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-19-Optimization-Lexicographic-Python.ipynb	SolveursSMT	import_absent	import_absent=z3
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-20-Machine-de-Goedel-Python.ipynb	SolveursSMT	import_absent	import_absent=z3
-MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-21-Verification-Appliquee-Contrat-Faible-Python.ipynb	SolveursSMT	import_absent,reseau	reseau=localhost:11434;import_absent=z3
 MyIA.AI.Notebooks/GenAI/Texte/09b_Prompt_Security_RedTeam.ipynb	Texte	cle,reseau,suffisance	cle=2;reseau=localhost:8080,openrouter.ai;suffisance=absent_distribution:dotenv : absent de la distribution
 MyIA.AI.Notebooks/GenAI/Texte/Texte-01-OpenAI_Intro-Python.ipynb	Texte	cle,suffisance	cle=1;suffisance=absent_distribution:dotenv : absent de la distribution;hors_serie:param_guard : module hors serie non livre par le bundle
 MyIA.AI.Notebooks/GenAI/Texte/Texte-02-PromptEngineering-Python.ipynb	Texte	import_absent,reseau,suffisance	reseau=openrouter.ai;import_absent=__main__;suffisance=absent_distribution:dotenv : absent de la distribution;hors_serie:genai_helpers : module hors serie non livre par le bundle;absent_distribution:google.colab : absent de la distribution
