@@ -172,9 +172,15 @@ class Row:
 
 
 def _solver(constraints: Sequence[z3.ExprRef], chain: Sequence[str]) -> z3.Solver:
-    """Construit un solveur, eventuellement preprocesse par une chaine de tactiques."""
+    """Construit un solveur, eventuellement preprocesse par une chaine de tactiques.
+
+    Graine epinglee : le choix du modele rendu depend du parcours de
+    recherche ; sans graine explicite, l'invariance mesuree par la sonde
+    (modeles lisibles concordants) n'est pas reproductible par construction.
+    """
     if not chain:
         solver = z3.Solver()
+        solver.set("random_seed", 0)
         solver.add(*constraints)
         return solver
     tactics = [z3.Tactic(name) for name in chain]
@@ -184,6 +190,7 @@ def _solver(constraints: Sequence[z3.ExprRef], chain: Sequence[str]) -> z3.Solve
     goal.add(*constraints)
     goal = (tactics[0] if len(tactics) == 1 else z3.Then(*tactics))(goal)
     preprocessed = z3.Solver()
+    preprocessed.set("random_seed", 0)
     for assertion in goal:
         preprocessed.add(assertion)
     return preprocessed
@@ -202,6 +209,7 @@ def _extends_solution(
     soit lisible ou non.
     """
     solver = z3.Solver()
+    solver.set("random_seed", 0)
     solver.add(*constraints)
     for variable in variables:
         value = model.eval(variable, model_completion=False)
