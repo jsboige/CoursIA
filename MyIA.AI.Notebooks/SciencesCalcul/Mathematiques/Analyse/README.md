@@ -99,7 +99,7 @@ Le capstone [ANALYSE-14](ANALYSE-14-Euler-Navier-Stokes-Python.ipynb) énonce la
 
 ## Pour aller plus loin (Recherche)
 
-**Escalier depuis la série principale** : [Lean-20 — Capstone](../../../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb) présente la sous-série, fait monter une première marche (règle de chaîne et distance de Ruzsa sur F₂³) et en mesure la surface.
+**Escalier depuis la série principale** : [Lean-20 — Capstone](Lean-20-Capstone-Digestions-Tao-Python.ipynb) présente la sous-série, fait monter une première marche (règle de chaîne et distance de Ruzsa sur F₂³) et en mesure la surface.
 
 **Note transverse** : [Note-IA-et-preuves-2026](../../../SymbolicAI/Lean/Note-IA-et-preuves-2026.md) (20 min) présente les trois AI-disclosures de la résolution de KLS (octobre 2026), ce qu'elles révèlent sur les modes de collaboration humain–IA, et trois leçons directement applicables au dépôt (#19729 grain 3/3).
 
