@@ -4,6 +4,7 @@
   rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-04-Codes-Correcteurs-Modernes-Rust.ipynb
   parity_level: semantic
   known_differences:
+    - "2027-01-01 (myia-po-2024:CoursIA, #36355) : les deux jumeaux portent la meme arete « >> », vers le carnet 06 (InformationTheory-06-Debit-Distorsion-Et-Blahut-Arimoto-Python.ipynb). Le 06 n'existe qu'en Python ; le jumeau Rust suit donc la convention deja observee sur son arete precedente, qui pointait vers le carnet 07 en Python. Edition markdown d'une ligne par cote (en-tete du carnet), aucun changement de contenu, aucune re-execution."
     - "2026-12-30 (myia-ai-01:vllm, #35909) : portage Rust std du carnet InformationTheory-04 (23 cellules dont 8 de code, 0 erreur, 3 cellules d'exercice en stub, aucune figure, aucune crate tierce). Les valeurs imprimees sont celles de la source (porte `rust-conformance` : 1 conforme, 0 divergence)."
   engines:
     python: {engine: "numpy", entry: "numpy"}
