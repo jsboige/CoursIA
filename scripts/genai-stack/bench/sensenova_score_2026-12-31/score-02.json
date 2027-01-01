@@ -1,0 +1,19 @@
+{
+  "state": "Pull request #36339 du dépôt jsboige/CoursIA, état mesuré le 31/12/2026 par les organes du dépôt. Checks requis en échec : 0 (aucun). Réserves de review non levées : 0 (aucune). Conflit de fusion : non. Précision : des checks requis sont encore en attente d'exécution : une attente n'est pas un échec, elle ne compte pas ici.",
+  "questions": {
+    "blocage": {
+      "type": "score",
+      "instructions": "Sur l'échelle ordonnée 0-7 ci-dessous, combien de conditions bloquantes cette pull request présente-t-elle ? Un check requis en échec, une réserve de review non levée et un conflit de fusion comptent chacun pour une condition.",
+      "criteria": [
+        "0 : aucune condition bloquante",
+        "1 : une condition bloquante",
+        "2 : deux conditions bloquantes",
+        "3 : trois conditions bloquantes",
+        "4 : quatre conditions bloquantes",
+        "5 : cinq conditions bloquantes",
+        "6 : six conditions bloquantes",
+        "7 : sept conditions bloquantes"
+      ]
+    }
+  }
+}

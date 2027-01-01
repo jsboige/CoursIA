@@ -309,6 +309,74 @@ class TestIntentionDAffichage:
         assert detect_cell(cell) is False
 
 
+class TestChartDuHelper:
+    """Le chart du HELPER construit dans la cellule et affiche sous un autre
+    nom, ou rendu par la DERNIERE expression (canon #6942 / #6967).
+
+    Ces deux formes passaient sous les patterns d'affichage directs : le nom
+    `SvgChartHelper` n'y est suivi d'aucun `display(` dans la meme cellule.
+    """
+
+    def test_chart_du_helper_affiche_sous_un_autre_nom_flagge(self):
+        # `var chart = SvgChartHelper.Bar(v); display(chart);` : le nom affiche
+        # n'est pas celui du chart, mais la cellule construit ET affiche un
+        # chart du helper -> si le helper n'est pas charge, elle rend un
+        # output vide (figure blanche).
+        cell = _code_cell(
+            "var chart = SvgChartHelper.Bar(values);\ndisplay(chart);",
+            exec_count=4,
+        )
+        assert detect_cell(cell) is True
+
+    def test_chart_du_helper_en_derniere_expression_flagge(self):
+        # `SvgChartHelper.Bar(v);` en derniere expression : le canon pose
+        # qu'une derniere expression rend comme `display(chart)`.
+        cell = _code_cell(
+            "var values = ComputeValues();\nSvgChartHelper.Bar(values);",
+            exec_count=4,
+        )
+        assert detect_cell(cell) is True
+
+    def test_chart_du_helper_construit_mais_non_affiche_pas_flagge(self):
+        # Le chart est construit et range dans une variable qui n'est PAS
+        # affichee : la cellule ne rend rien -> pas de blanc.
+        cell = _code_cell(
+            "var chart = SvgChartHelper.Bar(values);\nvar copie = chart;",
+            exec_count=4,
+        )
+        assert detect_cell(cell) is False
+
+    def test_derniere_expression_non_chart_pas_flaggee(self):
+        # Témoin négatif : la derniere expression n'est pas un chart du
+        # helper -> aucune intention.
+        cell = _code_cell(
+            "var values = ComputeValues();\nConsole.WriteLine(values);",
+            exec_count=4,
+        )
+        assert detect_cell(cell) is False
+
+
+class TestLimiteKnownueDuRepli:
+    """Le REPLI « display(...) dans une cellule qui mentionne un builder »
+    (#35716) reste une heuristique prudente : il signale des cellules qui
+    n'affichent pas de chart. Ces deux cas la mesurent ; le contrat de #35716
+    est assume (mieux vaut un signal a verifier qu'un blanc invisible)."""
+
+    def test_repli_mentionne_flagge_un_display_de_texte(self):
+        cell = _code_cell(
+            'PlotSvg? saved = null;\ndisplay("texte");',
+            exec_count=1,
+        )
+        assert detect_cell(cell) is True
+
+    def test_repli_mentionne_flagge_une_mention_en_commentaire(self):
+        cell = _code_cell(
+            '// on reutilise PlotSvg plus loin\ndisplay("texte");',
+            exec_count=1,
+        )
+        assert detect_cell(cell) is True
+
+
 # ---------------------------------------------------------------------------
 # detect_cell_detail — reporting fields
 # ---------------------------------------------------------------------------

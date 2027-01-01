@@ -1,0 +1,13 @@
+date: '2027-01-01'
+by: myia-po-2025:CoursIA
+python_sha: ff1e083d45d6f34d71b54ffb46400ef6aca3bfc4
+csharp_sha: 7cd6c971638cdb2b672ccfc808f45e4e5f1a78b3
+content_python_sha: 5c6148c9fe9c964835df2251db5784def9cf826badae28e110b7fbd0b12c245a
+content_csharp_sha: a2800b85447bc6a6ba985733a5e58690297ffbbd30bcfa60ea5a2254cad90fd5
+rust_sha: c587c6b4b84820b7b581094a8b179db1dbaf1480
+content_rust_sha: a9c526c0aa21a6dcd9e352b0891afd7dc6110422265cdcff5807fc370cc0f17e
+reason: 'Cellule 12 (markdown) relue dans les trois jumeaux apres reecriture : le
+  rapport 81 / 18 = 4,5 y est donne comme le calcul des deux nombres imprimes par
+  la cellule 11 ; sources de code, sorties et execution_count inchanges au commit
+  cb785799b8d6'
+audit_kind: manual
