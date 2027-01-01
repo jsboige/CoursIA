@@ -25,7 +25,7 @@ Claude Code dispose de deux outils pour accéder au web :
 | Outil | Description | Usage |
 |-------|-------------|-------|
 | **WebSearch** | Recherche sur le web | Trouver des informations, docs, actualités |
-| **WebFetch** | Récupérer une page | Lire le contenu d'une URL spécifique |
+| **WebFetch** | Récupérer une page | Lire le contenu d'une URL spécifique lorsqu'elle est accessible |
 
 ### Cas d'usage
 
@@ -77,7 +77,7 @@ Pour chaque exemple, expliquez où la fonction de dépendance est déclarée et 
 
 Dans le [projet d'exemple](../../01-decouverte/demo-2-references-contexte/ressources/projet-exemple/README.md), comparez les imports des [tests](../../01-decouverte/demo-2-references-contexte/ressources/projet-exemple/tests/test_utils.py) à ceux du [programme principal](../../01-decouverte/demo-2-references-contexte/ressources/projet-exemple/src/main.py). Cherchez dans la documentation de pytest ce que change l'invocation `python -m pytest` pour le chemin de recherche des modules, puis confrontez l'explication à l'inventaire des sources : trouver `src.utils` pour les tests ne crée pas le module `models.user` absent demandé par le programme principal.
 
-Consultez la [page officielle de pytest sur son invocation](https://docs.pytest.org/en/stable/how-to/usage.html) et retrouvez le passage sur `sys.path` : `python -m pytest` ajoute le répertoire courant au chemin de recherche, mais ne crée pas un module absent. Demandez le titre de la section et la version concernée ; l'adresse `stable` peut changer, donc notez aussi le jour de consultation.
+Consultez la [page officielle de pytest sur son invocation](https://docs.pytest.org/en/stable/how-to/usage.html) et retrouvez le passage sur `sys.path` : `python -m pytest` ajoute le répertoire courant au chemin de recherche, mais ne crée pas un module absent. Demandez le titre de la section et la version concernée ; l'adresse `stable` peut changer, donc notez aussi le jour de consultation. Puis demandez ce que ce passage permet de conclure lorsqu'un module demandé est absent du dossier : distinguez ce que dit la documentation de ce que vous apprenez en inventoriant les fichiers du projet.
 
 Depuis la racine d'une copie du projet, avec pytest installé, comparez `python -m pytest -q tests/` et `python src/main.py`. Dans l'environnement isolé utilisé pour l'atelier, les tests des utilitaires passent alors que le lancement échoue sur le module `models` absent. Notez vos propres résultats avant de conclure.
 
