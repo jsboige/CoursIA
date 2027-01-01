@@ -1,0 +1,451 @@
+# Instruments déclarés de la série ICT — règle 7 de l'organe
+# `check_python_orphans.py` (#29128).
+#
+# Chaque entrée nomme un module de `ict/` que le recensement
+# signalait comme orphelin : aucun carnet ne l'importe, parce
+# que c'est un INSTRUMENT de protocole dont les résultats sont
+# publiés hors carnet (ticket, document de la série) et dont la
+# suite de tests de la série est le seul consommateur. La
+# déclaration porte la raison (obligatoire) et l'ancrage (le
+# fichier du dépôt qui la fonde) ; si l'ancrage disparaît, la
+# déclaration est annulée et le module redevient un signalement.
+serie: ICT
+declarations:
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/adjonction_triade_cohesion.py
+    raison: >-
+      Bras **Cohésion** de la triade de substrats (strate 2, réaction-diffusion) — instrument
+      de la série (#29214, #8182) : protocole scellé, résultats publiés hors carnet, atteint
+      par la suite de tests de la série ; ce module n'est pas destiné à être importé par un
+      carnet.
+    ancrage: docs/ict/adjonction-triade-cohesion-pre-enregistrement.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/adjonction_triade_cohesion_reparation.py
+    raison: >-
+      Bras Cohesion de la triade de substrats (#8182) -- la forme qui se ramasse — instrument
+      de la série (#29263, #8182) : protocole scellé, résultats publiés hors carnet, atteint
+      par la suite de tests de la série ; ce module n'est pas destiné à être importé par un
+      carnet.
+    ancrage: docs/ict/strates-as-adjunctions-prototype.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/adjonction_triade_elasticite.py
+    raison: >-
+      Bras Elasticite de la triade de substrats (#8182) -- la dette d'inhibition ICT-30 —
+      instrument de la série (#8182) : protocole scellé, résultats publiés hors carnet,
+      atteint par la suite de tests de la série ; ce module n'est pas destiné à être importé
+      par un carnet.
+    ancrage: docs/ict/strates-as-adjunctions-prototype.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/adjonction_triade_solidite.py
+    raison: >-
+      Bras **Solidité** de la triade de substrats (#8182) — l'obstruction au recollement —
+      instrument de la série (#29214, #29263, #7744) : protocole scellé, résultats publiés
+      hors carnet, atteint par la suite de tests de la série ; ce module n'est pas destiné à
+      être importé par un carnet.
+    ancrage: docs/ict/strates-as-adjunctions-prototype.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/argumentation_type_attaque.py
+    raison: >-
+      Terrain 2 (#35130) : le jugement d'un lecteur suit-il le type de l'attaque ? —
+      instrument de la série (#35130) : protocole scellé, résultats publiés hors carnet,
+      atteint par la suite de tests de la série ; ce module n'est pas destiné à être importé
+      par un carnet.
+    ancrage: docs/ict/argumentation-type-attaque-pre-enregistrement.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/argumentation_type_attaque_puissance.py
+    raison: >-
+      Puissance et faux positifs des règles de décision du terrain 2 (#35130) — instrument de
+      la série (#35130) : protocole scellé, résultats publiés hors carnet, atteint ni par un
+      carnet ni par un test ; ce module n'est pas destiné à être importé par un carnet.
+    ancrage: docs/ict/argumentation-type-attaque-pre-enregistrement.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/attention_schema.py
+    raison: >-
+      Schéma attentionnel du workspace — exécution du pré-enregistrement case 5 (#8182,
+      Graziano AST) — instrument de la série (#5101, #8182) : protocole scellé, résultats
+      publiés hors carnet, atteint par la suite de tests de la série ; ce module n'est pas
+      destiné à être importé par un carnet.
+    ancrage: docs/ict/dissociations-matrix.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/attention_schema_causal.py
+    raison: >-
+      Case 5bis (#15798) — extension causale du case 5 (Graziano AST, #8182) — instrument de
+      la série (#12560, #15475, #15479) : protocole scellé, résultats publiés hors carnet,
+      atteint par la suite de tests de la série ; ce module n'est pas destiné à être importé
+      par un carnet.
+    ancrage: MyIA.AI.Notebooks/IIT/ICT-Series/ict/tests/test_attention_schema_causal.py
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/attention_schema_control.py
+    raison: >-
+      Case 5ter (#8182) — versant CONTROLE de l'Attention Schema Theory (Graziano 2017) —
+      instrument de la série (#15547, #15798, #8182) : protocole scellé, résultats publiés
+      hors carnet, atteint par la suite de tests de la série ; ce module n'est pas destiné à
+      être importé par un carnet.
+    ancrage: docs/ict/attention-schema-control-pre-enregistrement.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/binary_triangle.py
+    raison: >-
+      Recollement probabiliste exact de trois contextes binaires AB, AC et BC — instrument de
+      la série (protocole de la série) : protocole scellé, résultats publiés hors carnet,
+      atteint par la suite de tests de la série ; ce module n'est pas destiné à être importé
+      par un carnet.
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/bridges/pymc_enumerate.py
+    raison: >-
+      Adaptateur PyMC-05 -- enumeration SCM discrete vers backdoor_adjustment — instrument de
+      la série (#13903, #14051, #14133) : protocole scellé, résultats publiés hors carnet,
+      atteint par la suite de tests de la série ; ce module n'est pas destiné à être importé
+      par un carnet.
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/butlin_indicators.py
+    raison: >-
+      Case 19 — le mot « using » de RPT-1 (veine #8182, Butlin et al. 2023, arXiv 2308.08708)
+      — instrument de la série (#8182) : protocole scellé, résultats publiés hors carnet,
+      atteint par la suite de tests de la série ; ce module n'est pas destiné à être importé
+      par un carnet.
+    ancrage: docs/ict/butlin-indicators-pre-enregistrement.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/cemi_field.py
+    raison: >-
+      Champ EM jouet pour la distillation CEMI (case 7, #8182 iceberg L4) — instrument de la
+      série (#8182) : protocole scellé, résultats publiés hors carnet, atteint par la suite de
+      tests de la série ; ce module n'est pas destiné à être importé par un carnet.
+    ancrage: MyIA.AI.Notebooks/IIT/ICT-Series/ict/tests/test_cemi_field.py
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/combination_subjects.py
+    raison: >-
+      Jouet « combinaison des sujets » pour la distillation du combination problem (case 13,
+      #8182 iceberg L2 — panpsychisme, non-marqué) — instrument de la série (#8182) :
+      protocole scellé, résultats publiés hors carnet, atteint par la suite de tests de la
+      série ; ce module n'est pas destiné à être importé par un carnet.
+    ancrage: MyIA.AI.Notebooks/IIT/ICT-Series/ict/tests/test_combination_subjects.py
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/command_following_observers.py
+    raison: >-
+      Observateurs bayésiens du suivi de commande covert (#8182, Owen/Cruse) — instrument de
+      la série (#8182) : protocole scellé, résultats publiés hors carnet, atteint par la suite
+      de tests de la série ; ce module n'est pas destiné à être importé par un carnet.
+    ancrage: docs/ict/command-following-observers-pre-enregistrement.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/comolatti_hoel_widespread.py
+    raison: >-
+      Case 26 de la veille ICT (#8182) : l'emergence causale est-elle repandue ? — instrument
+      de la série (#8182) : protocole scellé, résultats publiés hors carnet, atteint par la
+      suite de tests de la série ; ce module n'est pas destiné à être importé par un carnet.
+    ancrage: docs/ict/comolatti-hoel-widespread-pre-enregistrement.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/confabulation_broadcast.py
+    raison: >-
+      Diffusion workspace d'un q erroné — exécution du pré-enregistrement case 3 (#8182) —
+      instrument de la série (#15547, #15879, #8182) : protocole scellé, résultats publiés
+      hors carnet, atteint par la suite de tests de la série ; ce module n'est pas destiné à
+      être importé par un carnet.
+    ancrage: docs/ict/dissociations-matrix.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/confabulation_ignition.py
+    raison: >-
+      Case 15 — « W diffuse un q erroné » (confabulation, iceberg #8182) — instrument de la
+      série (#15547, #15879, #15915) : protocole scellé, résultats publiés hors carnet,
+      atteint par la suite de tests de la série ; ce module n'est pas destiné à être importé
+      par un carnet.
+    ancrage: MyIA.AI.Notebooks/IIT/ICT-Series/ict/tests/test_confabulation_ignition.py
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/corpus_registry.py
+    raison: >-
+      Registre des corpus open access candidats pour les sondes ICT (#26911) — instrument de
+      la série (#26911) : protocole scellé, résultats publiés hors carnet, atteint par la
+      suite de tests de la série ; ce module n'est pas destiné à être importé par un carnet.
+    ancrage: MyIA.AI.Notebooks/IIT/ICT-Series/ict/tests/test_corpus_registry.py
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/etalon_tore_ruzsa.py
+    raison: >-
+      Étalonnage de la distance de Ruzsa sur la strate zéro (Epic #32077, pli 3.3) —
+      instrument de la série (#32077) : protocole scellé, résultats publiés hors carnet,
+      atteint par la suite de tests de la série ; ce module n'est pas destiné à être importé
+      par un carnet.
+    ancrage: MyIA.AI.Notebooks/IIT/ICT-Series/ict/tests/test_etalon_tore_ruzsa.py
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/extended_mind_store.py
+    raison: >-
+      Jouet memoire etendue Otto/Inga pour la distillation Clark & Chalmers (case 9, #8182
+      iceberg L4) — instrument de la série (#8182) : protocole scellé, résultats publiés hors
+      carnet, atteint par la suite de tests de la série ; ce module n'est pas destiné à être
+      importé par un carnet.
+    ancrage: MyIA.AI.Notebooks/IIT/ICT-Series/ict/tests/test_extended_mind_store.py
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/geometry_contrast.py
+    raison: >-
+      Contraste géométrique des lentilles sur des traces de mêmes tokens (#17740) — instrument
+      de la série (#17740) : protocole scellé, résultats publiés hors carnet, atteint par la
+      suite de tests de la série ; ce module n'est pas destiné à être importé par un carnet.
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/hoel_causal_emergence.py
+    raison: >-
+      Case 25 de la veille ICT (#8182) : le renversement EI-macro de Hoel 2013 — instrument de
+      la série (#8182) : protocole scellé, résultats publiés hors carnet, atteint par la suite
+      de tests de la série ; ce module n'est pas destiné à être importé par un carnet.
+    ancrage: docs/ict/hoel-causal-emergence-pre-enregistrement.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/hoffman_interface_toy.py
+    raison: >-
+      Case 11 (#8182) — Hoffman interface theory : Fitness-only > Truth sous compression —
+      instrument de la série (#8182) : protocole scellé, résultats publiés hors carnet,
+      atteint par la suite de tests de la série ; ce module n'est pas destiné à être importé
+      par un carnet.
+    ancrage: MyIA.AI.Notebooks/IIT/ICT-Series/ict/tests/test_hoffman_interface_toy.py
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/hoffman_interface_toy_n16.py
+    raison: >-
+      Hoffman interface theory toy N=16 / M=2 (case 13, #8182) — instrument de la série
+      (#14535, #14544, #8182) : protocole scellé, résultats publiés hors carnet, atteint par
+      la suite de tests de la série ; ce module n'est pas destiné à être importé par un
+      carnet.
+    ancrage: MyIA.AI.Notebooks/IIT/ICT-Series/ict/tests/test_hoffman_interface_toy_n16.py
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/hoffman_interface_toy_n8.py
+    raison: >-
+      Case 12 (#8182) — Hoffman interface theory N=8 : dissociation emergente — instrument de
+      la série (#8182) : protocole scellé, résultats publiés hors carnet, atteint par la suite
+      de tests de la série ; ce module n'est pas destiné à être importé par un carnet.
+    ancrage: MyIA.AI.Notebooks/IIT/ICT-Series/ict/tests/test_hoffman_interface_toy_n8.py
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/hoffman_interface_toy_n8_relaxed.py
+    raison: >-
+      Hoffman interface theory toy N=8 / M=2 / compression bit2 (case 14, #8182) — instrument
+      de la série (#14535, #14544, #14548) : protocole scellé, résultats publiés hors carnet,
+      atteint par la suite de tests de la série ; ce module n'est pas destiné à être importé
+      par un carnet.
+    ancrage: MyIA.AI.Notebooks/IIT/ICT-Series/ict/tests/test_hoffman_interface_toy_n8_relaxed.py
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/humor_corpora.py
+    raison: >-
+      Comparatif des corpus d'humour publies depuis 2023 (#20301) — instrument de la série
+      (#20301, #20316, #26911) : protocole scellé, résultats publiés hors carnet, atteint par
+      la suite de tests de la série ; ce module n'est pas destiné à être importé par un
+      carnet.
+    ancrage: MyIA.AI.Notebooks/IIT/ICT-Series/ict/tests/test_humor_corpora.py
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/humor_llm_chain.py
+    raison: >-
+      Chaine d'etiquetage humour par LLM local -- tracee, controle, provenance (#26911) —
+      instrument de la série (#26911) : protocole scellé, résultats publiés hors carnet,
+      atteint par la suite de tests de la série ; ce module n'est pas destiné à être importé
+      par un carnet.
+    ancrage: MyIA.AI.Notebooks/IIT/ICT-Series/ict/tests/test_humor_llm_chain.py
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/humor_power.py
+    raison: >-
+      Courbe de puissance du seuil ''|z| > 3'' de l'instrument humour (ICT-35) — instrument de
+      la série (#27208) : protocole scellé, résultats publiés hors carnet, atteint par la
+      suite de tests de la série ; ce module n'est pas destiné à être importé par un carnet.
+    ancrage: MyIA.AI.Notebooks/IIT/ICT-Series/ict/tests/test_humor_power.py
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/humor_scales.py
+    raison: >-
+      Comparaison inter-tailles de la chaine d'etiquetage humour (ICT-35, #20299) — instrument
+      de la série (#20299, #31142, #35334) : protocole scellé, résultats publiés hors carnet,
+      atteint par la suite de tests de la série ; ce module n'est pas destiné à être importé
+      par un carnet.
+    ancrage: MyIA.AI.Notebooks/IIT/ICT-Series/ict/tests/test_humor_scales.py
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/humor_surprise_matched_gain.py
+    raison: >-
+      Terrain 1 (#35130) : à surprise appariée, le gain factuel rejoint-il mieux — instrument
+      de la série (#35130) : protocole scellé, résultats publiés hors carnet, atteint par la
+      suite de tests de la série ; ce module n'est pas destiné à être importé par un carnet.
+    ancrage: docs/ict/ict35i-surprise-egale-gain-factuel-humour-pre-enregistrement.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/jlens_trackP_traces.py
+    raison: >-
+      Chargement et curation GPU-free des traces J-Lens Track P (ICT-24, strate 5, #5681) —
+      instrument de la série (#15525, #15536, #5681) : protocole scellé, résultats publiés
+      hors carnet, atteint par la suite de tests de la série ; ce module n'est pas destiné à
+      être importé par un carnet.
+    ancrage: docs/ict/dissociations-matrix.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/kastrup_dissociation.py
+    raison: >-
+      Jouet « dissociation cosmique » pour la distillation Kastrup (case 18, #8182 iceberg L5
+      — idéalisme analytique) — instrument de la série (#8182) : protocole scellé, résultats
+      publiés hors carnet, atteint par la suite de tests de la série ; ce module n'est pas
+      destiné à être importé par un carnet.
+    ancrage: docs/ict/kastrup-dissociation-pre-enregistrement.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/kuramoto_boundary.py
+    raison: >-
+      Kuramoto 2D — frontière topologique vs frontière fonctionnelle (case 6, #8182) —
+      instrument de la série (#12170, #8182) : protocole scellé, résultats publiés hors
+      carnet, atteint ni par un carnet ni par un test ; ce module n'est pas destiné à être
+      importé par un carnet.
+    ancrage: docs/ict/dissociations-matrix.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/lahav_relativistic.py
+    raison: >-
+      Jouet « conscience relativiste » pour la distillation Lahav (case 23, #8182 iceberg L3)
+      — instrument de la série (#8182) : protocole scellé, résultats publiés hors carnet,
+      atteint par la suite de tests de la série ; ce module n'est pas destiné à être importé
+      par un carnet.
+    ancrage: docs/ict/lahav-relativistic-pre-enregistrement.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/lens_endpoints.py
+    raison: >-
+      Endpoints multi-lentilles d'un MEME run (Epic #15475, #15479 acceptance 3) — instrument
+      de la série (#15475, #15479) : protocole scellé, résultats publiés hors carnet, atteint
+      par la suite de tests de la série ; ce module n'est pas destiné à être importé par un
+      carnet.
+    ancrage: MyIA.AI.Notebooks/IIT/ICT-Series/ict/tests/test_lens_endpoints.py
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/measure_15k_native.py
+    raison: >-
+      Mesure de l'obstruction native du substrat 15k -- protocole de l'etape D — instrument de
+      la série (#29387) : protocole scellé, résultats publiés hors carnet, atteint par la
+      suite de tests de la série ; ce module n'est pas destiné à être importé par un carnet.
+    ancrage: docs/ict/strates-as-adjunctions-prototype.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/meg_fieldtrip.py
+    raison: >-
+      Lecture des sessions FieldTrip de PharmacoMEG 1/f, par fenêtre ou en entier — instrument
+      de la série (protocole de la série) : protocole scellé, résultats publiés hors carnet,
+      atteint par la suite de tests de la série ; ce module n'est pas destiné à être importé
+      par un carnet.
+    ancrage: MyIA.AI.Notebooks/IIT/ICT-Series/ict/tests/test_meg_fieldtrip.py
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/meme_trace_autre_raison.py
+    raison: >-
+      Terrain 3 (#35130) : la même trace, pas la même raison — instrument de la série (#35130)
+      : protocole scellé, résultats publiés hors carnet, atteint par la suite de tests de la
+      série ; ce module n'est pas destiné à être importé par un carnet.
+    ancrage: docs/ict/meme-trace-autre-raison-pre-enregistrement.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/penrose_orch_or.py
+    raison: >-
+      Jouet « réduction objective Orch-OR » pour la distillation Penrose (case 24, #8182
+      iceberg L3) — instrument de la série (#8182) : protocole scellé, résultats publiés hors
+      carnet, atteint par la suite de tests de la série ; ce module n'est pas destiné à être
+      importé par un carnet.
+    ancrage: docs/ict/penrose-orch-or-pre-enregistrement.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/perceptronium.py
+    raison: >-
+      Banc perceptronium (case 27, veille #8182) -- Tegmark 2015 — instrument de la série
+      (#8182) : protocole scellé, résultats publiés hors carnet, atteint par la suite de tests
+      de la série ; ce module n'est pas destiné à être importé par un carnet.
+    ancrage: docs/ict/perceptronium-pre-enregistrement.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/phat_causal_unlink.py
+    raison: >-
+      Diagnostic du biais de frontiere kappa_c (case 3 iceberg, #8182) : artefact de mesure ou
+      residu structurel ? — instrument de la série (#8182, #9567) : protocole scellé,
+      résultats publiés hors carnet, atteint par la suite de tests de la série ; ce module
+      n'est pas destiné à être importé par un carnet.
+    ancrage: docs/ict/dissociations-matrix.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/phat_extended_mind_diag.py
+    raison: >-
+      Diagnostic borne du miss P2 de la case « Parite esprit etendu » (Otto/Inga, #8182) —
+      instrument de la série (#14880, #8182) : protocole scellé, résultats publiés hors
+      carnet, atteint par la suite de tests de la série ; ce module n'est pas destiné à être
+      importé par un carnet.
+    ancrage: MyIA.AI.Notebooks/IIT/ICT-Series/ict/tests/test_phat_extended_mind_diag.py
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/recollement_15k.py
+    raison: >-
+      Moteur Life / 15k -- transcription fidele des cellules 4, 7 et 10 du carnet — instrument
+      de la série (protocole de la série) : protocole scellé, résultats publiés hors carnet,
+      atteint par la suite de tests de la série ; ce module n'est pas destiné à être importé
+      par un carnet.
+    ancrage: docs/ict/strates-as-adjunctions-prototype.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/reread_metrics.py
+    raison: >-
+      Metriques du controle de relecture et du temoin de transfert (#35181) — instrument de la
+      série (#35181) : protocole scellé, résultats publiés hors carnet, atteint par la suite
+      de tests de la série ; ce module n'est pas destiné à être importé par un carnet.
+    ancrage: docs/ict/README.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/scale_budget.py
+    raison: >-
+      Plan d'echelle du protocole Geometry of Truth v2 (#16760, arbitrage ai-01 13:48Z +
+      amendement 13:53Z) — instrument de la série (#16760, #17842, #8236) : protocole scellé,
+      résultats publiés hors carnet, atteint par la suite de tests de la série ; ce module
+      n'est pas destiné à être importé par un carnet.
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/self_model_minimal.py
+    raison: >-
+      Self-modèle workspace minimal — exécution du pré-enregistrement case 4 (#8182,
+      Metzinger) — instrument de la série (#15547, #5681, #8182) : protocole scellé, résultats
+      publiés hors carnet, atteint par la suite de tests de la série ; ce module n'est pas
+      destiné à être importé par un carnet.
+    ancrage: docs/ict/dissociations-matrix.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/slens_traces.py
+    raison: >-
+      Mesures S-Lens sur capture dense des residus du banc 20 prompts (#17740) — instrument de
+      la série (#15475, #15481, #17740) : protocole scellé, résultats publiés hors carnet,
+      atteint par la suite de tests de la série ; ce module n'est pas destiné à être importé
+      par un carnet.
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/solms_affect.py
+    raison: >-
+      L'affect comme forme élémentaire de la conscience (Solms & Friston 2018, Epic #8182) —
+      instrument de la série (#8182) : protocole scellé, résultats publiés hors carnet,
+      atteint par la suite de tests de la série ; ce module n'est pas destiné à être importé
+      par un carnet.
+    ancrage: docs/ict/solms-affect-pre-enregistrement.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/strange_loop_irreducible.py
+    raison: >-
+      Case 8b (#8182, iceberg L4) : le canal *self* irreductible — instrument de la série
+      (#8182) : protocole scellé, résultats publiés hors carnet, atteint par la suite de tests
+      de la série ; ce module n'est pas destiné à être importé par un carnet.
+    ancrage: docs/ict/strange-loop-irreducible-pre-enregistrement.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/strange_loop_scalefree.py
+    raison: >-
+      Case 8c (#8182, iceberg L4) : une metrique de re-adaptation SANS ECHELLE — instrument de
+      la série (#12942, #14180, #8182) : protocole scellé, résultats publiés hors carnet,
+      atteint par la suite de tests de la série ; ce module n'est pas destiné à être importé
+      par un carnet.
+    ancrage: docs/ict/strange-loop-scalefree-pre-enregistrement.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/strange_loop_selfmodel.py
+    raison: >-
+      Jouet d'auto-modèle en lacet pour la distillation Hofstadter (case 8, #8182 iceberg L4)
+      — instrument de la série (#8182) : protocole scellé, résultats publiés hors carnet,
+      atteint par la suite de tests de la série ; ce module n'est pas destiné à être importé
+      par un carnet.
+    ancrage: MyIA.AI.Notebooks/IIT/ICT-Series/ict/tests/test_strange_loop_selfmodel.py
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/strate6_s1_adoption.py
+    raison: >-
+      Module J1 #7291 (strate 6) : banc S1 « adoption polyconvictionnelle » — instrument de la
+      série (#7291) : protocole scellé, résultats publiés hors carnet, atteint par la suite de
+      tests de la série ; ce module n'est pas destiné à être importé par un carnet.
+    ancrage: MyIA.AI.Notebooks/IIT/ICT-Series/ict/tests/test_strate6_s1_adoption.py
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/strate6_s1_rayons_critiques.py
+    raison: >-
+      Les deux rayons critiques du banc S1, publiés côte à côte (#35086) — instrument de la
+      série (#35086) : protocole scellé, résultats publiés hors carnet, atteint par la suite
+      de tests de la série ; ce module n'est pas destiné à être importé par un carnet.
+    ancrage: MyIA.AI.Notebooks/IIT/ICT-Series/ict/tests/test_strate6_s1_rayons_critiques.py
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/strate6_s1_trois_mesures.py
+    raison: >-
+      Banc S1 (strate 6) : trois mesures de retour sur les mêmes trajectoires — instrument de
+      la série (#35086, #35129) : protocole scellé, résultats publiés hors carnet, atteint par
+      la suite de tests de la série ; ce module n'est pas destiné à être importé par un
+      carnet.
+    ancrage: MyIA.AI.Notebooks/IIT/ICT-Series/ict/tests/test_strate6_s1_trois_mesures.py
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/stratification.py
+    raison: >-
+      Stratification inter-tailles des runs ICT-25a (#17740, volet 1) — instrument de la série
+      (#13614, #17724, #17740) : protocole scellé, résultats publiés hors carnet, atteint par
+      la suite de tests de la série ; ce module n'est pas destiné à être importé par un
+      carnet.
+    ancrage: docs/ict/dissociations-matrix.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/stv_valence_symmetry.py
+    raison: >-
+      Case 17 - STV : la valence comme fonction de la symetrie (iceberg #8182) — instrument de
+      la série (#17164, #8182) : protocole scellé, résultats publiés hors carnet, atteint par
+      la suite de tests de la série ; ce module n'est pas destiné à être importé par un
+      carnet.
+    ancrage: docs/ict/dissociations-matrix.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/stv_valence_symmetry_v2.py
+    raison: >-
+      Case 17bis - STV v2 : seconde operationnalisation, structure du lock (iceberg #8182) —
+      instrument de la série (#22401, #8182) : protocole scellé, résultats publiés hors
+      carnet, atteint par la suite de tests de la série ; ce module n'est pas destiné à être
+      importé par un carnet.
+    ancrage: docs/ict/stv-valence-symmetry-v2-pre-enregistrement.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/threshold_alignment.py
+    raison: >-
+      Dissociation biais d'alignement / derive precoce (Schurger 2012, #8182) — instrument de
+      la série (#8182) : protocole scellé, résultats publiés hors carnet, atteint par la suite
+      de tests de la série ; ce module n'est pas destiné à être importé par un carnet.
+    ancrage: docs/ict/threshold-alignment-pre-enregistrement.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/tonic_alertness_gain.py
+    raison: >-
+      Case 16 — alertness tonique ⟂ saillance phasique (iceberg #8182, Metzinger MPE 2020) —
+      instrument de la série (#17159, #8182) : protocole scellé, résultats publiés hors
+      carnet, atteint par la suite de tests de la série ; ce module n'est pas destiné à être
+      importé par un carnet.
+    ancrage: docs/ict/dissociations-matrix.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/validate_extracts_tiers.py
+    raison: >-
+      Validation du corpus a tiers strate 6 (port S6-B, issue #7742) — instrument de la série
+      (#7742) : protocole scellé, résultats publiés hors carnet, atteint par la suite de tests
+      de la série ; ce module n'est pas destiné à être importé par un carnet.
+    ancrage: MyIA.AI.Notebooks/IIT/ICT-Series/corpus/README.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/vervaeke_insight.py
+    raison: >-
+      Realisation de pertinence -- engagement, traitement adverse et re-commitment —
+      instrument de la série (protocole de la série) : protocole scellé, résultats publiés
+      hors carnet, atteint par la suite de tests de la série ; ce module n'est pas destiné à
+      être importé par un carnet.
+    ancrage: docs/ict/vervaeke-insight-pre-enregistrement.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/whitehead_a16_ordre.py
+    raison: >-
+      Case 28c : sensibilite de l'instrument A16 a l'ordre des regions — instrument de la
+      série (protocole de la série) : protocole scellé, résultats publiés hors carnet, atteint
+      par la suite de tests de la série ; ce module n'est pas destiné à être importé par un
+      carnet.
+    ancrage: docs/ict/whitehead-a16-ordre-pre-enregistrement.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/whitehead_calibrated_null.py
+    raison: >-
+      Case 28b -- portee exacte et null calibre de l'instrument relationnel de la case 28 —
+      instrument de la série (protocole de la série) : protocole scellé, résultats publiés
+      hors carnet, atteint par la suite de tests de la série ; ce module n'est pas destiné à
+      être importé par un carnet.
+    ancrage: docs/ict/whitehead-calibrated-null-pre-enregistrement.md
+  - module: MyIA.AI.Notebooks/IIT/ICT-Series/ict/whitehead_extensive_connection.py
+    raison: >-
+      Banc case 28 : connexion extensive (Whitehead, *Process and Reality*, 1929, Part IV, ch.
+      II) — instrument de la série (protocole de la série) : protocole scellé, résultats
+      publiés hors carnet, atteint par la suite de tests de la série ; ce module n'est pas
+      destiné à être importé par un carnet.
+    ancrage: docs/ict/whitehead-extensive-connection-pre-enregistrement.md

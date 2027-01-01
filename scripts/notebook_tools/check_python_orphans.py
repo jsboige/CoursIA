@@ -41,6 +41,19 @@ Le code de fond et le code non couvert sont DEUX alerts, de gravites
 differentes : le premier est verifie mais invisible, le second n'est ni
 vu ni verifie.
 
+LA REGLE 7 -- LES INSTRUMENTS DECLARES (#29128)
+------------------------------------------------
+Un instrument de protocole pre-enregistre n'est, par construction, jamais
+importe par un carnet : ses resultats sont publies hors carnet (ticket,
+document de la serie) et sa suite de tests est le seul consommateur. Le
+signaler comme orphelin est alors un faux positif. La serie le declare
+elle-meme, dans un fichier `ORPHELINS-DECLARES.yaml` place dans son
+dossier : chaque entree porte une RAISON (obligatoire) et, si elle existe,
+un ANCRAGE -- le fichier du depot qui la fonde. L'ancrage disparait, la
+declaration est annulee et le module redevient un signalement : la
+declaration ne peut pas outliver sa preuve. Le rapport nomme les
+instruments declares et les declarations refusees : rien n'est masque.
+
 LA COUCHE DE DECISION (#26364, tranche T7)
 ------------------------------------------
 L'organe fait deux choses : LIRE le depot, et DECIDER ce qui est orphelin.
@@ -87,6 +100,8 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+
+import yaml
 
 if __package__:
     from . import python_orphans_analyse as analyse
@@ -143,6 +158,59 @@ def _lire_source(racine: Path, chemin: str) -> str:
         return ""
 
 
+def _declarations(racine: Path, fichiers: list[str]
+                  ) -> tuple[dict[str, dict[str, str]], list[dict[str, str]]]:
+    """Regle 7 : les instruments DECLARES par les series (#29128).
+
+    Chaque serie peut declarer, dans un fichier `ORPHELINS-DECLARES.yaml`
+    place dans son dossier, les modules dont l'invisibilite au carnet est
+    VOULUE : un instrument de protocole dont les resultats sont publies hors
+    carnet. La declaration porte une RAISON (obligatoire) et, si elle existe,
+    un ANCRAGE -- un fichier du depot qui la fonde ; si l'ancrage disparait,
+    la declaration est ANNULEE et le module redevient un signalement.
+
+    Rendent : (declarations honorees, declarations refusees). Une
+    declaration sans raison n'est jamais honoree : le module reste orphelin.
+    """
+    honorees: dict[str, dict[str, str]] = {}
+    refusees: list[dict[str, str]] = []
+    for chemin in sorted(f for f in fichiers
+                         if f.endswith(analyse.DECLARATIONS_NOM)):
+        brut = _lire_source(racine, chemin)
+        try:
+            manifeste = yaml.safe_load(brut) or {}
+        except yaml.YAMLError:
+            refusees.append({"manifeste": chemin, "module": "",
+                              "motif": "manifeste illisible (YAML)"})
+            continue
+        entrees = manifeste.get("declarations") or []
+        if not isinstance(entrees, list):
+            refusees.append({"manifeste": chemin, "module": "",
+                              "motif": "champ `declarations` mal forme"})
+            continue
+        for entree in entrees:
+            if not isinstance(entree, dict):
+                refusees.append({"manifeste": chemin, "module": "",
+                                  "motif": "entree mal formee"})
+                continue
+            module = str(entree.get("module") or "").strip()
+            raison = str(entree.get("raison") or "").strip()
+            ancrage = str(entree.get("ancrage") or "").strip()
+            if not module or not raison:
+                refusees.append({
+                    "manifeste": chemin, "module": module,
+                    "motif": "declaration sans module ou sans raison"})
+                continue
+            if ancrage and not (racine / ancrage).exists():
+                refusees.append({
+                    "manifeste": chemin, "module": module,
+                    "motif": f"ancrage absent du depot : {ancrage}"})
+                continue
+            honorees[module] = {"raison": raison, "ancrage": ancrage,
+                                "manifeste": chemin}
+    return honorees, refusees
+
+
 def analyser(racine: Path, series: str | None = None) -> dict:
     """La mesure : le depot est lu ici, la decision est dans le module pur.
 
@@ -151,13 +219,16 @@ def analyser(racine: Path, series: str | None = None) -> dict:
     (`analyse.Index.sources_requises()`) et les carnets, puis rend le
     rapport. Le module pur ne recoit que des sources deja lues.
     """
-    index = analyse.Index(_fichiers_suivis(racine), series)
+    fichiers = _fichiers_suivis(racine)
+    index = analyse.Index(fichiers, series)
     sources = {chemin: _lire_source(racine, chemin)
                for chemin in index.sources_requises()}
     carnets = [analyse.Carnet(chemin, _sources_du_carnet(racine / chemin))
                for chemin in index.carnets]
-    rapport = analyse.analyser(index, sources, carnets)
-    return {"racine": str(racine), **rapport}
+    declarations, refusees = _declarations(racine, fichiers)
+    rapport = analyse.analyser(index, sources, carnets, declarations)
+    return {"racine": str(racine), **rapport,
+            "declarations_refusees": refusees}
 
 
 def _texte(rapport: dict, top: int) -> str:
@@ -170,6 +241,9 @@ def _texte(rapport: dict, top: int) -> str:
         f"modules de l'univers  : {rapport['modules_univers']}",
         f"modules exposes      : {rapport['modules_exposes']}",
         f"modules de support    : {rapport['modules_support_exclus']} (exclus)",
+        f"instruments declares  : {len(rapport['instruments_declares'])}"
+        f" (regle 7, declares par la serie)",
+        f"declarations refusees : {len(rapport['declarations_refusees'])}",
         f"ORPHELINS              : {rapport['orphelins_total']}",
         "",
     ]
