@@ -1,6 +1,6 @@
 """Unit tests of `scripts/curriculum/prereq_map_derive.py`, written by a local model, kept by execution.
 
-A test is here because it passes on the code of commit eaa8963cb1 and fails on at
+A test is here because it passes on the code of commit 0102d12fc562 (the `main` of 01/01) and fails on at
 least one modified version of the function it covers. The figure next to each
 function is the share of its modified versions that these tests detect.
 A failure means the behaviour changed: if that is what you wanted, update or
