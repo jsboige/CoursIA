@@ -33,12 +33,14 @@ COORDINATION = TESTS.parent
 SCRIPTS = COORDINATION.parent
 MODULE_PATH = COORDINATION / "rust_tapis_analyse.py"
 ORGANE_PATH = COORDINATION / "rust_tapis.py"
+TRANSPORT_PATH = COORDINATION / "rust_tapis_gh.py"
 
 for _dossier in (SCRIPTS, COORDINATION):
     if str(_dossier) not in sys.path:
         sys.path.insert(0, str(_dossier))
 
 import rust_tapis_analyse as analyse  # noqa: E402
+import rust_tapis_gh as transport  # noqa: E402
 from coordination import rust_tapis as organe  # noqa: E402
 
 RACINE = "MyIA.AI.Notebooks/"
@@ -61,6 +63,12 @@ NOMS_IMPURS_RESTES = (
     "_upsert", "corps_station", "corps_hors_chemin", "publier",
     "_charger_cache", "_ecrire_cache", "collecter", "main",
     "_etats_pr", "_etats_pr_par_lots",
+)
+
+#: Les noms que l'organe reimporte du module de transport (#26364, scission T8).
+NOMS_TRANSPORT = (
+    "DEPOT_GH", "_api", "_commentaires", "_etats_pr", "_etats_pr_par_lots",
+    "_fichiers_pr", "_gh", "_issues_du_chemin", "_prs_ouvertes",
 )
 
 # --- La pureté du module, sur son ARBRE SYNTAXTIQUE ------------------------
@@ -204,6 +212,10 @@ def _corps_organe() -> ast.Module:
     return ast.parse(ORGANE_PATH.read_text(encoding="utf-8"))
 
 
+def _corps_transport() -> ast.Module:
+    return ast.parse(TRANSPORT_PATH.read_text(encoding="utf-8"))
+
+
 def test_l_organe_ne_redefinit_aucune_fonction_deplacee():
     """Échec si l'organe redéfinit une fonction ou classe déplacée."""
     redefinies = {
@@ -231,14 +243,38 @@ def test_l_organe_expose_les_noms_deplaces_dans_son_espace_de_noms():
         assert hasattr(organe, nom), f"l'organe n'expose plus {nom}"
 
 
-def test_les_fonctions_impures_restent_dans_l_organe():
-    noms_organe = {
-        noeud.name for noeud in _corps_organe().body
-        if isinstance(noeud, (ast.FunctionDef, ast.AsyncFunctionDef))
-    }
+def test_les_fonctions_impures_restent_dans_un_module_impur():
+    """Une fonction impure vit dans l'organe ou dans son module de transport.
+
+    Elle ne vit **jamais** dans le module pur `rust_tapis_analyse.py` : le
+    contrat de purete porte sur la couche d'analyse, pas sur la presence
+    du code dans l'organe lui-meme. Depuis la scission T8, le transport
+    GitHub (`rust_tapis_gh.py`) est le deuxieme module impur du tapis.
+    """
+    def _noms(module: ast.Module) -> set[str]:
+        return {
+            noeud.name for noeud in module.body
+            if isinstance(noeud, (ast.FunctionDef, ast.AsyncFunctionDef))
+        }
+
+    impurs = _noms(_corps_organe()) | _noms(_corps_transport())
     for nom in NOMS_IMPURS_RESTES:
-        assert nom in noms_organe, f"{nom} doit rester dans l'organe"
+        assert nom in impurs, f"{nom} doit rester dans un module impur"
         assert not hasattr(analyse, nom), f"{nom} ne doit pas être dans le module"
+
+
+def test_l_organe_importe_les_noms_du_transport():
+    """L'organe reimporte le transport : son espace de noms ne change pas."""
+    importes: set[str] = set()
+    for noeud in _corps_organe().body:
+        if (isinstance(noeud, ast.ImportFrom)
+                and noeud.module == "rust_tapis_gh"):
+            importes.update(alias.name for alias in noeud.names)
+    manquants = set(NOMS_TRANSPORT) - importes
+    assert manquants == set(), (
+        "l'organe n'importe pas du transport : " + ", ".join(sorted(manquants)))
+    for nom in NOMS_TRANSPORT:
+        assert hasattr(organe, nom), f"l'organe n'expose plus {nom}"
 
 
 # --- Le pool ---------------------------------------------------------------
@@ -612,7 +648,7 @@ def test_les_etats_de_pr_se_lisent_par_lots_et_non_pr_par_pr(monkeypatch):
         return json.dumps({"data": {"repository": {
             f"p{n}": {"state": e} for n, e in etats.items()}}})
 
-    monkeypatch.setattr(organe, "_gh", faux_gh)
+    monkeypatch.setattr(transport, "_gh", faux_gh)
     refs = list(range(1, 121))
     etats = organe._etats_pr_par_lots(refs, taille=50)
     assert len(appels) == 3, "120 PRs doivent se lire en 3 lots, pas en 120 appels"
@@ -624,7 +660,7 @@ def test_une_pr_illisible_vaut_closed_et_ne_bloque_pas(monkeypatch):
     def faux_gh(args, timeout=90):
         raise RuntimeError("réseau indisponible")
 
-    monkeypatch.setattr(organe, "_gh", faux_gh)
+    monkeypatch.setattr(transport, "_gh", faux_gh)
     etats = organe._etats_pr({4242, 7}, [{"number": 7}])
     assert etats[7] == "OPEN"
     assert etats[4242] == "CLOSED"
