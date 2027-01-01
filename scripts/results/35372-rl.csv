@@ -1,0 +1,1443 @@
+notebook,cell_id,cell_type,src_lang,src_hash,text_fr,text_en,text_es,text_ar,text_fa,text_zh,text_ru,text_pt,hash_fr,hash_en,hash_es,hash_ar,hash_fa,hash_zh,hash_ru,hash_pt,src_hash_en,src_hash_es,src_hash_ar,src_hash_fa,src_hash_zh,src_hash_ru,src_hash_pt,translate_policy
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,2ce45864,markdown,fr,1c2d345d18618cd2,"# RL-04 : Bandits Manchots et le Compromis Exploration-Exploitation (C#)
+
+**Serie** : Reinforcement Learning | **Notebook** : 4 | **Duree estimee** : 25-30 min
+
+**Navigation** : [Version Python](RL-04-Bandits-Manchots-Python.ipynb) · [RL-01 Intro](RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb) · [RL-02 Wrappers](RL-02-Wrappers-Sauvegarde-Callbacks-Python.ipynb) · **RL-04 Bandits** · [RL-04b Terrain et Collectif (C#)](RL-04b-Bandits-Terrain-Collectif-CSharp.ipynb) · [RL-05 C#](RL-05-MDP-Programmation-Dynamique-Q-Learning-CSharp.ipynb) · [RL-08 C#](RL-08-Dyna-Q-Planification-CSharp.ipynb) · [RL-07 Multi-Agent](RL-07-Apprentissage-Multi-Agent-Python.ipynb)
+
+**Note de parité.** Ce carnet est le jumeau C# de [RL-04-Bandits-Manchots-Python.ipynb](RL-04-Bandits-Manchots-Python.ipynb) : même enchainement, mêmes expériences, mêmes hyperparamètres, mêmes graines. Une seule bibliothèque : la bibliothèque standard .NET (aucun paquet NuGet). Le générateur `xorshift64*` n'est toutefois pas le PCG64 de NumPy : les tirages et les trajectoires stochastiques qui en dépendent sont propres à ce port, et les lectures chiffrées citent les valeurs mesurées ici, pas celles du carnet Python.
+
+Une différence de protocole est assumée et signalée : le flux de récompense du bandit dérive la graine d'un décalage fixe (`seed + 7 919`). Deux instances de `xorshift64*` seedées par le même entier déroulent exactement le même flux, et le carnet donne la même graine au bandit et à l'agent qui l'explore -- sans ce décalage, le tirage qui choisit un bras déciderait aussi de sa récompense, et l'estimation d'un type deviendrait une fonction de la manière dont il a été adopté ; ce cas n'est pas rejoué dans le carnet. Le générateur, lui, est inchangé ; les terrains non stationnaires gardent leurs flux dérivés propres (permutation : +10 000, régime de valeur : +77, dérive : +55), distincts de celui des récompenses.
+
+**Ce carnet s'arrête au terrain stationnaire.** Les terrains non stationnaires et le collectif d'imitateurs sont mesurés dans [RL-04b Terrain et Collectif (C#)](RL-04b-Bandits-Terrain-Collectif-CSharp.ipynb), qui reprend la suite exacte de ce carnet. La section 7 en résume les résultats acquis et dit où les mesures se trouvent.
+
+***
+
+## Objectifs d'apprentissage
+
+A la fin de ce notebook, vous serez capable de :
+1. Formaliser le problème du bandit manchot (multi-armed bandit) et comprendre le compromis exploration-exploitation
+2. Implementer plusieurs stratégies d'exploration : greedy, epsilon-greedy, UCB, Thompson Sampling
+3. Comparer objectivement les performances des stratégies via le regret cumule
+4. Analyser quand chaque stratégie est adaptée au problème
+
+### Prerequis
+- Le noyau `.net-csharp` (.NET Interactive) ; aucune dependance externe, les figures sont des SVG composés a la main
+- Notions de probabilités (esperance, loi de Bernoulli, loi gaussienne)
+- Avoir suivi le [RL-01 Introduction](RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb) (concepts agent/environnement/reward)
+
+### Duree estimee : 25-30 minutes",,,,,,,,1c2d345d18618cd2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,dddcb50d,markdown,fr,5a781d785fb24442,"## 1. Introduction : le problème du bandit manchot
+
+Imaginez un casino avec $K$ machines a sous (""bandits manchots""). Chaque machine $k$ a une probabilité inconnue $\mu_k$ de donner une récompense. Vous avez $T$ jetons. Quelle stratégie utilisez-vous pour maximiser vos gains ?
+
+C'est le **problème du bandit manchot** (multi-armed bandit), un des problèmes fondamentaux de l'apprentissage par renforcement. Il illustre le **compromis exploration-exploitation** :
+
+- **exploitation** : choisir le bras qui semble le meilleur actuellement
+- **exploration** : essayer d'autres bras pour mieux estimer leur valeur réelle
+
+Ce compromis est omnipresent en RL : un agent doit-il utiliser ce qu'il sait, ou risquer de perdre pour découvrir de meilleures options ?
+
+### Applications réelles
+
+| Domaine | Exemple | Bras = ? | récompense = ? |
+|---------|---------|----------|----------------|
+| Essais cliniques | Tester K traitements | Traitement i | Succes/échec du patient |
+| Publicite en ligne | Choisir une banniere | Banniere i | Clic ou non |
+| systèmes de recommendation | Recommander un film | Film i | Note de l'utilisateur |
+| Allocation de ressources | répartir un budget | stratégie i | Retour sur investissement |
+
+### Lien avec la serie RL
+
+Un bandit manchot est un **MDP a un seul etat** : il n'y a pas de transitions, pas d'etat $s_{t+1}$ qui dépend de l'action $a_t$. L'agent choisit simplement une action et observe une récompense. C'est le cas le plus simple d'apprentissage par renforcement, ideal pour comprendre les stratégies d'exploration avant de passer aux MDP complets dans le [notebook RL-05](RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb).
+
+
+> *Ancres savantes -- Robbins, H. (1952), Some Aspects of the Sequential Design of Experiments, Bulletin of the American Mathematical Society 58(5):527-535 (formalisation du bandit manchot, compromis exploration/exploitation sur K machines) ; Auer, P., Cesa-Bianchi, N. & Fischer, P. (2002), Finite-time Analysis of the Multiarmed Bandit Problem, Machine Learning 47(2-3):235-256 (UCB1, stratégie optimiste face a l'incertitude avec regret logarithmique) ; Thompson, W.R. (1933), On the Likelihood that One Unknown Probability Exceeds Another in the View of the Evidence of the Two Samples, Biometrika 25(3-4):285-294 (Thompson Sampling, échantillonnage bayesien a posteriori) ; Sutton, R.S. & Barto, A.G. (2018), Reinforcement Learning: An Introduction (2nd ed.), MIT Press (regret, epsilon-greedy, cadre du bandit comme MDP a un seul etat).*
+",,,,,,,,5a781d785fb24442,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,9677acd4,markdown,fr,a531e08dd331f09d,"### Comment lire ce carnet : un terrain degenere, et ce qu'il ne montre pas
+
+Avant d'entrer dans le vif, une mise en garde methodologique -- elle change la lecture de tout ce qui suit.
+
+Les sections 2 a 5 utilisent un bandit **stationnaire** dont les bras sont largement separes (0.2 contre 0.8). Sur ce terrain, l'identification du meilleur bras prend quelques tirages et ne se remet jamais en cause : le glouton y gagne avec un regret final realise de **27.0**, contre **130.0** pour UCB. Ce resultat n'est pas faux, mais il est **degenere** -- il mesure une propriete du terrain, pas une propriete des algorithmes. Un support qui s'arreterait la laisserait croire que l'exploration est un cout inutile.
+
+Ce carnet s'arrete volontairement avant le changement de terrain. La suite -- les terrains non stationnaires, puis le collectif d'imitateurs confronte a un agent unique -- vit dans [RL-04b](RL-04b-Bandits-Terrain-Collectif-CSharp.ipynb), pour deux raisons. Un carnet de soixante-dix-neuf cellules se lit mal d'une traite ; et la comparaison des terrains se comprend mieux apres avoir vu le terrain degenere qu'au milieu de sa presentation. Les premiers resultats restent affiches ici : sans eux l'inversion ne serait pas lisible, avec eux seuls elle serait invisible.
+
+La question a garder en tete tout du long : **sur quel terrain ce que je viens de lire est-il vrai ?**
+
+*Note de parité.* Ce jumeau C# tire ses nombres aleatoires d'un xorshift64* seede, et non du PCG64 de NumPy : toutes les grandeurs stochastiques (tirages, scores, regrets) sont donc les resultats mesures de CE jumeau, rapportes tels quels et jamais assertees contre les valeurs de la version Python (qui affiche ici 13.0 pour le glouton et 137.0 pour UCB, sur ses propres tirages). Seules les grandeurs deterministes (graines, parametres, formules) sont communes aux deux carnets.",,,,,,,,a531e08dd331f09d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,8a1355ec,markdown,fr,2107b3c3493a1f58,"## 2. Environnement Bandit
+
+Nous allons implementer un bandit a $K$ bras, ou chaque bras suit une distribution de **Bernoulli** : il retourne 1 (succes) avec probabilité $\mu_k$, et 0 (échec) avec probabilité $1 - \mu_k$.
+
+L'agent interagit avec le bandit pendant $T$ pas de temps. A chaque pas, il choisit un bras $a_t$ et observe une récompense $r_t \in \{0, 1\}$.
+",,,,,,,,2107b3c3493a1f58,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,fc28ca57,code,fr,a4fd91feb871d867,"using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Text;
+using Microsoft.DotNet.Interactive.Formatting;
+
+// La culture invariante garantit que 0.800 s'ecrit ""0.800"" et non ""0,800"",
+// et que les sorties commitees sont identiques sur toute machine.
+CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
+CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
+CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+
+// Un fragment SVG est rendu comme une image : la cellule affiche la figure, pas son source.
+public record PlotSvg(string Markup);
+Formatter.Register(typeof(PlotSvg), (obj, writer) => writer.Write(((PlotSvg)obj).Markup), ""image/svg+xml"");
+Formatter.Register(typeof(PlotSvg), (obj, writer) => writer.Write(((PlotSvg)obj).Markup), ""text/html"");
+Formatter.SetPreferredMimeTypesFor(typeof(PlotSvg), new[] { ""image/svg+xml"", ""text/html"" });
+
+// Protocole partage par tout le carnet : terrain de demonstration, horizon, graines, strategies.
+double[] DEMO_PROBS = new[] { 0.3, 0.5, 0.2, 0.8, 0.6 };
+const int DEMO_ARMS = 5, DEMO_STEPS = 1000, DEMO_SEED = 42;
+const int N_ARMS = 10, N_STEPS = 2000, N_SEEDS = 50;
+int[] SEEDS = Enumerable.Range(0, N_SEEDS).ToArray();
+string[] STRATEGY_NAMES = { ""Random"", ""Greedy"", ""e-greedy (0.1)"", ""e-greedy (0.01)"", ""UCB (c=2)"" };
+
+// Controles executables de la composition exacte du plan : les valeurs sont celles de la source.
+if (DEMO_PROBS.Length != DEMO_ARMS || !DEMO_PROBS.SequenceEqual(new[] { 0.3, 0.5, 0.2, 0.8, 0.6 }))
+    throw new InvalidOperationException(""Le terrain de demonstration doit porter exactement 5 bras de probabilites [0.3, 0.5, 0.2, 0.8, 0.6]."");
+if (DEMO_STEPS != 1000 || DEMO_SEED != 42)
+    throw new InvalidOperationException(""Les demonstrations chiffrees doivent courir 1000 pas sous la graine 42."");
+if (N_ARMS != 10 || N_STEPS != 2000 || N_SEEDS != 50)
+    throw new InvalidOperationException(""Le benchmark multi-graines doit porter 10 bras, 2000 pas et 50 graines."");
+if (!SEEDS.SequenceEqual(Enumerable.Range(0, 50)))
+    throw new InvalidOperationException(""La liste exacte des graines du benchmark (0 a 49) ne correspond pas a la source."");
+if (!STRATEGY_NAMES.SequenceEqual(new[] { ""Random"", ""Greedy"", ""e-greedy (0.1)"", ""e-greedy (0.01)"", ""UCB (c=2)"" }))
+    throw new InvalidOperationException(""La liste exacte des cinq strategies ne correspond pas a la source."");
+
+string cultureName = string.IsNullOrEmpty(CultureInfo.CurrentCulture.Name) ? ""invariante"" : CultureInfo.CurrentCulture.Name;
+Console.WriteLine($""Runtime .NET {Environment.Version} ; culture {cultureName} ; aucune dependance NuGet ; figures SVG composees a la main."");
+Console.WriteLine($""Protocole partage : terrain de demonstration {DEMO_ARMS} bras [{string.Join("", "", DEMO_PROBS)}], graine {DEMO_SEED} ; benchmark {N_ARMS} bras, {N_STEPS} pas, {N_SEEDS} graines."");
+",,,,,,,,a4fd91feb871d867,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,3596e570,markdown,fr,bf96393b19aa44b2,"**Lecture de la sortie -- l'environnement de CE run.** La cellule ci-dessus imprime la version du runtime .NET et la culture sous lesquelles les sorties chiffrees de ce carnet ont ete produites. Rien d'autre n'est charge : la bibliotheque standard .NET suffit -- les tirages aleatoires reproductibles (`Xorshift64Star`, graine fixee dans chaque appel), les figures SVG (comparaison Random vs Greedy, courbes de regret, heatmap de selection) composees par le carnet lui-meme.
+
+On ne recopie volontairement pas ici les numeros de version : ils derivent d'un poste a l'autre, et une phrase figee devient fausse au premier changement d'environnement. La sortie de la cellule, elle, reste toujours celle du run courant : c'est elle qui fait foi.
+
+*Note de parité.* Le protocole, les lois, les tailles d'échantillon et les graines sont ceux du carnet Python. Le générateur `xorshift64*` n'est toutefois pas le PCG64 de NumPy : les tirages et les grandeurs stochastiques qui en dépendent sont propres à ce port.
+",,,,,,,,bf96393b19aa44b2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,fef1fd53,code,fr,0c945364ea14ee91,"// Generateur xorshift64* seede : le protocole Monte-Carlo est reproductible,
+// mais les tirages different de ceux du PCG64 utilise par NumPy.
+public sealed class Xorshift64Star
+{
+    private ulong state;
+    public Xorshift64Star(int seed)
+    {
+        state = seed == 0 ? 0x9E3779B97F4A7C15UL : unchecked((ulong)seed);
+    }
+    public ulong NextUInt64()
+    {
+        state ^= state >> 12;
+        state ^= state << 25;
+        state ^= state >> 27;
+        return unchecked(state * 2685821657736338717UL);
+    }
+    public double NextDouble()
+    {
+        return (NextUInt64() >> 11) * (1.0 / 9007199254740992.0);
+    }
+    public int NextInt(int n)
+    {
+        return (int)(NextDouble() * n);
+    }
+    public double NextNormal(double mean, double std)
+    {
+        // Box-Muller, branche cosinus : deux uniforms par echantillon.
+        double u1 = 1.0 - NextDouble();
+        double u2 = 1.0 - NextDouble();
+        return mean + std * Math.Sqrt(-2.0 * Math.Log(u1)) * Math.Cos(2.0 * Math.PI * u2);
+    }
+}
+
+// Outils numeriques du carnet, avec les conventions de NumPy qui comptent pour les sorties :
+// argmax rend le PREMIER indice du maximum, std est l'ecart-type de population (ddof = 0),
+// choice tire un uniforme par echantillon puis le cherche dans la CDF normalisee.
+public static class BanditTools
+{
+    public static int ArgMax(double[] v)
+    {
+        int best = 0;
+        for (int k = 1; k < v.Length; k++) if (v[k] > v[best]) best = k;
+        return best;
+    }
+    public static double Mean(double[] a)
+    {
+        double s = 0;
+        foreach (var x in a) s += x;
+        return a.Length == 0 ? double.NaN : s / a.Length;
+    }
+    public static double Mean(int[] a)
+    {
+        double s = 0;
+        foreach (var x in a) s += x;
+        return a.Length == 0 ? double.NaN : s / a.Length;
+    }
+    public static double Std(double[] a)
+    {
+        double m = Mean(a), s = 0;
+        foreach (var x in a) s += (x - m) * (x - m);
+        return Math.Sqrt(s / a.Length);
+    }
+    public static double[] CumSum(double[] a)
+    {
+        var c = new double[a.Length];
+        double s = 0;
+        for (int i = 0; i < a.Length; i++) { s += a[i]; c[i] = s; }
+        return c;
+    }
+    public static double[] CumSum(int[] a)
+    {
+        var c = new double[a.Length];
+        double s = 0;
+        for (int i = 0; i < a.Length; i++) { s += a[i]; c[i] = s; }
+        return c;
+    }
+    public static int[] BinCount(int[] types, int k)
+    {
+        var counts = new int[k];
+        foreach (var t in types) counts[t]++;
+        return counts;
+    }
+    public static double[] BinWeighted(int[] types, double[] weights, int k)
+    {
+        var sums = new double[k];
+        for (int i = 0; i < types.Length; i++) sums[types[i]] += weights[i];
+        return sums;
+    }
+    public static int[] Choice(Xorshift64Star rng, int k, int n, double[] p)
+    {
+        var cdf = new double[k];
+        double s = 0;
+        for (int b = 0; b < k; b++) { s += p[b]; cdf[b] = s; }
+        for (int b = 0; b < k; b++) cdf[b] /= cdf[k - 1];
+        var draws = new int[n];
+        for (int i = 0; i < n; i++)
+        {
+            double u = rng.NextDouble();
+            int b = 0;
+            while (b < k - 1 && cdf[b] <= u) b++;
+            draws[i] = b;
+        }
+        return draws;
+    }
+    // Permutation de Fisher-Yates : pour i de n-1 a 1, j uniforme dans [0, i], echange.
+    public static int[] Permutation(Xorshift64Star rng, int n)
+    {
+        var perm = new int[n];
+        for (int i = 0; i < n; i++) perm[i] = i;
+        for (int i = n - 1; i >= 1; i--)
+        {
+            int j = rng.NextInt(i + 1);
+            (perm[i], perm[j]) = (perm[j], perm[i]);
+        }
+        return perm;
+    }
+    public static void Shuffle(Xorshift64Star rng, double[] a)
+    {
+        for (int i = a.Length - 1; i >= 1; i--)
+        {
+            int j = rng.NextInt(i + 1);
+            (a[i], a[j]) = (a[j], a[i]);
+        }
+    }
+    public static double[] Permute(double[] probs, int[] perm)
+    {
+        var r = new double[probs.Length];
+        for (int k = 0; k < probs.Length; k++) r[k] = probs[perm[k]];
+        return r;
+    }
+    // Moyenne mobile, mode 'valid' (fenetre glissante, longueur n - window + 1).
+    public static double[] MovingAverage(double[] xs, int window)
+    {
+        var r = new double[xs.Length - window + 1];
+        double s = 0;
+        for (int i = 0; i < xs.Length; i++)
+        {
+            s += xs[i];
+            if (i >= window) s -= xs[i - window];
+            if (i >= window - 1) r[i - window + 1] = s / window;
+        }
+        return r;
+    }
+    public static string F(double v, string fmt) => v.ToString(fmt, CultureInfo.InvariantCulture);
+}
+
+// Bandit manchot a K bras avec distribution de Bernoulli.
+//
+// Chaque bras k retourne 1 avec probabilite mu[k], 0 sinon. Les probabilites mu[k] sont
+// tirees uniformement au depart (ou fixees manuellement).
+//
+// Le bandit enregistre dans optimal_trace la probabilite du meilleur bras AU MOMENT de
+// chaque tirage. Sur un terrain stationnaire ce trace est constant, et le regret usuel
+// t * mu* s'en deduit exactement. Ce trace devient indispensable quand la VALEUR du
+// meilleur bras change en cours de partie (distribution qui derive, sous-ensemble d'armes
+// renouvele). Une simple permutation des memes probabilites ne suffit PAS a le rendre
+// utile : elle deplace la *position* du meilleur bras, pas sa *valeur*.
+public class BernoulliBandit
+{
+    public int n_arms;
+    public Xorshift64Star rng;
+    public double[] probs;
+    public int best_arm;
+    public double best_prob;
+    public List<double> optimal_trace = new List<double>();
+
+    // Decalage fixe du flux de recompense : voir le commentaire du constructeur.
+    public const int REWARD_STREAM_OFFSET = 7_919;
+
+    public BernoulliBandit(int n_arms, double[] probs = null, int? seed = null)
+    {
+        this.n_arms = n_arms;
+        // Deux instances de xorshift64* seedees avec le meme entier deroulent le meme flux,
+        // uniforme par uniforme. Or le carnet donne la meme graine au bandit et a l'agent qui
+        // l'explore : le i-eme tirage d'exploration serait alors le MEME uniforme que la
+        // i-eme recompense (mesure : les estimations de l'essaim devenaient une fonction
+        // deterministe des types). Le flux de recompense derive donc la graine d'un decalage
+        // fixe, comme les flux deja derives des sous-classes ; le generateur est inchange.
+        // Graine absente : la constante d'or du generateur (cas jamais exerce dans ce carnet).
+        this.rng = new Xorshift64Star(seed == null ? 0 : seed.Value + REWARD_STREAM_OFFSET);
+        if (probs != null)
+        {
+            if (probs.Length != n_arms) throw new ArgumentException(""Taille de probs incompatible avec n_arms"");
+            this.probs = (double[])probs.Clone();
+        }
+        else
+        {
+            this.probs = new double[n_arms];
+            for (int k = 0; k < n_arms; k++) this.probs[k] = 0.1 + 0.8 * this.rng.NextDouble();
+        }
+        this.best_arm = BanditTools.ArgMax(this.probs);
+        this.best_prob = this.probs[this.best_arm];
+    }
+
+    // Tire le bras arm et retourne 1 (succes) ou 0 (echec).
+    public virtual int Pull(int arm)
+    {
+        optimal_trace.Add(best_prob);
+        return rng.NextDouble() < probs[arm] ? 1 : 0;
+    }
+
+    public override string ToString()
+    {
+        var arms = probs.Select(p => p.ToString(""0.000"", CultureInfo.InvariantCulture));
+        return $""BernoulliBandit({n_arms} arms: [{string.Join("", "", arms)}])"";
+    }
+}
+
+// Bandit de Bernoulli dont le terrain change de regime.
+//
+// Toutes les switch_every tirages, le vecteur de probabilites est permute : le meme
+// multiensemble de bras est redistribue sur d'autres positions, donc le bras optimal se
+// deplace sans que le probleme devienne plus difficile en moyenne. La permutation
+// conserve le multiensemble, donc max(probs) reste constant et optimal_trace enregistre
+// la meme valeur a chaque pas : ce qui a change, c'est *quel* bras atteint ce maximum.
+// switch_every = null redonne exactement le bandit stationnaire.
+public class SwitchingBernoulliBandit : BernoulliBandit
+{
+    public int? switch_every;
+    public Xorshift64Star perm_rng;
+    public int t;
+
+    public SwitchingBernoulliBandit(int n_arms, double[] probs = null, int? seed = null, int? switch_every = null)
+        : base(n_arms, probs, seed)
+    {
+        this.switch_every = switch_every;
+        // RNG separe : la permutation ne consomme pas les tirages des bras.
+        this.perm_rng = new Xorshift64Star(seed == null ? 0 : seed.Value + 10_000);
+        this.t = 0;
+    }
+
+    public override int Pull(int arm)
+    {
+        if (switch_every.HasValue && t > 0 && t % switch_every.Value == 0)
+        {
+            probs = BanditTools.Permute(probs, BanditTools.Permutation(perm_rng, n_arms));
+            best_arm = BanditTools.ArgMax(probs);
+            best_prob = probs[best_arm];
+        }
+        t++;
+        return base.Pull(arm);
+    }
+}
+
+// Bandit dont la VALEUR des bras change, pas seulement leur position.
+//
+// Toutes les switch_every tirages, les probabilites sont redessinees : le multiensemble
+// est permute, puis chaque bras est decale d'un bruit gaussien d'ecart-type spread.
+// Consequence mesuree : max(probs) prend des dizaines de valeurs sur un run, et le
+// regret par pas change en cours de partie. C'est le seul terrain du carnet qui exerce
+// reellement le mecanisme optimal_trace de run_agent.
+//
+// L'horloge avance par ECHANTILLON consomme (Advance), pas par appel : les dynamiques
+// collectives lisent probs sans passer par Pull, elles doivent donc appeler
+// Advance(n_echantillons_du_tour) explicitement pour voir le regime bouger.
+public class ValueRegimeBandit : BernoulliBandit
+{
+    public double[] base_probs;
+    public int? switch_every;
+    public double spread;
+    public int t;
+    public Xorshift64Star switch_rng;
+
+    public ValueRegimeBandit(int n_arms, double[] probs = null, int? seed = null, int? switch_every = 1000, double spread = 0.4)
+        : base(n_arms, probs, seed)
+    {
+        this.base_probs = (double[])this.probs.Clone();
+        this.switch_every = switch_every;
+        this.spread = spread;
+        this.t = 0;
+        this.switch_rng = new Xorshift64Star(seed == null ? 0 : seed.Value + 77);
+    }
+
+    protected void _new_regime()
+    {
+        var vals = (double[])base_probs.Clone();
+        BanditTools.Shuffle(switch_rng, vals);
+        for (int k = 0; k < n_arms; k++)
+        {
+            double v = vals[k] + switch_rng.NextNormal(0.0, spread);
+            vals[k] = Math.Min(0.98, Math.Max(0.02, v));
+        }
+        probs = vals;
+        best_arm = BanditTools.ArgMax(probs);
+        best_prob = probs[best_arm];
+    }
+
+    public virtual void Advance(int k = 1)
+    {
+        for (int i = 0; i < k; i++)
+        {
+            if (switch_every.HasValue && t > 0 && t % switch_every.Value == 0)
+                _new_regime();
+            t++;
+        }
+    }
+
+    public override int Pull(int arm)
+    {
+        Advance(1);
+        return base.Pull(arm);
+    }
+}
+
+Console.WriteLine(""Classes BernoulliBandit, SwitchingBernoulliBandit et ValueRegimeBandit definies"");",,,,,,,,0c945364ea14ee91,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,6980784a,code,fr,76b8050a3db88f47,"// Creer un bandit a 5 bras avec probabilites connues
+// Graine fixe : cette demonstration est citee chiffre par chiffre dans la prose,
+// ses tirages doivent etre les memes a chaque execution du carnet.
+var bandit = new BernoulliBandit(n_arms: 5, probs: DEMO_PROBS, seed: 42);
+
+Console.WriteLine($""Bandit : {bandit}"");
+Console.WriteLine($""Meilleur bras : {bandit.best_arm} (probabilite = {bandit.best_prob:0.000})"");
+
+// Tirer le meilleur bras 10 fois pour observer la variabilite
+var rewards = new List<int>();
+for (int i = 0; i < 10; i++) rewards.Add(bandit.Pull(3));
+Console.WriteLine($""10 tirages du bras 3 : [{string.Join("", "", rewards)}]"");
+Console.WriteLine($""Gain moyen observe : {BanditTools.Mean(rewards.ToArray()):0.00}"");
+",,,,,,,,76b8050a3db88f47,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,8a7d25bb,markdown,fr,01774958b1e35ece,"**Lecture chiffrée — le terrain posé par la cellule de démonstration.** La sortie arme le problème : `BernoulliBandit(5 arms: [0.300, 0.500, 0.200, 0.800, 0.600])` -- cinq bras d'espérances très inégales, le meilleur valant 4x le pire ; `Meilleur bras : 3 (probabilite = 0.800)` -- l'objectif de tout agent sera d'identifier le bras 3 ; puis `10 tirages du bras 3 : [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]` et `Gain moyen observe : 1.00`. Le bandit de démonstration est construit avec `seed=42` : ces dix tirages sont donc les mêmes à chaque exécution du carnet, ce qui permet de les commenter. Point de lecture : 10 succès sur 10 font une moyenne observée de 1.00, au-dessus de l'espérance théorique du bras (0.80) -- un échantillon chanceux, pas une mesure : pour une Bernoulli(0.8), dix succès consécutifs arrivent avec probabilité $0.8^{10} \approx 0.107$, environ une fois sur neuf, et une moyenne observée de 0.60 ou de 0.70 serait tout aussi banale (une autre graine le donnerait d'ailleurs). Rien dans ces dix tirages ne dit que le bras 3 est sûr : le voir afficher 1.00 est exactement le piège que tend un petit échantillon. C'est cette variabilité qui rend le problème non trivial -- aucune stratégie ne peut identifier le bras 3 sans accumuler des tirages, et chaque tirage sur un mauvais bras coûte du regret (formalisé à la section suivante).
+
+*Note de parité.* La suite ci-dessus est celle du générateur `xorshift64*` et du flux de récompense décalé de ce jumeau ; le carnet Python, avec le PCG64 de NumPy sous la même graine, affiche une autre suite (`[1, 1, 0, 1, 1, 0, 1, 1, 1, 1]`, huit succès, moyenne 0.80) -- même bras, même probabilité, autre trajectoire.
+",,,,,,,,01774958b1e35ece,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,ad44932f,markdown,fr,076c72563635a5fd,"### Le concept de regret
+
+Le **regret** mesure la perte cumulee par rapport a la stratégie optimale (toujours tirer le meilleur bras). Après $T$ pas de temps :
+
+$$\text{Regret}(T) = T \cdot \mu^* - \sum_{t=1}^{T} r_t$$
+
+ou $\mu^*$ est la probabilité du meilleur bras. Un bon algorithme a un **regret sous-linéaire** : il apprend a identifier le meilleur bras et son regret croit de plus en plus lentement.
+",,,,,,,,076c72563635a5fd,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,ef2e80c7,markdown,fr,8f41f2114f5547fc,"### Exercice 1 : Bandit gaussien
+
+Dans cet exercice, vous allez implementer un bandit a récompenses **continues**. Au lieu d'une distribution de Bernoulli, chaque bras suit une distribution gaussienne $\mathcal{N}(\mu_k, \sigma^2)$.
+
+**Contexte** : Les bandits gaussiens sont courants dans les problèmes d'optimisation ou les récompenses sont continues (prix, rendements financiers, temperatures).
+
+**étapes** :
+1. définir le constructeur avec `means`, `stds` et un générateur aléatoire
+2. Implementer la méthode `Pull` qui retourne un échantillon de $\mathcal{N}(\mu_k, \sigma^2)$
+3. Calculer `best_arm` et `best_prob` (l'esperance du meilleur bras)
+
+**Indice** : Utilisez `rng.NextNormal(means[arm], stds[arm])` pour générer un échantillon gaussien -- c'est la méthode de Box-Muller du générateur du carnet (`Xorshift64Star`), l'équivalent de `rng.normal(loc=..., scale=...)` côté NumPy.
+",,,,,,,,8f41f2114f5547fc,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,0eb243d9,code,fr,f0362351fef524f1,"// Bandit manchot a K bras avec distribution gaussienne.
+//
+// Chaque bras k retourne un echantillon de N(mu[k], sigma[k]^2).
+public class GaussianBandit
+{
+    public int n_arms;
+    public Xorshift64Star rng;
+    public double[] means;
+    public double[] stds;
+    public int best_arm;
+    public double best_prob;
+
+    public GaussianBandit(int n_arms, double[] means = null, double[] stds = null, int? seed = null)
+    {
+        this.n_arms = n_arms;
+        this.rng = new Xorshift64Star(seed ?? 0);
+        // TODO etudiant : initialiser this.means et this.stds
+        // Si means est null, tirer uniformement entre -1 et 3 (rng.NextDouble() * 4.0 - 1.0)
+        // Si stds est null, utiliser 1.0 pour tous les bras
+        this.means = null;    // TODO etudiant : remplacer
+        this.stds = null;     // TODO etudiant : remplacer
+        this.best_arm = 0;    // TODO etudiant : calculer le meilleur bras (BanditTools.ArgMax(means))
+        this.best_prob = 0.0; // TODO etudiant : esperance du meilleur bras (means[best_arm])
+    }
+
+    // Tire le bras arm et retourne une recompense continue.
+    public double Pull(int arm)
+    {
+        return 0.0; // TODO etudiant : retourner rng.NextNormal(means[arm], stds[arm])
+    }
+
+    public override string ToString()
+    {
+        if (means == null || stds == null) return $""GaussianBandit({n_arms} arms : exercice a completer)"";
+        var arms = new List<string>();
+        for (int k = 0; k < n_arms; k++) arms.Add($""N({means[k]:0.00}, {stds[k]:0.00})"");
+        return $""GaussianBandit({n_arms} arms: [{string.Join("", "", arms)}])"";
+    }
+}
+
+Console.WriteLine(""Exercice a completer"");
+",,,,,,,,f0362351fef524f1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,d3584cda,markdown,fr,ae9eb1047d83150b,"**Lecture du stub — exercice 1, bandit gaussien.** La sortie rend `Exercice a completer` : la classe `GaussianBandit` n'est pas encore ecrite, et c'est le contrat. Le terrain : des recompenses continues $\mathcal{N}(\mu_k, \sigma^2)$ au lieu de Bernoulli 0/1. Le cadre du regret de la section precedente s'applique tel quel ($T \cdot \mu^* - \sum_t r_t$), mais une nouveaute apparait : l'ecart-type $\sigma_k$ rend deux bras de meme moyenne differents par leur dispersion, et l'agent qui n'observe qu'un tirage par pas doit separer la variance propre du bras de la variance d'echantillonnage. La solution attendue tient en trois elements (constructeur, `Pull`, `best_arm`) ; l'indice de l'enonce donne deja l'appel exact, `rng.NextNormal`.
+",,,,,,,,ae9eb1047d83150b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,fdc9a536,markdown,fr,073d458315b3ff55,"## 3. Stratégies naives
+
+Avant de voir des stratégies sophistiquees, commencons par les approches les plus simples. Elles serviront de **base de référence** (baseline) pour évaluer les méthodes plus avancees.
+
+### Agent aléatoire (Random)
+
+L'agent aléatoire choisit un bras au hasard a chaque pas de temps. Il n'apprend rien et sert de point de comparaison minimal.
+",,,,,,,,073d458315b3ff55,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,bbf59236,code,fr,2857fe78141fb5e1,"// Execute un agent sur un bandit pendant n_steps pas de temps.
+//
+// agent_fn : fonction (bandit, n_steps, seed) -> (actions, rewards)
+// Retourne : actions, rewards, cumulative_rewards, regret.
+//
+// Le regret est calcule contre LE MEILLEUR BRAS DE CHAQUE INSTANT, lu dans
+// bandit.optimal_trace, et non contre un mu* fige. Les deux formules coincident
+// tant que la VALEUR du meilleur bras ne change pas : c'est le cas du terrain
+// stationnaire, et c'est aussi le cas du terrain permute de l'accretion RL-04b,
+// ou la permutation conserve le multiensemble. Elles ne divergent que si cette
+// valeur
+// varie en cours de partie. Le controle ci-dessous refuse de rendre un regret
+// faux en silence.
+public record AgentRun(int[] actions, int[] rewards, double[] cumulative_rewards, double[] regret);
+
+AgentRun run_agent(BernoulliBandit bandit, Func<BernoulliBandit, int, int, (int[] actions, int[] rewards)> agent_fn, int n_steps, int seed = 42)
+{
+    bandit.optimal_trace.Clear();
+    var (actions, rewards) = agent_fn(bandit, n_steps, seed);
+    var cumulative_rewards = BanditTools.CumSum(rewards);
+    var trace = bandit.optimal_trace;
+    if (trace.Count != n_steps)
+        throw new InvalidOperationException($""optimal_trace compte {trace.Count} tirages pour {n_steps} pas : l'agent n'effectue pas exactement un tirage par pas de temps."");
+    var optimal_reward = BanditTools.CumSum(trace.ToArray());
+    var regret = new double[n_steps];
+    for (int t = 0; t < n_steps; t++) regret[t] = optimal_reward[t] - cumulative_rewards[t];
+    return new AgentRun(actions, rewards, cumulative_rewards, regret);
+}
+
+// Mesure de la formule par pas : sur un terrain stationnaire, cumsum(mu*) et t * mu*
+// coincident a l'arrondi flottant pres. L'ecart est mesure, pas suppose.
+double gapMax = 0.0, cumOpt = 0.0;
+for (int t = 1; t <= 20000; t++)
+{
+    cumOpt += 0.8;
+    gapMax = Math.Max(gapMax, Math.Abs(cumOpt - t * 0.8));
+}
+Console.WriteLine($""Ecart maximal entre cumsum(mu*) et t*mu* sur 20000 pas (mu* = 0.8) : {gapMax:0.0e+00}"");
+Console.WriteLine(""Fonction run_agent definie"");
+",,,,,,,,2857fe78141fb5e1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,2f662995,markdown,fr,2554fdb1cee3d1c4,"**La formule du regret, implementee pas a pas.** La cellule muette (`Fonction run_agent definie`) merite une lecture : c'est ici que la definition mathematique de la section precedente devient executable. Le front optimal est construit par `BanditTools.CumSum(bandit.optimal_trace)` -- la somme, pas a pas, de la probabilite du **meilleur bras de l'instant** -- puis `regret = optimal_reward - cumulative_rewards` soustrait le gain reel, pas a pas.
+
+Sur un bandit stationnaire, `optimal_trace` est constant et cette somme vaut `t * bandit.best_prob` **a l'arrondi flottant pres** : mesure sur 20 000 pas avec `mu* = 0.8`, l'ecart maximal est `5.8e-09` et vient de l'ordre des sommations -- une egalite bit a bit (`Enumerable.SequenceEqual`) rend `False` la ou une comparaison a tolerance rend `True`. Le regret affiche est identique, mais l'egalite n'est pas exacte au bit : le dire evite de faire passer une coincidence d'affichage pour une identite algebrique.
+
+La premiere ecriture est celle qui reste juste quand la **valeur** du meilleur bras change en cours de partie. Attention a ne pas confondre les deux facons de faire bouger un terrain : deplacer la *position* du meilleur bras (permutation, [RL-04b](RL-04b-Bandits-Terrain-Collectif-CSharp.ipynb)) laisse `max(probs)` inchange, donc `optimal_trace` reste constant et la formule par pas n'y produit aucun effet mesurable ; faire varier sa *valeur* (distribution qui derive, renouvellement d'armes) est le cas ou elle devient reellement indispensable -- et ce cas n'est pas couvert par ce carnet. Le controle `trace.Count != n_steps` refuse au passage de rendre un regret faux en silence si un agent n'effectue pas exactement un tirage par pas.
+
+Deux consequences visibles dans toutes les sorties qui suivent : le regret est un TRAJET (un vecteur), pas seulement un nombre final -- les figures le traceront en pente ; et le denominateur `800.0` des lignes de demonstration est exactement `1000 pas x 0.8`, l'oracle du probleme, pas un maximum arbitraire.",,,,,,,,2554fdb1cee3d1c4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,b7788dd9,code,fr,cbd98eb5e9a97548,"// Agent aleatoire : choisit un bras uniformement au hasard.
+(int[] actions, int[] rewards) random_agent(BernoulliBandit bandit, int n_steps, int seed = 42)
+{
+    var rng = new Xorshift64Star(seed);
+    var actions = new int[n_steps];
+    for (int t = 0; t < n_steps; t++) actions[t] = rng.NextInt(bandit.n_arms);
+    var rewards = new int[n_steps];
+    for (int t = 0; t < n_steps; t++) rewards[t] = bandit.Pull(actions[t]);
+    return (actions, rewards);
+}
+
+// Tester l'agent aleatoire
+var bandit_test = new BernoulliBandit(n_arms: 5, probs: DEMO_PROBS, seed: 42);
+var result_random = run_agent(bandit_test, random_agent, n_steps: 1000, seed: 42);
+
+Console.WriteLine($""Agent aleatoire - recompense cumulee finale : {result_random.cumulative_rewards[^1]:0.0} / {1000 * bandit_test.best_prob:0.0}"");
+Console.WriteLine($""Regret final : {result_random.regret[^1]:0.0}"");
+",,,,,,,,cbd98eb5e9a97548,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,117bd646,markdown,fr,86b57e52c56ac379,"**Lecture chiffrée — l'agent aléatoire.** `recompense cumulee finale : 471.0 / 800.0` puis `Regret final : 329.0` : l'arithmétique se boucle toute seule — 800.0 est l'oracle (1000 pas x meilleure proba 0.8), et 800.0 - 471.0 = 329.0. Le nombre le plus instructif est le ratio : 471/1000 = 0.471, alors que la moyenne uniforme des cinq bras vaut (0.300+0.500+0.200+0.800+0.600)/5 = 0.48. Sur cette graine, l'agent aléatoire est donc tombé à peu près sur son espérance : il ne peut pas faire mieux, puisqu'il n'apprend rien.
+
+*Note de parité.* Le score de l'agent aléatoire sur cette démonstration est un résultat propre au jumeau, non aligné sur NumPy (la version Python affiche 489.0 / 311.0, soit 0.489 contre 0.48). Le regret de l'agent aléatoire reste linéaire ; sa pente attendue vaut 0.8 - 0.48 = 0.32 par pas, soit 320.0 sur 1000 pas -- la table d'interprétation ci-dessous l'annonce comme une approximation, et la mesure donne ici 329.0.
+",,,,,,,,86b57e52c56ac379,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,ca2afed1,markdown,fr,6c6e0087734377aa,"### Agent glouton (Greedy)
+
+L'agent glouton (greedy) estime la valeur de chaque bras par la moyenne des récompenses observées, puis choisit toujours le bras qui a la meilleure estimation actuelle. Le problème : s'il n'explore pas, il peut se bloquer sur un bras sous-optimal.
+",,,,,,,,6c6e0087734377aa,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,e0c79d9a,code,fr,3d142986d73bbe94,"// Agent glouton : estime la valeur de chaque bras et choisit toujours le meilleur.
+//
+// n_warmup : nombre de tirages initiaux par bras pour avoir une premiere estimation.
+(int[] actions, int[] rewards) greedy_agent(BernoulliBandit bandit, int n_steps, int seed = 42, int n_warmup = 10)
+{
+    var rng = new Xorshift64Star(seed);
+    var counts = new double[bandit.n_arms];
+    var values = new double[bandit.n_arms];
+    var actions = new List<int>();
+    var rewards = new List<int>();
+
+    // Phase d'initialisation : tirer chaque bras n_warmup fois
+    for (int arm = 0; arm < bandit.n_arms; arm++)
+    {
+        for (int i = 0; i < n_warmup; i++)
+        {
+            int reward = bandit.Pull(arm);
+            counts[arm] += 1;
+            values[arm] += (reward - values[arm]) / counts[arm];
+            actions.Add(arm);
+            rewards.Add(reward);
+        }
+    }
+
+    // Phase gloutonne
+    while (actions.Count < n_steps)
+    {
+        int arm = BanditTools.ArgMax(values);
+        int reward = bandit.Pull(arm);
+        counts[arm] += 1;
+        values[arm] += (reward - values[arm]) / counts[arm];
+        actions.Add(arm);
+        rewards.Add(reward);
+    }
+
+    return (actions.ToArray(), rewards.ToArray());
+}
+
+// Tester l'agent glouton (une lambda fixe n_warmup, comme le font les strategies de la source)
+var bandit_test = new BernoulliBandit(n_arms: 5, probs: DEMO_PROBS, seed: 42);
+var result_greedy = run_agent(bandit_test, (b, n, s) => greedy_agent(b, n, s), n_steps: 1000, seed: 42);
+
+Console.WriteLine($""Agent glouton - recompense cumulee finale : {result_greedy.cumulative_rewards[^1]:0.0} / {1000 * bandit_test.best_prob:0.0}"");
+Console.WriteLine($""Regret final : {result_greedy.regret[^1]:0.0}"");
+
+// Frequence de choix de chaque bras sur les 100 derniers pas
+var last100 = result_greedy.actions.Skip(result_greedy.actions.Length - 100).Take(100).ToArray();
+var freq = string.Join("", "", last100.GroupBy(a => a).OrderBy(g => g.Key).Select(g => $""Bras {g.Key}={g.Count()}%""));
+Console.WriteLine($""Bras choisis (derniers 100 pas) : {freq}"");
+",,,,,,,,3d142986d73bbe94,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,fb98eec6,markdown,fr,3755e2238a1c1c89,"**Lecture chiffrée — le glouton et sa signature de verrouillage.** Sur cette trajectoire C#, l'agent obtient `773.0 / 800.0`, soit un regret réalisé de `27.0`, et choisit le bras 3 à `100%` sur les 100 derniers pas. Cette fois le verrouillage porte sur le bon bras : le glouton a identifié le bras 3 pendant ses 50 tirages d'initialisation (5 bras × 10) et n'a plus qu'à encaisser ses succès et ses échecs. Le regret résiduel s'explique par l'initialisation elle-même (des tirages prélevés sur les bras moyens) et par les échecs aléatoires du bras 3, non par une mauvaise identification. Les 50 tirages d'initialisation sont prélevés sur le budget de 1000 pas ; ils ne constituent pas des tirages supplémentaires. Cette réussite sur une graine ne garantit pas que le glouton évite toujours un verrouillage sous-optimal -- le tableau multi-graines de la section 5 le montrera.
+
+*Note de parité.* La source Python affiche 787.0 et un regret de 13.0 avec son générateur NumPy ; ces trajectoires ne sont pas comparées comme si les deux générateurs étaient identiques.
+",,,,,,,,3755e2238a1c1c89,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,28cf4a67,code,fr,38a71b129bdc8a83,"// Outils de figure : SVG compose a la main (BCL seule). SvgChart = primitives, SvgPanel = un panneau cartesien.
+public static class SvgChart
+{
+    public static string F(double x) => x.ToString(""F2"", CultureInfo.InvariantCulture);
+    public static string Esc(string s) => s.Replace(""&"", ""&amp;"").Replace(""<"", ""&lt;"").Replace("">"", ""&gt;"");
+    public static string Text(double x, double y, string s, string anchor = ""start"", int size = 12) =>
+        $""<text x='{F(x)}' y='{F(y)}' text-anchor='{anchor}' font-family='sans-serif' font-size='{size}'>{Esc(s)}</text>"";
+    public static string Line(double x1, double y1, double x2, double y2, string color, double width = 1.0, bool dashed = false) =>
+        $""<line x1='{F(x1)}' y1='{F(y1)}' x2='{F(x2)}' y2='{F(y2)}' stroke='{color}' stroke-width='{F(width)}'{(dashed ? "" stroke-dasharray='6 4'"" : """")}/>"";
+    public static string Polyline(IReadOnlyList<(double x, double y)> points, string color, double width = 2.0, bool dashed = false) =>
+        $""<polyline fill='none' stroke='{color}' stroke-width='{F(width)}'{(dashed ? "" stroke-dasharray='6 4'"" : """")} points='{string.Join("" "", points.Select(p => F(p.x) + "","" + F(p.y)))}'/>"";
+    public static string Markers(IReadOnlyList<(double x, double y)> points, string color, double radius = 3.0) =>
+        string.Join("""", points.Select(p => $""<circle cx='{F(p.x)}' cy='{F(p.y)}' r='{F(radius)}' fill='{color}'/>""));
+    public static string Rect(double x, double y, double w, double h, string fill, string stroke = ""none"") =>
+        $""<rect x='{F(x)}' y='{F(y)}' width='{F(w)}' height='{F(h)}' fill='{fill}' stroke='{stroke}'/>"";
+    public static IReadOnlyList<(double x, double y)> Downsample(IReadOnlyList<(double x, double y)> points, int maxPoints)
+    {
+        if (points.Count <= maxPoints) return points;
+        double step = (points.Count - 1) / (double)(maxPoints - 1);
+        var kept = new List<(double x, double y)>(maxPoints);
+        for (int i = 0; i < maxPoints - 1; i++) kept.Add(points[(int)Math.Round(i * step)]);
+        kept.Add(points[^1]);
+        return kept;
+    }
+    public static double[] NiceTicks(double lo, double hi, int intervals = 5)
+    {
+        if (hi <= lo) hi = lo + 1;
+        double raw = (hi - lo) / intervals, mag = Math.Pow(10, Math.Floor(Math.Log10(raw))), norm = raw / mag;
+        double step = (norm >= 3.5 ? 5 : norm >= 1.5 ? 2 : 1) * mag;
+        var ticks = new List<double>();
+        for (double v = Math.Ceiling(lo / step) * step; v <= hi + step / 1000; v += step) ticks.Add(v);
+        return ticks.ToArray();
+    }
+    public static double[] LogTicks(double lo, double hi)
+    {
+        var ticks = new List<double>();
+        int k0 = (int)Math.Floor(Math.Log10(lo)), k1 = (int)Math.Ceiling(Math.Log10(hi));
+        for (int k = k0; k <= k1; k++)
+            foreach (var m in new[] { 1.0, 2.0, 5.0 })
+            {
+                double v = m * Math.Pow(10, k);
+                if (v >= lo / 1.0001 && v <= hi * 1.0001 && !ticks.Contains(v)) ticks.Add(v);
+            }
+        ticks.Sort();
+        if (ticks.Count > 8) ticks.RemoveAll(v => Math.Abs(Math.Log10(v) - Math.Round(Math.Log10(v))) > 1e-9);
+        return ticks.ToArray();
+    }
+    public static string TickLabel(double v)
+    {
+        if (Math.Abs(v) >= 1e6 || (Math.Abs(v) > 0 && Math.Abs(v) < 1e-3)) return v.ToString(""0e+0"", CultureInfo.InvariantCulture);
+        if (Math.Abs(v - Math.Round(v)) < 1e-9 * Math.Max(1.0, Math.Abs(v))) return ((long)Math.Round(v)).ToString(CultureInfo.InvariantCulture);
+        return v.ToString(""0.###"", CultureInfo.InvariantCulture);
+    }
+}
+
+public sealed class SvgPanel
+{
+    public readonly double Bx, By, Bw, Bh, X0, Y0, W, H, XMin, XMax, YMin, YMax;
+    public readonly bool LogX;
+    public SvgPanel(double bx, double by, double bw, double bh, double xmin, double xmax, double ymin, double ymax, bool logX = false)
+    {
+        Bx = bx; By = by; Bw = bw; Bh = bh; XMin = xmin; XMax = xmax; YMin = ymin; YMax = ymax; LogX = logX;
+        X0 = bx + 62; Y0 = by + 30; W = bw - 62 - 14; H = bh - 30 - 44;
+    }
+    public double Px(double x) => X0 + (LogX ? (Math.Log(x) - Math.Log(XMin)) / (Math.Log(XMax) - Math.Log(XMin)) : (x - XMin) / (XMax - XMin)) * W;
+    public double Py(double y) => Y0 + H - (y - YMin) / (YMax - YMin) * H;
+    public string Frame(string title, string xlabel = """", string ylabel = """", double[] xTicks = null, double[] yTicks = null)
+    {
+        var sb = new StringBuilder();
+        sb.Append(SvgChart.Rect(X0, Y0, W, H, ""#ffffff"", ""#333333""));
+        yTicks ??= SvgChart.NiceTicks(YMin, YMax);
+        xTicks ??= LogX ? SvgChart.LogTicks(XMin, XMax) : SvgChart.NiceTicks(XMin, XMax, 8);
+        foreach (var v in yTicks)
+        {
+            if (v < YMin - 1e-9 || v > YMax + 1e-9) continue;
+            sb.Append(SvgChart.Line(X0, Py(v), X0 + W, Py(v), ""#e0e0e0""));
+            sb.Append(SvgChart.Text(X0 - 6, Py(v) + 3.5, SvgChart.TickLabel(v), ""end"", 10));
+        }
+        foreach (var v in xTicks)
+        {
+            if (v < XMin - 1e-9 || v > XMax + 1e-9) continue;
+            sb.Append(SvgChart.Line(Px(v), Y0 + H, Px(v), Y0 + H + 4, ""#333333""));
+            sb.Append(SvgChart.Text(Px(v), Y0 + H + 15, SvgChart.TickLabel(v), ""middle"", 10));
+        }
+        if (title != """") sb.Append(SvgChart.Text(X0 + W / 2, Y0 - 9, title, ""middle"", 13));
+        if (xlabel != """") sb.Append(SvgChart.Text(X0 + W / 2, Y0 + H + 34, xlabel, ""middle"", 11));
+        if (ylabel != """") sb.Append($""<text transform='translate({SvgChart.F(Bx + 14)} {SvgChart.F(Y0 + H / 2)}) rotate(-90)' text-anchor='middle' font-family='sans-serif' font-size='11'>{SvgChart.Esc(ylabel)}</text>"");
+        return sb.ToString();
+    }
+    public string Series(IReadOnlyList<(double x, double y)> points, string color, double width = 1.8, bool dashed = false, int maxPoints = 300)
+    {
+        var kept = SvgChart.Downsample(points, maxPoints);
+        var mapped = kept.Select(p => (x: Px(p.x), y: Py(p.y))).ToArray();
+        return SvgChart.Polyline(mapped, color, width, dashed);
+    }
+    public string Legend(params (string label, string color, bool dashed)[] items)
+    {
+        var sb = new StringBuilder();
+        double x = X0 + 10, y = Y0 + 12;
+        foreach (var it in items)
+        {
+            sb.Append(SvgChart.Line(x, y - 4, x + 20, y - 4, it.color, 2.0, it.dashed));
+            sb.Append(SvgChart.Text(x + 25, y, it.label, ""start"", 10));
+            y += 13;
+        }
+        return sb.ToString();
+    }
+}
+
+// Figure : Random vs Greedy sur un bandit a 5 bras (recompense cumulee a gauche, regret cumule a droite)
+int T_demo = result_random.actions.Length;
+var xs_demo = Enumerable.Range(1, T_demo + 1).Select(t => (double)t).ToArray();
+var optimal_line = xs_demo.Select(t => t * bandit_test.best_prob).ToArray();
+var cum_max = new[] { optimal_line[^1], result_random.cumulative_rewards[^1], result_greedy.cumulative_rewards[^1] }.Max() * 1.06;
+var regrets_demo = result_random.regret.Concat(result_greedy.regret).ToArray();
+double reg_min = Math.Min(0.0, regrets_demo.Min()) * 1.4, reg_max = regrets_demo.Max() * 1.08;
+var p_cum = new SvgPanel(0, 24, 560, 376, 0, T_demo, 0, cum_max);
+var p_reg = new SvgPanel(560, 24, 560, 376, 0, T_demo, reg_min, reg_max);
+var svg = new StringBuilder(""<svg xmlns='http://www.w3.org/2000/svg' width='1120' height='400' viewBox='0 0 1120 400'>"");
+svg.Append(SvgChart.Rect(0, 0, 1120, 400, ""#ffffff""));
+svg.Append(SvgChart.Text(560, 17, ""Random vs Greedy sur un bandit a 5 bras"", ""middle"", 14));
+svg.Append(p_cum.Frame(""Recompense cumulee"", ""Pas de temps"", ""Recompense cumulee""));
+svg.Append(p_cum.Series(xs_demo.Zip(optimal_line, (x, y) => (x, y)).ToArray(), ""#333333"", 1.2, dashed: true));
+svg.Append(p_cum.Series(xs_demo.Zip(result_random.cumulative_rewards, (x, y) => (x, y)).ToArray(), ""#2468b4""));
+svg.Append(p_cum.Series(xs_demo.Zip(result_greedy.cumulative_rewards, (x, y) => (x, y)).ToArray(), ""#d04a32""));
+svg.Append(p_cum.Legend((""Optimal (bras "" + bandit_test.best_arm + "")"", ""#333333"", true), (""Random"", ""#2468b4"", false), (""Greedy"", ""#d04a32"", false)));
+svg.Append(p_reg.Frame(""Regret cumule"", ""Pas de temps"", ""Regret cumule""));
+svg.Append(p_reg.Series(xs_demo.Zip(result_random.regret, (x, y) => (x, y)).ToArray(), ""#2468b4""));
+svg.Append(p_reg.Series(xs_demo.Zip(result_greedy.regret, (x, y) => (x, y)).ToArray(), ""#d04a32""));
+svg.Append(p_reg.Legend((""Random"", ""#2468b4"", false), (""Greedy"", ""#d04a32"", false)));
+svg.Append(""</svg>"");
+display(new PlotSvg(svg.ToString()));
+Console.WriteLine($""Figure : recompense cumulee finale Random {result_random.cumulative_rewards[^1]:0.0}, Greedy {result_greedy.cumulative_rewards[^1]:0.0} ; regret final Random {result_random.regret[^1]:0.0}, Greedy {result_greedy.regret[^1]:0.0}."");",,,,,,,,38a71b129bdc8a83,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,bcc6aa8f,markdown,fr,ad53a584c3c31fd1,"### Interprétation : Random vs Greedy
+
+| Agent | Regret final | Comportement |
+|-------|-------------|-------------|
+| Random | élevé (329.0 sur cette graine) | Explore tous les bras equitablement, n'apprend rien |
+| Greedy | faible (27.0 ici) | Exploite rapidement mais peut se bloquer sur un bras sous-optimal |
+
+**Points cles** :
+1. L'agent aléatoire a un regret linéaire : il ne converge jamais vers le meilleur bras
+2. L'agent glouton est meilleur car il exploite, mais son initialisation peut le pieger si le meilleur bras a un rendement initial sous-estime
+3. Il nous faut une stratégie qui combine exploration et exploitation de manière adaptée
+
+*Note de parité.* La source Python mesure environ 300 pour Random (311.0) et 13.0 pour Greedy ; l'ordre des deux agents est le même, les valeurs sont propres à chaque générateur.
+",,,,,,,,ad53a584c3c31fd1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,deda470c,markdown,fr,cdd0ce5f2cdda4fd,"### Exercice 2 : Agent epsilon-greedy avec décroissance
+
+L'agent $\varepsilon$-greedy standard utilise un $\varepsilon$ fixe. Mais il est souvent préférable de **reduire l'exploration avec le temps** : beaucoup d'exploration au debut (pour apprendre), puis de moins en moins (pour exploiter).
+
+**objectif** : Implementer un agent ou $\varepsilon$ décroît au fil du temps, par exemple $\varepsilon_t = \min(1, \frac{c}{t})$, où la constante $c$ (le paramètre `epsilon_start` de la fonction) règle la quantité d'exploration. Essayez plusieurs valeurs (1, 10, 50) : avec $c = 1$, la somme des $1/t$ sur 1000 pas vaut environ 7,5, donc l'agent n'explore presque jamais, contre 100 explorations en moyenne avec $\varepsilon = 0{,}1$.
+
+**étapes** :
+1. Calculer $\varepsilon_t$ a chaque pas de temps
+2. Avec probabilité $\varepsilon_t$, choisir un bras aléatoire ; sinon, choisir le meilleur bras estime
+3. Mettre a jour l'estimation de la valeur du bras choisi (moyenne incrementale)
+
+**Indice** : La moyenne incrementale se met a jour ainsi : $\hat{Q}_t \leftarrow \hat{Q}_{t-1} + \frac{1}{n}(r_t - \hat{Q}_{t-1})$ ou $n$ est le nombre de fois que le bras a ete tire.",,,,,,,,cdd0ce5f2cdda4fd,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,d2dfbc44,code,fr,9ea777ec3b60d945,"// Agent epsilon-greedy avec decroissance : epsilon_t = epsilon_start / t.
+//
+// Parametres :
+//   bandit : instance de BernoulliBandit
+//   n_steps : nombre de pas de temps
+//   seed : graine aleatoire
+//   epsilon_start : valeur initiale d'epsilon
+//
+// Retourne : (actions, rewards) des actions et recompenses observees.
+(int[] actions, int[] rewards) decaying_epsilon_greedy_agent(BernoulliBandit bandit, int n_steps, int seed = 42, double epsilon_start = 1.0)
+{
+    var rng = new Xorshift64Star(seed);
+    var counts = new double[bandit.n_arms];
+    var values = new double[bandit.n_arms];
+    var actions = new List<int>();
+    var rewards = new List<int>();
+
+    for (int t = 1; t <= n_steps; t++)
+    {
+        // TODO etudiant : calculer epsilon_t = min(1, epsilon_start / t)
+        double epsilon_t = 0.0;  // TODO etudiant : remplacer
+
+        // TODO etudiant : choisir un bras (aleatoire avec proba epsilon_t, sinon greedy)
+        int arm = epsilon_t >= 0 ? 0 : 1;  // TODO etudiant : remplacer (le stub tire toujours le bras 0)
+
+        int reward = bandit.Pull(arm);
+        counts[arm] += 1;
+        // TODO etudiant : mettre a jour values[arm] avec la moyenne incrementale
+        // values[arm] += ...
+
+        actions.Add(arm);
+        rewards.Add(reward);
+    }
+
+    return (actions.ToArray(), rewards.ToArray());
+}
+
+Console.WriteLine(""Exercice a completer"");",,,,,,,,9ea777ec3b60d945,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,756d8911,markdown,fr,0c8ebaac5ed120f3,"**Lecture du stub — exercice 2, epsilon decroissant.** La sortie `Exercice a completer` marque le contrat. Le terrain : l'epsilon-greedy a epsilon fixe (section suivante) depense la MEME exploration au pas 1 et au pas 900, alors que l'estimation du meilleur bras se stabilise — chaque exploration tardive est du regret donne. La décroissance proposée $\varepsilon_t = \min(1, \frac{c}{t})$ explore surtout au début, puis de moins en moins ; la quantité totale d'exploration dépend de $c$, et un $c$ trop petit laisse l'agent glouton presque dès le départ. La question de validation, une fois la cellule complétée : comment le regret final, moyenné sur plusieurs graines, se compare-t-il à celui de l'epsilon fixe selon $c$, et l'agent trouve-t-il toujours le bras 3 ?
+
+L'outil attendu pour l'estimation est la moyenne incrementale donnee dans l'indice.",,,,,,,,0c8ebaac5ed120f3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,2e15c83e,markdown,fr,f32e2961eba9914d,"## 4. Stratégies d'exploration intelligentes
+
+Les stratégies naives ont des limites importantes. Nous allons maintenant voir trois approches plus sophistiquees qui parviennent a un meilleur compromis exploration-exploitation.
+
+### Epsilon-greedy
+
+La stratégie $\varepsilon$-greedy est simple mais efficace :
+- Avec probabilité $\varepsilon$ : choisir un bras **aléatoirement** (exploration)
+- Avec probabilité $1 - \varepsilon$ : choisir le bras **le meilleur selon l'estimation courante** (exploitation)
+
+C'est la stratégie la plus utilisée en pratique pour sa simplicite.",,,,,,,,f32e2961eba9914d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,7387a9af,code,fr,38ef54b2c76cd0f1,"// Agent epsilon-greedy avec epsilon fixe.
+//
+// Parametres :
+//   bandit : instance de BernoulliBandit
+//   n_steps : nombre de pas de temps
+//   seed : graine aleatoire
+//   epsilon : probabilite d'exploration (0 = greedy, 1 = random)
+(int[] actions, int[] rewards) epsilon_greedy_agent(BernoulliBandit bandit, int n_steps, int seed = 42, double epsilon = 0.1)
+{
+    var rng = new Xorshift64Star(seed);
+    var counts = new double[bandit.n_arms];
+    var values = new double[bandit.n_arms];
+    var actions = new List<int>();
+    var rewards = new List<int>();
+
+    for (int t = 0; t < n_steps; t++)
+    {
+        int arm;
+        if (rng.NextDouble() < epsilon)
+        {
+            arm = rng.NextInt(bandit.n_arms);
+        }
+        else
+        {
+            arm = BanditTools.ArgMax(values);
+        }
+
+        int reward = bandit.Pull(arm);
+        counts[arm] += 1;
+        values[arm] += (reward - values[arm]) / counts[arm];
+        actions.Add(arm);
+        rewards.Add(reward);
+    }
+
+    return (actions.ToArray(), rewards.ToArray());
+}
+
+Console.WriteLine(""Fonction epsilon_greedy_agent definie"");",,,,,,,,38ef54b2c76cd0f1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,044e3299,code,fr,17cf2d283f719598,"// Tester epsilon-greedy avec differentes valeurs d'epsilon
+var bandit_test = new BernoulliBandit(n_arms: 5, probs: DEMO_PROBS, seed: 42);
+var result_eg01 = run_agent(bandit_test, (b, n, s) => epsilon_greedy_agent(b, n, s, epsilon: 0.1), n_steps: 1000, seed: 42);
+
+Console.WriteLine($""Epsilon-greedy (e=0.1) - recompense cumulee : {result_eg01.cumulative_rewards[^1]:0.0} / {1000 * bandit_test.best_prob:0.0}, regret final : {result_eg01.regret[^1]:0.0}"");",,,,,,,,17cf2d283f719598,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,b989946d,markdown,fr,1a0d74bd5a527052,"**Lecture chiffrée — epsilon-greedy et classement des quatre démonstrations.** `Epsilon-greedy (e=0.1) - recompense cumulee : 748.0 / 800.0, regret final : 52.0`. Les quatre démonstrations partagent le même protocole : bandit `probs=[0.3, 0.5, 0.2, 0.8, 0.6]`, 1 000 pas, graine 42. Sur cette graine, les regrets réalisés se classent ainsi : Greedy 27.0 < epsilon-greedy 52.0 < UCB 130.0 < Random 329.0. L'écart au glouton (25.0) est du même ordre que le prix attendu de l'exploration entretenue : un tirage sur dix en moyenne, à rendement moyen 0.48 contre 0.8, coûte environ 0.032 par pas, soit 32.0 sur 1 000 pas. Ces valeurs portent sur une seule trajectoire : le tableau multi-graines de la section 5 les replacera dans leur contexte.
+",,,,,,,,1a0d74bd5a527052,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,0be8188e,markdown,fr,034eb1cb98736d65,"### UCB (Upper Confidence Bound)
+
+L'algorithme **UCB1** (Auer et al., 2002) utilise un intervalle de confiance pour guider l'exploration. Il choisit le bras qui maximise :
+
+$$a_t = \arg\max_{a} \left[ \hat{Q}(a) + c \sqrt{\frac{\ln t}{N(a)}} \right]$$
+
+ou $\hat{Q}(a)$ est la récompense moyenne estimee, $N(a)$ le nombre de fois que le bras $a$ a ete tire, $t$ le pas de temps actuel, et $c$ un paramètre controlant l'exploration.
+
+Le terme $\sqrt{\frac{\ln t}{N(a)}}$ est un **bonus d'exploration** qui décroît quand un bras est souvent tire. UCB explore automatiquement les bras sous-explores sans paramètre d'exploration explicite.",,,,,,,,034eb1cb98736d65,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,45ffe0e8,code,fr,3ce751e8e17e7b28,"// Agent UCB1 (Upper Confidence Bound).
+//
+// Parametres :
+//   bandit : instance de BernoulliBandit
+//   n_steps : nombre de pas de temps
+//   seed : graine aleatoire (non utilisee : UCB1 est deterministe, conservee pour la signature commune)
+//   c : parametre d'exploration (typiquement sqrt(2) ou 2.0)
+(int[] actions, int[] rewards) ucb_agent(BernoulliBandit bandit, int n_steps, int seed = 42, double c = 2.0)
+{
+    var rng = new Xorshift64Star(seed);
+    var counts = new double[bandit.n_arms];
+    var values = new double[bandit.n_arms];
+    var actions = new List<int>();
+    var rewards = new List<int>();
+
+    // Phase d'initialisation : tirer chaque bras une fois
+    for (int arm = 0; arm < bandit.n_arms; arm++)
+    {
+        int reward = bandit.Pull(arm);
+        counts[arm] = 1;
+        values[arm] = reward;
+        actions.Add(arm);
+        rewards.Add(reward);
+    }
+
+    for (int t = bandit.n_arms + 1; t <= n_steps; t++)
+    {
+        // Calcul du score UCB pour chaque bras
+        var ucb_values = new double[bandit.n_arms];
+        for (int a = 0; a < bandit.n_arms; a++)
+        {
+            ucb_values[a] = values[a] + c * Math.Sqrt(Math.Log(t) / counts[a]);
+        }
+        int arm = BanditTools.ArgMax(ucb_values);
+
+        int reward = bandit.Pull(arm);
+        counts[arm] += 1;
+        values[arm] += (reward - values[arm]) / counts[arm];
+        actions.Add(arm);
+        rewards.Add(reward);
+    }
+
+    return (actions.ToArray(), rewards.ToArray());
+}
+
+Console.WriteLine(""Fonction ucb_agent definie"");",,,,,,,,3ce751e8e17e7b28,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,791329b7,code,fr,66462f1d98c2b66f,"// Tester UCB
+var bandit_test = new BernoulliBandit(n_arms: 5, probs: DEMO_PROBS, seed: 42);
+var result_ucb = run_agent(bandit_test, (b, n, s) => ucb_agent(b, n, s), n_steps: 1000, seed: 42);
+
+Console.WriteLine($""UCB (c=2.0) - recompense cumulee : {result_ucb.cumulative_rewards[^1]:0.0} / {1000 * bandit_test.best_prob:0.0}, regret final : {result_ucb.regret[^1]:0.0}"");",,,,,,,,66462f1d98c2b66f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,f4fef03b,markdown,fr,280f9d6f851edc69,"**Lecture chiffree — UCB, le cout visible de l'optimisme.** `UCB (c=2.0) - recompense cumulee : 670.0 / 800.0, regret final : 130.0`. Meme protocole, meme seed : sur cette graine, UCB fait PIRE qu'epsilon-greedy (130.0 contre 52.0) et que le glouton (27.0). La lecture honnete : avec c=2.0, le bonus de confiance $\sqrt{\ln t / N(a)}$ reste large longtemps, et chaque bras sous-explore reclame ses tirages — l'optimisme d'UCB est un investissement : son regret croit en $O(\log T)$, ce qui ne lui donne pas d'avantage a horizon court. C'est exactement la phrase que le sweep transformera en preuve chiffree en section 5, sur des horizons plus longs.
+",,,,,,,,280f9d6f851edc69,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,3c03a265,markdown,fr,da899694f8667c4f,"### Thompson Sampling
+
+Le **Thompson Sampling** est une approche bayesienne qui maintient une distribution a posteriori sur la valeur de chaque bras. Pour un bandit de Bernoulli, on utilise la distribution **Beta** :
+
+- Prior : $\text{Beta}(1, 1)$ (uniforme) pour chaque bras
+- Après avoir observé un succes : $\alpha \leftarrow \alpha + 1$
+- Après avoir observé un échec : $\beta \leftarrow \beta + 1$
+- A chaque pas, on échantillonne $\theta_k \sim \text{Beta}(\alpha_k, \beta_k)$ et on choisit le bras avec le plus grand $\theta_k$
+
+Cette approche est elegante car elle équilibre naturellement exploration et exploitation : les bras incertains (peu d'observations) ont des échantillons plus disperses, donc une chance d'etre selectionnes.",,,,,,,,da899694f8667c4f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,dd79cd78,markdown,fr,f363130458ad58f7,"### Exercice 3 : Thompson Sampling pour bandits de Bernoulli
+
+**objectif** : Implementer l'algorithme de Thompson Sampling pour un bandit de Bernoulli.
+
+**étapes** :
+1. Initialiser les paramètres Beta : $\alpha_k = 1$, $\beta_k = 1$ pour chaque bras
+2. A chaque pas de temps, échantillonner $\theta_k \sim \text{Beta}(\alpha_k, \beta_k)$ pour chaque bras
+3. Choisir le bras avec le plus grand $\theta_k$
+4. Mettre a jour $\alpha_k$ ou $\beta_k$ selon le résultat observé
+
+**Indice** : La BCL ne fournit pas d'échantillonneur Beta ; un tirage $\text{Beta}(a, b)$ s'obtient par la méthode de Marsaglia-Tsang : deux variables gamma $G_a \sim \Gamma(a, 1)$ et $G_b \sim \Gamma(b, 1)$, construites a partir de `rng.NextNormal(0.0, 1.0)` et `rng.NextDouble()`, puis $G_a / (G_a + G_b)$. (La source Python appelle directement `rng.beta(alpha[k], beta_params[k])`.) Après avoir observé une récompense $r$ pour le bras $k$ : si $r = 1$, incrementer $\alpha_k$ ; si $r = 0$, incrementer $\beta_k$.",,,,,,,,f363130458ad58f7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,568de0fe,code,fr,057c19f769b6c688,"// Agent Thompson Sampling pour bandit de Bernoulli.
+//
+// Utilise des distributions Beta comme posterior sur la probabilite de succes de chaque bras.
+//
+// Parametres :
+//   bandit : instance de BernoulliBandit
+//   n_steps : nombre de pas de temps
+//   seed : graine aleatoire
+//
+// Retourne : (actions, rewards) des actions et recompenses observees.
+(int[] actions, int[] rewards) thompson_sampling_agent(BernoulliBandit bandit, int n_steps, int seed = 42)
+{
+    var rng = new Xorshift64Star(seed);
+    // Parametres des distributions Beta : Beta(alpha, beta)
+    var alpha = new double[bandit.n_arms];        // nombre de succes + 1
+    var beta_params = new double[bandit.n_arms];  // nombre d'echecs + 1
+    for (int k = 0; k < bandit.n_arms; k++)
+    {
+        alpha[k] = 1.0;
+        beta_params[k] = 1.0;
+    }
+
+    var actions = new List<int>();
+    var rewards = new List<int>();
+
+    for (int t = 0; t < n_steps; t++)
+    {
+        // TODO etudiant : echantillonner theta_k ~ Beta(alpha[k], beta_params[k]) pour chaque bras
+        double[] samples = null;  // TODO etudiant : remplacer par l'echantillonnage Beta de chaque bras
+
+        // TODO etudiant : choisir le bras avec le plus grand echantillon
+        int arm = samples == null ? 0 : BanditTools.ArgMax(samples);  // TODO etudiant : remplacer par BanditTools.ArgMax(samples)
+
+        int reward = bandit.Pull(arm);
+
+        // TODO etudiant : mettre a jour alpha[arm] ou beta_params[arm]
+        // Si reward == 1 : alpha[arm] += 1
+        // Si reward == 0 : beta_params[arm] += 1
+
+        actions.Add(arm);
+        rewards.Add(reward);
+    }
+
+    return (actions.ToArray(), rewards.ToArray());
+}
+
+Console.WriteLine(""Exercice a completer"");",,,,,,,,057c19f769b6c688,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,551433f7,markdown,fr,e09cedaef749f71f,"**Lecture du stub — exercice 3, Thompson Sampling.** La sortie `Exercice a completer` : la derniere strategie de la serie reste a ecrire, et la note de la section 5 assume ce choix (le sweep se concentre sur UCB, deja implemente). Le terrain : au lieu d'un bonus optimiste ajoute a une estimation ponctuelle (UCB), Thompson maintient pour chaque bras une DISTRIBUTION Beta sur sa probabilite, tire un echantillon de chaque distribution, et joue le bras a l'echantillon maximal. L'elegance : l'incertitude est DANS l'echantillon — un bras peu observe a une Beta large, ses echantillons varient, il se fait choisir naturellement ; un bras dont l'estimation a converge a une Beta etroite autour de sa vraie valeur. La question de validation : un regret final du meme ordre qu'UCB, sans le parametre c a regler.",,,,,,,,e09cedaef749f71f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,e5230bc9,markdown,fr,a07e674330743289,"## 5. Comparaison et analyse
+
+Nous allons maintenant comparer toutes les stratégies sur le même problème de bandit, avec des statistiques sur plusieurs graines aléatoires pour obtenir des résultats fiables.",,,,,,,,a07e674330743289,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,104092d3,code,fr,c3dbefa87e491f67,"// Comparaison multi-graines des strategies sur les memes terrains.
+var strategies = new Dictionary<string, Func<BernoulliBandit, int, int, (int[] actions, int[] rewards)>>
+{
+    [""Random""] = (b, n, s) => random_agent(b, n, s),
+    [""Greedy""] = (b, n, s) => greedy_agent(b, n, s),
+    [""e-greedy (0.1)""] = (b, n, s) => epsilon_greedy_agent(b, n, s, epsilon: 0.1),
+    [""e-greedy (0.01)""] = (b, n, s) => epsilon_greedy_agent(b, n, s, epsilon: 0.01),
+    [""UCB (c=2)""] = (b, n, s) => ucb_agent(b, n, s, c: 2.0)
+};
+var all_results = strategies.Keys.ToDictionary(name => name, name => new List<AgentRun>());
+var best_arms = new Dictionary<int, int>();
+foreach (int seed in SEEDS)
+{
+    foreach (var strategy in strategies)
+    {
+        var fresh = new BernoulliBandit(N_ARMS, seed: seed);
+        var result = run_agent(fresh, strategy.Value, N_STEPS, seed: seed + 1000);
+        all_results[strategy.Key].Add(result);
+        best_arms[seed] = fresh.best_arm;
+    }
+}
+var mean_rewards = new Dictionary<string, double[]>();
+var mean_regret = new Dictionary<string, double[]>();
+foreach (string name in strategies.Keys)
+{
+    mean_rewards[name] = Enumerable.Range(0, N_STEPS).Select(t => all_results[name].Average(r => r.cumulative_rewards[t])).ToArray();
+    mean_regret[name] = Enumerable.Range(0, N_STEPS).Select(t => all_results[name].Average(r => r.regret[t])).ToArray();
+}
+Console.WriteLine($""Evaluation sur {N_SEEDS} graines terminee : {strategies.Count} strategies, {N_STEPS} pas."");",,,,,,,,c3dbefa87e491f67,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,d524747b,markdown,fr,9ac1f679bf69d6cd,"### Lecture des résultats : que regarder ?
+
+L'évaluation ci-dessus a lancé chaque stratégie sur **50 graines aléatoires** indépendantes (pour lisser la variance inhérente à un tirage Bernoulli). Les variables `mean_rewards` et `mean_regret` contiennent désormais les trajectoires moyennes. Les trois sorties suivantes se lisent ensemble :
+
+- **Figure 1 (gauche)** trace la récompense cumulée moyenne : une bonne stratégie se rapproche de la droite ""Optimal"". **Figure 1 (droite)** trace le regret cumulé : il compare la récompense réalisée à l'espérance cumulée du meilleur bras. Il reste donc affecté par le hasard des récompenses ; la moyenne sur 50 graines en atténue les fluctuations sans les supprimer. Une pente **linéaire** signale une stratégie qui continue de se tromper à taux constant (Random, ou un ε fixe avec une pente plus faible) ; une pente **sous-linéaire** qui s'aplatit signale une stratégie qui converge.
+- **Figure 2** mesure un signal plus fin : la fréquence à laquelle chaque agent tire le *meilleur* bras. C'est le diagnostic de convergence — une stratégie peut afficher un regret correct tout en sélectionnant le meilleur bras trop tard.
+- Le **tableau récapitulatif** quantifie le regret final et le rattache à son **type asymptotique** (linéaire ou $O(\log T)$). Une stratégie qui continue d'explorer une fraction fixe du temps garde un regret linéaire, avec une pente plus faible que l'agent aléatoire.
+
+> **Astuce de lecture** : comparez d'abord les *pentes* du regret (Figure 1 droite) avant les valeurs finales du tableau — le type de croissance en dit plus sur la stratégie qu'un seul nombre isolé.",,,,,,,,9ac1f679bf69d6cd,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,11be6ebd,code,fr,d94a55ab20fef280,"// Figure 1 : recompense cumulee moyenne et regret cumule moyen (moyenne sur N_SEEDS graines)
+var colors = new Dictionary<string, string>
+{
+    [""Random""] = ""#888888"", [""Greedy""] = ""#e74c3c"", [""e-greedy (0.1)""] = ""#3498db"",
+    [""e-greedy (0.01)""] = ""#2ecc71"", [""UCB (c=2)""] = ""#9b59b6""
+};
+var xs = Enumerable.Range(1, N_STEPS + 1).Select(t => (double)t).ToArray();
+var optimal = xs.Select(t => t * 0.8).ToArray();   // approximation : meilleur bras moyen
+double reward_max = Math.Max(optimal[^1], mean_rewards.Values.Select(v => v[^1]).Max()) * 1.06;
+double regret_max = mean_regret.Values.Select(v => v[^1]).Max() * 1.08;
+var p1 = new SvgPanel(0, 24, 560, 376, 0, N_STEPS, 0, reward_max);
+var p2 = new SvgPanel(560, 24, 560, 376, 0, N_STEPS, 0, regret_max);
+var svg = new StringBuilder(""<svg xmlns='http://www.w3.org/2000/svg' width='1120' height='400' viewBox='0 0 1120 400'>"");
+svg.Append(SvgChart.Rect(0, 0, 1120, 400, ""#ffffff""));
+svg.Append(SvgChart.Text(560, 17, $""Comparaison des strategies ({N_ARMS} bras, {N_STEPS} pas, moyenne sur {N_SEEDS} graines)"", ""middle"", 14));
+svg.Append(p1.Frame(""Recompense cumulee moyenne"", ""Pas de temps"", ""Recompense cumulee (moyenne)""));
+svg.Append(p2.Frame(""Regret cumule moyen"", ""Pas de temps"", ""Regret cumule (moyenne)""));
+foreach (string name in strategies.Keys)
+{
+    svg.Append(p1.Series(xs.Zip(mean_rewards[name], (x, y) => (x, y)).ToArray(), colors[name]));
+    svg.Append(p2.Series(xs.Zip(mean_regret[name], (x, y) => (x, y)).ToArray(), colors[name]));
+}
+svg.Append(p1.Series(xs.Zip(optimal, (x, y) => (x, y)).ToArray(), ""#333333"", 1.2, dashed: true));
+var legend1 = new List<(string label, string color, bool dashed)> { (""Optimal (approx)"", ""#333333"", true) };
+foreach (string name in strategies.Keys) legend1.Add((name, colors[name], false));
+svg.Append(p1.Legend(legend1.ToArray()));
+svg.Append(""</svg>"");
+display(new PlotSvg(svg.ToString()));
+Console.WriteLine(""Figure 1 : "" + string.Join("" | "", strategies.Keys.Select(n => $""{n} regret final moyen {mean_regret[n][^1]:0.0}"")));",,,,,,,,d94a55ab20fef280,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,e36d31e1,code,fr,e868dad44f5a3df7,"// Figure 2 : frequence de selection du meilleur bras au cours du temps (moyenne mobile de 50)
+// Les trajets de la cellule multi-graines sont reutilises : memes graines, memes agents, memes bandits.
+int window = 50;
+double[] BestArmMeanFreq(string name)
+{
+    var runs = all_results[name];
+    var freq = new double[N_STEPS];
+    for (int t = 0; t < N_STEPS; t++)
+    {
+        double sum = 0;
+        for (int i = 0; i < runs.Count; i++)
+        {
+            sum += runs[i].actions[t] == best_arms[SEEDS[i]] ? 1.0 : 0.0;
+        }
+        freq[t] = sum / runs.Count;
+    }
+    return freq;
+}
+var xs2 = Enumerable.Range(0, N_STEPS - window + 1).Select(i => (double)i + (window - 1) / 2.0).ToArray();
+var svg2 = new StringBuilder(""<svg xmlns='http://www.w3.org/2000/svg' width='820' height='440' viewBox='0 0 820 440'>"");
+svg2.Append(SvgChart.Rect(0, 0, 820, 440, ""#ffffff""));
+svg2.Append(SvgChart.Text(410, 17, ""Convergence vers le meilleur bras"", ""middle"", 14));
+var p3 = new SvgPanel(0, 24, 820, 416, 0, N_STEPS, -0.05, 1.05);
+svg2.Append(p3.Frame("""", ""Pas de temps"", $""Frequence de selection du meilleur bras (moyenne mobile {window})"", yTicks: new[] { 0.0, 0.2, 0.4, 0.6, 0.8, 1.0 }));
+svg2.Append(SvgChart.Line(p3.Px(0), p3.Py(1.0 / N_ARMS), p3.Px(N_STEPS), p3.Py(1.0 / N_ARMS), ""#888888"", 1.0, dashed: true));
+foreach (string name in strategies.Keys)
+{
+    var smooth = BanditTools.MovingAverage(BestArmMeanFreq(name), window);
+    svg2.Append(p3.Series(xs2.Zip(smooth, (x, y) => (x, y)).ToArray(), colors[name]));
+}
+var legend3 = strategies.Keys.Select(n => (n, colors[n], false)).ToList();
+legend3.Add(($""Random baseline (1/{N_ARMS})"", ""#888888"", true));
+svg2.Append(p3.Legend(legend3.ToArray()));
+svg2.Append(""</svg>"");
+display(new PlotSvg(svg2.ToString()));
+Console.WriteLine(""Figure 2 : frequence finale du meilleur bras (fenetre 50) -- "" + string.Join("", "", strategies.Keys.Select(n => $""{n} {BanditTools.MovingAverage(BestArmMeanFreq(n), window)[^1]:0.000}"")));",,,,,,,,e868dad44f5a3df7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,d338e5ec,code,fr,35afc0a68e5dc64f,"// Tableau recapitulatif
+var regret_types = new Dictionary<string, string>
+{
+    [""Random""] = ""Lineaire (constant)"",
+    [""Greedy""] = ""Lineaire en moyenne"",   // risque de blocage non nul
+    [""e-greedy (0.1)""] = ""Lineaire (pente eps)"",  // exploration a taux fixe
+    [""e-greedy (0.01)""] = ""Lineaire (pente eps)"",
+    [""UCB (c=2)""] = ""O(log T) asymptotique""
+};
+Console.WriteLine(""+-----------------+-------------+-------------+-----------------------+"");
+Console.WriteLine(""| Strategie       | Regret final | % optimal   | Type de regret        |"");
+Console.WriteLine(""+-----------------+-------------+-------------+-----------------------+"");
+foreach (string name in strategies.Keys)
+{
+    double final_regret = mean_regret[name][^1];
+    double final_reward = mean_rewards[name][^1];
+    double optimal_reward = mean_rewards[""Random""][^1] + mean_regret[""Random""][^1];
+    double pct_optimal = optimal_reward > 0 ? final_reward / optimal_reward * 100 : 0;
+    Console.WriteLine($""| {name,-15} | {final_regret,9:0.0}   | {pct_optimal,7:0.0}%   | {regret_types[name],-21} |"");
+}
+Console.WriteLine(""+-----------------+-------------+-------------+-----------------------+"");",,,,,,,,35afc0a68e5dc64f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,c086b589,markdown,fr,0a0ca53dcdf66c39,"**Lecture chiffrée — tableau récapitulatif.** À 2 000 pas, les regrets moyens mesurés sur 50 graines sont : Random 662,6 ; Greedy 74,7 ; epsilon-greedy à 0,1 : 121,3 ; à 0,01 : 258,7 ; UCB : 278,8. Le pourcentage de récompense rapportée à l'oracle classe les stratégies dans l'ordre inverse du regret, car le dénominateur est commun (95,4 % pour le glouton, 59,5 % pour Random). La fréquence finale du meilleur bras (fenêtre de 50) ne suit pas le même ordre : epsilon-greedy à 0,1 y tire le meilleur bras dans 76,1 % des pas, le glouton dans 62,0 % seulement, et UCB dans 50,9 %. Le glouton a donc le regret le plus bas sans être le plus souvent sur le meilleur bras : ce que mesure le regret, c'est la perte de récompense, pas la fréquence du meilleur bras -- deux indicateurs que la table de lecture ci-dessus demandait justement de comparer. Ces chiffres sont propres au générateur C# et ne constituent pas une comparaison numérique avec NumPy.
+
+**Attention aux types de regret affichés dans le tableau.** Une exploration à epsilon fixe entraîne un regret linéaire ; un agent glouton peut se verrouiller sur un bras sous-optimal, ce qui rend aussi son regret moyen linéaire. Les étiquettes du tableau sont des résultats théoriques sur la croissance du regret : un seul horizon ne les démontre pas. Le balayage suivant examine l'effet de l'horizon et de l'initialisation.
+",,,,,,,,0a0ca53dcdf66c39,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,2795e3fc,markdown,fr,fe1426d1244fd9cd,"### Un classement qui depend du protocole : Greedy bat UCB ?
+
+Le benchmark ci-dessus laisse un resultat genant : **Greedy gagne** (regret final le plus bas), tandis qu'UCB -- repute pour son regret logarithmique -- finit en mauvaise position. Deux reflexes se presentent, et un seul est honnete.
+
+Le premier est d'expliquer le resultat en prose et de passer a la suite. C'est le reflexe a eviter : une explication ecrite apres coup n'est pas une mesure, et elle laisse le carnet enseigner un classement qu'il n'a pas vraiment etabli.
+
+Le second est de chercher **quel facteur du protocole** fabrique ce classement, et de le faire varier. Deux candidats se presentent immediatement, et la cellule suivante les teste tous les deux : l'**horizon** $T$ (pour des recompenses dans [0, 1], la borne logarithmique d'Auer et al. (2002) sur UCB1 vaut a tout horizon, mais elle ne dit pas qui gagne a horizon court) et le **budget d'initialisation** du Greedy (`n_warmup=10` par bras, soit 100 tirages d'initialisation systematique (10 bras x 10) que les autres agents n'ont pas -- une exploration **non appariee** : ces tirages ne sortent pas du budget, le total reste $T$ pour toutes les strategies, mais ils sont distribues autrement).
+
+Si le classement se retourne quand on egalise ce budget, le carnet a sa reponse et il n'y a rien d'autre a chercher. S'il ne se retourne pas, c'est que le terrain lui-meme rend l'exploration gratuite -- et dans ce cas aucun reglage de protocole ne fera apparaitre ce que les methodes d'exploration savent faire. C'est ce troisieme facteur, absent de tout ce qui precede, qu'une section ulterieure met a l'epreuve.",,,,,,,,fe1426d1244fd9cd,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,32821a5f,code,fr,68e2b3fe7dcb45e6,"// Balayage regret-vs-T : pourquoi UCB est ""optimal"" alors que Greedy gagne a T=2000 ?
+// La perf de Greedy depend de son warmup (n_warmup tirages par bras, preleves sur le budget T).
+// On compare Greedy avec deux warmups, e-greedy et UCB canonique (c = sqrt(2)) sur plusieurs horizons.
+int[] HORIZONS = { 1000, 3000, 10000, 30000 };
+const int N_SEEDS_SWEEP = 20;
+var sweep_strategies = new Dictionary<string, Func<BernoulliBandit, int, int, (int[] actions, int[] rewards)>>
+{
+    [""Greedy (warmup=10)""] = (b, n, s) => greedy_agent(b, n, s, n_warmup: 10),
+    [""Greedy (warmup=1)""] = (b, n, s) => greedy_agent(b, n, s, n_warmup: 1),
+    [""e-greedy (0.1)""] = (b, n, s) => epsilon_greedy_agent(b, n, s, epsilon: 0.1),
+    [""UCB (c=sqrt(2))""] = (b, n, s) => ucb_agent(b, n, s, c: Math.Sqrt(2))
+};
+var sweep_final_regret = sweep_strategies.Keys.ToDictionary(name => name, name => new List<double>());
+foreach (int horizon in HORIZONS)
+{
+    foreach (var strategy in sweep_strategies)
+    {
+        var finals = new List<double>();
+        for (int seed = 0; seed < N_SEEDS_SWEEP; seed++)
+        {
+            var fresh = new BernoulliBandit(N_ARMS, seed: seed);
+            finals.Add(run_agent(fresh, strategy.Value, horizon, seed + 1000).regret[^1]);
+        }
+        sweep_final_regret[strategy.Key].Add(finals.Average());
+    }
+}
+
+// Figure : regret final vs horizon (abscisse log)
+var sweepColors = new[] { ""#e74c3c"", ""#c0392b"", ""#3498db"", ""#9b59b6"" };
+double sweepMax = sweep_final_regret.Values.SelectMany(v => v).Max() * 1.1;
+var sweepPanel = new SvgPanel(0, 25, 850, 415, HORIZONS[0], HORIZONS[^1], 0, sweepMax, logX: true);
+var sweepSvg = new StringBuilder(""<svg xmlns='http://www.w3.org/2000/svg' width='850' height='440' viewBox='0 0 850 440'>"");
+sweepSvg.Append(SvgChart.Rect(0, 0, 850, 440, ""#ffffff""));
+sweepSvg.Append(sweepPanel.Frame(""Robustesse de Greedy vs UCB selon l'horizon (10 bras, moyenne sur 20 graines)"", ""Horizon T (pas de temps, echelle log)"", ""Regret final moyen"", xTicks: HORIZONS.Select(h => (double)h).ToArray()));
+var sweepLegend = new List<(string label, string color, bool dashed)>();
+int si = 0;
+foreach (string name in sweep_strategies.Keys)
+{
+    var pts = HORIZONS.Select((h, i) => (x: (double)h, y: sweep_final_regret[name][i])).ToArray();
+    sweepSvg.Append(sweepPanel.Series(pts, sweepColors[si], 2.2, maxPoints: 4));
+    sweepSvg.Append(SvgChart.Markers(pts.Select(p => (x: sweepPanel.Px(p.x), y: sweepPanel.Py(p.y))).ToArray(), sweepColors[si], 5.0));
+    sweepLegend.Add((name, sweepColors[si], false));
+    si++;
+}
+sweepSvg.Append(sweepPanel.Legend(sweepLegend.ToArray()));
+sweepSvg.Append(""</svg>"");
+display(new PlotSvg(sweepSvg.ToString()));
+
+// Tableau : regret final moyen a chaque horizon
+Console.WriteLine(""Regret final moyen selon l'horizon T :"");
+Console.WriteLine(""+---------------------+"" + string.Concat(HORIZONS.Select(_ => new string('-', 13) + ""+"")));
+Console.WriteLine($""| {""Strategie"",-19} |"" + string.Concat(HORIZONS.Select(h => $"" T={h,-10}|"")));
+Console.WriteLine(""+---------------------+"" + string.Concat(HORIZONS.Select(_ => new string('-', 13) + ""+"")));
+foreach (string name in sweep_strategies.Keys)
+{
+    var row = string.Concat(sweep_final_regret[name].Select(v => $"" {v,11:0.0} |""));
+    Console.WriteLine($""| {name,-19} |{row}"");
+}
+Console.WriteLine(""+---------------------+"" + string.Concat(HORIZONS.Select(_ => new string('-', 13) + ""+"")));
+
+// Lecture chiffree, calculee sur le tableau ci-dessus
+Console.WriteLine();
+Console.WriteLine(""Classement par horizon (regret final moyen croissant) :"");
+for (int i = 0; i < HORIZONS.Length; i++)
+{
+    Console.WriteLine($""  T={HORIZONS[i],-6} "" + string.Join("" < "", sweep_strategies.Keys.OrderBy(n => sweep_final_regret[n][i]).Select(n => $""{n} {sweep_final_regret[n][i]:0.0}"")));
+}
+Console.WriteLine();
+foreach (string name in sweep_strategies.Keys)
+{
+    double growth = sweep_final_regret[name][^1] / sweep_final_regret[name][0];
+    Console.WriteLine($""  {name,-19} regret x{growth:0.0} entre T={HORIZONS[0]} et T={HORIZONS[^1]}"");
+}",,,,,,,,68e2b3fe7dcb45e6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,60044a6e,markdown,fr,1833a79198a2bf00,"### Interprétation : robustesse de Greedy et UCB
+
+Sur ces 20 graines, Greedy avec dix tirages d'initialisation par bras présente le plus faible regret moyen à 3 000, 10 000 et 30 000 pas ; à 1 000 pas, le warmup de un tirage est légèrement devant (45,7 contre 49,2). À 30 000 pas, les regrets moyens sont **374,2** pour le warmup de dix, **1 094,4** pour celui de un, **1 079,1** pour epsilon-greedy à 0,1 et **547,0** pour UCB. Le warmup représente 100 tirages pour dix bras et reste inclus dans le budget total.
+
+UCB ne reprend pas la tête du glouton bien initialisé dans cette fenêtre, mais son regret croît le plus lentement : multiplié par 4,0 entre 1 000 et 30 000 pas, contre 7,6 pour le glouton à warmup 10. À 30 000 pas, réduire le warmup du glouton est associé à environ 720 unités de regret supplémentaires. Cette expérience illustre la sensibilité à l'initialisation sans prouver une loi asymptotique. Un epsilon fixe peut produire un regret linéaire. Thompson Sampling reste à implémenter dans l'exercice 3 et ne figure pas dans ce balayage.",,,,,,,,1833a79198a2bf00,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,af6fff4c,markdown,fr,7822213ad8c5f657,"## 6. Visualisation detaillee : évolution des estimations
+
+Pour comprendre comment chaque stratégie apprend, visualisons l'évolution des estimations de valeur pour chaque bras au cours du temps.",,,,,,,,7822213ad8c5f657,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,7db870cb,code,fr,cfd854065bdfe73b,"// Visualiser les estimations de l'agent epsilon-greedy au cours du temps
+//
+// Execute un agent epsilon-greedy et retourne l'evolution des estimations :
+// un tableau [n_steps, n_arms] des valeurs estimees (etat APRES chaque pas),
+// plus le nombre de tirages de chaque bras (lecture chiffree de la figure).
+(double[,] history, int[] pulls) track_value_estimates(BernoulliBandit bandit, int n_steps, int seed = 42, double epsilon = 0.1)
+{
+    var rng = new Xorshift64Star(seed);
+    int k = bandit.n_arms;
+    var counts = new double[k];
+    var values = new double[k];
+    var history = new double[n_steps, k];
+    for (int step = 0; step < n_steps; step++)
+    {
+        int arm = rng.NextDouble() < epsilon ? rng.NextInt(k) : BanditTools.ArgMax(values);
+        int reward = bandit.Pull(arm);
+        counts[arm] += 1;
+        values[arm] += (reward - values[arm]) / counts[arm];
+        for (int a = 0; a < k; a++) history[step, a] = values[a];
+    }
+    return (history, counts.Select(c => (int)c).ToArray());
+}
+
+var bandit_vis = new BernoulliBandit(5, probs: new[] { 0.3, 0.5, 0.2, 0.8, 0.6 }, seed: 42);
+var (history, pulls_vis) = track_value_estimates(bandit_vis, 500, seed: 42);
+
+// Figure : estimations (traits pleins) et vraies probabilites (pointilles), une couleur par bras
+string[] arm_colors = { ""#e74c3c"", ""#3498db"", ""#2ecc71"", ""#e67e22"", ""#9b59b6"" };
+int n_vis = history.GetLength(0);
+var visPanel = new SvgPanel(0, 25, 1000, 500, 0, n_vis, 0, 1.05);
+var visSvg = new StringBuilder(""<svg xmlns='http://www.w3.org/2000/svg' width='1000' height='525' viewBox='0 0 1000 525'>"");
+visSvg.Append(SvgChart.Rect(0, 0, 1000, 525, ""#ffffff""));
+visSvg.Append(visPanel.Frame(""Evolution des estimations de valeur (epsilon-greedy, e=0.1)"", ""Pas de temps"", ""Valeur estimee""));
+for (int arm = 0; arm < bandit_vis.n_arms; arm++)
+    visSvg.Append(SvgChart.Line(visPanel.X0, visPanel.Py(bandit_vis.probs[arm]), visPanel.X0 + visPanel.W, visPanel.Py(bandit_vis.probs[arm]), arm_colors[arm], 1.0, dashed: true));
+var visLegend = new List<(string label, string color, bool dashed)>();
+for (int arm = 0; arm < bandit_vis.n_arms; arm++)
+{
+    var pts = new List<(double x, double y)>(n_vis);
+    for (int step = 0; step < n_vis; step++) pts.Add((step + 1.0, history[step, arm]));
+    visSvg.Append(visPanel.Series(pts, arm_colors[arm], 1.5));
+    visLegend.Add(($""Bras {arm} (estimation)"", arm_colors[arm], false));
+}
+visSvg.Append(visPanel.Legend(visLegend.ToArray()));
+visSvg.Append(""</svg>"");
+display(new PlotSvg(visSvg.ToString()));
+Console.WriteLine(""Estimations finales (500 pas, e=0.1) : "" + string.Join("" | "", Enumerable.Range(0, bandit_vis.n_arms)
+    .Select(a => $""bras {a} {history[n_vis - 1, a]:0.00} (vraie {bandit_vis.probs[a]:0.0}, {pulls_vis[a]} tirages)"")));",,,,,,,,cfd854065bdfe73b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,ce44decf,markdown,fr,18600fff6c29c35a,"Les lignes en pointillés représentent les probabilités réelles de chaque bras. Après 500 pas, le bras 3 a été tiré 455 fois et son estimation vaut 0,77 pour une probabilité de 0,8. Les bras moins explorés restent incertains : le bras 2 n'a été tiré que six fois et son estimation vaut 0,00 pour une probabilité de 0,2. Ces observations illustrent une trajectoire particulière ; elles ne démontrent pas la convergence de toutes les estimations.",,,,,,,,18600fff6c29c35a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,e8e1182c,code,fr,f4f9b1c55f7d0c3b,"// Visualisation : heatmap de selection des bras
+// (frequence de selection de chaque bras, par bloc de 50 pas, pour trois strategies)
+var vis_probs = new[] { 0.3, 0.5, 0.2, 0.8, 0.6 };
+var strategy_actions = new List<(string name, int[] actions)>
+{
+    (""Greedy"", run_agent(new BernoulliBandit(5, probs: vis_probs, seed: 42), (b, n, s) => greedy_agent(b, n, s), 500, seed: 42).actions),
+    (""e-greedy (0.1)"", run_agent(new BernoulliBandit(5, probs: vis_probs, seed: 42), (b, n, s) => epsilon_greedy_agent(b, n, s, epsilon: 0.1), 500, seed: 42).actions),
+    (""UCB"", run_agent(new BernoulliBandit(5, probs: vis_probs, seed: 42), (b, n, s) => ucb_agent(b, n, s), 500, seed: 42).actions)
+};
+
+const int BLOCK_SIZE = 50;
+int n_blocks = 500 / BLOCK_SIZE;
+
+// Colormap YlOrRd (ColorBrewer, 9 bornes) interpolee lineairement entre 0 et 1
+(double r, double g, double b)[] ylorrd = { (255, 255, 204), (255, 237, 160), (254, 217, 118), (254, 178, 76), (253, 141, 60), (252, 78, 42), (227, 26, 28), (189, 0, 38), (128, 0, 38) };
+string RgbHex(double r, double g, double b) =>
+    ""#"" + ((int)Math.Round(r)).ToString(""x2"", CultureInfo.InvariantCulture)
+        + ((int)Math.Round(g)).ToString(""x2"", CultureInfo.InvariantCulture)
+        + ((int)Math.Round(b)).ToString(""x2"", CultureInfo.InvariantCulture);
+string YlOrRd(double v)
+{
+    v = Math.Min(1.0, Math.Max(0.0, v));
+    double pos = v * (ylorrd.Length - 1);
+    int i = Math.Min(ylorrd.Length - 2, (int)Math.Floor(pos));
+    double f = pos - i;
+    var (r0, g0, b0) = ylorrd[i];
+    var (r1, g1, b1) = ylorrd[i + 1];
+    return RgbHex(r0 + (r1 - r0) * f, g0 + (g1 - g0) * f, b0 + (b1 - b0) * f);
+}
+
+const int HEAT_CELL_W = 34, HEAT_CELL_H = 40, HEAT_LEFT = 70, HEAT_TOP = 48, HEAT_GAP = 118;
+var heatSvg = new StringBuilder(""<svg xmlns='http://www.w3.org/2000/svg' width='1470' height='370' viewBox='0 0 1470 370'>"");
+heatSvg.Append(SvgChart.Rect(0, 0, 1470, 370, ""#ffffff""));
+heatSvg.Append(SvgChart.Text(735, 20, ""Frequence de selection des bras au cours du temps"", ""middle"", 13));
+// Gradient de la barre de couleur : haut = 1, bas = 0
+heatSvg.Append(""<defs><linearGradient id='ylorrd' x1='0' y1='1' x2='0' y2='0'>"");
+for (int i = 0; i < ylorrd.Length; i++)
+    heatSvg.Append($""<stop offset='{(double)i / (ylorrd.Length - 1):0.###}' stop-color='{RgbHex(ylorrd[i].r, ylorrd[i].g, ylorrd[i].b)}'/>"");
+heatSvg.Append(""</linearGradient></defs>"");
+
+int heat_panel = 0;
+foreach (var (name, actions) in strategy_actions)
+{
+    double px0 = HEAT_LEFT + heat_panel * (n_blocks * HEAT_CELL_W + HEAT_GAP), py0 = HEAT_TOP;
+    var heatmap = new double[5, n_blocks];
+    for (int blk = 0; blk < n_blocks; blk++)
+        for (int arm = 0; arm < 5; arm++)
+        {
+            int count = 0;
+            for (int i = blk * BLOCK_SIZE; i < (blk + 1) * BLOCK_SIZE; i++) if (actions[i] == arm) count++;
+            heatmap[arm, blk] = count / (double)BLOCK_SIZE;
+        }
+    for (int arm = 0; arm < 5; arm++)
+        for (int blk = 0; blk < n_blocks; blk++)
+            heatSvg.Append(SvgChart.Rect(px0 + blk * HEAT_CELL_W, py0 + arm * HEAT_CELL_H, HEAT_CELL_W, HEAT_CELL_H, YlOrRd(heatmap[arm, blk])));
+    for (int arm = 0; arm < 5; arm++)
+        heatSvg.Append(SvgChart.Text(px0 - 8, py0 + arm * HEAT_CELL_H + HEAT_CELL_H / 2 + 4, arm.ToString(CultureInfo.InvariantCulture), ""end"", 10));
+    for (int blk = 0; blk < n_blocks; blk++)
+        heatSvg.Append($""<text transform='translate({SvgChart.F(px0 + blk * HEAT_CELL_W + HEAT_CELL_W / 2)} {SvgChart.F(py0 + 5 * HEAT_CELL_H + 14)}) rotate(-45)' text-anchor='end' font-family='sans-serif' font-size='8'>{blk * BLOCK_SIZE}-{(blk + 1) * BLOCK_SIZE}</text>"");
+    heatSvg.Append(SvgChart.Text(px0 + n_blocks * HEAT_CELL_W / 2, py0 - 8, name, ""middle"", 12));
+    heatSvg.Append(SvgChart.Text(px0 + n_blocks * HEAT_CELL_W / 2, py0 + 5 * HEAT_CELL_H + 64, $""Bloc de {BLOCK_SIZE} pas"", ""middle"", 10));
+    heatSvg.Append($""<text transform='translate({SvgChart.F(px0 - 52)} {SvgChart.F(py0 + 5 * HEAT_CELL_H / 2)}) rotate(-90)' text-anchor='middle' font-family='sans-serif' font-size='10'>Bras</text>"");
+    heat_panel++;
+}
+
+// Barre de couleur partagee
+double cbX = HEAT_LEFT + 3 * n_blocks * HEAT_CELL_W + 2 * HEAT_GAP + 50, cbY = HEAT_TOP, cbW = 22, cbH = 5 * HEAT_CELL_H;
+heatSvg.Append($""<rect x='{SvgChart.F(cbX)}' y='{SvgChart.F(cbY)}' width='{SvgChart.F(cbW)}' height='{SvgChart.F(cbH)}' fill='url(#ylorrd)' stroke='#333333'/>"");
+for (int i = 0; i <= 5; i++)
+{
+    double v = i / 5.0;
+    double y = cbY + cbH - v * cbH;
+    heatSvg.Append(SvgChart.Line(cbX + cbW, y, cbX + cbW + 4, y, ""#333333""));
+    heatSvg.Append(SvgChart.Text(cbX + cbW + 8, y + 4, v.ToString(""0.0"", CultureInfo.InvariantCulture), ""start"", 10));
+}
+heatSvg.Append($""<text transform='translate({SvgChart.F(cbX + cbW + 66)} {SvgChart.F(cbY + cbH / 2)}) rotate(-90)' text-anchor='middle' font-family='sans-serif' font-size='11'>Frequence de selection</text>"");
+heatSvg.Append(""</svg>"");
+display(new PlotSvg(heatSvg.ToString()));",,,,,,,,f4f9b1c55f7d0c3b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,ba4e24e7,markdown,fr,e3d6d7fbf9835ded,"**Lecture de la figure — la heatmap, trois panneaux et une echelle.** La figure montre trois heatmaps (Greedy, e-greedy (0.1), UCB) plus la barre de couleur partagée. Chaque panneau : une ligne par bras et une colonne par bloc de 50 pas (horizon 500 au total — 5 bras, 10 blocs, visibles dans la cellule), l'intensite codant la frequence de selection. Trois horizons cohabitent dans le notebook — 1000 pas pour les demonstrations chiffrees, 2000 pour le tableau multi-seeds, 500 ici : la heatmap sacrifie la longueur pour la lisibilite temporelle.
+
+*Lue dans les cellules du SVG, à la couleur près (fréquences multiples de 1/50).* Dans le premier bloc de Greedy, chaque bras est tiré dans 20 % des pas : ses dix tirages d'initialisation par bras. Ensuite, sur la ligne du meilleur bras (bras 3, probabilité 0.8) : Greedy atteint 0,96 au deuxième bloc puis 1,00 du troisième au dernier, et ne quitte plus cette ligne ; epsilon-greedy reste entre 0,70 et 1,00 sur le bras 3, avec des traces d'exploration sur les autres bras (0,28 sur le bras 0 au premier bloc, au plus 0,08 ensuite) ; UCB ne dépasse pas 0,56 sur le bras 3 et répartit encore 0,02 à 0,46 sur les autres. Le panneau UCB est le seul à rester diffus à l'horizon 500 : l'optimisme continue de partager les tirages, ce que la colonne « % optimal » du tableau résumait par un seul nombre.
+",,,,,,,,e3d6d7fbf9835ded,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,split-537e2d757490,markdown,fr,59f1d44d94a823bf,"## 7. Le terrain et le collectif : ce que l'accrétion établit
+
+Deux sections du carnet d'origine se sont détachées dans [RL-04b](RL-04b-Bandits-Terrain-Collectif-CSharp.ipynb) : le troisième facteur de tout protocole de bandit -- la **nature du terrain** -- et le collectif d'imitateurs, dont l'accrétion mesure s'il rattrape un agent unique. Ce qui suit en résume les résultats acquis, sans les rejouer ; le détail des protocoles, des tableaux et des exercices est dans l'accrétion.
+
+**Le terrain décide du classement, avec l'initialisation.** Sur le terrain stationnaire (5 bras, 20 000 tirages, 20 graines), le glouton à dix tirages d'initialisation par bras finit à **15,6** de regret, UCB à **349,6** et le glouton à un tirage par bras, initialisé comme UCB, à **994,2** : la première place du glouton tient à son warm-up. Dès que le meilleur bras se déplace (permutation tous les 500 tirages), ces trois agents passent à **5 599,4**, **1 188,5** et **6 070,2**. Sur les trois terrains supplémentaires -- paliers irréguliers, dérive continue, adversaire réactif borné -- UCB est premier partout (**1 561,7** ; **377,6** ; **3 241,1**) et le glouton à un tirage dernier partout (**6 083,0** ; **2 035,5** ; **10 839,2**). Un protocole qui s'arrête au terrain fixe ne mesure pas les algorithmes : il mesure une propriété du substrat et du réglage.
+
+**Trois protocoles, trois jeux de valeurs.** Les chiffres de cette synthèse ne sont pas ceux des sections 2 à 6, et l'écart n'est pas une contradiction : ce sont trois protocoles distincts. Les cellules de démonstration de ce capstone mesurent le terrain stationnaire en 1 000 pas sur une seule graine (graine 42) -- d'où **27,0** pour le glouton et **130,0** pour UCB ; le tableau récapitulatif mesure en 2 000 pas sur 50 graines -- d'où **74,7** et **278,8** ; l'accrétion mesure en 20 000 pas sur 20 graines -- d'où **15,6** et **349,6**. Le sens de variation n'est pas le même pour tous les agents : UCB monte (130,0 → 278,8 → 349,6), où un regret plus élevé sur un protocole plus long n'est pas une régression -- c'est le même agent sur un terrain plus exigeant ; le glouton, lui, redescend (27,0 → 74,7 → 15,6), son initialisation pesant proportionnellement moins sur 20 000 pas que sur 1 000. Ces trois lignes ne diffèrent d'ailleurs pas que par l'horizon : elles ne comptent pas le même nombre de bras (5, 10, 5). Ce qui reste comparable d'une ligne à l'autre, c'est le classement des agents à l'intérieur d'un même jeu, pas la valeur absolue d'un regret.
+
+**Le collectif n'est pas encore un agent.** À budget égalisé (5 bras, 20 000 tirages, 20 graines), l'essaim de votants pondérés et l'agent Maynard-Cross Learning par lots ne devancent ni le glouton ni UCB sur les trois terrains neufs -- les signes sont tous négatifs, et le collectif termine dernier ou avant-dernier dans chaque configuration. Sur la dérive continue, l'essaim et MCL rendent le même pseudo-regret à quatre décimales près (**0,0720**, dispersion **0,1068**) : cette proximité décrit deux trajectoires couplées par construction (même flux d'adoption, même règle de révision), elle n'établit pas une équivalence statistique. Le contrôle de cohérence tient : le pseudo-regret par tirage multiplié par le budget redonne les regrets réalisés de la section des terrains (glouton 0,2551 × 20 000 = 5 102 contre **5 106,1** ; UCB 0,0775 × 20 000 = 1 550 contre **1 561,7**) -- les deux mesures ne diffèrent qu'en espérance.
+
+**Ce que l'accrétion ne prouve pas.** Le classement qu'elle mesure vaut sur ces six terrains, à ces budgets et sur ces graines ; il ne démontre ni une loi asymptotique, ni que la dérive génétique d'un essaim à population finie cause à elle seule l'écart au Maynard-Cross Learning. Sur l'adversaire réactif, l'écart d'environ **−50σ** du collectif face à UCB vient d'abord de la petitesse des dispersions : une hypothèse, pas une explication établie.",,,,,,,,59f1d44d94a823bf,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb,7b3fc493,markdown,fr,3dac479afd060061,"## Conclusion
+
+| Concept | Ce que nous avons vu |
+|---------|---------------------|
+| **Bandit manchot** | problème fondamental : $K$ bras, $T$ pas de temps, maximiser les gains |
+| **exploration vs exploitation** | Le compromis central en RL : explorer pour apprendre, exploiter pour gagner |
+| **Regret cumule** | Metrique cle : $\sum_t \mu^*_t - \sum_t r_t$, sous-linéaire = bon algorithme. Sur un terrain stationnaire $\mu^*_t$ est constant et se resume en $T \cdot \mu^*$ |
+| **e-greedy** | Simple et efficace, mais $\varepsilon$ fixe gaspille de l'exploration |
+| **UCB** | exploration automatisee via intervalle de confiance ; la borne $O(\log T)$ d'UCB1 ne fixe que la croissance du regret, et ce carnet ne la démontre pas : à T = 2000, UCB est la méthode informée la plus coûteuse du tableau |
+| **Thompson Sampling** | approche bayesienne presentee à la section 4 ; son implementation est laissee à l'exercice 3 et n'est pas mesuree ici |
+
+**Ce que ce carnet ne montre pas encore** : le terrain y est stationnaire, et ses bras largement séparés -- un substrat qui ne peut pas mettre en valeur les méthodes qui explorent. Le troisième facteur (le terrain) et le collectif d'imitateurs sont mesurés dans [RL-04b](RL-04b-Bandits-Terrain-Collectif-CSharp.ipynb), qui reprend la suite exacte de ce carnet ; la section 7 en résume les résultats acquis.
+
+**Lien avec le notebook suivant** : Le bandit manchot est un MDP a un seul etat. Dans le [notebook RL-05 C#](RL-05-MDP-Programmation-Dynamique-Q-Learning-CSharp.ipynb), nous generaliserons au cas multi-etats avec les Processus de décision Markoviens (MDP), la programmation dynamique et le Q-Learning tabulaire. Les stratégies d'exploration vues ici (e-greedy, UCB) seront directement applicables.
+
+## À retenir
+
+Deux lectures, toutes adossées aux sorties du carnet.
+
+- **Le classement du protocole stationnaire n'est pas une hiérarchie de méthodes.** Le tableau récapitulatif (10 bras, T = 2000, 50 graines) place Greedy à 74.7 de regret final moyen (95.4% de l'optimal) et Random à 662.6 (59.5%) ; parmi les quatre méthodes informées, UCB (c=2) est la plus coûteuse (278.8, 83.0%). La borne $O(\log T)$ d'UCB1 ne fixe que la croissance du regret ; ce carnet ne la démontre pas.
+- **Le leadership de Greedy dépend de son initialisation.** Ses 100 tirages d'initialisation (10 bras x 10) sont prélevés sur le budget. Au sweep regret-vs-T (20 graines), à T = 30000 : Greedy (warmup=10) finit à 374.2 de regret, UCB (c=sqrt(2)) à 547.0, mais Greedy (warmup=1) à 1094.4. Un algorithme qui se dégrade lorsqu'on réduit son warmup n'a pas d'exploration intégrée : il a une initialisation comptée comme exploration. UCB ne reprend pas la tête dans ce sweep, mais son regret croît le plus lentement.
+
+Le substrat et le collectif -- les deux autres lectures du carnet d'origine -- sont mesurés dans [RL-04b](RL-04b-Bandits-Terrain-Collectif-CSharp.ipynb) ; la section 7 en donne la synthèse et les chiffres.
+
+## Vérifiez votre compréhension
+
+1. Le tableau récapitulatif classe cinq stratégies sur le même bandit. UCB (c=2) y affiche le regret final moyen le plus élevé des quatre méthodes informées, alors que la borne d'UCB1 est en $O(\log T)$ : quel élément du protocole — l'horizon, la constante c, le nombre de graines — explique l'écart entre ce que la borne annonce et ce que la mesure montre ?
+2. Le sweep regret-vs-T fait diverger deux variantes de Greedy selon leur warmup. Que mesure exactement le warmup dans cette expérience, et que se passerait-il sur un terrain où le meilleur bras change de position ?
+
+Les questions sur le terrain changeant et sur l'écart apparié entre l'essaim et l'agent MCL sont posées dans [RL-04b](RL-04b-Bandits-Terrain-Collectif-CSharp.ipynb), avec leur exercice.
+
+## Pour aller plus loin
+
+- Sutton & Barto, *Reinforcement Learning: An Introduction*, Chapter 2 (Multi-armed Bandits)
+- Auer et al. (2002), ""Finite-time Analysis of the Multiarmed Bandit Problem""
+- Chapelle & Li (2011), ""An Empirical évaluation of Thompson Sampling""
+
+### Références académiques
+
+- Robbins, H. (1952). Some Aspects of the Sequential Design of Experiments. Bulletin of the American Mathematical Society 58(5):527-535.
+- Auer, P., Cesa-Bianchi, N. & Fischer, P. (2002). Finite-time Analysis of the Multiarmed Bandit Problem. Machine Learning 47(2-3):235-256.
+- Thompson, W.R. (1933). On the Likelihood that One Unknown Probability Exceeds Another in the View of the Evidence of the Two Samples. Biometrika 25(3-4):285-294.
+- Sutton, R.S. & Barto, A.G. (2018). Reinforcement Learning: An Introduction (2nd ed.). MIT Press.
+- Soma, K., Bouteiller, Y., Hamann, H. & Beltrame, G. (2026). The Hive Mind is a Single Reinforcement Learning Agent. Swarm Intelligence 20(1):1-33. arXiv:2410.17517.
+
+## Retour et suite
+
+Retour au sommaire de la série : [README.md](README.md). Suite : [RL-04b Terrain et Collectif](RL-04b-Bandits-Terrain-Collectif-CSharp.ipynb), puis [RL-05 MDP et Q-Learning](RL-05-MDP-Programmation-Dynamique-Q-Learning-CSharp.ipynb).
+",,,,,,,,3dac479afd060061,,,,,,,,,,,,,,,
