@@ -155,10 +155,7 @@ Une fois satisfait :
 Le plan me convient. Exécute-le étape par étape.
 ```
 
-Claude va alors :
-1. Implémenter chaque étape
-2. Vous montrer les changements
-3. Attendre votre validation avant de continuer
+Selon les permissions et la configuration de la session, Claude peut proposer ou effectuer des étapes et présenter les changements. Ne supposez pas qu'une validation sera demandée entre chaque action : choisissez les permissions avant de poursuivre, puis vérifiez le diff et les résultats obtenus.
 
 ## Exercice pratique
 
