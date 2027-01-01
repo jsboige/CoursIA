@@ -119,6 +119,8 @@ python -c 'from utils import calculate_statistics as stats; print(stats([1, 3])[
 
 La sortie attendue est `1.0`. Faites rejouer cet essai depuis une copie neuve : le lecteur doit pouvoir identifier les prérequis et le dossier de départ sans supposer qu'un paquet a été publié.
 
+Pour la [tâche 6](../taches-demo.md), essayez de présenter ce démarrage en moins de cinq lignes, tout en conservant le dossier et les prérequis nécessaires. Pour la tâche 7, confrontez une requête valide et une entrée refusée aux résultats réellement observés avant de documenter une API ; à défaut d'API construite, décrivez plutôt les arguments et les codes de retour de votre commande.
+
 ```
 Génère un README.md professionnel avec cette structure :
 
@@ -381,6 +383,8 @@ markdownlint README.md
 ```
 
 Dans une copie du projet de statistiques, cherchez aussi quelle vérification automatisée, exécutée en intégration continue, détecterait un changement du dénominateur de la variance et déclencherait une alerte. Comparez le doctest initial à celui enrichi avec `[1, 3]` : une vérification de présentation seule ne garantit pas le résultat numérique.
+
+Pour la [tâche 8](../taches-demo.md), conservez le style de docstring du projet, qu'il suive les rubriques de ce module, le format NumPy ou les champs Sphinx. Vérifiez dans le diff que votre proposition de documentation pour `normalize_data` ne modifie pas la logique.
 
 ## Points clés à retenir
 
