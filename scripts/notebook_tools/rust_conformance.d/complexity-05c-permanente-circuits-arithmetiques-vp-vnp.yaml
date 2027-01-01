@@ -430,8 +430,12 @@
           cell: 21
           pattern: "(?m:^autour\\ du\\ franchissement\\ pour\\ c\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
+    # Corrigé à la main (2027-01-01, #36461) : depuis la révision 51825403a6 du jumeau
+    # C# (#36399), son bloc figure est aux indices 22/23/24 comme le Python et sa
+    # cellule 23 imprime la même ligne (fins de ligne CRLF près) ; le côté C# est
+    # mesuré au lieu d'être déclaré absent.
     - id: c23_figure
-      description: "« figure : franchissement pour c = 10 » de la cellule 23, meme texte sur Python et Rust"
+      description: "« figure : franchissement pour c = 10 » de la cellule 23, même valeur sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
@@ -444,7 +448,9 @@
           pattern: "(?m:figure\ :[ \t]+([^\n]*?)[ \t]*\r?$)"
           transform: text
         csharp:
-          absent: "La cellule C# 24 (figure, pont Python.NET) n'imprime pas la meme ligne : « figure : 4095 points, m de 2 a 4096 ; plus grand m ou B_10 depasse le circuit de Ryser : 125 » -- cote declare absent, mesure a la generation ; la comparaison stricte porte sur Python et Rust."
+          cell: 23
+          pattern: "(?m:figure\ :[ \t]+([^\n]*?)[ \t]*\r?$)"
+          transform: text
     - id: c27_text
       description: "Sortie de la cellule 27, texte identique au jumeau Python"
       tolerance: 0
