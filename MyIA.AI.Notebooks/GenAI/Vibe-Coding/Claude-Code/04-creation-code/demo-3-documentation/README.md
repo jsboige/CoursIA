@@ -323,10 +323,9 @@ Documentez complètement un projet existant.
 ### Checklist
 
 - [ ] Docstrings sur toutes les fonctions publiques
-- [ ] README complet avec badges
+- [ ] README adapté au projet, avec badges uniquement si leur source et leur portée sont vérifiées
 - [ ] Documentation API (si applicable)
-- [ ] CONTRIBUTING.md
-- [ ] CHANGELOG.md
+- [ ] CONTRIBUTING.md et CHANGELOG.md si ces documents sont pertinents et maintenus pour le projet
 - [ ] Guide utilisateur
 
 ### Processus
@@ -348,7 +347,8 @@ Documentez complètement un projet existant.
 
 4. **Documentation supplémentaire**
    ```
-   Génère CONTRIBUTING.md et CHANGELOG.md
+   Si le projet maintient des instructions de contribution ou un historique des changements,
+   propose les mises à jour vérifiables de CONTRIBUTING.md et CHANGELOG.md.
    ```
 
 ### Livrable
