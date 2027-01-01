@@ -1,0 +1,13 @@
+date: '2027-01-01'
+by: myia-po-2025:CoursIA
+python_sha: ba4ba091e702cb3e9b5027fbc13002c9828ef7db
+csharp_sha: 8129fe6b68266f72d2e7b549615b24b504cdeadf
+content_python_sha: 7b4599c51b9e6dfb014beb409e72787d4493096310394c0712394335cdb8d83f
+content_csharp_sha: 1071f1636689c5f99b37b46b739b257ab027fc8312b957bc7e5068eab48111bc
+rust_sha: 28df7064c40edd9a54168d10e607921142447696
+content_rust_sha: e4cad90273a37dc52621959887f3a8eea23d14fe541115b50c9a488492893a26
+reason: 'Cellule 11 du jumeau Rust : phrase ''existent bel et bien'' (annonce du biais)
+  -> verification, miroir du jumeau Python (#36381). Les trois cotes relus cellule
+  par cellule sur les blobs de HEAD ; carnet Rust re-execute sous noyau rust (10 cellules,
+  0 erreur, 24.5 s) ; sorties identiques au choix pres a celles committes sur main.'
+audit_kind: manual
