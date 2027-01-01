@@ -77,10 +77,10 @@ consommés par les 10 bps de coût tx). **NO BEATS robuste sur les 3 horizons.**
 
 Le paradigme **foundation-model zero-shot** (prévision directe transférée depuis ~100B séries,
 sans entraînement sur l'univers) **ne bat pas majority-class** sur le panier anti-biais en
-direction — rejoignant L1-L6 (tous NO BEATS sauf L4-DT). Cela **renforce** la conclusion
-#1409 : l'alpha sur cet univers provient de **politiques d'action apprises** (L4 Decision
-Transformer), pas d'overlays trend, de sizing régime-conditionnel, **ni de prévision
-foundation-model zero-shot**.
+direction — rejoignant L1-L6, dont aucun ne bat sa référence. Cela **étend** le constat de
+#1409 : sur cet univers, ni les overlays trend, ni le sizing régime-conditionnel, ni les
+**politiques d'action apprises** (L4 Decision Transformer, NO BEATS sous protocole causal,
+#21187), **ni la prévision foundation-model zero-shot** n'ont produit d'alpha.
 
 La comparaison au **M15 LSTM fine-tuned** (BEATS en crypto/vol-forecasting) n'est PAS
 apples-to-apples : univers disjoints (ETF vs crypto), cibles disjointes (direction vs
