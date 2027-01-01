@@ -2,7 +2,7 @@
 
 import sys
 import zipfile
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
@@ -169,8 +169,9 @@ class TestEndToEnd:
     def test_min_year_filter(self, tmp_path, capsys):
         import check_data_freshness as cdf
         ws = self._build_workspace(tmp_path)
-        # Require data from 2027 on: both tickers stale (btcusdt ends today-2026, spy ends 2021).
-        rc = cdf.main([str(ws), "--min-year", "2027"])
+        # Require data from next year on: both tickers stale (btcusdt ends today,
+        # spy ends 2021). Relative on purpose: a hard-coded year expires.
+        rc = cdf.main([str(ws), "--min-year", str(date.today().year + 1)])
         out = capsys.readouterr().out
         assert "2 STALE" in out
         assert rc == 1
@@ -196,8 +197,9 @@ class TestEndToEnd:
         ] + [
             f"2024{m:02d}15 00:00,1,2,0,396.33,0" for m in range(1, 13)
         ] + [
-            f"2026{m:02d}15 00:00,1,2,0,396.33,0" for m in range(1, 13)
-        ]  # 60 bars, last = 2026-12-15 (fresh), all close 396.33
+            f"{date.today() - timedelta(days=30 * k):%Y%m%d} 00:00,1,2,0,396.33,0"
+            for k in range(11, -1, -1)
+        ]  # 60 bars, last = today (always fresh), all close 396.33
         _write_daily_zip(ws / "data" / "equity" / "usa" / "daily" / "padded.zip", rows)
         rc = cdf.main([str(ws), "--flat-tail-bars", "60"])
         out = capsys.readouterr().out

@@ -372,7 +372,12 @@ _VERSION_PREFIX_RE = re.compile(
     r"gpt\b|chatgpt\b|claude\b|mistral\b|mixtral\b|llama\b|llama\b|"
     r"qwen\b|gemini\b|gemma\b|phi\b|deepseek\b|command\b|sonar\b|"
     r"falcon\b|bert\b|roberta\b|t5\b|bloom\b|opt\b|starcoder\b|"
-    r"codellama\b|vicuna\b|wizardlm\b|orca\b|yi\b|zephyr\b"
+    r"codellama\b|vicuna\b|wizardlm\b|orca\b|yi\b|zephyr\b|"
+    # #35704 D : versions de standards/outils/distributions citees en
+    # prose (SPARQL 1.1, RDF 1.1, Tweety 1.28, Claude Fable 5.2,
+    # Ubuntu 22.04). Verifie sur le corpus 2026-12-29 : chaque
+    # occurrence est une version, jamais une valeur mesuree.
+    r"sparql\b|rdf\b|tweety\b|fable\b|ubuntu\b"
     r")`?\s*[=:=]?\s*[-]?\s*$"
 )
 
@@ -428,8 +433,34 @@ _SECTION_REF_PREFIX_RE = re.compile(
     r"[ée]quations|equations|eqs|"
     r"exercices|exercises|exos|"
     r"algorithmes|algorithms|algos|"
-    r"tableaux"
-    r")\b\.?|§)\s*$"
+    r"tableaux|"
+    # #35704 B : renvois a un endroit du document (cellule, notebook,
+    # carnet, code, probleme, serie), pas des valeurs mesurees. Verifie
+    # sur le corpus 2026-12-29 : chaque occurrence de ces mots suivis
+    # immediatement d'un entier ou d'un numero a point decimal de partie
+    # entiere >= 1 est un renvoi (cellule 4.1, notebook 3.4, du code 5.3,
+    # probleme 13.1, serie 2.9-ML...). Un decimal de partie entiere 0
+    # (« La cellule 0.72 est significative ») ou a virgule reste une
+    # valeur a controler : `_is_section_reference` le refuse (secretary
+    # c0471). « code » seul n'epouse pas un decimal suivi d'une unite :
+    # seule l'adjacence compte.
+    r"cellule|cellules|notebook|notebooks|carnet|carnets|code|codes|"
+    r"probl[eè]me|probl[eè]mes|problem|problems|"
+    r"s[eé]rie|s[eé]ries|serie|series|"
+    # #35704 C : renvois a un texte exterieur (ch. 5.4 du manuel,
+    # e.q. 5.26, AIMA 19.3). Meme statut structurel : un endroit cite,
+    # jamais une valeur mesuree.
+    r"ch|aima|"
+    r"[ée]q|"
+    # #35704 A : « l'identite (15.6) » etait signale deux fois -- le mot
+    # manquait du vocabulaire. Renvoi bibliographique comme l'equation.
+    # La forme parenthesee (« identite (15.6) ») est la charge de
+    # `_is_structural_pointer` (#35701) : son segment exige la
+    # parenthese fermee juste apres le numero, une unite (« (3.1 %) »)
+    # laisse donc la valeur a controler. Le motif commun ne traite que
+    # la forme immediate, sans parenthese ouvrante.
+    r"identit[eé]|identite"
+    r")\b\.?\s*|§)\s*$"
 )
 
 
@@ -485,7 +516,9 @@ def _is_version_token(prose: str, match_pos: int) -> bool:
     return bool(_VERSION_PREFIX_RE.search(stripped))
 
 
-def _is_section_reference(prose: str, match_pos: int) -> bool:
+def _is_section_reference(
+    prose: str, match_pos: int, match_end: int | None = None
+) -> bool:
     """Return True if the numeric match at `match_pos` is a section reference
     ("La section 4.5", "(§3.2)") -- a pointer to another part of the document,
     not a quantitative claim. c.421 / #12093 (GT-16 4/4 FP).
@@ -494,7 +527,18 @@ def _is_section_reference(prose: str, match_pos: int) -> bool:
     token ends right before the number, the number names a section, not a
     measurement. The marker may be a word ("section", "annexe") or the §
     glyph directly abutting the number ("§3.2").
+
+    Scope, when `match_end` is given: the exemption covers only an INTEGER
+    (no separator) or a DOT-decimal whose integer part is >= 1. A decimal
+    with integer part 0 ("La cellule 0.72 est significative") or a
+    comma-decimal ("0,72") is a measured value, never a pointer -- the
+    numbering of sections, cells and theorems starts at 1. This is the
+    negative control demanded by secretary c0471 (#35724).
     """
+    if match_end is not None:
+        token = prose[match_pos:match_end]
+        if re.match(r"^\d*,\d", token) or re.match(r"^0\.\d", token):
+            return False
     prefix_start = max(0, match_pos - 40)
     prefix = prose[prefix_start:match_pos]
     stripped = prefix.rstrip()
@@ -1898,6 +1942,13 @@ _STRUCTURAL_POINTER_RE = re.compile(
     r"corollaires?|cor[s]?|remarques?|rem[s]?|r[eé]sultats?\s+ouverts?|"
     r"ouverts?|ouvertes?|opens?|sections?|sous[- ]?sections?|chapitres?|"
     r"annexes?|appendices?|d[eé]finitions?"
+    # #35704 : mots neufs de la PR #35724, rattaches a la forme
+    # parenthesee de ce predicat (la forme immediate reste a
+    # `_SECTION_REF_PREFIX_RE`). Le segment exige la parenthese
+    # fermee juste apres le numero : une unite (« (3.1 %) ») ne
+    # passe pas.
+    r"|[ée]quations?|equations?|eqs?|identit[eé]s?|identites?|"
+    r"cellules?|carnets?|ch|aima"
     r")\b"
 )
 
@@ -2256,7 +2307,7 @@ def check_notebook(path: Path, window: int = WINDOW) -> dict:
                 continue
             # FP filters (c.366): skip version-number citations and
             # numbers inside quoted exception/version/path spans.
-            if _is_section_reference(prose, match_pos):
+            if _is_section_reference(prose, match_pos, match_end):
                 continue
             if _is_version_token(prose, match_pos):
                 continue

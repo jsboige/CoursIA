@@ -81,6 +81,19 @@ Les tests de la caisse tournent en CI sur `myia-nb-tests.yml`.
 
 Aucune dépendance, aucun réseau : la crate se construit avec la toolchain épinglée du pli 0. Le dossier `target/` et le fichier `Cargo.lock` sont ignorés : une bibliothèque sans dépendance ne publie pas de verrou, dont le format dépend de la version de `cargo` qui l'a produit.
 
+## Lire les carnets par paires
+
+La crate sert surtout les comparaisons entre un carnet Rust et son jumeau
+Python : on y lit d'abord le verdict, puis on discute les temps et les
+comptes. Séparez le texte imprimé, la valeur calculée et le temps de
+calcul — chacun demande un contrôle différent.
+
+| Expérience | Deux lectures | Ce qu'on y apprend |
+|---|---|---|
+| Sudoku et diagrammes de décision | [Rust](../../../Sudoku/Sudoku-14-BDD-Rust.ipynb) · [Python](../../../Sudoku/Sudoku-14-BDD-Python.ipynb) | Comparer d'abord le verdict sur une grille valide puis sur une grille invalide. Les sorties commises donnent `Résolu en 0.3 ms : True` en Rust et `Résolu en 3.1 ms : True` en Python : la grille est résolue des deux côtés, seule la durée varie. Un seul chronométrage par langage ne permet pas de classer les solveurs. |
+| Contraintes SHACL | [Rust](../../../SymbolicAI/SemanticWeb/SW-08-SHACL-Rust.ipynb) · [Python](../../../SymbolicAI/SemanticWeb/SW-08-SHACL-Python.ipynb) | Retrouver la contrainte violée, puis la correction qui fait passer le verdict à `True` (« Conforme apres corrections : True » des deux côtés). Une autre contrainte peut encore échouer plus loin. |
+| Extension d'une ontologie | [Rust](../../../SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-Rust.ipynb) · [Python](../../../SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-Python.ipynb) | L'état inféré passe de 32 à 43 triplets côté Rust et de 174 à 196 côté Python. Chercher quel fait nouveau chaque moteur déduit et quelles règles il applique avant de comparer les totaux : les deux moteurs ne portent pas le même ensemble de règles. |
+
 ## Référence
 
 - [rust-porting-spec.md](../../../../docs/reference/rust-porting-spec.md) § « L'aide partagée ne se recopie pas » — la règle de `:dep` et de migration

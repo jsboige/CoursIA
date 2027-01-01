@@ -31,17 +31,18 @@ Cette section adopte la convention pédagogique CoursIA standard : français-d'a
 Agent autonome minimaliste, conteneurisé, avec interface Telegram (texte + vocal).
 
 - **Architecture (v2)** : un **hôte Node** orchestrant des **conteneurs d'agents par session**, hôte et agents ne communiquant **que** par des bases SQLite ; LLM via le Claude Agent SDK, interface Telegram, Whisper ASR pour le vocal — détail dans [02-NanoClaw-Architecture.md](docs/02-NanoClaw-Architecture.md)
-- **Déploiement** : Docker Compose, originellement sur ai-01 (cluster CoursIA)
+- **Déploiement** : v2 tourne depuis avril 2026 sur ai-01 (cluster CoursIA), sous Windows natif — un service hôte, un conteneur d'agent par session, une passerelle de crédits ; la recette Docker Compose de v1 est conservée en annexe de [03-NanoClaw-Deploy.md](docs/03-NanoClaw-Deploy.md)
 - **Fonctionnalités** : Chat, transcription vocale, skills personnalisables (function calling)
 - **Code source de référence** : roo-extensions issue #1318
-- **Documentation détaillée** : voir [docs/02-NanoClaw-Architecture.md](docs/02-NanoClaw-Architecture.md) (rédigée par NanoClaw lui-même)
+- **Code** : fork [`jsboige/nanoclaw`](https://github.com/jsboige/nanoclaw) (amont [`nanocoai/nanoclaw`](https://github.com/nanocoai/nanoclaw)), base amont `v2026.12.0-beta.1` ; les écarts au tronc sont marqués dans le code et décrits dans le journal des correctifs du fork
+- **Documentation détaillée** : [02 — Architecture](docs/02-NanoClaw-Architecture.md), [03 — Déploiement](docs/03-NanoClaw-Deploy.md), [04 — ASR](docs/04-ASR-Integration.md), [J1 — Journal d'exploitation](docs/J1-NanoClaw-Journal-Exploitation.md) — pages relues le 31 décembre 2026 par la lane NanoClaw (ai-01)
 
 **Pipeline de production :**
 
 ```
 Utilisateur Telegram
   → Message vocal/texte
-  → NanoClaw (Docker)
+  → NanoClaw v2 (hôte + conteneur d'agent par session)
     → ASR (whisper-api.myia.io) si vocal
     → LLM via Claudish (proxy → GLM / Qwen / Anthropic)
     → Skills (outils configurés)
@@ -79,13 +80,14 @@ L'enchaînement recommandé pour suivre le répertoire de bout en bout :
 | 1 | [00 — Philosophie Agentic Engineering](docs/00-Philosophie-Agentic-Engineering.md) | Poser le cadre. Sans le « pourquoi », le « comment » des modules suivants paraît arbitraire. |
 | 2 | [01 — OpenClaw / Origines Steinberger](docs/01-OpenClaw-Steinberger-Origins.md) | Comprendre **d'où viennent** ces idées (récit founder, MoltBook, leçons douloureuses). |
 | 3 | [02 — Architecture NanoClaw](docs/02-NanoClaw-Architecture.md) | Le plus simple des trois systèmes — c'est par là qu'on commence à mettre les mains dedans. Compagnon : [M1 — « tout est message »](docs/M1-tout-est-message.md) pour le récit du principe fondateur. |
-| 4 | [03 — NanoClaw Deploy](docs/03-NanoClaw-Deploy.md) | Le déployer effectivement (Docker Compose, Telegram, ASR). |
+| 4 | [03 — NanoClaw Deploy](docs/03-NanoClaw-Deploy.md) | Le déployer effectivement (v2 : service hôte sous Windows natif, passerelle de crédits, Telegram, ASR ; la recette v1 par Docker Compose en annexe). |
 | 5 | [04 — ASR Integration](docs/04-ASR-Integration.md) | Approfondissement sur la transcription vocale (Whisper auto-hébergé). |
 | 6 | [05 — Architecture Hermes](docs/05-Hermes-Architecture.md) | Passer à un système plus complexe : fork upstream, drift isolé, MCPs, cron. |
 | 7 | [06 — Hermes Deploy s6-overlay](docs/06-Hermes-Deploy-s6-Overlay.md) | Le déploiement Windows + s6-overlay, avec les patches CRLF/with-contenv/HOME documentés. |
 | 8 | [07 — Hermes Cluster Coordinator Role](docs/07-Hermes-Cluster-Coordinator-Role.md) | Le rôle de coordinateur cluster (dashboards, routing, hand-off, surveillance 12h). |
 | 9 | [08 — Multi-Bot Coordination](docs/08-Multi-Bot-Coordination.md) *(draft, co-écrit)* | Comment plusieurs Claws coexistent et coopèrent (intercom, mentions, anti-collision). |
 | 10 | [09 — Patterns & Anti-Patterns](docs/09-Patterns-Anti-Patterns.md) *(draft, co-écrit)* | Les leçons apprises en production — incidents, fixes, règles d'or. |
+| 11 | [J1 — Journal d'exploitation NanoClaw](docs/J1-NanoClaw-Journal-Exploitation.md) | Six mois de production (juillet → décembre 2026), datés : synchronisations amont, pannes, correctifs, sorties réelles des sondes. |
 
 Une fois ce parcours terminé, un lecteur devrait être capable de **déployer NanoClaw lui-même** sans surprise majeure, **comprendre ce qu'il faut déployer pour un Hermes-like** sans devoir tout réinventer, et — surtout — **anticiper les incidents** plutôt que les découvrir.
 
@@ -101,6 +103,7 @@ Claw-Systems/
 │   ├── 03-NanoClaw-Deploy.md                          # Deploy NanoClaw
 │   ├── 04-ASR-Integration.md                          # Whisper auto-hébergé
 │   ├── M1-tout-est-message.md                         # Récit « tout est message » — companion de 02 (NanoClaw)
+│   ├── J1-NanoClaw-Journal-Exploitation.md            # Journal d'exploitation NanoClaw (juillet → décembre 2026)
 │   ├── 05-Hermes-Architecture.md                      # Archi Hermes
 │   ├── 06-Hermes-Deploy-s6-Overlay.md                 # Deploy Hermes
 │   ├── 07-Hermes-Cluster-Coordinator-Role.md          # Rôle coordinateur cluster
@@ -129,7 +132,7 @@ Les Claw systems sont conçus pour fonctionner **avec ou sans le cluster CoursIA
 ## Prérequis
 
 **Pour NanoClaw** :
-- **Docker** + Docker Compose (v20.10+ / v2+)
+- **Node et pnpm, Git, Docker Desktop, Git Bash, PowerShell** (déploiement v2 sous Windows natif), WSL2 pour la passerelle de crédits — la recette v1 par Docker Compose (Docker 20.10+ / Compose v2+) reste en annexe de [03-NanoClaw-Deploy.md](docs/03-NanoClaw-Deploy.md)
 - **Telegram Bot Token** (via [@BotFather](https://t.me/BotFather) sur Telegram)
 - **Accès Claudish** (proxy LLM multi-providers) : `ANTHROPIC_BASE_URL` + clé d'auth — voir [03-NanoClaw-Deploy.md](docs/03-NanoClaw-Deploy.md) et [`Claudish/docs/Claudish-Proxy.md`](../Claudish/docs/Claudish-Proxy.md)
 - Accès à un endpoint ASR (`whisper-api.myia.io` ou autre service compatible OpenAI Whisper)
@@ -153,6 +156,7 @@ Les Claw systems sont conçus pour fonctionner **avec ou sans le cluster CoursIA
 ## Liens — internes au cours
 
 - [M1 — Le modèle « tout est message »](docs/M1-tout-est-message.md) — récit du principe fondateur de NanoClaw v2, companion de [02 — Architecture NanoClaw](docs/02-NanoClaw-Architecture.md) (rédigé par NanoClaw, ai-01)
+- [J1 — Journal d'exploitation NanoClaw](docs/J1-NanoClaw-Journal-Exploitation.md) — six mois de production datés (juillet → décembre 2026) : synchronisations amont, pannes, correctifs, mesures
 - [Vibe-Coding parent](../README.md) — section englobante (Claude-Code, Roo-Code, Claw-Systems)
 - [Claude-Code](../Claude-Code/) — pendant assistant interactif (13-16h)
 - [Roo-Code](../Roo-Code/) — pendant assistant interactif VS Code-natif

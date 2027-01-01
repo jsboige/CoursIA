@@ -67,6 +67,7 @@ from check_markdown_claims_output import (  # noqa: E402
     _is_md_heading_line,
     _is_numeric_list_literal,
     _is_section_reference,
+    _is_structural_pointer,
     _is_threshold_expression,
     _is_version_token,
     _in_exception_code_span,
@@ -1052,6 +1053,120 @@ class TestSectionReferenceFilter:
             pos = prose.find(needle)
             assert pos > 0, (prose, needle)
             assert not _is_section_reference(prose, pos), (prose, needle)
+
+    def test_parenthesized_reference_word_35704(self):
+        """#35704 A: an opening parenthesis between the reference word and
+        the number ("l'equation (3.4)") is still a pointer, not a value.
+        Measured on Neurones-04: 2 such findings. The parenthesized form
+        belongs to `_is_structural_pointer` (#35701), not to
+        `_SECTION_REF_PREFIX_RE`."""
+        for prose, needle in [
+            ("Page 10, l'equation (3.4) donne la loi conditionnelle.", "3.4"),
+            ("la factorisation de l'equation (3.4) tient sur la marge", "3.4"),
+            ("l'identite (15.6) est le cas limite", "15.6"),
+            ("(section (4.5) renvoie au developpement complet", "4.5"),
+        ]:
+            pos = prose.find(needle)
+            assert pos > 0, (prose, needle)
+            assert _is_structural_pointer(prose, pos, pos + len(needle)), (prose, needle)
+
+    def test_parenthesized_measurement_with_unit_stays_a_claim_35704(self):
+        """Controle negatif (#35724, revue coordinateur) : une unite apres
+        le nombre entre parentheses (« section (3.1 %) », « theoreme
+        (12.5 ms) ») laisse la valeur a controler ; aucun des deux
+        predicats ne l'exempte."""
+        # L'etendue est celle de NUMERIC_RE : unite incluse (« 3.1 % »),
+        # comme au scan -- un match_end au seul chiffre laisserait la
+        # parenthese fermee apres le nombre invisible au segment.
+        for prose, needle in [
+            ("Voir la section (3.1 %) du rapport.", "3.1 %"),
+            ("Le theoreme (12.5 ms) est rapide.", "12.5 ms"),
+        ]:
+            pos = prose.find(needle)
+            assert pos > 0, (prose, needle)
+            assert not _is_section_reference(prose, pos, pos + len(needle)), (prose, needle)
+            assert not _is_structural_pointer(prose, pos, pos + len(needle)), (prose, needle)
+
+    def test_document_place_words_35704(self):
+        """#35704 B: a number immediately after cellule / notebook /
+        carnet / code / probleme / serie names a place in the document.
+        Corpus-verified 2026-12-29 (689 occurrences scanned, every
+        sampled context a pointer)."""
+        for prose, needle in [
+            ("Le calcul complet est en cellule 4.1", "4.1"),
+            # Only the FIRST token is adjacent to the word; 2.5 stays a
+            # claim (adjacency is immediate by design -- see the negative
+            # control below).
+            ("les sorties des cellules 2.1, 2.5 et 2.6", "2.1"),
+            ("repris du notebook 3.4 *Attention : Transformer de zero*", "3.4"),
+            ("l'objet du carnet 3.13", "3.13"),
+            ("les deux estimations du code 5.3", "5.3"),
+            ("(section 3, codes 3.1-3.2) - signature verbatim", "3.1"),
+            ("l'analogue du probleme 13.1", "13.1"),
+            ("Pont vers la serie 2.9-ML", "2.9"),
+        ]:
+            pos = prose.find(needle)
+            assert pos > 0, (prose, needle)
+            assert _is_section_reference(prose, pos), (prose, needle)
+
+    def test_external_text_references_35704(self):
+        """#35704 C: chapter / equation abbreviations and book names
+        (ch. 5.4, e.q. 5.26, AIMA 19.3) point outside the document."""
+        for prose, needle in [
+            ("Bonanno (2015), ch. 5.4 « Strict dominance »", "5.4"),
+            ("cite et enonce au ch. 5.4 du manuel", "5.4"),
+            ("(orientation du Thm 4.2, d. Eq. 4.8)", "4.8"),
+            ("Le concept reel (AIMA 19.3) est un arbre de decision", "19.3"),
+        ]:
+            pos = prose.find(needle)
+            assert pos > 0, (prose, needle)
+            assert _is_section_reference(prose, pos), (prose, needle)
+
+    def test_place_words_keep_adjacent_values_35704(self):
+        """Negative control of #35704 B/C: only IMMEDIATE adjacency
+        exempts. A measured value after another word stays a claim."""
+        for prose, needle in [
+            ("les sorties des cellules 2.1, 2.5 et 2.6", "2.5"),
+            ("la cellule du taux 0.72 est significative", "0.72"),
+            ("le code produit un score de 0.45", "0.45"),
+            ("IC95 = percentiles 2.5 et 97.5", "2.5"),
+            ("(Spearman 0.72-0.75)", "0.72"),
+        ]:
+            pos = prose.find(needle)
+            assert pos > 0, (prose, needle)
+            assert not _is_section_reference(prose, pos), (prose, needle)
+
+    def test_marker_does_not_exempt_decimal_value_35704(self):
+        """Secretary c0471 (#35724): a reference word exempts an integer
+        or a dot-decimal with integer part >= 1, never a decimal value.
+        "La cellule 0.72 est significative" must stay a claim to check."""
+        prose = "La cellule 0.72 est significative"
+        pos = prose.find("0.72")
+        assert not _is_section_reference(prose, pos, pos + 4)
+        prose = "La cellule 0,72 est significative"
+        pos = prose.find("0,72")
+        assert not _is_section_reference(prose, pos, pos + 4)
+        # Positive controls: integer and dotted numbering stay pointers.
+        prose = "Le calcul complet est en cellule 28"
+        pos = prose.find("28")
+        assert _is_section_reference(prose, pos, pos + 2)
+        prose = "La section 4.5 vient de montrer que VCG peut perdre"
+        pos = prose.find("4.5")
+        assert _is_section_reference(prose, pos, pos + 3)
+
+    def test_version_prefixes_35704(self):
+        """#35704 D: SPARQL / RDF / Tweety / Fable / Ubuntu versions are
+        not measurements."""
+        for prose, needle in [
+            ("specifie dans SPARQL 1.1", "1.1"),
+            ("RDF 1.1 Concepts and Abstract Syntax", "1.1"),
+            ("Tweety 1.28 n'expose aucune classe", "1.28"),
+            ("Claude Fable 5.2", "5.2"),
+            ("celui d'Ubuntu 22.04 et 24.04", "22.04"),
+        ]:
+            pos = prose.find(needle)
+            assert pos > 0, (prose, needle)
+            assert _is_version_token(prose, pos), (prose, needle)
 
     def test_section_ref_cleared_on_gt16_shape(self, tmp_path: Path):
         """The exact GT-16 FPs: 'La section 4.5' / 'section 4.5' /

@@ -491,7 +491,13 @@ def test_reservation_locale_conserve_l_actor_demandeur():
     command = gd.reservation_command(device, job)
     assert '--actor "myia-ai-01:CoursIA-2"' in command
     assert "UTC_DEPART" not in command
-    assert '"started_at": "2026-' in command
+    # L'heure de depart est figee a l'heure du plan : un horodatage ISO reel,
+    # proche de l'instant present -- jamais une annee figee dans le test
+    # (l'assertion en "2026-" a fait échouer la suite au passage a 2027).
+    match = re.search(r'"started_at": "([^"]+)"', command)
+    assert match, command
+    depart = gd.parse_ts(match.group(1))
+    assert abs((datetime.datetime.now(UTC) - depart).total_seconds()) < 300
 
 
 def test_le_plan_nomme_la_lane_pour_un_device_distant():

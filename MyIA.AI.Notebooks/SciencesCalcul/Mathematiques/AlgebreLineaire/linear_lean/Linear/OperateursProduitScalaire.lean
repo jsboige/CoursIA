@@ -15,10 +15,12 @@
   direction (c) ⇒ (a) (7.31), base orthonormée de vecteurs propres de
   l'opérateur de 7.19 sur `ℂ²` (7.33), opérateurs positifs (7.34 ;
   7.38, sens (a) ⇒ (b) et (f) ⇒ (a) ; 7.43), isométries et opérateurs
-  unitaires (7.44, 7.49, 7.51, 7.53). Restent à écrire : l'autre direction
-  de 7.31 (un opérateur normal sur `ℂ` est diagonalisable dans une base
-  orthonormée, par le théorème de Schur 6.38), puis les sections 7E et 7F
-  (valeurs singulières).
+  unitaires (7.44, 7.49, 7.51, 7.53), valeurs singulières (7.64 (b),
+  7.65, 7.68 (a), 7.69 sens direct, paire de Schmidt de l'exercice 7E.2).
+  Restent à écrire : l'autre direction de 7.31 (un opérateur normal sur
+  `ℂ` est diagonalisable dans une base orthonormée, par le théorème de
+  Schur 6.38), puis la décomposition en valeurs singulières 7.70 et la
+  section 7F.
 
   Les espaces sont de dimension finie : Mathlib y fournit l'adjoint d'une
   application linéaire (`LinearMap.adjoint`, `≃ₗ⋆`) et l'algèbre de star
@@ -1158,6 +1160,205 @@ theorem unitaire_iff_adjoint {S : E →ₗ[𝕜] E} :
         rw [← LinearMap.comp_apply, h2, LinearMap.id_apply]⟩
 
 end Isometries
+
+section ValeursSingulieres
+
+variable {𝕜 E F : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
+  [FiniteDimensional 𝕜 E] [NormedAddCommGroup F] [InnerProductSpace 𝕜 F]
+  [FiniteDimensional 𝕜 F]
+
+/-- **Axler 7.64 (b)** — le noyau de `T* ∘ₗ T` est le noyau de `T` : si
+`(T* ∘ₗ T) v = 0`, alors `⟪T v, T v⟫ = ⟪T* (T v), v⟫ = 0`, d'où `T v = 0`. -/
+theorem ker_adjoint_comp_self (T : E →ₗ[𝕜] F) :
+    LinearMap.ker (LinearMap.adjoint T ∘ₗ T) = LinearMap.ker T := by
+  ext v
+  simp only [LinearMap.mem_ker, LinearMap.comp_apply]
+  constructor
+  · intro h
+    have h2 : inner 𝕜 (T v) (T v) = 0 := by
+      have h3 := LinearMap.adjoint_inner_left T v (T v)
+      rw [h, inner_zero_left] at h3
+      exact h3.symm
+    exact (inner_self_eq_zero).mp h2
+  · intro h
+    simp [h]
+
+/-- **Axler 7.65** — `s` est une *valeur singulière* de `T` si `s ≥ 0` et
+`s²` (vu comme élément de `𝕜`) est une valeur propre de `T* ∘ₗ T`. -/
+def valeurSinguliere (T : E →ₗ[𝕜] F) (s : ℝ) : Prop :=
+  0 ≤ s ∧ Module.End.HasEigenvalue (LinearMap.adjoint T ∘ₗ T) ((s ^ 2 : ℝ) : 𝕜)
+
+/-- **Axler 7.68 (a)** — `T` est injective si et seulement si `0` n'est pas
+une valeur singulière de `T` : via 7.64 (b), `0` est valeur propre de
+`T* ∘ₗ T` exactement quand `T* ∘ₗ T` n'est pas injectif. -/
+theorem valeurSinguliere_zero_iff (T : E →ₗ[𝕜] F) :
+    valeurSinguliere T 0 ↔ ¬ Function.Injective T := by
+  have h0 : ((0 ^ 2 : ℝ) : 𝕜) = 0 := by norm_num
+  constructor
+  · rintro ⟨-, h⟩
+    rw [h0] at h
+    obtain ⟨v, hv, hv0⟩ := (Submodule.ne_bot_iff _).mp (Module.End.hasEigenvalue_iff.mp h)
+    have hvT : T v = 0 := by
+      have hvec : (LinearMap.adjoint T ∘ₗ T) v = (0 : 𝕜) • v := Module.End.mem_eigenspace_iff.mp hv
+      rw [zero_smul] at hvec
+      have : v ∈ LinearMap.ker (LinearMap.adjoint T ∘ₗ T) := hvec
+      rw [ker_adjoint_comp_self] at this
+      exact this
+    intro hinj
+    exact hv0 (hinj (by rw [hvT, map_zero]))
+  · intro h
+    obtain ⟨u, v, huv, hne⟩ := Function.not_injective_iff.mp h
+    refine ⟨le_refl 0, ?_⟩
+    have hw : u - v ≠ 0 := sub_ne_zero.mpr hne
+    have hTw : T (u - v) = 0 := by rw [map_sub, huv, sub_self]
+    rw [Module.End.hasEigenvalue_iff, Submodule.ne_bot_iff]
+    refine ⟨u - v, ?_, hw⟩
+    rw [Module.End.mem_eigenspace_iff]
+    simp [LinearMap.comp_apply, hTw, h0]
+
+/-- **Exercice 7E.2 (sens direct)** — si `s ≠ 0` est une valeur singulière
+de `T`, il existe une *paire de Schmidt* : des vecteurs non nuls `v, w` avec
+`T v = s • w` et `T* w = s • v`. On prend `v` vecteur propre de `T* ∘ₗ T`
+et `w = s⁻¹ • T v`. -/
+theorem schmidt_pair_of_valeurSinguliere {T : E →ₗ[𝕜] F} {s : ℝ}
+    (hs : valeurSinguliere T s) (hs0 : s ≠ 0) :
+    ∃ v w, v ≠ 0 ∧ w ≠ 0 ∧ T v = (s : 𝕜) • w ∧ LinearMap.adjoint T w = (s : 𝕜) • v := by
+  have hsK : ((s : ℝ) : 𝕜) ≠ 0 := by exact_mod_cast hs0
+  obtain ⟨v, hv, hv0⟩ := (Submodule.ne_bot_iff _).mp (Module.End.hasEigenvalue_iff.mp hs.2)
+  have hvec : (LinearMap.adjoint T ∘ₗ T) v = ((s ^ 2 : ℝ) : 𝕜) • v :=
+    Module.End.mem_eigenspace_iff.mp hv
+  rw [LinearMap.comp_apply] at hvec
+  refine ⟨v, ((s : ℝ) : 𝕜)⁻¹ • T v, hv0, ?_, ?_, ?_⟩
+  · intro hw0
+    have h1 : T v = 0 := by
+      have hsm : T v = ((s : ℝ) : 𝕜) • (((s : ℝ) : 𝕜)⁻¹ • T v) := by
+        rw [smul_smul, mul_inv_cancel₀ hsK, one_smul]
+      rw [hw0, smul_zero] at hsm
+      exact hsm
+    rw [h1, map_zero] at hvec
+    have h2 : ((s ^ 2 : ℝ) : 𝕜) • v = 0 := hvec.symm
+    rcases (smul_eq_zero.mp h2) with hsq | hv0'
+    · rw [RCLike.ofReal_pow] at hsq
+      exact pow_ne_zero 2 hsK hsq
+    · exact hv0 hv0'
+  · rw [smul_smul, mul_inv_cancel₀ hsK, one_smul]
+  · rw [map_smul, hvec]
+    have hcast : ((s ^ 2 : ℝ) : 𝕜) = ((s : ℝ) : 𝕜) ^ 2 := by
+      rw [RCLike.ofReal_pow]
+    rw [hcast, smul_smul]
+    congr 1
+    field_simp
+
+/-- **Exercice 7E.2 (sens réciproque)** — une paire de Schmidt pour `s ≥ 0`
+montre que `s` est une valeur singulière de `T` : en appliquant `T*` à
+`T v = s • w` on obtient `(T* ∘ₗ T) v = s² • v`. -/
+theorem valeurSinguliere_of_schmidt_pair {T : E →ₗ[𝕜] F} {s : ℝ} (hs : 0 ≤ s)
+    {v : E} {w : F} (hv : v ≠ 0) (h1 : T v = ((s : ℝ) : 𝕜) • w)
+    (h2 : LinearMap.adjoint T w = ((s : ℝ) : 𝕜) • v) :
+    valeurSinguliere T s := by
+  refine ⟨hs, ?_⟩
+  rw [Module.End.hasEigenvalue_iff, Submodule.ne_bot_iff]
+  refine ⟨v, ?_, hv⟩
+  rw [Module.End.mem_eigenspace_iff, LinearMap.comp_apply, h1, map_smul, h2, smul_smul,
+    RCLike.ofReal_pow, pow_two]
+
+/-- **Axler 7.69 (sens direct)** — si `S` est une isométrie, toute valeur
+singulière de `S` vaut `1` : par 7.49, `S* ∘ₗ S = id`, dont la seule valeur
+propre est `1`. -/
+theorem isometrie_valeursSingulieres_eq_one {S : E →ₗ[𝕜] F} (hS : isometrie S)
+    {s : ℝ} (hs : valeurSinguliere S s) : s = 1 := by
+  obtain ⟨v, hv, hv0⟩ := (Submodule.ne_bot_iff _).mp (Module.End.hasEigenvalue_iff.mp hs.2)
+  have hvec : (LinearMap.adjoint S ∘ₗ S) v = ((s ^ 2 : ℝ) : 𝕜) • v :=
+    Module.End.mem_eigenspace_iff.mp hv
+  rw [isometrie_adjoint_comp hS, LinearMap.id_apply] at hvec
+  have hcast : ((s ^ 2 : ℝ) : 𝕜) = ((s : ℝ) : 𝕜) ^ 2 := by rw [RCLike.ofReal_pow]
+  have hμ : ((s ^ 2 : ℝ) : 𝕜) = 1 := by
+    have hsub : (((s ^ 2 : ℝ) : 𝕜) - 1) • v = 0 := by
+      rw [sub_smul, one_smul, ← hvec]; simp
+    rcases (smul_eq_zero.mp hsub) with h | hv0'
+    · exact sub_eq_zero.mp h
+    · exact absurd hv0' hv0
+  have hsq : s ^ 2 = 1 := by
+    have : ((s ^ 2 : ℝ) : 𝕜) = ((1 : ℝ) : 𝕜) := by rw [hμ]; simp
+    exact_mod_cast this
+  rcases (sq_eq_one_iff.mp hsq) with h | h
+  · exact h
+  · have hsle : s ≤ 0 := by rw [h]; norm_num
+    exact absurd (le_antisymm hsle hs.1) (by rw [h]; norm_num)
+
+/-- **Vers 7.70** — `T* ∘ₗ T` est auto-adjoint : l'adjoint d'une composée
+est la composée renversée des adjoints, et `T** = T`. -/
+theorem auto_adjoint_adjoint_comp_self (T : E →ₗ[𝕜] F) :
+    auto_adjoint (LinearMap.adjoint T ∘ₗ T) := by
+  rw [auto_adjoint_iff_adjoint, adjoint_comp, adjoint_adjoint]
+
+/-- **Vers 7.70** — `T* ∘ₗ T` est positif, pour `T : E →ₗ[𝕜] F` quelconque
+(généralisation de 7.38 (f) ⇒ (a) aux opérateurs entre espaces distincts) :
+`⟪T* (T x), x⟫ = ⟪T x, T x⟫ ≥ 0`. -/
+theorem positif_adjoint_comp_self_general (T : E →ₗ[𝕜] F) :
+    positif (LinearMap.adjoint T ∘ₗ T) := by
+  rw [positif_iff]
+  refine ⟨auto_adjoint_adjoint_comp_self T, fun x => ?_⟩
+  have h1 : inner 𝕜 (LinearMap.adjoint T (T x)) x = inner 𝕜 (T x) (T x) := by
+    rw [LinearMap.adjoint_inner_left]
+  rw [LinearMap.comp_apply, h1, inner_self_eq_norm_sq]
+  positivity
+
+/-- **Vers 7.70** — pour un vecteur propre unitaire `v` de `T* ∘ₗ T` de
+valeur propre réelle `μ`, `‖T v‖² = μ`. -/
+theorem norm_sq_T_of_eigenvector_adjoint_comp_self {T : E →ₗ[𝕜] F} {μ : ℝ}
+    {v : E} (hv : (LinearMap.adjoint T ∘ₗ T) v = (μ : 𝕜) • v) (hv1 : ‖v‖ = 1) :
+    ‖T v‖ ^ 2 = μ := by
+  have h1 : inner 𝕜 (T v) (T v) = inner 𝕜 ((LinearMap.adjoint T) (T v)) v :=
+    (LinearMap.adjoint_inner_left T v (T v)).symm
+  have hcast : (starRingEnd 𝕜) (μ : 𝕜) = (μ : 𝕜) := by simp
+  rw [← LinearMap.comp_apply, hv, inner_smul_left, hcast, inner_self_eq_norm_sq_to_K,
+    inner_self_eq_norm_sq_to_K, hv1] at h1
+  simp at h1
+  exact_mod_cast h1
+
+/-- **Vers 7.70** — les valeurs propres de `T* ∘ₗ T`, lues dans une base
+orthonormée de vecteurs propres, sont non négatives : ce sont des carrés
+de normes. -/
+theorem eigenvalues_adjoint_comp_self_nonneg (T : E →ₗ[𝕜] F) :
+    ∃ (b : OrthonormalBasis (Fin (Module.finrank 𝕜 E)) 𝕜 E)
+      (μ : Fin (Module.finrank 𝕜 E) → ℝ),
+      (∀ i, (LinearMap.adjoint T ∘ₗ T) (b i) = (μ i : 𝕜) • b i) ∧ ∀ i, 0 ≤ μ i := by
+  obtain ⟨b, μ, hμ⟩ :=
+    auto_adjoint_orthonormalBasis_eigenvectors (LinearMap.adjoint T ∘ₗ T)
+      (auto_adjoint_adjoint_comp_self T)
+  refine ⟨b, μ, hμ, fun i => ?_⟩
+  have hn := norm_sq_T_of_eigenvector_adjoint_comp_self (hμ i) (b.orthonormal.norm_eq_one i)
+  rw [← hn]
+  positivity
+
+/-- **Vers 7.70** — les images par `T` de vecteurs propres de `T* ∘ₗ T`
+pour des valeurs propres distinctes sont orthogonales :
+`⟪T v, T w⟫ = μ ⟪v, w⟫ = ν ⟪v, w⟫`, d'où `⟪v, w⟫ = 0` dès que `μ ≠ ν`. -/
+theorem inner_T_of_eigenvectors_adjoint_comp_self {T : E →ₗ[𝕜] F} {μ ν : ℝ}
+    {v w : E} (hμ : (LinearMap.adjoint T ∘ₗ T) v = (μ : 𝕜) • v)
+    (hν : (LinearMap.adjoint T ∘ₗ T) w = (ν : 𝕜) • w) (hμν : μ ≠ ν) :
+    inner 𝕜 (T v) (T w) = 0 := by
+  have step : ∀ {a b : E} {ρ : ℝ}, (LinearMap.adjoint T ∘ₗ T) a = (ρ : 𝕜) • a →
+      inner 𝕜 (T a) (T b) = (ρ : 𝕜) * inner 𝕜 a b := by
+    intro a b ρ ha
+    rw [LinearMap.comp_apply] at ha
+    have hcast : (starRingEnd 𝕜) (ρ : 𝕜) = (ρ : 𝕜) := by simp
+    rw [← LinearMap.adjoint_inner_left T b (T a), ha, inner_smul_left, hcast]
+  have h2 := step (b := w) hμ
+  have h1 : inner 𝕜 (T v) (T w) = (ν : 𝕜) * inner 𝕜 v w := by
+    have hcast : (starRingEnd 𝕜) (ν : 𝕜) = (ν : 𝕜) := by simp
+    rw [← inner_conj_symm, step (b := v) hν, map_mul, hcast, inner_conj_symm]
+  have hdiff : ((ν : ℝ) : 𝕜) * inner 𝕜 v w = (μ : 𝕜) * inner 𝕜 v w := by rw [← h1, h2]
+  have hsub : (((ν : ℝ) : 𝕜) - (μ : 𝕜)) * inner 𝕜 v w = 0 := by
+    rw [sub_mul, hdiff, sub_self]
+  rcases mul_eq_zero.mp hsub with h | h
+  · have : ((ν : ℝ) : 𝕜) = (μ : 𝕜) := sub_eq_zero.mp h
+    exact absurd (by exact_mod_cast this : ν = μ) (Ne.symm hμν)
+  · rw [h1, h]
+    simp
+
+end ValeursSingulieres
 
 end
 
