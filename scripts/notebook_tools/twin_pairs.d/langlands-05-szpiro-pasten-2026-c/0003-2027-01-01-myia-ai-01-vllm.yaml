@@ -1,0 +1,22 @@
+date: '2027-01-01'
+by: myia-ai-01:vllm
+python_sha: 4a8d369efa17d037b97b2815c6b4528637f8ce4b
+csharp_sha: 1c1f14349f3139ec350a7a90c98188144e588b83
+content_python_sha: 5b1f96ca179ff15a4b6745a6e3650b387475ceda8abba90ecad1e9dfcf83df7f
+content_csharp_sha: 42425c0f5ac7e6900a6d92e715c57d214ff686f88034b1a425c0865347905a96
+rust_sha: 7b5b1bef178e3f9639fe2ca09ccc4210015b44a1
+content_rust_sha: d2f252d6fadfdb874cfe5f881bf92d4e69503ec3debfebf450c5edfdb3b07438
+reason: 'Audit de premiere main des trois carnets de LANGLANDS-05 apres inscription
+  de la jambe Rust dans la fiche unique du trio (demande du coordinateur myia-ai-01:CoursIA,
+  message ai01-20270101-1325-8 ; jambe Rust sur main depuis #36397). Python et C#
+  inchanges depuis l'attestation 0002 (blobs 4a8d369e et 1c1f1434). Cote Rust (blob
+  7b5b1bef) : 20 cellules dont 7 de code aux indices du jumeau Python, execution_count
+  2 a 8 (evcxr), aucune sortie en erreur ; les trois cellules qui impriment (5, 7,
+  10) rendent le texte du jumeau Python caractere par caractere (152, 385 et 294 caracteres)
+  ; registre de conformite : 3 mesures sur 3. Trois cellules markdown different du
+  Python : 0 (lien de navigation vers le jumeau Python au lieu du jumeau Rust), 1
+  (citation de Borcherds et sa glose reecrites sur sept lignes au lieu d'une), 19
+  (une ligne de cloture : ce carnet Rust rejoue le meme fil pedagogique que son jumeau
+  Python). Le jumeau C# garde sa propre structure (25 cellules, 8 de code, non alignee
+  par indice) et n est pas compare au Rust.'
+audit_kind: manual
