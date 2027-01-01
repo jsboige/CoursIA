@@ -477,7 +477,15 @@ def _cache_path(repo: str) -> Path:
 
 
 #: Version du cache de transport : un changement de forme invalide l'ancien.
-VERSION_CACHE = 2
+#:
+#: Incidence du 2027-01-01 : le champ `pr_ref` a ete ajoute aux claims sans
+#: bump de version. Le cache ecrit par cette version lisait alors `pr_ref`
+#: dans une version 2 du cache, etait accepte tel quel par la version 2
+#: deployee sur `main`, dont le `Claim` ne connait pas ce champ : l'organe
+#: plantait en `TypeError: Claim.__init__() got an unexpected keyword
+#: argument 'pr_ref'`. Un changement de forme du payload ** bumps** donc la
+#: version : chaque version ignore le cache de l'autre et relit ses sources.
+VERSION_CACHE = 3
 
 
 def _charger_cache(repo: str, ttl_s: int) -> dict | None:

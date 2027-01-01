@@ -628,3 +628,47 @@ def test_une_pr_illisible_vaut_closed_et_ne_bloque_pas(monkeypatch):
     etats = organe._etats_pr({4242, 7}, [{"number": 7}])
     assert etats[7] == "OPEN"
     assert etats[4242] == "CLOSED"
+
+
+# --- Le cache de transport : une difference de forme degrade, ne plante pas --
+
+
+def test_un_cache_avec_un_champ_inconnu_ne_casse_pas_la_reconstruction():
+    """Un payload de cache ecrit par une autre version reste lisible."""
+    donnees = {
+        "pages": [{
+            "station": 7, "serie": "Grothendieck", "nom": "GROTH-13",
+            "chemin_csharp": "X-CSharp.ipynb", "chemin_python": "X-Python.ipynb",
+            "chemin_rust": "X-Rust.ipynb",
+            "champ_ajoute_par_une_autre_version": 42,
+        }],
+        "issues": [],
+        "claims": [{
+            "lane": "myia-a:CoursIA-2", "issue": 32251, "marker": "CLAIMED",
+            "created_at": "2026-12-15T10:00:00Z", "paths": None, "url": "",
+            "action": "open", "titre_issue": "Rust", "pr_ref": 36493,
+            "champ_ajoute_par_une_autre_version": 42,
+        }],
+        "prs_index": {},
+    }
+    pages, issues, claims, prs_index = analyse._reconstruire(donnees)
+    assert len(pages) == 1 and pages[0].nom == "GROTH-13"
+    assert len(claims) == 1
+    assert claims[0].pr_ref == 36493
+    assert not hasattr(claims[0], "champ_ajoute_par_une_autre_version")
+
+
+def test_le_cache_de_transport_ignore_un_cache_d_une_autre_version(tmp_path,
+                                                                 monkeypatch):
+    """Un cache ecrit par une autre version de l'organe est relu, pas lu."""
+    monkeypatch.setattr(organe, "_cache_path", lambda repo: tmp_path / "cache.json")
+    donnees = {"pages": [], "issues": [], "claims": [], "prs_index": {}}
+    organe._ecrire_cache("repo", donnees)
+    assert organe._charger_cache("repo", 3600) == donnees
+
+    # Une version de cache anterieure (schema different) est refusee.
+    chemin = tmp_path / "cache.json"
+    brut = json.loads(chemin.read_text(encoding="utf-8"))
+    brut["version"] = organe.VERSION_CACHE - 1
+    chemin.write_text(json.dumps(brut), encoding="utf-8")
+    assert organe._charger_cache("repo", 3600) is None

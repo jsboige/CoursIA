@@ -33,7 +33,7 @@ from __future__ import annotations
 import datetime
 import fnmatch
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from pathlib import Path
 
 #: Racine des carnets dans l'arbre du dépôt.
@@ -620,11 +620,35 @@ def detecter_doubles(lines: list[Ligne], claims: dict[str, Claim]) -> list[dict]
     return resultat
 
 
+#: Les champs connus des structures relues d'un cache.
+_CHAMPS_PAGE = frozenset(f.name for f in fields(Page))
+_CHAMPS_CLAIM = frozenset(f.name for f in fields(Claim))
+
+
+def _page_de(donnees: dict) -> Page:
+    """Une page relue d'un cache : un champ inconnu est ignore.
+
+    Le cache de transport peut avoir ete ecrit par une version qui ne
+    connait pas tous les champs (ou qui en connait un de plus) : une
+    difference de forme doit **degrader** l'organe, pas le planter.
+    """
+    return Page(**{k: v for k, v in donnees.items() if k in _CHAMPS_PAGE})
+
+
+def _claim_de(donnees: dict) -> Claim:
+    """Un claim relu d'un cache : un champ inconnu est ignore.
+
+    Memes raisons que `_page_de` : le champ `pr_ref` ajoute apres coup
+    faisait planter l'organe sur un cache ecrit par une autre version.
+    """
+    return Claim(**{k: v for k, v in donnees.items() if k in _CHAMPS_CLAIM})
+
+
 def _reconstruire(donnees: dict) -> tuple[list[Page], list[dict], list[Claim],
                                           dict[str, list[dict]]]:
-    pages = [Page(**p) for p in donnees["pages"]]
+    pages = [_page_de(p) for p in donnees["pages"]]
     issues = donnees["issues"]
-    claims = [Claim(**c) for c in donnees["claims"]]
+    claims = [_claim_de(c) for c in donnees["claims"]]
     prs_index = donnees["prs_index"]
     return pages, issues, claims, prs_index
 
