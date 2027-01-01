@@ -1,0 +1,9 @@
+date: '2027-01-01'
+by: myia-po-2027:CoursIA-2
+python_sha: c6f60df98278404dfbad5bc1db3e5e4337ddd9d3
+content_python_sha: 4ecb31913d8717fc5aeaad8ffa5716313c11e412c1d7eb7984daac83007cb9d8
+rust_sha: 5bcb2d6a770b8d962d547af505747adaff6d94f9
+content_rust_sha: 1be1a6b9f074d7a515b21c9558f45a09ffadf2dc2879aa8d5647f535a74a7c37
+reason: 're-scellement apres correctif P2 : la formule donne 64 contre 129 pour r
+  = 64'
+audit_kind: measured
