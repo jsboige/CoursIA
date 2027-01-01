@@ -7,7 +7,10 @@ content_csharp_sha: 8331214921f55974f4cf2f0b20d6c810265e71063587c22e7160af2f5142
 rust_sha: 59c7a9676b53314421ce9267a71765c15d604c38
 content_rust_sha: 918876f379badf7369f9b5cf52f05fc78cfea6c98e8fd559a0e88bb3b1b7068d
 reason: 'Arete de navigation vers le carnet 09 ajoutee dans la barre d en-tete des
-  trois cotes (Python, C#, Rust) : une ligne de markdown par carnet, aucune cellule
-  de code, aucune sortie et aucun identifiant de cellule touches ; le carnet 09 n
-  existe qu en Python.'
+  trois cotes (Python, C#, Rust), le carnet 09 n existant qu en Python. Mesure cellule
+  par cellule contre origin/main : seule la cellule d en-tete change de texte dans
+  chaque carnet ; cote C#, les cellules markdown 10 et 12 changent seulement de
+  decoupage en elements de source (texte joint identique) ; cote Rust, un saut de
+  ligne final est ajoute en fin de fichier. 0 cellule de code, 0 sortie, 0 execution_count,
+  0 identifiant de cellule et 0 metadonnee modifies des trois cotes.'
 audit_kind: manual
