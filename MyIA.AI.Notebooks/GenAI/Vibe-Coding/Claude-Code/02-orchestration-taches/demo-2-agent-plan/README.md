@@ -49,17 +49,17 @@ Le mode Plan est une approche de travail où Claude :
 
 Dans une copie de travail, préparez [Claude Code](../../docs/INSTALLATION-CLAUDE-CODE.md) et un accès au modèle. Consultez `claude --help` pour les options de votre version avant de démarrer. Relisez le plan assez tôt pour pouvoir changer d'avis, comme si vous alliez le transmettre à une autre personne.
 
-Il y a deux façons d'utiliser le mode Plan :
+Distinguez le mode de permissions Plan d'une simple demande textuelle de plan :
 
-#### Option 1 : Via la ligne de commande
+#### Mode de permissions : via la ligne de commande
 
 ```bash
 claude --permission-mode plan
 ```
 
-En mode plan, Claude ne peut que lire et explorer, pas modifier.
+Le mode de permissions Plan encadre les actions possibles. Vérifiez le mode actif et les permissions proposées par votre version avant toute modification.
 
-#### Option 2 : En demandant explicitement
+#### Demande textuelle : sans changer le mode
 
 ```
 Planifie comment implémenter [fonctionnalité] sans modifier le code pour l'instant.
@@ -98,7 +98,7 @@ Dans une copie du [projet d'exemple](../../01-decouverte/demo-2-references-conte
 
 Dans l'état initial, `a@b` est refusé mais `a@b.` est accepté : la présence d'un point dans le domaine ne vérifie pas qu'un caractère le suit. Les tests existants couvrent notamment un domaine sans point et un domaine absent ; recherchez-les avant d'ajouter le cas manquant : un exemple proche peut laisser le cas précis sans réponse.
 
-Demandez les résultats attendus avant et après correction, le changement minimal et un retour arrière qui préserve les modifications antérieures. Dans la copie fournie, les tests des utilitaires réussissent alors que le lancement du programme principal échoue séparément à l'import de `models.user` ; conservez cette distinction dans le plan. La commande `python -m pytest -q tests/` est un critère observable, contrairement à une promesse vague comme « le code sera plus robuste ».
+Demandez les premiers tests, leurs résultats attendus avant et après correction, le changement minimal et un retour arrière qui préserve les modifications antérieures. Dans la copie fournie, les tests des utilitaires réussissent alors que le lancement du programme principal échoue séparément à l'import de `models.user` ; conservez cette distinction dans le plan. La commande `python -m pytest -q tests/` est un critère observable, contrairement à une promesse vague comme « le code sera plus robuste ».
 
 Relisez le périmètre proposé : quelle exigence justifierait une nouvelle dépendance ou une modification du programme principal ? Sans besoin établi, limitez le plan aux utilitaires et à leurs tests. Pour le retour arrière, identifiez les changements propres à cette intervention et la commande à rejouer après leur retrait.
 

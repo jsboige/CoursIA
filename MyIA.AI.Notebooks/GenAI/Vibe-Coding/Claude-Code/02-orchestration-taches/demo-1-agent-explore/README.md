@@ -121,7 +121,7 @@ Génère un fichier ARCHITECTURE.md qui documente :
 
 ## Vérifier une carte d'imports
 
-Dans une copie du [projet exemple](../../01-decouverte/demo-2-references-contexte/ressources/projet-exemple/README.md), comparez les imports du [programme principal](../../01-decouverte/demo-2-references-contexte/ressources/projet-exemple/src/main.py) et des [tests](../../01-decouverte/demo-2-references-contexte/ressources/projet-exemple/tests/test_utils.py), puis consultez les [utilitaires](../../01-decouverte/demo-2-references-contexte/ressources/projet-exemple/src/utils.py). Pour chaque flèche du diagramme, relevez le symbole, son emplacement et le fichier qui le définit. Distinguez une définition introuvable dans le périmètre examiné d'un fichier que vous n'avez pas encore consulté.
+Dans une copie du [projet exemple](../../01-decouverte/demo-2-references-contexte/ressources/projet-exemple/README.md), comparez les imports du [programme principal](../../01-decouverte/demo-2-references-contexte/ressources/projet-exemple/src/main.py) et des [tests](../../01-decouverte/demo-2-references-contexte/ressources/projet-exemple/tests/test_utils.py), puis consultez les [utilitaires](../../01-decouverte/demo-2-references-contexte/ressources/projet-exemple/src/utils.py). Si une flèche relie le programme au modèle utilisateur, quel fichier la justifie ? Que dessiner si l'import existe mais que la définition reste introuvable ? Pour chaque flèche du diagramme, relevez le symbole, son emplacement et le fichier qui le définit. Distinguez une définition introuvable dans le périmètre examiné d'un fichier que vous n'avez pas encore consulté.
 
 Vous pouvez construire cette carte à la main. Pour essayer la délégation à Explore, utilisez Claude Code avec un accès au modèle et vérifiez dans la trace si le sous-agent a effectivement été appelé. Ouvrez la copie à la racine contenant `src/` et `tests/` ; dans un grand dépôt, précisez le dossier, la question et la profondeur de recherche souhaitée. Le [guide d'installation](../../docs/INSTALLATION-CLAUDE-CODE.md) prépare la partie assistée.
 
@@ -142,7 +142,7 @@ flowchart LR
 
 Dans le [projet de statistiques](../../notebooks/examples/sample_project/main.py), retrouvez les appels à `calculate_statistics` et `format_report`, puis leurs définitions dans [utils.py](../../notebooks/examples/sample_project/utils.py). Distinguez les preuves du trajet des données des éléments de la trace qui établiraient une délégation effective à un sous-agent. Le [carnet Vibe-04](../../notebooks/Vibe-04-Claude-CLI-Agents-Python.ipynb) propose aussi une exploration de ce projet : sa cellule configure la CLI avec les outils `Read`, `Glob` et `Grep`, ce qui ne prouve pas à lui seul une délégation réelle.
 
-Pour le trajet HTTP proposé plus haut, choisissez une route et une révision précise de [Flask](https://github.com/pallets/flask) ou [Express](https://github.com/expressjs/express) ; suivez son enregistrement jusqu'à la réponse et repérez où une erreur modifie le parcours.
+Pour le trajet HTTP proposé plus haut, choisissez une route et une révision précise de [Flask](https://github.com/pallets/flask) ou [Express](https://github.com/expressjs/express) ; suivez son enregistrement jusqu'à la réponse et repérez le premier endroit où une erreur modifie le parcours.
 
 ## Exercice pratique
 
