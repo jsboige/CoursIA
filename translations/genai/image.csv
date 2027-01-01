@@ -8428,7 +8428,7 @@ print(""\n➡️  Prochain notebook: 02-2-FLUX-1-Advanced-Generation.ipynb"")",,
 MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb,6c3bb47b,code,fr,d8cfd07b7b0f3965,"# Parameters
 BATCH_MODE = ""true""
 ",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb,cell-0,markdown,fr,da99efd2ad82d9ed,"**Navigation** : [Index](../../README.md) | [<< Précédent](../01-Foundation/Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb) | [Suivant >>](02-3-Generation-Image-MMDiT.ipynb)
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb,cell-0,markdown,fr,7c39405d4ff95821,"**Navigation** : [Index](../../README.md) | [<< Précédent](../01-Foundation/Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb) | [Suivant >>](Image-02-3-Generation-Image-MMDiT-Python.ipynb)
 
 # Génération d'images haute qualité
 
@@ -8478,7 +8478,7 @@ flowchart TD
 
 - Module 00-GenAI-Environment complété
 - GPU avec 12GB+ VRAM (pour exécution locale)
-- Ou clé API pour services cloud (fal.ai, Replicate)",,,,,,,,da99efd2ad82d9ed,,,,,,,,,,,,,,,
+- Ou clé API pour services cloud (fal.ai, Replicate)",,,,,,,,7c39405d4ff95821,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb,f1ux2adv,markdown,fr,7dd965b29fffbc89,"**Lire le graphe ci-dessus.** Il se parcourt de haut en bas : le prompt part vers deux encodeurs en parallèle, leurs représentations se rejoignent dans le transformeur de diffusion, et le décodeur VAE ramène le résultat en pixels.
 
 > **Lecture.** FLUX.1 combine **deux encodeurs de texte** complémentaires : T5-XXL
@@ -9343,7 +9343,7 @@ MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qual
 # =============================================================================
 
 print(""3 exercices disponibles dans les sections 4, 7 et 9 du notebook"")",,,,,,,,03e02fc9dfe40357,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb,cell-18,markdown,fr,15a549a2a7862fe1,"## 11. Récapitulatif et Points Clés
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb,cell-18,markdown,fr,46cd9d49942fbd12,"## 11. Récapitulatif et Points Clés
 
 ### Paramètres FLUX.1
 
@@ -9372,7 +9372,7 @@ MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qual
 
 - [FLUX.1 on HuggingFace](https://huggingface.co/black-forest-labs)
 - [fal.ai Documentation](https://fal.ai/models/fal-ai/flux)
-- Notebook suivant: **02-3-Generation-Image-MMDiT**
+- Notebook suivant: **Image-02-3-Generation-Image-MMDiT-Python**
 
 ### Références savantes
 
@@ -9382,8 +9382,8 @@ MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qual
 - **Su, J., Lu, Y., Pan, S., Murtadha, A., Wen, B., & Liu, Y.** (2021). *RoFormer: Enhanced Transformer with Rotary Position Embedding* (RoPE). arXiv:2104.09864.
 - **Raffel, C., Shazeer, N., Roberts, A., et al.** (2020). *Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer* (T5). JMLR, arXiv:1910.10683. — T5-XXL, encodeur de texte principal de FLUX.1.
 - **Radford, A., Kim, J. W., Hallacy, C., et al.** (2021). *Learning Transferable Visual Models From Natural Language Supervision* (CLIP). arXiv:2103.00020.
-- **Kingma, D. P., & Welling, M.** (2013). *Auto-Encoding Variational Bayes* (VAE). ICLR 2014, arXiv:1312.6114. — Décodeur VAE latent → pixel space.",,,,,,,,15a549a2a7862fe1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb,cell-19,code,fr,b409aa1c573be7a7,"# =============================================================================
+- **Kingma, D. P., & Welling, M.** (2013). *Auto-Encoding Variational Bayes* (VAE). ICLR 2014, arXiv:1312.6114. — Décodeur VAE latent → pixel space.",,,,,,,,46cd9d49942fbd12,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb,cell-19,code,fr,85486869322523e0,"# =============================================================================
 # FIN DU NOTEBOOK
 # =============================================================================
 
@@ -9398,8 +9398,8 @@ print(""   • Analyse des inference steps"")
 print(""   • Ratios d'aspect"")
 print(""   • Prompt engineering avancé"")
 print(""   • Génération de texte dans les images"")
-print(""\n➡️  Prochain notebook: 02-3-Generation-Image-MMDiT.ipynb"")",,,,,,,,b409aa1c573be7a7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,cell-0,markdown,fr,c89f6ccd7a425742,"**Navigation** : [Index](../../README.md) | [<< Précédent](Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb) | [Suivant >>](Image-02-4-Z-Image-Lumina2-Python.ipynb)
+print(""\n➡️  Prochain notebook: Image-02-3-Generation-Image-MMDiT-Python.ipynb"")",,,,,,,,85486869322523e0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,cell-0,markdown,fr,c89f6ccd7a425742,"**Navigation** : [Index](../../README.md) | [<< Précédent](Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb) | [Suivant >>](Image-02-4-Z-Image-Lumina2-Python.ipynb)
 
 # Génération d'images de pointe (MMDiT)
 
@@ -9443,7 +9443,7 @@ MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,cell
 - Module 00-GenAI-Environment complété
 - GPU avec 8GB+ VRAM (Medium) ou 16GB+ (Large)
 - Token HuggingFace avec acceptation licence SD 3.5",,,,,,,,c89f6ccd7a425742,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,5d35mmdt,markdown,fr,1f23edf5340da1de,"Le diagramme ci-dessous rend l'architecture **MMDiT** sous forme de graphe : le
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,5d35mmdt,markdown,fr,1f23edf5340da1de,"Le diagramme ci-dessous rend l'architecture **MMDiT** sous forme de graphe : le
 **triple encodeur** de texte alimente le transformeur de diffusion multimodal, puis le
 VAE 16 canaux decode l'image finale.
 
@@ -9472,7 +9472,7 @@ flowchart TD
 > *flow matching* (rectified flow). Le **VAE a 16 canaux** restitue une image nette en
 > 1024x1024.
 ",,,,,,,,1f23edf5340da1de,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,cell-1,code,fr,e093089d4637ae49,"# Verification des dependances externes
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,cell-1,code,fr,e093089d4637ae49,"# Verification des dependances externes
 import importlib
 
 _DEPS_STATUS = {}
@@ -9569,8 +9569,8 @@ print(""║   Stable Diffusion 3.5 - Génération de Pointe     ║"")
 print(""╚════════════════════════════════════════════════════╝"")
 print(f""\n📅 Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"")
 print(f""\n🔑 HuggingFace: {'✅ Token configuré' if HF_TOKEN else '❌ Token manquant'}"")",,,,,,,,e093089d4637ae49,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,wqeyek1l0kb,markdown,fr,95f986efe8bd0fdd,"L'environnement est initialise. La cellule suivante detecte le GPU disponible et recommande la variante SD 3.5 adaptee (Medium 2B pour 8GB, Large 8B pour 16GB+, Large Turbo pour generation rapide).",,,,,,,,95f986efe8bd0fdd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,cell-2,code,fr,b3653e0ab049b2b8,"# =============================================================================
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,wqeyek1l0kb,markdown,fr,95f986efe8bd0fdd,"L'environnement est initialise. La cellule suivante detecte le GPU disponible et recommande la variante SD 3.5 adaptee (Medium 2B pour 8GB, Large 8B pour 16GB+, Large Turbo pour generation rapide).",,,,,,,,95f986efe8bd0fdd,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,cell-2,code,fr,b3653e0ab049b2b8,"# =============================================================================
 # 2. DÉTECTION GPU ET CONFIGURATION
 # =============================================================================
 
@@ -9606,8 +9606,8 @@ if GPU_NAME:
         print(f""   ✅ Recommandation: {RECOMMENDED_MODEL.split('/')[-1]}"")
 else:
     print(""\n⚠️ Pas de GPU CUDA détecté"")",,,,,,,,b3653e0ab049b2b8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,aqnoup5iaz8,markdown,fr,4127f504fb18804c,"La detection GPU est effectuee et le modèle recommande est determine selon la VRAM disponible. La cellule suivante définit la classe `SD35Client` qui gere le chargement du pipeline SD 3.5 et l'optimisation memoire (CPU offload, attention slicing).",,,,,,,,4127f504fb18804c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,cell-3,code,fr,3e5630cc0ad12c55,"# =============================================================================
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,aqnoup5iaz8,markdown,fr,4127f504fb18804c,"La detection GPU est effectuee et le modèle recommande est determine selon la VRAM disponible. La cellule suivante définit la classe `SD35Client` qui gere le chargement du pipeline SD 3.5 et l'optimisation memoire (CPU offload, attention slicing).",,,,,,,,4127f504fb18804c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,cell-3,code,fr,3e5630cc0ad12c55,"# =============================================================================
 # 3. CLIENT SD 3.5
 # =============================================================================
 
@@ -9731,10 +9731,10 @@ try:
 except (ValueError, Exception) as e:
     print(f""SD35 non initialise: {e}"")
     sd35 = None",,,,,,,,3e5630cc0ad12c55,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,cell-4,markdown,fr,c99a4ffb012991eb,"## 4. Generation de Base
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,cell-4,markdown,fr,c99a4ffb012991eb,"## 4. Generation de Base
 
 Le pipeline SD 3.5 est maintenant initialise. Cette section genere une première image avec un prompt complexe (phenix, flames, dark fantasy) pour evaluer la capacite du modèle a rendre les details fins et les effets de lumiere. Le paramètre `seed=42` garantit la reproductibilite du résultat.",,,,,,,,c99a4ffb012991eb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,cell-5,code,fr,e69e8a5682ffe9ba,"# =============================================================================
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,cell-5,code,fr,e69e8a5682ffe9ba,"# =============================================================================
 # 4. GÉNÉRATION DE BASE
 # =============================================================================
 
@@ -9758,7 +9758,7 @@ if sd35:
         plt.show()
 else:
     print(""⚠️ SD35 non initialisé"")",,,,,,,,e69e8a5682ffe9ba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,16783619,markdown,fr,a8570b2a72492102,"### Exercice 1 : Portrait artistique avec différentes valeurs CFG
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,16783619,markdown,fr,a8570b2a72492102,"### Exercice 1 : Portrait artistique avec différentes valeurs CFG
 
 Le **CFG Scale** (Classifier-Free Guidance) est un paramètre cle qui contrôle le degré d'adherence du modèle au prompt. Pour un portrait artistique, différentes valeurs CFG produisent des résultats très différents : bas CFG = plus creatif, haut CFG = plus fidele au prompt.
 
@@ -9769,7 +9769,7 @@ Le **CFG Scale** (Classifier-Free Guidance) est un paramètre cle qui contrôle 
 - `# Étape 2` : Boucler sur les valeurs CFG [3.0, 5.0, 7.0]
 - `# Étape 3` : Appeler `sd35.generate(prompt=..., guidance_scale=cfg, seed=42)` pour chaque valeur
 - `# Indice` : Un CFG bas (3.0) donnera un style plus libre, un CFG haut (7.0) suivra le prompt plus fidelement",,,,,,,,a8570b2a72492102,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,8d94cab8,code,fr,c7c3f204b56e6ed4,"# Exercice 1 : Portrait artistique avec differentes valeurs CFG
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,8d94cab8,code,fr,c7c3f204b56e6ed4,"# Exercice 1 : Portrait artistique avec differentes valeurs CFG
 # TODO etudiant : generer un portrait style huile avec 3 valeurs de CFG
 
 portrait_prompt = None  # TODO etudiant : definir un prompt de portrait en style huile
@@ -9782,10 +9782,10 @@ cfg_values = [3.0, 5.0, 7.0]
 
 # TODO etudiant : afficher les 3 portraits cote a cote
 print(""Exercice a completer"")",,,,,,,,c7c3f204b56e6ed4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,cell-6,markdown,fr,a0f81649ef6871fc,"## 5. Analyse CFG Scale
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,cell-6,markdown,fr,a0f81649ef6871fc,"## 5. Analyse CFG Scale
 
 Le **CFG Scale** (Classifier-Free Guidance) contrôle le degré d'adherence du modèle au prompt textuel. Une valeur basse (2.0) produit des images plus creatives mais potentiellement hors-sujet, tandis qu'une valeur elevee (10.0) suit le prompt plus fidelement mais risque de sur-saturer les couleurs. Cette section genere une grille comparative pour observer cet effet.",,,,,,,,a0f81649ef6871fc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,cell-7,code,fr,0777494a726dfe4e,"# =============================================================================
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,cell-7,code,fr,0777494a726dfe4e,"# =============================================================================
 # 5. ANALYSE CFG SCALE
 # =============================================================================
 
@@ -9816,10 +9816,10 @@ elif sd35:
     print(""Mode Turbo: CFG fixé à 0"")
 else:
     print(""⚠️ SD35 non initialisé"")",,,,,,,,0777494a726dfe4e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,cell-8,markdown,fr,5f7d04b9f2655b8e,"## 6. Comparaison Inference Steps
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,cell-8,markdown,fr,5f7d04b9f2655b8e,"## 6. Comparaison Inference Steps
 
 Le nombre de **steps d'inference** determine combien d'itérations de denoise le modèle effectue. Plus de steps produisent généralement des images plus detaillees, mais avec des rendements decroissants. Cette section compare plusieurs valeurs (10, 20, 28, 40 steps) pour trouver le point optimal entre qualite et temps de calcul.",,,,,,,,5f7d04b9f2655b8e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,cell-9,code,fr,a117f8349f62bd4c,"# =============================================================================
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,cell-9,code,fr,a117f8349f62bd4c,"# =============================================================================
 # 6. ANALYSE INFERENCE STEPS
 # =============================================================================
 
@@ -9850,7 +9850,7 @@ if sd35:
         plt.show()
 else:
     print(""⚠️ SD35 non initialisé"")",,,,,,,,a117f8349f62bd4c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,866debf2,markdown,fr,f62b8c872019f12b,"### Exercice 2 : Generation en différents ratios d'aspect
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,866debf2,markdown,fr,f62b8c872019f12b,"### Exercice 2 : Generation en différents ratios d'aspect
 
 SD 3.5 supporte différentes resolutions. Le ratio d'aspect modifie la composition de l'image : un format paysage (16:9) convient aux panoramas, un format portrait (9:16) aux personnages, et le carre (1:1) aux sujets centres.
 
@@ -9861,7 +9861,7 @@ SD 3.5 supporte différentes resolutions. Le ratio d'aspect modifie la compositi
 - `# Étape 2` : Calculer les dimensions : 1024x1024 (1:1), 1344x768 (16:9), 768x1344 (9:16)
 - `# Étape 3` : Generer avec `sd35.generate(width=..., height=...)` en gardant le même seed
 - `# Indice` : Les dimensions doivent etre des multiples de 8 pour etre compatibles avec le VAE",,,,,,,,f62b8c872019f12b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,13f615e1,code,fr,3bc205ac035783be,"# Exercice 2 : Generation en differents ratios d'aspect
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,13f615e1,code,fr,3bc205ac035783be,"# Exercice 2 : Generation en differents ratios d'aspect
 # TODO etudiant : generer la meme scene en 3 ratios (1:1, 16:9, 9:16)
 
 ratio_prompt = None  # TODO etudiant : definir un prompt avec elements horizontaux et verticaux
@@ -9874,10 +9874,10 @@ aspect_ratios = [(""1:1"", 1024, 1024), (""16:9"", 1344, 768), (""9:16"", 768, 1
 
 # TODO etudiant : afficher les 3 resultats avec leurs dimensions respectives
 print(""Exercice a completer"")",,,,,,,,3bc205ac035783be,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,cell-10,markdown,fr,7af0cb1f1e7670c7,"## 7. Styles Artistiques
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,cell-10,markdown,fr,7af0cb1f1e7670c7,"## 7. Styles Artistiques
 
 Le même sujet peut etre interprete dans des styles visuels très différents selon le prompt. Cette section compare quatre styles (photorealiste, peinture a l'huile, anime, aquarelle) sur un sujet identique pour observer comment les mots-cles de style influencent la sortie du modèle.",,,,,,,,7af0cb1f1e7670c7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,cell-11,code,fr,8e3ca788bc90c9a2,"# =============================================================================
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,cell-11,code,fr,8e3ca788bc90c9a2,"# =============================================================================
 # 7. STYLES ARTISTIQUES
 # =============================================================================
 
@@ -9912,7 +9912,7 @@ if sd35:
         plt.show()
 else:
     print(""⚠️ SD35 non initialisé"")",,,,,,,,8e3ca788bc90c9a2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,5a9f825c,markdown,fr,2244e0c4b7105473,"### Exercice 3 : Impact des negative prompts sur la qualite
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,5a9f825c,markdown,fr,2244e0c4b7105473,"### Exercice 3 : Impact des negative prompts sur la qualite
 
 Le `negative_prompt` guide le modèle en specifier ce qu'il doit eviter. Un bon negative prompt peut ameliorer significativement la qualite en eliminant les artefacts courants (flou, distorsions, basse qualite).
 
@@ -9923,7 +9923,7 @@ Le `negative_prompt` guide le modèle en specifier ce qu'il doit eviter. Un bon 
 - `# Étape 2` : Définir 3 negative prompts de complexite croissante : (a) chaîne vide, (b) ""blurry, low quality"", (c) ""blurry, low quality, distorted, deformed, ugly, watermark""
 - `# Étape 3` : Generer avec `sd35.generate()` en fixant le même `seed` pour chaque variation
 - `# Indice` : Observez comment le negative prompt elimine progressivement les artefacts indesirables",,,,,,,,2244e0c4b7105473,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,b8cc6cd4,code,fr,4bb05c72d2636166,"# Exercice 3 : Impact des negative prompts sur la qualite
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,b8cc6cd4,code,fr,4bb05c72d2636166,"# Exercice 3 : Impact des negative prompts sur la qualite
 # TODO etudiant : comparer 3 niveaux de negative prompts
 
 neg_prompt_subject = None  # TODO etudiant : definir un prompt detaille
@@ -9936,7 +9936,7 @@ negative_prompts = None  # TODO etudiant : definir une liste de 3 negative promp
 
 # TODO etudiant : afficher les 3 resultats cote a cote
 print(""Exercice a completer"")",,,,,,,,4bb05c72d2636166,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,cell-12,markdown,fr,7d247d229761ae15,"## 8. Recapitulatif des Exercices
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,cell-12,markdown,fr,7d247d229761ae15,"## 8. Recapitulatif des Exercices
 
 Les exercices pratiques sont repartis dans le notebook aux endroits stratégiques :
 
@@ -9947,17 +9947,17 @@ Les exercices pratiques sont repartis dans le notebook aux endroits stratégique
 | **Exercice 3** | Section 7 (après styles artistiques) | Impact des negative prompts | Après comparaison styles |
 
 Chaque exercice est precede d'un bloc markdown avec les objectifs et indices, suivi d'une cellule de code a completer.",,,,,,,,7d247d229761ae15,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,cell-13,code,fr,cddde845e63cc544,"# =============================================================================
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,cell-13,code,fr,cddde845e63cc544,"# =============================================================================
 # Les exercices sont maintenant disponibles directement dans le notebook
 # aux sections 4, 6 et 7. Cherchez les cellules ""### Exercice N"" pour
 # les trouver et les completer.
 # =============================================================================
 
 print(""3 exercices disponibles dans les sections 4, 6 et 7 du notebook"")",,,,,,,,cddde845e63cc544,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,cell-14,markdown,fr,36727e9ef5720be9,"## 9. Nettoyage Memoire
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,cell-14,markdown,fr,36727e9ef5720be9,"## 9. Nettoyage Memoire
 
 Les modèles de diffusion comme SD 3.5 occupent plusieurs gigaoctets de VRAM. La cellule suivante libere le pipeline et la memoire GPU pour permettre l'exécution d'autres notebooks sans redemarrer le kernel. Le pattern `del pipeline; torch.cuda.empty_cache()` est la méthode standard pour liberer la memoire en PyTorch.",,,,,,,,36727e9ef5720be9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,cell-15,code,fr,6b397f74629d733d,"# =============================================================================
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,cell-15,code,fr,6b397f74629d733d,"# =============================================================================
 # 9. NETTOYAGE
 # =============================================================================
 
@@ -9969,7 +9969,7 @@ if sd35:
     if torch.cuda.is_available():
         vram_after = torch.cuda.memory_allocated() / 1e9
         print(f""   Libéré: {vram_before - vram_after:.1f} GB"")",,,,,,,,6b397f74629d733d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,cell-16,markdown,fr,839b93af5b827b85,"## 10. Récapitulatif
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,cell-16,markdown,fr,839b93af5b827b85,"## 10. Récapitulatif
 
 ### Paramètres SD 3.5
 
@@ -9992,7 +9992,7 @@ MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,cell
 - **Lipman, Y., Chen, R. T. Q., Ben-Hamu, H., Nickel, M., & Le, M.** (2023). *Flow Matching for Generative Modeling*. ICLR 2023, arXiv:2210.02747. — Formulation théorique du Flow Matching dont le rectified flow est un cas particulier.
 - **Radford, A., Kim, J. W., Hallacy, C., et al.** (2021). *Learning Transferable Visual Models From Natural Language Supervision* (CLIP). arXiv:2103.00020. — Encodeurs de texte/image CLIP-L et CLIP-G utilisés par SD 3.5.
 - **Raffel, C., Shazeer, N., Roberts, A., et al.** (2020). *Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer* (T5). JMLR, arXiv:1910.10683. — T5-XXL, troisième encodeur de texte de SD 3.5 pour la compréhension fine des prompts.",,,,,,,,839b93af5b827b85,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,cell-17,code,fr,73c0bbf33741f4f3,"# =============================================================================
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,cell-17,code,fr,73c0bbf33741f4f3,"# =============================================================================
 # FIN DU NOTEBOOK
 # =============================================================================
 
@@ -10009,7 +10009,7 @@ print(""\n🖼️ Images générées dans cette session:"", sd35.generated_count
 if sd35 and sd35.generated_count == 0:
     print(""⚠️ Mode dégradé : aucune image générée — voir l'erreur de chargement section 4"")
 print(""\n➡️  Prochain module: 03-Images-Orchestration/"")",,,,,,,,73c0bbf33741f4f3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-4-Z-Image-Lumina2-Python.ipynb,cc311e1c,markdown,fr,72b7bedcf6f59e75,"**Navigation** : [Index](../../README.md) | [<< Précédent](02-3-Generation-Image-MMDiT.ipynb)
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-4-Z-Image-Lumina2-Python.ipynb,cc311e1c,markdown,fr,4639440026127970,"**Navigation** : [Index](../../README.md) | [<< Précédent](Image-02-3-Generation-Image-MMDiT-Python.ipynb)
 
 # Z-Image (Lumina-2) : Generation Avancee avec ComfyUI
 
@@ -10045,7 +10045,7 @@ L'approche GGUF (z_image_turbo + gemma CLIP) a ete abandonnee en raison d'incomp
 ## Prerequis
 - Service `comfyui-qwen` actif
 - Node installe : LuminaDiffusersNode (ComfyUI-Lumina-Next-SFT-DiffusersWrapper)
-- VAE : sdxl_vae.safetensors dans models/vae/",,,,,,,,72b7bedcf6f59e75,,,,,,,,,,,,,,,
+- VAE : sdxl_vae.safetensors dans models/vae/",,,,,,,,4639440026127970,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-4-Z-Image-Lumina2-Python.ipynb,1f6097c8,code,fr,1b4a3a41373de12a,"# Verification des dependances externes
 import importlib
 
@@ -11294,7 +11294,7 @@ Ce notebook illustre l'orchestration de plusieurs moteurs de generation d'images
 - Implementer un système de scoring automatise (CLIP score, similarite text-image)
 - Paralleliser les appels avec `asyncio` pour reduire le temps d'attente total
 - Sauvegarder les résultats dans un tableau comparatif avec metadonnees (temps, resolution, score)",,,,,,,,836f1d62e949f58a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-2-Workflow-Orchestration-Python.ipynb,cell-0,markdown,fr,e756f3a62529a4f9,"**Navigation** : [Index](../../README.md) | [<< Précédent](Image-03-1-Multi-Model-Comparison-Python.ipynb) | [Suivant >>](03-3-Performance-Optimization.ipynb)
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-2-Workflow-Orchestration-Python.ipynb,cell-0,markdown,fr,8f2f8aaaa7bd261d,"**Navigation** : [Index](../../README.md) | [<< Précédent](Image-03-1-Multi-Model-Comparison-Python.ipynb) | [Suivant >>](Image-03-3-Performance-Optimization-Python.ipynb)
 
 # Workflow Orchestration - Chaînage Multi-Modèles
 
@@ -11334,7 +11334,7 @@ L'orchestration de workflows permet de combiner plusieurs modèles et opération
 
 - Modules 01 et 02 complétés
 - Accès aux services ComfyUI et/ou APIs cloud
-- Compréhension des différents modèles (Qwen, FLUX, SD3.5)",,,,,,,,e756f3a62529a4f9,,,,,,,,,,,,,,,
+- Compréhension des différents modèles (Qwen, FLUX, SD3.5)",,,,,,,,8f2f8aaaa7bd261d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-2-Workflow-Orchestration-Python.ipynb,0rch032w,markdown,fr,e0ca49cc7184b1c1,"Le diagramme ci-dessous rend cette orchestration sous forme de graphe : une chaîne
 principale Model A -> Model B et une branche **parallele** Model C.
 
@@ -12594,7 +12594,7 @@ MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-2-Workflow-Orchestration
 - **Présentation à un humain pour triage final** : multi-variations. Le but n'est pas la machine, c'est le regard humain.
 
 Ces quatre patterns couvrent 90% des cas d'usage en génération d'images orchestrées. La difficulté réelle est dans les PARAMÈTRES (prompts, CFG scale, seeds) — l'orchestrateur est l'échafaudage, pas la valeur.",,,,,,,,ed84d32ce57c7764,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-2-Workflow-Orchestration-Python.ipynb,cell-17,code,fr,41d479490568bcc9,"# =============================================================================
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-2-Workflow-Orchestration-Python.ipynb,cell-17,code,fr,1725f23a1514b444,"# =============================================================================
 # FIN DU NOTEBOOK
 # =============================================================================
 
@@ -12608,8 +12608,8 @@ print(""   • Exécution séquentielle et parallèle"")
 print(""   • Pipelines conditionnels"")
 print(""   • Multi-variations et sélection"")
 print(""   • Retry et gestion d'erreurs"")
-print(""\n➡️  Prochain notebook: 03-3-Performance-Optimization.ipynb"")",,,,,,,,41d479490568bcc9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,d4fc8cfa,markdown,fr,f01a55e8a5788b62,"**Navigation** : [Index](../../README.md) | [<< Précédent](Image-03-2-Workflow-Orchestration-Python.ipynb) | [Suivant >>](Image-03-4-VLM-Character-Design-Workflow-Python.ipynb)
+print(""\n➡️  Prochain notebook: Image-03-3-Performance-Optimization-Python.ipynb"")",,,,,,,,1725f23a1514b444,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,d4fc8cfa,markdown,fr,f01a55e8a5788b62,"**Navigation** : [Index](../../README.md) | [<< Précédent](Image-03-2-Workflow-Orchestration-Python.ipynb) | [Suivant >>](Image-03-4-VLM-Character-Design-Workflow-Python.ipynb)
 
 # Performance Optimization pour la Génération d'Images
 
@@ -12658,7 +12658,7 @@ MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipy
 │     └── Result Caching Strategy                                     │
 └─────────────────────────────────────────────────────────────────────┘
 ```",,,,,,,,f01a55e8a5788b62,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,5d9a5971,code,fr,4f309350c5f05735,"# Paramètres Papermill - Configuration globale
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,5d9a5971,code,fr,4f309350c5f05735,"# Paramètres Papermill - Configuration globale
 
 notebook_mode = ""interactive""
 debug_level = ""INFO""
@@ -12673,12 +12673,12 @@ target_memory_reduction = 0.5  # Objectif: 50% de réduction
 enable_quantization = True
 enable_cpu_offload = False  # Activer si GPU < 8GB
 print(f""Config Papermill: mode={notebook_mode}, debug={debug_level}, iters={benchmark_iterations}, mem_reduction={target_memory_reduction}"")",,,,,,,,4f309350c5f05735,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,abafa37f,markdown,fr,6ef8aca25ff778de,"## 1. Setup et Utilitaires de Profilage
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,abafa37f,markdown,fr,6ef8aca25ff778de,"## 1. Setup et Utilitaires de Profilage
 
 Commençons par créer les outils de mesure de performance.
 
 **Pourquoi le profilage précède l'optimisation** : l'adage « mesure avant d'optimiser » n'est pas une coquetterie méthodologique — c'est une barrière contre l'**optimisation prématurée** (Knuth). Sur un pipeline de génération d'images, le goulot peut être le chargement du modèle (I/O), l'encodeur de texte, le U-Net (compute GPU) ou le décodeur VAE — quatre coupables possibles, et chaque optimisation (FP16, compilation, offloading) ne ciblera qu'**un** d'entre eux. Sans `torch.cuda.memory_allocated()`, `memory_reserved()` et `max_memory_allocated()` pour la VRAM, et sans `time.perf_counter()` (encadré par `torch.cuda.synchronize()`) pour le temps, on risque de passer une heure à quantifier un module qui ne représente que 5 % du temps total. Les utilitaires définis ici (`@dataclass PerformanceMetrics`, `GPUProfiler` et son context manager `profiler.profile(...)`) sont l'instrumentation qui rendra les verdicts des sections suivantes **comparables et reproductibles** plutôt qu'impressionnistes.",,,,,,,,6ef8aca25ff778de,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,cd878d93,code,fr,a1688ad2f5706309,"# Verification des dependances externes
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,cd878d93,code,fr,a1688ad2f5706309,"# Verification des dependances externes
 import importlib
 
 _DEPS_STATUS = {}
@@ -12725,10 +12725,10 @@ print(""🚀 Performance Optimization - GenAI Image Generation"")
 print(""=""*60)
 print(f""Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"")
 print(f""Mode: {notebook_mode}"")",,,,,,,,a1688ad2f5706309,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,by2h50snkfh,markdown,fr,3bf103683d73f9c5,"Les imports GPU chargent PyTorch et les outils de profilage mémoire. La sortie de cette cellule fait le **diagnostic matériel** sur lequel tout le notebook s'appuie : **GPU détecté = NVIDIA GeForce RTX 3070 Laptop GPU (8.0 GB)**, **une seule carte** (`GPUs disponibles: 1`) — pas de bloc multi-GPU, donc aucune configuration bi-GPU à comparer. La cellule suivante confirmera l'état mémoire initial : 0.0 MB alloué, 0.0 MB réservé, **8 191.5 MB libres estimés**.
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,by2h50snkfh,markdown,fr,3bf103683d73f9c5,"Les imports GPU chargent PyTorch et les outils de profilage mémoire. La sortie de cette cellule fait le **diagnostic matériel** sur lequel tout le notebook s'appuie : **GPU détecté = NVIDIA GeForce RTX 3070 Laptop GPU (8.0 GB)**, **une seule carte** (`GPUs disponibles: 1`) — pas de bloc multi-GPU, donc aucune configuration bi-GPU à comparer. La cellule suivante confirmera l'état mémoire initial : 0.0 MB alloué, 0.0 MB réservé, **8 191.5 MB libres estimés**.
 
 **Pourquoi ce diagnostic vient avant toute optimisation** : chaque technique des sections suivantes a un profil d'adéquation matériel différent. Le FP16/BF16 n'accélère que sur des cœurs tensoriels (Ampere et au-delà : la RTX 3070 Laptop en est une, capability 8.6 — d'où le « Support BF16 : ✅ Oui » de la Section 3) ; `flash_attention_2` exige Ampere+ ; le batching est borné par la VRAM libre. Connaître la carte (8 Go, Ampere, une seule) permet de prédire, avant de mesurer, que la Section 7 orientera vers le profil « Low VRAM (4-6GB) » + offloading séquentiel — c'est bien ce que le carnet recommande à la Section 7. Le matériel décide de la recette ; les mesures valident ensuite.",,,,,,,,3bf103683d73f9c5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,c864f51f,code,fr,8ccd98e7d64653f8,"# Vérification GPU et imports conditionnels
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,c864f51f,code,fr,8ccd98e7d64653f8,"# Vérification GPU et imports conditionnels
 import torch
 
 CUDA_AVAILABLE = torch.cuda.is_available()
@@ -12753,10 +12753,10 @@ else:
     GPU_MEMORY_TOTAL = 0
     print(""\n⚠️ Pas de GPU CUDA détecté - Mode CPU uniquement"")
     print(""   Les optimisations GPU seront simulées"")",,,,,,,,8ccd98e7d64653f8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,jciyl6qi0g,markdown,fr,d3c3dc789e1dd160,"Les structures de données de profilage (`@dataclass PerformanceMetrics`, `GPUProfiler`) encapsulent les métriques GPU. Le design est volontairement minimal : chaque mesure porte son temps d'exécution (ms), sa mémoire peak (MB), son timestamp — et le `GPUProfiler` historise ces mesures dans `metrics_history`, ce qui permettra à la cellule de finalisation de calculer la moyenne de session sur **tous les tests exécutés**.
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,jciyl6qi0g,markdown,fr,d3c3dc789e1dd160,"Les structures de données de profilage (`@dataclass PerformanceMetrics`, `GPUProfiler`) encapsulent les métriques GPU. Le design est volontairement minimal : chaque mesure porte son temps d'exécution (ms), sa mémoire peak (MB), son timestamp — et le `GPUProfiler` historise ces mesures dans `metrics_history`, ce qui permettra à la cellule de finalisation de calculer la moyenne de session sur **tous les tests exécutés**.
 
 **Lecture d'architecture** : séparer la *capture* (dataclass passive) de l'*accumulation* (profiler) est ce qui rend les comparaisons honnêtes. Quand la Section 8 affichera la baseline face à la même génération en FP16, ces deux nombres auront été produits par le même instrument, avec la même granularité — pas par deux `time.time()` improvisés dans deux cellules différentes. En optimisation, la méthodologie de mesure est aussi importante que la technique mesurée : un speedup mesuré avec des horloges différentes n'est pas un speedup.",,,,,,,,d3c3dc789e1dd160,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,0f7097ea,code,fr,fc787c320f644502,"@dataclass
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,0f7097ea,code,fr,fc787c320f644502,"@dataclass
 class PerformanceMetrics:
     """"""Conteneur pour les métriques de performance.""""""
     name: str
@@ -12865,12 +12865,12 @@ class GPUProfiler:
 # Instance globale du profiler
 profiler = GPUProfiler()
 print(""\n✅ GPUProfiler initialisé"")",,,,,,,,fc787c320f644502,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,d521c923,markdown,fr,eeec51bf7607fcb3,"## 2. Analyse de la Baseline (Sans Optimisations)
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,d521c923,markdown,fr,eeec51bf7607fcb3,"## 2. Analyse de la Baseline (Sans Optimisations)
 
 Avant d'optimiser, mesurons les performances de base.
 
 **Pourquoi la baseline est le point de référence obligatoire** : aucune optimisation n'a de sens sans un chiffre de départ. La baseline établit deux métriques : le **temps d'exécution** (le temps d'une passe de génération) et la **VRAM consommée** (le pic de mémoire GPU). Toutes les sections suivantes (FP16, quantification, compilation, batching) se compareront à *cette* baseline — un gain de 50 % de VRAM ne veut rien dire si on ne sait pas que la baseline occupait 1500 MB. C'est aussi le **test de santé** du notebook : si la baseline elle-même échoue (OOM, CUDA error), inutile d'enchaîner les optimisations — il faut d'abord comprendre pourquoi le pipeline de référence ne tourne pas sur cette machine.",,,,,,,,eeec51bf7607fcb3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,7bc59312,code,fr,66b72a9f65da94b4,"# Affichage état mémoire initial
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,7bc59312,code,fr,66b72a9f65da94b4,"# Affichage état mémoire initial
 print(""📊 État Mémoire Initial"")
 print(""-"" * 40)
 
@@ -12881,10 +12881,10 @@ print(f""Mémoire réservée: {initial_stats['reserved_mb']:.1f} MB"")
 if CUDA_AVAILABLE:
     free_memory = GPU_MEMORY_TOTAL * 1024 - initial_stats['reserved_mb']
     print(f""Mémoire libre estimée: {free_memory:.1f} MB"")",,,,,,,,66b72a9f65da94b4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,89h7docscua,markdown,fr,5c6edd1465388f2c,"La simulation de la baseline mesure les performances **sans aucune optimisation** : alloue un tenseur de 500 MB, simule 200 ms de compute, profile le tout. Le résultat de référence qui sort de cette cellule : **1 371,7 ms** d'exécution, **1500.0 MB** de mémoire peak. C'est le zéro de l'échelle — la cellule suivante en tire la lecture complète.
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,89h7docscua,markdown,fr,5c6edd1465388f2c,"La simulation de la baseline mesure les performances **sans aucune optimisation** : alloue un tenseur de 500 MB, simule 200 ms de compute, profile le tout. Le résultat de référence qui sort de cette cellule : **1 371,7 ms** d'exécution, **1500.0 MB** de mémoire peak. C'est le zéro de l'échelle — la cellule suivante en tire la lecture complète.
 
 **Pourquoi une simulation plutôt qu'un vrai pipeline Stable Diffusion** : la simulation isole la *mécanique de mesure* du *bruit des poids réels*. Un vrai UNet charge des gigaoctets, compilent des kernels, chauffe le GPU — autant de facteurs qui feraient varier la baseline de run en run et pollueraient les ratios. Ici la baseline est déterministe, donc chaque speedup mesuré ensuite est attribuable à la technique d'optimisation seule. La contrepartie : les chiffres absolus (1 371,7 ms) ne sont pas ceux d'une génération réelle — ils sont un **terrain d'essai calibré** pour comparer des techniques entre elles.",,,,,,,,5c6edd1465388f2c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,2a8e2557,code,fr,a84dc6b228785d04,"def simulate_model_inference(size_mb: int = 1000, compute_ms: int = 500):
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,2a8e2557,code,fr,a84dc6b228785d04,"def simulate_model_inference(size_mb: int = 1000, compute_ms: int = 500):
     """"""
     Simule une inférence de modèle pour démonstration.
     
@@ -12915,7 +12915,7 @@ with profiler.profile(""Baseline - FP32""):
 baseline_metrics = profiler.metrics_history[-1]
 print(f""Temps d'exécution: {baseline_metrics.execution_time_ms:.1f} ms"")
 print(f""Mémoire peak: {baseline_metrics.gpu_memory_peak_mb:.1f} MB"")",,,,,,,,a84dc6b228785d04,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,9719b808,markdown,fr,f0816fc9e7963f9e,"***
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,9719b808,markdown,fr,f0816fc9e7963f9e,"***
 
 ## Exercice : Profilage d'un pipeline personnel
 
@@ -12935,7 +12935,7 @@ Utiliser le `GPUProfiler` pour comparer les performances de deux configurations 
 - `# Étape 2` : Encapsuler chaque appel dans un bloc `with profiler.profile(""nom_test""):`
 - `# Étape 3` : Utiliser `profiler.get_comparison_table()` pour afficher les résultats
 - `# Indice` : Comparez par exemple un modèle 500MB/200ms vs 1500MB/500ms",,,,,,,,f0816fc9e7963f9e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,60b703f2,code,fr,aef01ef614d63fb9,"# TODO etudiant : Definir deux configurations de pipeline a comparer
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,60b703f2,code,fr,aef01ef614d63fb9,"# TODO etudiant : Definir deux configurations de pipeline a comparer
 def pipeline_small_model():
     """"""Pipeline avec petit modele (rapide, peu de memoire).""""""
     # TODO etudiant : Utiliser simulate_model_inference avec size_mb=250, compute_ms=100
@@ -12957,10 +12957,10 @@ def pipeline_large_model():
 # TODO etudiant : Analyser quel parametre a le plus d'impact
 # Indice : comparer les ecarts de temps et de memoire entre les deux configs
 print(""Exercice a completer"")",,,,,,,,aef01ef614d63fb9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,9bf899e4,markdown,fr,165356a81c8bd1ce,"## 3. Optimisations Mémoire
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,9bf899e4,markdown,fr,165356a81c8bd1ce,"## 3. Optimisations Mémoire
 
 Cette section attaque le premier des deux axes d'optimisation : **la VRAM**. Trois leviers, du moins invasif au plus agressif : la **précision réduite** (FP16/BF16 — divise l'empreinte par 2, aucune perte perceptible), la **quantification** (INT8/INT4 — jusqu'à ×8 sur la mémoire, au prix d'un plafond de qualité), et l'**offloading CPU** (déplacer des modules vers la RAM système — de la VRAM au prix du temps de transfert). L'ordre de cette section est aussi l'ordre d'engagement recommandé : on active d'abord ce qui ne coûte rien en qualité, on ne descend d'un cran que si la carte ne tient pas.",,,,,,,,165356a81c8bd1ce,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,943b5ed2,code,fr,a35931ee5f1c1a3c,"class PrecisionManager:
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,943b5ed2,code,fr,a35931ee5f1c1a3c,"class PrecisionManager:
     """"""
     Gestionnaire de précision pour les modèles.
     
@@ -13017,10 +13017,10 @@ MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipy
 precision_mgr = PrecisionManager()
 recommended = precision_mgr.get_recommended_precision()
 print(f""\n💡 Précision recommandée: {recommended.upper()}"")",,,,,,,,a35931ee5f1c1a3c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,w1pn9c95k5m,markdown,fr,d3e18461f8b3841f,"Le `PrecisionManager` gère la conversion entre FP32, FP16 et BF16 et mesure l'impact mémoire de chaque choix. La sortie de la comparaison donne le tableau de référence : **FP32 = 4000 MB** (économies 0 %), **FP16 = 2000 MB** (50 %), **BF16 = 2000 MB** (50 %) — et la détection matérielle conclut « Support BF16 : ✅ Oui — Précision recommandée : BF16 ».
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,w1pn9c95k5m,markdown,fr,d3e18461f8b3841f,"Le `PrecisionManager` gère la conversion entre FP32, FP16 et BF16 et mesure l'impact mémoire de chaque choix. La sortie de la comparaison donne le tableau de référence : **FP32 = 4000 MB** (économies 0 %), **FP16 = 2000 MB** (50 %), **BF16 = 2000 MB** (50 %) — et la détection matérielle conclut « Support BF16 : ✅ Oui — Précision recommandée : BF16 ».
 
 **Pourquoi FP16 et BF16 font la même économie mémoire** : les deux encodent les nombres sur 16 bits (1 bit de signe, 8 bits d'exposant pour BF16 contre 5 pour FP16, mantisse réduite en conséquence). La VRAM économisée est identique — la différence est dans la **dynamique** : BF16 garde l'exposant large du FP32, donc tolère de grandes variations d'amplitude sans overflow. Pour la diffusion, où les activations traversent des échelles très différentes au fil des steps, BF16 est le choix robuste ; FP16 exige une attention aux loss scaling. Le test pratique de la cellule suivante va précisément montrer la nuance de *vitesse* entre les deux.",,,,,,,,d3e18461f8b3841f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,e91316f3,code,fr,1628d7e901d7058a,"# Comparaison des précisions
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,e91316f3,code,fr,1628d7e901d7058a,"# Comparaison des précisions
 print(""\n📊 Comparaison des Précisions"")
 print(""=""*50)
 
@@ -13032,7 +13032,7 @@ for precision in ['fp32', 'fp16', 'bf16']:
     print(f""\n{precision.upper()}:"")
     print(f""  Taille modèle: {savings['optimized_mb']:.0f} MB"")
     print(f""  Économie: {savings['savings_percent']:.0f}%"")",,,,,,,,1628d7e901d7058a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,gpfanz45wja,markdown,fr,d49bae98d7d77398,"**Lecture du test FP16 vs FP32** — le tableau mérite une lecture ligne par ligne :
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,gpfanz45wja,markdown,fr,d49bae98d7d77398,"**Lecture du test FP16 vs FP32** — le tableau mérite une lecture ligne par ligne :
 
 Le tableau complet (temps par test, mémoire, throughput) est imprimé par la cellule ci-dessus. Sa structure, reproductible à chaque exécution :
 
@@ -13046,7 +13046,7 @@ Le tableau complet (temps par test, mémoire, throughput) est imprimé par la ce
 1. **Baseline vs Test-FP32 (cold → chaud, rapport ~x12)** : les deux sont en FP32 — l'accélération ne vient PAS de la précision mais de l'échauffement (première exécution compile/alloue, les suivantes sont plus rapides) et du mécanisme de simulation lui-même. C'est le piège classique du benchmarking GPU : **la première mesure est toujours la plus lente**. Comparer une baseline « à froid » à un optimisé « à chaud » surestime n'importe quelle technique.
 2. **Test-FP32 vs Test-FP16 (114,3 → 121,6 ms, quasi identiques — voir le tableau)** : à workload simulé égal, FP16 n'apporte rien ici — la simulation ne fait pas de vraies multiplications matricielles intensives qui bénéficieraient des Tensor Cores. Sur un vrai UNet, FP16 donne typiquement ×1.5-2 en compute ; ici, seul le gain **mémoire** (2000 vs 4000 MB) est réel.
 3. **BF16 n'est pas pathologique ici** : contre-intuitif alors que la détection recommandait BF16 — le tableau tranche dans l'autre sens, BF16 est **la plus rapide de la série** (112,4 ms, devant FP32 à 114,3 ms et FP16 à 121,6 ms). L'écart FP16 / BF16 tient au dtype, pas à la précision : les deux encodent sur 16 bits et le simulateur fait les mêmes dix multiplications dans les deux cas ; seule la conversion diffère, à un coût marginal près. **Leçon** : une recommandation statique (« BF16 supporté ») ne vaut pas une mesure — ici la mesure lui donne raison, et c'est la Section 8, sur le pipeline complet, qui tranchera avec le vrai benchmark.",,,,,,,,d49bae98d7d77398,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,6e306981,code,fr,a9844483633169e0,"# Test pratique FP16
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,6e306981,code,fr,a9844483633169e0,"# Test pratique FP16
 print(""\n🔬 Test FP16 vs FP32"")
 print(""-"" * 40)
 
@@ -13081,12 +13081,12 @@ if precision_mgr.bf16_supported:
         simulate_with_precision('bf16', 500)
 
 print(profiler.get_comparison_table())",,,,,,,,a9844483633169e0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,b56d1815,markdown,fr,b77ba016b23a9cd3,"### 3.2 Quantification de Modèles
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,b56d1815,markdown,fr,b77ba016b23a9cd3,"### 3.2 Quantification de Modèles
 
 La quantification va plus loin que FP16 en utilisant INT8 ou même INT4.
 
 **Pourquoi la quantification est un compromis mémoire/précision, pas une réduction gratuite** : FP16 divise la taille par 2 sans perte noticeable ; INT8 (par 4) et INT4 (par 8) compressent davantage mais au prix d'une **perte de précision** qui dégrade la qualité d'image (artifacts, détails flous, dérive de palette). La quantification remplace chaque poids flottant par un entier sur N bits plus une *scale* calculée par calibration — c'est une compression **avec perte**, pas un changement de format innocent. Sur un modèle de génération d'images, INT8 est généralement sûr, INT4 est risqué (visible à l'œil), et le choix dépend du cas d'usage : prototype itératif (INT8 acceptable) vs production de visuels publiés (rester en FP16). Le tableau de la cellule suivante quantifie exactement le gain mémoire pour chaque niveau — c'est la donnée qui permet de décider, pas une intuition.",,,,,,,,b77ba016b23a9cd3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,8e8e4035,code,fr,772d9b78ec18ef12,"class QuantizationConfig:
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,8e8e4035,code,fr,772d9b78ec18ef12,"class QuantizationConfig:
     """"""
     Configuration de quantification pour les modèles GenAI.
     
@@ -13155,7 +13155,7 @@ if CUDA_AVAILABLE:
     print(f""\n💡 Recommandation pour {GPU_NAME} ({GPU_MEMORY_TOTAL:.0f}GB):"")
     print(f""   Type: {recommended_quant['type'].upper()}"")
     print(f""   VRAM requise: {recommended_quant.get('required_vram_gb', 'N/A'):.1f} GB"")",,,,,,,,772d9b78ec18ef12,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,rg9n9hzqioo,markdown,fr,5831ef27143fe78f,"La configuration de quantification définit les profils INT8 et INT4. La sortie « Options de Quantification pour Modèle 4GB » donne l'échelle complète des compromis :
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,rg9n9hzqioo,markdown,fr,5831ef27143fe78f,"La configuration de quantification définit les profils INT8 et INT4. La sortie « Options de Quantification pour Modèle 4GB » donne l'échelle complète des compromis :
 
 | Type | Bits | Taille | Réduction | Impact qualité |
 |---|---|---|---|---|
@@ -13168,7 +13168,7 @@ MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipy
 La cellule suivante génère les configurations **BitsAndBytes** concrètes : INT8 (`load_in_8bit`, seuil 6.0), INT4 (`bnb_4bit_quant_type: fp4`), et NF4 — le format « NormalFloat » de QLoRA, avec `bnb_4bit_use_double_quant: True` : quantifier aussi les constantes de quantification, pour grappiller quelques pourcents de plus.
 
 **L'arbitrage à retenir** : INT4 divise la mémoire par 8 pour un impact « léger » sur la qualité — c'est ce qui rend les modèles 7B chargeables sur des cartes 8-12 GB. Mais chaque niveau de quantification est un **plafond de qualité** définitif : on ne « dé-quantifie » pas une image déjà dégradée. D'où la position de la Section 8 : quantifier d'abord la mémoire (FP16 gratuit), ne descendre en INT que si la VRAM l'exige.",,,,,,,,5831ef27143fe78f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,166167b2,code,fr,2e22f592613b96e5,"# Exemple de configuration BitsAndBytes pour quantification
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,166167b2,code,fr,2e22f592613b96e5,"# Exemple de configuration BitsAndBytes pour quantification
 def get_bnb_config(quant_type: str = 'int8') -> Dict:
     """"""
     Génère une configuration BitsAndBytes pour le chargement quantifié.
@@ -13213,7 +13213,7 @@ for qt in ['int8', 'int4', 'nf4']:
     print(f""\n{qt.upper()}:"")
     for k, v in config.items():
         print(f""  {k}: {v}"")",,,,,,,,2e22f592613b96e5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,15ba5d70,markdown,fr,80a27d4fd0a600e6,"***
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,15ba5d70,markdown,fr,80a27d4fd0a600e6,"***
 
 ## Exercice : Plan d'optimisation pour un scénario contraint
 
@@ -13233,7 +13233,7 @@ Etant donne un scénario avec des contraintes materielles spécifiques, determin
 - `# Étape 2` : Appliquer les recommandations de chaque classe et les combiner
 - `# Indice` : L'ordre de priorite est : precision reduite > quantification > offloading > batch reduction
 - `# Indice` : Utiliser `BatchOptimizer.estimate_optimal_batch_size()` pour le batch size",,,,,,,,80a27d4fd0a600e6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,800fe20e,code,fr,de639dd7fc4812e3,"# TODO etudiant : Creer la fonction de recommandation d'optimisation
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,800fe20e,code,fr,de639dd7fc4812e3,"# TODO etudiant : Creer la fonction de recommandation d'optimisation
 def recommend_optimization(vram_gb: float, model_size_gb: float = 4.0) -> dict:
     """"""
     Recommande une configuration d'optimisation pour un GPU donne.
@@ -13278,12 +13278,12 @@ def recommend_optimization(vram_gb: float, model_size_gb: float = 4.0) -> dict:
 
 # TODO etudiant : Creer un tableau comparatif avec les resultats
 print(""Exercice a completer"")",,,,,,,,de639dd7fc4812e3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,c7fe7946,markdown,fr,9d8c54e2eb109a57,"### 3.3 CPU Offloading
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,c7fe7946,markdown,fr,9d8c54e2eb109a57,"### 3.3 CPU Offloading
 
 Pour les GPUs avec peu de VRAM, le CPU offloading permet d'exécuter des modèles plus grands.
 
 **Pourquoi l'offloading CPU est l'arme de dernier recours (pas l'optimisation par défaut)** : quand un modèle ne tient pas en VRAM (OOM), l'offloading déplace une partie des poids vers la RAM CPU et les rapatrie sur le GPU au moment du calcul. Cela **évite le crash OOM** mais au prix d'un ralentissement massif (transfert PCIe à chaque passe) — un modèle offloadé est nettement plus lent (le catalogue de la section suivante chiffre le surcroît à ~1,2× et ~2× selon le mode). C'est donc un **compromis mémoire-contre-temps** : on accepte de tourner lentement plutôt que de ne pas tourner du tout. Sur une carte 24 Go, l'offloading est rarement nécessaire pour Stable Diffusion ; sur les 8 Go de cette machine il devient **pertinent** — et c'est bien ce que la cellule suivante recommande. La cellule suivante mesure les stratégies d'offloading et leur coût — c'est la donnée qui dit *quand* céder à l'offloading plutôt que de subir un OOM en boucle.",,,,,,,,9d8c54e2eb109a57,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,6f568cd9,code,fr,d75f65a57dc773d1,"class OffloadingStrategy:
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,6f568cd9,code,fr,d75f65a57dc773d1,"class OffloadingStrategy:
     """"""
     Stratégies d'offloading pour modèles génératifs.
     
@@ -13347,10 +13347,10 @@ OffloadingStrategy.print_strategies()
 if CUDA_AVAILABLE:
     recommended_strategy = OffloadingStrategy.get_strategy_for_vram(GPU_MEMORY_TOTAL, 4.0)
     print(f""\n💡 Stratégie recommandée pour {GPU_MEMORY_TOTAL:.0f}GB VRAM: {recommended_strategy}"")",,,,,,,,d75f65a57dc773d1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,d7ea37b2,markdown,fr,19184458c5b89928,"## 4. Optimisations de Vitesse
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,d7ea37b2,markdown,fr,19184458c5b89928,"## 4. Optimisations de Vitesse
 
 La section précédente traitait la **mémoire** (précision, quantification, offloading) ; cette section traite le **temps**. Trois leviers, de complémentarité croissante : l'implémentation d'attention (le plus gros poste de compute en diffusion), `torch.compile` (fusion de kernels, gain transversal), et le VAE tiling (débloque les hautes résolutions). Ils se cumulent — le benchmark de la Section 8 les combine justement dans ses profils.",,,,,,,,19184458c5b89928,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,99244db7,code,fr,e8a9122acb5ad7a6,"class AttentionOptimizer:
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,99244db7,code,fr,e8a9122acb5ad7a6,"class AttentionOptimizer:
     """"""
     Gestionnaire des optimisations d'attention.
     
@@ -13429,7 +13429,7 @@ recommended_attention = attention_opt.get_recommended()
 print(f""\n💡 Recommandation: {recommended_attention}"")
 print(f""\nCode:"")
 print(attention_opt.get_diffusers_code(recommended_attention))",,,,,,,,e8a9122acb5ad7a6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,5ea31e7c,markdown,fr,0541a32e72f64dec,"### 4.2 Torch Compile (PyTorch 2.0+)
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,5ea31e7c,markdown,fr,0541a32e72f64dec,"### 4.2 Torch Compile (PyTorch 2.0+)
 
 `torch.compile` fusionne les opérations PyTorch en kernels optimisés à la volée. La sortie compare les trois modes, disponibles sur cette machine (« Disponible : ✅ Oui ») :
 
@@ -13438,7 +13438,7 @@ MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipy
 - **`max-autotune`** — speedup 20-40 %, **compilation longue (minutes)**. Réserve à la production stable, où le coût de compilation est amorti sur des milliers de générations.
 
 **Le trade-off invisible dans le tableau** : la compilation se paie **au premier run**. Un pipeline `max-autotune` peut perdre plusieurs minutes à son démarrage avant de rattraper le `default`. Pour un prototype où l'on teste 10 prompts, `reduce-overhead` gagne ; pour un serveur qui génère en continu, `max-autotune` rembourse son coût en quelques heures. La Section 7 tiendra compte de ce critère en assignant les modes aux profils.",,,,,,,,0541a32e72f64dec,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,5c596445,code,fr,edfd0676bfb3cc7c,"class TorchCompileConfig:
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,5c596445,code,fr,edfd0676bfb3cc7c,"class TorchCompileConfig:
     """"""
     Configuration torch.compile pour accélérer l'inférence.
     
@@ -13497,7 +13497,7 @@ for mode, info in TorchCompileConfig.MODES.items():
     print(f""   {info['description']}"")
     print(f""   Speedup: {info['speedup']} | Compilation: {info['compile_time']}"")
     print(f""   Pour: {info['recommended_for']}"")",,,,,,,,edfd0676bfb3cc7c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,3c6f5877,markdown,fr,013b7e2f182212ae,"### 4.3 VAE Optimizations (Tiling & Slicing)
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,3c6f5877,markdown,fr,013b7e2f182212ae,"### 4.3 VAE Optimizations (Tiling & Slicing)
 
 Le VAE (décodeur image) est le goulot mémoire des **grandes résolutions**. L'estimation de la sortie donne la règle d'engagement :
 
@@ -13510,7 +13510,7 @@ Le VAE (décodeur image) est le goulot mémoire des **grandes résolutions**. L'
 | 2048×2048 | ~2097 MB |
 
 La croissance est **super-linéaire** (×4 en résolution = ×16 en pixels ≈ ×16 en mémoire d'activation). Au-delà de 1024×1024, le VAE seul peut consommer plus que le UNet quantifié. Deux remèdes, activables en une ligne chacun : `pipe.vae.enable_tiling()` découpe le décodage en tuiles (artefacts possibles aux jointures), `pipe.vae.enable_slicing()` traite les images d'un batch par tranches. Ce sont des **correctifs d'urgence mémoire**, pas des accélérateurs — on les active quand la résolution l'exige, pas par défaut.",,,,,,,,013b7e2f182212ae,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,075100c9,code,fr,e8e61cd14ce874d8,"class VAEOptimizer:
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,075100c9,code,fr,e8e61cd14ce874d8,"class VAEOptimizer:
     """"""
     Optimisations pour le VAE (encodeur/décodeur d'images).
     
@@ -13569,12 +13569,12 @@ for w, h, desc in resolutions:
     print(f""{w}x{h} ({desc}): ~{mem:.0f} MB"")
 
 print(""\n"" + VAEOptimizer.get_optimization_code())",,,,,,,,e8e61cd14ce874d8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,09d41849,markdown,fr,797bd1e205e4e864,"## 5. Batch Processing Optimisé
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,09d41849,markdown,fr,797bd1e205e4e864,"## 5. Batch Processing Optimisé
 
 Le traitement par lots peut significativement améliorer le throughput.
 
 **Pourquoi le batching est l'optimisation du throughput, pas de la latence** : générer une image à la fois laisse le GPU sous-utilisé (les coeurs attendent la passe suivante). Traiter un lot de N images en parallèle **amortit les temps morts** et augmente le throughput (images/seconde) — mais au prix de la **VRAM** (N images × mémoire par image) et d'une **latence individuelle** plus élevée (chaque image attend que le lot entier progresse). Le batching est donc l'optimisation adaptée à la **génération en masse** (créer 100 visuels pour un dataset, un catalogue) et inadaptée à la **génération interactive** (un utilisateur attend sa seule image). Le compromis se quantifie : la cellule suivante calcule le `batch_size` maximal pour une VRAM donnée — c'est la frontière mémoire au-delà de laquelle le lot provoquera un OOM.",,,,,,,,797bd1e205e4e864,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,5408d01c,code,fr,df73d501682420c2,"class BatchOptimizer:
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,5408d01c,code,fr,df73d501682420c2,"class BatchOptimizer:
     """"""
     Optimiseur de taille de batch pour maximiser le throughput.
     
@@ -13652,10 +13652,10 @@ if CUDA_AVAILABLE:
         print(f""Batch {bs}: {metrics['throughput_img_per_sec']:.2f} img/s (speedup: {metrics['speedup_vs_batch1']:.1f}x)"")
 else:
     print(""\n⚠️ GPU requis pour l'analyse de batch sizing"")",,,,,,,,df73d501682420c2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,eef76773,markdown,fr,35dce37d6e8dbf04,"## 6. Stratégies de Caching
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,eef76773,markdown,fr,35dce37d6e8dbf04,"## 6. Stratégies de Caching
 
 Le caching attaque un poste que les sections précédentes ignorent : **le calcul redondant**. Accélérer une génération qui n'a pas besoin d'avoir lieu est le speedup ultime. Deux niveaux ici : le cache d'**embeddings** (le texte → vecteur du même prompt recalculé inutilement à chaque itération) et le cache de **résultats** (prompt + paramètres identiques → image identique, dédupliquée sur disque). La démonstration qui suit mesurera le hit rate sur une série de prompts — le chiffre qui décide si le cache paie son overhead.",,,,,,,,35dce37d6e8dbf04,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,19314fff,code,fr,3ff132b3bf4779e4,"import hashlib
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,19314fff,code,fr,3ff132b3bf4779e4,"import hashlib
 from functools import lru_cache
 
 class EmbeddingCache:
@@ -13741,10 +13741,10 @@ stats = embedding_cache.get_stats()
 print(f""\n📊 Statistiques Cache:"")
 print(f""   Taille: {stats['size']}/{stats['max_size']}"")
 print(f""   Hit Rate: {stats['hit_rate_percent']:.1f}%"")",,,,,,,,3ff132b3bf4779e4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,gri85l9w81e,markdown,fr,c805e8003274063f,"Le cache de résultats finaux complète la stratégie multi-niveaux : `EmbeddingCache` évite de recalculer l'encodage du texte, `ResultCache` (répertoire `./cache/results`) évite de **régénérer** une image pour un couple (prompt, paramètres) déjà produit — « Dédupliquer les générations identiques ».
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,gri85l9w81e,markdown,fr,c805e8003274063f,"Le cache de résultats finaux complète la stratégie multi-niveaux : `EmbeddingCache` évite de recalculer l'encodage du texte, `ResultCache` (répertoire `./cache/results`) évite de **régénérer** une image pour un couple (prompt, paramètres) déjà produit — « Dédupliquer les générations identiques ».
 
 **Quand ce cache paie vs quand il coûte** : il paie sur les workloads répétitifs (tests de régression d'un pipeline, exploration de grille de paramètres où l'on revient sur des combinaisons déjà vues, UI qui re-rend la même galerie). Il coûte sinon : écriture disque à chaque génération, et surtout **le risque de péremption** — si le modèle sous-jacent change (nouvelle version, autre seed par défaut), le cache peut servir une image périmée. Un cache de résultats d'inférence est toujours un pari sur la stabilité du pipeline ; l'exercice final (cache multi-niveaux) demande justement d'instrumenter ce compromis avec des métriques de hit rate et de temps économisé.",,,,,,,,c805e8003274063f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,869b0585,code,fr,db2e29af5062d2a9,"class ResultCache:
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,869b0585,code,fr,db2e29af5062d2a9,"class ResultCache:
     """"""
     Cache pour les images générées (déduplication).
     
@@ -13807,10 +13807,10 @@ MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipy
 print(""\n📦 Configuration ResultCache"")
 print(f""   Répertoire: ./cache/results"")
 print(f""   Usage: Dédupliquer les générations identiques"")",,,,,,,,db2e29af5062d2a9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,211b6a26,markdown,fr,3281554ffa8e6eab,"## 7. Pipeline Optimisé Complet
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,211b6a26,markdown,fr,3281554ffa8e6eab,"## 7. Pipeline Optimisé Complet
 
 Cette section assemble les briques des sections 3-6 en **profils nommés** — la sortie liste le catalogue : « Low VRAM (4-6GB) » (fp16 + xformers + offload séquentiel + batch 1), « Medium VRAM (8-12GB) » (fp16 + sdpa + model_cpu_offload + batch 2), « High VRAM (16GB+) » (bf16 + flash_attention_2 + no offload + batch 4), « Production Server ». La cellule de génération détecte ensuite le matériel réel et **choisit** le profil — pour cette machine (RTX 3070 Laptop, 8 Go), le verdict tombe : **Low VRAM (4-6GB)**.",,,,,,,,3281554ffa8e6eab,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,f3faed2f,code,fr,bfa80fc4665d4d2a,"@dataclass
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,f3faed2f,code,fr,bfa80fc4665d4d2a,"@dataclass
 class OptimizationProfile:
     """"""Profil d'optimisation prédéfini.""""""
     name: str
@@ -13961,7 +13961,7 @@ for name, profile in OptimizedPipelineFactory.PROFILES.items():
     print(f""   Précision: {profile.precision} | Attention: {profile.attention}"")
     print(f""   Offload: {profile.cpu_offload} | Batch: {profile.batch_size}"")
     print(f""   {profile.description}"")",,,,,,,,bfa80fc4665d4d2a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,9kfsujuhixu,markdown,fr,f917d96d46d46dbc,"**Lecture du profil recommandé** — la factory détecte la RTX 3070 Laptop (8 Go) et recommande « **Low VRAM (4-6GB)** — Optimisé pour GPUs limités, priorise la compatibilité », puis génère le code prêt à l'emploi :
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,9kfsujuhixu,markdown,fr,f917d96d46d46dbc,"**Lecture du profil recommandé** — la factory détecte la RTX 3070 Laptop (8 Go) et recommande « **Low VRAM (4-6GB)** — Optimisé pour GPUs limités, priorise la compatibilité », puis génère le code prêt à l'emploi :
 
 ```python
 pipe = StableDiffusionXLPipeline.from_pretrained(
@@ -13980,7 +13980,7 @@ pipe.unet = torch.compile(pipe.unet, mode=""reduce-overhead"")
 ```
 
 Chaque ligne condense une décision des sections précédentes : `float16` (précision réduite, 50 % de mémoire), le tiling et le slicing VAE de la Section 4.3, le batch 1 de la Section 5, et l'attention `xformers` + l'offloading séquentiel imposés par le profil « Low VRAM ». Une tension mérite d'être notée : le profil « Low VRAM » demande `xformers` alors que la Section 4.1 mesure `xformers : ❌ non disponible` sur cette machine — le code généré suppose donc une dépendance absente de la carte détectée (elle s'installe par `pip install xformers`). Le profil reste le bon choix *au regard de la VRAM* ; la dépendance d'attention, elle, est à installer ou à remplacer par `sdpa`.",,,,,,,,f917d96d46d46dbc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,6a9956bb,code,fr,5a6c4584c4e2a9f0,"# Générer le code pour notre GPU
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,6a9956bb,code,fr,5a6c4584c4e2a9f0,"# Générer le code pour notre GPU
 if CUDA_AVAILABLE:
     optimal_profile = OptimizedPipelineFactory.get_profile_for_vram(GPU_MEMORY_TOTAL)
     
@@ -13991,10 +13991,10 @@ if CUDA_AVAILABLE:
     print(code)
 else:
     print(""\n⚠️ GPU requis pour générer le profil optimal"")",,,,,,,,5a6c4584c4e2a9f0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,166022db,markdown,fr,b4317ac5b0b51704,"## 8. Benchmarking et Comparaison
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,166022db,markdown,fr,b4317ac5b0b51704,"## 8. Benchmarking et Comparaison
 
 Le moment de vérité : les techniques étaient mesurées isolément (souvent sur simulation), le benchmark les combine et les rapporte à une baseline commune. **Deux benchmarks se succèdent ici** : un benchmark *unitaire*, qui reste une simulation à froid (noyau synthétique), et un benchmark *réel* sur le pipeline ComfyUI complet — dont l'exécution a échoué sur cette machine (voir la lecture qui suit). Les colonnes — temps moyen, mémoire, speedup — sont les trois axes d'un choix d'optimisation : une technique peut gagner sur deux et perdre sur le troisième. La lecture qui suit le tableau explique pourquoi le profil « agressif » n'est pas automatiquement le bon.",,,,,,,,b4317ac5b0b51704,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,c472f723,code,fr,9837f8baa0f6214f,"class BenchmarkSuite:
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,c472f723,code,fr,9837f8baa0f6214f,"class BenchmarkSuite:
     """"""
     Suite de benchmarks pour comparer les optimisations.
     """"""
@@ -14078,10 +14078,10 @@ benchmark.run_synthetic_benchmark(""Sim. FP16"", memory_mb=250, compute_ms=120)
 benchmark.run_synthetic_benchmark(""Sim. FP16 + Optimisations"", memory_mb=250, compute_ms=80)
 benchmark.print_results()
 ",,,,,,,,9837f8baa0f6214f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,f341b3f0,markdown,fr,94dc0bcaffb63b4f,"## 9. Résumé et Recommandations
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,f341b3f0,markdown,fr,94dc0bcaffb63b4f,"## 9. Résumé et Recommandations
 
 Voici les points clés pour optimiser vos pipelines de génération d'images.",,,,,,,,94dc0bcaffb63b4f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,7c329777,code,fr,8b860e3dd249fad0,"def generate_optimization_report() -> str:
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,7c329777,code,fr,8b860e3dd249fad0,"def generate_optimization_report() -> str:
     """"""Génère un rapport de recommandations personnalisées.""""""
     report = []
     report.append(""\n"" + ""=""*70)
@@ -14125,10 +14125,10 @@ MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipy
 
 
 print(generate_optimization_report())",,,,,,,,8b860e3dd249fad0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,tap3gzettki,markdown,fr,c0429dd6c6a974c7,"Les recommandations synthétisent le benchmark en un **rapport personnalisé pour la machine détectée** — l'entête affiche « Configuration Détectée : GPU NVIDIA GeForce RTX 3070 Laptop GPU », « VRAM: 8.0 GB », « GPUs: 1 », et le profil recommandé « Low VRAM (4-6GB) ». C'est la différence entre une documentation générique et un diagnostic : le rapport ne dit pas « FP16 est bon », il dit ce que FP16 apporte **sur cette carte**, avec les chiffres mesurés dans ce notebook.
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,tap3gzettki,markdown,fr,c0429dd6c6a974c7,"Les recommandations synthétisent le benchmark en un **rapport personnalisé pour la machine détectée** — l'entête affiche « Configuration Détectée : GPU NVIDIA GeForce RTX 3070 Laptop GPU », « VRAM: 8.0 GB », « GPUs: 1 », et le profil recommandé « Low VRAM (4-6GB) ». C'est la différence entre une documentation générique et un diagnostic : le rapport ne dit pas « FP16 est bon », il dit ce que FP16 apporte **sur cette carte**, avec les chiffres mesurés dans ce notebook.
 
 **La hiérarchie implicite du rapport** : les techniques à gain quasi-gratuit (FP16 : 50 % mémoire, aucun impact qualité) viennent en tête ; les techniques à coût caché (torch.compile : latence à froid ; INT8 : plafond de qualité) ne se recommandent que contraintes par un cas d'usage. Le tableau récapitulatif suivant donne cette synthèse en une vue — c'est la cheville du notebook : toutes les sections précédentes s'y condensent en quatre colonnes (technique, économie mémoire, impact qualité, recommandé).",,,,,,,,c0429dd6c6a974c7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,8e97a34d,code,fr,6fa4f7d0064f82df,"# Tableau récapitulatif des techniques
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,8e97a34d,code,fr,6fa4f7d0064f82df,"# Tableau récapitulatif des techniques
 print(""\n📚 RÉCAPITULATIF DES TECHNIQUES D'OPTIMISATION"")
 print(""=""*70)
 
@@ -14149,7 +14149,7 @@ for tech, mem, quality, rec in techniques:
     print(f""{tech:<25} {mem:<15} {quality:<15} {rec}"")
 
 print(""\n💡 Conseil: Combinez plusieurs techniques pour des gains cumulatifs!"")",,,,,,,,6fa4f7d0064f82df,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,de26f75c,markdown,fr,c3dd19c32c7956e2,"## 10. Exemples guidés Pratiques
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,de26f75c,markdown,fr,c3dd19c32c7956e2,"## 10. Exemples guidés Pratiques
 
 ### Exemple guide 1: Profilage de votre pipeline
 Utilisez le `GPUProfiler` pour mesurer les performances de votre propre pipeline de génération. Méthode : capturer une baseline **à chaud** (deux runs, on profile le second), noter temps moyen et mémoire peak, puis répéter après CHAQUE optimisation — un speedup isolé n'a de sens que rapporté à la baseline du même instrument.
@@ -14159,7 +14159,7 @@ Comparez la qualité d'image entre FP32 et FP16 sur 10 prompts identiques (même
 
 ### Exemple guide 3: Optimisation de batch
 Trouvez le batch size optimal pour votre GPU en mesurant le throughput : la loi des rendements décroissants de la Section 5 (×1.5 → ×2.1 → ×2.6) montre que l'optimum est le plus petit batch qui sature le GPU, pas le maximum de VRAM.",,,,,,,,c3dd19c32c7956e2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,95690ceb,code,fr,793981a92f3d7d18,"# Finalisation
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,95690ceb,code,fr,793981a92f3d7d18,"# Finalisation
 print(""\n"" + ""=""*60)
 print(""🎉 NOTEBOOK TERMINÉ"")
 print(""=""*60)
@@ -14180,7 +14180,7 @@ print(""   → Benchmarker avec vos modèles réels"")
 print(""   → Explorer les techniques de multi-GPU si disponible"")
 
 print(""\n✅ Module 03-Images-Orchestration complété!"")",,,,,,,,793981a92f3d7d18,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,280aa64c,markdown,fr,08f8b9d0b7da1017,"***
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,280aa64c,markdown,fr,08f8b9d0b7da1017,"***
 
 ## Exercice : Stratégie de cache personnalisee
 
@@ -14200,7 +14200,7 @@ Implementer un cache multi-niveaux qui combine le cache d'embeddings et le cache
 - `# Étape 2` : Pour `get_or_compute`, verifier le cache de résultats d'abord (plus rapide), puis le cache d'embeddings
 - `# Indice` : Utiliser `time.time()` pour mesurer le temps economise par les hits cache
 - `# Indice` : Suivre le pattern de `EmbeddingCache.get_stats()` pour vos metriques",,,,,,,,08f8b9d0b7da1017,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,f6f08293,code,fr,6c7d9ff988c9aab2,"# TODO etudiant : Implementer un cache multi-niveaux
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,f6f08293,code,fr,6c7d9ff988c9aab2,"# TODO etudiant : Implementer un cache multi-niveaux
 class MultiLevelCache:
     """"""
     Cache combinant embeddings et resultats d'images.
@@ -14247,7 +14247,7 @@ class MultiLevelCache:
 #     result = ml_cache.get_or_compute(prompt, {""seed"": 42}, generate_fn=lambda: ""fake_image"")
 # print(ml_cache.get_stats())
 print(""Exercice a completer"")",,,,,,,,6c7d9ff988c9aab2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-1-Educational-Content-Generation-Python.ipynb,ffd5ad77,markdown,fr,9016e6239fd09805,"**Navigation** : [Index](../../README.md) | [<< Précédent](../03-Orchestration/03-3-Performance-Optimization.ipynb) | [Suivant >>](Image-04-2-Creative-Workflows-Python.ipynb)
+MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-1-Educational-Content-Generation-Python.ipynb,ffd5ad77,markdown,fr,10ebad9a9cd3c275,"**Navigation** : [Index](../../README.md) | [<< Précédent](../03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb) | [Suivant >>](Image-04-2-Creative-Workflows-Python.ipynb)
 
 # Educational Content Generation - GenAI
 
@@ -14272,7 +14272,7 @@ MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-1-Educational-Content-Gen
 - Environment Setup (notebook 00-1) complété
 - API Configuration (notebook 00-3) complété
 - Foundation DALL-E 3 (notebook 01-1) complété
-- GPT-5 Image Generation (notebook 01-2) complété",,,,,,,,9016e6239fd09805,,,,,,,,,,,,,,,
+- GPT-5 Image Generation (notebook 01-2) complété",,,,,,,,10ebad9a9cd3c275,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-1-Educational-Content-Generation-Python.ipynb,cf2c0a34,code,fr,f528ec8d39eba111,"# Paramètres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration génération
@@ -21279,10 +21279,10 @@ MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-3-Basic-Image-Operations-Py
 - **01-2** (précédent) couvrait la génération GPT-5 Image ; le présent notebook en est la contre-face *déterministe* : l'image de test est fixée par une graine, et les sorties chiffrées comme les figures sont identiques d'une exécution à l'autre (seuls les horodatages changent) — un outil de test reproductible pour vos pipelines génératifs.
 - Pour l'analyse d'images par modèle de vision (description, extraction structurée), le pattern payload GPT-5 Vision de la Section 5 est le point de départ direct.
 - Approfondissement PIL hors série : le module `ImageOps.exif_transpose` automatise exactement la compensation d'orientation EXIF discutée en Section 4 — un réflexe professionnel à adopter dès qu'une source photo entre dans un pipeline.",,,,,,,,e4b5be036cf6857e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,6d6c2d6b,code,fr,d8cfd07b7b0f3965,"# Parameters
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,6d6c2d6b,code,fr,d8cfd07b7b0f3965,"# Parameters
 BATCH_MODE = ""true""
 ",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,6bbea001,markdown,fr,0617c45d38f612d4,"## Conclusion
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,6bbea001,markdown,fr,0617c45d38f612d4,"## Conclusion
 
 Stable Diffusion 3.5 marque la convergence de Stability AI vers l'architecture **MMDiT (Multimodal Diffusion Transformer)** avec entraînement par Flow Matching. Trois encodeurs de texte (CLIP-L, CLIP-G, T5-XXL) alimentent un débruiteur transformer où l'attention est **jointe** entre tokens texte et patches image — un changement structurel majeur par rapport aux UNet des générations précédentes (SD 1.5, SD 2.x).
 
@@ -21779,7 +21779,7 @@ class _FakeTimeoutClient:
 print(""Exercice 4 a completer : generate_with_retry existe,"",
       ""renvoie"", generate_with_retry(_FakeTimeoutClient(), {""1"": {}}))
 ",,,,,,,,7966fb0d816e3c29,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-5-Edition-Image-Prompt-Python.ipynb,2e8655d3,markdown,fr,fce68f00a71a333f,"## Conclusion
+MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-5-Edition-Image-Prompt-Python.ipynb,2e8655d3,markdown,fr,2e4d49ce5510edd7,"## Conclusion
 
 Qwen-Image-Edit via ComfyUI représente l'état de l'art **open weights pour l'édition d'image conditionnée par le langage** : l'architecture Phase 29 (septembre 2025) combine un VLM (`qwen_2.5_vl_7b_fp8_scaled`), un VAE 16 canaux et un UNET fp8_e4m3fn au sein d'un pipeline ComfyUI en plusieurs étapes (ModelSamplingAuraFlow → CFGNorm → TextEncodeQwenImageEdit → KSampler).
 
@@ -21789,8 +21789,8 @@ Qwen-Image-Edit via ComfyUI représente l'état de l'art **open weights pour l'�
 
 **Pattern d'interaction** avec ComfyUI : queue d'un workflow JSON via `/prompt`, puis polling sur `/history/{prompt_id}` pour récupérer les images via `/view`. Ce pattern est réutilisé dans tous les notebooks 02-Advanced et au-delà.
 
-**Pour aller plus loin** : `Image-01-5b-Edition-Image-Prompt-Iterations-Python` pousse l'exploitation plus loin (inpainting, batch, analyse denoise) et `02-3-Generation-Image-MMDiT` compare avec l'architecture MMDiT de Stability AI. Les notebooks 03-Orchestration assemblent ces briques dans des chaînes plus complexes.
-",,,,,,,,fce68f00a71a333f,,,,,,,,,,,,,,,
+**Pour aller plus loin** : `Image-01-5b-Edition-Image-Prompt-Iterations-Python` pousse l'exploitation plus loin (inpainting, batch, analyse denoise) et `Image-02-3-Generation-Image-MMDiT-Python` compare avec l'architecture MMDiT de Stability AI. Les notebooks 03-Orchestration assemblent ces briques dans des chaînes plus complexes.
+",,,,,,,,2e4d49ce5510edd7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-5-Edition-Image-Prompt-Python.ipynb,c248-gallery-regen,code,fr,3a5e08c5bad8cd1f,"# ========================================
 # REGENERATION ASSETS GALLERY (issue #14580) - cellule 30 final
 # ========================================
@@ -23235,7 +23235,7 @@ At this execution, the promise is kept in a clear-cut way, and the measurement q
 The mean saturation (195 for A, 130 for B) is a reminder that ""warm"" and ""cool"" are not distinguished by colour intensity but by the **position** of the hue — which is indeed the measured axis. The arithmetic mean of H stays displayed as a trap: here it coincides with the circular one (R close to 1, a single hue), but over a blend of two hues on either side of the 0/255 wrap-around, it would invent a hue that exists nowhere.
 
 The limit stated by the conclusion is the method's own: **a single draw per condition**. The maximal gap says that this particular pair keeps the promise; it does not say that every pair would — one would need to repeat the generation and compare the A−B gap with the gap between two images of the same prompt, the same reservation as for guided example 2.",,,,,,,160a278511e6575f,7512eb3ba1d0dd35,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb,0326f554,markdown,fr,3b7aee64b70da7d6,"## Conclusion
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb,0326f554,markdown,fr,a19a171650e8292d,"## Conclusion
 
 FLUX.1 de Black Forest Labs (équipe fondatrice de Stable Diffusion) pousse l'architecture MMDiT + Flow Matching à 12 milliards de paramètres, servis par un encodeur double T5-XXL + CLIP-L. Le résultat : une qualité d'image perçue comme supérieure à SD 3.5 et une capacité de **génération de texte lisible dans les images** inégalée — un avantage décisif pour les affiches, logos et signalétique.
 
@@ -23245,23 +23245,23 @@ FLUX.1 de Black Forest Labs (équipe fondatrice de Stable Diffusion) pousse l'ar
 
 **Patterns d'usage avancés** : le prompt engineering FLUX privilégie les templates structurés (photorealistic, cinematic, illustration, anime) avec préfixe et suffixe technique (« shot with Canon EOS R5 », « dramatic lighting, anamorphic lens »). C'est plus directif que DALL-E 3 mais plus fin que SD XL Turbo.
 
-**Pour aller plus loin** : `02-3-Generation-Image-MMDiT` permet une comparaison directe MMDiT-vs-MMDiT (les deux utilisent l'architecture d'Esser et al. 2024 mais avec des philosophies d'entraînement différentes). Les notebooks 03-Orchestration assemblent FLUX dans des chaînes de production.
-",,,,,,,,3b7aee64b70da7d6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,7f0ce411,markdown,fr,4adc7df419b840aa,"**Lecture chiffree — la garde de dependances qui echoue honnetement.** `WARNING: diffusers non installe - pip install diffusers`, `Dependances manquantes: ['diffusers']`, `.env charge depuis: .env`, `Token configuré`. Trois lectures. (1) Le statut du token HuggingFace est imprime, jamais sa valeur : un notebook commite avec ses outputs ne doit pas laisser fuiter de secret, et ce token gate l'acces aux repos `stabilityai/`. (2) `diffusers` est signale manquant ICI alors que la section 4 charge reellement le pipeline (barres de chargement, puis 9 images au compteur final) : les deux sorties ne peuvent pas venir de la meme session — sans le paquet, `SD35Client` basculerait en echec de chargement et aucune image ne serait produite. (3) Les dates le confirment : la banniere affiche `Date: 2026-08-18 06:32:31` quand la cellule de fin affiche `Terminé: 2026-08-15 15:25:22` — une session n'acheve pas ~2 jours et 15 heures avant d'avoir commence. Au moins deux sessions d'execution contribuent aux outputs ; les `execution_count` (2 ici, 14 en fin de notebook) sont la metadonnee qui rend cette provenance lisible.
+**Pour aller plus loin** : `Image-02-3-Generation-Image-MMDiT-Python` permet une comparaison directe MMDiT-vs-MMDiT (les deux utilisent l'architecture d'Esser et al. 2024 mais avec des philosophies d'entraînement différentes). Les notebooks 03-Orchestration assemblent FLUX dans des chaînes de production.
+",,,,,,,,a19a171650e8292d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,7f0ce411,markdown,fr,4adc7df419b840aa,"**Lecture chiffree — la garde de dependances qui echoue honnetement.** `WARNING: diffusers non installe - pip install diffusers`, `Dependances manquantes: ['diffusers']`, `.env charge depuis: .env`, `Token configuré`. Trois lectures. (1) Le statut du token HuggingFace est imprime, jamais sa valeur : un notebook commite avec ses outputs ne doit pas laisser fuiter de secret, et ce token gate l'acces aux repos `stabilityai/`. (2) `diffusers` est signale manquant ICI alors que la section 4 charge reellement le pipeline (barres de chargement, puis 9 images au compteur final) : les deux sorties ne peuvent pas venir de la meme session — sans le paquet, `SD35Client` basculerait en echec de chargement et aucune image ne serait produite. (3) Les dates le confirment : la banniere affiche `Date: 2026-08-18 06:32:31` quand la cellule de fin affiche `Terminé: 2026-08-15 15:25:22` — une session n'acheve pas ~2 jours et 15 heures avant d'avoir commence. Au moins deux sessions d'execution contribuent aux outputs ; les `execution_count` (2 ici, 14 en fin de notebook) sont la metadonnee qui rend cette provenance lisible.
 ",,,,,,,,4adc7df419b840aa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,a25c73ca,markdown,fr,48ccc88648ce7e10,"**Lecture chiffree — la recommandation GPU est une consequence des poids.** `GPU: NVIDIA GeForce RTX 3080 Ti Laptop GPU`, `VRAM: 17.2 GB`, `Recommandation: stable-diffusion-3.5-large-turbo`. La regle codee : VRAM >= 24 -> large, >= 16 -> large-turbo, >= 8 -> medium ; 17.2 GB tombe dans [16, 24[. Ces seuils ne sont pas arbitraires : le tableau d'introduction donne 8B de parametres a Large et Turbo, 2.5B a Medium — en fp16 (2 octets par poids), le transformer seul pese 16 Go (8 milliards de poids a 2 octets chacun en fp16), d'ou l'exigence `16GB+` du tableau ; Medium en pese 5 (2.5 milliards de poids), et le palier 8 Go laisse la place aux encodeurs de texte et aux activations. Le `DTYPE` suit la meme frontiere : `torch.float16` des 16 Go de VRAM, `torch.bfloat16` en dessous. Une seule cellule a donc fait trois arbitrages avant tout telechargement : quelle variante, quelle precision, quel peripherique — le pattern a reproduire pour tout notebook qui charge un modele lourd.
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,a25c73ca,markdown,fr,48ccc88648ce7e10,"**Lecture chiffree — la recommandation GPU est une consequence des poids.** `GPU: NVIDIA GeForce RTX 3080 Ti Laptop GPU`, `VRAM: 17.2 GB`, `Recommandation: stable-diffusion-3.5-large-turbo`. La regle codee : VRAM >= 24 -> large, >= 16 -> large-turbo, >= 8 -> medium ; 17.2 GB tombe dans [16, 24[. Ces seuils ne sont pas arbitraires : le tableau d'introduction donne 8B de parametres a Large et Turbo, 2.5B a Medium — en fp16 (2 octets par poids), le transformer seul pese 16 Go (8 milliards de poids a 2 octets chacun en fp16), d'ou l'exigence `16GB+` du tableau ; Medium en pese 5 (2.5 milliards de poids), et le palier 8 Go laisse la place aux encodeurs de texte et aux activations. Le `DTYPE` suit la meme frontiere : `torch.float16` des 16 Go de VRAM, `torch.bfloat16` en dessous. Une seule cellule a donc fait trois arbitrages avant tout telechargement : quelle variante, quelle precision, quel peripherique — le pattern a reproduire pour tout notebook qui charge un modele lourd.
 ",,,,,,,,48ccc88648ce7e10,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,46b81857,markdown,fr,6bb6f7a8cb1c7d47,"**Lecture chiffree — le chargement reel : la RAM decide avant la VRAM.** `Chargement du modele...`, `RAM libre 25.5 GB : T5-XXL desactive (encodage CLIP uniquement)`, puis `A mixture of fp16 and non-fp16 filenames will be loaded.` Deux decisions de placement visibles. (1) T5-XXL — le troisieme encodeur du trio CLIP-L / CLIP-G / T5 — est desactive parce que 25.5 Go de RAM libre sont juges insuffisants pour l'heberger en plus du transformer : le notebook degrade explicitement l'encodage (CLIP seul) plutot que d'echouer. (2) Le melange fp16 / non-fp16 : les fichiers listes montrent les encodeurs de texte en `model.fp16.safetensors` tandis que `transformer/` et `vae/` chargent leurs poids en pleine precision — precision economique a la peripherie, pleine precision au coeur. La barre `Loading pipeline components...` avance de `2/8` composants a `7.85it/s` : huit modules a charger avant la premiere image. Et le phenix de la section est demande avec `seed=42` — le chargement lent ne se paie qu'une fois, la graine rend la generation reproductible.
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,46b81857,markdown,fr,6bb6f7a8cb1c7d47,"**Lecture chiffree — le chargement reel : la RAM decide avant la VRAM.** `Chargement du modele...`, `RAM libre 25.5 GB : T5-XXL desactive (encodage CLIP uniquement)`, puis `A mixture of fp16 and non-fp16 filenames will be loaded.` Deux decisions de placement visibles. (1) T5-XXL — le troisieme encodeur du trio CLIP-L / CLIP-G / T5 — est desactive parce que 25.5 Go de RAM libre sont juges insuffisants pour l'heberger en plus du transformer : le notebook degrade explicitement l'encodage (CLIP seul) plutot que d'echouer. (2) Le melange fp16 / non-fp16 : les fichiers listes montrent les encodeurs de texte en `model.fp16.safetensors` tandis que `transformer/` et `vae/` chargent leurs poids en pleine precision — precision economique a la peripherie, pleine precision au coeur. La barre `Loading pipeline components...` avance de `2/8` composants a `7.85it/s` : huit modules a charger avant la premiere image. Et le phenix de la section est demande avec `seed=42` — le chargement lent ne se paie qu'une fois, la graine rend la generation reproductible.
 ",,,,,,,,6bb6f7a8cb1c7d47,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,11ed083f,markdown,fr,2e6ff167819a683c,"**Lecture chiffree — Turbo court-circuite l'analyse CFG.** La grille `cfg_values = [2.0, 4.5, 7.0, 10.0]` est definie, la sortie tient en une ligne : `Mode Turbo: CFG fixé à 0`. La garde `if sd35 and not sd35.is_turbo` a rendu la main. La raison est dans le tableau final : `guidance_scale` 4.0-7.5 en Standard, `0.0` en Turbo — un modele distille a son guidance cuit dans les poids, la variation de CFG n'y a plus le gradient qu'elle a en Standard. Le cout n'est pas symetrique non plus : un CFG non nul fait passer DEUX forwards par etape (une propagation conditionnee par le prompt, une non conditionnee, dont l'ecart guide le pas de denoise) ; a CFG 0, la moitie de ce travail disparait — c'est une piece du rapport ~7x entre 28-50 steps standard et 4 steps turbo (l'autre piece etant la distillation elle-meme). Reste l'exercice 1 : tester CFG 3.0 / 5.0 / 7.0 sur un portrait huile — l'effet s'observe la ou la grille a un gradient, c'est-a-dire sur un pipeline non turbo.
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,11ed083f,markdown,fr,2e6ff167819a683c,"**Lecture chiffree — Turbo court-circuite l'analyse CFG.** La grille `cfg_values = [2.0, 4.5, 7.0, 10.0]` est definie, la sortie tient en une ligne : `Mode Turbo: CFG fixé à 0`. La garde `if sd35 and not sd35.is_turbo` a rendu la main. La raison est dans le tableau final : `guidance_scale` 4.0-7.5 en Standard, `0.0` en Turbo — un modele distille a son guidance cuit dans les poids, la variation de CFG n'y a plus le gradient qu'elle a en Standard. Le cout n'est pas symetrique non plus : un CFG non nul fait passer DEUX forwards par etape (une propagation conditionnee par le prompt, une non conditionnee, dont l'ecart guide le pas de denoise) ; a CFG 0, la moitie de ce travail disparait — c'est une piece du rapport ~7x entre 28-50 steps standard et 4 steps turbo (l'autre piece etant la distillation elle-meme). Reste l'exercice 1 : tester CFG 3.0 / 5.0 / 7.0 sur un portrait huile — l'effet s'observe la ou la grille a un gradient, c'est-a-dire sur un pipeline non turbo.
 ",,,,,,,,2e6ff167819a683c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,a0a8fb52,markdown,fr,054815cb417d569a,"**Lecture chiffree — le prix d'une etape de diffusion, et ce que la barre mesure vraiment.** `Analyse Steps (Turbo)`, `Generation (seed: 7777, steps: 1)...`, puis `1/1 [00:32<00:00, 32.93s/it]` : UNE etape de denoise du MMDiT 8B coute 32.93 s sur ce GPU laptop. La grille turbo `[1, 2, 4, 8]` (contre `[10, 20, 28, 40]` en standard) donne l'echelle : une image turbo de 4 etapes ~ 4 x 32.93 = 131.7 s de transformer, quand une image standard de 28 etapes couterait 28 x 32.93 = 922 s (environ 15 minutes) sur la meme machine. Et la barre tqdm affiche la moyenne CUMULEE, pas le pas courant — la cellule styles le montre : `35.02s/it` affiche apres 1 pas, `29.49s/it` apres 2, donc le deuxieme pas a reellement pris 2 x 29.49 - 35.02 = 23.96 s : le premier pas paie l'echauffement des kernels (~46 % plus cher que le second). Lire une barre de progression comme une mesure, pas comme une animation — c'est la difference entre savoir que ca a pris deux minutes et connaitre le profil du cout.
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,a0a8fb52,markdown,fr,054815cb417d569a,"**Lecture chiffree — le prix d'une etape de diffusion, et ce que la barre mesure vraiment.** `Analyse Steps (Turbo)`, `Generation (seed: 7777, steps: 1)...`, puis `1/1 [00:32<00:00, 32.93s/it]` : UNE etape de denoise du MMDiT 8B coute 32.93 s sur ce GPU laptop. La grille turbo `[1, 2, 4, 8]` (contre `[10, 20, 28, 40]` en standard) donne l'echelle : une image turbo de 4 etapes ~ 4 x 32.93 = 131.7 s de transformer, quand une image standard de 28 etapes couterait 28 x 32.93 = 922 s (environ 15 minutes) sur la meme machine. Et la barre tqdm affiche la moyenne CUMULEE, pas le pas courant — la cellule styles le montre : `35.02s/it` affiche apres 1 pas, `29.49s/it` apres 2, donc le deuxieme pas a reellement pris 2 x 29.49 - 35.02 = 23.96 s : le premier pas paie l'echauffement des kernels (~46 % plus cher que le second). Lire une barre de progression comme une mesure, pas comme une animation — c'est la difference entre savoir que ca a pris deux minutes et connaitre le profil du cout.
 ",,,,,,,,054815cb417d569a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,93d017a2,markdown,fr,dac775c22cd9a497,"**Lecture chiffree — quatre styles, une seule graine.** Le meme sujet `a ancient tree in a mystical forest` est decline en quatre prompts (`Photorealistic`, `Oil Painting`, `Anime`, `Watercolor`), tous generes par `Generation (seed: 5555, steps: 4)` en 768x768. Fixer le seed isole la variable : le bruit initial du latent est identique dans les quatre images, seule la direction du prompt change — l'ecart visuel entre les rendus est attribuable au style, pas a la chance. Le notebook applique cette discipline section par section : `seed=42` pour le phenix, `7777` pour l'analyse steps, `5555` pour les styles, `12345` pour la grille CFG — chaque comparaison intra-section est controlee, et les comparaisons inter-sections sont sagement non faites (les sujets et resolutions different). Dernier detail de trace : la sortie imprime le nom du style AVANT sa barre de generation (`--- Photorealistic ---` puis la progression), le log se lit donc comme un cahier d'experience ou chaque essai est identifie par sa graine.
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,93d017a2,markdown,fr,dac775c22cd9a497,"**Lecture chiffree — quatre styles, une seule graine.** Le meme sujet `a ancient tree in a mystical forest` est decline en quatre prompts (`Photorealistic`, `Oil Painting`, `Anime`, `Watercolor`), tous generes par `Generation (seed: 5555, steps: 4)` en 768x768. Fixer le seed isole la variable : le bruit initial du latent est identique dans les quatre images, seule la direction du prompt change — l'ecart visuel entre les rendus est attribuable au style, pas a la chance. Le notebook applique cette discipline section par section : `seed=42` pour le phenix, `7777` pour l'analyse steps, `5555` pour les styles, `12345` pour la grille CFG — chaque comparaison intra-section est controlee, et les comparaisons inter-sections sont sagement non faites (les sujets et resolutions different). Dernier detail de trace : la sortie imprime le nom du style AVANT sa barre de generation (`--- Photorealistic ---` puis la progression), le log se lit donc comme un cahier d'experience ou chaque essai est identifie par sa graine.
 ",,,,,,,,dac775c22cd9a497,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,e99a00e6,markdown,fr,40ca9478c26b8fd5,"**Lecture chiffree — 0.0 GB liberes, et pourquoi ce n'est pas un bug.** `Memoire liberee`, `Libéré: 0.0 GB`. La cellule mesure `torch.cuda.memory_allocated()` avant et apres `unload()`, et affiche un delta nul — apres une session qui a produit 9 images avec un transformer 8B. La lecture tient dans la strategie de la section 3 : le client est construit autour de l'offload CPU et de l'attention slicing (`RAM libre 25.5 GB : T5-XXL desactive` montrait deja que les placements se decident en RAM systeme) ; avec l'offload, les poids resident hors GPU et n'y transitent que couche par couche au moment du calcul — `memory_allocated()` ne voit donc que le residuel (buffers, tenseurs temporaires), pas l'empreinte du modele. La liberation a bien eu lieu, mais sa preuve se lit en RAM, pas en VRAM allouee. Le pattern reste le bon — liberer avant de passer a un autre notebook lourd — a condition de savoir quelle metrique on interroge : c'est le meme reflexe de lecture que pour la barre tqdm de la section precedente.
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,e99a00e6,markdown,fr,40ca9478c26b8fd5,"**Lecture chiffree — 0.0 GB liberes, et pourquoi ce n'est pas un bug.** `Memoire liberee`, `Libéré: 0.0 GB`. La cellule mesure `torch.cuda.memory_allocated()` avant et apres `unload()`, et affiche un delta nul — apres une session qui a produit 9 images avec un transformer 8B. La lecture tient dans la strategie de la section 3 : le client est construit autour de l'offload CPU et de l'attention slicing (`RAM libre 25.5 GB : T5-XXL desactive` montrait deja que les placements se decident en RAM systeme) ; avec l'offload, les poids resident hors GPU et n'y transitent que couche par couche au moment du calcul — `memory_allocated()` ne voit donc que le residuel (buffers, tenseurs temporaires), pas l'empreinte du modele. La liberation a bien eu lieu, mais sa preuve se lit en RAM, pas en VRAM allouee. Le pattern reste le bon — liberer avant de passer a un autre notebook lourd — a condition de savoir quelle metrique on interroge : c'est le meme reflexe de lecture que pour la barre tqdm de la section precedente.
 ",,,,,,,,40ca9478c26b8fd5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb,6759093e,markdown,fr,31d46e90b0c51f37,"**Lecture chiffree — le compteur final comme registre d'audit.** `Images générées dans cette session: 9`, `Terminé: 2026-08-15 15:25:22`. Le 9 se reconcilie exactement avec les sections executees : 1 image phenix (section 4) + 4 images steps 1 / 2 / 4 / 8 (section 6) + 4 images styles (section 7) = 9 ; la section CFG n'a rien ajoute (`Mode Turbo: CFG fixé à 0`) — si elle avait genere, le compteur afficherait 13. C'est un compteur honnete : incremente a chaque generation reelle, il permet l'audit croise a posteriori — la valeur finale dit QUELLES sections ont produit sans rouvrir une seule image. La garde symetrique existe : la meme cellule imprime `aucune image générée` avec renvoi a l'erreur de chargement de la section 4 si le compte est nul, l'echec est signale plutot que laisse en page blanche. Et le fil forensique ouvert en tete de notebook se referme ici : cette date de fin (08-15) est anterieure a la banniere d'ouverture (08-18) — les outputs composites se lisent, eux aussi, comme une donnee.
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb,6759093e,markdown,fr,31d46e90b0c51f37,"**Lecture chiffree — le compteur final comme registre d'audit.** `Images générées dans cette session: 9`, `Terminé: 2026-08-15 15:25:22`. Le 9 se reconcilie exactement avec les sections executees : 1 image phenix (section 4) + 4 images steps 1 / 2 / 4 / 8 (section 6) + 4 images styles (section 7) = 9 ; la section CFG n'a rien ajoute (`Mode Turbo: CFG fixé à 0`) — si elle avait genere, le compteur afficherait 13. C'est un compteur honnete : incremente a chaque generation reelle, il permet l'audit croise a posteriori — la valeur finale dit QUELLES sections ont produit sans rouvrir une seule image. La garde symetrique existe : la meme cellule imprime `aucune image générée` avec renvoi a l'erreur de chargement de la section 4 si le compte est nul, l'echec est signale plutot que laisse en page blanche. Et le fil forensique ouvert en tete de notebook se referme ici : cette date de fin (08-15) est anterieure a la banniere d'ouverture (08-18) — les outputs composites se lisent, eux aussi, comme une donnee.
 ",,,,,,,,31d46e90b0c51f37,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-4-Z-Image-Lumina2-Python.ipynb,73b6f9b6,markdown,fr,b16e5972da33cf98,"## Conclusion
 
@@ -23278,32 +23278,32 @@ Z-Image exploite la famille **Lumina** d'Alpha-VLLM, des *Flow-based Large Diffu
 MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-2-Workflow-Orchestration-Python.ipynb,b1194034,code,fr,d8cfd07b7b0f3965,"# Parameters
 BATCH_MODE = ""true""
 ",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,cd117f24,code,fr,d8cfd07b7b0f3965,"# Parameters
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,cd117f24,code,fr,d8cfd07b7b0f3965,"# Parameters
 BATCH_MODE = ""true""
 ",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,cell-11,markdown,fr,2d4e3357b9d63e0f,"**Lecture de l'état mémoire initial** — le point zéro avant tout chargement : 0.0 MB alloués, 0.0 MB réservés, **8 191.5 MB libres estimés** sur les 8 192 MB de la carte (une fraction étant réservée par le pilote).
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,cell-11,markdown,fr,2d4e3357b9d63e0f,"**Lecture de l'état mémoire initial** — le point zéro avant tout chargement : 0.0 MB alloués, 0.0 MB réservés, **8 191.5 MB libres estimés** sur les 8 192 MB de la carte (une fraction étant réservée par le pilote).
 
 La distinction alloué/réservé compte pour la suite : PyTorch **réserve** de la VRAM par blocs (cache d'allocations CUDA) et « alloue » dedans à la demande — c'est pourquoi la mémoire allouée peut redescendre à 0 après un `del` alors que la mémoire **réservée** reste détenue (d'où `torch.cuda.empty_cache()` dans les notebooks de génération). Ce solde de départ — 8 Go vierges — est ce qui autorisera, en Section 5, un batch size estimé de 8 (la valeur étant de toute façon le plafond codé en dur par l'optimiseur) : la marge mémoire n'est pas un luxe, c'est la ressource que les sections suivantes dépensent.",,,,,,,,2d4e3357b9d63e0f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,2afa9460,markdown,fr,01d0d3674a66d4b1,"**Lecture de la baseline** — la génération de référence se mesure en **1 371,7 ms** et consomme **1500 MB** de VRAM sur la RTX 3070 Laptop (8 Go) — valeurs exactes dans la sortie ci-dessus. Ces deux chiffres sont les **zéros de l'échelle** : tous les speedups de la suite seront des ratios par rapport à cette référence, toutes les économies mémoire des deltas par rapport à 1500 MB.
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,2afa9460,markdown,fr,01d0d3674a66d4b1,"**Lecture de la baseline** — la génération de référence se mesure en **1 371,7 ms** et consomme **1500 MB** de VRAM sur la RTX 3070 Laptop (8 Go) — valeurs exactes dans la sortie ci-dessus. Ces deux chiffres sont les **zéros de l'échelle** : tous les speedups de la suite seront des ratios par rapport à cette référence, toutes les économies mémoire des deltas par rapport à 1500 MB.
 
 **Pourquoi 1500 MB est un chiffre rassurant pour la suite** : la baseline n'occupe que ~18 % de la VRAM disponible (1500/8192 MB), ce qui laisse de la marge pour le batching (Section 5) mais pas assez pour que la mémoire cesse d'être une contrainte : sur une carte 24 Go, la même baseline ne pèserait que ~6 %, et le dimensionnement par lot y serait alors limité par le compute avant de l'être par la VRAM. Le profilage de la baseline dit donc, avant toute optimisation, *quel* sera le bottleneck dominant de cette machine : ici les deux se tiennent à égalité — le carnet tourne sur une carte 8 Go. C'est le diagnostic qui oriente toute la suite du notebook.",,,,,,,,01d0d3674a66d4b1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,b4ab61e1,markdown,fr,f15a932c671b21c6,"**Lecture de la recommandation** — la détection conclut en une ligne : « Support BF16 : ✅ Oui — Précision recommandée : BF16 ». C'est le critère **matériel** qui parle : BF16 exige des cœurs Ampere+ pour être calculé nativement (sinon il émule en software, dramatiquement plus lent — le test pratique de la section suivante le montrera indirectement). La recommandation BF16 plutôt que FP16, à économie mémoire égale (2000 MB chacun), repose sur la robustesse de dynamique : BF16 tolère les grandes amplitudes d'activations de la diffusion sans loss scaling. Le tableau comparatif au-dessus donne les chiffres ; cette ligne en tire le verdict pour CETTE carte.",,,,,,,,f15a932c671b21c6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,58f807bb,markdown,fr,af826d7ea1e08936,"**Lecture des configurations générées** — la cellule transforme les profils abstraits en **dictionnaires BitsAndBytes prêts à l'emploi** : INT8 (`load_in_8bit: True` avec `llm_int8_threshold: 6.0` — seuil au-delà duquel un outlier reste en FP16 pour préserver la précision), INT4 (`bnb_4bit_quant_type: fp4`, compute en `float16`), et NF4 — même empreinte que INT4 (0.50 GB) avec deux raffinements : le format `nf4` (quantification calée sur une distribution normale, proche de la distribution empirique des poids) et `bnb_4bit_use_double_quant: True` (quantifier aussi les constantes de quantification — quelques pourcents de plus).
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,b4ab61e1,markdown,fr,f15a932c671b21c6,"**Lecture de la recommandation** — la détection conclut en une ligne : « Support BF16 : ✅ Oui — Précision recommandée : BF16 ». C'est le critère **matériel** qui parle : BF16 exige des cœurs Ampere+ pour être calculé nativement (sinon il émule en software, dramatiquement plus lent — le test pratique de la section suivante le montrera indirectement). La recommandation BF16 plutôt que FP16, à économie mémoire égale (2000 MB chacun), repose sur la robustesse de dynamique : BF16 tolère les grandes amplitudes d'activations de la diffusion sans loss scaling. Le tableau comparatif au-dessus donne les chiffres ; cette ligne en tire le verdict pour CETTE carte.",,,,,,,,f15a932c671b21c6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,58f807bb,markdown,fr,af826d7ea1e08936,"**Lecture des configurations générées** — la cellule transforme les profils abstraits en **dictionnaires BitsAndBytes prêts à l'emploi** : INT8 (`load_in_8bit: True` avec `llm_int8_threshold: 6.0` — seuil au-delà duquel un outlier reste en FP16 pour préserver la précision), INT4 (`bnb_4bit_quant_type: fp4`, compute en `float16`), et NF4 — même empreinte que INT4 (0.50 GB) avec deux raffinements : le format `nf4` (quantification calée sur une distribution normale, proche de la distribution empirique des poids) et `bnb_4bit_use_double_quant: True` (quantifier aussi les constantes de quantification — quelques pourcents de plus).
 
 **Le détail qui différencie INT4 et NF4** : à mémoire égale, NF4 conserve mieux la qualité — c'est le format derrière QLoRA, celui qu'on choisit quand la carte est petite ET que la qualité compte. Le seuil 6.0 de l'INT8, lui, matérialise la découverte clé de LLM.int8() : les outliers de grande magnitude vivent dans quelques dimensions — les isoler en haute précision préserve la qualité du reste quantifié.",,,,,,,,af826d7ea1e08936,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,d5f3c2d5,markdown,fr,29f7c276125a7e0a,"**Lecture des stratégies d'offloading** — le catalogue expose le compromis VRAM/vitesse en trois crans :
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,d5f3c2d5,markdown,fr,29f7c276125a7e0a,"**Lecture des stratégies d'offloading** — le catalogue expose le compromis VRAM/vitesse en trois crans :
 
 - **`none`** : tout sur GPU. VRAM élevée, vitesse maximale — le choix par défaut quand la carte tient le modèle.
 - **`model_cpu_offload`** : modules déplacés CPU↔GPU **au besoin** (une passe par composant : text-encoder → UNet → VAE). VRAM moyenne, ~1.2× plus lent. C'est le bon compromis pour 8-12 GB.
 - **`sequential_cpu_offload`** : **un seul module sur GPU à la fois**, au niveau des sous-modules. VRAM faible, ~2× plus lent — l'option de survie pour faire tenir SDXL sur une carte 6 GB.
 
 La règle de lecture : l'offloading n'est **pas** une optimisation, c'est un **échange** — on paie du temps (transferts PCIe) pour de la mémoire. On l'active quand le modèle ne tient pas, jamais « pour accélérer ». Sur les 8 Go de la RTX 3070 Laptop de ce notebook, la recommandation affichée est **`model_cpu_offload`** : « 💡 Stratégie recommandée pour 8GB VRAM: model_cpu_offload » — la mémoire commande, et le temps suit.",,,,,,,,29f7c276125a7e0a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,82c30c7b,markdown,fr,00e33ca5542f7afc,"**Lecture du statut attention** — le diagnostic matériel tranche : `xformers` ❌ non disponible, `flash_attention_2` ✅ disponible, `sdpa` ✅ disponible — recommandation : **flash_attention_2**.
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,82c30c7b,markdown,fr,00e33ca5542f7afc,"**Lecture du statut attention** — le diagnostic matériel tranche : `xformers` ❌ non disponible, `flash_attention_2` ✅ disponible, `sdpa` ✅ disponible — recommandation : **flash_attention_2**.
 
 **Ce que fait l'implémentation d'attention** : l'attention est le goulot de compute de la diffusion (O(n²) en la longueur de séquence). Flash Attention 2 la calcule par blocs sans matérialiser la matrice complète d'attention en VRAM — double gain, compute **et** mémoire (~40 % d'économie selon le tableau récapitulatif final). `sdpa` (Scaled Dot-Product Attention, natif PyTorch 2) est le plan B toujours disponible — légèrement moins rapide sur les longues séquences, zéro dépendance externe.
 
 **La nuance de disponibilité** : xformers ❌ sur cette machine ne veut pas dire « xformers est mauvais » — il n'est simplement pas installé ici. Flash Attention 2 exige Ampere ou plus récent : la RTX 3070 Laptop de ce notebook en est une (capability 8.6, d'où le « ✅ flash_attention_2 : Disponible »), une carte Turing ne pourrait pas. C'est le second exemple (après BF16) du pattern de ce notebook : **la disponibilité d'une technique est une propriété de la machine, la recommandation est la conjonction de disponibilité ET de mesure**.",,,,,,,,00e33ca5542f7afc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,deed621f,markdown,fr,7fd54b45ae9f3b43,"**Lecture de l'analyse batch** — le dimensionnement pour 1024×1024 en FP16 sur les 8 Go de cette machine : VRAM totale 8.0 GB, modèle ~4.0 GB, **~4.0 GB disponibles pour le batching** → batch optimal estimé : **8**. Cette valeur est le **plafond codé en dur** de l'optimiseur (`min(optimal, 8)`) : le calcul brut donnerait ~32 sur 4 Go utilisables, et c'est le plafond qui tranche — sur une carte plus large, la mémoire deviendrait le facteur limitant.
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,deed621f,markdown,fr,7fd54b45ae9f3b43,"**Lecture de l'analyse batch** — le dimensionnement pour 1024×1024 en FP16 sur les 8 Go de cette machine : VRAM totale 8.0 GB, modèle ~4.0 GB, **~4.0 GB disponibles pour le batching** → batch optimal estimé : **8**. Cette valeur est le **plafond codé en dur** de l'optimiseur (`min(optimal, 8)`) : le calcul brut donnerait ~32 sur 4 Go utilisables, et c'est le plafond qui tranche — sur une carte plus large, la mémoire deviendrait le facteur limitant.
 
 Le throughput théorique montre la loi des rendements décroissants du batching :
 
@@ -23315,10 +23315,10 @@ Le throughput théorique montre la loi des rendements décroissants du batching 
 | 8 | 1.29 img/s | 2.6× |
 
 Doubler le batch ndouble JAMAIS le throughput : 1→2 donne +54 %, 2→4 +36 %, 4→8 +23 %. Les kernels GPU se saturent progressivement — les gains viennent du remplissage des unités parallèles inoccupées, puis s'épuisent. **La conséquence pratique** : le batch optimal est le plus petit qui sature le GPU, pas le maximum que la VRAM tolère. Au-delà de 8 ici, la latence par image augmenterait (les 8 images attendent la fin du lot) sans gain de throughput — fatal en interactif, acceptable en batch massif nocturne.",,,,,,,,7fd54b45ae9f3b43,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,7f95cc69,markdown,fr,97aa023f4ab1b366,"**Lecture du hit rate** — la démonstration envoie 5 prompts dont 2 répétés (« sunset over mountains », « cat on a couch ») : MISS, MISS, HIT, MISS, HIT — **hit rate 40 % (2/5), cache 3/50 embeddings**.
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,7f95cc69,markdown,fr,97aa023f4ab1b366,"**Lecture du hit rate** — la démonstration envoie 5 prompts dont 2 répétés (« sunset over mountains », « cat on a couch ») : MISS, MISS, HIT, MISS, HIT — **hit rate 40 % (2/5), cache 3/50 embeddings**.
 
 C'est le chiffre qui décide de la valeur du cache : le premier calcul d'un embedding coûte l'inférence du text-encoder (~dizaines de ms), un HIT coûte une lecture dict (~microsecondes). À 40 % de hit rate sur prompts partiellement répétés, l'économie est déjà sensible ; sur un workload à prompts uniques, le hit rate tend vers 0 et le cache ne paie jamais son overhead. **Le paramètre structurant est le ratio répétition/nouveauté de VOS prompts** — pas la taille du cache (50 ici). C'est exactement ce que l'exercice final demandera de mesurer avec des métriques dédiées (hit rate, temps économisé).",,,,,,,,97aa023f4ab1b366,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,885b07e1,code,fr,5cc731724034d129,"# Benchmark REEL — pipeline complet de generation via le service ComfyUI local.
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,885b07e1,code,fr,5cc731724034d129,"# Benchmark REEL — pipeline complet de generation via le service ComfyUI local.
 # Meme prompt / meme seed / meme environnement, trois configurations reelles.
 # Le benchmark synthetique ci-dessus reste la baseline unitaire a froid (#12961).
 import requests as _rq
@@ -23506,7 +23506,7 @@ def run_real_pipeline_benchmark(prompt=""A serene mountain lake at dawn, photore
     return rows
 
 real_benchmark_rows = run_real_pipeline_benchmark()",,,,,,,,5cc731724034d129,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,0cd84cb5,markdown,fr,05f1d674b1237362,"**Lecture du benchmark réel** — la cellule de benchmark *réel* n'a **pas** produit de mesure sur cette machine : la sortie affiche « `[RECOVERABLE-MACHINE] Service ComfyUI non joignable sur http://127.0.0.1:8188` » et « AUCUNE valeur de substitution affichee ». Le seul tableau disponible est celui du benchmark **unitaire** (simulation à froid, trois itérations) :
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,0cd84cb5,markdown,fr,05f1d674b1237362,"**Lecture du benchmark réel** — la cellule de benchmark *réel* n'a **pas** produit de mesure sur cette machine : la sortie affiche « `[RECOVERABLE-MACHINE] Service ComfyUI non joignable sur http://127.0.0.1:8188` » et « AUCUNE valeur de substitution affichee ». Le seul tableau disponible est celui du benchmark **unitaire** (simulation à froid, trois itérations) :
 
 | Configuration | Temps moyen | Mémoire | Speedup |
 |---|---|---|---|
@@ -23519,14 +23519,14 @@ MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipy
 3. **La baseline unitaire reste un autre instrument** : elle mesure un noyau synthétique à froid (3 itérations à 500 MB / 100 ms), là où la baseline de la Section 2 est une itération froide à 500 MB / 200 ms (1 371,7 ms). Les deux ne sont pas comparables entre elles, et les speedups ne se rapportent qu'à la baseline de **leur** tableau — c'est la discipline de mesure qui rend les comparaisons honnêtes.
 
 Si la cellule affiche `[RECOVERABLE-MACHINE]`, le service ComfyUI n'était pas joignable : aucune valeur de substitution n'est affichée, il faut relancer sur la lane GenAI (stack locale po-2023).",,,,,,,,05f1d674b1237362,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,19463b18,markdown,fr,af262c52739d012e,"**Lecture du tableau récapitulatif** — la synthèse en trois colonnes (économie mémoire, impact qualité, recommandé) condense tout le notebook :
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,19463b18,markdown,fr,af262c52739d012e,"**Lecture du tableau récapitulatif** — la synthèse en trois colonnes (économie mémoire, impact qualité, recommandé) condense tout le notebook :
 
 1. **Le trio 5 étoiles** : Précision FP16/BF16 (50 % mémoire, aucun impact), xFormers (30 %), Flash Attention 2 (40 %) — toutes « Aucun » impact qualité : ce sont les **gains gratuits**, à activer systématiquement.
 2. **La classe intermédiaire** : INT8 (75 % mémoire, impact « minime ») — le levier quand la VRAM manque, au prix d'un plafond de qualité.
 3. **Les techniques conditionnelles** : torch.compile (« Variable », ★★★☆☆) et VAE tiling (50 %+, ★★★★☆) — leur valeur dépend du workload (fréquence de compilation à froid, résolution cible), pas d'une règle universelle.
 
 La colonne « Recommandé » se lit comme une **politique d'engagement** : appliquer d'abord tout ce qui est 5 étoiles (coût nul), descendre d'un cran uniquement quand une contrainte mesurée (VRAM, latence, résolution) l'exige. C'est l'inverse du réflexe « tout activer » — chaque technique non gratuite ajoute un risque qui doit être justifié par une contrainte réelle.",,,,,,,,af262c52739d012e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb,a7f4ef25,markdown,fr,ffa3db7312d669c4,"**Lecture de la finalisation** — le récapitulatif de session résume ce que le profiler a accumulé : nombre de tests exécutés (`len(profiler.metrics_history)`) et temps moyen sur l'ensemble — les deux nombres que la méthodologie de la Section 1 (capture dans `PerfMetrics`, accumulation dans `GPUProfiler`) a rendus possibles sans instrumentation supplémentaire.
+MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb,a7f4ef25,markdown,fr,ffa3db7312d669c4,"**Lecture de la finalisation** — le récapitulatif de session résume ce que le profiler a accumulé : nombre de tests exécutés (`len(profiler.metrics_history)`) et temps moyen sur l'ensemble — les deux nombres que la méthodologie de la Section 1 (capture dans `PerfMetrics`, accumulation dans `GPUProfiler`) a rendus possibles sans instrumentation supplémentaire.
 
 **Ce qu'emporte l'étudiant** : pas une liste de recettes, mais une **méthode** — mesurer une baseline honnête (attention aux mesures à froid), diagnostiquer le matériel AVANT de choisir les techniques, appliquer les gains gratuits d'abord, n'accepter un coût caché (qualité, latence à froid, artefacts) que contraint par un cas d'usage, et toujours rapporter les speedup à la baseline du même tableau. Les « prochaines étapes » suggérées (pipelines de production, modèles réels, multi-GPU) sont les trois directions où cette méthode se transpose telle quelle.",,,,,,,,ffa3db7312d669c4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-1-Educational-Content-Generation-Python.ipynb,61dac860,code,fr,d8cfd07b7b0f3965,"# Parameters
@@ -24563,9 +24563,9 @@ MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qual
 MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb,30b6203b,markdown,fr,c4a01a456e3767ce,"📋 **Lecture** : La synthèse des exercices disponibles confirme que les trois exercices pratiques (analyse des steps, exploration des seeds, création d'affiche) sont accessibles directement dans le notebook aux sections correspondantes.
 
 Lu comme un triptyque expérimental, chaque exercice isole **un seul levier** : le premier fait varier le **budget de débruitage** (nombre de pas) à prompt et seed fixés ; le deuxième fait varier la **matière première** (la seed, c'est-à-dire le bruit initial) à prompt fixé ; le troisième fait varier le **contenu à rendre** (le texte à écrire) dans un style posé. Trois leviers, trois grilles de lecture — et une même question de fond : qu'est-ce qui, du bruit initial, du budget ou de l'énoncé, décide de ce qu'on voit ?",,,,,,,,c4a01a456e3767ce,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb,a18f5d9e,markdown,fr,fa75902fff2864b8,"✅ **Lecture** : La conclusion du notebook confirme que toutes les démonstrations ont été exécutées avec succès, validant la configuration locale de FLUX.1 et sa capacité à générer des images de qualité selon différentes approches.
+MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb,a18f5d9e,markdown,fr,1860719985c9da0b,"✅ **Lecture** : La conclusion du notebook confirme que toutes les démonstrations ont été exécutées avec succès, validant la configuration locale de FLUX.1 et sa capacité à générer des images de qualité selon différentes approches.
 
-Le bandeau est un **reçu** : date de fin (2026-09-03 16:16:05), liste des concepts couverts qui reflète un à un les sections parcourues, et un passage de relais explicite vers `02-3-Generation-Image-MMDiT.ipynb`. La date mérite d'être lue pour ce qu'elle prouve : ces sorties sont celles d'une exécution réelle et datée, pas d'un état figé — quiconque rejoue le carnet obtiendra ses propres images et ses propres chronomètres, la seed en moins.",,,,,,,,fa75902fff2864b8,,,,,,,,,,,,,,,
+Le bandeau est un **reçu** : date de fin (2026-09-03 16:16:05), liste des concepts couverts qui reflète un à un les sections parcourues, et un passage de relais explicite vers `Image-02-3-Generation-Image-MMDiT-Python.ipynb`. La date mérite d'être lue pour ce qu'elle prouve : ces sorties sont celles d'une exécution réelle et datée, pas d'un état figé — quiconque rejoue le carnet obtiendra ses propres images et ses propres chronomètres, la seed en moins.",,,,,,,,1860719985c9da0b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-3-Basic-Image-Operations-Python.ipynb,98b2b218,code,fr,3e4ebee39c2b49ed,"# Parameters
 notebook_mode = ""batch""
 skip_widgets = True

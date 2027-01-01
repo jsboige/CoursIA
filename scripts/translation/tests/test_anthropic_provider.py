@@ -155,6 +155,63 @@ def test_cost_usd_applies_batch_discount():
     assert ap.cost_usd(1_000_000, 1_000_000, 1.0, 5.0, batch=True) == pytest.approx(3.0)
 
 
+@pytest.mark.parametrize("tokens, expected", [(100_000, 0.01), (100_001, 0.0500005)])
+def test_haiku_55_long_context_boundary(tokens, expected):
+    spend = ap.new_spend()
+    ap.record_usage(spend, {"input_tokens": tokens}, 0.1, 0.5,
+                    model="claude-haiku-5-5", default_in=True, default_out=True)
+    assert spend["cost_usd"] == pytest.approx(expected)
+
+
+def test_small_costs_accumulate_without_per_call_rounding(tmp_path):
+    path = tmp_path / "spend.json"
+    spend = ap.new_spend()
+    for _ in range(10):
+        ap.record_usage(spend, {"input_tokens": 1}, 0.1, 0.5)
+        ap.save_spend(str(path), spend)
+        spend = ap.load_spend(str(path))
+    assert spend["cost_usd"] == pytest.approx(0.000001, rel=1e-12)
+    assert ap.cap_reached(spend, 0.0000009)
+
+
+def test_haiku_55_batch_long_context_and_cache():
+    spend = ap.new_spend()
+    usage = {"input_tokens": 90_000, "cache_read_input_tokens": 10_001,
+             "output_tokens": 1_000}
+    ap.record_usage(spend, usage, 0.1, 0.5, batch=True, model="claude-haiku-5-5",
+                    default_in=True, default_out=True)
+    assert spend["input_tokens"] == 100_001
+    expected = 0.5 * (90_000 * 0.5 + 10_001 * 0.05 + 1_000 * 2.5) / 1_000_000
+    assert spend["cost_usd"] == pytest.approx(expected, abs=1e-6)
+
+
+def test_haiku_custom_prices_remain_explicit():
+    spend = ap.new_spend()
+    ap.record_usage(spend, {"input_tokens": 200_000}, 2.0, 10.0,
+                    model="claude-haiku-5-5")
+    assert spend["cost_usd"] == pytest.approx(0.4)
+
+
+def test_pricing_requires_explicit_rates_for_other_models():
+    with pytest.raises(ValueError, match="non tarifé"):
+        ap.resolve_prices("claude-autre", None, None)
+    with pytest.raises(ValueError, match="non tarifé"):
+        ap.resolve_prices("claude-autre", 2.0, None)
+    assert ap.resolve_prices("claude-autre", 2.0, 10.0) == (2.0, 10.0, False, False)
+    with pytest.raises(ValueError, match="tarifs Anthropic invalides"):
+        ap.resolve_prices("claude-autre", 0.0, 10.0)
+
+
+def test_haiku_partial_override_keeps_other_long_rate():
+    price_in, price_out, default_in, default_out = ap.resolve_prices(
+        "claude-haiku-5-5", 0.2, None)
+    spend = ap.new_spend()
+    ap.record_usage(spend, {"input_tokens": 200_000, "output_tokens": 100_000},
+                    price_in, price_out, model="claude-haiku-5-5",
+                    default_in=default_in, default_out=default_out)
+    assert spend["cost_usd"] == pytest.approx(0.29)
+
+
 def test_spend_ledger_roundtrip_and_cap(tmp_path):
     spend_file = tmp_path / "depense.json"
     spend = ap.load_spend(str(spend_file))  # fichier absent : compteur neuf
@@ -169,7 +226,31 @@ def test_spend_ledger_roundtrip_and_cap(tmp_path):
     assert ap.cap_reached(spend, 0.7) is True
     assert ap.cap_reached(spend, None) is False
     (tmp_path / "casse.json").write_text("{", encoding="utf-8")
-    assert ap.load_spend(str(tmp_path / "casse.json")) == ap.new_spend()
+    with pytest.raises(ValueError, match="illisible"):
+        ap.load_spend(str(tmp_path / "casse.json"))
+
+
+def test_spend_ledger_preserves_unknown_fields(tmp_path):
+    path = tmp_path / "spend.json"
+    original = {**ap.new_spend(), "metadata": {"origin": "external"}}
+    path.write_text(json.dumps(original), encoding="utf-8")
+    spend = ap.load_spend(str(path))
+    ap.record_usage(spend, {"input_tokens": 100}, 0.1, 0.5)
+    ap.save_spend(str(path), spend)
+    assert read(path)["metadata"] == original["metadata"]
+
+
+def test_spend_write_failure_preserves_previous_ledger(monkeypatch, tmp_path):
+    path = tmp_path / "spend.json"
+    ap.save_spend(str(path), ap.new_spend())
+    before = path.read_bytes()
+    def fail_replace(source, destination):
+        raise OSError("remplacement impossible")
+    monkeypatch.setattr(ap.os, "replace", fail_replace)
+    with pytest.raises(OSError, match="remplacement impossible"):
+        ap.save_spend(str(path), {**ap.new_spend(), "calls": 1})
+    assert path.read_bytes() == before
+    assert list(tmp_path.iterdir()) == [path]
 
 
 def test_spend_ledger_keeps_billed_batches_and_ignores_wrong_types(tmp_path):
@@ -184,8 +265,9 @@ def test_spend_ledger_keeps_billed_batches_and_ignores_wrong_types(tmp_path):
     assert ap.batch_billed(reloaded, "lot_1") is True
     assert ap.batch_billed(reloaded, "lot_2") is False
     (tmp_path / "mauvais.json").write_text(
-        json.dumps({"calls": 0, "billed_batches": "lot_1"}), encoding="utf-8")
-    assert "billed_batches" not in ap.load_spend(str(tmp_path / "mauvais.json"))
+        json.dumps({**ap.new_spend(), "billed_batches": "lot_1"}), encoding="utf-8")
+    with pytest.raises(ValueError, match="billed_batches"):
+        ap.load_spend(str(tmp_path / "mauvais.json"))
 
 
 def test_spend_and_batch_state_files_are_gitignored():
@@ -263,10 +345,34 @@ def test_translate_csv_reexports_the_row_contract_and_lang_names():
 # Moteur, appel unitaire : Messages API + compteur + plafond
 # --------------------------------------------------------------------------
 
+def test_cost_cap_requires_spend_file_before_any_call(monkeypatch, tmp_path):
+    monkeypatch.setattr(t3, "translate_markdown_anthropic", never("aucun appel attendu"))
+    monkeypatch.setattr(tb, "create_batch", never("aucun lot attendu"))
+    rows = [row("c1", text_fr="bonjour")]
+    with pytest.raises(ValueError, match="fichier de dépense"):
+        t3.run_translations(rows, ["en"], False, str(tmp_path / "out.csv"), False,
+                            provider="anthropic", max_cost_usd=1)
+    with pytest.raises(ValueError, match="fichier de dépense"):
+        tb.batch_submit(rows, [(0, "en")], str(tmp_path / "lot.json"),
+                        key=FAKE_KEY, max_cost_usd=1)
+    assert not (tmp_path / "lot.json").exists()
+
+
 def test_run_translations_anthropic_raises_without_key(tmp_path):
     with pytest.raises(ValueError, match="ANTHROPIC_API_KEY"):
         t3.run_translations([row("c1", text_fr="x")], ["en"], False,
                             str(tmp_path / "o.csv"), False, provider="anthropic")
+
+
+def test_run_translations_rejects_unknown_price_before_call(monkeypatch, tmp_path):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", FAKE_KEY)
+    calls = []
+    monkeypatch.setattr(t3, "translate_markdown_anthropic", stub_anthropic(calls))
+    with pytest.raises(ValueError, match="non tarifé"):
+        t3.run_translations([row("c1", text_fr="bonjour")], ["en"], False,
+                            str(tmp_path / "o.csv"), False, provider="anthropic",
+                            model="claude-autre", spend_file=str(tmp_path / "spend.json"))
+    assert calls == []
 
 
 def test_run_translations_anthropic_writes_hash_and_spend(monkeypatch, tmp_path):
@@ -285,9 +391,44 @@ def test_run_translations_anthropic_writes_hash_and_spend(monkeypatch, tmp_path)
     spend = read(spend_file)
     assert spend["calls"] == 1
     assert spend["input_tokens"] == 100 and spend["output_tokens"] == 50
-    assert spend["cost_usd"] == pytest.approx(0.00035)  # 100 x 1 USD/M + 50 x 5 USD/M
+    assert spend["cost_usd"] == pytest.approx(0.000035)  # 100 x 0,10 + 50 x 0,50 USD/M
     # reprise : la cellule traduite n'est plus à payer
     assert list(t3.translation_plan(rows, ["en"])) == []
+
+
+@pytest.mark.parametrize("usage", [
+    {"stop_reason": "end_turn"},
+    {"input_tokens": 10, "output_tokens": {"x": 1}, "stop_reason": "end_turn"},
+    {"input_tokens": 10, "output_tokens": 1.9, "stop_reason": "end_turn"},
+])
+def test_missing_usage_stops_before_next_paid_call(monkeypatch, tmp_path, usage):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", FAKE_KEY)
+    calls = []
+    def incomplete_usage(*args, **kwargs):
+        calls.append(1)
+        return "hello", 0.01, usage
+    monkeypatch.setattr(t3, "translate_markdown_anthropic", incomplete_usage)
+    rows = [row("c1", text_fr="un"), row("c2", text_fr="deux")]
+    with pytest.raises(t3.SpendPersistenceError, match="facturée"):
+        t3.run_translations(rows, ["en"], False, str(tmp_path / "out.csv"), False,
+                            provider="anthropic", spend_file=str(tmp_path / "spend.json"))
+    assert len(calls) == 1
+    assert not (tmp_path / "spend.json").exists()
+
+
+def test_spend_write_failure_stops_before_next_paid_call(monkeypatch, tmp_path):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", FAKE_KEY)
+    calls = []
+    monkeypatch.setattr(t3, "translate_markdown_anthropic", stub_anthropic(calls))
+    def fail_save(path, spend):
+        raise OSError("disque indisponible")
+    monkeypatch.setattr(t3, "save_spend", fail_save)
+    rows = [row("c1", text_fr="un"), row("c2", text_fr="deux")]
+    with pytest.raises(t3.SpendPersistenceError, match="facturée"):
+        t3.run_translations(rows, ["en"], False, str(tmp_path / "out.csv"), False,
+                            provider="anthropic", spend_file=str(tmp_path / "spend.json"))
+    assert len(calls) == 1
+    assert all(not r["text_en"] for r in rows)
 
 
 def test_run_translations_anthropic_honors_model_and_price(monkeypatch, tmp_path):
@@ -308,7 +449,7 @@ def test_run_translations_anthropic_stops_at_cost_cap(monkeypatch, tmp_path):
     no_sleep(monkeypatch)
     calls = []
     monkeypatch.setattr(t3, "translate_markdown_anthropic",
-                        stub_anthropic(calls, usage=(2_000_000, 0)))
+                        stub_anthropic(calls, usage=(4_000_000, 0)))
     spend_file = str(tmp_path / "depense.json")
     rows = [row("c1", text_fr="premier"), row("c2", text_fr="deuxieme")]
     done, fails = t3.run_translations(rows, ["en"], False, str(tmp_path / "o.csv"), False,
@@ -441,7 +582,7 @@ def test_main_anthropic_unit_pass_writes_the_csv_and_the_spend_file(tmp_path, mo
     assert calls == [("en", ap.DEFAULT_MODEL, "https://api.anthropic.com")]
     table = t3.load_csv(str(csv_path))
     assert table[0]["text_en"] == "[en] un" and table[0]["src_hash_en"] == "h1"
-    assert read(str(csv_path) + ".spend.json")["cost_usd"] == pytest.approx(1.5)
+    assert read(str(csv_path) + ".spend.json")["cost_usd"] == pytest.approx(0.75)
 
 
 def test_main_anthropic_unit_pass_stops_at_the_cap(tmp_path, monkeypatch):
@@ -456,10 +597,10 @@ def test_main_anthropic_unit_pass_stops_at_the_cap(tmp_path, monkeypatch):
                         stub_anthropic(calls, usage=(1_000_000, 100_000)))
     spend = tmp_path / "depense.json"
     monkeypatch.setattr(sys, "argv", cli_argv(csv_path, "--lang", "en", "--apply",
-                                              "--provider", "anthropic", "--max-cost-usd", "2",
+                                              "--provider", "anthropic", "--max-cost-usd", "1",
                                               "--spend-file", str(spend)))
     assert t3.main() == 0
-    # 1,5 USD après la première cellule (sous le plafond), 3,0 USD après la seconde.
+    # 0,75 USD après la première cellule ; 1,50 USD après la seconde.
     assert len(calls) == 2               # la troisième cellule ne part pas
     assert [r["text_en"] for r in t3.load_csv(str(csv_path))] == ["[en] un", "[en] deux", ""]
-    assert read(spend)["cost_usd"] == pytest.approx(3.0)
+    assert read(spend)["cost_usd"] == pytest.approx(1.5)
