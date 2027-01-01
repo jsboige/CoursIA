@@ -147,6 +147,20 @@ on:
       - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/tests/test_recette_structure.py'
       - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/recherche_programme.py'
       - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/tests/test_recherche_programme.py'
+      # #36527 : les ponts `neuro_symbolic_bridge.py` et
+      # `operations_reelles_bridge.py` (chargeur commun `extraction_carnet.py`)
+      # et leurs fichiers de test. Meme regime que le bloc #29605 ci-dessus :
+      # le dossier reste marqueur CI-EXCLUDED, CES fichiers sont cables dans
+      # le bloc pytest partage. Le declencheur suit aussi les SOURCES que les
+      # tests relisent : les trois modules et les deux carnets d'ou le
+      # chargeur extrait les definitions.
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/extraction_carnet.py'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/neuro_symbolic_bridge.py'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/operations_reelles_bridge.py'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/tests/test_neuro_symbolic_bridge.py'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/tests/test_operations_reelles_bridge.py'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb'
       - 'MyIA.AI.Notebooks/GameTheory/game_theory_utils.py'
       - 'MyIA.AI.Notebooks/GameTheory/limit_sets.py'
       - 'MyIA.AI.Notebooks/GameTheory/trust_simulation/**'
@@ -1101,6 +1115,8 @@ jobs:
             MyIA.AI.Notebooks/GameTheory/tests \
             MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/tests/test_recette_structure.py \
             MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/tests/test_recherche_programme.py \
+            MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/tests/test_neuro_symbolic_bridge.py \
+            MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/tests/test_operations_reelles_bridge.py \
             MyIA.AI.Notebooks/IIT/ICT-Series/scripts/tests \
             MyIA.AI.Notebooks/QuantConnect/scripts/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/HalloweenIndicator-QC/tests \
