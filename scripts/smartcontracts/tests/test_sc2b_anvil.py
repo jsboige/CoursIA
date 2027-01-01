@@ -184,7 +184,7 @@ def test_sigterm_sort_en_143_et_arrete_anvil(experience, tmp_path):
     pilote = subprocess.Popen(
         [sys.executable, "-B", "-c", PILOTE_SIGTERM,
          str(Path(__file__).parent), str(experience.PORT)],
-        stdout=subprocess.PIPE, text=True)
+        stdout=subprocess.PIPE, text=True, encoding="utf-8", errors="replace")
     pid_anvil = None
     try:
         pid_anvil = int(pilote.stdout.readline())

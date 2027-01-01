@@ -124,6 +124,14 @@ def test_decoupe_suivant_la_regle_slidev() -> None:
     assert "img_003" in corps[3]
 
 
+def test_learningfigure_normalisee_sous_images() -> None:
+    """#36162 : ``<LearningFigure file="img_001.png" />`` est une image du deck, sous images/."""
+    vues = ip.references_diapositive(
+        '<LearningFigure file="img_001.png" alt="Six observations" />'
+    )
+    assert vues == [ip.Reference("images/img_001.png", "Six observations")]
+
+
 def test_porteurs_et_diapositive_pptx(tmp_path: Path) -> None:
     racine = _arbre(tmp_path)
     census = ip.recenser(racine, tmp_path / SANS_DECLARATIONS)
@@ -164,6 +172,36 @@ def test_un_rang_manquant_arrete_la_reconstitution(tmp_path: Path) -> None:
     assert par_image["images/img_003.png"].pptx is None
     assert "reconstitution arretee au rang 2" in str(par_image["images/img_003.png"].preuve)
     assert census["par_deck"]["demo"]["pptx_certifie"] is False
+
+
+def test_rang_retire_declare_garde_la_certification(tmp_path: Path) -> None:
+    """#36164 : un rang declare retire ne decale pas le cumul : le deck reste certifie
+    et le rang suivant garde sa diapositive d'origine."""
+    racine = _arbre(tmp_path)
+    (racine / "demo" / "images" / "img_002.png").unlink()
+    _ecrire(
+        tmp_path / ip.RETIREMENTS_NOM,
+        "deck\timage\tdate\tissue\tmotif\n"
+        "demo\timages/img_002.png\t2026-12-31\t#36164\téquation recomposée en KaTeX\n",
+    )
+    census = ip.recenser(racine, tmp_path / SANS_DECLARATIONS)
+    par_image = _par_image(census)
+
+    assert census["par_deck"]["demo"]["pptx_certifie"] is True
+    assert census["par_deck"]["demo"]["retirees_declarees"] == 1
+    assert par_image["images/img_003.png"].pptx == 2
+
+
+def test_retrait_declare_pour_fichier_present_refuse(tmp_path: Path) -> None:
+    """Un retrait declare sur un fichier encore sur le disque contredit l'arbre : l'organe refuse."""
+    racine = _arbre(tmp_path)
+    _ecrire(
+        tmp_path / ip.RETIREMENTS_NOM,
+        "deck\timage\tdate\tissue\tmotif\n"
+        "demo\timages/img_002.png\t2026-12-31\t#36164\téquation recomposée en KaTeX\n",
+    )
+    with pytest.raises(ip.ErreurDeclarations):
+        ip.recenser(racine, tmp_path / SANS_DECLARATIONS)
 
 
 def test_media_du_pptx_que_le_deck_ne_montre_pas(tmp_path: Path) -> None:
@@ -326,6 +364,33 @@ def test_page_et_table_portent_les_listes_attendues(tmp_path: Path) -> None:
 
 def _sources_reelles() -> list[Path]:
     return sorted(p for p in (REPO / "slides").rglob("slides.md") if "node_modules" not in p.parts)
+
+
+def _colonnes_des_tables(page: str) -> list[list[int]]:
+    """Nombre de colonnes de chaque ligne, table par table (un bloc de lignes en ``|``)."""
+    tables: list[list[int]] = []
+    courante: list[int] = []
+    for ligne in [*page.splitlines(), ""]:
+        if ligne.startswith("|"):
+            courante.append(ligne.count("|") - ligne.count("\\|") - 1)
+        elif courante:
+            tables.append(courante)
+            courante = []
+    return tables
+
+
+@pytest.mark.skipif(not _sources_reelles(), reason="arbre du depot absent")
+def test_tables_de_la_page_ont_un_nombre_de_colonnes_constant() -> None:
+    """Un séparateur d'une colonne de trop, et GitHub n'affiche plus la table.
+
+    La page est celle que l'organe produit ; ``test_page_et_table_commitees_sont_a_jour``
+    controle que la page commitee est la meme.
+    """
+    page = ip.page_markdown(ip.recenser(REPO / "slides", REPO / ip.DECLARATIONS))
+    tables = _colonnes_des_tables(page)
+    assert tables, "aucune table lue : le contrôle ne mesure rien"
+    assert [t for t in tables if len(set(t)) > 1] == []
+    assert _colonnes_des_tables("| a | b |\n|---|---|---|\n| 1 | 2 |\n") == [[2, 3, 2]]
 
 
 @pytest.mark.skipif(not _sources_reelles(), reason="arbre du depot absent")

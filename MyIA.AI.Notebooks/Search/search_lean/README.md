@@ -1,4 +1,4 @@
-# `search_lean` — Optimalité de A* en Lean 4 · ancrage Szpiro--Pasten 2026
+# `search_lean` — Bornes pour A* en Lean 4 · ancrage Szpiro--Pasten 2026
 
 Mini-projet Lean 4 (avec [Mathlib](https://github.com/leanprover-community/mathlib4))
 formalisant le **cœur mathématique de l'optimalité de A*** : la borne en `f` sous
@@ -21,8 +21,8 @@ Le grief fondateur (registre #3801) : démontrer A* sur un **graphe à coût uni
 est un cas **dégénéré** — l'heuristique n'y discrimine rien et A* dégénère en BFS,
 si bien qu'on ne *voit* pas la capacité distinctive de l'algorithme. Ce projet pose
 au contraire le cadre **pondéré non-uniforme** où l'heuristique *sert* réellement,
-et formalise rigoureusement **pourquoi** l'admissibilité garantit l'optimalité —
-la propriété qui distingue A* d'une simple recherche en largeur.
+et formalise des **bornes sur les chemins** sous admissibilité. Ces bornes
+participent à l'argument usuel d'optimalité, sans démontrer ici l'algorithme A*.
 
 Le notebook compagnon historique
 [`Exploration_non_informée_et_informée_intro.ipynb`](../_archive/Exploration_non_informée_et_informée_intro.ipynb)
@@ -170,7 +170,7 @@ theorem consistent_implies_f_monotone (h : V → NNReal)
 
 Sous une heuristique **consistante**, la fonction d'évaluation `f = g + h` (coût déjà
 parcouru `g` + heuristique `h`) est **croissante** le long des **arcs existants** : si `g`
-progresse du poids de l'arc (`g n' = g n + cost n n'`, `HasArc n n'`), alors `f` n'augmente
+progresse du poids de l'arc (`g n' = g n + cost n n'`, `HasArc n n'`), alors `f` ne diminue
 pas (`f n ≤ f n'`). C'est la forme locale, par arc, du téléscopage ci-dessus ; elle fonde
 l'absence de ré-expansion des sommets fermés dans les présentations usuelles de A*, sans
 la démontrer : la non-ré-expansion suppose une file de priorité et un ensemble fermé que

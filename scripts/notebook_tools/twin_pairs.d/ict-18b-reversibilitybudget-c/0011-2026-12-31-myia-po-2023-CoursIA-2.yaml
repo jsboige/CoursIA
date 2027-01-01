@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-po-2023:CoursIA-2
+python_sha: dbe42484312ba21b3e02bd72ef31ad56bc92aeb1
+csharp_sha: 23cdbf24d7ccfe1fd730ebb221297a72959446b4
+content_python_sha: bad871fa3e026652042538331c2679c69cf357949011e5f1f37b4da4e7c69a4a
+content_csharp_sha: 60c84ba98ed6ee8d2b7baba742d2ba5114c2747a669bec50167bacdfb365aa95
+reason: 'Fusion de origin/main (9d290b25df) : ICT-14b passe aux versions main ba62ad395a
+  (#35891 occupation finale) et f3d8942468 (#35687), re-attestees 0008/0009 par po-2025
+  ; les deux cotes restent presents aux chemins ICT-14b, structure de paire inchangee,
+  seuls les blobs des carnets bougent'
+audit_kind: manual

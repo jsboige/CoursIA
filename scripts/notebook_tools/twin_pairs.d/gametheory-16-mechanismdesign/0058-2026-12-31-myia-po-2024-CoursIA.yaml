@@ -1,0 +1,13 @@
+date: '2026-12-31'
+by: myia-po-2024:CoursIA
+python_sha: 7892319cd7fe8e9e19b608e13a008413b1072ccc
+csharp_sha: 9a62d34360fb1bd2af5afde59b340abb951bd6b4
+content_python_sha: 91b684200a792b049b7b762cd8663d1986910c0ff4daa6e84b9ffc56de7dc829
+content_csharp_sha: 546bed53a6a0163954e07102f5eebbf90b3ceaccaab2a53fdcb9ebbdfafcaf6f
+rust_sha: fb54d5c76e0722e92d3b15288de6f111c04e6cc9
+content_rust_sha: 810ee208b09055f523ccedc920872b8ed3ccf5c9f107bd582698b7f6d48b48b4
+reason: 'Retouches de texte de la section 4.6.5 (accents, « caracteristique 2 y est
+  realisee », raison du controle negatif) demandees par la revue d''ai-01 sur #36168
+  ; carnet Python re-execute en place (18 cellules de code, 0 echec), jumeaux C# et
+  Rust inchanges.'
+audit_kind: manual

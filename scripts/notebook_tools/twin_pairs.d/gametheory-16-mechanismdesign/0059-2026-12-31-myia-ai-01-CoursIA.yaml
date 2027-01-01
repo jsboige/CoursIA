@@ -1,0 +1,12 @@
+date: '2026-12-31'
+by: myia-ai-01:CoursIA
+python_sha: 87284b36a41af4ff2248e7153c522646f858dae2
+csharp_sha: 9a62d34360fb1bd2af5afde59b340abb951bd6b4
+content_python_sha: 4dce2d2a59d1c33c03fdc4bf1d6174d76397f576c528936990a51da02d528cd4
+content_csharp_sha: 546bed53a6a0163954e07102f5eebbf90b3ceaccaab2a53fdcb9ebbdfafcaf6f
+rust_sha: fb54d5c76e0722e92d3b15288de6f111c04e6cc9
+content_rust_sha: 810ee208b09055f523ccedc920872b8ed3ccf5c9f107bd582698b7f6d48b48b4
+reason: 'Section 4.6.5 ajoutee cote Python (exemple imprime de la proposition 8 et
+  son controle negatif) : exercice facultatif, non porte en C# ; aucune sortie partagee
+  ne change. Prose seule retouchee depuis l''attestation 0058.'
+audit_kind: manual

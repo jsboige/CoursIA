@@ -159,19 +159,34 @@ def densify(ids: np.ndarray, vals: np.ndarray, feature_ids: np.ndarray) -> np.nd
     return compact[:, inverse]
 
 
-def mean_activation_by_set(traces: dict) -> dict[str, np.ndarray]:
-    """Activation moyenne [d_sae] par jeu de prompts, accumulee du sparse."""
+def mean_activation_by_set(traces: dict, *, skip: int = 0,
+                            only_prompts: tuple[int, ...] | None = None
+                            ) -> dict[str, np.ndarray]:
+    """Activation moyenne [d_sae] par jeu de prompts, accumulee du sparse.
+
+    `skip` retire les `skip` premieres positions de chaque sequence ;
+    `only_prompts` ne conserve que les prompts d'index indique (une
+    **moitie** des prompts d'un jeu : le transfert sur textes disjoints).
+    Sans ces deux options, le comportement est celui de la mesure scellee :
+    tous les tokens du jeu sont accumules, chaque token compte une fois.
+    """
     d_sae = int(traces["meta"]["d_sae"])
     sums: dict[str, np.ndarray] = {}
     counts: dict[str, int] = {}
-    for (set_name, _), entry in traces["prompts"].items():
+    for (set_name, index), entry in traces["prompts"].items():
+        if only_prompts is not None and index not in only_prompts:
+            continue
+        ids = entry["ids"][skip:]
+        vals = entry["vals"][skip:]
+        if ids.shape[0] == 0:
+            continue
         acc = sums.setdefault(set_name, np.zeros(d_sae, dtype=np.float64))
-        np.add.at(acc, entry["ids"].ravel(), entry["vals"].ravel().astype(np.float64))
-        counts[set_name] = counts.get(set_name, 0) + entry["ids"].shape[0]
+        np.add.at(acc, ids.ravel(), vals.ravel().astype(np.float64))
+        counts[set_name] = counts.get(set_name, 0) + ids.shape[0]
     return {s: (acc / counts[s]).astype(np.float32) for s, acc in sums.items()}
 
 
-def differential_features(traces: dict, k: int = 64) -> np.ndarray:
+def differential_features(traces: dict, k: int = 64, *, skip: int = 0) -> np.ndarray:
     """Top-``k`` features par variance inter-jeux de l'activation moyenne.
 
     C'est la selection ``acts_topk`` du schema amende de #5101 : les features
@@ -203,7 +218,7 @@ def differential_features(traces: dict, k: int = 64) -> np.ndarray:
     2.2.6). C'est pourquoi le test associe verifie l'**egalite entre jeux de
     donnees**, jamais une liste litterale.
     """
-    means = mean_activation_by_set(traces)
+    means = mean_activation_by_set(traces, skip=skip)
     stack = np.stack(list(means.values()))               # [n_sets, d_sae]
     score = stack.var(axis=0)
     if stack.shape[0] < 2:

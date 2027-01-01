@@ -36,6 +36,7 @@ import numpy as np
 __all__ = [
     "reconstruction_mse",
     "fraction_variance_unexplained",
+    "sommes_carres",
     "l0_measured",
     "assert_l0_release_consistent",
     "dead_features",
@@ -76,6 +77,36 @@ def fraction_variance_unexplained(hidden: np.ndarray, recon: np.ndarray) -> floa
     if denom == 0.0:
         raise ValueError("corpus degenere : variance nulle (un seul token ?)")
     return float(np.sum((hidden - recon) ** 2) / denom)
+
+
+def sommes_carres(hidden: np.ndarray, recon: np.ndarray) -> dict:
+    """Les **deux sommes** d'une population, sans ratio ni moyenne.
+
+    * ``sse_residual`` : somme des carres du residu, ``Σ (H − R)²`` -- ce que
+      le decodeur laisse inexplique ;
+    * ``ssq_total`` : somme des carres autour de la moyenne, ``Σ (H − H̄)²`` --
+      la variance totale, le denominateur du FVU.
+
+    Les deux sommes se comparent **population contre population** : la part
+    d'un sous-ensemble dans l'inexplique se lit alors dans un rapport de
+    sommes, sans deduire une moyenne a la main. C'est la grandeur qui dit ce
+    que porte une position initiale (Sun, Chen, Kolter et Liu, *Massive
+    Activations in Large Language Models*, COLM 2024, arXiv 2402.17762) :
+    un jeton sur 2 759 peut peser plus de la moitie de l'inexplique.
+
+    Les deux populations d'une meme extraction (tous les jetons, et les memes
+    jetons sans la position initiale) sont ainsi comparees sur la meme
+    base, et le FVU -- qui est un rapport -- n'est plus necessaire.
+    """
+    hidden = np.asarray(hidden, dtype=np.float64)
+    recon = np.asarray(recon, dtype=np.float64)
+    if hidden.shape != recon.shape or hidden.ndim != 2:
+        raise ValueError(f"formes incompatibles: {hidden.shape} vs {recon.shape}")
+    return {
+        "sse_residual": float(np.sum((hidden - recon) ** 2)),
+        "ssq_total": float(np.sum((hidden - hidden.mean(axis=0)) ** 2)),
+        "n_tokens": int(hidden.shape[0]),
+    }
 
 
 # --------------------------------------------------------------------------- #
@@ -148,6 +179,7 @@ def fidelity_report(
     l0 = l0_measured(vals)
     assert_l0_release_consistent(l0, k_release)
     dead = dead_features(counts, n_tokens=hidden.shape[0])
+    sommes = sommes_carres(hidden, recon)
     return {
         "label": label,
         "n_tokens": int(hidden.shape[0]),
@@ -156,6 +188,10 @@ def fidelity_report(
         "l0_measured": round(l0, 2),
         "reconstruction_mse": round(reconstruction_mse(hidden, recon), 6),
         "fvu": round(fraction_variance_unexplained(hidden, recon), 4),
+        # Les deux sommes, sans arrondi : elles se comparent population contre
+        # population (part d'une position initiale dans l'inexplique).
+        "sse_residual": sommes["sse_residual"],
+        "ssq_total": sommes["ssq_total"],
         "n_dead_features": int(dead.size),
         "dead_fraction": round(float(dead.size) / float(counts.size), 4),
     }
