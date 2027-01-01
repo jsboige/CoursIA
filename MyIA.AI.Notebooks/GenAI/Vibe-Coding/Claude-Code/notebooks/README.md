@@ -125,7 +125,7 @@ Choisissez `True` avant d'exécuter cette cellule. Dans les cellules de configur
 
 ## Coûts API
 
-Chaque exécution de cellule consomme des tokens. Estimation par notebook :
+Les appels réels au modèle consomment des tokens ; une cellule qui effectue uniquement un calcul local n'en consomme pas. Estimations historiques par notebook, à vérifier selon les appels et tarifs actuels :
 
 | Notebook | Tokens estimés | Coût approximatif* |
 |----------|---------------|-------------------|
