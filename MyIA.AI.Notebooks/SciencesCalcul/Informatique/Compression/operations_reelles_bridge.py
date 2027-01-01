@@ -37,6 +37,11 @@ from typing import Any, Callable
 
 NOTEBOOK = Path(__file__).with_name("Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb")
 
+# Le carnet 07 n'importe que la bibliotheque standard : aucune exclusion
+# supplementaire n'est necessaire. La constante existe pour que le contrat du
+# pont soit le meme que celui de `neuro_symbolic_bridge`.
+IMPORTS_EXCLUS: tuple[str, ...] = ()
+
 # Les definitions chargees, nommees une par une : une liste fermee, pour que
 # l'absence d'une definition soit une erreur explicite et non un silence.
 NOMS = {
@@ -74,7 +79,7 @@ def _charger_extraction() -> Any:
 
 
 _extraction = _charger_extraction()
-_DEFINITIONS = _extraction.charger_namespace(NOTEBOOK, NOMS)
+_DEFINITIONS = _extraction.charger_namespace(NOTEBOOK, NOMS, IMPORTS_EXCLUS)
 
 Segment = _DEFINITIONS["Segment"]
 entropie: Callable[..., float] = _DEFINITIONS["entropie"]
@@ -104,6 +109,7 @@ __all__ = [
     "CLE_RECETTE",
     "CODECS",
     "DECODEURS",
+    "IMPORTS_EXCLUS",
     "MAX_ENFANTS",
     "NOMS",
     "NOTEBOOK",

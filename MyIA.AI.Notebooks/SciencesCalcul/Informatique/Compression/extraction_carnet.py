@@ -23,6 +23,14 @@ Ce que le module garantit, et ce qu'il ne garantit pas :
 Les tables de fonctions (un dictionnaire `codec -> fonction`) sont le seul
 cas ou une valeur non litterale est acceptee : leurs valeurs sont des
 references a des noms ou des fonctions sans argument, jamais un appel.
+
+Un `import` n'est pas execute tel quel non plus : les bibliotheques listees
+dans `IMPORTS_EXCLUS` sont ecartees (elles ne servent a aucune definition
+chargee), et l'appelant peut en ecarter d'autres par le parametre
+`imports_exclus`. Le cas qui le demande : une cellule de demonstration du
+carnet cable `sys.path` vers un dossier du depot, puis importe un module de
+ce dossier. Le cablage n'est pas une definition, le chargeur ne l'execute
+pas ; importer le module echouerait donc partout ou il n'est pas installable.
 """
 
 from __future__ import annotations
@@ -108,20 +116,32 @@ def _racine_import(noeud: ast.AST) -> str:
     return ""
 
 
-def noeuds_filtres(source: str) -> list[ast.stmt]:
-    """Les noeuds d'une cellule qui portent une definition chargeable."""
+def noeuds_filtres(source: str,
+                   imports_exclus: tuple[str, ...] = IMPORTS_EXCLUS,
+                   ) -> list[ast.stmt]:
+    """Les noeuds d'une cellule qui portent une definition chargeable.
+
+    ``imports_exclus`` sont les racines des modules a ecarter ; elle complete
+    ``IMPORTS_EXCLUS``, elle ne le remplace pas.
+    """
+    exclus = set(IMPORTS_EXCLUS) | set(imports_exclus)
     arbre = ast.parse(source)
     gardes = [noeud for noeud in arbre.body if _garder(noeud)]
     return [noeud for noeud in gardes
-            if _racine_import(noeud) not in IMPORTS_EXCLUS]
+            if _racine_import(noeud) not in exclus]
 
 
-def code_filtre(source: str) -> str:
+def code_filtre(source: str,
+                imports_exclus: tuple[str, ...] = IMPORTS_EXCLUS,
+                ) -> str:
     """Le source d'une cellule, reduit aux definitions qu'on peut charger."""
-    return ast.unparse(ast.Module(body=noeuds_filtres(source), type_ignores=[]))
+    noeuds = noeuds_filtres(source, imports_exclus)
+    return ast.unparse(ast.Module(body=noeuds, type_ignores=[]))
 
 
-def charger_namespace(chemin: Path, noms: set[str]) -> dict[str, Any]:
+def charger_namespace(chemin: Path, noms: set[str],
+                      imports_exclus: tuple[str, ...] = (),
+                      ) -> dict[str, Any]:
     """Charge les definitions demandees depuis un carnet frere.
 
     Les cellules sont chargees dans l'ordre du carnet, et **statement par
@@ -130,10 +150,14 @@ def charger_namespace(chemin: Path, noms: set[str]) -> dict[str, Any]:
     de faire echouer le chargement entier. Seule une `NameError` provoque ce
     saut ; toute autre erreur remonte, car elle signalerait un defaut du
     carnet source et non un choix de filtrage.
+
+    ``imports_exclus`` ecarte des imports supplementaires ; l'appelant doit
+    alors s'assurer qu'aucune des definitions qu'il demande ne sert d'un nom
+    fourni par ces imports.
     """
     namespace: dict[str, Any] = {}
     for source in cellules_code(chemin):
-        for noeud in noeuds_filtres(source):
+        for noeud in noeuds_filtres(source, imports_exclus):
             code = ast.unparse(ast.Module(body=[noeud], type_ignores=[]))
             try:
                 exec(compile(code, str(chemin), "exec"), namespace)  # noqa: S102 - code du carnet filtre

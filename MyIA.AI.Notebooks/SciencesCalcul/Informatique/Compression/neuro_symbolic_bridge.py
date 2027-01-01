@@ -20,8 +20,9 @@ Ce que le pont expose :
 - les bornes du modele : `FUEL_DEFAUT`, `SORTIE_MAX_DEFAUT`, `INSTR_MAX` ;
 - le generateur de reference : `suite_lineaire`, `N`.
 
-Ce que le pont ne fait pas : il n'execute aucune mesure du carnet 05b, et il
-ne touche ni au carnet ni a ses sorties.
+Ce que le pont ne fait pas : il n'execute aucune mesure du carnet 05b, il
+ne touche ni au carnet ni a ses sorties, et il n'importe pas `ict` (voir
+`IMPORTS_EXCLUS`).
 """
 
 from __future__ import annotations
@@ -33,6 +34,14 @@ from pathlib import Path
 from typing import Any, Callable
 
 NOTEBOOK = Path(__file__).with_name("Compression-05b-NeuroSymbolic-Recipe-Python.ipynb")
+
+# Le carnet 05b importe `ict.mdl` (`kt_codelength`) dans une cellule ou il a
+# commence par cabler `sys.path` vers le dossier de la serie ICT. Ce cablage
+# n'est pas une definition : le chargeur ne l'execute pas. Aucune des
+# definitions exposees ci-dessous ne sert de `kt_codelength` -- l'import est
+# donc ecarte lui aussi, et le pont s'importe partout, y compris la ou le
+# paquet `ict` n'est pas installable (la jambe CI qui joue ces tests).
+IMPORTS_EXCLUS = ("ict",)
 
 # Les definitions chargees, nommees une par une : une liste fermee, pour que
 # l'absence d'une definition soit une erreur explicite et non un silence.
@@ -71,7 +80,7 @@ def _charger_extraction() -> Any:
 
 
 _extraction = _charger_extraction()
-_DEFINITIONS = _extraction.charger_namespace(NOTEBOOK, NOMS)
+_DEFINITIONS = _extraction.charger_namespace(NOTEBOOK, NOMS, IMPORTS_EXCLUS)
 
 N: int = _DEFINITIONS["N"]
 FUEL_DEFAUT: int = _DEFINITIONS["FUEL_DEFAUT"]
@@ -104,6 +113,7 @@ def empreinte_source() -> str:
 __all__ = [
     "CODES",
     "FUEL_DEFAUT",
+    "IMPORTS_EXCLUS",
     "INSTR_MAX",
     "N",
     "NOTEBOOK",

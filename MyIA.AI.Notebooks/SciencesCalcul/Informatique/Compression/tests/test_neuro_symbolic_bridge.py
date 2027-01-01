@@ -14,12 +14,14 @@ from __future__ import annotations
 
 import ast
 import hashlib
+import subprocess
 import sys
 from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+DOSSIER = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(DOSSIER))
 
 import extraction_carnet  # noqa: E402
 import neuro_symbolic_bridge as bridge  # noqa: E402
@@ -34,6 +36,26 @@ def _noeuds_carnet():
             continue
         for noeud in arbre.body:
             yield source, noeud
+
+
+def _noms_apportes_par_les_imports(racines_exclues: set[str]) -> set[str]:
+    """Les noms que le carnet 05b recoit de ses imports de ces racines."""
+    noms: set[str] = set()
+    for _source, noeud in _noeuds_carnet():
+        if isinstance(noeud, ast.Import):
+            for alias in noeud.names:
+                if alias.name.split(".")[0] in racines_exclues:
+                    noms.add((alias.asname or alias.name).split(".")[0])
+        elif isinstance(noeud, ast.ImportFrom) and noeud.module:
+            if noeud.module.split(".")[0] in racines_exclues:
+                noms.update(alias.asname or alias.name for alias in noeud.names)
+    return noms
+
+
+def _noms_lis(noeud: ast.AST) -> set[str]:
+    """Les noms qu'une definition lit, fonctions imbriquees comprises."""
+    return {n.id for n in ast.walk(noeud)
+            if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)}
 
 
 def _constante_carnet(nom: str):
@@ -162,3 +184,68 @@ def test_le_verificateur_rattrape_le_refus_du_dsl(suite, regle):
     ok, raison = bridge.verifier(suite, interdit)
     assert ok is False
     assert "refus" in raison.lower()
+
+
+def test_une_exclusion_supplementaire_n_ecarte_que_cet_import():
+    """Le parametre `imports_exclus` ajoute une racine a ecarter, sans remplacer les autres.
+
+    Le cas du carnet 05b : une cellule cable `sys.path` puis importe un module du
+    depot a cote d'imports de la bibliotheque standard. Seul l'import nomme part.
+    """
+    source = (
+        "import math\n"
+        "import sys\n"
+        "sys.path.insert(0, 'quelque/part')\n"
+        "from ict.mdl import kt_codelength\n"
+        "import pandas as pd\n"
+        "def f(x):\n"
+        "    return math.sqrt(x)\n"
+    )
+    sans = extraction_carnet.code_filtre(source)
+    avec = extraction_carnet.code_filtre(source, ("ict",))
+    assert "kt_codelength" in sans and "kt_codelength" not in avec
+    assert "import math" in avec and "import sys" in avec
+    assert "def f" in avec
+    assert "pd" not in sans and "pd" not in avec
+    assert "sys.path" not in sans and "sys.path" not in avec
+
+
+def test_aucune_definition_exposee_ne_lit_un_import_exclu():
+    """Ecarter un import n'est sain que si aucune definition chargee ne s'en sert.
+
+    Les noms que le carnet recoit de ses imports ecartes sont lus par analyse
+    syntaxique, comme ceux que lisent les definitions exposees. L'intersection
+    doit etre vide : un pont qui manquerait d'un nom leverait a l'execution.
+    """
+    exclus = set(extraction_carnet.IMPORTS_EXCLUS) | set(bridge.IMPORTS_EXCLUS)
+    apportes = _noms_apportes_par_les_imports(exclus)
+    lus: set[str] = set()
+    for _source, noeud in _noeuds_carnet():
+        if isinstance(noeud, (ast.FunctionDef, ast.ClassDef)) and noeud.name in bridge.NOMS:
+            lus |= _noms_lis(noeud)
+    assert not (apportes & lus)
+
+
+def test_le_pont_s_importe_sans_aucun_des_modules_exclus():
+    """Controle negatif, dans un interpreteur neuf : le pont n'a besoin d'aucun d'eux.
+
+    La jambe CI qui joue ce dossier n'installe ni `ict`, ni numpy. Chaque import
+    bloque vaut `None` dans `sys.modules` : tenter de l'importer fait echouer
+    l'interpreteur, et le test avec lui.
+    """
+    code = (
+        "import sys\n"
+        "for nom in sys.argv[2:]:\n"
+        "    sys.modules[nom] = None\n"
+        "sys.path.insert(0, sys.argv[1])\n"
+        "import neuro_symbolic_bridge as pont\n"
+        "print(len(pont.NOMS))\n"
+    )
+    bloques = ["ict", "numpy", "pandas", "matplotlib"]
+    proces = subprocess.run(
+        [sys.executable, "-c", code, str(DOSSIER), *bloques],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        timeout=120,
+    )
+    assert proces.returncode == 0, proces.stderr
+    assert proces.stdout.strip() == str(len(bridge.NOMS))
