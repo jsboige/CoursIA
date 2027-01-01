@@ -382,7 +382,23 @@ def patch_pair(raw: bytes, rust_rel: str, entry: str, engines_rust: dict | None 
         if eng:
             ei = eng[0]
             base = len(lines[ei]) - len(lines[ei].lstrip(" "))
-            sub = " " * (base + 2)
+            # L'indentation des enfants de `engines:` est prise **telle quelle** :
+            # un registre ecrit par un autre outil peut les indenter plus profond
+            # que `base + 2`. L'ancrage ne doit pas dependre de l'indentation
+            # attendue, sinon l'entree `engines.rust` est omise en silence et
+            # l'attestation de parite echoue en `SCHEMA ERROR` (PR #36493).
+            child_indent = None
+            j = ei + 1
+            while j < len(lines):
+                l = lines[j]
+                if l.strip() and not l.startswith(" " * (base + 1)):
+                    break
+                if l.strip():
+                    ind = len(l) - len(l.lstrip(" "))
+                    if ind > base:
+                        child_indent = ind
+                j += 1
+            sub = " " * (child_indent if child_indent is not None else base + 2)
             last = None
             j = ei + 1
             while j < len(lines):

@@ -403,6 +403,35 @@ def test_patch_pair_ajoute_l_entree_engines_rust():
     assert out == analyse.patch_pair(out, "x/Rust.ipynb", "difference connue.", rust)
 
 
+def test_patch_pair_engines_indent_plus_profond():
+    """Registre dont les enfants de `engines:` sont plus profonds que `base + 2`.
+
+    L'ancrage de l'entree `engines.rust` ne doit pas dependre de l'indentation
+    **attendue** : un registre ecrit par un autre outil (ici 6 espaces pour des
+    enfants de `engines:` a 2 espaces) faisait omissionner l'entree en silence,
+    et l'attestation de parite echouait alors en `SCHEMA ERROR`
+    (mesure du 01/01/2027, portage Rust GROTH-13, PR #36493).
+    """
+    yaml = """- name: TestPage
+  python: MyIA.AI.Notebooks/GameTheory/S/TestPage-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/S/TestPage-CSharp.ipynb
+  engines:
+      python: {engine: "code du carnet", entry: "bibliotheque standard Python seule"}
+      csharp: {engine: "code du carnet", entry: ".NET seul : aucun paquet NuGet"}
+  implementation_independence: independent-rewrite
+  known_differences: []
+"""
+    rust = {"engine": "code du carnet", "entry": "noyau rust (evcxr) : bibliotheque standard seule"}
+    out = analyse.patch_pair(yaml.encode("utf-8"), "x/Rust.ipynb", "difference connue.", rust)
+    text = out.decode("utf-8")
+    assert ('      rust: {"engine": "code du carnet", '
+            '"entry": "noyau rust (evcxr) : bibliotheque standard seule"}') in text
+    # la ligne de premier niveau `rust:` reste ancree sur le cote de meme niveau
+    assert "  rust: x/Rust.ipynb" in text
+    # rejeu idempotent : l'entree ne doit pas etre ecrite deux fois
+    assert out == analyse.patch_pair(out, "x/Rust.ipynb", "difference connue.", rust)
+
+
 def test_patch_pair_appends_to_block_list():
     yaml = PAIR_YAML.replace("known_differences: []", "known_differences:\n  - \"premiere difference\"")
     out = analyse.patch_pair(yaml.encode("utf-8"), "x/Rust.ipynb", "seconde")
