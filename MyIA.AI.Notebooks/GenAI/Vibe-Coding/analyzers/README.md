@@ -97,6 +97,8 @@ correspondantes. C'est le pattern recommandé dans la doc Roslyn pour les
 
 Le contrôle local `IsSuppressedByPragma` examine les directives dans les *leading trivia* du nœud suspect ; il est appelé pour `AGSEC001` à `AGSEC004`, pas pour `AGSEC005`. Pour évaluer une portée de bloc, comparez les diagnostics effectivement émis par le compilateur avant, pendant et après cette portée plutôt que d'inférer le résultat du seul contrôle local.
 
+L'exemple ci-dessus ne permet pas, à lui seul, de démontrer la suppression : son premier argument est une chaîne constante, donc `AGSEC001` ne le signalerait déjà pas sans directive. Pour éprouver le pragma, comparez un appel dont le premier argument n'est pas constant, avec et sans suppression ; gardez les mêmes arguments et contrôles dans les deux cas.
+
 ## Structure
 
 ```
