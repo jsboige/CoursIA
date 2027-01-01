@@ -140,7 +140,7 @@
     "SymbolicAI/ArgumentAnalysis": [
       "SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Python.ipynb"
     ],
-    "SymbolicAI/SolveursSMT/Z3-Linq2Z3": [
+    "SymbolicAI/SMT/Z3-Linq2Z3": [
       "SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb"
     ],
     "SymbolicAI/SemanticWeb": [
