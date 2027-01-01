@@ -1,6 +1,8 @@
 # Parcours phare — ce qui se joue vraiment dans un Codespace neuf
 
-> REFERENCE — vivante — dernière révision 2027-01-01
+<!-- Fichier généré par scripts/notebook_tools/build_parcours_phare.py — ne pas éditer à la main. -->
+
+> REFERENCE — vivante — dernière révision 01/01/2027
 
 Issue : [#27553](https://github.com/jsboige/CoursIA/issues/27553) (pli 3.2 de l'Epic Origami [#27543](https://github.com/jsboige/CoursIA/issues/27543)).
 Table de sélection : [#27552](https://github.com/jsboige/CoursIA/issues/27552) (« table v3 », mesurée le 14/12/2026).
@@ -75,8 +77,8 @@ chose à corriger** avant toute rédaction du parcours (pli 3.3).
 
 ### 2. Cinq carnets échouent selon le répertoire de travail
 
-Exécutés depuis la racine du dépôt, `Search-03-Informed`, `Argumentation-06-JTMS`,
-`GameTheory-11-BayesianGames`, `SL-01-LogicalLearning` et `SW-06-RDFS` échouent
+Exécutés depuis la racine du dépôt, `Search-03-Informed`, `Argumentation-06-JTMS` et `GameTheory-11-BayesianGames`
+`SL-01-LogicalLearning`, `SW-06-RDFS` échouent
 (`ModuleNotFoundError: No module named 'search_helpers'`, `argumentation_lib`,
 `aima_knowledge`, et `bayesian_equilibria.py introuvable : lancer le notebook depuis
 MyIA.AI.Notebooks/GameTheory.`). **Les cinq passent** quand on les lance depuis leur
@@ -107,10 +109,11 @@ apprenant ouvre le bouton Codespaces de [la page des parcours](../parcours.qmd),
 le parcours se joue, chapitre par chapitre, sans installer ni configurer quoi que ce
 soit :
 
-`Search-02` (22 s) → `Search-03` (15 s) → `Search-06` (18 s) → `Search-11` (48 s) →
-`Z3-01` (15 s) → `SW-06` (5 s) → `Argumentation-06` (5 s) → `Planners-02` (3 s) →
-`SC-14` (5 s) → `DecPyMC-07` (8 s) → `GameTheory-02` (13 s) → `GameTheory-07` (5 s) →
-`GameTheory-11` (5 s) → `MLC-03` (15 s) → `SL-01` (4 s).
+`Search-02` (22 s) → `Search-03` (15 s) → `Search-06` (18 s)
+`Search-11` (48 s) → `Z3-01` (15 s) → `SW-06` (5 s) → `Argumentation-06` (5 s)
+`Planners-02` (3 s) → `SC-14` (5 s) → `DecPyMC-07` (8 s)
+`GameTheory-02` (13 s) → `GameTheory-07` (5 s) → `GameTheory-11` (5 s)
+`MLC-03` (15 s) → `SL-01` (4 s)
 
 Le bloc Probas/DecPyMC complet et la fin « osée » restent hors de portée tant que
 `pymc` n'est pas dans l'image et que `Tweety-02` n'a pas de JVM.

@@ -1,0 +1,198 @@
+{
+  "_provenance": "Releve du Codespace neuf du 01/01/2027 (issue #27553, pli 3.2). Les journaux bruts et le releve complet sont joints au commentaire de l'issue ; ce fichier en est la transcription structurée, la seule que la page consomme.",
+  "mesure": {
+    "date": "01/01/2027",
+    "base_commit": "dbaee2537d7",
+    "machine": "basicLinux32gb",
+    "image": "ghcr.io/jsboige/coursia-learning:codespaces",
+    "kernel": "python3",
+    "cle_api": "aucune",
+    "commande": "python3 -m papermill <carnet> <sortie> --kernel python3",
+    "timeout_s": 900,
+    "repertoire": "le dossier du carnet",
+    "version": "3.12.3"
+  },
+  "modules_total": 20,
+  "modules_playables": 15,
+  "modules_failing": 5,
+  "total_wall": "3 min 06 s",
+  "table_v3": {
+    "lignes_total": 34,
+    "chemins_perimes": 19,
+    "chemins_existants": 15
+  },
+  "pymc_carnets": 3,
+  "cwd_failing": [
+    "Search-03-Informed",
+    "Argumentation-06-JTMS",
+    "GameTheory-11-BayesianGames",
+    "SL-01-LogicalLearning",
+    "SW-06-RDFS"
+  ],
+  "playable": [
+    {
+      "module": "Search-02-Uninformed",
+      "path": "Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb",
+      "wall": "22 s"
+    },
+    {
+      "module": "Search-03-Informed",
+      "path": "Search/Part1-Foundations/Search-03-Informed-Python.ipynb",
+      "wall": "15 s"
+    },
+    {
+      "module": "Search-06-AdversarialSearch",
+      "path": "Search/Part1-Foundations/Search-06-AdversarialSearch-Python.ipynb",
+      "wall": "18 s"
+    },
+    {
+      "module": "Search-11-Metaheuristics",
+      "path": "Search/Part1-Foundations/Search-11-Metaheuristics-Python.ipynb",
+      "wall": "48 s"
+    },
+    {
+      "module": "Z3-01-Introduction",
+      "path": "SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb",
+      "wall": "15 s"
+    },
+    {
+      "module": "SW-06-RDFS",
+      "path": "SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb",
+      "wall": "5 s"
+    },
+    {
+      "module": "Argumentation-06-JTMS",
+      "path": "SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb",
+      "wall": "5 s"
+    },
+    {
+      "module": "Planners-02-PDDL-Basics",
+      "path": "SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Python.ipynb",
+      "wall": "3 s"
+    },
+    {
+      "module": "SC-14-Formal-Verification",
+      "path": "SymbolicAI/SmartContracts/03-Foundry-Testing/SC-14-Formal-Verification-Python.ipynb",
+      "wall": "5 s"
+    },
+    {
+      "module": "DecPyMC-07-Sequential",
+      "path": "Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb",
+      "wall": "8 s"
+    },
+    {
+      "module": "GameTheory-02-NormalForm",
+      "path": "GameTheory/GameTheory-02-NormalForm-Python.ipynb",
+      "wall": "13 s"
+    },
+    {
+      "module": "GameTheory-07-ExtensiveForm",
+      "path": "GameTheory/GameTheory-07-ExtensiveForm-Python.ipynb",
+      "wall": "5 s"
+    },
+    {
+      "module": "GameTheory-11-BayesianGames",
+      "path": "GameTheory/GameTheory-11-BayesianGames-Python.ipynb",
+      "wall": "5 s"
+    },
+    {
+      "module": "MLC-03-Regression-lineaire-logistique",
+      "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb",
+      "wall": "15 s"
+    },
+    {
+      "module": "SL-01-LogicalLearning",
+      "path": "ML/ApprentissageSymbolique/SL-01-LogicalLearning-Python.ipynb",
+      "wall": "4 s"
+    }
+  ],
+  "failing": [
+    {
+      "module": "Tweety-02-Basic-Logics",
+      "cause": "`RuntimeError: Installation Tweety incomplète` — ni JVM (`java` absent de l'image) ni JARs TweetyProject",
+      "nature": "image + **repli dans le carnet** (voir obstacle 3)"
+    },
+    {
+      "module": "PyMC-13-Sequences",
+      "cause": "`ModuleNotFoundError: No module named 'pymc'`",
+      "nature": "image"
+    },
+    {
+      "module": "PyMC-16b-Modeles-Bayesiens-Dynamiques",
+      "cause": "`ModuleNotFoundError: No module named 'pymc'`",
+      "nature": "image"
+    },
+    {
+      "module": "DecPyMC-01-Utility-Foundations",
+      "cause": "`ModuleNotFoundError: No module named 'pymc'`",
+      "nature": "image"
+    },
+    {
+      "module": "GameTheory-16-MechanismDesign",
+      "cause": "le carnet lance `pip install -q numpy` à l'exécution ; refusé par **PEP 668** (environnement géré par le système)",
+      "nature": "carnet"
+    }
+  ],
+  "parcours": [
+    {
+      "nom": "Search-02",
+      "wall": "22 s"
+    },
+    {
+      "nom": "Search-03",
+      "wall": "15 s"
+    },
+    {
+      "nom": "Search-06",
+      "wall": "18 s"
+    },
+    {
+      "nom": "Search-11",
+      "wall": "48 s"
+    },
+    {
+      "nom": "Z3-01",
+      "wall": "15 s"
+    },
+    {
+      "nom": "SW-06",
+      "wall": "5 s"
+    },
+    {
+      "nom": "Argumentation-06",
+      "wall": "5 s"
+    },
+    {
+      "nom": "Planners-02",
+      "wall": "3 s"
+    },
+    {
+      "nom": "SC-14",
+      "wall": "5 s"
+    },
+    {
+      "nom": "DecPyMC-07",
+      "wall": "8 s"
+    },
+    {
+      "nom": "GameTheory-02",
+      "wall": "13 s"
+    },
+    {
+      "nom": "GameTheory-07",
+      "wall": "5 s"
+    },
+    {
+      "nom": "GameTheory-11",
+      "wall": "5 s"
+    },
+    {
+      "nom": "MLC-03",
+      "wall": "15 s"
+    },
+    {
+      "nom": "SL-01",
+      "wall": "4 s"
+    }
+  ]
+}
