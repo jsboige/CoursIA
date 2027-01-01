@@ -1,0 +1,13 @@
+date: '2027-01-01'
+by: myia-po-2027:CoursIA-2
+python_sha: b47e39f6758f077c3bf9357439a818b31a92200b
+content_python_sha: 7296dfb117bf06078916f7fbd53f6cea4936a1e6f05003a75b07cc86859bfb9b
+rust_sha: cc0bf25efeb819f176a37eee7c06c84d58d098b1
+content_rust_sha: 77ffd61fc0d0feba3e5e04f268a5889732b8704e11feb201e738faedbcdb8cf1
+reason: 'symetrique : tous les cotes ont bouge de facon equivalente (python, rust)
+  : python : cells +3, markdown_cells +3 ; sections ajoutees : a retenir, pour aller
+  plus loin, verifiez votre comprehension ; rust : cells +3, markdown_cells +3 ; sections
+  ajoutees : a retenir, pour aller plus loin, verifiez votre comprehension. Parite
+  structurelle plausible ; cette mesure est structurelle : elle ne compare ni la valeur
+  des sorties ni le texte des cellules.'
+audit_kind: measured
