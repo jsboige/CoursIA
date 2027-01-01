@@ -13,8 +13,8 @@
   linéaire 3.31, addition et multiplication scalaire 3.34-3.40, produit
   matriciel 3.41-3.51, rang des colonnes et des lignes 3.52, transposée 3.54,
   factorisation colonne-ligne 3.56, égalité des rangs 3.57, rang 3.58). Les
-  exercices 3C.8, 3C.9, 3C.11, 3C.12, 3C.14, 3C.15 sont prouvés ; 3C.5,
-  3C.16, 3C.17 sont des sorry-cibles documentées (README.md §sorry). Restent
+  exercices 3C.8, 3C.9, 3C.11, 3C.12, 3C.14, 3C.15, 3C.16 sont prouvés ;
+  3C.5 et 3C.17 restent des sorry-cibles documentées (README.md §sorry). Restent
   pour des tranches suivantes : 3.E (produits et quotients), 3.F (dualité),
   ainsi que le théorème d'extension 3.4 (`Basis.constr`), qui suppose ce
   vocabulaire.
@@ -372,19 +372,55 @@ theorem exercice_3C_5 (T : V →ₗ[K] W) [Module.Finite K V] [Module.Finite K W
           if (j : ℕ) = (k : ℕ) ∧ (j : ℕ) < finrank K (LinearMap.range T) then 1 else 0 := by
   sorry
 
-/-- Exercice **Axler 3C.16** (sorry-cible) : une matrice non nulle `A` est de
-rang 1 si et seulement si `A_{j,k} = c_j d_k` pour deux vecteurs `c` et `d`
+/-- Exercice **Axler 3C.16** : une matrice non nulle `A` est de rang 1 si
+et seulement si `A_{j,k} = c_j d_k` pour deux vecteurs `c` et `d`
 (`Matrix.vecMulVec c d`).
 
-Cible prover : medium — le sens « produit extérieur → rang ≤ 1 » a pour
-organe `Matrix.rank_vecMulVec_le` (et l'hypothèse `A ≠ 0` fixe le rang à
-1) ; la réciproque se lit sur l'image de `A.mulVecLin` : de rang 1, elle est
-engendrée par un vecteur `c ≠ 0` et chaque colonne est un multiple
-`d k • c`. Tenté : les deux sens au niveau des énoncés ; la construction
-de `d` reste à écrire. -/
+Preuve : le sens « produit extérieur → rang ≤ 1 » est
+`Matrix.rank_vecMulVec_le`, et `A ≠ 0` exclut le rang 0. Réciproquement,
+`Matrix.rank_eq_finrank_span_cols` place l'envergement des colonnes en
+dimension 1, engendré par une colonne non nulle `c` ; chaque colonne est
+alors un multiple `d k • c`. -/
 theorem exercice_3C_16 (A : Matrix (Fin m) (Fin n) K) (hA : A ≠ 0) :
     A.rank = 1 ↔ ∃ (c : Fin m → K) (d : Fin n → K), A = Matrix.vecMulVec c d := by
-  sorry
+  constructor
+  · intro hrank
+    rw [Matrix.rank_eq_finrank_span_cols] at hrank
+    obtain ⟨j, hj⟩ : ∃ j, A.col j ≠ 0 := by
+      by_contra h
+      push Not at h
+      apply hA
+      ext i k
+      have hcol := congrFun (h k) i
+      simpa [Matrix.col_apply] using hcol
+    have hspan : Submodule.span K (Set.range A.col) = K ∙ A.col j :=
+      eq_span_singleton_of_mem_of_finrank_eq_one hrank (subset_span ⟨j, rfl⟩) hj
+    have hd : ∀ k, ∃ dk, dk • A.col j = A.col k := fun k => by
+      have hmem : A.col k ∈ K ∙ A.col j := by
+        rw [← hspan]; exact subset_span ⟨k, rfl⟩
+      exact mem_span_singleton.mp hmem
+    choose d hd using hd
+    refine ⟨A.col j, d, ?_⟩
+    ext i k
+    rw [Matrix.vecMulVec_apply]
+    have hik := congrFun (hd k) i
+    simp only [Pi.smul_apply, Matrix.col_apply] at hik
+    rw [← hik]
+    simp [smul_eq_mul, Matrix.col_apply, mul_comm]
+  · rintro ⟨c, d, rfl⟩
+    have hle : (Matrix.vecMulVec c d).rank ≤ 1 := Matrix.rank_vecMulVec_le c d
+    have hne : (Matrix.vecMulVec c d).rank ≠ 0 := by
+      intro hr0
+      apply hA
+      rw [Matrix.rank_eq_finrank_span_cols, finrank_eq_zero] at hr0
+      ext i k
+      have hcol : (Matrix.vecMulVec c d).col k = 0 := by
+        have hmem : (Matrix.vecMulVec c d).col k ∈ (⊥ : Submodule K (Fin m → K)) := by
+          rw [← hr0]; exact subset_span ⟨k, rfl⟩
+        simpa using hmem
+      have hentry := congrFun hcol i
+      simpa [Matrix.col_apply] using hentry
+    omega
 
 /-- Exercice **Axler 3C.17** (sorry-cible) : pour `T ∈ ℒ(V)` et deux bases
 `u`, `v` de `V`, les cinq propriétés suivantes sont équivalentes :
