@@ -1,2 +1,4 @@
 jupyter_kernel_gateway>=3.0,<4
+# Tests seulement : references independantes du calcul du carnet.
 trueskill>=0.4.5,<1
+mpmath>=1.3

@@ -1,0 +1,11 @@
+date: '2026-12-27'
+by: myia-po-2023:CoursIA-2
+python_sha: 520ce27d97cc8963a4e819c8d60f70edc36e23f2
+csharp_sha: 150489ca7b110ac4bee9ddfe98c1c5084e1ae6c1
+content_python_sha: 710f7f1ee21c1b687a8660253fb417459c2f073ed184c76d5d7d9b263784a955
+content_csharp_sha: f13a3aa811e32a74502ad3c2991c66f678cab755bd0a3a8dccd34903ecef3126
+reason: 'Relus les deux cotes : jumeau C# inchange (absent du diff vs origin/main)
+  ; carnet Python ne change que par le coeur rapatrie dans la section 4 (parse_puzzle/solve_grid/solve_request
+  + endpoint, tranche 2 #35056) et une reformulation de commentaire ; divergence service
+  Python seul deja documentee (attestation 0023), entry engines.python mise a jour.'
+audit_kind: manual

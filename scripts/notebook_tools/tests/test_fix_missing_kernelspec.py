@@ -556,7 +556,7 @@ def test_le_recensement_nomme_les_carnets_a_trancher_hors_organe(tmp_path):
 # --- temoin sur le depot -----------------------------------------------------
 
 POSES = [
-    "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/"
+    "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/"
     "ICT-15i-Bridge1bis-2DLandscape-Python.ipynb",
 ]
 
@@ -598,7 +598,7 @@ def test_les_carnets_a_trancher_hors_organe_ne_sont_jamais_proposes():
 
 
 ALIGNES = [
-    "MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/"
+    "MyIA.AI.Notebooks/ML/PythonDonnees/"
     "PyDS-06-Statistiques_Descriptives-CSharp.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Evolution/"
     "Evolution-03-Avantage-Sexe-CSharp.ipynb",

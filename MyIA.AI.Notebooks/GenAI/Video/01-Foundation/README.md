@@ -134,3 +134,7 @@ Ce carnet prolonge l'exercice de montage de 01-1 : il sert d'espace de travail p
 - [Documentation Video principale](../README.md)
 - [Guide FFmpeg](Video-01-1-Video-Operations-Basics-Python.ipynb)
 - [ComfyUI pour Video](../03-Orchestration/)
+
+## Lire les horodatages et les mesures des sorties
+
+Les sorties enregistrées permettent de vérifier des détails que la figure seule ne montre pas. En 01-1, la dernière vignette porte 4,96 s parce que la dernière des 120 images commence à `119/24` secondes. Après une coupe, le pic de différence moyenne entre images consécutives se situe entre les indices 47 et 48, à deux secondes ; avec huit vues régulièrement réparties, on saute de 40 à 54, d'où l'intérêt de réserver deux places aux images encadrant le pic. En 01-3, Qwen2.5-VL place la formule entre 2,5 et 3 secondes alors que le programme l'inscrit à 4 secondes, et le résultat entre 8,5 et 9 secondes alors qu'il apparaît à 6 secondes : une réponse juste peut donc pointer au mauvais instant. En 01-4, l'agrandissement ×2 de Real-ESRGAN donne en moyenne 26,38 dB de PSNR et 0,8593 de SSIM sur les paires comparées, sans que ce seul couple de chiffres juge la fluidité temporelle. En 01-5, la séquence compte 16 images de 512 × 512 pixels.

@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest  # noqa: F401  (marque le fichier comme suite pytest)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import numbering_holes as nh  # noqa: E402
+from nommage import numbering_holes as nh  # noqa: E402
 
 
 class TestMeasurePaths:

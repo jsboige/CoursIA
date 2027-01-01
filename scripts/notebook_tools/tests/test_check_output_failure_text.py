@@ -240,7 +240,7 @@ def test_19638_six_image_carnets_no_longer_rougied():
         "GenAI/Image/01-Foundation/Image-01-2-Generation-Image-API-Python.ipynb",
         "GenAI/Image/01-Foundation/Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb",
         "GenAI/Image/02-Advanced/Image-02-5-Bonsai-Image-Ternary-Python.ipynb",
-        "GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb",
+        "GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb",
     )
     for rel in listed:
         path = REPO / "MyIA.AI.Notebooks" / rel
@@ -932,11 +932,11 @@ def test_20120_corpus_calibration_lines_at_fixed_cells():
     root = Path(__file__).resolve().parents[3]
     base = "MyIA.AI.Notebooks/GenAI/Integrations-DotNet"
     cases = (
-        (f"{base}/Aspire/01-Aspire-Orchestration-GenAi.ipynb",
+        (f"{base}/Aspire/Aspire-01-Orchestration-GenAi-CSharp.ipynb",
          "PROGRAM_LITERAL", [3]),
-        (f"{base}/Aspire/02-Aspire-GenAiStack-Reel.ipynb",
+        (f"{base}/Aspire/Aspire-02-GenAiStack-Reel-CSharp.ipynb",
          "PROGRAM_LITERAL", [2]),
-        (f"{base}/Orleans/02-Orleans-Aspire-CoHost.ipynb",
+        (f"{base}/Orleans/Orleans-02-Aspire-CoHost-CSharp.ipynb",
          "MACHINE_PATH", []),
     )
     for rel, cls, cells in cases:

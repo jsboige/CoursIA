@@ -1,0 +1,1327 @@
+# Conformité différentielle de Complexity-03j-QIP-Deux-Messages (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c3: ligne d'environnement (versions) en tête, non mesurée (0 côté Python, 1 côté Rust)
+#   - c41: figure côté Python, 1 ligne(s) de son texte mesurée(s), 4 absente(s) ou différente(s) côté Rust : « 3 | 0.047619 | 0.99886621 | 0.99113987 | 7.8 | 78 »
+#     Corrigé à la main le 2026-12-28 (PR #35207, réserve P2-1 de la review) : ces 4 lignes sont
+#     mesurées sur les trois côtés (c41_text_l2 à c41_text_l5, p1 et p2 : 8 mesures). Les colonnes
+#     du témoin (meilleur témoin, écart, copies du témoin) restent masquées : elles dépendent du
+#     sommet où s'arrête le solveur du programme linéaire (HiGHS en Python, un simplexe dual écrit
+#     dans le carnet C#, un simplexe révisé écrit dans le carnet Rust), pas de la famille de prouveurs.
+#     Les autres colonnes sont comparées ET écrites en dur dans le motif. Côté C#, le tableau est
+#     imprimé par la cellule 45.
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c3_text : lignes déclarées par la spec (#34588 comment 8057413842, Tolerances, cellule 3) : réconciliation de séquences -- absent côté Rust : « Imports OK : numpy » (1 ligne(s) retirée(s) côté Python) ; propres à Rust : « Rust, bibliotheque standard seule » (1 ligne(s) retirée(s) côté Rust) ; 1 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 1 ligne(s) vide(s) côté Python, 1 côté Rust -- tolérance : absent côté Rust ; propres au jumeau Rust -- 1 mesure de séquence
+#   - c20_text : valeur non comparée, déclarée par la spec (#34588 comment 8057413842, Tolerances, cellule 20) : arrondi : lignes 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 déclarées -- 23 morceaux mesurés
+#   - c25_text : lignes déclarées par la spec (#34588 comment 8057413842, Tolerances, cellule 25) : réconciliation de séquences -- absent côté Rust : « np.float64 » (1 ligne(s) retirée(s) côté Python) ; propres à Rust : « H -> [-0.707107, 0.707107] » (1 ligne(s) retirée(s) côté Rust) ; 4 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 1 ligne(s) vide(s) côté Python, 1 côté Rust -- tolérance : absent côté Rust ; propres au jumeau Rust -- 1 mesure de séquence
+#   - c29_text : valeur non comparée, déclarée par la spec (#34588 comment 8057413842, Tolerances, cellule 29) : arrondi : lignes 3, 4, 5, 6, 7, 8 déclarées -- 16 morceaux mesurés
+#   - c38_text : valeur non comparée, déclarée par la spec (#34588 comment 8057413842, Tolerances, cellule 38) : forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement -- 22 morceaux mesurés
+- name: "Complexity-03j-QIP-Deux-Messages"
+  family: "SciencesCalcul/Informatique/Complexity"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03j-QIP-Deux-Messages-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03j-QIP-Deux-Messages-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03j-QIP-Deux-Messages-Rust.ipynb
+  measures:
+    - id: c3_text
+      description: "Sortie de la cellule 3 : séquence identique au jumeau Python après réconciliation des lignes déclarées (1 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#34588 comment 8057413842, Tolerances, cellule 3))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "\\AImports\\ OK\\ :\\ numpy\\ 2\\.5\\.2,\\ scipy\\ \\(linprog,\\ sparse\\)[ \\t]*(?:\\r\\n|\\r|\\n)(SEED\\ =\\ 20261123\\ \\-\\-\\ toutes\\ les\\ instances\\ aleatoires\\ du\\ carnet\\ sont\\ rejouables\\ a\\ l'identique\\.)[ \\t]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "\\ARust,\\ bibliotheque\\ standard\\ seule[ \\t]*(?:\\r\\n|\\r|\\n)(SEED\\ =\\ 20261123\\ \\-\\-\\ toutes\\ les\\ instances\\ aleatoires\\ du\\ carnet\\ sont\\ rejouables\\ a\\ l'identique\\.)[ \\t]*\\s*\\Z"
+          transform: text
+    - id: c5_text
+      description: "Sortie de la cellule 5, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 5 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c7_text
+      description: "Sortie de la cellule 7, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 7 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c9_text
+      description: "Sortie de la cellule 9, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 9 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c11_text
+      description: "Sortie de la cellule 11, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 11 diffère du texte Python (ligne 1 : « === 1e. meilleure triche : probabilite d'acceptation exacte … » contre « === 1d. prouveur honnete : toutes les suites de defis === » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c13_text
+      description: "Sortie de la cellule 13, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 13 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c16_text
+      description: "Sortie de la cellule 16, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 16 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c18_text
+      description: "Sortie de la cellule 18, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 18 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text_l1
+      description: "Sortie de la cellule 20, ligne 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 déclarées » (#34588 comment 8057413842, Tolerances, cellule 20))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^(===\\ 2b\\.\\ equation\\ \\(3\\.5\\)\\ et\\ Lemme\\ 3\\.7\\ ===)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^(===\\ 2b\\.\\ equation\\ \\(3\\.5\\)\\ et\\ Lemme\\ 3\\.7\\ ===)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 ne porte pas de sortie : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text_l2p1
+      description: "Sortie de la cellule 20, ligne 2, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 déclarées » (#34588 comment 8057413842, Tolerances, cellule 20))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^(m=1\\ q=2\\ E\\ x1\\ \\(x1\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ entrees=\\ \\ \\ 32\\ sorties=\\ \\ \\ 8\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=)(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV\\ honnete=0\\.000000\\ attendu=0\\.000000[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^(m=1\\ q=2\\ E\\ x1\\ \\(x1\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ entrees=\\ \\ \\ 32\\ sorties=\\ \\ \\ 8\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=)(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV\\ honnete=0\\.000000\\ attendu=0\\.000000[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 ne porte pas de sortie : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text_l2p2
+      description: "Sortie de la cellule 20, ligne 2, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 déclarées » (#34588 comment 8057413842, Tolerances, cellule 20))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^m=1\\ q=2\\ E\\ x1\\ \\(x1\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ entrees=\\ \\ \\ 32\\ sorties=\\ \\ \\ 8\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(TV\\ honnete=0\\.000000\\ attendu=0\\.000000)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^m=1\\ q=2\\ E\\ x1\\ \\(x1\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ entrees=\\ \\ \\ 32\\ sorties=\\ \\ \\ 8\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(TV\\ honnete=0\\.000000\\ attendu=0\\.000000)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 ne porte pas de sortie : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text_l3
+      description: "Sortie de la cellule 20, ligne 3 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 déclarées » (#34588 comment 8057413842, Tolerances, cellule 20))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^(m=1\\ q=2\\ A\\ x1\\ \\(x1\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ entrees=\\ \\ \\ 32\\ sorties=\\ \\ \\ 8\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=5\\.6e\\-17\\ TV\\ honnete=0\\.250000\\ attendu=0\\.250000)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^(m=1\\ q=2\\ A\\ x1\\ \\(x1\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ entrees=\\ \\ \\ 32\\ sorties=\\ \\ \\ 8\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=5\\.6e\\-17\\ TV\\ honnete=0\\.250000\\ attendu=0\\.250000)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 ne porte pas de sortie : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text_l4p1
+      description: "Sortie de la cellule 20, ligne 4, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 déclarées » (#34588 comment 8057413842, Tolerances, cellule 20))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^(m=1\\ q=3\\ E\\ x1\\ \\(x1\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ entrees=\\ \\ 162\\ sorties=\\ \\ 18\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=)(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV\\ honnete=0\\.000000\\ attendu=0\\.000000[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^(m=1\\ q=3\\ E\\ x1\\ \\(x1\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ entrees=\\ \\ 162\\ sorties=\\ \\ 18\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=)(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV\\ honnete=0\\.000000\\ attendu=0\\.000000[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 ne porte pas de sortie : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text_l4p2
+      description: "Sortie de la cellule 20, ligne 4, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 déclarées » (#34588 comment 8057413842, Tolerances, cellule 20))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^m=1\\ q=3\\ E\\ x1\\ \\(x1\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ entrees=\\ \\ 162\\ sorties=\\ \\ 18\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(TV\\ honnete=0\\.000000\\ attendu=0\\.000000)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^m=1\\ q=3\\ E\\ x1\\ \\(x1\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ entrees=\\ \\ 162\\ sorties=\\ \\ 18\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(TV\\ honnete=0\\.000000\\ attendu=0\\.000000)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 ne porte pas de sortie : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text_l5p1
+      description: "Sortie de la cellule 20, ligne 5, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 déclarées » (#34588 comment 8057413842, Tolerances, cellule 20))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^(m=1\\ q=3\\ A\\ x1\\ \\(x1\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ entrees=\\ \\ 162\\ sorties=\\ \\ 18\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=)(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV\\ honnete=0\\.166667\\ attendu=0\\.166667[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^(m=1\\ q=3\\ A\\ x1\\ \\(x1\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ entrees=\\ \\ 162\\ sorties=\\ \\ 18\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=)(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV\\ honnete=0\\.166667\\ attendu=0\\.166667[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 ne porte pas de sortie : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text_l5p2
+      description: "Sortie de la cellule 20, ligne 5, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 déclarées » (#34588 comment 8057413842, Tolerances, cellule 20))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^m=1\\ q=3\\ A\\ x1\\ \\(x1\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ entrees=\\ \\ 162\\ sorties=\\ \\ 18\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(TV\\ honnete=0\\.166667\\ attendu=0\\.166667)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^m=1\\ q=3\\ A\\ x1\\ \\(x1\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ entrees=\\ \\ 162\\ sorties=\\ \\ 18\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(TV\\ honnete=0\\.166667\\ attendu=0\\.166667)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 ne porte pas de sortie : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text_l6p1
+      description: "Sortie de la cellule 20, ligne 6, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 déclarées » (#34588 comment 8057413842, Tolerances, cellule 20))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^(m=1\\ q=5\\ E\\ x1\\ \\(x1\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ entrees=\\ 1250\\ sorties=\\ \\ 50\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=)(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV\\ honnete=0\\.000000\\ attendu=0\\.000000[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^(m=1\\ q=5\\ E\\ x1\\ \\(x1\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ entrees=\\ 1250\\ sorties=\\ \\ 50\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=)(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV\\ honnete=0\\.000000\\ attendu=0\\.000000[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 ne porte pas de sortie : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text_l6p2
+      description: "Sortie de la cellule 20, ligne 6, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 déclarées » (#34588 comment 8057413842, Tolerances, cellule 20))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^m=1\\ q=5\\ E\\ x1\\ \\(x1\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ entrees=\\ 1250\\ sorties=\\ \\ 50\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(TV\\ honnete=0\\.000000\\ attendu=0\\.000000)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^m=1\\ q=5\\ E\\ x1\\ \\(x1\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ entrees=\\ 1250\\ sorties=\\ \\ 50\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(TV\\ honnete=0\\.000000\\ attendu=0\\.000000)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 ne porte pas de sortie : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text_l7p1
+      description: "Sortie de la cellule 20, ligne 7, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 déclarées » (#34588 comment 8057413842, Tolerances, cellule 20))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^(m=1\\ q=5\\ A\\ x1\\ \\(x1\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ entrees=\\ 1250\\ sorties=\\ \\ 50\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=)(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV\\ honnete=0\\.100000\\ attendu=0\\.100000[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^(m=1\\ q=5\\ A\\ x1\\ \\(x1\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ entrees=\\ 1250\\ sorties=\\ \\ 50\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=)(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV\\ honnete=0\\.100000\\ attendu=0\\.100000[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 ne porte pas de sortie : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text_l7p2
+      description: "Sortie de la cellule 20, ligne 7, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 déclarées » (#34588 comment 8057413842, Tolerances, cellule 20))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^m=1\\ q=5\\ A\\ x1\\ \\(x1\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ entrees=\\ 1250\\ sorties=\\ \\ 50\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(TV\\ honnete=0\\.100000\\ attendu=0\\.100000)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^m=1\\ q=5\\ A\\ x1\\ \\(x1\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ entrees=\\ 1250\\ sorties=\\ \\ 50\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(TV\\ honnete=0\\.100000\\ attendu=0\\.100000)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 ne porte pas de sortie : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text_l8p1
+      description: "Sortie de la cellule 20, ligne 8, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 déclarées » (#34588 comment 8057413842, Tolerances, cellule 20))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^(m=1\\ q=7\\ E\\ x1\\ \\(x1\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ entrees=\\ 4802\\ sorties=\\ \\ 98\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=)(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV\\ honnete=0\\.000000\\ attendu=0\\.000000[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^(m=1\\ q=7\\ E\\ x1\\ \\(x1\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ entrees=\\ 4802\\ sorties=\\ \\ 98\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=)(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV\\ honnete=0\\.000000\\ attendu=0\\.000000[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 ne porte pas de sortie : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text_l8p2
+      description: "Sortie de la cellule 20, ligne 8, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 déclarées » (#34588 comment 8057413842, Tolerances, cellule 20))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^m=1\\ q=7\\ E\\ x1\\ \\(x1\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ entrees=\\ 4802\\ sorties=\\ \\ 98\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(TV\\ honnete=0\\.000000\\ attendu=0\\.000000)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^m=1\\ q=7\\ E\\ x1\\ \\(x1\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ entrees=\\ 4802\\ sorties=\\ \\ 98\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(TV\\ honnete=0\\.000000\\ attendu=0\\.000000)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 ne porte pas de sortie : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text_l9p1
+      description: "Sortie de la cellule 20, ligne 9, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 déclarées » (#34588 comment 8057413842, Tolerances, cellule 20))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^(m=1\\ q=7\\ A\\ x1\\ \\(x1\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ entrees=\\ 4802\\ sorties=\\ \\ 98\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=)(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV\\ honnete=0\\.071429\\ attendu=0\\.071429[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^(m=1\\ q=7\\ A\\ x1\\ \\(x1\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ entrees=\\ 4802\\ sorties=\\ \\ 98\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=)(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV\\ honnete=0\\.071429\\ attendu=0\\.071429[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 ne porte pas de sortie : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text_l9p2
+      description: "Sortie de la cellule 20, ligne 9, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 déclarées » (#34588 comment 8057413842, Tolerances, cellule 20))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^m=1\\ q=7\\ A\\ x1\\ \\(x1\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ entrees=\\ 4802\\ sorties=\\ \\ 98\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(TV\\ honnete=0\\.071429\\ attendu=0\\.071429)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^m=1\\ q=7\\ A\\ x1\\ \\(x1\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ entrees=\\ 4802\\ sorties=\\ \\ 98\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(TV\\ honnete=0\\.071429\\ attendu=0\\.071429)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 ne porte pas de sortie : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text_l10
+      description: "Sortie de la cellule 20, ligne 10 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 déclarées » (#34588 comment 8057413842, Tolerances, cellule 20))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^(m=2\\ q=3\\ E\\ x1\\ A\\ x2\\ \\(x1\\ <\\->\\ x2\\)\\ \\ \\ \\ entrees=\\ \\ 972\\ sorties=\\ 108\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=8\\.7e\\-18\\ TV\\ honnete=0\\.083333\\ attendu=0\\.083333)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^(m=2\\ q=3\\ E\\ x1\\ A\\ x2\\ \\(x1\\ <\\->\\ x2\\)\\ \\ \\ \\ entrees=\\ \\ 972\\ sorties=\\ 108\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=8\\.7e\\-18\\ TV\\ honnete=0\\.083333\\ attendu=0\\.083333)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 ne porte pas de sortie : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text_l11p1
+      description: "Sortie de la cellule 20, ligne 11, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 déclarées » (#34588 comment 8057413842, Tolerances, cellule 20))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^(m=2\\ q=3\\ A\\ x1\\ E\\ x2\\ \\(x1\\ <\\->\\ x2\\)\\ \\ \\ \\ entrees=\\ \\ 972\\ sorties=\\ 108\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=)(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV\\ honnete=0\\.000000\\ attendu=0\\.000000[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^(m=2\\ q=3\\ A\\ x1\\ E\\ x2\\ \\(x1\\ <\\->\\ x2\\)\\ \\ \\ \\ entrees=\\ \\ 972\\ sorties=\\ 108\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=)(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV\\ honnete=0\\.000000\\ attendu=0\\.000000[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 ne porte pas de sortie : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text_l11p2
+      description: "Sortie de la cellule 20, ligne 11, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 déclarées » (#34588 comment 8057413842, Tolerances, cellule 20))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^m=2\\ q=3\\ A\\ x1\\ E\\ x2\\ \\(x1\\ <\\->\\ x2\\)\\ \\ \\ \\ entrees=\\ \\ 972\\ sorties=\\ 108\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(TV\\ honnete=0\\.000000\\ attendu=0\\.000000)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^m=2\\ q=3\\ A\\ x1\\ E\\ x2\\ \\(x1\\ <\\->\\ x2\\)\\ \\ \\ \\ entrees=\\ \\ 972\\ sorties=\\ 108\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(TV\\ honnete=0\\.000000\\ attendu=0\\.000000)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 ne porte pas de sortie : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text_l12p1
+      description: "Sortie de la cellule 20, ligne 12, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 déclarées » (#34588 comment 8057413842, Tolerances, cellule 20))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^(m=2\\ q=5\\ E\\ x1\\ A\\ x2\\ \\(x1\\ <\\->\\ x2\\)\\ \\ \\ \\ entrees=12500\\ sorties=\\ 500\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=)(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV\\ honnete=0\\.050000\\ attendu=0\\.050000[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^(m=2\\ q=5\\ E\\ x1\\ A\\ x2\\ \\(x1\\ <\\->\\ x2\\)\\ \\ \\ \\ entrees=12500\\ sorties=\\ 500\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=)(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV\\ honnete=0\\.050000\\ attendu=0\\.050000[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 ne porte pas de sortie : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text_l12p2
+      description: "Sortie de la cellule 20, ligne 12, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 déclarées » (#34588 comment 8057413842, Tolerances, cellule 20))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^m=2\\ q=5\\ E\\ x1\\ A\\ x2\\ \\(x1\\ <\\->\\ x2\\)\\ \\ \\ \\ entrees=12500\\ sorties=\\ 500\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(TV\\ honnete=0\\.050000\\ attendu=0\\.050000)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^m=2\\ q=5\\ E\\ x1\\ A\\ x2\\ \\(x1\\ <\\->\\ x2\\)\\ \\ \\ \\ entrees=12500\\ sorties=\\ 500\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(TV\\ honnete=0\\.050000\\ attendu=0\\.050000)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 ne porte pas de sortie : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text_l13
+      description: "Sortie de la cellule 20, ligne 13 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 déclarées » (#34588 comment 8057413842, Tolerances, cellule 20))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^(m=2\\ q=5\\ A\\ x1\\ E\\ x2\\ \\(x1\\ <\\->\\ x2\\)\\ \\ \\ \\ entrees=12500\\ sorties=\\ 500\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=9\\.5e\\-18\\ TV\\ honnete=0\\.000000\\ attendu=0\\.000000)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^(m=2\\ q=5\\ A\\ x1\\ E\\ x2\\ \\(x1\\ <\\->\\ x2\\)\\ \\ \\ \\ entrees=12500\\ sorties=\\ 500\\ sommes\\ des\\ colonnes=\\[1\\.0\\]\\ \\(3\\.5\\)\\ max\\ ec=9\\.5e\\-18\\ TV\\ honnete=0\\.000000\\ attendu=0\\.000000)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 ne porte pas de sortie : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text_structure
+      description: "Sortie de la cellule 20 : ordre des lignes et des jetons identique au jumeau Python (tolérance « arrondi : lignes 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 déclarées » (#34588 comment 8057413842, Tolerances, cellule 20) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\A\\s*\\s*(===)[ \\t\\f\\v]+2b\\.[ \\t\\f\\v]+equation[ \\t\\f\\v]+\\(3\\.5\\)[ \\t\\f\\v]+et[ \\t\\f\\v]+Lemme[ \\t\\f\\v]+3\\.7[ \\t\\f\\v]+===[ \\t]*\\r?\\n[ \\t]*m=1[ \\t\\f\\v]+q=2[ \\t\\f\\v]+E[ \\t\\f\\v]+x1[ \\t\\f\\v]+\\(x1\\)[ \\t\\f\\v]+entrees=[ \\t\\f\\v]+32[ \\t\\f\\v]+sorties=[ \\t\\f\\v]+8[ \\t\\f\\v]+sommes[ \\t\\f\\v]+des[ \\t\\f\\v]+colonnes=\\[1\\.0\\][ \\t\\f\\v]+\\(3\\.5\\)[ \\t\\f\\v]+max[ \\t\\f\\v]+ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV[ \\t\\f\\v]+honnete=0\\.000000[ \\t\\f\\v]+attendu=0\\.000000[ \\t]*\\r?\\n[ \\t]*m=1[ \\t\\f\\v]+q=2[ \\t\\f\\v]+A[ \\t\\f\\v]+x1[ \\t\\f\\v]+\\(x1\\)[ \\t\\f\\v]+entrees=[ \\t\\f\\v]+32[ \\t\\f\\v]+sorties=[ \\t\\f\\v]+8[ \\t\\f\\v]+sommes[ \\t\\f\\v]+des[ \\t\\f\\v]+colonnes=\\[1\\.0\\][ \\t\\f\\v]+\\(3\\.5\\)[ \\t\\f\\v]+max[ \\t\\f\\v]+ec=5\\.6e\\-17[ \\t\\f\\v]+TV[ \\t\\f\\v]+honnete=0\\.250000[ \\t\\f\\v]+attendu=0\\.250000[ \\t]*\\r?\\n[ \\t]*m=1[ \\t\\f\\v]+q=3[ \\t\\f\\v]+E[ \\t\\f\\v]+x1[ \\t\\f\\v]+\\(x1\\)[ \\t\\f\\v]+entrees=[ \\t\\f\\v]+162[ \\t\\f\\v]+sorties=[ \\t\\f\\v]+18[ \\t\\f\\v]+sommes[ \\t\\f\\v]+des[ \\t\\f\\v]+colonnes=\\[1\\.0\\][ \\t\\f\\v]+\\(3\\.5\\)[ \\t\\f\\v]+max[ \\t\\f\\v]+ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV[ \\t\\f\\v]+honnete=0\\.000000[ \\t\\f\\v]+attendu=0\\.000000[ \\t]*\\r?\\n[ \\t]*m=1[ \\t\\f\\v]+q=3[ \\t\\f\\v]+A[ \\t\\f\\v]+x1[ \\t\\f\\v]+\\(x1\\)[ \\t\\f\\v]+entrees=[ \\t\\f\\v]+162[ \\t\\f\\v]+sorties=[ \\t\\f\\v]+18[ \\t\\f\\v]+sommes[ \\t\\f\\v]+des[ \\t\\f\\v]+colonnes=\\[1\\.0\\][ \\t\\f\\v]+\\(3\\.5\\)[ \\t\\f\\v]+max[ \\t\\f\\v]+ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV[ \\t\\f\\v]+honnete=0\\.166667[ \\t\\f\\v]+attendu=0\\.166667[ \\t]*\\r?\\n[ \\t]*m=1[ \\t\\f\\v]+q=5[ \\t\\f\\v]+E[ \\t\\f\\v]+x1[ \\t\\f\\v]+\\(x1\\)[ \\t\\f\\v]+entrees=[ \\t\\f\\v]+1250[ \\t\\f\\v]+sorties=[ \\t\\f\\v]+50[ \\t\\f\\v]+sommes[ \\t\\f\\v]+des[ \\t\\f\\v]+colonnes=\\[1\\.0\\][ \\t\\f\\v]+\\(3\\.5\\)[ \\t\\f\\v]+max[ \\t\\f\\v]+ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV[ \\t\\f\\v]+honnete=0\\.000000[ \\t\\f\\v]+attendu=0\\.000000[ \\t]*\\r?\\n[ \\t]*m=1[ \\t\\f\\v]+q=5[ \\t\\f\\v]+A[ \\t\\f\\v]+x1[ \\t\\f\\v]+\\(x1\\)[ \\t\\f\\v]+entrees=[ \\t\\f\\v]+1250[ \\t\\f\\v]+sorties=[ \\t\\f\\v]+50[ \\t\\f\\v]+sommes[ \\t\\f\\v]+des[ \\t\\f\\v]+colonnes=\\[1\\.0\\][ \\t\\f\\v]+\\(3\\.5\\)[ \\t\\f\\v]+max[ \\t\\f\\v]+ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV[ \\t\\f\\v]+honnete=0\\.100000[ \\t\\f\\v]+attendu=0\\.100000[ \\t]*\\r?\\n[ \\t]*m=1[ \\t\\f\\v]+q=7[ \\t\\f\\v]+E[ \\t\\f\\v]+x1[ \\t\\f\\v]+\\(x1\\)[ \\t\\f\\v]+entrees=[ \\t\\f\\v]+4802[ \\t\\f\\v]+sorties=[ \\t\\f\\v]+98[ \\t\\f\\v]+sommes[ \\t\\f\\v]+des[ \\t\\f\\v]+colonnes=\\[1\\.0\\][ \\t\\f\\v]+\\(3\\.5\\)[ \\t\\f\\v]+max[ \\t\\f\\v]+ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV[ \\t\\f\\v]+honnete=0\\.000000[ \\t\\f\\v]+attendu=0\\.000000[ \\t]*\\r?\\n[ \\t]*m=1[ \\t\\f\\v]+q=7[ \\t\\f\\v]+A[ \\t\\f\\v]+x1[ \\t\\f\\v]+\\(x1\\)[ \\t\\f\\v]+entrees=[ \\t\\f\\v]+4802[ \\t\\f\\v]+sorties=[ \\t\\f\\v]+98[ \\t\\f\\v]+sommes[ \\t\\f\\v]+des[ \\t\\f\\v]+colonnes=\\[1\\.0\\][ \\t\\f\\v]+\\(3\\.5\\)[ \\t\\f\\v]+max[ \\t\\f\\v]+ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV[ \\t\\f\\v]+honnete=0\\.071429[ \\t\\f\\v]+attendu=0\\.071429[ \\t]*\\r?\\n[ \\t]*m=2[ \\t\\f\\v]+q=3[ \\t\\f\\v]+E[ \\t\\f\\v]+x1[ \\t\\f\\v]+A[ \\t\\f\\v]+x2[ \\t\\f\\v]+\\(x1[ \\t\\f\\v]+<\\->[ \\t\\f\\v]+x2\\)[ \\t\\f\\v]+entrees=[ \\t\\f\\v]+972[ \\t\\f\\v]+sorties=[ \\t\\f\\v]+108[ \\t\\f\\v]+sommes[ \\t\\f\\v]+des[ \\t\\f\\v]+colonnes=\\[1\\.0\\][ \\t\\f\\v]+\\(3\\.5\\)[ \\t\\f\\v]+max[ \\t\\f\\v]+ec=8\\.7e\\-18[ \\t\\f\\v]+TV[ \\t\\f\\v]+honnete=0\\.083333[ \\t\\f\\v]+attendu=0\\.083333[ \\t]*\\r?\\n[ \\t]*m=2[ \\t\\f\\v]+q=3[ \\t\\f\\v]+A[ \\t\\f\\v]+x1[ \\t\\f\\v]+E[ \\t\\f\\v]+x2[ \\t\\f\\v]+\\(x1[ \\t\\f\\v]+<\\->[ \\t\\f\\v]+x2\\)[ \\t\\f\\v]+entrees=[ \\t\\f\\v]+972[ \\t\\f\\v]+sorties=[ \\t\\f\\v]+108[ \\t\\f\\v]+sommes[ \\t\\f\\v]+des[ \\t\\f\\v]+colonnes=\\[1\\.0\\][ \\t\\f\\v]+\\(3\\.5\\)[ \\t\\f\\v]+max[ \\t\\f\\v]+ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV[ \\t\\f\\v]+honnete=0\\.000000[ \\t\\f\\v]+attendu=0\\.000000[ \\t]*\\r?\\n[ \\t]*m=2[ \\t\\f\\v]+q=5[ \\t\\f\\v]+E[ \\t\\f\\v]+x1[ \\t\\f\\v]+A[ \\t\\f\\v]+x2[ \\t\\f\\v]+\\(x1[ \\t\\f\\v]+<\\->[ \\t\\f\\v]+x2\\)[ \\t\\f\\v]+entrees=12500[ \\t\\f\\v]+sorties=[ \\t\\f\\v]+500[ \\t\\f\\v]+sommes[ \\t\\f\\v]+des[ \\t\\f\\v]+colonnes=\\[1\\.0\\][ \\t\\f\\v]+\\(3\\.5\\)[ \\t\\f\\v]+max[ \\t\\f\\v]+ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV[ \\t\\f\\v]+honnete=0\\.050000[ \\t\\f\\v]+attendu=0\\.050000[ \\t]*\\r?\\n[ \\t]*m=2[ \\t\\f\\v]+q=5[ \\t\\f\\v]+A[ \\t\\f\\v]+x1[ \\t\\f\\v]+E[ \\t\\f\\v]+x2[ \\t\\f\\v]+\\(x1[ \\t\\f\\v]+<\\->[ \\t\\f\\v]+x2\\)[ \\t\\f\\v]+entrees=12500[ \\t\\f\\v]+sorties=[ \\t\\f\\v]+500[ \\t\\f\\v]+sommes[ \\t\\f\\v]+des[ \\t\\f\\v]+colonnes=\\[1\\.0\\][ \\t\\f\\v]+\\(3\\.5\\)[ \\t\\f\\v]+max[ \\t\\f\\v]+ec=9\\.5e\\-18[ \\t\\f\\v]+TV[ \\t\\f\\v]+honnete=0\\.000000[ \\t\\f\\v]+attendu=0\\.000000\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "\\A\\s*\\s*(===)[ \\t\\f\\v]+2b\\.[ \\t\\f\\v]+equation[ \\t\\f\\v]+\\(3\\.5\\)[ \\t\\f\\v]+et[ \\t\\f\\v]+Lemme[ \\t\\f\\v]+3\\.7[ \\t\\f\\v]+===[ \\t]*\\r?\\n[ \\t]*m=1[ \\t\\f\\v]+q=2[ \\t\\f\\v]+E[ \\t\\f\\v]+x1[ \\t\\f\\v]+\\(x1\\)[ \\t\\f\\v]+entrees=[ \\t\\f\\v]+32[ \\t\\f\\v]+sorties=[ \\t\\f\\v]+8[ \\t\\f\\v]+sommes[ \\t\\f\\v]+des[ \\t\\f\\v]+colonnes=\\[1\\.0\\][ \\t\\f\\v]+\\(3\\.5\\)[ \\t\\f\\v]+max[ \\t\\f\\v]+ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV[ \\t\\f\\v]+honnete=0\\.000000[ \\t\\f\\v]+attendu=0\\.000000[ \\t]*\\r?\\n[ \\t]*m=1[ \\t\\f\\v]+q=2[ \\t\\f\\v]+A[ \\t\\f\\v]+x1[ \\t\\f\\v]+\\(x1\\)[ \\t\\f\\v]+entrees=[ \\t\\f\\v]+32[ \\t\\f\\v]+sorties=[ \\t\\f\\v]+8[ \\t\\f\\v]+sommes[ \\t\\f\\v]+des[ \\t\\f\\v]+colonnes=\\[1\\.0\\][ \\t\\f\\v]+\\(3\\.5\\)[ \\t\\f\\v]+max[ \\t\\f\\v]+ec=5\\.6e\\-17[ \\t\\f\\v]+TV[ \\t\\f\\v]+honnete=0\\.250000[ \\t\\f\\v]+attendu=0\\.250000[ \\t]*\\r?\\n[ \\t]*m=1[ \\t\\f\\v]+q=3[ \\t\\f\\v]+E[ \\t\\f\\v]+x1[ \\t\\f\\v]+\\(x1\\)[ \\t\\f\\v]+entrees=[ \\t\\f\\v]+162[ \\t\\f\\v]+sorties=[ \\t\\f\\v]+18[ \\t\\f\\v]+sommes[ \\t\\f\\v]+des[ \\t\\f\\v]+colonnes=\\[1\\.0\\][ \\t\\f\\v]+\\(3\\.5\\)[ \\t\\f\\v]+max[ \\t\\f\\v]+ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV[ \\t\\f\\v]+honnete=0\\.000000[ \\t\\f\\v]+attendu=0\\.000000[ \\t]*\\r?\\n[ \\t]*m=1[ \\t\\f\\v]+q=3[ \\t\\f\\v]+A[ \\t\\f\\v]+x1[ \\t\\f\\v]+\\(x1\\)[ \\t\\f\\v]+entrees=[ \\t\\f\\v]+162[ \\t\\f\\v]+sorties=[ \\t\\f\\v]+18[ \\t\\f\\v]+sommes[ \\t\\f\\v]+des[ \\t\\f\\v]+colonnes=\\[1\\.0\\][ \\t\\f\\v]+\\(3\\.5\\)[ \\t\\f\\v]+max[ \\t\\f\\v]+ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV[ \\t\\f\\v]+honnete=0\\.166667[ \\t\\f\\v]+attendu=0\\.166667[ \\t]*\\r?\\n[ \\t]*m=1[ \\t\\f\\v]+q=5[ \\t\\f\\v]+E[ \\t\\f\\v]+x1[ \\t\\f\\v]+\\(x1\\)[ \\t\\f\\v]+entrees=[ \\t\\f\\v]+1250[ \\t\\f\\v]+sorties=[ \\t\\f\\v]+50[ \\t\\f\\v]+sommes[ \\t\\f\\v]+des[ \\t\\f\\v]+colonnes=\\[1\\.0\\][ \\t\\f\\v]+\\(3\\.5\\)[ \\t\\f\\v]+max[ \\t\\f\\v]+ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV[ \\t\\f\\v]+honnete=0\\.000000[ \\t\\f\\v]+attendu=0\\.000000[ \\t]*\\r?\\n[ \\t]*m=1[ \\t\\f\\v]+q=5[ \\t\\f\\v]+A[ \\t\\f\\v]+x1[ \\t\\f\\v]+\\(x1\\)[ \\t\\f\\v]+entrees=[ \\t\\f\\v]+1250[ \\t\\f\\v]+sorties=[ \\t\\f\\v]+50[ \\t\\f\\v]+sommes[ \\t\\f\\v]+des[ \\t\\f\\v]+colonnes=\\[1\\.0\\][ \\t\\f\\v]+\\(3\\.5\\)[ \\t\\f\\v]+max[ \\t\\f\\v]+ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV[ \\t\\f\\v]+honnete=0\\.100000[ \\t\\f\\v]+attendu=0\\.100000[ \\t]*\\r?\\n[ \\t]*m=1[ \\t\\f\\v]+q=7[ \\t\\f\\v]+E[ \\t\\f\\v]+x1[ \\t\\f\\v]+\\(x1\\)[ \\t\\f\\v]+entrees=[ \\t\\f\\v]+4802[ \\t\\f\\v]+sorties=[ \\t\\f\\v]+98[ \\t\\f\\v]+sommes[ \\t\\f\\v]+des[ \\t\\f\\v]+colonnes=\\[1\\.0\\][ \\t\\f\\v]+\\(3\\.5\\)[ \\t\\f\\v]+max[ \\t\\f\\v]+ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV[ \\t\\f\\v]+honnete=0\\.000000[ \\t\\f\\v]+attendu=0\\.000000[ \\t]*\\r?\\n[ \\t]*m=1[ \\t\\f\\v]+q=7[ \\t\\f\\v]+A[ \\t\\f\\v]+x1[ \\t\\f\\v]+\\(x1\\)[ \\t\\f\\v]+entrees=[ \\t\\f\\v]+4802[ \\t\\f\\v]+sorties=[ \\t\\f\\v]+98[ \\t\\f\\v]+sommes[ \\t\\f\\v]+des[ \\t\\f\\v]+colonnes=\\[1\\.0\\][ \\t\\f\\v]+\\(3\\.5\\)[ \\t\\f\\v]+max[ \\t\\f\\v]+ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV[ \\t\\f\\v]+honnete=0\\.071429[ \\t\\f\\v]+attendu=0\\.071429[ \\t]*\\r?\\n[ \\t]*m=2[ \\t\\f\\v]+q=3[ \\t\\f\\v]+E[ \\t\\f\\v]+x1[ \\t\\f\\v]+A[ \\t\\f\\v]+x2[ \\t\\f\\v]+\\(x1[ \\t\\f\\v]+<\\->[ \\t\\f\\v]+x2\\)[ \\t\\f\\v]+entrees=[ \\t\\f\\v]+972[ \\t\\f\\v]+sorties=[ \\t\\f\\v]+108[ \\t\\f\\v]+sommes[ \\t\\f\\v]+des[ \\t\\f\\v]+colonnes=\\[1\\.0\\][ \\t\\f\\v]+\\(3\\.5\\)[ \\t\\f\\v]+max[ \\t\\f\\v]+ec=8\\.7e\\-18[ \\t\\f\\v]+TV[ \\t\\f\\v]+honnete=0\\.083333[ \\t\\f\\v]+attendu=0\\.083333[ \\t]*\\r?\\n[ \\t]*m=2[ \\t\\f\\v]+q=3[ \\t\\f\\v]+A[ \\t\\f\\v]+x1[ \\t\\f\\v]+E[ \\t\\f\\v]+x2[ \\t\\f\\v]+\\(x1[ \\t\\f\\v]+<\\->[ \\t\\f\\v]+x2\\)[ \\t\\f\\v]+entrees=[ \\t\\f\\v]+972[ \\t\\f\\v]+sorties=[ \\t\\f\\v]+108[ \\t\\f\\v]+sommes[ \\t\\f\\v]+des[ \\t\\f\\v]+colonnes=\\[1\\.0\\][ \\t\\f\\v]+\\(3\\.5\\)[ \\t\\f\\v]+max[ \\t\\f\\v]+ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV[ \\t\\f\\v]+honnete=0\\.000000[ \\t\\f\\v]+attendu=0\\.000000[ \\t]*\\r?\\n[ \\t]*m=2[ \\t\\f\\v]+q=5[ \\t\\f\\v]+E[ \\t\\f\\v]+x1[ \\t\\f\\v]+A[ \\t\\f\\v]+x2[ \\t\\f\\v]+\\(x1[ \\t\\f\\v]+<\\->[ \\t\\f\\v]+x2\\)[ \\t\\f\\v]+entrees=12500[ \\t\\f\\v]+sorties=[ \\t\\f\\v]+500[ \\t\\f\\v]+sommes[ \\t\\f\\v]+des[ \\t\\f\\v]+colonnes=\\[1\\.0\\][ \\t\\f\\v]+\\(3\\.5\\)[ \\t\\f\\v]+max[ \\t\\f\\v]+ec=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+TV[ \\t\\f\\v]+honnete=0\\.050000[ \\t\\f\\v]+attendu=0\\.050000[ \\t]*\\r?\\n[ \\t]*m=2[ \\t\\f\\v]+q=5[ \\t\\f\\v]+A[ \\t\\f\\v]+x1[ \\t\\f\\v]+E[ \\t\\f\\v]+x2[ \\t\\f\\v]+\\(x1[ \\t\\f\\v]+<\\->[ \\t\\f\\v]+x2\\)[ \\t\\f\\v]+entrees=12500[ \\t\\f\\v]+sorties=[ \\t\\f\\v]+500[ \\t\\f\\v]+sommes[ \\t\\f\\v]+des[ \\t\\f\\v]+colonnes=\\[1\\.0\\][ \\t\\f\\v]+\\(3\\.5\\)[ \\t\\f\\v]+max[ \\t\\f\\v]+ec=9\\.5e\\-18[ \\t\\f\\v]+TV[ \\t\\f\\v]+honnete=0\\.000000[ \\t\\f\\v]+attendu=0\\.000000\\s*\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 ne porte pas de sortie : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c22_text
+      description: "Sortie de la cellule 22, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 22 diffère du texte Python (ligne 2 : « …alse intermediaire=-+0.333333 | LB=0.0000000000 UB=0.0000000… » contre « …alse intermediaire=-0.333333 » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c22_loi_d_entree_qui_rend_l_image_exactement
+      description: "« loi d'entree qui rend l'image exactement uniforme (instance fausse, q = » de la cellule 22, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m:^loi\\ d'entree\\ qui\\ rend\\ l'image\\ exactement\\ uniforme\\ \\(instance\\ fausse,\\ q\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "(?m:^loi\\ d'entree\\ qui\\ rend\\ l'image\\ exactement\\ uniforme\\ \\(instance\\ fausse,\\ q\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 22
+          pattern: "(?m:^loi\\ d'entree\\ qui\\ rend\\ l'image\\ exactement\\ uniforme\\ \\(instance\\ fausse,\\ q\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c25_text
+      description: "Sortie de la cellule 25 : séquence identique au jumeau Python après réconciliation des lignes déclarées (4 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#34588 comment 8057413842, Tolerances, cellule 25))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "\\A(===\\ 3a\\.\\ le\\ simulateur\\ contre\\ les\\ matrices\\ explicites\\ \\(3\\ qubits\\)\\ ===)[ \\t]*(?:\\r\\n|\\r|\\n)porte\\ H\\ sur\\ le\\ qubit\\ 1\\ \\ \\ \\ \\ \\ \\ \\ :\\ ecart\\ max\\ =\\ 0\\.0[ \\t]*(?:\\r\\n|\\r|\\n)porte\\ CNOT\\ \\(0\\ \\->\\ 2\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ ecart\\ max\\ =\\ 0\\.0[ \\t]*(?:\\r\\n|\\r|\\n)porte\\ Toffoli\\ \\(0,\\ 1\\ \\->\\ 2\\)\\ \\ \\ \\ \\ :\\ ecart\\ max\\ =\\ 0\\.0[ \\t]*(?:\\r\\n|\\r|\\n)inventaire\\ des\\ entrees\\ des\\ portes\\ du\\ verificateur\\ :\\ H\\ \\->\\ \\[np\\.float64\\(\\-0\\.707107\\),\\ np\\.float64\\(0\\.707107\\)\\]\\ ;\\ X,\\ CNOT,\\ Toffoli\\ \\->\\ \\[np\\.float64\\(0\\.0\\),\\ np\\.float64\\(1\\.0\\)\\][ \\t]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "\\A(===\\ 3a\\.\\ le\\ simulateur\\ contre\\ les\\ matrices\\ explicites\\ \\(3\\ qubits\\)\\ ===)[ \\t]*(?:\\r\\n|\\r|\\n)porte\\ H\\ sur\\ le\\ qubit\\ 1\\ \\ \\ \\ \\ \\ \\ \\ :\\ ecart\\ max\\ =\\ 0\\.0[ \\t]*(?:\\r\\n|\\r|\\n)porte\\ CNOT\\ \\(0\\ \\->\\ 2\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ ecart\\ max\\ =\\ 0\\.0[ \\t]*(?:\\r\\n|\\r|\\n)porte\\ Toffoli\\ \\(0,\\ 1\\ \\->\\ 2\\)\\ \\ \\ \\ \\ :\\ ecart\\ max\\ =\\ 0\\.0[ \\t]*(?:\\r\\n|\\r|\\n)inventaire\\ des\\ entrees\\ des\\ portes\\ du\\ verificateur\\ :\\ H\\ \\->\\ \\[\\-0\\.707107,\\ 0\\.707107\\]\\ ;\\ X,\\ CNOT,\\ Toffoli\\ \\->\\ \\[0\\.0,\\ 1\\.0\\][ \\t]*\\s*\\Z"
+          transform: text
+    - id: c29_text_l1
+      description: "Sortie de la cellule 29, ligne 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 3, 4, 5, 6, 7, 8 déclarées » (#34588 comment 8057413842, Tolerances, cellule 29))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(?m:^(registres\\ :\\ m_in\\ =\\ 5\\ m_\\+\\ =\\ 2\\ m_out\\ =\\ 3\\ soit\\ 19\\ qubits\\ ;\\ graines\\ =\\ 4\\ sorties\\ =\\ 8)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "(?m:^(registres\\ :\\ m_in\\ =\\ 5\\ m_\\+\\ =\\ 2\\ m_out\\ =\\ 3\\ soit\\ 19\\ qubits\\ ;\\ graines\\ =\\ 4\\ sorties\\ =\\ 8)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 29 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c29_text_l2
+      description: "Sortie de la cellule 29, ligne 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 3, 4, 5, 6, 7, 8 déclarées » (#34588 comment 8057413842, Tolerances, cellule 29))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(?m:^(positions\\ :\\ O\\ =\\ 0\\ B'\\ =\\ \\(1,\\ 2,\\ 3\\)\\ R'\\ =\\ \\(4,\\ 5\\)\\ B\\ =\\ \\(6,\\ 7,\\ 8\\)\\ R\\ =\\ \\(9,\\ 10\\)\\ A\\ =\\ \\(11,\\ 12,\\ 13,\\ 14,\\ 15\\)\\ B''\\ =\\ \\(16,\\ 17,\\ 18\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "(?m:^(positions\\ :\\ O\\ =\\ 0\\ B'\\ =\\ \\(1,\\ 2,\\ 3\\)\\ R'\\ =\\ \\(4,\\ 5\\)\\ B\\ =\\ \\(6,\\ 7,\\ 8\\)\\ R\\ =\\ \\(9,\\ 10\\)\\ A\\ =\\ \\(11,\\ 12,\\ 13,\\ 14,\\ 15\\)\\ B''\\ =\\ \\(16,\\ 17,\\ 18\\))[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 29 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c29_text_l3
+      description: "Sortie de la cellule 29, ligne 3 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 3, 4, 5, 6, 7, 8 déclarées » (#34588 comment 8057413842, Tolerances, cellule 29))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(?m:^(honnete\\ \\(p\\ du\\ Lemme\\ 3\\.7\\)\\ \\ \\ \\ \\ litteral=1\\.000000000000\\ formule\\ \\(4\\.1\\)=1\\.000000000000\\ formule\\ reduite=1\\.000000000000\\ \\|\\ F=1\\.000000\\ TV\\(M_S\\ p,\\ U\\)=0\\.000000\\ norme=1\\.000000000000\\ lignes\\ orthonormales\\ :\\ ecart=2\\.2e\\-16\\ \\|\\ prouveur\\ qui\\ garde\\ une\\ copie\\ de\\ u'\\ :\\ 0\\.718750000000)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "(?m:^(honnete\\ \\(p\\ du\\ Lemme\\ 3\\.7\\)\\ \\ \\ \\ \\ litteral=1\\.000000000000\\ formule\\ \\(4\\.1\\)=1\\.000000000000\\ formule\\ reduite=1\\.000000000000\\ \\|\\ F=1\\.000000\\ TV\\(M_S\\ p,\\ U\\)=0\\.000000\\ norme=1\\.000000000000\\ lignes\\ orthonormales\\ :\\ ecart=2\\.2e\\-16\\ \\|\\ prouveur\\ qui\\ garde\\ une\\ copie\\ de\\ u'\\ :\\ 0\\.718750000000)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 29 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c29_text_l4p1
+      description: "Sortie de la cellule 29, ligne 4, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 3, 4, 5, 6, 7, 8 déclarées » (#34588 comment 8057413842, Tolerances, cellule 29))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(?m:^(image\\ reciproque\\ uniforme\\ \\ \\ \\ litteral=0\\.990411805773\\ formule\\ \\(4\\.1\\)=0\\.990411805773\\ formule\\ reduite=0\\.990411805773\\ \\|\\ F=0\\.980824\\ TV\\(M_S\\ p,\\ U\\)=0\\.072528\\ norme=1\\.000000000000\\ lignes\\ orthonormales\\ :\\ ecart=)(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+\\|\\ prouveur\\ qui\\ garde\\ une\\ copie\\ de\\ u'\\ :\\ 0\\.708333333333[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "(?m:^(image\\ reciproque\\ uniforme\\ \\ \\ \\ litteral=0\\.990411805773\\ formule\\ \\(4\\.1\\)=0\\.990411805773\\ formule\\ reduite=0\\.990411805773\\ \\|\\ F=0\\.980824\\ TV\\(M_S\\ p,\\ U\\)=0\\.072528\\ norme=1\\.000000000000\\ lignes\\ orthonormales\\ :\\ ecart=)(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+\\|\\ prouveur\\ qui\\ garde\\ une\\ copie\\ de\\ u'\\ :\\ 0\\.708333333333[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 29 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c29_text_l4p2
+      description: "Sortie de la cellule 29, ligne 4, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 3, 4, 5, 6, 7, 8 déclarées » (#34588 comment 8057413842, Tolerances, cellule 29))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(?m:^image\\ reciproque\\ uniforme\\ \\ \\ \\ litteral=0\\.990411805773\\ formule\\ \\(4\\.1\\)=0\\.990411805773\\ formule\\ reduite=0\\.990411805773\\ \\|\\ F=0\\.980824\\ TV\\(M_S\\ p,\\ U\\)=0\\.072528\\ norme=1\\.000000000000\\ lignes\\ orthonormales\\ :\\ ecart=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(\\|\\ prouveur\\ qui\\ garde\\ une\\ copie\\ de\\ u'\\ :\\ 0\\.708333333333)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "(?m:^image\\ reciproque\\ uniforme\\ \\ \\ \\ litteral=0\\.990411805773\\ formule\\ \\(4\\.1\\)=0\\.990411805773\\ formule\\ reduite=0\\.990411805773\\ \\|\\ F=0\\.980824\\ TV\\(M_S\\ p,\\ U\\)=0\\.072528\\ norme=1\\.000000000000\\ lignes\\ orthonormales\\ :\\ ecart=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(\\|\\ prouveur\\ qui\\ garde\\ une\\ copie\\ de\\ u'\\ :\\ 0\\.708333333333)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 29 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c29_text_l5p1
+      description: "Sortie de la cellule 29, ligne 5, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 3, 4, 5, 6, 7, 8 déclarées » (#34588 comment 8057413842, Tolerances, cellule 29))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(?m:^(aleatoire\\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ litteral=0\\.516661413307\\ formule\\ \\(4\\.1\\)=0\\.516661413307\\ formule\\ reduite=0\\.516661413307\\ \\|\\ F=0\\.033323\\ TV\\(M_S\\ p,\\ U\\)=0\\.234292\\ norme=1\\.000000000000\\ lignes\\ orthonormales\\ :\\ ecart=)(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+\\|\\ prouveur\\ qui\\ garde\\ une\\ copie\\ de\\ u'\\ :\\ 0\\.516301506060[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "(?m:^(aleatoire\\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ litteral=0\\.516661413307\\ formule\\ \\(4\\.1\\)=0\\.516661413307\\ formule\\ reduite=0\\.516661413307\\ \\|\\ F=0\\.033323\\ TV\\(M_S\\ p,\\ U\\)=0\\.234292\\ norme=1\\.000000000000\\ lignes\\ orthonormales\\ :\\ ecart=)(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+\\|\\ prouveur\\ qui\\ garde\\ une\\ copie\\ de\\ u'\\ :\\ 0\\.516301506060[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 29 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c29_text_l5p2
+      description: "Sortie de la cellule 29, ligne 5, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 3, 4, 5, 6, 7, 8 déclarées » (#34588 comment 8057413842, Tolerances, cellule 29))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(?m:^aleatoire\\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ litteral=0\\.516661413307\\ formule\\ \\(4\\.1\\)=0\\.516661413307\\ formule\\ reduite=0\\.516661413307\\ \\|\\ F=0\\.033323\\ TV\\(M_S\\ p,\\ U\\)=0\\.234292\\ norme=1\\.000000000000\\ lignes\\ orthonormales\\ :\\ ecart=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(\\|\\ prouveur\\ qui\\ garde\\ une\\ copie\\ de\\ u'\\ :\\ 0\\.516301506060)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "(?m:^aleatoire\\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ litteral=0\\.516661413307\\ formule\\ \\(4\\.1\\)=0\\.516661413307\\ formule\\ reduite=0\\.516661413307\\ \\|\\ F=0\\.033323\\ TV\\(M_S\\ p,\\ U\\)=0\\.234292\\ norme=1\\.000000000000\\ lignes\\ orthonormales\\ :\\ ecart=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(\\|\\ prouveur\\ qui\\ garde\\ une\\ copie\\ de\\ u'\\ :\\ 0\\.516301506060)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 29 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c29_text_l6p1
+      description: "Sortie de la cellule 29, ligne 6, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 3, 4, 5, 6, 7, 8 déclarées » (#34588 comment 8057413842, Tolerances, cellule 29))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(?m:^(aleatoire\\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ litteral=0\\.516001263086\\ formule\\ \\(4\\.1\\)=0\\.516001263086\\ formule\\ reduite=0\\.516001263086\\ \\|\\ F=0\\.032003\\ TV\\(M_S\\ p,\\ U\\)=0\\.143700\\ norme=1\\.000000000000\\ lignes\\ orthonormales\\ :\\ ecart=)(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+\\|\\ prouveur\\ qui\\ garde\\ une\\ copie\\ de\\ u'\\ :\\ 0\\.514774066539[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "(?m:^(aleatoire\\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ litteral=0\\.516001263086\\ formule\\ \\(4\\.1\\)=0\\.516001263086\\ formule\\ reduite=0\\.516001263086\\ \\|\\ F=0\\.032003\\ TV\\(M_S\\ p,\\ U\\)=0\\.143700\\ norme=1\\.000000000000\\ lignes\\ orthonormales\\ :\\ ecart=)(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+\\|\\ prouveur\\ qui\\ garde\\ une\\ copie\\ de\\ u'\\ :\\ 0\\.514774066539[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 29 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c29_text_l6p2
+      description: "Sortie de la cellule 29, ligne 6, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 3, 4, 5, 6, 7, 8 déclarées » (#34588 comment 8057413842, Tolerances, cellule 29))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(?m:^aleatoire\\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ litteral=0\\.516001263086\\ formule\\ \\(4\\.1\\)=0\\.516001263086\\ formule\\ reduite=0\\.516001263086\\ \\|\\ F=0\\.032003\\ TV\\(M_S\\ p,\\ U\\)=0\\.143700\\ norme=1\\.000000000000\\ lignes\\ orthonormales\\ :\\ ecart=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(\\|\\ prouveur\\ qui\\ garde\\ une\\ copie\\ de\\ u'\\ :\\ 0\\.514774066539)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "(?m:^aleatoire\\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ litteral=0\\.516001263086\\ formule\\ \\(4\\.1\\)=0\\.516001263086\\ formule\\ reduite=0\\.516001263086\\ \\|\\ F=0\\.032003\\ TV\\(M_S\\ p,\\ U\\)=0\\.143700\\ norme=1\\.000000000000\\ lignes\\ orthonormales\\ :\\ ecart=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(\\|\\ prouveur\\ qui\\ garde\\ une\\ copie\\ de\\ u'\\ :\\ 0\\.514774066539)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 29 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c29_text_l7p1
+      description: "Sortie de la cellule 29, ligne 7, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 3, 4, 5, 6, 7, 8 déclarées » (#34588 comment 8057413842, Tolerances, cellule 29))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(?m:^(aleatoire\\ 3\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ litteral=0\\.511792975786\\ formule\\ \\(4\\.1\\)=0\\.511792975786\\ formule\\ reduite=0\\.511792975786\\ \\|\\ F=0\\.023586\\ TV\\(M_S\\ p,\\ U\\)=0\\.105707\\ norme=1\\.000000000000\\ lignes\\ orthonormales\\ :\\ ecart=)(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+\\|\\ prouveur\\ qui\\ garde\\ une\\ copie\\ de\\ u'\\ :\\ 0\\.511118293077[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "(?m:^(aleatoire\\ 3\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ litteral=0\\.511792975786\\ formule\\ \\(4\\.1\\)=0\\.511792975786\\ formule\\ reduite=0\\.511792975786\\ \\|\\ F=0\\.023586\\ TV\\(M_S\\ p,\\ U\\)=0\\.105707\\ norme=1\\.000000000000\\ lignes\\ orthonormales\\ :\\ ecart=)(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+\\|\\ prouveur\\ qui\\ garde\\ une\\ copie\\ de\\ u'\\ :\\ 0\\.511118293077[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 29 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c29_text_l7p2
+      description: "Sortie de la cellule 29, ligne 7, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 3, 4, 5, 6, 7, 8 déclarées » (#34588 comment 8057413842, Tolerances, cellule 29))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(?m:^aleatoire\\ 3\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ litteral=0\\.511792975786\\ formule\\ \\(4\\.1\\)=0\\.511792975786\\ formule\\ reduite=0\\.511792975786\\ \\|\\ F=0\\.023586\\ TV\\(M_S\\ p,\\ U\\)=0\\.105707\\ norme=1\\.000000000000\\ lignes\\ orthonormales\\ :\\ ecart=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(\\|\\ prouveur\\ qui\\ garde\\ une\\ copie\\ de\\ u'\\ :\\ 0\\.511118293077)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "(?m:^aleatoire\\ 3\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ litteral=0\\.511792975786\\ formule\\ \\(4\\.1\\)=0\\.511792975786\\ formule\\ reduite=0\\.511792975786\\ \\|\\ F=0\\.023586\\ TV\\(M_S\\ p,\\ U\\)=0\\.105707\\ norme=1\\.000000000000\\ lignes\\ orthonormales\\ :\\ ecart=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(\\|\\ prouveur\\ qui\\ garde\\ une\\ copie\\ de\\ u'\\ :\\ 0\\.511118293077)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 29 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c29_text_l8
+      description: "Sortie de la cellule 29, ligne 8 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 3, 4, 5, 6, 7, 8 déclarées » (#34588 comment 8057413842, Tolerances, cellule 29))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(?m:^(ecart\\ max\\ \\|litteral\\ \\-\\ formule\\ \\(4\\.1\\)\\|\\ sur\\ les\\ 5\\ prouveurs\\ =)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "(?m:^(ecart\\ max\\ \\|litteral\\ \\-\\ formule\\ \\(4\\.1\\)\\|\\ sur\\ les\\ 5\\ prouveurs\\ =)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 29 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c29_text_l9
+      description: "Sortie de la cellule 29, ligne 9 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 3, 4, 5, 6, 7, 8 déclarées » (#34588 comment 8057413842, Tolerances, cellule 29))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(?m:^(loi\\ p\\ de\\ la\\ preuve\\ pour\\ le\\ prouveur\\ honnete\\ \\(poids\\ >\\ 0\\)\\ :\\ \\[\\(\\(0,\\ \\(0,\\),\\ \\(0,\\ 1,\\ 0\\)\\),\\ 0\\.25\\),\\ \\(\\(0,\\ \\(1,\\),\\ \\(0,\\ 1,\\ 0\\)\\),\\ 0\\.25\\),\\ \\(\\(1,\\ \\(0,\\),\\ \\(0,\\ 0,\\ 0\\)\\),\\ 0\\.25\\),\\ \\(\\(1,\\ \\(1,\\),\\ \\(0,\\ 0,\\ 0\\)\\),\\ 0\\.25\\)\\])[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "(?m:^(loi\\ p\\ de\\ la\\ preuve\\ pour\\ le\\ prouveur\\ honnete\\ \\(poids\\ >\\ 0\\)\\ :\\ \\[\\(\\(0,\\ \\(0,\\),\\ \\(0,\\ 1,\\ 0\\)\\),\\ 0\\.25\\),\\ \\(\\(0,\\ \\(1,\\),\\ \\(0,\\ 1,\\ 0\\)\\),\\ 0\\.25\\),\\ \\(\\(1,\\ \\(0,\\),\\ \\(0,\\ 0,\\ 0\\)\\),\\ 0\\.25\\),\\ \\(\\(1,\\ \\(1,\\),\\ \\(0,\\ 0,\\ 0\\)\\),\\ 0\\.25\\)\\])[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 29 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c29_text_l10
+      description: "Sortie de la cellule 29, ligne 10 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 3, 4, 5, 6, 7, 8 déclarées » (#34588 comment 8057413842, Tolerances, cellule 29))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(?m:^(ecart\\ max\\ de\\ la\\ loi\\ de\\ la\\ preuve\\ avec\\ p_honnete\\(\\)\\ =\\ 0\\.0e\\+00)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "(?m:^(ecart\\ max\\ de\\ la\\ loi\\ de\\ la\\ preuve\\ avec\\ p_honnete\\(\\)\\ =\\ 0\\.0e\\+00)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 29 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c29_text_l11
+      description: "Sortie de la cellule 29, ligne 11 : texte identique au jumeau Python hors de la valeur masquée (tolérance « arrondi : lignes 3, 4, 5, 6, 7, 8 déclarées » (#34588 comment 8057413842, Tolerances, cellule 29))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(?m:^(portes\\ du\\ verificateur\\ :\\ \\{'H\\ de\\ preparation':\\ 6,\\ 'CNOT':\\ 13,\\ 'Toffoli':\\ 5,\\ 'H\\ de\\ mesure':\\ 1\\})[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "(?m:^(portes\\ du\\ verificateur\\ :\\ \\{'H\\ de\\ preparation':\\ 6,\\ 'CNOT':\\ 13,\\ 'Toffoli':\\ 5,\\ 'H\\ de\\ mesure':\\ 1\\})[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 29 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c29_text_structure
+      description: "Sortie de la cellule 29 : ordre des lignes et des jetons identique au jumeau Python (tolérance « arrondi : lignes 3, 4, 5, 6, 7, 8 déclarées » (#34588 comment 8057413842, Tolerances, cellule 29) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "\\A\\s*\\s*(registres)[ \\t\\f\\v]+:[ \\t\\f\\v]+m_in[ \\t\\f\\v]+=[ \\t\\f\\v]+5[ \\t\\f\\v]+m_\\+[ \\t\\f\\v]+=[ \\t\\f\\v]+2[ \\t\\f\\v]+m_out[ \\t\\f\\v]+=[ \\t\\f\\v]+3[ \\t\\f\\v]+soit[ \\t\\f\\v]+19[ \\t\\f\\v]+qubits[ \\t\\f\\v]+;[ \\t\\f\\v]+graines[ \\t\\f\\v]+=[ \\t\\f\\v]+4[ \\t\\f\\v]+sorties[ \\t\\f\\v]+=[ \\t\\f\\v]+8[ \\t]*\\r?\\n[ \\t]*positions[ \\t\\f\\v]+:[ \\t\\f\\v]+O[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+B'[ \\t\\f\\v]+=[ \\t\\f\\v]+\\(1,[ \\t\\f\\v]+2,[ \\t\\f\\v]+3\\)[ \\t\\f\\v]+R'[ \\t\\f\\v]+=[ \\t\\f\\v]+\\(4,[ \\t\\f\\v]+5\\)[ \\t\\f\\v]+B[ \\t\\f\\v]+=[ \\t\\f\\v]+\\(6,[ \\t\\f\\v]+7,[ \\t\\f\\v]+8\\)[ \\t\\f\\v]+R[ \\t\\f\\v]+=[ \\t\\f\\v]+\\(9,[ \\t\\f\\v]+10\\)[ \\t\\f\\v]+A[ \\t\\f\\v]+=[ \\t\\f\\v]+\\(11,[ \\t\\f\\v]+12,[ \\t\\f\\v]+13,[ \\t\\f\\v]+14,[ \\t\\f\\v]+15\\)[ \\t\\f\\v]+B''[ \\t\\f\\v]+=[ \\t\\f\\v]+\\(16,[ \\t\\f\\v]+17,[ \\t\\f\\v]+18\\)[ \\t]*\\r?\\n[ \\t]*honnete[ \\t\\f\\v]+\\(p[ \\t\\f\\v]+du[ \\t\\f\\v]+Lemme[ \\t\\f\\v]+3\\.7\\)[ \\t\\f\\v]+litteral=1\\.000000000000[ \\t\\f\\v]+formule[ \\t\\f\\v]+\\(4\\.1\\)=1\\.000000000000[ \\t\\f\\v]+formule[ \\t\\f\\v]+reduite=1\\.000000000000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+F=1\\.000000[ \\t\\f\\v]+TV\\(M_S[ \\t\\f\\v]+p,[ \\t\\f\\v]+U\\)=0\\.000000[ \\t\\f\\v]+norme=1\\.000000000000[ \\t\\f\\v]+lignes[ \\t\\f\\v]+orthonormales[ \\t\\f\\v]+:[ \\t\\f\\v]+ecart=2\\.2e\\-16[ \\t\\f\\v]+\\|[ \\t\\f\\v]+prouveur[ \\t\\f\\v]+qui[ \\t\\f\\v]+garde[ \\t\\f\\v]+une[ \\t\\f\\v]+copie[ \\t\\f\\v]+de[ \\t\\f\\v]+u'[ \\t\\f\\v]+:[ \\t\\f\\v]+0\\.718750000000[ \\t]*\\r?\\n[ \\t]*image[ \\t\\f\\v]+reciproque[ \\t\\f\\v]+uniforme[ \\t\\f\\v]+litteral=0\\.990411805773[ \\t\\f\\v]+formule[ \\t\\f\\v]+\\(4\\.1\\)=0\\.990411805773[ \\t\\f\\v]+formule[ \\t\\f\\v]+reduite=0\\.990411805773[ \\t\\f\\v]+\\|[ \\t\\f\\v]+F=0\\.980824[ \\t\\f\\v]+TV\\(M_S[ \\t\\f\\v]+p,[ \\t\\f\\v]+U\\)=0\\.072528[ \\t\\f\\v]+norme=1\\.000000000000[ \\t\\f\\v]+lignes[ \\t\\f\\v]+orthonormales[ \\t\\f\\v]+:[ \\t\\f\\v]+ecart=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+prouveur[ \\t\\f\\v]+qui[ \\t\\f\\v]+garde[ \\t\\f\\v]+une[ \\t\\f\\v]+copie[ \\t\\f\\v]+de[ \\t\\f\\v]+u'[ \\t\\f\\v]+:[ \\t\\f\\v]+0\\.708333333333[ \\t]*\\r?\\n[ \\t]*aleatoire[ \\t\\f\\v]+1[ \\t\\f\\v]+litteral=0\\.516661413307[ \\t\\f\\v]+formule[ \\t\\f\\v]+\\(4\\.1\\)=0\\.516661413307[ \\t\\f\\v]+formule[ \\t\\f\\v]+reduite=0\\.516661413307[ \\t\\f\\v]+\\|[ \\t\\f\\v]+F=0\\.033323[ \\t\\f\\v]+TV\\(M_S[ \\t\\f\\v]+p,[ \\t\\f\\v]+U\\)=0\\.234292[ \\t\\f\\v]+norme=1\\.000000000000[ \\t\\f\\v]+lignes[ \\t\\f\\v]+orthonormales[ \\t\\f\\v]+:[ \\t\\f\\v]+ecart=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+prouveur[ \\t\\f\\v]+qui[ \\t\\f\\v]+garde[ \\t\\f\\v]+une[ \\t\\f\\v]+copie[ \\t\\f\\v]+de[ \\t\\f\\v]+u'[ \\t\\f\\v]+:[ \\t\\f\\v]+0\\.516301506060[ \\t]*\\r?\\n[ \\t]*aleatoire[ \\t\\f\\v]+2[ \\t\\f\\v]+litteral=0\\.516001263086[ \\t\\f\\v]+formule[ \\t\\f\\v]+\\(4\\.1\\)=0\\.516001263086[ \\t\\f\\v]+formule[ \\t\\f\\v]+reduite=0\\.516001263086[ \\t\\f\\v]+\\|[ \\t\\f\\v]+F=0\\.032003[ \\t\\f\\v]+TV\\(M_S[ \\t\\f\\v]+p,[ \\t\\f\\v]+U\\)=0\\.143700[ \\t\\f\\v]+norme=1\\.000000000000[ \\t\\f\\v]+lignes[ \\t\\f\\v]+orthonormales[ \\t\\f\\v]+:[ \\t\\f\\v]+ecart=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+prouveur[ \\t\\f\\v]+qui[ \\t\\f\\v]+garde[ \\t\\f\\v]+une[ \\t\\f\\v]+copie[ \\t\\f\\v]+de[ \\t\\f\\v]+u'[ \\t\\f\\v]+:[ \\t\\f\\v]+0\\.514774066539[ \\t]*\\r?\\n[ \\t]*aleatoire[ \\t\\f\\v]+3[ \\t\\f\\v]+litteral=0\\.511792975786[ \\t\\f\\v]+formule[ \\t\\f\\v]+\\(4\\.1\\)=0\\.511792975786[ \\t\\f\\v]+formule[ \\t\\f\\v]+reduite=0\\.511792975786[ \\t\\f\\v]+\\|[ \\t\\f\\v]+F=0\\.023586[ \\t\\f\\v]+TV\\(M_S[ \\t\\f\\v]+p,[ \\t\\f\\v]+U\\)=0\\.105707[ \\t\\f\\v]+norme=1\\.000000000000[ \\t\\f\\v]+lignes[ \\t\\f\\v]+orthonormales[ \\t\\f\\v]+:[ \\t\\f\\v]+ecart=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+prouveur[ \\t\\f\\v]+qui[ \\t\\f\\v]+garde[ \\t\\f\\v]+une[ \\t\\f\\v]+copie[ \\t\\f\\v]+de[ \\t\\f\\v]+u'[ \\t\\f\\v]+:[ \\t\\f\\v]+0\\.511118293077[ \\t]*\\r?\\n[ \\t]*ecart[ \\t\\f\\v]+max[ \\t\\f\\v]+\\|litteral[ \\t\\f\\v]+\\-[ \\t\\f\\v]+formule[ \\t\\f\\v]+\\(4\\.1\\)\\|[ \\t\\f\\v]+sur[ \\t\\f\\v]+les[ \\t\\f\\v]+5[ \\t\\f\\v]+prouveurs[ \\t\\f\\v]+=[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t]*\\r?\\n[ \\t]*loi[ \\t\\f\\v]+p[ \\t\\f\\v]+de[ \\t\\f\\v]+la[ \\t\\f\\v]+preuve[ \\t\\f\\v]+pour[ \\t\\f\\v]+le[ \\t\\f\\v]+prouveur[ \\t\\f\\v]+honnete[ \\t\\f\\v]+\\(poids[ \\t\\f\\v]+>[ \\t\\f\\v]+0\\)[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[\\(\\(0,[ \\t\\f\\v]+\\(0,\\),[ \\t\\f\\v]+\\(0,[ \\t\\f\\v]+1,[ \\t\\f\\v]+0\\)\\),[ \\t\\f\\v]+0\\.25\\),[ \\t\\f\\v]+\\(\\(0,[ \\t\\f\\v]+\\(1,\\),[ \\t\\f\\v]+\\(0,[ \\t\\f\\v]+1,[ \\t\\f\\v]+0\\)\\),[ \\t\\f\\v]+0\\.25\\),[ \\t\\f\\v]+\\(\\(1,[ \\t\\f\\v]+\\(0,\\),[ \\t\\f\\v]+\\(0,[ \\t\\f\\v]+0,[ \\t\\f\\v]+0\\)\\),[ \\t\\f\\v]+0\\.25\\),[ \\t\\f\\v]+\\(\\(1,[ \\t\\f\\v]+\\(1,\\),[ \\t\\f\\v]+\\(0,[ \\t\\f\\v]+0,[ \\t\\f\\v]+0\\)\\),[ \\t\\f\\v]+0\\.25\\)\\][ \\t]*\\r?\\n[ \\t]*ecart[ \\t\\f\\v]+max[ \\t\\f\\v]+de[ \\t\\f\\v]+la[ \\t\\f\\v]+loi[ \\t\\f\\v]+de[ \\t\\f\\v]+la[ \\t\\f\\v]+preuve[ \\t\\f\\v]+avec[ \\t\\f\\v]+p_honnete\\(\\)[ \\t\\f\\v]+=[ \\t\\f\\v]+0\\.0e\\+00[ \\t]*\\r?\\n[ \\t]*portes[ \\t\\f\\v]+du[ \\t\\f\\v]+verificateur[ \\t\\f\\v]+:[ \\t\\f\\v]+\\{'H[ \\t\\f\\v]+de[ \\t\\f\\v]+preparation':[ \\t\\f\\v]+6,[ \\t\\f\\v]+'CNOT':[ \\t\\f\\v]+13,[ \\t\\f\\v]+'Toffoli':[ \\t\\f\\v]+5,[ \\t\\f\\v]+'H[ \\t\\f\\v]+de[ \\t\\f\\v]+mesure':[ \\t\\f\\v]+1\\}\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "\\A\\s*\\s*(registres)[ \\t\\f\\v]+:[ \\t\\f\\v]+m_in[ \\t\\f\\v]+=[ \\t\\f\\v]+5[ \\t\\f\\v]+m_\\+[ \\t\\f\\v]+=[ \\t\\f\\v]+2[ \\t\\f\\v]+m_out[ \\t\\f\\v]+=[ \\t\\f\\v]+3[ \\t\\f\\v]+soit[ \\t\\f\\v]+19[ \\t\\f\\v]+qubits[ \\t\\f\\v]+;[ \\t\\f\\v]+graines[ \\t\\f\\v]+=[ \\t\\f\\v]+4[ \\t\\f\\v]+sorties[ \\t\\f\\v]+=[ \\t\\f\\v]+8[ \\t]*\\r?\\n[ \\t]*positions[ \\t\\f\\v]+:[ \\t\\f\\v]+O[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+B'[ \\t\\f\\v]+=[ \\t\\f\\v]+\\(1,[ \\t\\f\\v]+2,[ \\t\\f\\v]+3\\)[ \\t\\f\\v]+R'[ \\t\\f\\v]+=[ \\t\\f\\v]+\\(4,[ \\t\\f\\v]+5\\)[ \\t\\f\\v]+B[ \\t\\f\\v]+=[ \\t\\f\\v]+\\(6,[ \\t\\f\\v]+7,[ \\t\\f\\v]+8\\)[ \\t\\f\\v]+R[ \\t\\f\\v]+=[ \\t\\f\\v]+\\(9,[ \\t\\f\\v]+10\\)[ \\t\\f\\v]+A[ \\t\\f\\v]+=[ \\t\\f\\v]+\\(11,[ \\t\\f\\v]+12,[ \\t\\f\\v]+13,[ \\t\\f\\v]+14,[ \\t\\f\\v]+15\\)[ \\t\\f\\v]+B''[ \\t\\f\\v]+=[ \\t\\f\\v]+\\(16,[ \\t\\f\\v]+17,[ \\t\\f\\v]+18\\)[ \\t]*\\r?\\n[ \\t]*honnete[ \\t\\f\\v]+\\(p[ \\t\\f\\v]+du[ \\t\\f\\v]+Lemme[ \\t\\f\\v]+3\\.7\\)[ \\t\\f\\v]+litteral=1\\.000000000000[ \\t\\f\\v]+formule[ \\t\\f\\v]+\\(4\\.1\\)=1\\.000000000000[ \\t\\f\\v]+formule[ \\t\\f\\v]+reduite=1\\.000000000000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+F=1\\.000000[ \\t\\f\\v]+TV\\(M_S[ \\t\\f\\v]+p,[ \\t\\f\\v]+U\\)=0\\.000000[ \\t\\f\\v]+norme=1\\.000000000000[ \\t\\f\\v]+lignes[ \\t\\f\\v]+orthonormales[ \\t\\f\\v]+:[ \\t\\f\\v]+ecart=2\\.2e\\-16[ \\t\\f\\v]+\\|[ \\t\\f\\v]+prouveur[ \\t\\f\\v]+qui[ \\t\\f\\v]+garde[ \\t\\f\\v]+une[ \\t\\f\\v]+copie[ \\t\\f\\v]+de[ \\t\\f\\v]+u'[ \\t\\f\\v]+:[ \\t\\f\\v]+0\\.718750000000[ \\t]*\\r?\\n[ \\t]*image[ \\t\\f\\v]+reciproque[ \\t\\f\\v]+uniforme[ \\t\\f\\v]+litteral=0\\.990411805773[ \\t\\f\\v]+formule[ \\t\\f\\v]+\\(4\\.1\\)=0\\.990411805773[ \\t\\f\\v]+formule[ \\t\\f\\v]+reduite=0\\.990411805773[ \\t\\f\\v]+\\|[ \\t\\f\\v]+F=0\\.980824[ \\t\\f\\v]+TV\\(M_S[ \\t\\f\\v]+p,[ \\t\\f\\v]+U\\)=0\\.072528[ \\t\\f\\v]+norme=1\\.000000000000[ \\t\\f\\v]+lignes[ \\t\\f\\v]+orthonormales[ \\t\\f\\v]+:[ \\t\\f\\v]+ecart=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+prouveur[ \\t\\f\\v]+qui[ \\t\\f\\v]+garde[ \\t\\f\\v]+une[ \\t\\f\\v]+copie[ \\t\\f\\v]+de[ \\t\\f\\v]+u'[ \\t\\f\\v]+:[ \\t\\f\\v]+0\\.708333333333[ \\t]*\\r?\\n[ \\t]*aleatoire[ \\t\\f\\v]+1[ \\t\\f\\v]+litteral=0\\.516661413307[ \\t\\f\\v]+formule[ \\t\\f\\v]+\\(4\\.1\\)=0\\.516661413307[ \\t\\f\\v]+formule[ \\t\\f\\v]+reduite=0\\.516661413307[ \\t\\f\\v]+\\|[ \\t\\f\\v]+F=0\\.033323[ \\t\\f\\v]+TV\\(M_S[ \\t\\f\\v]+p,[ \\t\\f\\v]+U\\)=0\\.234292[ \\t\\f\\v]+norme=1\\.000000000000[ \\t\\f\\v]+lignes[ \\t\\f\\v]+orthonormales[ \\t\\f\\v]+:[ \\t\\f\\v]+ecart=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+prouveur[ \\t\\f\\v]+qui[ \\t\\f\\v]+garde[ \\t\\f\\v]+une[ \\t\\f\\v]+copie[ \\t\\f\\v]+de[ \\t\\f\\v]+u'[ \\t\\f\\v]+:[ \\t\\f\\v]+0\\.516301506060[ \\t]*\\r?\\n[ \\t]*aleatoire[ \\t\\f\\v]+2[ \\t\\f\\v]+litteral=0\\.516001263086[ \\t\\f\\v]+formule[ \\t\\f\\v]+\\(4\\.1\\)=0\\.516001263086[ \\t\\f\\v]+formule[ \\t\\f\\v]+reduite=0\\.516001263086[ \\t\\f\\v]+\\|[ \\t\\f\\v]+F=0\\.032003[ \\t\\f\\v]+TV\\(M_S[ \\t\\f\\v]+p,[ \\t\\f\\v]+U\\)=0\\.143700[ \\t\\f\\v]+norme=1\\.000000000000[ \\t\\f\\v]+lignes[ \\t\\f\\v]+orthonormales[ \\t\\f\\v]+:[ \\t\\f\\v]+ecart=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+prouveur[ \\t\\f\\v]+qui[ \\t\\f\\v]+garde[ \\t\\f\\v]+une[ \\t\\f\\v]+copie[ \\t\\f\\v]+de[ \\t\\f\\v]+u'[ \\t\\f\\v]+:[ \\t\\f\\v]+0\\.514774066539[ \\t]*\\r?\\n[ \\t]*aleatoire[ \\t\\f\\v]+3[ \\t\\f\\v]+litteral=0\\.511792975786[ \\t\\f\\v]+formule[ \\t\\f\\v]+\\(4\\.1\\)=0\\.511792975786[ \\t\\f\\v]+formule[ \\t\\f\\v]+reduite=0\\.511792975786[ \\t\\f\\v]+\\|[ \\t\\f\\v]+F=0\\.023586[ \\t\\f\\v]+TV\\(M_S[ \\t\\f\\v]+p,[ \\t\\f\\v]+U\\)=0\\.105707[ \\t\\f\\v]+norme=1\\.000000000000[ \\t\\f\\v]+lignes[ \\t\\f\\v]+orthonormales[ \\t\\f\\v]+:[ \\t\\f\\v]+ecart=(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+prouveur[ \\t\\f\\v]+qui[ \\t\\f\\v]+garde[ \\t\\f\\v]+une[ \\t\\f\\v]+copie[ \\t\\f\\v]+de[ \\t\\f\\v]+u'[ \\t\\f\\v]+:[ \\t\\f\\v]+0\\.511118293077[ \\t]*\\r?\\n[ \\t]*ecart[ \\t\\f\\v]+max[ \\t\\f\\v]+\\|litteral[ \\t\\f\\v]+\\-[ \\t\\f\\v]+formule[ \\t\\f\\v]+\\(4\\.1\\)\\|[ \\t\\f\\v]+sur[ \\t\\f\\v]+les[ \\t\\f\\v]+5[ \\t\\f\\v]+prouveurs[ \\t\\f\\v]+=[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t]*\\r?\\n[ \\t]*loi[ \\t\\f\\v]+p[ \\t\\f\\v]+de[ \\t\\f\\v]+la[ \\t\\f\\v]+preuve[ \\t\\f\\v]+pour[ \\t\\f\\v]+le[ \\t\\f\\v]+prouveur[ \\t\\f\\v]+honnete[ \\t\\f\\v]+\\(poids[ \\t\\f\\v]+>[ \\t\\f\\v]+0\\)[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[\\(\\(0,[ \\t\\f\\v]+\\(0,\\),[ \\t\\f\\v]+\\(0,[ \\t\\f\\v]+1,[ \\t\\f\\v]+0\\)\\),[ \\t\\f\\v]+0\\.25\\),[ \\t\\f\\v]+\\(\\(0,[ \\t\\f\\v]+\\(1,\\),[ \\t\\f\\v]+\\(0,[ \\t\\f\\v]+1,[ \\t\\f\\v]+0\\)\\),[ \\t\\f\\v]+0\\.25\\),[ \\t\\f\\v]+\\(\\(1,[ \\t\\f\\v]+\\(0,\\),[ \\t\\f\\v]+\\(0,[ \\t\\f\\v]+0,[ \\t\\f\\v]+0\\)\\),[ \\t\\f\\v]+0\\.25\\),[ \\t\\f\\v]+\\(\\(1,[ \\t\\f\\v]+\\(1,\\),[ \\t\\f\\v]+\\(0,[ \\t\\f\\v]+0,[ \\t\\f\\v]+0\\)\\),[ \\t\\f\\v]+0\\.25\\)\\][ \\t]*\\r?\\n[ \\t]*ecart[ \\t\\f\\v]+max[ \\t\\f\\v]+de[ \\t\\f\\v]+la[ \\t\\f\\v]+loi[ \\t\\f\\v]+de[ \\t\\f\\v]+la[ \\t\\f\\v]+preuve[ \\t\\f\\v]+avec[ \\t\\f\\v]+p_honnete\\(\\)[ \\t\\f\\v]+=[ \\t\\f\\v]+0\\.0e\\+00[ \\t]*\\r?\\n[ \\t]*portes[ \\t\\f\\v]+du[ \\t\\f\\v]+verificateur[ \\t\\f\\v]+:[ \\t\\f\\v]+\\{'H[ \\t\\f\\v]+de[ \\t\\f\\v]+preparation':[ \\t\\f\\v]+6,[ \\t\\f\\v]+'CNOT':[ \\t\\f\\v]+13,[ \\t\\f\\v]+'Toffoli':[ \\t\\f\\v]+5,[ \\t\\f\\v]+'H[ \\t\\f\\v]+de[ \\t\\f\\v]+mesure':[ \\t\\f\\v]+1\\}\\s*\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 29 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c31_text
+      description: "Sortie de la cellule 31, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 31 ne porte pas de sortie : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c33_text
+      description: "Sortie de la cellule 33, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 33
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 33 diffère du texte Python (ligne 1 : « registres : m_in = 5 m_+ = 2 m_out = 3 soit 19 qubits ; grai… » contre « min TV=0.000000 ; isometrie de la meilleure loi  : litteral=… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c36_text
+      description: "Sortie de la cellule 36, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 36
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 36
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 36 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c38_text_l1
+      description: "Sortie de la cellule 38, ligne 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#34588 comment 8057413842, Tolerances, cellule 38))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "(?m:^(E\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=2\\ verite=1\\ min\\ TV=0\\.000000\\ borne\\ 1\\-TV\\^2/2=1\\.00000000\\ honnete=1\\.00000000\\ meilleure_loi=1\\.00000000\\ image_reciproque=0\\.99041181\\ max_10_aleatoires=0\\.52205671\\ \\|\\ max=1\\.00000000\\ <=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :\\ infini\\ \\|\\ lignes\\ completees\\ honnete=0\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :\\ 2\\.2e\\-16)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "(?m:^(E\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=2\\ verite=1\\ min\\ TV=0\\.000000\\ borne\\ 1\\-TV\\^2/2=1\\.00000000\\ honnete=1\\.00000000\\ meilleure_loi=1\\.00000000\\ image_reciproque=0\\.99041181\\ max_10_aleatoires=0\\.52205671\\ \\|\\ max=1\\.00000000\\ <=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :\\ infini\\ \\|\\ lignes\\ completees\\ honnete=0\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :\\ 2\\.2e\\-16)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 38 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c38_text_l2p1
+      description: "Sortie de la cellule 38, ligne 2, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#34588 comment 8057413842, Tolerances, cellule 38))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "(?m:^(E\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=3\\ verite=1\\ min\\ TV=0\\.000000\\ borne\\ 1\\-TV\\^2/2=1\\.00000000\\ honnete=1\\.00000000\\ meilleure_loi=1\\.00000000\\ image_reciproque=0\\.98552003\\ max_10_aleatoires=0\\.50374907\\ \\|\\ max=1\\.00000000\\ <=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :\\ infini\\ \\|\\ lignes\\ completees\\ honnete=0\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "(?m:^(E\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=3\\ verite=1\\ min\\ TV=0\\.000000\\ borne\\ 1\\-TV\\^2/2=1\\.00000000\\ honnete=1\\.00000000\\ meilleure_loi=1\\.00000000\\ image_reciproque=0\\.98552003\\ max_10_aleatoires=0\\.50374907\\ \\|\\ max=1\\.00000000\\ <=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :\\ infini\\ \\|\\ lignes\\ completees\\ honnete=0\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 38 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c38_text_l2p2
+      description: "Sortie de la cellule 38, ligne 2, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#34588 comment 8057413842, Tolerances, cellule 38))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "(?m:^E\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=3\\ verite=1\\ min\\ TV=0\\.000000\\ borne\\ 1\\-TV\\^2/2=1\\.00000000\\ honnete=1\\.00000000\\ meilleure_loi=1\\.00000000\\ image_reciproque=0\\.98552003\\ max_10_aleatoires=0\\.50374907\\ \\|\\ max=1\\.00000000\\ <=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :\\ infini\\ \\|\\ lignes\\ completees\\ honnete=0\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)(e\\-16)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "(?m:^E\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=3\\ verite=1\\ min\\ TV=0\\.000000\\ borne\\ 1\\-TV\\^2/2=1\\.00000000\\ honnete=1\\.00000000\\ meilleure_loi=1\\.00000000\\ image_reciproque=0\\.98552003\\ max_10_aleatoires=0\\.50374907\\ \\|\\ max=1\\.00000000\\ <=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :\\ infini\\ \\|\\ lignes\\ completees\\ honnete=0\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)(e\\-16)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 38 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c38_text_l3p1
+      description: "Sortie de la cellule 38, ligne 3, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#34588 comment 8057413842, Tolerances, cellule 38))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "(?m:^(E\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=5\\ verite=1\\ min\\ TV=0\\.000000\\ borne\\ 1\\-TV\\^2/2=1\\.00000000\\ honnete=1\\.00000000\\ meilleure_loi=1\\.00000000\\ image_reciproque=0\\.98290854\\ max_10_aleatoires=0\\.50044014\\ \\|\\ max=1\\.00000000\\ <=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :\\ infini\\ \\|\\ lignes\\ completees\\ honnete=0\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "(?m:^(E\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=5\\ verite=1\\ min\\ TV=0\\.000000\\ borne\\ 1\\-TV\\^2/2=1\\.00000000\\ honnete=1\\.00000000\\ meilleure_loi=1\\.00000000\\ image_reciproque=0\\.98290854\\ max_10_aleatoires=0\\.50044014\\ \\|\\ max=1\\.00000000\\ <=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :\\ infini\\ \\|\\ lignes\\ completees\\ honnete=0\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 38 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c38_text_l3p2
+      description: "Sortie de la cellule 38, ligne 3, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#34588 comment 8057413842, Tolerances, cellule 38))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "(?m:^E\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=5\\ verite=1\\ min\\ TV=0\\.000000\\ borne\\ 1\\-TV\\^2/2=1\\.00000000\\ honnete=1\\.00000000\\ meilleure_loi=1\\.00000000\\ image_reciproque=0\\.98290854\\ max_10_aleatoires=0\\.50044014\\ \\|\\ max=1\\.00000000\\ <=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :\\ infini\\ \\|\\ lignes\\ completees\\ honnete=0\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)(e\\-16)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "(?m:^E\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=5\\ verite=1\\ min\\ TV=0\\.000000\\ borne\\ 1\\-TV\\^2/2=1\\.00000000\\ honnete=1\\.00000000\\ meilleure_loi=1\\.00000000\\ image_reciproque=0\\.98290854\\ max_10_aleatoires=0\\.50044014\\ \\|\\ max=1\\.00000000\\ <=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :\\ infini\\ \\|\\ lignes\\ completees\\ honnete=0\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)(e\\-16)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 38 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c38_text_l4
+      description: "Sortie de la cellule 38, ligne 4 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#34588 comment 8057413842, Tolerances, cellule 38))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "(?m:^(E\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=7\\ verite=1\\ min\\ TV=0\\.000000\\ borne\\ 1\\-TV\\^2/2=1\\.00000000\\ honnete=1\\.00000000\\ meilleure_loi=1\\.00000000\\ image_reciproque=0\\.98380373\\ max_3_aleatoires=0\\.50010647\\ \\|\\ max=1\\.00000000\\ <=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :\\ infini\\ \\|\\ lignes\\ completees\\ honnete=0\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :\\ 3\\.3e\\-16)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "(?m:^(E\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=7\\ verite=1\\ min\\ TV=0\\.000000\\ borne\\ 1\\-TV\\^2/2=1\\.00000000\\ honnete=1\\.00000000\\ meilleure_loi=1\\.00000000\\ image_reciproque=0\\.98380373\\ max_3_aleatoires=0\\.50010647\\ \\|\\ max=1\\.00000000\\ <=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :\\ infini\\ \\|\\ lignes\\ completees\\ honnete=0\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :\\ 3\\.3e\\-16)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 38 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c38_text_l5
+      description: "Sortie de la cellule 38, ligne 5 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#34588 comment 8057413842, Tolerances, cellule 38))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "(?m:^(A\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=2\\ verite=0\\ min\\ TV=0\\.000000\\ borne\\ 1\\-TV\\^2/2=1\\.00000000\\ honnete=0\\.86427670\\ meilleure_loi=1\\.00000000\\ image_reciproque=0\\.97311359\\ max_10_aleatoires=0\\.51947565\\ \\|\\ max=1\\.00000000\\ <=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :\\ infini\\ \\|\\ lignes\\ completees\\ honnete=2\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :\\ 2\\.2e\\-16)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "(?m:^(A\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=2\\ verite=0\\ min\\ TV=0\\.000000\\ borne\\ 1\\-TV\\^2/2=1\\.00000000\\ honnete=0\\.86427670\\ meilleure_loi=1\\.00000000\\ image_reciproque=0\\.97311359\\ max_10_aleatoires=0\\.51947565\\ \\|\\ max=1\\.00000000\\ <=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :\\ infini\\ \\|\\ lignes\\ completees\\ honnete=2\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :\\ 2\\.2e\\-16)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 38 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c38_text_l6p1
+      description: "Sortie de la cellule 38, ligne 6, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#34588 comment 8057413842, Tolerances, cellule 38))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "(?m:^(A\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=3\\ verite=0\\ min\\ TV=0\\.047619\\ borne\\ 1\\-TV\\^2/2=0\\.99886621\\ honnete=0\\.90713484\\ meilleure_loi=0\\.99)(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+image_reciproque=0\\.97464974\\ max_10_aleatoires=0\\.50401379\\ \\|\\ max=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+<=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :\\ 7(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|\\ lignes\\ completees\\ honnete=3\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "(?m:^(A\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=3\\ verite=0\\ min\\ TV=0\\.047619\\ borne\\ 1\\-TV\\^2/2=0\\.99886621\\ honnete=0\\.90713484\\ meilleure_loi=0\\.99)(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+image_reciproque=0\\.97464974\\ max_10_aleatoires=0\\.50401379\\ \\|\\ max=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+<=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :\\ 7(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|\\ lignes\\ completees\\ honnete=3\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 38 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c38_text_l6p2
+      description: "Sortie de la cellule 38, ligne 6, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#34588 comment 8057413842, Tolerances, cellule 38))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "(?m:^A\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=3\\ verite=0\\ min\\ TV=0\\.047619\\ borne\\ 1\\-TV\\^2/2=0\\.99886621\\ honnete=0\\.90713484\\ meilleure_loi=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(image_reciproque=0\\.97464974\\ max_10_aleatoires=0\\.50401379\\ \\|\\ max=0\\.99)(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+<=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :\\ 7(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|\\ lignes\\ completees\\ honnete=3\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "(?m:^A\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=3\\ verite=0\\ min\\ TV=0\\.047619\\ borne\\ 1\\-TV\\^2/2=0\\.99886621\\ honnete=0\\.90713484\\ meilleure_loi=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(image_reciproque=0\\.97464974\\ max_10_aleatoires=0\\.50401379\\ \\|\\ max=0\\.99)(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+<=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :\\ 7(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|\\ lignes\\ completees\\ honnete=3\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 38 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c38_text_l6p3
+      description: "Sortie de la cellule 38, ligne 6, partie 3 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#34588 comment 8057413842, Tolerances, cellule 38))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "(?m:^A\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=3\\ verite=0\\ min\\ TV=0\\.047619\\ borne\\ 1\\-TV\\^2/2=0\\.99886621\\ honnete=0\\.90713484\\ meilleure_loi=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+image_reciproque=0\\.97464974\\ max_10_aleatoires=0\\.50401379\\ \\|\\ max=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(<=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :\\ 7)(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|\\ lignes\\ completees\\ honnete=3\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "(?m:^A\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=3\\ verite=0\\ min\\ TV=0\\.047619\\ borne\\ 1\\-TV\\^2/2=0\\.99886621\\ honnete=0\\.90713484\\ meilleure_loi=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+image_reciproque=0\\.97464974\\ max_10_aleatoires=0\\.50401379\\ \\|\\ max=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(<=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :\\ 7)(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|\\ lignes\\ completees\\ honnete=3\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 38 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c38_text_l6p4
+      description: "Sortie de la cellule 38, ligne 6, partie 4 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#34588 comment 8057413842, Tolerances, cellule 38))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "(?m:^A\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=3\\ verite=0\\ min\\ TV=0\\.047619\\ borne\\ 1\\-TV\\^2/2=0\\.99886621\\ honnete=0\\.90713484\\ meilleure_loi=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+image_reciproque=0\\.97464974\\ max_10_aleatoires=0\\.50401379\\ \\|\\ max=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+<=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :\\ 7(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(\\|\\ lignes\\ completees\\ honnete=3\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "(?m:^A\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=3\\ verite=0\\ min\\ TV=0\\.047619\\ borne\\ 1\\-TV\\^2/2=0\\.99886621\\ honnete=0\\.90713484\\ meilleure_loi=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+image_reciproque=0\\.97464974\\ max_10_aleatoires=0\\.50401379\\ \\|\\ max=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+<=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :\\ 7(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(\\|\\ lignes\\ completees\\ honnete=3\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 38 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c38_text_l6p5
+      description: "Sortie de la cellule 38, ligne 6, partie 5 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#34588 comment 8057413842, Tolerances, cellule 38))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "(?m:^A\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=3\\ verite=0\\ min\\ TV=0\\.047619\\ borne\\ 1\\-TV\\^2/2=0\\.99886621\\ honnete=0\\.90713484\\ meilleure_loi=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+image_reciproque=0\\.97464974\\ max_10_aleatoires=0\\.50401379\\ \\|\\ max=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+<=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :\\ 7(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|\\ lignes\\ completees\\ honnete=3\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)(e\\-16)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "(?m:^A\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=3\\ verite=0\\ min\\ TV=0\\.047619\\ borne\\ 1\\-TV\\^2/2=0\\.99886621\\ honnete=0\\.90713484\\ meilleure_loi=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+image_reciproque=0\\.97464974\\ max_10_aleatoires=0\\.50401379\\ \\|\\ max=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+<=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :\\ 7(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|\\ lignes\\ completees\\ honnete=3\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)(e\\-16)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 38 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c38_text_l7p1
+      description: "Sortie de la cellule 38, ligne 7, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#34588 comment 8057413842, Tolerances, cellule 38))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "(?m:^(A\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=5\\ verite=0\\ min\\ TV=0\\.047000\\ borne\\ 1\\-TV\\^2/2=0\\.99889550\\ honnete=0\\.94313708\\ meilleure_loi=0\\.99)(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+image_reciproque=0\\.97916267\\ max_10_aleatoires=0\\.50043098\\ \\|\\ max=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+<=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|\\ lignes\\ completees\\ honnete=5\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :\\ 4\\.4e\\-16[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "(?m:^(A\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=5\\ verite=0\\ min\\ TV=0\\.047000\\ borne\\ 1\\-TV\\^2/2=0\\.99889550\\ honnete=0\\.94313708\\ meilleure_loi=0\\.99)(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+image_reciproque=0\\.97916267\\ max_10_aleatoires=0\\.50043098\\ \\|\\ max=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+<=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|\\ lignes\\ completees\\ honnete=5\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :\\ 4\\.4e\\-16[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 38 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c38_text_l7p2
+      description: "Sortie de la cellule 38, ligne 7, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#34588 comment 8057413842, Tolerances, cellule 38))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "(?m:^A\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=5\\ verite=0\\ min\\ TV=0\\.047000\\ borne\\ 1\\-TV\\^2/2=0\\.99889550\\ honnete=0\\.94313708\\ meilleure_loi=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(image_reciproque=0\\.97916267\\ max_10_aleatoires=0\\.50043098\\ \\|\\ max=0\\.99)(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+<=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|\\ lignes\\ completees\\ honnete=5\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :\\ 4\\.4e\\-16[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "(?m:^A\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=5\\ verite=0\\ min\\ TV=0\\.047000\\ borne\\ 1\\-TV\\^2/2=0\\.99889550\\ honnete=0\\.94313708\\ meilleure_loi=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(image_reciproque=0\\.97916267\\ max_10_aleatoires=0\\.50043098\\ \\|\\ max=0\\.99)(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+<=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|\\ lignes\\ completees\\ honnete=5\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :\\ 4\\.4e\\-16[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 38 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c38_text_l7p3
+      description: "Sortie de la cellule 38, ligne 7, partie 3 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#34588 comment 8057413842, Tolerances, cellule 38))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "(?m:^A\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=5\\ verite=0\\ min\\ TV=0\\.047000\\ borne\\ 1\\-TV\\^2/2=0\\.99889550\\ honnete=0\\.94313708\\ meilleure_loi=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+image_reciproque=0\\.97916267\\ max_10_aleatoires=0\\.50043098\\ \\|\\ max=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(<=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|\\ lignes\\ completees\\ honnete=5\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :\\ 4\\.4e\\-16[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "(?m:^A\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=5\\ verite=0\\ min\\ TV=0\\.047000\\ borne\\ 1\\-TV\\^2/2=0\\.99889550\\ honnete=0\\.94313708\\ meilleure_loi=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+image_reciproque=0\\.97916267\\ max_10_aleatoires=0\\.50043098\\ \\|\\ max=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(<=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|\\ lignes\\ completees\\ honnete=5\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :\\ 4\\.4e\\-16[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 38 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c38_text_l7p4
+      description: "Sortie de la cellule 38, ligne 7, partie 4 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#34588 comment 8057413842, Tolerances, cellule 38))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "(?m:^A\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=5\\ verite=0\\ min\\ TV=0\\.047000\\ borne\\ 1\\-TV\\^2/2=0\\.99889550\\ honnete=0\\.94313708\\ meilleure_loi=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+image_reciproque=0\\.97916267\\ max_10_aleatoires=0\\.50043098\\ \\|\\ max=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+<=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(\\|\\ lignes\\ completees\\ honnete=5\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :\\ 4\\.4e\\-16)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "(?m:^A\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=5\\ verite=0\\ min\\ TV=0\\.047000\\ borne\\ 1\\-TV\\^2/2=0\\.99889550\\ honnete=0\\.94313708\\ meilleure_loi=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+image_reciproque=0\\.97916267\\ max_10_aleatoires=0\\.50043098\\ \\|\\ max=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+<=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(\\|\\ lignes\\ completees\\ honnete=5\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :\\ 4\\.4e\\-16)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 38 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c38_text_l8p1
+      description: "Sortie de la cellule 38, ligne 8, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#34588 comment 8057413842, Tolerances, cellule 38))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "(?m:^(A\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=7\\ verite=0\\ min\\ TV=0\\.043064\\ borne\\ 1\\-TV\\^2/2=0\\.99907273\\ honnete=0\\.95903348\\ meilleure_loi=0\\.99)(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+image_reciproque=0\\.98200472\\ max_3_aleatoires=0\\.50010604\\ \\|\\ max=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+<=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|\\ lignes\\ completees\\ honnete=7\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "(?m:^(A\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=7\\ verite=0\\ min\\ TV=0\\.043064\\ borne\\ 1\\-TV\\^2/2=0\\.99907273\\ honnete=0\\.95903348\\ meilleure_loi=0\\.99)(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+image_reciproque=0\\.98200472\\ max_3_aleatoires=0\\.50010604\\ \\|\\ max=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+<=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|\\ lignes\\ completees\\ honnete=7\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 38 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c38_text_l8p2
+      description: "Sortie de la cellule 38, ligne 8, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#34588 comment 8057413842, Tolerances, cellule 38))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "(?m:^A\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=7\\ verite=0\\ min\\ TV=0\\.043064\\ borne\\ 1\\-TV\\^2/2=0\\.99907273\\ honnete=0\\.95903348\\ meilleure_loi=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(image_reciproque=0\\.98200472\\ max_3_aleatoires=0\\.50010604\\ \\|\\ max=0\\.99)(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+<=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|\\ lignes\\ completees\\ honnete=7\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "(?m:^A\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=7\\ verite=0\\ min\\ TV=0\\.043064\\ borne\\ 1\\-TV\\^2/2=0\\.99907273\\ honnete=0\\.95903348\\ meilleure_loi=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(image_reciproque=0\\.98200472\\ max_3_aleatoires=0\\.50010604\\ \\|\\ max=0\\.99)(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+<=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|\\ lignes\\ completees\\ honnete=7\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 38 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c38_text_l8p3
+      description: "Sortie de la cellule 38, ligne 8, partie 3 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#34588 comment 8057413842, Tolerances, cellule 38))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "(?m:^A\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=7\\ verite=0\\ min\\ TV=0\\.043064\\ borne\\ 1\\-TV\\^2/2=0\\.99907273\\ honnete=0\\.95903348\\ meilleure_loi=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+image_reciproque=0\\.98200472\\ max_3_aleatoires=0\\.50010604\\ \\|\\ max=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(<=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|\\ lignes\\ completees\\ honnete=7\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "(?m:^A\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=7\\ verite=0\\ min\\ TV=0\\.043064\\ borne\\ 1\\-TV\\^2/2=0\\.99907273\\ honnete=0\\.95903348\\ meilleure_loi=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+image_reciproque=0\\.98200472\\ max_3_aleatoires=0\\.50010604\\ \\|\\ max=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(<=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|\\ lignes\\ completees\\ honnete=7\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 38 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c38_text_l8p4
+      description: "Sortie de la cellule 38, ligne 8, partie 4 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#34588 comment 8057413842, Tolerances, cellule 38))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "(?m:^A\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=7\\ verite=0\\ min\\ TV=0\\.043064\\ borne\\ 1\\-TV\\^2/2=0\\.99907273\\ honnete=0\\.95903348\\ meilleure_loi=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+image_reciproque=0\\.98200472\\ max_3_aleatoires=0\\.50010604\\ \\|\\ max=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+<=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(\\|\\ lignes\\ completees\\ honnete=7\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "(?m:^A\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=7\\ verite=0\\ min\\ TV=0\\.043064\\ borne\\ 1\\-TV\\^2/2=0\\.99907273\\ honnete=0\\.95903348\\ meilleure_loi=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+image_reciproque=0\\.98200472\\ max_3_aleatoires=0\\.50010604\\ \\|\\ max=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+<=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(\\|\\ lignes\\ completees\\ honnete=7\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 38 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c38_text_l8p5
+      description: "Sortie de la cellule 38, ligne 8, partie 5 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#34588 comment 8057413842, Tolerances, cellule 38))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "(?m:^A\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=7\\ verite=0\\ min\\ TV=0\\.043064\\ borne\\ 1\\-TV\\^2/2=0\\.99907273\\ honnete=0\\.95903348\\ meilleure_loi=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+image_reciproque=0\\.98200472\\ max_3_aleatoires=0\\.50010604\\ \\|\\ max=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+<=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|\\ lignes\\ completees\\ honnete=7\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)(e\\-16)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "(?m:^A\\ x1\\ \\(x1\\)\\ \\ \\ \\ q=7\\ verite=0\\ min\\ TV=0\\.043064\\ borne\\ 1\\-TV\\^2/2=0\\.99907273\\ honnete=0\\.95903348\\ meilleure_loi=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+image_reciproque=0\\.98200472\\ max_3_aleatoires=0\\.50010604\\ \\|\\ max=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+<=\\ borne:\\ True\\ \\|\\ F\\ <=\\ 1\\-TV\\^2\\ partout:\\ True\\ \\|\\ copies\\ pour\\ 3/4\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|\\ lignes\\ completees\\ honnete=7\\ meilleure_loi=0\\ ;\\ V\\ V\\^T\\ \\-\\ I\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)(e\\-16)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 38 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c38_text_structure
+      description: "Sortie de la cellule 38 : ordre des lignes et des jetons identique au jumeau Python (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#34588 comment 8057413842, Tolerances, cellule 38) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "\\A\\s*\\s*(E)[ \\t\\f\\v]+x1[ \\t\\f\\v]+\\(x1\\)[ \\t\\f\\v]+q=2[ \\t\\f\\v]+verite=1[ \\t\\f\\v]+min[ \\t\\f\\v]+TV=0\\.000000[ \\t\\f\\v]+borne[ \\t\\f\\v]+1\\-TV\\^2/2=1\\.00000000[ \\t\\f\\v]+honnete=1\\.00000000[ \\t\\f\\v]+meilleure_loi=1\\.00000000[ \\t\\f\\v]+image_reciproque=0\\.99041181[ \\t\\f\\v]+max_10_aleatoires=0\\.52205671[ \\t\\f\\v]+\\|[ \\t\\f\\v]+max=1\\.00000000[ \\t\\f\\v]+<=[ \\t\\f\\v]+borne:[ \\t\\f\\v]+True[ \\t\\f\\v]+\\|[ \\t\\f\\v]+F[ \\t\\f\\v]+<=[ \\t\\f\\v]+1\\-TV\\^2[ \\t\\f\\v]+partout:[ \\t\\f\\v]+True[ \\t\\f\\v]+\\|[ \\t\\f\\v]+copies[ \\t\\f\\v]+pour[ \\t\\f\\v]+3/4[ \\t\\f\\v]+:[ \\t\\f\\v]+infini[ \\t\\f\\v]+\\|[ \\t\\f\\v]+lignes[ \\t\\f\\v]+completees[ \\t\\f\\v]+honnete=0[ \\t\\f\\v]+meilleure_loi=0[ \\t\\f\\v]+;[ \\t\\f\\v]+V[ \\t\\f\\v]+V\\^T[ \\t\\f\\v]+\\-[ \\t\\f\\v]+I[ \\t\\f\\v]+:[ \\t\\f\\v]+2\\.2e\\-16[ \\t]*\\r?\\n[ \\t]*E[ \\t\\f\\v]+x1[ \\t\\f\\v]+\\(x1\\)[ \\t\\f\\v]+q=3[ \\t\\f\\v]+verite=1[ \\t\\f\\v]+min[ \\t\\f\\v]+TV=0\\.000000[ \\t\\f\\v]+borne[ \\t\\f\\v]+1\\-TV\\^2/2=1\\.00000000[ \\t\\f\\v]+honnete=1\\.00000000[ \\t\\f\\v]+meilleure_loi=1\\.00000000[ \\t\\f\\v]+image_reciproque=0\\.98552003[ \\t\\f\\v]+max_10_aleatoires=0\\.50374907[ \\t\\f\\v]+\\|[ \\t\\f\\v]+max=1\\.00000000[ \\t\\f\\v]+<=[ \\t\\f\\v]+borne:[ \\t\\f\\v]+True[ \\t\\f\\v]+\\|[ \\t\\f\\v]+F[ \\t\\f\\v]+<=[ \\t\\f\\v]+1\\-TV\\^2[ \\t\\f\\v]+partout:[ \\t\\f\\v]+True[ \\t\\f\\v]+\\|[ \\t\\f\\v]+copies[ \\t\\f\\v]+pour[ \\t\\f\\v]+3/4[ \\t\\f\\v]+:[ \\t\\f\\v]+infini[ \\t\\f\\v]+\\|[ \\t\\f\\v]+lignes[ \\t\\f\\v]+completees[ \\t\\f\\v]+honnete=0[ \\t\\f\\v]+meilleure_loi=0[ \\t\\f\\v]+;[ \\t\\f\\v]+V[ \\t\\f\\v]+V\\^T[ \\t\\f\\v]+\\-[ \\t\\f\\v]+I[ \\t\\f\\v]+:[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?\\n[ \\t]*E[ \\t\\f\\v]+x1[ \\t\\f\\v]+\\(x1\\)[ \\t\\f\\v]+q=5[ \\t\\f\\v]+verite=1[ \\t\\f\\v]+min[ \\t\\f\\v]+TV=0\\.000000[ \\t\\f\\v]+borne[ \\t\\f\\v]+1\\-TV\\^2/2=1\\.00000000[ \\t\\f\\v]+honnete=1\\.00000000[ \\t\\f\\v]+meilleure_loi=1\\.00000000[ \\t\\f\\v]+image_reciproque=0\\.98290854[ \\t\\f\\v]+max_10_aleatoires=0\\.50044014[ \\t\\f\\v]+\\|[ \\t\\f\\v]+max=1\\.00000000[ \\t\\f\\v]+<=[ \\t\\f\\v]+borne:[ \\t\\f\\v]+True[ \\t\\f\\v]+\\|[ \\t\\f\\v]+F[ \\t\\f\\v]+<=[ \\t\\f\\v]+1\\-TV\\^2[ \\t\\f\\v]+partout:[ \\t\\f\\v]+True[ \\t\\f\\v]+\\|[ \\t\\f\\v]+copies[ \\t\\f\\v]+pour[ \\t\\f\\v]+3/4[ \\t\\f\\v]+:[ \\t\\f\\v]+infini[ \\t\\f\\v]+\\|[ \\t\\f\\v]+lignes[ \\t\\f\\v]+completees[ \\t\\f\\v]+honnete=0[ \\t\\f\\v]+meilleure_loi=0[ \\t\\f\\v]+;[ \\t\\f\\v]+V[ \\t\\f\\v]+V\\^T[ \\t\\f\\v]+\\-[ \\t\\f\\v]+I[ \\t\\f\\v]+:[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?\\n[ \\t]*E[ \\t\\f\\v]+x1[ \\t\\f\\v]+\\(x1\\)[ \\t\\f\\v]+q=7[ \\t\\f\\v]+verite=1[ \\t\\f\\v]+min[ \\t\\f\\v]+TV=0\\.000000[ \\t\\f\\v]+borne[ \\t\\f\\v]+1\\-TV\\^2/2=1\\.00000000[ \\t\\f\\v]+honnete=1\\.00000000[ \\t\\f\\v]+meilleure_loi=1\\.00000000[ \\t\\f\\v]+image_reciproque=0\\.98380373[ \\t\\f\\v]+max_3_aleatoires=0\\.50010647[ \\t\\f\\v]+\\|[ \\t\\f\\v]+max=1\\.00000000[ \\t\\f\\v]+<=[ \\t\\f\\v]+borne:[ \\t\\f\\v]+True[ \\t\\f\\v]+\\|[ \\t\\f\\v]+F[ \\t\\f\\v]+<=[ \\t\\f\\v]+1\\-TV\\^2[ \\t\\f\\v]+partout:[ \\t\\f\\v]+True[ \\t\\f\\v]+\\|[ \\t\\f\\v]+copies[ \\t\\f\\v]+pour[ \\t\\f\\v]+3/4[ \\t\\f\\v]+:[ \\t\\f\\v]+infini[ \\t\\f\\v]+\\|[ \\t\\f\\v]+lignes[ \\t\\f\\v]+completees[ \\t\\f\\v]+honnete=0[ \\t\\f\\v]+meilleure_loi=0[ \\t\\f\\v]+;[ \\t\\f\\v]+V[ \\t\\f\\v]+V\\^T[ \\t\\f\\v]+\\-[ \\t\\f\\v]+I[ \\t\\f\\v]+:[ \\t\\f\\v]+3\\.3e\\-16[ \\t]*\\r?\\n[ \\t]*A[ \\t\\f\\v]+x1[ \\t\\f\\v]+\\(x1\\)[ \\t\\f\\v]+q=2[ \\t\\f\\v]+verite=0[ \\t\\f\\v]+min[ \\t\\f\\v]+TV=0\\.000000[ \\t\\f\\v]+borne[ \\t\\f\\v]+1\\-TV\\^2/2=1\\.00000000[ \\t\\f\\v]+honnete=0\\.86427670[ \\t\\f\\v]+meilleure_loi=1\\.00000000[ \\t\\f\\v]+image_reciproque=0\\.97311359[ \\t\\f\\v]+max_10_aleatoires=0\\.51947565[ \\t\\f\\v]+\\|[ \\t\\f\\v]+max=1\\.00000000[ \\t\\f\\v]+<=[ \\t\\f\\v]+borne:[ \\t\\f\\v]+True[ \\t\\f\\v]+\\|[ \\t\\f\\v]+F[ \\t\\f\\v]+<=[ \\t\\f\\v]+1\\-TV\\^2[ \\t\\f\\v]+partout:[ \\t\\f\\v]+True[ \\t\\f\\v]+\\|[ \\t\\f\\v]+copies[ \\t\\f\\v]+pour[ \\t\\f\\v]+3/4[ \\t\\f\\v]+:[ \\t\\f\\v]+infini[ \\t\\f\\v]+\\|[ \\t\\f\\v]+lignes[ \\t\\f\\v]+completees[ \\t\\f\\v]+honnete=2[ \\t\\f\\v]+meilleure_loi=0[ \\t\\f\\v]+;[ \\t\\f\\v]+V[ \\t\\f\\v]+V\\^T[ \\t\\f\\v]+\\-[ \\t\\f\\v]+I[ \\t\\f\\v]+:[ \\t\\f\\v]+2\\.2e\\-16[ \\t]*\\r?\\n[ \\t]*A[ \\t\\f\\v]+x1[ \\t\\f\\v]+\\(x1\\)[ \\t\\f\\v]+q=3[ \\t\\f\\v]+verite=0[ \\t\\f\\v]+min[ \\t\\f\\v]+TV=0\\.047619[ \\t\\f\\v]+borne[ \\t\\f\\v]+1\\-TV\\^2/2=0\\.99886621[ \\t\\f\\v]+honnete=0\\.90713484[ \\t\\f\\v]+meilleure_loi=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+image_reciproque=0\\.97464974[ \\t\\f\\v]+max_10_aleatoires=0\\.50401379[ \\t\\f\\v]+\\|[ \\t\\f\\v]+max=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+<=[ \\t\\f\\v]+borne:[ \\t\\f\\v]+True[ \\t\\f\\v]+\\|[ \\t\\f\\v]+F[ \\t\\f\\v]+<=[ \\t\\f\\v]+1\\-TV\\^2[ \\t\\f\\v]+partout:[ \\t\\f\\v]+True[ \\t\\f\\v]+\\|[ \\t\\f\\v]+copies[ \\t\\f\\v]+pour[ \\t\\f\\v]+3/4[ \\t\\f\\v]+:[ \\t\\f\\v]+7(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+lignes[ \\t\\f\\v]+completees[ \\t\\f\\v]+honnete=3[ \\t\\f\\v]+meilleure_loi=0[ \\t\\f\\v]+;[ \\t\\f\\v]+V[ \\t\\f\\v]+V\\^T[ \\t\\f\\v]+\\-[ \\t\\f\\v]+I[ \\t\\f\\v]+:[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?\\n[ \\t]*A[ \\t\\f\\v]+x1[ \\t\\f\\v]+\\(x1\\)[ \\t\\f\\v]+q=5[ \\t\\f\\v]+verite=0[ \\t\\f\\v]+min[ \\t\\f\\v]+TV=0\\.047000[ \\t\\f\\v]+borne[ \\t\\f\\v]+1\\-TV\\^2/2=0\\.99889550[ \\t\\f\\v]+honnete=0\\.94313708[ \\t\\f\\v]+meilleure_loi=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+image_reciproque=0\\.97916267[ \\t\\f\\v]+max_10_aleatoires=0\\.50043098[ \\t\\f\\v]+\\|[ \\t\\f\\v]+max=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+<=[ \\t\\f\\v]+borne:[ \\t\\f\\v]+True[ \\t\\f\\v]+\\|[ \\t\\f\\v]+F[ \\t\\f\\v]+<=[ \\t\\f\\v]+1\\-TV\\^2[ \\t\\f\\v]+partout:[ \\t\\f\\v]+True[ \\t\\f\\v]+\\|[ \\t\\f\\v]+copies[ \\t\\f\\v]+pour[ \\t\\f\\v]+3/4[ \\t\\f\\v]+:[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+lignes[ \\t\\f\\v]+completees[ \\t\\f\\v]+honnete=5[ \\t\\f\\v]+meilleure_loi=0[ \\t\\f\\v]+;[ \\t\\f\\v]+V[ \\t\\f\\v]+V\\^T[ \\t\\f\\v]+\\-[ \\t\\f\\v]+I[ \\t\\f\\v]+:[ \\t\\f\\v]+4\\.4e\\-16[ \\t]*\\r?\\n[ \\t]*A[ \\t\\f\\v]+x1[ \\t\\f\\v]+\\(x1\\)[ \\t\\f\\v]+q=7[ \\t\\f\\v]+verite=0[ \\t\\f\\v]+min[ \\t\\f\\v]+TV=0\\.043064[ \\t\\f\\v]+borne[ \\t\\f\\v]+1\\-TV\\^2/2=0\\.99907273[ \\t\\f\\v]+honnete=0\\.95903348[ \\t\\f\\v]+meilleure_loi=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+image_reciproque=0\\.98200472[ \\t\\f\\v]+max_3_aleatoires=0\\.50010604[ \\t\\f\\v]+\\|[ \\t\\f\\v]+max=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+<=[ \\t\\f\\v]+borne:[ \\t\\f\\v]+True[ \\t\\f\\v]+\\|[ \\t\\f\\v]+F[ \\t\\f\\v]+<=[ \\t\\f\\v]+1\\-TV\\^2[ \\t\\f\\v]+partout:[ \\t\\f\\v]+True[ \\t\\f\\v]+\\|[ \\t\\f\\v]+copies[ \\t\\f\\v]+pour[ \\t\\f\\v]+3/4[ \\t\\f\\v]+:[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+lignes[ \\t\\f\\v]+completees[ \\t\\f\\v]+honnete=7[ \\t\\f\\v]+meilleure_loi=0[ \\t\\f\\v]+;[ \\t\\f\\v]+V[ \\t\\f\\v]+V\\^T[ \\t\\f\\v]+\\-[ \\t\\f\\v]+I[ \\t\\f\\v]+:[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "\\A\\s*\\s*(E)[ \\t\\f\\v]+x1[ \\t\\f\\v]+\\(x1\\)[ \\t\\f\\v]+q=2[ \\t\\f\\v]+verite=1[ \\t\\f\\v]+min[ \\t\\f\\v]+TV=0\\.000000[ \\t\\f\\v]+borne[ \\t\\f\\v]+1\\-TV\\^2/2=1\\.00000000[ \\t\\f\\v]+honnete=1\\.00000000[ \\t\\f\\v]+meilleure_loi=1\\.00000000[ \\t\\f\\v]+image_reciproque=0\\.99041181[ \\t\\f\\v]+max_10_aleatoires=0\\.52205671[ \\t\\f\\v]+\\|[ \\t\\f\\v]+max=1\\.00000000[ \\t\\f\\v]+<=[ \\t\\f\\v]+borne:[ \\t\\f\\v]+True[ \\t\\f\\v]+\\|[ \\t\\f\\v]+F[ \\t\\f\\v]+<=[ \\t\\f\\v]+1\\-TV\\^2[ \\t\\f\\v]+partout:[ \\t\\f\\v]+True[ \\t\\f\\v]+\\|[ \\t\\f\\v]+copies[ \\t\\f\\v]+pour[ \\t\\f\\v]+3/4[ \\t\\f\\v]+:[ \\t\\f\\v]+infini[ \\t\\f\\v]+\\|[ \\t\\f\\v]+lignes[ \\t\\f\\v]+completees[ \\t\\f\\v]+honnete=0[ \\t\\f\\v]+meilleure_loi=0[ \\t\\f\\v]+;[ \\t\\f\\v]+V[ \\t\\f\\v]+V\\^T[ \\t\\f\\v]+\\-[ \\t\\f\\v]+I[ \\t\\f\\v]+:[ \\t\\f\\v]+2\\.2e\\-16[ \\t]*\\r?\\n[ \\t]*E[ \\t\\f\\v]+x1[ \\t\\f\\v]+\\(x1\\)[ \\t\\f\\v]+q=3[ \\t\\f\\v]+verite=1[ \\t\\f\\v]+min[ \\t\\f\\v]+TV=0\\.000000[ \\t\\f\\v]+borne[ \\t\\f\\v]+1\\-TV\\^2/2=1\\.00000000[ \\t\\f\\v]+honnete=1\\.00000000[ \\t\\f\\v]+meilleure_loi=1\\.00000000[ \\t\\f\\v]+image_reciproque=0\\.98552003[ \\t\\f\\v]+max_10_aleatoires=0\\.50374907[ \\t\\f\\v]+\\|[ \\t\\f\\v]+max=1\\.00000000[ \\t\\f\\v]+<=[ \\t\\f\\v]+borne:[ \\t\\f\\v]+True[ \\t\\f\\v]+\\|[ \\t\\f\\v]+F[ \\t\\f\\v]+<=[ \\t\\f\\v]+1\\-TV\\^2[ \\t\\f\\v]+partout:[ \\t\\f\\v]+True[ \\t\\f\\v]+\\|[ \\t\\f\\v]+copies[ \\t\\f\\v]+pour[ \\t\\f\\v]+3/4[ \\t\\f\\v]+:[ \\t\\f\\v]+infini[ \\t\\f\\v]+\\|[ \\t\\f\\v]+lignes[ \\t\\f\\v]+completees[ \\t\\f\\v]+honnete=0[ \\t\\f\\v]+meilleure_loi=0[ \\t\\f\\v]+;[ \\t\\f\\v]+V[ \\t\\f\\v]+V\\^T[ \\t\\f\\v]+\\-[ \\t\\f\\v]+I[ \\t\\f\\v]+:[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?\\n[ \\t]*E[ \\t\\f\\v]+x1[ \\t\\f\\v]+\\(x1\\)[ \\t\\f\\v]+q=5[ \\t\\f\\v]+verite=1[ \\t\\f\\v]+min[ \\t\\f\\v]+TV=0\\.000000[ \\t\\f\\v]+borne[ \\t\\f\\v]+1\\-TV\\^2/2=1\\.00000000[ \\t\\f\\v]+honnete=1\\.00000000[ \\t\\f\\v]+meilleure_loi=1\\.00000000[ \\t\\f\\v]+image_reciproque=0\\.98290854[ \\t\\f\\v]+max_10_aleatoires=0\\.50044014[ \\t\\f\\v]+\\|[ \\t\\f\\v]+max=1\\.00000000[ \\t\\f\\v]+<=[ \\t\\f\\v]+borne:[ \\t\\f\\v]+True[ \\t\\f\\v]+\\|[ \\t\\f\\v]+F[ \\t\\f\\v]+<=[ \\t\\f\\v]+1\\-TV\\^2[ \\t\\f\\v]+partout:[ \\t\\f\\v]+True[ \\t\\f\\v]+\\|[ \\t\\f\\v]+copies[ \\t\\f\\v]+pour[ \\t\\f\\v]+3/4[ \\t\\f\\v]+:[ \\t\\f\\v]+infini[ \\t\\f\\v]+\\|[ \\t\\f\\v]+lignes[ \\t\\f\\v]+completees[ \\t\\f\\v]+honnete=0[ \\t\\f\\v]+meilleure_loi=0[ \\t\\f\\v]+;[ \\t\\f\\v]+V[ \\t\\f\\v]+V\\^T[ \\t\\f\\v]+\\-[ \\t\\f\\v]+I[ \\t\\f\\v]+:[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?\\n[ \\t]*E[ \\t\\f\\v]+x1[ \\t\\f\\v]+\\(x1\\)[ \\t\\f\\v]+q=7[ \\t\\f\\v]+verite=1[ \\t\\f\\v]+min[ \\t\\f\\v]+TV=0\\.000000[ \\t\\f\\v]+borne[ \\t\\f\\v]+1\\-TV\\^2/2=1\\.00000000[ \\t\\f\\v]+honnete=1\\.00000000[ \\t\\f\\v]+meilleure_loi=1\\.00000000[ \\t\\f\\v]+image_reciproque=0\\.98380373[ \\t\\f\\v]+max_3_aleatoires=0\\.50010647[ \\t\\f\\v]+\\|[ \\t\\f\\v]+max=1\\.00000000[ \\t\\f\\v]+<=[ \\t\\f\\v]+borne:[ \\t\\f\\v]+True[ \\t\\f\\v]+\\|[ \\t\\f\\v]+F[ \\t\\f\\v]+<=[ \\t\\f\\v]+1\\-TV\\^2[ \\t\\f\\v]+partout:[ \\t\\f\\v]+True[ \\t\\f\\v]+\\|[ \\t\\f\\v]+copies[ \\t\\f\\v]+pour[ \\t\\f\\v]+3/4[ \\t\\f\\v]+:[ \\t\\f\\v]+infini[ \\t\\f\\v]+\\|[ \\t\\f\\v]+lignes[ \\t\\f\\v]+completees[ \\t\\f\\v]+honnete=0[ \\t\\f\\v]+meilleure_loi=0[ \\t\\f\\v]+;[ \\t\\f\\v]+V[ \\t\\f\\v]+V\\^T[ \\t\\f\\v]+\\-[ \\t\\f\\v]+I[ \\t\\f\\v]+:[ \\t\\f\\v]+3\\.3e\\-16[ \\t]*\\r?\\n[ \\t]*A[ \\t\\f\\v]+x1[ \\t\\f\\v]+\\(x1\\)[ \\t\\f\\v]+q=2[ \\t\\f\\v]+verite=0[ \\t\\f\\v]+min[ \\t\\f\\v]+TV=0\\.000000[ \\t\\f\\v]+borne[ \\t\\f\\v]+1\\-TV\\^2/2=1\\.00000000[ \\t\\f\\v]+honnete=0\\.86427670[ \\t\\f\\v]+meilleure_loi=1\\.00000000[ \\t\\f\\v]+image_reciproque=0\\.97311359[ \\t\\f\\v]+max_10_aleatoires=0\\.51947565[ \\t\\f\\v]+\\|[ \\t\\f\\v]+max=1\\.00000000[ \\t\\f\\v]+<=[ \\t\\f\\v]+borne:[ \\t\\f\\v]+True[ \\t\\f\\v]+\\|[ \\t\\f\\v]+F[ \\t\\f\\v]+<=[ \\t\\f\\v]+1\\-TV\\^2[ \\t\\f\\v]+partout:[ \\t\\f\\v]+True[ \\t\\f\\v]+\\|[ \\t\\f\\v]+copies[ \\t\\f\\v]+pour[ \\t\\f\\v]+3/4[ \\t\\f\\v]+:[ \\t\\f\\v]+infini[ \\t\\f\\v]+\\|[ \\t\\f\\v]+lignes[ \\t\\f\\v]+completees[ \\t\\f\\v]+honnete=2[ \\t\\f\\v]+meilleure_loi=0[ \\t\\f\\v]+;[ \\t\\f\\v]+V[ \\t\\f\\v]+V\\^T[ \\t\\f\\v]+\\-[ \\t\\f\\v]+I[ \\t\\f\\v]+:[ \\t\\f\\v]+2\\.2e\\-16[ \\t]*\\r?\\n[ \\t]*A[ \\t\\f\\v]+x1[ \\t\\f\\v]+\\(x1\\)[ \\t\\f\\v]+q=3[ \\t\\f\\v]+verite=0[ \\t\\f\\v]+min[ \\t\\f\\v]+TV=0\\.047619[ \\t\\f\\v]+borne[ \\t\\f\\v]+1\\-TV\\^2/2=0\\.99886621[ \\t\\f\\v]+honnete=0\\.90713484[ \\t\\f\\v]+meilleure_loi=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+image_reciproque=0\\.97464974[ \\t\\f\\v]+max_10_aleatoires=0\\.50401379[ \\t\\f\\v]+\\|[ \\t\\f\\v]+max=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+<=[ \\t\\f\\v]+borne:[ \\t\\f\\v]+True[ \\t\\f\\v]+\\|[ \\t\\f\\v]+F[ \\t\\f\\v]+<=[ \\t\\f\\v]+1\\-TV\\^2[ \\t\\f\\v]+partout:[ \\t\\f\\v]+True[ \\t\\f\\v]+\\|[ \\t\\f\\v]+copies[ \\t\\f\\v]+pour[ \\t\\f\\v]+3/4[ \\t\\f\\v]+:[ \\t\\f\\v]+7(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+lignes[ \\t\\f\\v]+completees[ \\t\\f\\v]+honnete=3[ \\t\\f\\v]+meilleure_loi=0[ \\t\\f\\v]+;[ \\t\\f\\v]+V[ \\t\\f\\v]+V\\^T[ \\t\\f\\v]+\\-[ \\t\\f\\v]+I[ \\t\\f\\v]+:[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?\\n[ \\t]*A[ \\t\\f\\v]+x1[ \\t\\f\\v]+\\(x1\\)[ \\t\\f\\v]+q=5[ \\t\\f\\v]+verite=0[ \\t\\f\\v]+min[ \\t\\f\\v]+TV=0\\.047000[ \\t\\f\\v]+borne[ \\t\\f\\v]+1\\-TV\\^2/2=0\\.99889550[ \\t\\f\\v]+honnete=0\\.94313708[ \\t\\f\\v]+meilleure_loi=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+image_reciproque=0\\.97916267[ \\t\\f\\v]+max_10_aleatoires=0\\.50043098[ \\t\\f\\v]+\\|[ \\t\\f\\v]+max=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+<=[ \\t\\f\\v]+borne:[ \\t\\f\\v]+True[ \\t\\f\\v]+\\|[ \\t\\f\\v]+F[ \\t\\f\\v]+<=[ \\t\\f\\v]+1\\-TV\\^2[ \\t\\f\\v]+partout:[ \\t\\f\\v]+True[ \\t\\f\\v]+\\|[ \\t\\f\\v]+copies[ \\t\\f\\v]+pour[ \\t\\f\\v]+3/4[ \\t\\f\\v]+:[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+lignes[ \\t\\f\\v]+completees[ \\t\\f\\v]+honnete=5[ \\t\\f\\v]+meilleure_loi=0[ \\t\\f\\v]+;[ \\t\\f\\v]+V[ \\t\\f\\v]+V\\^T[ \\t\\f\\v]+\\-[ \\t\\f\\v]+I[ \\t\\f\\v]+:[ \\t\\f\\v]+4\\.4e\\-16[ \\t]*\\r?\\n[ \\t]*A[ \\t\\f\\v]+x1[ \\t\\f\\v]+\\(x1\\)[ \\t\\f\\v]+q=7[ \\t\\f\\v]+verite=0[ \\t\\f\\v]+min[ \\t\\f\\v]+TV=0\\.043064[ \\t\\f\\v]+borne[ \\t\\f\\v]+1\\-TV\\^2/2=0\\.99907273[ \\t\\f\\v]+honnete=0\\.95903348[ \\t\\f\\v]+meilleure_loi=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+image_reciproque=0\\.98200472[ \\t\\f\\v]+max_3_aleatoires=0\\.50010604[ \\t\\f\\v]+\\|[ \\t\\f\\v]+max=0\\.99(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+<=[ \\t\\f\\v]+borne:[ \\t\\f\\v]+True[ \\t\\f\\v]+\\|[ \\t\\f\\v]+F[ \\t\\f\\v]+<=[ \\t\\f\\v]+1\\-TV\\^2[ \\t\\f\\v]+partout:[ \\t\\f\\v]+True[ \\t\\f\\v]+\\|[ \\t\\f\\v]+copies[ \\t\\f\\v]+pour[ \\t\\f\\v]+3/4[ \\t\\f\\v]+:[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+lignes[ \\t\\f\\v]+completees[ \\t\\f\\v]+honnete=7[ \\t\\f\\v]+meilleure_loi=0[ \\t\\f\\v]+;[ \\t\\f\\v]+V[ \\t\\f\\v]+V\\^T[ \\t\\f\\v]+\\-[ \\t\\f\\v]+I[ \\t\\f\\v]+:[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16\\s*\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 38 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c41_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 41"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 41
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(q\\ \\|\\ \\ \\ TV_min\\ \\|\\ \\ \\ 1\\-TV\\^2/2\\ \\|\\ meilleur\\ temoin\\ \\|\\ ecart\\ temoin/borne\\ \\|\\ copies\\ temoin\\ \\|\\ copies\\ borne\\ \\|\\ TV\\ Lemme\\ 3\\.8\\ \\|\\ copies\\ Lemme\\ 3\\.8\\ \\|\\ argument)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 41
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(q\\ \\|\\ \\ \\ TV_min\\ \\|\\ \\ \\ 1\\-TV\\^2/2\\ \\|\\ meilleur\\ temoin\\ \\|\\ ecart\\ temoin/borne\\ \\|\\ copies\\ temoin\\ \\|\\ copies\\ borne\\ \\|\\ TV\\ Lemme\\ 3\\.8\\ \\|\\ copies\\ Lemme\\ 3\\.8\\ \\|\\ argument)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 41 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c41_text_l2p1
+      description: "Tableau 3g (cellule 41, ligne 2), tête de ligne indépendante du sommet du solveur (q = 3, TV_min, 1-TV^2/2) ; colonnes du témoin masquées (meilleur témoin, écart, copies du témoin : elles dépendent du sommet où s'arrête le solveur du programme linéaire) ; queue de ligne écrite en dur dans le motif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 41
+          pattern: "(?m:^[ \\t]*(3[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.047619[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99886621[ \\t\\f\\v]+\\|)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+612[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.041667[ \\t\\f\\v]+\\|[ \\t\\f\\v]+799[ \\t\\f\\v]+\\|[ \\t\\f\\v]+hors[ \\t\\f\\v]+regime[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 41
+          pattern: "(?m:^[ \\t]*(3[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.047619[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99886621[ \\t\\f\\v]+\\|)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+612[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.041667[ \\t\\f\\v]+\\|[ \\t\\f\\v]+799[ \\t\\f\\v]+\\|[ \\t\\f\\v]+hors[ \\t\\f\\v]+regime[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 45
+          pattern: "(?m:^[ \\t]*(3[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.047619[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99886621[ \\t\\f\\v]+\\|)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+612[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.041667[ \\t\\f\\v]+\\|[ \\t\\f\\v]+799[ \\t\\f\\v]+\\|[ \\t\\f\\v]+hors[ \\t\\f\\v]+regime[ \\t]*\\r?$)"
+          transform: text
+    - id: c41_text_l2p2
+      description: "Tableau 3g (cellule 41, ligne 2), queue de ligne indépendante du sommet du solveur (copies de la borne 612, TV et copies du Lemme 3.8 0.041667 / 799, argument) ; tête écrite en dur dans le motif, colonnes du témoin masquées"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 41
+          pattern: "(?m:^[ \\t]*[ \\t\\f\\v]+3[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.047619[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99886621[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(612[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.041667[ \\t\\f\\v]+\\|[ \\t\\f\\v]+799[ \\t\\f\\v]+\\|[ \\t\\f\\v]+hors[ \\t\\f\\v]+regime)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 41
+          pattern: "(?m:^[ \\t]*[ \\t\\f\\v]+3[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.047619[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99886621[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(612[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.041667[ \\t\\f\\v]+\\|[ \\t\\f\\v]+799[ \\t\\f\\v]+\\|[ \\t\\f\\v]+hors[ \\t\\f\\v]+regime)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 45
+          pattern: "(?m:^[ \\t]*[ \\t\\f\\v]+3[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.047619[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99886621[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(612[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.041667[ \\t\\f\\v]+\\|[ \\t\\f\\v]+799[ \\t\\f\\v]+\\|[ \\t\\f\\v]+hors[ \\t\\f\\v]+regime)[ \\t]*\\r?$)"
+          transform: text
+    - id: c41_text_l3p1
+      description: "Tableau 3g (cellule 41, ligne 3), tête de ligne indépendante du sommet du solveur (q = 5, TV_min, 1-TV^2/2) ; colonnes du témoin masquées (meilleur témoin, écart, copies du témoin : elles dépendent du sommet où s'arrête le solveur du programme linéaire) ; queue de ligne écrite en dur dans le motif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 41
+          pattern: "(?m:^[ \\t]*(5[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.047000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99889550[ \\t\\f\\v]+\\|)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+628[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.025000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+2218[ \\t\\f\\v]+\\|[ \\t\\f\\v]+hors[ \\t\\f\\v]+regime[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 41
+          pattern: "(?m:^[ \\t]*(5[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.047000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99889550[ \\t\\f\\v]+\\|)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+628[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.025000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+2218[ \\t\\f\\v]+\\|[ \\t\\f\\v]+hors[ \\t\\f\\v]+regime[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 45
+          pattern: "(?m:^[ \\t]*(5[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.047000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99889550[ \\t\\f\\v]+\\|)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+628[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.025000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+2218[ \\t\\f\\v]+\\|[ \\t\\f\\v]+hors[ \\t\\f\\v]+regime[ \\t]*\\r?$)"
+          transform: text
+    - id: c41_text_l3p2
+      description: "Tableau 3g (cellule 41, ligne 3), queue de ligne indépendante du sommet du solveur (copies de la borne 628, TV et copies du Lemme 3.8 0.025000 / 2218, argument) ; tête écrite en dur dans le motif, colonnes du témoin masquées"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 41
+          pattern: "(?m:^[ \\t]*[ \\t\\f\\v]+5[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.047000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99889550[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(628[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.025000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+2218[ \\t\\f\\v]+\\|[ \\t\\f\\v]+hors[ \\t\\f\\v]+regime)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 41
+          pattern: "(?m:^[ \\t]*[ \\t\\f\\v]+5[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.047000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99889550[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(628[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.025000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+2218[ \\t\\f\\v]+\\|[ \\t\\f\\v]+hors[ \\t\\f\\v]+regime)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 45
+          pattern: "(?m:^[ \\t]*[ \\t\\f\\v]+5[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.047000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99889550[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(628[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.025000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+2218[ \\t\\f\\v]+\\|[ \\t\\f\\v]+hors[ \\t\\f\\v]+regime)[ \\t]*\\r?$)"
+          transform: text
+    - id: c41_text_l4p1
+      description: "Tableau 3g (cellule 41, ligne 4), tête de ligne indépendante du sommet du solveur (q = 7, TV_min, 1-TV^2/2) ; colonnes du témoin masquées (meilleur témoin, écart, copies du témoin : elles dépendent du sommet où s'arrête le solveur du programme linéaire) ; queue de ligne écrite en dur dans le motif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 41
+          pattern: "(?m:^[ \\t]*(7[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.043064[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99907273[ \\t\\f\\v]+\\|)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+748[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.017857[ \\t\\f\\v]+\\|[ \\t\\f\\v]+4348[ \\t\\f\\v]+\\|[ \\t\\f\\v]+couvert[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 41
+          pattern: "(?m:^[ \\t]*(7[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.043064[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99907273[ \\t\\f\\v]+\\|)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+748[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.017857[ \\t\\f\\v]+\\|[ \\t\\f\\v]+4348[ \\t\\f\\v]+\\|[ \\t\\f\\v]+couvert[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 45
+          pattern: "(?m:^[ \\t]*(7[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.043064[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99907273[ \\t\\f\\v]+\\|)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+748[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.017857[ \\t\\f\\v]+\\|[ \\t\\f\\v]+4348[ \\t\\f\\v]+\\|[ \\t\\f\\v]+couvert[ \\t]*\\r?$)"
+          transform: text
+    - id: c41_text_l4p2
+      description: "Tableau 3g (cellule 41, ligne 4), queue de ligne indépendante du sommet du solveur (copies de la borne 748, TV et copies du Lemme 3.8 0.017857 / 4348, argument) ; tête écrite en dur dans le motif, colonnes du témoin masquées"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 41
+          pattern: "(?m:^[ \\t]*[ \\t\\f\\v]+7[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.043064[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99907273[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(748[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.017857[ \\t\\f\\v]+\\|[ \\t\\f\\v]+4348[ \\t\\f\\v]+\\|[ \\t\\f\\v]+couvert)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 41
+          pattern: "(?m:^[ \\t]*[ \\t\\f\\v]+7[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.043064[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99907273[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(748[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.017857[ \\t\\f\\v]+\\|[ \\t\\f\\v]+4348[ \\t\\f\\v]+\\|[ \\t\\f\\v]+couvert)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 45
+          pattern: "(?m:^[ \\t]*[ \\t\\f\\v]+7[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.043064[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99907273[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(748[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.017857[ \\t\\f\\v]+\\|[ \\t\\f\\v]+4348[ \\t\\f\\v]+\\|[ \\t\\f\\v]+couvert)[ \\t]*\\r?$)"
+          transform: text
+    - id: c41_text_l5p1
+      description: "Bilan 3g (cellule 41, ligne 5), début de ligne ; la tendance et la liste des copies du témoin sont masquées (propriété du sommet où s'arrête le solveur, pas de la famille de prouveurs) ; la série de la borne (croissantes en q : 612, 628, 748) est écrite en dur dans le motif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 41
+          pattern: "(?m:^[ \\t]*(copies\\ du\\ temoin\\ teste,)[ \\t\\f\\v]+(?:decroissantes|croissantes|sans[ \\t\\f\\v]+ordre)[ \\t\\f\\v]+en[ \\t\\f\\v]+q[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*,[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*,[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*\\][ \\t]*\\|[ \\t]*copies\\ garanties\\ par\\ la\\ borne,[ \\t\\f\\v]+croissantes[ \\t\\f\\v]+en[ \\t\\f\\v]+q[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[[ \\t]*612[ \\t]*,[ \\t]*628[ \\t]*,[ \\t]*748[ \\t]*\\][ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 41
+          pattern: "(?m:^[ \\t]*(copies\\ du\\ temoin\\ teste,)[ \\t\\f\\v]+(?:decroissantes|croissantes|sans[ \\t\\f\\v]+ordre)[ \\t\\f\\v]+en[ \\t\\f\\v]+q[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*,[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*,[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*\\][ \\t]*\\|[ \\t]*copies\\ garanties\\ par\\ la\\ borne,[ \\t\\f\\v]+croissantes[ \\t\\f\\v]+en[ \\t\\f\\v]+q[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[[ \\t]*612[ \\t]*,[ \\t]*628[ \\t]*,[ \\t]*748[ \\t]*\\][ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 45
+          pattern: "(?m:^[ \\t]*(copies\\ du\\ temoin\\ teste,)[ \\t\\f\\v]+(?:decroissantes|croissantes|sans[ \\t\\f\\v]+ordre)[ \\t\\f\\v]+en[ \\t\\f\\v]+q[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*,[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*,[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*\\][ \\t]*\\|[ \\t]*copies\\ garanties\\ par\\ la\\ borne,[ \\t\\f\\v]+croissantes[ \\t\\f\\v]+en[ \\t\\f\\v]+q[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[[ \\t]*612[ \\t]*,[ \\t]*628[ \\t]*,[ \\t]*748[ \\t]*\\][ \\t]*\\r?$)"
+          transform: text
+    - id: c41_text_l5p2
+      description: "Bilan 3g (cellule 41, ligne 5), seconde moitié : copies garanties par la borne, croissantes en q : [612, 628, 748] ; tendance et liste du témoin masquées"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 41
+          pattern: "(?m:^[ \\t]*copies\\ du\\ temoin\\ teste,[ \\t\\f\\v]+(?:decroissantes|croissantes|sans[ \\t\\f\\v]+ordre)[ \\t\\f\\v]+en[ \\t\\f\\v]+q[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*,[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*,[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*\\][ \\t]*\\|[ \\t]*(copies\\ garanties\\ par\\ la\\ borne,[ \\t\\f\\v]+croissantes[ \\t\\f\\v]+en[ \\t\\f\\v]+q[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[[ \\t]*612[ \\t]*,[ \\t]*628[ \\t]*,[ \\t]*748[ \\t]*\\])[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 41
+          pattern: "(?m:^[ \\t]*copies\\ du\\ temoin\\ teste,[ \\t\\f\\v]+(?:decroissantes|croissantes|sans[ \\t\\f\\v]+ordre)[ \\t\\f\\v]+en[ \\t\\f\\v]+q[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*,[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*,[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*\\][ \\t]*\\|[ \\t]*(copies\\ garanties\\ par\\ la\\ borne,[ \\t\\f\\v]+croissantes[ \\t\\f\\v]+en[ \\t\\f\\v]+q[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[[ \\t]*612[ \\t]*,[ \\t]*628[ \\t]*,[ \\t]*748[ \\t]*\\])[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 45
+          pattern: "(?m:^[ \\t]*copies\\ du\\ temoin\\ teste,[ \\t\\f\\v]+(?:decroissantes|croissantes|sans[ \\t\\f\\v]+ordre)[ \\t\\f\\v]+en[ \\t\\f\\v]+q[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*,[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*,[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*\\][ \\t]*\\|[ \\t]*(copies\\ garanties\\ par\\ la\\ borne,[ \\t\\f\\v]+croissantes[ \\t\\f\\v]+en[ \\t\\f\\v]+q[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[[ \\t]*612[ \\t]*,[ \\t]*628[ \\t]*,[ \\t]*748[ \\t]*\\])[ \\t]*\\r?$)"
+          transform: text
+    - id: c44_text
+      description: "Sortie de la cellule 44, texte identique au jumeau Python (segment 1/1 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "\\A\\s*(.*?)\\s*(?m:^duree\\ totale\\ du\\ carnet\\ :\\ \\d+(?:[.,]\\d+)?\\ s\\r?$)"
+          transform: text
+        rust:
+          cell: 44
+          pattern: "\\A\\s*(.*?)\\s*(?m:^duree\\ totale\\ du\\ carnet\\ :\\ \\d+(?:[.,]\\d+)?\\ s\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 44 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."

@@ -1,7 +1,7 @@
 # Axe 1 « awaits profonds / Runtime Async » — mesure .NET 10 vs .NET 11
 
 > **Statut** : première mesure rejouable de l'axe 1 (carnets), le carnet
-> `08-Aspire-AsyncFFI-Dotnet.ipynb`, sous deux runtimes isolés.
+> `Aspire-08-AsyncFFI-Dotnet-CSharp.ipynb`, sous deux runtimes isolés.
 > **Résultat** : compatibilité .NET 11 **établie** (exécution complète, aucune erreur) ;
 > **aucun gain de temps d'exécution n'est établi** (écart médian −0,2 s,
 > dans l'étendue de dispersion).
@@ -19,7 +19,7 @@ Le tableau de référence portait, pour l'axe 1 :
 
 | Carnet (axe 1) | net10 (canon) | net11 (RC) | Delta | État |
 |---|---|---|---|---|
-| `08-Aspire-AsyncFFI-Dotnet.ipynb` | 11,0 s | — | **non mesuré** | compat .NET 11 **à établir** |
+| `Aspire-08-AsyncFFI-Dotnet-CSharp.ipynb` | 11,0 s | — | **non mesuré** | compat .NET 11 **à établir** |
 
 Deux raisons rendaient la case vide, et aucune n'était un obstacle réel :
 
@@ -86,7 +86,7 @@ Un organe dédié rend la comparaison rejouable :
 ## 3. Résultat
 
 Machine `myia-po-2025`, 2026-10-30, carnet
-`MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/08-Aspire-AsyncFFI-Dotnet.ipynb`,
+`MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/Aspire-08-AsyncFFI-Dotnet-CSharp.ipynb`,
 5 répétitions par variante, entrelacées.
 
 | Variante | Kernelspec | Runtime **prouvé** | Cellules OK | Erreurs | Temps (s) | Médiane |
@@ -170,7 +170,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File dotnet-install.ps1 \
 
 # mesure comparée (interlacée), preuve de runtime incluse
 python scripts/notebook_tools/measure_runtime_variants.py \
-  MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/08-Aspire-AsyncFFI-Dotnet.ipynb \
+  MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/Aspire-08-AsyncFFI-Dotnet-CSharp.ipynb \
   --arm "net10=.net-csharp" \
   --arm "net11=auto@$HOME/.dotnet-r11" \
   --reps 5 --json /tmp/axe1.json

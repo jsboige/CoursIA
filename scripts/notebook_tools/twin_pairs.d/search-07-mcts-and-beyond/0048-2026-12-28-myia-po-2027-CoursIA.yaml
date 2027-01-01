@@ -1,0 +1,20 @@
+date: '2026-12-28'
+by: myia-po-2027:CoursIA
+python_sha: 88fec0f4d98375612dd193e95c3a46f0587cbc2a
+csharp_sha: 2a4a5768606195962a61ebfc7df9bdbfbcacc635
+content_python_sha: cbac0ffeaebe1e8b9cbc5504c179301b0764b47b20085a95f9880ffe6cea2e58
+content_csharp_sha: a0286f2aaa5ee1f5b53bdbf8e43b6cf569f412c72882edf3cf06d7ce2f4a2dc6
+rust_sha: 2fdd7c0d42b84a708c6e275de9db6e5109d954e0
+content_rust_sha: b6e2cf0a1ff4b961023352dd10e579a4c9f2582586782e54ed45c981e9b6e726
+reason: 'Troisieme cote ajoutee a la paire (#32245) : Search-07-MCTS-And-Beyond-Rust.ipynb,
+  kernel evcxr, 46 cellules, 17 de code, execute de bout en bout (0 erreur). PORTAGE
+  RUST (page 11 de la station 2, #32245) : ajout du troisieme cote Search-07-MCTS-And-Beyond-Rust,
+  kernel evcxr, execute de bout en bout (46 cellules, 17 de code, 0 erreur). Memes
+  graines, memes actions, memes valeurs et memes comptes que le jumeau Python. ECARTS
+  DECLARES : OpenSpiel appele pour de vrai par son API Python officielle dans un processus
+  lance depuis Rust (au lieu de la reecriture de la qualification de station ; verdict
+  SOTA-OK, six axes nommes dans le corps de la PR) ; MCTS parallele execute cote Rust
+  seulement ; tournoi de Nim lu par lot Cote Python : seul le lien `jumeau Rust` de
+  la navigation est ajoute (markdown seul, 0 cellule de code, 0 sortie, 0 execution_count).
+  Cote C# inchange.'
+audit_kind: measured

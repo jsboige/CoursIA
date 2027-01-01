@@ -124,6 +124,10 @@ pip install -r requirements-audio.txt
 - [Environnement GenAI](../../00-GenAI-Environment/README.md) — mise en place du dossier `GenAI` et de son fichier `.env`.
 - [Services GenAI](../../../../docs/genai/genai-services.md) — services auto-hébergés, quantification et allocation GPU.
 
+### Lire les mesures avant de choisir un moteur
+
+Les sorties enregistrées donnent des points de comparaison concrets, pas un classement universel. Dans 01-1, la même phrase synthétisée avec `tts-1` prend 1,68 s contre 3,11 s avec `tts-1-hd`, pour des fichiers de 316,5 et 325,9 Ko : le temps de réponse varie davantage que la taille. Dans 01-2, une ligne SRT de 40 caractères affichée 1,88 s atteint 21,3 caractères par seconde, au-dessus du seuil de 17 retenu par le carnet. Dans 01-4, le chargement du modèle local (8,6 s) compte presque autant que la transcription de 11,3 s de parole (2,40 s) : l'amortir sur un lot change l'arbitrage. Enfin, 01-5 montre que le WER dépend aussi du reconnaisseur choisi. Ces valeurs décrivent les sorties présentes ; pour comparer d'autres machines ou versions, relancez les mêmes essais et gardez le texte, les réglages et le modèle constants.
+
 ## Ressources — tous niveaux
 
 - [Documentation Audio principale](../README.md) — la série complète et sa progression.

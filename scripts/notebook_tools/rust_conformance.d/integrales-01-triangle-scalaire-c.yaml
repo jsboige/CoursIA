@@ -1,0 +1,235 @@
+# Conformité différentielle — Integrales-01 (triangle scalaire), triplet Python/C#/Rust.
+# Le jumeau Rust est en f64 (quadrature tanh-sinh) : les tolérances sont celles de la
+# précision de travail f64 (~1e-9 sur les valeurs d'ordre 1), pas celles de la
+# référence Python (dps 30/40) ni du point fixe à 112 décimales du jumeau C#.
+id: integrales-01-triangle-scalaire-c
+name: integrales-01-triangle-scalaire-c
+description: "Integrales-01 Triangle scalaire : les trois voies A/B/C, micro-controle, famille isocele et controle negatif, cote a cote."
+reference: python
+python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb
+csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-CSharp.ipynb
+rust: MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-Rust.ipynb
+measures:
+  - id: ja_demo
+    description: "Voie A imbriquée, démonstration (1, 2, 2.5)"
+    tolerance: 1.0e-9
+    sides:
+      python:
+        cell: 7
+        pattern: 'J_A\(1, 2, 2\.5\)\s*=\s*(\d+\.\d+)'
+        transform: float
+      csharp:
+        cell: 9
+        pattern: 'J_A\(1, 2, 2\.5\) : (\d+\.\d+)'
+        transform: float
+      rust:
+        cell: 7
+        pattern: 'J_A\(1, 2, 2\.5\)\s*=\s*(\d+\.\d+)'
+        transform: float
+  - id: c0_demo
+    description: "Constante C0^E = J/(16 pi^2), démonstration"
+    tolerance: 1.0e-11
+    sides:
+      python:
+        cell: 7
+        pattern: 'C0\^E\(1, 2, 2\.5\) = J/\(16 pi\^2\) = (\d+\.\d+)'
+        transform: float
+      csharp:
+        cell: 9
+        pattern: 'C0 = J/\(16 pi²\) : (\d+\.\d+)'
+        transform: float
+      rust:
+        cell: 7
+        pattern: 'C0\^E\(1, 2, 2\.5\) = J/\(16 pi\^2\) = (\d+\.\d+)'
+        transform: float
+  - id: jb_demo
+    description: "Voie B rectangle (u, v), démonstration"
+    tolerance: 1.0e-9
+    sides:
+      python:
+        cell: 10
+        pattern: 'J_B\(1, 2, 2\.5\) = (\d+\.\d+)'
+        transform: float
+      csharp:
+        cell: 12
+        pattern: 'J_B\(1, 2, 2\.5\) : (\d+\.\d+)'
+        transform: float
+      rust:
+        cell: 10
+        pattern: 'J_B\(1, 2, 2\.5\) = (\d+\.\d+)'
+        transform: float
+  - id: jc_demo
+    description: "Voie C primitive analytique I_v, démonstration"
+    tolerance: 1.0e-9
+    sides:
+      python:
+        cell: 13
+        pattern: 'J_C\(1, 2, 2\.5\) = (\d+\.\d+)'
+        transform: float
+      csharp:
+        cell: 15
+        pattern: 'J_C\(1, 2, 2\.5\) : (\d+\.\d+)'
+        transform: float
+      rust:
+        cell: 13
+        pattern: 'J_C\(1, 2, 2\.5\) = (\d+\.\d+)'
+        transform: float
+  - id: iv_analytique
+    description: "Micro-controle : I_v analytique a u = 0.37"
+    tolerance: 1.0e-12
+    sides:
+      python:
+        cell: 14
+        pattern: 'I_v analytique = (\d+\.\d+)'
+        transform: float
+      csharp:
+        cell: 17
+        pattern: 'I_v analytique : (\d+\.\d+)'
+        transform: float
+      rust:
+        cell: 14
+        pattern: 'I_v analytique = (\d+\.\d+)'
+        transform: float
+  - id: table_1_1_3_voie_a
+    description: "Table des quatre cinematiques, voie A, (1, 1, 3)"
+    tolerance: 1.0e-9
+    sides:
+      python:
+        cell: 17
+        pattern: '\(1, 1, 3\)\s+(\d+\.\d+)'
+        transform: float
+      csharp:
+        cell: 20
+        pattern: '\(1, 1, 3\)[\s\S]*?Voie A : (\d+\.\d+)'
+        transform: float
+      rust:
+        cell: 17
+        pattern: '\(1, 1, 3\) : J_A = (\d+\.\d+)'
+        transform: float
+  - id: permutation_1_2_3
+    description: "Symetrie des permutations, J(1, 2, 3)"
+    tolerance: 1.0e-9
+    sides:
+      python:
+        cell: 18
+        pattern: 'J\(1, 2, 3\) = (\d+\.\d+)'
+        transform: float
+      csharp:
+        cell: 22
+        pattern: 'J\(1, 2, 3\) : (\d+\.\d+)'
+        transform: float
+      rust:
+        cell: 18
+        pattern: 'J\(1, 2, 3\) = (\d+\.\d+)'
+        transform: float
+  - id: cl2_value
+    description: "Valeur de Cl2(pi/2) (le controle polynomial du socle et le residu Cl2-G sont en notation scientifique, que la transformation float de l'organe ne lit pas : seuls les mantisses seraient comparees)"
+    tolerance: 1.0e-12
+    reference: csharp
+    sides:
+      python:
+        absent: 'Cl2 = 0.9159655941772190150546'
+      csharp:
+        cell: 25
+        pattern: 'Cl2 = (\d+\.\d+)'
+        transform: float
+      rust:
+        cell: 21
+        pattern: 'Cl2 = (\d+\.\d+)'
+        transform: float
+  - id: famille_90_j
+    description: "Famille isocele psi = 90 deg : J par la voie C"
+    tolerance: 1.0e-9
+    sides:
+      python:
+        cell: 22
+        pattern: 'psi =\s*90 deg : gamma = [^\n]*?J = (\d+\.\d+)'
+        transform: float
+      csharp:
+        cell: 27
+        pattern: 'psi = 90 deg[\s\S]*?J par la voie C : (\d+\.\d+)'
+        transform: float
+      rust:
+        cell: 22
+        pattern: 'psi =\s*90 deg : gamma = [^\n]*?J = (\d+\.\d+)'
+        transform: float
+  - id: famille_60_forme
+    description: "Famille isocele psi = 60 deg : forme 2 Cl2(psi)/sin(psi)"
+    tolerance: 1.0e-9
+    sides:
+      python:
+        cell: 22
+        pattern: 'psi =\s*60 deg[\s\S]*?2 Cl2\(psi\)/sin\(psi\) = (\d+\.\d+)'
+        transform: float
+      csharp:
+        cell: 27
+        pattern: 'psi = 60 deg[\s\S]*?2 Cl2\(psi\)/sin\(psi\) : (\d+\.\d+)'
+        transform: float
+      rust:
+        cell: 22
+        pattern: 'psi =\s*60 deg[\s\S]*?2 Cl2\(psi\)/sin\(psi\) = (\d+\.\d+)'
+        transform: float
+  - id: special_60_forme
+    description: "Cas exact psi = 60 deg : forme (4/sqrt(3)) Cl2(pi/3)"
+    tolerance: 1.0e-9
+    sides:
+      python:
+        cell: 23
+        pattern: '\(4/sqrt\(3\)\) Cl2\(pi/3\) = (\d+\.\d+)'
+        transform: float
+      csharp:
+        cell: 29
+        pattern: 'psi = 60 deg : forme : (\d+\.\d+)'
+        transform: float
+      rust:
+        cell: 23
+        pattern: '\(4/sqrt\(3\)\) Cl2\(pi/3\) = (\d+\.\d+)'
+        transform: float
+  - id: special_90_forme
+    description: "Cas exact psi = 90 deg : forme 2G"
+    tolerance: 1.0e-9
+    sides:
+      python:
+        cell: 23
+        pattern: '2G\s+= (\d+\.\d+)'
+        transform: float
+      csharp:
+        cell: 29
+        pattern: 'psi = 90 deg : forme : (\d+\.\d+)'
+        transform: float
+      rust:
+        cell: 23
+        pattern: '2G = (\d+\.\d+)'
+        transform: float
+  - id: controle_negatif_60
+    description: "Controle negatif psi = 60 deg : ecart relatif (le controle mord)"
+    tolerance: 1.0e-4
+    sides:
+      python:
+        cell: 23
+        pattern: 'psi =\s*60 deg : ecart relatif = (\d+\.\d+)'
+        transform: float
+      csharp:
+        cell: 29
+        pattern: '60 deg : écart relatif : (\d+\.\d+)'
+        transform: float
+      rust:
+        cell: 23
+        pattern: 'psi =\s*60 deg : ecart relatif = (\d+\.\d+)'
+        transform: float
+  - id: controle_negatif_120
+    description: "Controle negatif psi = 120 deg : ecart relatif (le controle mord)"
+    tolerance: 1.0e-4
+    sides:
+      python:
+        cell: 23
+        pattern: 'psi =\s*120 deg : ecart relatif = (\d+\.\d+)'
+        transform: float
+      csharp:
+        cell: 29
+        pattern: '120 deg : écart relatif : (\d+\.\d+)'
+        transform: float
+      rust:
+        cell: 23
+        pattern: 'psi =\s*120 deg : ecart relatif = (\d+\.\d+)'
+        transform: float

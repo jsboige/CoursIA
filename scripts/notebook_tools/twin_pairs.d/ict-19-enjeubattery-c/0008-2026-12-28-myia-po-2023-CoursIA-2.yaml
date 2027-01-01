@@ -1,0 +1,10 @@
+date: '2026-12-28'
+by: myia-po-2023:CoursIA-2
+python_sha: 7282fe02bb09f3d80cbd4027634135baf57026da
+csharp_sha: af1b3f47838efc06a7969c672c1daa0818714af6
+content_python_sha: c3a33f5a4f24860c924ea1a875b47a399637f4b9013d03697f718d091deb05dc
+content_csharp_sha: d364b75db7b31de4fd2f7a8c75edf53b18796893d70739132b9b2c390c76224d
+reason: 'Re-attestation apres fusion de main : #35074 (pont Python.NET expose la version
+  de CPython) a fait bouger le blob C# d''ICT-19-EnjeuBattery. Attestation de la paire
+  ICT-19 seule, en dernier geste.'
+audit_kind: manual

@@ -1,0 +1,14 @@
+date: '2026-12-28'
+by: myia-po-2024:CoursIA
+python_sha: 141111b260a98d4dcb11d1677e6d28bebbb1a0bf
+csharp_sha: 8deee189cc27c76ac4efa5f723ecf6aed971ce61
+content_python_sha: 84a8579776f4135e92f09fe7c5284e3a9758982a143fb094d727b5c0144ce57f
+content_csharp_sha: 21d7e8faed46846df42ad683a5043cc0e2102f2b3cea3fe77f9a85daafe5333d
+rust_sha: ad47ce78c411d62479741f1c8919b272456255a9
+content_rust_sha: ad0de96b23a2d9487bdc333bdf128c62aaa67a8217d24831d10707de2f8d24df
+reason: 'Re-attestation apres le commit afe4f64ef72 : dans les cotes Python et Rust
+  des jumeaux CV-01, le libelle du lien vers le carnet DL-04 porte desormais l identifiant
+  canonique de sa cible (DL-04-Attention-Transformer) au lieu de l ancien (3.4-Attention-Transformer)
+  ; le cote CSharp ne porte pas ce lien et n a pas bouge. Cellule markdown seulement
+  : aucune cellule de code ni aucune sortie ne change.'
+audit_kind: manual

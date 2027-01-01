@@ -1,0 +1,13 @@
+date: '2026-12-30'
+by: myia-ai-01:vllm
+python_sha: 4a54974b8b0c47a1e4904d18be69f31e41216a5f
+csharp_sha: 7faccfcfc1ad541400053b59066306bf0f7dd55e
+content_python_sha: 3b9c0c163d7d2748089c75434bb43600b0cac8973982e251a2cc9457128ec58a
+content_csharp_sha: e17fec4a77f986a3f095cc2361b9b451443adaab5812c572ab135e2a2f113dfb
+rust_sha: 1f581001f3d3ae1b624269b982290fe7972005bb
+content_rust_sha: f7c14f946cc26287a1569aa627346bf49405c6380943a236315688f21e9961a3
+reason: 'Revue du coordinateur (30/12) : ANALYSE-14d (Python, C#) a change de dossier
+  vers SciencesCalcul/Mathematiques/Analyse (main) ; le jumeau Rust suit au meme dossier
+  et reprend ses deux liens Sommaire de la serie, texte markdown seul, aucune cellule
+  de code touchee, aucune re-execution. Attestation refaite sur la tete fusionnee.'
+audit_kind: manual

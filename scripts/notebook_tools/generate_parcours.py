@@ -137,10 +137,36 @@ PARCOURS = {
         # relais.
         "series": ["Probas", "IIT", "RL", "GameTheory"],
         "sub_series": ["ML/ApprentissageParRenforcement"],
+        # #34557 : SignalProcessing vit sous SciencesCalcul/Informatique/ ;
+        # la cle de deux segments `SciencesCalcul/Informatique` attirerait
+        # aussi Complexity, Compression, Automata, InformationTheory et
+        # Cryptography. La sous-serie imbriquee est donc rattachee par
+        # prefixe de repertoire complet, les autres sous-series Informatique
+        # restant exclues.
+        "nested_sub_series": ["SciencesCalcul/Informatique/SignalProcessing"],
         "maturity_filter": ["PRODUCTION", "BETA", "ALPHA"],
         "icon": "research",
     },
 }
+
+# Les seances jouables. Elles ne sont pas des carnets : ni le catalogue ni le
+# filtrage de parcours ne les voient, et sans ce registre la page
+# `docs/curriculum/recherche.md` ne peut pas lesmentionner (#35767).
+#
+# La liste est EXPLICITE : une page de parcours ne decouvre pas le disque, et
+# un fichier absent ne doit pas produire un lien mort dans une page regeneree
+# chaque jour. Une entree dont le fichier manque est donc omise de la page.
+SEANCES = {
+    "recherche": [
+        {
+            "titre": "Un bon score, deux histoires",
+            "duree": "90 minutes",
+            "href": "seances/un-bon-score-deux-histoires.md",
+            "etudiant": "seances/un-bon-score-deux-histoires-etudiant.md",
+        },
+    ],
+}
+
 
 
 def _carries_generated_marker(path: Path) -> bool:
@@ -258,25 +284,46 @@ def sub_series_key(path: str) -> str:
     return parts[0]
 
 
+def _dir_prefix(path: str) -> str:
+    """Prefixe de repertoire d'un chemin de carnet (tous les segments sauf le nom).
+
+    `SciencesCalcul/Informatique/SignalProcessing/SP-1.ipynb` donne
+    `SciencesCalcul/Informatique/SignalProcessing` : la profondeur complete
+    que `sub_series_key` (deux segments) ne peut pas exprimer.
+    """
+    parts = path.split("/")
+    return "/".join(parts[:-1]) if len(parts) > 1 else ""
+
+
+def _under_any_prefix(dir_prefix: str, prefixes) -> bool:
+    """True si `dir_prefix` est un prefixe (ou sous-prefixe) de `prefixes`."""
+    return any(dir_prefix == prefix or dir_prefix.startswith(prefix + "/")
+               for prefix in prefixes)
+
+
 def filter_for_parcours(entries: list[dict], parcours_id: str) -> list[dict]:
     """Filter catalog entries for a specific parcours.
 
-    Un carnet est retenu quand sa serie racine appartient a `series` ou que
-    sa cle `serie/sous-serie` appartient a `sub_series`, puis qu'il n'est pas
-    dans `excluded_sub_series` (l'exclusion l'emporte sur l'inclusion), sa
-    maturite etant admise et son statut non BROKEN.
+    Un carnet est retenu quand sa serie racine appartient a `series`, que sa
+    cle `serie/sous-serie` appartient a `sub_series`, ou que son prefixe de
+    repertoire complet est sous une entree de `nested_sub_series` (sous-serie
+    imbriquee, #34557), puis qu'il n'est pas dans `excluded_sub_series`
+    (l'exclusion l'emporte sur l'inclusion), sa maturite etant admise et son
+    statut non BROKEN.
     """
     config = PARCOURS[parcours_id]
     series_set = set(config["series"])
     maturity_set = set(config["maturity_filter"])
     sub_series_set = set(config.get("sub_series", []))
+    nested_set = config.get("nested_sub_series", [])
     excluded_set = set(config.get("excluded_sub_series", []))
     keywords = config.get("sous_series_keywords", [])
 
     filtered = []
     for entry in entries:
         key = sub_series_key(entry.get("path", ""))
-        if key.split("/")[0] not in series_set and key not in sub_series_set:
+        if (key.split("/")[0] not in series_set and key not in sub_series_set
+                and not _under_any_prefix(_dir_prefix(entry.get("path", "")), nested_set)):
             continue
         if key in excluded_set:
             continue
@@ -367,6 +414,31 @@ def generate_parcours_page(
         f"| ALPHA | {alpha} |",
         "",
     ])
+
+    # Les seances jouables (#35767) : la page les porte, l'automatisation les
+    # regenere chaque jour. Une seance dont la fiche n'est pas sur le disque
+    # est omise plutot que d'emettre un lien mort.
+    rangees_seances = []
+    for seance in SEANCES.get(parcours_id, []):
+        if not (PARCOURS_DIR / seance["href"]).exists():
+            continue
+        if seance.get("etudiant") and (PARCOURS_DIR / seance["etudiant"]).exists():
+            feuille = f"[feuille étudiante]({seance['etudiant']})"
+        else:
+            feuille = "—"
+        rangees_seances.append(
+            f"| {seance['titre']} | {seance['duree']} | "
+            f"[fiche de l'enseignant]({seance['href']}) | {feuille} |"
+        )
+    if rangees_seances:
+        lines.extend([
+            "## Séances",
+            "",
+            "| Séance | Durée | Fiche | Feuille |",
+            "|---|---|---|---|",
+            *rangees_seances,
+            "",
+        ])
 
     for key, items in sorted(by_serie.items()):
         lines.extend([

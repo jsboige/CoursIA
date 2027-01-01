@@ -1,0 +1,12 @@
+date: '2026-12-28'
+by: myia-po-2027:CoursIA
+python_sha: 2db44bf8146bd552c2ff34ab3288cc26cc37f237
+csharp_sha: 3965f4ecbe9ee5c6c768a3a8d86f09c0b7ae2ce3
+content_python_sha: b343d073163b9b81ed2875f30e306e6f91090205d224ad8e601089ac7f007323
+content_csharp_sha: d6984860a3a742336bcffa2d006c937c228977156e8cd2b7fb7b79fee35fd185
+reason: 'Etape 3 de l''EPIC #27070 : les deux jumeaux ML-09 gagnent un bras ''l''organe
+  a cote du modele reduit'' (Python : sklearn.metrics.roc_curve contre la fonction
+  ecrite a la main ; C# : AnomalyDetection.Evaluate contre AucMv, MathNet.Numerics
+  contre la Box-Muller), re-execution complete des deux cotes, ecart mesure symetrique,
+  parite d''OBJECTIF native-both inchangee.'
+audit_kind: manual

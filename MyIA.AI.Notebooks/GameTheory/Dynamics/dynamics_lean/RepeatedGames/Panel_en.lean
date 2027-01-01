@@ -17,8 +17,8 @@ import RepeatedGames.Discounting_en
   Three prover-panel terrains on existing vocabulary, statements validated
   by ai-01 beforehand (arbitration 2026-11-05T00:31:43Z). Each terrain is
   set with one anchored `sorry` (`[LEAN-ANCHOR-DECLARED]`): the statement is
-  complete, the `sorry` replaces only the proof. P1 and P2 are now proved;
-  only P3 keeps its anchor.
+  complete, the `sorry` replaces only the proof. P1, P2 and P3 are now
+  proved; the panel keeps no anchor.
 
   The reference proof routes are NOT written in this file. It is read by
   the prover: writing a route there would hand it the answer. They live in
@@ -87,6 +87,24 @@ theorem panel_partial_coop_tendsto
     (R δ : ℝ) (h0 : 0 ≤ δ) (h1 : δ < 1) :
     Tendsto (fun n => ∑ k ∈ Finset.range n, δ ^ k * R) atTop
       (nhds (coopValue R δ)) := by
-  sorry  -- [LEAN-ANCHOR-DECLARED]
+  have hne : δ ≠ 1 := ne_of_lt h1
+  have h1δ : (0 : ℝ) < 1 - δ := by linarith
+  have hsum : ∀ n : ℕ, ∑ k ∈ Finset.range n, δ ^ k * R
+      = coopValue R δ - R * δ ^ n / (1 - δ) := by
+    intro n
+    unfold coopValue
+    rw [← Finset.sum_mul, geom_sum_eq hne]
+    field_simp
+    ring
+  have hfun : (fun n => ∑ k ∈ Finset.range n, δ ^ k * R)
+      = fun n => coopValue R δ - R * δ ^ n / (1 - δ) := funext hsum
+  rw [hfun]
+  have hpow : Tendsto (fun n : ℕ => δ ^ n) atTop (nhds 0) :=
+    tendsto_pow_atTop_nhds_zero_of_lt_one h0 h1
+  have hterm : Tendsto (fun n : ℕ => R * δ ^ n / (1 - δ)) atTop (nhds 0) := by
+    have h := (hpow.const_mul R).div_const (1 - δ)
+    simpa using h
+  have hsub := tendsto_const_nhds (x := coopValue R δ) |>.sub hterm
+  simpa using hsub
 
 end RepeatedGames_en

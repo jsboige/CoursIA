@@ -1,0 +1,11 @@
+date: '2026-12-28'
+by: myia-po-2026:CoursIA-2
+python_sha: 46531b392c9e0357ee06dbacebe3c8f0d9f69ac1
+csharp_sha: 3f7bb045e3cbeef0857a9d4ee6d62151e2090750
+content_python_sha: 0be3503041d802b196b5c13c2ba3000921b019fb26f0973af7b6b1b1e86fe7d7
+content_csharp_sha: e33e3269aa0ca264cba7b46f2987f6eaa5b5671d3bc5c48249dc3959c2f099db
+rust_sha: db2cc2748c4ccff2b4095cf81d069e9a8f16ac38
+content_rust_sha: 3b4ab9b64bfeecc881585ee5344f42107ac0ce588ac8de6a65f89b81b76eea75
+reason: 'Re-attestation apres retouches Rust ac0d29f0794 et fusion de main 1d7d14ceb5
+  : contenu Rust reseelle a la tete courante'
+audit_kind: manual

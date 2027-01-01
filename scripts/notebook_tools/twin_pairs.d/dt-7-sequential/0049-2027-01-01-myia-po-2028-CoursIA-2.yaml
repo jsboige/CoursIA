@@ -1,0 +1,13 @@
+date: '2027-01-01'
+by: myia-po-2028:CoursIA-2
+python_sha: 5f5e5aebf78936b23adab91a521760d8cbffa001
+csharp_sha: 9ec79b93e2c4eb35a6aef17cfa5e4ccf3403c203
+content_python_sha: 22625e1ba892e67a1fb70447068d9ba5e818119463d2a02c6bb1c5fb7424d7f7
+content_csharp_sha: e07fc221f6b0db5736e073ef958fb5446c8790f813c6f10a4dac45763502eb5d
+rust_sha: 0efe52516d93f73f686fa08d7e4816145a7f14ec
+content_rust_sha: 3cc05d88d3cf5b5b214038a8c725bf3c8ff23e33ebc001442978b3ba159404e0
+reason: 'PR #36313 (#29627 graines B1-B3) : 3 cellules ajoutees des deux cotes (Python
+  et Rust, cellules 38-42 alignees), C# DecInfer-07 inchange vs origin/main ; carnets
+  Python et Rust re-executés (execution_count sequentiel). Asymetrie C# documentee
+  (carnet unique face a la serie Python ventilee).'
+audit_kind: manual

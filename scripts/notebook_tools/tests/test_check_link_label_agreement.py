@@ -527,10 +527,10 @@ def test_old_numbering_label_fires_and_product_witnesses_stay_silent():
 def test_version_and_date_labels_stay_silent():
     """#33251 bound: a three-segment version and a date are not notebook ids."""
     for src in (
-        "[1.2.3-Stable](ICT-15j-NerveDiscriminant-Python.ipynb)",
-        "[2.5-Stable](ICT-15j-NerveDiscriminant-Python.ipynb)",
-        "[2.5-release-notes](ICT-15j-NerveDiscriminant-Python.ipynb)",
-        "[2024-01-Donnees](ICT-15j-NerveDiscriminant-Python.ipynb)",
+        "[1.2.3-Stable](../../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15j-NerveDiscriminant-Python.ipynb)",
+        "[2.5-Stable](../../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15j-NerveDiscriminant-Python.ipynb)",
+        "[2.5-release-notes](../../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15j-NerveDiscriminant-Python.ipynb)",
+        "[2024-01-Donnees](../../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15j-NerveDiscriminant-Python.ipynb)",
     ):
         assert organ.check_text(src, "<test>", {"ict"}) == [], src
 

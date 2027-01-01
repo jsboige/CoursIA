@@ -1,0 +1,10 @@
+date: '2026-12-28'
+by: myia-po-2027:CoursIA-2
+python_sha: 76ac21858c2271408faf2b7ddc0e91f17656331e
+csharp_sha: 74cf9d6c4fb1338970249ffab71fff29a471436b
+content_python_sha: 8733369761c19db88adfcae65264b849ccdd6321c307224451f7fc63f83b55c5
+content_csharp_sha: 7f00c0ece4c52f17035ba69b48cc32542441a6aea135ee3bfeaface11ae87d6a
+reason: 'Rescellement #32401 : correction de casse VERIF->Verif (cellule 23 des deux
+  jumeaux) dans a41269154d ; blobs re-enregistres a HEAD, aucune cellule code ni aucun
+  output modifie.'
+audit_kind: manual

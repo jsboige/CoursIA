@@ -16,17 +16,33 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from unittest.mock import MagicMock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 # L'executeur importe `_papermill_meta` en voisin de fichier : son dossier doit
 # etre sur le chemin quand pytest importe le module depuis la racine du depot.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+# L'executeur importe `websocket` et `requests` au sommet du fichier ; ces tests
+# ne portent que des fonctions pures (sorties construites depuis les entrees du
+# noyau). Sans doublon, la collecte echoue sur un couloir ou la dependance
+# n'est pas installee (voie rapide de #35370). Meme patron que le jumeau
+# scripts/tests/test_execute_qcpy_docker.py (#2871) : doublon pose avant
+# l'import, retire apres, pour ne pas fuiter sur les suites voisines.
+_mocked_optional_deps = {}
+for _mod_name in ("websocket", "requests"):
+    if _mod_name not in sys.modules:
+        _mocked_optional_deps[_mod_name] = None
+        sys.modules[_mod_name] = MagicMock()
+
 from scripts.notebook_tools.execute_qcpy_docker import (  # noqa: E402
     _build_outputs,
     _stream_output,
     _summarize_cell,
 )
+
+for _mod_name in list(_mocked_optional_deps):
+    sys.modules.pop(_mod_name, None)
 
 
 def _result(streams=(), errors=(), result=None, display_data=()):

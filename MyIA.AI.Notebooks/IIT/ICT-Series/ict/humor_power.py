@@ -94,7 +94,7 @@ from typing import Any
 
 import numpy as np
 
-from .humor_pairs import _common_prefix_len, _zone_vec
+from .humor_pairs import _common_prefix_len, _trace_positions, _zone_vec
 
 __all__ = [
     "exact_null_rates",
@@ -136,7 +136,7 @@ def zone_diffs(
     n = len(pairs)
     humour = []
     unfun = []
-    for i in range(n):
+    for i in _trace_positions(tr["prompts"], n, None):
         eh = tr["prompts"][("humour", i)]
         eu = tr["prompts"][("unfun", i)]
         k = _common_prefix_len(eh["tokens"], eu["tokens"])

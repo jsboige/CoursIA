@@ -14,7 +14,7 @@
         "Search/Part4-Metaheuristics/MGS-07-TSP.ipynb"
       ],
       "preconditions": [
-        "Python 3 ; le driver CLI (mgs_tsp_gateway_driver.py) est autonome, stdlib uniquement. Le carnet C# consomme le sous-module Search/MetaGeneticSharp.",
+        "Python 3 + jupyter-kernel-gateway pour servir POST /search/tsp (le carnet C# sous .NET Interactive, moteur MetaGeneticSharp du sous-module Search/MetaGeneticSharp) ; le client CLI (mgs_tsp_gateway_driver.py) est autonome, stdlib uniquement.",
         "un jeu de 4 a 200 villes nommees, a coordonnees x/y finies"
       ],
       "inputs": [
@@ -68,11 +68,11 @@
       "invariants": [
         {
           "statement": "Deux runs avec les memes entrees produisent le meme tour et la meme distance (reproductibilite seedee interne).",
-          "witness": "scripts: test_mgs_tsp_core.py ; le driver porte DRIVER_VERSION aligne sur le service."
+          "witness": "scripts: test_mgs_tsp_notebook_endpoint.py (test_same_seed_gives_the_same_document, par HTTP) ; le noyau C# est deterministe par graine."
         },
         {
           "statement": "best_tour est une permutation des villes d'entree (chaque ville exactement une fois).",
-          "witness": "mgs_tsp_core.run retourne [cities[gene][0] for gene in best] sur un tour de genes 0..n-1."
+          "witness": "TspService (cellule du carnet) rend best_tour comme permutation des noms d'entree ; verifie par test_mgs_tsp_notebook_endpoint.py."
         }
       ],
       "failures": [
@@ -87,7 +87,7 @@
       ],
       "permissions": {
         "idempotent": true,
-        "recovery": "L'appel est stateless : un echec se re-joue tel quel. Le service FastAPI (mgs_tsp_service.py) et le driver CLI reexposent le meme coeur mgs_tsp_core.run.",
+        "recovery": "L'appel est stateless : un echec se re-joue tel quel. Le service (carnet MGS-07-TSP-CSharp sous Kernel Gateway) et le client CLI mgs_tsp_gateway_driver.py exposent le meme contrat POST /search/tsp.",
         "permissions": []
       }
     }

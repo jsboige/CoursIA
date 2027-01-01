@@ -993,7 +993,7 @@ class Tiger3DoorsPOMDP:
 
 result = None  # TODO etudiant
 print(""Exercice a completer : Tiger Problem a 3 portes"")",,,,,,,,fb09faf9c01df5b9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-11-POMDP-Croyances-Python.ipynb,aea97881,markdown,fr,a6af0f9c3ea42fc7,"## À retenir
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-11-POMDP-Croyances-Python.ipynb,aea97881,markdown,fr,d928702c82d45e7c,"## À retenir
 
 Dans ce notebook nous avons decouvert les POMDPs et les defis de la decision sous partial observability :
 
@@ -1044,7 +1044,7 @@ Ces deux chiffres ne permettent pas de le dire : ce sont des runs uniques, mesur
 - **Notebook 5** : les fondements MDP/Q-Learning utilises dans ce notebook
 - **Notebook 8** : model-based RL et planification (Dyna-Q)
 - **Notebook 10** : reward shaping et curriculum learning
-- **[DecInfer-07 — Sequential : MDPs, bandits, POMDPs](../../Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb)** : la meme question posee en theorie de la decision — l'effet de l'observation partielle sur la politique optimale — et la passerelle vers le RL que la serie Probas affiche.
+- **[DecInfer-07 — Sequential : MDPs, bandits, POMDPs](../../Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb)** : la meme question posee en theorie de la decision — l'effet de l'observation partielle sur la politique optimale — et la passerelle vers le RL que la serie Probas affiche.
 - **[DecInfer-07b — Gittins (Lean)](../../Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb)** : l'index de Gittins formalise l'arret optimal de la collecte d'information — exactement la question que le Tiger Problem pose au carnet.
 
 ### Lectures
@@ -1054,7 +1054,7 @@ Ces deux chiffres ne permettent pas de le dire : ce sont des runs uniques, mesur
 3. Hausknecht, M., & Stone, P. (2015). *Deep recurrent Q-learning for partially observable MDPs*. AAAI Fall Symposium.
 4. Oliehoek, F. A., & Amato, C. (2016). *A concise introduction to decentralized POMDPs*. Springer.
 5. Thrun, S., Burgard, W., & Fox, D. (2005). *Probabilistic Robotics*. MIT Press.
-",,,,,,,,a6af0f9c3ea42fc7,,,,,,,,,,,,,,,
+",,,,,,,,d928702c82d45e7c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-12-Distributional-RL-C51-Python.ipynb,b9f130ed,markdown,fr,7fa7f42925cae8cd,"# RL-12 : Distributional RL — C51 (Categorical DQN) depuis zero
 
 **Serie** : Reinforcement Learning | **Notebook** : 12 | **Duree estimee** : 50-55 min
@@ -35065,7 +35065,7 @@ class Tiger3DoorsPOMDP
 
 object result_ex3 = null; // TODO etudiant
 Console.WriteLine(""Exercice a completer : Tiger Problem a 3 portes"");",,,,,,,,cc4604b111c8d4ad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-11-POMDP-Croyances-CSharp.ipynb,cell-035,markdown,fr,a04824511cced3d6,"## À retenir
+MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-11-POMDP-Croyances-CSharp.ipynb,cell-035,markdown,fr,52fa35129a6881c6,"## À retenir
 
 Le Tiger Problem illustre la décision sous observation partielle : écouter coûte -1 mais fournit une observation correcte à 85 %, tandis qu'une mauvaise porte coûte -100 et la bonne rapporte +10. Le filtre bayésien maintient une croyance sur la position cachée ; Q-MDP combine cette croyance avec une table apprise sur les états vrais, tandis que Belief Q apprend directement sur des croyances discrétisées.
 
@@ -35105,7 +35105,7 @@ Pendant l'entraînement, epsilon-greedy choisit parfois une action aléatoire, c
 - **Notebook 5** : fondements MDP et Q-learning.
 - **Notebook 8** : RL fondé sur un modèle et planification.
 - **Notebook 10** : reward shaping et curriculum learning.
-- **[DecInfer-07 — Sequential : MDPs, bandits, POMDPs](../../Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb)** : observation partielle et décision.
+- **[DecInfer-07 — Sequential : MDPs, bandits, POMDPs](../../Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb)** : observation partielle et décision.
 - **[DecInfer-07b — Gittins (Lean)](../../Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb)** : arrêt optimal de la collecte d'information.
 - **Jumeau Python** → [RL-11-POMDP-Croyances-Python](RL-11-POMDP-Croyances-Python.ipynb) — le carnet d'origine, en Python.
 
@@ -35115,7 +35115,7 @@ Pendant l'entraînement, epsilon-greedy choisit parfois une action aléatoire, c
 2. Littman, Cassandra & Kaelbling (1995), *Learning policies for partially observable environments*.
 3. Hausknecht & Stone (2015), *Deep recurrent Q-learning for partially observable MDPs*.
 4. Oliehoek & Amato (2016), *A concise introduction to decentralized POMDPs*.
-5. Thrun, Burgard & Fox (2005), *Probabilistic Robotics*.",,,,,,,,a04824511cced3d6,,,,,,,,,,,,,,,
+5. Thrun, Burgard & Fox (2005), *Probabilistic Robotics*.",,,,,,,,52fa35129a6881c6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-11-POMDP-Croyances-Python.ipynb,9a06312f,code,fr,2f997e068c0f3d1f,"# Controle apparie : evaluation gloutonne (epsilon=0) des politiques apprenantes.
 # La table de la cellule precedente evalue les politiques expertes en execution
 # pure (aucun alea d'exploration) mais les methodes apprenantes sur leurs 200

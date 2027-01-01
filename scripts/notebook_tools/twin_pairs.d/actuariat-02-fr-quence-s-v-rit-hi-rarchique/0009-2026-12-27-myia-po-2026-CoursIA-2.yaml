@@ -1,0 +1,11 @@
+date: '2026-12-27'
+by: myia-po-2026:CoursIA-2
+python_sha: 1617cf07da341ece384c1056588fc2820af4769e
+csharp_sha: bb6636f97b726bd5409ffb0a1e614b5ec997f865
+content_python_sha: 1020af0c01f59be4f992a1fb2bf19add59f9c522300be314204dbe0ff8c56fa1
+content_csharp_sha: 09a3678ec76173daac4ebb29a8cebb8518b663d0e7fef7a971243930d7262d75
+rust_sha: 98aca1115ffef1432de506213e188beb32078f3d
+content_rust_sha: 20376540fe2f6fa28b22a872454d5fc54a85dfe9e8f8abff136e317f1dbdebd0
+reason: Jumeau Rust evcxr std-only, Metropolis-Hastings hierarchique 46 dimensions;
+  conformance differentielle 14 mesures, 0 divergence (dispatch c0431 point 4).
+audit_kind: manual

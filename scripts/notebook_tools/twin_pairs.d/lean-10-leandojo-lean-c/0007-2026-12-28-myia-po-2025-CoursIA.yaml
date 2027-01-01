@@ -1,0 +1,9 @@
+date: '2026-12-28'
+by: myia-po-2025:CoursIA
+python_sha: e1396bbe50fb46714993cf0b6d4a4870582f7cfa
+csharp_sha: 21dae4805a610582801cb12ea08cdc3e1bc38d70
+content_python_sha: 426887c069bfb54d9149ac8229b3b98fc285bcb6327a698ee0e80fcf2510dc2f
+content_csharp_sha: 4ed020c8d2a34ce0df328ef088e7843036ae5dba0034be94a83bd08151d18d2a
+reason: '#20844 : retrait du recit de fabrication (markdown seul, cellules de code
+  inchangees)'
+audit_kind: manual

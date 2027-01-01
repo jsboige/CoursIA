@@ -1,0 +1,16 @@
+date: '2026-12-28'
+by: myia-po-2025:roo-extensions
+python_sha: 63a70410045f8194f66487fa5fc37f6e94121656
+csharp_sha: 8702ac2dc96baeba85eb5d3804c38cbf20cfda71
+content_python_sha: adbecf6c9f9243d38cf143cd6b485b67b3b441892cc2776cb293ae9197160669
+content_csharp_sha: 88acec30117f392d2a5edb17c78464bbb04cc65b3aa6870f16d3c6f00459c653
+rust_sha: a9261c80aeb3a80fb85cb930e66c7635753bb7ad
+content_rust_sha: f3707be444b9e1ca0c45ab4722d8bf9b32ff7aff7cd811e0fe9e3a9fa09e8dc4
+reason: 'auto:nav_filter v2 — insertion canonique added-final-pointer de [ICT-35c-HumorDepthProfile-SAE-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35c-HumorDepthProfile-SAE-Python.ipynb
+  (libellé « jumeau Rust », cellules 21) ; comparée exactement au blob attesté a6cfacd77a03
+  / contenu 828962ac62b1 (attestation scripts/notebook_tools/twin_pairs.d/ict-35c-humordepthprofile-sae-c/0004-2026-12-16-myia-po-2023-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

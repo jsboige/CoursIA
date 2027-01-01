@@ -1,0 +1,9 @@
+date: '2026-12-28'
+by: myia-po-2023:CoursIA-2
+python_sha: e0eaf5e046eaf8d1a4e80de616c9e46c29985907
+csharp_sha: e90ef352f1d13bc261afc9d8c8d25c0415f88493
+content_python_sha: d7536756ff84616d8f27d16f784a62d6dc1d26c6d7f7410f89e5047d6f15fa4e
+content_csharp_sha: 5202a8552e7aee15ba77861dae7ed89d7eeceecf7795ef52fff4957bb569a143
+reason: 'prose correction #35251: private-type information policy and byzantine-population
+  reading in both twins (markdown only)'
+audit_kind: manual

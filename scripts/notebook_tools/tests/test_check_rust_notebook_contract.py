@@ -164,6 +164,55 @@ def test_une_erreur_volontaire_est_signalee(tmp_path: Path, motif: str) -> None:
     assert findings[0]["cell"] == codes[-1]
 
 
+@pytest.mark.parametrize("source", [
+    # Garde de validation en bras de match (forme Sudoku-20, #35283).
+    [
+        "fn decodage(ch: char, index: usize) -> u8 {",
+        "    match ch {",
+        "        '0'..='9' => ch as u8 - b'0',",
+        "        _ => panic!(\"caractere invalide {ch:?} a la position {index}\"),",
+        "    }",
+        "}",
+    ],
+    # Garde apres une operation faillible (forme Sudoku-20, #35283).
+    [
+        "let mut dir = PathBuf::from(\".\");",
+        "if !dir.pop() { panic!(\"racine du depot introuvable\"); }",
+    ],
+])
+def test_un_panic_de_garde_est_accepte(tmp_path: Path, source: list[str]) -> None:
+    """Un `panic!` de diagnostic dans un controle est une garde d'entree :
+    le chemin normal ne la traverse pas, le carnet reste executable."""
+    path = _copy_pilot(tmp_path)
+    notebook = _load(path)
+    codes = _codes(notebook)
+    notebook["cells"][codes[-1]]["source"] = "\n".join(source)
+    _dump(path, notebook)
+
+    assert [f for f in check_notebook(path) if f["code"] == "C1_RUST"] == []
+
+
+@pytest.mark.parametrize("source", [
+    ["panic!()"],
+    # Message de stub, meme dans un controle.
+    ["if !ok {", '    panic!("TODO: a completer");', "}"],
+    # Corps reduit au seul panic! : un stub, quel que soit le message.
+    ["fn resoudre() {", '    panic!("implementation a venir");', "}"],
+    # Argument non litteral : fail-closed, un garde nomme son message.
+    ["if !ok {", "    panic!(format!(\"erreur {code}\"));", "}"],
+])
+def test_un_panic_de_stub_est_toujours_signale(tmp_path: Path, source: list[str]) -> None:
+    path = _copy_pilot(tmp_path)
+    notebook = _load(path)
+    codes = _codes(notebook)
+    notebook["cells"][codes[-1]]["source"] = "\n".join(source)
+    _dump(path, notebook)
+
+    findings = [f for f in check_notebook(path) if f["code"] == "C1_RUST"]
+    assert len(findings) == 1
+    assert findings[0]["cell"] == codes[-1]
+
+
 def test_un_motif_cite_dans_un_commentaire_ne_compte_pas(tmp_path: Path) -> None:
     path = _copy_pilot(tmp_path)
     notebook = _load(path)

@@ -1,0 +1,10 @@
+date: '2026-12-26'
+by: myia-po-2023:CoursIA-2
+python_sha: b30ef2def03223e9856d055b17111b723c5afbf9
+csharp_sha: 1c32ce3285262c6ba9b8c3a6da2e5afce585b4d9
+content_python_sha: 43257010e69f653524a85a4dc6ca1acd2bb4cfafd439db2d6bc7ad52b6664828
+content_csharp_sha: 8ea8a40877a64fc390297c97e6a96aa0c91197068a07154f9172edc6816787a9
+reason: '11:36Z reserve : Sudoku-13 C# cellules 21 (prose ~12,5 s retiree) et 25 (formulation
+  stopwatch, reexecutee) ; Z3-02 reparti de main, seule la correction cellule 5->8
+  ; cote Python relue byte-identique a origin/main'
+audit_kind: manual

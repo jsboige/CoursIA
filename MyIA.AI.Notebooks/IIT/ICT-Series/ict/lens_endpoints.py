@@ -48,7 +48,7 @@ from typing import Callable, Mapping
 
 import numpy as np
 
-from ict.causal_engine import ALIGNMENT_KEYS
+from .causal_engine import ALIGNMENT_KEYS
 
 __all__ = [
     "CHANNELS",

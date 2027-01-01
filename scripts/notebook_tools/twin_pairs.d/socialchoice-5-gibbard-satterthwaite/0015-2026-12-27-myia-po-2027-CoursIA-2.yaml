@@ -1,0 +1,11 @@
+date: '2026-12-27'
+by: myia-po-2027:CoursIA-2
+python_sha: a30eb5fb7ad1baeb2a2d5f5139626c648acfe9d8
+csharp_sha: 2cc09dd88454287089854795b229a26e1f26de73
+content_python_sha: 0835f52325a80c74f6bc785b8f7eb1f41e1bdf2b03829395e237eb7c91d62d67
+content_csharp_sha: f9fe131f65fe527523bf94a439d8c8cde261942dfc52ae6265dc36253eab7465
+rust_sha: 505194dd997e5f3cfb837da13ad70a5e1a5f2191
+content_rust_sha: 5319b92054024d2de405a91cf87c09c4d84a0350f5e96dcb59ae78e389fbae59
+reason: 'Lecture directe des cotes : H1 seul, renommage SocialChoice -> ChoixSocial
+  ; code, donnees et structure inchanges.'
+audit_kind: manual

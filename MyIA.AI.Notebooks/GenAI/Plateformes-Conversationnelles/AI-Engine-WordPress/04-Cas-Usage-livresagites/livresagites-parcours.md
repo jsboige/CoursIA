@@ -47,6 +47,14 @@ directement sur l'instance, voir [Métriques](#métriques-relevées)) :
 AI-Engine Pro 3.4.1, **88 outils MCP exposés**, **6 environnements
 d'embeddings** coexistants, ~1600 vecteurs indexés.
 
+**Relevé du 31/12/2026, même méthode** : AI-Engine Pro 3.8.7,
+**95 outils MCP exposés** sur la route HTTP (94 à l'index REST), toujours
+**6 environnements d'embeddings**, 1 818 vecteurs dans le magasin,
+dont 1 563 à jour. La suite du parcours — ce que le
+protocole et l'exploitation ont changé depuis la première rédaction —
+est en [Parcours 3](#ce-que-le-protocole-a-changé-depuis-la-première-rédaction)
+et en [Parcours 5](#parcours-5--faire-tourner-lensemble).
+
 ---
 
 ## Parcours 0 — L'architecture en modules
@@ -105,7 +113,7 @@ catalogue), pas pour le cœur éditorial.
 > la valeur dans un déploiement donné. Cartographier les *flux de
 > texte réels* avant de choisir les modules à activer.
 
-> **Notebook compagnon.** [`mesurer-la-derive-dun-copilot.ipynb`](../03-Functional/03-1-Chatbots/mesurer-la-derive-dun-copilot.ipynb)
+> **Notebook compagnon.** [`AIEngine-09b-Mesurer-la-derive-d-un-Copilot-Python.ipynb`](../03-Functional/03-1-Chatbots/AIEngine-09b-Mesurer-la-derive-d-un-Copilot-Python.ipynb)
 > creuse le **gate humain** du Copilot (« valide ou rejette »). Les six
 > transformations n'ont pas le même effet informationnel : certaines
 > ajoutent (image, alt text), d'autres réécrivent sans perdre (enhancement,
@@ -118,7 +126,7 @@ catalogue), pas pour le cœur éditorial.
 > étape, isolément, passait le gate. *Le gate est local (étape par étape) ;
 > la dérive est globale (chaîne).*
 
-> **Notebook compagnon (axe conformité).** [`auditer-la-conformite-visuelle.ipynb`](../06-Securite-et-Methode/auditer-la-conformite-visuelle.ipynb)
+> **Notebook compagnon (axe conformité).** [`AIEngine-14-Auditer-la-conformite-visuelle-Python.ipynb`](../06-Securite-et-Methode/AIEngine-14-Auditer-la-conformite-visuelle-Python.ipynb)
 > traite l'autre moitié du Copilot : non plus la *dérive du contenu* sur une
 > chaîne, mais la *conformité visuelle* du rendu final. Un smoke test
 > structurel (statut 200, `<main>` non vide, élément d'action présent) passe
@@ -133,7 +141,7 @@ catalogue), pas pour le cœur éditorial.
 > [`verification-verte-systeme-casse.md`](../../../../../docs/reference/verification-verte-systeme-casse.md).
 
 > **Notebook compagnon (série « par son API »).**
-> [`interroger-lassistant-de-lediteur-par-l-api.ipynb`](../03-Functional/03-1-Chatbots/interroger-lassistant-de-lediteur-par-l-api.ipynb)
+> [`AIEngine-09-Assistant-de-l-editeur-Python.ipynb`](../03-Functional/03-1-Chatbots/AIEngine-09-Assistant-de-l-editeur-Python.ipynb)
 > ouvre la face API de ce Copilot : la route `mwai-ui/v1/editor/submit`,
 > partagée avec le namespace visiteur mais séparée de lui par la paire
 > cookie de session + nonce `wp_rest` (le nonce visiteur de
@@ -211,7 +219,7 @@ En revanche, la notion d'**environnements multiples** au sein d'une
 même instance est plus explicite côté AI-Engine, où elle est un
 champ de configuration de premier niveau.
 
-> [`separer-les-environnements-de-vecteurs.ipynb`](../03-Functional/03-3-RAG-et-Embeddings/separer-les-environnements-de-vecteurs.ipynb)
+> [`AIEngine-13-Separation-des-vecteurs-Python.ipynb`](../03-Functional/03-3-RAG-et-Embeddings/AIEngine-13-Separation-des-vecteurs-Python.ipynb)
 > convertit les deux défaillances ci-dessus en **mesures reproductibles** :
 > sur un vector store synthétique partitionné en six régimes d'accès, il
 > démontre la fuite cross-environnement (taux de chunks réservés renvoyés
@@ -219,7 +227,7 @@ champ de configuration de premier niveau.
 > (comptage du corpus voisin écrasé). Déterministe, sans clé ni réseau.
 
 > **Notebook compagnon (série « par son API »).**
-> [`brancher-plusieurs-providers-par-l-api.ipynb`](../03-Functional/03-5-Multi-Provider/brancher-plusieurs-providers-par-l-api.ipynb)
+> [`AIEngine-05-Brancher-des-providers-Python.ipynb`](../03-Functional/03-5-Multi-Provider/AIEngine-05-Brancher-des-providers-Python.ipynb)
 > applique la notion d'environnement aux **modèles** cette fois : la
 > matrice `ai_<usage>_default_env` (chat, fast, vision, images, audio,
 > json, embeddings) route chaque usage vers un environnement distinct,
@@ -234,7 +242,7 @@ champ de configuration de premier niveau.
 > puis restauration à l'identique.
 
 > **Notebook compagnon (série « par son API »).**
-> [`obtenir-des-donnees-structurees-par-l-api.ipynb`](../03-Functional/03-1-Chatbots/obtenir-des-donnees-structurees-par-l-api.ipynb)
+> [`AIEngine-07-Obtenir-des-donnees-structurees-Python.ipynb`](../03-Functional/03-1-Chatbots/AIEngine-07-Obtenir-des-donnees-structurees-Python.ipynb)
 > écrit enfin la case que le précédent ne faisait que lire : la route
 > `/ai/json` ignore structurellement `envId`/`model` et hérite
 > toujours de la case **json** de la matrice — vide par défaut, et
@@ -265,20 +273,23 @@ d'outils et pilote le site par conversation, sans glue code.
 
 ### Le catalogue réellement exposé
 
-Relevé sur l'installation, l'endpoint retourne **88 outils**, qui se
-répartissent en deux couches très différentes :
+Relevé sur l'installation, l'endpoint retournait **88 outils** à la
+première rédaction, et en retourne **95** au relevé du 31/12/2026.
+Dans les deux cas, ils se répartissent en couches très différentes :
 
-| Couche | Nombre | Préfixe | Nature |
-|--------|--------|---------|--------|
-| Natifs WordPress | 37 | `wp_*` | Posts, users, comments, media, taxonomies, options |
-| Natifs WooCommerce | 25 | `wc_*` | Produits, commandes, stocks, clients, avis, rapports de vente |
-| Natifs AI-Engine | 2 | `mwai_*` | Vision, génération d'image |
-| **Métier, développés pour le site** | **24** | `livresagites_*` | **Verbes du domaine éditorial** |
+| Couche | Nombre (31/12/2026) | Nombre (premier relevé) | Préfixe | Nature |
+|--------|---------------------|-------------------------|---------|--------|
+| Natifs WordPress | 43 | 37 | `wp_*` | Posts, users, comments, media, taxonomies, options |
+| Natifs WooCommerce | 25 | 25 | `wc_*` | Produits, commandes, stocks, clients, avis, rapports de vente |
+| Natifs AI-Engine | 2 | 2 | `mwai_*` | Vision, génération d'image |
+| **Métier, développés pour le site** | **24** | **24** | `livresagites_*` | **Verbes du domaine éditorial** |
+| Sonde de vie | 1 | — | `mcp_*` | Répond « présent » ; c'est un outil, pas une méthode |
 
-Les 64 outils natifs sont du **CRUD générique** : ils décrivent
-WordPress, pas le métier. Un agent qui n'aurait qu'eux devrait
-reconstituer la logique éditoriale à coups de requêtes sur des
-tables et des métadonnées — fragile, verbeux, et dangereux.
+Les outils natifs (64 au premier relevé, 70 au second) sont du
+**CRUD générique** : ils décrivent WordPress, pas le métier. Un agent
+qui n'aurait qu'eux devrait reconstituer la logique éditoriale à coups
+de requêtes sur des tables et des métadonnées — fragile, verbeux, et
+dangereux.
 
 Les 24 outils métier sont d'une autre nature. Ils portent des
 **verbes du domaine**, dont voici des représentants :
@@ -312,7 +323,7 @@ soit le CMS ou le langage : la valeur d'un serveur MCP se mesure à
 la distance entre ses outils et le schéma de persistance.
 
 > **Compagnon exécutable.** Le notebook
-> [`auditer-un-serveur-mcp.ipynb`](../03-Functional/03-4-MCP-Server/auditer-un-serveur-mcp.ipynb) convertit
+> [`AIEngine-04b-Auditer-un-serveur-MCP-Python.ipynb`](../03-Functional/03-4-MCP-Server/AIEngine-04b-Auditer-un-serveur-MCP-Python.ipynb) convertit
 > cette leçon en une mesure reproductible : il classe chaque outil d'un
 > catalogue en CRUD générique ou verbe métier et calcule sa distance au
 > schéma de persistance à partir du seul `inputSchema`. Le catalogue audité
@@ -320,7 +331,7 @@ la distance entre ses outils et le schéma de persistance.
 > et un chemin live optionnel permet de le rejouer sur son propre serveur.
 
 > **Notebook compagnon (face protocole).**
-> [`piloter-wordpress-par-mcp.ipynb`](../03-Functional/03-4-MCP-Server/piloter-wordpress-par-mcp.ipynb)
+> [`AIEngine-04-Piloter-WordPress-par-MCP-Python.ipynb`](../03-Functional/03-4-MCP-Server/AIEngine-04-Piloter-WordPress-par-MCP-Python.ipynb)
 > démontre le protocole lui-même contre l'instance jetable : l'endpoint
 > JSON-RPC `mcp/v1/http` (namespace séparé de l'API REST d'administration),
 > le handshake `initialize` avec **négociation de version** réelle, le
@@ -334,7 +345,7 @@ la distance entre ses outils et le schéma de persistance.
 > client viennent du plugin custom, consommables par le même protocole.
 
 > **Notebook compagnon (face autorisation).**
-> [`autour-du-consent-oauth-du-serveur-mcp.ipynb`](../03-Functional/03-4-MCP-Server/autour-du-consent-oauth-du-serveur-mcp.ipynb)
+> [`AIEngine-08-OAuth-du-serveur-MCP-Python.ipynb`](../03-Functional/03-4-MCP-Server/AIEngine-08-OAuth-du-serveur-MCP-Python.ipynb)
 > répond à la question que le précédent laisse ouverte : un client
 > tiers réel (Claude Desktop, un IDE) n'a pas l'application password
 > de l'admin — et ne doit pas l'avoir. Le plugin embarque un serveur
@@ -373,6 +384,43 @@ Deux remarques valables pour tout déploiement :
 - Un jeton MCP est un **secret d'infrastructure** : il ne va ni dans
   un dépôt, ni dans une capture d'écran, ni dans un fichier de
   configuration versionné. Voir la note de méthode ci-dessous.
+
+### Ce que le protocole a changé depuis la première rédaction
+
+*Quatre mesures prises sur l'installation en décembre 2026 (AI-Engine Pro
+3.8.7), en lecture seule ; la date de chacune est dans sa puce. Les
+chemins sont notés tels qu'ils se lisent sur toute installation ; le
+jeton n'y figure jamais.*
+
+- **Une seule route, en Streamable HTTP** (31/12/2026) :
+  `POST /wp-json/mcp/v1/http`, jeton dans l'en-tête `Authorization`.
+  Les routes de l'ancien transport (`/sse`, `/messages`) répondent
+  **404** depuis la 3.6. Un client, un script de test ou une page de
+  documentation encore réglés sur l'ancien transport échouent sans
+  explication : on les réaligne, on ne les contourne pas.
+- **Deux registres d'outils, qui ne disent pas le même nombre**
+  (31/12/2026) : la route HTTP en liste **95**, l'index REST
+  (`/wp-json/mcp/v1/tools`) en liste **94**. L'outil absent du second
+  est la sonde de vie : sur la route HTTP, `ping` est un **outil**
+  (`tools/call`), pas une méthode JSON-RPC, et un compteur lu au
+  mauvais registre sous-estime le catalogue.
+- **Une seconde route porte le jeton dans le chemin** (31/12/2026) :
+  `POST /wp-json/mcp/v1/<jeton>`. Elle répond 200 sans en-tête
+  d'autorisation, et **404** — pas 401 — quand le jeton est faux.
+  Plusieurs clients MCP l'empruntent d'eux-mêmes, parce qu'elle ne
+  demande qu'une adresse. Un jeton dans le chemin se retrouve dans **tous les
+  journaux** : on ne lit jamais une ligne brute de ce journal — heure,
+  code et empreinte du jeton seulement.
+- **Les serveurs MCP externes ne démarrent pas avec toutes les API**
+  (décembre 2026) : sur la 3.8.7, ils partent par l'API *Responses*
+  ou par l'API *Anthropic*, pas par *Chat Completions*. Quand un
+  chatbot « ne voit pas ses outils », l'API choisie est à regarder
+  avant le serveur.
+
+> **Leçon transposable.** Un catalogue d'outils n'est pas un nombre :
+> c'est *une route*, *un registre* et *une date*. Mesurer les trois,
+> et inscrire la date à côté du chiffre — sinon la prochaine lecture
+> croira à une dérive ce qui n'est qu'un changement de version.
 
 ---
 
@@ -429,7 +477,7 @@ atteignables, le coût en appels LLM de chacun, et les champs déclarés mais
 jamais visibles (branches mortes). Auditer un formulaire conditionnel
 suppose d'énumérer ses chemins, pas de relire ses champs.
 
-> **Notebook compagnon.** [`auditer-un-formulaire-conditionnel.ipynb`](../03-Functional/03-2-Forms/auditer-un-formulaire-conditionnel.ipynb)
+> **Notebook compagnon.** [`AIEngine-03b-Auditer-un-formulaire-conditionnel-Python.ipynb`](../03-Functional/03-2-Forms/AIEngine-03b-Auditer-un-formulaire-conditionnel-Python.ipynb)
 > rend cette leçon exécutable : il monte un formulaire de soumission
 > synthétique (Maison Valmont) à sept champs conditionnels et **énumère les
 > chemins terminaux**. Sept champs engendrent treize états distincts (contre
@@ -439,7 +487,7 @@ suppose d'énumérer ses chemins, pas de relire ses champs.
 > fonctionnel. stdlib pure, aucune clé, aucun réseau.
 
 > **Notebook compagnon (face API).**
-> [`administrer-les-formulaires-par-l-api.ipynb`](../03-Functional/03-2-Forms/administrer-les-formulaires-par-l-api.ipynb)
+> [`AIEngine-03-Administrer-les-formulaires-Python.ipynb`](../03-Functional/03-2-Forms/AIEngine-03-Administrer-les-formulaires-Python.ipynb)
 > est la face administrative du même objet : dans AI Engine, un formulaire
 > n'est pas une table mais un **contenu** — un custom post type `mwai_form`
 > avec CRUD unitaire (`forms/create` alloue une coquille vide, `forms/update`
@@ -451,6 +499,83 @@ suppose d'énumérer ses chemins, pas de relire ses champs.
 > dans la version Pro. Le contraste avec les chatbots (carnet chatbots : liste
 > globale remplacée en bloc) porte la leçon d'architecture : deux
 > fonctionnalités, deux styles d'API, deux modèles mentaux.
+
+---
+
+## Parcours 5 — Faire tourner l'ensemble
+
+> Trois leçons d'exploitation, tirées de la mise en service du site
+> public et des contrôles qui le surveillent en 2026. Elles ne
+> dépendent d'aucune donnée du site : structures et gestes seulement.
+
+Un déploiement ne se juge pas à son installation mais à ce qu'il laisse
+voir et à ce que ses contrôles mesurent réellement. Les trois points
+ci-dessous valent pour tout WordPress qui sert du public.
+
+### 1. Un CMS n'a pas de « fichier de travail »
+
+AI-Engine crée son journal à la racine du répertoire des médias
+(`wp-content/uploads/`) tant que son réglage `logs_path` est vide. C'est
+le comportement par défaut, lu dans le code de la 3.8.7
+(`classes/logging.php`, fonction `get_logs_path`) ; seul le nom du
+fichier est aléatoire. Or ce répertoire est celui que le serveur sert
+sans demander de compte, et l'obscurité d'un nom n'est pas un contrôle :
+un listage ouvert ou un réglage affiché le donne.
+
+L'ordre des gestes compte. **Fermer d'abord** — règle du serveur :
+journaux, scripts et archives sous `uploads/` refusés, listage
+interdit. **Corriger la cause ensuite** — écrire le journal ailleurs
+que sous `uploads/`.
+
+Une garde de répertoire se prouve par des fichiers qui **existent** :
+un fichier absent répond 404 avec ou sans règle, il ne prouve rien. On
+interroge un fichier présent, on attend un refus strict, et l'on garde
+un témoin servi, qui doit continuer de répondre.
+
+> **Leçon transposable.** Sur un CMS, un « fichier de travail »
+> n'existe pas : tout ce qu'une extension écrit sous le répertoire servi
+> est une publication. L'inventaire de ce qu'une extension écrit
+> (journal, sauvegarde, cache) fait partie de sa revue de sécurité,
+> au même titre que ses routes.
+
+### 2. Le site « opérationnel » est le site public, pas la copie locale
+
+Quatre régressions consécutives ont été déclarées « site
+opérationnel » sur un test de fumée vert **en local**, alors que le
+site public était cassé d'une façon nouvelle à chaque fois :
+pages vides, puis feuilles de style pointant vers l'adresse locale.
+Deux causes, deux règles :
+
+- Les deux constantes d'URL de WordPress (`WP_HOME`, `WP_SITEURL`) se
+  déduisent de l'en-tête laissé par le proxy inverse ; écrites en dur,
+  elles envoient tous les visiteurs vers une adresse qu'eux seuls
+  n'ont pas.
+- Ce qui doit survivre à un redémarrage vit dans un volume nommé du
+  conteneur, pas dans une liaison vers un dossier de synchronisation
+  cloud : celui-ci met plusieurs minutes à se remplir après le
+  démarrage, et le site démarre avant lui.
+
+Un test de fumée ne vaut que pour **l'adresse qu'il interroge**. Il
+se lance sur le site public, et « opérationnel » ne s'écrit pas sans
+avoir regardé la page rendue.
+
+### 3. Une sonde verte n'est pas une mesure
+
+Deux exemples, tous deux mesurés :
+
+- Un script de fumée cumulant deux cibles rendait un code de sortie
+  nul **même en panne**.
+- Un contrôle de validateurs interrogeait une option et une table qui
+  n'existent pas sous ce nom (préfixe réel des tables, nom réel de
+  l'option) : il ne pouvait ni passer ni échouer sur le bon objet.
+
+Dans les deux cas, le correctif a été de faire mesurer à la sonde
+quelque chose de réel : deux appels séparés, lus séparément ; une
+requête à un catalogue qui existe.
+
+> **Leçon transposable.** Avant de faire confiance à un contrôle, lui
+> faire prouver qu'il peut rougir — le casser exprès, une fois, et lire
+> son code de sortie.
 
 ---
 
@@ -521,6 +646,10 @@ comptages, pas de contenus.
   Parcours 3 sont donnés avec un préfixe substitué `<domaine>_`.
   Ce qui compte pédagogiquement est le *verbe*, pas le préfixe.
 - **Aucune capture d'écran**, pour la raison exposée ci-dessus.
+- **Rien de nominatif dans les ajouts du 31/12/2026** : ni nom de
+  chatbot, ni nom de domaine, ni nom d'hôte, ni identifiant
+  d'environnement. Les mesures sont datées ; les chemins restent
+  génériques.
 
 ---
 
@@ -531,17 +660,30 @@ Relevés directement sur l'installation observée. Ce sont des
 mesures de performance : aucun benchmark n'a été conduit, et aucune
 latence n'est publiée ici.
 
-| Grandeur | Valeur relevée |
-|----------|----------------|
-| Version AI-Engine | Pro 3.4.1 |
-| Outils MCP exposés au total | 88 |
-| dont natifs WordPress (`wp_*`) | 37 |
-| dont natifs WooCommerce (`wc_*`) | 25 |
-| dont natifs AI-Engine (`mwai_*`) | 2 |
-| dont **outils métier** développés pour le site | **24** |
-| Environnements d'embeddings coexistants | 6 |
-| Vecteurs indexés, tous environnements confondus | ~1600 |
-| Familles de modules AI-Engine | 3 (Client, Server, Admin) |
+| Grandeur | Premier relevé | Relevé du 31/12/2026 |
+|----------|----------------|----------------------|
+| Version AI-Engine | Pro 3.4.1 | Pro 3.8.7 |
+| Outils MCP exposés sur la route HTTP | 88 | 95 |
+| — même catalogue, lu à l'index REST (`/tools`) | — | 94 |
+| dont natifs WordPress (`wp_*`) | 37 | 43 |
+| dont natifs WooCommerce (`wc_*`) | 25 | 25 |
+| dont natifs AI-Engine (`mwai_*`) | 2 | 2 |
+| dont sonde de vie (`mcp_*`) | — | 1 |
+| dont **outils métier** développés pour le site | **24** | **24** |
+| Environnements d'embeddings coexistants | 6 | 6 |
+| Environnements de modèles (fournisseurs) | — | 4 |
+| Serveurs MCP externes consommés | — | 2 |
+| Chatbots | — | 6 (1 de repli sans fonction, 4 à 5 fonctions, 1 à 12) |
+| Vecteurs dans le magasin | ~1600 | 1 818 |
+| — dont à jour (`ok`) | — | 1 563 |
+| — dont périmés (`stale`) | — | 143 |
+| — dont orphelins (`orphan`) | — | 112 |
+| Familles de modules AI-Engine | 3 (Client, Server, Admin) | inchangé |
+
+**Ce que le second relevé ajoute.** Le nombre de vecteurs du magasin
+n'est pas un corpus : 255 sur 1 818 (14 %) sont périmés ou orphelins.
+Le compte brut embellit l'index ; l'état de chaque vecteur dit ce qui
+sert vraiment.
 
 > **Ce que ces chiffres ne disent pas.** Ni la latence, ni le coût
 > par requête, ni la qualité du retrieval. Ces grandeurs-là dépendent

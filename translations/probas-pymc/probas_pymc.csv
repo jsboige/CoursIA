@@ -2,11 +2,11 @@ notebook,cell_id,cell_type,src_lang,src_hash,text_fr,text_en,text_es,text_ar,tex
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb,f9888955,code,fr,d8cfd07b7b0f3965,"# Parameters
 BATCH_MODE = ""true""
 ",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb,d5e36ea9,markdown,fr,697823ddb23a83ae,"# PyMC-1 : Configuration et Premier Modèle
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb,d5e36ea9,markdown,fr,aa59ed00437e0e30,"# PyMC-1 : Configuration et Premier Modèle
 
 **Navigation** : [Index](../README.md) | [Fin de série >>](PyMC-02-Gaussian-Mixtures.ipynb)
 
-**Équivalent Infer.NET** : [Infer-01-Setup](../Infer/Infer-01-Setup.ipynb)
+**Équivalent Infer.NET** : [Infer-01-Setup-CSharp](../Infer/Infer-01-Setup-CSharp.ipynb)
 
 **Durée estimee** : 15 minutes
 
@@ -18,7 +18,7 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb,d5e36ea9,markdown,fr,697823ddb
 - Comparer avec l'approche Infer.NET
 
 **Prérequis** : Aucun (premier notebook de la série)
-",,,,,,,,697823ddb23a83ae,,,,,,,,,,,,,,,
+",,,,,,,,aa59ed00437e0e30,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb,824dbcc0,markdown,fr,42db5efd6d441292,## 1. Installation et Import,,,,,,,,42db5efd6d441292,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb,b5e04482,code,fr,e76e22263ee93224,"# Dependances : installer silencieusement seulement ce qui manque.
 # (import-guards deterministes : pas de sortie bruyante 'Requirement already satisfied'
@@ -83,9 +83,9 @@ Infer.NET (**Minka et al., 2018**) est un framework de programmation probabilist
 1. **Définir** le modèle (distributions, relations, observations)
 2. **Echantillonner** le posterior (`pm.sample`)
 3. **Analyser** les résultats (ArviZ: traces, summaries, plots)",,,,,,,,b28c192f92eab99b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb,6ac1fbc8,markdown,fr,d1d761b8a52c60d8,"## 3. Exemple : Le Biais d'une Piece
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb,6ac1fbc8,markdown,fr,75187c24d8d92518,"## 3. Exemple : Le Biais d'une Piece
 
-Le point de départ de Infer-01-Setup (deux pieces) ; ici on simplifie volontairement a **une seule** piece : on lance une piece 10 fois, on observe 7 faces. Quelle est la probabilité de face, et quel est l'intervalle de credibilite de ce biais après observation ?",,,,,,,,d1d761b8a52c60d8,,,,,,,,,,,,,,,
+Le point de départ de Infer-01-Setup-CSharp (deux pieces) ; ici on simplifie volontairement a **une seule** piece : on lance une piece 10 fois, on observe 7 faces. Quelle est la probabilité de face, et quel est l'intervalle de credibilite de ce biais après observation ?",,,,,,,,75187c24d8d92518,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb,62138dcd,code,fr,0e65788380ffa670,"# Donnees observees : 10 lancers, 7 faces
 n_lancers = 10
 n_faces = 7
@@ -513,11 +513,11 @@ parametrisation, voir **PyMC-11-Modèles-Hiérarchiques**.
 ***
 
 **Retour au sommaire** : [Index Probas](../README.md)",,,,,,,,505866e71a933b3a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures.ipynb,fde6ae1d,markdown,fr,be6f1750d64f2281,"# PyMC-2 : Distributions Gaussiennes et Mélanges
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures.ipynb,fde6ae1d,markdown,fr,9d061daa8084fedd,"# PyMC-2 : Distributions Gaussiennes et Mélanges
 
 **Navigation** : [Index](../README.md) | [<< PyMC-1](PyMC-01-Setup.ipynb) | [PyMC-2b >>](PyMC-02b-Debugging-Python.ipynb)
 
-**Equivalent Infer.NET** : [Infer-02-Gaussian-Mixtures](../Infer/Infer-02-Gaussian-Mixtures.ipynb)
+**Equivalent Infer.NET** : [Infer-02-Gaussian-Mixtures-CSharp](../Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb)
 
 
 **Durée estimée** : 50 minutes
@@ -532,7 +532,7 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures.ipynb,fde6ae1d,markdown,
 
 **Convention de numerotation `code[N]`** : `code[0]` designe la cellule de setup (imports et version PyMC) ; `code[N]` pour N >= 1 designe la N-ieme cellule code utile, dans l'ordre ou elle apparait dans le notebook. Les autres notebooks du dépôt utilisent la numerotation canonique 1-indexee ; ce notebook-ci preserve sa convention locale par souci de continuite pédagogique.
 
-",,,,,,,,be6f1750d64f2281,,,,,,,,,,,,,,,
+",,,,,,,,9d061daa8084fedd,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures.ipynb,9d4770c2,markdown,fr,3a0e224ce54b5acc,"## 1. Le Scénario du Cycliste
 
 Vous vous rendez au travail a velo chaque jour. Votre temps de trajet varie.
@@ -1450,12 +1450,12 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures.ipynb,fuse-16,markdown,f
 - Carpenter et al. 2017. *Stan: A Probabilistic Programming Language*. JSS.
 - PyMC Team 2024. *PyMC 6.3.2 documentation*. https://www.pymc.io/
 ",,,,,,,,20e70f358c508869,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-02b-Debugging-Python.ipynb,a09b80c5,markdown,fr,cc405929ec11f7f8,"# PyMC-02b-Debugging-Python : Troubleshooting et Bonnes Pratiques
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-02b-Debugging-Python.ipynb,a09b80c5,markdown,fr,56cadf9e8d0f1a35,"# PyMC-02b-Debugging-Python : Troubleshooting et Bonnes Pratiques
 
 **Série** : Programmation probabiliste avec PyMC (02b/20)  
 **Durée estimee** : 45 minutes  
 **Prérequis** : [PyMC-02-Gaussian-Mixtures](PyMC-02-Gaussian-Mixtures.ipynb)
-**Jumeau C#** : [Infer-02b-Debugging-Bonnes-Pratiques](../Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb)
+**Jumeau C#** : [Infer-02b-Debugging-Bonnes-Pratiques-CSharp](../Infer/Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb)
 
 ***
 
@@ -1474,7 +1474,7 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-02b-Debugging-Python.ipynb,a09b80c5,markdown,
 |-----------|--------|
 | [PyMC-2-Gaussian-Mixtures](PyMC-02-Gaussian-Mixtures.ipynb) | [PyMC-3-Factor-Graphs](PyMC-03-Factor-Graphs.ipynb) |
 
-***",,,,,,,,cc405929ec11f7f8,,,,,,,,,,,,,,,
+***",,,,,,,,56cadf9e8d0f1a35,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-02b-Debugging-Python.ipynb,81322ef1,markdown,fr,e79ffbc6e4857f98,## 1. Configuration,,,,,,,,e79ffbc6e4857f98,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-02b-Debugging-Python.ipynb,8bffbe67,code,fr,05a3aabc35def4a4,"import numpy as np
 import pymc as pm
@@ -2324,11 +2324,11 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-02b-Debugging-Python.ipynb,3fef01be,markdown,
 **Retour au sommaire** : [Index Probas](../README.md)
 
 **Navigation** : [<< PyMC-2 (Gaussian Mixtures)](PyMC-02-Gaussian-Mixtures.ipynb) | [PyMC-3 (Factor Graphs) >>](PyMC-03-Factor-Graphs.ipynb)",,,,,,,,823051da6a08cb36,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb,28974d5e,markdown,fr,03ecdda61738af7a,"# PyMC-3 : Graphes de Facteurs et Inference Discrete
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb,28974d5e,markdown,fr,5b678aba997aba45,"# PyMC-3 : Graphes de Facteurs et Inference Discrete
 
 **Navigation** : [Index](../README.md) | [<< PyMC-2](PyMC-02-Gaussian-Mixtures.ipynb) | [PyMC-4 >>](PyMC-04-Bayesian-Networks.ipynb)
 
-**Équivalent Infer.NET** : [Infer-03-Factor-Graphs](../Infer/Infer-03-Factor-Graphs.ipynb)
+**Équivalent Infer.NET** : [Infer-03-Factor-Graphs-CSharp](../Infer/Infer-03-Factor-Graphs-CSharp.ipynb)
 
 
 **Durée estimee** : 45 minutes
@@ -2340,7 +2340,7 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb,28974d5e,markdown,fr,0
 - Comparer Variable.If/Case (Infer.NET) vs pt.switch (PyMC)
 
 **Prérequis** : PyMC-1 a PyMC-2, probabilités discretes
-",,,,,,,,03ecdda61738af7a,,,,,,,,,,,,,,,
+",,,,,,,,5b678aba997aba45,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb,910eeabc,code,fr,ca447f6593790106,"try:
     import numpy as np
     NUMPY_AVAILABLE = True
@@ -2375,7 +2375,7 @@ if NUMPY_AVAILABLE and PYMC_AVAILABLE:
     print(f""PyMC version: {pm.__version__}"")
 else:
     print(""PyMC n'est pas installe. Executez: pip install pymc arviz matplotlib numpy scipy"")",,,,,,,,ca447f6593790106,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb,86532f58,markdown,fr,14bde2f7bc4dc54f,"## 1. Le Problème Murder Mystery
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb,86532f58,markdown,fr,812f8c5bdbaa2b57,"## 1. Le Problème Murder Mystery
 
 ### Histoire
 
@@ -2389,9 +2389,9 @@ On sait que :
 
 On decouvre que le **revolver appartient a Colonel Mustard**. Qui est le coupable ?
 
-> *Source.* Le « Murder Mystery » (M. Boddy, Miss Scarlet, Colonel Mustard, Mrs. Peacock) est l'exemple introductif phare du **chapitre 1** de Winn & Bishop, *Model-Based Machine Learning* (2019, [mbmlbook.com](https://www.mbmlbook.com)) — conçu pour faire émerger l'inférence bayésienne *via* un récit, sans équation, en révisant itérativement les *a priori* à chaque indice. Le notebook en reprend l'énoncé et le résout en PyMC (`pm.Categorical` + vraisemblance conditionnelle) ; le twin Infer.NET utilise `Variable.Discrete` + `Variable.If/Case` (voir [Infer-3](../Infer/Infer-03-Factor-Graphs.ipynb)).
+> *Source.* Le « Murder Mystery » (M. Boddy, Miss Scarlet, Colonel Mustard, Mrs. Peacock) est l'exemple introductif phare du **chapitre 1** de Winn & Bishop, *Model-Based Machine Learning* (2019, [mbmlbook.com](https://www.mbmlbook.com)) — conçu pour faire émerger l'inférence bayésienne *via* un récit, sans équation, en révisant itérativement les *a priori* à chaque indice. Le notebook en reprend l'énoncé et le résout en PyMC (`pm.Categorical` + vraisemblance conditionnelle) ; le twin Infer.NET utilise `Variable.Discrete` + `Variable.If/Case` (voir [Infer-3](../Infer/Infer-03-Factor-Graphs-CSharp.ipynb)).
 
-**Le modèle vu comme deux facteurs.** Tout ce que PyMC va échantillonner est déjà contenu dans deux tables locales : le facteur *a priori* `f1(coupable) = (0.6, 0.3, 0.1)` et le facteur de vraisemblance `f2(arme=Mustard | coupable) = 0.9` si Mustard, `0.1` sinon. La distribution jointe est leur produit — c'est littéralement le « graphe de facteurs » du titre : une variable `coupable`, deux facteurs accrochés, une observation `arme_mustard = 1`. L'interprétation de la section 1 montrera que l'on peut faire le calcul exact à la main sur ces deux tables ; MCMC va le redécouvrir tout seul.",,,,,,,,14bde2f7bc4dc54f,,,,,,,,,,,,,,,
+**Le modèle vu comme deux facteurs.** Tout ce que PyMC va échantillonner est déjà contenu dans deux tables locales : le facteur *a priori* `f1(coupable) = (0.6, 0.3, 0.1)` et le facteur de vraisemblance `f2(arme=Mustard | coupable) = 0.9` si Mustard, `0.1` sinon. La distribution jointe est leur produit — c'est littéralement le « graphe de facteurs » du titre : une variable `coupable`, deux facteurs accrochés, une observation `arme_mustard = 1`. L'interprétation de la section 1 montrera que l'on peut faire le calcul exact à la main sur ces deux tables ; MCMC va le redécouvrir tout seul.",,,,,,,,812f8c5bdbaa2b57,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb,a7fc7c4a,code,fr,1e99cc2650813f3a,"# Modele Murder Mystery avec PyMC
 # Equivalent Infer.NET : Variable.Discrete + Variable.If/Case
 
@@ -2765,11 +2765,11 @@ Les graphes de facteurs offrent une représentation visuelle et algorithmique de
 **Navigation** : [<< PyMC-2b (Debugging)](PyMC-02b-Debugging-Python.ipynb) | [PyMC-4 (Bayesian Networks) >>](PyMC-04-Bayesian-Networks.ipynb)
 
 **Retour au sommaire** : [Index Probas](../README.md)",,,,,,,,2b950199b21342d3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb,6ddc2b96,markdown,fr,c7a28b6bc7fe07eb,"# PyMC-4 : Réseaux Bayesiens
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb,6ddc2b96,markdown,fr,0408b83a95448d37,"# PyMC-4 : Réseaux Bayesiens
 
 **Navigation** : [Index](../README.md) | [<< PyMC-3](PyMC-03-Factor-Graphs.ipynb) | [PyMC-5 >>](PyMC-05-Causal-Inference.ipynb)
 
-**Equivalent Infer.NET** : [Infer-04-Bayesian-Networks](../Infer/Infer-04-Bayesian-Networks.ipynb)
+**Equivalent Infer.NET** : [Infer-04-Bayesian-Networks-CSharp](../Infer/Infer-04-Bayesian-Networks-CSharp.ipynb)
 
 
 **Durée estimee** : 55 minutes
@@ -2786,7 +2786,7 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb,6ddc2b96,markdown,
 ### References fondatrices
 
 Les réseaux bayesiens sont formalises par **Pearl (1988)**, *Probabilistic Reasoning in Intelligent Systems* (Morgan Kaufmann). L'inference exacte par junction tree est due a **Lauritzen & Spiegelhalter (1988)**, *Local Computations with Probabilities on Graphical Structures*, JRSS B 50(2), et **Jensen, Lauritzen & Olesen (1990)**, *Bayesian updating in récursive graphical models by local computations*, SIAM J. Numer. Anal. 27(2).
-",,,,,,,,c7a28b6bc7fe07eb,,,,,,,,,,,,,,,
+",,,,,,,,0408b83a95448d37,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb,978a8128,markdown,fr,35e22697fe8f2487,"## 1. Le Réseau Wet Grass
 
 ### Structure du réseau
@@ -3804,7 +3804,7 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb,bcfe0a5e,markdown,
 ***
 
 **Retour au sommaire** : [Index Probas](../README.md)",,,,,,,,82c28e615edcf9fd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb,fuse-15,markdown,fr,a31bf0928d148e1a,"| Aspect | Infer.NET | PyMC |
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb,fuse-15,markdown,fr,c107f58cd2b357ff,"| Aspect | Infer.NET | PyMC |
 |--------|-----------|------|
 | **Inférence** | Expectation Propagation (EP) ou Variational Message Passing (VMP) | MCMC (NUTS, Metropolis) ou ADVI |
 | **Variables discretes** | Natives (Bernoulli, Discrete) | pm.Bernoulli + BinaryGibbsMetropolis |
@@ -3817,9 +3817,9 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb,fuse-15,markdown,f
 
 ### Quand utiliser quoi ?
 
-- **Infer.NET** : réseaux bayésiens classiques avec beaucoup d'inférence conditionnelle (EP converge vite). Attention : sur un graphe à boucles, EP est une **approximation** -- le carnet jumeau [Infer-04](../Infer/Infer-04-Bayesian-Networks.ipynb) le mesure sur ce même réseau (marginale `0.598` pour une valeur exacte de `0.647`, soit ~8 % d'écart) ; EP n'est exact que sur les arbres.
+- **Infer.NET** : réseaux bayésiens classiques avec beaucoup d'inférence conditionnelle (EP converge vite). Attention : sur un graphe à boucles, EP est une **approximation** -- le carnet jumeau [Infer-04](../Infer/Infer-04-Bayesian-Networks-CSharp.ipynb) le mesure sur ce même réseau (marginale `0.598` pour une valeur exacte de `0.647`, soit ~8 % d'écart) ; EP n'est exact que sur les arbres.
 - **PyMC** : Modèles hiérarchiques complexes, integration avec d'autres modèles probabilistes (regression, melanges), besoin de posterieures exactes.
-- **pgmpy** (alternative) : bibliothèque Python dediee aux réseaux bayésiens avec belief propagation exact pour les poly-arbres.",,,,,,,,a31bf0928d148e1a,,,,,,,,,,,,,,,
+- **pgmpy** (alternative) : bibliothèque Python dediee aux réseaux bayésiens avec belief propagation exact pour les poly-arbres.",,,,,,,,c107f58cd2b357ff,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb,hand-med,markdown,fr,1c2f932374b706e3,"## Exemple guidé — Diagnostic médical
 
 > **Exemple guidé, ancien exercice « Diagnostic médical ».** Résolution soumise par `oubiM` (PR #31006), conservée telle quelle et créditée. Les quatre questions reçoivent ci-dessous une réponse mesurée, puis vérifiée exactement ; l'exercice de remplacement est l'exercice 6, juste après.
@@ -4122,7 +4122,7 @@ Ce notebook a illustre :
 - PyMC Team 2024. *PyMC 6.3.2 documentation*. https://www.pymc.io/
 - Carpenter et al. 2017. *Stan: A Probabilistic Programming Language*. Journal of Statistical Software.
 ",,,,,,,,28c3ceedf94672d1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb,b5a4a10f,markdown,fr,ad4b23155fd3bccc,"# PyMC-05-Causal-Inference : Inference Causale et do-calculus
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb,b5a4a10f,markdown,fr,c0ec69e8d2247417,"# PyMC-05-Causal-Inference : Inference Causale et do-calculus
 
 **Série** : Programmation Probabiliste avec PyMC (5 / parité Infer.NET)
 **Durée estimee** : 65 minutes
@@ -4144,9 +4144,9 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb,b5a4a10f,markdown,f
 |-----------|---------|
 | [PyMC-04-Bayesian-Networks](PyMC-04-Bayesian-Networks.ipynb) | [PyMC-06-Skills-IRT](PyMC-06-Skills-IRT.ipynb) |
 
-> **Note de numerotation** : ce notebook porte le numéro **5** par **parité** avec son jumeau C# [Infer-05-Causal-Inference](../Infer/Infer-05-Causal-Inference.ipynb). Le sujet d'Infer-21 (Thompson Sampling) est, cote Python, **integre dans** [DecPyMC-07b](../DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb) (sections 3 et 4, bandits bayesiens) — d'ou l'absence d'un PyMC-21 distinct.
+> **Note de numerotation** : ce notebook porte le numéro **5** par **parité** avec son jumeau C# [Infer-05-Causal-Inference-CSharp](../Infer/Infer-05-Causal-Inference-CSharp.ipynb). Le sujet d'Infer-21 (Thompson Sampling) est, cote Python, **integre dans** [DecPyMC-07b](../DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb) (sections 3 et 4, bandits bayesiens) — d'ou l'absence d'un PyMC-21 distinct.
 
-> **Ponts inter-series** : le versant **message passing** (Infer.NET, effet causal *calcule* par EP/VMP) est dans [Infer-05-Causal-Inference](../Infer/Infer-05-Causal-Inference.ipynb) ; le versant **symbolique** (Java/Tweety, raisonneur contrefactuel propositionnel) est dans [Tweety-11-Causal-Python](../../SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb). Ce notebook en est le versant **probabiliste MCMC + enumeration exacte**, ou l'opérateur `do` est une **transformation de graphe native** de PyMC.",,,,,,,,ad4b23155fd3bccc,,,,,,,,,,,,,,,
+> **Ponts inter-series** : le versant **message passing** (Infer.NET, effet causal *calcule* par EP/VMP) est dans [Infer-05-Causal-Inference-CSharp](../Infer/Infer-05-Causal-Inference-CSharp.ipynb) ; le versant **symbolique** (Java/Tweety, raisonneur contrefactuel propositionnel) est dans [Tweety-11-Causal-Python](../../SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb). Ce notebook en est le versant **probabiliste MCMC + enumeration exacte**, ou l'opérateur `do` est une **transformation de graphe native** de PyMC.",,,,,,,,c0ec69e8d2247417,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb,715907fb,markdown,fr,9aa9e218d5d2af30,"## 1. Pourquoi la causalite ? — L'échelle de Pearl
 
 La probabilité seule répond aux questions d'**association**. Mais de nombreuses questions pratiques sont **causales** :
@@ -4457,7 +4457,7 @@ Trois lectures du **même** SCM, trois verdicts :
 - **Interventionnel** : `P(Rec|do(Drug)) = 0.700` contre `0.500` — l'effet causal vrai, obtenu en coupant l'arc `Severité → Drug` (mutilation) ou, de façon équivalente, par l'ajustement backdoor sur la sévérité de la section 5.
 
 La leçon pratique : **aucun intervalle de confiance sur l'agrégé ne corrige ce biais** — c'est un défaut de structure du graphe, pas un problème de taille d'échantillon. Seule la question causale bien posée (`do`, ou ajustement sur un ensemble Z validé par le critère backdoor) restaure le bon signe.",,,,,,,,caf556b0e5c03fd6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb,055e8d7c,markdown,fr,02ae923bb43cb4ff,"## 8. Médiation — effet direct et effet indirect naturels
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb,055e8d7c,markdown,fr,7920ee156763239d,"## 8. Médiation — effet direct et effet indirect naturels
 
 Le `do()` débranche la cause de ses effets ; la **médiation** demande une chirurgie plus fine : parmi l'effet total de `x` sur `y`, **combien passe par le médiateur `m`** (`x -> m -> y`) et combien par le chemin **direct** (`x -> y`) ?
 
@@ -4468,7 +4468,7 @@ Deux familles d'effets, deux façons de « figer » le médiateur :
   **NDE** $= \sum_m P(m \mid do(x{=}0)) \cdot [P(y{=}1 \mid do(x{=}1), do(m)) - P(y{=}1 \mid do(x{=}0), do(m))]$,
   **NIE** $= \sum_m [P(m \mid do(x{=}1)) - P(m \mid do(x{=}0))] \cdot P(y{=}1 \mid do(x{=}1), do(m))$.
 
-Ces quantités « cross-world » sont calculables **par énumération sur le SCM connu** (aucun confondeur `m <- u -> y` : la sequential ignorability tient — c'est l'hypothèse qui tombe en terrain réel). L'identité **NDE + NIE = TE** est algébrique (téléscopage des sommes) ; ce qui n'est **pas** garanti, c'est le raccourci `NDE = CDE(m)` — exact seulement sans interaction `x`×`m` (le jumeau .NET [Infer-5](../Infer/Infer-05-Causal-Inference.ipynb) mesure un monde **avec** interaction où ce raccourci dérive ; ici, monde **sans** interaction) :",,,,,,,,02ae923bb43cb4ff,,,,,,,,,,,,,,,
+Ces quantités « cross-world » sont calculables **par énumération sur le SCM connu** (aucun confondeur `m <- u -> y` : la sequential ignorability tient — c'est l'hypothèse qui tombe en terrain réel). L'identité **NDE + NIE = TE** est algébrique (téléscopage des sommes) ; ce qui n'est **pas** garanti, c'est le raccourci `NDE = CDE(m)` — exact seulement sans interaction `x`×`m` (le jumeau .NET [Infer-5](../Infer/Infer-05-Causal-Inference-CSharp.ipynb) mesure un monde **avec** interaction où ce raccourci dérive ; ici, monde **sans** interaction) :",,,,,,,,7920ee156763239d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb,71042066,code,fr,b67c0d60cb1da5c1,"# MEDIATION : x (formation) -> m (competences) -> y (promotion) + chemin direct x -> y.
 # Monde SANS interaction : l'effet direct (+0.2) est le meme a m fixe haut ou bas.
 med_scm = [
@@ -4605,7 +4605,7 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb,c0961fd6,markdown,f
 |------------|-------|---------|
 | **Backdoor** | Confondeur `U` **observe** | `P(Y\|do(X)) = Somme_u P(Y\|X,u)P(u)` |
 | **Front-door** | Confondeur non observe, mediateur `M` observe | `P(Y\|do(X)) = Somme_m P(M=m\|X) Somme_x' P(Y\|M=m,x')P(x')` |",,,,,,,,d30944c3a152d638,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb,7b1ea4a5,markdown,fr,a3e91699352939cf,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb,7b1ea4a5,markdown,fr,75386eb02850baaa,"## Vérifiez votre compréhension
 
 **1. Le baromètre qui baisse est associé à la tempête (`0.656`), mais provoquer sa chute ne change rien (`0.310`). Quelle variable explique cet écart ?**
 
@@ -4639,7 +4639,7 @@ La lecture causale (`0.700` contre `0.500` sous `do`) est la bonne. L'agrégat (
 <details>
 <summary>Réponse</summary>
 
-Si — `NDE + NIE = TE` est une **identité algébrique**, vraie par téléscopage des sommes quel que soit le monde, et la section 8 du carnet le dit explicitement. Ce qui n'est **pas** garanti, c'est le raccourci `NDE = CDE(m)`, exact seulement en l'absence d'interaction `x × m`. C'est le cas ici : le monde est déclaré sans interaction, et le carnet le vérifie en montrant `CDE(1) = CDE(0) = 0.200`. Dans un monde **avec** interaction, `NDE + NIE = TE` tient toujours, mais `NDE` cesse d'égaler le `CDE(m)` — c'est ce cas que mesure le jumeau [Infer-5](../Infer/Infer-05-Causal-Inference.ipynb).
+Si — `NDE + NIE = TE` est une **identité algébrique**, vraie par téléscopage des sommes quel que soit le monde, et la section 8 du carnet le dit explicitement. Ce qui n'est **pas** garanti, c'est le raccourci `NDE = CDE(m)`, exact seulement en l'absence d'interaction `x × m`. C'est le cas ici : le monde est déclaré sans interaction, et le carnet le vérifie en montrant `CDE(1) = CDE(0) = 0.200`. Dans un monde **avec** interaction, `NDE + NIE = TE` tient toujours, mais `NDE` cesse d'égaler le `CDE(m)` — c'est ce cas que mesure le jumeau [Infer-5](../Infer/Infer-05-Causal-Inference-CSharp.ipynb).
 
 </details>
 
@@ -4652,7 +4652,7 @@ Cette section déroule **le même do-calculus dans d'autres paradigmes**.
 Ce notebook traite le `do()` en **probabiliste MCMC + énumération exacte** (`pm.do`). Le **même opérateur** structure trois autres séries du dépôt, chacune dans un paradigme différent :
 
 - **Symbolique (Java/Tweety)** : [Tweety-11-Causal-Python](../../SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb) — `do()` et contrefactuels par raisonnement **propositionnel** (`scm.intervene`), sans probabilités.
-- **Bayésien par message passing (Infer.NET)** : [Infer-05-Causal-Inference](../Infer/Infer-05-Causal-Inference.ipynb) — mêmes effets **calculés** par message passing (EP/VMP par défaut), avec mutilation du graphe. Ce message passing est *exact* sur ces réseaux discrets sans boucle, mais c'est une inférence **approchée** en général — à la différence de l'énumération exhaustive de ce notebook.
+- **Bayésien par message passing (Infer.NET)** : [Infer-05-Causal-Inference-CSharp](../Infer/Infer-05-Causal-Inference-CSharp.ipynb) — mêmes effets **calculés** par message passing (EP/VMP par défaut), avec mutilation du graphe. Ce message passing est *exact* sur ces réseaux discrets sans boucle, mais c'est une inférence **approchée** en général — à la différence de l'énumération exhaustive de ce notebook.
 - **Théorie de l'information / émergence (ICT)** : [ICT-04-CausalEmergence-Python](../../IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb) — l'intervention `do(X_t = x)` devient une **distribution uniforme** `p(C)` sur les états ; le do-calculus y mesure *à quelle échelle* la causalité est la plus effective (EI / CP).
 - **Pré-requis Python** : [PyMC-04-Bayesian-Networks](PyMC-04-Bayesian-Networks.ipynb) démontre la même distinction entre observation et intervention.
 
@@ -4662,12 +4662,12 @@ Ce notebook traite le `do()` en **probabiliste MCMC + énumération exacte** (`p
 
 ***
 
-[← PyMC-04-Bayesian-Networks](PyMC-04-Bayesian-Networks.ipynb) | [PyMC-06-Skills-IRT](PyMC-06-Skills-IRT.ipynb) | [Retour a la série](README.md)",,,,,,,,a3e91699352939cf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-06-Skills-IRT.ipynb,4a471023,markdown,fr,884f2577cbcf0f26,"# PyMC-6 : Modèles de Competences (IRT et DINA)
+[← PyMC-04-Bayesian-Networks](PyMC-04-Bayesian-Networks.ipynb) | [PyMC-06-Skills-IRT](PyMC-06-Skills-IRT.ipynb) | [Retour a la série](README.md)",,,,,,,,75386eb02850baaa,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-06-Skills-IRT.ipynb,4a471023,markdown,fr,3858d15d05b3cf99,"# PyMC-6 : Modèles de Competences (IRT et DINA)
 
 **Navigation** : [Index](../README.md) | [<< PyMC-5](PyMC-05-Causal-Inference.ipynb) | [PyMC-7 >>](PyMC-07-TrueSkill.ipynb)
 
-**Equivalent Infer.NET** : [Infer-06-Skills-IRT](../Infer/Infer-06-Skills-IRT.ipynb)
+**Equivalent Infer.NET** : [Infer-06-Skills-IRT-CSharp](../Infer/Infer-06-Skills-IRT-CSharp.ipynb)
 
 
 **Durée estimee** : 60 minutes
@@ -4682,7 +4682,7 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-06-Skills-IRT.ipynb,4a471023,markdown,fr,884f
 
 
 **Plan du notebook** : 1. Introduction à l'évaluation cognitive ; 2. Modèle IRT (données, inférence MCMC, résultats, visualisation) ; 3. Évaluation par la courbe ROC ; 4. Modèle DINA (données, inférence hybride, profils de compétences) ; 5. Priors informatifs ; 6. Comparaison IRT vs DINA. Trois exercices prolongent le parcours : évaluer un nouvel étudiant avec DINA, comparer deux classes, implémenter le modèle 2PL.
-",,,,,,,,884f2577cbcf0f26,,,,,,,,,,,,,,,
+",,,,,,,,3858d15d05b3cf99,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-06-Skills-IRT.ipynb,35fc902f,code,fr,594091244ed1cd62,"import warnings
 # arviz (FutureWarning de refactor) et pytensor (""could not link BLAS"", advisory de perf, pas de correctness)
 # leakent le chemin absolu du fichier source site-packages ; on les filtre. Les alertes utiles (R-hat, ESS) restent visibles.
@@ -5499,11 +5499,11 @@ Ce notebook a comparé deux modélisations des compétences sur un jeu de donné
 ***
 
 **Retour au sommaire** : [Index Probas](../README.md)",,,,,,,,a278a614258d52f5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-07-TrueSkill.ipynb,706bed3c,markdown,fr,c9e00145764c3f87,"# PyMC-7 : TrueSkill - Classement et Apprentissage en Ligne
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-07-TrueSkill.ipynb,706bed3c,markdown,fr,a34371f285e74381,"# PyMC-7 : TrueSkill - Classement et Apprentissage en Ligne
 
 **Navigation** : [Index](../README.md) | [<< PyMC-6](PyMC-06-Skills-IRT.ipynb) | [PyMC-8 >>](PyMC-08-Classification.ipynb)
 
-**Equivalent Infer.NET** : [Infer-07-TrueSkill](../Infer/Infer-07-TrueSkill.ipynb)
+**Equivalent Infer.NET** : [Infer-07-TrueSkill-CSharp](../Infer/Infer-07-TrueSkill-CSharp.ipynb)
 
 
 **Durée estimee** : 55 minutes
@@ -5515,7 +5515,7 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-07-TrueSkill.ipynb,706bed3c,markdown,fr,c9e00
 - Etendre aux équipes et multi-joueurs
 
 **Prérequis** : PyMC-6 (modèles de competences IRT), statistiques
-",,,,,,,,c9e00145764c3f87,,,,,,,,,,,,,,,
+",,,,,,,,a34371f285e74381,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-07-TrueSkill.ipynb,5ad1ba8f,code,fr,5f1389b8deaa3710,"try:
     import numpy as np
     NUMPY_AVAILABLE = True
@@ -6231,11 +6231,11 @@ TrueSkill et son successeur TrueSkill 2 sont des modèles de classement bases su
 ***
 
 **Retour au sommaire** : [Index Probas](../README.md)",,,,,,,,a51a8c75e45a45ac,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-08-Classification.ipynb,75ef92e0,markdown,fr,d883f3e033891a3e,"# PyMC-8 : Classification Bayesienne et Tests A/B
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-08-Classification.ipynb,75ef92e0,markdown,fr,0bbe9c76f5e86291,"# PyMC-8 : Classification Bayesienne et Tests A/B
 
 **Navigation** : [Index](../README.md) | [<< PyMC-7](PyMC-07-TrueSkill.ipynb) | [PyMC-09 >>](PyMC-09-Model-Selection.ipynb)
 
-**Variante jumelle** : [Infer-08-Classification](../Infer/Infer-08-Classification.ipynb) — correspondance : équivalence vérifiée · noyau : `python3` (PyMC) · différence utile : les deux jumeaux mesurent la calibration hors échantillon (AUC, Brier) ; seul ce carnet ajoute la **recalibration** (Exercice 3 : température scaling du contre-témoin). Le jumeau C# implémente et valide la Bayes Point Machine sur données 2D et développe la régression logistique multi-caractéristiques.
+**Variante jumelle** : [Infer-08-Classification-CSharp](../Infer/Infer-08-Classification-CSharp.ipynb) — correspondance : équivalence vérifiée · noyau : `python3` (PyMC) · différence utile : les deux jumeaux mesurent la calibration hors échantillon (AUC, Brier) ; seul ce carnet ajoute la **recalibration** (Exercice 3 : température scaling du contre-témoin). Le jumeau C# implémente et valide la Bayes Point Machine sur données 2D et développe la régression logistique multi-caractéristiques.
 
 
 **Durée estimee** : 50 minutes
@@ -6249,7 +6249,7 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-08-Classification.ipynb,75ef92e0,markdown,fr,
 **Prérequis** : PyMC-1 a PyMC-4, statistiques (loi binomiale, test d'hypothèse)
 
 
-**Plan** : 1. Bayes Point Machine (probit) et frontière de décision ; 2. test A/B bayésien ; 3. impact de la taille d'échantillon ; 4. visualisation des distributions ; 5. application au CTR ; 6. calibration hors échantillon (exemple exécuté) ; 7. comparaison Infer.NET/PyMC.",,,,,,,,d883f3e033891a3e,,,,,,,,,,,,,,,
+**Plan** : 1. Bayes Point Machine (probit) et frontière de décision ; 2. test A/B bayésien ; 3. impact de la taille d'échantillon ; 4. visualisation des distributions ; 5. application au CTR ; 6. calibration hors échantillon (exemple exécuté) ; 7. comparaison Infer.NET/PyMC.",,,,,,,,0bbe9c76f5e86291,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-08-Classification.ipynb,3cc69a7e,code,fr,5f1389b8deaa3710,"try:
     import numpy as np
     NUMPY_AVAILABLE = True
@@ -6742,11 +6742,11 @@ La classification bayesienne estime P(classe|features) en combinant prior et vra
 ***
 
 **Retour au sommaire** : [Index Probas](../README.md)",,,,,,,,6b3070ef21aa38b7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-09-Model-Selection.ipynb,a1b2c3d0,markdown,fr,44c9e508a3094e3a,"# PyMC-09 : Sélection de Modèles et Comparaison Bayesienne
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-09-Model-Selection.ipynb,a1b2c3d0,markdown,fr,d1561d85c2eb5b74,"# PyMC-09 : Sélection de Modèles et Comparaison Bayesienne
 
 **Navigation** : [Index](../README.md) | [<< PyMC-8](PyMC-08-Classification.ipynb) | [PyMC-10 >>](PyMC-10-Topic-Models.ipynb)
 
-**Equivalent Infer.NET** : [Infer-09-Model-Sélection](../Infer/Infer-09-Model-Selection.ipynb)
+**Equivalent Infer.NET** : [Infer-09-Model-Sélection](../Infer/Infer-09-Model-Selection-CSharp.ipynb)
 
 
 **Durée estimee** : 45 minutes
@@ -6785,7 +6785,7 @@ qui produit une estimation stable du leave-one-out predictive accuracy.
 **Référence** : Vehtari, Gelman, Gabry (2017), *Practical Bayesian model évaluation using
 leave-one-out cross-validation and WAIC*, Statistics and Computing 27(5), 1413-1432.
 DOI : 10.1007/s11222-016-9696-4.
-",,,,,,,,44c9e508a3094e3a,,,,,,,,,,,,,,,
+",,,,,,,,d1561d85c2eb5b74,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-09-Model-Selection.ipynb,b2c3d4e1,code,fr,fafeab0815bbca77,"import warnings
 
 # Trois familles d'avertissements Python apparaissent dans ce notebook :
@@ -7813,11 +7813,11 @@ API depuis la 1.0.
 - Vehtari, A., Gelman, A., & Gabry, J. (2017). *Practical Bayesian model evaluation using leave-one-out cross-validation and WAIC.* Statistics and Computing 27(5). doi:10.1007/s11222-016-9696-4
 - Kumar, R., Carroll, C., Hartikainen, A., & Martin, O. (2019). *ArviZ: a unified library for exploratory analysis of Bayesian models in Python.* JOSS 4(33).
 ",,,,,,,,7f52f631397ce98f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-10-Topic-Models.ipynb,a1b2c3d0,markdown,fr,5d262c5f4d94707f,"# PyMC-10 : Modèles de Sujets (Topic Models) et LDA
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-10-Topic-Models.ipynb,a1b2c3d0,markdown,fr,e507c7129c06cb89,"# PyMC-10 : Modèles de Sujets (Topic Models) et LDA
 
 **Navigation** : [Index](../README.md) | [<< PyMC-09](PyMC-09-Model-Selection.ipynb) | [PyMC-11 >>](PyMC-11-Modeles-Hierarchiques.ipynb)
 
-**Équivalent Infer.NET** : [Infer-10-Topic-Models](../Infer/Infer-10-Topic-Models.ipynb)
+**Équivalent Infer.NET** : [Infer-10-Topic-Models-CSharp](../Infer/Infer-10-Topic-Models-CSharp.ipynb)
 
 
 **Durée estimee** : 60 minutes
@@ -7829,7 +7829,7 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-10-Topic-Models.ipynb,a1b2c3d0,markdown,fr,5d
 - Comparer Infer.NET VMP vs PyMC NUTS pour les modèles discrets
 
 **Prérequis** : PyMC-1 a PyMC-09, algebre linéaire (matrices, vecteurs)
-",,,,,,,,5d262c5f4d94707f,,,,,,,,,,,,,,,
+",,,,,,,,e507c7129c06cb89,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-10-Topic-Models.ipynb,fuse-1,markdown,fr,f01789081ca2d8d4,"***
 
 ## Objectifs pédagogiques
@@ -9090,7 +9090,7 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-11-Modeles-Hierarchiques.ipynb,abdd40c2,code,
 # Etape 2 : verifier theta_new.mean() ~= mu_post  et  theta_new.std() ~= sigma_theta post.
 votre_moyenne_predite = 0.0  # TODO etudiant : theta_new.mean()
 print(""Exercice 3 a completer"")",,,,,,,,fc548e87cc84c6af,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-11-Modeles-Hierarchiques.ipynb,661512f3,markdown,fr,fbf1ab7be9ec1b17,"## Conclusion
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11-Modeles-Hierarchiques.ipynb,661512f3,markdown,fr,001e110517d59965,"## Conclusion
 
 Les **modèles hiérarchiques** resolvent le dilemme pooling/no-pooling par un **prior de population partage**. PyMC les exprime naturellement : un vecteur de paramètres `theta[c]` tire d'une loi commune `(mu, sigma_theta)`, avec l'indexation `theta[group_index]` qui rattache chaque observation a sa classe.
 
@@ -9104,9 +9104,9 @@ Le source Infer.NET infere par **Expectation Propagation** (analytique pour la f
 
 Sur ce modèle gaussien a 8 classes, EP et NUTS convergent vers le même posterieur ; sur des hiérarchies plus profondes ou non-gaussiennes, NUTS reste fiable la ou EP doit approximer.
 
-> **Poursuivre avec** : [Observabilité OTel >>](PyMC-Observabilite-OTel.ipynb) — instrumenter ce modèle hiérarchique avec OpenTelemetry (spans de compilation/échantillonnage) : le carnet d'observabilité reprend le terrain des classes de TP modélisé ici et l'instrumente bout en bout.
+> **Poursuivre avec** : [Observabilité OTel >>](PyMC-11b-Observabilite-OTel-Python.ipynb) — instrumenter ce modèle hiérarchique avec OpenTelemetry (spans de compilation/échantillonnage) : le carnet d'observabilité reprend le terrain des classes de TP modélisé ici et l'instrumente bout en bout.
 
-> **Jumeau de** [`Infer-11-Modèles-Hiérarchiques.ipynb`](../Infer/Infer-11-Modeles-Hierarchiques.ipynb) *(Infer.NET / C#, inférence EP)* -- Epic [#4956](https://github.com/jsboige/CoursIA/issues/4956).",,,,,,,,fbf1ab7be9ec1b17,,,,,,,,,,,,,,,
+> **Jumeau de** [`Infer-11-Modèles-Hiérarchiques.ipynb`](../Infer/Infer-11-Modeles-Hierarchiques-CSharp.ipynb) *(Infer.NET / C#, inférence EP)* -- Epic [#4956](https://github.com/jsboige/CoursIA/issues/4956).",,,,,,,,001e110517d59965,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-11-Modeles-Hierarchiques.ipynb,references-pymc12-8081,markdown,fr,544387d89ba92c00,"## Références
 
 Ce notebook est le **jumeau Python** (PyMC v5 / NUTS) de `Infer-11-Modèles-Hiérarchiques` (Infer.NET / EP, parité #4956). La théorie du pooling partiel et de la rétraction est **identique** ; les références canoniques sont reprises ci-dessous, augmentées des sources spécifiques à l'inférence par échantillonnage (NUTS, funnel, paramétrisation non-centrée).
@@ -9123,7 +9123,7 @@ Ce notebook est le **jumeau Python** (PyMC v5 / NUTS) de `Infer-11-Modèles-Hié
 | Betancourt & Girolami (2013), arXiv:1312.0906, « Hamiltonian Monte Carlo for Hierarchical Models » | Pathologie du **funnel de Neal** et **paramétrisation non-centrée** qui la corrige (§I et §II.B) |
 
 > **Note pédagogique** : l'exemple « 8 écoles » de Rubin (1981), repris dans BDA3 §5.5, est le test canonique du pooling partiel. La spécification probabiliste est ici **identique** au jumeau Infer.NET ; la différence est le moteur — EP analytique côté .NET, échantillonnage NUTS côté PyMC. Le **non-centrage** (§II.B) n'est nécessaire *que* pour l'échantillonnage : NUTS souffre du funnel sur les modèles centrés, là où l'EP d'Infer.NET est naturellement robuste.",,,,,,,,544387d89ba92c00,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-12-Crowdsourcing.ipynb,6e4e70c2,markdown,fr,314681ae59a11826,"# PyMC-12 : Crowdsourcing - Agregation de Labels et Fiabilite
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-12-Crowdsourcing.ipynb,6e4e70c2,markdown,fr,567adb093b6740d3,"# PyMC-12 : Crowdsourcing - Agregation de Labels et Fiabilite
 
 **Navigation** : [Index](../README.md) | [<< PyMC-11](PyMC-11-Modeles-Hierarchiques.ipynb)
 
@@ -9139,7 +9139,7 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-12-Crowdsourcing.ipynb,6e4e70c2,markdown,fr,3
 
 **Prerequis** : PyMC-1 a PyMC-10, bases de statistique bayesienne
 
-**Correspondance Infer.NET** : [Infer-12-Crowdsourcing](../Infer/Infer-12-Crowdsourcing.ipynb)",,,,,,,,314681ae59a11826,,,,,,,,,,,,,,,
+**Correspondance Infer.NET** : [Infer-12-Crowdsourcing-CSharp](../Infer/Infer-12-Crowdsourcing-CSharp.ipynb)",,,,,,,,567adb093b6740d3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-12-Crowdsourcing.ipynb,05b8c632,code,fr,79ad326d925dffc4,"# Dependances : installer silencieusement seulement ce qui manque.
 # (import-guards deterministes : pas de sortie bruyante 'Requirement already satisfied'
 #  qui fuie le chemin machine, cf #3436 cause A.)
@@ -10237,7 +10237,7 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-12-Crowdsourcing.ipynb,ref-dawid-skene-1979,m
 - **Kim, H.-C. and Ghahramani, Z. (2012).** *Bayesian Classifier Combination.* Proceedings of AISTATS 2012, PMLR 22:619-627 — La version bayesienne de Dawid-Skene (BCC).
 - **Karger, D. R., Oh, S. and Shah, D. (2011).** *Iterative Learning for Reliable Crowdsourcing Systems.* Advances in Neural Information Processing Systems 24 (NIPS 2011) — Allocation iterative d'annotateurs pour l'apprentissage actif.
 ",,,,,,,,035667fc62a9e438,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-13-Sequences.ipynb,92536383,markdown,fr,2dc0d78188f917c4,"# PyMC-13 — Modèles de Sequences et Chaînes de Markov Cachees
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-13-Sequences.ipynb,92536383,markdown,fr,0749f359e8bf8668,"# PyMC-13 — Modèles de Sequences et Chaînes de Markov Cachees
 
 **Série** : Programmation Probabiliste avec PyMC (port Python de la série Infer.NET)
 **Durée estimee** : 65 minutes
@@ -10252,9 +10252,9 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-13-Sequences.ipynb,92536383,markdown,fr,2dc0d
 
 ***
 
-**Navigation** : [PyMC-12](PyMC-12-Crowdsourcing.ipynb) | [PyMC-14](PyMC-14-Recommenders.ipynb) | [Infer.NET original](../Infer/Infer-13-Sequences.ipynb)
+**Navigation** : [PyMC-12](PyMC-12-Crowdsourcing.ipynb) | [PyMC-14](PyMC-14-Recommenders.ipynb) | [Infer.NET original](../Infer/Infer-13-Sequences-CSharp.ipynb)
 
-**Plan** : 1. structure d'un HMM — 2. classification indépendante — 3. Forward-Backward — 4. régimes météo — 5. inférence MCMC des émissions — 6. détection d'anomalies (ventes) — 7. motif finding — 8. résumé des concepts — 9. exercice (HMM 3 états).",,,,,,,,2dc0d78188f917c4,,,,,,,,,,,,,,,
+**Plan** : 1. structure d'un HMM — 2. classification indépendante — 3. Forward-Backward — 4. régimes météo — 5. inférence MCMC des émissions — 6. détection d'anomalies (ventes) — 7. motif finding — 8. résumé des concepts — 9. exercice (HMM 3 états).",,,,,,,,0749f359e8bf8668,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-13-Sequences.ipynb,575970fa,code,fr,79ad326d925dffc4,"# Dependances : installer silencieusement seulement ce qui manque.
 # (import-guards deterministes : pas de sortie bruyante 'Requirement already satisfied'
 #  qui fuie le chemin machine, cf #3436 cause A.)
@@ -10959,7 +10959,7 @@ machine_prior = np.array([0.8, 0.15, 0.05])  # majoritairement normal
 print(""Exercice a completer : implementez l'inference HMM 3 etats"")
 print(""Donnees capteur :"", capteur)
 print(""Etats attendus : Normal(1-4), Degrade(5-8), Panne(9-12), Degrade(13-14), Normal(15-16)"")",,,,,,,,4b107cb133422f2d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-13-Sequences.ipynb,4d7cd001,markdown,fr,20f76764dfd8c5a4,"## Conclusion
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-13-Sequences.ipynb,4d7cd001,markdown,fr,b392ff5be429e071,"## Conclusion
 
 Les modèles de sequences temporelles (HMM, ARIMA, modèles d'état) capturent les dependances temporelles dans les données ordonnees.
 
@@ -10970,7 +10970,7 @@ Les modèles de sequences temporelles (HMM, ARIMA, modèles d'état) capturent l
 
 ***
 
-**Navigation** : [PyMC-12](PyMC-12-Crowdsourcing.ipynb) | **PyMC-13** | [PyMC-14](PyMC-14-Recommenders.ipynb) | [Infer.NET original](../Infer/Infer-13-Sequences.ipynb)
+**Navigation** : [PyMC-12](PyMC-12-Crowdsourcing.ipynb) | **PyMC-13** | [PyMC-14](PyMC-14-Recommenders.ipynb) | [Infer.NET original](../Infer/Infer-13-Sequences-CSharp.ipynb)
 
 **Prochaine étape** : [PyMC-14 — Systèmes de Recommandation](PyMC-14-Recommenders.ipynb)
 
@@ -10982,19 +10982,19 @@ Les modèles de sequences temporelles (HMM, ARIMA, modèles d'état) capturent l
 - Viterbi, A. J. (1967). *Error Bounds for Convolutional Codes and an Asymptotically Optimum Decoding Algorithm.* IEEE Trans. Information Theory 13(2).
 - Rabiner, L. R. (1989). *A Tutorial on Hidden Markov Models and Selected Applications in Speech Recognition.* Proceedings of the IEEE 77(2).
 
-Chaque section a produit une sortie mesurable : classification saturée, points ambigus lissés, régimes météo retrouvés, émissions inférées par MCMC, bloc promo détecté, motif AAC commun aux trois séquences. Durée estimée de la séance : 60 minutes, comme annoncé en ouverture.",,,,,,,,20f76764dfd8c5a4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,d2969a06,markdown,fr,3397f9967fac0d6e,"# PyMC-14-Recommenders : Systèmes de Recommandation Probabilistes
+Chaque section a produit une sortie mesurable : classification saturée, points ambigus lissés, régimes météo retrouvés, émissions inférées par MCMC, bloc promo détecté, motif AAC commun aux trois séquences. Durée estimée de la séance : 60 minutes, comme annoncé en ouverture.",,,,,,,,b392ff5be429e071,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,d2969a06,markdown,fr,308bb85afd66e2c8,"# PyMC-14-Recommenders : Systèmes de Recommandation Probabilistes
 
 **Navigation** : [Index](../README.md) | [PyMC-15 >>](PyMC-15-Sparse-Gaussian-Process.ipynb)
 
 **Serie** : Programmation Probabiliste avec PyMC (14/18)
 
-**Adapte de** : [Infer-14-Recommenders](../Infer/Infer-14-Recommenders.ipynb) (Infer.NET / C#)
+**Adapte de** : [Infer-14-Recommenders-CSharp](../Infer/Infer-14-Recommenders-CSharp.ipynb) (Infer.NET / C#)
 
 **Objectifs** : Implementer des systèmes de recommandation bayesiens avec PyMC
 **Prerequis** : PyMC-1 a PyMC-13, bases d'algebre lineaire
 **Durée estimee** : 45 minutes
-**Outils** : PyMC, ArviZ, NumPy, SciPy, Matplotlib",,,,,,,,3397f9967fac0d6e,,,,,,,,,,,,,,,
+**Outils** : PyMC, ArviZ, NumPy, SciPy, Matplotlib",,,,,,,,308bb85afd66e2c8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,006afef1,code,fr,79ad326d925dffc4,"# Dependances : installer silencieusement seulement ce qui manque.
 # (import-guards deterministes : pas de sortie bruyante 'Requirement already satisfied'
 #  qui fuie le chemin machine, cf #3436 cause A.)
@@ -12364,7 +12364,7 @@ profils_sans_proposition = None  # TODO etudiant : profils qui ne recoivent aucu
 
 print(""Exercice a completer"")
 ",,,,,,,,51046121e77f7d72,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,f5156a33,markdown,fr,8cfc5800f2d24b24,"## Conclusion
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,f5156a33,markdown,fr,2624a6a753c2aaeb,"## Conclusion
 
 Les systèmes de recommandation bayesiens estiment les préférences utilisateur a partir d'interactions observees, avec une quantification de l'incertitude.
 
@@ -12405,7 +12405,7 @@ Les systèmes de recommandation bayesiens estiment les préférences utilisateur
 
 ***
 
-**Navigation** : [PyMC-13](PyMC-13-Sequences.ipynb) | **PyMC-14** | [Infer.NET original](../Infer/Infer-14-Recommenders.ipynb) | [Index](README.md)",,,,,,,,8cfc5800f2d24b24,,,,,,,,,,,,,,,
+**Navigation** : [PyMC-13](PyMC-13-Sequences.ipynb) | **PyMC-14** | [Infer.NET original](../Infer/Infer-14-Recommenders-CSharp.ipynb) | [Index](README.md)",,,,,,,,2624a6a753c2aaeb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,ref-pmf-recommenders,markdown,fr,6797c93ac5a68bbe,"
 ## References
 
@@ -14097,7 +14097,7 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process-CSharp.ipynb,b3096
 - **Temps à $N=200$** : le petit budget HSGP est 2,0 fois plus rapide que le dense (449 ms contre 886 ms), le gros budget 9,3 fois plus lent (8 256 ms). C'est le régime $N \ll m^2$ : à 200 points et 400 coefficients, on paie plus de coefficients qu'on n'économise de factorisations. La source observe l'inverse parce que son dense passe par NUTS ; le jumeau ne fait qu'une optimisation par valeur de $\ell$.
 - **À $N=1200$** : les deux méthodes gardent la même qualité, la log-loss tombe à 0,034, et le rapport de temps mesuré vaut ×3,3 — dont un facteur 1,95 vient de la taille des grilles, le reste du coût par valeur. Le champ HSGP suit toujours la référence dense, avec un écart moyen de 0,093 : l'approximation de rang réduit mord un peu plus quand les données se resserrent.
 - **Choix du budget $m$** : trop petit, l'approximation sous-apprend (exercice 4) ; trop grand, on paie des coefficients inutiles, comme le montre $m=[20,20]$ à $N=200$. Le papier HSGP recommande de couvrir le domaine avec $c \approx 2{-}4$ fois l'étendue des données et d'augmenter $m$ jusqu'à ce que les prédictions se stabilisent — c'est la comparaison $m=[10,10]$ contre $m=[20,20]$ exécutée ici.",,,,,,,,4cf21b4c3213429b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process-CSharp.ipynb,8bf0707c,markdown,fr,f5bcfe15afe52c9a,"## 7. Synthèse
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process-CSharp.ipynb,8bf0707c,markdown,fr,a962a5fdcc35eb81,"## 7. Synthèse
 
 | Aspect | PyMC (carnet source) | Jumeau C# (ce carnet) |
 |--------|----------------------|------------------------|
@@ -14138,10 +14138,10 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process-CSharp.ipynb,8bf07
 
 **Relation à la série.**
 
-- Jumeau amont : [Infer-15-Sparse-Gaussian-Process](../Infer/Infer-15-Sparse-Gaussian-Process.ipynb) (Infer.NET, EP, SparseGP, jumeau probit).
+- Jumeau amont : [Infer-15-Sparse-Gaussian-Process-CSharp](../Infer/Infer-15-Sparse-Gaussian-Process-CSharp.ipynb) (Infer.NET, EP, SparseGP, jumeau probit).
 - Thème connexe : [PyMC-09-Model-Selection](PyMC-09-Model-Selection.ipynb) (sélection bayésienne de modèle, lié à l'ARD).
 - Thème connexe : [PyMC-10-Topic-Models](PyMC-10-Topic-Models.ipynb) (modèle hiérarchique).
-- Thème connexe : [PyMC-14-Recommenders](PyMC-14-Recommenders.ipynb) (factorisation matricielle).",,,,,,,,f5bcfe15afe52c9a,,,,,,,,,,,,,,,
+- Thème connexe : [PyMC-14-Recommenders](PyMC-14-Recommenders.ipynb) (factorisation matricielle).",,,,,,,,a962a5fdcc35eb81,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process-CSharp.ipynb,bfaa5f5e,markdown,fr,fa99b4dbec80bd4d,"## 8. Exercices
 
 Les quatre exercices suivants font manipuler les leviers du GP bayésien vus ci-dessus : le choix du **noyau** (exercice 1), la **dureté du dataset** (exercice 2), l'**effet du prior sur la longueur de corrélation** $\ell$ (exercice 3, en écho de la section 5) et le **budget de bases HSGP** (exercice 4, en écho de la section 6). Chaque énoncé est autosuffisant : il s'agit de reconstruire le modèle de la section 3 avec la variation demandée, en réutilisant le moteur du préambule.
@@ -14378,11 +14378,11 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process-CSharp.ipynb,e0647
 
 **Retour à la série** : pour la classification par processus gaussien vue sous l'angle EP et noyau sparse, voir le jumeau Infer.NET ; pour la sélection de modèle et l'ARD dans un cadre complètement bayésien, voir [PyMC-09](PyMC-09-Model-Selection.ipynb).
 ",,,,,,,,22f45872522a43b9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb,65abe950,markdown,fr,b72b720d7c4cf0f6,"# PyMC-15 : Processus Gaussiens et frontières non linéaires
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb,65abe950,markdown,fr,8e5f34b91ee1263c,"# PyMC-15 : Processus Gaussiens et frontières non linéaires
 
 **Navigation** : [Index](../README.md) | [<< PyMC-14](PyMC-14-Recommenders.ipynb) | [PyMC-16 >>](PyMC-16-Kalman-Filter.ipynb)
 
-**Équivalent Infer.NET** : [Infer-15-Sparse-Gaussian-Process](../Infer/Infer-15-Sparse-Gaussian-Process.ipynb)
+**Équivalent Infer.NET** : [Infer-15-Sparse-Gaussian-Process-CSharp](../Infer/Infer-15-Sparse-Gaussian-Process-CSharp.ipynb)
 **Jumeau C#** : [Version C#](PyMC-15-Sparse-Gaussian-Process-CSharp.ipynb)
 
 **Série** : Programmation Probabiliste avec PyMC (16 / parité Infer.NET, #4956)
@@ -14400,8 +14400,8 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb,65abe950,mar
 - Comparer l'effet de la **longueur de corrélation** (length-scale) du noyau
 - **Exécuter le GP scalable** (HSGP) : mur $O(N^3)$ du dense, budgets de bases, mesure temps/qualité à $N=200$ puis $N=1200$
 
-> Ce notebook est le port Python (PyMC) du notebook Infer.NET [Infer-15-Sparse-Gaussian-Process](../Infer/Infer-15-Sparse-Gaussian-Process.ipynb). L'API PyMC (`pm.gp`) diffère de l'API Infer.NET (`SparseGP`) mais le paradigme — un prior gaussien sur les fonctions, bruité puis seuillée pour la classification — est identique.
-",,,,,,,,b72b720d7c4cf0f6,,,,,,,,,,,,,,,
+> Ce notebook est le port Python (PyMC) du notebook Infer.NET [Infer-15-Sparse-Gaussian-Process-CSharp](../Infer/Infer-15-Sparse-Gaussian-Process-CSharp.ipynb). L'API PyMC (`pm.gp`) diffère de l'API Infer.NET (`SparseGP`) mais le paradigme — un prior gaussien sur les fonctions, bruité puis seuillée pour la classification — est identique.
+",,,,,,,,8e5f34b91ee1263c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb,1f6d5047,markdown,fr,a8702c74eeb41eef,"## 1. Le processus gaussien : un prior sur des fonctions
 
 Un **processus gaussien (GP)** est une distribution de probabilité sur des fonctions : pour tout ensemble fini de points, les valeurs de la fonction suivent conjointement une loi gaussienne. Le GP est specifie par sa fonction **moyenne** $m(x)$ (souvent nulle) et sa fonction de **covariance** $k(x, x')$ — le **noyau**.
@@ -14876,7 +14876,7 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb,hsgp-lecture
 - **À N=1200** : HSGP tient ~36 s avec une log-loss **meilleure** (plus de données → posterior plus confiant et mieux placé). Le bras dense, lui, est *estimé* à ~52 min par extrapolation Cholesky-dominée — hypothèse explicite : le coût par pas NUTS suit le coût de la Cholesky. À $N = 6400$, la même chaîne extrapolée donne ~24 h : c'est le mur, la factorisation mesurée passant de 3,2 ms ($N{=}200$) à 3,1 s ($N{=}6400$).
 - **Choix du budget $m$** : trop petit, l'approximation sous-apprend (exercice 4) ; trop grand, on paie des coefficients inutiles. Le papier HSGP recommande de couvrir le domaine avec $c \approx 2{-}4$ fois l'étendue des données et d'augmenter $m$ jusqu'à ce que les prédictions se stabilisent — exactement la comparaison `m=[10,10]` vs `m=[20,20]` exécutée ici.
 ",,,,,,,,1695217a0be9e74b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb,8cc890a3,markdown,fr,8e6b1d162b68ee13,"## 7. Synthese
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb,8cc890a3,markdown,fr,d15a1595b27cea2e,"## 7. Synthese
 
 | Aspect | Infer.NET (Infer-15) | PyMC (ce notebook) |
 |--------|----------------------|---------------------|
@@ -14915,11 +14915,11 @@ Le paradigme est le même en Infer.NET et PyMC ; seule l'API et la méthode d'in
 
 **Relation a la série.**
 
-- Jumeau C# : [Infer-15-Sparse-Gaussian-Process](../Infer/Infer-15-Sparse-Gaussian-Process.ipynb) (Infer.NET, EP, SparseGP, jumeau Probit).
+- Jumeau C# : [Infer-15-Sparse-Gaussian-Process-CSharp](../Infer/Infer-15-Sparse-Gaussian-Process-CSharp.ipynb) (Infer.NET, EP, SparseGP, jumeau Probit).
 - Thème connexe : [PyMC-10-Topic-Models](PyMC-10-Topic-Models.ipynb) (LDA, modèle hiérarchique différent).
 - Thème connexe : [PyMC-09-Model-Selection](PyMC-09-Model-Selection.ipynb) (sélection bayesienne de modèle, lie a ARD).
 - Thème connexe : [PyMC-14-Recommenders](PyMC-14-Recommenders.ipynb) (Recommenders, factorisation matricielle, méthode complémentaire pour données de grande dimension).
-",,,,,,,,8e6b1d162b68ee13,,,,,,,,,,,,,,,
+",,,,,,,,d15a1595b27cea2e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb,p16frmwidp0,markdown,fr,382321e17ca4f062,"## 8. Exercices
 
 Les quatre exercices suivants vous font manipuler les leviers du GP bayésien vus ci-dessus : le choix du **noyau** (exercice 1), la **dureté du dataset** (exercice 2), l'**effet du prior sur la longueur de corrélation** $\ell$ (exercice 3, en écho de la section 5) et le **budget de bases HSGP** (exercice 4, en écho de la section 6). Chaque stub est self-contained : reconstruisez le modèle de la section 3 avec la variation demandée.",,,,,,,,382321e17ca4f062,,,,,,,,,,,,,,,
@@ -15153,12 +15153,12 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb,e7e17984,mar
 
 **Navigation** : [Index](../README.md) | [<< PyMC-14](PyMC-14-Recommenders.ipynb) | [PyMC-16 >>](PyMC-16-Kalman-Filter.ipynb)
 ",,,,,,,,07677509c1c0bbc3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-16-Kalman-Filter.ipynb,69155af3,markdown,fr,b284909cd2160f1d,"# 16. Filtre de Kalman : systèmes dynamiques lineaires gaussiens (jumeau PyMC)
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16-Kalman-Filter.ipynb,69155af3,markdown,fr,bd54d666480d2f3d,"# 16. Filtre de Kalman : systèmes dynamiques lineaires gaussiens (jumeau PyMC)
 
 **Navigation** : [Index](../README.md) | [<< PyMC-15](PyMC-15-Sparse-Gaussian-Process.ipynb) | [PyMC-17 >>](PyMC-17-Change-Point.ipynb)
 
 > **Serie Parite .NET <=> Python.** Ce notebook est le **jumeau Python** de
-> [Infer-16 -- Filtre de Kalman](../Infer/Infer-16-Kalman-Filter.ipynb) (Infer.NET, EP).
+> [Infer-16 -- Filtre de Kalman](../Infer/Infer-16-Kalman-Filter-CSharp.ipynb) (Infer.NET, EP).
 > Il reprend le **même terrain de jeu** (même germe 42, mêmes paramètres -- la
 > trajectoire réalisée diffère entre `numpy` et .NET, voir la lecture du
 > résultat) afin que les metriques soient **comparables** entre les deux moteurs,
@@ -15175,7 +15175,7 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-16-Kalman-Filter.ipynb,69155af3,markdown,fr,b
 - Implementer la **recursion de filtrage bayesien** en forme fermee (equation exacte, equivalente de l'EP d'Infer.NET)
 - **Mesurer** l'apport du filtre : MSE filtree < MSE brute, variance posterieure bornee
 - **Value-add PyMC** : estimer $Q$, $R$ et le drift par MCMC (NUTS) au lieu de les supposer connus
-",,,,,,,,b284909cd2160f1d,,,,,,,,,,,,,,,
+",,,,,,,,bd54d666480d2f3d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-16-Kalman-Filter.ipynb,2d6746bb,markdown,fr,bb850cc262f510db,"## 1. Motivation : le HMM a etat continu
 
 [PyMC-13](PyMC-13-Sequences.ipynb) modelisait des sequences ou l'etat cache etait
@@ -15230,7 +15230,7 @@ obs = trueState + np.sqrt(obsVar) * rng.standard_normal(T)
 print(f""Trajectoire generee : T={T} pas, drift={drift}, Q={processVar}, R={obsVar}"")
 print(f""R >> Q : le capteur est tres bruite -> le filtre a beaucoup de marge pour aider."")
 print(f""5 premieres observations : {', '.join(f'{v:.2f}' for v in obs[:5])}"")",,,,,,,,236c1538a469bc0d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-16-Kalman-Filter.ipynb,3d3c8157,markdown,fr,3f003b30e7df8a8d,"## 2. La recursion de Kalman = filtrage bayesien pas-a-pas
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16-Kalman-Filter.ipynb,3d3c8157,markdown,fr,c9fbf8a0ffe2c9c5,"## 2. La recursion de Kalman = filtrage bayesien pas-a-pas
 
 Le filtre de Kalman est la **recurrence bayesienne** sur l'etat continu. A chaque pas :
 
@@ -15246,10 +15246,10 @@ $$\text{gain } K_t = \frac{\sigma^2_{\text{pred}}}{\sigma^2_{\text{pred}} + R}, 
 \mu_t = \mu_{\text{pred}} + K_t (y_t - \mu_{\text{pred}}), \quad
 \sigma^2_t = (1 - K_t)\, \sigma^2_{\text{pred}}$$
 
-C'est l'exact equivalent de ce que resout l'EP d'Infer.NET (voir [Infer-16](../Infer/Infer-16-Kalman-Filter.ipynb))
+C'est l'exact equivalent de ce que resout l'EP d'Infer.NET (voir [Infer-16](../Infer/Infer-16-Kalman-Filter-CSharp.ipynb))
 -- ici implemente a la main, sans compilateur de modèle.
 > *Reference de cours.* La recursion predict-update est developpee en detail dans **Maybeck, P. S. (1979)**, « *Stochastic Models, Estimation, and Control, Volume 1* », Academic Press. Chap. 2 derive la recursion complete sur le systeme lineaire-gaussien et montre la convergence de l'erreur de covariance vers le steady-state (equation de Riccati discrete). Le chapitre 5 etend au lissage (forward-backward), avec une presentation qui reste la reference pedagogique pour comprendre pourquoi la recursion bayesienne est *exacte* sur ce regime.
-",,,,,,,,3f003b30e7df8a8d,,,,,,,,,,,,,,,
+",,,,,,,,c9fbf8a0ffe2c9c5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-16-Kalman-Filter.ipynb,c5dbd097,code,fr,66a216b625ce5e99,"# --- Recursion du filtre de Kalman en forme fermee (equivalent exact de l'EP Infer.NET) ---
 # La recursion est extraite en organe appelable : un oracle, une grille ou un carnet
 # voisin l'appelle au lieu d'executer cette cellule. Le contrat est la signature.
@@ -15667,11 +15667,11 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-16-Kalman-Filter.ipynb,374d16a8,code,fr,d1ddb
 # Indice : state_mean = float(trace_joint.posterior['state'].mean(axis=(0,1))) ; comparer sa MSE.
 print(""Exercice 3 a completer : comparer MSE lisse (joint) vs MSE filtree (sequentiel)."")
 ",,,,,,,,d1ddbd71e084b516,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-16-Kalman-Filter.ipynb,9d255904,markdown,fr,d08a4eb95eb6fb36,"## Ponts avec la serie
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16-Kalman-Filter.ipynb,9d255904,markdown,fr,6025123c9336d2f8,"## Ponts avec la serie
 
 | Direction | Lien | Relation |
 |-----------|------|----------|
-| <-> Infer-16 | [Infer-16 -- Filtre de Kalman](../Infer/Infer-16-Kalman-Filter.ipynb) | **Jumeau .NET** (Infer.NET, EP) : même terrain de jeu, mêmes equations exactes. Ce notebook ajoute l'estimation MCMC des hyperparametres. |
+| <-> Infer-16 | [Infer-16 -- Filtre de Kalman](../Infer/Infer-16-Kalman-Filter-CSharp.ipynb) | **Jumeau .NET** (Infer.NET, EP) : même terrain de jeu, mêmes equations exactes. Ce notebook ajoute l'estimation MCMC des hyperparametres. |
 | <-> PyMC-13 | [PyMC-13 -- Sequences (HMM)](PyMC-13-Sequences.ipynb) | HMM a etat **discret** <-> filtre de Kalman a etat **continu** : même squelette markovien (etat cache + observation), nature de l'etat différente |
 | <- PyMC-2 | [PyMC-2 -- Melanges gaussiens](PyMC-02-Gaussian-Mixtures.ipynb) | Le Kalman repose sur la **conjugaison gaussienne** -- PyMC-2 en pose les bases |
 | <-> PyMC-11 | [PyMC-11 -- Modèles hiérarchiques](PyMC-11-Modeles-Hierarchiques.ipynb) | Le modèle joint section 4 est un cas particulier de modèle hiérarchique (hyperparametres $Q, R$ partage sur toute la trajectoire) |
@@ -15729,7 +15729,7 @@ nul besoin de MCMC -- la forme fermee suffit. C'est en **sortant** de ce regime
 graphique joint et NUTS deviennent necessaires -- et c'est précisément l'angle mort de la
 recursion fermee que PyMC couvre nativement.
 
-*Provenance : série Parité .NET <=> Python, issue #4956.*",,,,,,,,d08a4eb95eb6fb36,,,,,,,,,,,,,,,
+*Provenance : série Parité .NET <=> Python, issue #4956.*",,,,,,,,6025123c9336d2f8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,0ba624c4,markdown,fr,df43b6b4a805943b,"# Modèles bayésiens dynamiques : états cachés et observations
 
 **Navigation** : [Index](../README.md) | [<< PyMC-16](PyMC-16-Kalman-Filter.ipynb) | [PyMC-13](PyMC-13-Sequences.ipynb) | [PyMC-17 >>](PyMC-17-Change-Point.ipynb)
@@ -16305,23 +16305,23 @@ Des états positifs et négatifs peuvent produire des observations semblables. U
 ## Pour aller plus loin
 
 Revenez au [HMM et à son lissage](PyMC-13-Sequences.ipynb), puis au [filtre de Kalman](PyMC-16-Kalman-Filter.ipynb) et à ses exercices de sensibilité et de lissage. Le carnet de Kalman réunit par ailleurs les sources primaires et secondaires du filtrage.",,,,,,,,4ad2af689ee42fa6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-17-Change-Point.ipynb,53395130,markdown,fr,af26f5108a669d55,"# 17. Detection de Rupture (Change-Point) : inferer le moment d'un changement de regime (jumeau PyMC)
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-17-Change-Point.ipynb,53395130,markdown,fr,264c7e1f99130c7e,"# 17. Detection de Rupture (Change-Point) : inferer le moment d'un changement de regime (jumeau PyMC)
 
 **Navigation** : [Index](../README.md) | [<< PyMC-16](PyMC-16-Kalman-Filter.ipynb) | [PyMC-18 >>](PyMC-18-Survival-Analysis.ipynb)
 
-> **Serie Parite .NET <=> Python (#4956).** Ce notebook est le **jumeau Python** de `Infer-17-Change-Point.ipynb` (Infer.NET / C#, inférence EP). La specification probabiliste est **identique** ; seul le moteur d'inférence change : EP analytique cote .NET, échantillonnage **CompoundStep** (NUTS + Metropolis) cote Python, car la localisation `cp` est une variable **discrète**.
+> **Serie Parite .NET <=> Python (#4956).** Ce notebook est le **jumeau Python** de `Infer-17-Change-Point-CSharp.ipynb` (Infer.NET / C#, inférence EP). La specification probabiliste est **identique** ; seul le moteur d'inférence change : EP analytique cote .NET, échantillonnage **CompoundStep** (NUTS + Metropolis) cote Python, car la localisation `cp` est une variable **discrète**.
 
 Ce notebook complète la famille des « séquences dans le temps » : il étend [PyMC-13 (Séquences / HMM)](PyMC-13-Sequences.ipynb) au cas où ce n'est pas l'état qui change à chaque instant, mais la **structure** du processus qui bascule **une seule fois** à un instant inconnu.
 
-**Durée estimée** : 50 minutes | **Prérequis** : [PyMC-13-Sequences](PyMC-13-Sequences.ipynb) (HMM).",,,,,,,,af26f5108a669d55,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-17-Change-Point.ipynb,8271b35b,markdown,fr,9427b1ac57a4c82f,"## 1. Motivation : la où le HMM et le filtre de Kalman s'arrêtent
+**Durée estimée** : 50 minutes | **Prérequis** : [PyMC-13-Sequences](PyMC-13-Sequences.ipynb) (HMM).",,,,,,,,264c7e1f99130c7e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-17-Change-Point.ipynb,8271b35b,markdown,fr,f5a67787d014b36a,"## 1. Motivation : la où le HMM et le filtre de Kalman s'arrêtent
 
-[PyMC-13](PyMC-13-Sequences.ipynb) modélise une séquence où l'état caché est **discret** et change à **chaque instant**. Le filtre de Kalman ([Infer-16](../Infer/Infer-16-Kalman-Filter.ipynb)) en est le pendant **continu**. Les deux infèrent un état **récurrent** — un par pas de temps.
+[PyMC-13](PyMC-13-Sequences.ipynb) modélise une séquence où l'état caché est **discret** et change à **chaque instant**. Le filtre de Kalman ([Infer-16](../Infer/Infer-16-Kalman-Filter-CSharp.ipynb)) en est le pendant **continu**. Les deux infèrent un état **récurrent** — un par pas de temps.
 
 Le **point de rupture** est différent : l'inconnue n'est pas une trajectoire d'états, mais **un unique entier** `cp in {0, ..., N-1}` — l'indice où le processus bascule. On veut le postérieur $p(cp \mid y)$ sur cette **unique** variable structurelle, et les paramètres des deux régimes qu'elle sépare.
 
 > *Origine.* Le **change-point bayésien** a été formalisé en message-passing sur la distribution du *run-length* par Adams & MacKay (Adams & MacKay, 2007, « Bayesian Online Changepoint Detection », *arXiv:0710.3742*). Ce notebook en est l'équivalent **off-line** : PyMC retourne d'un coup la distribution a posteriori sur la localisation de la rupture, là où Adams-MacKay fait du streaming.
-",,,,,,,,9427b1ac57a4c82f,,,,,,,,,,,,,,,
+",,,,,,,,f5a67787d014b36a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-17-Change-Point.ipynb,b8f8f126,code,fr,c01c387f9284a015,"import numpy as np
 import pymc as pm
 import pytensor.tensor as pt
@@ -16667,21 +16667,21 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-17-Change-Point.ipynb,572aaed8,markdown,fr,3c
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-17-Change-Point.ipynb,2d59af55,code,fr,9d277c8598011193,"# Exercice 3 : robustesse au signal et a N (a completer)
 # TODO etudiant : boucler sur delta dans {1, 2, 4}, mesurer H(cp) a chaque fois.
 print(""Exercice 3 a completer : robustesse du posterieur au signal et a la taille."")",,,,,,,,9d277c8598011193,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-17-Change-Point.ipynb,d8873019,markdown,fr,459f5ea3d3dc6b7e,"## Conclusion
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-17-Change-Point.ipynb,d8873019,markdown,fr,f07a50b744a11d1f,"## Conclusion
 
 Le **point de rupture** complète la famille des séquences temporelles :
 
 | Notebook | État caché | Inférence |
 |----------|-----------|-----------|
 | [PyMC-13](PyMC-13-Sequences.ipynb) (HMM) | discret, **récurrent** (un par pas) | postérieur sur la trajectoire d'états |
-| [Infer-16](../Infer/Infer-16-Kalman-Filter.ipynb) (Kalman) | continu, **récurrent** | postérieur gaussien pas-à-pas |
+| [Infer-16](../Infer/Infer-16-Kalman-Filter-CSharp.ipynb) (Kalman) | continu, **récurrent** | postérieur gaussien pas-à-pas |
 | **PyMC-17 (change-point)** | **entier structurel unique** | postérieur `Discrete` sur la localisation |
 
 Le trait distinctif : l'inconnue est un **indice structurel** couplé à toute la série via `pm.math.switch`. Cote PyMC, la discreteness de `cp` impose un **CompoundStep** (NUTS + Metropolis), la où EP (cote Infer.NET) propageait les messages analytiquement. Le piège épistémologique (surajustement d'une coupure spurieuse) est universel : seul le **Bayes factor** tranche.
 
 **Pour aller plus loin.** Plusieurs ruptures (exercice 1) ; ruptures de variance (exercice 2) ; Barry & Hartigan (Barry, D. & Hartigan, J. A., 1993, « A Bayesian Analysis for Change Point Problems », *J. American Statistical Association* 88(421):309-319) proposent le **Product Partition Model** (PPM), une distribution a priori sur les partitions qui généralise le choix du nombre de ruptures ; Fearnhead (Fearnhead, P., 2006, « Exact and Efficient Bayesian Inference for Multiple Change-point Problems », *Statistics and Computing* 16(2):203-213) donne un algorithme exact et efficace pour un nombre quelconque de ruptures ; ou la **détection en ligne** (filtering) plutôt qu'off-line (Adams & MacKay 2007, *arXiv:0710.3742*, §2 « Récursive Run Length Estimation »).
 
-> **Jumeau de** [`Infer-17-Change-Point.ipynb`](../Infer/Infer-17-Change-Point.ipynb) *(Infer.NET / C#, inférence EP)* -- Epic [#4956](https://github.com/jsboige/CoursIA/issues/4956).
+> **Jumeau de** [`Infer-17-Change-Point-CSharp.ipynb`](../Infer/Infer-17-Change-Point-CSharp.ipynb) *(Infer.NET / C#, inférence EP)* -- Epic [#4956](https://github.com/jsboige/CoursIA/issues/4956).
 
 ***
 
@@ -16700,11 +16700,11 @@ Le trait distinctif : l'inconnue est un **indice structurel** couplé à toute l
 - Salvatier J., Wiecki T. V., Fonnesbeck C. (2016), « Probabilistic programming in Python using PyMC3 », *PeerJ Computer Science* 2:e55 — moteur NUTS+Metropolis utilisé ici (CompoundStep).
 - Gelman A. et al., *Bayesian Data Analysis* (3e ed.), chap. « Hierarchical models » — context général sur l'inférence MCMC.
 - Relation à la série : [PyMC-13 (HMM)](PyMC-13-Sequences.ipynb) et [PyMC-18 (Survival)](PyMC-18-Survival-Analysis.ipynb) (le *run-length* se termine par un événement de durée), [PyMC-11 (Hierarchical)](PyMC-11-Modeles-Hierarchiques.ipynb) (le PPM de Barry-Hartigan est un analogue hiérarchique des partitions).
-",,,,,,,,459f5ea3d3dc6b7e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-18-Survival-Analysis.ipynb,14f058d8,markdown,fr,efcf46808e58517d,"# 18. Analyse de survie / fiabilite bayesienne : inferer le temps jusqu'a un événement (jumeau PyMC)
+",,,,,,,,f07a50b744a11d1f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-18-Survival-Analysis.ipynb,14f058d8,markdown,fr,4d363371a9d38ce3,"# 18. Analyse de survie / fiabilite bayesienne : inferer le temps jusqu'a un événement (jumeau PyMC)
 
 > **Serie Parite .NET <=> Python (#4956).** Ce notebook est le **jumeau Python** de
-> [Infer-18 -- Analyse de survie](../Infer/Infer-18-Survival-Analysis.ipynb) (Infer.NET, EP).
+> [Infer-18 -- Analyse de survie](../Infer/Infer-18-Survival-Analysis-CSharp.ipynb) (Infer.NET, EP).
 > Il reprend le **même terrain de jeu** (même germe, même N, mêmes vrais paramètres) et y ajoute
 > deux **value-add PyMC** : (1) inferer **directement** la forme Weibull `k` par MCMC (qu'Infer.NET
 > evite par transformee + balayage, l'EP sur la forme etant fragile) ; (2) sélection de modèle par
@@ -16719,7 +16719,7 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-18-Survival-Analysis.ipynb,14f058d8,markdown,
 - Implementer le **modèle exponentiel conjugue** (prior Gamma sur le taux) et propager l'incertitude jusqu'a la fonction de survie $S(t) = P(T > t)$
 - **Value-add PyMC** : inferer **directement** la forme Weibull `k` par NUTS (Infer.NET l'evite)
 - **Value-add PyMC** : sélectionner le modèle (Exp vs Weibull) par **LOO** (arviZ), pas un balayage manuel
-",,,,,,,,efcf46808e58517d,,,,,,,,,,,,,,,
+",,,,,,,,4d363371a9d38ce3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-18-Survival-Analysis.ipynb,0f50a46c,markdown,fr,d9920a763ad83b77,"## 1. Motivation : pourquoi pas une gaussienne ?
 
 Un ingenieur fiabilite observe les **durées de vie** (en heures) de `N` composants. La grandeur
@@ -17103,11 +17103,11 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-18-Survival-Analysis.ipynb,p19-exo3-stub,code
 # TODO etudiant : boucler sur c_star in {600, 1000, 1400}, recalculer lambda_naif / lambda_censure
 # et le biais relatif S_naif(1500)/S_verite(1500) en fonction de la fraction censurée.
 print(""Exercice 3 a completer : sensibilite du biais naif au taux de censure."")",,,,,,,,11b3d60c7c432608,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-18-Survival-Analysis.ipynb,27390f5d,markdown,fr,bbc846de977a669b,"## Ponts avec la serie
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-18-Survival-Analysis.ipynb,27390f5d,markdown,fr,994371f3cc4eefff,"## Ponts avec la serie
 
 | Direction | Lien | Relation |
 |-----------|------|----------|
-| <-> Infer-18 | [Infer-18 -- Analyse de survie](../Infer/Infer-18-Survival-Analysis.ipynb) | **Jumeau .NET** (Infer.NET, EP). Ce notebook ajoute : inference directe de la forme `k` (NUTS) + sélection LOO automatique (arviZ). |
+| <-> Infer-18 | [Infer-18 -- Analyse de survie](../Infer/Infer-18-Survival-Analysis-CSharp.ipynb) | **Jumeau .NET** (Infer.NET, EP). Ce notebook ajoute : inference directe de la forme `k` (NUTS) + sélection LOO automatique (arviZ). |
 | <-> PyMC-17 | [PyMC-17 -- Change-Point](PyMC-17-Change-Point.ipynb) | Le change-Point est une **rupture** du taux ; la survie modelise un **delai unique**. Combiner les deux = survie a rupture (taux qui change a un instant latent). |
 | <-> PyMC-13 | [PyMC-13 -- Sequences (HMM)](PyMC-13-Sequences.ipynb) | Complete la famille temporelle : HMM (discret recurrent), Kalman (continu recurrent), survie (continu, durée unique). |
 
@@ -17148,13 +17148,13 @@ au-dela de ce notebook.
 - Lawless J. F., *Statistical Models and Methods for Lifetime Data* — reference pour Weibull / AFT / censure.
 - Salvatier J., Wiecki T. V., Fonnesbeck C. (2016), « Probabilistic programming in Python using PyMC3 », *PeerJ Computer Science* 2:e55 — moteur NUTS utilisé ici.
 - Relation a la serie : [PyMC-11](PyMC-11-Modeles-Hierarchiques.ipynb) (modèles hiérarchiques),
-  [PyMC-17](PyMC-17-Change-Point.ipynb) (rupture — ou le taux change brusquement).",,,,,,,,bbc846de977a669b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,titre,markdown,fr,9c141b11b7ce4090,"# Observabilité OTel — instrumenter un modèle PyMC avec OpenTelemetry
+  [PyMC-17](PyMC-17-Change-Point.ipynb) (rupture — ou le taux change brusquement).",,,,,,,,994371f3cc4eefff,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,titre,markdown,fr,9c141b11b7ce4090,"# Observabilité OTel — instrumenter un modèle PyMC avec OpenTelemetry
 
 **Durée estimee** : 40 minutes
 
 > **Pilier 3 des dépôts *agent-friendly* : context-enriched logging and telemetry.** Ce notebook est le carnet Python de référence du dépôt pour l'**instrumentation d'un modèle bayésien** avec [OpenTelemetry](https://opentelemetry.io/docs/languages/python/) — le miroir exact de ce que la série [Aspire/OTel (.NET)](../../GenAI/Integrations-DotNet/Aspire/README.md) fait côté C#. Le modèle témoin est le modèle hiérarchique de [PyMC-11](PyMC-11-Modeles-Hierarchiques.ipynb) ; ici, on ne change pas le modèle, on rend son **exécution observable du dehors** : qui a tourné, combien de temps, avec quels réglages, dans quelle hiérarchie d'appels.",,,,,,,,9c141b11b7ce4090,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,pourquoi,markdown,fr,77de0788b8258ab7,"## Pourquoi instrumenter un modèle probabiliste
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,pourquoi,markdown,fr,77de0788b8258ab7,"## Pourquoi instrumenter un modèle probabiliste
 
 Un notebook PyMC typique répond à « quel est le posterior ? » ; il laisse muettes les questions d'**exécution** : combien de temps a coûté la compilation par rapport à l'échantillonnage ? Quel `target_accept` a réellement servi ? Les diagnostics ArviZ disent si la chaîne a convergé, pas **comment elle a tourné**. En production — ou devant un agent qui doit relancer, comparer ou auditer des runs — cette couche manquante s'appelle la **télémétrie**.
 
@@ -17163,7 +17163,7 @@ Le standard ouvert de l'instrumentation est OpenTelemetry (OTel) : une **trace**
 **Ce que ce carnet fait** : un modèle hiérarchique à deux niveaux, instrumenté manuellement à trois étages — compilation (`pymc.compile.build`, `pymc.compile.fast`), échantillonnage (`pymc.sample`), contrôle postérieur (`posterior.check`) — avec export console (visible dans les sorties) et capture en mémoire (comparable programmatiquement).
 
 **Convention honnête sur les noms de spans** : `pymc.sample` et `pymc.compile.*` sont des noms que **notre wrapper pose** autour des appels PyMC correspondants — ce ne sont pas des points d'API publics de PyMC. PyMC n'expose pas de télémétrie OTel native ; l'instrumentation manuelle est justement l'objet du cours.",,,,,,,,77de0788b8258ab7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,imports,code,fr,da6800211fec2f6a,"# Imports et versions — l'environnement d'exécution fait partie de la preuve
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,imports,code,fr,da6800211fec2f6a,"# Imports et versions — l'environnement d'exécution fait partie de la preuve
 import sys
 from importlib.metadata import version as pkg_version
 
@@ -17180,15 +17180,15 @@ print(""arviz           "", az.__version__)
 print(""opentelemetry-api"", pkg_version(""opentelemetry-api""))
 print(""opentelemetry-sdk"", pkg_version(""opentelemetry-sdk""))
 print(""numpy           "", np.__version__)",,,,,,,,da6800211fec2f6a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,lecture-imports,markdown,fr,2cfa8791e9fb9f10,"**Lecture.** Les versions rendues ci-dessus sont celles qui ont produit les sorties de ce carnet — un modèle MCMC n'est interprétable qu'avec son environnement. Aucune clé d'API, aucun réseau : tout l'instrument exporte vers la **console locale** (et une zone mémoire), jamais vers un collecteur distant.",,,,,,,,2cfa8791e9fb9f10,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,modele-temoin,markdown,fr,2c4a9000a23bb8e4,"## Le modèle témoin — hiérarchique à deux niveaux
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,lecture-imports,markdown,fr,2cfa8791e9fb9f10,"**Lecture.** Les versions rendues ci-dessus sont celles qui ont produit les sorties de ce carnet — un modèle MCMC n'est interprétable qu'avec son environnement. Aucune clé d'API, aucun réseau : tout l'instrument exporte vers la **console locale** (et une zone mémoire), jamais vers un collecteur distant.",,,,,,,,2cfa8791e9fb9f10,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,modele-temoin,markdown,fr,2c4a9000a23bb8e4,"## Le modèle témoin — hiérarchique à deux niveaux
 
 On reprend le terrain de [PyMC-11](PyMC-11-Modeles-Hierarchiques.ipynb) : des classes de TP dont on mesure les scores d'élèves. Chaque classe a un effet propre, mais les effets partagent une moyenne et une dispersion de population — le **partial pooling**. Le modèle est écrit en paramétrisation **non centrée** (`theta = mu + sigma_c * z`), la recette anti-funnel de la série.
 
 Le modèle est **nommé** (`classes_hierarchiques`) : ce nom se propage dans tous les artefacts de l'exécution — le log NUTS, le posterior (les variables y sont préfixées `classes_hierarchiques::…`) et nos attributs de spans. Nommer un modèle est le premier geste d'observabilité : il rend chaque artefact traçable à son modèle d'origine.
 
 La hiérarchie à deux niveaux donne un modèle d'environ une dizaine de dimensions libres (`mu`, `sigma_c`, `sigma_obs`, huit offsets `z_c`) — assez pour que la compilation et l'échantillonnage aient des coûts **visiblement distincts**, assez simple pour tenir en quelques secondes.",,,,,,,,2c4a9000a23bb8e4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,donnees,code,fr,054c48c0cccb52cd,"# Donnees synthetiques : 8 classes, effectifs tres inegaux (le shrinkage aura de quoi mordre)
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,donnees,code,fr,054c48c0cccb52cd,"# Donnees synthetiques : 8 classes, effectifs tres inegaux (le shrinkage aura de quoi mordre)
 rng = np.random.default_rng(20261001)
 
 CLASSES = [""A"", ""B"", ""C"", ""D"", ""E"", ""F"", ""G"", ""H""]
@@ -17205,8 +17205,8 @@ scores = np.concatenate(scores_par_classe)
 print(f""classes : {len(CLASSES)}, eleves : {len(scores)}"")
 for k, c in enumerate(CLASSES):
     print(f""  classe {c} : n={effectifs[k]:>2}, moyenne observee={scores_par_classe[k].mean():.3f}"")",,,,,,,,054c48c0cccb52cd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,lecture-donnees,markdown,fr,a01189d34a44a9b9,"**Lecture.** Les effectifs vont de quelques élèves à des classes pleines : les moyennes observées des petites classes sont bruyantes, et c'est précisément ce que le partial pooling corrigera — l'interprétation postérieure viendra après l'instrumentation, au [tableau récapitulatif](#posterior).",,,,,,,,a01189d34a44a9b9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,construction,code,fr,a1a24d63b4425e11,"# Modele hierarchique non centre (meme ecriture que PyMC-11)
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,lecture-donnees,markdown,fr,a01189d34a44a9b9,"**Lecture.** Les effectifs vont de quelques élèves à des classes pleines : les moyennes observées des petites classes sont bruyantes, et c'est précisément ce que le partial pooling corrigera — l'interprétation postérieure viendra après l'instrumentation, au [tableau récapitulatif](#posterior).",,,,,,,,a01189d34a44a9b9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,construction,code,fr,a1a24d63b4425e11,"# Modele hierarchique non centre (meme ecriture que PyMC-11)
 coords = {""classe"": CLASSES}
 with pm.Model(""classes_hierarchiques"", coords=coords) as modele:
     mu = pm.Normal(""mu"", mu=3.0, sigma=2.0)                     # niveau population
@@ -17218,8 +17218,8 @@ with pm.Model(""classes_hierarchiques"", coords=coords) as modele:
 
 print(modele)
 print(""variables libres :"", modele.free_RVs)",,,,,,,,a1a24d63b4425e11,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,lecture-construction,markdown,fr,92a79a406124fa20,"**Lecture.** `pm.Model` construit un **graphe symbolique** — rien n'est encore compilé ni exécuté. Les deux étapes suivantes (compiler la densité, échantillonner) sont celles que nous allons rendre observables : c'est là que la durée d'une exécution se joue.",,,,,,,,92a79a406124fa20,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,otel-setup,markdown,fr,373707b0decff2cf,"## Mettre en place OpenTelemetry
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,lecture-construction,markdown,fr,92a79a406124fa20,"**Lecture.** `pm.Model` construit un **graphe symbolique** — rien n'est encore compilé ni exécuté. Les deux étapes suivantes (compiler la densité, échantillonner) sont celles que nous allons rendre observables : c'est là que la durée d'une exécution se joue.",,,,,,,,92a79a406124fa20,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,otel-setup,markdown,fr,373707b0decff2cf,"## Mettre en place OpenTelemetry
 
 Trois pièces suffisent pour une trace visible dans un notebook :
 
@@ -17228,7 +17228,7 @@ Trois pièces suffisent pour une trace visible dans un notebook :
 - un **processeur** — ici `SimpleSpanProcessor`, qui exporte **synchrone** à la fin de chaque span (idéal en pédagogie : le span apparaît dans la cellule qui le termine ; en production on préférerait `BatchSpanProcessor`, asynchrone).
 
 Le premier span ci-dessous (`otel.smoke`) sert de contrôle : si ses lignes JSON apparaissent dans la sortie, la chaîne provider → processeur → exporteur est fermée.",,,,,,,,373707b0decff2cf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,otel-init,code,fr,74aa8e4a69c38cc8,"# Installation OTel locale : provider global + export console synchrone
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,otel-init,code,fr,74aa8e4a69c38cc8,"# Installation OTel locale : provider global + export console synchrone
 import sys as _sys
 from opentelemetry import trace
 from opentelemetry.sdk.trace import TracerProvider
@@ -17244,7 +17244,7 @@ with tracer.start_as_current_span(""otel.smoke"") as span:
     span.set_attribute(""demo"", ""verification de la chaine d'export"")
     span.set_attribute(""runtime"", ""notebook"")
 print(""--- span otel.smoke termine : sa fiche JSON ci-dessus ferme la boucle ---"")",,,,,,,,74aa8e4a69c38cc8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,lecture-anatomie,markdown,fr,5f13eedceacad048,"**Anatomie d'un span.** Dans la fiche JSON rendue ci-dessus, repérer :
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,lecture-anatomie,markdown,fr,5f13eedceacad048,"**Anatomie d'un span.** Dans la fiche JSON rendue ci-dessus, repérer :
 
 - `name` — le nom du span, la clé de lecture d'une trace ;
 - `context.trace_id` / `context.span_id` — les identifiants (une même exécution partage son `trace_id`) ;
@@ -17253,7 +17253,7 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,lecture-anatomie,mar
 - `attributes` — les faits du run (`draws`, `chains`, `target_accept`...) : **c'est ici que la configuration devient relisible sans rouvrir le code**.
 
 Ces cinq champs sont tout ce qu'un agent ou un ops relit pour reconstituer une exécution.",,,,,,,,5f13eedceacad048,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,instru-compilation,markdown,fr,8933d52e96bc38f3,"## Instrumenter la compilation
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,instru-compilation,markdown,fr,8933d52e96bc38f3,"## Instrumenter la compilation
 
 Avant d'échantillonner, PyMC compile le graphe symbolique en fonctions numériques (via PyTensor). Nous posons deux spans **wrappers** autour des appels réels :
 
@@ -17261,7 +17261,7 @@ Avant d'échantillonner, PyMC compile le graphe symbolique en fonctions numériq
 - `pymc.compile.fast` — la compilation rapide du gradient (`compile_dlogp`, mode *fast*) : la voie qu'emprunte NUTS à chaque pas.
 
 Les attributs posés (`model.name`, nombre de variables, mode) décrivent **ce qui** a été compilé — la durée du span dit **ce que ça a coûté**.",,,,,,,,8933d52e96bc38f3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,instru-compilation-code,code,fr,d8cf079187ec6f13,"# Compilation instrumentee : deux spans wrappers autour des appels PyTensor de PyMC
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,instru-compilation-code,code,fr,d8cf079187ec6f13,"# Compilation instrumentee : deux spans wrappers autour des appels PyTensor de PyMC
 with tracer.start_as_current_span(""pymc.compile.build"") as s_build:
     s_build.set_attribute(""model.name"", modele.name)
     s_build.set_attribute(""model.free_vars"", len(modele.free_RVs))
@@ -17277,13 +17277,13 @@ with tracer.start_as_current_span(""pymc.compile.fast"") as s_fast:
 pt = modele.initial_point()
 print(""logp(initial point) ="", float(logp_fn(pt)))
 print(""deux spans pymc.compile.* termines -- durees dans leurs fiches ci-dessus"")",,,,,,,,d8cf079187ec6f13,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,lecture-compilation,markdown,fr,b4335b14b37df422,"**Lecture.** Sur un modèle de cette taille, la compilation se compte en secondes et l'échantillonnage aussi — mais les **proportions** sont la leçon : sur des runs courts, le coût fixe de compilation pèse autant que l'échantillonnage lui-même. Une trace répond à cette question sans chronomètre manuel, et surtout **sans modifier le modèle**.",,,,,,,,b4335b14b37df422,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,instru-sample,markdown,fr,f64ac580e7165f5c,"## Instrumenter l'échantillonnage
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,lecture-compilation,markdown,fr,b4335b14b37df422,"**Lecture.** Sur un modèle de cette taille, la compilation se compte en secondes et l'échantillonnage aussi — mais les **proportions** sont la leçon : sur des runs courts, le coût fixe de compilation pèse autant que l'échantillonnage lui-même. Une trace répond à cette question sans chronomètre manuel, et surtout **sans modifier le modèle**.",,,,,,,,b4335b14b37df422,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,instru-sample,markdown,fr,f64ac580e7165f5c,"## Instrumenter l'échantillonnage
 
 Le span `pymc.sample` enveloppe l'appel `pm.sample` et porte **toute la configuration du run en attributs** : `draws`, `tune`, `chains`, `target_accept`, `random_seed`. Un span fils `posterior.check` enregistre les verdicts ArviZ (R-hat max, ESS bulk min, divergences) — la hiérarchie parent/enfant dit explicitement : *ce diagnostic appartient à ce run*.
 
 La barre de progression est coupée (`progressbar=False`) pour que la sortie de la cellule reste lisible : la trace console est ici l'objet d'étude.",,,,,,,,f64ac580e7165f5c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,instru-sample-code,code,fr,e227d8416be4ba29,"# Echantillonnage instrumente : span parent pymc.sample + span fils posterior.check
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,instru-sample-code,code,fr,e227d8416be4ba29,"# Echantillonnage instrumente : span parent pymc.sample + span fils posterior.check
 DRAWS, TUNE, CHAINS, TARGET_ACCEPT, SEED = 500, 500, 2, 0.9, 20261001
 
 with tracer.start_as_current_span(""pymc.sample"") as s_sample:
@@ -17309,19 +17309,19 @@ with tracer.start_as_current_span(""pymc.sample"") as s_sample:
         s_check.set_attribute(""verdict"", ""converge"" if float(sum_df[""r_hat""].max()) < 1.05 else ""a examiner"")
 
 print(""--- spans pymc.sample et posterior.check termines ---"")",,,,,,,,e227d8416be4ba29,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,lecture-sample,markdown,fr,a41095846c143521,"**Lecture de la trace.** Dans la sortie ci-dessus, deux fiches se suivent : `posterior.check` (le fils, terminé en premier), puis son parent `pymc.sample`. Vérifier sur les fiches que le `trace_id` est **le même** pour toute l'exécution, et que `parent_id` du contrôle pointe vers le `span_id` de l'échantillonnage : c'est la hiérarchie qui transforme une liste de durées en **récit d'exécution**.
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,lecture-sample,markdown,fr,a41095846c143521,"**Lecture de la trace.** Dans la sortie ci-dessus, deux fiches se suivent : `posterior.check` (le fils, terminé en premier), puis son parent `pymc.sample`. Vérifier sur les fiches que le `trace_id` est **le même** pour toute l'exécution, et que `parent_id` du contrôle pointe vers le `span_id` de l'échantillonnage : c'est la hiérarchie qui transforme une liste de durées en **récit d'exécution**.
 ",,,,,,,,a41095846c143521,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,posterior,code,fr,3e13f7934c282115,"# Le posterior, pour l'interpretation statistique (le modele n'a pas change)
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,posterior,code,fr,3e13f7934c282115,"# Le posterior, pour l'interpretation statistique (le modele n'a pas change)
 import pandas as pd
 
 tab = az.summary(idata, var_names=vars_resume)
 with pd.option_context(""display.max_rows"", None):
     display(tab)",,,,,,,,3e13f7934c282115,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,lecture-posterior,markdown,fr,31ee9f9e9f42a0e8,"**Lecture statistique** — indépendante de l'instrumentation, elle confirme le modèle témoin : `theta` des petites classes (F, G, H) s'est rétracté vers `mu` (shrinkage du partial pooling), les classes pleines conservent leurs moyennes observées. Le point du carnet : cette lecture statistique et la lecture **d'exécution** de la trace sont deux colonnes différentes du même run — ArviZ interprète la chaîne, OTel décrit le run.",,,,,,,,31ee9f9e9f42a0e8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,capture-memoire,markdown,fr,961608ce5ff459eb,"## La trace comme donnée — capture en mémoire
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,lecture-posterior,markdown,fr,31ee9f9e9f42a0e8,"**Lecture statistique** — indépendante de l'instrumentation, elle confirme le modèle témoin : `theta` des petites classes (F, G, H) s'est rétracté vers `mu` (shrinkage du partial pooling), les classes pleines conservent leurs moyennes observées. Le point du carnet : cette lecture statistique et la lecture **d'exécution** de la trace sont deux colonnes différentes du même run — ArviZ interprète la chaîne, OTel décrit le run.",,,,,,,,31ee9f9e9f42a0e8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,capture-memoire,markdown,fr,961608ce5ff459eb,"## La trace comme donnée — capture en mémoire
 
 L'export console est pédagogique mais verbeux : pour **comparer** des runs, il faut la trace sous forme manipulable. OTel fournit `InMemorySpanExporter` : on monte un second provider — local, non global — qui accumule les spans terminés dans une liste Python. On relance un échantillonnage court dans ce bac, puis on dresse le tableau des spans (nom, durée en millisecondes, attributs).",,,,,,,,961608ce5ff459eb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,capture-memoire-code,code,fr,65d301de4c0e1607,"# Second provider LOCAL (hors global) : capture en memoire pour comparaison programmatique
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,capture-memoire-code,code,fr,65d301de4c0e1607,"# Second provider LOCAL (hors global) : capture en memoire pour comparaison programmatique
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
 mem_provider = TracerProvider()
@@ -17347,15 +17347,15 @@ rows = [{
     **{k: v for k, v in sp.attributes.items()},
 } for sp in spans]
 display(pd.DataFrame(rows))",,,,,,,,65d301de4c0e1607,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,lecture-capture,markdown,fr,9668f31790c6b139,"**Lecture.** Le tableau ci-dessus est le produit final de l'instrumentation : une exécution résumée en lignes comparables. Brancher un exporteur OTLP au lieu de l'exporteur mémoire — sans toucher au code instrumenté — enverrait les mêmes spans vers un collecteur (Jaeger, Tempo...) : c'est toute la portée du standard.",,,,,,,,9668f31790c6b139,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,exercice-1,markdown,fr,35c6ad21cd54c4e5,"### Exercice 1 — Instrumenter la génération des données
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,lecture-capture,markdown,fr,9668f31790c6b139,"**Lecture.** Le tableau ci-dessus est le produit final de l'instrumentation : une exécution résumée en lignes comparables. Brancher un exporteur OTLP au lieu de l'exporteur mémoire — sans toucher au code instrumenté — enverrait les mêmes spans vers un collecteur (Jaeger, Tempo...) : c'est toute la portée du standard.",,,,,,,,9668f31790c6b139,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,exercice-1,markdown,fr,35c6ad21cd54c4e5,"### Exercice 1 — Instrumenter la génération des données
 
 La partie amont du pipeline (générer les scores) n'est pas instrumentée. Compléter `generer_donnees_instrumentee` pour qu'elle produise les mêmes données que la cellule témoin **sous un span `data.generate`** portant les attributs `n_classes`, `n_eleves` et `seed`.
 
 **Ce que l'exercice fait mesurer** — le réflexe de base : toute étape qui produit un artefact (ici, le dataset) mérite son span, sinon la première ligne du récit d'exécution manque.
 
 **Indices** : reprendre la cellule de génération telle quelle et l'envelopper d'un `with tracer.start_as_current_span(""data.generate"") as span:` ; `span.set_attribute(""n_eleves"", int(scores.shape[0]))` ; le span doit se terminer **après** la génération complète.",,,,,,,,35c6ad21cd54c4e5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,exercice-1-code,code,fr,b4d28d81ce9647ed,"# Exercice 1 -- a completer : generation de donnees sous span data.generate
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,exercice-1-code,code,fr,b4d28d81ce9647ed,"# Exercice 1 -- a completer : generation de donnees sous span data.generate
 def generer_donnees_instrumentee(seed, tracer_ref):
     # Retourne (classe_idx, scores) generes avec ce seed, sous un span data.generate
     # portant les attributs n_classes, n_eleves et seed.
@@ -17367,14 +17367,14 @@ def generer_donnees_instrumentee(seed, tracer_ref):
 
 # resultat = generer_donnees_instrumentee(20261001, tracer)  # decommenter une fois complete
 print(""Exercice 1 a completer : generation de donnees sous span data.generate."")",,,,,,,,b4d28d81ce9647ed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,exercice-2,markdown,fr,38f91543c430e829,"### Exercice 2 — Budget d'incertitude : `draws` contre la durée
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,exercice-2,markdown,fr,38f91543c430e829,"### Exercice 2 — Budget d'incertitude : `draws` contre la durée
 
 Re-échantillonner le modèle avec `draws` et `tune` divisés (par exemple deux cents au lieu de cinq cents, mêmes `chains` et `target_accept`), sous un span `pymc.sample` aux attributs à jour, suivi du contrôle `posterior.check`.
 
 **Ce que l'exercice fait mesurer** — la question de budget la plus courante : la durée du run tombe-t-elle **linéairement** avec `draws`, et que paie-t-on en diagnostic (`r_hat.max` monte-t-il, `ess_bulk.min` descend-il) ? Répondre par les attributs des spans, pas au chronomètre.
 
 **Indices** : s'inspirer de la cellule d'échantillonnage instrumenté ; comparer les attributs `duree` du span et `r_hat.max` du contrôle entre les deux configurations ; une phrase de verdict suffit.",,,,,,,,38f91543c430e829,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,exercice-2-code,code,fr,f625abfd080eb901,"# Exercice 2 -- a completer : run court instrumente, comparaison des attributs
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,exercice-2-code,code,fr,f625abfd080eb901,"# Exercice 2 -- a completer : run court instrumente, comparaison des attributs
 def run_court_instrumente(draws, tune, tracer_ref):
     # Echantillonne le modele sous span pymc.sample (attributs a jour) + posterior.check.
     # Retourne (duree_ms_du_span, r_hat_max, ess_bulk_min) lus depuis les spans.
@@ -17386,14 +17386,14 @@ def run_court_instrumente(draws, tune, tracer_ref):
 
 # comparaison = run_court_instrumente(200, 200, tracer_mem)  # decommenter ensuite
 print(""Exercice 2 a completer : budget draws contre duree, lu dans les spans."")",,,,,,,,f625abfd080eb901,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,exercice-3,markdown,fr,50b6cce2bbd07a36,"### Exercice 3 — Modèle aplati : ce que la hiérarchie change… à la trace
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,exercice-3,markdown,fr,50b6cce2bbd07a36,"### Exercice 3 — Modèle aplati : ce que la hiérarchie change… à la trace
 
 Construire le modèle **pooled** (un `theta` unique partagé par toutes les classes — plus de `z_c` ni `sigma_c`), l'instrumenter comme le témoin (spans `pymc.compile.build`, `pymc.compile.fast`, `pymc.sample`, `posterior.check`) et comparer les traces des deux modèles.
 
 **Ce que l'exercice fait mesurer** — la structure d'un modèle se lit aussi dans sa télémétrie : moins de variables libres (attribut `model.free_vars`), compilation plus courte, convergence plus facile (`r_hat.max`)… et un posterior qui a **perdu** le shrinkage. La trace ne remplace pas l'analyse statistique ; elle l'accompagne.
 
 **Indices** : écrire le modèle pooled dans un nouveau `pm.Model` ; conserver les mêmes données et le même `random_seed` ; comparer les tableaux de spans côte à côte (l'exporteur mémoire retourne une liste triable).",,,,,,,,50b6cce2bbd07a36,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,exercice-3-code,code,fr,a9a7e420576ac8a2,"# Exercice 3 -- a completer : modele pooled instrumente, comparaison des traces
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,exercice-3-code,code,fr,a9a7e420576ac8a2,"# Exercice 3 -- a completer : modele pooled instrumente, comparaison des traces
 def run_pooled_instrumente(tracer_ref):
     # Construit le modele pooled, l'echantillonne sous spans instruments.
     # Retourne la liste des spans termines (exporteur memoire local a creer).
@@ -17404,21 +17404,21 @@ def run_pooled_instrumente(tracer_ref):
 
 # spans_pooled = run_pooled_instrumente(tracer_mem)  # decommenter ensuite
 print(""Exercice 3 a completer : modele pooled instrumente, traces comparees."")",,,,,,,,a9a7e420576ac8a2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,limites,markdown,fr,15ef68e0fc3d53ee,"## Limites et anti-claims
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,limites,markdown,fr,15ef68e0fc3d53ee,"## Limites et anti-claims
 
 - **Console exporter = pédagogie.** En production, `ConsoleSpanExporter` n'est pas une destination : on branche `OTLPSpanExporter` vers un collecteur — le code instrumenté ne change pas d'une ligne, c'est l'intérêt du standard.
 - **Jamais un span par draw.** Instrumenter l'intérieur de la boucle MCMC produirait des millions de spans ; la granularité pertinente est l'appel (`sample`, `compile`), éventuellement le diagnostic.
 - **Wrappers, pas de télémétrie native.** PyMC n'expose pas de spans OTel publics : les noms `pymc.sample` / `pymc.compile.*` sont **notre convention** documentée, posée autour des appels réels. Ne pas les présenter comme des points d'API PyMC.
 - **La trace ne juge pas le modèle.** R-hat et ESS restent dans `posterior.check` en attributs : la décision statistique appartient à ArviZ et au modélisateur ; OTel décrit l'exécution, il ne remplace pas le diagnostic.
 - **Rejouabilité.** `random_seed` fixé : les durées varient d'une machine à l'autre, les quantités statistiques non.",,,,,,,,15ef68e0fc3d53ee,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,references,markdown,fr,5560e94a953e83e5,"## Références
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,references,markdown,fr,5560e94a953e83e5,"## Références
 
 - OpenTelemetry — [Python SDK : traces](https://opentelemetry.io/docs/languages/python/) et [spans (spécification)](https://opentelemetry.io/docs/specs/otel/trace/api/#span).
 - PyMC — [Documentation](https://www.pymc.io/projects/docs/en/stable/) (échantillonnage `pm.sample`, compilation `Model.compile_logp`/`compile_dlogp`).
 - ArviZ — [Diagnostics](https://python.arviz.org/) (R-hat, ESS, divergences).
 - [PyMC-11 — Modèles Hiérarchiques](PyMC-11-Modeles-Hierarchiques.ipynb) — le modèle témoin : partial pooling, shrinkage, paramétrisation non centrée.
 - Série [Aspire/OTel (.NET)](../../GenAI/Integrations-DotNet/Aspire/README.md) — le miroir C#/.NET de ce carnet (Aspire, OTLP, dashboards).",,,,,,,,5560e94a953e83e5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb,retour,markdown,fr,54be075c336da4e6,**Retour** : [Série PyMC](README.md) | [Série Probas](../README.md) | [PyMC-11 — Modèles Hiérarchiques](PyMC-11-Modeles-Hierarchiques.ipynb),,,,,,,,54be075c336da4e6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb,retour,markdown,fr,54be075c336da4e6,**Retour** : [Série PyMC](README.md) | [Série Probas](../README.md) | [PyMC-11 — Modèles Hiérarchiques](PyMC-11-Modeles-Hierarchiques.ipynb),,,,,,,,54be075c336da4e6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,7c287afa,markdown,fr,38b7ca626adf2887,"### Quatre questions sur les mêmes observations
 
 Avant de recevoir $y_t$, quelle loi prédit-on pour $z_t$ ? Après réception, quelle loi **filtrée** obtient-on ? Une fois la séquence terminée, que change le **lissage** ? Enfin, quelle **trajectoire entière** maximise la probabilité conditionnelle ? Cette dernière question ne se résout pas en choisissant séparément l'état le plus probable à chaque instant.
@@ -17468,8 +17468,8 @@ for t, y_t in enumerate(y_toy):
     print(f""{t:2d} {y_t:7.3f} {predit[t, 1]:11.4f} {filtre[t, 1]:11.4f} {lisse[t, 1]:10.4f}"")
 print(f""Modes marginaux : {choix_locaux}, masse jointe = {poids_finaux[indice_local]:.4f}"")
 print(f""Mode joint      : {chemins[indice_joint]}, masse jointe = {poids_finaux[indice_joint]:.4f}"")",,,,,,,,d586792e4a09ecf7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,0f8623ba,markdown,fr,9be34947e6383b1d,"À $t=2$, le filtre préfère encore l’état 0 ($P(z_2=1)\simeq 0{,}431$). En tenant compte de la quatrième observation, le lissage préfère l’état 1 ($\simeq 0{,}568$). À $t=3$, il n’y a plus d’observation future : filtrage et lissage coïncident.
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb,0f8623ba,markdown,fr,92eb81071130ceb2,"À $t=2$, le filtre préfère encore l’état 0 ($P(z_2=1)\simeq 0{,}431$). En tenant compte de la quatrième observation, le lissage préfère l’état 1 ($\simeq 0{,}568$). À $t=3$, il n’y a plus d’observation future : filtrage et lissage coïncident.
 
 Les modes marginaux donnent `0011`. Ce chemin a une probabilité conditionnelle d’environ 25,25 %, contre 25,95 % pour `0000` : les observations favorisent localement un changement de régime, mais la transition hors de l’état 0 pénalise le chemin qui le réalise. Le choix dépend de la perte : les modes marginaux minimisent le nombre moyen d’états mal classés, tandis que le mode joint maximise la probabilité d’avoir toute la trajectoire juste.
 
-L’énumération vérifie les trois lois marginales en conditionnant les mêmes chemins complets sur des préfixes d’observations différents. Elle sert ici de témoin indépendant ; pour obtenir le chemin joint sur une longue série, on utilise la programmation dynamique de [Viterbi](../../NLP/03-HMM-Viterbi.ipynb), pas l’énumération.",,,,,,,,9be34947e6383b1d,,,,,,,,,,,,,,,
+L’énumération vérifie les trois lois marginales en conditionnant les mêmes chemins complets sur des préfixes d’observations différents. Elle sert ici de témoin indépendant ; pour obtenir le chemin joint sur une longue série, on utilise la programmation dynamique de [Viterbi](../../NLP/NLP-03-HMM-Viterbi-Python.ipynb), pas l’énumération.",,,,,,,,92eb81071130ceb2,,,,,,,,,,,,,,,

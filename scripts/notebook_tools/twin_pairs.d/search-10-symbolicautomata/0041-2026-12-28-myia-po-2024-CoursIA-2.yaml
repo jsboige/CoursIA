@@ -1,0 +1,8 @@
+date: '2026-12-28'
+by: myia-po-2024:CoursIA-2
+python_sha: ad4c8ee5d043f5188d18252074021890e5a170fc
+csharp_sha: 6147da6fd0b0c30c36f7125d68252b685c89a28a
+content_python_sha: 8641d16cff35663382b95f38d24cb97a9b744d652192d2085eea5289c4070642
+content_csharp_sha: b7cd082556c10497a83fd66a70bd49034a84d14a539cb27976f3da6a8aee7949
+reason: 'fix(#35056): P3 test counts 18->19, blob SHA moved; PR #35091'
+audit_kind: manual

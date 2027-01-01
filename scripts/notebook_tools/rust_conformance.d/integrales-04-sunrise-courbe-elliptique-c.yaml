@@ -1,0 +1,106 @@
+id: integrales-04-sunrise-courbe-elliptique-c
+name: Integrales-04-Sunrise-Courbe-Elliptique C#
+description: Mesures numériques de l'integrale elliptique et de la courbe sunrise sur les trois implementations.
+reference: python
+python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-Python.ipynb
+csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-CSharp.ipynb
+rust: MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-Rust.ipynb
+measures:
+  - id: i0_voie_a
+    description: Valeur a s = 0, voie A (4/sqrt(3) Cl2(pi/3)).
+    tolerance: 1.0e-7
+    sides:
+      python: {cell: 2, pattern: 'I\(0\)[^\n]*?=\s*(\d+\.\d+)', transform: float}
+      csharp: {cell: 2, pattern: 'I\(0\), voie A[^\n]*?=\s*(\d+[.,]\d+)', transform: float}
+      rust: {cell: 2, pattern: 'I\(0\), voie A[^\n]*?=\s*(\d+\.\d+)', transform: float}
+  - id: voie_a_s1
+    description: Voie A a s = 1.
+    tolerance: 1.0e-7
+    sides:
+      python: {cell: 4, pattern: '\n\s*1 \|[^\n]*?(\d+\.\d+)', transform: float}
+      csharp: {cell: 4, pattern: '\n\s*1 \|[^\n]*?(\d+[.,]\d+)', transform: float}
+      rust: {cell: 4, pattern: '\n\s*1 \|[^\n]*?(\d+\.\d+)', transform: float}
+  - id: voie_c_s9
+    description: Voie C a s = 9.
+    tolerance: 1.0e-7
+    sides:
+      python: {cell: 4, pattern: '\n\s*9 \|[^\n]*?\| *(\d+\.\d+)', transform: float}
+      csharp: {cell: 4, pattern: '\n\s*9 \|[^\n]*?\| *(\d+[.,]\d+)', transform: float}
+      rust: {cell: 4, pattern: '\n\s*9 \|[^\n]*?\| *(\d+\.\d+)', transform: float}
+  - id: racine_rplus_s9
+    description: Racine r_plus a s = 9 (affichage Python arrondi a 7 decimales).
+    tolerance: 1.0e-6
+    sides:
+      python: {cell: 6, pattern: 's=\s*9 : racines = \[[^\]]*?,\s*1,\s*(\d+\.\d+)\]', transform: float}
+      csharp: {cell: 6, pattern: 's=9 : racines calculées = \[[^\]]*?,\s*1,\s*(\d+[.,]\d+)\]', transform: float}
+      rust: {cell: 6, pattern: 's=9 : racines calculees = \[[^\]]*?,\s*1(?:\.\d+)?,\s*(\d+\.\d+)\]', transform: float}
+  - id: k2_s9
+    description: Module elliptique k^2 a s = 9, forme quartique.
+    tolerance: 1.0e-12
+    sides:
+      python: {cell: 8, pattern: 's=\s*9 : k\^2 = (\d+\.\d+)', transform: float}
+      csharp: {cell: 8, pattern: 's=9 : k² calculé=(\d+[.,]\d+)', transform: float}
+      rust: {cell: 8, pattern: 's=9 : k\^2 calcule = (\d+\.\d+)', transform: float}
+  - id: rapport_mesure_s9
+    description: Rapport psi1/psi2 mesure a s = 9.
+    tolerance: 1.0e-9
+    sides:
+      python: {cell: 8, pattern: '\n\s*psi1/psi2 mesure\s+= (\d+\.\d+)', transform: float}
+      csharp: {cell: 8, pattern: '\n\s*rapport mesuré=(\d+[.,]\d+)', transform: float}
+      rust: {cell: 8, pattern: '\n\s*rapport mesure = (\d+\.\d+)', transform: float}
+  - id: tau_s16
+    description: tau = i psi1/psi2 a s = 16, tableau des modules.
+    tolerance: 1.0e-9
+    sides:
+      python: {cell: 10, pattern: '\n\s*16 \|[^\n]*?\|[^\n]*?\| (\d+\.\d+)', transform: float}
+      csharp: {cell: 10, pattern: '\n\s*16 \|[^\n]*?\|[^\n]*?\| (\d+[.,]\d+)', transform: float}
+      rust: {cell: 10, pattern: '\n\s*16 \|[^\n]*?\|[^\n]*?\| (\d+\.\d+)', transform: float}
+  - id: k2_naif_s25
+    description: k^2 naif a s = 25, contraste avec la forme quartique.
+    tolerance: 1.0e-9
+    sides:
+      python: {cell: 10, pattern: '\n\s*25 \|[^\n]*?\|[^\n]*?(\d+\.\d+)', transform: float}
+      csharp: {cell: 10, pattern: '\n\s*25 \|[^\n]*?\|[^\n]*?(\d+[.,]\d+)', transform: float}
+      rust: {cell: 10, pattern: '\n\s*25 \|[^\n]*?\|[^\n]*?(\d+\.\d+)', transform: float}
+  - id: pointe_s1e6
+    description: Controle de pointe k^2 * s^3/16 a s = 1e6.
+    tolerance: 1.0e-9
+    sides:
+      python: {cell: 10, pattern: '\n\s*s=1\.0e\+6 : (\d+\.\d+)', transform: float}
+      csharp: {cell: 10, pattern: 's=1000000 : valeur=(\d+[.,]\d+)', transform: float}
+      rust: {cell: 10, pattern: 's=1000000 : valeur = (\d+\.\d+)', transform: float}
+  - id: verdict_pointe
+    description: Verdict de conformité du controle de pointe.
+    tolerance: 0.0
+    sides:
+      python: {cell: 10, pattern: 'conforme\s*=\s*(True)', transform: text}
+      csharp: {cell: 10, pattern: 'conforme\s*=\s*(True)', transform: text}
+      rust: {cell: 10, pattern: 'conforme\s*=\s*(True)', transform: text}
+  - id: ic_limite_001
+    description: Limite I_C a s = 0.01 vers l'ancre Cl2.
+    tolerance: 1.0e-7
+    sides:
+      python: {cell: 12, pattern: 'I_C\(0\.01\) = (\d+\.\d+)', transform: float}
+      csharp: {cell: 12, pattern: 'I_C\(0\.01\) calculée = (\d+[.,]\d+)', transform: float}
+      rust: {cell: 12, pattern: 'I_C\(0\.01\) calculee = (\d+\.\d+)', transform: float}
+  - id: stub_exercice_1
+    description: Le premier exercice reste un stub exécutable.
+    tolerance: 0.0
+    sides:
+      python: {cell: 14, pattern: 'Exercice a completer', transform: text}
+      csharp: {cell: 14, pattern: 'Exercice a completer', transform: text}
+      rust: {cell: 14, pattern: 'Exercice a completer', transform: text}
+  - id: stub_exercice_2
+    description: Le deuxième exercice reste un stub exécutable.
+    tolerance: 0.0
+    sides:
+      python: {cell: 15, pattern: 'Exercice a completer', transform: text}
+      csharp: {cell: 15, pattern: 'Exercice a completer', transform: text}
+      rust: {cell: 15, pattern: 'Exercice a completer', transform: text}
+  - id: stub_exercice_3
+    description: Le troisième exercice reste un stub exécutable.
+    tolerance: 0.0
+    sides:
+      python: {cell: 16, pattern: 'Exercice a completer', transform: text}
+      csharp: {cell: 16, pattern: 'Exercice a completer', transform: text}
+      rust: {cell: 16, pattern: 'Exercice a completer', transform: text}

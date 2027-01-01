@@ -1,0 +1,14 @@
+date: '2026-12-29'
+by: myia-po-2025:roo-extensions
+python_sha: fbad81d736258692578d2df9435be3651ce98721
+csharp_sha: d0c3c1309b5802344bb4c42f726d87f0b2f7d18d
+content_python_sha: 20c50d6eac5a656296d2dc95ebca9841ef14506e83dedf6f6710af0bba5c3f2e
+content_csharp_sha: 1a13979a982623967922374a198824a4c58226cf651a851fb35a06d7f85e2576
+rust_sha: caf122d6cc26f53d03fc4662cd2de850edc0fd3d
+content_rust_sha: fb29de1b926364795f6684f545260fc55f46e6810ba74038b73db4908ab34c09
+reason: 'Repointage des liens GOL-01 du jumeau Rust Lean-16 vers SciencesCalcul/Informatique/Automata
+  apres #35293 (5 liens markdown dans 4 cellules : 0, 15, 26, 47) ; aucune cellule
+  de code, aucune sortie, aucune metadonnee ne change ; la resolution du lac reste
+  assuree par le repli par nom de find_lake_below. Attestation ecrite en derniere
+  operation, apres le carnet et la ligne README.'
+audit_kind: measured

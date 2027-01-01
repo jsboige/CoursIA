@@ -1,0 +1,9 @@
+date: '2026-12-31'
+by: myia-ai-01:CoursIA
+python_sha: 4cf24679cdbedf329774d78d6938a1127e887a69
+content_python_sha: 4e18b935a0dd3f97b2cf9395ed7be4d8d6fcf61b032e9e59e11918157e39c735
+rust_sha: 6ab58d6686f60be9d0d1d22dace6b27343666dbf
+content_rust_sha: 9dabe87c0b442235b46ad890289e418b49b05e6184a27bd8e22bfadc4a2411a7
+reason: 'Première inscription : 28 cellules alignées une à une, conformité Rust rejouée
+  sur l''arbre fusionné avec main, aucune divergence.'
+audit_kind: manual

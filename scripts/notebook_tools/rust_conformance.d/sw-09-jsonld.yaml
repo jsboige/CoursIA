@@ -1,0 +1,562 @@
+# Conformité différentielle de SW-09-JSONLD (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Empreinte des lignes de tolérance lues à la génération : cfb774472af81034
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c24_text : lignes déclarées par la spec (#35235, Tolerances, cellule 24) : réconciliation de séquences -- absent côté Rust : « === Contenu de data/product.jsonld === », « "image": "https://example.org/images/semantic-web-course.png", » (2 ligne(s) retirée(s) côté Python) ; propres à Rust : aucun (0 ligne(s) retirée(s) côté Rust) ; 42 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 2 ligne(s) vide(s) côté Python, 2 côté Rust -- tolérance : absentes côté Rust -- 1 mesure de séquence
+#   - c52_text : lignes déclarées par la spec (#35235, Tolerances, cellule 52) : réconciliation de séquences -- absent côté Rust : « "startDate": "2025-11-15T09:00:00+01:00", » (1 ligne(s) retirée(s) côté Python) ; propres à Rust : aucun (0 ligne(s) retirée(s) côté Rust) ; 33 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 1 ligne(s) vide(s) côté Python, 1 côté Rust -- tolérance : absentes côté Rust -- 1 mesure de séquence
+- name: "SW-09-JSONLD"
+  family: "SymbolicAI/SemanticWeb"
+  python: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-09-JSONLD-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-09-JSONLD-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-09-JSONLD-Rust.ipynb
+  measures:
+    - id: c4_text
+      description: "Sortie de la cellule 4, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 4 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c8_text
+      description: "Sortie de la cellule 8, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 8 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c11_text
+      description: "Sortie de la cellule 11, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 11 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c14_text
+      description: "Sortie de la cellule 14, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 14 diffère du texte Python (ligne 1 : « Schema.org Product (JSON-LD): { » contre « Document contenant 3 entites : » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c17_text
+      description: "Sortie de la cellule 17, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 17 diffère du texte Python (ligne 1 : « Dataset @graph (3 personnes): { » contre « === Forme COMPACTE === » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c21_text
+      description: "Sortie de la cellule 21, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 21 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c24_text
+      description: "Sortie de la cellule 24 : séquence identique au jumeau Python après réconciliation des lignes déclarées (42 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#35235, Tolerances, cellule 24))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "\\A===\\ Contenu\\ de\\ data/product\\.jsonld\\ ===[ \\t]*(?:\\r\\n|\\r|\\n)(\\{)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"@context\":\\ \"https://schema\\.org/\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"@type\":\\ \"Product\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"name\":\\ \"Semantic\\ Web\\ avec\\ Python\\ et\\ \\.NET\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"description\":\\ \"Cours\\ complet\\ sur\\ le\\ Web\\ Semantique,\\ de\\ RDF\\ aux\\ graphes\\ de\\ connaissances\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"image\":\\ \"https://example\\.org/images/semantic\\-web\\-course\\.png\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"brand\":\\ \\{[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"@type\":\\ \"Brand\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"name\":\\ \"CoursIA\"[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\},[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"offers\":\\ \\{[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"@type\":\\ \"Offer\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"price\":\\ \"0\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"priceCurrency\":\\ \"EUR\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"availability\":\\ \"https://schema\\.org/InStock\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"url\":\\ \"https://github\\.com/jsboige/CoursIA\"[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\},[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"educationalLevel\":\\ \"University\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"teaches\":\\ \\[[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"RDF\\ et\\ triples\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"SPARQL\\ queries\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"OWL\\ ontologies\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"SHACL\\ validation\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"JSON\\-LD\\ et\\ Schema\\.org\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"Knowledge\\ Graphs\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"GraphRAG\"[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\],[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"author\":\\ \\{[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"@type\":\\ \"Person\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"name\":\\ \"Jean\\-Sebastien\\ Boige\"[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\}[ \\t]*(?:\\r\\n|\\r|\\n)\\}[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Type\\ :\\ Product[ \\t]*(?:\\r\\n|\\r|\\n)Nom\\ \\ :\\ Semantic\\ Web\\ avec\\ Python\\ et\\ \\.NET[ \\t]*(?:\\r\\n|\\r|\\n)Auteur\\ :\\ Jean\\-Sebastien\\ Boige[ \\t]*(?:\\r\\n|\\r|\\n)Sujets\\ enseignes\\ :\\ 7[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ 1\\.\\ RDF\\ et\\ triples[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ 2\\.\\ SPARQL\\ queries[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ 3\\.\\ OWL\\ ontologies[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ 4\\.\\ SHACL\\ validation[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ 5\\.\\ JSON\\-LD\\ et\\ Schema\\.org[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ 6\\.\\ Knowledge\\ Graphs[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ 7\\.\\ GraphRAG[ \\t]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 24
+          pattern: "\\A(\\{)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"@context\":\\ \"https://schema\\.org/\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"@type\":\\ \"Product\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"name\":\\ \"Semantic\\ Web\\ avec\\ Python\\ et\\ \\.NET\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"description\":\\ \"Cours\\ complet\\ sur\\ le\\ Web\\ Semantique,\\ de\\ RDF\\ aux\\ graphes\\ de\\ connaissances\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"brand\":\\ \\{[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"@type\":\\ \"Brand\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"name\":\\ \"CoursIA\"[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\},[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"offers\":\\ \\{[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"@type\":\\ \"Offer\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"price\":\\ \"0\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"priceCurrency\":\\ \"EUR\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"availability\":\\ \"https://schema\\.org/InStock\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"url\":\\ \"https://github\\.com/jsboige/CoursIA\"[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\},[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"educationalLevel\":\\ \"University\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"teaches\":\\ \\[[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"RDF\\ et\\ triples\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"SPARQL\\ queries\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"OWL\\ ontologies\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"SHACL\\ validation\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"JSON\\-LD\\ et\\ Schema\\.org\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"Knowledge\\ Graphs\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"GraphRAG\"[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\],[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"author\":\\ \\{[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"@type\":\\ \"Person\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"name\":\\ \"Jean\\-Sebastien\\ Boige\"[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\}[ \\t]*(?:\\r\\n|\\r|\\n)\\}[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Type\\ :\\ Product[ \\t]*(?:\\r\\n|\\r|\\n)Nom\\ \\ :\\ Semantic\\ Web\\ avec\\ Python\\ et\\ \\.NET[ \\t]*(?:\\r\\n|\\r|\\n)Auteur\\ :\\ Jean\\-Sebastien\\ Boige[ \\t]*(?:\\r\\n|\\r|\\n)Sujets\\ enseignes\\ :\\ 7[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ 1\\.\\ RDF\\ et\\ triples[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ 2\\.\\ SPARQL\\ queries[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ 3\\.\\ OWL\\ ontologies[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ 4\\.\\ SHACL\\ validation[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ 5\\.\\ JSON\\-LD\\ et\\ Schema\\.org[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ 6\\.\\ Knowledge\\ Graphs[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ 7\\.\\ GraphRAG[ \\t]*\\s*\\Z"
+          transform: text
+    - id: c28_text
+      description: "Sortie de la cellule 28, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 28 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c31_text
+      description: "Sortie de la cellule 31, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 31 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c35_text
+      description: "Sortie de la cellule 35, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 35
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 35 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c38_text
+      description: "Sortie de la cellule 38, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 38 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c41_text
+      description: "Sortie de la cellule 41, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 41
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 41
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 41 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c44_text
+      description: "Sortie de la cellule 44, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 44
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 44 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c49_text
+      description: "Sortie de la cellule 49, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 49
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 49
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 49 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c52_text
+      description: "Sortie de la cellule 52 : séquence identique au jumeau Python après réconciliation des lignes déclarées (33 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#35235, Tolerances, cellule 52))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "\\A(===\\ Schema\\.org\\ Event\\ ===)[ \\t]*(?:\\r\\n|\\r|\\n)\\{[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"@context\":\\ \"https://schema\\.org/\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"@type\":\\ \"Event\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"name\":\\ \"Conference\\ Web\\ Semantique\\ 2025\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"description\":\\ \"Journee\\ consacree\\ aux\\ technologies\\ du\\ Web\\ Semantique\\ et\\ aux\\ graphes\\ de\\ connaissances\\.\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"startDate\":\\ \"2025\\-11\\-15T09:00:00\\+01:00\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"endDate\":\\ \"2025\\-11\\-15T18:00:00\\+01:00\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"eventAttendanceMode\":\\ \"https://schema\\.org/MixedEventAttendanceMode\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"eventStatus\":\\ \"https://schema\\.org/EventScheduled\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"location\":\\ \\{[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"@type\":\\ \"Place\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"name\":\\ \"Amphitheatre\\ Gaston\\ Berger\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"address\":\\ \\{[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ \\ \"@type\":\\ \"PostalAddress\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ \\ \"streetAddress\":\\ \"Campus\\ Universitaire\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ \\ \"addressLocality\":\\ \"Lyon\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ \\ \"postalCode\":\\ \"69007\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ \\ \"addressCountry\":\\ \"FR\"[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\}[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\},[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"organizer\":\\ \\{[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"@type\":\\ \"Organization\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"name\":\\ \"Association\\ Web\\ Semantique\\ France\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"url\":\\ \"https://example\\.org/awsf\"[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\},[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"offers\":\\ \\{[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"@type\":\\ \"Offer\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"price\":\\ \"50\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"priceCurrency\":\\ \"EUR\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"availability\":\\ \"https://schema\\.org/InStock\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"validFrom\":\\ \"2025\\-06\\-01\"[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\}[ \\t]*(?:\\r\\n|\\r|\\n)\\}[ \\t]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 52
+          pattern: "\\A(===\\ Schema\\.org\\ Event\\ ===)[ \\t]*(?:\\r\\n|\\r|\\n)\\{[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"@context\":\\ \"https://schema\\.org/\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"@type\":\\ \"Event\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"name\":\\ \"Conference\\ Web\\ Semantique\\ 2025\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"description\":\\ \"Journee\\ consacree\\ aux\\ technologies\\ du\\ Web\\ Semantique\\ et\\ aux\\ graphes\\ de\\ connaissances\\.\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"endDate\":\\ \"2025\\-11\\-15T18:00:00\\+01:00\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"eventAttendanceMode\":\\ \"https://schema\\.org/MixedEventAttendanceMode\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"eventStatus\":\\ \"https://schema\\.org/EventScheduled\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"location\":\\ \\{[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"@type\":\\ \"Place\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"name\":\\ \"Amphitheatre\\ Gaston\\ Berger\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"address\":\\ \\{[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ \\ \"@type\":\\ \"PostalAddress\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ \\ \"streetAddress\":\\ \"Campus\\ Universitaire\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ \\ \"addressLocality\":\\ \"Lyon\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ \\ \"postalCode\":\\ \"69007\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ \\ \"addressCountry\":\\ \"FR\"[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\}[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\},[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"organizer\":\\ \\{[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"@type\":\\ \"Organization\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"name\":\\ \"Association\\ Web\\ Semantique\\ France\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"url\":\\ \"https://example\\.org/awsf\"[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\},[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \"offers\":\\ \\{[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"@type\":\\ \"Offer\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"price\":\\ \"50\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"priceCurrency\":\\ \"EUR\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"availability\":\\ \"https://schema\\.org/InStock\",[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \"validFrom\":\\ \"2025\\-06\\-01\"[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\}[ \\t]*(?:\\r\\n|\\r|\\n)\\}[ \\t]*\\s*\\Z"
+          transform: text
+    - id: c55_text
+      description: "Sortie de la cellule 55, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 55
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 55
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 55 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c58_text
+      description: "Sortie de la cellule 58, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 58
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 58
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 58 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c61_text
+      description: "Sortie de la cellule 61, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 61
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 61
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 61 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c64_text
+      description: "Sortie de la cellule 64, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 64
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 64
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 64 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c67_text
+      description: "Sortie de la cellule 67, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 67
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 67
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 67 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c70_text
+      description: "Sortie de la cellule 70, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 70
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 70
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 70 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c73_text
+      description: "Sortie de la cellule 73, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 73
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 73
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 73 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c77_text
+      description: "Sortie de la cellule 77, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 77
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 77
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 77 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c79_text
+      description: "Sortie de la cellule 79, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 79
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 79
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 79 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c81_text
+      description: "Sortie de la cellule 81, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 81
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 81
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 81 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c83_text
+      description: "Sortie de la cellule 83, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 83
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 83
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 83 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c85_text
+      description: "Sortie de la cellule 85, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 85
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 85
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 85 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c87_text
+      description: "Sortie de la cellule 87, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 87
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 87
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 87 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c89_text
+      description: "Sortie de la cellule 89, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 89
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 89
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 89 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c92_text
+      description: "Sortie de la cellule 92, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 92
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 92
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 92 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c94_text
+      description: "Sortie de la cellule 94, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 94
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 94
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 94 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c96_text
+      description: "Sortie de la cellule 96, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 96
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 96
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 96 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c98_text
+      description: "Sortie de la cellule 98, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 98
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 98
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 98 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c100_text
+      description: "Sortie de la cellule 100, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 100
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 100
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 100 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c102_text
+      description: "Sortie de la cellule 102, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 102
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 102
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 102 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c104_text
+      description: "Sortie de la cellule 104, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 104
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 104
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 104 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."

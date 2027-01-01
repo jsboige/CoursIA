@@ -1,0 +1,14 @@
+date: '2026-12-28'
+by: myia-po-2025:CoursIA
+python_sha: f8ebe727f62d528f7727e633d0181f9e77a51c6c
+csharp_sha: adb196436e0f4832a0767d49ed299b222ea0bec9
+content_python_sha: b210da8b82657e8a8acaec1c0ecca59130b4625d3e0c8a888a20ecabf0e3b401
+content_csharp_sha: dce3ad0b32e01194053d085764584457942a4c38933430fb43d18bee6a879f28
+rust_sha: 8ceb4025af0c0bba19f9f8098f7bf75926c6eb8e
+content_rust_sha: b482543915436b0cb2d1785198a07def55669fb151f2029f611d9d7ffeed8e1f
+reason: 'Main a renomme Lean-12-Sensitivity-Theorem.ipynb en Lean-12-Sensitivity-Theorem-Lean-Python.ipynb
+  (#34728) : le jumeau Python 06d et le jumeau C# portent le nouveau nom sur main,
+  le jumeau Rust le porte depuis ce commit (cellules 34 et 46). Le Python porte en
+  plus la ligne « Explorer la version Rust » (cellule 46). Aucune cellule de code
+  ne bouge : les trois cotes ont change de la meme facon, un lien seulement.'
+audit_kind: manual

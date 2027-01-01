@@ -1,0 +1,12 @@
+date: '2026-12-28'
+by: myia-po-2024:CoursIA
+python_sha: 13a61bccde511d82d1cd05c1239e13b18f181a72
+csharp_sha: 3f6fd23989831d938b8108f97854dfb54ce3e631
+content_python_sha: ced3f3bed62647d82081656500ebd0503f905678d1a7201232f4280d8db4201d
+content_csharp_sha: 1f8af4af984223fdf88960b0788cb54b0c102fd19e6d1f4098c8b5198f050f9a
+rust_sha: ea6223089111a5e05f717a55920902879a49f86c
+content_rust_sha: b599b0453be8d2e885e0f92fd5b673fe6f972515cc351a8ae00f3f2583ce7d52
+reason: 'Re-attestation apres fusion de origin/main : #34707 a modifie les trois carnets
+  04k sur main (H1 GT-04k -> GameTheory-04k), l''attestation enregistrait les SHA
+  anterieurs. Aucun changement de code de ma part sur cette paire.'
+audit_kind: manual

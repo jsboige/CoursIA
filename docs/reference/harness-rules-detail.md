@@ -1,6 +1,6 @@
 # Règles du harnais — détail
 
-> REFERENCE — vivante — dernière révision 2026-12-09
+> REFERENCE — vivante — dernière révision 2026-12-29
 
 Détail des règles [public-contribution-triage.md](../../.claude/rules/public-contribution-triage.md), [harness-hygiene.md](../../.claude/rules/harness-hygiene.md) et [organ-first-implementation.md](../../.claude/rules/organ-first-implementation.md).
 
@@ -41,18 +41,39 @@ En cas de doute sur l'identité du flux :
 
 ## Harness hygiene
 
-Détail de [harness-hygiene.md](../../.claude/rules/harness-hygiene.md). La table des trois tiers et les anti-patterns interdits restent dans la règle ; se déplacent la citation du mandat, les quatre étapes de la discipline de consolidation et les renvois.
+Détail de [harness-hygiene.md](../../.claude/rules/harness-hygiene.md). Le 29/12, la règle passe en **chargement à la demande** (campagne d'amincissement #29600) : son corps descend ici, mot pour mot ; la règle garde son nom, son précis et le pointeur.
 
-### Source — mandat user 2026-06-01
+### Règle HARD — 3 tiers d'information
 
-Source : mandat user 2026-06-01 — « une bonne discipline de consolidation de l'information dans des dispatchs qui n'encombrent pas en permanence le harnais ; le répertoire docs est là pour accueillir la doc pérenne référencée succinctement par les fichiers du harnais ».
+*Descendu de `.claude/rules/harness-hygiene.md` le 29/12 — verbatim.*
+
+| Tier | Support | Contenu | Discipline |
+|------|---------|---------|------------|
+| **Harnais** (auto-loaded chaque session) | `CLAUDE.md`, `.claude/rules/*.md`, `MEMORY.md` per-machine | Règles durables + **pointeurs succincts** vers `docs/` | **Succinct.** Référence, ne détaille pas. |
+| **Doc pérenne** | `docs/<theme>.md` | Détail durable (procédures, état vérifié, leçons consolidées, inventaires de référence) | Référencé **succinctement** depuis le harnais. |
+| **Éphémère** | Dashboard RooSync workspace | État de cycle, logs de coordination, rapports de session, dispatches | **Jamais** dans le harnais ni dans un fichier du repo. |
+
+### Anti-patterns interdits
+
+*Descendu de `.claude/rules/harness-hygiene.md` le 29/12 — verbatim.*
+
+- **Gonfler le harnais** avec des logs de cycle datés, des numéros de PR mergées, des SHA — ça vit sur le **dashboard**, pas dans `MEMORY.md` ni dans `CLAUDE.md`.
+- Créer un fichier `*_REPORT.md` / `*_AUDIT.md` / `*_COORDINATION.md` / `*_STATUS.md` dans le repo (rapport = dashboard).
+- Dupliquer dans `MEMORY.md` / `CLAUDE.md` un détail qui a (ou devrait avoir) sa place dans `docs/`.
+- Recréer des dizaines de `feedback_*.md` locaux : une leçon cross-machine va dans `CLAUDE.md` / `rules` / `docs`.
 
 ### Discipline de consolidation (avant d'ajouter au harnais)
+
+*Descendu de `.claude/rules/harness-hygiene.md` le 29/12 — la règle en gardait le résumé ; les quatre étapes sont ici.*
 
 1. **Est-ce durable ?** Non → dashboard. Oui → étape 2.
 2. **Est-ce du détail ?** Oui → `docs/<theme>.md` + un pointeur d'une ligne dans le harnais. Non (règle / pointeur bref) → harnais directement.
 3. **Le changement est-il normatif et substantiel ?** Si oui → PR + sign-off user avant merge, conformément à CLAUDE.md §A. Un mandat user direct vaut sign-off ; une correction non normative n'en exige pas de supplémentaire, mais passe toujours par PR + review.
 4. **Préserver avant de réduire** (cf CLAUDE.md global « Consolider != Archiver ») : merger le contenu durable dans sa cible AVANT de trimmer la source. Citer la cible comme preuve.
+
+### Source — mandat user 2026-06-01
+
+Source : mandat user 2026-06-01 — « une bonne discipline de consolidation de l'information dans des dispatchs qui n'encombrent pas en permanence le harnais ; le répertoire docs est là pour accueillir la doc pérenne référencée succinctement par les fichiers du harnais ».
 
 ### Voir aussi — harness hygiene
 

@@ -5,3 +5,4 @@
   parity_level: semantic
   known_differences:
     - "La navigation vise le carnet préalable dans le même langage ; les ensembles sont natifs Python ou LINQ en C#."
+    - "Exercices (22/12, #33602) : les trois enoncés de la section 4 sont doubles d'une cellule de code a completer, dans les trois langages. Python : fonctions retournant `None` ; C# : delegates `Func<...>` a null ; Rust : `fn ... -> Option<...>` valant `None`. Chaque cellule rend le meme repere (`Exercice a completer`) et aucun cote ne revele la solution. Les trois cellules d'origine (images distinctes, images avec et sans memoire, bornes a 300 K) sont inchangeees et rendent les memes nombres des trois cotes."

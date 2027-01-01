@@ -1,0 +1,13 @@
+date: '2026-12-27'
+by: myia-po-2026:CoursIA-2
+python_sha: 3ff54f5beaf99e9d02714c92f6c7ca30e0eda702
+csharp_sha: aac0b30b851b1776fbf9df2a16440207d177ad74
+content_python_sha: 2f9158008c80c7a23bf0c92232466a79ceb99f71a222e371d50cf5c54c82da25
+content_csharp_sha: 8e834a33e966f8d51930c3cb1cd072fd9d694bf32b90cf89667bcf412b899bd0
+rust_sha: ce65a83fa6b8ba6fed7a86d832404cfc14b8dd61
+content_rust_sha: 49e5eab692da108e085300dcdefa0411cba4269d891e06852040efad53a4389a
+reason: 'Relecture firsthand de la reserve #35099 : precisions annoncees remplacees
+  par les mesures Rust f64 (periodes 1,1e-15 a 4,2e-15 ; tau(1e4)=8,7953325 ; A/C
+  4,7e-9 absolu ; formule interne 9,0e-16 ; Exercice 1 en precision f64). Re-execution
+  papermill 22/22, 0 erreur, sorties deterministes inchangees.'
+audit_kind: manual

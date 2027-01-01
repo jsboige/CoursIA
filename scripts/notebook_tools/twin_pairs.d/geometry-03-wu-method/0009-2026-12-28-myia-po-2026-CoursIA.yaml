@@ -1,0 +1,11 @@
+date: '2026-12-28'
+by: myia-po-2026:CoursIA
+python_sha: f0cc1c4eb5766b9e8bb8c2ed972690a34c5736a5
+csharp_sha: 6d295c95d3176c67b06ea592d7c7c13e1e4b1bcc
+content_python_sha: 86d37138202abb51bef7725a6fb2a20c8a958b6493494e0edc4cab695c222fc9
+content_csharp_sha: 06dfd06c0aa025b841c60b8d5a24aae0eb90859411480eb57cccc498ef1b0a70
+reason: 'Tranche Verif du deplacement #29533 : cote Python seul, une mention en prose
+  de la cellule markdown corrigee (Verif/VERIF-06... -> SciencesCalcul/Informatique/Verification/VERIF-06...)
+  apres verdict check_extraction_orphans ; aucune cellule de code, aucune sortie touchee,
+  execution non requise (markdown seul) ; le cote C# ne porte pas cette mention.'
+audit_kind: manual

@@ -46,6 +46,7 @@ from .lemma_admission import (
     refused_names_in_tactic,
     refused_names_message,
 )
+from .prover_gates import zero_sorry_reached
 
 
 # Default per-agent LLM timeout. Reasoning models (z.ai GLM-5.1, Qwen3.6) burn
@@ -1230,6 +1231,28 @@ class VerifyExecutor(Executor):
         """Verify the tactic submitted by TacticAgent."""
         from .lean_utils import verify_sorry_replacement
 
+        # Passe 36 (#1453): a build already returned zero sorry -- nothing
+        # is left to verify or to prove. Yield BEFORE the "No tactic
+        # submitted" routing: a proof authored in place by
+        # file_replace_sorry carries no tactic. Pass-36 trace
+        # (multi_custom_Panel_L88_local): the compile of the Tactic turn
+        # that ended at 226 s already reported 0 sorry; four more Tactic
+        # turns followed, each of the three forced coordinator routings was
+        # followed within 64 ms by a Tactic event (two receives, then the
+        # delta0 yield), and only the delta0 hard cap stopped the loop, at
+        # 408 s. The trace does not log the routing itself: this branch is
+        # the one the code offers a message that carries no tactic.
+        if (not msg.proof_found
+                and zero_sorry_reached(self._tactic_tools, self._state)):
+            if self._trace:
+                self._trace.log(
+                    agent="VerifyExecutor", role="zero_sorry_yield",
+                    content=("a build already returned 0 sorry: yielding, "
+                             "nothing left to prove"),
+                )
+            await ctx.yield_output(msg)
+            return
+
         # P1: initialize original sorry count on first call
         if self._original_sorry_count is None:
             self._original_sorry_count = msg.sorry_count or 0
@@ -1909,6 +1932,21 @@ class DiagnosisExecutor(Executor):
             self._state.elapsed_seconds = time.monotonic() - self._session_start
             if msg.max_iterations > 0:
                 self._state.remaining_iterations = max(0, msg.max_iterations - msg.iteration)
+
+        # Passe 36 (#1453): same yield as the VerifyExecutor entry -- the run
+        # ends at the first hop after a build returned zero sorry, whichever
+        # executor sits on the verify node.
+        if not msg.proof_found and zero_sorry_reached(
+                getattr(self._fallback, "_tactic_tools", None), self._state):
+            _trace = getattr(self._fallback, "_trace", None)
+            if _trace:
+                _trace.log(
+                    agent="DiagnosisExecutor", role="zero_sorry_yield",
+                    content=("a build already returned 0 sorry: yielding, "
+                             "nothing left to prove"),
+                )
+            await ctx.yield_output(msg)
+            return
 
         if self._fallback_active:
             await self._fallback.handle(msg, ctx)

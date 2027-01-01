@@ -1,0 +1,9 @@
+date: '2026-12-28'
+by: myia-po-2024:CoursIA-2
+python_sha: 62fbb9852784930912a170725f5ffe3175bec470
+csharp_sha: f148b33a56a1cb1cb07e4f97970766347bc0f9f4
+content_python_sha: bf1cb5e824bf8fc59ac9b71ac94101ef5e9c1376ba0e6500a82307c9500baabb
+content_csharp_sha: 7d21522658217727adaa5558790a18859397450f684585feff8a0a50284d0457
+reason: '#35120 §1 lot carnet 13 : énoncés 6, 7 et 8 dans des cellules markdown propres,
+  commit 0429bdbb'
+audit_kind: manual

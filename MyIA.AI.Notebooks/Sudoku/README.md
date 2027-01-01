@@ -4,12 +4,14 @@ pagetitle: "Sudoku — comparer les méthodes de résolution"
 
 <!-- CATALOG-STATUS
 series: Sudoku
-pedagogical_count: 66
-breakdown: root=66
-maturity: BETA=65, DRAFT=1
+pedagogical_count: 70
+breakdown: root=70
+maturity: BETA=70
 -->
 
 [↑ Parcours de notebooks](../README.md) · [Search : recherche et contraintes](../Search/README.md)
+
+# Sudoku — résoudre une grille, vérifier une solution et comparer les méthodes
 
 Comment résoudre la même grille par des méthodes aussi différentes que le retour arrière, la programmation par contraintes et un réseau de neurones ? Le Sudoku offre un problème commun pour étudier ce que chaque représentation rend possible : explorer des candidats, propager une déduction, déclarer les règles à un solveur ou apprendre à prédire les cases.
 
@@ -55,6 +57,14 @@ flowchart LR
     E --> F["Comparer, prouver, auditer"]
 ```
 
+### Une grille, trois vérifications à faire dans l’ordre
+
+Conservez une copie des indices de départ. Sur une même grille, le [retour arrière](Sudoku-01-Backtracking-Python.ipynb), [Dancing Links](Sudoku-02-DancingLinks-Python.ipynb) et le [réseau de neurones](Sudoku-16-NeuralNetwork-Python.ipynb) produisent des objets que l’on peut soumettre au même premier contrôle.
+
+1. **La grille proposée est-elle valide ?** Vérifiez chaque indice, puis chaque ligne, colonne et bloc. Une seule case erronée peut invalider une prédiction presque parfaite. Notez séparément les cases dont la valeur était déjà donnée.
+2. **La solution est-elle unique ?** Repartez des seuls indices et poursuivez la recherche après la première solution, jusqu’à en trouver une seconde ou à épuiser les possibilités. Dans [l’étude de la difficulté](Sudoku-21-DifficultyMeasures-Python.ipynb), la recherche qui choisit la case au plus petit domaine et la couverture exacte donnent le même verdict d’unicité sur les 18 grilles de l’échantillon.
+3. **Pourquoi cette grille coûte-t-elle plus cher à résoudre ?** Dans [l’audit des corpus](Sudoku-20-CorpusAudit-Python.ipynb), relevez d’abord les cases remplies par propagation, puis les décisions prises pour continuer. La [preuve Lean](Sudoku-19-Lean-Propagation-Lean.ipynb) explique pourquoi une élimination justifiée conserve les solutions. Une grille peut encore exiger un choix une fois ces éliminations épuisées.
+
 ## Parcours principal — Découverte, Licence et lectures avancées
 
 Le public indiqué reprend la profondeur des contenus : les preuves du palier 19 et la méthodologie du 20 demandent une lecture avancée. Les bases de récursion de 01 préparent 02 et 06 ; les contraintes de 06–07 préparent les solveurs et la preuve de propagation. Les paliers 15–16 supposent probabilités et apprentissage, 19 une initiation à Lean.
@@ -74,19 +84,20 @@ Le public indiqué reprend la profondeur des contenus : les preuves du palier 19
 | 10 | OR-Tools — [C#](Sudoku-10-ORTools-CSharp.ipynb) · [Python](Sudoku-10-ORTools-Python.ipynb) · [Rust](Sudoku-10-CP-SAT-Rust.ipynb) | Modéliser avec OR-Tools ; passer de la satisfaction des règles à l'optimisation d'un carré latin pondéré. | Licence | — |
 | 11 | Choco / Pumpkin — [C#](Sudoku-11-Choco-CSharp.ipynb) · [Python](Sudoku-11-Choco-Python.ipynb) · [Rust](Sudoku-11-Choco-Rust.ipynb) | Comparer Choco via IKVM en C#, Choco via JPype en Python et le modèle CSP transposé vers Pumpkin natif en Rust, sans JVM. | Licence | — |
 | 12 | Z3 SMT — [C#](Sudoku-12-Z3-CSharp.ipynb) · [Python](Sudoku-12-Z3-Python.ipynb) · [Rust](Sudoku-12-Z3-Rust.ipynb) | Exprimer les contraintes avec Z3, combiner arithmétique et logique, puis utiliser une fonction objectif. | Licence | [12b](#autour-de-12--une-interface-linq-licence). |
-| 13 | Symbolic Automata — [C#](Sudoku-13-SymbolicAutomata-CSharp.ipynb) · [Python](Sudoku-13-SymbolicAutomata-Python.ipynb) | Distinguer reconnaissance d'une grille remplie et recherche d'une solution avec expressions régulières, automates et Z3. | Licence | — |
+| 13 | Symbolic Automata — [C#](Sudoku-13-SymbolicAutomata-CSharp.ipynb) · [Python](Sudoku-13-SymbolicAutomata-Python.ipynb) · [Rust](Sudoku-13-SymbolicAutomata-Rust.ipynb) | Distinguer reconnaissance d'une grille remplie et recherche d'une solution avec expressions régulières, automates et Z3. | Licence | — |
 | 14 | BDD/MDD — [C#](Sudoku-14-BDD-CSharp.ipynb) · [Python](Sudoku-14-BDD-Python.ipynb) · [Rust](Sudoku-14-BDD-Rust.ipynb) | Construire des diagrammes de décision binaires et multi-valués pour représenter des contraintes symboliquement. | Licence | — |
 | 15 | Infer ↔ NumPyro — [C#](Sudoku-15-Infer-CSharp.ipynb) · [Python](Sudoku-15-Infer-Python.ipynb) · [Rust](Sudoku-15-Infer-Rust.ipynb) | Modéliser une distribution sur les cases avec Infer.NET en C# ou NumPyro/JAX en Python ; examiner sa relation à la validité. | Licence | — |
 | 16 | Neural Network — [Python](Sudoku-16-NeuralNetwork-Python.ipynb) | Comparer réseaux directs et itératifs ; distinguer précision par case et résolution complète d'une grille. | Licence | — |
 | 17 | LLM — [Python](Sudoku-17-LLM-Python.ipynb) | Comparer résolution par prompt et utilisation de code ; vérifier les grilles produites par un modèle de langage. | Licence | — |
 | 18 | Comparison — [C#](Sudoku-18-Comparison-CSharp.ipynb) · [Python](Sudoku-18-Comparison-Python.ipynb) · [Rust](Sudoku-18-Comparison-Rust.ipynb) | Construire un protocole comparatif de solveurs et interpréter temps, succès et coût de recherche. | Licence | [18b](#autour-de-18--comparer-statistiquement-recherche). |
 | 19 | Lean Propagation — [Lean](Sudoku-19-Lean-Propagation-Lean.ipynb) | Lire des preuves Lean de correction de la propagation : une élimination justifiée conserve les solutions possibles. | Recherche | — |
-| 20 | Corpus Audit — [Python](Sudoku-20-CorpusAudit-Python.ipynb) | Auditer un corpus de puzzles : validité, unicité, propagation seule, effort de recherche et indices redondants. | Recherche | — |
-| 21 | Difficulty Measures — [Python](Sudoku-21-DifficultyMeasures-Python.ipynb) | Mesurer la difficulté par quatre axes distincts (propagation, recherche, indices, répartition) sur les six corpus et comparer les échelles héritées et générées. | Recherche | — |
+| 20 | Corpus Audit — [Python](Sudoku-20-CorpusAudit-Python.ipynb) · [C#](Sudoku-20-CorpusAudit-CSharp.ipynb) · [Rust](Sudoku-20-CorpusAudit-Rust.ipynb) | Auditer un corpus de puzzles : validité, unicité, propagation seule, effort de recherche et indices redondants. | Recherche | — |
+| 21 | Difficulty Measures — [Python](Sudoku-21-DifficultyMeasures-Python.ipynb) · [C#](Sudoku-21-DifficultyMeasures-CSharp.ipynb) · [Rust](Sudoku-21-DifficultyMeasures-Rust.ipynb) | Mesurer la difficulté par quatre axes distincts (propagation, recherche, indices, répartition) sur les six corpus et comparer les échelles héritées et générées. | Recherche | — |
 | 22 | Distribution symétrique — [C#](Sudoku-22-SymmetryDistribution-CSharp.ipynb) · [Python](Sudoku-22-SymmetryDistribution-Python.ipynb) · [Rust](Sudoku-22-SymmetryDistribution-Rust.ipynb) | Mesurer la distribution du corpus : classes d'équivalence sous les huit symétries du carré, doublons exacts et part de grilles invariantes. | Recherche | — |
 | 23 | AlexNot — [Python](Sudoku-23-AlexNot-ProgramSearch-Python.ipynb) | Exécuter le solveur symbolique AlexNot sur un exemple ARC borné, puis cartographier son langage de programmes face à celui des recettes Sudoku. | Recherche | — |
 | 24 | AlexNot, comparaison — [Python](Sudoku-24-AlexNot-BudgetComparison-Python.ipynb) | Comparer l'énumération exhaustive et une recherche guidée inspirée d'AlexNot sous une borne de grammaire commune (motif ≤ 3), puis distinguer cette comparaison d'une expérience à nombre égal de présentations à l'écran ; rapporter diversité et généralisation sur un jeu d'évaluation séparé. | Recherche | — |
 | 25 | AlexNot, budget d'audits égal — [Python](Sudoku-25-AlexNot-EqualOracleBudget-Python.ipynb) | Donner à l'énumération et à la recherche évolutive le même nombre d'audits de recettes, sous une grammaire commune, puis comparer ce que leurs recettes font sur 48 grilles d'évaluation. | Recherche | — |
+| 26 | Deux lectures de la difficulté — [Python](Sudoku-26-DifficultyCalibration-Python.ipynb) | Confronter deux classificateurs de difficulté construits par des étudiants — une échelle à cinq niveaux et un score pondéré, trois niveaux et un nombre de nœuds de recherche — sur les mêmes 187 grilles des six corpus, toutes certifiées à solution unique par un oracle commun ; rapporter leurs accords de rang et leurs désaccords. | Recherche | — |
 
 ## Approfondissements — Licence et Recherche
 
@@ -266,6 +277,8 @@ La question du **biais du générateur** — qu'une grille symétrique soit prod
 
 C'est ce carnet 25 qui **tient le sujet de la synthèse de programmes par optimisation** ouvert par [#30417](https://github.com/jsboige/CoursIA/issues/30417) (recherche évolutive de *programmes*, dans l'esprit de FunSearch / AlphaEvolve : un génome-programme, un évaluateur systématique, une correction certifiée par l'oracle exact). Envisagé un temps comme un carnet `MGS-22` de la série Search/Part4-Metaheuristics, le sujet reste ici, dans la série Sudoku : les modules qu'il consomme (`scripts/recipe_kernel.py`, `recipe_search.py`, `recipe_evolution.py`, `recipe_compare.py`) appartiennent à cette série, et aucun carnet MGS supplémentaire n'est créé pour lui. La confrontation à la voie symbolique concurrente n'a pas été conduite contre le carnet SL-06 lui-même — ses moteurs (`janus_swi`, `clingo`, `popper`, `lernd`) ne sont pas des dépendances de la série — mais contre un moteur de programmation logique inductive réel, Aleph 5 sur SWI-Prolog : sur les mêmes grilles et avec le vocabulaire d'atomes du noyau, il retrouve trois des quatre règles visées à l'identique et la quatrième équivalente à une borne près ; la mesure, son protocole et ses limites sont dans `scripts/recipe_ilp.py`, que `scripts/recipe_compare.py` restitue.
 
+**Que signifie un budget commun dans cette comparaison ?** Dans [l’expérience sur les recettes](Sudoku-24-AlexNot-BudgetComparison-Python.ipynb), la taille maximale du motif fixe le langage de recherche. Le nombre d’évaluations et le temps de calcul restent propres à chaque méthode. Sur les 78 grilles réservées à l’évaluation, l’énumération en résout 23. La recherche guidée en résout 23 pour quatre graines et 22 pour la graine 42. Pour aller au-delà du score, comparez les identifiants des grilles résolues. Deux méthodes à égalité peuvent être intéressantes à combiner si elles réussissent sur des grilles différentes.
+
 ### Réseaux relationnels récurrents
 
 Le réseau relationnel récurrent (RRN) de Palm et ses coauteurs propage des messages sur le graphe de contraintes : les cases échangent des informations avec leurs voisines au cours d'itérations internes. Le carnet [16](Sudoku-16-NeuralNetwork-Python.ipynb) compare cette approche aux réseaux directs et à des procédures qui réemploient leurs prédictions. Une passe du RRN peut donc déjà contenir plusieurs étapes de propagation apprise.
@@ -295,7 +308,7 @@ L'inventaire des modules et des toolchains figure dans [LEAN_INVENTORY.md](LEAN_
 ### Prolonger le problème commun
 
 - La propagation de 06–07 ouvre sur [Search/Part2-CSP](../Search/Part2-CSP/README.md), où variables, domaines et contraintes s'appliquent à d'autres problèmes.
-- L'encodage Z3 de 12 prépare la [série SMT](../SymbolicAI/SMT/README.md), qui utilise la satisfiabilité pour explorer et vérifier d'autres modèles.
+- L'encodage Z3 de 12 prépare la [série SMT](../SymbolicAI/SolveursSMT/README.md), qui utilise la satisfiabilité pour explorer et vérifier d'autres modèles.
 - Le palier 15 donne un point de départ vers [Probas/Infer](../Probas/Infer/README.md) pour approfondir la modélisation et l'inférence probabilistes.
 
 Une application possible est de reprendre le benchmark 18 avec un solveur hybride : utiliser un réseau pour proposer un ordre de variables, puis une recherche sous contraintes pour contrôler les solutions.

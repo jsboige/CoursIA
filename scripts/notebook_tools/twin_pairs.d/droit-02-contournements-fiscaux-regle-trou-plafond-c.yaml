@@ -1,0 +1,12 @@
+- name: "Droit-02-Contournements-Fiscaux-Regle-Trou-Plafond C#"
+  family: SciencesCalcul/Droit
+  python: MyIA.AI.Notebooks/SciencesCalcul/Droit/Droit-02-Contournements-Fiscaux-Regle-Trou-Plafond-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Droit/Droit-02-Contournements-Fiscaux-Regle-Trou-Plafond-CSharp.ipynb
+  parity_level: semantic
+  known_differences:
+    - "Enregistrement de livraison (myia-ai-01:vllm, harnais nb_coder stages 0-5) : portage C# de Droit-02-Contournements-Fiscaux-Regle-Trou-Plafond-Python.ipynb. Execution reelle sur kernel .net-csharp : 10 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957). Parite semantic : portage ecrit a la main des deux cotes, sans moteur externe nommable (le niveau natif des deux cotes en exige un par cote). Aucun verdict de pont porte : jugement de premiere main, laisse a la review."
+    - "2026-12-27 (myia-ai-01:vllm, complétude du triplet avant la PR de la série) : dans le jumeau C#, l'énoncé de l'exercice 1 (cellule markdown 17) écrit la signature C# `int? PlafondAtteignable(Regle regle, Etat etatInitial, int profondeurMax)` et celui de l'exercice 3 (cellule 27) `int? PotentielTronque(Etat etat)` ; le commentaire du stub de l'exercice 2 (cellule 26) donne un initialiseur C# de `Dictionary<string, int>` ; le message imprimé par l'exercice 1 non complété (cellule 18) nomme `PlafondAtteignable` au lieu de `plafond_atteignable` — seule sortie texte qui diffère de la version Python (9 cellules de code sur 10 identiques). Le carnet a été réexécuté sur le siège sous `.net-csharp` après correction : mêmes sorties que celles committées, hors ce message. Le jumeau Rust gagne le lien `jumeau C#` dans la barre de navigation de sa cellule 0 (markdown seul) et le README de la série décrit le jumeau C#."
+  engines:
+    python: {engine: "code du carnet", entry: "bibliotheque standard Python seule (collections, dataclasses)"}
+    csharp: {engine: "code du carnet", entry: "bibliotheque standard .NET seule : record Regle et Etat, recherche bornee et enumeration ecrites dans le carnet"}
+  implementation_independence: independent-rewrite

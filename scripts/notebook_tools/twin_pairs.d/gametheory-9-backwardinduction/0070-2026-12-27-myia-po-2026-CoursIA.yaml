@@ -1,0 +1,15 @@
+date: '2026-12-27'
+by: myia-po-2026:CoursIA
+python_sha: 8466eee7403a0e70046d3e20cc15475253a1c24b
+csharp_sha: 6e4d3a7d66be78de36955fc7d8fa118d1136ccdc
+content_python_sha: 27b522f9f73873f4a82f39448f1727970cebab9483ed4c465405f2e7a7d650d1
+content_csharp_sha: 8a81993cd1e09604a7afbe3ce1178e5de6d897ac563a83fb26c28aec4cab9d85
+rust_sha: b23367a06dc3832b87c8c3fcb1ca3a72be54f57e
+content_rust_sha: 50f0f30ae1206461496a5df6cb9ab5a3ca1b83ddea86cd207a1f58d5eeecc696
+reason: 'Lecture origin/main -> tete sur les JSON parses : cotes Python et Rust en
+  drift, 1 cellule markdown par cote (indices 47 et 50), lien du module Conway/Nim.lean
+  reecrit ../SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Nim.lean -> ../SciencesCalcul/Informatique/Automata/conway_lean/Conway/Nim.lean
+  (#29533) ; 0 cellule de code, 0 sortie, 0 execution_count, cellules 50 et 52 inchangees
+  ; cote C# byte-identique. Parite semantic inchangee : le contenu des cellules de
+  code est byte-identique.'
+audit_kind: manual

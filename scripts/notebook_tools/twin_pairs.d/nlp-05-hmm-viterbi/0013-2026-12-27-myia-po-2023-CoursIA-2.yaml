@@ -1,0 +1,11 @@
+date: '2026-12-27'
+by: myia-po-2023:CoursIA-2
+python_sha: 3e0923d78b127231d9ada759745ab97aee8fc2a4
+csharp_sha: 569a96d4ea54a6c46217a8fd697f955a87a5a531
+content_python_sha: 8617534ec3dfbd19cd02803d310733b8337afc7a505d874f556bb93a94d353e7
+content_csharp_sha: f61b19677f6884d1b99a75d8de1ad05992f928da1eee7095eccfee693dd5f634
+reason: 'Relus les deux cotes : jumeau C# inchange (absent du diff vs origin/main)
+  ; carnet Python ne change que par la section 10 service (POST /nlp/viterbi, tranche
+  5 #35056) et des reformulations de citations dans ses commentaires ; difference
+  declaree dans known_differences du registre.'
+audit_kind: manual

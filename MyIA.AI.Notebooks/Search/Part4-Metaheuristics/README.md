@@ -65,6 +65,12 @@ Un README de série se lit à plusieurs vitesses : le parcours principal par les
 
 Cette partie se compose de carnets .NET Interactive (C#), hébergés dans ce répertoire et consommant le sous-module voisin [`MetaGeneticSharp/`](../MetaGeneticSharp/). Trois exceptions : le carnet MGS-17b tourne sous un noyau Python ; MGS-20 existe en deux jumeaux — le Python d'origine et son portage C#, liés depuis la même ligne ; et la sous-série `MGS-vs-mealpy/` compte deux portages Rust, de MGS-28 et de MGS-29, exécutés par le noyau `evcxr`. Les comptes sont délégués au [catalogue vivant](../../../COURSE_CATALOG.generated.md).
 
+### Comparer des îles sans attribuer trop vite la cause
+
+Dans le [premier essai de coopération](MGS-11-IslandSynergy-CSharp.ipynb), trois archipels de même structure sont comparés à budget égal : deux populations homogènes et un mélange par moitiés. Sur les fonctions testées, le mélange ne bat pas ses deux constituants. Le [second essai](MGS-14-IslandSynergyFound-CSharp.ipynb) explore notamment une répartition différente et des migrations plus espacées ; son verdict dépend de la fonction et du réglage.
+
+La comparaison invite à distinguer **composition** et **migration** : les deux essais changent plusieurs conditions, donc leur différence ne permet pas, à elle seule, d'attribuer le résultat à une seule d'entre elles. Pour prolonger l'expérience, gardez le même budget et faites varier séparément la proportion d'îles et la fréquence des migrations, sur plusieurs graines. Comparez aussi les constituants homogènes soumis au même protocole.
+
 ## Parcours principal (Découverte)
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
@@ -193,15 +199,15 @@ Le contrôle « deux exécutions → sorties identiques » vaut hors le seul blo
 
 **Notes techniques — conventions de la bibliothèque.** *Représentation agnostique :* les composés géométriques (WOA, EO) requièrent un chromosome qui stocke les gènes en `double` de façon transparente ; les carnets définissent un `DoubleArrayChromosome` (assistant de test, non livré dans la bibliothèque) dont `CreateNew()` randomise dans les bornes — indispensable pour la diversité initiale d'un benchmark. *Fitness = négation :* GeneticSharp *maximise* le fitness ; chaque `Evaluate()` des fonctions benchmark renvoie donc l'objectif nié. La bibliothèque pinne cette convention par [tests unitaires](https://github.com/jsboige/MetaGeneticSharp/blob/main/tests/MetaGeneticSharp.Extensions.Tests/KnownFunctionsTests.cs) (optimum à x\* plus négation).
 
-**Notes techniques — le service web TSP.** Le carnet MGS-07 expose son optimisation comme un **service web** `POST /search/tsp`. Le cœur d'exécution est un port Python ([`mgs_tsp_core.py`](mgs_tsp_core.py)) du **même** algorithme (GA panmictique et modèle insulaire sur permutations, fitness = distance euclidienne du tour cyclique, opérateurs OX1, RSM et élite), de parité **seedée interne** : deux exécutions avec les mêmes entrées produisent le même tour et la même distance. Le serveur retenu est FastAPI ([`mgs_tsp_service.py`](mgs_tsp_service.py)) — codes HTTP 200 / 422 / 502 :
+**Notes techniques — le service web TSP.** Le carnet MGS-07 expose son optimisation comme un **service web** `POST /search/tsp` : c'est le **carnet lui-même**, servi par Kernel Gateway (`kernel_gateway.notebook_http`) sous noyau **C#** (.NET Interactive). Le cœur `TspService` du carnet câble le moteur natif du sous-module MetaGeneticSharp — `DefaultMetaHeuristic` (GA panmictique) et `IslandMetaHeuristic` (modèle insulaire, migration `RandomRing` à son taux natif) — sans réimplémentation ; deux exécutions à la même graine rendent le même document (tour, distance, courbe). Codes HTTP : `200` avec `Content-Type: application/json` pour un succès, `422` pour une entrée refusée, `405` sur `GET`. Le lancement tient en une commande (le client CLI vise `--url`, sinon `MGS_TSP_URL`, sinon `http://127.0.0.1:8000/search/tsp`) :
 
 ```bash
 pip install -r requirements-mgs-tsp.txt
-uvicorn mgs_tsp_service:app --host 127.0.0.1 --port 8000
+python mgs_tsp_gateway_driver.py --serve --port 8000
 # POST http://127.0.0.1:8000/search/tsp
 ```
 
-FastAPI s'impose parce que ce carnet tourne sous kernel **C#** : Kernel Gateway notebook-http ne peut pas le servir (`# POST` est une directive préprocesseur invalide en C#, et la requête y est injectée en syntaxe Python). La **cellule d'endpoint du carnet** invoque le même cœur Python via [`mgs_tsp_gateway_driver.py`](mgs_tsp_gateway_driver.py) (sous-processus stdin/stdout) : un seul carnet porte cours, TP et service. Le contrat : entrée `{"cities": [{"name", "x", "y"}, …], "algorithm": "ga"|"islands", "params": {"population", "generations", "seed", …}}`, sortie `{"status": "ok", "data": {"best_tour": […], "distance": …, "history": […]}}` (`best_tour` = noms de villes dans l'ordre de visite, `history` = longueur du meilleur tour par génération), avec `{"status": "invalid", …}` (moins de 4 villes, paramètres hors bornes, algorithme inconnu, noms dupliqués) ou `{"status": "error", …}` (échec inattendu) ; aucune exception ne fuit. Les tests sont dans [`test_mgs_tsp_core.py`](test_mgs_tsp_core.py) (22 tests : validation, cas dégénérés, parité seedée, optimum connu du carré unité, transport loopback), câblés dans la CI via `search-mgs-tsp-tests.yml`.
+Kernel Gateway sert un carnet C# avec deux réglages : le préfixe d'annotation `//` (`--NotebookHTTPPersonality.comment_prefix={"C#": "//"}`, `#` étant une directive préprocesseur C#) et une ligne `REQUEST = "<enveloppe JSON>"` injectée avant la cellule d'endpoint (déclarée `string REQUEST = "";` dans le cœur). Le carnet porte donc cours, TP et service : une cellule d'endpoint annote la route, une cellule `// ResponseInfo POST /search/tsp` fixe le code HTTP et l'en-tête `Content-Type`. [`mgs_tsp_gateway_driver.py`](mgs_tsp_gateway_driver.py) reste le client CLI du service (bibliothèque standard seule ; codes de sortie 0 ok / 2 entrée invalide / 3 échec). Le contrat : entrée `{"cities": [{"name", "x", "y"}, …], "algorithm": "ga"|"islands", "params": {"population", "generations", "seed", …}}`, sortie `{"status": "ok", "data": {"best_tour": […], "distance": …, "history": […]}}` (`best_tour` = noms de villes dans l'ordre de visite, `history` = longueur du meilleur tour par génération), avec `{"status": "invalid", "error": "…"}` (moins de 4 villes, paramètres hors bornes, algorithme inconnu, noms dupliqués, îles unitaires, mode de migration non servi) ou `{"status": "error", …}` ; aucune exception ne fuit. Les tests sont dans [`test_mgs_tsp_gateway_driver.py`](test_mgs_tsp_gateway_driver.py) (contrat CLI contre un faux service local) et [`test_mgs_tsp_notebook_endpoint.py`](test_mgs_tsp_notebook_endpoint.py) (structure du carnet ; transport réel par HTTP, sauté en citant #35056 là où le noyau C# ou les DLL du sous-module manquent, comme en CI), câblés dans la CI via `search-mgs-tsp-tests.yml`.
 
 **La boucle CoursIA ↔ fork.** Le code de la bibliothèque vit dans le **fork** [jsboige/MetaGeneticSharp](https://github.com/jsboige/MetaGeneticSharp), monté ici comme sous-module. Les carnets pédagogiques (ce répertoire) sont propriété du dépôt CoursIA et consomment la bibliothèque via ses DLL construites ; le fork porte le code source complet, les tests et la [feuille de route](https://github.com/jsboige/MetaGeneticSharp/blob/main/ROADMAP.md).
 
@@ -235,7 +241,7 @@ FastAPI s'impose parce que ce carnet tourne sous kernel **C#** : Kernel Gateway 
 - [GeneticSharp PR #87](https://github.com/giacomelli/GeneticSharp/pull/87) — origine du projet (couche métaheuristiques).
 - [Search-11-Metaheuristics-Python](../Part1-Foundations/Search-11-Metaheuristics-Python.ipynb) — introduction Python (PSO, ABC, SA, BRO) et benchmarks comparatifs.
 - [Partie 3 — Cas pratiques](../Part3-Cas-pratiques/README.md) — les carnets d'application GA (détection de bords, optimisation de portefeuille) appartiennent à la Partie 3 ; la série MGS numérotée constitue le cœur propre à la Partie 4.
-- [Série Search](../README.md) — vue d'ensemble des quatre parties.
+- [Série Search](../README.md) — vue d'ensemble des parties.
 - [Catalogue vivant](../../../COURSE_CATALOG.generated.md) — inventaire et statuts.
 
 ---
@@ -247,7 +253,7 @@ FastAPI s'impose parce que ce carnet tourne sous kernel **C#** : Kernel Gateway 
 La quatrième partie a changé la question : non plus *« quelle métaheuristique choisir »* (Parties 1 et 2), mais *« comment construire et combiner des métaheuristiques à partir de primitives »*. Trois résultats s'y affirment, tous mesurés :
 
 - **La structure de l'opérateur, pas sa métaphore, décide du comportement.** WOA présente un biais central sur Ackley (Δ = +4,36), EO sur Rastrigin (Δ = +5,97) ; FBI, métaphorique lui aussi, est robuste. Ce qui ancre WOA vers le centre est l'encerclement de la meilleure position, non l'image de la baleine.
-- **La composition ne se décrète pas, elle se mesure.** Un archipel hétérogène battu par son meilleur constituant (0/2), puis retrouvé — 5 graines sur 5 — sous un ratio d'îles et une migration calibrés, mais **conditionnel** au paysage. De même, l'acceptation de Metropolis, détachée de la perturbation, ne porte aucun bénéfice : le bénéfice du recuit est dans le couplage.
+- **La composition ne se décrète pas, elle se mesure.** Un archipel hétérogène battu par son meilleur constituant (0/2), puis retrouvé — 5 graines sur 5 — sous un ratio d'îles et une migration calibrés, mais **conditionnel** au paysage. Dans MGS-19, certaines configurations d'acceptation de Metropolis améliorent les résultats sur le banc bruité étudié ; la meilleure est choisie après comparaison. Ce constat local ne garantit pas un bénéfice général ni n'isole à lui seul l'effet du couplage.
 - **Le No-Free-Lunch a trois réponses, et la plus haute est la représentation.** Choisir l'algorithme (16), puis le paramètre (17), puis l'espace de recherche (21) : sur le Sudoku, le choix de la représentation l'emporte sur le choix du moteur — la représentation continue y échoue, et la cause est mesurée : l'arrondi est une projection discontinue qui expulse 100 % des candidats hors de l'espace admissible.
 
 ### Prochaines étapes
@@ -255,7 +261,7 @@ La quatrième partie a changé la question : non plus *« quelle métaheuristiqu
 - **Le code source de la bibliothèque** : le [fork jsboige/MetaGeneticSharp](https://github.com/jsboige/MetaGeneticSharp) — code source, tests unitaires et feuille de route — prolonge cette partie vers une vraie bibliothèque industrialisable ; les carnets n'en sont que la vitrine pédagogique.
 - **Retour aux fondamentaux Python** : après avoir reconstruit WOA et EO à la main, reprendre [Search-11-Metaheuristics-Python](../Part1-Foundations/Search-11-Metaheuristics-Python.ipynb) (PSO, ABC, SA, BRO via `mealpy`) — l'appel de fonction y apparaît alors comme un *raccourci* au-dessus des mécanismes que l'on vient de reconstruire.
 - **Le pont vers l'ingénierie** : les patterns de composition (sous-populations spécialisées, migration, hybrides assemblés par grammaire fluente) existent dans la littérature mais sont rares dans les bibliothèques grand public ; cette partie en est le socle, transposable à un runtime .NET typé.
-- **La série dans son ensemble** : le [sommaire Search](../README.md) cartographie les quatre parties — celle-ci est le side track C# .NET, qui démontre que les concepts Python se retrouvent, solidement typés et composables, dans un vrai moteur.
+- **La série dans son ensemble** : le [sommaire Search](../README.md) cartographie les parties — celle-ci est le side track C# .NET, qui démontre que les concepts Python se retrouvent, solidement typés et composables, dans un vrai moteur.
 
 ### Le fil rouge
 

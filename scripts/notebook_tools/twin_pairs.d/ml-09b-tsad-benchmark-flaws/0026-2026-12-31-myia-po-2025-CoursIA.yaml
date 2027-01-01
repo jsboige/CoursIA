@@ -1,0 +1,16 @@
+date: '2026-12-31'
+by: myia-po-2025:CoursIA
+python_sha: f48539b4093a1558dd7da9af0bb9aaa792c01c27
+csharp_sha: 9d4fa219cd7e351c5078698d03699174b38da310
+content_python_sha: 42ab12f27f82bd852e6df2fad3349f1a5d2c4325364fc22e76af602c12be8072
+content_csharp_sha: 7aaa71031e99786640200a7d95602be7c7ec1306661a44d3eb1e14fa83451426
+reason: 'Fusion de origin/main dans la branche (merge e6bad4fa9c1) : la cellule markdown
+  22 (id d10fc2bf) avait ete reecrite des deux cotes (densite du grain g22-ml-5 cote
+  branche, correction #35306/#35325 cote main, AUC 0.967 / 0.788 / 0.420 citees depuis
+  les sorties). La version de main, plus recente et chiffree, est retenue ; les sept
+  autres cellules markdown reecrites par la branche (9, 12, 14, 17, 24, 25, 30) sont
+  conservees. Relecture cellule par cellule contre main : 44 cellules des deux cotes,
+  0 ajoutee, 0 supprimee, ordre des identifiants preserve, cellules de code, sorties
+  et execution_count identiques a main ; jumeau Python intact ; asymetrie declaree
+  au manifeste (parity_level semantic, redressement de densite #13410).'
+audit_kind: manual

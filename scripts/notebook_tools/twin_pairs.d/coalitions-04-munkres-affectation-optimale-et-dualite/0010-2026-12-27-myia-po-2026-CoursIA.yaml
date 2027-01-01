@@ -1,0 +1,15 @@
+date: '2026-12-27'
+by: myia-po-2026:CoursIA
+python_sha: f066fbdad22aa069a1f83386d9b2d1267b34c50f
+csharp_sha: ff5427f08e2763565c6df52b9923376639ce44ab
+content_python_sha: 5ed24032a708b500867e58ffab4f25274a490e05a155720d98842d6b1292d386
+content_csharp_sha: b699069a89b4b6dd96a69ed453a60e51bcd3892af4f3d7b3210c1bd372e07286
+rust_sha: acaa5d584b773de89f28196e090980cb3482812b
+content_rust_sha: ee4934906e10422cba72b3a3a9f181ac3bc6e73766cde8f5259d39c61e71f437
+reason: 'Lecture origin/main -> tete sur les JSON parses : cotes Python et Rust en
+  drift, 1 cellule markdown d''indice 27 par cote, lien GOL-08 reecrit ../../SymbolicAI/Lean/JeuDeLaVie/GOL-08-Loi-II-Translateur-Life-Python.ipynb
+  -> ../../SciencesCalcul/Informatique/Automata/GOL-08-Loi-II-Translateur-Life-Python.ipynb
+  (#29533) ; 0 cellule de code, 0 sortie, 0 execution_count, 28 -> 28 cellules ; cote
+  C# byte-identique. Parite semantic inchangee : le contenu des cellules de code est
+  byte-identique.'
+audit_kind: manual

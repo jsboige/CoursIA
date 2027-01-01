@@ -52,8 +52,8 @@ from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from ict.collective_adoption import AdoptionGame
-from ict.reversibility_budget import state_space_budget
+from .collective_adoption import AdoptionGame
+from .reversibility_budget import state_space_budget
 
 
 def convention_alphabet(n_states: int = 4, n_conventions: int = 8) -> np.ndarray:
@@ -393,7 +393,7 @@ def p0_gate() -> Dict[str, object]:
 
     # --- P0.b : ICT-18b cellule [5], rng=0 -------------------------------- #
     nb18 = _json.loads(
-        (here.parent / "ICT-18b-ReversibilityBudget-Python.ipynb").read_text(encoding="utf-8")
+        (here.parent / "ICT-14b-ReversibilityBudget-Python.ipynb").read_text(encoding="utf-8")
     )
     rng = np.random.default_rng(0)
     b_stable = rb.state_space_budget(

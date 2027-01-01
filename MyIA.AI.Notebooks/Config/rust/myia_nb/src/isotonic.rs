@@ -14,6 +14,12 @@
 /// longueur que `y` et est croissant (au sens de la moyenne ponderee).
 pub fn pava(y: &[f64], w: &[f64]) -> Vec<f64> {
     assert_eq!(y.len(), w.len(), "pava : y et w de longueurs differentes");
+    let sommes: Vec<f64> = y.iter().zip(w).map(|(niveau, poids)| niveau * poids).collect();
+    pava_sommes(&sommes, w)
+}
+
+// Le regroupement des scores dispose deja des sommes ponderees exactes.
+fn pava_sommes(y: &[f64], w: &[f64]) -> Vec<f64> {
     let mut sum_y: Vec<f64> = Vec::new();
     let mut sum_w: Vec<f64> = Vec::new();
     let mut sizes: Vec<usize> = Vec::new();
@@ -80,7 +86,7 @@ impl Isotonic {
                 }
             }
         }
-        let fitted = pava(&sum_y, &sum_w);
+        let fitted = pava_sommes(&sum_y, &sum_w);
         let n = ux.len();
         let mut x = Vec::new();
         let mut y = Vec::new();
@@ -139,9 +145,20 @@ mod tests {
 
     #[test]
     fn pava_pondere_par_les_effectifs() {
-        // y = 1 (poids 3) puis 0 (poids 1) : somme 1 sur un poids total 4, soit 0.25.
+        // Moyenne ponderee : (3 * 1 + 1 * 0) / 4 = 0.75.
         let out = pava(&[1.0, 0.0], &[3.0, 1.0]);
-        assert_eq!(out, vec![0.25, 0.25]);
+        assert_eq!(out, vec![0.75, 0.75]);
+    }
+
+    #[test]
+    fn pava_poids_inegaux_sans_violation_et_fusions_en_cascade() {
+        let croissant = pava(&[0.2, 0.8], &[3.0, 2.0]);
+        assert!((croissant[0] - 0.2).abs() < 1e-12);
+        assert!((croissant[1] - 0.8).abs() < 1e-12);
+        let out = pava(&[3.0, 2.0, 0.0], &[1.0, 2.0, 3.0]);
+        for valeur in out {
+            assert!((valeur - 7.0 / 6.0).abs() < 1e-12);
+        }
     }
 
     #[test]
@@ -181,6 +198,15 @@ mod tests {
         assert_eq!(iso.x, vec![0.5, 0.9]);
         assert_eq!(iso.y, vec![0.5, 1.0]);
         assert_eq!(iso.predict(0.5), 0.5);
+    }
+
+    #[test]
+    fn isotonic_scores_repetes_et_fusion_ponderee() {
+        // Le groupe 0.1 a trois etiquettes positives, puis le groupe 0.5 une nulle.
+        let iso = Isotonic::fit(&[0.1, 0.1, 0.1, 0.5, 0.9], &[1, 1, 1, 0, 1]);
+        assert_eq!(iso.x, vec![0.1, 0.5, 0.9]);
+        assert_eq!(iso.y, vec![0.75, 0.75, 1.0]);
+        assert_eq!(iso.predict(0.3), 0.75);
     }
 
     #[test]

@@ -1,0 +1,694 @@
+- name: "Search-05d-TSP-Solveurs-Exacts"
+  family: "Search/Part1-Foundations"
+  python: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05d-TSP-Solveurs-Exacts-Python.ipynb
+  rust: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05d-TSP-Solveurs-Exacts-Rust.ipynb
+  measures:
+    - id: c07_e0
+      description: "Enfant PMX 0 : permutation valide, identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "enfant \\[(0 1 2 3 4 5 6 7)\\] -> permutation valide : (?:True|true)"
+          transform: "text"
+        rust:
+          cell: 7
+          pattern: "enfant \\[(0 1 2 3 4 5 6 7)\\] -> permutation valide : (?:True|true)"
+          transform: "text"
+    - id: c07_e1
+      description: "Enfant PMX 1 : permutation valide, identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "enfant \\[(7 1 2 3 6 5 0 4)\\] -> permutation valide : (?:True|true)"
+          transform: "text"
+        rust:
+          cell: 7
+          pattern: "enfant \\[(7 1 2 3 6 5 0 4)\\] -> permutation valide : (?:True|true)"
+          transform: "text"
+    - id: c07_e2
+      description: "Enfant PMX 2 : permutation valide, identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "enfant \\[(7 1 2 3 4 5 6 0)\\] -> permutation valide : (?:True|true)"
+          transform: "text"
+        rust:
+          cell: 7
+          pattern: "enfant \\[(7 1 2 3 4 5 6 0)\\] -> permutation valide : (?:True|true)"
+          transform: "text"
+    - id: c07_e3
+      description: "Enfant PMX 3 : permutation valide, identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "enfant \\[(3 4 6 7 2 5 0 1)\\] -> permutation valide : (?:True|true)"
+          transform: "text"
+        rust:
+          cell: 7
+          pattern: "enfant \\[(3 4 6 7 2 5 0 1)\\] -> permutation valide : (?:True|true)"
+          transform: "text"
+    - id: c07_villes
+      description: "Nombre de villes de l'instance"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "Nombre de villes\\s*:\\s*(\\d+)"
+          transform: "text"
+        rust:
+          cell: 7
+          pattern: "Nombre de villes\\s*:\\s*(\\d+)"
+          transform: "text"
+    - id: c07_circuits
+      description: "Nombre de circuits distincts a huit villes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "Circuits distincts, sens de parcours ignore : (\\d+)"
+          transform: "text"
+        rust:
+          cell: 7
+          pattern: "Circuits distincts, sens de parcours ignore : (\\d+)"
+          transform: "text"
+    - id: c07_longueur
+      description: "Longueur du circuit de reference 0, 1, ..., 7"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "Longueur du circuit 0, 1, \\.\\.\\., 7\\s*:\\s*([\\d.]+)"
+          transform: "text"
+        rust:
+          cell: 7
+          pattern: "Longueur du circuit 0, 1, \\.\\.\\., 7\\s*:\\s*([\\d.]+)"
+          transform: "text"
+    - id: c10_entete
+      description: "La cellule 10 est bien la boucle genetique sur huit villes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(TSP \\(\\d+ villes\\) - algorithme genetique)"
+          transform: "text"
+        rust:
+          cell: 10
+          pattern: "(TSP \\(\\d+ villes\\) - algorithme genetique)"
+          transform: "text"
+    - id: c10_distance
+      description: "Distance totale du circuit rendu"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "Distance totale\\s*:\\s*([\\d.]+)"
+          transform: "text"
+        rust:
+          cell: 10
+          pattern: "Distance totale\\s*:\\s*([\\d.]+)"
+          transform: "text"
+    - id: c10_verification
+      description: "Distance recalculee par tsp_distance"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "Verification par tsp_distance\\s*:\\s*([\\d.]+)"
+          transform: "text"
+        rust:
+          cell: 10
+          pattern: "Verification par tsp_distance\\s*:\\s*([\\d.]+)"
+          transform: "text"
+    - id: c12_budget
+      description: "Budget de generations de la convergence"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "Generation ou le meilleur circuit est atteint\\s*:\\s*\\d+ sur (\\d+)"
+          transform: "text"
+        rust:
+          cell: 12
+          pattern: "Generation ou le meilleur circuit est atteint\\s*:\\s*\\d+ sur (\\d+)"
+          transform: "text"
+    - id: c12_meilleur_final
+      description: "Meilleur de la derniere generation"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "Meilleur de la derniere generation\\s*:\\s*([\\d.]+)"
+          transform: "text"
+        rust:
+          cell: 12
+          pattern: "Meilleur de la derniere generation\\s*:\\s*([\\d.]+)"
+          transform: "text"
+    - id: c20_tours_8
+      description: "Circuits enumeres a huit villes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m)^[ \\t]*8[ \\t]+(\\d+)[ \\t]+"
+          transform: "text"
+        rust:
+          cell: 20
+          pattern: "(?m)^[ \\t]*8[ \\t]+(\\d+)[ \\t]+"
+          transform: "text"
+    - id: c20_tours_9
+      description: "Circuits enumeres a neuf villes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m)^[ \\t]*9[ \\t]+(\\d+)[ \\t]+"
+          transform: "text"
+        rust:
+          cell: 20
+          pattern: "(?m)^[ \\t]*9[ \\t]+(\\d+)[ \\t]+"
+          transform: "text"
+    - id: c20_tours_10
+      description: "Circuits enumeres a dix villes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m)^[ \\t]*10[ \\t]+(\\d+)[ \\t]+"
+          transform: "text"
+        rust:
+          cell: 20
+          pattern: "(?m)^[ \\t]*10[ \\t]+(\\d+)[ \\t]+"
+          transform: "text"
+    - id: c20_exact_8
+      description: "Optimum exact a huit villes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m)^[ \\t]*8[ \\t]+\\d+[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+        rust:
+          cell: 20
+          pattern: "(?m)^[ \\t]*8[ \\t]+\\d+[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+    - id: c20_exact_9
+      description: "Optimum exact a neuf villes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m)^[ \\t]*9[ \\t]+\\d+[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+        rust:
+          cell: 20
+          pattern: "(?m)^[ \\t]*9[ \\t]+\\d+[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+    - id: c20_exact_10
+      description: "Optimum exact a dix villes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m)^[ \\t]*10[ \\t]+\\d+[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+        rust:
+          cell: 20
+          pattern: "(?m)^[ \\t]*10[ \\t]+\\d+[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+    - id: c20_ag_8
+      description: "Distance de l'AG a huit villes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m)^[ \\t]*8[ \\t]+\\d+[ \\t]+[\\d.]+[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+        rust:
+          cell: 20
+          pattern: "(?m)^[ \\t]*8[ \\t]+\\d+[ \\t]+[\\d.]+[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+    - id: c20_ag_9
+      description: "Distance de l'AG a neuf villes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m)^[ \\t]*9[ \\t]+\\d+[ \\t]+[\\d.]+[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+        rust:
+          cell: 20
+          pattern: "(?m)^[ \\t]*9[ \\t]+\\d+[ \\t]+[\\d.]+[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+    - id: c20_ag_10
+      description: "Distance de l'AG a dix villes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m)^[ \\t]*10[ \\t]+\\d+[ \\t]+[\\d.]+[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+        rust:
+          cell: 20
+          pattern: "(?m)^[ \\t]*10[ \\t]+\\d+[ \\t]+[\\d.]+[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+    - id: c20_ecart_8
+      description: "Ecart AG / optimum a huit villes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m)^[ \\t]*8[ \\t]+\\d+[ \\t]+[\\d.]+[ \\t]+[\\d.]+[ \\t]+([\\d.]+x)"
+          transform: "text"
+        rust:
+          cell: 20
+          pattern: "(?m)^[ \\t]*8[ \\t]+\\d+[ \\t]+[\\d.]+[ \\t]+[\\d.]+[ \\t]+([\\d.]+x)"
+          transform: "text"
+    - id: c20_ecart_9
+      description: "Ecart AG / optimum a neuf villes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m)^[ \\t]*9[ \\t]+\\d+[ \\t]+[\\d.]+[ \\t]+[\\d.]+[ \\t]+([\\d.]+x)"
+          transform: "text"
+        rust:
+          cell: 20
+          pattern: "(?m)^[ \\t]*9[ \\t]+\\d+[ \\t]+[\\d.]+[ \\t]+[\\d.]+[ \\t]+([\\d.]+x)"
+          transform: "text"
+    - id: c20_ecart_10
+      description: "Ecart AG / optimum a dix villes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m)^[ \\t]*10[ \\t]+\\d+[ \\t]+[\\d.]+[ \\t]+[\\d.]+[ \\t]+([\\d.]+x)"
+          transform: "text"
+        rust:
+          cell: 20
+          pattern: "(?m)^[ \\t]*10[ \\t]+\\d+[ \\t]+[\\d.]+[ \\t]+[\\d.]+[ \\t]+([\\d.]+x)"
+          transform: "text"
+    - id: c20_controle
+      description: "La distance AG sur huit villes rejoint celle de la section 2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "Controle : distance AG sur 8 villes ici = ([\\d.]+) \\| section 2 = [\\d.]+"
+          transform: "text"
+        rust:
+          cell: 20
+          pattern: "Controle : distance AG sur 8 villes ici = ([\\d.]+) \\| section 2 = [\\d.]+"
+          transform: "text"
+    - id: c20_facteur_8
+      description: "Facteur de croissance de l'enumeration de huit a neuf villes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "Circuits a enumerer, 8 -> 9 villes : facteur (\\d+)"
+          transform: "text"
+        rust:
+          cell: 20
+          pattern: "Circuits a enumerer, 8 -> 9 villes : facteur (\\d+)"
+          transform: "text"
+    - id: c20_facteur_9
+      description: "Facteur de croissance de l'enumeration de neuf a dix villes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "Circuits a enumerer, 9 -> 10 villes : facteur (\\d+)"
+          transform: "text"
+        rust:
+          cell: 20
+          pattern: "Circuits a enumerer, 9 -> 10 villes : facteur (\\d+)"
+          transform: "text"
+    - id: c20_optimum_atteint
+      description: "Tailles sur lesquelles l'AG egale l'optimum a l'arrondi d'affichage"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "Instances ou l'AG egale l'optimum \\(a l'arrondi d'affichage\\) : \\[([\\d, ]+)\\]"
+          transform: "text"
+        rust:
+          cell: 20
+          pattern: "Instances ou l'AG egale l'optimum \\(a l'arrondi d'affichage\\) : \\[([\\d, ]+)\\]"
+          transform: "text"
+    - id: c23_voisin_15
+      description: "Borne du plus proche voisin a quinze villes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "(?m)^[ \\t]*15[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+        rust:
+          cell: 23
+          pattern: "(?m)^[ \\t]*15[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+    - id: c23_voisin_20
+      description: "Borne du plus proche voisin a vingt villes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "(?m)^[ \\t]*20[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+        rust:
+          cell: 23
+          pattern: "(?m)^[ \\t]*20[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+    - id: c23_voisin_25
+      description: "Borne du plus proche voisin a vingt-cinq villes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "(?m)^[ \\t]*25[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+        rust:
+          cell: 23
+          pattern: "(?m)^[ \\t]*25[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+    - id: c23_controles
+      description: "Controles executables de la comparaison au plus proche voisin"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "(Controles : circuits permutations, progres sur le tirage initial, distances positives -- OK)"
+          transform: "text"
+        rust:
+          cell: 23
+          pattern: "(Controles : circuits permutations, progres sur le tirage initial, distances positives -- OK)"
+          transform: "text"
+    - id: c25_genes_8
+      description: "Genes retenus par la mutation a huit villes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m)^[ \\t]*8[ \\t]+(\\d+)[ \\t]+[\\d.]+[ \\t]+[\\d.]+"
+          transform: "text"
+        rust:
+          cell: 25
+          pattern: "(?m)^[ \\t]*8[ \\t]+(\\d+)[ \\t]+[\\d.]+[ \\t]+[\\d.]+"
+          transform: "text"
+    - id: c25_genes_15
+      description: "Genes retenus par la mutation a quinze villes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m)^[ \\t]*15[ \\t]+(\\d+)[ \\t]+[\\d.]+[ \\t]+[\\d.]+"
+          transform: "text"
+        rust:
+          cell: 25
+          pattern: "(?m)^[ \\t]*15[ \\t]+(\\d+)[ \\t]+[\\d.]+[ \\t]+[\\d.]+"
+          transform: "text"
+    - id: c25_genes_20
+      description: "Genes retenus par la mutation a vingt villes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m)^[ \\t]*20[ \\t]+(\\d+)[ \\t]+[\\d.]+[ \\t]+[\\d.]+"
+          transform: "text"
+        rust:
+          cell: 25
+          pattern: "(?m)^[ \\t]*20[ \\t]+(\\d+)[ \\t]+[\\d.]+[ \\t]+[\\d.]+"
+          transform: "text"
+    - id: c25_genes_25
+      description: "Genes retenus par la mutation a vingt-cinq villes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m)^[ \\t]*25[ \\t]+(\\d+)[ \\t]+[\\d.]+[ \\t]+[\\d.]+"
+          transform: "text"
+        rust:
+          cell: 25
+          pattern: "(?m)^[ \\t]*25[ \\t]+(\\d+)[ \\t]+[\\d.]+[ \\t]+[\\d.]+"
+          transform: "text"
+    - id: c25_pos_8
+      description: "Positions changees par enfant a huit villes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m)^[ \\t]*8[ \\t]+\\d+[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+        rust:
+          cell: 25
+          pattern: "(?m)^[ \\t]*8[ \\t]+\\d+[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+    - id: c25_pos_15
+      description: "Positions changees par enfant a quinze villes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m)^[ \\t]*15[ \\t]+\\d+[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+        rust:
+          cell: 25
+          pattern: "(?m)^[ \\t]*15[ \\t]+\\d+[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+    - id: c25_pos_20
+      description: "Positions changees par enfant a vingt villes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m)^[ \\t]*20[ \\t]+\\d+[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+        rust:
+          cell: 25
+          pattern: "(?m)^[ \\t]*20[ \\t]+\\d+[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+    - id: c25_pos_25
+      description: "Positions changees par enfant a vingt-cinq villes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m)^[ \\t]*25[ \\t]+\\d+[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+        rust:
+          cell: 25
+          pattern: "(?m)^[ \\t]*25[ \\t]+\\d+[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+    - id: c25_controles
+      description: "Controles executables du reglage a genes fixes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(Controles : reglages distincts a chaque taille, circuits permutations, progres sur le tirage initial -- OK)"
+          transform: "text"
+        rust:
+          cell: 25
+          pattern: "(Controles : reglages distincts a chaque taille, circuits permutations, progres sur le tirage initial -- OK)"
+          transform: "text"
+    - id: c28_pos_swap_30
+      description: "Positions changees par enfant : echange a trente pour cent (quinze villes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^[ \\t]*swap[ \\t]+30 %[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^[ \\t]*swap[ \\t]+30 %[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+    - id: c28_pos_swap_2
+      description: "Positions changees par enfant : echange a deux genes (quinze villes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^[ \\t]*swap[ \\t]+2 genes[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^[ \\t]*swap[ \\t]+2 genes[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+    - id: c28_pos_inv_30
+      description: "Positions changees par enfant : inversion a trente pour cent (quinze villes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^[ \\t]*inversion[ \\t]+30 %[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^[ \\t]*inversion[ \\t]+30 %[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+    - id: c28_pos_inv_2
+      description: "Positions changees par enfant : inversion a deux genes (quinze villes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^[ \\t]*inversion[ \\t]+2 genes[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^[ \\t]*inversion[ \\t]+2 genes[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+    - id: c28_pos_scr_30
+      description: "Positions changees par enfant : melange a trente pour cent (quinze villes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^[ \\t]*scramble[ \\t]+30 %[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^[ \\t]*scramble[ \\t]+30 %[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+    - id: c28_pos_scr_2
+      description: "Positions changees par enfant : melange a deux genes (quinze villes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^[ \\t]*scramble[ \\t]+2 genes[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^[ \\t]*scramble[ \\t]+2 genes[ \\t]+([\\d.]+)[ \\t]+"
+          transform: "text"
+    - id: c28_controles
+      description: "Controles executables de la table des operateurs"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(Controles : circuits permutations, progres sur le tirage initial -- OK)"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(Controles : circuits permutations, progres sur le tirage initial -- OK)"
+          transform: "text"
+    - id: c16_message
+      description: "Message de l'exercice 1 (la suite differe : la crate remplace PyGAD)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(Exercice a completer : ecrire la boucle, puis comparer a la distance obtenue par)"
+          transform: "text"
+        rust:
+          cell: 16
+          pattern: "(Exercice a completer : ecrire la boucle, puis comparer a la distance obtenue par)"
+          transform: "text"
+    - id: c18_message
+      description: "Message de l'exercice 2 (modele en iles)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(Exercice a completer : implementer island_ga, puis comparer a une population unique de meme taille)"
+          transform: "text"
+        rust:
+          cell: 18
+          pattern: "(Exercice a completer : implementer island_ga, puis comparer a une population unique de meme taille)"
+          transform: "text"
+    - id: c31_entete
+      description: "En-tete du tableau de l'exercice 3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(Exercice 3 : rapport de cout AG / solveur exact)"
+          transform: "text"
+        rust:
+          cell: 31
+          pattern: "(Exercice 3 : rapport de cout AG / solveur exact)"
+          transform: "text"
+    - id: c31_ligne_8
+      description: "Ligne a completer de l'exercice 3 (huit villes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m)^[ \\t]*8[ \\t]+(a completer)"
+          transform: "text"
+        rust:
+          cell: 31
+          pattern: "(?m)^[ \\t]*8[ \\t]+(a completer)"
+          transform: "text"
+    - id: c31_regime
+      description: "Regime de croissance laisse a completer"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(Regime de croissance du solveur exact : a completer)"
+          transform: "text"
+        rust:
+          cell: 31
+          pattern: "(Regime de croissance du solveur exact : a completer)"
+          transform: "text"

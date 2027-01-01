@@ -42,7 +42,7 @@ demo-roo-code/
 ### 1. Préparation
 
 1. Assurez-vous de comprendre la structure du projet et son intégration comme sous-dossier.
-2. Consultez les fichiers README.md et README-integration.md pour comprendre le contexte.
+2. Consultez le fichier README.md pour comprendre le contexte.
 3. Vérifiez les issues existantes pour éviter les doublons.
 
 ### 2. Développement

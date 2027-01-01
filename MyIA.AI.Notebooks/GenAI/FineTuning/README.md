@@ -62,6 +62,8 @@ Quatre carnets lettrés démontent l'adaptation de bas rang avant de la délégu
 
 ## Installation
 
+Sous Linux et macOS, créez et activez d'abord un environnement virtuel (`python3 -m venv venv && source venv/bin/activate`) ou un env conda : voir [setup-linux-macos.md](../../../docs/reference/setup-linux-macos.md).
+
 ```bash
 pip install torch torchvision transformers peft datasets accelerate
 pip install bitsandbytes   # quantification 4-bit : 00d, 02, 03, 04, 05, 06
@@ -72,6 +74,12 @@ pip install bitsandbytes   # quantification 4-bit : 00d, 02, 03, 04, 05, 06
 Les carnets 00a, 00b et 00c téléchargent Fashion-MNIST par `torchvision` ; leur exécution ne demande pas de GPU. Les jumeaux C# lisent les archives originales : placer les quatre fichiers du [dépôt Fashion-MNIST](https://github.com/zalandoresearch/fashion-mnist/tree/master/data/fashion) (`train-images-idx3-ubyte.gz`, `train-labels-idx1-ubyte.gz`, `t10k-images-idx3-ubyte.gz`, `t10k-labels-idx1-ubyte.gz`) dans un dossier et pointer `COURSIA_FASHION_MNIST` vers ce dossier. Le jumeau C# de `00b` lit en plus les indices figés dans [FT-00b-fashion-indices.json](FT-00b-fashion-indices.json) et en vérifie l'empreinte.
 
 Les jumeaux C# s'exécutent dans .NET Interactive, avec `#r "nuget:TorchSharp-cpu, 0.107.0"`.
+
+## Ce que les sorties committées montrent
+
+**Le rang achète de la capacité d'entraînement, pas de la qualité sur du texte réservé.** Dans [FT-02](FT-02-QLoRA-Quantization-Python.ipynb), la perplexité moyenne sur le texte réservé passe de 24,964 au rang 4 à 34,383 au rang 64, alors même que la perte d'entraînement diminue. Le choix du rang se fait donc sur la mesure réservée, jamais sur la perte d'entraînement seule.
+
+**DPO apprend vite ce qu'il a vu, et moins bien ce qu'il n'a pas vu.** Dans [FT-04](FT-04-RLHF-DPO-Python.ipynb), après trois époques, le modèle place la réponse attendue en tête pour 105 des 108 paires d'entraînement et pour 10 des 18 paires d'évaluation jamais vues. Les paires sont séparées par fonds avant la fabrication des variantes : c'est cette séparation qui rend l'écart mesurable.
 
 ## Pour aller plus loin
 

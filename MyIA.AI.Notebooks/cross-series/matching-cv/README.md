@@ -19,6 +19,8 @@ L’application permet de séparer trois questions. Comment mesure-t-on la proxi
 | B et X | SQL, Python | 2 | B aurait pu occuper X si A avait pris Y. |
 | B et Y | Aucune | 0 | Le programme écarte ce couple. |
 
+Ce tableau détaille l'exemple présenté en tête de cette page : les deux postes X et Y et les deux profils A et B.
+
 Le [calcul simple](app/simple_matching.py) sépare les compétences sur les virgules, retire les espaces aux extrémités et passe en minuscules. Il compte les éléments communs aux deux ensembles. Il n’apprend aucun poids et ne reconnaît aucun synonyme.
 
 Le programme parcourt les scores positifs par ordre décroissant. À égalité, il trie par identifiant de poste puis de profil. Il accepte un couple si les deux partenaires sont encore libres. Ce choix **glouton** donne ici une seule affectation de score 3. En réservant A pour Y, on obtiendrait deux affectations et un total de 4. Quelle grandeur voudriez-vous maximiser avant de choisir une méthode ?
@@ -47,7 +49,7 @@ Dans une affectation stable, aucun couple admissible ne préférerait se former 
 
 ### Lancer et diagnostiquer l’application
 
-Après la [présentation du projet](docs/INTRODUCTION.md), suivez le [guide de démarrage](docs/GETTING_STARTED.md) pour créer un environnement virtuel. Copiez [le modèle de configuration](.env.example) dans `.env` et **renseignez `VENV_PYTHON_PATH`** avec le chemin absolu de son interpréteur. Les lanceurs attendent cette variable. Les [dépendances de l’application](requirements.txt) incluent les bibliothèques sémantiques même pour ouvrir l’interface en mode simple.
+Après la [présentation du projet](docs/INTRODUCTION.md), suivez le [guide de démarrage](docs/GETTING_STARTED.md) pour créer un environnement virtuel. Copiez [le modèle de configuration](.env.example) dans `.env` et **renseignez `VENV_PYTHON_PATH`** avec le chemin absolu de son interpréteur. Les lanceurs attendent cette variable. La clé `OPENAI_API_KEY` de la voie sémantique s'y renseigne aussi : `main.py` la lit dans ce fichier `.env` (`load_dotenv`), jamais en dur dans le code. Les [dépendances de l’application](requirements.txt) incluent les bibliothèques sémantiques même pour ouvrir l’interface en mode simple.
 
 | Étape | Bash | PowerShell |
 |---|---|---|

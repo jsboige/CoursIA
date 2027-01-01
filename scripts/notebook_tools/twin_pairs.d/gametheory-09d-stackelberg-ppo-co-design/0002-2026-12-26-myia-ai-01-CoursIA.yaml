@@ -1,0 +1,9 @@
+date: '2026-12-26'
+by: myia-ai-01:CoursIA
+python_sha: dd5ed68603bccece95f5beac2b52ca8583f5ce26
+content_python_sha: 967555a3cff8e95027b6435a225a9e1c6706cb6e53a8f4378f4e80533a380d68
+rust_sha: d004410c0dc5abc739f33af13f1ba10e43869d08
+content_rust_sha: 03a6816b507e9d14ee91c21b74de096907dbc4c12e69e3668e13d80d629e021e
+reason: 'Seul écart avec l''attestation précédente : le bloc metadata.coursia.id (trois
+  lignes), arrivé par une fusion voisine. Aucune cellule ni sortie ne change.'
+audit_kind: manual

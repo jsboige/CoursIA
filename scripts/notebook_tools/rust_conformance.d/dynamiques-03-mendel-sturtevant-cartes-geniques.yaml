@@ -190,11 +190,11 @@
       reference: python
       sides:
         python:
-          cell: 38
+          cell: 40
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 38
+          cell: 40
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c40_text
@@ -203,11 +203,11 @@
       reference: python
       sides:
         python:
-          cell: 40
+          cell: 42
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 40
+          cell: 42
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c43_text
@@ -216,11 +216,11 @@
       reference: python
       sides:
         python:
-          cell: 43
+          cell: 47
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 43
+          cell: 47
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c46_text
@@ -229,11 +229,11 @@
       reference: python
       sides:
         python:
-          cell: 46
+          cell: 50
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 46
+          cell: 50
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c49_text
@@ -242,11 +242,11 @@
       reference: python
       sides:
         python:
-          cell: 49
+          cell: 53
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 49
+          cell: 53
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c52_text
@@ -255,10 +255,10 @@
       reference: python
       sides:
         python:
-          cell: 52
+          cell: 56
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 52
+          cell: 56
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text

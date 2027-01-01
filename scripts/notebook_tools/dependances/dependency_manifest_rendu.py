@@ -101,6 +101,13 @@ def render_markdown(manifest: dict) -> str:
     """Rend le manifeste en Markdown (table par groupe, conflits, consolidation)."""
     counts = manifest["counts"]
     lines: list[str] = []
+    # Premier commentaire du corps : c'est lui que `_is_generated_source` lit
+    # pour savoir qu'une PR de renommage n'a pas a reparer cette page (#34608).
+    lines.append(
+        "<!-- FICHIER GENERE par scripts/notebook_tools/dependances/"
+        "dependency_manifest.py : ne pas editer a la main -->"
+    )
+    lines.append("")
     lines.append("# Manifeste des dependances du cursus")
     lines.append("")
     lines.append(
@@ -108,6 +115,14 @@ def render_markdown(manifest: dict) -> str:
         f"sur `{manifest['generated_from']}`, sans reseau. Politique : "
         f"`{manifest['policy']}`. Ne pas editer a la main : la sortie est "
         "regeneree a chaque execution de l'organe."
+    )
+    lines.append("")
+    lines.append(
+        "Les PRs de renommage reprennent le manifeste et ses projections depuis "
+        "`main` ; seule une PR qui modifie les dependances regenere ce groupe "
+        "de fichiers. La regeneration planifiee met le manifeste a jour et "
+        "n'actualise l'empreinte du verrou que si la projection des "
+        "dependances est inchangee, sans re-resoudre ses versions."
     )
     lines.append("")
     lines.append(

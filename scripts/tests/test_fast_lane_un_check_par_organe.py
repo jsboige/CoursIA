@@ -88,6 +88,7 @@ NOMS_RETIRES = (
 # par un mode (une option qui change le VERDICT, pas la cible). L'entree vide
 # designe la porte qui joue le mode par defaut de l'organe.
 MODES_DECLARES = {
+    "scripts/check_arxiv_attributions.py": (("--strict",), ("--detect",)),
     "scripts/lean/check_lean_derived_pages.py": (("--generateur-casse",), ("--advisory",)),
     "scripts/notebook_tools/cell_order_ci.py": ((), ("--severity",)),
     "scripts/notebook_tools/check_code_comment_density.py": ((), ("--readability",)),

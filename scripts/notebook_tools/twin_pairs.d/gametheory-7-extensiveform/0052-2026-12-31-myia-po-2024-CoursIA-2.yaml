@@ -1,0 +1,10 @@
+date: '2026-12-31'
+by: myia-po-2024:CoursIA-2
+python_sha: 07aa5844be0c23ee5f84548b8932cba4a7e9bea0
+csharp_sha: 2837ade6b8d3331347107b0d6883362d67373387
+content_python_sha: b277b9c059e1072b145d74775a44612cd4b0f1a1d1923ab74d0ca53433662855
+content_csharp_sha: 9e4f06aadaf5b59752906427996621cff40bb06a908b65a386d4e5eb85ef9d2a
+rust_sha: 2985a14a03a45d0d5b27adf239b439c78cd7fa88
+content_rust_sha: 46876435154cf5ce7b9bd2ab30cbb9dabac02925f2645588add3b8dfb0a7012d
+reason: re-attestation apres fusion main (mission coordinateur msg-20261231T010650-5k4fqf)
+audit_kind: manual

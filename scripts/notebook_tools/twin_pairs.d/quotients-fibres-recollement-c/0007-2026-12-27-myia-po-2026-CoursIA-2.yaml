@@ -1,0 +1,11 @@
+date: '2026-12-27'
+by: myia-po-2026:CoursIA-2
+python_sha: a95ead99662411396054aab9eadba7793be3c338
+csharp_sha: 90d7c449a2d0066823cb5a8e845cb723d13c8525
+content_python_sha: 5fc116832a33d1f036f50d3534b45db046cda1ad30d4acce06207e0d55237401
+content_csharp_sha: c86486e12b966e64b84bd0e7befe928e168bed7c8601d1551a3e27c1d57fa0d5
+rust_sha: 4ecaa8a70e3cb4ee1af45ef449f8aa3a77d8529c
+content_rust_sha: 1720e88b0a77618d869c0def8106fde0698c5f5db3bd099e5e154d7c11fbbf4d
+reason: 'Correction prose SOURCE #33967 (ligne Probas #34647) : hypothese cellule
+  13, raffinement Q_S, MI conditionnelle.'
+audit_kind: manual

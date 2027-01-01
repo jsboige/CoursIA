@@ -1,0 +1,14 @@
+date: '2026-12-27'
+by: myia-po-2027:CoursIA-2
+python_sha: 13a61bccde511d82d1cd05c1239e13b18f181a72
+csharp_sha: 73f05d31674d3685284c021a4c7ed5bded993e60
+content_python_sha: ced3f3bed62647d82081656500ebd0503f905678d1a7201232f4280d8db4201d
+content_csharp_sha: 4086cbc70e01050ec90c81606769ba38b12fb009562357fe23ada350b43f48f2
+rust_sha: ea6223089111a5e05f717a55920902879a49f86c
+content_rust_sha: b599b0453be8d2e885e0f92fd5b673fe6f972515cc351a8ae00f3f2583ce7d52
+reason: 'Re-attestation apres rebase sur origin/main 3744bc0c : le drift Python (a79e2c78
+  -> ced3f3be) vient du deplacement de main (86e55b3, #34580) entre l''attestation
+  0007 et le rebase ; la branche n''apporte que le renommage H1 GT-04k -> GameTheory-04k,
+  rejouable proprement. Le SHA 470afbe0 de l''audit 0007 n''etait pas un blob de l''historique
+  base+HEAD en CI (test_audit_shas_exist_in_file_history, run 51940994011).'
+audit_kind: manual

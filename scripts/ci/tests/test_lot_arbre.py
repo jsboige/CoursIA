@@ -11,6 +11,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import lot_arbre  # noqa: E402
+import lot_reel  # noqa: E402
 
 WORKFLOW = Path(__file__).resolve().parents[3] / ".github" / "workflows" / "scripts-tests.yml"
 TEST_VALEUR = (
@@ -145,11 +146,166 @@ def test_un_residu_apres_retrait_du_coupable_n_est_pas_attribue() -> None:
     assert lot_arbre.attribuer([1, 2, 3], {"t"}, jouer)["verdict"] == "non-attribue"
 
 
-def test_une_pr_dependante_ne_masque_pas_le_coupable() -> None:
+def test_une_pr_empilee_ne_masque_pas_le_coupable_du_groupe() -> None:
+    appels: list[list[int]] = []
+
     def jouer(prs: list[int], verifs: set[str]) -> set[str] | None:
-        return None if prs == [2] else (verifs if 1 in prs else set())
-    rapport = lot_arbre.attribuer([1, 2], {"t"}, jouer)
-    assert rapport["dependantes"] == [2] and rapport["coupables"] == {"1": ["t"]}
+        appels.append(prs)
+        # La PR 8 est empilée sur la 2 : elle ne se construit pas seule,
+        # mais le lot complet et tout groupe contenant 2 se construisent.
+        if 8 in prs and 2 not in prs:
+            return None
+        return verifs if 11 in prs else set()
+
+    rapport = lot_arbre.attribuer(list(range(1, 13)), {"t"}, jouer)
+    assert rapport["verdict"] == "non-attribue", rapport
+    assert rapport["coupables"] == {"11": ["t"]}
+    assert rapport["dependantes"] == [8]
+    decision = lot_reel.decider(
+        {"prs": [{"pr": n} for n in range(1, 13)]},
+        {"conclusion": "failure", "run_attempt": 2}, rapport,
+    )
+    assert decision["verts"] == [], decision
+    assert len(appels) < 15, appels
+
+
+def test_une_pr_empilee_sur_le_coupable_n_est_pas_declaree_verte() -> None:
+    appels: list[list[int]] = []
+
+    def jouer(prs: list[int], verifs: set[str]) -> set[str] | None:
+        appels.append(prs)
+        # La PR 8 ne se construit que si sa dépendance coupable 11 est présente.
+        if 8 in prs and 11 not in prs:
+            return None
+        return verifs if 11 in prs else set()
+
+    rapport = lot_arbre.attribuer(list(range(1, 13)), {"t"}, jouer)
+
+    assert rapport["verdict"] == "non-attribue", rapport
+    assert rapport["coupables"] == {"11": ["t"]}
+    assert rapport["dependantes"] == [8]
+    assert len(appels) < 15, appels
+
+
+def test_une_attribution_sauvegarde_chaque_mesure_et_cherche_par_groupes() -> None:
+    appels: list[list[int]] = []
+    checkpoints: list[dict] = []
+
+    def jouer(prs: list[int], verifs: set[str]) -> set[str]:
+        appels.append(prs)
+        return verifs if 7 in prs else set()
+
+    rapport = lot_arbre.attribuer(
+        list(range(1, 9)), {"t"}, jouer, checkpoint=checkpoints.append,
+        lot={"base": "base", "tetes": []}, run_id="run-1",
+    )
+    assert rapport["verdict"] == "attribue"
+    assert rapport["coupables"] == {"7": ["t"]}
+    assert len(appels) < 11  # full + main + 8 probes individuelles + validation
+    assert len(checkpoints) > 1
+    assert all(c["schema"] == lot_arbre.SCHEMA_ATTRIBUTION for c in checkpoints)
+    assert checkpoints[-1]["status"] == "complete"
+    assert checkpoints[0]["status"] == "partial"
+
+
+def test_une_interaction_reste_non_attribuee_et_est_checkpointable() -> None:
+    checkpoints: list[dict] = []
+
+    def jouer(prs: list[int], verifs: set[str]) -> set[str]:
+        return verifs if {2, 3} <= set(prs) else set()
+
+    rapport = lot_arbre.attribuer([1, 2, 3, 4], {"t"}, jouer,
+                                   checkpoint=checkpoints.append)
+    assert rapport["verdict"] == "non-attribue"
+    assert rapport["coupables"] == {}
+    assert rapport["inexpliques"] == ["t"]
+    assert checkpoints[-1]["status"] == "complete"
+
+
+def test_un_checkpoint_reprend_sans_rejouer_une_mesure_deja_acquise() -> None:
+    mesures = [{"prs": [1, 2], "verifications": ["t"],
+                "constructible": True, "rouges": ["t"]}]
+    appels: list[list[int]] = []
+
+    def jouer(prs: list[int], verifs: set[str]) -> set[str]:
+        appels.append(prs)
+        return verifs if 1 in prs else set()
+
+    rapport = lot_arbre.attribuer([1, 2], {"t"}, jouer,
+                                   mesures_initiales=mesures)
+    assert rapport["verdict"] == "attribue"
+    assert [1, 2] not in appels
+
+
+def test_une_reprise_interrompue_preserve_les_mesures_deja_acquises(
+    tmp_path: Path, monkeypatch,
+) -> None:
+    lot = {"base": "base", "prs": [{"pr": 1, "tete": "t1"},
+                                      {"pr": 2, "tete": "t2"}]}
+    checkpoint = {
+        "schema": lot_arbre.SCHEMA_ATTRIBUTION,
+        "status": "partial",
+        "run_id": "run-1",
+        "lot": {"base": lot["base"], "tetes": lot["prs"]},
+        "prs": [1, 2],
+        "verifications": ["t"],
+        "mesures": [{"prs": [1, 2], "verifications": ["t"],
+                     "constructible": True, "rouges": ["t"]}],
+        "coupables": {},
+        "inexpliques": [],
+        "dependantes": [],
+    }
+    sortie = tmp_path / "attribution.json"
+    sortie.write_text(json.dumps(checkpoint), encoding="utf-8")
+    monkeypatch.setattr(lot_arbre, "exiger_git", lambda _depot: None)
+    monkeypatch.setattr(lot_arbre, "lire_lot", lambda _depot: lot)
+    monkeypatch.setattr(lot_arbre, "lire_echecs", lambda *_args: {"t"})
+
+    def interrompre(*_args):
+        raise RuntimeError("interruption avant nouvelle mesure")
+
+    monkeypatch.setattr(lot_arbre, "composer", interrompre)
+    assert lot_arbre.main([
+        "attribuer", "--echecs", str(tmp_path / "echecs"), "--jambes", "1",
+        "--sortie", str(sortie), "--reprendre",
+    ]) == 0
+
+    rapport = json.loads(sortie.read_text(encoding="utf-8"))
+    assert rapport["status"] == "incomplete"
+    assert rapport["mesures"] == checkpoint["mesures"]
+    assert rapport["run_id"] == "run-1"
+    assert rapport["motif"] == "interruption avant nouvelle mesure"
+
+
+def test_le_resume_du_job_donne_le_chemin_du_checkpoint(
+    tmp_path: Path, monkeypatch,
+) -> None:
+    """Le resume doit dire OUV se trouve le checkpoint, pas seulement combien
+    de verdicts sont acquis (#34944, item 2 de la tranche du 28/12).
+
+    Le criterion 5 du body exige « au minimum le chemin et le nombre de
+    resultats acquis » : sans le chemin, un job interrompu laisse un
+    resume qui ne dit rien de ce qu'il faut relire.
+    """
+    lot = {"base": "base", "prs": [{"pr": 1, "tete": "t1"}]}
+    monkeypatch.setattr(lot_arbre, "exiger_git", lambda _depot: None)
+    monkeypatch.setattr(lot_arbre, "lire_lot", lambda _depot: lot)
+    monkeypatch.setattr(lot_arbre, "lire_echecs", lambda *_args: {"t"})
+    resume = tmp_path / "resume.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(resume))
+    sortie = tmp_path / "attribution.json"
+
+    def interrompre(*_args):
+        raise RuntimeError("interruption avant la premiere mesure")
+
+    monkeypatch.setattr(lot_arbre, "composer", interrompre)
+    lot_arbre.main([
+        "attribuer", "--echecs", str(tmp_path / "e"), "--jambes", "1",
+        "--sortie", str(sortie),
+    ])
+    texte = resume.read_text(encoding="utf-8")
+    assert str(sortie) in texte
+    assert "mesure(s) conservee(s)" in texte
 
 
 # --- les jambes --------------------------------------------------------------------
@@ -224,11 +380,15 @@ def test_le_coupable_est_nomme_par_un_vrai_rejeu(depot: Path, tmp_path: Path, mo
     valeur, neuf = "tests/test_valeur.py::test_valeur", "tests/test_neuf.py::test_neuf"
     _jambe(tmp_path / "echecs", 1, "failure", [valeur, neuf])
     sortie = tmp_path / "attribution.json"
+    resume = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(resume))
     monkeypatch.chdir(depot)
     lot_arbre.main(["attribuer", "--echecs", str(tmp_path / "echecs"), "--jambes", "1",
                     "--autre-suite", "adk-contracts=success", "--sortie", str(sortie)])
     rapport = json.loads(sortie.read_text(encoding="utf-8"))
+    assert rapport["status"] == "complete"
     assert rapport["verdict"] == "attribue", rapport
+    assert "mesure(s) conservee(s)" in resume.read_text(encoding="utf-8")
     assert rapport["coupables"] == {"1": [valeur], "2": [neuf]}
 
 
@@ -293,3 +453,17 @@ def test_le_workflow_attend_autant_de_jambes_qu_il_en_lance() -> None:
     texte = _texte_du_workflow()
     jambes = re.search(r"shard: \[([\d, ]+)\]", texte).group(1).split(",")
     assert f"--jambes {len(jambes)}\n" in texte
+
+
+def test_le_checkpoint_d_attribution_est_publie_meme_si_le_job_est_interrompu() -> None:
+    """Une annulation ne doit pas sauter la publication du checkpoint.
+
+    L'annulation peut survenir avant la creation du premier checkpoint : le
+    fichier absent est donc un avertissement, pas un echec du job.
+    """
+    texte = _texte_du_workflow()
+    pos = texte.index("name: lot-attribution")
+    etape = texte[texte.rfind("- uses: actions/upload-artifact@v4", 0, pos):
+                  texte.index("retention-days: 7", pos)]
+    assert "if: always()" in etape
+    assert "if-no-files-found: warn" in etape

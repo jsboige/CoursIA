@@ -45,7 +45,7 @@ from __future__ import annotations
 import json
 import re
 
-from scripts.notebook_tools.naming_canon import (
+from scripts.notebook_tools.nommage.naming_canon import (
     LANG_SUFFIXES,
     SERIES_NUM_RE,
     index_key,
@@ -100,7 +100,7 @@ WITNESS_HINTS = ("docker-configurations/notebook-runner/witness/",)
 # Historique des ajouts, tous apres MESURE : la liste d'origine ignorait
 # `.net-csharp` (245 carnets), `coursia-ml-training` (49) et `pyphi` (10,
 # serie IIT) -- lus depuis les kernelspecs mais classes « kernel inconnu »
-# (2026-10-29, #23175), alors que `naming_canon.py` les documentait deja
+# (2026-10-29, #23175), alors que `nommage/naming_canon.py` les documentait deja
 # comme kernels mesures du depot ; `coursia-py313` (prefixe, couvre le
 # `-argu` publie dans kernels-runtime.md ; 2026-11-13, #5081) ; `rust`
 # (2026-11-22, #23175 : 26 kernelspec `rust` poses par la vague de portage
@@ -117,6 +117,10 @@ WITNESS_HINTS = ("docker-configurations/notebook-runner/witness/",)
 #
 # 2026-12-08 (#30552) : `coursia-argumentanalysis`, env conda dedie,
 # kernelspec pose par #31140 ; nom publie dans `docs/reference/kernels-runtime.md`.
+#
+# 2026-12-31 (#23175) : quatre noyaux d'environnement documentes dans
+# `docs/reference/kernels-runtime.md` entrent dans la table : `acestep`,
+# `clipspy-31476`, `coursia-maf` et `physiqueml14`.
 #
 # Familles canoniques : (prefixe, famille). Les langues du depot.
 # `conda` est python : l'unique noyau `conda-torch` du corpus declare
@@ -155,11 +159,14 @@ KERNEL_FAMILY_PREFIXES = (
 # par `lean` : le plus long prefixe gagne, il n'est plus range a tort
 # dans la famille Lean.
 KERNEL_LOCAL = (
+    ("acestep", "python", "docs/reference/kernels-runtime.md"),
     ("arviz110", "python", "docs/reference/kernels-runtime.md"),
     ("basicpitch-t4", "python", "COURSE_CATALOG.generated.json"),
+    ("clipspy-31476", "python", "docs/reference/kernels-runtime.md"),
     ("coursia-argumentanalysis", "python", "docs/reference/kernels-runtime.md"),
     ("coursia-drift", "python", "docs/reference/kernels-runtime.md"),
     ("coursia-genai-audio", "python", "COURSE_CATALOG.generated.json"),
+    ("coursia-maf", "python", "docs/reference/kernels-runtime.md"),
     ("coursia-ml-training", "python", "docs/reference/kernels-runtime.md"),
     ("coursia-py313", "python", "docs/reference/kernels-runtime.md"),
     ("dia-tts", "python", "docs/reference/kernels-runtime.md"),
@@ -171,6 +178,7 @@ KERNEL_LOCAL = (
     ("leandojo-v2", "python", "MyIA.AI.Notebooks/SymbolicAI/Lean/README.md"),
     ("mert2-gpu", "python", "docs/reference/kernels-runtime.md"),
     ("ml313-cuda", "python", "docs/reference/kernels-runtime.md"),
+    ("physiqueml14", "python", "docs/reference/kernels-runtime.md"),
     ("pipecat-kokoro", "python", "docs/reference/kernels-runtime.md"),
     ("py310-gpu", "python", "docs/reference/launch-buttons.md"),
     ("py311-po2028", "python", "docs/reference/kernels-runtime.md"),
@@ -407,7 +415,7 @@ def classify_ex(path: str, stem: str, idx: str | None, kernel: str | None,
     # est reconnu. L'ancien garde `not suffix` (suffixe ABSENT seulement)
     # classait 475 noms canoniques a prefixe de serie en ambigu (mesure
     # 2026-10-29, #23175 : `Complexity-02b-...-Python.ipynb`, kernel python3
-    # connu, suffixe `-python` reconnu -- forme couverte par `naming_canon.py`).
+    # connu, suffixe `-python` reconnu -- forme couverte par `nommage/naming_canon.py`).
     if idx is None:
         if kernel is not None and famille is not None:
             return (CLASSIF_CONFORME,

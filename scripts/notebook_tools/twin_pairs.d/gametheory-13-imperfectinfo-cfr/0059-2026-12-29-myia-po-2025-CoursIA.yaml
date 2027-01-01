@@ -1,0 +1,18 @@
+date: '2026-12-29'
+by: myia-po-2025:CoursIA
+python_sha: 62fbb9852784930912a170725f5ffe3175bec470
+csharp_sha: 9728e5211025414d9a0e09399a738d32638c7847
+content_python_sha: bf1cb5e824bf8fc59ac9b71ac94101ef5e9c1376ba0e6500a82307c9500baabb
+content_csharp_sha: deac5afb6109aa461291b1f5e601e917f692906e18d14b16baf920c6ddd0f83b
+reason: '#35169 : apres fusion de origin/main (a5b49a83b27c) dans la branche, le jumeau
+  Python est pris sur main (62fbb98527 : 82 cellules) -- la derive vient des commits
+  amont #35073 (cellule de travail par enonce), #35111 (coeur CFR OpenSpiel) et #35320
+  (enonces 6, 7 et 8 dans des cellules propres), absents de la branche avant la fusion
+  ; le jumeau C# reste celui de la PR (9728e52110, chemin prive remplace). Mesure
+  sur les JSON parses (base = attestation 0058) : cote Python 79 -> 82 cellules, 12
+  cellules markdown differentes, 4 cellules de code differentes, 8 sorties et 8 execution_count
+  deplaces -- tous ces changements sont les cellules de travail par enonce upstream
+  ; cote C# byte-identique a l''attestation. La parite semantique reste portee par
+  les cellules de code communes, les cellules ajoutees upstream etant des cellules
+  de travail et d''enonce.'
+audit_kind: manual

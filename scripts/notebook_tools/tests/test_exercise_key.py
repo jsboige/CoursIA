@@ -192,3 +192,25 @@ def test_resoudre_reservation_par_code_puis_par_chemin(tmp_path):
     # rien ne resout : aucun resultat plutot qu'une correspondance devinee
     assert exercise_key.resoudre_reservation(code="EX-9999", cles=cles) is None
     assert exercise_key.resoudre_reservation(chemin="p:z.ipynb", numero=3, cles=cles) is None
+
+
+def test_registre_renommages_non_vide_en_lancement_direct() -> None:
+    """Lancement en script (`python scripts/notebook_tools/curriculum/exercise_key.py`) :
+    l'ancre `parent.parent` doit rendre `nommage` importable, sinon le
+    `except Exception` avale le ModuleNotFoundError et le registre est vide
+    (regression #34140, 0 entree contre 2212 sur main)."""
+    import subprocess
+
+    racine = Path(__file__).resolve().parents[3]
+    script = racine / "scripts" / "notebook_tools" / "curriculum" / "exercise_key.py"
+    code = (
+        "import importlib.util, sys\n"
+        "spec = importlib.util.spec_from_file_location('exercise_key_direct', %r)\n"
+        "mod = importlib.util.module_from_spec(spec)\n"
+        "sys.modules['exercise_key_direct'] = mod\n"
+        "spec.loader.exec_module(mod)\n"
+        "print(len(mod._mapping_renommages(%r)))\n" % (str(script), str(racine))
+    )
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True,
+                         text=True, encoding="utf-8", errors="replace", check=True)
+    assert int(out.stdout.strip()) > 0

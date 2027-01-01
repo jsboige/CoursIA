@@ -1,5 +1,5 @@
 """Moteur Life / 15k -- transcription fidele des cellules 4, 7 et 10 du carnet
-`ICT-15-IntegratedComplexity/ICT-15k-RecollementMacroCells-Python.ipynb`.
+`../ICT-11-Capstone-PhiFK/ICT-15k-RecollementMacroCells-Python.ipynb`.
 
 Le carnet est la source de verite : les fonctions `voisins`, `pas_suivant`,
 `periode`, `pas_diagonal`, `centre_m`, `pas_patch_centre`, `valeur_locale`,

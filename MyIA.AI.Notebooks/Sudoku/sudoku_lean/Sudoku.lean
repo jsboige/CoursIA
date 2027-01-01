@@ -11,9 +11,12 @@ import Sudoku.HiddenSets
 import Sudoku.LockedCandidates
 import Sudoku.Wings
 import Sudoku.Fish
+import Sudoku.FinnedFish
 import Sudoku.Chains
+import Sudoku.CaseBounded
 import Sudoku.TraceCheck
 import Sudoku.Stalled
+import Sudoku.StalledUnique
 
 /-!
 # Sudoku — soundness de la propagation + réduction exact-cover (Lean 4)
@@ -126,6 +129,20 @@ Voir issue #4055 (roadmap Lean #4038).
   XYZ (`witness_xyz_wing_fires`), et la géométrie de la cible est indispensable — sans
   la seconde aile (`counterexample_xy_wing_target_blind_to_wing₂`) ni le pivot
   (`counterexample_xyz_wing_target_blind_to_pivot`) l'élimination n'est plus justifiée.
+- `Sudoku.FinnedFish` : les **poissons à ailerons** (T5i de #31021) — la prémisse
+  `FinnedFish` (bases disjointes, autant de couvertures que de bases, positions
+  candidates et ailerons confinés dans un même bloc), le cœur
+  `finned_elim_justified` (deux cas : un aileron porte la valeur, ou le principe
+  des tiroirs remplit les couvertures), les instances `finned_x_wing_elim_justified`
+  et `finned_swordfish_elim_justified`, l'instance 9×9
+  `finned_elim_justified_nine`, 0 `sorry`. Les témoins bornent l'énoncé : l'X-Wing
+  à ailerons élimine bien une valeur encore candidate
+  (`witness_finned_x_wing_fires`), et cinq variantes sont fausses — sans `fins_mem`
+  (`counterexample_finned_without_fins_mem`), sans égalité des cardinaux
+  (`counterexample_finned_without_equal_card`), et cible aileron
+  (`counterexample_finned_target_is_fin`), position
+  (`counterexample_finned_target_is_spot`) ou hors du bloc
+  (`counterexample_finned_target_outside_block`).
 - `Sudoku.Chains` : les **règles de chaîne** (T5f de #29197) — la **liaison forte**
   (deux cases d'une portée, seules candidates d'une valeur qui doit y figurer : l'une
   ou l'autre la porte, jamais ensemble), la chaîne alternée `ChainS` (lien fort /
@@ -141,6 +158,16 @@ Voir issue #4055 (roadmap Lean #4038).
   (`witness_x_chain_not_justified`, `witness_skyscraper_not_justified`,
   `witness_two_string_kite_not_justified`, `witness_remote_pairs_not_justified`,
   `witness_coloring_not_justified`).
+- `Sudoku.CaseBounded` : les **règles à cas borné** (T5g de #31021) — `xy_chain_elim`
+  (chaîne XY par induction sur la dérivation, fermeture sur `z`), `w_wing_elim_justified`
+  et `empty_rectangle_elim_justified` (prémisses au niveau des solutions, dichotomie),
+  chacune avec sa version de préservation exacte, 0 `sorry`. Les témoins bornent
+  l'énoncé : chaque règle déclenche bien son élimination (`witness_xy_chain_fires`,
+  `witness_w_wing_fires`, `witness_empty_rectangle_fires`), et trois contre-exemples
+  montrent que la géométrie de la cible est indispensable
+  (`counterexample_xy_chain_target_blind_to_last`,
+  `counterexample_w_wing_target_blind_to_wing₂`,
+  `counterexample_empty_rectangle_pivot_blind_to_row`).
 - `Sudoku.TraceCheck` : le **checker calculable des prémisses d'une étape et le rejeu
   d'une trace** (T6 de #29197) — la géométrie du 9×9 en portées indexées (`Scope9`),
   la paire et le candidat dérivés de l'état (`isPeer9`, `candB`) prouvés égaux aux
@@ -158,6 +185,12 @@ Voir issue #4055 (roadmap Lean #4038).
   enveloppes `stalled_no_*` qui réfutent les prémisses des quinze règles comptées par
   `rule_class_coverage.py`, et `stalled_not_unique`. Limite assumée : le témoin a deux
   solutions, la question d'un arrêt sur un état à solution unique reste ouverte.
+- `Sudoku.StalledUnique` : l'instance **non dégénérée** de T7 étape 2 — un état 9×9
+  réel (23 cases libres, 48 candidats) dont la solution témoin est vérifiée
+  compatible, et dont le noyau **refuse** les prémisses du naked single et du hidden
+  single (`stalledUnique_no_naked_single`, `stalledUnique_no_hidden_single`,
+  `stalledUnique_singles_stop`) ; l'unicité de la solution est certifiée par l'organe
+  `scripts/stalled_unique_witness.py`, pas prouvée en Lean.
 
 ## Statut
 - Prouvé sans `sorry` : (1) la soundness des règles naked/hidden single (clé de

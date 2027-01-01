@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-po-2028:CoursIA-2
+python_sha: 6c249c9cff9bbbbfdb096cd4f41054d1445cf116
+csharp_sha: a7a60b5e49bc50222f7a734cafc284702cc9a133
+content_python_sha: 069608b47b826b7dea6df0e5cce37064099d83fedc7ce652ef1e026d2af9f60a
+content_csharp_sha: 8befa3a60756ce1adea56b99ccc2fc81157efb5f44e578a77776ef5d84b4a529
+rust_sha: 6ce7f6f03863bafa62579f455eebdc6b3977a00a
+content_rust_sha: 1e5c5e07b8d0fe3c92680b10db183d9a24a3b7f8e6cf732f0682cf454888ef36
+reason: 'renumerotation 1-6 reappliquee sur la structure de #35333 apres fusion de
+  main'
+audit_kind: manual

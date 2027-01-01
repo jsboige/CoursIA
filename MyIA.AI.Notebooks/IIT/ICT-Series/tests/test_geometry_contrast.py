@@ -20,9 +20,13 @@ def test_committed_traces_report_separate_verdicts():
     assert result["substrate"] == {
         "model": "Qwen/Qwen3.5-9B-Base", "layer": 16, "seed": 42, "prompts": 20
     }
-    assert result["sae_jlens"]["counts"] == {
+    assert result["sae_jlens_historical"]["counts"] == {
         "colocalized": 0, "dissociated": 0, "chance": 4, "undefined": 16
     }
+    assert result["sae_jlens"]["counts"] == {
+        "colocalized": 0, "dissociated": 0, "chance": 2, "undefined": 18
+    }
+    assert result["positions"]["first"] == 16
     assert len(result["sae_jlens"]["per_prompt"]) == 20
     assert result["f_lens"]["status"] == "not_comparable"
     assert result["s_lens"]["status"] == "not_comparable"
@@ -30,7 +34,7 @@ def test_committed_traces_report_separate_verdicts():
 
 
 def _pair(monkeypatch, *, field=None, value=None, prompt=None):
-    tokens = np.array(["one", "two", "three"])
+    tokens = np.array([f"token-{i}" for i in range(24)])
     meta = {"model": "same", "layer": 16, "seed": 42, "variant": "trained"}
     sae = {"meta": dict(meta), "prompts": {("set", 0): {"tokens": tokens}}}
     jlens = {"meta": dict(meta), "prompts": {("set", 0): {"tokens": tokens.copy()}}}
@@ -87,6 +91,50 @@ def test_invalid_null_count_refused():
         gc.contrast(TRACES, n_null=1)
 
 
+def test_window_slices_each_field_without_mutating_source():
+    entry = {"tokens": np.arange(24), "ids": np.arange(48).reshape(24, 2),
+             "vals": np.arange(48).reshape(24, 2), "resid": np.arange(72).reshape(24, 3)}
+    doc = {"meta": {}, "prompts": {("set", 0): entry}}
+    window = gc._after_initial_positions(doc)["prompts"][("set", 0)]
+    for key in entry:
+        np.testing.assert_array_equal(window[key], entry[key][16:])
+        assert not np.shares_memory(window[key], entry[key])
+    assert len(entry["tokens"]) == 24
+    with pytest.raises(ValueError, match="trop court"):
+        gc._after_initial_positions({"prompts": {("set", 0): {"tokens": np.arange(16)}}})
+
+
+def test_pretrimmed_traces_refused(monkeypatch):
+    _, jlens = _pair(monkeypatch)
+    jlens["meta"]["first_position"] = 16
+    with pytest.raises(ValueError, match="first_position"):
+        gc.contrast(TRACES)
+
+
+def test_both_lenses_and_dense_share_adjusted_positions(monkeypatch, tmp_path):
+    sae, jlens = _pair(monkeypatch)
+    seen = []
+    def observe(a, b, **kwargs):
+        seen.append((a["prompts"][("set", 0)]["tokens"].copy(),
+                     b["prompts"][("set", 0)]["tokens"].copy()))
+        return _colocalize_stub()
+    monkeypatch.setattr(gc, "colocalize_lenses", observe)
+    dense_path = tmp_path / "dense.npz"
+    _write_dense(dense_path)
+    flens = gc.flens_traces.measure_flens
+    def observe_dense(doc, **kwargs):
+        np.testing.assert_array_equal(doc["prompts"][("set", 0)]["tokens"],
+                                      sae["prompts"][("set", 0)]["tokens"][16:])
+        assert len(doc["prompts"][("set", 0)]["resid"]) == 8
+        return flens(doc, **kwargs)
+    monkeypatch.setattr(gc.flens_traces, "measure_flens", observe_dense)
+    gc.contrast(TRACES, dense=dense_path)
+    assert [len(a) for a, _ in seen] == [24, 8]
+    for a, b in seen:
+        np.testing.assert_array_equal(a, b)
+    assert len(jlens["prompts"][("set", 0)]["tokens"]) == 24
+
+
 # --------------------------------------------------------------------------- #
 # Capture dense (#17740) : F-Lens et S-Lens mesurés sur le même substrat,
 # ou absences explicites — jamais d'accord nul par silence.
@@ -104,8 +152,7 @@ def _colocalize_stub(*args, **kwargs):
 def _write_dense(path, *, tokens=None, meta_overrides=None):
     import json
     tokens = np.array(tokens if tokens is not None
-                      else ["one", "two", "three", "four", "five",
-                             "six", "seven", "eight"])
+                      else [f"token-{i}" for i in range(24)])
     meta = {"model": "same", "layer": 16, "seed": 42,
             "variant": "trained", "d_model": 8}
     meta.update(meta_overrides or {})
@@ -128,10 +175,8 @@ def test_dense_absent_keeps_absences_explicit(monkeypatch, tmp_path):
 
 
 def test_dense_measured_when_aligned(monkeypatch, tmp_path):
-    # Paire sae/jlens de 8 tokens, alignée avec la capture dense par défaut
-    # (le split S-Lens pooled exige plus de 3 tokens pour un R2 défini).
-    tokens = np.array(["one", "two", "three", "four", "five",
-                       "six", "seven", "eight"])
+    # 24 tokens, dont huit restent après l'exclusion commune.
+    tokens = np.array([f"token-{i}" for i in range(24)])
     meta = {"model": "same", "layer": 16, "seed": 42, "variant": "trained"}
     sae = {"meta": dict(meta), "prompts": {("set", 0): {"tokens": tokens}}}
     jlens = {"meta": dict(meta),

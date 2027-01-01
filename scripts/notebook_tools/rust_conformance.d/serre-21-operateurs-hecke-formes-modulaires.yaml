@@ -1,0 +1,246 @@
+# Conformité différentielle de SERRE-21-operateurs-hecke-formes-modulaires (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c34: figure côté Python, aucune ligne chiffrée à comparer
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c23_text : valeur non comparée, déclarée par la spec (#35132, Tolerances, cellule 23) : écart déclaré, une seule ligne -- 4 morceaux mesurés
+- name: "SERRE-21-operateurs-hecke-formes-modulaires"
+  family: "SciencesCalcul/Mathematiques/Serre100"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-21-operateurs-hecke-formes-modulaires-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-21-operateurs-hecke-formes-modulaires-Rust.ipynb
+  measures:
+    - id: c3_text
+      description: "Sortie de la cellule 3, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c6_text
+      description: "Sortie de la cellule 6, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c9_text
+      description: "Sortie de la cellule 9, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c10_text
+      description: "Sortie de la cellule 10, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c13_text
+      description: "Sortie de la cellule 13, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c16_text
+      description: "Sortie de la cellule 16, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c17_text
+      description: "Sortie de la cellule 17, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c19_text
+      description: "Sortie de la cellule 19, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c22_text
+      description: "Sortie de la cellule 22, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c23_text_l1
+      description: "Sortie de la cellule 23, ligne 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré, une seule ligne » (#35132, Tolerances, cellule 23))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "(?m:^(multiplicativite\\ tau\\(mn\\)\\ =\\ tau\\(m\\)\\ tau\\(n\\)\\ sur\\ \\(m,\\ n\\)\\ =\\ 1,\\ m\\*n\\ <=\\ 800\\ :\\ 0\\ desaccord\\(s\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "(?m:^(multiplicativite\\ tau\\(mn\\)\\ =\\ tau\\(m\\)\\ tau\\(n\\)\\ sur\\ \\(m,\\ n\\)\\ =\\ 1,\\ m\\*n\\ <=\\ 800\\ :\\ 0\\ desaccord\\(s\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c23_text_l2
+      description: "Sortie de la cellule 23, ligne 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré, une seule ligne » (#35132, Tolerances, cellule 23))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "(?m:^(premiers\\ desaccords\\ :\\ \\[\\])[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "(?m:^(premiers\\ desaccords\\ :\\ \\[\\])[ \\t]*\\r?$)"
+          transform: text
+    - id: c23_text_l4
+      description: "Sortie de la cellule 23, ligne 4 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré, une seule ligne » (#35132, Tolerances, cellule 23))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "(?m:^(premiers\\ desaccords\\ :\\ \\[\\])[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "(?m:^(premiers\\ desaccords\\ :\\ \\[\\])[ \\t]*\\r?$)"
+          transform: text
+    - id: c23_text_structure
+      description: "Sortie de la cellule 23 : ordre des lignes et des jetons identique au jumeau Python (tolérance « écart déclaré, une seule ligne » (#35132, Tolerances, cellule 23) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "\\A\\s*\\s*(multiplicativite)[ \\t\\f\\v]+tau\\(mn\\)[ \\t\\f\\v]+=[ \\t\\f\\v]+tau\\(m\\)[ \\t\\f\\v]+tau\\(n\\)[ \\t\\f\\v]+sur[ \\t\\f\\v]+\\(m,[ \\t\\f\\v]+n\\)[ \\t\\f\\v]+=[ \\t\\f\\v]+1,[ \\t\\f\\v]+m\\*n[ \\t\\f\\v]+<=[ \\t\\f\\v]+800[ \\t\\f\\v]+:[ \\t\\f\\v]+0[ \\t\\f\\v]+desaccord\\(s\\)[ \\t]*\\r?\\n[ \\t]*premiers[ \\t\\f\\v]+desaccords[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[\\][ \\t]*\\r?\\n[ \\t]*(?:(?:recurrence\\ de\\ Hecke\\ sur\\ p\\^\\(r\\+1\\),\\ p\\ <=\\ 23\\ \\(p\\^2\\ <=\\ 800\\)\\ :\\ 0\\ desaccord\\(s\\)|recurrence\\ de\\ Hecke\\ sur\\ p\\^\\(r\\+1\\),\\ 40\\ premiers\\ p\\ :\\ 0\\ desaccord\\(s\\)))[ \\t]*\\r?\\n[ \\t]*premiers[ \\t\\f\\v]+desaccords[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[\\]\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "\\A\\s*\\s*(multiplicativite)[ \\t\\f\\v]+tau\\(mn\\)[ \\t\\f\\v]+=[ \\t\\f\\v]+tau\\(m\\)[ \\t\\f\\v]+tau\\(n\\)[ \\t\\f\\v]+sur[ \\t\\f\\v]+\\(m,[ \\t\\f\\v]+n\\)[ \\t\\f\\v]+=[ \\t\\f\\v]+1,[ \\t\\f\\v]+m\\*n[ \\t\\f\\v]+<=[ \\t\\f\\v]+800[ \\t\\f\\v]+:[ \\t\\f\\v]+0[ \\t\\f\\v]+desaccord\\(s\\)[ \\t]*\\r?\\n[ \\t]*premiers[ \\t\\f\\v]+desaccords[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[\\][ \\t]*\\r?\\n[ \\t]*(?:(?:recurrence\\ de\\ Hecke\\ sur\\ p\\^\\(r\\+1\\),\\ p\\ <=\\ 23\\ \\(p\\^2\\ <=\\ 800\\)\\ :\\ 0\\ desaccord\\(s\\)|recurrence\\ de\\ Hecke\\ sur\\ p\\^\\(r\\+1\\),\\ 40\\ premiers\\ p\\ :\\ 0\\ desaccord\\(s\\)))[ \\t]*\\r?\\n[ \\t]*premiers[ \\t\\f\\v]+desaccords[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[\\]\\s*\\s*\\Z"
+          transform: text
+    - id: c26_text
+      description: "Sortie de la cellule 26, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 26
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c29_text
+      description: "Sortie de la cellule 29, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c32_text
+      description: "Sortie de la cellule 32, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 32
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 32
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c37_text
+      description: "Sortie de la cellule 37, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 37
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text

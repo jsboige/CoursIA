@@ -379,3 +379,12 @@ def test_repli_de_normalisation_divulgue(fake_repo: Path, monkeypatch):
     markdown = dm.render_markdown(manifest)
     assert "Repli de normalisation" in markdown
 
+
+def test_manifest_doc_explains_rename_and_scheduled_regeneration(fake_repo: Path):
+    manifest = dm.build_manifest(fake_repo)
+    markdown = dm.render_markdown(manifest)
+    assert "Les PRs de renommage reprennent le manifeste" in markdown
+    assert "seule une PR qui modifie les dependances regenere ce groupe" in markdown
+    assert "n'actualise l'empreinte du verrou que si la projection des" in markdown
+    assert "dependances est inchangee, sans re-resoudre ses versions" in markdown
+

@@ -1,0 +1,12 @@
+date: '2026-12-27'
+by: myia-po-2024:CoursIA-2
+python_sha: 4a78b51d295e3e4d604fbd980c609f1bc5178086
+csharp_sha: a38f5930d4134145d88d631c2a3064398482665d
+content_python_sha: 477abea0da209aa9b04e7c6b090b87a517d4b1c1a39177a9ef82b42bb2bc9246
+content_csharp_sha: 5bfce165463d7ba039de431746e7e39c220f0adaf8b17578afcedb453bc9f003
+rust_sha: eb9676476d74f5b03bad024460a38cde9d4f1696
+content_rust_sha: e846e9b544e623ed08642ff72ca295496925fa7fed82a91ae34c89c940002fe0
+reason: 'Relecture firsthand de la cellule 34 (Lecture du resultat) des trois jumeaux
+  MLC-02 apres correction #35075 : valeurs citees alignees sur la sortie de la cellule
+  33 de chaque carnet (Python/Rust 5507.5, 13825, 477 ; CSharp 5507.5068, 13825, 476.7)'
+audit_kind: manual

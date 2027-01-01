@@ -1,0 +1,11 @@
+date: '2026-12-30'
+by: myia-po-2024:CoursIA-2
+python_sha: 405c7906a13efed5d2e711f28c60fe6e5a7514bb
+csharp_sha: 0a45b9e60f1a4ff7b96d87e4992c3763366a5cd6
+content_python_sha: 92284c93f172b7b58d9ce64eff642a7debededd0be46e1de8c55c6c4d2f9e6b4
+content_csharp_sha: 3edac15476d5dcf4bf7dfa74dcf0d82d703c125282c188d4d486e7003d84d2ac
+rust_sha: be11ee897a0c20e2f8a4d7016d1963a281bf49d8
+content_rust_sha: e7840ddb40f450eb1eed68b7c9317cc99a72ad37d929d43f0ba0def007be9616
+reason: 'G1 (#29556) : section ''reparation'' ajoutee aux trois jumeaux, re-executes
+  de bout en bout, sorties identiques (c <= 0.30, Shapley 0.25/3, dividende -0.35)'
+audit_kind: manual

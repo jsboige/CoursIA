@@ -1,0 +1,18 @@
+date: '2026-12-28'
+by: myia-po-2025:CoursIA
+python_sha: 48df2e3ad03d4403d2961e4547cc367bdf6d2e3e
+csharp_sha: ab9cf78b8ad9f07cb3b46f0c83ee8c0d715d553f
+content_python_sha: a9e8311ce0972728a400af76ad922fbd7754c1a6dc4a480f720d1cf57393161d
+content_csharp_sha: 0143e9d748f21ecae707eec0c2148ae1ec073aaf6e168e3dd3295f9627d980da
+rust_sha: 630284dd7d45fdd44eeedc18be48a1f46e05fd5e
+content_rust_sha: a03ab242d666908716e5eca6696a1bae536403497e08b22904b35d8c54ed1f06
+reason: 'Fusion de main dans la PR #35207 : Python et Rust aux blobs de l''attestation
+  0019 (48df2e3a, 630284dd), aucune relecture nouvelle de leur parite ; C# au blob
+  de main ab9cf78b (attestation 0016, myia-po-2027:CoursIA), qui est le blob de 0019
+  plus trois cellules markdown de fin de carnet (A retenir, Verifiez votre comprehension,
+  Pour aller plus loin), lu cellule a cellule : 23 cellules de code identiques (source,
+  execution_count, sorties), toutes les cellules d''avant conservees dans l''ordre,
+  nbformat et kernelspec egaux ; les trois cellules ajoutees lues en entier, prose
+  seule. L''ordinal 0019 (2026-12-25) datait d''avant 0016 (2026-12-26) : cette attestation
+  reprend le sommet. Ce n''est PAS une relecture humaine integrale des trois carnets.'
+audit_kind: manual

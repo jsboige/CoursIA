@@ -1,0 +1,11 @@
+date: '2026-12-29'
+by: myia-po-2028:CoursIA-2
+python_sha: 1963d6f8ad395a2e8da8cf4f2e1de95b94ab2a4d
+csharp_sha: 32cbca7f7b4f938196349c6ef76d60881046dcb9
+content_python_sha: 8dddb444dac6dfb7fcb0f435031d9a34689a3720a6ed20c231d6cd2aa3ffa448
+content_csharp_sha: b0a428180fc6622fe1b094a104b6fd9ef1c534b85d0bdc001749f4f0fbe54cdf
+reason: 'Rescellage apres rebase sur origin/main (46ecf9f3e1) : l''attestation 0003
+  visait le blob Python 215315eb disparu du nouvel historique ; ecart restant vs main
+  = markdown seul (lien jumeau C# dans le carnet Python, aucune cellule code ni sortie
+  modifiee), valeurs assertees par le jumeau inchangees.'
+audit_kind: manual

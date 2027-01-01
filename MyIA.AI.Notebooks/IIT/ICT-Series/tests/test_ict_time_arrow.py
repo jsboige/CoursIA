@@ -171,3 +171,53 @@ def test_entropy_production_nonnegative():
         pi = time_arrow.stationary_distribution(P)
         sigma = time_arrow.entropy_production(P, pi)
         assert sigma >= -1e-9
+
+
+def test_eta_semantics_pinned_not_a_bounded_total_variation():
+    """`eta_L1half_transitions` n'est PAS une variation totale bornee par 1.
+
+    Epic #35129 (lot 14) : la description historique annoncait une variation
+    totale (L1/2) entre distributions de paires, "donc au plus 1". La mesure
+    contredit les deux points : la grandeur est une somme d'ecarts entre
+    **matrices de transition** (une par couple d'etats), et elle n'est pas
+    bornee -- elle vaut 3,0 sur le cycle 0 -> 1 -> 2 -> 0 repete, ou les six
+    couples different de 1.
+
+    La grandeur reellement bornee entre 0 et 1 est `pair_total_variation`, qui
+    compare les lois de paires de la trajectoire et de sa reversal.
+    """
+    states = [i % 3 for i in range(300)]
+    out = time_arrow.trajectory_asymmetry(states, n_symbols=3)
+    assert out["eta_L1half_transitions"] == pytest.approx(3.0, abs=1e-6)
+    assert out["eta_L1half_transitions"] > 1.0
+
+    tv = time_arrow.pair_total_variation(states, n_symbols=3)
+    assert 0.0 <= tv <= 1.0
+    assert tv == pytest.approx(1.0, abs=1e-6)
+
+
+def test_block_total_variation_sees_what_order_one_cannot_see():
+    """A cette resolution, l'instrument d'ordre 1 ne detecte pas de fleche du temps.
+
+    Epic #35129 (lot 14) : sur le mot periodique ``001011`` lu sur le cycle,
+    ``sigma`` et ``eta`` valent 0. La fleche est portee par les blocs : la
+    distance totale des blocs de longueur 4 vaut 2/3, celle des blocs de
+    longueur 5 vaut 1. Les deux lectures sont bornees entre 0 et 1.
+    """
+    period = [0, 0, 1, 0, 1, 1]
+    states = period * 50
+    ferme = states + [period[0]]
+
+    out = time_arrow.trajectory_asymmetry(ferme, n_symbols=2)
+    assert out["eta_L1half_transitions"] == pytest.approx(0.0, abs=1e-9)
+    assert out["sigma_real"] == pytest.approx(0.0, abs=1e-9)
+
+    for longueur in (1, 2, 3, 4, 5, 6):
+        tv = time_arrow.block_total_variation(states, longueur, cyclic=True)
+        assert 0.0 <= tv <= 1.0
+    assert time_arrow.block_total_variation(states, 4, cyclic=True) == pytest.approx(
+        2.0 / 3.0, abs=1e-12
+    )
+    assert time_arrow.block_total_variation(states, 5, cyclic=True) == pytest.approx(
+        1.0, abs=1e-12
+    )

@@ -23,7 +23,7 @@ definition standard : voisinage 3-cellules (gauche, centre, droite), regle
 sur 8 bits (256 regles au total), bords periodiques (modulo n_cells).
 
 **Provenance dans le depot** : extraite d'ICT-18
-(``ICT-18-ArrowOfTimeReversibilization-Python.ipynb``) « Exemple guide 3 »
+(``ICT-14-ArrowOfTimeReversibilization-Python.ipynb``) « Exemple guide 3 »
 au cours du cycle c.107, pli 2 de l'EPIC Origami Wolfram. L'exemple guide y
 demontre la signature thermodynamique (production d'entropie, detailed
 balance) sur les regles 0, 30, 110, 250. Cette extraction transforme
@@ -41,7 +41,7 @@ de mesure. La verification se fait au carnet, par confrontation a
 depuis la tranche « une seule implementation de l'automate », ce module est
 l'unique implementation de l'automate dans le depot. Carnets consommateurs :
 ``ICT-18-ArrowOfTimeReversibilization`` ,
-``ICT-MUH-FibreTegmark-Python`` et ``ICT-48-WolframClasses-ThermoSignature`` --
+``ICT-13d-MUHFibreTegmark-Python`` et ``ICT-48-WolframClasses-ThermoSignature`` --
 chacun importe l'organe (``rule_table``, ``wolfram_step`` ,
 ``wolfram_trajectory`` selon ses besoins). Un nouveau carnet qui voudrait
 l'automate fait de meme : recopier ``wolfram_step`` ou ``rule_table``

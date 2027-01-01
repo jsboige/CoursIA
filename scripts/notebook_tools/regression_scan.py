@@ -161,7 +161,7 @@ REPAIR_HINT = {
     "FALLBACK": "restore the primary path (env/tool) + re-run",
     "NEVER_EXEC": "execute the notebook before commit (C.2)",
     "NO_OUTPUT": "re-execute; confirm the cell really produces no output",
-    "PAPERMILL_ABSPATH": "scrub_papermill_paths.py",
+    "PAPERMILL_ABSPATH": "environnement/scrub_papermill_paths.py",
 }
 
 

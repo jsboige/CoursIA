@@ -2,6 +2,7 @@
   family: Probas/DecisionTheory/Actuariat
   python: MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-02-Freq-Sev-Hierarchique-Python.ipynb
   csharp: MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-02-Freq-Sev-Hierarchique-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-02-Freq-Sev-Hierarchique-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Les deux côtés exécutent le vrai modèle PyMC et pm.sample pour préserver le posterior joint non conjugué. Le C# prépare les données, calcule les références, analyse les sorties et construit les figures."
@@ -10,3 +11,4 @@
     - "Les générateurs NumPy et System.Random/MathNet diffèrent. La comparaison des méthodes et les diagnostics sont rapportés sur leurs propres données. Le port observe notamment un meilleur rRMSE du no-pooling global sur ce tirage, avec sigma vrai donné à cette référence."
     - "Deux chaînes NUTS sont exécutées séquentiellement via pythonnet dans le modèle principal. Les trois expériences de sensibilité restent à une chaîne, sans r-hat, et leurs divergences sont rapportées."
     - "Les chiffres du README de série se rapportent au carnet Python d’origine. Le C# conserve les expériences, les trois exercices ouverts et des figures SVG produites par le noyau .net-csharp (.NET 10.0.14)."
+    - "2026-12-27 (myia-po-2026:CoursIA-2, dispatch c0431 point 4) : jumeau Rust std-only sous evcxr (XorShift64*, aucune dépendance externe), fidèle au squelette Python (36 cellules, mêmes indices). L'inférence n'est plus NUTS/PyMC mais un Metropolis-Hastings maison bloc par bloc à 45 paramètres (log_lam0, log_tau_lam, eta[20], mu, log_tau, u[20], log_sigma), avec Jacobien sur les échelles et noyau Poisson + Normal agrégé sur sum_logS ; pas de r-hat ni d'ESS, les taux d'acceptation et les intervalles crédibles 89 % font office de diagnostics. Sigma reste faiblement identifié dans les trois jumeaux ; le générateur Rust produit des tirages différents (ratio des primes vraies 3,6 contre 4,4 Python), d'où des valeurs postérieures et des rRMSE propres au tirage, notamment le partial pooling global légèrement derrière le no-pooling sur ce tirage. Figures ASCII au lieu de Matplotlib/SVG ; les trois exercices sont des stubs `Option` qui impriment `Exercice N a completer`. Conformité différentielle : 14 mesures, 0 divergence (rust_conformance.d/actuariat-02-fr-quence-s-v-rit-hi-rarchique.yaml)."

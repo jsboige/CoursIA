@@ -1,0 +1,15 @@
+date: '2026-12-27'
+by: myia-po-2023:CoursIA-2
+python_sha: ff34d3269f185d7f6c2b018b7105ccbb58e97f60
+csharp_sha: 16435b169d1ee9cb16a752c06b0ee175c75fb28e
+content_python_sha: 8367a4ae5e2c68c65339bba11976f833dfef0c1816a992fddd43e17ef0594233
+content_csharp_sha: cd0d07fd5a1f521254bc0f00b783669e5ffa059e9769af6c99e5d3d6204e226b
+reason: 'Audit firsthand sur la tete de la PR #34189 : cote Python, uniquement la
+  ligne markdown qui identifie le lien C# comme Suivant - version C# ; cote C#, le
+  travail de branche ajoute le bloc language_info (version C# 13.0) et des metadonnees
+  papermill, une ligne de code dans le commentaire et un Console.WriteLine (chemin
+  ICT-15c vers ../ICT-11-Capstone-PhiFK), la sortie correspondante, et la sortie d''installation
+  HTML du paquet (Installing Packages -> Installed Packages, Microsoft.Data.Analysis
+  0.24.0), sans toucher a la logique numerique ni aux sorties calculees. Parite semantique
+  inchangee ; la seule difference entre les cotes est la forme de l''arbre, deja documentee.'
+audit_kind: manual

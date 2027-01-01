@@ -1,0 +1,11 @@
+date: '2026-12-28'
+by: myia-po-2025:CoursIA
+python_sha: db8cc0f480ab53fe813d89beb2956d6bc3fa915b
+csharp_sha: 66cbb192280e62be1983c0ae861b1cec0c97566c
+content_python_sha: ccadb60c40e269d44f0db3fdfcaffdeeb6c5f309115013dc129452e9c32830ab
+content_csharp_sha: c5dddaa843606761e8daf4b90435e6eed8f61832d48e0a08fdcb34cf572cd19b
+reason: 'Relecture des deux cotes apres la correction de la reference 2 du carnet
+  C# : les deux cotes decrivent la meme lecture du fichier (344 lignes de donnees,
+  344 individus, 8 colonnes) ; les valeurs, les figures et les assertions portees
+  par les cellules de code sont inchangees.'
+audit_kind: manual

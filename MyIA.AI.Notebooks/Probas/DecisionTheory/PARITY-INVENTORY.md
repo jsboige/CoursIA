@@ -40,7 +40,7 @@
 > **État mesuré au 2026-11-20** (sweep #26823, lane `myia-po-203:CoursIA`) : l'arbitrage de la position
 > de Thompson est tranché par le renommage [PR #26730](https://github.com/jsboige/CoursIA/pull/26730)
 > (arc #26707, journal complet des anciens noms dans `docs/reference/rename-ledger.tsv`) : le carnet
-> Thompson-Sampling prend le slot principal **08** (`DecInfer-08-Thompson-Sampling.ipynb`) et le carnet
+> Thompson-Sampling prend le slot principal **08** (`DecInfer-08-Thompson-Sampling-CSharp.ipynb`) et le carnet
 > Théories de la décision, alors le **09** (devenu `ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb`), à la suite
 > du re-flow `02..07`. Conséquence sur ce document : les mentions Thompson de l'arbre, des tables §1/§4
 > et de la ligne §6 sont **réancrées sur les noms courants** — la ligne §6 porte le SHA blob mesuré au
@@ -97,7 +97,7 @@ DecPyMC/   (9+ notebooks : NUTS/ADVI Python)
 | 5 | Valeur de l'information (EVPI, EVSI) | `DecInfer-06-Value-Information` | `DecPyMC-5-Value-Information` | **décalé** (6 ↔ 5) | ✅ |
 | 6 | Systèmes experts (Minimax, regret) | `DecInfer-07-Expert-Systems` | `DecPyMC-6-Expert-Systems` | **décalé** (7 ↔ 6) | ✅ |
 | 7 | Décision séquentielle (MDPs, valeur/politique, bandits) | `DecInfer-08-Sequential` | `DecPyMC-7-Sequential` | **décalé** (8 ↔ 7) | ✅ |
-| 7' | Thompson Sampling bayésien (bandits) | `DecInfer-08-Thompson-Sampling` | inclus dans `DecPyMC-7-Sequential` | **extension unilatérale** | ❌ (pas une paire) |
+| 7' | Thompson Sampling bayésien (bandits) | `DecInfer-08-Thompson-Sampling-CSharp` | inclus dans `DecPyMC-7-Sequential` | **extension unilatérale** | ❌ (pas une paire) |
 
 **Verdict synthèse** :
 - **1 paire alignée** (Utility-Foundations).
@@ -147,7 +147,7 @@ tranche de mapping dédiée.
 
 | Extension | Justification | Jumeau attendu ? |
 |---|---|---|
-| `DecInfer-08-Thompson-Sampling` | Extension dédiée bayésienne (regret vs ε-greedy/UCB1) — détails méthodologiques qui dépassent la couverture `DecPyMC-7` (qui inclut Thompson mais dilué dans MDP+bandits). | Non prévu. À vérifier si une future refonte `DecPyMC-10b` est légitime. |
+| `DecInfer-08-Thompson-Sampling-CSharp` | Extension dédiée bayésienne (regret vs ε-greedy/UCB1) — détails méthodologiques qui dépassent la couverture `DecPyMC-7` (qui inclut Thompson mais dilué dans MDP+bandits). | Non prévu. À vérifier si une future refonte `DecPyMC-10b` est légitime. |
 | `DecPyMC-8-Actuarial-Credibility` | Extension actuarielle (théorie de la crédibilité Bühlmann-Straub) propre à PyMC. Aucun pré-requis d'un équivalent Infer.NET. | Documenter comme extension unilatérale autorisée. |
 | `DecPyMC-9-Prime-Pure-Chargement` | Extension actuarielle (théorie de la prime pure, méthodes de chargement) propre à PyMC. | Documenter comme extension unilatérale autorisée. |
 | `DecPyMC-12-Frequence-Severite-Hierarchique` (PR #12920, pre-merge) | Extension actuarielle (partial pooling fréquence × sévérité). Reflète la spécialisation PyMC en actuariat. | À documenter une fois la PR mergée (snapshot actuel = pre-merge, file CI). |
@@ -205,7 +205,7 @@ explicitement les extensions unilatérales. Chaque fichier suit le format `_sche
 | `DecInfer-07-Expert-Systems.ipynb` | `395123d8c37b` |
 | `DecInfer-08-Sequential.ipynb` | `17f2afe786af` |
 | `DecInfer-08b-Lean-Gittins.ipynb` | `b3428a08ced3` |
-| `DecInfer-08-Thompson-Sampling.ipynb` | `fde2dbbfa6e1` (SHA blob au main du 2026-11-20, post-renommage #26730) |
+| `DecInfer-08-Thompson-Sampling-CSharp.ipynb` | `fde2dbbfa6e1` (SHA blob au main du 2026-11-20, post-renommage #26730) |
 | `DecPyMC-1-Utility-Foundations.ipynb` | `ed6ab40b030f` |
 | `DecPyMC-2-Utility-Money.ipynb` | `b873c515ac49` |
 | `DecPyMC-3-Multi-Attribute.ipynb` | `a12850b5e41d` |

@@ -1,0 +1,10 @@
+date: '2026-12-28'
+by: myia-po-2027:CoursIA-2
+python_sha: 25ed5da514f72b41426799c848276cfff9cd0d92
+csharp_sha: 77ee0f2ce5410ec44d2ddd9f8f3cdc2b95322d6f
+content_python_sha: 0b26fad8783b7cdad744c17422e0d145be279c6a1418f7fe8f64734665ecc06b
+content_csharp_sha: af0a136e187ae0c1d3ba253817a0109be59b2ed26a8ac9a8a096e73e5beed786
+reason: 'Rescellement #32401 : deplacement vers InformationTheory -- prefixe de navigation
+  Lean-20 corrige et metadonnees Papermill de la re-execution 2026-12-16 ; aucune
+  cellule code ni aucun output modifie.'
+audit_kind: manual

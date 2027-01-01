@@ -1,0 +1,9 @@
+date: '2026-12-28'
+by: myia-po-2024:CoursIA-2
+python_sha: 44db7dce350a3597410bd7dd4b1295b607717c8b
+csharp_sha: d07b1a28d16541f7fc590fcfedadd5f2f3ef9419
+content_python_sha: 4f57ccb4ca0550a4f38415d84330b177d442dcb45cbc1c2e8264cd2341db5d8b
+content_csharp_sha: dfa14827951235f4fb0e73197467c3a924d8d97524af041acc21881516a74e33
+reason: 'fix(#35244): UCR labels 1-based in both twins + probeAddresses strip in CSharp
+  re-exec; PR #35259'
+audit_kind: manual

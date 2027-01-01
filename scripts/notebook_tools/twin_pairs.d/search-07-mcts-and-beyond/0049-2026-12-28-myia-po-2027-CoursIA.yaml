@@ -1,0 +1,13 @@
+date: '2026-12-28'
+by: myia-po-2027:CoursIA
+python_sha: 88fec0f4d98375612dd193e95c3a46f0587cbc2a
+csharp_sha: 2a4a5768606195962a61ebfc7df9bdbfbcacc635
+content_python_sha: cbac0ffeaebe1e8b9cbc5504c179301b0764b47b20085a95f9880ffe6cea2e58
+content_csharp_sha: a0286f2aaa5ee1f5b53bdbf8e43b6cf569f412c72882edf3cf06d7ce2f4a2dc6
+rust_sha: 18a86bd43222826ef2e2ae4ab440fdabefa4445c
+content_rust_sha: df565bf6192c22169d8abc50f9d0f19ef25aa951f44e2445e12f68121a402cae
+reason: 'Revue tierce Hermes : titre de la cellule 0 du carnet Rust corrige (nom de
+  fichier -Python recopie -> (Rust)) : markdown seul, 1 cellule, 0 sortie, 0 execution_count
+  ; cotes Python et C# inchanges ; registre known_differences complete (duree 59,1
+  s = temps du noyau au run, non lisible dans les sorties).'
+audit_kind: manual

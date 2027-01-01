@@ -2,9 +2,9 @@
 
 <!-- CATALOG-STATUS
 series: GenAI-SemanticKernel
-pedagogical_count: 28
-breakdown: SemanticKernel=28
-maturity: BETA=22, TEMPLATE=3, DRAFT=2, ALPHA=1
+pedagogical_count: 30
+breakdown: SemanticKernel=30
+maturity: BETA=24, TEMPLATE=3, DRAFT=2, ALPHA=1
 -->
 
 [← Documentation GenAI](../README.md) | [↑ ..](../README.md) | [→ Génération de texte](../Texte/README.md)
@@ -27,7 +27,7 @@ Le parcours principal suit les numéros nus ; les lettres approfondissent un pal
 
 ### Suivre un appel de fonction de bout en bout
 
-Un assistant doit rechercher un document, puis citer un passage. Commencez par appeler la fonction de recherche avec des arguments fixés à la main. Le [contrôle de configuration](SemanticKernel-00-Environnement-Python.ipynb) permet d’identifier les paramètres requis par l’activité. Les introductions en [Python](SemanticKernel-01-Intro-Python.ipynb) et en [C#](SemanticKernel-01-Intro-CSharp.ipynb) montrent ensuite comment enregistrer le service et exposer une fonction au noyau.
+Un assistant doit rechercher un document, puis citer un passage. Commencez par appeler la fonction de recherche avec des arguments fixés à la main. Le [contrôle de configuration](SemanticKernel-00-Environnement-Python.ipynb) · [jumeau Rust](SemanticKernel-00-Environnement-Rust.ipynb) permet d’identifier les paramètres requis par l’activité. Les introductions en [Python](SemanticKernel-01-Intro-Python.ipynb) et en [C#](SemanticKernel-01-Intro-CSharp.ipynb) montrent ensuite comment enregistrer le service et exposer une fonction au noyau.
 
 Rendez au modèle la liberté de choisir cette fonction. Dans [la boucle d’agent](SemanticKernel-03-Agents-Python.ipynb), conservez le nom demandé, les arguments et la valeur renvoyée. [Les filtres et les traces](SemanticKernel-04-Filters-Observability-Python.ipynb) séparent le temps de l’appel au modèle de celui de l’outil. Pour comprendre une attente anormalement longue, repérez dans [la trace OpenTelemetry](aspire-otel/README.md) la dernière opération terminée.
 
@@ -88,9 +88,11 @@ Ces notebooks appliquent Semantic Kernel à des cas d'usage concrets. Ils font p
 | [SemanticKernel-13-Createur-Mail-Personnalise-Python](SemanticKernel-13-Createur-Mail-Personnalise-Python.ipynb) | Python | Workflow multi-agents SK (InputCollector, EmailGenerator) pour la rédaction de courriels | 3 |
 | [SemanticKernel-14-Fort-Boyard-CSharp](SemanticKernel-14-Fort-Boyard-CSharp.ipynb) | C# (.NET) | AgentGroupChat : duel Père Fouras vs Laurent Jalabert (jeu de devinette) | 3 |
 | [SemanticKernel-14-Fort-Boyard-Python](SemanticKernel-14-Fort-Boyard-Python.ipynb) | Python | Contrepartie Python du duel Fort Boyard (`TerminationStrategy` personnalisée) ; [version Agent Framework](../AgentFramework/AgentFramework-14-Fort-Boyard-Python.ipynb) | 3 |
+| [SemanticKernel-15-Fleet-Decision-CSharp](SemanticKernel-15-Fleet-Decision-CSharp.ipynb) | C# (.NET) | **Couche de décision de la flotte, hors ligne** : table de routage par signature, arbitre pondéré coût/latence, chaîne de repli annoncée et plafond de budget à refus explicite — le contrat que 16, 17 et 18 consomment | 3 |
 | [SemanticKernel-16-Fleet-Radix-PromptMatcher-CSharp](SemanticKernel-16-Fleet-Radix-PromptMatcher-CSharp.ipynb) | C# (.NET) | **Routage MultiConnector par préfixe** : matcher radix-tree de l'organe réel du sous-module `semantic-fleet` (plus long préfixe) vs scan O(n), incluant le branchement drop-in du délégué `PromptMatcher` | 3 |
 | [SemanticKernel-17-Fleet-MultiConnector-Routing-CSharp](SemanticKernel-17-Fleet-MultiConnector-Routing-CSharp.ipynb) | C# (.NET) | **Routage MultiConnector entre modèles réels** : l'organe `Connectors.AI.MultiConnector` route chaque prompt (par préfixe de signature) vers trois fournisseurs réels — OpenAI direct et deux modèles via OpenRouter — avec arbitre pondéré coût/latence, repli du connecteur principal et échec bloquant sur préfixe inconnu | 3 |
 | [SemanticKernel-18-Fleet-Claudish-Routing-CSharp](SemanticKernel-18-Fleet-Claudish-Routing-CSharp.ipynb) | C# (.NET) | **Routage multi-modèles via la passerelle claudish** : découverte des alias servis, fabrique native `ClaudishConnectorConfiguration`, appels réels vers trois alias, sélection effective de `MultiTextCompletion`, rôle de `VettingLevel` et lecture du comparateur coût/latence | 3 |
+| [SemanticKernel-19-Fleet-Capstone-CSharp](SemanticKernel-19-Fleet-Capstone-CSharp.ipynb) | C# (.NET) | **Capstone de la flotte** : charge de six tâches sous deux politiques (coût contre latence), budgets de coût et de latence à refus explicite, panne injectée et bilan de fin de charge | 3 |
 
 ## Templates
 
@@ -120,6 +122,8 @@ Les [pilotes d’évaluation](eval-pilots/README.md) apprennent enfin à disting
 ## Prérequis
 
 ### Python
+
+Utilisez `python3` si la commande `python` n'existe pas.
 
 ```bash
 # Environnement recommandé

@@ -1,0 +1,17 @@
+date: '2026-12-25'
+by: myia-po-2025:CoursIA
+python_sha: 9e0b2103991401cca34062625492acb9c457805d
+csharp_sha: f4902c621ba5f91f12498cc44ef9da695ce910a0
+content_python_sha: c2a7658a2edf968931d08895c375ffd98835b6e7528a942b3a34767bdbc32c6e
+content_csharp_sha: 7385ea89fcd81bf75540a7775b060ffb2ef18850ef192fc1a98fdc38292fa2e5
+rust_sha: b653d731894aa3505078117a5807cae6205dc3f4
+content_rust_sha: 2542ed9542d7357a85240546837ff0bde5cc2c7fe952a416dd36cb1d893f651b
+reason: 'auto:nav_filter v1 — insertion canonique added-final-pointer+extended-nav-bar
+  de [Complexity-06d-AaronsonAmbainis-VariableInfluente-Rust.ipynb] dans le jumeau
+  Python MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-Python.ipynb
+  (libellé « → Explorer la version Rust », cellules 1,46) ; comparée exactement au
+  blob attesté 6b90cec08935 / contenu 6d5853cf5797 (attestation scripts/notebook_tools/twin_pairs.d/complexity-06d-aaronson-ambainis/0011-2026-12-23-myia-po-2024-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

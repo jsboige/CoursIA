@@ -1,0 +1,10 @@
+date: '2026-12-24'
+by: myia-po-2026:CoursIA-2
+python_sha: 054d3959d3acce885c6b99373ae2617a7391ba4f
+csharp_sha: 386c6a1382a1915a7097ba169fc8fff4b762a148
+content_python_sha: 980b9c8eaef2a3e4569c87cf43ee1a7605fb4268e22ed3cd29656f04241be068
+content_csharp_sha: 21622c268e90290174ce01015394566f2ec10827c26ad4c2b4471b4fa5047086
+reason: 'non-comparable : tous les cotes ont bouge (python, csharp) mais la comparaison
+  structurelle est impossible (python) : l''empreinte d''AVANT n''a pas pu etre relue
+  (absent de l''historique, ou clone partiel). Re-stamp de l''etat courant, sans comparaison.'
+audit_kind: indeterminate

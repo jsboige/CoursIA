@@ -1,0 +1,12 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 5538be6c02df523cc296ffaf310c092d7eb70a56
+csharp_sha: bf74d967b64d4bf71e2b6936f29984bf52105317
+content_python_sha: 31f802f427022cb21c4be6aa509977d87877dfd589c36b0d8c9bc6c382e97bae
+content_csharp_sha: d29246ae07265ec920ee65e87523fb1b1791ed39e8f4c90b46cfe184acc1e30f
+rust_sha: 0e535086b363be29bbe4d4f202fc38d1ac3fbd1c
+content_rust_sha: 7a7ddab744e197675f0c7924f216ac387f28ae75f2fad1668947f34d7112b018
+reason: La cellule 9 du carnet Rust affiche le type Rust de l'action (u32) au lieu
+  d'un texte recopie du carnet Python, puis carnet reexecute en entier. Le carnet
+  Python ne change que par son lien de navigation ; le carnet C# ne change pas.
+audit_kind: manual

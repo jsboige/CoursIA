@@ -88,6 +88,59 @@ En phase POC (T1, seule la colonne pivot est remplie), le script ne remonte que 
 
 **Harmonisation taxonomie Argumentum (#6949)** : ce script couvre désormais 4 des 5 classes de drift du fork `multilingual-drift-audit.py` — `MISSING`/`ORPHAN` (MISSING_LANG/ORPHAN_ROW), `WRONG_SCRIPT` (script Unicode attendu absent, c.734 #7714), `FR_CONTAM` (c.738). La 5e classe `COGNATE` (noms propres / faux-amis légitimement répétés, `kind == "name"`, **informationnelle** — hors `total_drift` dans le fork) est **N/A** par construction : notre modèle est cell-based (pas de distinction name/prose).
 
+## translate_csv.py (T3) et ses modules
+
+`translate_csv.py` est la ligne de commande de la couche T3. Depuis #35372, le fournisseur Anthropic s'y ajoute et le moteur se lit en cinq modules :
+
+| Module | Rôle |
+|--------|------|
+| `translate_csv.py` | ligne de commande : plan, gate (`TRANSLATE_ENABLED` + `--apply` + clé), passe unitaire OpenAI ou Anthropic |
+| `translate_prompts.py` | consignes de traduction et budget de sortie, communs à la passe unitaire et au lot |
+| `translate_rows.py` | contrat des lignes CSV : schéma, empreinte, lecture / écriture, lignes `verbatim` |
+| `translate_batch.py` | dépôt d'un lot API Batch, relève de ses résultats et pose sur le CSV |
+| `anthropic_provider.py` | transport Anthropic (Messages API, Batch API) et compteur de dépense |
+| `check_code_translation.py` | contrôle mécanique des cellules de code traduites (Python par `ast`, autres langages par lexeur) |
+
+Le contrat de `translate_csv.py` (schéma, empreinte, I/O, noms de langues) reste réexporté par lui : ses importateurs ne changent pas.
+
+### Fournisseur Anthropic et API Batch (#35372)
+
+- **Clé** : `ANTHROPIC_API_KEY`, lue dans l'environnement seul. **Adresse** : constante explicite `https://api.anthropic.com` — la variable `ANTHROPIC_BASE_URL` de l'environnement n'est jamais lue. **Modèle** : `claude-haiku-5-5` (`--model` pour un autre).
+- **Gate** : celle de la voie OpenAI, sans changement (`TRANSLATE_ENABLED` + `--apply` + clé).
+- **Lot** : `--batch submit --apply` dépose un lot et s'arrête (appel payant, gate) ; `--batch status` lit son état ; `--batch collect` relève les résultats et les pose sur le CSV (hors gate, clé requise, rien n'est repayé). L'état du lot est `<csv>.batch-state.json` (`--batch-state`).
+- **Relève** : une réponse n'est posée que si elle est entière (`stop_reason == end_turn`) et si sa ligne unique est retrouvée par `(notebook, cell_id)` avec le `src_hash` et le type de cellule du dépôt. Une identité dupliquée suspend la relève ; pour une ligne présente dont la source correspond encore, un type modifié ou un ancien état sans type attesté la suspend aussi avant tout accès au lot. Les lignes absentes ou de source modifiée sont comptées en échec sans bloquer les autres. L'état et les résultats payés du lot suspendu sont conservés pour une reprise après vérification. Le lot n'est marqué relevé qu'après l'écriture du CSV : une relève interrompue se rejoue et le lot payé n'est compté qu'une fois. Un nouveau lot ne remplace jamais un lot non relevé.
+- **Coupures** : l'état d'intention du dépôt (`status: submitting`, sans `batch_id`) est écrit avant l'appel payant ; un arrêt entre le dépôt et l'écriture de l'identifiant refuse un second dépôt au lieu de payer deux lots (le lot se retrouve par `GET /v1/messages/batches`, son identifiant s'écrit dans l'état). Le lot est inscrit dans `billed_batches` du compteur avant `save_spend` : une relève coupée entre le compteur et l'état ne refacture pas le lot.
+- **Compteur de dépense** : `<csv>.spend.json` (`--spend-file`) cumule appels, jetons entrée / sortie et coût USD estimé. Un compteur illisible suspend la passe. `--max-cost-usd` arrête la passe unitaire après un appel ou interdit un nouveau lot si le seuil est déjà atteint : **ce n'est pas un plafond garanti**, un appel ou un lot entier peut le dépasser. Refusé sur la voie OpenAI, dont l'usage n'est pas converti en USD.
+- **Barème** : Haiku 5.5 coûte par défaut 0,10 / 0,50 USD par million de jetons d'entrée / sortie ; au-delà de 100 000 jetons d'entrée par requête, ces tarifs sont multipliés par cinq. Source : [tarifs Anthropic](https://platform.claude.com/docs/en/about-claude/pricing), relevé le 30 décembre 2026 ; un lot est compté à moitié prix. Les options `--price-in` et `--price-out` fixent chacune un tarif constant, y compris au-delà du seuil ; un autre modèle exige les deux tarifs explicites. Le cache écrit est estimé au tarif une heure. Cette estimation n'est pas une facture.
+- `<csv>.spend.json` et `<csv>.batch-state.json` sont ignorés par Git.
+
+```bash
+python scripts/translation/translate_csv.py --csv x.csv --provider anthropic --apply --max-cost-usd 5   # Messages API
+python scripts/translation/translate_csv.py --csv x.csv --batch submit                                # essai à blanc : ni clé ni gate
+python scripts/translation/translate_csv.py --csv x.csv --batch submit --apply                        # lot déposé, puis arrêt (gate)
+python scripts/translation/translate_csv.py --csv x.csv --batch status                                # état du lot
+python scripts/translation/translate_csv.py --csv x.csv --batch collect                               # relève : ne repaie rien
+```
+
+Limite connue : un plan vide ne dépose rien et n'écrit rien ; les lignes `verbatim` d'un CSV qui n'a plus aucune cellule à traduire reçoivent leurs copies par la passe unitaire (`--provider anthropic --apply`).
+
+Tests : `scripts/translation/tests/test_anthropic_provider.py` (fournisseur, compteur, passe unitaire) et `scripts/translation/tests/test_translate_batch.py` (lot), sans réseau.
+
+### Cellules de code (`--include-code`)
+
+Les cellules `cell_type == "code"` ne reçoivent plus la consigne du texte : `translate_prompts.code_messages` ne demande de traduire que les commentaires et les chaînes affichées (`print`, `display`, `Console.WriteLine`, `println!`, docstrings) et interdit de toucher à la logique, aux identifiants, aux clés de données, aux chaînes non affichées, aux directives (`#r "nuget: ..."`…) et aux trous d'interpolation. Le sélecteur `messages_for(cell_type, ...)` choisit la consigne, dans la passe unitaire comme au dépôt d'un lot.
+
+**Restriction temporaire :** seules les cellules des carnets au suffixe `-Python` sont admises dans un plan ou un dépôt ; C#, Rust, Lean et les familles inconnues provoquent une erreur avant tout appel. Un lot déjà déposé qui contient une cellule refusée dont la source correspond encore n'est pas relevé et son état reste intact. Le suffixe est une déclaration, pas une preuve du noyau réel.
+
+Avant écriture dans le CSV, la garde `check_code_translation` compare les arbres Python normalisés et conserve les chaînes hors positions affichables. Elle ne prouve pas le sens des chaînes affichées : une unité peut notamment changer ; une revue humaine reste nécessaire. La CLI expose aussi un lexeur pour d'autres langages, dont le résultat ne garantit pas la préservation sémantique. Elle compare deux notebooks ou le CSV pivot :
+
+```bash
+python scripts/translation/check_code_translation.py --before avant.ipynb --after apres.ipynb
+python scripts/translation/check_code_translation.py --csv pivot.csv --lang auto --to en
+```
+
+Exit 0 si tout est conforme, 1 sinon, 2 si usage ou entrée invalide. Tests : `scripts/translation/tests/test_check_code_translation.py`, sans réseau.
+
 ## remap_renamed_notebooks.py (rattachement des carnets déplacés, #30716)
 
 Les CSV rattachent chaque ligne à un **chemin complet de carnet**. La réorganisation des séries (#29556, #28764) déplace beaucoup de carnets ; les CSV ne suivent pas, et les traductions faites pointent alors vers des chemins disparus.

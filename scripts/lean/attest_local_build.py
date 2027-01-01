@@ -147,14 +147,16 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS_DIR = REPO_ROOT / "scripts"
 LEAN_DIR = SCRIPTS_DIR / "lean"
-if str(LEAN_DIR) not in sys.path:
-    sys.path.insert(0, str(LEAN_DIR))
+for _dossier in (SCRIPTS_DIR / "ci", LEAN_DIR):
+    if str(_dossier) not in sys.path:
+        sys.path.insert(0, str(_dossier))
 
 import lake_matrix_dispatch  # noqa: E402
 import lean_build_attestation as attestation  # noqa: E402
 
 import attest_build_targets  # noqa: E402
 import guest_root as guest  # noqa: E402
+from prune_merged_worktrees import is_link_like  # noqa: E402
 
 DEFAULT_REPO = "jsboige/CoursIA"
 MANIFEST_PATH = LEAN_DIR / "ci_lakes.json"
@@ -181,8 +183,10 @@ LEAN_EXEC = LEAN_DIR / "lean_exec.py"
 # commande de prechauffage.
 # --------------------------------------------------------------------------
 
-#: Motif distinct rendu quand la toolchain du lake n'a aucun cache chaud.
+#: Motif distinct quand la toolchain du lake n'a aucun cache chaud.
 NO_WARM_CACHE = "no-warm-cache-for-toolchain"
+#: Motif distinct quand les caches chauds existent mais sont incompatibles.
+NO_COMPATIBLE_WARM_CACHE = "no-compatible-warm-cache"
 LAKE_NOT_IN_CLONE = "lake-absent-du-clone"
 
 #: Sous-dossier qui porte le checkout Mathlib chaud (cible de la junction).
@@ -304,7 +308,7 @@ MODULES_ALL = "all"
 # -- un chemin par defaut plus long que l'ancien rendrait chaque build un
 # peu moins viable. Mesure sur le siege d'ai-01 :
 # `D:\CoursIA\.tmp\pivots` (21 caracteres) contre `D:\coursia-lean-pivots`
-# (22) ; `D:\CoursIA\.tmp\wt-<PR>` (22) contre `D:\attest-lean-wt-pr-<PR>`
+# (22) ; `D:\CoursIA\.tmp\at-<PR>` (22) contre `D:\attest-lean-wt-pr-<PR>`
 # (24). Aucun defaut n'est plus long que l'ancien.
 # --------------------------------------------------------------------------
 
@@ -331,7 +335,9 @@ CACHE_DIRNAME = "cache"
 OLD_CACHE_DIRNAME = "attest-lean-cache"
 
 #: Prefixe du worktree d'attestation, sous le scratch du clone principal.
-WORKTREE_PREFIX = "wt-"
+#: Pas `wt-` : c'est le nom que les lanes donnent a la main a leurs
+#: worktrees, et l'organe retire ce qu'il trouve a son propre chemin.
+WORKTREE_PREFIX = "at-"
 
 #: Racines dont le choix a ete annonce (une ligne par racine et par
 #: processus : l'organe appelle ces resolveurs plusieurs fois par tour).
@@ -1190,9 +1196,9 @@ def resolve_cache_pivot(lake_dir: Path, candidates: list[Path]) -> dict:
 
     Un pivot vaut si sa toolchain est la MEME que celle du lake ET si son
     `.lake/packages` est chaud **et complet** dans le clone courant. La
-    comparaison de GRAPHE (#25370) reste faite ensuite, par
-    `check_cache_compatibility` : la toolchain est une condition
-    NECESSAIRE, pas suffisante.
+    comparaison du GRAPHE (#25370) est aussi faite ici par
+    `check_cache_compatibility` : la toolchain et le graphe doivent tous
+    deux correspondre pour qu'un candidat soit retenu.
 
     « Chaud » se MESURE : un `.lake/packages` vide ou partiel passe pour
     un cache chaud, et lake va alors re-resoudre les paquets manquants --
@@ -1200,9 +1206,10 @@ def resolve_cache_pivot(lake_dir: Path, candidates: list[Path]) -> dict:
     principal a travers la junction (incident mesure le 14/11 sur ai-01).
     Un candidat incomplet est donc ECARTE, avec son motif.
 
-    Un lake sans pivot applicable n'est pas un echec de build : le motif
-    distinct `no-warm-cache-for-toolchain` est rendu, avec la commande de
-    prechauffage (#26630).
+    Un lake sans pivot applicable n'est pas un echec de build : un cache
+    absent produit `no-warm-cache-for-toolchain`, tandis que des caches
+    chauds incompatibles produisent `no-compatible-warm-cache`. Dans les
+    deux cas, l'appelant propose un prechauffage (#26630).
     """
     toolchain = _toolchain_of(lake_dir)
     if not toolchain:
@@ -1239,24 +1246,34 @@ def resolve_cache_pivot(lake_dir: Path, candidates: list[Path]) -> dict:
             ),
             "rejects": rejects,
         }
-    # Parmi les pivots chauds de la meme toolchain, celui de MEME GRAPHE
-    # passe en tete. Retenir le premier chaud dans l'ordre du manifeste
-    # faisait echouer un lake des qu'un pivot plus haut dans la liste
-    # portait un paquet de plus : mesure du 22/11 sur ai-01, `knot` resolu
-    # sur `discrepancy_lean` (qui sert `learning_theory_lean`) alors que
-    # `game_theory_lean` et `hecke_lean`, chauds et de meme graphe, etaient
-    # la -- deux PRs Knots refusees. Le verdict reste celui de
-    # `check_cache_compatibility` : sans pivot compatible, l'ordre ne change
-    # pas, et le motif d'incompatibilite du premier est rendu comme avant.
-    compatibles = [
-        p for p in warm if check_cache_compatibility(lake_dir, p).get("ok")
-    ]
-    ordered = compatibles + [p for p in warm if p not in compatibles]
+    # Parmi les pivots chauds de la meme toolchain, ne retenir que ceux
+    # dont le graphe correspond au lake cible. Un cache chaud mais
+    # incompatible ne peut pas servir de pivot.
+    compatibility = {
+        p: check_cache_compatibility(lake_dir, p) for p in warm
+    }
+    compatibles = [p for p in warm if compatibility[p].get("ok")]
+    if not compatibles:
+        incompatibilities = [
+            "{} ecarte : {}".format(
+                p.name, compatibility[p].get("reason", "incompatible")
+            )
+            for p in warm
+        ]
+        return {
+            "ok": False,
+            "reason": NO_COMPATIBLE_WARM_CACHE,
+            "toolchain": toolchain,
+            "detail": "aucun cache chaud compatible avec le graphe du lake : {}".format(
+                " | ".join(incompatibilities)
+            ),
+            "rejects": rejects + incompatibilities,
+        }
     return {
         "ok": True,
-        "pivot": str(ordered[0]),
+        "pivot": str(compatibles[0]),
         "toolchain": toolchain,
-        "pivots": [str(p) for p in ordered],
+        "pivots": [str(p) for p in compatibles],
         "rejects": rejects,
     }
 
@@ -1514,21 +1531,13 @@ def check_cache_compatibility(lake_dir: Path, cache_root: Path) -> dict:
 
 
 def _is_junction(path: Path) -> bool:
-    """Vrai si `path` est une jonction/reparse point NTFS."""
-    try:
-        if not path.exists() and not os.path.lexists(str(path)):
-            return False
-    except OSError:
-        return False
-    if os.name != "nt":
-        return os.path.islink(str(path))
-    # `os.path.islink` est Faux sur une junction Windows : c'est la
-    # divergence entre le chemin et sa resolution reelle qui la revele
-    # (cf. scripts/lean/check_mathlib_cache.py, memes primitives).
-    try:
-        return os.path.realpath(str(path)) != str(Path(path).resolve(strict=False))
-    except OSError:
-        return False
+    """Vrai si `path` est un lien : jonction NTFS ou lien symbolique.
+
+    `os.path.islink` est Faux sur une jonction, et comparer
+    `os.path.realpath` a `Path.resolve` ne la revele pas non plus : les deux
+    la suivent. Seul l'attribut du chemin lui-meme repond (#20007).
+    """
+    return is_link_like(path)
 
 
 def _make_junction(link: Path, target: Path) -> None:
@@ -1559,6 +1568,36 @@ def _remove_junction(link: Path) -> None:
         return
     if link.is_symlink():
         link.unlink()
+
+
+def _unlink_links(root: Path) -> list[str]:
+    """Detache tous les liens poses sous `root`, sans en traverser aucun.
+
+    `git worktree remove` SUIT une jonction NTFS et vide sa cible, sans le
+    dire (#29365). Le 31/12 il a ainsi vide le cache Mathlib partage, a
+    travers un `.lake/packages` relie. Tout retrait passe donc d'abord ici.
+
+    Un dossier illisible fait echouer le retrait : il peut cacher
+    exactement la jonction que l'on cherche.
+    """
+    detaches: list[str] = []
+    a_lire = [root]
+    while a_lire:
+        dossier = a_lire.pop()
+        try:
+            with os.scandir(dossier) as entrees:
+                chemins = [Path(entree.path) for entree in entrees]
+        except OSError as exc:
+            raise OrganError(
+                "retrait refuse : dossier illisible {} ({})".format(dossier, exc)
+            ) from exc
+        for chemin in chemins:
+            if is_link_like(chemin):
+                _remove_junction(chemin)
+                detaches.append(str(chemin))
+            elif chemin.is_dir():
+                a_lire.append(chemin)
+    return detaches
 
 
 def prepare_lake(lake_dir: Path, cache_root: Path) -> dict:
@@ -2100,7 +2139,8 @@ def post_attestation(repo: str, pr: int, body: str) -> str:
 
 def cleanup_worktree(worktree: Path) -> None:
     """Retire le worktree **sans** `--force` : un worktree sale est un
-    signal, jamais une raison de forcer."""
+    signal, jamais une raison de forcer. Ses liens sont detaches d'abord."""
+    _unlink_links(worktree)
     proc = _run(["git", "-C", str(REPO_ROOT), "worktree", "remove", str(worktree)])
     if proc.returncode != 0:
         proc = _run(
@@ -2208,7 +2248,7 @@ def _worktree_path(pr: int) -> Path:
     dans le piege que #26699 veut lever (une compilation jetee a chaque
     essai).
 
-    Il vit sous le scratch du clone principal (`<clone>/.tmp/wt-<PR>`),
+    Il vit sous le scratch du clone principal (`<clone>/.tmp/at-<PR>`),
     jamais a la racine d'un disque (#34120). Le nom est court : `lean.exe`
     n'est pas `longPathAware` et le chemin de l'artefact ecrit compte
     (plafond mesure : 249 caracteres).
@@ -2244,21 +2284,36 @@ def _worktree_path_backend(pr: int, backend: str) -> Path:
 def _clear_stale_worktree(worktree: Path) -> None:
     """Retire un worktree d'un essai precedent, s'il en reste un.
 
-    Le retrait se fait **sans** `--force` : un worktree sale est un signal.
-    Si le retrait refuse (worktree enregistre mais absent du disque,
-    parasite), `git worktree prune` nettoie l'enregistrement ; le reste du
-    chemin n'est touche que s'il porte la marque d'un worktree (`.git`).
+    L'organe ne retire que ce qu'il a pu creer : un worktree detache, sans
+    modification suivie. Une branche ou un changement non commite est le
+    travail de quelqu'un ; l'organe s'arrete alors et nomme le chemin.
+
+    Les liens sont detaches avant tout retrait (`_unlink_links`). Le retrait
+    se fait **sans** `--force` ; ce que git laisse sur le disque (chemin trop
+    long, enregistrement deja perdu) est efface ensuite.
     """
     if not worktree.exists():
         return
+    if not (worktree / ".git").is_file():
+        raise OrganError(
+            "chemin de worktree occupe par autre chose : {}".format(worktree)
+        )
+    etat = _run(["git", "-C", str(worktree), "status", "--porcelain"])
+    if etat.returncode == 0:
+        branche = _run(["git", "-C", str(worktree), "symbolic-ref", "-q", "HEAD"])
+        if branche.returncode == 0 or (etat.stdout or "").strip():
+            raise OrganError(
+                "{} porte un travail en cours ({}) : le deplacer ou le "
+                "retirer a la main".format(
+                    worktree,
+                    (branche.stdout or "").strip() or "modifications non commitees",
+                )
+            )
+    _unlink_links(worktree)
     proc = _run(["git", "-C", str(REPO_ROOT), "worktree", "remove", str(worktree)])
     if proc.returncode != 0:
         _run(["git", "-C", str(REPO_ROOT), "worktree", "prune"])
     if worktree.exists():
-        if not (worktree / ".git").is_file():
-            raise OrganError(
-                "chemin de worktree occupe par autre chose : {}".format(worktree)
-            )
         shutil.rmtree(worktree, ignore_errors=True)
 
 
@@ -2459,7 +2514,11 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
                     "reason": reason,
                     "checks": [],
                 }
-                if reason == NO_WARM_CACHE:
+                if pivot.get("detail"):
+                    entry["detail"] = pivot["detail"]
+                if pivot.get("rejects"):
+                    entry["rejects"] = pivot["rejects"]
+                if reason in (NO_WARM_CACHE, NO_COMPATIBLE_WARM_CACHE):
                     entry["toolchain"] = pivot.get("toolchain", "")
                     entry["prewarm"] = prewarm_plan(
                         lake, head=head, timeout=lake_timeout(lake, timeout),
@@ -2506,15 +2565,21 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
             result["ok"] = False
             sans_cache = [
                 c for c in mauvais
-                if c.get("reason") in (NO_WARM_CACHE, LAKE_NOT_IN_CLONE)
+                if c.get("reason") in (
+                    NO_WARM_CACHE, NO_COMPATIBLE_WARM_CACHE, LAKE_NOT_IN_CLONE
+                )
             ]
             if sans_cache:
-                # Motif DISTINCT : la toolchain du lake n'a aucun cache chaud.
+                # Aucun cache chaud applicable : absence ou graphe incompatible.
                 # L'organe ne conclut pas, il donne la commande de
                 # prechauffage (#26630).
-                result["reason"] = "cache chaud indisponible pour la toolchain : {}".format(
+                result["reason"] = "cache chaud utilisable indisponible : {}".format(
                     ", ".join(
-                        "{} ({})".format(c["lake"], c.get("toolchain") or "?")
+                        "{} ({}){}".format(
+                            c["lake"],
+                            c.get("toolchain") or "?",
+                            ": {}".format(c["detail"]) if c.get("detail") else "",
+                        )
                         for c in sans_cache
                     )
                 )
@@ -2630,7 +2695,11 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
                     "reason": pivot.get("reason", ""),
                     "errors": [],
                 }
-                if pivot.get("reason") == NO_WARM_CACHE:
+                if pivot.get("detail"):
+                    entry["detail"] = pivot["detail"]
+                if pivot.get("rejects"):
+                    entry["rejects"] = pivot["rejects"]
+                if pivot.get("reason") in (NO_WARM_CACHE, NO_COMPATIBLE_WARM_CACHE):
                     entry["toolchain"] = pivot.get("toolchain", "")
                     entry["prewarm"] = prewarm_plan(
                         lake, head=head, timeout=lake_timeout(lake, timeout),
@@ -2690,15 +2759,21 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
             failed = blocking
             sans_cache = [
                 b for b in failed
-                if b.get("reason") in (NO_WARM_CACHE, LAKE_NOT_IN_CLONE)
+                if b.get("reason") in (
+                    NO_WARM_CACHE, NO_COMPATIBLE_WARM_CACHE, LAKE_NOT_IN_CLONE
+                )
             ]
             if sans_cache:
-                # Ce n'est pas un echec de build : la toolchain du lake n'a
-                # aucun cache chaud. L'organe ne conclut pas, il nomme la
-                # commande de prechauffage (#26630).
-                result["reason"] = "cache chaud indisponible pour la toolchain : {}".format(
+                # Aucun cache chaud applicable : absence ou graphe incompatible.
+                # L'organe ne conclut pas, il nomme la commande de prechauffage
+                # (#26630).
+                result["reason"] = "cache chaud utilisable indisponible : {}".format(
                     ", ".join(
-                        "{} ({})".format(b.get("lake"), b.get("toolchain") or "?")
+                        "{} ({}){}".format(
+                            b.get("lake"),
+                            b.get("toolchain") or "?",
+                            ": {}".format(b["detail"]) if b.get("detail") else "",
+                        )
                         for b in sans_cache
                     )
                 )

@@ -1,0 +1,13 @@
+date: '2026-12-28'
+by: myia-po-2027:CoursIA
+python_sha: e9054ad9fe509901ac06c3b1cbd830664b6fa5f3
+csharp_sha: e99e733c87553d974a10b5f2f9aa6852c302cab8
+content_python_sha: f0eb1cfad927c084dc1c9c2764fa620127a81013f9d5e774621f37aae456b5aa
+content_csharp_sha: c8bc94ee8859599e779ba385fb47e92ca8484ec73dfd2e0c8ce0ab8a8d160bcb
+reason: 'variation du jumeau Python entre origin/main et HEAD mesuree par la lane
+  myia-po-2027:CoursIA : 1 cellule(s) markdown (indice(s) 0), 1 ligne de navigation
+  ajoutee (lien ''Suivant'' vers le carnet 14d, cree par cette meme PR pour l''inserer
+  dans la chaine de navigation de la serie GameTheory) ; aucune cellule de code, aucune
+  sortie, aucune metadata modifiee ; le jumeau C# n''est pas touche par la branche
+  ; parite semantique Python/C# inchangee par cette ligne'
+audit_kind: manual

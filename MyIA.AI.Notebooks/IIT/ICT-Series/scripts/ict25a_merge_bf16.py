@@ -28,12 +28,20 @@ de fusion : le module reste importable sans GPU ni torch, ce qui permet a
 ses gardes d'etre testees par la suite de tests de la serie (le runner CI
 n'a pas de torch).
 
-Usage (device 2 de `myia-ai-01` ; la charge de commit de l'hote doit passer
-sous la barre d'admission de la campagne avant le lancement) :
+Usage (carte de `myia-ai-01` designee par son **identite** ; la charge de
+commit de l'hote doit passer sous la barre d'admission de la campagne avant
+le lancement) :
 
-    CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=2 \
+    CUDA_DEVICE_ORDER=PCI_BUS_ID \
+      CUDA_VISIBLE_DEVICES=GPU-b2d7d542-280b-79f8-2d92-56e57409784d \
       python ict25a_merge_bf16.py --base Qwen/Qwen3.5-2B-Base \
         --adapter D:/Dev/ict25a_adapters/N_s0 --out D:/Dev/ict25a_merged/N_s0
+
+L'identite est preferee a l'index : un echange physique de cartes renumerote
+les index sans changer les identites. Mesure du 2026-12-29 sur cette
+machine : `CUDA_VISIBLE_DEVICES=2` n'en designait **aucune** (le runtime
+CUDA ne voyait que les cartes saines, deux par ordre de bus PCI, et l'ordinal
+2 tombait hors bornes).
 
 Le nom du repertoire de sortie **entre dans le nom de la trace** produite
 par `extract_sae_traces.py` (le slug du modele y entre) : un repertoire

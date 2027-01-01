@@ -8,6 +8,7 @@
 
 import copy
 import json
+import re
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -23,6 +24,7 @@ from lean_voi_adapter import (  # noqa: E402
     bench_instances,
     build_instance,
     emit_block,
+    emit_lean,
     evaluate,
     load_problem,
 )
@@ -80,6 +82,93 @@ def test_masse_totale_vaut_exactement_un():
     for inst in bench_instances():
         # somme des poids joints = Lp * 1, exactement, sans tolerance
         assert sum(sum(row) for row in inst.p) == inst.scale_p
+
+
+# --- 1 bis. cardinalite dans le Lean produit (#35246) ----------------------
+
+
+def _probleme_synthetique(n_actions, n_signals):
+    """Contrat minimal valide : priors 1/2, vraisemblance (3/4, 1/4) puis
+    (1/4, 3/4), les signaux supplementaires impossibles (masse nulle)."""
+    states = ["s0", "s1"]
+    actions = [f"a{i}" for i in range(n_actions)]
+    signals = [f"x{i}" for i in range(n_signals)]
+    likelihood = {
+        signals[0]: {"s0": Fraction(3, 4), "s1": Fraction(1, 4)},
+        signals[1]: {"s0": Fraction(1, 4), "s1": Fraction(3, 4)},
+    }
+    for signal in signals[2:]:
+        likelihood[signal] = {"s0": 0, "s1": 0}
+    return {
+        "problem": f"synth-{n_actions}-{n_signals}",
+        "states": states,
+        "actions": actions,
+        "signals": signals,
+        "priors": {"s0": Fraction(1, 2), "s1": Fraction(1, 2)},
+        "utilities": {
+            action: {"s0": i, "s1": n_actions - 1 - i} for i, action in enumerate(actions)
+        },
+        "likelihood": likelihood,
+        "test_cost": 0,
+    }
+
+
+def _dimensions_emises(inst):
+    texte = emit_lean(inst)
+    return {
+        cle: int(re.search(rf"^\s*{cle} := (\d+)$", texte, re.MULTILINE).group(1))
+        for cle in ("nS", "nA", "nX")
+    }
+
+
+@pytest.mark.parametrize("n_actions", [1, 2, 3, 7])
+@pytest.mark.parametrize("n_signals", [2, 3])
+def test_cardinalite_lean_emise(n_actions, n_signals):
+    # `nS` est un compte, `nA` et `nX` des indices maximaux (Fin (n + 1)) :
+    # la convention de InformationNoisy.lean, ligne 78-84.
+    inst = build_instance(_probleme_synthetique(n_actions, n_signals))
+    assert _dimensions_emises(inst) == {
+        "nS": 2,
+        "nA": n_actions - 1,
+        "nX": n_signals - 1,
+    }
+
+
+def test_cardinalite_des_instances_du_banc():
+    # les deux instances commitees ont deux actions et deux signaux :
+    # `nA := 1`, `nX := 1` (l'ancien code emettait `nA := 2`, soit 3 actions).
+    for inst in bench_instances():
+        assert _dimensions_emises(inst) == {"nS": 2, "nA": 1, "nX": 1}
+
+
+def test_valeur_non_entere_rendue_exacte():
+    # priors 3/10 et 7/10, utilites 0, 1, 2 : aucune valeur reelle n'est
+    # entiere, et c'est un probleme valide. Calcul a part, a la main :
+    # joints (3/20, 7/20) par signal, Lp = 20, Lu = 1.
+    #   priorMass = (6, 14) ; eu_no_info = max(14, 34) = 34 -> 34/20 = 17/10
+    #   par signal : max(7, 17) = 17, deux signaux -> 34 -> 17/10
+    #   parfait : 6*1 + 14*2 = 34 -> 17/10 ; evsi = evpi = 0
+    spec = {
+        "problem": "non-entier",
+        "states": ["s0", "s1"],
+        "actions": ["a0", "a1"],
+        "signals": ["x0", "x1"],
+        "priors": {"s0": Fraction(3, 10), "s1": Fraction(7, 10)},
+        "utilities": {"a0": {"s0": 0, "s1": 1}, "a1": {"s0": 1, "s1": 2}},
+        "likelihood": {
+            "x0": {"s0": Fraction(1, 2), "s1": Fraction(1, 2)},
+            "x1": {"s0": Fraction(1, 2), "s1": Fraction(1, 2)},
+        },
+        "test_cost": 0,
+    }
+    values = evaluate(build_instance(spec))
+    assert values["eu_no_info"] == Fraction(17, 10)
+    assert values["value_signal"] == Fraction(17, 10)
+    assert values["value_perfect"] == Fraction(17, 10)
+    assert values["evsi_raw"] == 0
+    assert values["evpi"] == 0
+    assert values["lean_eu_no_info"] == 34
+    assert isinstance(values["eu_no_info"], Fraction)
 
 
 # --- 2. refus explicites ---------------------------------------------------

@@ -1,0 +1,10 @@
+[package]
+name = "myia_pyphi"
+version = "0.1.0"
+edition = "2021"
+description = "Portage Rust de PyPhi 1.2.0 (information integree, IIT 3.0) pour les carnets"
+license = "GPL-3.0-or-later"
+
+[lib]
+name = "myia_pyphi"
+path = "src/lib.rs"

@@ -126,7 +126,9 @@ def line_out_of_range_refusal(sorry_line: int,
     return None
 
 
-def nearest_sorry_line(lines: Sequence[str], sorry_line: int) -> Optional[int]:
+def nearest_sorry_line(lines: Sequence[str], sorry_line: int,
+                       real_sorry_lines: Optional[Set[int]] = None
+                       ) -> Optional[int]:
     """Trouve la ligne qui porte réellement un `sorry`.
 
     La ligne demandée peut viser à côté : les numéros de ligne changent
@@ -134,12 +136,22 @@ def nearest_sorry_line(lines: Sequence[str], sorry_line: int) -> Optional[int]:
     cherche alors la ligne qui porte un `sorry`, la plus proche de la
     ligne demandée ; à distance égale, la plus basse l'emporte.
 
+    ``real_sorry_lines`` (#1453, passe 40) : ensemble 1-based des lignes
+    porteuses d'un VRAI jeton, rendu par ``lean_utils.find_real_sorry_lines``
+    (scanner de commentaires sur le fichier entier). Quand il est fourni,
+    seules ces lignes sont candidates : la prose « sorry » d'une docstring
+    n'est pas le trou. Sans lui, le test historique par sous-chaîne
+    ``"sorry" in line`` reste en place (appelants 2-arguments).
+
     Renvoie `None` quand aucune ligne ne porte de `sorry`.
     """
     candidates = []
     for index, line in enumerate(lines):
-        if "sorry" in line:
-            candidates.append((abs(index + 1 - sorry_line), index + 1))
+        number = index + 1
+        is_match = (number in real_sorry_lines
+                    if real_sorry_lines is not None else "sorry" in line)
+        if is_match:
+            candidates.append((abs(number - sorry_line), number))
     if not candidates:
         return None
     candidates.sort()

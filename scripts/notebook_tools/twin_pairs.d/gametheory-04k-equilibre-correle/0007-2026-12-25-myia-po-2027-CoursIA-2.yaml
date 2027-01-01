@@ -1,0 +1,10 @@
+date: '2026-12-25'
+by: myia-po-2027:CoursIA-2
+python_sha: 470afbe066a63cb419ca34b60acc73e9cb9732ca
+csharp_sha: 73f05d31674d3685284c021a4c7ed5bded993e60
+content_python_sha: a79e2c78cdabbc04cad05cebb64549faf791a85f7e0b1325d3c914c431c5f522
+content_csharp_sha: 4086cbc70e01050ec90c81606769ba38b12fb009562357fe23ada350b43f48f2
+rust_sha: ea6223089111a5e05f717a55920902879a49f86c
+content_rust_sha: b599b0453be8d2e885e0f92fd5b673fe6f972515cc351a8ae00f3f2583ce7d52
+reason: 'H1 seul : GT-04k -> GameTheory-04k. Texte seul, pas de re-execution due.'
+audit_kind: manual

@@ -9,7 +9,7 @@ Une pièce a produit davantage de piles que de faces : quelle gamme de biais res
 Pour [choisir sa vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture), partez de la question que vous voulez résoudre.
 
 - Vous découvrez : suivez les numéros du parcours, à partir de la pièce biaisée.
-- Vous creusez un palier : ouvrez 02b pour un diagnostic ou l'instrumentation après 11 pour mesurer le temps de calcul ; après 13 et 16, le capstone confronte les filtres des deux carnets sur un cadre commun.
+- Vous creusez un palier : ouvrez 02b pour un diagnostic, 07b pour le cœur analytique de TrueSkill ou l'instrumentation après 11 pour mesurer le temps de calcul ; après 13 et 16, le capstone confronte les filtres des deux carnets sur un cadre commun.
 - Vous cherchez la recherche en cours : essayez le problème inverse de percolation après les modèles hiérarchiques.
 
 ## Parcours principal — licence et master
@@ -18,23 +18,23 @@ Pour [choisir sa vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 01 | [Une pièce biaisée](PyMC-01-Setup.ipynb) | Mettre à jour la probabilité de pile après observation et confronter les tirages à une solution conjuguée. | Licence | — |
-| 02 | [Les trajets du cycliste](PyMC-02-Gaussian-Mixtures.ipynb) | Une moyenne peut tomber entre deux régimes peuplés. Comparer la prédiction d’une gaussienne à celle d’un mélange, puis examiner les poids des composantes. | Licence | [Diagnostics](PyMC-02b-Debugging-Python.ipynb) |
-| 03 | [Une enquête discrète](PyMC-03-Factor-Graphs.ipynb) | Réviser les probabilités des suspects après un indice. Le jeu des portes montre pourquoi la manière de révéler une information compte. | Licence | — |
-| 04 | [La pelouse mouillée](PyMC-04-Bayesian-Networks.ipynb) | Une fois la pelouse mouillée observée, apprendre que l’arroseur a fonctionné change la probabilité de pluie : deux causes initialement indépendantes deviennent dépendantes. | Licence | — |
-| 05 | [Observer ou intervenir](PyMC-05-Causal-Inference.ipynb) | Utiliser `pm.do`, comparer les ajustements par cause commune ou médiateur, puis distinguer effet direct et effet indirect. | Licence | — |
+| 01 | [Une pièce biaisée](PyMC-01-Setup-Python.ipynb) | Mettre à jour la probabilité de pile après observation et confronter les tirages à une solution conjuguée. | Licence | — |
+| 02 | [Les trajets du cycliste](PyMC-02-Gaussian-Mixtures-Python.ipynb) | Une moyenne peut tomber entre deux régimes peuplés. Comparer la prédiction d’une gaussienne à celle d’un mélange, puis examiner les poids des composantes. | Licence | [Diagnostics](PyMC-02b-Debugging-Python.ipynb) |
+| 03 | [Une enquête discrète](PyMC-03-Factor-Graphs-Python.ipynb) | Réviser les probabilités des suspects après un indice. Le jeu des portes montre pourquoi la manière de révéler une information compte. | Licence | — |
+| 04 | [La pelouse mouillée](PyMC-04-Bayesian-Networks-Python.ipynb) | Une fois la pelouse mouillée observée, apprendre que l’arroseur a fonctionné change la probabilité de pluie : deux causes initialement indépendantes deviennent dépendantes. | Licence | — |
+| 05 | [Observer ou intervenir](PyMC-05-Causal-Inference-Python.ipynb) | Utiliser `pm.do`, comparer les ajustements par cause commune ou médiateur, puis distinguer effet direct et effet indirect. | Licence | — |
 
 ### Apprendre des paramètres partagés — licence avancée
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 06 | [Évaluer une compétence](PyMC-06-Skills-IRT.ipynb) | Séparer difficulté de la question et aptitude de l’élève ; interpréter une réussite sans confondre les deux paramètres. | Master | — |
-| 07 | [Classer des joueurs](PyMC-07-TrueSkill.ipynb) | Après un match, réviser à la fois le niveau estimé et son incertitude ; un débutant et un vétéran ne reçoivent pas la même correction. | Master | — |
-| 08 | [Classifier](PyMC-08-Classification.ipynb) | Transformer un score latent en probabilité, puis vérifier si les fréquences observées correspondent aux probabilités annoncées. | Master | — |
-| 09 | [Choisir un modèle](PyMC-09-Model-Selection.ipynb) | Comparer les performances prédictives avec LOO, puis vérifier ce que les simulations du modèle reproduisent réellement. | Master | — |
-| 10 | [Extraire des thèmes](PyMC-10-Topic-Models.ipynb) | Relier documents, thèmes et mots ; étudier comment les lois a priori influencent les thèmes que l’on peut distinguer. | Master | — |
-| 11 | [Partager entre groupes](PyMC-11-Modeles-Hierarchiques.ipynb) | Entre une moyenne commune et une moyenne indépendante par groupe, le partage partiel ramène davantage les groupes peu observés vers la population. | Master | [Instrumentation](PyMC-Observabilite-OTel.ipynb) |
-| 12 | [Agréger des annotations](PyMC-12-Crowdsourcing.ipynb) | Comparer le vote majoritaire à une estimation qui apprend la fiabilité des annotateurs en même temps que les étiquettes. | Master | — |
+| 06 | [Évaluer une compétence](PyMC-06-Skills-IRT-Python.ipynb) | Séparer difficulté de la question et aptitude de l’élève ; interpréter une réussite sans confondre les deux paramètres. | Master | — |
+| 07 | [Classer des joueurs](PyMC-07-TrueSkill-Python.ipynb) | Après un match, réviser à la fois le niveau estimé et son incertitude ; un débutant et un vétéran ne reçoivent pas la même correction. | Master | [Formes fermées](PyMC-07b-TrueSkill-Formules-Fermees-Python.ipynb) |
+| 08 | [Classifier](PyMC-08-Classification-Python.ipynb) | Transformer un score latent en probabilité, puis vérifier si les fréquences observées correspondent aux probabilités annoncées. | Master | — |
+| 09 | [Choisir un modèle](PyMC-09-Model-Selection-Python.ipynb) | Comparer les performances prédictives avec LOO, puis vérifier ce que les simulations du modèle reproduisent réellement. | Master | — |
+| 10 | [Extraire des thèmes](PyMC-10-Topic-Models-Python.ipynb) | Relier documents, thèmes et mots ; étudier comment les lois a priori influencent les thèmes que l’on peut distinguer. | Master | — |
+| 11 | [Partager entre groupes](PyMC-11-Modeles-Hierarchiques-Python.ipynb) | Entre une moyenne commune et une moyenne indépendante par groupe, le partage partiel ramène davantage les groupes peu observés vers la population. | Master | [Instrumentation](PyMC-11b-Observabilite-OTel-Python.ipynb) |
+| 12 | [Agréger des annotations](PyMC-12-Crowdsourcing-Python.ipynb) | Comparer le vote majoritaire à une estimation qui apprend la fiabilité des annotateurs en même temps que les étiquettes. | Master | — |
 
 ### Exploiter une structure temporelle ou spatiale — master
 
@@ -43,9 +43,9 @@ Pour [choisir sa vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-
 | 13 | [Suivre un état caché](PyMC-13-Sequences.ipynb) | Comparer un classement instantané au lissage avant-arrière : deux observations identiques peuvent recevoir des états différents selon leur voisinage. | Master | [Capstone](PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb) |
 | 14 | [Recommander](PyMC-14-Recommenders.ipynb) | Inférer les préférences à partir d’une matrice incomplète ; distinguer l’incertitude sur un score d’un désaccord entre clics et jugements. | Master | — |
 | 15 | [Classer par processus gaussien](PyMC-15-Sparse-Gaussian-Process.ipynb) | Apprendre une frontière non linéaire avec un noyau RBF ; comparer le modèle dense à une approximation spectrale dont on règle le budget. | Master | [Jumeau C#](PyMC-15-Sparse-Gaussian-Process-CSharp.ipynb) |
-| 16 | [Filtrer une trajectoire](PyMC-16-Kalman-Filter.ipynb) | Séparer bruit de mesure et bruit de dynamique : la récursion de Kalman filtre un état continu ; le carnet Python examine aussi les réglages de l’échantillonnage. | Master | [Capstone](PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb) |
-| 17 | [Dater une rupture](PyMC-17-Change-Point.ipynb) | Inférer une distribution sur l’instant du changement, puis se demander si les données exigent vraiment deux régimes. | Master | — |
-| 18 | [Étudier la survie](PyMC-18-Survival-Analysis.ipynb) | Une observation censurée indique que l’événement n’a pas encore eu lieu. L’intégrer par la fonction de survie plutôt que comme une durée complète. | Master | — |
+| 16 | [Filtrer une trajectoire](PyMC-16-Kalman-Filter-Python.ipynb) | Séparer bruit de mesure et bruit de dynamique : la récursion de Kalman filtre un état continu ; le carnet Python examine aussi les réglages de l’échantillonnage. | Master | [Capstone](PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb) |
+| 17 | [Dater une rupture](PyMC-17-Change-Point-Python.ipynb) | Inférer une distribution sur l’instant du changement, puis se demander si les données exigent vraiment deux régimes. | Master | — |
+| 18 | [Étudier la survie](PyMC-18-Survival-Analysis-Python.ipynb) | Une observation censurée indique que l’événement n’a pas encore eu lieu. L’intégrer par la fonction de survie plutôt que comme une durée complète. | Master | — |
 
 ## Approfondissements — master
 
@@ -57,9 +57,13 @@ Dans [le diagnostic des modèles](PyMC-02b-Debugging-Python.ipynb), une loi a pr
 
 Les quatre chaînes se superposent sans tendance visible. Les traits noirs, en bas, marquent les tirages divergents ; leur nombre se lit dans la sortie de l'échantillonneur.
 
+### Autour de 07 : le cœur analytique de TrueSkill
+
+[Les formes fermées de TrueSkill](PyMC-07b-TrueSkill-Formules-Fermees-Python.ipynb) isolent le cœur analytique du classement. La comparaison « l'un gagne » est une troncature de gaussienne ; l'Expectation Propagation la projette sur la meilleure gaussienne avec les fonctions $V(t)$ et $W(t)$. Sur un duel à priors égaux, la cellule numérique fait passer $\sigma$ de 8,33 à 7,19 en $O(1)$. Le terme de dynamique $\tau^2$, qui fait remonter l'incertitude d'un joueur inactif, y est décrit sans être calculé. Ce carnet n'a pas de jumeau C# : la paire `Probas-7b TrueSkill Formules Fermees` du registre twin relie les deux carnets `Infer-07b` de la série Infer.
+
 ### Autour de 11 : partager les observations sans confondre les groupes
 
-Écrire `θ = μ + σ z` avec `z` gaussien standard permet de faire varier l'écart d'un groupe sur une échelle indépendante de `σ`. Cette paramétrisation non centrée évite le « funnel de Neal », l'entonnoir que révèlent les divergences du modèle centré quand `σ` devient petit ; elle aide lorsque les données renseignent peu chaque groupe. [L'instrumentation OpenTelemetry](PyMC-Observabilite-OTel.ipynb) reprend le modèle hiérarchique pour séparer compilation et échantillonnage ; la durée d'une exécution ne mesure pas la qualité des tirages.
+Écrire `θ = μ + σ z` avec `z` gaussien standard permet de faire varier l'écart d'un groupe sur une échelle indépendante de `σ`. Cette paramétrisation non centrée évite le « funnel de Neal », l'entonnoir que révèlent les divergences du modèle centré quand `σ` devient petit ; elle aide lorsque les données renseignent peu chaque groupe. [L'instrumentation OpenTelemetry](PyMC-11b-Observabilite-OTel-Python.ipynb) reprend le modèle hiérarchique pour séparer compilation et échantillonnage ; la durée d'une exécution ne mesure pas la qualité des tirages.
 
 ### Autour de 13 et 16 : le même cadre pour un état discret et un état continu
 

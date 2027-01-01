@@ -340,11 +340,9 @@ theorem sw_table_ap_ap : [sw .o1 .ap .ap, sw .o2 .ap .ap, sw .o3 .ap .ap, sw .o4
 /-- **Proposition 6 (Othman-Sandholm 2009)** — on this finite domain:
     characteristic 2 is formalized here — as soon as a type-a agent deviates
     and plays a, social welfare strictly exceeds that of M₁ which picks o1.
-    Characteristic 1 (M₁ Pareto-undominated among truthful mechanisms, the
-    `M_D` argument on page 9) is **not** formalized here; `o1_optimal_at_ap_ap`
-    is its first stepping stone: o1 is optimal for the (a', a') profile.
-    A complete formalization of characteristic 1 remains a clean and bounded
-    grain for a later cycle. -/
+    Characteristic 1 is formalized further below by enumerating the 256
+    rules: 8 are truthful and none Pareto-dominates `o1`
+    (`no_truthful_mechanism_dominates_o1`). -/
 theorem prop6_strict_mom :
     (∀ tr rc, uRow (mech .ap rc) tr > uRow (mech .aa rc) tr)
     ∧ (∀ tc rr, uCol (mech rr .ap) tc > uCol (mech rr .aa) tc)
@@ -363,6 +361,85 @@ theorem M1_is_sw_o1 (tr tc : T) : sw (M1 tr tc) tr tc = sw .o1 tr tc := by
     the Pareto-undominatedness argument (page 9). -/
 theorem o1_optimal_at_ap_ap (o : O) : sw .o1 .ap .ap ≥ sw o .ap .ap := by
   cases o <;> decide
+
+/-! ### Characteristic 1: no truthful mechanism Pareto-dominates o1
+
+    Definition 6, condition 1 (page 3): "No truthful mechanism Pareto
+    dominates agents playing optimally in ˆM". Under optimal play in
+    `mech`, both agents report `a'` (strict dominance above), so the
+    outcome is `o1`. On this finite domain, a rule is a quadruple of
+    outcomes; enumerating the 256 rules is a `decide`. -/
+
+/-- A rule is a quadruple of outcomes, in the order of the report profiles
+    (a,a), (a,a'), (a',a), (a',a'). -/
+def ruleOf (q : O × O × O × O) : T → T → O
+  | .aa, .aa => q.1
+  | .aa, .ap => q.2.1
+  | .ap, .aa => q.2.2.1
+  | .ap, .ap => q.2.2.2
+
+/-- The 256 possible rules on this domain. -/
+def allRules : List (O × O × O × O) :=
+  List.product [O.o1, O.o2, O.o3, O.o4]
+    (List.product [O.o1, O.o2, O.o3, O.o4]
+      (List.product [O.o1, O.o2, O.o3, O.o4] [O.o1, O.o2, O.o3, O.o4]))
+
+/-- A rule `g` is **truthful** (definition 3 of the paper): no manipulable
+    type (definition 1). For each true type and each report of the other
+    agent, reporting one's true type gives a payoff at least as high as
+    the possible deviation. -/
+def Truthful (g : T → T → O) : Prop :=
+  uRow (g .aa .aa) .aa ≥ uRow (g .ap .aa) .aa ∧
+  uRow (g .aa .ap) .aa ≥ uRow (g .ap .ap) .aa ∧
+  uRow (g .ap .aa) .ap ≥ uRow (g .aa .aa) .ap ∧
+  uRow (g .ap .ap) .ap ≥ uRow (g .aa .ap) .ap ∧
+  uCol (g .aa .aa) .aa ≥ uCol (g .aa .ap) .aa ∧
+  uCol (g .ap .aa) .aa ≥ uCol (g .ap .ap) .aa ∧
+  uCol (g .aa .ap) .ap ≥ uCol (g .aa .aa) .ap ∧
+  uCol (g .ap .ap) .ap ≥ uCol (g .ap .aa) .ap
+
+/-- `g` **Pareto-dominates** (definition 4) optimal play in `mech`:
+    welfare at least as high as `o1` on all four true-type profiles,
+    strictly higher on at least one. -/
+def ParetoDominatesO1 (g : T → T → O) : Prop :=
+  (sw (g .aa .aa) .aa .aa ≥ sw .o1 .aa .aa ∧
+   sw (g .aa .ap) .aa .ap ≥ sw .o1 .aa .ap ∧
+   sw (g .ap .aa) .ap .aa ≥ sw .o1 .ap .aa ∧
+   sw (g .ap .ap) .ap .ap ≥ sw .o1 .ap .ap) ∧
+  (sw (g .aa .aa) .aa .aa > sw .o1 .aa .aa ∨
+   sw (g .aa .ap) .aa .ap > sw .o1 .aa .ap ∨
+   sw (g .ap .aa) .ap .aa > sw .o1 .ap .aa ∨
+   sw (g .ap .ap) .ap .ap > sw .o1 .ap .ap)
+
+instance (q : O × O × O × O) : Decidable (Truthful (ruleOf q)) := by
+  unfold Truthful ruleOf; infer_instance
+
+instance (q : O × O × O × O) : Decidable (ParetoDominatesO1 (ruleOf q)) := by
+  unfold ParetoDominatesO1 ruleOf; infer_instance
+
+set_option maxRecDepth 8192 in
+/-- Of the 256 rules, exactly 8 are truthful. -/
+theorem truthful_rules_count :
+    (allRules.filter fun q => decide (Truthful (ruleOf q))).length = 8 := by decide
+
+set_option maxRecDepth 8192 in
+/-- No truthful rule Pareto-dominates `o1`: this is characteristic 1 of
+    definition 6, on this finite domain. -/
+theorem all_rules_truthful_not_dominating :
+    allRules.all fun q => decide (Truthful (ruleOf q) → ¬ ParetoDominatesO1 (ruleOf q)) = true := by decide
+
+/-- Characteristic 1 (functional form): no truthful mechanism
+    Pareto-dominates optimal play in `mech`. -/
+theorem no_truthful_mechanism_dominates_o1 (g : T → T → O) (h : Truthful g) :
+    ¬ ParetoDominatesO1 g := by
+  have hmem : (g .aa .aa, g .aa .ap, g .ap .aa, g .ap .ap) ∈ allRules := by
+    cases h1 : g .aa .aa <;> cases h2 : g .aa .ap <;> cases h3 : g .ap .aa <;> cases h4 : g .ap .ap <;>
+      simp [allRules, h1, h2, h3, h4]
+  have hkey := (List.all_eq_true.mp all_rules_truthful_not_dominating) _ hmem
+  have hprop : Truthful (ruleOf (g .aa .aa, g .aa .ap, g .ap .aa, g .ap .ap)) →
+      ¬ ParetoDominatesO1 (ruleOf (g .aa .aa, g .aa .ap, g .ap .aa, g .ap .ap)) := by
+    simpa only [decide_eq_true_eq] using hkey
+  exact hprop h
 
 end OthmanSandholmProp6
 

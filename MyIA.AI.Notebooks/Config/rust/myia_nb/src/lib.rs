@@ -28,10 +28,12 @@
 //!
 //! # Modules de modelisation
 //!
-//! Les carnets de la serie ML-Cours (jumeaux Rust) n'importent aucune crate
-//! externe : leurs moteurs vivent ici, portes depuis les implementations de
-//! reference (scikit-learn 1.8.0 pour la foret et la standardisation, L-BFGS-B
-//! et MINPACK pour la regression logistique).
+//! Plusieurs carnets de la serie ML-Cours (jumeaux Rust) tirent de cette crate
+//! leurs moteurs, portes depuis les implementations de reference
+//! (scikit-learn 1.8.0 pour la foret, la standardisation et le generateur de
+//! regression, L-BFGS-B et MINPACK pour la regression logistique) ; ceux qui
+//! recourent aussi a une crate externe (`linfa`, `smartcore`) le disent dans
+//! leur en-tete et prennent ici ce que la crate fournit en plus.
 //!
 //! - [`skforest`] : generateur MT19937, arbre CART et foret aleatoire en `f32`,
 //!   decoupage stratifie et validation croisee stratifiee ;
@@ -39,16 +41,33 @@
 //!   L-BFGS-B (More-Thuente), fonction `expit` ;
 //! - [`isotonic`] : regression isotonique (PAVA, interpolation lineaire) ;
 //! - [`sha256`] : SHA-256 en Rust standard, pour les empreintes d'exercice ;
-//! - [`skdata`] : jeux de donnees embarques dans la crate.
+//! - [`skdata`] : jeux de donnees embarques dans la crate, et generateur
+//!   `make_regression`, qui rejoue celui de scikit-learn ;
 //! - [`pyrandom`] : module `random` de CPython (MT19937 amorce par
-//!   `init_by_array`), pour rejouer les tirages seedes des carnets Python.
+//!   `init_by_array`), pour rejouer les tirages seedes des carnets Python ;
+//! - [`mcts`] : Monte Carlo Tree Search partage -- trait de jeu a somme
+//!   nulle (`JeuSommeNulle`), noeud UCB1 (`NoeudMcts`), boucle a quatre phases
+//!   (`Mcts`) et politique de rollout (`PolitiqueRollout`), que les carnets
+//!   Rust de la serie Search utilisent au lieu de recopier l'algorithme ;
+//! - [`nprandom`] : `numpy.random.default_rng` (PCG64 amorce par
+//!   `SeedSequence`), pour rejouer les tirages de NumPy moderne ;
+//! - [`zlib`] : `zlib.compress` de Python octet pour octet (zlib 1.3, niveaux 1
+//!   a 9), pour les mesures de complexite par longueur compressee ;
+//! - [`table`] : tables en HTML (`html_table`, `affiche_table`), colonnes
+//!   numeriques alignees a droite, que les carnets affichent par le protocole
+//!   `text/html` d'evcxr au lieu d'imiter le tableau texte de pandas.
 
 pub mod isotonic;
+pub mod mcts;
+pub mod nprandom;
+mod nprandom_tables;
 pub mod pyrandom;
 pub mod sha256;
 pub mod skdata;
 pub mod skforest;
 pub mod sklogit;
+pub mod table;
+pub mod zlib;
 
 use std::fmt::Display;
 use std::time::{Duration, Instant};

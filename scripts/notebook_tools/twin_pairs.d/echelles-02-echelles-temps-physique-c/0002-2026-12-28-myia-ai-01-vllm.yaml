@@ -1,0 +1,12 @@
+date: '2026-12-28'
+by: myia-ai-01:vllm
+python_sha: 7c3c65d7b341bc16ee2f0aeae0ffdea7e24797ad
+csharp_sha: e2b71a1a16011c9d29d6cb075bc6b4d2b389fff4
+content_python_sha: b9ae7a9a5305ffb64ffb82d33199fc06ac795838191891e7262f37a97b8fa8d4
+content_csharp_sha: 6018ade10b0085f7584ee72c0b3815151709274ed2630de9a0f7e5db0a52f90b
+reason: 'Relecture integrale des deux cotes : le seul ecart depuis l''audit du 2026-12-27
+  est l''etiquette du lien de navigation du cote C# vers son jumeau Python, remplacee
+  par [jumeau Python] (harmonisation de serie demandee par le coordinateur) ; aucune
+  cellule de code, aucune sortie, aucun resultat n''a bouge - parite mesuree au siege
+  : 14/14 cellules de code, 0 erreur, ecarts de sortie limites au bandeau de version.'
+audit_kind: manual

@@ -1,0 +1,10 @@
+date: '2026-12-25'
+by: myia-po-2024:CoursIA-2
+python_sha: ed7fb589f59dbf7d909aa0c209a6f0546fbed4e5
+csharp_sha: 6d295c95d3176c67b06ea592d7c7c13e1e4b1bcc
+content_python_sha: ae59eda9a9cd8a5121024e72ad43270261bad919588b8ae505737f102ba7bfae
+content_csharp_sha: 06dfd06c0aa025b841c60b8d5a24aae0eb90859411480eb57cccc498ef1b0a70
+reason: 'relecture humaine : seule la ligne de navigation du cote Python a ete modifiee
+  (lien vers le jumeau C# porte dans une ligne de navigation, 97c9cf026c23e), contenu
+  enseigne et sorties inchanges, execution pas requise (markdown seul)'
+audit_kind: manual

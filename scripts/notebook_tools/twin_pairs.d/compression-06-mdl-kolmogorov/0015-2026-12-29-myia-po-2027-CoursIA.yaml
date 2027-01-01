@@ -1,0 +1,13 @@
+date: '2026-12-29'
+by: myia-po-2027:CoursIA
+python_sha: 1f6e43d8bde89da4b4927f749cd332f71ee83d9d
+csharp_sha: 7dc0e880ec43154a31815098011b0ed0ab22a1db
+content_python_sha: b1a4653db8897b8b9dabc8f0f7572d8dbe1e99c48395fe499111b2d1ea39757b
+content_csharp_sha: 9b80510121d284005106b99a3887e8a2cf13b9f2da9576736626846f39ac36a0
+rust_sha: e0d3200c7fd9d3c1e0b76638f0f26fc3180a84eb
+content_rust_sha: 3954cb4308dd5113094a5e4ff5d1fc43c51f45f410f697c7e9c5c4e7280722a6
+reason: enonce de l'exercice 2 corrige en lockstep sur les trois cotes (divergence
+  non garantie, verification du support du test avant interpretation) ; cellules 15
+  et 16 modifiees, code hors commentaire inchange ; re-execution des trois carnets
+  7/7 cellules 0 erreur ; sorties texte identiques a la base
+audit_kind: manual

@@ -27,6 +27,7 @@ from ict.humor_llm_chain import (
     PROMPT_VERSION,
     SOURCE_AUGMENTED,
     SOURCE_REAL,
+    JournalEnregistrements,
     LocalLLMAnnotator,
     build_evaluation_sample,
     build_evaluation_set,
@@ -604,3 +605,147 @@ class TestPointeurPortable(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestJournalAuFilDeLEau(unittest.TestCase):
+    """Le journal ecrit les enregistrements des qu'ils sont produits.
+
+    Constat du 28/12/2026 (lane myia-ai-01:CoursIA-2) : la chaine n'ecrit
+    son JSON qu'en fin de script, donc un palier interrompu ne laisse
+    **rien** et les heures de service sont perdues. Ces tests prouvent que
+    le journal change le comportement du disque, pas celui de la chaine.
+    """
+
+    def test_le_journal_ecrit_chaque_enregistrement(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            chemin = Path(tmp) / "annotations.partial.jsonl"
+            journal = JournalEnregistrements(chemin)
+            records = annotate_items(
+                ITEMS,
+                FakeAnnotator(),
+                annotator_name="vllm:fake",
+                corpus="humour_banc",
+                journal=journal,
+            )
+            relus = read_annotations_jsonl(chemin)
+            journal.terminer(complet=True)
+            self.assertEqual(len(relus), len(records))
+            self.assertEqual(
+                [r["id"] for r in relus], [r["id"] for r in records]
+            )
+
+    def test_le_fichier_est_lisible_avant_la_fin_de_la_campagne(self):
+        """Le point du dispositif : le fichier est complet *pendant* la campagne."""
+        with tempfile.TemporaryDirectory() as tmp:
+            chemin = Path(tmp) / "annotations.partial.jsonl"
+            journal = JournalEnregistrements(chemin)
+            records = annotate_items(
+                ITEMS,
+                FakeAnnotator(),
+                annotator_name="vllm:fake",
+                corpus="humour_banc",
+                journal=journal,
+            )
+            relus = read_annotations_jsonl(chemin)
+            self.assertEqual(len(relus), len(records))
+            journal.terminer(complet=False)
+            self.assertTrue(chemin.exists())
+
+    def test_le_journal_ne_change_pas_la_liste_rendue(self):
+        annotateur = FakeAnnotator()
+        sans = annotate_items(
+            ITEMS, annotateur, annotator_name="vllm:fake", corpus="humour_banc"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            journal = JournalEnregistrements(Path(tmp) / "annotations.partial.jsonl")
+            avec = annotate_items(
+                ITEMS,
+                annotateur,
+                annotator_name="vllm:fake",
+                corpus="humour_banc",
+                journal=journal,
+            )
+            journal.terminer(complet=True)
+        self.assertEqual(sans, avec)
+
+    def test_une_campagne_interrompue_laisse_un_artefact_partiel_lisible(self):
+        """Le temoin : l'echec laisse des enregistrements relisibles."""
+
+        class AnnotateurQuiEchoue(FakeAnnotator):
+            def label(self, text, *, variant="principal"):
+                if len(self.calls) >= 2:
+                    raise RuntimeError("endpoint tombe")
+                return super().label(text, variant=variant)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            chemin = Path(tmp) / "annotations.partial.jsonl"
+            journal = JournalEnregistrements(chemin)
+            with self.assertRaises(RuntimeError):
+                annotate_items(
+                    ITEMS,
+                    AnnotateurQuiEchoue(),
+                    annotator_name="vllm:fake",
+                    corpus="humour_banc",
+                    journal=journal,
+                )
+            journal.terminer(complet=False)
+            relus = read_annotations_jsonl(chemin)
+            self.assertEqual(len(relus), 2)
+            self.assertEqual([r["id"] for r in relus], ["i1", "i2"])
+            self.assertTrue(
+                chemin.exists(),
+                "le fichier partiel doit rester apres une interruption",
+            )
+
+    def test_le_fichier_partiel_disparait_apres_une_campagne_complete(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            chemin = Path(tmp) / "annotations.partial.jsonl"
+            journal = JournalEnregistrements(chemin)
+            self.assertTrue(chemin.exists())
+            annotate_items(
+                ITEMS,
+                FakeAnnotator(),
+                annotator_name="vllm:fake",
+                corpus="humour_banc",
+                journal=journal,
+            )
+            journal.terminer(complet=True)
+            self.assertFalse(chemin.exists())
+
+    def test_le_journal_tient_le_mode_lot(self):
+        """En mode lot, le fichier porte tous les enregistrements ; la liste
+        rendue garde l'ordre des items (l'ordre d'arrivee ne s'y melange pas)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            chemin = Path(tmp) / "annotations.partial.jsonl"
+            journal = JournalEnregistrements(chemin)
+            records = annotate_items(
+                ITEMS,
+                FakeAnnotator(),
+                annotator_name="vllm:fake",
+                corpus="humour_banc",
+                workers=2,
+                journal=journal,
+            )
+            relus = read_annotations_jsonl(chemin)
+            journal.terminer(complet=True)
+            self.assertEqual(len(relus), len(ITEMS))
+            self.assertEqual([r["id"] for r in records], ["i1", "i2", "i3"])
+            self.assertEqual(
+                sorted(r["id"] for r in relus), sorted(r["id"] for r in records)
+            )
+
+    def test_les_paraphrases_sont_elles_aussi_journalisees(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            chemin = Path(tmp) / "annotations.partial.jsonl"
+            journal = JournalEnregistrements(chemin)
+            records = augment_items(
+                ITEMS,
+                FakeAnnotator(),
+                annotator_name="vllm:fake:aug",
+                corpus="humour_banc",
+                journal=journal,
+            )
+            relus = read_annotations_jsonl(chemin)
+            journal.terminer(complet=True)
+            self.assertEqual(len(relus), len(records))
+            self.assertEqual([r["id"] for r in relus], ["i1::aug", "i2::aug", "i3::aug"])

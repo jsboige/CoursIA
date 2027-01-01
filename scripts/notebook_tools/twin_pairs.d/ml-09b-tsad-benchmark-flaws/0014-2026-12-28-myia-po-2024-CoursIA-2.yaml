@@ -1,0 +1,9 @@
+date: '2026-12-28'
+by: myia-po-2024:CoursIA-2
+python_sha: 44db7dce350a3597410bd7dd4b1295b607717c8b
+csharp_sha: 457d296c67407d532dd2cc022a25c7e9a5020eb7
+content_python_sha: 4f57ccb4ca0550a4f38415d84330b177d442dcb45cbc1c2e8264cd2341db5d8b
+content_csharp_sha: 0d7546962f1e26ad60052a900a71512b3d871586743921232fecc0245d752d45
+reason: culture invariante par defaut de fil (947ee055), re-execution C# 12/12, sorties
+  en points decimaux
+audit_kind: manual

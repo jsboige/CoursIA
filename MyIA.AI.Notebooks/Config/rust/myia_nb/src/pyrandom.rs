@@ -123,6 +123,105 @@ impl PyRandom {
         }
     }
 
+    /// `random.choice(seq)` : un element pris au hasard.
+    ///
+    /// # Panics
+    ///
+    /// Si `seq` est vide (Python leve une exception).
+    pub fn choice<'a, T>(&mut self, seq: &'a [T]) -> &'a T {
+        assert!(!seq.is_empty(), "choice : sequence vide");
+        &seq[self.randbelow(seq.len() as u64) as usize]
+    }
+
+    /// `random.sample(population, k)` : `k` elements sans remise, dans l'ordre du
+    /// tirage.
+    ///
+    /// CPython a deux methodes selon les tailles, et elles ne consomment pas le meme
+    /// flux : une liste entamee par la fin pour une petite population, un rejet des
+    /// indices deja pris pour une grande.
+    ///
+    /// # Panics
+    ///
+    /// Si `k` depasse la taille de la population.
+    pub fn sample<T: Clone>(&mut self, population: &[T], k: usize) -> Vec<T> {
+        let n = population.len();
+        assert!(k <= n, "sample : {k} elements demandes sur {n}");
+        // 21, plus la plus petite puissance de 4 qui atteint 3k quand k > 5.
+        let mut seuil = 21;
+        if k > 5 {
+            let mut table = 1;
+            while table < 3 * k {
+                table *= 4;
+            }
+            seuil += table;
+        }
+        let mut tires = Vec::with_capacity(k);
+        if n <= seuil {
+            let mut reste: Vec<usize> = (0..n).collect();
+            for i in 0..k {
+                let j = self.randbelow((n - i) as u64) as usize;
+                tires.push(population[reste[j]].clone());
+                reste[j] = reste[n - i - 1];
+            }
+        } else {
+            let mut pris = std::collections::HashSet::with_capacity(k);
+            while tires.len() < k {
+                let j = self.randbelow(n as u64) as usize;
+                if pris.insert(j) {
+                    tires.push(population[j].clone());
+                }
+            }
+        }
+        tires
+    }
+
+    /// `random.choices(population, k=k)` : `k` elements avec remise.
+    ///
+    /// # Panics
+    ///
+    /// Si la population est vide et `k > 0`.
+    pub fn choices<T: Clone>(&mut self, population: &[T], k: usize) -> Vec<T> {
+        let n = population.len() as f64;
+        (0..k)
+            .map(|_| population[(self.random() * n) as usize].clone())
+            .collect()
+    }
+
+    /// `random.choices(population, weights=poids, k=k)` : `k` elements avec remise,
+    /// tires selon des poids qui n'ont pas a sommer a 1.
+    ///
+    /// # Panics
+    ///
+    /// Si les longueurs different, ou si le total des poids n'est pas un nombre fini
+    /// strictement positif.
+    pub fn choices_weighted<T: Clone>(
+        &mut self,
+        population: &[T],
+        poids: &[f64],
+        k: usize,
+    ) -> Vec<T> {
+        assert_eq!(population.len(), poids.len(), "choices : un poids par element");
+        let mut somme = 0.0;
+        let cumul: Vec<f64> = poids
+            .iter()
+            .map(|p| {
+                somme += p;
+                somme
+            })
+            .collect();
+        assert!(
+            somme > 0.0 && somme.is_finite(),
+            "choices : total des poids invalide"
+        );
+        let dernier = population.len() - 1;
+        (0..k)
+            .map(|_| {
+                let x = self.random() * somme;
+                population[cumul[..dernier].partition_point(|&c| c <= x)].clone()
+            })
+            .collect()
+    }
+
     /// `random.gauss(mu, sigma)` : Box-Muller ; le second tirage de la paire
     /// est rendu a l'appel suivant, avec ses propres `mu` et `sigma`.
     pub fn gauss(&mut self, mu: f64, sigma: f64) -> f64 {
@@ -295,5 +394,31 @@ mod tests {
             x,
             [19, 5, 14, 4, 9, 13, 15, 18, 6, 12, 17, 10, 1, 11, 2, 16, 7, 8, 0, 3]
         );
+    }
+
+    #[test]
+    fn choix_et_echantillons_comme_cpython() {
+        // Meme flux d'un bout a l'autre : une methode qui consommerait un tirage de
+        // trop decalerait toutes les suivantes.
+        let suite = |n: usize| (0..n).collect::<Vec<_>>();
+        let mut g = PyRandom::new(42);
+        assert_eq!(g.sample(&suite(12), 5), [10, 1, 0, 4, 3]);
+        assert_eq!(g.sample(&suite(1000), 6), [228, 142, 754, 104, 692, 758]);
+        // De part et d'autre des seuils 21 + 4^m ou CPython change de methode.
+        assert_eq!(g.sample(&suite(38), 7), [34, 5, 27, 2, 1, 36, 13]);
+        assert_eq!(g.sample(&suite(85), 7), [29, 64, 77, 3, 71, 25, 69]);
+        assert_eq!(g.sample(&suite(86), 7), [53, 28, 57, 75, 35, 0, 20]);
+        let dix = suite(10);
+        assert_eq!([(); 6].map(|()| *g.choice(&dix)), [6, 5, 4, 2, 3, 5]);
+        assert_eq!(g.choices(&dix, 6), [1, 3, 3, 3, 2, 0]);
+        let lettres = g.choices_weighted(&['a', 'b', 'c'], &[1.0, 0.0, 3.0], 8);
+        assert_eq!(lettres, ['c', 'a', 'c', 'a', 'c', 'c', 'c', 'c']);
+        assert_eq!(g.getrandbits(32), 825_873_196);
+    }
+
+    #[test]
+    #[should_panic(expected = "sample : 4 elements demandes sur 3")]
+    fn echantillon_plus_grand_que_la_population() {
+        PyRandom::new(0).sample(&[1, 2, 3], 4);
     }
 }

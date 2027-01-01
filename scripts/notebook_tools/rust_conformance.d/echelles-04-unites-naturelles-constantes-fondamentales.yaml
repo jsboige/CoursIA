@@ -9,6 +9,9 @@
 # déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
 # divergence est un écart d'API documenté : le fichier n'est jamais
 # réécrit par l'outil une fois présent.
+# Corrigé à la main le 29/12 (PR #35435) : une cellule markdown de récapitulatif
+# ajoutée à l'index 26 ; cellules Python 27, 28, 29 relues en 28, 29, 30
+# (Rust inchangé ; les identifiants c27_text..c29_text sont conservés).
 - name: "Echelles-04-Unites-Naturelles-Constantes-Fondamentales"
   family: "SciencesCalcul/Physique/Echelles"
   python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Python.ipynb
@@ -215,7 +218,7 @@
       reference: python
       sides:
         python:
-          cell: 27
+          cell: 28
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -228,7 +231,7 @@
       reference: python
       sides:
         python:
-          cell: 28
+          cell: 29
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -241,7 +244,7 @@
       reference: python
       sides:
         python:
-          cell: 29
+          cell: 30
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:

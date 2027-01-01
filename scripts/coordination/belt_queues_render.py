@@ -174,6 +174,20 @@ def msg_avertissement_cap(lane: str, numero: int, motif: str) -> str:
     return f"AVERTISSEMENT cap : {lane} #{numero} -- {motif}"
 
 
+def msg_avertissement_flux(lane: str, numero: int, motif: str) -> str:
+    """L'avertissement de flux : un grain hors du tirage sans flux déclaré.
+
+    Il n'a jamais refusé une répartition non plus (mandat du 30/11 : deux
+    refus seulement dans le tirage) ; la file profonde est annotée.
+    """
+    return f"AVERTISSEMENT flux : {lane} #{numero} -- {motif}"
+
+
+def msg_flux_non_mesure(cause: str) -> str:
+    """L'absence de mesure du flux d'un grain hors du tirage : dite, nommée."""
+    return f"(flux NON MESURE : lecture du fil impossible -- {cause})"
+
+
 def msg_prs_non_mesurees(cause: str) -> str:
     """L'absence de mesure des PRs ouvertes : elle est dite, elle est nommée."""
     return f"(PRs ouvertes NON MESUREES : lecture impossible -- {cause})"

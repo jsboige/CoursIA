@@ -37,15 +37,24 @@ def _write_tmp_json(d: dict) -> str:
 
 
 def _run_helper(name: str, args: list[str]) -> subprocess.CompletedProcess:
-    """Execute scripts/notebook_tools/_cron_<name>.py avec les args."""
-    script = os.path.join(
-        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-        f"_cron_{name}.py",
-    )
+    """Execute scripts/notebook_tools/_cron_<name>.py avec les args.
+
+    Les helpers vivent dans ``environnement/`` sur cette branche (#32982) et
+    a la racine de ``notebook_tools/`` sur main : on cherche dans
+    ``environnement/`` d'abord, puis a la racine.
+    """
+    base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    candidates = [
+        os.path.join(base, "environnement", f"_cron_{name}.py"),
+        os.path.join(base, f"_cron_{name}.py"),
+    ]
+    script = next((c for c in candidates if os.path.isfile(c)), candidates[0])
     return subprocess.run(
         [sys.executable, script, *args],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
     )
 
 

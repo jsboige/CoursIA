@@ -1,0 +1,152 @@
+{
+  "reference_ict01": {
+    "micro": 0.343543209,
+    "population": 0.27752801
+  },
+  "partition_p": {
+    "classes": 128,
+    "tailles": {
+      "302": 1,
+      "84": 1,
+      "1": 126
+    }
+  },
+  "distances_p_et_q": {
+    "paires_de_classes": 16384,
+    "ecart_maximal": 0.0
+  },
+  "effectivite": {
+    "p": 0.997767857143,
+    "q": 0.0,
+    "q_dynamique_conjuguee": 0.997767857143
+  },
+  "singletons": {
+    "p": {
+      "singletons": 126,
+      "paires": 7875,
+      "paires_confondues": 0
+    },
+    "q": {
+      "singletons": 126,
+      "paires": 7875,
+      "paires_confondues": 7875
+    }
+  },
+  "partition_par_population": {
+    "classes": 10,
+    "ecart_maximal_entre_w_et_9_moins_w": 0.0,
+    "poids_des_successeurs": {
+      "0": [
+        0
+      ],
+      "1": [
+        0
+      ],
+      "2": [
+        0
+      ],
+      "3": [
+        9
+      ],
+      "4": [
+        4
+      ],
+      "5": [
+        0
+      ],
+      "6": [
+        0
+      ],
+      "7": [
+        0
+      ],
+      "8": [
+        0
+      ],
+      "9": [
+        0
+      ]
+    }
+  },
+  "translations_de_p_par_poids": {
+    "0": {
+      "translations": 1,
+      "effectivite_min": 0.997767857143,
+      "effectivite_max": 0.997767857143
+    },
+    "1": {
+      "translations": 9,
+      "effectivite_min": 0.00568932309,
+      "effectivite_max": 0.00568932309
+    },
+    "2": {
+      "translations": 36,
+      "effectivite_min": 0.620800337369,
+      "effectivite_max": 0.620800337369
+    },
+    "3": {
+      "translations": 84,
+      "effectivite_min": 0.132941958715,
+      "effectivite_max": 0.132941958715
+    },
+    "4": {
+      "translations": 126,
+      "effectivite_min": 0.542550109515,
+      "effectivite_max": 0.542550109515
+    },
+    "5": {
+      "translations": 126,
+      "effectivite_min": 0.131172280642,
+      "effectivite_max": 0.131172280642
+    },
+    "6": {
+      "translations": 84,
+      "effectivite_min": 0.540647839549,
+      "effectivite_max": 0.540647839549
+    },
+    "7": {
+      "translations": 36,
+      "effectivite_min": 0.003418756391,
+      "effectivite_max": 0.003418756391
+    },
+    "8": {
+      "translations": 9,
+      "effectivite_min": 0.620800337369,
+      "effectivite_max": 0.620800337369
+    },
+    "9": {
+      "translations": 1,
+      "effectivite_min": 0.0,
+      "effectivite_max": 0.0
+    }
+  },
+  "automate_xor": {
+    "classes": 16,
+    "tailles": {
+      "32": 16
+    },
+    "q_egale_p": true,
+    "effectivite_p": 1.0,
+    "effectivite_q": 1.0,
+    "distance_maximale_entre_classes": 0.0
+  },
+  "temoins_de_la_distance": {
+    "a_soi_0123": 0.0,
+    "a_soi_0124": 0.75
+  },
+  "groupe": {
+    "classes_non_ponctuelles": [
+      {
+        "taille": 302,
+        "a_soi_xor": 0.758325673,
+        "a_soi_z512": 0.757542742
+      },
+      {
+        "taille": 84,
+        "a_soi_xor": 1.502999926,
+        "a_soi_z512": 2.496554609
+      }
+    ],
+    "ecart_maximal_p_q_sous_z512": 0.0
+  }
+}

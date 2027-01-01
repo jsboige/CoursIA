@@ -1,0 +1,10 @@
+date: '2026-12-28'
+by: myia-po-2023:CoursIA-2
+python_sha: 5bbf75c4ab27fe63a83576abdde608bd9148139a
+csharp_sha: 150489ca7b110ac4bee9ddfe98c1c5084e1ae6c1
+content_python_sha: 95085a2658f63e490a0b2a98b82723027aa179caf3d71f6f78fe7a8942f61f95
+content_csharp_sha: f13a3aa811e32a74502ad3c2991c66f678cab755bd0a3a8dccd34903ecef3126
+reason: Re-scellement apres fusion de main et reformulation du commentaire de la cellule
+  coeur (chemin de module supprime retire du litteral) ; re-execution complete 10/10
+  cellules, extraction-orphans exit 0, tests gateway 10+24 verts
+audit_kind: manual

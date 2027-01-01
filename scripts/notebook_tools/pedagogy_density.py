@@ -614,6 +614,103 @@ def _move_baseline_keys(moves: list[tuple[str, str]]) -> int:
     return 0
 
 
+def _delete_baseline_keys(keys: list[str]) -> int:
+    """Delete baseline keys in place for a deleted notebook (#35111).
+
+    A deleted notebook leaves no ratchet to hold, so its key must be able to
+    disappear WITHOUT a complete re-measure (``--update-baseline`` would
+    re-arm the ratchet on the whole population). This mode removes each key
+    from the artifact that OWNS it (the frozen file or its fragment), drops
+    any ``unmeasured`` entry for the same path, keeps the canonical sorted
+    order and the file's existing line endings.
+
+    Refusals (exit 2, nothing written): no key, duplicate key, key absent
+    from the baseline union.
+    """
+    if not keys:
+        print("REFUS : aucune cle a supprimer", file=sys.stderr)
+        return 2
+    try:
+        frozen_payload = _read_frozen_payload()
+        fragment_payloads = _read_fragment_payloads()
+    except BaselineUnreadable as exc:
+        print(f"REFUS : {exc}", file=sys.stderr)
+        return 2
+
+    normalized: list[str] = []
+    seen: set[str] = set()
+    for raw in keys:
+        key = _repo_relative_key(raw)
+        if key in seen:
+            print(f"REFUS : cle de suppression en double : {key}", file=sys.stderr)
+            return 2
+        seen.add(key)
+        normalized.append(key)
+
+    frozen_values = dict(frozen_payload.get("notebooks") or {})
+    fragment_values = {
+        fragment: dict(payload.get("notebooks") or {})
+        for fragment, payload in fragment_payloads.items()
+    }
+    # Owner resolution mirrors _move_baseline_keys / _update_baseline.
+    owner: dict[str, Path] = {}
+    for fragment in sorted(fragment_payloads):
+        for key in fragment_values[fragment]:
+            owner[key] = fragment
+    existing = set(frozen_values)
+    for values in fragment_values.values():
+        existing.update(values)
+
+    for key in normalized:
+        if key not in existing:
+            print(f"REFUS : cle absente de la baseline : {key}", file=sys.stderr)
+            return 2
+
+    # Apply the deletions per artifact (owner only); no measurement.
+    for key in normalized:
+        fragment = owner.get(key)
+        if fragment is None:
+            frozen_values.pop(key)
+            frozen_payload["unmeasured"] = [
+                entry for entry in frozen_payload.get("unmeasured") or []
+                if entry.get("path") != key
+            ]
+        else:
+            fragment_values[fragment].pop(key)
+            fragment_payloads[fragment]["unmeasured"] = [
+                entry for entry in fragment_payloads[fragment].get("unmeasured") or []
+                if entry.get("path") != key
+            ]
+
+    written: list[Path] = []
+    new_frozen = dict(frozen_payload)
+    if frozen_values != (frozen_payload.get("notebooks") or {}):
+        new_frozen["notebooks"] = dict(sorted(frozen_values.items()))
+        if "count" in new_frozen:
+            new_frozen["count"] = len(new_frozen["notebooks"])
+        if not new_frozen.get("unmeasured"):
+            new_frozen.pop("unmeasured", None)
+        if new_frozen != frozen_payload:
+            _write_json_preserving_eol(BASELINE_FILE, new_frozen)
+            written.append(BASELINE_FILE)
+    for fragment, values in fragment_values.items():
+        old_payload = fragment_payloads[fragment]
+        new_payload = dict(old_payload)
+        new_payload["notebooks"] = dict(sorted(values.items()))
+        if "count" in new_payload:
+            new_payload["count"] = len(new_payload["notebooks"])
+        if not new_payload.get("unmeasured"):
+            new_payload.pop("unmeasured", None)
+        if new_payload != old_payload:
+            _write_json_preserving_eol(fragment, new_payload)
+            written.append(fragment)
+
+    for path in written:
+        print(f"Baseline written: {path}")
+    print(f"Deleted keys : {len(normalized)}")
+    return 0
+
+
 def _update_baseline(
     only: list[str] | None = None,
     admit_unkeyed: bool = False,
@@ -1296,6 +1393,16 @@ def main(argv: list[str] | None = None) -> int:
         ),
     )
     parser.add_argument(
+        "--delete-key", action="append", default=[],
+        metavar="PATH",
+        help=(
+            "Deletion mode (#35111): remove PATH from the baseline in the "
+            "artifact that owns it, without re-measuring (a deleted notebook "
+            "leaves no ratchet). Repeatable. Exclusive of --only, "
+            "--move-key and --admit-unkeyed; requires --update-baseline."
+        ),
+    )
+    parser.add_argument(
         "--admit-unkeyed", action="store_true",
         help=(
             "Allow the update to key notebooks the baseline never keyed (155 "
@@ -1333,9 +1440,14 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.update_baseline:
         if args.move_key:
-            if args.only is not None or args.admit_unkeyed:
-                parser.error("--move-key is exclusive of --only and --admit-unkeyed")
+            if args.only is not None or args.admit_unkeyed or args.delete_key:
+                parser.error("--move-key is exclusive of --only, --admit-unkeyed "
+                             "and --delete-key")
             return _move_baseline_keys([tuple(pair) for pair in args.move_key])
+        if args.delete_key:
+            if args.only is not None or args.admit_unkeyed:
+                parser.error("--delete-key is exclusive of --only and --admit-unkeyed")
+            return _delete_baseline_keys(args.delete_key)
         if args.only is not None and not args.only:
             parser.error("--only requires at least one path")
         return _update_baseline(
@@ -1345,6 +1457,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.move_key:
         parser.error("--move-key requires --update-baseline")
+    if args.delete_key:
+        parser.error("--delete-key requires --update-baseline")
     if args.only is not None or args.admit_unkeyed:
         parser.error("--only and --admit-unkeyed require --update-baseline")
 

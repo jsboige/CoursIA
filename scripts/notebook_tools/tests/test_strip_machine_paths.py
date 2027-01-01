@@ -1,4 +1,4 @@
-"""Tests for scripts/notebook_tools/strip_machine_paths.py — .NET NuGet-cache
+"""Tests for scripts/notebook_tools/environnement/strip_machine_paths.py — .NET NuGet-cache
 machine-username leak scrubber.
 
 Detection is **path-based** (NuGet-cache token + username absolute-path
@@ -26,7 +26,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from strip_machine_paths import (
+from environnement.strip_machine_paths import (
     NUGET_CACHE_TOKEN,
     USERNAME_MARKERS,
     MACHINE_PATH_TOKENS,
@@ -424,7 +424,7 @@ def test_constants_sensible():
 # warning the notebook author wants readers to see — see C534-L1.
 # ---------------------------------------------------------------------------
 
-import strip_machine_paths as _smp  # NB: NEVER ``from ... import`` here,
+from environnement import strip_machine_paths as _smp  # NB: NEVER ``from ... import`` here,
 #                                    # see L496 — module-global rebinding
 #                                    # via ``from X import G; G = v`` is a
 #                                    # NO-OP; we mutate the actual module
@@ -1149,7 +1149,7 @@ def test_count_returns_zero_on_invalid_json(tmp_path):
 
 # Path to the script-under-test, resolved at import time so the subprocess
 # tests point at the live source (not a stale installed copy).
-_SMP_SCRIPT = Path(__file__).resolve().parent.parent / "strip_machine_paths.py"
+_SMP_SCRIPT = Path(__file__).resolve().parent.parent / "environnement" / "strip_machine_paths.py"
 
 
 def _cli(*args, timeout=60):
@@ -1238,7 +1238,7 @@ def test_custom_nuget_near_matches_are_preserved(banner):
 
 
 def test_custom_nuget_category_filter():
-    import strip_machine_paths as smp
+    from environnement import strip_machine_paths as smp
 
     smp.ACTIVE_CATEGORIES = {'pip'}
     assert not _has_leak(_REAL_CUSTOM_BANNER)
@@ -1313,7 +1313,7 @@ def test_custom_banner_preserves_crlf_and_neighbor_elements(tmp_path):
     ('hf', r'.cache\huggingface\cache'),
 ])
 def test_banner_overlap_respects_non_nuget_category(tmp_path, category, cache):
-    import strip_machine_paths as smp
+    from environnement import strip_machine_paths as smp
 
     smp.ACTIVE_CATEGORIES = {category}
     banner = (f'Loading extensions from `C:\\Users\\alice\\{cache}\\pkg\\1.0.0\\'

@@ -725,11 +725,12 @@ def test_un_generateur_declare_dont_la_sortie_est_lue_est_du_support(tmp_path):
     rapport = _oversight(
         tmp_path, 'open("oversight-nim-llm-cache.json")', "Oversight")
     assert rapport["orphelins_total"] == 0
-    # Ces chemins désignent l'arbre synthétique sous tmp_path, pas le dépôt.
-    dossier = "MyIA.AI.Notebooks/GenAI/Security/Oversight"
+    # Ces chemins désignent l'arbre synthétique sous tmp_path, pas le dépôt :
+    # valeurs attendues d'une comparaison, pas des lectures du dépôt
+    # (la garde census_test_reads_outside_filter ne les signale plus, #34920).
     assert rapport["supports_declares"] == [
-        f"{dossier}/cles.py",
-        f"{dossier}/oversight_llm_cachegen.py",
+        "MyIA.AI.Notebooks/GenAI/Security/Oversight/cles.py",
+        "MyIA.AI.Notebooks/GenAI/Security/Oversight/oversight_llm_cachegen.py",
     ]
 
 
@@ -767,6 +768,19 @@ def test_les_entrees_applicatives_declarees_sont_des_racines(tmp_path):
     assert cpo.analyser(racine, "autre")["entrees_applicatives"] == []
 
 
+def test_prevol_colab_documente_est_une_entree(tmp_path):
+    racine = _arbre(tmp_path)
+    dossier = "MyIA.AI.Notebooks/GenAI/shared/helpers"
+    _ecrire(racine, f"{dossier}/colab_preflight.py", "import genai_helpers")
+    _ecrire(racine, f"{dossier}/genai_helpers.py", "pass")
+    _ecrire(racine, f"{dossier}/autre.py", "pass")
+
+    rapport = cpo.analyser(racine, "GenAI")
+    assert f"{dossier}/colab_preflight.py" in rapport["entrees_applicatives"]
+    assert f"{dossier}/genai_helpers.py" in rapport["exposes"]
+    assert f"{dossier}/autre.py" in rapport["orphelins_non_couverts"]
+
+
 def test_lanceur_prover_documente_est_une_entree(tmp_path):
     racine = _arbre(tmp_path)
     projet = "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests"
@@ -779,3 +793,123 @@ def test_lanceur_prover_documente_est_une_entree(tmp_path):
     assert f"{projet}/run_prover_bg.py" in rapport["entrees_applicatives"]
     assert f"{projet}/prover/moteur.py" in rapport["exposes"]
     assert f"{projet}/autre.py" in rapport["orphelins_non_couverts"]
+
+
+# --- Regle 7 : les instruments DECLARES par une serie (#29128) ------------
+
+def _manifeste(racine: Path, chemin: str, corps: str) -> None:
+    _ecrire(racine, chemin, corps)
+
+
+def test_un_instrument_declare_n_est_pas_signale(tmp_path):
+    """Regle 7 : l'instrument declare par la serie sort du signalement."""
+    racine = _arbre(tmp_path)
+    serie = "MyIA.AI.Notebooks/Serie"
+    _carnet(racine, f"{serie}/Carnet.ipynb", ["from visible import demo"])
+    _ecrire(racine, f"{serie}/visible.py", "def demo(): return 1")
+    _ecrire(racine, f"{serie}/instrument.py", "pass")
+    _manifeste(racine, f"{serie}/ORPHELINS-DECLARES.yaml",
+               "serie: Serie\n"
+               "declarations:\n"
+               "  - module: MyIA.AI.Notebooks/Serie/instrument.py\n"
+               "    raison: instrument de protocole, resultats publies hors carnet\n")
+
+    rapport = cpo.analyser(racine)
+    assert f"{serie}/instrument.py" in rapport["instruments_declares"]
+    assert f"{serie}/instrument.py" not in rapport["orphelins_non_couverts"]
+    assert f"{serie}/instrument.py" not in rapport["orphelins_fond"]
+    assert rapport["orphelins_total"] == 0
+    assert rapport["declarations_refusees"] == []
+
+
+def test_une_declaration_sans_raison_est_refusee(tmp_path):
+    """Pas de raison, pas de declaration : le module reste signale."""
+    racine = _arbre(tmp_path)
+    serie = "MyIA.AI.Notebooks/Serie"
+    _ecrire(racine, f"{serie}/instrument.py", "pass")
+    _manifeste(racine, f"{serie}/ORPHELINS-DECLARES.yaml",
+               "serie: Serie\n"
+               "declarations:\n"
+               "  - module: MyIA.AI.Notebooks/Serie/instrument.py\n")
+
+    rapport = cpo.analyser(racine)
+    assert f"{serie}/instrument.py" in rapport["orphelins_non_couverts"]
+    assert rapport["instruments_declares"] == []
+    assert len(rapport["declarations_refusees"]) == 1
+    assert "raison" in rapport["declarations_refusees"][0]["motif"]
+
+
+def test_une_declaration_ancree_sur_un_fichier_absent_est_annulee(tmp_path):
+    """L'ancrage disparu annule la declaration : le module revient."""
+    racine = _arbre(tmp_path)
+    serie = "MyIA.AI.Notebooks/Serie"
+    _ecrire(racine, f"{serie}/instrument.py", "pass")
+    _manifeste(racine, f"{serie}/ORPHELINS-DECLARES.yaml",
+               "serie: Serie\n"
+               "declarations:\n"
+               "  - module: MyIA.AI.Notebooks/Serie/instrument.py\n"
+               "    raison: instrument de protocole\n"
+               "    ancrage: docs/serie/protocole.md\n")
+
+    rapport = cpo.analyser(racine)
+    assert f"{serie}/instrument.py" in rapport["orphelins_non_couverts"]
+    assert rapport["instruments_declares"] == []
+    assert len(rapport["declarations_refusees"]) == 1
+    assert "ancrage" in rapport["declarations_refusees"][0]["motif"]
+
+
+def test_une_declaration_ancree_sur_un_fichier_present_est_honoree(tmp_path):
+    racine = _arbre(tmp_path)
+    serie = "MyIA.AI.Notebooks/Serie"
+    _ecrire(racine, f"{serie}/instrument.py", "pass")
+    _ecrire(racine, "docs/serie/protocole.md", "protocole")
+    _manifeste(racine, f"{serie}/ORPHELINS-DECLARES.yaml",
+               "serie: Serie\n"
+               "declarations:\n"
+               "  - module: MyIA.AI.Notebooks/Serie/instrument.py\n"
+               "    raison: instrument de protocole\n"
+               "    ancrage: docs/serie/protocole.md\n")
+
+    rapport = cpo.analyser(racine)
+    assert rapport["instruments_declares"] == [
+        f"{serie}/instrument.py"]
+    assert rapport["declarations_refusees"] == []
+
+
+def test_une_declaration_portant_sur_un_module_absent_est_perimee(tmp_path):
+    racine = _arbre(tmp_path)
+    serie = "MyIA.AI.Notebooks/Serie"
+    _ecrire(racine, f"{serie}/autre.py", "pass")
+    _manifeste(racine, f"{serie}/ORPHELINS-DECLARES.yaml",
+               "serie: Serie\n"
+               "declarations:\n"
+               "  - module: MyIA.AI.Notebooks/Serie/disparu.py\n"
+               "    raison: instrument de protocole\n")
+
+    rapport = cpo.analyser(racine)
+    assert rapport["declarations_perimees"] == [
+        f"{serie}/disparu.py"]
+
+
+def test_le_rapport_texte_nomme_les_trois_comptes_de_la_regle_7(tmp_path):
+    """Le rapport texte dit ce que dit le rapport JSON : une declaration
+
+    refusee ou perimee y est lisible, pas seulement dans le JSON.
+    """
+    racine = _arbre(tmp_path)
+    serie = "MyIA.AI.Notebooks/Serie"
+    _ecrire(racine, f"{serie}/instrument.py", "pass")
+    _ecrire(racine, f"{serie}/cache.py", "pass")
+    _manifeste(racine, f"{serie}/ORPHELINS-DECLARES.yaml",
+               "serie: Serie\n"
+               "declarations:\n"
+               f"  - module: {serie}/instrument.py\n"
+               "    raison: instrument de protocole\n"
+               f"  - module: {serie}/cache.py\n"
+               f"  - module: {serie}/disparu.py\n"
+               "    raison: instrument de protocole\n")
+
+    texte = cpo._texte(cpo.analyser(racine), top=30)
+    assert "instruments declares  : 1" in texte
+    assert "declarations refusees : 1" in texte
+    assert "declarations perimees : 1" in texte

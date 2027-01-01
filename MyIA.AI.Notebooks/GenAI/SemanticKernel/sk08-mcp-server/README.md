@@ -1,6 +1,6 @@
 # Semantic Kernel et MCP — Quel prix renvoie le serveur ?
 
-[← Semantic Kernel](../README.md) · [Carnet 08 en C#](../SemanticKernel-08-MCP-CSharp.ipynb) · [Code du serveur](Program.cs)
+[← Semantic Kernel](../README.md) · [Carnet SemanticKernel-08 en C#](../SemanticKernel-08-MCP-CSharp.ipynb) · [Code du serveur](Program.cs)
 
 Une commande vaut 300 hors taxes. On vous accorde 20 % de remise et la TVA est de 20 %. La formule du premier outil, `prix_ttc`, donne 288 toutes taxes comprises. Pourtant, à la fin du carnet, un autre outil dont le nom contient aussi `prix_ttc` renvoie 240 pour cette commande. Quel montant inscrire sur la facture ?
 

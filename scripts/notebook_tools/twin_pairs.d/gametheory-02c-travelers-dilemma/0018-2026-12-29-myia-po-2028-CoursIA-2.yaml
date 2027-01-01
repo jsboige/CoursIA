@@ -1,0 +1,10 @@
+date: '2026-12-29'
+by: myia-po-2028:CoursIA-2
+python_sha: c773570658c43d0af9c8be4950893428a6a072f6
+csharp_sha: 682b869c5a813d11d89999c35abc3c50170f0588
+content_python_sha: 9f6f678fdfac20537b5c8317ac755b12b2b991e8501bc991a93a0d7b451e0436
+content_csharp_sha: 95f36c63b7fd1177ba01f79012fb2fd7130bbd10ad08ee74bcc4a764a17db1a9
+reason: '#30244 tranche 02c : lien palier parent du seul jumeau C# vers GameTheory-02-NormalForm-CSharp
+  (au lieu du jumeau Python) ; lien twin Python conserve, aucune cellule de code touchee,
+  parite semantique preservee, audit firsthand.'
+audit_kind: manual

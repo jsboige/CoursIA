@@ -4,23 +4,20 @@
 
 | Champ | Valeur |
 |---|---|
-| Auteurs | Ilias Kalalou et Kaelan Grall |
-| Dépôt | [jsboige/2026-Epita-Intelligence-Symbolique](https://github.com/jsboige/2026-Epita-Intelligence-Symbolique) |
-| Projet | [`T1-PouvoirCoalition-IliasKalalou-KaelanGrall/`](https://github.com/jsboige/2026-Epita-Intelligence-Symbolique/tree/main/T1-PouvoirCoalition-IliasKalalou-KaelanGrall) |
-| PR source | [#30](https://github.com/jsboige/2026-Epita-Intelligence-Symbolique/pull/30) |
-| Commit étudiant final | [`5b22a9d787af2a2316764fe162cb5457fa546b46`](https://github.com/jsboige/2026-Epita-Intelligence-Symbolique/commit/5b22a9d787af2a2316764fe162cb5457fa546b46) |
-| Commit de merge | [`34b3e1e3261a26d3f21396d148e122f8c1855260`](https://github.com/jsboige/2026-Epita-Intelligence-Symbolique/commit/34b3e1e3261a26d3f21396d148e122f8c1855260) |
+| Auteurs | Projet étudiant EPITA 2026 (`iliaskalalou`, `kaelag`, PR source #30) |
+| Dépôt | [Dépôt EPITA 2026](https://github.com/jsboigeEpita/2026-Epita-Intelligence-Symbolique) |
+| Projet | [Projet T1 — Pouvoir des coalitions](https://github.com/jsboigeEpita/2026-Epita-Intelligence-Symbolique/tree/main/T1-PouvoirCoalition-IliasKalalou-KaelanGrall) |
+| PR source | [#30](https://github.com/jsboigeEpita/2026-Epita-Intelligence-Symbolique/pull/30) |
+| Commit étudiant final | [`5b22a9d787af2a2316764fe162cb5457fa546b46`](https://github.com/jsboigeEpita/2026-Epita-Intelligence-Symbolique/commit/5b22a9d787af2a2316764fe162cb5457fa546b46) |
+| Commit de merge | [`34b3e1e3261a26d3f21396d148e122f8c1855260`](https://github.com/jsboigeEpita/2026-Epita-Intelligence-Symbolique/commit/34b3e1e3261a26d3f21396d148e122f8c1855260) |
 | Licence source | MIT — `LICENSE` à la racine du dépôt source |
 | Reproduction fraîche | 2026-09-06 : 135/135 tests T1 verts, suite isolée avec `PYTHONPATH` sur le dossier du projet |
 
 ## Geste intellectuel préservé
 
-Ilias Kalalou et Kaelan Grall demandent si le pouvoir réel d'un acteur dans un vote se confond avec son poids nominal. Leur projet compare Shapley-Shubik, Banzhaf et Deegan-Packel, calcule les pivots et coalitions gagnantes minimales, puis confronte une énumération Python à un encodage SMT/Z3.
+Le projet étudiant EPITA 2026 demande si le pouvoir réel d'un acteur dans un vote se confond avec son poids nominal. Il compare Shapley-Shubik, Banzhaf et Deegan-Packel, calcule les pivots et coalitions gagnantes minimales, puis confronte une énumération Python à un encodage SMT/Z3.
 
-La soutenance permet une attribution plus précise :
-
-- **Ilias Kalalou** présente la question de départ, les jeux pondérés, l'analyse de l'Assemblée nationale, les blocs et contre-factuels, un vote de censure réel et l'application ;
-- **Kaelan Grall** présente les trois indices, l'encodage booléen Z3, l'énumération par clauses de blocage, la matrice d'axiomes, les contre-factuels de modes de scrutin, l'architecture et les limites.
+La soutenance présente la question de départ, les jeux pondérés, l'analyse de l'Assemblée nationale, les blocs et contre-factuels, un vote de censure réel et l'application. Elle présente aussi les trois indices, l'encodage booléen Z3, l'énumération par clauses de blocage, la matrice d'axiomes, les contre-factuels de modes de scrutin, l'architecture et les limites.
 
 Leur concession orale est conservée : les preuves SMT sont bornées à un nombre de joueurs fixé et les groupes politiques sont modélisés comme des acteurs unitaires.
 
@@ -47,7 +44,7 @@ Le notebook est une réécriture pédagogique autonome, pas une copie du paquet 
 - conserve un contrefactuel politique où une seule modification — l'agrégation des groupes de gauche — varie ;
 - distingue explicitement les explications éditoriales postérieures de ce que les étudiants ont eux-mêmes soutenu.
 
-Le théorème général d'unicité de Shapley et la formulation « calcul versus preuve » ont été explicités par l'enseignant pendant l'oral puis ancrés dans le corpus Lean de CoursIA. Ils ne sont pas attribués rétroactivement à Ilias Kalalou ou Kaelan Grall.
+Le théorème général d'unicité de Shapley et la formulation « calcul versus preuve » ont été explicités par l'enseignant pendant l'oral puis ancrés dans le corpus Lean de CoursIA. Ils ne sont pas attribués rétroactivement au projet étudiant.
 
 ## Données politiques
 

@@ -1,0 +1,5 @@
+{
+  "path": "scripts/docs/check_docs_links.py",
+  "lines": 1422,
+  "note": "Module NEUF de #13737 (tranche 8) : l'organe de liens de documentation a demenage de `scripts/check_docs_links.py` (1410 lignes) vers `scripts/docs/` ; les 12 lignes d'ecart sont le bloc d'import/chemin ajoute en tete. Il est epingle ici, avec son plafond de 1422 lignes, pour que le cliquet le fasse BAISSER a la tranche suivante : la racine ne porte plus qu'un shim de 12 lignes, retire de `known_large` dans la meme PR."
+}

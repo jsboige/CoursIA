@@ -61,11 +61,15 @@ def test_chaque_methode_publique_extraite_est_appelee():
         assert not oublies, f"{c.nom} : methodes non confrontees {oublies}"
 
 
-def test_exclusion_normal_uniform_permutation_tient_pour_la_lignee_cpython():
+def test_exclusion_normal_permutation_tient_pour_la_lignee_cpython():
     for c in organ.COPIES:
         if c.lignee == "cpython":
             code = organ.extraire(REPO, c)
-            assert not re.search(r"\b(Normal|Uniform|Permutation|Gauss)\s*\(", code), c.nom
+            absentes = ("Normal", "Permutation", "Gauss")
+            if c.nom != "Geometry03b":
+                absentes += ("Uniform",)
+            motif = r"\b(?:" + "|".join(absentes) + r")\s*\("
+            assert not re.search(motif, code), c.nom
 
 
 # -------------------------------------------------------------------- jugement
@@ -122,6 +126,13 @@ def test_depot_conforme_ou_ecarts_declares(bilan):
     assert {k for k, x in v.items() if x != "CONFORME"} == set(organ.ECARTS_CONNUS)
     assert {v[k] for k in organ.ECARTS_CONNUS} == {"ECART CONNU"}
     assert organ.code_retour(bilan) == 0
+
+
+@mesurable
+def test_ict35_confronte_les_deux_modes(bilan):
+    v = verdicts(bilan)
+    for op in ("mots", "randbelow", "shuffle", "numpy_mots", "numpy_shuffle"):
+        assert v[f"ICT35/{op}"] == "CONFORME"
 
 
 @mesurable

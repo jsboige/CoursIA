@@ -1,4 +1,4 @@
-"""Tests for ``scripts/notebook_tools/_dotnet_env.py`` -- DOTNET_ROOT repair.
+"""Tests for ``scripts/notebook_tools/environnement/_dotnet_env.py`` -- DOTNET_ROOT repair.
 
 Pins the residual hole measured on #23972: when ``DOTNET_ROOT`` is absent *or*
 empty **and** no ``dotnet`` sits on ``PATH``, the effective root is unknowable.
@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import _dotnet_env  # noqa: E402
+from environnement import _dotnet_env  # noqa: E402
 
 
 def _sdk_root(base: Path, name: str) -> Path:

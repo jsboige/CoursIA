@@ -1,0 +1,17 @@
+date: '2026-12-27'
+by: myia-po-2024:CoursIA
+python_sha: b10ebd805f822fa3d4f9bc27f16bc3c6184ad011
+csharp_sha: d1e814df6599edef066c83f59985ad92b9cc174d
+content_python_sha: f6cc83fe6f014e05638c3204fdca4d7ef4790b0cf0cec88f3bf1915a4eae0a8e
+content_csharp_sha: 07045f2c1ea37594d01688a6d8f33b2955947a889edc60b2c1e4561f31f419ed
+rust_sha: 2985a14a03a45d0d5b27adf239b439c78cd7fa88
+content_rust_sha: 46876435154cf5ce7b9bd2ab30cbb9dabac02925f2645588add3b8dfb0a7012d
+reason: 'cote Python seul modifie (issue #35053) ; jumeaux inchanges depuis leur dernier
+  audit (mesure --fingerprint) ; lecture par la lane des sections d exercices de chaque
+  cote et releve de toutes leurs cellules d exercice, pas une relecture integrale
+  des jumeaux. Python : markdown seul, les enonces 8.1 a 8.3 sont deplaces mot pour
+  mot dans les cellules 27, 29 et 31 qui precedent leur cellule de travail ; aucune
+  reexecution due (C.2), sorties inchangees. C# et Rust : trois paires enonce plus
+  cellule de travail chacun (cellules 22 a 27 cote C#, 45 a 50 cote Rust) ; le Python
+  corrige reprend cette forme.'
+audit_kind: manual

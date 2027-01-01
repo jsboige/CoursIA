@@ -1,0 +1,9 @@
+date: '2026-12-26'
+by: myia-po-2026:CoursIA-2
+python_sha: caca853e55a3770da7a3c5dcfa6399b43b748588
+csharp_sha: 453f109c5fe270a04e0787e29827ac08a0a0b3ae
+content_python_sha: ec28d2abad1280a32590a35e5661340da405afbc8f1d7a83c93f5c30aeb05ae4
+content_csharp_sha: a7a8dee8b50b48fcb6236a308f00f6322e4e3add5c3abb4e12b32867797303e2
+reason: 'Renommage suffixe -CSharp DecInfer-07/08 (lot 4, #34916) : referents reecrits
+  au texte par rename_notebooks.py, cellules de code et sorties inchangees'
+audit_kind: manual

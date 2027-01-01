@@ -25,7 +25,7 @@ qu'énoncée au seul cas `n = 1` (`Nat.log 2 1 = 0`) et vraie pour tout `n ≠ 1
 
 ## Désambiguïsation (une ligne)
 
-« Discrepancy » dans [Search-03c](../Part1-Foundations/Search-03c-LimitedDiscrepancySearch-Python.ipynb)
+« Discrepancy » dans [Search-03c](../Part1-Foundations/InformedSearch/Search-03c-LimitedDiscrepancySearch-Python.ipynb)
 = *Limited Discrepancy Search* de Harvey & Ginsberg (choix non heuristiques
 dans un arbre de recherche) — **aucun rapport** avec les sommes signées
 formalisées ici.
@@ -78,7 +78,7 @@ pour P2, jamais dupliqué) — le lake frère fait partie du build.
 
 Le geste technique du papier — *découpler* des évolutions qui conspiraient —
 est un motif récurrent du dépôt : reparamétrisation non centrée
-[PyMC-12](../../Probas/PyMC/PyMC-11-Modeles-Hierarchiques.ipynb), découplage de
+[PyMC-12](../../Probas/PyMC/PyMC-11-Modeles-Hierarchiques-Python.ipynb), découplage de
 Hoeffding ([`PacLearning/Hoeffding.lean`](../../ML/learning_theory_lean/PacLearning/Hoeffding.lean),
 réutilisé en P2 pour Erdős–Spencer), double-Q du RL, Fox-decoupling de
 `knot_lean`. Ce lake en est le cinquième volume, porté à la certitude

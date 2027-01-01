@@ -960,7 +960,7 @@ with open(output_path, 'w', newline='\n') as f:
     json.dump(recommendations, f, indent=2)
 
 print(f""\nRecommendations sauvegardees dans: {output_path}"")",,,,,,,,a1388a78b7373531,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-cd9d09f1,markdown,fr,11d60724eda41ca5,"# Analyse de Canaux Multi-Échelles avec ZigZag et Lignes de Régression Pondérées
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-cd9d09f1,markdown,fr,11d60724eda41ca5,"# Analyse de Canaux Multi-Échelles avec ZigZag et Lignes de Régression Pondérées
 
 Ce notebook explore une approche d'analyse technique multi-échelles pour l'actif BTCUSDT (sur Binance), basée sur l'identification de pivots via l'indicateur ZigZag et la construction de canaux de tendance hiérarchiques (Macro, Méso, Micro).
 
@@ -995,7 +995,7 @@ This notebook explores a multi-scale technical analysis approach for the BTCUSDT
 * Set up the QuantConnect environment and download BTCUSDT hourly data.
 * Calculate a simple HODL strategy as a performance benchmark.
 * Implement and visualize the ZigZag indicator.",,,,,,,11d60724eda41ca5,a33736c08ce61d39,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-41ab9944,markdown,fr,1497fdffcd61efcd,"> **[REFERENCE QC Cloud]**
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-41ab9944,markdown,fr,1497fdffcd61efcd,"> **[REFERENCE QC Cloud]**
 > Ce notebook illustre du code QuantConnect a executer dans l'IDE Cloud (https://www.quantconnect.com/research).
 > L'environnement local ne dispose pas de QuantBook ni de l'historical data feed.
 > Pour executer : cloner le projet QC associe, ouvrir `research.ipynb`, executer cellule par cellule.
@@ -1003,12 +1003,12 @@ MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-Mult
 > This notebook illustrates QuantConnect code to be run in the Cloud IDE (https://www.quantconnect.com/research).
 > The local environment does not have QuantBook or the historical data feed.
 > To run: clone the associated QC project, open `research.ipynb`, run cell by cell.",,,,,,,1497fdffcd61efcd,8354b9566ed17861,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-70d7edfe,markdown,fr,26fff6db46aabbed,"## 1. Initialisation : Environnement et Données
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-70d7edfe,markdown,fr,26fff6db46aabbed,"## 1. Initialisation : Environnement et Données
 
 Mise en place de l'environnement QuantConnect, définition de l'actif (BTCUSDT), de la période d'analyse et téléchargement des données horaires nécessaires.","## 1. Initialization: Environment and Data
 
 Setting up the QuantConnect environment, defining the asset (BTCUSDT), the analysis period, and downloading the necessary hourly data.",,,,,,,26fff6db46aabbed,4f0d23ea20629652,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-99971972,code,fr,4d5d45d275be0f2d,"# Import necessary libraries from the QC framework
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-99971972,code,fr,4d5d45d275be0f2d,"# Import necessary libraries from the QC framework
 from AlgorithmImports import *
 from datetime import datetime
 import pandas as pd
@@ -1032,12 +1032,12 @@ print('History loaded: ')
 print(bars_df.head())
 
 ",,,,,,,,4d5d45d275be0f2d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-a1eca453,markdown,fr,5c40205f5ef43351,"## 2. Stratégie de Référence : HODL
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-a1eca453,markdown,fr,5c40205f5ef43351,"## 2. Stratégie de Référence : HODL
 
 Calcul et visualisation de la performance d'une stratégie simple ""Buy and Hold"" (HODL) sur la période d'analyse. Ceci sert de benchmark pour évaluer toute stratégie de trading ultérieure.","## 2. Benchmark Strategy: HODL
 
 Calculation and visualization of the performance of a simple ""Buy and Hold"" (HODL) strategy over the analysis period. This serves as a benchmark for evaluating any subsequent trading strategy.",,,,,,,5c40205f5ef43351,1f2ff3494e6c0960,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-fc6b143e,code,fr,ea2c56e16e1cec91,"# Assume we use the close prices from the hourly DataFrame as the HODL basis
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-fc6b143e,code,fr,ea2c56e16e1cec91,"# Assume we use the close prices from the hourly DataFrame as the HODL basis
 initial_investment = 10000  # in USDT
 first_price = bars_df['close'].iloc[0]
 bars_df['HODL_Value'] = initial_investment * (bars_df['close'] / first_price)
@@ -1059,7 +1059,7 @@ import matplotlib.pyplot as plt
 # plt.legend()
 # plt.show()
 ",,,,,,,,ea2c56e16e1cec91,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-23d474fa,markdown,fr,9440b316e4b96c34,"## 3. Détection des Pivots : Indicateur ZigZag
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-23d474fa,markdown,fr,9440b316e4b96c34,"## 3. Détection des Pivots : Indicateur ZigZag
 
 Cette section se concentre sur l'identification des points de retournement significatifs du marché à l'aide de l'indicateur ZigZag.
 
@@ -1090,7 +1090,7 @@ To identify significant trend reversals, we use the ZigZag indicator. Since Quan
 *   The function returns a list of pivots `(timestamp, price, type)`, ensuring strict alternation between High and Low.
 
 This list of pivots (`pivotList`) will serve as the basis for building our channels.",,,,,,,9440b316e4b96c34,7cd8804fe64305c7,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-b5dee86f,code,fr,d94e9180fe1ad798,"import pandas as pd
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-b5dee86f,code,fr,d94e9180fe1ad798,"import pandas as pd
 import numpy as np
 
 def classic_chart_zigzag(df, thresholdPercent=0.05):
@@ -1182,12 +1182,12 @@ def classic_chart_zigzag(df, thresholdPercent=0.05):
 
 pivotList = classic_chart_zigzag(bars_df[['time','close']], thresholdPercent=0.05)
 ",,,,,,,,d94e9180fe1ad798,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-852b8b77,markdown,fr,7339ed85e7ae1ea8,"### 3.2. Visualisation du ZigZag
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-852b8b77,markdown,fr,7339ed85e7ae1ea8,"### 3.2. Visualisation du ZigZag
 
 Nous affichons ici les prix de clôture horaires superposés avec l'indicateur ZigZag (lignes de connexion et marqueurs de pivots High/Low) pour vérifier visuellement la pertinence des points détectés.","### 3.2. ZigZag Visualization
 
 Here we display the hourly closing prices overlaid with the ZigZag indicator (connecting lines and High/Low pivot markers) to visually verify the relevance of the detected points.",,,,,,,7339ed85e7ae1ea8,af0e98d92fecef0f,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-1b0a3954,code,fr,3b7889adb2bd943c,"def plot_manual_zigzag(bars_df, pivotList):
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-1b0a3954,code,fr,3b7889adb2bd943c,"def plot_manual_zigzag(bars_df, pivotList):
     import plotly.graph_objects as go
 
     # A) lines for raw price
@@ -1253,7 +1253,7 @@ MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-Mult
 
 # plot_manual_zigzag(bars_df, pivotList)
 ",,,,,,,,3b7889adb2bd943c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-e688cbc3,markdown,fr,975febd5171baecc,"### 3.3. Préparation des Données Pivots pour les Canaux
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-e688cbc3,markdown,fr,975febd5171baecc,"### 3.3. Préparation des Données Pivots pour les Canaux
 
 Avant de construire les canaux, une étape cruciale est de préparer les données des pivots extraits par le ZigZag :
 
@@ -1268,7 +1268,7 @@ Before building the channels, a crucial step is to prepare the data of the pivot
 2.  **Adding `time_numeric`:** Conversion of the timestamp into seconds since the Unix epoch. **Essential** for geometric calculations (slope, y-intercept) that require a numeric and linear 'x' coordinate.
 3.  **High/Low Separation:** Creation of separate DataFrames (`high_pivots`, `low_pivots`).
 4.  **Storage for Verification:** Creation of NumPy copies (`all_high_pivots_for_check`, `all_low_pivots_for_check`) for quick containment checks when searching for the best lines.",,,,,,,975febd5171baecc,f875053dcb909c33,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-6dd76863,code,fr,cfa6135e1c79167c,"# Convert pivot list to DataFrame
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-6dd76863,code,fr,cfa6135e1c79167c,"# Convert pivot list to DataFrame
 pivots_df = pd.DataFrame(pivotList, columns=['time', 'price', 'type']) # type: +1 Low, -1 High
 
 # Convert time to numerical representation (seconds since epoch) for accurate line calculations
@@ -1292,7 +1292,7 @@ print(low_pivots.head())
 # Store all pivots for global checks later
 all_high_pivots_for_check = high_pivots[['time_numeric', 'price']].values
 all_low_pivots_for_check = low_pivots[['time_numeric', 'price']].values",,,,,,,,cfa6135e1c79167c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-8d86ce40,markdown,fr,ff3b15f40e03c4d1,"## 4. Construction des Canaux : Algorithme et Paramètres
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-8d86ce40,markdown,fr,ff3b15f40e03c4d1,"## 4. Construction des Canaux : Algorithme et Paramètres
 
 Cette section détaille l'algorithme utilisé pour tracer les lignes de support et de résistance formant les canaux, ainsi que la configuration des paramètres qui influencent ce processus.
 
@@ -1327,7 +1327,7 @@ The `find_best_channel_line_strict_weighted` function is at the core of our chan
 3.  **Parameterization:** `wp` and `rpf` are adjustable independently for each line type and scale.
 
 This approach ensures respect for the overall pivot structure while favoring recent dynamics.",,,,,,,ff3b15f40e03c4d1,a72eaeabb6d2b552,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-40187a37,code,fr,13e053cca8c15c5f,"# CELLULE 13 : Définitions des Fonctions 
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-40187a37,code,fr,13e053cca8c15c5f,"# CELLULE 13 : Définitions des Fonctions 
 
 import numpy as np
 import pandas as pd
@@ -1418,7 +1418,7 @@ def find_best_channel_line_strict_weighted(pivots_df, all_pivots_for_check_np, i
     strictly_valid_lines_info.sort(key=lambda x: x['wsse_recent'])
     best_line_info = strictly_valid_lines_info[0]
     return best_line_info['p1'], best_line_info['p2']",,,,,,,,13e053cca8c15c5f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-4ee3fae2,markdown,fr,839d9c54a1058212,"### 4.2. Configuration des Paramètres de Canal
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-4ee3fae2,markdown,fr,839d9c54a1058212,"### 4.2. Configuration des Paramètres de Canal
 
 Ici, nous définissons les jeux de paramètres (`wp` et `rpf`) qui seront utilisés pour construire les canaux à différentes échelles.
 
@@ -1429,7 +1429,7 @@ Here, we define the parameter sets (`wp` and `rpf`) that will be used to build t
 
 1.  **`final_config`:** Single selected configuration (potentially after optimization) for the final plot, snapshots, and possible backtesting. Contains `wp`/`rpf` for Support/Resistance of the Macro, Meso, and Micro levels.
 2.  **`configurations_to_explore`:** List of configurations generated to test the algorithm's sensitivity (e.g., variation of `wp_micro_sup` and `rpf_micro_sup`). The results will feed into a comparative visualization.",,,,,,,839d9c54a1058212,998a9ae513bf95af,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-4ca70894,code,fr,a28cff20236ab5a1,"# CELLULE 14 : Définition des Configurations
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-4ca70894,code,fr,a28cff20236ab5a1,"# CELLULE 14 : Définition des Configurations
 
 import itertools
 
@@ -1460,7 +1460,7 @@ for rpf_micsup in rpf_micro_sup_options:
 
 print(f""Nombre de configurations à explorer: {len(configurations_to_explore)}"")
 results_list_explore = [] # Liste séparée pour les résultats de l'exploration",,,,,,,,a28cff20236ab5a1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-47aed2cb,markdown,fr,dd8142e96ee22bf9,"## 5. Calcul et Analyse des Canaux
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-47aed2cb,markdown,fr,dd8142e96ee22bf9,"## 5. Calcul et Analyse des Canaux
 
 Exécution des calculs pour déterminer les lignes de canal selon les configurations définies, suivie de l'analyse et de la visualisation des résultats.
 
@@ -1473,7 +1473,7 @@ Execution of calculations to determine the channel lines according to the define
 ### 5.1. Parameter Exploration (Calculation)
 
 This cell runs the channel calculation for **all** the configurations defined in `configurations_to_explore`. The resulting pivots for each line of each configuration are stored in `results_df_explore`. This allows for subsequent comparative analysis.",,,,,,,dd8142e96ee22bf9,66b288bb09c25ae4,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-b5f1fd1e,code,fr,6599bfbcea449a9e,"# CELLULE 15 : Calcul en Boucle pour l'Exploration (CORRIGÉE - Ajout time_numeric dans get_pivot_info)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-b5f1fd1e,code,fr,6599bfbcea449a9e,"# CELLULE 15 : Calcul en Boucle pour l'Exploration (CORRIGÉE - Ajout time_numeric dans get_pivot_info)
 
 import pandas as pd
 import numpy as np
@@ -1625,12 +1625,12 @@ if not results_df_explore.empty:
         print(""WARN: Colonnes 'micro_sup_p1' ou 'micro_sup_p2' manquantes dans results_df_explore."")
         print(results_df_explore.head())
 else: print(""results_df_explore is empty."")",,,,,,,,6599bfbcea449a9e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-d0d21347,markdown,fr,cf5c05a99d356c9b,"### 5.2. Identification de la Configuration Cible (`final_config`)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-d0d21347,markdown,fr,cf5c05a99d356c9b,"### 5.2. Identification de la Configuration Cible (`final_config`)
 
 Examen des résultats de l'exploration (`results_df_explore`), potentiellement basé sur des critères visuels ou quantitatifs (non implémentés ici), pour sélectionner la configuration (`final_config`) qui semble la plus pertinente pour une analyse plus approfondie (visualisation finale, snapshots, backtesting).","### 5.2. Identification of the Target Configuration (`final_config`)
 
 Examination of the exploration results (`results_df_explore`), potentially based on visual or quantitative criteria (not implemented here), to select the configuration (`final_config`) that seems most relevant for a more in-depth analysis (final visualization, snapshots, backtesting).",,,,,,,cf5c05a99d356c9b,7cee3c54a4c85b5b,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-a7cfcca7,code,fr,8287ac2f10885f3e,"# CELLULE 16 : Identification Configuration Cible
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-a7cfcca7,code,fr,8287ac2f10885f3e,"# CELLULE 16 : Identification Configuration Cible
 
 target_p1_date = pd.Timestamp(""2025-04-07 07:00:00"")
 target_p2_date = pd.Timestamp(""2025-04-09 04:00:00"")
@@ -1713,7 +1713,7 @@ if len(meso_pivots_list) >= 2:
     except Exception as e: print(f""ERROR Final Micro: {e}"")
 
 print(""\nFinal channels calculated using selected configuration."")",,,,,,,,8287ac2f10885f3e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-3eb31afd,markdown,fr,9a1b447679e403e9,"### 5.3. Visualisation Finale (Configuration Cible)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-3eb31afd,markdown,fr,9a1b447679e403e9,"### 5.3. Visualisation Finale (Configuration Cible)
 
 Cette section utilise Plotly pour générer une visualisation complète intégrant :
 
@@ -1740,7 +1740,7 @@ This section uses Plotly to generate a complete visualization integrating:
 *   Distinct channel levels by color/style.
 *   Lines extended to the end of the data.
 *   Pivots defining each line highlighted (star markers).",,,,,,,9a1b447679e403e9,9493546a0b913d4e,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-671d22d6,code,fr,2ab90b771927d88a,"import plotly.graph_objects as go
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-671d22d6,code,fr,2ab90b771927d88a,"import plotly.graph_objects as go
 
 def plot_channels_and_zigzag(bars_df, pivotList, channel_definitions):
     
@@ -1849,7 +1849,7 @@ if 'final_channel_definitions' in locals():
 else:
     print(""ERREUR: `final_channel_definitions` non trouvées. Exécuter la cellule 16 pour recalculer les canaux finaux."")
 ",,,,,,,,2ab90b771927d88a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-d4b9dfb9,markdown,fr,bb1b023f6dd29064,"### 5.4. Visualisation Comparative (Exploration Paramètres)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-d4b9dfb9,markdown,fr,bb1b023f6dd29064,"### 5.4. Visualisation Comparative (Exploration Paramètres)
 
 Ce graphique utilise une grille de sous-graphiques (subplots) pour visualiser comment les canaux **Macro, Méso et Micro** varient en fonction des **différentes configurations testées** dans `configurations_to_explore`.
 
@@ -1872,7 +1872,7 @@ This chart uses a grid of subplots to visualize how the **Macro, Meso, and Micro
 *   All relevant channels (Macro, Meso, Micro) and ZigZag pivots are displayed in each zoomed subplot.
 
 Helps understand the **stability** and **sensitivity** of the algorithm to variations in the `wp` and `rpf` parameters.",,,,,,,bb1b023f6dd29064,e10bdfa771b0a0bc,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-c833a38a,code,fr,c084b497d6007054,"# CELLULE 28 : Visualisation 2D (Grille 4x4) Exploration - Tous Canaux, Zoom X/Y sur Pivots Meso par Config
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-c833a38a,code,fr,c084b497d6007054,"# CELLULE 28 : Visualisation 2D (Grille 4x4) Exploration - Tous Canaux, Zoom X/Y sur Pivots Meso par Config
 
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
@@ -2091,7 +2091,7 @@ if 'configs_to_plot' in locals() and configs_to_plot is not None:
             annot.update(font=dict(size=9))
 
     fig.show()",,,,,,,,c084b497d6007054,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-554e695f,markdown,fr,10b1e304046c44c4,"## 6. Analyse Temporelle : Snapshots Historiques
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-554e695f,markdown,fr,10b1e304046c44c4,"## 6. Analyse Temporelle : Snapshots Historiques
 
 Pour évaluer la robustesse et l'évolution des canaux dans le temps, nous recalculons l'ensemble de la structure de canaux (Macro, Méso, Micro) tels qu'ils auraient été tracés à différentes **dates passées (""snapshots"")**, en utilisant la **configuration fixe** `final_config`.
 
@@ -2124,7 +2124,7 @@ To assess the robustness and evolution of channels over time, we recalculate the
 4.  **Storage:** The resulting pivots and channel definitions (`snapshot_results`) are stored for each date.
 
 This makes it possible to check whether recent channels were already present or similar in the past.",,,,,,,10b1e304046c44c4,1d6d9404ccf9f3bb,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-8cd252d6,code,fr,de2d3f7b1376659f,"# CELLULE HELPER (MODIFIÉE) : Fonction pour Calculer Tous les Canaux à une Date Donnée AVEC FALLBACK
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-8cd252d6,code,fr,de2d3f7b1376659f,"# CELLULE HELPER (MODIFIÉE) : Fonction pour Calculer Tous les Canaux à une Date Donnée AVEC FALLBACK
 
 import pandas as pd
 import numpy as np
@@ -2305,8 +2305,8 @@ def calculate_all_channels_at_date(end_date_dt, full_history_df, config, zigzag_
         # traceback.print_exc()
         return None, None
 ",,,,,,,,de2d3f7b1376659f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-633111d6,markdown,fr,420fb2f4a5a1ae6b,Les canaux multi-échelles sont recalculés itérativement sur `tqdm` pour générer les snapshots historiques de Crypto-MultiCanal.,The multi-scale channels are iteratively recalculated over `tqdm` to generate the historical snapshots of Crypto-MultiCanal.,,,,,,,420fb2f4a5a1ae6b,55de25a249908fd8,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-c616695c,code,fr,4ad6913ca3f7e58a,"# CELLULE 29 : Calcul des Snapshots Historiques (Révisée)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-633111d6,markdown,fr,420fb2f4a5a1ae6b,Les canaux multi-échelles sont recalculés itérativement sur `tqdm` pour générer les snapshots historiques de Crypto-MultiCanal.,The multi-scale channels are iteratively recalculated over `tqdm` to generate the historical snapshots of Crypto-MultiCanal.,,,,,,,420fb2f4a5a1ae6b,55de25a249908fd8,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-c616695c,code,fr,4ad6913ca3f7e58a,"# CELLULE 29 : Calcul des Snapshots Historiques (Révisée)
 
 import pandas as pd
 import numpy as np
@@ -2398,12 +2398,12 @@ print(""\nCalcul des snapshots terminé."")
 successful_channel_calcs = sum(1 for r in snapshot_results.values() if r and r.get('channels') is not None)
 print(f""{successful_channel_calcs} / {len(snapshot_dates)} snapshots ont pu calculer au moins une partie des canaux."")
 ",,,,,,,,4ad6913ca3f7e58a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-515442aa,markdown,fr,553050437efafbba,"### 6.2. Analyse de Stabilité des Pivots (Optionnel)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-515442aa,markdown,fr,553050437efafbba,"### 6.2. Analyse de Stabilité des Pivots (Optionnel)
 
 Cette cellule analyse les résultats des snapshots (`snapshot_results`) pour quantifier la fréquence à laquelle les pivots définissant chaque ligne de canal (Macro, Méso, Micro - Support & Résistance) changent d'un snapshot à l'autre. Une faible fréquence de changement suggère une plus grande robustesse des canaux identifiés.","### 6.2. Pivot Stability Analysis (Optional)
 
 This cell analyzes the snapshot results (`snapshot_results`) to quantify how often the pivots defining each channel line (Macro, Meso, Micro - Support & Resistance) change from one snapshot to the next. A low change frequency suggests greater robustness of the identified channels.",,,,,,,553050437efafbba,6801a138c13b21d3,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-4b672c9a,code,fr,6fadf489a28f131e,"# CELLULE 29b (Nouvelle) : Analyse de la Stabilité des Pivots Définissant les Canaux
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-4b672c9a,code,fr,6fadf489a28f131e,"# CELLULE 29b (Nouvelle) : Analyse de la Stabilité des Pivots Définissant les Canaux
 
 import pandas as pd
 
@@ -2462,7 +2462,7 @@ else:
 
     else:
         print(""Impossible de générer les données de stabilité."")",,,,,,,,6fadf489a28f131e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-70f6f901,markdown,fr,b71528e6ea88a9da,"### 6.3. Visualisation des Snapshots (Configuration Cible)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-70f6f901,markdown,fr,b71528e6ea88a9da,"### 6.3. Visualisation des Snapshots (Configuration Cible)
 
 Ce graphique présente les résultats de l'analyse temporelle (basée sur `final_config`) sous forme de grille de sous-graphiques (subplots).
 
@@ -2491,7 +2491,7 @@ This chart presents the results of the temporal analysis (based on `final_config
 *   Each subplot **automatically zooms** into a time window and price range defined by the **pivots of the Meso and Micro channels** (if available, otherwise Macro) calculated for that specific snapshot, to better visualize the recent structure.
 
 Allows observation of how the hierarchical structure (calculated with `final_config`) has **evolved over time**.",,,,,,,b71528e6ea88a9da,0bd06fc78e6d1b4b,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-9a73e99e,code,fr,d09db38319759005,"# CELLULE 30 (MODIFIÉE) : Visualisation 2D Snapshots - Zoom Meso/Micro
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-9a73e99e,code,fr,d09db38319759005,"# CELLULE 30 (MODIFIÉE) : Visualisation 2D Snapshots - Zoom Meso/Micro
 
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
@@ -2675,7 +2675,7 @@ else:
             for i_annot, annot in enumerate(fig.layout.annotations):
                  if i_annot < n_snapshots_to_plot: annot.update(font=dict(size=9))
             fig.show()",,,,,,,,d09db38319759005,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-0305acb3,markdown,fr,8364d453b99539b1,"### 6.4. Visualisation des Snapshots (Configurations Multiples)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-0305acb3,markdown,fr,8364d453b99539b1,"### 6.4. Visualisation des Snapshots (Configurations Multiples)
 
 Similaire à la visualisation précédente, mais cette cellule génère une grille de snapshots **pour plusieurs configurations de canaux sélectionnées** (définies par `indices_configs_snapshots`).
 
@@ -2684,7 +2684,7 @@ Cela permet de comparer directement comment différentes configurations de `wp`/
 Similar to the previous visualization, but this cell generates a grid of snapshots **for several selected channel configurations** (defined by `indices_configs_snapshots`).
 
 This makes it possible to directly compare how different `wp`/`rpf` configurations would have influenced the perceived historical evolution of the channels. Each configuration generates its own complete snapshot chart. The zoom is also based on the Meso/Micro pivots (or Macro as a fallback) for each snapshot of each configuration.",,,,,,,8364d453b99539b1,7a36acb0242d3aaf,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-d10b79a4,code,fr,93e2f3450c011374,"# CELLULE 30b (MODIFIÉE) : Affichage Snapshots pour Plusieurs Configs - Zoom Meso/Micro
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-d10b79a4,code,fr,93e2f3450c011374,"# CELLULE 30b (MODIFIÉE) : Affichage Snapshots pour Plusieurs Configs - Zoom Meso/Micro
 
 import pandas as pd
 import numpy as np
@@ -2873,7 +2873,7 @@ for config_idx in indices_configs_snapshots:
 
 print(""\n--- Visualisation des snapshots pour les configurations sélectionnées terminée ---"")
 ",,,,,,,,93e2f3450c011374,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-f1ee62b2,markdown,fr,32e8facd2024ff44,"## 8. Optimisation par Algorithme Génétique (GA)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-f1ee62b2,markdown,fr,32e8facd2024ff44,"## 8. Optimisation par Algorithme Génétique (GA)
 
 Cette section utilise un algorithme génétique (implémenté avec la bibliothèque DEAP) pour explorer l'espace des paramètres de stratégies de trading basées sur les canaux multi-échelles pré-calculés. L'objectif est d'identifier des combinaisons de règles et de paramètres qui maximisent une métrique de performance (ici, l'équité finale) sur la période de simulation.
 
@@ -2902,7 +2902,7 @@ This section uses a genetic algorithm (implemented with the DEAP library) to exp
 7.  **(Optional) Manual Re-simulation:** Allow manual testing of a specific configuration discovered during a previous run or defined by the user.
 
 **Important:** The channel history used for evaluating fitness in the GA is based on the `final_config` selected in the previous section. The performance of the GA therefore depends directly on the relevance of this fixed channel configuration.",,,,,,,32e8facd2024ff44,9dd429f219b34fb4,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-1300680f,markdown,fr,4988ef8d7ac0d16c,"### 8.1. Préparation de l'Environnement GA
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-1300680f,markdown,fr,4988ef8d7ac0d16c,"### 8.1. Préparation de l'Environnement GA
 
 Cette sous-section configure les éléments nécessaires au fonctionnement de l'algorithme génétique.
 
@@ -2919,7 +2919,7 @@ This subsection configures the elements required for the genetic algorithm to ru
 *   **Helper Functions (`get_channel_value_at_time`, `check_conditions`, `calculate_position_size`, `apply_fees`) :** Utility functions for the simulation (channel value calculation, trade condition checking, position size calculation, fee application). The `apply_fees` function attempts to use QuantConnect's fee model or a simple fallback.
 *   **Calculating the Fixed Channel History (`channel_history_df`) :** **Crucial step**. Recalculates the state of the Macro/Meso/Micro channels (using the previously selected `final_config`) at regular intervals over the entire simulation period. This historical DataFrame will be used by the fitness function to determine the channel state at each time step without having to recalculate them for each GA individual, thereby significantly optimizing the process.
 *   **DEAP Configuration:** Initializes the tools of the DEAP library, defining how individuals are created, evaluated (via `evaluate_strategy`), crossed over (`mate`), mutated (`mutate`), and selected (`select`) for the following generations.",,,,,,,4988ef8d7ac0d16c,60be2708d4a526e0,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-47535ea1,code,fr,7d713804e3466711,"# CELLULE 7.1.1 : Espace Paramétrique pour le GA
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-47535ea1,code,fr,7d713804e3466711,"# CELLULE 7.1.1 : Espace Paramétrique pour le GA
 
 import itertools
 import random # Import random ici si pas déjà fait globalement
@@ -2955,9 +2955,9 @@ print(f""Espace paramétrique défini avec {len(param_keys)} paramètres."")
 # for key in param_keys:
 #     total_combinations_possible *= len(param_space[key])
 # print(f""Nombre total de combinaisons possibles dans cet espace : {total_combinations_possible:,}"")",,,,,,,,7d713804e3466711,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-e8bd1b31,markdown,fr,4b65f1cffd18865f,Définition de create_strategy_from_params pour convertir une combinaison du param_space en dictionnaire de stratégie (chromosome) utilisé par l'algorithme génétique.,Definition of create_strategy_from_params to convert a combination from param_space into a strategy dictionary (chromosome) used by the genetic algorithm.,,,,,,,4b65f1cffd18865f,7e133d8062431969,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-2e7e7f2e,markdown,fr,1b7f5a9b421c342f,Mise à jour des fonctions helper de simulation pour inclure channel_trend dans l'évaluation des signaux de canal.,Update of the simulation helper functions to include channel_trend in the evaluation of channel signals.,,,,,,,1b7f5a9b421c342f,f13464d0a92fbbfa,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-c14c7b18,code,fr,e15ced93f760f896,"# CELLULE 7.1.3 : Définition des Fonctions Helper pour Simulation GA (Syntaxe Finale Corrigée v9)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-e8bd1b31,markdown,fr,4b65f1cffd18865f,Définition de create_strategy_from_params pour convertir une combinaison du param_space en dictionnaire de stratégie (chromosome) utilisé par l'algorithme génétique.,Definition of create_strategy_from_params to convert a combination from param_space into a strategy dictionary (chromosome) used by the genetic algorithm.,,,,,,,4b65f1cffd18865f,7e133d8062431969,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-2e7e7f2e,markdown,fr,1b7f5a9b421c342f,Mise à jour des fonctions helper de simulation pour inclure channel_trend dans l'évaluation des signaux de canal.,Update of the simulation helper functions to include channel_trend in the evaluation of channel signals.,,,,,,,1b7f5a9b421c342f,f13464d0a92fbbfa,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-c14c7b18,code,fr,e15ced93f760f896,"# CELLULE 7.1.3 : Définition des Fonctions Helper pour Simulation GA (Syntaxe Finale Corrigée v9)
 
 import pandas as pd
 import numpy as np
@@ -3240,8 +3240,8 @@ def apply_fees(order, symbol_security_obj, fee_model_obj):
         return 0.0
 
 print(""Fonctions helper pour la simulation GA définies/mises à jour (Syntaxe v9 Finale, Lisibilité Améliorée)."")",,,,,,,,e15ced93f760f896,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-2cc350f5,markdown,fr,774148a2ab31115c,Simulation des stratégies de trading sur canaux fixes : application des règles bounce/breakout sur l'historique BTC horaire.,Simulation of trading strategies on fixed channels: application of bounce/breakout rules to hourly BTC history.,,,,,,,774148a2ab31115c,231b67890939d35e,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-879b12b7,code,fr,18bfe513924f0540,"# CELLULE 7.1.4 : Calcul de l'Historique des Canaux (basé sur final_config) (DÉBUT MODIFIÉ)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-2cc350f5,markdown,fr,774148a2ab31115c,Simulation des stratégies de trading sur canaux fixes : application des règles bounce/breakout sur l'historique BTC horaire.,Simulation of trading strategies on fixed channels: application of bounce/breakout rules to hourly BTC history.,,,,,,,774148a2ab31115c,231b67890939d35e,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-879b12b7,code,fr,18bfe513924f0540,"# CELLULE 7.1.4 : Calcul de l'Historique des Canaux (basé sur final_config) (DÉBUT MODIFIÉ)
 
 import pandas as pd
 from tqdm.notebook import tqdm
@@ -3315,8 +3315,8 @@ if loop_bars_all.empty:
 print(f""Période de simulation pour le GA: {loop_bars_all['time'].min()} à {loop_bars_all['time'].max()}"")
 
 ",,,,,,,,18bfe513924f0540,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-80a1e29e,markdown,fr,fe9bbc889ae181c3,"Configuration du framework DEAP (POPULATION_SIZE=50, GENERATIONS=20) : création des opérateurs génétiques et de la fonction de fitness pour optimiser les canaux ZigZag.","Configuration of the DEAP framework (POPULATION_SIZE=50, GENERATIONS=20): creation of genetic operators and the fitness function to optimize ZigZag channels.",,,,,,,fe9bbc889ae181c3,373f95d851f9b59b,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-a219bbdc,markdown,fr,64b0f51c97c31585,"### 8.2. Exécution de l'Algorithme Génétique
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-80a1e29e,markdown,fr,fe9bbc889ae181c3,"Configuration du framework DEAP (POPULATION_SIZE=50, GENERATIONS=20) : création des opérateurs génétiques et de la fonction de fitness pour optimiser les canaux ZigZag.","Configuration of the DEAP framework (POPULATION_SIZE=50, GENERATIONS=20): creation of genetic operators and the fitness function to optimize ZigZag channels.",,,,,,,fe9bbc889ae181c3,373f95d851f9b59b,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-a219bbdc,markdown,fr,64b0f51c97c31585,"### 8.2. Exécution de l'Algorithme Génétique
 
 Cette cellule lance l'algorithme génétique DEAP configuré précédemment.
 
@@ -3339,7 +3339,7 @@ This cell runs the previously configured DEAP genetic algorithm.
     *   Crossover and mutation operators are applied to create the new generation.
 *   **Tracking:** Statistics (min, max, avg fitness) are collected at each generation. The best individual found (`hof`) is retained.
 *   **Result:** Displays the best fitness (final equity) achieved and the parameters of the corresponding strategy.",,,,,,,64b0f51c97c31585,9525c14eb827c5ec,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-a8a01359,code,fr,fc4f8b8baf7c2fd1,"# CELLULE GA-2 : Exécution de l'Algorithme Génétique (Avec Logging)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-a8a01359,code,fr,fc4f8b8baf7c2fd1,"# CELLULE GA-2 : Exécution de l'Algorithme Génétique (Avec Logging)
 
 logger.info(""Lancement de l'algorithme génétique..."")
 memoization_cache.clear() # Vider le cache avant une nouvelle exécution
@@ -3391,7 +3391,7 @@ else:
 # Vider le cache après l'exécution
 memoization_cache.clear()
 logger.debug(""Cache de fitness vidé."")",,,,,,,,fc4f8b8baf7c2fd1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-5ba7ea22,markdown,fr,a4a770e89d59197f,"### 8.3. Analyse des Résultats du GA
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-5ba7ea22,markdown,fr,a4a770e89d59197f,"### 8.3. Analyse des Résultats du GA
 
 Après l'exécution de l'algorithme génétique, cette cellule analyse les résultats :
 
@@ -3408,7 +3408,7 @@ After running the genetic algorithm, this cell analyzes the results:
 3.  **Calculation of Performance Metrics:** For the best strategy, key metrics are calculated and displayed (Final Equity, Total PnL, Win Rate, Max Drawdown, Number of Trades, Total Fees).
 4.  **Display of the Equity Curve:** The performance curve of the best strategy is plotted.
 5.  **Parameter Recap:** The exact parameters of the best strategy found are displayed.",,,,,,,a4a770e89d59197f,2c0c7a82bcbb5fc8,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-2430debb,markdown,fr,6f3bc2633c7972aa,"### 8.4. Re-simulation Manuelle d'une Configuration Spécifique
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-2430debb,markdown,fr,6f3bc2633c7972aa,"### 8.4. Re-simulation Manuelle d'une Configuration Spécifique
 
 Cette cellule permet de tester ou de vérifier la performance d'une configuration de stratégie spécifique en dehors du processus d'optimisation du GA.
 
@@ -7561,7 +7561,7 @@ if 'best_individual' in locals() and best_individual is not None:
          else: logger.info(f""  - {key}: {value}"")
 else:
     logger.error(""Aucun meilleur individu trouvé par le GA. Impossible d'analyser les résultats."")",,,,,,,,459e330ecf80cdec,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb,cell-cd9d09f1,markdown,fr,0d3805f01386fa04,"# Partner Course Kit — Recherche ML RandomForest Sector Rotation
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/QCPartner-01-Research-ML-RandomForest-Python.ipynb,cell-cd9d09f1,markdown,fr,0d3805f01386fa04,"# Partner Course Kit — Recherche ML RandomForest Sector Rotation
 
 Ce notebook explore l'approche ML RandomForest pour la rotation sectorielle sur 9 ETFs sectoriels américains. Le scope pédagogique est d'identifier les meilleurs hyperparamètres et features pour la rotation sectorielle — mais la valeur d'apprentissage de ce notebook réside autant dans la **mesure honnête d'un edge minuscule** (CV à peine au-dessus de la baseline, et pour partie artefact de la validation) que dans la mécanique de l'algorithme.
 
@@ -7594,7 +7594,7 @@ This notebook explores the RandomForest ML approach for sector rotation across 9
 **Environment note**: This notebook uses QuantBook (QuantConnect Cloud). Any execution requires a QC Lab kernel — the values presented here come from the reference run on the frozen window `2015-01-01 → 2025-01-01` (end bound excluded), identical to that of the `main.py` backtest. The outputs are the actual outputs of this run, not fabricated values.
 
 **Honest reading**: the in-sample CV accuracy comes out **slightly above** the majority-class baseline (+0.0098), and this gap is fragile — the 5-fold validation of the pool is **optimistic** (detail in §3). The OOS backtest (Sharpe 0.556, kit README) remains positive because the **complete strategy** (4-position selection + bear filter) adds value beyond the classifier alone. Understanding why the RF is not the engine of the performance is as important as knowing how to tune it.",,,,,,,0d3805f01386fa04,12b2f9a660ea3e66,,,,,,,0d3805f01386fa04,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb,cell-41ab9944,code,fr,8745ccee35f36f1f,"from AlgorithmImports import *
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/QCPartner-01-Research-ML-RandomForest-Python.ipynb,cell-41ab9944,code,fr,8745ccee35f36f1f,"from AlgorithmImports import *
 from datetime import datetime
 qb = QuantBook()
 
@@ -7612,7 +7612,7 @@ spy = qb.add_equity(""SPY"", Resolution.DAILY).symbol
 print(f""Universe: {len(tickers)} sector ETFs + SPY"")
 print(f""Tickers: {', '.join(tickers)}"")
 print(f""Data window: {START.date()} -> {END.date()} (end excluded)"")",,,,,,,,8745ccee35f36f1f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb,cell-70d7edfe,markdown,fr,256db6777467c474,"## 1. Exploration des données sectorielles
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/QCPartner-01-Research-ML-RandomForest-Python.ipynb,cell-70d7edfe,markdown,fr,256db6777467c474,"## 1. Exploration des données sectorielles
 
 L'univers de travail couvre 9 ETFs sectoriels U.S. (XLK, XLF, XLV, XLE, XLY, XLP, XLI, XLU, XLRE) plus SPY comme benchmark. La fenêtre est **figée** (`START = 2015-01-01`, `END = 2025-01-01`, borne de fin exclue) — mêmes bornes que le backtest `main.py`, pour que recherche et production mesurent la même chose.
 
@@ -7621,7 +7621,7 @@ Le téléchargement via `qb.history` produit un DataFrame multi-index OHLCV sur 
 The working universe covers 9 U.S. sector ETFs (XLK, XLF, XLV, XLE, XLY, XLP, XLI, XLU, XLRE) plus SPY as benchmark. The window is **frozen** (`START = 2015-01-01`, `END = 2025-01-01`, end bound excluded) — the same bounds as the `main.py` backtest, so that research and production measure the same thing.
 
 The download via `qb.history` produces a multi-index OHLCV DataFrame across the 10 symbols, which we unstack into a close-price matrix for the performance and correlation analyses. **XLRE, the youngest ETF in the panel (listed since October 2015), bounds the common window** of the multi-asset comparisons: the next cell prints the available bars per symbol and the exact common window.",,,,,,,256db6777467c474,45cd6d814a524a2f,,,,,,,256db6777467c474,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb,cell-99971972,code,fr,9c1b23a5a71cb110,"# Download daily data over the fixed window (one call for all symbols)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/QCPartner-01-Research-ML-RandomForest-Python.ipynb,cell-99971972,code,fr,9c1b23a5a71cb110,"# Download daily data over the fixed window (one call for all symbols)
 history = qb.history(list(symbols.values()) + [spy], START, END, Resolution.DAILY)
 print(f""Data shape: {history.shape}"")
 
@@ -7635,7 +7635,7 @@ for t in close_prices.columns:
     print(f""  {t:<5} {s.index.min().date()} -> {s.index.max().date()} ({len(s)} bars)"")
 print(f""\nPrice summary (last 5 rows):"")
 close_prices.tail()",,,,,,,,9c1b23a5a71cb110,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb,cell-a1eca453,code,fr,be2154ffc84308ab,"# Returns and annualized performance (no risk-free rate)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/QCPartner-01-Research-ML-RandomForest-Python.ipynb,cell-a1eca453,code,fr,be2154ffc84308ab,"# Returns and annualized performance (no risk-free rate)
 returns = close_prices.pct_change(fill_method=None).dropna()
 print(f""\nCommon return window: {returns.index.min().date()} -> {returns.index.max().date()} ({len(returns)} days)"")
 
@@ -7652,7 +7652,7 @@ perf = pd.DataFrame({
 
 print(""Performance over the common window (annualized, no risk-free rate):"")
 print(perf.round(3))",,,,,,,,be2154ffc84308ab,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb,cell-fc6b143e,code,fr,e7ff60de2839bd72,"# Correlation matrix
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/QCPartner-01-Research-ML-RandomForest-Python.ipynb,cell-fc6b143e,code,fr,e7ff60de2839bd72,"# Correlation matrix
 import matplotlib.pyplot as plt
 
 corr = returns.corr()
@@ -7669,7 +7669,7 @@ plt.show()
 
 print(f""Avg correlation: {corr.values[np.triu_indices_from(corr.values, k=1)].mean():.3f}"")
 print(f""Max correlation: {corr.values[np.triu_indices_from(corr.values, k=1)].max():.3f}"")",,,,,,,,e7ff60de2839bd72,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb,cell-23d474fa,markdown,fr,756b419721bb1547,"## 2. Feature Engineering et Analyse d'Importance
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/QCPartner-01-Research-ML-RandomForest-Python.ipynb,cell-23d474fa,markdown,fr,756b419721bb1547,"## 2. Feature Engineering et Analyse d'Importance
 
 14 features sont calculées par symbole et par jour depuis l'historique OHLCV. Elles couvrent quatre familles : momentum (mom_5/10/20/50), moyennes mobiles (price_sma20, price_sma50, ratios croisés sma_ratio_5_20 et sma_ratio_20_50), volatilité et position (vol_20, position Bollinger, range_position — position du prix dans son range 50 jours), et oscillateurs (RSI 14j, MACD hist, volume ratio). Chaque feature est un proxy du signal technique qu'un discretionary trader regarderait.
 
@@ -7678,7 +7678,7 @@ La cellule d'importance via `rf.feature_importances_` (impurity-based Gini) donn
 14 features are computed per symbol and per day from the OHLCV history. They cover four families: momentum (mom_5/10/20/50), moving averages (price_sma20, price_sma50, cross ratios sma_ratio_5_20 and sma_ratio_20_50), volatility and position (vol_20, Bollinger position, range_position — the price's position within its 50-day range), and oscillators (RSI 14d, MACD hist, volume ratio). Each feature is a proxy for the technical signal a discretionary trader would look at.
 
 The importance cell via `rf.feature_importances_` (impurity-based Gini) gives a transparent ranking: we learn which features the model uses to partition the classes, and which ones are noise. It is the main diagnostic tool for iterating between rounds.",,,,,,,756b419721bb1547,f8a0bca0a12cabad,,,,,,,756b419721bb1547,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb,cell-b5dee86f,code,fr,9d8e45434741b9e3,"from sklearn.ensemble import RandomForestClassifier
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/QCPartner-01-Research-ML-RandomForest-Python.ipynb,cell-b5dee86f,code,fr,9d8e45434741b9e3,"from sklearn.ensemble import RandomForestClassifier
 from sklearn.preprocessing import StandardScaler
 import warnings
 warnings.filterwarnings('ignore')
@@ -7736,7 +7736,7 @@ def calculate_features(df_candle):
 
 print(""Feature engineering function defined."")
 print(""14 features: rsi, bb_position, macd_hist, mom_5/10/20/50, vol_20, volume_ratio, price_sma20/50, sma_ratio_5_20, sma_ratio_20_50, range_position"")",,,,,,,,9d8e45434741b9e3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb,cell-852b8b77,code,fr,ab051a21b77b1e8e,"# Build pooled training dataset (last 4 years of the fixed window)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/QCPartner-01-Research-ML-RandomForest-Python.ipynb,cell-852b8b77,code,fr,ab051a21b77b1e8e,"# Build pooled training dataset (last 4 years of the fixed window)
 all_X, all_y = [], []
 lookback = 252 * 4  # 4-year window
 unlabeled = 0
@@ -7767,7 +7767,7 @@ print(f""Training window: {hist.index.min().date()} -> {hist.index.max().date()}
 print(f""Training data: {X.shape[0]} samples, {X.shape[1]} features ({unlabeled} unlabeled bars dropped)"")
 print(f""Target distribution: down={int((y == 0).sum())}, up={int((y == 1).sum())}"")
 print(f""Class balance: {(y == 1).mean():.1%} positive"")",,,,,,,,ab051a21b77b1e8e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb,cell-1b0a3954,code,fr,0720fa729dabf7a8,"# Train RF and analyze feature importance
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/QCPartner-01-Research-ML-RandomForest-Python.ipynb,cell-1b0a3954,code,fr,0720fa729dabf7a8,"# Train RF and analyze feature importance
 rf = RandomForestClassifier(n_estimators=200, max_depth=6, min_samples_leaf=15, random_state=42, n_jobs=-1)
 rf.fit(X_scaled, y)
 
@@ -7783,7 +7783,7 @@ plt.show()
 print(""\nTop 5 features:"")
 for feat, imp in importance.tail(5).items():
     print(f""  {feat}: {imp:.4f}"")",,,,,,,,0720fa729dabf7a8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb,cell-e688cbc3,markdown,fr,b5f649582450fc89,"## 3. Itération 1 : RF Baseline (200 arbres, depth 6, 14 features)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/QCPartner-01-Research-ML-RandomForest-Python.ipynb,cell-e688cbc3,markdown,fr,b5f649582450fc89,"## 3. Itération 1 : RF Baseline (200 arbres, depth 6, 14 features)
 
 Configuration de référence avec les paramètres par défaut du `main.py`. Le but est d'établir une baseline honnête à laquelle les itérations suivantes seront comparées — pas de tuning excessif qui overfit au train set.
 
@@ -7808,7 +7808,7 @@ Reference configuration with the default parameters from `main.py`. The goal is 
 - **Training window** = 4 years (1008 days) — monthly retraining with rolling window
 
 **Validation**: stratified 5-fold cross-validation on the §2 dataset — an in-sample proxy, **not** a walk-forward OOS; the exact structure of this split (and why it is optimistic) is detailed in the reading that follows the cell. The distinction is central: the backtest OOS Sharpe includes the bear filter, the 4-position selection and the monthly rebalancing — the CV measures only the classifier.",,,,,,,b5f649582450fc89,2150228e1ac4d95f,,,,,,,b5f649582450fc89,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb,cell-6dd76863,code,fr,be307edaa178f3cb,"# Quick validation: walk-forward accuracy proxy
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/QCPartner-01-Research-ML-RandomForest-Python.ipynb,cell-6dd76863,code,fr,be307edaa178f3cb,"# Quick validation: walk-forward accuracy proxy
 from sklearn.model_selection import cross_val_score
 
 scores = cross_val_score(rf, X_scaled, y, cv=5, scoring='accuracy')
@@ -7826,7 +7826,7 @@ print(f""  probability_threshold = 0.55"")
 print(f""  max_positions = 4"")
 print(f""  allocation_pct = 0.90"")
 print(f""  lookback = {lookback} (4 years)"")",,,,,,,,be307edaa178f3cb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb,cell-8d86ce40,markdown,fr,36c94aa3f4be32fb,"## 4. Itération 2 : RF Optimisé (features sélectionnées + profondeur réduite)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/QCPartner-01-Research-ML-RandomForest-Python.ipynb,cell-8d86ce40,markdown,fr,36c94aa3f4be32fb,"## 4. Itération 2 : RF Optimisé (features sélectionnées + profondeur réduite)
 
 Deux hypothèses sont testées sur les apprentissages de l'analyse d'importance (§2) :
 
@@ -7841,7 +7841,7 @@ Two hypotheses are tested based on the learnings of the importance analysis (§2
 - **max_depth reduced to 4** (instead of 6): limits the tree's complexity, forces more general splits. Expected trade-off: less overfitting, but also less capture of non-linear interactions.
 
 The `probability_threshold` stays at **0.55**: the iteration isolates the effect of the two levers above, without changing a third one.",,,,,,,36c94aa3f4be32fb,5d981e4b42f02306,,,,,,,36c94aa3f4be32fb,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb,cell-40187a37,code,fr,eadea4cd26913bf3,"# Iteration 2: Feature selection + adjusted threshold
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/QCPartner-01-Research-ML-RandomForest-Python.ipynb,cell-40187a37,code,fr,eadea4cd26913bf3,"# Iteration 2: Feature selection + adjusted threshold
 top_features = importance[importance > 0.05].index.tolist()
 print(f""Selected {len(top_features)}/{len(X.columns)} features (importance > 0.05):"")
 print(f""  Features: {top_features}"")
@@ -7861,7 +7861,7 @@ print(f""  max_depth: 4 (vs 6 in Iteration 1)"")
 print(f""  5-fold CV accuracy: {scores2.mean():.4f} (+/- {scores2.std():.4f})"")
 print(f""  Edge over baseline: {scores2.mean() - max(y.mean(), 1-y.mean()):.4f}"")
 print(f""  Delta vs Iteration 1: {scores2.mean() - scores.mean():.4f}"")",,,,,,,,eadea4cd26913bf3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb,cell-4ee3fae2,code,fr,331326e2b368313c,"# Predictions at the last bar of the fixed window
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/QCPartner-01-Research-ML-RandomForest-Python.ipynb,cell-4ee3fae2,code,fr,331326e2b368313c,"# Predictions at the last bar of the fixed window
 print(f""\nPredictions at {close_prices.index.max().date()} (Iteration 2):"")
 for ticker in tickers:
     hist = history.loc[symbols[ticker]].tail(60)
@@ -7873,7 +7873,7 @@ for ticker in tickers:
     buy_prob = proba[1] if len(proba) > 1 else 0.5
     signal = ""BUY"" if buy_prob > 0.55 else ""HOLD""
     print(f""  {ticker}: P(buy)={buy_prob:.3f} [{signal}]"")",,,,,,,,331326e2b368313c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb,cell-4ca70894,markdown,fr,c73bfd5c209fc48c,"## 5. Calibration vers main.py
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/QCPartner-01-Research-ML-RandomForest-Python.ipynb,cell-4ca70894,markdown,fr,c73bfd5c209fc48c,"## 5. Calibration vers main.py
 
 Mapping des paramètres retenus entre le notebook de recherche et le `main.py` final. La calibration reporte les valeurs de l'Iteration 1 (baseline) — pas l'Iteration 2 — parce que la baseline est plus simple à enseigner et la mieux mesurée des deux (14 features vs 11, depth 6 vs 4, threshold 0.55 inchangé entre les deux itérations).
 
@@ -7882,7 +7882,7 @@ Mapping des paramètres retenus entre le notebook de recherche et le `main.py` f
 Mapping of the selected parameters between the research notebook and the final `main.py`. The calibration carries over the Iteration 1 (baseline) values — not Iteration 2 — because the baseline is simpler to teach and the better measured of the two (14 features vs 11, depth 6 vs 4, threshold 0.55 unchanged between the two iterations).
 
 **Key mapping**: the `main.py` (production) hyperparameters must be an **exact copy** of the values validated here. A single drift invalidates the comparison with the backtested Sharpe 0.556. Known and documented gap (#22429): the calibration cell prints `allocation_pct = 0.90` while `main.py` carries 0.95 — the production value prevails for the backtest.",,,,,,,c73bfd5c209fc48c,093583f8f3258c2d,,,,,,,c73bfd5c209fc48c,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb,cell-47aed2cb,code,fr,2cd93dd5242de86b,"print(""=""*60)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/QCPartner-01-Research-ML-RandomForest-Python.ipynb,cell-47aed2cb,code,fr,2cd93dd5242de86b,"print(""=""*60)
 print(""CALIBRATION: research.ipynb -> main.py"")
 print(""=""*60)
 print()
@@ -7905,7 +7905,7 @@ print(""  - L'Iteration 1 (baseline) offre un bon equilibre simplicite/performan
 print(""  - 14 features permettent une analyse d'importance informative pour l'etudiant"")
 print(""  - Le threshold 0.55 filtre suffisamment sans etre trop restrictif"")
 print(""  - Le bear filter (SPY<SMA200) reduit l'exposition en marchés baissiers"")",,,,,,,,2cd93dd5242de86b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb,cell-b5f1fd1e,markdown,fr,ff20f0e427288bde,"## Conclusion et Pistes d'Itération
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/QCPartner-01-Research-ML-RandomForest-Python.ipynb,cell-b5f1fd1e,markdown,fr,ff20f0e427288bde,"## Conclusion et Pistes d'Itération
 
 ### Résultats
 
@@ -7956,7 +7956,7 @@ MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-M
 - **3-class mode (BUY/FLAT/SELL)** — distinguishes the cases where the agent should exit, not only buy.
 - **Individualized stop-loss per position** (ATR-based) — a layer of risk management per trade.
 - **Compare with XGBoost and GradientBoosting** — the 02-ML-XGBoost kit explores this path.",,,,,,,ff20f0e427288bde,2ecafca473289adf,,,,,,,ff20f0e427288bde,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb,cell-cd9d09f1,markdown,fr,ec7cd534486881e0,"# Partner Course Kit - Recherche ML XGBoost Sector Rotation
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python.ipynb,cell-cd9d09f1,markdown,fr,ec7cd534486881e0,"# Partner Course Kit - Recherche ML XGBoost Sector Rotation
 
 Ce notebook explore l'approche ML XGBoost (Gradient Boosting) pour la rotation sectorielle sur 9 ETFs sectoriels américains. Le scope pédagogique dépasse la mécanique du gradient boosting : ce carnet mesure honnêtement ce qu'un modèle de régression peut — et ne peut pas — extraire d'un signal momentum sectoriel bruité.
 
@@ -7987,7 +7987,7 @@ This notebook explores the ML XGBoost (Gradient Boosting) approach to sector rot
 7. Conclusion and iteration paths
 
 **Environment note**: this notebook uses QuantBook (QuantConnect Cloud environment). The window is **frozen** at 2015-01-01 -> 2025-01-01 (end excluded), identical to the `main.py` backtest — the outputs are the true outputs of the reference run.",,,,,,,ec7cd534486881e0,ee30ddb6ff70b496,,,,,,,ec7cd534486881e0,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb,cell-41ab9944,code,fr,8745ccee35f36f1f,"from AlgorithmImports import *
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python.ipynb,cell-41ab9944,code,fr,8745ccee35f36f1f,"from AlgorithmImports import *
 from datetime import datetime
 qb = QuantBook()
 
@@ -8005,7 +8005,7 @@ spy = qb.add_equity(""SPY"", Resolution.DAILY).symbol
 print(f""Universe: {len(tickers)} sector ETFs + SPY"")
 print(f""Tickers: {', '.join(tickers)}"")
 print(f""Data window: {START.date()} -> {END.date()} (end excluded)"")",,,,,,,,8745ccee35f36f1f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb,cell-70d7edfe,markdown,fr,21dbec6675aec833,"## 1. Exploration des données sectorielles
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python.ipynb,cell-70d7edfe,markdown,fr,21dbec6675aec833,"## 1. Exploration des données sectorielles
 
 L'univers couvre 9 ETFs sectoriels U.S. + SPY, sur la fenêtre **figée** 2015-01-01 → 2025-01-01 (borne de fin exclue), identique à celle du backtest `main.py`. L'exploration ne sert pas seulement à vérifier que les données chargent : elle établit le **benchmark**. Chaque secteur a un profil rendement/risque propre, et le Sharpe annualisé sur la période nous dit quelle performance une stratégie *buy-and-hold* passive obtiendrait. La stratégie ML devra battre ce benchmark pour justifier sa complexité — sinon, elle ne fait que reproduire le marché en ajoutant du bruit et des coûts de transaction.
 
@@ -8014,7 +8014,7 @@ L'univers couvre 9 ETFs sectoriels U.S. + SPY, sur la fenêtre **figée** 2015-0
 The universe covers 9 U.S. sector ETFs + SPY, over the **frozen window** 2015-01-01 -> 2025-01-01 (end excluded), identical to the `main.py` backtest. The exploration does not merely check that the data loads: it establishes the **benchmark**. Each sector has its own return/risk profile, and the annualized Sharpe over the period tells us what a passive *buy-and-hold* strategy would achieve. The ML strategy must beat this benchmark to justify its complexity — otherwise it merely replicates the market while adding noise and transaction costs.
 
 **XLRE, the youngest ETF of the panel, bounds the common window** of comparisons: the cell prints the bars per symbol, the retained common window and the annualized performance table.",,,,,,,21dbec6675aec833,1cb01fab6929f8ac,,,,,,,21dbec6675aec833,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb,cell-99971972,code,fr,ca882307aa99d4fd,"# Download daily data over the fixed window (one call for all symbols)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python.ipynb,cell-99971972,code,fr,ca882307aa99d4fd,"# Download daily data over the fixed window (one call for all symbols)
 history = qb.history(list(symbols.values()) + [spy], START, END, Resolution.DAILY)
 print(f""Data shape: {history.shape}"")
 
@@ -8043,13 +8043,13 @@ perf = pd.DataFrame({
 
 print(""\nPerformance over the common window (annualized, no risk-free rate):"")
 print(perf.round(3))",,,,,,,,ca882307aa99d4fd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb,cell-a1eca453,markdown,fr,9ada2533aae48528,"## 2. Feature Engineering (20 indicateurs)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python.ipynb,cell-a1eca453,markdown,fr,9ada2533aae48528,"## 2. Feature Engineering (20 indicateurs)
 
 Le modèle XGBoost utilise 20 features techniques, soit 6 de plus que le RandomForest : aux indicateurs standards (RSI, Bollinger, MACD, Momentum) s'ajoutent Stochastique, ATR ratio, volatilité 5j, rendements 1j/5j/20j et ratios SMA supplémentaires. L'hypothèse est que ces features supplémentaires capturent le **régime de volatilité** et la dynamique court-terme que le RandomForest ne voyait pas. C'est une hypothèse à confronter aux données : si l'importance des features montre que les nouvelles variables dominent, l'extension était justifiée ; si ce sont toujours les mêmes (mom_50, vol_20), l'apport est marginal.
 ","## 2. Feature Engineering (20 indicators)
 
 The XGBoost model uses 20 technical features, 6 more than the RandomForest: on top of the standard indicators (RSI, Bollinger, MACD, Momentum) it adds Stochastic, ATR ratio, 5-day volatility, 1/5/20-day returns and additional SMA ratios. The hypothesis is that these extra features capture the **volatility regime** and short-term dynamics that the RandomForest could not see. This is a hypothesis to confront with the data: if feature importance shows the new variables dominating, the extension was justified; if it is still the same ones (mom_50, vol_20), the contribution is marginal.",,,,,,,9ada2533aae48528,4dd81046d5560f4f,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb,cell-fc6b143e,code,fr,ce16bf2e88337823,"from sklearn.ensemble import GradientBoostingRegressor
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python.ipynb,cell-fc6b143e,code,fr,ce16bf2e88337823,"from sklearn.ensemble import GradientBoostingRegressor
 from sklearn.preprocessing import StandardScaler
 from sklearn.model_selection import cross_val_score
 import warnings
@@ -8144,7 +8144,7 @@ feature_names = [""rsi"", ""bb_position"", ""macd_hist"", ""stoch_k"", ""atr_rat
     ""range_position"", ""return_1d"", ""return_5d"", ""return_20d""]
 print(f""Feature engineering defined: {len(feature_names)} features"")
 print(f""Extra features vs RF: stoch_k, atr_ratio, vol_5, sma_10_50, return_1d, return_5d"")",,,,,,,,ce16bf2e88337823,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb,cell-23d474fa,code,fr,e9943667fc8e0299,"# Build pooled training dataset (regression target: 20-day forward return)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python.ipynb,cell-23d474fa,code,fr,e9943667fc8e0299,"# Build pooled training dataset (regression target: 20-day forward return)
 all_X, all_y = [], []
 lookback = 252 * 3  # 3-year window, last 3 years of the fixed window
 
@@ -8171,7 +8171,7 @@ print(f""Training window: {hist.index.min().date()} -> {hist.index.max().date()}
 print(f""Training data: {X.shape[0]} samples, {X.shape[1]} features"")
 print(f""Target (20d fwd return): mean={y.mean():.4f}, std={y.std():.4f}"")
 print(f""Target range: [{y.min():.4f}, {y.max():.4f}]"")",,,,,,,,e9943667fc8e0299,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb,cell-b5dee86f,markdown,fr,7940280d470c770c,"## 3. Itération 1 : GBM Baseline (100 arbres, depth 4, lr=0.05)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python.ipynb,cell-b5dee86f,markdown,fr,7940280d470c770c,"## 3. Itération 1 : GBM Baseline (100 arbres, depth 4, lr=0.05)
 
 Configuration de référence du `main.py`. On utilise `GradientBoostingRegressor` en mode **régression** — prédire le rendement futur continu (et non une classification binaire up/down) permet de différencier les secteurs au-delà du simple positif/négatif, et d'ordonner les signaux par force. La fenêtre de training est de 3 ans (756 jours) : un compromis entre assez de données pour estimer 20 features et une pertinence du signal (un marché de 2018 n'est pas un marché de 2024). La validation se fait en 5-fold cross-validation sur l'échantillon d'entraînement.
 
@@ -8181,7 +8181,7 @@ Paramètres : `n_estimators=100`, `max_depth=4`, `learning_rate=0.05`, `min_samp
 Reference configuration from `main.py`. We use `GradientBoostingRegressor` in **regression** mode — predicting the continuous future return (rather than a binary up/down classification) differentiates sectors beyond mere positive/negative, and orders signals by strength. The training window is 3 years (756 days): a trade-off between enough data to estimate 20 features and signal relevance (a 2018 market is not a 2024 market). Validation uses 5-fold cross-validation on the training sample.
 
 Parameters: `n_estimators=100`, `max_depth=4`, `learning_rate=0.05`, `min_samples_leaf=15`, `subsample=0.8`.",,,,,,,7940280d470c770c,221cd062dae0ac1c,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb,cell-852b8b77,code,fr,2e6bcefe64649d08,"# Iteration 1: GBM Baseline
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python.ipynb,cell-852b8b77,code,fr,2e6bcefe64649d08,"# Iteration 1: GBM Baseline
 gbm1 = GradientBoostingRegressor(
     n_estimators=100, max_depth=4, learning_rate=0.05,
     min_samples_leaf=15, subsample=0.8, random_state=42,
@@ -8203,7 +8203,7 @@ importance = pd.Series(gbm1.feature_importances_, index=X.columns).sort_values(a
 print(f""\nTop 5 features:"")
 for feat, imp in importance.tail(5).items():
     print(f""  {feat}: {imp:.4f}"")",,,,,,,,2e6bcefe64649d08,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb,cell-1b0a3954,code,fr,bd480d5dece7f056,"# Feature importance plot
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python.ipynb,cell-1b0a3954,code,fr,bd480d5dece7f056,"# Feature importance plot
 import matplotlib.pyplot as plt
 
 fig, ax = plt.subplots(figsize=(10, 8))
@@ -8212,12 +8212,12 @@ ax.set_title('Feature Importance - GradientBoosting (100 trees, depth 4, lr=0.05
 ax.set_xlabel('Importance')
 plt.tight_layout()
 plt.show()",,,,,,,,bd480d5dece7f056,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb,cell-e688cbc3,markdown,fr,648d9bbc663eafaf,"## 4. Itération 2 : GBM Optimisé (lr ajusté, features sélectionnées)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python.ipynb,cell-e688cbc3,markdown,fr,648d9bbc663eafaf,"## 4. Itération 2 : GBM Optimisé (lr ajusté, features sélectionnées)
 
 La deuxième itération tente deux leviers classiques d'optimisation : (1) **sélection de features** — ne garder que celles d'importance > 0.03 pour réduire le bruit et le surajustement ; (2) **lr plus agressif** (0.1 vs 0.05) avec plus d'arbres (200 vs 100) et un subsample plus faible (0.7 vs 0.8) pour plus de randomness. L'intention est d'améliorer la généralisation. Le verdict de la cellule suivante est **contre-intuitif et honnête** : cette ""optimisation"" dégrade la performance, et c'est une leçon aussi importante qu'un succès.","## 4. Iteration 2: Optimized GBM (tuned lr, selected features)
 
 The second iteration pulls two classic optimization levers: (1) **feature selection** — keep only features with importance > 0.03 to reduce noise and overfitting; (2) **more aggressive lr** (0.1 vs 0.05) with more trees (200 vs 100) and a lower subsample (0.7 vs 0.8) for more randomness. The intent is to improve generalization. The next cell's verdict is **counter-intuitive and honest**: this ""optimization"" degrades performance, and that is a lesson as valuable as a success.",,,,,,,648d9bbc663eafaf,7a310e7dddf25327,,,,,,,648d9bbc663eafaf,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb,cell-6dd76863,code,fr,9c924acdd695769b,"# Iteration 2: Feature selection + adjusted learning rate
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python.ipynb,cell-6dd76863,code,fr,9c924acdd695769b,"# Iteration 2: Feature selection + adjusted learning rate
 top_features = importance[importance > 0.03].index.tolist()
 print(f""Selected {len(top_features)}/{len(X.columns)} features (importance > 0.03):"")
 print(f""  Features: {top_features}"")
@@ -8242,7 +8242,7 @@ print(f""  n_estimators: 200 (vs 100), lr: 0.1 (vs 0.05), subsample: 0.7 (vs 0.8
 print(f""  5-fold CV R2: {scores2_r2.mean():.4f} (+/- {scores2_r2.std():.4f})"")
 print(f""  5-fold CV RMSE: {np.sqrt(-scores2_mse.mean()):.4f}"")
 print(f""  Delta R2 vs Iteration 1: {scores2_r2.mean() - scores_r2.mean():.4f}"")",,,,,,,,9c924acdd695769b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb,cell-8d86ce40,code,fr,f78220896385d736,"# Predictions at the last bar of the fixed window
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python.ipynb,cell-8d86ce40,code,fr,f78220896385d736,"# Predictions at the last bar of the fixed window
 print(f""\nPredictions at {close_prices.index.max().date()} (Iteration 2):"")
 for ticker in tickers:
     hist = history.loc[symbols[ticker]].tail(60)
@@ -8253,7 +8253,7 @@ for ticker in tickers:
     pred = gbm2.predict(latest)[0]
     signal = ""BUY"" if pred > 0 else ""HOLD""
     print(f""  {ticker}: predicted_20d_return={pred:.4f} [{signal}]"")",,,,,,,,f78220896385d736,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb,cell-40187a37,markdown,fr,a538d9c947cf9966,"## 5. Analyse des prédictions par régime (Bull/Bear)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python.ipynb,cell-40187a37,markdown,fr,a538d9c947cf9966,"## 5. Analyse des prédictions par régime (Bull/Bear)
 
 Comparer la qualité des prédictions en régime haussier vs baissier est crucial : un modèle qui prédit bien en bull mais rate les bear n'est pas investissable, parce que les pertes en bear annulent les gains en bull (et le drawdown tue la composabilité). La cellule suivante décompose le **taux de réussite directionnel** (signe prédit vs signe réalisé du rendement 20j) par régime, avec deux garde-fous : le régime n'est défini qu'à partir de la première SMA200 disponible, et la comparaison se fait à un **always-buy** (part de rendements réalisés positifs) — le plancher naturel d'un marché qui monte.
 
@@ -8262,7 +8262,7 @@ Comparer la qualité des prédictions en régime haussier vs baissier est crucia
 Comparing prediction quality in bullish versus bearish regimes is crucial: a model that predicts well in bull but misses bear is not investable, because bear losses cancel bull gains (and drawdown kills compounding). The next cell breaks down the **directional hit rate** (predicted vs realized sign of the 20-day return) by regime, with two guard rails: the regime is only defined once the first SMA200 exists, and the comparison is against an **always-buy** floor (share of positive realized returns) — the natural baseline of a rising market.
 
 **Reading caveat**: the evaluation is **in-sample** (the evaluated bars are the model's training bars) — absolute rates are inflated; only the relative comparison across regimes and against always-buy is informative.",,,,,,,a538d9c947cf9966,ee86c4145113e980,,,,,,,a538d9c947cf9966,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb,cell-4ee3fae2,code,fr,2be9669479caa2a9,"# Regime analysis: bull vs bear prediction quality
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python.ipynb,cell-4ee3fae2,code,fr,2be9669479caa2a9,"# Regime analysis: bull vs bear prediction quality
 # In-sample: the evaluated bars are the training bars of gbm2 (same 3-year window)
 spy_closes_full = close_prices[""SPY""].dropna()
 spy_sma200 = spy_closes_full.rolling(200).mean()
@@ -8311,13 +8311,13 @@ if rows:
         print(f""Conclusion: bear filter (max 2 positions, threshold > 0.005) is {'justified' if delta > 0 else 'may need adjustment'}"")
 else:
     print(""Insufficient data for regime analysis (need >= 20 observations per regime)"")",,,,,,,,2be9669479caa2a9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb,cell-4ca70894,markdown,fr,f21cb4615774f093,"## 6. Calibration vers main.py
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python.ipynb,cell-4ca70894,markdown,fr,f21cb4615774f093,"## 6. Calibration vers main.py
 
 Mapping des paramètres retenus entre le notebook de recherche et le `main.py` exécutable en production. C'est l'étape où la recherche se transforme en stratégie déployable : les hyperparamètres validés (ou, ici, le constat d'absence de signal) déterminent ce que l'algorithme en production fera réellement. La calibration honnête consiste à reporter les paramètres **tels que mesurés**, pas tels qu'on aurait voulu qu'ils soient.
 ","## 6. Calibration to main.py
 
 Mapping of the retained parameters between the research notebook and the production-executable `main.py`. This is the step where research turns into a deployable strategy: the validated hyperparameters (or, here, the finding of no signal) determine what the production algorithm will actually do. Honest calibration means reporting the parameters **as measured**, not as one would have liked them to be.",,,,,,,f21cb4615774f093,0fac020facdab38f,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb,cell-47aed2cb,code,fr,ef2d3c7889845a5c,"print(""=""*60)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python.ipynb,cell-47aed2cb,code,fr,ef2d3c7889845a5c,"print(""=""*60)
 print(""CALIBRATION: research.ipynb -> main.py"")
 print(""=""*60)
 print()
@@ -8342,7 +8342,7 @@ print(""  - Plus de features (20 vs 14)"")
 print(""  - Training window plus court (3 ans vs 4 ans)"")
 print(""  - Rebalancing plus frequent (bi-weekly vs monthly)"")
 print(""  - Plus de positions (5 vs 4)"")",,,,,,,,ef2d3c7889845a5c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb,cell-b5f1fd1e,markdown,fr,f5eec933b99df7fe,"## Conclusion et Pistes d'Itération
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python.ipynb,cell-b5f1fd1e,markdown,fr,f5eec933b99df7fe,"## Conclusion et Pistes d'Itération
 
 ### Résultats
 
@@ -8387,7 +8387,7 @@ MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-M
 - Test native XGBoost (xgboost library) rather than sklearn GBM
 - Add an RF + GBM ensemble for prediction diversification
 - Test an ATR-based stop-loss per position",,,,,,,f5eec933b99df7fe,07b4de15dd8ee50a,,,,,,,f5eec933b99df7fe,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb,cell-cd9d09f1,markdown,fr,792399472b35b786,"# Partner Course Kit - Recherche Framework Composite (Alpha Models)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/QCPartner-01-Research-Framework-Composite-Python.ipynb,cell-cd9d09f1,markdown,fr,792399472b35b786,"# Partner Course Kit - Recherche Framework Composite (Alpha Models)
 
 Ce notebook explore l'approche QC Framework avec un modèle composite combinant deux alpha models :
 1. **SectorMomentum** : long secteurs avec momentum positif au-dessus de SMA200 (9 sector ETFs)
@@ -8422,7 +8422,7 @@ This notebook explores the QC Framework approach with a composite model combinin
 7. Calibration toward main.py — mapping of the selected parameters
 
 **Note**: this notebook uses **QuantBook** (QuantConnect Cloud environment). Execution is **via QC Lab only** — no local execution. The data window is **frozen** (`2015-01-01 → 2025-01-01`, end bound excluded), identical to that of the `main.py` backtest: the values quoted come from this reference run, and a re-run reproduces the same figures.",,,,,,,792399472b35b786,9c9121f8501eeb14,,,,,,,792399472b35b786,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb,cell-41ab9944,code,fr,c6e54ab9d33a68f7,"from AlgorithmImports import *
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/QCPartner-01-Research-Framework-Composite-Python.ipynb,cell-41ab9944,code,fr,c6e54ab9d33a68f7,"from AlgorithmImports import *
 from datetime import datetime
 qb = QuantBook()
 
@@ -8449,7 +8449,7 @@ print(f""Sector universe: {len(sector_tickers)} ETFs"")
 print(f""Defensive universe: {len(defensive_tickers)} assets"")
 print(f""Total: {len(set(sector_tickers + defensive_tickers))} unique assets (XLU shared) + SPY"")
 print(f""Data window: {START.date()} -> {END.date()} (end excluded)"")",,,,,,,,c6e54ab9d33a68f7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb,cell-70d7edfe,markdown,fr,0eba0301bbecbfbc,"## 1. Analyse des Univers
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/QCPartner-01-Research-Framework-Composite-Python.ipynb,cell-70d7edfe,markdown,fr,0eba0301bbecbfbc,"## 1. Analyse des Univers
 
 Deux univers coexistent dans le Framework : **9 ETFs sectoriels** (le sleeve offensif, celui du SectorMomentum) et **3 actifs refuges** (TLT obligations longues, GLD or, XLU utilities — le sleeve defensive), XLU étant compté dans les deux. SPY sert de benchmark et de déclencheur de régime.
 
@@ -8458,7 +8458,7 @@ La cellule suivante télécharge les données sur la fenêtre figée et imprime 
 Two universes coexist in the Framework: **9 sector ETFs** (the offensive sleeve, the SectorMomentum one) and **3 safe-haven assets** (TLT long-term Treasuries, GLD gold, XLU utilities — the defensive sleeve), with XLU counted in both. SPY serves as benchmark and regime trigger.
 
 The next cell downloads the data over the frozen window and prints two things: the available bars per symbol (XLRE, the youngest ETF, bounds the common window — same constraint as in kits 01 and 02) and the **annualized performance table** (return, vol, Sharpe) per asset. It is this table that establishes the benchmark: what a passive buy-and-hold on each asset would have returned — the reference that the rotation and the defensive sleeve must beat or complement.",,,,,,,0eba0301bbecbfbc,eb063e175a22566d,,,,,,,0eba0301bbecbfbc,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb,cell-99971972,code,fr,5962a469b7f81998,"# Download daily data over the fixed window for all assets (one call)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/QCPartner-01-Research-Framework-Composite-Python.ipynb,cell-99971972,code,fr,5962a469b7f81998,"# Download daily data over the fixed window for all assets (one call)
 unique_tickers = list(dict.fromkeys(sector_tickers + defensive_tickers))  # XLU kept once
 all_symbols = {**sector_symbols, **defensive_symbols, ""SPY"": spy}
 history = qb.history(list(all_symbols.values()), START, END, Resolution.DAILY)
@@ -8493,7 +8493,7 @@ print(""\n--- Defensive Assets ---"")
 print(perf.loc[perf.index.isin(defensive_tickers)].round(3))
 print(""\n--- Benchmark ---"")
 print(perf.loc[['SPY']].round(3))",,,,,,,,5962a469b7f81998,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb,cell-a1eca453,code,fr,5dd00fd46ccdde0b,"# Correlation: sectors vs defensive
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/QCPartner-01-Research-Framework-Composite-Python.ipynb,cell-a1eca453,code,fr,5dd00fd46ccdde0b,"# Correlation: sectors vs defensive
 import matplotlib.pyplot as plt
 
 corr = returns.corr()
@@ -8521,7 +8521,7 @@ print(f""Sector-defensive pairs: {len(sector_def_corr)}"")
 print(f""Avg sector-defensive correlation: {np.mean(sector_def_corr):.3f}"")
 print(f""Min sector-defensive correlation: {np.min(sector_def_corr):.3f}"")
 print(f""Max sector-defensive correlation: {np.max(sector_def_corr):.3f}"")",,,,,,,,5dd00fd46ccdde0b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb,cell-fc6b143e,markdown,fr,0d85a580d047dbf7,"## 2. Alpha Model 1 : SectorMomentum
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/QCPartner-01-Research-Framework-Composite-Python.ipynb,cell-fc6b143e,markdown,fr,0d85a580d047dbf7,"## 2. Alpha Model 1 : SectorMomentum
 
 Le premier alpha model génère un signal simple par secteur : `signal = (close > SMA200) ET (momentum_126j > 0)`. La cellule suivante mesure sa **fréquence d'activation** — quel pourcentage du temps chaque secteur satisfait les deux conditions (le calcul démarre quand la SMA200 existe, et XLRE dispose de moins de barres).
 
@@ -8530,7 +8530,7 @@ Cette fréquence est un diagnostic, pas un objectif : un signal actif 100 % du t
 The first alpha model generates a simple signal per sector: `signal = (close > SMA200) AND (momentum_126d > 0)`. The next cell measures its **activation frequency** — what percentage of the time each sector satisfies the two conditions (the computation starts when the SMA200 exists, and XLRE has fewer bars).
 
 This frequency is a diagnostic, not a target: a signal active 100% of the time would be pure beta, not alpha; a signal active 10% of the time would be too rare to build a diversified portfolio. The **dispersion across sectors** is the raw material of rotation: it is what tells whether all sectors carry the signal at the same time (no rotation possible) or whether the regimes diverge.",,,,,,,0d85a580d047dbf7,b2746d2ad4a21fad,,,,,,,0d85a580d047dbf7,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb,cell-23d474fa,code,fr,7a3dd9066547d45e,"# Simulate SectorMomentum alpha signal
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/QCPartner-01-Research-Framework-Composite-Python.ipynb,cell-23d474fa,code,fr,7a3dd9066547d45e,"# Simulate SectorMomentum alpha signal
 lookback_mom = 126
 sma_period = 200
 
@@ -8560,7 +8560,7 @@ mom_df = pd.DataFrame(momentum_signals).T
 print(""SectorMomentum signal frequency (% of time active):"")
 print(mom_df.round(3).sort_values('combined_signal_pct', ascending=False))
 print(f""\nAvg active time: {mom_df['combined_signal_pct'].mean():.1%}"")",,,,,,,,7a3dd9066547d45e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb,cell-b5dee86f,markdown,fr,52c45c6a19a82461,"## 3. Alpha Model 2 : Defensive
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/QCPartner-01-Research-Framework-Composite-Python.ipynb,cell-b5dee86f,markdown,fr,52c45c6a19a82461,"## 3. Alpha Model 2 : Defensive
 
 Le sleeve defensive se déclenche par régime : **bear = SPY < SMA200** (le régime n'est défini qu'à partir de la première SMA200 disponible — le warm-up de l'indicateur). La cellule suivante mesure la fréquence du régime bear sur la fenêtre commune, la performance annualisée de chaque actif **par régime**, et le spread bear−bull qui en découle.
 
@@ -8569,7 +8569,7 @@ La question n'est pas « les refuges montent-ils ? » mais « montent-ils **quan
 The defensive sleeve is triggered by regime: **bear = SPY < SMA200** (the regime is defined only from the first available SMA200 — the indicator's warm-up). The next cell measures the frequency of the bear regime over the common window, the annualized performance of each asset **by regime**, and the resulting bear−bull spread.
 
 The question is not ""do safe havens rise?"" but ""do they rise **when the market falls**?"" — an asset that earns in bull and loses in bear is not a safe haven, whatever its full-period Sharpe. The printed table makes it possible to qualify each candidate (TLT, GLD, XLU) on this precise criterion.",,,,,,,52c45c6a19a82461,675ac4c0182485eb,,,,,,,52c45c6a19a82461,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb,cell-852b8b77,code,fr,9c694912e46180e5,"# Simulate Defensive alpha signal and bear regime frequency
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/QCPartner-01-Research-Framework-Composite-Python.ipynb,cell-852b8b77,code,fr,9c694912e46180e5,"# Simulate Defensive alpha signal and bear regime frequency
 spy_closes_full = close_prices[""SPY""].dropna()
 spy_sma200 = spy_closes_full.rolling(sma_period).mean()
 # Regime defined only once the 200-day SMA exists
@@ -8594,7 +8594,7 @@ for dt in defensive_tickers:
         bear_ret = returns[dt][bear_mask].mean() * 252
         bull_ret = returns[dt][bull_mask].mean() * 252
         print(f""  {dt}: bear={bear_ret:.2%}, bull={bull_ret:.2%}, spread={bear_ret-bull_ret:.2%}"")",,,,,,,,9c694912e46180e5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb,cell-1b0a3954,markdown,fr,6cf9235e4ee6b13c,"## 4. Corrélation entre les deux Alpha Signals
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/QCPartner-01-Research-Framework-Composite-Python.ipynb,cell-1b0a3954,markdown,fr,6cf9235e4ee6b13c,"## 4. Corrélation entre les deux Alpha Signals
 
 La cellule suivante calcule la corrélation des rendements **equal-weight** entre les deux sleeves (secteurs equal-weight vs refuges equal-weight), globalement puis stratifiée par régime. C'est le test de diversification : deux sleeves corrélés à 1 ne sont qu'un seul sleeve plus compliqué ; deux sleeves décorrelés lissent la courbe.
 
@@ -8603,7 +8603,7 @@ Le point de vigilance est connu des praticiens : les corrélations **varient par
 The next cell computes the **equal-weight** return correlation between the two sleeves (equal-weight sectors vs equal-weight safe havens), overall then stratified by regime. This is the diversification test: two sleeves correlated at 1 are just one more complicated sleeve; two decorrelated sleeves smooth the curve.
 
 The point of vigilance is well known to practitioners: correlations **vary by regime**, and precisely in the wrong direction — it is in stress that they tend to converge. An ""acceptable"" full-period correlation can mask a much higher stress correlation.",,,,,,,6cf9235e4ee6b13c,387f9a89a3e34967,,,,,,,6cf9235e4ee6b13c,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb,cell-e688cbc3,code,fr,4a98390b0d95d902,"# Compute signal correlation: sector momentum returns vs defensive returns
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/QCPartner-01-Research-Framework-Composite-Python.ipynb,cell-e688cbc3,code,fr,4a98390b0d95d902,"# Compute signal correlation: sector momentum returns vs defensive returns
 # Reuse bear_mask and bull_mask from the bear regime cell
 bear_aligned = bear_mask
 
@@ -8627,7 +8627,7 @@ print(f""  Full period: {corr_full:.3f}"")
 print(f""  Bull regime: {corr_bull:.3f}"")
 print(f""  Bear regime: {corr_bear:.3f}"")
 print(f""\nDiversification benefit: {'STRONG' if abs(corr_full) < 0.3 else 'MODERATE' if abs(corr_full) < 0.6 else 'WEAK'}"")",,,,,,,,4a98390b0d95d902,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb,cell-6dd76863,markdown,fr,f58503b999fef128,"## 5. Allocation Optimale
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/QCPartner-01-Research-Framework-Composite-Python.ipynb,cell-6dd76863,markdown,fr,f58503b999fef128,"## 5. Allocation Optimale
 
 La cellule suivante teste **5 allocations proxy** (50/50 → 90/10) entre les deux alpha models — avec la **bascule de régime** que le Framework applique réellement : en jour bear (SPY < SMA 200), `BEAR_TILT = 0.5` transfère la moitié du poids sectoriel vers le sleeve défensif ; en jour bull, l'allocation nominale s'applique. Le proxy reste **simplifié** (poids journaliers fixes par régime, pas de coûts) : il compare des dosages, il ne remplace pas le backtest `main.py`.
 
@@ -8636,7 +8636,7 @@ Historique du kit : avant correction du code, les deux branches de la bascule ca
 The next cell tests **5 proxy allocations** (50/50 → 90/10) between the two alpha models — with the **regime switch** the Framework actually applies: on a bear day (SPY < SMA 200), `BEAR_TILT = 0.5` transfers half of the sector weight to the defensive sleeve; on a bull day, the nominal allocation applies. The proxy remains **simplified** (fixed daily weights per regime, no costs): it compares blends, it does not replace the `main.py` backtest.
 
 Kit history: before the code was corrected, both branches of the switch computed the same sum (addition is commutative) and `is_bear_day` was a no-op — the measured frontier was then **decreasing** and pointed to 50/50. The shape of the frontier printed by the cell is therefore also **the signature that the switch is active**: it is the positive control of the mechanism.",,,,,,,f58503b999fef128,a201e1e375103af9,,,,,,,f58503b999fef128,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb,cell-8d86ce40,code,fr,05119f34bc1b4a9b,"# Simulate different allocations
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/QCPartner-01-Research-Framework-Composite-Python.ipynb,cell-8d86ce40,code,fr,05119f34bc1b4a9b,"# Simulate different allocations
 allocations = [(50, 50), (60, 40), (70, 30), (80, 20), (90, 10)]
 
 results = []
@@ -8674,7 +8674,7 @@ alloc_df = pd.DataFrame(results)
 print(""Allocation analysis (simplified proxy, not actual backtest):"")
 print(alloc_df.round(4).to_string(index=False))
 print(f""\nBest allocation (by Sharpe proxy): {alloc_df.loc[alloc_df['Sharpe'].idxmax(), 'Sector%']}/{alloc_df.loc[alloc_df['Sharpe'].idxmax(), 'Def%']}"")",,,,,,,,05119f34bc1b4a9b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb,cell-40187a37,markdown,fr,be87c6eae0103f7b,"## 6. Calibration du MaxDrawdown Circuit Breaker
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/QCPartner-01-Research-Framework-Composite-Python.ipynb,cell-40187a37,markdown,fr,be87c6eae0103f7b,"## 6. Calibration du MaxDrawdown Circuit Breaker
 
 La couche Risk Management du Framework coupe l'exposition quand le drawdown du portefeuille franchit **15 %** (`MaxDrawdownCircuitBreaker`, seuil fixé dans `main.py`). La cellule suivante caractérise la **distribution des drawdowns SPY** sur la fenêtre commune (proxy pour le drawdown du portefeuille) : drawdown maximum et moyen, et temps passé sous chaque seuil (5 %, 10 %, 15 %, 20 %, 25 %).
 
@@ -8683,7 +8683,7 @@ La question de calibration : un seuil à 15 % protège-t-il des **crashs** ou co
 The Framework's Risk Management layer cuts exposure when the portfolio drawdown crosses **15%** (`MaxDrawdownCircuitBreaker`, threshold set in `main.py`). The next cell characterizes the **distribution of SPY drawdowns** over the common window (proxy for the portfolio drawdown): maximum and mean drawdown, and time spent below each threshold (5%, 10%, 15%, 20%, 25%).
 
 The calibration question: does a 15% threshold protect against **crashes**, or does it cut at the heart of **recurring corrections**? The printed distribution answers — and the cell itself concludes with a `may trigger frequently` that will need to be read precisely.",,,,,,,be87c6eae0103f7b,446d703f94075889,,,,,,,be87c6eae0103f7b,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb,cell-4ee3fae2,code,fr,27f347769063f5b6,"# Drawdown analysis for SPY (proxy for portfolio)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/QCPartner-01-Research-Framework-Composite-Python.ipynb,cell-4ee3fae2,code,fr,27f347769063f5b6,"# Drawdown analysis for SPY (proxy for portfolio)
 spy_ret = returns['SPY'] if 'SPY' in returns.columns else returns.iloc[:, -1]
 cumulative = (1 + spy_ret).cumprod()
 peak = cumulative.expanding().max()
@@ -8699,7 +8699,7 @@ for threshold in [0.05, 0.10, 0.15, 0.20, 0.25]:
     print(f""  DD > {threshold:.0%}: {pct_time:.1%} of the time"")
 
 print(f""\nCircuit breaker at 15%: {'appropriate' if drawdown.min() > -0.30 else 'may trigger frequently'}"")",,,,,,,,27f347769063f5b6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb,cell-4ca70894,markdown,fr,3bfa656e6ea4d23c,"## 7. Calibration vers main.py
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/QCPartner-01-Research-Framework-Composite-Python.ipynb,cell-4ca70894,markdown,fr,3bfa656e6ea4d23c,"## 7. Calibration vers main.py
 
 La cellule finale formalise le **mapping** entre les paramètres explorés dans ce notebook de recherche et les choix définitifs du main.py.
 
@@ -8732,7 +8732,7 @@ The final cell formalizes the **mapping** between the parameters explored in thi
 - The allocation proxy (§5) is **over-optimistic** vs the real backtest (tx costs, slippage, path-dependence).
 - The 15% circuit breaker is **conservative** vs the 20-25% standards.
 - The XLU sector is kept in the defensive universe **despite its structural failure in bear** (cf §3) — a simplification choice.",,,,,,,3bfa656e6ea4d23c,f9f29118cbd2ae7c,,,,,,,3bfa656e6ea4d23c,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb,cell-47aed2cb,code,fr,9cc784c7433388c1,"print(""=""*60)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/QCPartner-01-Research-Framework-Composite-Python.ipynb,cell-47aed2cb,code,fr,9cc784c7433388c1,"print(""=""*60)
 print(""CALIBRATION: research.ipynb -> main.py"")
 print(""=""*60)
 print()
@@ -8757,7 +8757,7 @@ print(""  - L'approche Framework separe les preoccupations (alpha, risk, executi
 print(""  - Deux alpha models decorreles offrent une meilleure diversification"")
 print(""  - Le circuit breaker a 15% protege contre les crashs majeurs"")
 print(""  - L'allocation 70/30 privilegie le momentum tout en gardant une couverture defensive"")",,,,,,,,9cc784c7433388c1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb,cell-b5f1fd1e,markdown,fr,b0b980dbe4bd6a0a,"## Conclusion et Pistes d'Itération
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/QCPartner-01-Research-Framework-Composite-Python.ipynb,cell-b5f1fd1e,markdown,fr,b0b980dbe4bd6a0a,"## Conclusion et Pistes d'Itération
 
 ### Synthèse des résultats de recherche
 
@@ -8872,20 +8872,20 @@ MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Mome
 ","**Reading the recommendations.** The final JSON codifies the lesson as concrete changes for `main.py`: extend the period (include 2020 and 2022), reduce leverage 2→1.5. This is the operational translation of the walk-forward verdict. The `current_sharpe: 2.53` remains documented as the number **not to be trusted** — it is kept not as a performance, but as the proof of the defect this analysis exposes.
 
 **What this notebook teaches, beyond the numbers.** A backtest is only valid if it includes hostile regimes; a Sharpe without a drawdown is half a measurement; a leverage that has not been tested out-of-sample is a gamble. Robustness is not a high Sharpe — it is a Sharpe that **holds** when the regime turns, and a drawdown a real investor can live through without giving up.",,,,,,,2c25e853fcd648b1,f87378a56e02ee80,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb,xgboost-interp-benchmark,markdown,fr,a60b1d7b33e9d8df,"**Lecture du benchmark.** Sur la fenêtre commune 2015-10-09 → 2024-12-31 (annualisé, sans taux sans risque) : **XLK (Technology) domine avec un Sharpe de 0.962** (22.8 % annualisé pour 23.7 % de vol), devant XLY (0.695) et XLI (0.688). SPY, le benchmark passif, est à **0.840** — c'est la barre à franchir. **XLE ferme la marche à 0.365** avec la volatilité la plus élevée (30.2 %), et XLRE (0.415) traîne son entrée en bourse tardive : l'écart premier-dernier est du simple au 2.6× — matière première de la rotation sectorielle, et avertissement contre l'extrapolation d'un régime récent (la décennie lisse le rallye 2023-2024 avec des années plates 2015-2017).","**Reading the benchmark.** Over the common window 2015-10-09 -> 2024-12-31 (annualized, no risk-free rate): **XLK (Technology) dominates with a Sharpe of 0.962** (22.8% annualized for 23.7% vol), ahead of XLY (0.695) and XLI (0.688). SPY, the passive benchmark, sits at **0.840** — that is the bar to clear. **XLE brings up the rear at 0.365** with the highest volatility (30.2%), and XLRE (0.415) drags its late exchange listing: the first-to-last spread is 1 to 2.6x — the raw material of sector rotation, and a warning against extrapolating a recent regime (the decade smooths the 2023-2024 rally with flat years 2015-2017).",,,,,,,a60b1d7b33e9d8df,2f0b15b312f9785d,,,,,,,a60b1d7b33e9d8df,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb,xgboost-interp-training,markdown,fr,417bee7555fd3acc,"**Lecture du jeu d'entraînement.** 6624 échantillons, 20 features, target = rendement forward 20 jours (fenêtre 2021-12-29 → 2024-12-31, 3 ans). La statistique critique est la **cible elle-même** : mean = 0.0076, std = 0.0564, range [-0.2252, +0.2704]. Le ratio signal/bruit est défavorable — le rendement moyen sur 20 jours (~0.76 %) est petit devant sa volatilité (~5.6 %). Un modèle qui prédirait simplement la moyenne aurait une erreur (RMSE) d'environ 0.0564. C'est le **plancher à battre** : la cellule suivante va montrer si le GBM fait mieux que ce plancher, et de combien.","**Reading the training set.** 6624 samples, 20 features, target = 20-day forward return (window 2021-12-29 -> 2024-12-31, 3 years). The critical statistic is the **target itself**: mean = 0.0076, std = 0.0564, range [-0.2252, +0.2704]. The signal-to-noise ratio is unfavorable — the average 20-day return (~0.76%) is small against its volatility (~5.6%). A model that simply predicted the mean would have an error (RMSE) of about 0.0564. That is the **floor to beat**: the next cell will show whether the GBM does better than this floor, and by how much.",,,,,,,417bee7555fd3acc,b710246974706637,,,,,,,417bee7555fd3acc,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb,xgboost-interp-r2-baseline,markdown,fr,5cbeb93e105e7b58,"**Lecture du R² baseline — un signal faible, mesuré honnêtement.** Le R² en 5-fold CV est de **0.0425** (±0.0830). Pour contexte, un R² de 0 signifie « aussi bon que prédire la moyenne » ; l'intervalle (±0.0830) **englobe 0** — le R² est statistiquement indistinguable de zéro. Le RMSE de **0.0553** contre une target_std de 0.0564 donne un ratio de **0.9802** : le modèle ne réduit l'erreur que de ~2 % par rapport au plancher « prédire la moyenne ». En clair, **le GBM n'apprend presque rien** du signal momentum sectoriel sur cette cible.
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python.ipynb,xgboost-interp-benchmark,markdown,fr,a60b1d7b33e9d8df,"**Lecture du benchmark.** Sur la fenêtre commune 2015-10-09 → 2024-12-31 (annualisé, sans taux sans risque) : **XLK (Technology) domine avec un Sharpe de 0.962** (22.8 % annualisé pour 23.7 % de vol), devant XLY (0.695) et XLI (0.688). SPY, le benchmark passif, est à **0.840** — c'est la barre à franchir. **XLE ferme la marche à 0.365** avec la volatilité la plus élevée (30.2 %), et XLRE (0.415) traîne son entrée en bourse tardive : l'écart premier-dernier est du simple au 2.6× — matière première de la rotation sectorielle, et avertissement contre l'extrapolation d'un régime récent (la décennie lisse le rallye 2023-2024 avec des années plates 2015-2017).","**Reading the benchmark.** Over the common window 2015-10-09 -> 2024-12-31 (annualized, no risk-free rate): **XLK (Technology) dominates with a Sharpe of 0.962** (22.8% annualized for 23.7% vol), ahead of XLY (0.695) and XLI (0.688). SPY, the passive benchmark, sits at **0.840** — that is the bar to clear. **XLE brings up the rear at 0.365** with the highest volatility (30.2%), and XLRE (0.415) drags its late exchange listing: the first-to-last spread is 1 to 2.6x — the raw material of sector rotation, and a warning against extrapolating a recent regime (the decade smooths the 2023-2024 rally with flat years 2015-2017).",,,,,,,a60b1d7b33e9d8df,2f0b15b312f9785d,,,,,,,a60b1d7b33e9d8df,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python.ipynb,xgboost-interp-training,markdown,fr,417bee7555fd3acc,"**Lecture du jeu d'entraînement.** 6624 échantillons, 20 features, target = rendement forward 20 jours (fenêtre 2021-12-29 → 2024-12-31, 3 ans). La statistique critique est la **cible elle-même** : mean = 0.0076, std = 0.0564, range [-0.2252, +0.2704]. Le ratio signal/bruit est défavorable — le rendement moyen sur 20 jours (~0.76 %) est petit devant sa volatilité (~5.6 %). Un modèle qui prédirait simplement la moyenne aurait une erreur (RMSE) d'environ 0.0564. C'est le **plancher à battre** : la cellule suivante va montrer si le GBM fait mieux que ce plancher, et de combien.","**Reading the training set.** 6624 samples, 20 features, target = 20-day forward return (window 2021-12-29 -> 2024-12-31, 3 years). The critical statistic is the **target itself**: mean = 0.0076, std = 0.0564, range [-0.2252, +0.2704]. The signal-to-noise ratio is unfavorable — the average 20-day return (~0.76%) is small against its volatility (~5.6%). A model that simply predicted the mean would have an error (RMSE) of about 0.0564. That is the **floor to beat**: the next cell will show whether the GBM does better than this floor, and by how much.",,,,,,,417bee7555fd3acc,b710246974706637,,,,,,,417bee7555fd3acc,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python.ipynb,xgboost-interp-r2-baseline,markdown,fr,5cbeb93e105e7b58,"**Lecture du R² baseline — un signal faible, mesuré honnêtement.** Le R² en 5-fold CV est de **0.0425** (±0.0830). Pour contexte, un R² de 0 signifie « aussi bon que prédire la moyenne » ; l'intervalle (±0.0830) **englobe 0** — le R² est statistiquement indistinguable de zéro. Le RMSE de **0.0553** contre une target_std de 0.0564 donne un ratio de **0.9802** : le modèle ne réduit l'erreur que de ~2 % par rapport au plancher « prédire la moyenne ». En clair, **le GBM n'apprend presque rien** du signal momentum sectoriel sur cette cible.
 
 Les features les plus importantes (`sma_10_50` : 0.164, `atr_ratio` : 0.147, `mom_50` : 0.147, `vol_20` : 0.112) répondent à l'hypothèse du §2 : les features **ajoutées** vs le RF (atr_ratio, sma_10_50) se placent en haut du classement — l'extension n'était pas inutile, mais le pouvoir prédictif global reste marginal. Ce n'est pas un échec du modèle — c'est la réalité du signal : les rendements sectoriels à 20 jours sont dominés par le bruit, pas par des features techniques observables. Même réserve que pour le RF : la CV découpe le pool par blocs de tickers (`KFold` sans shuffle, puisque le GBM est un régresseur) avec cibles chevauchantes — lecture optimiste.","**Reading the baseline R² — a weak signal, honestly measured.** The 5-fold CV R² is **0.0425** (±0.0830). For context, an R² of 0 means ""as good as predicting the mean""; the interval (±0.0830) **spans 0** — the R² is statistically indistinguishable from zero. The RMSE of **0.0553** against a target_std of 0.0564 gives a ratio of **0.9802**: the model reduces error by only ~2% relative to the ""predict the mean"" floor. Plainly, **the GBM learns almost nothing** from the sector momentum signal on this target.
 
 The most important features (`sma_10_50`: 0.164, `atr_ratio`: 0.147, `mom_50`: 0.147, `vol_20`: 0.112) answer the §2 hypothesis: the features **added** vs the RF (atr_ratio, sma_10_50) rank at the top — the extension was not useless, but the overall predictive power remains marginal. This is not a model failure — it is the reality of the signal: 20-day sector returns are dominated by noise, not by observable technical features. Same caveat as the RF kit: the CV splits the pooled set into contiguous ticker blocks (`KFold` without shuffle, since the GBM is a regressor) with overlapping targets — an optimistic reading.",,,,,,,5cbeb93e105e7b58,20ce7d3e0ee86445,,,,,,,5cbeb93e105e7b58,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb,xgboost-interp-iter2,markdown,fr,ec5e11adc1609bd0,"**Lecture de l'itération 2 — l'optimisation qui dégrade.** La sélection de 8 features sur 20 et le lr plus agressif (0.1) produisent un R² de **-0.0230** (±0.1455) — **pire** que la baseline (0.0425), et pire même que la moyenne (R² = 0). Le delta R² de **-0.0655** est sans ambiguïté : l'""optimisation"" a dégradé le modèle. Pourquoi ? Deux effets cumulés : (1) supprimer 12 features retire du signal (même faible) avec le bruit ; (2) un lr de 0.1 sur 200 arbres surajuste l'échantillon d'entraînement, et la CV 5-fold le sanctionne. C'est la leçon classique du ML appliqué à la finance : sur un signal faible (R² ≈ 0), **l'optimisation agressive amplifie le surajustement** plutôt que de découvrir de la structure. La conclusion honnête est que la baseline (itération 1) est préférable, et que la marge d'amélioration par hyperparamétrage est négligeable tant que le signal fondamental est absent.","**Reading iteration 2 — the optimization that degrades.** Selecting 8 features out of 20 and the more aggressive lr (0.1) produce an R² of **-0.0230** (±0.1455) — **worse** than the baseline (0.0425), and worse even than the mean (R² = 0). The R² delta of **-0.0655** is unambiguous: the ""optimization"" degraded the model. Why? Two compounding effects: (1) dropping 12 features removes (weak) signal along with the noise; (2) an lr of 0.1 over 200 trees overfits the training sample, and the 5-fold CV punishes it. This is the classic lesson of ML applied to finance: on a weak signal (R² ≈ 0), **aggressive optimization amplifies overfitting** rather than uncovering structure. The honest conclusion is that the baseline (iteration 1) is preferable, and that the room for improvement through hyperparameter tuning is negligible as long as the fundamental signal is absent.",,,,,,,ec5e11adc1609bd0,87ee27a155a647c4,,,,,,,ec5e11adc1609bd0,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb,xgboost-interp-predictions,markdown,fr,b2de7160ccd10aed,"**Lecture des prédictions à date.** Au 2024-12-31 (dernière barre de la fenêtre figée), le modèle itération 2 prédit **3 BUY sur 9** : XLRE (**+3.15 %** prédit sur 20j), XLE (+2.84 %), XLI (+0.39 %) — les 6 autres sont en HOLD, tous légèrement négatifs (XLK -0.31 %, XLY -2.47 %, XLF -0.80 %...).
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python.ipynb,xgboost-interp-iter2,markdown,fr,ec5e11adc1609bd0,"**Lecture de l'itération 2 — l'optimisation qui dégrade.** La sélection de 8 features sur 20 et le lr plus agressif (0.1) produisent un R² de **-0.0230** (±0.1455) — **pire** que la baseline (0.0425), et pire même que la moyenne (R² = 0). Le delta R² de **-0.0655** est sans ambiguïté : l'""optimisation"" a dégradé le modèle. Pourquoi ? Deux effets cumulés : (1) supprimer 12 features retire du signal (même faible) avec le bruit ; (2) un lr de 0.1 sur 200 arbres surajuste l'échantillon d'entraînement, et la CV 5-fold le sanctionne. C'est la leçon classique du ML appliqué à la finance : sur un signal faible (R² ≈ 0), **l'optimisation agressive amplifie le surajustement** plutôt que de découvrir de la structure. La conclusion honnête est que la baseline (itération 1) est préférable, et que la marge d'amélioration par hyperparamétrage est négligeable tant que le signal fondamental est absent.","**Reading iteration 2 — the optimization that degrades.** Selecting 8 features out of 20 and the more aggressive lr (0.1) produce an R² of **-0.0230** (±0.1455) — **worse** than the baseline (0.0425), and worse even than the mean (R² = 0). The R² delta of **-0.0655** is unambiguous: the ""optimization"" degraded the model. Why? Two compounding effects: (1) dropping 12 features removes (weak) signal along with the noise; (2) an lr of 0.1 over 200 trees overfits the training sample, and the 5-fold CV punishes it. This is the classic lesson of ML applied to finance: on a weak signal (R² ≈ 0), **aggressive optimization amplifies overfitting** rather than uncovering structure. The honest conclusion is that the baseline (iteration 1) is preferable, and that the room for improvement through hyperparameter tuning is negligible as long as the fundamental signal is absent.",,,,,,,ec5e11adc1609bd0,87ee27a155a647c4,,,,,,,ec5e11adc1609bd0,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python.ipynb,xgboost-interp-predictions,markdown,fr,b2de7160ccd10aed,"**Lecture des prédictions à date.** Au 2024-12-31 (dernière barre de la fenêtre figée), le modèle itération 2 prédit **3 BUY sur 9** : XLRE (**+3.15 %** prédit sur 20j), XLE (+2.84 %), XLI (+0.39 %) — les 6 autres sont en HOLD, tous légèrement négatifs (XLK -0.31 %, XLY -2.47 %, XLF -0.80 %...).
 
 Les **magnitudes sont plausibles** : aucune ne dépasse +3.2 % sur 20 jours, contre un rendement moyen historique de +0.76 % et un maximum observé de +27 %. Le modèle est **sélectif et contrarian** : il favorise les secteurs délaissés de 2024 (real estate, énergie) et se méfie des leaders du rally (XLK, XLY). Le signal différentiel entre secteurs — l'écart XLRE vs XLY atteint 5.6 pts — est ce que la couche portefeuille (top-5 positions) exploite ; les niveaux absolus restent à prendre avec prudence vu le R² de l'itération 2 (-0.023).","**Reading the predictions as of the last bar.** At 2024-12-31 (last bar of the frozen window), the iteration-2 model predicts **3 BUY out of 9**: XLRE (**+3.15%** predicted over 20 days), XLE (+2.84%), XLI (+0.39%) — the other 6 are HOLD, all slightly negative (XLK -0.31%, XLY -2.47%, XLF -0.80%...).
 
 The **magnitudes are plausible**: none exceeds +3.2% over 20 days, against a historical average return of +0.76% and an observed maximum of +27%. The model is **selective and contrarian**: it favors the sectors neglected in 2024 (real estate, energy) and distrusts the rally leaders (XLK, XLY). The differential signal between sectors — the XLRE vs XLY spread reaches 5.6 points — is what the portfolio layer (top-5 positions) exploits; the absolute levels remain to be taken with caution given iteration 2's R² (-0.023).",,,,,,,b2de7160ccd10aed,cbddabe1d4ce5bd8,,,,,,,b2de7160ccd10aed,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb,xgboost-interp-regime,markdown,fr,91a4157231914330,"**Lecture du régime — le modèle touche mieux en bear, le filtre reste à arbitrer.** L'analyse tourne (bear : 1980 barres, bull : 4644, 9 secteurs) : **hit rate bear 0.829 vs always-buy 0.553** (+27.6 pts), **bull 0.728 vs 0.565** (+16.3 pts). Deux lectures en tension :
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python.ipynb,xgboost-interp-regime,markdown,fr,91a4157231914330,"**Lecture du régime — le modèle touche mieux en bear, le filtre reste à arbitrer.** L'analyse tourne (bear : 1980 barres, bull : 4644, 9 secteurs) : **hit rate bear 0.829 vs always-buy 0.553** (+27.6 pts), **bull 0.728 vs 0.565** (+16.3 pts). Deux lectures en tension :
 
 1. **En absolu, le modèle surperforme le plancher dans les deux régimes**, et davantage en bear : le signal directionnel existe et est plus net quand le marché baisse — bon signe pour un rotateur sectoriel.
 2. **La cellule imprime `may need adjustment`** parce que son critère est le delta bull−bear du hit rate (**-0.101**) — mais ce critère évalue le **bear filter** (réduire à 2 positions + durcir le seuil en bear), pas le modèle. Un delta négatif ne dit pas que le filtre est mauvais : il dit que le modèle est *relativement* meilleur là où le filtre le contraint le plus.
@@ -8896,25 +8896,25 @@ Avec la réserve in-sample (taux gonflés par l'évaluation sur les barres d'ent
 2. **The cell prints `may need adjustment`** because its criterion is the bull-bear hit-rate delta (**-0.101**) — but that criterion evaluates the **bear filter** (reduce to 2 positions + tighten the threshold in bear), not the model. A negative delta does not say the filter is bad: it says the model is *relatively* better exactly where the filter constrains it most.
 
 With the in-sample caveat (rates inflated by evaluating on training bars), the honest conclusion is: **the numbers do not settle the bear-filter tuning** — a walk-forward evaluation would be needed to know whether the bear advantage survives out of sample.",,,,,,,91a4157231914330,61fadca31f0eeef7,,,,,,,91a4157231914330,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb,xgboost-interp-calibration,markdown,fr,eddf568257406227,"**Lecture de la calibration.** Les paramètres retenus sont ceux de l'itération 1 (baseline) — le verdict de l'itération 2 (R² négatif) a convaincu de garder la configuration de référence. C'est une calibration **défensive** : face à un signal faible (R² 0.0425, statistiquement ≈ 0), on ne risque pas d'hyperparamètres agressifs. Le rebalancing bi-weekly et la fenêtre de training 3 ans restent les choix opérationnels. La calibration honnête ici n'est pas ""voici les meilleurs paramètres"" mais ""voici les paramètres qui ne dégradent pas un signal déjà marginal"".
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python.ipynb,xgboost-interp-calibration,markdown,fr,eddf568257406227,"**Lecture de la calibration.** Les paramètres retenus sont ceux de l'itération 1 (baseline) — le verdict de l'itération 2 (R² négatif) a convaincu de garder la configuration de référence. C'est une calibration **défensive** : face à un signal faible (R² 0.0425, statistiquement ≈ 0), on ne risque pas d'hyperparamètres agressifs. Le rebalancing bi-weekly et la fenêtre de training 3 ans restent les choix opérationnels. La calibration honnête ici n'est pas ""voici les meilleurs paramètres"" mais ""voici les paramètres qui ne dégradent pas un signal déjà marginal"".
 
 Écart connu et documenté (#22429) : la cellule de calibration imprime `allocation_pct: 0.90` alors que `main.py` porte **0.95** — la valeur de production fait foi pour le backtest, celle de la recherche documente l'itération réellement évaluée.","**Reading the calibration.** The retained parameters are those of iteration 1 (baseline) — iteration 2's verdict (negative R²) convinced us to keep the reference configuration. This is a **defensive** calibration: faced with a weak signal (R² 0.0425, statistically ≈ 0), one does not risk aggressive hyperparameters. Bi-weekly rebalancing and the 3-year training window remain the operational choices. The honest calibration here is not ""here are the best parameters"" but ""here are the parameters that do not degrade an already marginal signal"".
 
 Known and documented gap (#22429): the calibration cell prints `allocation_pct: 0.90` while `main.py` carries **0.95** — the production value is authoritative for the backtest, the research value records the iteration actually evaluated.",,,,,,,eddf568257406227,9056cc6b3e1656e2,,,,,,,eddf568257406227,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb,md-lecture-perf,markdown,fr,cc3d7265ebecf4ca,"### Lecture de la performance — XLK décroche tout le monde
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/QCPartner-01-Research-ML-RandomForest-Python.ipynb,md-lecture-perf,markdown,fr,cc3d7265ebecf4ca,"### Lecture de la performance — XLK décroche tout le monde
 
 Sur la fenêtre commune (annualisé, sans taux sans risque) : **XLK (Technology) domine avec un Sharpe de 0.962** (22.8 % de rendement annualisé pour 23.7 % de vol), devant XLY (0.695) et XLI (0.688). SPY, le benchmark passif, est à **0.840** — c'est la barre à franchir : la rotation sectorielle doit battre 0.840 en Sharpe pour justifier sa complexité par rapport à un simple achat-and-hold de SPY.
 
 À l'autre bout, le bas du classement n'est pas du bruit : **XLE ferme à 0.365 avec la vol la plus haute (30.2 %)**, et XLRE (0.415) traîne une entrée en bourse tardive. Ces secteurs cumulent vol élevée et rendement faible — un aléa idiosyncratique (chocs énergie, sensibilité aux taux) que les 14 features techniques ne voient qu'indirectement.
 
 La fenêtre commune (2015-10-09 → 2024-12-31) capture les régimes bull 2016-2019, COVID-2020, le bear 2022 et le rally 2023-2024 — une décennie complète de régimes.",,,,,,,,cc3d7265ebecf4ca,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb,md-lecture-corr,markdown,fr,46ebb96f43419e32,"### Lecture des corrélations — des secteurs qui bougent ensemble
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/QCPartner-01-Research-ML-RandomForest-Python.ipynb,md-lecture-corr,markdown,fr,46ebb96f43419e32,"### Lecture des corrélations — des secteurs qui bougent ensemble
 
 **Corrélation moyenne 0.650, max 0.929** — élevée. Les 9 secteurs bougent ensemble plus qu'ils ne divergent. Un classifieur qui prend la **décision** d'être long secteur A vs secteur B a peu de signal à exploiter, parce que les mouvements directionnels sont communs. C'est précisément la situation où le majority-class baseline est structurellement forte — le taux réel de classe positive sera mesuré à la §2, et la CV de la §3 le confirmera.",,,,,,,,46ebb96f43419e32,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb,md-lecture-dataset,markdown,fr,149226b36bd80a84,"### Lecture du jeu d'entraînement — 8892 samples, 58.9 % de classe positive
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/QCPartner-01-Research-ML-RandomForest-Python.ipynb,md-lecture-dataset,markdown,fr,149226b36bd80a84,"### Lecture du jeu d'entraînement — 8892 samples, 58.9 % de classe positive
 
 La cellule assemble le dataset supervisé sur la fenêtre de training (2020-12-29 → 2024-12-31, 4 ans) : **8892 samples × 14 features**. Les 20 dernières barres de chaque ticker, sans rendement forward 20j, restent sans label et sont écartées (**180 barres**, via la garde `.where(future_ret.notna())` — le même défaut existe encore dans `main.py`, cf #22429). Répartition : **3656 down / 5236 up, soit 58.9 % de classe positive** — c'est le majority-class baseline que toute itération devra battre.",,,,,,,,149226b36bd80a84,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb,md-lecture-predictions,markdown,fr,33eadc48a4e37935,"**Lecture des prédictions à date.** Au 2024-12-31 (dernière barre de la fenêtre figée), le modèle itération 2 donne **6 BUY sur 9** : XLRE (0.708), XLE (0.678), XLV (0.675), XLU (0.663), XLI (0.641), XLP (0.582) — et 3 HOLD : XLK (0.492), XLF (0.546), XLY (0.451).
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/QCPartner-01-Research-ML-RandomForest-Python.ipynb,md-lecture-predictions,markdown,fr,33eadc48a4e37935,"**Lecture des prédictions à date.** Au 2024-12-31 (dernière barre de la fenêtre figée), le modèle itération 2 donne **6 BUY sur 9** : XLRE (0.708), XLE (0.678), XLV (0.675), XLU (0.663), XLI (0.641), XLP (0.582) — et 3 HOLD : XLK (0.492), XLF (0.546), XLY (0.451).
 
 Deux lectures :
 
@@ -8922,7 +8922,7 @@ Deux lectures :
 2. **Les probabilités sont resserrées** (0.451 → 0.708) : aucune conviction extrême. C'est cohérent avec un classifieur dont l'edge est ~1 point — le **classement** entre secteurs est plus informatif que les niveaux, et c'est exactement ce que la couche portefeuille (top-4 au-dessus du seuil) exploite.
 
 Rappel : ces prédictions sont faites sur la dernière barre de la fenêtre d'entraînement (in-sample) — elles illustrent la mécanique du signal, pas une performance attendue.",,,,,,,,33eadc48a4e37935,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb,md-lecture-perf-comp,markdown,fr,2bb0d9a20f30f56c,"### Lecture de la performance des deux univers
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/QCPartner-01-Research-Framework-Composite-Python.ipynb,md-lecture-perf-comp,markdown,fr,2bb0d9a20f30f56c,"### Lecture de la performance des deux univers
 
 Sur la fenêtre commune, trois faits saillants sortent du tableau :
 
@@ -8931,12 +8931,12 @@ Sur la fenêtre commune, trois faits saillants sortent du tableau :
 - **XLU apparaît dans les deux univers** — un artefact de construction qu'on retrouvera en §3 : en régime bear, il ne se comporte pas comme un refuge.
 
 L'intervalle de Sharpe sectoriel [0.365 ; 0.962] est très large : la rotation sectorielle a du sens *conditionnellement au régime macro*, mais un buy-and-hold sur un seul secteur est une concentration de risque idiosyncratique.",,,,,,,,2bb0d9a20f30f56c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb,md-lecture-momentum-comp,markdown,fr,906af51fa92ee14e,"### Lecture de la fréquence du signal — actif deux tiers du temps, dispersé
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/QCPartner-01-Research-Framework-Composite-Python.ipynb,md-lecture-momentum-comp,markdown,fr,906af51fa92ee14e,"### Lecture de la fréquence du signal — actif deux tiers du temps, dispersé
 
 Le signal est **actif 68.3 % du temps en moyenne** sur les 9 secteurs (2317 barres évaluées par secteur, 2124 pour XLRE). Dit autrement : **31.7 % du temps, un secteur donné est écarté** (ou alloué au defensive, voir §3).
 
 **Top secteurs** : XLK 80.6 %, XLY 74.8 %, XLI 72.8 % — croissance et industriels passent le plus de temps au-dessus de leur SMA200 avec momentum positif, cohérent avec la décennie. **XLE 53.8 %** est le moins souvent actif (l'énergie a alterné les régimes), **XLRE 61.4 %** souffre structurellement post-2022 (hausse des taux). La dispersion (53.8 % → 80.6 %) confirme que tous les secteurs ne portent pas le signal en même temps — c'est ce qui rend la rotation possible, et pas seulement un portefeuille beta.",,,,,,,,906af51fa92ee14e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-c8f80146,code,fr,c8f80146c1960277,"# CELLULE NOUVELLE : Fonction pour Créer une Stratégie (Chromosome) depuis les Paramètres
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-c8f80146,code,fr,c8f80146c1960277,"# CELLULE NOUVELLE : Fonction pour Créer une Stratégie (Chromosome) depuis les Paramètres
 
 print(""Définition de la fonction de création de stratégie..."")
 
@@ -9044,7 +9044,7 @@ def create_strategy_from_params(param_combination, param_keys):
 
 print(""Fonction de création de stratégie définie."")
 ",,,,,,,,c8f80146c1960277,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-eb032a00,code,fr,eb032a008088f8b2,"# CELLULE GA-1 : Setup de l'Algorithme Génétique avec DEAP (CORRIGÉE v2 + LOGGING)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-eb032a00,code,fr,eb032a008088f8b2,"# CELLULE GA-1 : Setup de l'Algorithme Génétique avec DEAP (CORRIGÉE v2 + LOGGING)
 
 import random
 import numpy as np
@@ -9299,7 +9299,7 @@ toolbox.register(""mutate"", mutate_individual, indpb=0.1)
 toolbox.register(""select"", tools.selTournament, tournsize=3)
 
 logger.info(""Configuration DEAP (corrigée v2 avec logging) terminée."")",,,,,,,,eb032a008088f8b2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-39e2788f,code,fr,39e2788fb5dbe2a8,"# CELLULE GA-3 : Analyse des Résultats de l'AG (CORRIGÉE - Erreur action_details)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-39e2788f,code,fr,39e2788fb5dbe2a8,"# CELLULE GA-3 : Analyse des Résultats de l'AG (CORRIGÉE - Erreur action_details)
 
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mtick
@@ -9511,7 +9511,7 @@ if 'best_individual' in locals() and best_individual is not None:
          else: logger.info(f""  - {key}: {value}"")
 else:
     logger.error(""Aucun meilleur individu trouvé par le GA. Impossible d'analyser les résultats."")",,,,,,,,39e2788fb5dbe2a8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb,cell-11bde5d3,code,fr,11bde5d3ae9e8300,"# CELLULE 7.4 : Re-simulation d'une Configuration Spécifique (Syntaxe Placeholder MinimalSecurity CORRIGÉE v8)
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb,cell-11bde5d3,code,fr,11bde5d3ae9e8300,"# CELLULE 7.4 : Re-simulation d'une Configuration Spécifique (Syntaxe Placeholder MinimalSecurity CORRIGÉE v8)
 
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mtick
@@ -9795,12 +9795,12 @@ logger.info(""Paramètres de cette stratégie spécifique:"")
 for key, value in origin_params_run1.items():
      if isinstance(value, float): logger.info(f""  - {key}: {value:.4f}"")
      else: logger.info(f""  - {key}: {value}"")",,,,,,,,11bde5d3ae9e8300,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb,27d2ddf0,markdown,fr,5de684baa806d2a2,"### Lecture du téléchargement — une fenêtre commune plus courte que la fenêtre nominale
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/QCPartner-01-Research-ML-RandomForest-Python.ipynb,27d2ddf0,markdown,fr,5de684baa806d2a2,"### Lecture du téléchargement — une fenêtre commune plus courte que la fenêtre nominale
 
 L'output confirme le chargement : **24 967 barres × 5 colonnes** OHLCV (une barre par symbole et par jour) sur les 10 symboles. Chaque ETF couvre ses **2516 barres** du 2015-01-02 au 2024-12-31, sauf **XLRE : 2323 barres seulement** (première barre 2015-10-08 — l'ETF n'existait pas avant).
 
 Conséquence directe : toute statistique multi-actifs (performance, corrélation) ne peut se calculer que sur la **fenêtre commune 2015-10-09 → 2024-12-31 (2322 jours)**, imprimée en fin d'output. C'est dix mois de moins que la fenêtre nominale — le kit XGBoost (02) partage la même contrainte, donc les comparaisons restent alignées, mais l'année 2015 des autres secteurs n'entre dans aucune statistique croisée.",,,,,,,,5de684baa806d2a2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb,e94189a5,markdown,fr,c70c236d9850bf18,"### Lecture de l'importance — les features lentes dominent
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/QCPartner-01-Research-ML-RandomForest-Python.ipynb,e94189a5,markdown,fr,c70c236d9850bf18,"### Lecture de l'importance — les features lentes dominent
 
 Les 5 features top de l'output (modèle entraîné sur les 8892 samples, 14 features) :
 
@@ -9815,7 +9815,7 @@ Les 5 features top de l'output (modèle entraîné sur les 8892 samples, 14 feat
 Trois observations : (a) **les deux premières features sont des signaux lents** (ratio de moyennes mobiles, momentum 50j) — le modèle s'appuie sur le régime, pas sur le timing. (b) Le **momentum court terme est absent du top-5** : les horizons que les discretionary traders privilégient se noient dans le bruit. (c) La **distribution est étalée** (top-5 ≈ 0.54, les 9 autres ≈ 0.46) — pas de feature dominante unique, ce qui rend la sélection agressive délicate (ce que l'itération 2 confirmera).
 
 La cible 20-jours forward étant ce qu'elle est (baseline majority 58.9 %), il est cohérent que les **features lentes** aient plus de poids : elles s'alignent avec un signal lent du marché.",,,,,,,,c70c236d9850bf18,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb,33b82aed,markdown,fr,0c71b7fdb47835dc,"### Lecture de la CV — un edge positif... à lire avec précaution
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/QCPartner-01-Research-ML-RandomForest-Python.ipynb,33b82aed,markdown,fr,0c71b7fdb47835dc,"### Lecture de la CV — un edge positif... à lire avec précaution
 
 L'output est sans ambiguïté sur les chiffres : pour l'Iteration 1, `5-fold CV accuracy = 0.5986 ± 0.0246`, baseline majority = `0.5888`, **edge = +0.0098**. Le modèle bat la classe majoritaire d'environ 1 point — mais trois précautions s'imposent avant de créditer le RF d'un vrai edge :
 
@@ -9824,7 +9824,7 @@ L'output est sans ambiguïté sur les chiffres : pour l'Iteration 1, `5-fold CV 
 3. **Ce que la baseline capture déjà** : la corrélation moyenne 0.650 (§1) rend la direction « up » largement commune — toujours prédire up gagne 58.9 % du temps (§2). Le RF doit trouver du signal *différentiel* entre secteurs pour faire mieux ; +1 point suggère qu'il en trouve un peu, pas beaucoup.
 
 **À retenir** : la CV mesure la qualité d'un classifieur *sur la tâche qu'on lui donne*. La tâche « prédire la direction 20-jours forward sur 9 ETFs sectoriels avec 14 features techniques » reste faiblement spécifiée. Le backtest complet, lui, **sélectionne 4 positions avec probabilités + applique un bear filter**, ce qui est une mécanique de portefeuille, pas un problème de classification. C'est cette couche-là qui produit le Sharpe 0.556 OOS.",,,,,,,,0c71b7fdb47835dc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb,a34f66de,markdown,fr,b7fb2485586cc2a7,"### Lecture de l'Iteration 2 — la sélection dégrade légèrement
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/QCPartner-01-Research-ML-RandomForest-Python.ipynb,a34f66de,markdown,fr,b7fb2485586cc2a7,"### Lecture de l'Iteration 2 — la sélection dégrade légèrement
 
 L'output confirme : **11 features sélectionnées** sur 14 (importance > 0.05), `max_depth` à 4, et `5-fold CV accuracy = 0.5935 ± 0.0131`, edge = **+0.0046**, **delta vs Iteration 1 = -0.0052**. Le modèle reste au-dessus de la baseline, mais l'écart se resserre.
 
@@ -9835,7 +9835,7 @@ Lecture honnête :
 - **Aucun des deux modèles ne domine** : pour la calibration (§5), on retient l'itération 1 — plus simple à enseigner, et la mieux mesurée des deux.
 
 **À retenir** : l'Iteration 2 est un **exercice de rigueur méthodologique** (tester ses hypothèses, mesurer le delta), pas une recherche de gain. Un delta négatif est un résultat — il faut le documenter, pas le maquiller.",,,,,,,,b7fb2485586cc2a7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb,d71603a7,markdown,fr,52954f106bda1611,"### Lecture de la matrice de corrélation
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/QCPartner-01-Research-Framework-Composite-Python.ipynb,d71603a7,markdown,fr,52954f106bda1611,"### Lecture de la matrice de corrélation
 
 La heatmap affiche les corrélations journalières entre les actifs des deux univers sur la fenêtre commune.
 
@@ -9846,7 +9846,7 @@ La heatmap affiche les corrélations journalières entre les actifs des deux uni
 - **Max : 0.738** — la paire la plus corrélée reste nettement sous la corrélation moyenne intra-secteurs (0.650 sur les 9 ETFs, cf kit 01).
 
 Ces trois chiffres disent **la qualité du découplage** entre univers : moyenne < 0.2 → le sleeve defensive a une valeur de diversification structurelle. La nuance viendra en §4 : ce découplage *en moyenne* se dégrade-t-il précisément en régime bear, là où on en a besoin ?",,,,,,,,52954f106bda1611,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb,a40073ec,markdown,fr,1fdfeb716d1d94ac,"### Lecture du régime bear — l'asymétrie qui motive le Framework
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/QCPartner-01-Research-Framework-Composite-Python.ipynb,a40073ec,markdown,fr,1fdfeb716d1d94ac,"### Lecture du régime bear — l'asymétrie qui motive le Framework
 
 Le régime est défini sur 2317 jours (premier jour : 2015-10-16 ; 5 jours de rendements restent sans régime défini sur les 2322 de la fenêtre commune). **Le régime bear couvre 17.7 % du temps** — ce ne sont pas des événements rares : entre les corrections 2015-2016, le bear 2018, COVID 2020 et le bear 2022, la décennie enchaîne les épisodes sous SMA200. Sur ces jours, **SPY rend -34.41 % annualisé** contre **+25.47 %** en bull : un sixième du temps porte l'essentiel du risque de queue.
 
@@ -9859,7 +9859,7 @@ Le régime est défini sur 2317 jours (premier jour : 2015-10-16 ; 5 jours de re
 | **XLU** | **−8.67 %** | +15.08 % | **−23.75 %** | **PAS un hedge** : en bear, les utilities baissent avec le marché |
 
 **Implication pour le Framework** : le trio TLT+GLD+XLU ne doit son spread positif qu'à GLD et TLT ; XLU y apporte une corrélation bear **positive** avec les secteurs. Un framework corrigé utiliserait GLD + TLT (+ éventuellement IEF, duration intermédiaire) et reléguerait XLU à l'univers sectoriel. Le coût de l'amortissement est visible dans la colonne Bull : renoncer à une partie du rendement haussier en faveur des refuges pour récupérer du rendement les jours bear — c'est ce trade-off que l'allocation 70/30 formalise (§5).",,,,,,,,1fdfeb716d1d94ac,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb,9542f8d1,markdown,fr,f11d529eb66206ed,"### Le split bull/bear — ce que la corrélation full-period cache
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/QCPartner-01-Research-Framework-Composite-Python.ipynb,9542f8d1,markdown,fr,f11d529eb66206ed,"### Le split bull/bear — ce que la corrélation full-period cache
 
 L'output de la cellule est **le diagnostic le plus important du notebook** :
 
@@ -9872,7 +9872,7 @@ L'output de la cellule est **le diagnostic le plus important du notebook** :
 **Le piège classique** : un backtest full-period montre une diversification MODERATE qui rassure. Mais en **bear** — le régime qui motive l'existence du sleeve defensive — la corrélation monte à 0.501, précisément quand on voudrait qu'elle baisse. Le hedge reste meilleur que rien (0.501 ≪ 1), mais la règle `Diversification benefit: MODERATE` imprimée par la cellule est **incomplète** : elle agrège bull + bear dans une moyenne qui masque la dégradation en stress.
 
 **Pédagogie** : ce notebook illustre **l'importance de stratifier l'analyse par régime** plutôt que de regarder une moyenne full-period. C'est une leçon qui vaut pour tout backtest de stratégie mean-reverting ou momentum. Ici la dégradation reste modérée (0.501, pas 0.8) : le hedge est émoussé en bear, pas inutilisé — la suite (§5) mesure ce que ce découplage vaut en allocation.",,,,,,,,f11d529eb66206ed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb,52990f6d,markdown,fr,e5e6f337739e974a,"### Lecture de la frontière — monotone croissante et saturante
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/QCPartner-01-Research-Framework-Composite-Python.ipynb,52990f6d,markdown,fr,e5e6f337739e974a,"### Lecture de la frontière — monotone croissante et saturante
 
 Le tableau de la cellule compare les cinq allocations, bascule de régime active :
 
@@ -9893,7 +9893,7 @@ Le **Sharpe proxy est monotone croissant et saturant** : +0.042 (50→60), +0.02
 3. **Robustesse OOS** : l'argmax in-sample d'un proxy à 5 points est du bruit de calibration ; 70/30 (1.1630, à 0.0102 de la frontière) reste un choix conservateur défendable.
 
 **Conclusion** : la proxy Sharpe est un **indicateur** d'allocation, pas un **arbitre** — le tilt dynamique se substitue au poids défensif statique, et au-delà de 80/20 on n'achète plus rien. Et la leçon transversale : un proxy qui « active un régime » sans que la bascule change les nombres mesurés ne teste pas le régime.",,,,,,,,e5e6f337739e974a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb,49981957,markdown,fr,5f6355588934897d,"### Le trade-off du circuit breaker conservateur
+MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/QCPartner-01-Research-Framework-Composite-Python.ipynb,49981957,markdown,fr,5f6355588934897d,"### Le trade-off du circuit breaker conservateur
 
 La distribution imprimée par la cellule : drawdown max SPY **-33.72 %**, moyen -4.50 %, et temps passé sous chaque seuil :
 

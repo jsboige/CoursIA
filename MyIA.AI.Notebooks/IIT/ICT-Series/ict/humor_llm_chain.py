@@ -51,6 +51,7 @@ from __future__ import annotations
 
 import json
 import random
+import threading
 import urllib.error
 import urllib.request
 from pathlib import Path, PureWindowsPath
@@ -753,40 +754,134 @@ def _item_text(item: Mapping[str, Any]) -> str:
     return str(item["text"])
 
 
+class JournalEnregistrements:
+    """Ecrit les enregistrements **au fil de l'eau** (JSONL appendable).
+
+    Sans ce journal, la chaine n'ecrit son JSON qu'en fin de script : un
+    palier interrompu ne laisse **rien**, et les heures de service sont
+    perdues (constat du 28/12/2026, lane myia-ai-01:CoursIA-2). Ce journal
+    ecrit chaque enregistrement des qu'il est produit ; une campagne
+    interrompue laisse un fichier partiel relisible par
+    ``ict.humor_agreement.read_annotations_jsonl``.
+
+    Le fichier porte un nom **distinct** de l'artefact de campagne
+    (``annotations.partial.jsonl`` contre ``annotations.jsonl``) : la garde
+    de la chaine exige qu'un arret ne laisse rien qui se lise comme une
+    campagne terminee. Le fichier partiel disparait quand la campagne se
+    termine normalement -- l'artefact canonique le remplace.
+    """
+
+    def __init__(self, path: str | Path) -> None:
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._lock = threading.Lock()
+        self._handle = self.path.open("w", encoding="utf-8", newline="\n")
+        self.n_ecrits = 0
+
+    def ecrire(self, record: Mapping[str, Any]) -> None:
+        """Ecrit un enregistrement et le vide au disque immediatement."""
+        ligne = json.dumps(record, ensure_ascii=False, sort_keys=True)
+        with self._lock:
+            self._handle.write(ligne)
+            self._handle.write("\n")
+            self._handle.flush()
+            self.n_ecrits += 1
+
+    def terminer(self, complet: bool = True) -> None:
+        """Ferme le journal.
+
+        ``complet=True`` : la campagne est terminee, l'artefact canonique
+        porte les enregistrements -- le fichier partiel est supprime.
+        ``complet=False`` : la campagne a ete interrompue -- le fichier
+        partiel reste, relisible, et se lit comme ce qu'il est.
+        """
+        with self._lock:
+            if not self._handle.closed:
+                self._handle.flush()
+                self._handle.close()
+            if complet and self.path.exists():
+                self.path.unlink()
+
+    def __enter__(self) -> "JournalEnregistrements":
+        return self
+
+    def __exit__(self, exc_type: object, exc: object, tb: object) -> None:
+        self.terminer(complet=exc_type is None)
+
+
 def _map_label(
     annotator: LocalLLMAnnotator,
     items: Sequence[Mapping[str, Any]],
     variant: str,
     workers: int,
+    sink: Callable[[int, Mapping[str, Any], Mapping[str, Any]], None] | None = None,
 ) -> list[dict[str, Any]]:
-    """Etiquette les items, en serie ou en lot (resultats dans l'ordre)."""
+    """Etiquette les items, en serie ou en lot (resultats dans l'ordre).
+
+    ``sink`` est appele des que chaque item est etiquete -- signature
+    ``(index, item, resultat)`` -- : c'est ce qui permet d'ecrire les
+    enregistrements au fil de l'eau au lieu d'attendre la fin du lot. En
+    mode lot, l'ordre des appels suit l'ordre d'arrivee des reponses ; la
+    liste rendue garde l'ordre des items.
+    """
     if workers <= 1:
-        return [annotator.label(_item_text(item), variant=variant) for item in items]
-    from concurrent.futures import ThreadPoolExecutor
+        results: list[dict[str, Any]] = []
+        for index, item in enumerate(items):
+            result = annotator.label(_item_text(item), variant=variant)
+            if sink is not None:
+                sink(index, item, result)
+            results.append(result)
+        return results
+    from concurrent.futures import ThreadPoolExecutor, as_completed
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        return list(
-            pool.map(
-                lambda item: annotator.label(_item_text(item), variant=variant),
-                items,
-            )
-        )
+        futures = {
+            pool.submit(annotator.label, _item_text(item), variant=variant): index
+            for index, item in enumerate(items)
+        }
+        results = [None] * len(items)
+        for future in as_completed(futures):
+            index = futures[future]
+            result = future.result()
+            results[index] = result
+            if sink is not None:
+                sink(index, items[index], result)
+    return results
 
 
 def _map_augment(
     annotator: LocalLLMAnnotator,
     items: Sequence[Mapping[str, Any]],
     workers: int,
+    sink: Callable[[int, Mapping[str, Any], Mapping[str, Any]], None] | None = None,
 ) -> list[dict[str, Any]]:
-    """Paraphrase les items, en serie ou en lot (resultats dans l'ordre)."""
+    """Paraphrase les items, en serie ou en lot (resultats dans l'ordre).
+
+    Meme contrat que :func:`_map_label` pour le ``sink``.
+    """
     if workers <= 1:
-        return [annotator.augment(_item_text(item)) for item in items]
-    from concurrent.futures import ThreadPoolExecutor
+        results: list[dict[str, Any]] = []
+        for index, item in enumerate(items):
+            result = annotator.augment(_item_text(item))
+            if sink is not None:
+                sink(index, item, result)
+            results.append(result)
+        return results
+    from concurrent.futures import ThreadPoolExecutor, as_completed
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        return list(
-            pool.map(lambda item: annotator.augment(_item_text(item)), items)
-        )
+        futures = {
+            pool.submit(annotator.augment, _item_text(item)): index
+            for index, item in enumerate(items)
+        }
+        results = [None] * len(items)
+        for future in as_completed(futures):
+            index = futures[future]
+            result = future.result()
+            results[index] = result
+            if sink is not None:
+                sink(index, items[index], result)
+    return results
 
 
 def annotate_items(
@@ -800,6 +895,7 @@ def annotate_items(
     in_evaluation_set: bool = True,
     label_of: Callable[[Mapping[str, Any]], str] | None = None,
     workers: int = 1,
+    journal: "JournalEnregistrements | None" = None,
 ) -> list[dict[str, Any]]:
     """Etiquette une liste d'items et retourne les enregistrements JSONL.
 
@@ -816,10 +912,15 @@ def annotate_items(
     justification du modele a ete coupee par le budget de tokens (l'etiquette,
     elle, est complete) -- un lecteur du fichier voit la coupure sans avoir
     a relancer la campagne.
+
+    ``journal`` : un :class:`JournalEnregistrements` ecrit chaque
+    enregistrement des qu'il est produit. La liste rendue est inchangee ;
+    c'est le disque qui change de comportement -- une campagne interrompue
+    laisse un artefact partiel relisible.
     """
-    results = _map_label(annotator, items, variant, workers)
-    records: list[dict[str, Any]] = []
-    for item, result in zip(items, results):
+    records_by_index: dict[int, dict[str, Any]] = {}
+
+    def _record(index: int, item: Mapping[str, Any], result: Mapping[str, Any]) -> None:
         item_id = str(item["id"])
         record = {
             "id": item_id,
@@ -843,8 +944,12 @@ def annotate_items(
         }
         if label_of is not None:
             record["reference_label"] = label_of(item)
-        records.append(record)
-    return records
+        records_by_index[index] = record
+        if journal is not None:
+            journal.ecrire(record)
+
+    _map_label(annotator, items, variant, workers, sink=_record)
+    return [records_by_index[index] for index in range(len(items))]
 
 
 def augment_items(
@@ -854,35 +959,41 @@ def augment_items(
     annotator_name: str,
     corpus: str = "",
     workers: int = 1,
+    journal: "JournalEnregistrements | None" = None,
 ) -> list[dict[str, Any]]:
     """Genere les paraphrases (donnees augmentees) d'une liste d'items.
 
     Chaque enregistrement porte ``source="augmented"`` et
     ``in_evaluation_set=False`` : c'est la source de verite du marquage, pas
     une convention de lecture.
+
+    ``journal`` : meme contrat que dans :func:`annotate_items`.
     """
-    results = _map_augment(annotator, items, workers)
-    records: list[dict[str, Any]] = []
-    for item, result in zip(items, results):
+    records_by_index: dict[int, dict[str, Any]] = {}
+
+    def _record(index: int, item: Mapping[str, Any], result: Mapping[str, Any]) -> None:
         item_id = str(item["id"])
-        records.append(
-            {
-                "id": f"{item_id}::aug",
-                "annotator": annotator_name,
-                "label": "augmentation",
-                "prompt_tokens": result["prompt_tokens"],
-                "completion_tokens": result["completion_tokens"],
-                "corpus": corpus,
-                "source": SOURCE_AUGMENTED,
-                "in_evaluation_set": False,
-                "prompt_version": result["prompt_version"],
-                "served_model": result["served_model"],
-                "seed": result["seed"],
-                "parent_id": item_id,
-                "texte": result["paraphrase"],
-            }
-        )
-    return records
+        record = {
+            "id": f"{item_id}::aug",
+            "annotator": annotator_name,
+            "label": "augmentation",
+            "prompt_tokens": result["prompt_tokens"],
+            "completion_tokens": result["completion_tokens"],
+            "corpus": corpus,
+            "source": SOURCE_AUGMENTED,
+            "in_evaluation_set": False,
+            "prompt_version": result["prompt_version"],
+            "served_model": result["served_model"],
+            "seed": result["seed"],
+            "parent_id": item_id,
+            "texte": result["paraphrase"],
+        }
+        records_by_index[index] = record
+        if journal is not None:
+            journal.ecrire(record)
+
+    _map_augment(annotator, items, workers, sink=_record)
+    return [records_by_index[index] for index in range(len(items))]
 
 
 def validate_provenance(records: Iterable[Mapping[str, Any]]) -> None:

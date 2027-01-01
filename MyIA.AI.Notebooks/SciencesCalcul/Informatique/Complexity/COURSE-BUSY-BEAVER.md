@@ -457,7 +457,7 @@ Independent of Set Theory*, arXiv:1605.04343v1 (13 mai 2016), lu dans la copie a
 (SHA-256 `84f4075a00b838205e145c43d0ff12a811059530bc8be4020822a6af03b963b7`).
 
 **Jeu de la Vie** — lus sur `origin/main` au commit de rédaction :
-`MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-04-Canons-Python.ipynb`,
+`MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-04-Canons-Python.ipynb`,
 `…/GOL-01-Regles-Vie-Lean-Python.ipynb`, `…/conway_lean/Conway/Life/Computation_en.lean`,
 `scripts/hashlife/k_trajectory.py`.
 

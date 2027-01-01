@@ -1,0 +1,12 @@
+date: '2026-12-27'
+by: myia-po-2026:CoursIA
+python_sha: 1cfa6b6287a03fd1dca1c193b35f913d3626c7b3
+csharp_sha: f5cd3281a7c4f10354ac9876e1d52afcbe0879e8
+content_python_sha: 76f768b91cf975b482c87120e7f58d703a0613f96ded99fa4d0aa0326edcbd40
+content_csharp_sha: c4ab1aef42b0f097950d62b044fe16d419f7aa61583f57303b000973c558484c
+reason: 'Lecture origin/main -> tete sur les JSON parses : cote Python seule en drift,
+  1 cellule markdown d''indice 39, lien du module Conway/Nim.lean reecrit ../SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Nim.lean
+  -> ../SciencesCalcul/Informatique/Automata/conway_lean/Conway/Nim.lean (#29533)
+  ; 0 cellule de code, 0 sortie, 0 execution_count, 41 -> 41 cellules ; cote C# byte-identique.
+  Parite semantic inchangee : le contenu des cellules de code est byte-identique.'
+audit_kind: manual

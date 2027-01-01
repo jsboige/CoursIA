@@ -16,19 +16,30 @@ import random
 TEST_TIMEOUT = 10
 
 def solve_with_timeout(solver_name: str, cnf: CNF, timeout: float) -> tuple:
-    """Résout avec timeout, retourne (temps, sat, timeout_flag)"""
-    with ThreadPoolExecutor(max_workers=1) as executor:
-        start = time.perf_counter()
-        try:
-            with Solver(name=solver_name, bootstrap_with=cnf) as solver:
-                future = executor.submit(solver.solve)
-                result = future.result(timeout=timeout)
-                elapsed = time.perf_counter() - start
-                return (elapsed, result, False)
-        except FuturesTimeout:
-            return (timeout, None, True)
-        except Exception as e:
-            return (0, None, f"Error: {e}")
+    """Résout avec timeout, retourne (temps, sat, timeout_flag).
+
+    Le solveur tourne dans le thread : le timeout borne bien l'appelant —
+    `shutdown(wait=False)` évite que le `with ThreadPoolExecutor` n'attende
+    la fin réelle du solveur après un FuturesTimeout.
+    """
+    def _solve():
+        with Solver(name=solver_name, bootstrap_with=cnf) as solver:
+            return solver.solve()
+
+    executor = ThreadPoolExecutor(max_workers=1)
+    start = time.perf_counter()
+    try:
+        future = executor.submit(_solve)
+        result = future.result(timeout=timeout)
+    except FuturesTimeout:
+        executor.shutdown(wait=False, cancel_futures=True)
+        return (timeout, None, True)
+    except Exception as e:
+        executor.shutdown(wait=False, cancel_futures=True)
+        return (0, None, f"Error: {e}")
+    elapsed = time.perf_counter() - start
+    executor.shutdown(wait=True)
+    return (elapsed, result, False)
 
 # ============ GÉNÉRATEURS DE PROBLÈMES ============
 

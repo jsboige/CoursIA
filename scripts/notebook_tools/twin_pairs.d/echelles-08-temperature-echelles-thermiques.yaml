@@ -1,0 +1,11 @@
+- name: "Echelles-08-Temperature-Echelles-Thermiques"
+  family: SciencesCalcul/Physique/Echelles
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-08-Temperature-Echelles-Thermiques-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-08-Temperature-Echelles-Thermiques-Rust.ipynb
+  parity_level: semantic
+  known_differences:
+    - "2026-12-30 (myia-ai-01:CoursIA-2, #35958) : creation du jumeau Rust du carnet Echelles-08-Temperature-Echelles-Thermiques-Python.ipynb (spec #35958, lot parent #35957). Le portage garde la structure de cellules du jumeau Python (23 cellules, 8 de code) et en reprend la prose integralement ; les trois exercices deviennent des stubs Option<f64> sans solution. Les calculs n'emploient que la bibliotheque standard Rust (Vec<f64>, f64::exp, f64::sqrt, ln()) ; les deux figures (facteur de Boltzmann a trois temperatures, fraction ionisee) sont tracees par plotters 0.3.7 et affichees par evcxr_figure dans la cellule qui les trace. Le carnet ne declare aucun jumeau C# : la page n'en a pas sur origin/main. Les differences d'ecriture des nombres (exposant sur deux chiffres, groupement des milliers) sont portees par des aides de formatage ecrites a la main, cote Rust ; les mesures de conformite differentielle sont dans rust_conformance.d/echelles-08-temperature-echelles-thermiques.yaml."
+  engines:
+    python: {engine: "code du carnet", entry: "numpy et matplotlib"}
+    rust: {engine: "code du carnet", entry: "bibliotheque standard Rust seule (Vec<f64>, f64::exp, f64::sqrt) plus plotters 0.3.7 pour les deux figures"}
+  implementation_independence: independent-rewrite

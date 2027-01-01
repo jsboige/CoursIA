@@ -19,11 +19,14 @@ Un identifiant FAUX jamais enregistré y est structurellement invisible (cas
 fondateur #22537 : `arXiv:1505.04322` citait un article réel mais sans rapport).
 Le mode `--detect` complète le cliquet en DETECTEUR :
 
-  1. Énumère tous les identifiants `arXiv:NNNN.NNNNN` du dépôt HORS registre.
-     Périmètre couvert : cellules des notebooks (`*.ipynb`), sources Python
-     (`*.py`, docstrings comprises) et documentation (`docs/**/*.md`), en
-     excluant les répertoires vendus/non gérés (`.lake`, `node_modules`,
-     `foundry-lib`, `_archives`, checkpoints).
+  1. Énumère toutes les citations des trois écritures (`arXiv:NNNN.NNNNN`,
+     `arXiv NNNN.NNNNN`, `arxiv.org/abs/…`) — verdict PAR CITATION depuis
+     #35231, registre inclus (le registre prouve une chaîne dans un seul
+     notebook, pas les autres occurrences). Périmètre couvert : cellules
+     des notebooks (`*.ipynb`), sources Python (`*.py`, docstrings
+     comprises) et documentation (`docs/**/*.md` et
+     `MyIA.AI.Notebooks/**/*.md`), en excluant les répertoires vendus/non
+     gérés (`.lake`, `node_modules`, `foundry-lib`, `_archives`, checkpoints).
   2. Résout chaque identifiant via l'API arXiv (organe natif
      `notebook_tools.verify_arxiv_ids.verify_ids`) et contrôle l'IDENTITÉ :
      la part des tokens salients du titre résolu présente dans le contexte
@@ -31,7 +34,12 @@ Le mode `--detect` complète le cliquet en DETECTEUR :
      le fichier attribue l'identifiant au MAUVAIS article → rouge.
      Un identifiant inexistant (verdict `notfound`) est aussi rouge : l'identité
      échoue a fortiori. Un échec de réseau (`transport`) ne prononce AUCUN
-     verdict → SKIPPED, jamais rouge (l'infra n'est pas une mesure).
+     verdict → SKIPPED, jamais rouge (l'infra n'est pas une mesure). Depuis
+     #35231, la résolution passe par le cache commité
+     `scripts/ci/arxiv_attributions_cache.json` (lots de 100,
+     `--refresh-cache` pour le régénérer ; `--cache-only` pour la CI) et
+     deux règles par citation : règle 1 (titre ou auteur réel à proximité),
+     règle 2 (titre cité entre guillemets/italique juste avant le numéro).
 
 Usage:
   python scripts/check_arxiv_attributions.py
@@ -242,8 +250,14 @@ def _check_attribution(
 # Mode détection (#22566) — identifiants hors registre + contrôle d'identité
 # ---------------------------------------------------------------------------
 
-#: Forme explicite des identifiants : `arXiv:NNNN.NNNNN` (version optionnelle).
-ARXIV_ID_RE = re.compile(r"arXiv:(\d{4}\.\d{4,5})(?:v\d+)?")
+#: Trois écritures des identifiants (#35231) : `arXiv:NNNN.NNNNN`,
+#: `arXiv NNNN.NNNNN`, `arxiv.org/abs/NNNN.NNNNN` (version optionnelle).
+#: Le groupe 1 capte l'identifiant dans les trois formes.
+ARXIV_ID_RE = re.compile(
+    r"(?:arXiv:\s*|arxiv\s+|https?://arxiv\.org/abs/)"
+    r"(\d{4}\.\d{4,5})(?:v\d+)?",
+    re.IGNORECASE,
+)
 
 #: Répertoires vendus / non gérés : hors périmètre du détecteur (le périmètre
 #: est le contenu propre du dépôt, pas les dépendances).
@@ -252,8 +266,21 @@ _DETECT_EXCLUDE_DIRS = frozenset({
     "_archives", "foundry-lib", ".tmp", "scratchpad",
 })
 
-#: Sous-répertoires de racine où les `.md` sont dans le périmètre de détection.
-_DETECT_MD_UNDER = ("docs",)
+#: Sous-répertoires de racine où les `.md` sont dans le périmètre de détection
+#: (#35231 : les README de série, pas seulement `docs/`).
+_DETECT_MD_UNDER = ("docs", "MyIA.AI.Notebooks")
+
+#: Fenêtre avant l'identifiant où chercher un titre cité entre guillemets ou
+#: en italique (règle 2, #35231) et écart maximal entre la fin du titre et
+#: le début de l'identifiant.
+_QUOTED_TITLE_WINDOW = 200
+_QUOTED_TITLE_MAX_GAP = 60
+
+#: Part minimale des tokens salients du titre CITÉ présents dans le titre
+#: réel pour que la règle 2 ne signale pas. Couverture du cité, pas Jaccard :
+#: un titre tronqué légitime (« Towards Guaranteed Safe AI ») est couvert,
+#: un titre inventé ne l'est pas (mesuré #35231).
+_QUOTED_TITLE_COVERAGE_THRESHOLD = 0.5
 
 #: Part minimale des tokens salients du titre résolu, présents dans le contexte
 #: de citation, pour que l'attribution soit considérée concordante. En dessous
@@ -313,20 +340,54 @@ def _file_text(p: Path) -> str:
         return ""
 
 
-def _enumerate_arxiv_ids(repo_root: Path,
-                         scope_patterns: list[str] | None) -> dict[str, list[str]]:
-    """{identifiant: [chemins relatifs]} pour chaque occurrence du périmètre."""
-    found: dict[str, list[str]] = {}
+def _enumerate_citations(repo_root: Path,
+                         scope_patterns: list[str] | None) -> list[dict]:
+    """Une entrée par OCCURRENCE (#35231) : le verdict est par citation,
+    jamais par identifiant — une bonne citation ne blanchit plus les
+    mauvaises du même identifiant."""
+    out: list[dict] = []
     for p in _detect_files(repo_root, scope_patterns):
+        rel = p.relative_to(repo_root).as_posix()
         for m in ARXIV_ID_RE.finditer(_file_text(p)):
-            found.setdefault(m.group(1), []).append(
-                p.relative_to(repo_root).as_posix())
-    return {k: sorted(set(v)) for k, v in found.items()}
+            out.append({
+                "arxiv_id": m.group(1), "file": rel,
+                "start": m.start(), "end": m.end(),
+            })
+    return out
 
 
-def _resolve_ids(ids: list[str], fixture: str | None) -> list[dict]:
-    """Résout les IDs via l'API arXiv (organe natif `verify_arxiv_ids`), ou via
-    le fixture JSON du seam de test `ARXIV_DETECT_RESOLUTIONS`."""
+def _default_cache_path(repo_root: Path) -> Path:
+    """Cache commité des résolutions arXiv (#35231) : la CI ne dépend pas
+    du réseau pour la détection."""
+    return repo_root / "scripts" / "ci" / "arxiv_attributions_cache.json"
+
+
+def _load_cache(cache_path: Path) -> dict:
+    """Charge le cache commité ; `{}` s'il est absent ou illisible."""
+    try:
+        data = json.loads(cache_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _save_cache(cache_path: Path, data: dict) -> None:
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    cache_path.write_text(
+        json.dumps(data, indent=2, ensure_ascii=False, sort_keys=True) + "\n",
+        encoding="utf-8")
+
+
+def _resolve_ids(ids: list[str], fixture: str | None,
+                 cache: dict | None = None,
+                 cache_path: Path | None = None,
+                 refresh_cache: bool = False,
+                 cache_only: bool = False) -> list[dict]:
+    """Résout les IDs. Ordre : fixture de test, puis cache commité, puis
+    API arXiv par lots de 100 (#35231). En mode cache, un ID absent rend
+    le verdict `uncached` — signalé, jamais passé en silence. En mode
+    `--refresh-cache`, les IDs absents sont résolus par lots et le cache
+    est réécrit."""
     if fixture:
         data = json.loads(Path(fixture).read_text(encoding="utf-8"))
         return [
@@ -337,6 +398,28 @@ def _resolve_ids(ids: list[str], fixture: str | None) -> list[dict]:
              "error": None}
             for i in ids
         ]
+    if refresh_cache and cache_path is not None:
+        from notebook_tools.verify_arxiv_ids import verify_ids_batch
+        cache = dict(cache or _load_cache(cache_path))
+        missing = [i for i in ids if i not in cache]
+        for r in verify_ids_batch(sorted(missing)):
+            if r["verdict"] in ("ok", "notfound"):
+                cache[r["id"]] = {
+                    "verdict": r["verdict"], "title": r["title"],
+                    "authors": r["authors"], "published": r["published"],
+                }
+        _save_cache(cache_path, cache)
+    if cache is not None:
+        return [
+            ({"id": i, "verdict": cache[i].get("verdict", "notfound"),
+              "title": cache[i].get("title"),
+              "authors": cache[i].get("authors", []),
+              "published": cache[i].get("published")}
+             if i in cache else {"id": i, "verdict": "uncached"})
+            for i in ids
+        ]
+    if cache_only:
+        return [{"id": i, "verdict": "uncached"} for i in ids]
     from notebook_tools.verify_arxiv_ids import verify_ids
     return verify_ids(ids)
 
@@ -358,19 +441,64 @@ def _identity_ratio(resolved_title: str, context: str) -> float | None:
     return len(tokens & ctx) / len(tokens)
 
 
-def _check_detect_id(arxiv_id: str, locations: list[str],
-                     text_cache: dict[str, str], resolution: dict) -> dict:
-    """Verdict d'identité d'un identifiant hors registre."""
+def _author_surnames(authors: list[str]) -> set[str]:
+    """Auteurs réels -> noms de famille comparables dans le contexte."""
+    surnames: set[str] = set()
+    for author in authors or []:
+        words = re.findall(r"[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'-]*", author or "")
+        if words:
+            surnames.add(words[-1].lower())
+    return surnames
+
+
+#: Titres cités entre guillemets (« », "...") ou en italique (*..*, **..**, __..__).
+#: Pas d'apostrophe simple : en français elle capte des fragments ("l'..."),
+#: pas des titres (mesuré #35231 : 462 fausses alarmes règle 2, dont
+#: « Extraire. »).
+# `[`/`]` interdits dans le segment : une paire d'italiques ne doit pas
+# sauter d'une citation à l'autre en avalant `](...)` (mesuré #35231).
+_Q = r"[^\[\]]{12,200}"
+_QUOTED_TITLE_RE = re.compile(
+    r"(?:«(" + _Q + r")»|“(" + _Q + r")”|\"(" + _Q + r")\""
+    r"|\*\*([^*\[\]]{12,200})\*\*|\*([^*\[\]]{12,200})\*|__(" + _Q + r")__)"
+)
+
+
+def _preceding_quoted_title(text: str, start: int) -> str | None:
+    """Dernier titre entre guillemets/italique juste avant l'identifiant
+    (règle 2). `None` si aucun titre cité n'est assez proche."""
+    base = max(0, start - _QUOTED_TITLE_WINDOW)
+    found: str | None = None
+    for m in _QUOTED_TITLE_RE.finditer(text[base:start]):
+        if start - (base + m.end()) <= _QUOTED_TITLE_MAX_GAP:
+            found = next(g for g in m.groups() if g)
+    return found
+
+
+def _check_citation(citation: dict, text: str, resolution: dict) -> dict:
+    """Verdict PAR CITATION (#35231) : règle 1 (titre ou auteur réel à
+    proximité) et règle 2 (titre cité juste avant, entre guillemets ou en
+    italique, qui ne ressemble pas au titre réel)."""
+    arxiv_id = citation["arxiv_id"]
     result: dict = {
-        "arxiv_id": arxiv_id, "locations": locations, "status": "OK", "detail": "",
+        "arxiv_id": arxiv_id, "file": citation["file"], "status": "OK",
+        "rules_flagged": [], "detail": "",
     }
-    if resolution.get("verdict") == "transport":
+    verdict = resolution.get("verdict")
+    if verdict == "transport":
         result["status"] = "SKIPPED"
         result["detail"] = (
             f"API injoignable ({resolution.get('error')}) — aucun verdict prononcé"
         )
         return result
-    if resolution.get("verdict") != "ok":
+    if verdict == "uncached":
+        result["status"] = "UNCACHED"
+        result["detail"] = (
+            "identifiant absent du cache commité — résolution par lots "
+            "nécessaire (--refresh-cache), passage en silence interdit"
+        )
+        return result
+    if verdict != "ok":
         result["status"] = "MISMATCH"
         result["detail"] = (
             "identifiant non résolu par l'API arXiv — le fichier attribue un "
@@ -378,51 +506,74 @@ def _check_detect_id(arxiv_id: str, locations: list[str],
         )
         return result
     title = resolution.get("title") or ""
-    best: float | None = None
-    for loc in locations:
-        for m in ARXIV_ID_RE.finditer(text_cache.get(loc, "")):
-            if m.group(1) != arxiv_id:
-                continue
-            window = m.string[max(0, m.start() - _CONTEXT_RADIUS):
-                               m.end() + _CONTEXT_RADIUS]
-            r = _identity_ratio(title, window)
-            if r is not None and (best is None or r > best):
-                best = r
-    if best is None:
+    window = text[max(0, citation["start"] - _CONTEXT_RADIUS):
+                  citation["end"] + _CONTEXT_RADIUS]
+    ratio = _identity_ratio(title, window)
+    if ratio is None:
         result["status"] = "SKIPPED"
         result["detail"] = "titre non mesurable (aucun token salient)"
         return result
-    if best < _IDENTITY_THRESHOLD:
-        result["status"] = "MISMATCH"
+    ctx_tokens = set(re.findall(r"[a-z0-9]+", window.lower()))
+    author_present = bool(_author_surnames(resolution.get("authors") or [])
+                          & ctx_tokens)
+    if ratio < _IDENTITY_THRESHOLD and not author_present:
+        result["rules_flagged"].append("rule1")
         result["detail"] = (
-            f"titre résolu « {title} » ne concorde pas avec le contexte de "
-            f"citation (concordance {best:.0%} < seuil {_IDENTITY_THRESHOLD:.0%})"
+            f"règle 1 : le titre résolu « {title} » ne concorde pas avec le "
+            f"context de citation et aucun auteur réel n'y apparaît "
+            f"(concordance {ratio:.0%} < seuil {_IDENTITY_THRESHOLD:.0%})"
         )
-    else:
-        result["detail"] = f"identité OK (concordance {best:.0%}) — titre : {title}"
+    quoted = _preceding_quoted_title(text, citation["start"])
+    if quoted:
+        qt, rt = _title_tokens(quoted), _title_tokens(title)
+        if len(qt) >= 2 and rt:
+            coverage = len(qt & rt) / len(qt)
+            if coverage < _QUOTED_TITLE_COVERAGE_THRESHOLD:
+                result["rules_flagged"].append("rule2")
+                note = (f"règle 2 : titre cité « {quoted} » ne ressemble pas "
+                        f"au titre réel « {title} » "
+                        f"(couverture {coverage:.2f} < "
+                        f"{_QUOTED_TITLE_COVERAGE_THRESHOLD})")
+                result["detail"] = f"{result['detail']} ; {note}" \
+                    if result["detail"] else note
+    if result["rules_flagged"]:
+        result["status"] = "MISMATCH"
+    elif not result["detail"]:
+        result["detail"] = (
+            f"identité OK (concordance {ratio:.0%}) — titre : {title}")
     return result
 
 
 def run_detect(repo_root: Path, registry: list[dict],
                scope_patterns: list[str] | None,
-               fixture: str | None, as_json: bool) -> int:
-    """Mode détection (#22566). Rouge si un identifiant hors registre est
-    résolu mais non concordant, ou inexistant."""
-    # `str()` : un `arxiv_id` non quoté dans le YAML serait lu comme float et
-    # détruirait l'exclusion des IDs enregistrés.
+               fixture: str | None, as_json: bool,
+               cache_path: Path | None = None,
+               refresh_cache: bool = False,
+               cache_only: bool = False) -> int:
+    """Mode détection (#22566, par citation depuis #35231). Rouge si une
+    citation hors registre est résolue mais non concordante, inexistante,
+    ou absente du cache en mode cache."""
+    # Les IDs du registre ne sont PLUS exclus (#35231, cas 14) : le registre
+    # vérifie une chaîne exacte dans un seul notebook, il ne prouve pas que
+    # les autres occurrences sont justes. Le verdict reste par citation.
     registered = {str(a["arxiv_id"]) for a in registry}
-    found = _enumerate_arxiv_ids(repo_root, scope_patterns)
-    unreg = {i: l for i, l in found.items() if i not in registered}
-    resolutions = {r["id"]: r for r in _resolve_ids(sorted(unreg), fixture)}
+    citations = _enumerate_citations(repo_root, scope_patterns)
+    ids = sorted({c["arxiv_id"] for c in citations})
+    cache = None if fixture or cache_path is None or not cache_path.exists() \
+        else _load_cache(cache_path)
+    resolutions = {r["id"]: r for r in _resolve_ids(
+        ids, fixture, cache=cache, cache_path=cache_path,
+        refresh_cache=refresh_cache, cache_only=cache_only)}
     text_cache: dict[str, str] = {}
     results: list[dict] = []
-    for iid in sorted(unreg):
-        for loc in unreg[iid]:
-            text_cache.setdefault(loc, _file_text(repo_root / loc))
-        results.append(_check_detect_id(
-            iid, unreg[iid], text_cache,
-            resolutions.get(iid, {"id": iid, "verdict": "notfound"})))
-    counts = {"OK": 0, "MISMATCH": 0, "SKIPPED": 0}
+    for citation in citations:
+        text = text_cache.setdefault(
+            citation["file"], _file_text(repo_root / citation["file"]))
+        results.append(_check_citation(
+            citation, text,
+            resolutions.get(citation["arxiv_id"],
+                            {"id": citation["arxiv_id"], "verdict": "notfound"})))
+    counts = {"OK": 0, "MISMATCH": 0, "SKIPPED": 0, "UNCACHED": 0}
     for r in results:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
 
@@ -430,24 +581,25 @@ def run_detect(repo_root: Path, registry: list[dict],
         print(json.dumps({
             "mode": "detect",
             "registered": len(registered),
-            "enumerated": len(found),
-            "unregistered": len(unreg),
+            "enumerated": len(ids),
+            "citations": len(citations),
+            "unregistered": len(ids),
             "summary": counts,
             "results": results,
         }, indent=2, ensure_ascii=False))
     else:
-        print(f"# Détection arXiv — {len(found)} identifiant(s) énuméré(s), "
-              f"{len(unreg)} hors registre")
+        print(f"# Détection arXiv — {len(ids)} identifiant(s) énuméré(s), "
+              f"{len(citations)} citation(s) hors registre")
         for r in results:
-            tag = {"OK": "✓", "MISMATCH": "✗", "SKIPPED": "~"}.get(r["status"], "?")
-            print(f"{tag} [{r['status']}] {r['arxiv_id']} @ "
-                  f"{', '.join(r['locations'])}")
+            tag = {"OK": "✓", "MISMATCH": "✗", "SKIPPED": "~",
+                   "UNCACHED": "?"}.get(r["status"], "?")
+            print(f"{tag} [{r['status']}] {r['arxiv_id']} @ {r['file']}")
             if r["detail"]:
                 print(f"    {r['detail']}")
         print(f"# Summary: {counts['OK']} OK, {counts['MISMATCH']} MISMATCH, "
-              f"{counts['SKIPPED']} SKIPPED")
+              f"{counts['SKIPPED']} SKIPPED, {counts['UNCACHED']} UNCACHED")
 
-    return 1 if counts["MISMATCH"] > 0 else 0
+    return 1 if counts["MISMATCH"] > 0 or counts["UNCACHED"] > 0 else 0
 
 
 def main() -> int:
@@ -481,7 +633,25 @@ def main() -> int:
         "--detect",
         action="store_true",
         help="Mode détection (#22566) : énumérer les identifiants hors registre et "
-             "contrôler leur identité via l'API arXiv. --paths = globs de fichiers.",
+             "contrôler leur identité par citation via l'API arXiv ou le cache "
+             "commité. --paths = globs de fichiers.",
+    )
+    parser.add_argument(
+        "--cache",
+        type=Path,
+        default=None,
+        help="Cache commité des résolutions arXiv (défaut: "
+             "scripts/ci/arxiv_attributions_cache.json).",
+    )
+    parser.add_argument(
+        "--refresh-cache",
+        action="store_true",
+        help="Résoudre par lots de 100 les IDs absents du cache et réécrire le cache.",
+    )
+    parser.add_argument(
+        "--cache-only",
+        action="store_true",
+        help="Ne jamais appeler l'API : un ID absent du cache est signalé (UNCACHED).",
     )
     parser.add_argument(
         "--json",
@@ -497,7 +667,10 @@ def main() -> int:
 
     if args.detect:
         fixture = os.environ.get("ARXIV_DETECT_RESOLUTIONS")
-        return run_detect(repo_root, attributions, args.paths, fixture, args.json)
+        return run_detect(
+            repo_root, attributions, args.paths, fixture, args.json,
+            cache_path=args.cache or _default_cache_path(repo_root),
+            refresh_cache=args.refresh_cache, cache_only=args.cache_only)
 
     scope = _glob_to_paths(args.paths, repo_root) if args.paths else None
 

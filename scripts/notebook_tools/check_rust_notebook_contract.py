@@ -16,7 +16,11 @@ mesuré (`docs/reference/kernels-runtime.md` § Rust) :
    Python (`raise NotImplementedError`, `assert False`, `1/0`) sont
    `panic!`, `unimplemented!()`, `todo!()`, `unreachable!()`. Un stub qui
    `panic!()` n'est pas exécutable de bout en bout : le carnet doit tourner
-   même avec les exercices non complétés.
+   même avec les exercices non complétés. Sauf que `panic!` porte aussi les
+   gardes d'entrée : un `panic!` avec message de diagnostic dans un contrôle
+   (`match`, `if`) est légitime — le chemin normal ne le traverse pas — et
+   n'est pas signalé (#35283). `todo!` / `unimplemented!` / `unreachable!`
+   restent des stubs en toute occurrence.
 
 3. **C.2 — exécution complète committée.** Chaque cellule de code porte un
    `execution_count` (un entier). Une cellule **sans** sortie n'est pas un
@@ -71,14 +75,148 @@ def is_rust_notebook(path: Path, notebook: dict[str, Any] | None = None) -> bool
 # un espace. Le commentaire `//` est retiré avant (voir _strip_line_comments).
 DEP_LINE = re.compile(r"^\s*:dep\s+\S")
 
-# Les marqueurs d'erreur volontaire côté Rust. `panic!` couvre `panic!(...)` et
-# `panic!("...")` ; les trois autres sont des macros d'echec compile-time.
+# Les marqueurs d'erreur volontaire côté Rust, hors `panic!` : les trois autres
+# sont des macros d'echec compile-time, toujours des stubs. `panic!` est juge
+# occurrence par occurrence par `_is_stub_panic` (#35283) : un `panic!` muni
+# d'un message de diagnostic, place dans un controle (`match`, `if`), est une
+# garde d'entree legitime ; `panic!()` vide, un message de stub, ou un corps
+# reduit au seul `panic!` reste un stub C.1.
 C1_RUST_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
-    (re.compile(r"\bpanic!"), "panic!"),
     (re.compile(r"\bunimplemented!"), "unimplemented!()"),
     (re.compile(r"\btodo!"), "todo!()"),
     (re.compile(r"\bunreachable!"), "unreachable!()"),
 )
+
+PANIC_CALL = re.compile(r"\bpanic!\s*\(")
+
+# Marques d'un message de stub, cherchees en minuscules dans le premier
+# litteral de la garde. Un message diagnostique ("caractere invalide",
+# "racine du depot introuvable") ne les porte pas.
+STUB_MESSAGE_MARKERS: tuple[str, ...] = (
+    "todo", "not implemented", "notimplemented", "à compléter", "a completer",
+    "en cours", "pas encore", "exercise", "exercice", "stub", "à faire",
+)
+
+
+def _panic_invocations(lines: list[str]) -> list[tuple[int, int, str]]:
+    """Invocations `panic!(...)` de la source deja sans commentaires.
+
+    Renvoie (ligne de debut, ligne de fin, arguments bruts) en respectant les
+    parenthèses imbriquées et les litteraux de chaîne. Une invocation non
+    fermée remonte jusqu'à la fin de la source : fail-closed, le juge la
+    traitera comme un stub.
+    """
+    invocations: list[tuple[int, int, str]] = []
+    i = 0
+    while i < len(lines):
+        match = PANIC_CALL.search(lines[i])
+        if not match:
+            i += 1
+            continue
+        depth, in_string, escaped = 1, False, False
+        args: list[str] = []
+        j, k = i, match.end()
+        closed = False
+        while j < len(lines):
+            line = lines[j]
+            while k < len(line):
+                ch = line[k]
+                if in_string:
+                    if escaped:
+                        escaped = False
+                    elif ch == "\\":
+                        escaped = True
+                    elif ch == '"':
+                        in_string = False
+                elif ch == '"':
+                    in_string = True
+                elif ch == "(":
+                    depth += 1
+                elif ch == ")":
+                    depth -= 1
+                    if depth == 0:
+                        closed = True
+                        break
+                args.append(ch)
+                k += 1
+            if closed:
+                break
+            args.append("\n")
+            j += 1
+            k = 0
+        invocations.append((i, j, "".join(args)))
+        i = j + 1
+    return invocations
+
+
+def _first_string_literal(args: str) -> str | None:
+    """Premier litteral de chaîne des arguments, ou None si l'argument n'en est pas un."""
+    text = args.lstrip()
+    if not text.startswith('"'):
+        return None
+    out: list[str] = []
+    escaped = False
+    for ch in text[1:]:
+        if escaped:
+            out.append(ch)
+            escaped = False
+        elif ch == "\\":
+            escaped = True
+        elif ch == '"':
+            return "".join(out)
+        else:
+            out.append(ch)
+    return None
+
+
+def _enclosing_block(lines: list[str], start: int, end: int) -> tuple[int, int] | None:
+    """Bornes (ligne d'ouverture, ligne de fermeture) du bloc `{ ... }` contenant
+    l'intervalle [start, end], par equilibrage des accolades. None si l'appel
+    n'est dans aucun bloc."""
+    depth = 0
+    open_line: int | None = None
+    for j in range(start - 1, -1, -1):
+        depth += lines[j].count("}") - lines[j].count("{")
+        if depth < 0:
+            open_line = j
+            break
+    if open_line is None:
+        return None
+    depth = 0
+    for j in range(open_line, len(lines)):
+        depth += lines[j].count("{") - lines[j].count("}")
+        if depth == 0:
+            return open_line, j
+    return None
+
+
+def _is_stub_panic(lines: list[str], start: int, end: int, args: str) -> bool:
+    """Vrai si cet appel `panic!` est un stub d'exercice, pas une garde d'entree.
+
+    Stub si : arguments vides (`panic!()`), premier argument non litteral
+    (fail-closed : un garde qui diagnostique nomme son message), message
+    portant une marque de stub, ou appel seul dans sa cellule / dans son bloc
+    `{ ... }` (un corps reduit a `panic!` n'est pas un controle). Sinon, c'est
+    une garde d'entree legitime : le chemin normal ne la traverse pas.
+    """
+    if not args.strip():
+        return True
+    message = _first_string_literal(args)
+    if message is None:
+        return True
+    lowered = message.lower()
+    if any(marker in lowered for marker in STUB_MESSAGE_MARKERS):
+        return True
+    if all(not lines[k].strip() for k in range(len(lines)) if k not in range(start, end + 1)):
+        return True
+    block = _enclosing_block(lines, start, end)
+    if block is not None:
+        open_line, close_line = block
+        inner = [lines[k].strip() for k in range(open_line + 1, close_line)
+                 if k not in range(start, end + 1) and lines[k].strip()]
+        if not inner:
+            return True
+    return False
 
 
 def _strip_line_comments(source: str) -> str:
@@ -154,7 +292,10 @@ def check_notebook(path: Path) -> list[dict[str, Any]]:
                            "seule fois.".format(index),
             })
 
-    # 2. C.1 -- pas d'erreur volontaire.
+    # 2. C.1 -- pas d'erreur volontaire. `todo!` / `unimplemented!` /
+    # `unreachable!` sont des stubs en toute occurrence ; `panic!` est juge
+    # occurrence par occurrence (#35283) : garde d'entree legitime quand il
+    # porte un message de diagnostic et vit dans un controle, stub sinon.
     for index, cell in _code_cells(notebook):
         source = _strip_line_comments(_cell_source(cell))
         for pattern, label in C1_RUST_PATTERNS:
@@ -167,6 +308,20 @@ def check_notebook(path: Path) -> list[dict[str, Any]]:
                                "`raise NotImplementedError` (C.1) -- un stub "
                                "d'exercice ne doit pas faire echouer le carnet "
                                "au moment de l'execution.".format(label, index),
+                })
+        lines = source.splitlines()
+        for start, end, args in _panic_invocations(lines):
+            if _is_stub_panic(lines, start, end, args):
+                findings.append({
+                    "notebook": str(path),
+                    "code": "C1_RUST",
+                    "cell": index,
+                    "message": "`panic!` (ligne {} de la cellule {}) : stub "
+                               "d'exercice (C.1) -- un stub ne doit pas faire "
+                               "echouer le carnet au moment de l'execution. Un "
+                               "`panic!` de garde d'entree porte un message de "
+                               "diagnostic et vit dans un controle.".format(
+                                   start + 1, index),
                 })
 
     # 3. C.2 -- execution complete commitee.

@@ -37,7 +37,7 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 5
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -52,7 +52,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -67,7 +67,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: "(?m:^Atteint\\ pour\\ p1·p2\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
@@ -84,7 +84,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 10
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -99,7 +99,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -114,7 +114,7 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 15
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -129,7 +129,7 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 15
           pattern: "(?m:^Superposition\\ domine\\ strictement\\ aux\\ 3\\ points\\ intérieurs\\ \\(0\\ <\\ alpha\\ <\\ 1\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
@@ -146,7 +146,7 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 15
           pattern: "(?m:^Égalité\\ aux\\ extrémités\\ \\(alpha=0\\ et\\ alpha=1\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
@@ -163,7 +163,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -178,7 +178,7 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 21
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -193,7 +193,7 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 21
           pattern: "(?m:^Destinataire\\ j=6\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
@@ -210,7 +210,7 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 21
           pattern: "(?m:^Destinataire\\ j=7\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
@@ -227,7 +227,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 23
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -242,7 +242,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 23
           pattern: "(?m:^Débit par destinataire\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
@@ -259,7 +259,7 @@
       reference: python
       sides:
         python:
-          cell: 25
+          cell: 26
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:

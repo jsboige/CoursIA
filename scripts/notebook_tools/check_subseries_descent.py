@@ -48,7 +48,7 @@ TRANSLATIONS_DEFAULT = "translations"
 TRADUCTIONS_CAP = 20
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import rename_ledger_io  # noqa: E402  (lecteur partage du registre, #30717)
+from nommage import rename_ledger_io  # noqa: E402  (lecteur partage du registre, #30717)
 
 LEDGER_DEFAULT = rename_ledger_io.FROZEN_RELPATH
 

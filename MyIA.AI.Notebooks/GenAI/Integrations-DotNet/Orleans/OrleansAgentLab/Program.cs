@@ -1,5 +1,5 @@
 // Lab Orleans : silo co-hosté (silo + client dans le meme process).
-// Scenarios deterministes pilotes depuis le notebook 01-Orleans-Grains-Agents.ipynb.
+// Scenarios deterministes pilotes depuis le notebook Orleans-01-Grains-Agents-CSharp.ipynb.
 
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;

@@ -11,7 +11,7 @@ est mesure et rapporte par graine dans le body de la PR).
 
 Choix du moteur, tranche par l'issue (gateway vs portage)
 ---------------------------------------------------------
-Le **gateway** TSP (``Search/Part4-Metaheuristics/mgs_tsp_core.py`` et son
+Le **gateway** TSP (le service ``POST /search/tsp`` de la serie Search et son
 driver) ne peut pas etre invoque : son contrat valide des corps JSON de villes
 (coordonnees x/y) et son fitness est la longueur d'un tour sur des permutations.
 Le genotype ici est une recette structuree (liants, predicats, conclusion) dont
@@ -30,7 +30,7 @@ Les cinq questions de ``organ-first-implementation``, par ecrit :
 
 1. *Quelle serie possede la semantique metaheuristique ?* -- ``Search/Part4-
    Metaheuristics`` : le sous-module ``MetaGeneticSharp`` et son portage Python
-   ``mgs_tsp_core.py``.
+   du carnet MGS-07-TSP-CSharp.
 2. *Peut-on invoquer son module reel ?* -- Non : contrat TSP borne aux
    permutations a fitness euclidienne (ci-dessus), et pas de binding Python du
    sous-module C#.

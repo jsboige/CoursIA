@@ -1,0 +1,11 @@
+date: '2026-12-28'
+by: myia-ai-01:vllm
+python_sha: 13c9633dfcf753e4ee1021260f400efcf0a842ee
+csharp_sha: f4486fe9c8e92877c190e25b46a974278f07e149
+content_python_sha: 342a017045b4cc459d9b2d823fc7557c89ac361a45acac9b323eeccb173d49de
+content_csharp_sha: a1c395b06f8bbe6ab2150983b0b18d7c9859354739f4df44f8af10733709fafd
+reason: 'Lot 30 (#35080), PR #35158: Droit-04 C# -- navigation label [Version Python]
+  -> [jumeau Python] in cell 0 markdown (Hermes P3-2). No code-cell change: parity
+  re-measured on the seat over the committed outputs: 11/11 code cells identical to
+  the Python twin up to blank lines, 0 error.'
+audit_kind: manual

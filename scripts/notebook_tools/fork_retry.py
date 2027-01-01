@@ -13,7 +13,7 @@ en rouge de base.
 Trois gardes ont recu cette reprise separement -- `check_twin_parity` (#16125),
 `check_kernel_suffix_canon` et `check_exec_ratchet` (#16157) : meme boucle, meme
 backoff, meme filtre d'errno, trois ecritures. Ce module est l'ecriture unique,
-sur le modele de `naming_canon.py` (#15503) : meme classe de probleme -- une
+sur le modele de `nommage/naming_canon.py` (#15503) : meme classe de probleme -- une
 primitive redefinie par plusieurs organes -- et donc meme reponse.
 
 PORTEE -- ce que ce module fait, et ce qu'il ne fait pas

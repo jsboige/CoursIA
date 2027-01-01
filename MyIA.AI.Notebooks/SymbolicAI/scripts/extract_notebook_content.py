@@ -120,7 +120,7 @@ def generate_report(notebooks):
 
     for directory, nbs in sorted(by_dir.items()):
         print(f"\n{'='*60}")
-        print(f"📁 {directory.upper()}")
+        print(f"[{directory.upper()}]")
         print(f"{'='*60}")
 
         for nb in nbs:

@@ -1,6 +1,6 @@
 """Scellement du noyau executable des recettes (#30417, tranche 1).
 
-Meme discipline que ``Search/Part4-Metaheuristics/test_mgs_tsp_core.py`` (cas de
+Meme discipline que le contrat du service TSP de MGS-07-TSP-CSharp (cas de
 reference a valeur connue, contrats d'erreur verifies) et que le scellement de
 RL-01b : les proprietes du noyau sont verifiees **avant** toute mesure de
 recherche, et un desaccord s'accumule en verdict, il ne se leve pas en exception.

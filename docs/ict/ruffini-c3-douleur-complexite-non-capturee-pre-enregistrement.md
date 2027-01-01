@@ -1,7 +1,7 @@
 # Pré-enregistrement — ICT-14c : « la douleur est une modélisation qui échoue » (C3 de #30657)
 
 > **Statut.** Grade **T-pré-enregistrement** : scellage **avant** toute ligne de code exécutable. Ce document
-> ne rapporte aucun résultat. Le carnet `ICT-14c-DouleurComplexiteNonCapturee-Python.ipynb` et ses cellules
+> ne rapporte aucun résultat. Le carnet `ICT-10c-DouleurComplexiteNonCapturee-Python.ipynb` et ses cellules
 > sont écrits **après** ce document ; le commit de ce document précède le premier commit du carnet dans
 > l'historique de la branche, et l'ordre est vérifiable (`git log --diff-filter=A -- docs/ict/ruffini-c3-…md`
 > contre le premier commit touchant le carnet).

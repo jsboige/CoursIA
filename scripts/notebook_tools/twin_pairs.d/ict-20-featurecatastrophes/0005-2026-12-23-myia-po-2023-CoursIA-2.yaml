@@ -1,0 +1,10 @@
+date: '2026-12-23'
+by: myia-po-2023:CoursIA-2
+python_sha: ee2b1259c2b9216dfd06f08c81154ac6e8032e4e
+csharp_sha: c0ef71ec0580f00edc3c036e0e731f84b3762673
+content_python_sha: 4f66bf845f4466e13a78bac30bf30a30e6fe7992d28d34007c584c89a80537ef
+content_csharp_sha: 437b47768af592faca3d9fc18b23010cff9601b4f28999a5f39cef0f4e3f5ec5
+reason: 'G4 #28195 : renommage de bande 10-15 + passe manuelle liens/libelles (markdown
+  seul, aucune cellule code ni sortie modifiee sauf re-execution ICT-14 cellule 17)
+  ; SHAs recalcules apres audit firsthand des 12 paires (OK a la base HEAD~3).'
+audit_kind: manual

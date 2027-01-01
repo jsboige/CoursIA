@@ -46,6 +46,10 @@ Un défi qui ne porte pas ces trois parties n'est pas encore prêt : signalez-le
 
 Vous pouvez aussi faire contribuer **votre propre agent** (Claude Code, Codex, Cursor, …) : lisez [AGENTS.md](AGENTS.md), qui dit à votre agent ce que ce dépôt est, **quels types de PR** il est en mesure de livrer (jumeaux, re-exécutions, preuves Lean, figures, liens, traductions), et **quelle preuve** chaque PR doit citer. Le détail, type par type, est dans le [catalogue des PR d'agents visiteurs](docs/reference/catalogue-pr-types-agents-visiteurs.md). Votre agent y a droit comme n'importe quel contributeur : une issue d'abord, une branche, une PR de un seul sujet, une revue par la flotte du dépôt.
 
+### 5. Relire un lot en spécialiste
+
+Vous connaissez bien l'un des sujets du dépôt ? Vous pouvez relire trois à cinq carnets en une à deux heures, et nous dire ce qui est faux, mal expliqué ou absent. La page [Relire un lot en spécialiste](docs/cadrage/relecture-specialistes.md) propose trois lots, avec les affirmations dont nous doutons le plus. Chaque remarque reçoit une réponse écrite. Le retour se fait par le [formulaire de relecture](https://github.com/jsboige/CoursIA/issues/new?template=relecture-specialiste.yml) ou par message, si vous préférez rester anonyme.
+
 ## Comment vos contributions sont traitées
 
 CoursIA est maintenu par une flotte d'agents IA coordonnée, sous supervision humaine. Le premier triage d'une issue ou d'une Pull Request, ainsi qu'une partie des réponses, peuvent donc être assurés par un agent.
@@ -160,7 +164,7 @@ python scripts/notebook_tools/notebook_tools.py execute <path>
 python scripts/notebook_tools/notebook_tools.py analyze <path>
 ```
 
-Pour une PR de documentation (liens, coquilles, prose) : `python scripts/check_docs_links.py --check --base origin/main`.
+Pour une PR de documentation (liens, coquilles, prose) : `python scripts/docs/check_docs_links.py --check --base origin/main`.
 
 ### Hooks pre-commit (securite + H.3)
 

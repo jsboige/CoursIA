@@ -14,7 +14,7 @@ Cet atelier ouvre la journée consacrée aux documents. Il suffit de savoir lire
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 02 | [De l'appel d'offres à la proposition](Lab2-RFP-Analysis.ipynb) | Paramétrer une consigne (`ChatPromptTemplate`), extraire des exigences et les réutiliser dans une seconde consigne. | Python élémentaire ; l'atelier 1 (pandas, Matplotlib, première régression linéaire) est conseillé | [Suivre les champs](#ce-que-transmet-la-première-chaîne) |
+| 02 | [De l'appel d'offres à la proposition](AgD-02-RFP-Analysis-Python.ipynb) | Paramétrer une consigne (`ChatPromptTemplate`), extraire des exigences et les réutiliser dans une seconde consigne. | Python élémentaire ; l'atelier 1 (pandas, Matplotlib, première régression linéaire) est conseillé | [Suivre les champs](#ce-que-transmet-la-première-chaîne) |
 
 L'appel d'offres est un texte au format libre, représentatif de ceux qu'on reçoit dans la pratique. Le document demande une prévision des ventes par séries temporelles et un tableau de bord interactif. La proposition envisage aussi d'intégrer la météo. Cette idée pourrait améliorer la prévision. Avant de la chiffrer, cherchez qui fournirait les historiques météo et comment les rapprocher des ventes. Le document laisse ces questions ouvertes.
 

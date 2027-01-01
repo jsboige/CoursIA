@@ -40,7 +40,7 @@ un numéro », mais **ce que le numéro localise** :
 | **localise un artefact nommé** (un module, un lake, une formalisation, une section, un axe de décision, un chantier) | **PROVENANCE_UTILE** | « la formalisation Lean de la Proposition 6 (#12343, §1.1 du 16e) », « Pont industriel (#10382, axe 5) », « C'est exactement ce que fait EPIC #1453 (BG-prover harness) » |
 | **narre un état de livraison** (livré, MERGED, DISPATCH, review par, commit, « en cours de livraison », « encore ouverte à la date ») | **CHRONOLOGIE_GIT_A_RETIRER** | « livré sur main par #13350, commit … », « (PR #15175, MERGED 2026-09-09T03:59:10Z) » |
 | **est un handle nu** dont l'artefact est **déjà nommé dans la même phrase** | **CHRONOLOGIE_GIT_A_RETIRER** | « le témoin externe `FormalLogic.GLBridge.loeb_schema` (PR #15923) », « Substrat EPITA (#12254) : les personas de `2025-Epita-…` » |
-| **justifie l'existence du carnet** (« le consommateur pédagogique qui manquait ») | **CHRONOLOGIE_GIT_A_RETIRER** | « Carnet livré par l'issue #20379 », « ([issue #20379](…)) » |
+| **justifie l'existence du carnet** (« le consommateur pédagogique qui manquait ») | **CHRONOLOGIE_GIT_A_RETIRER** | « Carnet livré par l'issue #20379 », « `([issue #20379](…))` » |
 
 Conséquence pratique : **on retire le numéro, on garde la phrase.** Le carnet garde
 l'information utile (le module, le lake, la source, le verdict) ; ce qui disparaît est le
@@ -108,7 +108,7 @@ côté. Les lignes marquées **[nouveau]** n'étaient pas dans le tableau de tra
 | 3 | GT-20 | 36 | « chambres / murs / make_tie : GT-3b livré (#12253) » | CHRONOLOGIE | traité — #22658 |
 | 4 | GT-20 | 36 | « GOL-06 translateur Life (#12286) » | CHRONOLOGIE | traité — #22658 |
 | 5 | GT-06k FairBot-Loeb | 0 | « le niveau **L2** de l'équilibre en programmes de l'**EPIC #15062** « Math for AI Safety » » | **PROVENANCE_UTILE** | **conserver** **[nouveau]** |
-| 6 | GT-06k | 0 | « le consommateur pédagogique qui manquait au module ([issue #20379](…)) » | CHRONOLOGIE | traité — #24192 (le lien retiré, la phrase gardée) **[nouveau]** |
+| 6 | GT-06k | 0 | « le consommateur pédagogique qui manquait au module `([issue #20379](…))` » | CHRONOLOGIE | traité — #24192 (le lien retiré, la phrase gardée) **[nouveau]** |
 | 7 | GT-06k | 1 | « le témoin externe `FormalLogic.GLBridge.loeb_schema` (PR #15923) » | CHRONOLOGIE | traité — #24192 (le n° retiré, l'artefact déjà nommé) |
 | 8 | GT-06k | 34 | « le témoin GL noyau-vérifié (L3, lake `formal_logic_lean`, PR #15923) » | CHRONOLOGIE | traité — #24192 (le n° retiré) |
 | 9 | GT-06k | 34 | « Carnet livré par l'issue #20379 — le module `ProgramGames.FairBot` a désormais son consommateur pédagogique. » | CHRONOLOGIE | traité — #24192 (le récit de livraison retiré, la seconde phrase gardée) |

@@ -1,0 +1,15 @@
+date: '2026-12-28'
+by: myia-po-2027:CoursIA-2
+python_sha: f1196fef092225aaf7f4abfe611244dcd1c67ac0
+csharp_sha: e33c1785484ee7f741526a8c3b5e514495027055
+content_python_sha: 894c780d6104c1a51c07a09c0c403848c786517204f6899a6e7618917033c0c2
+content_csharp_sha: 57ed3a2b6fe90dfa44e60014627391a233a204e217806c49a0a39f886e594657
+rust_sha: fd6c75dd3e82500eddf7c620498948126b894369
+content_rust_sha: 53769021a599d94e1902adb70e087ff90d07ecf05014199d846c730cac815ea6
+reason: 'Rescelage apres reparation des jambes rouges : Python et C#, une seule ligne
+  de barre de navigation ajoutée (lien Suivant vers MIMO-01, pont de chaine de la
+  serie InformationTheory fusionnee par le deplacement) -- markdown seul, verifie
+  par diff contre le scellement 21996af9710ec : 2 insertions de lignes, 0 changement
+  code/sorties. Rust inchange. Grandeurs-pivots des trois cotes deja reverifiees par
+  check_rust_conformance --entry InformationTheory-08 (exit 0).'
+audit_kind: manual

@@ -1,11 +1,15 @@
 # -*- coding: utf-8 -*-
 """Tests du lanceur du service Kernel Gateway Probas TrueSkill (issue #27217).
 
+Le service vit dans le carnet (#35056) : le preflight verifie le carnet et la
+dependance ``kernel_gateway``, sans module a localiser.
+
 Cables dans ``.github/workflows/scripts-tests.yml`` a cote de
-``test_trueskill_core.py``.
+``test_trueskill_notebook_endpoint.py``.
 
 Execution locale : ``python test_run_gateway.py`` ou ``python -m pytest``.
 """
+import json
 import os
 import sys
 import tempfile
@@ -42,44 +46,50 @@ class TestCoreDir(unittest.TestCase):
                 os.chdir(previous)
 
 
+def preflight_of_notebook(content):
+    """Preflight d'un dossier temporaire portant ce seul carnet.
+
+    Le nom du carnet est neutralise le temps du test : le vrai vit un niveau
+    au-dessus du dossier servi, et un ``../`` depuis un dossier temporaire
+    dependrait du contenu de son parent. ``content`` a ``None`` : aucun carnet.
+    """
+    original = run_gateway.SERVICE_NOTEBOOK
+    run_gateway.SERVICE_NOTEBOOK = "carnet-de-test.ipynb"
+    try:
+        with tempfile.TemporaryDirectory() as dossier:
+            if content is not None:
+                chemin = Path(dossier) / "carnet-de-test.ipynb"
+                chemin.write_text(json.dumps(content), encoding="utf-8")
+            return preflight(Path(dossier))
+    finally:
+        run_gateway.SERVICE_NOTEBOOK = original
+
+
+def notebook_with(source):
+    return {"cells": [{"cell_type": "code", "source": [source]}]}
+
+
 class TestPreflight(unittest.TestCase):
     def test_real_directory_is_ready(self):
         """Le dossier livre passe le preflight sans aucun probleme."""
         self.assertEqual(preflight(core_dir()), [])
 
-    def test_empty_directory_reports_missing_core_and_notebook(self):
-        """Sans coeur ni carnet, les deux manques sont nommes, pas devines.
+    def test_empty_directory_reports_missing_notebook(self):
+        """Sans carnet, le manque est nomme, pas devine."""
+        problems = preflight_of_notebook(None)
+        self.assertTrue(any("carnet de service absent" in p for p in problems), problems)
 
-        Le nom du carnet est neutralise le temps du test : le vrai vit un
-        niveau au-dessus du dossier servi, et un ``../`` depuis un dossier
-        temporaire dependrait du contenu de son parent.
-        """
-        original = run_gateway.SERVICE_NOTEBOOK
-        run_gateway.SERVICE_NOTEBOOK = "carnet-de-service-absent.ipynb"
-        try:
-            with tempfile.TemporaryDirectory() as vide:
-                problems = preflight(Path(vide))
-        finally:
-            run_gateway.SERVICE_NOTEBOOK = original
-        joined = " | ".join(problems)
-        self.assertTrue(any("coeur absent" in p for p in problems), joined)
-        self.assertTrue(any("carnet de service absent" in p for p in problems), joined)
+    def test_broken_notebook_is_refused_before_starting(self):
+        """Une cellule syntaxiquement cassee est refusee, avec le motif."""
+        problems = preflight_of_notebook(
+            notebook_with("# POST /probas/trueskill\ndef solve_request(:\n")
+        )
+        self.assertTrue(any("non compilable" in p for p in problems), problems)
 
-    def test_broken_core_is_refused_before_starting(self):
-        """Un coeur syntaxiquement casse est refuse, avec le motif."""
-        with tempfile.TemporaryDirectory() as dossier:
-            base = Path(dossier)
-            (base / "trueskill_core.py").write_text("def solve_request(:\n", encoding="utf-8")
-            problems = preflight(base)
-        self.assertTrue(any("coeur non importable" in p for p in problems), problems)
-
-    def test_core_without_solve_request_is_refused(self):
-        """Un coeur importable mais muet sur solve_request est refuse."""
-        with tempfile.TemporaryDirectory() as dossier:
-            base = Path(dossier)
-            (base / "trueskill_core.py").write_text("VALEUR = 1\n", encoding="utf-8")
-            problems = preflight(base)
-        self.assertTrue(any("solve_request" in p for p in problems), problems)
+    def test_notebook_without_endpoint_is_refused(self):
+        """Un carnet valide mais sans cellule d'endpoint est refuse."""
+        problems = preflight_of_notebook(notebook_with("VALEUR = 1\n"))
+        self.assertTrue(any("cellule annotee absente" in p for p in problems), problems)
 
     def test_service_notebook_is_the_flagship_notebook(self):
         """Le carnet servi est le jumeau Python : un seul fichier, deux usages."""
@@ -87,6 +97,8 @@ class TestPreflight(unittest.TestCase):
         self.assertTrue(serves.is_file(), serves)
         self.assertEqual(serves.name, "Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb")
         self.assertEqual(serves.parent.name, "Infer")
+        # Le calcul ne vit plus dans un module *_core.py du dossier gateway/.
+        self.assertEqual(list(core_dir().glob("*_core.py")), [])
 
 
 class TestCommandLine(unittest.TestCase):
@@ -110,8 +122,8 @@ class TestCommandLine(unittest.TestCase):
         """`--check-only` sort 0 : c'est la sonde utilisable en CI."""
         self.assertEqual(main(["--check-only"]), 0)
 
-    def test_check_only_fails_fast_when_the_core_is_missing(self):
-        """Un coeur absent sort 2 immediatement, sans demarrer le gateway."""
+    def test_check_only_fails_fast_when_the_notebook_is_missing(self):
+        """Un carnet absent sort 2 immediatement, sans demarrer le gateway."""
         previous = os.getcwd()
         with tempfile.TemporaryDirectory() as vide:
             original = run_gateway.core_dir

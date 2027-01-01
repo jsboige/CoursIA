@@ -1,0 +1,11 @@
+date: '2026-12-26'
+by: myia-po-2027:CoursIA
+python_sha: a2b5e5149cc7a976a2158d198475d7e0208e673b
+csharp_sha: 86cfd202c2a5c73e08afe3a41762e11286fdf116
+content_python_sha: 07c6057ec28492d6700aabca32c2a286042f2c8783abd8a9b6056540d5f745a6
+content_csharp_sha: 64b3400f4ad073c6667d6d5f9cc01c8bcbb4de65eb4fc8f346cfa57dfbbb9856
+reason: 'Edition markdown seule (#19297, blocs de fin de carnet) : les memes trois
+  cellules markdown ajoutees en fin des jumeaux Python et C# (A retenir, Verifiez
+  votre comprehension, Pour aller plus loin) ; code, execution_count et sorties inchanges
+  des deux cotes. Attestation de parite, pas reparation.'
+audit_kind: manual

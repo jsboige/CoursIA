@@ -1,0 +1,16 @@
+date: '2026-12-27'
+by: myia-ai-01:vllm
+python_sha: 69d5449a04e43e20904d039a5baf57d8151e16d8
+csharp_sha: c02abe3c7175b0387c094424e3c8a470d6a027a5
+content_python_sha: 8befe7abbb2717792ae0899c5b19af4881af49b930aa418c96f37acd1378dd7b
+content_csharp_sha: ab99dbbd79fe66c68dba914e3929ca54029631a177073b05d3f300e99010abf1
+rust_sha: ba7b4295ffa07a6e62b08e3e2b2c0cfe2707a697
+content_rust_sha: 71cd23a75fdea95046fa5b564a9befc18bd678c126e950174b2045150408fafd
+reason: 'Revision du jumeau C# et du jumeau Rust apres le retour du coordinateur sur
+  la PR CoursIA #35067 (issue #34982). Jumeau C# : trois cellules markdown d''enonce
+  (14, 32, 46) passent de l''idiome NumPy a l''idiome C#, aucune cellule de code ni
+  sortie ne change. Jumeau Rust : la barre de navigation de la cellule 0 (markdown
+  seul) gagne le lien Version C#. Cote Python inchange depuis le commit de portage
+  (b9d013e0a9). Mesure par la lane le 2026-12-27 ; le filtre automatique du harnais
+  ne couvre que les portages Rust.'
+audit_kind: manual

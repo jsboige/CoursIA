@@ -1,7 +1,7 @@
 """Tests du module pur de détection des bandeaux de sonde (#26364, tranche T7).
 
 `scripts/notebook_tools/probe_banner_detect.py` est la COUCHE DE DÉTECTION
-de l'organe `scripts/notebook_tools/strip_probe_banner.py` : il reçoit du
+de l'organe `scripts/notebook_tools/environnement/strip_probe_banner.py` : il reçoit du
 texte ou des structures DÉJÀ lues et rend des structures. Ce module ne parle
 à PERSONNE — ni disque, ni réseau, ni horloge, ni journal, ni code de sortie ;
 un test le vérifie sur son ARBRE SYNTAXIQUE, avec son témoin négatif.
@@ -25,10 +25,10 @@ TOOLS_DIR = REPO_ROOT / "scripts" / "notebook_tools"
 sys.path.insert(0, str(TOOLS_DIR))
 
 import probe_banner_detect as pbd  # noqa: E402
-import strip_probe_banner as spb  # noqa: E402
+from environnement import strip_probe_banner as spb  # noqa: E402
 
 MODULE_PATH = TOOLS_DIR / "probe_banner_detect.py"
-ORGANE_PATH = TOOLS_DIR / "strip_probe_banner.py"
+ORGANE_PATH = TOOLS_DIR / "environnement" / "strip_probe_banner.py"
 
 
 # --- Les fixtures : les formes MESURÉES sur les carnets réels ---------------

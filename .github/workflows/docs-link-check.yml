@@ -50,4 +50,4 @@ jobs:
         # No --quiet: on failure, print each new broken link (source:line -> target)
         # so the CI log is self-diagnosing. On success the output is a single summary
         # line, so verbosity costs nothing. --quiet stays available for local/pre-commit use.
-        run: python scripts/check_docs_links.py --check
+        run: python scripts/docs/check_docs_links.py --check

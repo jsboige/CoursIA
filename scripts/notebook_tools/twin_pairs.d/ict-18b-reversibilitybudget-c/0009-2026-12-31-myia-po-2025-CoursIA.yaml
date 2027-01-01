@@ -1,0 +1,13 @@
+date: '2026-12-31'
+by: myia-po-2025:CoursIA
+python_sha: 198b43b81640a7d78686028d19b79b1143d09bc0
+csharp_sha: d3d1df39d80b5881e235972cd3ecdd9f138ba9ef
+content_python_sha: e0fbb4525b6dbc09d5b6392cedf9d14b651615778da4969b326a7512b95a44d1
+content_csharp_sha: a90fd732224cb6f53752ea0784d2bba4d2d16728b1c91224d23821a9d2896c30
+reason: 'Tranche 2 (#35086) : correction de la cellule 13 (ordre des trois mesures
+  : premier passage le plus permissif, maintien le plus strict, occupation finale
+  entre les deux) et de la cellule 4 (mention « PR #35146 » remplacee par le nom de
+  l''organe), dans les deux jumeaux. Texte seulement, aucune cellule de code touchee,
+  aucune re-execution ; les neuf lignes TEMOIN/TRACE et les sorties sont inchangees.
+  Parite verifiee a la lecture des deux cellules dans chaque jumeau.'
+audit_kind: manual

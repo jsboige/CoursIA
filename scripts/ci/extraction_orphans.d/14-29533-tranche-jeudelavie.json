@@ -1,0 +1,71 @@
+{
+  "excluded_files": [],
+  "generic_mentions": [
+    {
+      "consumer": "scripts/notebook_tools/twin_pairs.d/gametheory-8-combinatorialgames.yaml",
+      "form": "tail",
+      "tokens": [
+        "../SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Nim.lean",
+        "../SymbolicAI/Lean/conway_lean/Conway/Nim.lean",
+        "Conway/Nim.lean",
+        "../SciencesCalcul/Informatique/Automata/conway_lean/Conway/Nim.lean"
+      ],
+      "reason": "#29533 tranche JeuDeLaVie : (1) la note datee du 2026-11-03 (#24166) raconte la reecriture du lien Lean du carnet, sous la forme 'ancien chemin -> chemin de l'epoque'. Les deux chemins y sont des ETATS DATES de la branche de ce jour-la (cote gauche : avant #24166 ; cote droit : apres), pas des references vivantes : les reecrire vers SciencesCalcul/Informatique/Automata/ ferait mentir le recit de ce que #24166 a fait. (2) la note d'attestation du 2026-12-27 (#29533) nomme le module RELATIVEMENT AU LAC ('le lien du module Conway/Nim.lean'), designation qui reste exacte quand le lac demenage tout entier, et cite le chemin actuel du lien, relatif au dossier du carnet (../SciencesCalcul/Informatique/Automata/conway_lean/Conway/Nim.lean) : ni l'un ni l'autre ne se resout depuis ce registre. Le registre de jumeaux a des valeurs relatives a la racine des carnets, donc la couverture par queue vivante ne s'y applique pas : d'ou la declaration, etroite a ce consommateur, cette forme et ces quatre jetons."
+    },
+    {
+      "consumer": "scripts/notebook_tools/twin_pairs.d/gametheory-8c-combinatorialgames.yaml",
+      "form": "tail",
+      "tokens": [
+        "../SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Nim.lean",
+        "../SymbolicAI/Lean/conway_lean/Conway/Nim.lean",
+        "Conway/Nim.lean",
+        "../SciencesCalcul/Informatique/Automata/conway_lean/Conway/Nim.lean"
+      ],
+      "reason": "#29533 tranche JeuDeLaVie : (1) deux notes datees (2026-11-15, #26381 ; 2026-11-03, #24166) racontent la reecriture du lien Lean des jumeaux, sous la forme 'ancien chemin -> chemin de l'epoque'. Ce sont des ETATS DATES, pas des references vivantes : les reecrire vers SciencesCalcul/Informatique/Automata/ falsifierait le recit des deux PR. La note du 2026-11-15 y porte deja le meme chemin des deux cotes de la fleche (substitution en bloc de #26381, degradation constatee et signalee, non reproduite ici). (2) la note d'attestation du 2026-12-27 (#29533) nomme le module RELATIVEMENT AU LAC ('le lien du module Conway/Nim.lean'), designation qui reste exacte quand le lac demenage tout entier, et cite le chemin actuel du lien, relatif au dossier du carnet (../SciencesCalcul/Informatique/Automata/conway_lean/Conway/Nim.lean) : ni l'un ni l'autre ne se resout depuis ce registre. Registre a valeurs relatives a la racine des carnets : pas de couverture par queue vivante, d'ou la declaration des quatre jetons."
+    },
+    {
+      "consumer": "scripts/notebook_tools/twin_pairs.d/gametheory-9-backwardinduction.yaml",
+      "form": "tail",
+      "tokens": [
+        "../SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Nim.lean",
+        "../SymbolicAI/Lean/conway_lean/Conway/Nim.lean",
+        "Conway/Nim.lean",
+        "../SciencesCalcul/Informatique/Automata/conway_lean/Conway/Nim.lean"
+      ],
+      "reason": "#29533 tranche JeuDeLaVie : (1) deux notes datees (2026-11-15, #26381 ; 2026-11-03, #24166) racontent la reecriture du lien Lean du carnet ('ancien chemin -> chemin de l'epoque') : des ETATS DATES, que toute reecriture vers SciencesCalcul/Informatique/Automata/ falsifierait ; (2) la note du 2026-11-01 nomme le module RELATIVEMENT AU LAC ('Conway/Nim.lean ne portant que le nim-sum') et la note d'attestation du 2026-12-27 (#29533) fait de meme ('le lien du module Conway/Nim.lean') : designation qui reste exacte quand le lac demenage tout entier. Cette note cite aussi le chemin actuel du lien, relatif au dossier du carnet (../SciencesCalcul/Informatique/Automata/conway_lean/Conway/Nim.lean), qui ne se resout pas depuis ce registre. Registre a valeurs relatives a la racine des carnets : pas de couverture par queue vivante, d'ou la declaration des quatre jetons."
+    },
+    {
+      "consumer": "scripts/notebook_tools/twin_pairs.d/lean-16-conway-homme-et-oeuvre-lean-c.yaml",
+      "form": "tail",
+      "tokens": [
+        "Conway/Life/HashlifeMarginFragment.lean"
+      ],
+      "reason": "#29533 tranche JeuDeLaVie : la note perimetre-du-compte-des-sorry localise l'occurrence par un nom de module RELATIF AU LAC, comme le fait la sortie du jumeau C# qu'elle decrit ('Conway/Life/HashlifeMarginFragment.lean L171'). Le lac conway_lean ayant demenage tout entier vers SciencesCalcul/Informatique/Automata/, ce nom reste exact et il n'a pas de chemin de depot a suivre ; le suffixe L171 y est attache. Registre a valeurs relatives a la racine des carnets : pas de couverture par queue vivante, d'ou la declaration."
+    },
+    {
+      "consumer": "scripts/notebook_tools/twin_pairs.d/coalitions-04-munkres-affectation-optimale-et-dualite.yaml",
+      "form": "tail",
+      "tokens": [
+        "../../SymbolicAI/Lean/JeuDeLaVie/GOL-08-Loi-II-Translateur-Life-Python.ipynb"
+      ],
+      "reason": "#29533 tranche JeuDeLaVie : la note d'attestation datee du 2026-12-27 (registre de la paire) cite le lien GOL-08 des carnets Python et Rust sous la forme 'ancien chemin -> nouveau chemin'. Le chemin de gauche est l'ETAT DATE d'avant le deplacement des carnets GOL vers SciencesCalcul/Informatique/Automata/, pas une reference vivante : le reecrire falsifierait le recit de la tranche. Registre a valeurs relatives a la racine des carnets (consommateur notebooks_relative) : pas de couverture par queue vivante, d'ou la declaration, etroite a ce consommateur, cette forme et ce jeton."
+    },
+    {
+      "consumer": "scripts/notebook_tools/twin_pairs.d/groth-03-atelier-c.yaml",
+      "form": "tail",
+      "tokens": [
+        "../../../SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb"
+      ],
+      "reason": "#29533 tranche JeuDeLaVie : la note d'attestation datee du 2026-12-27 (registre de la paire) cite les liens GOL-01 des carnets Python et C# sous la forme 'ancien chemin -> nouveau chemin'. Le chemin de gauche est l'ETAT DATE d'avant le deplacement des carnets GOL vers SciencesCalcul/Informatique/Automata/, pas une reference vivante : le reecrire falsifierait le recit de la tranche. Registre a valeurs relatives a la racine des carnets (consommateur notebooks_relative) : pas de couverture par queue vivante, d'ou la declaration, etroite a ce consommateur, cette forme et ce jeton."
+    },
+    {
+      "consumer": "scripts/notebook_tools/twin_pairs.d/lean-17-conway-bridge-to-knots-c.yaml",
+      "form": "tail",
+      "tokens": [
+        "JeuDeLaVie/GOL-09-Perplexite-Structurelle-Hashlife-Python.ipynb"
+      ],
+      "reason": "#29533 tranche JeuDeLaVie : la note d'attestation datee du 2026-12-27 (registre de la paire) cite le lien GOL-09 des carnets Python et C# sous la forme 'ancien chemin -> nouveau chemin'. Le chemin de gauche est l'ETAT DATE d'avant le deplacement des carnets GOL vers SciencesCalcul/Informatique/Automata/, pas une reference vivante : le reecrire falsifierait le recit de la tranche. Registre a valeurs relatives a la racine des carnets (consommateur notebooks_relative) : pas de couverture par queue vivante, d'ou la declaration, etroite a ce consommateur, cette forme et ce jeton."
+    }
+  ],
+  "reallocation_plans": []
+}

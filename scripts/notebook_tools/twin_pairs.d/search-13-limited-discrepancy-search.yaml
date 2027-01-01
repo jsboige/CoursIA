@@ -1,7 +1,8 @@
 - name: "Search-13 Limited Discrepancy Search"
   family: Search/Part1-Foundations
-  python: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03c-LimitedDiscrepancySearch-Python.ipynb
-  csharp: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03c-LimitedDiscrepancySearch-CSharp.ipynb
+  python: MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03c-LimitedDiscrepancySearch-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03c-LimitedDiscrepancySearch-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03c-LimitedDiscrepancySearch-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: |
@@ -11,3 +12,4 @@
     - "Idiomes framework : Python = tuples nommes `(name, weight, value)` + fonctions pures (`greedy_knapsack`, `lds`). C# = `record Item(string Name, int Weight, int Value)` (immuable) + methodes retournant un tuple `(Value, Selection, Nodes)`."
     - "Difference d'instance (verifiee firsthand) : le notebook Python enumere 7 objets A-G (dont F et G de valeur nulle, pieges pour le greedy) ; le notebook C# enumere 5 objets A-E seulement. Meme concept LDS, instance C# = coeur 5-objets, instance Python = coeur + 2 pieges. La parite est conceptuelle (LDS/k), pas cellule-par-cellule."
     - "2026-08-20 (c.872, myia-po-2025:CoursIA) : flip verdict RECOVERABLE-LOCAL -> SOTA-OK (bucket 3 de #10382, meme classe que Sudoku-07 Norvig #11957 et Search-8 DLX #11965). Faux positif : la raison disait deja 'pas de SOTA tier, pas de solveur tiers applicable' mais le verdict restait RECOVERABLE-LOCAL (= installable, pas installe). Verifie firsthand : 0 lib tierce Python (from itertools import product, stdlib), 0 NuGet C# (BCL pure), pas de lib SOTA-tier existe pour LDS (la ref = Harvey & Ginsberg 1995, LDS est par construction un exercice d'exploration d'arbre heuristique). From-scratch des deux cotes = la contrepartie (bucket 3), pas un manque a installer."
+    - "Jumeau Rust de Search-03c : recherche a ecart limite (LDS), heuristique deja bonne mais imparfaite, borne les ecarts sans explorer tout l'arbre ; descente dans InformedSearch/ (#30720)."

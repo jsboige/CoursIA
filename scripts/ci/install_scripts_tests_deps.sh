@@ -158,7 +158,7 @@ pip install open_spiel
 # qui importe CP-SAT au niveau module. Reprendre le plancher declare
 # dans GameTheory/requirements.txt pour eviter une erreur de collecte.
 pip install "ortools>=9.11"
-# z3-solver: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/
+# z3-solver: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/gateway/
 # test_z3_sudoku_core.py imports z3 at module level (#21100, pli 0
 # Origami). Without it the suite fails on ModuleNotFoundError
 # instead of exercising the service core.

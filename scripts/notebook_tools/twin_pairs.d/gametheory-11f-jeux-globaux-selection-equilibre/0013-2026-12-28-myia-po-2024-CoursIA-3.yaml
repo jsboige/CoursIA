@@ -1,0 +1,11 @@
+date: '2026-12-28'
+by: myia-po-2024:CoursIA-3
+python_sha: ff11d56cff8f80f342f245956ae3e6a432f77222
+csharp_sha: 489fdd42c13382ff78036da92b3d492064bdd5a3
+content_python_sha: 1a66631e5af7c8d05f4c0c4313f7127a84beed8100a8c488e9ab50a13558555e
+content_csharp_sha: b8e0817c0360dce41ff5062a01ff0b112c2cffebcdd457ab9e523f9bc303fc29
+rust_sha: ca0105717b5cd62c6e35e118757ac1fe6802776e
+content_rust_sha: bf4ad833466d375121025a388d3be93c4c592d4ddbfe6fbdedeaf306fb84bbc9
+reason: lien de navigation vers 11g ajoute aux trois cotes ; diff relu contre les
+  blobs audites le 24/12, code et sorties inchanges
+audit_kind: manual

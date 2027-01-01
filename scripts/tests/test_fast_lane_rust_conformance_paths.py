@@ -39,8 +39,8 @@ from fast_lane_registry import (  # noqa: E402
 rust_conformance_twin_paths = crc.twin_paths
 
 GUARD_NAME = "Rust conformance (grandeurs-pivots vs jumeaux)"
-Z3_13_PY = "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-Python.ipynb"
-Z3_13_RS = "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-Rust.ipynb"
+Z3_13_PY = "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-13-UnsatCores-Python.ipynb"
+Z3_13_RS = "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-13-UnsatCores-Rust.ipynb"
 Z3_13_SPEC = (ROOT / "scripts" / "notebook_tools" / "rust_conformance.d"
               / "z3-13-unsat-cores.yaml")
 
@@ -94,7 +94,7 @@ def test_chaque_cote_declare_selectionne_le_garde():
 def test_un_carnet_hors_registre_ne_selectionne_pas_le_garde():
     """La macro elargit au registre, pas a tous les carnets : un carnet
     Python que le registre ne declare pas laisse le garde au repos."""
-    outsider = "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup.ipynb"
+    outsider = "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb"
     assert outsider not in rust_conformance_twin_paths()
     assert not fast_lane.guard_applies(_guard(), [outsider])
 

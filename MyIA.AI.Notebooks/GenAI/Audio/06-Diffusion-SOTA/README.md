@@ -6,7 +6,7 @@ Cette série examine des modèles audio pré-entraînés et leurs usages complé
 
 ## Comment lire ce README — Découverte
 
-Lisez d'abord [AudioLDM](Audio-06-1-Diffusion-Audio-SOTA-Python.ipynb) pour la génération audio par diffusion, puis [HiFi-GAN](Audio-06-2-Vocodeur-SOTA-Python.ipynb) pour la synthèse vocale. Le carnet [A-vs-B](Audio-06-3-Diffusion-Comparison-A-vs-B-Python.ipynb) rassemble ensuite les comparaisons. Les tâches étant différentes, leurs sorties et mesures ne doivent pas être interprétées comme un classement direct de modèles interchangeables.
+Lisez d'abord [AudioLDM](Audio-06-1-Diffusion-Audio-SOTA-Python.ipynb) pour la génération audio par diffusion, puis [HiFi-GAN](Audio-06-2-Vocodeur-SOTA-Python.ipynb) pour la synthèse vocale. Le carnet [A-vs-B](Audio-06-3-Diffusion-Comparison-A-vs-B-Python.ipynb) · [jumeau Rust](Audio-06-3-Diffusion-Comparison-A-vs-B-Rust.ipynb) rassemble ensuite les comparaisons. Les tâches étant différentes, leurs sorties et mesures ne doivent pas être interprétées comme un classement direct de modèles interchangeables.
 
 ## Parcours principal — Découverte
 

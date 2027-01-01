@@ -1,0 +1,14 @@
+date: '2026-12-28'
+by: myia-po-2027:CoursIA
+python_sha: cd2ca908cad50b23a7d2866873d910bab087a076
+csharp_sha: 73b6c2a652812e03287c99dfaa9c187ed9ba9b94
+content_python_sha: 8a632c15ce407ae78d96d2b66fe26a1cfad91f1a8ffb7c5d4d79286c7accdbe7
+content_csharp_sha: f7dca0039b8dfe51a4dbfbcb64a3b9318f7f16226cf8c2804b4903efa818549d
+rust_sha: 6001285f955ff00be2e4cc9249fbe1c9af71b86f
+content_rust_sha: ef03743f5a8be2c4b714da150afbbc255dfef661a374220933e7410194912508
+reason: 'Relecture du cote C# contre ses sorties (issue 34915) : 4 cellules de code modifiees
+  (12, 18, 26, 28 ; valeurs derivees des mesures de la cellule, plus de constantes recopiees),
+  8 cellules markdown alignees (0, 10, 11, 14, 16, 23, 30, 38), re-execution .NET complete
+  (13 cellules, 0 erreur, sorties regenerees cellules 9, 12, 15, 18, 26, 28). Doublon du bloc
+  Exercices (cellule 30) supprime au profit des cellules 31-36. Cotes Python et Rust inchanges.'
+audit_kind: manual

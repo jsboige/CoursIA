@@ -1,0 +1,11 @@
+date: '2026-12-27'
+by: myia-po-2026:CoursIA-2
+python_sha: b542bb6a5fa2c7726ba9157197c2e865b20b595e
+csharp_sha: a4c5e62eba5e0eb56b2ac2874d206d40e03eda3e
+content_python_sha: 0404597b6f241a9626b061144e6e0be55803478da1e58b7e59a24bd358b0a4a7
+content_csharp_sha: 28fa77a489358db64a9db438fbeac0e995c6898b7fbc077923a52590ca959eaa
+rust_sha: 0661ab3bb9825c9cfeea5bd5917bc1e494190ffd
+content_rust_sha: dfa35a15b6e5b6f443b9984076f6df92e9ba2e0f1223eb59018f5688e3a3518b
+reason: 'Correction prose SOURCE #33966 (ligne Probas #34647) : attribution exposants,
+  fluctuations mesurees, noms.'
+audit_kind: manual

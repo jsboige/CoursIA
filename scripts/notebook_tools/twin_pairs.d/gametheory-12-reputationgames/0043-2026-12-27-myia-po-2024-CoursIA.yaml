@@ -1,0 +1,14 @@
+date: '2026-12-27'
+by: myia-po-2024:CoursIA
+python_sha: d3a9a851848017ee09b90e84a6e30c9edb89db00
+csharp_sha: 8d3667fc9051733b1a677d570d4646bb42e99376
+content_python_sha: 9c3c152eedbeeac40a9ab0e196ffcd58f480c39d497f1c3980c360c2c15081c2
+content_csharp_sha: b742f1834f9876472f5adef95c47f0cc564cf7a84fa4c4f5b9dde196e19090ef
+reason: 'cote Python seul modifie (issue #35053) ; jumeaux inchanges depuis leur dernier
+  audit (mesure --fingerprint) ; lecture par la lane des sections d exercices de chaque
+  cote et releve de toutes leurs cellules d exercice, pas une relecture integrale
+  des jumeaux. Python : cellule de travail ajoutee (index 29) pour les exercices 2
+  et 3, stubs sans erreur volontaire ; reexecution 13/13 cellules, 0 erreur. C# :
+  trois exercices, une cellule de travail chacun (cellules 25, 26, 27) ; l ecart de
+  support est comble cote Python.'
+audit_kind: manual

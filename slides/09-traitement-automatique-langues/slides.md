@@ -71,16 +71,16 @@ layout: default
 | Token, BPE, vocabulaire | [RAG-04-Tokenisation-From-Scratch-Python](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb) |
 | Lemmes, POS, dépendances, NER | [NLP-01-TAL_Du_Mot_Aux_Dependances-Python](../../MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb) |
 | n-grammes, perplexité, lissage | [NLP-02-NGrammes_Modeles_De_Langue-Python](../../MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb) — gap comblé (#16235/#16246) |
-| HMM, décodage de Viterbi (étiquetage POS) | [03-HMM-Viterbi](../../MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb) — gap comblé (#17695) |
+| HMM, décodage de Viterbi (étiquetage POS) | [NLP-03-HMM-Viterbi-Python](../../MyIA.AI.Notebooks/NLP/NLP-03-HMM-Viterbi-Python.ipynb) — gap comblé (#17695) |
 | IR : métriques, reranking, HyDE · recherche hybride | [RAG-02-Retrieval-Avance-Python](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb) · [RAG-08-KernelMemory-Hybrid-Search-Python](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-08-KernelMemory-Hybrid-Search-Python.ipynb) |
 | Embeddings (skip-gram) · vectoriel serveur (HNSW) | [RAG-03-Embeddings-From-Scratch-Python](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-03-Embeddings-From-Scratch-Python.ipynb) · [RAG-05b-Stockage-Vectoriel-Serveur-Python](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-05b-Stockage-Vectoriel-Serveur-Python.ipynb) |
-| Automates finis, transducteurs | sous-module [SMT/Automata](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Automata/) (C#) |
-| CRF / structured prediction · parsing CFG/PCFG, CYK | [05_CRF_Etiquetage_Sequentiel](../../MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb) · [NLP-04-PCFG_CYK_Parsing-Python](../../MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-Python.ipynb) — gaps comblés (#16252/#16253) |
+| Automates finis, transducteurs | sous-module [SolveursSMT/Automata](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Automata/) (C#) |
+| CRF / structured prediction · parsing CFG/PCFG, CYK | [NLP-05-CRF_Etiquetage_Sequentiel-Python](../../MyIA.AI.Notebooks/NLP/NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb) · [NLP-04-PCFG_CYK_Parsing-Python](../../MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-Python.ipynb) — gaps comblés (#16252/#16253) |
 | Sémantique, graphes de connaissances | [SW-11-KnowledgeGraphs-Python](../../MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb) · [SW-13-Reasoners-Python](../../MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-13-Reasoners-Python.ipynb) |
 | Fouille d'arguments, sophismes | [AA-1-informal](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-02-Fallacies-Detection-Python.ipynb) · [AA-5-jtms](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb) |
 | Reconnaissance de la parole | [Audio-01-2-STT-Par-API-Python](../../MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb) · [Audio-01-4-STT-Local-GPU-Python](../../MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb) |
 | Attention (MHA, MQA, GQA, SWA) | [TV-00b-Attention-Variants](../../MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-00b-Attention-Variants-from-scratch-Python.ipynb) |
-| Agents conversationnels | [03-Chat-Streaming-QA-OWUI](../../MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/Open-WebUI/Playwright-OWUI/03-chat-streaming/03-Chat-Streaming-QA-OWUI.ipynb) · [configurer-chatbots](../../MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-1-Chatbots/configurer-chatbots-par-l-api.ipynb) |
+| Agents conversationnels | [OWUI-03-Chat-Streaming-QA-Python](../../MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/Open-WebUI/Playwright-OWUI/03-chat-streaming/OWUI-03-Chat-Streaming-QA-Python.ipynb) · [configurer-chatbots](../../MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-1-Chatbots/AIEngine-02-Configurer-chatbots-par-l-API-Python.ipynb) |
 
 > Aucun arc n'est perdu : chaque ligne pointe un **owner réel** ou un **GAP**
 > assumé, à fermer par un notebook atomique dédié.
@@ -220,7 +220,7 @@ $$P(\text{spam} | \text{message}) \propto P(\text{message} | \text{spam}) P(\tex
 **Pattern Hearst** : « NP such as NP (, NP)* ((and|or) NP)? » extrait des
 hyperonymes (sous-catégories) depuis le web.
 
-*Notebooks : [NLP-01-TAL_Du_Mot_Aux_Dependances-Python](../../MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb) (§5 : entités nommées sur corpus juridique et technique français, avec mesure contre un jeu d'or) · sous-module [SMT/Automata](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Automata/) (automates finis et transducteurs exécutables en C#)*
+*Notebooks : [NLP-01-TAL_Du_Mot_Aux_Dependances-Python](../../MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb) (§5 : entités nommées sur corpus juridique et technique français, avec mesure contre un jeu d'or) · sous-module [SolveursSMT/Automata](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Automata/) (automates finis et transducteurs exécutables en C#)*
 
 ---
 
@@ -567,7 +567,7 @@ image: ./images/slide_29_img_0094ef69.png
 - Déclencheurs synchrones / asynchrones
 - Appels NLP (LUIS, Dialogflow) pour l'intent et les entités
 
-*Notebooks : [03-Chat-Streaming-QA-OWUI](../../MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/Open-WebUI/Playwright-OWUI/03-chat-streaming/03-Chat-Streaming-QA-OWUI.ipynb) (Open WebUI testé de bout en bout : auth, chat, streaming, RAG, tools) · [configurer-chatbots-par-l-api](../../MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-1-Chatbots/configurer-chatbots-par-l-api.ipynb) (le chatbot WordPress : configuration, mémoire éphémère, données structurées — les intents et entités de LUIS, en version moderne) · [19_OWUI_Orchestration](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-19-OWUI_Orchestration-Python.ipynb)*
+*Notebooks : [OWUI-03-Chat-Streaming-QA-Python](../../MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/Open-WebUI/Playwright-OWUI/03-chat-streaming/OWUI-03-Chat-Streaming-QA-Python.ipynb) (Open WebUI testé de bout en bout : auth, chat, streaming, RAG, tools) · [configurer-chatbots-par-l-api](../../MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-1-Chatbots/AIEngine-02-Configurer-chatbots-par-l-API-Python.ipynb) (le chatbot WordPress : configuration, mémoire éphémère, données structurées — les intents et entités de LUIS, en version moderne) · [19_OWUI_Orchestration](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-19-OWUI_Orchestration-Python.ipynb)*
 
 *Figure historique (architecture bot)* : extrait du PPTX original 2018.
 
@@ -618,7 +618,7 @@ layout: section
 |---|---|
 | Token, BPE | [RAG-04-Tokenisation-From-Scratch-Python](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb) |
 | Lemmes, POS, dépendances, NER | [NLP-01-TAL_Du_Mot_Aux_Dependances-Python](../../MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb) |
-| Automates finis, transducteurs | sous-module [SMT/Automata](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Automata/) |
+| Automates finis, transducteurs | sous-module [SolveursSMT/Automata](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Automata/) |
 | IR : métriques, reranking | [RAG-02-Retrieval-Avance-Python](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb) · [RAG-08-KernelMemory-Hybrid-Search-Python](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-08-KernelMemory-Hybrid-Search-Python.ipynb) |
 | Embeddings, sémantique vectorielle | [RAG-03-Embeddings-From-Scratch-Python](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-03-Embeddings-From-Scratch-Python.ipynb) · [RAG-05b-Stockage-Vectoriel-Serveur-Python](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-05b-Stockage-Vectoriel-Serveur-Python.ipynb) |
 | Sémantique, graphes | [SW-11-KnowledgeGraphs-Python](../../MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb) · [SW-13-Reasoners-Python](../../MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-13-Reasoners-Python.ipynb) |
@@ -626,9 +626,9 @@ layout: section
 | Reconnaissance de la parole | [Audio-01-2-STT-Par-API-Python](../../MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb) · [Audio-01-4-STT-Local-GPU-Python](../../MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb) · [Audio-04-02-Transcription-Pipeline-Python](../../MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-02-Transcription-Pipeline-Python.ipynb) |
 | RNN, LSTM, seq2seq, attention | [TV-00b-Attention-Variants](../../MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-00b-Attention-Variants-from-scratch-Python.ipynb) · [10b_Inference_Mechanics](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-10b-Inference_Mechanics-Python.ipynb) |
 | Transformers, LLMs | [11_Quantization](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-11-Quantization-Python.ipynb) · [13_Agentic_Orchestration](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-13-Agentic_Orchestration-Python.ipynb) |
-| Bots conversationnels | [03-Chat-Streaming-QA-OWUI](../../MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/Open-WebUI/Playwright-OWUI/03-chat-streaming/03-Chat-Streaming-QA-OWUI.ipynb) · [configurer-chatbots-par-l-api](../../MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-1-Chatbots/configurer-chatbots-par-l-api.ipynb) |
+| Bots conversationnels | [OWUI-03-Chat-Streaming-QA-Python](../../MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/Open-WebUI/Playwright-OWUI/03-chat-streaming/OWUI-03-Chat-Streaming-QA-Python.ipynb) · [configurer-chatbots-par-l-api](../../MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-1-Chatbots/AIEngine-02-Configurer-chatbots-par-l-API-Python.ipynb) |
 
-**Gaps restants après la migration NLP** : aucun — HMM/Viterbi, dernier gap mesuré, est comblé par [03-HMM-Viterbi](../../MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb) (#17695). Les gaps mesurés ci-dessus — n-grammes/perplexité/lissage (zéro occurrence dans l'ancien 23_TAL), CRF, CYK/PCFG constituant — sont comblés par la série [`MyIA.AI.Notebooks/NLP/`](../../MyIA.AI.Notebooks/NLP/README.md) (02/03/04/05).
+**Gaps restants après la migration NLP** : aucun — HMM/Viterbi, dernier gap mesuré, est comblé par [NLP-03-HMM-Viterbi-Python](../../MyIA.AI.Notebooks/NLP/NLP-03-HMM-Viterbi-Python.ipynb) (#17695). Les gaps mesurés ci-dessus — n-grammes/perplexité/lissage (zéro occurrence dans l'ancien 23_TAL), CRF, CYK/PCFG constituant — sont comblés par la série [`MyIA.AI.Notebooks/NLP/`](../../MyIA.AI.Notebooks/NLP/README.md) (02/03/04/05).
 
 > **Note** : les lignes « n-grammes → 23_TAL » et « HMM, Viterbi → Probas/Infer/* »
 > des versions antérieures étaient des **labels menteurs** par excès d'optimisme —

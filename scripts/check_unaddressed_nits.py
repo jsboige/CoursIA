@@ -168,10 +168,12 @@ except ImportError:  # meme shim que nit_markers (tests hors scripts/)
 # codes de sortie) et l'appel.
 try:
     import nit_analyse
+    import nit_diag_loop
     import nit_rewind
 except ImportError:  # meme shim que nit_markers (tests hors scripts/)
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
     import nit_analyse
+    import nit_diag_loop
     import nit_rewind
 
 # #26364, tranche T7 (quatrieme passage) -- la COUCHE DE CLASSIFICATION des
@@ -5452,40 +5454,10 @@ def _diag_loop(pr_data: dict, cutoff: datetime) -> dict:
     les commentaires posterieurs au cutoff sont exclus, comme partout
     ailleurs dans l'organe.
     """
-    tagged = []
-    for c in pr_data.get("comments") or []:
-        login = _author_login(c)
-        if login in BOT_LOGINS:
-            continue
-        body = (c.get("body") or "").strip()
-        when = ts(c.get("createdAt"))
-        if not body or when is None or when > cutoff:
-            continue
-        first = next((ln.strip() for ln in body.splitlines() if ln.strip()), "")
-        m = COMMENT_TAG_RE.match(first)
-        if m:
-            tagged.append((m.group(1), login, when, first))
-    best_run, best_authors, best_at, best_line = 0, "", None, ""
-    run, authors = 0, []
-    for tag, login, when, first in tagged:
-        if tag == "ACTION":
-            run, authors = 0, []
-            continue
-        if tag != "DIAG":
-            continue  # [ASK] : transparent, ni serie ni interruption
-        run += 1
-        authors.append(login)
-        if run > best_run:
-            best_run, best_authors, best_at, best_line = (
-                run, ", ".join(dict.fromkeys(authors)), when, first)
-    return {
-        "max_run": best_run,
-        "authors": best_authors,
-        "at": best_at.isoformat() if best_at else None,
-        "line": best_line,
-        "diag_count": sum(1 for t, *_ in tagged if t == "DIAG"),
-        "action_count": sum(1 for t, *_ in tagged if t == "ACTION"),
-    }
+    return nit_diag_loop.measure(
+        pr_data, cutoff, author_login=_author_login, ts=ts,
+        bot_logins=BOT_LOGINS, comment_tag_re=COMMENT_TAG_RE,
+    )
 
 
 # #26364 (tranche T7) -- le CONTEXTE de la decision de levee : les faits de

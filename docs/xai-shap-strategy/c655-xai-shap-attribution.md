@@ -23,7 +23,7 @@ Le **point clé** ([CLAUDE.md § G.1](../../CLAUDE.md) vérif biblio c.741 — a
 
 | PR | Tranche | Substance | Statut |
 |---|---|---|---|
-| **#16619** (PR-16619) | P2-1 | `2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb` (02-ML-Cours) — SHAP (Tree exact + Kernel brut), LIME, contrefactuels DiCE sur German Credit (vendé offline). Acceptance 7/7 — additivité Tree SHAP 1.1e-16, LIME R² 0.496 + instabilité σ≤0.0352 (6 seeds) | ✓ LIVRÉ (Hermès CONCERN LEVÉ) |
+| **#16619** (PR-16619) | P2-1 | `MLC-14-Explicabilite-SHAP-LIME-Contrefactuels-Python.ipynb` (02-ML-Cours) — SHAP (Tree exact + Kernel brut), LIME, contrefactuels DiCE sur German Credit (vendé offline). Acceptance 7/7 — additivité Tree SHAP 1.1e-16, LIME R² 0.496 + instabilité σ≤0.0352 (6 seeds) | ✓ LIVRÉ (Hermès CONCERN LEVÉ) |
 | #16627 (PR-16627) | P1 EPIC #16620 | tree-SHAP correction sur feature catégorielle | ✓ LIVRÉ |
 | #16629 (PR-16629) | P3 EPIC #16620 | `Causalite-08-Equite-Causale-Python.ipynb` — famille TV (TV/TE/Exp-SE/NDE/NIE) | ✓ LIVRÉ |
 | #16632 (PR-16632) | P4 EPIC #16620 | `Do-Calculus-Bridge.ipynb` enrichi 30→43 cellules — 4 tâches data-fusion R4, CHT L1→L2, jonction do-calculus ≅ conditional Shapley T9 | ✓ LIVRÉ |
@@ -61,7 +61,7 @@ Ce document. Lecture first-hand Causalite/README.md + Do-Calculus-Bridge.ipynb +
 
 - Création du notebook `XAI-Shap-Attribution.ipynb` (kernel `coursia-ml-training`) :
   - Cellule 1 : setup (seed 16616, import shap/lime/dice-ml/dowhy/sklearn).
-  - **Section 1 — Kernel SHAP** : `shap.KernelExplainer` sur un classifieur tabulaire (German Credit, déjà vendé offline dans `2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb`).
+  - **Section 1 — Kernel SHAP** : `shap.KernelExplainer` sur un classifieur tabulaire (German Credit, déjà vendé offline dans `MLC-14-Explicabilite-SHAP-LIME-Contrefactuels-Python.ipynb`).
     - 2 visualisations : summary plot (impact global) + force plot local (instance unique).
   - **Section 2 — Tree SHAP** : `shap.TreeExplainer` sur RandomForest.
     - Additivité vérifiée à 1e-16 (acceptance).
@@ -76,7 +76,7 @@ Ce document. Lecture first-hand Causalite/README.md + Do-Calculus-Bridge.ipynb +
       2. **Conditionnelle ≠ do** : montrer que `ConditionalShap(X=x_i)` (loi $P(X_{S^c} \mid X_S=x_S)$) **sur-estime** $do(X=x_i)$ à cause des corrélés — mesure numérique de l'écart marginal vs conditionnel.
       3. **Causal Shapley (Heskes 2020 [R7])** : appliquer $v(S) = \mathbb{E}[f(X) \mid do(X_S = x_S)]$ via `dowhy` sur le DAG, séparer contributions directes vs indirectes. Comparer aux 1 et 2.
     - Accepte **R6 (Janzing)** comme la référence canonique de la base marginale-interventionnelle, **R7 (Heskes)** comme la référence opérationnelle de la construction causale. [CLAUDE.md § G.1](../../CLAUDE.md) vérif first-hand c.741 : R6 et R7 doivent être cités verbatim, pas paraphrasés.
-  - **Section 6 — Ponts** : renvois explicites vers `Do-Calculus-Bridge.ipynb`, `DoWhy-1-Estimand-et-Intervention.ipynb`, `DoWhy-2-Contrefactuel-Individuel.ipynb`, `Infer-05-Causal-Inference.ipynb`, `PyMC-05-Causal-Inference.ipynb`, `Tweety-11-Causal-Python.ipynb`.
+  - **Section 6 — Ponts** : renvois explicites vers `Do-Calculus-Bridge.ipynb`, `DoWhy-1-Estimand-et-Intervention.ipynb`, `DoWhy-2-Contrefactuel-Individuel.ipynb`, `Infer-05-Causal-Inference-CSharp.ipynb`, `PyMC-05-Causal-Inference-Python.ipynb`, `Tweety-11-Causal-Python.ipynb`.
   - **Section 7 — Note explicatif ≠ causal** : 5 lignes + référence R4 §3.3 + R3 §2.4.
   - **Exercices** : 3-4 stubs conformes C.1 (pas d'erreur volontaire).
 - Exécution locale Papermill (règle H.1 + C.2 — outputs réels).

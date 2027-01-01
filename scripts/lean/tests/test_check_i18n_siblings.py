@@ -31,12 +31,14 @@ from check_i18n_siblings import (  # noqa: E402
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-# Le lake a descendu sous `Lean/JeuDeLaVie/` (#23164). Ce chemin est en dur : s'il
-# n'est pas suivi, la garde ne trouve plus le lake et se tait (cf. le `skip`
-# explicite du test conway ci-dessous, qui rend cette disparition visible).
+# Le lake a quitte la serie SymbolicAI/Lean pour `SciencesCalcul/Informatique/Automata/`
+# (delestage #29533 ; premiere descente #23164). Ce chemin est en dur : s'il n'est
+# pas suivi, la garde ne trouve plus le lake et se tait (cf. le `skip` explicite du
+# test conway ci-dessous, qui rend cette disparition visible).
 CONWAY_DIR = (
     REPO_ROOT
-    / "MyIA.AI.Notebooks" / "SymbolicAI" / "Lean" / "JeuDeLaVie" / "conway_lean" / "Conway"
+    / "MyIA.AI.Notebooks" / "SciencesCalcul" / "Informatique" / "Automata"
+    / "conway_lean" / "Conway"
 )
 
 
@@ -594,7 +596,7 @@ def test_real_grothendieck_godement_pairs_are_not_half_done():
     ``Godement*_en`` mirrors are OK-CONSUMER siblings whose module docstring is
     translated; the HALF-DONE hit came from the shared licence header alone.
     They must no longer be reported."""
-    groth = (REPO_ROOT / "MyIA.AI.Notebooks" / "SymbolicAI" / "Lean" / "Grothendieck"
+    groth = (REPO_ROOT / "MyIA.AI.Notebooks" / "SciencesCalcul" / "Mathematiques" / "Grothendieck"
              / "grothendieck_lean" / "Grothendieck")
     # Nine pairs, two of them nested: the ninth lives in the SheafCohomology
     # sub-folder, so entries carry their relative path when it differs (#24161).

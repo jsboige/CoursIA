@@ -1,0 +1,10 @@
+date: '2026-12-25'
+by: myia-po-2023:CoursIA-2
+python_sha: 342c3fedff7826e9c6107bd3bd16eec58442369c
+csharp_sha: 1fcc074b9074d091e3c7e35480b525cbd6ddb061
+content_python_sha: 1ab7b142002f67014664fb2efee92877d5d2ac6fd15eefd18ddecb2a4c983599
+content_csharp_sha: 67df7fe43810900f6a3fe758d741c1010dad3b4598d2b9dae1138cf0ce79ecb7
+reason: Barre de navigation ajoutee en markdown (cellule 0) du cote C# seul, sans
+  changement de code ni de sorties ; parite semantique inchangee, audite firsthand
+  sur le diff 1b1031808b
+audit_kind: manual

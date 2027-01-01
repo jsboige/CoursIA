@@ -30,7 +30,7 @@ AFFECTED = {
     "ML/DataScienceWithAgents/Track1-LangChain/Day3/Labs/Lab4-DataWrangling/AgD-04-DataWrangling-Python.ipynb": [22, 24],
     "ML/DataScienceWithAgents/Track1-LangChain/Day3/Labs/Lab4-DataWrangling/Lab4-DataWrangling_executed.ipynb": [22, 24],
     "QuantConnect/Python/QC-Py-06-Options-Trading-Python.ipynb": [27],
-    "QuantConnect/Python/QC-Py-41-PaperTrading-IBKR-Python.ipynb": [19],
+    "QuantConnect/Python/QC-Py-27c-PaperTrading-IBKR-Python.ipynb": [19],
 }
 
 EXERCICE_LINE_RE = re.compile(

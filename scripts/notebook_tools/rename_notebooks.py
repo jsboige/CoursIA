@@ -96,29 +96,30 @@ _here = str(Path(__file__).resolve().parent)
 if _here not in sys.path:
     sys.path.insert(0, _here)
 
-import rename_ledger_io  # noqa: E402  (registre partage, #30717)
+from nommage import rename_ledger_io  # noqa: E402  (registre partage, #30717)
+from jumeaux.twin_pairs_layout import AUDIT_NAME_RE  # noqa: E402
 
 # #31801 / c0337, #31973 : le filtre de serie --prefix et `STEM_RE` lisent le
 # prefixe par le canon partage. Les deux lisent depuis la couche de PLAN
-# (`rename_notebooks_plan.py`), ou `STEM_RE` et le filtre vivent desormais.
+# (`nommage/rename_notebooks_plan.py`), ou `STEM_RE` et le filtre vivent desormais.
 
 LEDGER_RELPATH = rename_ledger_io.FROZEN_RELPATH
 LEDGER_DIR_RELPATH = rename_ledger_io.DIR_RELPATH
 
 # #26364 (tranche T7) : la COUCHE DE PLAN du renommage sort dans
-# @@scripts/notebook_tools/rename_notebooks_plan.py@@, un module NEUF et PUR :
+# @@scripts/notebook_tools/nommage/rename_notebooks_plan.py@@, un module NEUF et PUR :
 # l'organe ne doit pas grossir (cliquet de taille
 # @@scripts/ci/script_size_ceilings.d/@@). Le module ne parle ni au disque ni à
 # git -- l'organe mesure, le module décide.
 try:
-    import rename_notebooks_plan as plan_couche
+    from nommage import rename_notebooks_plan as plan_couche
 except ImportError:  # même shim que le registre (tests hors scripts/notebook_tools/)
     sys.path.insert(0, _here)
-    import rename_notebooks_plan as plan_couche
+    from nommage import rename_notebooks_plan as plan_couche
 
 # L'organe expose les noms extraits dans SON espace de noms : le comportement
 # observable ne change pas pour ceux qui importent l'organe.
-from rename_notebooks_plan import (  # noqa: E402
+from nommage.rename_notebooks_plan import (  # noqa: E402
     ACCR_RE,
     CATALOG_BASENAME_PREFIX,
     CSHARP_KERNELS,
@@ -196,6 +197,9 @@ FIXTURES_DECLARED: tuple[str, ...] = (
     # Attestation de parite historique (#25461) : l'entree known_differences
     # documente le renvoi tel qu'il s'appelait alors -- elle reste telle
     # quelle (le renvoi pointe le README du dossier, pas le carnet).
+    # La fiche est encore a plat (twin_pairs.d/search-02b-networkx.yaml) ;
+    # la forme miroir est creee par la migration #32023, qui declarera
+    # alors les deux formes.
     "scripts/notebook_tools/twin_pairs.d/search-02b-networkx.yaml",
     # #31009 : les DEUX fichiers de test de cette vague citent l'ancien nom
     # comme ENTREE du test -- `canonical_target("Audio-02-8-...ipynb")` doit
@@ -229,8 +233,16 @@ FIXTURES_DECLARED: tuple[str, ...] = (
     # mecanisme (I4) ; ces quatre surfaces sont declarees non-referentes.
     "scripts/notebook_tools/tests/test_inventory_names_strict.py",
     "scripts/notebook_tools/tests/test_check_lib_versions.py",
-    "scripts/notebook_tools/naming_canon.py",
+    "scripts/notebook_tools/nommage/naming_canon.py",
     "scripts/notebook_tools/check_duplicate_notebook_index.py",
+)
+
+# Le triple genere des dependances (#34971) appartient a sa regeneration
+# planifiee (`catalog-cron.yml`) : une PR de renommage prend la version de `main`.
+DEPENDENCY_GENERATED_FILES = (
+    "docs/curriculum/manifeste-dependances.json", "docs/curriculum/manifeste-dependances.md",
+    "docker-configurations/notebook-runner/requirements-learning.txt",
+    "docker-configurations/notebook-runner/requirements-learning.lock.txt",
 )
 
 # ---------------------------------------------------------------------------
@@ -268,11 +280,11 @@ def _is_history(rel: str) -> bool:
         n = len(mparts)
         if any(parts[i:i + n] == mparts for i in range(len(parts) - n)):
             return True
-    # twin_pairs.d : le PREMIER niveau (paires) se reecrit, l'historique date
-    # des sous-dossiers ne se reecrit pas.
+    # Les fiches se reecrivent quelle que soit leur profondeur ; seuls les
+    # fichiers d'audit au nom ordinal-date sont de l'historique.
     if "twin_pairs.d" in parts:
-        i = parts.index("twin_pairs.d")
-        if len(parts) > i + 2:
+        tail = parts[parts.index("twin_pairs.d") + 1:]
+        if tail and AUDIT_NAME_RE.match(tail[-1]):
             return True
     return False
 
@@ -377,8 +389,10 @@ def scan_referents(forms_list: list[RefForms], repo: Path | None = None) -> Plan
         # registre qu'il a produit un nom qu'il n'a jamais produit.
         if rel == LEDGER_RELPATH:
             continue
-        # Le catalogue appartient a sa regeneration (I4) : jamais reecrit ici.
-        if rel.rsplit("/", 1)[-1].startswith(CATALOG_BASENAME_PREFIX):
+        # Le catalogue appartient a sa regeneration (I4) : jamais reecrit ici,
+        # pas plus que le triple genere des dependances (#34971).
+        if (rel.rsplit("/", 1)[-1].startswith(CATALOG_BASENAME_PREFIX)
+                or rel in DEPENDENCY_GENERATED_FILES):
             continue
         p = repo / rel
         # Un referent textuel ne vit que dans un fichier texte : ~2 200
@@ -1053,6 +1067,7 @@ def report(plan: Plan, pairs: list[tuple[str, str]]) -> None:
         print(f"== REFERENCES FRAGMENTEES (source JSON scindee en elements) : {len(plan.fragmented)} -- manuel")
         for rel, i in plan.fragmented:
             print(f"   {rel} cell {i}")
+    print("== hors renommage (regeneration planifiee, #34971) : " + ", ".join(DEPENDENCY_GENERATED_FILES))
 
 
 # ---------------------------------------------------------------------------
@@ -1107,6 +1122,8 @@ def rebase_helper(apply: bool, repo: Path | None = None) -> int:
         if rel.startswith(LEDGER_DIR_RELPATH + "/") or rel == LEDGER_DIR_RELPATH:
             # Meme raison pour les fichiers du repertoire (#30717).
             continue
+        if rel in DEPENDENCY_GENERATED_FILES:
+            continue  # regeneration planifiee (#34971), comme le catalogue
         if rel.endswith(".ipynb"):
             # Fail-closed : sur un notebook en cours d'iteration, la decision
             # d'editer une cellule appartient a la lane qui la re-execute (C.2).

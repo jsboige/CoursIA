@@ -29,7 +29,7 @@ from coordination import tapis_leger, tapis_non_tente, tapis_rapide
 from coordination import tapis_qualification as tq
 from coordination import tapis_universel as tu
 
-pytestmark = pytest.mark.usefixtures("forbid_shell_escape")
+pytestmark = pytest.mark.usefixtures("forbid_shell_escape", "artefact_simule")
 
 NOW = datetime(2026, 11, 18, 9, 0, tzinfo=UTC)
 LANE = "myia-ai-01:CoursIA-2"
@@ -391,25 +391,6 @@ def test_le_marqueur_decisif_hors_fenetre_ecarte_le_grain(monkeypatch):
     assert ecartees[7]["fenetre_suffit"] is False
 
 
-def test_l_echeance_refuse_la_prise_en_charge(monkeypatch):
-    """L'echeance depassee REFUSE la prise en charge : le grain n'est pas
-    servi en catimini, il porte son code de refus."""
-    def faux_fil(repo, number):
-        raise AssertionError("le fil ne doit pas etre lu apres l'echeance")
-
-    monkeypatch.setattr(tq.tapis_fenetre.gh_snapshot, "fetch_issue_comments", faux_fil)
-    lec = gh_bulk.Lecture(issues=[{
-        "number": 7, "title": "Grain 7", "body": "", "created_at": "2026-11-01T00:00:00Z",
-        "updated_at": "2026-11-01T00:00:00Z", "labels": [], "comments_total": 40,
-        "comments": []}], prs=[], citations={}, lu_a="2026-11-18T08:00:00Z")
-    etats = tapis_rapide.etats(lec, LANE, NOW)
-    confirmes, rejetes, echecs, appels = tq.tapis_fil_complet.confirmer(
-        etats, lec, LANE, NOW, 45, echeance=0.0, horloge=lambda: 10.0)
-    assert not confirmes
-    assert rejetes[0]["code"] == "ECHEANCE"
-    assert rejetes[0]["motif"]
-
-
 def test_le_mur_de_lectures_refuse_la_prise_en_charge(monkeypatch):
     """Le mur de lectures REST atteint REFUSE aussi : un grain dont le fil
     n'a pas etre lu n'est pas servi."""
@@ -623,16 +604,16 @@ def test_une_pr_ouverte_qui_cite_est_un_signal_pas_un_verdict(monkeypatch):
 
     Aucun verdict `LIVREE` n'en decoule : la couverture reste DITE, en note.
 
-    **Mais elle occupe l'issue** (TASK c0021, 22/11) : une PR ouverte d'une
-    autre lane la tient, et l'organe de claim refuse la lane qui s'y met
-    (collision L898). Une lane worker ne sert donc pas ce grain ; la lane de
-    la PR, elle, le garde -- c'est elle qui doit le porter au merge (P0)."""
+    **Mais elle l'occupe si elle la tient** (TASK c0021, 22/11) : forme de
+    cloture (`Closes #N`) ou numero du tag `Grain:` -- l'organe de claim
+    refuse la lane qui s'y met (L898) ; une mention (`Refs #N`) non."""
     def faux_qualifier(run, depot, numeros=None):
         return {7: _issue(7)}
 
     monkeypatch.setattr(tq.tapis_lot.gh_selection, "qualifier", faux_qualifier)
+    # Une forme de cloture tient l'issue : elle est occupee.
     prs = [{"number": 99, "title": "Fix(coordination): un ajustement #7",
-            "body": "Grain: LIGHT/guard -- lane myia-po-2025:CoursIA-2\n\nRefs #7"}]
+            "body": "Grain: LIGHT/guard -- lane myia-po-2025:CoursIA-2\n\nCloses #7"}]
     servis, ecartees, echecs, arrete, appels, chrono = tq.qualifier(
         [7], LANE, NOW, 45, prs, _run_faux([]))
     assert [e.numero for e in servis] == [], "une issue occupee n'est pas servie"

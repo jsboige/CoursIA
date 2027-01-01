@@ -1,0 +1,10 @@
+date: '2026-12-29'
+by: myia-po-2028:CoursIA-2
+python_sha: 8d0c45aedb2a54a5c16d659e19192ea464fc981c
+csharp_sha: de326b6b1f855d3e9c9d54fc71af474192bbb255
+content_python_sha: 6550c3176fe58969f2cc51e35a2085fbc94db798b47534fc966628b666a48066
+content_csharp_sha: 6d7197fdb2f6034762a56867c8e2ad82f077f77606d0380918f0b1d9001ef8dc
+reason: 'Section 9 gateway (POST /rl/mdp-*) ajoutee cote Python uniquement, tranche
+  4 de #35056, PR #35534 ; jumeau C# non porte (divergence d''infrastructure documentee
+  dans known_differences).'
+audit_kind: manual

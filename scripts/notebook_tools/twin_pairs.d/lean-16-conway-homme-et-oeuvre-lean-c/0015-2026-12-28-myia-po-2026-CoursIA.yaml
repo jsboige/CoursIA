@@ -1,0 +1,17 @@
+date: '2026-12-28'
+by: myia-po-2026:CoursIA
+python_sha: ea14acb5e5c21f84a18470264ee1442fc7752cd3
+csharp_sha: 652e34bcbd8366b499b52f32f9d1e0746a29edd1
+content_python_sha: fd394d7b61334d7d4fece2a385f6fab864696f5832de7fa680a2155c9d6732d5
+content_csharp_sha: 2ea05f1a845300142df9a8f725a9fe719730a98166385d1e80441c4eba3ccf40
+reason: 'Reprise du 28/12 (#34926) : la relecture du jumeau C# (sections 1, 2 et conclusion,
+  deja attestee le 26/12) est rebaselinee sur la tete qui a fusionne main (94b680d730,
+  sans conflit). Depuis la base, main a touche 1 ligne de navigation du jumeau C#
+  (#34659) et 7 lignes de liens du jumeau Python (#34659, #34728) ; l''attestation
+  0014 du 27/12 (main) les couvre. A HEAD, le jumeau Python est inchange depuis cette
+  attestation (blob ea14acb5) ; le jumeau C# (blob 652e34bc) porte la prose des sections
+  1 et 2 et la conclusion relue le 26/12 contre le jumeau Python, les sources du lac
+  et les copies archivees ; aucune cellule de code, aucune sortie et aucun exercice
+  ne changent, d''un cote comme de l''autre. Les 19 ecarts de sections de check_twin_alignment
+  restent ceux constates sur main.'
+audit_kind: manual

@@ -1171,7 +1171,7 @@ ax.set_title(""Reconnaissance probabiliste : l'evidence restaure ce que le bruit
 ax.set_ylim(0.70, 1.01); ax.grid(alpha=0.3); ax.legend(loc=""lower right"")
 plt.tight_layout(); plt.show()
 ",,,,,,,,8b41d807adf8b863,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Python.ipynb,cell-71e82ee0,markdown,fr,50a9568b6afc3ef3,"### Le pont : Infer.NET fait exactement cela, automatiquement
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Python.ipynb,cell-71e82ee0,markdown,fr,b688641e662ce966,"### Le pont : Infer.NET fait exactement cela, automatiquement
 
 Trois faits reunis ferment la boucle :
 
@@ -1196,9 +1196,9 @@ Trois faits reunis ferment la boucle :
 
 | Notebook | Ce qu'il apporte au pont |
 |----------|--------------------------|
-| [`Probas/Infer/Infer-13-Sequences`](../../Probas/Infer/Infer-13-Sequences.ipynb) | distributions sur sequences = automates ponderes (le coeur du pont) |
-| [`Probas/Infer-1b`](../../Probas/Infer/Infer-01b-Premiers-Modeles.ipynb) | prise en main d'Infer.NET (programmation probabiliste .NET) |
-| [`Probas/Infer/Infer-03-Factor-Graphs`](../../Probas/Infer/Infer-03-Factor-Graphs.ipynb) | graphes de facteurs + passage de messages = le forward generalise |
+| [`Probas/Infer/Infer-13-Sequences-CSharp`](../../Probas/Infer/Infer-13-Sequences-CSharp.ipynb) | distributions sur sequences = automates ponderes (le coeur du pont) |
+| [`Probas/Infer-1b`](../../Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb) | prise en main d'Infer.NET (programmation probabiliste .NET) |
+| [`Probas/Infer/Infer-03-Factor-Graphs-CSharp`](../../Probas/Infer/Infer-03-Factor-Graphs-CSharp.ipynb) | graphes de facteurs + passage de messages = le forward generalise |
 | [`HMM Gaussian Alpha`](../../QuantConnect/ML-Training-Pipeline/QCPipeline-09-HMM-Alpha-Research-Python.ipynb) | le même HMM gaussien, cote Python (hmmlearn) |
 
 ### Pour aller plus loin (exercice du pont)
@@ -1209,7 +1209,7 @@ que l'inverse. Reprenez `forward_accept_prob` avec une matrice de confusion
 `P(observe | vrai)` quelconque (2x2, lignes sommant a 1) au lieu du scalaire
 `epsilon`, puis verifiez que la coherence canal-parfait (matrice identite =
 verdict exact) tient toujours. Indice : seule la ligne `lik = ...` change.
-",,,,,,,,50a9568b6afc3ef3,,,,,,,,,,,,,,,
+",,,,,,,,b688641e662ce966,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Python.ipynb,cell-0e9a0c7e,code,fr,964680fd6fcffc14,"# Exercice du pont : canal d'observation ASYMETRIQUE (matrice de confusion).
 #
 # Objectif : generaliser forward_accept_prob a une matrice de confusion
@@ -1233,7 +1233,7 @@ def forward_accept_prob_confusion(dfa, observed, confusion):
 #     assert (p is not None) and (p > 0.5) == membership_query(w)
 print(""Exercice du pont a completer : forward avec matrice de confusion."")
 ",,,,,,,,964680fd6fcffc14,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Python.ipynb,sl8-29,markdown,fr,def0cadf3d9df22e,"***
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Python.ipynb,sl8-29,markdown,fr,d35a88e38d5041bc,"***
 
 ## 9. Conclusion
 
@@ -1276,8 +1276,8 @@ MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Python
 | Prerequis | Espaces d'hypotheses, PAC | [SL-01](SL-01-LogicalLearning-Python.ipynb), [SL-03](SL-03-RelevanceLearning-Python.ipynb) |
 | Suite | Resolution inverse, Progol | [SL-05](SL-05-InverseResolution-Python.ipynb) |
 | Capstone | LLM professeur / oracle symbolique | [SL-11](SL-11-Capstone-NeuroSymbolic-Python.ipynb) |
-| Pont probabiliste | Reconnaissance de sequences sous bruit | [Infer.NET](../../Probas/Infer/Infer-01b-Premiers-Modeles.ipynb), [Infer-13-Sequences](../../Probas/Infer/Infer-13-Sequences.ipynb) |
-| Automates & verification | Model checking | Serie SymbolicAI |",,,,,,,,def0cadf3d9df22e,,,,,,,,,,,,,,,
+| Pont probabiliste | Reconnaissance de sequences sous bruit | [Infer.NET](../../Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb), [Infer-13-Sequences-CSharp](../../Probas/Infer/Infer-13-Sequences-CSharp.ipynb) |
+| Automates & verification | Model checking | Serie SymbolicAI |",,,,,,,,d35a88e38d5041bc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Python.ipynb,sl8-28,markdown,fr,e12a0bd8b488de68,"***
 
 ## Defi presentation
@@ -2446,7 +2446,7 @@ Console.WriteLine($""exact {1.0.ToString(""F2"", CultureInfo.InvariantCulture)} 
 for (int y = 0; y < H; y++) { Console.Write(""       |""); for (int x = 0; x < W; x++) Console.Write(g[y, x]); Console.WriteLine(); }
 Console.WriteLine($""exact {0.7.ToString(""F2"", CultureInfo.InvariantCulture)} +{new string('-', W)}  k -> {ks.Last()}"");
 Console.WriteLine(""O = forward eps=0.20 ; X = forward eps=0.30 ; - = plafond DFA dur (1 obs)."");",,,,,,,,fce21f000b488bde,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-CSharp.ipynb,f60d94a5,markdown,fr,50a9568b6afc3ef3,"### Le pont : Infer.NET fait exactement cela, automatiquement
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-CSharp.ipynb,f60d94a5,markdown,fr,b688641e662ce966,"### Le pont : Infer.NET fait exactement cela, automatiquement
 
 Trois faits reunis ferment la boucle :
 
@@ -2471,9 +2471,9 @@ Trois faits reunis ferment la boucle :
 
 | Notebook | Ce qu'il apporte au pont |
 |----------|--------------------------|
-| [`Probas/Infer/Infer-13-Sequences`](../../Probas/Infer/Infer-13-Sequences.ipynb) | distributions sur sequences = automates ponderes (le coeur du pont) |
-| [`Probas/Infer-1b`](../../Probas/Infer/Infer-01b-Premiers-Modeles.ipynb) | prise en main d'Infer.NET (programmation probabiliste .NET) |
-| [`Probas/Infer/Infer-03-Factor-Graphs`](../../Probas/Infer/Infer-03-Factor-Graphs.ipynb) | graphes de facteurs + passage de messages = le forward generalise |
+| [`Probas/Infer/Infer-13-Sequences-CSharp`](../../Probas/Infer/Infer-13-Sequences-CSharp.ipynb) | distributions sur sequences = automates ponderes (le coeur du pont) |
+| [`Probas/Infer-1b`](../../Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb) | prise en main d'Infer.NET (programmation probabiliste .NET) |
+| [`Probas/Infer/Infer-03-Factor-Graphs-CSharp`](../../Probas/Infer/Infer-03-Factor-Graphs-CSharp.ipynb) | graphes de facteurs + passage de messages = le forward generalise |
 | [`HMM Gaussian Alpha`](../../QuantConnect/ML-Training-Pipeline/QCPipeline-09-HMM-Alpha-Research-Python.ipynb) | le même HMM gaussien, cote Python (hmmlearn) |
 
 ### Pour aller plus loin (exercice du pont)
@@ -2484,7 +2484,7 @@ que l'inverse. Reprenez `forward_accept_prob` avec une matrice de confusion
 `P(observe | vrai)` quelconque (2x2, lignes sommant a 1) au lieu du scalaire
 `epsilon`, puis verifiez que la coherence canal-parfait (matrice identite =
 verdict exact) tient toujours. Indice : seule la ligne `lik = ...` change.
-",,,,,,,,50a9568b6afc3ef3,,,,,,,,,,,,,,,
+",,,,,,,,b688641e662ce966,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-CSharp.ipynb,ea12aa8d,code,fr,9aab275a19f7f20d,"// Exercice du pont : canal d'observation ASYMETRIQUE (matrice de confusion).
 // confusion[(vrai, observe)] = P(observer 'observe' | vrai symbole 'vrai').
 double ForwardAcceptProbConfusion(Dfa dfa, string observed, Dictionary<(char, char), double> confusion)
@@ -2506,7 +2506,7 @@ double ForwardAcceptProbConfusion(Dfa dfa, string observed, Dictionary<(char, ch
 //     if ((p > 0.5) != MembershipQuery(w)) Console.WriteLine($""ECHEC canal identite sur {w}"");
 // }
 Console.WriteLine(""Exercice du pont : generalisez ForwardAcceptProb a une matrice de confusion."");",,,,,,,,9aab275a19f7f20d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-CSharp.ipynb,bd1249a2,markdown,fr,ec96753f8168faad,"***
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-CSharp.ipynb,bd1249a2,markdown,fr,03daa12ecb364f00,"***
 
 ## 9. Conclusion
 
@@ -2549,8 +2549,8 @@ MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-CSharp
 | Prerequis | Espaces d'hypotheses, PAC | [SL-01](SL-01-LogicalLearning-Python.ipynb), [SL-03](SL-03-RelevanceLearning-Python.ipynb) |
 | Suite | Resolution inverse, Progol | [SL-05](SL-05-InverseResolution-Python.ipynb) |
 | Capstone | LLM professeur / oracle symbolique | [SL-11](SL-11-Capstone-NeuroSymbolic-Python.ipynb) |
-| Pont probabiliste | Reconnaissance de sequences sous bruit | [Infer.NET](../../Probas/Infer/Infer-01b-Premiers-Modeles.ipynb), [Infer-13-Sequences](../../Probas/Infer/Infer-13-Sequences.ipynb) |
-| Automates & verification | Model checking | Serie SymbolicAI |",,,,,,,,ec96753f8168faad,,,,,,,,,,,,,,,
+| Pont probabiliste | Reconnaissance de sequences sous bruit | [Infer.NET](../../Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb), [Infer-13-Sequences-CSharp](../../Probas/Infer/Infer-13-Sequences-CSharp.ipynb) |
+| Automates & verification | Model checking | Serie SymbolicAI |",,,,,,,,03daa12ecb364f00,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-CSharp.ipynb,617c6c79,markdown,fr,e12a0bd8b488de68,"***
 
 ## Defi presentation
@@ -35132,7 +35132,7 @@ for k in [1usize, 3, 5, 9, 15, 25] {
     println!(""{:>6} | {:>11.3} | eps=.20 {:.3}  eps=.30 {:.3}"", k, h20, p20, p30);
 };
 ",,,,,,,,eb639eadb3ab5e3a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-042,markdown,fr,5b5f93554c0837fe,"### Le pont : le forward est du passage de messages
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-042,markdown,fr,206ec6030ae70c81,"### Le pont : le forward est du passage de messages
 
 Trois faits reunis ferment la boucle :
 
@@ -35159,9 +35159,9 @@ Trois faits reunis ferment la boucle :
 
 | Notebook | Ce qu'il apporte au pont |
 |----------|--------------------------|
-| [`Probas/Infer/Infer-13-Sequences`](../../Probas/Infer/Infer-13-Sequences.ipynb) | distributions sur sequences = automates ponderes (le coeur du pont) |
-| [`Probas/Infer-1b`](../../Probas/Infer/Infer-01b-Premiers-Modeles.ipynb) | prise en main d'Infer.NET (programmation probabiliste .NET) |
-| [`Probas/Infer/Infer-03-Factor-Graphs`](../../Probas/Infer/Infer-03-Factor-Graphs.ipynb) | graphes de facteurs + passage de messages = le forward generalise |
+| [`Probas/Infer/Infer-13-Sequences-CSharp`](../../Probas/Infer/Infer-13-Sequences-CSharp.ipynb) | distributions sur sequences = automates ponderes (le coeur du pont) |
+| [`Probas/Infer-1b`](../../Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb) | prise en main d'Infer.NET (programmation probabiliste .NET) |
+| [`Probas/Infer/Infer-03-Factor-Graphs-CSharp`](../../Probas/Infer/Infer-03-Factor-Graphs-CSharp.ipynb) | graphes de facteurs + passage de messages = le forward generalise |
 | [`HMM Gaussian Alpha`](../../QuantConnect/ML-Training-Pipeline/QCPipeline-09-HMM-Alpha-Research-Python.ipynb) | le même HMM gaussien, cote Python (hmmlearn) |
 
 ### Pour aller plus loin (exercice du pont)
@@ -35171,7 +35171,7 @@ de capteurs reels sont *asymetriques* : confondre `a` en `b` est plus frequent
 que l'inverse. Reprenez `forward_accept_prob` avec une matrice de confusion
 `P(observe | vrai)` quelconque (2x2, lignes sommant a 1) au lieu du scalaire
 `epsilon`, puis verifiez que la coherence canal-parfait (matrice identite =
-verdict exact) tient toujours. Indice : seule la ligne `lik = ...` change.",,,,,,,,5b5f93554c0837fe,,,,,,,,,,,,,,,
+verdict exact) tient toujours. Indice : seule la ligne `lik = ...` change.",,,,,,,,206ec6030ae70c81,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-043,code,fr,2fd0c218ca28b5c3,"// Exercice du pont : canal d'observation ASYMETRIQUE (matrice de confusion).
 //
 // Objectif : generaliser forward_accept_prob a une matrice de confusion
@@ -35229,7 +35229,7 @@ fn forward_accept_prob_confusion(dfa: &Dfa, observed: &str, confusion: &[(char, 
 //     assert!(p.is_some() && (p.unwrap() > 0.5) == membership_query(w));
 // }
 println!(""Exercice du pont a completer : forward avec matrice de confusion."");",,,,,,,,2fd0c218ca28b5c3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-044,markdown,fr,def0cadf3d9df22e,"***
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-044,markdown,fr,d35a88e38d5041bc,"***
 
 ## 9. Conclusion
 
@@ -35272,8 +35272,8 @@ MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.i
 | Prerequis | Espaces d'hypotheses, PAC | [SL-01](SL-01-LogicalLearning-Python.ipynb), [SL-03](SL-03-RelevanceLearning-Python.ipynb) |
 | Suite | Resolution inverse, Progol | [SL-05](SL-05-InverseResolution-Python.ipynb) |
 | Capstone | LLM professeur / oracle symbolique | [SL-11](SL-11-Capstone-NeuroSymbolic-Python.ipynb) |
-| Pont probabiliste | Reconnaissance de sequences sous bruit | [Infer.NET](../../Probas/Infer/Infer-01b-Premiers-Modeles.ipynb), [Infer-13-Sequences](../../Probas/Infer/Infer-13-Sequences.ipynb) |
-| Automates & verification | Model checking | Serie SymbolicAI |",,,,,,,,def0cadf3d9df22e,,,,,,,,,,,,,,,
+| Pont probabiliste | Reconnaissance de sequences sous bruit | [Infer.NET](../../Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb), [Infer-13-Sequences-CSharp](../../Probas/Infer/Infer-13-Sequences-CSharp.ipynb) |
+| Automates & verification | Model checking | Serie SymbolicAI |",,,,,,,,d35a88e38d5041bc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb,cell-045,markdown,fr,703a65ee98797354,"***
 
 ## Defi presentation
@@ -39681,14 +39681,14 @@ Non. Chaque graine descend par paliers : rien pendant des centaines ou des milli
 Le carnet ne le dit pas, et il ne peut pas le dire : il compte `9` entrées de test et `2` graines, et la graine `1` ne calcule que `2` de ces `9` entrées. Ce qui est mesuré : sur les `20` entrées, la graine `0` donne `16` réponses exactes, `3` sorties vides et `1` autre sortie ; la graine `1`, `13`, `7` et `0`.
 
 </details>",,,,,,,,6bd9e9e434d938d4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-16-ModelesMinimaux-ReseauxDeRegles-Python.ipynb,fca7b989,markdown,fr,457e478330c6b53f,"## Pour aller plus loin
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-16-ModelesMinimaux-ReseauxDeRegles-Python.ipynb,fca7b989,markdown,fr,6462878a060ea8b5,"## Pour aller plus loin
 
 **Dans la série et autour**
 
 - [SL-12 — Portes logiques différentiables](SL-12-DifferentiableLogicGateNetworks-Python.ipynb) : l'autre voie pour apprendre un circuit, des portes logiques relaxées entraînées par descente de gradient puis discrétisées.
 - [Complexity-08 — la règle 30 comme générateur d'aléa, la règle 110 et son universalité](../../SciencesCalcul/Informatique/Complexity/Complexity-08-WolframRule30Aleatoire-Rule110Universelle-Python.ipynb) : autre étape du même parcours de lecture, sur l'automate cellulaire élémentaire et le même organe `wolfram_step`.
 - [ICT-18 — Flèche du temps et réversibilisation](../../IIT/ICT-Series/ICT-18-ArrowOfTimeReversibilization-Python.ipynb) : le même organe `wolfram_step`, dans la série qui le porte.
-- [GOL-09 — Perplexité structurelle et Hashlife](../../SymbolicAI/Lean/JeuDeLaVie/GOL-09-Perplexite-Structurelle-Hashlife-Python.ipynb) : le jeu de la vie de Conway, un automate cellulaire classique, lu par les mêmes questions de structure.
+- [GOL-09 — Perplexité structurelle et Hashlife](../../SciencesCalcul/Informatique/Automata/GOL-09-Perplexite-Structurelle-Hashlife-Python.ipynb) : le jeu de la vie de Conway, un automate cellulaire classique, lu par les mêmes questions de structure.
 - [README de la série](README.md) : la place de ce carnet dans le parcours.
 
 **Bibliographie**
@@ -39697,4 +39697,4 @@ Les deux essais sont cités d'après leur version en ligne. Aucune publication n
 
 - Stephen Wolfram, *What’s Really Going On in Machine Learning? Some Minimal Models*, 22 août 2024 — <https://writings.stephenwolfram.com/2024/08/whats-really-going-on-in-machine-learning-some-minimal-models/>.
 - Stephen Wolfram, *What Is ChatGPT Doing … and Why Does It Work?*, 14 février 2023 — <https://writings.stephenwolfram.com/2023/02/what-is-chatgpt-doing-and-why-does-it-work/>.
-",,,,,,,,457e478330c6b53f,,,,,,,,,,,,,,,
+",,,,,,,,6462878a060ea8b5,,,,,,,,,,,,,,,

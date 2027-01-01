@@ -1,0 +1,12 @@
+date: '2026-12-28'
+by: claude-cloud:hors-flotte
+python_sha: a6de25a7ef221ec05c103ccfdf62bd50b0946572
+csharp_sha: 31914a54f9ff6975ebafb1153e5cc121f4ec691e
+content_python_sha: ae5035a8240b223458afa11ee6649465508906ecd6cf72279ecb3fbaa7e5621c
+content_csharp_sha: ff17331634e8ae69cc22d1cbba7398ece347fb990907ac8da80a47a5a67fe5ac
+rust_sha: 87a6b0733fd36533f251aba77630a6949adc9957
+content_rust_sha: 5426c4b63eb03778843998c8a79d88eab98c38faeb886ab3ec4d6d3b2b82188f
+reason: Initialisation de pythonnet par PythonNetLoader cote CSharp (Linux/macOS)
+  ; re-execution complete, valeurs de sortie inchangees, jumeaux Python et Rust non
+  modifies
+audit_kind: manual

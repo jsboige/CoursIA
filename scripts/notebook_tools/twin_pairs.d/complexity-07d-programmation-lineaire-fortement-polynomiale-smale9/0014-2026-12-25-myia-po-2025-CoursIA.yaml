@@ -1,0 +1,16 @@
+date: '2026-12-25'
+by: myia-po-2025:CoursIA
+python_sha: 4723e76d797c8d46cac464740765cc4d5cf7e347
+csharp_sha: d81930f79dd97335649576cbbcab05e1b5a69f6e
+content_python_sha: d7472fa8cc61881f51cca8f61525e82fe46172c9481b65acc2bb8e1bb6f3a15e
+content_csharp_sha: 89494e3f9e1eecef6fe4f594a60301734ae1bf86e33c1b78c5403ee9ecc29aff
+rust_sha: 2b1538c1114a5b4cc4d98384241cd56448d999e7
+content_rust_sha: 1212c781f87601f5f6c75554277331c8f1651c988b1493752b39054892bd38e5
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Complexity-07d-ProgrammationLineaire-FortementPolynomiale-Smale9-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07d-ProgrammationLineaire-FortementPolynomiale-Smale9-Python.ipynb
+  (libellé « Version Rust », cellules 0) ; comparée exactement au blob attesté f9f16c2ab705
+  / contenu 3b9b4ffe3acd (attestation scripts/notebook_tools/twin_pairs.d/complexity-07d-programmation-lineaire-fortement-polynomiale-smale9/0011-2026-12-24-myia-po-2023-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

@@ -1,0 +1,9 @@
+date: '2026-12-27'
+by: myia-po-2023:CoursIA-2
+python_sha: 87a455187c346ad7c300ab9a14f0c26489d6fed5
+csharp_sha: 0c7ebd67b1ae3b33e8dc782d821c0dc65b98bb0a
+content_python_sha: bf2497711a2d05051ccb9efcbd6b340fa182d0818aed674d30d9bba1d797c9fe
+content_csharp_sha: bb1bd52ea30d2317db4fad8aa10abf354e4d51afc2fb0dc37689cfc02741ae6a
+reason: Rescellement apres corrections markdown de navigation et deplacement des carnets
+  ICT-15e/15h vers ICT-11-Capstone-PhiFK ; aucun code ni sortie calculee touche.
+audit_kind: manual

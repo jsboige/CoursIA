@@ -70,6 +70,51 @@ Pour obtenir les meilleurs résultats:
 
 Consultez les fichiers [modeles-emails.md](modeles-emails.md) et [preparation-reunion.md](preparation-reunion.md) dans ce répertoire pour des exemples concrets et des modèles que vous pouvez adapter à vos besoins.
 
+## Étude de cas — du compte rendu au message de suivi
+
+« Nous livrerons vendredi. » La phrase est courte et rassurante. Dans les notes de réunion, on lit pourtant « vendredi envisageable si les essais sont terminés ». Une condition effacée transforme une proposition en promesse. Ce cas traverse trois étapes : préparer la discussion, trier les notes, rédiger le suivi.
+
+### Avant la réunion — un ordre du jour de vingt minutes
+
+Si les équipes doivent choisir ensemble le moment où elles pourront confirmer une date, donnez à ce choix une place dans l'ordre du jour.
+
+> Prépare un ordre du jour de vingt minutes pour décider quand nous pourrons communiquer une date ferme. Réserve du temps pour les résultats des essais, les options de livraison et la relecture des décisions. Indique les éléments que chaque rôle doit préparer.
+
+Additionnez les durées. Si le premier point prend cinq minutes de plus, quel sujet peut passer par écrit sans sacrifier la décision finale ?
+
+### Pendant la réunion — les notes
+
+Voici les seules notes dont vous disposez pour la suite de l'exercice.
+
+> Les essais se poursuivent. La responsable des tests communiquera son bilan jeudi avant 10 h. Le service logistique envisage une livraison vendredi si les essais sont concluants. L'équipe de suivi client s'engage à faire un point jeudi avant midi, même si les essais se prolongent. Le coût d'un second transport a été évoqué en interne.
+
+Demandez à Roo de séparer les actions convenues, les possibilités et les questions ouvertes. Faites relire chaque ligne par la personne censée en être responsable. Si le texte attribue au service logistique la confirmation d'une date, cherchez dans les notes la phrase qui lui confie cette tâche.
+
+### Après la réunion — deux destinataires, une décision
+
+| Responsable | Action convenue | Échéance |
+|---|---|---|
+| Responsable des tests | Communiquer le bilan des essais | Jeudi avant 10 h |
+| Équipe de suivi client | Informer le client, même si les tests se prolongent | Jeudi avant midi |
+
+Sous le tableau, inscrivez la livraison du vendredi parmi les hypothèses et gardez le coût d'un second transport dans les points à instruire. Pour le message au client :
+
+> **Objet — Prochain point sur votre livraison jeudi matin**
+>
+> Bonjour,
+>
+> Les essais sont encore en cours. Nous vous donnerons des nouvelles jeudi avant midi, même si les vérifications se prolongent. Attendez notre confirmation avant de réserver un créneau de réception.
+>
+> Merci de nous indiquer toute contrainte horaire pour la réception.
+
+Comparez ce brouillon aux notes : qui a décidé de demander au client de patienter et de préciser ses contraintes horaires ? Le rédacteur a pris ces deux initiatives ; faites valider la consigne d'attendre avant de la transmettre. Pour une équipe répartie sur plusieurs fuseaux horaires, remplacez « jeudi avant midi » par une date et une heure dont le fuseau a été confirmé.
+
+### Faire un retour précis
+
+Une première version annonçait la livraison vendredi. Au lieu de demander de « rendre le texte plus prudent », expliquez ce que cette formulation pourrait déclencher chez le lecteur.
+
+> La première phrase pourrait conduire le client à mobiliser une équipe vendredi. Fais apparaître le prochain point confirmé et laisse la date de livraison ouverte. Garde un ton direct. Montre la phrase modifiée à côté de la précédente.
+
 ## Bonnes pratiques
 
 ### Pour la communication écrite

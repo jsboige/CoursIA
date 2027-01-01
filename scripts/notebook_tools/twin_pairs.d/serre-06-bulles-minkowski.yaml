@@ -1,0 +1,11 @@
+- name: "SERRE-06-bulles-minkowski"
+  family: "SciencesCalcul/Mathematiques/Serre100"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-06-bulles-minkowski-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-06-bulles-minkowski-Rust.ipynb
+  parity_level: semantic
+  known_differences:
+    - "2026-12-30 (myia-ai-01:vllm, #35908) : portage Rust std du carnet SERRE-06 (30 cellules dont 10 de code, 0 erreur, 3 cellules d'exercice en stub, deux figures reecrites en SVG inline). Les figures sont tracees a la main a partir des valeurs calculees : elles ne sont pas identiques trait pour trait a celles de la source, et la porte `rust-conformance` ne compare que les valeurs imprimees (1 conforme, 0 divergence), qui sont celles de la source."
+  engines:
+    python: {engine: "matplotlib, numpy", entry: "matplotlib.use, numpy.linspace"}
+    rust: {engine: "bibliotheque standard Rust", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+  implementation_independence: distinct-engines

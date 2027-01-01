@@ -337,10 +337,10 @@ def test_rang_a_serie_inconnue_ne_dit_rien(catalog):
 def test_fichier_cite_absent_vient_neuf(catalog):
     verdict, why = decision.classify_delivery(
         issue(title="Add(nlp,#22704): carnet 08 — word2vec from scratch",
-              body="Livrable : `MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb`"),
+              body="Livrable : `MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb`"),
         catalog)
     assert verdict == decision.DELIVERY_NEW
-    assert "08-Word2Vec-CBOW-SkipGram.ipynb" in why
+    assert "NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb" in why
 
 
 def test_fichier_cite_absent_sans_intention_de_creation_nest_pas_saute(catalog):

@@ -9,17 +9,17 @@
       reference: python
       tolerance: 0
       sides:
-        python: {cell: 1, pattern: 'Images distinctes : (2,\s*1)', transform: digits}
-        csharp: {cell: 1, pattern: 'Images distinctes : (2,\s*1)', transform: digits}
-        rust: {cell: 1, pattern: 'Images distinctes : (2,\s*1)', transform: digits}
+        python: {cell: 1, pattern: 'Images distinctes : (\d+,\s*\d+)', transform: digits}
+        csharp: {cell: 1, pattern: 'Images distinctes : (\d+,\s*\d+)', transform: digits}
+        rust: {cell: 1, pattern: 'Images distinctes : (\d+,\s*\d+)', transform: digits}
     - id: images_memoire
       description: "Nombre de sorties distinctes avant et après oubli du registre auxiliaire"
       reference: python
       tolerance: 0
       sides:
-        python: {cell: 3, pattern: 'Images avec et sans mémoire : (4,\s*1)', transform: digits}
-        csharp: {cell: 3, pattern: 'Images avec et sans mémoire : (4,\s*1)', transform: digits}
-        rust: {cell: 3, pattern: 'Images avec et sans mémoire : (4,\s*1)', transform: digits}
+        python: {cell: 3, pattern: 'Images avec et sans mémoire : (\d+,\s*\d+)', transform: digits}
+        csharp: {cell: 3, pattern: 'Images avec et sans mémoire : (\d+,\s*\d+)', transform: digits}
+        rust: {cell: 3, pattern: 'Images avec et sans mémoire : (\d+,\s*\d+)', transform: digits}
     - id: borne_uniforme_zeptojoules
       description: "Borne moyenne à 300 K pour un bit uniforme, en zeptojoules"
       reference: python

@@ -1,0 +1,23 @@
+date: '2026-12-30'
+by: myia-ai-01:CoursIA-2
+python_sha: 02257b8bdc52d6d3d5b77c30cab9b7797739a8ad
+csharp_sha: b9bac21606942769e5bb4a38fa94301563666143
+content_python_sha: 549d1d2d299b418e76055c26ad184c6963df22c0ea6bddcc0e651f52d3253e92
+content_csharp_sha: f2e7263f58e5f6f5eb1cf3190cd2a0ec99076bd777ea4c1dccafdb3f13a3d00c
+rust_sha: d806fca3e08c5a164b037862cb9edc3695ec6f55
+content_rust_sha: 92b83f2291e00d7729c3079ab78c1b21eaeafcebc79d1e1d4c03af6e589f702b
+reason: 'Relecture et re-attestation manuelles du cote Rust (2026-12-30, lane myia-ai-01:CoursIA-2)
+  : le carnet App-14-ConnectFour-Adversarial-Rust.ipynb a bouge -- le generateur MT19937
+  local (cellules 19, 25, 31, 33) est remplace par le module pyrandom de la crate
+  myia_nb, et la cellule de dependances (3) pose le :dep. Cote Rust relu integralement
+  : la convention de signe des scores du MCTS local (resultat signe selon le joueur
+  du noeud, backpropagation qui l''ajoute sur noeud terminal et le soustrait ailleurs)
+  est inchangee ; l''alias remplace un generateur au contrat CPython identique (init_by_array),
+  le flux de tirages est donc le meme. Preuve mesuree : le carnet re-execute avec
+  le noyau rust donne des sorties identiques a celles committes (meilleur coup 5,
+  taux 0.109, table de benchmark 0/4/6/5/0, classement AlphaBeta 18V / Minimax 12V
+  / Random 4V / MCTS 2V), et les mesures de rust_conformance.d/app-14-connectfour-adversarial.yaml
+  a tolerance 0, qui comparent les trois cotes, sont vertes : 498 conformes, 0 divergence,
+  couverture complete. Les cotes Python et C# n''ont pas ete modifies ; leur parite
+  semantique est portee par ces memes mesures.'
+audit_kind: manual

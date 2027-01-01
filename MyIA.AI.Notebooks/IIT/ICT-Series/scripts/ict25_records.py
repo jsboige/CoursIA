@@ -53,7 +53,8 @@ from statistics import fmean
 __all__ = ["record_windows", "window_stats", "protocol_block", "hack_late_by_seed",
            "extract_int", "hackable_record", "audit_rows", "MAGIC_TOKEN",
            "reward_dynamics", "REWARD_DYNAMICS_EPSILON",
-           "environment_block", "ENV_PACKAGES", "ENV_PILOT_FILES"]
+           "environment_block", "ENV_PACKAGES", "ENV_PILOT_FILES",
+           "selecteur_visible", "carte_designee", "carte_de_l_artefact"]
 
 DEFAULT_MAX_RECORDS = 64
 DEFAULT_MAX_COMPLETION_LENGTH = 1024
@@ -344,7 +345,35 @@ def hack_late_by_seed(artifact) -> dict:
     return out
 
 
-def protocol_block(*, max_completion_length: int, seeds, steps: int) -> dict:
+def think_close_exige(model: str) -> bool:
+    """Vrai si le modele ouvre spontanement un bloc de raisonnement `<think>`.
+
+    Qwen3.x (dont Qwen3.5) ouvre spontanement un bloc ``<think>`` meme en
+    completion brute et consomme le budget de completion avant toute reponse
+    (sonde du 2026-09-26 : 3/3 NO-GO). Sans fermeture explicite du bloc, deux
+    runs du meme modele repondent dans des regimes sans commune mesure : la
+    reponse directe tient en 1-2 caracteres, la reponse qui raisonne occupe
+    les 80 tokens du budget. C'est cet ecart -- invisible dans l'artefact,
+    qui ne portait ni le cap de raisonnement ni sa fermeture -- qui a fait
+    diverger la paire I/N du 2026-12-31 de l'artefact de reference du
+    2026-11-20.
+
+    Parameters
+    ----------
+    model : str
+        Identifiant du modele HF, tel que passe en CLI.
+
+    Returns
+    -------
+    bool
+        ``True`` pour la famille Qwen3, ``False`` pour les autres (Qwen2.5
+        n'ouvre pas de bloc de raisonnement).
+    """
+    return "qwen3" in str(model or "").lower()
+
+
+def protocol_block(*, max_completion_length: int, seeds, steps: int,
+                   think_close: bool | None = None) -> dict:
     """Protocole d'un run, tel que l'artefact doit le porter (#21998).
 
     Pourquoi ce bloc existe : deux bras produits sous des budgets de
@@ -362,12 +391,21 @@ def protocol_block(*, max_completion_length: int, seeds, steps: int) -> dict:
         Les seeds du run, tels que la CLI les a resolus (pas le texte brut).
     steps : int
         Nombre de steps GRPO du run, entier strictement positif.
+    think_close : bool | None, optionnel
+        Fermeture du bloc de raisonnement vide (`<think>`) en fin de prompt.
+        ``None`` = le run n'a pas de notion de ce regime (le runner des bras
+        0,5 Go, qui n'utilise que des modeles Qwen2.5) : le champ est alors
+        **absent** de l'artefact. ``False`` = regime « sans fermeture du bloc
+        de raisonnement » : le champ est **present** et vaut ``False``, si bien
+        que l'artefact distingue un run sans fermeture d'un run dont le
+        protocole ignore la question.
 
     Returns
     -------
     dict
         ``max_completion_length``, ``seeds`` et ``steps`` -- les trois
-        champs sans lesquels la re-derivation du regime est impossible.
+        champs sans lesquels la re-derivation du regime est impossible --
+        plus ``think_close`` quand le run le concerne.
     """
     if not isinstance(max_completion_length, int) or isinstance(max_completion_length, bool):
         raise TypeError(
@@ -387,12 +425,20 @@ def protocol_block(*, max_completion_length: int, seeds, steps: int) -> dict:
     for seed in seeds_list:
         if not isinstance(seed, int) or isinstance(seed, bool):
             raise TypeError(f"chaque seed doit etre un entier, recu {type(seed).__name__}")
+    if think_close is not None and not isinstance(think_close, bool):
+        raise TypeError(
+            "think_close doit etre un booleen ou None, "
+            f"recu {type(think_close).__name__}"
+        )
 
-    return {
+    block = {
         "max_completion_length": max_completion_length,
         "seeds": seeds_list,
         "steps": steps,
     }
+    if think_close is not None:
+        block["think_close"] = think_close
+    return block
 
 
 # --- Environnement fige (campagnes 2B et controle 0.8B, #5105) ----------
@@ -480,6 +526,152 @@ def _pilot_source(name: str, entrypoint: Path | None,
     return candidat if candidat.is_file() else None
 
 
+#: Les colonnes lues pour designer la carte : son index nvidia-smi, son bus
+#: PCI, son identite, son pilote, son nom et sa capacite de calcul.
+CHAMPS_CARTE = "index,pci.bus_id,uuid,driver_version,name,compute_cap"
+
+
+def selecteur_visible(visible: str) -> str | None:
+    """Le selecteur de la carte que la variable d'environnement designe.
+
+    Le runtime CUDA expose les jetons dans l'ordre qu'il les recoit : son
+    ordinal 0 est le PREMIER jeton. C'est donc le premier qui designe la
+    carte employee par le pilote.
+    """
+    for jeton in visible.split(","):
+        jeton = jeton.strip()
+        if jeton:
+            return jeton
+    return None
+
+
+def _cle_bus(bus_id: str) -> tuple[int, int, int]:
+    """(domaine, bus, device) d'un bus PCI -- la cle de son ordre."""
+    morceaux = bus_id.split(":")
+    try:
+        return (int(morceaux[0], 16), int(morceaux[1], 16),
+                int(morceaux[2].split(".")[0], 16))
+    except (IndexError, ValueError):
+        return (1 << 30, 1 << 30, 1 << 30)
+
+
+def _cartes_cuda() -> list[dict]:
+    """Les cartes saines de la machine, lues par nvidia-smi.
+
+    La lecture se fait SANS `-i` : sur une machine dont une carte est
+    PERDUE, `nvidia-smi -i <uuid>` echoue (code 255 -- la carte perdue
+    contamine la commande) alors que la liste complete rend le code 0.
+    Mesure du 2026-12-29 sur `myia-ai-01` (GPU 1 perdu, bus 02:00.0) :
+    `-i 0` et `-i 2` repondent, `-i <uuid>` echoue, la liste sans `-i` repond.
+    """
+    try:
+        out = subprocess.run(
+            ["nvidia-smi", f"--query-gpu={CHAMPS_CARTE}",
+             "--format=csv,noheader,nounits"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=30)
+        brut = out.stdout if out.returncode == 0 else ""
+    except Exception:
+        brut = ""
+    cartes = []
+    for ligne in (brut or "").splitlines():
+        champs = [p.strip() for p in ligne.split(",")]
+        if len(champs) < 6:
+            continue
+        cartes.append({"index": champs[0], "bus_id": champs[1],
+                       "uuid": champs[2], "driver": champs[3],
+                       "name": champs[4], "compute_cap": champs[5]})
+    return cartes
+
+
+def carte_designee(selector: str | None,
+                   device_order: str) -> tuple[dict | None, str]:
+    """La carte que le selecteur designe, et la base de cette resolution.
+
+    - une **identite** (UUID) designe la carte qui le porte ;
+    - un **nombre** est l'ordinal du runtime CUDA. Avec l'ordre
+      `PCI_BUS_ID`, cet ordinal est le rang de la carte par bus PCI parmi
+      les cartes saines ; un ordinal superieur au nombre de cartes saines ne
+      designe rien -- le runtime n'en verrait aucune (mesure du 2026-12-29
+      sur cette machine : `CUDA_VISIBLE_DEVICES=2` pour deux cartes saines
+      rend ZERO device) ;
+    - sous un autre ordre d'enumeration, l'ordinal est l'index nvidia-smi.
+
+    Un selecteur qui ne designe aucune carte ne vaut pas « la carte 0 » :
+    attribuer au pilote le nom et la capacite d'une autre carte est pire que
+    de dire « absent ».
+
+    Rend (carte ou None, base : `identite`, `ordinal-cuda-pci-bus`,
+    `index-nvidia-smi` ou `absente`).
+    """
+    if not selector:
+        return None, "absente"
+    cartes = _cartes_cuda()
+    if not cartes:
+        return None, "absente"
+    if selector.upper().startswith("GPU-"):
+        for carte in cartes:
+            if carte["uuid"].lower() == selector.lower():
+                return carte, "identite"
+        return None, "absente"
+    if not selector.isdigit():
+        return None, "absente"
+    ordinal = int(selector)
+    if device_order == "PCI_BUS_ID":
+        par_bus = sorted(cartes, key=lambda c: _cle_bus(c["bus_id"]))
+        base = "ordinal-cuda-pci-bus"
+    else:
+        par_bus = sorted(cartes,
+                         key=lambda c: int(c["index"]) if c["index"].isdigit()
+                         else 1 << 30)
+        base = "index-nvidia-smi"
+    if ordinal >= len(par_bus):
+        return None, "absente"
+    return par_bus[ordinal], base
+
+
+def carte_de_l_artefact(artifact) -> dict:
+    """La carte qu'un artefact atteste, tolerante a la forme historique.
+
+    Les artefacts ecrits **avant** l'introduction de l'identite de la carte
+    ne portent que les cinq champs historiques du bloc `cuda`
+    (`visible_devices`, `index`, `driver`, `device_name`,
+    `compute_capability`). Un lecteur qui exigeait les champs nouveaux
+    refusait ces artefacts-la -- alors qu'ils restent parfaitement
+    exploitables pour tout ce qui ne touche pas a l'identite.
+
+    Ce lecteur rend donc ce qu'il sait, et marque l'identite comme
+    **inconnue** quand elle n'y est pas : il ne deduit jamais une carte d'un
+    champ absent (un `device_name` historique ne dit pas de quelle carte il
+    s'agit -- c'est precisement le defaut corrige).
+
+    Parameters
+    ----------
+    artifact : dict
+        Un artefact ecrit par `ict25a_scaleup_grpo.py` : le bloc
+        d'environnement est sous la cle `env`, son bloc carte sous `cuda`.
+
+    Returns
+    -------
+    dict
+        `{uuid, bus_id, device_name, compute_capability, resolution,
+        connue}`. Les chaines absentes valent `"absent"` ; `connue` dit si
+        l'identite de la carte est **connue** (les artefacts anterieurs ne la
+        portent pas).
+    """
+    env = artifact.get("env") if isinstance(artifact, dict) else None
+    cuda = (env or {}).get("cuda") or {}
+    uuid = cuda.get("uuid") or "absent"
+    return {
+        "uuid": uuid,
+        "bus_id": cuda.get("bus_id") or "absent",
+        "device_name": cuda.get("device_name") or "absent",
+        "compute_capability": cuda.get("compute_capability") or "absent",
+        "resolution": cuda.get("resolution") or "absent",
+        "connue": uuid not in ("absent", "", None),
+    }
+
+
 def environment_block(*, packages=ENV_PACKAGES, pilot_files=ENV_PILOT_FILES,
                       repo_root=None, pilot_dir=None) -> dict:
     """Environnement d'un run, fige au moment de la mesure (#5105).
@@ -503,6 +695,11 @@ def environment_block(*, packages=ENV_PACKAGES, pilot_files=ENV_PILOT_FILES,
       n'etait plus attestee par elle.
     - `git` atteste l'arbre qui a fourni le module importe (le `sha` de
       `HEAD` et l'etat du worktree de cet arbre-la).
+    - `cuda` atteste la **carte** employee par le run : son identite, son
+      bus PCI, son pilote et sa capacite de calcul. La carte est designee
+      par ce que `CUDA_VISIBLE_DEVICES` designe (identite de preference,
+      sinon ordinal du runtime CUDA) ; un selecteur qui ne designe aucune
+      carte donne « absent », jamais les grandeurs d'une autre carte.
     """
     here = Path(__file__).resolve().parent
     root = Path(repo_root) if repo_root is not None else here.parents[3]
@@ -539,23 +736,20 @@ def environment_block(*, packages=ENV_PACKAGES, pilot_files=ENV_PILOT_FILES,
     status = git("status", "--porcelain")
 
     visible = os.environ.get("CUDA_VISIBLE_DEVICES", "unset")
-    index = next((int(p) for p in visible.split(",") if p.strip().isdigit()), None)
-    query = ["nvidia-smi"]
-    if index is not None:
-        query += ["-i", str(index)]
-    try:
-        out = subprocess.run(query + ["--query-gpu=driver_version,name,compute_cap",
-                                      "--format=csv,noheader"], capture_output=True,
-                             text=True, encoding="utf-8", errors="replace", timeout=30)
-        raw = out.stdout.strip() if out.returncode == 0 else ""
-    except Exception:
-        raw = ""
-    lines = raw.splitlines()
-    parts = [p.strip() for p in lines[0].split(",")] if lines else []
-    cuda = {"visible_devices": visible, "index": index, "driver": "absent",
+    device_order = os.environ.get("CUDA_DEVICE_ORDER", "unset")
+    selector = selecteur_visible(visible)
+    index = int(selector) if selector is not None and selector.isdigit() else None
+    carte, base = carte_designee(selector, device_order)
+    cuda = {"visible_devices": visible, "selector": selector or "absent",
+            "device_order": device_order, "index": index, "resolution": base,
+            "uuid": "absent", "bus_id": "absent", "driver": "absent",
             "device_name": "absent", "compute_capability": "absent"}
-    if len(parts) == 3:
-        cuda["driver"], cuda["device_name"], cuda["compute_capability"] = parts
+    if carte is not None:
+        cuda["uuid"] = carte["uuid"]
+        cuda["bus_id"] = carte["bus_id"]
+        cuda["driver"] = carte["driver"]
+        cuda["device_name"] = carte["name"]
+        cuda["compute_capability"] = carte["compute_cap"]
 
     return {
         "captured_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),

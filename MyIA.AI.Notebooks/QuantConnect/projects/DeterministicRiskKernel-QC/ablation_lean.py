@@ -1,4 +1,4 @@
-"""Verdict du carnet QC-Py-45 rejoue sur l'ablation LEAN a entrees aleatoires.
+"""Verdict du carnet QC-Py-26d rejoue sur l'ablation LEAN a entrees aleatoires.
 
 Lit les traces ``shadow`` des backtests QC Cloud (``main.py``, parametres
 ``entries=random``, ``seed=<graine>``, ``stop_handling=keep``), une par graine et par

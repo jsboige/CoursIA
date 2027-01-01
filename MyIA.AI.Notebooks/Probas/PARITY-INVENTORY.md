@@ -43,7 +43,7 @@ Probas/PyMC/    (Python — 19 carnets, SÉRIE DÉCLARÉE zero-pad #15489)
 
 | Paire (registre) | C# (Infer) | Python (PyMC) | Verdict identifiant | Commentaire |
 |---|---|---|---|---|
-| Probas-1 Setup | `Infer-1-Setup` | `PyMC-01-Setup` | **PAD-DIVERGENT** (1 ↔ 01) | numéro pair, padding non |
+| Probas-1 Setup | `Infer-1-Setup` | `PyMC-01-Setup-Python` | **PAD-DIVERGENT** (1 ↔ 01) | numéro pair, padding non |
 | Probas-2 Gaussian-Mixtures | `Infer-2-Gaussian-Mixtures` | `PyMC-02-…` | **PAD-DIVERGENT** | |
 | Probas-2b Debugging | `Infer-2b-Debugging-Bonnes-Pratiques` | `PyMC-02b-Debugging-Python` | **PAD + TITRE-DIVERGENT** | le titre porte le SOUS-TITRE du contenu, pas le concept commun ; `-Python` en fin de titre Python est un résidu du renommage #14873 |
 | Probas-3 Factor-Graphs | `Infer-3-…` | `PyMC-03-…` | **PAD-DIVERGENT** | |
@@ -79,6 +79,14 @@ Aucune extension unilatérale côté Python : les 19 carnets PyMC sont tous appa
 > registre est `Probas-7b TrueSkill Formules Fermees` (fichier
 > `probas-7b-trueskill-formules-fermees.yaml`). La ligne `Infer-07b` du tableau ci-dessus et
 > le schéma du §1 décrivent l'état d'avant renommage (`08b`) ; ils ne sont pas réécrits.
+
+> **État au 2026-12-29** — la section « 7 bis » de `PyMC-07-TrueSkill-Python.ipynb` est
+> extraite dans le carnet `PyMC-07b-TrueSkill-Formules-Fermees-Python.ipynb` (#29627,
+> geste 5). C'est une extension **sans paire** côté Python : la paire `Probas-7b TrueSkill
+> Formules Fermees` reste de famille `Probas/Infer` (`Infer-07b-…-Python` ↔
+> `Infer-07b-…-CSharp`) et ne couvre pas ce carnet. La phrase « Aucune extension
+> unilatérale côté Python : les 19 carnets PyMC sont tous appariés » décrit l'état de son
+> snapshot et n'est pas réécrite.
 
 ## 3. Trous de l'arc
 
@@ -150,7 +158,7 @@ jamais de composite renommage + contenu.
 > `-CSharp`) sont donc **écartés**.
 >
 > - **B — paire `2b`** : lecture (ii) retenue. Les sous-titres restent
->   (`Infer-02b-Debugging-Bonnes-Pratiques` / `PyMC-02b-Debugging-Python`) et la paire est
+>   (`Infer-02b-Debugging-Bonnes-Pratiques-CSharp` / `PyMC-02b-Debugging-Python`) et la paire est
 >   documentée comme **extension partiellement distincte** — ici et dans le README de la série
 >   Infer ; son entrée de registre (`Probas-2b Debugging`) est inchangée.
 > - **C — paire `07b`** : les deux suffixes restent. Le jumeau Python
@@ -160,7 +168,7 @@ jamais de composite renommage + contenu.
 >   (`twin_pairs.d/probas-7b-trueskill-formules-fermees.yaml`, parité `semantic`),
 >   **compagnon déclaré de la paire `Probas-7 TrueSkill`** — et non une extension
 >   unilatérale.
-> - **D — `01b`** : `Infer-01b-Premiers-Modeles` reste une **extension unilatérale C#,
+> - **D — `01b`** : `Infer-01b-Premiers-Modeles-CSharp` reste une **extension unilatérale C#,
 >   documentée comme telle** dans le README de la série Infer. Pas de `PyMC-01b`, aucun port
 >   de jumeau.
 >

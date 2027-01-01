@@ -1,0 +1,14 @@
+- name: "ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean"
+  family: "SciencesCalcul/Mathematiques/Analyse"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-Rust.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-CSharp.ipynb
+  parity_level: semantic
+  known_differences:
+    - "2026-12-30 (myia-po-2026:CoursIA, #29533 tranche Analyse) : paire inscrite apres le deplacement de la sous-serie vers SciencesCalcul/Mathematiques/Analyse/ -- le portage ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-Rust.ipynb (cree hors de cette lane, avant la tranche) (rationnels exacts) n'avait pas de fiche : il reprend le plan de 29 cellules du jumeau Python (8 de code, 0 erreur sous evcxr ; crates num-bigint 0.4, num-rational 0.4 et num-traits 0.2 cote Rust, fractions et math cote Python), et le texte de ses sorties est identique a celui du cote Python sur les 8 cellules de code, lignes vides pres (17 lignes non vides) ; aucun jumeau C# ; 8 mesures de conformite differentielle dans rust_conformance.d/analyse-18-paperlib-schwarz-domain-decomposition-lean.yaml."
+    - "2027-01-01 (myia-ai-01:vllm, lot C# n°42, issue #36382) : portage C# de ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-CSharp.ipynb. Le jumeau garde le plan de 29 cellules du jumeau Python et en reprend la prose ; execution reelle sur kernel .net-csharp : 8 cellules de code, 0 erreur (rejeu sur ce siege dans un noyau neuf, sorties identiques a celles du tapis) ; portes du harnais vertes sur ce jumeau. Les trois exercices deviennent des stubs compilables sans solution. Cote C# : BCL seule, aucun paquet NuGet, aucun appel a Python ; les residus sont imprimes dans les formes du .NET (signe « + » absent, notation de l exposant du noyau) ; la mise en page des sorties est celle du noyau .net-csharp (CRLF sous Windows). Le jumeau Rust de la meme page (inscrit le 30/12) n est pas modifie par ce portage."
+  engines:
+    python: {engine: "bibliotheque standard Python", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+    rust: {engine: "num", entry: "num"}
+    csharp: {engine: "code du carnet", entry: ".NET seul : aucun paquet NuGet, aucun appel a Python (8 cellule(s) de code)"}
+  implementation_independence: distinct-engines

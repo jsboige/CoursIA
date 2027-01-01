@@ -1,0 +1,14 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: bdeb4b6d8f57e9368a4f157cddae3eac7ea2af0e
+csharp_sha: 7cea32f0e9d9d46c768bd703bc9174b29c60567e
+content_python_sha: b8bc084926333a70fe3b52ed9625f4055c23797b597971c73fc0ff44f600f8bf
+content_csharp_sha: a023e4ccfbf65f469f08c11f0e6e7acade79ff9bf1edc0bd6f445d4391f22d16
+rust_sha: 4e0827d746a5472fbe24db7c1c32dc9b3193b232
+content_rust_sha: 204117b9513713321b81dcefa84ece16a64c4efbac74bc4f961eccbe50950066
+reason: 'Relecture de la serie 7 : le commentaire de l''exercice 3 du cote Rust nommait
+  sweep_metropolis, fonction du carnet Python. Dans cette page le balayage est la
+  macro locale sweep, dans simulate, et simulate prend delta. Commentaire seul : page
+  rejouee, 11 cellules sans erreur, sorties identiques hors la duree du balayage (168,5
+  s pour 181,4 s).'
+audit_kind: manual

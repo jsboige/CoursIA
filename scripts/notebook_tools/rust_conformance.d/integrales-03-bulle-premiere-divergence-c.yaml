@@ -1,0 +1,120 @@
+id: integrales-03-bulle-premiere-divergence-c
+name: Integrales-03-Bulle-Premiere-Divergence C#
+description: Mesures numériques de la bulle et de la première divergence sur les trois implémentations.
+reference: python
+python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-Python.ipynb
+csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-CSharp.ipynb
+rust: MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-Rust.ipynb
+measures:
+  - id: aire_s3
+    description: Aire de S^3 par quadrature, planted truth de la mesure.
+    tolerance: 1.0e-9
+    sides:
+      python: {cell: 2, pattern: 'aire S\^3 mesuree = (\d+\.\d+)', transform: float}
+      csharp: {cell: 2, pattern: 'aire S\^3 mesur[eé]e = (\d+[.,]\d+)', transform: float}
+      rust: {cell: 2, pattern: 'aire S\^3 mesuree = (\d+\.\d+)', transform: float}
+  - id: b_ferme_lam2
+    description: Forme fermée à Lambda = 2.
+    tolerance: 1.0e-9
+    sides:
+      python: {cell: 4, pattern: 'B_ferme\(Lam=2\) = (\d+\.\d+)', transform: float}
+      csharp: {cell: 4, pattern: 'B_ferme\(Lam=2\) = (\d+[.,]\d+)', transform: float}
+      rust: {cell: 4, pattern: 'B_ferme\(Lam=2\) = (\d+\.\d+)', transform: float}
+  - id: b_ferme_lam8
+    description: Forme fermée à Lambda = 8.
+    tolerance: 1.0e-9
+    sides:
+      python: {cell: 4, pattern: 'B_ferme\(Lam=8\) = (\d+\.\d+)', transform: float}
+      csharp: {cell: 4, pattern: 'B_ferme\(Lam=8\) = (\d+[.,]\d+)', transform: float}
+      rust: {cell: 4, pattern: 'B_ferme\(Lam=8\) = (\d+\.\d+)', transform: float}
+  - id: exact_lam2
+    description: Valeur analytique pi^2 (1 + ln Lambda^2) à Lambda = 2.
+    tolerance: 1.0e-9
+    sides:
+      python: {cell: 6, pattern: 'valeur exacte[^\n]*?=\s*(\d+\.\d+)', transform: float}
+      csharp: {cell: 6, pattern: 'Valeur analytique[^\n]*?=\s*(\d+\.\d+)', transform: float}
+      rust: {cell: 6, pattern: 'valeur exacte[^\n]*?=\s*(\d+\.\d+)', transform: float}
+  - id: psi_sans_rupture
+    description: Artefact du coin non séparé en variable psi, Lambda = 2.
+    tolerance: 1.0e-6
+    sides:
+      python: {cell: 6, pattern: 'psi d.origine[^\n]*?\s(\d+\.\d+)\s+ZeroDivisionError', transform: float}
+      csharp: {cell: 6, pattern: 'Écart analytique Python cité[^\n]*?= (\d+\.\d+)', transform: float}
+      rust: {cell: 6, pattern: 'psi d.origine[^\n]*?\s(\d+\.\d+)\s+ZeroDivisionError', transform: float}
+  - id: t_sans_rupture
+    description: Artefact du coin non séparé en t = tan(psi/2), Lambda = 2.
+    tolerance: 1.0e-6
+    sides:
+      python: {cell: 6, pattern: 't = tan\(psi/2\)[^\n]*?\s(\d+\.\d+)\s+\d+\.\d+', transform: float}
+      csharp: {cell: 6, pattern: 'Écart analytique Python cité[^\n]*?= (\d+\.\d+)', transform: float}
+      rust: {cell: 6, pattern: 't = tan\(psi/2\)[^\n]*?\s(\d+\.\d+)\s+\d+\.\d+', transform: float}
+  - id: partie_finie_1e2
+    description: B(1e2) - pi^2 ln(1e4), émergence de la constante finie.
+    tolerance: 1.0e-9
+    sides:
+      python: {cell: 11, pattern: '\nLam=1e2[^\n]*?= (\d+\.\d+)', transform: float}
+      csharp: {cell: 11, pattern: '\nLam=1e2[^\n]*?= (\d+[.,]\d+)', transform: float}
+      rust: {cell: 11, pattern: '\nLam=1e2[^\n]*?= (\d+\.\d+)', transform: float}
+  - id: coefficient_ln
+    description: Coefficient de ln Lambda^2 mesuré, planted truth n° 1.
+    tolerance: 1.0e-9
+    sides:
+      python: {cell: 13, pattern: 'coefficient mesure = (\d+\.\d+)', transform: float}
+      csharp: {cell: 13, pattern: 'coefficient mesur[^\n]*?= (\d+[.,]\d+)', transform: float}
+      rust: {cell: 13, pattern: 'coefficient mesure = (\d+\.\d+)', transform: float}
+  - id: ancre_integrale_x
+    description: Ancre int_0^1 ln(1/(x(1-x))) dx = 2.
+    tolerance: 1.0e-9
+    sides:
+      python: {cell: 15, pattern: 'int_0\^1 ln\(1/\(x\(1-x\)\)\) dx = (\d+(?:\.\d+)?)', transform: float}
+      csharp: {cell: 15, pattern: 'int_0\^1 ln\(1/\(x\(1-x\)\)\) dx = (\d+(?:[.,]\d+)?)', transform: float}
+      rust: {cell: 15, pattern: 'int_0\^1 ln\(1/\(x\(1-x\)\)\) dx = (\d+\.\d+)', transform: float}
+  - id: f_mesure_1e12
+    description: Constante finie mesurée par la forme fermée à Lambda = 1e12.
+    tolerance: 1.0e-9
+    sides:
+      python: {cell: 15, pattern: 'F mesure \(Lambda=1e12\)[^\n]*?= (\d+\.\d+)', transform: float}
+      csharp: {cell: 15, pattern: 'F mesuré \(Λ=1e12[^\n]*?= (\d+[.,]\d+)', transform: float}
+      rust: {cell: 15, pattern: 'F mesure \(Lambda=1e12\)[^\n]*?= (\d+\.\d+)', transform: float}
+  - id: br_mu2_1
+    description: Régularisation soustractive B_R à mu^2 = 1.
+    tolerance: 1.0e-9
+    sides:
+      python: {cell: 19, pattern: 'mu\^2 =  1 : B_R = (\d+\.\d+)', transform: float}
+      csharp: {cell: 19, pattern: 'B_R \(cellule Python 19\) = (\d+[.,]\d+)', transform: float}
+      rust: {cell: 19, pattern: 'mu\^2 =  1 : B_R = (\d+\.\d+)', transform: float}
+  - id: ratio_residu
+    description: Ratio R(1e2)/R(1e4), loi de décroissance en 1/Lambda^2.
+    tolerance: 1.0e-3
+    sides:
+      python: {cell: 21, pattern: 'ratio R\(1e2\)/R\(1e4\)[^\n]*?= (\d+\.\d+)', transform: float}
+      csharp: {cell: 21, pattern: 'ratio R\(1e2\)/R\(1e4\)[^\n]*?= (\d+[.,]\d+)', transform: float}
+      rust: {cell: 21, pattern: 'ratio R\(1e2\)/R\(1e4\)[^\n]*?= (\d+\.\d+)', transform: float}
+  - id: verdict_residu
+    description: Verdict de la loi de décroissance du résidu.
+    tolerance: 0.0
+    sides:
+      python: {cell: 21, pattern: 'CONFORME', transform: text}
+      csharp: {cell: 21, pattern: 'CONFORME', transform: text}
+      rust: {cell: 21, pattern: 'CONFORME', transform: text}
+  - id: stub_exercice_1
+    description: Le premier exercice reste un stub exécutable.
+    tolerance: 0.0
+    sides:
+      python: {cell: 23, pattern: 'Exercice a completer', transform: text}
+      csharp: {cell: 23, pattern: 'Exercice a completer', transform: text}
+      rust: {cell: 23, pattern: 'Exercice a completer', transform: text}
+  - id: stub_exercice_2
+    description: Le deuxième exercice reste un stub exécutable.
+    tolerance: 0.0
+    sides:
+      python: {cell: 24, pattern: 'Exercice a completer', transform: text}
+      csharp: {cell: 24, pattern: 'Exercice a completer', transform: text}
+      rust: {cell: 24, pattern: 'Exercice a completer', transform: text}
+  - id: stub_exercice_3
+    description: Le troisième exercice reste un stub exécutable.
+    tolerance: 0.0
+    sides:
+      python: {cell: 25, pattern: 'Exercice a completer', transform: text}
+      csharp: {cell: 25, pattern: 'Exercice a completer', transform: text}
+      rust: {cell: 25, pattern: 'Exercice a completer', transform: text}

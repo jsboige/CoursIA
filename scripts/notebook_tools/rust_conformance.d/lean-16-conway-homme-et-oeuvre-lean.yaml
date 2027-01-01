@@ -1,0 +1,248 @@
+# Conformité différentielle de Lean-16-Conway-Homme-et-Oeuvre-Lean (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Empreinte des lignes de tolérance lues à la génération : 41df54fd3a3ede98
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c37_text : lignes déclarées par la spec (#35241, Tolerances, cellule 37) : réconciliation de séquences -- absent côté Rust : « === conway_cgt_lean/CGTTour.lean (173 lignes, sorry = 0) === », « Source unique de verite : le depot importe, pas duplique. » (2 ligne(s) retirée(s) côté Python) ; propres à Rust : aucun (0 ligne(s) retirée(s) côté Rust) ; 17 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 3 ligne(s) vide(s) côté Python, 3 côté Rust -- tolérance : absentes côté Rust -- 1 mesure de séquence
+- name: "Lean-16-Conway-Homme-et-Oeuvre-Lean"
+  family: "SymbolicAI/Lean"
+  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Rust.ipynb
+  measures:
+    - id: c16_text
+      description: "Sortie de la cellule 16, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 16 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c19_text
+      description: "Sortie de la cellule 19, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 19 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c21_text
+      description: "Sortie de la cellule 21, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 21 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c23_text
+      description: "Sortie de la cellule 23, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 23 diffère du texte Python (ligne 1 : « === Conway/MathlibMap.lean === » contre « === Conway/Nim.lean  (167 lignes, sorry reels = 0) === » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c25_text
+      description: "Sortie de la cellule 25, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 25 diffère du texte Python (ligne 1 : « === conway_cgt_lean/CGTTour.lean (173 lignes, sorry = 0) === » contre « === Conway/Angel.lean  (152 lignes, sorry reels = 0) === » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c27_text
+      description: "Sortie de la cellule 27, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 27
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 27 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c29_text
+      description: "Sortie de la cellule 29, texte identique au jumeau Python (segment 1/1 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "\\A(?:.*?)(?m:^Lancement\\ de\\ `lake\\ build\\ Conway`\\ via\\ WSL\\ \\(timeout\\ \\d+(?:[.,]\\d+)?s\\)\\.\\.\\.\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "\\A(?:.*?)(?m:^Lancement\\ de\\ `lake\\ build\\ Conway`\\ via\\ WSL\\ \\(timeout\\ \\d+(?:[.,]\\d+)?s\\)\\.\\.\\.\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 29 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c31_text
+      description: "Sortie de la cellule 31, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 31 diffère du texte Python (ligne 1 : « Exercice 2 a completer - suite look-and-say : » contre « Conway/DoomsdayLemmas.lean           sorry reels = 0 » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c33_text
+      description: "Sortie de la cellule 33, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 33
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 33 diffère du texte Python (ligne 1 : « Exercice 3 a completer : angel_moves_card(1) = null » contre « \"nimSum [3,4,5] = 2\" » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c35_text
+      description: "Sortie de la cellule 35, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 35
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 35 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c37_text
+      description: "Sortie de la cellule 37 : séquence identique au jumeau Python après réconciliation des lignes déclarées (17 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#35241, Tolerances, cellule 37))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "\\A===\\ conway_cgt_lean/CGTTour\\.lean\\ \\(173\\ lignes,\\ sorry\\ =\\ 0\\)\\ ===[ \\t]*(?:\\r\\n|\\r|\\n)(Projet\\ Lean\\ \\(WSL\\)\\ :\\ conway_cgt_lean\\ \\ \\#\\ basename\\ :\\ chemin\\ absolu\\ =\\ MACHINE_PATH)[ \\t]*(?:\\r\\n|\\r|\\n)Toolchain\\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ leanprover/lean4:v4\\.33\\.0\\-rc1[ \\t]*(?:\\r\\n|\\r|\\n)Dependance\\ \\ \\ \\ \\ \\ \\ \\ :\\ vihdzp/combinatorial\\-games\\ \\(Apache\\-2\\.0\\)[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\#\\ 1\\ \\ \\#check\\ @Game\\.mk\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\-\\ IGame\\ →\\ Game\\ \\(application\\ du\\ quotient\\)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\#\\ 2\\ \\ \\#check\\ \\(inferInstance\\ :\\ AddCommGroupWithOne\\ Game\\)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\#\\ 3\\ \\ \\#check\\ \\(inferInstance\\ :\\ PartialOrder\\ Game\\)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\#\\ 4\\ \\ \\#check\\ @Surreal\\.mk\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\-\\ IGame\\ →\\ \\[Numeric\\]\\ →\\ Surreal[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\#\\ 5\\ \\ \\#check\\ \\(inferInstance\\ :\\ LinearOrder\\ Surreal\\)\\ \\ \\ \\-\\-\\ Ordre\\ total\\ sur\\ les\\ surréels[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\#\\ 6\\ \\ \\#check\\ @IGame\\.Fits\\.equiv_of_forall_not_fits\\ \\ \\ \\-\\-\\ Théorème\\ de\\ simplicité[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\#\\ 7\\ \\ \\#check\\ \\(inferInstance\\ :\\ CommRing\\ Surreal\\)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\#\\ 8\\ \\ \\#check\\ \\(inferInstance\\ :\\ LinearOrder\\ Surreal\\)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\#\\ 9\\ \\ \\#check\\ @Dyadic\\.toIGame\\ \\ \\ \\ \\-\\-\\ Plongement\\ Rationnel\\ dyadique\\ →\\ IGame[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\#10\\ \\ \\#check\\ @NatOrdinal\\.toSurreal\\ \\ \\-\\-\\ NatOrdinal\\ ↪o\\ Surreal[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\#11\\ \\ \\#check\\ @Nimber\\.add_def\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\-\\ Définition\\ de\\ l'addition\\ de\\ nim\\ par\\ mex[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\#12\\ \\ \\#check\\ @Nimber\\.exists_of_lt_add\\ \\-\\-\\ Réciproque\\ :\\ toute\\ valeur\\ plus\\ petite\\ est\\ atteinte[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\#13\\ \\ \\#check\\ \\(inferInstance\\ :\\ Field\\ Nimber\\)[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Total\\ :\\ 13\\ declarations\\ \\#check,\\ 0\\ sorry\\.[ \\t]*(?:\\r\\n|\\r|\\n)Source\\ unique\\ de\\ verite\\ :\\ le\\ depot\\ importe,\\ pas\\ duplique\\.[ \\t]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 37
+          pattern: "\\A(Projet\\ Lean\\ \\(WSL\\)\\ :\\ conway_cgt_lean\\ \\ \\#\\ basename\\ :\\ chemin\\ absolu\\ =\\ MACHINE_PATH)[ \\t]*(?:\\r\\n|\\r|\\n)Toolchain\\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ leanprover/lean4:v4\\.33\\.0\\-rc1[ \\t]*(?:\\r\\n|\\r|\\n)Dependance\\ \\ \\ \\ \\ \\ \\ \\ :\\ vihdzp/combinatorial\\-games\\ \\(Apache\\-2\\.0\\)[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\#\\ 1\\ \\ \\#check\\ @Game\\.mk\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\-\\ IGame\\ →\\ Game\\ \\(application\\ du\\ quotient\\)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\#\\ 2\\ \\ \\#check\\ \\(inferInstance\\ :\\ AddCommGroupWithOne\\ Game\\)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\#\\ 3\\ \\ \\#check\\ \\(inferInstance\\ :\\ PartialOrder\\ Game\\)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\#\\ 4\\ \\ \\#check\\ @Surreal\\.mk\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\-\\ IGame\\ →\\ \\[Numeric\\]\\ →\\ Surreal[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\#\\ 5\\ \\ \\#check\\ \\(inferInstance\\ :\\ LinearOrder\\ Surreal\\)\\ \\ \\ \\-\\-\\ Ordre\\ total\\ sur\\ les\\ surréels[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\#\\ 6\\ \\ \\#check\\ @IGame\\.Fits\\.equiv_of_forall_not_fits\\ \\ \\ \\-\\-\\ Théorème\\ de\\ simplicité[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\#\\ 7\\ \\ \\#check\\ \\(inferInstance\\ :\\ CommRing\\ Surreal\\)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\#\\ 8\\ \\ \\#check\\ \\(inferInstance\\ :\\ LinearOrder\\ Surreal\\)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\#\\ 9\\ \\ \\#check\\ @Dyadic\\.toIGame\\ \\ \\ \\ \\-\\-\\ Plongement\\ Rationnel\\ dyadique\\ →\\ IGame[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\#10\\ \\ \\#check\\ @NatOrdinal\\.toSurreal\\ \\ \\-\\-\\ NatOrdinal\\ ↪o\\ Surreal[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\#11\\ \\ \\#check\\ @Nimber\\.add_def\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\-\\ Définition\\ de\\ l'addition\\ de\\ nim\\ par\\ mex[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\#12\\ \\ \\#check\\ @Nimber\\.exists_of_lt_add\\ \\-\\-\\ Réciproque\\ :\\ toute\\ valeur\\ plus\\ petite\\ est\\ atteinte[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\#13\\ \\ \\#check\\ \\(inferInstance\\ :\\ Field\\ Nimber\\)[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Total\\ :\\ 13\\ declarations\\ \\#check,\\ 0\\ sorry\\.[ \\t]*\\s*\\Z"
+          transform: text
+    - id: c38_text
+      description: "Sortie de la cellule 38, texte identique au jumeau Python (segment 1/1 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "\\A(?:.*?)(?m:^Lancement\\ de\\ `lake\\ build\\ CGTTour`\\ via\\ l'organe\\ lean_exec\\ \\(timeout\\ \\d+(?:[.,]\\d+)?s\\)\\.\\.\\.\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "\\A(?:.*?)(?m:^Lancement\\ de\\ `lake\\ build\\ CGTTour`\\ via\\ l'organe\\ lean_exec\\ \\(timeout\\ \\d+(?:[.,]\\d+)?s\\)\\.\\.\\.\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 38 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c42_text
+      description: "Sortie de la cellule 42, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 42
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 42
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 42 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c44_text
+      description: "Sortie de la cellule 44, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 44
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 44 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c46_text
+      description: "Sortie de la cellule 46, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 46
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 46
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 46 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."

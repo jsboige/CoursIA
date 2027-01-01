@@ -37,13 +37,13 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import check_prose_quantitative_claims as cqc  # noqa: E402
 
-# Ancre des tests d'audit : l'exemption Gosper, selectionnee par son MOTIF.
+# Ancre des tests d'audit : l'exemption Pulsar EN, selectionnee par son MOTIF.
 # ARTIFACT_EXEMPTIONS n'a pas de semantique d'ordre -- une exemption ajoutee
 # en tete de la liste ne doit pas detourner les tests d'audit.
 GOL_EXEMPTION = next(
     e
     for e in cqc.ARTIFACT_EXEMPTIONS
-    if e.motif.search("Gosper Glider Gun (36 cellules vivantes")
+    if e.motif.search("Pulsar (48 cells)")
 )
 
 
@@ -225,15 +225,7 @@ def test_artifact_exemptions_are_motivated_and_point_at_real_files():
     "path, line",
     [
         (
-            "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/README.md",
-            "  - Gosper Glider Gun (36 cellules vivantes, période 30) parsé et vérifié",
-        ),
-        (
-            "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/README.md",
-            "- Pulsar (48 cellules) et pentadecathlon (p15) sont à la limite",
-        ),
-        (
-            "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/README.en.md",
+            "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/README.en.md",
             "- Pulsar (48 cells) and pentadecathlon (p15) are borderline but pass `native_decide`",
         ),
         (
@@ -242,7 +234,7 @@ def test_artifact_exemptions_are_motivated_and_point_at_real_files():
             "compilées en 1154 s, 0 sorry/0 axiom)",
         ),
         (
-            "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/scripts/README.md",
+            "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/scripts/README.md",
             "fabriquée : la v1 du gun, 36 cellules fausses, passait le check de règle) ;",
         ),
     ],
@@ -252,8 +244,9 @@ def test_artifact_exemptions_cover_the_named_lean_occurrences(path, line):
 
     « cellules vivantes » / « cellules » d'un canon du Jeu de la Vie comptent
     des cellules de l'automate ; « 248 818 lignes » mesure un run sur un depot
-    externe pine ; les « 36 cellules » de `conway_lean/scripts/README.md » sont
-    la population d'une transcription FABRIQUEE du canon, citee comme temoin
+    externe pine ; les « 36 cellules » de
+    `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/scripts/README.md`
+    sont la population d'une transcription FABRIQUEE du canon, citee comme temoin
     d'echec du self-check — un nombre du recit de l'incident, pas un etat du
     depot. Supprimer ces nombres reecrirait le propos."""
     assert cqc._findings_in_text(line, path, {"artifact"}) == []
@@ -302,9 +295,9 @@ def test_artifact_exemption_is_a_span_not_a_file_blanket():
     Un vrai compteur de carnet sur la MEME ligne reste flague : c'est ce qui
     distingue une exemption motivee d'un couperet par fichier, qui avalerait en
     silence un compte ajoute plus tard."""
-    path = "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/README.md"
+    path = "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/README.en.md"
     out = cqc._findings_in_text(
-        "- Pulsar (48 cellules) et le carnet fait 87 cellules de code", path, {"artifact"}
+        "- Pulsar (48 cells) et le carnet fait 87 cellules de code", path, {"artifact"}
     )
     assert [snippet for _loc, _klass, snippet in out] == ["87 cellules"]
     # …et un compte de cellules ordinaire ailleurs dans le MEME fichier aussi.
@@ -314,12 +307,13 @@ def test_artifact_exemption_is_a_span_not_a_file_blanket():
 
 def test_artifact_exemption_on_incident_narrative_is_a_span_not_a_blanket():
     """Temoin positif du 5e faux positif (#23111) : dans le MEME fichier
-    `conway_lean/scripts/README.md`, le nombre du recit d'incident est exempte
-    mais un vrai compte de carnet reste flague.
+    `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/scripts/README.md`,
+    le nombre du recit d'incident est exempte mais un vrai compte de carnet reste
+    flague.
 
     Sans ce temoin, l'exemption pourrait se transformer en couperet par fichier
     sans qu'aucun test ne rougisse."""
-    path = "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/scripts/README.md"
+    path = "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/scripts/README.md"
     exempte = "fabriquée : la v1 du gun, 36 cellules fausses, passait le check de règle) ;"
     assert cqc._findings_in_text(exempte, path, {"artifact"}) == []
     out = cqc._findings_in_text(
@@ -343,8 +337,8 @@ def test_artifact_exemption_uses_the_file_part_of_a_notebook_location():
     """Une cellule de carnet porte une location « <fichier> MD[<i>] » : la
     partie fichier suffit a apparier l'exemption, et le finding restitution
     garde la location complete."""
-    path = "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/README.md"
-    out = cqc._findings_in_text("Pulsar (48 cellules)", f"{path} MD[3]", {"artifact"})
+    path = "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/README.en.md"
+    out = cqc._findings_in_text("Pulsar (48 cells)", f"{path} MD[3]", {"artifact"})
     assert out == []
     out = cqc._findings_in_text("Le carnet fait 87 cellules", f"{path} MD[3]", {"artifact"})
     assert out == [(f"{path} MD[3]", "artifact", "87 cellules")]
@@ -357,7 +351,7 @@ def test_exemption_audit_separates_live_from_stale(tmp_path):
     target = tmp_path / first.path
     target.parent.mkdir(parents=True)
     target.write_text(
-        "  - Gosper Glider Gun (36 cellules vivantes, période 30) parsé\n",
+        "  - Pulsar (48 cells) and pentadecathlon (p15) are borderline\n",
         encoding="utf-8",
     )
     live, stale = cqc._exemption_audit(tmp_path)
@@ -368,13 +362,13 @@ def test_exemption_audit_separates_live_from_stale(tmp_path):
     # Le propos est reecrit : le motif ne matche plus, l'entree est perimee
     # -- et l'occurrence redevient signalable, ce qui rend l'arbitrage a un
     # humain plutot que de le laisser mourir en silence.
-    target.write_text("  - Gosper Glider Gun (36 cellules de carnet)\n", encoding="utf-8")
+    target.write_text("  - Pulsar (48 cells of notebook code)\n", encoding="utf-8")
     live, stale = cqc._exemption_audit(tmp_path)
     assert live == []
     assert len(stale) == len(cqc.ARTIFACT_EXEMPTIONS)
     assert cqc._findings_in_text(
-        "  - Gosper Glider Gun (36 cellules de carnet)", first.path, {"artifact"}
-    ) == [(first.path, "artifact", "36 cellules")]
+        "  - Pulsar (48 cells of notebook code)", first.path, {"artifact"}
+    ) == [(first.path, "artifact", "48 cells")]
 
 
 def test_exemption_audit_under_a_subtree_root_judges_the_named_file(tmp_path):
@@ -388,8 +382,8 @@ def test_exemption_audit_under_a_subtree_root_judges_the_named_file(tmp_path):
     first = GOL_EXEMPTION
     target = tmp_path / first.path
     target.parent.mkdir(parents=True)
-    target.write_text("  - Gosper Glider Gun (36 cellules vivantes)\n", encoding="utf-8")
-    subtree = tmp_path / "MyIA.AI.Notebooks" / "SymbolicAI" / "Lean"
+    target.write_text("  - Pulsar (48 cells)\n", encoding="utf-8")
+    subtree = tmp_path / "MyIA.AI.Notebooks" / "SciencesCalcul"
 
     # Controle negatif : sans la racine du depot, l'entree se lit perimee --
     # c'est exactement le defaut que la correction ferme.
@@ -412,8 +406,8 @@ def test_scan_all_under_a_subtree_root_still_applies_live_exemptions(tmp_path):
     first = GOL_EXEMPTION
     target = tmp_path / first.path
     target.parent.mkdir(parents=True)
-    target.write_text("  - Gosper Glider Gun (36 cellules vivantes)\n", encoding="utf-8")
-    subtree = tmp_path / "MyIA.AI.Notebooks" / "SymbolicAI" / "Lean"
+    target.write_text("  - Pulsar (48 cells)\n", encoding="utf-8")
+    subtree = tmp_path / "MyIA.AI.Notebooks" / "SciencesCalcul"
 
     assert cqc.scan_all(subtree, {"artifact"}) != []
     assert cqc.scan_all(subtree, {"artifact"}, repo_root=tmp_path) == []

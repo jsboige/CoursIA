@@ -1,0 +1,17 @@
+date: '2026-12-29'
+by: myia-po-2025:CoursIA
+python_sha: 0e28db5849a937f89bc1e1d92690bd3e47a841ab
+csharp_sha: 0e732bfecf03cfeb0e5bd0c9461723e8fcf0a07c
+content_python_sha: 10627db14169c99e8dec6d27fdf501c510e409cc2de90362ecbccf8294e3c1be
+content_csharp_sha: 30eeb30175cb27ef29a8d39b2dee806f1a3a336043cad476b8ddf7f5e5975633
+rust_sha: b23367a06dc3832b87c8c3fcb1ca3a72be54f57e
+content_rust_sha: 50f0f30ae1206461496a5df6cb9ab5a3ca1b83ddea86cd207a1f58d5eeecc696
+reason: '#35169 : apres fusion de origin/main (a5b49a83b27c) dans la branche, les
+  cotes Python et C# sont pris sur le resultat de la fusion, le jumeau Rust reste
+  identique a main. Mesure sur les JSON parses (base = attestation 0070) : cote Python
+  50 cellules, 1 cellule markdown differente (remplacement du chemin prive par la
+  reference publique), 0 cellule de code, 0 sortie, 0 execution_count deplace ; cote
+  C# 34 cellules, 1 cellule markdown differente, 0 cellule de code, 0 sortie, 0 execution_count
+  deplace ; cote Rust byte-identique a main. Parite semantique inchangee : le contenu
+  des cellules de code est byte-identique a l''attestation precedente.'
+audit_kind: manual

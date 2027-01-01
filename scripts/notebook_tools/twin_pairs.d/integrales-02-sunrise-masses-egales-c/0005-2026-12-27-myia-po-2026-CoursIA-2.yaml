@@ -1,0 +1,10 @@
+date: '2026-12-27'
+by: myia-po-2026:CoursIA-2
+python_sha: 723d27f5824e8c65d225a322314e62b4bc66572e
+csharp_sha: acae2f16cc18b7acb294c34ab4c4309b2948b8ad
+content_python_sha: de21b7784b1d10184aa74235897b337a670928062dbf4a8cbcefab6bd2bf1076
+content_csharp_sha: c25aea765e582dbfd6c784bb987abad5845e4aeb918e94f3a0d78c2a4429a6a0
+rust_sha: 6be9ac97eec0d40367f1a47497c671160f1671d4
+content_rust_sha: ef7c1d00269fe1b8e0ae02f60c782d186615ab650a674ab45edcbb0cbdd50b8d
+reason: maillons README/navigation vers le jumeau Rust et ecarts f64 mesures (c0436)
+audit_kind: manual

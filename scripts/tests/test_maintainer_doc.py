@@ -898,6 +898,19 @@ def test_section_presence_compare_le_texte_et_non_les_balises():
     assert core.section_presence(reexporte, "<h2>Autre</h2>") is False
 
 
+def test_count_section_occurrences_compte_le_titre_de_la_section():
+    """L'unicité se mesure sur le titre : c'est lui qui identifie l'insertion."""
+    section = core.render_section_html(SECTION_MD)
+    vide = "<html><body><h2>A — Section</h2></body></html>"
+    assert core.count_section_occurrences(vide, section) == 0
+    une = "<html><body><h2>A — Section</h2><h2>N — Section ajoutée</h2></body></html>"
+    assert core.count_section_occurrences(une, section) == 1
+    deux = une.replace("</body>", "<h2>N — Section ajoutée</h2></body>")
+    assert core.count_section_occurrences(deux, section) == 2
+    # Une section sans titre ne se compte pas.
+    assert core.count_section_occurrences(une, "<p>Sans titre</p>") == 0
+
+
 def test_check_insert_preserves_document_accepte_l_insertion_et_refuse_la_perte():
     avant = ["Titre", "Section"]
     section = core.render_section_html(SECTION_MD)
@@ -920,10 +933,12 @@ def _section_file(tmp_path: Path) -> str:
 class DriveAvecDocx(FakeDrive):
     """Transport simulé qui rejoue l'aller-retour : le Doc publié est ré-exporté.
 
-    Le premier export rend le Doc d'origine ; la publication enregistre le
-    contenu publié ; l'export qui suit rend un DOCX **reconstitué** depuis ce
-    contenu, comme le ferait Google Docs. C'est ce qui permet d'éprouver la
-    vérification d'après écriture pour de bon.
+    Tant que rien n'a été publié, l'export rend le Doc d'origine ; la
+    publication enregistre le contenu publié ; l'export qui suit rend un DOCX
+    **reconstitué** depuis ce contenu, comme le ferait Google Docs. C'est ce
+    qui permet d'éprouver la vérification d'après écriture pour de bon, et
+    la garde de révision (le Doc doit être identique entre la lecture et le
+    contrôle qui précède l'écriture).
     """
 
     def __init__(self, source: Path, workdir: Path) -> None:
@@ -940,11 +955,11 @@ class DriveAvecDocx(FakeDrive):
             return self.result
         if tool == mod.TOOL_EXPORT:
             self.exports += 1
-            if self.exports == 1:
-                chemin = self.source
-            else:
+            if self.published:
                 chemin = self.workdir / "reexporte.docx"
                 _docx_depuis_html(chemin, self.published)
+            else:
+                chemin = self.source
             return mod.ToolResult(text=f"File downloaded successfully!\nSaved to: {chemin}")
         return self.result
 
@@ -970,23 +985,56 @@ def _texte_de(markup: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", markup)).strip()
 
 
-def test_insert_section_dry_run_lit_le_doc_ecrit_le_html_et_n_ecrit_pas(cfg, env, tmp_path, capsys):
+def test_insert_section_dry_run_sans_reseau_rend_la_fusion_depuis_un_docx_local(
+        cfg, env, tmp_path, capsys):
+    """Le dry-run n'appelle rien : sa base est le DOCX local fourni."""
     docx = answered_docx(tmp_path / "source.docx")
     fake = DriveAvecDocx(docx, tmp_path)
     html_out = tmp_path / "apercu.html"
     argv = ["insert-section", "--section", _section_file(tmp_path),
-            "--dry-run", "--html-out", str(html_out), "--config", cfg]
+            "--dry-run", "--from-docx", str(docx),
+            "--html-out", str(html_out), "--config", cfg]
     assert mod.main(argv, call_tool=fake, environ=env) == 0
     rapport = json.loads(capsys.readouterr().out)
     assert rapport["called"] is False and rapport["inserted"] is True
+    assert rapport["network"] is False
     # Le Doc synthétique porte cinq titres (deux sections, trois fiches).
     assert rapport["sections_before"] == 5 and rapport["sections_after"] == 6
-    # Le Doc a été exporté (lecture), jamais écrit.
-    assert [outil for outil, _ in fake.calls] == [mod.TOOL_EXPORT]
+    # Aucun appel : le dry-run ne joint pas le réseau.
+    assert fake.calls == []
     page = html_out.read_text(encoding="utf-8")
     assert "N — Section ajoutée" in page
     assert page.index("A — Section") < page.index("N — Section ajoutée")
     assert not _state(cfg, env).exists()
+
+
+def test_insert_section_dry_run_refuse_sans_base_locale_et_n_appelle_rien(
+        cfg, env, tmp_path, capsys):
+    """Sans DOCX local ni export enregistré, le dry-run refuse au lieu d'appeler Drive."""
+    fake = FakeDrive()
+    argv = ["insert-section", "--section", _section_file(tmp_path),
+            "--dry-run", "--config", cfg]
+    assert mod.main(argv, call_tool=fake, environ=env) == mod.EXIT_REFUSED
+    assert fake.calls == []
+    assert "base locale" in capsys.readouterr().err
+
+
+def test_insert_section_dry_run_utilise_le_dernier_export_local_sans_reseau(
+        cfg, env, tmp_path, capsys):
+    """Le dernier export enregistré est la base du dry-run : le réseau n'est pas joint."""
+    source = answered_docx(tmp_path / "source.docx")
+    out = tmp_path / "export.docx"
+    fake = FakeDrive(text=f"File downloaded successfully!\nSaved to: {source}")
+    assert mod.main(["--config", cfg, "export", "--out", str(out)],
+                    call_tool=fake, environ=env) == 0
+    capsys.readouterr()
+    vide = FakeDrive()
+    argv = ["insert-section", "--section", _section_file(tmp_path),
+            "--dry-run", "--config", cfg]
+    assert mod.main(argv, call_tool=vide, environ=env) == 0
+    assert vide.calls == []
+    rapport = json.loads(capsys.readouterr().out)
+    assert rapport["base"] == str(out) and rapport["network"] is False
 
 
 def test_insert_section_publie_le_doc_preserve_et_verifie_apres_ecriture(cfg, env, tmp_path, capsys):
@@ -1000,8 +1048,9 @@ def test_insert_section_publie_le_doc_preserve_et_verifie_apres_ecriture(cfg, en
     assert rapport["called"] is True and rapport["verified"] is True
     assert rapport["guard"]["allowed"] is True
     outils = [outil for outil, _ in fake.calls]
-    assert outils == [mod.TOOL_EXPORT, mod.TOOL_PUBLISH, mod.TOOL_EXPORT]
-    _, arguments = fake.calls[1]
+    # Export (lecture), relecture de révision, publication, export de contrôle.
+    assert outils == [mod.TOOL_EXPORT, mod.TOOL_EXPORT, mod.TOOL_PUBLISH, mod.TOOL_EXPORT]
+    _, arguments = fake.calls[2]
     assert arguments["file_id"] == DOC_ID and arguments["mode"] == "replace"
     assert arguments["source_format"] == "html"
     contenu = arguments["content"]
@@ -1070,7 +1119,7 @@ def test_insert_section_echoue_sans_ecrire_si_le_doc_ne_se_verifie_pas(cfg, env,
     make_docx(vide, [(None, "Sans rapport")])
 
     class Compare(FakeDrive):
-        """Le premier export renvoie le Doc, le second un Doc sans la section."""
+        """Les deux lectures rendent le Doc ; le contrôle d'après écriture non."""
 
         def __init__(self) -> None:
             super().__init__(text="Successfully updated file: registre")
@@ -1080,7 +1129,7 @@ def test_insert_section_echoue_sans_ecrire_si_le_doc_ne_se_verifie_pas(cfg, env,
             self.calls.append((tool, arguments))
             if tool == mod.TOOL_EXPORT:
                 self.exports += 1
-                chemin = docx if self.exports == 1 else vide
+                chemin = docx if self.exports <= 2 else vide
                 return mod.ToolResult(text=f"File downloaded successfully!\nSaved to: {chemin}")
             return self.result
 
@@ -1138,6 +1187,116 @@ def test_insert_section_utilise_le_doc_id_de_la_configuration_sans_le_leaker(cfg
     # Aucun identifiant de Doc ni de compte dans la sortie lisible.
     sortie = capsys.readouterr().out
     assert DOC_ID not in sortie and _account() not in sortie
+
+
+def test_insert_section_refuse_une_section_deja_presente_et_n_ecrit_rien(
+        cfg, env, tmp_path, capsys):
+    """La section est déjà dans le Doc : l'insertion est refusée (idempotence)."""
+    _etat_recolte_fraiche(cfg, env)
+    docx = make_docx(tmp_path / "source.docx", [
+        ("Heading2", "A — Section"),
+        ("Heading2", "N — Section ajoutée"),
+    ])
+    fake = DriveAvecDocx(docx, tmp_path)
+    argv = ["insert-section", "--section", _section_file(tmp_path), "--config", cfg]
+    assert mod.main(argv, call_tool=fake, environ=env) == mod.EXIT_REFUSED
+    assert "déjà présente" in capsys.readouterr().err
+    # Seule la lecture a eu lieu : rien n'a été écrit dans le Doc.
+    assert [outil for outil, _ in fake.calls] == [mod.TOOL_EXPORT]
+
+
+def test_insert_section_allow_duplicate_accepte_la_section_deja_presente(
+        cfg, env, tmp_path, capsys):
+    """`--allow-duplicate` est explicite : la section est ajoutée une fois de plus."""
+    _etat_recolte_fraiche(cfg, env)
+    docx = make_docx(tmp_path / "source.docx", [
+        ("Heading2", "A — Section"),
+        ("Heading2", "N — Section ajoutée"),
+    ])
+    fake = DriveAvecDocx(docx, tmp_path)
+    argv = ["insert-section", "--section", _section_file(tmp_path),
+            "--allow-duplicate", "--config", cfg]
+    assert mod.main(argv, call_tool=fake, environ=env) == 0
+    rapport = json.loads(capsys.readouterr().out)
+    assert rapport["occurrences_before"] == 1
+    assert rapport["occurrences_after"] == 2
+    assert rapport["verified"] is True
+
+
+def test_insert_section_refuse_une_revision_perimee_sans_ecrire(
+        cfg, env, tmp_path, capsys):
+    """Le Doc change entre la lecture et l'écriture : rien n'est écrit."""
+    _etat_recolte_fraiche(cfg, env)
+    docx = answered_docx(tmp_path / "source.docx")
+    modifie = make_docx(tmp_path / "modifie.docx", [
+        ("Heading2", "A — Section modifiée par un tiers"),
+    ])
+
+    class Concurrent(FakeDrive):
+        """Le Doc change entre la première lecture et le contrôle de révision."""
+
+        def __init__(self) -> None:
+            super().__init__(text="Successfully updated file: registre")
+            self.exports = 0
+
+        def __call__(self, tool: str, arguments: dict) -> mod.ToolResult:
+            self.calls.append((tool, arguments))
+            if tool == mod.TOOL_EXPORT:
+                self.exports += 1
+                chemin = docx if self.exports == 1 else modifie
+                return mod.ToolResult(text=f"File downloaded successfully!\nSaved to: {chemin}")
+            return self.result
+
+    fake = Concurrent()
+    argv = ["insert-section", "--section", _section_file(tmp_path), "--config", cfg]
+    assert mod.main(argv, call_tool=fake, environ=env) == mod.EXIT_REFUSED
+    assert "révision périmée" in capsys.readouterr().err
+    assert mod.TOOL_PUBLISH not in [outil for outil, _ in fake.calls]
+
+
+def test_insert_section_echoue_si_la_section_apparait_deux_fois_apres_ecriture(
+        cfg, env, tmp_path, capsys):
+    """L'unicité se vérifie : un export qui porte deux fois la section échoue."""
+    _etat_recolte_fraiche(cfg, env)
+    docx = answered_docx(tmp_path / "source.docx")
+    double = make_docx(tmp_path / "double.docx", [
+        ("Heading2", "A — Section"),
+        ("Heading2", "N — Section ajoutée"),
+        (None, "Intro de la section ajoutée."),
+        ("ListParagraph", "Dossier : ligne 1."),
+        (None, "Ta réponse :"),
+        ("Heading2", "N — Section ajoutée"),
+    ])
+
+    class Doublon(DriveAvecDocx):
+        """Le contrôle d'après écriture rend un Doc qui porte deux fois la section."""
+
+        def __call__(self, tool: str, arguments: dict) -> mod.ToolResult:
+            if tool == mod.TOOL_EXPORT:
+                self.calls.append((tool, arguments))
+                self.exports += 1
+                chemin = self.source if self.exports <= 2 else double
+                return mod.ToolResult(text=f"File downloaded successfully!\nSaved to: {chemin}")
+            return super().__call__(tool, arguments)
+
+    fake = Doublon(docx, tmp_path)
+    argv = ["insert-section", "--section", _section_file(tmp_path), "--config", cfg]
+    assert mod.main(argv, call_tool=fake, environ=env) == mod.EXIT_ERROR
+    assert "2 fois" in capsys.readouterr().err
+    state = json.loads(_state(cfg, env).read_text(encoding="utf-8"))
+    assert state.get("last_insert_section_verified") is None
+
+
+def test_insert_section_refuse_from_docx_hors_dry_run(cfg, env, tmp_path, capsys):
+    """Une écriture relit le Doc courant : `--from-docx` n'y a pas sa place."""
+    _etat_recolte_fraiche(cfg, env)
+    docx = answered_docx(tmp_path / "source.docx")
+    fake = DriveAvecDocx(docx, tmp_path)
+    argv = ["insert-section", "--section", _section_file(tmp_path),
+            "--from-docx", str(docx), "--config", cfg]
+    assert mod.main(argv, call_tool=fake, environ=env) == mod.EXIT_ERROR
+    assert fake.calls == []
+    assert "dry-run" in capsys.readouterr().err
 
 
 # --- aucune valeur sensible en littéral ----------------------------------

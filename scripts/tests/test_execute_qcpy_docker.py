@@ -86,10 +86,10 @@ class TestCellNeedsExecution:
         """Whitespace-only code cells are skipped."""
         assert cell_needs_execution(self._make_cell(source=["   ", "  "])) is False
 
-    def test_comment_only_cell_skipped(self):
-        """All-comment cells are skipped."""
+    def test_comment_only_cell_executed(self):
+        """All-comment cells are executed: they occupy a kernel rank (#35342)."""
         cell = self._make_cell(source=["# comment", "# another"])
-        assert cell_needs_execution(cell) is False
+        assert cell_needs_execution(cell) is True
 
     def test_normal_code_needs_execution(self):
         """Regular code cells need execution."""
@@ -100,20 +100,20 @@ class TestCellNeedsExecution:
         cell = self._make_cell(source=["# setup\n", "x = 1"])
         assert cell_needs_execution(cell) is True
 
-    def test_reference_qc_cell_skipped(self):
-        """Cells with [REFERENCE QC] marker are skipped."""
+    def test_reference_qc_cell_executed(self):
+        """[REFERENCE QC] cells run without error in QuantBook (#35342, QC-Py-11)."""
         cell = self._make_cell(source=["class QCAlgorithm:", "    # [REFERENCE QC]"])
-        assert cell_needs_execution(cell) is False
+        assert cell_needs_execution(cell) is True
 
     def test_reference_qc_in_comment_not_skipped(self):
-        """[REFERENCE QC] in comment-only cell is already skipped by comment check."""
+        """[REFERENCE QC] in a comment-only cell is still non-empty code: executed."""
         cell = self._make_cell(source=["# [REFERENCE QC] implementation"])
-        assert cell_needs_execution(cell) is False
+        assert cell_needs_execution(cell) is True
 
-    def test_reference_qc_with_code_skipped(self):
-        """[REFERENCE QC] marker skips even if there's real code."""
+    def test_reference_qc_with_code_executed(self):
+        """[REFERENCE QC] marker no longer skips a cell that carries code."""
         cell = self._make_cell(source=["# [REFERENCE QC]", "qb = QuantBook()"])
-        assert cell_needs_execution(cell) is False
+        assert cell_needs_execution(cell) is True
 
     def test_string_source(self):
         """Source as a single string works."""
@@ -134,8 +134,8 @@ class TestCellNeedsExecution:
         assert cell_needs_execution(cell) is True
 
     def test_single_line_comment(self):
-        """Single comment line is skipped."""
-        assert cell_needs_execution(self._make_cell(source=["# just a note"])) is False
+        """Single comment line is executed: it occupies a kernel rank (#35342)."""
+        assert cell_needs_execution(self._make_cell(source=["# just a note"])) is True
 
     def test_code_with_leading_comment(self):
         """Code after a comment is executed."""
@@ -213,3 +213,63 @@ class TestExecCodeOrdering:
         assert result["status"] == "ok"
         assert result["streams"] == ["ok\n"]
         assert result["errors"] == []
+
+
+# ---------------------------------------------------------------------------
+# execute_notebook : sequence rendue sur un carnet a cellules sautees (#35342)
+# ---------------------------------------------------------------------------
+
+class TestExecuteNotebookSequence:
+    """Le ratchet exec-sequence exige 1..N sur toutes les cellules non vides.
+
+    Temoin mesure (#35322, QC-Py-11) : une cellule sautee entre deux cellules
+    executees gardait son ancien compteur, les cellules executees etaient
+    renumerotees depuis 1, et la sequence rendue devenait DUPLICATE.
+    """
+
+    @staticmethod
+    def _cell(source, cell_type="code", execution_count=None):
+        return {"cell_type": cell_type, "metadata": {}, "source": source,
+                "outputs": [], "execution_count": execution_count}
+
+    def test_sequence_stays_clean_across_comment_and_reference_cells(
+            self, tmp_path, monkeypatch):
+        import execute_qcpy_docker as mod
+        from check_exec_sequence import code_exec_counts, sequence_verdict
+
+        nb = {
+            "cells": [
+                self._cell(["# Titre"], "markdown"),
+                self._cell(["x = 1"]),
+                # Les deux cellules que l'ancienne regle sautait gardent un
+                # ancien compteur : 1, 2, 3, 2 -> DUPLICATE sous l'ancien code.
+                self._cell(["# note seule"], execution_count=2),
+                self._cell(["class QCAlgorithm:", "    # [REFERENCE QC]"],
+                           execution_count=3),
+                self._cell(["print(x)"]),
+                self._cell(["   "]),
+            ],
+            "metadata": {}, "nbformat": 4, "nbformat_minor": 5,
+        }
+        path = tmp_path / "demo.ipynb"
+        path.write_text(json.dumps(nb), encoding="utf-8")
+
+        calls = []
+
+        def fake_exec_code(ws, code, session_id, timeout=120):
+            calls.append(code)
+            return {"status": "ok", "streams": [], "errors": [],
+                    "result": None, "display_data": []}
+
+        monkeypatch.setattr(mod, "exec_code", fake_exec_code)
+        monkeypatch.setattr(mod, "REPO_ROOT", tmp_path)
+
+        result, n = mod.execute_notebook(path, "http://localhost:8888", "k", 5)
+
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        counts = code_exec_counts(saved)
+        assert sequence_verdict(counts) == "CLEAN"
+        assert counts == [1, 2, 3, 4]
+        assert n == 4
+        assert result["cells_err"] == 0
+        assert "# note seule" in calls and "[REFERENCE QC]" in calls[-2]

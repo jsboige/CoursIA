@@ -1,0 +1,12 @@
+date: '2026-12-27'
+by: myia-po-2024:CoursIA
+python_sha: 691b977dd7a02922ccb0df5956d8364e13132da8
+csharp_sha: 6aaeab52ec077a6f268e979088dc74590b484f4a
+content_python_sha: b832039d0cf92fdaea025f430dc6002441c571443fc3709002e2091fe1bca4f0
+content_csharp_sha: c29e98d61d119a5dd00cd6547bd25de2be824111aea121283c37afa7748aca14
+rust_sha: acc1d3c087dfb235d636baca56cd5f8499b34d0d
+content_rust_sha: 2932b4084020a6bdabaf52bfdd442b88104516f8c0db2d886f4c37e2f6447723
+reason: 'rebaseline nav 04l : le jumeau C# renvoie vers l accretion from scratch 04l
+  (renommage GameTheory-04l-Complexite-PPAD-From-Scratch-CSharp.ipynb, #34575) ; markdown
+  seul, 0 cellule de code modifiee, 0 re-execution due'
+audit_kind: manual

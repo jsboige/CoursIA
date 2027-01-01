@@ -1,0 +1,365 @@
+# Conformité différentielle de SERRE-25-groupe-galois-calcule (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c11: figure côté Python, 2 ligne(s) de son texte mesurée(s)
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c19_text : valeur non comparée, déclarée par la spec (#35132, Tolerances, cellule 19) : lignes 2 et 3 : un nombre par ligne, déclaré -- 5 morceaux mesurés
+#   - c26_text : valeur non comparée, déclarée par la spec (#35132, Tolerances, cellule 26) : écart déclaré -- 6 morceaux mesurés
+#   - c32_text : valeur non comparée, déclarée par la spec (#35132, Tolerances, cellule 32) : écart déclaré -- 4 morceaux mesurés
+- name: "SERRE-25-groupe-galois-calcule"
+  family: "SciencesCalcul/Mathematiques/Serre100"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-25-groupe-galois-calcule-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-25-groupe-galois-calcule-Rust.ipynb
+  measures:
+    - id: c2_text
+      description: "Sortie de la cellule 2, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c5_text
+      description: "Sortie de la cellule 5, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c8_text
+      description: "Sortie de la cellule 8, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c11_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 11"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(L'ordre\\ saute\\ de\\ 4\\ a\\ 8\\ au\\ 3\\-ieme\\ premier\\ ecouté\\ \\(p\\ =\\ 7\\),\\ type\\ apparu\\ :\\ \\(2,\\ 1,\\ 1\\)\\ \\-\\-\\ une\\ reflexion\\ de\\ D_4\\ hors\\ de\\ C_4\\.)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(L'ordre\\ saute\\ de\\ 4\\ a\\ 8\\ au\\ 3\\-ieme\\ premier\\ ecouté\\ \\(p\\ =\\ 7\\),\\ type\\ apparu\\ :\\ \\(2,\\ 1,\\ 1\\)\\ \\-\\-\\ une\\ reflexion\\ de\\ D_4\\ hors\\ de\\ C_4\\.)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c11_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 11"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Verdict\\ final\\ inchange\\ jusqu'au\\ dernier\\ premier\\ :\\ ordre\\ 8\\ =\\ D_4\\.)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Verdict\\ final\\ inchange\\ jusqu'au\\ dernier\\ premier\\ :\\ ordre\\ 8\\ =\\ D_4\\.)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c14_text
+      description: "Sortie de la cellule 14, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c17_text
+      description: "Sortie de la cellule 17, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c19_text_l1
+      description: "Sortie de la cellule 19, ligne 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « lignes 2 et 3 : un nombre par ligne, déclaré » (#35132, Tolerances, cellule 19))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "(?m:^(x\\^3\\-2\\ :\\ ecart\\ max\\ Cardano\\ vs\\ Durand\\-Kerner\\ =\\ 4\\.97e\\-16)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "(?m:^(x\\^3\\-2\\ :\\ ecart\\ max\\ Cardano\\ vs\\ Durand\\-Kerner\\ =\\ 4\\.97e\\-16)[ \\t]*\\r?$)"
+          transform: text
+    - id: c19_text_l2
+      description: "Sortie de la cellule 19, ligne 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « lignes 2 et 3 : un nombre par ligne, déclaré » (#35132, Tolerances, cellule 19))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "(?m:^(x\\^3\\-3x\\+1\\ :\\ ecart\\ max\\ Cardano\\ vs\\ Durand\\-Kerner\\ =)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "(?m:^(x\\^3\\-3x\\+1\\ :\\ ecart\\ max\\ Cardano\\ vs\\ Durand\\-Kerner\\ =)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c19_text_l3
+      description: "Sortie de la cellule 19, ligne 3 : texte identique au jumeau Python hors de la valeur masquée (tolérance « lignes 2 et 3 : un nombre par ligne, déclaré » (#35132, Tolerances, cellule 19))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "(?m:^(\\ \\ \\(casus\\ irreducibilis\\ :\\ trois\\ racines\\ réelles\\ \\[\\-1\\.879385,\\ 0\\.347296,\\ 1\\.532089\\],)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "(?m:^(\\ \\ \\(casus\\ irreducibilis\\ :\\ trois\\ racines\\ réelles\\ \\[\\-1\\.879385,\\ 0\\.347296,\\ 1\\.532089\\],)[ \\t]*\\r?$)"
+          transform: text
+    - id: c19_text_l4
+      description: "Sortie de la cellule 19, ligne 4 : texte identique au jumeau Python hors de la valeur masquée (tolérance « lignes 2 et 3 : un nombre par ligne, déclaré » (#35132, Tolerances, cellule 19))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "(?m:^(\\ \\ \\ obtenues\\ par\\ des\\ radicaux\\ COMPLEXES\\ \\-\\-\\ delta\\ =\\ \\-0\\.750\\ <\\ 0\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "(?m:^(\\ \\ \\ obtenues\\ par\\ des\\ radicaux\\ COMPLEXES\\ \\-\\-\\ delta\\ =\\ \\-0\\.750\\ <\\ 0\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c19_text_structure
+      description: "Sortie de la cellule 19 : ordre des lignes et des jetons identique au jumeau Python (tolérance « lignes 2 et 3 : un nombre par ligne, déclaré » (#35132, Tolerances, cellule 19) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "\\A\\s*\\s*(x\\^3\\-2)[ \\t\\f\\v]+:[ \\t\\f\\v]+ecart[ \\t\\f\\v]+max[ \\t\\f\\v]+Cardano[ \\t\\f\\v]+vs[ \\t\\f\\v]+Durand\\-Kerner[ \\t\\f\\v]+=[ \\t\\f\\v]+4\\.97e\\-16[ \\t]*\\r?\\n[ \\t]*x\\^3\\-3x\\+1[ \\t\\f\\v]+:[ \\t\\f\\v]+ecart[ \\t\\f\\v]+max[ \\t\\f\\v]+Cardano[ \\t\\f\\v]+vs[ \\t\\f\\v]+Durand\\-Kerner[ \\t\\f\\v]+=[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t]*\\r?\\n[ \\t]*\\(casus[ \\t\\f\\v]+irreducibilis[ \\t\\f\\v]+:[ \\t\\f\\v]+trois[ \\t\\f\\v]+racines[ \\t\\f\\v]+réelles[ \\t\\f\\v]+\\[\\-1\\.879385,[ \\t\\f\\v]+0\\.347296,[ \\t\\f\\v]+1\\.532089\\],[ \\t]*\\r?\\n[ \\t]*obtenues[ \\t\\f\\v]+par[ \\t\\f\\v]+des[ \\t\\f\\v]+radicaux[ \\t\\f\\v]+COMPLEXES[ \\t\\f\\v]+\\-\\-[ \\t\\f\\v]+delta[ \\t\\f\\v]+=[ \\t\\f\\v]+\\-0\\.750[ \\t\\f\\v]+<[ \\t\\f\\v]+0\\)\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "\\A\\s*\\s*(x\\^3\\-2)[ \\t\\f\\v]+:[ \\t\\f\\v]+ecart[ \\t\\f\\v]+max[ \\t\\f\\v]+Cardano[ \\t\\f\\v]+vs[ \\t\\f\\v]+Durand\\-Kerner[ \\t\\f\\v]+=[ \\t\\f\\v]+4\\.97e\\-16[ \\t]*\\r?\\n[ \\t]*x\\^3\\-3x\\+1[ \\t\\f\\v]+:[ \\t\\f\\v]+ecart[ \\t\\f\\v]+max[ \\t\\f\\v]+Cardano[ \\t\\f\\v]+vs[ \\t\\f\\v]+Durand\\-Kerner[ \\t\\f\\v]+=[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t]*\\r?\\n[ \\t]*\\(casus[ \\t\\f\\v]+irreducibilis[ \\t\\f\\v]+:[ \\t\\f\\v]+trois[ \\t\\f\\v]+racines[ \\t\\f\\v]+réelles[ \\t\\f\\v]+\\[\\-1\\.879385,[ \\t\\f\\v]+0\\.347296,[ \\t\\f\\v]+1\\.532089\\],[ \\t]*\\r?\\n[ \\t]*obtenues[ \\t\\f\\v]+par[ \\t\\f\\v]+des[ \\t\\f\\v]+radicaux[ \\t\\f\\v]+COMPLEXES[ \\t\\f\\v]+\\-\\-[ \\t\\f\\v]+delta[ \\t\\f\\v]+=[ \\t\\f\\v]+\\-0\\.750[ \\t\\f\\v]+<[ \\t\\f\\v]+0\\)\\s*\\s*\\Z"
+          transform: text
+    - id: c22_text
+      description: "Sortie de la cellule 22, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c26_text_l1
+      description: "Sortie de la cellule 26, ligne 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré » (#35132, Tolerances, cellule 26))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "(?m:^(disc\\(x\\^3\\-4\\)\\ =\\ \\-432,\\ carre\\ :\\ False\\ \\ \\->\\ \\ G\\ non\\ inclus\\ dans\\ A_3)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 26
+          pattern: "(?m:^(disc\\(x\\^3\\-4\\)\\ =\\ \\-432,\\ carre\\ :\\ False\\ \\ \\->\\ \\ G\\ non\\ inclus\\ dans\\ A_3)[ \\t]*\\r?$)"
+          transform: text
+    - id: c26_text_l2
+      description: "Sortie de la cellule 26, ligne 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré » (#35132, Tolerances, cellule 26))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "(?m:^(candidat\\ minimal\\ :\\ ordre\\ 6,\\ étiquette\\ S_3)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 26
+          pattern: "(?m:^(candidat\\ minimal\\ :\\ ordre\\ 6,\\ étiquette\\ S_3)[ \\t]*\\r?$)"
+          transform: text
+    - id: c26_text_l3
+      description: "Sortie de la cellule 26, ligne 3 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré » (#35132, Tolerances, cellule 26))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "(?m:^(types\\ observés\\ \\ \\ :\\ \\[\\(1,\\ 1,\\ 1\\),\\ \\(2,\\ 1\\),\\ \\(3,\\)\\])[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 26
+          pattern: "(?m:^(types\\ observés\\ \\ \\ :\\ \\[\\(1,\\ 1,\\ 1\\),\\ \\(2,\\ 1\\),\\ \\(3,\\)\\])[ \\t]*\\r?$)"
+          transform: text
+    - id: c26_text_l4p1
+      description: "Sortie de la cellule 26, ligne 4, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré » (#35132, Tolerances, cellule 26))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "(?m:^(sans\\ transitivité,\\ l'étau\\ dirait\\ :\\ ordre\\ 6\\ \\(correct\\)\\ \\-\\-\\ l'irréductibilité)[ \\t\\f\\v]+(?:(?:\\(aucune\\ racine\\ rationnelle\\)|d'Eisenstein))[ \\t\\f\\v]+force\\ la\\ transitivité,\\ donc\\ S_3[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 26
+          pattern: "(?m:^(sans\\ transitivité,\\ l'étau\\ dirait\\ :\\ ordre\\ 6\\ \\(correct\\)\\ \\-\\-\\ l'irréductibilité)[ \\t\\f\\v]+(?:(?:\\(aucune\\ racine\\ rationnelle\\)|d'Eisenstein))[ \\t\\f\\v]+force\\ la\\ transitivité,\\ donc\\ S_3[ \\t]*\\r?$)"
+          transform: text
+    - id: c26_text_l4p2
+      description: "Sortie de la cellule 26, ligne 4, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré » (#35132, Tolerances, cellule 26))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "(?m:^sans\\ transitivité,\\ l'étau\\ dirait\\ :\\ ordre\\ 6\\ \\(correct\\)\\ \\-\\-\\ l'irréductibilité[ \\t\\f\\v]+(?:(?:\\(aucune\\ racine\\ rationnelle\\)|d'Eisenstein))[ \\t\\f\\v]+(force\\ la\\ transitivité,\\ donc\\ S_3)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 26
+          pattern: "(?m:^sans\\ transitivité,\\ l'étau\\ dirait\\ :\\ ordre\\ 6\\ \\(correct\\)\\ \\-\\-\\ l'irréductibilité[ \\t\\f\\v]+(?:(?:\\(aucune\\ racine\\ rationnelle\\)|d'Eisenstein))[ \\t\\f\\v]+(force\\ la\\ transitivité,\\ donc\\ S_3)[ \\t]*\\r?$)"
+          transform: text
+    - id: c26_text_structure
+      description: "Sortie de la cellule 26 : ordre des lignes et des jetons identique au jumeau Python (tolérance « écart déclaré » (#35132, Tolerances, cellule 26) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "\\A\\s*\\s*(disc\\(x\\^3\\-4\\))[ \\t\\f\\v]+=[ \\t\\f\\v]+\\-432,[ \\t\\f\\v]+carre[ \\t\\f\\v]+:[ \\t\\f\\v]+False[ \\t\\f\\v]+\\->[ \\t\\f\\v]+G[ \\t\\f\\v]+non[ \\t\\f\\v]+inclus[ \\t\\f\\v]+dans[ \\t\\f\\v]+A_3[ \\t]*\\r?\\n[ \\t]*candidat[ \\t\\f\\v]+minimal[ \\t\\f\\v]+:[ \\t\\f\\v]+ordre[ \\t\\f\\v]+6,[ \\t\\f\\v]+étiquette[ \\t\\f\\v]+S_3[ \\t]*\\r?\\n[ \\t]*types[ \\t\\f\\v]+observés[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[\\(1,[ \\t\\f\\v]+1,[ \\t\\f\\v]+1\\),[ \\t\\f\\v]+\\(2,[ \\t\\f\\v]+1\\),[ \\t\\f\\v]+\\(3,\\)\\][ \\t]*\\r?\\n[ \\t]*sans[ \\t\\f\\v]+transitivité,[ \\t\\f\\v]+l'étau[ \\t\\f\\v]+dirait[ \\t\\f\\v]+:[ \\t\\f\\v]+ordre[ \\t\\f\\v]+6[ \\t\\f\\v]+\\(correct\\)[ \\t\\f\\v]+\\-\\-[ \\t\\f\\v]+l'irréductibilité[ \\t\\f\\v]+(?:(?:\\(aucune\\ racine\\ rationnelle\\)|d'Eisenstein))[ \\t\\f\\v]+force[ \\t\\f\\v]+la[ \\t\\f\\v]+transitivité,[ \\t\\f\\v]+donc[ \\t\\f\\v]+S_3\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 26
+          pattern: "\\A\\s*\\s*(disc\\(x\\^3\\-4\\))[ \\t\\f\\v]+=[ \\t\\f\\v]+\\-432,[ \\t\\f\\v]+carre[ \\t\\f\\v]+:[ \\t\\f\\v]+False[ \\t\\f\\v]+\\->[ \\t\\f\\v]+G[ \\t\\f\\v]+non[ \\t\\f\\v]+inclus[ \\t\\f\\v]+dans[ \\t\\f\\v]+A_3[ \\t]*\\r?\\n[ \\t]*candidat[ \\t\\f\\v]+minimal[ \\t\\f\\v]+:[ \\t\\f\\v]+ordre[ \\t\\f\\v]+6,[ \\t\\f\\v]+étiquette[ \\t\\f\\v]+S_3[ \\t]*\\r?\\n[ \\t]*types[ \\t\\f\\v]+observés[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[\\(1,[ \\t\\f\\v]+1,[ \\t\\f\\v]+1\\),[ \\t\\f\\v]+\\(2,[ \\t\\f\\v]+1\\),[ \\t\\f\\v]+\\(3,\\)\\][ \\t]*\\r?\\n[ \\t]*sans[ \\t\\f\\v]+transitivité,[ \\t\\f\\v]+l'étau[ \\t\\f\\v]+dirait[ \\t\\f\\v]+:[ \\t\\f\\v]+ordre[ \\t\\f\\v]+6[ \\t\\f\\v]+\\(correct\\)[ \\t\\f\\v]+\\-\\-[ \\t\\f\\v]+l'irréductibilité[ \\t\\f\\v]+(?:(?:\\(aucune\\ racine\\ rationnelle\\)|d'Eisenstein))[ \\t\\f\\v]+force[ \\t\\f\\v]+la[ \\t\\f\\v]+transitivité,[ \\t\\f\\v]+donc[ \\t\\f\\v]+S_3\\s*\\s*\\Z"
+          transform: text
+    - id: c28_text
+      description: "Sortie de la cellule 28, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c30_text
+      description: "Sortie de la cellule 30, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c32_text_l1p1
+      description: "Sortie de la cellule 32, ligne 1, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré » (#35132, Tolerances, cellule 32))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 32
+          pattern: "(?m:^(A\\ completer\\ :\\ x\\^4\\ \\-\\ 4x\\ \\+\\ 2\\ \\-\\-)[ \\t\\f\\v]+(?:(?:résolvante\\ et\\ étau|resolvanTE\\ et\\ etau))[ \\t\\f\\v]+doivent\\ dire\\ S_4\\.[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 32
+          pattern: "(?m:^(A\\ completer\\ :\\ x\\^4\\ \\-\\ 4x\\ \\+\\ 2\\ \\-\\-)[ \\t\\f\\v]+(?:(?:résolvante\\ et\\ étau|resolvanTE\\ et\\ etau))[ \\t\\f\\v]+doivent\\ dire\\ S_4\\.[ \\t]*\\r?$)"
+          transform: text
+    - id: c32_text_l1p2
+      description: "Sortie de la cellule 32, ligne 1, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré » (#35132, Tolerances, cellule 32))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 32
+          pattern: "(?m:^A\\ completer\\ :\\ x\\^4\\ \\-\\ 4x\\ \\+\\ 2\\ \\-\\-[ \\t\\f\\v]+(?:(?:résolvante\\ et\\ étau|resolvanTE\\ et\\ etau))[ \\t\\f\\v]+(doivent\\ dire\\ S_4\\.)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 32
+          pattern: "(?m:^A\\ completer\\ :\\ x\\^4\\ \\-\\ 4x\\ \\+\\ 2\\ \\-\\-[ \\t\\f\\v]+(?:(?:résolvante\\ et\\ étau|resolvanTE\\ et\\ etau))[ \\t\\f\\v]+(doivent\\ dire\\ S_4\\.)[ \\t]*\\r?$)"
+          transform: text
+    - id: c32_text_l2
+      description: "Sortie de la cellule 32, ligne 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré » (#35132, Tolerances, cellule 32))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 32
+          pattern: "(?m:^(Exercice\\ 2\\ a\\ completer\\ \\(resultat\\ actuel\\ :\\ None\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 32
+          pattern: "(?m:^(Exercice\\ 2\\ a\\ completer\\ \\(resultat\\ actuel\\ :\\ None\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c32_text_structure
+      description: "Sortie de la cellule 32 : ordre des lignes et des jetons identique au jumeau Python (tolérance « écart déclaré » (#35132, Tolerances, cellule 32) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 32
+          pattern: "\\A\\s*\\s*(A)[ \\t\\f\\v]+completer[ \\t\\f\\v]+:[ \\t\\f\\v]+x\\^4[ \\t\\f\\v]+\\-[ \\t\\f\\v]+4x[ \\t\\f\\v]+\\+[ \\t\\f\\v]+2[ \\t\\f\\v]+\\-\\-[ \\t\\f\\v]+(?:(?:résolvante\\ et\\ étau|resolvanTE\\ et\\ etau))[ \\t\\f\\v]+doivent[ \\t\\f\\v]+dire[ \\t\\f\\v]+S_4\\.[ \\t]*\\r?\\n[ \\t]*Exercice[ \\t\\f\\v]+2[ \\t\\f\\v]+a[ \\t\\f\\v]+completer[ \\t\\f\\v]+\\(resultat[ \\t\\f\\v]+actuel[ \\t\\f\\v]+:[ \\t\\f\\v]+None\\)\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 32
+          pattern: "\\A\\s*\\s*(A)[ \\t\\f\\v]+completer[ \\t\\f\\v]+:[ \\t\\f\\v]+x\\^4[ \\t\\f\\v]+\\-[ \\t\\f\\v]+4x[ \\t\\f\\v]+\\+[ \\t\\f\\v]+2[ \\t\\f\\v]+\\-\\-[ \\t\\f\\v]+(?:(?:résolvante\\ et\\ étau|resolvanTE\\ et\\ etau))[ \\t\\f\\v]+doivent[ \\t\\f\\v]+dire[ \\t\\f\\v]+S_4\\.[ \\t]*\\r?\\n[ \\t]*Exercice[ \\t\\f\\v]+2[ \\t\\f\\v]+a[ \\t\\f\\v]+completer[ \\t\\f\\v]+\\(resultat[ \\t\\f\\v]+actuel[ \\t\\f\\v]+:[ \\t\\f\\v]+None\\)\\s*\\s*\\Z"
+          transform: text
+    - id: c34_text
+      description: "Sortie de la cellule 34, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 34
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text

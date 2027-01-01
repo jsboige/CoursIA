@@ -20,7 +20,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import dotnet_executor  # noqa: E402
-import _dotnet_env  # noqa: E402
+from environnement import _dotnet_env  # noqa: E402
 
 
 # --- fixtures ---------------------------------------------------------------

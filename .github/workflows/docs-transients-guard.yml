@@ -87,4 +87,4 @@ jobs:
           # residu anterieur (3 rapports au 2026-10-28) -- un gate bruyant
           # apprend aux reviewers a l'ignorer. Une lane qui veut imposer le
           # sens sur SA PR passe --strict-distillation.
-          python scripts/check_docs_transients_lane.py --base "HEAD^1" --distillation
+          python scripts/docs/check_docs_transients_lane.py --base "HEAD^1" --distillation

@@ -1,0 +1,16 @@
+{
+  "excluded_files": [],
+  "generic_mentions": [
+    {
+      "consumer": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/test_mgs_tsp_notebook_endpoint.py",
+      "form": "relpath",
+      "tokens": [
+        "mgs_tsp_core.py",
+        "mgs_tsp_service.py",
+        "test_mgs_tsp_core.py"
+      ],
+      "reason": "Test de la retraite de la tranche 8 de #35056 : ce fichier est le contrat qui CONSTATE la disparition des trois modules Python que la tranche 8 remplace par le service Kernel Gateway du carnet MGS-07-TSP-CSharp. Ses trois jetons sont l'objet meme du test (constante RETIRED_FILES, liste d'absence du test README), pas un consommateur vivant d'un chemin retire : aucune reference n'y est pendante. Forme relpath seulement parce que le test vit dans le dossier des fichiers retires (relpath s'y reduit au basename) ; les autres formes ne sont pas inscrites."
+    }
+  ],
+  "reallocation_plans": []
+}

@@ -1,0 +1,13 @@
+date: '2026-12-28'
+by: myia-po-2026:CoursIA-2
+python_sha: 9304fe842fb6da135341416220f17775a39a89ec
+csharp_sha: 4fb7e20db2323f038b461ec31165f7c266745774
+content_python_sha: bb60181160cd5f99dfc20ecbad20a974b4a70801912e3407692bc25a4f5fd07a
+content_csharp_sha: 4d0a6d9abd7c744c586b9b6038a651cfd45f03bf98cd159de1b5352c2e6eec11
+rust_sha: 5726e3b39bbd84fddc591c1a751f2a869d95cb15
+content_rust_sha: 17d7e1de5b27620dccd228df436886802bc635151e2d125b8d3495ac8fcced0c
+reason: 'Relecture des trois notebooks : les changements Rust en cellule 4 et les
+  gardes des cellules 7, 15, 18 et 30 ne changent que les entrées invalides/absentes
+  ou les corpus incomplets; les chemins valides conservent les mêmes calculs et sorties.
+  Exécution complète du Rust et 23 mesures de conformité, 0 divergence.'
+audit_kind: manual

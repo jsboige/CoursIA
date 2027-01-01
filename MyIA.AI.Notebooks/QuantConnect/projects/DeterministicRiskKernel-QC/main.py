@@ -4,7 +4,7 @@ import numpy as np
 #endregion
 # Noyau de risque deterministe de Steward (Feng et al., arXiv:2610.30557, section 5.5,
 # table 11), porte dans LEAN. Etape 2 de #24698 : verification independante du carnet
-# QuantConnect/Python/QC-Py-45 sur le chemin momentum, avec les donnees et le modele
+# QuantConnect/Python/QC-Py-26d sur le chemin momentum, avec les donnees et le modele
 # d'execution de LEAN au lieu du moteur vectorise du carnet.
 #
 # Entrees : chaque premier jour de bourse de la semaine, les 10 ETF au plus fort momentum
@@ -39,7 +39,7 @@ GROUPS = {
 }
 
 # mode : (poids par ligne, stops, plafond de groupe, coupe-circuit) -- memes variantes
-# que la table VARIANTES du carnet QC-Py-45.
+# que la table VARIANTES du carnet QC-Py-26d.
 MODES = {
     "nokernel": (0.10, False, False, False),
     "exposure90": (0.09, False, False, False),

@@ -1,6 +1,6 @@
 {
   "protocol": {
-    "source_of_truth": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15k-RecollementMacroCells-Python.ipynb (cellules 4, 7, 10)",
+    "source_of_truth": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15k-RecollementMacroCells-Python.ipynb (cellules 4, 7, 10)",
     "engine": "ict/recollement_15k.py (transcription, verifiee par ict/tests/test_recollement_15k.py)",
     "seeds": [
       0,

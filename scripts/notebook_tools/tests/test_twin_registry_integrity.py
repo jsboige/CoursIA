@@ -41,6 +41,7 @@ from check_twin_parity import (
     update_pair, surgical_rebaseline, migrate_registry_files_per_audit,
     _audit_filename, _AUDIT_LANE_SLUG_MAX, REBASELINE_TEMPLATE,
 )  # noqa: E402
+from jumeaux.twin_pairs_layout import AUDIT_NAME_RE, discover_fiches  # noqa: E402
 
 REGISTRY_DIR = Path(__file__).resolve().parents[1] / "twin_pairs.d"
 SCHEMA = REGISTRY_DIR / "_schema.yaml"
@@ -129,9 +130,19 @@ def _has_second_side(entry: dict) -> bool:
     return any(entry.get(side) for side in SECOND_SIDES)
 
 
+def _sha_valide(rec: dict, key: str) -> bool:
+    """Vrai si `rec[key]` est un SHA blob bien forme (absent ou nul -> faux)."""
+    sha = rec.get(key)
+    return isinstance(sha, str) and bool(SHA_RE.match(sha))
+
+
 def _pair_files() -> list[Path]:
-    """Tous les fichiers *.yaml non `_`-prefixes (un fichier = une paire)."""
-    return sorted(p for p in REGISTRY_DIR.glob("*.yaml") if not p.name.startswith("_"))
+    """Fiches du registre (un fichier = une paire), plate ou miroir (#31742).
+
+    `discover_fiches` rend les descripteurs a n'importe quelle profondeur et
+    ecarte les fichiers d'audit par nom et la documentation `_`-prefixee.
+    """
+    return list(discover_fiches(REGISTRY_DIR))
 
 
 class _DupKeyLoader(yaml.SafeLoader):
@@ -333,27 +344,39 @@ def test_latest_audit_resolves_for_every_entry():
 def test_append_only_entries_well_formed():
     """Toute entree `audits:` est une liste non vide de dicts a SHAs valides.
 
-    Un enregistrement d'audit (ancien ou nouveau) sans python_sha/csharp_sha est
-    inutilisable par le gate (le reader renverrait None -> DRIFT bruyant, mais
-    silencieux si la paire n'est pas checkee). On valide a l'inscription.
+    Un enregistrement d'audit (ancien ou nouveau) sans python_sha, ou sans le
+    sha d'AU MOINS UN second cote declare, est inutilisable par le gate (le
+    reader renverrait None -> DRIFT bruyant, mais silencieux si la paire n'est
+    pas checkee). On valide a l'inscription.
     """
     bad = []
     for entry in _entries():
         audits = entry.get("audits")
         if not isinstance(audits, list):
             continue
+        # Seconds cotes DECLARES (#27098) : les audits d'une paire Python+Rust
+        # ne portent jamais csharp_sha, ceux d'une paire Python+C# jamais
+        # rust_sha. Un cote s'AJOUTE a une paire deja attestee (Rust apres C#
+        # en #27098 ; C# apres Rust depuis le degel C# du 2026-12-25, lot 28
+        # #34978) : un audit anterieur a l'ajout reste valide sans le sha de
+        # ce cote. Chaque enregistrement doit donc porter le sha d'AU MOINS UN
+        # second cote declare ; que le DERNIER porte le cote declare est
+        # verifie par `test_latest_audit_resolves_for_every_entry`.
+        sides = tuple(s for s in SECOND_SIDES if entry.get(s))
         for idx, rec in enumerate(audits):
             if not isinstance(rec, dict):
                 bad.append(f"{entry.get('name', '?')}[{idx}] n'est pas un dict")
                 continue
-            # Second cote DECLARE (#27098) : les audits d'une paire Python+Rust
-            # ne portent jamais csharp_sha. Pour un triplet, c'est `csharp` --
-            # les audits anterieurs a l'ajout du cote rust restent valides.
-            second = "csharp" if entry.get("csharp") else "rust"
-            for key in ("python_sha", f"{second}_sha"):
-                sha = rec.get(key)
-                if not isinstance(sha, str) or not SHA_RE.match(sha):
-                    bad.append(f"{entry.get('name', '?')}[{idx}].{key} = {sha!r}")
+            if not _sha_valide(rec, "python_sha"):
+                bad.append(
+                    f"{entry.get('name', '?')}[{idx}].python_sha = {rec.get('python_sha')!r}"
+                )
+            if not any(_sha_valide(rec, f"{side}_sha") for side in sides):
+                for side in sides:
+                    bad.append(
+                        f"{entry.get('name', '?')}[{idx}].{side}_sha = "
+                        f"{rec.get(f'{side}_sha')!r}"
+                    )
     assert not bad, f"entrees audits: mal formees : {bad}"
 
 
@@ -370,9 +393,15 @@ def test_one_file_per_pair_and_slug_roundtrip():
     seen_files = set()
     for entry in _entries():
         name = entry.get("name", "?")
-        expected = REGISTRY_DIR / f"{_slug(name)}.yaml"
-        assert expected.exists(), f"fichier attendu manquant pour {name!r} : {expected.name}"
-        seen_files.add(expected.name)
+        # Plate (`twin_pairs.d/<slug>.yaml`) ou miroir (#31742,
+        # `twin_pairs.d/<famille>/<slug>.yaml`) : la fiche se localise par
+        # son slug dans la decouverte, jamais par un chemin plat suppose.
+        matches = [f for f in files if f.stem == _slug(name)]
+        assert len(matches) == 1, (
+            f"fiche attendue manquante ou ambigue pour {name!r} "
+            f"(slug {_slug(name)!r}) : {len(matches)} occurrence(s)"
+        )
+        seen_files.add(matches[0])
     assert len(seen_files) == len(files), "doublon de fichiers de paires"
 
 
@@ -395,7 +424,7 @@ def test_audit_filenames_bounded_for_windows():
     prefixe fixe (repo + `twin_pairs.d/<pair-slug>/` + `<idx:04d>-<date>-`)
     consomme deja ~100 chars, d'ou la borne sur la part lane du nom."""
     max_name = 4 + 1 + 10 + 1 + _AUDIT_LANE_SLUG_MAX + len(".yaml")
-    for f in REGISTRY_DIR.glob("*/*.yaml"):
+    for f in (p for p in REGISTRY_DIR.rglob("*.yaml") if AUDIT_NAME_RE.match(p.name)):
         assert len(f.name) <= max_name, (
             f"nom de fichier d'audit trop long ({len(f.name)} > {max_name}) : {f.name}"
         )
@@ -435,10 +464,16 @@ def test_audit_index_unique_and_no_identical_duplicates_per_pair():
 
     bad_index: list[str] = []
     bad_dup: list[str] = []
-    for pair_dir in sorted(p for p in REGISTRY_DIR.iterdir() if p.is_dir()):
+    # Repertoires d'audits, plate ou miroir (#31742) : un dossier de famille
+    # n'est pas une paire -- on groupe par repertoire reellement porteur de
+    # fichiers d'audit (nom `NNNN-20YY-...`), a n'importe quelle profondeur.
+    audit_dirs = sorted(
+        {f.parent for f in REGISTRY_DIR.rglob("*.yaml") if AUDIT_NAME_RE.match(f.name)}
+    )
+    for pair_dir in audit_dirs:
         seen_idx: dict[str, str] = {}
         seen_digest: dict[str, str] = {}
-        for f in sorted(pair_dir.glob("*.yaml")):
+        for f in sorted(p for p in pair_dir.glob("*.yaml") if AUDIT_NAME_RE.match(p.name)):
             idx = f.name.split("-", 1)[0]
             prev = seen_idx.setdefault(idx, f.name)
             if prev != f.name:

@@ -1,0 +1,18 @@
+date: '2026-12-27'
+by: myia-po-2024:CoursIA
+python_sha: 6be97d931b2c72d36911217551ef4fdb3a1d1093
+csharp_sha: e930843a04255098812d55530ac905386224d206
+content_python_sha: 0a4296257023eeb90e40861b3fa01e56a89b9f94b41fcfed9b1ad41d93ccf63f
+content_csharp_sha: a8794b76230f5eb1382e082a38e7be3380ce9dd8955f1c39b5d09539bf608ddd
+rust_sha: 1852eef9e4d0acd86ab0abff611d5fa4fe42bb14
+content_rust_sha: 2d18e4a1e379ce07f9074c6e86aa34e0f2034a3e82194959bbd4d6e2057e893d
+reason: 'cote Python seul modifie (issue #35053) ; jumeaux inchanges depuis leur dernier
+  audit (mesure --fingerprint) ; lecture par la lane des sections d exercices de chaque
+  cote et releve de toutes leurs cellules d exercice, pas une relecture integrale
+  des jumeaux. Python : la double definition de AllPayAuction est levee (cellule 53),
+  qui porte desormais les stubs des exercices 4, 5 et 6 ; l enonce de l exercice 3
+  renvoie a l exercice 1 ; reexecution 17/17 cellules, 0 erreur. C# : trois exercices
+  propres, chacun avec son enonce et sa cellule de travail (cellules 17 a 22). Rust
+  (port cellule a cellule) : cellule 49 sans redefinition de la classe, mais exercices
+  4, 5 et 6 sans cellule de travail ; ecart signale en issue de suivi.'
+audit_kind: manual

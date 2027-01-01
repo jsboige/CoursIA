@@ -20,7 +20,7 @@ Après avoir calculé une prévision de ventes, vous allez lire la demande d’u
 
 | # | Notebook ou série | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 02 | [De la demande à la proposition](Labs/Lab2-RFP-Analysis/README.md) | Extraire les besoins du client dans un dictionnaire, en tirer un brouillon de proposition de preuve de concept (PoC) et repérer ce que ce brouillon ajoute à la demande. | Bases de Python | [Carnet de l’appel d’offres](Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb) |
+| 02 | [De la demande à la proposition](Labs/Lab2-RFP-Analysis/README.md) | Extraire les besoins du client dans un dictionnaire, en tirer un brouillon de proposition de preuve de concept (PoC) et repérer ce que ce brouillon ajoute à la demande. | Bases de Python | [Carnet de l’appel d’offres](Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb) |
 | 03 | [Deux candidatures pour une offre](Labs/Lab3-CV-Screening/README.md) | Appliquer une même consigne à deux CV et obtenir pour chacun une note et une réponse structurée à comparer. | Après l’atelier 2 | [Carnet des candidatures](Labs/Lab3-CV-Screening/AgD-03-CV-Screening-Python.ipynb) |
 
 ## Approfondissements — Licence et master

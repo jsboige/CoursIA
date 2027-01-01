@@ -431,6 +431,52 @@ def validate_prev_targets(
     return out
 
 
+def validate_prev_lane(
+    target_prs: "list[int]",
+    targets_meta: "dict[str, dict] | None",
+    current_lane: "str | None",
+) -> "list[dict]":
+    r"""PREV-LANE-MISMATCH -- the cited predecessor must be a PR of the SAME lane.
+
+    Le message d'echec du garde annonce depuis #13475 « point ``prev:`` at a
+    PR **of the same lane** » ; jusqu'ici **rien ne verifiait la lane** : le
+    garde lisait la *nature* de la cible (PR ou issue) et son *etat*
+    (fusionnee, ouverte, abandonnee), mais acceptait sans discussion une
+    cible qui appartient a une autre lane. Mesure du 29/12/2026 : une
+    reference `prev:` vers une PR d'une autre lane passe le garde
+    (`guard_pass: true`) alors que le message promet le contraire.
+
+    La lane se lit dans le corps de la PR citee (champ `lane:` de la ligne
+    `Grain:`) et dans le corps de la PR courante. Deux abstentions, dans
+    la meme logique FN-safety que les autres invariants :
+
+      * la lane de la PR courante est illisible -> rien a comparer ;
+      * la cible n'expose pas de lane (PR d'avant l'ere du tag, corps
+        vide, cible non resolue) -> rien a comparer.
+
+    Une cible d'une **autre** lane est un hit : la filiation declaree
+    n'est pas la filiation de la lane, et la regle de variation (#6,
+    G-VAR-3) se mesure sur la **sequence de la lane**. Un-ecart d'un seul
+    caractere compte (le workspace fait partie de la lane :
+    `myia-ai-01:CoursIA` n'est pas `myia-ai-01:CoursIA-2`).
+    """
+    if not target_prs or not targets_meta or not current_lane:
+        return []
+    out: list[dict] = []
+    for n in target_prs:
+        meta = targets_meta.get(str(n))
+        if not meta:
+            continue  # cible non resolue -> abstention
+        lane = meta.get("lane")
+        if not lane:
+            continue  # cible sans lane lisible -> abstention
+        if lane != current_lane:
+            out.append({"location": "body", "kind": "prev-lane-mismatch",
+                        "prev_pr": n, "prev_lane": lane,
+                        "current_lane": current_lane})
+    return out
+
+
 def check(
     body: str | None,
     commits: list[str] | None = None,
@@ -483,6 +529,12 @@ def check(
     body_targets = find_prev_target_pr_numbers(body)
     hits_prev_invalid.extend(validate_prev_targets(
         body_targets, prev_targets, location="body"))
+    # PREV-LANE-MISMATCH -- body seul. La lane de la PR courante se lit
+    # dans son propre corps (ligne `Grain:`), celle de la cible dans le
+    # corps de la PR citee (`resolve_prev_targets` la transporte).
+    current_lane = gt.extract_lane(body)
+    hits_prev_invalid.extend(validate_prev_lane(
+        body_targets, prev_targets, current_lane))
 
     if not hits_body and not hits_commits and not hits_prev_invalid:
         return {"guard_pass": True,
@@ -492,7 +544,6 @@ def check(
                 # la levee de commentaire #15372 les nomme, pour que le
                 # remplacement du mur affiche ce qui fait tenir le vert.
                 "prev_targets_accepted": sorted(set(body_targets))}
-
     # Compose the verdict. The reason names the worst offender first so
     # the worker reads the most actionable hint at the top of the failure
     # log; the full hit list is in the JSON for the workflow's machine
@@ -524,6 +575,21 @@ def check(
             "current PR, that is merged or still open -- never at an "
             "abandoned (closed-unmerged) PR nor at an issue. See #13475."
         )
+        # Le detail des lanes : le message generique ci-dessus promettait
+        # « of the same lane » sans jamais dire laquelle -- le nom des deux
+        # lanes est ce que le worker peut corriger sans chercher.
+        lane_hits = [h for h in hits_prev_invalid
+                     if h["kind"] == "prev-lane-mismatch"]
+        if lane_hits:
+            detail = ", ".join(
+                f"#{h['prev_pr']} appartient a `{h['prev_lane']}` et non a "
+                f"`{h['current_lane']}`" for h in lane_hits)
+            reasons.append(
+                f"`prev:` cite une PR d'une AUTRE lane ({detail}) -> cite "
+                "un grain precedent de la meme lane ; une lane qui n'a pas "
+                "de predecesseur declare `prev: none (premier grain)`. "
+                "See #13475."
+            )
 
     return {
         "guard_pass": False,
@@ -622,6 +688,12 @@ def resolve_prev_targets(
     made invariant 2 unable to tell "still in flight" from "abandoned"
     (see that function's docstring).
 
+    ``lane`` is the lane of the TARGET PR, read from its own body (the
+    ``lane:`` field of its ``Grain:`` line) -- constat du 29/12/2026. It is what
+    ``validate_prev_lane`` compares with the lane of the PR under test.
+    The ``body`` field is therefore part of the same ``gh pr view`` call:
+    one request per target, not two (the quota is shared fleet-wide).
+
     This is the half of #13475 that used to live in a heredoc inside
     ``always-on-guards.yml``, where no test could reach it -- and it was
     wrong. The heredoc asked for ``gh pr view N --json state,merged``;
@@ -669,15 +741,23 @@ def resolve_prev_targets(
 
     out: "dict[str, dict]" = {}
     for n in sorted(set(target_prs)):
-        pr = runner(["gh", "pr", "view", str(n), "--json", "state"],
+        pr = runner(["gh", "pr", "view", str(n), "--json", "state,body"],
                     capture_output=True, text=True, timeout=timeout)
         rc = getattr(pr, "returncode", 1)
         if rc == 0:
             state = _json_field(pr.stdout, "state")
             if state:
-                out[str(n)] = {"kind": "pr",
-                               "state": state.upper(),
-                               "merged": state.upper() == "MERGED"}
+                meta = {"kind": "pr",
+                        "state": state.upper(),
+                        "merged": state.upper() == "MERGED"}
+                # La LANE de la cible (constat du 29/12/2026) : lue dans le corps de la PR
+                # citee, comme la lane du corps courant. Sans elle, le
+                # controle « meme lane » n'a rien a comparer -- d'ou
+                # l'abstention (voir `validate_prev_lane`).
+                lane = gt.extract_lane(_json_field(pr.stdout, "body") or "")
+                if lane:
+                    meta["lane"] = lane
+                out[str(n)] = meta
             else:
                 # Answered, but without a readable state: still a pull
                 # request. Never the issue endpoint.

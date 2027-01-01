@@ -1,17 +1,12 @@
 name: Search-Automata-Tests
 
-# Cablage CI du test du coeur/service automata (pli 0 v2, #26511, point 4 de
-# l'acceptance) : test_automata_core.py doit etre referenced par un workflow,
-# meme pattern famille que genai-texte-tests.yml (#13746 / #25018) --
-# trigger path-reactif propre a la serie, floor de collecte, une famille par PR.
+# Cablage CI des 18 cas du contrat automates, maintenant portes par les cellules
+# du carnet Search-10 (#35056 tranche 7). Les tests extraient et executent ces
+# cellules telles quelles ; les tests de l'ancien coeur/service ont ete repris
+# dans test_automata_notebook_endpoint.py. Pattern famille genai-texte-tests
+# (#13746 / #25018) : trigger path-reactif, floor de collecte, une famille par PR.
 #
-# Bornes mesurees firsthand (worktree origami-automata, 2026-11-14) :
-#   - `pytest --collect-only -q MyIA.AI.Notebooks/Search/Part1-Foundations` =
-#     **18 tests collected** (test_automata_core.py seul fichier de test du
-#     repertoire).
-#   - Deps reelles du test : automata-lib (coeur), fastapi, httpx, uvicorn
-#     (serveur loopback), pytest, pydantic (via fastapi). Aucun appel reseau
-#     externe -- le loopback couvre tout.
+# Deps du test : automata-lib et pytest. Aucun service externe ni reseau.
 
 on:
   push:

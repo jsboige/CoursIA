@@ -1,0 +1,10 @@
+date: '2026-12-31'
+by: myia-ai-01:vllm
+python_sha: 71b34583674cc4e13c3729d1720017b58ec01ac2
+csharp_sha: 32326e4e808ddb3bac4070f9309eba62c73a41dc
+content_python_sha: faf766e7af3e2c130f9922f4ce5b2becb056459022ca1b947d0e5646cd4750a1
+content_csharp_sha: deab7d79f465191a4329681f2d86a1988dc02b1689447b67d8e86b9db6f4cdc6
+reason: 'Serie C# 36118 : la page Python de main a bouge sous la serie ; l''attestation
+  est re-emise sur l''arbre de la serie (jumeau C# approuve par le critique, parite
+  relue a la main sur cet arbre).'
+audit_kind: manual

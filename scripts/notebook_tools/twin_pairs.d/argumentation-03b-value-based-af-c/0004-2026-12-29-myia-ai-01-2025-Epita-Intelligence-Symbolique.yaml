@@ -1,0 +1,10 @@
+date: '2026-12-29'
+by: myia-ai-01:2025-Epita-Intelligence-Symbolique
+python_sha: 76cbb5bc36d69208d705ed3920da1a6b0391dfd3
+csharp_sha: dadc7ef58f743f512a38a1990e1920ae962c0787
+content_python_sha: 07eb308d8c72dd7289b40b9dbf25e2f7d3cd4085650a25f704d59ce1ee72e665
+content_csharp_sha: 49d970faf6ac21d0c283c0dc84ec4beda77615181ea1693d6041f9c4e247e7f9
+reason: 'Lecture des deux carnets : cote Python, une puce Markdown de plus dans la
+  lecture des soutiens (cellule 19). Cote C#, inchange, aucune section sur les soutiens.
+  Aucun code, aucune sortie.'
+audit_kind: manual

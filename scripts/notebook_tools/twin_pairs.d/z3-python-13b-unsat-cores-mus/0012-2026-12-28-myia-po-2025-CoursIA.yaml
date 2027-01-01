@@ -1,0 +1,10 @@
+date: '2026-12-28'
+by: myia-po-2025:CoursIA
+python_sha: e58b9a627f3b7296a63a296eac3dd52d1f746ebf
+csharp_sha: dcb146da04140e739461dcf84dd87aa39e94d248
+content_python_sha: 54f2d74123649045ef7dafc753b81577c7a96bcc3b22e61dd95a35a0e5b62035
+content_csharp_sha: 339cbe3862aec7adc548af588440bea007c9dcab811eaf1f06e7612a1d055fd5
+reason: 'Attestation rebasee sur la tete du 2026-12-28 (fusion de origin/main) : le
+  contenu du jumeau C# a change sur main (references publiques #34209, PR tierce fusionnee)
+  ; sources et sorties intactes.'
+audit_kind: manual

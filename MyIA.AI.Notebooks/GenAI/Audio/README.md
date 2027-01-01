@@ -2,9 +2,9 @@
 
 <!-- CATALOG-STATUS
 series: GenAI-Audio
-pedagogical_count: 53
-breakdown: Audio=53
-maturity: BETA=51, ALPHA=1, DRAFT=1
+pedagogical_count: 54
+breakdown: Audio=54
+maturity: BETA=51, ALPHA=2, DRAFT=1
 -->
 
 [← Documentation GenAI](../README.md) | [↑ ..](../README.md) | [→ Video Workflows](../Video/README.md)
@@ -253,6 +253,8 @@ OPENAI_API_KEY=sk-...
 ```
 
 ### Dépendances Python
+
+Sous Linux et macOS, créez et activez d'abord un environnement virtuel (`python3 -m venv venv && source venv/bin/activate`) ou un env conda : voir [setup-linux-macos.md](../../../docs/reference/setup-linux-macos.md).
 
 ```bash
 pip install -r requirements.txt

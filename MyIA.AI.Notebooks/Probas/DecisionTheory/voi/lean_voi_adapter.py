@@ -265,9 +265,11 @@ def _detect_factored(
 def evaluate(instance: Instance) -> dict[str, Any]:
     """Evalue le contrat en valeurs exactes, dans les deux echelles.
 
-    Les valeurs ``lean_*`` sont celles que le module Lean imprime ; les autres
-    sont les valeurs reelles (en euros), donc divisibles exactement par
-    ``value_scale``.
+    Les valeurs ``lean_*`` sont celles que le module Lean imprime ; elles
+    sont entieres par construction (tables jointes et utilites mises a
+    l'echelle par ``Lp`` et ``Lu``). Les autres sont des ``Fraction`` exactes
+    dans tous les cas : aucune divisibilite par ``value_scale`` n'est
+    requise, une valeur reelle non entiere est rendue telle quelle.
     """
     n_states, n_actions, n_signals = (
         len(instance.states),
@@ -294,10 +296,6 @@ def evaluate(instance: Instance) -> dict[str, Any]:
     evsi_net = evsi_raw - instance.cost
 
     scale = instance.value_scale
-    _require(
-        all(v % scale == 0 for v in (eu_no_info, value_signal, value_perfect, evsi_raw, evpi, evsi_net)),
-        "une valeur Lean n'est pas divisible par le facteur d'echelle : conversion inexacte",
-    )
     return {
         "name": instance.name,
         "lean_name": instance.lean_name,
@@ -353,7 +351,8 @@ def emit_lean(instance: Instance) -> str:
         f"/-- {doc} -/\n"
         f"def {instance.lean_name} : NoisyProblem where\n"
         f"  nS := {len(instance.states)}\n"
-        f"  nA := {len(instance.actions)}\n"
+        # `nA` et `nX` sont des indices maximaux (Fin (nA + 1)) : compte - 1.
+        f"  nA := {len(instance.actions) - 1}\n"
         f"  nX := {len(instance.signals) - 1}\n"
         f"  p := fun s x =>\n{_by_state(instance.p, 'x')}\n"
         f"  u := fun s a =>\n{_by_state(instance.u, 'a')}"

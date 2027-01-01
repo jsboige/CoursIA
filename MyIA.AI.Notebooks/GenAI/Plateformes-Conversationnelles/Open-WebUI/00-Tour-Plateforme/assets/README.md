@@ -8,6 +8,15 @@ produites de façon reproductible par le script
 avec un **compte non-administrateur neuf** et le **masquage** des zones
 d'identité. Chaque image est relue avant d'être versionnée.
 
+Les fichiers sont des PNG de **1 440 × 900 pixels** ; un navigateur suffit pour
+les lire. Les images sont rattachées à la version **Open WebUI v0.11.0** de la
+plateforme.
+
+Plusieurs espaces se côtoient autour d'une même conversation : le texte en bas
+de l'écran s'adresse à l'assistant, le panneau latéral organise des fichiers,
+les réglages de mémoire concernent le compte. Changer de panneau suffit à
+changer la portée d'un geste.
+
 ## Captures présentes
 
 | Fichier | Section du tour | Ce que l'image montre |
@@ -29,6 +38,18 @@ Deux précisions de lecture.
 - **Le nom de l'assistant sélectionné reste lisible** sur les images prises à
   l'écran de conversation. Ce que le script ne capture pas par défaut, c'est la
   liste complète des modèles de l'instance.
+
+D'autres observations, image par image :
+
+- **Sur `01-connexion.png`**, le lien d'inscription laisse encore ouverte la
+  question de l'approbation du compte.
+- **Sur `02-chat-streaming.png`**, la configuration initiale avait échoué : le
+  tuteur a été relié à un modèle local pour cette prise de vue.
+- **Sur `03-dossier-equipe.png`**, on voit un champ de saisie, sans confirmation
+  de création ni indication de destinataire.
+- **Sur `05-parametres.png`**, l'onglet « Général » aligne le thème et la
+  langue à côté d'une consigne système ; les deux premiers agissent sur
+  l'interface, la consigne peut infléchir une réponse.
 
 ## Surfaces non capturées
 
@@ -54,3 +75,7 @@ Les variables se renseignent dans le fichier `.env` du dossier
   contribution.
 - Régénérer les images après toute montée de version de l'interface (voir
   [`../capture/README.md`](../capture/README.md)).
+- Les zones masquées sont recouvertes de **bandes magenta** ; des libellés de
+  modèles, d'assistants ou de fichiers restent lisibles.
+- Avant toute diffusion, examinez chaque image à sa **taille réelle**, y
+  compris les marges et les notifications.

@@ -5,7 +5,9 @@ Les lignes de fixture ne sont pas inventees : chacune est un triplet
 `(kernelspec.language, kernelspec.name, language_info.name)` releve sur un
 carnet reel du depot, avec la technologie que l'echelle doit lui donner. La
 liste complete (79 combinaisons distinctes, 2114 carnets) a ete mesuree sur
-l'arbre du catalogue `cf07c1f5a0b78` (28/11).
+l'arbre du catalogue `cf07c1f5a0b78` (28/11). Une seule ligne a ete remesuree
+depuis : la source du signal, quand le nom du noyau est entre dans une table
+miroir (#35198, `py310-gpu`) ; le triplet releve sur le carnet est inchange.
 """
 from __future__ import annotations
 
@@ -75,7 +77,11 @@ FIXTURE_ROWS = [
     ("Lean 4 (WSL)", None, "lean4-wsl", "lean4", "kernelspec.name", "Lean 4"),
     ("Lean 4 (WSL, conway-build)", "lean4", "lean4-wsl-conway", "lean4", "kernelspec.language", "Lean 4"),
     ("Lean 4 (WSL, grothendieck-16200)", "lean4", "lean4-wsl-groth16200", "lean4", "kernelspec.language", "Lean 4"),
-    ("Py310-Gpu", "py310-gpu", "py310-gpu", "python", "language_info.name", "Python"),
+    # Remeasure : le carnet `ML/Vision/4.6c` (kernelspec inchange) porte le
+    # nom de noyau `py310-gpu`, entre dans la table miroir des noyaux Python
+    # par #35198 ; la resolution tranche donc sur `kernelspec.name` et non plus
+    # sur `language_info.name`. La technologie attendue reste "Python".
+    ("Py310-Gpu", "py310-gpu", "py310-gpu", "python", "kernelspec.name", "Python"),
     ("Python (basicpitch-t4)", "python", "basicpitch-t4", "python", "kernelspec.language", "Python"),
     ("Python (dia-tts)", "python", "dia-tts", "python", "kernelspec.language", "Python"),
     ("Python (difflogic-sl12)", "python", "difflogic-sl12", "python", "kernelspec.language", "Python"),

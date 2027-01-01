@@ -1,0 +1,16 @@
+date: '2026-12-28'
+by: myia-po-2025:roo-extensions
+python_sha: 10dfdedd991e8af8e8bf98c17c374020a75bb806
+csharp_sha: 68c31234528f623428c73c6f83903ddc83a235b8
+content_python_sha: 7b94a63a6f2599c11d641d51326999e80995e528ba1967a1a8c545fcb633fe6b
+content_csharp_sha: 51fcd328d0b48df7af916b082a2abc123a1f61ea7cf9ec7bb7389a2e72591986
+rust_sha: 5bcf3c254995f7720566840a9ea4235511dab562
+content_rust_sha: 5cc757a57c1caeb58921620ec4299d004af3f372cc86ee624ebc806effdef712
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [App-13-TSP-Metaheuristics-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-13-TSP-Metaheuristics-Python.ipynb
+  (libellé « Jumeau Rust », cellules 0,60) ; comparée exactement au blob attesté d9c5149a2eff
+  / contenu 97c6d4cf0f58 (attestation scripts/notebook_tools/twin_pairs.d/app-13-tsp-metaheuristics/0036-2026-12-13-myia-po-2028-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

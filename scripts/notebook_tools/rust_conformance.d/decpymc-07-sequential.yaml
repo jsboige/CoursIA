@@ -11,6 +11,14 @@
 # n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
 # d'une PR suit les révisions du carnet).
 #
+# Correction manuelle (2026-12-29, lane myia-po-2027:CoursIA, PR DecPyMC-07) :
+#   c25_seg2 attendait « erreur max = 0.6342 », mesure issue d'une initialisation
+#   de V* a ZERO (borne INFERIEURE, invalide pour RTDP : la politique reste
+#   verrouillee sur la mauvaise region). Les deux cotes sont re-executees avec
+#   l'initialisation optimiste (borne superieure 1.0) ; la mesure vaut desormais
+#   « erreur max = 0.0014 » et une couverture de 100 %. Le motif est corrige a la
+#   main sur les deux cotes ; les autres mesures sont inchangees.
+#
 # Cellules non mesurées (motif relevé à la génération) :
 #   - c2: bannière d'environnement (versions) côté Python, non mesurée
 #   - c14: figure côté Python, 0 ligne(s) de son texte mesurée(s), 1 absente(s) ou différente(s) côté Rust : « Figure sauvegardee : vi_convergence_grid.png (15 iterations enregistrees) »
@@ -118,11 +126,11 @@
       sides:
         python:
           cell: 25
-          pattern: "\\A(?:.*?)(?m:^\\ \\ VI\\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms,\\ 14\\ sweeps,\\ erreur\\ =\\ 0\\.0000\\ \\(reference\\)\\r?$)(?:.*?)(?m:^\\ \\ PI\\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms,\\ 3\\ sweeps,\\ erreur\\ =\\ 0\\.0004\\r?$)(?:.*?)(?m:^\\ \\ RTDP:\\ \\d+(?:[.,]\\d+)?\\ ms,\\ 100\\ trials,\\ erreur\\ max\\ =\\ 0\\.6342\\r?$)\\s*(.*?)\\s*\\Z"
+          pattern: "\\A(?:.*?)(?m:^\\ \\ VI\\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms,\\ 14\\ sweeps,\\ erreur\\ =\\ 0\\.0000\\ \\(reference\\)\\r?$)(?:.*?)(?m:^\\ \\ PI\\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms,\\ 3\\ sweeps,\\ erreur\\ =\\ 0\\.0004\\r?$)(?:.*?)(?m:^\\ \\ RTDP:\\ \\d+(?:[.,]\\d+)?\\ ms,\\ 100\\ trials,\\ erreur\\ max\\ =\\ 0\\.0014\\r?$)\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
           cell: 25
-          pattern: "\\A(?:.*?)(?m:^\\ \\ VI\\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms,\\ 14\\ sweeps,\\ erreur\\ =\\ 0\\.0000\\ \\(reference\\)\\r?$)(?:.*?)(?m:^\\ \\ PI\\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms,\\ 3\\ sweeps,\\ erreur\\ =\\ 0\\.0004\\r?$)(?:.*?)(?m:^\\ \\ RTDP:\\ \\d+(?:[.,]\\d+)?\\ ms,\\ 100\\ trials,\\ erreur\\ max\\ =\\ 0\\.6342\\r?$)\\s*(.*?)\\s*\\Z"
+          pattern: "\\A(?:.*?)(?m:^\\ \\ VI\\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms,\\ 14\\ sweeps,\\ erreur\\ =\\ 0\\.0000\\ \\(reference\\)\\r?$)(?:.*?)(?m:^\\ \\ PI\\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms,\\ 3\\ sweeps,\\ erreur\\ =\\ 0\\.0004\\r?$)(?:.*?)(?m:^\\ \\ RTDP:\\ \\d+(?:[.,]\\d+)?\\ ms,\\ 100\\ trials,\\ erreur\\ max\\ =\\ 0\\.0014\\r?$)\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c28_text
       description: "Sortie de la cellule 28, texte identique au jumeau Python"

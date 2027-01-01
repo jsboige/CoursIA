@@ -55,7 +55,19 @@ REPO_DIR="${COURSIA_REPO_DIR:-/mnt/d/CoursIA}"
 # plus indiscernable entre deux checkouts, ce que le predicat refuse par
 # construction : le chemin absolu est la seule forme admise.
 SUPERVISE="$REPO_DIR/scripts/ci/docker/linux-runner/supervise.sh"
-ARG="${1:-8}"
+# Le service systemd ne fixe plus N dans ExecStart : la configuration de
+# demarrage passe par COURSIA_RUNNER_SLOTS (drop-in Environment=), avec un
+# defaut prudent d'un seul slot. Un argument explicite reste prioritaire pour
+# les invocations manuelles existantes.
+ARG="${1:-${COURSIA_RUNNER_SLOTS:-1}}"
+if [ "$ARG" != "stop" ] && [[ ! "$ARG" =~ ^[1-9][0-9]*$ ]]; then
+  echo "COURSIA_RUNNER_SLOTS doit etre un entier positif (recu: $ARG)" >&2
+  exit 2
+fi
+if [ "$ARG" != "stop" ] && [ "$ARG" -gt 2 ]; then
+  echo "ai-01 autorise au plus 2 slots (budget Maintenance); recu: $ARG" >&2
+  exit 2
+fi
 
 [ -r "$MASTER_ENV" ] || { echo "master.env illisible : $MASTER_ENV" >&2; exit 1; }
 
@@ -187,12 +199,19 @@ fi
 # La porte refuse un LANCEMENT sur lien facture ; la veille relit le verdict
 # et ARRETE un runner deja en marche.
 #
-# Sur CE siege, l'ExecStart passe un NOMBRE DE SLOTS (14, via le drop-in
-# 40-scale-14.conf qui remplace ExecStart= de 10-sizing.conf) et non le mot
+# Sur CE siege, l'ExecStart passait un NOMBRE DE SLOTS (14, via le drop-in
+# 40-scale-14.conf qui remplacait ExecStart= de 10-sizing.conf) et non le mot
 # `start` : la condition historique `if [ "${1:-start}" = "start" ]` y etait
 # donc FAUSSE, et la porte comme la veille etaient court-circuitees en
 # silence. La condition est desormais « pas stop » : elle vaut sur tous les
 # sieges, que l'argument soit `start`, un nombre de slots, ou rien.
+#
+# DEPUIS LE 2026-12-25, l'ExecStart de ce siege passe le MOT `start` : le
+# nombre de slots n'est plus dans la ligne de commande mais dans
+# `COURSIA_RUNNER_SLOTS` (defaut 1, plafond 2), que le wrapper resout. Aucun
+# drop-in ne redefinit plus ExecStart -- un ExecStart numerique le
+# ressusciterait (voir `pose-runner-slots.sh --check-effective`). L'historique
+# des 14 slots est donc celui du 2026-10-14, pas l'etat courant.
 #
 # Le detail de la porte, de la veille et du deployement par siege vit dans
 # scripts/ci/docker/linux-runner/persist/link-guard-boot.sh.

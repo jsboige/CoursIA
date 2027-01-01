@@ -409,13 +409,64 @@ REGISTRE: tuple[Entree, ...] = (
         # de branche du correctif ne survivra pas au squash ; l'EMPREINTE du
         # code de l'instrument est la voie qui tient apres la fusion, quel que
         # soit le jour du squash.
-        reference=Reference(0.0, "2026-12-08",
-                            "issue #23175 (noyau #30552/#31140), visite du "
-                            "2026-12-08 -- instrument corrige : le noyau "
-                            "`coursia-argumentanalysis`, publie dans "
+        #
+        # DIX-SEPTIEME rebasage (2026-12-31, #23175, lane
+        # myia-po-2026:CoursIA) -- actualisation de l'identite :
+        # quatre noyaux d'environnement entrent dans la table : `acestep`,
+        # `clipspy-31476`, `coursia-maf` et `physiqueml14`. Ce dernier est
+        # documente par le carnet PhysiqueML-14 et kernels-runtime.md. La
+        # reference reste a zero ; son identite d'instrument est actualisee.
+        #
+        # Le code de l'instrument change pour un autre motif que la table :
+        # depuis le 2026-12-12 elle vit dans le module de classification
+        # voisin, hors de l'identite `path@commit` du seul script -- une
+        # extension de la table n'y changeait ni l'identite ni l'empreinte,
+        # et la serie du registre aurait lu la baisse 5 -> 0 comme un
+        # progres du depot. La docstring de l'instrument date l'extension.
+        # L'identite declaree est le commit de branche (le squash de la PR
+        # la remplacera ; l'empreinte du code normalise est la voie qui
+        # tient apres la fusion) ; une identite d'instrument a plusieurs
+        # fichiers reste a ecrire.
+        reference=Reference(0.0, "2026-12-31",
+                            "issue #23175 (noyaux mesures et publies), visite "
+                            "du 2026-12-31 -- instrument corrige : les noyaux "
+                            "`acestep`, `clipspy-31476`, `coursia-maf` et "
+                            "`physiqueml14` entrent dans la table ; les cinq "
+                            "carnets porteurs repassent en conforme",
+                            instrument=("scripts/notebook_tools/"
+                                        "inventory_notebook_names.py"
+                                        "@e9b0839080724a8c55019948168a2e3c2efe4670"),
+                            empreinte=("8354d96ee5faa5463c144b4b0654188f"
+                                       "cf070fd50c263ef28edbf7aa63c09bc7")),
+        # Les points anterieurs de la serie, avec leur SOURCE et
+        # l'IDENTITE de l'instrument qui les a produits. L'identite
+        # declaree est celle du PRODUISANT : c'est elle qui fait le
+        # groupe de la serie (cf `serie_par_instrument`), et c'est elle
+        # qui permet de lire la serie de l'instrument d'avant #23193 —
+        # celle-la meme qui vaut « RECULE » (776 -> 813 -> 840).
+        historique=(
+            # Reference rebassee precedente (dix-septieme rebasage, #23175,
+            # 2026-12-31) : la reference 0.0 du 2026-12-08, vivante jusqu'a
+            # ce rebasage. Elle declarait l'identite de branche f169e031
+            # (PR #34140), morte au squash 2a5e3950 pose sur main le
+            # 2026-12-27 ; le code de l'instrument est le meme (empreinte
+            # fb47e650 inchangee). Comme pour les points 28 et 5 de la
+            # serie, le point declare l'identite RESOLVABLE de main -- le
+            # squash 2a5e3950 -- et date le point du jour ou cette
+            # identite est devenue derivable : a la fin du 08/12 le
+            # squash n'existait pas encore. Les commentaires internes
+            # retracent les rebasages d'identite qui l'ont reconduite
+            # jusqu'au seizieme.
+            Reference(0.0, "2026-12-27",
+                            "issue #23175 (noyau #30552/#31140), "
+                            "reference rebassee precedente (reference "
+                            "vivante jusqu'au dix-septieme rebasage ; "
+                            "instrument corrige : le "
+                            "noyau `coursia-argumentanalysis`, publie dans "
                             "kernels-runtime.md, entre dans la table ; les 21 "
                             "carnets de SymbolicAI/ArgumentAnalysis, au nom "
-                            "canonique, repassent en conforme",
+                            "canonique, repassent en conforme ; identite "
+                            "resoluble = squash 2a5e3950 de #34140)",
                             # Rebasage du 2026-12-12 (tranche T7 de #26364, lane
                             # mcode-cloud-74) : la couche de CLASSIFICATION sort de
                             # l'instrument dans un module pur voisin. Le code de
@@ -524,6 +575,47 @@ REGISTRE: tuple[Entree, ...] = (
                             # : c'est le CODE de l'instrument qui sera pose
                             # sur `main`, pas le sha de sa branche.
                             #
+                            # SEPTIEME rebasage (2026-12-25, PR #34140, lane
+                            # myia-po-2027:CoursIA-2) : l'instrument change de
+                            # code pour la huitieme fois, et pour la meme
+                            # raison que les precedents -- la reference porte
+                            # l'IDENTITE et l'EMPREINTE de l'instrument qui
+                            # l'a produite, et sans rebasage la comparaison
+                            # tombe sur « reference transverse refusee » et le
+                            # verdict DISPARAIT.
+                            #
+                            # Ce que la PR change dans l'instrument : le
+                            # canon de nommage passe sous `nommage/`, donc
+                            # l'instrument et ses voisins (classification,
+                            # mode strict) importent le canon par son NOUVEL
+                            # chemin ; le CODE de la grammaire est le MEME
+                            # (sha256 du blob identique des deux cotes :
+                            # 88f69d331d86f8ead9728e40773f19e33f64325d sur
+                            # main et sur la fusion). C'est un ACCES au
+                            # contenu, pas sa lecture ni sa classification.
+                            #
+                            # La GRANDEUR, elle, ne change pas -- et c'est
+                            # MESURE, pas suppose : sur le meme arbre
+                            # (`origin/main` a 9ad9a8218a483, la meme commande,
+                            # `--base origin/main`), l'instrument de `main` et
+                            # celui de la fusion rendent le MEME inventaire --
+                            # 2 999 entrees, `ambigu` = 6, `conforme` = 2 871,
+                            # `exception` = 122, `rename_proposed` = 0,
+                            # denominateur 2 999 -- et les 2 999 entrees sont
+                            # identiques cle par cle (empreinte SHA-256 de la
+                            # liste des entrees :
+                            # 041d02f838a17e90bc7ba1456492629adacb64aaa6c0fdb132c18930c25f6e8f
+                            # dans les DEUX sorties) ; le SEUL bloc qui differe
+                            # est `instrument` (chemin, blob, commit, dirty) et
+                            # le chemin du `grammar` qui nomme le canon.
+                            #
+                            # La valeur de reference est donc CONSERVEE
+                            # (0.0, point du 2026-12-08) : l'ecart 0 -> 6 vient
+                            # de l'ARBRE (des carnets ont ete ajoutes ou
+                            # renommes sur `main` depuis le 08/12), pas de
+                            # l'instrument -- exactement le cas documente au
+                            # huitieme rebasage.
+                            #
                             # SEIZIEME rebasage (2026-12-21, PR #33213, lane
                             # myia-ai-01:CoursIA-2) : la fusion de `main` dans
                             # la branche reunit DEUX rebasages distincts --
@@ -572,16 +664,9 @@ REGISTRE: tuple[Entree, ...] = (
                             # documente au huitieme rebasage.
                             instrument=("scripts/notebook_tools/"
                                         "inventory_notebook_names.py"
-                                        "@09de59a2071b0ad1258ee91ccf5a2891598562f2"),
-                            empreinte=("d16471bf7f211f66d61eb8b88d529bffe"
-                                       "46a9e5d430b09564b3368e20d94a989")),
-        # Les points anterieurs de la serie, avec leur SOURCE et
-        # l'IDENTITE de l'instrument qui les a produits. L'identite
-        # declaree est celle du PRODUISANT : c'est elle qui fait le
-        # groupe de la serie (cf `serie_par_instrument`), et c'est elle
-        # qui permet de lire la serie de l'instrument d'avant #23193 —
-        # celle-la meme qui vaut « RECULE » (776 -> 813 -> 840).
-        historique=(
+                                        "@2a5e3950252c7d4bfd4758e7af888bf7f32c7aa2"),
+                            empreinte=("fb47e6501290eb83984e721f7202fe9a"
+                                       "60619ef34c383317f1bff85c72579136")),
             Reference(1.0, "2026-12-07",
                       "issue #30854 (canon #5081), reference rebassee "
                       "precedente (mesuree le 2026-12-06 sur la branche du "
@@ -811,6 +896,30 @@ REGISTRE: tuple[Entree, ...] = (
              "de plus ne doit pas faire bouger l'escalier. Mesure au "
              "2026-10-28 : 1 (seul `Dynamics-09` etait alors present ; la "
              "descente T3 #20374 n'avait pas ete mergee).",
+    ),
+    Entree(
+        cle="trous-numerotation-lean",
+        issue=26707,
+        titre="SymbolicAI/Lean — trous de numérotation des numéros nus",
+        commande=(sys.executable,
+                  "scripts/notebook_tools/nommage/numbering_holes.py",
+                  "MyIA.AI.Notebooks/SymbolicAI/Lean", "--json"),
+        extraction=("chemin", "totals.holes"),
+        sens="descend",
+        cible=0.0,
+        note="Nombre de numéros nus absents entre 1 et le maximum de la "
+             "racine SymbolicAI/Lean, mesuré par numbering_holes.py sur "
+             "origin/main (l'organe de tranche 0 de #26707). Les lettres "
+             "orphelines (`NNx` sans `NN` nu) ne comptent pas dans cette "
+             "grandeur : elles sont rendues à côté (`totals.orphan_letters`) "
+             "et relèvent du même geste de fournée. Cible 0 : #26707 "
+             "interdit d'ajouter un numéro en queue tant qu'il reste un "
+             "trou. Mesure du 2026-12-29 : 14 trous (18, 22-25, 30-32, "
+             "34, 35, 38, 40, 41, 43) contre 7 mesurés le 2026-11-15 sur la "
+             "même racine — la série a grandi sans boucher les trous. "
+             "PREMIERE MESURE à l'inscription : pas de reference, donc pas "
+             "de verdict fabriqué ; la reference sera la publication "
+             "balisee suivante.",
     ),
 )
 

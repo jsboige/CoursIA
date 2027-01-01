@@ -123,8 +123,17 @@ jobs:
       # lui, le garde levait ModuleNotFoundError sur chaque PR depuis sa
       # creation (#29512) et n'a jamais mesure la densite. Bornes : celles de
       # catalog-cron.yml et de SymbolicAI/SemanticWeb/requirements.txt.
-      - name: "Installer dependances detecteurs (pyyaml, Pillow, pytest, rdflib)"
-        run: pip install --quiet pyyaml Pillow pytest "rdflib>=7.0.0,<8.0.0"
+      # python-dotenv pour la MEME jambe : la suite prover
+      # (agent_tests/tests/test_prover_guards.py) est selectionnee par la
+      # regle R3 des qu'une PR touche scripts/lean/lean_exec.py, et
+      # agent_tests/prover/config.py fait `from dotenv import load_dotenv`
+      # (l. 6) avant l'import de la stack agent_framework (l. 7) ; le
+      # conftest ne reclasse en SKIP que agent_framework et
+      # agent_framework_openai (l. 52), donc l'absence de dotenv reste un
+      # ECHEC DUR (preuve : #35443, run 52400809257 ; invariant epingle par
+      # scripts/ci/tests/test_fast_lane_env_covers_prover_imports.py).
+      - name: "Installer dependances detecteurs (pyyaml, Pillow, pytest, rdflib, python-dotenv)"
+        run: pip install --quiet pyyaml Pillow pytest "rdflib>=7.0.0,<8.0.0" python-dotenv
 
       - name: "Gardes de la voie rapide (verdicts en check-runs nommes)"
         env:

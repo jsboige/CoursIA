@@ -3,9 +3,9 @@ group: TRANCHE51
 guards:
   -
     name: "No machine-path leak (NuGet banner) in changed notebooks"
-    argv: ["python", "scripts/notebook_tools/strip_machine_paths.py", "--scan", "{changed_paths}", "--check"]
+    argv: ["python", "scripts/notebook_tools/environnement/strip_machine_paths.py", "--scan", "{changed_paths}", "--check"]
     source: "native"
-    paths: ["MyIA.AI.Notebooks/**/*.ipynb", "scripts/notebook_tools/strip_machine_paths.py"]
+    paths: ["MyIA.AI.Notebooks/**/*.ipynb", "scripts/notebook_tools/environnement/strip_machine_paths.py"]
     blocking: true
     iterates_paths: true
     absorbed: true

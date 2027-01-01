@@ -1,0 +1,14 @@
+date: '2026-12-28'
+by: myia-po-2024:CoursIA
+python_sha: 48b4e7a9ebca9f0bb9e589061f21ad47fcf6c2eb
+csharp_sha: 8deee189cc27c76ac4efa5f723ecf6aed971ce61
+content_python_sha: cd0b368f05307a9ff8452ee3b5ed3a518e991cf4bacbcccac8d274048e7aed65
+content_csharp_sha: 21d7e8faed46846df42ad683a5043cc0e2102f2b3cea3fe77f9a85daafe5333d
+rust_sha: 4aba3cede7e43dfb0f2b087f50bb6e8b2cb26eb3
+content_rust_sha: 4927985ef4c4aaffabfdb9be92a61ae7cadd561813f1f1eb50b2412f9859f412
+reason: 'Les trois cotes ont bouge de la meme facon et en markdown seulement : lien
+  de navigation vers le socle renomme (03-Deep-Learning devient ApprentissageProfond)
+  et lien vers le carnet 4.2 de la serie. Aucune cellule de code ni aucune sortie
+  n a change. Les trois cotes ont ete relus segment par segment sur le diff contre
+  origin/main.'
+audit_kind: manual

@@ -271,7 +271,7 @@ Derniere erreur: {self.last_error or 'Aucune'}
 
     def add_verification(self, attempt_id: str, success: bool, output: str, errors: str,
                          remaining_goals: Optional[str] = None, exec_time_ms: float = 0.0,
-                         mode: str = "subprocess") -> str:
+                         mode: str = "lean_interact") -> str:
         """Enregistre un résultat de vérification Lean."""
         verif_id = f"verif_{len(self.verification_results) + 1}"
         self.verification_results.append({

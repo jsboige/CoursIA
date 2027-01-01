@@ -67,7 +67,7 @@ the Game of Life.
 ## Build
 
 ```bash
-# From this directory (WSL required for lake)
+# From this directory (on Windows, inside WSL; on Linux and macOS, directly)
 lake build Finiteness
 # Autonomous, without Mathlib: builds in a few seconds
 ```

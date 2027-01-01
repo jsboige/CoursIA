@@ -1,0 +1,12 @@
+date: '2026-12-28'
+by: myia-po-2024:CoursIA
+python_sha: f9fa168358e2e294f5df3a3bece1e1a052930a02
+csharp_sha: f148b33a56a1cb1cb07e4f97970766347bc0f9f4
+content_python_sha: 9db619cbacda4ba6a819274b0f7a67a8c7a8c7b40d38248b7e4bc36c047f71ac
+content_csharp_sha: 7d21522658217727adaa5558790a18859397450f684585feff8a0a50284d0457
+reason: 'PR #35073 : attestation refaite sur la tete fc69fe68249 -- carnet 13 reexecute
+  sous l''environnement canonique 3.13.16 (env ~/venvs/gt313-openspiel, JUPYTER_PATH
+  vers son repertoire de kernels, PIP_DISABLE_PIP_VERSION_CHECK=1), 79 cellules, 31
+  cellules de code, 0 erreur, 155,1 s ; chemins papermill normalises ; conformite
+  Rust 0 divergence ; derive de noyau resolue.'
+audit_kind: manual

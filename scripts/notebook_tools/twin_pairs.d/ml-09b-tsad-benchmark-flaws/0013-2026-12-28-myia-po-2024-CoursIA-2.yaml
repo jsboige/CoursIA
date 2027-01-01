@@ -1,0 +1,9 @@
+date: '2026-12-28'
+by: myia-po-2024:CoursIA-2
+python_sha: 44db7dce350a3597410bd7dd4b1295b607717c8b
+csharp_sha: 9745b6e7a754d88b546e3cd5473d676c2aedfe66
+content_python_sha: 4f57ccb4ca0550a4f38415d84330b177d442dcb45cbc1c2e8264cd2341db5d8b
+content_csharp_sha: a04ab4b6e94d59bee09c851d50f6c256f10e60b1693d548726010723e6b24a98
+reason: 'fix(#35244): re-reseal after orphan gate #27969 - 0012 pointed at pre-strip
+  blob; PR #35259'
+audit_kind: manual

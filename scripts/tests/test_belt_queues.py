@@ -316,6 +316,64 @@ def test_record_refuses_an_issue_given_to_two_lanes():
         bq.record({"lanes": {A: {"queue": [5]}, B: {"queue": [5]}}}, None, NOW)
 
 
+# --- FILE PROFONDE (T3-c seconde moitie, D.4 point 3) ---------------------
+#
+# Un grain hors du tirage n'est JAMAIS refuse (mandat du 30/11 : deux refus
+# seulement). Il est ANNOTE au regard des flux declares : couvert, averti,
+# ou non mesure.
+
+def _declaration(**surcharge):
+    d = {"part": 15, "part_pct": 0.15, "echeance": "2027-01-31",
+         "lane": "myia-ai-01:CoursIA", "expire": False}
+    d.update(surcharge)
+    return d
+
+
+def test_hors_tirage_avec_flux_declare_est_enregistre_et_annote():
+    belt = {"picks": [_pick(5, "[X] a")]}
+    rec = bq.record({"lanes": {A: {"queue": [5, 99]}}}, belt, NOW,
+                    declarations_flux={99: _declaration()})
+    assert [it["number"] for it in rec["lanes"][A]["queue"]] == [5, 99]
+    assert rec["hors_tirage"] == [{"lane": A, "numero": 99,
+                                   "etat": "flux declare", "part": 15,
+                                   "echeance": "2027-01-31",
+                                   "lane_flux": "myia-ai-01:CoursIA"}]
+    assert "avertissements_flux" not in rec
+
+
+def test_hors_tirage_sans_flux_avertit_sans_refuser():
+    belt = {"picks": [_pick(5, "[X] a")]}
+    rec = bq.record({"lanes": {A: {"queue": [99]}}}, belt, NOW,
+                    declarations_flux={})
+    assert rec["hors_tirage"][0]["etat"] == "sans flux declare"
+    assert rec["avertissements_flux"][0]["number"] == 99
+    assert "D.4 point 3" in rec["avertissements_flux"][0]["motif"]
+
+
+def test_hors_tirage_flux_expire_avertit():
+    belt = {"picks": [_pick(5, "[X] a")]}
+    rec = bq.record({"lanes": {A: {"queue": [99]}}}, belt, NOW,
+                    declarations_flux={99: _declaration(expire=True)})
+    assert rec["hors_tirage"][0]["etat"] == "flux expire"
+    assert rec["avertissements_flux"][0]["number"] == 99
+    assert "expire le 2027-01-31" in rec["avertissements_flux"][0]["motif"]
+
+
+def test_hors_tirage_non_mesure_ne_conclut_pas():
+    belt = {"picks": [_pick(5, "[X] a")]}
+    rec = bq.record({"lanes": {A: {"queue": [99]}}}, belt, NOW,
+                    declarations_flux={}, flux_non_mesures=frozenset({99}))
+    assert rec["hors_tirage"][0]["etat"] == "non mesuree"
+    assert "avertissements_flux" not in rec
+
+
+def test_sans_declarations_flux_le_comportement_est_inchange():
+    belt = {"picks": [_pick(5, "[X] a")]}
+    rec = bq.record({"lanes": {A: {"queue": [5, 99]}}}, belt, NOW)
+    assert "hors_tirage" not in rec
+    assert "avertissements_flux" not in rec
+
+
 # --- L'EQUITE DU DISPATCH (mission du coordinateur du 19/11, cas #27338) -----
 #
 # La REPARTITION est un jugement (le coordinateur compose ses files), mais

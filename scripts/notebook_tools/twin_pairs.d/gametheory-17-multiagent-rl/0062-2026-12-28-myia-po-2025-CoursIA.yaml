@@ -1,0 +1,14 @@
+date: '2026-12-28'
+by: myia-po-2025:CoursIA
+python_sha: 09409379e3cda7747c55c31957a6f397203f7198
+csharp_sha: 6c840324d6ee87a96092585dc79e7d711f613fa5
+content_python_sha: 351e5785c2bb07fb1a1ab7a4efae918720877a5df69a2241a10de7176bd5793e
+content_csharp_sha: 6b7c39e9366ed8939f7a8cdde0079586b7d8976588b4d33eb0cb57fee9f02a94
+rust_sha: c98ecdf0a13f37a889e197f14ef077228e7fcea7
+content_rust_sha: c45999088c138bc5dbb49134d1fb9a1b6148a25849cb44f419151817b54c9597
+reason: 'Fusion de origin/main dans la branche de la PR #35179 : le jumeau Python
+  a change sur main (#35073 : cellule de travail par enonce, cellule d''exercice ajoutee,
+  sorties rafraichies) ; le jumeau C# porte les references publiques #34209 de cette
+  PR. Attestation rebaseline sur la tete fusionnee ; aucune cellule de code editee
+  par cette attestation.'
+audit_kind: manual

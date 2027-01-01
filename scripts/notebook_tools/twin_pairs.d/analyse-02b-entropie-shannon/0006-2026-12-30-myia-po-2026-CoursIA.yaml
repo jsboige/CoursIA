@@ -1,0 +1,20 @@
+date: '2026-12-30'
+by: myia-po-2026:CoursIA
+python_sha: b51c2e9458636f4bcc5ffa62cd7de34e409045d1
+csharp_sha: f350b55e1653dbe4b4cceff0280b7d3a07b95d16
+content_python_sha: 8f1727df9848595338530fa1a3115f49a0683a2655f8598fda792bead342d79a
+content_csharp_sha: 492c8ed3cf76c7dd663d7d076f218877c9b4008bff4d2036799e86f8016158ba
+rust_sha: 430b33e835efb1359604487906d1fa32087aabad
+content_rust_sha: f49b06cfa2d778164ed5428a0046af6f849feb67fcf92cec219cd10c83b52ba2
+reason: 'PR #35433 (tranche Analyse, #29533, deplacement de la sous-serie vers SciencesCalcul/Mathematiques/Analyse/)
+  : attestation due par l''inscription de la cle rust au registre des jumeaux, emise
+  apres le commit des fiches et de la fusion de main, en derniere operation (cf #8957).
+  Le portage ANALYSE-02b-Entropie-Shannon-Rust suit son jumeau Python au nouveau chemin
+  sans entree a l''ancien (releve du registre). Audit firsthand du contenu de tete
+  : plan de 24 cellules identique cote a cote (9 de code, 0 erreur sous evcxr, std
+  seul) ; texte des sorties identique sur les 9 cellules de code, lignes vides d''evcxr
+  pres (57 lignes non vides) ; 11 mesures de conformite differentielle OK ; markdown
+  : 1 cellule differente sur 15 (cellule 0), navigation seule (ligne de noyau, liens
+  Version C# et Version Rust propres a chaque carnet). Cotes Python et C# deja attestes
+  (0005-2026-12-28), blobs inchanges. Aucun ecart de contenu.'
+audit_kind: manual

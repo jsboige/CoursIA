@@ -1,0 +1,17 @@
+date: '2026-12-29'
+by: myia-po-2025:CoursIA
+python_sha: 9f583db5266b38add2049c08649e9ff48c557751
+csharp_sha: bfc389f6d5b87e5d78e0c6a9ee43332901c82701
+content_python_sha: c5fafea8eced76df568e8b9e10f9c8cd09aa5eaf9c293a69f84fa52d24df4ee3
+content_csharp_sha: 53d107e8ccdae1a87382bbe9b047386ad88fc3c6536f5445b79d8fedb6ccfd89
+rust_sha: cd97f765b7fcd4467ed962104b029519148d46c3
+content_rust_sha: c1ae9271186108660399d1476fbed3b2b90472982307ce2e7473258adc11dd77
+reason: 'Relais du grain g2-gametheory-6 (lane myia-po-2025:CoursIA, #13410) sur le
+  cote C# seul : 5 cellules markdown enrichies (indices 9, 16, 21, 26, 29) et 1 cellule
+  de lecture ajoutee apres le rappel des fonctions de base (indice 5, nouvel id 8623c142).
+  Markdown seul : 14 cellules de code, leurs sorties et execution_count byte-identiques
+  a origin/main, aucune re-execution. Les 36 ids du main restent dans le meme ordre
+  ; metadata inchangee. Le chemin Lean de la cellule 93b760ec reste celui du main
+  (SciencesCalcul/Informatique/Automata/conway_lean), la version du grain visait l
+  ancien dossier JeuDeLaVie. Jumeaux Python et Rust inchanges.'
+audit_kind: manual

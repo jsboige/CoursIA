@@ -1,0 +1,11 @@
+date: '2026-12-28'
+by: myia-po-2027:CoursIA-2
+python_sha: 871fa20e45bae6fd1eec5a252b6fafb3748eb847
+csharp_sha: ff9337c1d2f1afefb633036222e4a26ecb312f98
+content_python_sha: b13224b6d2d53cbfdd3785990585c4543d40249925e06c04d22f5c764457428f
+content_csharp_sha: 93f0c59f1faea15948cd79c810a2e66394ad091802a7fb81999816e84df94b0c
+rust_sha: a5f4028f57e3db778b3ef639c507fcbca0b1fe03
+content_rust_sha: c4d84996c54a04b3636cb405ec19f52c75a55137de85b8bb8647baaf6e690f1c
+reason: 'blocs de fin canoniques ajoutes au jumeau Rust (verifiez + aller_plus_loin)
+  pour cloture de serie #19297'
+audit_kind: manual

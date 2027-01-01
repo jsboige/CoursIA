@@ -152,7 +152,7 @@ from functools import lru_cache
 _NOTEBOOK_TOOLS_DIR = pathlib.Path(__file__).resolve().parents[1] / "notebook_tools"
 if str(_NOTEBOOK_TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(_NOTEBOOK_TOOLS_DIR))
-import rename_ledger_io  # noqa: E402
+from nommage import rename_ledger_io  # noqa: E402
 
 # #26364 (tranche T7) : la COUCHE DE DECISION sort dans
 # `scripts/ci/creation_budget_decision.py`, un module NEUF et PUR :
@@ -237,7 +237,7 @@ def _rename_ledger(root: str) -> tuple[tuple[str, str], ...]:
 
     Le registre est un TSV `ancien / nouveau / date / lane`, porte par le
     fichier gele et le repertoire `rename-ledger.d/` (lecteur partage
-    `scripts/notebook_tools/rename_ledger_io.py`, #30717). Un registre
+    `scripts/notebook_tools/nommage/rename_ledger_io.py`, #30717). Un registre
     absent, illisible ou sans ligne exploitable donne une table VIDE : aucun
     renommage n'est alors resolu et le classement garde exactement le
     comportement d'avant. Aucune invention, aucune tolerance.

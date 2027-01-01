@@ -46,16 +46,16 @@ listing:
 
 ## Vue d'ensemble
 
-La série GameTheory comporte des **notebooks racine** et une **sous-série SocialChoice** dédiée, répartis en **3 phases** thématiques. Chaque notebook principal (Python/.NET) est exécuté et commité avec ses sorties (règle C.2). Les side tracks Lean 4 (`*-Lean-*`) requièrent WSL + elan ; les side tracks Python (`*-Python`) ajoutent des approfondissements.
+La série GameTheory comporte des **notebooks racine** et une **sous-série SocialChoice** dédiée, répartis en **3 phases** thématiques. Les parcours comprennent des carnets Python, C# et Rust ainsi que des approfondissements Lean 4. Consultez le [catalogue](../../COURSE_CATALOG.generated.md) pour l'inventaire et les prérequis par carnet.
 
-| Phase | Notebooks | Focus pédagogique |
-|-------|-----------|-------------------|
-| **Phase 1 — Fondations statiques** (1-6) | 12+ | Forme normale, dominance, équilibre de Nash (pur + mixte), Lemke-Howson, minimax, évolution de la confiance |
-| **Phase 2 — Dynamiques et information** (7-12) | 12+ | Forme extensive, jeux combinatoires (Sprague-Grundy), induction arrière, SPE, jeux bayésiens, réputation |
-| **Phase 3 — Frontières** (13-17) | 7+ | CFR, jeux différentiels, coopératifs (Shapley/Core), mécanismes (VCG, Gale-Shapley), multi-agent RL |
-| **SocialChoice** (sous-série) | 4 | Arrow (impossibilité), formalisation Lean, méthodes de vote, agrégation computationnelle SAT/Z3 |
+| Phase | Focus pédagogique |
+|-------|-------------------|
+| **Phase 1 — Fondations statiques** (1-6) | Forme normale, dominance, équilibre de Nash (pur et mixte), Lemke-Howson, minimax, évolution de la confiance |
+| **Phase 2 — Dynamiques et information** (7-12) | Forme extensive, jeux combinatoires (Sprague-Grundy), induction arrière, SPE, jeux bayésiens, réputation |
+| **Phase 3 — Frontières** (13-17) | CFR, jeux différentiels, coopératifs (Shapley/Core), mécanismes (VCG, Gale-Shapley), apprentissage multi-agent |
+| **SocialChoice** (sous-série) | Arrow (impossibilité), formalisation Lean, méthodes de vote, agrégation computationnelle SAT/Z3 |
 
-**Kernels** : python3 · .net-csharp (notebooks 2-12) · lean4 (side tracks `*-Lean-*` via WSL) · **GPU** : non · **Prérequis** : algèbre linéaire, probabilités de base. Aucun prérequis en théorie des jeux : les concepts sont introduits depuis les matrices de gains.
+**Kernels** : python3 · .net-csharp · rust · lean4 (selon le carnet) · **GPU** : non · **Prérequis** : algèbre linéaire, probabilités de base. Aucun prérequis en théorie des jeux : les concepts sont introduits depuis les matrices de gains.
 
 **Parcours** : [Parcours 1 — local sobre](../../docs/parcours.qmd) · niveau 2
 

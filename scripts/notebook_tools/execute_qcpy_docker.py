@@ -238,19 +238,24 @@ def exec_code(ws: websocket.WebSocket, code: str, session_id: str,
 
 
 def cell_needs_execution(cell: dict) -> bool:
-    """Check if a code cell needs execution."""
+    """Toute cellule de code non vide occupe un rang du noyau (#35342).
+
+    Le ratchet exec-sequence (``check_exec_sequence.code_exec_counts``) exige
+    exactement ``1..N`` sur toutes les cellules de code non vides. Sauter une
+    cellule (commentaire seul, ``[REFERENCE QC]``) lui laisse son ancien
+    ``execution_count`` pendant que les cellules executees, renumerotees depuis
+    1, entrent en collision avec lui : le produit de l'executeur rendait
+    ``CLEAN -> DUPLICATE`` (mesure sur #35322, QC-Py-11, sequence
+    ``1,2,3,2,5,6,7,8,3,...``).
+
+    Dans le conteneur QuantBook, les cellules ``[REFERENCE QC]`` s'executent
+    sans erreur (mesure de #35342) : elles ne sont plus sautees. Seules les
+    cellules markdown et les cellules de code vides (hors compteur, sans rang
+    dans ``code_exec_counts``) restent hors execution.
+    """
     if cell.get("cell_type") != "code":
         return False
-    src = "".join(cell.get("source", []))
-    if not src.strip():
-        return False
-    lines = [l.strip() for l in src.split("\n") if l.strip()]
-    if all(l.startswith("#") for l in lines):
-        return False
-    # Skip REFERENCE QC cells (full QCAlgorithm, not executable in QuantBook)
-    if "[REFERENCE QC]" in src:
-        return False
-    return True
+    return bool("".join(cell.get("source", [])).strip())
 
 
 def execute_notebook(nb_path: Path, base_url: str, kernel_id: str,

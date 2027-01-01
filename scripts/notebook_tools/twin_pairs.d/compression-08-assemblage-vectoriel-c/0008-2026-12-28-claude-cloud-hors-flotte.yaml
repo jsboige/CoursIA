@@ -1,0 +1,10 @@
+date: '2026-12-28'
+by: claude-cloud:hors-flotte
+python_sha: cdaeafb9b66ed63a169663bb15f167306b69629c
+csharp_sha: 83258b083f57c35b5442e5a3cd2d4f0dfb0162f2
+content_python_sha: f13f25f47f0d0f818b8684a67d499ccff59cf357eaf101ea3fb6c40b3bd0e76d
+content_csharp_sha: d28dbd11a8894192dd81d635cd98e9750ea840a4328eea2bc64f43799210b588
+reason: 'Cellule 26 C# : python3 hors Windows ; carnet C# re-execute, seuls les nombres
+  de pixels changent (polices), 0 pixel different et tailles en octets inchanges ;
+  jumeau Python non modifie.'
+audit_kind: manual

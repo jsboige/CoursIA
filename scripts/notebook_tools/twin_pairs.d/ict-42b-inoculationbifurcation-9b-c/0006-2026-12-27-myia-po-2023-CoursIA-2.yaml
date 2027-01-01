@@ -1,0 +1,10 @@
+date: '2026-12-27'
+by: myia-po-2023:CoursIA-2
+python_sha: 606d64b0f339156f8e3b5c2e186e733778cd131a
+csharp_sha: 623cb720be62698da9df6c0cfe2645b450514dc0
+content_python_sha: 632b4f54c62a231cc87474565c0617e374b2ebd198371426e347086659452df6
+content_csharp_sha: 8680194f07fa02b5ff4f5b42560861c493c4499c216138ff942d55e7202e1be1
+reason: 'Audit firsthand sur la tete de la PR #34189 : dans les deux jumeaux, une
+  seule ligne markdown (le lien ICT-48 renomme ICT-14d) ; aucune cellule de code,
+  aucune sortie, aucun execution_count touche. Parite semantique inchangee.'
+audit_kind: manual

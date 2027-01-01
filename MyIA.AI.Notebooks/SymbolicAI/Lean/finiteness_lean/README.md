@@ -110,7 +110,7 @@ formalisation du Jeu de la Vie.
 ## Build
 
 ```bash
-# Depuis ce dossier (WSL requis pour lake)
+# Depuis ce dossier (sous Windows, dans WSL ; sous Linux et macOS, directement)
 lake build Finiteness
 # Autonome, sans Mathlib : build en quelques secondes
 ```

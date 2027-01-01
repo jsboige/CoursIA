@@ -1,4 +1,4 @@
-# Conformité différentielle de 08-bsd-rang-et-coefficient-directeur (portage Rust nb_coder).
+# Conformité différentielle de LANGLANDS-08-bsd-rang-et-coefficient-directeur-Python (portage Rust nb_coder).
 #
 # Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
 # des carnets : correspondance par index de cellule (le portage garde la
@@ -10,10 +10,10 @@
 # divergence est un écart d'API documenté : une entrée corrigée à la main
 # n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
 # d'une PR suit les révisions du carnet).
-- name: "08-bsd-rang-et-coefficient-directeur"
+- name: "LANGLANDS-08-bsd-rang-et-coefficient-directeur-Python"
   family: "SciencesCalcul/Mathematiques/Langlands"
-  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb
-  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur-Rust.ipynb
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-08-bsd-rang-et-coefficient-directeur-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-08-bsd-rang-et-coefficient-directeur-Rust.ipynb
   measures:
     - id: c3_text
       description: "Sortie de la cellule 3, texte identique au jumeau Python"

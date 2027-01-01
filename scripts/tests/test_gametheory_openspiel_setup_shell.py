@@ -86,7 +86,8 @@ def test_native_registers_gametheory_kernel_only_and_can_be_rerun(setup, system)
         assert not apt_calls(calls)
         kernel, = registrations(calls)
         assert "--user --name gametheory-wsl " in kernel
-        assert f"{home.as_posix()}/.gametheory-venv/bin:${{PATH}}" in kernel
+        # Sous Windows, Git bash réécrit HOME en /c/... : comparer la fin du chemin.
+        assert f"/{home.name}/.gametheory-venv/bin:${{PATH}}" in kernel
         assert "--name python3" not in kernel
         assert any("open_spiel" in c for c in calls if c.startswith("pip "))
         # La seconde exécution réutilise l'environnement.

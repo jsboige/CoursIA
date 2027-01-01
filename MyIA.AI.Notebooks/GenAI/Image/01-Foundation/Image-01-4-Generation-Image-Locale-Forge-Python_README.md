@@ -104,7 +104,7 @@ Le notebook est organisé en **7 sections progressives** :
 
 1. **Cloner/Télécharger** le notebook :
    ```bash
-   git clone https://github.com/MyIA/CoursIA.git
+   git clone https://github.com/jsboige/CoursIA.git
    cd CoursIA/MyIA.AI.Notebooks/GenAI/Image/01-Foundation
    ```
 
@@ -350,7 +350,7 @@ python -m pip install requests Pillow matplotlib
 
 ### Assistance Technique
 
-- **Issues GitHub** : [CoursIA/issues](https://github.com/MyIA/CoursIA/issues)
+- **Issues GitHub** : [CoursIA/issues](https://github.com/jsboige/CoursIA/issues)
 - **Email Support** : support@myia.io
 - **Documentation** : [docs.myia.io](https://docs.myia.io)
 

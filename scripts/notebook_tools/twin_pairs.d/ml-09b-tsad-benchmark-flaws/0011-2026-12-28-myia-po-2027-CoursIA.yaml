@@ -1,0 +1,10 @@
+date: '2026-12-28'
+by: myia-po-2027:CoursIA
+python_sha: 1611e0fa671c5dd10ea96296ff65e224a439a3db
+csharp_sha: bff4bea9cbaf2848dc16470be183fc880d32af28
+content_python_sha: bf6538854b3fbe282480477a36b5df5b4e5d9b89bbfa1cb6cd01f886f7502adc
+content_csharp_sha: ac664f145102e0ecabbffc839b394192d6599d9bf0f82cb5871c71754a5e657d
+reason: 'Reexecution des deux jumeaux apres ajout des sections 5 (AUC du carnet face
+  a roc_auc_score) et 6 (Matrix Profile via stumpy) : tables identiques cote a cote,
+  6 figures de chaque cote relues'
+audit_kind: manual

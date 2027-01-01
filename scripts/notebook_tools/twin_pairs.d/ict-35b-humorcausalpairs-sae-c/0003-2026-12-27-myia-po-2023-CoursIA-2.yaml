@@ -1,0 +1,10 @@
+date: '2026-12-27'
+by: myia-po-2023:CoursIA-2
+python_sha: be23e03db42e185475b3e7c428970f541383c4af
+csharp_sha: 067a7221198272adb517824c98d2273d3184cdba
+content_python_sha: 488cef5d69cf118b9525bbe56c81a33e228cda2895d5ca0738c8a32dbb021af9
+content_csharp_sha: 7bd1fb01b60cb497dba59d97dc9892bc5a8a2271e6ade334405352467a8dab24
+reason: Cote Python inchange ; cote C# limite a la cellule pont (pont?.Dll -> pont?.Version,
+  sortie CPython 3.13.3) relee dans le diff contre le merge-base ; metadata.papermill
+  retiree par la re-execution sanctionnee BLOCK_REMOVED
+audit_kind: manual

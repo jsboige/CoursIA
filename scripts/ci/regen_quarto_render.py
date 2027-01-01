@@ -130,7 +130,7 @@ NOTEBOOK_SUBTREES = (
     "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/",                     # tranche 15 #10923 (21)
     "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/",  # tranche 3 #10923 (25, EPITA Argumentum)
     "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/",         # tranche 5 #10923 (26, RDF/OWL/SPARQL EPITA-Sub-symbolic)
-    "MyIA.AI.Notebooks/SymbolicAI/SMT/",               # tranche 14 #10923 (46 notebooks Z3/SMT)
+    "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/",               # tranche 14 #10923 (46 notebooks Z3/SMT)
     "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/",    # tranche 14 #10923 (27 notebooks blockchain)
     "MyIA.AI.Notebooks/SymbolicAI/Tweety/",            # tranche 4 #10923 (32, manipulation arguments)
     "MyIA.AI.Notebooks/SymbolicAI/Planners/",          # tranche 6 #10923 (24)
@@ -150,6 +150,7 @@ NOTEBOOK_SUBTREES = (
     "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/",  # serie InformationTheory #27077 (codage de canal, sous le hub SciencesCalcul/Informatique)
     "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/",  # serie SignalProcessing #27086 (carnet 02 convolution/filtrage, hub SciencesCalcul/Informatique)
     "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/",  # serie Automata #27158 (automates et langages formels, jumeaux Python/C#)
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/",  # serie Verification #29533 (preuves Lean verifiees, deplacee de SymbolicAI/Lean/Verif le 2026-12-26 ; meme regime que les sous-series voisines du hub SciencesCalcul/Informatique)
 )
 
 # Notebook subtrees that must NOT render (archived families only — vendored
@@ -419,7 +420,7 @@ def uncovered_notebooks() -> list[str]:
     les ecarte par construction, la garde est auto-resorbante, et le seul geste
     possible -- retirer le `---` du carnet -- est un choix de contenu, pas de
     perimetre. Les rapporter ici fait rougir la garde en permanence sur un etat
-    legitime (mesure 2026-10-10 : ``Lean-12-Sensitivity-Theorem.ipynb``, seul
+    legitime (mesure 2026-10-10 : ``Lean-12-Sensitivity-Theorem-Lean-Python.ipynb``, seul
     ecarte du sous-arbre SymbolicAI/Lean, et la cause du rouge de la jambe
     `Smoke test` de `quarto-render-list-freshness.yml`). Ils sont rendus a part
     par ``hr_blocked_notebooks()``, a titre informatif.

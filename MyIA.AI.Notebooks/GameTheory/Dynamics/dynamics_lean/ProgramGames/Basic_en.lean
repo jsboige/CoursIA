@@ -33,9 +33,9 @@ behaviour against the two trivial probe bots (CoopBot and DefectBot),
 with no recursion and no unbounded introspection.
 
 References:
-  - Barasz, Christiano, Fallenstein, Herreshoff, LaVictor, Yudkowsky
-    (2014), "Program Equilibrium via Succinct Circuit Representation",
-    arXiv:1401.5577;
+  - Barasz, Christiano, Fallenstein, Herreshoff, LaVictoire, Yudkowsky
+    (2014), "Robust Cooperation in the Prisoner's Dilemma: Program
+    Equilibrium via Provability Logic", arXiv:1401.5577;
   - Critch (2016), "Parametric Bounded Löb's Theorem and Robust
     Cooperation of Bounded Agents", arXiv:1602.04184.
 

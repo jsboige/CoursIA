@@ -161,7 +161,7 @@ dans le dossier du 28/11).
 | `GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb` | 3.10.22 | GPU | `torch` cuda |
 | `GenAI/CaseStudies/Medical-Chatbot/medical_chatbot.ipynb` | 3.10.18 | API externe | modèle `gpt-5-mini` par clé |
 | `GenAI/CaseStudies/Medical-Chatbot/medical_chatbot_en.ipynb` | 3.10.18 | API externe | idem |
-| `GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb` | 3.10.20 | GPU | `torch` cuda |
+| `GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb` | 3.10.20 | GPU | `torch` cuda |
 | `GenAI/Image/02-Advanced/Image-02-5-Bonsai-Image-Ternary-Python.ipynb` | 3.10.11 | sans barrière | génération d'image, à vérifier à l'exécution |
 | `GenAI/Image/examples/Image-science-diagrams-Python.ipynb` | 3.10.18 | API externe | tracé de diagrammes par LLM |
 | `GenAI/Security/Tooling/Tooling-MCP-Audit-DataGouv.ipynb` | 3.8.0 | API externe | Python 3.8 : hors des versions que le dépôt supporte |
@@ -178,9 +178,9 @@ dans le dossier du 28/11).
 | `RL/PostTraining/RLPT-00e-DPO-TRL-Python.ipynb` | 3.14.3 | hors canon par construction | au-dessus du canon |
 | `SciencesCalcul/Informatique/Compression/Compression-06c-…-Python.ipynb` | — | version non déclarée | exécuté par papermill le 2026-12-06, version non enregistrée |
 | `SymbolicAI/Lean/Galois/GALOIS-01-…-Python.ipynb` | 3.12.3 | sans barrière | SymPy, CPU |
-| `SymbolicAI/Lean/Grothendieck/GROTH-07-Capacity-Python.ipynb` | 3.12.3 | sans barrière | arithmétique, CPU |
-| `SymbolicAI/Lean/Noeuds/KNOTS-05-Dynamique-Tresses-Python.ipynb` | 3.12.3 | hors canon par construction | numpy 1.x — voir § 5 |
-| `SymbolicAI/Lean/Noeuds/KNOTS-07-Feuilletages-Godbillon-Vey-Python.ipynb` | 3.12.3 | hors canon par construction | numpy 1.x — voir § 5 |
+| `SciencesCalcul/Mathematiques/Grothendieck/GROTH-07-Capacity-Python.ipynb` | 3.12.3 | sans barrière | arithmétique, CPU |
+| `SciencesCalcul/Mathematiques/Noeuds/KNOTS-05-Dynamique-Tresses-Python.ipynb` | 3.12.3 | hors canon par construction | numpy 1.x — voir § 5 |
+| `SciencesCalcul/Mathematiques/Noeuds/KNOTS-07-Feuilletages-Godbillon-Vey-Python.ipynb` | 3.12.3 | hors canon par construction | numpy 1.x — voir § 5 |
 | `docker-configurations/notebook-runner/witness/witness-python3.ipynb` | 3.12.3 | témoin | atteste l'image d'apprentissage |
 | `scripts/notebook_tools/verify_runtime_smoke.ipynb` | 3.11.9 | sonde | atteste l'environnement vérifié |
 
@@ -206,7 +206,7 @@ pas. Ces verdicts sont à confirmer par une exécution, pas par une chaîne de c
 > | `QuantConnect/Python/QC-Py-11-Technical-Indicators-Python.ipynb` | 4 | idem |
 
 Le 28/11, la classe « QC exécutable localement » était **épuisée** par la PR #28943 (fusionnée
-le 29/11 : `QC-Py-27`, `QC-Py-35`, `QC-Py-41`). Après correction, elle ne contient qu'**un**
+le 29/11 : `QC-Py-27`, `QC-Py-35`, `QC-Py-27c`). Après correction, elle ne contient qu'**un**
 carnet :
 
 | Carnet | Version | Nature |
@@ -237,8 +237,8 @@ environnement qui ne peut pas les faire tourner.
 
 | Carnet | Version | Raison |
 |---|---|---|
-| `SymbolicAI/Lean/Noeuds/KNOTS-05-Dynamique-Tresses-Python.ipynb` | 3.12.3 | **numpy 1.x** exigé (`numpy 1.26.4` cité dans le carnet) ; numpy 1.x ne supporte pas Python 3.13. Verdict déjà posé par #29548 |
-| `SymbolicAI/Lean/Noeuds/KNOTS-07-Feuilletages-Godbillon-Vey-Python.ipynb` | 3.12.3 | idem |
+| `SciencesCalcul/Mathematiques/Noeuds/KNOTS-05-Dynamique-Tresses-Python.ipynb` | 3.12.3 | **numpy 1.x** exigé (`numpy 1.26.4` cité dans le carnet) ; numpy 1.x ne supporte pas Python 3.13. Verdict déjà posé par #29548 |
+| `SciencesCalcul/Mathematiques/Noeuds/KNOTS-07-Feuilletages-Godbillon-Vey-Python.ipynb` | 3.12.3 | idem |
 | `IIT/IIT-10-ModeleBoucle-PhiSubstratVsDeroule-Python.ipynb` | 3.9.23 | **`pyphi`**, épinglé `requires-python >=3.9,<3.10` (mesure #19160) : converger serait une régression, pas une convergence |
 | `RL/PostTraining/RLPT-00e-DPO-TRL-Python.ipynb` | 3.14.3 | au-dessus du canon |
 | `docker-configurations/notebook-runner/witness/witness-python3.ipynb` | 3.12.3 | témoin : atteste l'image d'apprentissage, pas le canon du dépôt |
@@ -271,9 +271,9 @@ la version **juste**, pas une dette.
 
 | Carnet | Version | Origine |
 |---|---|---|
-| `SymbolicAI/Lean/Noeuds/KNOTS-05…` et `KNOTS-07…` | 3.12.3 | jamais rejoués au canon depuis #29548 (numpy 1.x) |
+| `SciencesCalcul/Mathematiques/Noeuds/KNOTS-05…` et `KNOTS-07…` | 3.12.3 | jamais rejoués au canon depuis #29548 (numpy 1.x) |
 | `SymbolicAI/Lean/Galois/GALOIS-01…` | 3.12.3 | carnet ajouté par #30201 |
-| `SymbolicAI/Lean/Grothendieck/GROTH-07…` | 3.12.3 | carnet ajouté par #30144 |
+| `SciencesCalcul/Mathematiques/Grothendieck/GROTH-07…` | 3.12.3 | carnet ajouté par #30144 |
 | `IIT/IIT-10-ModeleBoucle…` | 3.9.23 | carnet ajouté par #30198 (`pyphi`) |
 | `IIT/ICT-Series/ICT-35e-HumorCompression…` | 3.8.0 | carnet ajouté par #30963, corrigé en markdown par #31115 (C.3 : pas de ré-exécution) |
 | `GenAI/Security/Tooling/Tooling-MCP-Audit-DataGouv…` | 3.8.0 | hors du dossier du 28/11 |
@@ -305,7 +305,7 @@ Candidats déterministes CPU, sans barrière extérieure détectée à la lectur
 |---|---|---|
 | `GameTheory/GameTheory-11c-Global-Games-Python.ipynb` | 3.12.3 | jeu fini, CPU — **jumeau C#** : `GameTheory-11c-Global-Games-CSharp.ipynb` |
 | `SymbolicAI/Lean/Galois/GALOIS-01…-Python.ipynb` | 3.12.3 | SymPy, CPU — **sans jumeau C#** |
-| `SymbolicAI/Lean/Grothendieck/GROTH-07…-Python.ipynb` | 3.12.3 | CPU — **jumeau C#** ; PR #31930 ouverte sur la paire, hors périmètre d'une autre lane |
+| `SciencesCalcul/Mathematiques/Grothendieck/GROTH-07…-Python.ipynb` | 3.12.3 | CPU — **jumeau C#** ; PR #31930 ouverte sur la paire, hors périmètre d'une autre lane |
 | `IIT/ICT-Series/ICT-35e-HumorCompression…` | 3.8.0 | **Python 3.8** : hors du champ du fixer 3.13 |
 
 **Contrainte de parité** : deux de ces carnets de cours sont **jumeaux** d'un carnet C#

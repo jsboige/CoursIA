@@ -155,6 +155,9 @@ ENTREES_APPLICATIVES: dict[str, str] = {
     "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/run_pipeline.py":
         "ligne de commande des huit phases que le carnet 04-13 presente : "
         "`python -m v4.run_pipeline --phase all` (README de 04-Applications)",
+    "MyIA.AI.Notebooks/GenAI/shared/helpers/colab_preflight.py":
+        "prevol autonome des parcours Colab, lance par le lecteur : "
+        "`python colab_preflight.py all` (README shared/helpers et docstring)",
 }
 
 #: Regle 6 : les GENERATEURS d'artefacts commites qu'un carnet REJOUE (#29128).
@@ -172,6 +175,15 @@ SUPPORTS_DECLARES: dict[str, str] = {
     f"{_OVERSIGHT}/oversight_backdoor_apps_cachegen.py":
         "oversight-backdoor-apps.trace.json",
 }
+
+#: Regle 7 : les INSTRUMENTS DECLARES par une serie (#29128).
+#: Un instrument de protocole pre-enregistre n'est, par construction, jamais
+#: importe par un carnet : ses resultats sont publies hors carnet (ticket,
+#: document de la serie). Le signaler comme orphelin est alors un faux
+#: positif. La serie le declare -- avec sa raison, et avec l'ancrage (le
+#: fichier du depot qui la fonde) ; si l'ancrage disparait, la declaration
+#: est annulee et le module redevient un signalement.
+DECLARATIONS_NOM = "ORPHELINS-DECLARES.yaml"
 
 
 @dataclass(frozen=True)
@@ -634,11 +646,16 @@ def _supports_declares(index: Index, sources: Mapping[str, str],
 
 
 def analyser(index: Index, sources: Mapping[str, str],
-             carnets: Sequence[Carnet]) -> dict[str, Any]:
+             carnets: Sequence[Carnet],
+             declarations: Mapping[str, Mapping[str, str]] | None = None
+             ) -> dict[str, Any]:
     """La mesure : reachabilite depuis les carnets, classes, rapport.
 
     `sources` porte le texte des fichiers `.py` que l'analyse doit lire ;
-    `carnets` porte les carnets DEJA LUS (chemin et sources de cellules).
+    `carnets` porte les carnets DEJA LUS (chemin et sources de cellules) ;
+    `declarations` porte les instruments DECLARES par les series (regle 7),
+    deja filtres par l'organe : un declaration dont l'ancrage a disparu
+    n'arrive pas ici.
     """
     # --- 1. Les RACINES : les carnets et leurs imports -------------------
     racines: set[str] = set()
@@ -724,6 +741,13 @@ def analyser(index: Index, sources: Mapping[str, str],
     declares = _supports_declares(index, sources, carnets)
     support.update(declares)
 
+    # Regle 7 : les INSTRUMENTS DECLARES par une serie. Un instrument de
+    # protocole n'est pas importe par un carnet -- sa declaration le retire
+    # du signalement, et le rapport le nomme : la declaration est lisible,
+    # jamais silencieuse.
+    instruments = {m for m in (declarations or {}) if m in index.modules_mesures}
+    support.update(instruments)
+
     # --- 5. LE RAPPORT ---------------------------------------------------
     exposes = atteignables & index.modules_mesures
     orphelins = sorted(index.modules_mesures - atteignables - support)
@@ -741,6 +765,9 @@ def analyser(index: Index, sources: Mapping[str, str],
             if not index.serie or entree.startswith(f"{SERIES_ROOT}/{index.serie}/")
         ],
         "supports_declares": sorted(declares & index.modules_mesures),
+        "instruments_declares": sorted(instruments),
+        "declarations_perimees": sorted(
+            set(declarations or {}) - index.modules_mesures),
         "orphelins_fond": orphelins_fond,
         "orphelins_non_couverts": orphelins_nus,
         "orphelins_total": len(orphelins_fond) + len(orphelins_nus),

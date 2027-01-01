@@ -1,0 +1,17 @@
+date: '2026-12-28'
+by: myia-po-2026:CoursIA
+python_sha: 6ddbf12fb0311316d255947d95f7c08206da2aeb
+csharp_sha: 07eec200a6e89cf02510c7331e30c6eee3553001
+content_python_sha: dcdf120b568226bf93bb90f33f35f6c47ebffd90061771514b398433fdbf0eca
+content_csharp_sha: ea3c427241f20b8434014a70885e456c4e81f40ab56445fdc2c9df3ab410450a
+reason: 'Tranche JeuDeLaVie (#29533) : commit 9710104fbb reecrit les renvois au lac
+  deplace (navigation, liens GOL-01 en markdown) et le chemin du lac dans une cellule
+  de code par cote (Python cellule 16 : find_lean_project/get_lean_project_path(''conway_lean'')
+  ; C# cellule 3 : Path.Combine SciencesCalcul/Informatique/Automata/conway_lean)
+  ; commit e988728991 re-execute les deux cotes apres retrait de la jonction .lake/packages
+  : cote C# sortie degradee de lean16c-019 remplacee par la sortie reelle du lac nu
+  (concordance C# / organe canonique OUI), lean16c-004 9614 -> 100 fichiers .lean,
+  bandeau BCL ; cote Python cellule 25 seule sortie modifiee (meme listing Conway/Angel.lean,
+  152 lignes, sorry reels = 0, scinde en deux flux stdout). Relu origin/main -> tete
+  sur les JSON parses : 48 -> 48 cellules et 35 -> 35 cellules, parite semantic inchangee.'
+audit_kind: manual

@@ -1,0 +1,268 @@
+# Conformité différentielle de GROTH-07-Capacity (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Empreinte des lignes de tolérance lues à la génération : 40b5f6f367de4099
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c16_text : lignes déclarées par la spec (#35254, Tolerances, cellule 16) : réconciliation de séquences -- absent côté Rust : « compagnon Lean : gkdim_lean/GKdim/Core.lean » (1 ligne(s) retirée(s) côté Python) ; propres à Rust : aucun (0 ligne(s) retirée(s) côté Rust) ; 8 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 2 ligne(s) vide(s) côté Python, 2 côté Rust -- tolérance : absentes côté Rust -- 1 mesure de séquence
+- name: "GROTH-07-Capacity"
+  family: "SciencesCalcul/Mathematiques/Grothendieck"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-07-Capacity-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-07-Capacity-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-07-Capacity-Rust.ipynb
+  measures:
+    - id: c2_text
+      description: "Sortie de la cellule 2, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 2 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c4_text
+      description: "Sortie de la cellule 4, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 4 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c7_text
+      description: "Sortie de la cellule 7, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 7 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c10_text
+      description: "Sortie de la cellule 10, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c10_piece_a_n_sur_f_2_x_n
+      description: "« pièce A_N sur F_2[X] (N = » de la cellule 10, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^pièce\\ A_N\\ sur\\ F_2\\[X\\]\\ \\(N\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^pièce\\ A_N\\ sur\\ F_2\\[X\\]\\ \\(N\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 10
+          pattern: "(?m:^pièce\\ A_N\\ sur\\ F_2\\[X\\]\\ \\(N\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c12_text
+      description: "Sortie de la cellule 12, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 12 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c12_monotonie_verifiee_sur_toutes_les_paires
+      description: "« monotonie vérifiée sur toutes les paires de sous-espaces : » de la cellule 12, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m:^monotonie\\ vérifiée\\ sur\\ toutes\\ les\\ paires\\ de\\ sous\\-espaces\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "(?m:^monotonie\\ vérifiée\\ sur\\ toutes\\ les\\ paires\\ de\\ sous\\-espaces\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 12
+          pattern: "(?m:^monotonie\\ vérifiée\\ sur\\ toutes\\ les\\ paires\\ de\\ sous\\-espaces\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text
+      description: "Sortie de la cellule 16 : séquence identique au jumeau Python après réconciliation des lignes déclarées (8 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#35254, Tolerances, cellule 16))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\Acompagnon\\ Lean\\ :\\ gkdim_lean/GKdim/Core\\.lean[ \\t]*(?:\\r\\n|\\r|\\n)(\\ \\ \\ def\\ hilbert_poly1\\ \\(n\\ :\\ ℕ\\)\\ :\\ ℕ\\ :=\\ n\\ \\+\\ 1)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ theorem\\ hilbert_poly1_eq_finrank\\ \\(n\\ :\\ ℕ\\)\\ :[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ def\\ growthAtMost\\ \\(G\\ :\\ ℕ\\ →\\ ℕ\\)\\ \\(d\\ :\\ ℕ\\)\\ :\\ Prop\\ :=[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ def\\ growthAtLeast\\ \\(G\\ :\\ ℕ\\ →\\ ℕ\\)\\ \\(d\\ :\\ ℕ\\)\\ :\\ Prop\\ :=[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ theorem\\ poly1_growthAtMost\\ :\\ growthAtMost\\ hilbert_poly1\\ 1\\ :=\\ by[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ theorem\\ poly1_growthAtLeast\\ :\\ growthAtLeast\\ hilbert_poly1\\ 1\\ :=\\ by[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ theorem\\ poly1_gkdim_is_one\\ :[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)fichiers\\ du\\ module\\ :\\ \\['Core\\.lean',\\ 'Core_en\\.lean'\\][ \\t]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "\\A(\\ \\ \\ def\\ hilbert_poly1\\ \\(n\\ :\\ ℕ\\)\\ :\\ ℕ\\ :=\\ n\\ \\+\\ 1)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ theorem\\ hilbert_poly1_eq_finrank\\ \\(n\\ :\\ ℕ\\)\\ :[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ def\\ growthAtMost\\ \\(G\\ :\\ ℕ\\ →\\ ℕ\\)\\ \\(d\\ :\\ ℕ\\)\\ :\\ Prop\\ :=[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ def\\ growthAtLeast\\ \\(G\\ :\\ ℕ\\ →\\ ℕ\\)\\ \\(d\\ :\\ ℕ\\)\\ :\\ Prop\\ :=[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ theorem\\ poly1_growthAtMost\\ :\\ growthAtMost\\ hilbert_poly1\\ 1\\ :=\\ by[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ theorem\\ poly1_growthAtLeast\\ :\\ growthAtLeast\\ hilbert_poly1\\ 1\\ :=\\ by[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ theorem\\ poly1_gkdim_is_one\\ :[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)fichiers\\ du\\ module\\ :\\ \\['Core\\.lean',\\ 'Core_en\\.lean'\\][ \\t]*\\s*\\Z"
+          transform: text
+    - id: c16_fichiers_du_module
+      description: "« fichiers du module : » de la cellule 16, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^fichiers\\ du\\ module\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^fichiers\\ du\\ module\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^fichiers\\ du\\ module\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c20_text
+      description: "Sortie de la cellule 20, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c20_dimension_gk_a_completer
+      description: "« dimension_gk a completer : » de la cellule 20, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^dimension_gk\\ a\\ completer\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^dimension_gk\\ a\\ completer\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 20
+          pattern: "(?m:^dimension_gk\\ a\\ completer\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c22_text
+      description: "Sortie de la cellule 22, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c22_croissance_lineaire_a_completer
+      description: "« croissance_lineaire a completer : » de la cellule 22, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m:^croissance_lineaire\\ a\\ completer\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "(?m:^croissance_lineaire\\ a\\ completer\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 22
+          pattern: "(?m:^croissance_lineaire\\ a\\ completer\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c24_text
+      description: "Sortie de la cellule 24, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c24_capacite_a_completer
+      description: "« capacite a completer : » de la cellule 24, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "(?m:^capacite\\ a\\ completer\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 24
+          pattern: "(?m:^capacite\\ a\\ completer\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 24
+          pattern: "(?m:^capacite\\ a\\ completer\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
