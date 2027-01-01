@@ -345,9 +345,11 @@ cat > .claude/settings.json << 'EOF'
 EOF
 ```
 
-#### Variables disponibles dans les hooks
+#### Variables supposées par l'exemple historique
 
-| Variable | Description |
+Ces noms figurent dans l'ancien exemple ; leur disponibilité n'est pas établie. Ne les utilisez pas sans vérifier la documentation de votre version.
+
+| Nom supposé | Rôle envisagé dans l'exemple |
 |----------|-------------|
 | `${file}` | Chemin du fichier concerné |
 | `${tool}` | Nom de l'outil utilisé |
@@ -470,7 +472,7 @@ Remettez aussi les observations d'un appel ciblé et d'un appel hors périmètre
 
 | Serveur | Usage | Installation |
 |---------|-------|--------------|
-| searxng | Recherche web | HTTP vers instance |
+| Recherche web | Recherche via un outil MCP | Identifier un serveur MCP et son transport ; une instance SearXNG seule ne suffit pas |
 | github | GitHub API | `@modelcontextprotocol/server-github` |
 | filesystem | Accès fichiers | `@modelcontextprotocol/server-filesystem` |
 | playwright | Browser automation | `@anthropic/mcp-server-playwright` |
