@@ -258,31 +258,48 @@ def _prs_ouvertes() -> list[dict]:
     return _api(f"repos/{DEPOT_GH}/pulls?state=open&per_page=100")
 
 
-def _etat_pr(pr: int) -> str:
-    """L'etat d'une PR : ``OPEN``, ``MERGED`` ou ``CLOSED``."""
-    data = json.loads(_gh(["gh", "api", f"repos/{DEPOT_GH}/pulls/{pr}"], timeout=60))
-    if data.get("merged"):
-        return "MERGED"
-    return data.get("state") or "CLOSED"
+def _etats_pr_par_lots(refs: list[int], taille: int = 50) -> dict[int, str]:
+    """L'etat de PRs par lots GraphQL (50 alias par appel).
+
+    Un appel REST par PR coutait ~105 requetes a chaque expiration du cache ;
+    l'API GraphQL rend l'etat de 50 PRs dans un seul appel. Le champ `state`
+    porte deja la valeur mergee (``MERGED``), pas besoin du booleen `merged`.
+    """
+    proprietaire, _, depot = DEPOT_GH.partition("/")
+    etats: dict[int, str] = {}
+    for i in range(0, len(refs), taille):
+        lot = refs[i:i + taille]
+        alias = " ".join(f"p{n}: pullRequest(number: {n}) {{ state }}" for n in lot)
+        requete = (f'query {{ repository(owner: "{proprietaire}", name: "{depot}") '
+                   f'{{ {alias} }} }}')
+        try:
+            data = json.loads(_gh(["gh", "api", "graphql", "-f", f"query={requete}"],
+                                 timeout=120))
+        except (RuntimeError, OSError, ValueError):
+            continue
+        noeud = (data.get("data") or {}).get("repository") or {}
+        for n in lot:
+            entree = noeud.get(f"p{n}")
+            if isinstance(entree, dict):
+                etats[n] = entree.get("state") or "CLOSED"
+    return etats
 
 
 def _etats_pr(refs: set[int], prs_ouverts: list[dict]) -> dict[int, str]:
     """L'etat des PRs citees par les marqueurs `[DELIVERED]`.
 
     Les PRs ouvertes sont deja connues (un seul appel) ; les autres sont lues
-    une par une. Une PR illisible vaut **CLOSED** : une information absente
-    ne bloque jamais une lane.
+    par lots GraphQL. Une PR illisible vaut **CLOSED** : une information
+    absente ne bloque jamais une lane.
     """
     etats: dict[int, str] = {}
     ouverts = {int(p["number"]) for p in prs_ouverts}
-    for ref in sorted(refs):
-        if ref in ouverts:
-            etats[ref] = "OPEN"
-            continue
-        try:
-            etats[ref] = _etat_pr(ref)
-        except (RuntimeError, OSError, ValueError):
-            etats[ref] = "CLOSED"
+    restants = [ref for ref in sorted(refs) if ref not in ouverts]
+    lus = _etats_pr_par_lots(restants)
+    for ref in restants:
+        etats[ref] = lus.get(ref, "CLOSED")
+    for ref in sorted(ouverts.intersection(refs)):
+        etats[ref] = "OPEN"
     return etats
 
 

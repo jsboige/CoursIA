@@ -23,6 +23,8 @@ from __future__ import annotations
 
 import ast
 import datetime
+import json
+import re
 import sys
 from pathlib import Path
 
@@ -58,7 +60,7 @@ NOMS_IMPURS_RESTES = (
     "_prs_ouvertes", "_fichiers_pr", "_parse_claims", "prs_par_fichier",
     "_upsert", "corps_station", "corps_hors_chemin", "publier",
     "_charger_cache", "_ecrire_cache", "collecter", "main",
-    "_etat_pr", "_etats_pr",
+    "_etats_pr", "_etats_pr_par_lots",
 )
 
 # --- La pureté du module, sur son ARBRE SYNTAXTIQUE ------------------------
@@ -592,3 +594,37 @@ def test_le_commentaire_de_synthese_publie_les_signaux():
     assert "lane-a" in corps and "2 page(s)" in corps
     assert str(analyse.ISSUE_QUALIFICATION) in corps
     assert "2026-12-15T10:00:00Z" in corps
+
+
+# --- La lecture des etats de PR par lots GraphQL ----------------------------
+
+
+def test_les_etats_de_pr_se_lisent_par_lots_et_non_pr_par_pr(monkeypatch):
+    """Un lot GraphQL de 50 alias remplace un appel REST par PR."""
+    appels: list[str] = []
+
+    def faux_gh(args, timeout=90):
+        appels.append(args[-1])
+        # La requete porte les alias ``pN`` : on rend l'etat de chaque alias.
+        import re as _re
+        alias = [int(n) for n in _re.findall(r"p(\d+): pullRequest", args[-1])]
+        etats = {n: ("MERGED" if n % 3 == 0 else "CLOSED") for n in alias}
+        return json.dumps({"data": {"repository": {
+            f"p{n}": {"state": e} for n, e in etats.items()}}})
+
+    monkeypatch.setattr(organe, "_gh", faux_gh)
+    refs = list(range(1, 121))
+    etats = organe._etats_pr_par_lots(refs, taille=50)
+    assert len(appels) == 3, "120 PRs doivent se lire en 3 lots, pas en 120 appels"
+    assert etats[3] == "MERGED" and etats[1] == "CLOSED"
+    assert set(etats) == set(refs)
+
+
+def test_une_pr_illisible_vaut_closed_et_ne_bloque_pas(monkeypatch):
+    def faux_gh(args, timeout=90):
+        raise RuntimeError("réseau indisponible")
+
+    monkeypatch.setattr(organe, "_gh", faux_gh)
+    etats = organe._etats_pr({4242, 7}, [{"number": 7}])
+    assert etats[7] == "OPEN"
+    assert etats[4242] == "CLOSED"
