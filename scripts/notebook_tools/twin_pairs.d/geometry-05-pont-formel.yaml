@@ -2,9 +2,11 @@
   family: SciencesCalcul/Mathematiques/Geometry
   python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb
   csharp: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   known_differences:
     - "La version C# dérive la base de cet idéal et exécute la division lexicographique sur les rationnels exacts de la BCL ; elle ne prétend pas porter le calcul général de bases de SymPy."
     - "Le cisaillement conserve le paramètre symbolique comme dans la sortie Python, puis le carnet C# l'évalue également à a=1. Les racines complexes sont citées et vérifiées, sans solveur général."
     - "Comme en Python, le module Lean est lu comme texte ; aucun contrôle par le noyau n'est exécuté dans le carnet."
+    - "2027-01-01 (myia-ai-01:vllm, harnais nb_coder) : côté Rust ajouté, Geometry-05-Pont-Formel-Rust.ipynb, 30 cellules dont 10 de code, toutes exécutées sous evcxr sans erreur. bibliothèques Python remplacées par un calcul en bibliothèque standard Rust : sympy. conformité : 10 mesure(s) dans rust_conformance.d/geometry-05-pont-formel.yaml. écarts et cellules non mesurées : c3_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#36541, Tolerances, cellule 3) : invariants, pas le commite : la cellule Rust garde une sortie vide (zero caractere) ; le chemin du fichier et les quatre enonces du module (public ou prive, nom, tete complete) sont cites en entier dans la note markdown qui precede la cellule ; c6_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#36541, Tolerances, cellule 6) : invariants, pas le commite : la cellule Rust calcule sa base de Groebner sur les six inconnues, en ordre lexicographique, affiche le nombre de polynomes de sa base et le reste de chacune des trois conclusions ; les trois restes sont nuls, et le nombre de polynomes de la base est un resultat du carnet ; suite dans rust_conformance.d/geometry-05-pont-formel.yaml"
