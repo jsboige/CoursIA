@@ -44,6 +44,8 @@ constante et déclenche le diagnostic avec localisation précise. C'est exacteme
 la capacité distinctive que l'axe Roslyn de l'Epic met en avant : la vérification
 se fait **dans la compilation**, pas en post-processing.
 
+La formulation « sûre » ci-dessus ne décrit que la valeur connue du compilateur : elle ne garantit pas que l'opération soit autorisée ou sans danger. De même, une valeur non constante n'est pas nécessairement contrôlée par un attaquant ; il faut examiner son origine et les vérifications appliquées.
+
 Pour `AGSEC005`, la logique est différente : pas de constante à vérifier —
 on cherche un **préfixe de credential connu** (`sk-`, `ghp_`, `AKIA`, ...)
 dans n'importe quel littéral de chaîne. Le diagnostic nomme le préfixe
