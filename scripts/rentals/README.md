@@ -197,7 +197,9 @@ for delai in agendas.mesure_delais(calendrier).par_reservation:
 ```
 
 Ce bloc se lance depuis la racine du dépôt, celle-ci étant sur le chemin d'importation
-(c'est le cas de `python -c` et de pytest lancés à la racine). Le paquet `scripts`
+(c'est le cas de `python -c` et de `python -m` lancés à la racine, qui placent le
+répertoire courant en tête ; la configuration pytest du dépôt n'ajoute pas la racine).
+Le paquet `scripts`
 sert d'espace de noms pour les tests, pas d'API publique : la ligne de commande et son
 option `--json` sont l'entrée documentée. Hors de la racine du dépôt, charger le
 fichier par `importlib.util.spec_from_file_location`.
