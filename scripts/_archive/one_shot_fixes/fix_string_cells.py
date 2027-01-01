@@ -12,7 +12,7 @@ Usage:
 
 # Archive header (standard _archive convention, 2026-08)
 # - Date archived : 2026-08-06
-# - Superseded by : scripts/notebook_tools/fix_string_cells.py
+# - Superseded by : scripts/notebook_tools/reparation/fix_string_cells.py
 # - Verdict recorded in : PR #9731; canonical test_fix_string_cells.py
 #
 # Per-function disposition :

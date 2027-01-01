@@ -16,9 +16,9 @@ retrouver les transformations exactes appliquées en 2026 ; ils ne doivent pas
 | Script | Verdict | Superseded by | Verdict recorded in |
 |---|---|---|---|
 | `fix_app14_mcts.py` | MISSION FULFILLED (2026-04-10) | sortie : cellules `mcts-impl`, `benchmark-mcts` et `2a282f84` de `MyIA.AI.Notebooks/Search/Applications/Search/App-14-ConnectFour-Adversarial.ipynb` | PR #580 (`0ff88db90`), PR #9607 |
-| `fix_string_cells.py` | DUPLICATE SUPERSEDED | `scripts/notebook_tools/fix_string_cells.py` (`convert_string_to_list`, `fix_list_newlines`, `fix_notebook`, `main`) | PR #9731 ; `scripts/notebook_tools/tests/test_fix_string_cells.py` |
-| `fix_sudoku_hierarchy.py` | OBSOLETE — 34 démotions livrées | `scripts/notebook_tools/demote_md_asides.py` ; garde `scripts/notebook_tools/scan_md_hierarchy.py` | PR #8654 (`4827e297b`), PR #9607 |
-| `fix_texte_hierarchy.py` | OBSOLETE — burn-down livré | `scripts/notebook_tools/demote_md_asides.py` pour les apartés ; aucun successeur pour `_demote_first_line_h1` | PR #8630 (`bbf6f9a70`), PR #9607 |
+| `fix_string_cells.py` | DUPLICATE SUPERSEDED | `scripts/notebook_tools/reparation/fix_string_cells.py` (`convert_string_to_list`, `fix_list_newlines`, `fix_notebook`, `main`) | PR #9731 ; `scripts/notebook_tools/tests/test_fix_string_cells.py` |
+| `fix_sudoku_hierarchy.py` | OBSOLETE — 34 démotions livrées | `scripts/notebook_tools/reparation/demote_md_asides.py` ; garde `scripts/notebook_tools/scan_md_hierarchy.py` | PR #8654 (`4827e297b`), PR #9607 |
+| `fix_texte_hierarchy.py` | OBSOLETE — burn-down livré | `scripts/notebook_tools/reparation/demote_md_asides.py` pour les apartés ; aucun successeur pour `_demote_first_line_h1` | PR #8630 (`bbf6f9a70`), PR #9607 |
 | `mcp_buffering_smoke_test.py` | MISSION FULFILLED — instrument one-shot validé | none — closed dead-end ; le correctif #835 vit dans le serveur MCP externe `jupyter-papermill-mcp-server` | PR #835 (`2d1f644ca`), PR #9731 |
 | `patch_c917_repli.py` | SUPERSEDED — repli local-only remplacé par une exécution réelle | none — closed dead-end ; sortie retirée de `10_LocalLlama.ipynb` par PR #8707 | PR #8663 (`45fad5df4`), PR #8707 (`207a87d77`), PR #8743, PR #9607 |
 | `test_fix_sudoku_hierarchy.py` | PAIR-ARCHIVED — import dormant cassé après déplacement | couverture vivante : `scripts/notebook_tools/tests/test_demote_md_asides.py` | PR #9273 (`53b984a74`), PR #9607 |
@@ -37,7 +37,7 @@ post-correction. Le script n'a donc plus de rôle exécutable.
 ### Cellules source
 
 La version racine de `fix_string_cells.py` a été absorbée par
-`scripts/notebook_tools/fix_string_cells.py`. Le successeur sépare la conversion
+`scripts/notebook_tools/reparation/fix_string_cells.py`. Le successeur sépare la conversion
 STRING→LIST (`convert_string_to_list`), la réparation des retours à la ligne
 (`fix_list_newlines`) et le pilote (`fix_notebook`), avec une CLI argparse
 `--dry-run` / `--genai-only`. Le README antérieur lui attribuait à tort un flag
