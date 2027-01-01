@@ -1,0 +1,10 @@
+{
+  "excluded_files": [
+    {
+      "path": "slides/_tools/image_provenance_retirements.tsv",
+      "reason": "Le REGISTRE DES RETRAITS DECLARES des images de slides (#36164) : `slides/_tools/image_provenance_retirements.tsv` enregistre, PAR CONSTRUCTION, les images RETIREES de l'arbre (colonnes deck, image, date, issue, motif). C'est l'OBJET du registre, au meme titre que le rename-ledger garde l'ancien chemin : le signaler comme consommateur pendant punirait la preuve de la suppression. Faux positif MESURE en rejouant la garde `extraction-orphans` (base vs PR) sur la tete `375b30be2dc` de #36165 : 2 constats, forme `tail` (`images/img_134.png`, `images/img_135.png` ; les douze autres etaient couverts par la regle de queue unique, accident de voisinage et non garantie). Chaque ligne du registre est VALIDEE par son propre lecteur (`slides/_tools/image_provenance.py`, `lire_retirements`) : rang `img_NNN`, date de calendrier, issue `#NNNN`, motif non vide, fichier ABSENT du disque, rang non montre par un deck -- une reference pendante ne peut donc pas y entrer par megarde, et chaque ligne porte la date et l'issue de la suppression qu'elle constate. Exemption par CHEMIN EXACT : le registre VOISIN des DECLARATIONS (`image_provenance_declarations.tsv`), qui decrit des images VIVANTES, reste un consommateur vivant et reste signale s'il pointe un chemin retire."
+    }
+  ],
+  "generic_mentions": [],
+  "reallocation_plans": []
+}
