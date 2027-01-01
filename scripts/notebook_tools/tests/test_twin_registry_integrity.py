@@ -36,6 +36,7 @@ yaml = pytest.importorskip("yaml")
 # Source unique de verite : le loader de check_twin_parity (evite de dupliquer
 # la logique d'agregation du repertoire file-per-entry).
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import check_twin_parity as _ctp  # noqa: E402
 from check_twin_parity import (
     load_registry, _slug, _latest_audit, _content_sha, verify_recorded_sha,
     update_pair, surgical_rebaseline, migrate_registry_files_per_audit,
@@ -391,6 +392,7 @@ def test_one_file_per_pair_and_slug_roundtrip():
         f"{len(files)} fichiers pour {len(_entries())} entrees (un fichier par paire attendu)"
     )
     seen_files = set()
+    by_stem = {p.stem: p for p in files}
     for entry in _entries():
         name = entry.get("name", "?")
         # Plate (`twin_pairs.d/<slug>.yaml`) ou miroir (#31742,
