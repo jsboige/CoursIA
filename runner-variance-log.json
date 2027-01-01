@@ -1,159 +1,6 @@
 {
  "entries": [
   {
-   "ts": "2026-12-31T04:19:38.733369Z",
-   "runners": {
-    "myia-po-2028-linux-docker-3": {
-     "host": "myia-po-2028-linux-docker",
-     "slow": [
-      {
-       "job": "banner-guard :: probeAddresses banner guard (main-repo notebooks)",
-       "duration_minutes": 3.13,
-       "pool_median_minutes": 0.83,
-       "ratio": 3.76,
-       "conclusion": "success",
-       "pool_rule": "self-hosted-only/v2",
-       "run_id": 52893089385,
-       "job_id": 163749692846,
-       "started_at": "2026-12-31T03:20:57Z",
-       "completed_at": "2026-12-31T03:24:05Z"
-      }
-     ]
-    },
-    "myia-po-2023-linux-docker-2": {
-     "host": "myia-po-2023-linux-docker",
-     "slow": [
-      {
-       "job": "banner-guard :: probeAddresses banner guard (main-repo notebooks)",
-       "duration_minutes": 6.92,
-       "pool_median_minutes": 0.83,
-       "ratio": 8.3,
-       "conclusion": "success",
-       "pool_rule": "self-hosted-only/v2",
-       "run_id": 52897952785,
-       "job_id": 163767136564,
-       "started_at": "2026-12-31T04:04:55Z",
-       "completed_at": "2026-12-31T04:11:50Z"
-      },
-      {
-       "job": "Validation Matrix :: validate",
-       "duration_minutes": 3.35,
-       "pool_median_minutes": 1.03,
-       "ratio": 3.24,
-       "conclusion": "success",
-       "pool_rule": "self-hosted-only/v2",
-       "run_id": 52894554263,
-       "job_id": 163754458136,
-       "started_at": "2026-12-31T03:38:57Z",
-       "completed_at": "2026-12-31T03:42:18Z"
-      }
-     ]
-    },
-    "myia-po-2023-linux-docker-1": {
-     "host": "myia-po-2023-linux-docker",
-     "slow": [
-      {
-       "job": "Validation Matrix :: validate",
-       "duration_minutes": 5.52,
-       "pool_median_minutes": 1.03,
-       "ratio": 5.34,
-       "conclusion": "success",
-       "pool_rule": "self-hosted-only/v2",
-       "run_id": 52897952769,
-       "job_id": 163765956722,
-       "started_at": "2026-12-31T04:11:51Z",
-       "completed_at": "2026-12-31T04:17:22Z"
-      }
-     ]
-    },
-    "myia-po-2027-linux-docker-1": {
-     "host": "myia-po-2027-linux-docker",
-     "slow": [
-      {
-       "job": "Scripts & Notebook-Tools Tests :: Lot attribution tests",
-       "duration_minutes": 3.63,
-       "pool_median_minutes": 0.93,
-       "ratio": 3.93,
-       "conclusion": "success",
-       "pool_rule": "self-hosted-only/v2",
-       "run_id": 52897019602,
-       "job_id": 163762499795,
-       "started_at": "2026-12-31T04:02:29Z",
-       "completed_at": "2026-12-31T04:06:07Z"
-      }
-     ]
-    },
-    "myia-po-2027-linux-docker-2": {
-     "host": "myia-po-2027-linux-docker",
-     "slow": [
-      {
-       "job": "Scripts & Notebook-Tools Tests :: Lot attribution tests",
-       "duration_minutes": 2.83,
-       "pool_median_minutes": 0.93,
-       "ratio": 3.06,
-       "conclusion": "success",
-       "pool_rule": "self-hosted-only/v2",
-       "run_id": 52898649760,
-       "job_id": 163767772635,
-       "started_at": "2026-12-31T04:17:25Z",
-       "completed_at": "2026-12-31T04:20:15Z"
-      }
-     ]
-    },
-    "myia-po-2028-linux-docker-1": {
-     "host": "myia-po-2028-linux-docker",
-     "slow": [
-      {
-       "job": "series-naming-gate :: zero-pad guard (series declarees)",
-       "duration_minutes": 3.78,
-       "pool_median_minutes": 0.84,
-       "ratio": 4.5,
-       "conclusion": "success",
-       "pool_rule": "self-hosted-only/v2",
-       "run_id": 52894290417,
-       "job_id": 163753845126,
-       "started_at": "2026-12-31T03:38:24Z",
-       "completed_at": "2026-12-31T03:42:11Z"
-      }
-     ]
-    },
-    "myia-po-2028-linux-docker-2": {
-     "host": "myia-po-2028-linux-docker",
-     "slow": [
-      {
-       "job": "Slides Composition PR Relay :: Slides composition PR relay (#14226, non-blocking)",
-       "duration_minutes": 3.72,
-       "pool_median_minutes": 0.87,
-       "ratio": 4.29,
-       "conclusion": "success",
-       "pool_rule": "self-hosted-only/v2",
-       "run_id": 52897254245,
-       "job_id": 163763256098,
-       "started_at": "2026-12-31T04:05:28Z",
-       "completed_at": "2026-12-31T04:09:11Z"
-      }
-     ]
-    },
-    "myia-po-2027-linux-docker-3": {
-     "host": "myia-po-2027-linux-docker",
-     "slow": [
-      {
-       "job": "Notebook Execution Required :: Detect notebook changes",
-       "duration_minutes": 3.55,
-       "pool_median_minutes": 0.96,
-       "ratio": 3.7,
-       "conclusion": "success",
-       "pool_rule": "self-hosted-only/v2",
-       "run_id": 52895060145,
-       "job_id": 163756116933,
-       "started_at": "2026-12-31T03:41:42Z",
-       "completed_at": "2026-12-31T03:45:15Z"
-      }
-     ]
-    }
-   }
-  },
-  {
    "ts": "2026-12-31T11:34:37.035953Z",
    "runners": {
     "myia-po-2027-linux-docker-4": {
@@ -589,9 +436,62 @@
      ]
     }
    }
+  },
+  {
+   "ts": "2027-01-01T08:53:33.872836Z",
+   "runners": {
+    "myia-po-2027-linux-docker-3": {
+     "host": "myia-po-2027-linux-docker",
+     "slow": [
+      {
+       "job": "Scripts & Notebook-Tools Tests :: Lot attribution tests",
+       "duration_minutes": 2.78,
+       "pool_median_minutes": 0.77,
+       "ratio": 3.63,
+       "conclusion": "success",
+       "pool_rule": "self-hosted-only/v2",
+       "run_id": 53113207146,
+       "job_id": 164471550624,
+       "started_at": "2027-01-01T08:28:55Z",
+       "completed_at": "2027-01-01T08:31:42Z"
+      }
+     ]
+    },
+    "myia-po-2023-linux-docker-3": {
+     "host": "myia-po-2023-linux-docker",
+     "slow": [
+      {
+       "job": "Scripts & Notebook-Tools Tests :: Lot attribution tests",
+       "duration_minutes": 3.48,
+       "pool_median_minutes": 0.77,
+       "ratio": 4.54,
+       "conclusion": "success",
+       "pool_rule": "self-hosted-only/v2",
+       "run_id": 53114933947,
+       "job_id": 164476948075,
+       "started_at": "2027-01-01T08:45:33Z",
+       "completed_at": "2027-01-01T08:49:02Z"
+      },
+      {
+       "job": "Notebook Execution Required :: Static validation (H.1/H.3/C.1)",
+       "duration_minutes": 4.62,
+       "pool_median_minutes": 1.5,
+       "ratio": 3.08,
+       "conclusion": "success",
+       "pool_rule": "self-hosted-only/v2",
+       "run_id": 53112219920,
+       "job_id": 164469079502,
+       "started_at": "2027-01-01T08:21:41Z",
+       "completed_at": "2027-01-01T08:26:18Z"
+      }
+     ]
+    }
+   }
   }
  ],
  "signaled": {
+  "myia-po-2023-linux-docker-3": 2,
+  "myia-po-2027-linux-docker-3": 2,
   "myia-po-2027-linux-docker-5": 2,
   "myia-po-2028-linux-docker-2": 2
  }
