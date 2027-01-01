@@ -1,0 +1,30 @@
+{
+  "excluded_files": [],
+  "generic_mentions": [
+    {
+      "consumer": "scripts/notebook_tools/twin_pairs.d/analyse-02b-entropie-shannon.yaml",
+      "form": "tail",
+      "tokens": [
+        "../../../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb"
+      ],
+      "reason": "#29533 tranche Analyse-racine : la note d'attestation datee du 2026-12-28 (myia-po-2026:CoursIA, tranche Analyse, #35433) raconte la reecriture des liens des carnets Python et C# sous la forme 'ancien chemin -> chemin de l'epoque'. Le chemin de droite est l'ETAT DATE de la branche ce jour-la : la capstone Lean-20 venait de rejoindre le dossier SymbolicAI/Lean. Ce n'est pas une reference vivante. La reecrire vers SciencesCalcul/Mathematiques/Analyse/, ou la capstone a descendu depuis (tranche du 2027-01-01), falsifierait le recit de ce que #35433 a fait. Registre a valeurs relatives a la racine des carnets (consommateur notebooks_relative) : pas de couverture par queue vivante, d'ou la declaration, etroite a ce consommateur, cette forme et ce jeton. Mesure sur la branche de la tranche : 1 constat, forme tail."
+    },
+    {
+      "consumer": "scripts/notebook_tools/twin_pairs.d/analyse-04-pfr-primitives-c.yaml",
+      "form": "tail",
+      "tokens": [
+        "../../../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb"
+      ],
+      "reason": "#29533 tranche Analyse-racine : la note d'attestation datee du 2026-12-28 (myia-po-2026:CoursIA, tranche Analyse, #35433) raconte la reecriture du lien des carnets Python et C# sous la forme 'ancien chemin -> chemin de l'epoque'. Le chemin de droite est l'ETAT DATE de la branche ce jour-la : la capstone Lean-20 venait de rejoindre le dossier SymbolicAI/Lean. Ce n'est pas une reference vivante. La reecrire vers SciencesCalcul/Mathematiques/Analyse/, ou la capstone a descendu depuis (tranche du 2027-01-01), falsifierait le recit de ce que #35433 a fait. Registre a valeurs relatives a la racine des carnets (consommateur notebooks_relative) : pas de couverture par queue vivante, d'ou la declaration, etroite a ce consommateur, cette forme et ce jeton. Mesure sur la branche de la tranche : 1 constat, forme tail."
+    },
+    {
+      "consumer": "scripts/notebook_tools/twin_pairs.d/analyse-09-tuilage-aperiodique-python-c.yaml",
+      "form": "tail",
+      "tokens": [
+        "../../../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb"
+      ],
+      "reason": "#29533 tranche Analyse-racine : la note d'attestation datee du 2026-12-28 (myia-po-2026:CoursIA, tranche Analyse, #35433) raconte la reecriture des liens des carnets Python, C# et Rust sous la forme 'ancien chemin -> chemin de l'epoque'. Le chemin de droite est l'ETAT DATE de la branche ce jour-la : la capstone Lean-20 venait de rejoindre le dossier SymbolicAI/Lean. Ce n'est pas une reference vivante. La reecrire vers SciencesCalcul/Mathematiques/Analyse/, ou la capstone a descendu depuis (tranche du 2027-01-01), falsifierait le recit de ce que #35433 a fait. Registre a valeurs relatives a la racine des carnets (consommateur notebooks_relative) : pas de couverture par queue vivante, d'ou la declaration, etroite a ce consommateur, cette forme et ce jeton. Mesure sur la branche de la tranche : 1 constat, forme tail."
+    }
+  ],
+  "reallocation_plans": []
+}
