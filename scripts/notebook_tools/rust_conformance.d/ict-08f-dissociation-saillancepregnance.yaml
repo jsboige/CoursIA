@@ -1,4 +1,4 @@
-# Conformité différentielle de ICT-Dissociation-SaillancePregnance (portage Rust nb_coder).
+# Conformité différentielle de ICT-08f-DissociationSaillancePregnance (portage Rust nb_coder).
 #
 # Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
 # des carnets : correspondance par index de cellule (le portage garde la
@@ -12,7 +12,7 @@
 # d'une PR suit les révisions du carnet).
 #
 # Empreinte des lignes de tolérance lues à la génération : 44136fa355b3678a
-- name: "ICT-Dissociation-SaillancePregnance"
+- name: "ICT-08f-DissociationSaillancePregnance"
   family: "IIT/ICT-Series"
   python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb
   csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-CSharp.ipynb
