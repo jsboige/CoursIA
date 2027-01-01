@@ -59,6 +59,8 @@ La valeur 120 apparaît aussi dans le sujet [BookTracker](../../04-creation-code
 
 Pour réaliser ce contrôle, utilisez Python 3.11 ou ultérieur et installez le SDK dans un environnement virtuel d'essai avec `python -m pip install "mcp>=1.29,<2"`, puis créez `catalogue.py` :
 
+Ces extraits utilisent la première génération du [SDK Python MCP](https://github.com/modelcontextprotocol/python-sdk).
+
 ```python
 from mcp.server.fastmcp import FastMCP
 
@@ -113,6 +115,8 @@ claude mcp add --transport stdio --scope local bibliotheque -- "$interpreteur" "
 claude mcp list
 ```
 
+Les chemins absolus de l'interpréteur et du serveur aident à retrouver le bon environnement au prochain démarrage.
+
 Avant l'ajout, consultez `claude mcp add --help` pour vérifier la syntaxe de votre version. Après connexion à Claude Code, consultez `/mcp`, demandez explicitement l'appel de l'outil et vérifiez son nom, son argument et sa réponse dans la trace. Examinez l'appel proposé avant de l'autoriser. Modifiez ensuite une donnée fictive, reconnectez le serveur et comparez la nouvelle réponse : une valeur correcte seule ne prouve pas qu'un outil a été appelé. Si le serveur ou le hook n'apparaît pas, le [guide des carnets](../../notebooks/README.md#réponses-qui-décrivent-votre-propre-configuration-claude-code) décrit un mode sûr qui désactive ces personnalisations : contrôlez votre configuration sans renoncer aux protections nécessaires.
 
 Pour cette étape, utilisez [Claude Code configuré](../../docs/INSTALLATION-CLAUDE-CODE.md) dans le projet d'essai seulement.
@@ -160,6 +164,8 @@ Pour une configuration locale neuve, placez l'objet suivant dans `.claude/settin
   }
 }
 ```
+
+Ouvrez cette nouvelle session dans le même environnement virtuel que l'essai : la commande du hook doit y retrouver l'interpréteur Python attendu.
 
 Dans une nouvelle session, contrôlez le chargement avec `/hooks`, puis comparez les traces d'une consultation du catalogue et d'un appel `Read`. En cas de silence, vérifiez l'événement, le nom exact de l'outil et l'interpréteur accessible. À la fin de l'essai, retirez uniquement la règle ajoutée et, si vous avez ajouté ce serveur, exécutez `claude mcp remove --scope local bibliotheque` depuis ce projet.
 
