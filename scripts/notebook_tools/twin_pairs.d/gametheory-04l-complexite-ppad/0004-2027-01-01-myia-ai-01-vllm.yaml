@@ -1,0 +1,14 @@
+date: '2027-01-01'
+by: myia-ai-01:vllm
+python_sha: 57e7200200c4175ffc207619437be798891314ce
+content_python_sha: 9ffdb1cbdc24411011812ff37afba4208e9317c50b3af661a7d53654561bbf1c
+rust_sha: 7ce218460ad9aa9abaecc4ca26c580642edfb84c
+content_rust_sha: 0bd06e20ae3fcc21573cb4a48c80e68ce5a36633e303ed04fcbe55ae506f4361
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [GameTheory-04l-Complexite-PPAD-CSharp.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/GameTheory/GameTheory-04l-Complexite-PPAD-Python.ipynb
+  (libellé « jumeau C# », cellules 0) ; comparée exactement au blob attesté a8058f47b80c
+  / contenu 35063d0a9418 (attestation scripts/notebook_tools/twin_pairs.d/gametheory-04l-complexite-ppad/0003-2026-12-30-myia-ai-01-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
