@@ -16,7 +16,9 @@ from wsl_papermill import (
     _papermill_cmd,
     _validate_output,
     _venv_from_interpreter,
+    _venv_has_activate,
     _venv_mismatch_message,
+    _wsl_env_module_cmd,
     _wsl_lake_root,
     batch_execute,
     check_env,
@@ -413,6 +415,37 @@ class TestPapermillCommand:
     def test_absolute_venv_is_shell_quoted(self):
         assert "'/home/user/my venv'" in _papermill_cmd("/home/user/my venv")
 
+    def test_conda_prefix_uses_python_module(self):
+        """Conda prefixes have no bin/activate: run papermill via bin/python (#36297)."""
+        assert _papermill_cmd("~/miniforge3/envs/rvc", has_activate=False) == \
+            '"$HOME"/miniforge3/envs/rvc/bin/python -m papermill'
+
+    def test_conda_prefix_absolute_is_shell_quoted(self):
+        assert "'/home/user/my env'/bin/python -m papermill" == \
+            _papermill_cmd("/home/user/my env", has_activate=False)
+
+
+class TestVenvHasActivate:
+    def test_activate_present(self):
+        with patch("wsl_papermill.run_wsl", return_value=(0, "", "")) as run:
+            assert _venv_has_activate("~/coursia-wsl") is True
+        assert 'test -f "$HOME"/coursia-wsl/bin/activate' in run.call_args.args[0]
+
+    def test_conda_prefix_no_activate(self):
+        with patch("wsl_papermill.run_wsl", return_value=(1, "", "")):
+            assert _venv_has_activate("~/miniforge3/envs/rvc") is False
+
+
+class TestWslEnvModuleCmd:
+    def test_venv_style_activates_first(self):
+        assert _wsl_env_module_cmd("~/coursia-wsl", True, "pip", "list") == \
+            'source "$HOME"/coursia-wsl/bin/activate && pip list'
+
+    def test_conda_prefix_uses_python_module(self):
+        assert _wsl_env_module_cmd("~/miniforge3/envs/rvc", False, "jupyter",
+                                   "kernelspec list 2>/dev/null") == \
+            '"$HOME"/miniforge3/envs/rvc/bin/python -m jupyter kernelspec list 2>/dev/null'
+
 
 class TestWslLakeRoot:
     def test_returns_detected_root(self):
@@ -446,9 +479,12 @@ class TestExecuteNotebookWslVenv:
              patch("wsl_papermill.run_wsl", side_effect=fake_run_wsl):
             assert execute_notebook_wsl(str(p), kernel="lean4-wsl") == 0
 
-        assert f"--cwd {expected}" in commands[0]
-        assert "--start-timeout 300" in commands[0]
-        assert commands[0].startswith(f"cd {expected} &&")
+        # commands[0] is the bin/activate probe (#36297) and the last one
+        # is the cp back; the papermill command is the one containing it.
+        papermill_cmd = next(c for c in commands if "papermill" in c)
+        assert f"--cwd {expected}" in papermill_cmd
+        assert "--start-timeout 300" in papermill_cmd
+        assert papermill_cmd.startswith(f"cd {expected} &&")
 
     def test_explicit_cwd_selects_sibling_lake(self, tmp_path):
         p = self._write_nb(tmp_path)
@@ -467,9 +503,10 @@ class TestExecuteNotebookWslVenv:
             assert execute_notebook_wsl(
                 str(p), kernel="lean4-wsl", cwd=str(lake)) == 0
 
-        assert f"--cwd {expected}" in commands[0]
-        assert "--start-timeout 300" in commands[0]
-        assert commands[0].startswith(f"cd {expected} &&")
+        papermill_cmd = next(c for c in commands if "papermill" in c)
+        assert f"--cwd {expected}" in papermill_cmd
+        assert "--start-timeout 300" in papermill_cmd
+        assert papermill_cmd.startswith(f"cd {expected} &&")
 
     def test_missing_cwd_fails_before_wsl_execution(self, tmp_path):
         p = self._write_nb(tmp_path)
@@ -506,6 +543,27 @@ class TestExecuteNotebookWslVenv:
         assert rc == 0
         assert "~/coursia-wsl" in out  # default venv in use, no silent divergence
 
+    def test_conda_venv_runs_papermill_via_python_module(self, tmp_path):
+        """--venv pointing at a conda prefix (no bin/activate) must not source
+        a missing activate script (#36297)."""
+        p = self._write_nb(tmp_path)
+        commands = []
+
+        def fake_run_wsl(cmd, timeout=300):
+            commands.append(cmd)
+            return 0, "", ""
+
+        with patch("wsl_papermill._find_kernel_json_wsl", return_value=None), \
+             patch("wsl_papermill._venv_has_activate", return_value=False), \
+             patch("wsl_papermill.run_wsl", side_effect=fake_run_wsl):
+            assert execute_notebook_wsl(
+                str(p), kernel="rvc-wsl",
+                venv="/home/jesse/miniforge3/envs/rvc") == 0
+
+        papermill_cmd = next(c for c in commands if "papermill" in c)
+        assert "/home/jesse/miniforge3/envs/rvc/bin/python -m papermill" in papermill_cmd
+        assert "source" not in papermill_cmd
+
 
 # --- batch_execute mode propagation ---
 
@@ -530,9 +588,11 @@ class TestCheckEnvWslKernelspecs:
     def test_lists_registered_kernelspecs(self, capsys):
         """When `jupyter kernelspec list` returns names, they are printed and counted."""
         kspec_out = "Available kernels:\n  python3    /usr/local/share/jupyter/kernels/python3\n  gametheory-wsl    /home/jesse/.local/share/jupyter/kernels/gametheory-wsl\n"
-        # Patch sequence: test -d (venv), pip list (must include all 6 pkgs so ok stays True), jupyter kernelspec list
+        # Patch sequence: test -d (venv), test -f bin/activate (probe, #36297),
+        # pip list (must include all 6 pkgs so ok stays True), jupyter kernelspec list
         run_wsl_responses = iter([
             (0, "OK", ""),                                     # test -d
+            (0, "", ""),                                       # bin/activate probe
             (0, "papermill 2.5.0\nipykernel 6.0.0\nnashpy 0.0.0\nmatplotlib 3.0.0\nnumpy 1.0.0\nscipy 1.0.0\n", ""),  # pip list
             (0, kspec_out, ""),                                # jupyter kernelspec list
         ])
@@ -553,6 +613,7 @@ class TestCheckEnvWslKernelspecs:
         kspec_out = "Available kernels:\n  gametheory-wsl    /home/jesse/.local/share/jupyter/kernels/gametheory-wsl\n"
         run_wsl_responses = iter([
             (0, "OK", ""),
+            (0, "", ""),  # bin/activate probe (#36297)
             (0, "papermill 2.5.0\nipykernel 6.0.0\nnashpy 0.0.0\nmatplotlib 3.0.0\nnumpy 1.0.0\nscipy 1.0.0\n", ""),
             (0, kspec_out, ""),
         ])
@@ -565,11 +626,34 @@ class TestCheckEnvWslKernelspecs:
         out = capsys.readouterr().out
         assert "WARNING: no python-prefixed kernelspec registered" in out
 
+    def test_conda_prefix_uses_python_module(self, capsys):
+        """When bin/activate is absent, pip/jupyter run via bin/python -m (#36297)."""
+        kspec_out = "Available kernels:\n  python3    /usr/local/share/jupyter/kernels/python3\n"
+        commands = []
+        run_wsl_responses = iter([
+            (0, "OK", ""),
+            (1, "", ""),  # bin/activate probe: conda prefix
+            (0, "papermill 2.5.0\nipykernel 6.0.0\nnashpy 0.0.0\nmatplotlib 3.0.0\nnumpy 1.0.0\nscipy 1.0.0\n", ""),
+            (0, kspec_out, ""),
+        ])
+
+        def fake_run_wsl(cmd, timeout=300):
+            commands.append(cmd)
+            return next(run_wsl_responses)
+
+        with patch("wsl_papermill.run_wsl", side_effect=fake_run_wsl):
+            ok = check_env_wsl()
+        assert ok is True
+        assert 'bin/python -m pip list' in commands[2]
+        assert 'bin/python -m jupyter kernelspec list' in commands[3]
+        assert 'source' not in commands[2] and 'source' not in commands[3]
+
     def test_kernelspec_list_unavailable_does_not_fail(self, capsys):
         """If `jupyter kernelspec list` exits non-zero (jupyter not installed in venv),
         check_env does not blow up — pip-list still passes."""
         run_wsl_responses = iter([
             (0, "OK", ""),
+            (0, "", ""),  # bin/activate probe (#36297)
             (0, "papermill 2.5.0\nipykernel 6.0.0\nnashpy 0.0.0\nmatplotlib 3.0.0\nnumpy 1.0.0\nscipy 1.0.0\n", ""),
             (1, "", "jupyter: command not found"),  # kernelspec list fails
         ])
