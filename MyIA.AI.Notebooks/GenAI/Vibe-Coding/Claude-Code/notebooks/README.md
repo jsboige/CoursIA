@@ -218,7 +218,7 @@ Un dossier de configuration vide (`CLAUDE_CONFIG_DIR` pointé vers un répertoir
 
 Après l'exécution, cherchez dans les sorties les mots `scratchpad`, `MCP`, `cycle`, `permission` et `session` : chacun peut signaler une fuite de la configuration locale.
 
-Si la réponse décrit votre environnement personnel plutôt que le mini-projet, fermez le noyau et lancez Jupyter depuis un terminal extérieur à la session de l'assistant. Établissez un point de comparaison avec le mode sûr seulement si votre version le propose, puis reprenez la même question en réintroduisant uniquement les consignes prévues pour l'exercice. Examinez les sorties avant de les enregistrer ou de partager le carnet : le mode sûr peut aussi écarter le contexte de projet que l'on cherche justement à étudier.
+Si la réponse décrit votre environnement personnel plutôt que le mini-projet, fermez le noyau et lancez Jupyter depuis un terminal extérieur à la session de l'assistant. Travaillez dans un répertoire dédié, avec les seuls réglages nécessaires ; vérifiez le répertoire courant et les chemins des exemples. Établissez un point de comparaison avec le mode sûr seulement si votre version le propose, puis reprenez la même question en réintroduisant uniquement les consignes prévues pour l'exercice. Examinez les sorties avant de les enregistrer ou de partager le carnet : le mode sûr peut aussi écarter le contexte de projet que l'on cherche justement à étudier.
 
 ### « Les permissions bloquent l'écriture / l'exécution »
 
