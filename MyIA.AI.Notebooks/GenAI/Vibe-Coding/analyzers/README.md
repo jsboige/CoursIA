@@ -172,11 +172,11 @@ reader apprend avec l'un et embarque l'autre.
 - **Prong A** : vrai `Microsoft.CodeAnalysis` 4.12 (`netstandard2.0` compatible),
   verdict **SOTA-OK** (cf. infra de test `Microsoft.CodeAnalysis.CSharp.Analyzer.Testing`
   et `CSharpCodeFixTest`).
-- **Prong B** : discrimination sémantique sur les 5 règles (chaque règle a son
-  test « no diagnostic sur littéral littéral » ET « diagnostic sur variable
-  attaquant-contrôlée ») + discrimination de la suppression (per-rule vs all,
-  disable vs restore) + discrimination de préfixes de credentials (6 tests
-  AGSEC005 : 4 préfixes matchés, 1 littéral neutre, 1 littéral vide).
+- **Prong B** : les règles AGSEC001, AGSEC003 et AGSEC004 examinent si le
+  premier argument est constant ; AGSEC002 reconnaît une forme syntaxique de
+  concaténation SQL et AGSEC005 compare des préfixes de littéraux. Les tests
+  comprennent aussi des cas de suppression par pragma et de reconnaissance de
+  préfixes (4 préfixes matchés, 1 littéral neutre et 1 littéral vide pour AGSEC005).
 - **C.1** : pas d'erreur volontaire, `Build` et `Test` Successful attendus.
 - **C.2** : n/a (pas de notebook ici — `.cs` + `.csproj`).
 - **three-exercises-per-notebook** : n/a (pas un notebook).
