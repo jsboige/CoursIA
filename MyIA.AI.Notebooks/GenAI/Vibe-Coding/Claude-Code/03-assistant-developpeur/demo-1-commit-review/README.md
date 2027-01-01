@@ -85,7 +85,7 @@ git commit -m "Initial commit"
 
 Dans le dépôt d'essai, un nouveau fichier apparaît dans `git status --short` avec `??`, mais son contenu n'apparaît pas encore dans `git diff`. Après `git add -- calculatrice.py`, lisez `git diff --cached` : il montre la version indexée. Si vous modifiez ensuite le fichier, comparez cette version à `git diff`, qui montre les changements non indexés.
 
-Un `git diff` vide peut aussi signifier que toutes les modifications sont déjà indexées : comparez alors `git diff --cached` avant de conclure que le prochain commit sera vide. Sélectionnez également les tests qui correspondent aux changements retenus.
+Un `git diff` vide peut aussi signifier que toutes les modifications sont déjà indexées : comparez alors `git diff --cached` avant de conclure que le prochain commit sera vide. Choisissez les lignes que le lecteur doit examiner et les tests correspondant aux changements retenus ; chaque étape de l'historique doit raconter une décision.
 
 Si deux intentions se mêlent dans un fichier déjà suivi, `git add -p -- calculatrice.py` permet d'examiner les fragments avant de les indexer. Par exemple, examinez séparément la gestion d'un diviseur nul et l'ajout d'une fonction de puissance. Des changements voisins peuvent toutefois être présentés dans un même bloc : vérifiez que la sélection reste cohérente et testable.
 
