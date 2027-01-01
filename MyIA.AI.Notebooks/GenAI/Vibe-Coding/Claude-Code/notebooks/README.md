@@ -10,6 +10,8 @@ Cette série de notebooks Jupyter permet d'apprendre et d'expérimenter avec Cla
 - **Vous industrialisez** : les deux derniers carnets couvrent les agents intégrés et les sous-agents, puis l'automatisation par scripts, commandes slash et hooks.
 - **Vous n'avez pas de clé API** : le mode simulation décrit plus bas permet de rédiger et de relire les carnets sans consommer de quota.
 
+**Précision importante :** ce réglage n'est pas transmis de la même façon dans tous les carnets. Les sorties enregistrées peuvent être lues sans appel ; avant toute exécution, consultez la distinction entre les carnets 01–02 et 03–05 dans la section [mode simulation](#mode-simulation-sans-api).
+
 ## Prérequis
 
 Avant d'exécuter ces notebooks, assurez-vous d'avoir :
@@ -41,6 +43,8 @@ Avant d'exécuter ces notebooks, assurez-vous d'avoir :
 
 Les durées sont indicatives et valent pour une lecture active ; le mode simulation décrit plus bas permet de parcourir les carnets sans clé API.
 
+Pour une lecture sans appel externe, consultez les sorties déjà enregistrées : le réglage de simulation doit être vérifié par carnet avant toute réexécution. Les numéros construisent progressivement une revue ; le carnet 04 permet aussi d'examiner directement un contre-exemple numérique.
+
 ## Approfondissements (Découverte)
 
 Cette série ne porte aucun palier lettré : la gradation est portée par la numérotation du parcours principal. Les prolongements sont dans les documents voisins :
@@ -49,6 +53,16 @@ Cette série ne porte aucun palier lettré : la gradation est portée par la num
 - **la cheat sheet** des commandes et raccourcis : [CHEAT-SHEET.md](../docs/CHEAT-SHEET.md) ;
 - **l'index de la série Claude Code**, qui liste les autres livrables du module : [../../README.md](../../README.md) ;
 - **la règle de lecture** des README de série, exposée à la racine du dépôt, dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
+
+### Lire les traces du parcours
+
+- **01 — Forme et contenu.** Dans la sortie enregistrée « La capitale australienne est Canberra. », on compte cinq mots séparés par des espaces. Le décodage de l'enveloppe JSON de la CLI ne garantit pas que le document demandé au modèle soit complet. Le carnet montre un JSON tronqué, puis une réponse corrigée contenant une clé `frameworks` : vérifiez aussi le schéma attendu, et distinguez réussite immédiate et réussite après relance.
+- **02 — Continuité.** Avec `claude -p` et l'option de continuation `-c`, comparez une question dépendant d'un choix précédent à la même question isolée. La trace enregistrée rapporte une commande de liste des sessions inconnue et une tentative de bifurcation qui dépasse 60 secondes ; elle ne décrit pas nécessairement votre version ni l'interface interactive. Pour comparer deux variantes, consignez leur point de départ et vérifiez chaque reprise.
+- **03 — Pièces fournies.** Lisez [le programme principal](examples/sample_project/main.py), [les utilitaires](examples/sample_project/utils.py) et [leurs tests](examples/sample_project/tests/test_utils.py). Distinguez les références `@` des cellules qui lisent elles-mêmes un fichier et placent son contenu dans la demande. Comparez les consignes produites à [l'exemple de contexte](examples/CLAUDE.md).
+- **04 — Contre-exemple.** Pour les valeurs un milliard, un milliard plus un et un milliard plus deux, les écarts à la moyenne sont −1, 0 et 1 : l'écart-type de population vaut environ 0,8165. Dans la trace, la différence entre moyenne des carrés et carré de la moyenne donne `0.0000`, tandis que deux passes et Welford donnent `0.8165` ; le projet arrondit ensuite son rapport à deux décimales. Une identité exacte sur papier ne garantit pas la précision en flottants. Un rôle décrit dans une réponse ne prouve pas une délégation à un sous-agent ; l'exemple parallèle du carnet est désactivé. Les 19 tests enregistrés ont utilisé une copie temporaire : vérifiez le fichier effectivement exécuté, car le code prévoit un repli.
+- **05 — Contrôles distincts.** Le contrôle de présence d'un fichier de tests peut donner un avis favorable à un fichier vide. Cela ne démontre pas que des tests ont été exécutés ni que le calcul est correct : ajoutez une assertion avec une valeur attendue et exécutez-la. De même, un contrôle Python simulé ne prouve pas qu'un hook réel a été déclenché dans une session.
+
+Pour comparer une revue spécialisée à une demande unique, gardez la même version du projet, le même modèle et un budget comparable ; mesurez séparément les défauts retrouvés, les alertes injustifiées et les modifications qui cassent un test existant.
 
 ## Structure du Répertoire
 
@@ -95,6 +109,8 @@ SIMULATION_MODE = True
 ```
 
 Les appels a Claude seront simules avec des réponses d'exemple.
+
+Cette instruction générale doit être précisée : dans les carnets 01 et 02, la cellule de configuration transmet la valeur locale à `helpers.claude_cli.SIMULATION_MODE`. Choisissez `True` avant d'exécuter cette cellule. Dans les cellules de configuration des carnets 03, 04 et 05, les fonctions sont importées sans cette affectation ; dans un noyau neuf, le module démarre avec `SIMULATION_MODE = False`. Une variable locale seule ne suffit donc pas à garantir la simulation pour ces carnets. Pour éviter tout appel externe, limitez-vous aux sorties enregistrées ou aux calculs locaux, ou vérifiez explicitement l'état du module avant chaque essai. Un noyau déjà utilisé peut conserver un état différent.
 
 ## Coûts API
 
@@ -159,6 +175,8 @@ Le répertoire `examples/` contient des fichiers pour les exercices des notebook
    echo $ANTHROPIC_AUTH_TOKEN
    ```
 2. Consultez [INSTALLATION-CLAUDE-CODE.md](../docs/INSTALLATION-CLAUDE-CODE.md)
+
+La commande précédente affiche la valeur du jeton : ne l'exécutez pas dans une sortie enregistrée ou partagée. Pour vérifier uniquement sa présence sous Bash, utilisez `if [ -n "$ANTHROPIC_AUTH_TOKEN" ]; then printf 'Jeton présent\n'; else printf 'Jeton absent\n'; fi` ; ne recopiez jamais sa valeur.
 
 ### Timeout lors de l'exécution
 
