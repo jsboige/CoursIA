@@ -1,0 +1,10 @@
+date: '2026-12-31'
+by: myia-ai-01:vllm
+python_sha: ed4d064d5793113479b16f876aaea70f5c69731e
+content_python_sha: 827c960af35f0703917879e76f35bdfae73ca7d1e68a62d1e27347d7453b1561
+rust_sha: d6140a5ac50c7e111f07736db756060cc5e67019
+content_rust_sha: 1212397637685bc037b978477df9109c7e0e678a46f9d5e8698dce04bfa0c29d
+reason: 'audit a la main de ce cycle : les 2 cellules de code du jumeau Rust produisent
+  un texte identique a celui du jumeau Python ; re-execution dans un noyau rust neuf
+  (2 cellules, 0 erreur, compteurs sequentiels 3 puis 4)'
+audit_kind: manual

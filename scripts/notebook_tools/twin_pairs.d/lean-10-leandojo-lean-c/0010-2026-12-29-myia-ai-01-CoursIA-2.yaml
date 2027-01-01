@@ -1,0 +1,9 @@
+date: '2026-12-29'
+by: myia-ai-01:CoursIA-2
+python_sha: e1396bbe50fb46714993cf0b6d4a4870582f7cfa
+csharp_sha: 5a4022e7da4ea485e37a4371ff69bd201755da1a
+content_python_sha: 426887c069bfb54d9149ac8229b3b98fc285bcb6327a698ee0e80fcf2510dc2f
+content_csharp_sha: e1e4292145bbd7268d184d2c7b167eb5f8c276002b22678eec5076182d49b6a7
+reason: 'chemins cites corriges dans le carnet C# (cellules 39 et 46) : les tests
+  de l''organe vivent dans MyIA.AI.Notebooks/SymbolicAI/Lean/tests/'
+audit_kind: manual

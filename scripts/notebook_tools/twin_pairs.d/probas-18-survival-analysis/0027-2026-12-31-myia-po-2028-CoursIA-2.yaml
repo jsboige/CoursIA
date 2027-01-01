@@ -1,0 +1,10 @@
+date: '2026-12-31'
+by: myia-po-2028:CoursIA-2
+python_sha: 0dc44456258bf31fee172bb45af4de4805fdb78a
+csharp_sha: d3f82b11b0862d22bd51bfea6ac78b077a5c164e
+content_python_sha: 2ead3032469c83115c5ba54fa3cf8b701fb5154c59547c0a73ff248139ee2d96
+content_csharp_sha: 551d6f0249a79becbb76dad1f79e323a713aac6c19c8f67084e1bb379dc19fd5
+reason: 'Asymetrie de support visuel intentionnelle de cette fournee #29868 : figure
+  predictive calculee dans le carnet Python, jumeau Infer.NET C# inchange. Re-execution
+  Python complete, 0 erreur, cell count stable ; rendu inspecte.'
+audit_kind: manual

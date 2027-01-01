@@ -1,0 +1,11 @@
+date: '2026-12-29'
+by: myia-po-2028:CoursIA-2
+python_sha: cb049f19e82d6457abb51b2015cb83696f91c7f9
+csharp_sha: 56a958eaddf2c5797b808a6b3dfc152c1c43b2c4
+content_python_sha: a82f5c95900f37206fd68569adb0ee487e27c9b3428a6fdc8621a681303f604b
+content_csharp_sha: 82cc044d9b528f552b8cd1cbcae3e0dfca1ac8a3f4e9a76aef67c353cca679be
+reason: 'Rescellage apres rebase sur origin/main : correction de citation Lot B cas
+  5 (#35231) dans les trois carnets (arXiv:2004.03819 faux -> Zyla et al., PDG, Prog.
+  Theor. Exp. Phys. 2020, 083C01), aucune valeur mesuree modifiee ; le carnet Python
+  a aussi avance sur main entre-temps.'
+audit_kind: manual

@@ -91,3 +91,206 @@
 /* 6. Variante ultra-dense (`.dense-list.xl-dense`) : définition portée par
  *    le thème. Elle sert toujours la slide « Généralisation et
  *    surapprentissage », dont les longues lignes se replient deux fois. */
+
+/* 7. CONTRAT FIGURE (campagne deck 06, #31388, lots 1 et 2).
+ *
+ *    Trois défauts mesurés sur le rendu servi (deck 06, 127 diapos
+ *    mesurees sur le serveur servi, lot `img-metrics4.json` et suivants) :
+ *
+ *      (a) les figures sont posees DANS LE FLOT : une image en flux se
+ *          centre, pousse le texte et laisse la moitie de la diapo
+ *          vide (motif `docs/reference/slides-layout-pattern.md`, regle 3) ;
+ *      (b) les grilles `.img-grid` donnent a chaque figure une BOITE A
+ *          LARGEUR FIXE (`width: 46%`) : `object-fit: contain` letterbox
+ *          alors la figure dans la boite et laisse une bande vide ;
+ *      (c) les plafonds de hauteur sont poses DIAPO PAR DIAPO dans les
+ *          `<style scoped>` de `slides.md` (60 px a 150 px), sans que
+ *          le budget corresponde a la geometrie de la diapo.
+ *
+ *    Le contrat remplace (b) et (c) par une regle unique : la figure
+ *    garde son rapport d'aspect, la diapo declare son budget.
+ *
+ *      - `.fig-band` : le bloc de figures, pose EN ABSOLU par la diapo
+ *        (position, largeur et `--fig-h` en style inline). Jamais dans
+ *        le flot.
+ *      - `.fig-band img` : `width: auto` (pas de boite a largeur fixe),
+ *        `max-height: var(--h, var(--fig-h))`, `max-width: 100%`. La figure
+ *        est donc peinte a son rapport naturel, bornee par le budget de la
+ *        diapo -- et non etiree dans une boite.
+ *      - `--h` : budget de hauteur PROPRE a une figure, pose sur le `<img>`
+ *        (`style="--h: 200px;"`). Il permet a une bande de plusieurs
+ *        figures de partager le budget vertical entre elles : la regle
+ *        `.fig-band img` lit `--h` avant `--fig-h`.
+ *      - `.fig-col` : la colonne de texte qui cede la place a la figure
+ *        (`--text-w`).
+ *
+ *    Le titre reste en pleine largeur : le layout `two-cols` est
+ *    abandonne pour les diapos a figure (le filet du `h1` du theme suit
+ *    la colonne et coupe la barre de titre en deux). Exception declaree :
+ *    la diapo 114 est une fiche plein cadre, sans titre ni texte.
+ *
+ *    Lot 1 (fournée appliquee) : diapos 10, 11, 12, 14, 15, 19, 30, 39,
+ *    49, 106, 114. Surface peinte des figures, mesure avant / apres :
+ *    diapo 49 x4,3 ; diapo 114 x1,5 ; diapos 39, 10 et 19 x1,3 ; diapos 12
+ *    et 15 : surface egale ou inferieure, mais figure peinte a son echelle
+ *    naturelle (elle etait etiree, donc floue). Hors contrat, mais
+ *    touchées par le lot : la diapo 47 garde sa grille propre
+ *    (`.resnet-frame`, deux cadres `v-click` apparies) et voit seulement le
+ *    plafond de sa figure passer de 135 px a 170 px (surface x1,4) ; la
+ *    diapo 69 est ecartee, sa figure etant remplacee par la PR #35667.
+ *
+ *    Lot 2 (fournée appliquee) : diapos 16, 28, 32, 34, 36, 38, 54, 55,
+ *    62, 74, 76, 104 -- les diapos `two-cols` qui portent une figure. Le
+ *    layout `two-cols` cede la place a `default` (le filet du titre
+ *    redevient continu : 475 px -> 884 px de large), le texte passe en
+ *    `.fig-col` (50 % ou 55 % de la largeur utile) et les figures dans une
+ *    bande absolue a droite (400 px ou 440 px de large, budget vertical de
+ *    430 px sous le titre). La geometrie de chaque bande est calculee par
+ *    remplissage d'eau : aucune figure n'est agrandie au-dela de son
+ *    echelle naturelle, et quand la somme des hauteurs naturelles depasse
+ *    le budget, la plus haute des figures est reduite la premiere, jusqu'a
+ *    ce que l'ensemble tienne. Surface peinte des figures des 12 diapos :
+ *    1279028 -> 1500720 (x1,17) ; diapo 55 x1,66 ; diapo 54 x1,44 ; diapo
+ *    74 x1,41 ; diapo 36 x1,40. La diapo 28 recule (x0,86) : sa figure y
+ *    etait etiree a 1,17 de son echelle naturelle, elle est desormais
+ *    peinte a son echelle. Les references de carnet restent dans la colonne
+ *    ou la mise en page d'origine les placait : colonne de texte (diapos
+ *    28, 54, 55, 104) ou sous les figures (diapos 32, 34).
+ *
+ *    Lot 3 (fournée appliquee) : diapos 44, 45, 50, 51, 115 -- les grilles
+ *    `.img-grid` dont les figures sont des schemas. Le texte passe en
+ *    `.fig-col` (300 px) et les figures dans une bande absolue a droite
+ *    (576 px de large, 434 px de haut sous le titre). La bande est une PILE
+ *    de rangees (`.fig-row`), chacune portant la hauteur que donne le
+ *    remplissage d'eau : la hauteur d'une rangee est le plus haut plafond de
+ *    ses figures, et si la somme des rangees depasse le budget, TOUTES les
+ *    rangees sont reduites du meme facteur (aucune figure n'est sacrifiee au
+ *    profit d'une autre). Chaque figure est bornee en largeur (largeur de sa
+ *    cellule) ET en hauteur (hauteur de sa rangee) : sa boite EST son
+ *    contenu peint, donc plus de letterbox -- c'est la regle (b) du
+ *    contrat, appliquee aux grilles. Surface peinte des figures, mesure
+ *    avant / apres : diapo 44 x1,31 (131875 -> 172151 px car la grille
+ *    laissait passer deux figures sous le cadre -- 120906 px visibles sur
+ *    les 131875 peints -- et en agrandissait une de 1,10) ; diapo 45 x2,34 ;
+ *    diapo 50 x2,86 ; diapo 51 x2,93 ; diapo 115 x5,28. Total des cinq
+ *    diapos : 345438 -> 827327 px car (x2,40).
+ *    Aucune figure n'est agrandie : la plus grande echelle atteinte est 1,00
+ *    (diapo 51, `img_059`, a l'echelle naturelle). La grille laissait aussi
+ *    passer une figure sous le cadre sur les diapos 45 (`img_040`) et 51
+ *    (`img_061`).
+ *
+ *    Ecartees du lot 3, et dit ici : diapos 108, 109 et 113. Leurs figures
+ *    sont, pour l'essentiel, des equations exportees en basse resolution
+ *    (largeurs de 82 a 426 px, hauteurs de 21 a 63 px) : peintes a l'echelle
+ *    naturelle, elles seraient illisibles, et le contrat interdit
+ *    l'agrandissement (huit le sont aujourd'hui, jusqu'a 2,09). Les traiter
+ *    suppose de recomposer les equations en KaTeX -- une tache de contenu,
+ *    pas de mise en page (issue #36053). Sur la diapo 113, les deux
+ *    diagrammes -- qui n'etaient pas des equations -- sont regles au lot 5.
+ *
+ *    Lot 4 (fournée appliquee) : diapos 11, 30, 38, 40, 46, 49, 56, 106,
+ *    111 -- les bandes des lots 1 et 2, dont le budget vertical ne suivait
+ *    pas la geometrie de la diapo, et les quatre composites `two-cols` a
+ *    figures composees (40, 46, 56, 111). La geometrie de chaque diapo est
+ *    recalculee : largeur de la colonne de texte, largeur de la bande,
+ *    repartition des figures en rangees. Chaque candidat est MESURE sur le
+ *    rendu servi ; sont ecartees ceux qui agrandissent une figure, en font
+ *    sortir une du cadre, laissent le texte recouvrir la bande, ou peignent
+ *    une taille autre que celle du modele (ecart > 5 %). L'objectif est la
+ *    surface peinte ; a moins de 5 % du maximum, le texte qui se replie le
+ *    moins l'emporte ; un candidat plus grand mais qui retrecit une figure
+ *    est ecarte (diapos 40 et 115). Deux repartitions de la largeur d'une
+ *    rangee sont mesurees : cellules egales, ou cellules proportionnelles
+ *    aux largeurs naturelles -- dans ce second cas les figures d'une rangee
+ *    sont a la meme echelle tant que la largeur de la bande les limite
+ *    (diapo 30 : deux figures a 0,59). Surface peinte des figures, mesure
+ *    avant / apres : diapo 11 x1,71 ; 30 x2,20 ; 38 x1,15 ; 40 x1,74 ;
+ *    46 x1,81 ; 49 x2,06 ; 56 x1,80 ; 106 x2,21 ; 111 x2,94. Total des neuf
+ *    diapos : 834861 -> 1536764 px carres (x1,84). Aucune figure n'est
+ *    agrandie : la plus grande echelle atteinte est 1,00 (diapos 40, 56,
+ *    106, 111) ; aucune ne sort du cadre. Sur les diapos 40, 46 et 56, la
+ *    place va vers la figure la plus grande, dont les annotations deviennent
+ *    lisibles, et les figures secondaires reculent (de 17 % a 48 % en
+ *    largeur sur les diapos 40 et 46) : elles restent sous le seuil de
+ *    lisibilite, ce qui releve du contenu (decouper la diapo), pas de la
+ *    mise en page. La diapo 56 garde une colonne de texte large (540 px) :
+ *    son bloc de deux formules en affichage passe sous le cadre des que la
+ *    colonne descend sous 520 px (bas du bloc a 546 px pour 500 px de
+ *    colonne, a 506 px pour 520 px ; le cadre finit a 520 px).
+ *
+ *    Lot 5 (fournée appliquee) : diapos 8, 47, 48, 52, 53 et 113 -- les
+ *    grilles propres de diapos a etapes et la grille d'equations de la diapo
+ *    113. Ces diapos gardent leur structure (colonnes, revelation par clic) :
+ *    seuls les plafonds de hauteur des figures, la part de leur colonne et
+ *    l'ecart entre les etapes changent. Chaque valeur est MESUREe sur le
+ *    rendu servi -- un candidat est ecarte s'il fait deborder le cadre, s'il
+ *    agrandit une figure au-dela de son echelle naturelle, ou s'il retire de
+ *    la surface a une figure. Surface peinte des figures, avant / apres :
+ *    diapo 8 x1,53 ; 47 x1,42 ; 48 x1,27 ; 52 x1,31 ; 53 x2,39 ; 113 x2,07
+ *    (les deux diagrammes de la diapo 113, peints a 0,14 et 0,16 de leur
+ *    echelle naturelle, passent a 0,35 et 0,41). Total des six diapos :
+ *    442213 -> 685035 px carres (x1,55). Contreparties mesurees : sur la
+ *    diapo 52 le texte passe de 16 a 15 px et l'ecart entre les deux rangees
+ *    de 24 a 16 px -- sans cela le texte, qui commande la hauteur de la
+ *    diapo, ne laisse pas de place aux figures ; sur la diapo 113 la liste
+ *    passe en deux colonnes, ce qui libere la place des diagrammes.
+ *
+ *    Restent a traiter, residuel mesure : diapo 77 (`two-cols` a figure
+ *    composee : la colonne de droite porte les formules en affichage, qui
+ *    demandent la largeur -- la figure y est a 0,78 de son echelle naturelle,
+ *    la limite est la colonne, pas le cadre), 108 et 109 (equations exportees,
+ *    cf. ci-dessus, issue #36053), 5, 17, 29, 31, 107, 110 (`two-cols` sans
+ *    figure : le filet du titre reste coupe), 78 (ligne de source du
+ *    pseudocode a 11 px sous le bas du contenu ; sans figure) et 69 (apres la
+ *    PR #35667). */
+.slidev-layout .fig-band {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.slidev-layout .fig-band.stack {
+  flex-direction: column;
+}
+.slidev-layout .fig-band.cols2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  justify-items: center;
+}
+/* 7b. Bande en rangees (lot 3) : les grilles `.img-grid` deviennent une
+ *     pile de rangees `.fig-row`. Chaque rangee porte sa hauteur (calculee
+ *     par remplissage d'eau) et chaque figure la largeur de sa cellule
+ *     (`max-width` en style inline). Bornee en largeur ET en hauteur, la
+ *     figure garde son rapport d'aspect et sa boite EST son contenu peint :
+ *     c'est la regle (b) du contrat, appliquee aux grilles. La largeur de
+ *     cellule est calculee, pas devinee : cellules egales, ou cellules
+ *     proportionnelles aux largeurs naturelles (lot 4) -- dans ce dernier
+ *     cas les figures d'une rangee sont a la meme echelle tant que la
+ *     largeur de la bande les limite. */
+.slidev-layout .fig-band.grid {
+  flex-direction: column;
+  align-items: stretch;
+}
+.slidev-layout .fig-band.grid .fig-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  min-height: 0;
+}
+.slidev-layout .fig-band.grid .fig-row img {
+  max-height: 100%;
+}
+.slidev-layout .fig-band img {
+  width: auto;
+  height: auto;
+  min-width: 0;
+  max-width: 100%;
+  max-height: var(--h, var(--fig-h, 220px));
+  object-fit: contain;
+}
+.slidev-layout .fig-col {
+  max-width: var(--text-w, 52%);
+}

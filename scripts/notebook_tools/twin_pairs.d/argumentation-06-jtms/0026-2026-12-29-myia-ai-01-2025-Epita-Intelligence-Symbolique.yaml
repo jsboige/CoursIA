@@ -1,0 +1,12 @@
+date: '2026-12-29'
+by: myia-ai-01:2025-Epita-Intelligence-Symbolique
+python_sha: a37e3bfb73e990299fe3f64376817399ba6cb68c
+csharp_sha: 633028765713ffd817a4169097c61488bc419b04
+content_python_sha: 30eab7be1f615c07a35091997eddc256f6dec1a0d79d04ace7f3c29ed4272fa7
+content_csharp_sha: fb775bc0ca5910063814452c23b3935f5e20d1bc896c55287ad55f45f48fe2f5
+rust_sha: c79b1a9c6a90290f13615c1818288606f49b6f13
+content_rust_sha: 9ef332b3b5b3c04ca7edd4d392cc19e2a45f9e046a472add7a71afcb6b441a96
+reason: 'Lecture des trois carnets : la meme puce Markdown de plus dans la lecture
+  du contrefactuel, cotes Python et Rust (cellule 16). Cote C#, inchange, pas de contrefactuel
+  (difference declaree). Aucun code, aucune sortie.'
+audit_kind: manual

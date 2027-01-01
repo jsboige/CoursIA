@@ -153,7 +153,7 @@
           transform: text
         rust:
           cell: 13
-          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*(Entrainement\\ CFR\\ sur\\ Kuhn\\ Poker)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*==================================================[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*Iterations:\\ 10000[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*Utilite\\ finale\\ J1:\\ \\-0\\.0334[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*Exploitabilite:\\ 0\\.001486[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\Z"
+          pattern: "\\A[ \\t\\r\\n]*(?:[\\r\\n]+(?:[ \\t]*\\d+%\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*))*[ \\t\\r\\n]*(Entrainement\\ CFR\\ sur\\ Kuhn\\ Poker)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:[\\r\\n]+(?:[ \\t]*\\d+%\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*))*[ \\t\\r\\n]*==================================================[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:[\\r\\n]+(?:[ \\t]*\\d+%\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*))*[ \\t\\r\\n]*Iterations:\\ 10000[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:[\\r\\n]+(?:[ \\t]*\\d+%\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*))*[ \\t\\r\\n]*Utilite\\ finale\\ J1:\\ \\-0\\.0334[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:[\\r\\n]+(?:[ \\t]*\\d+%\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*))*[ \\t\\r\\n]*Exploitabilite:\\ 0\\.001486[ \\t\\r\\n]*(?:[\\r\\n]+(?:[ \\t]*\\d+%\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*))*[ \\t\\r\\n]*\\Z"
           transform: text
     - id: c15_text
       description: "Sortie de la cellule 16, texte identique au jumeau Python"
@@ -215,7 +215,7 @@
           transform: text
         rust:
           cell: 25
-          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*(Entrainement\\ MCCFR\\.\\.\\.)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*MCCFR\\ apres\\ 50000\\ iterations:[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\ \\ Utilite\\ finale:\\ \\-?\\d+\\.\\d+[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\Z"
+          pattern: "\\A[ \\t\\r\\n]*(?:[\\r\\n]+(?:[ \\t]*\\d+%\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*))*[ \\t\\r\\n]*(Entrainement\\ MCCFR\\.\\.\\.)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:[\\r\\n]+(?:[ \\t]*\\d+%\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*))*[ \\t\\r\\n]*MCCFR\\ apres\\ 50000\\ iterations:[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:[\\r\\n]+(?:[ \\t]*\\d+%\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*))*[ \\t\\r\\n]*\\ \\ Utilite\\ finale:\\ \\-?\\d+\\.\\d+[ \\t\\r\\n]*(?:[\\r\\n]+(?:[ \\t]*\\d+%\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*))*[ \\t\\r\\n]*\\Z"
           transform: text
     - id: c25_utilite_finale
       description: "Sortie de la cellule 25 : utilité finale du MCCFR external sampling (50 000 itérations, tirage non graine), lue sur la ligne `Utilite finale: <nombre>` de chaque côté ; grandeur numérique comparée à la tolérance 0.001, soit environ 12 écarts-types de 30 tirages mesurés sur le carnet Python (écart-type 0.000079, étendue 0.00028, moyenne -0.055476) ; valeurs relevées : Python -0.0554 (réexécution sur main, PR #35073), Rust -0.0556 ; valeur théorique -1/18 = -0.0556"
@@ -362,7 +362,7 @@
           transform: text
         rust:
           cell: 47
-          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*(\\ \\ \\ Infosets\\ compares\\ :\\ 12)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\ \\ \\ ecart\\ max\\ sur\\ les\\ strategies\\ moyennes\\ =\\ 8\\.33e\\-16[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\ \\ \\ \\->\\ le\\ circuit\\ reproduit\\ CFRSolver\\ a\\ \\~1e\\-12[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\Z"
+          pattern: "\\A[ \\t\\r\\n]*(?:[\\r\\n]+(?:[ \\t]*\\d+%\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*))*[ \\t\\r\\n]*(\\ \\ \\ Infosets\\ compares\\ :\\ 12)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:[\\r\\n]+(?:[ \\t]*\\d+%\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*))*[ \\t\\r\\n]*\\ \\ \\ ecart\\ max\\ sur\\ les\\ strategies\\ moyennes\\ =\\ 8\\.33e\\-16[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:[\\r\\n]+(?:[ \\t]*\\d+%\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*))*[ \\t\\r\\n]*\\ \\ \\ \\->\\ le\\ circuit\\ reproduit\\ CFRSolver\\ a\\ \\~1e\\-12[ \\t\\r\\n]*(?:[\\r\\n]+(?:[ \\t]*\\d+%\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*))*[ \\t\\r\\n]*\\Z"
           transform: text
     - id: c50_text
       description: "Sortie de la cellule 51, texte identique au jumeau Python"
@@ -424,7 +424,7 @@
           transform: text
         rust:
           cell: 57
-          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*(8a\\.\\ ecart\\ max\\ \\(iters=5000\\)\\ =\\ 2\\.89e\\-15)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*8b\\.\\ A\\ completer\\ :\\ remplacer\\ la\\ colonne\\ par\\ la\\ ligne\\ et\\ observer\\.[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\Z"
+          pattern: "\\A[ \\t\\r\\n]*(?:[\\r\\n]+(?:[ \\t]*\\d+%\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*))*[ \\t\\r\\n]*(8a\\.\\ ecart\\ max\\ \\(iters=5000\\)\\ =\\ 2\\.89e\\-15)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:[\\r\\n]+(?:[ \\t]*\\d+%\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*))*[ \\t\\r\\n]*8b\\.\\ A\\ completer\\ :\\ remplacer\\ la\\ colonne\\ par\\ la\\ ligne\\ et\\ observer\\.[ \\t\\r\\n]*(?:[\\r\\n]+(?:[ \\t]*\\d+%\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*))*[ \\t\\r\\n]*\\Z"
           transform: text
     - id: c59_text
       description: "Sortie de la cellule 60, texte identique au jumeau Python"

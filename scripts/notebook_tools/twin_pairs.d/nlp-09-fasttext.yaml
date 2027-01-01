@@ -2,11 +2,13 @@
   family: NLP
   python: MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb
   csharp: MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
-  bridge_verdict_reason: "Les deux carnets implémentent la même variante pédagogique from scratch ; la source n'invoque pas de moteur fastText externe."
+  bridge_verdict_reason: "Les carnets Python et C# implémentent la même variante pédagogique from scratch ; la source n'invoque pas de moteur fastText externe. Côté Rust (evcxr) : bibliothèque standard seule, sans les bibliothèques importées par le jumeau Python (matplotlib, numpy)."
   known_differences:
     - "Python utilise NumPy/Matplotlib, C# utilise MathNet pour les normales et BCL pour les calculs avec un graphique SVG."
     - "Les générateurs aléatoires diffèrent ; les mesures de convergence et voisinages varient malgré le même protocole."
     - "La variante explicite somme les sous-mots sans hachage ni vecteur atomique additionnel, contrairement au moteur de production."
     - "Tranche d'accents #16638 (01/12) : seul le carnet Python a ete retouche (accents du markdown) ; le C# ne porte pas ces passages. Asymetrie de forme assumee, sans ecart de contenu."
+    - "2026-12-29 (myia-ai-01:vllm, harnais nb_coder) : côté Rust ajouté, NLP-09-FastText-Subword-Vectors-Rust.ipynb, 30 cellules dont 10 de code, toutes exécutées sous evcxr sans erreur. figures : matplotlib côté Python, SVG écrit à la main côté Rust (cellules 14). bibliothèques Python remplacées par un calcul en bibliothèque standard Rust : matplotlib, numpy. conformité : 10 mesure(s) dans rust_conformance.d/nlp-09-fasttext-subword-vectors.yaml. écarts et cellules non mesurées : c9_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35257, Tolerances, cellule 9) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée ; c14: figure côté Python, 1 ligne(s) de son texte mesurée(s), 1 absente(s) ou différente(s) côté Rust : « perte initiale 3.381 -> finale 2.960 » ; c17_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35257, Tolerances, cellule 17) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée ; c22_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35257, Tolerances, cellule 22) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée"

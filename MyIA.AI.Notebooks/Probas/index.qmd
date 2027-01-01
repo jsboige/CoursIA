@@ -99,7 +99,7 @@ Deux moteurs d'inférence sont volontairement juxtaposés (Infer.NET C# exact pa
 
 ## Corpus bayésien — Infer.NET (C#/.NET Interactive)
 
-19 notebooks en `.NET Interactive` : du Setup aux frontières (causalité, GP, hiérarchiques, Kalman). Le moteur Infer.NET utilise **EP/VMP** (expectation propagation / variational message passing), donnant des résultats **déterministes** et rapides sur les modèles compatibles.
+Des notebooks en `.NET Interactive` : du Setup aux frontières (causalité, GP, hiérarchiques, Kalman). Le moteur Infer.NET utilise **EP/VMP** (expectation propagation / variational message passing), donnant des résultats **déterministes** et rapides sur les modèles compatibles.
 
 ::: {#infer-setup}
 :::
@@ -123,7 +123,7 @@ Gaussian Process creux, modèles hiérarchiques, filtre de Kalman, change-point 
 
 ## Corpus bayésien — PyMC (Python)
 
-14 notebooks en Python `pymc` : mêmes modèles 1-14 qu'Infer, en **MCMC NUTS**. Avantage : s'applique à presque tout modèle ; coût : stochasticité, temps de convergence variable, diagnostic R-hat/ESS nécessaire.
+Des notebooks en Python `pymc` reprennent notamment les modèles 1-14 d'Infer, en **MCMC NUTS**. Avantage : s'applique à presque tout modèle ; coût : stochasticité, temps de convergence variable, diagnostic R-hat/ESS nécessaire.
 
 ::: {#pymc-setup}
 :::

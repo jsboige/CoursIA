@@ -20,6 +20,11 @@ from urllib.request import Request, urlopen
 PROVER_DIR = Path(__file__).resolve().parent
 AGENT_TESTS_DIR = PROVER_DIR.parent
 RUNNER = AGENT_TESTS_DIR / "run_prover_bg.py"
+# La regle du tableau (#35514 point 3) est importee, pas recopiee : c'est le
+# meme module que le classifieur de run, lu par les deux recoltes.
+if str(AGENT_TESTS_DIR) not in sys.path:
+    sys.path.insert(0, str(AGENT_TESTS_DIR))
+from prover.verdicts import table_verdict  # noqa: E402
 OTEL_RE = re.compile(r"^\s*\[OTEL\] spans -> (.+?)\s*$", re.MULTILINE)
 TRACE_RE = re.compile(r"^Trace saved:\s*(.+?)\s+\(\d+ entries\)\s*$", re.MULTILINE)
 RESULT_RE = re.compile(r"^\[BG\] RESULT_SUCCESS (True|False)\s*$", re.MULTILINE)
@@ -34,6 +39,18 @@ FINAL_RE = re.compile(
 )
 EXIT_RE = re.compile(r"^\[BG\] EXIT code=(\d+)\s*$", re.MULTILINE)
 FILE_RE = re.compile(r"^\[BG\] FILE\s+(.+?)\s*$", re.MULTILINE)
+# Raison du refus de l'organe confine, portee par le message du prouveur
+# (#35521). Sans elle, un tableau dit "non mesure" sans dire pourquoi.
+ORGAN_REFUSED_RE = re.compile(
+    r"FINAL VERIFY ORGAN_REFUSED: no build was run\.\s*"
+    r"Admission refused by the organ:\s*(?P<reason>.*?)\.\s*"
+    r"(?:Original restored|NO verified archive)",
+    re.DOTALL,
+)
+ORGAN_REFUSED_NO_REASON_RE = re.compile(
+    r"FINAL VERIFY ORGAN_REFUSED: no build was run\.\s*"
+    r"Admission reason not captured\.",
+)
 
 
 class BenchError(RuntimeError):
@@ -181,8 +198,12 @@ def _validate_demo_target(demo_id: int) -> Path:
     return _demo_file(demo_id, DEMOS)
 
 
-def _run_arms_with_restore(target: Path, run_baseline, run_fleet) -> tuple[dict, dict]:
-    """Relance le second bras depuis les bytes d’origine et restaure toujours."""
+def _run_arms_with_restore(target: Path, run_baseline, run_fleet) -> tuple[dict, dict | None]:
+    """Relance le second bras depuis les bytes d’origine et restaure toujours.
+
+    Le second bras peut ne rien rendre (endpoint injoignable) : le premier
+    bras est alors conserve tel quel.
+    """
     original = target.read_bytes()
     try:
         baseline = run_baseline()
@@ -191,6 +212,96 @@ def _run_arms_with_restore(target: Path, run_baseline, run_fleet) -> tuple[dict,
         return baseline, fleet
     finally:
         target.write_bytes(original)
+
+
+def _arm_status(arm: dict | None, error: BenchError | None = None) -> dict:
+    """Etat d’un bras : mesure, ou absent avec la raison de son absence.
+
+    « absent » et « negatif » sont deux etats distincts : un bras qui n’a pas
+    ete lance ne se lit pas comme un bras qui a echoue. « mesure » dit que le
+    bras a rendu un resultat ; « proved » dit que ce resultat est une preuve
+    verifiee. Un run dont l’organe a refuse la verification finale porte
+    result_kind "unmeasured" et sa raison de refus.
+    """
+    if arm is None:
+        return {
+            "measured": False,
+            "proved": False,
+            "error_code": error.code if error is not None else "ARM_NOT_RUN",
+            "result_kind": None,
+            "reason": (str(error) if error is not None
+                       else "Le bras n’a pas ete lance."),
+        }
+    return {
+        "measured": True,
+        "proved": bool(arm.get("success")),
+        "error_code": arm.get("error_code"),
+        "result_kind": arm.get("result_kind"),
+        "reason": arm.get("unmeasured_reason"),
+    }
+
+
+def _comparison_payload(baseline: dict | None, fleet: dict | None,
+                        fleet_error: BenchError | None = None) -> dict:
+    """Compare les deux bras et dit lequel n’a pas ete mesure.
+
+    La parite et l’ecart de latence ne sont calcules que si les deux bras
+    ont rendu une mesure : sinon ils valent None, jamais un nombre
+    fabrique. Un tableau dont un bras manque le dit dans arms_status.
+    """
+    paired = baseline is not None and fleet is not None
+    if (baseline is not None and baseline.get("success")
+            and fleet is not None and fleet.get("success")):
+        status = "measured"
+    elif baseline is not None or fleet is not None:
+        status = "partial"
+    else:
+        status = "inconclusive"
+    return {
+        "status": status,
+        "paired": paired,
+        "same_demo": True, "same_iteration_budget": True,
+        "same_seed_applied": False,
+        "same_original_file_bytes": True,
+        "proof_parity": (baseline["proof_success"] == fleet["proof_success"]
+                         if paired else None),
+        "latency_delta_s_fleet_minus_baseline": (
+            round(fleet["elapsed_s"] - baseline["elapsed_s"], 3)
+            if paired else None),
+        "latency_improved": (fleet["elapsed_s"] < baseline["elapsed_s"]
+                             if paired else None),
+        "cost_delta_usd_fleet_minus_baseline": None,
+        "cost_limitation": "Le harnais ne fournit pas de coût vérifiable.",
+        "arms_status": {
+            "baseline": _arm_status(baseline),
+            "fleet": _arm_status(fleet, fleet_error),
+        },
+    }
+
+
+def _apply_table_verdict(payload: dict) -> dict:
+    """Attache au tableau le verdict du seuil (#35514 point 3).
+
+    Un tableau qui a perdu plus d'un quart de ses runs a une verification
+    finale refusee par l'organe n'a AUCUNE conclusion : le verdict le dit,
+    et la comparaison cesse d'annoncer "measured". Les raisons de refus
+    remontent avec lui -- sans elles, le tableau dit "non mesure" sans
+    dire pourquoi.
+    """
+    arms = payload.get("arms", [])
+    kinds = [arm.get("result_kind") for arm in arms]
+    reasons = [arm.get("unmeasured_reason") for arm in arms]
+    verdict = table_verdict(kinds, reasons)
+    payload["table_verdict"] = verdict
+    comparison = payload.get("comparison")
+    if isinstance(comparison, dict):
+        if (comparison.get("status") == "measured"
+                and verdict["conclusion"] == "sans_conclusion"):
+            comparison["status"] = "inconclusive"
+            comparison["sans_conclusion"] = (
+                "plus d'un quart des runs du tableau ne sont pas mesures")
+        payload["comparison"] = comparison
+    return verdict
 
 
 def _execute_comparison(args, endpoint: str, token: str | None,
@@ -215,16 +326,20 @@ def _execute_comparison(args, endpoint: str, token: str | None,
                 args.iterations, args.timeout_s, lock_owner_pid=os.getpid(),
             )
             payload["arms"].append(result)
-            if not result["success"]:
-                diagnostic = result.get("diagnostic")
-                message = "La baseline n’a pas fourni une preuve vérifiée."
-                if diagnostic:
-                    message += f" Diagnostic: {diagnostic}"
-                raise BenchError(result.get("error_code") or "BASELINE_FAILED", message)
             return result
 
+        fleet_error: BenchError | None = None
+
         def fleet_run():
-            probe_endpoint(endpoint, token, args.probe_timeout_s)
+            nonlocal fleet_error
+            try:
+                probe_endpoint(endpoint, token, args.probe_timeout_s)
+            except BenchError as exc:
+                # L'endpoint injoignable ne doit pas effacer la mesure du
+                # bras baseline deja rendue : la raison est portee, le
+                # tableau la compte.
+                fleet_error = exc
+                return None
             result = _launch_arm(
                 "fleet", args.demo_id, "claudish", args.iterations,
                 args.timeout_s, endpoint, token, lock_owner_pid=os.getpid(),
@@ -232,19 +347,27 @@ def _execute_comparison(args, endpoint: str, token: str | None,
             payload["arms"].append(result)
             return result
 
+        # Le bras fleet est toujours tente : l'echec du bras baseline ne
+        # l'annule pas. Mesure du 2026-12-31 (campagne #31453) : sur 7
+        # cellules de campagne sur 8, le baseline echouait en
+        # PROOF_NOT_VERIFIED et le bras fleet n'etait jamais lance -- le
+        # tableau perdait la mesure du bras de pointe, qui ne depend pas du
+        # baseline.
         baseline, fleet = _run_arms_with_restore(target, baseline_run, fleet_run)
-        payload["comparison"] = {
-            "status": "measured" if fleet["success"] else "inconclusive",
-            "same_demo": True, "same_iteration_budget": True,
-            "same_seed_applied": False,
-            "same_original_file_bytes": True,
-            "proof_parity": baseline["proof_success"] == fleet["proof_success"],
-            "latency_delta_s_fleet_minus_baseline": round(
-                fleet["elapsed_s"] - baseline["elapsed_s"], 3),
-            "latency_improved": fleet["elapsed_s"] < baseline["elapsed_s"],
-            "cost_delta_usd_fleet_minus_baseline": None,
-            "cost_limitation": "Le harnais ne fournit pas de coût vérifiable.",
-        }
+        payload["comparison"] = _comparison_payload(baseline, fleet, fleet_error)
+        _apply_table_verdict(payload)
+        if not baseline["success"]:
+            diagnostic = baseline.get("diagnostic")
+            message = ("La baseline n’a pas fourni une preuve vérifiée ; "
+                       "la comparaison est partielle.")
+            if diagnostic:
+                message += f" Diagnostic: {diagnostic}"
+            raise BenchError(baseline.get("error_code") or "BASELINE_FAILED", message)
+        if fleet is None:
+            if fleet_error is not None:
+                raise fleet_error
+            raise BenchError("FLEET_RUN_FAILED",
+                             "Le bras fleet n’a pas été lancé.")
         if not fleet["success"]:
             diagnostic = fleet.get("diagnostic")
             message = "Le bras fleet n’a pas fourni une preuve vérifiée."
@@ -254,6 +377,21 @@ def _execute_comparison(args, endpoint: str, token: str | None,
     finally:
         # The canonical prover lock remains held while bytes are restored.
         release_tree_lock(lock_path)
+
+
+def _refusal_reason(stdout: str) -> str | None:
+    """Raison du refus de l'organe, telle que le prouveur l'a ecrite.
+
+    Le prouveur l'ecrit dans son message FINAL VERIFY ORGAN_REFUSED (#35521).
+    La recolte doit la porter jusqu'au tableau : un run non mesure sans
+    raison ne se rejoue pas, il se devine.
+    """
+    match = ORGAN_REFUSED_RE.search(stdout)
+    if match:
+        return match.group("reason").strip()
+    if ORGAN_REFUSED_NO_REASON_RE.search(stdout):
+        return "Admission reason not captured."
+    return None
 
 
 def _launch_arm(arm: str, demo_id: int, provider: str, iterations: int,
@@ -270,7 +408,8 @@ def _launch_arm(arm: str, demo_id: int, provider: str, iterations: int,
     started = time.monotonic()
     try:
         completed = subprocess.run(command, cwd=PROVER_DIR.parent, env=env,
-                                   text=True, stdout=subprocess.PIPE,
+                                   text=True, encoding="utf-8", errors="replace",
+                                   stdout=subprocess.PIPE,
                                    stderr=subprocess.STDOUT, timeout=timeout_s,
                                    check=False)
     except subprocess.TimeoutExpired:
@@ -279,19 +418,29 @@ def _launch_arm(arm: str, demo_id: int, provider: str, iterations: int,
                 "elapsed_s": round(time.monotonic() - started, 3),
                 "iterations_budget": iterations, "actual_iterations": None,
                 "proof_success": False, "original_sorry": None,
-                "final_sorry": None, "tokens": None, "routing": {}}
+                "final_sorry": None, "tokens": None, "routing": {},
+                "result_kind": None, "unmeasured_reason": None}
     elapsed = time.monotonic() - started
     stdout = completed.stdout
     gate = "PROVIDER_GATE refusing to launch" in stdout
     lock = "[BG] LOCKED " in stdout
     exit_match = EXIT_RE.search(stdout)
+    # Le verdict et la raison de refus sont lus AVANT tout tri des cas
+    # d'echec : un run dont la verification finale a ete refusee par
+    # l'organe doit rester identifiable comme "non mesure", meme si la
+    # sortie du prouveur est par ailleurs incomplete. Sans cela la recolte
+    # ne peut ni compter les runs non mesures ni dire pourquoi.
+    final_match = FINAL_RE.search(stdout)
+    result_kind = final_match.group(2) if final_match else None
+    refusal_reason = _refusal_reason(stdout)
     if gate:
         return {"arm": arm, "provider": provider, "status": "runner_error",
                 "success": False, "error_code": "PROVIDER_UNCONFIGURED",
                 "elapsed_s": round(elapsed, 3), "iterations_budget": iterations,
                 "actual_iterations": None, "proof_success": False,
                 "original_sorry": None, "final_sorry": None, "tokens": None,
-                "routing": {}, "diagnostic": stdout[-2000:]}
+                "routing": {}, "diagnostic": stdout[-2000:],
+                "result_kind": result_kind, "unmeasured_reason": refusal_reason}
     file_match = FILE_RE.search(stdout)
     if file_match and "no file" in file_match.group(1).lower():
         return {"arm": arm, "provider": provider, "status": "runner_error",
@@ -299,8 +448,9 @@ def _launch_arm(arm: str, demo_id: int, provider: str, iterations: int,
                 "elapsed_s": round(elapsed, 3), "iterations_budget": iterations,
                 "actual_iterations": None, "proof_success": False,
                 "original_sorry": None, "final_sorry": None, "tokens": None,
-                "routing": {}, "diagnostic": file_match.group(1)}
-    if not (FINAL_RE.search(stdout) and exit_match and int(exit_match.group(1)) == 0):
+                "routing": {}, "diagnostic": file_match.group(1),
+                "result_kind": result_kind, "unmeasured_reason": refusal_reason}
+    if not (final_match and exit_match and int(exit_match.group(1)) == 0):
         diagnostic = completed.stdout[-2000:]
         error_code = ("PROVIDER_UNCONFIGURED" if gate else
                       "PROVER_TREE_LOCKED" if lock else
@@ -310,7 +460,8 @@ def _launch_arm(arm: str, demo_id: int, provider: str, iterations: int,
                 "elapsed_s": round(elapsed, 3), "iterations_budget": iterations,
                 "actual_iterations": None, "proof_success": False,
                 "original_sorry": None, "final_sorry": None, "tokens": None,
-                "routing": {}, "diagnostic": diagnostic}
+                "routing": {}, "diagnostic": diagnostic,
+                "result_kind": result_kind, "unmeasured_reason": refusal_reason}
     final_match = FINAL_RE.search(stdout)
     success_match = RESULT_RE.search(stdout)
     already_match = ALREADY_RE.search(stdout)
@@ -323,7 +474,8 @@ def _launch_arm(arm: str, demo_id: int, provider: str, iterations: int,
                 "elapsed_s": round(elapsed, 3), "iterations_budget": iterations,
                 "actual_iterations": None, "proof_success": False,
                 "original_sorry": None, "final_sorry": None, "tokens": None,
-                "routing": {}, "diagnostic": stdout[-2000:]}
+                "routing": {}, "diagnostic": stdout[-2000:],
+                "result_kind": result_kind, "unmeasured_reason": refusal_reason}
     backend_success = success_match.group(1) == "True"
     final_success = final_match.group(1) == "True"
     already_solved = already_match.group(1) == "True"
@@ -337,7 +489,8 @@ def _launch_arm(arm: str, demo_id: int, provider: str, iterations: int,
                 "elapsed_s": round(elapsed, 3), "iterations_budget": iterations,
                 "actual_iterations": None, "proof_success": False,
                 "original_sorry": None, "final_sorry": None, "tokens": None,
-                "routing": {}, "diagnostic": stdout[-2000:]}
+                "routing": {}, "diagnostic": stdout[-2000:],
+                "result_kind": result_kind, "unmeasured_reason": refusal_reason}
     # MultiAgentSorryProver.success is only true after its mandatory final
     # verification build (provers.py final_build_ok gate). A proof also has to
     # eliminate a real pre-run sorry in the target; already-solved/structural
@@ -364,6 +517,7 @@ def _launch_arm(arm: str, demo_id: int, provider: str, iterations: int,
                               if iterations_match and iterations_match.group(1) != "None" else None),
         "proof_success": proof_success, "build_verified": backend_success,
         "result_kind": final_match.group(2),
+        "unmeasured_reason": refusal_reason,
         "original_sorry": original_sorry,
         "final_sorry": final_sorry, "tokens": metrics["tokens"],
         "cost_usd": None,
@@ -387,7 +541,8 @@ def write_outputs(path: Path, payload: dict) -> tuple[Path, Path]:
     columns = ["arm", "provider", "status", "success", "elapsed_s",
                "iterations_budget", "actual_iterations", "proof_success",
                "original_sorry", "final_sorry", "cost_usd", "input_tokens",
-               "output_tokens", "total_tokens", "routing", "error_code"]
+               "output_tokens", "total_tokens", "routing", "error_code",
+               "result_kind", "unmeasured_reason"]
     with csv_path.open("w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=columns)
         writer.writeheader()
@@ -446,6 +601,9 @@ def main(argv: list[str] | None = None) -> int:
         _execute_comparison(args, endpoint, token, payload)
     except BenchError as exc:
         payload["error"] = {"code": exc.code, "message": str(exc)}
+        # Meme sur echec, le tableau porte son verdict : un tableau dont plus
+        # d'un quart des runs ne sont pas mesures ne conclut pas.
+        _apply_table_verdict(payload)
         try:
             json_path, csv_path = write_outputs(args.output, payload)
         except BenchError as output_error:

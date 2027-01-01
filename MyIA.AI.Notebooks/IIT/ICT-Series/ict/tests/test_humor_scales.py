@@ -13,6 +13,7 @@ exactement l'effet mesure par #20299.
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pytest
 
@@ -645,3 +646,145 @@ def test_deux_paliers_de_regimes_differents_ne_sont_pas_refuses():
     regimes = rapport["regimes"]
     assert regimes["p_2b"] != regimes["p_4b"]
     assert "regime_de_chargement" in rapport["regles"]
+
+
+# --- garde de non-ecrasement (#35334) ---------------------------------------
+
+
+def _artefact_ecrit(tmp_path, nom="palier.json", **kwargs):
+    """Ecrit un artefact lisible par le CLI et renvoie son chemin."""
+    chemin = tmp_path / nom
+    chemin.write_text(json.dumps(_artefact(**kwargs)), encoding="utf-8")
+    return chemin
+
+
+def _rapport_commite():
+    """Le rapport des paliers tel qu'il est commite dans la serie."""
+    return (
+        Path(__file__).resolve().parents[1]
+        / "results"
+        / "humor_llm_chain_scales_20299.md"
+    )
+
+
+def test_le_compte_des_lignes_disparues_est_une_soustraction_de_diff():
+    """Le compte annonce par le refus se mesure : c'est un diff, pas un chiffre pose."""
+    from ict.humor_scales import lignes_disparues
+
+    assert lignes_disparues("a\nb\nc\n", "a\nc\n") == 1
+    assert lignes_disparues("a\nb\n", "a\nb\n") == 0
+    # une ligne deplacee est comptee comme retiree : le compte est celui d'un
+    # diff de lignes, c'est-a-dire ce que la regeneration retirerait du texte.
+    assert lignes_disparues("a\nb\n", "b\na\n") == 1
+
+
+def test_un_rapport_tenu_a_la_main_n_est_pas_ecrase(tmp_path, capsys):
+    """Le garde refuse d'ecraser et ne touche pas au fichier (#35334)."""
+    from ict.humor_scales import (
+        CODE_REFUS_ECRASEMENT,
+        SENTINELLE_TENU_A_LA_MAIN,
+    )
+
+    artefact = _artefact_ecrit(tmp_path, model="qwen3.5-0.8b")
+    rapport = tmp_path / "rapport.md"
+    avant = (
+        "# rapport\n\n"
+        f"{SENTINELLE_TENU_A_LA_MAIN}\n\n"
+        "## Variante de graine\n\n"
+        "une lecture redigee que l'organe ne sait pas produire\n"
+    )
+    rapport.write_text(avant, encoding="utf-8")
+
+    rc = main(
+        [str(artefact), "--markdown", "--markdown-fichier", str(rapport)]
+    )
+    err = capsys.readouterr().err
+
+    assert rc == CODE_REFUS_ECRASEMENT
+    assert rapport.read_text(encoding="utf-8") == avant  # rien n'a ete ecrit
+    assert str(rapport) in err
+    assert "auraient disparu" in err
+    assert "Rien n'a ete ecrit" in err
+
+
+def test_un_rapport_non_marque_est_regenere(tmp_path):
+    """Sans sentinelle, le rapport se regenere comme aujourd'hui."""
+    from ict.humor_scales import CODE_REFUS_ECRASEMENT  # noqa: F401 (constante lue)
+
+    artefact = _artefact_ecrit(tmp_path, model="qwen3.5-0.8b")
+    rapport = tmp_path / "rapport.md"
+    rapport.write_text("contenu obsolete\n", encoding="utf-8")
+
+    rc = main(
+        [str(artefact), "--markdown", "--markdown-fichier", str(rapport)]
+    )
+
+    assert rc == 0
+    ecrit = rapport.read_text(encoding="utf-8")
+    assert ecrit != "contenu obsolete\n"
+    # le contenu ecrit est exactement le markdown que le CLI produit sur stdout
+    attendu = markdown(comparer([(artefact.stem, _artefact(model="qwen3.5-0.8b"))]))
+    assert ecrit == attendu
+
+
+def test_le_rapport_commite_des_paliers_est_declare_tenu_a_la_main():
+    """Le rapport commite porte la sentinelle : c'est la declaration elle-meme."""
+    from ict.humor_scales import SENTINELLE_TENU_A_LA_MAIN
+
+    chemin = _rapport_commite()
+    assert chemin.is_file()
+    contenu = chemin.read_text(encoding="utf-8")
+    assert SENTINELLE_TENU_A_LA_MAIN in contenu
+    # la sentinelle est en tete, avant le corps du rapport
+    assert contenu.index(SENTINELLE_TENU_A_LA_MAIN) < contenu.index("| palier |")
+
+
+def test_le_rapport_commite_refuse_la_regeneration_et_nombre_la_prose_perdue(
+    tmp_path, capsys
+):
+    """End-to-end sur les artefacts reels : le garde parle, et son compte se reverifie.
+
+    Le compte est recalcule ici **par un diff independant** (le module `difflib`
+    directement), jamais par la fonction de production -- un temoin qui ne
+    verrait que le code qu'il teste ne prouverait rien.
+    """
+    import difflib
+
+    from ict.humor_scales import CODE_REFUS_ECRASEMENT, _load
+
+    dossier = _rapport_commite().parent
+    noms = [
+        "humor_llm_chain_20299_0p8b.json",
+        "humor_llm_chain_20299_2b.json",
+        "humor_llm_chain_20299_4b.json",
+        "humor_llm_chain_20299_35b_a3b.json",
+    ]
+    artefacts = [(Path(nom).stem, _load(dossier / nom)) for nom in noms]
+
+    # cible : une copie du rapport commite (le garde ne doit rien y ecrire)
+    copie = tmp_path / "rapport_commite.md"
+    copie.write_text(_rapport_commite().read_text(encoding="utf-8"), encoding="utf-8")
+    avant = copie.read_text(encoding="utf-8")
+
+    rc = main(
+        [str(dossier / nom) for nom in noms]
+        + ["--markdown", "--markdown-fichier", str(copie)]
+    )
+    err = capsys.readouterr().err
+
+    assert rc == CODE_REFUS_ECRASEMENT
+    assert copie.read_text(encoding="utf-8") == avant  # rien n'a ete ecrit
+    assert str(copie) in err
+
+    # recomptage independant : le nombre de lignes retirees par le diff
+    regenere = markdown(comparer(artefacts))
+    attendu = sum(
+        1
+        for ligne in difflib.unified_diff(
+            avant.splitlines(), regenere.splitlines(), lineterm=""
+        )
+        if ligne.startswith("-") and not ligne.startswith("---")
+    )
+    assert attendu > 0
+    assert f"{attendu} ligne(s)" in err
+

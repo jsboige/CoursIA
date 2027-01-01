@@ -1,0 +1,12 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 6a72aed04641242cad01428e4db9e5e7fb3d4619
+csharp_sha: 99ab74a87d291b2f261fb6e8b541856bd71d9508
+content_python_sha: 07b27a9bf722f97ab10c14a68e5e00541642e6e650bd06ab0f04d4ea14f1c16d
+content_csharp_sha: 63d9a3bf28a23993f6434d7f1e8da3333d54458c5f33e7db34efee5fc4d5a537
+reason: 'Relecture des deux côtés après la fusion de main : côté Python, seule la
+  prose de huit cellules a changé depuis l''audit du 2026-12-27 (14 cellules de code
+  et leurs sorties identiques, comparées cellule par cellule) ; côté C#, seul le libellé
+  du lien de navigation vers le jumeau Python change, en [jumeau Python]. Parité de
+  fond inchangée.'
+audit_kind: manual

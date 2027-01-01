@@ -1,0 +1,11 @@
+date: '2026-12-30'
+by: myia-po-2028:claudish
+python_sha: bf2c2f7f9b284acdba80bcda4c7576b0eaeafab5
+csharp_sha: a84835447b5b55e38181f203b833453b52dc48d9
+content_python_sha: f27be7ab4ca18acafbf2e59406c86d8d996c94c42fbc03ae33f137df00516e5f
+content_csharp_sha: fb20710be362bfb1a7874b4f883a3f288c80db28a1c630ca93b3aedf5af0c7c1
+reason: 'Revue des changements limites au port C# : liens vers ICT-27 C#, ajout de
+  la MI controle issue des sorties, correction de la legende M/N ; reexecution 12
+  cellules sans erreur, echec G3 conserve. Les exercices C# restent des amorces contrairement
+  au Python.'
+audit_kind: manual

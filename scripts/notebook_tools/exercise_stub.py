@@ -41,9 +41,12 @@ not by a fixed order of removals.
 A bare `r"..."` is ambiguous between a Python raw string and a Rust raw
 string. It follows Python's escape-aware quote handling so an escaped quote
 cannot hide later code; Rust raw strings with hashes (`r#"..."#`) are
-recognized explicitly. An unclosed string or block comment leaves the
-remainder visible to the placeholder scan: malformed source must not hide a
-real `sorry`.
+recognized explicitly. A Lean block comment is read at DEPTH (`/-` opens,
+`-/` closes): the inner closing of `/- a /- b -/ sorry -/` closes the inner
+block, not the outer one, so a `sorry` that is genuinely inside a nested
+comment stays hidden and is not mistaken for a placeholder. An unclosed
+string or block comment leaves the remainder visible to the placeholder
+scan: malformed source must not hide a real `sorry`.
 """
 from __future__ import annotations
 
@@ -110,6 +113,11 @@ def _strip_literals_and_comments(src: str) -> str:
     a literal, anything else is code. The two kinds are recognised by
     POSITION -- a quote inside a comment is a quote of the comment, and a
     comment marker inside a literal belongs to the literal.
+
+    A Lean block comment nests: `/-` opens one, `-/` closes the innermost
+    one, and the block only ends when the depth returns to zero. The C# block
+    comment (`/* ... */`) does not nest, so it keeps closing on the first
+    `*/`.
     """
     out: list[str] = []
     i, n = 0, len(src)
@@ -126,12 +134,22 @@ def _strip_literals_and_comments(src: str) -> str:
             i = j + 2
             out.append(" ")
             continue
-        if ch == "/" and nxt == "-":  # Lean block comment
-            j = src.find("-/", i + 2)
-            if j < 0:
+        if ch == "/" and nxt == "-":  # Lean block comment, nested ones read
+            j, depth = i + 2, 1
+            while j < n and depth:
+                if src[j] == "/" and src[j + 1:j + 2] == "-":
+                    depth += 1
+                    j += 2
+                    continue
+                if src[j] == "-" and src[j + 1:j + 2] == "/":
+                    depth -= 1
+                    j += 2
+                    continue
+                j += 1
+            if depth:
                 out.append(src[i:])
                 break
-            i = j + 2
+            i = j
             out.append(" ")
             continue
         if ch == "-" and nxt == "-":  # Lean line comment

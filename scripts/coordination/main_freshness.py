@@ -149,6 +149,9 @@ ORGANES = (
     "scripts/coordination/tapis_acceptance.py",
     "scripts/coordination/tapis_age.py",
     "scripts/coordination/tapis_ancre.py",
+    # 01/01 (#29540) : le lecteur de l'etat de presence des entrees non
+    # couvertes change le motif de livraison, donc la selection du grain.
+    "scripts/coordination/tapis_artefact.py",
     "scripts/coordination/tapis_assiette.py",
     "scripts/coordination/tapis_attente.py",
     "scripts/coordination/tapis_avance.py",
@@ -178,6 +181,15 @@ ORGANES = (
     "scripts/coordination/tapis_fenetre.py",
     "scripts/coordination/tapis_fil_complet.py",
     "scripts/coordination/tapis_hors_flotte.py",
+    # 31/12 (#35810) : `tapis_hors_marqueur.py` lit le perimetre declare
+    # HORS de la ligne du marqueur : un module du chemin du tirage entre
+    # dans la liste avec sa premiere livraison.
+    "scripts/coordination/tapis_hors_marqueur.py",
+    # `tapis_joker.py` (la mesure d'un joker a un seul fichier suivi) entre
+    # dans le chemin du tirage avec sa premiere livraison : il pese sur la
+    # preuve par le diff, donc il doit correspondre a origin/main comme les
+    # autres modules du tirage.
+    "scripts/coordination/tapis_joker.py",
     "scripts/coordination/tapis_labels.py",
     "scripts/coordination/tapis_leger.py",
     "scripts/coordination/tapis_leger_fenetre.py",
@@ -204,6 +216,9 @@ ORGANES = (
     "scripts/coordination/tapis_qualification.py",
     "scripts/coordination/tapis_qualification_fil.py",
     "scripts/coordination/tapis_rapide.py",
+    # 31/12 (#35792) : `tapis_renommages.py` applique le registre des
+    # renommages a la preuve de livraison, des deux cotes de la comparaison.
+    "scripts/coordination/tapis_renommages.py",
     "scripts/coordination/tapis_repartie.py",
     "scripts/coordination/tapis_repli.py",
     "scripts/coordination/tapis_repli_cache.py",

@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-po-2028:CoursIA-2
+python_sha: 4b0b48aaa00ae91e452088ef1cceb2067ec3374c
+csharp_sha: 76befe7c357e1c1fc9d28d05bd5defbb2ee0cd0e
+content_python_sha: 56ac08cdeffcadc2eefb4dcb3004907fcf0e72dd5920cc89304efb52401c0a6d
+content_csharp_sha: 64a88fc63f6c4d53e52b6d774989e4024ffbb30df32933c1417ff9a6a2b70e85
+rust_sha: ea9681b074c04c6da7884d3948853eafde2243f8
+content_rust_sha: 345e07e873904de87cd6bf677f3c612c0492aa15ebd939c137f8eefb2cb62ad2
+reason: '34647 Greffe4 cellule 7 : 5 AFs -> 4 AFs (V1 + 3 expositions V2/V3/V4), cellules
+  5 et 7 reexecutees sur les trois kernels'
+audit_kind: manual

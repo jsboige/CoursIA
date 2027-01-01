@@ -1,3 +1,7 @@
+---
+paths: "{.claude/skills/pr-review/**,.github/**,docs/reference/pr-review-context.md}"
+---
+
 # Revue de PR — pointeur (corps chargé à la demande)
 
 S'applique à **tous les reviewers**, humains et bots (clusterManager-Myia, jsboige self-bot, ai-01 coordinateur).

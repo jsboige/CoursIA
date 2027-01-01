@@ -1397,6 +1397,16 @@
       "resolution": "racine"
     },
     {
+      "test": "scripts/tests/test_tapis_hors_marqueur.py",
+      "path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-15-Graphes-Maillage-Python.ipynb",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_tapis_renommages_perimetre.py",
+      "path": "MyIA.AI.Notebooks/GameTheory/GameTheory-11g-Microstructure-Ordres-Informes-Python.ipynb",
+      "resolution": "racine"
+    },
+    {
       "test": "scripts/tests/test_twin_parity_drift.py",
       "path": "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-CSharp.ipynb",
       "resolution": "racine"
@@ -1519,6 +1529,26 @@
     {
       "test": "scripts/tests/test_catalog_cron_workflow.py",
       "path": "docs/curriculum/manifeste-dependances.json",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/notebook_tools/tests/test_rename_notebooks.py",
+      "path": "docker-configurations/notebook-runner/requirements-learning.lock.txt",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/notebook_tools/tests/test_rename_notebooks.py",
+      "path": "docker-configurations/notebook-runner/requirements-learning.txt",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/notebook_tools/tests/test_rename_notebooks.py",
+      "path": "docs/curriculum/manifeste-dependances.json",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/notebook_tools/tests/test_rename_notebooks.py",
+      "path": "docs/curriculum/manifeste-dependances.md",
       "resolution": "racine"
     }
   ]

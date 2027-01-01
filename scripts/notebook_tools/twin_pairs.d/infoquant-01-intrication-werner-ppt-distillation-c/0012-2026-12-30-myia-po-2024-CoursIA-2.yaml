@@ -1,0 +1,11 @@
+date: '2026-12-30'
+by: myia-po-2024:CoursIA-2
+python_sha: a8c33bffd2c58204b9846dbd7448fe1b3f3ed3c0
+csharp_sha: 279378eb23796e0128737da57982200e4f7cbf5b
+content_python_sha: ae874444448ae23b5c183b0c34ba1b965c967a696c5aeb990d3b9e93cb44e4e7
+content_csharp_sha: 67e89f4504ac78c7d33234c7ffdf9be65cb48bcfcc1afcd33483d71d86f13e80
+rust_sha: 34fa00dd7f3a323712333df1da027a92334d5802
+content_rust_sha: e6f85d158ffba9823104897d399db338ca02989f8bd012c09f3a2df0231d2fb7
+reason: 're-scellement apres cherry-pick du correctif nav de #35758 (854b62e7) : l''attestation
+  0011 portait les blobs d''avant deplacement ; re-frappe sur la tete courante'
+audit_kind: manual

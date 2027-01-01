@@ -7,7 +7,7 @@ recuperabilite une fois la largeur ET la barriere controlees. Mais ces deux
 chantiers operent en **1D** : le bassin n'a qu'une seule direction, et ``sigma``
 y est un scalaire non ambigu.
 
-La question de ce chantier 3/3 (qui clot l'Epic) : **le verdict tient-il en 2D,
+La question de ce chantier 3/3 : **le verdict tient-il en 2D,
 ou la richesse d'un paysage anisotrope restore-t-elle un pouvoir predictif a
 ``sigma`` ?** En 2D, la courbure locale devient un **ensemble de valeurs propres
 du Hessien** (une par direction principale) : ``sigma`` n'est plus defini de
@@ -49,13 +49,24 @@ elle-meme (pas seulement par la partielle FWL).
 
 Verdict
 -------
-On rejoue le protocole du Pont #1 sur la famille 2D. La question decisive : un
-scalaire resume de la courbure (moyenne ``sigma_mean = (lambda_x + lambda_y)/2``,
-ou minimale ``sigma_min = min(lambda_x, lambda_y)``) a-t-il un pouvoir predictif
-propre pour la recuperabilite, apres controle de la largeur, de la barriere ET de
-l'anisotropie ? Verdict attendu (generalisation) : **CONFIRMED-NEGATIVE** -- aucun
-scalaire de courbure n'a de pouvoir propre, c'est la geometrie du bassin (largeur
-+ anisotropie) qui gouverne partout.
+On rejoue le protocole du Pont #1 sur la famille 2D : un scalaire resume de la
+courbure (moyenne ``sigma_mean = (lambda_x + lambda_y)/2``, ou minimale
+``sigma_min = min(lambda_x, lambda_y)``) a-t-il un pouvoir predictif propre pour la
+recuperabilite, apres controle de la largeur, de la barriere ET de l'anisotropie ?
+Le protocole rend **CONFIRMED-NEGATIVE**.
+
+**Ce que ce negatif ne dit pas (#35639).** Le potentiel est separable : la force sur
+``x`` vaut ``2 b x - 4 a x^3``, sans ``d`` ni ``y``, et la recuperation se lit sur le
+signe de ``x``. A ``(a, b)`` fixes -- donc a largeur et barriere fixees -- elle ne peut
+pas dependre de ``d``, ni d'aucun resume de courbure qui ne varie que par ``d``. Le
+negatif transverse est donc acquis **par construction**, avant tout calcul : ce n'est
+pas une mesure, et il ne generalise pas les verdicts 1D.
+
+Le terme ``coupling`` (``c x^2 y^2``) relie les deux axes sans deplacer les minima, la
+selle ni la barriere. La raideur transverse agit alors sur la recuperation : c'est le
+temoin positif du protocole. Avec ``coupling > 0`` la raideur transverse au minimum
+vaut ``2 d + c b / a`` : elle contient ``b / a``, donc la largeur, et le decouplage par
+construction ci-dessus ne tient plus.
 
 Conventions
 -----------
@@ -79,26 +90,37 @@ from .basin_geometry import BasinProfile, basin_geometry
 # --------------------------------------------------------------------------- #
 
 
-def landscape2d_potential(a: float, b: float, d: float):
-    """Potentiel double-puits 2D anisotrope ``V(x,y) = a x^4 - b x^2 + d y^2``.
+def landscape2d_potential(a: float, b: float, d: float, coupling: float = 0.0):
+    """Potentiel ``V(x,y) = a x^4 - b x^2 + d y^2 + c x^2 y^2`` (``c = coupling``).
 
     Axe ``x`` : double-puits (2 minima en ``+/- sqrt(b/(2a))``, selle en 0).
     Axe ``y`` : confinement harmonique de raideur ``d`` (le knob transverse).
+    ``coupling >= 0`` relie les deux axes sans deplacer ni les minima, ni la selle,
+    ni la barriere : seule la raideur transverse au minimum change, ``2 d + c b / a``
+    au lieu de ``2 d`` a la selle.
     Renvoie un callable ``V(xvec) -> float`` compatible :mod:`ict.basin_geometry`.
     """
-    a = float(a); b = float(b); d = float(d)
-    return lambda x: a * float(x[0]) ** 4 - b * float(x[0]) ** 2 + d * float(x[1]) ** 2
+    a = float(a); b = float(b); d = float(d); c = float(coupling)
+    if c == 0.0:
+        return lambda x: a * float(x[0]) ** 4 - b * float(x[0]) ** 2 + d * float(x[1]) ** 2
+    return lambda x: (a * float(x[0]) ** 4 - b * float(x[0]) ** 2 + d * float(x[1]) ** 2
+                      + c * float(x[0]) ** 2 * float(x[1]) ** 2)
 
 
-def landscape2d_force(x: np.ndarray, a: float, b: float, d: float) -> np.ndarray:
-    r"""Force ``-grad V = (2 b x - 4 a x^3, -2 d y)`` (descente).
+def landscape2d_force(x: np.ndarray, a: float, b: float, d: float,
+                      coupling: float = 0.0) -> np.ndarray:
+    r"""Force ``-grad V`` (descente) : ``(2 b x - 4 a x^3 - 2 c x y^2, -2 d y - 2 c x^2 y)``.
 
-    Les deux composantes sont decouplees (Hessien diagonal). Generalise la force
-    1D du double-puits avec une composante transverse harmonique.
+    Avec ``coupling = 0`` les deux composantes sont separees : la force sur ``x``
+    ne contient ni ``d`` ni ``y``.
     """
     x = np.asarray(x, dtype=float)
     fx = 2.0 * float(b) * x[..., 0] - 4.0 * float(a) * x[..., 0] ** 3
     fy = -2.0 * float(d) * x[..., 1]
+    c = float(coupling)
+    if c != 0.0:
+        fx = fx - 2.0 * c * x[..., 0] * x[..., 1] ** 2
+        fy = fy - 2.0 * c * x[..., 0] ** 2 * x[..., 1]
     return np.stack([fx, fy], axis=-1)
 
 
@@ -130,7 +152,8 @@ def recover_fraction_2d_stochastic(xstar: float, a: float, b: float, d: float,
                                    T: int = 3000,
                                    dt: float = 0.02,
                                    perturb_frac: float = 0.75,
-                                   transverse_kick: float = 0.6) -> float:
+                                   transverse_kick: float = 0.6,
+                                   coupling: float = 0.0) -> float:
     r"""Recuperation stochastique 2D (Langevin) pour un minimum du paysage.
 
     Chaque essai demarre en ``(xstar * perturb_frac, transverse_kick)`` -- une
@@ -143,9 +166,9 @@ def recover_fraction_2d_stochastic(xstar: float, a: float, b: float, d: float,
     test ``sign(x)`` est geometriquement exact : la selle est en ``x = 0``, et
     l'axe ``y`` est confine (le retour en ``y`` ne change pas le bassin).
 
-    Le kick transverse est essentiel : sans lui, la dynamique se reduit au cas 1D
-    (la direction ``d`` n'est jamais excitee, et ``sigma_y`` n'a aucun effet). Le
-    kick rend la mesure sensible a la raideur transverse ``d`` -> falsifiable.
+    Sans couplage, ``x`` et ``y`` evoluent separement : la recuperation, lue sur le
+    signe de ``x``, ne depend ni de ``d`` ni de ``transverse_kick``, quelle que soit
+    la graine. Elle n'en depend que si ``coupling > 0``.
 
     Vectorise sur ``n_trials`` : les ``n_trials`` trajectoires 2D avancent en
     parallele (un array ``(n_trials, 2)``), la boucle externe ne porte que sur
@@ -164,7 +187,7 @@ def recover_fraction_2d_stochastic(xstar: float, a: float, b: float, d: float,
     a_f, b_f, d_f = float(a), float(b), float(d)
     with np.errstate(over="ignore", invalid="ignore"):
         for _ in range(int(T)):
-            F = landscape2d_force(X, a_f, b_f, d_f)
+            F = landscape2d_force(X, a_f, b_f, d_f, coupling)
             X = X + F * float(dt) + sdt * rng.standard_normal((n, 2))
             np.clip(X[:, 0], -x_max, x_max, out=X[:, 0])
     n_back = int(np.sum(np.sign(X[:, 0]) == sign_xstar))
@@ -194,7 +217,7 @@ def _profile_quantities(prof: BasinProfile) -> Tuple[float, float, float, float,
 def _gather_landscape_family(a_grid: np.ndarray, b_grid: np.ndarray, d_grid: np.ndarray,
                               noise: float, n_trials: int, T: int, dt: float,
                               perturb_frac: float, transverse_kick: float,
-                              seed: int) -> Dict[str, np.ndarray]:
+                              seed: int, coupling: float = 0.0) -> Dict[str, np.ndarray]:
     """Echantillonne la famille 2D et mesure les quantites geometriques + recovery.
 
     Pour chaque ``(a, b, d)``, profile les DEUX minima ``(+/- x*, 0)`` (geometrie
@@ -211,7 +234,7 @@ def _gather_landscape_family(a_grid: np.ndarray, b_grid: np.ndarray, d_grid: np.
     for a in a_grid:
         for b in b_grid:
             for dd in d_grid:
-                profs = basin_geometry(landscape2d_potential(float(a), float(b), float(dd)),
+                profs = basin_geometry(landscape2d_potential(float(a), float(b), float(dd), coupling),
                                        bounds=(-2.5, 2.5, -2.5, 2.5), n_grid=24)
                 if len(profs) != 2:
                     continue
@@ -220,7 +243,8 @@ def _gather_landscape_family(a_grid: np.ndarray, b_grid: np.ndarray, d_grid: np.
                     frac = recover_fraction_2d_stochastic(
                         float(p.xstar[0]), float(a), float(b), float(dd), rng,
                         noise=noise, n_trials=n_trials, T=T, dt=dt,
-                        perturb_frac=perturb_frac, transverse_kick=transverse_kick)
+                        perturb_frac=perturb_frac, transverse_kick=transverse_kick,
+                        coupling=coupling)
                     sigma_means.append(sm)
                     sigma_mins.append(smin)
                     widths.append(w)
@@ -249,6 +273,7 @@ def landscape_verdict(
     transverse_kick: float = 0.6,
     n_shuffle: int = 200,
     seed: int = 0,
+    coupling: float = 0.0,
 ) -> Dict[str, float]:
     r"""Pont #1-bis chantier 3/3 : verdict ternaire sur la famille 2D anisotrope.
 
@@ -258,11 +283,15 @@ def landscape_verdict(
     predictif propre en 2D -- le scenario le plus favorable a l'hypothese du
     Pont #1.
 
+    Avec ``coupling = 0`` le verdict transverse est vrai par construction (voir la
+    docstring du module) ; ``coupling > 0`` donne le temoin positif.
+
     Le verdict decisif est double :
 
     * **Decouplage par construction de la direction molle** : en 2D, ``sigma_min``
-      (la courbure de la direction la plus molle, celle par laquelle l'escape se
-      fait) et ``width`` varient sur des axes orthogonaux de la grille ``(a, d)``
+      (la courbure de la direction la plus molle, qui n'est pas forcement celle de
+      la sortie : on quitte toujours un bassin le long de ``x``) et ``width``
+      varient sur des axes orthogonaux de la grille ``(a, d)``
       a ``b`` fixe -> le seuil ``|corr(sigma_min, width)| < 0.2`` de #9531 est
       atteignable (contrairement au chantier 2/3). ``decoupling_ok`` l'atteste.
       (``sigma_mean`` est un scalaire degenere ici : il partage ``b`` avec la
@@ -275,9 +304,10 @@ def landscape_verdict(
 
     Verdict ternaire (jamais "promising") :
 
-    * ``CONFIRMED-NEGATIVE`` : decouplage OK ET partielle ~ 0 sous null -> aucun
-      scalaire de courbure ne predit la recuperabilite en 2D ; le verdict 1D se
-      generalise au paysage anisotrope. L'Epic #9531 est clos.
+    * ``CONFIRMED-NEGATIVE`` : decouplage OK ET partielle qui ne depasse pas a la fois
+      le null et 0.2 -> le protocole ne voit de pouvoir propre pour aucun des deux
+      scalaires. A lire avec le temoin positif : un protocole qui ne verrait pas un
+      effet connu rendrait le meme verdict.
     * ``SUBSTRATE-ARTIFACT`` : partielle > 0.2 et au-dela du null -> la richesse
       2D restore un pouvoir predictif a un scalaire de courbure ; les verdicts 1D
       etaient des artefacts de dimensionalite.
@@ -296,15 +326,19 @@ def landscape_verdict(
         d_grid = np.array([0.5, 1.5, 3.0, 4.5, 6.0])
 
     fam = _gather_landscape_family(a_grid, b_grid, d_grid, noise, n_trials, T, dt,
-                                    perturb_frac, transverse_kick, seed)
+                                    perturb_frac, transverse_kick, seed, coupling)
     sig_m, sig_min, wid, bar, aniso, rec = (fam["sigma_mean"], fam["sigma_min"],
                                             fam["width"], fam["barrier"],
                                             fam["anisotropy"], fam["recovery"])
 
-    # Diagnostic de decouplage : sigma_min (direction molle) est le scalaire
-    # decisif -- c'est la direction par laquelle l'escape se fait, donc la plus
-    # favorable a l'hypothese "sigma cause la recuperabilite". Elle EST
-    # decouplee de la largeur par la construction 2D (axe d orthogonal).
+    # Diagnostic de decouplage : sigma_min (direction la plus molle) porte le test
+    # parce qu'il est decouple de la largeur par la construction 2D (axe d
+    # orthogonal), pas parce que la sortie se ferait par cette direction : elle se
+    # fait toujours le long de x.
+    # Reserve : ce decouplage n'est garanti qu'a couplage nul. Avec coupling > 0 la
+    # raideur transverse au minimum vaut 2 d + c b / a : elle contient b / a, donc
+    # la largeur, et le seuil |rho| < 0.2 n'est plus acquis (le verdict tombe alors
+    # a INCONCLUSIVE, cf. la docstring du module).
     # sigma_mean est un scalaire degenere (partage b avec la largeur) : reporte
     # pour transparence mais non decisif.
     rho_sigma_mean_width = _pearson(_rank(sig_m), _rank(wid))

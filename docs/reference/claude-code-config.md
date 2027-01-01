@@ -1,6 +1,6 @@
 # Claude Code Extension Points
 
-> REFERENCE — vivante — dernière révision 2026-12-15
+> REFERENCE — vivante — dernière révision 2026-12-29
 
 ## Agents (`.claude/agents/`)
 
@@ -49,12 +49,14 @@ Agents are auto-discovered by Claude Code. Each has YAML frontmatter with model,
 
 **Troisième mode, depuis #29600 : le pointeur.** Une règle dont le corps ne sert qu'à un rôle garde un fichier court dans `.claude/rules/` — le pointeur, auto-chargé, qui dit quand charger le corps — et son corps vit dans un skill `.claude/skills/<nom>/SKILL.md`, chargé par ce rôle. Le pointeur garde le nom de fichier dans l'inventaire ci-dessous, donc les liens vers l'ancienne règle continuent de résoudre. Depuis la tranche 5b (2026-12-15), deux règles de review suivent ce mode en fichiers frères : `student-pr-reviews` et `feedback_comment_action_link` gardent un pointeur auto-chargé, leur corps vit dans [`.claude/skills/pr-review/`](../../.claude/skills/pr-review/SKILL.md), chargé par le reviewer avec le skill `/pr-review` ; dans le même geste, `organ-first-implementation` devient path-gatée (`MyIA.AI.Notebooks/**`) et entre dans la famille Notebooks du tableau ci-dessous.
 
+**Quatrième mode, depuis le 29/12 : le chargement à la demande.** Les huit règles de rôle (`proactive-coordination`, `variation-protocol`, `pr-review-discipline`, `coordinator-discipline`, `feedback_comment_action_link`, `student-pr-reviews`, `harness-hygiene`, `model-delegation`) portent un frontmatter `paths:` et sortent donc de la couche toujours chargée, sur le sign-off du mainteneur du 29/12 (campagne #29600). Aucune prescription n'est supprimée ni adoucie : six corps vivent déjà dans un skill, deux descendent dans `docs/reference/` ; le nom, le précis et le déclencheur restent au `CLAUDE.md`.
+
 Cet inventaire est **gardé** par `scripts/ci/check_rule_inventory.py` : toute règle présente sur disque doit figurer dans la table ci-dessous, toute règle path-gatée doit être annoncée dans le bloc « Règles modulaires » du `CLAUDE.md`, et aucune entrée ne doit pointer vers une règle absente du disque.
 
 | Règle | Ce qu'elle porte |
 |---|---|
 | `git-workflow` | branches, messages de commit, périmètre force-push, scan de branche orpheline |
-| `pr-review-discipline` | **pointeur** : corps dans le skill `/pr-review` — critères CHANGES_REQUESTED §A-I (composites, Lean, ML multi-seed, notebooks, docs, audit, QC, SOTA, organe neuf), verdict et marqueurs, lecture des checks à la source ; fichiers frères du skill depuis la tranche 5b : `student-pr-reviews`, `feedback_comment_action_link` |
+| `pr-review-discipline` | **pointeur** : corps dans le skill `/pr-review` — critères CHANGES_REQUESTED §A-I (composites, Lean, ML multi-seed, notebooks, docs, audit, QC, SOTA, organe neuf), verdict et marqueurs, lecture des checks à la source ; fichiers frères du skill depuis la tranche 5b : `student-pr-reviews`, `feedback_comment_action_link` — **chargée à la demande depuis le 29/12** (campagne #29600) |
 | `anti-regression` | patterns red-flag, protocole avant suppression de preuve/implémentation |
 | `notebook-conventions` | structure, exécution kernel, C.1-C.5 |
 | `exercise-example-labeling` | classification par contenu, fin du flip-flop exercice/exemple |
@@ -62,24 +64,24 @@ Cet inventaire est **gardé** par `scripts/ci/check_rule_inventory.py` : toute r
 | `lean-i18n` | docstrings FR + siblings EN `*_en.lean`, checker `check_i18n_siblings.py` (gatée `**/*.lean`) |
 | `genai-config` | services, env, scripts, architecture GenAI |
 | `wsl-kernels` | kernels WSL (`GameTheory/**`, `Lean/**`) |
-| `student-pr-reviews` | **pointeur** (tranche 5b) : corps dans le fichier frère [`student-pr-reviews.md`](../../.claude/skills/pr-review/student-pr-reviews.md) du skill `/pr-review` — anti-fuite soutenance (gardée dans le pointeur), review bienveillante |
+| `student-pr-reviews` | **pointeur** (tranche 5b) : corps dans le fichier frère [`student-pr-reviews.md`](../../.claude/skills/pr-review/student-pr-reviews.md) du skill `/pr-review` — anti-fuite soutenance (gardée dans le pointeur), review bienveillante — **chargée à la demande depuis le 29/12** (campagne #29600) |
 | `public-contribution-triage` | accueil, triage et escalade des issues/PRs publiques |
 | `lean-merge-discipline` | gates de merge propres au Lean |
 | `lean-lakes-doctrine` | lakes Lean : le site suit le consommateur, partage par jonction Mathlib et CI (gatée `**/*.lean`) |
 | `secrets-hygiene` | content-based, Stop & Repair, canal RooSync privé + quorum (fusion de `secrets-roosync-policy`, #12051) |
 | `audit-reassessment` · `audit-cross-source-distillation` | protocole 4 étapes, sortie = dashboard/issue jamais un fichier |
 | `verify-before-claiming` | G.1, firsthand avant tout claim |
-| `coordinator-discipline` | R1-R7 ai-01 (merge actif, no languishing, lanes indépendantes, jamais sanctionner l'idle, steer qui atteint, adjoint, registre re-parcouru des arbitrages user) |
-| `proactive-coordination` | **pointeur** : corps dans le skill `/proactive-coordination` — plancher multi-grain, pool global et tapis, variété, never-idle, leçons L721/L740/L898/L1356 |
+| `coordinator-discipline` | R1-R7 ai-01 (merge actif, no languishing, lanes indépendantes, jamais sanctionner l'idle, steer qui atteint, adjoint, registre re-parcouru des arbitrages user) — **chargée à la demande depuis le 29/12** (campagne #29600), corps dans le skill `/coordinate` |
+| `proactive-coordination` | **pointeur** : corps dans le skill `/proactive-coordination` — plancher multi-grain, pool global et tapis, variété, never-idle, leçons L721/L740/L898/L1356 — **chargée à la demande depuis le 29/12** (campagne #29600) |
 | `user-blocker-signaling` | anti-dilution des bloqueurs user |
-| `harness-hygiene` | 3 tiers harnais / docs / dashboard |
+| `harness-hygiene` | 3 tiers harnais / docs / dashboard — **chargée à la demande depuis le 29/12** (campagne #29600), corps descendu dans [harness-rules-detail.md](harness-rules-detail.md#harness-hygiene) |
 | `bibliography-hygiene` | publications utilisées archivées sur le GDrive canonique, jamais dans Git |
 | `catalog-pr-hygiene` | le catalogue appartient à l'automatisation |
-| `model-delegation` | modèle explicite obligatoire, routage vision |
+| `model-delegation` | modèle explicite obligatoire, routage vision — **chargée à la demande depuis le 29/12** (campagne #29600), corps descendu dans [subagent-launch-detail.md](subagent-launch-detail.md#précis-toujours-chargé-hard) |
 | `three-exercises-per-notebook` | richesse pédagogique |
 | `sota-not-workaround` | 5 verdicts, checklist 6 axes INTRINSIC, Prong B |
 | `readme-french-first` | français d'abord, anglais préservé en `.en.md` |
-| `variation-protocol` | **pointeur** : corps dans le skill `/variation-protocol` — tag `Grain:` (format gardé dans le pointeur), litmus TIER, énumération GENRE, gates G-VAR-1/2/3, merge-gate coordinateur |
+| `variation-protocol` | **pointeur** : corps dans le skill `/variation-protocol` — tag `Grain:` (format gardé dans le pointeur), litmus TIER, énumération GENRE, gates G-VAR-1/2/3, merge-gate coordinateur — **chargée à la demande depuis le 29/12** (campagne #29600) |
 | `lane-claim-protocol` | claim = commentaire d'issue, `paths:`, anti-collision cross-lane |
 | `cell-interpretation-ordering` | ancrage sémantique des cellules d'interprétation |
 | `consecutive-code-cells` | cellules de code consécutives : markdown intermédiaire ou fusion (advisory) |
@@ -87,7 +89,7 @@ Cet inventaire est **gardé** par `scripts/ci/check_rule_inventory.py` : toute r
 | `codeql-suppressions-inertes` | un commentaire `# codeql[rule-id]` est inerte sur ce dépôt (default setup) |
 | `results-artifact-policy` | artefacts de `scripts/results/` : barre de 512 000 octets par artefact nouveau, série complète hors dépôt |
 | `gh-posting-hygiene` | jamais `-f body=@fichier` (chaîne littérale) : `--input` / `--body-file`, garde post-POST (longueur + piège payload JSON) |
-| `feedback_comment_action_link` | **pointeur** (tranche 5b) : corps dans le fichier frère [`feedback_comment_action_link.md`](../../.claude/skills/pr-review/feedback_comment_action_link.md) du skill `/pr-review` — tout commentaire de diagnostic infra sur une PR porte une action concrète dans le même cycle, sinon reste sur le dashboard |
+| `feedback_comment_action_link` | **pointeur** (tranche 5b) : corps dans le fichier frère [`feedback_comment_action_link.md`](../../.claude/skills/pr-review/feedback_comment_action_link.md) du skill `/pr-review` — tout commentaire de diagnostic infra sur une PR porte une action concrète dans le même cycle, sinon reste sur le dashboard — **chargée à la demande depuis le 29/12** (campagne #29600) |
 | `organ-first-implementation` | nommer l'organe natif d'une autre série avant de réimplémenter (5 questions dans le body) (gatée `MyIA.AI.Notebooks/**` depuis la tranche 5b) |
 | `submodule-maintenance` | les cinq sous-modules : mesure de dérive du gitlink, états de gate, droits `gh`, ordre du bump |
 
@@ -107,6 +109,7 @@ Table déportée de `CLAUDE.md` §Règles modulaires (tranche #11554, verdict de
 | SOTA | `sota-not-workaround` | Aucune sortie de contournement dégradée committée sans verdict écrit parmi SOTA-OK / RECOVERABLE-LOCAL / RECOVERABLE-MACHINE / RECOVERABLE-USER-HAND / INTRINSIC (ce dernier sur grille 6 axes nominative) ; moteur démontré sur un problème **non dégénéré** ; jamais maquiller une sortie — réparer la cause et ré-exécuter (registre `docs/ledgers/3801-sota-axe2.md`). |
 | Anti-régression | `anti-regression` | Jamais remplacer une preuve ou une implémentation existante par `sorry`/stub sans erreur citée + trois tactiques tentées + PR dédiée ; `sorry` se comptent par `scripts/lean/count_code_sorry.py --json` (champ `distinct_code_sorry`), jamais `grep -c sorry`. Le précis de la règle reste au `CLAUDE.md` §D. |
 | Code style | `code-style` | Pas d'emoji (code, fichiers générés, **messages de commit**) ; PEP 8 + type hints (Python 3.10+) ; .NET 9 ; notebooks committés avec leurs sorties. Le précis reste au `CLAUDE.md` §E. |
+| Rôles et harnais (chargées à la demande depuis le 29/12) | `proactive-coordination` · `variation-protocol` · `pr-review-discipline` · `coordinator-discipline` · `feedback_comment_action_link` · `student-pr-reviews` · `harness-hygiene` · `model-delegation` | Le **corps** de ces huit règles n'est plus dans la couche toujours chargée : six vivent dans un skill, deux dans `docs/reference/` (`harness-rules-detail.md`, `subagent-launch-detail.md`). Le **nom, le précis et le déclencheur** restent au `CLAUDE.md` §Règles modulaires — c'est ce qui les garde découvrables (invariant de `scripts/ci/check_rule_inventory.py`). Déclencheurs : le skill ou le document que la règle nomme, ou un `Read` explicite de la règle. |
 
 **Deux classes, et la distinction change ce qu'un agent a en contexte.** Les règles **path-gated** (celles qui portent un frontmatter `paths:`) ne se chargent que si la session touche les fichiers visés ; toutes les autres sont **auto-chargées** à chaque session. **La liste des path-gated ne se recopie pas ici** : elle se recalcule, et une copie en dur diverge au premier ajout/rétraction d'un frontmatter — `grep -l '^paths:' .claude/rules/*.md` est la source, pas cette phrase.
 

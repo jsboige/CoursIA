@@ -1,0 +1,9 @@
+date: '2026-12-29'
+by: myia-po-2028:CoursIA-2
+python_sha: d9654026bbf77a1124917cc44a78b3702d4f94eb
+csharp_sha: df52dcfff8e321a539bd78b227f967f0054054fa
+content_python_sha: 63493a4b463d5c64018f13a6799bf0e9496bdd7dcf7ba5f9a5c74d40e5bd3d41
+content_csharp_sha: debeeb8ee574ee3fd8271a817ab58aa02cd26584403b7e93d7d05989bcf2d227
+reason: Correction du titre Cooper et al. dans Dynamics-04 (markdown seul, Python
+  et C#) ; re-attestation en dernier geste (#35488)
+audit_kind: manual

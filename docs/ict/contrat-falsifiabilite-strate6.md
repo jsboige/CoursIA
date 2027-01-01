@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-27
+> REFERENCE — vivante — dernière révision 2026-12-30
 
 # Contrat de falsifiabilité de la thèse unificatrice — strate 6
 
@@ -402,6 +402,54 @@ la zone 0,10.
 Calcul : `MyIA.AI.Notebooks/IIT/ICT-Series/ict/strate6_s1_trois_mesures.py`. Données :
 `scripts/results/strate6_s1_trois_mesures.jsonl` et agrégat
 `scripts/results/strate6_s1_trois_mesures_aggregate.json`.
+
+#### Note du 2026-12-30 — le seuil r\* et le dernier rayon encore au-dessus de 50 %
+
+La convention `r\*` publie le **premier** rayon dont la mesure est strictement sous 50 %.
+Sur une courbe qui n'est pas décroissante, ce seuil se lit comme un effondrement alors que la
+zone est encore occupée plus loin sur la grille. Le **dernier** rayon dont la mesure n'est
+pas strictement sous 50 % (noté `r+`) est donc publié **à côté** de `r\*`, pour les trois
+mesures et les quatre bras.
+
+Les deux seuils partagent la même frontière (50 %) : `r\*` la coupe par le bas, `r+` par le
+haut. Ils **ne se suivent pas** quand `r+ >= r\*`, c'est-à-dire quand la courbe recoupe 50 %.
+
+**Sur les 80 courbes du banc** (4 bras × 20 graines, zone de consigne 0,10) :
+
+| Mesure | courbes qui recoupent 50 % | `r+` k = 1 | `r+` k = 2 | `r+` k = 4 | `r+` k = 8 |
+|---|---:|---:|---:|---:|---:|
+| occupation finale (publiée) | **2 / 80** | 0,50 | 0,10 | 0,10 | 0,10 |
+| maintien | 2 / 80 | 0,50 | 0,10 | 0,10 | 0,10 |
+| premier passage | 0 / 80 | 0,50 | 0,10 | 0,10 | 0,10 |
+
+(`r+` médian sur les graines ; il coïncide ici avec `r+` lu sur la courbe médiane. `r\*` sur la
+courbe médiane reste : non franchi en k = 1, 0,15 en k = 2, 4 et 8.)
+
+Les deux courbes qui recoupent 50 % sont les graines **13 et 16 du bras k = 1**. La graine 13,
+en entier :
+
+| Rayon | 0,05 | 0,10 | 0,15 | 0,25 | 0,35 | 0,50 |
+|---|---:|---:|---:|---:|---:|---:|
+| occupation finale | 32,5 % | 75 % | **85 %** | 30 % | 15 % | 5 % |
+| au moins un passage | 100 % | 100 % | 90 % | 32,5 % | 17,5 % | 7,5 % |
+| maintien | 32,5 % | 75 % | 85 % | 30 % | 15 % | 5 % |
+
+`r\*` y vaut 0,05 (premier rayon sous 50 %) et `r+` vaut 0,15 (dernier rayon où la zone est
+encore occupée à 85 %) : lire `r\*` seul donnerait un effondrement immédiat alors que la zone
+tient à 85 % au rayon 0,15.
+
+**Les seuils divergent aussi entre mesures** : `r\*` (occupation finale) diffère de `r\*`
+(premier passage) sur **6 / 80** courbes — 2 fois (0,05 contre 0,25) et 4 fois (0,15 contre
+0,25).
+
+**Aucun verdict ne bouge** : les trois mesures rendent toujours `ALTERITE_BUDGET_NULLE` et les
+prédictions pré-enregistrées restent telles quelles. Ce qui change est la lecture du seuil
+publié, qui doit se lire avec son complément.
+
+Calcul : `MyIA.AI.Notebooks/IIT/ICT-Series/ict/strate6_s1_rayons_critiques.py` (module neuf ;
+`r\*` reste celui de l'organe `analyze_sweep`, il n'est pas réimplémenté). Données :
+`scripts/results/strate6_s1_trois_mesures.jsonl`. Agrégat :
+`scripts/results/strate6_s1_rayons_critiques.json`.
 
 ### 6.2 J2 — substrat S2 : arrêté avant run, verdict `NON_DISCRIMINANT`
 

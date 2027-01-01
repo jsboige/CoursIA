@@ -1,0 +1,16 @@
+date: '2026-12-28'
+by: myia-po-2025:roo-extensions
+python_sha: 99154249a9445c47a43aa6cc6d30748fadb18659
+csharp_sha: 75d4d2b2402f594b3065b2b24b62868ae54f1d92
+content_python_sha: 263bb366dc561637f3f25239d2733221bbd1854125f1e9db69d6dcf0ece69538
+content_csharp_sha: ca94d9dbbc001de927a2781b6ef87f377c217648b1d36b90242f983b0280ef33
+rust_sha: 2617183fd1a5f5aafef3727a3370d2e4bbec21c0
+content_rust_sha: adeedfde93c64edc08c18d13514c6b8638453d558002d122953e4a3e0b8f6c09
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [SL-09-LLM-SymbolicLearning-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-09-LLM-SymbolicLearning-Python.ipynb
+  (libellé « Version Rust », cellules 0,58) ; comparée exactement au blob attesté
+  1f4a1e106003 / contenu 16e3a4263bd8 (attestation scripts/notebook_tools/twin_pairs.d/sl-9-llm-symboliclearning/0013-2026-12-25-myia-po-2025-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

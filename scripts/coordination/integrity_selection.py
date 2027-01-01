@@ -94,6 +94,14 @@ LECTURES: dict[str, tuple[str, ...]] = {
     "scripts/lean/tests/test_lean_theorem_duplicates.py": (
         "*.lean",
     ),
+    # Les dates de naissance des projets Lean : les lakefiles suivis (lean et
+    # toml), le registre des dates et la page qui les affiche.
+    "scripts/lean/tests/test_lean_material_map.py": (
+        "*.lean",
+        "**/lakefile.toml",
+        "scripts/lean/**",
+        "docs/reference/lean-material-map.md",
+    ),
     # Le gauntlet des gardes : ses scripts.
     "scripts/tests/test_guard_gauntlet.py": (
         "scripts/ci/**",
@@ -106,6 +114,33 @@ LECTURES: dict[str, tuple[str, ...]] = {
     # Le cliquet de taille des scripts : les scripts et leurs epingles.
     "scripts/tests/test_script_size_ratchet.py": (
         "scripts/**",
+    ),
+    # Le baseline de densite pedagogique : le JSON commite et ses fragments.
+    "scripts/notebook_tools/tests/test_pedagogy_density_update_baseline.py": (
+        "scripts/notebook_tools/**",
+    ),
+    # L'index de parite des paires jumelles : le registre et les carnets.
+    "scripts/notebook_tools/tests/test_twin_index_collisions_ordinal_date.py": (
+        "scripts/notebook_tools/**",
+        "MyIA.AI.Notebooks/**",
+    ),
+    # Le registre d'axiomes et ses freres i18n : le manifeste des lacs, le
+    # fichier de decisions, l'organ et le workflow Lean.
+    "scripts/tests/test_axiom_i18n_siblings.py": (
+        "scripts/lean/**",
+        "*.lean",
+        ".github/workflows/lean-build.yml",
+    ),
+    # Le garde de couverture des testpaths : son baseline, son inventaire et
+    # les workflows qui declarent les jobs.
+    "scripts/tests/test_check_testpaths_coverage.py": (
+        "scripts/tests/**",
+        ".github/**",
+    ),
+    # Le manifeste de curriculum : le JSON livre et les carnets qu'il decrit.
+    "scripts/tests/test_curriculum_qualification.py": (
+        "docs/curriculum/**",
+        "MyIA.AI.Notebooks/**",
     ),
 }
 

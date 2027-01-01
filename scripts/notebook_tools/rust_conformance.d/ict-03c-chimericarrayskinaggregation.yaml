@@ -1,0 +1,269 @@
+# Conformité différentielle de ICT-03c-ChimericArraysKinAggregation (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Empreinte des lignes de tolérance lues à la génération : 5fe7d4e45967204b
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c3_text: retirée à la main -- la cellule Python annonce le chargement du paquet `ict`, la cellule Rust annonce le portage de ses classes ; aucune valeur n'y est calculée.
+#   - c5_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35258, Tolerances, cellule 5) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée
+#   - c8: figure côté Python, 0 ligne(s) de son texte mesurée(s), 4 absente(s) ou différente(s) côté Rust : « graine 0 : sortedness 0.53 -> 0.62 (plateau), agregation finale -0.500 »
+#   - c10_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35258, Tolerances, cellule 10) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée
+#   - c13: figure côté Python, 2 ligne(s) de son texte mesurée(s)
+#   - c15: figure côté Python, 3 ligne(s) de son texte mesurée(s)
+#   - c18: figure côté Python, 6 ligne(s) de son texte mesurée(s)
+#   - c28_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35258, Tolerances, cellule 28) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée
+- name: "ICT-03c-ChimericArraysKinAggregation"
+  family: "IIT/ICT-Series"
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03c-ChimericArraysKinAggregation-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03c-ChimericArraysKinAggregation-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03c-ChimericArraysKinAggregation-Rust.ipynb
+  measures:
+    - id: c5_text
+      description: "Sortie de la cellule 5, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35258, Tolerances, cellule 5) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée"
+        csharp:
+          absent: "La cellule C# 5 diffère du texte Python (ligne 3 : « …asses) : moyenne = 53.5 » contre « …asses) : moyenne = 52.6 » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c10_text
+      description: "Sortie de la cellule 10, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35258, Tolerances, cellule 10) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée"
+        csharp:
+          absent: "La cellule C# 10 diffère du texte Python (ligne 3 : « …n final moyen : -0.045  (toujours proche de 0) » contre « …n final moyen : -0.025  (toujours proche de 0) » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c13_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 13"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(trie\\ \\?\\ True\\ \\ \\|\\ pas\\ effectues\\ :\\ 26)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(trie\\ \\?\\ True\\ \\ \\|\\ pas\\ effectues\\ :\\ 26)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(trie\\ \\?\\ True\\ \\ \\|\\ pas\\ effectues\\ :\\ 26)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c13_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 13"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(agregation\\ :\\ debut\\ =\\ \\-0\\.007\\ \\ \\->\\ \\ fin\\ =\\ \\+0\\.329)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(agregation\\ :\\ debut\\ =\\ \\-0\\.007\\ \\ \\->\\ \\ fin\\ =\\ \\+0\\.329)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(agregation\\ :\\ debut\\ =\\ \\-0\\.007\\ \\ \\->\\ \\ fin\\ =\\ \\+0\\.329)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c15_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 15"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Depuis\\ un\\ tableau\\ chimerique\\ melange\\ \\(seed=3\\)\\ :)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Depuis\\ un\\ tableau\\ chimerique\\ melange\\ \\(seed=3\\)\\ :)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 15
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Depuis\\ un\\ tableau\\ chimerique\\ melange\\ \\(seed=3\\)\\ :)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c15_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 15"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(kin\\ ON\\ \\ :\\ trie\\ =\\ True\\ \\|\\ agregation\\ finale\\ =\\ \\+0\\.143)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(kin\\ ON\\ \\ :\\ trie\\ =\\ True\\ \\|\\ agregation\\ finale\\ =\\ \\+0\\.143)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 15 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c15_fig3
+      description: "Ligne 3 du texte imprimé avec la figure de la cellule 15"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(kin\\ OFF\\ :\\ trie\\ =\\ True\\ \\|\\ agregation\\ finale\\ =\\ \\-0\\.029)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(kin\\ OFF\\ :\\ trie\\ =\\ True\\ \\|\\ agregation\\ finale\\ =\\ \\-0\\.029)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 15 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c18_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 18"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(copies=1\\ \\(n_classes=24\\)\\ :\\ kin\\ ON\\ =\\ \\+0\\.017\\ \\|\\ kin\\ OFF\\ =\\ \\+0\\.017)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(copies=1\\ \\(n_classes=24\\)\\ :\\ kin\\ ON\\ =\\ \\+0\\.017\\ \\|\\ kin\\ OFF\\ =\\ \\+0\\.017)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(copies=1\\ \\(n_classes=24\\)\\ :\\ kin\\ ON\\ =\\ \\+0\\.017\\ \\|\\ kin\\ OFF\\ =\\ \\+0\\.017)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c18_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 18"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(copies=2\\ \\(n_classes=12\\)\\ :\\ kin\\ ON\\ =\\ \\+0\\.223\\ \\|\\ kin\\ OFF\\ =\\ \\-0\\.004)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(copies=2\\ \\(n_classes=12\\)\\ :\\ kin\\ ON\\ =\\ \\+0\\.223\\ \\|\\ kin\\ OFF\\ =\\ \\-0\\.004)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(copies=2\\ \\(n_classes=12\\)\\ :\\ kin\\ ON\\ =\\ \\+0\\.223\\ \\|\\ kin\\ OFF\\ =\\ \\-0\\.004)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c18_fig3
+      description: "Ligne 3 du texte imprimé avec la figure de la cellule 18"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(copies=3\\ \\(n_classes=\\ 8\\)\\ :\\ kin\\ ON\\ =\\ \\+0\\.313\\ \\|\\ kin\\ OFF\\ =\\ \\+0\\.019)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(copies=3\\ \\(n_classes=\\ 8\\)\\ :\\ kin\\ ON\\ =\\ \\+0\\.313\\ \\|\\ kin\\ OFF\\ =\\ \\+0\\.019)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(copies=3\\ \\(n_classes=\\ 8\\)\\ :\\ kin\\ ON\\ =\\ \\+0\\.313\\ \\|\\ kin\\ OFF\\ =\\ \\+0\\.019)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c18_fig4
+      description: "Ligne 4 du texte imprimé avec la figure de la cellule 18"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(copies=4\\ \\(n_classes=\\ 6\\)\\ :\\ kin\\ ON\\ =\\ \\+0\\.216\\ \\|\\ kin\\ OFF\\ =\\ \\-0\\.024)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(copies=4\\ \\(n_classes=\\ 6\\)\\ :\\ kin\\ ON\\ =\\ \\+0\\.216\\ \\|\\ kin\\ OFF\\ =\\ \\-0\\.024)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(copies=4\\ \\(n_classes=\\ 6\\)\\ :\\ kin\\ ON\\ =\\ \\+0\\.216\\ \\|\\ kin\\ OFF\\ =\\ \\-0\\.024)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c18_fig5
+      description: "Ligne 5 du texte imprimé avec la figure de la cellule 18"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(copies=6\\ \\(n_classes=\\ 4\\)\\ :\\ kin\\ ON\\ =\\ \\+0\\.280\\ \\|\\ kin\\ OFF\\ =\\ \\-0\\.103)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(copies=6\\ \\(n_classes=\\ 4\\)\\ :\\ kin\\ ON\\ =\\ \\+0\\.280\\ \\|\\ kin\\ OFF\\ =\\ \\-0\\.103)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(copies=6\\ \\(n_classes=\\ 4\\)\\ :\\ kin\\ ON\\ =\\ \\+0\\.280\\ \\|\\ kin\\ OFF\\ =\\ \\-0\\.103)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c18_fig6
+      description: "Ligne 6 du texte imprimé avec la figure de la cellule 18"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(copies=8\\ \\(n_classes=\\ 3\\)\\ :\\ kin\\ ON\\ =\\ \\+0\\.272\\ \\|\\ kin\\ OFF\\ =\\ \\-0\\.129)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(copies=8\\ \\(n_classes=\\ 3\\)\\ :\\ kin\\ ON\\ =\\ \\+0\\.272\\ \\|\\ kin\\ OFF\\ =\\ \\-0\\.129)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(copies=8\\ \\(n_classes=\\ 3\\)\\ :\\ kin\\ ON\\ =\\ \\+0\\.272\\ \\|\\ kin\\ OFF\\ =\\ \\-0\\.129)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c28_text
+      description: "Sortie de la cellule 28, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35258, Tolerances, cellule 28) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée"
+        csharp:
+          absent: "La cellule C# 28 diffère du texte Python (ligne 6 : « …art max ON-OFF = 0.0E+000 (zero exact attendu) » contre « …art max ON-OFF = 0.0e+00 (zero exact attendu) » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c28_g4_reference_analytique
+      description: "« G4 -- reference analytique : » de la cellule 28, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m:^G4\\ \\-\\-\\ reference\\ analytique\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 28
+          pattern: "(?m:^G4\\ \\-\\-\\ reference\\ analytique\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 28
+          pattern: "(?m:^G4\\ \\-\\-\\ reference\\ analytique\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text

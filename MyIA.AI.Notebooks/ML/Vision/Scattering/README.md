@@ -104,8 +104,8 @@ Les précisions de classification citées par la sous-série dépendent de régl
 
 ### Liens avec les autres parcours
 
-- [4.1 — Le neurone convolutif from scratch](../CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb) applique la même discipline — écrire en NumPy, puis vérifier la parité numérique avec la bibliothèque — à la convolution.
-- [4.3 — Transfer learning](../CV-03-TransferLearning-ResNet-Python.ipynb) réutilise le même ResNet18 pré-entraîné, cette fois comme point de départ d'un entraînement.
+- [CV-01 — Le neurone convolutif from scratch](../CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb) applique la même discipline — écrire en NumPy, puis vérifier la parité numérique avec la bibliothèque — à la convolution.
+- [CV-03 — Transfer learning](../CV-03-TransferLearning-ResNet-Python.ipynb) réutilise le même ResNet18 pré-entraîné, cette fois comme point de départ d'un entraînement.
 - [2.3 — Régression linéaire et régression logistique](../../DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb) présente le modèle qui sert ici de sonde.
 - Les séries [03-Deep-Learning](../../ApprentissageProfond/README.md) et [Vision (04)](../README.md) donnent le contexte des réseaux convolutifs que WS-03 prend comme terme de comparaison. [SignalProcessing](../../../SciencesCalcul/Informatique/SignalProcessing/README.md) porte les fondations d'ondelettes et de débruitage qui précèdent cette sous-série.
 

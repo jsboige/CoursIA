@@ -1,0 +1,10 @@
+date: '2026-12-30'
+by: myia-po-2028:CoursIA-2
+python_sha: 9a627e71ad61278f07d9925d2be7fe5d3eceddbe
+csharp_sha: 14ea5a76ed8e380994a67b9bae0425abb4a9fba7
+content_python_sha: f6331d90c74e1c2bdf3a7ae92395db77fd40c6465fc8ba48a1f6e43b975b60e0
+content_csharp_sha: 24849c1f794fd601d4b6da3c471fbe744e89906431bdf23dddc3b7f190222982
+reason: '30890: CSP-01 C# cellule 9 tableau des degres canonique (source unique australiaDegrees)
+  + cellule 11 degres lus dans le tableau ; cellule 9 re-executee (25/25), check_rust_conformance
+  --entry csp-01-fundamentals exit 0 avec deg_table_canonique 3 cotes'
+audit_kind: manual

@@ -117,6 +117,9 @@ En production, un seul modèle ne suffit pas toujours. Ce niveau compare les mod
 | [Image-03-2-Workflow-Orchestration-Python](03-Orchestration/Image-03-2-Workflow-Orchestration-Python.ipynb) | Orchestration de workflows |
 | [03-3-Performance-Optimization](03-Orchestration/03-3-Performance-Optimization.ipynb) | Optimisation performance |
 | [Image-03-4-VLM-Character-Design-Workflow-Python](03-Orchestration/Image-03-4-VLM-Character-Design-Workflow-Python.ipynb) | Boucle VLM in-graph (workflow embarqué dans un PNG) |
+| [Image-03-5-Cache-Features-LiteCa-Python](03-Orchestration/Image-03-5-Cache-Features-LiteCa-Python.ipynb) | Cache de features (LiteCa) sur FLUX.1-schnell : temps, mémoire et fidélité **mesurés** |
+
+Le niveau se clôt sur [03-5](03-Orchestration/Image-03-5-Cache-Features-LiteCa-Python.ipynb), qui met en cache les features intermédiaires d'une diffusion FLUX.1-schnell et **mesure** le compromis entre temps gagné, mémoire occupée et fidélité de l'image.
 
 [README 03-Orchestration](03-Orchestration/README.md)
 

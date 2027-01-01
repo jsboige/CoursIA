@@ -1,0 +1,11 @@
+- name: "SemanticKernel-00-Environnement"
+  family: "GenAI/SemanticKernel"
+  python: MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-00-Environnement-Python.ipynb
+  rust: MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-00-Environnement-Rust.ipynb
+  parity_level: semantic
+  known_differences:
+    - "portage Rust std du carnet SemanticKernel-00 (7 cellules dont 2 de code, 0 erreur) : le contrat par activite (generation, embeddings, proxy, qdrant) est reecrit en BTreeMap, les valeurs ne sont jamais conservees ni affichees, et les listes absentes sont rendues comme Python les rend ; les 2 cellules de code produisent un texte identique a celui du jumeau Python (comparaison a la main, cellule par cellule)."
+  engines:
+    python: {engine: "bibliotheque standard Python", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+    rust: {engine: "bibliotheque standard Rust", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+  implementation_independence: independent-rewrite

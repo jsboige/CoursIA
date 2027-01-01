@@ -1,0 +1,12 @@
+date: '2026-12-29'
+by: claude-cloud:hors-flotte
+python_sha: d2685521950c7134186037f7f1adfdccef2db2b8
+csharp_sha: 877e0a986cbe23f69ec79c9917650fb7f394502d
+content_python_sha: 3e3209abd1ed2844946f04d33d3afa54bad9432e80632f2f3a59b1b3fbe39dc9
+content_csharp_sha: 0f817fa5d87aef0930ea860890b4254b5a27c22ff2437628739d50e708ddb849
+rust_sha: 327d5ca723180156d0049b0021a7708ede5fd7a6
+content_rust_sha: 51b390b8b088999c1c639b591861ad170ebec40ce5014a28b6c8a15f6b9a4826
+reason: Carnet C# branché sur le chargeur partagé PythonNetLoader et ré-exécuté ;
+  seuls le pont Python et la prose des durées changent, protocole et verdicts inchangés
+  face au jumeau.
+audit_kind: manual

@@ -1,0 +1,10 @@
+date: '2026-12-28'
+by: claude-cloud:hors-flotte
+python_sha: 99a9462cdec8b74ffc869ec144e00172fc77a4ad
+csharp_sha: 173a2d6925520ffc2356acfb2d920d8f85c85f3a
+content_python_sha: e257540919c72d52fe7771abb17d299e8a2e132973fe68a51f9a112b0784366b
+content_csharp_sha: de21464f3cbd61120093b922341ed57b958484ba869c6dc2a657dfbf859b7aa9
+reason: 'Parité Linux/macOS : lake appelé directement à la place de WSL, extraits
+  de la cellule 8 bornés par motifs ; contenu pédagogique inchangé par rapport au
+  jumeau.'
+audit_kind: manual

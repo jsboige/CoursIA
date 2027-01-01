@@ -1,0 +1,13 @@
+date: '2026-12-29'
+by: myia-po-2027:CoursIA-2
+python_sha: 5ec81542f44d064359f192a21e896997bd903282
+csharp_sha: 13bc64124f9f622db92492662e4fbb28de8cd7f7
+content_python_sha: 28dce772c664e5f4555580b3e648ec5c2e4c4ef0d1c7f291193d5585c9df8899
+content_csharp_sha: 2bce7d8ee63be623c717e4abb472dabadabfaa108270da8c850e3c4edcbbfcd1
+rust_sha: 2b3fb0d446f4faf6ce9dcac4516fea192b8fcf72
+content_rust_sha: 727e6c96c450deb268a42c3b12a0938fa4766eb070feae7f8c8dd073ec86eb17
+reason: 'Relu firsthand le diff Rust vs origin/main: ajout de 3 stubs d''exercices
+  (1 Stackelberg asymetrique, 2 LQ a somme nulle, 4 Stackelberg a 3 joueurs) en Option<f64>
+  None avec TODO etudiant, titres identiques aux Exercices 1, 2, 4 du jumeau Python;
+  Python et C# inchanges; aucun contenu resolu ni valeur de sortie inventee.'
+audit_kind: manual

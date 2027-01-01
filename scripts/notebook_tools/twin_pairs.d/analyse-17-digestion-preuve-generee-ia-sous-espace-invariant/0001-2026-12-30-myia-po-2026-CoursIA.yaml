@@ -1,0 +1,22 @@
+date: '2026-12-30'
+by: myia-po-2026:CoursIA
+python_sha: 83b70bec4935560cf9f7f4ce7506c299ee779210
+content_python_sha: 06815d2647c27a7112afc9e195915b4b27a68df775f575eeb182fa551526b221
+rust_sha: 04ff5aaf1121abef32c7e8165e9d431d8b910d46
+content_rust_sha: a2caf5de41f351f6866a43a2d0aa180f1d66a45f026bc3b931a1cbbdae3fe50a
+reason: 'PR #35433 (tranche Analyse, #29533, deplacement de la sous-serie vers SciencesCalcul/Mathematiques/Analyse/)
+  : attestation due par l''inscription de la cle rust au registre des jumeaux, emise
+  apres le commit des fiches et de la fusion de main, en derniere operation (cf #8957).
+  Fiche nouvelle (new-pair, parite semantique) : le portage ANALYSE-17-Digestion-Preuve-Generee-IA-Sous-Espace-Invariant-Rust
+  suit son jumeau Python au nouveau chemin. Audit firsthand : plan de 33 cellules
+  identique (10 de code, 0 erreur sous evcxr) ; sorties identiques sur 9 cellules
+  de code sur 10 ; ecart mesure sur la cellule de code 6 : norme ||Y^D||_2 = 2.220446049250313e-16
+  cote Rust contre 4.440892098500626e-16 cote Python (deux ulp d''epsilon, ordre des
+  operations), la prose de chaque cote dit ses propres valeurs ; 19 mesures de conformite
+  OK ; aucun jumeau C# ; markdown : 9 cellules differentes sur 23 -- navigation et
+  liens de portage, renommage Rust construire_x_y (cellule 27), provenance bibliographique
+  (cellules 0 et 32) : le cote Rust cite les copies archivees au gisement Bibliographie
+  IA (rayon Symbolic/Automated Theorem Proving and Lean), presence verifiee (Tao arXiv
+  2612.21477 ; Claude/Hexagon 2612.00240), le cote Python cite les adresses publiques
+  et les copies telechargees -- ecart de prose signale hors de cette PR.'
+audit_kind: manual

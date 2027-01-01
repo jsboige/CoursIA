@@ -17,8 +17,16 @@
 # - cellules invariants (2, 10, 13, 20, 22, 37, 41, 63, 67, 69, 79, 81, 83, 85, 87) ;
 # - cellules a durees en presence seule (5, 25, 35) : seules les grandeurs
 #   ci-dessous sont comparees, pas la ligne de temps ;
-# - coincidence declaree de la cellule 8 : sorties identiques mais optimum
-#   trouve par recherche std, pas par CP-SAT ;
+# - coincidence declaree de la cellule 8 au portage (2026-12-22) : sorties
+#   identiques, optimum trouve par recherche std, pas par CP-SAT ; depuis le
+#   2026-12-31 (#18874) la source Python affiche son planning dans un tableau
+#   pandas, le port Rust garde ses lignes imprimees (meme planning) ;
+# - affichage de la source Python (2026-12-31, #18874) : bannieres, tableaux
+#   traces a la main et notes imprimees remplaces par des pandas.DataFrame
+#   (cellules 5, 8, 13, 16, 22, 25, 28, 35, 37, 67 ; banniere seule en 20) ;
+#   les lignes pivots restent imprimees, et les motifs python de
+#   nqueens_n12_solutions et nqueens_sym_break_n12 lisent le tableau (ceux du
+#   port Rust lisent ses lignes imprimees) ;
 # - figure SVG de la cellule 63 : hors registre (invariant) ;
 # - section 9 (96 departements, cellules 89-102) : memes instances et memes
 #   sorties chez les deux jumeaux (20 lignes identiques a l'octet, mesurees
@@ -119,7 +127,9 @@
       sides:
         python:
           cell: 25
-          pattern: "\\n\\s*12\\s+(\\d+)\\s+[\\d.]+ OK"
+          # Tableau pandas depuis le 2026-12-31 (#18874) : ligne N = 12, colonnes
+          # Solutions, Temps (ms), Nombre connu, Verdict.
+          pattern: "\\n\\s*12\\s+(\\d+)\\s+[\\d.]+\\s+\\d+\\s+OK"
           transform: int
         rust:
           cell: 25
@@ -137,7 +147,9 @@
       sides:
         python:
           cell: 35
-          pattern: "\\n\\s*12\\s+\\d+\\s+[\\d.]+ms\\s+(\\d+)\\s+[\\d.]+ms\\s+[\\d.]+x"
+          # Tableau pandas depuis le 2026-12-31 (#18874) : ligne N = 12, colonnes
+          # Sans SB, Temps sans SB (ms), Avec SB, Temps avec SB (ms), Ratio solutions.
+          pattern: "\\n\\s*12\\s+\\d+\\s+[\\d.]+\\s+(\\d+)\\s+[\\d.]+\\s+[\\d.]+x"
           transform: int
         rust:
           cell: 35
