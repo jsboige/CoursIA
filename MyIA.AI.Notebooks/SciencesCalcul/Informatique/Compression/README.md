@@ -16,6 +16,17 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 
 Au fil du parcours, vous apprendrez à construire et décoder un code, à justifier ses bornes, à vérifier un aller-retour exact, puis à comparer des représentations en comptant ce qu'elles coûtent réellement : en-tête, tables, données et modèle. Pour la compression avec pertes, la qualité prédictive entre aussi dans la comparaison.
 
+## Objectifs
+
+À la fin du parcours principal, vous saurez :
+
+- construire et décoder un code préfixe, vérifier la condition de Kraft et confronter la longueur moyenne à l'entropie ;
+- exploiter les répétitions (fenêtre glissante, copies chevauchantes) et combiner références et codage entropique ;
+- comprendre comment rANS et tANS accumulent des contributions fractionnaires de bits, et vérifier l'inversion des transitions ;
+- quantifier, élaguer ou distiller un modèle appris, en mesurant taille et précision sur la même tâche ;
+- minimiser la somme du coût du modèle et des données (MDL) et distinguer cette description calculable de la complexité de Kolmogorov ;
+- comparer des représentations en comptant ce qu'elles coûtent réellement : en-tête, tables, données et modèle — et, pour la compression avec pertes, faire entrer la qualité prédictive dans la comparaison.
+
 ## Parcours principal — Découverte et Licence
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
