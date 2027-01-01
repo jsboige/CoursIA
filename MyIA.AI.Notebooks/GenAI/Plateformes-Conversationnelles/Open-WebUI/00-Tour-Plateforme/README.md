@@ -47,7 +47,7 @@ Une fois connecté, cherchez le nom de l’assistant au centre et dans la zone d
 
 ### 2 — Le chat, les modèles et les pièces jointes
 
-Selon les connecteurs installés, le sélecteur peut proposer des modèles locaux servis par Ollama ou vLLM et des services distants comme OpenAI, Mistral, Anthropic ou OpenRouter. Le nom affiché peut aussi désigner un assistant que l’enseignant a configuré sur l’un de ces modèles. Avant de joindre un fichier, vérifiez quel service recevra son contenu.
+Selon les connecteurs installés, le sélecteur peut proposer des modèles locaux servis par vLLM et des services distants comme OpenAI, Mistral, Anthropic ou OpenRouter. Le nom affiché peut aussi désigner un assistant que l’enseignant a configuré sur l’un de ces modèles. Avant de joindre un fichier, vérifiez quel service recevra son contenu.
 
 #### Première conversation avec un tuteur de rédaction
 

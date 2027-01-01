@@ -1,6 +1,6 @@
 # Attribution de source MBML / Infer.NET — `MyIA.AI.Notebooks/Probas/`
 
-> REFERENCE — vivante — dernière révision 2026-12-27
+> REFERENCE — vivante — dernière révision 2027-01-01
 
 Référence pérenne d'attribution de source : table de correspondance **notebook ↔ source canonique** pour la série Probas/Infer+PyMC (36 notebooks : 17 Infer + 17 PyMC + 2 racine). Établie lors de l'audit de distillation [#8081](https://github.com/jsboige/CoursIA/issues/8081) (c.803, 2026-07-23, lane `myia-po-2024:CoursIA-2`).
 
@@ -35,9 +35,9 @@ Les **verdicts de cycle** d'audit et les **décisions de suivi** ne vivent plus 
 | Infer/Infer-10-Topic-Models-CSharp.ipynb | 55 (38+17) | LDA — « Source primaire : Blei, Ng & Jordan (2003) » — couvre MBML Chap.10 mais en citant la source primaire canonique |
 | Infer/Infer-11-Modeles-Hierarchiques-CSharp.ipynb | 18 (10+8) | Pooling partiel / shrinkage — modèle générique, pas de MBML spécifique |
 | **Infer/Infer-12-Crowdsourcing-CSharp.ipynb** | 50 (36+14) | Worker models Honest/Biased/Community — sources canoniques = Dawid & Skene (1979), Raykar (2010), Karger (2011) + MBML Ch.7. Citations **présentes** (backfill [#8247](https://github.com/jsboige/CoursIA/pull/8247), `0ff926ded`) — le verdict « aucun cite / silencieux » du c.803 est périmé |
-| Infer/Infer-13-Sequences.ipynb | 62 (41+21) | HMM forward-backward ; MBML Chap.12 absent mais pattern canonique (Rabiner 1989) |
-| Infer/Infer-14-Recommenders.ipynb | 81 (55+26) | « [Livre MBML](https://mbmlbook.com/) » @ cell 76 (footer Pour aller plus loin) ; couvre PMF/Matchbox/ClickModel |
-| Infer/Infer-15-Sparse-Gaussian-Process.ipynb | 31 (19+12) | GP sparse / EP — Titsias 2009 / MBML Chap.16 absent |
+| Infer/Infer-13-Sequences-CSharp.ipynb | 62 (41+21) | HMM forward-backward ; MBML Chap.12 absent mais pattern canonique (Rabiner 1989) |
+| Infer/Infer-14-Recommenders-CSharp.ipynb | 81 (55+26) | « [Livre MBML](https://mbmlbook.com/) » @ cell 76 (footer Pour aller plus loin) ; couvre PMF/Matchbox/ClickModel |
+| Infer/Infer-15-Sparse-Gaussian-Process-CSharp.ipynb | 31 (19+12) | GP sparse / EP — Titsias 2009 / MBML Chap.16 absent |
 | Infer/Infer-16-Kalman-Filter-CSharp.ipynb | 20 (12+8) | Kalman canonique (1960), pas MBML Chap.15 spécifiquement |
 | Infer/Infer-17-Change-Point-CSharp.ipynb | 23 (14+9) | Change-point pur, hors-scope MBML |
 | Infer/Infer-18-Survival-Analysis-CSharp.ipynb | 27 (17+10) | Survie / Weibull / Gamma — MBML Chap.17 (Survival Analysis) hors-cité |
@@ -48,14 +48,14 @@ Les **verdicts de cycle** d'audit et les **décisions de suivi** ne vivent plus 
 | PyMC/PyMC-05-Causal-Inference-Python.ipynb | 30 (16+14) | Pearl + `pm.do` — do-calculus (MBML Chap.7) non attribué |
 | PyMC/PyMC-02b-Debugging-Python.ipynb | 43 (30+13) | Debugging pur MCMC |
 | PyMC/PyMC-06-Skills-IRT-Python.ipynb | 33 (19+14) | IRT (33 hits) ; « Origine de la méthode : Rasch (1960) + Birnbaum (1968) + Lord (1980) + Junker-Sijtsma DINA » — pedigree académique explicite **complet**, mais **0 mention MBML** (mesuré). L'asymétrie notée au c.803 s'est **inversée** depuis #8530 : c'est désormais le jumeau PyMC qui ne relie pas au chapitre MBML Ch.2, pendant qu'Infer-6 le cite |
-| **PyMC/PyMC-07-TrueSkill-Python.ipynb** | 30 (17+13) | **Section 7 bis reproduit explicitement les formules fermées V(t)/W(t)/τ²** + cell 2 cite « Herbrich, Minka & Graepel (2007), TrueSkill(TM): A Bayesian Skill Rating System (NeurIPS / Microsoft Research Cambridge) ». **Substance MBML Ch.3 complète + bonus algorithmique** |
+| **PyMC/PyMC-07-TrueSkill-Python.ipynb** | 30 (17+13) | **La section « 7 bis », extraite dans PyMC/PyMC-07b-TrueSkill-Formules-Fermees-Python.ipynb (#29627), reproduit explicitement les formules fermées V(t)/W(t)/τ²** + cell 2 cite « Herbrich, Minka & Graepel (2007), TrueSkill(TM): A Bayesian Skill Rating System (NeurIPS / Microsoft Research Cambridge) ». **Substance MBML Ch.3 complète + bonus algorithmique** |
 | PyMC/PyMC-08-Classification-Python.ipynb | 22 (12+10) | « Herbrich » 2 hits (MBML Chap.4 BPM) sans mention explicite |
 | PyMC/PyMC-09-Model-Selection-Python.ipynb | 35 (19+16) | WAIC/LOO (Vehtari) ; ARD générique |
 | PyMC/PyMC-10-Topic-Models-Python.ipynb | 34 (19+15) | LDA — « Source primaire : Blei, Ng & Jordan (2003) » — source canonique |
 | PyMC/PyMC-11-Modeles-Hierarchiques-Python.ipynb | 23 (14+9) | Pooling partiel — attribution au jumeau Infer-11 uniquement |
 | **PyMC/PyMC-12-Crowdsourcing-Python.ipynb** | 43 (27+16) | Worker models Honest/Biased/Community (jumeau PyMC d'Infer-12) — source canonique = Dawid & Skene (1979), **citée** (53 mentions mesurées) ; Raykar / Karger / MBML Ch.7 non mentionnés, contrairement au jumeau Infer-12 |
 | PyMC/PyMC-13-Sequences.ipynb | 39 (22+17) | HMM forward-backward échantillonné — pas d'attribution |
-| PyMC/PyMC-14-Recommenders.ipynb | 58 (34+24) | « Adapté de : Infer-14-Recommenders » + « Origine : PMF Salakhutdinov & Mnih (2008) » — attribution double explicite (jumeau interne + source primaire) |
+| PyMC/PyMC-14-Recommenders.ipynb | 58 (34+24) | « Adapté de : Infer-14-Recommenders-CSharp » + « Origine : PMF Salakhutdinov & Mnih (2008) » — attribution double explicite (jumeau interne + source primaire) |
 | PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb | 27 (16+11) | GP sparse — attribution au jumeau Infer-15 uniquement |
 | PyMC/PyMC-16-Kalman-Filter-Python.ipynb | 20 (12+8) | Kalman — attribution au jumeau Infer-16 uniquement |
 | PyMC/PyMC-17-Change-Point-Python.ipynb | 21 (13+8) | Change-point — attribution au jumeau Infer-17 uniquement |

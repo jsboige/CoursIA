@@ -103,6 +103,45 @@ def test_fidelity_report_aggregates_and_guards():
         sc.fidelity_report(h, recon, vals_f32, counts_f32, k_release=50, label="x")
 
 
+def test_sommes_carres_exactes_sur_cas_connus():
+    """Les deux sommes : exacte sur une verite-terrain analytique.
+
+    Un corpus de deux tokens dont on connait la variance et le residu :
+    c'est la mesure qui dit ce que porte une position initiale, donc elle
+    ne peut pas tolerer une erreur d'agregation.
+    """
+    h = np.array([[0.0, 0.0], [2.0, 4.0]])
+    r = np.array([[0.0, 0.0], [0.0, 0.0]])
+    sommes = sc.sommes_carres(h, r)
+    # residu : 0 + (2² + 4²) = 20
+    assert sommes["sse_residual"] == pytest.approx(20.0)
+    # moyenne par colonne : (1, 2) ; variance : (-1² + -2²) + (1² + 2²) = 10
+    assert sommes["ssq_total"] == pytest.approx(10.0)
+    assert sommes["n_tokens"] == 2
+    # reconstruction parfaite : residu nul, variance inchangee
+    assert sc.sommes_carres(h, h.copy())["sse_residual"] == pytest.approx(0.0)
+
+
+def test_sommes_carres_comparent_populations():
+    """La part d'un sous-ensemble se lit dans un rapport de sommes.
+
+    Un jeton enorme porte presque tout l'inexplique : c'est exactement la
+    lecture que la revue du 31/12 sur #36063 demande (part des vingt
+    premiers jetons dans l'inexplique).
+    """
+    rng = np.random.default_rng(7)
+    corps = rng.normal(size=(50, 4))
+    tete = np.full((1, 4), 100.0)
+    h = np.vstack([tete, corps])
+    r = np.zeros_like(h)
+    avec = sc.sommes_carres(h, r)
+    sans = sc.sommes_carres(corps, r[1:])
+    part = 1.0 - sans["sse_residual"] / avec["sse_residual"]
+    assert part > 0.9
+    # la variance suit le meme sens : la tete l'ecrase
+    assert sans["ssq_total"] / avec["ssq_total"] < 0.5
+
+
 def test_shape_mismatches_rejected():
     h = np.zeros((10, 4))
     with pytest.raises(ValueError, match="formes incompatibles"):
