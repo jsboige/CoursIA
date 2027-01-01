@@ -75,7 +75,7 @@ Pour chaque exemple, expliquez où la fonction de dépendance est déclarée et 
 
 #### Confronter un conseil à un essai local
 
-Dans le [projet d'exemple](../../01-decouverte/demo-2-references-contexte/ressources/projet-exemple/README.md), comparez les imports de `tests/test_utils.py` à ceux de `src/main.py`. Cherchez dans la documentation de pytest ce que change l'invocation `python -m pytest` pour le chemin de recherche des modules, puis confrontez l'explication aux deux fichiers : trouver `src.utils` pour les tests ne crée pas le module `models.user` demandé par le programme principal.
+Dans le [projet d'exemple](../../01-decouverte/demo-2-references-contexte/ressources/projet-exemple/README.md), comparez les imports des [tests](../../01-decouverte/demo-2-references-contexte/ressources/projet-exemple/tests/test_utils.py) à ceux du [programme principal](../../01-decouverte/demo-2-references-contexte/ressources/projet-exemple/src/main.py). Cherchez dans la documentation de pytest ce que change l'invocation `python -m pytest` pour le chemin de recherche des modules, puis confrontez l'explication à l'inventaire des sources : trouver `src.utils` pour les tests ne crée pas le module `models.user` absent demandé par le programme principal.
 
 Consultez la [page officielle de pytest sur son invocation](https://docs.pytest.org/en/stable/how-to/usage.html) et retrouvez le passage sur `sys.path` : `python -m pytest` ajoute le répertoire courant au chemin de recherche, mais ne crée pas un module absent. Demandez le titre de la section et la version concernée ; l'adresse `stable` peut changer, donc notez aussi le jour de consultation.
 
@@ -149,7 +149,7 @@ Réalisez une veille technologique sur un sujet de votre choix et produisez un r
    incluant : état de l'art, recommandations, et ressources.
    ```
 
-Pour rendre cette veille vérifiable, choisissez une question précise : comment préparer des données partagées sans qu'un test modifie l'état initial d'un autre ? Comparez les [fixtures pytest](https://docs.pytest.org/en/stable/how-to/fixtures.html) et la préparation des tests avec [unittest](https://docs.python.org/3/library/unittest.html). Recherchez un exemple reproductible de partage accidentel d'état, puis distinguez les passages lus directement des essais réalisés localement. Indiquez les versions, les incertitudes et la condition qui ferait changer votre recommandation.
+Pour rendre cette veille vérifiable, choisissez une question précise : comment préparer des données partagées sans qu'un test modifie l'état initial d'un autre ? Menez trois recherches complémentaires : comparez les [fixtures pytest](https://docs.pytest.org/en/stable/how-to/fixtures.html) et la préparation des tests avec [unittest](https://docs.python.org/3/library/unittest.html), puis recherchez un exemple reproductible de partage accidentel d'état. Distinguez les passages lus directement des essais réalisés localement. Indiquez les versions, les incertitudes et la condition qui ferait changer votre recommandation.
 
 ### Livrable
 

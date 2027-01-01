@@ -103,7 +103,7 @@ Lancez ensuite `python -m doctest -v utils.py` depuis ce dossier. Le doctest exi
 
 Le code arrondit la moyenne et l'écart-type à deux décimales et lève `ValueError` pour une liste vide. Dans une copie, modifiez le dénominateur puis relancez le doctest avant et après l'ajout de l'exemple à deux valeurs : quelle vérification révèle le changement ?
 
-Demandez ensuite une docstring pour `normalize_data`, sans modification de logique et dans le style des fonctions voisines : incluez un exemple exécutable pour une liste vide et un autre pour une série constante, et demandez les lignes du code qui les justifient. Dans ce module, `normalize_data([7, 7, 7])` renvoie `[0.5, 0.5, 0.5]` et `normalize_data([])` renvoie `[]`. Ce choix de `0.5`, milieu de l'intervalle de sortie, est propre au module : la formule soustrait le minimum et divise par l'étendue, qui vaut zéro pour une série constante. Promettre seulement des valeurs entre 0 et 1 laisserait le comportement de la série constante indéterminé.
+Demandez ensuite uniquement une nouvelle docstring pour `normalize_data`, sans modifier le code et dans le style des fonctions voisines : incluez un exemple exécutable pour une liste vide et un autre pour une série constante, et demandez séparément les lignes du code qui les justifient. Vérifiez la portée de l'intervention dans le diff. Dans ce module, `normalize_data([7, 7, 7])` renvoie `[0.5, 0.5, 0.5]` et `normalize_data([])` renvoie `[]`. Ce choix de `0.5`, milieu de l'intervalle de sortie, est propre au module : la formule soustrait le minimum et divise par l'étendue, qui vaut zéro pour une série constante. Promettre seulement des valeurs entre 0 et 1 laisserait le comportement de la série constante indéterminé.
 
 ### Étape 2 : Générer le README (15 min)
 
