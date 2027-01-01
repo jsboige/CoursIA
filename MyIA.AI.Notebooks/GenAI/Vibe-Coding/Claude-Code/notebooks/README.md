@@ -206,7 +206,7 @@ Lancés depuis une session Claude Code (terminal intégré de l'extension, ou ag
 
 Les réponses décrivent alors votre propre configuration (outils MCP bloqués, fichier écrit « dans le scratchpad », permissions refusées « ce cycle ») au lieu de ce qu'obtient une personne qui vient de cloner le dépôt. Certaines cellules dépassent aussi leur délai.
 
-Pour une exécution propre, retirez ces variables et activez le mode sûr de la CLI. `CLAUDE_CODE_SAFE_MODE=1` équivaut à l'option `--safe-mode` : `CLAUDE.md`, serveurs MCP, hooks, skills et plugins sont désactivés, et l'authentification par les variables `ANTHROPIC_*` est conservée. Depuis un terminal bash (Git Bash sous Windows) :
+L'exemple historique ci-dessous propose de retirer certaines variables et d'activer le mode sûr. Vérifiez d'abord les options et effets de votre version de la CLI : l'équivalence de la variable d'environnement et du drapeau, ainsi que l'authentification conservée, ne sont pas établies ici. **Cette commande réexécute et réécrit le carnet au même chemin et peut effectuer des appels facturés** : ne la lancez que sur une copie dont vous pouvez remplacer les sorties, après avoir examiné les cellules et les paramètres. Exemple historique pour Bash (Git Bash sous Windows) :
 
 ```bash
 cd MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/notebooks
@@ -222,7 +222,7 @@ Si la réponse décrit votre environnement personnel plutôt que le mini-projet,
 
 ### « Les permissions bloquent l'écriture / l'exécution »
 
-Ce message ne vient pas de votre configuration, et tout lecteur le verrait. En mode `-p`, personne ne peut approuver une action : tout outil qui demanderait une autorisation (écrire un fichier, lancer une commande) est refusé automatiquement. L'agent avait pris l'initiative de vérifier son travail, et il l'annonce non vérifié.
+En mode `-p`, une action qui nécessite une approbation interactive peut être refusée faute de réponse. Le résultat dépend aussi des permissions et des outils configurés : ne supposez pas que tous les lecteurs rencontreront le même refus. Si l'agent n'a pas pu exécuter sa vérification, son travail reste à vérifier.
 
 La parade est de donner à chaque agent les outils de son rôle, et eux seuls :
 
