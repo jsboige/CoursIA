@@ -1,0 +1,11 @@
+- name: "CSP-08b-Spatial-RCC8"
+  family: "Search/Part2-CSP"
+  python: MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08b-Spatial-RCC8-Python.ipynb
+  rust: MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08b-Spatial-RCC8-Rust.ipynb
+  parity_level: semantic
+  known_differences:
+    - "Portage Rust de CSP-08b-Spatial-RCC8-Python.ipynb (cible CSP-08b-Spatial-RCC8-Rust.ipynb) : jumeau independant (evcxr, caisse standard seule, aucun :dep), approuve par le critique independant du harnais nb_coder ; la mesure de conformite cellule par cellule vit dans rust_conformance.d/csp-08b-spatial-rcc8.yaml."
+  engines:
+    python: {engine: "bibliotheque standard Python", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+    rust: {engine: "bibliotheque standard Rust", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+  implementation_independence: independent-rewrite
