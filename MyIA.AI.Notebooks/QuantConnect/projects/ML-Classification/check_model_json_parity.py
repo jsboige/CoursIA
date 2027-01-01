@@ -168,7 +168,7 @@ def main() -> int:
     proba_json = forest.predict_proba(X[:50].astype(np.float64))
     proba_sklearn = model.predict_proba(X[:50])
     worst = float(np.max(np.abs(proba_json - proba_sklearn)))
-    print(f"ecart maximal sur 50 lignes : {worst:.3e} -> {'OK' if worst <= 1e-12 else 'ECHEC'}")
+    print(f"ecart maximal sur le jeu synthetique : {worst:.3e} -> {'OK' if worst <= 1e-12 else 'ECHEC'}")
     ok = ok and worst <= 1e-12
     print(f"probabilite moyenne (hausse) : JSON {proba_json[:, 1].mean():.6f} / "
           f"sklearn {proba_sklearn[:, 1].mean():.6f}")
