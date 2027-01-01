@@ -212,9 +212,7 @@ Pour chaque échange, consignez aussi votre vérification personnelle et la rela
 
 - Vérifiez votre clé OpenRouter
 - Assurez-vous que les variables d'environnement sont définies
-- Testez avec : `echo $ANTHROPIC_AUTH_TOKEN` (Linux/Mac) ou `$env:ANTHROPIC_AUTH_TOKEN` (PowerShell)
-
-**Attention : ces commandes affichent le jeton en clair.** Préférez vérifier uniquement sa présence, sans montrer sa valeur, et ne partagez pas les sorties contenant des secrets :
+- Vérifiez uniquement la présence du jeton, sans montrer sa valeur, et ne partagez pas les sorties contenant des secrets :
 
 ```bash
 # Linux / macOS : le nom seulement, pas la valeur
