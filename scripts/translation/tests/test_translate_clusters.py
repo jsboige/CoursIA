@@ -253,3 +253,151 @@ def test_la_virgule_decimale_des_formules_devient_un_point_hors_du_code():
     out = tc.point_decimals(nb)["cells"]
     assert tc.text_of(out[0]) == "$x = 0.5$, $\\{1.2\\}$, $[2,100]$"
     assert tc.text_of(out[1]) == "print('0{,}5')"
+
+
+def test_un_mot_borde_d_espaces_se_traduit_mais_pas_une_cle():
+    """`x + ' garde ' + y` compose une phrase affichée ; `d['garde']` est une clé."""
+    src = "texte = x + ' garde ' + d['garde']"
+    assert tc.code_problems(src, src.replace("' garde '", "' keeps '"), {}) == []
+    assert "must stay unchanged" in tc.code_problems(src, src.replace("['garde']", "['keeps']"), {})[0]
+
+
+def test_un_meme_mot_peut_etre_une_cle_et_un_libelle():
+    src = "v = d['toujours']\nprint('toujours')"
+    assert tc.code_problems(src, src.replace("print('toujours')", "print('always')"), {}) == []
+    twice = "print('toujours')\nprint('toujours')"
+    found = tc.code_problems(twice, "print('always')\nprint('ever')", {})
+    assert "one text, several translations" in found[0]
+
+
+def test_un_terme_partage_se_reconnait_dans_un_mot_compose():
+    cells = [{"id": "t", "cell_type": "markdown", "source": "## Une loi a queue lourde"}]
+    glossary = {"Queue lourde": "Heavy tail"}
+    assert tc.static_problems(cells, {"t": {"source": "## A heavy-tailed distribution"}}, glossary) == {}
+    assert "t" in tc.static_problems(cells, {"t": {"source": "## A fat-tailed distribution"}}, glossary)
+
+
+def test_un_nombre_colle_a_un_mot_peut_s_en_detacher():
+    assert tc.markdown_problems("Les lignes concernent l'agent1.", "Rows concern agent 1.") == []
+    assert tc.markdown_problems("Les lignes concernent l'agent1.", "Rows concern agent 2.")
+
+
+def test_une_phrase_anglaise_peut_citer_un_texte_francais():
+    quote = "counted \"en jours d'ouverture de l'entreprise\", pour une ou des parties"
+    assert tc.french_left("The period is " + quote + ", and this is the object of the search") == []
+    assert tc.french_left("La periode est " + quote)
+
+
+def test_une_citation_en_trop_est_nommee_sans_decaler_les_autres():
+    def cell(i, kind, src, out=""):
+        return {"id": i, "cell_type": kind, "source": src, "outputs": [{"output_type": "stream", "text": out}]}
+    fr = [cell("c", "code", "f()", "Note 9\n"), cell("l", "markdown", "On lit `Note` puis `9`.")]
+    to = [cell("c", "code", "f()", "Grade 9\n"), cell("l", "markdown", "In `f`, read `Grade` then `9`.")]
+    assert tc.execution_problems(fr, to, {"c": {"expected_output": "Grade 9"}}) == {}
+    assert "['Grade', 'f']" in tc.markdown_problems(tc.text_of(fr[1]), tc.text_of(to[1]))[0]
+
+
+@pytest.mark.parametrize("got", [{"cells": ["t"], "glossary": "x"}, {"cells": "texte"}, {}])
+def test_une_reponse_mal_formee_est_redemandee(got):
+    model = Fake(GOOD)
+    good, calls = model.cluster, []
+
+    def cluster(*args):
+        calls.append(args)
+        return got if len(calls) == 1 else good(*args)
+    model.cluster = cluster
+    result, found, _ = tc.translate(NB, model, run, 1, log=lambda *_: None)
+    assert result is not None and found == {} and len(calls) == 2
+
+
+CORPUS = {"cells": [
+    {"id": "c", "cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source":
+        "docs = ['le but est marque', 'les taux sont fixes']\nprint('mots distincts :', len({m for d in docs for m in d.split()}))"},
+    {"id": "l", "cell_type": "markdown", "source": "Le corpus compte 8 mots.", "metadata": {}},
+]}
+
+
+def test_un_corpus_sur_lequel_le_code_calcule_reste_en_francais():
+    """La traduction du corpus change le compte : le refus nomme ces textes, et eux seuls sont remis en français."""
+    words_ = {"l": {"source": "The corpus has 8 words."}}
+    label = CORPUS["cells"][0]["source"].replace("mots distincts :", "distinct words:")
+    bad = {"c": {"source": label.replace("le but est marque", "the goal is scored").replace("les taux sont fixes", "the rates are set"),
+                 "expected_output": "distinct words: 8"}, **words_}
+    good = {"c": {"source": label, "expected_output": "distinct words: 8"}, **words_}
+    model, lines = Fake(bad, good), []
+    model.seed = lambda texts: {}
+    result, found, _ = tc.translate(CORPUS, model, run, 1, log=lines.append)
+    assert found == {} and tc.output_of(result["cells"][0]) == "distinct words: 8"
+    asked = model.asked[1][0]
+    assert sum("keep it in French" in p for p in asked) == 2 and not any("mots distincts" in p for p in asked)
+    assert any("le but est marque" in x for x in lines if x.startswith("[à relire]"))
+
+
+def test_un_code_abime_ne_fait_pas_geler_ses_textes():
+    """Le nombre change parce que la logique change : aucun texte n'est à garder en français."""
+    fr = run(CORPUS)["cells"]
+    to = copy.deepcopy(CORPUS)
+    to["cells"][0]["source"] = to["cells"][0]["source"].replace("le but est", "the goal is").replace("len(", "1 + len(")
+    assert tc.computed_texts(fr, run(to)["cells"]) == set()
+
+
+def test_un_nom_range_dans_une_liste_se_traduit_mais_pas_une_colonne():
+    """`("Log-normale", gen)` nomme une loi ; `df[["Genre"]]` ou un nom comparé ailleurs restent."""
+    src = "lois = [('Log-normale', 1)]"
+    assert tc.code_problems(src, src.replace("Log-normale", "Log-normal"), {}) == []
+    for src in ("df[['Genre']]", "noms = ['Genre']\nx = nom == 'Genre'", "modes = ['lineaire']"):
+        word = "lineaire" if "lineaire" in src else "Genre"
+        assert "must stay unchanged" in tc.code_problems(src, src.replace(word, "Kind"), {})[0]
+
+
+@pytest.mark.parametrize("fr, to, gaps", [
+    ("les vecteurs de Zn privés de 0", "the nonzero vectors of Zn", []),
+    ("les deux champs", "the 2 fields", []),
+    ("les vecteurs de Zn privés de 0", "the vectors of Zn", ["0"]),
+    ("un écart de 0,06", "a gap of 0.07", ["0.06", "0.07"]),
+    ("12 cas", "twelve cases", ["12"]),
+])
+def test_un_petit_nombre_peut_s_ecrire_en_lettres(fr, to, gaps):
+    assert tc.number_gaps(fr, to) == gaps
+
+
+def test_une_citation_repetee_passe_mais_pas_une_citation_inventee():
+    fr = "L'homme `m` préfère `w1`. Le motif remplacement reste."
+    assert tc.markdown_problems(fr, "Man `m` prefers `w1`; `m` is the man. The reason `remplacement` stays.") == []
+    assert "code spans" in tc.markdown_problems(fr, "Man `m` prefers `w1`, not `w2`. The reason stays.")[0]
+    assert "code spans" in tc.markdown_problems(fr, "Man m prefers `w1`. The reason stays.")[0]
+
+
+def test_une_reference_garde_le_titre_de_l_ouvrage():
+    titre = "**Mariages stables dans les graphes, avec des exercices**"
+    assert tc.french_left(f"- Knuth, D.E. (1976). {titre}. Montreal.") == []
+    assert tc.french_left(f"- {titre}") != []
+    assert tc.french_left(f"- Knuth, D.E. (1976). {titre}. Une étude avec des exemples pour les débutants") != []
+
+
+def test_une_cellule_qui_n_imprime_rien_n_a_rien_a_annoncer():
+    nb = {"cells": [{"id": "c", "cell_type": "code", "metadata": {}, "outputs": [],
+                     "source": "def f():\n    print('Exercice 1 a completer')\n"}]}
+    got = {"c": {"source": "def f():\n    print('Exercise 1 to complete')\n", "expected_output": "Exercise 1 to complete"}}
+    assert tc.execution_problems(run(nb)["cells"], run(tc.assemble(nb, got))["cells"], got) == {}
+
+
+def test_un_texte_laisse_en_francais_ne_fixe_pas_la_traduction_des_suivants():
+    pairs: dict = {}
+    assert tc.code_problems("print('Mauvaise reponse')", "print('Mauvaise reponse')", pairs) == []
+    assert tc.code_problems("print('Mauvaise reponse')", "print('Wrong answer')", pairs) == []
+    assert "several translations" in tc.code_problems("print('Mauvaise reponse')", "print('Mauvaise reponse')", pairs)[0]
+
+
+def test_un_texte_que_le_code_calcule_n_est_plus_reclame_en_anglais():
+    """La relecture a d'abord réclamé le corpus en anglais ; une fois ses textes reconnus, elle se tait."""
+    label = CORPUS["cells"][0]["source"].replace("mots distincts :", "distinct words:")
+    lus = {"le but est marque": "the goal is scored", "les taux sont fixes": "the rates are set"}
+    anglais = label
+    for fr, to in lus.items():
+        anglais = anglais.replace(fr, to)
+    reponses = [{"c": {"source": s, "expected_output": "distinct words: 8"}, "l": {"source": "The corpus has 8 words."}}
+                for s in (label, anglais, label)]
+    model = Fake(*reponses, french=lus)
+    model.seed = lambda texts: {}
+    assert tc.translate(CORPUS, model, run, 2, log=lambda *_: None)[1] == {}

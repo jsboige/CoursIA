@@ -61,8 +61,11 @@ _NUMBER = re.compile(r"(?<![\w.])\d+(?:[.,]\d+)?")
 _SPAN = re.compile(r"(?<!`)`([^`\n]+)`(?!`)")
 _LINK = re.compile(r"\]\(([^)\s]+)\)")
 _DATA_FILE = re.compile(r"\.(?:csv|tsv|json|jsonl|txt|ttl|nt|rdf|owl|xml|ya?ml)$", re.I)
+_YEAR = re.compile(r"\((?:1[89]|20)\d\d\w?\)")  # une référence : « Knuth, D.E. (1976). **Mariages stables** »
+_TITLE = re.compile(r"(\*{1,3}|_)(?=\S).+?(?<=\S)\1|\"[^\"]+\"|“[^”]+”")
 _QUERY = re.compile(r"\b(?:SELECT|PREFIX|CONSTRUCT|ASK)\b")
 _FRENCH = re.compile(r"\b(?:les|des|une|est|dans|pour|avec|sont|du|aux|cette|qui|sur|par|ne|pas)\b", re.I)
+_ENGLISH = re.compile(r"\b(?:the|of|and|is|are|in|to|with|for|that|by|not|this|from)\b", re.I)
 
 
 # ---------------------------------------------------------------- lecture
@@ -187,6 +190,12 @@ def cluster_payload(cells: list[dict], idx: list[int], glossary: dict[str, str])
     return {"glossary": glossary, "cells": rows}
 
 
+def records(answer: dict, name: str) -> list[dict]:
+    """Enregistrements d'une réponse ; ce que le modèle a mal formé est laissé de côté, donc redemandé."""
+    rows = answer.get(name)
+    return [r for r in rows if isinstance(r, dict)] if isinstance(rows, list) else []
+
+
 class Model:
     """Les trois questions posées au modèle, sous un seul compteur de dépense."""
 
@@ -212,7 +221,7 @@ class Model:
         return blocks[0] if blocks and resp.get("stop_reason") == "tool_use" else {}
 
     def _pairs(self, rules: str, texts: list[str]) -> dict[str, str]:
-        rows = self._ask(rules, texts, PAIRS_TOOL).get("pairs", []) if texts else []
+        rows = records(self._ask(rules, texts, PAIRS_TOOL), "pairs") if texts else []
         return {p["fr"]: p["to"] for p in rows if p.get("fr") and p.get("to") and bare(p["fr"]) != bare(p["to"])}
 
     def seed(self, texts: list[str]) -> dict[str, str]:
@@ -240,6 +249,21 @@ def numbers(text: str) -> list[str]:
     return [n.replace(",", ".") for n in _NUMBER.findall(text)]
 
 
+SPELLED = {"0": ("zéro", "zero", "nul"), "1": ("un", "one"), "2": ("deux", "two"), "3": ("trois", "three"),
+           "4": ("quatre", "four"), "5": ("cinq", "five"), "6": ("six",), "7": ("sept", "seven"),
+           "8": ("huit", "eight"), "9": ("neuf", "nine"), "10": ("dix", "ten")}
+
+
+def number_gaps(before: str, after: str) -> list[str]:
+    """Nombres présents d'un seul côté, sauf un petit nombre que l'autre côté écrit en lettres.
+
+    « vecteurs privés de 0 » se dit « nonzero vectors » ; « deux champs » se dit « the 2 fields ».
+    """
+    left, right = Counter(numbers(before)), Counter(numbers(after))
+    gaps = [(n, after) for n in (left - right)] + [(n, before) for n in (right - left)]
+    return sorted(n for n, other in gaps if not any(w in other.lower() for w in SPELLED.get(n, ())))
+
+
 PLOT_CALLS = frozenset({"title", "suptitle", "set_title", "xlabel", "ylabel", "set_xlabel", "set_ylabel",
                         "set_zlabel", "text", "annotate", "legend", "figtext"})
 PLOT_KEYWORDS = frozenset({"label", "title", "xlabel", "ylabel"})
@@ -252,9 +276,22 @@ def displayed(node: ast.AST) -> list[ast.Constant]:
     return [node] if isinstance(node, ast.Constant) and isinstance(node.value, str) else []
 
 
+def label_ids(tree: ast.AST) -> set[int]:
+    """Noms d'un seul mot rangés dans une liste ou un tuple : ``("Log-normale", gen)``, ``["Uniforme[-1,1]"]``.
+
+    Une majuscule les distingue d'une option, et ils ne servent nulle part
+    ailleurs dans la cellule, donc ni de clé ni de valeur comparée.
+    """
+    keys = {id(n) for s in ast.walk(tree) if isinstance(s, ast.Subscript) for n in ast.walk(s.slice)}
+    held = [e for n in ast.walk(tree) if isinstance(n, (ast.List, ast.Tuple)) and id(n) not in keys for e in n.elts
+            if isinstance(e, ast.Constant) and isinstance(e.value, str) and re.match(r"[^\W\d_a-zà-ÿ]\S*$", e.value)]
+    elsewhere = Counter(c.value for c in cct._string_constants(tree)) - Counter(e.value for e in held)
+    return {id(e) for e in held if e.value not in elsewhere}
+
+
 def shown_ids(tree: ast.AST) -> set[int]:
     """Chaînes affichées : impressions, textes de figures, trous ``f"{'Note':<5}"`` et ``f"{'OUI' if ok else 'NON'}"``."""
-    shown = cct._displayable_string_ids(tree)
+    shown = cct._displayable_string_ids(tree) | label_ids(tree)
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
             continue
@@ -282,8 +319,13 @@ def columns(tree: ast.AST) -> list[tuple[str, int]]:
     return found
 
 
-def code_problems(before: str, after: str, pairs: dict[str, str]) -> list[str]:
-    """Écarts de code. ``pairs`` retient la première traduction de chaque texte."""
+def code_problems(before: str, after: str, pairs: dict[tuple[str, bool], str],
+                  computed: set[str] = frozenset()) -> list[str]:
+    """Écarts de code. ``pairs`` retient la première traduction de chaque texte, affiché ou non.
+
+    Un même mot peut être une clé ici et un libellé là : la clé reste, le libellé se traduit.
+    ``computed`` porte les textes sur lesquels le code calcule, à laisser en français.
+    """
     try:
         left, right = ast.parse(before), ast.parse(after)
     except SyntaxError as exc:
@@ -297,7 +339,14 @@ def code_problems(before: str, after: str, pairs: dict[str, str]) -> list[str]:
     out += [f"the label {b!r} is wider than its column ({width} characters): shorten it"
             for (a, _), (b, width) in zip(columns(left), columns(right)) if len(b) > width >= len(a)]
     for a, b in zip(cct._string_constants(left), cct._string_constants(right)):
-        first = pairs.setdefault(a.value, b.value)
+        if a.value in computed:
+            if a.value != b.value:
+                out.append(f"the code computes on this text: keep it in French: {a.value[:80]!r}")
+            continue
+        key = (a.value, id(a) in shown)
+        if a.value == b.value and key not in pairs:
+            continue  # resté en français : `untranslated` juge s'il fallait le traduire
+        first = pairs.setdefault(key, b.value)
         if first != b.value:
             out.append(f"one text, several translations: write {first!r}, not {b.value!r}")
         if a.value == b.value:
@@ -309,16 +358,31 @@ def code_problems(before: str, after: str, pairs: dict[str, str]) -> list[str]:
     return out
 
 
+def repeated_spans(before: str, after: str) -> Counter:
+    """Citations de code ajoutées par la traduction et déjà écrites dans le texte français.
+
+    « L'homme préfère » devient « Man `m` prefers », ou un mot que le code garde
+    en français est mis entre accents graves : la lecture y gagne.
+    """
+    added = Counter(_SPAN.findall(after)) - Counter(_SPAN.findall(before))
+    there = words(before)
+    return Counter({x: n for x, n in added.items() if x in there})
+
+
 def markdown_problems(before: str, after: str) -> list[str]:
     """Écarts de structure d'une cellule de texte."""
     out = []
     if _LINK.findall(before) != _LINK.findall(after):
         out.append("link targets changed")
-    if len(_SPAN.findall(before)) != len(_SPAN.findall(after)):
-        out.append(f"inline code spans: {len(_SPAN.findall(before))} expected, {len(_SPAN.findall(after))} received")
-    if Counter(numbers(before)) != Counter(numbers(after)):
-        diff = (Counter(numbers(before)) - Counter(numbers(after))) + (Counter(numbers(after)) - Counter(numbers(before)))
-        out.append(f"numbers changed: {sorted(diff)[:8]}")
+    quoted, now = _SPAN.findall(before), _SPAN.findall(after)
+    if not 0 <= len(now) - len(quoted) <= sum(repeated_spans(before, after).values()):
+        out.append(f"inline code spans: {len(quoted)} expected, {len(now)} received; only in French: "
+                   f"{sorted((Counter(quoted) - Counter(now)))[:5]}, only in the translation: "
+                   f"{sorted((Counter(now) - Counter(quoted)))[:5]}")
+    # « agent1 » dans le texte français, « agent 1 » dans la traduction : le même nombre.
+    before, after = (re.sub(r"([^\W\d_]{3})(?=\d)", r"\1 ", t) for t in (before, after))
+    if gaps := number_gaps(before, after):
+        out.append(f"numbers changed: {gaps[:8]}")
     for name, rx in (("headings", r"(?m)^#{1,6} "), ("table rows", r"(?m)^\|"), ("list items", r"(?m)^\s*(?:[-*]|\d+\.) ")):
         if len(re.findall(rx, before)) != len(re.findall(rx, after)):
             out.append(f"{name}: count changed")
@@ -326,9 +390,12 @@ def markdown_problems(before: str, after: str) -> list[str]:
 
 
 def frozen(node: ast.Constant, shown: set[int]) -> bool:
-    """Vrai si une chaîne doit rester telle quelle : requête, adresse, clé ou mot isolé non affiché."""
+    """Vrai si une chaîne doit rester telle quelle : requête, adresse, clé ou mot isolé non affiché.
+
+    Un mot bordé d'espaces, ``' garde '``, sert à composer une phrase : il se traduit.
+    """
     return bool(_QUERY.search(node.value) or "://" in node.value
-                or (id(node) not in shown and not re.search(r"\s", node.value.strip())))
+                or (id(node) not in shown and not re.search(r"\s", node.value)))
 
 
 def comments_of(src: str) -> list[str]:
@@ -379,29 +446,87 @@ def terms(headings: str, glossary: dict[str, str]) -> dict[str, str]:
 
 
 def uses(term: str, text: str) -> bool:
-    """Vrai si chaque mot de ``term`` est dans ``text``, à l'accord près : « tie » reconnaît « ties » et « tied »."""
-    there = words(text.lower())
-    return all(any(w.startswith(t[:max(3, len(t) - 2)]) for w in there) for t in words(term.lower()))
+    """Vrai si chaque mot de ``term`` est dans ``text``, à l'accord près.
+
+    « tie » reconnaît « ties » et « tied » ; « heavy tail » reconnaît « heavy-tailed ».
+    """
+    there, wanted = (words(t.lower().replace("-", " ")) for t in (text, term))
+    return all(any(w.startswith(t[:max(3, len(t) - 2)]) for w in there) for t in wanted)
 
 
-def french_left(text: str) -> list[str]:
-    """Lignes où il reste au moins deux mots-outils français, hors code et liens."""
-    bare = [_LINK.sub("]", _SPAN.sub("", line)) for line in text.splitlines()]
-    return [b.strip()[:90] for b in bare if len({m.lower() for m in _FRENCH.findall(b)}) >= 2]
+def french_left(text: str, kept: set[str] = frozenset()) -> list[str]:
+    """Lignes où il reste au moins deux mots-outils français, hors code, liens et mots de ``kept``.
+
+    Une ligne qui a plus de mots-outils anglais que de français est une phrase
+    anglaise qui cite un texte français. Une référence garde le titre de l'ouvrage.
+    """
+    found = []
+    for line in text.splitlines():
+        line = _TITLE.sub("", line) if _YEAR.search(line) else line
+        line = _LINK.sub("]", _SPAN.sub("", line))
+        left = [m.lower() for m in _FRENCH.findall(line) if m.lower() not in kept]
+        if len(set(left)) >= 2 and len(left) >= len(_ENGLISH.findall(line)):
+            found.append(line.strip()[:90])
+    return found
 
 
-def static_problems(cells: list[dict], answer: dict[str, dict], glossary: dict[str, str]) -> dict[str, list[str]]:
+def without(text: str, kept: set[str]) -> str:
+    """``text`` sans les textes français qu'il doit garder."""
+    for known in sorted(kept, key=len, reverse=True):
+        text = text.replace(known, "")
+    return text
+
+
+def computed_texts(french: list[dict], translated: list[dict]) -> set[str]:
+    """Textes rangés dans une liste ou un dictionnaire et traduits, avant le premier nombre imprimé qui change.
+
+    Un corpus d'entraînement, des documents à classer : le code compte leurs
+    mots, et les traduire change les résultats que les lectures commentent. Un
+    code abîmé ou en erreur change aussi les nombres : il se répare d'abord.
+    """
+    found: set[str] = set()
+    for a, b in zip(french, translated):
+        if a["cell_type"] != "code":
+            continue
+        trees = ast.parse(text_of(a)), ast.parse(text_of(b))
+        if (cct._normalized_dump(text_of(a)) != cct._normalized_dump(text_of(b))
+                or any(o.get("output_type") == "error" for o in b.get("outputs", []))):
+            return set()
+        shown = shown_ids(trees[0])
+        held = {id(c) for n in ast.walk(trees[0]) if isinstance(n, (ast.List, ast.Tuple, ast.Set, ast.Dict))
+                for c in ast.walk(n) if isinstance(c, ast.Constant)}
+        found |= {x.value for x, y in zip(*map(cct._string_constants, trees))
+                  if id(x) in held - shown and x.value != y.value and " " in x.value.strip()}
+        if numbers(output_of(a)) != numbers(output_of(b)):
+            return found
+    return set()
+
+
+def frozen_words(cells: list[dict]) -> set[str]:
+    """Mots que le code garde en français : clés et valeurs d'un seul mot. Un texte peut les citer."""
+    found: set[str] = set()
+    for cell in cells:
+        if cell["cell_type"] == "code":
+            tree = ast.parse(text_of(cell))
+            shown = shown_ids(tree)
+            found |= {w for c in cct._string_constants(tree) if frozen(c, shown) for w in words(c.value)}
+    return found
+
+
+def static_problems(cells: list[dict], answer: dict[str, dict], glossary: dict[str, str],
+                    computed: set[str] = frozenset()) -> dict[str, list[str]]:
     """Contrôles sans exécution, par identifiant de cellule."""
     found: dict[str, list[str]] = {}
-    pairs: dict[str, str] = {}
+    pairs: dict[tuple[str, bool], str] = {}
     for cell in cells:
         cid, src = cell["id"], text_of(cell)
         got = answer.get(cid)
         if got is None or (src.strip() and not got["source"].strip()):
             found[cid] = ["missing cell"]
             continue
-        check = (lambda a, b: code_problems(a, b, pairs)) if cell["cell_type"] == "code" else markdown_problems
-        issues = check(src, got["source"]) + [f"French left: {x!r}" for x in french_left(got["source"])]
+        code = cell["cell_type"] == "code"
+        issues = code_problems(src, got["source"], pairs, computed) if code else markdown_problems(src, got["source"])
+        issues += [f"French left: {x!r}" for x in french_left(without(got["source"], computed))]
         if "«" in _SPAN.sub("", got["source"]):
             issues.append("French quotation marks « » left")
         heads = [titles(cell["cell_type"], t) for t in (src, got["source"])]
@@ -412,9 +537,11 @@ def static_problems(cells: list[dict], answer: dict[str, dict], glossary: dict[s
     return found
 
 
-def execution_problems(french: list[dict], translated: list[dict], answer: dict[str, dict]) -> dict[str, list[str]]:
+def execution_problems(french: list[dict], translated: list[dict], answer: dict[str, dict],
+                       computed: set[str] = frozenset()) -> dict[str, list[str]]:
     """Compare les deux carnets exécutés, puis les lectures aux sorties réelles."""
     found: dict[str, list[str]] = {}
+    kept = {w.lower() for t in computed for w in words(t)}
     seen_fr = seen_to = ""
     printed: dict[str, str] = {}  # ligne imprimée en français -> même ligne du carnet traduit
     for a, b in zip(french, translated):
@@ -431,16 +558,21 @@ def execution_problems(french: list[dict], translated: list[dict], answer: dict[
             if not want and have:
                 issues.append("expected_output is missing: return it with this cell. "
                               f"The translated code printed:\n{real[:OUTPUT_CHARS]}")
-            elif want != have and len(real_fr) <= OUTPUT_CHARS:
+            elif want != have and real.strip() and len(real_fr) <= OUTPUT_CHARS:  # rien d'imprimé, rien à citer
                 issues.append("expected output and real output differ: "
                               f"announced only {sorted((want - have))[:8]}, printed only {sorted((have - want))[:8]}")
-            issues += [f"French printed: {x!r}" for x in french_left(real)]
+            issues += [f"French printed: {x!r}" for x in french_left(real, kept)]
             seen_fr += text_of(a) + "\n" + real_fr + "\n"
             seen_to += text_of(b) + "\n" + real + "\n"
             if len(real_fr.splitlines()) == len(real.splitlines()):
                 printed.update(zip(map(str.strip, real_fr.splitlines()), map(str.strip, real.splitlines())))
         else:
-            for x, y in zip(_SPAN.findall(text_of(a)), _SPAN.findall(text_of(b))):
+            quoted, now = _SPAN.findall(text_of(a)), _SPAN.findall(text_of(b))
+            extra = repeated_spans(text_of(a), text_of(b))
+            if len(now) > len(quoted):  # une citation répétée décale les paires : on la retire
+                quoted, now = ([x for x in spans if x not in extra] for spans in (quoted, now))
+            # Une autre différence de nombre est nommée par `markdown_problems`.
+            for x, y in zip(quoted, now) if len(quoted) == len(now) else ():
                 if x in seen_fr and y not in seen_to:
                     now = next((t for f, t in printed.items() if x in f), "")
                     issues.append(f"the reading quotes `{y}` (French `{x}`), absent from the translated code and outputs"
@@ -561,6 +693,8 @@ def translate(nb: dict, model, run, retries: int = 3, data: set[str] = frozenset
     glossary = model.seed(list(dict.fromkeys(t for c in cells for t in texts_of(c))))
     log(f"[vocabulaire] {len(glossary)} termes")
     answer: dict[str, dict] = {}
+    data = data | frozen_words(cells)
+    computed: set[str] = set()
     known: dict[str, str | None] = {}
     refused: Counter = Counter()
     todo, found = list(range(len(clusters))), {}
@@ -572,17 +706,23 @@ def translate(nb: dict, model, run, retries: int = 3, data: set[str] = frozenset
                                 [{"id": c, **answer[c]} for c in ids if c in answer],
                                 [f"cell {c}: {p}" for c in ids for p in found.get(c, [])],
                                 [f"cell {c}: {p}" for c in ids for p in past.get(c, []) if p not in found.get(c, [])])
-            for row in got.get("cells", []):
+            for row in records(got, "cells"):
                 # Une correction ne touche que les cellules en défaut : les autres sont acquises.
                 if row.get("id") in ids and "source" in row and (not found or row["id"] in found):
                     answer[row["id"]] = {x: row[x] for x in ("source", "expected_output") if x in row}
-            for pair in got.get("glossary", []):
+            for pair in records(got, "glossary"):
                 glossary.setdefault(pair.get("fr", ""), pair.get("to", ""))
-        found, result = static_problems(cells, answer, glossary), None
+        found, result = static_problems(cells, answer, glossary, computed), None
         if not any(p.startswith(("missing cell", "the code does not parse")) for ps in found.values() for p in ps):
             merge(found, untranslated(cells, answer, known, model.review, data, refused))
             result = run(assemble(nb, answer))
-            merge(found, execution_problems(french["cells"], result["cells"], answer))
+            more = computed_texts(french["cells"], result["cells"]) - computed
+            if more:
+                computed |= more
+                known.update(dict.fromkeys(more))
+                data = data | {w for t in more for w in words(t)}
+                merge(found, static_problems(cells, answer, glossary, computed))
+            merge(found, execution_problems(french["cells"], result["cells"], answer, computed))
             merge(found, glossary_problems(french["cells"], result["cells"], glossary, data))
         log(f"[passe {attempt}] {len(todo)} grappe(s) envoyée(s) sur {len(clusters)}, cellules en défaut : {len(found)}")
         merge(past, found)
@@ -591,6 +731,7 @@ def translate(nb: dict, model, run, retries: int = 3, data: set[str] = frozenset
         if not found:
             kept = sorted(t for t, n in refused.items() if n >= REFUSALS)
             log(f"[à relire] textes gardés malgré la relecture : {kept}")
+            log(f"[à relire] textes laissés en français, le code calcule dessus : {sorted(computed)}")
             return result, {}, answer
         todo = [k for k, idx in enumerate(clusters) if any(cells[i]["id"] in found for i in idx)]
     return None, found, answer
@@ -604,7 +745,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--report", help="journal JSON des réponses et des écarts")
     p.add_argument("--model", default=ap.DEFAULT_MODEL)
     p.add_argument("--kernel", help="noyau d'exécution (défaut : celui du carnet)")
-    p.add_argument("--retries", type=int, default=3, help="passes de correction après la première")
+    p.add_argument("--retries", type=int, default=5, help="passes de correction après la première")
     p.add_argument("--max-cost-usd", type=float, required=True)
     p.add_argument("--spend-file", required=True)
     args = p.parse_args(argv)
