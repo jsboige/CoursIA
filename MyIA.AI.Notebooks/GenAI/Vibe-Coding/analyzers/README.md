@@ -47,13 +47,13 @@ matché pour orienter le développeur vers le bon provider.
 
 Comparez deux appels à `Process.Start` : une recherche textuelle peut compter les deux, tandis que `SemanticModel.GetConstantValue` permet d'examiner si le premier argument est connu à la compilation. Une constante C# nommée peut également avoir une valeur connue, même si son nom ressemble à celui d'une variable ordinaire.
 
-Une valeur connue du compilateur n'est pas nécessairement sûre : elle peut désigner une opération interdite. Inversement, une valeur calculée peut déjà avoir été contrôlée. Les règles signalent des motifs à examiner ; elles ne vérifient pas toutes les autorisations ni les contrôles en amont. Pour `AGSEC004`, le nom de méthode est reconnu par son suffixe sans établir à lui seul le type du récepteur ; `SendAsync` peut recevoir un objet requête plutôt qu'une URL.
+Une valeur connue du compilateur n'est pas nécessairement sûre : elle peut désigner une opération interdite. Inversement, une valeur calculée peut déjà avoir été contrôlée. Les règles signalent des motifs à examiner ; elles ne vérifient pas toutes les autorisations ni les contrôles en amont. Pour `AGSEC002`, la présence d'un littéral SQL à gauche d'une addition peut déclencher l'alerte même si l'expression à droite est constante. Pour `AGSEC004`, le nom de méthode est reconnu par son suffixe sans établir à lui seul le type du récepteur ; `SendAsync` peut recevoir un objet requête plutôt qu'une URL.
 
 Le correctif SQL remplace une concaténation par une interpolation : dans les deux cas, la valeur rejoint encore le texte de la requête. **L'interpolation ne paramètre pas la requête.** Pour protéger la commande, utilisez les paramètres du fournisseur SQL et vérifiez séparément le texte transmis et les valeurs liées.
 
 Le diagnostic `AGSEC005` peut reproduire tout ou partie du littéral détecté : utilisez uniquement des valeurs fictives dans les essais et les journaux. Si un véritable secret a été exposé, révoquez-le et remplacez-le : modifier le fichier courant ne retire pas les anciennes copies. Son correctif lit une variable d'environnement et renvoie une chaîne vide si elle manque ; vérifiez ce comportement dans votre application. Une lecture d'environnement ne peut pas initialiser une déclaration `const` C# : recompilez le résultat, ne vous contentez pas de comparer les textes.
 
-L'exercice du carnet qui propose une règle d'expressions régulières sous `AGSEC004` emploie un identifiant déjà utilisé ici pour HTTP. Choisissez un identifiant libre si vous transposez cet exercice au projet autonome.
+L'exercice du carnet qui propose une règle d'expressions régulières sous `AGSEC004` emploie un identifiant déjà utilisé ici pour HTTP. Choisissez un identifiant libre si vous transposez cet exercice au projet autonome et ajoutez un cas témoin pour chaque règle.
 
 ## Registry de suppressions par `#pragma warning` (sub-grain #10500d)
 
