@@ -80,7 +80,7 @@ if __name__ == "__main__":
     service.run(transport="stdio")
 ```
 
-Créez `verifier.py` à côté, puis lancez `python verifier.py` depuis ce dossier :
+Créez `verifier.py` à côté, puis lancez `python verifier.py` depuis ce dossier. Le client démarre lui-même `catalogue.py` avec l'interpréteur Python courant, initialise la session, découvre les outils puis appelle `pages` pour chaque titre :
 
 ```python
 import asyncio
@@ -137,7 +137,7 @@ if (
     print(json.dumps({"systemMessage": "Catalogue consulté"}))
 ```
 
-Sous Bash, testez directement le filtre ; seul le premier événement doit produire un message :
+Sous Bash, testez directement le filtre : seul le premier événement doit produire un objet JSON dont le champ `systemMessage` vaut « Catalogue consulté ». Le programme lit l'événement sur l'entrée standard sans recopier le titre ni la réponse :
 
 ```bash
 echo '{"hook_event_name":"PostToolUse","tool_name":"mcp__bibliotheque__pages"}' | python avis.py
@@ -175,7 +175,7 @@ Dans le [carnet Vibe-05](../../notebooks/Vibe-05-Claude-CLI-Automatisation-Pytho
 
 Dans l'extrait fictif du carnet, le contrôle signale deux motifs : une possible clé API et un import avec astérisque. Ce résultat porte uniquement sur l'exemple fourni ; une absence d'alerte ne prouve pas l'absence de secrets.
 
-Pour prolonger l'exercice, reprenez les [tâches 4, 5 et 7](../taches-demo.md), une capacité à la fois : serveur MCP, hook, puis pipeline. Pour le serveur de recherche, identifiez le protocole et le transport effectivement proposés, par exemple HTTP en continu (*Streamable HTTP*), sans confondre une réponse JSON avec un service MCP. Gardez les identifiants hors du dépôt et livrez uniquement des configurations sans secret.
+Pour prolonger l'exercice, reprenez les [tâches 4, 5 et 7](../taches-demo.md), une capacité à la fois : serveur MCP, hook, puis pipeline. Pour la recherche, identifiez un serveur MCP qui expose la recherche comme outil, ainsi que son transport, par exemple HTTP en continu (*Streamable HTTP*), sans confondre une réponse JSON avec un service MCP. Pour un dépôt distant, commencez par lire une ressource d'essai avec des droits limités. Gardez les identifiants hors du dépôt et livrez uniquement des configurations sans secret.
 
 ## Étapes
 
