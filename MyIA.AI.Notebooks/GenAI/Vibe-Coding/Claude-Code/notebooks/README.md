@@ -56,6 +56,8 @@ Cette série ne porte aucun palier lettré : la gradation est portée par la num
 - **l'index de la série Claude Code**, qui liste les autres livrables du module : [../../README.md](../../README.md) ;
 - **la règle de lecture** des README de série, exposée à la racine du dépôt, dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
+Le lien `../../README.md` ci-dessus mène à l'index Vibe-Coding ; pour l'[index Claude Code](../README.md), remontez d'un seul niveau. Le [mini-projet d'exemple](examples/sample_project/) est accessible depuis ce répertoire.
+
 ### Lire les traces du parcours
 
 - **01 — Forme et contenu.** Dans la sortie enregistrée « La capitale australienne est Canberra. », on compte cinq mots séparés par des espaces. Le décodage de l'enveloppe JSON de la CLI ne garantit pas que le document demandé au modèle soit complet. Le carnet montre un JSON tronqué, puis une réponse corrigée contenant une clé `frameworks` : vérifiez aussi le schéma attendu, et distinguez réussite immédiate et réussite après relance.
