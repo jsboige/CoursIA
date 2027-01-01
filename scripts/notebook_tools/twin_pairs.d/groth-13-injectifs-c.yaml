@@ -2,10 +2,13 @@
   family: SciencesCalcul/Mathematiques/Grothendieck
   python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-13-Injectifs-Python.ipynb
   csharp: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-13-Injectifs-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-13-Injectifs-Rust.ipynb
   parity_level: semantic
   engines:
       python: {engine: "code du carnet", entry: "bibliotheque standard Python seule, aucun module importe hors standard (7 cellule(s) de code)"}
       csharp: {engine: "code du carnet", entry: ".NET seul : aucun paquet NuGet, aucun appel a Python (7 cellule(s) de code)"}
+      rust: {engine: "code du carnet", entry: "noyau rust (evcxr) : bibliotheque standard seule, aucune crate, aucun pont Python (7 cellule(s) de code)"}
   implementation_independence: independent-rewrite
   known_differences:
     - "Enregistrement de livraison (myia-po-2025:roo-extensions, harnais nb_coder stages 0-5) : portage C# de GROTH-13-Injectifs-Python.ipynb. Execution reelle sur kernel .net-csharp : 7 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957). Parite semantic : portage C# ecrit a la main, sans appel a Python lu dans ses cellules (ni Python.Runtime, ni Py.Import, ni PythonEngine). Moteurs des deux cotes lus dans leurs cellules de code. Aucun verdict de pont porte : jugement de premiere main, laisse a la review."
+    - "2027-01-01 (myia-ai-01:CoursIA-2, portage Rust std seul) : cote Rust ajoute, GROTH-13-Injectifs-Rust.ipynb, 19 cellules dont 7 de code, toutes executees sous evcxr sans erreur. conformite : 7 mesure(s) dans rust_conformance.d/groth-13-injectifs.yaml. ecarts : aucun sur les sorties -- les sept cellules de code impriment exactement ce qu'impriment le jumeau Python (dictionnaires d'images et de prolongements, premiers echecs par cible, temoins rationnels, lecture des trois declarations du lac, stubs d'exercices) ; le cote .NET se compare apres neutralisation des fins de ligne CRLF (text_lf). Le code Rust est ecrit a la main, sans appel a Python (aucun pont, aucune crate tierce, bibliotheque standard seule) ; la lecture du lac reprend la meme recherche de racines que la source (repertoire courant puis parents), le type Fraction est reimplemente en arithmetique exacte sur entiers. Aucun ecart de comportement constate."
