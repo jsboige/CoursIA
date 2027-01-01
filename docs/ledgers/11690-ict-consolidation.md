@@ -834,7 +834,7 @@ Lecture complète (contenu ET `outputs`) des sept non-numérotés restants, 2026
 | **Critique** | Aucune. La matrice (l. 208, TESTÉ CONFIRMÉ, mêmes chiffres κ 0.080 / biais +0.027 / 5 graines) est **exactement** ce que les outputs portent — cohérence parfaite rangée↔notebook. |
 | **Verdict + action** | **SOLIDE, mature**. Aucune action. |
 
-### `ICT-Dissociation-SaillancePregnance.ipynb` (non numéroté) — 35 cellules (22 md, 13 code, 13/13 exécutées)
+### `ICT-08f-DissociationSaillancePregnance-Python.ipynb` (non numéroté à la lecture) — 35 cellules (22 md, 13 code, 13/13 exécutées)
 
 | Colonne | Contenu |
 |---|---|
@@ -2194,7 +2194,7 @@ Elle écrit sur sa sortie le nom de chaque tige absente, une par ligne. Jouée a
 | — dont **jamais lues**, sous aucune adresse | 3 | **5 avant ce strand / 3 après** |
 | — dont **lues sous une ancienne adresse** | 8 | **9** |
 
-**Les cinq jamais lues.** Deux sont lues ici : `ICT-11-Capstone-PhiFK` et `lentilles/ICT-36j-FLens-CalibrationMEG`. Trois restent à lire : `ICT-19c-EnjeuBattery-From-Scratch`, `ICT-35f-HumorCausalPairs-SAE-From-Scratch` et `ICT-Dissociation-SaillancePregnance-From-Scratch`, trois carnets C# arrivés sur `main` le jour du recompte (#34743, #34780, #34898).
+**Les cinq jamais lues.** Deux sont lues ici : `ICT-11-Capstone-PhiFK` et `lentilles/ICT-36j-FLens-CalibrationMEG`. Trois restent à lire : `ICT-19c-EnjeuBattery-From-Scratch`, `ICT-35f-HumorCausalPairs-SAE-From-Scratch` et `ICT-08f-DissociationSaillancePregnance-From-Scratch`, trois carnets C# arrivés sur `main` le jour du recompte (#34743, #34780, #34898).
 
 **Les neuf lues sous une ancienne adresse.** `ICT-08a` à `ICT-08e` ont leurs fiches sous `ICT-12` et `12b` à `12e` ; `ICT-13`, `13b` et `13c` sous `ICT-17`, `17b` et `17c` ; `ICT-21-Synthese-CrossSubstrat` sous `ICT-Synthese-CrossSubstrat`, son nom d'avant le renommage postérieur au recompte du 18/12. Elles sont lues, mais une recherche par nom exact ne les trouve plus, et une recherche par ancien numéro ne trouvera bientôt que des adresses mortes : la couverture de ces neuf tiges ne se lit qu'à connaître leur renommage.
 
@@ -2208,7 +2208,7 @@ Elle écrit sur sa sortie le nom de chaque tige absente, une par ligne. Jouée a
 2. **Un numéro rejoué est un piège pour tout instrument fondé sur le numéro.** Au numéro seul, le capstone paraît couvert (dix occurrences de `ICT-11`) tandis que cinq tiges lues sous `ICT-12` à `12e` paraissent ne pas l'être (`ICT-08a` à `ICT-08e`). Neuf tiges sont dans ce cas : lues, mais que leur nom exact ne trouve plus. Un chiffre de couverture qui ne se périme pas à chaque renommage suppose deux gestes, tous deux hors de ce strand : mesurer sur le nom exact, et faire suivre au ledger les nouvelles adresses.
 3. **Le Gate 4 mesure un banc autant qu'il mesure Φ, F et K — et les trois écritures de cette question ne se citent pas.** Même règle et mêmes cinq graines pour la tête ICT-15 et pour le capstone, deux résultats : sur le banc d'ICT-15 (tri, bistable, réplicateur), la fiche du ledger porte τ moyen `−0,067` et 33 % de τ positifs ; sur le quartet du fil A, le capstone trouve `+0,378` et 100 % de τ positifs. La matrice ajoute une troisième écriture, pour la rangée « ICT-Synthèse Gate 4 » : Φ et F covarient, à un τ de Kendall de `+1,00`, et K est disjoint. Aucun des trois nombres n'est faux, et le capstone le dit lui-même (« la conclusion porte sur les bancs mesurés ») ; mais la matrice, qui porte deux rangées sur cette question, n'en a aucune pour le capstone, ni pour l'étalonnage MEG. Un lecteur de la matrice ne voit pas que la même question a trois réponses. L'ajout d'une rangée est à arbitrer.
 4. **Les deux carnets de ce strand tombent un de chaque côté de la distinction ouverte aux strands 25 et 26.** Le capstone est solide parce que son résultat tient et s'affiche sans enjolivement : PARTIEL là où « 100 % positif » se prêtait à une lecture plus flatteuse. La lentille MEG est solide parce que son protocole scellé rate et le publie : 9 fois sur 48, avant l'amendement. La convention binaire les range à juste titre tous deux dans `SOLIDE` ; la distinction reste à pourvoir.
-5. **Trois accrétions C# « from scratch » sont arrivées le jour même, sans trace.** `ICT-19c-EnjeuBattery-From-Scratch`, `ICT-35f-HumorCausalPairs-SAE-From-Scratch` et `ICT-Dissociation-SaillancePregnance-From-Scratch` (PR #34743, #34780, #34898) n'avaient aucune occurrence au ledger avant ce strand ; elles n'y ont maintenant que leur nom. Elles sortent du claim de ce strand, limité à deux tiges, et sont la candidate naturelle d'un strand 28 : trois carnets C# sans jumeau Python du même nom, à lire avec leurs sorties .NET.
+5. **Trois accrétions C# « from scratch » sont arrivées le jour même, sans trace.** `ICT-19c-EnjeuBattery-From-Scratch`, `ICT-35f-HumorCausalPairs-SAE-From-Scratch` et `ICT-08f-DissociationSaillancePregnance-From-Scratch` (PR #34743, #34780, #34898) n'avaient aucune occurrence au ledger avant ce strand ; elles n'y ont maintenant que leur nom. Elles sortent du claim de ce strand, limité à deux tiges, et sont la candidate naturelle d'un strand 28 : trois carnets C# sans jumeau Python du même nom, à lire avec leurs sorties .NET.
 
 ## Strand 28 — Les six accrétions C# « from scratch » sans fiche (extension #11690)
 
@@ -2234,7 +2234,7 @@ Le finding 5 du strand 27 nommait trois accrétions C# « from scratch » arriv�
 | **Critique** | (1) Le contrôle clôt proprement le débat sur les z résiduels — le carnet le dit et le montre. (2) `n_features_over3 = 0` sur les deux jambes rend le verdict moins une mesure qu'un défaut par construction dès que le seuil est fixé à 3 : la sensibilité du verdict au seuil n'est pas explorée ici (elle l'est dans ICT-35g). (3) L'absence de jumeau Python du même nom rend la parité à vérifier contre ICT-35b, pas contre une source directe. |
 | **Verdict + action** | **SOLIDE — négatif publié.** La mesure est pré-enregistrée, les deux jambes sont imprimées, le contrôle est disjoint. Action immédiate : **aucune édition de ce carnet** (lecture seule). |
 
-### `ICT-Dissociation-SaillancePregnance-From-Scratch-CSharp.ipynb` — code exécuté
+### `ICT-08f-DissociationSaillancePregnance-From-Scratch-CSharp.ipynb` — code exécuté
 
 | Colonne | Contenu |
 |---|---|
