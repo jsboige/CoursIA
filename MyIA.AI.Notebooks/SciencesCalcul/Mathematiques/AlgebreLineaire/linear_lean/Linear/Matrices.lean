@@ -291,8 +291,8 @@ end OperationsMatricielles
 /-! ### Exercices du chapitre 3, section 3.C (Axler, « Exercises 3C »)
 
 Six exercices délégués aux organes Mathlib (3C.8, 3C.9, 3C.11, 3C.12,
-3C.14, 3C.15) et deux sorry-cibles documentées (3C.5, 3C.17),
-comptées dans le sorry-baseline du lake (`README.md §sorry`). -/
+3C.14, 3C.15) et une sorry-cible documentée (3C.5), comptée dans le
+sorry-baseline du lake (`README.md §sorry`). -/
 
 section Exercices3C
 
