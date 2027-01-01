@@ -12,7 +12,7 @@
 # from the NuGet cache alongside it.
 #
 # Result: a fresh checkout with --recurse-submodules + .NET SDK runs every
-# SMT/Z3-Linq2Z3 notebook self-contained.
+# SolveursSMT/Z3-Linq2Z3 notebook self-contained.
 #
 # Linux, macOS : le .deploy/ livré par le fork est complet, sauf la bibliothèque
 # native, qui n'y est que pour Windows (libz3.dll) ; .NET lève sinon
@@ -22,13 +22,13 @@
 # anciens que le natif du paquet NuGet (glibc 2.27 contre 2.38 pour la 5.3.2).
 #
 # Decision: ai-01 [DECISION COORD] 2026-06-13, option (b) refined.
-# See: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb (cell 1)
+# See: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb (cell 1)
 
 set -euo pipefail
 
 # Resolve submodule dir relative to this script (3 levels up from scripts/environment/).
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SUBMODULE_DIR="${1:-$SCRIPT_DIR/../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq}"
+SUBMODULE_DIR="${1:-$SCRIPT_DIR/../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3.Linq}"
 CONFIGURATION="${2:-Release}"
 FORCE="${Z3_FORCE:-0}"
 

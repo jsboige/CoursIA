@@ -19,7 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "coordination"))
 
-import belt_service_balance as bsb  # noqa: E402
+from coordination.belt import belt_service_balance as bsb  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
@@ -284,7 +284,7 @@ def test_search_issueCount_positive_control_mismatch_raises():
 
     with mock.patch("subprocess.run", return_value=fake_completed), \
          mock.patch.dict("os.environ", {"GH_TOKEN": "fake-token"}, clear=False), \
-         mock.patch("belt_service_balance._run_capture", return_value="fake-token"), \
+         mock.patch("coordination.belt.belt_service_balance._run_capture", return_value="fake-token"), \
          mock.patch("sys.stderr", io.StringIO()):
         try:
             bsb.fetch_closed_issues(

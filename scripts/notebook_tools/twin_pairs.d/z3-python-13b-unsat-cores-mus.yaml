@@ -1,13 +1,16 @@
 - name: Z3-Python-13b Unsat Cores MUS
-  family: SMT/Z3-API
-  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13b-UnsatCores-MUS-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13b-UnsatCores-MUS-CSharp.ipynb
+  family: SolveursSMT/Z3
+  python: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-13b-UnsatCores-MUS-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-13b-UnsatCores-MUS-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-13b-UnsatCores-MUS-Rust.ipynb
   parity_level: native-both
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: Les deux carnets exécutent les mêmes modèles d'ordonnancement et l'algorithme de suppression sur les bindings natifs Z3 Python et Microsoft.Z3 .NET.
   engines:
     python: {engine: "Z3", entry: "z3-solver, API Python (`z3`)"}
     csharp: {engine: "Z3", entry: "NuGet Microsoft.Z3, API .NET (`Microsoft.Z3`)"}
+    rust: {engine: "Z3", entry: "crate `z3`, liaisons libz3"}
   implementation_independence: same-engine
   known_differences:
     - Les deux versions fournissent des modèles étiquetés et contrôlent les réponses ; le binding NuGet 4.12.2 utilise le chargeur natif de la série.
+    - "2027-01-01 (myia-po-2024:CoursIA-3, #32231) : côté Rust ajouté au registre au renommage de la série en SolveursSMT. 17 cellules dont 6 de code de chaque côté, aucune sortie error. Sorties comparées : les deux cellules de calcul (noyau, puis sous-ensemble irréductible) sont identiques ; les quatre autres diffèrent par la version affichée et par le texte des trois exercices à compléter."

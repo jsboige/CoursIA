@@ -96,7 +96,8 @@ def build_batch_requests(rows, plan, model=None, max_tokens_cap=8000, max_tokens
             "custom_id": batch_custom_id(idx, lang),
             "params": {
                 "model": model,
-                "max_tokens": max_tokens_for(fr, max_tokens_cap, max_tokens_floor),
+                "max_tokens": max_tokens_for(fr, max_tokens_cap, max_tokens_floor,
+                                             rows[idx].get("cell_type", "markdown")),
                 "system": sys_msg,
                 "messages": [{"role": "user", "content": user_msg}],
             },

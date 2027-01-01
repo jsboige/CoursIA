@@ -48,7 +48,7 @@ SUITES = [
     "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_guards.py",
     "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests/test_narration.py",
     "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/prosody_lab/test_bake_bank.py",
-    "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_run_gateway.py",
+    "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/gateway/test_run_gateway.py",
     "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
     "dotnet/GradeBookApp",
 ]
