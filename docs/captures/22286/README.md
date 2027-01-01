@@ -169,4 +169,8 @@ contact-*.png   planches de comparaison : rendu Slidev | original PPTX
 ```
 
 Les planches de comparaison associent chaque diapositive à son original par
-titre ; l'en-tête de chaque paire porte les deux index.
+titre ; l'en-tête de chaque paire porte les deux index. Quand une page du PPTX
+donne plusieurs diapositives — une par notion, marquées `(k/N)` dans leur
+titre — la planche porte le numéro de page **et** le marqueur, de sorte que
+l'appariement reste univoque : sur le deck `03-logique`, la page 18 donne
+`(1/3)`, `(2/3)` et `(3/3)`, la page 41 donne `(1/3)`, `(2/3)` et `(3/3)`.

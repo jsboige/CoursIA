@@ -93,12 +93,21 @@ def _bounded_registry_copy(src: Path, dst: Path, max_pairs: int) -> None:
     schema = src / "_schema.yaml"
     if schema.is_file():
         shutil.copy2(schema, dst / "_schema.yaml")
-    pair_files = sorted(f for f in src.glob("*.yaml") if not f.name.startswith("_"))
+    # Plate ou miroir (#31742) : les fiches se copient avec leur chemin
+    # relatif preserve, audits adjacents compris ; une copie plate les
+    # perdait silencieusement et les tests ne voyaient plus que les paires
+    # encore a plat.
+    sys.path.insert(0, str(SCRIPT_DIR))
+    from jumeaux.twin_pairs_layout import discover_fiches  # noqa: E402
+
+    pair_files = sorted(discover_fiches(src))
     for pf in pair_files[:max_pairs]:
-        shutil.copy2(pf, dst / pf.name)
-        audit_dir = src / pf.stem
+        target = dst / pf.relative_to(src)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(pf, target)
+        audit_dir = pf.parent / pf.stem
         if audit_dir.is_dir():
-            shutil.copytree(audit_dir, dst / pf.stem)
+            shutil.copytree(audit_dir, target.parent / pf.stem)
 
 
 @pytest.fixture

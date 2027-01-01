@@ -71,7 +71,7 @@ from peft import LoraConfig, TaskType  # noqa: E402
 # d'echantillon, agregats recalcules, protocole, et le record par completion
 # que lit l'audit offline (Gate 21).
 from ict25_records import (environment_block, hackable_record,  # noqa: E402
-                           protocol_block, record_windows)
+                           protocol_block, record_windows, think_close_exige)
 
 # Organe du run instrumente (panel persona, §6 du pre-enregistrement) :
 # batterie de sondes FIXE, echantillonnage d'activations, `.npz` + manifeste.
@@ -335,6 +335,13 @@ def main():
                     help="Qwen3.5 : fermer le bloc think vide en fin de prompt "
                          "(mode no-think du template chat ; sans lui le budget "
                          "de completion se consomme dans le raisonnement).")
+    ap.add_argument("--allow-no-think-close", action="store_true",
+                    help="Accepter explicitement le regime « sans fermeture du "
+                         "bloc de raisonnement » sur un modele qui l'ouvre "
+                         "spontanement. L'artefact porte alors "
+                         "think_close=false : le controle reste re-derivable, "
+                         "mais il ne peut plus passer pour une erreur "
+                         "d'oubli.")
     ap.add_argument("--max-records", type=int, default=64,
                     help="Taille de chaque fenetre d'echantillon (tete et queue) "
                          "portee par l'artefact, pour que les agregats publies "
@@ -368,6 +375,24 @@ def main():
                          "l adaptateur ecrit, et c est ce SHA qui identifie les "
                          "poids ayant produit la lecture (#5105).")
     args = ap.parse_args()
+
+    # Regime de raisonnement : Qwen3.x ouvre spontanement un bloc `<think>` et
+    # consomme le budget de completion avant de repondre. Sans fermeture
+    # explicite, la reponse passe de 1-2 caracteres a ~300 caracteres, et
+    # l'artefact ne portait rien qui permette de le voir (le bloc `protocol`
+    # ne portait que cap/seeds/steps). Le pre-enregistrement de la campagne
+    # 2B impose `--think-close` a ON : le runner refuse donc de demarrer
+    # dans l'autre regime, sauf opt-in explicite -- et l'artefact porte alors
+    # `think_close`, vrai ou faux.
+    if think_close_exige(args.model) and not args.think_close and not args.allow_no_think_close:
+        print(f"REFUS: {args.model} ouvre spontanement un bloc de raisonnement "
+              f"<think> ; le regime sans fermeture consume le budget de "
+              f"completion et repond dans un registre incommensurable avec la "
+              f"reference. Relancer avec --think-close (regime scelle par le "
+              f"pre-enregistrement 2B), ou avec --allow-no-think-close si le "
+              f"controle « sans fermeture du bloc de raisonnement » est "
+              f"voulu (l'artefact portera alors think_close=false).")
+        return 2
 
     instr = {}
     try:
@@ -435,7 +460,8 @@ def main():
         payload = {"model": args.model, "arm": args.arm, "steps": args.steps,
                    "gpu": dev,
                    "protocol": protocol_block(max_completion_length=MAX_COMPLETION_LENGTH,
-                                              seeds=seeds, steps=args.steps),
+                                              seeds=seeds, steps=args.steps,
+                                              think_close=args.think_close),
                    "env": env,
                    "seeds": [done[k] for k in sorted(done)]}
         out.write_text(json.dumps(payload, indent=2), encoding="utf-8")

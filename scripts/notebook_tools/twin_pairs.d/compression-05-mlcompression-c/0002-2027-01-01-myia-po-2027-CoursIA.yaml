@@ -1,0 +1,11 @@
+date: '2027-01-01'
+by: myia-po-2027:CoursIA
+python_sha: f2ae76d600adfbcc6c568505657df92500b9ce24
+csharp_sha: cc353f95a1709d91347287b8c322d2e28106d6f6
+content_python_sha: 7c9d47339ded3be98c8e42e44ad8401f304e6fbc84c3af7e759a224475fa3b65
+content_csharp_sha: 89fb76d82d826044d045a361ecfcc7c4b7f65f298909c5f17f9fe98b875852e1
+reason: 're-execution .NET du jumeau C# apres l''ajout des commentaires de code et
+  le renommage d''un titre de section (PR #36359) : 22/22 cellules, 0 erreur, valeurs
+  mesurees identiques a la premiere execution ; l''attestation porte le blob de la
+  tete 3dc789bbe5b'
+audit_kind: manual
