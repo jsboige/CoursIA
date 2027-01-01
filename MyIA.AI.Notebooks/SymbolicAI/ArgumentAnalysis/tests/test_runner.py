@@ -1507,8 +1507,13 @@ def test_conversation_real_group_chat_respects_six_turns():
 
     script = textwrap.dedent('''
         import asyncio
+        import importlib.util
         import sys
         from unittest.mock import patch
+        # Le job CPU mutualisé ne fournit pas SK ; ne pas masquer une
+        # installation présente mais cassée ou une régression du test.
+        if importlib.util.find_spec("semantic_kernel") is None:
+            sys.exit(77)
         from semantic_kernel import Kernel
         from semantic_kernel.agents.chat_completion.chat_completion_agent import ChatCompletionAgent
         from semantic_kernel.agents.group_chat.agent_chat import AgentChat
@@ -1548,6 +1553,8 @@ def test_conversation_real_group_chat_respects_six_turns():
         )
 
     negative = run("default")
+    if negative.returncode == 77:
+        pytest.skip("Semantic Kernel absent : contrôle réel non exécuté")
     assert negative.returncode != 0 and "turns=5 calls=5" in negative.stdout
     positive = run("explicit")
     assert positive.returncode == 0, positive.stderr
