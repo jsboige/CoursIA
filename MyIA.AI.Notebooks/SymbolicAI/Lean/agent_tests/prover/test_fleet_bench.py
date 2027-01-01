@@ -374,3 +374,62 @@ def test_table_verdict_reads_the_quarter_threshold():
     assert table_verdict(["unmeasured"])["conclusion"] == "sans_conclusion"
     assert table_verdict(["unmeasured"] * 2 + ["proved"] * 6)["conclusion"] == "conclusion"
     assert table_verdict(["unmeasured"] * 3 + ["proved"] * 6)["conclusion"] == "sans_conclusion"
+
+
+# --- #35514 : le motif d'admission passe par un CANAL STRUCTURE ----------
+#
+# Mesure du 01/01/2027 (organe confine, `scripts/lean/lean_exec.py run
+# --cap 0`) : le refus est nomme — « machine-wide cap 0: native population 0
+# + requested budget 2 > cap », sortie 125, statut `refused`. Ce motif
+# contient un point : la regexe qui le lisait DANS la phrase anglaise du
+# message FINAL VERIFY s'arretait au premier point et perdait la fin de la
+# cause — le tableau pouvait alors dire « non mesure » sans dire pourquoi.
+# Le motif voyage desormais sur une ligne a part, ecrite par le lanceur.
+
+REAL_ADMISSION_REASON = (
+    "machine-wide cap 0: native population 0 + requested budget 2 > cap"
+)
+
+
+def test_structured_refusal_reason_is_read_without_any_prose():
+    stdout = (
+        "[BG] RESULT_SUCCESS False\n"
+        "[BG] RESULT_UNMEASURED_REASON " + REAL_ADMISSION_REASON + "\n"
+        "[BG] FINAL ok=False kind=unmeasured sorry_after=1 elapsed=2.0\n"
+        "[BG] EXIT code=0\n"
+    )
+    completed = fleet_bench.subprocess.CompletedProcess(
+        args=[], returncode=0, stdout=stdout)
+    with patch.object(fleet_bench.subprocess, "run", return_value=completed):
+        arm = fleet_bench._launch_arm("baseline", 0, "local", 1, 10)
+    assert arm["result_kind"] == "unmeasured"
+    assert arm["unmeasured_reason"] == REAL_ADMISSION_REASON
+
+
+def test_structured_refusal_reason_wins_over_the_truncated_prose():
+    stdout = (
+        "[BG] RESULT_UNMEASURED_REASON " + REAL_ADMISSION_REASON + "\n"
+        "[BG] FINAL ok=False kind=unmeasured sorry_after=1 elapsed=2.0\n"
+        "FINAL VERIFY ORGAN_REFUSED: no build was run. Admission refused by "
+        "the organ: machine-wide cap 0. Original restored; candidate "
+        "archived as scaffold patch: /tmp/candidate.patch\n"
+        "[BG] EXIT code=0\n"
+    )
+    completed = fleet_bench.subprocess.CompletedProcess(
+        args=[], returncode=0, stdout=stdout)
+    with patch.object(fleet_bench.subprocess, "run", return_value=completed):
+        arm = fleet_bench._launch_arm("baseline", 0, "local", 1, 10)
+    assert arm["unmeasured_reason"] == REAL_ADMISSION_REASON
+
+
+def test_the_structured_reason_reaches_the_table_verdict():
+    payload = {
+        "arms": [{
+            "arm": "baseline", "provider": "local", "status": "runner_error",
+            "success": False, "result_kind": "unmeasured",
+            "unmeasured_reason": REAL_ADMISSION_REASON,
+        }],
+        "comparison": {"status": "measured"},
+    }
+    verdict = fleet_bench._apply_table_verdict(payload)
+    assert verdict["raisons_refus"] == [REAL_ADMISSION_REASON]
