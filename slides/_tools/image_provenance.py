@@ -976,7 +976,8 @@ def page_markdown(census: dict[str, Any]) -> str:
     aj_plie(
         f"**{total_ref} images référencées** : {total_non} d'origine non établie, {total_decl} d'origine "
         "déclarée sans licence établie, hors EPIC. Les fichiers d'image qu'aucun `slides.md` ne "
-        "montre sont hors du census, comptés par deck dans la dernière colonne du tableau."
+        "montre sont hors du census, comptés par deck dans la colonne "
+        "« Sur disque, non référencées » du tableau."
     )
     aj("")
     non_montres = [(deck, d["pptx_non_montres"]) for deck, d in par_deck.items() if d["pptx_non_montres"]]
