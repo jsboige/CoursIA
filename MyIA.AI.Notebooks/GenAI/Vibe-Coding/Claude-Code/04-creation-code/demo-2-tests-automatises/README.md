@@ -67,6 +67,8 @@ Avant de générer des tests, analysez le code :
 
 #### Expérience : une couverture élevée ne suffit pas
 
+Deux adresses vont servir de témoins : l'une contient deux arobases, l'autre se termine par un point. La ligne manquante du rapport vous guide d'abord vers la première ; gardez la seconde en réserve. Pour chaque proposition de l'assistant, distinguez le chemin effectivement suivi par le code de l'exigence et de la réponse attendue : ces deux lectures peuvent diverger même avec une suite verte.
+
 Dans une copie du [projet d'exemple](../../01-decouverte/demo-2-references-contexte/ressources/projet-exemple/README.md), à la racine contenant `src/` et `tests/`, activez un environnement virtuel et installez `pytest` et `pytest-cov`, puis lancez `python -m pytest -q tests/ --cov=src.utils --cov-report=term-missing`. Les 13 tests fournis réussissent ; une mesure de référence compte 20 instructions, dont une non exécutée, soit 95 % de couverture. Repérez dans le rapport le `return False` après le découpage de l'adresse : une adresse sans arobase est rejetée avant ce point. Ajoutez un test refusant `a@b@c.d` pour exercer la branche qui rejette un nombre incorrect de morceaux, puis relancez la mesure : la référence passe à 14 tests réussis et 100 % des 20 instructions couvertes.
 
 Dans l'environnement virtuel de la copie, installez les outils avec `python -m pip install pytest pytest-cov` avant la première mesure.
