@@ -1,0 +1,16 @@
+date: '2027-01-01'
+by: myia-ai-01:vllm
+python_sha: 7ab6512f8adc205b0d4d2ae166d8db5695721866
+csharp_sha: 093294388f98f23233c3d6e3d315be9527a2f839
+content_python_sha: 5bfcd1597676f4059551ca0f8836935a23e4b1c9a65bc1f1778b591e4463d5c4
+content_csharp_sha: ff726dba427a8ed8e9e9f276ae7d8f57ba3a765f16c05e2dc201369399d66f04
+rust_sha: a923e4a90c61a8e1eac152db1ed3e80feb24325c
+content_rust_sha: 3b04095a84d3f59e3c47d1155e6cd3bd7e0fafba3cf40001c5c57e4ccff83a11
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [SERRE-01-corps-finis-borne-hasse-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-01-corps-finis-borne-hasse-Python.ipynb
+  (libellé « jumeau Rust », cellules 0) ; comparée exactement au blob attesté d1bbc8abdd54
+  / contenu 3cb942391c3a (attestation scripts/notebook_tools/twin_pairs.d/serre-01-corps-finis-borne-hasse-c/0001-2026-12-31-myia-ai-01-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
