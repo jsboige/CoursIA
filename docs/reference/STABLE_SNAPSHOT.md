@@ -46,7 +46,15 @@ Révision de **forme** : la seule ligne du tableau des renommages a été actual
 
 ### Précision sur le relevé GenAI de juillet 2026
 
-Le [détail archivé de l'instantané GenAI](../archive/STABLE_SNAPSHOT_GENAI.md) dénombre, pour la même révision `d8ea11a`, **1 795 cellules de code** dans les 144 carnets, dont **247 sans sortie enregistrée**. Les 144 carnets sont classés `A_ALL_EXEC_OK` dans ce relevé : cela signifie que leurs cellules de code portent un compteur d'exécution et qu'aucune sortie d'erreur n'a été comptée, non que chaque cellule a produit une sortie utile ou que les services externes ont été validés. La nature des 247 cellules sans sortie n'est pas établie individuellement par ce total ; le document source demande leur examen.
+Le [détail archivé de l'instantané GenAI](../archive/STABLE_SNAPSHOT_GENAI.md) donne, pour la même révision `d8ea11a`, le décompte historique suivant :
+
+| Mesure du relevé | Valeur |
+|---|---:|
+| Carnets | 144 |
+| Cellules de code | 1 795 |
+| Cellules sans sortie enregistrée | 247 |
+
+Les carnets sont classés `A_ALL_EXEC_OK` dans ce relevé : cela signifie que leurs cellules de code portent un compteur d'exécution et qu'aucune sortie d'erreur n'a été comptée, non que chaque cellule a produit une sortie utile ou que les services externes ont été validés. La nature des cellules sans sortie n'est pas établie individuellement par ce total ; le document source demande leur examen.
 
 Ces chiffres décrivent uniquement l'état relevé le 17 juillet 2026 ; ils ne sont pas une mesure de la couverture actuelle.
 
