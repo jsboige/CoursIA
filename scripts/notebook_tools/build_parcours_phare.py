@@ -78,8 +78,7 @@ def _cwd_failing_liste(mesures: dict) -> str:
     """Liste des carnets qui n'echouent que selon le repertoire de travail."""
     noms = [f"`{nom}`" for nom in mesures["cwd_failing"]]
     coupure = (len(noms) + 1) // 2
-    premiere = ", ".join(noms[:coupure - 1]) + " et " + noms[coupure - 1]
-    return premiere + "\n" + ", ".join(noms[coupure:])
+    return ", ".join(noms[:coupure]) + ",\n" + ", ".join(noms[coupure:-1]) + " et " + noms[-1]
 
 
 def _values(mesures: dict) -> dict:

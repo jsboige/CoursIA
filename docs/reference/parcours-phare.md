@@ -77,8 +77,8 @@ chose à corriger** avant toute rédaction du parcours (pli 3.3).
 
 ### 2. Cinq carnets échouent selon le répertoire de travail
 
-Exécutés depuis la racine du dépôt, `Search-03-Informed`, `Argumentation-06-JTMS` et `GameTheory-11-BayesianGames`
-`SL-01-LogicalLearning`, `SW-06-RDFS` échouent
+Exécutés depuis la racine du dépôt, `Search-03-Informed`, `Argumentation-06-JTMS`, `GameTheory-11-BayesianGames`,
+`SL-01-LogicalLearning` et `SW-06-RDFS` échouent
 (`ModuleNotFoundError: No module named 'search_helpers'`, `argumentation_lib`,
 `aima_knowledge`, et `bayesian_equilibria.py introuvable : lancer le notebook depuis
 MyIA.AI.Notebooks/GameTheory.`). **Les cinq passent** quand on les lance depuis leur
