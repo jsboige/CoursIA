@@ -1,0 +1,16 @@
+date: '2027-01-01'
+by: myia-ai-01:vllm
+python_sha: 338d30d2c73afc85152c0cae6c47b845250dcbeb
+csharp_sha: c87cc869e68e9c8f4f72907f88e7fad58b03b862
+content_python_sha: 35f4c1ec81a671d5df3189bc500601ca1957d01127043e07586da36d6f4ae51a
+content_csharp_sha: 17dafed109b8b3e6f58b2a0094d6fca110f0bdc8b5e837fcdfe17c3fb65b526d
+rust_sha: 02274cb579d94460fa59185fb09a24c93ed18f71
+content_rust_sha: 46cc8222f082e31fb69c5787730aacedabd01e433237afaa7467adfd6592e784
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb
+  (libellé « jumeau Rust », cellules 0) ; comparée exactement au blob attesté 18f6f4106722
+  / contenu df5563790a36 (attestation scripts/notebook_tools/twin_pairs.d/echelles-01-echelle-longueurs-planck-univers-observable-c/0001-2026-12-30-myia-po-2025-roo-extensions.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
