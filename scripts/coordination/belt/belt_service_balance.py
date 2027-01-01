@@ -35,7 +35,7 @@ tenu. Il faut un organe.
 
 ## Usage
 
-    python scripts/coordination/belt_service_balance.py [--days 7] [--json] [--dashboard-line]
+    python scripts/coordination/belt/belt_service_balance.py [--days 7] [--json] [--dashboard-line]
         [--owner jsboige] [--repo CoursIA]
         [--max-pages 120]   # GraphQL pagination bound
 
@@ -65,15 +65,13 @@ from datetime import date, datetime, timezone, timedelta
 from pathlib import Path
 from typing import Iterable
 
-# Make the shared tag extractor importable when the script is invoked from
-# anywhere in the repo.
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+# Make shared scripts importable when invoked directly from anywhere in the repo.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-import belt_service_balance_analyse as bsa  # noqa: E402
+from coordination.belt import belt_service_balance_analyse as bsa  # noqa: E402
 import grain_tag as gt  # noqa: E402
 import pick_idle_grain as pig  # noqa: E402
-from belt_service_balance_analyse import (  # noqa: E402
+from coordination.belt.belt_service_balance_analyse import (  # noqa: E402
     ANCIEN_MIN_DAYS,
     COURANT_CEILING_FRAC,
     COURANT_MAX_DAYS,

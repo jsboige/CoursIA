@@ -400,8 +400,8 @@ La table de réallocation de la série — pour chaque carnet : chemin actuel, d
 | KNOTS-02 | [../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-02-Invariants-Python](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-02-Invariants-Python.ipynb) | 27 | 5 | **NOUVEAU** (kernel `python3`) |
 | KNOTS-03 | [../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-03-Companion-Formel-Lean-Python](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb) | 17 | 3 | **NOUVEAU** (kernel `python3`) |
 | 19 | [Lean-19-Detection-MIMO-Index-Python](Lean-19-Detection-MIMO-Index-Python.ipynb) | 7 | 3 | **NOUVEAU** |
-| 19b | [../../SciencesCalcul/Mathematiques/Analyse/Lean-19b-Borne-Chernoff-Python](../../SciencesCalcul/Mathematiques/Analyse/Lean-19b-Borne-Chernoff-Python.ipynb) | 7 | 3 | **NOUVEAU** (kernel `python3`) |
-| 19c | [../../SciencesCalcul/Mathematiques/Analyse/Lean-19c-Borne-Bernstein-Python](../../SciencesCalcul/Mathematiques/Analyse/Lean-19c-Borne-Bernstein-Python.ipynb) | 6 | 0 | **NOUVEAU** (kernel `python3`) |
+| 19b | [Lean-19b-Borne-Chernoff-Python](../../SciencesCalcul/Mathematiques/Analyse/Lean-19b-Borne-Chernoff-Python.ipynb) | 7 | 3 | **NOUVEAU** (kernel `python3`) |
+| 19c | [Lean-19c-Borne-Bernstein-Python](../../SciencesCalcul/Mathematiques/Analyse/Lean-19c-Borne-Bernstein-Python.ipynb) | 6 | 0 | **NOUVEAU** (kernel `python3`) |
 | 19d | [Lean-19d-Inference-Bayesian-Beta-Binomial-Python](Lean-19d-Inference-Bayesian-Beta-Binomial-Python.ipynb) | 8 | 0 | **NOUVEAU** (kernel `python3`) |
 | 18 | [Search-03e-AStar-Optimality-Lean-Python](../../Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb) | 11 | 0 | **NOUVEAU** |
 | 20 | [Lean-20-Capstone-Digestions-Tao-Python](Lean-20-Capstone-Digestions-Tao-Python.ipynb) | 5 | 3 | **NOUVEAU** |

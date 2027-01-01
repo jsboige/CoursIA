@@ -75,8 +75,13 @@ def _entry_files() -> list[Path]:
             "Si le registre a demenage, ce module doit suivre : un skip ici "
             "rendrait la suite verte sans rien garder (regression #8586)."
         )
-    files = [f for f in sorted(REGISTRY_DIR.glob("*.yaml"))
-             if not f.name.startswith("_")]
+    # Decouverte recursive : les fiches deposees en sous-dossier miroir
+    # (#31742) font partie du registre ; une lecture plate les rendrait
+    # invisibles aux deux tests de cette fixture.
+    sys.path.insert(0, str(SCRIPT_DIR))
+    from jumeaux.twin_pairs_layout import discover_fiches  # noqa: E402
+
+    files = list(discover_fiches(REGISTRY_DIR))
     if not files:
         pytest.fail(f"registre vide : aucun fichier de paire dans {REGISTRY_DIR}")
     return files

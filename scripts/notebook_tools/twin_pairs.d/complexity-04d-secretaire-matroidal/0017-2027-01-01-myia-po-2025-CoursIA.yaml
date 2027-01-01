@@ -1,0 +1,13 @@
+date: '2027-01-01'
+by: myia-po-2025:CoursIA
+python_sha: 170966751244cc5460115553ee9bdf23d8b3aa16
+csharp_sha: 4ee55e1c8006dd246b7e1773245a1eccde291386
+content_python_sha: 56c0d6702257f59f6ea05053c87ad2e1613c5001802f08f6de5bf47949d6b0ea
+content_csharp_sha: cd0652f39f5751372f19ed773654fc2ef24ff82cace8e2ad594ba35e62fb7d1d
+rust_sha: 9024ecc9ba398585cd4d3d06633cbb6fcc77f4e3
+content_rust_sha: 88031ec7c0eb6ce4617fc702e16cc12053aede0fe1c76a1892375e1cdca52d18
+reason: 'Cellule 4 des trois jumeaux : le libelle du test graphique devient « chemin
+  2-1-0-4 » et le triangle {0, 1, 2} est teste (rendu False) ; le jumeau Python reprend
+  les textes du jumeau Rust (cellules 12, 24, 25, 26) et place le lien Rust en cellule
+  0. Les trois carnets sont re-executes : leurs sorties changent ensemble.'
+audit_kind: manual
