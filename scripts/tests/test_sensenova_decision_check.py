@@ -67,9 +67,12 @@ class FauxModel:
             elif kind == "score":
                 levels = question["criteria"]
                 answers[identifiant] = {
-                    "probabilities": {str(level): 1.0 if i == 0 else 0.0
-                                      for i, level in enumerate(levels)},
-                    "expected_score": float(levels[0]),
+                    # Cle alignee sur le contrat officiel : la reponse porte
+                    # l'esperance de niveau sous le nom `score`, et la
+                    # distribution par niveau (cles "0".."n-1").
+                    "score": 0.0,
+                    "probabilities": {str(i): (1.0 if i == 0 else 0.0)
+                                      for i in range(len(levels))},
                     "confidence": 1.0,
                 }
             else:
@@ -220,6 +223,101 @@ class TestGoldEtCalibration:
         assert mesure["accuracy"] is None
         assert mesure["brier"] is None
         assert mesure["ece"] is None
+        assert mesure["score_items"] == 0
+        assert mesure["score_mae"] is None
+        assert mesure["score_brier"] is None
+
+    def test_accepts_a_score_gold_on_an_ordered_level(self, tmp_path: Path) -> None:
+        valide = tmp_path / "gold-score.json"
+        valide.write_text(
+            json.dumps({"a.json": {"type": "score", "level": 3}}), encoding="utf-8"
+        )
+
+        gold = organ.lire_gold(valide)
+
+        assert gold["a.json"] == {"type": "score", "level": 3}
+
+    def test_refuses_a_score_level_out_of_the_scale(self, tmp_path: Path) -> None:
+        hors_bornes = tmp_path / "gold-haut.json"
+        hors_bornes.write_text(
+            json.dumps({"a.json": {"type": "score", "level": 12}}), encoding="utf-8"
+        )
+        with pytest.raises(organ.RequeteInvalide, match="level"):
+            organ.lire_gold(hors_bornes)
+
+        non_entier = tmp_path / "gold-texte.json"
+        non_entier.write_text(
+            json.dumps({"a.json": {"type": "score", "level": "3"}}), encoding="utf-8"
+        )
+        with pytest.raises(organ.RequeteInvalide, match="level"):
+            organ.lire_gold(non_entier)
+
+    def test_measures_the_ordered_scale(self) -> None:
+        observations = [
+            {"kind": "score", "value": 3.0, "expected": 2.0, "modal": 3,
+             "correct": False, "within_one": True, "confidence": 0.5, "levels": 8},
+            {"kind": "score", "value": 5.0, "expected": 5.0, "modal": 5,
+             "correct": True, "within_one": True, "confidence": 0.9, "levels": 8},
+        ]
+
+        mesure = organ.mesurer_calibration(observations)
+
+        assert mesure["score_items"] == 2
+        # portee 7 : ecarts 1 et 0 -> MAE 0,5/7 ; Brier (1 + 0)/2 / 49
+        assert mesure["score_mae"] == pytest.approx(0.5 / 7)
+        assert mesure["score_brier"] == pytest.approx(0.5 / 49)
+        assert mesure["score_top1"] == 0.5
+        assert mesure["score_within_one"] == 1.0
+        assert mesure["score_confidence_mean"] == pytest.approx(0.7)
+
+    def test_a_score_answer_without_the_scale_is_not_measured(self) -> None:
+        answer = {"score": 2.0, "probabilities": {"0": 0.2, "1": 0.8}, "confidence": 0.8}
+
+        assert organ._reponse_de(answer, {"type": "score", "level": 1}, None) is None
+        assert organ._reponse_de(answer, {"type": "score", "level": 1}, 1) is None
+
+        mesure = organ._reponse_de(answer, {"type": "score", "level": 1}, 2)
+        assert mesure is not None
+        assert mesure["kind"] == "score"
+        assert mesure["value"] == 2.0
+        assert mesure["expected"] == 1.0
+        assert mesure["modal"] == 1
+        assert mesure["correct"] is True
+        assert mesure["within_one"] is True
+
+    def test_run_measures_a_score_item(self, monkeypatch: pytest.MonkeyPatch,
+                                      tmp_path: Path) -> None:
+        payload = {
+            "state": "Une pull request porte trois conditions bloquantes.",
+            "questions": {
+                "blocage": {
+                    "type": "score",
+                    "instructions": "Sur l'echelle 0..7, combien de conditions bloquantes ?",
+                    "criteria": [f"{i} : {i} condition(s)" for i in range(8)],
+                },
+            },
+        }
+        request = _write_request(tmp_path / "score.json", payload)
+        gold = tmp_path / "gold.json"
+        gold.write_text(
+            json.dumps({str(request): {"type": "score", "level": 3}}), encoding="utf-8"
+        )
+        output = tmp_path / "aggregate.json"
+        monkeypatch.setitem(sys.modules, "torch", FauxTorch())
+
+        code = organ.main([
+            "--model-dir", str(tmp_path / "model"), "--input", str(request),
+            "--device", "cpu", "--output", str(output), "--gold", str(gold),
+        ], environ={}, loader=lambda *_, **__: FauxModel())
+
+        aggregate = json.loads(output.read_text(encoding="utf-8"))
+        assert code == 0
+        assert aggregate["calibration"]["score_items"] == 1
+        # le faux modele annonce le niveau 0 ; le niveau vrai est 3
+        assert aggregate["calibration"]["score_top1"] == 0.0
+        assert aggregate["calibration"]["score_within_one"] == 0.0
+        assert aggregate["calibration"]["score_mae"] == pytest.approx(3 / 7)
+        assert aggregate["calibration"]["score_brier"] == pytest.approx(9 / 49)
 
     def test_run_with_gold_reports_accuracy(self, monkeypatch: pytest.MonkeyPatch,
                                             tmp_path: Path) -> None:

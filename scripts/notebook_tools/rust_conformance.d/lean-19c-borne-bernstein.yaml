@@ -11,8 +11,8 @@
 # réécrit par l'outil une fois présent.
 - name: "Lean-19c-Borne-Bernstein"
   family: "SymbolicAI/Lean"
-  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19c-Borne-Bernstein-Python.ipynb
-  rust: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19c-Borne-Bernstein-Rust.ipynb
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-19c-Borne-Bernstein-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-19c-Borne-Bernstein-Rust.ipynb
   measures:
     - id: c2_text
       description: "Sortie de la cellule 2, texte identique au jumeau Python"

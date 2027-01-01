@@ -1,0 +1,42 @@
+{
+  "scripts/genai-stack/bench/sensenova_score_2026-12-31/score-00.json": {
+    "type": "score",
+    "level": 0
+  },
+  "scripts/genai-stack/bench/sensenova_score_2026-12-31/score-01.json": {
+    "type": "score",
+    "level": 0
+  },
+  "scripts/genai-stack/bench/sensenova_score_2026-12-31/score-02.json": {
+    "type": "score",
+    "level": 0
+  },
+  "scripts/genai-stack/bench/sensenova_score_2026-12-31/score-03.json": {
+    "type": "score",
+    "level": 1
+  },
+  "scripts/genai-stack/bench/sensenova_score_2026-12-31/score-04.json": {
+    "type": "score",
+    "level": 1
+  },
+  "scripts/genai-stack/bench/sensenova_score_2026-12-31/score-05.json": {
+    "type": "score",
+    "level": 2
+  },
+  "scripts/genai-stack/bench/sensenova_score_2026-12-31/score-06.json": {
+    "type": "score",
+    "level": 2
+  },
+  "scripts/genai-stack/bench/sensenova_score_2026-12-31/score-07.json": {
+    "type": "score",
+    "level": 3
+  },
+  "scripts/genai-stack/bench/sensenova_score_2026-12-31/score-08.json": {
+    "type": "score",
+    "level": 5
+  },
+  "scripts/genai-stack/bench/sensenova_score_2026-12-31/score-09.json": {
+    "type": "score",
+    "level": 7
+  }
+}
