@@ -202,7 +202,7 @@ docker run -d --name searxng -p 8181:8080 -v "$(pwd)/searxng:/etc/searxng" searx
 
 #### Configuration locale (.mcp.json)
 
-Une réponse JSON de SearXNG montre que son interface de recherche répond ; elle ne suffit pas à établir que cette URL expose un serveur MCP. Avant de configurer le client, identifiez le serveur qui expose effectivement l'outil de recherche et son transport. Utilisez un environnement d'essai et préservez toute configuration existante : la commande ci-dessous écrase `.mcp.json` si ce fichier existe.
+Une réponse JSON de SearXNG montre que son interface de recherche répond ; elle ne suffit pas à établir que cette URL expose un serveur MCP. L'URL de l'exemple ci-dessous désigne l'interface SearXNG lancée plus haut, pas un serveur MCP démontré : ne l'utilisez pas telle quelle comme configuration MCP. Identifiez d'abord le serveur qui expose effectivement l'outil de recherche et son transport. Utilisez un environnement d'essai et préservez toute configuration existante : la commande ci-dessous écrase `.mcp.json` si ce fichier existe.
 
 ```bash
 cat > .mcp.json << 'EOF'
@@ -279,6 +279,8 @@ echo ".claude/settings.local.json" >> .gitignore
 Liste mes 5 derniers repositories GitHub
 ```
 
+La demande suivante crée une issue visible dans le dépôt choisi : ne l'essayez que sur un dépôt de test autorisé, après avoir vérifié les droits et accepté cet effet public.
+
 ```
 Crée une issue sur mon-repo avec le titre "Test MCP" et une description
 ```
@@ -287,7 +289,7 @@ Crée une issue sur mon-repo avec le titre "Test MCP" et une description
 
 #### Configuration dans settings.json
 
-La commande ci-dessous écrase `.claude/settings.json` et son exemple de syntaxe peut dépendre de la version. Dans une copie d'essai, consultez la référence des hooks de votre version et fusionnez seulement les réglages nécessaires ; ne remplacez pas une configuration existante. Pour un dépôt distant, commencez par une lecture avec des droits limités : créer une issue est une action publique distincte.
+La commande ci-dessous écrase `.claude/settings.json`. Son ancien schéma d'objets indexés par outil ne correspond pas à la structure en listes avec `matcher` et `hooks` montrée dans l'exercice complémentaire : ne l'appliquez pas tel quel. Dans une copie d'essai, consultez la référence des hooks de votre version et fusionnez seulement les réglages nécessaires ; ne remplacez pas une configuration existante. Pour un dépôt distant, commencez par une lecture avec des droits limités : créer une issue est une action publique distincte.
 
 ```bash
 cat > .claude/settings.json << 'EOF'
@@ -318,6 +320,8 @@ Modifiez un fichier et observez le message du hook.
 ### Étape 4 : Hook de linting automatique (10 min)
 
 #### Configuration avancée
+
+Cet exemple historique réutilise le schéma d'objets incompatible signalé à l'étape 3 et écrase aussi la configuration. Les noms `${file}`, `${tool}` et `${result}` ci-dessous ne sont pas établis comme variables disponibles : l'exemple `avis.py` lit l'événement JSON sur l'entrée standard. Consultez la référence de votre version avant de construire un hook et ne lancez pas cet exemple tel quel.
 
 ```bash
 cat > .claude/settings.json << 'EOF'
@@ -350,6 +354,8 @@ EOF
 | `${result}` | Résultat de l'outil |
 
 ### Étape 5 : Hook de notification (5 min)
+
+Les trois blocs historiques suivants utilisent eux aussi un objet `Stop` plutôt qu'une liste de règles de hook. Ne les appliquez pas tels quels : reprenez la structure de votre version et testez la notification dans une configuration d'essai.
 
 #### Notification système (macOS)
 
