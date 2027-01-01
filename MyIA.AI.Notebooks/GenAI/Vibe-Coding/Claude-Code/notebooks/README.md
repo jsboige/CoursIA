@@ -70,7 +70,9 @@ Préparez des cas de référence comportant à la fois des défauts connus et de
 
 Dans le carnet 01, conservez le diagnostic initial de décodage transmis au modèle : vous pourrez distinguer une réponse correcte dès le premier essai d'une correction après relance. Dans le carnet 03, examinez les tests de liste vide, d'élément isolé et de médiane entre deux observations avant de choisir les règles à conserver entre sessions. Dans le carnet 04, confrontez les consignes d'exploration, de planification et de rédaction de tests aux traces disponibles. Dans le carnet 05, distinguez l'inventaire des fichiers, la demande de revue et l'avis reçu ; les exemples de contrôle de message et de recherche de fichier de test ne prouvent pas à eux seuls le déclenchement d'un hook réel.
 
-Depuis le dossier `notebooks`, avec `pytest` installé dans l'environnement du noyau, le mini-projet peut être testé séparément avec `python -m pytest -q examples/sample_project/tests`. Le noyau doit pouvoir accéder aux dossiers `helpers` et `examples`. Réservez les essais qui écrivent à une copie du mini-projet ; comparez aussi les consignes et extensions actives avant d'interpréter deux sessions.
+Depuis le dossier `notebooks`, avec `pytest` installé dans l'environnement du noyau, le mini-projet peut être testé séparément avec `python -m pytest -q examples/sample_project/tests`. Vous pouvez commencer par lui seul, sans appel au modèle. Le noyau doit pouvoir accéder aux dossiers `helpers` et `examples`. Réservez les essais qui écrivent à une copie du mini-projet ; comparez aussi les consignes et extensions actives avant d'interpréter deux sessions.
+
+Pour les appels réels, vérifiez `claude --version` dans l'environnement du noyau et gardez les valeurs d'accès hors des sorties. Un délai dépassé, une commande inconnue et une autorisation manquante demandent des diagnostics différents ; les relances consomment aussi du temps et du quota.
 
 ## Structure du Répertoire
 
