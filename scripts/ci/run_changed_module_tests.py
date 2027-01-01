@@ -77,6 +77,15 @@ Un module de test qui se saute lui-meme a la collecte (`pytest.importorskip`)
 est NEUTRE, avec sa raison : pytest rend alors 5, « aucun test collecte », ce
 qui n'est pas un echec.
 
+Un fichier de test LIE que la PR n'a pas modifie, et qui s'importe sans
+exposer aucun test pytest, est NEUTRE aussi : pytest rend 5, sans motif de
+saut (un « script de test », aucune fonction `test_*`). Son etat est celui de
+la base -- ce n'est pas la PR qui a fait disparaitre des tests. Mesure du
+01/01 sur #36428 : `dm_test.py` et `m11c_sharpe_test.py`, lies par
+`R5-suite-locale` au module neuf de la PR, etaient rouges sous le libelle
+« echec de collecte hors module manquant ». Un tel fichier MODIFIE par la PR
+reste rouge : la disparition des tests peut alors etre le fait de la PR.
+
 Aucun fichier lie : rien a jouer, sortie 0.
 
 Au-dela de `--max-files` fichiers de test selectionnes, le garde ne joue rien
@@ -394,6 +403,10 @@ def main(argv: list[str] | None = None) -> int:
     #     rapide (numpy, pandas, torch : elle n'installe que pyyaml Pillow
     #     pytest nbformat) -> verdict NEUTRE pour ce fichier, nomme dans la
     #     sortie, et les autres fichiers sont joues.
+    #   - le fichier s'importe sans exposer aucun test pytest (exit 5, sans
+    #     motif de saut) et la PR ne l'a pas modifie -> verdict NEUTRE, nomme :
+    #     son etat est celui de la base, la PR n'a rien fait disparaitre
+    #     (#36428). Modifie par la PR, il reste rouge.
     # Un seul pytest pour la collecte tant qu'elle passe ; en cas d'echec, une
     # collecte fichier par fichier attribue la cause. Une collecte generale
     # des suites ne rentre pas dans le budget (mesure du 28/12 : 25 431 tests
@@ -431,7 +444,7 @@ def main(argv: list[str] | None = None) -> int:
 
     playable: list[str] = list(files)
     if rc != 0:
-        playable, neutrals, skipped, reds = [], [], [], []
+        playable, neutrals, skipped, empties, reds = [], [], [], [], []
         base_files: list[str] | None = None
         for path in files:
             frc, fout, ftimed = collect([path])
@@ -447,6 +460,11 @@ def main(argv: list[str] | None = None) -> int:
             if frc == NO_TESTS_COLLECTED and reasons:
                 skipped.append((path, reasons))
                 continue
+            if frc == NO_TESTS_COLLECTED and path not in changed_tests:
+                # Script de test que la PR n'a pas touche : rien a jouer, et ce
+                # zero est celui de la base -- ce n'est pas la PR qui l'a cree.
+                empties.append(path)
+                continue
             missing = missing_module_names(fout)
             if base_files is None:
                 base_files = files_at(root, args.base)
@@ -461,6 +479,10 @@ def main(argv: list[str] | None = None) -> int:
         for path, reasons in skipped:
             print(f"[tests-modules-modifies] NEUTRE {path} : module saute a la "
                   f"collecte ({' ; '.join(reasons)})")
+        for path in empties:
+            print(f"[tests-modules-modifies] NEUTRE {path} : aucun test pytest "
+                  "(le fichier s'importe sans en definir ; la PR ne l'a pas modifie) "
+                  "; rien a jouer, la suite lourde couvre ce fichier")
         if reds:
             for path, names in reds:
                 if names:
@@ -470,11 +492,12 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"[tests-modules-modifies] collecte en echec : {path} ({detail}) "
                       "-- classe #35189 ; aucun test n'est joue", file=sys.stderr)
             return rc
+        neutres = len(neutrals) + len(skipped) + len(empties)
         if not playable:
             print(f"[tests-modules-modifies] aucun fichier collectable : "
-                  f"{len(neutrals) + len(skipped)} neutre(s) ; la suite lourde couvre la PR")
+                  f"{neutres} neutre(s) ; la suite lourde couvre la PR")
             return 0
-        print(f"[tests-modules-modifies] {len(neutrals) + len(skipped)} fichier(s) neutre(s) ecarte(s), "
+        print(f"[tests-modules-modifies] {neutres} fichier(s) neutre(s) ecarte(s), "
               f"{len(playable)} joue(s)")
 
     # Phase 2 -- les tests, dans un budget de temps. Certains temoins sont

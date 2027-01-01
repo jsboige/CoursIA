@@ -662,3 +662,72 @@ def test_reste_annonce_sur_une_tranche_degrade_le_cumul():
     assert rendu is None
     assert any("nomme un reste" in n for n in e.notes)
 
+
+
+# --- L'etat de presence sur l'artefact (#29540, mesure du 31/12) ----------
+
+#: Une issue dont l'attribution est plus large que la tranche livree : la
+#: livraison est une tranche, l'issue reste dans la rotation.
+ATTRIBUTION_ETROITE = ["scripts/coordination/tapis_files.py"]
+TRANCHE_ETROITE_2 = ("[DELIVERED] lane myia-ai-01:CoursIA-2 -- PR #27242 -- "
+                      "paths: scripts/coordination/tapis_diff.py")
+#: L'artefact suivi : le fichier de la tranche, PLUS le fichier que
+#: l'attribution exige (lui est deja sur l'artefact : le manque est un ecart
+#: de perimetre entre marqueurs, pas une absence de fichier).
+ARTEFACT = ["scripts/coordination/tapis_diff.py",
+             "scripts/coordination/tapis_files.py"]
+
+
+def test_le_motif_nomme_l_etat_de_presence_sur_l_artefact():
+    """Le motif « manque ... » dit l'etat MESURE sur l'artefact (#29540).
+
+    Mesure du 31/12 : sur #29540, #17437 et #16638, les entrees que le
+    motif nomme « manquantes » sont presentes sur `origin/main` (les
+    renommages resolus). Le motif se lisait donc comme une absence de
+    fichier, et chaque lane.Allait mesurer sur `main` ce qui y etait deja
+    livre.
+    """
+    code, detail = td.verdict(TRANCHE_ETROITE_2,
+                               _preuve(["scripts/coordination/tapis_diff.py"]),
+                               ATTRIBUTION_ETROITE, artefact=ARTEFACT)
+    assert code == td.TRANCHE, detail
+    assert "manque scripts/coordination/tapis_files.py" in detail, "le manque est dit"
+    assert "1/1 de ces entrees sont presentes dans l'arbre suivi du depot" in detail
+    assert "pas une absence de fichier" in detail
+
+
+def test_une_entree_absente_de_l_artefact_est_nommee_absente():
+    """NEGATIF : l'etat dit est l'etat MESURE, jamais un defaut presume."""
+    code, detail = td.verdict(TRANCHE_ETROITE_2,
+                               _preuve(["scripts/coordination/tapis_diff.py"]),
+                               ATTRIBUTION_ETROITE,
+                               artefact=["scripts/coordination/tapis_diff.py"])
+    assert code == td.TRANCHE, detail
+    assert "0/1 de ces entrees sont presentes" in detail
+    assert "absentes de l'arbre suivi : scripts/coordination/tapis_files.py" in detail
+
+
+def test_sans_artefact_le_motif_ne_pretend_rien_de_l_artefact():
+    """Sans mesure, le motif reste muet sur l'artefact (fail-CLOSED)."""
+    code, detail = td.verdict(TRANCHE_ETROITE_2,
+                               _preuve(["scripts/coordination/tapis_diff.py"]),
+                               ATTRIBUTION_ETROITE)
+    assert code == td.TRANCHE, detail
+    assert "arbre suivi" not in detail, "aucune mesure, aucune affirmation"
+
+
+def test_un_nom_renomme_est_present_sous_son_nom_courant(monkeypatch):
+    """Le registre des renommages resout l'entree dans les DEUX sens (#34962)."""
+    from coordination import tapis_renommages
+
+    ancien = "MyIA.AI.Notebooks/X/ancien.ipynb"
+    nouveau = "MyIA.AI.Notebooks/X/ICT-01b-nouveau-Python.ipynb"
+    monkeypatch.setattr(tapis_renommages, "resoudre",
+                        lambda nom, root=None: nouveau if nom == ancien else nom)
+    code, detail = td.verdict(TRANCHE_ETROITE_2,
+                               _preuve(["scripts/coordination/tapis_diff.py"]),
+                               [ancien],
+                               artefact=["scripts/coordination/tapis_diff.py", nouveau])
+    assert code == td.TRANCHE, detail
+    assert "1/1 de ces entrees sont presentes" in detail
+    assert "absentes de l'arbre suivi" not in detail

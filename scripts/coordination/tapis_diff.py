@@ -42,7 +42,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from coordination.tapis_lisibles import (lanes_sans_perimetre, ligne, perimetre,
                                          pr_designee, revocation, verifiables)
-from coordination import tapis_cumul, tapis_joker, tapis_livree
+from coordination import tapis_artefact, tapis_cumul, tapis_joker, tapis_livree
 from coordination.tapis_cumul import A_VERIFIER, COUVRE, TRANCHE
 from coordination.tapis_hors_marqueur import suffixe_perimetre
 from coordination.tapis_marqueurs import evenements
@@ -53,12 +53,14 @@ NOTE_INFO = ("[INFO] candidate-delivered : une route vers l'urne de cloture, "
              "pas une preuve -- c'est le diff de la PR qui decide")
 
 
-def verdict(ligne: str, preuve, attribution: list[str] | None = None, suivis=None) -> tuple[str, str]:
+def verdict(ligne: str, preuve, attribution: list[str] | None = None, suivis=None,
+            artefact=None) -> tuple[str, str]:
     """(verdict, detail) -- sans preuve, l'issue reste dans la rotation.
 
     `preuve` porte les fichiers modifies de la PR **et l'etat de la PR** (`Preuve`) ; une liste de fichiers seule est une preuve **incomplete**
     (etat inconnu), fail-CLOSED. `attribution` est le perimetre porte par l'issue : la livraison doit le couvrir ; inconnu (`None`) ou global (`[]`), le diff n'atteste qu'une **tranche**, l'issue reste dans la rotation.
     `suivis` est la liste des fichiers suivis : elle dit ce qu'un **joker** designe (arbitrage du 30/12) ; `None` : la mesure est prise au depot **seulement si le perimetre porte un joker** (sinon le tapis lance un `git ls-files` pour une issue qui n'en a pas besoin).
+    `artefact` est, lui, la liste des fichiers suivis **pour l'etat de presence** : quand il est fourni, le motif nomme, pour chaque entree du perimetre non couverte, son etat mesure sur l'artefact (presente / absente) -- un ecart de perimetre entre marqueurs ne se lit plus comme une absence de fichier (#29540).
     """
     pr = pr_designee(ligne)
     per = perimetre(ligne)
@@ -94,12 +96,14 @@ def verdict(ligne: str, preuve, attribution: list[str] | None = None, suivis=Non
                          "dans la rotation")
     etroits = [a for a in attribution if not couvert_par(a, per, mesure)]
     if etroits:
-        return TRANCHE, (f"PR #{pr} : livraison complete mais perimetre plus etroit "
-                         f"que l'issue -- manque {', '.join(etroits)}")
+        detail = (f"PR #{pr} : livraison complete mais perimetre plus etroit "
+                  f"que l'issue -- manque {', '.join(etroits)}")
+        return TRANCHE, detail + tapis_artefact.etat_phrase(etroits, artefact)
     return COUVRE, f"PR #{pr} : le diff couvre le perimetre ({len(couverts)})"
 
 
-def decider(e, comments: list[dict], code: str | None, preuve) -> str | None:
+def decider(e, comments: list[dict], code: str | None, preuve,
+            artefact=None) -> str | None:
     """L'ecart LIVREE, decide par le DIFF de la PR designee.
 
     Le code d'un autre ecart (GEL, RECLAMEE...) n'est pas touche : seul
@@ -130,12 +134,11 @@ def decider(e, comments: list[dict], code: str | None, preuve) -> str | None:
     marques = [ligne(x) + suffixe_perimetre(x) for x in livres]
     attr = attribution(evts)
     # La mesure des fichiers suivis n'est lue que si un perimetre porte un
-    # joker : le tapis lit des centaines d'issues par passe (revue du 31/12,
-    # lot de 02:02Z -- `test_tapis_vagues.py` ne peut pas lancer de processus).
+    # joker : le tapis lit des centaines d'issues par passe (31/12, 02:02Z).
     entrees = [e for m in marques for e in perimetre(m)]
     mesure = tapis_joker.mesure(entrees + list(attr or []))
     preuve_recente = preuve(num)
-    etat, detail = verdict(marque, preuve_recente, attr, mesure)
+    etat, detail = verdict(marque, preuve_recente, attr, mesure, artefact)
     if code == "LIVREE" and len(marques) > 1 and etat != COUVRE:
         # Une PR recente non integree reste decisionnaire ; le cumul ne peut
         # pas la masquer. Si elle est integree mais ne couvre qu'une tranche,
@@ -161,19 +164,23 @@ def decider(e, comments: list[dict], code: str | None, preuve) -> str | None:
     return None
 
 
-def appliquer(etats, lec, preuve) -> None:
+def appliquer(etats, lec, preuve, artefact=None) -> None:
     """Applique la preuve par le diff aux etats d'une tranche.
 
     `lec` porte les issues lues (fenetre) ; `preuve` est l'appelable qui rend
     les fichiers modifies d'une PR, ou None si la lecture echoue. Sans
     `preuve`, rien n'est change : le classement reste sur le marqueur.
+    `artefact` est la liste des fichiers suivis pour l'etat de presence ; par
+    defaut elle est lue au depot (une mesure par passe, memoisee).
     """
     if preuve is None:
         return
+    if artefact is None:
+        artefact = tapis_artefact.artefact_depot()
     issues = {it["number"]: it for it in lec.issues}
     for e in etats:
         it = issues.get(e.numero) or {}
-        e.ecart = decider(e, it.get("comments") or [], e.ecart, preuve)
+        e.ecart = decider(e, it.get("comments") or [], e.ecart, preuve, artefact)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -192,7 +199,8 @@ def main(argv: list[str] | None = None) -> int:
     diff = [f for f in args.diff.split(",") if f]
     attr = [f.strip() for f in args.attribution.split(",") if f.strip()] or None
     preuve = Preuve(tuple(diff), args.etat, args.fusionne) if diff else None
-    code, detail = verdict(args.marqueur, preuve, attr)
+    code, detail = verdict(args.marqueur, preuve, attr,
+                   artefact=tapis_artefact.artefact_depot())
     reste = tapis_livree.reste_annonce(args.marqueur) if code == COUVRE else None
     if reste is not None:
         code, detail = TRANCHE, (f"{detail} -- le marqueur de livraison nomme un reste : "
