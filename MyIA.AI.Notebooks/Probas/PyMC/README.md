@@ -29,7 +29,7 @@ Pour [choisir sa vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
 | 06 | [Évaluer une compétence](PyMC-06-Skills-IRT-Python.ipynb) | Séparer difficulté de la question et aptitude de l’élève ; interpréter une réussite sans confondre les deux paramètres. | Master | — |
-| 07 | [Classer des joueurs](PyMC-07-TrueSkill-Python.ipynb) | Après un match, réviser à la fois le niveau estimé et son incertitude ; un débutant et un vétéran ne reçoivent pas la même correction. | Master | [Formes fermées](PyMC-07b-TrueSkill-Formules-Fermees-Python.ipynb) |
+| 07 | [Classer des joueurs](PyMC-07-TrueSkill-Python.ipynb) | Après un match, réviser à la fois le niveau estimé et son incertitude ; un débutant et un vétéran ne reçoivent pas la même correction. | Master | [Formes fermées](PyMC-07b-TrueSkill-Formules-Fermees-Python.ipynb) · [jumeau Rust](PyMC-07b-TrueSkill-Formules-Fermees-Rust.ipynb) |
 | 08 | [Classifier](PyMC-08-Classification-Python.ipynb) | Transformer un score latent en probabilité, puis vérifier si les fréquences observées correspondent aux probabilités annoncées. | Master | — |
 | 09 | [Choisir un modèle](PyMC-09-Model-Selection-Python.ipynb) | Comparer les performances prédictives avec LOO, puis vérifier ce que les simulations du modèle reproduisent réellement. | Master | — |
 | 10 | [Extraire des thèmes](PyMC-10-Topic-Models-Python.ipynb) | Relier documents, thèmes et mots ; étudier comment les lois a priori influencent les thèmes que l’on peut distinguer. | Master | — |
