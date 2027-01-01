@@ -326,3 +326,38 @@ def test_la_qualification_a_son_propre_enveloppe(monkeypatch, tmp_path):
     assert rapport["qualification"]["repli"], "le motif du repli est dit"
     assert rapport["voie"] == "repli", \
         "la file confirmee vide bascule sur le repli chronologique"
+
+
+def test_une_mention_ne_tient_pas_le_grain_une_forme_de_cloture_le_tient(monkeypatch):
+    """La regle d'occupation est **locale** (#35798, tranche 2).
+
+    Une PR ouverte d'une autre lane ne tient l'issue que si elle la **tient**
+    -- par une forme de cloture (`Closes #N`) ou par le numero de son tag
+    `Grain:`. Une **mention** (`Refs #N`, un `#N` dans le titre) ne la tient
+    pas : le grain reste servi, la couverture reste dite. Mesure du
+    01/01/2027 : 253 issues tenuees contre 110 sur les 133 PRs ouvertes,
+    avant la correction.
+
+    Ce cas vit ici, et non dans `test_tapis_leger.py` : ce module a franchi
+    le plafond des scripts neufs (800 lignes) et un depassement se paie en
+    extraction, jamais en relevant le plafond.
+    """
+    def faux_qualifier(run, depot, numeros=None):
+        return {n: _issue(n) for n in numeros}
+
+    monkeypatch.setattr(tq.tapis_lot.gh_selection, "qualifier", faux_qualifier)
+    mention = [{"number": 99, "title": "Fix(coordination): un ajustement #7",
+                "body": "Grain: LIGHT/guard -- lane myia-po-2025:CoursIA-2\n\nRefs #7"}]
+    servis, ecartees, *_ = tq.qualifier([7], LANE, NOW, 45, mention,
+                                        lambda *a: "[]", preuve=None)
+    assert [e.numero for e in servis] == [7], "une mention n'occupe pas l'issue"
+    assert 7 not in ecartees, "l'issue n'est pas ecartee pour une mention"
+    assert any("#99" in n for n in servis[0].notes), "la couverture reste dite"
+
+    cloture = [{"number": 99, "title": "Fix(coordination): un ajustement #7",
+                "body": "Grain: LIGHT/guard -- lane myia-po-2025:CoursIA-2\n\nCloses #7"}]
+    servis, ecartees, *_ = tq.qualifier([7], LANE, NOW, 45, cloture,
+                                        lambda *a: "[]", preuve=None)
+    assert [e.numero for e in servis] == [], "une issue occupee n'est pas servie"
+    assert ecartees[7]["code"] == "OCCUPEE", "l'occupation a son code"
+    assert "#99" in ecartees[7]["motif"], "le motif nomme la PR qui occupe"
