@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-ai-01:CoursIA
+python_sha: 07aa5844be0c23ee5f84548b8932cba4a7e9bea0
+csharp_sha: d436085d98d67739ccbc0535f5d1ac315f3341d5
+content_python_sha: b277b9c059e1072b145d74775a44612cd4b0f1a1d1923ab74d0ca53433662855
+content_csharp_sha: 8192931fa9148094a6bc5c2a770c747530181fa923b7b1c95e5fad2cdb02127d
+rust_sha: e35e22b713bc250b3258158185e1b851f01d00e3
+content_rust_sha: dadf63026fc278fffd55a1ad45b4e1d33cf85f39ce146c2d920a0097efe6ee68
+reason: 'Arbre fusionné avec main : libellés et ancres de livre ajoutés, le calcul
+  des langages est inchangé.'
+audit_kind: manual

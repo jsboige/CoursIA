@@ -945,6 +945,17 @@ Le carnet `GenAI/Audio/02-Advanced/02-11-SVS-Singing-Voice-RVC.ipynb` (conversio
 
 **Sémantique du cwd, mesurée.** Papermill exécuté avec le carnet **à son emplacement final** (`02-Advanced/`) démarre le kernel avec cwd = ce répertoire : `Path("assets/...")` résout. En revanche un kernel géré par MCP (`execute_on_kernel`) démarre avec cwd = home WSL — le carnet ne doit donc être exécuté que via Papermill depuis son répertoire, pas cellule par cellule via MCP.
 
+**Recette du siège po-2024 (mesurée 2026-12-31, #36201).** Même stack, autre installeur : ce siège porte Miniforge3 (`~/miniforge3`, conda-forge) et non Miniconda, pour ne pas accepter de termes de service au nom du mainteneur. Un seul écart mesuré par rapport à la ligne Construction : `omegaconf==2.0.6`, dépendance de `rvc-python 0.1.5`, porte une métadonnée (`PyYAML (>=5.1.*)`) que pip ≥ 24.1 refuse — l'env dédié se sert donc de `pip<24.1`.
+
+| Élément | Valeur |
+|---------|--------|
+| Installeur | Miniforge3 dans `~/miniforge3` (`bash Miniforge3-Linux-x86_64.sh -b -p ~/miniforge3`), dans WSL (Ubuntu) |
+| Construction | `conda create -n rvc python=3.10 pip` ; `pip install "pip<24.1"` ; `pip install torch==2.4.1 torchaudio==2.4.1 --index-url https://download.pytorch.org/whl/cpu` ; la ligne Construction ci-dessus, telle quelle ; `pip install praat-parselmouth soundfile matplotlib ipykernel papermill` |
+| Kernelspec | `rvc-wsl`, enregistré côté WSL : `python -m ipykernel install --user --name rvc-wsl --display-name "Python 3 (WSL + RVC)"` |
+| Stack mesurée (2026-12-31, po-2024) | Python 3.10.22 · rvc-python 0.1.5 · torch 2.4.1+cpu · numpy 1.23.5 · scipy 1.15.3 · fairseq 0.12.2 · faiss-cpu 1.7.3 · praat-parselmouth 0.4.7 · soundfile 0.14.0 · papermill 2.7.0 |
+| Exécution (depuis Windows) | `python scripts/notebook_tools/wsl_papermill.py execute <carnet> --kernel rvc-wsl --timeout 3000` (cwd par défaut : le répertoire du carnet) — le venv par défaut du lanceur (`~/coursia-wsl`) lance le noyau `rvc-wsl`, qui porte lui-même l'interpréteur de l'env. Ne pas suivre l'avertissement `[!] kernel 'rvc-wsl' declares venv … -- pass --venv … to match` : un préfixe conda passé à `--venv` échoue, un env conda n'a pas de `bin/activate`. `--timeout` vaut 300 s par défaut, à relever pour une première exécution, qui crée l'env de la section DiffSinger. Mesuré sur le carnet 02-12 entier, sans erreur |
+| Exécution (depuis WSL) | `~/miniforge3/envs/rvc/bin/python scripts/notebook_tools/wsl_papermill.py execute <carnet> --kernel rvc-wsl --mode native` (cwd par défaut : le répertoire du carnet) — le lanceur en mode natif, sous l'interpréteur de l'env. Les fichiers écrits par le carnet sont les mêmes que par la ligne précédente, octet pour octet |
+
 ### Env dédié DiffSinger — `diffsinger` (py3.10 + DiffSinger CPU, 2026-12-31, #25355)
 
 La section 8 du carnet `GenAI/Audio/02-Advanced/Audio-02-12-Conversion-Voix-Chantee-Python.ipynb` (synthèse de voix chantée) pilote le code amont `openvpi/DiffSinger` (branche `master`, commit `d32e41d`), qui ne tourne pas dans l'env `rvc` : il importe `scipy.signal.kaiser`, une fonction fenêtre que scipy 1.13 a retirée de l'espace de noms `scipy.signal`. **La cellule crée l'env elle-même** (clone de `rvc`, puis pip, puis pins) : aucune installation manuelle n'est due. La ligne est ici pour la relecture, et pour un siège qui voudrait préparer l'env avant la première exécution.
@@ -957,6 +968,8 @@ La section 8 du carnet `GenAI/Audio/02-Advanced/Audio-02-12-Conversion-Voix-Chan
 | Poids | Ceux de l'espace Hugging Face `Silentlin/DiffSinger` : modèle acoustique `0228_opencpop_ds100_rel`, estimateur de hauteur `0102_xiaoma_pe`, vocodeur `0109_hifigan_bigpopcs_hop128`, chacun avec son `config.yaml` ; 239 Mo au total, téléchargés à la première exécution et contrôlés par sha256 par la cellule |
 | Stack mesurée (2026-12-31, po-2027) | Python 3.10.21 · torch 2.4.1+cpu · numpy 1.23.5 · scipy 1.11.4 · lightning 2.6.6 · librosa 0.11.0 · soundfile 0.14.0 |
 | Usage | Exécution de la section 8 du carnet 02-12 sur **CPU** — pas de GPU requis ; le carnet reste sous le kernelspec `rvc-wsl` et pilote cet env par sous-processus |
+
+**Siège Miniforge (mesuré 2026-12-31, po-2024, #36201).** La cellule de la section 8 écrit en dur le préfixe `~/miniconda3` (`etc/profile.d/conda.sh` et `envs/diffsinger/bin/python`). Sur un siège Miniforge, le lien symbolique `~/miniconda3 -> ~/miniforge3` le fait résoudre : la cellule crée alors l'env et vérifie les poids comme décrit ci-dessus. Les octets de `assets/02-12-diffsinger-voix.wav` dépendent du siège : des exécutions répétées de ce siège redonnent toujours le même fichier — celui que le carnet embarque depuis #36300 —, différent de celui que le siège po-2027 avait produit auparavant, toutes les mesures imprimées étant égales.
 
 ### Env dédié ArgumentAnalysis — `coursia-argumentanalysis` (2026-12-08, #30552)
 

@@ -1,0 +1,13 @@
+date: '2026-12-29'
+by: myia-po-2028:CoursIA
+python_sha: da667bb849b0ce75944f5eefdf0061064ec570c0
+csharp_sha: 2fa408b54cec8a51546af1dd6a43a551a81ad9ed
+content_python_sha: a9ecb1cf7c937a6c1dd13db411769c306cb1d8bac2c6ba227f82368a24baa428
+content_csharp_sha: 261ffbc345039d4483898f86194f98d91679a6c137a1625fc7c698d8fe440233
+reason: 'Geste 5 de #29627 : la section 7 bis (formules fermees EP V(t)/W(t), 3 cellules)
+  est extraite de PyMC-07-TrueSkill-Python vers le nouveau carnet PyMC-07b-TrueSkill-Formules-Fermees-Python,
+  sans paire ; le jumeau C# Infer-07-TrueSkill-CSharp est inchange. Relu : les 3 cellules
+  retirees (ca1eafe9, ep-closedform-demo, ep-closedform-interp) sont recopiees a l''identique
+  dans PyMC-07b ; les 4 renvois en prose et la barre de navigation de PyMC-07 pointent
+  vers PyMC-07b ; 0 cellule de code modifiee, 0 sortie modifiee cote Python.'
+audit_kind: manual

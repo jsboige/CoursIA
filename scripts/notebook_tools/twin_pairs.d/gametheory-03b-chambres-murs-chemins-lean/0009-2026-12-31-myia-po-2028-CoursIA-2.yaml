@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-po-2028:CoursIA-2
+python_sha: fdc1835b24a89faf983c8c2edd5fa4caec245696
+csharp_sha: c5cc59a386dbf6680a0f303e3f2cc8df3eb806c5
+content_python_sha: 89f90aca9a5f7b3d5d3acf439677b14e157e5e80a566d236aa8e2f4db30f75ff
+content_csharp_sha: aee870d3937f0d3a084fd2a897add802f18a0496d92203af4aea768d334b114b
+rust_sha: fd4eea40059ace0a2077e859b25bf18d19faf5c9
+content_rust_sha: f8c53378f27cc639fbb028c489c0bfd212d3b1140c08624a7b08c1cedc7981a8
+reason: '#30244 tranche GT-03b C# : liens de fratrie 03d et 03e retargetes vers leurs
+  jumeaux C# (markdown seul)'
+audit_kind: manual
