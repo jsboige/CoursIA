@@ -1,0 +1,22 @@
+date: '2027-01-01'
+by: myia-ai-01:vllm
+python_sha: 4e4aa0d2335615be2f2e2cc24a406ed9e7783e70
+csharp_sha: a26eac088b1a676fce1d881c86dbf7e33aefe884
+content_python_sha: e89b47530230f4d1822f1a65825aec71e09f72bda5114ed200205f044c602a51
+content_csharp_sha: 606bb5c410b9b50a9f0413ed2ff4ed71bc8c0ada177cfd259a2d7432b4533543
+rust_sha: 54317416d7732ef37a64a095f9271df8482c5618
+content_rust_sha: 6d1359e2f3ba6dfeb615175436c0939784a46547b054fd9c43445ca96c71a34b
+reason: 'Relu a la main sur l''arbre de la serie : le cote C# (ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-CSharp.ipynb,
+  29 cellules dont 8 de code) a ete rejoue dans un noyau .net-csharp neuf sur ce siege
+  -- 8 cellules de code, 0 erreur, sorties identiques a celles du tapis (0 difference
+  cellule par cellule) ; 17 portes du harnais vertes sur ce jumeau ; le verdict du
+  critique independant est lu (approve, sans constat). Le cote C# a ete declare dans
+  la fiche de la paire par cette lane (chemin, moteur, entree, ecart de livraison)
+  : le grain de livraison n''inscrit pas le cote C#, et l''attestation 0002 du grain
+  (auto:nav_filter, mesure) ne porte aucune empreinte C# ; l''organe exige donc une
+  attestation de premiere main. Cote Python : la seule difference mesuree par l''organe
+  est l''ajout du lien « jumeau C# » dans la navigation, accompagne de la ligne «
+  jumeau C# » du README de la famille ; le reste du carnet (cellules, code, sorties,
+  ordre, prose) est inchange. Cote Rust : inchange (mesure de l''organe), non relu
+  dans cette attestation.'
+audit_kind: manual
