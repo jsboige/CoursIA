@@ -127,7 +127,7 @@ Rassemblez les conclusions des lecteurs dans un court rapport : comparez la lisi
 
 Pour une compétence de conception d'API, regroupez dans `templates/` un modèle de route, un schéma de données et un exemple de réponse d'erreur, puis vérifiez leurs chemins depuis `SKILL.md`. Avec FastAPI, remontez d'une route au service appelé et vérifiez que les imports des modèles existent dans le projet. Consultez la [référence des skills](https://code.claude.com/docs/en/skills) et limitez les permissions à la lecture pour l'essai de revue.
 
-Dans Vibe-04, une cellule construit une demande à partir du rôle `security_reviewer` pour simuler cet agent ; ne confondez pas cette formulation avec une preuve de délégation effective. Plus loin, le bloc d'exécution parallèle est commenté et la sortie enregistrée indique qu'il est désactivé.
+Dans Vibe-04, comparez les réponses d'exploration et de planification aux traces disponibles. Une cellule construit aussi une demande à partir du rôle `security_reviewer` pour simuler cet agent ; ne confondez pas cette formulation avec une preuve de délégation effective. Plus loin, le bloc d'exécution parallèle est commenté et la sortie enregistrée indique qu'il est désactivé.
 
 ### Étape 1 : Créer un Skill simple (15 min)
 
