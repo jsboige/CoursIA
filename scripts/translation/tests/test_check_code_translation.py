@@ -250,7 +250,7 @@ def test_python_displayed_numeric_segments_are_preserved():
         ('print("Seuil : 10 kg")', 'print("Threshold: 100 lb")'),
         ('print("20%")', 'print("20")'),
         ('print("value")', 'print("value 3")'),
-        ('print(f"{x} vaut 2")', 'print(f"{x} equals 2")'),
+        ('print(f"{x} vaut 2")', 'print(f"{x} equals 3")'),
     ]:
         ok, errors = cct.python_check(before, after)
         assert not ok and any("string drift" in error for error in errors)

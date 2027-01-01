@@ -299,6 +299,24 @@ def test_max_tokens_for_keeps_the_original_rule():
         assert tp.max_tokens_for(fr) == expected
     assert tp.max_tokens_for("x" * 30_000) == 8000      # plafond
     assert tp.max_tokens_for("") == 1500                # plancher
+    assert tp.max_tokens_for("x" * 4000, cell_type="code") == 4000
+    assert tp.max_tokens_for("x" * 30000, cell_type="code") == 8000
+
+
+def test_code_budget_matches_batch_and_both_unit_providers(monkeypatch):
+    fr = "# " + "x" * 3998
+    captured = []
+    monkeypatch.setenv("ANTHROPIC_API_KEY", FAKE_KEY)
+    monkeypatch.setattr(t3, "call_messages", lambda system, user, model, key, budget, *args:
+                        captured.append(budget))
+    monkeypatch.setattr(t3, "call_chat", lambda messages, model, key, base_url, budget:
+                        captured.append(budget))
+    t3.translate_markdown_anthropic(fr, "en", cell_type="code")
+    t3.translate_markdown(fr, "en", "model", "key", "url", cell_type="code")
+    params = tb.build_batch_requests([row("c1", text_fr=fr, cell_type="code")],
+                                     [(0, "en")])[0]["params"]
+    assert captured == [4000, 4000]
+    assert params["max_tokens"] == 4000
 
 
 def test_batch_and_unit_call_send_the_identical_request(monkeypatch):
