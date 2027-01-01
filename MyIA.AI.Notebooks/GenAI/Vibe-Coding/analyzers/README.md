@@ -47,6 +47,8 @@ matché pour orienter le développeur vers le bon provider.
 
 Comparez deux appels à `Process.Start` : une recherche textuelle peut compter les deux, tandis que `SemanticModel.GetConstantValue` permet d'examiner si le premier argument est connu à la compilation. Une constante C# nommée peut également avoir une valeur connue, même si son nom ressemble à celui d'une variable ordinaire.
 
+Dans la sortie enregistrée du carnet, les lignes 7, 8 et 9 de l'extrait portent respectivement `AGSEC001`, `AGSEC002` et `AGSEC003`. Relisez-les en demandant d'où vient la commande, si la valeur SQL voyage séparément du texte et quels fichiers l'application a le droit de lire. Il s'agit de la trace enregistrée, pas d'une nouvelle exécution.
+
 Une valeur connue du compilateur n'est pas nécessairement sûre : elle peut désigner une opération interdite. Inversement, une valeur calculée peut déjà avoir été contrôlée. Les règles signalent des motifs à examiner ; elles ne vérifient pas toutes les autorisations ni les contrôles en amont. Pour `AGSEC002`, la présence d'un littéral SQL à gauche d'une addition peut déclencher l'alerte même si l'expression à droite est constante. Pour `AGSEC004`, le nom de méthode est reconnu par son suffixe sans établir à lui seul le type du récepteur ; `SendAsync` peut recevoir un objet requête plutôt qu'une URL.
 
 Le correctif SQL remplace une concaténation par une interpolation : dans les deux cas, la valeur rejoint encore le texte de la requête. **L'interpolation ne paramètre pas la requête.** Pour protéger la commande, utilisez les paramètres du fournisseur SQL et vérifiez séparément le texte transmis et les valeurs liées.
