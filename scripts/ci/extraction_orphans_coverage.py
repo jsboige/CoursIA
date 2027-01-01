@@ -641,13 +641,8 @@ def is_whole_name(blob: str, start: int, end: int) -> bool:
                    and blob[start - 2] == "\\")
         if not escaped:
             return False
-    if end < len(blob):
-        if _is_name_char(blob[end]):
-            return False
-        if (blob[end] == "." and end + 1 < len(blob)
-                and _is_name_char(blob[end + 1])):
-            return False
-    return True
+    suite = blob[end:end + 2].removeprefix(".")
+    return not (suite and _is_name_char(suite[0]))
 
 
 def occurrence_uncovered(blob: str, needle: str, consumer_dir: str,
