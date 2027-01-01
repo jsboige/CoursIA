@@ -222,6 +222,20 @@ def test_a_secret_is_found_even_when_it_is_not_the_first_line(tmp_path, untracke
     ]
 
 
+def test_a_quoted_path_keeps_every_letter_of_its_name(tmp_path, untracked_output):
+    """Git quoting un chemin: seules les guillemets tombent, pas les lettres."""
+    (tmp_path / "expected_output.txt").write_text(
+        '?? "X/token.txt"\n',
+        encoding="utf-8",
+    )
+    assert mod.check_untracked_secrets(tmp_path) == [
+        _red(
+            "1 fichier(s) non suivi(s) ET non ignore(s) au nom evocateur : X/token.txt",
+            ["X/token.txt"],
+        )
+    ]
+
+
 def test_five_hits_are_listed_but_all_paths_are_reported(tmp_path, untracked_output):
     (tmp_path / "expected_output.txt").write_text(
         "?? .env\n"

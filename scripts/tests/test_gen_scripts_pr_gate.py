@@ -372,6 +372,12 @@ def test_fetch_failure_yields_no_number(monkeypatch):
     assert mod._skipped_workflow_counts("owner", "sha") == (None, None, "")
 
 
+def test_no_concluded_run_yields_no_number(runs_2_2):
+    """Aucun run conclu : rien n'est compte, et le triplet reste vide."""
+    runs_2_2.append(make_run("", head_repo=1, repo_id=1))
+    assert mod._skipped_workflow_counts("owner", "sha") == (None, None, "")
+
+
 def test_fork_skipped_runs_are_counted_with_fork_scope(runs_2_2):
     runs_2_2.extend([
         make_run("skipped", head_repo=2, repo_id=1),
