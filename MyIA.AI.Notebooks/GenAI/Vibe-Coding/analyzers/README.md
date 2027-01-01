@@ -49,7 +49,7 @@ Comparez deux appels à `Process.Start` : une recherche textuelle peut compter l
 
 Dans la sortie enregistrée du carnet, les lignes 7, 8 et 9 de l'extrait portent respectivement `AGSEC001`, `AGSEC002` et `AGSEC003`. Relisez-les en demandant d'où vient la commande, si la valeur SQL voyage séparément du texte et quels fichiers l'application a le droit de lire. Il s'agit de la trace enregistrée, pas d'une nouvelle exécution.
 
-Une valeur connue du compilateur n'est pas nécessairement sûre : elle peut désigner une opération interdite. Inversement, une valeur calculée peut déjà avoir été contrôlée. Les règles signalent des motifs à examiner ; elles ne vérifient pas toutes les autorisations ni les contrôles en amont. Pour `AGSEC002`, la présence d'un littéral SQL à gauche d'une addition peut déclencher l'alerte même si l'expression à droite est constante. Pour `AGSEC004`, le nom de méthode est reconnu par son suffixe sans établir à lui seul le type du récepteur ; `SendAsync` peut recevoir un objet requête plutôt qu'une URL.
+Une valeur connue du compilateur n'est pas nécessairement sûre : elle peut désigner une opération interdite. Inversement, une valeur calculée peut déjà avoir été contrôlée. Les règles signalent des motifs à examiner ; elles ne vérifient pas toutes les autorisations ni les contrôles en amont. Pour `AGSEC001`, les autres arguments peuvent également modifier l'opération : remontez à l'origine des données et aux vérifications qui précèdent l'appel. Pour `AGSEC002`, la présence d'un littéral SQL à gauche d'une addition peut déclencher l'alerte même si l'expression à droite est constante. Pour `AGSEC004`, le nom de méthode est reconnu par son suffixe sans établir à lui seul le type du récepteur ; `SendAsync` peut recevoir un objet requête plutôt qu'une URL.
 
 Le correctif SQL remplace une concaténation par une interpolation : dans les deux cas, la valeur rejoint encore le texte de la requête. **L'interpolation ne paramètre pas la requête.** Pour protéger la commande, réservez une place au paramètre dans le texte SQL, liez la valeur à la commande avec le fournisseur SQL et vérifiez séparément le texte transmis et les valeurs liées. Un commentaire qui suggère cette liaison ne l'effectue pas.
 
@@ -99,7 +99,7 @@ analyzers/
     └── AgentSafetyAnalyzerTests.cs       # 26 tests (6 analyseur + 5 AGSEC004 + 1 codefix + 5 pragma + 9 AGSEC005)
 ```
 
-Pour étudier une règle, partez de `Initialize` dans [l'analyseur](AgentSafetyAnalyzer/AgentSafetyAnalyzer.cs), puis recherchez deux [tests](AgentSafetyAnalyzer.Tests/AgentSafetyAnalyzerTests.cs) qui diffèrent par la nature de l'argument. Le projet autonome cible `netstandard2.0` et référence Roslyn 4.12 ; le projet de tests cible `net8.0`. Les versions du carnet et celles du projet ne sont donc pas nécessairement identiques.
+Pour étudier une règle, partez de `Initialize` dans [l'analyseur](AgentSafetyAnalyzer/AgentSafetyAnalyzer.cs), puis recherchez deux [tests](AgentSafetyAnalyzer.Tests/AgentSafetyAnalyzerTests.cs) qui diffèrent par la nature de l'argument. Les tests xUnit construisent des compilations en mémoire, recueillent les diagnostics et inspectent le document modifié pour certaines corrections. Le projet autonome cible `netstandard2.0` et référence Roslyn 4.12 ; le projet de tests cible `net8.0`. Le carnet utilise Roslyn 4.13 et définit ses classes dans des cellules .NET Interactive.
 
 ## Build & test (CPU-only, pas d'Aspire requis)
 
