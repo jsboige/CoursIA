@@ -1,0 +1,9 @@
+date: '2027-01-01'
+by: myia-po-2027:CoursIA
+python_sha: acf6d12446b15be5303316752b67aa259f88d530
+csharp_sha: dff6a83b23f7ae89f4f4adaf65ed4670a0e205d4
+content_python_sha: 76dae70174b0b4cce50a994c8f1be82a3cd4aa028c3f48b6864b9c327f0714d4
+content_csharp_sha: 94195af4fc2894b74c3dce0467b05a6796328d6633cd82b22b627056f12aa5b1
+reason: Renommage ICT-45eQBFAcceptance reporte dans le jumeau C# de Lean-47 (cellule
+  27, markdown) ; attestation re-ecrite sur l arbre commite.
+audit_kind: manual
