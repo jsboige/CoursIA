@@ -4,11 +4,11 @@
 
 ## Objectif
 
-Maîtriser les @-mentions pour référencer des fichiers et comprendre le fichier CLAUDE.md comme mémoire de projet.
+Maîtriser les @-mentions pour référencer des fichiers et comprendre le fichier CLAUDE.md comme mémoire de projet. Distinguez deux décisions : quelles pièces montrer dans la conversation actuelle, et quelle consigne garder dans le projet pour la personne qui reprend demain.
 
 ## Durée estimée
 
-**45 minutes**
+**Environ 50 minutes**
 
 Pour mener l'enquête sans assistant, partez du projet Python et prédisez les résultats des deux commandes avant de les lancer. Pour pratiquer les références, comparez les demandes sur une copie ; pour une séance en binôme, gardez le dernier quart d'heure pour tester la passation dans une nouvelle conversation.
 
@@ -75,7 +75,7 @@ Si vos résultats diffèrent, comparez les chemins de recherche de Python et le 
 
 Avant de lancer ces commandes, prédisez ce que chacune vérifie et le résultat que vous attendez. Dans un environnement Python isolé, installez les dépendances de la copie avec `python -m pip install -r requirements.txt` depuis sa racine. Le fichier indique pytest, Black et Flake8 ; aucune clé de modèle n'est nécessaire pour ces essais locaux.
 
-Sur une copie et depuis sa racine, lancez séparément `python -m pytest -q tests/` puis `python src/main.py` : notez les commandes, le dossier et leurs résultats distincts. Le programme utilise notamment l'attribut `is_active`, mais cet usage ne suffit pas à déduire la valeur par défaut d'un nouvel utilisateur. Avant d'annoncer que la démonstration fonctionne, distinguez les tests réussis du lancement effectivement vérifié.
+Sur une copie et depuis sa racine, lancez séparément `python -m pytest -q tests/` puis `python src/main.py` : notez les commandes, le dossier et leurs résultats distincts. Dans la copie fournie, les tests des utilitaires passent et le lancement s'arrête sur l'import de `models.user` ; comparez ces résultats attendus à vos observations. Le programme utilise notamment l'attribut `is_active`, mais cet usage ne suffit pas à déduire la valeur par défaut d'un nouvel utilisateur. Avant d'annoncer que la démonstration fonctionne, distinguez les tests réussis du lancement effectivement vérifié.
 
 Conservez les sorties des essais à côté de la note de passation, en retirant toute donnée sensible avant de la partager.
 
@@ -172,11 +172,11 @@ Ouvrez le fichier `CLAUDE.md` généré et observez :
 - Les informations détectées automatiquement
 - Les sections proposées
 
-Sur votre copie, comparez cette proposition au [gabarit fourni](ressources/template-claude-md.md) et aux résultats réellement observés. Corrigez toute affirmation présentant l'affichage des fiches comme opérationnel tant que le module manquant n'a pas été fourni et le démarrage vérifié.
+Vous pouvez aussi partir du [gabarit fourni](ressources/template-claude-md.md) au lieu de `/init`. Dans les deux cas, examinez chaque rubrique à la lumière des fichiers de votre copie et des résultats réellement observés. Corrigez toute affirmation présentant l'affichage des fiches comme opérationnel tant que le module manquant n'a pas été fourni et le démarrage vérifié.
 
 ### Étape 4 : Personnaliser CLAUDE.md (15 min)
 
-Modifiez le fichier `CLAUDE.md` pour l'enrichir :
+Modifiez le fichier `CLAUDE.md` pour l'enrichir. L'exemple ci-dessous propose des choix de version et de conventions : vérifiez-les dans votre copie ou décidez explicitement de les adopter ; ne les présentez pas comme des faits déjà établis :
 
 ````markdown
 # Mon Projet — Gestion d’utilisateurs
