@@ -46,8 +46,8 @@ tests/
 
 ## Exercice — Élargir le contexte
 
-1. Demandez à Claude Code de lire `@src/utils.py` et `@tests/test_utils.py`, puis de citer un comportement testé et un cas non couvert.
-2. Ajoutez `@src/main.py` à la demande. Faites identifier l’import nécessaire au démarrage et vérifier si le fichier correspondant existe, sans créer de fichier.
+1. Demandez à Claude Code de lire `@src/utils.py` et `@tests/test_utils.py`, puis de citer un comportement testé par fonction et un cas non couvert.
+2. Ajoutez `@src/main.py` à la demande. Faites identifier l’import nécessaire au démarrage, vérifier si le fichier correspondant existe et citer la ligne motivant la conclusion, sans créer de fichier.
 3. Comparez les réponses : qu’est-ce que les tests démontrent, et qu’est-ce que seul l’examen du point d’entrée permet de constater ?
 
 Pour trouver un cas non couvert, comparez `validate_email('a@b')` et `validate_email('a@b.')` : la fonction renvoie respectivement `False` et `True`. Quelle règle voudriez-vous appliquer au domaine, et quel test permettrait de vérifier cette règle ?
