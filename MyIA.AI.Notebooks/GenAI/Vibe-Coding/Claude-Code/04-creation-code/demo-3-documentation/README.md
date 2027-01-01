@@ -396,7 +396,7 @@ Pour la [tâche 8](../taches-demo.md), conservez le style de docstring du projet
 
 4. **Ciblez l'audience** : Adaptez le niveau de détail
 
-Les [tâches 6 à 8](../taches-demo.md) précisent les livrables. Pour examiner les outils donnés à un rédacteur et les propositions de docstrings, consultez respectivement les carnets [Vibe-04](../../notebooks/Vibe-04-Claude-CLI-Agents-Python.ipynb) et [Vibe-05](../../notebooks/Vibe-05-Claude-CLI-Automatisation-Python.ipynb).
+Les [tâches 6 à 8](../taches-demo.md) précisent les livrables. Consultez [Vibe-04](../../notebooks/Vibe-04-Claude-CLI-Agents-Python.ipynb) pour examiner les outils accordés à un rédacteur pouvant lire les fichiers du projet, et [Vibe-05](../../notebooks/Vibe-05-Claude-CLI-Automatisation-Python.ipynb) pour compléter l'exercice de génération de docstrings avec vos propres vérifications.
 
 ---
 
