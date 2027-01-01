@@ -1,0 +1,16 @@
+date: '2027-01-01'
+by: myia-po-2024:CoursIA
+python_sha: 8983773865960bd74bd3e5994e454ca9d4f22f41
+csharp_sha: aa4f51189c09ac2bc6eaac5e2afdfad805006a48
+content_python_sha: bb67e45ac89e9431b62a7d4b9b6779ea24a7d519739fcb893c2e089652e68bbd
+content_csharp_sha: dc78613651acb7571d61f2236917bf56bff2196d23221fa4f4d13fa1a0b6054b
+reason: 'Re-baseline 2027-01-01 (PR #36304, #3973, lane myia-po-2024:CoursIA) : chaine
+  de navigation de la serie Planners remise d''aplomb sur demande du coordinateur
+  (revue 6577937905) -- cote PYTHON uniquement, le lien ''Mesure-Qualite-Plans >>''
+  vers le carnet 13 est retire de la cellule de navigation de Planners-09-HTN-Python.ipynb
+  (la suite de 09 est 10, et seulement 10 ; le carnet 13 s''atteint par 10 -> 11 ->
+  12 -> 13, et 13 renvoie desormais vers 12). Aucune cellule de code, aucune sortie,
+  aucun execution_count modifie ; le jumeau C# garde volontairement sa chaine propre
+  (divergence de nav deja documentee). Parite semantique de la paire inchangee : attestation,
+  pas reparation. --update en DERNIERE operation (cf #8957).'
+audit_kind: manual
