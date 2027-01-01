@@ -74,35 +74,108 @@ Le triple verrou ci-dessus s'applique sans changement.
 - **Traitement par lot** (`--batch submit`, puis `--batch status` et
   `--batch collect`) : l'API Batch facture la moitié du prix d'un appel
   unitaire. Le moteur dépose un lot, s'arrête, puis relève les résultats plus
-  tard sans rien repayer. Une réponse n'est posée que si elle est entière et
-  si sa ligne porte l'empreinte de source notée au dépôt.
-- **Compteur de dépense** (`--max-cost-usd`) : chaque passe écrit les jetons
-  facturés (entrée, sortie) et leur coût dans un fichier JSON ; la passe
-  s'arrête, et aucun nouveau lot n'est déposé, une fois le plafond atteint.
-- **Barème** : le prix par million de jetons porté par le code (1 USD en
-  entrée, 5 USD en sortie) est une valeur **supposée**, à confirmer ; il se
-  corrige par `--price-in` et `--price-out`. L'état de lot porte
-  `price_basis: assumed`.
+  tard sans déposer un nouveau lot ; cette relève ne vérifie pas la facture du
+  fournisseur. Une réponse n'est posée que si elle est entière et si sa ligne
+  porte l'empreinte de source notée au dépôt. Les nouveaux états enregistrent
+  aussi une empreinte exacte du texte source, pour détecter une modification
+  sans mise à jour de son empreinte déclarée. Les états plus anciens ne peuvent
+  pas détecter cette modification : leur source doit être vérifiée manuellement.
+  Avant un nouveau dépôt, le moteur vérifie aussi que l'empreinte déclarée
+  correspond au texte source normalisé ; les anciens dépôts ne bénéficient pas
+  de ce contrôle préalable. Les nouveaux états enregistrent également l'empreinte
+  du texte cible et de ses métadonnées : une modification
+  depuis le dépôt empêche leur écrasement. Pour les anciens états sans cette
+  empreinte, seule une cible vide ou une réponse déjà appliquée est acceptée.
+  Pour une copie `verbatim`, une empreinte source absente combinée à une ancienne
+  empreinte cible suspend la copie avant mutation des lignes verbatim : elle ne
+  doit pas accréditer une provenance devenue inconnue. Pour un lot, cette
+  incohérence est contrôlée avant la consultation distante ; elle doit être
+  corrigée avant de relever le lot, déjà potentiellement facturé. Après écriture du CSV, le
+  lot est marqué relevé même si certaines réponses ont été refusées ou écartées. Avant
+  cela, elles sont conservées dans un fichier JSON unique `.batch-rejected-*`
+  voisin de l'état du lot, dont le chemin est affiché. Son suffixe
+  `.batch-state.json` bénéficie de l'exclusion Git existante ; il ne s'agit pas
+  d'un fichier d'état de lot. Il contient les réponses, identités et motifs de
+  refus : il doit être protégé comme le corpus d'origine et ne doit pas être
+  ajouté de force à Git. L'archive est d'abord écrite et synchronisée sous un
+  nom `.batch-pending-*`, puis renommée ; les deux noms portent le suffixe ignoré
+  `.batch-state.json`. Si l'écriture ou le renommage échoue, le lot reste non
+  relevé et le CSV n'est pas remplacé ; le fichier temporaire conservé peut être
+  incomplet et doit être vérifié avant utilisation. La récupération sélective et
+  la réapplication automatique ne sont pas implémentées : les lignes restent à
+  traiter et une nouvelle soumission peut être facturée. Chaque reprise peut
+  créer une copie supplémentaire. Le dépôt et la relève du lot ainsi que la passe
+  unitaire sont suspendus avant consultation du fournisseur si les lignes contiennent
+  des colonnes hors schéma : l'écriture à schéma fixe les supprimerait. La lecture
+  refuse également les noms de colonnes dupliqués avant de perdre leurs valeurs.
+  Elle utilise une analyse CSV stricte : une citation non fermée interrompt la
+  lecture au lieu de fusionner silencieusement les lignes suivantes.
+  La relève
+  suspend aussi un CSV sans lignes : son
+  en-tête ne peut pas être vérifié à partir des lignes lues. Pour protéger le
+  CSV existant, la relève et la passe unitaire écrivent dans un fichier temporaire
+  voisin avant de le remplacer. Si l'écriture ou le remplacement échoue, ce fichier
+  est conservé et son chemin affiché ; il peut contenir des traductions et
+  doit être traité comme le CSV d'origine. En passe unitaire, l'appel fournisseur
+  effectué avant l'échec peut déjà être facturé.
+- **Compteur de dépense** (`--max-cost-usd`) : chaque passe écrit les jetons et
+  leur coût estimé dans un fichier JSON. Un compteur illisible suspend la passe.
+  Le seuil est vérifié après chaque appel et avant un nouveau lot : un appel ou
+  un lot entier peut le dépasser, ce n'est pas un plafond garanti.
+- **Barème** : pour Haiku 5.5, 0,10 USD en entrée et 0,50 USD en sortie par
+  million de jetons ; au-delà de 100 000 jetons d'entrée par requête, ces tarifs
+  sont multipliés par cinq. Source : [tarifs Anthropic](https://platform.claude.com/docs/en/about-claude/pricing),
+  relevé le 30 décembre 2026. `--price-in` et `--price-out` fixent chacun un
+  tarif constant ; un autre modèle exige les deux tarifs explicites. Le cache
+  écrit est estimé au tarif une heure ; l'estimation n'est pas une facture.
 - **Coupures** : l'état d'intention du dépôt (`status: submitting`, sans
   `batch_id`) précède l'appel payant ; le lot entre dans `billed_batches` du
-  compteur avant le compteur lui-même. Un arrêt entre deux écritures ne paie
-  ni ne refacture deux fois.
+  compteur avant le compteur lui-même. Un arrêt ou une réponse perdue après
+  l'envoi peut laisser une facturation incertaine ; une réconciliation manuelle
+  peut être nécessaire avant toute nouvelle soumission.
 
 L'état d'un lot (`<csv>.batch-state.json`) et le compteur
-(`<csv>.spend.json`) s'écrivent à côté du CSV et sont ignorés par Git. Les
-tests de cette voie tournent sans réseau.
+(`<csv>.spend.json`) s'écrivent à côté du CSV et sont ignorés par Git. Pour un
+lot Haiku non comptabilisé, la relève avec compteur est suspendue si l'état ne
+précise pas si chaque tarif provient du barème par défaut ou d'une valeur
+personnalisée : cette origine ne peut pas être déduite des seuls montants.
+Les tests de cette voie tournent sans réseau.
 
 ## Cellules de code
 
-Avec `--include-code`, les cellules de code reçoivent une consigne dédiée
-(`code_messages`) : seuls les commentaires et les chaînes affichées sont
-traduits ; logique, identifiants, clés de données, chaînes non affichées,
-directives et trous d'interpolation restent intacts. Avant toute écriture
-dans le CSV, le contrôle mécanique de `check_code_translation.py` vérifie la
-traduction (arbre `ast` normalisé en Python, lexeur commentaires/chaînes en
-C#, Rust et Lean) ; un écart rejette la cellule, dans la passe unitaire
-comme à la relève d'un lot. Le contrôle se lance aussi en CLI sur deux
-notebooks ou sur le CSV pivot.
+Avec `--include-code`, seules les cellules de carnets dont le nom se termine
+par `-Python` sont temporairement admises ; C#, Rust, Lean et les familles
+inconnues sont refusés avant dépôt, ainsi qu'à la relève d'un lot existant.
+À la relève, une ligne correspondante de famille refusée suspend tout le lot,
+notamment ses autres résultats ; l'état est conservé. Un ancien lot sans type
+attesté pour une ligne correspondante est également suspendu : le type actuel
+ne prouve pas celui du dépôt. Le suffixe est une déclaration, pas une
+vérification du noyau du carnet.
+
+La consigne demande de ne traduire que les commentaires et les chaînes
+présentées. Avant écriture, un contrôle mécanique compare les arbres Python ;
+il ne garantit ni la conservation du sens ni l'identification de toutes les
+chaînes de données : les noms simples `print`, `display`, `print_html` et les
+modules `logging` ou `warnings` peuvent être masqués ou redirigés. Les noms nus
+comme `log(...)` et les méthodes sur des récepteurs arbitraires comme
+`objet.log(...)` ne sont pas admis comme affichage ; cela rejette aussi certaines
+traductions valides, notamment les méthodes d'un logger instancié. Les appels avec un argument `file=`
+explicite ou un dépaquetage de mots-clés ne sont pas traduits. Les appels dans
+un bloc `with` ou `async with` sont aussi exclus, même si le contexte ne redirige
+rien ; une redirection établie ailleurs reste possible. Pour `write`, seuls les récepteurs syntaxiques
+`sys.stdout` et `sys.stderr` sont admis, sans prouver que `sys` n'est pas
+masqué. Une revue humaine des chaînes modifiées reste donc indispensable.
+Par prudence, un segment contenant un chiffre, un symbole monétaire ou `%` ne peut pas être
+modifié, même pour traduire la prose qui l'entoure : cela rejette certaines
+traductions valides. Les unités abrégées `kg`, `mg`, `lb`, `oz`, `km`,
+`cm`, `mm`, `mL`, `°C` et `°F` sont également conservées dans chaque segment,
+y compris après interpolation ; leur présence dans une prose ordinaire peut
+entraîner un refus abusif. La détection ignore la casse, mais une graphie
+détectée doit rester identique ; cette liste est limitée et les autres unités,
+notamment en toutes lettres, ne sont pas garanties. Une
+vérification humaine reste nécessaire. La CLI du contrôle
+permet aussi de comparer deux notebooks ou un CSV pivot ; son lexeur pour les
+autres langages ne constitue pas une garantie sémantique.
 
 ## Renvois
 

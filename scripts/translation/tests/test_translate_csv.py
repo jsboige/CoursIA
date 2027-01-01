@@ -114,6 +114,26 @@ def test_load_csv_returns_rows(tmp_path):
     assert rows[0]["text_fr"] == "bonjour"
 
 
+def test_load_csv_rejects_duplicate_headers_before_losing_values(tmp_path):
+    p = tmp_path / "duplicate.csv"
+    original = "notebook,cell_id,text_en,text_en\nnb,c1,first,second\n"
+    p.write_text(original, encoding="utf-8")
+    with pytest.raises(ValueError, match="colonnes dupliquées"):
+        t3.load_csv(str(p))
+    assert p.read_text(encoding="utf-8") == original
+
+
+def test_load_csv_rejects_unterminated_quote(tmp_path):
+    p = tmp_path / "malformed.csv"
+    original = ('notebook,cell_id,cell_type,text_fr,text_en\n'
+                'nb,c1,markdown,"bonjour\n'
+                'nb,c2,markdown,allo,\n')
+    p.write_text(original, encoding="utf-8")
+    with pytest.raises(csv.Error):
+        t3.load_csv(str(p))
+    assert p.read_text(encoding="utf-8") == original
+
+
 def test_load_csv_tolerates_utf8_bom(tmp_path):
     """utf-8-sig : un CSV avec BOM (export Excel) doit charger sans fuite du
     BOM dans le premier nom de colonne."""
@@ -149,6 +169,21 @@ def test_write_csv_ignores_extra_columns_and_fills_missing(tmp_path):
         data = list(csv.DictReader(f))
     assert "extra_noncanonical" not in data[0]
     assert data[0]["text_pt"] == ""
+
+
+def test_run_translations_rejects_extra_columns_before_provider(monkeypatch, tmp_path):
+    row = _row("c1", text_fr="bonjour", extra_noncanonical="à garder")
+    output = tmp_path / "out.csv"
+    output.write_text("contenu à préserver", encoding="utf-8")
+
+    def no_provider():
+        pytest.fail("aucun fournisseur ne doit être consulté")
+
+    monkeypatch.setattr(t3, "_provider_keys", no_provider)
+    with pytest.raises(ValueError, match="colonnes non prises en charge"):
+        t3.run_translations([row], ["en"], False, str(output), False)
+    assert output.read_text(encoding="utf-8") == "contenu à préserver"
+    assert row["extra_noncanonical"] == "à garder"
 
 
 def test_load_write_roundtrip_preserves_data(tmp_path):
@@ -193,7 +228,7 @@ def test_translation_plan_skips_code_by_default():
 
 
 def test_translation_plan_includes_code_when_flagged():
-    rows = [_row("c1", cell_type="code", text_fr="print(1)")]
+    rows = [_row("c1", cell_type="code", notebook="nb-Python.ipynb", text_fr="print(1)")]
     plan = list(t3.translation_plan(rows, ["en"], include_code=True))
     assert plan == [(0, "en")]
 
@@ -330,7 +365,7 @@ def test_main_single_lang(tmp_path, monkeypatch, capsys):
 
 def test_main_include_code_flag_plans_code_cells(tmp_path, monkeypatch, capsys):
     csv_path = _write_csv(tmp_path / "in.csv", [
-        _row("c1", cell_type="code", text_fr="print(1)"),
+        _row("c1", cell_type="code", notebook="nb-Python.ipynb", text_fr="print(1)"),
         _row("c2", text_fr="markdown"),
     ])
     monkeypatch.setattr(sys, "argv",
@@ -396,6 +431,42 @@ def test_activation_env_flag(monkeypatch):
     for v in ("0", "false", "no", "off", "", "random", "2"):
         monkeypatch.setenv("TRANSLATE_ENABLED", v)
         assert t3._enabled_from_env() is False, f"{v!r} should NOT enable"
+
+
+def test_unit_translation_preserves_csv_when_write_is_interrupted(tmp_path, monkeypatch):
+    rows = [_row("c1", text_fr="bonjour")]
+    output = tmp_path / "out.csv"
+    output.write_text("original à préserver", encoding="utf-8")
+    monkeypatch.setattr(t3, "_provider_keys", lambda: [("stub", "k", "http://x")])
+    monkeypatch.setattr(t3, "translate_markdown", _stub_translator([]))
+
+    def interrupted(path, rows):
+        with open(path, "w", encoding="utf-8") as saved:
+            saved.write("partiel")
+        raise OSError("écriture interrompue")
+
+    monkeypatch.setattr(t3, "write_csv", interrupted)
+    with pytest.raises(OSError, match="écriture interrompue"):
+        t3.run_translations(rows, ["en"], False, str(output), False)
+    assert output.read_text(encoding="utf-8") == "original à préserver"
+
+
+def test_unit_translation_preserves_csv_when_replace_fails(tmp_path, monkeypatch):
+    rows = [_row("c1", text_fr="bonjour")]
+    output = tmp_path / "out.csv"
+    output.write_text("original à préserver", encoding="utf-8")
+    monkeypatch.setattr(t3, "_provider_keys", lambda: [("stub", "k", "http://x")])
+    monkeypatch.setattr(t3, "translate_markdown", _stub_translator([]))
+
+    def interrupted(source, destination):
+        raise OSError("remplacement refusé")
+
+    monkeypatch.setattr(t3.os, "replace", interrupted)
+    with pytest.raises(OSError, match="remplacement refusé"):
+        t3.run_translations(rows, ["en"], False, str(output), False)
+    assert output.read_text(encoding="utf-8") == "original à préserver"
+    temporary, = tmp_path.glob(".unit-translate-*.csv")
+    assert t3.load_csv(str(temporary))[0]["text_en"]
 
 
 def test_max_cells_caps_api_calls(tmp_path, monkeypatch):
@@ -831,6 +902,16 @@ def test_run_translations_verbatim_copies_fr_to_all_langs_no_llm(tmp_path, monke
     for lang in ("en", "es", "ar"):
         assert rows[0][f"text_{lang}"] == fr_text  # text_<lang> := text_fr
         assert rows[0][f"hash_{lang}"] == expected_hash  # hash cohérent
+
+
+def test_verbatim_copy_refuses_stale_source_hash_when_pivot_has_none():
+    row = _row("c1", text_fr="citation", translate_policy="verbatim",
+               src_hash="", src_hash_en="old-source")
+    first = _row("c0", text_fr="autre", translate_policy="verbatim")
+    before = [dict(first), dict(row)]
+    with pytest.raises(ValueError, match="empreinte source absente"):
+        t3.verbatim_copies([first, row], ["en"])
+    assert [first, row] == before
 
 
 def test_run_translations_verbatim_mixed_with_normal_rows(tmp_path, monkeypatch):

@@ -7,10 +7,15 @@ d'import ni les chaînes non affichées. Ce module le vérifie sans réseau :
 
   - Python : ``ast.parse`` des deux côtés, arbre normalisé identique (docstrings
     retirées, chaque constante chaîne remplacée par ``"<str>"``), et constantes
-    chaîne byte-identiques hors positions « affichables » ;
-  - autres langages : un lexeur qui retire commentaires et chaînes (chaque
-    chaîne devient le token ``«S»``, les trous d'interpolation sont re-lexés
-    en code), puis lignes directives et nombre de chaînes comparés.
+    chaîne byte-identiques hors positions « affichables » ; dans ces dernières,
+    les segments contenant un nombre, un symbole monétaire ou % sont figés,
+    et une liste limitée d'unités est conservée ;
+  - autres langages : un lexeur compare le code, les directives et les chaînes
+    non reconnues comme directement affichées. Certains littéraux de
+    Console.WriteLine et des macros d'affichage Rust sont traduisibles : leurs
+    marqueurs simples, expressions interpolées et nombres sont conservés.
+    Les autres formes sont refusées par prudence. Cette analyse lexicale ne
+    garantit ni la sémantique des appels ni le sens du texte affiché.
 
 Module feuille : ni réseau, ni clé. La garde moteur l'utilise avant d'écrire
 une traduction de cellule ``code`` ; la CLI le rend utilisable sur des
@@ -26,17 +31,22 @@ import json
 import os
 import re
 import sys
+import unicodedata
 
-# Appels dont les arguments sont affichés à l'utilisateur : seuls leurs
-# arguments positionnels (ou mots-clés msg/message/text/file) peuvent changer.
-# Le nom lu est le dernier maillon : ``logging.info`` et ``console.print``
-# comptent autant que ``print``.
+# Noms candidats à l'affichage. Le dernier maillon sert au premier filtre ;
+# _displayable_string_ids vérifie ensuite le récepteur et les arguments admis.
+# Ces formes restent syntaxiques et ne prouvent pas la destination des données.
 DISPLAY_FUNCTIONS = frozenset({
     "print", "display", "print_html", "log", "info", "debug", "warning",
     "error", "write", "warn",
 })
-DISPLAY_KEYWORDS = frozenset({"msg", "message", "text", "file"})
+DISPLAY_KEYWORDS = frozenset({"msg", "message", "text"})
 STRING_TOKEN = "«S»"
+
+# Liste volontairement bornée : une unité non énumérée n'est pas protégée.
+_PROTECTED_UNITS = re.compile(
+    r"(?<!\w)(?:kg|mg|lb|oz|km|cm|mm|ml|°c|°f)(?!\w)", re.IGNORECASE
+)
 
 _DIRECTIVE_PREFIXES = ("#r", "#load", "#i", "#nullable", "#!")
 
@@ -122,13 +132,68 @@ def _displayable_string_ids(tree: ast.AST) -> set[int]:
         if isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef,
                              ast.ClassDef)) and node.body and _is_docstring(node.body[0]):
             displayable.add(id(node.body[0].value))
+    # Un gestionnaire de contexte peut rediriger la sortie, même par un alias.
+    # Cela ne détecte pas les redirections établies ailleurs dans le programme.
+    in_context = {
+        id(child)
+        for context in ast.walk(tree)
+        if isinstance(context, (ast.With, ast.AsyncWith))
+        for statement in context.body
+        for child in ast.walk(statement)
+    }
     for node in ast.walk(tree):
-        if not isinstance(node, ast.Call) or _call_name(node) not in DISPLAY_FUNCTIONS:
+        if (not isinstance(node, ast.Call) or id(node) in in_context
+                or _call_name(node) not in DISPLAY_FUNCTIONS):
             continue
-        for arg in node.args:
+        # Une sortie explicitement redirigée peut être une donnée persistante.
+        # Un dépaquetage de mots-clés pourrait aussi contenir ``file``.
+        if any(keyword.arg in {"file", None} for keyword in node.keywords):
+            continue
+        # Un nom de méthode ne prouve pas que son récepteur affiche du texte.
+        # Les noms admis restent syntaxiques et peuvent être masqués.
+        func = node.func
+        if isinstance(func, ast.Attribute):
+            standard_stream = (
+                func.attr == "write"
+                and isinstance(func.value, ast.Attribute)
+                and func.value.attr in {"stdout", "stderr"}
+                and isinstance(func.value.value, ast.Name)
+                and func.value.value.id == "sys"
+            )
+            standard_module = (
+                isinstance(func.value, ast.Name)
+                and ((func.value.id == "logging" and func.attr in {
+                    "log", "info", "debug", "warning", "error", "warn"
+                }) or (func.value.id == "warnings" and func.attr == "warn"))
+            )
+            if not (standard_stream or standard_module):
+                continue
+        elif not (isinstance(func, ast.Name)
+                  and func.id in {"print", "display", "print_html"}):
+            continue
+        # warnings.warn réserve les arguments suivants à la catégorie et aux
+        # options ; logging.log réserve le premier au niveau de journalisation.
+        if isinstance(func, ast.Attribute) and isinstance(func.value, ast.Name):
+            if func.value.id == "warnings":
+                args = node.args[:1]
+            elif func.value.id == "logging":
+                # Les arguments suivants alimentent le format du message ;
+                # ils peuvent contenir des identifiants ou d'autres données.
+                args = node.args[1:2] if func.attr == "log" else node.args[:1]
+            else:
+                args = node.args
+        else:
+            args = node.args
+        for arg in args:
             _mark_displayable(arg, displayable)
         for keyword in node.keywords:
-            if keyword.arg in DISPLAY_KEYWORDS:
+            allowed_keywords = DISPLAY_KEYWORDS
+            if isinstance(func, ast.Attribute) and isinstance(func.value, ast.Name):
+                if func.value.id == "logging":
+                    allowed_keywords = {"msg"}
+                elif func.value.id == "warnings":
+                    allowed_keywords = {"message"}
+            if keyword.arg in allowed_keywords:
                 _mark_displayable(keyword.value, displayable)
     return displayable
 
@@ -139,11 +204,15 @@ def python_check(src_before: str, src_after: str) -> tuple[bool, list[str]]:
     Deux moitiés : (1) les arbres normalisés (docstrings retirées, constantes
     chaîne blanchies) doivent être identiques ; (2) chaque constante chaîne
     doit être byte-identique, sauf en position affichable (docstring, ou
-    argument d'un appel d'affichage).
+    argument d'un appel d'affichage). Dans ces positions, les segments avec
+    chiffres, symboles monétaires ou pourcentage restent figés, ainsi que les
+    graphies reconnues d'une liste limitée d'unités.
     """
     try:
         tree_before = ast.parse(src_before)
     except SyntaxError as exc:
+        if any(line.lstrip().startswith(("%", "!")) for line in src_before.splitlines()):
+            return False, ["unsupported: cellule IPython avec magic ou commande shell hors contrôle Python"]
         return False, [f"syntax-error: source avant : {exc}"]
     try:
         tree_after = ast.parse(src_after)
@@ -162,7 +231,15 @@ def python_check(src_before: str, src_after: str) -> tuple[bool, list[str]]:
                       f"reçu={len(after_strs)}")
     displayable = _displayable_string_ids(tree_before)
     for index, (before, after) in enumerate(zip(before_strs, after_strs)):
-        if before.value != after.value and id(before) not in displayable:
+        contains_value = any(
+            ch.isnumeric() or unicodedata.category(ch) == "Sc" or ch == "%"
+            for ch in before.value + after.value
+        )
+        units_changed = (_PROTECTED_UNITS.findall(before.value)
+                         != _PROTECTED_UNITS.findall(after.value))
+        if before.value != after.value and (
+            id(before) not in displayable or contains_value or units_changed
+        ):
             errors.append(
                 f"string drift at string #{index} "
                 f"(ligne {before.lineno}, colonne {before.col_offset}) : "
@@ -173,6 +250,42 @@ def python_check(src_before: str, src_after: str) -> tuple[bool, list[str]]:
 # ----------------------------------------------------------------------------
 # Lexeur non-Python
 # ----------------------------------------------------------------------------
+def _display_signature(lang: str, literal: str) -> tuple[str, ...] | None:
+    """Extrait les marqueurs d'un format simple ; refuse toute syntaxe ambiguë."""
+    interpolated = lang == "csharp" and literal.startswith('$"')
+    prefix = '$"' if interpolated else '"'
+    if (len(literal) < len(prefix) + 1 or not literal.startswith(prefix)
+            or not literal.endswith('"')):
+        return None
+    body = literal[len(prefix):-1]
+    if any(ch in body for ch in '\\"'):
+        return None
+    if interpolated:
+        pattern = r'\{[^{}]+\}'
+    elif lang == "csharp":
+        pattern = r'\{\d+(?:,-?\d+)?(?::[A-Za-z0-9.]+)?\}'
+    else:
+        pattern = r'\{(?:[A-Za-z_][A-Za-z_0-9]*|\d+)?(?::[A-Za-z0-9_.<>^+$# -]+)?\}'
+    tokens: list[str] = []
+    position = 0
+    for match in re.finditer(pattern, body):
+        segment = body[position:match.start()]
+        if any(ch in segment for ch in '{}'):
+            return None
+        if any(ch.isnumeric() or unicodedata.category(ch) == "Sc" or ch == "%"
+               for ch in segment):
+            tokens.append(segment)
+        tokens.append(match.group())
+        position = match.end()
+    segment = body[position:]
+    if any(ch in segment for ch in '{}'):
+        return None
+    if any(ch.isnumeric() or unicodedata.category(ch) == "Sc" or ch == "%"
+           for ch in segment):
+        tokens.append(segment)
+    return (prefix, *tokens)
+
+
 class _Lexer:
     """Retire commentaires et chaînes d'une source, en conservant le code.
 
@@ -186,6 +299,7 @@ class _Lexer:
         self.code = code
         self.pos = 0
         self.out: list[str] = []
+        self.strings: list[tuple[str, tuple[str, ...] | None]] = []
 
     def run(self) -> str:
         self._scan_code(in_hole=False)
@@ -214,7 +328,7 @@ class _Lexer:
                 continue
             if self._try_block_comment():
                 continue
-            if self._try_string():
+            if self._try_string(in_hole):
                 continue
             if self.lang in ("csharp", "rust") and self._try_char_literal():
                 continue
@@ -284,15 +398,34 @@ class _Lexer:
         return False
 
     # -- chaînes ---------------------------------------------------------------
-    def _try_string(self) -> bool:
-        """Détecte et consomme une chaîne ; retourne Vrai si c'en est une."""
+    def _try_string(self, in_hole: bool) -> bool:
+        """Consomme une chaîne et conserve sa valeur pour le contrôle des données."""
         match = self._string_prefix()
         if match is None:
             return False
-        _prefix, interpolated, verbatim, hashes = match
+        prefix, interpolated, verbatim, hashes = match
+        start = self.pos
+        context = "".join(self.out)
+        record = len(self.strings)
+        self.strings.append(("", None))
         self.out.append(STRING_TOKEN)
-        self.pos += len(_prefix) + 1 + hashes
+        self.pos += len(prefix) + 1 + hashes
         self._scan_string_body(interpolated, verbatim, hashes)
+        literal = self.code[start:self.pos]
+        following = self.code[self.pos:].lstrip()
+        # Seul le premier argument direct d'une primitive connue peut être
+        # traduit ; les marqueurs de format et expressions restent identiques.
+        call = {
+            "csharp": r"(?<![\w.])Console\s*\.\s*WriteLine\s*\(\s*$",
+            "rust": r"(?<![\w:])(?:print|println|eprint|eprintln)!\s*\(\s*$",
+        }.get(self.lang)
+        signature = None
+        if (not in_hole and call and re.search(call, context)
+                and following.startswith((")", ","))
+                and not verbatim and not hashes
+                and (not interpolated or self.lang == "csharp")):
+            signature = _display_signature(self.lang, literal)
+        self.strings[record] = (literal, signature)
         return True
 
     def _string_prefix(self) -> tuple[str, bool, bool, int] | None:
@@ -391,13 +524,22 @@ def _directive_lines(code: str) -> list[str]:
 def other_check(lang: str, before: str, after: str) -> tuple[bool, list[str]]:
     """Vérifie une cellule non-Python : code hors commentaires/chaînes égal.
 
-    En plus de la comparaison normalisée, les lignes directives et les lignes
-    ``import``/``open`` doivent être byte-identiques ligne à ligne, et le
-    nombre de tokens ``«S»`` doit être égal.
+    Les directives et les chaînes de données doivent rester identiques.
+    Les chaînes affichées ne sont reconnues que pour des cas simples ; les
+    marqueurs de format et expressions interpolées doivent rester identiques.
+    Les segments contenant un chiffre, un symbole monétaire ou « % » restent
+    entièrement inchangés. Les syntaxes ambiguës sont refusées. Le lexeur ne
+    peut pas établir la sémantique d'un appel ni préserver le sens du texte
+    affiché : une unité écrite sans valeur numérique peut notamment changer.
     """
-    stripped_before = strip_comments_and_strings(lang, before)
-    stripped_after = strip_comments_and_strings(lang, after)
+    lexer_before = _Lexer(lang, before)
+    lexer_after = _Lexer(lang, after)
+    stripped_before = lexer_before.run()
+    stripped_after = lexer_after.run()
     errors: list[str] = []
+    for index, (old, new) in enumerate(zip(lexer_before.strings, lexer_after.strings)):
+        if old[0] != new[0] and (old[1] is None or old[1] != new[1]):
+            errors.append(f"string drift at string #{index}: chaîne non affichable modifiée")
     if stripped_before != stripped_after:
         errors.append("stripped drift: le code hors commentaires et chaînes "
                       "diffère (avant: " + repr(stripped_before)[:120] + " ; "
@@ -439,6 +581,21 @@ def language_from_notebook(notebook_path: str) -> str | None:
         return None
     suffix = stem.rsplit("-", 1)[-1].lower()
     return suffix if suffix in ("python", "csharp", "rust", "lean") else None
+
+
+def require_supported_code_row(row: dict) -> None:
+    """Refuse le code non Python ou de famille inconnue avant traduction.
+
+    Le suffixe est une déclaration de famille, pas une preuve sémantique : la
+    garde Python conserve notamment des limites sur les chaînes affichées.
+    """
+    if row.get("cell_type") != "code":
+        return
+    language = language_from_notebook(row.get("notebook", ""))
+    if language != "python":
+        raise ValueError(
+            "traduction de code temporairement refusée : famille "
+            f"{language or 'inconnue'} (seuls les carnets -Python sont admis)")
 
 
 def detect_code_language(text: str) -> str:
@@ -488,7 +645,9 @@ def _language_from_kernelspec(notebook: dict) -> str | None:
     kernelspec = notebook.get("metadata", {}).get("kernelspec", {})
     for key in ("language", "name"):
         value = str(kernelspec.get(key, "")).lower()
-        if value in ("python", "csharp", "rust", "lean"):
+        if value in (".net-csharp", "c#", "csharp"):
+            return "csharp"
+        if value in ("python", "rust", "lean"):
             return value
     return None
 
@@ -506,7 +665,9 @@ def _check_notebook_pair(before_path: str, after_path: str) -> list[dict] | None
     if not isinstance(before_nb, dict) or not isinstance(after_nb, dict):
         print("[erreur] un des fichiers n'est pas un notebook JSON", file=sys.stderr)
         return None
-    language = _language_from_kernelspec(before_nb) or _language_from_kernelspec(after_nb)
+    language = (language_from_notebook(before_path)
+                or _language_from_kernelspec(before_nb)
+                or _language_from_kernelspec(after_nb))
     after_cells = after_nb.get("cells", [])
     by_id = {cell.get("id"): cell for cell in after_cells if cell.get("id")}
     results: list[dict] = []
@@ -543,9 +704,12 @@ def _check_csv(pivot_path: str, lang: str, to_lang: str) -> list[dict] | None:
     for index, row in enumerate(rows):
         if row.get("cell_type", "").strip() != "code":
             continue
-        effective = detect_code_language(row.get("text_fr", "")) if lang == "auto" else lang
-        ok, errors = compare_code_cell(effective, row.get("text_fr", ""),
-                                       row.get(f"text_{to_lang}", ""))
+        translated = row.get(f"text_{to_lang}", "")
+        if not translated or not translated.strip():
+            continue
+        effective = (language_from_notebook(row.get("notebook", ""))
+                     or detect_code_language(row.get("text_fr", ""))) if lang == "auto" else lang
+        ok, errors = compare_code_cell(effective, row.get("text_fr", ""), translated)
         results.append({"cell": f"ligne {index} "
                                 f"({row.get('notebook', '')} {row.get('cell_id', '')})",
                         "ok": ok, "errors": errors})
