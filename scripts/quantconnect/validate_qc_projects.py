@@ -48,12 +48,16 @@ def parse_readme_projects(readme_path: Path) -> set[str]:
     # Match [ProjectName](ProjectName/) or [ProjectName](path/ProjectName/)
     for match in re.finditer(r"\[([^\]]+)\]\(([^)]*?/)?([^)/]+)/?\)", text):
         name = match.group(3)
-        if name in SKIP_NAMES or name.startswith(".") or name.startswith("http"):
+        if name in SKIP_NAMES or "#" in name or name.startswith((".", "http")):
             continue
         # Only count names that look like project dirs (not file extensions)
         if "." in name and not name.endswith("/"):
             continue
         names.add(name)
+    # A project can also be cited through its guide: [Any label](ProjectName/README.md)
+    for match in re.finditer(r"\]\(([^)/#]+)/README\.md(?:#[^)]*)?\)", text):
+        if match.group(1) not in SKIP_NAMES:
+            names.add(match.group(1))
     return names
 
 
