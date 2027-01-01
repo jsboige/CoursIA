@@ -79,8 +79,15 @@ class DLLSTMAlgorithm(QCAlgorithm):
         # Fenetre posterieure a l'apprentissage : QC-Py-Research-02 charge
         # 2023-06-05 -> 2026-06-09 (556 sequences d'entrainement, cibles jusqu'a
         # fin 2025 ; 140 sequences de test jusqu'au 2026-06-09). Le quantbook du
-        # projet apprend sur 2015 -> 2026-01-01. Le backtest commence apres les
-        # deux historiques.
+        # projet apprend sur 2015 -> 2026-01-01.
+        # Fenetre du checkpoint `lstm_spy_model` (regenere par le trainer Cloud,
+        # qui demande 756 barres journalieres dans Initialize, depart au
+        # 2026-06-10) : une sonde qui rejoue cette demande lit 756 barres du
+        # 2023-06-05 au 2026-06-09 -- la derniere est la veille du premier jour
+        # negocie -- et les bornes scaler_min / scaler_max du checkpoint sont
+        # les extremes de cette fenetre (mesure du 2027-01-01 ; voir la section
+        # "Borne temporelle de l'apprentissage" du README). Le backtest commence
+        # apres ces trois historiques.
         self.SetStartDate(2026, 6, 10)
         self.SetEndDate(2027, 1, 1)
         self.SetCash(100000)
