@@ -82,6 +82,10 @@ RC_FINDING = 1
 RC_INSTRUMENT = 2
 
 STDLIB_PY = getattr(sys, "stdlib_module_names", frozenset())
+#: Une crate Rust declaree en tete de carnet : `:dep nom = ...`. Le nom peut
+#: porter un tiret (`num-rational`) : il est alors ecrit avec des SOULIGNES
+#: dans le code (`num_rational::Ratio`) (#36447).
+DEP_CRATE = re.compile(r"^\s*:dep\s+([A-Za-z_][A-Za-z0-9_-]*)", re.M)
 MOTEUR_STD = {
     "python": "bibliotheque standard Python",
     "csharp": "bibliotheque de classes .NET",
@@ -212,12 +216,17 @@ def moteurs_du_code(langage: str, src: str) -> dict:
     """
     cote = (langage or "").strip().lower()
     if cote.startswith("rust") or ":dep " in src:
-        crates = sorted(set(re.findall(r"^\s*:dep\s+([A-Za-z_][A-Za-z0-9_]*)", src, re.M)))
+        crates = sorted(set(DEP_CRATE.findall(src)))
         crates = [c for c in crates if c != "myia_nb"]  # aide d'affichage du depot
         entrees = {}
         for crate in crates:
-            trouve = re.search(rf"\b{re.escape(crate)}::([A-Za-z_][A-Za-z0-9_:]*)", src)
-            entrees[crate] = f"{crate}::{trouve.group(1)}" if trouve else crate
+            # Une crate a tiret s'ecrit avec des soulignes dans le code
+            # (`num-rational` -> `num_rational::Ratio`) : le point d'entree
+            # nomme le chemin REELLEMENT utilise, jamais le nom tronque
+            # (`num`), qui ne se trouve dans aucun carnet (#36447).
+            ident = crate.replace("-", "_")
+            trouve = re.search(rf"\b{re.escape(ident)}::([A-Za-z_][A-Za-z0-9_:]*)", src)
+            entrees[crate] = f"{ident}::{trouve.group(1)}" if trouve else ident
         return {"engine": ", ".join(crates) if crates else MOTEUR_STD["rust"],
                 "entry": ", ".join(entrees.values()) if entrees
                 else "implementation ecrite dans le carnet (aucun moteur externe)",
@@ -372,6 +381,19 @@ def ecrire(repo_root: Path, rust: str, note: str | None, by: str,
         chemin, avant = fiche
         if note not in (avant.get("known_differences") or []):
             brut = chemin.read_bytes()
+            # Une fiche qui porte deja `engines.rust` sans la cle `rust:` de
+            # premier niveau nomme un moteur Rust pour un cote qu'elle ne
+            # declare pas : c'est un conflit a trancher a la main, pas une
+            # valeur a ecraser (#36447).
+            moteurs_avant = avant.get("engines")
+            if isinstance(moteurs_avant, dict) and "rust" in moteurs_avant:
+                raise Refus(
+                    f"{chemin} porte deja `engines.rust` sans la cle `rust:` "
+                    f"de premier niveau : la fiche nomme un moteur Rust "
+                    f"(ecrit : {json.dumps(moteurs_avant['rust'], ensure_ascii=False)}) "
+                    f"pour un cote qu'elle ne declare pas. L'organe n'ecrase pas "
+                    f"cette valeur : ajouter a la main `rust: {rust}` (le carnet "
+                    f"de ce cote) ou corriger `engines.rust` a la main")
             # Une fiche qui porte un bloc `engines:` exige un moteur pour chaque
             # cote declare (#34219) : `engines.rust` se lit dans le carnet, comme
             # pour une paire neuve (#36429).
@@ -398,8 +420,17 @@ def ecrire(repo_root: Path, rust: str, note: str | None, by: str,
                 raise InstrumentError(f"ecart inattendu dans {chemin} : {ecarts}")
             erreurs = _fiche_conforme(apres)
             if erreurs:
+                # La valeur lue ne passe pas le schema de la fiche (par exemple
+                # `same-engine` declare et deux crates cote Rust) : elle est
+                # nommee pour un geste a la main -- l'organe n'invente pas une
+                # valeur qui conviendrait (#36447).
+                lu = (f" ; `engines.rust` lu dans le carnet : "
+                      f"{json.dumps(engines_rust, ensure_ascii=False)} -- a ecrire "
+                      "a la main avec une valeur conforme au schema, ou a decider "
+                      "en revoyant `implementation_independence`"
+                      if engines_rust is not None else "")
                 raise Refus(f"fiche non conforme apres l'ajout du cote Rust "
-                            f"({'; '.join(erreurs)}) : {chemin}")
+                            f"({'; '.join(erreurs)}){lu} : {chemin}")
             if not dry_run:
                 chemin.write_bytes(patche)
                 relue = _relire(chemin, python)
