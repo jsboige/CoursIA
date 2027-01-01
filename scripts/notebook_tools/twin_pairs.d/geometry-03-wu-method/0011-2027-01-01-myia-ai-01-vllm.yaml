@@ -1,0 +1,16 @@
+date: '2027-01-01'
+by: myia-ai-01:vllm
+python_sha: 1b8b0c5a1462d7ac09aaa1c46d40d019df321b41
+csharp_sha: 6d295c95d3176c67b06ea592d7c7c13e1e4b1bcc
+content_python_sha: 01200c391942bf48c8985e08a5ad061624715bf163bab35d5618a898f1532099
+content_csharp_sha: 06dfd06c0aa025b841c60b8d5a24aae0eb90859411480eb57cccc498ef1b0a70
+rust_sha: b607237213bbda414ec4d82479a8179e192e59d6
+content_rust_sha: b75a523b26c77c571bbc78174387918b698e6633a9f3d0bc470dc75671ff7108
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [Geometry-03-Wu-Method-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-Python.ipynb
+  (libellé « Version Rust », cellules 0) ; comparée exactement au blob attesté b0130ebe7759
+  / contenu 35766670293d (attestation scripts/notebook_tools/twin_pairs.d/geometry-03-wu-method/0010-2026-12-29-myia-po-2026-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
