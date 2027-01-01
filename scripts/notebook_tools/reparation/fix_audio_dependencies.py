@@ -167,7 +167,7 @@ def fix_notebook(notebook_path: Path, config: Dict) -> bool:
 
 def main():
     """Main function to fix all GPU notebooks."""
-    root = Path(__file__).parents[2] / 'MyIA.AI.Notebooks' / 'GenAI'
+    root = Path(__file__).parents[3] / 'MyIA.AI.Notebooks' / 'GenAI'
 
     print("=" * 60)
     print("Fix Audio GPU Notebooks - Dependency Detection")

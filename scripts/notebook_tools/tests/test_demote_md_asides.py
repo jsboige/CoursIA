@@ -1,4 +1,4 @@
-"""Tests for scripts/notebook_tools/demote_md_asides.py — multi-family HINT-AS-HEADING demoter.
+"""Tests for scripts/notebook_tools/reparation/demote_md_asides.py — multi-family HINT-AS-HEADING demoter.
 
 Consolidated tests covering the byte-surgical pattern reused from
 fix_sudoku_hierarchy.py (c.925, PR #8654) and fix_tweety_hierarchy.py
@@ -22,7 +22,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from demote_md_asides import (
+from reparation.demote_md_asides import (
     _detect_source_format,
     _demote_all_headings,
     _matches_target,

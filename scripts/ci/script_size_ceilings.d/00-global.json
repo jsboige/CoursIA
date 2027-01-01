@@ -49,7 +49,7 @@
     "scripts/notebook_tools/check_slot_reservation.py",
     "scripts/notebook_tools/detect_markdown_rendering.py",
     "scripts/notebook_tools/detect_md_content_loss.py",
-    "scripts/notebook_tools/fix_qc_notebooks.py",
+    "scripts/notebook_tools/reparation/fix_qc_notebooks.py",
     "scripts/notebook_tools/notebook_helpers.py",
     "scripts/notebook_tools/notebook_tools.py",
     "scripts/notebook_tools/pedagogy_density.py",

@@ -35,7 +35,7 @@ import check_exec_ratchet as exec_gate
 import check_papermill_ratchet as pm_gate
 
 # Le garde et le réparateur de #28809 parcourent le même inventaire.
-from fix_quote_path_calls import SCRIPTS_ROOT, apply_insertions, invariant_files, plan_for
+from reparation.fix_quote_path_calls import SCRIPTS_ROOT, apply_insertions, invariant_files, plan_for
 
 
 # #28809 : `anti_entropy_register.py` declare ses commandes en TUPLES, executees

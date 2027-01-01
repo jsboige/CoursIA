@@ -47,9 +47,9 @@ Only the following repository tools are eligible, and only when the mission expl
 
 | Class | Canonical fixer | Eligibility |
 |---|---|---|
-| source newlines | `scripts/notebook_tools/fix_source_newlines.py` | Markdown source only; apply only findings whose proposed `after` is not `None`; preserve the tool's non-whitespace round-trip invariant; escalate `NO_AUTO_FIX` |
-| horizontal rules | `scripts/notebook_tools/fix_hr_separator.py` | Markdown source only; bounded `---` to `***`; rely on the tool's frontmatter, fenced-block, and setext exclusions |
-| hint headings | `scripts/notebook_tools/fix_hint_headings.py` | Markdown source only; insert backticks through the tool and preserve its round-trip invariant; never reinterpret ambiguous `oversized_hint` findings |
+| source newlines | `scripts/notebook_tools/reparation/fix_source_newlines.py` | Markdown source only; apply only findings whose proposed `after` is not `None`; preserve the tool's non-whitespace round-trip invariant; escalate `NO_AUTO_FIX` |
+| horizontal rules | `scripts/notebook_tools/reparation/fix_hr_separator.py` | Markdown source only; bounded `---` to `***`; rely on the tool's frontmatter, fenced-block, and setext exclusions |
+| hint headings | `scripts/notebook_tools/reparation/fix_hint_headings.py` | Markdown source only; insert backticks through the tool and preserve its round-trip invariant; never reinterpret ambiguous `oversized_hint` findings |
 
 `ALLOWLIST` is closed. A scanner finding outside these eligibility rules is not permission for a manual edit.
 

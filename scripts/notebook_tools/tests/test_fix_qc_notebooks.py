@@ -1,4 +1,4 @@
-"""Tests for scripts/notebook_tools/fix_qc_notebooks.py — QC notebook fixers.
+"""Tests for scripts/notebook_tools/reparation/fix_qc_notebooks.py — QC notebook fixers.
 
 The module applies targeted string-rewrite fixes to QuantConnect notebooks
 (ML-XGBoost, RL-Portfolio, etc.) that had broken under partial-asset data.
@@ -22,7 +22,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from fix_qc_notebooks import _set_source, _indent, fix_ml_xgboost
+from reparation.fix_qc_notebooks import _set_source, _indent, fix_ml_xgboost
 
 
 # ---------------------------------------------------------------------------

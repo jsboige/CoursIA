@@ -1,4 +1,4 @@
-"""Tests for scripts/notebook_tools/fix_math_delims.py (#17380).
+"""Tests for scripts/notebook_tools/reparation/fix_math_delims.py (#17380).
 
 Couvre :
   - les DEUX formes du delimiteur inline : simple `\\( ... \\)` et ECHAPPEE
@@ -21,7 +21,7 @@ _tools_dir = str(Path(__file__).resolve().parent.parent)
 if _tools_dir not in sys.path:
     sys.path.insert(0, _tools_dir)
 
-from fix_math_delims import (  # noqa: E402
+from reparation.fix_math_delims import (  # noqa: E402
     _MATH_SPAN_RE,
     _check_invariant,
     _convert_outside_code,

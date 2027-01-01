@@ -323,7 +323,7 @@
     "scripts/ci/regen_quarto_render.py",
     "scripts/notebook_tools/dump_readme_link_violations.py",
     "scripts/notebook_tools/diff_readme_link_violations.py",
-    "scripts/notebook_tools/fix_ipynb_links.py",
+    "scripts/notebook_tools/reparation/fix_ipynb_links.py",
     "scripts/notebook_tools/tests/test_fix_ipynb_links.py",
     "scripts/notebook_tools/tests/test_readme_link_violations.py",
     "scripts/notebook_tools/tests/test_readme_links_guard_workflow.py",
@@ -1935,7 +1935,7 @@
    "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
    "paths": [
     "MyIA.AI.Notebooks/**/*.ipynb",
-    "scripts/notebook_tools/fix_markdown_cell_schema.py",
+    "scripts/notebook_tools/reparation/fix_markdown_cell_schema.py",
     "scripts/notebook_tools/check_markdown_cell_schema_ratchet.py",
     "scripts/notebook_tools/tests/test_fix_markdown_cell_schema.py",
     "scripts/notebook_tools/tests/test_check_markdown_cell_schema_ratchet.py",
@@ -3096,7 +3096,7 @@
    "paths": [
     "**/*.ipynb",
     "scripts/notebook_tools/check_cell_id_invalid_ratchet.py",
-    "scripts/notebook_tools/fix_cell_ids.py",
+    "scripts/notebook_tools/reparation/fix_cell_ids.py",
     "scripts/notebook_tools/tests/test_cell_id_schema.py",
     ".github/workflows/notebook-cell-id-ratchet.yml",
     "scripts/ci/fast_lane_registry.py",

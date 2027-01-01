@@ -50,8 +50,8 @@ une section, pas une ligne d'indice.
 
 Usage
 -----
-    python scripts/notebook_tools/fix_hint_headings.py --scan  <notebook|dir>
-    python scripts/notebook_tools/fix_hint_headings.py --apply <notebook|dir>
+    python scripts/notebook_tools/reparation/fix_hint_headings.py --scan  <notebook|dir>
+    python scripts/notebook_tools/reparation/fix_hint_headings.py --apply <notebook|dir>
 """
 from __future__ import annotations
 

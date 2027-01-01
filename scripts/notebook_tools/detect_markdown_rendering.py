@@ -190,20 +190,20 @@ _CJK_LANG_SUFFIXES = ("_zh", "_ja", "_ko")
 # automatique pour une regle qui n'en a pas couterait plus cher que le silence.
 RULE_REPAIR = {
     "yaml_block_open_no_close": (
-        "python scripts/notebook_tools/fix_hr_separator.py --apply <notebook>"
+        "python scripts/notebook_tools/reparation/fix_hr_separator.py --apply <notebook>"
     ),
     # #12109 : promue ERROR dans la meme PR que son fixer -- une regle bloquante
     # sans commande de reparation nommee fait redecouvrir le remede a chaque
     # auteur qui tombe dessus (c'est le constat qui a fonde cette table).
     "heading_in_list": (
-        "python scripts/notebook_tools/fix_hint_headings.py --apply <notebook>"
+        "python scripts/notebook_tools/reparation/fix_hint_headings.py --apply <notebook>"
     ),
     # #23306 : meme fixer, autre forme. Le script couvre les DEUX depuis #22477
     # (`--scan` les liste, `--apply` les repare dans le meme passage), et le
     # predicat de la regle est le sien -- signaler une cellule qu'aucune
     # commande ne repare serait le defaut que cette table existe pour eviter.
     "naked_marker_heading": (
-        "python scripts/notebook_tools/fix_hint_headings.py --apply <notebook>"
+        "python scripts/notebook_tools/reparation/fix_hint_headings.py --apply <notebook>"
     ),
     # #17380 : promue ERROR dans la meme PR que son fixer (precedent #12109) --
     # la conversion \( -> $ / \) -> $ est deterministe sur les cellules
@@ -214,7 +214,7 @@ RULE_REPAIR = {
     # -- il n'existe aucune instance dans le corpus (delta mesure 2026-09-22),
     # et il n'y a pas d'intention a deviner sur un span dont on ignore la fin.
     "math_paren_delims": (
-        "python scripts/notebook_tools/fix_math_delims.py --apply <notebook>"
+        "python scripts/notebook_tools/reparation/fix_math_delims.py --apply <notebook>"
     ),
     # #16221 : un entry JSON-dumped (forme
     # `    "# 4.2e -- section heading\\n",`) doit etre decode puis reinsere

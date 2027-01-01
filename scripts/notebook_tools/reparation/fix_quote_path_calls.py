@@ -18,8 +18,8 @@ Deux natures de faute ne sont PAS auto-reparees :
   touches, puisque le classificateur ne les signale pas.
 
 Usage :
-    python scripts/notebook_tools/fix_quote_path_calls.py            # plan seulement
-    python scripts/notebook_tools/fix_quote_path_calls.py --apply    # ecrit
+    python scripts/notebook_tools/reparation/fix_quote_path_calls.py            # plan seulement
+    python scripts/notebook_tools/reparation/fix_quote_path_calls.py --apply    # ecrit
 """
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ import ast
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from quote_path_lint import (
     INJECTING_RUNNERS,
@@ -36,8 +36,8 @@ from quote_path_lint import (
     audit_source,
 )
 
-SCRIPTS_ROOT = Path(__file__).resolve().parent.parent
-ORGANS_DIR = Path(__file__).resolve().parent
+SCRIPTS_ROOT = Path(__file__).resolve().parent.parent.parent
+ORGANS_DIR = Path(__file__).resolve().parent.parent
 # Meme perimetre que l'organe (`tests/test_quote_path_notebook_organs.py`) :
 # les repertoires entiers plus la racine de `scripts/`. Une liste de noms
 # s'arreterait la ou le recensement du jour s'est arrete.

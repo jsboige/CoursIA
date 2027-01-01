@@ -9,7 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from fix_markdown_cell_schema import find_defects
+from reparation.fix_markdown_cell_schema import find_defects
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 

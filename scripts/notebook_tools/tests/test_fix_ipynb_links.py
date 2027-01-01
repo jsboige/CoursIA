@@ -23,7 +23,7 @@ from pathlib import Path
 # Permet l'import du module testé depuis le repertoire parent
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from fix_ipynb_links import (  # noqa: E402
+from reparation.fix_ipynb_links import (  # noqa: E402
     _HTML_LINK_RE,
     _is_inside_fence,
     count_html_404_links,
@@ -229,7 +229,7 @@ def test_main_check_returns_zero_when_no_substance(tmp_path, capsys):
     empty_dir = tmp_path / "empty"
     empty_dir.mkdir()
     result = subprocess.run(
-        [sys.executable, str(Path(__file__).resolve().parent.parent / "fix_ipynb_links.py"),
+        [sys.executable, str(Path(__file__).resolve().parent.parent / "reparation" / "fix_ipynb_links.py"),
          "--check", str(empty_dir)],
         capture_output=True, text=True, encoding="utf-8", errors="replace",
     )

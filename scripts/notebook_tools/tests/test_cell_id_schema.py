@@ -10,8 +10,8 @@ TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS))
 
 from check_cell_id_invalid_ratchet import compare, invalid_count, main as ratchet_main  # noqa: E402
-import fix_cell_ids as fixer  # noqa: E402
-from fix_cell_ids import repair_text  # noqa: E402
+import reparation.fix_cell_ids as fixer  # noqa: E402
+from reparation.fix_cell_ids import repair_text  # noqa: E402
 
 
 def _notebook(cells):

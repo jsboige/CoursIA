@@ -50,9 +50,9 @@ Lisite et perimetre de lecture
 
 Usage
 -----
-    python scripts/notebook_tools/fix_epic_refs.py --scan  <notebook|dir>
-    python scripts/notebook_tools/fix_epic_refs.py --apply <notebook|dir>
-    python scripts/notebook_tools/fix_epic_refs.py --scan --include-untracked <dir>
+    python scripts/notebook_tools/reparation/fix_epic_refs.py --scan  <notebook|dir>
+    python scripts/notebook_tools/reparation/fix_epic_refs.py --apply <notebook|dir>
+    python scripts/notebook_tools/reparation/fix_epic_refs.py --scan --include-untracked <dir>
 
 ``--scan`` mesure (classe de defaut) et n'ecrit rien ; ``--apply`` repare.
 """

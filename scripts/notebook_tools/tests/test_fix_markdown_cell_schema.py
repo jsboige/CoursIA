@@ -1,4 +1,4 @@
-"""Tests de scripts/notebook_tools/fix_markdown_cell_schema.py (issue #20167).
+"""Tests de scripts/notebook_tools/reparation/fix_markdown_cell_schema.py (issue #20167).
 
 Couvre :
   - retrait de execution_count / outputs sur une cellule markdown (sortie vide
@@ -24,8 +24,8 @@ _tools_dir = str(Path(__file__).resolve().parent.parent)
 if _tools_dir not in sys.path:
     sys.path.insert(0, _tools_dir)
 
-import fix_markdown_cell_schema as fmcs  # noqa: E402
-from fix_markdown_cell_schema import (  # noqa: E402
+import reparation.fix_markdown_cell_schema as fmcs  # noqa: E402
+from reparation.fix_markdown_cell_schema import (  # noqa: E402
     detect_format,
     find_defects,
     iter_notebooks,

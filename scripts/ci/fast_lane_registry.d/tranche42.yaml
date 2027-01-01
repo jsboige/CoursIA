@@ -46,7 +46,7 @@ guards:
     name: "Cell ID ratchet (base vs PR)"
     argv: ["python", "scripts/notebook_tools/check_cell_id_invalid_ratchet.py", "{base_ref}"]
     source: "notebook-cell-id-ratchet.yml"
-    paths: ["**/*.ipynb", "scripts/notebook_tools/check_cell_id_invalid_ratchet.py", "scripts/notebook_tools/fix_cell_ids.py", "scripts/notebook_tools/tests/test_cell_id_schema.py", ".github/workflows/notebook-cell-id-ratchet.yml", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
+    paths: ["**/*.ipynb", "scripts/notebook_tools/check_cell_id_invalid_ratchet.py", "scripts/notebook_tools/reparation/fix_cell_ids.py", "scripts/notebook_tools/tests/test_cell_id_schema.py", ".github/workflows/notebook-cell-id-ratchet.yml", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
     blocking: true
     needs_base: true
     absorbed: true

@@ -8,7 +8,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import fix_epic_refs as fer  # noqa: E402
+import reparation.fix_epic_refs as fer  # noqa: E402
 
 
 def test_postcondition_refuse_un_lien_vidé() -> None:

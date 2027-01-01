@@ -41,9 +41,9 @@ cellules differentes). Les deux populations se recouvrent sans coincider.
 
 Usage
 -----
-    python scripts/notebook_tools/fix_hr_separator.py --check MyIA.AI.Notebooks/GameTheory
-    python scripts/notebook_tools/fix_hr_separator.py --apply MyIA.AI.Notebooks/GameTheory
-    python scripts/notebook_tools/fix_hr_separator.py --apply docs/
+    python scripts/notebook_tools/reparation/fix_hr_separator.py --check MyIA.AI.Notebooks/GameTheory
+    python scripts/notebook_tools/reparation/fix_hr_separator.py --apply MyIA.AI.Notebooks/GameTheory
+    python scripts/notebook_tools/reparation/fix_hr_separator.py --apply docs/
 
 Sortie : 0 si rien a convertir (--check) ou conversion faite (--apply),
 1 si des separateurs restent a convertir (--check), 2 en cas d'erreur.

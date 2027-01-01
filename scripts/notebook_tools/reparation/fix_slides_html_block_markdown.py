@@ -42,7 +42,7 @@ import sys
 from pathlib import Path
 from typing import Iterable, NamedTuple
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[3]
 DEFAULT_SCANNER = REPO / "scripts/notebook_tools/scan_slides_html_block_markdown.py"
 
 

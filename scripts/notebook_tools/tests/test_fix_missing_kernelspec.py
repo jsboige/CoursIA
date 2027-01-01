@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 
-TOOL = Path(__file__).resolve().parents[1] / "fix_missing_kernelspec.py"
+TOOL = Path(__file__).resolve().parents[1] / "reparation" / "fix_missing_kernelspec.py"
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
 PYTHON3 = {"display_name": "Python 3", "language": "python", "name": "python3"}

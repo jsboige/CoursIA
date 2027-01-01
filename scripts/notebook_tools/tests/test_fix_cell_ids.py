@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import fix_cell_ids as fixer  # noqa: E402
+import reparation.fix_cell_ids as fixer  # noqa: E402
 from check_cell_id_invalid_ratchet import invalid_count  # noqa: E402
 
 

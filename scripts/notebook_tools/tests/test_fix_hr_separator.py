@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 _SPEC = importlib.util.spec_from_file_location(
-    "fix_hr_separator", Path(__file__).resolve().parents[1] / "fix_hr_separator.py"
+    "fix_hr_separator", Path(__file__).resolve().parents[1] / "reparation" / "fix_hr_separator.py"
 )
 fix = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(fix)

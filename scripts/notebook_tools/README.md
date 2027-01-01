@@ -607,12 +607,12 @@ jamais une table d'index ecrite a la main.
 python scripts/notebook_tools/check_stale_index_labels.py --json
 
 # reecrire (apres la mesure, sur le perimetre annonce)
-python scripts/notebook_tools/fix_stale_index_labels.py \
+python scripts/notebook_tools/reparation/fix_stale_index_labels.py \
     --family MyIA.AI.Notebooks/ML/Vision \
     --target MyIA.AI.Notebooks/ML/Vision --prose --apply
 
 # auto-controle de l'organe
-python scripts/notebook_tools/fix_stale_index_labels.py --self-test
+python scripts/notebook_tools/reparation/fix_stale_index_labels.py --self-test
 ```
 
 Zones protegees (rien ne s'y reecrit) : code en ligne, bloc de code, cible de

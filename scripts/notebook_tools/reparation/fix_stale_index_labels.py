@@ -27,12 +27,12 @@ Echec ferme : un ancien index qui designe deux index canoniques differents
 
 Usage :
 
-    python scripts/notebook_tools/fix_stale_index_labels.py \\
+    python scripts/notebook_tools/reparation/fix_stale_index_labels.py \\
         --family MyIA.AI.Notebooks/ML/Vision \\
         --family MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision \\
         --target MyIA.AI.Notebooks/ML/Vision --prose
 
-    python scripts/notebook_tools/fix_stale_index_labels.py ... --apply
+    python scripts/notebook_tools/reparation/fix_stale_index_labels.py ... --apply
 """
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Sequence
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import notebook_source_patch  # noqa: E402
 from stale_index_surfaces import (  # noqa: E402
@@ -65,7 +65,7 @@ from check_stale_index_labels import (  # noqa: E402
     old_index_of,
 )
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 #: Surfaces reecrites par defaut. ``prose`` est optionnelle : le texte libre
 #: est le seul endroit ou un nombre a deux points peut designer autre chose

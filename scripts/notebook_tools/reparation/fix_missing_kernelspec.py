@@ -67,14 +67,11 @@ import json
 import sys
 from pathlib import Path
 
-_HERE = Path(__file__).resolve().parent
-if str(_HERE) not in sys.path:
-    sys.path.insert(0, str(_HERE))
+_TOOLS = Path(__file__).resolve().parent.parent
+if str(_TOOLS) not in sys.path:
+    sys.path.insert(0, str(_TOOLS))
 
-if __package__:  # pragma: no cover - chemin d'import en paquet
-    from .catalog_technologies import resolve_technology
-else:  # pragma: no cover - chemin d'import direct (outillage)
-    from catalog_technologies import resolve_technology
+from catalog_technologies import resolve_technology  # noqa: E402
 
 #: Corpus des carnets du depot, relatif a la racine.
 DEFAULT_ROOT = "MyIA.AI.Notebooks"

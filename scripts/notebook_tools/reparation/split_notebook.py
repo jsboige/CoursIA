@@ -12,8 +12,8 @@ est, a l'octet pres, une cellule de la source, ou une cellule markdown
 declaree par le plan. Les sorties ne sont jamais lues, reformatees ni
 regenerees.
 
-    python scripts/notebook_tools/split_notebook.py plan.yaml            # dry-run
-    python scripts/notebook_tools/split_notebook.py plan.yaml --apply
+    python scripts/notebook_tools/reparation/split_notebook.py plan.yaml            # dry-run
+    python scripts/notebook_tools/reparation/split_notebook.py plan.yaml --apply
 
 Plan (YAML) :
 

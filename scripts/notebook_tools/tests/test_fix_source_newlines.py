@@ -1,4 +1,4 @@
-"""Tests for scripts/notebook_tools/fix_source_newlines.py
+"""Tests for scripts/notebook_tools/reparation/fix_source_newlines.py
 
 Covers:
   - detection of single-element collapsed source lists (heading + body fused)
@@ -19,7 +19,7 @@ _tools_dir = str(Path(__file__).resolve().parent.parent)
 if _tools_dir not in sys.path:
     sys.path.insert(0, _tools_dir)
 
-from fix_source_newlines import (
+from reparation.fix_source_newlines import (
     _find_single_split,
     _round_trip_invariant,
     find_source_newline_defects,
@@ -260,7 +260,7 @@ def test_apply_and_detect_clean(tmp_path):
 
     # Run the fixer via subprocess (script-level test)
     import subprocess
-    script = Path(_tools_dir) / "fix_source_newlines.py"
+    script = Path(_tools_dir) / "reparation" / "fix_source_newlines.py"
     result = subprocess.run(
         [sys.executable, str(script), "--apply", str(p)],
         capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
@@ -295,7 +295,7 @@ def test_check_exit_code_when_defects(tmp_path):
     )
     _write_nb_file(p, [bad_source])
     import subprocess
-    script = Path(_tools_dir) / "fix_source_newlines.py"
+    script = Path(_tools_dir) / "reparation" / "fix_source_newlines.py"
     result = subprocess.run(
         [sys.executable, str(script), "--scan", str(p), "--check"],
         capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
@@ -311,7 +311,7 @@ def test_noop_idempotent(tmp_path):
     _write_nb_file(p, [["# Heading\n", "Body text"]])
     before = p.read_text()
     import subprocess
-    script = Path(_tools_dir) / "fix_source_newlines.py"
+    script = Path(_tools_dir) / "reparation" / "fix_source_newlines.py"
     result = subprocess.run(
         [sys.executable, str(script), "--apply", str(p)],
         capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,

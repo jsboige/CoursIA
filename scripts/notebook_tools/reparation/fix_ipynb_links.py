@@ -36,8 +36,8 @@ deterministe en `--apply` ou compte en `--check`.
 
 Usage
 -----
-    python scripts/notebook_tools/fix_ipynb_links.py --check MyIA.AI.Notebooks/SymbolicAI/Tweety
-    python scripts/notebook_tools/fix_ipynb_links.py --apply MyIA.AI.Notebooks/SymbolicAI/Tweety
+    python scripts/notebook_tools/reparation/fix_ipynb_links.py --check MyIA.AI.Notebooks/SymbolicAI/Tweety
+    python scripts/notebook_tools/reparation/fix_ipynb_links.py --apply MyIA.AI.Notebooks/SymbolicAI/Tweety
 
 Sortie : 0 si rien a convertir (--check) ou conversion faite (--apply),
 1 si des HTML_404 restent (--check), 2 en cas d'erreur.
@@ -174,7 +174,7 @@ def main(argv=None) -> int:
 
     # Import tardif pour eviter une dep circulaire dans les tests.
     # Depuis le relogement #27355, le scanner vit dans scripts/ci/.
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ci"))
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "ci"))
     from regen_quarto_render import git_tracked_notebooks
 
     # `notebooks` = les notebooks suivis (repo-relative). Depuis l'inversion

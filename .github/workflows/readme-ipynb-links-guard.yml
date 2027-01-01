@@ -31,7 +31,7 @@ on:
       - 'MyIA.AI.Notebooks/**/*.ipynb'
       - '_quarto.yml'
       - 'scripts/ci/regen_quarto_render.py'
-      - 'scripts/notebook_tools/fix_ipynb_links.py'
+      - 'scripts/notebook_tools/reparation/fix_ipynb_links.py'
       - 'scripts/notebook_tools/dump_readme_link_violations.py'
       - 'scripts/notebook_tools/diff_readme_link_violations.py'
       - 'scripts/notebook_tools/tests/test_fix_ipynb_links.py'

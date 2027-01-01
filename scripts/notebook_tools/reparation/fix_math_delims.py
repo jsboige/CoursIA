@@ -59,8 +59,8 @@ conversion deterministe est outillee.
 
 Usage
 -----
-    python scripts/notebook_tools/fix_math_delims.py --scan  <notebook|dir>
-    python scripts/notebook_tools/fix_math_delims.py --apply <notebook|dir>
+    python scripts/notebook_tools/reparation/fix_math_delims.py --scan  <notebook|dir>
+    python scripts/notebook_tools/reparation/fix_math_delims.py --apply <notebook|dir>
 """
 from __future__ import annotations
 
@@ -72,10 +72,10 @@ import sys
 from pathlib import Path
 
 # Marcheur canonique centralise (#8650) -- meme perimetre que le detector.
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from notebook_walk import iter_notebooks  # noqa: E402
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from detect_markdown_rendering import _inside_fence_lines  # noqa: E402
 
 # Une PAIRE delimitante \( ... \) avec contenu math entre les deux. La borne
