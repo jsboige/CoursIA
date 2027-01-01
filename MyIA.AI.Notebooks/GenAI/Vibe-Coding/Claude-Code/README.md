@@ -39,6 +39,8 @@ Après installation, `claude --help` présente les options disponibles ; dans un
 
 **Durée totale estimée : 13-16 heures**
 
+Les ateliers 01 et 02 conviennent à la découverte ; les ateliers 03 et 04 s'adressent notamment à un public de licence, et le 05 à des lecteurs de licence ou de recherche. Les [carnets de la ligne de commande](notebooks/README.md), également accessibles à un public de licence, permettent d'examiner ce que Python transmet à `claude`, reçoit en retour et peut vérifier séparément.
+
 ## Enquêter avant de modifier
 
 [Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Les ateliers peuvent être répartis sur plusieurs séances en binôme : prise en main et enquête, revue, construction, puis automatisation ; les carnets se lisent en parallèle.
@@ -49,7 +51,7 @@ Avant de tester, ouvrez le [README du projet exemple](01-decouverte/demo-2-refer
 
 Dans les [utilitaires du projet exemple](01-decouverte/demo-2-references-contexte/ressources/projet-exemple/src/utils.py), essayez `validate_email("a@b.")`. Si la règle choisie interdit un domaine terminé par un point, ce cas fournit un test de refus ; `a@b.c` sert de témoin à conserver. Essayez aussi `a@b@c.d` pour exercer le cas où le découpage produit trop de morceaux. Une couverture élevée n'établit pas à elle seule que la règle est respectée. Comparez aussi les imports du test et du programme principal : leur réussite peut ne pas avoir la même portée. Pour chaque flèche du graphe obtenu, demandez quel fichier et quelle ligne la justifient ; représentez séparément le module `models.user` attendu mais absent.
 
-Quand les tests passent et que la couverture atteint 100 %, qui choisit le prochain exemple susceptible de contredire la solution ? Gardez cette question pour la revue, même si l'assistant propose lui-même des cas.
+Quand les tests passent et que la couverture atteint 100 %, qui choisit le prochain exemple susceptible de contredire la solution ? Gardez cette question pour la revue, même si l'assistant propose lui-même des cas. Après une correction limitée au validateur, revenez au dessin des imports : quelle partie du fonctionnement du formulaire reste encore à établir pour la démonstration du lendemain ?
 
 Dans une copie, ajoutez d'abord le test de refus de `a@b@c.d` : il peut couvrir la dernière instruction non exercée de `src.utils`. Ajoutez ensuite le test exigeant le refus de `a@b.` sans modifier la fonction : l'échec peut coexister avec 100 % de couverture des instructions du module. Le [détail de l'expérience](04-creation-code/demo-2-tests-automatises/README.md) distingue les deux suites et leur périmètre.
 
@@ -71,7 +73,7 @@ Dans [Vibe-01](notebooks/Vibe-01-Claude-CLI-Bases-Python.ipynb), distinguez le d
 
 Si la réponse décrit la configuration propre de l'assistant plutôt que le projet demandé, examinez le contexte hérité. La [procédure des carnets](notebooks/README.md#réponses-qui-décrivent-votre-propre-configuration-claude-code) propose un terminal extérieur à la session, puis la réintroduction progressive des consignes utiles. Le mode sûr peut aussi écarter celles que l'exercice cherche à étudier.
 
-Dans le [catalogue fictif](05-automatisation-avancee/demo-3-mcp-hooks/README.md), distinct de la base BookTracker, l'outil donne le nombre de pages d'un livre. « Titre inconnu » peut accompagner l'avis « Catalogue consulté » : l'outil a répondu sans trouver le livre. Dans [Vibe-05](notebooks/Vibe-05-Claude-CLI-Automatisation-Python.ipynb), un contrôle de présence d'un fichier de tests peut lui aussi réussir pour un fichier vide. Distinguez la propriété observée de celle que vous souhaitez réellement vérifier.
+Dans le [catalogue fictif](05-automatisation-avancee/demo-3-mcp-hooks/README.md), distinct de la base BookTracker, l'outil donne le nombre de pages d'un livre. « Titre inconnu » peut accompagner l'avis « Catalogue consulté » : l'outil a répondu sans trouver le livre. Dans [Vibe-05](notebooks/Vibe-05-Claude-CLI-Automatisation-Python.ipynb), un contrôle de présence d'un fichier de tests peut lui aussi réussir pour un fichier vide. Distinguez la propriété observée de celle que vous souhaitez réellement vérifier. L'outil est accessible par MCP, un protocole de communication avec des outils ; le hook est une action déclenchée par un événement. Essayez le titre fictif « La Jetée » puis demandez-vous quelle décision chacun de ces contrôles justifierait réellement.
 
 Pour confronter deux démarches, confiez le programme et la règle de validation à un groupe, puis la règle seule à un autre groupe chargé d'écrire des tests avant de voir la solution. Gardez quelques adresses à part et comparez, à temps de travail comparable, les erreurs détectées et les comportements valides refusés. Inversez ensuite les rôles : l'expérience acquise peut elle aussi influencer la comparaison.
 
