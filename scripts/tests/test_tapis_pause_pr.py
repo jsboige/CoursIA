@@ -34,7 +34,7 @@ import check_lane_claim as clc
 from coordination import gh_bulk, gh_cache_fichier, gh_prs_cache, tapis_lot, tapis_rapide
 from coordination import tapis_qualification as tq
 
-pytestmark = pytest.mark.usefixtures("forbid_shell_escape")
+pytestmark = pytest.mark.usefixtures("forbid_shell_escape", "artefact_simule")
 
 LANE = "myia-po-2024:CoursIA"
 AUTRE = "myia-po-2025:CoursIA"
