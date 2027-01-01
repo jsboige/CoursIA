@@ -67,6 +67,8 @@ mon-projet/
 
 Les tests appellent les utilitaires, mais ne démarrent pas le programme. Comparez leurs imports avec ceux de `src/main.py` : ce dernier attend un module `models.user` absent des fichiers fournis. Le but de la démo est de repérer cet écart à partir du contexte, sans inventer ni créer le fichier manquant.
 
+Dans `src/utils.py`, `format_name` applique `capitalize()` au prénom et `upper()` au nom ; `calculate_age` soustrait l'année de naissance de l'année courante et refuse une année future. Ces comportements des fonctions peuvent être vérifiés sans construire d'utilisateur.
+
 Installer au hasard un paquet nommé `models` pourrait masquer l'origine du problème ; vérifiez plutôt le répertoire de travail et les modules effectivement accessibles.
 
 Si vos résultats diffèrent, comparez les chemins de recherche de Python et le contenu du dossier de votre copie avant de conclure.
