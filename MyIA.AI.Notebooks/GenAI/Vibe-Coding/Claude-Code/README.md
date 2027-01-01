@@ -45,7 +45,7 @@ Le parcours distingue d'abord mémoire de conversation, fichiers et consignes de
 
 ## Enquêter avant de modifier
 
-[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Les ateliers peuvent être répartis sur plusieurs séances en binôme : prise en main et enquête, revue, construction, puis automatisation ; les carnets se lisent en parallèle.
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Les ateliers peuvent être répartis sur plusieurs séances en binôme : prise en main et enquête, revue, construction, puis une demi-journée pour l'automatisation ; les carnets se lisent en parallèle.
 
 Pour découvrir les sessions, commencez par l'[atelier de découverte](01-decouverte/README.md) ; sans accès à un modèle, suivez plutôt les sorties enregistrées des [carnets](notebooks/README.md). Pour une séance de développement, commencez par les cas du formulaire ci-dessous avant de construire BookTracker. Pour étudier la délégation, confiez la même question à deux lecteurs et gardez le résultat de référence jusqu'à leurs réponses.
 
@@ -65,7 +65,7 @@ Dans le [gestionnaire de tâches](03-assistant-developpeur/demo-2-debug-refactor
 
 La sauvegarde ouvre `tasks.json` en écriture avant que la sérialisation d'une date échoue. Inspectez le fichier produit dans votre dossier d'essai et définissez la garantie attendue pour protéger une sauvegarde précédente.
 
-Pour le projet [BookTracker à construire](04-creation-code/README.md), décidez où la bibliothèque est enregistrée. Après avoir ajouté un livre et fermé le terminal, prévoyez le résultat d'une consultation depuis le même dossier puis depuis un autre si chaque dossier possède sa propre base SQLite. Faites suivre votre notice par un autre groupe et notez où ses lecteurs ont besoin d'aide.
+Pour le projet [BookTracker à construire](04-creation-code/README.md), décidez où la bibliothèque est enregistrée. Après avoir ajouté « Le Phare » et fermé le terminal, prévoyez le résultat d'une consultation depuis le même dossier puis depuis un autre si chaque dossier possède sa propre base SQLite. Faites suivre votre notice par un autre groupe et notez où ses lecteurs ont besoin d'aide.
 
 Pour confronter deux lectures d'un calcul, comparez les données `0, 1, 2` et les mêmes valeurs augmentées d'un milliard : leur écart-type de population reste proche de 0,8165. Dans [Vibe-04](notebooks/Vibe-04-Claude-CLI-Agents-Python.ipynb), examinez l'effet des arrondis et la méthode de Welford ; identifiez aussi la fonction effectivement couverte par les tests avant d'en tirer une conclusion sur la dispersion.
 
@@ -124,7 +124,7 @@ claude /status
 
 ## Préparation de l'environnement
 
-Avant toute préparation, sauvegardez séparément les travaux existants : le script PowerShell supprime **tout** le répertoire du participant si vous acceptez son remplacement, même lorsque `-Workshop` ne sélectionne qu'un atelier. L'option `-Force` supprime sans confirmation.
+Copiez les ressources de la démonstration choisie dans un répertoire neuf et sauvegardez séparément les travaux existants : le script PowerShell prépare les espaces sous `Claude-Code/workspaces/` et supprime **tout** le répertoire du participant si vous acceptez son remplacement, même lorsque `-Workshop` ne sélectionne qu'un atelier. L'option `-Force` supprime sans confirmation.
 
 Pour consulter les espaces présents sans lancer leur nettoyage, l'option `-List` du script PowerShell [clean-workspaces.ps1](Scripts/clean-workspaces.ps1) affiche leur liste avant de terminer.
 
