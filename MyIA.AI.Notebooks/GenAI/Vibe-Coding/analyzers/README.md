@@ -43,6 +43,16 @@ on cherche un **préfixe de credential connu** (`sk-`, `ghp_`, `AKIA`, ...)
 dans n'importe quel littéral de chaîne. Le diagnostic nomme le préfixe
 matché pour orienter le développeur vers le bon provider.
 
+### Ce que les diagnostics établissent
+
+Une valeur connue du compilateur n'est pas nécessairement sûre : elle peut désigner une opération interdite. Inversement, une valeur calculée peut déjà avoir été contrôlée. Les règles signalent des motifs à examiner ; elles ne vérifient pas toutes les autorisations ni les contrôles en amont. Pour `AGSEC004`, le nom de méthode est reconnu par son suffixe sans établir à lui seul le type du récepteur ; `SendAsync` peut recevoir un objet requête plutôt qu'une URL.
+
+Le correctif SQL remplace une concaténation par une interpolation : dans les deux cas, la valeur rejoint encore le texte de la requête. **L'interpolation ne paramètre pas la requête.** Pour protéger la commande, utilisez les paramètres du fournisseur SQL et vérifiez séparément le texte transmis et les valeurs liées.
+
+Le diagnostic `AGSEC005` peut reproduire tout ou partie du littéral détecté : utilisez uniquement des valeurs fictives dans les essais et les journaux. Son correctif lit une variable d'environnement et renvoie une chaîne vide si elle manque ; vérifiez ce comportement dans votre application. Une lecture d'environnement ne peut pas initialiser une déclaration `const` C# : recompilez le résultat, ne vous contentez pas de comparer les textes.
+
+L'exercice du carnet qui propose une règle d'expressions régulières sous `AGSEC004` emploie un identifiant déjà utilisé ici pour HTTP. Choisissez un identifiant libre si vous transposez cet exercice au projet autonome.
+
 ## Registry de suppressions par `#pragma warning` (sub-grain #10500d)
 
 Quand un appel **délibéré et audité** doit malgré tout passer un argument
@@ -68,6 +78,8 @@ L'implémentation (méthode `IsSuppressedByPragma`) marche les *leading trivia*
 du `SyntaxNode` suspect et cherche les `PragmaWarningDirectiveTrivia`
 correspondantes. C'est le pattern recommandé dans la doc Roslyn pour les
 `DiagnosticSuppressor`.
+
+Le contrôle local `IsSuppressedByPragma` examine les directives dans les *leading trivia* du nœud suspect ; il est appelé pour `AGSEC001` à `AGSEC004`, pas pour `AGSEC005`. Pour évaluer une portée de bloc, comparez les diagnostics effectivement émis par le compilateur avant, pendant et après cette portée plutôt que d'inférer le résultat du seul contrôle local.
 
 ## Structure
 
@@ -102,6 +114,8 @@ Résultat attendu : **26 tests verts**, dont
   `…Diagnostic_OnPragmaRestoreAfterDisable`, `AGSEC002_NoDiagnostic_OnPragmaDisable_ForSqlConcat`) ;
 - 6 tests AGSEC005 (diagnostic sur `sk-`, `ghp_`, `AKIA`, `sk-ant-` + no-diagnostic sur littéral neutre et littéral vide) ;
 - 3 tests du correctif automatique AGSEC005 (`AGSEC005_CodeFix_…`).
+
+Pour vérifier le chargement dans un projet consommateur témoin, référencez le projet d'analyseur avec `OutputItemType="Analyzer"` et `ReferenceOutputAssembly="false"`. Compilez un exemple qui doit produire un avertissement et un témoin qui doit rester silencieux : une compilation du seul projet d'analyseur ne démontre pas son chargement chez le consommateur.
 
 ## Comparaison avec le notebook
 
