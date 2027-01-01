@@ -1,0 +1,11 @@
+date: '2027-01-01'
+by: myia-po-2028:CoursIA-2
+python_sha: 3747a6d9eb178c9d41e5f4cc8f846cf6e8ff5d91
+csharp_sha: 1ab81dab8c70f18093e03acfe7fb9f25836248df
+content_python_sha: 0221a96a7630397ac67cd555e2d0c875f39daecfe17d930756473afeb4441bb4
+content_csharp_sha: 8d004ac7294e9c4cff00fc831d37e6b0d455a2bfd3dcc3f4763fe739cc65000a
+reason: 'PR #36313 (#29627 graines B1-B3) : 9 cellules ajoutees cote Python DecPyMC-05
+  (nouveaux graines/lectures), aucune cellule de code preexistante modifiee ; cote
+  C# DecInfer-05 inchange vs origin/main. Empreintes relues des deux cotes, asymetrie
+  de contenu assumee (doctrine #12933).'
+audit_kind: manual

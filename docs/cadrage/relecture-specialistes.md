@@ -54,7 +54,7 @@ Avant cela, elle n'affiche rien. Une relecture faite par des agents ne donne jam
 
 ## Les trois premiers lots
 
-Le temps indiqué couvre la lecture du texte et un regard sur le code. Les phrases entre guillemets sont celles des carnets au 31 décembre 2026.
+Le temps indiqué couvre la lecture du texte et un regard sur le code. Les phrases entre guillemets sont celles des carnets au 1er janvier 2027.
 
 ### Lot « Probabilités » (environ une heure)
 
@@ -63,7 +63,7 @@ Page de la série : [Fondations des probabilités](../../MyIA.AI.Notebooks/Proba
 | Carnet | Affirmation fragile | Pourquoi nous en doutons |
 |---|---|---|
 | [Théorème central limite](../../MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-Python.ipynb) | pour obtenir une limite gaussienne, la variance finie « n'est nécessaire que pour l'obtenir à l'échelle `sqrt(n)` » | Phrase corrigée le 30 décembre : nous avions écrit que la variance finie décidait de tout. Contre-exemple : une loi symétrique avec P(\|X\| > x) = 1/x² a une variance infinie, et ses sommes, divisées par √(n ln n), tendent quand même vers une gaussienne. La nouvelle phrase est-elle juste pour toute loi ? |
-| [Échantillonnage de Metropolis](../../MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb) | échantillonner est « la seule voie honnête » | Les deux exemples du carnet ont une ou deux dimensions. Un calcul direct sur une grille y donne la variance (6,5) et la corrélation (0,8) exactes, là où les chaînes du second exemple ne se mélangent pas. |
+| [Échantillonnage de Metropolis](../../MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb) | l'échantillonnage « devient nécessaire quand la dimension monte » | Phrase corrigée le 1er janvier : nous avions écrit qu'échantillonner était « la seule voie honnête ». Or les deux exemples du carnet ont une ou deux dimensions. Un calcul direct sur une grille y donne la variance (6,5) et la corrélation (0,8) exactes, là où les chaînes du second exemple ne se mélangent pas. La nouvelle phrase est-elle encore trop forte ? |
 | [Cohérence et pari hollandais](../../MyIA.AI.Notebooks/Probas/Fondations/Probas-03-Coherence-Pari-Hollandais-Python.ipynb) | la démonstration « dépend d'un modèle de prix et d'acceptation des paris » | Le carnet nomme l'achat et la vente au même prix. Il ne dit pas que des paris acceptables un par un doivent le rester une fois réunis. Quelles hypothèses faut-il écrire ? |
 
 ### Lot « Théorie des jeux » (environ une heure et demie)
@@ -82,7 +82,7 @@ Page de la série : [ICT](../../MyIA.AI.Notebooks/IIT/ICT-Series/README.md), l'i
 
 | Carnet | Affirmation fragile | Pourquoi nous en doutons |
 |---|---|---|
-| [Coordonnées libres](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-46-Strate7-FreeCoordinates-Python.ipynb), sections 9 à 11 | « le premier poseur capture la coordonnée » | La section 11 montre que non : le second ne perd que si la valeur ajoutée diminue. L'introduction et la section 9 gardent l'ancienne phrase. |
+| [Coordonnées libres](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-46-Strate7-FreeCoordinates-Python.ipynb), sections 9 à 11 | « le premier poseur capture la coordonnée » | La section 11 montre que non : le second ne perd que si la valeur ajoutée diminue. L'introduction et la section 9 gardent l'ancienne phrase ; une précision du 30 décembre, à la fin de la section 9, renvoie à la section 11. Ce renvoi suffit-il ? |
 | [Obstruction de Čech](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15d-CechObstruction-Python.ipynb) | les trois mesures « s'accordent plus que le hasard » | L'étiquette du carnet a été corrigée le 30 décembre : elle sort aussi sur du bruit. Il reste le score, comparé à des colonnes mélangées. Mais mélanger efface aussi la lenteur des signaux. Trois marches aléatoires indépendantes, de même longueur, passent sous la plus haute valeur du carnet (0,666) 132 fois sur 1 000, et sous la plus basse (0,458) 53 fois. Du bruit sans mémoire n'y passe jamais. Quel témoin faut-il prendre ? |
 | [Nerf discriminant](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15j-NerveDiscriminant-Python.ipynb) | au-dessus du seuil 0,05, « on accepte qu'il y a une boucle structurelle » | Trente points tirés au hasard dépassent ce seuil 399 fois sur 400, avec une valeur médiane de 0,33. Deux des trois systèmes jugés « non triviaux » sont en dessous, à 0,11 et 0,10. |
 

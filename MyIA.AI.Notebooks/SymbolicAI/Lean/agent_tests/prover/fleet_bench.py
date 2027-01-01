@@ -198,8 +198,12 @@ def _validate_demo_target(demo_id: int) -> Path:
     return _demo_file(demo_id, DEMOS)
 
 
-def _run_arms_with_restore(target: Path, run_baseline, run_fleet) -> tuple[dict, dict]:
-    """Relance le second bras depuis les bytes d’origine et restaure toujours."""
+def _run_arms_with_restore(target: Path, run_baseline, run_fleet) -> tuple[dict, dict | None]:
+    """Relance le second bras depuis les bytes d’origine et restaure toujours.
+
+    Le second bras peut ne rien rendre (endpoint injoignable) : le premier
+    bras est alors conserve tel quel.
+    """
     original = target.read_bytes()
     try:
         baseline = run_baseline()
@@ -208,6 +212,71 @@ def _run_arms_with_restore(target: Path, run_baseline, run_fleet) -> tuple[dict,
         return baseline, fleet
     finally:
         target.write_bytes(original)
+
+
+def _arm_status(arm: dict | None, error: BenchError | None = None) -> dict:
+    """Etat d’un bras : mesure, ou absent avec la raison de son absence.
+
+    « absent » et « negatif » sont deux etats distincts : un bras qui n’a pas
+    ete lance ne se lit pas comme un bras qui a echoue. « mesure » dit que le
+    bras a rendu un resultat ; « proved » dit que ce resultat est une preuve
+    verifiee. Un run dont l’organe a refuse la verification finale porte
+    result_kind "unmeasured" et sa raison de refus.
+    """
+    if arm is None:
+        return {
+            "measured": False,
+            "proved": False,
+            "error_code": error.code if error is not None else "ARM_NOT_RUN",
+            "result_kind": None,
+            "reason": (str(error) if error is not None
+                       else "Le bras n’a pas ete lance."),
+        }
+    return {
+        "measured": True,
+        "proved": bool(arm.get("success")),
+        "error_code": arm.get("error_code"),
+        "result_kind": arm.get("result_kind"),
+        "reason": arm.get("unmeasured_reason"),
+    }
+
+
+def _comparison_payload(baseline: dict | None, fleet: dict | None,
+                        fleet_error: BenchError | None = None) -> dict:
+    """Compare les deux bras et dit lequel n’a pas ete mesure.
+
+    La parite et l’ecart de latence ne sont calcules que si les deux bras
+    ont rendu une mesure : sinon ils valent None, jamais un nombre
+    fabrique. Un tableau dont un bras manque le dit dans arms_status.
+    """
+    paired = baseline is not None and fleet is not None
+    if (baseline is not None and baseline.get("success")
+            and fleet is not None and fleet.get("success")):
+        status = "measured"
+    elif baseline is not None or fleet is not None:
+        status = "partial"
+    else:
+        status = "inconclusive"
+    return {
+        "status": status,
+        "paired": paired,
+        "same_demo": True, "same_iteration_budget": True,
+        "same_seed_applied": False,
+        "same_original_file_bytes": True,
+        "proof_parity": (baseline["proof_success"] == fleet["proof_success"]
+                         if paired else None),
+        "latency_delta_s_fleet_minus_baseline": (
+            round(fleet["elapsed_s"] - baseline["elapsed_s"], 3)
+            if paired else None),
+        "latency_improved": (fleet["elapsed_s"] < baseline["elapsed_s"]
+                             if paired else None),
+        "cost_delta_usd_fleet_minus_baseline": None,
+        "cost_limitation": "Le harnais ne fournit pas de coût vérifiable.",
+        "arms_status": {
+            "baseline": _arm_status(baseline),
+            "fleet": _arm_status(fleet, fleet_error),
+        },
+    }
 
 
 def _apply_table_verdict(payload: dict) -> dict:
@@ -257,16 +326,20 @@ def _execute_comparison(args, endpoint: str, token: str | None,
                 args.iterations, args.timeout_s, lock_owner_pid=os.getpid(),
             )
             payload["arms"].append(result)
-            if not result["success"]:
-                diagnostic = result.get("diagnostic")
-                message = "La baseline n’a pas fourni une preuve vérifiée."
-                if diagnostic:
-                    message += f" Diagnostic: {diagnostic}"
-                raise BenchError(result.get("error_code") or "BASELINE_FAILED", message)
             return result
 
+        fleet_error: BenchError | None = None
+
         def fleet_run():
-            probe_endpoint(endpoint, token, args.probe_timeout_s)
+            nonlocal fleet_error
+            try:
+                probe_endpoint(endpoint, token, args.probe_timeout_s)
+            except BenchError as exc:
+                # L'endpoint injoignable ne doit pas effacer la mesure du
+                # bras baseline deja rendue : la raison est portee, le
+                # tableau la compte.
+                fleet_error = exc
+                return None
             result = _launch_arm(
                 "fleet", args.demo_id, "claudish", args.iterations,
                 args.timeout_s, endpoint, token, lock_owner_pid=os.getpid(),
@@ -274,26 +347,33 @@ def _execute_comparison(args, endpoint: str, token: str | None,
             payload["arms"].append(result)
             return result
 
+        # Le bras fleet est toujours tente : l'echec du bras baseline ne
+        # l'annule pas. Mesure du 2026-12-31 (campagne #31453) : sur 7
+        # cellules de campagne sur 8, le baseline echouait en
+        # PROOF_NOT_VERIFIED et le bras fleet n'etait jamais lance -- le
+        # tableau perdait la mesure du bras de pointe, qui ne depend pas du
+        # baseline.
         baseline, fleet = _run_arms_with_restore(target, baseline_run, fleet_run)
-        payload["comparison"] = {
-            "status": "measured" if fleet["success"] else "inconclusive",
-            "same_demo": True, "same_iteration_budget": True,
-            "same_seed_applied": False,
-            "same_original_file_bytes": True,
-            "proof_parity": baseline["proof_success"] == fleet["proof_success"],
-            "latency_delta_s_fleet_minus_baseline": round(
-                fleet["elapsed_s"] - baseline["elapsed_s"], 3),
-            "latency_improved": fleet["elapsed_s"] < baseline["elapsed_s"],
-            "cost_delta_usd_fleet_minus_baseline": None,
-            "cost_limitation": "Le harnais ne fournit pas de coût vérifiable.",
-        }
+        payload["comparison"] = _comparison_payload(baseline, fleet, fleet_error)
+        _apply_table_verdict(payload)
+        if not baseline["success"]:
+            diagnostic = baseline.get("diagnostic")
+            message = ("La baseline n’a pas fourni une preuve vérifiée ; "
+                       "la comparaison est partielle.")
+            if diagnostic:
+                message += f" Diagnostic: {diagnostic}"
+            raise BenchError(baseline.get("error_code") or "BASELINE_FAILED", message)
+        if fleet is None:
+            if fleet_error is not None:
+                raise fleet_error
+            raise BenchError("FLEET_RUN_FAILED",
+                             "Le bras fleet n’a pas été lancé.")
         if not fleet["success"]:
             diagnostic = fleet.get("diagnostic")
             message = "Le bras fleet n’a pas fourni une preuve vérifiée."
             if diagnostic:
                 message += f" Diagnostic: {diagnostic}"
             raise BenchError(fleet.get("error_code") or "FLEET_RUN_FAILED", message)
-        _apply_table_verdict(payload)
     finally:
         # The canonical prover lock remains held while bytes are restored.
         release_tree_lock(lock_path)

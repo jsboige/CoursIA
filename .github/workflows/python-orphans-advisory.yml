@@ -53,6 +53,15 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Install PyYAML if absent
+        # L'organe lit le manifeste `ORPHELINS-DECLARES.yaml` (regle 7 de
+        # #29128) : PyYAML est une dependance DECLAREE de l'organe, donc
+        # installee ici. Sans cette etape, `import yaml` leve ImportError,
+        # le job de tests tombe, et le census se degrade en « indisponible »
+        # (rc != 0 rattrape) -- un instrument casse qui ne se voit pas.
+        # Pattern partage avec l'umbrella #13384 (cf always-on-guards-edited).
+        run: python -c "import yaml" 2>/dev/null || pip install --quiet pyyaml
+
       - name: Run the organ tests
         run: |
           python -m pip install --quiet pytest

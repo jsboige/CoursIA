@@ -1,0 +1,5 @@
+{
+  "path": "scripts/notebook_tools/tests/test_check_python_orphans.py",
+  "lines": 915,
+  "note": "Suite de tests de l'organe des orphelins Python (`check_python_orphans.py`, regles 0 a 7). Epinglee le 01/01 dans la PR #36365 (regle 7, #29128) : 795 lignes sur main -- sous le plafond des scripts neufs, donc non epinglee -- et 915 apres la regle 7. Les +96 de la regle 7 sont cinq tests de bout en bout sur depot jouet (declaration honoree, sans raison refusee, ancrage absent annule, ancrage present honore, module disparu perime) et l'utilitaire `_manifeste` qui ecrit le manifeste ; les +24 du 01/01 sont le temoin du rapport texte, qui nomme les trois comptes (instruments declares, declarations refusees, declarations perimees). 915 lignes mesurees (len(texte.splitlines()), LF). Epinglage plutot que scission : ces tests lisent tous le meme rapport (`cpo.analyser` sur un depot jouet) et partagent ses utilitaires (`_arbre`, `_carnet`, `_ecrire`) ; une scission ferait un second module d'import et de fixtures pour un seul organe. Une nouvelle hausse devra examiner une scission par regle."
+}
