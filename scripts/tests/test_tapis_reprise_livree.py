@@ -93,8 +93,14 @@ def _qualifier(monkeypatch, commentaires: list[dict], prs: list[dict],
     monkeypatch.setattr(tq.tapis_lot.gh_selection, "qualifier",
                         lambda run, depot, numeros=None: {7: issue})
     monkeypatch.setattr(tq.tapis_fenetre, "fil_complet", lambda numero: commentaires)
+    # L'artefact est injecte vide : la mesure reelle (`git ls-files`) que
+    # `qualifier` et `tapis_diff.appliquer` liraient sinon est refusee par
+    # la sentinelle `forbid_shell_escape`. `[]` = depot sans fichier suivi :
+    # aucune presence mesuree, et aucune lecture (seul `None` declenche
+    # `artefact_depot()`).
     return tq.qualifier([7], LANE, NOW, 45, prs, lambda *a: "[]",
-                        preuve=lambda pr: Preuve((FICHIER,), "OPEN", False))
+                        preuve=lambda pr: Preuve((FICHIER,), "OPEN", False),
+                        artefact=[])
 
 
 # --- 1 et 2 : l'occupation reprend ses droits --------------------------------
