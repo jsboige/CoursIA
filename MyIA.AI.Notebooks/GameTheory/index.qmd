@@ -9,7 +9,11 @@ listing:
     sort: "filename"
     page-size: 24
   - id: phase1-notebooks
-    contents: "GameTheory-0[2-6]-*.ipynb"
+    contents:
+      - "GameTheory-0[2-6]-*.ipynb"
+      - "GameTheory-02c-Travelers-Dilemma-Python.ipynb"
+      - "GameTheory-02d-Epistemique-Connaissance-Commune-Python.ipynb"
+      - "GameTheory-04j-Rationalisabilite-Python.ipynb"
     type: grid
     sort: "filename"
     page-size: 24
