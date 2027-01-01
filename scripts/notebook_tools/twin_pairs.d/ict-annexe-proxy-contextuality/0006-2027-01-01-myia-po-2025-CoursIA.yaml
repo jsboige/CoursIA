@@ -1,0 +1,13 @@
+date: '2027-01-01'
+by: myia-po-2025:CoursIA
+python_sha: dee7a6369c740549207c6e64c5f5a0f5a6c89070
+csharp_sha: 34b77d90c54e568bf339e313b9461b5cc529e1e3
+content_python_sha: 962f6d1720e3189070323380804805b3d7f0bda07a20e0d2f4e3e00f0e07eef0
+content_csharp_sha: e0e24d7bb83ad8cc6f086ac0926e2b4c06d7c882f6f07dbc2e8c9270edaa9d94
+rust_sha: bdc7075361bfc6f3d2327b7ec6b918ee0cc3ddd0
+content_rust_sha: 81e90a15b17f50a8cb5459d5df27080255083514fd2d4dc0ec78bee092e36db8
+reason: 'markdown seul, PR See #35180 : le point 2 de la section 5 (cellule 21) porte
+  la definition orale de la contextualite (Pusey, 48:35 a 49:43), meme bloc dans les
+  trois jumeaux, bornes des citations exactes ; aucune cellule de code touchee ; citations
+  et horodatages relus dans la transcription archivee au gisement'
+audit_kind: manual
