@@ -17,7 +17,7 @@ Cette formation vous permettra de :
 ## Prérequis
 
 - **VS Code** installé (version 1.60.0+)
-- **Node.js** 18+ — requis uniquement pour le proxy OpenRouter (brique d'accès aux modèles) et l'alternative npm, pas pour l'installation native de Claude Code
+- **Node.js** — nécessaire pour l'alternative d'installation npm, mais pas pour l'installation native ni pour la configuration directe d'OpenRouter présentée ici
 - Un compte **OpenRouter** avec une clé API
 - Connaissances de base en programmation
 
@@ -118,9 +118,7 @@ Recherchez "Claude Code" dans le marketplace VS Code et installez l'extension of
 
 ### 4. Vérifier la configuration
 
-```bash
-claude /status
-```
+Dans le terminal, lancez `claude`, puis saisissez `/status` dans la session interactive pour consulter sa configuration.
 
 ## Préparation de l'environnement
 
