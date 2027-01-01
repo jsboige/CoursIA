@@ -604,16 +604,31 @@ def test_une_pr_ouverte_qui_cite_est_un_signal_pas_un_verdict(monkeypatch):
 
     Aucun verdict `LIVREE` n'en decoule : la couverture reste DITE, en note.
 
-    **Mais elle occupe l'issue** (TASK c0021, 22/11) : une PR ouverte d'une
-    autre lane la tient, et l'organe de claim refuse la lane qui s'y met
-    (collision L898). Une lane worker ne sert donc pas ce grain ; la lane de
-    la PR, elle, le garde -- c'est elle qui doit le porter au merge (P0)."""
+    **Mais elle l'occupe seulement si elle la tient** (TASK c0021, 22/11 ;
+    regle rendue locale, #35798, tranche 2) : une PR ouverte d'une autre lane
+    la tient -- par une forme de cloture (`Closes #N`) ou par le numero de
+    son tag `Grain:` -- et l'organe de claim refuse la lane qui s'y met
+    (collision L898). Une **mention** (`Refs #N`, un `#N` dans le titre) ne
+    la tient pas : elle rendait le grain invisible pour toute la fleet
+    (253 issues contre 110 mesurees le 01/01/2027 sur les 133 PRs
+    ouvertes)."""
     def faux_qualifier(run, depot, numeros=None):
         return {7: _issue(7)}
 
     monkeypatch.setattr(tq.tapis_lot.gh_selection, "qualifier", faux_qualifier)
+    # Une mention ne tient pas l'issue : le grain reste servi, et la
+    # couverture reste DITE.
+    mention = [{"number": 99, "title": "Fix(coordination): un ajustement #7",
+                "body": "Grain: LIGHT/guard -- lane myia-po-2025:CoursIA-2\n\nRefs #7"}]
+    servis, ecartees, echecs, arrete, appels, chrono = tq.qualifier(
+        [7], LANE, NOW, 45, mention, _run_faux([]))
+    assert [e.numero for e in servis] == [7], "une mention n'occupe pas l'issue"
+    assert 7 not in ecartees, "l'issue n'est pas ecartee pour une mention"
+    assert any("#99" in n for n in servis[0].notes), "la couverture reste dite"
+
+    # Une forme de cloture tient l'issue : elle est occupee.
     prs = [{"number": 99, "title": "Fix(coordination): un ajustement #7",
-            "body": "Grain: LIGHT/guard -- lane myia-po-2025:CoursIA-2\n\nRefs #7"}]
+            "body": "Grain: LIGHT/guard -- lane myia-po-2025:CoursIA-2\n\nCloses #7"}]
     servis, ecartees, echecs, arrete, appels, chrono = tq.qualifier(
         [7], LANE, NOW, 45, prs, _run_faux([]))
     assert [e.numero for e in servis] == [], "une issue occupee n'est pas servie"
