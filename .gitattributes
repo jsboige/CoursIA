@@ -48,7 +48,7 @@ MyIA.AI.Notebooks/**/*.md text eol=lf
 *.lean text eol=lf
 *.sh text eol=lf
 # Meme motif, autre consommateur (#28070) : les patches de Gource sont appliques
-# par `patch -p1` depuis WSL (assets/gource/build-gource.sh) ; un checkout sous
+# par `patch -p1` depuis WSL (scripts/gource/build-gource.sh) ; un checkout sous
 # core.autocrlf=true les passerait en CRLF, les lignes de contexte ne
 # correspondraient plus et le patch echouerait sans que le source soit en cause.
 *.patch text eol=lf

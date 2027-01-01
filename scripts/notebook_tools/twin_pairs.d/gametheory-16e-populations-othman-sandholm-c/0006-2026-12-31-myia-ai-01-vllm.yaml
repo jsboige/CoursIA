@@ -1,0 +1,16 @@
+date: '2026-12-31'
+by: myia-ai-01:vllm
+python_sha: 68b3fef9a00193282ca0d91f93ce0e0ba15813ba
+csharp_sha: e90ef352f1d13bc261afc9d8c8d25c0415f88493
+content_python_sha: 5cac764421f1ffb9a3c14dd27e4d5e026f57215520a16a7a4afdb030592e0b2c
+content_csharp_sha: 5202a8552e7aee15ba77861dae7ed89d7eeceecf7795ef52fff4957bb569a143
+rust_sha: a7ab1354611f958d4fff7aef949d8c0c84340444
+content_rust_sha: af67df7fb982722bb38304be275ac54728e561914cab454deaec19ee43cb808d
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [GameTheory-16e-Populations-Othman-Sandholm-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/GameTheory/GameTheory-16e-Populations-Othman-Sandholm-Python.ipynb
+  (libellé « jumeau Rust », cellules 0,45) ; comparée exactement au blob attesté e0eaf5e046ea
+  / contenu d7536756ff84 (attestation scripts/notebook_tools/twin_pairs.d/gametheory-16e-populations-othman-sandholm-c/0005-2026-12-28-myia-po-2023-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

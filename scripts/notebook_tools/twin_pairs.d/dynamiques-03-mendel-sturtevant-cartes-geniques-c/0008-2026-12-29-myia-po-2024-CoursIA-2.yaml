@@ -1,0 +1,17 @@
+date: '2026-12-29'
+by: myia-po-2024:CoursIA-2
+python_sha: f0d639a24c2d91a07ffeb735c508e8032990006a
+csharp_sha: 9ee0fd9ed864dcb83a222c7f6cbdf822b92e79d1
+content_python_sha: b6d2e9723cfe1e640391f3f8db2214b4ce74d69145ca79357d9f33150b30fb73
+content_csharp_sha: ee5c575303af897c7b51f3924fdc2e762e5f2ee0d710a03d5be970b9287414cd
+rust_sha: a11adba21482e5909830f9eca24b151e85854510
+content_rust_sha: 4d18aa7e764f8b7da9ffe54330e302ffb1e0bc2da28b8d5373ae1898af7f3a7e
+reason: 'Fusion de origin/main dans feature/35125-dyn03-rust : seul #35248 (ebdabf5a226f)
+  a touche la paire, en ajoutant les deux figures Sturtevant et leurs lectures au
+  carnet C# (47 -> 51 cellules, +2 code, +2 markdown) ; Python et Rust inchanges entre
+  la base de fusion 6ab098a0b18f et origin/main (structure cellule par cellule comparee).
+  Le drift contre l''attestation 0005 vient de l''evolution amont depuis son scellement
+  : empreinte asymetrique (Python et C# -4 cellules contre l''enregistrement, Rust
+  inchange), lectures des trois carnets eteintes ; re-scellement sur l''arbre fusionne
+  52ad0c96b2bd3.'
+audit_kind: manual

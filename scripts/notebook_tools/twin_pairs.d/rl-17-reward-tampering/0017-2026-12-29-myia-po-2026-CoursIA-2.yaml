@@ -1,0 +1,12 @@
+date: '2026-12-29'
+by: myia-po-2026:CoursIA-2
+python_sha: fa02a83b404fac2bda90857666272fe8b3fbbee4
+csharp_sha: 25f4cbcfd333f549fa19ba24b4f747d2d4f5673e
+content_python_sha: 7fe38b8efd7a9d5f79c0d1be2cf41cddfadc0e96d5db525fe20e3d8d795c9b0b
+content_csharp_sha: df6647e2a9c7d7eb3f89a7c93ecce56e49fc3c8e22c19f25540d55c04e445eaf
+rust_sha: d608336b6156c3adcbb951546080efc4769a420e
+content_rust_sha: fce2ee2bca9b274e85b995db014029e18b5f2c6465f9d85856bcafc08d163cd6
+reason: 'Barre de navigation ajoutee (c0427 points 5-7, PR #34994) : markdown seul,
+  aucune cellule de code ni sortie modifiee. Attestation refaite apres fusion de main
+  : cote C# = main + la ligne de navigation, cote Python identique a main.'
+audit_kind: manual

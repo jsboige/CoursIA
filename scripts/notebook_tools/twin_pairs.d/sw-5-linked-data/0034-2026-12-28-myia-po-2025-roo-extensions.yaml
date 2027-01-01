@@ -1,0 +1,16 @@
+date: '2026-12-28'
+by: myia-po-2025:roo-extensions
+python_sha: 876fb8739f4ed07528d8d764f5ef7b694ea81fe2
+csharp_sha: f4e9ba497ad2ca1c48e5f02e760a5084d13347bc
+content_python_sha: df117816edad9d615e549e5847b750cb6d19fe767288374f9f736ebf6ea78325
+content_csharp_sha: 59bbf157fa70f94ce7cbd0e0e562850619a0efd239d595954ecaa4ad44671528
+rust_sha: ec4389d5b00b2761c5598434f0e3ac4ffc7c62f7
+content_rust_sha: 15548e8409627ec4947862e94520a6b93368a465a07af4c6b5a7dea9666d8fb1
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [SW-05-LinkedData-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb
+  (libellé « SW-5 Rust », cellules 0) ; comparée exactement au blob attesté 9e28e3455d24
+  / contenu f38703e088a9 (attestation scripts/notebook_tools/twin_pairs.d/sw-5-linked-data/0033-2026-12-22-claude-cloud-hors-flotte.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

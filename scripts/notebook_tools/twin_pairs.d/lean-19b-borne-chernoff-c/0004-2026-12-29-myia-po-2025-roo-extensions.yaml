@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-po-2025:roo-extensions
+python_sha: e753bae8cf81d7218808b4263ecb161a137d2e60
+csharp_sha: a86fcf4ec762691d35f4842eb4283db48ca9790f
+content_python_sha: bf48de06fe90e1f7b02a1588eb8fd6d68f90fc9c279d10d3325bca64130e289b
+content_csharp_sha: f98a9d4043d2c86391d5f6e770158d4696a217934c9ab7d268a9ade50b74fe15
+rust_sha: 88d2b5753081e1d3f95e5a6af7c1e0e2c41c9004
+content_rust_sha: 5b04c5369bc0573b2e37594fcb29169337d3eb65ac4d42d0149bfddda9eb57a2
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [Lean-19b-Borne-Chernoff-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19b-Borne-Chernoff-Python.ipynb
+  (libellé « jumeau Rust », cellules 0) ; comparée exactement au blob attesté d6dd01c848be
+  / contenu 42674e66f0ca (attestation scripts/notebook_tools/twin_pairs.d/lean-19b-borne-chernoff-c/0003-2026-12-17-myia-po-2027-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

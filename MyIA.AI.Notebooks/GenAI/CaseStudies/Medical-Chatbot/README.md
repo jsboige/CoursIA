@@ -31,6 +31,10 @@ Le principe général — les vitesses de lecture et comment les reconnaître da
 
 ## Approfondissements
 
+### Séparer la fin du dialogue de la preuve d’une vérification
+
+La stratégie de base compare la longueur de l’historique à un seuil ; elle ne lit pas le résultat des outils. Dans une trace de la simulation, notez séparément le dernier message, le dernier appel d’outil et le résultat de cet appel. Un dialogue terminé ne suffit pas à conclure qu’une vérification a réussi.
+
 Aucun carnet de cette série ne porte de palier lettré : le parcours principal ci-dessus couvre tout ce qui s'exécute dans le dossier. Les approfondissements vivent dans le carnet lui-même, à ouvrir au moment où ils servent :
 
 - l'**exemple guidé** sur le plugin de vérification des allergies montre le chemin complet d'une compétence ajoutée à un agent ;

@@ -31,6 +31,8 @@ Cette navigation par niveaux suit le principe des séries à plusieurs vitesses 
 
 [Geometry-02b-Saturation-Nullstellensatz-Python.ipynb](Geometry-02b-Saturation-Nullstellensatz-Python.ipynb) nomme l'astuce de Ritt–Rabinowitsch : saturation $I : g^\infty$ calculée comme idéal du plan par élimination (générateurs exhibés, chaîne $I{:}g^n$ stabilisée), Nullstellensatz faible→fort dérivé avec cofacteurs vérifiés, témoin négatif **non dégénéré** trouvé par l'organe Z3 de la série. Accrétion de 02, public Licence, livrée (#24400).
 
+L'organe Z3 de la série est le module [`real_geometry_bridge.py`](real_geometry_bridge.py). Il interroge le solveur sur les hypothèses jointes à la négation de la conclusion, puis rend l'une des trois réponses — `valid` (aucun contre-exemple réel), `invalid` (contre-exemple réel, avec son témoin), `unknown` (le solveur ne conclut pas, et alors aucun point n'est fabriqué). Pour un témoin rationnel, le champ `exact` du verdict dit si le substitut est exact ; `verify_witness` rejoue alors la substitution indépendamment du solveur. Une coordonnée irrationnelle arrive en encadrement rationnel à `30` chiffres, et le validateur rejette cette approximation : elle laisse un résidu là où l'égalité exige zéro.
+
 ### Autour de 03
 
 [Geometry-03b-Ritt-Decomposition-Python.ipynb](Geometry-03b-Ritt-Decomposition-Python.ipynb) prolonge la méthode par le théorème du papillon : la conclusion est un quotient, scission de Ritt, bord dégénéré où l'énoncé est **muet** et non faux, contrôle sur 400 figures. Accrétion de 03, public Licence, livrée (#17511). [Version C#](Geometry-03b-Ritt-Decomposition-CSharp.ipynb) : pont Python.NET vers SymPy. Accrétion C# « from scratch », réécrite sans bibliothèque : [Geometry-03b-Ritt-Decomposition-From-Scratch-CSharp.ipynb](Geometry-03b-Ritt-Decomposition-From-Scratch-CSharp.ipynb).
@@ -54,13 +56,25 @@ Le **théorème du milieu de l'hypoténuse** traverse 01, 02 et 03 :
 - en 03, on le **redémontre** par la méthode de Wu, avec les conditions de non-dégénérescence explicites ;
 - en 02b, l'astuce qui sauve le théorème est **nommée** : l'appartenance du 02 et le test radical du 03 deviennent deux lectures de la saturation $I : g^\infty$, calculée pour de bon comme un idéal du plan — et le Nullstellensatz dit ce que le contrat garantit ;
 - en 04, on le regarde par **DD + AR** : la fermeture de règles démontre le combinatoire, s'arrête devant le métrique — et l'algèbre prouve le reste, avec un énoncé faux réfuté deux fois ;
-- dans le lac companion [`geometry_lean`](geometry_lean/), il est **prouvé formellement** en Lean/Mathlib — la position 05 du programme ouvre le pont entre « prouvé par Gröbner » et « prouvé au noyau ».
+- dans le lac companion [`geometry_lean`](geometry_lean/), il est **prouvé formellement** en Lean/Mathlib — la position 05 du programme ouvre le pont entre « prouvé par Gröbner » et « prouvé au noyau » ;
+- en 05, une **fausse parente** est **réfutée** : le carnet énonce l'égalité $MA^2 = MB^2/4$, en tire le reste $\frac{3}{4}(x_M^2 + y_M^2)$, qui ne s'annule sur les réels qu'au point dégénéré $M = B$ ; sur le triangle `3-4-5`, le rayon vaut `5/2` et l'écart `75/16`.
 
-Six regards sur le même objet — on compare des *méthodes*, pas des exemples.
+Sept regards sur le même objet — on compare des *méthodes*, pas des exemples.
+
+## Un exemple à la main
+
+Sur une feuille quadrillée, placez $A$ à l'origine, $B$ six carreaux à droite et $C$ huit carreaux plus haut. Le milieu $M$ de $BC$ se trouve à cinq carreaux de distance de chacun des trois sommets : $MA = MB = MC = 5$. Déplacez $C$ d'un carreau vers la droite et replacez le milieu : $MB$ et $MC$ restent égales, $MA$ s'allonge, et l'écart entre les carrés des distances vaut exactement six.
+
+Ce petit entier sert à reconnaître l'hypothèse dont la preuve a besoin. Écrivez $M = (B+C)/2$ : l'égalité $MB = MC$ est acquise quelle que soit la position de $A$, et le rayon qui manque s'obtient en développant les deux carrés avant de donner des valeurs aux coordonnées. Les termes qui restent se reconnaissent à vue :
+
+$$MA^2 - MB^2 = (B - A)\cdot(C - A).$$
+
+Le membre de gauche mesure l'écart que la conclusion veut annuler ; celui de droite est le produit scalaire qui exprime l'orthogonalité. Sur le quadrillage, le déplacement de $C$ donne bien $6\times 1 + 0\times 8 = 6$ ; l'identité, elle, vaut pour tous les points, et c'est l'angle droit qui fait conclure que l'écart vaut zéro. C'est le calcul que le carnet 02 exécute par Gröbner, et que le carnet 05 retrouve au noyau sous une autre forme.
 
 ## Prérequis et coût
 
 - **Environnement** : Python 3.10+, `sympy` + `numpy` + `matplotlib` (déjà présents dans le venv projet), kernel `python3`. Aucune API payante, aucun GPU, aucun réseau.
+- **Décision réelle et tests** : `z3-solver`, qui porte l'organe `real_geometry_bridge.py`, et `pytest` ne figurent pas dans le `requirements.txt` de la sous-série ; ils s'installent à part.
 - **00** (escalier [Lean-38](Lean-38-Capstone-Geometry-Lean-Python.ipynb), série parente) : ~15 s de bout en bout (numpy + sympy exact + lecture du lac), aucune dépendance réseau — reproductibilité HIGH, sorties committées.
 - **01** : ~5 s de bout en bout (10 000 tirages vectorisés), générateur semé — reproductibilité HIGH.
 - **02b** : ~3 s de bout en bout (élimination 7 variables pour l'idéal saturé, Nullstellensatz à cofacteurs, deux appels Z3 via l'organe `real_geometry_bridge`) — reproductibilité HIGH ; détail coût : bloc `metadata.cost` du notebook.
@@ -72,9 +86,27 @@ Six regards sur le même objet — on compare des *méthodes*, pas des exemples.
 - **05b** : ~10 s de bout en bout (enveloppe convexe et fonction de support en arithmétique rationnelle exacte, périmètre `sympy`, quadrature et échantillonnage gaussien semés, lecture d'un fichier Lean comme texte) — reproductibilité HIGH ; détail coût : bloc `metadata.cost` du notebook.
 - **Publics** : Découverte (01) suppose la géométrie du lycée ; Licence (02–04, 05b) suppose 01 et une première familiarité avec l'algèbre linéaire ; Recherche (04b, 05) suppose la série ou une maturité en vérification formelle.
 
+### Vérifier par soi-même
+
+Le module de décision réelle se teste depuis ce dossier :
+
+```bash
+python -m pytest -q tests/test_real_geometry_bridge.py
+```
+
+Les carnets Lean-38 et 05 lisent le module Lean comme un **texte** ; pour vérifier les preuves avec le noyau, il faut le lac companion, avec Elan et la [version de Lean du projet](geometry_lean/lean-toolchain) (`v4.33.0`). Le premier téléchargement du cache Mathlib demande du réseau et de l'espace disque :
+
+```bash
+cd geometry_lean
+lake exe cache get
+lake build
+```
+
 ## Pourquoi une série de plus
 
 Les systèmes de preuve géométriques automatisés connaissent un regain avec les LLM géométriques : l'étude *Wu's Method can Boost Symbolic AI to Rival Silver Medalists...* (Sinha et al., 2024, arXiv:2404.06405 — PDF archivé dans le gisement commun) montre qu'une méthode symbolique **classique** de 1977 résout encore des problèmes IMO que les moteurs neuronaux seuls ne résolvent pas. Comprendre Gröbner et Wu, c'est comprendre où le symbolique reste indispensable face au neuronal — et le notebook 05 posera la question de ce que ces preuves *garantissent* formellement. Ces résultats vivent dans les accrétions `b` (03b, 04b) : le chemin principal reste un cours progressif.
+
+Les preuves du lac companion se lisent par module : [MidpointHypotenuse.lean](geometry_lean/Geometry/MidpointHypotenuse.lean) pour l'équidistance et le rayon, [GroebnerBridge.lean](geometry_lean/Geometry/GroebnerBridge.lean) pour l'appartenance à l'idéal du fil rouge et son identité de Ritt, [WuMethod.lean](geometry_lean/Geometry/WuMethod.lean) pour les certificats de Wu et l'identité maîtresse de Ceva, [Ritt.lean](geometry_lean/Geometry/Ritt.lean) pour la décomposition de Ritt et ses bords dégénérés, [FromFigureToEquation.lean](geometry_lean/Geometry/FromFigureToEquation.lean) pour le tirage biaisé et l'instance de Schwartz–Zippel. Chaque module donne un sens mathématique aux certificats que les carnets calculent.
 
 ## Références
 
@@ -82,5 +114,6 @@ Les systèmes de preuve géométriques automatisés connaissent un regain avec l
 - Shang-Ching Chou, *Mechanical Geometry Theorem Proving* (1988) — recueil des encodages classiques, repris par la basic-set du notebook 03.
 - J. F. Ritt, *Differential Algebra* (1950) — théorie des ensembles caractéristiques, base de la décomposition (accrétion 03b).
 - Sinha et al., *Wu's Method can Boost Symbolic AI to Rival Silver Medalists and AlphaGeometry to Outperform Gold Medalists at IMO Geometry* (2024), arXiv:2404.06405 — cité en « Pourquoi une série de plus ».
+- Cadre de la série : [programme de la série](https://github.com/jsboige/CoursIA/issues/17544) et [épic de la formalisation sous Lean](https://github.com/jsboige/CoursIA/issues/18601).
 
 Série parente : [Lean](../../../SymbolicAI/Lean/README.md) — solveur mathématique et vérification formelle (grand-parente : [SciencesCalcul](../../README.md), le cycle complet du raisonnement vérifiable).

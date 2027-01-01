@@ -15,6 +15,8 @@ Elle s'adresse aux étudiants et aux développeurs qui veulent apprendre à test
 
 Chaque module réunit deux artefacts. Le fichier TypeScript `.spec.ts`, exécuté par Playwright, est le moteur de test : il contient les tests commentés qui servent de matière. Le carnet Jupyter du même module en est la couche pédagogique : il raconte l'étape, lit le fichier de tests, en dresse l'inventaire sans lancer de test, et propose des exercices en Python. Les carnets s'exécutent donc sans navigateur ni instance en ligne ; les tests, eux, demandent une instance.
 
+Le carnet chapeau ouvre sur un rapport de répétition fictif : la connexion fonctionne, le chat a répondu au deuxième essai, le test d'accès au panneau d'administration ne retrouve plus un bouton, et le scénario « isolation des données » est au vert. Ce rapport tient dans une cellule du carnet d'introduction ; le fichier TypeScript qui contient le scénario d'isolation indique ce qui le ferait échouer.
+
 ## Comment lire ce README
 
 Les séries du dépôt se lisent à plusieurs vitesses, selon le principe décrit dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
@@ -22,6 +24,7 @@ Les séries du dépôt se lisent à plusieurs vitesses, selon le principe décri
 - Vous **découvrez** : suivez le parcours principal dans l'ordre, en commençant par le carnet chapeau ; les carnets se lisent sans rien installer.
 - Vous **creusez un palier** : la section « Approfondissements » ajoute le projet de certification, le triage d'un test rouge et le suivi des versions de la plateforme ; « Pièges courants » rassemble ce qui fait échouer un premier test.
 - Vous cherchez **ce qui reste ouvert** : « Pour aller plus loin » rassemble les questions que la série pose sans les fermer.
+- Vous **préparez une mise en service** : rapprochez les résultats des deux écoles et rédigez un avis de déploiement ; vérifiez ce que chaque établissement avait demandé.
 
 ## Parcours principal
 
@@ -49,11 +52,54 @@ Le [cadrage de la mission](00-Parcours-QA-OWUI.md) décrit le livrable final, qu
 
 Prérequis en plus : une seconde instance, déclarée par les variables `OWUI_TENANT2_*`.
 
+### Autour de 0 — le rapport de la veille
+
+Le carnet d'introduction contient un rapport de répétition fictif, tenu dans une cellule. La variable `rapport_exemple` y décrit un scénario par ligne, dans un format simplifié, et la fonction `qualifier` en tire le classement.
+
+| Résultat de l'exemple | Ce qu'il permet de lire | Ce qu'il reste à établir |
+|---|---|---|
+| Trois succès au premier essai | Les conditions écrites dans les tests ont été satisfaites. | Ces conditions couvrent-elles les demandes des enseignants ? |
+| Une réussite après une nouvelle tentative | Le chat a fini par répondre. | Que montrait la première tentative au moment de l'arrêt ? |
+| Deux scénarios sautés | Le scénario ne précise aucun nom de modèle local et le rapport indique que les outils MCP ne sont pas configurés. | Le modèle attendu figure-t-il au catalogue ? Une classe a-t-elle besoin de ces outils demain ? |
+| Un échec | Le scénario d'administration n'a pas trouvé le bouton attendu. | Un administrateur peut-il toujours effectuer l'opération à la main ? |
+
+Deux points de vigilance sur cette fonction. Elle range tous les sauts dans la catégorie `skip legitime` : retirer la raison d'un saut dans une copie de l'exemple ne change donc pas le classement. Et `qualifier({"status": "timedOut"})` — un statut que Playwright peut produire — tombe dans la dernière branche de la fonction et devient un succès. Le classement a été écrit pour le petit échantillon de la cellule : avant de proposer un seuil, imaginez deux rapports qui portent le même nombre de sauts, l'un où il manque une fonction de démonstration facultative, l'autre où personne n'a pu lancer la vérification qui concerne les documents de la classe.
+
+Les exercices demandent de compléter le comptage par module, le classement puis le verdict, et d'ajouter un cas « à examiner » pour un statut inconnu en gardant la raison des sauts.
+
+Prérequis en plus : aucun ; la lecture se fait dans le carnet d'introduction.
+
 ### Autour de 3 — un test rouge n'est pas toujours un bug
 
 Un test qui échoue dit qu'une attente n'a pas été satisfaite ; il ne dit pas pourquoi. Le guide [Triage — un test rouge n'est pas toujours un bug](TRIAGE-INFRA-VS-TEST.md) sépare trois causes qui produisent le même rouge : une régression de l'application, une dérive du test quand l'interface a bougé, une panne d'infrastructure. Il déroule des cas d'étude tirés d'incidents réels, montre comment inscrire ce triage dans le code de la suite — une sonde d'infrastructure exécutée une fois, plutôt qu'une série de tests qui rougissent ensemble — et se termine par une liste de contrôle. Sa règle : on ne conclut pas sans avoir mesuré la couche du dessous.
 
+Deux observations de terrain complètent le guide. Le premier fichier de tests du module 01 (`01-decouverte/01-decouverte.spec.ts`) distingue la présence du bouton, celle de la liste et celle de sa première option : un comptage juste après le clic peut rendre zéro pendant le chargement, et une assertion de visibilité laisse à l'interface le temps de faire apparaître l'élément attendu. Attendre plus longtemps ne suffit pourtant pas toujours — sur la version 0.11, un ancien lien vers les réglages pouvait apparaître quelques secondes avant de disparaître au profit d'une fenêtre à onglets, si bien qu'un test rapide avait le temps de réussir sur cet écran transitoire. Dans la fenêtre stabilisée, « Général » désigne aussi bien les réglages personnels que ceux de l'administration ; l'onglet « Authentification » aide à reconnaître le second espace.
+
+Le rapport fictif de la veille invite à vérifier le rôle du compte, la destination après redirection et le nom accessible de l'élément dans la langue du navigateur ; les sélecteurs partagés de `helpers/selectors.ts` indiquent quels repères les tests connaissent.
+
 Prérequis en plus : aucun ; le guide se lit à partir du module 03.
+
+### Autour de 4 — la première réponse et la recherche documentaire
+
+Dans les fonctions de dialogue (`helpers/chat.ts`), suivez le passage du clavier à la dernière bulle de l'assistant. L'éditeur riche TipTap reçoit des frappes après le clic. La fonction `waitForResponse` attend que le texte dépasse deux caractères après retrait des espaces extérieurs, puis attend encore une demi-seconde avant de le lire.
+
+Imaginez que le modèle affiche « Hel », marque une pause, puis termine « lo ». Selon la durée de la pause, la recherche de `hello` peut échouer sur une réponse encore incomplète. À l'inverse, « I didn't say hello » satisfait cette recherche. Et si le message arrive tout entier d'un coup, sa présence suffit à certains contrôles de diffusion progressive.
+
+Pour reprendre le test, notez séparément l'apparition du premier texte, le changement de son contenu et la fin de génération annoncée par l'interface. Quelle observation permet de conclure que le texte a progressé ? Laquelle autorise à le comparer à la consigne ? Si vous demandez une modification, partez du message de l'utilisateur : le dernier bouton « Modifier » de la page peut appartenir à l'assistant.
+
+Le même raisonnement s'applique à un document joint. Dans le module 04, une réponse de plus de cinquante caractères peut satisfaire le test de recherche documentaire. Donnez plutôt à la classe un emploi du temps fictif, changez l'heure d'un cours dans une copie et comparez les réponses obtenues avec chaque version ; vérifiez l'heure, le passage retrouvé et la source annoncée. Prévoyez aussi un essai sans document.
+
+Prérequis en plus : aucun.
+
+### Autour de 5 — deux écoles, deux catalogues
+
+Une école propose les modèles A et B, l'autre propose B et C. Les deux catalogues ont la même taille. Pour une séance commune consacrée à B, cette différence importe peu ; pour la séance de demain, qui suppose A, elle devient décisive. Le [module 05](05-multi-tenant-ci/README.md) fait calculer ce qui manque de chaque côté.
+
+Ouvrez ensuite le scénario d'isolation (`05-multi-tenant-ci/05-api-multi-tenant.spec.ts`) évoqué au début. Repérez les appels à `expect` : ils imposent que les listes de modèles des deux instances soient non vides. Plus bas, le contrôle d'accès entre les deux espaces écrit son résultat dans le journal — ce résultat ne commande pas le verdict. De plus, la gestion d'erreur commune ne distingue pas un refus d'accès d'une indisponibilité du service.
+
+**Le succès de ce scénario laisse donc l'isolation à établir.** Décrivez dans le rapport les ressources qui doivent être partagées et celles qui doivent rester privées. Si une seule instance était disponible, précisez quelle comparaison manque encore. Un lecteur doit pouvoir reconnaître l'écart entre une fonction absente de l'installation et une propriété qui n'a jamais été vérifiée.
+
+Prérequis en plus : une seconde instance, déclarée par les variables `OWUI_TENANT2_*`.
 
 ### Autour de 6 — suivre les versions de la plateforme
 
@@ -62,10 +108,19 @@ Une suite de tests d'interface vieillit avec l'application qu'elle teste. Des no
 - [Nouveautés v0.9.1](WHATS-NEW-v0.9.1.md) : de nouvelles pages — calendrier, tâches planifiées — et de nouvelles routes d'API.
 - [Nouveautés v0.10](WHATS-NEW-v0.10.md) : la mémoire repensée, les dossiers d'équipe, le raisonnement affiché en direct, la compaction automatique. L'appel d'outils natif y devient le comportement par défaut : un modèle conversationnel interrogé par l'API sans streaming peut alors renvoyer un contenu vide.
 - [Nouveautés v0.11](WHATS-NEW-v0.11.md) : la refonte de l'interface. Les réglages d'administration deviennent des onglets, et la note détaille ce que ce changement a cassé dans la suite, avec les pièges mesurés au passage : un état transitoire sur lequel il ne faut pas asserter, un libellé devenu ambigu.
+- [Nouveautés v0.12 à v0.14](WHATS-NEW-v0.12-v0.14.md) : huit montées en quatre mois, jusqu'à 0.14.3. Les entrées de menus changent de rôle accessible, la page ne revient plus à l'état `networkidle`, la connexion du navigateur se fait en deux temps et le jeton d'accès expire. La note dit ce qui a été mesuré par une suite sœur, et ce que cette suite doit vérifier en premier.
 
-La suite elle-même a été revalidée sur la flotte v0.11.0 (campagne #9854) : les carnets des modules 01 à 05 le rappellent dans leur note de reproductibilité, et aucun claim de compatibilité n'est porté au-delà de cette version. Le [module 06](06-nouveautes-v0.10/README.md), qui démontre la ligne v0.10, cible v0.10.2.
+La suite elle-même a été revalidée sur la flotte v0.11.0 (campagne #9854) : les carnets des modules 01 à 05 le rappellent dans leur note de reproductibilité, et aucun claim de compatibilité n'est porté au-delà de cette version. La flotte sert 0.14.3 depuis le 23 décembre 2026 : cette revalidation est donc un relevé daté, et la campagne sur la version courante reste à faire. Le [module 06](06-nouveautes-v0.10/README.md), qui démontre la ligne v0.10, cible v0.10.2. La note de campagne 0.11 indique qu'elle incluait aussi le complément 06 ; elle relate notamment le lien transitoire des réglages et la confusion entre les commandes d'édition du message et celles de la réponse.
 
 Prérequis en plus : une instance dans la version concernée, pour rejouer les exemples.
+
+### Le complément 06 — mémoire, dossiers et conversation longue
+
+Le complément 06 suit un souvenir puis un dossier de travail. Après avoir demandé la suppression du souvenir, le test relit la liste pour contrôler sa disparition ; pour le dossier, il s'arrête au succès annoncé par le service. Un bloc `finally` prévoit une tentative de secours dans certains cas : si la suppression a été annoncée comme réussie et que le souvenir est encore présent, la relecture échoue et cette tentative ne se déclenche pas. Vérifiez les objets restants avant de rendre le compte de cours.
+
+Dans la conversation longue, le code fictif `DELTA-42` fournit un autre témoin. Une dernière réponse non vide suffit au contrôle de longueur ; la présence du code est consignée à part. Même un rappel exact ne permettrait pas, à lui seul, de savoir si le système a dû résumer l'historique pour poursuivre la conversation.
+
+Prérequis en plus : une instance en version 0.10.2 pour le complément 06.
 
 ## Sous-séries
 
@@ -139,13 +194,22 @@ git ls-files | grep -ciE '\.auth/|storage[-_]?state'
 # 0
 ```
 
+Pour un diagnostic rapide des exclusions, depuis le dossier de la série :
+
+```bash
+git check-ignore -v .env .auth/owui.json playwright-report/index.html test-results/.last-run.json
+git ls-files -- .env .auth/ playwright-report/ test-results/ blob-report/
+```
+
+La première commande doit indiquer une règle pour chaque chemin ; la seconde ne devrait retourner aucun fichier.
+
 (``<racine>`` désigne la racine du clone.) Décisions et constats voisins : [#10021](https://github.com/jsboige/CoursIA/issues/10021) — même défaut de fond, un harnais de calcul non committé donne des sorties invérifiables ; [#16](https://github.com/jsboige/CoursIA/issues/16) — provisioning des services OWUI/auth de la flotte.
 
 ## Installation et prérequis
 
 *Niveau Découverte.*
 
-**Pour lire et exécuter les carnets** : Python 3 et Jupyter. Leurs cellules n'utilisent que la bibliothèque standard, et s'exécutent sans navigateur ni instance. Si l'outillage Node est installé, le carnet chapeau affiche l'inventaire réel de la suite ; sinon, un inventaire de fichiers.
+**Pour lire et exécuter les carnets** : Python 3 et Jupyter. Leurs cellules n'utilisent que la bibliothèque standard, et s'exécutent sans navigateur ni instance. Si l'outillage Node est installé, le carnet chapeau affiche l'inventaire réel de la suite ; sinon, un inventaire de fichiers. Lisez la ligne **Source** avant d'interpréter la colonne **Tests** : quand le carnet ne peut pas obtenir la liste de Playwright, il compte les fichiers `.spec.ts`, et un seul fichier peut décrire plusieurs scénarios. Avec les dépendances disponibles, la commande `--list` recense les scénarios ; la préparation commune `owui-setup` est comptée à part dans le tableau du carnet.
 
 **Pour exécuter les tests** :
 
@@ -162,6 +226,17 @@ npm install
 npx playwright install chromium
 cp .env.example .env
 ```
+
+Sur une copie de travail propre, les dépendances verrouillées s'installent, puis la suite se collecte :
+
+```bash
+npm ci
+npm run typecheck
+npm run test:list
+npx playwright test 03-chat-streaming --list
+```
+
+Le dernier appel isole le module de conversation. À ce stade, le moteur de langage n'a reçu aucun message.
 
 Complétez ensuite le fichier `.env` :
 
@@ -191,6 +266,17 @@ npm run test:module1    # le premier module s'exécute contre l'instance
 ```
 
 Les deux premières commandes ne demandent aucune instance : ce sont elles que l'intégration continue du dépôt exécute sur la suite.
+
+La [configuration Playwright](playwright.config.ts) utilise un seul exécutant et prévoit une nouvelle tentative lorsque la variable `CI` est renseignée ; elle tolère les erreurs de certificat HTTPS pour l'environnement de cours — vérifiez la destination avant toute connexion. La [préparation de session](fixtures/auth.setup.ts) utilise le navigateur et enregistre son état, y compris pour le projet qui contient les essais par API du module 05.
+
+Commencez par le premier module sur l'instance de cours, puis ouvrez le rapport local :
+
+```bash
+npx playwright test 01-decouverte --headed
+npm run report
+```
+
+Pour une campagne complète, vérifiez au préalable les destinations, les droits et les conditions de nettoyage, puis lancez `npm test`. Les captures, vidéos et traces peuvent révéler ce qui a été saisi ou affiché ; gardez aussi le rapport et les fichiers de session en accès restreint.
 
 ### Commandes utiles
 
@@ -234,7 +320,7 @@ await page.keyboard.type('Bonjour', { delay: 10 });
 
 ### La route de connexion limite le débit
 
-La route `/api/v1/auths/signin` tolère peu de connexions rapprochées. Si chaque test s'authentifie, la suite reçoit une réponse 429 avant la fin, et ce 429 n'est pas un échec fonctionnel de l'application. On s'authentifie une fois, dans `beforeAll()`, et on réutilise le jeton.
+La route `/api/v1/auths/signin` tolère peu de connexions rapprochées. Si chaque test s'authentifie, la suite reçoit une réponse 429 avant la fin, et ce 429 n'est pas un échec fonctionnel de l'application. On s'authentifie une fois, dans `beforeAll()`, et on réutilise le jeton. Depuis la v0.14.3, un jeton d'accès expire au bout d'un quart d'heure par défaut : une exécution plus longue doit renouveler son jeton à expiration, sans multiplier les connexions (voir [Nouveautés v0.12 à v0.14](WHATS-NEW-v0.12-v0.14.md)).
 
 ```typescript
 let token = '';
@@ -245,7 +331,7 @@ test('lister les modèles', async ({ request }) => {
   const models = await getModels(request, baseUrl, token);
 });
 ```
-
+ Relevez la fréquence des tentatives avant de relancer : relancer toute la suite immédiatement peut prolonger l'incident. Le projet de préparation permet de réutiliser une session, et les groupes de tests par API partagent leur connexion.
 ### Une API répond en HTML
 
 Derrière un serveur mandataire, certaines routes d'API renvoient la page HTML de l'application au lieu de JSON, notamment quand le chemin ne se termine pas par une barre oblique. Les fonctions de `helpers/api.ts` terminent ces chemins par la barre oblique, et celle qui liste les fonctions installées vérifie que la réponse n'est pas du HTML avant de la lire ; dans les tests, une API indisponible conduit à un saut, avec sa raison.
@@ -256,18 +342,20 @@ Derrière un serveur mandataire, certaines routes d'API renvoient la page HTML d
 
 **`npm install` échoue, ou Playwright ne trouve pas Chromium.** Vérifiez la version de Node par `node --version`, puis installez le navigateur par `npx playwright install chromium`. Sous Linux, `npx playwright install-deps chromium` installe les bibliothèques système qui manqueraient. Derrière un proxy ou un pare-feu, le téléchargement du navigateur peut être dirigé vers un miroir : `PLAYWRIGHT_DOWNLOAD_HOST=https://proxy.example.com npx playwright install chromium`.
 
-**Les tests de chat dépassent leur délai.** Ils attendent la réponse d'un moteur de langage réel, qui peut être lent ou chargé. Vérifiez d'abord que l'instance répond et que le modèle déclaré dans `.env` existe sous ce nom exact ; allongez ensuite le délai, globalement par `PLAYWRIGHT_TIMEOUT` ou pour un test par `test.setTimeout()`. Le module 03 explique les stratégies d'attente et d'assertion sur un contenu non déterministe.
+**Les tests de chat dépassent leur délai.** Ils attendent la réponse d'un moteur de langage réel, qui peut être lent ou chargé. Vérifiez d'abord que l'instance répond et que le modèle déclaré dans `.env` existe sous ce nom exact ; allongez ensuite le délai, globalement par `PLAYWRIGHT_TIMEOUT` ou pour un test par `test.setTimeout()`. Le module 03 explique les stratégies d'attente et d'assertion sur un contenu non déterministe. Comparez le temps avant le premier texte et le délai maximal du test ; le mode `npx playwright test 03-chat-streaming --debug` permet de suivre le scénario sur l'instance de cours.
 
 **Peut-on suivre la série sans instance ?** Les carnets, oui, intégralement. Les tests demandent une instance ; sans elle, on peut encore vérifier que la suite compile et se collecte.
 
 **Les tests du module 04 sont presque tous sautés.** C'est attendu sur une instance où ces fonctions ne sont pas configurées : il faut au moins une base de connaissances, des outils MCP configurés et au moins un canal. Chaque test sauté donne sa raison. Lisez-la : un test sauté parce que la fonction est absente est sain, un test sauté parce que son sélecteur est devenu obsolète masque une dérive de l'interface.
 
-**Comment adapter la suite à une autre version de la plateforme ?** Les mécanismes que teste la suite — authentification, éditeur de chat, streaming — sont restés stables de la v0.8 à la v0.11, mais chaque refonte d'interface a cassé des sélecteurs ; la suite est aujourd'hui revalidée sur la flotte v0.11.0 (campagne #9854). Si votre instance diffère :
+**Comment adapter la suite à une autre version de la plateforme ?** Les mécanismes que teste la suite — authentification, éditeur de chat, streaming — sont restés stables de la v0.8 à la v0.11, mais chaque refonte d'interface a cassé des sélecteurs ; la suite a été revalidée pour la dernière fois sur la flotte v0.11.0 (campagne #9854), qui sert depuis 0.14.3. Si votre instance diffère :
 
 1. **Sélecteurs** : vérifiez avec le mode debug (`npx playwright test --debug`) que les sélecteurs de [`helpers/selectors.ts`](helpers/selectors.ts) correspondent à votre version.
 2. **Libellés multilingues** : la ligne v0.9 a changé certains libellés. Adaptez les tests ou préférez `getByRole()`, plus robuste que `getByText()`.
 3. **Nouvelles fonctionnalités** : la v0.9.1 ajoute calendrier et tâches planifiées (voir [Nouveautés v0.9.1](WHATS-NEW-v0.9.1.md)) ; la v0.10 ajoute la mémoire persistante, les dossiers d'équipe et le raisonnement streamé (voir [Nouveautés v0.10](WHATS-NEW-v0.10.md) et le [module 06](06-nouveautes-v0.10/README.md)) ; la v0.11 refond l'interface, dont les réglages d'administration devenus des onglets (voir [Nouveautés v0.11](WHATS-NEW-v0.11.md)). Ce sont de bons candidats pour des exercices bonus.
 4. **Changement de comportement v0.10** : l'appel d'outils natif devient le comportement par défaut. Les modèles conversationnels sans outils qui répondaient normalement peuvent renvoyer des réponses vides s'ils héritent de ce mode — à surveiller lors de l'adaptation des tests de chat.
+5. **Menus et stabilisation du réseau (v0.12.5)** : les entrées des menus de la zone de saisie et du menu du compte ne sont plus des boutons (`menuitem`, `menuitemcheckbox`), et la page ne revient plus à l'état `networkidle`. Un sélecteur lié au seul rôle `button` cesse de correspondre, et le projet de préparation attend cet état.
+6. **Connexion et durée du jeton (v0.14.3)** : la connexion d'un navigateur passe par un second échange, et un jeton d'accès vit un quart d'heure par défaut. Les deux points, leurs pièges mesurés et leurs remèdes sont dans [Nouveautés v0.12 à v0.14](WHATS-NEW-v0.12-v0.14.md).
 
 Le [module 01](01-decouverte/README.md) enseigne les sélecteurs robustes (`getByRole`, `getByTestId`), qui résistent aux changements d'interface.
 
@@ -279,6 +367,8 @@ Le [module 01](01-decouverte/README.md) enseigne les sélecteurs robustes (`getB
 - **Que vaut un test sauté ?** Le carnet du module 05 donne l'exemple d'un verdict honnête : sans seconde instance, le tenant principal est validé, mais l'isolation n'est pas certifiée — elle est remise à plus tard. Décider quand un saut est une information et quand il est un angle mort reste un jugement.
 - **Où s'arrête une assertion tolérante ?** Une assertion assez souple pour accepter toutes les réponses d'un modèle n'en refuse plus aucune. Trouver la formulation qui tolère la variation sans devenir vide est la difficulté propre au test d'une IA générative.
 - **Ce que l'API ne voit pas.** Sur l'autre plateforme de la famille, le [parcours QA d'AI Engine](../../AI-Engine-WordPress/05-Playwright-AI-Engine/README.md) montre un état que seule l'ouverture d'une page dans un navigateur modifie ; l'étude de cas [Quand la vérification est verte et le système est cassé](../../../../../docs/reference/verification-verte-systeme-casse.md) catalogue les classes de vérifications trompeuses.
+- **Deux règles de décision sur le même historique.** Gardez les temps des premières tentatives, y compris celles qui ont échoué. La première règle retient le dernier résultat de chaque test ; la seconde exige que la classe obtienne une première réponse dans le temps prévu pour l'exercice. À partir de quelle fréquence de reprises ces deux règles vous conduisent-elles à des décisions différentes ?
+- **Le rapport du lendemain.** Rédigez une ligne par engagement pris auprès des enseignants : version et espace concernés, observation attendue, résultat de la première tentative, reprises éventuelles, ce qui reste inconnu. Joignez le motif des sauts et votre diagnostic des échecs. Si vous proposez de différer le déploiement, précisez quelle observation vous ferait changer d'avis ; si vous l'autorisez sous conditions, dites quelle séance pourrait réellement avoir lieu.
 
 ## Ressources
 

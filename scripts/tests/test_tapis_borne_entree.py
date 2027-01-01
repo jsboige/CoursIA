@@ -142,8 +142,12 @@ def test_la_commande_rend_sous_la_borne(monkeypatch, capsys):
     monkeypatch.setattr(main_freshness, "run_defaut", _runner_git({}, timeouts))
     pool = [_meta(5000 + k) for k in range(6)]
     # Le cap cede sa part au repli (5 s) et a la qualification (10 s) : une
-    # commande de 18 s lui laisse 3 s, une de 8 s ne le mesure plus (#28884).
-    echeance = time.monotonic() + 18.0
+    # commande de 8 s ne le mesure plus (#28884). A 18 s il ne lui restait que
+    # 3 s : un runner charge les consommait avant le cap, et `main` rougissait
+    # sans defaut de code (#35531). 45 s lui en laissent 30, sous les 60 s du
+    # contrat ; le faux `run` rend en quelques dixiemes, le test reste court.
+    borne = 45.0
+    echeance = time.monotonic() + borne
     debut = time.monotonic()
     code = tapis_rapide.main(["--lane", LANE, "--grains", "3", "--json"],
                               run=_run(pool), echeance=echeance)
@@ -154,7 +158,7 @@ def test_la_commande_rend_sous_la_borne(monkeypatch, capsys):
     assert rapport["grains"], "la file doit etre rendue"
     assert rapport["cap_livraisons"]["mesure"] is True, \
         "le cap doit etre mesure au point d'entree"
-    assert ecoule < 18.0 + 3.0, f"la commande a depasse la borne ({ecoule:.1f} s)"
+    assert ecoule < borne + 3.0, f"la commande a depasse la borne ({ecoule:.1f} s)"
 
 
 def test_une_selection_lente_est_coupee_sans_depasser(monkeypatch, capsys):

@@ -63,9 +63,11 @@ else
   ko "cas 1 : --dry-run a echoue (rc=$rc)"
 fi
 
+# `<<<` et non `printf | grep -q` : grep sort des la premiere ligne trouvee, printf
+# recoit alors SIGPIPE et `pipefail` rend un faux echec.
 for f in coursia-runner-start.sh coursia-runner.service 10-sizing.conf \
          40-scale-14.conf 50-cap-10.conf; do
-  if printf '%s\n' "$out" | grep -q -- "$f"; then
+  if grep -q -- "$f" <<< "$out"; then
     ok "cas 1 : le plan nomme $f"
   else
     ko "cas 1 : le plan ne nomme pas $f"
@@ -84,7 +86,7 @@ fi
 
 # Le diff doit etre RENDU (c'est la demande du coordinateur) : un marqueur de
 # diff unifie = une lignecommence par «--- » puis une par «+++ ».
-if printf '%s\n' "$out" | grep -qE '^--- ' && printf '%s\n' "$out" | grep -qE '^\+\+\+ '; then
+if grep -qE '^--- ' <<< "$out" && grep -qE '^\+\+\+ ' <<< "$out"; then
   ok "cas 1 : le plan rend le diff -u de la cible"
 else
   ko "cas 1 : le plan ne rend pas de diff unifie"
@@ -116,7 +118,7 @@ if [ "$rc3" -ne 0 ]; then
 else
   ko "cas 3 : le plan a ACCEPTE une source portant un ExecStart numerique (rc=0)"
 fi
-if printf '%s\n' "$out3" | grep -q 'ExecStart numerique'; then
+if grep -q 'ExecStart numerique' <<< "$out3"; then
   ok "cas 3 : le refus nomme la cause (ExecStart numerique)"
 else
   ko "cas 3 : le refus ne nomme pas la cause"

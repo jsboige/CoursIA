@@ -15,8 +15,6 @@ etat inconnu, PR fermee sans fusion). Les deux derniers laissent l'issue
 **fail-CLOSED vers l'exclusion** : une preuve absente ne vaut jamais
 exclusion ; elle vaut le maintien dans la rotation.
 
-Le module tient le plafond de 200 lignes par **compression** de ses docstrings et de ses lignes d'arguments : le contenu est conserve, et une phrase longue tient sur une ligne plutot que sur trois.
-
 **Un reste nomme par le marqueur de livraison ne livre pas l'issue (#32138)** : l'ecart `LIVREE` degrade en tranche quand le marqueur **lui-meme** nomme un reste ; la lecture est portee par `coordination.tapis_livree` (`reste_annonce`).
 
 **Une livraison complete exige DEUX choses** (revue du 19/11, DM
@@ -25,15 +23,11 @@ Le module tient le plafond de 200 lignes par **compression** de ses docstrings e
 et **l'etat de la PR**. Le diff seul n'atteste qu'une tranche ; une PR
 **fermee sans fusion** n'atteste rien.
 
-Le **perimetre** lui-meme -- ce qu'un glob certifie, la separation entre
-visite, attribution et livraison complete -- vit dans `coordination.tapis_perimetre` ; la **preuve** (le diff ET l'etat de la PR) vit dans
-`coordination.tapis_preuve`. Les deux sont extraits de ce module pour tenir
-le plafond de lignes (19/11).
+Le **perimetre** vit dans `coordination.tapis_perimetre`, la **preuve** (diff et etat de PR) dans `coordination.tapis_preuve` ; ces modules sont extraits d'ici pour tenir le plafond (19/11).
 
 **Quelles livraisons la preuve a le droit de lire (#24461, tranche 2)** : un
 `[DELIVERED]` **sans PR designee** (ou sans clause `paths:`) n'est lisible par
-aucun diff ; il ne leve donc pas la preuve de la livraison verifiable qui le
-precede, et une **revocation** desarme les livraisons qui la precedent.
+aucun diff ; une **revocation** desarme les livraisons qui la precedent.
 
 Aucune lecture n'est reecrite : la clause `paths:`, la PR designee et le matcher de chemins sont ceux de `scripts/check_lane_claim.py`, l'organe qui fait autorite sur les claims.
 
@@ -46,30 +40,29 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from coordination.tapis_lisibles import (derniere, lanes_sans_perimetre, ligne,
-                                         perimetre, pr_designee)
-from coordination import tapis_livree
+from coordination.tapis_lisibles import (lanes_sans_perimetre, ligne, perimetre,
+                                         pr_designee, revocation, verifiables)
+from coordination import tapis_cumul, tapis_joker, tapis_livree
+from coordination.tapis_cumul import A_VERIFIER, COUVRE, TRANCHE
+from coordination.tapis_hors_marqueur import suffixe_perimetre
 from coordination.tapis_marqueurs import evenements
 from coordination.tapis_perimetre import attribution, couvert_par, couverture
-from coordination.tapis_preuve import Preuve, comme_preuve, preuve_gh
-
-#: Les trois verdicts de la preuve par le diff.
-COUVRE = "couvre"
-TRANCHE = "tranche"
-A_VERIFIER = "a_verifier"
+from coordination.tapis_preuve import Preuve, comme_preuve, preuve_gh as preuve_gh
 
 NOTE_INFO = ("[INFO] candidate-delivered : une route vers l'urne de cloture, "
              "pas une preuve -- c'est le diff de la PR qui decide")
 
 
-def verdict(ligne: str, preuve, attribution: list[str] | None = None) -> tuple[str, str]:
+def verdict(ligne: str, preuve, attribution: list[str] | None = None, suivis=None) -> tuple[str, str]:
     """(verdict, detail) -- sans preuve, l'issue reste dans la rotation.
 
     `preuve` porte les fichiers modifies de la PR **et l'etat de la PR** (`Preuve`) ; une liste de fichiers seule est une preuve **incomplete**
     (etat inconnu), fail-CLOSED. `attribution` est le perimetre porte par l'issue : la livraison doit le couvrir ; inconnu (`None`) ou global (`[]`), le diff n'atteste qu'une **tranche**, l'issue reste dans la rotation.
+    `suivis` est la liste des fichiers suivis : elle dit ce qu'un **joker** designe (arbitrage du 30/12) ; `None` : la mesure est prise au depot **seulement si le perimetre porte un joker** (sinon le tapis lance un `git ls-files` pour une issue qui n'en a pas besoin).
     """
     pr = pr_designee(ligne)
     per = perimetre(ligne)
+    mesure = tapis_joker.mesure(list(per) + list(attribution or []), suivis)
     if pr is None:
         return A_VERIFIER, "marqueur sans PR designee : rien a verifier"
     if not per:
@@ -84,7 +77,7 @@ def verdict(ligne: str, preuve, attribution: list[str] | None = None) -> tuple[s
     if not p.integree:
         return A_VERIFIER, (f"PR #{pr} : fermee sans fusion -- la livraison n'a pas "
                             "eu lieu, l'issue reste dans la rotation")
-    couverts, partiels, manquants = couverture(list(p.fichiers), per)
+    couverts, partiels, manquants = couverture(list(p.fichiers), per, mesure)
     if manquants:
         return TRANCHE, f"PR #{pr} : diff partiel -- manque {', '.join(manquants)}"
     if partiels:
@@ -99,7 +92,7 @@ def verdict(ligne: str, preuve, attribution: list[str] | None = None) -> tuple[s
         return TRANCHE, (f"PR #{pr} : attribution globale (marqueur sans clause "
                          "`paths:`) -- le diff atteste une tranche, l'issue reste "
                          "dans la rotation")
-    etroits = [a for a in attribution if not couvert_par(a, per)]
+    etroits = [a for a in attribution if not couvert_par(a, per, mesure)]
     if etroits:
         return TRANCHE, (f"PR #{pr} : livraison complete mais perimetre plus etroit "
                          f"que l'issue -- manque {', '.join(etroits)}")
@@ -117,7 +110,8 @@ def decider(e, comments: list[dict], code: str | None, preuve) -> str | None:
     if code not in (None, "LIVREE"):
         return code
     evts = evenements(comments)
-    ev = derniere(comments)
+    livres = verifiables(evts, revocation(comments))
+    ev = livres[-1] if livres else None
     if ev is None:
         if code == "LIVREE":
             if tapis_livree.atteste_sans_pr(comments):
@@ -132,16 +126,31 @@ def decider(e, comments: list[dict], code: str | None, preuve) -> str | None:
             else:
                 e.notes.append(NOTE_INFO)
         return None
-    marque, num = ligne(ev), pr_designee(ligne(ev))
-    etat, detail = verdict(marque, preuve(num), attribution(evts))
+    marque, num = ligne(ev) + suffixe_perimetre(ev), pr_designee(ligne(ev))
+    marques = [ligne(x) + suffixe_perimetre(x) for x in livres]
+    attr = attribution(evts)
+    # La mesure des fichiers suivis n'est lue que si un perimetre porte un
+    # joker : le tapis lit des centaines d'issues par passe (revue du 31/12,
+    # lot de 02:02Z -- `test_tapis_vagues.py` ne peut pas lancer de processus).
+    entrees = [e for m in marques for e in perimetre(m)]
+    mesure = tapis_joker.mesure(entrees + list(attr or []))
+    preuve_recente = preuve(num)
+    etat, detail = verdict(marque, preuve_recente, attr, mesure)
+    if code == "LIVREE" and len(marques) > 1 and etat != COUVRE:
+        # Une PR recente non integree reste decisionnaire ; le cumul ne peut
+        # pas la masquer. Si elle est integree mais ne couvre qu'une tranche,
+        # l'union des livraisons integrees peut completer l'attribution.
+        derniere = comme_preuve(preuve_recente) if preuve_recente is not None else None
+        if derniere is not None and derniere.integree:
+            etat, detail = tapis_cumul.verdict_cumule(marques, preuve, attr, mesure)
+    # Un reste annonce par l'un des marqueurs degrade la livraison en tranche.
+    restes = [r for r in (tapis_livree.reste_annonce(m) for m in marques) if r]
     if etat == COUVRE:
-        reste = tapis_livree.reste_annonce(marque)
-        if reste is None:
+        if not restes:
             e.motif = detail
             return "LIVREE"
-        # Le marqueur de livraison LUI-MEME nomme un reste : la livraison est une tranche, l'issue reste dans la rotation (#32138).
         detail = (f"{detail} -- le marqueur de livraison nomme un reste : "
-                  f"« {reste} » -- la livraison est une tranche")
+                  f"« {restes[0]} » -- la livraison est une tranche")
     if code == "LIVREE":
         e.ecart, e.motif = None, ""
     if "attribution globale" in detail and lanes_sans_perimetre(evts):

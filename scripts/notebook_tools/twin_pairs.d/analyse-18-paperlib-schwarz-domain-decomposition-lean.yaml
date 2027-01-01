@@ -1,0 +1,11 @@
+- name: "ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean"
+  family: "SciencesCalcul/Mathematiques/Analyse"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-Rust.ipynb
+  parity_level: semantic
+  known_differences:
+    - "2026-12-30 (myia-po-2026:CoursIA, #29533 tranche Analyse) : paire inscrite apres le deplacement de la sous-serie vers SciencesCalcul/Mathematiques/Analyse/ -- le portage ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-Rust.ipynb (cree hors de cette lane, avant la tranche) (rationnels exacts) n'avait pas de fiche : il reprend le plan de 29 cellules du jumeau Python (8 de code, 0 erreur sous evcxr ; crates num-bigint 0.4, num-rational 0.4 et num-traits 0.2 cote Rust, fractions et math cote Python), et le texte de ses sorties est identique a celui du cote Python sur les 8 cellules de code, lignes vides pres (17 lignes non vides) ; aucun jumeau C# ; 8 mesures de conformite differentielle dans rust_conformance.d/analyse-18-paperlib-schwarz-domain-decomposition-lean.yaml."
+  engines:
+    python: {engine: "bibliotheque standard Python", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+    rust: {engine: "num", entry: "num"}
+  implementation_independence: distinct-engines

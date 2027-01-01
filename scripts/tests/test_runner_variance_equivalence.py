@@ -48,6 +48,26 @@ La copie porte donc desormais cette exclusion, et un scenario `PR gate`
 est compare des deux cotes. Le seuil, lui, n'a pas bouge : ni 3x, ni 2
 hits, ni 24 h, ni pool >= 4, ni mediane >= 30 s.
 
+LA COPIE FIGEE A ETE RE-ELEVEE LE 2026-12-30 (#35030)
+------------------------------------------------------
+La POPULATION de reference a change : le pool de comparaison et le numerateur
+se limitent a la flotte self-hosted. Un runner GitHub-hosted n'est ni le
+sujet de la garde ni un comparateur honnete pour elle.
+
+Mesure (log glissant de la branche `data/runner-variance-guard`, les 4
+entrees du 29/12 21:54Z au 30/12 20:28Z) : SEPT runners sur QUATRE hotes
+distincts signales -- `myia-po-2028-linux-docker-{1,2,3}`,
+`myia-po-2023-linux-docker-1`, `myia-po-2027-linux-docker-{1,5}`,
+`myia-po-2025-linux-docker-1` -- sur deux cles de job, tous en
+`conclusion: success`, ratios de 3,11 a 6,99 contre une mediane de pool de
+0,52 a 1,07 min. Aucun hote n'est singled out : le signal suivait la CLASSE
+de runner, pas un hote lent.
+
+La copie porte donc desormais le pool self-hosted, la REGLE DE POOL portee
+par l'instance lente, et l'ecarte des instances deja ecrites sous une regle
+ancienne. Le seuil, lui, n'a pas bouge : ni 3x, ni 2 hits, ni 24 h, ni pool
+>= 4, ni mediane >= 30 s.
+
 CE QUI N'EST PAS COMPARABLE
 ----------------------------
 Une entree de log dont l'horodatage est illisible : l'ancien code levait
@@ -84,6 +104,12 @@ LOG_WINDOW_HOURS = 24.0
 # Les cles de job que le comparatif NE RETIENT PAS (re-elevee #33777).
 EXCLUDED_JOB_KEYS = frozenset({"PR gate :: PR gate"})
 
+# La POPULATION de reference du comparatif (re-elevee le 2026-12-30,
+# #35030) : le pool se limite a la flotte self-hosted. Le seuil, lui, ne
+# bouge pas -- ni 3x, ni 2 hits, ni 24 h, ni pool >= 4, ni mediane >= 30 s.
+POOL_RULE = "self-hosted-only/v2"
+HOSTED_RUNNER_PREFIX = "GitHub Actions"
+
 # Empreinte de la copie figee ci-dessous. Toute retouche du temoin doit
 # passer par une decision de changer le calcul, jamais par un accident.
 # Re-epinglee le 2026-12-20 : la copie conforme au contrat (#33193).
@@ -93,7 +119,11 @@ EXCLUDED_JOB_KEYS = frozenset({"PR gate :: PR gate"})
 # change : l'instance lente conserve desormais le run, le job et la fenetre
 # de debut/fin, pour que la preuve publiee soit localisable et que deux
 # occurrences distinctes ne s'affichent pas au meme horodatage.
-EMPREINTE_FIGEE = "c0ea65e0ca9721fd9c421b7caaf49385cc95abbe379eb770ceba7c4a9d550f72"
+# Re-epinglee le 2026-12-30 : la copie porte le POOL SELF-HOSTED (#35030) --
+# meme POPULATION de reference des deux cotes, meme regle de pool portee par
+# l'instance lente, meme ecarte des instances ecrites sous une regle
+# ancienne. Le SEUIL est toujours inchange.
+EMPREINTE_FIGEE = "349595a0ce734fae0ec6524f9a6bca1cc78cf5892e6488f409671e64a9e2cdd6"
 
 # --- COPIE FIGEE DU CALCUL DE REFERENCE (0f245c44dd, re-elevee #33193, -----
 # --- puis #33777, puis #34131) ----------------------------------------------
@@ -127,6 +157,20 @@ def job_key(run: dict, job: dict) -> str:
     return f"{run.get('name') or '?'} :: {job.get('name') or '?'}"
 
 
+def runner_class(job: dict) -> str:
+    """RE-ELEVEE 2026-12-30 (#35030) : la classe du runner qui a porte le job.
+
+    Le discriminant normal est le label `self-hosted` ; sans label, on
+    tombe sur le nom du runner (`GitHub Actions N` = hosted, un nom de
+    famille = self-hosted).
+    """
+    labels = job.get("labels") or []
+    if labels:
+        return "self-hosted" if "self-hosted" in {str(label).lower() for label in labels} else "hosted"
+    name = str(job.get("runner_name") or "")
+    return "hosted" if name.startswith(HOSTED_RUNNER_PREFIX) else "self-hosted"
+
+
 def find_slow_instances(
     runs: list[dict],
     threshold: float = DEFAULT_THRESHOLD,
@@ -145,6 +189,11 @@ def find_slow_instances(
     for run in runs:
         for job in run.get("jobs", []):
             if job.get("status") != "completed" or not job.get("runner_name"):
+                continue
+            # RE-ELEVEE 2026-12-30 (#35030) : le pool et le numerateur se
+            # limitent a la flotte self-hosted. Le calcul du seuil est
+            # INCHANGE ; seule la POPULATION de reference change.
+            if runner_class(job) != "self-hosted":
                 continue
             key = job_key(run, job)
             if key in EXCLUDED_JOB_KEYS:
@@ -170,6 +219,11 @@ def find_slow_instances(
                     "pool_median_minutes": round(median, 2),
                     "ratio": round(minutes / median, 2),
                     "conclusion": job.get("conclusion"),
+                    # RE-ELEVEE 2026-12-30 (#35030) : l'instance porte la REGLE
+                    # DE POOL qui l'a produite. Elle permet a l'evaluation de
+                    # distinguer une instance mesuree sous la regle courante
+                    # d'une instance deja ecrite sous une regle ancienne.
+                    "pool_rule": POOL_RULE,
                     # RE-ELEVEE 2026-12-23 (#34131) : l'instance porte l'OCCURRENCE
                     # du run lent (run, job, debut, fin). Le calcul du seuil est
                     # INCHANGE : seuls les champs de preuve changent.
@@ -255,6 +309,12 @@ def evaluate_signals(log: list[dict], min_hits: int = DEFAULT_MIN_HITS) -> list[
             for instance in payload.get("slow", []):
                 job = str(instance.get("job") or "?")
                 if job in EXCLUDED_JOB_KEYS:
+                    continue
+                # RE-ELEVEE 2026-12-30 (#35030) : une instance deja ecrite
+                # sous une regle de pool ancienne a ete comparee a un pool
+                # melange (hosted + self-hosted) : elle est ECARTEE. Le
+                # calcul du seuil est INCHANGE.
+                if str(instance.get("pool_rule") or "") != POOL_RULE:
                     continue
                 record["by_job"].setdefault(job, []).append(
                     {"ts": entry.get("ts"), **instance})
@@ -479,6 +539,8 @@ def test_le_seuil_est_inchange():
     assert decision.LOG_WINDOW_HOURS == LOG_WINDOW_HOURS
     # Le perimetre du comparatif (#33777) : meme cle exclue des deux cotes.
     assert decision.EXCLUDED_JOB_KEYS == EXCLUDED_JOB_KEYS
+    # La population de reference (#35030) : meme pool des deux cotes.
+    assert decision.POOL_RULE == POOL_RULE
 
 
 def test_les_scenarios_d_equivalence_sont_compares_sans_ecart():

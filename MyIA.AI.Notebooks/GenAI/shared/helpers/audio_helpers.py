@@ -53,25 +53,28 @@ def save_audio(data: np.ndarray, sr: int, path: str, format: Optional[str] = Non
     logger.info(f"Audio sauvegarde : {output_path} ({len(data)/sr:.1f}s, {sr}Hz)")
 
 
-def play_audio(data: np.ndarray, sr: int):
-    """Joue un audio dans un notebook Jupyter via IPython.display.Audio.
+def play_audio(data: np.ndarray, sr: int, keep_wav: bool = False):
+    """Joue un audio dans un notebook Jupyter via le bundle MIME partage.
+
+    Le son passe par le meme chemin que `display_audio_array` : publie en MP3
+    quand l'encodeur est disponible, en WAV sinon (#35458).
 
     Args:
         data: Numpy array des echantillons
         sr: Sample rate
+        keep_wav: Publier le WAV d'origine (echantillon exact necessaire)
     """
-    from IPython.display import Audio, display
-    display(Audio(data=data, rate=sr))
+    display_audio_array(data, sr, keep_wav=keep_wav)
 
 
-def play_audio_file(path: str):
-    """Joue un fichier audio dans un notebook Jupyter.
+def play_audio_file(path: str, keep_wav: bool = False):
+    """Joue un fichier audio dans un notebook Jupyter via le bundle MIME partage.
 
     Args:
         path: Chemin vers le fichier audio
+        keep_wav: Publier le WAV d'origine (echantillon exact necessaire)
     """
-    from IPython.display import Audio, display
-    display(Audio(filename=str(path)))
+    display_audio_file(path, keep_wav=keep_wav)
 
 
 # ============================================================================
@@ -403,15 +406,19 @@ def synthesize_tts_api(text: str, api_url: Optional[str] = None,
     return audio_bytes
 
 
-def play_audio_bytes(audio_bytes: bytes, format: str = "mp3"):
-    """Joue des bytes audio dans un notebook Jupyter.
+def play_audio_bytes(audio_bytes: bytes, format: str = "mp3", keep_wav: bool = False):
+    """Joue des bytes audio dans un notebook Jupyter via le bundle MIME partage.
+
+    Le type publie est deduit des octets eux-memes ; `format` n'est qu'un
+    indice et ne force pas l'encodage. Un flux WAV est reencode en MP3 quand
+    l'encodeur est disponible (#35458).
 
     Args:
         audio_bytes: Donnees audio brutes
-        format: Format audio (mp3, wav, etc.)
+        format: Format audio attendu (mp3, wav, etc.)
+        keep_wav: Publier le WAV d'origine (echantillon exact necessaire)
     """
-    from IPython.display import Audio, display
-    display(Audio(data=audio_bytes, autoplay=False))
+    display_audio_bundle(audio_bytes, keep_wav=keep_wav)
 
 
 # ============================================================================
@@ -445,20 +452,88 @@ def _sniff_audio_mimetype(audio_bytes: bytes) -> str:
     return "audio/mpeg"
 
 
+# ---------------------------------------------------------------------------
+# Encodage MP3 : publier le son compresse (#35458)
+# ---------------------------------------------------------------------------
+# Un WAV non compresse pese environ dix fois le poids du meme son en MP3, et
+# le bundle `audio/*` est ecrit deux fois dans le JSON du carnet (cle
+# `audio/*` + HTML de la meme sortie). `soundfile` sait ecrire du MP3 quand
+# libsndfile est >= 1.1 ; sinon le WAV est conserve et une ligne le dit. Le
+# WAV reste disponible par `keep_wav=True` pour les carnets ou l'echantillon
+# exact compte (mesure de spectre, separation de sources).
+
+_MP3_ENCODING_AVAILABLE: Optional[bool] = None
+
+
+def mp3_encoding_available() -> bool:
+    """Vrai si `soundfile` sait encoder en MP3 sur cette machine.
+
+    Le resultat est memorise : la detection passe par `available_formats()`,
+    qui interroge la bibliotheque native.
+    """
+    global _MP3_ENCODING_AVAILABLE
+    if _MP3_ENCODING_AVAILABLE is None:
+        try:
+            import soundfile as sf
+            _MP3_ENCODING_AVAILABLE = "MP3" in sf.available_formats()
+        except Exception as exc:  # soundfile absent ou illisible
+            logger.warning("Detection de l'encodeur MP3 impossible : %s", exc)
+            _MP3_ENCODING_AVAILABLE = False
+    return _MP3_ENCODING_AVAILABLE
+
+
+def wav_bytes_to_mp3(wav_bytes: bytes) -> Optional[bytes]:
+    """Reencode un flux WAV en MP3. None si l'encodage est indisponible.
+
+    L'echantillonnage et le nombre de canaux sont conserves ; seul
+    l'encodage change (MP3 est avec perte, d'ou `keep_wav`).
+    """
+    if not mp3_encoding_available():
+        return None
+    try:
+        import io
+
+        import soundfile as sf
+
+        samples, sr = sf.read(io.BytesIO(wav_bytes))
+        buffer = io.BytesIO()
+        sf.write(buffer, samples, sr, format="MP3")
+        return buffer.getvalue()
+    except Exception as exc:
+        logger.warning("Encodage MP3 impossible (%s) : le WAV est conserve.", exc)
+        return None
+
+
 def display_audio_bundle(audio_bytes: bytes, mimetype: Optional[str] = None,
-                         autoplay: bool = False):
+                         autoplay: bool = False, keep_wav: bool = False):
     """Publie des bytes audio en bundle MIME complet (audio/* + text/html).
+
+    Un flux WAV est reencode en MP3 quand `soundfile` le permet : le carnet
+    s'allege d'un facteur cinq a dix (#35458). `keep_wav=True` garde le WAV
+    d'origine (echantillon exact necessaire). Si l'encodeur MP3 manque, le
+    WAV est publie tel quel et une ligne le dit.
 
     Args:
         audio_bytes: Donnees audio brutes (WAV, MP3, ...)
         mimetype: Type MIME explicite (None = sniffing automatique)
         autoplay: Lecture automatique dans le navigateur
+        keep_wav: Ne pas reencoder en MP3
     """
     import base64
     from IPython.display import display
 
     if not mimetype:
         mimetype = _sniff_audio_mimetype(audio_bytes)
+    if mimetype == "audio/wav" and not keep_wav:
+        mp3_bytes = wav_bytes_to_mp3(audio_bytes)
+        if mp3_bytes:
+            logger.info("Audio publie en MP3 : %d octets WAV -> %d octets MP3",
+                        len(audio_bytes), len(mp3_bytes))
+            audio_bytes = mp3_bytes
+            mimetype = "audio/mpeg"
+        else:
+            print("[audio] Encodage MP3 indisponible sur cette machine : "
+                  "le WAV est publie tel quel.")
     b64 = base64.b64encode(audio_bytes).decode("ascii")
     autoplay_attr = " autoplay" if autoplay else ""
     html = (
@@ -473,28 +548,35 @@ def display_audio_bundle(audio_bytes: bytes, mimetype: Optional[str] = None,
     }, raw=True)
 
 
-def display_audio_file(path: str, autoplay: bool = False):
+def display_audio_file(path: str, autoplay: bool = False, keep_wav: bool = False):
     """Lit un fichier audio sur disque et publie un bundle MIME audio/*.
 
     Args:
         path: Chemin vers le fichier audio (le MIME est deduit de l'extension)
         autoplay: Lecture automatique dans le navigateur
+        keep_wav: Publier le WAV d'origine (echantillon exact necessaire)
     """
     path = Path(path)
     audio_bytes = path.read_bytes()
     mimetype = AUDIO_MIME_BY_SUFFIX.get(path.suffix.lower())
     if not mimetype:
         mimetype = _sniff_audio_mimetype(audio_bytes)
-    display_audio_bundle(audio_bytes, mimetype=mimetype, autoplay=autoplay)
+    display_audio_bundle(audio_bytes, mimetype=mimetype, autoplay=autoplay,
+                         keep_wav=keep_wav)
 
 
-def display_audio_array(samples, rate: int, autoplay: bool = False):
-    """Encode un tableau numpy en WAV et publie un bundle MIME audio/wav.
+def display_audio_array(samples, rate: int, autoplay: bool = False,
+                        keep_wav: bool = False):
+    """Encode un tableau numpy et publie un bundle MIME audio/*.
+
+    Le tableau est encode en WAV puis, sauf `keep_wav=True`, reencode en MP3
+    par `display_audio_bundle` quand l'encodeur est disponible (#35458).
 
     Args:
         samples: Tableau numpy (int16 ou float dans [-1, 1]), mono ou stereo
         rate: Sample rate
         autoplay: Lecture automatique dans le navigateur
+        keep_wav: Publier le WAV (echantillon exact necessaire)
     """
     import io
     import wave
@@ -523,7 +605,8 @@ def display_audio_array(samples, rate: int, autoplay: bool = False):
         w.setsampwidth(2)
         w.setframerate(rate)
         w.writeframes(frames)
-    display_audio_bundle(buf.getvalue(), mimetype="audio/wav", autoplay=autoplay)
+    display_audio_bundle(buf.getvalue(), mimetype="audio/wav", autoplay=autoplay,
+                         keep_wav=keep_wav)
 
 
 # ============================================================================

@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.argumentation.narrative_information import (  # noqa: E402
     PRESERVES_HIGH, PRESERVES_MID,
+    axes_lus,
     composite_preservation_score,
     coverage_score,
     extract_atomes_from_state,
@@ -248,6 +249,35 @@ def test_extract_atomes_from_state_axes_vides_ignores():
     assert all(a for a in atoms)
 
 
+def test_extract_atomes_from_state_lit_un_etat_reel():
+    """Un etat d'analyse reel nomme ses axes autrement : tous doivent etre lus.
+
+    Cherches sous leur seul nom court, quatre axes sur cinq etaient absents
+    de la trace, qui se reduisait au contre-argument, sans aucun signal.
+    """
+    state = {
+        "identified_arguments": {
+            "arg_1": "Jamais cite par un axe, donc hors trace.",
+            "arg_2": "Economie chiffree."},
+        "identified_fallacies": {
+            "f_1": {"type": "popularite", "justification": "Adoption massive."}},
+        "argument_quality_scores": {
+            "arg_3": {"scores": {"pertinence": 0.7}, "score": 0.7}},
+        "counter_arguments": [{"counter_content": "Conflit documente."}],
+        "propositional_analysis_results": [{"satisfiable": True}],
+        "fol_analysis_results": [{"consistent": False, "formulas": ["Rassure(reforme)"]}],
+        "dung_frameworks": {
+            "af_1": {"attacks": [["arg_2", "arg_2"]], "semantics": "grounded"}},
+    }
+    assert extract_atomes_from_state(state) == [
+        "popularite", "adoption", "massive", "pertinence", "conflit",
+        "documente", "rassure", "reforme", "economie", "chiffree", "grounded",
+    ]
+    # Un verdict seul (True) n'apporte aucun texte : l'axe ne compte pas.
+    assert axes_lus(state) == [
+        "fallacies", "quality", "counter_arguments", "formal_fol", "dung"]
+
+
 def test_extract_atomes_from_restitution_split_3_actes():
     """La regex split correctement les 3 actes et preserve l'ordre."""
     md = """# Rapport
@@ -268,6 +298,13 @@ theta iota kappa
     # theta avant iota avant kappa (ordre intra-acte)
     assert atoms.index("theta") < atoms.index("iota")
     assert atoms.index("iota") < atoms.index("kappa")
+
+
+def test_extract_atomes_from_restitution_lit_un_acte_long_en_entier():
+    """Un acte reel porte plus de 64 mots distincts : sa fin compte aussi."""
+    mots = [f"mot{i:03d}" for i in range(150)]
+    atoms = extract_atomes_from_restitution("## Acte II\n" + " ".join(mots))
+    assert atoms[-1] == "mot149"
 
 
 # ---------------------------------------------------------------------------

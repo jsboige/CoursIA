@@ -4636,6 +4636,170 @@ class TestIgnoredJunction29365:
         assert "cible-absente" in refus[0], refus[0]
 
 
+# ---------------------------------------------------------------------------
+# #35345 -- jonction DANS un dossier ignore (.lake/packages) : git s'arrete
+# au dossier ignore, la jonction n'est jamais candidate de la garde.
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="#35345 : jonction NTFS")
+class TestIgnoredJunctionNestedInIgnoredDir35345:
+    """#35345 : la garde de #29365 lit la liste `!!` du porcelain, et git
+    s'arrete au dossier ignore : pour une jonction placee DANS ce dossier
+    (`.lake/packages` -> le `packages` du clone principal), il n'affiche
+    que `.lake/`. La jonction n'est donc jamais candidate, `git worktree
+    remove` la suit et vide sa cible -- mesuree par Maintenance le 28/12 :
+    retrait en code 0, cible de 6 fichiers a 0.
+
+    Le correctif descend dans chaque dossier ignore a la recherche de
+    points de reanalyse, sans jamais traverser un lien. Ces tests sont
+    rouges sur `main` (la jonction nestee n'est pas detachee) et verts
+    avec le correctif.
+    """
+
+    def _farm_with_nested_junction(self, tmp_path):
+        """Depot temoin + worktree + jonction `.lake/packages` + cible.
+
+        La cible porte 6 fichiers : c'est le chiffre de la reproduction
+        de Maintenance (6 -> 0). Le `.gitignore` ignore `.lake/` ENTIER :
+        le porcelain ne rend donc que `.lake/`, jamais `.lake/packages`.
+        """
+        super, wt = _make_repo_with_feature_worktree(tmp_path)
+        (wt / ".gitignore").write_text(".lake/\n", encoding="utf-8")
+        _git_ok(str(wt), "add", ".gitignore")
+        _git_ok(str(wt), "commit", "-m", "ignore .lake")
+        (wt / ".lake").mkdir()
+        cible = tmp_path / "shared_packages"
+        cible.mkdir()
+        for i in range(6):
+            (cible / f"pkg{i}.lean").write_text(f"p{i}", encoding="utf-8")
+        _make_junction(wt / ".lake" / "packages", cible)
+        return super, wt, cible
+
+    def test_nested_junction_is_detached_by_the_cleanup_alone(self, tmp_path):
+        """Le geste bas niveau : la jonction nestee part, la cible survit.
+
+        Sur `main`, `unlink_ignored_links` ne descend pas dans `.lake/` :
+        `liens` est vide et la jonction reste en place -- rouge.
+        """
+        base = tmp_path / "wt"
+        (base / ".lake").mkdir(parents=True)
+        cible = tmp_path / "partage"
+        cible.mkdir()
+        for i in range(3):
+            (cible / f"pkg{i}.lean").write_text(f"p{i}", encoding="utf-8")
+        link = base / ".lake" / "packages"
+        _make_junction(link, cible)
+
+        wt = _make_status(path=str(base), ignored_extra=[".lake/"])
+        liens, refus = pmw.unlink_ignored_links(wt)
+
+        assert not refus, refus
+        assert [lien["chemin"] for lien in liens] == [".lake/packages"], liens
+        assert not link.exists(), "la jonction nestee doit etre detachee"
+        assert sorted(p.name for p in cible.iterdir()) == [
+            "pkg0.lean", "pkg1.lean", "pkg2.lean"], "la cible a perdu des fichiers"
+
+    def test_nested_junction_survives_the_full_removal(self, tmp_path,
+                                                       monkeypatch):
+        """Le chemin nominal complet : diagnose -> detachement -> retrait.
+
+        La sequence exacte de l'apply : la jonction nestee est detachee
+        AVANT `git worktree remove`, qui ne suit donc plus rien. Sur
+        `main`, la jonction reste et le retrait vide la cible (6 -> 0).
+        """
+        super, wt, cible = self._farm_with_nested_junction(tmp_path)
+        monkeypatch.setattr(
+            pmw, "lookup_pr_for_branch",
+            lambda branch, head_sha=None: {
+                "number": 424244, "state": "MERGED",
+                "url": "https://example/pr/424244",
+                "headRefName": branch,
+            },
+        )
+        monkeypatch.chdir(super)
+
+        s = pmw.diagnose_worktree(str(wt), str(super))
+        assert s.decision == "REMOVE", (
+            f"une jonction ignoree nestee ne doit pas bloquer le retrait : "
+            f"{s.refusal_reason}")
+        liens, refus = pmw.unlink_ignored_links(s)
+        assert not refus, refus
+        assert [lien["chemin"] for lien in liens] == [".lake/packages"], liens
+        pmw.clean_tolerated_artifacts(s)
+        ok, stderr = pmw.apply_removal(s)
+        assert ok, f"retrait echoue : {stderr}"
+        assert not wt.exists(), "le worktree doit avoir quitte le disque"
+
+        assert cible.is_dir(), "la cible de la jonction doit survivre"
+        assert sorted(p.name for p in cible.iterdir()) == [
+            f"pkg{i}.lean" for i in range(6)], "la cible a perdu des fichiers"
+        assert not pmw.verifier_cible_lien(liens), (
+            "la verification d'apres-retrait doit passer")
+
+    def test_descent_never_traverses_a_link_inside_the_ignored_dir(
+            self, tmp_path):
+        """Controle negatif : un lien dedans n'est pas suivi par la descente.
+
+        `.lake/alias` -> `outside` (un repertoire hors worktree). `outside`
+        porte lui-meme une jonction `inner` vers la cible. La descente
+        detache `alias` mais NE DESCEND PAS dedans : `inner` reste en
+        place. Traverser un lien ferait echouer l'assertion sur `inner`
+        (ou, pire, detacherait un lien hors du worktree vise).
+        """
+        base = tmp_path / "wt"
+        (base / ".lake").mkdir(parents=True)
+        cible = tmp_path / "cible"
+        cible.mkdir()
+        (cible / "keep.txt").write_text("k", encoding="utf-8")
+        outside = tmp_path / "outside"
+        outside.mkdir()
+        inner = outside / "inner"
+        _make_junction(inner, cible)
+        _make_junction(base / ".lake" / "alias", outside)
+
+        wt = _make_status(path=str(base), ignored_extra=[".lake/"])
+        liens, refus = pmw.unlink_ignored_links(wt)
+
+        assert not refus, refus
+        assert [lien["chemin"] for lien in liens] == [".lake/alias"], liens
+        assert not (base / ".lake" / "alias").exists(), "alias doit partir"
+        assert pmw.is_link_like(inner), (
+            "la descente a traverse le lien : `inner` doit rester en place")
+        assert (cible / "keep.txt").read_text(encoding="utf-8") == "k"
+
+    def test_unreadable_ignored_dir_is_a_refusal_not_silence(
+            self, tmp_path, monkeypatch):
+        """Un parcours en echec (droits, chemin trop long) = refus nomme.
+
+        Le scandir de `.lake/` leve PermissionError : l'organe ne doit pas
+        poursuivre en silence comme si le dossier etait vide -- le retrait
+        est REFUSE avec un motif nomme (fail-closed).
+        """
+        base = tmp_path / "wt"
+        (base / ".lake").mkdir(parents=True)
+        (base / ".lake" / "build.txt").write_text("b", encoding="utf-8")
+        real_scandir = os.scandir
+        lake = str(base / ".lake")
+
+        def _failing_scandir(path, *args, **kwargs):
+            if os.fspath(path) == lake:
+                raise PermissionError(13, "Acces refuse", lake)
+            return real_scandir(path, *args, **kwargs)
+
+        monkeypatch.setattr(os, "scandir", _failing_scandir)
+        wt = _make_status(path=str(base), ignored_extra=[".lake/"])
+        liens, refus = pmw.unlink_ignored_links(wt)
+
+        assert not liens, liens
+        assert len(refus) == 1, refus
+        assert refus[0].startswith("reparse_point:.lake"), refus[0]
+        assert " -> parcours-impossible:" in refus[0], refus[0]
+        with pytest.raises(pmw.LienIgnoreRefuse) as exc:
+            pmw.clean_tolerated_artifacts(wt)
+        assert "parcours-impossible" in exc.value.motif, exc.value.motif
+
+
 class TestBranchPatchIdOnRealGit:
     """#20067 : la jambe elargie, mesuree sur un depot jetable reel.
 

@@ -1,0 +1,181 @@
+# Conformité différentielle de SERRE-09-congruences-tau-lacunarite-delta (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c12: figure côté Python, 4 ligne(s) de son texte mesurée(s)
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c6_text : lignes déclarées par la spec (#35132, Tolerances, cellule 6) : réconciliation de séquences -- absent côté Rust : « = tau(-24)... », « p <= 37 » (4 ligne(s) retirée(s) côté Python) ; propres à Rust : « tau(2*3) : », « tau(2*5) : », « tau(2*7) : », « p <= 23 » (4 ligne(s) retirée(s) côté Rust) ; 1 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 1 ligne(s) vide(s) côté Python, 1 côté Rust -- tolérance : absentes côté Rust ; propres au jumeau Rust -- 1 mesure de séquence
+- name: "SERRE-09-congruences-tau-lacunarite-delta"
+  family: "SciencesCalcul/Mathematiques/Serre100"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Rust.ipynb
+  measures:
+    - id: c3_text
+      description: "Sortie de la cellule 3, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c6_text
+      description: "Sortie de la cellule 6 : séquence identique au jumeau Python après réconciliation des lignes déclarées (1 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#35132, Tolerances, cellule 6))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "\\A(multiplicativite\\ gcd=1,\\ m,n\\ <=\\ 200\\ :\\ 0\\ violation\\(s\\))[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ tau\\(2\\*3\\)\\ =\\ tau\\(\\-24\\)\\.\\.\\.\\ tau\\(2\\)=\\-24,\\ tau\\(3\\)=252,\\ tau\\(6\\)=\\-6048\\ =\\ \\-24\\*252[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ tau\\(2\\*5\\)\\ =\\ tau\\(\\-24\\)\\.\\.\\.\\ tau\\(2\\)=\\-24,\\ tau\\(5\\)=4830,\\ tau\\(10\\)=\\-115920\\ =\\ \\-24\\*4830[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ tau\\(2\\*7\\)\\ =\\ tau\\(\\-24\\)\\.\\.\\.\\ tau\\(2\\)=\\-24,\\ tau\\(7\\)=\\-16744,\\ tau\\(14\\)=401856\\ =\\ \\-24\\*\\-16744[ \\t]*(?:\\r\\n|\\r|\\n)recurrence\\ premier,\\ p\\ <=\\ 37\\ :\\ 0\\ violation\\(s\\)\\ \\|\\ premiers\\ testes\\ :\\ 12[ \\t]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "\\A(multiplicativite\\ gcd=1,\\ m,n\\ <=\\ 200\\ :\\ 0\\ violation\\(s\\))[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ tau\\(2\\*3\\)\\ :\\ tau\\(2\\)=\\-24,\\ tau\\(3\\)=252,\\ tau\\(6\\)=\\-6048\\ =\\ \\-24\\*252[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ tau\\(2\\*5\\)\\ :\\ tau\\(2\\)=\\-24,\\ tau\\(5\\)=4830,\\ tau\\(10\\)=\\-115920\\ =\\ \\-24\\*4830[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ tau\\(2\\*7\\)\\ :\\ tau\\(2\\)=\\-24,\\ tau\\(7\\)=\\-16744,\\ tau\\(14\\)=401856\\ =\\ \\-24\\*\\-16744[ \\t]*(?:\\r\\n|\\r|\\n)recurrence\\ premier,\\ p\\ <=\\ 23\\ :\\ 0\\ violation\\(s\\)\\ \\|\\ premiers\\ testes\\ :\\ 9[ \\t]*\\s*\\Z"
+          transform: text
+    - id: c9_text
+      description: "Sortie de la cellule 9, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c12_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 12"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(premiers\\ testes\\ :\\ 62\\ \\(2\\ \\.\\.\\ 293\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(premiers\\ testes\\ :\\ 62\\ \\(2\\ \\.\\.\\ 293\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c12_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 12"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(ratio\\ max\\ :\\ 0\\.9594\\ atteint\\ en\\ p\\ =\\ 103\\ \\(tau\\(103\\)\\ =\\ \\-225755128648\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(ratio\\ max\\ :\\ 0\\.9594\\ atteint\\ en\\ p\\ =\\ 103\\ \\(tau\\(103\\)\\ =\\ \\-225755128648\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c12_fig3
+      description: "Ligne 3 du texte imprimé avec la figure de la cellule 12"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(ratio\\ min\\ :\\ 0\\.0089\\ atteint\\ en\\ p\\ =\\ 43)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(ratio\\ min\\ :\\ 0\\.0089\\ atteint\\ en\\ p\\ =\\ 43)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c12_fig4
+      description: "Ligne 4 du texte imprimé avec la figure de la cellule 12"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(borne\\ violée\\ :\\ NON\\ —\\ le\\ maximum\\ observe\\ frôle\\ 1\\ sans\\ le\\ franchir)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(borne\\ violée\\ :\\ NON\\ —\\ le\\ maximum\\ observe\\ frôle\\ 1\\ sans\\ le\\ franchir)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c15_text
+      description: "Sortie de la cellule 15, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c17_text
+      description: "Sortie de la cellule 17, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c20_text
+      description: "Sortie de la cellule 20, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c21_text
+      description: "Sortie de la cellule 21, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c22_text
+      description: "Sortie de la cellule 22, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text

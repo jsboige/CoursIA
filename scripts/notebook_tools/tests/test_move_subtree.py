@@ -387,11 +387,78 @@ def test_apply_flat_leaves_untracked_files_and_says_so(tmp_path, monkeypatch, ca
     assert f"non deplace(s), reste(nt) sous {SRC} : Jauge" in out
 
 
-@pytest.mark.parametrize("src,dst", [(SRC, f"{SRC}/X"), (f"{SRC}/X", SRC)])
-def test_refuses_nested(tmp_path, monkeypatch, src, dst):
+@pytest.mark.parametrize("src,dst", [
+    (SRC, SRC),
+    (SRC, f"{SRC}/X"),
+    # ancetre de la source, plus haut que son parent direct (invariant I5)
+    (f"{SRC}/Jauge/Fils", SRC),
+])
+def test_refuses_nested(tmp_path, monkeypatch, capsys, src, dst):
     repo = _repo(tmp_path, _base_files())
     monkeypatch.chdir(repo)
     assert ms.main([src, dst]) == 2
+    assert "source et destination imbriquees" in capsys.readouterr().err
+
+
+def test_apply_remonte_un_sous_dossier_vers_son_parent(tmp_path, monkeypatch, capsys):
+    """Remontee vers le parent direct (invariant I5, lot 1 de #34916 : les carnets
+    d'une serie ranges sous `notebooks/`) : renommages a plat chez les freres,
+    liens recalcules des deux cotes, le dossier source disparait une fois vide."""
+    host = "MyIA.AI.Notebooks/ML/Serie"
+    src = f"{host}/notebooks"
+    files = {
+        f"{src}/Serie-01.ipynb": _nb(
+            "[retour](../README.md) [donnees](../data/p.csv) [suite](Serie-02.ipynb)"),
+        f"{src}/Serie-02.ipynb": _nb("[retour](../README.md)"),
+        f"{host}/README.md": "[carnets](notebooks/Serie-01.ipynb)\n",
+        f"{host}/data/p.csv": "a\n1\n",
+        "MyIA.AI.Notebooks/ML/README.md": "[un](Serie/notebooks/Serie-01.ipynb)\n",
+        "README.md": "Voir MyIA.AI.Notebooks/ML/Serie/notebooks/Serie-01.ipynb.\n",
+    }
+    repo = _repo(tmp_path, files)
+    subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c",
+                    "user.email=t@t", "commit", "-qm", "base"], check=True)
+    monkeypatch.chdir(repo)
+    assert ms.main([src, host, "--apply"]) == 0
+    assert not (repo / src).exists()
+    staged = subprocess.run(["git", "-c", "core.quotePath=false", "diff",
+                             "--cached", "--name-status", "-M"],
+                            capture_output=True, text=True, encoding="utf-8",
+                            errors="replace", check=True).stdout.splitlines()
+    assert len(staged) == 2 and all(line.startswith("R100") for line in staged), staged
+    # le carnet monte d'un niveau : ses liens vers l'exterieur perdent un `../`,
+    # le lien entre deux carnets deplaces ensemble ne bouge pas
+    monte = (repo / f"{host}/Serie-01.ipynb").read_text(encoding="utf-8")
+    assert "](README.md)" in monte and "](data/p.csv)" in monte
+    assert "](Serie-02.ipynb)" in monte and "../" not in monte
+    # les referents de l'hote et d'ailleurs suivent le nouvel emplacement
+    hote = (repo / f"{host}/README.md").read_text(encoding="utf-8")
+    assert "(Serie-01.ipynb)" in hote and "notebooks/" not in hote
+    assert "(Serie/Serie-01.ipynb)" in \
+        (repo / "MyIA.AI.Notebooks/ML/README.md").read_text(encoding="utf-8")
+    racine = (repo / "README.md").read_text(encoding="utf-8")
+    assert "ML/Serie/Serie-01.ipynb.\n" in racine and "notebooks/" not in racine
+    assert "renommage(s) a plat" in capsys.readouterr().out
+
+
+def test_refuses_remonte_sur_un_nom_deja_pris_chez_le_frere(
+        tmp_path, monkeypatch, capsys):
+    """Remontee vers le parent direct : un fichier du parent porte deja le nom
+    d'un fichier de la source. Refus avant le premier renommage, fichier nomme."""
+    repo = _repo(tmp_path, _base_files())
+    subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c",
+                    "user.email=t@t", "commit", "-qm", "base"], check=True)
+    monkeypatch.chdir(repo)
+    assert ms.main([f"{SRC}/Jauge", SRC, "--apply"]) == 1
+    err = capsys.readouterr().err
+    assert "nom deja pris a la destination (1)" in err
+    assert f"   {SRC}/README.md" in err
+    staged = subprocess.run(["git", "-c", "core.quotePath=false", "diff", "--cached",
+                             "--name-status"], capture_output=True, text=True,
+                            encoding="utf-8", errors="replace", check=True).stdout
+    assert staged == ""
+    assert (repo / f"{SRC}/Jauge/Jauge-01.ipynb").exists()
+    assert not (repo / f"{SRC}/Jauge-02.ipynb").exists()
 
 
 def test_code_paths_after_apply_and_cli(tmp_path):

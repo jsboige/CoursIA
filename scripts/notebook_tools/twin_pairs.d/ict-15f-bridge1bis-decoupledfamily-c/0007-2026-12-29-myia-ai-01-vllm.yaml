@@ -1,0 +1,13 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 87acd818affc2a735a33bdd1810edd389a49c73f
+csharp_sha: c79d3b95df831d931bd35dbc1fd0e526165f8584
+content_python_sha: abe870a667002b0f806e4240524c736aa6d787202225ad8e6e8646f4f6e55560
+content_csharp_sha: 47b02fd7d7d02484f1193d46bd4a917e1b7f146804c63385c03777ec2e1f5795
+rust_sha: 4ade2e3245aee03d99a5a93ad22b3ad3e32f4967
+content_rust_sha: 9f9a37e9bc55e5e8e56c7f3c88645cc8f4c38fef64e73df299292c98e7be54e1
+reason: 'ICT-15f : jumeau Rust relu en entier (sorties, figure, textes). Depuis la
+  derniere attestation, la premiere cellule du carnet Rust gagne la ligne de navigation
+  vers les versions Python et C# (revue du 29/12) ; code et sorties inchanges. Le
+  carnet Python ne gagne que le lien vers le jumeau Rust.'
+audit_kind: manual

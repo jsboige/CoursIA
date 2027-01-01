@@ -777,7 +777,7 @@ $$
 
 </TeachingStep>
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb" target="_blank" rel="noopener">Infer-02-Gaussian-Mixtures-CSharp</a> (gaussiennes, lois conjuguées) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-15-Sparse-Gaussian-Process.ipynb" target="_blank" rel="noopener">Infer-15-Sparse-Gaussian-Process</a> (processus gaussiens, classification probit).</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb" target="_blank" rel="noopener">Infer-02-Gaussian-Mixtures-CSharp</a> (gaussiennes, lois conjuguées) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-15-Sparse-Gaussian-Process-CSharp.ipynb" target="_blank" rel="noopener">Infer-15-Sparse-Gaussian-Process-CSharp</a> (processus gaussiens, classification probit).</p>
 
 ---
 layout: default
@@ -1026,7 +1026,7 @@ layout: section
 - **Besoin d'introduire le temps (ou l'espace) dans nos modèles**
 - Exemples modernes : vehicules autonomes (fusion capteurs), LLMs contextuels (attention temporelle)
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-13-Sequences.ipynb" target="_blank" rel="noopener">Infer-13-Sequences</a> (HMM, séries temporelles) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-16-Kalman-Filter-CSharp.ipynb" target="_blank" rel="noopener">Infer-16-Kalman-Filter-CSharp</a> (filtres de Kalman) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-13-Sequences.ipynb" target="_blank" rel="noopener">PyMC-13-Sequences</a> (jumeau PyMC).</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-13-Sequences-CSharp.ipynb" target="_blank" rel="noopener">Infer-13-Sequences-CSharp</a> (HMM, séries temporelles) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-16-Kalman-Filter-CSharp.ipynb" target="_blank" rel="noopener">Infer-16-Kalman-Filter-CSharp</a> (filtres de Kalman) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-13-Sequences.ipynb" target="_blank" rel="noopener">PyMC-13-Sequences</a> (jumeau PyMC).</p>
 
 
 ---
@@ -1589,7 +1589,7 @@ class: fig
 
 </TeachingStep>
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-13-Sequences.ipynb" target="_blank" rel="noopener">Infer-13-Sequences</a> (HMM, Viterbi contre classification indépendante) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-13-Sequences.ipynb" target="_blank" rel="noopener">PyMC-13-Sequences</a> (même modèle en PyMC).</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-13-Sequences-CSharp.ipynb" target="_blank" rel="noopener">Infer-13-Sequences-CSharp</a> (HMM, Viterbi contre classification indépendante) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-13-Sequences.ipynb" target="_blank" rel="noopener">PyMC-13-Sequences</a> (même modèle en PyMC).</p>
 
 ---
 layout: default
@@ -1740,7 +1740,7 @@ class: nb-map nb-k96
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">HMM et Viterbi</p><p class="nb-what">Séquences d’états cachés : Viterbi contre une classification point par point, coût O(T·K²).</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-13-Sequences.ipynb" target="_blank" rel="noopener">Infer-13-Sequences</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-13-Sequences.ipynb" target="_blank" rel="noopener">PyMC-13</a></p></div>
+<div class="nb-card"><p class="nb-step">HMM et Viterbi</p><p class="nb-what">Séquences d’états cachés : Viterbi contre une classification point par point, coût O(T·K²).</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-13-Sequences-CSharp.ipynb" target="_blank" rel="noopener">Infer-13-Sequences-CSharp</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-13-Sequences.ipynb" target="_blank" rel="noopener">PyMC-13</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Filtre de Kalman</p><p class="nb-what">Prédiction, correction, réglage des bruits Q et R, borne de Riccati, lissage.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-16-Kalman-Filter-CSharp.ipynb" target="_blank" rel="noopener">Infer-16-Kalman-Filter-CSharp</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-16-Kalman-Filter-Python.ipynb" target="_blank" rel="noopener">PyMC-16-Python</a></p></div>
 
@@ -1748,13 +1748,13 @@ class: nb-map nb-k96
 
 <div class="nb-card"><p class="nb-step">Analyse de survie</p><p class="nb-what">Durées jusqu’à l’événement, données censurées, fonctions de risque.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-18-Survival-Analysis-CSharp.ipynb" target="_blank" rel="noopener">Infer-18-Survival-Analysis-CSharp</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-18-Survival-Analysis-Python.ipynb" target="_blank" rel="noopener">PyMC-18-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Processus gaussiens</p><p class="nb-what">Une loi a priori sur les fonctions ; classification probit, base parcimonieuse.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-15-Sparse-Gaussian-Process.ipynb" target="_blank" rel="noopener">Infer-15-Sparse-Gaussian-Process</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb" target="_blank" rel="noopener">PyMC-15</a></p></div>
+<div class="nb-card"><p class="nb-step">Processus gaussiens</p><p class="nb-what">Une loi a priori sur les fonctions ; classification probit, base parcimonieuse.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-15-Sparse-Gaussian-Process-CSharp.ipynb" target="_blank" rel="noopener">Infer-15-Sparse-Gaussian-Process-CSharp</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb" target="_blank" rel="noopener">PyMC-15</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Marches aléatoires</p><p class="nb-what">Théorème de Pólya : la marche revient-elle à l’origine ? Intégrale de Watson, marche anisotrope.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Applications/Marches/Marches-01-Retour-Polya-Watson-Python.ipynb" target="_blank" rel="noopener">Marches-01</a></p></div>
 
 </div>
 
-<p class="nb-foot"><strong>À observer.</strong> Dans Infer-13-Sequences, sur la série de 120 relevés d’un capteur à trois régimes, la classification point par point compte 25 changements de régime, contre 22 en réalité et 20 pour Viterbi : à quels endroits découpe-t-elle de trop, et pourquoi Viterbi ne le fait-il pas ?</p>
+<p class="nb-foot"><strong>À observer.</strong> Dans Infer-13-Sequences-CSharp, sur la série de 120 relevés d’un capteur à trois régimes, la classification point par point compte 25 changements de régime, contre 22 en réalité et 20 pour Viterbi : à quels endroits découpe-t-elle de trop, et pourquoi Viterbi ne le fait-il pas ?</p>
 
 ---
 class: nb-concept nb-center nb-k80
@@ -2375,7 +2375,7 @@ $$
 
 - Jouer le bras d’indice maximal est optimal (récompenses escomptées, loi a priori connue). Calcul : MDP à redémarrage (*restart MDP*) dans les cas simples, sinon approximations (MDP tronqué).
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb" target="_blank" rel="noopener">DecInfer-07b-Gittins-Lean</a> (indice de Gittins, preuve Lean) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb" target="_blank" rel="noopener">DecInfer-08-Thompson-Sampling-CSharp</a> (bandits bayésiens).</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb" target="_blank" rel="noopener">DecInfer-07b-Gittins-Lean</a> (indice de Gittins, preuve Lean) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07c-Thompson-Sampling-CSharp.ipynb" target="_blank" rel="noopener">DecInfer-07c-Thompson-Sampling-CSharp</a> (bandits bayésiens).</p>
 
 ---
 layout: default
@@ -2504,7 +2504,7 @@ class: nb-map nb-k88
 
 <div class="nb-card"><p class="nb-step">MDP et solveurs</p><p class="nb-what">Itération de la valeur et de la politique, RTDP, façonnage de la récompense mesuré.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb" target="_blank" rel="noopener">DecInfer-07</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb" target="_blank" rel="noopener">DecPyMC-07</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Bandits</p><p class="nb-what">Quatre stratégies sur 20 graines, pseudo-regret, bandit non stationnaire ; Thompson bayésien.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb" target="_blank" rel="noopener">DecPyMC-07b</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb" target="_blank" rel="noopener">DecInfer-08</a></p></div>
+<div class="nb-card"><p class="nb-step">Bandits</p><p class="nb-what">Quatre stratégies sur 20 graines, pseudo-regret, bandit non stationnaire ; Thompson bayésien.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb" target="_blank" rel="noopener">DecPyMC-07b</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07c-Thompson-Sampling-CSharp.ipynb" target="_blank" rel="noopener">DecInfer-07c</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Gittins en Lean</p><p class="nb-what">L’indice de Gittins formalisé en Lean 4 ; l’énoncé du théorème y est écrit, sa preuve reste ouverte.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb" target="_blank" rel="noopener">DecInfer-07b (Lean)</a></p></div>
 
@@ -2583,7 +2583,7 @@ class: nb-map nb-k96
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Infer.NET avancé</p><p class="nb-what">Compétences (IRT), TrueSkill, modèles de sujets (LDA), modèles hiérarchiques, recommandation.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT-CSharp.ipynb" target="_blank" rel="noopener">06</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill-CSharp.ipynb" target="_blank" rel="noopener">07</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-10-Topic-Models-CSharp.ipynb" target="_blank" rel="noopener">10</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-11-Modeles-Hierarchiques-CSharp.ipynb" target="_blank" rel="noopener">11</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb" target="_blank" rel="noopener">14</a></p></div>
+<div class="nb-card"><p class="nb-step">Infer.NET avancé</p><p class="nb-what">Compétences (IRT), TrueSkill, modèles de sujets (LDA), modèles hiérarchiques, recommandation.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT-CSharp.ipynb" target="_blank" rel="noopener">06</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill-CSharp.ipynb" target="_blank" rel="noopener">07</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-10-Topic-Models-CSharp.ipynb" target="_blank" rel="noopener">10</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-11-Modeles-Hierarchiques-CSharp.ipynb" target="_blank" rel="noopener">11</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders-CSharp.ipynb" target="_blank" rel="noopener">14</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Fondations</p><p class="nb-what">Le théorème central limite par la simulation.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-Python.ipynb" target="_blank" rel="noopener">CLT Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-CSharp.ipynb" target="_blank" rel="noopener">CLT C#</a></p></div>
 

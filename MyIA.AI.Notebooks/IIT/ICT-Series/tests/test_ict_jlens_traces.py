@@ -381,6 +381,46 @@ def test_real_jlens_traces_schema(variant):
         assert e["ids"].shape[1] == K_TOPK
 
 
+def test_extract_jlens_readout_skips_unfitted_positions_and_aligns_tokens():
+    """Les positions et les tokens restent alignés, y compris au seuil de 17."""
+    torch = pytest.importorskip("torch")
+    from scripts.extract_jlens_traces import jlens_readout_topk
+
+    class Tokenizer:
+        def __init__(self, length):
+            self.length = length
+
+        def __call__(self, text, return_tensors):
+            return {"input_ids": torch.arange(self.length).unsqueeze(0)}
+
+        def convert_ids_to_tokens(self, ids):
+            return [str(i) for i in ids]
+
+    class Lens:
+        def apply(self, model, text, positions):
+            self.positions = positions
+            logits = torch.tensor([[float(p), float(p + 1)] for p in positions])
+            return {3: logits}, None, torch.arange(positions[-1] + 1).unsqueeze(0)
+
+    for length in (17, 20, 530):
+        lens = Lens()
+        ids, vals, tokens, count = jlens_readout_topk(lens, None, Tokenizer(length), "x", 3, 1)
+        end = min(length, 512)
+        assert lens.positions == list(range(16, end))
+        assert tokens == [str(i) for i in range(16, end)]
+        assert ids.shape == vals.shape == (end - 16, 1)
+        assert count == len(tokens)
+    with pytest.raises(ValueError, match="trop courte"):
+        jlens_readout_topk(Lens(), None, Tokenizer(16), "x", 3, 1)
+
+    class WrongTokenizer(Tokenizer):
+        def __call__(self, text, return_tensors):
+            return {"input_ids": torch.arange(self.length).unsqueeze(0) + 1}
+
+    with pytest.raises(ValueError, match="tokenisation"):
+        jlens_readout_topk(Lens(), None, WrongTokenizer(20), "x", 3, 1)
+
+
 def test_extract_jlens_device_cpu_is_explicit():
     """Le mode cpu ne touche aucun GPU, et la RAM annoncee est une mesure.
 

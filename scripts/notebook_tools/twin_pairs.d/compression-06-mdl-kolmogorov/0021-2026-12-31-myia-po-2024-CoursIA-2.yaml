@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-po-2024:CoursIA-2
+python_sha: ed0404d90b1be390888b4466289d63372421c5b2
+csharp_sha: 6ccab86da3337ecff1c3f9c70b8fe06b2bba244f
+content_python_sha: 0bc28c16c8bbc4aa1941346e534073ee3935802c83c5fed84a463b6c0c439b51
+content_csharp_sha: 45a494a7ac6420689823ce4780adc9e669f28195e5703c502073070dd520583f
+rust_sha: 1c793758e576edb43d1e7a072f9790efb55809f3
+content_rust_sha: 9ac8bd665e624da5877456e6be647397793433c9b4a85abebcac2a529a99da9a
+reason: section 4 re-mesuree (k emplois), lecture ajoutee, citation completee (review
+  coordinateur 31/12 22:16Z)
+audit_kind: manual

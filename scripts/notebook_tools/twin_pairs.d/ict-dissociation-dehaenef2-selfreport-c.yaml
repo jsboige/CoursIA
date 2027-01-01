@@ -1,0 +1,16 @@
+- name: "ICT-Dissociation-DehaeneF2-SelfReport C#"
+  family: IIT/ICT-Series/lentilles
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-Dissociation-DehaeneF2-SelfReport-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-Dissociation-DehaeneF2-SelfReport-CSharp.ipynb
+  parity_level: semantic
+  engines:
+    python: {engine: "numpy (module ict.dehaene_f2_dissociation)", entry: "ict/dehaene_f2_dissociation.py (run_abc_regimes, simulate, regime_score)"}
+    csharp: {engine: "code du carnet", entry: "bibliotheque standard .NET seule (NumpyRng PCG64 + ziggurat porte d'ICT-36d, bornage Lemire 32 bits d'ICT-20, QR de Gram-Schmidt modifie, valeurs propres de Jacobi cyclique, ridge par elimination de Gauss)"}
+  implementation_independence: independent-rewrite
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "La source calcule tout avec numpy (default_rng, PCG64) sur le module ict/dehaene_f2_dissociation.py ; le jumeau C# reimplemente fidelement le protocole A/B/C (substrat apparie a spectre partage, store etendu de 5 variables, score de reconnaissance symetrique, verdict pre-enregistre) en BCL seule, sans pont ni NuGet. Depuis #35720 l'aleance est reprise a l'identique (NumpyRng PCG64 + ziggurat, bornage Lemire pour rng.integers / rng.permutation) : les graines litterales reproduisent les tirages de la source et les valeurs numeriques exactes sont reproduites (0,136 / 0,306 / 0,426 ; score A +0,271 ; delta +0,289 contre 2*sigma_B = 0,073 ; verdict F2_CONFIRMED_EXTENDED_REQUIRED sur 4/4 graines), les invariants restant asserts dans les cellules."
+  known_differences:
+    - "Aleance : reprise a l'identique depuis #35720 (NumpyRng PCG64 + ziggurat, bornage Lemire 32 bits) ; les graines litterales (1001/1002/1003, 7/8, 1000*sb+1..10) reproduisent les tirages de numpy default_rng et les valeurs numeriques exactes de la source (spectre [0.654 0.669 0.675 0.697 0.700 0.803 0.808 0.864], delta +0.289). L'ancien xorshift64* declare divergent et ses valeurs (spectre [0.661 0.663 0.666 0.759 0.787 0.808 0.827 0.871], delta +0.547) sont retires."
+    - "Exercices : le jumeau C# porte les trois consignes en stubs compilables (// TODO etudiant, passifs : scoreB2 = null, dictionnaire vide, resElargi = null) ; aucune solution n'est embarquee."
+    - "Figures : SVG trace par le carnet (formateur image/svg+xml) au lieu de PNG matplotlib, memes quantites tracees et assertees avant le tracé."
+    - "Livraison (myia-po-2027:CoursIA-2, issue #35617) : portage ecrit a la main, execution reelle sur le noyau .net-csharp, 9 cellules de code, 0 erreur (3 avertissements CS8632 de contexte nullable dans la cellule de figure, sans effet), sorties commitees. La ligne du README de la serie est differée (fichier touche par des PR ouvertes) ; le lien [Version C#] du carnet Python et le lien [Version Python] du jumeau sont livres ici."

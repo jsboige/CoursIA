@@ -23,15 +23,33 @@ L'env conda `pyphi` (Python 3.9) est l'env canonique pour les 4 carnets de la st
 
 ## Installation
 
+Voie recommandée : le script d'installation, depuis la racine du dépôt. Il crée l'environnement `pyphi` et enregistre les noyaux `pyphi` et `pyphi-iit`.
+
 ```bash
-# 1. Creer l'env conda canonique
+bash MyIA.AI.Notebooks/IIT/scripts/setup_pyphi_env.sh    # Linux, macOS
+```
+
+```powershell
+powershell -File MyIA.AI.Notebooks/IIT/scripts/setup_pyphi_env.ps1    # Windows
+```
+
+Le script prend `pyemd` 0.5.1 sur conda-forge, puis installe avec `pip` une liste de paquets plus courte que `requirements.txt`.
+
+En secours, à la main :
+
+```bash
+# 1. Creer l'env conda canonique, pyemd en binaire conda-forge avant pip
 conda create -n pyphi python=3.9 -y -c conda-forge --override-channels
 conda activate pyphi
+conda install -c conda-forge --override-channels pyemd=0.5.1 -y
 pip install -r MyIA.AI.Notebooks/IIT/requirements.txt
+pip install jupyter ipykernel   # absents de requirements.txt
 
 # 2. Installer le kernel spec (user-level)
 jupyter kernelspec install scripts/kernels/pyphi-iit --name=pyphi-iit --user
 ```
+
+Limite : PyPI ne publie pas de roue `cp39` pour `pyemd` 0.5.1. Sans la ligne `conda install`, `pip install -r requirements.txt` compile les sources ; selon l'en-tête de `setup_pyphi_env.sh` (mesure sous Windows), il faut alors un compilateur, et le module compilé échoue à l'import. Cette voie manuelle n'enregistre que `pyphi-iit`, et n'a pas été rejouée de bout en bout.
 
 ## Verification
 
@@ -48,7 +66,7 @@ jupyter nbconvert --execute --inplace \
   MyIA.AI.Notebooks/IIT/ICT-Series/ICT-02-PhiTrajectories-Python.ipynb
 ```
 
-Note (cf kernels-runtime.md § "MCP jupyter-papermill HANG") : Papermill/MCP async ignore `kernel_name` et lit le `kernelspec.name` stocke dans le notebook -- c'est le kernelspec stocke qui determine l'env d'execution. Les 4 carnets strate Φ portent deja `kernelspec.name = "pyphi-iit"` (commit a venir), donc le MCP async executera bien sous Python 3.9.
+Note (cf kernels-runtime.md § "MCP jupyter-papermill HANG") : Papermill/MCP async ignore `kernel_name` et lit le `kernelspec.name` stocke dans le notebook -- c'est le kernelspec stocke qui determine l'env d'execution. Les 4 carnets strate Φ portent deja `kernelspec.name = "pyphi-iit"`, donc le MCP async executera bien sous Python 3.9.
 
 ## Pourquoi pas de chemin absolu dans `argv`
 

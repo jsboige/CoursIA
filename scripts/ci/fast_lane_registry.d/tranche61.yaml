@@ -153,7 +153,7 @@ guards:
     name: "arXiv attributions registry"
     argv: ["python", "scripts/check_arxiv_attributions.py", "--strict"]
     source: "arxiv-attributions-guard.yml"
-    paths: ["docs/reference/arxiv_attributions_registry.yaml", "scripts/check_arxiv_attributions.py", "scripts/tests/test_check_arxiv_attributions.py", ".github/workflows/arxiv-attributions-guard.yml", "MyIA.AI.Notebooks/GameTheory/GameTheory-13b-Safe-Subgame-Solving-Python.ipynb", "MyIA.AI.Notebooks/GenAI/PostTraining/PT-15-controle_interpretabilite-Python.ipynb", "MyIA.AI.Notebooks/GenAI/PostTraining/PT-16-vericoding_formal_verification-Python.ipynb", "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-37-FLens-BeliefState-Python.ipynb", "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09d-Features-Circulaires-Helice-Nombres-Python.ipynb", "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-05-Phenomenes-de-Generalisation-Python.ipynb", "MyIA.AI.Notebooks/ML/OrchestrationAgents/Day4-Foundations/OA-08-ADK-Introduction-Python.ipynb", "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-07-L4-Decision-Transformer-Python.ipynb", "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-Python.ipynb", "MyIA.AI.Notebooks/Sudoku/Sudoku-16-NeuralNetwork-Python.ipynb", "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-10-empilements-borne-lp-cohn-elkies-Python.ipynb", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    paths: ["docs/reference/arxiv_attributions_registry.yaml", "scripts/check_arxiv_attributions.py", "scripts/tests/test_check_arxiv_attributions.py", ".github/workflows/arxiv-attributions-guard.yml", "MyIA.AI.Notebooks/GameTheory/GameTheory-13b-Safe-Subgame-Solving-Python.ipynb", "MyIA.AI.Notebooks/GenAI/PostTraining/PT-15-controle_interpretabilite-Python.ipynb", "MyIA.AI.Notebooks/GenAI/PostTraining/PT-16-vericoding_formal_verification-Python.ipynb", "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-37-FLens-BeliefState-Python.ipynb", "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09d-Features-Circulaires-Helice-Nombres-Python.ipynb", "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb", "MyIA.AI.Notebooks/ML/OrchestrationAgents/Day4-Foundations/OA-08-ADK-Introduction-Python.ipynb", "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-07-L4-Decision-Transformer-Python.ipynb", "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-Python.ipynb", "MyIA.AI.Notebooks/Sudoku/Sudoku-16-NeuralNetwork-Python.ipynb", "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-10-empilements-borne-lp-cohn-elkies-Python.ipynb", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
     blocking: true
     needs_base: false
     absorbed: true
@@ -431,10 +431,58 @@ guards:
     # du 27/12 sur `scripts/lean/attest_local_build.py` : 15 fichiers lies
     # (dont `scripts/tests/test_attest_local_build_pivots.py`), 9,5 s de
     # pytest, 8 tests rouges a la tete de #35110 -- la PR aurait ete rouge.
-    name: "tests des modules modifies (scripts/**)"
+    #
+    # Lot 2 (28/12, proposition du point 1 de la mission c0443) : deux classes
+    # restaient hors du garde.
+    #
+    # (a) Une FICHE DE REGISTRE invalide : l'organe ne regardait que les
+    #     modules Python, donc un registre modifie (`.yaml`, `.json`) ne
+    #     selectionnait aucun temoin. Mesure du 28/12 sur
+    #     `scripts/ci/fast_lane_registry.d/tranche61.yaml` : 8 fichiers lies
+    #     par la regle de citation, qui chargent le registre et lisent ses
+    #     tranches -- un registre casse les rougit.
+    # (b) Un FICHIER DE TEST ajoute hors de `scripts/**` : #35157 (arrrete
+    #     avant fusion le 27/12) ajoutait
+    #     `MyIA.AI.Notebooks/Search/Part4-Metaheuristics/test_mgs_tsp_core.py`
+    #     -- la jambe `Scripts Tests (CPU)` ne rejoue pas les PR en mode lot et
+    #     le chemin n'etait pas dans ses `paths` : rien ne jouait le fichier
+    #     avant sa fusion. Les `paths` du garde couvrent donc les fichiers de
+    #     test du depot, ou qu'ils vivent.
+    #
+    # Phase de COLLECTE d'abord (`pytest --collect-only` sur les seuls fichiers
+    # selectionnes) : un import oublie ou un chemin d'API deplace (#35189) est
+    # un echec de collecte, nomme comme tel, et les tests ne sont pas joues.
+    # Une collecte generale des suites ne rentre pas dans le budget : mesure du
+    # 28/12, `scripts/tests` + `scripts/ci/tests` = 25 431 tests collectes en
+    # 188 s ; la collecte des fichiers selectionnes coute quelques secondes.
+    name: "tests des modules modifies (scripts/** et fichiers de test)"
     argv: ["python", "scripts/ci/run_changed_module_tests.py", "--base", "{base_ref}"]
     source: "native"
-    paths: ["scripts/**"]
+    paths: ["scripts/**", "**/tests/**", "**/test_*.py", "**/*_test.py"]
     blocking: true
     needs_base: true
     absorbed: true
+  -
+    # Cliquet du registre des jumeaux Rust (#34240) : un carnet `*-Rust.ipynb`
+    # AJOUTE par la PR doit etre declare par la cle `rust:` d'une fiche de
+    # `twin_pairs.d/`. Sans lui, quand la prose ou le code du jumeau Python
+    # change, rien ne dit que son jumeau Rust doit etre relu.
+    #
+    # Le verdict porte sur le DIFF ({merge_base} -> {head_sha}) : le stock
+    # anterieur n'est jamais rappele ici, il se rattrape par fournees (#34240
+    # point 5). rc 1 = au moins un carnet ajoute sans entree, chemin nomme ;
+    # rc 2 = mesure impossible (git muet, registre illisible) -> neutre
+    # (`warn_rc`) : un instrument muet n'est pas un carnet non declare.
+    #
+    # Pose ici plutot que dans une tranche neuve : une tranche neuve modifie
+    # `fast_lane.py` et `fast_lane_registry.py`, donc rejoue sur la PR les 57
+    # fichiers de test qui les citent, au-dela des 600 s de la voie rapide.
+    name: "Rust twin registry ratchet (carnet Rust ajoute sans entree)"
+    argv: ["python", "scripts/notebook_tools/rust_twin_registry.py", "check", "--base", "{merge_base}", "--head", "{head_sha}"]
+    source: "native"
+    paths: ["MyIA.AI.Notebooks/**/*-Rust.ipynb", "scripts/notebook_tools/twin_pairs.d/**", "scripts/notebook_tools/rust_twin_registry.py", "scripts/notebook_tools/tests/test_rust_twin_registry.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    blocking: true
+    needs_base: true
+    diff_bounded: true
+    absorbed: true
+    warn_rc: [2]

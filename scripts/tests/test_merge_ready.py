@@ -698,6 +698,15 @@ class ScriptedRunner:
             return mr.RunResult(self.slot_rc, self.slot_stdout, "")
         if len(c) > 1 and "premerge_combined_check.py" in c[1]:
             return mr.RunResult(self.combined_rc, self.combined_stdout, "")
+        if c[:2] == ["gh", "api"] and "/actions/workflows/" in c[2]:
+            # #25510 (revue ai-01 du 31/12) : le listing des runs du workflow
+            # CI, lu par la sentinelle avant la remontee. Ce double ne
+            # modelise pas les runs : il rend un listing VIDE, donc la
+            # couverture est nulle et l'organe lit les check-runs comme
+            # avant. Les expectations de ces tests restent valides ; le
+            # chemin court a ses propres tests
+            # (`scripts/tests/test_main_red_runs.py`).
+            return mr.RunResult(0, "", "")
         raise AssertionError("commande non scriptee : " + " ".join(c))
 
     def sleep(self, seconds: float) -> None:

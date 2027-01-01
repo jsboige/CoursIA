@@ -98,3 +98,7 @@ Input → Model Router → Processing → Output
 - [Documentation Video principale](../README.md)
 - [Guide ComfyUI](../../00-GenAI-Environment/README.md)
 - [GenAI Services](../../../../docs/genai/genai-services.md)
+
+## Vérifier ce que les métriques laissent de côté
+
+Les traces des carnets invitent à ne pas comparer les modèles sur un seul chiffre. En 03-1, à graine 42, résolution demandée 512 × 320 et 25 étapes, HunyuanVideo livre 17 images en 200,2 secondes, tandis que Wan 2.1 en produit 13 sur 16 demandées en 91,1 secondes — deux appels classés réussis, avec des livraisons différentes. Les critères de netteté (variance du laplacien) et de cohérence temporelle peuvent aussi récompenser un plan immobile et très détaillé : il faut relire la planche et la consigne avant de déclarer un vainqueur. En 03-2, l'interpolation de la fleur passe de 25 à 49 images (l'original de rang `k` devient le rang `2k-1`), et l'agrandissement annoncé à ×2 part de 512 × 320 pour aboutir, après alignement d'encodeur, à 2 080 × 1 312 — les dimensions à chaque étape méritent d'être relevées. En 03-3, l'inventaire initial ne trouve aucun nœud VideoHelperSuite parce que son filtre exige à la fois `video` et `helper` dans le nom, alors que `VHS_VideoCombine` est bien présent dans le graphe exécuté.

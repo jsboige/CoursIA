@@ -1,0 +1,12 @@
+date: '2026-12-31'
+by: myia-po-2028:CoursIA-2
+python_sha: d110626433fca9081159dc9a50023cece5541acb
+csharp_sha: bd592a8d220279b9970c8d43ee9b2e15721fef5a
+content_python_sha: a268a3d09b3f6a30543305565528bf5cbb0fddfddbd8190cfd0a5304a0eee44f
+content_csharp_sha: a98641cb94e0f5485a11635f7a17da2c7f3f9d40d13d4acbfb027e7ecda5072a
+rust_sha: 7ca17ade5ff3c27fe3f4a4390fed47fa151fdc0c
+content_rust_sha: 40879a03d333e97f67f604360a4504b764d0154a1d9cfcb81ea879d799f11943
+reason: 'Descente Search-03e vers InformedSearch (PR #36113): edition markdown liens
+  seuls, href vers Search-03e de ../Search-03e-... a Search-03e-... ; aucune cellule
+  code ni aucun contenu pedagogique modifie, diff firsthand lu.'
+audit_kind: manual

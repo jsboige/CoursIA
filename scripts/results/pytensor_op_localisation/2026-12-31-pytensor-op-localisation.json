@@ -1,0 +1,1778 @@
+{
+ "schema": 1,
+ "issue": 31209,
+ "generated_by": "scripts/research/pytensor_op_localisation.py",
+ "generated_at_utc": "2026-12-31T21:58:27Z",
+ "title": "Localisation de l'operation compilee responsable de l'ecart de logp",
+ "question": "Quelle operation compilee produit l'ecart de log-probabilite entre l'etat froid et l'etat chaud du cache PyTensor ?",
+ "protocol": {
+  "model": "scripts/research/pytensor_cache_repro.py::build_model (inchange)",
+  "probe_points": 8,
+  "states": [
+   "froid : premier processus sur un dossier de compilation neuf",
+   "chaud : second processus sur le meme dossier (cache relu)"
+  ],
+  "measurement": "valeurs hexadecimales noeud par noeud du graphe logp",
+  "variants": {
+   "default": {},
+   "no_fusion": {
+    "optimizer_excluding": "fusion"
+   },
+   "no_numba_cache": {
+    "numba__cache": "False"
+   },
+   "no_fastmath": {
+    "numba__fastmath": "False"
+   }
+  }
+ },
+ "verdict": {
+  "divergence_present_in_reference": true,
+  "graph_signatures_identical": true,
+  "node_order_identical": true,
+  "operation_responsable": [
+   "FusedElemwise{Composite{switch(i0, (((i3 * log(i1)) - i2) - i1), -inf)}, reduce[add@(0,)]}"
+  ],
+  "noeuds_qui_heritent_de_l_ecart": [
+   "Composite{...}",
+   "TensorFromScalar"
+  ],
+  "conditions_necessaires": [
+   "no_fusion",
+   "no_numba_cache",
+   "no_fastmath"
+  ],
+  "max_ulp_logp_reference": 6.0,
+  "cache_round_trip": {
+   "fichiers_pendant_l_etat_froid": 41,
+   "fichiers_pendant_l_etat_chaud": 41,
+   "digest_froid": "454182cc400d4286",
+   "digest_chaud": "454182cc400d4286",
+   "cache_present_dans_les_deux_etats": true,
+   "cache_inchange_par_l_etat_chaud": true
+  }
+ },
+ "reference_comparison": {
+  "graph_signatures_identical": true,
+  "node_order_identical": true,
+  "n_nodes": 9,
+  "n_nodes_differing": 3,
+  "differing_nodes": [
+   {
+    "index": 3,
+    "op": "FusedElemwise{Composite{switch(i0, (((i3 * log(i1)) - i2) - i1), -inf)}, reduce[add@(0,)]}",
+    "inputs": [
+     "FusedElemwise{Composite{...}, reduce[and@(0,)]}",
+     "FusedElemwise{Composite{...}, reduce[and@(0,)]}",
+     "input",
+     "input"
+    ],
+    "n_points_differing": 8,
+    "max_ulp": 6.0,
+    "values_cold": [
+     "-0x1.0ddb60a275875p+9",
+     "-0x1.7759161a1c6d9p+7",
+     "-0x1.e4e15ff14c958p+6",
+     "-0x1.7cf494c89ae35p+6",
+     "-0x1.46ef41946d302p+6",
+     "-0x1.2631c89dff0f5p+6",
+     "-0x1.105a476fa4702p+6",
+     "-0x1.00cb2c59ed350p+6"
+    ],
+    "values_warm": [
+     "-0x1.0ddb60a275874p+9",
+     "-0x1.7759161a1c6dap+7",
+     "-0x1.e4e15ff14c959p+6",
+     "-0x1.7cf494c89ae34p+6",
+     "-0x1.46ef41946d306p+6",
+     "-0x1.2631c89dff0efp+6",
+     "-0x1.105a476fa4700p+6",
+     "-0x1.00cb2c59ed34bp+6"
+    ]
+   },
+   {
+    "index": 6,
+    "op": "Composite{...}",
+    "inputs": [
+     "ScalarFromTensor",
+     "FusedElemwise{Composite{(-0.9189385332046727 + (-0.5 * sqr(i0)))}, reduce[add@(0,)]}",
+     "FusedElemwise{Composite{switch(i0, (((i3 * log(i1)) - i2) - i1), -inf)}, reduce[add@(0,)]}",
+     "ScalarFromTensor",
+     "exp"
+    ],
+    "n_points_differing": 8,
+    "max_ulp": 6.0,
+    "values_cold": [
+     "-0x1.1842a999a0b25p+9",
+     "-0x1.8a7639f6c919ap+7",
+     "-0x1.0163292aa84c3p+7",
+     "-0x1.97eedc81f43b8p+6",
+     "-0x1.608fefb42ceebp+6",
+     "-0x1.3f16bb0203123p+6",
+     "-0x1.28ce0752c989ap+6",
+     "-0x1.18f57413468d3p+6"
+    ],
+    "values_warm": [
+     "-0x1.1842a999a0b24p+9",
+     "-0x1.8a7639f6c919cp+7",
+     "-0x1.0163292aa84c4p+7",
+     "-0x1.97eedc81f43b7p+6",
+     "-0x1.608fefb42ceefp+6",
+     "-0x1.3f16bb020311dp+6",
+     "-0x1.28ce0752c9898p+6",
+     "-0x1.18f57413468cep+6"
+    ]
+   },
+   {
+    "index": 7,
+    "op": "TensorFromScalar",
+    "inputs": [
+     "Composite{...}"
+    ],
+    "n_points_differing": 8,
+    "max_ulp": 6.0,
+    "values_cold": [
+     "-0x1.1842a999a0b25p+9",
+     "-0x1.8a7639f6c919ap+7",
+     "-0x1.0163292aa84c3p+7",
+     "-0x1.97eedc81f43b8p+6",
+     "-0x1.608fefb42ceebp+6",
+     "-0x1.3f16bb0203123p+6",
+     "-0x1.28ce0752c989ap+6",
+     "-0x1.18f57413468d3p+6"
+    ],
+    "values_warm": [
+     "-0x1.1842a999a0b24p+9",
+     "-0x1.8a7639f6c919cp+7",
+     "-0x1.0163292aa84c4p+7",
+     "-0x1.97eedc81f43b7p+6",
+     "-0x1.608fefb42ceefp+6",
+     "-0x1.3f16bb020311dp+6",
+     "-0x1.28ce0752c9898p+6",
+     "-0x1.18f57413468cep+6"
+    ]
+   }
+  ],
+  "source_nodes": [
+   {
+    "index": 3,
+    "op": "FusedElemwise{Composite{switch(i0, (((i3 * log(i1)) - i2) - i1), -inf)}, reduce[add@(0,)]}",
+    "inputs": [
+     "FusedElemwise{Composite{...}, reduce[and@(0,)]}",
+     "FusedElemwise{Composite{...}, reduce[and@(0,)]}",
+     "input",
+     "input"
+    ],
+    "n_points_differing": 8,
+    "max_ulp": 6.0,
+    "values_cold": [
+     "-0x1.0ddb60a275875p+9",
+     "-0x1.7759161a1c6d9p+7",
+     "-0x1.e4e15ff14c958p+6",
+     "-0x1.7cf494c89ae35p+6",
+     "-0x1.46ef41946d302p+6",
+     "-0x1.2631c89dff0f5p+6",
+     "-0x1.105a476fa4702p+6",
+     "-0x1.00cb2c59ed350p+6"
+    ],
+    "values_warm": [
+     "-0x1.0ddb60a275874p+9",
+     "-0x1.7759161a1c6dap+7",
+     "-0x1.e4e15ff14c959p+6",
+     "-0x1.7cf494c89ae34p+6",
+     "-0x1.46ef41946d306p+6",
+     "-0x1.2631c89dff0efp+6",
+     "-0x1.105a476fa4700p+6",
+     "-0x1.00cb2c59ed34bp+6"
+    ]
+   }
+  ],
+  "consumer_nodes": [
+   {
+    "index": 6,
+    "op": "Composite{...}",
+    "inputs": [
+     "ScalarFromTensor",
+     "FusedElemwise{Composite{(-0.9189385332046727 + (-0.5 * sqr(i0)))}, reduce[add@(0,)]}",
+     "FusedElemwise{Composite{switch(i0, (((i3 * log(i1)) - i2) - i1), -inf)}, reduce[add@(0,)]}",
+     "ScalarFromTensor",
+     "exp"
+    ],
+    "n_points_differing": 8,
+    "max_ulp": 6.0,
+    "values_cold": [
+     "-0x1.1842a999a0b25p+9",
+     "-0x1.8a7639f6c919ap+7",
+     "-0x1.0163292aa84c3p+7",
+     "-0x1.97eedc81f43b8p+6",
+     "-0x1.608fefb42ceebp+6",
+     "-0x1.3f16bb0203123p+6",
+     "-0x1.28ce0752c989ap+6",
+     "-0x1.18f57413468d3p+6"
+    ],
+    "values_warm": [
+     "-0x1.1842a999a0b24p+9",
+     "-0x1.8a7639f6c919cp+7",
+     "-0x1.0163292aa84c4p+7",
+     "-0x1.97eedc81f43b7p+6",
+     "-0x1.608fefb42ceefp+6",
+     "-0x1.3f16bb020311dp+6",
+     "-0x1.28ce0752c9898p+6",
+     "-0x1.18f57413468cep+6"
+    ]
+   },
+   {
+    "index": 7,
+    "op": "TensorFromScalar",
+    "inputs": [
+     "Composite{...}"
+    ],
+    "n_points_differing": 8,
+    "max_ulp": 6.0,
+    "values_cold": [
+     "-0x1.1842a999a0b25p+9",
+     "-0x1.8a7639f6c919ap+7",
+     "-0x1.0163292aa84c3p+7",
+     "-0x1.97eedc81f43b8p+6",
+     "-0x1.608fefb42ceebp+6",
+     "-0x1.3f16bb0203123p+6",
+     "-0x1.28ce0752c989ap+6",
+     "-0x1.18f57413468d3p+6"
+    ],
+    "values_warm": [
+     "-0x1.1842a999a0b24p+9",
+     "-0x1.8a7639f6c919cp+7",
+     "-0x1.0163292aa84c4p+7",
+     "-0x1.97eedc81f43b7p+6",
+     "-0x1.608fefb42ceefp+6",
+     "-0x1.3f16bb020311dp+6",
+     "-0x1.28ce0752c9898p+6",
+     "-0x1.18f57413468cep+6"
+    ]
+   }
+  ],
+  "n_logp_differing": 8,
+  "max_ulp_logp": 6.0,
+  "logp_cold": [
+   "-0x1.1842a999a0b25p+9",
+   "-0x1.8a7639f6c919ap+7",
+   "-0x1.0163292aa84c3p+7",
+   "-0x1.97eedc81f43b8p+6",
+   "-0x1.608fefb42ceebp+6",
+   "-0x1.3f16bb0203123p+6",
+   "-0x1.28ce0752c989ap+6",
+   "-0x1.18f57413468d3p+6"
+  ],
+  "logp_warm": [
+   "-0x1.1842a999a0b24p+9",
+   "-0x1.8a7639f6c919cp+7",
+   "-0x1.0163292aa84c4p+7",
+   "-0x1.97eedc81f43b7p+6",
+   "-0x1.608fefb42ceefp+6",
+   "-0x1.3f16bb020311dp+6",
+   "-0x1.28ce0752c9898p+6",
+   "-0x1.18f57413468cep+6"
+  ]
+ },
+ "controls": {
+  "no_fusion": {
+   "n_nodes_differing": 0,
+   "n_logp_differing": 0,
+   "divergence_present": false
+  },
+  "no_numba_cache": {
+   "n_nodes_differing": 0,
+   "n_logp_differing": 0,
+   "divergence_present": false
+  },
+  "no_fastmath": {
+   "n_nodes_differing": 0,
+   "n_logp_differing": 0,
+   "divergence_present": false
+  }
+ },
+ "variants": {
+  "default": {
+   "comparison": {
+    "graph_signatures_identical": true,
+    "node_order_identical": true,
+    "n_nodes": 9,
+    "n_nodes_differing": 3,
+    "differing_nodes": [
+     {
+      "index": 3,
+      "op": "FusedElemwise{Composite{switch(i0, (((i3 * log(i1)) - i2) - i1), -inf)}, reduce[add@(0,)]}",
+      "inputs": [
+       "FusedElemwise{Composite{...}, reduce[and@(0,)]}",
+       "FusedElemwise{Composite{...}, reduce[and@(0,)]}",
+       "input",
+       "input"
+      ],
+      "n_points_differing": 8,
+      "max_ulp": 6.0,
+      "values_cold": [
+       "-0x1.0ddb60a275875p+9",
+       "-0x1.7759161a1c6d9p+7",
+       "-0x1.e4e15ff14c958p+6",
+       "-0x1.7cf494c89ae35p+6",
+       "-0x1.46ef41946d302p+6",
+       "-0x1.2631c89dff0f5p+6",
+       "-0x1.105a476fa4702p+6",
+       "-0x1.00cb2c59ed350p+6"
+      ],
+      "values_warm": [
+       "-0x1.0ddb60a275874p+9",
+       "-0x1.7759161a1c6dap+7",
+       "-0x1.e4e15ff14c959p+6",
+       "-0x1.7cf494c89ae34p+6",
+       "-0x1.46ef41946d306p+6",
+       "-0x1.2631c89dff0efp+6",
+       "-0x1.105a476fa4700p+6",
+       "-0x1.00cb2c59ed34bp+6"
+      ]
+     },
+     {
+      "index": 6,
+      "op": "Composite{...}",
+      "inputs": [
+       "ScalarFromTensor",
+       "FusedElemwise{Composite{(-0.9189385332046727 + (-0.5 * sqr(i0)))}, reduce[add@(0,)]}",
+       "FusedElemwise{Composite{switch(i0, (((i3 * log(i1)) - i2) - i1), -inf)}, reduce[add@(0,)]}",
+       "ScalarFromTensor",
+       "exp"
+      ],
+      "n_points_differing": 8,
+      "max_ulp": 6.0,
+      "values_cold": [
+       "-0x1.1842a999a0b25p+9",
+       "-0x1.8a7639f6c919ap+7",
+       "-0x1.0163292aa84c3p+7",
+       "-0x1.97eedc81f43b8p+6",
+       "-0x1.608fefb42ceebp+6",
+       "-0x1.3f16bb0203123p+6",
+       "-0x1.28ce0752c989ap+6",
+       "-0x1.18f57413468d3p+6"
+      ],
+      "values_warm": [
+       "-0x1.1842a999a0b24p+9",
+       "-0x1.8a7639f6c919cp+7",
+       "-0x1.0163292aa84c4p+7",
+       "-0x1.97eedc81f43b7p+6",
+       "-0x1.608fefb42ceefp+6",
+       "-0x1.3f16bb020311dp+6",
+       "-0x1.28ce0752c9898p+6",
+       "-0x1.18f57413468cep+6"
+      ]
+     },
+     {
+      "index": 7,
+      "op": "TensorFromScalar",
+      "inputs": [
+       "Composite{...}"
+      ],
+      "n_points_differing": 8,
+      "max_ulp": 6.0,
+      "values_cold": [
+       "-0x1.1842a999a0b25p+9",
+       "-0x1.8a7639f6c919ap+7",
+       "-0x1.0163292aa84c3p+7",
+       "-0x1.97eedc81f43b8p+6",
+       "-0x1.608fefb42ceebp+6",
+       "-0x1.3f16bb0203123p+6",
+       "-0x1.28ce0752c989ap+6",
+       "-0x1.18f57413468d3p+6"
+      ],
+      "values_warm": [
+       "-0x1.1842a999a0b24p+9",
+       "-0x1.8a7639f6c919cp+7",
+       "-0x1.0163292aa84c4p+7",
+       "-0x1.97eedc81f43b7p+6",
+       "-0x1.608fefb42ceefp+6",
+       "-0x1.3f16bb020311dp+6",
+       "-0x1.28ce0752c9898p+6",
+       "-0x1.18f57413468cep+6"
+      ]
+     }
+    ],
+    "source_nodes": [
+     {
+      "index": 3,
+      "op": "FusedElemwise{Composite{switch(i0, (((i3 * log(i1)) - i2) - i1), -inf)}, reduce[add@(0,)]}",
+      "inputs": [
+       "FusedElemwise{Composite{...}, reduce[and@(0,)]}",
+       "FusedElemwise{Composite{...}, reduce[and@(0,)]}",
+       "input",
+       "input"
+      ],
+      "n_points_differing": 8,
+      "max_ulp": 6.0,
+      "values_cold": [
+       "-0x1.0ddb60a275875p+9",
+       "-0x1.7759161a1c6d9p+7",
+       "-0x1.e4e15ff14c958p+6",
+       "-0x1.7cf494c89ae35p+6",
+       "-0x1.46ef41946d302p+6",
+       "-0x1.2631c89dff0f5p+6",
+       "-0x1.105a476fa4702p+6",
+       "-0x1.00cb2c59ed350p+6"
+      ],
+      "values_warm": [
+       "-0x1.0ddb60a275874p+9",
+       "-0x1.7759161a1c6dap+7",
+       "-0x1.e4e15ff14c959p+6",
+       "-0x1.7cf494c89ae34p+6",
+       "-0x1.46ef41946d306p+6",
+       "-0x1.2631c89dff0efp+6",
+       "-0x1.105a476fa4700p+6",
+       "-0x1.00cb2c59ed34bp+6"
+      ]
+     }
+    ],
+    "consumer_nodes": [
+     {
+      "index": 6,
+      "op": "Composite{...}",
+      "inputs": [
+       "ScalarFromTensor",
+       "FusedElemwise{Composite{(-0.9189385332046727 + (-0.5 * sqr(i0)))}, reduce[add@(0,)]}",
+       "FusedElemwise{Composite{switch(i0, (((i3 * log(i1)) - i2) - i1), -inf)}, reduce[add@(0,)]}",
+       "ScalarFromTensor",
+       "exp"
+      ],
+      "n_points_differing": 8,
+      "max_ulp": 6.0,
+      "values_cold": [
+       "-0x1.1842a999a0b25p+9",
+       "-0x1.8a7639f6c919ap+7",
+       "-0x1.0163292aa84c3p+7",
+       "-0x1.97eedc81f43b8p+6",
+       "-0x1.608fefb42ceebp+6",
+       "-0x1.3f16bb0203123p+6",
+       "-0x1.28ce0752c989ap+6",
+       "-0x1.18f57413468d3p+6"
+      ],
+      "values_warm": [
+       "-0x1.1842a999a0b24p+9",
+       "-0x1.8a7639f6c919cp+7",
+       "-0x1.0163292aa84c4p+7",
+       "-0x1.97eedc81f43b7p+6",
+       "-0x1.608fefb42ceefp+6",
+       "-0x1.3f16bb020311dp+6",
+       "-0x1.28ce0752c9898p+6",
+       "-0x1.18f57413468cep+6"
+      ]
+     },
+     {
+      "index": 7,
+      "op": "TensorFromScalar",
+      "inputs": [
+       "Composite{...}"
+      ],
+      "n_points_differing": 8,
+      "max_ulp": 6.0,
+      "values_cold": [
+       "-0x1.1842a999a0b25p+9",
+       "-0x1.8a7639f6c919ap+7",
+       "-0x1.0163292aa84c3p+7",
+       "-0x1.97eedc81f43b8p+6",
+       "-0x1.608fefb42ceebp+6",
+       "-0x1.3f16bb0203123p+6",
+       "-0x1.28ce0752c989ap+6",
+       "-0x1.18f57413468d3p+6"
+      ],
+      "values_warm": [
+       "-0x1.1842a999a0b24p+9",
+       "-0x1.8a7639f6c919cp+7",
+       "-0x1.0163292aa84c4p+7",
+       "-0x1.97eedc81f43b7p+6",
+       "-0x1.608fefb42ceefp+6",
+       "-0x1.3f16bb020311dp+6",
+       "-0x1.28ce0752c9898p+6",
+       "-0x1.18f57413468cep+6"
+      ]
+     }
+    ],
+    "n_logp_differing": 8,
+    "max_ulp_logp": 6.0,
+    "logp_cold": [
+     "-0x1.1842a999a0b25p+9",
+     "-0x1.8a7639f6c919ap+7",
+     "-0x1.0163292aa84c3p+7",
+     "-0x1.97eedc81f43b8p+6",
+     "-0x1.608fefb42ceebp+6",
+     "-0x1.3f16bb0203123p+6",
+     "-0x1.28ce0752c989ap+6",
+     "-0x1.18f57413468d3p+6"
+    ],
+    "logp_warm": [
+     "-0x1.1842a999a0b24p+9",
+     "-0x1.8a7639f6c919cp+7",
+     "-0x1.0163292aa84c4p+7",
+     "-0x1.97eedc81f43b7p+6",
+     "-0x1.608fefb42ceefp+6",
+     "-0x1.3f16bb020311dp+6",
+     "-0x1.28ce0752c9898p+6",
+     "-0x1.18f57413468cep+6"
+    ]
+   },
+   "cache_cold": {
+    "n_files": 41,
+    "digest": "454182cc400d4286",
+    "files": [
+     {
+      "path": "numba/string.add-774d324e6ba7f4a6b5f72d5dce2ad6655351f92dd6dee6739d809decfd5940d3_fastmath1.py313.1.nbc",
+      "size": 6512
+     },
+     {
+      "path": "numba/string.add-774d324e6ba7f4a6b5f72d5dce2ad6655351f92dd6dee6739d809decfd5940d3_fastmath1.py313.2.nbc",
+      "size": 6664
+     },
+     {
+      "path": "numba/string.add-774d324e6ba7f4a6b5f72d5dce2ad6655351f92dd6dee6739d809decfd5940d3_fastmath1.py313.nbi",
+      "size": 2838
+     },
+     {
+      "path": "numba/string.deepcopy-e522186d270bdccf8ba965a7029ae2d54d7ccfae96369492912f635e858543ee_fastmath1.py313.1.nbc",
+      "size": 23802
+     },
+     {
+      "path": "numba/string.deepcopy-e522186d270bdccf8ba965a7029ae2d54d7ccfae96369492912f635e858543ee_fastmath1.py313.2.nbc",
+      "size": 19252
+     },
+     {
+      "path": "numba/string.deepcopy-e522186d270bdccf8ba965a7029ae2d54d7ccfae96369492912f635e858543ee_fastmath1.py313.nbi",
+      "size": 3048
+     },
+     {
+      "path": "numba/string.dimshuffle-7c9dc7c484d5f7f63ffa622ca083f9aa7bc4d53e4de1921436f7f5c60fdbcbbc_fastmath1.py313.1.nbc",
+      "size": 12707
+     },
+     {
+      "path": "numba/string.dimshuffle-7c9dc7c484d5f7f63ffa622ca083f9aa7bc4d53e4de1921436f7f5c60fdbcbbc_fastmath1.py313.nbi",
+      "size": 1694
+     },
+     {
+      "path": "numba/string.exp-ce5ba070b2696c3a8e82c283b251fb91ebe48fe2f2962d3ae95b76ab9ea68e03_fastmath1.py313.1.nbc",
+      "size": 6735
+     },
+     {
+      "path": "numba/string.exp-ce5ba070b2696c3a8e82c283b251fb91ebe48fe2f2962d3ae95b76ab9ea68e03_fastmath1.py313.nbi",
+      "size": 1563
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-59aa4e1aabd72ee4b38f02c51cd1ffe891cad123329ee218c71da16f455dedb3_fastmath1.py313.1.nbc",
+      "size": 19691
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-59aa4e1aabd72ee4b38f02c51cd1ffe891cad123329ee218c71da16f455dedb3_fastmath1.py313.nbi",
+      "size": 1701
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-6ff5ca09483c4797ff616432764dd94a65222db91754b553e7d684735b452a6d_fastmath1.py313.1.nbc",
+      "size": 30584
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-6ff5ca09483c4797ff616432764dd94a65222db91754b553e7d684735b452a6d_fastmath1.py313.nbi",
+      "size": 2017
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-82eb7a470013a4b5ab6de24d5adf49267dd3dc4a2aff3abbdff3e44460706cdd_fastmath1.py313.1.nbc",
+      "size": 36674
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-82eb7a470013a4b5ab6de24d5adf49267dd3dc4a2aff3abbdff3e44460706cdd_fastmath1.py313.nbi",
+      "size": 2059
+     },
+     {
+      "path": "numba/string.greater_equal-b8d8bf187ecdcecaccd3765757cf6536da42692f7777180b3d5ede07dd78333c_fastmath1.py313.1.nbc",
+      "size": 6827
+     },
+     {
+      "path": "numba/string.greater_equal-b8d8bf187ecdcecaccd3765757cf6536da42692f7777180b3d5ede07dd78333c_fastmath1.py313.2.nbc",
+      "size": 6811
+     },
+     {
+      "path": "numba/string.greater_equal-b8d8bf187ecdcecaccd3765757cf6536da42692f7777180b3d5ede07dd78333c_fastmath1.py313.nbi",
+      "size": 3096
+     },
+     {
+      "path": "numba/string.log-086819581c4e711d6540ba6186407f0eb52df9da4fda045ca3d099e363e8c06b_fastmath1.py313.1.nbc",
+      "size": 6728
+     },
+     {
+      "path": "numba/string.log-086819581c4e711d6540ba6186407f0eb52df9da4fda045ca3d099e363e8c06b_fastmath1.py313.nbi",
+      "size": 1563
+     },
+     {
+      "path": "numba/string.mul-7b3c1f69958250d82c88586834cb0faa86821ad1c3a8e28683a3da8881a2df4e_fastmath1.py313.1.nbc",
+      "size": 6512
+     },
+     {
+      "path": "numba/string.mul-7b3c1f69958250d82c88586834cb0faa86821ad1c3a8e28683a3da8881a2df4e_fastmath1.py313.nbi",
+      "size": 1563
+     },
+     {
+      "path": "numba/string.numba_composite-1e39dd9de1bcb3fa0cec1c3dd9fe7228427836cd8eb3eec45e47eebc1808875f_fastmath1.py313.1.nbc",
+      "size": 17107
+     },
+     {
+      "path": "numba/string.numba_composite-1e39dd9de1bcb3fa0cec1c3dd9fe7228427836cd8eb3eec45e47eebc1808875f_fastmath1.py313.nbi",
+      "size": 1575
+     },
+     {
+      "path": "numba/string.numba_funcified_fgraph-c0bebd262e63ddf330508e6c78ee9bec1488aa800d4f96179bad6bb6f790baba_fastmath1.py313.1.nbc",
+      "size": 114041
+     },
+     {
+      "path": "numba/string.numba_funcified_fgraph-c0bebd262e63ddf330508e6c78ee9bec1488aa800d4f96179bad6bb6f790baba_fastmath1.py313.nbi",
+      "size": 1903
+     },
+     {
+      "path": "numba/string.numba_funcified_fgraph-ece591d1caeb8bb85cec9a6b24c307655c4e9106c605b6b5716b4da8e1900ddb_fastmath1.py313.1.nbc",
+      "size": 148163
+     },
+     {
+      "path": "numba/string.numba_funcified_fgraph-ece591d1caeb8bb85cec9a6b24c307655c4e9106c605b6b5716b4da8e1900ddb_fastmath1.py313.nbi",
+      "size": 1903
+     },
+     {
+      "path": "numba/string.scalar_from_tensor-4e052fc1d5e4d91db0b1535a827602a3f4df9c42ff8f0be86d4a65eedb2f01ae_fastmath1.py313.1.nbc",
+      "size": 9323
+     },
+     {
+      "path": "numba/string.scalar_from_tensor-4e052fc1d5e4d91db0b1535a827602a3f4df9c42ff8f0be86d4a65eedb2f01ae_fastmath1.py313.nbi",
+      "size": 1702
+     },
+     {
+      "path": "numba/string.square-0043aedbf9a32e55a3895073b259b2e3425c634af66476cfb5d5d21004850e72_fastmath1.py313.1.nbc",
+      "size": 6524
+     },
+     {
+      "path": "numba/string.square-0043aedbf9a32e55a3895073b259b2e3425c634af66476cfb5d5d21004850e72_fastmath1.py313.nbi",
+      "size": 1566
+     },
+     {
+      "path": "numba/string.subtensor-9fe0a537a5896262fe3d127298c18facf359383716ca6befdbbc4391caac38b1_fastmath1.py313.1.nbc",
+      "size": 10830
+     },
+     {
+      "path": "numba/string.subtensor-9fe0a537a5896262fe3d127298c18facf359383716ca6befdbbc4391caac38b1_fastmath1.py313.nbi",
+      "size": 1844
+     },
+     {
+      "path": "numba/string.subtract-8eb698f7639123e14630d88a29da46e93ffb0e7e64805f358db33d5b499d899e_fastmath1.py313.1.nbc",
+      "size": 6578
+     },
+     {
+      "path": "numba/string.subtract-8eb698f7639123e14630d88a29da46e93ffb0e7e64805f358db33d5b499d899e_fastmath1.py313.nbi",
+      "size": 1568
+     },
+     {
+      "path": "numba/string.switch-c4ebbd723e790d34ef715520ec09a38a32c3acc6b99b675e206e17f02106045c_fastmath1.py313.1.nbc",
+      "size": 6932
+     },
+     {
+      "path": "numba/string.switch-c4ebbd723e790d34ef715520ec09a38a32c3acc6b99b675e206e17f02106045c_fastmath1.py313.nbi",
+      "size": 1744
+     },
+     {
+      "path": "numba/string.tensor_from_scalar-8e393b686c10bcad73196076e4aae683e0713d6fea03613eeb6e5f2fa009a7b0_fastmath1.py313.1.nbc",
+      "size": 14360
+     },
+     {
+      "path": "numba/string.tensor_from_scalar-8e393b686c10bcad73196076e4aae683e0713d6fea03613eeb6e5f2fa009a7b0_fastmath1.py313.nbi",
+      "size": 1578
+     }
+    ]
+   },
+   "cache_warm": {
+    "n_files": 41,
+    "digest": "454182cc400d4286",
+    "files": [
+     {
+      "path": "numba/string.add-774d324e6ba7f4a6b5f72d5dce2ad6655351f92dd6dee6739d809decfd5940d3_fastmath1.py313.1.nbc",
+      "size": 6512
+     },
+     {
+      "path": "numba/string.add-774d324e6ba7f4a6b5f72d5dce2ad6655351f92dd6dee6739d809decfd5940d3_fastmath1.py313.2.nbc",
+      "size": 6664
+     },
+     {
+      "path": "numba/string.add-774d324e6ba7f4a6b5f72d5dce2ad6655351f92dd6dee6739d809decfd5940d3_fastmath1.py313.nbi",
+      "size": 2838
+     },
+     {
+      "path": "numba/string.deepcopy-e522186d270bdccf8ba965a7029ae2d54d7ccfae96369492912f635e858543ee_fastmath1.py313.1.nbc",
+      "size": 23802
+     },
+     {
+      "path": "numba/string.deepcopy-e522186d270bdccf8ba965a7029ae2d54d7ccfae96369492912f635e858543ee_fastmath1.py313.2.nbc",
+      "size": 19252
+     },
+     {
+      "path": "numba/string.deepcopy-e522186d270bdccf8ba965a7029ae2d54d7ccfae96369492912f635e858543ee_fastmath1.py313.nbi",
+      "size": 3048
+     },
+     {
+      "path": "numba/string.dimshuffle-7c9dc7c484d5f7f63ffa622ca083f9aa7bc4d53e4de1921436f7f5c60fdbcbbc_fastmath1.py313.1.nbc",
+      "size": 12707
+     },
+     {
+      "path": "numba/string.dimshuffle-7c9dc7c484d5f7f63ffa622ca083f9aa7bc4d53e4de1921436f7f5c60fdbcbbc_fastmath1.py313.nbi",
+      "size": 1694
+     },
+     {
+      "path": "numba/string.exp-ce5ba070b2696c3a8e82c283b251fb91ebe48fe2f2962d3ae95b76ab9ea68e03_fastmath1.py313.1.nbc",
+      "size": 6735
+     },
+     {
+      "path": "numba/string.exp-ce5ba070b2696c3a8e82c283b251fb91ebe48fe2f2962d3ae95b76ab9ea68e03_fastmath1.py313.nbi",
+      "size": 1563
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-59aa4e1aabd72ee4b38f02c51cd1ffe891cad123329ee218c71da16f455dedb3_fastmath1.py313.1.nbc",
+      "size": 19691
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-59aa4e1aabd72ee4b38f02c51cd1ffe891cad123329ee218c71da16f455dedb3_fastmath1.py313.nbi",
+      "size": 1701
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-6ff5ca09483c4797ff616432764dd94a65222db91754b553e7d684735b452a6d_fastmath1.py313.1.nbc",
+      "size": 30584
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-6ff5ca09483c4797ff616432764dd94a65222db91754b553e7d684735b452a6d_fastmath1.py313.nbi",
+      "size": 2017
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-82eb7a470013a4b5ab6de24d5adf49267dd3dc4a2aff3abbdff3e44460706cdd_fastmath1.py313.1.nbc",
+      "size": 36674
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-82eb7a470013a4b5ab6de24d5adf49267dd3dc4a2aff3abbdff3e44460706cdd_fastmath1.py313.nbi",
+      "size": 2059
+     },
+     {
+      "path": "numba/string.greater_equal-b8d8bf187ecdcecaccd3765757cf6536da42692f7777180b3d5ede07dd78333c_fastmath1.py313.1.nbc",
+      "size": 6827
+     },
+     {
+      "path": "numba/string.greater_equal-b8d8bf187ecdcecaccd3765757cf6536da42692f7777180b3d5ede07dd78333c_fastmath1.py313.2.nbc",
+      "size": 6811
+     },
+     {
+      "path": "numba/string.greater_equal-b8d8bf187ecdcecaccd3765757cf6536da42692f7777180b3d5ede07dd78333c_fastmath1.py313.nbi",
+      "size": 3096
+     },
+     {
+      "path": "numba/string.log-086819581c4e711d6540ba6186407f0eb52df9da4fda045ca3d099e363e8c06b_fastmath1.py313.1.nbc",
+      "size": 6728
+     },
+     {
+      "path": "numba/string.log-086819581c4e711d6540ba6186407f0eb52df9da4fda045ca3d099e363e8c06b_fastmath1.py313.nbi",
+      "size": 1563
+     },
+     {
+      "path": "numba/string.mul-7b3c1f69958250d82c88586834cb0faa86821ad1c3a8e28683a3da8881a2df4e_fastmath1.py313.1.nbc",
+      "size": 6512
+     },
+     {
+      "path": "numba/string.mul-7b3c1f69958250d82c88586834cb0faa86821ad1c3a8e28683a3da8881a2df4e_fastmath1.py313.nbi",
+      "size": 1563
+     },
+     {
+      "path": "numba/string.numba_composite-1e39dd9de1bcb3fa0cec1c3dd9fe7228427836cd8eb3eec45e47eebc1808875f_fastmath1.py313.1.nbc",
+      "size": 17107
+     },
+     {
+      "path": "numba/string.numba_composite-1e39dd9de1bcb3fa0cec1c3dd9fe7228427836cd8eb3eec45e47eebc1808875f_fastmath1.py313.nbi",
+      "size": 1575
+     },
+     {
+      "path": "numba/string.numba_funcified_fgraph-c0bebd262e63ddf330508e6c78ee9bec1488aa800d4f96179bad6bb6f790baba_fastmath1.py313.1.nbc",
+      "size": 114041
+     },
+     {
+      "path": "numba/string.numba_funcified_fgraph-c0bebd262e63ddf330508e6c78ee9bec1488aa800d4f96179bad6bb6f790baba_fastmath1.py313.nbi",
+      "size": 1903
+     },
+     {
+      "path": "numba/string.numba_funcified_fgraph-ece591d1caeb8bb85cec9a6b24c307655c4e9106c605b6b5716b4da8e1900ddb_fastmath1.py313.1.nbc",
+      "size": 148163
+     },
+     {
+      "path": "numba/string.numba_funcified_fgraph-ece591d1caeb8bb85cec9a6b24c307655c4e9106c605b6b5716b4da8e1900ddb_fastmath1.py313.nbi",
+      "size": 1903
+     },
+     {
+      "path": "numba/string.scalar_from_tensor-4e052fc1d5e4d91db0b1535a827602a3f4df9c42ff8f0be86d4a65eedb2f01ae_fastmath1.py313.1.nbc",
+      "size": 9323
+     },
+     {
+      "path": "numba/string.scalar_from_tensor-4e052fc1d5e4d91db0b1535a827602a3f4df9c42ff8f0be86d4a65eedb2f01ae_fastmath1.py313.nbi",
+      "size": 1702
+     },
+     {
+      "path": "numba/string.square-0043aedbf9a32e55a3895073b259b2e3425c634af66476cfb5d5d21004850e72_fastmath1.py313.1.nbc",
+      "size": 6524
+     },
+     {
+      "path": "numba/string.square-0043aedbf9a32e55a3895073b259b2e3425c634af66476cfb5d5d21004850e72_fastmath1.py313.nbi",
+      "size": 1566
+     },
+     {
+      "path": "numba/string.subtensor-9fe0a537a5896262fe3d127298c18facf359383716ca6befdbbc4391caac38b1_fastmath1.py313.1.nbc",
+      "size": 10830
+     },
+     {
+      "path": "numba/string.subtensor-9fe0a537a5896262fe3d127298c18facf359383716ca6befdbbc4391caac38b1_fastmath1.py313.nbi",
+      "size": 1844
+     },
+     {
+      "path": "numba/string.subtract-8eb698f7639123e14630d88a29da46e93ffb0e7e64805f358db33d5b499d899e_fastmath1.py313.1.nbc",
+      "size": 6578
+     },
+     {
+      "path": "numba/string.subtract-8eb698f7639123e14630d88a29da46e93ffb0e7e64805f358db33d5b499d899e_fastmath1.py313.nbi",
+      "size": 1568
+     },
+     {
+      "path": "numba/string.switch-c4ebbd723e790d34ef715520ec09a38a32c3acc6b99b675e206e17f02106045c_fastmath1.py313.1.nbc",
+      "size": 6932
+     },
+     {
+      "path": "numba/string.switch-c4ebbd723e790d34ef715520ec09a38a32c3acc6b99b675e206e17f02106045c_fastmath1.py313.nbi",
+      "size": 1744
+     },
+     {
+      "path": "numba/string.tensor_from_scalar-8e393b686c10bcad73196076e4aae683e0713d6fea03613eeb6e5f2fa009a7b0_fastmath1.py313.1.nbc",
+      "size": 14360
+     },
+     {
+      "path": "numba/string.tensor_from_scalar-8e393b686c10bcad73196076e4aae683e0713d6fea03613eeb6e5f2fa009a7b0_fastmath1.py313.nbi",
+      "size": 1578
+     }
+    ]
+   },
+   "pytensor_flags": "base_compiledir={OUT_DIR}/default",
+   "pytensor_version": "3.3.7",
+   "probe_cold": "{OUT_DIR}/default-cold.json",
+   "probe_warm": "{OUT_DIR}/default-warm.json"
+  },
+  "no_fusion": {
+   "comparison": {
+    "graph_signatures_identical": true,
+    "node_order_identical": true,
+    "n_nodes": 37,
+    "n_nodes_differing": 0,
+    "differing_nodes": [],
+    "source_nodes": [],
+    "consumer_nodes": [],
+    "n_logp_differing": 0,
+    "max_ulp_logp": 0.0,
+    "logp_cold": [
+     "-0x1.1842a999a0b25p+9",
+     "-0x1.8a7639f6c91a0p+7",
+     "-0x1.0163292aa84c1p+7",
+     "-0x1.97eedc81f43b7p+6",
+     "-0x1.608fefb42cef5p+6",
+     "-0x1.3f16bb020311ap+6",
+     "-0x1.28ce0752c9896p+6",
+     "-0x1.18f57413468d8p+6"
+    ],
+    "logp_warm": [
+     "-0x1.1842a999a0b25p+9",
+     "-0x1.8a7639f6c91a0p+7",
+     "-0x1.0163292aa84c1p+7",
+     "-0x1.97eedc81f43b7p+6",
+     "-0x1.608fefb42cef5p+6",
+     "-0x1.3f16bb020311ap+6",
+     "-0x1.28ce0752c9896p+6",
+     "-0x1.18f57413468d8p+6"
+    ]
+   },
+   "cache_cold": {
+    "n_files": 55,
+    "digest": "2a6b599552eba8a6",
+    "files": [
+     {
+      "path": "numba/string.add-774d324e6ba7f4a6b5f72d5dce2ad6655351f92dd6dee6739d809decfd5940d3_fastmath1.py313.1.nbc",
+      "size": 6504
+     },
+     {
+      "path": "numba/string.add-774d324e6ba7f4a6b5f72d5dce2ad6655351f92dd6dee6739d809decfd5940d3_fastmath1.py313.2.nbc",
+      "size": 6653
+     },
+     {
+      "path": "numba/string.add-774d324e6ba7f4a6b5f72d5dce2ad6655351f92dd6dee6739d809decfd5940d3_fastmath1.py313.nbi",
+      "size": 2838
+     },
+     {
+      "path": "numba/string.deepcopy-e522186d270bdccf8ba965a7029ae2d54d7ccfae96369492912f635e858543ee_fastmath1.py313.1.nbc",
+      "size": 19230
+     },
+     {
+      "path": "numba/string.deepcopy-e522186d270bdccf8ba965a7029ae2d54d7ccfae96369492912f635e858543ee_fastmath1.py313.2.nbc",
+      "size": 23792
+     },
+     {
+      "path": "numba/string.deepcopy-e522186d270bdccf8ba965a7029ae2d54d7ccfae96369492912f635e858543ee_fastmath1.py313.nbi",
+      "size": 3048
+     },
+     {
+      "path": "numba/string.dimshuffle-7c9dc7c484d5f7f63ffa622ca083f9aa7bc4d53e4de1921436f7f5c60fdbcbbc_fastmath1.py313.1.nbc",
+      "size": 12688
+     },
+     {
+      "path": "numba/string.dimshuffle-7c9dc7c484d5f7f63ffa622ca083f9aa7bc4d53e4de1921436f7f5c60fdbcbbc_fastmath1.py313.nbi",
+      "size": 1694
+     },
+     {
+      "path": "numba/string.elemwise-0894aa36dc9c1576b1807621e243115edfdfc50ffc7dac3273ad8216a16101da_fastmath1.py313.1.nbc",
+      "size": 15699
+     },
+     {
+      "path": "numba/string.elemwise-0894aa36dc9c1576b1807621e243115edfdfc50ffc7dac3273ad8216a16101da_fastmath1.py313.2.nbc",
+      "size": 15100
+     },
+     {
+      "path": "numba/string.elemwise-0894aa36dc9c1576b1807621e243115edfdfc50ffc7dac3273ad8216a16101da_fastmath1.py313.nbi",
+      "size": 3230
+     },
+     {
+      "path": "numba/string.elemwise-5a758ff0000410364c7c746554bb9de222fb8be38b02fd3f34045c55491503a8_fastmath1.py313.1.nbc",
+      "size": 15619
+     },
+     {
+      "path": "numba/string.elemwise-5a758ff0000410364c7c746554bb9de222fb8be38b02fd3f34045c55491503a8_fastmath1.py313.nbi",
+      "size": 1916
+     },
+     {
+      "path": "numba/string.elemwise-5cf276b539c58cfbd5e2411a67dab34be032e30bf3f13e662d06d8ab80937018_fastmath1.py313.1.nbc",
+      "size": 17806
+     },
+     {
+      "path": "numba/string.elemwise-5cf276b539c58cfbd5e2411a67dab34be032e30bf3f13e662d06d8ab80937018_fastmath1.py313.nbi",
+      "size": 1692
+     },
+     {
+      "path": "numba/string.elemwise-72f798da856c47a4f4fd840492ae05f506863666b99589fcfa104e30d6939b60_fastmath1.py313.1.nbc",
+      "size": 15676
+     },
+     {
+      "path": "numba/string.elemwise-72f798da856c47a4f4fd840492ae05f506863666b99589fcfa104e30d6939b60_fastmath1.py313.nbi",
+      "size": 1916
+     },
+     {
+      "path": "numba/string.elemwise-9d99577978b83238cef99de3570de4bc8199483e62efd1b00af1ec1dc3af0cfe_fastmath1.py313.1.nbc",
+      "size": 14211
+     },
+     {
+      "path": "numba/string.elemwise-9d99577978b83238cef99de3570de4bc8199483e62efd1b00af1ec1dc3af0cfe_fastmath1.py313.nbi",
+      "size": 1880
+     },
+     {
+      "path": "numba/string.elemwise-d239188558ef69701e5e186c377969ae1e2ea3b5727212fdee75398b24df9a2d_fastmath1.py313.1.nbc",
+      "size": 14261
+     },
+     {
+      "path": "numba/string.elemwise-d239188558ef69701e5e186c377969ae1e2ea3b5727212fdee75398b24df9a2d_fastmath1.py313.nbi",
+      "size": 1916
+     },
+     {
+      "path": "numba/string.elemwise-dcb35bc113bfff2c7526dc95b672e4b6457c811048bf7530774b51bdc8bd9de7_fastmath1.py313.1.nbc",
+      "size": 11334
+     },
+     {
+      "path": "numba/string.elemwise-dcb35bc113bfff2c7526dc95b672e4b6457c811048bf7530774b51bdc8bd9de7_fastmath1.py313.nbi",
+      "size": 1692
+     },
+     {
+      "path": "numba/string.elemwise-e2aa0bea7925a35905705a0a140e988a92fe7ce79b44ed8bf3a34e342b7fec5c_fastmath1.py313.1.nbc",
+      "size": 17234
+     },
+     {
+      "path": "numba/string.elemwise-e2aa0bea7925a35905705a0a140e988a92fe7ce79b44ed8bf3a34e342b7fec5c_fastmath1.py313.nbi",
+      "size": 1692
+     },
+     {
+      "path": "numba/string.exp-ce5ba070b2696c3a8e82c283b251fb91ebe48fe2f2962d3ae95b76ab9ea68e03_fastmath1.py313.1.nbc",
+      "size": 6739
+     },
+     {
+      "path": "numba/string.exp-ce5ba070b2696c3a8e82c283b251fb91ebe48fe2f2962d3ae95b76ab9ea68e03_fastmath1.py313.nbi",
+      "size": 1563
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-17534d44569e72571c2c150f18503b5b7563b29868d0090f42781535ce6c3e70_fastmath1.py313.1.nbc",
+      "size": 19179
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-17534d44569e72571c2c150f18503b5b7563b29868d0090f42781535ce6c3e70_fastmath1.py313.nbi",
+      "size": 2019
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-5ffe11a2f54bd4dfa5bb629c09bc12a916abb0a18df264ef4ca273b7496fc8a1_fastmath1.py313.1.nbc",
+      "size": 18333
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-5ffe11a2f54bd4dfa5bb629c09bc12a916abb0a18df264ef4ca273b7496fc8a1_fastmath1.py313.nbi",
+      "size": 1799
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-72cecfa61126ea370f30352708f84e2d3e8ab451eb56e486c7a4172986870be7_fastmath1.py313.1.nbc",
+      "size": 17535
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-72cecfa61126ea370f30352708f84e2d3e8ab451eb56e486c7a4172986870be7_fastmath1.py313.nbi",
+      "size": 1972
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-fe33a1b95c996a4fe1984dfe6cae51297b6dccc7e5c6e0f9edb937b6c03c49d6_fastmath1.py313.1.nbc",
+      "size": 17040
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-fe33a1b95c996a4fe1984dfe6cae51297b6dccc7e5c6e0f9edb937b6c03c49d6_fastmath1.py313.nbi",
+      "size": 1925
+     },
+     {
+      "path": "numba/string.greater_equal-b8d8bf187ecdcecaccd3765757cf6536da42692f7777180b3d5ede07dd78333c_fastmath1.py313.1.nbc",
+      "size": 6812
+     },
+     {
+      "path": "numba/string.greater_equal-b8d8bf187ecdcecaccd3765757cf6536da42692f7777180b3d5ede07dd78333c_fastmath1.py313.nbi",
+      "size": 1694
+     },
+     {
+      "path": "numba/string.mul-7b3c1f69958250d82c88586834cb0faa86821ad1c3a8e28683a3da8881a2df4e_fastmath1.py313.1.nbc",
+      "size": 6503
+     },
+     {
+      "path": "numba/string.mul-7b3c1f69958250d82c88586834cb0faa86821ad1c3a8e28683a3da8881a2df4e_fastmath1.py313.nbi",
+      "size": 1563
+     },
+     {
+      "path": "numba/string.numba_funcified_fgraph-42a30ce2559738f5298c3a6c91c1c346b9d6c88bfb4d2af7a7fd69bf180bbbf1_fastmath1.py313.1.nbc",
+      "size": 150845
+     },
+     {
+      "path": "numba/string.numba_funcified_fgraph-42a30ce2559738f5298c3a6c91c1c346b9d6c88bfb4d2af7a7fd69bf180bbbf1_fastmath1.py313.nbi",
+      "size": 1903
+     },
+     {
+      "path": "numba/string.numba_funcified_fgraph-51ff5cace88ff5cb89e2aaa4f96ebe2dc0b91ab46de3b253ce02c799334ee2c6_fastmath1.py313.1.nbc",
+      "size": 227229
+     },
+     {
+      "path": "numba/string.numba_funcified_fgraph-51ff5cace88ff5cb89e2aaa4f96ebe2dc0b91ab46de3b253ce02c799334ee2c6_fastmath1.py313.nbi",
+      "size": 1903
+     },
+     {
+      "path": "numba/string.scalar_from_tensor-4e052fc1d5e4d91db0b1535a827602a3f4df9c42ff8f0be86d4a65eedb2f01ae_fastmath1.py313.1.nbc",
+      "size": 9322
+     },
+     {
+      "path": "numba/string.scalar_from_tensor-4e052fc1d5e4d91db0b1535a827602a3f4df9c42ff8f0be86d4a65eedb2f01ae_fastmath1.py313.2.nbc",
+      "size": 9362
+     },
+     {
+      "path": "numba/string.scalar_from_tensor-4e052fc1d5e4d91db0b1535a827602a3f4df9c42ff8f0be86d4a65eedb2f01ae_fastmath1.py313.3.nbc",
+      "size": 9370
+     },
+     {
+      "path": "numba/string.scalar_from_tensor-4e052fc1d5e4d91db0b1535a827602a3f4df9c42ff8f0be86d4a65eedb2f01ae_fastmath1.py313.nbi",
+      "size": 4516
+     },
+     {
+      "path": "numba/string.square-0043aedbf9a32e55a3895073b259b2e3425c634af66476cfb5d5d21004850e72_fastmath1.py313.1.nbc",
+      "size": 6524
+     },
+     {
+      "path": "numba/string.square-0043aedbf9a32e55a3895073b259b2e3425c634af66476cfb5d5d21004850e72_fastmath1.py313.nbi",
+      "size": 1566
+     },
+     {
+      "path": "numba/string.subtensor-9fe0a537a5896262fe3d127298c18facf359383716ca6befdbbc4391caac38b1_fastmath1.py313.1.nbc",
+      "size": 10830
+     },
+     {
+      "path": "numba/string.subtensor-9fe0a537a5896262fe3d127298c18facf359383716ca6befdbbc4391caac38b1_fastmath1.py313.nbi",
+      "size": 1844
+     },
+     {
+      "path": "numba/string.switch-c4ebbd723e790d34ef715520ec09a38a32c3acc6b99b675e206e17f02106045c_fastmath1.py313.1.nbc",
+      "size": 6934
+     },
+     {
+      "path": "numba/string.switch-c4ebbd723e790d34ef715520ec09a38a32c3acc6b99b675e206e17f02106045c_fastmath1.py313.nbi",
+      "size": 1744
+     },
+     {
+      "path": "numba/string.tensor_from_scalar-8e393b686c10bcad73196076e4aae683e0713d6fea03613eeb6e5f2fa009a7b0_fastmath1.py313.1.nbc",
+      "size": 14349
+     },
+     {
+      "path": "numba/string.tensor_from_scalar-8e393b686c10bcad73196076e4aae683e0713d6fea03613eeb6e5f2fa009a7b0_fastmath1.py313.nbi",
+      "size": 1578
+     }
+    ]
+   },
+   "cache_warm": {
+    "n_files": 55,
+    "digest": "2a6b599552eba8a6",
+    "files": [
+     {
+      "path": "numba/string.add-774d324e6ba7f4a6b5f72d5dce2ad6655351f92dd6dee6739d809decfd5940d3_fastmath1.py313.1.nbc",
+      "size": 6504
+     },
+     {
+      "path": "numba/string.add-774d324e6ba7f4a6b5f72d5dce2ad6655351f92dd6dee6739d809decfd5940d3_fastmath1.py313.2.nbc",
+      "size": 6653
+     },
+     {
+      "path": "numba/string.add-774d324e6ba7f4a6b5f72d5dce2ad6655351f92dd6dee6739d809decfd5940d3_fastmath1.py313.nbi",
+      "size": 2838
+     },
+     {
+      "path": "numba/string.deepcopy-e522186d270bdccf8ba965a7029ae2d54d7ccfae96369492912f635e858543ee_fastmath1.py313.1.nbc",
+      "size": 19230
+     },
+     {
+      "path": "numba/string.deepcopy-e522186d270bdccf8ba965a7029ae2d54d7ccfae96369492912f635e858543ee_fastmath1.py313.2.nbc",
+      "size": 23792
+     },
+     {
+      "path": "numba/string.deepcopy-e522186d270bdccf8ba965a7029ae2d54d7ccfae96369492912f635e858543ee_fastmath1.py313.nbi",
+      "size": 3048
+     },
+     {
+      "path": "numba/string.dimshuffle-7c9dc7c484d5f7f63ffa622ca083f9aa7bc4d53e4de1921436f7f5c60fdbcbbc_fastmath1.py313.1.nbc",
+      "size": 12688
+     },
+     {
+      "path": "numba/string.dimshuffle-7c9dc7c484d5f7f63ffa622ca083f9aa7bc4d53e4de1921436f7f5c60fdbcbbc_fastmath1.py313.nbi",
+      "size": 1694
+     },
+     {
+      "path": "numba/string.elemwise-0894aa36dc9c1576b1807621e243115edfdfc50ffc7dac3273ad8216a16101da_fastmath1.py313.1.nbc",
+      "size": 15699
+     },
+     {
+      "path": "numba/string.elemwise-0894aa36dc9c1576b1807621e243115edfdfc50ffc7dac3273ad8216a16101da_fastmath1.py313.2.nbc",
+      "size": 15100
+     },
+     {
+      "path": "numba/string.elemwise-0894aa36dc9c1576b1807621e243115edfdfc50ffc7dac3273ad8216a16101da_fastmath1.py313.nbi",
+      "size": 3230
+     },
+     {
+      "path": "numba/string.elemwise-5a758ff0000410364c7c746554bb9de222fb8be38b02fd3f34045c55491503a8_fastmath1.py313.1.nbc",
+      "size": 15619
+     },
+     {
+      "path": "numba/string.elemwise-5a758ff0000410364c7c746554bb9de222fb8be38b02fd3f34045c55491503a8_fastmath1.py313.nbi",
+      "size": 1916
+     },
+     {
+      "path": "numba/string.elemwise-5cf276b539c58cfbd5e2411a67dab34be032e30bf3f13e662d06d8ab80937018_fastmath1.py313.1.nbc",
+      "size": 17806
+     },
+     {
+      "path": "numba/string.elemwise-5cf276b539c58cfbd5e2411a67dab34be032e30bf3f13e662d06d8ab80937018_fastmath1.py313.nbi",
+      "size": 1692
+     },
+     {
+      "path": "numba/string.elemwise-72f798da856c47a4f4fd840492ae05f506863666b99589fcfa104e30d6939b60_fastmath1.py313.1.nbc",
+      "size": 15676
+     },
+     {
+      "path": "numba/string.elemwise-72f798da856c47a4f4fd840492ae05f506863666b99589fcfa104e30d6939b60_fastmath1.py313.nbi",
+      "size": 1916
+     },
+     {
+      "path": "numba/string.elemwise-9d99577978b83238cef99de3570de4bc8199483e62efd1b00af1ec1dc3af0cfe_fastmath1.py313.1.nbc",
+      "size": 14211
+     },
+     {
+      "path": "numba/string.elemwise-9d99577978b83238cef99de3570de4bc8199483e62efd1b00af1ec1dc3af0cfe_fastmath1.py313.nbi",
+      "size": 1880
+     },
+     {
+      "path": "numba/string.elemwise-d239188558ef69701e5e186c377969ae1e2ea3b5727212fdee75398b24df9a2d_fastmath1.py313.1.nbc",
+      "size": 14261
+     },
+     {
+      "path": "numba/string.elemwise-d239188558ef69701e5e186c377969ae1e2ea3b5727212fdee75398b24df9a2d_fastmath1.py313.nbi",
+      "size": 1916
+     },
+     {
+      "path": "numba/string.elemwise-dcb35bc113bfff2c7526dc95b672e4b6457c811048bf7530774b51bdc8bd9de7_fastmath1.py313.1.nbc",
+      "size": 11334
+     },
+     {
+      "path": "numba/string.elemwise-dcb35bc113bfff2c7526dc95b672e4b6457c811048bf7530774b51bdc8bd9de7_fastmath1.py313.nbi",
+      "size": 1692
+     },
+     {
+      "path": "numba/string.elemwise-e2aa0bea7925a35905705a0a140e988a92fe7ce79b44ed8bf3a34e342b7fec5c_fastmath1.py313.1.nbc",
+      "size": 17234
+     },
+     {
+      "path": "numba/string.elemwise-e2aa0bea7925a35905705a0a140e988a92fe7ce79b44ed8bf3a34e342b7fec5c_fastmath1.py313.nbi",
+      "size": 1692
+     },
+     {
+      "path": "numba/string.exp-ce5ba070b2696c3a8e82c283b251fb91ebe48fe2f2962d3ae95b76ab9ea68e03_fastmath1.py313.1.nbc",
+      "size": 6739
+     },
+     {
+      "path": "numba/string.exp-ce5ba070b2696c3a8e82c283b251fb91ebe48fe2f2962d3ae95b76ab9ea68e03_fastmath1.py313.nbi",
+      "size": 1563
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-17534d44569e72571c2c150f18503b5b7563b29868d0090f42781535ce6c3e70_fastmath1.py313.1.nbc",
+      "size": 19179
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-17534d44569e72571c2c150f18503b5b7563b29868d0090f42781535ce6c3e70_fastmath1.py313.nbi",
+      "size": 2019
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-5ffe11a2f54bd4dfa5bb629c09bc12a916abb0a18df264ef4ca273b7496fc8a1_fastmath1.py313.1.nbc",
+      "size": 18333
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-5ffe11a2f54bd4dfa5bb629c09bc12a916abb0a18df264ef4ca273b7496fc8a1_fastmath1.py313.nbi",
+      "size": 1799
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-72cecfa61126ea370f30352708f84e2d3e8ab451eb56e486c7a4172986870be7_fastmath1.py313.1.nbc",
+      "size": 17535
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-72cecfa61126ea370f30352708f84e2d3e8ab451eb56e486c7a4172986870be7_fastmath1.py313.nbi",
+      "size": 1972
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-fe33a1b95c996a4fe1984dfe6cae51297b6dccc7e5c6e0f9edb937b6c03c49d6_fastmath1.py313.1.nbc",
+      "size": 17040
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-fe33a1b95c996a4fe1984dfe6cae51297b6dccc7e5c6e0f9edb937b6c03c49d6_fastmath1.py313.nbi",
+      "size": 1925
+     },
+     {
+      "path": "numba/string.greater_equal-b8d8bf187ecdcecaccd3765757cf6536da42692f7777180b3d5ede07dd78333c_fastmath1.py313.1.nbc",
+      "size": 6812
+     },
+     {
+      "path": "numba/string.greater_equal-b8d8bf187ecdcecaccd3765757cf6536da42692f7777180b3d5ede07dd78333c_fastmath1.py313.nbi",
+      "size": 1694
+     },
+     {
+      "path": "numba/string.mul-7b3c1f69958250d82c88586834cb0faa86821ad1c3a8e28683a3da8881a2df4e_fastmath1.py313.1.nbc",
+      "size": 6503
+     },
+     {
+      "path": "numba/string.mul-7b3c1f69958250d82c88586834cb0faa86821ad1c3a8e28683a3da8881a2df4e_fastmath1.py313.nbi",
+      "size": 1563
+     },
+     {
+      "path": "numba/string.numba_funcified_fgraph-42a30ce2559738f5298c3a6c91c1c346b9d6c88bfb4d2af7a7fd69bf180bbbf1_fastmath1.py313.1.nbc",
+      "size": 150845
+     },
+     {
+      "path": "numba/string.numba_funcified_fgraph-42a30ce2559738f5298c3a6c91c1c346b9d6c88bfb4d2af7a7fd69bf180bbbf1_fastmath1.py313.nbi",
+      "size": 1903
+     },
+     {
+      "path": "numba/string.numba_funcified_fgraph-51ff5cace88ff5cb89e2aaa4f96ebe2dc0b91ab46de3b253ce02c799334ee2c6_fastmath1.py313.1.nbc",
+      "size": 227229
+     },
+     {
+      "path": "numba/string.numba_funcified_fgraph-51ff5cace88ff5cb89e2aaa4f96ebe2dc0b91ab46de3b253ce02c799334ee2c6_fastmath1.py313.nbi",
+      "size": 1903
+     },
+     {
+      "path": "numba/string.scalar_from_tensor-4e052fc1d5e4d91db0b1535a827602a3f4df9c42ff8f0be86d4a65eedb2f01ae_fastmath1.py313.1.nbc",
+      "size": 9322
+     },
+     {
+      "path": "numba/string.scalar_from_tensor-4e052fc1d5e4d91db0b1535a827602a3f4df9c42ff8f0be86d4a65eedb2f01ae_fastmath1.py313.2.nbc",
+      "size": 9362
+     },
+     {
+      "path": "numba/string.scalar_from_tensor-4e052fc1d5e4d91db0b1535a827602a3f4df9c42ff8f0be86d4a65eedb2f01ae_fastmath1.py313.3.nbc",
+      "size": 9370
+     },
+     {
+      "path": "numba/string.scalar_from_tensor-4e052fc1d5e4d91db0b1535a827602a3f4df9c42ff8f0be86d4a65eedb2f01ae_fastmath1.py313.nbi",
+      "size": 4516
+     },
+     {
+      "path": "numba/string.square-0043aedbf9a32e55a3895073b259b2e3425c634af66476cfb5d5d21004850e72_fastmath1.py313.1.nbc",
+      "size": 6524
+     },
+     {
+      "path": "numba/string.square-0043aedbf9a32e55a3895073b259b2e3425c634af66476cfb5d5d21004850e72_fastmath1.py313.nbi",
+      "size": 1566
+     },
+     {
+      "path": "numba/string.subtensor-9fe0a537a5896262fe3d127298c18facf359383716ca6befdbbc4391caac38b1_fastmath1.py313.1.nbc",
+      "size": 10830
+     },
+     {
+      "path": "numba/string.subtensor-9fe0a537a5896262fe3d127298c18facf359383716ca6befdbbc4391caac38b1_fastmath1.py313.nbi",
+      "size": 1844
+     },
+     {
+      "path": "numba/string.switch-c4ebbd723e790d34ef715520ec09a38a32c3acc6b99b675e206e17f02106045c_fastmath1.py313.1.nbc",
+      "size": 6934
+     },
+     {
+      "path": "numba/string.switch-c4ebbd723e790d34ef715520ec09a38a32c3acc6b99b675e206e17f02106045c_fastmath1.py313.nbi",
+      "size": 1744
+     },
+     {
+      "path": "numba/string.tensor_from_scalar-8e393b686c10bcad73196076e4aae683e0713d6fea03613eeb6e5f2fa009a7b0_fastmath1.py313.1.nbc",
+      "size": 14349
+     },
+     {
+      "path": "numba/string.tensor_from_scalar-8e393b686c10bcad73196076e4aae683e0713d6fea03613eeb6e5f2fa009a7b0_fastmath1.py313.nbi",
+      "size": 1578
+     }
+    ]
+   },
+   "pytensor_flags": "base_compiledir={OUT_DIR}/no_fusion,optimizer_excluding=fusion",
+   "pytensor_version": "3.3.7",
+   "probe_cold": "{OUT_DIR}/no_fusion-cold.json",
+   "probe_warm": "{OUT_DIR}/no_fusion-warm.json"
+  },
+  "no_numba_cache": {
+   "comparison": {
+    "graph_signatures_identical": true,
+    "node_order_identical": true,
+    "n_nodes": 9,
+    "n_nodes_differing": 0,
+    "differing_nodes": [],
+    "source_nodes": [],
+    "consumer_nodes": [],
+    "n_logp_differing": 0,
+    "max_ulp_logp": 0.0,
+    "logp_cold": [
+     "-0x1.1842a999a0b24p+9",
+     "-0x1.8a7639f6c919cp+7",
+     "-0x1.0163292aa84c4p+7",
+     "-0x1.97eedc81f43c7p+6",
+     "-0x1.608fefb42ceefp+6",
+     "-0x1.3f16bb020312dp+6",
+     "-0x1.28ce0752c9898p+6",
+     "-0x1.18f57413468dep+6"
+    ],
+    "logp_warm": [
+     "-0x1.1842a999a0b24p+9",
+     "-0x1.8a7639f6c919cp+7",
+     "-0x1.0163292aa84c4p+7",
+     "-0x1.97eedc81f43c7p+6",
+     "-0x1.608fefb42ceefp+6",
+     "-0x1.3f16bb020312dp+6",
+     "-0x1.28ce0752c9898p+6",
+     "-0x1.18f57413468dep+6"
+    ]
+   },
+   "cache_cold": {
+    "n_files": 0,
+    "digest": "e3b0c44298fc1c14",
+    "files": []
+   },
+   "cache_warm": {
+    "n_files": 0,
+    "digest": "e3b0c44298fc1c14",
+    "files": []
+   },
+   "pytensor_flags": "base_compiledir={OUT_DIR}/no_numba_cache,numba__cache=False",
+   "pytensor_version": "3.3.7",
+   "probe_cold": "{OUT_DIR}/no_numba_cache-cold.json",
+   "probe_warm": "{OUT_DIR}/no_numba_cache-warm.json"
+  },
+  "no_fastmath": {
+   "comparison": {
+    "graph_signatures_identical": true,
+    "node_order_identical": true,
+    "n_nodes": 9,
+    "n_nodes_differing": 0,
+    "differing_nodes": [],
+    "source_nodes": [],
+    "consumer_nodes": [],
+    "n_logp_differing": 0,
+    "max_ulp_logp": 0.0,
+    "logp_cold": [
+     "-0x1.1842a999a0b25p+9",
+     "-0x1.8a7639f6c919dp+7",
+     "-0x1.0163292aa84c5p+7",
+     "-0x1.97eedc81f43b2p+6",
+     "-0x1.608fefb42ceeep+6",
+     "-0x1.3f16bb020311cp+6",
+     "-0x1.28ce0752c9894p+6",
+     "-0x1.18f57413468dbp+6"
+    ],
+    "logp_warm": [
+     "-0x1.1842a999a0b25p+9",
+     "-0x1.8a7639f6c919dp+7",
+     "-0x1.0163292aa84c5p+7",
+     "-0x1.97eedc81f43b2p+6",
+     "-0x1.608fefb42ceeep+6",
+     "-0x1.3f16bb020311cp+6",
+     "-0x1.28ce0752c9894p+6",
+     "-0x1.18f57413468dbp+6"
+    ]
+   },
+   "cache_cold": {
+    "n_files": 41,
+    "digest": "0fb1790ab0c58a65",
+    "files": [
+     {
+      "path": "numba/string.add-774d324e6ba7f4a6b5f72d5dce2ad6655351f92dd6dee6739d809decfd5940d3_fastmath0.py313.1.nbc",
+      "size": 5901
+     },
+     {
+      "path": "numba/string.add-774d324e6ba7f4a6b5f72d5dce2ad6655351f92dd6dee6739d809decfd5940d3_fastmath0.py313.2.nbc",
+      "size": 6053
+     },
+     {
+      "path": "numba/string.add-774d324e6ba7f4a6b5f72d5dce2ad6655351f92dd6dee6739d809decfd5940d3_fastmath0.py313.nbi",
+      "size": 2838
+     },
+     {
+      "path": "numba/string.deepcopy-e522186d270bdccf8ba965a7029ae2d54d7ccfae96369492912f635e858543ee_fastmath0.py313.1.nbc",
+      "size": 17601
+     },
+     {
+      "path": "numba/string.deepcopy-e522186d270bdccf8ba965a7029ae2d54d7ccfae96369492912f635e858543ee_fastmath0.py313.2.nbc",
+      "size": 22237
+     },
+     {
+      "path": "numba/string.deepcopy-e522186d270bdccf8ba965a7029ae2d54d7ccfae96369492912f635e858543ee_fastmath0.py313.nbi",
+      "size": 3048
+     },
+     {
+      "path": "numba/string.dimshuffle-7c9dc7c484d5f7f63ffa622ca083f9aa7bc4d53e4de1921436f7f5c60fdbcbbc_fastmath0.py313.1.nbc",
+      "size": 11238
+     },
+     {
+      "path": "numba/string.dimshuffle-7c9dc7c484d5f7f63ffa622ca083f9aa7bc4d53e4de1921436f7f5c60fdbcbbc_fastmath0.py313.nbi",
+      "size": 1694
+     },
+     {
+      "path": "numba/string.exp-ce5ba070b2696c3a8e82c283b251fb91ebe48fe2f2962d3ae95b76ab9ea68e03_fastmath0.py313.1.nbc",
+      "size": 6128
+     },
+     {
+      "path": "numba/string.exp-ce5ba070b2696c3a8e82c283b251fb91ebe48fe2f2962d3ae95b76ab9ea68e03_fastmath0.py313.nbi",
+      "size": 1563
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-59aa4e1aabd72ee4b38f02c51cd1ffe891cad123329ee218c71da16f455dedb3_fastmath0.py313.1.nbc",
+      "size": 16795
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-59aa4e1aabd72ee4b38f02c51cd1ffe891cad123329ee218c71da16f455dedb3_fastmath0.py313.nbi",
+      "size": 1701
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-6ff5ca09483c4797ff616432764dd94a65222db91754b553e7d684735b452a6d_fastmath0.py313.1.nbc",
+      "size": 31091
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-6ff5ca09483c4797ff616432764dd94a65222db91754b553e7d684735b452a6d_fastmath0.py313.nbi",
+      "size": 2017
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-82eb7a470013a4b5ab6de24d5adf49267dd3dc4a2aff3abbdff3e44460706cdd_fastmath0.py313.1.nbc",
+      "size": 33504
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-82eb7a470013a4b5ab6de24d5adf49267dd3dc4a2aff3abbdff3e44460706cdd_fastmath0.py313.nbi",
+      "size": 2059
+     },
+     {
+      "path": "numba/string.greater_equal-b8d8bf187ecdcecaccd3765757cf6536da42692f7777180b3d5ede07dd78333c_fastmath0.py313.1.nbc",
+      "size": 6214
+     },
+     {
+      "path": "numba/string.greater_equal-b8d8bf187ecdcecaccd3765757cf6536da42692f7777180b3d5ede07dd78333c_fastmath0.py313.2.nbc",
+      "size": 6201
+     },
+     {
+      "path": "numba/string.greater_equal-b8d8bf187ecdcecaccd3765757cf6536da42692f7777180b3d5ede07dd78333c_fastmath0.py313.nbi",
+      "size": 3096
+     },
+     {
+      "path": "numba/string.log-086819581c4e711d6540ba6186407f0eb52df9da4fda045ca3d099e363e8c06b_fastmath0.py313.1.nbc",
+      "size": 6118
+     },
+     {
+      "path": "numba/string.log-086819581c4e711d6540ba6186407f0eb52df9da4fda045ca3d099e363e8c06b_fastmath0.py313.nbi",
+      "size": 1563
+     },
+     {
+      "path": "numba/string.mul-7b3c1f69958250d82c88586834cb0faa86821ad1c3a8e28683a3da8881a2df4e_fastmath0.py313.1.nbc",
+      "size": 5893
+     },
+     {
+      "path": "numba/string.mul-7b3c1f69958250d82c88586834cb0faa86821ad1c3a8e28683a3da8881a2df4e_fastmath0.py313.nbi",
+      "size": 1563
+     },
+     {
+      "path": "numba/string.numba_composite-1e39dd9de1bcb3fa0cec1c3dd9fe7228427836cd8eb3eec45e47eebc1808875f_fastmath0.py313.1.nbc",
+      "size": 14288
+     },
+     {
+      "path": "numba/string.numba_composite-1e39dd9de1bcb3fa0cec1c3dd9fe7228427836cd8eb3eec45e47eebc1808875f_fastmath0.py313.nbi",
+      "size": 1575
+     },
+     {
+      "path": "numba/string.numba_funcified_fgraph-8a0d37b7f2b31d1e566e9c06bef9909fe127d386ebc9a9006e5096cee4ea9007_fastmath0.py313.1.nbc",
+      "size": 137875
+     },
+     {
+      "path": "numba/string.numba_funcified_fgraph-8a0d37b7f2b31d1e566e9c06bef9909fe127d386ebc9a9006e5096cee4ea9007_fastmath0.py313.nbi",
+      "size": 1903
+     },
+     {
+      "path": "numba/string.numba_funcified_fgraph-c0bebd262e63ddf330508e6c78ee9bec1488aa800d4f96179bad6bb6f790baba_fastmath0.py313.1.nbc",
+      "size": 106117
+     },
+     {
+      "path": "numba/string.numba_funcified_fgraph-c0bebd262e63ddf330508e6c78ee9bec1488aa800d4f96179bad6bb6f790baba_fastmath0.py313.nbi",
+      "size": 1903
+     },
+     {
+      "path": "numba/string.scalar_from_tensor-4e052fc1d5e4d91db0b1535a827602a3f4df9c42ff8f0be86d4a65eedb2f01ae_fastmath0.py313.1.nbc",
+      "size": 8578
+     },
+     {
+      "path": "numba/string.scalar_from_tensor-4e052fc1d5e4d91db0b1535a827602a3f4df9c42ff8f0be86d4a65eedb2f01ae_fastmath0.py313.nbi",
+      "size": 1702
+     },
+     {
+      "path": "numba/string.square-0043aedbf9a32e55a3895073b259b2e3425c634af66476cfb5d5d21004850e72_fastmath0.py313.1.nbc",
+      "size": 5913
+     },
+     {
+      "path": "numba/string.square-0043aedbf9a32e55a3895073b259b2e3425c634af66476cfb5d5d21004850e72_fastmath0.py313.nbi",
+      "size": 1566
+     },
+     {
+      "path": "numba/string.subtensor-9fe0a537a5896262fe3d127298c18facf359383716ca6befdbbc4391caac38b1_fastmath0.py313.1.nbc",
+      "size": 9798
+     },
+     {
+      "path": "numba/string.subtensor-9fe0a537a5896262fe3d127298c18facf359383716ca6befdbbc4391caac38b1_fastmath0.py313.nbi",
+      "size": 1844
+     },
+     {
+      "path": "numba/string.subtract-8eb698f7639123e14630d88a29da46e93ffb0e7e64805f358db33d5b499d899e_fastmath0.py313.1.nbc",
+      "size": 5964
+     },
+     {
+      "path": "numba/string.subtract-8eb698f7639123e14630d88a29da46e93ffb0e7e64805f358db33d5b499d899e_fastmath0.py313.nbi",
+      "size": 1568
+     },
+     {
+      "path": "numba/string.switch-c4ebbd723e790d34ef715520ec09a38a32c3acc6b99b675e206e17f02106045c_fastmath0.py313.1.nbc",
+      "size": 6329
+     },
+     {
+      "path": "numba/string.switch-c4ebbd723e790d34ef715520ec09a38a32c3acc6b99b675e206e17f02106045c_fastmath0.py313.nbi",
+      "size": 1744
+     },
+     {
+      "path": "numba/string.tensor_from_scalar-8e393b686c10bcad73196076e4aae683e0713d6fea03613eeb6e5f2fa009a7b0_fastmath0.py313.1.nbc",
+      "size": 13151
+     },
+     {
+      "path": "numba/string.tensor_from_scalar-8e393b686c10bcad73196076e4aae683e0713d6fea03613eeb6e5f2fa009a7b0_fastmath0.py313.nbi",
+      "size": 1578
+     }
+    ]
+   },
+   "cache_warm": {
+    "n_files": 41,
+    "digest": "0fb1790ab0c58a65",
+    "files": [
+     {
+      "path": "numba/string.add-774d324e6ba7f4a6b5f72d5dce2ad6655351f92dd6dee6739d809decfd5940d3_fastmath0.py313.1.nbc",
+      "size": 5901
+     },
+     {
+      "path": "numba/string.add-774d324e6ba7f4a6b5f72d5dce2ad6655351f92dd6dee6739d809decfd5940d3_fastmath0.py313.2.nbc",
+      "size": 6053
+     },
+     {
+      "path": "numba/string.add-774d324e6ba7f4a6b5f72d5dce2ad6655351f92dd6dee6739d809decfd5940d3_fastmath0.py313.nbi",
+      "size": 2838
+     },
+     {
+      "path": "numba/string.deepcopy-e522186d270bdccf8ba965a7029ae2d54d7ccfae96369492912f635e858543ee_fastmath0.py313.1.nbc",
+      "size": 17601
+     },
+     {
+      "path": "numba/string.deepcopy-e522186d270bdccf8ba965a7029ae2d54d7ccfae96369492912f635e858543ee_fastmath0.py313.2.nbc",
+      "size": 22237
+     },
+     {
+      "path": "numba/string.deepcopy-e522186d270bdccf8ba965a7029ae2d54d7ccfae96369492912f635e858543ee_fastmath0.py313.nbi",
+      "size": 3048
+     },
+     {
+      "path": "numba/string.dimshuffle-7c9dc7c484d5f7f63ffa622ca083f9aa7bc4d53e4de1921436f7f5c60fdbcbbc_fastmath0.py313.1.nbc",
+      "size": 11238
+     },
+     {
+      "path": "numba/string.dimshuffle-7c9dc7c484d5f7f63ffa622ca083f9aa7bc4d53e4de1921436f7f5c60fdbcbbc_fastmath0.py313.nbi",
+      "size": 1694
+     },
+     {
+      "path": "numba/string.exp-ce5ba070b2696c3a8e82c283b251fb91ebe48fe2f2962d3ae95b76ab9ea68e03_fastmath0.py313.1.nbc",
+      "size": 6128
+     },
+     {
+      "path": "numba/string.exp-ce5ba070b2696c3a8e82c283b251fb91ebe48fe2f2962d3ae95b76ab9ea68e03_fastmath0.py313.nbi",
+      "size": 1563
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-59aa4e1aabd72ee4b38f02c51cd1ffe891cad123329ee218c71da16f455dedb3_fastmath0.py313.1.nbc",
+      "size": 16795
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-59aa4e1aabd72ee4b38f02c51cd1ffe891cad123329ee218c71da16f455dedb3_fastmath0.py313.nbi",
+      "size": 1701
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-6ff5ca09483c4797ff616432764dd94a65222db91754b553e7d684735b452a6d_fastmath0.py313.1.nbc",
+      "size": 31091
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-6ff5ca09483c4797ff616432764dd94a65222db91754b553e7d684735b452a6d_fastmath0.py313.nbi",
+      "size": 2017
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-82eb7a470013a4b5ab6de24d5adf49267dd3dc4a2aff3abbdff3e44460706cdd_fastmath0.py313.1.nbc",
+      "size": 33504
+     },
+     {
+      "path": "numba/string.fused_elemwise_fn-82eb7a470013a4b5ab6de24d5adf49267dd3dc4a2aff3abbdff3e44460706cdd_fastmath0.py313.nbi",
+      "size": 2059
+     },
+     {
+      "path": "numba/string.greater_equal-b8d8bf187ecdcecaccd3765757cf6536da42692f7777180b3d5ede07dd78333c_fastmath0.py313.1.nbc",
+      "size": 6214
+     },
+     {
+      "path": "numba/string.greater_equal-b8d8bf187ecdcecaccd3765757cf6536da42692f7777180b3d5ede07dd78333c_fastmath0.py313.2.nbc",
+      "size": 6201
+     },
+     {
+      "path": "numba/string.greater_equal-b8d8bf187ecdcecaccd3765757cf6536da42692f7777180b3d5ede07dd78333c_fastmath0.py313.nbi",
+      "size": 3096
+     },
+     {
+      "path": "numba/string.log-086819581c4e711d6540ba6186407f0eb52df9da4fda045ca3d099e363e8c06b_fastmath0.py313.1.nbc",
+      "size": 6118
+     },
+     {
+      "path": "numba/string.log-086819581c4e711d6540ba6186407f0eb52df9da4fda045ca3d099e363e8c06b_fastmath0.py313.nbi",
+      "size": 1563
+     },
+     {
+      "path": "numba/string.mul-7b3c1f69958250d82c88586834cb0faa86821ad1c3a8e28683a3da8881a2df4e_fastmath0.py313.1.nbc",
+      "size": 5893
+     },
+     {
+      "path": "numba/string.mul-7b3c1f69958250d82c88586834cb0faa86821ad1c3a8e28683a3da8881a2df4e_fastmath0.py313.nbi",
+      "size": 1563
+     },
+     {
+      "path": "numba/string.numba_composite-1e39dd9de1bcb3fa0cec1c3dd9fe7228427836cd8eb3eec45e47eebc1808875f_fastmath0.py313.1.nbc",
+      "size": 14288
+     },
+     {
+      "path": "numba/string.numba_composite-1e39dd9de1bcb3fa0cec1c3dd9fe7228427836cd8eb3eec45e47eebc1808875f_fastmath0.py313.nbi",
+      "size": 1575
+     },
+     {
+      "path": "numba/string.numba_funcified_fgraph-8a0d37b7f2b31d1e566e9c06bef9909fe127d386ebc9a9006e5096cee4ea9007_fastmath0.py313.1.nbc",
+      "size": 137875
+     },
+     {
+      "path": "numba/string.numba_funcified_fgraph-8a0d37b7f2b31d1e566e9c06bef9909fe127d386ebc9a9006e5096cee4ea9007_fastmath0.py313.nbi",
+      "size": 1903
+     },
+     {
+      "path": "numba/string.numba_funcified_fgraph-c0bebd262e63ddf330508e6c78ee9bec1488aa800d4f96179bad6bb6f790baba_fastmath0.py313.1.nbc",
+      "size": 106117
+     },
+     {
+      "path": "numba/string.numba_funcified_fgraph-c0bebd262e63ddf330508e6c78ee9bec1488aa800d4f96179bad6bb6f790baba_fastmath0.py313.nbi",
+      "size": 1903
+     },
+     {
+      "path": "numba/string.scalar_from_tensor-4e052fc1d5e4d91db0b1535a827602a3f4df9c42ff8f0be86d4a65eedb2f01ae_fastmath0.py313.1.nbc",
+      "size": 8578
+     },
+     {
+      "path": "numba/string.scalar_from_tensor-4e052fc1d5e4d91db0b1535a827602a3f4df9c42ff8f0be86d4a65eedb2f01ae_fastmath0.py313.nbi",
+      "size": 1702
+     },
+     {
+      "path": "numba/string.square-0043aedbf9a32e55a3895073b259b2e3425c634af66476cfb5d5d21004850e72_fastmath0.py313.1.nbc",
+      "size": 5913
+     },
+     {
+      "path": "numba/string.square-0043aedbf9a32e55a3895073b259b2e3425c634af66476cfb5d5d21004850e72_fastmath0.py313.nbi",
+      "size": 1566
+     },
+     {
+      "path": "numba/string.subtensor-9fe0a537a5896262fe3d127298c18facf359383716ca6befdbbc4391caac38b1_fastmath0.py313.1.nbc",
+      "size": 9798
+     },
+     {
+      "path": "numba/string.subtensor-9fe0a537a5896262fe3d127298c18facf359383716ca6befdbbc4391caac38b1_fastmath0.py313.nbi",
+      "size": 1844
+     },
+     {
+      "path": "numba/string.subtract-8eb698f7639123e14630d88a29da46e93ffb0e7e64805f358db33d5b499d899e_fastmath0.py313.1.nbc",
+      "size": 5964
+     },
+     {
+      "path": "numba/string.subtract-8eb698f7639123e14630d88a29da46e93ffb0e7e64805f358db33d5b499d899e_fastmath0.py313.nbi",
+      "size": 1568
+     },
+     {
+      "path": "numba/string.switch-c4ebbd723e790d34ef715520ec09a38a32c3acc6b99b675e206e17f02106045c_fastmath0.py313.1.nbc",
+      "size": 6329
+     },
+     {
+      "path": "numba/string.switch-c4ebbd723e790d34ef715520ec09a38a32c3acc6b99b675e206e17f02106045c_fastmath0.py313.nbi",
+      "size": 1744
+     },
+     {
+      "path": "numba/string.tensor_from_scalar-8e393b686c10bcad73196076e4aae683e0713d6fea03613eeb6e5f2fa009a7b0_fastmath0.py313.1.nbc",
+      "size": 13151
+     },
+     {
+      "path": "numba/string.tensor_from_scalar-8e393b686c10bcad73196076e4aae683e0713d6fea03613eeb6e5f2fa009a7b0_fastmath0.py313.nbi",
+      "size": 1578
+     }
+    ]
+   },
+   "pytensor_flags": "base_compiledir={OUT_DIR}/no_fastmath,numba__fastmath=False",
+   "pytensor_version": "3.3.7",
+   "probe_cold": "{OUT_DIR}/no_fastmath-cold.json",
+   "probe_warm": "{OUT_DIR}/no_fastmath-warm.json"
+  }
+ },
+ "note": "Les valeurs hexadecimales noeud par noeud sont dans `variants[*].comparison` ; les series completes des points de sondage restent dans les fichiers de sonde cites (`probe_cold`, `probe_warm`), hors du depot quand le dossier de travail n'est pas versionne."
+}

@@ -51,7 +51,10 @@ generally whether it solves every uniquely solvable state. The Python measuremen
 T7 step 1 (`rule_class_coverage.py`) found 82 out of 186 pilot grids (all with a
 unique solution, the simplest with 23 empty cells); formalizing them in Lean requires
 computing the premises over arbitrary combinations of cells, which this module does
-not do. Nothing here settles that question.
+not do. Nothing here settles that question. The follow-up is the module
+`Sudoku.StalledUnique`: it formalises the simplest of those stalled states — a 9×9
+state with a unique solution — and refutes, by `decide`, the premises of the naked
+single and of the hidden single.
 -/
 
 namespace Sudoku_en

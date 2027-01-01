@@ -41,7 +41,7 @@ from typing import Callable, Dict, Mapping, Sequence
 
 import numpy as np
 
-from ict.factor_geometry import basis_overlap, max_principal_angle
+from .factor_geometry import basis_overlap, max_principal_angle
 
 try:  # torch n'est requis que pour l'entrainement
     import torch

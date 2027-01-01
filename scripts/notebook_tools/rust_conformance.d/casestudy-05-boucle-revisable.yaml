@@ -1,0 +1,218 @@
+# Conformité différentielle de CaseStudy-05-Boucle-Revisable (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Empreinte des lignes de tolérance lues à la génération : 7155a9a82a2e0aad
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c10_text: séquence de 4 ligne(s) résultat identique(s) au jumeau Python ; bruit ignoré : 1 ligne(s) vide(s)
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c2_text : lignes déclarées par la spec (#35254, Tolerances, cellule 2) : réconciliation de séquences -- absent côté Rust : « module importe : boucle_revisable.py » (1 ligne(s) retirée(s) côté Python) ; propres à Rust : aucun (0 ligne(s) retirée(s) côté Rust) ; 2 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 1 ligne(s) vide(s) côté Python, 1 côté Rust -- tolérance : absentes côté Rust -- 1 mesure de séquence
+- name: "CaseStudy-05-Boucle-Revisable"
+  family: "CaseStudies"
+  python: MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Python.ipynb
+  csharp: MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Rust.ipynb
+  measures:
+    - id: c2_text
+      description: "Sortie de la cellule 2 : séquence identique au jumeau Python après réconciliation des lignes déclarées (2 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#35254, Tolerances, cellule 2))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "\\Amodule\\ importe\\ :\\ boucle_revisable\\.py[ \\t]*(?:\\r\\n|\\r|\\n)(taches\\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ \\['j1',\\ 'j2',\\ 'j3',\\ 'j4'\\])[ \\t]*(?:\\r\\n|\\r|\\n)machines\\ \\ \\ \\ \\ \\ \\ :\\ \\{'m1':\\ \\['j1',\\ 'j2',\\ 'j3',\\ 'j4'\\],\\ 'm2':\\ \\['j2',\\ 'j4'\\],\\ 'm3':\\ \\['j3'\\]\\}[ \\t]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "\\A(taches\\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ \\['j1',\\ 'j2',\\ 'j3',\\ 'j4'\\])[ \\t]*(?:\\r\\n|\\r|\\n)machines\\ \\ \\ \\ \\ \\ \\ :\\ \\{'m1':\\ \\['j1',\\ 'j2',\\ 'j3',\\ 'j4'\\],\\ 'm2':\\ \\['j2',\\ 'j4'\\],\\ 'm3':\\ \\['j3'\\]\\}[ \\t]*\\s*\\Z"
+          transform: text
+    - id: c2_taches
+      description: "« taches         : » de la cellule 2, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "(?m:^taches\\ \\ \\ \\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "(?m:^taches\\ \\ \\ \\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 2
+          pattern: "(?m:^taches\\ \\ \\ \\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c2_machines
+      description: "« machines       : » de la cellule 2, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "(?m:^machines\\ \\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "(?m:^machines\\ \\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 2
+          pattern: "(?m:^machines\\ \\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c4_text
+      description: "Sortie de la cellule 4, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 4 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c7_text
+      description: "Sortie de la cellule 7, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 7 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c7_1_observation_monde
+      description: "« 1. OBSERVATION  monde = » de la cellule 7, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "(?m:^1\\.\\ OBSERVATION\\ \\ monde\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "(?m:^1\\.\\ OBSERVATION\\ \\ monde\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 7
+          pattern: "(?m:^1\\.\\ OBSERVATION\\ \\ monde\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c7_3_observation_monde
+      description: "« 3. OBSERVATION  monde = » de la cellule 7, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "(?m:^3\\.\\ OBSERVATION\\ \\ monde\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "(?m:^3\\.\\ OBSERVATION\\ \\ monde\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 7
+          pattern: "(?m:^3\\.\\ OBSERVATION\\ \\ monde\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c7_4_revision_croyance
+      description: "« 4. REVISION     croyance = » de la cellule 7, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "(?m:^4\\.\\ REVISION\\ \\ \\ \\ \\ croyance\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "(?m:^4\\.\\ REVISION\\ \\ \\ \\ \\ croyance\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 7
+          pattern: "(?m:^4\\.\\ REVISION\\ \\ \\ \\ \\ croyance\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c10_text
+      description: "Sortie de la cellule 10 : 4 ligne(s) résultat, dans le même ordre et identiques au jumeau Python, barres de progression et lignes du noyau exceptées"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*(croyance\\ \\['m1'\\]\\ /\\ restantes\\ \\['j2',\\ 'j3',\\ 'j4'\\]\\ \\->\\ plan\\ \\[\\('m1',\\ 'j2'\\),\\ \\('m1',\\ 'j3'\\),\\ \\('m1',\\ 'j4'\\)\\])[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*croyance\\ \\['m2'\\]\\ /\\ restantes\\ \\['j2',\\ 'j3',\\ 'j4'\\]\\ \\->\\ refus\\ \\(RuntimeError\\)\\ :\\ Échec\\ Fast\\ Downward\\ :[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*croyance\\ \\['m3'\\]\\ /\\ restantes\\ \\['j1',\\ 'j2'\\]\\ \\->\\ refus\\ \\(ValueError\\)\\ :\\ Les\\ tâches\\ restantes\\ doivent\\ être\\ un\\ suffixe\\ non\\ vide[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*croyance\\ \\['m9'\\]\\ /\\ restantes\\ \\['j4'\\]\\ \\->\\ refus\\ \\(ValueError\\)\\ :\\ Machine\\ inconnue[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\Z"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*(croyance\\ \\['m1'\\]\\ /\\ restantes\\ \\['j2',\\ 'j3',\\ 'j4'\\]\\ \\->\\ plan\\ \\[\\('m1',\\ 'j2'\\),\\ \\('m1',\\ 'j3'\\),\\ \\('m1',\\ 'j4'\\)\\])[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*croyance\\ \\['m2'\\]\\ /\\ restantes\\ \\['j2',\\ 'j3',\\ 'j4'\\]\\ \\->\\ refus\\ \\(RuntimeError\\)\\ :\\ Échec\\ Fast\\ Downward\\ :[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*croyance\\ \\['m3'\\]\\ /\\ restantes\\ \\['j1',\\ 'j2'\\]\\ \\->\\ refus\\ \\(ValueError\\)\\ :\\ Les\\ tâches\\ restantes\\ doivent\\ être\\ un\\ suffixe\\ non\\ vide[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*croyance\\ \\['m9'\\]\\ /\\ restantes\\ \\['j4'\\]\\ \\->\\ refus\\ \\(ValueError\\)\\ :\\ Machine\\ inconnue[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\Z"
+          transform: text
+    - id: c13_text
+      description: "Sortie de la cellule 13, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 13 diffère du texte Python (ligne 1 : « Exercice 1 : null » contre « Exercice 1 : None » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c15_text
+      description: "Sortie de la cellule 15, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c15_les_quatre_proprietes_mesurees_tiennent
+      description: "« Les quatre proprietes mesurees tiennent : » de la cellule 15, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(?m:^Les\\ quatre\\ proprietes\\ mesurees\\ tiennent\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "(?m:^Les\\ quatre\\ proprietes\\ mesurees\\ tiennent\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 15
+          pattern: "(?m:^Les\\ quatre\\ proprietes\\ mesurees\\ tiennent\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text

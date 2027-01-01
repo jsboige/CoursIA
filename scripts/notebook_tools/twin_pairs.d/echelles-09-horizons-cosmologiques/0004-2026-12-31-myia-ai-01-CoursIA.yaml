@@ -1,0 +1,9 @@
+date: '2026-12-31'
+by: myia-ai-01:CoursIA
+python_sha: a5b818f73b5c97d44f2d931f24e3a7948da2da66
+content_python_sha: cf0f7689f4580c78bd4729f9484514b529ef59e0c7d13a39072294eb9cbf44f5
+rust_sha: bf6f4710c30af68bef226ddee733ae66e8bb0c74
+content_rust_sha: fead12f2ef7e19bf6e8a46b7dee22300df3aa2c7b3ba120b3076661ff6450122
+reason: 'Carnet Rust reexecute en entier de haut en bas (la cellule 13 avait ete executee
+  seule) : toutes les sorties identiques, seuls les compteurs d''execution changent.'
+audit_kind: manual

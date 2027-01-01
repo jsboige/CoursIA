@@ -25,7 +25,7 @@ Les séries du dépôt se lisent à plusieurs vitesses, selon le principe décri
 | 1 | [Open WebUI](Open-WebUI/README.md) | Une plateforme autonome, vue par ses deux côtés : comment on s'en sert, dans un tour guidé de ses fonctions, et comment on en garantit la qualité, dans une série de tests de bout en bout avec Playwright. | Utilisateur, futur administrateur, testeur | [Tests de bout en bout avec Playwright](Open-WebUI/Playwright-OWUI/README.md) |
 | 2 | [AI Engine (WordPress)](AI-Engine-WordPress/README.md) | La couche conversationnelle ajoutée à un site de contenu : le tour de l'interface, la carte du plugin, son pilotage par l'API sur une instance jetable, puis ce qu'un navigateur constate et que l'API ne voit pas. | Administrateur ou intégrateur d'un site, développeur d'agents | [Les fonctionnalités par l'API](AI-Engine-WordPress/03-Functional/README.md) |
 | 3 | [Cadrer ce qu'un agent a le droit de faire](cadrer-les-agents.md) | Séparer trois questions qu'on confond — à quoi l'assistant sert, ce qu'il peut proposer d'appeler, si l'appel a le droit d'aboutir — et apparier le mécanisme de cadrage à ce que coûte une erreur. | Concepteur d'assistants, administrateur | [Comparatif des deux plateformes](AI-Engine-WordPress/02-Comparatif/comparatif-owui-vs-ai-engine.md) |
-| 4 | [Différencier plusieurs assistants](differencier-les-assistants.ipynb) | Mesurer si des assistants déclarés comme spécialisés le sont dans leurs réponses : un protocole de sondes, une métrique naïve et ce qu'elle ne permet pas de décider, puis un test qui demande si l'on retrouve l'auteur d'une réponse dont on a caché l'étiquette. | Concepteur d'assistants | [Cadrer ce qu'un agent a le droit de faire](cadrer-les-agents.md) |
+| 4 | [Différencier plusieurs assistants](Plateformes-04-Differencier-les-assistants-Python.ipynb) | Mesurer si des assistants déclarés comme spécialisés le sont dans leurs réponses : un protocole de sondes, une métrique naïve et ce qu'elle ne permet pas de décider, puis un test qui demande si l'on retrouve l'auteur d'une réponse dont on a caché l'étiquette. | Concepteur d'assistants | [Cadrer ce qu'un agent a le droit de faire](cadrer-les-agents.md) |
 
 Les étapes 3 et 4 forment une paire, et se posent à l'identique sur les deux plateformes : ce que chaque assistant a le droit de faire, et qui il est réellement.
 
@@ -49,7 +49,7 @@ Prérequis en plus : aucun pour la lecture ; un accès d'administration à une p
 
 ### Autour de 4 — ce que la mesure montre
 
-Le carnet [Différencier plusieurs assistants](differencier-les-assistants.ipynb) travaille sur un atelier d'écriture fictif. Parmi ses assistants, deux sont des contrôles placés exprès : une paraphrase d'un autre assistant, et un assistant du même terrain qui adopte une posture différente. Les sondes sont volontairement ambiguës, pour que chaque assistant puisse y révéler son angle.
+Le carnet [Différencier plusieurs assistants](Plateformes-04-Differencier-les-assistants-Python.ipynb) travaille sur un atelier d'écriture fictif. Parmi ses assistants, deux sont des contrôles placés exprès : une paraphrase d'un autre assistant, et un assistant du même terrain qui adopte une posture différente. Les sondes sont volontairement ambiguës, pour que chaque assistant puisse y révéler son angle.
 
 - **Le recouvrement lexical classe, mais ne décide pas.** Il place bien la paire redondante en tête ; faute de valeur de référence, il ne dit pas si cet écart est grand.
 - **La discriminabilité vient avec son repère.** On retire une réponse, on demande à quel assistant elle ressemble le plus, et on compare au hasard. Dans la sortie enregistrée, l'exactitude vaut 0,47 contre 0,17 pour le hasard.
@@ -75,7 +75,7 @@ Prérequis en plus : un point d'accès compatible OpenAI servant un modèle de c
 | Ce qu'il faut | Pour quoi |
 |---|---|
 | Rien | Lire les tours, le comparatif et la note de conception |
-| Python 3.10 ou plus récent, avec `openai` et `numpy` | Exécuter le carnet [Différencier plusieurs assistants](differencier-les-assistants.ipynb) |
+| Python 3.10 ou plus récent, avec `openai` et `numpy` | Exécuter le carnet [Différencier plusieurs assistants](Plateformes-04-Differencier-les-assistants-Python.ipynb) |
 | Un point d'accès compatible OpenAI servant un modèle de chat, déclaré par les variables d'environnement `COURSIA_LLM_BASE_URL`, `COURSIA_LLM_API_KEY` et `COURSIA_LLM_MODEL` | Ce même carnet : aucune clé n'y est écrite |
 | Une instance Open WebUI et Node.js | Les tests de la série Open WebUI ; son [README](Open-WebUI/README.md#installation-et-prérequis) détaille les besoins |
 | Docker, et l'instance jetable du dossier AI Engine | Les carnets de ce dossier ; son [README](AI-Engine-WordPress/README.md#installation-et-prérequis) détaille les besoins |

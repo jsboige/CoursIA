@@ -65,12 +65,17 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import atexit
 import hashlib
 import json
 import os
 import random
+import shutil
+import signal
+import socket
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -147,6 +152,7 @@ SUITE_NEUTRE = ("Poursuis la seance : le membre qui doit parler s'exprime et "
                 "avec le nom de l'agent cible -- jamais en texte.")
 
 SOL = None  # cache du source du contrat (relu depuis le notebook du bac a sable)
+_ANVIL = None  # (processus, journal) de l'anvil lance nativement (Linux, macOS)
 
 
 # =============================================================================
@@ -154,7 +160,18 @@ SOL = None  # cache du source du contrat (relu depuis le notebook du bac a sable
 # =============================================================================
 
 def lancer_anvil():
+    """(Re)demarre anvil et renvoie la connexion web3.
+
+    Sous Windows, anvil tourne dans WSL Ubuntu ; sous Linux et macOS, il est
+    lance directement sur 127.0.0.1.
+    """
     import web3
+    if sys.platform == "win32":
+        return _lancer_anvil_wsl(web3)
+    return _lancer_anvil_natif(web3)
+
+
+def _lancer_anvil_wsl(web3):
     ip_resultat = subprocess.run(
         ["wsl", "-d", "Ubuntu", "--", "sh", "-lc", "hostname -I"],
         capture_output=True, check=True, text=True, encoding="utf-8", errors="replace",
@@ -175,6 +192,78 @@ def lancer_anvil():
         if w3.is_connected():
             return w3
     raise RuntimeError(f"anvil n'a pas demarre sur {url} (verifier WSL/foundry)")
+
+
+def trouver_anvil() -> str:
+    """Chemin de l'executable anvil natif : le PATH, puis ~/.foundry/bin."""
+    chemin = shutil.which("anvil")
+    if chemin:
+        return chemin
+    candidat = Path.home() / ".foundry" / "bin" / "anvil"
+    if candidat.is_file() and os.access(candidat, os.X_OK):
+        return str(candidat)
+    raise RuntimeError(
+        "anvil introuvable (ni dans le PATH, ni dans ~/.foundry/bin). Installez "
+        "Foundry : curl -L https://foundry.paradigm.xyz | bash, puis foundryup.")
+
+
+def _lancer_anvil_natif(web3):
+    global _ANVIL
+    executable = trouver_anvil()
+    arreter_anvil()
+    try:
+        socket.create_connection(("127.0.0.1", PORT), timeout=0.5).close()
+    except OSError:
+        pass  # port libre
+    else:
+        raise RuntimeError(
+            f"le port {PORT} est deja pris par un processus que ce script n'a pas "
+            "lance : arretez-le avant de relancer (une chaine deja utilisee "
+            "fausserait le rejeu). S'il s'agit d'un anvil reste d'un lancement "
+            f'interrompu : pkill -f "anvil --port {PORT}"')
+    descripteur, nom = tempfile.mkstemp(prefix="anvil_sandbox_", suffix=".log")
+    journal_anvil = Path(nom)
+    with os.fdopen(descripteur, "wb") as sortie:
+        processus = subprocess.Popen(
+            [executable, "--port", str(PORT), "--host", "127.0.0.1",
+             "--chain-id", str(CHAIN_ID), "-m", MNEMONIC],
+            stdout=sortie, stderr=subprocess.STDOUT)
+    _ANVIL = (processus, journal_anvil)
+    for _ in range(40):
+        time.sleep(0.5)
+        if processus.poll() is not None:
+            break
+        w3 = web3.Web3(web3.Web3.HTTPProvider(URL))
+        if w3.is_connected():
+            return w3
+    code = processus.poll()
+    trace = journal_anvil.read_text(encoding="utf-8", errors="replace")[-2000:]
+    arreter_anvil()
+    etat = "toujours muet" if code is None else f"arrete avec le code {code}"
+    raise RuntimeError(f"anvil n'a pas demarre sur {URL} ({etat}) :\n{trace}")
+
+
+def arreter_anvil() -> None:
+    """Arrete l'anvil lance nativement par ce processus, et lui seul.
+
+    Sans effet sous Windows, ou l'instance WSL est remplacee au lancement suivant.
+    """
+    global _ANVIL
+    if _ANVIL is None:
+        return
+    processus, journal_anvil = _ANVIL
+    _ANVIL = None
+    if processus.poll() is None:
+        processus.terminate()
+        try:
+            processus.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            processus.kill()
+            processus.wait()
+    journal_anvil.unlink(missing_ok=True)
+
+
+atexit.register(arreter_anvil)
 
 
 def acteurs():
@@ -772,6 +861,9 @@ async def main():
                         "series precedentes) : le plafond de 600 est global, "
                         "le compteur du processus est seme a cette valeur")
     args = p.parse_args()
+    if sys.platform != "win32":
+        # SIGTERM ne joue pas atexit : sortir proprement pour arreter anvil.
+        signal.signal(signal.SIGTERM, lambda *_: sys.exit(128 + signal.SIGTERM))
     if args.resultat:
         nom_resultat = Path(args.resultat)
         if nom_resultat.name != args.resultat or nom_resultat.suffix.lower() != ".jsonl":

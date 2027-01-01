@@ -1,0 +1,8 @@
+date: '2026-12-30'
+by: myia-po-2024:CoursIA-2
+python_sha: 105519e0270af01c174697242e8ecb66eeb3e235
+csharp_sha: 2d10e53d28292817682301ad4910184d4739699a
+content_python_sha: 28ad75f77728698b3523d03532c9b8557c71cdf25c8489b8df61a7c7880b8206
+content_csharp_sha: 12562803e92da9a2b45e15c4bbfb49860b33a34bc3fe7d997d493bf02a36c3ef
+reason: 're-execution apres correctif bbox figure 1 (etiquettes cases rouges, #29869)'
+audit_kind: manual

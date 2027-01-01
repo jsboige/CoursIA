@@ -1,0 +1,14 @@
+date: '2026-12-29'
+by: myia-ai-01:CoursIA-2
+python_sha: e1396bbe50fb46714993cf0b6d4a4870582f7cfa
+csharp_sha: 5f23efee0b8b8f1718a612239671819dac339979
+content_python_sha: 426887c069bfb54d9149ac8229b3b98fc285bcb6327a698ee0e80fcf2510dc2f
+content_csharp_sha: cff21e92ab21caae62419ee31f9b664d3a92b8b70e30e4623fff0869fd8912d5
+reason: 'Relu les deux carnets (74 cellules de part et d''autre, meme plan de sections).
+  Le jumeau C# a ete reecrit pour piloter l''organe lean_runner.py : pont Python.NET
+  3.1.0 pour l''execution Lean (backend wsl), CLI de l''organe dans WSL pour le tracing
+  LeanDojo et la sequence de tactiques -- aucune valeur n''est reprise du jumeau Python,
+  toutes sont mesurees (26/26 cellules, 0 erreur). Le jumeau Python est inchange (lean_dojo
+  2.2.0 en direct + REPL lean_interact) : meme moteur des deux cotes, d''ou implementation_independence:
+  same-engine.'
+audit_kind: manual

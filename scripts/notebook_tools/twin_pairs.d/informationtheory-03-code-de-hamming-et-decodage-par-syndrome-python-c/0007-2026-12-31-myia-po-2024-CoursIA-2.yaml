@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-po-2024:CoursIA-2
+python_sha: 2f1b813cba820c3b41b548527120afcf2b3b8830
+csharp_sha: 0553db1d449632c7863c81390b990516e9de1c92
+content_python_sha: fbb60381d54880c760b33e9480ceb10acd0cdcb1c16947f25f9bff8818c0eacc
+content_csharp_sha: 92b896ed7a3996a0a755942fa7e68c06f189a31b92428297862bfeac68d631bc
+rust_sha: 759d0a069f5e5f8c466571547141653694f7eb45
+content_rust_sha: b6e5a975c62097f408cf6049ed5b31aa5883f3f3abeee53505ec8a713204bda4
+reason: 'renvoi La suite d''IT-03 corrige sur les carnets 04 et 07, trois jambes Python
+  CSharp Rust (PR #36321)'
+audit_kind: manual

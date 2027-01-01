@@ -1,0 +1,12 @@
+date: '2026-12-31'
+by: myia-po-2025:CoursIA
+python_sha: 8fe3cbf9dda8f0efcb110a80b0140dbbbd812be5
+csharp_sha: 25f4cbcfd333f549fa19ba24b4f747d2d4f5673e
+content_python_sha: 5470a3d01364abf94f1963126efc1431b33f7d1ac0410b8226228e6ee4631da5
+content_csharp_sha: df6647e2a9c7d7eb3f89a7c93ecce56e49fc3c8e22c19f25540d55c04e445eaf
+rust_sha: 43a0af82de72548755657db09467a4210f2d0219
+content_rust_sha: 18d42c947b84b81158fb8bd9d5230cd5bcd7d82e70458c9d29c28737a812b930
+reason: 'Renvois RLPT-03 §7 / RLPT-00c §10 et decompte 19 pas : markdown seul dans
+  les deux jumeaux RL-17 ; attestations refaites sur l''arbre de la branche, apres
+  commit'
+audit_kind: manual

@@ -8703,9 +8703,9 @@ MyIA.AI.Notebooks/ML/ML.Net/ML-04-Evaluation-Python.ipynb,10e4c1ed,markdown,fr,b
 - **Le beeswarm montre la distribution par instance** : chaque ligne est une feature, chaque point un trajet. Rouge = valeur elevee. On lit par exemple que des distances elevees (rouge, a droite) poussent la prediction vers le haut (phi positif) -- la PFI ne pouvait pas montrer cela, elle n'a qu'un nombre par feature.
 - **Le dependence plot montre la forme** : la contribution de `trip_distance` croit avec la distance (le tarif est ~ lineaire en distance dans le générateur), et la couleur permet d’examiner la variation selon la durée, sans démontrer à elle seule une interaction causale.
 - **L'additivité est exacte en théorie** : en calcul numérique, le faible écart maximal affiché ci-dessus traduit la précision finie ; la somme des phi restitue ici chaque prédiction à une petite fraction de centime près -- c'est la propriete qui rend la decomposition utilisable en pratique (elle s'additionne, elle se piste par instance).",,,,,,,,b60633ced7267171,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-04-Evaluation-Python.ipynb,9139ec2b,markdown,fr,ac6b7a2758b0c6ee,"> **SHAP n'est pas la causalite.** Les phi mesurent comment le modèle *distribue le credit* de sa prediction entre les features -- une propriete du modèle, pas du monde. Si le générateur avait un confondeur (disons : les trajets de nuit sont a la fois plus longs et plus chers pour une raison non modelisee), SHAP attribuerait le surplus aux features visibles sans jamais reveler le mécanisme. Passer de l'attribution a l'effet causal exige les outils de la section suivante de la serie -- voir le notebook 2.14 - Explicabilite XAI (a paraitre dans l'Epic #16620 ; chemin : ../../DataScienceWithAgents/02-ML-Cours/2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb) pour le parcours complet (LIME, contrefactuels DiCE, limites) et l'Epic #16620 pour la jonction formelle attribution <-> identification causale (do-calculus, effets spécifiques a un chemin).
+MyIA.AI.Notebooks/ML/ML.Net/ML-04-Evaluation-Python.ipynb,9139ec2b,markdown,fr,d1519cb52ac4b511,"> **SHAP n'est pas la causalite.** Les phi mesurent comment le modèle *distribue le credit* de sa prediction entre les features -- une propriete du modèle, pas du monde. Si le générateur avait un confondeur (disons : les trajets de nuit sont a la fois plus longs et plus chers pour une raison non modelisee), SHAP attribuerait le surplus aux features visibles sans jamais reveler le mécanisme. Passer de l'attribution a l'effet causal exige les outils de la section suivante de la serie -- voir le notebook 2.14 - Explicabilite XAI (a paraitre dans l'Epic #16620 ; chemin : ../../DataScienceWithAgents/02-ML-Cours/MLC-14-Explicabilite-SHAP-LIME-Contrefactuels-Python.ipynb) pour le parcours complet (LIME, contrefactuels DiCE, limites) et l'Epic #16620 pour la jonction formelle attribution <-> identification causale (do-calculus, effets spécifiques a un chemin).
 >
-> **Reference.** Lundberg & Lee, *A Unified Approach to Interpreting Model Predictions*, NeurIPS 2017 ([arXiv:1705.07874](https://arxiv.org/abs/1705.07874)) ; Lundberg et al., *Consistent Individualized Feature Attribution for Tree Ensembles*, [arXiv:1802.03888](https://arxiv.org/abs/1802.03888).",,,,,,,,ac6b7a2758b0c6ee,,,,,,,,,,,,,,,
+> **Reference.** Lundberg & Lee, *A Unified Approach to Interpreting Model Predictions*, NeurIPS 2017 ([arXiv:1705.07874](https://arxiv.org/abs/1705.07874)) ; Lundberg et al., *Consistent Individualized Feature Attribution for Tree Ensembles*, [arXiv:1802.03888](https://arxiv.org/abs/1802.03888).",,,,,,,,d1519cb52ac4b511,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb,proto-eval-protocol,markdown,fr,a2a90127192311f1,"### Protocole d'évaluation aligné : origine x horizon
 
 `ForecastBySsa` (horizon=7) produit, **pour chaque date d'origine**, un vecteur de prévision de longueur 7 — la première valeur étant la prévision du lendemain, la seconde celle du surlendemain, etc. Aplatir ce vecteur (`SelectMany`) puis le zipper aux valeurs réelles **fausse l'alignement** : on apparierait la prévision du jour J+k avec la vente du jour J.
@@ -12215,7 +12215,7 @@ MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-Python.ipynb,13fa
 La cellule fait exactement deux tirages en `argsort` : un sur `retrieve_scores` (20 candidats → 8 gardés), un sur `rerank_scores` (les 8 gardés → ré-ordonnés). Les listes affichées ne portent aucune information : les scores sont aléatoires et indépendants des pistes. Seule compte la structure — **une première sélection large, un second classement sur le sous-ensemble**, avec le faisceau qui passe de 20 à 8 éléments.
 
 Limite : ici les deux scores n'ont aucun lien entre eux. Chez Sona, le reranker réutilise les états de l'encodeur, donc les deux étages partagent une information sur l'utilisateur. La section 6 montre ce que ce partage coûte : pour l'utilisateur D, la même moyenne choisit le genre au retrieval puis note les candidats au rerank, si bien que des pistes d'un genre qu'il n'a jamais écouté reçoivent des scores proches de 1. Le rerank ne peut pas corriger une erreur qu'il partage avec le retrieval.",,,,,,,,b331b636788788fb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-Python.ipynb,cc9b2db4,markdown,fr,597f89a6ef41728c,"## 4. Les résonances cross-séries — ce que Sona unifie
+MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-Python.ipynb,cc9b2db4,markdown,fr,aa2d2bfc02e140b2,"## 4. Les résonances cross-séries — ce que Sona unifie
 
 Le mandant de ce carnet (user, 05/10) : *« on a du filtrage collaboratif à différents endroits, on parle de reranking, de transformers, et Qwen omni a été testé plusieurs fois — il me semble qu'il y a des résonances. »* Sona les matérialise : c'est **un seul système** qui touche les quatre fils que le dépôt traite **séparément**.
 
@@ -12226,7 +12226,7 @@ Le mandant de ce carnet (user, 05/10) : *« on a du filtrage collaboratif à dif
 | **RAG-02** | retrieval avancé : HyDE, **reranking**, évaluation | le **squelette retrieve→rerank** du pipeline de service (faisceau → index → ranking) |
 | **stack Qwen-Omni locale** | le dépôt fait tourner **Qwen** en local (GenAI) | le **tokeniseur** de Sona est un **Qwen2.5-Omni figé** : la même famille de modèles que celle qu'on pilote localement, utilisée ici comme *extracteur de features* multimodal figé plutôt que comme générateur |
 
-**La synthèse** : Sona montre qu'un **seul backbone** peut porter à la fois la génération de candidats (fils ML), le reranking (fils RAG) et s'appuyer sur un modèle de la famille Qwen comme tokeniseur (fils GenAI) — là où le dépôt explore ces trois capacités dans **trois séries distinctes**. [Infer-14](../../Probas/Infer/Infer-14-Recommenders.ipynb) reste le point d'appui pour la question que Sona ne pose pas : comment **quantifier l'incertitude** d'une recommandation, là où un modèle génératif ne produit qu'un faisceau ordonné.",,,,,,,,597f89a6ef41728c,,,,,,,,,,,,,,,
+**La synthèse** : Sona montre qu'un **seul backbone** peut porter à la fois la génération de candidats (fils ML), le reranking (fils RAG) et s'appuyer sur un modèle de la famille Qwen comme tokeniseur (fils GenAI) — là où le dépôt explore ces trois capacités dans **trois séries distinctes**. [Infer-14](../../Probas/Infer/Infer-14-Recommenders-CSharp.ipynb) reste le point d'appui pour la question que Sona ne pose pas : comment **quantifier l'incertitude** d'une recommandation, là où un modèle génératif ne produit qu'un faisceau ordonné.",,,,,,,,aa2d2bfc02e140b2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-Python.ipynb,bf0a9e69,code,fr,a1848830331c4434,"# Le contraste ML (generatif) vs Infer (probabiliste) sur le MEME probleme.
 # Cote ""generatif"" (Sona/ML) : on decode un faisceau ordonne, pas de proba marginale.
 # Cote ""probabiliste"" (Infer-14) : on tient une distribution sur les notes.
@@ -12389,16 +12389,16 @@ MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-Python.ipynb,7f4c
 print(""Exercice 3 a completer"")
 # recommande_repli([0, 1, 2, 11])   # attendu : [9, 10]
 # recommande_repli([3, 4])          # attendu : [5]",,,,,,,,108f44ba8ffca071,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-Python.ipynb,b74dc0cf,markdown,fr,9837546df3401686,"## Références
+MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-Python.ipynb,b74dc0cf,markdown,fr,90ebf1d6908a8b20,"## Références
 
 - **Sona** — équipe Yandex Music, *Sona Technical Report*, [arXiv:2608.11015](https://arxiv.org/abs/2608.11015). Copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\MachineLearning\Agents and ML Engineering\2026 - Sona Team et al - Sona Technical Report - arXiv 2608.11015.pdf`.
 - [ML-07-Recommendation-Python](ML-07-Recommendation-Python.ipynb) — recommandation par factorisation matricielle.
 - [ML-07b-SemanticIDs-Recommandation-Python](ML-07b-SemanticIDs-Recommandation-Python.ipynb) — identifiants sémantiques par quantification résiduelle (cœur de Sona).
-- [Infer-14-Recommenders](../../Probas/Infer/Infer-14-Recommenders.ipynb) — recommandation probabiliste (Infer.NET).
+- [Infer-14-Recommenders-CSharp](../../Probas/Infer/Infer-14-Recommenders-CSharp.ipynb) — recommandation probabiliste (Infer.NET).
 - [RAG-02-Retrieval-Avance-Python](../../GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb) — retrieval avancé : HyDE, reranking, évaluation.
 - [ML-08-Clustering](ML-08-Clustering-Python.ipynb) — suite de la série.
 
-Part of #19341 · See #19341",,,,,,,,9837546df3401686,,,,,,,,,,,,,,,
+Part of #19341 · See #19341",,,,,,,,90ebf1d6908a8b20,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ML.Net/ML-08-Clustering-CSharp.ipynb,a58b3652,markdown,fr,b528bfb001f4d2f7,"## Vérifiez votre compréhension
 
 1. La table de la méthode du coude donne l'AverageDistance (inertie) pour K=2 à 6 : 0,0961 ; 0,0209 ; 0,0190 ; 0,0133 ; 0,0115. Où se situe le « coude » et pourquoi ce point guide-t-il le choix de K ?
@@ -15352,13 +15352,13 @@ L'utilisateur A n'obtient aucune recommandation : son genre est épuisé. Écrir
 MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb,exercise3,code,fr,703e351199e7156d,"// TODO etudiant : si retrieval est vide, rendre les pistes non vues du deuxième genre le plus proche.
 Func<int[], int[]> recommande_repli = historique => null;
 Console.WriteLine(""Exercice 3 a completer"");",,,,,,,,703e351199e7156d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb,references,markdown,fr,2df4bcab57df89b8,"## Références
+MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb,references,markdown,fr,6d0e56bc34b23e69,"## Références
 
 - **Sona** — équipe Yandex Music, *Sona Technical Report*, [arXiv:2608.11015](https://arxiv.org/abs/2608.11015). Copie archivée : `G:\\Mon Drive\\MyIA\\IA\\Bibliographie IA\\MachineLearning\\Agents and ML Engineering\\2026 - Sona Team et al - Sona Technical Report - arXiv 2608.11015.pdf`.
 - [ML-07-Recommendation-CSharp](ML-07-Recommendation-CSharp.ipynb) — recommandation par factorisation matricielle.
 - [ML-07b-SemanticIDs-Recommandation-CSharp](ML-07b-SemanticIDs-Recommandation-CSharp.ipynb) — identifiants sémantiques par quantification résiduelle.
-- [Infer-14-Recommenders](../../Probas/Infer/Infer-14-Recommenders.ipynb) — recommandation probabiliste.
+- [Infer-14-Recommenders-CSharp](../../Probas/Infer/Infer-14-Recommenders-CSharp.ipynb) — recommandation probabiliste.
 - [RAG-02-Retrieval-Avance-Python](../../GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb) — retrieval et reranking.
 - [ML-08-Clustering-CSharp](ML-08-Clustering-CSharp.ipynb) — suite de la série.
 
-Part of #30765 · See #19341",,,,,,,,2df4bcab57df89b8,,,,,,,,,,,,,,,
+Part of #30765 · See #19341",,,,,,,,6d0e56bc34b23e69,,,,,,,,,,,,,,,

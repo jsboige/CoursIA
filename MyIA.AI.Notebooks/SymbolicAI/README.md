@@ -6,12 +6,14 @@ pagetitle: "SymbolicAI - Intelligence Artificielle Symbolique"
 
 <!-- CATALOG-STATUS
 series: SymbolicAI
-pedagogical_count: 498
-breakdown: Lean=152, SMT=83, ArgumentAnalysis=80, SemanticWeb=54, SmartContracts=44, Tweety=40, Planners=33, SymPy=9, Clips=2, root=1
-maturity: BETA=475, ALPHA=16, DRAFT=7
+pedagogical_count: 427
+breakdown: SMT=84, ArgumentAnalysis=82, Lean=75, SemanticWeb=56, SmartContracts=44, Tweety=41, Planners=33, SymPy=9, Clips=2, root=1
+maturity: BETA=406, ALPHA=16, DRAFT=5
 -->
 
-L'intelligence artificielle n'est pas qu'apprentissage automatique et réseaux de neurones. Une grande partie de l'IA classique repose sur le **raisonnement symbolique** : représenter la connaissance sous forme de propositions, de règles et de structures logiques, puis dériver mécaniquement de nouvelles conclusions. C'est cette tradition — des systèmes experts des années 80 aux assistants de preuve modernes comme Lean 4 — que cette famille de séries explore.
+# Intelligence artificielle symbolique — représenter, déduire et prouver
+
+Le **raisonnement symbolique** consiste à représenter les connaissances par des propositions, des règles et des structures logiques pour en déduire de nouvelles conclusions. Des systèmes experts des années 1980 aux assistants de preuve comme Lean 4, vous apprendrez à choisir une représentation, à interroger un raisonneur et à préciser la portée de sa réponse. Ces outils permettent aussi d’examiner les arguments et les connaissances mobilisés par un modèle de langage.
 
 Les séries couvrent ensemble le **cycle complet du raisonnement vérifiable** :
 
@@ -70,6 +72,14 @@ Un nom de notebook suit la forme `<Prefixe>-<NN><lettre?>-<Titre>[-Part<N>]-<Noy
 | noyau en dernier | `-Python`, `-CSharp`, `-Rust`, `-Lean`, `-Lean-Python` | le kernel à installer ; `-Lean-Python` désigne un notebook Python qui pilote Lean |
 
 Les sous-séries de Lean ont leur propre préfixe (`ANALYSE-01`, `GROTH-02`, `GOL-03`, `KNOTS-02`, `VERIF-05`…), et Z3-Linq2Z3 numérote ses carnets sans préfixe (`Linq2Z3-01-Intro-CSharp`). La normalisation des noms est en cours (#16231). Beaucoup de fichiers de la famille n'ont pas encore leur padding ou leur suffixe de noyau (`Lean-02-Dependent-Types-Lean`, `SL-04-InductiveLogicProgramming-Python`). En attendant, la colonne Noyau des tables fait foi.
+
+### Trois sens du mot « vérifier »
+
+**Une règle explique-t-elle la conclusion ?** Dans [Clips](Clips/README.md), les prémisses satisfaites déclenchent des règles. Suivez le diagnostic d’une plante dans les [facteurs de certitude](Clips/CLIPS-02-Facteurs-De-Certitude-Python.ipynb). Pour trois indices de force 60, le cumul de WINEX donne 93,60 et le maximum donne 60. Les mêmes observations conduisent à des scores différents selon la règle de combinaison. Pour interpréter un score, remontez aux règles qui ont apporté chaque indice. Si vous voulez savoir quelle conclusion survit à une objection, poursuivez dans [Tweety](Tweety/README.md) et [l’analyse d’arguments](ArgumentAnalysis/README.md).
+
+**Les données respectent-elles le schéma ?** Le [graphe du cursus](SemanticWeb/SW-11d-CurriculumGraph-Python.ipynb) transforme le catalogue de ce dépôt en triplets RDF. Suivez la relation d’appartenance d’un carnet à sa sous-série, puis à sa série. Les formes SHACL acceptent le graphe du catalogue et rejettent la copie volontairement altérée. Elles peuvent exiger une série de rattachement et un niveau autorisé. Un niveau autorisé peut pourtant être mal choisi. Dans [GraphRAG](SemanticWeb/SW-12-GraphRAG-Python.ipynb), gardez donc les passages sources avec les relations traversées pour contrôler la réponse.
+
+**Une propriété vaut-elle pour toute exécution du modèle ?** Dans [l’étude du contrat ERC-20](SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Invariant-Verification-Python.ipynb), le total des soldes coïncide avec la quantité en circulation sur les transitions simulées. Ouvrez ensuite [la preuve Lean](SmartContracts/02-Solidity-Advanced/SC-07c-ERC20-Lean.ipynb) et repérez l’hypothèse sur le solde de départ. Transférer déplace une quantité, créer ou détruire change aussi le total. La preuve porte sur les opérations formalisées. Il reste à établir que le programme exécuté les réalise fidèlement.
 
 ## Parcours principal — la carte et l'ordre proposé
 
@@ -135,7 +145,7 @@ L'ordre proposé ci-dessous n'est pas une obligation : chaque série se suit seu
 |---|---|---|---|---|---|
 | 1 | [Tweety](Tweety/README.md) | Logiques formelles, satisfiabilité (SAT), révision de croyances, argumentation abstraite et structurée, raisonnement incertain et causal ; des laboratoires où le noyau Lean certifie ce que le raisonneur calcule | [Tweety-01-Setup-Python](Tweety/Tweety-01-Setup-Python.ipynb) | Licence | Python (JPype) · C# · Lean |
 | 2 | [SMT / Z3](SMT/README.md) | Satisfiabilité modulo théories : le SAT de Tweety étendu à l'arithmétique, aux tableaux et aux vecteurs de bits, du premier `solve()` aux preuves par `unsat`, à l'optimisation et aux *rewriters* de Z3.Linq | [Z3-01-Introduction-Python](SMT/Z3-API/Z3-01-Introduction-Python.ipynb) · [C#](SMT/Z3-API/Z3-01-Introduction-CSharp.ipynb) | Découverte → Licence | Python · C# · Rust |
-| 3 | [SymPy](SymPy/README.md) | Le calcul formel : construire et transformer des expressions exactes, résoudre, dériver et intégrer, traiter une équation différentielle et mesurer contre sa forme close l'écart d'un solveur SciPy, calculer en algèbre linéaire exacte, passer au numérique avec `lambdify`, puis lire ce qu'une preuve Lean ajoute au calcul (suppose Python et le calcul différentiel de base) | [SymPy-01-Expressions-Symboles](SymPy/SymPy-01-Expressions-Symboles-Python.ipynb) · [SymPy-05](SymPy/SymPy-05-Equation-Differentielle-Lineaire-Python.ipynb) | Licence | Python |
+| 3 | [SymPy](SymPy/README.md) | Le calcul formel : construire et transformer des expressions exactes, résoudre, dériver et intégrer, traiter une équation différentielle et mesurer contre sa forme close l'écart d'un solveur SciPy, calculer en algèbre linéaire exacte, passer au numérique avec `lambdify`, puis lire ce qu'une preuve Lean ajoute au calcul (suppose Python et le calcul différentiel de base) | [SymPy-01-Expressions-Symboles](SymPy/SymPy-01-Expressions-Symboles-Python.ipynb) · [SymPy-05](SymPy/SymPy-05-Equation-Differentielle-Lineaire-Python.ipynb) | Licence | Python · C# |
 | 4 | [Lean](Lean/README.md) | Types dépendants, Curry-Howard, quantificateurs, tactiques, Mathlib4, preuve assistée par LLM ; puis des sous-séries qui lisent des formalisations de recherche | [Lean-01-Setup-Lean-Python](Lean/Lean-01-Setup-Lean-Python.ipynb) | Licence → Recherche | Lean (WSL) · Python · C# · Rust |
 | 5 | [Argumentation](ArgumentAnalysis/README.md) | Analyse argumentative outillée sur le Tweety du socle : Toulmin, sophismes, sémantiques de Dung, JTMS, orchestration d'agents LLM validés par Tweety, puis garde-fous, export privé et protocole de débat (suppose les bases de Tweety et une clé d'API) | [Argumentation-00-Setup-Tweety-Python](ArgumentAnalysis/Argumentation-00-Setup-Tweety-Python.ipynb) | Licence | Python · C# · Rust |
 | 6 | [Planners](Planners/README.md) | PDDL, recherche dans l'espace d'états, heuristiques et leur admissibilité prouvée en Lean, CP-SAT, planification temporelle et hiérarchique, LLM planificateur, mesure de la qualité des plans | [Planners-00-Setup-Python](Planners/00-Environment/Planners-00-Setup-Python.ipynb) | Licence | Python · C# · Rust |
@@ -155,9 +165,9 @@ La famille est couverte sur plusieurs piles, selon les formalismes. Python reste
 
 | Série | Python | C# / .NET | Rust | Lean 4 | Ce qui la porte |
 |---|:---:|:---:|:---:|:---:|---|
-| Tweety | ● | ● | — | ◐ | JPype et IKVM, ou réécritures sur la bibliothèque standard .NET ; laboratoires croisés et compagnon natif de Dung (05b) |
-| SMT / Z3 | ● | ● | ◐ | — | z3-py, `Microsoft.Z3`, DSL Z3.Linq, crate `z3` (08, 11, 13, 13b, 17) |
-| SymPy | ● | — | — | — | la bibliothèque `sympy` ; l'étape 5 dialogue avec un énoncé Lean lu dans le dépôt |
+| Tweety | ● | ● | ◐ | ◐ | JPype et IKVM, ou réécritures sur la bibliothèque standard .NET ; laboratoires croisés et compagnon natif de Dung (05b) ; jumeau Rust de 11 (causalité) |
+| SMT / Z3 | ● | ● | ◐ | — | z3-py, `Microsoft.Z3`, DSL Z3.Linq, crate `z3` (01, 01b, 03, 08, 09, 10, 11, 12, 13, 13b, 14, 15, 17, 18, 19) |
+| SymPy | ● | ◐ | — | — | la bibliothèque `sympy` ; l'étape 5 dialogue avec un énoncé Lean lu dans le dépôt ; jumeau C# de 01 |
 | Lean | ● | ◐ | ◐ | ● | preuves natives dans WSL et lakes ; compagnons Python ; jumeaux C# de l'annexe MIMO (19) et de Lean-20, Rust de 19c et de Lean-29 |
 | Geometry | ● | ◐ | — | ◐ | Gröbner, Wu et Ritt en sympy ; DD-AR en C# (04) ; le fil rouge prouvé au noyau dans `geometry_lean` (05) |
 | Argumentation | ● | ● | ◐ | — | pipeline Semantic Kernel multi-agents et Tweety ; jumeaux Rust de Toulmin, Dung, valeurs, classement et richesse formelle |
@@ -176,13 +186,17 @@ Légende : ● couverture large ; ◐ couverture partielle ou compagnon ; — ab
 |---|---|---|
 | Dung, du raisonneur à la preuve | [Tweety-05](Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb) → [Tweety-05b](Tweety/Tweety-05b-Argumentation-Lean.ipynb) → [Tweety-12](Tweety/Tweety-12-Grounded-Via-TweetyProject-Python.ipynb) ; [Argumentation-03](ArgumentAnalysis/Argumentation-03-Dung-AF-Semantics-Python.ipynb) ; [SW-15](SemanticWeb/SW-15-Coup-Argumentatif-Python.ipynb) | La même sémantique calculée par Tweety, prouvée au noyau Lean, rebouclée entre Python et Lean, réutilisée par le pipeline d'analyse, puis greffée dans un graphe RDF |
 | Du solveur au certificat | [Tweety-05d](Tweety/Tweety-05d-Stable-Synthesis-Lean-Python.ipynb) ; [Lean-03b](Lean/Lean-03b-Formalized-Formal-Logic-Lean-Python.ipynb) ; [SW-16](SemanticWeb/SW-16-ProofCarryingOntologies-Python.ipynb) | Un résultat produit par Z3 ou par un raisonneur, puis vérifié par un organe indépendant : le noyau Lean, ou un checker découplé |
-| Un invariant de conservation | [SC-07](SmartContracts/02-Solidity-Advanced/SC-07-Token-Standards-Python.ipynb) → [SC-07b](SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Invariant-Verification-Python.ipynb) → [SC-07c](SmartContracts/02-Solidity-Advanced/SC-07c-ERC20-Lean.ipynb) ; [VERIF](Lean/Verif/README.md) | `Σ balances = totalSupply` observé sur des traces, puis prouvé dans `erc20_lean` et interrogé au noyau |
+| Un invariant de conservation | [SC-07](SmartContracts/02-Solidity-Advanced/SC-07-Token-Standards-Python.ipynb) → [SC-07b](SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Invariant-Verification-Python.ipynb) → [SC-07c](SmartContracts/02-Solidity-Advanced/SC-07c-ERC20-Lean.ipynb) ; [VERIF](../SciencesCalcul/Informatique/Verification/README.md) | `Σ balances = totalSupply` observé sur des traces, puis prouvé dans `erc20_lean` et interrogé au noyau |
 | Une figure, des garanties croissantes | [Geometry-01](../SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb) → [Geometry-05](../SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb) ; [Lean-38](../SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb) | Le même théorème vérifié numériquement, démontré par l'algèbre, puis prouvé au noyau |
-| Les heuristiques prouvées | [Planners-05](Planners/02-Classical/Planners-05-Heuristics-Python.ipynb) → [Planners-05b](Planners/02-Classical/Planners-05b-Lean-Relaxation-Lean.ipynb) ; [Search-03e](../Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb) | $h^{+} \leq h^{*}$ prouvé dans `planning_lean`, et l'optimalité de A* sous heuristique admissible |
+| Les heuristiques prouvées | [Planners-05](Planners/02-Classical/Planners-05-Heuristics-Python.ipynb) → [Planners-05b](Planners/02-Classical/Planners-05b-Lean-Relaxation-Lean.ipynb) ; [Search-03e](../Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb) | $h^{+} \leq h^{*}$ prouvé dans `planning_lean`, et l'optimalité de A* sous heuristique admissible |
 | L'ordonnancement d'atelier | [Z3-08](SMT/Z3-API/Z3-08-Ordonnancement-Python.ipynb) ; [Z3-Linq2Z3 11](SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb) ; [Planners-07](Planners/03-Advanced/Planners-07-OR-Tools-Python.ipynb) | Le même problème posé à un solveur SMT, en Python puis en LINQ, et à CP-SAT |
 | La révision de croyances | [Tweety-04](Tweety/Tweety-04-Belief-Revision-Python.ipynb) ; [Argumentation-06c](ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06c-Revision-Croyances-Python.ipynb) | AGM dans la bibliothèque Java, puis appliquée par le pipeline d'analyse, avec les écarts réels du portage |
 | Le graphe de connaissances | [SW-11](SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb) → [SW-12](SemanticWeb/SW-12-GraphRAG-Python.ipynb) ; [SL-08](../ML/ApprentissageSymbolique/SL-08-KnowledgeGraphs-ILP-Python.ipynb) ; [Argumentation-Onto-01](ArgumentAnalysis/Argumentation-Onto-01-AIF-OWL2-Python.ipynb) | Construire le graphe, l'interroger avec un LLM, en extraire des règles, y lire une ontologie argumentative |
 | Le LLM propose, le symbolique vérifie | [Lean-08](Lean/Lean-08-Agentic-Proving-Python.ipynb) ; [Planners-10b](Planners/04-NeuroSymbolic/Planners-10b-LLM-Space-Reducer-Python.ipynb) ; [SL-09](../ML/ApprentissageSymbolique/SL-09-LLM-SymbolicLearning-Python.ipynb) et [SL-15](../ML/ApprentissageSymbolique/SL-15-LearnedConjectures-Solver-Python.ipynb) ; [Argumentation-08](ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb) | Le modèle génère une preuve, un espace réduit, une hypothèse ou une synthèse ; un prouveur, un solveur ou un oracle tranche |
+
+### Chercher un contre-exemple avant de prouver
+
+Prenez une règle de conservation et supposez qu’un état initial la respecte. Décrivez une transition autorisée, puis demandez dans [SMT](SMT/README.md) si l’état final peut violer la règle. Un modèle satisfaisant donne des valeurs concrètes à examiner. En cas d’insatisfiabilité, relisez le domaine encodé et vérifiez qu’une transition était bien possible. Avec [Lean](Lean/README.md), la même question devient le pas d’une induction. Pour conclure sur une suite arbitraire d’opérations, il reste à établir la propriété à l’initialisation. Avec les [planificateurs](Planners/README.md), on cherche au contraire une suite d’actions qui mène à un but donné.
 
 ## Sous-séries — découverte
 
@@ -202,7 +216,7 @@ Légende : ● couverture large ; ◐ couverture partielle ou compagnon ; — ab
 
 Deux séries, deux façons d'utiliser le même solveur, qui traitent en grande partie les mêmes problèmes — ce qui rend la comparaison possible d'un langage à l'autre :
 
-- **[Z3-API](SMT/Z3-API/README.md)** (Python, z3-py, API complète). **Parcours léger** : 01 à 20 (le numéro 07 est vacant), du premier `solve()` aux tactiques, chaînes, quantificateurs et preuves par réfutation, puis l'optimisation, l'ordonnancement d'atelier, les énigmes, l'arithmétique réelle, les cœurs insatisfiables, les tableaux, les vecteurs de bits, la planification de repas, les modes de résolution du sudoku, l'optimisation lexicographique (19) et une machine de Gödel qui ne se réécrit que sur preuve (20). Chaque numéro a son jumeau C# (`Microsoft.Z3`) ; 08, 11, 13, 13b, 17 et 18 ont aussi un jumeau Rust. **Pour approfondir** : 01b (style déclaratif), 13b (énumérer les sous-ensembles minimaux insatisfiables), l'arc 16b à 16e (planification de repas sur données réelles) ; le service HTTP [`gateway/`](SMT/Z3-API/gateway/README.md) sert le sudoku du carnet 02.
+- **[Z3-API](SMT/Z3-API/README.md)** (Python, z3-py, API complète). **Parcours léger** : 01 à 20 (le numéro 07 est vacant), du premier `solve()` aux tactiques, chaînes, quantificateurs et preuves par réfutation, puis l'optimisation, l'ordonnancement d'atelier, les énigmes, l'arithmétique réelle, les cœurs insatisfiables, les tableaux, les vecteurs de bits, la planification de repas, les modes de résolution du sudoku, l'optimisation lexicographique (19) et une machine de Gödel qui ne se réécrit que sur preuve (20). Chaque numéro a son jumeau C# (`Microsoft.Z3`) ; 01, 01b, 03, 08, 09, 10, 11, 12, 13, 13b, 14, 15, 17, 18 et 19 ont aussi un jumeau Rust. **Pour approfondir** : 01b (style déclaratif), 13b (énumérer les sous-ensembles minimaux insatisfiables), l'arc 16b à 16e (planification de repas sur données réelles) ; le service HTTP [`gateway/`](SMT/Z3-API/gateway/README.md) sert le sudoku du carnet 02.
 - **[Z3-Linq2Z3](SMT/Z3-Linq2Z3/README.md)** (C#, Z3.Linq, style déclaratif). **Parcours** de 01 à 20 : écrire un `Theorem<T>` et lire le verdict, choisir comment une collection est transmise au solveur, poser des grilles avec des tableaux, conduire un planificateur de repas d'une base jouet à un corpus réel, générer des témoins avec une bibliothèque d'automates symboliques (10), traiter les classiques de l'optimisation combinatoire, raisonner sur les entiers machine et les réels exacts, expliquer une contradiction ; enfin régler le solveur (19) et étendre la bibliothèque par des *rewriters* (20). Quand le DSL ne suffit plus, la série descend vers l'API .NET brute et met les deux écritures en regard.
 - **Les bibliothèques du dossier** — Z3.Linq et Automata sont des sous-modules Git ; `Resharp/` porte un moteur d'expressions régulières compilé, en attente de son carnet d'accueil.
 - [README de la famille SMT](SMT/README.md), qui croise numéro par numéro les sujets communs aux deux séries.
@@ -210,14 +224,14 @@ Deux séries, deux façons d'utiliser le même solveur, qui traitent en grande p
 ### SymPy — le calcul formel
 
 - **Ce qu'elle apprend** — l'outil, pas un domaine : ce qu'une expression exacte représente, comment la réécrire et la résoudre, comment la dériver et l'intégrer, et comment un résultat exact passe au numérique ou vers une preuve. Les domaines qui s'en servent ont leur entrée sur le hub [Sciences et calcul](../SciencesCalcul/README.md).
-- **Parcours** — un plan en huit étapes, dont deux sont écrites. [SymPy-01](SymPy/SymPy-01-Expressions-Symboles-Python.ipynb) pose les symboles et leurs hypothèses, oppose nombres exacts et flottants, substitue, évalue et lit l'arbre d'une expression. [SymPy-05](SymPy/SymPy-05-Equation-Differentielle-Lineaire-Python.ipynb) obtient la forme close d'une équation différentielle linéaire à coefficient périodique, la contrôle, mesure contre elle l'écart d'un solveur numérique, puis lit ce qu'un énoncé Lean certifie de la même classe d'équations.
+- **Parcours** — un plan en huit étapes, toutes écrites. [SymPy-01](SymPy/SymPy-01-Expressions-Symboles-Python.ipynb) pose les symboles et leurs hypothèses, oppose nombres exacts et flottants, substitue, évalue et lit l'arbre d'une expression. [SymPy-05](SymPy/SymPy-05-Equation-Differentielle-Lineaire-Python.ipynb) obtient la forme close d'une équation différentielle linéaire à coefficient périodique, la contrôle, mesure contre elle l'écart d'un solveur numérique, puis lit ce qu'un énoncé Lean certifie de la même classe d'équations.
 - [README de la série SymPy](SymPy/README.md)
 
 ### Lean — la preuve formelle
 
 - **Parcours léger** — le tutoriel, de 1 à 14. Les fondations (1 à 6) : installation, types dépendants, propositions et preuves (Curry-Howard), quantificateurs, mode tactique, Mathlib4. La preuve à l'ère des LLMs (7 à 10) : intégration LLM, preuve agentique, orchestration multi-agents, LeanDojo. Les premières grandes preuves (11 à 14) : réseaux de neurones vérifiés (TorchLean), théorème de sensibilité de Huang, contextualité de Kochen-Specker, finitude des dérivées de Brzozowski.
 - **Pour approfondir le tutoriel** — [3b](Lean/Lean-03b-Formalized-Formal-Logic-Lean-Python.ipynb) (les formules de Tweety exécutées par le raisonneur et certifiées par le noyau, lake `formal_logic_lean`) ; 8b (le programme Erdős et le motif de la conjecture laissée ouverte dans Lean) ; 10b (LeanDojo v2 et le serveur Pantograph) ; 11b et 11c (les algorithmes de vérification en Python, puis l'escalier vers l'algèbre linéaire) ; 12b et 12c (la preuve de Huang et l'algèbre des représentations par produit tensoriel, exécutées au noyau dans `sensitivity_lean`) ; 13b à 13h (la borne de Tsirelson et sa saturation, l'indéterminisme, le théorème du libre arbitre, les corrélations de Bell, les mesures CGLMP, la composition de maps PPT, lake `conway_lean`) ; 14b (le lake `finiteness_lean`).
-- **Chapitres** — au-delà de 14, chaque numéro ouvre un chapitre qui suppose le tutoriel : hommages à Grothendieck (15, visite visuelle ; 15b, monodromie et groupe fondamental) et à Conway (16 ; 16b, FRACTRAN au noyau), portail vers les nœuds (17), annexe de concentration pour la détection MIMO (19, puis en 19b à 19d la borne de Chernoff pour le canal binaire symétrique, comparée à Hoeffding et à Bernstein sur les mêmes instances, et l'inférence Beta-Binomial ; chacun a son jumeau C#, et 19c un jumeau Rust), compagnon d'un théorème de coloration d'arêtes de la série Search (27), structure complexe sur S⁶ (28), espaces de distributions (33), structures mathématiques finies (36), indépendance arithmétique certifiée par un paquet Lean externe consommé tel quel (42), puis la borne inférieure C(24,14,4) ≥ 20 sur un nombre de couverture, lue dans un lake consommateur épinglé sur son paquet amont et confrontée à son audit d'axiomes : une borne prouvée n'est pas un nombre de couverture déterminé (arrivée dans la série Complexity, [08h](../SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb), lake [`covering_lean`](../SciencesCalcul/Informatique/Complexity/covering_lean/README.md)). Le numéro 18 vit dans la série Search : l'optimalité de A* sous heuristique admissible ([Search-03e](../Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb)).
+- **Chapitres** — au-delà de 14, chaque numéro ouvre un chapitre qui suppose le tutoriel : hommages à Grothendieck (15, visite visuelle ; 15b, monodromie et groupe fondamental) et à Conway (16 ; 16b, FRACTRAN au noyau), portail vers les nœuds (17), annexe de concentration pour la détection MIMO (19, puis en 19b à 19d la borne de Chernoff pour le canal binaire symétrique, comparée à Hoeffding et à Bernstein sur les mêmes instances, et l'inférence Beta-Binomial ; chacun a son jumeau C#, et 19c un jumeau Rust), compagnon d'un théorème de coloration d'arêtes de la série Search (27), structure complexe sur S⁶ (28), espaces de distributions (33), structures mathématiques finies (36), indépendance arithmétique certifiée par un paquet Lean externe consommé tel quel (42), puis la borne inférieure C(24,14,4) ≥ 20 sur un nombre de couverture, lue dans un lake consommateur épinglé sur son paquet amont et confrontée à son audit d'axiomes : une borne prouvée n'est pas un nombre de couverture déterminé (arrivée dans la série Complexity, [08h](../SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb), lake [`covering_lean`](../SciencesCalcul/Informatique/Complexity/covering_lean/README.md)). Le numéro 18 vit dans la série Search : l'optimalité de A* sous heuristique admissible ([Search-03e](../Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb)).
 - **Escaliers et sous-séries** — certains numéros sont des **escaliers** : un carnet du parcours principal qui survole une sous-série en une marche, puis y renvoie. La table ci-dessous les rassemble.
 - **Contre-exemple** — [GROTH-08](../SciencesCalcul/Mathematiques/Grothendieck/GROTH-08-Stacks-Enonce-Faux-Python.ipynb) construit un exemple en fractions exactes pour examiner les hypothèses d'un énoncé et distinguer calcul fini et question ouverte.
 - **Fil transversal** — le README de la série propose aussi un itinéraire, [« Le charme et la marée »](Lean/README.md#fil-de-lecture---le-charme-et-la-marée-), qui traverse Geometry, Grothendieck, Serre 100 et Langlands.
@@ -229,7 +243,7 @@ Chaque sous-série a son dossier, son README et son lake ; son arc interne va de
 
 | Sous-série | Ce qu'on y apprend | Escalier depuis le parcours | Lake |
 |---|---|---|---|
-| [ANALYSE](Lean/Analyse/README.md) | Des formalisations de recherche en analyse : Sendov, *Analysis I*, PFR et ses primitives, KLS, pavage apériodique, Euler et Navier–Stokes | [Lean-20](Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb) · [C#](Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb) | `kls_lean` et lakes externes cités |
+| [ANALYSE](../SciencesCalcul/Mathematiques/Analyse/README.md) | Des formalisations de recherche en analyse : Sendov, *Analysis I*, PFR et ses primitives, KLS, pavage apériodique, Euler et Navier–Stokes | [Lean-20](Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb) · [C#](Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb) | `kls_lean` et lakes externes cités |
 | [MIMO](../SciencesCalcul/Informatique/InformationTheory/README.md) | La détection MIMO par flips de coordonnées : budget de descente, seuil `2·log N`, frontière de ce que le lake établit | [Lean-21](Lean/Lean-21-Capstone-MIMO-Python.ipynb) | `mimo_lean` |
 | [Galois](../SciencesCalcul/Mathematiques/Galois/README.md) | Le problème inverse de Galois pour le groupe de Mathieu M₂₃, exposé avec son lake en entier | îlot à une entrée : [GALOIS-03](../SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb) | `galois_lean` |
 | [Grothendieck](../SciencesCalcul/Mathematiques/Grothendieck/README.md) | Le langage grothendieckien dans Mathlib — catégories, cribles, topologies, faisceaux, schémas —, un atelier, un compagnon natif, les groupes formels, puis la capacité : la dimension de Gelfand-Kirillov mesurée comme exposant de croissance, le théorème du trou, et la quantité que sa preuve formelle introduit, avec ses deux bornes de croissance sous le noyau ([GROTH-07](../SciencesCalcul/Mathematiques/Grothendieck/GROTH-07-Capacity-Python.ipynb) et son [compagnon Lean](../SciencesCalcul/Mathematiques/Grothendieck/GROTH-07-Capacity-Lean.ipynb)) | [Lean-15](Lean/Lean-15-Lean-Grothendieck-Visuel-Python.ipynb) (visite visuelle) | `grothendieck_lean`, `formal_groups_lean`, `gkdim_lean` |
@@ -238,7 +252,7 @@ Chaque sous-série a son dossier, son README et son lake ; son arc interne va de
 | [Riemann 200](../SciencesCalcul/Mathematiques/Riemann200/README.md) | Le même geste sur les textes fondateurs de Riemann, pour son bicentenaire | pas d'escalier dédié | `riemann200_lean` |
 | [Nœuds](../SciencesCalcul/Mathematiques/Noeuds/README.md) | Le nœud de Conway et la question de sa sliceness, les invariants calculés puis le lake interrogé par ses déclarations ; enfin des descentes vers la géométrie hyperbolique des complémentaires, la dynamique des tresses (avec un jumeau C#), les empilements de cercles et leur convergence vers la carte conforme, mise en regard de la carte de Riemann 200 (en Python et en C#), et les feuilletages | [Lean-16](Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb), puis le portail [Lean-17](Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb) | `knot_lean` |
 | [Jeu de la Vie](../SciencesCalcul/Informatique/Automata/README.md) | La règle B3/S23 au noyau Lean, les motifs et les canons, un translateur synthétisé par énumération SAT, la correction de Hashlife | [Lean-39](Lean/Lean-39-Capstone-GOL-Python.ipynb) | `conway_lean` |
-| [VERIF](Lean/Verif/README.md) | Des propriétés exhibées plutôt que déclarées : invariant de conservation ERC-20, cibles de calibration du prouveur, fiabilité d'un certificat formel, cohérence et témoin de Dutch book, calculabilité et diagonalisation, FairBot et théorème de Löb | îlots sans escalier commun | `erc20_lean`, `calibration_lean`… |
+| [VERIF](../SciencesCalcul/Informatique/Verification/README.md) | Des propriétés exhibées plutôt que déclarées : invariant de conservation ERC-20, cibles de calibration du prouveur, fiabilité d'un certificat formel, cohérence et témoin de Dutch book, calculabilité et diagonalisation, FairBot et théorème de Löb | îlots sans escalier commun | `erc20_lean`, `calibration_lean`… |
 | [LINEAR](../SciencesCalcul/Mathematiques/AlgebreLineaire/README.md) | L'algèbre linéaire marche par marche en carnets natifs : espaces vectoriels, applications linéaires, noyau, image et théorème du rang | [Lean-11c](Lean/Lean-11c-Escalier-Algebre-Lineaire-Lean.ipynb) | `linear_lean` (noyau `lean4-wsl-linear`) |
 | [Geometry](../SciencesCalcul/Mathematiques/Geometry/README.md) | La série Geometry, décrite juste après | [Lean-38](../SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb) | `geometry_lean` |
 
@@ -312,10 +326,10 @@ Rangée dans `ML/ApprentissageSymbolique/`, la série se lit seule ; elle reste 
 SymbolicAI/
 ├── Tweety/              # TweetyProject (Python/JPype, C#/IKVM, labos Lean), lake argumentation_lean
 ├── SemanticWeb/         # RDF, SPARQL, OWL, SHACL, graphes de connaissances (C#, Python, Rust)
+├── SymPy/               # calcul formel exact (Python, jumeau C# de 01)
 ├── Lean/                # tutoriel, chapitres et escaliers ; lakes *_lean
 │   ├── Analyse/  Galois/  Geometry/  Grothendieck/  JeuDeLaVie/  LINEAR/
-│   └── Langlands/  MIMO/  Noeuds/  Riemann200/  Serre100/  Verif/
-│   └── Langlands/  Noeuds/  Riemann200/  Serre100/  Verif/
+│   └── Langlands/  Noeuds/  Riemann200/  Serre100/
 ├── SMT/
 │   ├── Z3-API/          # z3-py, jumeaux C# et Rust, service gateway/
 │   ├── Z3-Linq2Z3/      # Z3.Linq (C#)
@@ -329,6 +343,8 @@ SymbolicAI/
 ```
 
 La série Geometry vit dans `SciencesCalcul/Mathematiques/Geometry/`, à côté de son lake `geometry_lean`.
+
+La série Verif (VERIF-01 à VERIF-07, README et carnets) vit dans `SciencesCalcul/Informatique/Verification/`, sous-série entière descendue le 2026-12-26 ; ses trois lacs (`erc20_lean`, `calibration_lean`, `formal_logic_lean`) restent sous `SymbolicAI/`.
 
 La série SymbolicLearning vit dans `ML/ApprentissageSymbolique/` : l'apprentissage à partir de connaissances est rangé sous la série ML. Elle reste l'étape 9 du parcours ci-dessus, et ses carnets gardent leur préfixe `SL-`.
 
@@ -384,7 +400,7 @@ Les jumeaux Rust s'exécutent sous le noyau evcxr (`rust`) ; installation et dé
 ### WSL — Lean, et quelques outils
 
 - **Lean** : WSL est obligatoire, les notebooks Lean ne fonctionnent pas sous Windows natif (SIGPIPE, chemins). `Lean-01-Setup-Lean-Python` installe elan, Lean 4 et `lean4_jupyter` dans WSL. Les preuves natives tournent sur les kernels `lean4` / `lean4-wsl` (et `lean4-wsl-linear` pour la sous-série LINEAR), certains compagnons Python sur `python3-wsl`, les autres sur un noyau Python natif. Le noyau exact de chaque notebook est dans le README de la série.
-- **Planners** : Fast Downward s'installe dans WSL ou par Docker.
+- **Planners** : Fast Downward vient du paquet `up-fast-downward` (moteur compilé embarqué, sans Docker ni WSL) ; le conteneur `jsboige/coursia-fast-downward` sur le port 8200 reste une option.
 - **SymbolicLearning** : Popper et SWI-Prolog (SL-04, SL-06) demandent un noyau Linux ou WSL.
 
 ### Foundry — SmartContracts
@@ -547,4 +563,4 @@ Nombre de notebooks par série, noyaux et maturité : le bloc `CATALOG-STATUS` e
 
 *Version 1.6.0 — Décembre 2026*
 
-**Dernière mise à jour** : 2026-12-01
+**Dernière mise à jour** : 2026-12-31

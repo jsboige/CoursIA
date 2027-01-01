@@ -31,6 +31,7 @@ from datetime import datetime
 
 from environnement._dotnet_env import (effective_root, repair_launch_env,
                          sdk_bearing_dotnet_root)
+from _lean_messages import lean_error_messages, lean_errors_suffix
 from _papermill_meta import strip_stale_papermill_metadata
 
 
@@ -783,6 +784,8 @@ class NotebookExecutionResult:
     duration: float = 0.0
     cell_results: List[ExecutionResult] = field(default_factory=list)
     errors: List[str] = field(default_factory=list)
+    # Erreurs Lean rendues en display_data : signalées, sans changer le verdict
+    lean_errors: List[str] = field(default_factory=list)
 
     @property
     def success_rate(self) -> float:
@@ -1255,6 +1258,39 @@ class NotebookExecutor:
         "HUGGINGFACEHUB_API_TOKEN", "OPENROUTER_API_KEY",
     ]
 
+    def _finish_run(self, result: "NotebookExecutionResult",
+                    abs_output: str, nb_path: Path) -> None:
+        """Juge le carnet produit par Papermill et le recopie sur la source."""
+        # Papermill returns 0 even on cell errors — check output
+        cell_errors = []
+        try:
+            with open(abs_output, encoding="utf-8") as _f:
+                _nb = json.load(_f)
+            for _i, _c in enumerate(_nb.get("cells", [])):
+                for _o in _c.get("outputs", []):
+                    if _o.get("output_type") == "error":
+                        cell_errors.append(
+                            f"Cell {_i}: {_o.get('ename')}: {_o.get('evalue', '')[:100]}"
+                        )
+            result.lean_errors = lean_error_messages(_nb)
+        except Exception:
+            pass
+
+        if cell_errors:
+            result.errors.extend(cell_errors)
+            if self.verbose:
+                print(f"Cell errors: {'; '.join(cell_errors[:3])}")
+        else:
+            result.success = True
+            if self.verbose:
+                print(f"Success in {result.duration:.1f}s"
+                      f"{lean_errors_suffix(result.lean_errors)}")
+
+        # Copy output back to source notebook
+        if Path(abs_output).exists() and abs_output != str(nb_path):
+            import shutil
+            shutil.copy2(abs_output, str(nb_path))
+
     def execute_with_papermill(
         self,
         notebook_path: str,
@@ -1278,6 +1314,10 @@ class NotebookExecutor:
             cwd_override: Execute from this directory instead of notebook parent.
             env_extra: Additional environment variables to inject.
             scrub_keys: If True, remove LLM API keys from subprocess environment.
+
+        Noyaux dont le nom contient « lean » : Papermill tourne dans le
+        processus courant ; aucun paramètre n'est injecté (BATCH_MODE passe
+        par la variable d'environnement) et ``timeout`` n'est pas appliqué.
         """
         import subprocess
         import time
@@ -1350,28 +1390,28 @@ class NotebookExecutor:
                     print(f"Executing with Papermill in-process (kernel={kernel_name})...")
 
                 # Apply env changes for in-process execution (temporary)
+                new_env = {}
+                if parameters and 'BATCH_MODE' in parameters:
+                    new_env['BATCH_MODE'] = str(parameters['BATCH_MODE'])
+                new_env.update(env_extra or {})
                 _old_env = {}
-                if env_extra or scrub_keys:
-                    if scrub_keys:
-                        for key in self.SCRUB_KEYS:
-                            if key in _os.environ:
-                                _old_env[key] = _os.environ.pop(key)
-                    if env_extra:
-                        for key, val in env_extra.items():
-                            _old_env[key] = _os.environ.get(key)
-                            _os.environ[key] = val
+                if scrub_keys:
+                    for key in self.SCRUB_KEYS:
+                        if key in _os.environ:
+                            _old_env[key] = _os.environ.pop(key)
+                for key, val in new_env.items():
+                    _old_env.setdefault(key, _os.environ.get(key))
+                    _os.environ[key] = val
                 try:
                     pm.execute_notebook(
-                        str(notebook_path),
-                        str(output_path),
+                        str(nb_path),
+                        abs_output,
                         kernel_name=kernel_name,
                         start_timeout=start_timeout,
                         cwd=abs_cwd,
                     )
-                    result.success = True
                     result.duration = time.time() - start_time
-                    if self.verbose:
-                        print(f"Success in {result.duration:.1f}s")
+                    self._finish_run(result, abs_output, nb_path)
                 finally:
                     # Restore original env
                     for key, val in _old_env.items():
@@ -1401,34 +1441,7 @@ class NotebookExecutor:
             result.duration = time.time() - start_time
 
             if proc_result.returncode == 0:
-                # Papermill returns 0 even on cell errors — check output
-                cell_errors = []
-                try:
-                    import json as _json
-                    with open(abs_output, encoding="utf-8") as _f:
-                        _nb = _json.load(_f)
-                    for _i, _c in enumerate(_nb.get("cells", [])):
-                        for _o in _c.get("outputs", []):
-                            if _o.get("output_type") == "error":
-                                cell_errors.append(
-                                    f"Cell {_i}: {_o.get('ename')}: {_o.get('evalue', '')[:100]}"
-                                )
-                except Exception:
-                    pass
-
-                if cell_errors:
-                    result.errors.extend(cell_errors)
-                    if self.verbose:
-                        print(f"Cell errors: {'; '.join(cell_errors[:3])}")
-                else:
-                    result.success = True
-                    if self.verbose:
-                        print(f"Success in {result.duration:.1f}s")
-
-                # Copy output back to source notebook
-                if Path(abs_output).exists() and abs_output != str(nb_path):
-                    import shutil
-                    shutil.copy2(abs_output, str(nb_path))
+                self._finish_run(result, abs_output, nb_path)
             else:
                 result.errors.append(proc_result.stderr[-500:] if proc_result.stderr else "Unknown error")
                 if self.verbose:
@@ -1699,6 +1712,8 @@ Examples:
             print(f"  Success: {result.success}")
             print(f"  Kernel: {result.kernel}")
             print(f"  Duration: {result.duration:.2f}s")
+            if result.lean_errors:
+                print(f"  Lean{lean_errors_suffix(result.lean_errors)}")
             if result.output_path:
                 print(f"  Output: {result.output_path}")
             if result.errors:

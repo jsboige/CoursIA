@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 057c1bb60b7d72b990340e664f6f6a7d67e11722
+csharp_sha: d2983704c5b3029c61a3028a411c0617e6f49de1
+content_python_sha: d2746fe149c5bfee1a82c919b82e113ca80de05fbd8aeb23c5b86b6c72ff0b69
+content_csharp_sha: 917cb6d3abc221bafbea58277ebc3f9e907a7c4101ec7dd4f15febc3b15230a4
+rust_sha: f9e110edd95e2364f2477d5baf7fb94dfa4cbb24
+content_rust_sha: b04b2366ff64d6e1db2e84c689f5bdc3870f797421b76211936ffdb89aaaf587
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [NLP-08-Word2Vec-CBOW-SkipGram-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb
+  (libellé « Rust », cellules 0) ; comparée exactement au blob attesté 4fc68f50323d
+  / contenu 19197adfe848 (attestation scripts/notebook_tools/twin_pairs.d/nlp-08-word2vec/0021-2026-12-27-myia-po-2028-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

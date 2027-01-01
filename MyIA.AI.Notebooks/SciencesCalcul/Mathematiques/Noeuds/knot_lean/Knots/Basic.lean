@@ -159,8 +159,9 @@ Structure première (volet E.1) : le trèfle est le nœud torique (2, 3) —
 fermeture de la tresse `σ₁³` à deux brins. Une structure de groupe (le
 groupe de tresses) avant d'être un objet de nœuds : la classification des
 groupes finis (abelien fini = produit de cycliques ; cf. *Classifying
-Groups*, Sheydvasser, 05/08/2026) rappelle le cadre dont le groupe de
-tresses est un exemplaire non abélien.
+Groups*, Sheydvasser, 05/08/2026,
+https://derangedmathematician.substack.com/p/classifying-groups) rappelle
+le cadre dont le groupe de tresses est un exemplaire non abélien.
 -/
 def trefoilDiagram : KnotDiagram where
   crossings := [

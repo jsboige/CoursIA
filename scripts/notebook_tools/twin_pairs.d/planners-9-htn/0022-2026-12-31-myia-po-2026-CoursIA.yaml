@@ -1,0 +1,10 @@
+date: '2026-12-31'
+by: myia-po-2026:CoursIA
+python_sha: 97464e23ba3815ed2a0956a106bb288d087e797a
+csharp_sha: ed8955957718ad1bcdf2a7bd7a47a4b35c451b0f
+content_python_sha: 48cb72fc593dc13040b5cfa3c05fa68dbabde0b45412af64ba58028c6291438d
+content_csharp_sha: 9698184a7633bb674e9b8cbe0e2389583958961af094adfa3fe7fbd04e5be4d3
+reason: 'Relecture des deux jumeaux : introduction et comparaison Aries reancrees
+  sur les exemples conserves ; instances de tailles differentes explicitees, code
+  et sorties inchanges.'
+audit_kind: manual

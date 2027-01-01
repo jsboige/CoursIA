@@ -1,0 +1,13 @@
+date: '2026-12-29'
+by: myia-po-2026:CoursIA-2
+python_sha: f3d06344623eb96044cb3167d91b103753f122de
+csharp_sha: de5eec940b7a90dbf90a7e0eb772a4178647be8b
+content_python_sha: 2ca7c3759c0cbc39878b9d5568c160fb8ec415b5458937cd4dc5d7a0b1e5258b
+content_csharp_sha: d19a1edc0ce2e6fbd9f54ab4a53ddc63d85eb7df0c7d724bd8ed58de24e33c6a
+rust_sha: 2c033c2c7c24f14339e5c0bafbf20f5f73dacd17
+content_rust_sha: 7aebebf5082975d0b7906ea800662188045a2a15d390a0e702e6164b2ee9c99a
+reason: 'Cellule 29 (markdown seul) : phrase fausse retiree -- les empreintes des
+  organes ne sont affichees qu''en tete des carnets Python et C# ; le carnet Rust
+  n''en affiche pas (bibliotheque standard sans SHA-256). Aucune cellule de code ni
+  sortie touchee.'
+audit_kind: manual

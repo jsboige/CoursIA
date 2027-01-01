@@ -1,0 +1,19 @@
+date: '2026-12-29'
+by: myia-po-2025:CoursIA
+python_sha: 312f417027b0870f41c0fb292124b9bc34989552
+csharp_sha: 9a62d34360fb1bd2af5afde59b340abb951bd6b4
+content_python_sha: 535519609c8718faa680003161871b56a83840340d23c9fbc0e3388a553fab20
+content_csharp_sha: 546bed53a6a0163954e07102f5eebbf90b3ceaccaab2a53fdcb9ebbdfafcaf6f
+rust_sha: 7454775cdb61d6335db03b08f7144fc5e6e8fb4c
+content_rust_sha: 67a8b43b55375b25de20011b85f7718561f590e45d535328684c24644ef264f4
+reason: '#35169 : apres fusion de origin/main (a5b49a83b27c) dans la branche, le jumeau
+  Python est pris sur main (312f417027 : 61 cellules) -- la derive vient des commits
+  amont #35073 (cellule de travail par enonce) et #35330 (enonces 3-6 separes, une
+  cellule par exercice), absents de la branche avant la fusion ; les jumeaux C# (9a62d34360,
+  chemin prive remplace) et Rust (7454775cdb) restent ceux de la PR, byte-identiques
+  a l''attestation precedente. Mesure sur les JSON parses (base = attestation 0047)
+  : cote Python 58 -> 61 cellules, 5 cellules markdown differentes, 1 cellule de code
+  differente, 2 sorties et 2 execution_count deplaces -- tous ces changements sont
+  les cellules de travail et d''enonce upstream. La parite semantique reste portee
+  par les cellules de code communes.'
+audit_kind: manual

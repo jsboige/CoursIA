@@ -118,6 +118,10 @@ WITNESS_HINTS = ("docker-configurations/notebook-runner/witness/",)
 # 2026-12-08 (#30552) : `coursia-argumentanalysis`, env conda dedie,
 # kernelspec pose par #31140 ; nom publie dans `docs/reference/kernels-runtime.md`.
 #
+# 2026-12-31 (#23175) : quatre noyaux d'environnement documentes dans
+# `docs/reference/kernels-runtime.md` entrent dans la table : `acestep`,
+# `clipspy-31476`, `coursia-maf` et `physiqueml14`.
+#
 # Familles canoniques : (prefixe, famille). Les langues du depot.
 # `conda` est python : l'unique noyau `conda-torch` du corpus declare
 # `language_info.name == python` (mesure du 2026-11-28).
@@ -155,11 +159,14 @@ KERNEL_FAMILY_PREFIXES = (
 # par `lean` : le plus long prefixe gagne, il n'est plus range a tort
 # dans la famille Lean.
 KERNEL_LOCAL = (
+    ("acestep", "python", "docs/reference/kernels-runtime.md"),
     ("arviz110", "python", "docs/reference/kernels-runtime.md"),
     ("basicpitch-t4", "python", "COURSE_CATALOG.generated.json"),
+    ("clipspy-31476", "python", "docs/reference/kernels-runtime.md"),
     ("coursia-argumentanalysis", "python", "docs/reference/kernels-runtime.md"),
     ("coursia-drift", "python", "docs/reference/kernels-runtime.md"),
     ("coursia-genai-audio", "python", "COURSE_CATALOG.generated.json"),
+    ("coursia-maf", "python", "docs/reference/kernels-runtime.md"),
     ("coursia-ml-training", "python", "docs/reference/kernels-runtime.md"),
     ("coursia-py313", "python", "docs/reference/kernels-runtime.md"),
     ("dia-tts", "python", "docs/reference/kernels-runtime.md"),
@@ -171,6 +178,7 @@ KERNEL_LOCAL = (
     ("leandojo-v2", "python", "MyIA.AI.Notebooks/SymbolicAI/Lean/README.md"),
     ("mert2-gpu", "python", "docs/reference/kernels-runtime.md"),
     ("ml313-cuda", "python", "docs/reference/kernels-runtime.md"),
+    ("physiqueml14", "python", "docs/reference/kernels-runtime.md"),
     ("pipecat-kokoro", "python", "docs/reference/kernels-runtime.md"),
     ("py310-gpu", "python", "docs/reference/launch-buttons.md"),
     ("py311-po2028", "python", "docs/reference/kernels-runtime.md"),

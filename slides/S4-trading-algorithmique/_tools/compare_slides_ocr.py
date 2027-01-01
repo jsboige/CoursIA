@@ -29,7 +29,7 @@ def extract_text_from_image(img_path):
 
 def compare_text_content(pptx_text, slidev_text):
     """Compare deux textes et retourne les différences"""
-    pptx_lines = [l.strip() for l in pptx.split('\n') if l.strip()]
+    pptx_lines = [l.strip() for l in pptx_text.split('\n') if l.strip()]
     slidev_lines = [l.strip() for l in slidev_text.split('\n') if l.strip()]
 
     return {

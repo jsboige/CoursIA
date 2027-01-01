@@ -2,6 +2,7 @@
   family: IIT/ICT-Series
   python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35c-HumorDepthProfile-SAE-Python.ipynb
   csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35c-HumorDepthProfile-SAE-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35c-HumorDepthProfile-SAE-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: >-
@@ -21,6 +22,7 @@
     contrat meme d'un jumeau : le port vers un second langage est l'objet de la
     PR, pas un contournement. Verdict SOTA-OK : la source et le jumeau sont deux
     implementations du meme protocole, comparees valeur par valeur.
+    Côté Rust (evcxr) : bibliothèque standard seule, sans les bibliothèques importées par le jumeau Python (numpy).
   known_differences:
     - >-
       Portage C# de ICT-35c-HumorDepthProfile-SAE-Python.ipynb (lane
@@ -90,3 +92,4 @@
       Livraison (lane myia-po-2023:CoursIA-2, 2026-12-11, issue #30800) :
       premiere attestation ecrite par check_twin_parity.py --update en derniere
       operation, apres le commit de contenu et apres normalisation.
+    - "2026-12-28 (myia-po-2025:roo-extensions, harnais nb_coder) : côté Rust ajouté, ICT-35c-HumorDepthProfile-SAE-Rust.ipynb, 22 cellules dont 9 de code, toutes exécutées sous evcxr sans erreur. bibliothèques Python remplacées par un calcul en bibliothèque standard Rust : numpy. conformité : 9 mesure(s) dans rust_conformance.d/ict-35c-humordepthprofile-sae.yaml"

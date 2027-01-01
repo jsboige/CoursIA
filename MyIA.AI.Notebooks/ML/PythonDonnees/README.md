@@ -30,12 +30,12 @@ Les numéros nus forment le fil de la sous-série : le Python strict-minimum d'a
 
 | # | Notebook | Ce qu'on y apprend | Public et prérequis | Pour approfondir |
 |---|---|---|---|---|
-| 1.1 | [1.1-Python pour la data science](notebooks/PyDS-01-Python_pour_la_Data_Science-Python.ipynb) | Le strict-minimum de Python : types et conversions, structures (`list`/`tuple`/`dict`/`set`), fonctions et `return`, compréhensions, lecture-écriture de fichiers, lecture d'un *traceback* | Licence. Noyau `python3`, bibliothèque standard seule. Aucune connaissance préalable de NumPy ou Pandas. | [Autour de 1.1](#autour-de-11) : le carnet en détail. |
-| 1.2 | [1.2-Manipulation de données avec NumPy](notebooks/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb) | Le `ndarray` : forme (`shape`) et type (`dtype`), vectorisation contre boucle, broadcasting et son message d'erreur, masques booléens, sémantique de `axis`, tirage reproductible par graine | Licence. Noyau `python3`, NumPy. S'appuie sur 1.1 (listes, indexation, compréhensions). | [Autour de 1.2](#autour-de-12) : le carnet en détail. |
-| 1.3 | [1.3-Analyse de données avec Pandas](notebooks/PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb) | Le `DataFrame` : sélection et filtrage, jointures selon `how`, valeurs manquantes (`isna`/`dropna`/`fillna`), séries temporelles (`to_datetime`, `resample`), `read_csv` et ses arguments décisifs | Licence. Noyau `python3`, Pandas. S'appuie sur 1.2 (tableau, masque, indexation). | [Autour de 1.3](#autour-de-13) : le carnet en détail. |
-| 1.4 | [1.4-Visualisation Matplotlib / Seaborn](notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb) · [Version C#](notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb) | Choisir le graphique selon la question posée ; construire une figure lisible ; reconnaître les erreurs classiques (axe tronqué, surcharge) ; passer à seaborn (`hue`, `pairplot`, heatmap) | Licence. Python : noyau `python3`, matplotlib et seaborn. C# : noyau `.net-csharp`, `Microsoft.Data.Analysis` (NuGet) et une boîte à outils de tracé SVG écrite pour l'exercice. Les deux s'appuient sur 1.3 (tables et colonnes). | [Autour de 1.4](#autour-de-14) : le carnet en détail. |
-| 1.5 | [1.5-Exploration et nettoyage de données réelles](notebooks/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb) | L'audit de première rencontre (dimensions, types, manquants, doublons, plages), le nettoyage consigné dans un journal des décisions, la différence entre faux doublon et quasi-doublon, nettoyer sans supprimer | Licence. Noyau `python3`, Pandas. S'appuie sur 1.3 et sur le jeu brut `penguins_raw.csv`. | [Autour de 1.5](#autour-de-15) : le carnet en détail. |
-| 1.6 | [1.6-Statistiques descriptives (Python)](notebooks/PyDS-06-Statistiques_Descriptives-Python.ipynb) · [Version C#](notebooks/PyDS-06-Statistiques_Descriptives-CSharp.ipynb) | Résumer une série (tendance centrale, dispersion, quartiles), reconnaître une distribution (skewness), calculer une corrélation et la tenir à distance de la causalité — le paradoxe de Simpson, mesuré ici | Python : noyau `python3`, Pandas. C# : noyau `.net-csharp`, bibliothèque standard .NET. Les deux s'appuient sur la table propre de 1.5 ; la suite (inférence, modèles) est dans [`Probas/`](../../Probas/README.md). | [Autour de 1.6](#autour-de-16) : le carnet en détail. |
+| 1.1 | [1.1-Python pour la data science](PyDS-01-Python_pour_la_Data_Science-Python.ipynb) · [Version C#](PyDS-01-Python_pour_la_Data_Science-CSharp.ipynb) · [Version Rust](PyDS-01-Python_pour_la_Data_Science-Rust.ipynb) | Le strict-minimum de Python : types et conversions, structures (`list`/`tuple`/`dict`/`set`), fonctions et `return`, compréhensions, lecture-écriture de fichiers, lecture d'un *traceback* | Licence. Noyau `python3`, bibliothèque standard seule. Aucune connaissance préalable de NumPy ou Pandas. | [Autour de 1.1](#autour-de-11) : le carnet en détail. |
+| 1.2 | [1.2-Manipulation de données avec NumPy](PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb) | Le `ndarray` : forme (`shape`) et type (`dtype`), vectorisation contre boucle, broadcasting et son message d'erreur, masques booléens, sémantique de `axis`, tirage reproductible par graine | Licence. Noyau `python3`, NumPy. S'appuie sur 1.1 (listes, indexation, compréhensions). | [Autour de 1.2](#autour-de-12) : le carnet en détail. |
+| 1.3 | [1.3-Analyse de données avec Pandas](PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb) | Le `DataFrame` : sélection et filtrage, jointures selon `how`, valeurs manquantes (`isna`/`dropna`/`fillna`), séries temporelles (`to_datetime`, `resample`), `read_csv` et ses arguments décisifs | Licence. Noyau `python3`, Pandas. S'appuie sur 1.2 (tableau, masque, indexation). | [Autour de 1.3](#autour-de-13) : le carnet en détail. |
+| 1.4 | [1.4-Visualisation Matplotlib / Seaborn](PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb) · [Version C#](PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb) | Choisir le graphique selon la question posée ; construire une figure lisible ; reconnaître les erreurs classiques (axe tronqué, surcharge) ; passer à seaborn (`hue`, `pairplot`, heatmap) | Licence. Python : noyau `python3`, matplotlib et seaborn. C# : noyau `.net-csharp`, `Microsoft.Data.Analysis` (NuGet) et une boîte à outils de tracé SVG écrite pour l'exercice. Les deux s'appuient sur 1.3 (tables et colonnes). | [Autour de 1.4](#autour-de-14) : le carnet en détail. |
+| 1.5 | [1.5-Exploration et nettoyage de données réelles](PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb) | L'audit de première rencontre (dimensions, types, manquants, doublons, plages), le nettoyage consigné dans un journal des décisions, la différence entre faux doublon et quasi-doublon, nettoyer sans supprimer | Licence. Noyau `python3`, Pandas. S'appuie sur 1.3 et sur le jeu brut `penguins_raw.csv`. | [Autour de 1.5](#autour-de-15) : le carnet en détail. |
+| 1.6 | [1.6-Statistiques descriptives (Python)](PyDS-06-Statistiques_Descriptives-Python.ipynb) · [Version C#](PyDS-06-Statistiques_Descriptives-CSharp.ipynb) | Résumer une série (tendance centrale, dispersion, quartiles), reconnaître une distribution (skewness), calculer une corrélation et la tenir à distance de la causalité — le paradoxe de Simpson, mesuré ici | Python : noyau `python3`, Pandas. C# : noyau `.net-csharp`, bibliothèque standard .NET. Les deux s'appuient sur la table propre de 1.5 ; la suite (inférence, modèles) est dans [`Probas/`](../../Probas/README.md). | [Autour de 1.6](#autour-de-16) : le carnet en détail. |
 
 > **Numérotation.** La série commence à `1.1` (Python strict-minimum pour lire 1.2). La continuité logique est `1.1` (Python) → `1.2` (NumPy) → `1.3` (Pandas) → `1.4` (Visualisation) → `1.5` (Exploration) → `1.6` (Statistiques) → [Lab 1](../AgentsDonnees/Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb) (mise en pratique) → [02-ML-Cours 2.1](../DataScienceWithAgents/02-ML-Cours/MLC-01-Workflow-ML-Python.ipynb).
 
@@ -47,7 +47,7 @@ Chaque palier a sa sous-section : ce que le carnet du palier montre et mesure, s
 
 Le strict-minimum, et le geste de lire ses propres sorties.
 
-**1.1** — [1.1-Python pour la data science](notebooks/PyDS-01-Python_pour_la_Data_Science-Python.ipynb)
+**1.1** — [1.1-Python pour la data science](PyDS-01-Python_pour_la_Data_Science-Python.ipynb)
 
 - *Ce qu'on y apprend* : les types de base et leurs conversions, le choix de la bonne structure, la fonction qui **rend** (`return`) au lieu d'afficher, la compréhension de liste, la lecture-écriture d'un fichier avec ses fins de ligne, et le déchiffrement d'un *traceback*.
 - *Noyau* : python3 (bibliothèque standard). *Dataset* : des relevés de température (Fahrenheit convertis en Celsius), un point, des ventes de la semaine, des espèces — des données écrites à la main dans le carnet.
@@ -57,7 +57,7 @@ Le strict-minimum, et le geste de lire ses propres sorties.
 
 Le tableau : trois contrats — performance, forme, reproductibilité.
 
-**1.2** — [1.2-Manipulation de données avec NumPy](notebooks/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb)
+**1.2** — [1.2-Manipulation de données avec NumPy](PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb)
 
 - *Ce qu'on y apprend* : le `ndarray` typé et contigu, la vectorisation qui bat la boucle, le broadcasting et son refus, le masque booléen comme idiome courant, `axis` et la dimension qu'il fait disparaître, l'indexation par tranches et l'indexation avancée.
 - *Noyau* : python3 (NumPy). *Dataset* : tableaux NumPy construits à la main.
@@ -67,30 +67,34 @@ Le tableau : trois contrats — performance, forme, reproductibilité.
 
 La table : chaque choix se juge sur la statistique aval.
 
-**1.3** — [1.3-Analyse de données avec Pandas](notebooks/PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb)
+**1.3** — [1.3-Analyse de données avec Pandas](PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb)
 
 - *Ce qu'on y apprend* : la `Series` et la sélection par étiquette, le filtrage booléen, la jointure et le rôle de `how`, le diagnostic des manquants avant leur traitement, le typage et l'agrégation du temps, et les deux arguments qui font de `read_csv` un vrai parseur.
 - *Noyau* : python3 (Pandas). *Dataset* : les clients et leurs commandes, des notes d'élèves, puis des ventes datées.
 - *Mesure* : la jointure rend 2 appariements en `inner`, 3 en `left`, 3 en `right`, 4 en `outer` ; `dropna` garde les notes observées et tire la moyenne à 17,33 quand `fillna` à la médiane (12,0) l'abaisse à 15,20 ; `resample('ME')` agrège les ventes mensuelles en 200, 200 puis 240.
-- *Version C#* : [PyDS-03-Analyse_de_Donnees_avec_Pandas-CSharp](notebooks/PyDS-03-Analyse_de_Donnees_avec_Pandas-CSharp.ipynb) — jumeau standard sur `Microsoft.Data.Analysis` (NuGet) : construction, filtrage, `merge` par `how`, manquants, `resample` mensuel et `read_csv` ; mêmes valeurs, assertions exécutables, figure en SVG inline.
-- *Accrétion from scratch* : [PyDS-03-Analyse_de_Donnees_avec_Pandas-BCL](notebooks/PyDS-03-Analyse_de_Donnees_avec_Pandas-From-Scratch-CSharp.ipynb) — réimplémentation BCL (aucun NuGet) d'un `DataFrame`, pour lire le contrat d'un tableau de données.
+- *Version C#* : [PyDS-03-Analyse_de_Donnees_avec_Pandas-CSharp](PyDS-03-Analyse_de_Donnees_avec_Pandas-CSharp.ipynb) — jumeau standard sur `Microsoft.Data.Analysis` (NuGet) : construction, filtrage, `merge` par `how`, manquants, `resample` mensuel et `read_csv` ; mêmes valeurs, assertions exécutables, figure en SVG inline.
+- *Accrétion from scratch* : [PyDS-03-Analyse_de_Donnees_avec_Pandas-BCL](PyDS-03-Analyse_de_Donnees_avec_Pandas-From-Scratch-CSharp.ipynb) — réimplémentation BCL (aucun NuGet) d'un `DataFrame`, pour lire le contrat d'un tableau de données.
 
 ### Autour de 1.4
 
 La figure : une question, un graphique, des unités dans les libellés.
 
-**1.4** — [1.4-Visualisation Matplotlib / Seaborn](notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb)
+**1.4** — [1.4-Visualisation Matplotlib / Seaborn](PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb)
 
 - *Ce qu'on y apprend* : construire une figure matplotlib et la lire, associer chaque question à son graphique, vérifier un axe de barres à ses deux bouts, connaître les deux erreurs classiques démontrées ici (axe tronqué, surcharge), et passer à seaborn — la couche statistique de matplotlib.
-- *Version C#* : [PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp](notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb) — jumeau sur `Microsoft.Data.Analysis` (NuGet) : ni matplotlib ni seaborn n'existent en .NET, le carnet écrit donc sa propre boîte à outils de tracé qui produit du SVG ; mêmes données, mêmes valeurs, assertions exécutables.
+- *Version C#* : [PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp](PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb) — jumeau sur `Microsoft.Data.Analysis` (NuGet) : ni matplotlib ni seaborn n'existent en .NET, le carnet écrit donc sa propre boîte à outils de tracé qui produit du SVG ; mêmes données, mêmes valeurs, assertions exécutables.
 - *Noyau* : python3 (matplotlib, seaborn) pour la version Python, `.net-csharp` pour la version C#. *Dataset* : manchots de Palmer (`data/penguins.csv`).
 - *Mesure* : la heatmap de corrélation donne +0,87 pour les ailes et la masse, mais −0,24 pour la longueur et la profondeur du bec sur l'ensemble — alors qu'elles montent à +0,39…+0,65 au sein de chaque espèce ; la démonstration du plafond d'axe coupe 12 bandes alors que la plus peuplée atteint 39.
+
+![À droite, l'axe des effectifs s'arrête à 12 et coupe les sommets de l'histogramme de gauche.](assets/readme/echelle.png)
+
+Les deux panneaux répartissent les mêmes masses en grammes dans les mêmes intervalles. À gauche, l'axe va jusqu'à 40 : on lit que la bande la plus peuplée atteint 39 manchots et que les hauteurs de barres se distinguent. À droite, l'axe s'arrête à 12 : toutes les barres qui dépassent ce seuil sont tronquées au même niveau, et deux bandes de populations très différentes paraissent égales. Aucune donnée n'a changé — seule l'échelle affichée. Comparer deux groupes commence donc par vérifier les deux bouts de l'axe.
 
 ### Autour de 1.5
 
 Le terrain réel : quatre verbes — auditer, statuer, consigner, comparer.
 
-**1.5** — [1.5-Exploration et nettoyage de données réelles](notebooks/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb)
+**1.5** — [1.5-Exploration et nettoyage de données réelles](PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb)
 
 - *Ce qu'on y apprend* : l'audit de première rencontre, la distinction entre problème structurel, de saisie et d'observation, la différence entre faux doublon (collision de clé) et quasi-doublon (mesures identiques), et le principe que la table propre **garde** ce que l'analyse **filtre**.
 - *Noyau* : python3 (Pandas). *Dataset* : `data/penguins_raw.csv`, le jeu brut de terrain.
@@ -100,11 +104,15 @@ Le terrain réel : quatre verbes — auditer, statuer, consigner, comparer.
 
 Les chiffres : ce qu'ils résument, et ce qu'ils ne concluent pas.
 
-**1.6** — [1.6-Statistiques descriptives](notebooks/PyDS-06-Statistiques_Descriptives-Python.ipynb)
+**1.6** — [1.6-Statistiques descriptives](PyDS-06-Statistiques_Descriptives-Python.ipynb)
 
 - *Ce qu'on y apprend* : choisir la bonne statistique de tendance centrale, mesurer la dispersion (étendue, écart-type, coefficient de variation, quartiles), lire une asymétrie et sa décomposition par sous-groupe, et tenir une corrélation à distance de la causalité.
 - *Noyau* : python3 (Pandas). *Dataset* : la table propre issue de 1.5, et ses 342 mesures complètes.
 - *Mesure* : masse moyenne 4201,8 g contre médiane 4050,0 g et mode Adelie (152 individus) ; étendue 3600 g, écart-type 802 g, coefficient de variation 19,1 % ; quartiles `[3550, 4050, 4750]` (IQR 1200 g) ; skewness +0,47 sur le mélange, décomposée en +0,29 (Adelie), +0,25 (Chinstrap) et +0,07 (Gentoo) ; la corrélation du bec vaut −0,235 sur l'ensemble contre +0,391, +0,654 et +0,643 par espèce.
+
+![La droite descend quand on réunit les manchots et monte dans chacune des trois espèces.](assets/readme/correlation.png)
+
+Le paradoxe de Simpson se lit sur ces deux panneaux. À gauche, tous les manchots confondus, la droite de régression descend : longueur et profondeur du bec paraissent anticorrelées. À droite, la même relation calculée dans chaque espèce monte dans les trois cas. C'est la répartition des espèces le long des deux axes qui produit la pente descendante du mélange, et non une relation inverse à l'intérieur d'une espèce. Une corrélation calculée sur un ensemble hétérogène décrit l'ensemble, pas les groupes : on la décompose avant de la discuter.
 
 ## L'arc pédagogique — découverte
 

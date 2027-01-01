@@ -1,0 +1,20 @@
+date: '2026-12-31'
+by: myia-ai-01:CoursIA-2
+python_sha: fbe9c372a3e8453209ece5716ca33fcec4f5308d
+csharp_sha: 850b55831105806a2bb97f72d630b51177c81606
+content_python_sha: 5cd7da3706afc7da5d23c6234fbafae13cd7d67bd9aa385aed1a5aad567c2921
+content_csharp_sha: 6cdfb9a871f0111fc87d8d81c67b92eecf78dd9a2a28631bec984ad8d6538ad7
+reason: 'Cote C# relu et re-execute (kernel .net-csharp, 13 cellules de code, 0 erreur,
+  0 avertissement) : la cellule 10 rejoue desormais le CALCUL VECTORIEL de la source
+  (p_valence = approach_probability_valence(V, gain) et p_reactive = approach_probability_reactive(s,
+  gain) sur les 120 stimuli) au lieu du seul exemple scalaire 0,9, et porte quatre
+  invariants executables absents du cote Python (probabilites dans [0,1] ; corr(V,
+  P_valence) = +1 et corr(s, P_reactive) = +1, chaque animal pilote par sa seule grandeur
+  ; fuite croisee nulle corr(s, P_valence) = corr(V, s)). Mesure : P_valence dans
+  [0.05, 0.95] moyenne 0.52, P_reactive dans [0.58, 0.95] moyenne 0.82, corr(V, P_valence)
+  = +1.000, corr(s, P_reactive) = +1.000, corr(s, P_valence) = -0.221 = corr(V, s).
+  Les 13 quantites mesurees du jumeau restent egales a celles de la source (assertions
+  Sv.Assert a l''affichage, tolerances Aff2/Aff3, toutes passees) et le cas scalaire
+  0,9 reste verifie (0,94 des deux cotes). Cote Python lu : inchange (aucune cellule
+  modifiee depuis le 27/12).'
+audit_kind: manual

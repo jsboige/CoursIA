@@ -420,6 +420,10 @@ def test_les_messages_du_cli_sont_les_libelles_de_l_organe():
         "repartition enregistree : /tmp/draw.json (3 issues)")
     assert bqr.msg_avertissement_cap(A, 9, "charge : 3") == (
         f"AVERTISSEMENT cap : {A} #9 -- charge : 3")
+    assert bqr.msg_avertissement_flux(A, 99, "sans flux declare") == (
+        f"AVERTISSEMENT flux : {A} #99 -- sans flux declare")
+    assert bqr.msg_flux_non_mesure("gh rc=1") == (
+        "(flux NON MESURE : lecture du fil impossible -- gh rc=1)")
     assert bqr.msg_prs_non_mesurees("gh rc=1") == (
         "(PRs ouvertes NON MESUREES : lecture impossible -- gh rc=1)")
     assert bqr.msg_adherence_non_mesuree("gh rc=1") == (

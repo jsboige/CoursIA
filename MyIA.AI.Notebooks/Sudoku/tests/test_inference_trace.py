@@ -2814,8 +2814,9 @@ def test_coverage_render_shows_every_rule_and_the_never_fired_line():
     assert text.startswith("| Regle |")
     for rule in report["rule_order"]:
         assert f"`{rule}`" in text
+    assert "première applicable dans `RULE_ORDER`" in text
     if report["rules_never_fired"]:
-        assert "ne tirent dans aucun document accepte" in text
+        assert "ne tirent dans aucun document accepté" in text
 
 
 # -- lot 11 (#27533) : rectangle vide -----------------------------------------

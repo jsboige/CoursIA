@@ -243,7 +243,9 @@ python scripts/league_core_series.py --out <traces>/20365-league-core/core-equit
     --closes-dir <traces>/20365-league-core/closes
 ```
 
-Les candidates d'ombre `etf-rotation-v2` (#34206) et `canary-rotation` (#29376) n'ont pas non plus de trace QC. `scripts/league_local_series.py` rejoue leur point d'entrée d'ombre (`replay`) et écrit leur `series.csv`. Ce sont des comptes en euros : par défaut, la série est convertie en USD, mêmes positions valorisées en dollars, pour que la matrice ne mesure pas le change EUR/USD en même temps que la stratégie. `--account eur` garde la lecture d'un investisseur en euros, en sensibilité. Le membre `etf-rotation` de la matrice garde la série déposée le 30/11/2026, sur l'univers d'avant #34206 : les mesures publiées la lisent.
+Les candidates d'ombre `etf-rotation-v2` (#34206) et `canary-rotation` (#29376) n'ont pas de trace QC. `scripts/league_local_series.py` rejoue leur point d'entrée d'ombre (`replay`) et écrit leur `series.csv`. Ce sont des comptes en euros : par défaut, la série est convertie en USD, mêmes positions valorisées en dollars, pour que la matrice ne mesure pas le change EUR/USD en même temps que la stratégie. `--account eur` garde la lecture d'un investisseur en euros, en sensibilité. Le membre `etf-rotation` de la matrice garde la série déposée le 30/11/2026, sur l'univers d'avant #34206 : les mesures publiées la lisent.
+
+Le membre `etf-rotation-v2` entre dans la matrice le 24/12/2026 : sa série est déposée dans `<traces>/34206-etf-rotation-v2/strategy` (522 séances du 02/12/2024 au 23/12/2026, compte en USD), sur l'univers sans fonds fermés — `QCEU.PA` et `CG9.PA` remplacent `EQUA.PA` et `EGRO.PA` (#34206). Le `provenance.json` du dépôt porte l'empreinte des huit séries de cours lues et celle de la série produite (`b84c4da4…`), ainsi que le commit du code rejoué (`e6d67e08`). Le panier de la matrice passe de 35 à 36 membres ; l'ancien membre `etf-rotation` reste, sur son univers d'avant #34206, et les mesures publiées le lisent.
 
 ```bash
 python scripts/league_local_series.py etf-rotation-v2 --end <fin exclue> \

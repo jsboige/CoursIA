@@ -4,9 +4,9 @@
 
 <!-- CATALOG-STATUS
 series: SymbolicAI-SemanticWeb
-pedagogical_count: 54
-breakdown: SemanticWeb=54
-maturity: BETA=47, ALPHA=7
+pedagogical_count: 56
+breakdown: SemanticWeb=56
+maturity: BETA=49, ALPHA=7
 -->
 
 Le Web Sémantique est la promesse d'un Web où les machines comprennent la signification des données, pas seulement leur syntaxe. RDF, SPARQL, OWL, SHACL : ces standards du W3C définissent un langage commun pour décrire, interroger, valider et raisonner sur des graphes de connaissances. Cette série vous mène des fondations (.NET C# avec dotNetRDF) aux applications modernes (Python avec rdflib, pySHACL, GraphRAG), en passant par les ontologies, les données liées et les standards émergents (RDF 1.2, JSON-LD 1.1).
@@ -39,6 +39,14 @@ flowchart BT
 - **Approfondissements** propose des parcours ciblés si vous n'avez pas besoin de tout ; **Pour aller plus loin** pointe vers les séries voisines du dépôt. Les prérequis d'installation sont regroupés plus bas ; le dépannage courant est dans la FAQ.
 - Les figures du README sont des sorties de carnets, chacune porte un texte alternatif en français.
 
+### Qu’est-ce que le graphe sait d’un carnet ?
+
+Prenez une question familière. Dans quelle série figure ce carnet et quels concepts le graphe relie-t-il par une relation de prérequis ? Le nom du fichier donne parfois un indice. Pour poser la question à l’ensemble du dépôt, il faut identifier sans ambiguïté le carnet, la série et la relation entre les deux. [Le graphe du cursus](SW-11d-CurriculumGraph-Python.ipynb) permet de suivre le passage des métadonnées à des triplets RDF.
+
+Écrivez ensuite [la requête SPARQL](SW-04-SPARQL-Python.ipynb) qui exige les trois renseignements. Si une ligne manque, relâchez une condition à la fois. Une ressource peut être présente dans le graphe et absente du résultat parce qu’une propriété facultative de la source est devenue obligatoire dans votre requête. Dans l’instantané du carnet, seule une partie des ressources possède les annotations les plus riches. Faites décrire par la requête ce que vous avez réellement sélectionné.
+
+Trois opérations interviennent désormais. Interroger retrouve les faits correspondant à un motif. Inférer en déduit de nouveaux à partir d’un vocabulaire et de règles. [Valider avec SHACL](SW-08-SHACL-Python.ipynb) vérifie les exigences du producteur ou du consommateur des données, par exemple la présence d’un renseignement nécessaire à la publication.
+
 ## Notebooks
 
 | # | Notebook | Ce qu'on y apprend | Durée | Statut |
@@ -54,7 +62,7 @@ flowchart BT
 | SW-03b (Rust) | [SW-03b-Operations-Avancees-Rust](SW-03b-Operations-Avancees-Rust.ipynb) | Les mêmes opérations avancées avec la famille oxigraph (crates `oxrdf`, `oxttl`, `ureq`) : ressource distante par URI, filtrage des triplets pendant le parse, littéraux typés, endpoint SPARQL, persistance du graphe, inspection d'une liste RDF | 45 min | MIROIR |
 | SW-04 | [SW-04-SPARQL-CSharp](SW-04-SPARQL-CSharp.ipynb) · [jumeau Rust](SW-04-SPARQL-Rust.ipynb) | SPARQL : SELECT, FILTER, jointures implicites, OPTIONAL, UNION, ORDER BY / LIMIT | 45 min | FONDATION |
 | SW-04 (Py) | [SW-04-SPARQL-Python](SW-04-SPARQL-Python.ipynb) | SPARQL avec rdflib | 45 min | MIROIR |
-| SW-05 | [SW-05-LinkedData-CSharp](SW-05-LinkedData-CSharp.ipynb) | Les endpoints publics DBpedia et Wikidata, le client SPARQL distant, les requêtes fédérées avec SERVICE, le catalogue public français en DCAT | 50 min | FONDATION |
+| SW-05 | [SW-05-LinkedData-CSharp](SW-05-LinkedData-CSharp.ipynb) · [jumeau Rust](SW-05-LinkedData-Rust.ipynb) | Les endpoints publics DBpedia et Wikidata, le client SPARQL distant, les requêtes fédérées avec SERVICE, le catalogue public français en DCAT | 50 min | FONDATION |
 | SW-05 (Py) | [SW-05-LinkedData-Python](SW-05-LinkedData-Python.ipynb) | DBpedia / Wikidata avec SPARQLWrapper, catalogue DCAT de data.europa.eu | 50 min | MIROIR |
 | SW-06 | [SW-06-RDFS-CSharp](SW-06-RDFS-CSharp.ipynb) · [jumeau Rust](SW-06-RDFS-Rust.ipynb) | Le vocabulaire RDFS, les hiérarchies de classes, l'inférence et sa matérialisation | 40 min | FONDATION |
 | SW-06 (Py) | [SW-06-RDFS-Python](SW-06-RDFS-Python.ipynb) | RDFS avec rdflib / owlrl | 40 min | MIROIR |
@@ -64,7 +72,7 @@ flowchart BT
 | SW-08 (C#) | [SW-08-SHACL-CSharp](SW-08-SHACL-CSharp.ipynb) | La validation SHACL avec dotNetRDF | 45 min | JUMEAU |
 | SW-08 (Rust) | [SW-08-SHACL-Rust](SW-08-SHACL-Rust.ipynb) | Le même contrat SHACL avec un second moteur indépendant, `rudof` (crates `shacl` et `rudof_rdf`) : les 33 mesures du jumeau Python concordent à tolérance 0, et six écarts sont documentés — lecteur Turtle strict, absence d'inférence RDFS, messages rédigés par le moteur, réponse brute fausse dès qu'un résultat existe, ordre des résultats, sérialisations non déterministes | 45 min | MIROIR |
 | SW-08b | [SW-08b-Quarantaine-Apres-Inference-Python](SW-08b-Quarantaine-Apres-Inference-Python.ipynb) | Accrétion de SW-08 : revalidation SHACL après clôture OWL-RL, planificateur STRIPS et journal RDF d'un orchestrateur sense-plan-act — un document valide à l'assertion peut devenir invalide après inférence | 45 min | STANDARD |
-| SW-09 | [SW-09-JSONLD-Python](SW-09-JSONLD-Python.ipynb) | JSON-LD : @context, @id, @type, Schema.org, les formes compactée / étendue / aplatie | 40 min | STANDARD |
+| SW-09 | [SW-09-JSONLD-Python](SW-09-JSONLD-Python.ipynb) · [jumeau Rust](SW-09-JSONLD-Rust.ipynb) | JSON-LD : @context, @id, @type, Schema.org, les formes compactée / étendue / aplatie | 40 min | STANDARD |
 | SW-09 (C#) | [SW-09-JSONLD-CSharp](SW-09-JSONLD-CSharp.ipynb) | Le parsing / l'écriture JSON-LD avec dotNetRDF | 40 min | JUMEAU |
 | SW-10 | [SW-10-RDFStar-Python](SW-10-RDFStar-Python.ipynb) | RDF-Star : quoted triples, provenance, confiance — et la réification classique qui la remplace sous rdflib | 45 min | STANDARD |
 | SW-10 (C#) | [SW-10-RDFStar-CSharp](SW-10-RDFStar-CSharp.ipynb) | La réification, les annotations de confiance et les graphes nommés avec dotNetRDF | 40 min | JUMEAU |
@@ -106,7 +114,7 @@ Le dossier porte aussi : `data/` (ontologies et fixtures de test : `animals.ttl`
 
 Le socle : un fait élémentaire est un **triplet** sujet-prédicat-objet (SW-2), les triplets forment des **graphes** que l'on sérialise, fusionne et filtre (SW-3), et **SPARQL** les interroge comme SQL interroge une base relationnelle — projections, filtres, jointures implicites, `OPTIONAL`, `UNION`, pagination (SW-4). Le SW-1 pose la pile technologique W3C (Unicode → URI → RDF → RDFS → OWL → SPARQL) et le premier graphe « Hello World ». Les types de nœuds (URI, blank nodes, littéraux typés ou langués) et les formats de sérialisation (Turtle, N-Triples, RDF/XML) s'y manipulent concrètement, ainsi que la sélection pattern avec LINQ et les listes RDF. L'accrétion **SW-03b** approfondit ce socle côté .NET : charger une ressource distante par URI, filtrer les triplets pendant le parse, typer un littéral, interroger un endpoint SPARQL, persister un graphe et inspecter une liste RDF déjà construite.
 
-Chaque fondation .NET a son **miroir Python** au même numéro (rdflib) : suivre l'une ou l'autre pile mène au même socle.
+Les fondations SW-2 à SW-4 ont leur **miroir Python** au même numéro (rdflib) ; SW-1 n'en a pas : suivre l'une ou l'autre pile mène au même socle.
 
 ### Étape 2 : données liées et ontologies (SW-5 à SW-7)
 
@@ -184,6 +192,12 @@ Pour créer des ontologies et des vocabulaires : **SW-6** (RDFS) → **SW-7** (O
 ### Questions ouvertes
 
 La **provenance des assertions** reste une limite écrite des certificats du SW-16 : un certificat prouve la dérivation, pas l'origine des faits assertés — question de recherche ouverte ([#158](https://github.com/jsboige/CoursIA/issues/158)).
+
+### Faut-il valider avant ou après l’inférence ?
+
+Dans [l’expérience de mise en quarantaine](SW-08b-Quarantaine-Apres-Inference-Python.ipynb), les triplets déclarés passent le contrôle. L’inférence OWL-RL fait entrer une ressource dans la population visée par une contrainte, et le graphe enrichi échoue. Relevez les triplets qui justifient ce changement, puis cherchez dans le journal RDF la décision prise à l’égard des données concernées.
+
+Ce cas explique le rôle des étapes consacrées à la provenance, à la sérialisation et à la recherche documentaire sur graphe. Un consommateur qui reçoit le graphe enrichi doit pouvoir savoir quelles affirmations viennent de la source, lesquelles ont été dérivées et sur quelle version a porté la validation. Dans une réponse générée à partir du graphe, remontez de chaque proposition au chemin qui la justifie.
 
 ## Prérequis
 

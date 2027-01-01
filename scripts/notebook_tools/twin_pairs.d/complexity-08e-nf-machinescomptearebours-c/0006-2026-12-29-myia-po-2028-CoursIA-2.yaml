@@ -1,0 +1,9 @@
+date: '2026-12-29'
+by: myia-po-2028:CoursIA-2
+python_sha: f675a8d1d482a1344e21567bd639274035c8a5b6
+csharp_sha: 9795cdf92285163c30e17619047805b91e7387a6
+content_python_sha: 5a016a369f22ce21f6feb6c921b480fcec6f6844737f7e314324ee534cf26983
+content_csharp_sha: 639485b086e4e16fe3ad88805565c7bb3a8e9681391f9ee2d6a0673b0831c0e7
+reason: citation nf_bb_lean NfBb185.witness_halts_iff_nf_refutation ajoutee dans la
+  section 6 des deux jumeaux (#11703)
+audit_kind: manual

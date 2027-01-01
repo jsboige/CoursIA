@@ -30,3 +30,22 @@ def test_backend_invalide_echec_visible(monkeypatch, tmp_path):
     monkeypatch.setattr(nbu, "_run_capture", lambda *a: (2, "", "invalid choice"))
     rc, _, erreur = nbu._organ_run(str(tmp_path), ["lake", "build"], 5, organ="organ.py")
     assert rc == -2 and "invalid choice" in erreur
+
+
+def test_outil_absent_ne_devient_pas_un_succes(monkeypatch, tmp_path):
+    payload = {
+        "run_id": "test", "status": "dead_tool", "exit_code": 122,
+        "child_exit_code": None, "reason": "outil absent: lake",
+    }
+    monkeypatch.setattr(nbu, "_run_capture", lambda *a: (122, json.dumps(payload), ""))
+    rc, _, erreur = nbu._organ_run(str(tmp_path), ["lake", "build"], 5, organ="organ.py")
+    assert rc != 0
+    assert "outil absent: lake" in erreur
+
+
+def test_verdict_sans_code_enfant_ne_devient_pas_un_succes(monkeypatch, tmp_path):
+    payload = {"run_id": "test", "status": "done", "child_exit_code": None}
+    monkeypatch.setattr(nbu, "_run_capture", lambda *a: (0, json.dumps(payload), ""))
+    rc, _, erreur = nbu._organ_run(str(tmp_path), ["lake", "build"], 5, organ="organ.py")
+    assert rc != 0
+    assert "code" in erreur

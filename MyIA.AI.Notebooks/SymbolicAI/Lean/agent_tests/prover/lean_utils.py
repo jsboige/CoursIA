@@ -3,7 +3,7 @@
 import re
 import sys
 from pathlib import Path
-from typing import List, Optional, Tuple
+from typing import List, Optional, Sequence, Tuple
 
 # --- How Lean spells the head of a declaration --------------------------------
 #
@@ -421,6 +421,182 @@ def find_enclosing_declaration(lines, target_line):
             sig_parts.append(line_j)
         return name, kind, idx + 1, "\n".join(sig_parts).strip()
     return None, None, None, ""
+
+
+# --- Lignes, commentaires et déclarations (#1453, passe 37) -------------------
+#
+# Lectures « adressées par ligne » de l'unique scanner de commentaires
+# (``_scan_without_comments``) et de l'alphabet des têtes de déclaration, pour
+# l'organe d'insertion ``TacticTools.file_insert_lines``. Passe 37 : cinq
+# insertions déclarées closes étaient tombées dans la docstring du théorème
+# visé (frontière après la ligne 511 de ``RepeatedGames/Folk.lean``, docstring
+# des lignes 482 à 513) ; le build passait, rien n'avait été compilé.
+
+# Deux caractères d'usage privé : ils n'ouvrent ni ne ferment un commentaire,
+# une chaîne ou un nom, et n'apparaissent dans aucune source Lean.
+_LINE_SENTINEL = "\ue000\ue001"
+
+
+def code_lines(content: str) -> List[str]:
+    """``content`` ligne par ligne, commentaires vidés, numéros de ligne gardés.
+
+    La ligne d'indice ``i`` est celle de ``content.split("\\n")`` : un
+    commentaire de bloc ou de ligne y devient blanc, le reste reste en place.
+    C'est le texte où lire une tête de déclaration ou une commande
+    ``namespace`` / ``section`` / ``end`` sans être trompé par une ligne de
+    docstring qui commence par ``theorem``.
+    """
+    content = _require_str("content", content, allow_empty=True)
+    return _scan_without_comments(content, keep_newlines=True).split("\n")
+
+
+def line_starts_in_comment(content: str) -> List[bool]:
+    """Pour chaque ligne de ``content`` : commence-t-elle dans un commentaire de bloc ?
+
+    Une docstring ``/-- … -/`` est un commentaire de bloc. La valeur à l'indice
+    ``k`` dit si la frontière APRÈS la ligne ``k`` (numérotation à partir de 1,
+    l'argument ``after_line`` de l'organe d'insertion) est à l'intérieur d'un
+    commentaire : ``True`` et rien de ce qu'on y insère ne sera compilé. La
+    ligne qui porte l'ouvreur commence dehors (elle vaut ``False``), celle
+    qui porte le fermeur dedans.
+
+    Mesure et non réimplémentation : chaque ligne reçoit en préfixe un
+    sentinelle, le scanner unique est lancé une fois, et une ligne du résultat
+    qui ne commence plus par la sentinelle a été ouverte dans un commentaire.
+    L'aveuglise du scanner aux chaînes de caractères est héritée (voir
+    ``strip_lean_comments``).
+    """
+    content = _require_str("content", content, allow_empty=True)
+    marked = "\n".join(_LINE_SENTINEL + line for line in content.split("\n"))
+    code = _scan_without_comments(marked, keep_newlines=True)
+    return [not line.startswith(_LINE_SENTINEL) for line in code.split("\n")]
+
+
+# Portée d'un ``namespace`` : ``A``, ``A.B`` ou ``A :: B``.
+_SCOPE_PATH = rf"{NAME}(?:\s*(?:::|\.)\s*{NAME})*"
+_NAMESPACE_OPEN_RE = re.compile(rf"^namespace\s+(?P<path>{_SCOPE_PATH})")
+_SECTION_OPEN_RE = re.compile(rf"^(?:noncomputable\s+)?section\b\s*(?P<name>{NAME})?")
+_SCOPE_END_RE = re.compile(r"^end\b(?P<rest>.*)$")
+
+# Têtes de déclaration qui nomment une constante et que
+# ``declaration_header`` ne lit pas (types, axiomatiques).
+_TYPE_LIKE_HEADER_RE = re.compile(
+    rf"^(?P<indent>\s*){ATTRIBUTES}{MODIFIERS}"
+    rf"(?P<kind>structure|inductive|class|axiom|opaque|constant)\b"
+    rf"\s*(?P<name>{NAME})?"
+)
+
+
+def _step_scope_stack(stack: List[Tuple[bool, str]], line: str) -> None:
+    """Met à jour la pile des portées ouvertes (commande de colonne 0 ``line``).
+
+    Une entrée vaut ``(est_un_namespace, nom)``. Un ``namespace`` empile ses
+    composants ; une ``section`` s'empile aussi, nommée ou non (une ``section``
+    anonyme porte le nom vide), pour que le ``end`` qui la referme ne dépile pas
+    le namespace qui l'entoure ; ``end`` seul dépile la dernière portée ouverte ;
+    ``end S`` dépile jusqu'à ``S`` comprise ; ``end A B`` ferme chacune des
+    portées nommées. Seules les commandes de colonne 0 comptent : un ``end`` ou
+    un ``section`` indenté est une tactique dans une preuve.
+    """
+    match = _NAMESPACE_OPEN_RE.match(line)
+    if match:
+        stack.extend((True, unquoted(part))
+                     for part in _NAME_PART_RE.findall(match.group("path")))
+        return
+    match = _SECTION_OPEN_RE.match(line)
+    if match:
+        name = match.group("name")
+        stack.append((False, unquoted(name) if name else ""))
+        return
+    match = _SCOPE_END_RE.match(line)
+    if match:
+        targets = _NAME_PART_RE.findall(match.group("rest"))
+        if not targets:
+            if stack:
+                stack.pop()
+            return
+        for part in targets:
+            target = unquoted(part)
+            if any(name == target for _is_ns, name in stack):
+                while stack and stack.pop()[1] != target:
+                    pass
+
+
+def _scope_stack_before(code: List[str], index: int) -> List[Tuple[bool, str]]:
+    stack: List[Tuple[bool, str]] = []
+    for position in range(min(max(index, 0), len(code))):
+        _step_scope_stack(stack, code[position])
+    return stack
+
+
+def namespace_stack_before(code: List[str], index: int) -> List[str]:
+    """Espaces de noms ouverts à la frontière avant ``code[index]``.
+
+    ``code`` vient de ``code_lines``. Le résultat est la suite des composants
+    de ``namespace`` non refermés : ``["RepeatedGames"]`` avant une déclaration
+    écrite sous ``namespace RepeatedGames``. Les ``section`` ne changent pas
+    les noms et n'y figurent pas.
+    """
+    return [name for is_ns, name in _scope_stack_before(code, index) if is_ns]
+
+
+def block_declarations(block_code: List[str],
+                       stack: Sequence[str]) -> List[Tuple[str, List[str]]]:
+    """Noms qu'un bloc de lignes déclare : ``(nom écrit, espaces de noms alors ouverts)``.
+
+    ``block_code`` est le bloc lu par ``code_lines`` et ``stack`` la valeur de
+    ``namespace_stack_before`` pour le fichier au point d'insertion. Le nom
+    qualifié d'une entrée vaut ``".".join([*espaces, nom])``. Les ``namespace``
+    et ``end`` du bloc sont suivis : un nom déclaré sous ``namespace Foo``
+    ouvert par le bloc porte ``Foo``. Une ``instance`` anonyme ne déclare
+    rien qu'un ``#check`` puisse nommer et n'apparaît pas ; un ``have``, une
+    tactique, une ligne de preuve non plus.
+    """
+    scopes: List[Tuple[bool, str]] = [(True, name) for name in stack]
+    declared: List[Tuple[str, List[str]]] = []
+    for index, line in enumerate(block_code):
+        _step_scope_stack(scopes, line)
+        header = declaration_header(block_code, index)
+        name = header[2] if header is not None else None
+        if header is None:
+            match = _TYPE_LIKE_HEADER_RE.match(line)
+            name = match.group("name") if match is not None else None
+        if name:
+            declared.append((name, [entry for is_ns, entry in scopes if is_ns]))
+    return declared
+
+
+def nearest_declaration_name(code: List[str], index: int) -> Optional[str]:
+    """Nom qualifié de la déclaration nommée la plus proche de ``code[index]``.
+
+    Cherche d'abord au-dessus de la frontière ``index``, puis, si le fichier
+    n'en a aucune avant, en dessous. C'est le témoin de la sonde
+    d'environnement : cette déclaration est déjà dans le fichier, donc dans
+    l'environnement si le fichier compile ; un ``#check`` qui ne la résout pas
+    dénonce la lecture des espaces de noms, pas l'insertion. ``None`` si le
+    fichier ne porte aucune déclaration nommée.
+    """
+    index = min(max(index, 0), len(code))
+
+    def _qualified(position: int) -> Optional[str]:
+        header = declaration_header(code, position)
+        name = header[2] if header is not None else None
+        if header is None:
+            match = _TYPE_LIKE_HEADER_RE.match(code[position])
+            name = match.group("name") if match is not None else None
+        if not name:
+            return None
+        return ".".join([*namespace_stack_before(code, position), name])
+
+    for position in range(index - 1, -1, -1):
+        found = _qualified(position)
+        if found is not None:
+            return found
+    for position in range(index, len(code)):
+        found = _qualified(position)
+        if found is not None:
+            return found
+    return None
 
 
 def _statement_sorry_defs_in_signature(lines, signature, owner_name=None):
@@ -1874,15 +2050,20 @@ def verify_sorry_replacement(filepath: str, sorry_line: int, replacement: str,
 
     # P5: relocate only within the declaration containing the requested anchor.
     MAX_RELOCATION_RANGE = 30
+    # #1453 passe 40 : la ligne d'ancre et les candidates se mesurent sur les
+    # VRAIES lignes de `sorry` (scanner de commentaires du fichier entier). Le
+    # test ligne par ligne `strip_lean_comments(sorry_text)` perdait l'état
+    # d'un bloc `/-- ... -/` ouvert plus haut : la prose « sorry » d'une
+    # docstring passait pour le jeton, P5 ne relocalisait pas et le
+    # remplacement était splicé DANS la docstring (trace passe 39 : prose
+    # aux lignes 812/817, vrai sorry à 855, déclaration à 825).
+    real_sorry_lines = set(find_real_sorry_lines(content))
     sorry_text = lines[sorry_line - 1]
-    if not _SORRY_TOKEN_RE.search(strip_lean_comments(sorry_text)):
+    if sorry_line not in real_sorry_lines:
         target_decl, _, target_header_line, _ = find_enclosing_declaration(
             lines, sorry_line)
         candidates = []
-        for i, line in enumerate(lines):
-            if not _SORRY_TOKEN_RE.search(strip_lean_comments(line)):
-                continue
-            candidate_line = i + 1
+        for candidate_line in sorted(real_sorry_lines):
             if abs(candidate_line - sorry_line) > MAX_RELOCATION_RANGE:
                 continue
             candidate_decl, _, candidate_header_line, _ = (

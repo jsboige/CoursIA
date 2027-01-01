@@ -1,0 +1,11 @@
+date: '2026-12-28'
+by: myia-po-2025:CoursIA
+python_sha: 8911bd7a035b47fae871ccaabe29710453fae422
+csharp_sha: dd9e22bcc6328792fc4d358acc7967cd3083f1c5
+content_python_sha: 1a234ade7407adb5dbd75707626c23e0a5f186e06b37b1594ae947a510433bfb
+content_csharp_sha: 0d4e72dc345444d349d306e0869c59aa5fdb87f693bde2a9185ca0e0a43d4478
+reason: 'equipe : repartition de la variance au carre du prorata (issue #35128) ;
+  mu et sigma du carnet mesures contre trueskill 0.4.5 (2v2, 1v3, 1v4, sequence a
+  variances inegales) ; carnet reexecute (12 cellules, 0 erreur), controle negatif
+  rouge sur l''ancien carnet'
+audit_kind: manual

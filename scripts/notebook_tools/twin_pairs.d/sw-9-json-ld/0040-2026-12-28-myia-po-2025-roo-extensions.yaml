@@ -1,0 +1,16 @@
+date: '2026-12-28'
+by: myia-po-2025:roo-extensions
+python_sha: ddeeb048b8b78492e9eb83df59c5aa281b05297c
+csharp_sha: 1478457015c6dcce5a4d0b2fff2da5de3dfb058f
+content_python_sha: 03f21cce9d50cc25a291c603c9d90cc0219f335210f81b2a833a8f96f3f83223
+content_csharp_sha: 208ad9b944825613bc3126434c7cf0db1fd7cbe977da27e9308281af50052ed3
+rust_sha: 7b1cf18c00ca852134706c07460d079edcd69810
+content_rust_sha: 51f15f6f502c421664c4c51e2c9b822307fae923e3d616b90b58f37f39fe0f10
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [SW-09-JSONLD-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-09-JSONLD-Python.ipynb
+  (libellé « jumeau Rust », cellules 0,106) ; comparée exactement au blob attesté
+  35b061927421 / contenu 20741109f915 (attestation scripts/notebook_tools/twin_pairs.d/sw-9-json-ld/0039-2026-12-22-claude-cloud-hors-flotte.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

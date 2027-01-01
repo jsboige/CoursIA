@@ -181,6 +181,17 @@ import debt_ledger_check_pending as check_pending  # noqa: E402
 # garde ce qui se DECIDE. Meme discipline que la gate et la publication.
 import debt_ledger_prerun as prerun  # noqa: E402
 
+# #35490 : l'EVALUATION de la gate -- ce qu'une reservation DESIGNE -- vit
+# dans un module voisin,
+# `scripts/coordination/ledger/debt_ledger_carte.py` -- des fonctions PURES (ni
+# disque, ni reseau, ni horloge, ni journal). L'organe garde ce qui lui
+# appartient : le disque, le depot git, l'horloge et le journal ; il ne recopie
+# rien, il RELIT la decision dans le module. Le nom est re-exporte ici : les
+# NOMS importes gardent leur adresse historique -- ils sont lus par la chaine,
+# par la gate et par les tests -- et l'organe ne peut pas diverger du module
+# sur le contrat d'un verdict.
+from debt_ledger_carte import evaluate_gpu_pending  # noqa: E402,F401
+
 # #26364 (T7) : la COUCHE DE LECTURE est un module voisin,
 # `scripts/coordination/ledger/debt_ledger_parsing.py` -- des fonctions PURES (ni
 # disque, ni reseau, ni horloge, ni journal), dont chaque regle est testee
@@ -423,110 +434,6 @@ GPU_GATE_VERDICTS: tuple[str, ...] = gate.GPU_GATE_VERDICTS
 #: tableau de ``docs/coordination/gpu-reservation.md``. Un verdict qui refuse
 #: porte 1, un etat perime porte 2 (l'appelant decide), un verdict neutre 0.
 GPU_VERDICT_EXIT_CODES: dict[str, int] = gate.GPU_VERDICT_EXIT_CODES
-
-
-def evaluate_gpu_pending(
-    records: list,
-    entity: dict,
-    now,
-    my_lane,
-    *,
-    announcements: list | None = None,
-):
-    """Return (verdict, reason) for a gpu-reservation entity.
-
-    The verdict is one of GPU_PENDING_VERDICTS; the reason is a one-line
-    human-readable explanation that names the dominant input (e.g. the
-    holder, the expected_end, or the absence of a record).
-
-    The function is pure -- no IO, no clock, no shared state -- so a test
-    or a pre-launch gate can call it with a fixed `now` and a list of
-    records read from the snapshot. Callers that want to walk the
-    fold-from-snapshot first use ``records_from_snapshot``.
-
-    `my_lane` may be None: in that case, a `held` record is always reported
-    as HOLD (no ownership can be proven), and OK_TO_RUN is never returned.
-    This is the safe default for a caller that is not yet sure it owns the
-    device. Likewise, a `held` record WITHOUT a holder is HOLD for every
-    caller: nobody can prove it owns that window.
-
-    OK_TO_RUN also requires the window to have been announced PRE-RUN
-    (#32537): a `held` published after the launch it announces is HOLD.
-    `announcements` carries the published observations when `records` is a
-    merged view (snapshot rows); it defaults to `records`.
-    """
-    # Filter records to this entity, newest observed_at first.
-    matching = []
-    for record in records:
-        record_entity = record.entity
-        if record_entity.get("machine") != entity.get("machine"):
-            continue
-        if str(record_entity.get("gpu_index")) != str(entity.get("gpu_index")):
-            continue
-        matching.append(record)
-    matching.sort(key=lambda r: r.observed_at, reverse=True)
-
-    if not matching:
-        return ("NO_OBS", f"no record for {entity.get('machine')}#gpu{entity.get('gpu_index')}")
-
-    latest = matching[0]
-    fields = latest.fields
-    state = fields.get("state")
-    holder = fields.get("holder")
-    started_at_raw = fields.get("started_at")
-    expected_end_raw = fields.get("expected_end")
-
-    if state == "released":
-        return ("RELEASED", f"last state=released at {latest.observed_at.isoformat()} by {holder}")
-
-    if state == "stale":
-        return ("STALE", f"last state=stale at {latest.observed_at.isoformat()} by {holder}")
-
-    if state != "held":
-        return ("HOLD", f"unknown state={state!r} at {latest.observed_at.isoformat()}")
-
-    # state == "held" -- ownership FIRST, then the window.
-    #
-    # OK_TO_RUN is reserved to the holder: it needs a NAMED caller and a
-    # named holder equal to it. The former predicate (`my_lane is not None
-    # and holder is not None and holder != my_lane`) let both unnamed cases
-    # fall through to the window checks and end in OK_TO_RUN -- a caller
-    # that did not say who it was was admitted onto a device held by another
-    # lane, against the contract stated above (PR #22755, Hermes finding 1).
-    if my_lane is None:
-        return (
-            "HOLD",
-            f"held by {holder} at {latest.observed_at.isoformat()} -- no calling "
-            "lane given (--my-lane): ownership cannot be proven, never OK_TO_RUN",
-        )
-    if holder != my_lane:
-        return ("HOLD", f"held by {holder} (not {my_lane}) at {latest.observed_at.isoformat()}")
-
-    if started_at_raw is not None:
-        try:
-            started_at = parse_utc_timestamp(started_at_raw, where="started_at")
-        except ObservationError as exc:
-            return ("HOLD", f"unparseable started_at={started_at_raw!r}: {exc.detail}")
-        if now < started_at:
-            return ("HOLD", f"held by {holder}, window starts at {started_at.isoformat()}")
-
-    if expected_end_raw is not None:
-        try:
-            expected_end = parse_utc_timestamp(expected_end_raw, where="expected_end")
-        except ObservationError as exc:
-            return ("HOLD", f"unparseable expected_end={expected_end_raw!r}: {exc.detail}")
-        if now > expected_end:
-            return ("STALE", f"held by {holder}, expected_end {expected_end.isoformat()} passed")
-
-    # Derniere garde, et la seule qui ne remplace QUE `OK_TO_RUN` : tous les
-    # autres verdicts sont deja rendus, une annonce tardive ne les change pas.
-    late = prerun.late_reservation(
-        [r for r in announcements or [] if r.key == latest.key] or matching
-    )
-    if late is not None:
-        return ("HOLD", f"held by {holder}, PRE_RUN_HOLD: {late}")
-
-    return ("OK_TO_RUN", f"held by {holder} (= calling lane), now={now.isoformat()}")
 
 
 def _provenance_entry(
@@ -2869,6 +2776,7 @@ def _check_pending_snapshot(
     verdict, reason = evaluate_gpu_pending(
         records, entity, now, args.my_lane,
         announcements=records_from_snapshot(snapshot, args.ledger),
+        carte_demandee=getattr(args, "card_uuid", None),
     )
     rendered = gate.evaluated_verdict(verdict, reason, source=source)
     _print_pending_verdict(args, rendered, now)
@@ -3041,7 +2949,10 @@ def _cli_check_pending(args: argparse.Namespace) -> int:
                 record_from_observation(obs, f"git:{GIT_LEDGER_BRANCH}")
                 for obs in observations
             ]
-            verdict, reason = evaluate_gpu_pending(records, entity, now, args.my_lane)
+            verdict, reason = evaluate_gpu_pending(
+                records, entity, now, args.my_lane,
+                carte_demandee=getattr(args, "card_uuid", None),
+            )
             stale_sha: str | None = None
             if fetch_error:
                 # Le fetch a echoue : le ref de suivi local n'est que le DERNIER
@@ -3527,6 +3438,12 @@ def build_parser() -> argparse.ArgumentParser:
             "remote git qui porte la reference du registre GPU "
             f"(defaut : {GIT_LEDGER_REMOTE_DEFAULT} -> {GIT_LEDGER_REPO_URL})"
         ),
+    )
+    check_pending.add_argument(
+        "--card-uuid",
+        help="identity of the card the caller will occupy ('GPU-<uuid>'): the "
+        "live reservation must designate THAT card, otherwise it no longer "
+        "counts (it does not silently move to the slot) -- #35490",
     )
     check_pending.add_argument(
         "--snapshot", help="path to a prior snapshot JSON; defaults to the local state dir",

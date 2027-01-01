@@ -1,0 +1,10 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 096dd8709b37ecb419124ab76ac8ad36cc7635b3
+csharp_sha: 3fe08b0f064ee847deb4d19206629dc37434a447
+content_python_sha: c593e732b2289660f9b3f0e1fd5d99e96be7efa4d8d1a1e6bcce8c8f8360cc65
+content_csharp_sha: ca37a2ed43ad205344ed4e6c548d69cd44b29954ca6cb9cb569a83159fe7cb88
+reason: '#35066 : axes gradues dans le seul code de trace du jumeau C#. Carnet re-execute
+  dans un noyau neuf, sorties textuelles comparees une a une aux precedentes et inchangees,
+  sauf la longueur du document SVG (12470 -> 13936 caracteres). Python non touche.'
+audit_kind: manual

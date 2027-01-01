@@ -1,0 +1,11 @@
+- name: "Audio-06-3-Diffusion-Comparison-A-vs-B"
+  family: "GenAI/Audio/06-Diffusion-SOTA"
+  python: MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-3-Diffusion-Comparison-A-vs-B-Python.ipynb
+  rust: MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-3-Diffusion-Comparison-A-vs-B-Rust.ipynb
+  parity_level: semantic
+  known_differences:
+    - "cote Rust ajoute (28/12/2026, myia-ai-01:vllm, harnais nb_coder) : Audio-06-3-Diffusion-Comparison-A-vs-B-Rust.ipynb, 17 cellules dont 1 de code, executee sous le noyau rust sans erreur (execution_count 2), aucune crate : la bibliotheque standard seule. Le carnet ne rejoue aucun pipeline : les valeurs analysees sont transcrites en constantes (BlocA1, BlocA2, BlocB4, BlocB5) a partir des sorties deja commises dans les carnets sources cites en cellule (PR #16133, #16166, #16198, #16203) ; le jumeau Python (17 cellules dont 1 de code, 0 erreur) lit un dictionnaire data. Ecarts de forme, declares : le cote Rust encode en structures Rust les seuls champs dont la table a besoin, la ou Python conserve par carnet les metadonnees de metriques (cells, code, markdown, exec, errors) ; un formateur decimal ecrit a la main reproduit le repr de Python (421.0 et non 421, 20.7, 0.11, point decimal des deux cotes) et les colonnes sont tronquees a 22 caracteres des deux cotes ; le noyau rust emet 24 flux (un par println!) la ou Python en emet un seul pour toute la table -- le texte rendu est identique. Aucune figure, aucune ligne de duree, aucun bandeau de runtime des deux cotes. Mesures : rust_conformance.d/audio-06-3-diffusion-comparison-a-vs-b.yaml."
+  engines:
+    python: {engine: "bibliotheque standard Python", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+    rust: {engine: "bibliotheque standard Rust", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+  implementation_independence: independent-rewrite

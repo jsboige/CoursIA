@@ -17,6 +17,10 @@ Le dépôt propose plusieurs vitesses de lecture : [choisir sa vitesse de lectur
 
 ## Approfondissements — Pratique
 
+### Distinguer une recette prête d’un PDF écrit
+
+`submit_recipe` enregistre la recette et active `ready_to_generate` ; ce drapeau indique que l’export peut commencer. La règle d’arrêt lit plutôt `pdf_path`, renseigné par le plugin d’export après l’écriture. Le carnet vérifie ensuite l’existence du PDF sur le disque : l’état de préparation, le chemin annoncé et le fichier observable sont trois faits distincts.
+
 ### Agents et PDF
 
 Le carnet orchestre la génération de la recette avec **Semantic Kernel** (agents) sur les modèles **OpenAI**, puis matérialise le résultat en document : **reportlab** produit le PDF et **pypdf** le relit pour en vérifier le contenu. La chaîne va de la demande utilisateur à un PDF de recette relecture à l'appui — un exemple compact d'agentique appliquée à un domaine concret.

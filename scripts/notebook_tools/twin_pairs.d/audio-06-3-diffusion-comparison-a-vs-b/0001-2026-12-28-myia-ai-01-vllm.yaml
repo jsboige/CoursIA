@@ -1,0 +1,9 @@
+date: '2026-12-28'
+by: myia-ai-01:vllm
+python_sha: aa1a592e870522d9d62eb6dd66a43e66b5cec532
+content_python_sha: 638d5b789710be2f9b5e59e2ff9cdb65b11203429ab2e48fc4688940954a2387
+rust_sha: 874a9b55e6128b1d73462fb433ead608012e3f2c
+content_rust_sha: 623504341ec8eb0e5526058f2cd9cc78f75f2faa2f214ba2607c649f05ddcc21
+reason: 'cote Rust declaree (fournee 1 du registre) : carnet livre, bibliotheque standard
+  seule, ecarts de forme mesures (rendu des nombres, flux de sortie)'
+audit_kind: manual

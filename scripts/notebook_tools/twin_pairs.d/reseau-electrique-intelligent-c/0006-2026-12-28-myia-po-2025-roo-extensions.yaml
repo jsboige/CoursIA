@@ -1,0 +1,16 @@
+date: '2026-12-28'
+by: myia-po-2025:roo-extensions
+python_sha: 4a9046c856d77c2d15d1cdd38d603accc958d137
+csharp_sha: fe7db2d00786b7aed95f5e93a64610f1192a04ac
+content_python_sha: 05b9e30cd68301cd7ceaced258fd1872b324e59d15df11e0642a2faf107cdaf6
+content_csharp_sha: 794cd7983168e35a0f44e9680830fc01e4067d695835105dff3ed820c9ac2f8e
+rust_sha: 28bcbd5adda8818ffdf3fedfbb0df80f2d0b7f96
+content_rust_sha: 8b4f1637fcbf2c994489f6084b8d22bb7e050bf716df6d40fb804eadb75d830d
+reason: 'auto:nav_filter v2 — insertion canonique added-final-pointer de [CaseStudy-04-Reseau-Electrique-Intelligent-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb
+  (libellé « jumeau Rust », cellules 23) ; comparée exactement au blob attesté 1093fe5903c7
+  / contenu 0c59e9b70840 (attestation scripts/notebook_tools/twin_pairs.d/reseau-electrique-intelligent-c/0005-2026-12-26-myia-po-2028-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

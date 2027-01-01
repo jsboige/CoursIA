@@ -11,7 +11,8 @@ Categories:
 Output: JSON to stdout + summary table. Use --json-out <path> to also write to file.
 Run: python scripts/notebook_tools/forensic_scan.py [--root MyIA.AI.Notebooks] [--json-out path]
 
-Pure parsing + git log. Zero notebook execution. Compatible CPU/thermal-constrained machines.
+Pure parsing + git log (index batche par depot depuis #35747). Zero notebook
+execution. Compatible CPU/thermal-constrained machines.
 """
 import argparse
 import json
@@ -97,8 +98,112 @@ def categorize_notebook(path: Path) -> dict:
     }
 
 
-def get_last_commit_date(path: Path, repo_root: Path) -> str | None:
-    rel = path.relative_to(repo_root).as_posix()
+# --- Index git batche des derniers commits (#35747) ---------------------------
+#
+# get_last_commit_sha / get_last_commit_date lancaient DEUX processus
+# `git log -1` par carnet : sur un object store lent, la regeneration du
+# catalogue depassait deux heures (mesure du geste C2 de #17417, PR #35746).
+# L'index ci-dessous lit tout l'historique en UN `git log` par depot et le
+# garde en memoire pour le reste du processus.
+#
+# Equivalence avec le mode par fichier (mesuree sur 20 chemins du depot,
+# renommages compris, 0 ecart -- cf tests/test_forensic_scan.py) :
+#   - git log rend les commits du plus recent au plus ancien : la PREMIERE
+#     occurrence d'un chemin est son dernier commit ;
+#   - un renommage attribue le commit aux DEUX noms (avec -M : `R old new` ;
+#     sans detection : `D old` + `A new` dans le meme commit -- meme index
+#     dans les deux modes sur ce depot, 39651 entrees, 0 ecart) ;
+#   - un chemin jamais commite (non suivi, renommage pas encore commite) est
+#     absent de l'index : None, comme le mode par fichier (stdout vide) ;
+#   - un commit de fusion n'emet pas de ligne --name-status par defaut : il
+#     n'attribue aucun chemin, comme `git log -1 -- <chemin>`.
+#
+# `--no-renames` : la detection de renommage lit les blobs (et sur un clone
+# partiel `blob:none` les ferait chercher chez le promisor) ; sans elle le
+# meme index sort en 3,7 s au lieu de 30,5 s (mesure locale D:, 30/12/2026).
+# Le parseur connait quand meme R/C : changer le drapeau ne le casse pas.
+#
+# Repli : si le git log batche echoue (rc != 0, delai depasse, git absent),
+# l'index vaut None pour ce depot et chaque appel rejoue la commande
+# `git log -1` par fichier d'avant.
+
+INDEX_GIT_LOG_TIMEOUT_SECONDS = 300
+_COMMIT_INDEX_CACHE: dict[str, dict[str, tuple[str, str]] | None] = {}
+
+
+def _parse_commit_index(raw: bytes) -> dict[str, tuple[str, str]]:
+    """Parse la sortie de `git log -z --name-status --format=%H%x09%h%x09%cI`.
+
+    Rend {chemin: (sha court 7, date committer ISO)}. La premiere occurrence
+    d'un chemin l'emporte (commits du plus recent au plus ancien). Un statut
+    `R<score>` / `C<score>` porte DEUX chemins (ancien puis nouveau) ; un
+    statut simple (A, M, D, T) en porte un.
+    """
+    index: dict[str, tuple[str, str]] = {}
+    tokens = raw.split(b"\x00")
+    total = len(tokens)
+    pending: tuple[str, str] | None = None
+    i = 0
+    while i < total:
+        token = tokens[i].decode("utf-8", errors="replace").strip("\n")
+        i += 1
+        if not token:
+            continue
+        if "\t" in token:
+            parts = token.split("\t")
+            if (len(parts) == 3 and len(parts[0]) == 40
+                    and all(c in "0123456789abcdef" for c in parts[0].lower())):
+                pending = (parts[1][:7], parts[2])
+                continue
+        if pending is None:
+            continue
+        if token[0] in ("R", "C"):
+            paths = [tokens[j].decode("utf-8", errors="replace") if j < total else ""
+                     for j in (i, i + 1)]
+            i += 2
+        else:
+            paths = [tokens[i].decode("utf-8", errors="replace") if i < total else ""]
+            i += 1
+        for p in paths:
+            if p and p not in index:
+                index[p] = pending
+    return index
+
+
+def _build_commit_index(repo_root: Path) -> dict[str, tuple[str, str]] | None:
+    """Construit l'index en un seul `git log` ; None si la commande echoue."""
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(repo_root), "-c", "core.quotePath=false", "log",
+             "--abbrev=7", "--no-renames", "--name-status", "-z",
+             "--format=%H%x09%h%x09%cI"],
+            check=False, capture_output=True, timeout=INDEX_GIT_LOG_TIMEOUT_SECONDS,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if out.returncode != 0 or not out.stdout.strip():
+        return None
+    return _parse_commit_index(out.stdout)
+
+
+def get_commit_index(repo_root: Path) -> dict[str, tuple[str, str]] | None:
+    """Index du depot `repo_root`, construit une fois et garde en memoire.
+
+    None = le git log batche a echoue : les appelants retombent sur le mode
+    par fichier (`git log -1`), le comportement d'avant l'index.
+    """
+    key = str(Path(repo_root).resolve())
+    if key not in _COMMIT_INDEX_CACHE:
+        _COMMIT_INDEX_CACHE[key] = _build_commit_index(Path(repo_root))
+    return _COMMIT_INDEX_CACHE[key]
+
+
+def reset_commit_index_cache() -> None:
+    """Vide le cache des index (tests, ou apres un nouveau commit dans la session)."""
+    _COMMIT_INDEX_CACHE.clear()
+
+
+def _last_commit_date_per_file(rel: str, repo_root: Path) -> str | None:
     try:
         out = subprocess.run(
             ["git", "-C", str(repo_root), "log", "-1", "--format=%cI", "--", rel],
@@ -111,13 +216,7 @@ def get_last_commit_date(path: Path, repo_root: Path) -> str | None:
         return None
 
 
-def get_last_commit_sha(path: Path, repo_root: Path) -> str | None:
-    """Short SHA (7 chars hex) of the last commit touching `path`.
-
-    Companion of get_last_commit_date. Used by generate_catalog.py to feed
-    `last_success_sha` and `executed_at` (cf docs/PARCOURS.md axe reproductibilite).
-    """
-    rel = path.relative_to(repo_root).as_posix()
+def _last_commit_sha_per_file(rel: str, repo_root: Path) -> str | None:
     try:
         out = subprocess.run(
             ["git", "-C", str(repo_root), "log", "-1", "--abbrev=7", "--format=%h", "--", rel],
@@ -132,6 +231,31 @@ def get_last_commit_sha(path: Path, repo_root: Path) -> str | None:
         return out.stdout.strip()[:7] or None
     except subprocess.CalledProcessError:
         return None
+
+
+def get_last_commit_date(path: Path, repo_root: Path) -> str | None:
+    rel = path.relative_to(repo_root).as_posix()
+    index = get_commit_index(repo_root)
+    if index is not None:
+        entry = index.get(rel)
+        return entry[1] if entry else None
+    return _last_commit_date_per_file(rel, repo_root)
+
+
+def get_last_commit_sha(path: Path, repo_root: Path) -> str | None:
+    """Short SHA (7 chars hex) of the last commit touching `path`.
+
+    Companion of get_last_commit_date. Used by generate_catalog.py to feed
+    `last_success_sha` and `executed_at` (cf docs/PARCOURS.md axe reproductibilite).
+    Consulte l'index git batche du depot (`get_commit_index`) ; repli sur le
+    `git log -1` par fichier si l'index n'a pas pu etre construit.
+    """
+    rel = path.relative_to(repo_root).as_posix()
+    index = get_commit_index(repo_root)
+    if index is not None:
+        entry = index.get(rel)
+        return entry[0] if entry else None
+    return _last_commit_sha_per_file(rel, repo_root)
 
 
 def is_excluded(path: Path) -> bool:

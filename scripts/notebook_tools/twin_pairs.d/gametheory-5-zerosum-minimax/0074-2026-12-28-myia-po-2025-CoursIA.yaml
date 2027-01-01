@@ -1,0 +1,15 @@
+date: '2026-12-28'
+by: myia-po-2025:CoursIA
+python_sha: b3caa0bb429719b3b1fdb99f0cd2c453ef8f4b1e
+csharp_sha: a12aa33c706c57a2e479400d682d552d4ad36798
+content_python_sha: 3ad39492b328f32f3a11233a5b10e622c9aac7502b3c64fbddfebbfd5eed244d
+content_csharp_sha: 7561099bdbedd25d81e7b0e8193598201296f918c2cf529024c87bc79515a2b9
+rust_sha: 62f769856916eed55cdca931bf37a0c72e323bb9
+content_rust_sha: bccef0a4b18240877735259a0c2903bc192522c462e050d32951d0eea064d1e1
+reason: '#34209 : apres fusion de origin/main dans la branche, le jumeau C# est pris
+  sur main (a12aa33c70 : barre de navigation renumerotee vers 04l-Complexite-PPAD)
+  ; le jumeau Python reste celui de la PR (references publiques, chemin prive remplace).
+  L''ecart entre les deux cotes reste celui deja consigne : le cote C# porte encore
+  son chemin prive, il est tenu par une PR ouverte (#35154) et sera traite apres son
+  atterrissage. Sources markdown seules, code et sorties intacts.'
+audit_kind: manual

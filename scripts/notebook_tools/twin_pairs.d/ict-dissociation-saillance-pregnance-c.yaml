@@ -2,6 +2,7 @@
   family: IIT/ICT-Series
   python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb
   csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: >-
@@ -15,11 +16,15 @@
     le pont qualifie est donc la voie retenue. L'accrétion "from scratch" (BCL seule, RNG
     xorshift64*) est un carnet DISTINCT, nomme comme tel et livre derriere le jumeau ; elle
     n'a pas d'entree de paire.
+    Côté Rust (evcxr) : crates myia_nb.
   engines:
     python: {engine: "numpy (module ict.salience_valence_dissociation)", entry: "ict.salience_valence_dissociation.case_verdict / verdict_robust_across_seeds"}
     csharp: {engine: "numpy (module ict.salience_valence_dissociation)", entry: "Sv.Run (pont pythonnet 3.1.0 + Config/PythonNetLoader.cs) -> ict.salience_valence_dissociation.case_verdict / verdict_robust_across_seeds"}
-  implementation_independence: same-engine
+    rust: {engine: "myia_nb", entry: "crates charges par :dep (cellules 2) : myia_nb"}
+  implementation_independence: distinct-engines
   known_differences:
     - "Jumeau (pont Python.NET) : le cote C# ne reimplemente pas la semantique, il APPELLE l'organe natif ict.salience_valence_dissociation via Python.NET et expose les resultats en JSON ; les valeurs mesurees sont identiques a celles de la source (meme module, memes graines). Les assertions de regime (tolerances Aff2 = 5e-3, Aff3 = 5e-4 declarees avant les calculs) sont portees par le cote C# et absentes du cote Python. Execution reelle sur kernel .net-csharp : 13 cellules de code, exec_count 1..13, 0 erreur, 0 avertissement, sorties committes."
+    - "Calcul vectoriel (cellule 10) : le jumeau rejoue les DEUX probabilites de la source sur toute la batterie (p_valence = approach_probability_valence(V, gain) et p_reactive = approach_probability_reactive(s, gain), 120 stimuli) et non le seul exemple scalaire 0,9 ; il en tire des invariants executables absents du cote Python : probabilites dans [0,1], monotonie de rang +1 de chaque animal dans sa seule grandeur, et fuite croisee nulle (corr(s, P_valence) = corr(V, s), le residu de decorrelation de la batterie)."
     - "Accrétion « from scratch » : MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-From-Scratch-CSharp.ipynb est un carnet DISTINCT (BCL seule, RNG xorshift64*), livre derriere le jumeau, sans entree de paire ; il n'est pas l'equivalent du jumeau et ses valeurs ne sont pas comparables chiffre a chiffre."
     - "Numerotation : le jumeau et l'accrétion partagent le meme numero de base (hors sequence numerotee de la serie ICT, cf README) -- pas de derive de numerotation."
+    - "2026-12-29 (myia-ai-01:vllm, harnais nb_coder) : côté Rust ajouté, ICT-Dissociation-SaillancePregnance-Rust.ipynb, 36 cellules dont 13 de code, toutes exécutées sous evcxr sans erreur. bibliothèques Python remplacées par un calcul en bibliothèque standard Rust : numpy. conformité : 19 mesure(s) dans rust_conformance.d/ict-dissociation-saillancepregnance.yaml"

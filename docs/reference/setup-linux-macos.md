@@ -1,6 +1,6 @@
 # Setup macOS / Linux — équivalents cross-OS du cluster CoursIA
 
-> REFERENCE — vivante — dernière révision 2026-12-23
+> REFERENCE — vivante — dernière révision 2026-12-28
 
 Le dépôt CoursIA a été développé sous Windows (WSL pour Lean/GameTheory). Un contributeur macOS ou Linux peut exécuter la majorité des notebooks sans modification — les kernels .NET Interactive, Python et Lean 4 sont cross-OS. Ce document donne les **équivalents Mac/Linux** des instructions d'installation Windows (`winget`/`choco`/`Set-ExecutionPolicy`) référencées dans [kernels-runtime.md](kernels-runtime.md), [env-python-reparation.md](env-python-reparation.md) et les READMEs de séries.
 
@@ -40,10 +40,10 @@ La version canon **1.0.712001** s'applique cross-OS ([décision #18766](https://
 | Carnet | Paquet | Linux x64 (Ubuntu 24.04) | macOS |
 |---|---|---|---|
 | ML-05 | `Microsoft.ML.TimeSeries` (`ForecastBySsa`) | `sudo apt install libomp-dev` | Apple Silicon : pas pris en charge, suivre le jumeau Python ; Intel : non vérifié |
-| ML-03, exercice 5 de ML-10 | `LightGBM`, amené par `Microsoft.ML.AutoML` | `sudo apt install libgomp1` | Apple Silicon : pas de version, suivre le jumeau Python ; Intel : `brew install libomp` |
+| ML-03, ML-04, App-18 C#, exercice 5 de ML-10 | `LightGBM`, amené par `Microsoft.ML.AutoML` (ML-10 ne le référence pas : ajouter `#r "nuget: Microsoft.ML.LightGbm, 5.0.0"`) | `sudo apt install libgomp1` | Apple Silicon : pas de version, suivre le jumeau Python ; Intel : `brew install libomp` |
 | App-09 | `Emgu.CV` | commande ci-dessous | macOS 15 au moins ; Intel : `brew install libavif` en plus |
 | ceux qui appellent Python (`PythonNetLoader.cs`) | `pythonnet` | avec le Python du système : `sudo apt install libpython3.12` ; avec Conda ou uv : rien | rien |
-| ceux qui chargent `TorchSharp-cpu` 0.107.0 | `TorchSharp` | rien | Apple Silicon : macOS 15 au moins ; Intel : pas de version |
+| ceux qui chargent `TorchSharp-cpu` 0.107.0 | `TorchSharp` | rien | Apple Silicon : macOS 15 au moins, et probablement `brew install libomp` (non vérifié) ; Intel : pas de version |
 
 Pour App-09, la bibliothèque d'Emgu CV est compilée pour Ubuntu 24.04 et s'appuie sur FFmpeg, GStreamer, GTK et GeoTIFF :
 
@@ -57,7 +57,7 @@ Quand il manque une dépendance, .NET annonce `Unable to load shared library` et
 ldd ~/.nuget/packages/emgu.cv.runtime.mini.ubuntu-x64/4.12.0.5764/runtimes/ubuntu-x64/native/libcvextern.so | grep 'not found'
 ```
 
-Sous Linux ARM64, les deux paquets ML.NET et `TorchSharp` n'ont pas de version ; Emgu CV en a une (`Emgu.CV.runtime.mini.debian-arm64`), que le carnet ne charge pas. La colonne Linux a été mesurée sous Ubuntu 24.04 en exécutant ces carnets ; la colonne macOS se lit dans les bibliothèques des paquets (processeur, version minimale, dépendances), aucun Mac n'a servi à la vérifier.
+Sous Linux ARM64, les deux paquets ML.NET et `TorchSharp` n'ont pas de version ; Emgu CV en a une (`Emgu.CV.runtime.mini.debian-arm64`), que le carnet ne charge pas. La colonne Linux a été mesurée sous Ubuntu 24.04 en exécutant ces carnets ; la colonne macOS se lit dans les bibliothèques des paquets (processeur, version minimale, dépendances), aucun Mac n'a servi à la vérifier. ML-04 et App-18 figurent à la ligne `LightGBM` d'après le code qu'ils exécutent (AutoML essaie cet entraîneur), sans avoir fait partie de cette mesure.
 
 Le Python d'Ubuntu et de Debian fonctionne sans sa bibliothèque partagée : ni `python3` ni `python3-venv` ne l'installent, un environnement virtuel non plus. Le numéro de `libpython3.12` est celui que donne `python3 --version`.
 
@@ -177,7 +177,7 @@ bash MyIA.AI.Notebooks/SymbolicAI/Lean/scripts/setup_wsl_python.sh
 jupyter kernelspec list        # doit afficher python3-wsl
 ```
 
-> **Portée de la vérification ([#17654](https://github.com/jsboige/CoursIA/issues/17654), D1).** Chaîne mesurée sous Linux (Ubuntu 24.04) sur un lake sans Mathlib : installation, enregistrement du kernel, démarrage et exécution de cellules Lean. Les lakes Mathlib n'ont pas été mesurés hors de la flotte, et quelques notebooks déclarent des kernels propres à une machine de la flotte (`lean4-wsl-conway`, `lean4-wsl-perc`, `lean4-wsl-groth16200`) qui n'existent pas ailleurs.
+> **Portée de la vérification ([#17654](https://github.com/jsboige/CoursIA/issues/17654), D1).** Noyau Lean : chaîne mesurée sous Linux (Ubuntu 24.04) sur un lake sans Mathlib : installation, enregistrement du kernel, démarrage et exécution de cellules Lean. Les lakes Mathlib n'ont pas été mesurés hors de la flotte, et quelques notebooks déclarent des kernels propres à une machine de la flotte (`lean4-wsl-conway`, `lean4-wsl-perc`, `lean4-wsl-groth16200`) qui n'existent pas ailleurs.
 
 ## OpenSpiel (carnets GameTheory 13 et 17)
 

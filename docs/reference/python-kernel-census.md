@@ -206,7 +206,7 @@ pas. Ces verdicts sont à confirmer par une exécution, pas par une chaîne de c
 > | `QuantConnect/Python/QC-Py-11-Technical-Indicators-Python.ipynb` | 4 | idem |
 
 Le 28/11, la classe « QC exécutable localement » était **épuisée** par la PR #28943 (fusionnée
-le 29/11 : `QC-Py-27`, `QC-Py-35`, `QC-Py-41`). Après correction, elle ne contient qu'**un**
+le 29/11 : `QC-Py-27`, `QC-Py-35`, `QC-Py-27c`). Après correction, elle ne contient qu'**un**
 carnet :
 
 | Carnet | Version | Nature |

@@ -122,3 +122,7 @@ python build_bank_entry.py --metrics zonos3-mini-a0c-metrics.json \
   pas un zero-shot depuis un clip de reference : le mode zero-shot n'est pas mesure ici.
 - Les WAV et les poids (9 Go) **ne sont pas dans le depot** : les chemins sont cites dans le
   JSON, les empreintes SHA-256 y sont consignees.
+
+## Lire les chiffres de silence et de débit
+
+Sur le rendu ZONOS3-Mini de 146,75 s, le détecteur relève 36,29 s de silence, soit 24,73 %. Pour Zonos v0.1, il relève 13,12 s sur 88,384 s, soit 14,84 % : l’écart est de 9,88 points de pourcentage. Les 23,17 s de silence supplémentaires expliquent une partie, mais pas la totalité, des 58,37 s d’écart entre les durées. Le reste du signal classé comme non-silencieux mérite donc aussi une écoute. Le RTF de 0,415 signifie environ 2,41 secondes d’audio produites par seconde de calcul; ce chiffre concerne un rendu, une graine et le runtime mesurés ici, pas une promesse générale de vitesse.

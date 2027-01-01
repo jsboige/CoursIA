@@ -105,13 +105,13 @@ from typing import Dict, Iterable, List, Sequence, Tuple
 
 import numpy as np
 
-from ict.adjonction_saillance_pregnance import CouplingConfig, couple_engagement
-from ict.inhibited_action import (
+from .adjonction_saillance_pregnance import CouplingConfig, couple_engagement
+from .inhibited_action import (
     InhibitedEnvironment,
     action_entropy,
     estimate_controllability,
 )
-from ict.salience_valence_dissociation import (
+from .salience_valence_dissociation import (
     learn_valences,
     partial_spearman,
     stimulus_battery,

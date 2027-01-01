@@ -3135,6 +3135,18 @@ def unlink_ignored_links(wt: "WorktreeStatus") -> tuple[list[dict], list[str]]:
     de cache, `node_modules/` en tete -- invisibles au rapport mais
     precisement ceux qui portent les jonctions en pratique).
 
+    #35345 : git s'arrete au DOSSIER ignore -- pour une jonction placee
+    DANS ce dossier (`.lake/packages` -> le `packages` du clone
+    principal, la forme courante sur les postes Lean), le porcelain ne
+    rend que `.lake/` : la jonction n'est jamais candidate. Chaque
+    candidat qui est un DOSSIER REEL est donc DESCENDU a la recherche
+    de points de reanalyse, sans jamais traverser un lien : un lien
+    trouve est detache, un dossier reel est descendu, un fichier est
+    ignore. Un parcours en echec (droits, chemin trop long) est un
+    REFUS nomme (`parcours-impossible`), jamais un silence -- un
+    dossier illisible peut cacher exactement la jonction qu'on
+    cherche.
+
     Rend `(liens, refus)` : `liens` liste les liens detaches
     (`{chemin, cible, entrees_avant}`) pour la verification d'apres
     retrait ; `refus` liste les motifs nommes des refus.
@@ -3142,29 +3154,96 @@ def unlink_ignored_links(wt: "WorktreeStatus") -> tuple[list[dict], list[str]]:
     liens: list[dict] = []
     refus: list[str] = []
     root = Path(wt.path)
+    scannes: set[str] = set()
     candidats = list(wt.ignored_extra) + list(wt.ignored_cache)
     for rel in candidats:
         target = root / rel.rstrip("/\\")
-        if not is_link_like(target):
-            continue
-        try:
-            cible = target.resolve()
-        except OSError:
-            cible = None
-        avant = _entrees_de(cible) if cible is not None else None
-        if not _detach_link(target):
-            refus.append(f"reparse_point:{rel} -> detachement-impossible")
-            continue
-        # La cible doit SURVIVRE au detachement : c'est elle qu'on protege.
-        if cible is None or not cible.exists():
-            refus.append(f"reparse_point:{rel} -> cible-absente")
-            continue
-        apres = _entrees_de(cible)
-        if avant is not None and apres is not None and apres < avant:
-            refus.append(f"reparse_point:{rel} -> cible-amputee:{avant}->{apres}")
-            continue
-        liens.append({"chemin": rel, "cible": str(cible), "entrees_avant": avant})
+        if is_link_like(target):
+            _detacher_lien_ignore(rel, target, liens, refus)
+        elif target.is_dir():
+            # Dossier reel ignore : la jonction peut y etre NESTEE.
+            _parcours_dossier_ignore(root, target, liens, refus, scannes)
     return liens, refus
+
+
+def _detacher_lien_ignore(rel: str, target: Path,
+                          liens: list[dict], refus: list[str]) -> None:
+    """Detache un lien ignore et VERIFIE que sa cible survit (#29365).
+
+    Le geste de la garde d'origine, extrait pour etre partage par le
+    candidat de surface et par la descente dans les dossiers ignores
+    (#35345) : detachement par `unlink`, puis la cible doit exister et
+    n'avoir perdu aucune entree. Tout le reste est un REFUS nomme --
+    jamais un silence, jamais un retrait programme sur une cible
+    amputee.
+    """
+    try:
+        cible = target.resolve()
+    except OSError:
+        cible = None
+    avant = _entrees_de(cible) if cible is not None else None
+    if not _detach_link(target):
+        refus.append(f"reparse_point:{rel} -> detachement-impossible")
+        return
+    # La cible doit SURVIVRE au detachement : c'est elle qu'on protege.
+    if cible is None or not cible.exists():
+        refus.append(f"reparse_point:{rel} -> cible-absente")
+        return
+    apres = _entrees_de(cible)
+    if avant is not None and apres is not None and apres < avant:
+        refus.append(f"reparse_point:{rel} -> cible-amputee:{avant}->{apres}")
+        return
+    liens.append({"chemin": rel, "cible": str(cible), "entrees_avant": avant})
+
+
+def _parcours_dossier_ignore(root: Path, dossier: Path,
+                             liens: list[dict], refus: list[str],
+                             scannes: set[str]) -> None:
+    """Descend dans un dossier ignore a la recherche de liens (#35345).
+
+    Parcours iteratif par `os.scandir` : un LIEN (jonction NTFS ou lien
+    symbolique, `is_link_like`) est detache et sa cible verifiee, un
+    DOSSIER REEL est descendu, un FICHIER est ignore. Un lien n'est
+    JAMAIS traverse : suivre `alias` -> `outside` ferait detacher des
+    liens hors du worktree vise, et redescendre dans un arbre deja vu
+    par un autre chemin. `scannes` borne chaque dossier reel a UNE
+    visite par appel (deux candidats imbriques ne descendent pas deux
+    fois le meme arbre).
+
+    Un `OSError` sur le parcours (droits, chemin trop long) est un
+    REFUS nomme `parcours-impossible` : le dossier peut cacher la
+    jonction, et un retrait programme sur un parcours aveugle est
+    exactement le defaut que la garde existe pour fermer.
+    """
+    pile: list[Path] = [dossier]
+    while pile:
+        courant = pile.pop()
+        cle = os.fspath(courant)
+        if cle in scannes:
+            continue
+        scannes.add(cle)
+        try:
+            with os.scandir(courant) as it:
+                entrees = list(it)
+        except OSError as exc:
+            try:
+                rel = courant.relative_to(root).as_posix()
+            except ValueError:
+                rel = courant.as_posix()
+            refus.append(
+                f"reparse_point:{rel} -> "
+                f"parcours-impossible:{exc.__class__.__name__}")
+            continue
+        for entree in entrees:
+            chemin = Path(entree.path)
+            if is_link_like(chemin):
+                try:
+                    rel = chemin.relative_to(root).as_posix()
+                except ValueError:
+                    rel = chemin.as_posix()
+                _detacher_lien_ignore(rel, chemin, liens, refus)
+            elif entree.is_dir(follow_symlinks=False):
+                pile.append(chemin)
 
 
 def verifier_cible_lien(liens: list[dict]) -> list[str]:

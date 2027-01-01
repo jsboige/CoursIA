@@ -302,6 +302,15 @@ def checkpoint_save(
     torch.save(state, path)
 
 
+def _reject_lfs_pointer(path: str) -> None:
+    """Refuse un fichier reste a l'etat de pointeur Git LFS, avant torch.load."""
+    with open(path, 'rb') as f:
+        if f.read(40).startswith(b'version https://git-lfs'):
+            raise RuntimeError(
+                f"{os.path.basename(path)} est un pointeur Git LFS : "
+                "lancez 'git lfs pull' depuis la racine du depot.")
+
+
 def checkpoint_resume(
     checkpoint_path: str,
     model_save_path: str,
@@ -342,6 +351,11 @@ def checkpoint_resume(
         best_val_loss : float - Meilleure val loss observee
         history : dict - Historique d'entrainement
         extra : dict or None - Donnees supplementaires
+
+    Raises
+    ------
+    RuntimeError
+        Si le fichier a charger est un pointeur Git LFS non telecharge.
     """
     map_loc = device or ('cuda' if torch.cuda.is_available() else 'cpu')
     empty_history = {}
@@ -350,6 +364,7 @@ def checkpoint_resume(
         # basename : le chemin absolu resolu au cwd de papermill est un chemin
         # machine (ratchet Output-failure), meme convention que `finalize()`.
         print(f"Modele final trouve: {os.path.basename(model_save_path)}")
+        _reject_lfs_pointer(model_save_path)
         save_dict = torch.load(model_save_path, weights_only=False, map_location=map_loc)
         model.load_state_dict(save_dict['model_state_dict'])
         print("Modele charge, entrainement saute.")
@@ -358,6 +373,7 @@ def checkpoint_resume(
 
     elif os.path.exists(checkpoint_path):
         print(f"Checkpoint trouve: {os.path.basename(checkpoint_path)}")
+        _reject_lfs_pointer(checkpoint_path)
         ckpt = torch.load(checkpoint_path, weights_only=False, map_location=map_loc)
         model.load_state_dict(ckpt['model_state_dict'])
 

@@ -18,6 +18,15 @@ est refusée avant tout appel (exit 1) : publier remplacerait le Doc par un
 registre vide. Toute tentative de publication est inscrite dans l'état,
 même quand l'appel lève, et à l'instant de l'inscription, pas du lancement.
 
+`insert-section` ajoute une section rédigée à un Doc tiers sans écraser le
+reste : le Doc est exporté, la section est fusionnée dans le corps exporté, le
+tout est republié, puis relu. Quatre garde-fous s'y ajoutent à ceux de la
+publication : la section déjà présente n'est pas réinsérée (idempotence), le
+Doc relu juste avant l'écriture doit être identique à celui qui a servi de
+base (révision périmée refusée), le dry-run rend la fusion depuis un DOCX
+local sans appeler le réseau, et l'export de vérification doit porter la
+section une seule fois.
+
 Deux outils Drive, et aucun autre : `get_drive_file_download_url` (export) et
 `update_drive_file` (publication). Le jeton du compte n'a que le scope Drive :
 un outil d'une autre famille (Docs en tête) demanderait un consentement OAuth,
@@ -47,6 +56,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import json
 import os
 import re
@@ -66,6 +76,7 @@ from maintainer_doc_core import (  # noqa: E402
     OrganError,
     check_insert_preserves_document,
     check_sheet_publishable,
+    count_section_occurrences,
     diff_harvests,
     doc_evidence,
     docx_document,
@@ -724,6 +735,24 @@ def run_publish(
     return EXIT_OK
 
 
+def _body_from_docx(path: Path) -> str:
+    """Le corps rendu d'un DOCX local : lecture seule, aucun réseau."""
+    return document_body_html(docx_document(path.read_bytes()))
+
+
+def _local_export(state: Mapping[str, Any]) -> Path | None:
+    """Le dernier export local encore sur le disque, s'il y en a un.
+
+    C'est la base d'un dry-run sans réseau : sans export local, le dry-run
+    refuse au lieu d'appeler Drive.
+    """
+    recorded = state.get("last_export_out")
+    if not recorded:
+        return None
+    path = Path(str(recorded))
+    return path if path.is_file() else None
+
+
 def run_insert_section(
     config: Config,
     section: Path,
@@ -733,6 +762,8 @@ def run_insert_section(
     force: bool,
     html_out: Path | None,
     title: str | None,
+    from_docx: Path | None,
+    allow_duplicate: bool,
     call_tool: CallTool,
     now: str,
 ) -> int:
@@ -744,19 +775,36 @@ def run_insert_section(
     republie le tout en mode remplacement (le contenu du Doc est donc
     préservé et réécrit à l'identique, plus la section).
 
-    Trois gardes, dans cet ordre :
+    Six gardes, dans cet ordre :
     1. la garde « récolter avant écrire » : la republication écrase le Doc, donc
        elle exige une récolte postérieure à son dernier écritage, comme
        `publish` ;
-    2. le corps exporté est comparé au corps réécrit : le document d'origine
+    2. la garde d'**idempotence** : si la section est déjà dans le document
+       exporté, l'insertion est refusée (exit 2) et rien n'est écrit -- un
+       second lancement n'ajoute rien. `--allow-duplicate` passe outre,
+       explicitement ;
+    3. la garde de **révision** : le document est relu juste avant l'écriture
+       et comparé à celui qui a servi de base ; s'il a bougé, l'insertion est
+       refusée (révision périmée) et rien n'est écrit ;
+    4. le corps exporté est comparé au corps réécrit : le document d'origine
        doit être retrouvé intact, bloc inséré retiré (comparaison de sections
        avant/après) ;
-    3. un nouvel export après écriture doit contenir la section ET le même
-       squelette de titres.
+    5. un nouvel export après écriture doit contenir la section ET le même
+       squelette de titres ;
+    6. ce nouvel export doit porter la section **une seule fois** : le compte
+       d'occurrences doit avoir augmenté d'exactement une unité.
 
-    `--dry-run` n'écrit **rien** dans le Doc : il exporte le Doc (lecture),
-    écrit le HTML fusionné et l'affiche. L'export est nécessaire à la fusion,
-    il ne modifie pas le Doc.
+    `--dry-run` n'écrit **rien** dans le Doc et n'appelle **rien** : il rend
+    la fusion depuis un DOCX local -- celui de `--from-docx`, à défaut le
+    dernier export enregistré dans l'état. Sans base locale, il refuse
+    (exit 2) au lieu d'appeler le réseau.
+
+    Deux limites, énoncées plutôt que masquées : l'export DOCX aplatit les
+    onglets d'un Doc, donc l'organe ne peut ni viser ni vérifier un onglet
+    précis -- il fusionne en fin de document ; et la protection **atomique**
+    par révision (`writeControl.requiredRevisionId`) appartient à l'API Docs,
+    hors du scope Drive de l'organe : la garde 3 relit et compare, elle ne
+    verrouille pas le Doc.
     """
     check_tool_allowed(TOOL_EXPORT)
     check_tool_allowed(TOOL_PUBLISH)
@@ -766,37 +814,73 @@ def run_insert_section(
         raise OrganError(f"section illisible : {section}") from exc
     section_html = render_section_html(section_markdown, title or "")
 
+    if from_docx is not None and not dry_run:
+        raise OrganError(
+            "--from-docx est réservé au dry-run : une écriture relit le Doc courant"
+        )
+
     target_doc_id = (doc_id or config.doc_id).strip()
     if not target_doc_id:
         raise OrganError("aucun Doc cible : `--doc-id` ou la configuration")
     if any(ch.isspace() for ch in target_doc_id):
         raise OrganError("l'id du Doc cible contient un espace")
 
-    allowed, reason = publish_verdict(read_state(config.state_file))
+    state = read_state(config.state_file)
+    allowed, reason = publish_verdict(state)
     if not dry_run and not allowed and not force:
         print(f"insertion refusée : {reason}", file=sys.stderr)
         return EXIT_REFUSED
     forced = force and not allowed
 
-    arguments = {
+    export_arguments = {
         "file_id": target_doc_id,
         "export_format": "docx",
         "user_google_email": config.account,
     }
-    result = call_tool(TOOL_EXPORT, arguments)
-    if result.is_error:
-        raise _drive_failure(result)
-    source = saved_attachment_path(result.text)
-    document_xml = docx_document(source.read_bytes())
 
-    body_before = document_body_html(document_xml)
-    outline_before = document_outline(body_before)
-    merged = insert_section_html(body_before, section_html)
+    # --- la base : le document de référence -------------------------------
+    # Le dry-run ne joint pas le réseau : sa base est un DOCX local.
+    if from_docx is not None:
+        base_body = _body_from_docx(from_docx)
+        base_source = str(from_docx)
+    elif dry_run:
+        local = _local_export(state)
+        if local is None:
+            print(
+                "dry-run refusé : aucune base locale disponible "
+                "(--from-docx <docx>, ou un export enregistré dans l'état)",
+                file=sys.stderr,
+            )
+            return EXIT_REFUSED
+        base_body = _body_from_docx(local)
+        base_source = str(local)
+    else:
+        result = call_tool(TOOL_EXPORT, export_arguments)
+        if result.is_error:
+            raise _drive_failure(result)
+        source = saved_attachment_path(result.text)
+        base_body = document_body_html(docx_document(source.read_bytes()))
+        base_source = str(source)
+
+    # --- garde d'idempotence ----------------------------------------------
+    occurrences = count_section_occurrences(base_body, section_html)
+    if occurrences and not allow_duplicate:
+        print(
+            "insertion refusée : la section est déjà présente "
+            f"({occurrences} occurrence(s)) dans le document exporté ; "
+            "rien n'est écrit",
+            file=sys.stderr,
+        )
+        return EXIT_REFUSED
+
+    outline_before = document_outline(base_body)
+    merged = insert_section_html(base_body, section_html)
     outline_after = document_outline(merged)
     check_insert_preserves_document(outline_before, outline_after, section_html)
 
     preview = html_out if html_out is not None else config.state_dir / PREVIEW_FILENAME
     _write_text_atomic(preview, merged)
+    revision = hashlib.sha256(base_body.encode("utf-8")).hexdigest()
     summary: dict[str, Any] = {
         "mode": "dry-run" if dry_run else "insert-section",
         "section": str(section),
@@ -806,12 +890,33 @@ def run_insert_section(
         "sections_before": len(outline_before),
         "sections_after": len(outline_after),
         "inserted": True,
+        "revision": revision,
+        "occurrences_before": occurrences,
+        "base": base_source,
         "guard": {"allowed": allowed, "reason": reason},
     }
     if dry_run:
         summary["called"] = False
+        summary["network"] = False
         print(json.dumps(summary, ensure_ascii=False, indent=2))
         return EXIT_OK
+
+    # --- garde de révision : le Doc a-t-il bougé depuis la lecture ? -------
+    check = call_tool(TOOL_EXPORT, export_arguments)
+    if check.is_error:
+        raise _drive_failure(check)
+    check_body = document_body_html(
+        docx_document(saved_attachment_path(check.text).read_bytes())
+    )
+    if check_body != base_body:
+        reread = hashlib.sha256(check_body.encode("utf-8")).hexdigest()
+        print(
+            "insertion refusée : le Doc a changé entre la lecture et l'écriture "
+            f"(révision périmée : base {revision[:12]}, relu {reread[:12]}) ; "
+            "rien n'est écrit",
+            file=sys.stderr,
+        )
+        return EXIT_REFUSED
 
     publish_arguments = {
         "file_id": target_doc_id,
@@ -831,14 +936,15 @@ def run_insert_section(
         record_event(
             config, "insert_section", clock(), html=str(preview),
             sections_before=len(outline_before), sections_after=len(outline_after),
+            revision=revision, occurrences=occurrences,
             forced=forced, ok=ok, error=error,
         )
     if not ok:
         raise _drive_failure(published)
 
-    # Vérification après écriture : un nouvel export doit porter la section et
-    # le même squelette de titres.
-    after = call_tool(TOOL_EXPORT, arguments)
+    # Vérification après écriture : un nouvel export doit porter la section une
+    # seule fois, et le même squelette de titres.
+    after = call_tool(TOOL_EXPORT, export_arguments)
     if after.is_error:
         raise _drive_failure(after)
     after_source = saved_attachment_path(after.text)
@@ -848,6 +954,13 @@ def run_insert_section(
         raise OrganError(
             "insertion non vérifiée : la section n'apparaît pas dans le nouvel export"
         )
+    final_occurrences = count_section_occurrences(body_after, section_html)
+    if final_occurrences != occurrences + 1:
+        raise OrganError(
+            "insertion non vérifiée : la section apparaît "
+            f"{final_occurrences} fois dans le nouvel export "
+            f"(attendu {occurrences + 1})"
+        )
     outline_final = document_outline(body_after)
     check_insert_preserves_document(outline_before, outline_final, section_html)
     # L'événement d'écriture ne dit pas que linsertion a été vérifiée : un
@@ -855,6 +968,7 @@ def run_insert_section(
     record_event(config, "insert_section_verified", clock(), verified=True)
     summary["called"] = True
     summary["verified"] = True
+    summary["occurrences_after"] = final_occurrences
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     return EXIT_OK
 
@@ -934,6 +1048,15 @@ def build_parser() -> argparse.ArgumentParser:
         "--dry-run", action="store_true", help="écrire le HTML fusionné, n'appeler rien"
     )
     insert.add_argument(
+        "--from-docx",
+        help="DOCX local servant de base au dry-run (dry-run sans réseau)",
+    )
+    insert.add_argument(
+        "--allow-duplicate",
+        action="store_true",
+        help="accepter l'insertion d'une section déjà présente dans le Doc",
+    )
+    insert.add_argument(
         "--force", action="store_true", help="passer outre la garde, explicitement"
     )
     insert.add_argument("--html-out", help="chemin du HTML écrit")
@@ -978,6 +1101,8 @@ def main(
                 dry_run=args.dry_run, force=args.force,
                 html_out=Path(args.html_out) if args.html_out else None,
                 title=getattr(args, "title", None),
+                from_docx=Path(args.from_docx) if args.from_docx else None,
+                allow_duplicate=args.allow_duplicate,
                 call_tool=caller, now=now,
             )
         return run_status(config)

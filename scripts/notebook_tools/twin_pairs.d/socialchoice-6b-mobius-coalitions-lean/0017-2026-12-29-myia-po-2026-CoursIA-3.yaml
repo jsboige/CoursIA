@@ -1,0 +1,13 @@
+date: '2026-12-29'
+by: myia-po-2026:CoursIA-3
+python_sha: 514838594bc600022b65b7114ab93ff7973d393b
+csharp_sha: ce16f4f2e55d479e175fbb156c292a3a0d92f4f3
+content_python_sha: a51427d6f0bf75ec26ea611d19d1d7ae3cb9272df3860cb40f47a6dbe1d82666
+content_csharp_sha: 890e8582c532df8d55217eddcea13af1c573b6049f238ef37dcc723107564810
+rust_sha: 73bf5f7112b235d9f27ff9e084a4ef3c0bf54ff2
+content_rust_sha: 67442fa5df1145eda021baad9e2a1d68e345c2f3b68e9df8ec307801a4974f0b
+reason: 'Fusion de origin/main (f1f1e1e3) dans la branche #35431 : seul le cote C#
+  bouge depuis l''attestation 0016 -- cellule 9, ajout du candidat python3 dans ResolvePython
+  (a5b49a83b, #35389) et sorties re-executees ; Python et Rust inchanges ; empreinte
+  non-structurelle, aucun compteur bouge. Relu firsthand par diff source cellule 9.'
+audit_kind: manual

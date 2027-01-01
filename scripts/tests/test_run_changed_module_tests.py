@@ -15,6 +15,17 @@ fichiers de test LIES aux modules modifies. Ce que ces temoins verrouillent :
 3. de bout en bout : un test lie rouge rend un code non nul ; vert, zero ;
    au-dela du plafond rien n'est joue et le texte le dit ; un fichier de test
    modifie est ajoute tel quel ; racine introuvable ou diff illisible = 2.
+4. une FICHE DE REGISTRE modifiee selectionne les tests qui la citent : un
+   registre n'est pas un module, mais son temoin existe ;
+5. la phase de COLLECTE precede la phase de tests et distingue deux causes :
+   un module du depot introuvable (deplace, renomme, import oublie : classe
+   #35189) est un echec de collecte, nomme, et aucun test n'est joue ; une
+   bibliotheque externe absente de la voie rapide (numpy, torch) rend un
+   verdict NEUTRE pour ce seul fichier, nomme, et les autres fichiers sont
+   joues ;
+6. `missing_module_names` lit le nom dans `No module named '...'` et
+   `repo_owns_module` cherche un `<nom>.py` ou un `<nom>/` suivi a HEAD, ou
+   suivi a la base (un module renomme par la PR n'est plus a HEAD).
 """
 
 from __future__ import annotations
@@ -209,6 +220,212 @@ def test_un_fichier_de_test_modifie_est_ajoute_tel_quel(
     assert "tests/test_neuf.py" in out
 
 
+# --- les fiches de registre (donnees, pas modules) ---------------------------
+
+
+def test_un_registre_modifie_selectionne_les_tests_qui_le_citent(
+    depot_git: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Un registre n'est pas un module, mais un test qui cite son chemin est son temoin."""
+    _write(depot_git, "scripts/ci/registre.yaml", "a: 1\n")
+    _write(
+        depot_git,
+        "scripts/tests/test_registre.py",
+        "# relit scripts/ci/registre.yaml\ndef test_registre():\n    assert True\n",
+    )
+    _git(depot_git, "add", "-A")
+    _git(depot_git, "commit", "-q", "-m", "registre")
+    rc = organe.main(["--repo-root", str(depot_git), "--base", "HEAD~1", "--dry-run"])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "scripts/tests/test_registre.py" in out
+    assert "1 donnee(s)" in out
+
+
+def test_missing_module_names_lit_le_nom_dans_la_sortie() -> None:
+    out = (
+        "ERROR collecting scripts/tests/test_x.py\n"
+        "E   ModuleNotFoundError: No module named 'numpy'\n"
+        'E   ModuleNotFoundError: No module named "torch"\n'
+        "E   ModuleNotFoundError: No module named 'numpy'\n"
+    )
+    assert organe.missing_module_names(out) == ["numpy", "torch"]
+
+
+def test_repo_owns_module_lit_head_et_la_base(depot_git: Path) -> None:
+    assert organe.repo_owns_module(depot_git, "tampon_alpha") is True
+    assert organe.repo_owns_module(depot_git, "numpy") is False
+    _git(depot_git, "rm", "-q", "scripts/lean/tampon_alpha.py")
+    _git(depot_git, "commit", "-q", "-m", "retrait")
+    assert organe.repo_owns_module(depot_git, "tampon_alpha") is False
+    base = organe.files_at(depot_git, "HEAD~1")
+    assert organe.repo_owns_module(depot_git, "tampon_alpha", base) is True
+
+
+def test_une_collecte_en_echec_rouge_sans_jouer_les_tests(
+    depot_git: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Classe #35189 : un module du depot introuvable est un echec de collecte."""
+    _write(
+        depot_git,
+        "scripts/tests/test_import_local_casse.py",
+        "from tampon_alpha import VALEUR\n"
+        "def test_x():\n    assert VALEUR == 1\n",
+    )
+    _git(depot_git, "add", "-A")
+    _git(depot_git, "commit", "-q", "-m", "import casse")
+    rc = organe.main(["--repo-root", str(depot_git), "--base", "HEAD~1"])
+    err = capsys.readouterr().err
+    assert rc != 0
+    assert "collecte en echec" in err
+    assert "module du depot introuvable : tampon_alpha" in err
+
+
+def test_un_module_local_deplace_rend_rouge(
+    depot_git: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Module du depot renomme par la PR, temoin non mis a jour : rouge.
+
+    Le module n'est plus suivi a HEAD, mais il l'etait a la base : c'est un
+    module du depot, pas une bibliotheque externe.
+    """
+    temoin = (
+        "import sys\n"
+        "from pathlib import Path\n"
+        "sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'lean'))\n"
+        "from tampon_deplace import VALEUR\n"
+        "def test_valeur():\n    assert VALEUR == 1\n"
+    )
+    _write(depot_git, "scripts/lean/tampon_deplace.py", "VALEUR = 1\n")
+    _write(depot_git, "scripts/tests/test_tampon_deplace.py", temoin)
+    _git(depot_git, "add", "-A")
+    _git(depot_git, "commit", "-q", "-m", "temoin")
+    (depot_git / "scripts/lean/tampon_deplace.py").rename(
+        depot_git / "scripts/lean/tampon_deplace_v2.py")
+    _write(depot_git, "scripts/tests/test_tampon_deplace.py",
+           temoin.replace("VALEUR == 1", "VALEUR == 1  # retouche"))
+    _git(depot_git, "add", "-A")
+    _git(depot_git, "commit", "-q", "-m", "deplacement")
+    rc = organe.main(["--repo-root", str(depot_git), "--base", "HEAD~1"])
+    err = capsys.readouterr().err
+    assert rc != 0
+    assert "collecte en echec" in err
+    assert "module du depot introuvable : tampon_deplace" in err
+
+
+def test_une_bibliotheque_externe_absente_rend_un_verdict_neutre(
+    depot_git: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Bibliotheque absente de la voie rapide (numpy, torch) : neutre et nomme.
+
+    Le fichier fautif est ecarte, les autres fichiers selectionnes sont joues.
+    """
+    _write(depot_git, "scripts/lean/tampon_alpha.py", "VALEUR = 1  # retouche\n")
+    _write(
+        depot_git,
+        "scripts/tests/test_biblio_externe.py",
+        "import bibliotheque_absente_de_la_voie_rapide\n"
+        "def test_x():\n    assert True\n",
+    )
+    _git(depot_git, "add", "-A")
+    _git(depot_git, "commit", "-q", "-m", "biblio absente")
+    rc = organe.main(["--repo-root", str(depot_git), "--base", "HEAD~1"])
+    captured = capsys.readouterr()
+    assert rc == 0
+    assert "NEUTRE scripts/tests/test_biblio_externe.py" in captured.out
+    assert "bibliotheque_absente_de_la_voie_rapide" in captured.out
+    assert "1 joue(s)" in captured.out
+
+
+def test_suite_of_nomme_le_dossier_de_lancement_et_la_suite() -> None:
+    """Le cas du depot : deux suites sous `ICT-Series`, un seul lancement."""
+    serie = "MyIA.AI.Notebooks/IIT/ICT-Series"
+    assert organe.suite_of(ROOT, f"{serie}/tests/test_x.py") == (serie, serie)
+    assert organe.suite_of(ROOT, f"{serie}/ict/tests/test_x.py") == (
+        serie, f"{serie}/ict/tests")
+    assert organe.suite_of(ROOT, "scripts/tests/test_x.py") == ("", "")
+
+
+def test_une_suite_se_joue_depuis_son_dossier(
+    depot_git: Path, capfd: pytest.CaptureFixture[str]
+) -> None:
+    """Une suite garde ses propres paquets, meme homonymes de ceux de la racine.
+
+    Le `conftest.py` de la racine importe le paquet `scripts/` de la racine : le
+    `scripts.outil` de la suite devenait introuvable (#36067), et `noyau`,
+    importable depuis le dossier de la suite, aussi (#35809).
+    """
+    _write(depot_git, "scripts/__init__.py")
+    _write(depot_git, "conftest.py", "import scripts\n")
+    _write(depot_git, "serie/pyproject.toml", "[project]\nname = 'serie'\n")
+    _write(depot_git, "serie/noyau/__init__.py", "UN = 1\n")
+    _write(depot_git, "serie/scripts/__init__.py")
+    _write(depot_git, "serie/scripts/outil.py", "DEUX = 2\n")
+    _git(depot_git, "add", "-A")
+    _git(depot_git, "commit", "-q", "-m", "serie")
+    _write(depot_git, "scripts/lean/tampon_alpha.py", "VALEUR = 1  # retouche\n")
+    _write(
+        depot_git,
+        "serie/tests/test_suite.py",
+        "from noyau import UN\n"
+        "from scripts.outil import DEUX\n"
+        "def test_suite():\n    assert UN + DEUX == 3\n",
+    )
+    _git(depot_git, "add", "-A")
+    _git(depot_git, "commit", "-q", "-m", "test de la suite")
+    argv = ["--repo-root", str(depot_git), "--base", "HEAD~1"]
+    assert organe.main(argv) == 0
+    assert capfd.readouterr().out.count("1 passed") == 2
+
+    _write(depot_git, "serie/noyau/__init__.py", "UN = 7\n")
+    assert organe.main(argv) == 1
+
+
+def test_un_module_saute_a_la_collecte_est_neutre_avec_sa_raison(
+    depot_git: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """`importorskip` rend 5 : ce n'est pas un echec. Un fichier vide, si."""
+    _write(depot_git, "scripts/lean/tampon_alpha.py", "VALEUR = 1  # retouche\n")
+    _write(depot_git, "serie/pyproject.toml", "[project]\nname = 'serie'\n")
+    _write(
+        depot_git,
+        "serie/tests/test_saute.py",
+        "import pytest\n"
+        "pytest.importorskip('bibliotheque_absente', reason='demande une carte')\n"
+        "def test_x():\n    assert True\n",
+    )
+    _git(depot_git, "add", "-A")
+    _git(depot_git, "commit", "-q", "-m", "module saute")
+    argv = ["--repo-root", str(depot_git), "--base", "HEAD~1"]
+    assert organe.main(argv) == 0
+    out = capsys.readouterr().out
+    assert "NEUTRE serie/tests/test_saute.py : module saute a la collecte" in out
+    assert "demande une carte" in out
+    assert "1 joue(s)" in out
+
+    _write(depot_git, "serie/tests/test_saute.py", "VIDE = True\n")
+    assert organe.main(argv) == organe.NO_TESTS_COLLECTED
+    assert "collecte en echec : serie/tests/test_saute.py" in capsys.readouterr().err
+
+
+def test_un_budget_de_temps_atteint_rend_un_verdict_neutre(
+    depot_git: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Le garde est leger : un budget coupe le jeu, la suite lourde reste le filet."""
+    _write(
+        depot_git,
+        "scripts/tests/test_lent.py",
+        "import time\ndef test_lent():\n    time.sleep(30)\n",
+    )
+    _git(depot_git, "add", "-A")
+    _git(depot_git, "commit", "-q", "-m", "test lent")
+    rc = organe.main(["--repo-root", str(depot_git), "--base", "HEAD~1",
+                      "--run-budget", "2"])
+    err = capsys.readouterr().err
+    assert rc == 0
+    assert "budget de temps atteint" in err
+
+
 def test_aucun_module_py_change_rend_zero(
     depot_git: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -219,6 +436,52 @@ def test_aucun_module_py_change_rend_zero(
     out = capsys.readouterr().out
     assert rc == 0
     assert "aucun test lie" in out
+
+
+# --- les tests qu'aucune jambe de CI ne collecte (#35521) -------------------
+
+
+def _inventaire(root: Path, contenu: str) -> None:
+    _write(root, organe.INVENTORY, contenu)
+    _git(root, "add", organe.INVENTORY)
+    _git(root, "commit", "-q", "-m", "inventaire")
+
+
+def test_un_test_que_la_ci_ne_joue_pas_est_ecarte_et_nomme(
+    depot_git: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Le test lie est ROUGE ; declare `unplayed`, il ne se joue pas -- et il
+    est nomme, jamais tu."""
+    _inventaire(depot_git, '{"unplayed": ["scripts/tests/test_tampon_alpha.py"]}')
+    _write(depot_git, "scripts/lean/tampon_alpha.py", "VALEUR = 2\n")
+    _git(depot_git, "commit", "-qam", "casse")
+    rc = organe.main(["--repo-root", str(depot_git), "--base", "HEAD~1"])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "ecarte, aucune jambe de CI ne le joue : scripts/tests/test_tampon_alpha.py" in out
+    assert "aucun test lie" in out
+
+
+def test_un_inventaire_qui_ne_cite_pas_le_test_ne_change_rien(depot_git: Path) -> None:
+    """Temoin negatif : le meme rouge, non declare, reste rouge."""
+    _inventaire(depot_git, '{"unplayed": ["scripts/tests/test_un_autre.py"]}')
+    _write(depot_git, "scripts/lean/tampon_alpha.py", "VALEUR = 2\n")
+    _git(depot_git, "commit", "-qam", "casse")
+    assert organe.main(["--repo-root", str(depot_git), "--base", "HEAD~1"]) != 0
+
+
+@pytest.mark.parametrize("contenu", ["{", "{}"])
+def test_un_inventaire_illisible_ne_passe_pas_vert(depot_git: Path, contenu: str) -> None:
+    _inventaire(depot_git, contenu)
+    with pytest.raises((ValueError, KeyError)):
+        organe.unplayed_tests(depot_git)
+
+
+def test_l_inventaire_du_depot_porte_le_cas_fondateur() -> None:
+    ecartes = organe.unplayed_tests(ROOT)
+    assert (
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/test_fleet_bench.py" in ecartes
+    )
 
 
 def test_racine_introuvable_rend_deux(tmp_path: Path) -> None:

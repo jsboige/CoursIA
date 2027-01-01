@@ -30,8 +30,13 @@ from .lean_utils import (
     _LAKE_STATUS_RE,
     _OTHER_DIAGNOSTIC_RE,
     _match_lean_error_header,
+    block_declarations,
+    code_lines,
     count_real_sorries,
     find_real_sorry_lines,
+    line_starts_in_comment,
+    namespace_stack_before,
+    nearest_declaration_name,
     resolve_lake_module,
 )
 # D9 (#1453): admission of a discovered-lemma name (confirming sources,
@@ -92,6 +97,11 @@ from . import compile_policy
 # (#26364, tranche T7). Même contrat : stdlib-only, sans import relatif,
 # donc chargeable par chemin de fichier sur un runner nu.
 from . import build_check_policy
+
+# Décisions pures de l'organe d'insertion de lignes (#1453, passe 37) :
+# garde de commentaire, sonde d'environnement, lecture des diagnostics.
+# Même contrat : stdlib-only, sans import relatif.
+from . import insert_lines_policy
 
 # D17 (#1453) : l'analyse des diagnostics (corps, bornes) vit dans ``lean_utils`` -- voir ``_parse_lean_errors``.
 # D9 (#1453) : l'admission des lemmes découverts vit dans ``lemma_admission`` -- voir ``add_discovered_lemma``.
@@ -1794,7 +1804,112 @@ class TacticTools:
         path.write_text(content, encoding="utf-8")
         return path
 
-    def _build_check_or_revert(self, original_content: str, operation: str
+    def _rebase_sorry_anchor(self, above_end: int, line_delta: int) -> None:
+        """Déplace l'ancre du trou après une édition acceptée AU-DESSUS d'elle.
+
+        Mesure de la passe 39 (#1453, trace folk discounted) : l'insertion de
+        58 lignes après la ligne 732 (acceptée, build vert) déplace le sorry
+        cible de la ligne 797 à 855. ``SorryContext.sorry_line`` restait à
+        797 : ``context_boundary_refusal`` refusait ensuite
+        ``file_replace_sorry(855)`` (« too far from target sorry at line
+        797 »), et la branche ``submit_tactic`` (VerifyExecutor lit le MÊME
+        objet SorryContext) sondait la ligne 797, désormais occupée par
+        d'autres lignes.
+
+        L'objet partagé n'est déplacé que si l'édition est entièrement
+        au-dessus de l'ancre (``above_end < anchor``) et change le nombre de
+        lignes. ``above_end`` est la dernière ligne d'origine touchée (pour
+        une insertion après ``after_line`` : ``after_line``) ; ``line_delta``
+        est la différence de nombre de lignes. Une édition qui touche ou suit
+        l'ancre ne déplace rien ici : il n'y a pas d'ancre nouvelle à deviner.
+        Le verrou ``proof_latched_for_line`` suit la même translation quand il
+        vise une ligne sous l'édition.
+        """
+        if not self._sorry_ctx or line_delta == 0:
+            return
+        anchor = self._sorry_ctx.sorry_line
+        if above_end >= anchor:
+            return
+        self._sorry_ctx.sorry_line = anchor + line_delta
+        if (self.proof_latched_for_line is not None
+                and self.proof_latched_for_line > above_end):
+            self.proof_latched_for_line = self.proof_latched_for_line + line_delta
+        if self._trace:
+            self._trace.log(
+                agent="TacticTools", role="anchor_rebase",
+                content=(f"sorry anchor rebased {anchor}->{anchor + line_delta} "
+                         f"after an accepted edit above line {above_end} "
+                         f"({line_delta:+d} lines)"),
+                duration_s=0.0,
+            )
+
+    def _keep_complete_proof(self, original_content: str,
+                             current_content: str,
+                             complete_proof: Dict) -> Optional[Dict]:
+        """Sonde une preuve COMPLÈTE (dernier sorry retiré) avant de la jeter.
+
+        #1453, passe 40 : le veto LOST_PROGRESS jette une édition dont le
+        sorry a baissé mais dont le build a rendu des erreurs non-sorry. Quand
+        cette édition retire le DERNIER sorry, c'est une preuve complète : elle
+        n'est pas jetée sur le seul build en place, l'organe de vérification
+        canonique (``lean_utils.verify_sorry_replacement`` : sonde isolée,
+        garde du sorry implicite, garde de l'énoncé, sonde d'axiomes, rebuild
+        du module réel et persistance) tranche d'abord — le même organe que
+        ``submit_tactic`` / VerifyExecutor.
+
+        Le fichier est remis à ``original_content`` pour que l'organe spliee le
+        remplacement à ``sorry_line`` de la ligne d'origine. S'il confirme ET
+        persiste (``success`` et ``persisted``), la preuve reste sur disque et
+        l'état de session est mis à jour : renvoie ``None`` (pas de veto).
+        Sinon le fichier est remis à l'original et le verdict court est rendu
+        pour être attaché au payload du veto.
+        """
+        from . import lean_utils as _lu
+        sorry_line = int(complete_proof["sorry_line"])
+        replacement = complete_proof["replacement"]
+        Path(self._filepath).write_text(original_content, encoding="utf-8")
+        try:
+            verdict = _lu.verify_sorry_replacement(
+                filepath=self._filepath, sorry_line=sorry_line,
+                replacement=replacement, persist_on_success=True)
+        except Exception as _probe_err:
+            Path(self._filepath).write_text(original_content, encoding="utf-8")
+            return {"kept": False,
+                    "error_type": "complete_proof_probe_raised",
+                    "errors": str(_probe_err)[:400]}
+        if verdict.get("success") and verdict.get("persisted"):
+            _content = Path(self._filepath).read_text(encoding="utf-8")
+            self._consecutive_compile_fail = 0
+            self._record_sorry_count(count_real_sorries(_content))
+            self._last_build_ok_content = _content
+            self._last_build_ok_sorry_count = count_real_sorries(_content)
+            self._structural_edits_verified += 1
+            self._commit_sandbox()
+            if self._best_sorry_count > 0:
+                self._best_sorry_count = count_real_sorries(_content)
+                self._best_content = _content
+            if self._trace:
+                self._trace.log(
+                    agent="TacticTools", role="complete_proof_kept",
+                    content=(f"complete proof kept: the probe organ confirmed "
+                             f"and persisted the replacement at line "
+                             f"{verdict.get('resolved_sorry_line') or sorry_line} "
+                             f"(in-place build had failed: veto not applied)"),
+                    duration_s=0.01,
+                    tool_name="verify_sorry_replacement",
+                    tool_result="success=True persisted=True",
+                )
+            return None
+        Path(self._filepath).write_text(original_content, encoding="utf-8")
+        return {"kept": False,
+                "success": bool(verdict.get("success")),
+                "persisted": bool(verdict.get("persisted")),
+                "error_type": verdict.get("error_type"),
+                "errors": str(verdict.get("errors") or "")[:400]}
+
+    def _build_check_or_revert(self, original_content: str, operation: str,
+                               parsed_errors_sink: Optional[List] = None,
+                               complete_proof: Optional[Dict] = None
                                ) -> Optional[Dict]:
         """After writing, run lake build. If it fails, revert and return diagnostics.
 
@@ -1804,6 +1919,19 @@ class TacticTools:
         the LOST_PROGRESS veto, which restores the last build-verified
         content instead and snapshots both the rejected edit and, when it
         differs, the entry state (``entry_state_path``).
+
+        ``parsed_errors_sink`` (#1453, passe 37) : liste où l'organe verse,
+        dès leur analyse, les diagnostics ANALYSÉS du build échoué (retour à
+        l'original ou veto ; aucun si le vérificateur plante) — le verdict ne
+        porte que les huit premiers. La sonde de ``file_insert_lines`` les lit.
+
+        ``complete_proof`` (#1453, passe 40) : quand l'appelant décrit le
+        remplacement d'une preuve complète (``{"sorry_line", "replacement"}``),
+        un veto qui trouve ``current_sorry_count == 0`` ne jette pas la preuve
+        sur le seul build en place : ``_keep_complete_proof`` la fait compiler
+        par l'organe canonique (``verify_sorry_replacement``) — confirmée et
+        persistée, elle reste et la méthode rend ``None`` ; sinon le veto
+        s'applique et son verdict est joint au payload.
 
         La décision (quels diagnostics sont fatals, quel contenu restaurer,
         quels instantanés prendre, quelle FORME du verdict rendre) vit dans
@@ -1865,8 +1993,11 @@ class TacticTools:
         # When sorry exists in a file, lake build always fails — but the
         # replacement might still be valid if no new syntax errors were introduced.
         raw_output = build_check_policy.raw_output_of(result)
-        fatal_errors = build_check_policy.non_sorry_errors(
-            _parse_lean_errors(raw_output))  # #6790: authoritative parser
+        errors = _parse_lean_errors(raw_output)  # #6790: authoritative parser
+        fatal_errors = build_check_policy.non_sorry_errors(errors)
+        # #1453 (Hermes review): handed over as soon as analysed, veto exit included.
+        if parsed_errors_sink is not None and fatal_errors:
+            parsed_errors_sink.extend(errors)
 
         # If only sorry-related errors, accept the replacement (don't revert)
         if not fatal_errors:
@@ -1896,6 +2027,23 @@ class TacticTools:
         original_sorry_count = count_real_sorries(original_content)
         if build_check_policy.is_lost_progress_veto(
                 current_sorry_count, original_sorry_count, fatal_errors):
+            # #1453 passe 40 : une preuve COMPLÈTE (le dernier sorry vient de
+            # tomber, current_sorry_count == 0) n'est pas jetée sur le seul
+            # build en place : l'organe de vérification canonique la compile
+            # d'abord (_keep_complete_proof). Confirmée et persistée -> la
+            # preuve reste (retour None) ; sinon le veto s'applique et le
+            # verdict de la sonde est attaché au payload.
+            probe_verdict: Optional[Dict] = None
+            if (complete_proof and current_sorry_count == 0
+                    and original_sorry_count > 0):
+                probe_verdict = self._keep_complete_proof(
+                    original_content, current_content, complete_proof)
+                if probe_verdict is None:
+                    return None
+                # #1453 passe 40 : la sonde refusee a laisse la cible a
+                # original_content (_keep_complete_proof) ; current_content
+                # porte deja l'edition rejetee et ne se relit pas, sinon
+                # l'instantane garde l'etat d'entree (trace 30/12).
             preserved_path = self._preserve_lost_progress(current_content)
             plan = build_check_policy.restore_plan(
                 original_content, self._last_build_ok_content)
@@ -1923,13 +2071,15 @@ class TacticTools:
             # compile() (which increments on every fail regardless of sorry
             # progress), so the storm guard sees repeated vetoes too.
             self._bump_compile_fail()
-            return build_check_policy.veto_payload(
+            payload = build_check_policy.veto_payload(
                 original_sorry_count, current_sorry_count, fatal_errors,
                 plan.restored_from, preserved_path, entry_state_path)
+            if probe_verdict is not None:
+                payload["complete_proof_probe"] = probe_verdict
+            return payload
 
         # Build failed with real errors — revert to original.
         Path(self._filepath).write_text(original_content, encoding="utf-8")
-        errors = _parse_lean_errors(raw_output)  # #6790: authoritative parser
         # #1453 forensic (cycle-98): the dominant-path gap — this is the branch
         # that fired 14x invisibly on Voting L338. Bump the streak so the
         # workflow / intra-turn guards can finally see a build_check fail storm.
@@ -1979,7 +2129,13 @@ class TacticTools:
         """
         if not self._filepath:
             return replace_lines_policy.no_file_configured()
-        loop_err = self._check_tool_loop("file_replace_lines", f"{start}:{end}:{new_content[:80]}")
+        # #1453 passe 40: the loop key hashes the FULL arguments. The first 80
+        # characters used to be the whole key: two different proofs of the
+        # same theorem share a long prefix (passe 39 trace: file_insert_lines
+        # and file_replace_sorry texts differing only after char 80 were
+        # called "3x with same args" and blocked). Truncation stays for the
+        # trace display only, inside _check_tool_loop.
+        loop_err = self._check_tool_loop("file_replace_lines", f"{start}:{end}:{new_content}")
         if loop_err:
             return loop_err
         storm = self._build_fail_storm_guard("file_replace_lines")  # #1453 forensic (cycle-98)
@@ -2125,7 +2281,19 @@ class TacticTools:
             # was promoted to best_sorry_count=3 because the agent passed
             # build_check=False.
             if build_check:
-                build_err = self._build_check_or_revert(content, "file_replace_lines")
+                # #1453 passe 40 : une édition qui remplace la SEULE ligne
+                # `sorry` réelle du fichier par une preuve (sorry 1 -> 0) est
+                # une preuve complète : le veto ne la jette pas sans l'avoir
+                # fait compiler par l'organe (_keep_complete_proof).
+                complete_proof = None
+                if (start == end
+                        and start in set(find_real_sorry_lines(content))
+                        and count_real_sorries(content) == 1):
+                    complete_proof = {"sorry_line": start,
+                                      "replacement": new_content}
+                build_err = self._build_check_or_revert(
+                    content, "file_replace_lines",
+                    complete_proof=complete_proof)
                 if build_err is not None:
                     return replace_lines_policy.build_failure_result(build_err, start, end)
 
@@ -2141,6 +2309,11 @@ class TacticTools:
                 # snapshot now belongs to the just-committed build-verified
                 # state, not the original).
                 self._commit_sandbox()
+                # #1453 passe 40 : l'ancre du trou suit une édition acceptée
+                # située au-dessus d'elle (797 -> 855 dans la trace).
+                self._rebase_sorry_anchor(
+                    end, len(new_file_content.split("\n"))
+                    - len(content.split("\n")))
 
                 if sorry_count < self._best_sorry_count:
                     self._best_sorry_count = sorry_count
@@ -2172,7 +2345,7 @@ class TacticTools:
             path: Short name of loaded file to edit. Empty = target file.
             build_check: Run lake build after insertion (default True).
         """
-        loop_err = self._check_tool_loop("file_insert_lines", f"{after_line}:{path}:{content[:80]}")
+        loop_err = self._check_tool_loop("file_insert_lines", f"{after_line}:{path}:{content}")
         if loop_err:
             return loop_err
         # Resolve which file to edit
@@ -2187,6 +2360,23 @@ class TacticTools:
             lines = file_content.split("\n")
             if after_line < 0 or after_line > len(lines):
                 return json.dumps({"error": f"after_line {after_line} out of range [0, {len(lines)}]"})
+            # Comment guard (#1453, pass 37): a boundary inside a block
+            # comment or doc string swallows the lines, and this path has no
+            # build at all to say so. Measured on the loaded content by the
+            # single comment scanner.
+            guard = insert_lines_policy.comment_guard_refusal(
+                line_starts_in_comment(file_content), after_line, path)
+            if guard is not None:
+                if self._trace:
+                    self._trace.log(
+                        agent="TacticTools", role="comment_guard",
+                        content=f"file_insert_lines refused after L{after_line} in "
+                                f"{path}: the boundary is inside a comment",
+                        duration_s=0.01, tool_name="file_insert_lines",
+                        tool_args={"after_line": after_line, "path": path},
+                        tool_result=guard,
+                    )
+                return guard
             new_lines = content.split("\n")
             result_lines = lines[:after_line] + new_lines + lines[after_line:]
             new_content = "\n".join(result_lines)
@@ -2235,16 +2425,56 @@ class TacticTools:
             if after_line < 0 or after_line > len(lines):
                 return json.dumps({"error": f"after_line {after_line} out of range [0, {len(lines)}]"})
 
+            # Comment guard (#1453, pass 37): pass 37 inserted five "closed"
+            # blocks after line 511 of Folk.lean -- inside the doc string of
+            # the target theorem (lines 482-513). The build passed, the sorry
+            # count did not move, and none of the 192 lines was ever compiled.
+            # The boundary after after_line is measured on the current content
+            # by the single comment scanner; refused, with the nearest free
+            # line before the comment in the message.
+            guard = insert_lines_policy.comment_guard_refusal(
+                line_starts_in_comment(current), after_line,
+                Path(self._filepath).name)
+            if guard is not None:
+                if self._trace:
+                    self._trace.log(
+                        agent="TacticTools", role="comment_guard",
+                        content=f"file_insert_lines refused after L{after_line} in "
+                                f"{Path(self._filepath).name}: the boundary is inside a comment",
+                        duration_s=0.01, tool_name="file_insert_lines",
+                        tool_args={"after_line": after_line,
+                                   "lines_added": len(content.split("\n"))},
+                        tool_result=guard,
+                    )
+                return guard
+
             new_lines = content.split("\n")
             result_lines = lines[:after_line] + new_lines + lines[after_line:]
             new_file_content = "\n".join(result_lines)
+
+            # Environment probe (#1453, pass 37): the names the inserted block
+            # declares (read on the commented-blanked block, qualified by the
+            # namespace stack at the insertion point) and one witness already
+            # in the file. The file is compiled with one `#check` per name in
+            # its last lines: a build that passes with every name resolved is
+            # a build where the insertion is in the environment.
+            probe = insert_lines_policy.environment_probe(
+                block_declarations(code_lines(content),
+                                   namespace_stack_before(code_lines(current), after_line)),
+                nearest_declaration_name(code_lines(current), after_line),
+            ) if build_check else {"candidates": [], "control": None, "lines": []}
+            to_compile = new_file_content
+            probe_first_line: Optional[int] = None
+            if probe["lines"]:
+                to_compile, probe_first_line = insert_lines_policy.augmented_content(
+                    new_file_content, probe["lines"])
 
             # Sandbox snapshot (#1453 DEMO 63): same rationale as
             # file_replace_lines — capture pre-edit state so a verifier
             # crash or mid-edit exception can be reverted to a known-good
             # baseline instead of leaving the file half-inserted.
             self._ensure_sandbox_snapshot()
-            Path(self._filepath).write_text(new_file_content, encoding="utf-8")
+            Path(self._filepath).write_text(to_compile, encoding="utf-8")
 
             sorry_count = count_real_sorries(new_file_content)
             if self._trace:
@@ -2256,11 +2486,60 @@ class TacticTools:
                     tool_args={"after_line": after_line, "lines_added": len(new_lines)},
                 )
 
+            environment_check: Optional[Dict] = None
             if build_check:
-                build_err = self._build_check_or_revert(current, "file_insert_lines")
+                collected: List = []
+                build_err = self._build_check_or_revert(
+                    current, "file_insert_lines", parsed_errors_sink=collected)
+                if build_err is not None and probe["lines"]:
+                    info = insert_lines_policy.environment_verdict(
+                        collected, probe_first_line, probe)
+                    if info["retry_without_probe"]:
+                        # The probe cannot conclude (witness not resolved, or
+                        # the build failed on the probe lines alone): judge
+                        # the file by itself, without the probe. Fail open --
+                        # never a refusal on a doubtful probe.
+                        Path(self._filepath).write_text(new_file_content, encoding="utf-8")
+                        build_err = self._build_check_or_revert(current, "file_insert_lines")
+                        environment_check = {
+                            "checked": list(probe["candidates"]),
+                            "result": insert_lines_policy.INCONCLUSIVE,
+                        }
+                    else:
+                        build_err = insert_lines_policy.environment_failure_payload(
+                            build_err, probe, info, probe_first_line)
+                        environment_check = build_err["environment_check"]
+                elif probe["lines"]:
+                    # build_err is None: every `#check` of the probe resolved.
+                    environment_check = insert_lines_policy.success_environment_check(probe)
+
                 if build_err is not None:
                     build_err["insert_after_line"] = after_line
+                    if self._trace and environment_check is not None:
+                        self._trace.log(
+                            agent="TacticTools", role="environment_check",
+                            content=f"file_insert_lines after L{after_line}: probe verdict "
+                                    f"{environment_check['result']}",
+                            duration_s=0.01, tool_name="file_insert_lines",
+                            tool_result=json.dumps(environment_check, ensure_ascii=False),
+                        )
                     return json.dumps(build_err, ensure_ascii=False)
+
+                if probe["lines"] and environment_check is not None \
+                        and environment_check["result"] == insert_lines_policy.PRESENT:
+                    # The build verified the file WITH the probe lines: they
+                    # have no place on disk. Removing them cannot break a
+                    # file that compiles (all were checked before removal).
+                    Path(self._filepath).write_text(new_file_content, encoding="utf-8")
+                    if self._trace:
+                        self._trace.log(
+                            agent="TacticTools", role="environment_check",
+                            content=f"file_insert_lines after L{after_line}: "
+                                    f"{len(environment_check['checked'])} declared "
+                                    f"name(s) present in the environment",
+                            duration_s=0.01, tool_name="file_insert_lines",
+                            tool_result=json.dumps(environment_check, ensure_ascii=False),
+                        )
 
                 self._last_build_ok_content = new_file_content
                 self._last_build_ok_sorry_count = sorry_count
@@ -2270,18 +2549,25 @@ class TacticTools:
                 self._structural_edits_verified += 1
                 # Sandbox commit: see file_replace_lines for rationale.
                 self._commit_sandbox()
+                # #1453 passe 40 : une insertion acceptée après une ligne qui
+                # précède l'ancre la décale (l'ancre 797 devient 855 dans la
+                # trace de la passe 39).
+                self._rebase_sorry_anchor(after_line, len(new_lines))
                 if sorry_count < self._best_sorry_count:
                     self._best_sorry_count = sorry_count
                     self._best_content = new_file_content
 
-            return json.dumps({
+            result_payload = {
                 "file": Path(self._filepath).name,
                 "insert_after_line": after_line,
                 "lines_added": len(new_lines),
                 "total_lines": len(result_lines),
                 "new_sorry_count": sorry_count,
                 "build_check": "passed" if build_check else "skipped",
-            }, ensure_ascii=False)
+            }
+            if environment_check is not None:
+                result_payload["environment_check"] = environment_check
+            return json.dumps(result_payload, ensure_ascii=False)
         except Exception as e:
             # Mid-edit exception: see file_replace_lines for rationale.
             try:
@@ -2301,7 +2587,7 @@ class TacticTools:
         """
         if not self._filepath:
             return replace_sorry_policy.no_file_configured()
-        loop_err = self._check_tool_loop("file_replace_sorry", f"{sorry_line}:{replacement[:80]}")
+        loop_err = self._check_tool_loop("file_replace_sorry", f"{sorry_line}:{replacement}")
         if loop_err:
             return loop_err
         storm = self._build_fail_storm_guard("file_replace_sorry")  # #1453 forensic (cycle-98)
@@ -2324,9 +2610,15 @@ class TacticTools:
                 return refusal
 
             sorry_text = lines[sorry_line - 1]
-            if "sorry" not in sorry_text:
-                # P5 fix: search nearby for the actual sorry (line numbers shift)
-                actual_line = replace_sorry_policy.nearest_sorry_line(lines, sorry_line)
+            real_sorry_lines = set(find_real_sorry_lines(content))
+            if sorry_line not in real_sorry_lines:
+                # P5 fix: search nearby for the actual sorry (line numbers shift).
+                # #1453 passe 40 : seul un VRAI jeton `sorry` compte (le scanner
+                # de commentaires de find_real_sorry_lines) — la prose « sorry »
+                # d'une docstring n'est pas le trou et ne doit pas être
+                # remplacée par P5.
+                actual_line = replace_sorry_policy.nearest_sorry_line(
+                    lines, sorry_line, real_sorry_lines=real_sorry_lines)
                 if actual_line is None:
                     return replace_sorry_policy.no_sorry_nearby_refusal(
                         sorry_line, sorry_text)
@@ -2463,7 +2755,16 @@ class TacticTools:
                 # the edit. The count after it is the build's, recorded by the
                 # build check just below (text and implicit sorries alike).
                 count_before = count_real_sorries(content)
-                build_err = self._build_check_or_revert(content, "file_replace_sorry")
+                # #1453 passe 40 : remplacer le DERNIER sorry réel par une
+                # preuve est une preuve complète ; le veto la fait compiler
+                # par l'organe avant de la jeter (_keep_complete_proof).
+                complete_proof = None
+                if count_before == 1:
+                    complete_proof = {"sorry_line": sorry_line,
+                                      "replacement": replacement}
+                build_err = self._build_check_or_revert(
+                    content, "file_replace_sorry",
+                    complete_proof=complete_proof)
                 if build_err is not None:
                     return replace_sorry_policy.build_failure_result(
                         build_err, old_line.strip())
@@ -3144,10 +3445,17 @@ class CoordinatorTools:
                     var_name = "_"
                     type_name = m.group(1)
                     property_expr = m.group(2)
-                else:
+                elif m.re.groups >= 3:
                     var_name = m.group(1)
                     type_name = m.group(2)
                     property_expr = m.group(3)
+                else:
+                    # #1453 passe 40 : le motif 3 (`∃ x, P`, type inféré) n'a
+                    # que DEUX groupes — m.group(3) levait IndexError (« no
+                    # such group », tools.py:3277, trace passe 39 à t+91 s).
+                    var_name = m.group(1)
+                    type_name = ""
+                    property_expr = m.group(2)
                 break
 
         if not match:
@@ -3182,8 +3490,12 @@ class CoordinatorTools:
             ):
                 name, ret = cm.group(1), cm.group(2).strip()
                 # Check if the return type mentions our target type
-                type_token = type_name.strip().split()[0]  # first word (e.g. "Matching")
-                if type_token in ret:
+                # #1453 passe 40 : type_name peut être vide (motif 3, type
+                # inféré) — split()[0] levait IndexError, et un jeton vide
+                # aurait matché tous les defs.
+                type_token = (type_name.strip().split()[0]
+                              if type_name.strip() else "")
+                if type_token and type_token in ret:
                     constructors.append(name)
 
             # Look for lemmas/theorems mentioning the property or type

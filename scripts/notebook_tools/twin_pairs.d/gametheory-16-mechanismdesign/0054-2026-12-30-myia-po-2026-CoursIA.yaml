@@ -1,0 +1,13 @@
+date: '2026-12-30'
+by: myia-po-2026:CoursIA
+python_sha: 312f417027b0870f41c0fb292124b9bc34989552
+csharp_sha: 9a62d34360fb1bd2af5afde59b340abb951bd6b4
+content_python_sha: 535519609c8718faa680003161871b56a83840340d23c9fbc0e3388a553fab20
+content_csharp_sha: 546bed53a6a0163954e07102f5eebbf90b3ceaccaab2a53fdcb9ebbdfafcaf6f
+rust_sha: 1e9b1db039b0de28f949de43e21c217c752632b2
+content_rust_sha: 46330bc53a0870d8ffdad0dece7921cd405726836ffebebd4c6cb2827a8158a0
+reason: 'Tranche Rust de #35300 : cellule 29 re-executee sous evcxr (sortie 1222 caracteres
+  identique a la cellule 33 du carnet Python de #35300, relue cote a cote), cellules
+  27 et 30 markdown alignees sur le Python de #35300. Python et C# inchanges sur cette
+  branche : le Python qui porte le meme texte est celui de #35300 (pas encore fusionne).'
+audit_kind: manual

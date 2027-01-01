@@ -1,0 +1,10 @@
+date: '2026-12-31'
+by: myia-po-2024:CoursIA-2
+python_sha: 05a863792650d795e79085de61d502ba95a4354e
+csharp_sha: 8f8e199afe1c9184c80ab521653dfb739c2c8bc4
+content_python_sha: 91e944225d638ffa027c94105d6f9d17e9cf2df3d2ac9fa873545228aefb000c
+content_csharp_sha: 41770668719c864fa8d831e7bba2016a31453d87aac879e669d0d24fe94f6ff7
+reason: 'REBASELINE cote C# #30139 : 5 sites de rendu migrés vers ConfigureEngine(scope)+modelScope+caption,
+  4 affectations ShowFactorGraph retirees, 3 mentions prose (24,27,54), re-execution
+  .net-csharp 55 cellules 0 erreur, 3 figures fg-legend. Jumeau Python byte-identique.'
+audit_kind: measured

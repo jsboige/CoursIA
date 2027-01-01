@@ -180,7 +180,7 @@ Les références suivantes sont celles mobilisées par les carnets et leur conte
 | Penedo et al., "FineWeb-Edu" (2024) | [arXiv:2406.17557](https://arxiv.org/abs/2406.17557) | Corpus de préentraînement éducatif et coût des données |
 | Liu / Su et al., "Moonlight / Muon" (2025) | [arXiv:2502.16982](https://arxiv.org/abs/2502.16982) | Optimiseur Muon ; contexte des architectures étudiées |
 | Liu et al., "Neural Thermodynamic Laws for Large Language Model Training" (2025) | [arXiv:2505.10559](https://arxiv.org/abs/2505.10559) | Thermodynamique de l'entraînement : T ∼ η, équipartition, 1/t, force entropique (source de PT-14) |
-| Zhai, "XSA: X-only Sparse Attention" (2026) | [arXiv:2603.09078](https://arxiv.org/abs/2603.09078) | Architecture XSA ; lecture complémentaire |
+| Zhai, "Exclusive Self Attention" (2026) | [arXiv:2603.09078](https://arxiv.org/abs/2603.09078) | Attention exclusive (XSA) ; lecture complémentaire |
 | Ye et al., "Differential Attention" (Microsoft, 2024) | [arXiv:2410.05258](https://arxiv.org/abs/2410.05258) | Attention différentielle (citée par la série Substack) |
 | Ainslie et al., "GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints" (Google, 2023) | [arXiv:2305.13245](https://arxiv.org/abs/2305.13245) | Attention à requêtes groupées, citée par la série Substack |
 

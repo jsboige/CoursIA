@@ -1,0 +1,12 @@
+date: '2026-12-29'
+by: myia-po-2028:CoursIA
+python_sha: aac0e860f3bc8cb7f71f3d60250168776edd49e8
+csharp_sha: 37e30e11cb993d45b0cd9bd4d00d845dc05190e4
+content_python_sha: 95673207be22bfbf3d2c4de56415b4fb5c3c02fff61c4d5034493f5bb592f3e0
+content_csharp_sha: 82ea9220dac2f3ecbb76508f320b6024c2b427fdb7b0aacb87cf9f9d0bbdc30d
+reason: 'Renommage #29627 (PyMC-Observabilite-OTel -> PyMC-11b-Observabilite-OTel-Python)
+  : le lien de navigation ''Poursuivre avec [Observabilite OTel >>]'' de la cellule
+  markdown de conclusion du carnet Python pointe desormais sur le nouveau nom. Edition
+  markdown-only (1 ligne source, 1 cellule), cellules de code et sorties identiques
+  (diff origin/main -> HEAD = 1 insertion / 1 suppression), jumeau C# inchange.'
+audit_kind: manual

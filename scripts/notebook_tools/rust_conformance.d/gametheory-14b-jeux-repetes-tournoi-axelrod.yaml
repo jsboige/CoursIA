@@ -132,7 +132,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 23
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -147,7 +147,7 @@
       reference: python
       sides:
         python:
-          cell: 24
+          cell: 26
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:

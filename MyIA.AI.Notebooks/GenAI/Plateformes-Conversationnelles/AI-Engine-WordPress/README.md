@@ -42,6 +42,36 @@ Le [cas d'usage éditorial](04-Cas-Usage-livresagites/livresagites-parcours.md) 
 
 Prérequis en plus : aucun pour ces deux lectures.
 
+## Ce que les carnets mesurent
+
+Les carnets compagnons mesurent des comportements que le parcours général
+ne laisse pas deviner.
+
+**Une salutation préparée n'est pas une recherche.** Le profil *Valmont*
+du tour est chargé par un code court inséré dans la page, et sa salutation
+se retrouve mot pour mot dans le champ `startSentence` du script de
+préparation `instance-jetable/seed-valmont.php`. Ce profil a
+`contentAware` à `false` : il ne demande ni le contenu de la page courante
+ni la consultation d'un index du catalogue. Une réponse juste sur les
+genres publiés tient alors à la connaissance du modèle, pas à une
+recherche dans le site — la capture de la dernière image du tour, qui
+s'interrompt au milieu d'une phrase, montre le début du texte affiché,
+pas sa provenance.
+
+**L'ouverture d'une page peut réécrire un réglage.** Le carnet Playwright
+utilise `module_workspace` comme indicateur témoin : l'API le passe de
+`False` à `True` et la relecture immédiate confirme `True`. La seule
+ouverture de la page de réglages, sans aucun clic, le ramène ensuite à
+`False`. C'est le point que les sondes d'API ne voient pas : la valeur
+posée est vraie au moment de la relecture, et défaite par la visite.
+
+**Le rendu se mesure en contraste, pas en structure.** L'audit de
+conformité visuelle du carnet de sécurité compare les ratios calculés par
+le navigateur : le doré de la charte sur fond blanc donne 2,24, contre
+9,72 pour le vert profond sur le même fond. Le critère WCAG AA pour le
+texte courant exige 4,5 : la page de présentation échoue sur ce ratio,
+alors que les vérifications de structure restent vertes.
+
 ## Sous-séries
 
 *Chaque dossier porte son propre niveau, rappelé dans son README.*
@@ -85,7 +115,7 @@ Aucune adresse ni clé n'est écrite dans un carnet, et aucun fichier `.env` n'e
 *Niveau Recherche.*
 
 - **La frontière de la version gratuite.** La série travaille sur la version gratuite du plugin et mesure ce qu'elle n'ouvre pas — indexation et recherche par embeddings, champs de formulaire dynamiques, actions de l'assistant d'édition — sans décrire ce qu'elle n'a pas pu observer. Rejouer ces mesures sur une installation qui dispose de l'offre payante reste à faire.
-- **Un persona n'est pas une frontière de sécurité.** La note [Cadrer ce qu'un agent a le droit de faire](../cadrer-les-agents.md) sépare l'intention, la portée et l'autorité d'un assistant, et le carnet [Différencier plusieurs assistants](../differencier-les-assistants.ipynb) mesure ce qu'un prompt promet réellement.
+- **Un persona n'est pas une frontière de sécurité.** La note [Cadrer ce qu'un agent a le droit de faire](../cadrer-les-agents.md) sépare l'intention, la portée et l'autorité d'un assistant, et le carnet [Différencier plusieurs assistants](../Plateformes-04-Differencier-les-assistants-Python.ipynb) mesure ce qu'un prompt promet réellement.
 - **Un catalogue d'outils générique** donne à un agent beaucoup de pouvoir et peu de compréhension : concevoir les verbes métier qui manquent est un exercice ouvert de la sous-série [Serveur MCP](03-Functional/03-4-MCP-Server/README.md).
 - **Les vérifications vertes qui ne prouvent rien** forment le fil commun du parcours QA et de l'audit visuel ; l'[étude de cas](../../../../docs/reference/verification-verte-systeme-casse.md) du dépôt en catalogue les classes.
 
