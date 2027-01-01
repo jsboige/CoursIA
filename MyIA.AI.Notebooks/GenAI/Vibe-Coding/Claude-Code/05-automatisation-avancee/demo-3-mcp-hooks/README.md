@@ -32,9 +32,9 @@ MCP est un protocole standard pour connecter Claude Code à des outils externes.
 
 | Transport | Description | Usage |
 |-----------|-------------|-------|
-| HTTP | Requêtes REST | Serveurs web |
-| Stdio | Processus local | CLI tools |
-| SSE | Server-Sent Events | Streaming |
+| HTTP | Échanges MCP sur HTTP, selon le transport pris en charge par le serveur | Serveurs distants |
+| Stdio | Processus local | Outils en ligne de commande |
+| SSE | Server-Sent Events | Flux d'événements ; vérifier la compatibilité avec la version du serveur |
 
 Un transport HTTP n'implique pas que l'API du service soit une API REST compatible MCP : vérifiez le protocole et le transport annoncés par le serveur.
 
