@@ -52,6 +52,8 @@ except ImportError:  # pragma: no cover - l'environnement CI installe PyYAML
     print("Erreur : PyYAML requis (pip install pyyaml).", file=sys.stderr)
     raise SystemExit(2)
 
+from twin_pairs_layout import AUDIT_NAME_RE, discover_fiches  # noqa: E402
+
 
 def _load_entry(path: Path) -> list[dict]:
     """Charge un fichier d'entrée du registre (liste de paires, ou paire seule)."""
@@ -67,14 +69,13 @@ def _load_entry(path: Path) -> list[dict]:
 def build_indexes(registry_dir: Path) -> tuple[dict[str, str], dict[str, list[str]]]:
     """Construit (chemin déclaré -> nom de paire, slug de fichier -> noms).
 
-    Seuls les fichiers d'entrée de premier niveau sont lus ; les sous-dossiers
-    portent les audits append-only, pas les déclarations de chemin.
+    Découverte récursive via `discover_fiches` : une fiche déplacée en
+    sous-dossier miroir (#31742) reste lue ; les fichiers d'audit et la
+    documentation `_`-préfixée sont écartés par la découverte elle-même.
     """
     path_to_name: dict[str, str] = {}
     slug_to_names: dict[str, list[str]] = {}
-    for entry in sorted(registry_dir.glob("*.yaml")):
-        if entry.name.startswith("_"):
-            continue  # _schema.yaml et autres fichiers de méta
+    for entry in discover_fiches(registry_dir):
         names: list[str] = []
         for pair in _load_entry(entry):
             name = pair.get("name")
@@ -115,7 +116,16 @@ def touched_pairs(
             touched.add(path_to_name[normalized])
             continue
         if normalized.startswith(registry_prefix):
-            slug = normalized[len(registry_prefix):].split("/", 1)[0]
+            # Disposition miroir (#31742) : le slug n'est pas le premier
+            # segment (c'est le nom de la famille). Une attestation
+            # `<NNNN>-<annee>-….yaml` vit dans le dossier de sa fiche : le
+            # slug est le dossier parent ; une fiche `<slug>.yaml` porte le
+            # slug dans son nom, à n'importe quelle profondeur.
+            rest = normalized[len(registry_prefix) :].split("/")
+            if AUDIT_NAME_RE.match(rest[-1]):
+                slug = rest[-2] if len(rest) >= 2 else ""
+            else:
+                slug = Path(rest[-1]).stem
             touched.update(slug_to_names.get(slug, []))
     return touched
 
