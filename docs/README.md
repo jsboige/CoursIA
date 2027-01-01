@@ -320,6 +320,7 @@ Grade distinct des synthèses ci-dessus : ces documents sont **grade T-pré-enre
 
 | Fichier | Rôle |
 |---------|------|
+| [ict/wheeler-reprises-pre-enregistrement.md](ict/wheeler-reprises-pre-enregistrement.md) | Proposition de protocole pour les reprises du jeu de Wheeler : témoins, limites et seuils encore non établis ; aucune mesure sur modèle autorisée à ce stade |
 | [ict/argumentation-type-attaque-pre-enregistrement.md](ict/argumentation-type-attaque-pre-enregistrement.md) | Terrain 2 de #35130 — à graphe de Dung égal, le jugement d'un lecteur suit-il le type d'attaque ASPIC+ ? Fiche proposée avant toute lecture, gel prévu le 07/01 |
 | [ict/meme-trace-autre-raison-pre-enregistrement.md](ict/meme-trace-autre-raison-pre-enregistrement.md) | Terrain 3 de #35130 — deux variantes d'un petit modèle jouent les mêmes coups : l'état interne annonce-t-il le suivant mieux que la partie ? Fiche proposée avant toute mesure, gel prévu le 07/01 |
 | [ict/cech-discriminator-pre-enregistrement.md](ict/cech-discriminator-pre-enregistrement.md) | Discriminant nerf / H¹ pour ICT-15d — protocole verrouillé, suite de la micro-réserve Hermes sur #12248 |
