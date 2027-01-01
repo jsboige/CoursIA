@@ -88,13 +88,11 @@ jamais certifiées.
 - `exercice_1B_3` (existence + unicité d'un antécédent par dilatation) ;
 - `exercice_2A_13` (familles translatées dépendantes) ;
 - `exercice_2C_12` (dim 8 = 3 + 5, supplémentaires) ;
-- `exercice_2C_13` (dim 9, deux sous-espaces de dim 5 s'intersectent) ;
-- `exercice_3C_5` (formes matricielles d'une application linéaire : bases
-  rendant la matrice diagonale à `dim range T` uns).
+- `exercice_2C_13` (dim 9, deux sous-espaces de dim 5 s'intersectent).
 
-**Compte** : 5 `sorry` distincts (mode `real`), mesuré par
+**Compte** : 4 `sorry` distincts (mode `real`), mesuré par
 `python scripts/lean/count_code_sorry.py --json` (champ
-`distinct_code_sorry`) — baseline CI `5` dans `scripts/lean/ci_lakes.json`.
+`distinct_code_sorry`) — baseline CI `4` dans `scripts/lean/ci_lakes.json`.
 Les théorèmes du texte (tous les numéros ci-dessus) sont délégués ou prouvés,
 zéro sorry.
 
@@ -108,7 +106,7 @@ un gap tant que la tranche n'est pas déclarée (organ
 ## CI
 
 Lake déclaré dans `scripts/lean/ci_lakes.json` (`linear`,
-`sorry-baseline: "5"`, `sorry-filter-mode: "real"`) et câblé dans la matrice
+`sorry-baseline: "4"`, `sorry-filter-mode: "real"`) et câblé dans la matrice
 `lean-ci-matrix.yml` (chemins du répertoire, blocs push + PR).
 
 ## Build local
