@@ -306,7 +306,7 @@ claude
 | `Authentication failed` | Vérifier `ANTHROPIC_AUTH_TOKEN` et `ANTHROPIC_BASE_URL` |
 | Extension ne se connecte pas | Activer "Disable Login Prompt" dans les settings |
 | MCP timeout | Augmenter la variable `MCP_TIMEOUT` |
-| Les carnets répondent en décrivant votre configuration (serveurs MCP, « scratchpad ») | Les exécuter hors de la session Claude Code, en mode sûr : [procédure](notebooks/README.md#réponses-qui-décrivent-votre-propre-configuration-claude-code) |
+| Les carnets répondent en décrivant votre configuration (serveurs MCP, « scratchpad ») | Examiner le contexte hérité et les précautions de réexécution : [guide des carnets](notebooks/README.md#réponses-qui-décrivent-votre-propre-configuration-claude-code) |
 
 **Guide complet** : [INSTALLATION-CLAUDE-CODE.md](docs/INSTALLATION-CLAUDE-CODE.md#résolution-de-problèmes)
 

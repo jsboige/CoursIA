@@ -117,7 +117,7 @@ claude mcp list
 
 Les chemins absolus de l'interpréteur et du serveur aident à retrouver le bon environnement au prochain démarrage.
 
-Avant l'ajout, consultez `claude mcp add --help` pour vérifier la syntaxe de votre version. Après connexion à Claude Code, consultez `/mcp`, demandez explicitement l'appel de l'outil et vérifiez son nom, son argument et sa réponse dans la trace. Examinez l'appel proposé avant de l'autoriser. Modifiez ensuite une donnée fictive, reconnectez le serveur et comparez la nouvelle réponse : une valeur correcte seule ne prouve pas qu'un outil a été appelé. Si le serveur ou le hook n'apparaît pas, le [guide des carnets](../../notebooks/README.md#réponses-qui-décrivent-votre-propre-configuration-claude-code) décrit un mode sûr qui désactive ces personnalisations : contrôlez votre configuration sans renoncer aux protections nécessaires.
+Avant l'ajout, consultez `claude mcp add --help` pour vérifier la syntaxe de votre version. Après connexion à Claude Code, consultez `/mcp`, demandez explicitement l'appel de l'outil et vérifiez son nom, son argument et sa réponse dans la trace. Examinez l'appel proposé avant de l'autoriser. Modifiez ensuite une donnée fictive, reconnectez le serveur et comparez la nouvelle réponse : une valeur correcte seule ne prouve pas qu'un outil a été appelé. Si le serveur ou le hook n'apparaît pas, le [guide des carnets](../../notebooks/README.md#réponses-qui-décrivent-votre-propre-configuration-claude-code) évoque un mode sûr susceptible de désactiver ces personnalisations selon la version : contrôlez votre configuration sans renoncer aux protections nécessaires.
 
 Pour cette étape, utilisez [Claude Code configuré](../../docs/INSTALLATION-CLAUDE-CODE.md) dans le projet d'essai seulement.
 
