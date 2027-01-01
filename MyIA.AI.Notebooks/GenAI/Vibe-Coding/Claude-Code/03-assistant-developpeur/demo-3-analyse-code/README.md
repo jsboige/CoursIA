@@ -77,11 +77,11 @@ from pathlib import Path
 
 arbre = ast.parse(Path("app.py").read_text(encoding="utf-8"))
 for classe in (noeud for noeud in arbre.body if isinstance(noeud, ast.ClassDef)):
-    methodes = [noeud for noeud in classe.body if isinstance(noeud, (ast.FunctionDef, ast.AsyncFunctionDef))]
-    print(classe.name, len(methodes))
+    methodes = [noeud.name for noeud in classe.body if isinstance(noeud, (ast.FunctionDef, ast.AsyncFunctionDef))]
+    print(classe.name, len(methodes), methodes)
 ```
 
-Complétez ce relevé en affichant également les noms des méthodes de chaque classe ; vérifiez ainsi quelles responsabilités se cachent derrière les deux nombres.
+Examinez les noms relevés et classez les méthodes par responsabilité : quelles responsabilités se cachent derrière les deux nombres ?
 
 Pour `search_tasks`, relevez la boucle, le test et le `or` avant de comparer les scores d'outils différents. La recherche distingue les majuscules des minuscules : décidez de la règle souhaitée et testez deux graphies. Classez également les méthodes par responsabilité : lesquelles devraient changer si le format JSON était remplacé ?
 
