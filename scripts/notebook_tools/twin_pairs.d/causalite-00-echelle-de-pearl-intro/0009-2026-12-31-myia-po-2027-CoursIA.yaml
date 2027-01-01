@@ -1,0 +1,20 @@
+date: '2026-12-31'
+by: myia-po-2027:CoursIA
+python_sha: af3ca73d2effb017c56ab278d7721349adace7cd
+csharp_sha: a5e5d44e0e4ca59e7579178488b820754ed12833
+content_python_sha: 1b8a851e3a9dc0816a5a1066fabab78a84f9e58f1f25b09ccf4cc80fe26d821d
+content_csharp_sha: c70051f0a526447402353e7e0ba743065c4b36619fdd2c2717352f189c72170b
+rust_sha: dd5d5392152aaa1c2b750e867cca7ef1de586fe4
+content_rust_sha: 5b5272a4de74d9925724b1b0ccadeba0996b7a80752088423eeb4995cf43e879
+reason: 'Fournee Probas de #26783, cote C# seul (Python et Rust inchanges). Causalite-00
+  C# : le formateur PlotSvg est enregistre aussi pour image/svg+xml (SetPreferredMimeTypesFor)
+  -- une sortie, deux types MIME, cellules 5 et 7. Re-execution .net-csharp complete
+  (29/29 cellules, 0 erreur) ; comparaison cellule par cellule : memes valeurs imprimees,
+  seules les fins de ligne des flux et la version .NET imprimee (dynamique, machine)
+  changent. DecInfer-01 C# : cellules 23 et 41 passent a FactorGraphHelper.GetLatestFactorGraphDisplay(modelScope,
+  caption).Display() (type dual-MIME deja porte par le helper partage), moteurs configures
+  par FactorGraphHelper.ConfigureEngine(<portee>) (defaut #25276 resolu par la portee)
+  ; cellule 4 : NuGet epingle 0.4.2504.701 (la version deja resolue, restauration
+  non epinglee en echec sur SDK 10.0.400). Re-execution complete 56/56 cellules, 0
+  erreur. Attestation en derniere operation, apres strip du bandeau et commit.'
+audit_kind: manual

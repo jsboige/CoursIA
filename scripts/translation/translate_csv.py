@@ -65,6 +65,7 @@ import argparse
 import json
 import os
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -75,16 +76,22 @@ from pathlib import Path
 # ``sys.path`` when run as ``python scripts/translation/translate_csv.py``;
 # the explicit insert also covers ``python -m`` and pytest invocation.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from check_code_translation import (  # noqa: E402
+    compare_code_cell, detect_code_language, language_from_notebook,
+    require_supported_code_row,
+)
 from check_perimeter import TARGET_LANGS  # noqa: E402
 from anthropic_provider import (  # noqa: E402
     ANTHROPIC_BASE_URL, DEFAULT_MODEL as ANTHROPIC_DEFAULT_MODEL,
     DEFAULT_PRICE_IN_USD_PER_MTOK, DEFAULT_PRICE_OUT_USD_PER_MTOK, KEY_MISSING,
     STOP_REASON_COMPLETE, anthropic_key, call_messages, cap_reached, load_spend, record_usage,
-    save_spend,
+    resolve_prices, save_spend, validate_usage,
 )
 from translate_batch import run_batch_cli  # noqa: E402
 # LANG_NAMES est réexporté : il restait l'API de ce module pour les noms affichés.
-from translate_prompts import LANG_NAMES, markdown_messages, max_tokens_for  # noqa: E402,F401
+from translate_prompts import (  # noqa: E402,F401
+    LANG_NAMES, code_messages, markdown_messages, max_tokens_for, messages_for,
+)
 # Contrat des lignes CSV (schéma, empreinte, I/O, lignes verbatim) : sorti de
 # ce module, réexporté.
 from translate_rows import (  # noqa: E402,F401
@@ -97,6 +104,14 @@ from translate_rows import (  # noqa: E402,F401
 # monkeypatch : `TRANSLATE_ENABLED=1 python translate_csv.py --csv x --apply`.
 # Triple gate : env flag + --apply + clé API env. GO user = umbrella #10038.
 # ----------------------------------------------------------------------------
+class SpendPersistenceError(RuntimeError):
+    """Une réponse potentiellement facturée n'a pas pu être enregistrée."""
+
+
+class CodeTranslationError(ValueError):
+    """La traduction d'une cellule de code a été refusée par la garde."""
+
+
 _TRUTHY = ("1", "true", "yes", "on")
 
 
@@ -169,8 +184,27 @@ def call_chat(messages, model, key, base_url, max_tokens, reasoning_effort="low"
     return content, dt, rt
 
 
+def _check_code_cell(fr_text: str, out: str, cell_type: str, notebook: str = "") -> None:
+    """Garde mécanique des cellules de code (#35372, étape 2).
+
+    Lève ``ValueError`` avec le premier écart si la traduction change la
+    logique, les noms ou les clés de données : la cellule reste à traduire
+    et rien n'est écrit, comme pour une réponse tronquée. La langue vient
+    d'abord du suffixe de famille du carnet, puis de l'heuristique du texte.
+    """
+    if cell_type != "code":
+        return
+    lang = language_from_notebook(notebook) or detect_code_language(fr_text)
+    ok, errors = compare_code_cell(lang, fr_text, out)
+    if not ok:
+        raise CodeTranslationError(f"contrôle des cellules de code refusé : "
+                         f"{errors[0] if errors else 'écart inconnu'} "
+                         f"— cellule laissée à traduire")
+
+
 def translate_markdown(fr_text, target_lang, model, key, base_url,
-                       max_tokens_cap=8000, max_tokens_floor=1500):
+                       max_tokens_cap=8000, max_tokens_floor=1500,
+                       cell_type="markdown"):
     """Traduit une cellule markdown FR vers une langue cible. Retourne (html, dt, rt).
 
     Prompt adapté d'Argumentum (HTML prose) -> markdown pédagogique CoursIA :
@@ -180,13 +214,14 @@ def translate_markdown(fr_text, target_lang, model, key, base_url,
     Consignes et budget de sortie : `translate_prompts` (communs à l'API Batch).
     """
     max_tokens = max_tokens_for(fr_text, max_tokens_cap, max_tokens_floor)
-    sys_msg, user_msg = markdown_messages(fr_text, target_lang)
+    sys_msg, user_msg = messages_for(cell_type, fr_text, target_lang)
     msgs = [{"role": "system", "content": sys_msg}, {"role": "user", "content": user_msg}]
     return call_chat(msgs, model, key, base_url, max_tokens)
 
 
 def translate_markdown_anthropic(fr_text, target_lang, model=None, key=None, base_url=None,
-                                 max_tokens_cap=8000, max_tokens_floor=1500):
+                                 max_tokens_cap=8000, max_tokens_floor=1500,
+                                 cell_type="markdown"):
     """Traduit une cellule markdown FR par l'API Messages Anthropic. Retourne (texte, dt, usage).
 
     Mêmes consignes et même budget de sortie que ``translate_markdown``. Clé
@@ -199,7 +234,7 @@ def translate_markdown_anthropic(fr_text, target_lang, model=None, key=None, bas
     if not key:
         raise ValueError(KEY_MISSING)
     max_tokens = max_tokens_for(fr_text, max_tokens_cap, max_tokens_floor)
-    sys_msg, user_msg = markdown_messages(fr_text, target_lang)
+    sys_msg, user_msg = messages_for(cell_type, fr_text, target_lang)
     return call_messages(sys_msg, user_msg, model, key, max_tokens,
                          base_url or ANTHROPIC_BASE_URL)
 
@@ -249,10 +284,8 @@ def translation_plan(rows, langs, include_code=False, drifted=None):
             continue
         for lang in langs:
             target_empty = not row.get(f"text_{lang}", "").strip()
-            if target_empty:
-                yield i, lang
-                continue
-            if drifted is not None and (i, lang) in drifted:
+            if target_empty or (drifted is not None and (i, lang) in drifted):
+                require_supported_code_row(row)
                 yield i, lang
 
 
@@ -344,10 +377,25 @@ def _read_cell_source(notebook_rel: str, cell_id: str, repo_root: Path) -> str |
     return None
 
 
+def write_unit_csv_safely(out_path, rows):
+    """Écrit à côté de la cible et conserve le temporaire en cas d'échec."""
+    directory = os.path.dirname(os.path.abspath(out_path))
+    fd, temporary = tempfile.mkstemp(prefix=".unit-translate-", suffix=".csv", dir=directory)
+    os.close(fd)
+    try:
+        write_csv(temporary, rows)
+        with open(temporary, "rb+") as saved:
+            os.fsync(saved.fileno())
+        os.replace(temporary, out_path)
+    except Exception:
+        print(f"[write] écriture interrompue ; fichier temporaire conservé : {temporary}",
+              file=sys.stderr)
+        raise
+
+
 def run_translations(rows, langs, include_code, out_path, smoke, limit=None, drifted=None,
                      provider="openai", model=None, spend_file=None, max_cost_usd=None,
-                     price_in=DEFAULT_PRICE_IN_USD_PER_MTOK,
-                     price_out=DEFAULT_PRICE_OUT_USD_PER_MTOK):
+                     price_in=None, price_out=None):
     """Exécute les traductions live (ENABLED doit être True). Mutate rows in place.
 
     Écrit le CSV incrémentalement après chaque cellule (resume-safe : un run
@@ -369,15 +417,23 @@ def run_translations(rows, langs, include_code, out_path, smoke, limit=None, dri
             anthropic seul : l'usage OpenAI n'est pas converti en USD.
         price_in / price_out: barème USD par million de jetons (entrée, sortie).
     """
+    extra_columns = {column for row in rows for column in row if column not in CSV_COLUMNS}
+    if extra_columns:
+        raise ValueError("colonnes non prises en charge : traduction suspendue pour préserver le CSV")
     if max_cost_usd is not None and provider != "anthropic":
         raise ValueError(
             "max_cost_usd vaut pour le fournisseur anthropic seul : l'usage OpenAI "
             "n'est pas converti en USD, un plafond serait sans effet.")
+    if provider == "anthropic" and max_cost_usd is not None and not spend_file:
+        raise ValueError("max_cost_usd exige un fichier de dépense ; aucun appel effectué")
     if provider == "anthropic":
         key = anthropic_key()
         if not key:
             raise ValueError(KEY_MISSING)
-        providers = [(model or ANTHROPIC_DEFAULT_MODEL, key, ANTHROPIC_BASE_URL)]
+        selected_model = model or ANTHROPIC_DEFAULT_MODEL
+        price_in, price_out, default_in, default_out = resolve_prices(
+            selected_model, price_in, price_out)
+        providers = [(selected_model, key, ANTHROPIC_BASE_URL)]
     else:
         providers = _provider_keys()
         if not providers:
@@ -418,7 +474,7 @@ def run_translations(rows, langs, include_code, out_path, smoke, limit=None, dri
         # Persist the text_<lang> := text_fr copies even when the plan is empty
         # (all cells verbatim): the resume-safe write_csv inside the plan loop
         # never runs in that case, so the copies would stay in memory only.
-        write_csv(out_path, rows)
+        write_unit_csv_safely(out_path, rows)
 
     if spend is not None and cap_reached(spend, max_cost_usd):
         print(f"[cap] plafond de dépense déjà atteint ({spend['cost_usd']:.4f} USD >= "
@@ -434,20 +490,36 @@ def run_translations(rows, langs, include_code, out_path, smoke, limit=None, dri
         # cette ligne.
         current_src_hash = rows[idx].get("src_hash", "")
         ok = False
+        guard_refusal = False
         for attempt, (model, key, base) in enumerate(providers):
             try:
                 if provider == "anthropic":
-                    out, dt, usage = translate_markdown_anthropic(fr, lang, model, key, base)
-                    rt = int(usage.get("output_tokens", 0) or 0)
+                    out, dt, usage = translate_markdown_anthropic(
+                        fr, lang, model, key, base,
+                        cell_type=rows[idx].get("cell_type", "markdown"))
                     if spend is not None:
-                        record_usage(spend, usage, price_in, price_out)
-                        save_spend(spend_file, spend)
+                        try:
+                            validate_usage(usage)
+                            record_usage(spend, usage, price_in, price_out, model=model,
+                                         default_in=default_in, default_out=default_out)
+                            save_spend(spend_file, spend)
+                        except Exception as exc:
+                            raise SpendPersistenceError(
+                                "réponse potentiellement facturée mais compteur non enregistré ; "
+                                "arrêt immédiat, vérifier la facturation avant reprise"
+                            ) from exc
+                    rt = int(usage.get("output_tokens", 0) or 0)
                     if usage.get("stop_reason") != STOP_REASON_COMPLETE or not out.strip():
                         raise ValueError(
                             f"réponse tronquée ou vide (stop_reason={usage.get('stop_reason')}) "
                             f": cellule laissée à traduire")
                 else:
-                    out, dt, rt = translate_markdown(fr, lang, model, key, base)
+                    out, dt, rt = translate_markdown(
+                        fr, lang, model, key, base,
+                        cell_type=rows[idx].get("cell_type", "markdown"))
+                _check_code_cell(fr, out.strip(),
+                                 rows[idx].get("cell_type", "markdown"),
+                                 rows[idx].get("notebook", ""))
                 rows[idx][f"text_{lang}"] = out.strip()
                 rows[idx][f"hash_{lang}"] = cell_hash(rows[idx][f"text_{lang}"])
                 if current_src_hash:
@@ -458,6 +530,12 @@ def run_translations(rows, langs, include_code, out_path, smoke, limit=None, dri
                 cid = rows[idx]["cell_id"][:8]
                 print(f"  [{done}/{total}] {nb} {cid}->{lang} "
                       f"({len(out)}c, {dt:.1f}s, rt={rt}) via {model}", file=sys.stderr)
+                break
+            except SpendPersistenceError:
+                raise
+            except CodeTranslationError as exc:
+                guard_refusal = True
+                print(f"  [guard] cell[{idx}]->{lang} : {exc}", file=sys.stderr)
                 break
             except urllib.error.HTTPError as e:
                 body = e.read().decode("utf-8", "replace")[:200]
@@ -473,8 +551,9 @@ def run_translations(rows, langs, include_code, out_path, smoke, limit=None, dri
                 time.sleep(3)
         if not ok:
             fails += 1
-            print(f"  [FAIL] cell[{idx}]->{lang} all providers exhausted", file=sys.stderr)
-        write_csv(out_path, rows)  # resume-safe : persiste après chaque cellule
+            if not guard_refusal:
+                print(f"  [FAIL] cell[{idx}]->{lang} all providers exhausted", file=sys.stderr)
+        write_unit_csv_safely(out_path, rows)  # persiste après chaque cellule
         if spend is not None and cap_reached(spend, max_cost_usd):
             print(f"[cap] plafond de dépense atteint ({spend['cost_usd']:.4f} USD >= "
                   f"{max_cost_usd} USD) : passe arrêtée, {total - done - fails} "
@@ -515,24 +594,25 @@ def main() -> int:
                     help="API Batch Anthropic, facturée à moitié prix (implique "
                          "--provider anthropic) : submit dépose un lot puis s'arrête "
                          "(appel payant : gate), status lit son état, collect relève ses "
-                         "résultats sans rien repayer")
+                         "résultats sans déposer un nouveau lot")
     ap.add_argument("--batch-state", default=None,
                     help="fichier d'état du lot (défaut : <csv>.batch-state.json)")
     ap.add_argument("--spend-file", default=None,
-                    help="compteur de dépense JSON : jetons facturés et coût USD "
+                    help="compteur JSON : usage déclaré et estimation du coût USD "
                          "(défaut : <csv>.spend.json)")
     ap.add_argument("--max-cost-usd", type=float, default=None,
-                    help="plafond de dépense cumulée en USD : la passe s'arrête et aucun "
-                         "nouveau lot n'est déposé une fois atteint (défaut : aucun)")
-    ap.add_argument("--price-in", type=float, default=DEFAULT_PRICE_IN_USD_PER_MTOK,
-                    help="barème entrée, USD par million de jetons (valeur supposée)")
-    ap.add_argument("--price-out", type=float, default=DEFAULT_PRICE_OUT_USD_PER_MTOK,
-                    help="barème sortie, USD par million de jetons (valeur supposée)")
+                    help="seuil du compteur local en USD : arrête les nouveaux appels "
+                         "une fois atteint ; ne garantit pas un plafond de facturation "
+                         "(défaut : aucun)")
+    ap.add_argument("--price-in", type=float, default=None,
+                    help="tarif fixe d'entrée en USD par million de jetons")
+    ap.add_argument("--price-out", type=float, default=None,
+                    help="tarif fixe de sortie en USD par million de jetons")
     ap.add_argument("--base-url", default=DEFAULT_BASE_URL, help="endpoint primaire")
     ap.add_argument("--max-cells", type=int, default=300,
-                    help="cap dur du nombre de traductions par exécution (défaut 300, grain D "
-                         "#10043) : borne le coût d'une passe et protège contre un bug de hash "
-                         "qui déclencherait une passe complète (24 470 cellules). Neutre sur la gate.")
+                    help="cap du nombre de traductions par exécution (défaut 300, grain D "
+                         "#10043) : limite le nombre de requêtes prévues, sans garantir "
+                         "un plafond de facturation. Neutre sur la gate.")
     ap.add_argument("--limit", type=int, default=None,
                     help="[deprecated, alias de --max-cells] surcharge le cap si donné (backward "
                          "compat #10032). Préférer --max-cells.")
@@ -577,14 +657,17 @@ def main() -> int:
               f"depuis l'extraction CSV ({len(drifted_pairs)} paires "
               f"cel. x langue éligibles à retraduction) — #10287", file=sys.stderr)
 
-    plan = list(translation_plan(rows, langs, args.include_code, drifted=drifted_pairs))
+    # La relève et le statut portent sur le lot existant, non sur un nouveau plan.
+    plan = [] if args.batch in ("collect", "status") else list(
+        translation_plan(rows, langs, args.include_code, drifted=drifted_pairs))
     if args.smoke:
         first_idx = next((i for i, _ in plan), None)
         plan = [(i, lang) for i, lang in plan if i == first_idx] if first_idx is not None else []
 
     # dry-run : plan COMPLET (informatif) + cap appliqué en --apply (grain D #10043).
-    print(f"[plan] {len(plan)} traductions nécessaires "
-          f"({len(langs)} langue(s), include_code={args.include_code})", file=sys.stderr)
+    if args.batch not in ("collect", "status"):
+        print(f"[plan] {len(plan)} traductions nécessaires "
+              f"({len(langs)} langue(s), include_code={args.include_code})", file=sys.stderr)
     if len(plan) > effective_cap and not args.smoke:
         print(f"[cap] --apply sera borné à {effective_cap} traductions (--max-cells) ; "
               f"{len(plan) - effective_cap} attendront une passe ultérieure.", file=sys.stderr)

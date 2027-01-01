@@ -6,6 +6,8 @@
 
 > **Sources** : [MadAppGang/claudish](https://github.com/MadAppGang/claudish) (upstream open-source) · [jsboige/claudish](https://github.com/jsboige/claudish) (fork opérationnel du cluster MyIA) · [claudish.com](https://claudish.com)
 
+> **Complément d'état au 2026-12-31** : la cascade de secours a gagné, depuis l'état ci-dessous du 2026-10-21, le nominal par machine, la traversée d'urgence bornée (patience, budget, sonde de vivacité, renoncement `x-claudish-no-failover`), le maintien sur « occupé » et une seule réémission d'un rejet Codex sans son raisonnement rejoué. Détail et mesures : [docs/Cascades-De-Secours.md](docs/Cascades-De-Secours.md).
+
 ## Pourquoi une section Claudish ?
 
 Les assistants de code modernes parlent le **wire Anthropic** : ils adressent toujours `https://api.anthropic.com`. Quand on veut tirer parti d'autres fournisseurs — un modèle local illimité (GPU maison), un forfait de code économique (z.ai GLM), ou garder Anthropic pour le raisonnement lourd — on se heurte à un mur : le client ne sait parler qu'à Anthropic.
@@ -52,6 +54,7 @@ Client (Claude Code / bot / client OpenAI)
 | Document | Description |
 |----------|-------------|
 | [Claudish-Proxy.md](docs/Claudish-Proxy.md) | Le proxy en détail : wires, topologie hub/relais, cascade par rôle, connecter un agent ou un bot, avancées du fork, **récits de production et leçons transférables**, mesures de la flotte, variables d'environnement (**§8 : quel consommateur lit quelle variable**), dépannage |
+| [Cascades-De-Secours.md](docs/Cascades-De-Secours.md) | La cascade de secours en détail (état au 2026-12-31) : ce qui compte comme un mur, la boucle de résolution, le délai par marche, le maintien de session, les avis, les sauts de marche, la traversée d'urgence — et les épisodes datés qui l'ont réglée |
 | [MCP-Capability-Negotiation.md](docs/MCP-Capability-Negotiation.md) | Proposition d'août 2026 : laisser l'agent négocier ses capacités à la condensation — et ce que le fork en a construit depuis (§0) |
 | [claudish.env.secrets.example](configs/claudish.env.secrets.example) | Gabarit de configuration (placeholders uniquement — remplir avec vos valeurs) |
 | [Vibe-01-claude-code-via-claudish-Python.ipynb](notebooks/Vibe-01-claude-code-via-claudish-Python.ipynb) | Carnet pédagogique : interroger Claudish depuis Python |
