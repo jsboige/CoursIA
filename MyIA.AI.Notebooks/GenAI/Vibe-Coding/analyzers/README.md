@@ -37,14 +37,11 @@ analyseurs : un projet .NET `netstandard2.0` qui peut être packagé en
 | `AGSEC004` | `HttpClient.Get*/Post*/Put*/Delete*/Send*` avec URL non-constante (SSRF) | `httpClient.GetAsync(userInput)` |
 | `AGSEC005` | Littéral de chaîne commençant par un préfixe de credential connu (`sk-`, `ghp_`, `AKIA`, `AIza`, `hf_`, `xoxb-`, ...) | `const string apiKey = "sk-proj-..."` |
 
-Le pivot sémantique (`SemanticModel.GetConstantValue`) est ce qu'un `grep` naïf ne
-peut pas distinguer : une **littérale littérale** est sûre (l'agent a écrit
-`"notepad.exe"`), une **variable contrôlée par l'attaquant** ne se replie pas en
-constante et déclenche le diagnostic avec localisation précise. C'est exactement
-la capacité distinctive que l'axe Roslyn de l'Epic met en avant : la vérification
-se fait **dans la compilation**, pas en post-processing.
-
-La formulation « sûre » ci-dessus ne décrit que la valeur connue du compilateur : elle ne garantit pas que l'opération soit autorisée ou sans danger. De même, une valeur non constante n'est pas nécessairement contrôlée par un attaquant ; il faut examiner son origine et les vérifications appliquées.
+Le modèle sémantique (`SemanticModel.GetConstantValue`) permet de distinguer,
+pendant la compilation, un argument dont la valeur est connue du compilateur
+d'un argument non constant. Cette distinction ne démontre ni qu'une opération
+est autorisée, ni qu'une valeur non constante est contrôlée par un attaquant :
+il faut examiner l'origine des données et les vérifications appliquées.
 
 Pour `AGSEC005`, la logique est différente : pas de constante à vérifier —
 on cherche un **préfixe de credential connu** (`sk-`, `ghp_`, `AKIA`, ...)
@@ -82,20 +79,7 @@ Process.Start("/usr/bin/safe-tool", "--safe-flag", userInput);  // reviewed: whi
 #pragma warning restore AGSEC001
 ```
 
-Le contrat est **per-rule** : `disable AGSEC001` n'affecte que AGSEC001. Une
-directive **sans** identifiant (`#pragma warning disable`) éteint toutes les
-règles AGSEC* à ce site. Les séquences `disable … restore …` à l'intérieur
-d'un même bloc sont honorées (la dernière directive qui couvre la règle
-l'emporte). C'est exactement la sémantique que le compilateur applique aux
-CS-warnings ; la cohérence entre diagnostics compilateur et diagnostics
-analyzer est volontaire.
-
-L'implémentation (méthode `IsSuppressedByPragma`) marche les *leading trivia*
-du `SyntaxNode` suspect et cherche les `PragmaWarningDirectiveTrivia`
-correspondantes. C'est le pattern recommandé dans la doc Roslyn pour les
-`DiagnosticSuppressor`.
-
-Le contrôle local `IsSuppressedByPragma` examine les directives dans les *leading trivia* du nœud suspect ; il est appelé pour `AGSEC001` à `AGSEC004`, pas pour `AGSEC005`. Pour évaluer une portée de bloc, comparez les diagnostics effectivement émis par le compilateur avant, pendant et après cette portée plutôt que d'inférer le résultat du seul contrôle local.
+Le contrôle local `IsSuppressedByPragma` examine les directives dans les *leading trivia* du nœud suspect ; il est appelé pour `AGSEC001` à `AGSEC004`, pas pour `AGSEC005`. Il distingue notamment les identifiants de règle et les directives sans identifiant. Ce parcours local ne démontre pas à lui seul la portée complète d'une séquence `disable … restore …` dans un bloc : comparez les diagnostics effectivement émis par le compilateur avant, pendant et après cette portée.
 
 L'exemple ci-dessus ne permet pas, à lui seul, de démontrer la suppression : son premier argument est une chaîne constante, donc `AGSEC001` ne le signalerait déjà pas sans directive. Pour éprouver le pragma, comparez un appel dont le premier argument n'est pas constant, avec et sans suppression ; gardez les mêmes arguments et contrôles dans les deux cas.
 
