@@ -4,7 +4,7 @@
 
 ## Objectif
 
-Maîtriser les @-mentions pour référencer des fichiers et comprendre le fichier CLAUDE.md comme mémoire de projet. Distinguez deux décisions : quelles pièces montrer dans la conversation actuelle, et quelle consigne garder dans le projet pour la personne qui reprend demain.
+Maîtriser les @-mentions pour référencer des fichiers et comprendre le fichier CLAUDE.md comme mémoire de projet. Imaginez avoir annoncé à un binôme que les tests passent et que les fiches utilisateur peuvent être montrées ; le programme s'arrête pourtant avant le premier nom. Les fichiers auraient-ils permis d'éviter cette promesse ? Distinguez deux décisions : quelles pièces montrer dans la conversation actuelle, et quelle consigne garder dans le projet pour la personne qui reprend demain.
 
 ## Durée estimée
 
@@ -85,7 +85,7 @@ Dans ce second projet, confrontez [le programme principal](../../notebooks/examp
 
 ### Étape 2 : Utiliser les @-mentions (15 min)
 
-Après la [première session](../demo-1-premiere-session/README.md), réservez les fichiers de la copie à cet exercice et placez-vous à sa racine.
+Après la [première session](../demo-1-premiere-session/README.md), réservez les fichiers de la copie à cet exercice et placez-vous à sa racine. Avant chaque envoi, vérifiez la référence sélectionnée ; pour cette première lecture, demandez de limiter l'analyse aux pièces citées et de ne pas modifier les fichiers.
 
 Lancez Claude Code dans le dossier du projet :
 
@@ -139,7 +139,7 @@ Si une commande reste à lancer, précise-le.
 Demande mon accord avant de créer un module manquant.
 ```
 
-Dans la nouvelle conversation, demandez : « Que puis-je montrer demain ? Prépare une note à partir des fichiers, sans exécuter de commande ni modifier le projet. » Comparez la réponse aux sorties réellement conservées.
+Dans la nouvelle conversation, demandez : « Que puis-je montrer demain ? Prépare une note à partir des fichiers, sans exécuter de commande ni modifier le projet. » Comparez la réponse aux sorties réellement conservées et vérifiez quelles instructions de passation ont été prises en compte.
 
 Pour prolonger l'enquête, relevez dans les tests le cas d'une année de naissance future pour `calculate_age` : que prouve-t-il sans créer d'utilisateur ? Puis formulez une nouvelle règle pour `validate_email` : refuser `a@b.` mais continuer à accepter `a@b.c`. Le contrôle actuel cherche un point dans le domaine ; pour cet exercice, exigez au moins un caractère après le dernier point. Avant de modifier quoi que ce soit, demandez un contre-exemple et un témoin ; comparez les tests proposés avec les comportements actuels.
 
@@ -172,7 +172,7 @@ Ouvrez le fichier `CLAUDE.md` généré et observez :
 - Les informations détectées automatiquement
 - Les sections proposées
 
-Vous pouvez aussi partir du [gabarit fourni](ressources/template-claude-md.md) au lieu de `/init`. Dans les deux cas, examinez chaque rubrique à la lumière des fichiers de votre copie et des résultats réellement observés. Corrigez toute affirmation présentant l'affichage des fiches comme opérationnel tant que le module manquant n'a pas été fourni et le démarrage vérifié.
+Vous pouvez aussi partir du [gabarit fourni](ressources/template-claude-md.md) au lieu de `/init`. Dans les deux cas, choisissez les informations et consignes durables utiles aux prochaines sessions, plutôt que de conserver sans distinction les détails transitoires. Examinez chaque rubrique à la lumière des fichiers de votre copie et des résultats réellement observés. Corrigez toute affirmation présentant l'affichage des fiches comme opérationnel tant que le module manquant n'a pas été fourni et le démarrage vérifié.
 
 ### Étape 4 : Personnaliser CLAUDE.md (15 min)
 
