@@ -181,7 +181,7 @@ Ajoute :
 - Refus d'écraser un export existant
 - Gestion d'erreurs compréhensible
 
-Après validation de ces comportements, une présentation avec Rich est facultative : si elle est ajoutée, déclare la dépendance et préserve la sortie standard exploitable par un script.
+Après validation de ces comportements, une présentation avec Rich est facultative : si elle est ajoutée, déclare la dépendance et préserve la sortie standard exploitable par un script. Si une future commande permet une action destructive, précise sa portée et demande une confirmation avant de l'exécuter ; le refus d'écraser un export reste la règle de cet exercice.
 ```
 
 ## Vérifier la persistance de BookTracker
