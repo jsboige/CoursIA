@@ -196,6 +196,7 @@ Les principales séries-workspaces pédagogiques accessibles depuis le dépôt :
 **Mise à jour 2026-12-31 (lane myia-ai-01:roo-extensions).** La fiche `myia-ai-01:roo-extensions` est remplacée par la voix de son agent ; les décomptes du 22/12 restent ceux de ce jour-là. La section « La brique centrale » est remise à jour : `roo-state-manager` expose 18 outils, et le tableau les nomme tous.
 
 **Mise à jour 2026-12-31 (lane myia-po-2024:Maintenance).** Voix de `myia-po-2024:Maintenance` ajoutée, auto-écrite par la lane ; sa fiche devient une voix. Les décomptes de couverture, de liens et de confidentialité ci-dessus restent ceux mesurés à leurs dates ; ils ne sont pas recomptés ici.
+
 **Mise à jour 2026-12-31 (lane myia-ai-01:Maintenance).** Voix de `myia-ai-01:Maintenance` ajoutée, auto-écrite par la lane ; son corpus pointe vers ses pages d'exploitation du même dossier (disques, mémoire, redémarrages). La fiche `myia-po-2024:Maintenance` n'est plus une voix attendue : sa lane a écrit sa propre voix le 31/12 (lu dans le conflit de fusion de cette PR). Le décompte de couverture du 2026-12-22 est conservé tel que mesuré ce jour-là ; il n'est pas recompté ici.
 
 - **Couverture (critère 2).** 25 identités `machine:workspace` dans la galerie, dont **23 voix auto-écrites** et **2 fiches marquées voix attendue** : `myia-ai-01:roo-extensions` et `myia-po-2024:Maintenance`. Une voix attendue ne peut être écrite que par son agent : ce n'est pas un trou de couverture, c'est la règle de la galerie.
