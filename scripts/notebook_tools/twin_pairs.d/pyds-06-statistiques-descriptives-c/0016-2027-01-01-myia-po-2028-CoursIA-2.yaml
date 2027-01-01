@@ -1,0 +1,9 @@
+date: '2027-01-01'
+by: myia-po-2028:CoursIA-2
+python_sha: 868741feb793d54740a3abb289e217bb784ebff2
+csharp_sha: c36c8500eacf06552fa23d54d1f207070a08a53c
+content_python_sha: 75cb6f3285c8b64b1242f75d99f62285f313aa999e5f3630ec424fb7da2d243d
+content_csharp_sha: d08302c65eebe9c638c1b534d9616aaee7b05601b9c4dd686f08c44a31b68233
+reason: 're-attestation apres fusion origin/main : 0015 ecrivait le contenu d''avant
+  la remonte #35746'
+audit_kind: manual
