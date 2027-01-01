@@ -1,0 +1,9 @@
+date: '2027-01-01'
+by: myia-po-2028:CoursIA-2
+python_sha: ae2f1a064299cdf795588af1a8a43f81e56d0ccb
+csharp_sha: baa8b151bf772575e02cdb1135c797dac049520c
+content_python_sha: abde6d180a30c38dd70b699fff40905edc5f15b1e17f353fad8e5f8fe7aa8e7f
+content_csharp_sha: 447796b80435634690750ddd6a672eaf2a4a842d8426f945e36203350c8bb40e
+reason: 'Rescellement apres resolution du conflit de fusion main (navigation Lean-29
+  C#, commit 276c309da9) : le blob de tete differe de l attestation 0015'
+audit_kind: manual
