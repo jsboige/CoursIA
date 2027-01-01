@@ -13,8 +13,8 @@
   linéaire 3.31, addition et multiplication scalaire 3.34-3.40, produit
   matriciel 3.41-3.51, rang des colonnes et des lignes 3.52, transposée 3.54,
   factorisation colonne-ligne 3.56, égalité des rangs 3.57, rang 3.58). Les
-  exercices 3C.8, 3C.9, 3C.11, 3C.12, 3C.14, 3C.15, 3C.16 et 3C.17 sont prouvés ;
-  3C.5 reste une sorry-cible documentée (README.md §sorry). Restent
+  exercices 3C.8, 3C.9, 3C.11, 3C.12, 3C.14, 3C.15, 3C.16 et 3C.17 sont
+  prouvés, ainsi que 3C.5. Restent
   pour des tranches suivantes : 3.E (produits et quotients), 3.F (dualité),
   ainsi que le théorème d'extension 3.4 (`Basis.constr`), qui suppose ce
   vocabulaire.
@@ -288,11 +288,22 @@ theorem rang_transposee (A : Matrix (Fin m) (Fin n) K) :
 
 end OperationsMatricielles
 
+/-- Base indexée par `Fin (finrank K M)` d'un module de dimension finie :
+`Basis.ofVectorSpace` fournit une base à index abstrait ; la
+cardinalité de cet index vaut `finrank` (`finrank_eq_card_basis`), donc
+`Fintype.equivFinOfCardEq` la re-indexe sur `Fin (finrank K M)`. -/
+lemma fin_basis (M : Type*) [AddCommGroup M] [Module K M] [Module.Finite K M] :
+    Nonempty (Basis (Fin (finrank K M)) K M) := by
+  let b := Basis.ofVectorSpace K M
+  have hcard : Fintype.card (Basis.ofVectorSpaceIndex K M) = finrank K M :=
+    (finrank_eq_card_basis b).symm
+  exact ⟨b.reindex (Fintype.equivFinOfCardEq hcard)⟩
+
 /-! ### Exercices du chapitre 3, section 3.C (Axler, « Exercises 3C »)
 
-Six exercices délégués aux organes Mathlib (3C.8, 3C.9, 3C.11, 3C.12,
-3C.14, 3C.15) et une sorry-cible documentée (3C.5), comptée dans le
-sorry-baseline du lake (`README.md §sorry`). -/
+Neuf exercices prouvés (3C.8, 3C.9, 3C.11, 3C.12, 3C.14, 3C.15 délégués
+aux organes Mathlib, et 3C.5, 3C.16, 3C.17 prouvés ici) ; le lake ne
+compte plus de sorry-cible dans ce fichier. -/
 
 section Exercices3C
 
@@ -354,23 +365,130 @@ theorem exercice_3C_15 (A : Matrix (Fin m) (Fin n) K) (C : Matrix (Fin n) (Fin p
     (A * C)ᵀ = Cᵀ * Aᵀ :=
   Matrix.transpose_mul A C
 
-/-- Exercice **Axler 3C.5** (sorry-cible) : pour `T ∈ ℒ(V, W)` avec `V` et
-`W` de dimension finie, il existe une base `v` de `V` et une base `w` de `W`
+/-- Exercice **Axler 3C.5** : pour `T ∈ ℒ(V, W)` avec `V` et `W` de
+dimension finie, il existe une base `v` de `V` et une base `w` de `W`
 telles que toutes les entrées de `ℳ(T)` soient nulles sauf un bloc
 diagonal de `dim range T` entrées égales à 1 : l'entrée `(j, k)` vaut 1 si
 `j = k < dim range T`, 0 sinon.
 
-Cible prover : hard — partir du théorème du rang 3.21 et d'une base du noyau
-prolongée (`Basis.extend`), puis d'une base de `range T` prolongée ; restent
-à écrire les deux constructions de bases indexées par `Fin` et le calcul des
-entrées de `ℳ(T)`. Tenté : le plan par blocs seul ; la construction des
-bases reste à écrire. -/
+Preuve : compléments `S` de `ker T` et `U` de `range T`. La restriction de
+`T` à `S` est une équivalence linéaire sur `range T` ; on transporte une
+base de `range T` sur `S`, on combine avec une base de `ker T` (resp. de
+`U`) par `Basis.prod` et `Submodule.prodEquivOfIsCompl`, puis on re-indexe
+sur `Fin` par `finSumFinEquiv` et le théorème du rang
+(`finrank_range_add_finrank_ker`). Les entrées se lisent ensuite par
+`Basis.repr_self_apply`. -/
 theorem exercice_3C_5 (T : V →ₗ[K] W) [Module.Finite K V] [Module.Finite K W] :
     ∃ (v : Basis (Fin (finrank K V)) K V) (w : Basis (Fin (finrank K W)) K W),
       ∀ (j : Fin (finrank K W)) (k : Fin (finrank K V)),
         LinearMap.toMatrix v w T j k =
           if (j : ℕ) = (k : ℕ) ∧ (j : ℕ) < finrank K (LinearMap.range T) then 1 else 0 := by
-  sorry
+  classical
+  obtain ⟨S, hS⟩ := Submodule.exists_isCompl T.ker
+  obtain ⟨U, hU⟩ := Submodule.exists_isCompl T.range
+  obtain ⟨br⟩ := fin_basis (K := K) ↥T.range
+  obtain ⟨bk⟩ := fin_basis (K := K) ↥T.ker
+  obtain ⟨bu⟩ := fin_basis (K := K) ↥U
+  -- La restriction de `T` à `S` est bijective sur `range T`.
+  have hinj : Function.Injective (T.rangeRestrict.comp S.subtype) := by
+    intro x y hxy
+    have hT : T (x : V) = T (y : V) := by
+      have h := congrArg Subtype.val hxy
+      simpa using h
+    have hsub : ((x : V) - (y : V)) ∈ T.ker := by
+      rw [LinearMap.mem_ker, map_sub, hT, sub_self]
+    have hmem : ((x : V) - (y : V)) ∈ T.ker ⊓ S := ⟨hsub, sub_mem x.2 y.2⟩
+    rw [hS.disjoint.eq_bot] at hmem
+    have hzero : ((x : V) - (y : V)) = 0 := by simpa using hmem
+    exact Subtype.ext (sub_eq_zero.mp hzero)
+  have hsurj : Function.Surjective (T.rangeRestrict.comp S.subtype) := by
+    intro y
+    obtain ⟨x, hx⟩ := y.2
+    have hxsup : x ∈ T.ker ⊔ S := by
+      rw [hS.sup_eq_top]; exact Submodule.mem_top
+    rw [Submodule.mem_sup] at hxsup
+    obtain ⟨a, ha, b, hb, hab⟩ := hxsup
+    refine ⟨⟨b, hb⟩, ?_⟩
+    apply Subtype.ext
+    simp only [LinearMap.comp_apply, Submodule.coe_subtype,
+      LinearMap.codRestrict_apply]
+    have hTb : T b = T x := by
+      rw [← hab, map_add, LinearMap.mem_ker.mp ha, zero_add]
+    rw [hTb]; exact hx
+  let eS : ↥S ≃ₗ[K] ↥T.range :=
+    LinearEquiv.ofBijective (T.rangeRestrict.comp S.subtype) ⟨hinj, hsurj⟩
+  have heS_apply : ∀ x : ↥S, eS x = ⟨T (x : V), T.mem_range_self _⟩ := by
+    intro x
+    apply Subtype.ext
+    show ((T.rangeRestrict.comp S.subtype) x : W) = T (x : V)
+    rfl
+  let v0 : Basis (Fin (finrank K ↥T.range) ⊕ Fin (finrank K ↥T.ker)) K V :=
+    ((br.map eS.symm).prod bk).map (Submodule.prodEquivOfIsCompl S T.ker hS.symm)
+  let w0 : Basis (Fin (finrank K ↥T.range) ⊕ Fin (finrank K ↥U)) K W :=
+    (br.prod bu).map (Submodule.prodEquivOfIsCompl T.range U hU)
+  let ev : Fin (finrank K ↥T.range) ⊕ Fin (finrank K ↥T.ker) ≃ Fin (finrank K V) :=
+    finSumFinEquiv.trans (finCongr (finrank_range_add_finrank_ker T))
+  let ew : Fin (finrank K ↥T.range) ⊕ Fin (finrank K ↥U) ≃ Fin (finrank K W) :=
+    finSumFinEquiv.trans (finCongr (finrank_add_eq_of_isCompl hU))
+  refine ⟨v0.reindex ev, w0.reindex ew, ?_⟩
+  -- Valeurs des bases construites, sur les deux parties de la somme.
+  have hv_inl : ∀ i, v0.reindex ev (ev (Sum.inl i)) = ((eS.symm (br i) : ↥S) : V) := by
+    intro i
+    rw [Basis.reindex_apply, Equiv.symm_apply_apply, Basis.map_apply, Basis.prod_apply]
+    simp [Sum.elim_inl, Function.comp_apply, Basis.map_apply, LinearMap.inl_apply,
+      Submodule.coe_prodEquivOfIsCompl']
+  have hv_inr : ∀ i, v0.reindex ev (ev (Sum.inr i)) = ((bk i : ↥T.ker) : V) := by
+    intro i
+    rw [Basis.reindex_apply, Equiv.symm_apply_apply, Basis.map_apply, Basis.prod_apply]
+    simp [Sum.elim_inr, Function.comp_apply, LinearMap.inr_apply,
+      Submodule.coe_prodEquivOfIsCompl']
+  have hw_inl : ∀ i, w0.reindex ew (ew (Sum.inl i)) = ((br i : ↥T.range) : W) := by
+    intro i
+    rw [Basis.reindex_apply, Equiv.symm_apply_apply, Basis.map_apply, Basis.prod_apply]
+    simp [Sum.elim_inl, Function.comp_apply, LinearMap.inl_apply,
+      Submodule.coe_prodEquivOfIsCompl']
+  have hw_inr : ∀ i, w0.reindex ew (ew (Sum.inr i)) = ((bu i : ↥U) : W) := by
+    intro i
+    rw [Basis.reindex_apply, Equiv.symm_apply_apply, Basis.map_apply, Basis.prod_apply]
+    simp [Sum.elim_inr, Function.comp_apply, LinearMap.inr_apply,
+      Submodule.coe_prodEquivOfIsCompl']
+  have hT_inl : ∀ i, T ((eS.symm (br i) : ↥S) : V) = ((br i : ↥T.range) : W) := by
+    intro i
+    have h := congrArg Subtype.val (eS.apply_symm_apply (br i))
+    rw [heS_apply] at h
+    exact h
+  have hT_inr : ∀ i, T ((bk i : ↥T.ker) : V) = 0 :=
+    fun i => LinearMap.mem_ker.mp (bk i).2
+  -- Valeurs des index `Fin` après re-indexage.
+  have hval_inl_ev : ∀ (i : Fin (finrank K ↥T.range)), (ev (Sum.inl i) : ℕ) = i.val := by
+    intro i; simp [ev]
+  have hval_inl_ew : ∀ (i : Fin (finrank K ↥T.range)), (ew (Sum.inl i) : ℕ) = i.val := by
+    intro i; simp [ew]
+  have hval_inr_ev : ∀ (i : Fin (finrank K ↥T.ker)),
+      (ev (Sum.inr i) : ℕ) = finrank K ↥T.range + i.val := by
+    intro i; simp [ev]
+  intro j k
+  rw [LinearMap.toMatrix_apply]
+  rcases h : ev.symm k with i | i
+  · have hk : ev (Sum.inl i) = k := by rw [← h]; exact ev.apply_symm_apply k
+    subst hk
+    rw [hv_inl i, hT_inl i, ← hw_inl i, Basis.repr_self_apply]
+    by_cases hj : ew (Sum.inl i) = j
+    · rw [if_pos hj, if_pos]
+      exact ⟨by rw [← hj, hval_inl_ew, hval_inl_ev], by rw [← hj, hval_inl_ew]; exact i.isLt⟩
+    · rw [if_neg hj, if_neg]
+      intro hcond
+      apply hj
+      apply Fin.ext
+      rw [hval_inl_ew, hcond.1, hval_inl_ev]
+  · have hk : ev (Sum.inr i) = k := by rw [← h]; exact ev.apply_symm_apply k
+    subst hk
+    rw [hv_inr i, hT_inr i, map_zero, Finsupp.zero_apply]
+    symm
+    refine if_neg (fun hcond => ?_)
+    rw [hval_inr_ev] at hcond
+    rw [hcond.1] at hcond
+    exact absurd hcond.2 (not_lt.mpr (Nat.le_add_right _ _))
 
 /-- Exercice **Axler 3C.16** : une matrice non nulle `A` est de rang 1 si
 et seulement si `A_{j,k} = c_j d_k` pour deux vecteurs `c` et `d`
