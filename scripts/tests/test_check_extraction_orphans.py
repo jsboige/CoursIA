@@ -917,5 +917,94 @@ def test_queue_partagee_signalee(tmp_path, monkeypatch):
     assert rc == 1, out
 
 
+def _depot_avec_sous_module(repo: Path, citation: str) -> None:
+    """Depot jouet : un sous-module `serie/SMT/Automata` deplace vers
+    `serie/SolveursSMT/Automata`, et un README qui cite `citation`."""
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    sha = "1" * 40
+    _git(repo, "update-index", "--add", "--cacheinfo",
+         f"160000,{sha},serie/SMT/Automata")
+    _git(repo, "-c", "user.email=t@t.t", "-c", "user.name=t",
+         "commit", "-q", "-m", "base")
+    (repo / "README.md").write_text(citation + chr(10), encoding="utf-8")
+    _git(repo, "add", "README.md")
+    _git(repo, "update-index", "--force-remove", "serie/SMT/Automata")
+    _git(repo, "update-index", "--add", "--cacheinfo",
+         f"160000,{sha},serie/SolveursSMT/Automata")
+    _git(repo, "-c", "user.email=t@t.t", "-c", "user.name=t",
+         "commit", "-q", "-m", "move")
+
+
+def test_sous_module_deplace_cite_au_nouveau_chemin(tmp_path, monkeypatch):
+    """Un sous-module est un objet `commit`, pas un `blob` : son nouveau
+    chemin doit compter comme existant (#36179)."""
+    repo = tmp_path / "gitlink1"
+    _depot_avec_sous_module(
+        repo, "[automates](serie/SolveursSMT/Automata) et "
+              "`serie/SolveursSMT/Automata`")
+    rc, out = _run(repo, monkeypatch)
+    assert "serie/SMT/Automata" in out["removed"], out
+    assert out["findings"] == [], out["findings"]
+    assert rc == 0, out
+
+
+def test_sous_module_deplace_cite_a_l_ancien_chemin(tmp_path, monkeypatch):
+    """Controle negatif : la citation restee sur l'ancien chemin est
+    toujours signalee."""
+    repo = tmp_path / "gitlink2"
+    _depot_avec_sous_module(repo, "[automates](serie/SMT/Automata)")
+    rc, out = _run(repo, monkeypatch)
+    assert [f["consumer"] for f in out["findings"]] == ["README.md"], out
+    assert rc == 1, out
+
+
+@pytest.mark.parametrize("citation", [
+    "le sous-module `SolveursSMT/Automata` (sans la racine)",
+    "[carnet 1](Automata-01-AutomatesFinis-Python.ipynb)",
+])
+def test_aiguille_au_milieu_d_un_nom_non_signalee(
+        tmp_path, monkeypatch, citation):
+    """`SMT/Automata` dans `SolveursSMT/Automata` et `Automata` au debut de
+    `Automata-01-...` nomment autre chose que le chemin retire (#36179)."""
+    repo = tmp_path / "nom1"
+    _depot_avec_sous_module(repo, citation)
+    rc, out = _run(repo, monkeypatch)
+    assert out["findings"] == [], out["findings"]
+    assert rc == 0, out
+
+
+def test_dossier_vivant_de_meme_nom_non_signale(tmp_path, monkeypatch):
+    """`Automata/README.md`, lu depuis un dossier qui porte son propre
+    `Automata/`, designe ce dossier vivant et non le sous-module retire."""
+    repo = tmp_path / "nom3"
+    _depot_avec_sous_module(repo, "[automates](Automata/README.md)")
+    (repo / "Automata").mkdir()
+    (repo / "Automata" / "README.md").write_text("x" + chr(10),
+                                                 encoding="utf-8")
+    _commit_all(repo, "dossier voisin")
+    rc, out = _run(repo, monkeypatch, base="HEAD~2")
+    assert out["findings"] == [], out["findings"]
+    assert rc == 0, out
+
+
+@pytest.mark.parametrize("citation", [
+    "le sous-module `SMT/Automata`",
+    "voir SMT/Automata.",
+    '"texte": "premiere ligne\\nSMT/Automata"',
+    "`SMT/Automata/README.md`",
+    "[automates](Automata)",
+])
+def test_aiguille_bornee_reste_signalee(tmp_path, monkeypatch, citation):
+    """Controle negatif : bornee comme un nom, la citation pendante reste
+    signalee, y compris avant un point final, apres un echappement ou quand
+    elle se prolonge dans le dossier retire."""
+    repo = tmp_path / "nom2"
+    _depot_avec_sous_module(repo, citation)
+    rc, out = _run(repo, monkeypatch)
+    assert [f["consumer"] for f in out["findings"]] == ["README.md"], out
+    assert rc == 1, out
+
+
 def test_self_test_zero_echec():
     assert mod.self_test() == 0

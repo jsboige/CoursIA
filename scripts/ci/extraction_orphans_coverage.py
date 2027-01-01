@@ -620,6 +620,36 @@ def needles_for(removed: str, consumer: str, resolver) -> list[tuple[str, str]]:
     return [(f, n) for f, n in out if n]
 
 
+def _is_name_char(char: str) -> bool:
+    return char.isalnum() or char in "_-"
+
+
+def is_whole_name(blob: str, start: int, end: int) -> bool:
+    """Vrai si `blob[start:end]` est borne a gauche et a droite comme un nom.
+
+    Une aiguille trouvee AU MILIEU d'un nom plus long designe un autre
+    fichier : `SMT/Z3.Linq` dans `SolveursSMT/Z3.Linq`, ou `Automata` au debut
+    de `Automata-01-AutomatesFinis-Python.ipynb` (mesures sur #36179).
+
+    Deux cas restent des citations, et restent signales : un point de fin de
+    phrase a droite (seul un point SUIVI d'un caractere de nom prolonge le
+    nom), et une sequence d'echappement a gauche (`\\nSMT/Automata` dans un
+    JSON ou une chaine Python : la lettre appartient a l'echappement).
+    """
+    if start > 0 and _is_name_char(blob[start - 1]):
+        escaped = (blob[start - 1] in "nrt" and start > 1
+                   and blob[start - 2] == "\\")
+        if not escaped:
+            return False
+    if end < len(blob):
+        if _is_name_char(blob[end]):
+            return False
+        if (blob[end] == "." and end + 1 < len(blob)
+                and _is_name_char(blob[end + 1])):
+            return False
+    return True
+
+
 def occurrence_uncovered(blob: str, needle: str, consumer_dir: str,
                          tree_files: set[str], require_link: bool = False,
                          notebooks_relative: bool = False,
@@ -634,6 +664,9 @@ def occurrence_uncovered(blob: str, needle: str, consumer_dir: str,
     basename comme suffixe, il ne doit pas etre re-signe. Strictement plus
     etroit qu'un test de sous-chaine : aucune occurrence couverte n'ajoute
     de finding, seules les occurrences non couvertes comptent.
+
+    Une occurrence prise au milieu d'un nom plus long n'en est pas une :
+    voir `is_whole_name`.
 
     require_link (forme basename seule) : une occurrence ne compte que si elle
     est une CIBLE de lien markdown (precedee de `](`). Un bare basename dans
@@ -684,6 +717,9 @@ def occurrence_uncovered(blob: str, needle: str, consumer_dir: str,
             return False
         j = i + len(needle)
         if require_link and blob[max(0, i - 2):i] != "](":
+            start = j
+            continue
+        if not is_whole_name(blob, i, j):
             start = j
             continue
         k = i
