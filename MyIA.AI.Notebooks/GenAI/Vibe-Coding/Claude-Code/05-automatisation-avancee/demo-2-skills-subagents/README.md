@@ -90,7 +90,7 @@ Si le fichier ne calcule aucune dispersion, signale-le et arrête la revue.
 
 À la racine du projet, vérifiez que la compétence figure au menu, puis invoquez `/revue-calcul mesures.py` avec des permissions limitées à la lecture. Cherchez une prédiction chiffrée et une référence à la soustraction. Essayez ensuite `/revue-calcul bonjour.py` sur un fichier qui ne contient que `print("Bonjour")` ; comparez les réponses. L'option de frontmatter réserve ici son invocation à l'utilisateur. Consultez `claude --version` et l'aide de votre installation avant cet essai. Le [guide des carnets](../../notebooks/README.md#réponses-qui-décrivent-votre-propre-configuration-claude-code) décrit un mode sûr qui désactive les personnalisations, dont les skills : vérifiez la configuration active si la compétence n'apparaît pas, sans désactiver les protections nécessaires à votre environnement.
 
-Pour reproduire le phénomène sans appel à un modèle, exécutez cet exemple sur des séries non vides :
+Dans un dossier d'essai, créez `mesures.py` avec l'exemple suivant, inspiré de Vibe-04. Avant de le lancer sans appel à un modèle, dessinez les trois positions autour de leur moyenne et prédisez la dispersion. Les séries sont non vides :
 
 ```python
 from math import sqrt
@@ -123,7 +123,7 @@ Un sous-agent dispose de son propre contexte : il peut ne pas avoir accès à la
 
 Par exemple, demandez à Explore de lire `mesures.py` sans le modifier, de calculer l'écart-type attendu pour les deux séries, puis de citer les lignes pertinentes et de proposer une vérification indépendante. Confiez à un lecteur la comparaison des coûts et à un autre la conception d'un test de non-régression. Pour chaque changement proposé, consignez le bénéfice attendu, la propriété à préserver et l'essai qui départagerait les solutions. Un flux impossible à rejouer peut rendre un calcul en deux passages inapplicable malgré son exactitude.
 
-Dans la synthèse, comparez aussi la lisibilité des solutions avec leur coût et leur exactitude : ces critères peuvent conduire à des choix différents selon le contexte.
+Rassemblez les conclusions des lecteurs dans un court rapport : comparez la lisibilité des solutions avec leur coût et leur exactitude, puis confrontez leurs prédictions aux observations. Ces critères peuvent conduire à des choix différents selon le contexte. Dans la méthode de Welford, la moyenne et la somme des carrés des écarts sont actualisées progressivement : un parcours unique laisse donc plusieurs choix d'algorithme.
 
 Pour une compétence de conception d'API FastAPI, remontez d'une route au service appelé et vérifiez que les imports des modèles existent dans le projet. Consultez la [référence des skills](https://code.claude.com/docs/en/skills) et limitez les permissions à la lecture pour l'essai de revue.
 
