@@ -698,7 +698,7 @@ class: nb-map nb-k96
 
 # SAT et SMT avec Z3 : modéliser, résoudre, expliquer
 
-<p class="nb-lead">DPLL et la recherche locale tournent au cœur des solveurs modernes. La série SMT s’en sert à travers Z3 : on écrit le modèle, le solveur cherche — et tout l’art est dans le modèle.</p>
+<p class="nb-lead">DPLL et la recherche locale tournent au cœur des solveurs modernes. La série SMT s’en sert à travers Z3 : on écrit le modèle, le solveur cherche — et tout l’art est dans le modèle. Sans notebook, gardez l’idée : le labo Z3-01 montre sur trois exemples qu’un modèle bien écrit suffit, sans algorithme de recherche à coder.</p>
 
 <div class="nb-grid nb-cols-3">
 
@@ -724,7 +724,7 @@ class: nb-concept nb-center nb-k90
 
 # Le Sudoku en contraintes : le modèle fait le travail
 
-<p class="nb-lead">Un humain résout un Sudoku avec des techniques ; Z3 ne reçoit que la description de ce qu’est une grille valide. La modélisation déclarative remplace l’algorithme.</p>
+<p class="nb-lead">Un humain résout un Sudoku avec des techniques ; Z3 ne reçoit que la description de ce qu’est une grille valide. La modélisation déclarative remplace l’algorithme. Le labo Z3-02 construit exactement ce modèle (81 variables, 27 contraintes <code>Distinct</code>) et obtient la grille complétée en une seule réponse <code>sat</code>.</p>
 
 <div class="nb-grid nb-cols-2">
 
@@ -846,7 +846,7 @@ class: nb-map nb-k96
 
 # Logiques formelles avec Tweety : écrire, interroger, certifier
 
-<p class="nb-lead">TweetyProject offre une bibliothèque Java de logiques, appelée ici depuis Python ou C#. Les labos les plus récents font répondre Tweety, puis certifier la réponse par le noyau de Lean.</p>
+<p class="nb-lead">TweetyProject offre une bibliothèque Java de logiques, appelée ici depuis Python ou C#. Les labos les plus récents font répondre Tweety, puis certifier la réponse par le noyau de Lean. Sans le labo, retenez la division du travail : Tweety écrit et interroge la base, Lean vérifie que la réponse est bien prouvée — deux contrôles indépendants du même résultat.</p>
 
 <div class="nb-grid nb-cols-3">
 
@@ -1551,7 +1551,7 @@ class: nb-concept nb-center nb-k94
 
 # Logique modale : Kripke répond, Lean certifie
 
-<p class="nb-lead">Un schéma modal (T, 4, 5) est valide sur une classe de cadres de Kripke. Le labo vérifie cette correspondance de deux façons indépendantes : par calcul sur des cadres finis, puis par preuve dans le noyau de Lean.</p>
+<p class="nb-lead">Un schéma modal (T, 4, 5) est valide sur une classe de cadres de Kripke. Le labo vérifie cette correspondance de deux façons indépendantes : par calcul sur des cadres finis, puis par preuve dans le noyau de Lean. Le résultat, sans le labo : les trois schémas sont invalides en général, et chaque contre-modèle trouvé par calcul est refait en preuve Lean.</p>
 
 <div class="nb-grid nb-cols-2">
 
