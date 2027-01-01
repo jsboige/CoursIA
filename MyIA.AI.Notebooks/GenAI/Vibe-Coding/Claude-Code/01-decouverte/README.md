@@ -31,8 +31,10 @@ La voie native ne nécessite pas Node.js, contrairement à npm. Vérifiez la com
 
 | Demo | Titre | Durée | Description |
 |------|-------|-------|-------------|
-| 1 | [Première Session](demo-1-premiere-session/) | 45 min | Installation, première interaction et comparaison d'une question isolée avec un dialogue repris sur les mêmes données |
-| 2 | [Références et Contexte](demo-2-references-contexte/) | 45 min | @-mentions, CLAUDE.md et essai d'une consigne de projet dans une nouvelle conversation |
+| 1 | [Première Session](demo-1-premiere-session/) | 45 min | Installation, configuration et première interaction |
+| 2 | [Références et Contexte](demo-2-references-contexte/) | 45 min | @-mentions, CLAUDE.md et gestion du contexte |
+
+Dans la première démonstration, comparez une question isolée avec un dialogue repris sur les mêmes données ; dans la seconde, essayez une consigne de projet dans une nouvelle conversation.
 
 ## Démos
 
