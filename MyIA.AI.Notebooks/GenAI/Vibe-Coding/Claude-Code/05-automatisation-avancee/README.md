@@ -63,6 +63,8 @@ Pour une tâche familière, commencez par créer une commande sur une copie de t
 | 2 | [Skills et Subagents](demo-2-skills-subagents/) | 60 min | Skills réutilisables et orchestration |
 | 3 | [MCP et Hooks](demo-3-mcp-hooks/) | 50 min | Intégrations et automatisations |
 
+Pour choisir un point d'entrée, la première démonstration convient à la découverte ; les exercices sur les sous-agents, puis sur MCP et les hooks, proposent des approfondissements de niveau licence. Ces repères n'empêchent pas d'adapter le parcours à votre expérience.
+
 ## Démos
 
 ### Demo 1 - Slash Commands Personnalisés
