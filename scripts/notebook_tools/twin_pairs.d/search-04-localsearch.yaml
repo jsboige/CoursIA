@@ -3,6 +3,13 @@
   python: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch-Python.ipynb
   csharp: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch-CSharp.ipynb
   rust: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch-Rust.ipynb
+  engines:
+    python: {engine: "Hill climbing ecrit dans le carnet Python", entry: "hill_climbing_1d"}
+    csharp: {engine: "Hill climbing ecrit dans le carnet C#", entry: "HillClimbing"}
+    rust: {engine: "Hill climbing ecrit dans le carnet Rust", entry: "hill_climbing_1d"}
+  # Les implementations sont des ports pedagogiques : ce champ ne certifie pas
+  # une conception ou une validation independante des resultats.
+  implementation_independence: independent-rewrite
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Recursion/classique in-scratch pedagogique Local Search (hill-climbing, simulated annealing, local beam search) portee sur paysages discrets (StdLib Python + numpy helper, BCL pure C# avec System.Random.Shared .NET 9). Les DEUX cotes implementent les MEMES algorithmes locaux (AIMA ch.4) en from-scratch -- la portabilite cross-lang est dans le pseudo-code specifique par Russell/Norvig. Pas de lib SOTA Python `simanneal` est un jouet non-maintained, aucun moteur Local Search SOTA de reference n'existe dans l'un ou l'autre ecosysteme pour ce paradigme. Verdict SOTA-OK (solver-free by design des deux cotes, aucune asymetrie a corriger)."
