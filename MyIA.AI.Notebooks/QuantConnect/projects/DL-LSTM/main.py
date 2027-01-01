@@ -84,10 +84,13 @@ class DLLSTMAlgorithm(QCAlgorithm):
         # qui demande 756 barres journalieres dans Initialize, depart au
         # 2026-06-10) : une sonde qui rejoue cette demande lit 756 barres du
         # 2023-06-05 au 2026-06-09 -- la derniere est la veille du premier jour
-        # negocie -- et les bornes scaler_min / scaler_max du checkpoint sont
-        # les extremes de cette fenetre (mesure du 2027-01-01 ; voir la section
-        # "Borne temporelle de l'apprentissage" du README). Le backtest commence
-        # apres ces trois historiques.
+        # negocie. Ce que la sonde observe, c'est son propre rejeu : le run du
+        # trainer qui a ecrit le checkpoint n'a pas ete observe. Le
+        # rapprochement entre les deux repose sur l'egalite des bornes
+        # scaler_min / scaler_max du checkpoint avec les extremes de cette
+        # fenetre (mesure du 2027-01-01 ; voir la section "Borne temporelle de
+        # l'apprentissage" du README) -- c'est une inference, pas une
+        # observation. Le backtest commence apres ces trois historiques.
         self.SetStartDate(2026, 6, 10)
         self.SetEndDate(2027, 1, 1)
         self.SetCash(100000)
@@ -130,10 +133,12 @@ class DLLSTMAlgorithm(QCAlgorithm):
             if model_bytes is None:
                 raise ValueError("lecture nulle depuis l'ObjectStore")
             buffer = BytesIO(bytes(model_bytes))
-            # weights_only=False : le checkpoint contient des scalaires NumPy
-            # (scaler_min, scaler_max) en plus du state_dict ; source de confiance
-            # puisque ecrit par le carnet (cf. cellule de verification du carnet).
-            checkpoint = torch.load(buffer, map_location='cpu', weights_only=False)
+            # Chargement sur (weights_only=True) : le chargeur sur ne materialize
+            # que des tenseurs et des nombres Python ordinaires, sans jamais
+            # reconstruire un objet arbitraire. Le carnet ecrit des `float(...)`
+            # (et non des scalaires NumPy) pour `scaler_min` / `scaler_max` :
+            # c'est la condition pour que ce mode sur accepte le checkpoint.
+            checkpoint = torch.load(buffer, map_location='cpu', weights_only=True)
 
             self.scaler_min = float(checkpoint['scaler_min'])
             self.scaler_max = float(checkpoint['scaler_max'])

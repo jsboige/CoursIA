@@ -2,10 +2,8 @@
 from AlgorithmImports import *
 #endregion
 
-import joblib
 import json
 import numpy as np
-from io import BytesIO
 
 
 # Ordre de reference des quinze variables de QC-Py-Research-01-Classification-Python.ipynb
@@ -93,10 +91,69 @@ def compute_features(closes):
     }
 
 
+class JsonForest:
+    """Foret de classification lue depuis un JSON, sans deserialisation pickle.
+
+    Le carnet entrainant un `RandomForestClassifier` de scikit-learn, le modele
+    est ecrit sous la forme d'une liste d'arbres (enfants, seuil, repartition
+    des classes aux feuilles). Cette classe reproduit la regle de
+    `RandomForestClassifier.predict_proba` : moyenne, sur les arbres, de la
+    repartition des classes a la feuille atteinte.
+
+    Format ecrit par le carnet (QC-Py-Research-01-Classification-Python.ipynb) :
+
+        {'format': 'coursia-json-forest-v1',
+         'classes': [0, 1],
+         'trees': [{'children_left': [...], 'children_right': [...],
+                    'feature': [...], 'threshold': [...],
+                    'value': [[p_classe_0, p_classe_1], ...]}, ...]}
+
+    `value` est la repartition des classes du noeud ; elle est renormalisee a
+    la feuille, comme le fait scikit-learn.
+    """
+
+    FORMAT = 'coursia-json-forest-v1'
+
+    def __init__(self, payload):
+        if not isinstance(payload, dict) or payload.get('format') != self.FORMAT:
+            seen = payload.get('format') if isinstance(payload, dict) else type(payload).__name__
+            raise ValueError(
+                f"format de foret inconnu (attendu '{self.FORMAT}'), lu : {seen}"
+            )
+        self.classes_ = np.array(payload['classes'], dtype=int)
+        self._trees = payload['trees']
+        if not self._trees:
+            raise ValueError("foret sans arbre")
+
+    @property
+    def n_trees(self):
+        return len(self._trees)
+
+    def predict_proba(self, X):
+        """Probabilites de classe, comme `RandomForestClassifier.predict_proba`."""
+        X = np.atleast_2d(np.asarray(X, dtype=float))
+        out = np.zeros((X.shape[0], len(self.classes_)), dtype=float)
+        for tree in self._trees:
+            left = tree['children_left']
+            right = tree['children_right']
+            feature = tree['feature']
+            threshold = tree['threshold']
+            value = tree['value']
+            for i in range(X.shape[0]):
+                node = 0
+                while left[node] != -1:
+                    node = left[node] if X[i, feature[node]] <= threshold[node] else right[node]
+                leaf = value[node]
+                total = float(sum(leaf))
+                if total > 0.0:
+                    out[i] += [v / total for v in leaf]
+        return out / len(self._trees)
+
+
 class MLClassificationAlgorithm(QCAlgorithm):
     """
     Algorithme de trading utilisant un modele de classification ML
-    (RandomForest) charge depuis ObjectStore.
+    (RandomForest) charge depuis ObjectStore, sous forme JSON.
 
     Workflow:
     1. Entrainer le modele dans QC-Py-Research-01-Classification-Python.ipynb
@@ -163,8 +220,10 @@ class MLClassificationAlgorithm(QCAlgorithm):
             model_bytes = self.ObjectStore.ReadBytes(self.MODEL_KEY)
             if model_bytes is None:
                 raise ValueError("lecture nulle depuis l'ObjectStore")
-            # Producer = pickle.dumps dans le carnet ; joblib.load lit un flux pickle
-            model = joblib.load(BytesIO(bytes(model_bytes)))
+            # Producer = carnet de recherche, qui ecrit le modele en JSON
+            # (liste d'arbres) ; aucun pickle n'est deserialise ici.
+            payload = json.loads(bytes(model_bytes).decode('utf-8'))
+            model = JsonForest(payload)
         except Exception as e:
             raise RuntimeError(
                 f"Modele '{self.MODEL_KEY}' illisible : {e}. Re-executer "
@@ -185,7 +244,8 @@ class MLClassificationAlgorithm(QCAlgorithm):
             except Exception as e:
                 self.Log(f"Configuration '{self.CONFIG_KEY}' illisible, colonnes de reference gardees: {e}")
 
-        self.Log(f"Modele charge: {type(self.model).__name__}")
+        self.Log(f"Modele charge: foret JSON, {self.model.n_trees} arbres, "
+                 f"classes {list(self.model.classes_)}")
         if 'accuracy_test' in self.config:
             self.Log(f"Accuracy test: {self.config['accuracy_test']:.2%}")
 

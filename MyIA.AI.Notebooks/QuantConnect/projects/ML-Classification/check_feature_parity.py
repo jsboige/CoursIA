@@ -154,7 +154,7 @@ def main() -> int:
     alg.Log = lambda msg: None
     for label, store in (
         ("cle absente", _FakeStore({})),
-        ("octets illisibles", _FakeStore({module.MLClassificationAlgorithm.MODEL_KEY: b"pas un pickle"})),
+        ("octets illisibles", _FakeStore({module.MLClassificationAlgorithm.MODEL_KEY: b"pas un JSON"})),
     ):
         alg.ObjectStore = store
         try:

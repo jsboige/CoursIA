@@ -9,7 +9,11 @@ Le controle verifie :
   1. le checkpoint du carnet se charge dans le reseau de main.py (memes cles, memes tailles) ;
   2. une meme fenetre de soixante clotures donne la meme prevision des deux cotes ;
   3. un modele absent ou illisible, et un checkpoint du modele bidirectionnel d'avant
-     (controle negatif), arretent le chargement avec une erreur explicite.
+     (controle negatif), arretent le chargement avec une erreur explicite ;
+  4. le chargement sur (`weights_only=True`) accepte le checkpoint ecrit par le carnet,
+     et refuse l'ancien format (bornes en scalaires NumPy) ;
+  5. le carnet compagnon ecrit bien les bornes en `float` et ne contient plus
+     aucun chargement en `weights_only=False`.
 
 Usage : python projects/DL-LSTM/check_prediction_parity.py
 Code de sortie 0 si tous les controles passent, 1 sinon.
@@ -17,6 +21,7 @@ Code de sortie 0 si tous les controles passent, 1 sinon.
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
 import types
 from io import BytesIO
@@ -26,6 +31,23 @@ import numpy as np
 import torch
 import torch.nn as nn
 from sklearn.preprocessing import MinMaxScaler
+
+# Carnet compagnon : le controle joint verifie aussi, sans QuantConnect, que
+# le carnet ecrit les bornes en `float` et charge en mode sur.
+NOTEBOOK = (Path(__file__).resolve().parents[2]
+            / 'Python' / 'research' / 'QC-Py-Research-02-LSTM-Python.ipynb')
+
+
+def _code_cells(path):
+    """Cellules de code du carnet, en texte."""
+    nb = json.loads(Path(path).read_text(encoding='utf-8'))
+    out = []
+    for cell in nb['cells']:
+        if cell.get('cell_type') != 'code':
+            continue
+        src = cell['source']
+        out.append(''.join(src) if isinstance(src, list) else src)
+    return out
 
 
 def _load_main():
@@ -122,8 +144,11 @@ def main() -> int:
         'hidden_size': 50,
         'num_layers': 2,
         'seq_length': seq_length,
-        'scaler_min': scaler.data_min_[0],
-        'scaler_max': scaler.data_max_[0],
+        # Bornes en `float` Python, comme les ecrit le carnet compagnon
+        # (cellule de sauvegarde) : le mode sur `weights_only=True` n'accepte
+        # que des tenseurs et des nombres Python ordinaires.
+        'scaler_min': float(scaler.data_min_[0]),
+        'scaler_max': float(scaler.data_max_[0]),
     }
     torch.save(checkpoint, buffer)
     payload = buffer.getvalue()
@@ -131,12 +156,28 @@ def main() -> int:
           f"scaler_min={type(checkpoint['scaler_min']).__name__}, "
           f"scaler_max={type(checkpoint['scaler_max']).__name__}")
 
-    # Ce que weights_only=True (defaut PyTorch >= 2.6) ferait de ce checkpoint
+    # Chargement sur : le checkpoint du carnet doit passer sans deserialisation
+    # d'objet arbitraire.
     try:
         torch.load(BytesIO(payload), map_location='cpu', weights_only=True)
-        print("weights_only=True : chargement accepte (inattendu)")
+        print("weights_only=True : chargement accepte (attendu)")
     except Exception as exc:
-        print(f"weights_only=True : refus ({type(exc).__name__}) -> weights_only=False est necessaire")
+        print(f"weights_only=True : REFUS ({type(exc).__name__}: {exc}) -> ECHEC")
+        ok = False
+
+    # Controle negatif : l'ancien format (bornes en scalaires NumPy) est refuse
+    # par le mode sur -- c'est ce que le correctif du carnet elimine.
+    old_checkpoint = dict(checkpoint)
+    old_checkpoint['scaler_min'] = scaler.data_min_[0]
+    old_checkpoint['scaler_max'] = scaler.data_max_[0]
+    old_buffer = BytesIO()
+    torch.save(old_checkpoint, old_buffer)
+    try:
+        torch.load(BytesIO(old_buffer.getvalue()), map_location='cpu', weights_only=True)
+        print("controle negatif (bornes NumPy) -> ECHEC (chargement accepte)")
+        ok = False
+    except Exception as exc:
+        print(f"controle negatif (bornes NumPy) -> refuse comme attendu : {type(exc).__name__}")
 
     # --- 1. Chargement dans main.py ---
     print("\n== 1. Chargement du checkpoint du carnet par main.py ==")
@@ -189,6 +230,19 @@ def main() -> int:
     except RuntimeError as exc:
         first_line = str(exc).splitlines()[0]
         print(f"controle negatif (ancien reseau bidirectionnel) -> refuse comme attendu : {first_line}")
+
+    # --- 4. Le carnet compagnon ecrit-il les bornes en `float` et charge-t-il en mode sur ? ---
+    print("\n== 4. Carnet compagnon : ecriture en float et chargement sur ==")
+    joined = "\n".join(_code_cells(NOTEBOOK))
+    checks = (
+        ("bornes ecrites en float(scaler.data_min_[0]) / float(scaler.data_max_[0])",
+         "float(scaler.data_min_[0])" in joined and "float(scaler.data_max_[0])" in joined),
+        ("chargement en weights_only=True", "weights_only=True" in joined),
+        ("aucun weights_only=False dans le carnet", "weights_only=False" not in joined),
+    )
+    for label, passed in checks:
+        print(f"{label:70s} -> {'OK' if passed else 'ECHEC'}")
+        ok = ok and passed
 
     print("\nRESULTAT :", "OK" if ok else "ECHEC")
     return 0 if ok else 1

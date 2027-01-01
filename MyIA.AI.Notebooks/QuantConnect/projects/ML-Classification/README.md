@@ -61,7 +61,7 @@ Sur les cinq graines, l’exactitude moyenne vaut 50,9 %, contre 55,0 % pour la 
 
 ## Prérequis — Un modèle enregistré avant le backtest
 
-Cette stratégie **nécessite un modèle pré-entraîné** stocké dans l'Object Store de QuantConnect. Sans l'artefact, ou si les octets enregistrés sont illisibles, `load_model` lève une erreur qui arrête l'algorithme avec un message explicite nommant la clé et le carnet à exécuter ; aucun backtest ne se déroule à vide. Le [relevé Cloud](../../../../docs/qc/qc-strategies-status.md) de la tranche 25 a enregistré sur le projet `35167230` une erreur d'exécution, `joblib.loads` n'existant pas ; [main.py](main.py) lit désormais les octets avec `joblib.load`.
+Cette stratégie **nécessite un modèle pré-entraîné** stocké dans l'Object Store de QuantConnect. Sans l'artefact, ou si les octets enregistrés sont illisibles, `load_model` lève une erreur qui arrête l'algorithme avec un message explicite nommant la clé et le carnet à exécuter ; aucun backtest ne se déroule à vide. Le [relevé Cloud](../../../../docs/qc/qc-strategies-status.md) de la tranche 25 a enregistré sur le projet `35167230` une erreur d'exécution, `joblib.loads` n'existant pas. **[main.py](main.py) lit désormais les octets en JSON** (classe `JsonForest`) : la revue de sécurité de QuantConnect Cloud refuse le motif de désérialisation d'objet arbitraire (`joblib.load`, `pickle.loads`) sur des octets de l'Object Store. La clé `classification_model` doit donc être **régénérée** par le carnet — l'artefact en place porte encore l'ancien format.
 
 ### Étapes de configuration
 
@@ -72,7 +72,7 @@ Cette stratégie **nécessite un modèle pré-entraîné** stocké dans l'Object
 
 ### Clés de l'Object Store
 
-- `classification_model` — classifieur sklearn sérialisé avec `pickle.dumps` dans le carnet, relu par `joblib.load`
+- `classification_model` — forêt aléatoire **écrite en JSON** par le carnet (liste d'arbres : enfants, seuil, répartition des classes aux feuilles), relue par `JsonForest` dans [main.py](main.py) ; aucun pickle n'est écrit ni lu
 - `classification_config` — configuration JSON du modèle (colonnes de features, seuils, périodes et résultats)
 
 ## Fichiers — Ce que le modèle emporte
@@ -81,7 +81,7 @@ Le [carnet local](quantbook.ipynb) illustre la transmission d’un modèle par l
 
 | Clé | Écriture dans le carnet | Lecture dans [main.py](main.py) |
 |---|---|---|
-| `classification_model` | Forêt sérialisée avec `pickle.dumps` | `joblib.load` lit les octets. Sans modèle chargé, `OnData` s’arrête avant toute décision. |
+| `classification_model` | Forêt sérialisée en JSON (liste d’arbres) | `JsonForest` lit les octets JSON et reproduit `predict_proba`. Sans modèle chargé, `OnData` s’arrête avant toute décision. |
 | `classification_config` | Colonnes, seuils, périodes et résultats en JSON | Le programme lit les noms de colonnes ou utilise une liste de repli. La méthode de décision utilise les seuils définis dans la classe. |
 
 ### Quinze valeurs dans le bon ordre
@@ -91,6 +91,8 @@ Le [carnet local](quantbook.ipynb) illustre la transmission d’un modèle par l
 Le contrôle joint est [`check_feature_parity.py`](check_feature_parity.py). Il applique les formules du carnet à une série de clôtures déterministe et les compare aux quinze valeurs de `main.py` à la même date ; il vérifie aussi qu'un modèle absent ou illisible arrête le chargement.
 
 À fenêtre égale (260 clôtures, même date), l'écart relatif maximal mesuré vaut **4,068e-16**, et il ne porte que sur les deux volatilités — `volatility_10d` (4,068e-16) et `volatility_20d` (1,863e-16). Les treize autres variables (RSI, les trois EMA, les trois MACD, les trois rendements, les trois ratios de prix) tombent à 0,000e+00 : l'écart vient du calcul d'écart-type de pandas (roulement, ddof = 1) face à celui de NumPy, pas d'une divergence de formule. Contre un historique de 520 clôtures, l'écart d'amorçage de l'EMA 50 (et du ratio `price_ema50_ratio`) reste à **2,513e-07** en relatif, pour un seuil de 5e-05.
+
+Le second contrôle joint est [`check_model_json_parity.py`](check_model_json_parity.py) : il entraîne une forêt avec les mêmes réglages que le carnet, l'exporte vers le format JSON, et compare les probabilités de `JsonForest` (lecture JSON) à celles de `RandomForestClassifier.predict_proba` — écart maximal mesuré **2,220e-16** sur 50 lignes. Il vérifie aussi que l'export des **deux carnets** qui écrivent la clé (`QC-Py-Research-01` et le carnet local du projet) est identique, à la ligne près, à celui que le contrôle utilise : une divergence du producteur se verrait immédiatement. Les contrôles négatifs sont explicites : un seuil falsifié change les probabilités (l'écart passe à 4,0e-02), un format de forêt inconnu est refusé, et un modèle absent ou illisible arrête le chargement.
 
 ## Conventions de nommage — PEP 8 et API LEAN
 
