@@ -1,0 +1,13 @@
+date: '2027-01-01'
+by: myia-po-2024:CoursIA
+python_sha: 1a3701b2c5a82f2f2dd63839f7766369d6a4bc3d
+csharp_sha: 8c97058ba2694f352beeb18bf72d158c148bcd8f
+content_python_sha: 42f33d32fa1060451aa337cd700571480950560df674a04b396d019b4fee164a
+content_csharp_sha: 8331214921f55974f4cf2f0b20d6c810265e71063587c22e7160af2f51425a03
+rust_sha: 59c7a9676b53314421ce9267a71765c15d604c38
+content_rust_sha: 918876f379badf7369f9b5cf52f05fc78cfea6c98e8fd559a0e88bb3b1b7068d
+reason: 'Arete de navigation vers le carnet 09 ajoutee dans la barre d en-tete des
+  trois cotes (Python, C#, Rust) : une ligne de markdown par carnet, aucune cellule
+  de code, aucune sortie et aucun identifiant de cellule touches ; le carnet 09 n
+  existe qu en Python.'
+audit_kind: manual
