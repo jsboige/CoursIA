@@ -41,13 +41,19 @@ Après installation, `claude --help` présente les options disponibles ; dans un
 
 Les ateliers 01 et 02 conviennent à la découverte ; les ateliers 03 et 04 s'adressent notamment à un public de licence, et le 05 à des lecteurs de licence ou de recherche. Les [carnets de la ligne de commande](notebooks/README.md), également accessibles à un public de licence, permettent d'examiner ce que Python transmet à `claude`, reçoit en retour et peut vérifier séparément.
 
+Le parcours distingue d'abord mémoire de conversation, fichiers et consignes de projet ; il relie ensuite une carte de dépendances à un plan de vérification. La revue choisit quelle version examiner et ce qu'un utilisateur risque de perdre. La construction relie commande, test et notice autour d'un même livre enregistré ; enfin, l'automatisation borne une consigne réutilisable et observe la réponse d'un outil.
+
 ## Enquêter avant de modifier
 
 [Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Les ateliers peuvent être répartis sur plusieurs séances en binôme : prise en main et enquête, revue, construction, puis automatisation ; les carnets se lisent en parallèle.
 
 Pour découvrir les sessions, commencez par l'[atelier de découverte](01-decouverte/README.md) ; sans accès à un modèle, suivez plutôt les sorties enregistrées des [carnets](notebooks/README.md). Pour une séance de développement, commencez par les cas du formulaire ci-dessous avant de construire BookTracker. Pour étudier la délégation, confiez la même question à deux lecteurs et gardez le résultat de référence jusqu'à leurs réponses.
 
+Pour la découverte, préparez une liste de nombres et l'ordre dans lequel vous souhaitez les retrouver. Les sorties enregistrées permettent notamment de suivre une commande, une lecture de fichier et une recommandation ensuite démentie par le calcul.
+
 Avant de tester, ouvrez le [README du projet exemple](01-decouverte/demo-2-references-contexte/ressources/projet-exemple/README.md) et dessinez séparément les imports à partir de `tests/test_utils.py` et de `src/main.py`. Si vous sollicitez Explore, demandez-lui de citer ses sources pour chaque flèche.
+
+Dans une copie vierge, les tests des utilitaires peuvent réussir alors que le programme s'arrête sur `models.user` avant l'affichage de la première fiche. Comment Explore représente-t-il ce module qu'il n'a pas trouvé ?
 
 Dans les [utilitaires du projet exemple](01-decouverte/demo-2-references-contexte/ressources/projet-exemple/src/utils.py), essayez `validate_email("a@b.")`. Si la règle choisie interdit un domaine terminé par un point, ce cas fournit un test de refus ; `a@b.c` sert de témoin à conserver. Essayez aussi `a@b@c.d` pour exercer le cas où le découpage produit trop de morceaux. Une couverture élevée n'établit pas à elle seule que la règle est respectée. Comparez aussi les imports du test et du programme principal : leur réussite peut ne pas avoir la même portée. Pour chaque flèche du graphe obtenu, demandez quel fichier et quelle ligne la justifient ; représentez séparément le module `models.user` attendu mais absent.
 
@@ -74,6 +80,8 @@ Dans [Vibe-01](notebooks/Vibe-01-Claude-CLI-Bases-Python.ipynb), distinguez le d
 Si la réponse décrit la configuration propre de l'assistant plutôt que le projet demandé, examinez le contexte hérité. La [procédure des carnets](notebooks/README.md#réponses-qui-décrivent-votre-propre-configuration-claude-code) propose un terminal extérieur à la session, puis la réintroduction progressive des consignes utiles. Le mode sûr peut aussi écarter celles que l'exercice cherche à étudier.
 
 Dans le [catalogue fictif](05-automatisation-avancee/demo-3-mcp-hooks/README.md), distinct de la base BookTracker, l'outil donne le nombre de pages d'un livre. « Titre inconnu » peut accompagner l'avis « Catalogue consulté » : l'outil a répondu sans trouver le livre. Dans [Vibe-05](notebooks/Vibe-05-Claude-CLI-Automatisation-Python.ipynb), un contrôle de présence d'un fichier de tests peut lui aussi réussir pour un fichier vide. Distinguez la propriété observée de celle que vous souhaitez réellement vérifier. L'outil est accessible par MCP, un protocole de communication avec des outils ; le hook est une action déclenchée par un événement. Essayez le titre fictif « La Jetée » puis demandez-vous quelle décision chacun de ces contrôles justifierait réellement.
+
+MCP signifie *Model Context Protocol*. Le [module de commande des carnets](notebooks/helpers/claude_cli.py) porte leur réglage partagé ; le guide des carnets détaille les différences de configuration entre les cinq exemples.
 
 Pour confronter deux démarches, confiez le programme et la règle de validation à un groupe, puis la règle seule à un autre groupe chargé d'écrire des tests avant de voir la solution. Gardez quelques adresses à part et comparez, à temps de travail comparable, les erreurs détectées et les comportements valides refusés. Inversez ensuite les rôles : l'expérience acquise peut elle aussi influencer la comparaison.
 
