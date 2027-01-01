@@ -31,8 +31,8 @@ La voie native ne nécessite pas Node.js, contrairement à npm. Vérifiez la com
 
 | Demo | Titre | Durée | Description |
 |------|-------|-------|-------------|
-| 1 | [Première Session](demo-1-premiere-session/) | 45 min | Installation, configuration et première interaction |
-| 2 | [Références et Contexte](demo-2-references-contexte/) | 45 min | @-mentions, CLAUDE.md et gestion du contexte |
+| 1 | [Première Session](demo-1-premiere-session/) | 45 min | Installation, première interaction et comparaison d'une question isolée avec un dialogue repris sur les mêmes données |
+| 2 | [Références et Contexte](demo-2-references-contexte/) | 45 min | @-mentions, CLAUDE.md et essai d'une consigne de projet dans une nouvelle conversation |
 
 ## Démos
 
@@ -71,7 +71,7 @@ Pour préparer une passation, examinez le [projet exemple](demo-2-references-con
 
 Avant une requête à un modèle, vérifiez sa destination et son coût ; retirez clés et identifiants de session des extraits partagés. Les essais du projet Python peuvent aussi être réalisés sans appel à un modèle.
 
-Distinguez le constat ponctuel d'une consigne durable : demander de séparer systématiquement les résultats des tests et du lancement reste utile même après la correction d'un import. Votre binôme peut-il retrouver ce qui a réellement été exécuté et ce qui reste à vérifier ?
+Distinguez ce qui doit rester dans l'échange, ce que les fichiers permettent de retrouver et ce qui mérite une consigne durable. Par exemple : « Quand tu prépares une démonstration, sépare les résultats des tests et ceux du lancement. Indique pour chaque commande si elle a été exécutée et dans quel dossier. » Comparez votre règle au gabarit ou au brouillon proposé par `/init` ; votre binôme peut-il retrouver ce qui a réellement été exécuté et ce qui reste à vérifier ?
 
 Pour préciser la passation, faites d'abord lire `@tests/test_utils.py` et identifier la partie exercée, puis ajoutez `@src/main.py` : quelle information manquait pour prévoir le démarrage ? Dans une nouvelle conversation, vérifiez que la consigne inscrite dans le projet permet de produire une note distinguant les résultats observés de ce qui reste à essayer.
 
