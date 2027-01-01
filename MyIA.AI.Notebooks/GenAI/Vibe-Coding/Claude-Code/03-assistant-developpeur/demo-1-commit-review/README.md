@@ -18,19 +18,11 @@ Pour découvrir Git, préparez le dépôt d'essai et suivez le parcours dans l'o
 
 ### La commande /commit
 
-`/commit` analyse automatiquement vos changements et :
-- Liste les fichiers modifiés
-- Comprend la nature des changements
-- Propose un message de commit structuré
-- Crée le commit après votre validation
+Si `/commit` figure dans `/help` de votre installation, lisez sa description avant de l'utiliser. Selon la commande disponible et ses permissions, elle peut proposer un message et effectuer des opérations Git : vérifiez la portée et l'index avant de l'autoriser. Pour travailler uniquement le message, demandez une proposition sans exécution de Git.
 
 ### La commande /review
 
-`/review` analyse votre code avant le commit pour :
-- Détecter les bugs potentiels
-- Identifier les problèmes de style
-- Suggérer des améliorations
-- Vérifier la cohérence
+Si `/review` ou une commande de revue figure dans `/help`, vérifiez sa portée dans votre installation. Une revue peut signaler des bugs potentiels, des problèmes de style ou des incohérences, mais ne garantit pas de les trouver tous. Pour limiter l'exercice, demandez explicitement une lecture sans modification des changements visés.
 
 ## Étapes
 
@@ -69,17 +61,14 @@ git commit -m "Initial commit"
    claude
    ```
 
-3. Utilisez `/commit` :
+3. Si `/commit` est disponible et que sa portée vous convient après lecture de `/help`, utilisez-le dans le dépôt d'essai :
    ```
    /commit
    ```
 
-4. Observez :
-   - Claude détecte les nouveaux fichiers
-   - Propose un message type `feat(math): add basic calculator functions`
-   - Attend votre validation
+4. Observez les fichiers effectivement retenus, le message proposé et les éventuelles demandes d'autorisation ; ces comportements dépendent de la commande et des permissions actives.
 
-5. Validez ou modifiez le message proposé
+5. Examinez le message et le périmètre avant toute validation.
 
 #### Vérifier le périmètre réellement proposé
 
@@ -120,28 +109,18 @@ Le [carnet Vibe-05](../../notebooks/Vibe-05-Claude-CLI-Automatisation-Python.ipy
 
    Avant la revue, prédisez les résultats de `diviser(6, 2)` et `moyenne([2, 4])` : les deux donnent 3. Essayez séparément `diviser(6, 0)` et `moyenne([])`. Python lève `ZeroDivisionError` dans les deux derniers cas : distinguez ce comportement du contrat que votre interface devrait annoncer. Choisissez une règle pour la liste vide et écrivez un test avant de demander une correction limitée.
 
-   Demandez aussi une revue sans modification : « Relis uniquement les changements non indexés de calculatrice.py. Propose un cas ordinaire et un cas limite par fonction. Ne modifie rien. »
+   Examinez `git diff -- calculatrice.py`, puis demandez une revue sans modification : « Relis uniquement les changements non indexés de calculatrice.py. Propose un cas ordinaire et un cas limite par fonction. Ne modifie rien. » La chaîne illustrée ci-dessus est fictive : n'utilisez jamais de véritable clé et ne partagez pas de secret.
 
-2. Demandez une review :
+2. Si `/review` est disponible et que sa portée convient, demandez une revue :
    ```
    /review
    ```
 
-3. Analysez les retours :
-   - Division par zéro non gérée
-   - Liste vide non gérée
-   - Secret exposé dans le code
+3. Comparez les retours aux cas de division par zéro, de liste vide et à la chaîne fictive : la revue peut en manquer.
 
-4. Corrigez les problèmes :
-   ```
-   Corrige les problèmes identifiés dans la review.
-   ```
+4. Demandez une correction limitée à la règle choisie pour la liste vide et à son test, puis exécutez ce test. Ne supposez pas que tous les autres points ont été corrigés.
 
-5. Nouvelle review puis commit :
-   ```
-   /review
-   /commit
-   ```
+5. Relisez la différence, sélectionnez les fichiers et tests retenus, puis vérifiez `git diff --cached` et `git diff --cached --check` avant tout commit. Une nouvelle revue peut aider, sans remplacer ces vérifications.
 
 ### Étape 4 : Workflow avancé (15 min)
 
@@ -175,12 +154,7 @@ Faites plusieurs changements distincts :
 
 #### Review d'une PR
 
-Si vous travaillez avec GitHub :
-```
-/review #42
-```
-
-Claude analysera la PR #42 et donnera un retour détaillé.
+Si votre installation propose une revue de PR, vérifiez dans `/help` la syntaxe et la portée disponibles avant de cibler une PR de test autorisée. Une commande comme `/review #42` n'est pas nécessairement disponible ni configurée partout ; inspectez les changements vous-même avant de partager une revue.
 
 ## Exercice pratique
 
@@ -261,7 +235,7 @@ Références:
 
 3. **Messages descriptifs** : Expliquez le "pourquoi"
 
-4. **Pas de secrets** : La review détecte les données sensibles
+4. **Pas de secrets** : Vérifiez vous-même les données avant toute transmission ; une revue peut en manquer.
 
 Une revue automatique peut manquer une donnée sensible : l'absence d'alerte ne garantit pas que la différence soit partageable. Vérifiez le contenu avant toute transmission à un service.
 
