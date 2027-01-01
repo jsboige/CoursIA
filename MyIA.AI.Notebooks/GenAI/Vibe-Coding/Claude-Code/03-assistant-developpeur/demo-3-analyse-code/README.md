@@ -57,7 +57,7 @@ Analyse la complexité de @src/ :
 | 21-50 | Élevée, passage à examiner |
 | > 50 | Très élevée, passage à examiner |
 
-Ces plages sont des repères indicatifs, non des preuves qu'une modification est urgente : confrontez-les aux conséquences et aux tests.
+Le guide initial associait la plage 21–50 à un « refactoring conseillé » et les valeurs supérieures à 50 à un « refactoring urgent ». Conservez ces formulations comme points de comparaison historiques : ces plages restent des repères indicatifs, non des preuves qu'une modification est urgente. Confrontez-les aux conséquences et aux tests.
 
 #### Relier la mesure à un risque observable
 
@@ -227,7 +227,7 @@ Fichier `quality-report.md` avec :
 
 ## Template de rapport
 
-Les cibles sont à définir pour le projet et sa méthode de mesure, pas à supposer universelles. Une mesure indisponible reste indiquée comme telle.
+Les cibles sont à définir pour le projet et sa méthode de mesure, pas à supposer universelles. Une mesure indisponible reste indiquée comme telle. Le modèle initial proposait les repères suivants : complexité moyenne inférieure à 10, couverture de tests supérieure à 80 %, documentation supérieure à 70 % et aucune dépendance circulaire. Ce sont des exemples à justifier, non des garanties de qualité. Il demandait aussi un score global de A à F ; il reste utilisable si son barème et les données manquantes sont explicités.
 
 ````markdown
 # Rapport de Qualité - [Projet]
