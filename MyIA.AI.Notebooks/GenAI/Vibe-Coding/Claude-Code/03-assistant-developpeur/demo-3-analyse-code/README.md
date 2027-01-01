@@ -4,7 +4,7 @@
 
 ## Objectif
 
-Apprendre à utiliser Claude Code pour évaluer la qualité du code, analyser les dépendances et identifier les axes d'amélioration.
+Apprendre à utiliser Claude Code pour évaluer la qualité du code, analyser les dépendances et justifier une priorité. Dans le gestionnaire de tâches fourni, la recherche est plus complexe que la sauvegarde, mais cette dernière peut laisser un fichier incomplet : quelle intervention choisir en premier ?
 
 ## Durée estimée
 
@@ -23,7 +23,8 @@ Claude Code peut analyser :
 | Complexité cyclomatique | Nombre de chemins d'exécution |
 | Couplage | Dépendances entre modules |
 | Cohésion | Unité fonctionnelle d'un module |
-| Couverture | Documentation et tests |
+| Couverture des tests | Lignes ou branches exécutées par une suite donnée |
+| Documentation | Contrats et comportements expliqués |
 
 ### Types d'analyse
 
@@ -33,6 +34,8 @@ Claude Code peut analyser :
 - **Sécurité** : Vulnérabilités potentielles
 
 ## Étapes
+
+Les invites visant `@src/` ci-dessous sont des exemples pour un autre projet disposant de ce répertoire. Pour le gestionnaire fourni, utilisez la copie de `@app.py` décrite à l'étape 1 et adaptez les questions à ce fichier. Le graphe multi-modules de l'étape 2 est lui aussi fictif. Les durées sont indicatives : le relevé concret peut demander une séance supplémentaire.
 
 ### Étape 1 : Analyse de complexité (10 min)
 
@@ -52,7 +55,9 @@ Analyse la complexité de @src/ :
 | 1-10 | Simple, facile à tester |
 | 11-20 | Modérée, attention requise |
 | 21-50 | Élevée, refactoring conseillé |
-| > 50 | Très élevée, refactoring urgent |
+| > 50 | Très élevée, passage à examiner |
+
+Ces plages sont des repères indicatifs, non des preuves qu'une modification est urgente : confrontez-les aux conséquences et aux tests.
 
 #### Relier la mesure à un risque observable
 
@@ -148,6 +153,8 @@ Analyse @src/ et identifie les code smells :
 
 #### Code smells courants
 
+Ces exemples signalent des pistes à examiner, pas des corrections systématiques ; justifiez chaque changement par une difficulté observée.
+
 | Smell | Description | Solution |
 |-------|-------------|----------|
 | Long Method | Fonction > 50 lignes | Extraire en sous-fonctions |
@@ -163,8 +170,8 @@ Analyse @src/ et identifie les code smells :
 ```
 Génère un rapport de qualité complet pour @src/ incluant :
 
-1. Score global (A à F)
-2. Métriques clés
+1. Score global facultatif (A à F), accompagné du barème et du traitement des données manquantes
+2. Métriques clés, leur méthode et leurs limites
 3. Top 5 des problèmes prioritaires
 4. Recommandations d'amélioration
 5. Plan d'action suggéré
@@ -213,17 +220,19 @@ Pour le premier sprint, choisissez les comportements à protéger et les tests a
 ### Livrable
 
 Fichier `quality-report.md` avec :
-- Score global
+- Score global facultatif, avec barème et traitement des données manquantes
 - Analyse par catégorie
 - Problèmes prioritaires
 - Plan d'action
 
 ## Template de rapport
 
-```markdown
+Les cibles sont à définir pour le projet et sa méthode de mesure, pas à supposer universelles. Une mesure indisponible reste indiquée comme telle.
+
+````markdown
 # Rapport de Qualité - [Projet]
 
-## Score Global : [A-F]
+## Score global facultatif : [A-F, barème et traitement des données manquantes]
 
 ## Résumé Exécutif
 [2-3 phrases sur l'état général]
@@ -232,10 +241,10 @@ Fichier `quality-report.md` avec :
 
 | Métrique | Valeur | Cible | Statut |
 |----------|--------|-------|--------|
-| Complexité moyenne | X | < 10 | ✅/⚠️/❌ |
-| Couverture tests | X% | > 80% | ✅/⚠️/❌ |
-| Documentation | X% | > 70% | ✅/⚠️/❌ |
-| Dépendances circulaires | X | 0 | ✅/⚠️/❌ |
+| Complexité moyenne | [valeur et méthode] | [cible justifiée] | [constat] |
+| Couverture tests | [valeur, suite et périmètre] | [cible justifiée] | [constat] |
+| Documentation | [méthode et constat] | [objectif justifié] | [constat] |
+| Dépendances circulaires | [valeur et périmètre] | [objectif justifié] | [constat] |
 
 ## Graphe des Dépendances
 
@@ -267,7 +276,7 @@ Fichier `quality-report.md` avec :
 ## Recommandations Long Terme
 - [Recommandation 1]
 - [Recommandation 2]
-```
+````
 
 ## Bonnes pratiques
 
