@@ -36,7 +36,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from coordination import (gh_bulk, tapis_age, tapis_ancre,  # noqa: E402
                           tapis_etat, tapis_leger, tapis_rotation)
 
-pytestmark = pytest.mark.usefixtures("forbid_shell_escape")
+pytestmark = pytest.mark.usefixtures("forbid_shell_escape", "artefact_simule")
 
 MAINTENANT = datetime(2026, 11, 22, 9, 0, tzinfo=UTC)
 LANE = "myia-ai-01:CoursIA-2"
