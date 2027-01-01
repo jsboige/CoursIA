@@ -11,6 +11,14 @@
 # n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
 # d'une PR suit les révisions du carnet).
 #
+# Re-indexation des cellules (30/12/2026, PR #35758, lane myia-ai-01:CoursIA-2) :
+# l'ajout de la cellule markdown de navigation, placee APRES la cellule de
+# titre pour que le titre H1 reste dans la premiere cellule markdown, decale
+# de +1 l'index ABSOLU de toutes les cellules de code. Les valeurs `cell:`
+# ci-dessous ont donc ete augmentees de 1 ; les identifiants de mesure
+# (c3_text...) et les citations de la spec (#34540, Tolerances, cellule N)
+# conservent la numerotation d'origine, celle de la spec.
+#
 # Cellules non mesurées (motif relevé à la génération) :
 #   - c3: ligne d'environnement (versions) en tête, non mesurée (1 côté Python, 0 côté Rust)
 #
@@ -29,11 +37,11 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "\\Anumpy\\ 2\\.4\\.2[ \\t]*(?:\\r\\n|\\r|\\n)(GHZ\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ dims=\\(2,\\ 2,\\ 2\\)\\ \\ norme=1\\.0000000000)[ \\t]*(?:\\r\\n|\\r|\\n)W\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ dims=\\(2,\\ 2,\\ 2\\)\\ \\ norme=1\\.0000000000[ \\t]*(?:\\r\\n|\\r|\\n)produit\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ dims=\\(2,\\ 2,\\ 2\\)\\ \\ norme=1\\.0000000000[ \\t]*(?:\\r\\n|\\r|\\n)diagonale\\ Delta_S\\(2\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ dims=\\(2,\\ 2,\\ 2\\)\\ \\ norme=1\\.4142135624[ \\t]*(?:\\r\\n|\\r|\\n)antisymetrique\\ \\(3\\ qutrits\\)\\ \\ \\ dims=\\(3,\\ 3,\\ 3\\)\\ \\ norme=1\\.0000000000[ \\t]*(?:\\r\\n|\\r|\\n)diagonale\\ Delta_S\\(3\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ dims=\\(3,\\ 3,\\ 3\\)\\ \\ norme=1\\.0000000000[ \\t]*\\s*\\Z"
           transform: text
         rust:
-          cell: 3
+          cell: 4
           pattern: "\\ASocle\\ Rust\\ :\\ bibliothèque\\ standard\\ seule\\ \\(noyau\\ evcxr\\)[ \\t]*(?:\\r\\n|\\r|\\n)(GHZ\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ dims=\\(2,\\ 2,\\ 2\\)\\ \\ norme=1\\.0000000000)[ \\t]*(?:\\r\\n|\\r|\\n)W\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ dims=\\(2,\\ 2,\\ 2\\)\\ \\ norme=1\\.0000000000[ \\t]*(?:\\r\\n|\\r|\\n)produit\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ dims=\\(2,\\ 2,\\ 2\\)\\ \\ norme=1\\.0000000000[ \\t]*(?:\\r\\n|\\r|\\n)diagonale\\ Delta_S\\(2\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ dims=\\(2,\\ 2,\\ 2\\)\\ \\ norme=1\\.4142135624[ \\t]*(?:\\r\\n|\\r|\\n)antisymetrique\\ \\(3\\ qutrits\\)\\ \\ \\ dims=\\(3,\\ 3,\\ 3\\)\\ \\ norme=1\\.0000000000[ \\t]*(?:\\r\\n|\\r|\\n)diagonale\\ Delta_S\\(3\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ dims=\\(3,\\ 3,\\ 3\\)\\ \\ norme=1\\.0000000000[ \\t]*\\s*\\Z"
           transform: text
     - id: c5_text
@@ -42,11 +50,11 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 6
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 5
+          cell: 6
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c8_text
@@ -55,11 +63,11 @@
       reference: python
       sides:
         python:
-          cell: 8
+          cell: 9
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 8
+          cell: 9
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c10_text
@@ -68,11 +76,11 @@
       reference: python
       sides:
         python:
-          cell: 10
+          cell: 11
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 10
+          cell: 11
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c13_text
@@ -81,11 +89,11 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 14
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 13
+          cell: 14
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c15_text
@@ -94,11 +102,11 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 15
+          cell: 16
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c18_text
@@ -107,11 +115,11 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 19
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 18
+          cell: 19
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c20_text
@@ -120,11 +128,11 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 21
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 20
+          cell: 21
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c23_text
@@ -133,11 +141,11 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 24
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 23
+          cell: 24
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c25_text
@@ -146,11 +154,11 @@
       reference: python
       sides:
         python:
-          cell: 25
+          cell: 26
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 25
+          cell: 26
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c28_text
@@ -159,10 +167,10 @@
       reference: python
       sides:
         python:
-          cell: 28
+          cell: 29
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 28
+          cell: 29
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text

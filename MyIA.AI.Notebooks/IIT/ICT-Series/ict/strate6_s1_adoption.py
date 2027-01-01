@@ -52,8 +52,8 @@ from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from ict.collective_adoption import AdoptionGame
-from ict.reversibility_budget import state_space_budget
+from .collective_adoption import AdoptionGame
+from .reversibility_budget import state_space_budget
 
 
 def convention_alphabet(n_states: int = 4, n_conventions: int = 8) -> np.ndarray:

@@ -7,8 +7,9 @@ celui de main -- et qui n'est ancre d'aucun commit accessible (orphelin par
 squash) -- alors que l'empreinte de contenu `content_<side>_sha` est identique
 au contenu courant : c'est le verdict META-ONLY de
 `check_twin_attestation_squash.py`. Tant que cette divergence dure,
-`--verify-recorded-sha` (twin-parity.yml) compte la paire en MISMATCH advisory
-jusqu'au prochain `--update --pair` d'une lane.
+`--verify-recorded-sha` compte la paire en MISMATCH (advisory en passe
+fleet-wide quotidienne, bloquant sur les paires touchees par une PR depuis
+#32027) jusqu'au prochain `--update --pair` d'une lane.
 
 Ce module reecrit UNIQUEMENT la ligne `<side>_sha` de l'audit le plus recent,
 vers le blob SHA courant de main. Aucune re-execution de notebook (l'identite
@@ -49,11 +50,12 @@ Modes :
     jamais re-ecrire la flotte) : --pair <nom> | --family <famille> | --all.
 
 Fournées (#32027, critere I) :
-  - F1 (cette PR) : module + tests + rapport advisory (dry-run) ;
-  - F2 : job planifie ouvrant une PR de rebaseline (decision d'auth gh a
-    prendre avec le coordinateur -- le module est pret, `--apply --all`) ;
+  - F1 : module + tests + rapport advisory (dry-run) -- mergee (#32091) ;
+  - F2 : cron quotidien de rebaseline (`twin-rebaseline-cron.yml`, mergee
+    #33944 ; quatre PRs de rebaseline mergees depuis) ;
   - F3 : promotion de `--verify-recorded-sha` de advisory a gate (B -> A)
-    une fois le rebaseline tourne sur main.
+    bornee aux paires touchees par la PR -- step bloquant de
+    `twin-parity.yml` via `jumeaux/verify_touched_pairs.py` (#32027).
 """
 
 from __future__ import annotations

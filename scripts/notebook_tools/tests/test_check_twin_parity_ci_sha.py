@@ -363,6 +363,13 @@ def test_un_seul_job_verifie_les_sha_enregistres_et_il_peut_finir():
     fleet-wide : sa borne n'a pas a couvrir le maximum mesure sur tout le
     registre, et son echec ne masque rien, car l'audit quotidien reste le
     seul passeur fleet-wide.
+
+    Troisieme porteur admis (#32027) : le gate PR-scopé de
+    `twin-parity.yml`, qui ne verifie que les paires touchees par la PR
+    et delegue a `verify_touched_pairs.py` (un `--pair` par paire
+    touchee). Il ne porte pas non plus le controle fleet-wide : son
+    invocation passe par l'organe PR-scopé, jamais par un appel direct
+    a `check_twin_parity.py --verify-recorded-sha` dans le step.
     """
     yaml = pytest.importorskip("yaml")
     workflows = Path(__file__).resolve().parents[3] / ".github" / "workflows"
@@ -377,6 +384,7 @@ def test_un_seul_job_verifie_les_sha_enregistres_et_il_peut_finir():
     assert set(porteurs) == {
         ("twin-parity-drift-audit.yml", "twin-parity-sha-mismatch"),
         ("twin-rebaseline-cron.yml", "rebaseline"),
+        ("twin-parity.yml", "twin-parity"),
     }
     job = porteurs[("twin-parity-drift-audit.yml", "twin-parity-sha-mismatch")]
     assert job["runs-on"] == "ubuntu-latest"
@@ -389,6 +397,14 @@ def test_un_seul_job_verifie_les_sha_enregistres_et_il_peut_finir():
     ]
     assert verify_steps and all("--pair" in str(pas.get("run", "")) for pas in verify_steps), \
         "le cron de rebaseline ne doit verifier que les paires qu'il vient de changer"
+    pr_job = porteurs[("twin-parity.yml", "twin-parity")]
+    pr_steps = [str(pas.get("run", "")) for pas in pr_job.get("steps", [])]
+    assert any("verify_touched_pairs.py" in run for run in pr_steps), \
+        "le gate PR-scopé doit passer par verify_touched_pairs.py"
+    assert not any(
+        "check_twin_parity.py" in ligne and "--verify-recorded-sha" in ligne
+        for run in pr_steps for ligne in run.splitlines()
+    ), "le gate PR-scopé ne doit pas appeler check_twin_parity.py --verify-recorded-sha directement"
 
 # --- 5. churn metadata-only : INFORMATIF, jamais bloquant ---------------------
 #

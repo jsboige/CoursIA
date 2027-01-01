@@ -1,0 +1,13 @@
+date: '2026-12-29'
+by: myia-po-2027:CoursIA
+python_sha: 8c4e951200b2c6f50d166106dc14e0d86b07684e
+csharp_sha: acdb404138951735480e47f2f7de47ebe2089665
+content_python_sha: 6df9a2e71a6792ea84597e7c8560c0ad7678b79bbef0b711d4f7ec3d45de4971
+content_csharp_sha: 74ec8ca93aef39c32bedef0ee08a78decfb802f29ce95ed2153224da3da55d50
+rust_sha: 5eba394938b03a603e74e1594911f506d79af52f
+content_rust_sha: 130d19f07fff3cff6e02769a5ae7678eb1875591ae7c40ea03b62927091c0cf4
+reason: cellule 24 des deux jumeaux reecrite (markdown seule) pour lever le finding
+  TRUNCATED_CELL du garde md-content-loss-gate ; cellules 24 identiques des deux cotes
+  (sha256 a53be764...), detecteur 0 finding des deux cotes, 31 mesures de conformite
+  Rust, 0 divergence ; cote C# byte-identique
+audit_kind: manual

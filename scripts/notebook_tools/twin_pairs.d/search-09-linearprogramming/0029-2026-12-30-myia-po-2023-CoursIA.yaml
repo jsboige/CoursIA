@@ -1,0 +1,11 @@
+date: '2026-12-30'
+by: myia-po-2023:CoursIA
+python_sha: a16bdc4a48f4fc94a12bd8129755a99112df4d0a
+csharp_sha: fbb6c0c1ed660c4bf1a78f7e910de35f4b830854
+content_python_sha: d8bfe91059d99e3bf747389ee2ccc292e4177b8c5d8d250a61bdadc06f1c914d
+content_csharp_sha: 33b10fbc4ae4a49adc41ed5c5271cd01f0926e70166323f25335f2a77f2ca41a
+rust_sha: 8ab76869e57a788007e1d7de1ca4c4c2652806d8
+content_rust_sha: 6ba6558a6470b5e0b5219b43e8209baa8ce9d77e2ac25dd629eb132a35d2f607
+reason: Commentaires explicatifs ajoutés au Rust ; réexécution 13 cellules sans erreur,
+  calculs et objectifs comparés aux jumeaux.
+audit_kind: manual

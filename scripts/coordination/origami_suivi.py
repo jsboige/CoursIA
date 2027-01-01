@@ -17,16 +17,34 @@ aupres du destinataire (la lecture humaine reste necessaire). Ce qu'il
 etablit, et qu'il faut nommer tel quel, c'est la **stabilite de l'etat
 livre** : les chemins livres ont-ils ete modifies apres la livraison ?
 
+Depuis le point 2 de #32606 (#35502), la mesure couvre aussi **le moment de
+la fusion (J+0)** -- `mesure_a_la_fusion` : date, commit, nature du lien,
+statut de chaque chemin livre (ajout, modification, suppression, renommage),
+fichiers de test livres et activite prealable sur les memes chemins (30 jours
+avant la fusion, ventilee par attribution).
+
+La **dette** d'une reprise posterieure est ventilee en trois parts
+(`etat_de_la_fenetre`) :
+
+- `induites` : la reprise **couvre le dossier livre** (lien canonique ou
+  fermeture) -- la livraison a du etre reprise pour le meme dossier ;
+- `preexistantes` : la reprise **couvre un autre dossier** -- la dette est
+  attribuee a ce dossier, pas a la livraison ;
+- `sans_lien` : la reprise ne cite aucun dossier -- l'attribution reste
+  inconnue.
+
 La grammaire du lien n'est pas reecrite ici : elle vit dans
 `coordination.tapis_canon`, et sa lecture dans
 `coordination.tapis_citations_merges`, que ce module appelle.
 
-Trois lectures `git`, chacune bornee :
+Quatre lectures `git`, chacune bornee :
 
 1. `git log --grep` sur les numeros des dossiers -- **filtre**, donc petit ;
 2. `git show --name-only` sur les commits de livraison -- les chemins livres ;
-3. `git log -- <chemins>` par dossier -- les commits qui ont touche ces
-   chemins depuis la livraison.
+3. `git show --name-status` sur la livraison -- le statut de chaque chemin ;
+4. `git log -- <chemins>` par dossier -- les commits qui ont touche ces
+   chemins depuis la livraison (et, pour J+0, dans les 30 jours qui la
+   precedent).
 
 Aucune ecriture sur GitHub : ni commentaire, ni notification, ni
 reouverture.
@@ -65,6 +83,12 @@ INCONNU = "inconnu"
 #: La fenetre de lecture du log, en jours (couvre J+90 sur toute l'annee).
 JOURS_HISTORIQUE = 700
 
+#: La fenetre d'activite prealable lue a la fusion (J+0), en jours : les
+#: commits qui ont touche les chemins livres dans les 30 jours qui precedent
+#: la livraison. C'est la dette deja en cours sur ces chemins au moment de
+#: la fusion -- ventilee par attribution comme les reprises.
+FENETRE_PREALABLE = 30
+
 
 @dataclass(frozen=True)
 class Commit:
@@ -85,6 +109,9 @@ class Suivi:
     temoignage: bool = False
     livraison: Commit | None = None
     type_livraison: str = ""
+    #: L'etat de la livraison a la fusion (J+0), rendu par
+    #: `mesure_a_la_fusion` ; `None` quand aucune livraison n'est appariee.
+    fusion: dict | None = None
     fenetres: dict[int, dict] = field(default_factory=dict)
 
     def en_dict(self) -> dict:
@@ -97,6 +124,7 @@ class Suivi:
                 "type": self.type_livraison,
                 "chemins": list(self.livraison.chemins),
             },
+            "fusion": self.fusion,
             "fenetres": {str(j): self.fenetres[j] for j in sorted(self.fenetres)},
         }
 
@@ -217,6 +245,99 @@ def commits_touchant(depot: Path, chemins: list[str], depuis: datetime,
     return list(commits.values())
 
 
+def est_un_test(chemin: str) -> bool:
+    """Le chemin est-il un fichier de test (convention du depot) ?"""
+    p = chemin.replace("\\", "/")
+    nom = p.rsplit("/", 1)[-1]
+    return "/tests/" in "/" + p or nom.startswith("test_") or nom.endswith("_test.py")
+
+
+def statuts_du_commit(depot: Path, sha: str) -> list[tuple[str, str]]:
+    """Le statut de chaque chemin livre : `(statut, chemin final)`.
+
+    `git show --name-status` rend une ligne par chemin : `A` ajout, `M`
+    modification, `D` suppression, `R<n>` renommage (le chemin final est
+    garde), `C<n>` copie. Les chemins accentues sont lus tels quels
+    (`core.quotepath=off`).
+    """
+    texte = _git(depot, ["-c", "core.quotepath=off", "show", "--name-status",
+                         "-M", "--format=", sha])
+    statuts: list[tuple[str, str]] = []
+    for ligne in texte.splitlines():
+        parties = ligne.split("\t")
+        if len(parties) < 2 or not parties[0].strip():
+            continue
+        statut = parties[0].strip()
+        chemin = parties[-1].strip()
+        if statut[:1] in ("A", "M", "D", "R", "C", "T", "U") and chemin:
+            statuts.append((statut[0], chemin))
+    return statuts
+
+
+def activite_prealable(depot: Path, numero: int, livraison: Commit,
+                       fenetre_jours: int = FENETRE_PREALABLE,
+                       ref: str = "origin/main") -> dict:
+    """L'activite sur les chemins livres dans les jours qui precedent la fusion.
+
+    C'est la dette **deja en cours** sur ces chemins au moment de la fusion,
+    ventilee comme les reprises : `meme_dossier` (commits qui couvrent le
+    dossier livre), `autres_dossiers` (commits qui couvrent un autre dossier
+    -- dette preexistante attribuee a ce dossier), `sans_lien` (aucune
+    citation). La fenetre est `(date de livraison - jours, date de livraison]` ;
+    la livraison elle-meme est exclue du compte.
+    """
+    if not livraison.chemins:
+        return {"fenetre_jours": fenetre_jours, "commits": 0, "meme_dossier": 0,
+                "autres_dossiers": 0, "sans_lien": 0, "dossiers": []}
+    debut = livraison.date - timedelta(days=fenetre_jours)
+    lus = commits_touchant(depot, list(livraison.chemins), debut,
+                           jusqu=livraison.date, ref=ref)
+    commits = [c for c in lus
+               if c.sha != livraison.sha and debut < c.date <= livraison.date]
+    attribution = _attribuer(numero, commits)
+    return {"fenetre_jours": fenetre_jours, "commits": len(commits),
+            "meme_dossier": len(attribution["induits"]),
+            "autres_dossiers": len(attribution["preexistants"]),
+            "sans_lien": len(attribution["sans_lien"]),
+            "dossiers": attribution["dossiers_preexistants"]}
+
+
+def mesure_a_la_fusion(depot: Path, numero: int, livraison: Commit,
+                       nature: str = "", ref: str = "origin/main",
+                       fenetre_prealable: int = FENETRE_PREALABLE) -> dict:
+    """L'etat de la livraison **au moment de sa fusion** (J+0, #35502).
+
+    Ce que la mesure rend, et rien de plus : la date et le commit de la
+    livraison, la nature du lien (`fermeture` ou `lien`), le statut de
+    chaque chemin livre (ajout, modification, suppression, renommage,
+    copie), le nombre de fichiers de test livres, et l'activite prealable
+    sur les memes chemins (dette deja en cours a la fusion, ventilee).
+    """
+    statuts = statuts_du_commit(depot, livraison.sha)
+    compte = {"A": 0, "M": 0, "D": 0, "R": 0, "C": 0, "autre": 0}
+    tests = 0
+    for statut, chemin in statuts:
+        compte[statut if statut in compte else "autre"] += 1
+        if statut in ("A", "M", "R", "C") and est_un_test(chemin):
+            tests += 1
+    return {
+        "jours": 0,
+        "statut": "livree",
+        "date": livraison.date.isoformat(),
+        "sha": livraison.sha,
+        "nature": nature,
+        "chemins_livres": len(statuts),
+        "ajoutes": compte["A"],
+        "modifies": compte["M"],
+        "supprimes": compte["D"],
+        "renommes": compte["R"],
+        "copies": compte["C"],
+        "tests_livres": tests,
+        "prealable": activite_prealable(depot, numero, livraison,
+                                        fenetre_prealable, ref),
+    }
+
+
 def citations_brutes(commits: list[Commit]) -> dict[int, list[dict]]:
     """La lecture du log par l'organe des citations du depot.
 
@@ -269,9 +390,45 @@ def livraison_du_dossier(commits: list[Commit], numero: int,
     return None, ""
 
 
+def _attribuer(numero: int, reprises: list[Commit]) -> dict:
+    """Ventile des commits par **attribution** de la dette.
+
+    L'attribution est lue dans les commits **eux-memes** (`citations_brutes`),
+    avec la grammaire de l'organe du depot :
+
+    - `induits` : le commit couvre le dossier livre (lien canonique ou
+      fermeture) -- la dette est attribuee a la livraison ;
+    - `preexistants` : le commit couvre **un autre** dossier -- la dette est
+      attribuee a ce dossier, pas a la livraison ;
+    - `sans_lien` : le commit ne cite aucun dossier -- l'attribution reste
+      inconnue.
+
+    Un commit qui couvre a la fois le dossier livre et un autre est compte
+    `induit` : il appartient au dossier livre en premier.
+    """
+    if not reprises:
+        return {"induits": [], "preexistants": [], "sans_lien": [],
+                "dossiers_preexistants": []}
+    couverture = couvertures_par_commit(citations_brutes(reprises))
+    induits: list[Commit] = []
+    preexistants: list[Commit] = []
+    sans_lien: list[Commit] = []
+    autres: set[int] = set()
+    for commit in reprises:
+        couverts = couverture.get(commit.sha, set())
+        if numero in couverts:
+            induits.append(commit)
+        elif couverts:
+            preexistants.append(commit)
+            autres |= set(couverts)
+        else:
+            sans_lien.append(commit)
+    return {"induits": induits, "preexistants": preexistants,
+            "sans_lien": sans_lien, "dossiers_preexistants": sorted(autres)}
+
+
 def etat_de_la_fenetre(numero: int, livraison: Commit, jours: int,
-                        commits: list[Commit], maintenant: datetime,
-                        couvertures: dict[str, set[int]] | None = None) -> dict:
+                        commits: list[Commit], maintenant: datetime) -> dict:
     """L'etat des chemins livres a J+`jours` de la livraison.
 
     La fenetre est **semi-ouverte** : `(date de livraison, date de
@@ -282,26 +439,30 @@ def etat_de_la_fenetre(numero: int, livraison: Commit, jours: int,
     pas pu etre lus est **inconnue** : sans chemin, la fenetre ne sort
     jamais « stable », elle n'a rien mesure.
 
-    Les reprises se repartissent en **induites** (elles couvrent le meme
-    dossier : c'est une reprise du grain) et **sans lien attribuable**
-    (elles ne le couvrent pas : l'attribution de la dette reste inconnue).
+    Les reprises sont ventilees en trois parts par `_attribuer` :
+    **induites** (le commit couvre le dossier livre), **preexistantes** (le
+    commit couvre un autre dossier) et **sans lien** (aucune citation).
     """
     borne = livraison.date + timedelta(days=jours)
     if borne > maintenant:
         return {"jours": jours, "etat": NON_ECHU, "borne": borne.isoformat(),
-                "reprises": 0, "induites": 0, "sans_lien": 0}
+                "reprises": 0, "induites": 0, "preexistantes": 0,
+                "sans_lien": 0, "dossiers_preexistants": []}
     chemins = set(livraison.chemins)
     if not chemins:
         return {"jours": jours, "etat": INCONNU, "borne": borne.isoformat(),
-                "reprises": 0, "induites": 0, "sans_lien": 0}
+                "reprises": 0, "induites": 0, "preexistantes": 0,
+                "sans_lien": 0, "dossiers_preexistants": []}
     reprises = [c for c in commits
                 if livraison.date < c.date <= borne
                 and chemins.intersection(c.chemins)]
-    couverture = couvertures or {}
-    induites = [c for c in reprises if numero in couverture.get(c.sha, ())]
+    attribution = _attribuer(numero, reprises)
     return {"jours": jours, "etat": "stable" if not reprises else "reprise",
             "borne": borne.isoformat(), "reprises": len(reprises),
-            "induites": len(induites), "sans_lien": len(reprises) - len(induites),
+            "induites": len(attribution["induits"]),
+            "preexistantes": len(attribution["preexistants"]),
+            "sans_lien": len(attribution["sans_lien"]),
+            "dossiers_preexistants": attribution["dossiers_preexistants"],
             "sha_reprises": [c.sha for c in reprises][:10]}
 
 
@@ -310,13 +471,15 @@ def suivre(depot: Path, dossiers: list[int], temoins: set[int] | None = None,
            fenetres: tuple[int, ...] = FENETRES,
            jours: int = JOURS_HISTORIQUE,
            ref: str = "origin/main") -> list[Suivi]:
-    """Le suivi de chaque dossier : livraison, puis etat a chaque fenetre.
+    """Le suivi de chaque dossier : livraison, etat a la fusion, puis fenetres.
 
-    Trois lectures bornees : les commits qui citent les dossiers (filtres),
-    les chemins des commits de livraison (un `git show`), et les commits qui
-    ont touche ces chemins depuis la livraison (un log filtre par chemin
-    par dossier). Un dossier clos sans commit apparie est « inconnu »,
-    jamais « sans objet » : ce dernier etat est reserve aux temoins.
+    Quatre lectures bornees : les commits qui citent les dossiers (filtres),
+    les chemins des commits de livraison (un `git show`), leur statut a la
+    fusion (`git show --name-status`), et les commits qui ont touche ces
+    chemins -- depuis la livraison (fenetres J+7/30/90) et dans les 30 jours
+    qui la precedent (activite prealable, J+0). Un dossier clos sans commit
+    apparie est « inconnu », jamais « sans objet » : ce dernier etat est
+    reserve aux temoins.
     """
     maintenant = maintenant or datetime.now(UTC)
     temoins = temoins or set()
@@ -324,7 +487,6 @@ def suivre(depot: Path, dossiers: list[int], temoins: set[int] | None = None,
     brutes = citations_brutes(cites)
     citations = {numero: [c for c in entrees if c["ferme"] or c["canonique"]]
                  for numero, entrees in brutes.items()}
-    couvertures = couvertures_par_commit(brutes)
     par_sha = {c.sha: c for c in cites}
 
     livraisons: dict[int, tuple[Commit | None, str]] = {}
@@ -345,7 +507,9 @@ def suivre(depot: Path, dossiers: list[int], temoins: set[int] | None = None,
             for jours_fenetre in fenetres:
                 suivi.fenetres[jours_fenetre] = {"jours": jours_fenetre,
                                                 "etat": etat, "reprises": 0,
-                                                "induites": 0, "sans_lien": 0}
+                                                "induites": 0, "preexistantes": 0,
+                                                "sans_lien": 0,
+                                                "dossiers_preexistants": []}
             suivis.append(suivi)
             continue
         livraison = Commit(sha=livraison.sha, date=livraison.date,
@@ -353,6 +517,8 @@ def suivre(depot: Path, dossiers: list[int], temoins: set[int] | None = None,
                            chemins=chemins.get(livraison.sha, ()))
         suivi.livraison = livraison
         suivi.type_livraison = nature
+        # J+0 : l'etat de la livraison au moment de sa fusion (#35502).
+        suivi.fusion = mesure_a_la_fusion(depot, numero, livraison, nature, ref=ref)
         if livraison.chemins:
             touche = commits_touchant(depot, list(livraison.chemins),
                                        livraison.date, ref=ref)
@@ -360,7 +526,7 @@ def suivre(depot: Path, dossiers: list[int], temoins: set[int] | None = None,
             touche = []
         for jours_fenetre in fenetres:
             suivi.fenetres[jours_fenetre] = etat_de_la_fenetre(
-                numero, livraison, jours_fenetre, touche, maintenant, couvertures)
+                numero, livraison, jours_fenetre, touche, maintenant)
         suivis.append(suivi)
     return suivis
 
@@ -385,16 +551,46 @@ def effectifs(suivis: list[Suivi], jours: int) -> dict:
         "jours": jours,
         "dossiers_clos": len(clos),
         "livraisons_mesurees": len(livres),
+        "fusions_mesurees": sum(1 for s in livres if s.fusion),
         "temoins_exclus": len(temoins),
         "par_etat": par_etat,
         "chemins_livres": sum(len(s.livraison.chemins) for s in livres),
         "reprises_induites": sum(s.fenetres.get(jours, {}).get("induites", 0)
                                   for s in clos),
+        "reprises_preexistantes": sum(
+            s.fenetres.get(jours, {}).get("preexistantes", 0) for s in clos),
         "reprises_sans_lien": sum(s.fenetres.get(jours, {}).get("sans_lien", 0)
                                   for s in clos),
         "livraisons_par_type": {
             type_: sum(1 for s in clos if s.type_livraison == type_)
             for type_ in ("fermeture", "lien")},
+    }
+
+
+def effectifs_fusion(suivis: list[Suivi]) -> dict:
+    """Les effectifs de l'etat a la fusion (J+0), temoins a part.
+
+    Compte les livraisons mesurees, le statut des chemins livres et la
+    dette prealable a la fusion -- `autres_dossiers` est la dette
+    preexistante attribuee a un autre dossier, `meme_dossier` le travail
+    anterieur du dossier livre, `sans_lien` ce qui n'est pas attribuable.
+    """
+    clos = [s for s in suivis if not s.temoignage and s.fusion]
+    prealable = [s.fusion.get("prealable", {}) for s in clos]
+    return {
+        "livraisons_mesurees": len(clos),
+        "ajoutes": sum(s.fusion.get("ajoutes", 0) for s in clos),
+        "modifies": sum(s.fusion.get("modifies", 0) for s in clos),
+        "supprimes": sum(s.fusion.get("supprimes", 0) for s in clos),
+        "renommes": sum(s.fusion.get("renommes", 0) for s in clos),
+        "tests_livres": sum(s.fusion.get("tests_livres", 0) for s in clos),
+        "livraisons_sans_test": sum(1 for s in clos
+                                    if not s.fusion.get("tests_livres")),
+        "prealable_commits": sum(p.get("commits", 0) for p in prealable),
+        "prealable_meme_dossier": sum(p.get("meme_dossier", 0) for p in prealable),
+        "prealable_autres_dossiers": sum(p.get("autres_dossiers", 0)
+                                         for p in prealable),
+        "prealable_sans_lien": sum(p.get("sans_lien", 0) for p in prealable),
     }
 
 
@@ -405,12 +601,16 @@ def limites(suivis: list[Suivi]) -> list[str]:
         "livres ont-ils ete modifies apres la livraison) ; elle n'etablit "
         "pas que la livraison a servi le destinataire : l'effet reste une "
         "lecture humaine.",
-        "Le critere « mesurer a la fusion » de #32606 n'est **pas couvert** : "
-        "ce module mesure a J+7 / J+30 / J+90 ; il n'ajoute pas d'etat J+0 "
-        "decrivant la livraison au moment de sa fusion.",
-        "Une reprise qui ne couvre pas le dossier reste **sans lien "
-        "attribuable** : elle peut etre une dette preexistante sur les "
-        "memes chemins, la mesure ne l'attribue pas.",
+        "La mesure a la fusion (J+0) decrit la livraison au moment de son "
+        "commit (statut des chemins, tests livres, activite prealable) ; "
+        "elle ne dit pas si les tests couvrent le comportement livre -- "
+        "cette lecture reste humaine.",
+        "Une reprise qui couvre **un autre dossier** est comptee "
+        "`preexistante` : la dette est attribuee a ce dossier, pas a la "
+        "livraison ; la mesure ne prouve pas que ce dossier precede la "
+        "livraison, elle l'attribue.",
+        "Une reprise qui ne cite **aucun dossier** reste `sans lien` : "
+        "l'attribution de la dette demeure inconnue.",
         "Les fenetres non echues ne sont pas mesurees : elles sont notees "
         "« non echu » et ne comptent ni comme stables ni comme reprises.",
         "Les dossiers « inconnu » sont ceux dont la mesure n'a pas ete "
@@ -456,6 +656,7 @@ def _cli(argv: list[str] | None = None) -> int:
     rapport = {
         "dossiers": len(suivis),
         "temoins": len(temoins),
+        "fusion": effectifs_fusion(suivis),
         "fenetres": {str(j): effectifs(suivis, j) for j in FENETRES},
         "suivis": [s.en_dict() for s in suivis],
         "limites": limites(suivis),
@@ -463,11 +664,22 @@ def _cli(argv: list[str] | None = None) -> int:
     if args.sortie:
         Path(args.sortie).write_text(
             json.dumps(rapport, ensure_ascii=False, indent=2), encoding="utf-8")
+    fusion = rapport["fusion"]
+    print(f"J+0 : {fusion['livraisons_mesurees']} livraisons mesurees "
+          f"(ajoutes {fusion['ajoutes']}, modifies {fusion['modifies']}, "
+          f"supprimes {fusion['supprimes']}, renommes {fusion['renommes']}, "
+          f"tests livres {fusion['tests_livres']}, "
+          f"sans test {fusion['livraisons_sans_test']}) ; "
+          f"prealable 30 j : {fusion['prealable_commits']} commits "
+          f"(meme dossier {fusion['prealable_meme_dossier']}, "
+          f"autres dossiers {fusion['prealable_autres_dossiers']}, "
+          f"sans lien {fusion['prealable_sans_lien']})")
     for jours in FENETRES:
         compte = rapport["fenetres"][str(jours)]
         print(f"J+{jours} : {compte['par_etat']} "
               f"(livraisons {compte['livraisons_par_type']}, "
               f"reprises induites {compte['reprises_induites']}, "
+              f"preexistantes {compte['reprises_preexistantes']}, "
               f"sans lien {compte['reprises_sans_lien']}, "
               f"temoins exclus {compte['temoins_exclus']})")
     return 0

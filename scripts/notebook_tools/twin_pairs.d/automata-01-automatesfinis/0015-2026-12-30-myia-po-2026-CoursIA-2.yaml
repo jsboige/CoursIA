@@ -1,0 +1,9 @@
+date: '2026-12-30'
+by: myia-po-2026:CoursIA-2
+python_sha: fe5221221396bb7989d3eedf79c6754bf2de7fad
+csharp_sha: 01b30b2d36b3abf55aec2df30235b884ff15f561
+content_python_sha: 37475fd1b4e89c3ef0ca20e63109c8668ac2da75fe56b3e2d00f70696d78959a
+content_csharp_sha: ac2a4ff574e9ea09838098227d46755b8ec12e8260df412811b60f1c89e6c6d7
+reason: 'Accretion A1 (#27158) : section 5 L''automate qui repond (machine de Moore,
+  mot separateur, quotient) ajoutee cote Python, code re-execute ; jumeau C# non touche'
+audit_kind: manual

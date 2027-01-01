@@ -1,0 +1,11 @@
+date: '2026-12-29'
+by: myia-po-2027:CoursIA-2
+python_sha: 4330af6416037d63eb21a97efaabf9dc0d041fad
+csharp_sha: 69312d9a103fd431247252b8dd8aa6f8e4591f34
+content_python_sha: 88d3b220cf388d3033c27ab58ee57d203bde558328a8721e2698c7b1c7e767c7
+content_csharp_sha: 10f9c6389d28a52a0a2fcbe99e5eb1d1dcd5b1363cc65654b3b71ad7c0f0ea02
+rust_sha: fa69ddf8a6b7a0f754d7e9a3c03c004119044651
+content_rust_sha: b23e0f6b6ecb5503419117d9c0bb6c7c9ceb5ec65c244dcc196c219f47159693
+reason: 'Relecture firsthand du diff origin/main...HEAD : seul ajout de la cellule/paragraph
+  BOOK_MAPPING #19274 (markdown), zero cellule code ni sortie touchee'
+audit_kind: manual

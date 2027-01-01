@@ -155,8 +155,9 @@ Group structure first (item E.1): the trefoil is the (2, 3) torus knot —
 the closure of the two-strand braid `σ₁³`. A group structure (the braid
 group) before being a knot object: the classification of finite groups
 (finite abelian = product of cyclics; cf. *Classifying Groups*,
-Sheydvasser, 2026-08-05) recalls the framework of which the braid group
-is a non-abelian instance.
+Sheydvasser, 2026-08-05,
+https://derangedmathematician.substack.com/p/classifying-groups) recalls
+the framework of which the braid group is a non-abelian instance.
 -/
 def trefoilDiagram : KnotDiagram where
   crossings := [

@@ -1,0 +1,13 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 3dccf8fa0346085bdf501a405b9b46bf46690154
+csharp_sha: 3405736ad84b2aa737baf667726d8ee20d493505
+content_python_sha: 5733a846a7adf86a3dfc595c3cf52a0881a7a0719b4b84c141347805a5cdcfad
+content_csharp_sha: 6ea2d724c874f2a2ba0e58d56e52ba6f63774fef2539f5397b4e9ecef75badac
+rust_sha: 6815dffa665fa7c7f3df3ea3e78bd3c47cfc4717
+content_rust_sha: 571f9a347cb67ede149839943ab222803b17db6c8ffd98804d1cb4635ea153b9
+reason: 'Deux figures du carnet Rust corrigees : l''echelle de couleurs recouvrait
+  la derniere colonne de la carte de transition, un libelle passait sur la courbe
+  ; carnet reexecute en entier, toutes les lignes imprimees identiques. Le carnet
+  Python ne change que par son lien de navigation ; le carnet C# ne change pas.'
+audit_kind: manual

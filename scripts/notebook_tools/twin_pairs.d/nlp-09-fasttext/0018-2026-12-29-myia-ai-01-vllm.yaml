@@ -1,0 +1,13 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 520a3062b195d8445db46d0deecaa26374caec16
+csharp_sha: 6e5e037ebe510c2e0d00653dcb30e4ea9a9b8e6d
+content_python_sha: 386eb012deef7c44e30d012899ae76adcc77b5d7ae290addf97a69a50425a02d
+content_csharp_sha: 2b0c90d18f4a63160aa65240114c23abc9c7227e58b3678f34ed4f079d0270c1
+rust_sha: c81129ec8bc55a470005b983479dc68507c57fb2
+content_rust_sha: d24c36a8c7247ab65a642a34393178df1765e8e4a64dd3a185e2cd41ef99f559
+reason: 'NLP-09 : jumeau Rust relu en entier (sorties, figure, textes, exercices).
+  Le carnet Python ne change que par ses liens de navigation. Depuis la branche verifiee
+  : etiquettes de la courbe de perte replacees, page reexecutee ; les valeurs imprimees
+  sont les memes.'
+audit_kind: manual

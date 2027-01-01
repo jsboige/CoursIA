@@ -61,10 +61,9 @@ Codes de sortie
   0  aucune attestation EXECUTION non exemptee (sorties propres, ou seulement
      des DOC_MENTION)
   1  au moins une attestation EXECUTION non exemptee, avec ``--strict``
-     seulement -- par defaut l'organe est un census advisory : la baseline du
-     2026-12-03 porte une attestation historique (voir le plan de fournees),
-     et rougir la CI sur l'existant avant sa migration rendrait la porte
-     inutilisable.
+     seulement -- par defaut l'organe est un census advisory. La porte de la
+     voie rapide (TRANCHE 30, ``--strict``) est bloquante depuis le
+     2026-12-28 : la mesure du jour sur ``main`` rend 0 attestation.
   2  argument ou lecture invalide (carnet illisible, chemin absent)
 
 Usage ::

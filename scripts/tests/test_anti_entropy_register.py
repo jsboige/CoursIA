@@ -122,6 +122,10 @@ PADDING_REFERENCE = 776.0
 # Sur l'arbre aligne `8fe63d0ff1`, l'instrument d'avant rend 21 et le corrige
 # 0 : les 21 carnets de `SymbolicAI/ArgumentAnalysis` portent un nom canonique
 # et ne tombaient en `ambigu` que par `noyau-inconnu`.
+#
+# Rebasage du 2026-12-31 (#23175) : quatre noyaux declares entrent dans la
+# table, dont physiqueml14 documente dans le carnet PhysiqueML-14 ; la
+# reference reste a zero et l'identite de l'instrument est actualisee.
 PADDING_REFERENCE_REBASE = 0.0
 # Fixture de sha pour les tests qui simulent `git log` : ce n'est plus une
 # identite attendue du registre (c'etait le faux vert de #24678 -- la
@@ -447,15 +451,15 @@ def test_la_reference_du_padding_est_celle_de_l_issue():
     fabrique sur l'entree « padding et nommage »."""
     e = entree("padding-nommage")
     assert e.reference.source.startswith("issue #23175")
-    assert e.reference.mesure_le == "2026-12-08"
+    assert e.reference.mesure_le == "2026-12-31"
     assert e.reference.valeur == PADDING_REFERENCE_REBASE
-    # Le 4e, le 6e, le 8e, le 9e, le 10e et le 11e rebasages changent la
-    # grandeur : les points d'avant chaque correctif restent dans la serie,
+    # Les rebasages qui changent la grandeur (4e, 6e, 8e, 9e, 10e, 11e
+    # et 12e) : les points d'avant chaque correctif restent dans la serie,
     # ils ne servent plus de reference.
     assert e.reference.valeur not in {39.0, 40.0, 26.0, 21.0, 46.0, 28.0,
                                       5.0}
     assert {r.valeur for r in e.historique} >= {
-        26.0, 39.0, 40.0, 27.0, 25.0, 21.0, 46.0, 28.0, 5.0}
+        26.0, 39.0, 40.0, 27.0, 25.0, 21.0, 46.0, 28.0, 5.0, 0.0}
     # Et la reference rebasee est comparable a l'instrument courant : par le
     # sha, par la SOURCE du script ou par la date -- quel que soit le chemin
     # que la fusion laissera (une fusion en squash reecrit le sha sans

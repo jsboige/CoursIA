@@ -1,0 +1,11 @@
+date: '2026-12-29'
+by: myia-po-2024:CoursIA-2
+python_sha: 764bbe388ea921b2766e6a86937177f52b4e2332
+csharp_sha: 8030d4304c3feaba13e35fd2c74a251db6e11dc2
+content_python_sha: bbfa6be85fc297ec60f0f3e046ae4e3b368eea903b61b8431858c8029c0f1c2b
+content_csharp_sha: bd9b72fd8cc8c86d9faa36416612887537f3b70076cb00c191914ed6f88c4d8a
+reason: 'Premiere attestation (#30829) : audit firsthand des deux carnets livres par
+  la PR #34727 — 34 cellules des deux cotes (14 code, 20 markdown), types et sections
+  alignees, 0 erreur, 0 cellule non executee ; les deux cotes lisent knot_lean/Knots/*.lean
+  comme texte sans invoquer de noyau Lean ; prose adaptee sur 14/20 cellules markdown.'
+audit_kind: manual

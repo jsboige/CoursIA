@@ -1,0 +1,12 @@
+- name: "ICT-35-HumorCausalProbe-Pilot C#"
+  family: IIT/ICT-Series
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35-HumorCausalProbe-Pilot-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35-HumorCausalProbe-Pilot-CSharp.ipynb
+  parity_level: semantic
+  engines:
+      python: {engine: "ict, NumPy et scikit-learn", entry: "importe notamment par le jumeau Python (cellules 4, 5, 11, 12, 16, 29) : ict.humor_agreement, ict.humor_pairs, numpy, sklearn.linear_model, sklearn.metrics, sklearn.model_selection, sklearn.pipeline, sklearn.preprocessing"}
+      csharp: {engine: "code du carnet", entry: ".NET seul : aucun paquet NuGet, aucun appel a Python (16 cellule(s) de code)"}
+  implementation_independence: independent-rewrite
+  known_differences:
+    - "La permutation C# (cellule 14) utilise System.Random ; ses tirages different de ceux du Python. Les distributions nulles et p-values observees different, avec un verdict non significatif dans les deux sorties."
+    - "Enregistrement de livraison (myia-po-2028:claudish, harnais nb_coder stages 0-5) : portage C# de ICT-35-HumorCausalProbe-Pilot-Python.ipynb. Execution reelle sur kernel .net-csharp : 16 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957). Parite semantic : portage C# ecrit a la main, sans appel a Python lu dans ses cellules (ni Python.Runtime, ni Py.Import, ni PythonEngine). Moteurs des deux cotes lus dans leurs cellules de code. Aucun verdict de pont porte : jugement de premiere main, laisse a la review."

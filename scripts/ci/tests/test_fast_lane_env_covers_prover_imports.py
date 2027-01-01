@@ -49,6 +49,11 @@ WORKFLOW = REPO / ".github" / "workflows" / "always-on-guards.yml"
 PROVER_CONFIG = (
     "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/config.py"
 )
+#: Seconde chaine (#35521) : `prover/provers.py` importe `otel_setup`, qui
+#: importe le SDK opentelemetry en tete.
+PROVER_OTEL_SETUP = (
+    "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/otel_setup.py"
+)
 PROVER_CONFTEST = (
     "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/conftest.py"
 )
@@ -184,8 +189,14 @@ def test_les_imports_de_la_configuration_prover_sont_reperes():
     assert "agent_framework_openai" in modules, modules
 
 
-def test_le_job_fast_lane_installe_ce_que_la_suite_prover_importe():
-    """Invariant : tout import tiers de la configuration prover est couvert.
+def test_l_import_du_sdk_opentelemetry_est_repere():
+    """CONTROLE ANTI-VACUITE de la seconde chaine (#35521)."""
+    assert "opentelemetry" in _top_level_imports(REPO / PROVER_OTEL_SETUP)
+
+
+@pytest.mark.parametrize("source", [PROVER_CONFIG, PROVER_OTEL_SETUP])
+def test_le_job_fast_lane_installe_ce_que_la_suite_prover_importe(source: str):
+    """Invariant : tout import tiers de ces deux modules est couvert.
 
     Couvert = installe par le job fast lane, ou reclasse en SKIP par le
     conftest de la suite (`_STACK_PACKAGES`).
@@ -194,7 +205,7 @@ def test_le_job_fast_lane_installe_ce_que_la_suite_prover_importe():
     installed = _installed_distributions(doc)
     assert installed, "aucune etape pip install trouvee dans always-on-guards.yml"
 
-    modules = _third_party(_top_level_imports(REPO / PROVER_CONFIG))
+    modules = _third_party(_top_level_imports(REPO / source))
     stack = _stack_packages()
     missing = _uncovered(modules, stack, installed)
 

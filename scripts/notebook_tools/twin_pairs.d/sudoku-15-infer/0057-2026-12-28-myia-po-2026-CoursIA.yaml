@@ -1,0 +1,11 @@
+date: '2026-12-28'
+by: myia-po-2026:CoursIA
+python_sha: 27d1cd0d73f144b4a93b45375fc4f3c3836c3873
+csharp_sha: 6cd780d1e22a1ba721a0e184b41fc6cf541eebab
+content_python_sha: 6b0814e85cf211a38a671fca754877dea8136f6daafc55859113a77052a86707
+content_csharp_sha: 05a0f8428a4605f51907f08566d89b58df4d7e8b06be8877759792ee73809b12
+rust_sha: 7b665fddafba97e120f7917b96da971a33ae68c1
+content_rust_sha: 75f5debc94c3e10c0e58ea6dc215a5eef73d908834a40f04fe3686c2735771ab
+reason: re-pointage du lien ANALYSE-12 apres deplacement de la sous-serie Analyse
+  (#29533) ; markdown seul, cote Rust byte-identique
+audit_kind: manual

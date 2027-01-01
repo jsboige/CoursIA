@@ -20,9 +20,9 @@
 # i128 ne tenait pas. num-traits fournit Zero, Signed et ToPrimitive pour la
 # conversion arrondie vers f64 (comme float(Fraction) de Python).
 - name: "ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean"
-  family: "SymbolicAI/Lean/Analyse"
-  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-Python.ipynb
-  rust: MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-Rust.ipynb
+  family: "SciencesCalcul/Mathematiques/Analyse"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-Rust.ipynb
   measures:
     - id: c4_text
       description: "Sortie de la cellule 4, texte identique au jumeau Python"

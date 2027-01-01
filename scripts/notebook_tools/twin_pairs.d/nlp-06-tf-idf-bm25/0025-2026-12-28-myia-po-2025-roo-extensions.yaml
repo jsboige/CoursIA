@@ -1,0 +1,16 @@
+date: '2026-12-28'
+by: myia-po-2025:roo-extensions
+python_sha: ab6d04501b2eb7beae2e561e2e3e7cf15b763cba
+csharp_sha: 16a3aa4a5de8b5d7e8dc2eebb098a63b1d3a4d46
+content_python_sha: 351a21f79f5458139274b6a0dae067d5b76416b7f140e6a4bd16f7a587ae475c
+content_csharp_sha: 68774238cca5754c203d45ff1d361cfcc774610ff8d0c7edd95d08ee7c0b366b
+rust_sha: e2d7d71079b29962cb2b76e0f57282e05fb7d1a5
+content_rust_sha: 709322755d7de472665cb6ae79589d821ef62c92d21129ca792328612f47aff7
+reason: 'auto:nav_filter v2 — insertion canonique added-final-pointer+extended-nav-bar
+  de [NLP-06-Recherche-Information-TFIDF-BM25-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/NLP/NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb
+  (libellé « Jumeau Rust, jumeau Rust », cellules 0,33) ; comparée exactement au blob
+  attesté 3fd6290f5269 / contenu a90a47bc2679 (attestation scripts/notebook_tools/twin_pairs.d/nlp-06-tf-idf-bm25/0024-2026-12-27-myia-po-2024-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

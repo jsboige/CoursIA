@@ -1,0 +1,13 @@
+date: '2026-12-31'
+by: myia-ai-01:CoursIA
+python_sha: 8c4e951200b2c6f50d166106dc14e0d86b07684e
+csharp_sha: 9ec79b93e2c4eb35a6aef17cfa5e4ccf3403c203
+content_python_sha: 6df9a2e71a6792ea84597e7c8560c0ad7678b79bbef0b711d4f7ec3d45de4971
+content_csharp_sha: e07fc221f6b0db5736e073ef958fb5446c8790f813c6f10a4dac45763502eb5d
+rust_sha: 5eba394938b03a603e74e1594911f506d79af52f
+content_rust_sha: 130d19f07fff3cff6e02769a5ae7678eb1875591ae7c40ea03b62927091c0cf4
+reason: 'Arbre fusionne avec main : cotes Python et Rust identiques a main (attestation
+  0046, RTDP avec initialisation optimiste) ; cote C#, seuls le lien Suivant et une
+  phrase de prose nomment DecInfer-07c, aucune cellule de code ni sortie touchee par
+  la PR.'
+audit_kind: manual

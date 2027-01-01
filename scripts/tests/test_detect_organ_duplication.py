@@ -2,7 +2,7 @@
 """Tests hermetiques du detecteur de duplication d'organe (#16776, fille #13564).
 
 Controles d'acceptance encodes :
-- Positif retroactif Greffe2 : la forme du patch reel de #13802 (fichier IIT
+- Positif retroactif (greffe 2, aujourd'hui ICT-30b) : la forme du patch reel de #13802 (fichier IIT
   ajoutant les 5 symboles STRIPS de Planners) produit 5 COLLISION sans body
   (exit 1 en --check) et 5 EXEMPTED avec le body declaratif (« copie fidele »).
 - Negatif : un consommateur pur (ICT-12e, 0 def/class ; PR reelle #13664 =
@@ -38,10 +38,10 @@ def _write(tmp_path: Path, name: str, text: str) -> Path:
     return p
 
 
-GREFFE2_PATCH = """diff --git a/MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb b/MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb
+GREFFE2_PATCH = """diff --git a/MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb b/MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb
 new file mode 100644
 --- /dev/null
-+++ b/MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb
++++ b/MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb
 @@ -0,0 +1,9 @@
 +{
 + "cells": [

@@ -25,6 +25,7 @@ Status heuristics (B-2 from #623):
 import argparse
 import datetime as _dt
 import json
+import os
 import re
 import subprocess
 import sys
@@ -35,11 +36,13 @@ from functools import lru_cache
 from pathlib import Path
 
 if __package__:
+    from . import rename_candidates
     from .catalog_technologies import technology_for, technology_summary_lines
     from .capability_contract import contracts_for_entry
     from .curriculum.curriculum_qualification import load_manifest, qualification_for
     from .nommage import rename_ledger_io
 else:
+    import rename_candidates
     from catalog_technologies import technology_for, technology_summary_lines
     from capability_contract import contracts_for_entry
     from curriculum.curriculum_qualification import load_manifest, qualification_for
@@ -475,42 +478,28 @@ def _load_rename_ledger_rows(repo_root: Path) -> list[tuple[str, str, str]]:
     return lignes
 
 
-def _run_git_log() -> tuple[list[dict], float]:
-    """`git log` du depot, decoupe en commits. Leve `GitMetadataUnavailable`.
+def _run_git_log(*, no_lazy_fetch: bool = False) -> tuple[list[dict], float]:
+    """Passe ``git log`` (déléguée à ``rename_candidates``)."""
+    return rename_candidates.run_git_log(
+        no_lazy_fetch=no_lazy_fetch, repo_root=REPO_ROOT,
+        pathspec=GIT_LOG_PATHSPEC, rename_flag=GIT_LOG_RENAME_FLAG,
+        timeout=GIT_LOG_TIMEOUT_SECONDS, unavailable=GitMetadataUnavailable,
+        parse_name_status=_parse_name_status, subprocess_module=subprocess,
+        environ=os.environ)
 
-    La passe rend `--name-status` : c'est ce qui rend le renommage EXACT
-    visible (`R100`, compare par OID, sans lecture de blob). `--name-only` ne
-    rendait que le nom nouveau, et l'historique anterieur etait perdu (#25865).
-    """
-    started = time.monotonic()
-    try:
-        result = subprocess.run(
-            [
-                "git", "-c", "core.quotePath=false", "log", GIT_LOG_RENAME_FLAG,
-                "--name-status", "--format=COMMIT:%H|%ai|%ae|%s",
-                "--", GIT_LOG_PATHSPEC,
-            ],
-            capture_output=True, text=True, encoding="utf-8", errors="replace",
-            cwd=str(REPO_ROOT), timeout=GIT_LOG_TIMEOUT_SECONDS,
-        )
-    except subprocess.TimeoutExpired as exc:
-        raise GitMetadataUnavailable(
-            f"'git log' a depasse le delai de {GIT_LOG_TIMEOUT_SECONDS}s "
-            f"(cwd={REPO_ROOT})"
-        ) from exc
-    except FileNotFoundError as exc:
-        raise GitMetadataUnavailable(
-            f"executable 'git' introuvable (cwd={REPO_ROOT})"
-        ) from exc
 
-    elapsed = time.monotonic() - started
-    if result.returncode != 0:
-        stderr = (result.stderr or "").strip().replace("\n", " | ")[:500]
-        raise GitMetadataUnavailable(
-            f"'git log' a rendu rc={result.returncode} en {elapsed:.1f}s "
-            f"(cwd={REPO_ROOT}) -- stderr: {stderr or '(vide)'}"
-        )
-    return _parse_name_status(result.stdout), elapsed
+def find_rename_candidates(commits: list[dict]) -> list[dict]:
+    """Candidats de renommage (délégué à ``rename_candidates``)."""
+    return rename_candidates.find_rename_candidates(
+        commits, pathspec=GIT_LOG_PATHSPEC)
+
+
+def inspect_rename_candidate(commit: str, old: str, new: str) -> str:
+    """Examen d'une paire de candidat (délégué à ``rename_candidates``)."""
+    return rename_candidates.inspect_rename_candidate(
+        commit, old, new, repo_root=REPO_ROOT, pathspec=GIT_LOG_PATHSPEC,
+        timeout=GIT_LOG_TIMEOUT_SECONDS, unavailable=GitMetadataUnavailable,
+        subprocess_module=subprocess, environ=os.environ)
 
 
 def audit_rename_reconnection() -> dict:
@@ -1144,9 +1133,58 @@ def _load_production_scope(scope_path=None) -> dict:
     return catalog_maturity.parse_production_scope(text)
 
 
+def _rename_pred_map(rows: list[tuple[str, str, str]]) -> dict[str, str]:
+    """{nouveau: ancien} depuis les lignes (ancien, nouveau, date) du registre.
+
+    Orientation inverse de celle du registre (#35747) : une entree fraiche
+    porte le chemin NEUF, le catalogue de origin/main porte encore le chemin
+    ANCIEN. Le registre est en chemins relatifs a la racine du depot (comme
+    `git log`), le catalogue en chemins relatifs a MyIA.AI.Notebooks/ : on
+    retire le prefixe. Une ligne hors du perimetre du catalogue est ecartee.
+    """
+    prefix = f"{GIT_LOG_PATHSPEC}/"
+    pred: dict[str, str] = {}
+    for ancien, nouveau, _date in rows:
+        if not ancien or not nouveau or ancien == nouveau:
+            continue
+        if not (ancien.startswith(prefix) and nouveau.startswith(prefix)):
+            continue
+        pred[nouveau[len(prefix):]] = ancien[len(prefix):]
+    return pred
+
+
+def _main_entry_for(
+    path: str,
+    main_catalog: dict[str, dict],
+    rename_map: dict[str, str],
+) -> dict | None:
+    """Entree de origin/main pour `path`, en suivant les renommages (#35747).
+
+    Le catalogue de origin/main est cle par chemin : un carnet renomme sur la
+    branche (chemin neuf, ligne au registre des renommages) n'y a pas d'entree
+    a son nouveau nom, seulement a l'ancien. On remonte donc la chaine
+    nouveau -> ancien du registre jusqu'a un chemin present dans le catalogue
+    de main ; une entree directe l'emporte, une chaine cyclique rend None.
+    """
+    if path in main_catalog:
+        return main_catalog[path]
+    seen = {path}
+    current = path
+    while current in rename_map:
+        previous = rename_map[current]
+        if previous in seen:
+            return None
+        seen.add(previous)
+        if previous in main_catalog:
+            return main_catalog[previous]
+        current = previous
+    return None
+
+
 def _merge_curated_fields(
     entries: list[dict],
     main_catalog: dict[str, dict],
+    rename_map: dict[str, str] | None = None,
 ) -> list[dict]:
     """Preserve curated git fields from origin/main for unchanged entries.
 
@@ -1157,16 +1195,27 @@ def _merge_curated_fields(
 
     This function merges the curated fields from origin/main's catalog
     into the freshly generated entries, preserving the more complete data.
+
+    L'appariement suit les renommages (#35747) : `rename_map` ({nouveau:
+    ancien}, cf `_rename_pred_map`) est lu au registre des renommages quand
+    il n'est pas fourni. Sans lui, un carnet renomme sur la branche ratait
+    l'entree de origin/main restee a l'ancien chemin : la regeneration
+    vidait last_success_sha, executed_at, last_validation, last_validator,
+    issue_pr_associee (14 carnets du geste C2 de #17417, PR #35746).
     """
     if not main_catalog:
         return entries
+    if rename_map is None:
+        rename_map = _rename_pred_map(_load_rename_ledger_rows(REPO_ROOT))
 
     merged_count = 0
+    renamed_count = 0
     for entry in entries:
         path = entry.get("path", "")
-        main_entry = main_catalog.get(path)
+        main_entry = _main_entry_for(path, main_catalog, rename_map)
         if not main_entry:
             continue
+        paired_by_rename = path not in main_catalog
 
         cur_date = entry.get("last_validation", "") or ""
         main_date = main_entry.get("last_validation", "") or ""
@@ -1188,9 +1237,13 @@ def _merge_curated_fields(
                 changed = True
         if changed:
             merged_count += 1
+            if paired_by_rename:
+                renamed_count += 1
 
     if merged_count:
         print(f"Preserved curated fields from origin/main for {merged_count} entries")
+        if renamed_count:
+            print(f"  (dont {renamed_count} apparies par le registre des renommages)")
 
     return entries
 
@@ -1515,14 +1568,8 @@ def main():
         "--check", action="store_true",
         help="Print status summary and exit",
     )
-    parser.add_argument(
-        "--audit-renommages", action="store_true",
-        help=(
-            "Compte les carnets dont l'historique reste coupe par un "
-            "renommage (avant / apres raccord), et les renommages que "
-            "rien n'explique. N'ecrit aucun catalogue."
-        ),
-    )
+    audit_group = parser.add_mutually_exclusive_group()
+    rename_candidates.add_rename_audit_arguments(audit_group)
     parser.add_argument(
         "--status", type=str, default=None,
         choices=list(catalog_cli.STATUS_VALUES),
@@ -1554,6 +1601,16 @@ def main():
         ),
     )
     args = parser.parse_args()
+
+    if args.candidats_renommages:
+        return rename_candidates.run_candidats_renommages(
+            _run_git_log, unavailable=GitMetadataUnavailable,
+            find_candidates=find_rename_candidates)
+
+    if args.candidat_renommage:
+        return rename_candidates.run_candidat_renommage(
+            inspect_rename_candidate, args.candidat_renommage,
+            unavailable=GitMetadataUnavailable)
 
     if args.audit_renommages:
         try:

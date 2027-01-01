@@ -1,0 +1,19 @@
+date: '2026-12-28'
+by: myia-po-2025:roo-extensions
+python_sha: e5f0e07684a1164d92d91f5cf8139ea9b5499f27
+csharp_sha: c5d0e9bd01ba98d791d8ec852701662c62450ad4
+content_python_sha: 4f1a8b17a25412d0f88ae83e69ee8fb8d701a921055281c80076244ac15e7b45
+content_csharp_sha: 88d66df382355211711b6092007022fbe503140383b21481e995a092150eab61
+rust_sha: a75171958b84955d3734e0d4cb25aff52d1cabef
+content_rust_sha: e95f47ac3db7fe949c62b5cfb14e9c0655c28277e9a557cd06a8f05b70f65d2a
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [ICT-39-CompositionRegards-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-39-CompositionRegards-Python.ipynb
+  (libellé « Version Rust », cellules 0) ; comparée exactement au jumeau du commit
+  parent (blob 81a392ec9484, contenu identique au content_python_sha attesté 4192fa2279b1
+  — hors métadonnées de premier niveau, à canonicalisation près ; blob attesté 6d0d4cf017c9
+  relu, contenu vérifié égal au content_python_sha) / contenu 4192fa2279b1 (attestation
+  scripts/notebook_tools/twin_pairs.d/ict-39-compositionregards/0004-2026-12-06-myia-po-2027-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

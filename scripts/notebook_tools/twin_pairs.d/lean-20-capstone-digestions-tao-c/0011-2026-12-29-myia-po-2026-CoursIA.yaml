@@ -1,0 +1,14 @@
+date: '2026-12-29'
+by: myia-po-2026:CoursIA
+python_sha: 73e5bc4fcd77934a01d28a03f4074f505c301c8d
+csharp_sha: 8d6fde38f0721e7432e564e1488c75873e87cb25
+content_python_sha: f2db370737cb7f4961294175ec406511803265aaa6b95baff18f11f261305126
+content_csharp_sha: b1ac66aed4d55ffdf07adbba8c08f666dbe21d74b2b33fa94a21bb1371c400aa
+reason: 'PR #35433 (tranche Analyse), depuis l''attestation 0010 : deux cellules markdown
+  de chaque cote (indices 0 et 17 ; ids 3ec1fd35 et f0e2fdf2 cote Python, cell-000
+  et cell-017 cote C#). Une seule cible reecrite : MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb
+  -> ../../SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb
+  (deux fois par cote) ; edition identique cote a cote, source identique hors liens.
+  Aucune cellule de code, aucune sortie, aucun compteur touches. Parite de fond inchangee.
+  Attestation emise apres le commit des carnets, en derniere operation (cf #8957).'
+audit_kind: manual

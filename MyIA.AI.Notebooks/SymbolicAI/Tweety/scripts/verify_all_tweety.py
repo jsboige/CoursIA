@@ -40,6 +40,7 @@ Examples:
 import argparse
 import json
 import os
+import platform
 import shutil
 import subprocess
 import sys
@@ -477,11 +478,14 @@ def check_environment(tweety_dir: Path) -> EnvironmentCheck:
         except Exception:
             pass
 
+    # Binaires locaux : suffixe .exe sous Windows seulement
+    exe_suffix = ".exe" if platform.system() == "Windows" else ""
+
     # Check for local clingo
     if not env.clingo_installed:
         local_clingo_paths = [
-            tweety_dir / "ext_tools" / "clingo" / "clingo.exe",
-            tweety_dir.parent / "ArgumentAnalysis" / "ext_tools" / "clingo" / "clingo.exe",
+            tweety_dir / "ext_tools" / "clingo" / f"clingo{exe_suffix}",
+            tweety_dir.parent / "ArgumentAnalysis" / "ext_tools" / "clingo" / f"clingo{exe_suffix}",
         ]
         for clingo_path in local_clingo_paths:
             if clingo_path.exists():
@@ -495,8 +499,8 @@ def check_environment(tweety_dir: Path) -> EnvironmentCheck:
         env.spass_installed = True
     else:
         local_spass_paths = [
-            tweety_dir / "ext_tools" / "spass" / "SPASS.exe",
-            tweety_dir.parent / "ArgumentAnalysis" / "ext_tools" / "spass" / "SPASS.exe",
+            tweety_dir / "ext_tools" / "spass" / f"SPASS{exe_suffix}",
+            tweety_dir.parent / "ArgumentAnalysis" / "ext_tools" / "spass" / f"SPASS{exe_suffix}",
         ]
         for spass_path in local_spass_paths:
             if spass_path.exists():
@@ -510,7 +514,7 @@ def check_environment(tweety_dir: Path) -> EnvironmentCheck:
         env.eprover_path = eprover_path
     else:
         local_eprover_paths = [
-            tweety_dir.parent / "ext_tools" / "EProver" / "eprover.exe",
+            tweety_dir.parent / "ext_tools" / "EProver" / f"eprover{exe_suffix}",
         ]
         for ep_path in local_eprover_paths:
             if ep_path.exists():

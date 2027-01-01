@@ -19,6 +19,7 @@ Parse JSON des cellules de code, jamais un `grep` de chaîne : dans un `.ipynb`,
 | `GenAI/Texte/Texte-10c-Long_Context_Strategies-Python.ipynb` | oui | non | `chat_template_kwargs` | exception — paramètres |
 | `GenAI/Texte/Texte-10-LocalLlama-Python.ipynb` | oui | non | — | exception — sujet serving |
 | `GenAI/_research/Research-02-e2e-quant-validation-Python.ipynb` | oui | non | — | exception — sujet serving ([gate B](#le-gate-de-la-fournée-b-tranché-classe-image-mesure-du-2026-11-26)) |
+| `GenAI/Integrations-DotNet/Aspire/Aspire-02-GenAiStack-Reel-CSharp.ipynb` | oui | non | — | exception — service externe déclaré ([fournée C](https://github.com/jsboige/CoursIA/issues/14926)) |
 | `GenAI/Texte/Texte-22b-Profil_Cognitif_CHC-Python.ipynb` | oui (repli) | **oui** | `chat_template_kwargs` (relayé, mesuré 2026-11-21) | **migré** ([addendum 2026-11-21](#addendum-du-2026-11-21--22b-migre-et-une-mesure-du-gate-sinverse)) |
 
 ## Les trois classes, et le motif de chacune
@@ -30,6 +31,8 @@ Parse JSON des cellules de code, jamais un `grep` de chaîne : dans un `.ipynb`,
 `GameTheory-18c-Humour-Banc-Python` passe aussi `chat_template_kwargs`, mais à **OpenRouter** (`OPENROUTER_API_KEY`, zéro occurrence de `VLLM_API_KEY` ou `CLAUDISH_PROXY_KEY`) : il n'appelle ni la pile vLLM ni la passerelle, et n'a donc pas sa place dans ce périmètre. Le motif pédagogique y est le même — le paramètre natif est le sujet — et il ne deviendrait consommateur qu'à la condition d'une migration OpenRouter→pile locale qui n'est pas à l'étude.
 
 **3. Exception — le sujet est le serving.** `10_LocalLlama` et `e2e_quant_validation` parlent du serveur vLLM et de sa quantization. On ne démontre pas une quantization à travers un proxy qui n'expose pas le modèle quantifié. Pour `e2e_quant_validation`, le motif se précise au gate B : son sujet est le serving de **génération d'image**, et la passerelle n'expose ni route `/v1/images/generations` ni modèle de génération d'image.
+
+`Aspire-02-GenAiStack-Reel-CSharp` forme la même exception sous une autre forme (décision du 31/12/2026, [#14926](https://github.com/jsboige/CoursIA/issues/14926)) : son sujet est le branchement d'un service externe déclaré par son adresse et sa clé, lues dans le `.env` ; passer par la passerelle changerait le comportement d'une stack déployée sans rien apprendre au lecteur. La variable à redéclarer pour viser une passerelle compatible OpenAI est `VLLM_BASE_URL`.
 
 ## Le gate de la fournée A, tranché
 

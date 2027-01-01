@@ -1,1 +1,4 @@
+# train.csv est genere a l'identique par Fallacy-05 depuis les sources
+# trackees (val.csv, test.csv) et epingle par SHA-256 dans manifest.json :
+# il n'est pas versionne, il se regenere (#34105 lot 3).
 train.csv

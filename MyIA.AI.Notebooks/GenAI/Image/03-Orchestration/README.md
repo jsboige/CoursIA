@@ -2,7 +2,7 @@
 
 [← Image avancée](../02-Advanced/README.md) | [↑ Série Image](../README.md) | [Image : applications →](../04-Applications/README.md)
 
-Comment choisir un moteur, enchaîner ses sorties avec d'autres opérations et évaluer le coût du pipeline obtenu ? Cette partie part d'une comparaison de services, construit un orchestrateur, puis propose deux approfondissements : mesurer les performances et étudier un graphe où un modèle vision-langage rédige le prompt d'un générateur d'images.
+Comment choisir un moteur, enchaîner ses sorties avec d'autres opérations et évaluer le coût du pipeline obtenu ? Cette partie part d'une comparaison de services, construit un orchestrateur, puis propose deux approfondissements — mesurer les performances et étudier un graphe où un modèle vision-langage rédige le prompt d'un générateur d'images — et un carnet consacré à l'accélération du débruitage par cache de caractéristiques.
 
 ## Comment lire ce README
 
@@ -26,8 +26,9 @@ Les carnets utilisent Python. Les appels réels nécessitent les services et mod
 | **Socle : assembler** — [03-2 Orchestration de workflows](Image-03-2-Workflow-Orchestration-Python.ipynb) | Construire des étapes séquentielles, parallèles et conditionnelles, avec suivi des erreurs et relances. | Une dépendance impose l'ordre ; des tâches indépendantes peuvent être soumises en parallèle, mais le GPU peut rester le goulot. Un seuil automatique n'est pas une garantie de qualité visuelle. | Enchaîner des générations (séquentiel, parallèle, conditionnel) en gardant les sorties intermédiaires lisibles |
 | **Approfondir : mesurer** — [03-3 Optimisation des performances](03-3-Performance-Optimization.ipynb) | Profiler temps et mémoire, explorer précision réduite, quantification, transfert CPU et traitement par lots. | Comparer à une référence dans les mêmes conditions, après échauffement, et mesurer aussi l'effet sur les images. Une partie des benchmarks est simulée ; la sortie enregistrée du benchmark ComfyUI réel indique un service indisponible. | Profiler un pipeline image (temps, mémoire) et mesurer l'effet d'un levier sur la qualité, pas seulement sur la vitesse |
 | **Approfondir : lire et adapter un graphe** — [03-4 Character design avec VLM](Image-03-4-VLM-Character-Design-Workflow-Python.ipynb) | Extraire les métadonnées d'un PNG, suivre le graphe API, puis faire produire un prompt par un VLM avant la diffusion Krea 2. | Un workflow embarqué aide à comprendre la recette, mais sa reproduction exige aussi modèles, nœuds, versions et configuration. Le contre-test avec et sans LoRA illustre leur influence dans cet exemple. | Lire un graphe ComfyUI à partir des métadonnées d'une image, puis le reproduire avec un prompt rédigé par un VLM |
+| **Accélérer : cache de features** — [03-5 Cache de features avec LiteCa](Image-03-5-Cache-Features-LiteCa-Python.ipynb) | Mettre en cache les features intermédiaires d'une diffusion FLUX.1-schnell, puis mesurer le temps gagné, le volume du cache et l'écart à l'image de référence. | Sur l'exemple mesuré, le cache résiduel le plus simple est à la fois le plus fidèle et le moins volumineux ; un cache de rang supérieur n'achète aucun pas de calcul supplémentaire. | Évaluer un cache de features comme un compromis temps / mémoire / fidélité, et non comme un gain de vitesse à annoncer sans mesure |
 
-Après 03-1 et 03-2, choisissez 03-3 si votre question porte sur les ressources, ou 03-4 si vous souhaitez examiner un pipeline multimodal complet. Les deux peuvent se lire indépendamment l'un de l'autre.
+Après 03-1 et 03-2, choisissez 03-3 si votre question porte sur les ressources, 03-5 si vous voulez mesurer ce qu'un cache de caractéristiques coûte et rapporte, ou 03-4 si vous souhaitez examiner un pipeline multimodal complet. Chacun se lit indépendamment des autres.
 
 ## Lire les résultats de l'orchestration
 
@@ -52,6 +53,14 @@ Dans 03-4, la comparaison avec et sans LoRA conserve le prompt généré et la g
 ![Référence et rendus avec et sans LoRA dans le workflow de character design](assets/readme/img3-workflow5.webp)
 
 La provenance des figures est décrite dans leur [manifest](assets/readme/MANIFEST.md).
+
+## Cache de features : 03-5
+
+Le carnet [03-5](Image-03-5-Cache-Features-LiteCa-Python.ipynb) applique LiteCa à une diffusion FLUX.1-schnell : il conserve les features intermédiaires entre deux pas de débruitage pour ne pas les recalculer. Cinq configurations sont rejouées dans les mêmes conditions — référence sans cache, cache résiduel par réutilisation, cache résiduel par prédiction de Taylor, puis cache LiteCa de rang 1 et de rang 2 — et le carnet en compare le temps, le volume du cache, le nombre de pas effectivement recalculés, le PSNR et l'écart moyen sur 8 bits.
+
+Le résultat va contre l'intuition : le cache le plus simple est aussi le plus proche de la référence, et un cache plus riche n'achète aucun pas de calcul supplémentaire — il se paie en mémoire et en temps de génération. Le protocole (répétitions, pause thermique entre les exécutions) est donné avec les mesures, de sorte que le gain annoncé reste comparable d'une machine à l'autre. Le tableau de mesures et les images de référence sont dans [`assets/liteca/`](assets/liteca/).
+
+L'état de la machine qui a produit ces chiffres — carte, versions des dépendances, licences, conditions d'accès au modèle — est affiché par le carnet lui-même (cellule d'import et section 7) ; le compte rendu daté de l'exécution de référence accompagne la PR qui a introduit le carnet.
 
 ## Approfondissements
 

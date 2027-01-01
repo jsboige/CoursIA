@@ -1,0 +1,21 @@
+date: '2026-12-29'
+by: myia-po-2026:CoursIA
+python_sha: c8d2d8542fc520ef29eac3f5e82b56477f302ef9
+csharp_sha: 5e3eb958b58a711d9b7d497d687c760ad058eef2
+content_python_sha: f4d345e04f2bf842f85daed1fdde76bc65fd9f3747815ac1a7b74bc486021bc2
+content_csharp_sha: 2f7b8623a74f5ac04cbe0f3ec9d78882fc003ff932fb31e89cf185c82bf9291f
+reason: 'PR #35433, cinquieme fusion de main (b42286d5b6a2) : cellules markdown relues
+  cote a cote, depuis l''attestation 0017. Mesure JSON cellule a cellule contre origin/main,
+  sur chaque cote : 24 cellules, une seule differe de main (cellule 23, champ source
+  seul) ; l''ecart est le lien vers ANALYSE-03-PFR-Lean, re-pointe de ../../../SymbolicAI/Lean/Analyse/
+  vers ../../../SciencesCalcul/Mathematiques/Analyse/ ; texte hors liens identique
+  a main. Les 9 cellules de code de chaque cote sont celles de main (aucune sortie
+  touchee par la fusion). Cibles de liens comparees entre les deux langages sur toutes
+  les cellules markdown : identiques hors cellule 0, ou chaque cote vise son jumeau
+  (Lean-20 Python ou C#, MIMO-04 C#) ; etat identique a main. Les 6 liens de la cellule
+  23 (regle anti-regression, VERIF-02, VERIF-04, GALOIS-03, ANALYSE-03, MIMO-02) sont
+  les memes dans les deux langages et resolvent vers des fichiers suivis : l''union
+  retenue a la fusion (liens VERIF de main vers SciencesCalcul/Informatique/Verification
+  + lien ANALYSE de la branche) est symetrique. Attestation emise apres le commit
+  des carnets (642eedd792).'
+audit_kind: manual

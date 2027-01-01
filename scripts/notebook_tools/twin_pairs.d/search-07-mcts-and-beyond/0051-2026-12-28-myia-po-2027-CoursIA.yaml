@@ -1,0 +1,15 @@
+date: '2026-12-28'
+by: myia-po-2027:CoursIA
+python_sha: 8814504d9a4ad2390bf4a831ced000b9be515df0
+csharp_sha: 2a4a5768606195962a61ebfc7df9bdbfbcacc635
+content_python_sha: 4febce4bd185bb1cd62fa9b437d2f698bb053fc8d1db4b98374398dc3bcb2188
+content_csharp_sha: a0286f2aaa5ee1f5b53bdbf8e43b6cf569f412c72882edf3cf06d7ce2f4a2dc6
+rust_sha: 6f3e7879b663a82902ca8b332cd6ececc2249ea2
+content_rust_sha: 2bcc5e18370250318d3f2756309b6bf54153272f80d978e8ed6411b96bc8056b
+reason: ' Cote Rust seul (#35205) : l''algorithme MCTS du carnet Search-07-MCTS-And-Beyond-Rust
+  est extrait dans la crate myia_nb (module mcts, trait JeuSommeNulle, noeud NoeudMcts,
+  moteur Mcts a quatre phases, politique de rollout) ; le carnet l''importe au lieu
+  de le reecrire. Sorties inchangees : re-execution evcxr complete (17 cellules de
+  code, 0 erreur, 77,1 s) et check_rust_conformance 1 conforme / 0 divergence sur
+  les 100 mesures Python/Rust. Cote Python et cote C# inchanges.'
+audit_kind: manual

@@ -12,7 +12,13 @@ let net = examples::macro_network();
 println!("{:.4}", phi(&Subsystem::whole(&net, &[0, 0, 0, 0]))); // 0.1139
 ```
 
-Le `:dep` se pose en tête du premier bloc de code. Le chemin est relatif au dossier du carnet : `../Config/…` un niveau sous `MyIA.AI.Notebooks/`, `../../Config/…` deux niveaux.
+Le `:dep` se pose en tête du premier bloc de code. Le chemin est relatif au dossier du carnet :
+
+| Dossier du carnet | Chemin |
+|---|---|
+| `MyIA.AI.Notebooks/IIT/` | `../Config/rust/myia_pyphi` |
+| `MyIA.AI.Notebooks/IIT/ICT-Series/` | `../../Config/rust/myia_pyphi` |
+| `MyIA.AI.Notebooks/IIT/ICT-Series/<sous-dossier>/` | `../../../Config/rust/myia_pyphi` |
 
 La TPM se donne « état par nœud » ; le nœud `i` est le bit `i` du numéro de ligne, comme dans PyPhi.
 
@@ -59,7 +65,7 @@ Trois règles de PyPhi décident du dernier chiffre, et un moteur réécrit de m
 - un sous-système coupé hérite des causes et des effets que la coupe ne touche pas ;
 - la distance d'une cause s'arrondit comme un nombre Python, celle d'un effet comme un nombre NumPy.
 
-`cargo test --offline` rejoue les sorties des carnets ICT-02 et ICT-04, les concepts de `basic_network` et deux réseaux où le dernier bit change le résultat.
+`cargo test --offline`, lancé en CI, rejoue sans Python les 40 premiers réseaux de cette comparaison ([tests/reference.txt](tests/reference.txt), graine 11), les sorties des carnets ICT-02 et ICT-04, les concepts de `basic_network` et deux réseaux où le dernier bit change le résultat. Les autres réseaux ont été comparés une fois, à la main. L'écart du tableau est compté à part : tout autre écart fait échouer l'essai et l'exemple.
 
 ## Licence
 

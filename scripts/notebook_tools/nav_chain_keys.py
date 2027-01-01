@@ -275,7 +275,7 @@ def has_forward_link(path: Path) -> bool:
     second rendrait la chaine ambigue. Mesure du 2026-11-29 : 5 donneurs du
     plan `chaine` etaient dans ce cas (`GameTheory-18-Capstone-Metajeux`,
     `Semantic-fleet-MultiConnector-Routing`, `QC-Py-28-Market-Regime-Detection-Python`,
-    `QC-Py-41-PaperTrading-IBKR-Python`).
+    `QC-Py-27c-PaperTrading-IBKR-Python`).
     """
     try:
         nb = json.loads(path.read_bytes().decode("utf-8"))

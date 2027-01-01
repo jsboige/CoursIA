@@ -1,0 +1,10 @@
+date: '2026-12-30'
+by: myia-po-2024:CoursIA-3
+python_sha: 29f17bac224272a37fc6d4f9e30f1f2ee8fc7ace
+csharp_sha: 49148b559ee20a0e738abe942f1b848cd86c4752
+content_python_sha: 82786680fe62024b733accf62a1d4ea7068f7361eef83bb504abb2adb1156eb2
+content_csharp_sha: 7b5fb36cbb03dc24bbd916ca777c0a9ca6694212a93c6bdc4b389abe51c39320
+reason: 'Section 5 : grille etendue a 0.5, 0.6, 0.8, 0.9 et textes corriges a l''identique
+  dans les trois jumeaux ; memes dix valeurs de PoA relues dans les sorties Python,
+  C# et Rust.'
+audit_kind: manual

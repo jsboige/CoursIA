@@ -1,7 +1,7 @@
 ---
 title: "Sudoku — Le laboratoire multi-paradigmes de résolution de contraintes"
-subtitle: "Série pédagogique — 19 approches + 1 companion statistique, en C# .NET, Python et Lean 4 (37 notebooks)"
-description: "La série Sudoku de CoursIA : un seul problème (la grille 9×9) résolu par 19 paradigmes complémentaires — backtracking, dancing links, métaheuristiques, CSP, solveurs (OR-Tools, Choco, Z3), automates symboliques, BDD, Infer.NET, réseaux de neurones, LLM, et une preuve Lean 4 de propagation. Dual-track C# .NET Interactive + Python."
+subtitle: "Série pédagogique — résolution de contraintes en C#, Python, Rust et Lean 4"
+description: "La série Sudoku de CoursIA : une grille résolue par plusieurs paradigmes, des solveurs classiques à l'apprentissage et à la preuve Lean, en Python, C# et Rust."
 listing:
   - id: dotnet
     contents: "Sudoku-*-CSharp.ipynb"
@@ -16,12 +16,12 @@ listing:
 ---
 
 ::: {.series-banner}
-**Le Sudoku comme fil rouge pédagogique.** La grille 9×9 est un écrin assez riche pour exercer chaque famille d'algorithmes d'IA, assez contraint pour que chaque solveur produise une solution, et assez emblématique pour qu'on reconnaisse immédiatement le problème. Cette série résout **le même Sudoku** par **19 approches complémentaires** (16 paires miroir C#/Python + 1 NN + 1 LLM + 1 Lean) plus **un companion statistique** (Sudoku-18b, méthodologie formelle pour les benchmarks), présentés en **double track C# .NET Interactive et Python**, jusqu'à une **preuve formelle Lean 4** de la propagation de contraintes.
+**Le Sudoku comme fil rouge pédagogique.** La grille 9×9 permet de comparer des approches de résolution de contraintes et d'apprentissage sur un problème commun. La série associe des carnets en C#, Python et Rust, un approfondissement statistique sur les comparaisons de solveurs et une preuve Lean 4 de propagation.
 :::
 
 ## Vue d'ensemble
 
-La série compte **37 notebooks canoniques** : 16 méthodes déclinées en C# .NET et Python (dual-track, notebooks 1 à 15 et le benchmark 18), **1 notebook C# uniquement** (0-Environment), **3 notebooks Python uniquement** (16-NeuralNetwork, 17-LLM, 18b-Statistical-Comparison), et **`Sudoku-19` en Lean 4**. Chaque notebook est exécuté et commité avec ses sorties (règle C.2), avec entrées/sorties réelles.
+La série propose des méthodes déclinées en plusieurs langages, des expériences d'apprentissage et un parcours de preuve en Lean. Le [catalogue](../../COURSE_CATALOG.generated.md) donne l'inventaire à jour et les statuts des carnets.
 
 | Axe pédagogique | Numéros | Méthodes |
 |-----------------|---------|----------|
@@ -32,13 +32,13 @@ La série compte **37 notebooks canoniques** : 16 méthodes déclinées en C# .N
 | **Apprentissage** | 16–17 | Réseau de neurones (solveur appris), LLM (prompting) |
 | **Synthèse & preuve** | 18–19 | Comparaison cross-moteurs, Companion statistique (18b, variance/IC/Mann-Whitney), Propagation Lean 4 (prouvée) |
 
-**Kernels** : `.net-csharp` (track C#) · `python3` (track Python) · `lean4-wsl` (Sudoku-19) · **GPU** : non · **Prérequis** : la série Search (algorithmes de recherche) aide, mais le Sudoku-0 remet tout à plat.
+**Kernels** : `.net-csharp` (C#) · `python3` (Python) · `rust` · `lean4-wsl` (selon le carnet) · **GPU** : non · **Prérequis** : la série Search (algorithmes de recherche) aide, mais le Sudoku-0 remet tout à plat.
 
 **Parcours** : [Parcours 1 — local sobre](../../docs/parcours.qmd) (track Python) · [Parcours 2 — ML.NET + Symbolic](../../docs/parcours.qmd) (track C#) · niveau 1
 
-## Pourquoi un double track C# / Python ?
+## Comparer les parcours C# et Python
 
-Chaque méthode (du backtracking au Z3) est implémentée **deux fois**, dans le même esprit, en C# .NET Interactive et en Python. Le track C# .NET illustre l'écosystème .NET (OR-Tools .NET, Microsoft.SolverFoundation, AutomataDotNet, Infer.NET) ; le track Python colle aux usages data-science (Z3-Python, pulp, NetworkX). Comparer les deux implémentations d'un même solveur est en soi un exercice pédagogique : on y voit ce qui relève de l'algorithme (identique) et ce qui relève de l'écosystème (idiomes, perf, API).
+Les parcours C# et Python permettent de comparer des approches de résolution et leurs écosystèmes : OR-Tools .NET et Infer.NET d'un côté, Z3-Python et NetworkX de l'autre. Certaines pages disposent aussi d'un jumeau Rust. Les détails et les éventuels moteurs partagés sont indiqués dans les carnets et leur registre de parité : deux langages ne garantissent pas deux implémentations indépendantes.
 
 ## Track C# .NET Interactive
 
@@ -79,7 +79,7 @@ jupyter kernelspec list             # vérifier la présence de .net-csharp
 
 ## Pour aller plus loin
 
-Une fois les 19 approches comparées (et la méthodologie statistique de 18b acquise), les prolongements naturels sont :
+Après avoir comparé les approches et étudié la méthodologie statistique de 18b, les prolongements naturels sont :
 
 1. **Vers la preuve formelle** : Sudoku-19 (Lean 4) ouvre la série SymbolicAI/Lean — la propagation devient un théorème.
 2. **Vers les solveurs SMT** : [SMT/Z3 (README)](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/README.md) — Z3, le moteur du Sudoku-12, appliqué à l'ordonnancement, la cryptarithmétique, les bit-vectors.

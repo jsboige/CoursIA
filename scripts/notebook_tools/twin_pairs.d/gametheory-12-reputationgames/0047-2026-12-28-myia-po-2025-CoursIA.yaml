@@ -1,0 +1,13 @@
+date: '2026-12-28'
+by: myia-po-2025:CoursIA
+python_sha: bb87cc4cbcc37ee291dd4169592fcb6c626ecef2
+csharp_sha: 8f2bbcb06b4b2d22699db0629057258bc213670e
+content_python_sha: a89a01b664ebfbbd6bdfd785aeafb1b033ba4f2c54e773847bb43aa00b0be530
+content_csharp_sha: f611332e45331263cc25000c815431a415e1f21daaf1658d3e29fe77531af231
+reason: '#34209 : apres fusion de origin/main dans la branche, le jumeau Python est
+  pris sur main (bb87cc4cbcc3 : sections d''exercices enrichies et re-execution du
+  27/12) ; le jumeau C# reste celui de la PR (references publiques, chemin prive remplace).
+  L''ecart entre les deux cotes est celui deja consigne : le jumeau Python porte encore
+  son chemin prive, il est tenu par une PR ouverte et sera traite ensuite. Sources
+  markdown seules, code et sorties intacts.'
+audit_kind: manual

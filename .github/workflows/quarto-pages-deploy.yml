@@ -53,6 +53,14 @@ on:
       # ne touche AUCUN autre path de cette liste : sans ce filtre, la page
       # Quarto restait stale jusqu'au prochain commit non-catalogue (#15490).
       - "COURSE_CATALOG.generated.md"
+      # Entree pour assistants (#35875) : `_site/llms.txt` est genere au rendu
+      # depuis AGENTS.md, PARCOURS.md, docs/parcours.qmd et le catalogue. Ces
+      # sources viennent du filtre ci-dessus (docs/**) ou s'y ajoutent ici pour
+      # que les modifier re-serve le site avec un llms.txt a jour.
+      - "AGENTS.md"
+      - "PARCOURS.md"
+      - "scripts/ci/generate_llms_txt.py"
+      - "scripts/tests/test_generate_llms_txt.py"
   pull_request:
     # P4 #25510 (fournée 1, sign-off mainteneur 2026-11-14) : la jambe PR ne
     # valide plus le CONTENU du site. Mesure du 2026-11-14 sur 24 h :
@@ -99,6 +107,12 @@ on:
       - "scripts/ci/quarto_site_link_targets.py"
       - "scripts/ci/quarto_readme_titles.py"
       - "scripts/ci/tests/test_quarto_readme_titles.py"
+      # Auto-couverture du generateur llms.txt (#35875) : une PR qui ne touche
+      # que lui (ou une de ses sources) doit exercer le pipeline qui le produit.
+      - "AGENTS.md"
+      - "PARCOURS.md"
+      - "scripts/ci/generate_llms_txt.py"
+      - "scripts/tests/test_generate_llms_txt.py"
   schedule:
     # Filet hebdomadaire : toujours reconstruire le site entier, indépendamment
     # du cache incrémental. Ce build valide le site et recrée un cache évincé, sans publier.
@@ -357,11 +371,26 @@ jobs:
             echo "reason=full render requested" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          ARGS=(--head "$GITHUB_SHA" --mode "$MODE" --render-list "$RUNNER_TEMP/quarto-render-list.txt" --github-output)
+          ARGS=(--head "$GITHUB_SHA" --mode "$MODE" --render-list "$RUNNER_TEMP/quarto-render-list.txt" --remove-list "$RUNNER_TEMP/quarto-remove-list.txt" --github-output)
           if [ -n "$DISPATCH_CACHE_BASE" ]; then
             ARGS+=(--expected-base "$DISPATCH_CACHE_BASE")
           fi
           python3 scripts/ci/quarto_incremental_render.py "${ARGS[@]}"
+
+      - name: Remove vanished pages from cached site
+        if: steps.render-scope.outputs.mode != 'full'
+        # Deletions and renames are scoped (#31958): the old page is removed
+        # from the cached _site BEFORE the limited render, so a renamed
+        # document whose new and old outputs share a path is not deleted
+        # after being freshly rendered, and no stale page is ever published.
+        run: |
+          set -euo pipefail
+          if [ -s "$RUNNER_TEMP/quarto-remove-list.txt" ]; then
+            while IFS= read -r cached; do
+              [ -n "$cached" ] || continue
+              rm -f -- "_site/$cached"
+            done < "$RUNNER_TEMP/quarto-remove-list.txt"
+          fi
 
       - name: Render Quarto site
         if: steps.render-scope.outputs.mode != 'empty'
@@ -403,6 +432,15 @@ jobs:
             --base "$(cat .quarto-cache/base.sha)" \
             --head "$GITHUB_SHA" \
             --site _site
+
+      - name: "Entree pour assistants : llms.txt a la racine du site (#35875)"
+        # Genere _site/llms.txt depuis les sources du depot (AGENTS.md, amorce de
+        # PARCOURS.md, _quarto.yml, catalogue) -- aucun nombre recopie. Tourne
+        # dans TOUS les modes de rendu, y compris `empty` : c'est le seul ecrit
+        # de cette etape sur le site, et il doit etre sur le site mis en cache
+        # comme sur le site deploye. Place AVANT le snapshot de comparaison pour
+        # que le rendu incremental et le rendu complet le portent tous les deux.
+        run: python3 scripts/ci/generate_llms_txt.py
 
       - name: Snapshot full site for comparison
         if: steps.render-scope.outputs.comparison == 'true'
@@ -965,6 +1003,13 @@ jobs:
 
       - name: Conserver la liste complète des README
         run: cp _quarto.yml "$RUNNER_TEMP/readme-render-list.yml"
+
+      - name: "Genere llms.txt depuis les sources (#35875)"
+        # AVANT le step de scope : le generateur verifie que chaque page liee
+        # (docs/parcours.qmd, COURSE_CATALOG.generated.md) figure dans la liste
+        # de rendu project.render -- le scope la reduit a la PR et ferait
+        # echouer ce controle. Ecrit _site/llms.txt (le dossier est cree).
+        run: python scripts/ci/generate_llms_txt.py
 
       - name: Scope render list to this PR's changed documents
         # #14429 : la jambe PR rendait le site ENTIER (1192 entrees, sans cache

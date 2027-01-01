@@ -426,8 +426,10 @@ class FakeGh:
     """Replay `gh` for a fixed world of numbers, faithful to the real CLI.
 
     `world` maps a number to `("pr", "MERGED")`, `("pr", "OPEN")`, or
-    `("issue", "OPEN")`. Two real behaviours are reproduced because both
-    matter to the resolver's correctness:
+    `("issue", "OPEN")`. An OPTIONAL third element carries the PR's BODY --
+    constat du 29/12/2026 : the resolver reads the target's lane from it. Two real
+    behaviours are reproduced because both matter to the resolver's
+    correctness:
 
       * an **unknown --json field** makes `gh pr view` exit 1 with
         `Unknown JSON field: "<name>"` -- this is what killed the original;
@@ -436,7 +438,7 @@ class FakeGh:
     """
 
     #: fields this fake `gh pr view` knows about (mirrors the real one).
-    PR_FIELDS = {"state", "number", "title", "mergedAt"}
+    PR_FIELDS = {"state", "number", "title", "mergedAt", "body"}
 
     def __init__(self, world):
         self.world = world
@@ -447,7 +449,11 @@ class FakeGh:
         _gh, verb, _view, number, _json_flag, fields = argv[:6]
         n = int(number)
         requested = set(fields.split(","))
-        kind, state = self.world.get(n, (None, None))
+        entry = self.world.get(n, (None, None))
+        kind, state = entry[0], entry[1]
+        # constat du 29/12/2026 : le monde peut porter le CORPS de la PR -- c'est de la
+        # que le resolver lit la lane de la cible.
+        body = entry[2] if len(entry) > 2 else ""
         if verb == "pr":
             unknown = requested - self.PR_FIELDS
             if unknown:
@@ -458,7 +464,7 @@ class FakeGh:
                     1, "",
                     "GraphQL: Could not resolve to a PullRequest with the "
                     "number of %d. (repository.pullRequest)\n" % n)
-            return _Completed(0, json.dumps({"state": state}))
+            return _Completed(0, json.dumps({"state": state, "body": body}))
         # `gh issue view` answers for issues AND pull requests.
         if kind is None:
             return _Completed(1, "", "GraphQL: Could not resolve to an "
@@ -1377,3 +1383,109 @@ def test_a_pr_that_answers_without_a_state_abstains_never_becomes_an_issue(
     assert vpg.resolve_prev_targets([28557], runner=gh) == {}
     assert [c[1] for c in gh.calls] == ["pr"]
     assert "without a state" in capsys.readouterr().err
+
+
+# ---------------------------------------------------------------------------
+# PREV-LANE-MISMATCH (constat du 29/12/2026) -- the `prev:` target must be a PR of the SAME
+# lane.
+#
+# Measured 2026-12-29: the guard's own failure message promised "point
+# `prev:` at a PR **of the same lane**", but nothing read the lane. A body
+# citing another lane's PR passed with `guard_pass: true` -- the message
+# promised a rule the gate did not apply.
+#
+# Census of the fleet the same day (500 PR bodies): 415 `prev:` references
+# comparable, **4** pointed at another lane's PR (#35670, #35432, #35296,
+# #35230). The rule is followed in 99 % of cases -- which is exactly why the
+# gap had to be closed by the gate and not by a convention.
+# ---------------------------------------------------------------------------
+
+LANE_A = "myia-ai-01:CoursIA-2"
+LANE_B = "myia-po-2024:CoursIA-2"
+
+
+def _grain_body(lane, prev_pr, genre="DEEP/notebook-python"):
+    """A body whose first line carries the `Grain:` tag and its `prev:`."""
+    return ("Grain: %s -- lane %s -- prev: %s #%d\n"
+            % (genre, lane, genre, prev_pr))
+
+
+def test_prev_target_of_another_lane_blocks():
+    """The defect: a `prev:` on another lane's PR used to pass."""
+    v = vpg.check(
+        _grain_body(LANE_A, 35597),
+        current_pr=35716,
+        prev_targets={"35597": {"kind": "pr", "state": "OPEN",
+                                "merged": False, "lane": LANE_B}},
+    )
+    assert v["guard_pass"] is False
+    kinds = {h["kind"] for h in v["hits"]["prev_invalid"]}
+    assert "prev-lane-mismatch" in kinds
+    # The reason names BOTH lanes: that is what the worker can act on.
+    assert LANE_B in v["reason"]
+    assert LANE_A in v["reason"]
+
+
+def test_prev_target_of_the_same_lane_passes():
+    """The negative control: the new check must not fire on a legal `prev:`."""
+    v = vpg.check(
+        _grain_body(LANE_A, 35591),
+        current_pr=35716,
+        prev_targets={"35591": {"kind": "pr", "state": "MERGED",
+                                "merged": True, "lane": LANE_A}},
+    )
+    assert v["guard_pass"] is True
+    assert v["hits"]["prev_invalid"] == []
+
+
+def test_prev_target_without_a_lane_abstains():
+    """A target whose body exposes no lane cannot be judged -> abstain."""
+    v = vpg.check(
+        _grain_body(LANE_A, 35591),
+        current_pr=35716,
+        prev_targets={"35591": {"kind": "pr", "state": "MERGED",
+                                "merged": True}},
+    )
+    assert v["guard_pass"] is True
+
+
+def test_current_body_without_a_lane_abstains():
+    """No lane on the PR under test -> nothing to compare -> abstain."""
+    v = vpg.check(
+        "Grain: DEEP/notebook-python -- prev: DEEP/notebook-python #35591\n",
+        current_pr=35716,
+        prev_targets={"35591": {"kind": "pr", "state": "MERGED",
+                                "merged": True, "lane": LANE_B}},
+    )
+    assert v["guard_pass"] is True
+
+
+def test_workspace_is_part_of_the_lane():
+    """`myia-ai-01:CoursIA` is NOT `myia-ai-01:CoursIA-2`."""
+    v = vpg.check(
+        _grain_body("myia-ai-01:CoursIA", 35591),
+        current_pr=35716,
+        prev_targets={"35591": {"kind": "pr", "state": "MERGED",
+                                "merged": True,
+                                "lane": "myia-ai-01:CoursIA-2"}},
+    )
+    assert v["guard_pass"] is False
+    assert any(h["kind"] == "prev-lane-mismatch"
+               for h in v["hits"]["prev_invalid"])
+
+
+def test_resolver_reads_the_lane_of_the_target():
+    """The resolver transports the target's lane (one `gh` call per target)."""
+    body = ("Grain: DEEP/notebook-python -- lane %s -- prev: "
+            "DEEP/notebook-python #1\n" % LANE_B)
+    gh = FakeGh({35597: ("pr", "OPEN", body)})
+    out = vpg.resolve_prev_targets([35597], runner=gh)
+    assert out["35597"]["lane"] == LANE_B
+    # One request per target -- the quota is shared fleet-wide.
+    assert len(gh.calls) == 1
+
+
+def test_resolver_target_without_a_lane_carries_none():
+    gh = FakeGh({35597: ("pr", "OPEN", "")})
+    out = vpg.resolve_prev_targets([35597], runner=gh)
+    assert "lane" not in out["35597"]

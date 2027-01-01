@@ -1,4 +1,4 @@
-"""Tests du contrat HMM / Viterbi porte par 03-HMM-Viterbi.ipynb (tranche 5 de #35056).
+"""Tests du contrat HMM / Viterbi porte par NLP-03-HMM-Viterbi-Python.ipynb (tranche 5 de #35056).
 
 Le carnet d'origine est maintenant la source de verite : le coeur et
 l'endpoint sont extraits de ses cellules, puis executes tels quels dans un
@@ -17,7 +17,7 @@ from typing import Any
 
 import pytest
 
-NOTEBOOK = Path(__file__).resolve().parents[1] / "03-HMM-Viterbi.ipynb"
+NOTEBOOK = Path(__file__).resolve().parents[1] / "NLP-03-HMM-Viterbi-Python.ipynb"
 ENDPOINT_ANNOTATION = "# POST /nlp/viterbi"
 
 # Modele meteo classique (celui du docstring de l'ancien coeur et du carnet).

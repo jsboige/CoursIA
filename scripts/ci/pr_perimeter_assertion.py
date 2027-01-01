@@ -34,7 +34,11 @@ Ce qui est decide ici
   #16085, #16162) ;
 * la FRONTIERE d'EXCLUSIVITE : un workflow touche doit etre NOMMÉ ;
 * la FORME des messages : les deux confrontations de compte et le garde-fou
-  « formulation non verifiable ».
+  « formulation non verifiable » ;
+* la NOTE D'ATTESTATION : quand le seul ecart entre le compte revendique et la
+  liste effective est une ATTESTATION DE PARITE, le message nomme ce fichier
+  et propose la phrase a ecrire (l'ecart est REFUSE quand meme -- la note
+  explique, elle n'assouplit pas).
 
 Un organe propose, il ne fait pas autorite : ce module ne rend AUCUN code
 de sortie et AUCUN verdict de PR. `check_pr_perimeter.check_assertion` reste
@@ -173,6 +177,51 @@ def _count_is_language_variant_reference(
     return bool(
         re.search(r"\b(?:jumeaux?|twins?|variantes?|variants?)\b", context, re.I)
         or _BOTH_FILE_VARIANTS.search(context)
+    )
+
+
+# --- les attestations de parite ---------------------------------------------
+
+# Une ATTESTATION DE PARITE (`scripts/notebook_tools/twin_pairs.d/<paire>/NNNN-*.yaml`)
+# atteste l'empreinte d'un jumeau a un instant donne ; elle est commitee AVEC
+# le carnet, donc elle fait partie du perimetre de la PR qui la porte. Le
+# message de confrontation nomme desormais ce fichier et propose la phrase a
+# ecrire : quatre PR de po-2028:CoursIA-2 (#35409, #35413, #35397, #35511) ont
+# ete refusees parce que leur corps comptait les carnets mais pas
+# l'attestation -- sans que le message dise de quoi il s'agissait.
+#
+# La note est une EXPLICATION, jamais un assouplissement : une PR qui ne
+# compte pas son attestation reste REFUSEE, au meme code de sortie.
+_PARITY_ATTESTATION_RE = re.compile(
+    r"^scripts/notebook_tools/twin_pairs\.d/[^/]+/\d{4}-[^/]*\.yaml$"
+)
+
+
+def _is_parity_attestation(path: str) -> bool:
+    """True iff `path` is a parity attestation of the twin registry."""
+    return bool(_PARITY_ATTESTATION_RE.match(path))
+
+
+def _attestation_note(files: list[dict], claimed: int) -> str:
+    """La note d'explication quand le seul ecart est une attestation de parite.
+
+    Rend une chaine VIDE si l'ecart ne se resumes pas aux attestations (le
+    message generique reste alors seul). La note propose la phrase a ecrire ;
+    cette phrase est elle-meme confrontable (elle compte les attestations, elle
+    passe donc le garde).
+    """
+    attestations = [f["path"] for f in files if _is_parity_attestation(f["path"])]
+    if not attestations:
+        return ""
+    if claimed != len(files) - len(attestations):
+        return ""
+    n = len(attestations)
+    chemins = ", ".join(attestations)
+    return (
+        "\n     -> le(s) fichier(s) non compte(s) sont des ATTESTATIONS DE PARITE "
+        f"({chemins}) : elles font partie du perimetre de la PR, comptez-les."
+        "\n     -> phrase a ecrire : « Perimetre : "
+        f"{len(files)} fichier(s) - dont {n} attestation(s) de parite : {chemins} »"
     )
 
 
@@ -661,6 +710,7 @@ def evaluate_assertion(
                 problems.append(
                     f"l'assertion pretend {claimed} fichier(s), la liste effective en compte {len(files)} : "
                     + ", ".join(f["path"] for f in files)
+                    + _attestation_note(files, claimed)
                 )
     elif word_count is not None and word_count != len(files):
         # #12092: word-form cardinal ("trois fichiers"). COUNT_WORDS exists
@@ -697,6 +747,7 @@ def evaluate_assertion(
             problems.append(
                 f"l'assertion pretend {word_count} fichier(s), la liste effective en compte {len(files)} : "
                 + ", ".join(f["path"] for f in files)
+                + _attestation_note(files, word_count)
             )
     exclusive = _has_exclusivity(scan_target.lower())
     if exclusive:

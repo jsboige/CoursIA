@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-po-2026:CoursIA-2
+python_sha: e2544051ca587949b8c6c929a24afa50be1711ef
+csharp_sha: c0891e73cf3e0392515bada25c6c1a0ac797aeb5
+content_python_sha: e2ab9d353a53d235a06e6658dd9595e0e70d57d7ccf69c6767ff5090d5696321
+content_csharp_sha: 9b82827ce36288ab116442a48e426a0640ea234e5d13007642ddae8459ad964f
+reason: 'WIP #27092 : section 5 « Le point fixe, avec un budget » (H = lambda x. F
+  (x x), H H, budget 60) ajoutee aux jumeaux Python et C# ; sections 6 a 11 renumerotees,
+  sorties re-executees des deux cotes et relues (cellule 17 identique, seul le chronometrage
+  mural OMEGA du cote Python bouge).'
+audit_kind: manual

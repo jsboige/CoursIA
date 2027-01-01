@@ -1,0 +1,13 @@
+date: '2026-12-28'
+by: myia-po-2027:CoursIA-2
+python_sha: beac63e8ec26e2e88c869edd41dbdfde18c178bc
+csharp_sha: e930843a04255098812d55530ac905386224d206
+content_python_sha: 80f40d945492ea842b77746a12405cb4b6880e85bdc9e23e808f90155bb7d5b6
+content_csharp_sha: a8794b76230f5eb1382e082a38e7be3380ce9dd8955f1c39b5d09539bf608ddd
+rust_sha: d267ec381c559e237b779e5b7bd9ee2376e95a36
+content_rust_sha: 75e7de818e960424f25c0417809d70e38c5b0b67a78cd7ebfa9945365715c6de
+reason: Rust cell 49 merged exercises 4-6 stubs into the pre-existing exercise-3 work
+  cell (mirrors Python cell 53 single cell); single println! keeps output total 750->750;
+  Papermill re-execution 16/16 0 errors; check_rust_conformance gametheory-16 1 conforme
+  0 divergence; check_output_flood regressions 0
+audit_kind: manual

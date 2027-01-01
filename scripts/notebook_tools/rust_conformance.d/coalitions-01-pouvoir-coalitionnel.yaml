@@ -82,7 +82,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -95,7 +95,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -108,7 +108,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -121,7 +121,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 14
           pattern: "\\A\\s*(.*?)\\s*(?m:^Modèles\\ minimaux\\ Z3\\ :)"
           transform: text
         rust:
@@ -134,7 +134,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -147,7 +147,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 20
           pattern: "\\A(?:.*?)(?m:^Indices\\ Python\\ :\\r?$)\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -160,7 +160,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 23
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -173,7 +173,7 @@
       reference: python
       sides:
         python:
-          cell: 24
+          cell: 25
           pattern: "\\A\\s*(.*?)\\s*(?m:^Contre\\-exemple\\ SAT)"
           transform: text
         rust:
@@ -186,7 +186,7 @@
       reference: python
       sides:
         python:
-          cell: 27
+          cell: 28
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -199,7 +199,7 @@
       reference: python
       sides:
         python:
-          cell: 29
+          cell: 30
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -212,7 +212,7 @@
       reference: python
       sides:
         python:
-          cell: 33
+          cell: 34
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -225,7 +225,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: 'Coalitions gagnantes minimales : (\[\[.*?\]\])'
           transform: text
         rust:
@@ -238,7 +238,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: '(?m)^A\s+3\s+0\.5000\s+([0-9.]+)'
           transform: float
         rust:
@@ -251,7 +251,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: '(?m)^A\s+3\s+0\.5000\s+[0-9.]+\s+([0-9.]+)'
           transform: float
         rust:
@@ -264,7 +264,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: '(?m)^A\s+3\s+0\.5000\s+[0-9.]+\s+[0-9.]+\s+([0-9.]+)'
           transform: float
         rust:
@@ -277,7 +277,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: '(?m)^A\s+3\s+0\.5000\s+[0-9.]+\s+[0-9.]+\s+[0-9.]+\s+([0-9.]+)'
           transform: float
         rust:
@@ -290,7 +290,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: "Sommes : \\{'shapley_shubik': [0-9.]+, 'banzhaf_absolu': ([0-9.]+)"
           transform: float
         rust:
@@ -303,7 +303,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 14
           pattern: "Modèles minimaux Z3 : (\\[)(?:\\['A', 'B'\\], \\['A', 'C'\\]\\]|\\['A', 'C'\\], \\['A', 'B'\\]\\])"
           transform: text
         rust:
@@ -316,7 +316,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 14
           pattern: '(?m)^A\s+([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)'
           transform: float
         rust:
@@ -329,7 +329,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 14
           pattern: '(?m)^A\s+[0-9.]+\s+([0-9.]+)\s+[0-9.]+'
           transform: float
         rust:
@@ -342,7 +342,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 14
           pattern: '(?m)^A\s+[0-9.]+\s+[0-9.]+\s+([0-9.]+)'
           transform: float
         rust:
@@ -355,7 +355,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: '(Cross-validation réussie[^\n]*)'
           transform: text
         rust:
@@ -368,7 +368,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: '(?m)^\s*3\s+shapley_shubik\s+([0-9eE.+-]+)'
           transform: text
         rust:
@@ -381,7 +381,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 20
           pattern: 'Coalitions minimales gagnantes \(SMT\) : (\[\[.*?\]\])'
           transform: text
         rust:
@@ -394,7 +394,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 20
           pattern: '(?m)^D\s+1\s+0\.090909\s+([0-9.]+)'
           transform: float
         rust:
@@ -407,7 +407,7 @@
       reference: python
       sides:
         python:
-          cell: 29
+          cell: 30
           pattern: '(?m)^RN\s+126\s+0\.2184\s+([0-9.]+)'
           transform: float
         rust:
@@ -420,7 +420,7 @@
       reference: python
       sides:
         python:
-          cell: 29
+          cell: 30
           pattern: '(?m)^RN\s+126\s+0\.2184\s+[0-9.]+\s+([0-9.]+)'
           transform: float
         rust:
@@ -433,7 +433,7 @@
       reference: python
       sides:
         python:
-          cell: 29
+          cell: 30
           pattern: '(?m)^NI\s+6\s+0\.0104\s+[0-9.]+\s+[0-9.]+\s+[0-9.]+\s+([0-9.]+)'
           transform: float
         rust:
@@ -446,7 +446,7 @@
       reference: python
       sides:
         python:
-          cell: 29
+          cell: 30
           pattern: 'Contrôle des sièges : (\d+)'
           transform: int
         rust:
@@ -459,7 +459,7 @@
       reference: python
       sides:
         python:
-          cell: 29
+          cell: 30
           pattern: 'coalitions minimales : (\d+)'
           transform: int
         rust:

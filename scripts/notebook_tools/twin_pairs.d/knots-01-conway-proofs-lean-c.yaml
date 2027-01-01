@@ -1,0 +1,14 @@
+- name: "KNOTS-01-Conway-Proofs-Lean C#"
+  family: SciencesCalcul/Mathematiques/Noeuds
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-01-Conway-Proofs-Lean-From-Scratch-CSharp.ipynb
+  parity_level: semantic
+  engines:
+    python: {engine: "code du carnet", entry: "numpy/matplotlib/pandas pour le rendu des figures et du tableau de prerequis ; lecture des fichiers knot_lean/Knots/*.lean comme texte brut (regex), aucun noyau Lean ni moteur de noeuds invoque"}
+    csharp: {engine: "code du carnet", entry: ".NET BCL seule (System, System.Collections.Generic, System.Linq, System.Text.RegularExpressions) ; figures SVG generees a la main ; lecture des fichiers knot_lean/Knots/*.lean comme texte brut, aucun moteur de noeuds invoque"}
+  implementation_independence: independent-rewrite
+  known_differences:
+    - "2026-12-29 (myia-po-2024:CoursIA-2, #30829) : enregistrement cree apres audit firsthand des deux carnets livrés par la PR #34727 (2026-12-26) sans entrée de registre. 34 cellules des deux cotes (14 code, 20 markdown), types alignees dans le meme ordre, memes titres de sections et memes cinq exercices en TODO. 0 erreur et 0 cellule non executee des deux cotes."
+    - "Les deux cotes lisent knot_lean/Knots/*.lean comme texte (regex) : aucune preuve n'est compilee, aucune conversion PD->DT n'est calculee (valeurs citees : katlas.org, fichiers .lean ; la conversion est l'exercice). Le cote Python ne compile ni Lean ; le cote C# ne fait pas non plus appel a un moteur de noeuds."
+    - "Prose adaptee sur 14 des 20 cellules markdown (navigation de serie, reformulations, une ligne de bibliographie) : le plan et les sections sont identiques, la redaction du portage C# ne l'est pas."
+    - "Figures : matplotlib cote Python ; SVG generes a la main cote C# (BCL seule, aucun equivalent matplotlib). Le tableau des prerequis Mathlib est rendu par pandas (Styler) cote Python, par un tableau texte a largeurs fixes cote C#."

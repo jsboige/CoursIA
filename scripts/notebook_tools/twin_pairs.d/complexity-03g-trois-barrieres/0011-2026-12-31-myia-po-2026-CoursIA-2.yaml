@@ -1,0 +1,18 @@
+date: '2026-12-31'
+by: myia-po-2026:CoursIA-2
+python_sha: c9e781cfc87725740a60783df76242664acbb979
+csharp_sha: bab98992627fa5dc70de53b57f398f20cfa504b7
+content_python_sha: 20e1314e8f83e64181f00a4c192cece0dd1b5f26e46e340635bc6eaffc6a966c
+content_csharp_sha: 66fe749b6bb0f742528da0e95729e42ba708402ee2105e2f4bc1dae68c5118a7
+rust_sha: b7d65fc6b01da5ed74c17f10fd69e087f565eec6
+content_rust_sha: 580bfc48efbade6dd995ae087429599b9fc9e2f2e4b27b62e45dd0fe3dd6b18b
+reason: '#28430 : date de consultation du relevé archivé (25/11/2026) écrite en cellule
+  15 des jumeaux C# et Rust, mot pour mot comme le jumeau Python sur origin/main (date
+  introduite par la PR 34446, formulation actuelle de la PR 34694) ; markdown seul,
+  aucune cellule de code, aucune sortie, aucun compteur touchés (mesure : hors la
+  source de la cellule 15, chaque carnet est identique cellule à cellule à origin/main,
+  où la paire est attestée) ; le côté Python ne bouge pas, d''où l''asymétrie. Les
+  trois cellules 15 relues : Python et Rust écrivent « τ le taille d''un couplage
+  maximum », le C# écrit « τ la taille » ; écart antérieur à cette attestation, signalé,
+  non touché.'
+audit_kind: manual

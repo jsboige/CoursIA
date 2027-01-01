@@ -1,6 +1,6 @@
-"""Mesure de l'ecart entre le carnet QC-Py-45 et le backtest LEAN de ce projet.
+"""Mesure de l'ecart entre le carnet QC-Py-26d et le backtest LEAN de ce projet.
 
-Copie declaree du moteur vectorise du carnet QC-Py-45 (cellules de donnees et de
+Copie declaree du moteur vectorise du carnet QC-Py-26d (cellules de donnees et de
 simulation), restreinte aux variantes que ``main.py`` sait jouer. Motif de la copie :
 rejouer le moteur du carnet a l'identique, puis lui ajouter deux bascules qui
 reproduisent, une par une, les deux differences d'execution de LEAN :

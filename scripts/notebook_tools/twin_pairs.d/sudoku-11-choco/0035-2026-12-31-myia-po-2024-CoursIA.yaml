@@ -1,0 +1,14 @@
+date: '2026-12-31'
+by: myia-po-2024:CoursIA
+python_sha: 17c16dca68c486614f0b3448a7b7d162df96259f
+csharp_sha: ff9337c1d2f1afefb633036222e4a26ecb312f98
+content_python_sha: 0ecc032d1104b1f77423a178814ba4d6c22578af31f6fee3317ed4f9e26a871f
+content_csharp_sha: 93f0c59f1faea15948cd79c810a2e66394ad091802a7fb81999816e84df94b0c
+rust_sha: a5f4028f57e3db778b3ef639c507fcbca0b1fe03
+content_rust_sha: c4d84996c54a04b3636cb405ec19f52c75a55137de85b8bb8647baaf6e690f1c
+reason: 'Python : cellules markdown 13, 16 et 27 relues (provenance des puzzles hardest
+  : compilation publiee par Peter Norvig avec son essai, deux premieres grilles d''Arto
+  Inkala ; renvoi vers Puzzles/PROVENANCE.md) ; aucune cellule de code, sortie ni
+  execution_count modifiee ; C# et Rust relus inchanges (SHA enregistres = courants)
+  ; parite semantique du triplet tenue.'
+audit_kind: manual

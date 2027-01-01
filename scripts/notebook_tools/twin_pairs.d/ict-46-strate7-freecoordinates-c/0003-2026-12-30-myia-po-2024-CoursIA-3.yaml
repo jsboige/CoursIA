@@ -1,0 +1,11 @@
+date: '2026-12-30'
+by: myia-po-2024:CoursIA-3
+python_sha: 26de87f59e9fa82825c81925c0898a262a55ac55
+csharp_sha: fef179da397036077dac5b52c033b3de963653ec
+content_python_sha: 1854d0e09c6683c542274f4b87863575bd60a4e49d993c6c953a7e116255471b
+content_csharp_sha: 577ae6d737b22832a64c567dd741fd3cc906096e726323479dd71b52037c2498
+reason: '#35877, markdown seul, meme precision datee du 30/12/2026 des deux cotes
+  (Python 3f83c672 et 886c3fef, C# 8ad5ff9f et fc99534c) : renvoi vers la section
+  11, le second n''est reduit que si la difference seconde est negative. Aucune cellule
+  de code changee.'
+audit_kind: manual

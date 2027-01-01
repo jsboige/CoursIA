@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-po-2025:CoursIA
+python_sha: 55e8c3a9d75ec4a91d73b2bcabf02f8f28c30dad
+csharp_sha: 08190d42d2641d9d690098c940d959c2128bd94b
+content_python_sha: 6dfc58bbfa6f11ca27ea1f4069b188009cc6517378a5b893168bc50793fdcabc
+content_csharp_sha: 52f47210b9e77ae5fefe5b13d35b0b14359856366148631c5ed7fdf124226dff
+rust_sha: 13f7e1cdbaba3fb469428489777644d1b5d913fe
+content_rust_sha: 5bb9fc7bfd092e12a6f604cf159f792a3a9d676160454b8d0e6d21f95392c432
+reason: 'Relais markdown du grain g21-informationcalcul-5-2 sur le seul jumeau C#
+  (Compression-02-HuffmanCanonique-CSharp) ; base certifiee OK par l''organe, delta
+  mesure = markdown seul (cellules non-markdown : source + sorties + execution_count
+  identiques a origin/main, 13/13) ; jumeaux Python et Rust intacts ; chiffres relus
+  sur les sorties de origin/main (L max 15, moyenne 4.655 bits/octet, entropie 4.620,
+  ecart 0.035, 610195 bits / 76275 octets, table 32,768 entrees pour 65,536 octets,
+  88 octets distincts, bits=2048 pour l''alphabet binaire, repetitions = 5).'
+audit_kind: manual

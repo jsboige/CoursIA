@@ -1491,7 +1491,20 @@ def test_schema_document_declares_each_kind_with_its_own_shape():
     assert gpu["row_key"] == "<machine>#gpu<n>"
     assert gpu["terminal_values"] == {"state": ["released"]}
     names = {field["name"] for field in gpu["fields"]}
-    assert names == {"state", "holder", "workload", "started_at", "expected_end", "issue"}
+    # 30/12 (PR #36052) : deux champs de MARGE ont ete declares -- la marge
+    # VRAM mesuree et le verdict de la porte de RAM, publies par la machine
+    # qui porte la carte. Sans eux, l'ecriture est refusee (`unknown_field`)
+    # et le plan de dispatch ne peut jamais voir la marge.
+    assert names == {
+        "state", "holder", "workload", "started_at", "expected_end", "issue",
+        "vram_free_gib", "ram_level",
+    }
+    kinds = {field["name"]: field["kind"] for field in gpu["fields"]}
+    assert kinds["vram_free_gib"] == "decimal"
+    assert kinds["ram_level"] == "enum"
+    assert {field["name"]: field["values"] for field in gpu["fields"]}["ram_level"] == [
+        "VERT", "ORANGE", "ROUGE", "NON_MESURE",
+    ]
     issue_names = {field["name"] for field in doc["ledgers"][dl.ISSUE_DEBT]["fields"]}
     assert "eat_hours" in issue_names and "eat_hours" not in names
 

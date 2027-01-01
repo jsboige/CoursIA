@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-po-2028:CoursIA-2
+python_sha: cb04d2d1da233a334d1e3683ccca7e182a603ac7
+csharp_sha: f33074d699d9fe9be0132ae02183c1f05083b291
+content_python_sha: 76be07365f98fd6422b4c5d31d5c6e66241a43e4d989bb0234597a70a5219c0a
+content_csharp_sha: d147e11ab1a8905f7e50c481874d54153d01448d7e5c858f42e8031b910e86a6
+rust_sha: 1273149b99b5eacf6956b9a0d38ff8cd5fa48a84
+content_rust_sha: 5454a171a212d2e20b8ec2dfd02d7fdf533816a9bcc1a14583f84bd2caf1bc2a
+reason: 'Re-execution Papermill 20/20, zero avertissement CS8632 apres #nullable enable
+  cellule 27 (#30966)'
+audit_kind: manual

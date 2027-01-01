@@ -1,0 +1,9 @@
+date: '2026-12-29'
+by: myia-po-2025:CoursIA
+python_sha: 4d863e872f134476a92f910a3b7962795261f882
+csharp_sha: 3258b3a4e89627368c2b4916a7f90a49a93bff71
+content_python_sha: 5dff8825e0052068e66586653b4861a5924942ed0615b04da11284132d949ea3
+content_csharp_sha: f17053448fb0b4f0fbb762ca5b500e8b583e0a7c07fff1766f29236e5ea23b9f
+reason: 'Prose seule (reprise du cliquet split-reading, redressement de densite #13410
+  du 28/12) : deux cellules markdown reecrites, cellules de code et sorties inchangees'
+audit_kind: measured

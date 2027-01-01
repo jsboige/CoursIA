@@ -1,0 +1,11 @@
+date: '2026-12-29'
+by: myia-ai-01:CoursIA-2
+python_sha: e1396bbe50fb46714993cf0b6d4a4870582f7cfa
+csharp_sha: 8d36c754a9fcd0f95cdd2f2979fa5099c3e2ad33
+content_python_sha: 426887c069bfb54d9149ac8229b3b98fc285bcb6327a698ee0e80fcf2510dc2f
+content_csharp_sha: 330c688cddc5ed79243a892b260eb10c06619fc1858a42ecc3ed2d03d89d9c8a
+reason: 'Relu les deux jumeaux apres les corrections CI : le jumeau C# a ete reexecute
+  de bout en bout (26/26 cellules, 0 erreur) apres le passage a un affichage sans
+  chemin de machine, et l''interpretation de la cellule 41 a ete enrichie. Le jumeau
+  Python est inchange (meme moteur des deux cotes : implementation_independence same-engine).'
+audit_kind: manual

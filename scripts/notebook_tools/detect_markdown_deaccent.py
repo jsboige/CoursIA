@@ -19,7 +19,7 @@ homographs / partitive articles / nouns that are genuinely different French
 words, not typos, and together accounted for `6 084` (16%) of the ceiling.
 
 Hardening therefore does NOT try to raise precision by scoring context (that
-would overfit). It does three things, and validates by FALSE NEGATIVES (never
+would overfit). It does five things, and validates by FALSE NEGATIVES (never
 by hits):
 
 1. **Exclusion lists.** A closed set of unaccented forms that are either (a)
@@ -43,6 +43,20 @@ by hits):
    historical scan are excluded by construction; the local exclusion lists
    (homographs like `tache`/`tâche`, which the dictionary wrongly admits, and
    EN cognats) take precedence over the lexicon anyway.
+4. **Hesitant participle/present forms (#16638).** `montre`, `donne`, `borne`...
+   are the present tense or a noun; their accented twin (`montré`, `donné`,
+   `borné`) is a past participle. The twin control used to auto-flag every
+   occurrence: 13 forms, 13 146 `auto` occurrences on `main` at
+   `7e774310047f0` (30/12/2026), 12.5% of the stock, and 79 once the rule
+   below landed -- the rest were a legitimate present or a noun.
+   The form stays a candidate only where the fault can exist: governed by an
+   auxiliary (« il a montre », « est calcule »). Elsewhere it goes to the
+   `homograph` bucket.
+5. **Non-prose spans (#16638).** Link targets, bare URLs and HTML tags are
+   masked before counting, on the `auto` side and on the twin side alike: a
+   filename or an anchor is neither a fault nor a positive control. A link
+   label and the `alt`/`title` text of a tag stay prose; a `<` that does not
+   open a known HTML tag masks nothing.
 
 Acceptance is by the forms it MUST catch, written as tests, never by its hit
 count: `theoreme`, `etat`, `donnees`, `equilibre`, `entrainement` must be
@@ -80,6 +94,33 @@ _WORD_RE = re.compile(r"[A-Za-zÀ-ÿ]{3,}")
 # code/math are not prose defects; stripping them mirrors the issue's
 # `re.sub(r"`[^`]*`", " ", text)` guard and extends it to fenced blocks.
 _CODE_RE = re.compile(r"`[^`]*`|```.*?```|\$\$.*?\$\$|\$[^$]*\$", re.DOTALL)
+# #16638 (mesure du 30/12) : les spans qui ne sont pas de la prose -- cible de
+# lien, URL nue, balise HTML hors texte alternatif. Un nom de fichier ou une
+# ancre porte la forme desaccentuee sans faute aucune. Le masque existait deja
+# cote cure (`accents_canonical_cure._LINK_TARGET_RE`, `_BARE_URL_RE`,
+# `_HTML_ATTR_RE`) ; le detecteur comptait ces spans. Meme doctrine que la cure
+# pour une balise : son nom et ses attributs techniques ne sont pas de la
+# prose, mais `alt` (et `title`) en est -- « `alt` en est ABSENT a dessein »
+# (accents_canonical_cure._HTML_ATTR_RE). Une balise est donc remplacee par ses
+# seules valeurs de prose.
+_LINK_TARGET_RE = re.compile(r"\]\([^)]*\)")
+_BARE_URL_RE = re.compile(r"\bhttps?://\S+")
+# Une balise s'ecrit avec un nom HTML connu, sur une ligne, sans `<` ni `>` avant
+# sa fermeture. Un motif ouvert (`<` puis n'importe quoi jusqu'au `>` suivant)
+# avalait des paragraphes entiers : « ... (b) SMA200 <SMA50) : Sharpe ... »
+# (mesure du 30/12, deux carnets QC). Les parametres generiques hors code inline
+# (`<int>`, `<T>`) ne sont pas des balises : ils ne portent aucun jumeau.
+_HTML_TAG_RE = re.compile(
+    r"</?(?:a|abbr|audio|b|blockquote|br|caption|code|dd|del|details|div|dl|dt|em|"
+    r"figcaption|figure|font|h[1-6]|hr|i|iframe|img|ins|kbd|li|mark|ol|p|picture|"
+    r"pre|s|section|small|source|span|strong|sub|summary|sup|svg|table|tbody|td|"
+    r"tfoot|th|thead|tr|u|ul|video)\b[^<>\n]*>",
+    re.IGNORECASE,
+)
+_HTML_PROSE_ATTR_RE = re.compile(
+    r"""\b(?:alt|title|aria-label|placeholder)\s*=\s*(?:"[^"]*"|'[^']*')""",
+    re.IGNORECASE,
+)
 
 
 def _strip_accents(s: str) -> str:
@@ -112,6 +153,55 @@ EN_COGNAT_EXCLUSIONS = {
     "video", "regime", "complete", "algorithm", "implementation",
 }
 
+# Formes hesitantes entre participe passe et present (#16638, mesure du 30/12).
+# L'unaccentue est le present de l'indicatif ou un nom (« il montre », « la
+# borne ») ; l'accentue est le participe (« montré », « borné »). Le jumeau
+# accentue traine dans le meme carnet, donc le controle interne les classe
+# `auto`, alors que la forme est un present legitime dans la quasi-totalite des
+# occurrences (13 formes, 13 146 occurrences `auto` sur origin/main
+# `7e774310047f0`, echantillon stratifie de la visite du 28/12). La faute
+# n'existe que gouvernee par un auxiliaire (« il a montre », « est calcule ») :
+# c'est la seule position ou la forme reste un candidat `auto`. Partout
+# ailleurs elle part dans le bac `homograph`, comme `mesure` ou `tache`.
+# La cure canonique exclut deja ces formes, pour la meme raison (« sinon la
+# cure fabrique un homographe : `trouve`, `calcule`, `charge`, `passe`...
+# sont EXCLUS », « elles se cure a la main »,
+# `accents_canonical_cure.CONTEXTUAL_PAIRS`).
+PARTICIPLE_HESITANT = {
+    "montre", "affiche", "porte", "passe", "risque", "compte", "donne",
+    "borne", "calcule", "ajoute", "domine", "charge", "explore",
+}
+# Auxiliaires avoir / etre, formes accentuees ou non (comparees sans accents),
+# plus « etant », « ayant » et l'infinitif « etre » : la forme qui les suit est
+# un participe (« etant donne », « peut etre calcule »). Les majuscules ne sont
+# jamais lues comme un auxiliaire (voir `_governed_by_auxiliary`).
+_AUXILIARIES = frozenset({
+    "a", "as", "ai", "aie", "ait", "aient", "ayons", "ayez", "ayant",
+    "avons", "avez", "ont", "avais", "avait", "avions", "aviez", "avaient",
+    "eut", "aurai", "aura", "auras", "aurons", "aurez", "auront", "aurait",
+    "aurais", "aurions", "auriez", "auraient",
+    "suis", "es", "est", "sommes", "etes", "sont", "etais", "etait", "etions",
+    "etiez", "etaient", "fut", "serai", "sera", "seras", "serons", "serez",
+    "seront", "serait", "serais", "serions", "seriez", "seraient", "sois",
+    "soit", "soyons", "soyez", "soient", "etre", "etant",
+})
+# Mots admis entre l'auxiliaire et la forme : negation « pas », adverbes, « ete »
+# des temps composes, sujets inverses -- « n'a pas montre », « a ete calcule »,
+# « a-t-il donne », « est donc calcule ». Aucun determinant ni pronom objet :
+# « c'est la borne », « est la charge », « c'est ce qui borne » sont un nom ou
+# un present sous copule, pas un participe.
+_AUX_BETWEEN = frozenset({
+    "pas", "plus", "bien", "mal", "deja", "jamais", "toujours", "souvent",
+    "encore", "aussi", "trop", "tres", "si", "rien", "ete", "eu", "alors",
+    "donc", "maintenant", "reellement", "explicitement",
+    "t", "il", "elle", "ils", "elles", "on", "ce",
+})
+_AUX_WINDOW = 4  # l'auxiliaire et au plus trois mots entre lui et la forme
+# Un mot du contexte ne colle ni a un chiffre ni a une autre lettre : le « a »
+# de « 5a compte » est une etiquette. Il ne suit pas non plus une parenthese
+# ouvrante : « le cas (a) porte sur » est un libelle de liste.
+_CTX_WORD_RE = re.compile(r"(?<![0-9A-Za-zÀ-ÿ(\[])[A-Za-zÀ-ÿ]+")
+
 FR_STOPWORDS = {
     "le", "la", "les", "des", "une", "un", "est", "sont", "pour", "avec",
     "dans", "par", "sur", "que", "qui", "cette", "ces", "ce", "il", "elle",
@@ -140,6 +230,38 @@ def _classify_language(texts: list[str]) -> str:
     return "fr" if fr >= en else "en"
 
 
+def _governed_by_auxiliary(text: str, end: int) -> bool:
+    """True when an avoir/etre auxiliary governs the token that ends at `end`.
+
+    The auxiliary is looked for among the `_AUX_WINDOW` words left of the form,
+    every word in between being one of `_AUX_BETWEEN`. An auxiliary is
+    lowercase in the text, as French writes it: in game-theory prose « A donne
+    a A », `A` names a player, and `ES` an E-mini future, not the verb. The
+    auxiliary `a` never carries an accent: an accented « à » is a preposition,
+    and « à charge constante », « le quantile à 5 % passe de » are no fault.
+    """
+    start = max(0, end - 40)
+    left = _CTX_WORD_RE.findall(text[start:end])
+    if start > 0 and left:
+        left = left[1:]  # le premier mot peut etre coupe par la fenetre
+    for tok in reversed(left[-_AUX_WINDOW:]):
+        low = _strip_accents(tok).lower()
+        if tok.islower() and low in _AUXILIARIES and tok != "à":
+            return True
+        if low not in _AUX_BETWEEN:
+            return False
+    return False
+
+
+def _mask_html_tag(match: "re.Match[str]") -> str:
+    """Replace an HTML tag by its prose attribute values (alt, title...)."""
+    values = []
+    for attr in _HTML_PROSE_ATTR_RE.finditer(match.group(0)):
+        value = attr.group(0)
+        values.append(value[value.index("=") + 1:].strip())
+    return " " + " ".join(values) + " "
+
+
 def _markdown_texts(nb: dict) -> list[str]:
     """Collect de-coded markdown cell text from a notebook dict."""
     texts = []
@@ -149,7 +271,11 @@ def _markdown_texts(nb: dict) -> list[str]:
         source = cell.get("source", "")
         if isinstance(source, list):
             source = "".join(source)
-        texts.append(_CODE_RE.sub(" ", source))
+        text = _CODE_RE.sub(" ", source)
+        text = _LINK_TARGET_RE.sub(" ", text)
+        text = _BARE_URL_RE.sub(" ", text)
+        text = _HTML_TAG_RE.sub(_mask_html_tag, text)
+        texts.append(text)
     return texts
 
 
@@ -184,14 +310,18 @@ def find_candidates(nb: dict) -> dict:
                 continue
             key = word.lower()
             excluded = key in HOMOGRAPH_EXCLUSIONS or key in EN_COGNAT_EXCLUSIONS
+            # Present legitime d'une forme hesitante : pas un candidat.
+            present = (key in PARTICIPLE_HESITANT
+                       and not _governed_by_auxiliary(t, m.start()))
             if key in accented:
-                bucket = (
-                    "auto"
-                    if not excluded
-                    else ("homograph" if key in HOMOGRAPH_EXCLUSIONS else "en_cognat")
-                )
+                if excluded:
+                    bucket = "homograph" if key in HOMOGRAPH_EXCLUSIONS else "en_cognat"
+                elif present:
+                    bucket = "homograph"
+                else:
+                    bucket = "auto"
                 result[bucket][key] = result[bucket].get(key, 0) + 1
-            elif key in LEXICON_DEACCENTED and not excluded:
+            elif key in LEXICON_DEACCENTED and not excluded and not present:
                 result["lexicon"][key] = result["lexicon"].get(key, 0) + 1
     return result
 

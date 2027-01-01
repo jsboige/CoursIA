@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-po-2027:CoursIA-2
+python_sha: 9c1d49decfdbbbc7252cefee11ecbbdd4ead1b0f
+csharp_sha: 2837ade6b8d3331347107b0d6883362d67373387
+content_python_sha: c85c7b5286c1facd1fe60b09c55bead266583abf046137d0fffd434758a92ecc
+content_csharp_sha: 9e4f06aadaf5b59752906427996621cff40bb06a908b65a386d4e5eb85ef9d2a
+rust_sha: 91f5a1277b5430b14def4937ad8077bc18b59d10
+content_rust_sha: 01db5323538f5f1879cbac62ff05972164bd3f81ff5f4b27b7f2283fcc168f30
+reason: 'ancre Rust 07 : retrait du chemin G: (correction coordinateur), markdown
+  seul, diff vérifié'
+audit_kind: measured

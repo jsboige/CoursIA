@@ -1,0 +1,14 @@
+date: '2026-12-30'
+by: myia-po-2023:CoursIA-2
+python_sha: 5055f1e6da1c46c033bec6ae99eb0d570df990cc
+csharp_sha: 08ccacd5c84861110302c5325ac43a7fea3eeb8a
+content_python_sha: 17a33ccbc0119e7f6894a320ef1f4d7beccb8e1e5488b2c332b265c490108dc3
+content_csharp_sha: b4179ea6cb6bdeebabf62c1b8d7457f8b9f7bb9b10c9279671774d888b463c0d
+rust_sha: 4d3ccc42f5942e16bb8531420f63bde62338e6ee
+content_rust_sha: 3420593e5ea58c36ad700eb8f73c310ee378f5ac209ec85215bf349c0776698b
+reason: 'Relu les 3 cotes a la nouvelle tete 4cd7074761 : python inchange (blob 5055f1e6)
+  ; csharp inchange (blob 08ccacd5) ; rust : lien de la cellule 0 migre vers ICT-01b-Life-SubstratCertifie-Python
+  (1 ligne de navigation, aucune cellule de code ni sortie touchee, markdown seul).
+  Re-attestation en dernier, apres le dernier commit du carnet (gestes coordinateur
+  c0470, points Hermes P2).'
+audit_kind: manual

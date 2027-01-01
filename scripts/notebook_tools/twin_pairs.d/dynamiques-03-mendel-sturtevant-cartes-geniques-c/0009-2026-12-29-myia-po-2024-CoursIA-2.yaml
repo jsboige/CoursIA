@@ -1,0 +1,11 @@
+date: '2026-12-29'
+by: myia-po-2024:CoursIA-2
+python_sha: b7371e81bcb527d7b9ca607658db1dbffd75f8b1
+csharp_sha: 5b575d7d9879162a3b28194032792ed96ab9e094
+content_python_sha: ea4658911f2a3a14e4542956a82988a3bf473b270499a87c856a9653507afc85
+content_csharp_sha: f15581d1bc44af037a179d36289a4e45a87358030eccdb5724e63279743e229e
+rust_sha: 1846459dc4c8f0b0d3c6b479c929ee752ca695bd
+content_rust_sha: 7b547beb5f6e24fd76f6ada51a1234bf1bc20f97c21a7821fa331527518a4be4
+reason: 'Fusion de origin/main dans feature/35125-dyn03-rust (PR #35253) : les trois
+  jumeaux ont derive en contenu, attestation refaite sur la tete fusionnee'
+audit_kind: manual

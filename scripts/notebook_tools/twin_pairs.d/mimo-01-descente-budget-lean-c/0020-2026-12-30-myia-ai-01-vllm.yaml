@@ -1,0 +1,16 @@
+date: '2026-12-30'
+by: myia-ai-01:vllm
+python_sha: 2d4b38678ba25c02799d336961e236576ba2cbb6
+csharp_sha: 5e3eb958b58a711d9b7d497d687c760ad058eef2
+content_python_sha: 08d6ae124fe41327541fcadb1355cafc2b1d8c01c5c649cf3630331e39bdfc87
+content_csharp_sha: 2f7b8623a74f5ac04cbe0f3ec9d78882fc003ff932fb31e89cf185c82bf9291f
+rust_sha: 12b75d017bfb0c3cd0f2d595676333a236bf8763
+content_rust_sha: 2d3d68cefbc5320af82695504ab5fcc267e236a1eef9e4bb63d85e16a31a6163
+reason: 'Relecture a la main sur l'' arbre fusionne (30/12, 20:21Z) : cote Python,
+  une seule cellule change depuis l'' attestation 0018 du 29/12 (blob c8d2d854 ->
+  2d4b3867, contenu f4d345e0 -> 08d6ae12) -- la cellule 0 (markdown, id 497a5842)
+  ajoute « | [jumeau Rust](MIMO-01-Descente-Budget-Lean-Rust.ipynb) » a la barre de
+  navigation ; 24 cellules avant et apres, 0 cellule de code touchee, sorties, execution_count
+  et metadonnees de carnet inchanges. Cote C#, blob inchange (5e3eb958). Cote Rust,
+  blob inchange depuis mon attestation du 29/12 (12b75d01).'
+audit_kind: manual

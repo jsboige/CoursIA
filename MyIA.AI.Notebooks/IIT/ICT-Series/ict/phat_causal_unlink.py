@@ -78,7 +78,7 @@ from typing import Dict, Sequence, Tuple
 
 import numpy as np
 
-from ict.phat_self_reference import (
+from .phat_self_reference import (
     HORIZON_T,
     KAPPA_C_PREDICTED,
     RATIO_DIVERGENT,

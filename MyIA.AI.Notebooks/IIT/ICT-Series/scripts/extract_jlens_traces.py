@@ -1,7 +1,8 @@
 """Extraction de traces J-Lens pour ICT-24 (strate 5, #5681 Track S) — Qwen3.5-9B-Base.
 
-# BUILD-VALIDATED 2026-07-10 par ai-01 sur GPU2 (CUDA_VISIBLE_DEVICES=2 STRICT,
-# env coursia-sae torch 2.12.1+cu126, jlens 0.1.0 officiel). Contrat "tu prépares
+# BUILD-VALIDATED 2026-07-10 par ai-01 sur la carte de travail d'ai-01 (désignée ce
+# jour-là par son rang dans le runtime ; l'identité, seule forme portable, cf. Usage
+# -- env coursia-sae torch 2.12.1+cu126, jlens 0.1.0 officiel). Contrat "tu prépares
 # (po-2025), j'exécute (ai-01)" honoré : l'API jlens est confirmée au build (points
 # [CONFIRM] 1 & 2 résolus, cf infra), smoke + stage full trained/control tournés.
 # fit du lens 9B-Base = n=458 (garde-fou #2 #5681). Traces produites :
@@ -55,10 +56,10 @@ Divergence sémantique honnete vs SAE (a porter dans le verdict ICT-24)
   de co-location), MAIS le verdict doit rapporter que le tête-à-tête compare deux
   natures differentes (features SAE exactes vs token logits lens approximés).
 
-Points CONFIRMÉS par ai-01 au build GPU2 (lead strate-5, cf #5681)
+Points CONFIRMÉS par ai-01 au build sur la carte de travail (lead strate-5, cf #5681)
 -----------------------------------------------------------------
 Ces points dépendaient du comportement exact du package ``jlens`` (non exécutable
-sur po-2025 CPU-only). Statut au build 2026-07-10 (run réel GPU2) :
+sur po-2025 CPU-only). Statut au build 2026-07-10 (run réel sur la carte de travail) :
 
 1. CONFIRMÉ : ``lens.apply(model, text, positions=list(range(T)))`` accepte la liste
    complète des positions ; le readout couvre tous les tokens (T_eff == T sur les 20
@@ -88,8 +89,9 @@ Garde-fous d'honnêteté #5681 (reportés dans ``__meta__`` et le docstring)
 * #5 structurel/temporel + observationnel : ``ignition`` = lecture temporelle,
   seul le Gate 24 clamp GPU (hors ce script) est causal.
 
-Usage (GPU 2 d'ai-01 STRICT -- vLLM tient GPU 0-1) ::
-    CUDA_VISIBLE_DEVICES=2 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
+Usage (une seule carte, désignée par son identité -- l'identifiant se lit par
+`nvidia-smi -L` ; un numéro de carte n'est pas portable d'une machine à l'autre) ::
+    CUDA_VISIBLE_DEVICES=GPU-<uuid> PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
       python extract_jlens_traces.py --stage smoke
     ... --stage full --variant trained
     ... --stage full --variant control
@@ -293,8 +295,11 @@ def load_published_lens_file(lens_path: str, model: str):
     return lens, digest
 
 
+SKIP_FIRST_N_POSITIONS = 16
+
+
 def jlens_readout_topk(lens, model, tokenizer, text: str, layer: int, k: int):
-    """Readout J-Lens top-k token logits pour CHAQUE position du prompt.
+    """Readout J-Lens top-k après les positions exclues de l'ajustement.
 
     API jlens (github.com/anthropics/jacobian-lens, client Subtext de référence) ::
 
@@ -307,29 +312,34 @@ def jlens_readout_topk(lens, model, tokenizer, text: str, layer: int, k: int):
     le logit brut (les tokens les plus "illuminés" par le workspace a cette couche
     et cette position).
 
-    ``positions`` couvre toutes les positions du prompt : on tokenise d'abord pour
-    connaitre ``T``, puis on passe ``positions=list(range(T))`` (format confirmé au
-    build GPU2 2026-07-10).
+    Les 16 premières positions, absentes de l'ajustement, sont exclues ; les tokens
+    retournés correspondent exactement aux positions lues. Une invite trop courte
+    est refusée au lieu de produire une trace vide.
     """
-    # T = nombre de tokens du prompt (pour construire la liste de positions).
     enc = tokenizer(text, return_tensors="pt")
-    T = enc["input_ids"].shape[1]
+    # jlens.apply tronque par défaut à 512 tokens.
+    T = min(enc["input_ids"].shape[1], 512)
+    if T <= SKIP_FIRST_N_POSITIONS:
+        raise ValueError(f"invite trop courte : {T} tokens, il en faut plus de {SKIP_FIRST_N_POSITIONS}")
 
-    # Confirmé au build : readout sur TOUTES les positions (top-k/token).
-    positions = list(range(T))
-    lens_logits, _model_logits, _ = lens.apply(model, text, positions=positions)
+    positions = list(range(SKIP_FIRST_N_POSITIONS, T))
+    lens_logits, _model_logits, input_ids = lens.apply(model, text, positions=positions)
+    expected_ids = enc["input_ids"][0, :T].cpu()
+    if not torch.equal(torch.as_tensor(input_ids)[0].cpu(), expected_ids):
+        raise ValueError("tokenisation de jlens différente : alignement des positions impossible")
 
     # Confirmé au build : lens_logits[layer] indexable, topk produit des token logits.
     layer_logits = lens_logits[layer]
     layer_logits = torch.as_tensor(layer_logits).to(torch.float32)
     if layer_logits.ndim == 1:           # [vocab] -> [1, vocab] (une seule position)
         layer_logits = layer_logits.unsqueeze(0)
-    # aligne T : apply peut tronquer/retourner un sous-ensemble de positions.
     T_eff = layer_logits.shape[0]
+    if T_eff != len(positions):
+        raise ValueError(f"jlens a retourné {T_eff} positions pour {len(positions)} demandées")
 
     vals, ids = torch.topk(layer_logits, k, dim=-1)     # [T_eff, k]
 
-    tokens = tokenizer.convert_ids_to_tokens(enc["input_ids"][0].tolist())
+    tokens = tokenizer.convert_ids_to_tokens(enc["input_ids"][0, SKIP_FIRST_N_POSITIONS:T].tolist())
     return ids.to(torch.int32), vals.to(torch.float16), tokens, T_eff
 
 
@@ -438,6 +448,7 @@ def main() -> None:
             "variant": args.variant, "seed": args.seed,
             # --- identification de l'appareil (garde-fou anti-mélange jlens_traces) ---
             "lens": "jacobian",                  # EXIGÉ par ict.jlens_traces.load_traces
+            "first_position": SKIP_FIRST_N_POSITIONS,
             "readout": "topk_token_logits (jlens.apply -> logits base unembedding "
                        "-> topk k=K par position)",
             # --- dimension de l'espace de readout (CLE d_sae pour compat sae_traces :
@@ -464,8 +475,8 @@ def main() -> None:
             "prompt_sets": {kk: len(vv) for kk, vv in sets.items()},
             "n_positions_total": pos_total,
             "date": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
-            "cpu_drafted_untested": ("Drafted CPU po-2025 (torch+cpu), validé+exécuté GPU2 "
-                                     "ai-01. cf DM msg-20260710T085245."),
+            "cpu_drafted_untested": ("Drafted CPU po-2025 (torch+cpu), validé+exécuté sur "
+                                     "la carte de travail d'ai-01. cf DM msg-20260710T085245."),
         }
         arrays["__meta__"] = np.array(json.dumps(meta, ensure_ascii=False))
         np.savez_compressed(out, **arrays)

@@ -487,8 +487,8 @@
       "depth": 0,
       "label_fr": "Boîte terminologique (TBox)",
       "label_en": "Terminological box (TBox)",
-      "definition_fr": "Ensemble d’axiomes terminologiques qui expriment les relations entre concepts et rôles d’une base de connaissances en logique de description.",
-      "definition_en": "A set of terminological axioms expressing relations between concepts and roles in a description-logic knowledge base.",
+      "definition_fr": "Ensemble d’axiomes terminologiques qui expriment les relations entre concepts (inclusions, équivalences) d’une base de connaissances en logique de description.",
+      "definition_en": "A set of terminological axioms expressing relations between concepts (inclusions, equivalences) in a description-logic knowledge base.",
       "citations": [
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-Python.ipynb",
@@ -506,8 +506,8 @@
       "depth": 0,
       "label_fr": "Fonction d’incision",
       "label_en": "Incision function",
-      "definition_fr": "Fonction qui choisit au moins une formule dans chaque noyau de K relativement à A — un sous-ensemble minimal de K qui, uni à A, devient incohérent — puis retire les formules choisies lors de la contraction.",
-      "definition_en": "A function that selects at least one formula from each K-kernel relative to A—a minimal subset of K that becomes inconsistent when combined with A—and removes the selected formulas during contraction.",
+      "definition_fr": "Fonction qui choisit au moins une formule dans chaque noyau de K relativement à A — un sous-ensemble minimal de K qui, uni à A, devient incohérent — puis retire les formules choisies lors de la contraction par ¬A (étape de la révision par A).",
+      "definition_en": "A function that selects at least one formula from each K-kernel relative to A—a minimal subset of K that becomes inconsistent when combined with A—and removes the selected formulas during contraction by ¬A (the contraction step of revision by A).",
       "citations": [
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-Python.ipynb",
@@ -515,8 +515,7 @@
         }
       ],
       "prerequisites": [
-        "20a5c550-7e1c-4f0e-af8e-b947f4f5aaed",
-        "87dd3f37-2068-42ff-b2fa-f44750b4e96d"
+        "20a5c550-7e1c-4f0e-af8e-b947f4f5aaed"
       ]
     },
     {
@@ -554,6 +553,7 @@
         }
       ],
       "prerequisites": [
+        "1bb584d1-6383-435d-9c6a-80e08c4a0c70",
         "b148be75-2e31-454a-84d0-5410b8119f14"
       ]
     }
