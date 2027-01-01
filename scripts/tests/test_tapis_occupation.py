@@ -227,6 +227,55 @@ def test_le_mot_de_cloture_doit_preceder_le_numero():
     assert tapis_occupation.refs_legitimes("Fix(ci,#22937): un titre") == set()
 
 
+# --- LA REGLE EST LOCALE (#35798, tranche 2) --------------------------------
+#
+# L'occupation se decide sur les **references legitimes** des PRs recues,
+# quel que soit l'index transmis. Avant, l'etage de qualification indexait
+# les PRs par **toutes** les mentions `#N` (titre + corps) et transmettait
+# cet index : une issue seulement *parlee* dans le corps d'une PR d'une
+# autre lane etait tenue pour occupee, alors que la voie legere -- qui
+# indexe sur les references legitimes -- ne la voyait pas. Mesure du
+# 01/01/2027 sur les 133 PRs ouvertes : **110** issues occupees par la voie
+# legere, **253** par la qualification, **143** d'ecart.
+
+
+def test_une_mention_ne_tient_pas_le_grain():
+    """Une mention dans le corps n'occupe pas l'issue."""
+    pr = _pr(99, "Grain: DEEP/tooling -- lane myia-po-2025:CoursIA-2\n\n"
+                 "Le grain #24823 est dans le meme programme.")
+    marques = tapis_occupation.marques_pr({24823: [pr]}, LANE)
+    assert 24823 not in marques, "une mention n'occupe pas l'issue"
+
+
+def test_la_forme_de_cloture_tient_le_grain_meme_dans_l_index_transmis():
+    """fail-CLOSED intact : `Closes #N` tient toujours l'issue."""
+    pr = _pr(99, "Grain: DEEP/tooling -- lane myia-po-2025:CoursIA-2\n\nCloses #24823")
+    marques = tapis_occupation.marques_pr({24823: [pr]}, LANE)
+    assert marques == {24823: "occupee:#99"}
+
+
+def test_la_voie_legere_et_la_qualification_rendent_la_meme_occupation():
+    """Les deux etages du tapis disent la meme chose sur le meme jeu de PRs."""
+    from coordination import tapis_rapide
+    prs = [_pr(99, "Grain: DEEP/tooling -- lane myia-po-2025:CoursIA-2\n\n"
+                   "Le grain #24823 est dans le meme programme."),
+           _pr(100, "Grain: DEEP/tooling -- lane myia-po-2025:CoursIA-2\n\nCloses #24824")]
+    issues = {24823: _noeud(24823), 24824: _noeud(24824)}
+    leger = tapis_occupation.marques_pr(prs, LANE)
+    qualification = tapis_occupation.marques_issues(
+        issues, tapis_rapide._prs_par_issue(prs), LANE)
+    assert leger == qualification == {24824: "occupee:#100"}
+
+
+def test_le_tag_grain_avec_la_lane_en_backticks_est_attribuable():
+    """La lane du tag `Grain:` est attribuable a sa PR, meme entre backticks :
+    la PR d'une lane n'occupe pas l'issue qu'elle sert."""
+    pr = _pr(99, "Grain: DEEP/tooling -- lane `myia-po-2025:CoursIA-2`\n\nCloses #24823")
+    assert tapis_occupation.lane_de_pr(pr) == "myia-po-2025:CoursIA-2"
+    marques = tapis_occupation.marques_pr([pr], "myia-po-2025:CoursIA-2")
+    assert marques == {}, "la PR de la lane n'occupe pas l'issue"
+
+
 # --- LE RENDU : PLAFONNE, ET COURT POUR LES LANES GERANTES ------------------
 
 

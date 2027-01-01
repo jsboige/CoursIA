@@ -15,8 +15,191 @@ modèle **hors campagne**, et chaque provenance est donnée.
   toute mesure, quatre témoins, cas cachés choisis par une autre lane,
   résultats donnés par taille de modèle (#20299).
 - **Lane** : `myia-ai-01:CoursIA-2`. **Échéance** : 10/01.
-- **Amendements** : aucun à ce jour. Le premier sera daté quand la mesure
-  commence.
+- **Amendements** : trois, datés des 30 et 31/12/2026 (voir « Amendements »
+  ci-dessous). Le premier fixe des paramètres laissés ouverts sans changer
+  les seuils ; le second gèle un suivi postérieur des cas cachés avant leur
+  remise et ne modifie pas les critères scellés de la campagne canonique ; le
+  troisième range les archives de fidélité du jumeau dans `traces/jumeau/` et
+  ne touche à aucun seuil, critère ni chiffre.
+
+---
+
+## Amendements
+
+### Amendement n° 1 — 30/12/2026
+
+**Pourquoi cet amendement existe.** La fiche était scellée avant le premier
+appel CUDA de la campagne. M1 et M2 ont été produites avant cet amendement ;
+les deux témoins de M1 et le contrôle M3 ont été lancés ensuite. Les heures
+précises ne sont pas conservées ici, faute d'une source UTC vérifiable.
+
+**Ce que cet amendement ne fait pas.** Il ne modifie **aucun** seuil, il ne
+déplace **aucun** critère, il ne publie **aucun** chiffre de mesure et il ne
+change rien à la clause « ce qui réfute ». La lecture des résultats ne peut
+donc pas s'ajuster après coup : ce qui était scellé reste scellé.
+
+**Ce qui était déjà scellé, et reste inchangé** : le protocole ; le seuil
+C1(a) (`fvu_jumeau ≤ fvu_base + 0,05`) ; le seuil C1(b) (`l0_measured = 50`) ;
+le plancher d'ampleur de M1 (`fvu_jumeau` sous 0,7704 à la couche 7) ; la
+clause « ce qui réfute » de M1 ; le seuil C2 (rho **strictement** supérieur au
+maximum de la distribution nulle, 1000 permutations, **graine 0** — la graine
+par défaut de l'organe `permutation_null_spearman`) et son plancher de
+32/64 ; le seuil C3 (part divergente ≤ 2 %) ; les quatre témoins et leurs
+valeurs attendues ; les issues affaiblissantes A1 à A4.
+
+**Ce que cet amendement fixe** :
+
+1. **La graine `G` du décodeur permuté : `G = 0`.** La fiche (§5, témoin 2)
+   laissait `G` en paramètre libre ; or `--permute-decoder G` tire une
+   permutation par graine, et un témoin dont la graine n'est pas fixée n'est
+   pas rejouable par un tiers. La graine est fixée à `0` **avant** le
+   lancement du témoin.
+2. **Le répertoire de sortie des témoins : `traces/temoin/`.** La fiche
+   annonçait `traces/temoin/…_temoin_constant_…npz` sans dire que l'organe
+   compose lui-même le nom complet. Les noms réellement produits sont
+   `traces/temoin/calib_fidelity_qwen3-1-7b_temoin_constant_layer14of28.npz`
+   et `traces/temoin/calib_fidelity_qwen3-1-7b_temoin_permute0_layer14of28.npz`.
+3. **Les commandes exactes, l'interpréteur et l'environnement.** Les trois
+   sondes sont lancées par l'agent natif
+   [extract_sae_fidelity.py](../../MyIA.AI.Notebooks/IIT/ICT-Series/scripts/extract_sae_fidelity.py)
+   et [extract_sae_traces.py](../../MyIA.AI.Notebooks/IIT/ICT-Series/scripts/extract_sae_traces.py),
+   avec l'interpréteur `C:\Users\MYIA\miniconda3\envs\coursia-sae\python.exe`
+   (conda `coursia-sae`), depuis le répertoire
+   `MyIA.AI.Notebooks/IIT/ICT-Series`, sous le lanceur gardé
+   `scripts/ci/run_guarded.py` (deux gardes d'admission, verrou N=1 sur le
+   device, réservation `held` écrite **avant** le premier appel CUDA et
+   `released` au teardown, publication sur `ops/gpu-ledger`). Les commandes
+   sont :
+
+   ```text
+   # M1 — fidélité du jumeau
+   python scripts/extract_sae_fidelity.py \
+     --model Qwen/Qwen3-1.7B \
+     --sae-repo Qwen/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50 \
+     --layer-frac 0.5 --allow-sibling --out-dir traces/jumeau
+
+   # M2 — traces sparse du jumeau
+   python scripts/extract_sae_traces.py \
+     --model Qwen/Qwen3-1.7B \
+     --sae-repo Qwen/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50 \
+     --stage full --variant trained --allow-sibling --layer-frac 0.5
+
+   # M3 — contrôle de relecture
+   python scripts/reread_control.py \
+     --model Qwen/Qwen3-1.7B --max-new-tokens 96 --max-gpu-gib 5 --self-test \
+     --out runs/reread_control_qwen3-1-7b.json
+
+   # témoins de M1 (§5) — deux lancements distincts, graine G = 0
+   python scripts/extract_sae_fidelity.py ... --recon constant --out-dir traces/temoin
+   python scripts/extract_sae_fidelity.py ... --permute-decoder 0 --out-dir traces/temoin
+   ```
+
+   L'artefact M1 est nommé `traces/jumeau/calib_fidelity_qwen3-1-7b_layer14of28.npz`
+   ; celui de M2 `traces/ict21_sae_qwen3-17b_layer14of28_trained.npz`. Les
+   traces du **modèle de base** ne sont pas re-produites : elles sont déjà
+   dans le dépôt (`traces/ict21_sae_qwen3-17b-base_layer14of28_trained.npz`,
+   produit par le même organe sur les mêmes jeux), et la fiche les renvoyait
+   déjà comme référence publiée (§2.2).
+4. **L'ordre réel d'exécution.** M1 puis M2, puis (après le présent
+   amendement) les deux témoins de M1, puis M3. La fiche annonçait un ordre ;
+   l'ordre effective est celui-ci, et il ne change rien aux seuils.
+
+**A5 — les cas cachés n'ont pas été publiés (issue de procédure).** La §6
+exige que l'empreinte sha256 du fichier de cas cachés soit publiée **avant la
+première mesure**, et que les cas cachés soient choisis par une autre lane.
+Cette désignation est une **dépendance externe non levée** : aucun fichier
+de cas cachés n'a été fourni, donc aucune empreinte n'a été publiée et la
+campagne a porté sur la seule batterie canonique `PROMPT_SETS` — publique et
+stable depuis ICT-21. Conséquence écrite d'avance : ce qui suit est un
+**étalonnage sur batterie connue**, et l'accord ou le désaccord sur un jeu
+**caché** reste **non mesuré**. La conclusion de la campagne ne pourra pas
+dire « la lentille se transfère, y compris sur des cas que la lane n'a pas
+choisis » ; elle le dira sur la batterie canonique, et le cas caché restera
+une extension à faire quand la désignation sera faite.
+
+### Amendement n° 2 — critère de validation cachée, 31/12/2026
+
+**Portée temporelle.** La campagne canonique et ses critères scellés sont déjà
+terminés ; A5 reste déclenché pour cette campagne. Le présent amendement fixe,
+avant la remise du contenu caché, un **test de suivi postérieur** sur une
+batterie dont seule l'empreinte et les longueurs ont été publiées. Il ne rend
+pas rétroactivement les cas cachés antérieurs à la première mesure.
+
+**Fichier gelé.** La lane désignée a publié l'empreinte
+`56bb9aac2b76ee99cfd72d8ea290f4fe12d434492e43549b7b3b165813adb625`, 40
+textes (8 par jeu), 6 321 jetons, clés `code_python`, `math`, `prose_fr`,
+`dialogue`, `narrative_en`. `narrative_en` est retenu : c'est la clé canonique
+de `PROMPT_SETS`; aucun renommage ne sera fait. Le contenu n'a pas été remis ni
+lu au moment de ce gel.
+
+**Question unique.** Sur ces textes indépendants de la batterie de
+construction, le profil M2 appris sur la base est-il conservé par le jumeau,
+une fois exclue la position de tête qui dominait l'analyse canonique ? Ce test
+porte sur M2 seulement ; il ne prétend pas mesurer M1/FVU ni M3.
+
+**Protocole fixe.**
+
+1. Utiliser les **mêmes 40 textes** pour la base et le jumeau, sur les mêmes
+   modèles, SAE, couche 14/28, précision et organes que la mesure canonique.
+   Vérifier à la source l'empreinte SHA-256 avant la première exécution.
+2. Pour chaque séquence, exclure exactement **la position 0** (le premier
+   jeton) avant d'agréger les activations. Agréger les positions restantes
+   par jeton, comme `mean_activation_by_set`; ne pas équilibrer ou repondérer
+   les prompts, ne pas choisir une autre longueur de tête après lecture.
+3. Garder **sans changement** les 64 indices du panneau scellé sélectionné
+   sur les prompts canoniques de base. Ne pas resélectionner de features sur
+   les 40 textes cachés.
+4. Comparaison principale : contraste signé `code_python − prose_fr` sur la
+   base cachée contre le même contraste sur le jumeau caché. Statistique :
+   rho de Spearman sur les 64 features ; nulle : 1 000 permutations des
+   valeurs du jumeau sur ces 64 features, graine 0.
+5. **Seuil principal, conjonctif** : rho observé strictement supérieur au
+   maximum des 1 000 permutations (équivalent `p ≤ 1/1001`) **et** au moins
+   32 des 64 features ont le même signe non nul dans les deux contrastes.
+   Toute autre issue est rapportée « critère principal non franchi » ; aucun
+   seuil ne sera ajusté.
+6. Les deux comparaisons déjà désignées (`dialogue − narrative_en` et
+   `code_python − math`) sont **secondaires descriptives** : publier rho,
+   maximum nul et accord de signe avec les mêmes calculs, sans les substituer
+   au critère principal ni sélectionner un résultat favorable.
+7. Mesurer une fois, publier toutes les valeurs (positives ou négatives),
+   l'empreinte, les commandes et les artefacts. Pas de relance sélective,
+   d'exclusion supplémentaire, de correction de prompt ou de seuil après
+   révélation du contenu.
+
+**Limite de lecture.** Le témoin nul permute les features, comme C2 ; ce test
+ne constitue pas un intervalle de confiance sur une population de prompts.
+La batterie cachée fournit une validation indépendante de contenu, pas une
+preuve de généralisation à tous les textes.
+
+### Amendement n° 3 — le répertoire des archives du jumeau, 31/12/2026
+
+**Pourquoi cet amendement existe.** Les archives de fidélité du jumeau
+(`calib_fidelity_qwen3-1-7b_layer14of28.npz` et sa variante `sanspos0`) ont
+été produites dans `traces/`, à l'emplacement que la fiche annonçait. Or le
+registre des traces de calibration (`ict/sae_scales.py`) balaie
+`traces/calib_fidelity_*.npz` et n'admet que les traces dont le modèle est
+l'un des sept backbones enregistrés : une trace mesurée en appariement
+`sibling` — le SAE appris sur la base, appliqué au jumeau — n'est pas une
+calibration de backbone, elle n'a pas sa place dans ce registre. Les deux
+archives du jumeau sont donc déplacées dans `traces/jumeau/`, comme les
+témoins le sont dans `traces/temoin/`.
+
+**Ce que cet amendement ne fait pas.** Il ne modifie aucun seuil, aucun
+critère, aucun chiffre mesuré et aucune provenance : les deux fichiers sont
+déplacés à l'octet près (empreinte SHA-256 inchangée pour les deux — seul le
+chemin change). Il ne touche pas aux traces M2 (`ict21_sae_*`), qui ne
+font pas partie de la famille balayée par le registre et restent en place.
+
+**Ce qu'il fixe.**
+
+1. **Les archives de fidélité du jumeau vivent dans `traces/jumeau/`.** Les
+   commandes qui les produisent portent `--out-dir traces/jumeau` ; le
+   tableau de la §3 et les chemins cités dans la fiche de résultats suivent.
+2. **Le registre des calibrations n'est pas modifié.** Aucune trace de
+   calibration d'un backbone enregistré n'est déplacée : le cliquet
+   (`test_traces_committees_forment_un_cliquet_d_au_moins_quatre_backbones`)
+   reste vérifié sur le même ensemble de traces qu'avant.
 
 ---
 
@@ -159,7 +342,7 @@ sont pas un résultat de la campagne.
 
 | Mesure | Artefact | Ce qu'il porte |
 |---|---|---|
-| M1 | `traces/calib_fidelity_qwen3-1-7b_layer14of28.npz` | `counts_*`, `l0_vals_*`, rapport JSON, meta (modèle, SAE, couche, **appariement**) |
+| M1 | `traces/jumeau/calib_fidelity_qwen3-1-7b_layer14of28.npz` | `counts_*`, `l0_vals_*`, rapport JSON, meta (modèle, SAE, couche, **appariement**) |
 | M1 témoins | `traces/temoin/…_temoin_constant_…npz`, `…_temoin_permute<G>_…npz` | les mêmes quantités, reconstruction constante ou décodeur permuté |
 | M2 | `traces/` (traces sparse des deux modèles) + `runs/sondes_m2_panneau.json` | panneau de features, contrastes signés, null de permutation |
 | M3 | `runs/reread_control_<slug>.json` | part divergente par prompt, témoins, verdict |
@@ -346,6 +529,14 @@ leur conséquence.
   dans le texte. Conséquence écrite d'avance : la campagne conclut que le
   banc **ne discrimine pas** et n'est pas réutilisable tel quel pour des
   agents ; elle le dit, elle ne le présente pas comme un succès.
+- **A5 — les cas cachés n'ont pas été publiés** (issue de procédure ; voir
+  l'amendement n° 1). La §6 exige l'empreinte sha256 du fichier de cas cachés
+  **avant la première mesure**, et le choix des cas par une autre lane. Cette
+  désignation n'a pas été faite : aucun fichier de cas cachés n'a été fourni,
+  et la campagne a porté sur la seule batterie canonique `PROMPT_SETS`.
+  Conséquence écrite d'avance : ce qui suit est un **étalonnage sur batterie
+  connue** ; l'accord ou le désaccord sur un jeu **caché** reste **non
+  mesuré**, et la conclusion ne pourra pas le revendiquer.
 
 ---
 
@@ -356,11 +547,11 @@ leur conséquence.
   permanent de la flotte, non réservables.
 - **Deux gardes d'admission, mesurées juste avant le lancement** : charge de
   commit de l'hôte < 90 % (instrument : `scripts/ci/gpu_register.py --json`)
-  et GPU 2 libre. Mesure du 28/12 18:09Z : charge **66,9 %** (plafond 90 %),
+  et GPU 2 libre. Mesure du 28/12 : charge **66,9 %** (plafond 90 %),
   marge 126,9 Gio ; GPU 2 à 46 Mio utilisés, 0 % d'utilisation, 0 processus ;
   D: 323,8 Gio libres. La raison datée est publiée sur #1454.
-- **Ordre** : la campagne ICT-25 occupe le GPU 2 **le 29/12 de 07:45Z à
-  12:15Z** ; la présente campagne passe **après**. Le 1,7 B tient en quelques
+- **Ordre** : la campagne ICT-25 occupait le GPU 2 le 29/12 ; la présente
+  campagne passe après. Le 1,7 B tient en quelques
   Gio : la marge est large, la contention n'est pas le facteur limitant.
 - **Un seul run à la fois** sur le device ; la trace écrite après le run,
   jamais avant.

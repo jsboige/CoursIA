@@ -1,0 +1,15 @@
+date: '2027-01-01'
+by: myia-ai-01:CoursIA-2
+python_sha: cf4f85509fcc8ec45cbc1f5cd793d4770c5c4944
+csharp_sha: c118e9c8b5a78b0b457eaf3d112e287c8452f128
+content_python_sha: eadb0f4ea018f9513c6ee46c898ecc52e2887c8af1c4d83e89913ca64687bd86
+content_csharp_sha: 3d3244d73ad93fecc5acf0c453264cec9421208e0730f57a2f3d769d81b1853b
+rust_sha: 413b18aa355b1b6c0e30a3f1130460a3f2e2ad76
+content_rust_sha: 58a8f1d5b878c6ed170690db541e52c30586a2a8f296226d7e3044c7c310f2b9
+reason: 'Lecture directe des trois carnets (06-JTMS Python/C#/Rust) : meme correction
+  de nomenclature des deux cotes (rung -> carnet, libelles de liens en <numero> -
+  <titre>), cellule 25 du Rust (prerequis du conteneur partage nommes par numero de
+  carnet) et cellule 27 du C# (prerequis par carnet). Aucune cellule de code, aucune
+  sortie, meme nombre de cellules ; seuls des fragments de prose changent, des deux
+  cotes de facon equivalente.'
+audit_kind: manual

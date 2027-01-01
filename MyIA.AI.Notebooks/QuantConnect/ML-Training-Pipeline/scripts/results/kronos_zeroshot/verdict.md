@@ -55,7 +55,7 @@ Réécriture complète du wrapper + window-builder (OHLCV + timestamps) + evalua
 | Edges positifs | 2 (dégénérés, artefact harnais) | **0** (négatif uniforme) |
 | Verdict panier | NO BEATS | **NO BEATS** (plus propre) |
 
-Les **deux** foundation-models zero-shot (langage des TS **et** K-lines OHLCV) échouent à battre majority-class sur le panier anti-biais en direction, aux horizons longs, après coûts. Renforce #1409 : l'alpha sur cet univers provient de **politiques d'action apprises** (L4 Decision Transformer), pas de prévision foundation-model.
+Les **deux** foundation-models zero-shot (langage des TS **et** K-lines OHLCV) échouent à battre majority-class sur le panier anti-biais en direction, aux horizons longs, après coûts. Étend le constat de #1409 : sur cet univers, ni la prévision foundation-model ni les **politiques d'action apprises** (L4 Decision Transformer, NO BEATS sous protocole causal, #21187) n'ont produit d'alpha.
 
 ## Données
 

@@ -25,7 +25,10 @@ fichiers de test LIES aux modules modifies. Ce que ces temoins verrouillent :
    joues ;
 6. `missing_module_names` lit le nom dans `No module named '...'` et
    `repo_owns_module` cherche un `<nom>.py` ou un `<nom>/` suivi a HEAD, ou
-   suivi a la base (un module renomme par la PR n'est plus a HEAD).
+   suivi a la base (un module renomme par la PR n'est plus a HEAD) ;
+7. un « script de test » lie (il s'importe sans definir de test : exit 5 sans
+   motif de saut) que la PR n'a pas modifie est NEUTRE, nomme (#36428) ;
+   modifie par la PR, il reste rouge.
 """
 
 from __future__ import annotations
@@ -406,6 +409,41 @@ def test_un_module_saute_a_la_collecte_est_neutre_avec_sa_raison(
     _write(depot_git, "serie/tests/test_saute.py", "VIDE = True\n")
     assert organe.main(argv) == organe.NO_TESTS_COLLECTED
     assert "collecte en echec : serie/tests/test_saute.py" in capsys.readouterr().err
+
+
+def test_un_script_de_test_non_modifie_sans_test_pytest_est_neutre(
+    depot_git: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Script de test lie par `R5-suite-locale`, non modifie par la PR : neutre (#36428).
+
+    Mesure du 01/01 : `dm_test.py` et `m11c_sharpe_test.py`, dans le dossier du
+    module neuf de la PR, s'importent sans exposer aucun test pytest (exit 5,
+    sans motif de saut). Leur zero est celui de la base : la PR n'a rien fait
+    disparaitre. Modifie par la PR, le meme fichier reste rouge.
+    """
+    _write(depot_git, "scripts/lean/tampon_gamma.py", "VALEUR = 3\n")
+    _write(depot_git, "scripts/lean/rapport_delta_test.py", "BILAN = 'script de test'\n")
+    _git(depot_git, "add", "-A")
+    _git(depot_git, "commit", "-q", "-m", "script de test a la base")
+    _write(depot_git, "scripts/lean/tampon_gamma.py", "VALEUR = 3  # retouche\n")
+    _git(depot_git, "commit", "-qam", "retouche")
+    argv = ["--repo-root", str(depot_git), "--base", "HEAD~1"]
+
+    # Le lien est bien celui de la mesure : un dossier commun, rien d'autre.
+    selection = select_tests.select(depot_git, ["scripts/lean/tampon_gamma.py"])
+    assert organe.linked_tests(selection.selected) == ["scripts/lean/rapport_delta_test.py"]
+
+    assert organe.main(argv) == 0
+    out = capsys.readouterr().out
+    assert "NEUTRE scripts/lean/rapport_delta_test.py : aucun test pytest" in out
+    assert "aucun fichier collectable : 1 neutre(s)" in out
+
+    # Controle negatif : modifie par la PR, le meme fichier reste rouge.
+    _write(depot_git, "scripts/lean/rapport_delta_test.py",
+           "BILAN = 'script de test'  # retouche\n")
+    _git(depot_git, "commit", "-qam", "script retouche")
+    assert organe.main(argv) == organe.NO_TESTS_COLLECTED
+    assert "collecte en echec : scripts/lean/rapport_delta_test.py" in capsys.readouterr().err
 
 
 def test_un_budget_de_temps_atteint_rend_un_verdict_neutre(

@@ -1,8 +1,10 @@
 """Contrats conservateurs du driver fleet; aucun appel de provider n'est lancé."""
+import csv
 import json
 import os
 import subprocess
 import sys
+import types
 from pathlib import Path
 from unittest.mock import patch
 
@@ -167,6 +169,7 @@ def test_runner_reuses_only_the_live_parent_tree_lock(tmp_path):
              "sys.exit(0 if r._parent_lock_is_valid(Path(sys.argv[1]), os.getppid()) else 1)",
              str(tmp_path)],
             cwd=fleet_bench.AGENT_TESTS_DIR, capture_output=True, text=True,
+            encoding="utf-8", errors="replace",
             timeout=30,
         )
         assert child.returncode == 0, child.stdout + child.stderr
@@ -261,3 +264,230 @@ def test_zero_token_counts_remain_measured(tmp_path):
     assert fleet_bench._otel_metrics(f"[OTEL] spans -> {spans}\n")["tokens"] == {
         "input": 0, "output": 0, "total": 0,
     }
+
+
+# --- #35514 point 3 : le seuil du tableau -------------------------------
+#
+# La regle « plus d'un quart de runs non mesures : le tableau n'a pas de
+# conclusion » etait ecrite dans la docstring du classifieur de run et
+# appliquee nulle part. Ces temoins echouent sur le code d'avant : l'organe
+# perdait le verdict du run, perdait la raison de refus, et le tableau
+# concluait meme avec la moitie de ses runs non mesures.
+
+def test_refused_final_verification_keeps_its_kind_and_its_reason():
+    stdout = (
+        "[BG] PRE_FILE_SORRY_COUNT 1\n"
+        "[BG] POST_FILE_SORRY_COUNT 1\n"
+        "[BG] RESULT_SUCCESS False\n"
+        "[BG] RESULT_ALREADY_SOLVED False\n"
+        "[BG] RESULT_ITERATIONS 1\n"
+        "[BG] FINAL ok=False kind=unmeasured sorry_after=1 elapsed=2.0\n"
+        "FINAL VERIFY ORGAN_REFUSED: no build was run. Admission refused by "
+        "the organ: cap machine-wide. Original restored; candidate archived "
+        "as scaffold patch: /tmp/candidate.patch\n"
+        "[BG] EXIT code=0\n"
+    )
+    completed = fleet_bench.subprocess.CompletedProcess(
+        args=[], returncode=0, stdout=stdout)
+    with patch.object(fleet_bench.subprocess, "run", return_value=completed):
+        arm = fleet_bench._launch_arm("baseline", 0, "local", 1, 10)
+    assert arm["result_kind"] == "unmeasured"
+    assert arm["unmeasured_reason"] == "cap machine-wide"
+    assert arm["success"] is False
+    assert arm["proof_success"] is False
+
+
+def test_incomplete_output_still_reports_the_unmeasured_verdict():
+    stdout = (
+        "[BG] FINAL ok=False kind=unmeasured sorry_after=1 elapsed=2.0\n"
+        "FINAL VERIFY ORGAN_REFUSED: no build was run. Admission refused by "
+        "the organ: telemetry unavailable. NO verified archive possible - "
+        "RESTORE SKIPPED; the UNVERIFIED candidate stays on disk.\n"
+        "[BG] EXIT code=0\n"
+    )
+    completed = fleet_bench.subprocess.CompletedProcess(
+        args=[], returncode=0, stdout=stdout)
+    with patch.object(fleet_bench.subprocess, "run", return_value=completed):
+        arm = fleet_bench._launch_arm("baseline", 0, "local", 1, 10)
+    assert arm["result_kind"] == "unmeasured"
+    assert arm["unmeasured_reason"] == "telemetry unavailable"
+    assert arm["error_code"] == "PROVER_RESULT_INCOMPLETE"
+
+
+def test_missing_refusal_reason_is_reported_as_missing():
+    stdout = (
+        "[BG] FINAL ok=False kind=unmeasured sorry_after=1 elapsed=2.0\n"
+        "FINAL VERIFY ORGAN_REFUSED: no build was run. Admission reason not "
+        "captured. Original restored; candidate archived as scaffold patch: "
+        "/tmp/candidate.patch\n"
+        "[BG] EXIT code=0\n"
+    )
+    completed = fleet_bench.subprocess.CompletedProcess(
+        args=[], returncode=0, stdout=stdout)
+    with patch.object(fleet_bench.subprocess, "run", return_value=completed):
+        arm = fleet_bench._launch_arm("baseline", 0, "local", 1, 10)
+    assert arm["unmeasured_reason"] == "Admission reason not captured."
+
+
+def test_table_over_a_quarter_unmeasured_has_no_conclusion():
+    payload = {
+        "arms": [
+            {"result_kind": "proved", "unmeasured_reason": None},
+            {"result_kind": "unmeasured", "unmeasured_reason": "cap machine-wide"},
+        ],
+        "comparison": {"status": "measured"},
+    }
+    verdict = fleet_bench._apply_table_verdict(payload)
+    assert verdict["conclusion"] == "sans_conclusion"
+    assert verdict["non_mesures"] == 1
+    assert verdict["part_non_measuree"] == 0.5
+    assert verdict["raisons_refus"] == ["cap machine-wide"]
+    assert payload["comparison"]["status"] == "inconclusive"
+
+
+def test_table_at_exactly_a_quarter_still_concludes():
+    payload = {
+        "arms": [{"result_kind": "proved"}] * 3
+        + [{"result_kind": "unmeasured", "unmeasured_reason": "insufficient budget"}],
+        "comparison": {"status": "measured"},
+    }
+    verdict = fleet_bench._apply_table_verdict(payload)
+    assert verdict["part_non_measuree"] == 0.25
+    assert verdict["conclusion"] == "conclusion"
+    assert payload["comparison"]["status"] == "measured"
+
+
+def test_csv_carries_the_verdict_and_the_refusal_reason(tmp_path):
+    payload = {"arms": [{
+        "arm": "baseline", "provider": "local", "status": "runner_error",
+        "success": False, "error_code": "PROVER_FAILED",
+        "result_kind": "unmeasured", "unmeasured_reason": "memory",
+    }]}
+    _, csv_path = fleet_bench.write_outputs(tmp_path / "comparison.json", payload)
+    rows = list(csv.DictReader(csv_path.read_text(encoding="utf-8").splitlines()))
+    assert rows[0]["result_kind"] == "unmeasured"
+    assert rows[0]["unmeasured_reason"] == "memory"
+
+
+def test_table_verdict_reads_the_quarter_threshold():
+    from prover.verdicts import table_verdict
+    assert table_verdict([])["conclusion"] == "conclusion"
+    assert table_verdict(["unmeasured"])["conclusion"] == "sans_conclusion"
+    assert table_verdict(["unmeasured"] * 2 + ["proved"] * 6)["conclusion"] == "conclusion"
+    assert table_verdict(["unmeasured"] * 3 + ["proved"] * 6)["conclusion"] == "sans_conclusion"
+
+
+def _bench_args(demo_id: int = 66) -> types.SimpleNamespace:
+    return types.SimpleNamespace(
+        demo_id=demo_id, baseline_provider="local", iterations=1,
+        timeout_s=1.0, probe_timeout_s=0.1,
+    )
+
+
+def _patch_tree_lock(monkeypatch, tmp_path) -> None:
+    """Le verrou d'arbre est neutralise : le temoin mesure l'orchestration."""
+    import prover.tree_lock as tree_lock
+
+    monkeypatch.setattr(tree_lock, "find_lean_project_root", lambda target: tmp_path)
+    monkeypatch.setattr(tree_lock, "acquire_tree_lock",
+                        lambda root, demo_id: (tmp_path / "verrou", "verrou de test"))
+    monkeypatch.setattr(tree_lock, "release_tree_lock", lambda lock_path: None)
+
+
+def _arm(arm: str, success: bool, error_code: str | None = None,
+         result_kind: str = "no_progress") -> dict:
+    return {"arm": arm, "provider": "local", "status": "completed",
+            "success": success, "error_code": error_code,
+            "proof_success": success, "elapsed_s": 1.0,
+            "result_kind": result_kind, "unmeasured_reason": None}
+
+
+def test_fleet_arm_is_attempted_even_when_the_baseline_fails(tmp_path, monkeypatch):
+    """L'echec du baseline n'annule pas la mesure du bras fleet.
+
+    Mesure du 2026-12-31 (campagne #31453) : sur 7 cellules de campagne sur
+    8, le baseline echouait en PROOF_NOT_VERIFIED et le bras fleet n'etait
+    jamais lance -- le tableau perdait le bras de pointe, dont la mesure ne
+    depend pas du baseline. Temoin : ce test echoue sur l'instrument
+    d'avant la correction.
+    """
+    target = tmp_path / "target.lean"
+    target.write_bytes(b"theorem original : True := by\n  sorry\n")
+    calls = []
+
+    def fake_launch(arm, demo_id, provider, iterations, timeout_s,
+                    endpoint=None, token=None, lock_owner_pid=None):
+        calls.append(arm)
+        if arm == "baseline":
+            return _arm("baseline", False, "PROOF_NOT_VERIFIED")
+        return _arm("fleet", True, None, result_kind="proved")
+
+    monkeypatch.setattr(fleet_bench, "_launch_arm", fake_launch)
+    monkeypatch.setattr(fleet_bench, "_validate_demo_target", lambda demo_id: target)
+    monkeypatch.setattr(fleet_bench, "probe_endpoint", lambda *a, **k: None)
+    _patch_tree_lock(monkeypatch, tmp_path)
+
+    payload = {"arms": [], "comparison": {"status": "incomplete"}}
+    with pytest.raises(fleet_bench.BenchError) as error:
+        fleet_bench._execute_comparison(_bench_args(), "http://localhost/v1",
+                                        None, payload)
+
+    assert calls == ["baseline", "fleet"]
+    assert [arm["arm"] for arm in payload["arms"]] == ["baseline", "fleet"]
+    comparison = payload["comparison"]
+    assert comparison["status"] == "partial"
+    assert comparison["paired"] is True
+    assert comparison["arms_status"]["fleet"]["measured"] is True
+    assert comparison["arms_status"]["fleet"]["proved"] is True
+    assert comparison["arms_status"]["baseline"]["measured"] is True
+    assert comparison["arms_status"]["baseline"]["proved"] is False
+    assert comparison["arms_status"]["baseline"]["error_code"] == "PROOF_NOT_VERIFIED"
+    assert error.value.code == "PROOF_NOT_VERIFIED"
+
+
+def test_unreachable_endpoint_keeps_the_baseline_and_names_the_reason(tmp_path, monkeypatch):
+    """Un endpoint injoignable ne perd pas la mesure du baseline deja rendue."""
+    target = tmp_path / "target.lean"
+    target.write_bytes(b"theorem original : True := by\n  sorry\n")
+
+    def fake_launch(arm, demo_id, provider, iterations, timeout_s,
+                    endpoint=None, token=None, lock_owner_pid=None):
+        return _arm(arm, True, None, result_kind="proved")
+
+    def fake_probe(endpoint, token, timeout_s):
+        raise fleet_bench.BenchError("FLEET_ENDPOINT_UNREACHABLE",
+                                      "GET /models a echoue (URLError).")
+
+    monkeypatch.setattr(fleet_bench, "_launch_arm", fake_launch)
+    monkeypatch.setattr(fleet_bench, "_validate_demo_target", lambda demo_id: target)
+    monkeypatch.setattr(fleet_bench, "probe_endpoint", fake_probe)
+    _patch_tree_lock(monkeypatch, tmp_path)
+
+    payload = {"arms": [], "comparison": {"status": "incomplete"}}
+    with pytest.raises(fleet_bench.BenchError) as error:
+        fleet_bench._execute_comparison(_bench_args(), "http://localhost/v1",
+                                        None, payload)
+
+    assert error.value.code == "FLEET_ENDPOINT_UNREACHABLE"
+    assert [arm["arm"] for arm in payload["arms"]] == ["baseline"]
+    comparison = payload["comparison"]
+    assert comparison["status"] == "partial"
+    assert comparison["paired"] is False
+    assert comparison["arms_status"]["fleet"]["measured"] is False
+    assert comparison["arms_status"]["fleet"]["error_code"] == "FLEET_ENDPOINT_UNREACHABLE"
+    assert comparison["arms_status"]["fleet"]["reason"]
+    # Une comparaison sans paire ne fabrique ni parite ni ecart de latence.
+    assert comparison["proof_parity"] is None
+    assert comparison["latency_delta_s_fleet_minus_baseline"] is None
+    assert comparison["latency_improved"] is None
+
+
+def test_comparison_payload_never_fabricates_a_pair():
+    comparison = fleet_bench._comparison_payload(None, None)
+    assert comparison["status"] == "inconclusive"
+    assert comparison["paired"] is False
+    assert comparison["proof_parity"] is None
+    assert comparison["latency_delta_s_fleet_minus_baseline"] is None
+    assert comparison["latency_improved"] is None
+    assert comparison["arms_status"]["baseline"]["measured"] is False
+    assert comparison["arms_status"]["fleet"]["measured"] is False

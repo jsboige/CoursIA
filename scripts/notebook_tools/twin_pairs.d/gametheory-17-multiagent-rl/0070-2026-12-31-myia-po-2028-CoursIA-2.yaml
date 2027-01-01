@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-po-2028:CoursIA-2
+python_sha: 20941b9010b266cd55334e526a1d58059067bea8
+csharp_sha: a7a60b5e49bc50222f7a734cafc284702cc9a133
+content_python_sha: 6f109567d579806974e2dad62d040df97ebb67b3f945948a402914f25e8fe1bd
+content_csharp_sha: 8befa3a60756ce1adea56b99ccc2fc81157efb5f44e578a77776ef5d84b4a529
+rust_sha: 98700b801e7215dce538a11c6dcf9ac629b72660
+content_rust_sha: ecdfc00e808df0bff2f6062ab7eb8701370c0e88316549ce6591fd955e105270
+reason: '33472 forme: G8 Exercices/Resume, numerotation 1..6, titre Jeu fictif (Fictitious
+  Play); markdown seul, code/outputs/execution_count inchanges'
+audit_kind: manual
