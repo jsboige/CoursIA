@@ -226,6 +226,8 @@ Le carnet [Vibe-04-Claude-CLI-Agents-Python](Vibe-04-Claude-CLI-Agents-Python.ip
 - [Modèles Alternatifs OpenRouter](../docs/INSTALLATION-CLAUDE-CODE.md#modeles-alternatifs-via-openrouter)
 - [Cheat Sheet](../docs/CHEAT-SHEET.md)
 - [Documentation Officielle Claude Code](https://docs.claude.com/code)
+- [Tests du module de commande](helpers/test_claude_cli.py) : réponses simulées et gestion des erreurs.
+- [Claudish](../../Claudish/README.md) : suivre la demande une fois sortie du client.
 
 ---
 
