@@ -1972,6 +1972,10 @@ _strip_code = delivery_grammar.strip_code
 # boucle de selection), donc la borne par phase est « n_appels restants
 # x 0,5 s », pas « n_sondes x 0 » (#23340 point 3).
 _BELT_DEADLINE: list[float | None] = [None]
+# `--red-budget` starts at command entry and caps every later phase. The belt
+# deadline remains the phase-local clock; both share `_BELT_DEADLINE` so all
+# existing timeout consumers observe the tighter of the two.
+_COMMAND_DEADLINE: list[float | None] = [None]
 
 # #25449 -- plafond PROPRE de la phase d'amont (chargement du pool).
 #
@@ -2088,7 +2092,11 @@ def _publish_phase_deadline(seconds: float | None) -> tuple:
     existing = _BELT_DEADLINE[0]
     _BELT_DEADLINE[0] = candidate if existing is None else min(existing, candidate)
     if previous_nits is not None and previous_nits[0] is not None:
-        nits.NITS_PASS_BUDGET_S = float(seconds)
+        nits_budget = float(seconds)
+        if _BELT_DEADLINE[0] is not None:
+            remaining = max(0.5, _BELT_DEADLINE[0] - time.monotonic())
+            nits_budget = min(nits_budget, remaining)
+        nits.NITS_PASS_BUDGET_S = nits_budget
         nits._NITS_PASS_DEADLINE = None  # la passe commence ici (cf. docstring)
     return (previous_belt, nits, previous_nits)
 
@@ -2130,8 +2138,15 @@ def _arm_belt_run_clock(seconds: float | None) -> float | None:
     # None plutot que « ne pas toucher » evite qu'une echeance laissee par un
     # appel precedent dans le meme process borne un run qui n'en a pas demande.
     # (`0 desactive le mur` : boucle ET plafond d'amont.)
-    _BELT_DEADLINE[0] = (t0 + _belt_pool_ceiling()
-                         if _BELT_LOOP_BUDGET[0] is not None else None)
+    pool_deadline = (t0 + _belt_pool_ceiling()
+                     if _BELT_LOOP_BUDGET[0] is not None else None)
+    command_deadline = _COMMAND_DEADLINE[0]
+    if pool_deadline is None:
+        _BELT_DEADLINE[0] = command_deadline
+    elif command_deadline is None:
+        _BELT_DEADLINE[0] = pool_deadline
+    else:
+        _BELT_DEADLINE[0] = min(pool_deadline, command_deadline)
     _BELT_PHASE_LABEL[0] = "preparation du tapis (export, reparation, pool)"
     # #25449 correctif 3 (relit par Hermes) -- la duree horodatee de la
     # reparation est un etat DU RUN : elle ne doit pas survivre au run.
@@ -2146,8 +2161,8 @@ def _arm_belt_run_clock(seconds: float | None) -> float | None:
 
 
 def _disarm_belt_run_clock() -> None:
-    """Retire l'echeance du run (#23090) : aucune fuite hors du run."""
-    _BELT_DEADLINE[0] = None
+    """Retire l'echeance du tapis sans perdre celle de la commande (#28114)."""
+    _BELT_DEADLINE[0] = _COMMAND_DEADLINE[0]
     # #25449 correctif 3 -- la duree horodatee de la reparation est un etat
     # du run : elle disparait avec lui, comme l'echeance.
     _BELT_PHASE_SPAN_TOTAL[0] = 0.0
@@ -13229,9 +13244,11 @@ def belt_pick_with_replacements(belt_pool, belt_claims, args, probe_budget,
     # `pick_with_replacements start` s'ouvre a t=35 s en annonçant « 205 s
     # restants », puis plus aucune ligne, run tue a 240 s sans avoir servi un
     # seul grain. Le budget etait calcule puis ignore.
-    deadline = None
+    deadline = _COMMAND_DEADLINE[0]
     if time_budget_s is not None:
-        deadline = time.monotonic() + max(0.0, float(time_budget_s))
+        loop_deadline = time.monotonic() + max(0.0, float(time_budget_s))
+        deadline = (loop_deadline if deadline is None
+                    else min(deadline, loop_deadline))
     prime = (belt_snapshot_prime_inert if snapshot_prime is None
              else snapshot_prime)
     # #22983 -- la fenetre de priming est la fenetre que la boucle va
@@ -14240,9 +14257,10 @@ def main(argv: list[str] | None = None) -> int:
                          f"quel que soit leur age (defaut {RED_COUNT_DEFAULT})")
     ap.add_argument("--red-budget", type=float, default=RED_BUDGET_DEFAULT,
                     metavar="SECONDES",
-                    help=f"budget de la phase de reparation qui precede le tapis "
-                         f"(evaluation B.0 des PRs ouvertes de la lane) ; les PRs non "
-                         f"atteintes sont rendues NON EVALUEES, jamais claires ; "
+                    help=f"budget mural de la commande entiere, arme avant le "
+                         f"traitement et partage par toutes les phases ; la "
+                         f"reparation B.0 consomme ce meme reste, les PRs non "
+                         f"atteintes sont NON EVALUEES, jamais claires ; "
                          f"0 = non borne (defaut {RED_BUDGET_DEFAULT:.0f} s)")
     ap.add_argument("--wip-cap", type=int, default=WIP_CAP_DEFAULT, metavar="N",
                     help=f"plafond de WIP par lane (Q41) : au-dela de N PRs "
@@ -16652,6 +16670,32 @@ def main(argv: list[str] | None = None) -> int:
     # TTL court ne servirait jamais a rien.
     _flush_repair_snapshot()
     return 0
+
+
+_main_without_command_deadline = main
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Borne toute la commande avec `--red-budget` (#28114)."""
+    budget_parser = argparse.ArgumentParser(add_help=False)
+    budget_parser.add_argument("--red-budget", type=float,
+                               default=RED_BUDGET_DEFAULT)
+    budget_args, _ = budget_parser.parse_known_args(argv)
+
+    previous_command_deadline = _COMMAND_DEADLINE[0]
+    previous_belt_deadline = _BELT_DEADLINE[0]
+    if budget_args.red_budget > 0:
+        candidate = time.monotonic() + budget_args.red_budget
+        if (previous_command_deadline is None
+                or candidate < previous_command_deadline):
+            _COMMAND_DEADLINE[0] = candidate
+        if previous_belt_deadline is None or candidate < previous_belt_deadline:
+            _BELT_DEADLINE[0] = candidate
+    try:
+        return _main_without_command_deadline(argv)
+    finally:
+        _COMMAND_DEADLINE[0] = previous_command_deadline
+        _BELT_DEADLINE[0] = previous_belt_deadline
 
 
 if __name__ == "__main__":
