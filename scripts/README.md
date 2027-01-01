@@ -39,6 +39,10 @@ scripts/
 │   ├── verify_scenario_artifact.py # Relecture d'un artefact annonce par un agent
 │   └── README.md                # Protocole, usage et limites du banc
 │
+├── rentals/                     # Locations multi-plateformes : fusion d'agendas (#20387)
+│   ├── calendar_sync.py         # Lecture iCal, conflits, plan de blocage, délais
+│   └── examples/                # Deux exports .ics fictifs
+│
 ├── tests/                       # Tests unitaires
 │
 └── validate_lean11.py           # Validation Lean11
