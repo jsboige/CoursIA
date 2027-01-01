@@ -94,13 +94,13 @@ def test_suffixe_absent():
 
 Cette règle concerne le format simplifié de l'exercice ; une adresse acceptée ne prouve pas l'existence d'une boîte aux lettres. Dans la mesure de référence, ce test échoue tandis que les 14 autres réussissent et que la couverture reste à 100 % : il révèle une condition absente même si toutes les lignes existantes sont couvertes. Une couverture de lignes ne garantit donc pas que toutes les exigences ont été testées.
 
-Demandez ensuite à l'assistant d'expliquer les chemins suivis par les deux adresses refusées et de proposer une correction limitée à la règle du point final. Avant de l'appliquer, examinez le changement et vérifiez que `a@b.c` reste accepté sans supprimer les assertions existantes.
+Demandez ensuite à l'assistant d'expliquer les chemins suivis par les deux adresses refusées, de proposer un cas voisin qui doit rester accepté et une correction limitée à la règle du point final, puis de montrer le changement avant application. Conservez les assertions existantes et vérifiez par exemple que `a@b.c` reste accepté.
 
 Dans le [carnet Vibe-04](../../notebooks/Vibe-04-Claude-CLI-Agents-Python.ipynb), une relance indépendante des tests générés sur `normalize_data` affiche 19 réussites et un code de retour nul. Identifiez la fonction réellement testée avant de généraliser ce résultat à un autre calcul.
 
 Pour le service BookTracker, si vous l'avez construit, isolez chaque essai dans une base SQLite temporaire. Testez le refus des notes `0` et `6`, comparez les champs du livre avant et après le refus, puis relisez-le depuis une autre session. Testez aussi les bornes acceptées `1` et `5`, et, pour une vérification de bout en bout, relisez la base depuis un second processus.
 
-Si votre projet utilise SQLAlchemy et expose une classe `Base`, voici une fixture à adapter aux imports de votre implémentation dans `tests/conftest.py` :
+Si votre projet utilise SQLAlchemy, que `Base` regroupe ses modèles et que `BookService` reçoit une session, voici une fixture à adapter aux imports de votre implémentation dans `tests/conftest.py` :
 
 ```python
 import pytest
@@ -154,7 +154,7 @@ def test_refus_conserve_le_livre_a_lire(db_session, note):
 
 Une modification prématurée peut autrement passer inaperçue. Par exemple, inscrire la date avant de refuser la note laisse éventuellement le livre « à lire », mais la comparaison de `read_date` détecte ce changement. Pour le contrôle de bout en bout, démarrez la commande installée et relisez la même base depuis un second processus, dans le même dossier d'essai. La tâche 5 des [exercices](../taches-demo.md) propose également des tests d'intégration.
 
-Une simulation de dépendance vérifie les appels, mais ne remplace pas ce contrôle de persistance. Dans un exercice de notification indépendant, utilisez `Mock()` et `assert_called_once_with(...)` pour vérifier destinataire et contenu ; avec `Mock(side_effect=TimeoutError)`, vérifiez aussi le comportement choisi lorsque l'envoi échoue. Aucun message réel n'est nécessaire.
+Une simulation de dépendance vérifie les appels, mais ne remplace pas ce contrôle de persistance. Dans un fichier de test séparé, cet exercice de notification indépendant transmet un titre à une dépendance fournie par le test : utilisez `Mock()` et `assert_called_once_with(...)` pour vérifier destinataire et contenu ; avec `Mock(side_effect=TimeoutError)`, vérifiez aussi le comportement choisi lorsque l'envoi échoue. Aucun message réel n'est nécessaire.
 
 ```python
 from unittest.mock import Mock
