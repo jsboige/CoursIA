@@ -1,0 +1,12 @@
+date: '2026-12-29'
+by: myia-po-2028:CoursIA
+python_sha: f9b33ced44a9affea6906c6e878367565f8456b8
+csharp_sha: 2fa408b54cec8a51546af1dd6a43a551a81ad9ed
+content_python_sha: 82290fd97ba098e9f0a2e160273e60f4b56fc57f234ebc4e7a12fc375002265e
+content_csharp_sha: 261ffbc345039d4483898f86194f98d91679a6c137a1625fc7c698d8fe440233
+reason: 'Geste 5 de #29627 (ratchet exec-sequence) : retrait de la section 7 bis de
+  PyMC-07 (extraite dans PyMC-07b) puis re-execution seule des deux cellules suivantes
+  via exec_single_cell.py --set-ec 15|16 (5a6152f1, dcd98748 ; sorties identiques
+  Exercice a completer, execution_count 16/17 -> 15/16, blocs metadata.execution perimes
+  retires). 0 code modifie, 0 sortie modifiee ; jumeau C# inchange.'
+audit_kind: manual

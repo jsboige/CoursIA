@@ -1,0 +1,15 @@
+date: '2026-12-31'
+by: myia-po-2027:CoursIA
+python_sha: 71636aaea8e0f229c8741078320211bf9dbfb247
+csharp_sha: 2dc694036cff5eafd1b0be179d60fba9dd29ebd5
+content_python_sha: cf92aa05e3ec0397fbc76f4d18fa279b868e726c043003d5c64b83896643665a
+content_csharp_sha: 55f65ebdbbe9c749adeb4c23e77eab80115c815d9f69996341c5f97b957d857e
+rust_sha: e672fd3584cb936de8c4484ca6543dca400a444a
+content_rust_sha: 36d329517516bfd3efc6c071eb6c8aed96c9630a7e3963e4e13b4ca6dc9ffa54
+reason: 'portage du jumeau C# sur les 13 regions metropolitaines et re-execution complete
+  (noyau .net-csharp, 23 cellules code, 0 erreur) ; AC-3 maison et propagation seule
+  de Choco (solver.propagate()) : 13 domaines identiques ; premier solve() identique
+  au jumeau Python (pychoco), valeur pour valeur ; jumeaux Python et Rust : une cellule
+  markdown chacun, code, sorties et execution_count inchanges ; check_rust_conformance
+  --entry csp-02-consistency : 1 conforme, 0 divergence'
+audit_kind: manual

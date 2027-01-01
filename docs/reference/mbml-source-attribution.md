@@ -1,6 +1,6 @@
 # Attribution de source MBML / Infer.NET — `MyIA.AI.Notebooks/Probas/`
 
-> REFERENCE — vivante — dernière révision 2026-12-27
+> REFERENCE — vivante — dernière révision 2026-12-29
 
 Référence pérenne d'attribution de source : table de correspondance **notebook ↔ source canonique** pour la série Probas/Infer+PyMC (36 notebooks : 17 Infer + 17 PyMC + 2 racine). Établie lors de l'audit de distillation [#8081](https://github.com/jsboige/CoursIA/issues/8081) (c.803, 2026-07-23, lane `myia-po-2024:CoursIA-2`).
 
@@ -48,7 +48,7 @@ Les **verdicts de cycle** d'audit et les **décisions de suivi** ne vivent plus 
 | PyMC/PyMC-05-Causal-Inference-Python.ipynb | 30 (16+14) | Pearl + `pm.do` — do-calculus (MBML Chap.7) non attribué |
 | PyMC/PyMC-02b-Debugging-Python.ipynb | 43 (30+13) | Debugging pur MCMC |
 | PyMC/PyMC-06-Skills-IRT-Python.ipynb | 33 (19+14) | IRT (33 hits) ; « Origine de la méthode : Rasch (1960) + Birnbaum (1968) + Lord (1980) + Junker-Sijtsma DINA » — pedigree académique explicite **complet**, mais **0 mention MBML** (mesuré). L'asymétrie notée au c.803 s'est **inversée** depuis #8530 : c'est désormais le jumeau PyMC qui ne relie pas au chapitre MBML Ch.2, pendant qu'Infer-6 le cite |
-| **PyMC/PyMC-07-TrueSkill-Python.ipynb** | 30 (17+13) | **Section 7 bis reproduit explicitement les formules fermées V(t)/W(t)/τ²** + cell 2 cite « Herbrich, Minka & Graepel (2007), TrueSkill(TM): A Bayesian Skill Rating System (NeurIPS / Microsoft Research Cambridge) ». **Substance MBML Ch.3 complète + bonus algorithmique** |
+| **PyMC/PyMC-07-TrueSkill-Python.ipynb** | 30 (17+13) | **La section « 7 bis », extraite dans PyMC/PyMC-07b-TrueSkill-Formules-Fermees-Python.ipynb (#29627), reproduit explicitement les formules fermées V(t)/W(t)/τ²** + cell 2 cite « Herbrich, Minka & Graepel (2007), TrueSkill(TM): A Bayesian Skill Rating System (NeurIPS / Microsoft Research Cambridge) ». **Substance MBML Ch.3 complète + bonus algorithmique** |
 | PyMC/PyMC-08-Classification-Python.ipynb | 22 (12+10) | « Herbrich » 2 hits (MBML Chap.4 BPM) sans mention explicite |
 | PyMC/PyMC-09-Model-Selection-Python.ipynb | 35 (19+16) | WAIC/LOO (Vehtari) ; ARD générique |
 | PyMC/PyMC-10-Topic-Models-Python.ipynb | 34 (19+15) | LDA — « Source primaire : Blei, Ng & Jordan (2003) » — source canonique |
