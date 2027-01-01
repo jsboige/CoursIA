@@ -24,6 +24,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -424,6 +425,42 @@ def test_patch_pair_ajoute_engines_rust_sous_des_sous_cles_indentees_de_quatre()
     assert lines[i + 1] == '      rust: {"engine": "bibliotheque standard Rust", ' \
                              '"entry": "implementation ecrite dans le carnet (aucun moteur externe)"}'
     assert lines[i + 2] == "  implementation_independence: independent-rewrite"
+    assert out == analyse.patch_pair(out, "x/Rust.ipynb", "difference connue.", rust)
+
+
+def test_patch_pair_ecrit_engines_rust_apres_des_enfants_en_forme_bloc():
+    """Fiche reelle du registre : les enfants de `engines:` sont en FORME BLOC
+    (`python:` suivi de `engine:` et `entry:` sur deux lignes) — 3 fiches du
+    registre mesurees le 2027-01-01 (`dt-7b-bandits.yaml`,
+    `analyse-14b-lire-ecoulement-c.yaml`, `lean-10-leandojo-lean-c.yaml`).
+
+    L'entree `engines.rust` se place APRES le bloc, a l'indentation des enfants :
+    l'ecrire sur la ligne qui suit la cle `csharp:` la glisse DANS ce cote, et le
+    registre devient illisible par YAML (`expected <block end>`) (#36429)."""
+    yaml_fiche = """- name: TestPage
+  python: MyIA.AI.Notebooks/GameTheory/S/TestPage-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/S/TestPage-CSharp.ipynb
+  engines:
+    python:
+      engine: "PyMC (NUTS) + NumPy"
+      entry: "pm.Model + pm.sample"
+    csharp:
+      engine: "Microsoft Infer.NET (Microsoft.ML.Probabilistic)"
+      entry: "new InferenceEngine() et Variable.Beta"
+  implementation_independence: distinct-engines
+  known_differences: []
+"""
+    rust = {"engine": "code du carnet", "entry": "noyau rust (evcxr) : bibliotheque standard seule"}
+    out = analyse.patch_pair(yaml_fiche.encode("utf-8"), "x/Rust.ipynb", "difference connue.", rust)
+    text = out.decode("utf-8")
+    item = yaml.safe_load(text)[0]
+    assert item["engines"]["rust"] == rust
+    assert set(item["engines"]["csharp"]) == {"engine", "entry"}
+    assert item["engines"]["csharp"]["engine"] == "Microsoft Infer.NET (Microsoft.ML.Probabilistic)"
+    lignes = text.split("\n")
+    i = lignes.index('    rust: {"engine": "code du carnet", '
+                     '"entry": "noyau rust (evcxr) : bibliotheque standard seule"}')
+    assert lignes[i - 1] == '      entry: "new InferenceEngine() et Variable.Beta"'
     assert out == analyse.patch_pair(out, "x/Rust.ipynb", "difference connue.", rust)
 
 
