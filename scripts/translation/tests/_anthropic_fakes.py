@@ -137,10 +137,11 @@ def no_sleep(monkeypatch):
     monkeypatch.setattr(t3.time, "sleep", lambda seconds: None)
 
 
-def lot_request(idx, lang, cell_id, src_hash, notebook="nb.ipynb"):
+def lot_request(idx, lang, cell_id, src_hash, notebook="nb.ipynb", cell_type="markdown"):
     """Entrée du fichier d'état d'un lot : la ligne visée au moment du dépôt."""
     return {"custom_id": f"c{idx}-{lang}", "idx": idx, "lang": lang,
-            "notebook": notebook, "cell_id": cell_id, "src_hash": src_hash}
+            "notebook": notebook, "cell_id": cell_id, "src_hash": src_hash,
+            "cell_type": cell_type}
 
 
 def lot_state(requests, batch_id="lot_42"):

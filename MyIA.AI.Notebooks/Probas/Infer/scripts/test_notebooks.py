@@ -32,12 +32,12 @@ NOTEBOOKS_CORE = [
     "Infer-07-TrueSkill-CSharp.ipynb",
     "Infer-10-Topic-Models-CSharp.ipynb",
     "Infer-09-Model-Selection-CSharp.ipynb",
-    "Infer-13-Sequences.ipynb",
+    "Infer-13-Sequences-CSharp.ipynb",
     "Infer-11-Modeles-Hierarchiques-CSharp.ipynb",
     "Infer-12-Crowdsourcing-CSharp.ipynb",
     "Infer-05-Causal-Inference-CSharp.ipynb",
-    "Infer-14-Recommenders.ipynb",
-    "Infer-15-Sparse-Gaussian-Process.ipynb",
+    "Infer-14-Recommenders-CSharp.ipynb",
+    "Infer-15-Sparse-Gaussian-Process-CSharp.ipynb",
     "Infer-16-Kalman-Filter-CSharp.ipynb",
 ]
 

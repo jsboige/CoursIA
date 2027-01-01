@@ -1,0 +1,10 @@
+date: '2027-01-01'
+by: myia-ai-01:CoursIA-2
+python_sha: 1af537f82fc52a64b6dabae00089be49d237c237
+csharp_sha: 8a2eab6b6fbe30dbcc6d775f03ec95a74817cd92
+content_python_sha: f583ad1b864e2b006ef2a4b75dd88f4d33cb2d2041da928ffbf3e707e13c279c
+content_csharp_sha: 2ffd145298c8819241cafdb0da11d1f44b62736a4b9c631191edce0976d85a90
+reason: Première attestation après lecture des deux notebooks et exécution complète
+  du portage C#; les contrôles numériques portent sur les factorisations admissibles,
+  le minimum exact et la reconstruction du radical.
+audit_kind: manual

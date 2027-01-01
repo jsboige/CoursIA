@@ -165,14 +165,37 @@ def test_l_organe_ne_definit_plus_que_la_lecture_et_le_rapport():
     d'un import, le classement d'un orphelin) signalerait que la scission
     n'a pas tenu. Ce test lit l'ARBRE de l'organe et en compte les
     definitions.
+
+    Regle 7 (#29128) : `_declarations` est une LECTURE, la seule ajoutee
+    depuis la scission -- elle lit les manifestes `ORPHELINS-DECLARES.yaml`
+    des series. Le classement d'un module declare (instrument declare,
+    declaration perimee, orphelin) reste dans le module pur.
     """
     source = (REPO_ROOT / "scripts" / "notebook_tools"
               / "check_python_orphans.py").read_text(encoding="utf-8")
     arbre = ast.parse(source)
     definitions = sorted(n.name for n in arbre.body
                           if isinstance(n, ast.FunctionDef))
-    assert definitions == ["_fichiers_suivis", "_lire_source", "_texte",
-                            "analyser", "main"]
+    assert definitions == ["_declarations", "_fichiers_suivis", "_lire_source",
+                           "_texte", "analyser", "main"]
+
+
+def test_les_lectures_de_l_organe_n_appellent_pas_le_module_de_decision():
+    """Regle 7 (#29128) : la lecture des declarations ne decide pas.
+
+    `_declarations` rend ce qu'elle a lu -- les declarations bien formees
+    et celles qui ne le sont pas -- sans demander leur classement au module
+    pur : seul `analyser` lui parle, une seule fois, avec tout ce qu'il a lu.
+    """
+    source = (REPO_ROOT / "scripts" / "notebook_tools"
+              / "check_python_orphans.py").read_text(encoding="utf-8")
+    arbre = ast.parse(source)
+    lectures = [n for n in arbre.body
+                if isinstance(n, ast.FunctionDef) and n.name.startswith("_")]
+    appels = [ast.unparse(noeud.func)
+              for fonction in lectures for noeud in ast.walk(fonction)
+              if isinstance(noeud, ast.Call)]
+    assert not [nom for nom in appels if nom.startswith("analyse.")], appels
 
 
 def test_l_organe_delegue_la_decision_au_module_pur():
@@ -431,20 +454,36 @@ def test_l_organe_et_le_module_pur_rendent_le_meme_verdict(tmp_path):
 
     module pur. Ce test joue sur un ARBRE SYNTHETIQUE (`tmp_path`), donc
     sans reseau et sans dependre de l'etat du depot.
+
+    Regle 7 (#29128) : le rapport de l'organe porte, en plus du verdict du
+    module pur, deux cles qui sont a lui -- `racine` (ce qu'il a lu) et
+    `declarations_refusees` (les declarations mal formees, que le module pur
+    ne recoit pas). Les declarations honorees sont passees au module pur,
+    qui seul les classe.
     """
     racine = _arbre(tmp_path)
     _carnet_ia(racine, f"{SERIE}/Carnet.ipynb", ["import visible"])
     _ecrire(racine, f"{SERIE}/visible.py", "def demo(): return 1")
     _ecrire(racine, f"{SERIE}/cache.py", "def f(): return 1")
+    _ecrire(racine, f"{SERIE}/ORPHELINS-DECLARES.yaml",
+            "declarations:\n"
+            f"  - module: {SERIE}/cache.py\n"
+            "    raison: instrument de protocole, resultats publies hors carnet\n"
+            f"  - module: {SERIE}/visible.py\n")
 
-    index = poa.Index(cpo._fichiers_suivis(racine), None)
+    fichiers = cpo._fichiers_suivis(racine)
+    index = poa.Index(fichiers, None)
     sources = {chemin: cpo._lire_source(racine, chemin)
                for chemin in index.sources_requises()}
     carnets = [poa.Carnet(chemin, cpo._sources_du_carnet(racine / chemin))
                for chemin in index.carnets]
-    attendu = poa.analyser(index, sources, carnets)
+    honorees, refusees = cpo._declarations(racine, fichiers)
+    attendu = poa.analyser(index, sources, carnets, honorees)
 
-    assert cpo.analyser(racine) == {"racine": str(racine), **attendu}
+    assert list(honorees) == [f"{SERIE}/cache.py"]
+    assert len(refusees) == 1, refusees
+    assert cpo.analyser(racine) == {"racine": str(racine), **attendu,
+                                    "declarations_refusees": refusees}
 
 
 if __name__ == "__main__":  # pragma: no cover
