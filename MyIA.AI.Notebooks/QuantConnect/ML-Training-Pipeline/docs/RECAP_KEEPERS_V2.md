@@ -32,7 +32,7 @@ Seeds extended from [0,1,7,42] to [0,1,7,42,99,123,456,789,202,303,404,505].
 | S4 v1 | Ridge (no regime) | NO BEATS | +0.022 | 4/4 | MaxDD -82.4%, no edge |
 | S5 | LASSO Stop-Loss | NO BEATS | -0.311 | 0/4 | Premature exits in bull market |
 | S7 | Composite (all layers) | NO BEATS | -0.006 | 1/4 | Signal redundancy, gate never triggers |
-| S8 | Trend Long-Horizon ML | NO BEATS | +0.12 | — | AUC 0.61 below 0.55 gate |
+| S8 | Trend Long-Horizon ML | NO BEATS | +0.12 | — | AUC 0.61 passes the 0.55 gate, but the net Sharpe gain is not significant (p=0.115) |
 | S1 | M15 LSTM h=32 | NO BEATS | +0.0029 | 44/84 | DM §C infirme : edge MSE negatif (-9 a -11%), p=0.372 ; claim "deployable" retiree (#11395) |
 
 ## POC (calibration needed)
