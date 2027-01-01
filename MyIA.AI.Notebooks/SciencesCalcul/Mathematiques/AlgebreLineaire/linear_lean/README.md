@@ -91,13 +91,12 @@ jamais certifiées.
 - `exercice_2C_13` (dim 9, deux sous-espaces de dim 5 s'intersectent) ;
 - `exercice_3C_5` (formes matricielles d'une application linéaire : bases
   rendant la matrice diagonale à `dim range T` uns) ;
-- `exercice_3C_16` (rang 1 ssi la matrice est un produit extérieur `c dᵀ`) ;
 - `exercice_3C_17` (équivalence des caractérisations de l'injectivité par
   les colonnes et les lignes de ℳ(T)).
 
-**Compte** : 7 `sorry` distincts (mode `real`), mesuré par
+**Compte** : 6 `sorry` distincts (mode `real`), mesuré par
 `python scripts/lean/count_code_sorry.py --json` (champ
-`distinct_code_sorry`) — baseline CI `7` dans `scripts/lean/ci_lakes.json`.
+`distinct_code_sorry`) — baseline CI `6` dans `scripts/lean/ci_lakes.json`.
 Les théorèmes du texte (tous les numéros ci-dessus) sont délégués ou prouvés,
 zéro sorry.
 
@@ -111,7 +110,7 @@ un gap tant que la tranche n'est pas déclarée (organ
 ## CI
 
 Lake déclaré dans `scripts/lean/ci_lakes.json` (`linear`,
-`sorry-baseline: "7"`, `sorry-filter-mode: "real"`) et câblé dans la matrice
+`sorry-baseline: "6"`, `sorry-filter-mode: "real"`) et câblé dans la matrice
 `lean-ci-matrix.yml` (chemins du répertoire, blocs push + PR).
 
 ## Build local
