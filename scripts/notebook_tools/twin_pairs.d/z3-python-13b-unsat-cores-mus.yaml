@@ -9,6 +9,7 @@
   engines:
     python: {engine: "Z3", entry: "z3-solver, API Python (`z3`)"}
     csharp: {engine: "Z3", entry: "NuGet Microsoft.Z3, API .NET (`Microsoft.Z3`)"}
+    rust: {engine: "Z3", entry: "crate `z3`, liaisons libz3"}
   implementation_independence: same-engine
   known_differences:
     - Les deux versions fournissent des modèles étiquetés et contrôlent les réponses ; le binding NuGet 4.12.2 utilise le chargeur natif de la série.

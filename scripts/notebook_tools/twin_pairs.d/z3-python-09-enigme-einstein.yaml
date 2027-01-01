@@ -9,6 +9,7 @@
   engines:
     python: {engine: "Z3", entry: "z3-solver, API Python (`z3`)"}
     csharp: {engine: "Z3", entry: "NuGet Microsoft.Z3, API .NET (`Microsoft.Z3`)"}
+    rust: {engine: "Z3", entry: "crate `z3`, liaisons libz3"}
   implementation_independence: same-engine
   known_differences:
     - "2026-11-20 (myia-po-2027:CoursIA, #27282) : coeurs Z3 differents par construction des bindings — pyz3 5.4.1 cote Python, Microsoft.Z3 4.12.2.0 cote .NET. Les verdicts restent identiques (sat, 1 solution, 17/1 sans indice 9/15, meme temoin) ; seul le temps de solve differe (10,6 ms vs 29,0 ms), mesure d'environnement et non de semantique."

@@ -9,6 +9,7 @@
   engines:
     python: {engine: "Z3", entry: "z3-solver, API Python (`z3`)"}
     csharp: {engine: "Z3", entry: "NuGet Microsoft.Z3, API .NET (`Microsoft.Z3`)"}
+    rust: {engine: "Z3", entry: "crate `z3`, liaisons libz3"}
   implementation_independence: same-engine
   known_differences:
     - "Credit de la source 2026-12-12 (#19278, PR #31779, lane myia-po-2024:CoursIA-3) : cellules markdown seules, les deux cotes (Python, C#) : une section Source credite le livre-ancrage de la serie (Yurichev, SAT/SMT by Example, edition du 12 fevrier 2023, chapitres et pages cites, chemin de la copie archivee au gisement). Aucune cellule de code ni sortie modifiee ; arc pedagogique et exercices inchanges."

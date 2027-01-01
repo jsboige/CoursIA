@@ -9,6 +9,7 @@
   engines:
     python: {engine: "Z3", entry: "z3-solver, API Python (`z3`)"}
     csharp: {engine: "Z3", entry: "NuGet Microsoft.Z3, API .NET (`Microsoft.Z3`)"}
+    rust: {engine: "Z3", entry: "crate `z3`, liaisons libz3"}
   implementation_independence: same-engine
   known_differences:
     - "2026-12-05 (myia-po-2025:CoursIA, #26081) : audit d'inscription, structurel et token-level ; les sorties numeriques n'ont PAS ete comparees cellule a cellule. Python : 27 cellules (9 code, 18 markdown), executees 9/9, 0 sortie error. C# : 24 cellules (9 code, 15 markdown), executees 9/9, 0 sortie error. Les 9 cellules de code correspondent une a une (meme commentaire d'entete)."

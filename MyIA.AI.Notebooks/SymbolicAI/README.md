@@ -196,7 +196,7 @@ Légende : ● couverture large ; ◐ couverture partielle ou compagnon ; — ab
 
 ### Chercher un contre-exemple avant de prouver
 
-Prenez une règle de conservation et supposez qu’un état initial la respecte. Décrivez une transition autorisée, puis demandez dans [SMT](SMT/README.md) si l’état final peut violer la règle. Un modèle satisfaisant donne des valeurs concrètes à examiner. En cas d’insatisfiabilité, relisez le domaine encodé et vérifiez qu’une transition était bien possible. Avec [Lean](Lean/README.md), la même question devient le pas d’une induction. Pour conclure sur une suite arbitraire d’opérations, il reste à établir la propriété à l’initialisation. Avec les [planificateurs](Planners/README.md), on cherche au contraire une suite d’actions qui mène à un but donné.
+Prenez une règle de conservation et supposez qu’un état initial la respecte. Décrivez une transition autorisée, puis demandez dans [SMT](SolveursSMT/README.md) si l’état final peut violer la règle. Un modèle satisfaisant donne des valeurs concrètes à examiner. En cas d’insatisfiabilité, relisez le domaine encodé et vérifiez qu’une transition était bien possible. Avec [Lean](Lean/README.md), la même question devient le pas d’une induction. Pour conclure sur une suite arbitraire d’opérations, il reste à établir la propriété à l’initialisation. Avec les [planificateurs](Planners/README.md), on cherche au contraire une suite d’actions qui mène à un but donné.
 
 ## Sous-séries — découverte
 
