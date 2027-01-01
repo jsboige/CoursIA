@@ -51,7 +51,7 @@ Une valeur connue du compilateur n'est pas nécessairement sûre : elle peut dé
 
 Le correctif SQL remplace une concaténation par une interpolation : dans les deux cas, la valeur rejoint encore le texte de la requête. **L'interpolation ne paramètre pas la requête.** Pour protéger la commande, utilisez les paramètres du fournisseur SQL et vérifiez séparément le texte transmis et les valeurs liées.
 
-Le diagnostic `AGSEC005` peut reproduire tout ou partie du littéral détecté : utilisez uniquement des valeurs fictives dans les essais et les journaux. Son correctif lit une variable d'environnement et renvoie une chaîne vide si elle manque ; vérifiez ce comportement dans votre application. Une lecture d'environnement ne peut pas initialiser une déclaration `const` C# : recompilez le résultat, ne vous contentez pas de comparer les textes.
+Le diagnostic `AGSEC005` peut reproduire tout ou partie du littéral détecté : utilisez uniquement des valeurs fictives dans les essais et les journaux. Si un véritable secret a été exposé, révoquez-le et remplacez-le : modifier le fichier courant ne retire pas les anciennes copies. Son correctif lit une variable d'environnement et renvoie une chaîne vide si elle manque ; vérifiez ce comportement dans votre application. Une lecture d'environnement ne peut pas initialiser une déclaration `const` C# : recompilez le résultat, ne vous contentez pas de comparer les textes.
 
 L'exercice du carnet qui propose une règle d'expressions régulières sous `AGSEC004` emploie un identifiant déjà utilisé ici pour HTTP. Choisissez un identifiant libre si vous transposez cet exercice au projet autonome.
 
@@ -100,6 +100,8 @@ analyzers/
 Pour étudier une règle, partez de `Initialize` dans [l'analyseur](AgentSafetyAnalyzer/AgentSafetyAnalyzer.cs), puis recherchez deux [tests](AgentSafetyAnalyzer.Tests/AgentSafetyAnalyzerTests.cs) qui diffèrent par la nature de l'argument. Le projet autonome cible `netstandard2.0` et référence Roslyn 4.12 ; le projet de tests cible `net8.0`. Les versions du carnet et celles du projet ne sont donc pas nécessairement identiques.
 
 ## Build & test (CPU-only, pas d'Aspire requis)
+
+Le carnet nécessite un noyau C# .NET Interactive et l'accès aux paquets NuGet ; les tests du projet nécessitent un SDK compatible et le runtime .NET 8.
 
 ```bash
 # depuis MyIA.AI.Notebooks/GenAI/Vibe-Coding/
