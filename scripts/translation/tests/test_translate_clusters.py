@@ -196,3 +196,60 @@ def test_aucune_sortie_du_carnet_francais_ne_survit_a_l_assemblage():
     nb = run(NB)
     assert re.search("sur 10", tc.output_of(nb["cells"][1]))
     assert all(not c.get("outputs") for c in tc.assemble(nb, GOOD)["cells"])
+
+
+def test_un_mot_affiche_par_une_condition_se_traduit_mais_pas_celui_d_un_test():
+    """`print(f"{'OUI' if ok else 'NON'}")` s'adresse au lecteur ; `mode == 'OUI'` est une valeur de code."""
+    shown = "print(f\"{x} | {'OUI' if x else 'NON'}\")\nprint('OUI' if x else 'NON')"
+    assert tc.code_problems(shown, shown.replace("OUI", "YES").replace("NON", "NO"), {}) == []
+    tested = "if mode == 'OUI':\n    print(f\"{f('NON') if x else 1}\")"
+    found = tc.code_problems(tested, tested.replace("OUI", "YES").replace("NON", "NO"), {})
+    assert [p[-5:] for p in found] == ["'OUI'", "'NON'"]
+
+
+def test_une_citation_fausse_recoit_la_ligne_reellement_imprimee():
+    """La lecture cite une ligne imprimée : le refus donne la ligne du carnet traduit, pas seulement l'écart."""
+    def cell(i, kind, src, out=""):
+        return {"id": i, "cell_type": kind, "source": src, "outputs": [{"output_type": "stream", "text": out}]}
+    fr = [cell("c", "code", "f()", "99 au total\n"), cell("l", "markdown", "On lit `99 au total`.")]
+    to = [cell("c", "code", "f()", "99 in total\n"), cell("l", "markdown", "It prints `99 overall`.")]
+    found = tc.execution_problems(fr, to, {"c": {"expected_output": "99 in total"}})
+    assert list(found) == ["l"] and "now prints `99 in total`" in found["l"][0]
+
+
+def test_un_terme_partage_peut_recevoir_un_mot_de_plus():
+    cells = [{"id": "t", "cell_type": "markdown", "source": "## Seuil exact de bruit"}]
+    glossary = {"Seuil exact": "Exact threshold"}
+    assert tc.static_problems(cells, {"t": {"source": "## Exact noise threshold"}}, glossary) == {}
+    assert "t" in tc.static_problems(cells, {"t": {"source": "## Exact noise limit"}}, glossary)
+
+
+def test_un_terme_partage_s_accorde_dans_la_phrase():
+    """Terme « Tie » : « ties » et « tied » conviennent, un autre mot non ; deux casses ne comptent qu'une fois."""
+    cells = [{"id": "t", "cell_type": "markdown", "source": "## Les gains ex æquo"}]
+    glossary = {"Ex æquo": "Tie", "ex æquo": "tie"}
+    for good in ("## Tied payoffs", "## The ties"):
+        assert tc.static_problems(cells, {"t": {"source": good}}, glossary) == {}
+    assert len(tc.static_problems(cells, {"t": {"source": "## Equal payoffs"}}, glossary)["t"]) == 1
+
+
+def test_un_commentaire_peut_changer_de_nombre_de_lignes_mais_pas_disparaitre():
+    fr = "# Une question\n# sur deux lignes\nx = 1  # en marge\n\n# Autre\ny = 2"
+    assert tc.code_problems(fr, fr.replace("question\n# sur deux lignes", "question on one line"), {}) == []
+    for gone in ("  # en marge", "# Autre\n"):
+        assert "comments: 3 expected, 2 received" in tc.code_problems(fr, fr.replace(gone, ""), {})[0]
+
+
+def test_une_sortie_non_annoncee_est_demandee_avec_ce_que_le_code_imprime():
+    def cell(out):
+        return {"id": "c", "cell_type": "code", "source": "f()", "outputs": [{"output_type": "stream", "text": out}]}
+    found = tc.execution_problems([cell("3 notes\n")], [cell("3 grades\n")], {"c": {"source": "f()"}})
+    assert "expected_output is missing" in found["c"][0] and "3 grades" in found["c"][0]
+
+
+def test_la_virgule_decimale_des_formules_devient_un_point_hors_du_code():
+    nb = {"cells": [{"cell_type": "markdown", "source": ["$x = 0{,}5$, $\\{1{,}2\\}$, $[2,100]$"]},
+                    {"cell_type": "code", "source": ["print('0{,}5')"]}]}
+    out = tc.point_decimals(nb)["cells"]
+    assert tc.text_of(out[0]) == "$x = 0.5$, $\\{1.2\\}$, $[2,100]$"
+    assert tc.text_of(out[1]) == "print('0{,}5')"

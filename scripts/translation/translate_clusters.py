@@ -245,8 +245,15 @@ PLOT_CALLS = frozenset({"title", "suptitle", "set_title", "xlabel", "ylabel", "s
 PLOT_KEYWORDS = frozenset({"label", "title", "xlabel", "ylabel"})
 
 
+def displayed(node: ast.AST) -> list[ast.Constant]:
+    """Chaînes qu'une expression peut rendre : elle-même, ou chaque branche de ``'OUI' if ok else 'NON'``."""
+    if isinstance(node, ast.IfExp):
+        return displayed(node.body) + displayed(node.orelse)
+    return [node] if isinstance(node, ast.Constant) and isinstance(node.value, str) else []
+
+
 def shown_ids(tree: ast.AST) -> set[int]:
-    """Chaînes affichées : impressions, textes de figures, en-tête dans un trou ``f"{'Note':<5}"``."""
+    """Chaînes affichées : impressions, textes de figures, trous ``f"{'Note':<5}"`` et ``f"{'OUI' if ok else 'NON'}"``."""
     shown = cct._displayable_string_ids(tree)
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
@@ -258,9 +265,9 @@ def shown_ids(tree: ast.AST) -> set[int]:
                   if isinstance(c, ast.Constant) and isinstance(c.value, str)}
         if cct._call_name(node) in cct.DISPLAY_FUNCTIONS:
             for arg in node.args:
-                if isinstance(arg, ast.JoinedStr):
-                    shown |= {id(v.value) for v in arg.values
-                              if isinstance(v, ast.FormattedValue) and isinstance(v.value, ast.Constant)}
+                holes = [v.value for v in arg.values if isinstance(v, ast.FormattedValue)] \
+                    if isinstance(arg, ast.JoinedStr) else [arg]
+                shown |= {id(c) for hole in holes for c in displayed(hole)}
     return shown
 
 
@@ -284,8 +291,9 @@ def code_problems(before: str, after: str, pairs: dict[str, str]) -> list[str]:
     if cct._normalized_dump(before) != cct._normalized_dump(after):
         return ["the code structure changed: only comments and strings may differ"]
     out, shown = [], shown_ids(left)
-    if len(comments_of(before)) != len(comments_of(after)):
-        out.append(f"comments: {len(comments_of(before))} expected, {len(comments_of(after))} received")
+    if len(comment_rows(before)) != len(comment_rows(after)):
+        out.append(f"comments: {len(comment_rows(before))} expected, {len(comment_rows(after))} received "
+                   "(comment lines that follow each other count as one)")
     out += [f"the label {b!r} is wider than its column ({width} characters): shorten it"
             for (a, _), (b, width) in zip(columns(left), columns(right)) if len(b) > width >= len(a)]
     for a, b in zip(cct._string_constants(left), cct._string_constants(right)):
@@ -332,6 +340,20 @@ def comments_of(src: str) -> list[str]:
         return []  # code invalide : `code_problems` le signale
 
 
+def comment_rows(src: str) -> list[int]:
+    """Lignes où commence un commentaire ; des lignes de commentaire qui se suivent n'en font qu'un.
+
+    Un paragraphe de quatre lignes peut en prendre trois une fois traduit.
+    """
+    try:
+        found = [(t.start[0], not t.line[:t.start[1]].strip())
+                 for t in tokenize.generate_tokens(io.StringIO(src).readline) if t.type == tokenize.COMMENT]
+    except (tokenize.TokenError, SyntaxError):
+        return []
+    alone = {row for row, whole in found if whole}
+    return [row for row, whole in found if not (whole and row - 1 in alone)]
+
+
 def texts_of(cell: dict) -> list[str]:
     """Textes courts d'une cellule qu'un lecteur voit : chaînes et commentaires, titres, libellés, en-têtes."""
     src = text_of(cell)
@@ -351,8 +373,15 @@ def titles(kind: str, src: str) -> str:
 
 
 def terms(headings: str, glossary: dict[str, str]) -> dict[str, str]:
-    """Expressions du glossaire présentes dans des titres français."""
-    return {fr: to for fr, to in glossary.items() if " " in fr.strip() and fr.lower() in headings.lower()}
+    """Expressions du glossaire présentes dans des titres français, une fois chacune."""
+    return dict({fr.lower(): (fr, to) for fr, to in glossary.items()
+                 if " " in fr.strip() and fr.lower() in headings.lower()}.values())
+
+
+def uses(term: str, text: str) -> bool:
+    """Vrai si chaque mot de ``term`` est dans ``text``, à l'accord près : « tie » reconnaît « ties » et « tied »."""
+    there = words(text.lower())
+    return all(any(w.startswith(t[:max(3, len(t) - 2)]) for w in there) for t in words(term.lower()))
 
 
 def french_left(text: str) -> list[str]:
@@ -377,7 +406,7 @@ def static_problems(cells: list[dict], answer: dict[str, dict], glossary: dict[s
             issues.append("French quotation marks « » left")
         heads = [titles(cell["cell_type"], t) for t in (src, got["source"])]
         issues += [f"title or comment: the shared term for {fr!r} is {to!r}"
-                   for fr, to in terms(heads[0], glossary).items() if to.lower() not in heads[1].lower()]
+                   for fr, to in terms(heads[0], glossary).items() if not uses(to, heads[1])]
         if issues:
             found[cid] = issues
     return found
@@ -387,6 +416,7 @@ def execution_problems(french: list[dict], translated: list[dict], answer: dict[
     """Compare les deux carnets exécutés, puis les lectures aux sorties réelles."""
     found: dict[str, list[str]] = {}
     seen_fr = seen_to = ""
+    printed: dict[str, str] = {}  # ligne imprimée en français -> même ligne du carnet traduit
     for a, b in zip(french, translated):
         issues = []
         if a["cell_type"] == "code":
@@ -398,16 +428,23 @@ def execution_problems(french: list[dict], translated: list[dict], answer: dict[
                 issues.append("the printed numbers differ from the French notebook")
             want = Counter(answer[a["id"]].get("expected_output", "").split())
             have = Counter(real[:OUTPUT_CHARS].split()) if len(real_fr) > OUTPUT_CHARS else Counter(real.split())
-            if want != have and len(real_fr) <= OUTPUT_CHARS:
+            if not want and have:
+                issues.append("expected_output is missing: return it with this cell. "
+                              f"The translated code printed:\n{real[:OUTPUT_CHARS]}")
+            elif want != have and len(real_fr) <= OUTPUT_CHARS:
                 issues.append("expected output and real output differ: "
                               f"announced only {sorted((want - have))[:8]}, printed only {sorted((have - want))[:8]}")
             issues += [f"French printed: {x!r}" for x in french_left(real)]
             seen_fr += text_of(a) + "\n" + real_fr + "\n"
             seen_to += text_of(b) + "\n" + real + "\n"
+            if len(real_fr.splitlines()) == len(real.splitlines()):
+                printed.update(zip(map(str.strip, real_fr.splitlines()), map(str.strip, real.splitlines())))
         else:
             for x, y in zip(_SPAN.findall(text_of(a)), _SPAN.findall(text_of(b))):
                 if x in seen_fr and y not in seen_to:
-                    issues.append(f"the reading quotes `{y}` (French `{x}`), absent from the translated code and outputs")
+                    now = next((t for f, t in printed.items() if x in f), "")
+                    issues.append(f"the reading quotes `{y}` (French `{x}`), absent from the translated code and outputs"
+                                  + (f"; that line now prints `{now}`: quote it exactly" if now else ""))
         if issues:
             found[a["id"]] = issues
     return found
@@ -495,6 +532,14 @@ def assemble(nb: dict, answer: dict[str, dict]) -> dict:
         if cell["cell_type"] == "code":
             cell["outputs"], cell["execution_count"] = [], None
     return out
+
+
+def point_decimals(nb: dict) -> dict:
+    """Formules à la française, ``0{,}5``, écrites ``0.5`` : sans effet sur le code ni sur les sorties."""
+    for cell in nb["cells"]:
+        if cell["cell_type"] == "markdown":
+            cell["source"] = re.sub(r"(?<=\d)\{,\}(?=\d)", ".", text_of(cell)).splitlines(keepends=True)
+    return nb
 
 
 def merge(found: dict[str, list[str]], more: dict[str, list[str]]) -> None:
@@ -585,7 +630,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"REFUSE : {len(found)} cellule(s) en défaut, rien n'est écrit")
         return 1
     with open(args.out, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(result, f, ensure_ascii=False, indent=1)
+        json.dump(point_decimals(result) if args.lang == "en" else result, f, ensure_ascii=False, indent=1)
         f.write("\n")
     print(f"ADMIS : {args.out}")
     return 0
