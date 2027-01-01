@@ -1,0 +1,22 @@
+date: '2027-01-01'
+by: myia-po-2024:CoursIA-2
+python_sha: fb5c199f1ffbab25b39c8d1078676edb36a7bf7a
+csharp_sha: e2f95fa910772bb074774abb96f0c013b009992c
+content_python_sha: 05e6881975e0b75294d13c88df3a8347e8b0b20cde4cfbbd1a1881159876c664
+content_csharp_sha: 94f2ada0c55beb725c6dd8e9b8cd60d949e4a2218c5045acf9af81b162fd46d5
+reason: 'Lecture manuelle des deux cotes a la tete a16f61d351c : les deux carnets
+  recoivent la meme section Statut epistemique (une cellule markdown d''avis en index
+  1, quatre elements), sans qu''aucune cellule de code, aucune sortie ni aucun execution_count
+  soit touche (comparee cellule a cellule a origin/main 16f90895908). Les deux cellules
+  ont des longueurs differentes parce que chacune porte les valeurs mesurees de son
+  propre port : cote Python Q1 multi 0,749 +/- 0,020, observee 0,752, nulle 0,499
+  et quantile 95 0,562, HFD 0,689 +/- 0,030, LZC 0,784 +/- 0,020 ; cote C# Q1 multi
+  0,728 +/- 0,012, observee 0,744, nulle 0,495 et quantile 95 0,566, p 0,005, HFD
+  0,706 +/- 0,025, LZC 0,815 +/- 0,026, Q4 0,509 puis 0,545 / 0,641 / 0,746. Les ecarts
+  C# - Python que citent les deux sections sont ceux que le registre declare deja
+  (fuite de groupe +0,136 contre +0,084, ecart +0,052 pour 0,05 ; precision a eta
+  = 0,04 0,641 contre 0,698, ecart -0,057 pour 0,05 ; bascule de puissance un cran
+  de grille plus tardive). Parite de structure inchangee : ajout documentaire symetrique
+  en nature, asymetrique en longueur ; l''organe refuse la variation comme DIVERGENT
+  (python=structurel, csharp=structurel), d''ou cet audit manuel.'
+audit_kind: manual
