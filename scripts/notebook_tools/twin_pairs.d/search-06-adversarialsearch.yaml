@@ -3,6 +3,7 @@
   python: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch-Python.ipynb
   csharp: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch-CSharp.ipynb
   rust: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch-Rust.ipynb
+  # Minimax est un point d'entree representatif, pas la liste exhaustive des algorithmes.
   engines:
     python: {engine: "Minimax ecrit dans le carnet Python", entry: "minimax"}
     csharp: {engine: "Minimax ecrit dans le carnet C#", entry: "Minimax"}
