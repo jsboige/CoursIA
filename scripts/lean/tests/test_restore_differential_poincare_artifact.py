@@ -1,0 +1,231 @@
+"""Tests sans réseau des contrôles de l'artefact Poincaré."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import subprocess
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from scripts.lean import restore_differential_poincare_artifact as organ
+
+
+ARTIFACT = (
+    ".lake/packages/DifferentialGeometry/.lake/build/lib/lean/DifferentialGeometry"
+    "/Core.olean"
+)
+PART = "differential-poincare-7a48598d3510.tar.zst.part0001"
+DIGEST = hashlib.sha256(b"artifact").hexdigest()
+
+
+def _manifest() -> dict:
+    return {
+        "schema": "coursia-lean-artifact/1",
+        "repository": organ.REPOSITORY,
+        "release_tag": organ.RELEASE_TAG,
+        "dependency_rev": organ.DEPENDENCY_REV,
+        "archive_bytes": 7,
+        "archive_sha256": DIGEST,
+        "parts": [{"name": PART, "size": 7, "sha256": DIGEST}],
+        "files": [{"path": ARTIFACT, "size": 8, "sha256": DIGEST}],
+    }
+
+
+def test_manifest_pinned_is_accepted():
+    parts, files = organ.validate_manifest(_manifest())
+    assert parts[0]["name"] == PART
+    assert files[0]["path"] == ARTIFACT
+
+
+def test_manifest_refuses_wrong_dependency_pin():
+    manifest = _manifest()
+    manifest["dependency_rev"] = "0" * 40
+    with pytest.raises(organ.ArtifactError, match="révision"):
+        organ.validate_manifest(manifest)
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "../outside.olean",
+        ".lake/packages/DifferentialGeometry/.lake/build/lib/lean/Other/Module.olean",
+        ARTIFACT + ".private",
+        ".lake/packages/DifferentialGeometry/.lake/build/lib/lean/"
+        "DifferentialGeometry/../../outside.hash",
+        # La racine du lac n'est pas la racine du paquet : ce chemin ne doit
+        # jamais passer (le paquet compile dans SON .lake/build).
+        ".lake/build/lib/lean/DifferentialGeometry/Core.olean",
+    ],
+)
+def test_manifest_refuses_unsafe_or_out_of_scope_paths(path):
+    manifest = _manifest()
+    manifest["files"][0]["path"] = path
+    with pytest.raises(organ.ArtifactError):
+        organ.validate_manifest(manifest)
+
+
+def test_manifest_refuses_duplicate_parts():
+    manifest = _manifest()
+    manifest["parts"].append(dict(manifest["parts"][0]))
+    with pytest.raises(organ.ArtifactError, match="dupliqué"):
+        organ.validate_manifest(manifest)
+
+
+def test_manifest_refuses_asset_over_release_limit():
+    manifest = _manifest()
+    manifest["parts"][0]["size"] = organ.MAX_ASSET_BYTES + 1
+    with pytest.raises(organ.ArtifactError, match="taille de part"):
+        organ.validate_manifest(manifest)
+
+
+def test_asset_url_must_belong_to_pinned_release():
+    release = {
+        "assets": [{
+            "name": PART,
+            "browser_download_url": "https://example.invalid/attacker",
+        }]
+    }
+    with pytest.raises(organ.ArtifactError, match="URL d'asset inattendue"):
+        organ._asset_url(release, PART)
+
+
+def test_archive_table_must_match_manifest_exactly(monkeypatch, tmp_path):
+    expected = _manifest()["files"]
+    monkeypatch.setattr(
+        organ.subprocess,
+        "run",
+        lambda *args, **kwargs: SimpleNamespace(stdout=ARTIFACT + "\n", stderr=""),
+    )
+    assert organ._safe_archive_paths(tmp_path / "archive.tar.zst", expected) == [ARTIFACT]
+
+    monkeypatch.setattr(
+        organ.subprocess,
+        "run",
+        lambda *args, **kwargs: SimpleNamespace(
+            stdout=ARTIFACT + "\n.lake/packages/DifferentialGeometry/.lake/build/lib/"
+            "lean/DifferentialGeometry/../../escape\n",
+            stderr="",
+        ),
+    )
+    with pytest.raises(organ.ArtifactError, match="membre d'archive refusé"):
+        organ._safe_archive_paths(tmp_path / "archive.tar.zst", expected)
+
+
+def test_extracted_file_must_match_size_and_sha256(tmp_path):
+    item = _manifest()["files"][0]
+    target = tmp_path.joinpath(*Path(item["path"]).parts)
+    target.parent.mkdir(parents=True)
+    target.write_bytes(b"artifact")
+    item["sha256"] = hashlib.sha256(b"artifact").hexdigest()
+    organ._verify_extracted(tmp_path, [item])
+
+    target.write_bytes(b"tamper")
+    with pytest.raises(organ.ArtifactError, match="taille"):
+        organ._verify_extracted(tmp_path, [item])
+
+
+def test_restore_refuses_unconfigured_manifest_pin(monkeypatch):
+    monkeypatch.setattr(organ, "MANIFEST_SHA256", "PENDING_RELEASE_PUBLICATION")
+    with pytest.raises(organ.ToolError, match="non configurée"):
+        organ._release_and_manifest()
+
+
+def test_download_archive_checks_each_part_and_global_digest(monkeypatch, tmp_path):
+    payload = b"archive"
+
+    class Response:
+        def __init__(self, data: bytes):
+            self.data = data
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return None
+
+        def read(self, size: int = -1):
+            if not self.data:
+                return b""
+            result, self.data = self.data[:size], self.data[size:]
+            return result
+
+    monkeypatch.setattr(organ.urllib.request, "urlopen", lambda *_a, **_kw: Response(payload))
+    monkeypatch.setattr(organ, "_asset_url", lambda *_a: "https://github.com/pinned")
+    digest = hashlib.sha256(payload).hexdigest()
+    manifest = _manifest()
+    manifest["archive_bytes"] = len(payload)
+    manifest["archive_sha256"] = digest
+    manifest["parts"] = [{"name": PART, "size": len(payload), "sha256": digest}]
+    output = tmp_path / "archive.tar.zst"
+    organ._download_archive({"assets": []}, manifest, output)
+    assert output.read_bytes() == payload
+
+    manifest["parts"][0]["sha256"] = "0" * 64
+    with pytest.raises(organ.ArtifactError, match="part altérée"):
+        organ._download_archive({"assets": []}, manifest, output)
+
+
+def test_tar_command_errors_are_not_accepted(monkeypatch, tmp_path):
+    def fail(*_args, **_kwargs):
+        raise subprocess.CalledProcessError(2, "tar", stderr="bad archive")
+
+    monkeypatch.setattr(organ.subprocess, "run", fail)
+    with pytest.raises(organ.ToolError, match="table de l'archive"):
+        organ._safe_archive_paths(tmp_path / "archive.tar.zst", _manifest()["files"])
+
+
+def _lake_manifest(rev: str) -> dict:
+    return {
+        "packages": [
+            {"name": "DifferentialGeometry", "rev": rev, "inputRev": "v0.1.3"},
+        ]
+    }
+
+
+def test_lake_pin_must_match_the_pinned_revision(tmp_path):
+    (tmp_path / "lake-manifest.json").write_text(
+        json.dumps(_lake_manifest(organ.DEPENDENCY_REV)), encoding="utf-8"
+    )
+    organ._check_lake_pin(tmp_path)
+
+    (tmp_path / "lake-manifest.json").write_text(
+        json.dumps(_lake_manifest("0" * 40)), encoding="utf-8"
+    )
+    with pytest.raises(organ.ArtifactError, match="révision épinglée"):
+        organ._check_lake_pin(tmp_path)
+
+
+def test_lake_pin_refuses_a_manifest_without_the_package(tmp_path):
+    (tmp_path / "lake-manifest.json").write_text(
+        json.dumps({"packages": [{"name": "mathlib", "rev": "0" * 40}]}),
+        encoding="utf-8",
+    )
+    with pytest.raises(organ.ArtifactError, match="DifferentialGeometry"):
+        organ._check_lake_pin(tmp_path)
+
+
+def test_package_at_the_pinned_revision_is_kept_without_git(monkeypatch, tmp_path):
+    package = tmp_path / ".lake" / "packages" / "DifferentialGeometry"
+    (package / ".git").mkdir(parents=True)
+    monkeypatch.setattr(organ, "_head_revision", lambda _path: organ.DEPENDENCY_REV)
+
+    def forbidden(*_args, **_kwargs):
+        raise AssertionError("git ne doit pas être appelé")
+
+    monkeypatch.setattr(organ, "_git", forbidden)
+    assert organ.materialize_package(tmp_path) == package
+
+
+def test_existing_package_directory_is_never_deleted(monkeypatch, tmp_path):
+    package = tmp_path / ".lake" / "packages" / "DifferentialGeometry"
+    package.mkdir(parents=True)
+    marker = package / "precious.txt"
+    marker.write_text("ne pas effacer", encoding="utf-8")
+    monkeypatch.setattr(organ, "_head_revision", lambda _path: None)
+
+    with pytest.raises(organ.ToolError, match="effacement refusé"):
+        organ.materialize_package(tmp_path)
+    assert marker.read_text(encoding="utf-8") == "ne pas effacer"

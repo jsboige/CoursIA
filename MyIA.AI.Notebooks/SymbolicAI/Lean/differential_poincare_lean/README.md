@@ -54,19 +54,26 @@ cette part lourde : c'est pourquoi il vit ici.
 ## Place dans la CI
 
 Le lac est **déclaré au manifeste** de la matrice Lean CI (`scripts/lean/ci_lakes.json`,
-entrée `differential_poincare`), avec sa jambe **suspendue jusqu'au cache du rev épinglé**
-(`ci-leg: suspended-until-cached`, tracker #29465). Concrètement, tant que l'option A de
-#29362 n'est pas livrée :
+entrée `differential_poincare`). Sa jambe a été **suspendue** le temps de produire le cache
+du rev épinglé (`ci-leg: suspended-until-cached`, tracker #29465) : elle est **relevée**.
 
-- une PR qui ne touche pas ce lac ne déclenche pas sa construction ;
-- une PR qui touche `differential_poincare_lean/**` ou son `lakefile.lean` ne la
-  déclenche pas non plus (décision du coordinateur du 08/12 sur #29362) : le
-  dispatcher saute la jambe et l'écrit au résumé de la matrice, avec son tracker
-  (#29465). Tant que ce cache n'existe pas, ni `Poincare.lean` ni son compagnon
-  `PoincareChain.lean` ne sont compilés dans la matrice ; ce trou porte le nom
-  et l'échéance de #29465. Une
-  suspension sans tracker est refusée par le dispatcher (fail-CLOSED) ; jamais de
-  `continue-on-error`. Construire le lac = la recette ci-dessous, ou #29465.
+Les 14 198 modules de l'amont sont désormais **publiés hors du cache Actions** — release
+GitHub `differential-poincare-7a48598d3510`, manifeste `coursia-lean-artifact/1` — et
+**restaurés avant `lake build`** par `scripts/lean/restore_differential_poincare_artifact.py`
+(cle `pre-build-script` du manifeste, comme `nf_bb_lean`). Le restaurateur :
+
+- vérifie l'empreinte du manifeste, épinglée dans le script lui-même ;
+- refuse toute révision différente de `7a48598d35109aa99d1cc678e2724c213cdf4ff3` ;
+- materialise le paquet amont à la révision épinglée avant d'y poser les artefacts ;
+- contrôle la taille et le SHA-256 de **chaque** fichier restauré.
+
+Concrètement, dans la matrice :
+
+- une PR qui touche ce lac — ou le restaurateur — déclenche sa construction ;
+- `lake build` n'a plus à compiler l'amont : il ne construit que les quatre témoins du lac.
+
+La suspension reste un mécanisme du dispatcher, fail-CLOSED (une suspension sans tracker
+est refusée ; jamais de `continue-on-error`). Construire le lac = la recette ci-dessous.
 
 ## Construire
 
@@ -81,7 +88,9 @@ lake env lean Poincare.lean # lit le `#print axioms`
 À froid, le build des quatre témoins a été journalisé à **plusieurs heures** sur `myia-po-2025`
 le 2026-10-21, hors CI, avec `LEAN_NUM_THREADS = 4` (table **Mesures relevées** du README de
 `differential_lean`). L'amont ne publie aucun artefact réutilisable par notre épingle : ses
-sources sont compilées ici.
+sources sont compilées ici. En CI, cette compilation de l'amont est court-circuitée par les
+artefacts publiés (voir « Place dans la CI »), produits par
+`scripts/lean/publish_differential_poincare_artifact.py`.
 
 ## Voir aussi
 

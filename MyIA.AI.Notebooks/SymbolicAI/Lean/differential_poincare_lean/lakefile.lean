@@ -18,8 +18,12 @@
   `../differential_lean` garde sa fermeture reduite.
   Dans un seul lake, `lake build` construisait les 14 198 et la jambe CI ne
   finissait pas (9 departs pour 0 verdict). Ce lac reste DECLARE au manifeste
-  CI, avec sa jambe suspendue jusqu'au cache du rev epingle (#29362, option A
-  sur l'issue fille #29465).
+  CI. Sa jambe avait ete suspendue jusqu'au cache du rev epingle (#29362,
+  option A sur l'issue fille #29465) : elle est RELEVEE. Les artefacts de
+  l'amont sont publies hors du cache Actions (release
+  `differential-poincare-7a48598d3510`, manifeste `coursia-lean-artifact/1`)
+  et restaures par `scripts/lean/restore_differential_poincare_artifact.py`
+  avant `lake build` (cle `pre-build-script` du manifeste CI).
 
   Aucune source de l'amont n'est recopiee, aucun fork n'est fait. Le temoin
   est deplace ici a l'octet identique, non reecrit.

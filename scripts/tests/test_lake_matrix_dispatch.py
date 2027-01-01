@@ -97,18 +97,36 @@ def test_self_cover_file_selects_all_but_suspended_legs(dispatch_mod, manifest):
     """Le self-cover declenche TOUS les lakes, sauf une jambe suspendue au
     manifeste (#28095, tracker #29465) : la cle est lue dans le manifeste,
     le diff ne la porte pas. Les jambes sautees sortent au resume de la
-    matrice, avec leur tracker (decision du 08/12)."""
-    suspended = _suspended_names(dispatch_mod, manifest)
+    matrice, avec leur tracker (decision du 08/12).
+
+    La relation "tous sauf la jambe suspendue" est exercee sur une entree
+    SYNTHETIQUE : depuis la levee de #29465, le manifeste reel ne porte
+    plus de suspension, et une relation verifiee sur un jeu vide ne
+    prouve rien. Le manifeste reel reste verifie par la suite.
+    """
+    suspendu = {
+        "lake": "exemple_suspendu",
+        "project-path": "MyIA.AI.Notebooks/Exemples/exemple_suspendu_lean",
+        "display-name": "exemple_suspendu_lean",
+        "ci-leg": "suspended-until-cached",
+        "ci-leg-tracker": "#29465",
+        "paths": [
+            "MyIA.AI.Notebooks/Exemples/exemple_suspendu_lean/**.lean",
+            "MyIA.AI.Notebooks/Exemples/exemple_suspendu_lean/lakefile.lean",
+        ],
+    }
+    manifeste = dict(manifest, lakes=[*manifest["lakes"], suspendu])
+    suspended = _suspended_names(dispatch_mod, manifeste)
     lakes = dispatch_mod.changed_lakes(
-        ["scripts/lean/ci_lakes.json"], manifest)
+        ["scripts/lean/ci_lakes.json"], manifeste)
     names = [l["lake"] for l in lakes]
-    assert names == [l["lake"] for l in manifest["lakes"]
+    assert names == [l["lake"] for l in manifeste["lakes"]
                      if l["lake"] not in suspended]
     assert [s["lake"] for s in dispatch_mod.skipped_legs(
-        ["scripts/lean/ci_lakes.json"], manifest)] == suspended
+        ["scripts/lean/ci_lakes.json"], manifeste)] == suspended
+    assert suspended, "la jambe synthetique doit rester suspendue"
     # Le contrat complet (les trois cas demandes et le resume) est dans
     # scripts/tests/test_lean_ci_leg_suspension.py.
-    assert suspended, "le manifeste doit porter au moins une jambe suspendue"
 
 
 def test_every_self_cover_entry_selects_all_but_suspended(dispatch_mod, manifest):
