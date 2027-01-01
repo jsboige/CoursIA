@@ -205,6 +205,17 @@ def test_scan_tree_reads_prose_and_markdown_cells_only(tmp_path: Path) -> None:
     assert summary["families"] == {"DL": 2}
 
 
+def test_worktree_sous_un_dossier_exclu_est_mesure(tmp_path: Path) -> None:
+    """Un worktree loge sous ``.tmp/`` se mesure : seuls comptent les dossiers DANS la racine."""
+    racine = tmp_path / ".tmp" / "wt"
+    (racine / "docs").mkdir(parents=True)
+    (racine / "docs" / "a.md").write_text("[3.1](DL-01-X-Python.ipynb)\n", encoding="utf-8")
+    (racine / ".tmp").mkdir()
+    (racine / ".tmp" / "b.md").write_text("[3.1](DL-01-X-Python.ipynb)\n", encoding="utf-8")
+    vus = sorted(p.relative_to(racine).as_posix() for p in org.iter_scannable(racine))
+    assert vus == ["docs/a.md"]
+
+
 def test_cli_fail_exit_code(monkeypatch) -> None:
     monkeypatch.setattr(org, "scan", lambda: [{"origin": "a.md", "new_index": "DL-09"}])
     assert org.main(["--fail"]) == 1

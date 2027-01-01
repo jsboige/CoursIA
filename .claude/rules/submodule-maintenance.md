@@ -1,5 +1,5 @@
 ---
-paths: .gitmodules, MyIA.AI.Notebooks/Search/MetaGeneticSharp/**, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq/**, MyIA.AI.Notebooks/SymbolicAI/SMT/Automata/**, MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentum/**, MyIA.AI.Notebooks/GenAI/SemanticKernel/semantic-fleet/**
+paths: .gitmodules, MyIA.AI.Notebooks/Search/MetaGeneticSharp/**, MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3.Linq/**, MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Automata/**, MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentum/**, MyIA.AI.Notebooks/GenAI/SemanticKernel/semantic-fleet/**
 ---
 
 # Sous-modules — maintenance active, jamais un dépôt dormant
@@ -15,8 +15,8 @@ La conséquence pratique : un sous-module n'est pas une dépendance qu'on subit,
 | Chemin dans CoursIA | Remote | Entretien |
 |---|---|---|
 | `MyIA.AI.Notebooks/Search/MetaGeneticSharp` | `jsboige/MetaGeneticSharp` | coordination ai-01 |
-| `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq` | `MyIntelligenceAgency/Z3.Linq` — **fork de `endjin/Z3.Linq`** | coordination ai-01 ; les livraisons partent **en PR upstream** (Epic #1206) |
-| `MyIA.AI.Notebooks/SymbolicAI/SMT/Automata` | `MyIntelligenceAgency/Automata` | coordination ai-01 |
+| `MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3.Linq` | `MyIntelligenceAgency/Z3.Linq` — **fork de `endjin/Z3.Linq`** | coordination ai-01 ; les livraisons partent **en PR upstream** (Epic #1206) |
+| `MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Automata` | `MyIntelligenceAgency/Automata` | coordination ai-01 |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentum` | `ArgumentumGames/Argumentum` | **agent permanent dédié** — ai-01 ne fait que le bump de pointeur |
 | `MyIA.AI.Notebooks/GenAI/SemanticKernel/semantic-fleet` | `MyIntelligenceAgency/semantic-fleet` (`branch = stable-from-v0343`) | coordination ai-01 |
 

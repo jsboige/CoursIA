@@ -29,10 +29,10 @@
 # `measures:` de ce registre n'est touche : toutes les grandeurs mesurees
 # sont lues dans les sorties des cellules de code, qui restent inchangees.
 - name: "Z3-11 Coloration de graphe"
-  family: Z3-API
-  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-Rust.ipynb
+  family: "SymbolicAI/SolveursSMT/Z3"
+  python: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-11-Graph-Coloring-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-11-Graph-Coloring-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-11-Graph-Coloring-Rust.ipynb
   measures:
     # --- le graphe charge ---------------------------------------------------
     - id: petersen_sommets

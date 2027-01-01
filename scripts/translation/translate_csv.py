@@ -213,7 +213,7 @@ def translate_markdown(fr_text, target_lang, model, key, base_url,
     arabe). Le code lui-même n'est PAS traduit (seul le prose markdown l'est).
     Consignes et budget de sortie : `translate_prompts` (communs à l'API Batch).
     """
-    max_tokens = max_tokens_for(fr_text, max_tokens_cap, max_tokens_floor)
+    max_tokens = max_tokens_for(fr_text, max_tokens_cap, max_tokens_floor, cell_type)
     sys_msg, user_msg = messages_for(cell_type, fr_text, target_lang)
     msgs = [{"role": "system", "content": sys_msg}, {"role": "user", "content": user_msg}]
     return call_chat(msgs, model, key, base_url, max_tokens)
@@ -233,7 +233,7 @@ def translate_markdown_anthropic(fr_text, target_lang, model=None, key=None, bas
     key = key or anthropic_key()
     if not key:
         raise ValueError(KEY_MISSING)
-    max_tokens = max_tokens_for(fr_text, max_tokens_cap, max_tokens_floor)
+    max_tokens = max_tokens_for(fr_text, max_tokens_cap, max_tokens_floor, cell_type)
     sys_msg, user_msg = messages_for(cell_type, fr_text, target_lang)
     return call_messages(sys_msg, user_msg, model, key, max_tokens,
                          base_url or ANTHROPIC_BASE_URL)
