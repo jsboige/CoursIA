@@ -17,10 +17,10 @@ Pour découvrir les échanges sans lancer de modèle, consultez les sorties des 
 ## Prérequis
 
 - VS Code installé
-- Node.js 18+ installé (`node --version`) — requis uniquement pour le proxy OpenRouter (brique d'accès aux modèles), pas pour l'installation native de Claude Code
+- Node.js installé si vous choisissez l'installation par npm (`node --version`)
 - Compte OpenRouter avec clé API
 
-Ces prérequis correspondent au parcours OpenRouter ; d'autres accès au modèle sont possibles. La configuration directe décrite ci-dessous ne nécessite pas de proxy local. La mention « uniquement pour le proxy » ci-dessus est trop restrictive : Node.js est aussi nécessaire si vous choisissez l'installation par npm, mais pas pour l'installation native.
+Ces prérequis correspondent au parcours OpenRouter ; d'autres accès au modèle sont possibles. La configuration directe décrite ci-dessous ne nécessite pas de proxy local, et l'installation native ne nécessite pas Node.js.
 
 ## Étapes
 
@@ -85,9 +85,9 @@ Bonjour Claude ! Peux-tu te présenter brièvement ?
 
 #### Distinguer réponse et reprise du contexte
 
-Comparez trois essais dans un dossier de travail : une question unique avec `claude -p`, un dialogue interactif où vous donnez la liste `[31, 12, 31, 7]` et demandez de conserver son ordre, puis une reprise dans le même dossier avec `claude -c`. Après la reprise, demandez d'éliminer les doublons en conservant l'ordre : le résultat attendu est `[31, 12, 7]`. Vérifiez séparément que la réponse retrouve les données et que son code est correct.
+Comparez trois essais dans un dossier de travail : une question unique avec `claude -p "Quand choisir une liste ou un tuple en Python ?"`, un dialogue interactif où vous reposez cette question puis donnez la liste `[31, 12, 31, 7]` en demandant de conserver son ordre et ses doublons, et enfin une reprise dans le même dossier avec `claude -c`. Après la reprise, demandez « Et si je veux éliminer les doublons ? Reprends le même exemple. » Vérifiez séparément que la réponse retrouve les données et la contrainte d'ordre, et que son code produit `[31, 12, 7]` ; la seule mention d'un ensemble ne démontre pas la reprise.
 
-Pour mesurer l'effet de la reprise, reposez la même question de suivi dans une conversation neuve et dans la conversation reprise, avec le même modèle. Comparez séparément le rappel des nombres, leur ordre et la justesse du code : une réponse peut restituer les données tout en proposant un résultat faux. Vous pouvez aussi demander quand choisir une liste ou un tuple, puis poursuivre avec « élimine les doublons en conservant l'ordre » en vérifiant que le même exemple est repris. Pour quitter la session avant de la reprendre, utilisez `/exit` si cette commande figure dans l'aide de votre version.
+Pour mesurer l'effet de la reprise, choisissez aussi trois nombres peu usuels dont un doublon, ou demandez un exemple au modèle et notez les données proposées. Reposez la même question de suivi dans une conversation neuve et dans la conversation reprise, avec le même modèle. Comparez séparément le rappel des nombres, leur ordre et la justesse du code : une réponse peut restituer les données tout en proposant un résultat faux. Pour quitter la session avant de la reprendre, utilisez `/exit` si cette commande figure dans l'aide de votre version.
 
 Dans les sorties enregistrées du [carnet Vibe-02](../../notebooks/Vibe-02-Claude-CLI-Sessions-Python.ipynb), deux appels successifs utilisent la fonction de continuation pour comparer `list` à `tuple`, puis `dict` à `set`. Les réponses seules ne prouvent pas quels éléments du contexte précédent ont été repris : cherchez plutôt une contrainte propre à l'échange initial.
 
@@ -162,7 +162,7 @@ Créez un fichier `mes-premieres-questions.md` et documentez vos échanges avec 
 
 5. **Question d'analyse** : "Voici du code : `[1,2,3].map(x => x*2)`. Explique ce qu'il fait et traduis-le en Python."
 
-Pour approfondir ces questions, associez les responsabilités MVC à un écran connu ; confrontez REST et GraphQL au besoin d'une fiche utilisateur ; précisez le projet envisagé avant de comparer les recommandations Python. Utilisez des données fictives pour la classe et cherchez une entrée que sa validation accepterait à tort. Enfin, vérifiez que la traduction de `map` produit `[2, 4, 6]` et demandez quel est son type.
+Pour approfondir ces questions, associez les responsabilités MVC à un écran connu ; confrontez REST et GraphQL au besoin d'une fiche utilisateur et demandez quel besoin justifierait de changer d'approche ; précisez le projet envisagé avant de comparer les recommandations Python. Utilisez des données fictives pour la classe et cherchez une entrée que sa validation accepterait à tort. Enfin, vérifiez que la traduction de `map` produit `[2, 4, 6]` et demandez quel est son type.
 
 ### Format du livrable
 
