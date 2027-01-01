@@ -126,6 +126,19 @@ Pour chaque fonction, faites citer un comportement couvert par les tests et un c
 
 Dans votre copie, une consigne de passation peut demander de présenter séparément les résultats des tests et ceux du démarrage, avec commande, dossier et résultat observé. Si un essai n'a pas été effectué, indiquez-le ; demandez un accord avant de créer le module manquant. Le gabarit peut montrer une arborescence différente : ne recopiez pas un dossier de modèles sans vérifier sa présence dans votre copie. Ouvrez ensuite une nouvelle conversation et demandez une note fondée sur les fichiers, sans exécuter de commande ni modifier le projet ; vérifiez si les consignes distinguent résultats observés et attendus. Si une consigne reste ambiguë, rectifiez le `CLAUDE.md` de la copie puis vérifiez à nouveau la passation.
 
+Par exemple, dans le `CLAUDE.md` de votre copie :
+
+```markdown
+## Préparer une démonstration
+
+Présente séparément les résultats des tests et ceux du lancement.
+Pour chaque essai, indique la commande, le dossier de départ et le résultat observé.
+Si une commande reste à lancer, précise-le.
+Demande mon accord avant de créer un module manquant.
+```
+
+Dans la nouvelle conversation, demandez : « Que puis-je montrer demain ? Prépare une note à partir des fichiers, sans exécuter de commande ni modifier le projet. » Comparez la réponse aux sorties réellement conservées.
+
 Pour prolonger l'enquête, relevez dans les tests le cas d'une année de naissance future pour `calculate_age` : que prouve-t-il sans créer d'utilisateur ? Puis formulez une nouvelle règle pour `validate_email` : refuser `a@b.` mais continuer à accepter `a@b.c`. Le contrôle actuel cherche un point dans le domaine ; pour cet exercice, exigez au moins un caractère après le dernier point. Avant de modifier quoi que ce soit, demandez un contre-exemple et un témoin ; comparez les tests proposés avec les comportements actuels.
 
 En binôme, confiez le même problème à deux groupes. Donnez au premier le code et la règle ; demandez en plus au second de proposer un exemple qui doit changer et un autre qui doit rester accepté avant toute modification. Comparez les tests, puis inversez les rôles pour discuter de l'effet des consignes.
