@@ -7,7 +7,7 @@ content_csharp_sha: 35a6bdd5e138d6091485984a1c55341250258d812691a4c03a8684b51727
 rust_sha: 720a4b6472321deed25ec40da1177ad4842e4865
 content_rust_sha: 4acba3f3841ab14b57f3aef309389d6b75094cd3759703e4a66c5df543d60526
 reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Z3-03-Tactics-Rust.ipynb]
-  dans le jumeau Python MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-03-Tactics-Python.ipynb
+  dans le jumeau Python MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-03-Tactics-Python.ipynb
   (libellé « jumeau Rust », cellules 0) ; comparée exactement au jumeau du commit
   parent (blob a840e4eaf525, contenu identique au content_python_sha attesté a80d50b30b40
   — hors métadonnées de premier niveau, à canonicalisation près ; blob attesté 569e4d20d00f

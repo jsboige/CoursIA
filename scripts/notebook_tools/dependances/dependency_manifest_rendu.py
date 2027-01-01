@@ -101,6 +101,13 @@ def render_markdown(manifest: dict) -> str:
     """Rend le manifeste en Markdown (table par groupe, conflits, consolidation)."""
     counts = manifest["counts"]
     lines: list[str] = []
+    # Premier commentaire du corps : c'est lui que `_is_generated_source` lit
+    # pour savoir qu'une PR de renommage n'a pas a reparer cette page (#34608).
+    lines.append(
+        "<!-- FICHIER GENERE par scripts/notebook_tools/dependances/"
+        "dependency_manifest.py : ne pas editer a la main -->"
+    )
+    lines.append("")
     lines.append("# Manifeste des dependances du cursus")
     lines.append("")
     lines.append(

@@ -40,18 +40,18 @@ on:
       # #32168 : le gitlink du sous-module Z3.Linq porte les binaires .deploy
       # consomes par le HintPath de Shared -- un bump de gitlink doit declencher
       # ce workflow (sinon un .deploy nouveau n'est jamais teste).
-      - 'MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq/**'
+      - 'MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3.Linq/**'
       # chemin exact du gitlink (sans barre finale) : le glob /** ne le matche pas (#32168)
-      - 'MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq'
+      - 'MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3.Linq'
   pull_request:
     types: [opened, synchronize, edited, reopened]
     paths:
       - 'dotnet/MyIA.AI.Shared/**'
       - 'dotnet/MyIA.AI.Shared.Tests/**'
       - '.github/workflows/dotnet-Shared.Tests.yml'
-      - 'MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq/**'
+      - 'MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3.Linq/**'
       # chemin exact du gitlink (sans barre finale) : le glob /** ne le matche pas (#32168)
-      - 'MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq'
+      - 'MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3.Linq'
   workflow_dispatch:
 
 permissions:
@@ -86,7 +86,7 @@ jobs:
       # seul sous-module concerne ; les autres restent non tires.
       - name: Init Z3.Linq submodule (.deploy binaries for the FOL bridge)
         shell: bash
-        run: git submodule update --init MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq
+        run: git submodule update --init MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3.Linq
 
       # Le .deploy n'embarque que le natif Windows (libz3.dll) ; le wrapper
       # Microsoft.Z3 5.1.0 importe le nom nu "libz3", resolu en libz3.so sous
@@ -182,7 +182,7 @@ jobs:
       # le csproj, aucun telechargement supplementaire n'est necessaire.
       - name: Init Z3.Linq submodule (.deploy binaries for the FOL bridge)
         shell: bash
-        run: git submodule update --init MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq
+        run: git submodule update --init MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3.Linq
 
       - uses: actions/setup-dotnet@v4
         with:

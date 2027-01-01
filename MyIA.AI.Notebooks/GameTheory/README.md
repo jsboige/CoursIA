@@ -101,6 +101,20 @@ Les approfondissements et la sous-série SocialChoice ajoutent deux compétences
 
 Chaque notebook suit la même trame : introduction motivée, plan ancré, exemples exécutés, exercices corrigés, pensée pour un travail en autonomie.
 
+### Qu’est-ce qu’un joueur peut changer seul ?
+
+Sur une matrice de gains, garder la colonne fixe et descendre le long des lignes suffit à examiner les déviations du premier joueur. Une grande partie du cours consiste à refaire cette opération quand une ligne devient un objet plus riche.
+
+| Situation | Ce que le joueur peut changer | Ce qui doit rester fixe pour interpréter le résultat |
+|---|---|---|
+| Jeu simultané | Son action ou la probabilité de ses actions | Les stratégies des autres joueurs |
+| Poker | Une décision pour chaque ensemble de situations qu’il peut distinguer | Les cartes qu’il est autorisé à voir et la stratégie adverse |
+| Enchère | L’annonce correspondant à sa valeur privée | La règle d’attribution et de paiement, les annonces des autres |
+| Affectation | La liste de préférences qu’il déclare | Les capacités, les autres listes et le côté qui propose |
+| Jeu répété | Sa réaction à chaque histoire observable | La fréquence des rencontres, le poids du futur et la façon dont les autres réagissent |
+
+Deux déplacements deviennent alors possibles. Avec les [coalitions](Coalitions/README.md), on autorise plusieurs participants à partir ensemble. Avec le [choix social](SocialChoice/README.md), on conçoit la règle à laquelle tous vont répondre. Le même groupe d’étudiants peut ainsi étudier successivement un partage, sa stabilité et les incitations que crée la procédure de partage.
+
 ## Parcours principal
 
 Les notebooks à numéro nu forment le parcours principal. Chacun porte un concept et ne suppose que ce qui le précède. La colonne **Pour approfondir** renvoie aux lettres du palier, décrites dans [Approfondissements](#approfondissements) ; on peut toutes les ignorer au premier passage.
@@ -217,6 +231,14 @@ Une lettre creuse le palier dont elle porte le numéro. On l'ouvre pour aller pl
 | 03c | Capstone métajeux — [Python](GameTheory-03c-Capstone-Metajeux-Python.ipynb) · [C#](GameTheory-03c-Capstone-Metajeux-CSharp.ipynb) | Ce qui survit au changement de représentation : composer, abstraire, témoigner — les six protocoles mesurés de la sous-série Metajeux, rejoués devant le lecteur | Licence | sous-série [Metajeux](Metajeux/README.md) · [18c](GameTheory-18c-Humour-Banc-Python.ipynb) |
 | 15g | Capstone coalitions — [Python](GameTheory-15g-Capstone-Coalitions-Python.ipynb) · [C#](GameTheory-15g-Capstone-Coalitions-CSharp.ipynb) | La sous-série Coalitions depuis la série mère : l'échelle des garanties du pouvoir calculé (Banzhaf) à la preuve formelle (lake `assignment_lean`, 0 sorry), en passant par l'institution réelle de l'échange de reins et l'optimum dual certifié de Munkres | Licence | sous-série [Coalitions](Coalitions/README.md) |
 | 16l | Capstone choix social — [Python](GameTheory-16l-Capstone-Choix-Social-Python.ipynb) · [C#](GameTheory-16l-Capstone-Choix-Social-CSharp.ipynb) · [Rust](GameTheory-16l-Capstone-Choix-Social-Rust.ipynb) | La sous-série SocialChoice depuis la série mère : témoins d'Arrow et cycle de Condorcet par le code, Gale-Shapley vérifié, lecture mesurée du lake | Licence | sous-série [SocialChoice](SocialChoice/README.md) |
+
+### Passer de la matrice à la preuve
+
+Dans le [socle des définitions](lean_game_defs/README.md), une stratégie par joueur donne un profil. Modifier une seule coordonnée permet d’écrire le test de Nash. Pour une matrice donnée, un seul écart profitable réfute la candidature. Prouver l’existence d’au moins un équilibre requiert un argument qui porte sur l’espace entier des stratégies. Le [parcours de formalisation](game_theory_lean/README.md) apprend à repérer cette différence dans l’énoncé même.
+
+Le [minimax](minimax_lean/README.md) illustre ce changement d’échelle dans les jeux à somme nulle. Le calcul numérique produit des mélanges, le théorème relie la meilleure garantie de chaque camp à une valeur commune. En passant aux [jeux combinatoires](conway_cgt_lean/README.md), on décrit une position par les options laissées à chaque joueur. Essayez d’ajouter une même position à deux jeux que vous pensiez équivalents. Le critère de comparaison doit survivre à cette opération.
+
+Les [métajeux](Metajeux/README.md) reprennent la question pour des transformations de jeux entiers. Après une réduction, ramenez la stratégie au jeu d’origine. Une déviation rentable peut se trouver précisément parmi les actions que la réduction avait écartées.
 
 ### Autour de 02 — forme normale
 
@@ -336,6 +358,7 @@ Le [carnet Python](GameTheory-04h-Routing-PriceOfAnarchy-Python.ipynb) et son [j
 | 14c | Jeux spatiaux — [Python](GameTheory-14c-Jeux-Spatiaux-Cooperation-Python.ipynb) · [C#](GameTheory-14c-Jeux-Spatiaux-Cooperation-CSharp.ipynb) · [Rust](GameTheory-14c-Jeux-Spatiaux-Cooperation-Rust.ipynb) | Reprendre le dilemme du prisonnier du palier 06 et étudier comment le voisinage modifie les chances de coopération. | Python, C#, Rust | Licence |
 | 14d | Le dilemme itéré avec le moteur Axelrod — [Python](GameTheory-14d-Dilemme-Iteres-Axelrod-Python.ipynb) | La bibliothèque de recherche `axelrod` comme objet d'étude : conventions lues à la source (gains, répétition, bruit d'exécution, graines), tournoi sans bruit puis avec bruit, transformations de stratégies, processus de Moran (fixation mesurée sur 20 graines) et dynamique de réplicateur, deux figures tirées des sorties | Python | Licence |
 | 14e | Empreintes de stratégies dans le dilemme itéré — [Python](GameTheory-14e-Analyse-Axelrod-Python.ipynb) | L'empreinte d'Ashlock (`AshlockFingerprint`) comme objet d'étude : une sonde est un adversaire paramétré par un couple de coordonnées, une carte de scores se lit sous une échelle commune, et la moyenne sur la grille dépend du choix des sondes ; la carte décrit le protocole (durée, répétitions, graine), pas une propriété universelle de la stratégie | Python | Licence |
+| 14f | L'écosystème Axelrod : reproduction, approximation et transformateurs — [Python](GameTheory-14f-Ecosystem-Axelrod-Python.ipynb) | Qualification des capacités amont restantes en Axelrod 4.14.0 épinglé : reproduction d'écosystème depuis un tournoi joué (fitness déclarée), processus de Moran approché depuis un cache de distributions mesurées, catalogue de six transformateurs mesuré au score réel, figures `axelrod.plot` tirées des résultats, et relevé mesuré des capacités absentes (métriques de moralité) | Python | Licence |
 
 ### Autour de 15 — coalitions et pouvoir
 
@@ -736,7 +759,7 @@ Les anciens lakes autonomes du choix social, des jeux coopératifs, du mariage s
 | Apprentissage multi-agent (NFSP, PSRO) | [RL](../ML/ApprentissageParRenforcement/README.md) | Stratégies d'équilibre apprises par interaction plutôt que calculées |
 | Arbres de jeu, induction arrière, minimax | [Search](../Search/README.md) | Même structure d'arbre, du minimax à MCTS |
 | Mécanismes VCG, appariement de Gale-Shapley | [SymbolicAI/SmartContracts](../SymbolicAI/SmartContracts/README.md) | La conception de mécanismes se prolonge en gouvernance on-chain |
-| Encodage SAT/Z3 d'Arrow | [SymbolicAI/SMT](../SymbolicAI/SMT/README.md) | Même solveur Z3 |
+| Encodage SAT/Z3 d'Arrow | [SymbolicAI/SolveursSMT](../SymbolicAI/SolveursSMT/README.md) | Même solveur Z3 |
 
 ### Organisation du dossier
 

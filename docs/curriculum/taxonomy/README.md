@@ -1,6 +1,6 @@
 # Taxonomie pédagogique
 
-> REFERENCE — vivante — dernière révision 2026-12-24
+> REFERENCE — vivante — dernière révision 2026-12-31
 
 Cette taxonomie matérialise le nœud de série et les carnets de Compression, jumeaux C# compris (le carnet compagnon Lean reste dans sa sous-série distincte). Les carnets Python et leurs jumeaux C# n'ont pas de sous-série dans le catalogue. Elle part des concepts nommés dans les cellules de titre et d'exposé ; chaque rattachement pointe vers le chemin du carnet et son identifiant de cellule. Les UUID des concepts sont opaques et ne changent pas lorsque leurs chemins taxonomiques évoluent. La tranche pilote en déclarait sept ; la couverture de la série entière est décrite dans « Série Compression — tranche 4 ».
 
@@ -109,7 +109,7 @@ Les tranches suivantes étendront la série à la série **ICT** (`ICT-Series/`,
 
 ## Série Z3-Linq2Z3 — tranche 1 (la série entière : DSL déclaratif → théorie des tableaux → capstone du planificateur → applications SMT)
 
-`z3-linq2z3.json` étend le même format à la série **Z3-Linq2Z3** (`SymbolicAI/SMT/Z3-Linq2Z3/`), sur ses vingt carnets (`Linq2Z3-01-Intro-CSharp` à `Linq2Z3-20-Theorem-Rewriters-CSharp`) et 21 concepts. Le même `schema.json` et le même validateur `curriculum_taxonomy.py` s'appliquent. Les **prérequis** dessinent un tronc et un éventail : la programmation déclarative avant le DSL `Theorem` de Z3.Linq ; le DSL avant la théorie des tableaux, puis les grilles 2D, la modélisation du planificateur de repas, la jointure de données réelles, le capstone patient et l'encodage à l'échelle ; le DSL, encore, avant chacune des applications indépendantes (ordonnancement, coloration, cryptarithmes, MaxSAT, bit-vectors, arithmétique réelle, cores UNSAT, énigme d'Einstein, tactiques, réécritures). Chaque concept cite les cellules de carnet où il est enseigné ; **aucun ne nomme de chapitre AIMA**, la série enseignant un outil SMT et son DSL C# plutôt qu'un chapitre du livre.
+`z3-linq2z3.json` étend le même format à la série **Z3-Linq2Z3** (`SymbolicAI/SolveursSMT/Z3-Linq2Z3/`), sur ses vingt carnets (`Linq2Z3-01-Intro-CSharp` à `Linq2Z3-20-Theorem-Rewriters-CSharp`) et 21 concepts. Le même `schema.json` et le même validateur `curriculum_taxonomy.py` s'appliquent. Les **prérequis** dessinent un tronc et un éventail : la programmation déclarative avant le DSL `Theorem` de Z3.Linq ; le DSL avant la théorie des tableaux, puis les grilles 2D, la modélisation du planificateur de repas, la jointure de données réelles, le capstone patient et l'encodage à l'échelle ; le DSL, encore, avant chacune des applications indépendantes (ordonnancement, coloration, cryptarithmes, MaxSAT, bit-vectors, arithmétique réelle, cores UNSAT, énigme d'Einstein, tactiques, réécritures). Chaque concept cite les cellules de carnet où il est enseigné ; **aucun ne nomme de chapitre AIMA**, la série enseignant un outil SMT et son DSL C# plutôt qu'un chapitre du livre.
 
 ```bash
 python scripts/notebook_tools/curriculum_taxonomy.py   --data docs/curriculum/taxonomy/z3-linq2z3.json   --skos-output /tmp/z3-linq2z3.ttl   --owl-output /tmp/z3-linq2z3.owl

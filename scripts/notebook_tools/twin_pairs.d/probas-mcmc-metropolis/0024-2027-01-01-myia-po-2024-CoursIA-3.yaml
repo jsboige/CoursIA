@@ -1,0 +1,14 @@
+date: '2027-01-01'
+by: myia-po-2024:CoursIA-3
+python_sha: 977bdda30b1034c2aba9cd76b46b65cfa21c1709
+csharp_sha: 266c84f76357d1e30fa33faf44562b095e9bd2d5
+content_python_sha: a57d0a07ba2c2b69f56a534afe11e3c84587938fe52e38e4a2ad813429742619
+content_csharp_sha: 90cd2cdf95c3079983f6c0fca510263d388fd099964d1c80ec554178d87c7b17
+rust_sha: 8bcdf66dc108dc6eda31804ec3ba747c34145205
+content_rust_sha: 3069731dca565d8308e691e1d5905cab5544d4a654d9638f38390a7537e49025
+reason: '2027-01-01 (#35877) : texte seul. Python et Rust : l''introduction dit qu''une
+  grille donne la reponse exacte en petite dimension, « mean-field » est defini, la
+  derniere cellule ne parle plus d''une loi sans forme close. C# : la meme definition
+  de « mean-field ». Aucune cellule de code ni sortie touchee ; parite semantique
+  inchangee.'
+audit_kind: manual

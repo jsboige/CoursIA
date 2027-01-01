@@ -1,0 +1,10 @@
+date: '2027-01-01'
+by: myia-po-2028:CoursIA-2
+python_sha: b2f896f36f919a2deaf6a7627a7cc847ef5b7914
+csharp_sha: e0feec77d329ba474d13ff86fb3e88c4658cc46c
+content_python_sha: 0338cdaf13757a9b2d83ebaff49245799fba25a70cff215e051335fdb8ee0f5d
+content_csharp_sha: 0608a6ed6aa98c73c96b18c35dc6d654975865fa9832c7aea1e087538a2ac9a7
+reason: 'PR #36313 (#29627 graines B1-B3) : 3 cellules ajoutees cote Python PyMC-04,
+  aucune preexistante modifiee ; cote C# Infer-04 inchange vs origin/main. Empreintes
+  relues des deux cotes, asymetrie de contenu assumee (doctrine #12933).'
+audit_kind: manual

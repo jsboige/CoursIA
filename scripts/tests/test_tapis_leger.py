@@ -29,7 +29,7 @@ from coordination import tapis_leger, tapis_non_tente, tapis_rapide
 from coordination import tapis_qualification as tq
 from coordination import tapis_universel as tu
 
-pytestmark = pytest.mark.usefixtures("forbid_shell_escape")
+pytestmark = pytest.mark.usefixtures("forbid_shell_escape", "artefact_simule")
 
 NOW = datetime(2026, 11, 18, 9, 0, tzinfo=UTC)
 LANE = "myia-ai-01:CoursIA-2"
@@ -604,16 +604,16 @@ def test_une_pr_ouverte_qui_cite_est_un_signal_pas_un_verdict(monkeypatch):
 
     Aucun verdict `LIVREE` n'en decoule : la couverture reste DITE, en note.
 
-    **Mais elle occupe l'issue** (TASK c0021, 22/11) : une PR ouverte d'une
-    autre lane la tient, et l'organe de claim refuse la lane qui s'y met
-    (collision L898). Une lane worker ne sert donc pas ce grain ; la lane de
-    la PR, elle, le garde -- c'est elle qui doit le porter au merge (P0)."""
+    **Mais elle l'occupe si elle la tient** (TASK c0021, 22/11) : forme de
+    cloture (`Closes #N`) ou numero du tag `Grain:` -- l'organe de claim
+    refuse la lane qui s'y met (L898) ; une mention (`Refs #N`) non."""
     def faux_qualifier(run, depot, numeros=None):
         return {7: _issue(7)}
 
     monkeypatch.setattr(tq.tapis_lot.gh_selection, "qualifier", faux_qualifier)
+    # Une forme de cloture tient l'issue : elle est occupee.
     prs = [{"number": 99, "title": "Fix(coordination): un ajustement #7",
-            "body": "Grain: LIGHT/guard -- lane myia-po-2025:CoursIA-2\n\nRefs #7"}]
+            "body": "Grain: LIGHT/guard -- lane myia-po-2025:CoursIA-2\n\nCloses #7"}]
     servis, ecartees, echecs, arrete, appels, chrono = tq.qualifier(
         [7], LANE, NOW, 45, prs, _run_faux([]))
     assert [e.numero for e in servis] == [], "une issue occupee n'est pas servie"

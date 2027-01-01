@@ -11,6 +11,7 @@ dotnet, ni Docker, ni WSL, ni GPU.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -33,6 +34,15 @@ from curriculum.learner_preflight import (
     _docker_present,
     _api_keys_present,
 )
+
+
+def _lanceur_extension() -> str:
+    """Extension rendant un lanceur resolvable par shutil.which sous Windows.
+
+    Sous POSIX, le bit d'execution suffit ; sous Windows, shutil.which
+    resout par PATHEXT : un nom sans extension n'est jamais trouve.
+    """
+    return ".cmd" if sys.platform == "win32" else ""
 
 
 # ---------- Cas "tout va bien" ---------------------------------------------
@@ -490,7 +500,7 @@ def test_local_accepte_python_reecrit_par_kernel_manager(lanceur):
 
 
 def test_local_lanceur_sur_path_et_inventaire_invalide(tmp_path, monkeypatch):
-    executable = tmp_path / "mon lanceur"
+    executable = tmp_path / f"mon lanceur{_lanceur_extension()}"
     executable.write_text("#!/bin/sh\n", encoding="utf-8")
     executable.chmod(0o755)
     monkeypatch.setenv("PATH", str(tmp_path))
@@ -505,17 +515,26 @@ def test_local_lanceur_sur_path_et_inventaire_invalide(tmp_path, monkeypatch):
 def test_local_structure_et_substitution_resource_dir(tmp_path):
     dossier = tmp_path / "dossier avec espaces"
     dossier.mkdir()
-    lanceur = dossier / "lanceur"
+    lanceur = dossier / f"lanceur{_lanceur_extension()}"
     lanceur.write_text("#!/bin/sh\n", encoding="utf-8")
     lanceur.chmod(0o755)
-    spec = {"resource_dir": str(dossier), "spec": {"argv": ["{resource_dir}/lanceur"]}}
+    spec = {"resource_dir": str(dossier),
+            "spec": {"argv": [f"{{resource_dir}}/lanceur{_lanceur_extension()}"]}}
     sortie = subprocess.CompletedProcess(args=[], returncode=0,
         stdout=json.dumps({"kernelspecs": {"python3": spec}}), stderr="")
     with mock.patch("subprocess.run", return_value=sortie):
         assert _kernels_present(("python3",), verifier_lanceur=True)[0].ok
-        lanceur.chmod(0o644)
+        if sys.platform == "win32":
+            # Sous Windows, l'executabilite vient de l'extension (PATHEXT),
+            # pas des bits de mode : un lanceur renomme en .txt est
+            # introuvable, ce qui couvre le cas « non executable ».
+            lanceur.rename(dossier / "lanceur.txt")
+            spec["spec"]["argv"] = ["{resource_dir}/lanceur.txt"]
+            sortie.stdout = json.dumps({"kernelspecs": {"python3": spec}})
+        else:
+            lanceur.chmod(0o644)
         assert not _kernels_present(("python3",), verifier_lanceur=True)[0].ok
-        lanceur.unlink()
+        (dossier / "lanceur.txt" if sys.platform == "win32" else lanceur).unlink()
         assert not _kernels_present(("python3",), verifier_lanceur=True)[0].ok
         spec["spec"]["argv"] = "python3"
         sortie.stdout = json.dumps({"kernelspecs": {"python3": spec}})
@@ -536,17 +555,18 @@ def test_local_resolution_dependant_du_serveur_est_signalee(lanceur):
 def test_local_path_du_kernelspec_et_chemin_relatif(tmp_path, monkeypatch):
     dossier = tmp_path / "outils supplémentaires"
     dossier.mkdir()
-    lanceur = dossier / "wrapper"
+    lanceur = dossier / f"wrapper{_lanceur_extension()}"
     lanceur.write_text("#!/bin/sh\n", encoding="utf-8")
     lanceur.chmod(0o755)
     monkeypatch.setenv("PATH", "/chemin/sans/commande")
-    spec = {"resource_dir": str(tmp_path), "spec": {"argv": ["wrapper"],
-            "env": {"PATH": f"{dossier}{__import__('os').pathsep}${{PATH}}"}}}
+    spec = {"resource_dir": str(tmp_path),
+            "spec": {"argv": [f"wrapper{_lanceur_extension()}"],
+                     "env": {"PATH": f"{dossier}{os.pathsep}${{PATH}}"}}}
     sortie = subprocess.CompletedProcess(args=[], returncode=0,
         stdout=json.dumps({"kernelspecs": {"python3": spec}}), stderr="")
     with mock.patch("subprocess.run", return_value=sortie):
         assert _kernels_present(("python3",), verifier_lanceur=True)[0].ok
-        spec["spec"]["argv"] = ["./wrapper"]
+        spec["spec"]["argv"] = [f"./wrapper{_lanceur_extension()}"]
         sortie.stdout = json.dumps({"kernelspecs": {"python3": spec}})
         finding = _kernels_present(("python3",), verifier_lanceur=True)[0]
         assert finding.ok and "vérifier côté serveur" in finding.detail
