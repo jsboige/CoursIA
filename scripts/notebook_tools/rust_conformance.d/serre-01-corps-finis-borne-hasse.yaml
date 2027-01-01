@@ -1,0 +1,949 @@
+# Conformité différentielle de SERRE-01-corps-finis-borne-hasse (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Empreinte des lignes de tolérance lues à la génération : 2345014ad250acae
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c2: bannière d'environnement (versions) côté Python, non mesurée
+#   - c19: figure côté Python, aucune ligne chiffrée à comparer
+#   - c46_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#36458, Tolerances, cellule 46) : invariants, pas le commité : la cellule Rust garde une sortie vide (zéro caractère) ; ces données (nombres de fichiers, commit) sont citées dans la note markdown qui précède la cellule
+- name: "SERRE-01-corps-finis-borne-hasse"
+  family: "SciencesCalcul/Mathematiques/Serre100"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-01-corps-finis-borne-hasse-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-01-corps-finis-borne-hasse-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-01-corps-finis-borne-hasse-Rust.ipynb
+  measures:
+    - id: c4_text
+      description: "Sortie de la cellule 4, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c4_inverses_dans_f_7
+      description: "« Inverses dans F_7 : » de la cellule 4, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^Inverses\\ dans\\ F_7\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^Inverses\\ dans\\ F_7\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 4
+          pattern: "(?m:^Inverses\\ dans\\ F_7\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c10_text
+      description: "Sortie de la cellule 10, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 10 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c10_courbe_y_2
+      description: "« Courbe y^2 = » de la cellule 10, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^Courbe\\ y\\^2\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^Courbe\\ y\\^2\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 10
+          pattern: "(?m:^Courbe\\ y\\^2\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c10_e_f_7
+      description: "« #E(F_7) = » de la cellule 10, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^\\#E\\(F_7\\)\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^\\#E\\(F_7\\)\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 10
+          pattern: "(?m:^\\#E\\(F_7\\)\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c13_text
+      description: "Sortie de la cellule 13, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 13 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c16_text
+      description: "Sortie de la cellule 16, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 16 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c16_courbes_mesurees
+      description: "« Courbes mesurees : » de la cellule 16, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^Courbes\\ mesurees\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^Courbes\\ mesurees\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^Courbes\\ mesurees\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_ratio_t_2_sqrt_p
+      description: "« Ratio |t| / 2*sqrt(p) : » de la cellule 16, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^Ratio\\ \\|t\\|\\ /\\ 2\\*sqrt\\(p\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^Ratio\\ \\|t\\|\\ /\\ 2\\*sqrt\\(p\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^Ratio\\ \\|t\\|\\ /\\ 2\\*sqrt\\(p\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_toutes_sous_la_borne
+      description: "« Toutes sous la borne : » de la cellule 16, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^Toutes\\ sous\\ la\\ borne\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^Toutes\\ sous\\ la\\ borne\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^Toutes\\ sous\\ la\\ borne\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_moyenne_ponderee_de_ces_quatre_moyennes
+      description: "« Moyenne ponderee de ces quatre moyennes : » de la cellule 16, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^Moyenne\\ ponderee\\ de\\ ces\\ quatre\\ moyennes\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^Moyenne\\ ponderee\\ de\\ ces\\ quatre\\ moyennes\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^Moyenne\\ ponderee\\ de\\ ces\\ quatre\\ moyennes\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_reference_de_sato_tate_4_3_pi
+      description: "« Reference de Sato-Tate, 4 / (3 pi) : » de la cellule 16, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^Reference\\ de\\ Sato\\-Tate,\\ 4\\ /\\ \\(3\\ pi\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^Reference\\ de\\ Sato\\-Tate,\\ 4\\ /\\ \\(3\\ pi\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^Reference\\ de\\ Sato\\-Tate,\\ 4\\ /\\ \\(3\\ pi\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c22_text
+      description: "Sortie de la cellule 22, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 22 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c22_sous_groupe_engendre_par_2_1
+      description: "« Sous-groupe engendre par (2, 1) : » de la cellule 22, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m:^Sous\\-groupe\\ engendre\\ par\\ \\(2,\\ 1\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "(?m:^Sous\\-groupe\\ engendre\\ par\\ \\(2,\\ 1\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 22
+          pattern: "(?m:^Sous\\-groupe\\ engendre\\ par\\ \\(2,\\ 1\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c24_text
+      description: "Sortie de la cellule 24, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 24 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c24_r
+      description: "« r : » de la cellule 24, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "(?m:^r\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 24
+          pattern: "(?m:^r\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 24
+          pattern: "(?m:^r\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c24_verification_r_1
+      description: "« verification r=1 : » de la cellule 24, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "(?m:^verification\\ r=1\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 24
+          pattern: "(?m:^verification\\ r=1\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 24
+          pattern: "(?m:^verification\\ r=1\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c27_text
+      description: "Sortie de la cellule 27, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 27
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 27 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c27_z_e_t
+      description: "« Z_E(T) = » de la cellule 27, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "(?m:^Z_E\\(T\\)\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 27
+          pattern: "(?m:^Z_E\\(T\\)\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 27
+          pattern: "(?m:^Z_E\\(T\\)\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c27_coefficients_t_0_t_6_fonction_rationnell
+      description: "« coefficients T^0..T^6  —  fonction rationnelle : » de la cellule 27, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "(?m:^coefficients\\ T\\^0\\.\\.T\\^6\\ \\ —\\ \\ fonction\\ rationnelle\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 27
+          pattern: "(?m:^coefficients\\ T\\^0\\.\\.T\\^6\\ \\ —\\ \\ fonction\\ rationnelle\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 27
+          pattern: "(?m:^coefficients\\ T\\^0\\.\\.T\\^6\\ \\ —\\ \\ fonction\\ rationnelle\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c27_coefficients_t_0_t_6_serie_des_comptages
+      description: "« coefficients T^0..T^6  —  serie des comptages  : » de la cellule 27, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "(?m:^coefficients\\ T\\^0\\.\\.T\\^6\\ \\ —\\ \\ serie\\ des\\ comptages\\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 27
+          pattern: "(?m:^coefficients\\ T\\^0\\.\\.T\\^6\\ \\ —\\ \\ serie\\ des\\ comptages\\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 27
+          pattern: "(?m:^coefficients\\ T\\^0\\.\\.T\\^6\\ \\ —\\ \\ serie\\ des\\ comptages\\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c27_egalite_terme_a_terme
+      description: "« egalite terme a terme : » de la cellule 27, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "(?m:^egalite\\ terme\\ a\\ terme\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 27
+          pattern: "(?m:^egalite\\ terme\\ a\\ terme\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 27
+          pattern: "(?m:^egalite\\ terme\\ a\\ terme\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c27_valeurs_propres_de_frobenius_1_i_sqrt_6_
+      description: "« valeurs propres de Frobenius 1 +/- i.sqrt(6)  ->  |alpha| = » de la cellule 27, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "(?m:^valeurs\\ propres\\ de\\ Frobenius\\ 1\\ \\+/\\-\\ i\\.sqrt\\(6\\)\\ \\ \\->\\ \\ \\|alpha\\|\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 27
+          pattern: "(?m:^valeurs\\ propres\\ de\\ Frobenius\\ 1\\ \\+/\\-\\ i\\.sqrt\\(6\\)\\ \\ \\->\\ \\ \\|alpha\\|\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 27
+          pattern: "(?m:^valeurs\\ propres\\ de\\ Frobenius\\ 1\\ \\+/\\-\\ i\\.sqrt\\(6\\)\\ \\ \\->\\ \\ \\|alpha\\|\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c30_text
+      description: "Sortie de la cellule 30, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 30 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c30_p_1_sur_f_7
+      description: "« P^1 sur F_7 : » de la cellule 30, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "(?m:^P\\^1\\ sur\\ F_7\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 30
+          pattern: "(?m:^P\\^1\\ sur\\ F_7\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 30
+          pattern: "(?m:^P\\^1\\ sur\\ F_7\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c35_text
+      description: "Sortie de la cellule 35, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 35
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 35 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c35_f_7_2
+      description: "« F_7^2 : » de la cellule 35, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m:^F_7\\^2\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 35
+          pattern: "(?m:^F_7\\^2\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 35
+          pattern: "(?m:^F_7\\^2\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c35_f_7_3
+      description: "« F_7^3 : » de la cellule 35, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m:^F_7\\^3\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 35
+          pattern: "(?m:^F_7\\^3\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 35
+          pattern: "(?m:^F_7\\^3\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c35_f_7_4
+      description: "« F_7^4 : » de la cellule 35, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m:^F_7\\^4\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 35
+          pattern: "(?m:^F_7\\^4\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 35
+          pattern: "(?m:^F_7\\^4\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c35_controle_negatif
+      description: "« controle negatif : » de la cellule 35, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m:^controle\\ negatif\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 35
+          pattern: "(?m:^controle\\ negatif\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 35
+          pattern: "(?m:^controle\\ negatif\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c35_cas_r
+      description: "« cas r = » de la cellule 35, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m:^cas\\ r\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 35
+          pattern: "(?m:^cas\\ r\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 35
+          pattern: "(?m:^cas\\ r\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c37_text
+      description: "Sortie de la cellule 37, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 37
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 37 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c37_r
+      description: "« r = » de la cellule 37, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m:^r\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 37
+          pattern: "(?m:^r\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 37
+          pattern: "(?m:^r\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c37_f_7_2_q
+      description: "« F_7^2 (q = » de la cellule 37, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m:^F_7\\^2\\ \\(q\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 37
+          pattern: "(?m:^F_7\\^2\\ \\(q\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 37
+          pattern: "(?m:^F_7\\^2\\ \\(q\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c37_f_7_3_q
+      description: "« F_7^3 (q = » de la cellule 37, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m:^F_7\\^3\\ \\(q\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 37
+          pattern: "(?m:^F_7\\^3\\ \\(q\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 37
+          pattern: "(?m:^F_7\\^3\\ \\(q\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c37_f_11_2_q
+      description: "« F_11^2 (q = » de la cellule 37, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m:^F_11\\^2\\ \\(q\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 37
+          pattern: "(?m:^F_11\\^2\\ \\(q\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 37
+          pattern: "(?m:^F_11\\^2\\ \\(q\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c37_f_7_2
+      description: "« F_7^2 : » de la cellule 37, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m:^F_7\\^2\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 37
+          pattern: "(?m:^F_7\\^2\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 37
+          pattern: "(?m:^F_7\\^2\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c37_f_11_2
+      description: "« F_11^2 : » de la cellule 37, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m:^F_11\\^2\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 37
+          pattern: "(?m:^F_11\\^2\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 37
+          pattern: "(?m:^F_11\\^2\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c39_text
+      description: "Sortie de la cellule 39, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 39
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 39
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 39 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c39_couples_compares
+      description: "« couples compares : » de la cellule 39, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 39
+          pattern: "(?m:^couples\\ compares\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 39
+          pattern: "(?m:^couples\\ compares\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 39
+          pattern: "(?m:^couples\\ compares\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c39_courbes_singulieres
+      description: "« courbes singulieres : » de la cellule 39, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 39
+          pattern: "(?m:^courbes\\ singulieres\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 39
+          pattern: "(?m:^courbes\\ singulieres\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 39
+          pattern: "(?m:^courbes\\ singulieres\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c39_discriminant_4a_3_27b_2_de_la_courbe_du_
+      description: "« discriminant 4a^3 + 27b^2 de la courbe du carnet : » de la cellule 39, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 39
+          pattern: "(?m:^discriminant\\ 4a\\^3\\ \\+\\ 27b\\^2\\ de\\ la\\ courbe\\ du\\ carnet\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 39
+          pattern: "(?m:^discriminant\\ 4a\\^3\\ \\+\\ 27b\\^2\\ de\\ la\\ courbe\\ du\\ carnet\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 39
+          pattern: "(?m:^discriminant\\ 4a\\^3\\ \\+\\ 27b\\^2\\ de\\ la\\ courbe\\ du\\ carnet\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c41_text
+      description: "Sortie de la cellule 41, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 41
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 41
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 41 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c41_n_r_comptes_sur_f_7_f_7_2_f_7_3_f_7_4
+      description: "« N_r comptes sur F_7, F_7^2, F_7^3, F_7^4 : » de la cellule 41, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 41
+          pattern: "(?m:^N_r\\ comptes\\ sur\\ F_7,\\ F_7\\^2,\\ F_7\\^3,\\ F_7\\^4\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 41
+          pattern: "(?m:^N_r\\ comptes\\ sur\\ F_7,\\ F_7\\^2,\\ F_7\\^3,\\ F_7\\^4\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 41
+          pattern: "(?m:^N_r\\ comptes\\ sur\\ F_7,\\ F_7\\^2,\\ F_7\\^3,\\ F_7\\^4\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c41_coefficients_t_0_t_4_serie_des_comptages
+      description: "« coefficients T^0..T^4  —  serie des comptages comptes       : » de la cellule 41, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 41
+          pattern: "(?m:^coefficients\\ T\\^0\\.\\.T\\^4\\ \\ —\\ \\ serie\\ des\\ comptages\\ comptes\\ \\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 41
+          pattern: "(?m:^coefficients\\ T\\^0\\.\\.T\\^4\\ \\ —\\ \\ serie\\ des\\ comptages\\ comptes\\ \\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 41
+          pattern: "(?m:^coefficients\\ T\\^0\\.\\.T\\^4\\ \\ —\\ \\ serie\\ des\\ comptages\\ comptes\\ \\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c41_coefficients_t_0_t_4_serie_deduite_de_la
+      description: "« coefficients T^0..T^4  —  serie deduite de la trace (section 6) : » de la cellule 41, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 41
+          pattern: "(?m:^coefficients\\ T\\^0\\.\\.T\\^4\\ \\ —\\ \\ serie\\ deduite\\ de\\ la\\ trace\\ \\(section\\ 6\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 41
+          pattern: "(?m:^coefficients\\ T\\^0\\.\\.T\\^4\\ \\ —\\ \\ serie\\ deduite\\ de\\ la\\ trace\\ \\(section\\ 6\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 41
+          pattern: "(?m:^coefficients\\ T\\^0\\.\\.T\\^4\\ \\ —\\ \\ serie\\ deduite\\ de\\ la\\ trace\\ \\(section\\ 6\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c41_coefficients_t_0_t_4_fonction_rationnell
+      description: "« coefficients T^0..T^4  —  fonction rationnelle              : » de la cellule 41, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 41
+          pattern: "(?m:^coefficients\\ T\\^0\\.\\.T\\^4\\ \\ —\\ \\ fonction\\ rationnelle\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 41
+          pattern: "(?m:^coefficients\\ T\\^0\\.\\.T\\^4\\ \\ —\\ \\ fonction\\ rationnelle\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 41
+          pattern: "(?m:^coefficients\\ T\\^0\\.\\.T\\^4\\ \\ —\\ \\ fonction\\ rationnelle\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c41_coincidence_terme_a_terme
+      description: "« coincidence terme a terme : » de la cellule 41, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 41
+          pattern: "(?m:^coincidence\\ terme\\ a\\ terme\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 41
+          pattern: "(?m:^coincidence\\ terme\\ a\\ terme\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 41
+          pattern: "(?m:^coincidence\\ terme\\ a\\ terme\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c44_text
+      description: "Sortie de la cellule 44, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 44
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 44 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c44_y_2
+      description: "« y^2 = » de la cellule 44, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "(?m:^y\\^2\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 44
+          pattern: "(?m:^y\\^2\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 44
+          pattern: "(?m:^y\\^2\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c44_courbes_de_la_section_4_11_p_60
+      description: "« courbes de la section 4, 11 <= p < 60 : » de la cellule 44, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "(?m:^courbes\\ de\\ la\\ section\\ 4,\\ 11\\ <=\\ p\\ <\\ 60\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 44
+          pattern: "(?m:^courbes\\ de\\ la\\ section\\ 4,\\ 11\\ <=\\ p\\ <\\ 60\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 44
+          pattern: "(?m:^courbes\\ de\\ la\\ section\\ 4,\\ 11\\ <=\\ p\\ <\\ 60\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c44_decalages_de_1_testes_sur_ces_courbes
+      description: "« decalages de +-1 testes sur ces courbes : » de la cellule 44, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "(?m:^decalages\\ de\\ \\+\\-1\\ testes\\ sur\\ ces\\ courbes\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 44
+          pattern: "(?m:^decalages\\ de\\ \\+\\-1\\ testes\\ sur\\ ces\\ courbes\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 44
+          pattern: "(?m:^decalages\\ de\\ \\+\\-1\\ testes\\ sur\\ ces\\ courbes\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c44_invisibles_a_l_inegalite_de_hasse
+      description: "« invisibles a l'inegalite de Hasse   : » de la cellule 44, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "(?m:^invisibles\\ a\\ l'inegalite\\ de\\ Hasse\\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 44
+          pattern: "(?m:^invisibles\\ a\\ l'inegalite\\ de\\ Hasse\\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 44
+          pattern: "(?m:^invisibles\\ a\\ l'inegalite\\ de\\ Hasse\\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c44_contredits_par_le_n_2_compte
+      description: "« contredits par le N_2 compte       : » de la cellule 44, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "(?m:^contredits\\ par\\ le\\ N_2\\ compte\\ \\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 44
+          pattern: "(?m:^contredits\\ par\\ le\\ N_2\\ compte\\ \\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 44
+          pattern: "(?m:^contredits\\ par\\ le\\ N_2\\ compte\\ \\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c44_courbes_lisses_de_trace_t_non_nulle
+      description: "« courbes lisses de trace t non nulle : » de la cellule 44, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "(?m:^courbes\\ lisses\\ de\\ trace\\ t\\ non\\ nulle\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 44
+          pattern: "(?m:^courbes\\ lisses\\ de\\ trace\\ t\\ non\\ nulle\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 44
+          pattern: "(?m:^courbes\\ lisses\\ de\\ trace\\ t\\ non\\ nulle\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c46_text
+      description: "Sortie de la cellule 46, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 46
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#36458, Tolerances, cellule 46) : invariants, pas le commité : la cellule Rust garde une sortie vide (zéro caractère) ; ces données (nombres de fichiers, commit) sont citées dans la note markdown qui précède la cellule"
+        csharp:
+          absent: "La cellule C# 46 diffère du texte Python (ligne 1 : « clone de Mathlib : absent de cette machine -- valeurs releve… » contre « clone de Mathlib : mesure, commit 0df444a360e » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
