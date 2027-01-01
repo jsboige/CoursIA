@@ -99,7 +99,7 @@ Le capstone [ANALYSE-14](ANALYSE-14-Euler-Navier-Stokes-Python.ipynb) énonce la
 
 ## Pour aller plus loin (Recherche)
 
-**Escalier depuis la série principale** : [Lean-20 — Capstone](Lean-20-Capstone-Digestions-Tao-Python.ipynb) présente la sous-série, fait monter une première marche (règle de chaîne et distance de Ruzsa sur F₂³) et en mesure la surface.
+**Escalier depuis la série principale** : [Lean-20 — Capstone](Lean-20-Capstone-Digestions-Tao-Python.ipynb) présente la sous-série, fait monter une première marche (règle de chaîne et distance de Ruzsa sur F₂³) et en mesure la surface · [jumeau C#](Lean-20-Capstone-Digestions-Tao-CSharp.ipynb) · [jumeau Rust](Lean-20-Capstone-Digestions-Tao-Rust.ipynb).
 
 **Note transverse** : [Note-IA-et-preuves-2026](../../../SymbolicAI/Lean/Note-IA-et-preuves-2026.md) (20 min) présente les trois AI-disclosures de la résolution de KLS (octobre 2026), ce qu'elles révèlent sur les modes de collaboration humain–IA, et trois leçons directement applicables au dépôt (#19729 grain 3/3).
 
@@ -108,6 +108,10 @@ Le capstone [ANALYSE-14](ANALYSE-14-Euler-Navier-Stokes-Python.ipynb) énonce la
 - [Lean-19b-Borne-Chernoff-Python](Lean-19b-Borne-Chernoff-Python.ipynb) (25 min) · [jumeau C#](Lean-19b-Borne-Chernoff-CSharp.ipynb) · [jumeau Rust](Lean-19b-Borne-Chernoff-Rust.ipynb) — Borne de Chernoff pour le BSC : dérivation depuis la fonction génératrice des moments exacte de la Bernoulli, puis comparaison des trois bornes (Hoeffding / Chernoff / Bernstein) sur les mêmes 20 instances — Chernoff domine Hoeffding sur 19/20 instances (égalité numérique à p = 0.50), le gain croissant quand `p` s'éloigne de 1/2
 
 - [Lean-19c-Borne-Bernstein-Python](Lean-19c-Borne-Bernstein-Python.ipynb) (25 min) · [version C#](Lean-19c-Borne-Bernstein-CSharp.ipynb) · [jumeau Rust](Lean-19c-Borne-Bernstein-Rust.ipynb) — Borne de Bernstein pour le BSC : borne en `mu`/`sigma^2` sans fonction génératrice, tableau des ratios par instance et lecture par régime de `p` — les trois bornes y sont calculées et confrontées à la fréquence observée
+
+**Espaces de Schwartz** : [Lean-33-Distribution-Spaces-Lean](Lean-33-Distribution-Spaces-Lean.ipynb) vit dans ce dossier depuis la tranche de délestage [#29533](https://github.com/jsboige/CoursIA/issues/29533) (2027-01-01), comme la capstone Lean-20 descendue dans le même geste ; il garde son numéro de la série principale, pour la même raison que ci-dessus. C'est un **companion natif** (kernel `lean4-wsl`) : son lac `calibration_lean` reste dans le dossier de la série [Lean](../../../SymbolicAI/Lean/README.md), et le carnet y importe le module `Calibration.Distribution` pour l'interroger par `#check` et `#print axioms`.
+
+- [Lean-33-Distribution-Spaces-Lean](Lean-33-Distribution-Spaces-Lean.ipynb) (35 min) — espaces de Schwartz : décroissance et régularité ; le contrat du module (`SchwartzMap`, `seminorm`, bornes de décroissance), la structure imprimée par le compilateur, deux corollaires rejoués en session, la lecture numérique de « plus vite que toute puissance », et les axiomes mesurés des quatre théorèmes publics ; trois exercices
 
 La marche « entropie de Shannon avant ANALYSE-03 » est écrite : [ANALYSE-02b](ANALYSE-02b-Entropie-Shannon-Python.ipynb), numérotée par accrétion (sous-lettre, aucun carnet existant renommé). L'accrétion vaut aussi pour les arrivants de la gradation : [ANALYSE-14](ANALYSE-14-Euler-Navier-Stokes-Python.ipynb) (ex-Lean-31, reproduction pinée Euler/Navier–Stokes, T6 de #17545) arrive après la synthèse transverse ANALYSE-11 sans renuméroter les existants : la synthèse date de sa rédaction, le dossier s'étend par la droite.
 
