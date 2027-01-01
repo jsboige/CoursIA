@@ -236,6 +236,10 @@ def _safe_archive_paths(archive: Path, expected_files: list[dict[str, Any]]) -> 
         )
     except (OSError, subprocess.SubprocessError) as exc:
         raise ToolError(f"impossible de lire la table de l'archive: {exc}") from exc
+    # L'ensemble des chemins declarés est construit UNE FOIS : le reconstruire
+    # a chaque membre rend la verification quadratique (825 s sur 70 998
+    # fichiers). Le cout passe a 0,03 s.
+    declared = {file["path"] for file in expected_files}
     members: list[str] = []
     for line in result.stdout.splitlines():
         raw = line.removesuffix("/")
@@ -243,11 +247,10 @@ def _safe_archive_paths(archive: Path, expected_files: list[dict[str, Any]]) -> 
         if (not raw or path.is_absolute() or ".." in path.parts
                 or path.as_posix() != raw or not path.is_relative_to(ARTIFACT_ROOT)):
             raise ArtifactError(f"membre d'archive refusé: {line!r}")
-        if raw not in {file["path"] for file in expected_files}:
+        if raw not in declared:
             raise ArtifactError(f"membre non déclaré dans le manifeste: {raw}")
         members.append(raw)
-    expected = [file["path"] for file in expected_files]
-    if len(members) != len(set(members)) or set(members) != set(expected):
+    if len(members) != len(set(members)) or set(members) != declared:
         raise ArtifactError("les membres de l'archive ne correspondent pas au manifeste")
     return members
 
@@ -387,6 +390,59 @@ def _check_lake_pin(project: Path) -> None:
     raise ArtifactError("le manifeste du lac ne déclare pas le paquet DifferentialGeometry")
 
 
+def _install_extracted(project: Path, staging: Path,
+                       files: list[dict[str, Any]]) -> None:
+    """Deplace les artefacts verifies du staging vers le lac.
+
+    Le deplacement (`os.replace`) et non la copie : le staging et la
+    destination sont sur le meme volume (`.lake/build` du meme projet), donc
+    chaque fichier n'est ecrit qu'une fois. Une copie ferait ecrire le
+    fichier deux fois et doublerait l'occupation du disque du runner.
+    """
+    for item in files:
+        relative = PurePosixPath(item["path"])
+        source = staging.joinpath(*relative.parts)
+        destination = project.joinpath(*relative.parts)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        if destination.exists():
+            if (not destination.is_file() or destination.stat().st_size != item["size"]
+                    or sha256_file(destination) != item["sha256"]):
+                raise ArtifactError(f"artefact local différent, refus d'écraser: {relative}")
+            continue
+        try:
+            os.replace(source, destination)
+        except OSError:
+            # Volume different : la copie reste possible, au prix d'un
+            # second passage sur les donnees.
+            shutil.copyfile(source, destination)
+            source.unlink(missing_ok=True)
+
+
+def _install_archive(project: Path, work: Path, archive: Path,
+                     files: list[dict[str, Any]]) -> None:
+    """Verifie l'archive, l'extrait, l'efface, puis installe les artefacts.
+
+    L'archive (plusieurs Go) est effacee des la verification de l'extraction
+    reussie : le runner ne porte jamais l'archive ET l'arbre extrait en meme
+    temps.
+    """
+    _safe_archive_paths(archive, files)
+    staging = work / "staging"
+    staging.mkdir()
+    try:
+        subprocess.run(
+            ["tar", "--zstd", "-xf", str(archive), "-C", str(staging),
+             "--no-same-owner", "--no-same-permissions"],
+            check=True, capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=900,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise ToolError(f"échec d'extraction vérifiée: {exc}") from exc
+    _verify_extracted(staging, files)
+    archive.unlink(missing_ok=True)
+    _install_extracted(project, staging, files)
+
+
 def restore(project: Path) -> int:
     """Télécharge, vérifie et installe les artefacts dans le lake de la CI."""
     release, manifest = _release_and_manifest()
@@ -402,30 +458,7 @@ def restore(project: Path) -> int:
         work = Path(temp)
         archive = work / "artifact.tar.zst"
         _download_archive(release, manifest, archive)
-        _safe_archive_paths(archive, files)
-        staging = work / "staging"
-        staging.mkdir()
-        try:
-            subprocess.run(
-                ["tar", "--zstd", "-xf", str(archive), "-C", str(staging),
-                 "--no-same-owner", "--no-same-permissions"],
-                check=True, capture_output=True, text=True, encoding="utf-8",
-                errors="replace", timeout=900,
-            )
-        except (OSError, subprocess.SubprocessError) as exc:
-            raise ToolError(f"échec d'extraction vérifiée: {exc}") from exc
-        _verify_extracted(staging, files)
-        for item in files:
-            relative = PurePosixPath(item["path"])
-            source = staging.joinpath(*relative.parts)
-            destination = project.joinpath(*relative.parts)
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            if destination.exists():
-                if (not destination.is_file() or destination.stat().st_size != item["size"]
-                        or sha256_file(destination) != item["sha256"]):
-                    raise ArtifactError(f"artefact local différent, refus d'écraser: {relative}")
-                continue
-            shutil.copyfile(source, destination)
+        _install_archive(project, work, archive, files)
     return len(files)
 
 

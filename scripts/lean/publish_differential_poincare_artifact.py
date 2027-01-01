@@ -11,13 +11,21 @@ Actions, dans une release GitHub, puis restaurés par
 Ce script est le PRODUIT de l'artefact : il collecte les fichiers de build
 utiles, les archive, les découpe en parts (limite GitHub : 2 Go par asset) et
 écrit le manifeste `coursia-lean-artifact/1` qui épingle le tout. La
-publication se fait ensuite avec `gh release create` (voir `--help`).
+publication dans la release GitHub se fait par ce même script avec
+`--release-tag` : la commande `gh release create` est inscrite ici, avec
+`--latest=false`, pour qu'une publication ne prenne jamais la bannière
+« Latest » du dépôt (elle est réservée au programme de cours).
 
 Usage
 -----
 
     python3 publish_differential_poincare_artifact.py \
         --lake-dir <racine du lac> --out-dir <dossier de sortie>
+
+    # publication (release deduitee, bannière « Latest » préservée) :
+    python3 publish_differential_poincare_artifact.py \
+        --lake-dir <racine du lac> --out-dir <dossier de sortie> \
+        --release-tag <tag> --repo <propre/cible>
 
 Le dossier du lac doit contenir `.lake/packages/DifferentialGeometry/.lake/
 build/lib/lean/DifferentialGeometry` : c'est là que Lake compile les modules
@@ -232,6 +240,41 @@ def build_manifest(files: list[tuple[PurePosixPath, Path]], parts: list[dict[str
     }
 
 
+def publish_release(tag: str, repository: str, out_dir: Path,
+                    parts: list[dict[str, Any]], manifest_path: Path) -> None:
+    """Publie les parts et le manifeste dans une release GitHub.
+
+    La commande est inscrite ici, avec `--latest=false` : une release
+    d'artefact ne doit pas prendre la bannière « Latest » du dépôt, qui
+    appartient au programme de cours. La bannière se demonstration par
+    `--latest=false`, pas par une correction manuelle apres coup.
+    """
+    assets = [str(out_dir / part["name"]) for part in parts]
+    assets.append(str(manifest_path))
+    command = [
+        "gh", "release", "create", tag,
+        *assets,
+        "--repo", repository,
+        "--title", tag,
+        "--notes",
+        f"Artefact DifferentialGeometry epingle sur {restorer.DEPENDENCY_REV} "
+        f"(tag {restorer.DEPENDENCY_TAG}), publie hors du cache Actions "
+        f"pour la jambe CI du lac {restorer.PROJECT_RELATIVE}.",
+        "--latest=false",
+    ]
+    try:
+        subprocess.run(command, check=True, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=3600)
+    except subprocess.CalledProcessError as exc:
+        detail = (exc.stderr or "").strip().splitlines()
+        raise PublishToolError(
+            f"échec de la publication de la release {tag}: {exc} — "
+            f"{detail[-1] if detail else 'cause non rapportée'}"
+        ) from exc
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise PublishToolError(f"échec de la publication de la release {tag}: {exc}") from exc
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--lake-dir", type=Path, required=True,
@@ -244,6 +287,11 @@ def main(argv: list[str] | None = None) -> int:
                         help="niveau zstd")
     parser.add_argument("--keep-archive", action="store_true",
                         help="conserver l'archive complète après découpage")
+    parser.add_argument("--release-tag", default=None,
+                        help="publier les parts et le manifeste dans cette release "
+                             "(`gh release create … --latest=false`)")
+    parser.add_argument("--repo", default=restorer.REPOSITORY,
+                        help="cible de la release (défaut : dépôt du restaurateur)")
     args = parser.parse_args(argv)
     lake_dir = args.lake_dir.resolve()
     out_dir = args.out_dir.resolve()
@@ -280,6 +328,13 @@ def main(argv: list[str] | None = None) -> int:
     for part in parts:
         print(f"part : {part['name']} {part['size']} octets {part['sha256']}")
     print(f"manifeste : {manifest_path.name} sha256 {sha256_file(manifest_path)}")
+    if args.release_tag:
+        try:
+            publish_release(args.release_tag, args.repo, out_dir, parts, manifest_path)
+        except PublishToolError as exc:
+            print(f"ERREUR OUTIL : {exc}", file=sys.stderr)
+            return 2
+        print(f"release publiée : {args.release_tag} (Latest préservé)")
     return 0
 
 

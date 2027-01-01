@@ -57,7 +57,7 @@ Le lac est **déclaré au manifeste** de la matrice Lean CI (`scripts/lean/ci_la
 entrée `differential_poincare`). Sa jambe a été **suspendue** le temps de produire le cache
 du rev épinglé (`ci-leg: suspended-until-cached`, tracker #29465) : elle est **relevée**.
 
-Les 14 198 modules de l'amont sont désormais **publiés hors du cache Actions** — release
+Les modules compilés de l'amont sont désormais **publiés hors du cache Actions** — release
 GitHub `differential-poincare-7a48598d3510`, manifeste `coursia-lean-artifact/1` — et
 **restaurés avant `lake build`** par `scripts/lean/restore_differential_poincare_artifact.py`
 (cle `pre-build-script` du manifeste, comme `nf_bb_lean`). Le restaurateur :

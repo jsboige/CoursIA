@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import subprocess
+import time
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -229,3 +230,99 @@ def test_existing_package_directory_is_never_deleted(monkeypatch, tmp_path):
     with pytest.raises(organ.ToolError, match="effacement refusé"):
         organ.materialize_package(tmp_path)
     assert marker.read_text(encoding="utf-8") == "ne pas effacer"
+
+
+def test_archive_table_check_stays_linear_on_a_large_manifest(monkeypatch, tmp_path):
+    """Le coût de la vérification de table ne doit pas croître quadratiquement.
+
+    Témoin : 20 000 membres. Avant la correction (ensemble des chemins
+    déclarés reconstruit à chaque membre), la même table prenait ~60 s ;
+    le seuil de 10 s est franchi par le correctif et rompu par le code
+    d'origine.
+    """
+    count = 20_000
+    paths = [
+        f"{organ.ARTIFACT_ROOT.as_posix()}/Module{index}/File{index}.olean"
+        for index in range(count)
+    ]
+    expected = [{"path": path, "size": 1, "sha256": DIGEST} for path in paths]
+    monkeypatch.setattr(
+        organ.subprocess,
+        "run",
+        lambda *args, **kwargs: SimpleNamespace(stdout="\n".join(paths), stderr=""),
+    )
+    start = time.monotonic()
+    members = organ._safe_archive_paths(tmp_path / "archive.tar.zst", expected)
+    elapsed = time.monotonic() - start
+    assert len(members) == count
+    assert elapsed < 10.0, f"vérification de table trop lente : {elapsed:.1f} s"
+
+
+def _build_archive(tmp_path: Path, payloads: dict[str, bytes]) -> tuple[Path, list[dict]]:
+    """Construit une archive tar.zst réelle et son manifeste de fichiers."""
+    root = tmp_path / "source"
+    files = []
+    for relative, payload in payloads.items():
+        path = root.joinpath(*Path(relative).parts)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(payload)
+        files.append({
+            "path": relative,
+            "size": len(payload),
+            "sha256": hashlib.sha256(payload).hexdigest(),
+        })
+    archive = tmp_path / "artifact.tar.zst"
+    # Les membres doivent porter EXACTEMENT les chemins du manifeste
+    # (`.lake/packages/...`), sans prefixe `./` et sans membre repertoire :
+    # c'est ce que `_safe_archive_paths` exige (le producteur archive une
+    # liste de fichiers, pas une arborescence).
+    listing = tmp_path / "files.list"
+    listing.write_text("\n".join(sorted(payloads)), encoding="utf-8")
+    subprocess.run(
+        ["tar", "--zstd", "-cf", str(archive), "-C", str(root), "-T", str(listing)],
+        check=True, capture_output=True, text=True, encoding="utf-8",
+        errors="replace", timeout=300,
+    )
+    return archive, files
+
+
+def test_archive_is_dropped_and_artifacts_are_moved_not_copied(tmp_path):
+    """L'archive est effacée après extraction vérifiée, les artefacts déplacés.
+
+    Le déplacement (`os.replace`) se lit dans l'absence du fichier source
+    après installation : une copie le laisserait en place et ferait écrire
+    chaque fichier deux fois sur le disque du runner.
+    """
+    payloads = {
+        ARTIFACT: b"olean-core",
+        f"{organ.ARTIFACT_ROOT.as_posix()}/Other.olean": b"olean-other",
+    }
+    archive, files = _build_archive(tmp_path, payloads)
+    project = tmp_path / "lake"
+    project.mkdir()
+    work = tmp_path / "work"
+    work.mkdir()
+
+    organ._install_archive(project, work, archive, files)
+
+    assert not archive.exists(), "l'archive doit être effacée après extraction vérifiée"
+    for item in files:
+        destination = project.joinpath(*Path(item["path"]).parts)
+        assert destination.is_file()
+        assert destination.read_bytes() == payloads[item["path"]]
+        source = work / "staging" / Path(item["path"])
+        assert not source.exists(), "l'artefact doit être déplacé, pas copié"
+
+
+def test_install_refuses_to_overwrite_a_different_local_artifact(tmp_path):
+    payloads = {ARTIFACT: b"olean-core"}
+    archive, files = _build_archive(tmp_path, payloads)
+    project = tmp_path / "lake"
+    destination = project.joinpath(*Path(ARTIFACT).parts)
+    destination.parent.mkdir(parents=True)
+    destination.write_bytes(b"autre-version")
+    work = tmp_path / "work"
+    work.mkdir()
+
+    with pytest.raises(organ.ArtifactError, match="refus d'écraser"):
+        organ._install_archive(project, work, archive, files)

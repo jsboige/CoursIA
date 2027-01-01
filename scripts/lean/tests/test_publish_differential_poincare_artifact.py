@@ -103,3 +103,32 @@ def test_the_tar_command_succeeds_and_lists_exactly_the_collected_files(tmp_path
         encoding="utf-8", errors="replace",
     ).stdout.split()
     assert sorted(members) == sorted(relative.as_posix() for relative, _ in files)
+
+
+def test_release_publication_never_takes_the_latest_banner(monkeypatch, tmp_path):
+    """La commande de publication inscrite dans le script porte `--latest=false`.
+
+    Une release d'artefact ne doit pas prendre la bannière « Latest » du
+    dépôt, qui appartient au programme de cours : l'argument est dans la
+    commande, pas dans une correction manuelle après coup.
+    """
+    captured: dict[str, list[str]] = {}
+
+    def fake_run(command, **_kwargs):
+        captured["command"] = list(command)
+        return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
+
+    monkeypatch.setattr(publisher.subprocess, "run", fake_run)
+    parts = [{"name": "part0001.tar.zst", "size": 10, "sha256": "0" * 64}]
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text("{}", encoding="utf-8")
+    (tmp_path / "part0001.tar.zst").write_bytes(b"x" * 10)
+
+    publisher.publish_release("tag-test", "jsboige/CoursIA", tmp_path, parts, manifest)
+
+    command = captured["command"]
+    assert command[:3] == ["gh", "release", "create"]
+    assert "tag-test" in command
+    assert "--latest=false" in command
+    assert str(manifest) in command
+    assert str(tmp_path / "part0001.tar.zst") in command
