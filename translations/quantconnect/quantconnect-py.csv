@@ -50050,7 +50050,7 @@ print(f""Dataset apres nettoyage: {df_clean.shape}"")
 print(f""\nLignes supprimees: {len(df) - len(df_clean)}"")
 print(f""\nApercu du dataset nettoy:"")
 df_clean.head()",,,,,,,,bae7b225789ee805,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-fba98e21,markdown,fr,5c894e34eae1adfd,"### Interprétation : Feature Engineering
+MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-fba98e21,markdown,fr,658f26e6d64fc099,"### Interprétation : Feature Engineering
 
 | Feature | Description | Rôle pour la prediction |
 |---------|-------------|------------------------|
@@ -50062,8 +50062,8 @@ MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-
 
 > **Point crucial** : La variable cible utilise `.shift(-1)` pour regarder le return du **jour suivant**. C'est ce que nous voulons predire. Si nous oublions le shift, nous aurions un lookahead bias (tricher en voyant le futur).
 
-> **Dernière séance** : pour la dernière ligne de la fenêtre, le rendement du lendemain n'existe pas — on ne sait pas ce que fera la séance suivante. Son label reste donc `NaN` et non `0` : sinon `dropna()` la conserverait dans le dataset comme une « baisse » qui n'a pas eu lieu. Le nettoyage retire ainsi 21 lignes : celles dont les fenêtrages sont incomplets (20) et cette dernière ligne (1). Le jeu final compte 483 lignes, de 2024-07-05 à 2026-06-08.
-",,,,,,,,5c894e34eae1adfd,,,,,,,,,,,,,,,
+> **Dernière séance** : pour la dernière ligne de la fenêtre, le rendement du lendemain n'existe pas — on ne sait pas ce que fera la séance suivante. Son label reste donc `NaN` et non `0` : sinon `dropna()` la conserverait dans le dataset comme une « baisse » qui n'a pas eu lieu. Le nettoyage écarte cette dernière ligne, avec celles dont les fenêtrages sont incomplets ; le jeu final s'étend du 2024-07-05 au 2026-06-08.
+",,,,,,,,658f26e6d64fc099,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-2327cd9f,markdown,fr,f23aec5abfa5e464,"***
 
 ## 4. Model Training (10 min)
