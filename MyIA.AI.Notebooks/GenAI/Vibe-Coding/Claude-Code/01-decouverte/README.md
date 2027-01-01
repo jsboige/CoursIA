@@ -13,7 +13,7 @@
 ## Prérequis
 
 - VS Code installé
-- Node.js 18+ installé
+- Node.js installé si vous choisissez l'installation par npm
 - Compte OpenRouter avec clé API
 - Terminal accessible (PowerShell, bash, zsh)
 
@@ -96,16 +96,9 @@ claude --model opus
 claude --model sonnet
 claude --model haiku
 
-# Afficher l'aide
-claude /help
-
-# Vérifier le statut
-claude /status
-
-# Générer CLAUDE.md
-claude
-> /init
 ```
+
+Dans la session interactive ouverte avec `claude`, saisissez `/help` pour l'aide, `/status` pour l'état de la configuration et `/init` pour générer un brouillon de `CLAUDE.md`.
 
 ## Concepts clés
 
