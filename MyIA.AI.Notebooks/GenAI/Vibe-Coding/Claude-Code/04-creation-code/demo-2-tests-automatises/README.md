@@ -53,6 +53,8 @@ class TestFonction:
 
 ## Étapes
 
+Les invites visant `@src/services.py` sont des exemples à adapter à un service réellement présent dans votre projet : le projet d'exemple des adresses utilise `src/utils.py`. BookTracker est à construire avant ses tests. Les durées sont indicatives ; l'expérience détaillée et les approfondissements peuvent nécessiter davantage de temps.
+
 ### Étape 1 : Analyser le code à tester (5 min)
 
 Avant de générer des tests, analysez le code :
