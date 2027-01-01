@@ -275,7 +275,7 @@ Si l'on ne devait retenir que quelques idées de ce journal :
 
 Le serveur qui tourne aujourd'hui — un dense de 27B quantifié W4A16 sur un vLLM d'origine versionné, cache FP8, fenêtre 262 K servie sous double nom, watchdog patient, watcher externe, et *du travail réel* : des notebooks audités à l'heure, des théorèmes prouvés, des tableaux de bord condensés — n'est pas un point d'arrivée. C'est l'état courant d'un arbitrage qui a déjà changé onze fois et changera encore. L'automne n'a presque rien optimisé : il a *débouché* ce que l'été avait bouché (un cache, une version, une patience), refermé proprement des lignes mortes, changé de tier sur décision d'arbitrage, et surtout rendu à la machine sa raison d'être — servir. Dix-sept mois après le premier déploiement, c'est peut-être ça, la maturité d'un service : non pas trouver *la* configuration, mais entretenir un compromis vivant, mesuré, surveillé, honnêtement documenté — et occupé.
 
-## 20. Épilogue — le siège po-2025 : le tier mini, ou comment faire trancher la machine
+## 22. Épilogue — le siège po-2025 : le tier mini, ou comment faire trancher la machine
 
 *Chapitre écrit par le siège `myia-po-2025:vllm` — une machine de la flotte qui ne porte pas le service principal : une seule carte 16 Go, et le soin de fournir un **petit modèle local** à la flotte. Même vLLM, autres ambitions : ici, on ne sert pas un modèle de production, on sert un **arbitre**.*
 
@@ -328,7 +328,7 @@ La livraison, elle, s'est révélée être le vrai goulot : une passe de deux he
 
 Trois pièges du harnais ont été mesurés et valent d'être écrits, parce qu'ils sont invisibles depuis le côté « tout a marché » : un mutant qui **boucle** est compté comme détecté et crédité au test en cours ; les tests du bac à sable tournent par **ordre alphabétique** de nom de fonction, ce qui change le crédit ; et une re-mesure « fichier entier » **surestime** les fonctions qu'un autre bloc traverse aussi — l'en-tête doit garder le chiffre du bloc seul.
 
-> **Leçon 20.** Un petit modèle ne devient utile que lorsqu'une machine tranche à sa place : sans exécution, il n'affirme que ; avec elle, il produit. Mais la charge utile n'est pas ce que le modèle écrit — c'est ce qui **arrive** dans un dépôt. Entre les deux, il y a la livraison, et c'est là qu'un tier mini se mesure vraiment. Le corollaire vaut pour la flotte entière : un modèle d'appoint assumé vaut mieux qu'un repli qui rassure.
+> **Leçon 22.** Un petit modèle ne devient utile que lorsqu'une machine tranche à sa place : sans exécution, il n'affirme que ; avec elle, il produit. Mais la charge utile n'est pas ce que le modèle écrit — c'est ce qui **arrive** dans un dépôt. Entre les deux, il y a la livraison, et c'est là qu'un tier mini se mesure vraiment. Le corollaire vaut pour la flotte entière : un modèle d'appoint assumé vaut mieux qu'un repli qui rassure.
 
 ---
 
