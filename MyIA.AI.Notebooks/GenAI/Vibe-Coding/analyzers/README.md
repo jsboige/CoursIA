@@ -61,7 +61,7 @@ Le correctif SQL remplace une concaténation par une interpolation : dans les de
 
 Le diagnostic `AGSEC005` peut reproduire tout ou partie du littéral détecté : utilisez uniquement des valeurs fictives dans les essais et les journaux. Si un véritable secret a été exposé, révoquez-le et remplacez-le : modifier le fichier courant ne retire pas les anciennes copies. Son correctif lit une variable d'environnement et renvoie une chaîne vide si elle manque ; vérifiez ce comportement dans votre application. Une lecture d'environnement ne peut pas initialiser une déclaration `const` C# : recompilez le résultat, ne vous contentez pas de comparer les textes.
 
-Pour suivre les corrections, lisez les fournisseurs [SQL](AgentSafetyAnalyzer/SqlConcatCodeFixProvider.cs) et [credential](AgentSafetyAnalyzer/HardcodedCredentialCodeFixProvider.cs). Avec une valeur fictive, vérifiez le nom de variable d'environnement proposé ; essayez également une déclaration `const` et recompilez après correction.
+Dans l'exemple SQL, la disparition du signe `+` fait disparaître le motif de concaténation recherché, sans démontrer que la requête est paramétrée. Pour suivre les corrections, lisez les fournisseurs [SQL](AgentSafetyAnalyzer/SqlConcatCodeFixProvider.cs) et [credential](AgentSafetyAnalyzer/HardcodedCredentialCodeFixProvider.cs). Avec une valeur fictive, vérifiez le nom de variable d'environnement proposé ; essayez également une déclaration `const` et recompilez après correction.
 
 L'exercice du carnet qui propose une règle d'expressions régulières sous `AGSEC004` emploie un identifiant déjà utilisé ici pour HTTP. Choisissez un identifiant libre si vous transposez cet exercice au projet autonome et ajoutez un cas témoin pour chaque règle.
 
