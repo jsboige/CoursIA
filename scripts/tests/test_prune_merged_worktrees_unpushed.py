@@ -18,6 +18,7 @@ distant homonyme -- ``@{u}`` pointait une branche soeur de pile.
 """
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -142,6 +143,9 @@ class TestUnpushedPredicateFix:
         saved = pmw.lookup_pr_for_branch
         try:
             pmw.lookup_pr_for_branch = lambda branch, head_sha=None: None
+            # mtime reel contre horloge gelee : sans recalage, l'age du
+            # worktree depasserait la fenetre de 6 h (#36374).
+            os.utime(wt, (pmw.time.time(), pmw.time.time()))
             # Fenetre d'activite ouverte : le worktree frais est protege
             # (prouve la chute dans le flot normal, pas un retrait aveugle).
             st = pmw.diagnose_worktree(str(wt), str(fx.clone), activity_window_h=6.0)
