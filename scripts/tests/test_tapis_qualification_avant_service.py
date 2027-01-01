@@ -139,6 +139,9 @@ def test_un_grain_refuse_par_la_qualification_n_est_pas_serve(monkeypatch):
                 for n in (7, 8, 9, 10, 11, 12)}
 
     monkeypatch.setattr(tq.tapis_lot.gh_selection, "qualifier", faux_qualifier)
+    # Artefact injecte vide : `qualifier` lirait sinon le depot reel
+    # (`git ls-files`), refuse par la sentinelle `forbid_shell_escape`.
+    monkeypatch.setattr(tq.tapis_artefact, "artefact_depot", lambda: [])
     rapport, code = tapis_leger.tirage(LANE, 4, NOW, 45, "g", Path("."),
                                        _run_faux(nb=6))
     assert code == 0
@@ -164,8 +167,11 @@ def test_un_grain_labelise_candidate_delivered_n_est_jamais_serve(monkeypatch):
         return {n: _issue(n, labels=["candidate-delivered"]) for n in numeros}
 
     monkeypatch.setattr(tq.tapis_lot.gh_selection, "qualifier", faux_qualifier)
+    # Artefact injecte vide : `qualifier` lirait sinon le depot reel
+    # (`git ls-files`), refuse par la sentinelle `forbid_shell_escape`.
     servis, ecartees, *_ = tq.qualifier([7], LANE, NOW, 45, [],
-                                        lambda *a: "[]", preuve=None)
+                                        lambda *a: "[]", preuve=None,
+                                        artefact=[])
     assert [e.numero for e in servis] == [], \
         "un grain labelise candidate-delivered n'est JAMAIS servi"
     assert ecartees[7]["code"] == "LABEL", "l'ecart est declare, pas un silence"
