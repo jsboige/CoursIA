@@ -11,7 +11,7 @@ Dans `utils.py`, `format_name` capitalise le prénom et met le nom en majuscules
 ## Installation
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 Placez-vous dans ce dossier avec un environnement Python isolé avant l'installation et les essais. Le fichier de dépendances déclare pytest, Black et Flake8 ; aucune clé de modèle n'est nécessaire pour exécuter les commandes locales.
@@ -29,7 +29,7 @@ Si le résultat diffère, vérifiez le dossier de travail et les modules accessi
 ## Tests
 
 ```bash
-pytest tests/
+python -m pytest -q tests/
 ```
 
 Les 13 tests portent sur les utilitaires : formatage du nom, calcul de l’âge et validation de la forme d’une adresse électronique. Ils ne testent ni la création d’un utilisateur ni le démarrage du programme.
