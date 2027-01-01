@@ -34,7 +34,6 @@ import argparse
 import csv
 import hashlib
 import json
-import os
 import random
 import re
 import sys
@@ -45,13 +44,20 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional, Protocol, Sequence
 
+_REPO_ROOT = Path(__file__).resolve().parents[2]
 if __package__ in (None, ""):
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    sys.path.insert(0, str(_REPO_ROOT / "scripts"))
 
+_ARGUMENT_ANALYSIS = _REPO_ROOT / "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis"
+sys.path.insert(0, str(_ARGUMENT_ANALYSIS))
+
+from argumentation_lib._fallacy_attribution import (  # noqa: E402
+    MOVE_AUTHOR_SPEAKER,
+    MOVE_AUTHORS,
+    normalize_move_author,
+)
 from fallacy_detection import cartesian_dataset_builder as B  # noqa: E402
 from fallacy_detection import generate_teacher_corpus as G  # noqa: E402
-
-_REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OUT = G.DEFAULT_OUT
 DEFAULT_CORPUS = G.DEFAULT_OUT / "val_fr.jsonl"
 DEFAULT_SEED = 42
@@ -90,6 +96,9 @@ class Arm:
     finish_reason: str
     generation_attempt: int
     control: dict
+    # Prompts actuels : chaque texte est une parole directe du locuteur.
+    # Les anciens artefacts omettant ce champ ont le meme contrat de provenance.
+    move_author: str = MOVE_AUTHOR_SPEAKER
 
 
 def load_corpus(path: Path = DEFAULT_CORPUS) -> list[dict]:
@@ -331,6 +340,7 @@ def positive_arm(record: dict, texts: dict, lang: str = "fr") -> Arm:
         family=record["family"], lang=lang, text=record["text"],
         source="val_fr.jsonl:generate_one(render_prompt)",
         completion_tokens=int(record.get("completion_tokens") or 0),
+        move_author=MOVE_AUTHOR_SPEAKER,
         finish_reason=str(record.get("finish_reason") or ""), generation_attempt=0,
         control={
             "source_roundtrip": record.get("roundtrip"),
@@ -357,7 +367,8 @@ def generate_pair(record: dict, texts: dict, teacher: Teacher, *,
             reasons = ["negative_empty" if not reply.text else "negative_below_token_floor"]
             attempts.append({"attempt": attempt, "text": reply.text,
                              "finish_reason": reply.finish_reason,
-                             "control": control, "rejection_reasons": reasons})
+                             "control": control, "rejection_reasons": reasons,
+                             "move_author": MOVE_AUTHOR_SPEAKER})
             continue
         control, reasons = evaluate_negative(
             reply.text, target, virtues, texts, teacher,
@@ -365,7 +376,8 @@ def generate_pair(record: dict, texts: dict, teacher: Teacher, *,
         attempts.append({"attempt": attempt, "text": reply.text,
                          "finish_reason": reply.finish_reason,
                          "completion_tokens": reply.completion_tokens,
-                         "control": control, "rejection_reasons": reasons})
+                         "control": control, "rejection_reasons": reasons,
+                         "move_author": MOVE_AUTHOR_SPEAKER})
         if not reasons:
             pair = pair_from_record(record)
             speaker, listener = _speaker_fields(pair, texts, lang)
@@ -377,6 +389,7 @@ def generate_pair(record: dict, texts: dict, teacher: Teacher, *,
                 family=record["family"], lang=lang, text=reply.text,
                 source="paired_scenario_corpus:render_loyal_prompt",
                 completion_tokens=reply.completion_tokens,
+                move_author=MOVE_AUTHOR_SPEAKER,
                 finish_reason=reply.finish_reason, generation_attempt=attempt,
                 control={**control, "generation_prompt": prompt},
             )
@@ -402,6 +415,13 @@ def validate_pair(rows: Sequence[Arm]) -> None:
             raise ValueError(f"appariement viole sur {field}")
     if positive.has_fallacy == negative.has_fallacy:
         raise ValueError("les deux bras doivent avoir des polarites opposees")
+    authors = [normalize_move_author(row.move_author) for row in rows]
+    if any(not author for author in authors):
+        raise ValueError("auteur du geste absent ou invalide")
+    if any(author != row.move_author for author, row in zip(authors, rows)):
+        raise ValueError("auteur du geste doit utiliser la forme canonique")
+    if authors != [MOVE_AUTHOR_SPEAKER, MOVE_AUTHOR_SPEAKER]:
+        raise ValueError("les prompts de cette paire produisent des paroles du locuteur")
     if not negative.control["fallacy_rejected"]:
         raise ValueError("un negatif non controle ne peut pas etre publie")
 
@@ -499,11 +519,25 @@ def write_report(out_dir: Path, results: Sequence[dict], *, corpus_path: Path,
                  source_corpus: Path, params: dict, provenance: str) -> tuple[Path, Path]:
     """Publie les deux bras acceptes, les rejets nommes et leurs empreintes."""
     arms: list[Arm] = []
+    published_results: list[dict] = []
     for result in results:
+        published = dict(result)
+        published_attempts: list[dict] = []
+        for attempt in result.get("attempts", []):
+            recorded_attempt = dict(attempt)
+            author = normalize_move_author(
+                recorded_attempt.get("move_author", MOVE_AUTHOR_SPEAKER))
+            if author != MOVE_AUTHOR_SPEAKER:
+                raise ValueError("les tentatives de ces prompts sont des paroles du locuteur")
+            recorded_attempt["move_author"] = author
+            published_attempts.append(recorded_attempt)
+        published["attempts"] = published_attempts
         if result["status"] == "accepted":
             pair = [row if isinstance(row, Arm) else Arm(**row) for row in result["arms"]]
             validate_pair(pair)
             arms.extend(pair)
+            published["arms"] = [row.__dict__ for row in pair]
+        published_results.append(published)
     corpus_path.write_text(
         "".join(json.dumps(row.__dict__, ensure_ascii=False) + "\n" for row in arms),
         encoding="utf-8", newline="\n")
@@ -515,6 +549,12 @@ def write_report(out_dir: Path, results: Sequence[dict], *, corpus_path: Path,
         bool(result["attempts"][-1]["control"].get("counterpart_candidates"))
         for result in results if result["status"] == "accepted" and result["attempts"])
     accepted = [r for r in results if r["status"] == "accepted"]
+    author_counts = Counter(normalize_move_author(row.move_author) for row in arms)
+    move_author_attribution = {
+        "counts": {author: author_counts.get(author, 0) for author in MOVE_AUTHORS},
+        "basis": "Les prompts demandent une parole directe du locuteur de la paire.",
+        "semantic_classifier": False,
+    }
     report = {
         "schema": 1,
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -528,8 +568,9 @@ def write_report(out_dir: Path, results: Sequence[dict], *, corpus_path: Path,
         "n_rows": len(arms),
         "rejection_reasons_final_attempt": dict(sorted(rejection_counts.items())),
         "accepted_with_counterpart_control": virtue_available,
+        "move_author_attribution": move_author_attribution,
         "role_shortcut": role_shortcut(arms),
-        "attempted_pairs": list(results),
+        "attempted_pairs": published_results,
         "corpus": {"path": _relative(corpus_path), "sha256": sha256_file(corpus_path)},
     }
     report_path = out_dir / REPORT_NAME
@@ -573,6 +614,21 @@ def render_markdown(report: dict, report_path: Path) -> str:
         "Le role reste `smoothTalker` dans les deux bras : il ne predit plus la",
         "polarite. L'accuracy affichee est celle de la meilleure regle constante",
         "utilisant uniquement ce role ; 0,5 sur un lot equilibre est le hasard.",
+        "",
+        "## Attribution du geste (`move_author`)",
+        "",
+        "| Valeur canonique | Textes |",
+        "|---|---:|",
+    ]
+    for author in MOVE_AUTHORS:
+        count = report["move_author_attribution"]["counts"][author]
+        lines.append(f"| `{author}` | {count} |")
+    lines += [
+        "",
+        "Les deux bras sont des paroles directes du locuteur selon leurs prompts :",
+        "leur attribution suit cette provenance (`speaker`), pas un classifieur",
+        "semantique. `reported` exige une position reellement tenue par un tiers ;",
+        "une occurrence lexicale d'un titre ne suffit pas a l'etablir.",
         "",
         "## Rejets a la derniere tentative",
         "",
