@@ -19,8 +19,8 @@
 #     equilibre de Nash sans en donner le compte ; le compte exact (99) est
 #     une grandeur propre aux jumeaux Python/Rust.
 #
-# Ecart de FOND declare : le temoin EXACT du gain de sous-cotage (cellule 22
-# des jumeaux Python/Rust, en fractions) n'a pas de contrepartie dans le
+# Ecart de FOND declare : le temoin EXACT du gain de sous-cotage (cellule 23
+# en Python, 22 en Rust, en fractions) n'a pas de contrepartie dans le
 # carnet C#, dont la table de la cellule 16 est flottante. Cote declare
 # ABSENT, avec motif, et non une mesure manquante.
 #
@@ -38,7 +38,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: 'u1\(90, 100, r=2\) = ([0-9]+)'
           transform: int
         csharp:
@@ -55,7 +55,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: 'u1\(100, 90, r=2\) = ([0-9]+)'
           transform: int
         csharp:
@@ -72,7 +72,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: 'u1\(90, 90, r=2\)\s+= ([0-9]+)'
           transform: int
         csharp:
@@ -89,7 +89,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: 'y=100 -> x\* \(([0-9]+),'
           transform: int
         csharp:
@@ -106,7 +106,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: 'y=100 -> x\* \([0-9]+, ([0-9.]+)\)'
           transform: float
         csharp:
@@ -123,7 +123,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: 'y=3\s+-> x\* \(([0-9]+),'
           transform: int
         csharp:
@@ -140,7 +140,7 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: 'Strategies survivantes: \[([0-9]+)\]'
           transform: int
         csharp:
@@ -157,7 +157,7 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: 'pour Ligne : (-?[0-9.]+)'
           transform: float
         csharp:
@@ -174,7 +174,7 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: 'pour Colonne : (-?[0-9.]+)'
           transform: float
         csharp:
@@ -191,7 +191,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 20
           pattern: '2\.0 \|\s+(-?[0-9.]+) \|'
           transform: float
         csharp:
@@ -208,7 +208,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 20
           pattern: '2\.0 \|\s+-?[0-9.]+ \| ([A-Z]+)'
           transform: text
         csharp:
@@ -225,7 +225,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 20
           pattern: 'equilibres de Nash diagonaux : ([0-9]+) au total'
           transform: int
         csharp:
@@ -243,7 +243,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 20
           pattern: 'r=1 :: BR\(100\) = \[([0-9, ]+)\]'
           transform: text
         csharp:
@@ -260,7 +260,7 @@
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 27
           pattern: 'eps=0\.02 :: meilleure reponse de Ligne =\s+[0-9]+\r?\n\s*annonces optimales : \[([0-9, ]+)\]'
           transform: text
         csharp:
@@ -277,7 +277,7 @@
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 27
           pattern: 'eps=0\.03 :: meilleure reponse de Ligne =\s+[0-9]+\r?\n\s*annonces optimales : \[([0-9, ]+)\]'
           transform: text
         csharp:
@@ -294,7 +294,7 @@
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 27
           pattern: 'eps=0\.05 :: meilleure reponse de Ligne =\s+([0-9]+)'
           transform: int
         csharp:
@@ -311,7 +311,7 @@
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 27
           pattern: 'eps=0\.50 :: meilleure reponse de Ligne =\s+([0-9]+)'
           transform: int
         csharp:
@@ -328,7 +328,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 23
           pattern: 'c=100 : u1\(99,100\) - u1\(100,100\) = 101 - 100 = ([0-9]+)'
           transform: int
         csharp:
@@ -347,7 +347,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 23
           pattern: 'c=\s*3 : u1\(2,3\) - u1\(3,3\) = 4 - 3 = ([0-9]+)'
           transform: int
         csharp:
