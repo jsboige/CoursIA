@@ -81,9 +81,9 @@ Consultez la [page officielle de pytest sur son invocation](https://docs.pytest.
 
 Depuis la racine d'une copie du projet, avec pytest installé, comparez `python -m pytest -q tests/` et `python src/main.py`. Dans l'environnement isolé utilisé pour l'atelier, les tests des utilitaires passent alors que le lancement échoue sur le module `models` absent. Notez vos propres résultats avant de conclure.
 
-Vérifiez les appels d'outils visibles et consultez les pages citées : une réponse ne prouve pas qu'une page a été lue. Si les outils web sont indisponibles, utilisez le navigateur et distinguez les passages lus des pages inaccessibles. Avant toute recherche externe, remplacez chemins personnels, identifiants, clés et extraits privés par un exemple fictif.
+Vérifiez les appels d'outils visibles et consultez les pages citées : une réponse ne prouve pas qu'une page a été lue. Si les outils web sont indisponibles, utilisez le navigateur et distinguez les passages lus des pages inaccessibles. Avant toute recherche externe, remplacez chemins personnels, identifiants, clés et extraits privés par un exemple minimal fictif.
 
-Pour la recherche assistée, ouvrez [Claude Code configuré](../../docs/INSTALLATION-CLAUDE-CODE.md) dans un dossier de démonstration. La disponibilité des outils web dépend de la configuration, des permissions et de l'accès au réseau.
+Pour la recherche assistée, ouvrez `claude` avec [Claude Code configuré](../../docs/INSTALLATION-CLAUDE-CODE.md) depuis un dossier de démonstration. La disponibilité des outils web dépend de la configuration, des permissions et de l'accès au réseau.
 
 Pour comparer des performances, fixez d'abord la base, la requête, le volume de données et le nombre de connexions ; relevez versions et conditions inconnues. Recherchez aussi le pilote et le nombre de requêtes utilisés, puis indiquez les écarts avec votre propre cas. Le débit et le temps de réponse au 95e percentile répondent à des questions différentes : sans conditions comparables, décrivez plutôt une expérience à mener. Une fonctionnalité requise et vérifiable peut également guider le choix.
 
