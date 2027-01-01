@@ -89,7 +89,7 @@ OPENAI_CHAT_MODEL_ID=meta-llama/llama-3.2-3b-instruct:free
 ### SD Forge Turbo (SDXL)
 
 - `Image-01-4-Generation-Image-Locale-Forge-Python.ipynb` - Génération rapide SDXL
-- `02-3-Generation-Image-MMDiT.ipynb` - SD avancé
+- `Image-02-3-Generation-Image-MMDiT-Python.ipynb` - SD avancé
 
 **Config requise :**
 

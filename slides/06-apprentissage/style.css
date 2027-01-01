@@ -179,14 +179,12 @@
  *    passer une figure sous le cadre sur les diapos 45 (`img_040`) et 51
  *    (`img_061`).
  *
- *    Ecartees du lot 3, et dit ici : diapos 108, 109 et 113. Leurs figures
- *    sont, pour l'essentiel, des equations exportees en basse resolution
- *    (largeurs de 82 a 426 px, hauteurs de 21 a 63 px) : peintes a l'echelle
- *    naturelle, elles seraient illisibles, et le contrat interdit
- *    l'agrandissement (huit le sont aujourd'hui, jusqu'a 2,09). Les traiter
- *    suppose de recomposer les equations en KaTeX -- une tache de contenu,
- *    pas de mise en page (issue #36053). Sur la diapo 113, les deux
- *    diagrammes -- qui n'etaient pas des equations -- sont regles au lot 5.
+ *    Ecartees du lot 3 : diapos 108, 109 et 113. Leurs figures etaient, pour
+ *    l'essentiel, des equations exportees en basse resolution (largeurs de
+ *    82 a 426 px, hauteurs de 21 a 63 px) : peintes a l'echelle naturelle,
+ *    elles seraient illisibles, et le contrat interdit l'agrandissement.
+ *    Les traiter est une tache de contenu, pas de mise en page : c'est fait
+ *    au paragraphe « Equations recomposees », plus bas (#36053).
  *
  *    Lot 4 (fournée appliquee) : diapos 11, 30, 38, 40, 46, 49, 56, 106,
  *    111 -- les bandes des lots 1 et 2, dont le budget vertical ne suivait
@@ -233,14 +231,42 @@
  *    diapo 52 le texte passe de 16 a 15 px et l'ecart entre les deux rangees
  *    de 24 a 16 px -- sans cela le texte, qui commande la hauteur de la
  *    diapo, ne laisse pas de place aux figures ; sur la diapo 113 la liste
- *    passe en deux colonnes, ce qui libere la place des diagrammes.
+ *    passe en deux colonnes, ce qui libere la place des diagrammes. La diapo
+ *    113 est reprise juste apres : sa grille d'equations cede la place a du
+ *    KaTeX et sa liste revient en une colonne.
+ *
+ *    Equations recomposees (#36053) : diapos 108, 109 et 113 -- les
+ *    quatorze exports d'equations y quittent la diapo. Treize sont reecrits
+ *    en KaTeX (corps de 17 a 18 px) ; le quatorzieme, `img_112`, n'est pas
+ *    reproduit : il repetait la regle de mise a jour de l'etape 2 de la
+ *    diapo 108, composee une seule fois, en affichage. Les trois diagrammes
+ *    entrent dans le contrat. Les fichiers PNG restent sur le disque, sans
+ *    etre referencees : le census de provenance
+ *    (`slides/_tools/image_provenance.py`) reconstitue la diapositive
+ *    d'origine d'un `img_NNN` par cumul de rang et ne publie rien au-dela du
+ *    premier rang manquant -- retirer les rangs 110 a 113 ferait passer le
+ *    deck de `certifie` a `partiel (126/140)` et perdrait la diapositive
+ *    d'origine des images de rang superieur (mesure faite, puis annulee).
+ *    Chaque valeur est MESUREe sur le rendu servi. Diapo 108 : deux
+ *    colonnes d'etapes, et en bande (440 x 181 px) le pseudo-code `img_109`
+ *    a son echelle naturelle (0,39 -> 1,00 ; surface peinte 32911 -> 77287
+ *    px). Diapo 109 : la liste d'un cote, les quatre equations de l'autre,
+ *    nommees (fonction d'erreur, Widrow-Hoff, TD, Q-learning) ; plus aucune
+ *    image (89630 px d'exports). Diapo 113 : colonne de texte de 484 px,
+ *    liste des bibliotheques sur une rangee, et les deux diagrammes en pile
+ *    (400 x 458 px) depuis le haut de la colonne de texte : `img_128` de
+ *    0,41 a 0,57, `img_130` de 0,35 a 0,56, 63528 -> 144136 px. La diapo
+ *    passe en `dense` (corps a 15 px au lieu de 18 px) : en `default`, la
+ *    colonne mesure 524 px et le texte sort du cadre (bas a 613 px, cadre a
+ *    524 px) ; en `dense`, 447 px, bas a 509 px. Les deux diagrammes
+ *    restent sous leur echelle naturelle : bornes en hauteur par le
+ *    remplissage d'eau, ils ne sont pas agrandis pour tenir la bande.
  *
  *    Restent a traiter, residuel mesure : diapo 77 (`two-cols` a figure
  *    composee : la colonne de droite porte les formules en affichage, qui
  *    demandent la largeur -- la figure y est a 0,78 de son echelle naturelle,
- *    la limite est la colonne, pas le cadre), 108 et 109 (equations exportees,
- *    cf. ci-dessus, issue #36053), 5, 17, 29, 31, 107, 110 (`two-cols` sans
- *    figure : le filet du titre reste coupe), 78 (ligne de source du
+ *    la limite est la colonne, pas le cadre), 5, 17, 29, 31, 107, 110
+ *    (`two-cols` sans figure : le filet du titre reste coupe), 78 (ligne de source du
  *    pseudocode a 11 px sous le bas du contenu ; sans figure) et 69 (apres la
  *    PR #35667). */
 .slidev-layout .fig-band {

@@ -10639,7 +10639,7 @@ def latest_claim_lane(issue_number: int) -> str | None:
 
     Renvoie ``None`` si aucun marqueur avec lane n'est trouve, ou si la
     lecture reseau echoue. L'appelant peut alors retomber sur sa valeur
-    par defaut (ex. ``_manuel`` dans `belt_service_balance.py`).
+    par defaut (ex. ``_manuel`` dans `coordination/belt/belt_service_balance.py`).
 
     Cette fonction sert le follow-up #19804 : les fermetures sans PR
     liee (canal `closedAt` du compteur de service) representent 81 % du

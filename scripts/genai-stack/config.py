@@ -236,10 +236,10 @@ NOTEBOOK_SERVICE_MAP = {
     ],
     "multi": [
         "Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb",
-        "02-3-Generation-Image-MMDiT.ipynb",
+        "Image-02-3-Generation-Image-MMDiT-Python.ipynb",
         "Image-03-1-Multi-Model-Comparison-Python.ipynb",
         "Image-03-2-Workflow-Orchestration-Python.ipynb",
-        "03-3-Performance-Optimization.ipynb",
+        "Image-03-3-Performance-Optimization-Python.ipynb",
     ],
     "apps": [
         "Image-04-1-Educational-Content-Generation-Python.ipynb",
