@@ -917,5 +917,39 @@ def test_queue_partagee_signalee(tmp_path, monkeypatch):
     assert rc == 1, out
 
 
+def test_le_registre_des_retraits_declares_nest_pas_signale(tmp_path, monkeypatch):
+    """Le registre des RETRAITS DECLARES (#36164) nomme, par construction, les
+    images RETIREES de l'arbre : la garde ne doit pas le signaler comme un
+    consommateur orphelin (faux positif mesure sur #36165, forme `tail`).
+
+    TEMOIN NEGATIF : le registre VOISIN des DECLARATIONS, qui decrit des
+    images VIVANTES, reste un consommateur vivant et reste signale.
+    """
+    repo = tmp_path / "retraits"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "slides" / "06-apprentissage" / "images").mkdir(parents=True)
+    (repo / "slides" / "06-apprentissage" / "images" / "img_134.png").write_bytes(
+        b"\x89PNG\r\n\x1a\n")
+    (repo / "slides" / "_tools").mkdir(parents=True)
+    (repo / "slides" / "_tools" / "image_provenance_retirements.tsv").write_text(
+        "deck\timage\tdate\tissue\tmotif\n"
+        "06-apprentissage\timages/img_134.png\t2026-12-31\t#36053\tune equation\n",
+        encoding="utf-8")
+    (repo / "slides" / "_tools" / "image_provenance_declarations.tsv").write_text(
+        "deck\timage\torigine\n"
+        "06-apprentissage\timages/img_134.png\tgeneree\n", encoding="utf-8")
+    _commit_all(repo, "base")
+    _git(repo, "rm", "-q", "slides/06-apprentissage/images/img_134.png")
+    _commit_all(repo, "drop")
+    rc, out = _run(repo, monkeypatch)
+    consumers = {f["consumer"] for f in out["findings"]}
+    assert any(c.endswith("image_provenance_declarations.tsv")
+               for c in consumers), out["findings"]
+    assert not any(c.endswith("image_provenance_retirements.tsv")
+                   for c in consumers), out["findings"]
+    assert rc == 1, out
+
+
 def test_self_test_zero_echec():
     assert mod.self_test() == 0
