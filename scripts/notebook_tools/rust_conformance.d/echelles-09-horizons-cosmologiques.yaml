@@ -96,7 +96,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c19_text
-      description: "Sortie de la cellule 19 (exercice 1), texte identique au jumeau Python"
+      description: "Sortie de la cellule 19 (corrélation entre horloges), texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
@@ -108,29 +108,42 @@
           cell: 19
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
-    - id: c21_text
-      description: "Sortie de la cellule 21 (exercice 2), texte identique au jumeau Python"
+    - id: c22_text
+      description: "Sortie de la cellule 22 (exercice 1), texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 22
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 21
+          cell: 22
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
-    - id: c23_text
-      description: "Sortie de la cellule 23 (exercice 3), texte identique au jumeau Python"
+    - id: c24_text
+      description: "Sortie de la cellule 24 (exercice 2), texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 24
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 23
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c26_text
+      description: "Sortie de la cellule 26 (exercice 3), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 26
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
