@@ -95,7 +95,7 @@ Stack :
 - SQLite avec SQLAlchemy
 - pytest
 
-Génère d'abord uniquement la structure et les fichiers de configuration.
+Génère d'abord uniquement la structure et les fichiers de configuration : paquet sous src/booktracker/, pyproject.toml et dossier tests/. Prévois le groupe de dépendances test et une entrée de commande permettant booktracker --help. Montre les fichiers créés et attends ma relecture avant de créer la base.
 ```
 
 Pour une première itération bornée, demandez une configuration compatible avec SQLAlchemy 2, l'entrée de commande et les dépendances de test, puis examinez les fichiers proposés avant de demander la création de la base. Vérifiez ensuite chaque différence avec le test qui la motive.
@@ -154,6 +154,7 @@ BookService avec :
 - get_statistics() -> dict avec :
   - total_books
   - books_read
+  - total_pages (tous les livres)
   - total_pages_read
   - average_rating
   - books_per_month (dict)
@@ -176,9 +177,11 @@ Commandes :
 
 Ajoute :
 - Aide pour chaque commande
-- Couleurs pour l'affichage (rich)
-- Confirmation pour les actions destructives
-- Gestion d'erreurs user-friendly
+- Pour add, uniquement l'identifiant sur la sortie standard ; erreurs sur la sortie d'erreur avec un code non nul
+- Refus d'écraser un export existant
+- Gestion d'erreurs compréhensible
+
+Après validation de ces comportements, une présentation avec Rich est facultative : si elle est ajoutée, déclare la dépendance et préserve la sortie standard exploitable par un script.
 ```
 
 ## Vérifier la persistance de BookTracker
