@@ -64,6 +64,8 @@ Cette série ne porte aucun palier lettré : la gradation est portée par la num
 
 Pour comparer une revue spécialisée à une demande unique, gardez la même version du projet, le même modèle et un budget comparable ; mesurez séparément les défauts retrouvés, les alertes injustifiées et les modifications qui cassent un test existant.
 
+Depuis le dossier `notebooks`, avec `pytest` installé dans l'environnement du noyau, le mini-projet peut être testé séparément avec `python -m pytest -q examples/sample_project/tests`. Le noyau doit pouvoir accéder aux dossiers `helpers` et `examples`. Réservez les essais qui écrivent à une copie du mini-projet ; comparez aussi les consignes et extensions actives avant d'interpréter deux sessions.
+
 ## Structure du Répertoire
 
 ```
