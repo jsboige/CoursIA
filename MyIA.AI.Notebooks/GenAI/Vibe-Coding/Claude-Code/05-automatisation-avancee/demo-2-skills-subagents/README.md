@@ -10,7 +10,7 @@ Créer des Skills réutilisables et comprendre l'orchestration de Subagents pour
 
 **60 minutes**
 
-Pour explorer le phénomène, exécutez le calcul Python et confrontez-le au carnet. Pour construire une compétence, essayez la même consigne sur deux fichiers différents ; pour organiser une revue, précisez ce que reçoit chaque lecteur et cherchez une observation qui pourrait contredire sa conclusion. Le parcours de revue numérique se répartit en quatre essais de 15 minutes : formuler la propriété à préserver, délimiter la compétence, transmettre le contexte au sous-agent, puis comparer prédictions et observations dans une synthèse.
+Pour explorer le phénomène, exécutez le [calcul Python](#exercice-de-revue-numérique) et confrontez-le au carnet. Pour construire une compétence, essayez la même consigne sur deux fichiers différents ; pour organiser une revue, précisez ce que reçoit chaque lecteur et cherchez une observation qui pourrait contredire sa conclusion. Le parcours de revue numérique se répartit en quatre essais de 15 minutes : formuler la propriété à préserver, délimiter la compétence, transmettre le contexte au sous-agent, puis comparer prédictions et observations dans une synthèse.
 
 [Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
