@@ -226,3 +226,41 @@ La ligne d'option devient `# Options: whisper-1, gpt-transcribe (meilleur mais p
 | Le compte du `git grep` décroît | Satisfait à la marge : une seule référence vivante supprimée (`.env.example`), les autres étant des preuves, des gardes, des archives ou des échantillons datés. Le compte **ne peut pas atteindre zéro** sans détruire ces preuves. |
 | Chaque carnet substitué est ré-exécuté | Non applicable à cette tranche : aucun carnet modifié. |
 | Les conservations délibérées sont listées avec leur raison | Satisfait : §9.1. |
+
+## 10. Familles de modèles — repérage dans la série (2026-12-28, #25845)
+
+Le principe 2 de #25845 prévoit de retrouver les modèles dans cette table plutôt que dans les
+titres des carnets. Ce repérage doit encore être vérifié avant de servir de référence pour les
+modèles effectivement exécutés. Il couvre douze familles, principalement à poids ouverts, et
+inclut aussi Sora, accessible par API OpenAI. Ces familles ne figuraient pas dans la tranche 1 ;
+leurs noms restent cités dans les carnets malgré les renommages par technique.
+
+Repérage dans les carnets sous `MyIA.AI.Notebooks/GenAI/` : au moins un identifiant par
+famille figure dans une cellule de code du carnet principal cité. Certains sont des paramètres,
+des valeurs par défaut ou des configurations conditionnelles : leur présence ne démontre pas à
+elle seule que le modèle a produit un résultat. Les appels et les sorties sont à vérifier au cas
+par cas ; les autres indications des notes restent à confronter à leurs sources.
+
+Légende propre à cette section : **CUR** = candidat présenté comme utilisé par la série, à
+confirmer par lecture des appels et sorties · **OBS** = modèle dépassé, conservé en attendant
+son successeur · **PED** = conservation pédagogique délibérée (le carnet dit pourquoi).
+
+| Famille | Modèle(s) repéré(s) | État provisoire | Carnet cité | Note |
+|---|---|---|---|---|
+| FLUX | FLUX.1-schnell (dev cité comme alternative) | CUR | `Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb` | sortie du 2026-09-03 : client initialisé en mode local ; ce seul message ne prouve ni chargement ni génération. Variante cloud à `Image/04-Applications/Image-04-5-Generation-Image-Cloud-Python.ipynb` |
+| SD 3.5 | stable-diffusion-3.5-large, -large-turbo, -medium | CUR | `Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb` | la variante est choisie selon la VRAM mesurée : la sortie enregistrée recommande large-turbo pour 17,2 Go ; le code réserve large à au moins 24 Go |
+| Qwen-Image-Edit | Qwen-Image-Edit 2509 (`qwen_image_edit_2509_fp8_e4m3fn.safetensors`) | CUR | `Image/01-Foundation/Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb` | le workflow configure ce fichier de poids ; sortie du 2026-12-20 : service ComfyUI déclaré accessible, sans preuve de chargement du modèle dans ce seul contrôle ; l'essai d'inpainting a levé une exception à la soumission, sans cause détaillée ; autres générations à vérifier. Aussi `Image-01-5-Edition-Image-Prompt-Python.ipynb` |
+| Kokoro | Kokoro-82M (`kokoro-onnx`) | CUR | `Audio/01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb` | sorties du 2026-11-29 : modèle ONNX chargé avec `CPUExecutionProvider` et synthèses à cinq vitesses rapportées ; des avertissements de phonémisation sont présents, sans écoute de la qualité ici. Aussi `Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb` |
+| XTTS | XTTS v2 | CUR | `Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb` | sortie du 2026-12-04 : modèle chargé sur CUDA. Le chargement seul ne démontre pas la qualité du clonage |
+| MusicGen | facebook/musicgen-medium, -small, -melody | CUR | `Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb` | la sortie de chargement nomme `facebook/musicgen-small` ; une cellule rapporte trois générations avec mesures RMS et durée de calcul, sans écoute ici. Le code prévoit le chargement de `facebook/musicgen-melody` sous condition ; ce constat ne prouve pas son exécution. Aussi `Audio/04-Applications/Audio-04-03-Music-Composition-Workflow-Python.ipynb` |
+| Demucs | htdemucs_ft (htdemucs cité comme alternative) | CUR | `Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb` | sorties du 2026-11-01 : `htdemucs_ft` chargé sur CUDA ; un résumé rapporte quatre pistes séparées avec leurs niveaux RMS et crête, sans écoute ni contrôle des fichiers ici. Aussi `Audio/04-Applications/Audio-04-03-Music-Composition-Workflow-Python.ipynb` |
+| Wan | Wan 2.1 (1.3B) | CUR | `Video/03-Orchestration/Video-03-1-Multi-Model-Video-Comparison-Python.ipynb` | sortie du 2026-08-15 : génération via ComfyUI rapportée réussie, MP4 récupéré et 13 images lues ; HunyuanVideo également testé. Aussi `Video/02-Advanced/Video-02-3-Generation-Video-Multilingue-Python.ipynb` |
+| Hunyuan | tencent/HunyuanVideo | CUR | `Video/02-Advanced/Video-02-1-Generation-Video-Locale-Python.ipynb` | dans ce carnet, la génération des fichiers listés reste à vérifier. Le benchmark `Video/03-Orchestration/Video-03-1-Multi-Model-Video-Comparison-Python.ipynb` rapporte le 2026-08-15 une génération ComfyUI avec 17 images lues |
+| CogVideoX | THUDM/CogVideoX-2b | CUR | `Video/02-Advanced/Video-02-7-Text-to-Video-Poids-Ouverts-Python.ipynb` | sortie du 2026-11-04 : pipeline chargé et quatre générations de 49 images chacune rapportées ; qualité visuelle non vérifiée ici |
+| SVD | stable-video-diffusion-img2vid-xt (SVD 1.1) | CUR | `Video/02-Advanced/Video-02-4-Image-to-Video-Diffusion-Python.ipynb` | modèle configuré et chargement du pipeline rapporté dans la sortie enregistrée ; l'interprétation du carnet décrit une animation de 25 images, mais la sortie correspondante et sa qualité visuelle n'ont pas été vérifiées ici |
+| Sora | sora-2 (sora-2-pro cité comme alternative ; API OpenAI) | CUR | `Video/04-Applications/Video-04-3-Generation-Video-Cloud-API-Python.ipynb` | `sora-2` configuré ; sorties du 2026-08-10 : mode mock désactivé et trois appels déclarés réussis ; pour l'image-vers-vidéo, téléchargement HTTP 200 et sauvegarde d'un MP4 rapportés. La variante réellement servie, la qualité visuelle et la disponibilité actuelle restent à vérifier |
+
+Les douze classements CUR sont provisoires : l'absence de déclaration OBS ou PED ne suffit pas
+à établir l'exécution effective ni la fraîcheur d'un modèle. La vérification des appels, des
+sorties et de la fraîcheur externe reste à effectuer pour chaque famille ; la mise à jour se fait
+ici, sans toucher au titre du carnet.
