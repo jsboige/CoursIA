@@ -250,7 +250,15 @@ sa réservation sont des conventions choisies ici, pas des prescriptions de la n
 ## Tests
 
 ```console
-python -m pytest scripts/tests/test_rentals_calendar_sync.py
+python -m pytest scripts/tests/test_rentals_calendar_sync.py scripts/tests/test_rentals_readme.py
 ```
 
 Les tests sont hermétiques : bibliothèque standard et pytest, aucun réseau, aucun compte.
+`test_rentals_calendar_sync.py` teste le module ; `test_rentals_readme.py` teste le contrat
+de prose de ce README — chaque sortie affichée ci-dessus est comparée ligne à ligne à la
+sortie réelle de sa commande, et le bloc « Depuis Python » est exécuté tel qu'il est écrit.
+
+Le module est un fichier unique, chargé par chemin dans les tests et appelé de deux façons
+documentées (exécution directe et import de paquet). Sa taille est donc épinglée au
+registre des plafonds (`scripts/ci/script_size_ceilings.d/`) : elle ne peut plus croître,
+et la scission annoncée est due à la lecture d'exports réels.
