@@ -98,7 +98,7 @@ Ces notebooks appliquent Semantic Kernel à des cas d'usage concrets. Ils font p
 
 | Template | Description |
 |----------|-------------|
-| [SemanticKernel-90-Notebook-Template-Python](SemanticKernel-90-Notebook-Template-Python.ipynb) | Gabarit de base du NotebookMaker Python (10, 10a, 10b), noyau `python3` |
+| [SemanticKernel-90-Notebook-Template-Python](SemanticKernel-90-Notebook-Template-Python.ipynb) · [jumeau C#](SemanticKernel-90-Notebook-Template-CSharp.ipynb) | Gabarit de base du NotebookMaker Python (10, 10a, 10b), noyau `python3` |
 | [SemanticKernel-91-Workbook-Template-CSharp](SemanticKernel-91-Workbook-Template-CSharp.ipynb) | Template workbook C# |
 | [SemanticKernel-91-Workbook-Template-Python](SemanticKernel-91-Workbook-Template-Python.ipynb) | Template Python |
 
