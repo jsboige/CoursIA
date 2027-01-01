@@ -889,3 +889,27 @@ def test_une_declaration_portant_sur_un_module_absent_est_perimee(tmp_path):
     rapport = cpo.analyser(racine)
     assert rapport["declarations_perimees"] == [
         f"{serie}/disparu.py"]
+
+
+def test_le_rapport_texte_nomme_les_trois_comptes_de_la_regle_7(tmp_path):
+    """Le rapport texte dit ce que dit le rapport JSON : une declaration
+
+    refusee ou perimee y est lisible, pas seulement dans le JSON.
+    """
+    racine = _arbre(tmp_path)
+    serie = "MyIA.AI.Notebooks/Serie"
+    _ecrire(racine, f"{serie}/instrument.py", "pass")
+    _ecrire(racine, f"{serie}/cache.py", "pass")
+    _manifeste(racine, f"{serie}/ORPHELINS-DECLARES.yaml",
+               "serie: Serie\n"
+               "declarations:\n"
+               f"  - module: {serie}/instrument.py\n"
+               "    raison: instrument de protocole\n"
+               f"  - module: {serie}/cache.py\n"
+               f"  - module: {serie}/disparu.py\n"
+               "    raison: instrument de protocole\n")
+
+    texte = cpo._texte(cpo.analyser(racine), top=30)
+    assert "instruments declares  : 1" in texte
+    assert "declarations refusees : 1" in texte
+    assert "declarations perimees : 1" in texte

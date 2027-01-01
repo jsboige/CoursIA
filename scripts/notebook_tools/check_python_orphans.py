@@ -244,6 +244,7 @@ def _texte(rapport: dict, top: int) -> str:
         f"instruments declares  : {len(rapport['instruments_declares'])}"
         f" (regle 7, declares par la serie)",
         f"declarations refusees : {len(rapport['declarations_refusees'])}",
+        f"declarations perimees : {len(rapport['declarations_perimees'])}",
         f"ORPHELINS              : {rapport['orphelins_total']}",
         "",
     ]
