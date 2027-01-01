@@ -70,6 +70,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+# `merge_ready` (l'echantillon de l'attestation jumelle) habite le dossier
+# voisin : il est ajoute EN DERNIER, pour ne rien masquer (rien de ce
+# dossier ne porte le nom d'un module de `scripts/ci`).
+sys.path.append(str(Path(__file__).resolve().parents[1] / "coordination"))
 import lot_arbre  # noqa: E402
 import lot_reel_selection  # noqa: E402
 import lot_statut  # noqa: E402
@@ -89,9 +93,16 @@ ARTEFACT = "lot-attribution"
 #: Etats de la suite lourde (`suite_lourde`) dont le verdict revient au lot.
 A_JUGER = lot_reel_selection.A_JUGER
 
-#: Taille max du lot : garde le coût de la recherche du coupable à 25 rejeux
-#: individuels au plus après le test commun. La suite complète, elle, est fixe.
-TAILLE_MAX = 25
+#: Taille max du lot : borne le nombre de rejeux individuels que la recherche
+#: du coupable peut imposer apres le test commun (la suite complete, elle, est
+#: fixe). Porte a 80 le 31/12 (#34919) : un lot de 96 PR est passe (run
+#: 52871329985) dans la limite de 60 min du job ; un lot de 25 et un lot de 96
+#: occupent les deux memes machines une seule fois -- la taille ne coute
+#: presque rien, l'attente coute tout.
+TAILLE_MAX = 80
+#: La borne de la connexion GraphQL sur les fichiers d'une PR. Une liste
+#: pleine peut etre tronquee : la mesure relit alors la liste complete.
+BORNE_FICHIERS_GRAPHQL = 100
 #: Ecart minimal entre deux departs : laisse le temps au lot de se remplir.
 INTERVALLE_S = 90 * 60
 #: Un lot sans resultat au bout de ce delai est abandonne ; ses PRs repartent. Le
@@ -202,6 +213,11 @@ class Forge:
             nodes { number isDraft baseRefName headRefOid mergeable
               headRepository { nameWithOwner }
               reviews(last: 5, author: "%s", states: [APPROVED]) { nodes { commit { oid } } }
+              toutes: reviews(last: 20, states: [APPROVED, CHANGES_REQUESTED]) {
+                nodes { state submittedAt commit { oid } } }
+              refus: reviews(last: 10, states: [CHANGES_REQUESTED]) { nodes {
+                state submittedAt commit { oid } } }
+              files(first: 100) { nodes { path } }
               commits(last: 1) { nodes { commit { status {
                 context(name: "%s") { state creator { login } } } } } } } } } }""" % (
             COORDINATEUR, CONTEXTE)
@@ -224,6 +240,134 @@ class Forge:
             "--jq", ".check_runs[] | {name, conclusion} | tojson",
         )
         return [json.loads(ligne) for ligne in sortie.splitlines() if ligne.strip()]
+
+    def attestation_twin(self, pr: dict) -> str | None:
+        """L'attestation jumelle de cette PR decrit-elle l'arbre de fusion ?
+
+        Personne ne publie ce verdict sur GitHub : `merge_ready` le calcule au
+        moment du merge, sur l'arbre de fusion. Le lot doit le calculer
+        lui-meme, AVANT de composer -- une PR dont l'attestation est perimee
+        rouge le lot pour une cause qui n'est pas son verdict (#34919).
+
+        La mesure est celle de `merge_ready` : meme organe, meme arbre, meme
+        motif. L'import est local -- `merge_ready` importe `lot_reel`, et le
+        sens inverse se bouclerait au niveau du module.
+        """
+        import merge_ready  # noqa: PLC0415 -- import tardif : merge_ready importe lot_reel
+
+        runner = merge_ready.SubprocessRunner()
+        fichiers = [{"path": chemin} for chemin in pr.get("fichiers") or []]
+        return merge_ready.twin_attestation_reason(
+            runner, pr["pr"], pr["tete"], fichiers)
+
+    def fichiers_de(self, numero: int) -> list[dict]:
+        """Les fichiers touches par une PR, avec leur statut.
+
+        L'API REST porte le statut (`added`, `modified`, `removed`,
+        `renamed`) que la requete GraphQL ne donne pas. La liste est paginee :
+        une PR qui touche plus de cent fichiers n'en cache aucun.
+        """
+        fichiers: list[dict] = []
+        page = 1
+        while True:
+            lot = self.api(f"pulls/{numero}/files?per_page=100&page={page}") or []
+            fichiers += [{"chemin": str(f.get("filename") or ""),
+                          "statut": str(f.get("status") or ""),
+                          "precedent": str(f.get("previous_filename") or "")}
+                         for f in lot]
+            if len(lot) < 100:
+                return fichiers
+            page += 1
+
+    def contenu_a(self, chemin: str, tete: str) -> tuple[bool, str]:
+        """Le contenu d'un fichier a la tete donnee ; (present, texte).
+
+        Le contenu brut est demande : un carnet `CSharp` peut depasser la
+        limite de l'API `contents`, qui refuse alors de repondre.
+        """
+        res = subprocess.run(
+            ["gh", "api", "-H", "Accept: application/vnd.github.raw",
+             f"repos/{DEPOT}/contents/{chemin}?ref={tete}"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            env=self.env, timeout=DELAI_GH_S)
+        if res.returncode != 0:
+            if "404" in res.stderr or "Not Found" in res.stderr:
+                return False, ""
+            raise RuntimeError(f"gh api contents {chemin} : {res.stderr.strip()[:300]}")
+        return True, res.stdout
+
+    @staticmethod
+    def _inventaire_mt19937():
+        """Le module d'inventaire des copies, charge par son chemin.
+
+        `scripts/notebook_tools` n'est pas un paquet : le dossier n'est ajoute a
+        `sys.path` que le temps de l'import, puis retire -- sinon le script
+        `notebook_tools.py` du meme dossier deviendrait importable et
+        masquerait le paquet de `scripts/`.
+        """
+        import importlib  # noqa: PLC0415 -- import tardif : le module n'est lu qu'ici
+
+        dossier = str(Path(__file__).resolve().parents[1] / "notebook_tools")
+        sys.path.insert(0, dossier)
+        try:
+            return importlib.import_module("mt19937_inventaire")
+        finally:
+            sys.path.remove(dossier)
+
+    def mesure_mt19937(self, pr: dict) -> str | None:
+        """La PR rompt-elle l'inventaire des copies de MT19937 ?
+
+        Le test que le lot seul joue (`test_mt19937_confrontation.py`) compare
+        l'inventaire du depot a la liste des copies declarees. On mesure donc
+        la PR -- ses seuls fichiers qui peuvent porter une copie -- et on ne
+        l'ecarte que si la comparaison echoue, en nommant le fichier fautif.
+        Exclure les PRs d'apres leurs chemins n'aurait aucune sortie : les 21
+        PRs ouvertes, dont tous les carnets `-CSharp`, n'auraient jamais ete
+        mergees par le robot (revue du coordinateur, 31/12).
+        """
+        declares = frozenset(copie.carnet
+                             for copie in self._inventaire_mt19937().COPIES)
+        # La liste des fichiers vient de la requete GraphQL, bornee a cent
+        # entrees : si elle est complete, un seul fichier qui peut porter une
+        # copie suffit a dire que la PR doit etre mesuree, et une PR qui n'en
+        # touche aucun n'a rien a faire passer. Une liste pleine peut etre
+        # tronquee : la mesure relit alors la liste complete par l'API REST.
+        fichiers = [str(chemin) for chemin in (pr.get("fichiers") or [])]
+        if not any(lot_reel_selection.fichier_peut_porter_mt(c) for c in fichiers) \
+                and len(fichiers) < BORNE_FICHIERS_GRAPHQL:
+            return None
+        entrees: list[dict] = []
+        complets = self.fichiers_de(pr["pr"])
+        # L'inventaire du robot est lu sur `main` : une PR qui ajoute une copie
+        # ET la declare dans la meme PR verrait sa copie mesuree « non declaree »
+        # (cas #36022). On lit donc l'inventaire a la tete de la PR : les
+        # declarations qu'elle y porte s'ajoutent aux copies declarees, et une
+        # declaration retiree dans la meme PR cesse de compter.
+        if any(f["chemin"] == lot_reel_selection.INVENTAIRE_MT19937 for f in complets):
+            present, texte = self.contenu_a(lot_reel_selection.INVENTAIRE_MT19937,
+                                            pr["tete"])
+            if present:
+                touches = lot_reel_selection.touches_de(complets)
+                declares = ((declares
+                             - lot_reel_selection.declarations_retirees_de_la_pr(
+                                 touches, texte))
+                            | lot_reel_selection.declarations_de_la_pr(touches, texte))
+        for fichier in complets:
+            chemin, statut = fichier["chemin"], fichier["statut"]
+            if statut == "renamed" and fichier["precedent"] in declares:
+                # le nom precedent d'une copie declaree : elle a quitte le depot
+                entrees.append({"chemin": fichier["precedent"], "statut": "removed",
+                                 "texte": ""})
+            if not lot_reel_selection.fichier_peut_porter_mt(chemin):
+                continue
+            texte = "" if statut == "removed" \
+                else self.contenu_a(chemin, pr["tete"])[1]
+            entrees.append({"chemin": chemin, "statut": statut, "texte": texte})
+        fautif = lot_reel_selection.fautif_mt19937(entrees, declares)
+        if fautif is None:
+            return None
+        chemin, raison = fautif
+        return f"{lot_reel_selection.MOTIF_MT} : {raison} : {chemin}"
 
     def statut(self, tete: str, vert: bool, description: str, url: str) -> None:
         self.api(f"statuses/{tete}", entree={
@@ -375,7 +519,9 @@ def eligibles(prs: list[dict]) -> list[dict]:
 def choisir(forge: Forge, etat: dict, seules: list[int]) -> tuple[list[dict], int]:
     """Rend le prochain lot et le nombre d'approuvees a juger laisse hors lot."""
     return lot_reel_selection.choisir(
-        forge, etat, seules, suite_lourde, TAILLE_MAX, DEPOT, COORDINATEUR)
+        forge, etat, seules, suite_lourde, TAILLE_MAX, DEPOT, COORDINATEUR,
+        attestation_twin=forge.attestation_twin,
+        mesure_mt19937=forge.mesure_mt19937)
 
 
 # --- le tour ---------------------------------------------------------------------------
@@ -814,6 +960,10 @@ def tour(maintenant: bool = False, a_blanc: bool = False, seules: list[int] | No
     prs, approuvees_hors_lot = choisir(forge, etat, seules or [])
     dit.append(partir(forge, etat, prs, a_blanc) if prs else "aucune PR a tester")
     dit.append(f"{approuvees_hors_lot} PR approuvee(s) restent hors du lot")
+    ecartees = etat.get("ecartees") or {}
+    if ecartees:
+        dit.append("PR(s) ecartee(s) du lot : "
+                   + ", ".join(f"{numero} ({motif})" for numero, motif in sorted(ecartees.items())))
     return " | ".join(dit)
 
 

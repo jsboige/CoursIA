@@ -182,6 +182,11 @@ ORGANES = (
     # HORS de la ligne du marqueur : un module du chemin du tirage entre
     # dans la liste avec sa premiere livraison.
     "scripts/coordination/tapis_hors_marqueur.py",
+    # `tapis_joker.py` (la mesure d'un joker a un seul fichier suivi) entre
+    # dans le chemin du tirage avec sa premiere livraison : il pese sur la
+    # preuve par le diff, donc il doit correspondre a origin/main comme les
+    # autres modules du tirage.
+    "scripts/coordination/tapis_joker.py",
     "scripts/coordination/tapis_labels.py",
     "scripts/coordination/tapis_leger.py",
     "scripts/coordination/tapis_leger_fenetre.py",

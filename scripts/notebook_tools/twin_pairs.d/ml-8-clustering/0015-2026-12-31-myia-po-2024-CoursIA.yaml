@@ -1,0 +1,14 @@
+date: '2026-12-31'
+by: myia-po-2024:CoursIA
+python_sha: 8240f2fa36cee71818da8f499e1c910742ae2e5b
+csharp_sha: 562c32499eb90bc746113852f1b4eabd4cadd8a3
+content_python_sha: 8c4d72e7d6fa32ac03257cfce9f651ae619e9977959a3b53fbd3acda8ba2980b
+content_csharp_sha: 65590698269d94c62668b7c8b7c6f5f3fcd783a3112315c85add3427b95c52a4
+reason: 'Commentaire de code de la cellule 8 aligne sur la mesure (PR #36262, commit
+  7af856da343) : MinMaxScaler() a la formule de NormalizeMinMax(fixZero: false), pas
+  celle du reglage par defaut. Carnet re-execute de bout en bout apres l''edition
+  (MCP jupyter-papermill, noyau python3, 11 cellules le 2026-12-31 a 18:49Z) : sorties
+  texte identiques a celles de main, deux figures re-rendues. Cote C# inchange (relecture
+  firsthand : le jumeau appelle NormalizeMinMax("Features") sans fixZero, sortie AverageDistance
+  0,0209 et DaviesBouldin 0,394).'
+audit_kind: manual

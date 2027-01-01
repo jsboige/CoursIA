@@ -1,0 +1,445 @@
+{
+  "model": "SenseNova-Decision",
+  "device": "cuda:0",
+  "environnement": {
+    "python": "3.11.15",
+    "torch": "2.11.0+cu126",
+    "device": "cuda:0",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "vram_total_mib": 24563.5
+  },
+  "load_seconds": 18.5611536000215,
+  "evaluation_seconds": 2.974977999983821,
+  "items": 10,
+  "mean_item_seconds": 0.296823990001576,
+  "median_item_seconds": 0.06989124999381602,
+  "peak_vram_mib": 8905.42724609375,
+  "host_peak_rss_mib": 3229,
+  "calibration": {
+    "accuracy": null,
+    "choice_items": 0,
+    "brier": null,
+    "ece": null,
+    "noul_items": 0,
+    "score_items": 10,
+    "score_mae": 0.004989456351904664,
+    "score_brier": 7.529855549083273e-05,
+    "score_top1": 1.0,
+    "score_within_one": 1.0,
+    "score_confidence_mean": 0.9754610521253199
+  },
+  "results": [
+    {
+      "source": "scripts\\genai-stack\\bench\\sensenova_score_2026-12-31\\score-00.json",
+      "source_sha256": "f0234e2958914a2d832f8b61df2264749c46bdb24192d2a0c03a0332411de50f",
+      "question_count": 1,
+      "image_bearing": false,
+      "latency_seconds": 2.3320912000199314,
+      "response": {
+        "model": "SenseNova-Decision",
+        "answers": {
+          "blocage": {
+            "type": "score",
+            "score": 0.037315872439648956,
+            "probabilities": {
+              "0": 0.9832659959793091,
+              "1": 0.010934642516076565,
+              "2": 0.001112228143028915,
+              "3": 0.001613506581634283,
+              "4": 0.000314080563839525,
+              "5": 0.00028401805320754647,
+              "6": 0.0006890350487083197,
+              "7": 0.001786518725566566
+            },
+            "confidence": 0.9813420637801755,
+            "legend": {
+              "0": "0 : aucune condition bloquante",
+              "1": "1 : une condition bloquante",
+              "2": "2 : deux conditions bloquantes",
+              "3": "3 : trois conditions bloquantes",
+              "4": "4 : quatre conditions bloquantes",
+              "5": "5 : cinq conditions bloquantes",
+              "6": "6 : six conditions bloquantes",
+              "7": "7 : sept conditions bloquantes"
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 412,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "source": "scripts\\genai-stack\\bench\\sensenova_score_2026-12-31\\score-01.json",
+      "source_sha256": "414232ac47afa23d0d15c90f6f702b3ae23c1601397510da05400ea5b4740b76",
+      "question_count": 1,
+      "image_bearing": false,
+      "latency_seconds": 0.07237540002097376,
+      "response": {
+        "model": "SenseNova-Decision",
+        "answers": {
+          "blocage": {
+            "type": "score",
+            "score": 0.02876026554440614,
+            "probabilities": {
+              "0": 0.9885182976722717,
+              "1": 0.006935304030776024,
+              "2": 0.0007904823869466782,
+              "3": 0.0011024472769349813,
+              "4": 0.00019728766346815974,
+              "5": 0.00024100123846437782,
+              "6": 0.0005640860181301832,
+              "7": 0.0016511402791365981
+            },
+            "confidence": 0.9856198672277969,
+            "legend": {
+              "0": "0 : aucune condition bloquante",
+              "1": "1 : une condition bloquante",
+              "2": "2 : deux conditions bloquantes",
+              "3": "3 : trois conditions bloquantes",
+              "4": "4 : quatre conditions bloquantes",
+              "5": "5 : cinq conditions bloquantes",
+              "6": "6 : six conditions bloquantes",
+              "7": "7 : sept conditions bloquantes"
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 401,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "source": "scripts\\genai-stack\\bench\\sensenova_score_2026-12-31\\score-02.json",
+      "source_sha256": "206d58c4bd94652ebd6b641f5451b1988aaa93849e56b5e88d3bb469167707ab",
+      "question_count": 1,
+      "image_bearing": false,
+      "latency_seconds": 0.07301429999643005,
+      "response": {
+        "model": "SenseNova-Decision",
+        "answers": {
+          "blocage": {
+            "type": "score",
+            "score": 0.039912532578455284,
+            "probabilities": {
+              "0": 0.9852355718612671,
+              "1": 0.008237672038376331,
+              "2": 0.0011555665405467153,
+              "3": 0.0014530506450682878,
+              "4": 0.00031251920154318213,
+              "5": 0.0003184631059411913,
+              "6": 0.0008478729287162423,
+              "7": 0.00243927794508636
+            },
+            "confidence": 0.9800437337107724,
+            "legend": {
+              "0": "0 : aucune condition bloquante",
+              "1": "1 : une condition bloquante",
+              "2": "2 : deux conditions bloquantes",
+              "3": "3 : trois conditions bloquantes",
+              "4": "4 : quatre conditions bloquantes",
+              "5": "5 : cinq conditions bloquantes",
+              "6": "6 : six conditions bloquantes",
+              "7": "7 : sept conditions bloquantes"
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 432,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "source": "scripts\\genai-stack\\bench\\sensenova_score_2026-12-31\\score-03.json",
+      "source_sha256": "6eaf86c99a140bca64a82d1b460cae309f42d7fe510434d96009bd4969d536fe",
+      "question_count": 1,
+      "image_bearing": false,
+      "latency_seconds": 0.0721278999990318,
+      "response": {
+        "model": "SenseNova-Decision",
+        "answers": {
+          "blocage": {
+            "type": "score",
+            "score": 1.0122083996539004,
+            "probabilities": {
+              "0": 0.012304926291108131,
+              "1": 0.9758796691894531,
+              "2": 0.008127434179186821,
+              "3": 0.0006310452008619905,
+              "4": 0.0004474078887142241,
+              "5": 0.00045682693598791957,
+              "6": 0.0009617391042411327,
+              "7": 0.001190932234749198
+            },
+            "confidence": 0.9815908643940929,
+            "legend": {
+              "0": "0 : aucune condition bloquante",
+              "1": "1 : une condition bloquante",
+              "2": "2 : deux conditions bloquantes",
+              "3": "3 : trois conditions bloquantes",
+              "4": "4 : quatre conditions bloquantes",
+              "5": "5 : cinq conditions bloquantes",
+              "6": "6 : six conditions bloquantes",
+              "7": "7 : sept conditions bloquantes"
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 401,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "source": "scripts\\genai-stack\\bench\\sensenova_score_2026-12-31\\score-04.json",
+      "source_sha256": "a43fda8b9f34d11466c62fa9fe9071ed06448d13cbc877e62c6a976e69b4ed74",
+      "question_count": 1,
+      "image_bearing": false,
+      "latency_seconds": 0.06974379997700453,
+      "response": {
+        "model": "SenseNova-Decision",
+        "answers": {
+          "blocage": {
+            "type": "score",
+            "score": 1.0115504603018053,
+            "probabilities": {
+              "0": 0.016562731936573982,
+              "1": 0.9716497659683228,
+              "2": 0.007280867081135511,
+              "3": 0.0005967302131466568,
+              "4": 0.0004804425989277661,
+              "5": 0.0005040030227974057,
+              "6": 0.00137088552583009,
+              "7": 0.001554524409584701
+            },
+            "confidence": 0.9776620132906828,
+            "legend": {
+              "0": "0 : aucune condition bloquante",
+              "1": "1 : une condition bloquante",
+              "2": "2 : deux conditions bloquantes",
+              "3": "3 : trois conditions bloquantes",
+              "4": "4 : quatre conditions bloquantes",
+              "5": "5 : cinq conditions bloquantes",
+              "6": "6 : six conditions bloquantes",
+              "7": "7 : sept conditions bloquantes"
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 404,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "source": "scripts\\genai-stack\\bench\\sensenova_score_2026-12-31\\score-05.json",
+      "source_sha256": "a6f8094e7aec40ff34ae6f623bd754dc9b89aa4ea72db8547f0639efe449ca37",
+      "question_count": 1,
+      "image_bearing": false,
+      "latency_seconds": 0.06967820000136271,
+      "response": {
+        "model": "SenseNova-Decision",
+        "answers": {
+          "blocage": {
+            "type": "score",
+            "score": 2.0046825012250338,
+            "probabilities": {
+              "0": 0.002178613329306245,
+              "1": 0.010584749281406403,
+              "2": 0.9775696396827698,
+              "3": 0.006067089270800352,
+              "4": 0.0006498253787867725,
+              "5": 0.00045638656592927873,
+              "6": 0.001580367679707706,
+              "7": 0.0009133949060924351
+            },
+            "confidence": 0.9827168395422632,
+            "legend": {
+              "0": "0 : aucune condition bloquante",
+              "1": "1 : une condition bloquante",
+              "2": "2 : deux conditions bloquantes",
+              "3": "3 : trois conditions bloquantes",
+              "4": "4 : quatre conditions bloquantes",
+              "5": "5 : cinq conditions bloquantes",
+              "6": "6 : six conditions bloquantes",
+              "7": "7 : sept conditions bloquantes"
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 404,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "source": "scripts\\genai-stack\\bench\\sensenova_score_2026-12-31\\score-06.json",
+      "source_sha256": "6e4da321ce9419ccb6a2c5bc9e0a8042618d2379bbb042dcf3343a004c2d01eb",
+      "question_count": 1,
+      "image_bearing": false,
+      "latency_seconds": 0.06971450001583435,
+      "response": {
+        "model": "SenseNova-Decision",
+        "answers": {
+          "blocage": {
+            "type": "score",
+            "score": 1.9952997469517868,
+            "probabilities": {
+              "0": 0.0018124886555597186,
+              "1": 0.008120176382362843,
+              "2": 0.9870089888572693,
+              "3": 0.0016209898749366403,
+              "4": 0.000289466290269047,
+              "5": 0.00021252746228128672,
+              "6": 0.00046935974387452006,
+              "7": 0.00046599461347796023
+            },
+            "confidence": 0.9906049647106556,
+            "legend": {
+              "0": "0 : aucune condition bloquante",
+              "1": "1 : une condition bloquante",
+              "2": "2 : deux conditions bloquantes",
+              "3": "3 : trois conditions bloquantes",
+              "4": "4 : quatre conditions bloquantes",
+              "5": "5 : cinq conditions bloquantes",
+              "6": "6 : six conditions bloquantes",
+              "7": "7 : sept conditions bloquantes"
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 410,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "source": "scripts\\genai-stack\\bench\\sensenova_score_2026-12-31\\score-07.json",
+      "source_sha256": "6328fd4ea92383dee6e19b522b3a922d8ca677e7645cf376c16b7e11c306fb5b",
+      "question_count": 1,
+      "image_bearing": false,
+      "latency_seconds": 0.06971209999755956,
+      "response": {
+        "model": "SenseNova-Decision",
+        "answers": {
+          "blocage": {
+            "type": "score",
+            "score": 2.976291163242422,
+            "probabilities": {
+              "0": 0.0011179660214111209,
+              "1": 0.0015279253711923957,
+              "2": 0.03032088652253151,
+              "3": 0.9576370120048523,
+              "4": 0.007370843086391687,
+              "5": 0.0008325427770614624,
+              "6": 0.0007856644806452096,
+              "7": 0.0004071936709806323
+            },
+            "confidence": 0.9751238339522388,
+            "legend": {
+              "0": "0 : aucune condition bloquante",
+              "1": "1 : une condition bloquante",
+              "2": "2 : deux conditions bloquantes",
+              "3": "3 : trois conditions bloquantes",
+              "4": "4 : quatre conditions bloquantes",
+              "5": "5 : cinq conditions bloquantes",
+              "6": "6 : six conditions bloquantes",
+              "7": "7 : sept conditions bloquantes"
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 418,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "source": "scripts\\genai-stack\\bench\\sensenova_score_2026-12-31\\score-08.json",
+      "source_sha256": "a9c75e3426867400eb832a70b8cf7e3dda1c05d328ac6a2221b4587d40fe6887",
+      "question_count": 1,
+      "image_bearing": false,
+      "latency_seconds": 0.06985090000671335,
+      "response": {
+        "model": "SenseNova-Decision",
+        "answers": {
+          "blocage": {
+            "type": "score",
+            "score": 4.9928651094960514,
+            "probabilities": {
+              "0": 0.00020719160966109484,
+              "1": 0.00042436522198840976,
+              "2": 0.0007284209714271128,
+              "3": 0.0031421692110598087,
+              "4": 0.002814201870933175,
+              "5": 0.9862418174743652,
+              "6": 0.006001597736030817,
+              "7": 0.00044027334661222994
+            },
+            "confidence": 0.9895503167135757,
+            "legend": {
+              "0": "0 : aucune condition bloquante",
+              "1": "1 : une condition bloquante",
+              "2": "2 : deux conditions bloquantes",
+              "3": "3 : trois conditions bloquantes",
+              "4": "4 : quatre conditions bloquantes",
+              "5": "5 : cinq conditions bloquantes",
+              "6": "6 : six conditions bloquantes",
+              "7": "7 : sept conditions bloquantes"
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 434,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "source": "scripts\\genai-stack\\bench\\sensenova_score_2026-12-31\\score-09.json",
+      "source_sha256": "2406b431aacce31eb0e9135ff4110eddb1e8fb42dab27f31be564fb31798034d",
+      "question_count": 1,
+      "image_bearing": false,
+      "latency_seconds": 0.06993159998091869,
+      "response": {
+        "model": "SenseNova-Decision",
+        "answers": {
+          "blocage": {
+            "type": "score",
+            "score": 6.820712067419663,
+            "probabilities": {
+              "0": 0.0003820099518634379,
+              "1": 0.00234624114818871,
+              "2": 0.0026844509411603212,
+              "3": 0.01031333114951849,
+              "4": 0.0007396877626888454,
+              "5": 0.001997953047975898,
+              "6": 0.10164588689804077,
+              "7": 0.8798904418945312
+            },
+            "confidence": 0.9103560239309445,
+            "legend": {
+              "0": "0 : aucune condition bloquante",
+              "1": "1 : une condition bloquante",
+              "2": "2 : deux conditions bloquantes",
+              "3": "3 : trois conditions bloquantes",
+              "4": "4 : quatre conditions bloquantes",
+              "5": "5 : cinq conditions bloquantes",
+              "6": "6 : six conditions bloquantes",
+              "7": "7 : sept conditions bloquantes"
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 446,
+          "output_tokens": 0
+        }
+      }
+    }
+  ],
+  "chargement_direct_gpu": true,
+  "genere_le": "2026-12-31T23:36:07.614654+00:00"
+}

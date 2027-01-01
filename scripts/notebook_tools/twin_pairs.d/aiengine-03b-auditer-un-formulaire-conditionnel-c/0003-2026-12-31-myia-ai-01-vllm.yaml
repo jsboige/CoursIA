@@ -1,0 +1,20 @@
+date: '2026-12-31'
+by: myia-ai-01:vllm
+python_sha: 71b34583674cc4e13c3729d1720017b58ec01ac2
+csharp_sha: c1a21af8914bad6d0c666c0bece6775faa67994a
+content_python_sha: faf766e7af3e2c130f9922f4ce5b2becb056459022ca1b947d0e5646cd4750a1
+content_csharp_sha: 6b227687f75f2fa7300c5d1ef27d0c3cb98917e4d521858104882ddf9fdc6e8b
+reason: 'Jumeau C# relu en première main après les corrections demandées par la revue
+  du 31/12 (CHANGES_REQUESTED sur 00ba94518769), puis attestation émise en dernier
+  geste (cf #8957). Le code du jumeau a été relu ligne à ligne : les deux fonctions
+  que la section 3 explique sont définies dans les cellules 10 et 11, celle de la
+  section 5 dans la cellule 18 ; la classe Py a disparu, la condition est un record
+  affiché comme tel, et les commentaires décrivent l''enregistrement. Le carnet a
+  été rejoué en entier dans un noyau .net-csharp neuf : 9 cellules de code sur 9,
+  0 erreur. Contre la page Python, texte imprimé comparé cellule à cellule : identique
+  sur 4 cellules de code (10, 11, 14, 22), différent sur 2 quant à la mise en page
+  seulement (cellule 6 : le rendu de la condition ; cellule 18 : le rendu d''un chemin),
+  les nombres et les verdicts étant ceux du Python ; les 3 cellules d''exercice n''impriment
+  rien. Non relu ici : les cellules de texte, qui sont le texte de la page Python,
+  repris tel quel.'
+audit_kind: manual

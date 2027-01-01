@@ -17,9 +17,9 @@
 
 **Module docstring (translated).**
 
-A pedagogical Lean 4 project (with Mathlib) formalizing the **flagship A* optimality theorem**: an **admissible** heuristic guarantees that A* returns a path of optimal cost (Hart, Nilsson & Raphael, 1968). See issue #4048 (roadmap #4038) and register #3801 (prong B "non-trivial problem" — addresses the "BFS vs degenerate A*" complaint on uniform-cost graphs, where the heuristic does not discriminate).
+A pedagogical Lean 4 project (with Mathlib) formalizing path bounds used in the A* optimality argument (Hart, Nilsson & Raphael, 1968). The operational optimality of the search remains unproved. See issue #4048 (roadmap #4038) and register #3801 (prong B "non-trivial problem" — addresses the "BFS vs degenerate A*" complaint on uniform-cost graphs, where the heuristic does not discriminate).
 
-Approach: **abstract optimality lemma** (without modeling the full priority queue), as suggested by #4048. Model: weighted graph whose arcs are explicit (`edge : V → V → Option NNReal`: `some w` = existing arc of weight `w`, possibly zero; `none` = no arc — #34880), paths as lists of vertices, valid paths (`IsValidPath`, `PathFrom`), admissible/consistent heuristic (restricted to existing arcs), optimal cost `optimalCost` built on valid paths and attained on a finite vertex type (`Astar/OptimalCost.lean`), `hStar` = "true optimal remaining cost" (lower bound on the cost of paths leading to the goal). The statements bear on paths and on the optimal cost, not on the A* algorithm (neither priority queue, nor closed set, nor stopping condition is modeled).
+Approach: **abstract optimality lemma** (without modeling the full priority queue), as suggested by #4048. Model: weighted graph whose arcs are explicit (`edge : V → V → Option NNReal`: `some w` = existing arc of weight `w`, possibly zero; `none` = no arc — #34880), paths as lists of vertices, valid paths (`IsValidPath`, `PathFrom`), admissible/consistent heuristic (restricted to existing arcs), optimal cost `optimalCost` built on valid paths and attained on a finite vertex type (`Astar/OptimalCost.lean`), `hStar` = "true optimal remaining cost" (lower bound on the cost of paths leading to the goal). Those original statements concern paths and optimal cost. A separate partial relational search model is now provided by `Astar.SearchState`; it does not prove algorithmic optimality.
 
 Companion notebooks (`Search-02-Uninformed-Python.ipynb` + `Search-03-Informed-Python.ipynb`, Search series, Part1-Foundations): pedagogical presentation + BFS-vs-A* counter-example on a weighted graph. The historical `Exploration_non_informée_et_informée_intro.ipynb` (formerly at Search root, archived 2026-07-03 in `../archive/`) covered the same material in a single document. The notebook wiring belongs to the Search series owner.
 
@@ -27,7 +27,7 @@ Companion notebooks (`Search-02-Uninformed-Python.ipynb` + `Search-03-Informed-P
 
 ## `Astar.lean` — top-level aggregator
 
-A pure aggregator that re-exports the six sub-modules of the lake: `Astar.Graph`, `Astar.Heuristic`, `Astar.Optimality`, `Astar.OptimalCost`, `Astar.Consistency`, `Astar.Examples`.
+An aggregator that re-exports `Astar.Graph`, `Astar.Heuristic`, `Astar.Optimality`, `Astar.OptimalCost`, `Astar.Consistency`, `Astar.Examples` and the partial operational model `Astar.SearchState`.
 
 Content of the sub-lake:
 
@@ -38,7 +38,7 @@ Content of the sub-lake:
 - `Astar.Consistency` — locality/globality bridge: **consistency** (local per-arc condition) **implies admissibility** (global per-path condition), by **telescoping** along the arcs; also carries the `g + h` bound without `hStar` (`consistent_prefix_bound`).
 - `Astar.Examples` — controlled witnesses on a three-vertex graph: absent arc rejected, zero-weight arc accepted, unreachable goal, and consistency restricted to existing arcs.
 
-Scope: these statements bear on **paths** and on the **optimal cost**, not on the A* **algorithm**: neither priority queue, nor closed set, nor stopping condition is modeled, and tree search is not distinguished from graph search (with or without reopening).
+Scope: `Astar.SearchState` adds a partial relational model of frontier selection, closed vertices and stopping, with a proof of path validity over finite runs. It is not an executable priority queue or a proof of termination, completeness or optimality; the reopening policy does not yet compare best known costs.
 
 i18n convention #4980 (sibling pair): the sub-lake applies the convention ratified 2026-07-04 by ai-01 — **canonical FR + EN sibling `_en.lean` per module**, distinct namespace (`Astar` ↔ `Astar_en`) to avoid any name collision. The present file (`Astar.lean`) is the canonical French root; its English monolingual sibling `Astar_en.lean` is strictly additive (same imports, same order, imports byte-identical to the bit).
 
@@ -156,7 +156,7 @@ Founding companion lemmas (issue #4048): elementary properties of the two centra
 
 Building block of the series (issue #4048, register #3801 — prong B "non-trivial problem"). We prove the **f-bound**: under an admissible heuristic, for every node `p.get i` of a path `p` going to the goal, `h(p.get i)` never exceeds the cost of the remaining suffix `pathCost (p.drop i)`. This is the mathematical core of the A* optimality argument (Hart, Nilsson & Raphael, 1968) — but **only this core**, in abstract form.
 
-The lake does **not** model the A* algorithm (no priority queue, no closed set, no returned path): there is therefore **no A* optimality theorem** here. The guarantee "admissible heuristic ⇒ A* returns a path of optimal cost" — **false** for the Graph-Search variant without re-opening (cf #14824) — is not proved.
+The lake now contains a partial relational model of search in `Astar.SearchState`, but no executable priority queue and **no A* optimality theorem**. The guarantee "admissible heuristic ⇒ A* returns a path of optimal cost" — **false** for the Graph-Search variant without re-opening (cf #14824) — is not proved.
 
 `hStar` is a "true optimal remaining cost": lower-bound property `IsTrueRemainingCost` (the abstract form, cf #4048).
 
@@ -188,7 +188,7 @@ If `p` goes from `start` to `goal`, then for any index `i`, the suffix `p.drop i
 
 Under an **admissible** heuristic, for every node `p.get i` of a path `p` going to the goal, `h(p.get i) ≤ pathCost(p.drop i)`: an admissible heuristic never exceeds the cost of the remaining suffix. This is the **f-bound** (`f = g + h`) at each node — the abstract core of the A* optimality argument (Hart, Nilsson & Raphael, 1968).
 
-**Scope — what this theorem does not say.** It bounds the heuristic by the suffix cost; it does **not** prove that A* returns a path of optimal cost. The lake models neither priority queue, nor closed set, nor returned path: the guarantee "admissible heuristic ⇒ optimal A*" (false for the Graph-Search variant without re-opening, cf #14824) is not a theorem of this lake. The `g + h` bound (prefix already traversed plus heuristic) follows by adding the prefix cost: `admissible_prefix_bound` below.
+**Scope — what this theorem does not say.** It bounds the heuristic by the suffix cost; it does **not** prove that A* returns a path of optimal cost. The partial search relation does not prove optimality: the guarantee "admissible heuristic ⇒ optimal A*" (false for the Graph-Search variant without re-opening, cf #14824) is not a theorem of this lake. The `g + h` bound (prefix already traversed plus heuristic) follows by adding the prefix cost: `admissible_prefix_bound` below.
 
 #### `admissible_prefix_bound` — theorem
 
@@ -272,7 +272,7 @@ Under the natural hypothesis `h(goal) = 0` (the heuristic vanishes at the goal),
 2. **The `g + h` bound** (`consistent_prefix_bound`): on a valid path `pre ++ x :: suf`, `pathCost(pre) + h(x) ≤ pathCost(pre ++ x :: suf)`, where `g` is the cost of the **prefix already traversed**. The same inequality already holds under admissibility alone (`admissible_prefix_bound`, in `Optimality.lean`); what consistency adds is obtaining it without `hStar`, and the growth of `f = g + h` along arcs (`consistent_implies_f_monotone`).
 3. **The optimal cost** (`optimalCost`, in `Astar/OptimalCost.lean`): it is the infimum of the costs of valid paths, **attained** by a path when the vertex type is finite (`exists_optimal_pathFrom`). A consistent heuristic vanishing at the goal bounds it from below (`consistent_le_optimalCost`).
 
-None of these statements is a theorem about the A* **algorithm**: the lake models neither the selection in the priority queue, nor the handling of closed vertices, nor stopping conditions, and does not distinguish tree search from graph search, with or without reopening. The guarantee "admissible heuristic ⇒ A* returns a path of optimal cost" is not proved there. See Hart, Nilsson & Raphael (1968).
+None of these path-bound statements is a theorem of operational A* optimality. `Astar.SearchState` separately models selection, closed vertices and stopping as a partial relation, distinguishing tree search from graph policies. The guarantee "admissible heuristic ⇒ A* returns a path of optimal cost" is not proved there. See Hart, Nilsson & Raphael (1968).
 
 ### `consistent_telescope` — theorem
 
@@ -302,9 +302,9 @@ The same inequality holds under admissibility alone (`admissible_prefix_bound`, 
 
 #### `consistent_implies_f_monotone` — theorem
 
-**Consistency ⟹ `f = g + h` monotone.** Target theorem #4048 phase 3 (`consistent_implies_monotone_f`). Under a **consistent** heuristic, the evaluation function `f = g + h` (cost already traversed `g` plus heuristic `h`) is **increasing** along existing arcs: if the cost already traversed progresses by the arc weight (`g n' = g n + cost n n'`), then `f` does not increase (`f n ≤ f n'`).
+**Consistency ⟹ `f = g + h` monotone.** Target theorem #4048 phase 3 (`consistent_implies_monotone_f`). Under a **consistent** heuristic, the evaluation function `f = g + h` (cost already traversed `g` plus heuristic `h`) is **increasing** along existing arcs: if the cost already traversed progresses by the arc weight (`g n' = g n + cost n n'`), then `f` does not decrease (`f n ≤ f n'`).
 
-**Scope — what this theorem does not say.** This is the mathematical inequality that grounds, in the usual presentations of A*, the absence of re-expansion of closed vertices. "No re-expansion" itself assumes a priority queue and a closed set, which the lake does not model: it is not a theorem of this lake.
+**Scope — what this theorem does not say.** This is the mathematical inequality that grounds, in the usual presentations of A*, the absence of re-expansion of closed vertices. The partial relational frontier and closed-set model does not yet prove the optimality property justifying this policy.
 
 **Proof**: `g n' + h n' = g n + cost n n' + h n' ≥ g n + h n` by consistency (`h n ≤ cost n n' + h n'`), hence `linarith` after rewriting `g n'`.
 

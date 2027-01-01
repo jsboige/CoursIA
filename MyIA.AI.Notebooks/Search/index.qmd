@@ -88,13 +88,13 @@ listing:
 
 ## Vue d'ensemble
 
-La série Search comporte **19+ notebooks** répartis en **3 parties** complémentaires. Chaque notebook est exécuté et commité avec ses sorties (règle C.2), prêts à explorer.
+La série Search comporte des notebooks répartis en **3 parties** complémentaires. Le [catalogue](../../COURSE_CATALOG.generated.md) donne l'inventaire à jour et les statuts des carnets : leur nombre n'est pas recopié ici. Chaque notebook est exécuté et commité avec ses sorties (règle C.2), prêts à explorer.
 
-| Partie | Notebooks | Focus pédagogique |
-|--------|-----------|-------------------|
-| **Part1-Foundations** | 16 (+1 companion formel) | Exploration uninformed/informed, recherche arborescente, A*, MCTS, PDB, LDS, Weighted A* |
-| **Part2-CSP** | 5 | Satisfaction de contraintes, cohérence, propagation, scheduling |
-| **Part4-Metaheuristics** | 18 | MGS — métaheuristiques hybrides avec analyse de paysage |
+| Partie | Focus pédagogique |
+|--------|-------------------|
+| **Part1-Foundations** | Exploration uninformed/informed, recherche arborescente, A*, MCTS, PDB, LDS, Weighted A* |
+| **Part2-CSP** | Satisfaction de contraintes, cohérence, propagation, scheduling |
+| **Part4-Metaheuristics** | MGS — métaheuristiques hybrides avec analyse de paysage |
 
 **Kernels** : python3 · **GPU** : non · **Prérequis** : AUCUN — série adaptée à un premier contact avec l'IA.
 

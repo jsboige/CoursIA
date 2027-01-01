@@ -23,7 +23,7 @@ Trois visages, trois statuts épistémiques distincts, et c'est le sujet du carn
 
 **Organes** : `ict.life` porté inline (BCL seule, aucun NuGet). **Notebook pédagogique** : des exercices jalonnent le texte.
 
-**Navigation** : [Index](README.md) | Suivant dans la série : [ICT-02 — Trajectoires de $\Phi$](ICT-02-PhiTrajectories-CSharp.ipynb) | Matériau phase-zero : [ICT-Life](ICT-Life-SubstratCertifie-Python.ipynb) | Pour aller plus loin, jamais prérequis — la série reviendra au Jeu de la Vie quand elle aura ses instruments : [ICT-32](ICT-32-StratificationCausaleLife-Python.ipynb) après ICT-04 (émergence causale), [ICT-31](ICT-31-ContrasteTroisSubstrats-Python.ipynb) après ICT-08/09 (contraste des substrats), [ICT-33](ICT-33-SoupCollisions-Python.ipynb) (batterie de collisions et soupes)
+**Navigation** : [Index](README.md) | Suivant dans la série : [ICT-02 — Trajectoires de $\Phi$](ICT-02-PhiTrajectories-CSharp.ipynb) | Matériau phase-zero : [ICT-Life](ICT-01b-Life-SubstratCertifie-Python.ipynb) | Pour aller plus loin, jamais prérequis — la série reviendra au Jeu de la Vie quand elle aura ses instruments : [ICT-32](ICT-32-StratificationCausaleLife-Python.ipynb) après ICT-04 (émergence causale), [ICT-31](ICT-31-ContrasteTroisSubstrats-Python.ipynb) après ICT-08/09 (contraste des substrats), [ICT-33](ICT-33-SoupCollisions-Python.ipynb) (batterie de collisions et soupes)
 
 **Jumeau Python** → [ICT-01-UniverselFragile-Python](ICT-01-UniverselFragile-Python.ipynb) — le carnet d'origine, en Python.",,,,,,,,7a8197bb8e50642b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-001,markdown,fr,0c5285cc1505b6e4,> **Statut épistémique** — **Sans verdict à ce jour** : la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne pas encore ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,0c5285cc1505b6e4,,,,,,,,,,,,,,,
@@ -928,7 +928,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-024,m
 
 **Organes** : `ict.life` porté inline (BCL seule) ; `scripts/lean/count_code_sorry.py` (sentinelle de localisation de la racine du dépôt, non importé) — **Notebook pédagogique** : des exercices jalonnent le texte.
 
-**Navigation** : [Index](README.md) | Suivant : [ICT-02 — Trajectoires de $\Phi$](ICT-02-PhiTrajectories-CSharp.ipynb) | Matériau phase-zero : [ICT-Life](ICT-Life-SubstratCertifie-Python.ipynb) | Pour aller plus loin, jamais prérequis : [ICT-32](ICT-32-StratificationCausaleLife-Python.ipynb) après ICT-04 (émergence causale) · [ICT-31](ICT-31-ContrasteTroisSubstrats-Python.ipynb) après ICT-08/09 (contraste des substrats) · [ICT-33](ICT-33-SoupCollisions-Python.ipynb) (batterie de collisions et soupes) | [jumeau Python](ICT-01-UniverselFragile-Python.ipynb)
+**Navigation** : [Index](README.md) | Suivant : [ICT-02 — Trajectoires de $\Phi$](ICT-02-PhiTrajectories-CSharp.ipynb) | Matériau phase-zero : [ICT-Life](ICT-01b-Life-SubstratCertifie-Python.ipynb) | Pour aller plus loin, jamais prérequis : [ICT-32](ICT-32-StratificationCausaleLife-Python.ipynb) après ICT-04 (émergence causale) · [ICT-31](ICT-31-ContrasteTroisSubstrats-Python.ipynb) après ICT-08/09 (contraste des substrats) · [ICT-33](ICT-33-SoupCollisions-Python.ipynb) (batterie de collisions et soupes) | [jumeau Python](ICT-01-UniverselFragile-Python.ipynb)
 
 > Carnet issu de l'EPIC #26534.",,,,,,,,4c413afb98f1b1d5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,700a1939,markdown,fr,5090b03259227133,"# ICT-01 — Universel, fragile : le substrat témoin au palier 0
@@ -955,7 +955,7 @@ Trois visages, trois statuts épistémiques distincts, et c'est le sujet du carn
 
 **Modules** : `ict/life.py`, `scripts/lean/count_code_sorry.py`. **Notebook pédagogique** : des exercices jalonnent le texte.
 
-**Navigation** : [Index](README.md) | Suivant dans la série : [ICT-02 — Trajectoires de $\Phi$](ICT-02-PhiTrajectories-Python.ipynb) | Matériau phase-zero : [ICT-Life](ICT-Life-SubstratCertifie-Python.ipynb) | Pour aller plus loin, jamais prérequis — la série reviendra au Jeu de la Vie quand elle aura ses instruments : [ICT-32](ICT-32-StratificationCausaleLife-Python.ipynb) après ICT-04 (émergence causale), [ICT-31](ICT-31-ContrasteTroisSubstrats-Python.ipynb) après ICT-08/09 (contraste des substrats), [ICT-33](ICT-33-SoupCollisions-Python.ipynb) (batterie de collisions et soupes)
+**Navigation** : [Index](README.md) | Suivant dans la série : [ICT-02 — Trajectoires de $\Phi$](ICT-02-PhiTrajectories-Python.ipynb) | Matériau phase-zero : [ICT-Life](ICT-01b-Life-SubstratCertifie-Python.ipynb) | Pour aller plus loin, jamais prérequis — la série reviendra au Jeu de la Vie quand elle aura ses instruments : [ICT-32](ICT-32-StratificationCausaleLife-Python.ipynb) après ICT-04 (émergence causale), [ICT-31](ICT-31-ContrasteTroisSubstrats-Python.ipynb) après ICT-08/09 (contraste des substrats), [ICT-33](ICT-33-SoupCollisions-Python.ipynb) (batterie de collisions et soupes)
 
 **Jumeau C#** → [ICT-01-UniverselFragile-CSharp](ICT-01-UniverselFragile-CSharp.ipynb) — le même carnet, porté en C#.",,,,,,,,5090b03259227133,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,66d749a9,markdown,fr,0c5285cc1505b6e4,> **Statut épistémique** — **Sans verdict à ce jour** : la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne pas encore ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,0c5285cc1505b6e4,,,,,,,,,,,,,,,
@@ -1267,7 +1267,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,2184404f,m
 
 **Modules** : `ict/life.py`, `scripts/lean/count_code_sorry.py` — **Notebook pédagogique** : des exercices jalonnent le texte.
 
-**Navigation** : [Index](README.md) | Suivant : [ICT-02 — Trajectoires de $\Phi$](ICT-02-PhiTrajectories-Python.ipynb) | Matériau phase-zero : [ICT-Life](ICT-Life-SubstratCertifie-Python.ipynb) | Pour aller plus loin, jamais prérequis : [ICT-32](ICT-32-StratificationCausaleLife-Python.ipynb) après ICT-04 (émergence causale) · [ICT-31](ICT-31-ContrasteTroisSubstrats-Python.ipynb) après ICT-08/09 (contraste des substrats) · [ICT-33](ICT-33-SoupCollisions-Python.ipynb) (batterie de collisions et soupes) | [jumeau C#](ICT-01-UniverselFragile-CSharp.ipynb)",,,,,,,,244e9860af4544bd,,,,,,,,,,,,,,,
+**Navigation** : [Index](README.md) | Suivant : [ICT-02 — Trajectoires de $\Phi$](ICT-02-PhiTrajectories-Python.ipynb) | Matériau phase-zero : [ICT-Life](ICT-01b-Life-SubstratCertifie-Python.ipynb) | Pour aller plus loin, jamais prérequis : [ICT-32](ICT-32-StratificationCausaleLife-Python.ipynb) après ICT-04 (émergence causale) · [ICT-31](ICT-31-ContrasteTroisSubstrats-Python.ipynb) après ICT-08/09 (contraste des substrats) · [ICT-33](ICT-33-SoupCollisions-Python.ipynb) (batterie de collisions et soupes) | [jumeau C#](ICT-01-UniverselFragile-CSharp.ipynb)",,,,,,,,244e9860af4544bd,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-02-PhiTrajectories-CSharp.ipynb,cell-000,markdown,fr,39ce8ac54e9a4596,"# ICT-02 — Trajectoires de $\Phi$
 
 **Série ICT** | Précédent : [ICT-46-Strate7-FreeCoordinates](./ICT-46-Strate7-FreeCoordinates-Python.ipynb) | Suivant : [ICT-05-AttractorLandscapesEWS](./ICT-05-AttractorLandscapesEWS-Python.ipynb) | [↑ Série ICT](README.md) | [Version Python](./ICT-02-PhiTrajectories-Python.ipynb)
@@ -40499,7 +40499,7 @@ La chaîne étudiée est : information → quotients / fibres → transports →
 
 Les expériences comparent un recollement sain et un recollement cassé. Le témoin doit payer : un signal de défaut sans cycle exploitable ne suffit pas. La variante -b détermine si le résultat dépend du choix de marge. Le notebook conduit ainsi du recouvrement imposé par le substrat à une vérification empirique de compatibilité et à une tentative falsifiable de détecter son défaut.
 
-**Prérequis.** [ICT-Life-SubstratCertifie-Python](../ICT-Life-SubstratCertifie-Python.ipynb) (certificat B3/S23 et pont Lean `hashlife_correct`), [ICT-31-ContrasteTroisSubstrats-Python](../ICT-31-ContrasteTroisSubstrats-Python.ipynb), bases C#. Dépendances externes : ScottPlot.
+**Prérequis.** [ICT-Life-SubstratCertifie-Python](../ICT-01b-Life-SubstratCertifie-Python.ipynb) (certificat B3/S23 et pont Lean `hashlife_correct`), [ICT-31-ContrasteTroisSubstrats-Python](../ICT-31-ContrasteTroisSubstrats-Python.ipynb), bases C#. Dépendances externes : ScottPlot.
 
 **Durée estimée.** Environ 1 h.
 
@@ -40518,7 +40518,7 @@ Hashlife nous offre le contre-exemple canonique. L'algorithme de Gosper decoupe 
 - **Transport** : quand la memo reutilise une valeur calculee ailleurs, la valeur *voyage* le long de la fibre.
 - **Condition de compatibilite** : deux macrocells voisines se chevauchent sur une bande frontiere ; la regle de Life (voisinage de Moore, rayon 1) fait que l'avenir d'une cellule de bord depend de cette bande. Une cle qui l'oublie recolle deux sections incompatibles.
 
-Le pont Lean ([ICT-Life, §5](../ICT-Life-SubstratCertifie-Python.ipynb)) certifie le cas general : `hashlife_correct` dans `conway_lean/Conway/Life/HashlifeCorrectness.lean` prouve que l'evaluation Hashlife et la simulation naive produisent **le meme film**. Ce notebook rend cette compatibilite **mesurable sur instances** — puis la casse exprès, pour voir si le defaut se convertit en temoin exploitable.",,,,,,,,9c726c37b28da7e3,,,,,,,,,,,,,,,
+Le pont Lean ([ICT-Life, §5](../ICT-01b-Life-SubstratCertifie-Python.ipynb)) certifie le cas general : `hashlife_correct` dans `conway_lean/Conway/Life/HashlifeCorrectness.lean` prouve que l'evaluation Hashlife et la simulation naive produisent **le meme film**. Ce notebook rend cette compatibilite **mesurable sur instances** — puis la casse exprès, pour voir si le defaut se convertit en temoin exploitable.",,,,,,,,9c726c37b28da7e3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15k-RecollementMacroCells-CSharp.ipynb,cell-004,code,fr,f90e49b24faa94fb,"using System;
 using System.Globalization;
 using System.Collections.Generic;
@@ -40621,7 +40621,7 @@ Console.WriteLine($""  bloc 2x2: periode            = {periode(bloc)}      (atte
 Console.WriteLine($""  glider  : pas / case diag.   = {pas_diagonal(glider)}      (attendu 4 -> c/4)"");",,,,,,,,f90e49b24faa94fb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15k-RecollementMacroCells-CSharp.ipynb,cell-005,markdown,fr,5dfa49f423eb799b,"### Lecture — le moteur herite du certificat
 
-`blinker` p=2, `bloc` p=1, `glider` 4 pas par case diagonale (vitesse c/4) : le moteur reproduit les constantes canoniques du substrat certifie [ICT-Life-SubstratCertifie-Python](../ICT-Life-SubstratCertifie-Python.ipynb), lui-meme adosse au theoreme `hashlife_correct` prouve dans `conway_lean` (ICT-Life §5). Toute divergence mesuree dans la suite sera donc attributable au **recollement**, pas au moteur.",,,,,,,,5dfa49f423eb799b,,,,,,,,,,,,,,,
+`blinker` p=2, `bloc` p=1, `glider` 4 pas par case diagonale (vitesse c/4) : le moteur reproduit les constantes canoniques du substrat certifie [ICT-Life-SubstratCertifie-Python](../ICT-01b-Life-SubstratCertifie-Python.ipynb), lui-meme adosse au theoreme `hashlife_correct` prouve dans `conway_lean` (ICT-Life §5). Toute divergence mesuree dans la suite sera donc attributable au **recollement**, pas au moteur.",,,,,,,,5dfa49f423eb799b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15k-RecollementMacroCells-CSharp.ipynb,cell-006,markdown,fr,289e791340c238af,"## 2. Le cadre macrocell : patch, cle canonique, memo
 
 Le vocabulaire du §1 devient trois fonctions :
@@ -41218,11 +41218,11 @@ Ce que le strand 15b-15i n'avait pas — et que ce notebook pose :
 
 - Chantier de recollement : issue #12206; constat antérieur de trivialité : issue #7744; série ICT : issue #4588.
 - R. W. Gosper, *Hash Life*, mémo, 1984.
-- Prérequis et navigation : [ICT-Life-SubstratCertifie-Python](../ICT-Life-SubstratCertifie-Python.ipynb), [ICT-31-ContrasteTroisSubstrats-Python](../ICT-31-ContrasteTroisSubstrats-Python.ipynb), `conway_lean/Conway/Life/HashlifeCorrectness.lean`.
+- Prérequis et navigation : [ICT-Life-SubstratCertifie-Python](../ICT-01b-Life-SubstratCertifie-Python.ipynb), [ICT-31-ContrasteTroisSubstrats-Python](../ICT-31-ContrasteTroisSubstrats-Python.ipynb), `conway_lean/Conway/Life/HashlifeCorrectness.lean`.
 - **Jumeau Python** → [ICT-15k-RecollementMacroCells-Python](ICT-15k-RecollementMacroCells-Python.ipynb) — le carnet d'origine, en Python.",,,,,,,,e968d96c73054650,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15k-RecollementMacroCells-CSharp.ipynb,cell-036,markdown,fr,67def240fcd959a2,"## Pour aller plus loin
 
-- Le substrat certifié et le Hashlife formel : [ICT-Life — SubstratCertifié](../ICT-Life-SubstratCertifie-Python.ipynb), et `conway_lean/Conway/Life/HashlifeCorrectness.lean` pour la version preuve.
+- Le substrat certifié et le Hashlife formel : [ICT-Life — SubstratCertifié](../ICT-01b-Life-SubstratCertifie-Python.ipynb), et `conway_lean/Conway/Life/HashlifeCorrectness.lean` pour la version preuve.
 - Le contraste trois substrats : [ICT-31](../ICT-31-ContrasteTroisSubstrats-Python.ipynb).
 - Le volet 2 de #12206 (banc de recollement de lectures hétérogènes) et le volet 3 (`Descent.lean`) restent à brancher — voir la section Limites honnêtes ci-dessus.
 - Revenir au [cadrage de la série](../ICT-0-Framing.md).",,,,,,,,67def240fcd959a2,,,,,,,,,,,,,,,
@@ -41246,7 +41246,7 @@ La chaîne étudiée est : information → quotients / fibres → transports →
 
 Les expériences comparent un recollement sain et un recollement cassé. Le témoin doit payer : un signal de défaut sans cycle exploitable ne suffit pas. La variante -b détermine si le résultat dépend du choix de marge. Le notebook conduit ainsi du recouvrement imposé par le substrat à une vérification empirique de compatibilité et à une tentative falsifiable de détecter son défaut.
 
-**Prérequis.** [ICT-Life-SubstratCertifie-Python](../ICT-Life-SubstratCertifie-Python.ipynb) (certificat B3/S23 et pont Lean `hashlife_correct`), [ICT-31-ContrasteTroisSubstrats-Python](../ICT-31-ContrasteTroisSubstrats-Python.ipynb), bases NumPy. Dépendances externes : `numpy` et `matplotlib`.
+**Prérequis.** [ICT-Life-SubstratCertifie-Python](../ICT-01b-Life-SubstratCertifie-Python.ipynb) (certificat B3/S23 et pont Lean `hashlife_correct`), [ICT-31-ContrasteTroisSubstrats-Python](../ICT-31-ContrasteTroisSubstrats-Python.ipynb), bases NumPy. Dépendances externes : `numpy` et `matplotlib`.
 
 **Durée estimée.** Environ 1 h.
 
@@ -41267,7 +41267,7 @@ Hashlife nous offre le contre-exemple canonique. L'algorithme de Gosper decoupe 
 - **Transport** : quand la memo reutilise une valeur calculee ailleurs, la valeur *voyage* le long de la fibre.
 - **Condition de compatibilite** : deux macrocells voisines se chevauchent sur une bande frontiere ; la regle de Life (voisinage de Moore, rayon 1) fait que l'avenir d'une cellule de bord depend de cette bande. Une cle qui l'oublie recolle deux sections incompatibles.
 
-Le pont Lean ([ICT-Life, §5](../ICT-Life-SubstratCertifie-Python.ipynb)) certifie le cas general : `hashlife_correct` dans `conway_lean/Conway/Life/HashlifeCorrectness.lean` prouve que l'evaluation Hashlife et la simulation naive produisent **le meme film**. Ce notebook rend cette compatibilite **mesurable sur instances** — puis la casse exprès, pour voir si le defaut se convertit en temoin exploitable.
+Le pont Lean ([ICT-Life, §5](../ICT-01b-Life-SubstratCertifie-Python.ipynb)) certifie le cas general : `hashlife_correct` dans `conway_lean/Conway/Life/HashlifeCorrectness.lean` prouve que l'evaluation Hashlife et la simulation naive produisent **le meme film**. Ce notebook rend cette compatibilite **mesurable sur instances** — puis la casse exprès, pour voir si le defaut se convertit en temoin exploitable.
 ",,,,,,,,9c726c37b28da7e3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15k-RecollementMacroCells-Python.ipynb,calib,code,fr,cc4c6b7656395780,"import numpy as np
 
@@ -41326,7 +41326,7 @@ print(f""  glider  : pas / case diag.   = {pas_diagonal(glider)}      (attendu 4
 ",,,,,,,,cc4c6b7656395780,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15k-RecollementMacroCells-Python.ipynb,calib_lect,markdown,fr,5dfa49f423eb799b,"### Lecture — le moteur herite du certificat
 
-`blinker` p=2, `bloc` p=1, `glider` 4 pas par case diagonale (vitesse c/4) : le moteur reproduit les constantes canoniques du substrat certifie [ICT-Life-SubstratCertifie-Python](../ICT-Life-SubstratCertifie-Python.ipynb), lui-meme adosse au theoreme `hashlife_correct` prouve dans `conway_lean` (ICT-Life §5). Toute divergence mesuree dans la suite sera donc attributable au **recollement**, pas au moteur.
+`blinker` p=2, `bloc` p=1, `glider` 4 pas par case diagonale (vitesse c/4) : le moteur reproduit les constantes canoniques du substrat certifie [ICT-Life-SubstratCertifie-Python](../ICT-01b-Life-SubstratCertifie-Python.ipynb), lui-meme adosse au theoreme `hashlife_correct` prouve dans `conway_lean` (ICT-Life §5). Toute divergence mesuree dans la suite sera donc attributable au **recollement**, pas au moteur.
 ",,,,,,,,5dfa49f423eb799b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15k-RecollementMacroCells-Python.ipynb,s2,markdown,fr,289e791340c238af,"## 2. Le cadre macrocell : patch, cle canonique, memo
 
@@ -41807,11 +41807,11 @@ Ce que le strand 15b-15i n'avait pas — et que ce notebook pose :
 
 - Chantier de recollement : issue #12206; constat antérieur de trivialité : issue #7744; série ICT : issue #4588.
 - R. W. Gosper, *Hash Life*, mémo, 1984.
-- Prérequis et navigation : [ICT-Life-SubstratCertifie-Python](../ICT-Life-SubstratCertifie-Python.ipynb), [ICT-31-ContrasteTroisSubstrats-Python](../ICT-31-ContrasteTroisSubstrats-Python.ipynb), `conway_lean/Conway/Life/HashlifeCorrectness.lean`.
+- Prérequis et navigation : [ICT-Life-SubstratCertifie-Python](../ICT-01b-Life-SubstratCertifie-Python.ipynb), [ICT-31-ContrasteTroisSubstrats-Python](../ICT-31-ContrasteTroisSubstrats-Python.ipynb), `conway_lean/Conway/Life/HashlifeCorrectness.lean`.
 - **Jumeau C#** → [ICT-15k-RecollementMacroCells-CSharp](ICT-15k-RecollementMacroCells-CSharp.ipynb) — le même carnet, porté en C#.",,,,,,,,35382366986e6c3a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15k-RecollementMacroCells-Python.ipynb,24beb0b3,markdown,fr,67def240fcd959a2,"## Pour aller plus loin
 
-- Le substrat certifié et le Hashlife formel : [ICT-Life — SubstratCertifié](../ICT-Life-SubstratCertifie-Python.ipynb), et `conway_lean/Conway/Life/HashlifeCorrectness.lean` pour la version preuve.
+- Le substrat certifié et le Hashlife formel : [ICT-Life — SubstratCertifié](../ICT-01b-Life-SubstratCertifie-Python.ipynb), et `conway_lean/Conway/Life/HashlifeCorrectness.lean` pour la version preuve.
 - Le contraste trois substrats : [ICT-31](../ICT-31-ContrasteTroisSubstrats-Python.ipynb).
 - Le volet 2 de #12206 (banc de recollement de lectures hétérogènes) et le volet 3 (`Descent.lean`) restent à brancher — voir la section Limites honnêtes ci-dessus.
 - Revenir au [cadrage de la série](../ICT-0-Framing.md).",,,,,,,,67def240fcd959a2,,,,,,,,,,,,,,,
@@ -48241,11 +48241,11 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14-ArrowOfTimeReversibilization-Python.ipyn
 - **ICT-19** (Enjeu battery) — la batterie I_stake d'auto-maintien, l'autre jambe que l'index d'agentivité ne capte pas.
 - **ICT-8 / ICT-9 / ICT-13** — les substrats S2, S4/S5 et S3 de ce panel, chacun dans son carnet de la série.
 - Le lien avec les early-warning signals d'ICT-8 : un signal précurseur se lit comme un épuisement de budget de réversibilité.",,,,,,,,1a358343e7497708,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14b-ReversibilityBudget-CSharp.ipynb,cell-000,markdown,fr,6e636dd2db4aa8d5,"# ICT-18b — Budget de réversibilité : la jambe « fin » de la réversibilisation — jumeau C#
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14b-ReversibilityBudget-CSharp.ipynb,cell-000,markdown,fr,0dc2d0a090fb2808,"# ICT-18b — Budget de réversibilité : la jambe « fin » de la réversibilisation — jumeau C#
 
 > *Integrated Causal Trajectories*. Pont avec [ICT-18](ICT-14-ArrowOfTimeReversibilization-Python.ipynb) (le *moyen*), [ICT-19](ICT-15-EnjeuBattery-Python.ipynb) (l'*enjeu*), [ICT-05](ICT-05-AttractorLandscapesEWS-Python.ipynb) / [ICT-05b](ICT-05b-AgencyRegeneration-Python.ipynb) / [ICT-13](ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb).
 
-**Navigation** : [README](README.md) | [ICT-0-Framing](ICT-0-Framing.md) | [sous-serie ICT-19](ICT-15-EnjeuBattery-Python.ipynb) -> [ICT-20](lentilles/ICT-20-FeatureCatastrophes-Python.ipynb) | [ICT-48 -- Origami Wolfram, pli 2](ICT-14d-WolframClasses-ThermoSignature-Python.ipynb) | [Suivant >>](ICT-18c-FlecheCompression-MDL-Python.ipynb) | [jumeau Python](ICT-14b-ReversibilityBudget-Python.ipynb)
+**Navigation** : [README](README.md) | [ICT-0-Framing](ICT-0-Framing.md) | [sous-serie ICT-19](ICT-15-EnjeuBattery-Python.ipynb) -> [ICT-20](lentilles/ICT-20-FeatureCatastrophes-Python.ipynb) | [ICT-48 -- Origami Wolfram, pli 2](ICT-14d-WolframClasses-ThermoSignature-Python.ipynb) | [Suivant >>](ICT-14c-FlecheCompression-MDL-Python.ipynb) | [jumeau Python](ICT-14b-ReversibilityBudget-Python.ipynb)
 
 ***
 
@@ -48253,7 +48253,7 @@ ICT-18 a outillé le **moyen** de la réversibilisation — la production d'entr
 
 La lecture-ressource tient en une phrase : *résister à l'entropie coûte, et ce que cette dépense **permet** est la capacité de revenir — la compétence de régénération au sens de Levin.* Ce notebook mesure cette capacité comme la **fraction de perturbations** depuis lesquelles le système regagne sa région de consigne en moins de $\tau$ pas (version *espace d'états*, primaire, robuste), et la compare à la **distance à la projection réversible $P_\text{rev}$** (version *travail*, secondaire, issue de `ict/time_arrow.py`).
 
-Trois prédictions falsifiables sont **pré-enregistrées** (section suivante) **avant** les cellules qui les testent. Un verdict de dissociation ou d'échec est un résultat, pas un échec de livraison.",,,,,,,,6e636dd2db4aa8d5,,,,,,,,,,,,,,,
+Trois prédictions falsifiables sont **pré-enregistrées** (section suivante) **avant** les cellules qui les testent. Un verdict de dissociation ou d'échec est un résultat, pas un échec de livraison.",,,,,,,,0dc2d0a090fb2808,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14b-ReversibilityBudget-CSharp.ipynb,cell-001,markdown,fr,baa14bcb679954c2,"> **Statut épistémique** — 3 claims, verdicts distingués :
 > - **reproduit dans le modèle** : Le budget `B_state` s'épuise au pli de bifurcation.
 > - **reproduit dans le modèle** : Dissiper plus (↑ σ) ne régénère pas plus (B_state stable).
@@ -49351,11 +49351,11 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14b-ReversibilityBudget-CSharp.ipynb,cell-0
 ***
 
 > Carnet issu de l'EPIC #26534.",,,,,,,,10cfbb4b98a438c1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14b-ReversibilityBudget-Python.ipynb,header,markdown,fr,bc9fd579a3e178f1,"# ICT-18b — Budget de réversibilité : la jambe « fin » de la réversibilisation
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14b-ReversibilityBudget-Python.ipynb,header,markdown,fr,b6d193f5172b88f4,"# ICT-18b — Budget de réversibilité : la jambe « fin » de la réversibilisation
 
 > *Integrated Causal Trajectories*. Pont avec [ICT-18](ICT-14-ArrowOfTimeReversibilization-Python.ipynb) (le *moyen*), [ICT-19](ICT-15-EnjeuBattery-Python.ipynb) (l'*enjeu*), [ICT-05](ICT-05-AttractorLandscapesEWS-Python.ipynb) / [ICT-05b](ICT-05b-AgencyRegeneration-Python.ipynb) / [ICT-13](ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb).
 
-**Navigation** : [README](README.md) | [ICT-0-Framing](ICT-0-Framing.md) | [sous-serie ICT-19](ICT-15-EnjeuBattery-Python.ipynb) -> [ICT-20](lentilles/ICT-20-FeatureCatastrophes-Python.ipynb) | [ICT-48 -- Origami Wolfram, pli 2](ICT-14d-WolframClasses-ThermoSignature-Python.ipynb) | [Suivant >>](ICT-18c-FlecheCompression-MDL-Python.ipynb) | [jumeau C#](ICT-14b-ReversibilityBudget-CSharp.ipynb)
+**Navigation** : [README](README.md) | [ICT-0-Framing](ICT-0-Framing.md) | [sous-serie ICT-19](ICT-15-EnjeuBattery-Python.ipynb) -> [ICT-20](lentilles/ICT-20-FeatureCatastrophes-Python.ipynb) | [ICT-48 -- Origami Wolfram, pli 2](ICT-14d-WolframClasses-ThermoSignature-Python.ipynb) | [Suivant >>](ICT-14c-FlecheCompression-MDL-Python.ipynb) | [jumeau C#](ICT-14b-ReversibilityBudget-CSharp.ipynb)
 
 ***
 
@@ -49363,7 +49363,7 @@ ICT-18 a outillé le **moyen** de la réversibilisation — la production d'entr
 
 La lecture-ressource tient en une phrase : *résister à l'entropie coûte, et ce que cette dépense **permet** est la capacité de revenir — la compétence de régénération au sens de Levin.* Ce notebook mesure cette capacité comme la **fraction de perturbations** depuis lesquelles le système regagne sa région de consigne en moins de $\tau$ pas (version *espace d'états*, primaire, robuste), et la compare à la **distance à la projection réversible $P_\text{rev}$** (version *travail*, secondaire, issue de `ict/time_arrow.py`).
 
-Trois prédictions falsifiables sont **pré-enregistrées** (section suivante) **avant** les cellules qui les testent. Un verdict de dissociation ou d'échec est un résultat, pas un échec de livraison.",,,,,,,,bc9fd579a3e178f1,,,,,,,,,,,,,,,
+Trois prédictions falsifiables sont **pré-enregistrées** (section suivante) **avant** les cellules qui les testent. Un verdict de dissociation ou d'échec est un résultat, pas un échec de livraison.",,,,,,,,b6d193f5172b88f4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14b-ReversibilityBudget-Python.ipynb,c49939e9,markdown,fr,baa14bcb679954c2,"> **Statut épistémique** — 3 claims, verdicts distingués :
 > - **reproduit dans le modèle** : Le budget `B_state` s'épuise au pli de bifurcation.
 > - **reproduit dans le modèle** : Dissiper plus (↑ σ) ne régénère pas plus (B_state stable).
@@ -49713,7 +49713,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14b-ReversibilityBudget-Python.ipynb,fin000
 - **ICT-19** (Enjeu battery) — la jambe « enjeu » : l'auto-maintien mesuré comme une batterie I_stake.
 - **ICT-8** (Attractor landscapes / EWS) — les early-warning signals que la lecture-ressource unifie ici : un signal précurseur est un épuisement de budget.
 - **ICT-13** (Axelrod) — le substrat S3 de la prédiction P3, dans son carnet de la série.",,,,,,,,d5d33bb974448d61,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,daf6be1c,markdown,fr,83c3f671da898c5b,"# ICT-18c — La flèche du temps relue en compression
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,daf6be1c,markdown,fr,83c3f671da898c5b,"# ICT-18c — La flèche du temps relue en compression
 
 **Navigation** : [<< ICT-18b](ICT-14b-ReversibilityBudget-Python.ipynb) | [README](README.md) | [ICT-19 >>](ICT-15-EnjeuBattery-Python.ipynb)
 
@@ -49724,7 +49724,7 @@ Ruffini décompose le coût d'une description en deux termes (§4.7) : `L`, la l
 **Le résultat, annoncé d'entrée.** Sur un tableau auto-triant (`n = 12`, deux régimes), le **MDL total ne désigne pas la bonne flèche** : il donne même un léger avantage au sens inversé, et le **profil du résidu est plat**. Les deux grandeurs nommées par C2 sont donc **réfutées comme porteuses de la flèche** — et la réfutation n'est pas une affaire de bruit : pour un code adaptatif à alphabet fixe, le coût total est **exactement invariant par renversement** (mesuré ici à `0,0` bit près), parce qu'il ne dépend que des comptes finaux. Ce qui porte la flèche, en revanche, est mesuré : un jumeau **réversibilisé** de la même trajectoire se décrit **1,7 fois plus court** (régime entraîné), alors que sa production d'entropie est nulle et que son erreur de bilan détaillé vaut `10⁻⁸`. La flèche est dans l'**excès de description** sur ce jumeau, pas dans l'asymétrie avant/arrière — ce que Ruffini énonçait lui-même : « it is certainly not a property of the data itself » (§4.4).
 
 Le carnet déroule le protocole, publie les six nombres, et calcule les verdicts **à partir des seuils scellés** — y compris quand ils contredisent l'hypothèse de départ.",,,,,,,,83c3f671da898c5b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,65fb5ecb,markdown,fr,c166d8db5a60d6ba,"## 1. Ce que dit la source, mot pour mot
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,65fb5ecb,markdown,fr,c166d8db5a60d6ba,"## 1. Ce que dit la source, mot pour mot
 
 Trois passages portent C2 ; ils sont relus sur la copie archivée (612 174 octets, SHA-256 `ff47303e…52e72`, `G:\Mon Drive\MyIA\IA\Bibliographie IA\InformationTheory\`), pas sur un résumé :
 
@@ -49733,7 +49733,7 @@ Trois passages portent C2 ; ils sont relus sur la copie archivée (612 174 octet
 - **§4.4, p. 55** : « Is this a problem related to the Kolmogorov Complexity of the Past and of the Future? It is certainly not a property of the data itself. »
 
 La troisième phrase est une **prédiction** : si l'asymétrie passé/futur n'est pas une propriété de la donnée, alors un code qui ne voit que la donnée — c'est le cas d'un MDL à deux parties — ne doit pas la trouver. Le banc est construit pour que cette prédiction puisse être démentie, pas pour l'illustrer.",,,,,,,,c166d8db5a60d6ba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,04a1aa13,markdown,fr,9bec72ab73c9f6e1,"## 2. La question, et ce qui est scellé
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,04a1aa13,markdown,fr,9bec72ab73c9f6e1,"## 2. La question, et ce qui est scellé
 
 Trois lectures possibles de « la flèche du temps relue en compression » :
 
@@ -49744,7 +49744,7 @@ Trois lectures possibles de « la flèche du temps relue en compression » :
 | **H3** | la flèche est dans l'**excès sur un jumeau réversibilisé** | la donnée seule ne suffit pas ; la dynamique porte l'asymétrie |
 
 L'instance (`n = 12`, graine `4242`), les seuils, le plancher de bruit et la règle de verdict sont **fixés dans le pré-enregistrement**, avant ce carnet, et ne sont pas recalibrés ici. La clause de réfutation de l'issue est reprise telle quelle : la revendication tombe si les grandeurs **ne sont pas monotones** le long de la trajectoire réelle, ou si elles **ne distinguent pas** la réelle de son inversée.",,,,,,,,9bec72ab73c9f6e1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,b295842b,code,fr,78fc0d18b2ab5983,"import io
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,b295842b,code,fr,78fc0d18b2ab5983,"import io
 import math
 import os
 import random
@@ -49797,7 +49797,7 @@ SEED_Z2 = 2027  # second tirage, pour le plancher de bruit
 print(""ict:"", getattr(ict, ""__version__"", ""dev""), ""| numpy:"", np.__version__)
 print(""racine de la serie :"", ICT_ROOT)
 print(""instance :"", N, ""cellules, graine"", SEED)",,,,,,,,78fc0d18b2ab5983,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,eed5e689,markdown,fr,601a337e9c63834b,"## 3. Le substrat : un système hors d'équilibre contrôlable
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,eed5e689,markdown,fr,601a337e9c63834b,"## 3. Le substrat : un système hors d'équilibre contrôlable
 
 `ict/self_sorting.py` — déjà utilisé par ICT-03 — décrit un tableau dont chaque cellule applique une règle locale (`bubble` regarde à droite, `insertion` regarde à gauche). L'ordre global n'est imposé par personne : il **émerge**. L'objet intéressant ici n'est pas le résultat mais la **trajectoire** dans l'espace des configurations, c'est-à-dire la suite des permutations visitées.
 
@@ -49809,7 +49809,7 @@ Deux régimes, pour séparer deux choses que la littérature confond souvent :
 - **B — entraîné** : toutes les 40 activations, une perturbation de 2 échanges. Le système ne se stabilise jamais : c'est un **régime stationnaire hors d'équilibre**, sans transitoire. Si la flèche mesurée en A n'était qu'un artefact de l'exploration initiale, elle doit disparaître ici.
 
 **Organe d'abord.** Aucune règle de tri n'est réécrite dans ce carnet ; la matrice de transition, la distribution stationnaire, la réversibilisation et les témoins `sigma` / `db_error` viennent de `ict`. Deux ajouts locaux seulement, déclarés : le **code préfixe** (dix lignes de comptage, même famille de prior que `two_part_code`) et l'**échantillonneur** inverse-CDF du jumeau (trois lignes utiles ; la matrice, elle, vient de l'organe).",,,,,,,,601a337e9c63834b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,e0e1259e,code,fr,1208eb058733b71d,"def build_regime(kind):
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,e0e1259e,code,fr,1208eb058733b71d,"def build_regime(kind):
     """"""Trajectoire du tableau auto-triant : 'A' transitoire, 'B' entraine.""""""
     vals = list(range(N - 1, -1, -1))                                    # pire cas
     algos = [""bubble"" if i % 2 == 0 else ""insertion"" for i in range(N)]  # chimere
@@ -49824,8 +49824,8 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,e0e1
 
 
 print(""regime A et B construits"")",,,,,,,,1208eb058733b71d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,b873ac54,markdown,fr,cef7e683bbc59d1c,"Les deux trajectoires sont construites une fois, puis réutilisées par toutes les cellules de mesure : la reproductibilité vient de la graine, pas d'une répétition des tirages.",,,,,,,,cef7e683bbc59d1c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,718c1be1,code,fr,5fae27136e271bd5,"A = build_regime(""A"")
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,b873ac54,markdown,fr,cef7e683bbc59d1c,"Les deux trajectoires sont construites une fois, puis réutilisées par toutes les cellules de mesure : la reproductibilité vient de la graine, pas d'une répétition des tirages.",,,,,,,,cef7e683bbc59d1c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,718c1be1,code,fr,5fae27136e271bd5,"A = build_regime(""A"")
 B = build_regime(""B"")
 
 
@@ -49844,17 +49844,17 @@ print(""A : etat final            "", A[-1])
 print(""A : inversions restantes  "", inversions(A[-1]), ""sur"", N * (N - 1) // 2)
 print(""A : ordre croissant atteint ?"", A[-1] == tuple(range(N)))
 print(""B : ordre croissant atteint ?"", B[-1] == tuple(range(N)))",,,,,,,,5fae27136e271bd5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,81cf6021,markdown,fr,c30653b808734773,"Trois faits de lecture, avant toute mesure :
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,81cf6021,markdown,fr,c30653b808734773,"Trois faits de lecture, avant toute mesure :
 
 - la trace contient **plus de configurations que d'échanges** : un pas d'activation qui n'aboutit à aucun échange ré-enregistre la même configuration. Ces *stutters* sont la dynamique réelle, on ne les lisse pas ;
 - le régime A converge en 138 pas vers un **piège local** — ici la configuration « pairs puis impairs » `(0, 2, 4, 6, 8, 10, 1, 3, 5, 7, 9, 11)`, qui conserve **15 inversions sur 66**. Le piège est structuré, ce n'est pas un désordre résiduel : chaque algotype ne pousse que dans un sens, et aucun n'a de mouvement valide sur cette configuration ;
 - le régime B visite 300 configurations distinctes sur 1315 pas (`22,8 %`) : un système continuellement relancé — le régime où « la donnée seule » devrait, selon §4.4, ne plus rien porter.",,,,,,,,c30653b808734773,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,cd2402c2,markdown,fr,86d984ec0eed0442,"## 4. Les deux grandeurs
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,cd2402c2,markdown,fr,86d984ec0eed0442,"## 4. Les deux grandeurs
 
 **Grandeur 1 — `L`, le MDL total.** `ict.mdl.two_part_code` apprend une matrice de transition sur la première moitié des transitions (prior de Krichevsky–Trofimov), puis code la seconde moitié sous le modèle appris. Il rend `model_bits` (`M` de Ruffini) et `residual_bits` (`E`). L'alphabet est **fixé** aux configurations visitées et injecté dans les deux sens : aucune direction ne reçoit un alphabet plus favorable que l'autre, et aucune transition ne « s'échappe » hors de l'alphabet.
 
 **Grandeur 2 — le profil du résidu.** Un code **préfixe** d'ordre 1 : à chaque pas, le coût `−log₂ P̂(s_t | s_{t−1})` sous les comptes accumulés jusqu'à `t−1`. Il donne, pas par pas, *où* le modèle paie l'imprévu — ce que le total de `two_part_code` écrase. La statistique retenue est la **part du résidu tombant dans la première moitié**. Le code préfixe calcule aussi le coût de l'état seul (ordre 0), qui servira de témoin.",,,,,,,,86d984ec0eed0442,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,cde16748,code,fr,3b221b36fce49441,"def prefix_costs(states, alphabet):
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,cde16748,code,fr,3b221b36fce49441,"def prefix_costs(states, alphabet):
     """"""Code prefixe a alphabet fixe : cout de l'etat (ordre 0) et residu (ordre 1 KT).
 
     A chaque pas t, la probabilite predictive est celle des comptes accumules
@@ -49889,12 +49889,12 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,cde1
 
 
 print(""code prefixe defini"")",,,,,,,,3b221b36fce49441,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,2dbf30b5,markdown,fr,1d5031dfbc63ab71,"### Le jumeau réversibilisé, et le plancher de bruit
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,2dbf30b5,markdown,fr,1d5031dfbc63ab71,"### Le jumeau réversibilisé, et le plancher de bruit
 
 `ict.time_arrow` fournit `transition_matrix`, `stationary_distribution` et `reversibilize` : `P_rev` est la matrice détaillé-équilibrée la plus proche de la dynamique réelle. On en **échantillonne** une trajectoire de même longueur — le « jumeau », qui a le même alphabet et la même longueur, mais aucune flèche par construction (`sigma ≈ 0`, `db_error ≈ 0`).
 
 Le **plancher de bruit** se mesure, il ne se suppose pas : deux tirages indépendants du même jumeau n'ont déjà pas la même longueur de description, parce qu'ils ne visitent pas le même nombre de configurations. Toute asymétrie réelle/inversée inférieure à ce plancher n'est pas mesurable et sera rapportée comme telle.",,,,,,,,1d5031dfbc63ab71,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,919539e6,code,fr,6656aa20a9f914cb,"def sample_from(P, start_idx, n_steps, seed):
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,919539e6,code,fr,6656aa20a9f914cb,"def sample_from(P, start_idx, n_steps, seed):
     """"""Echantillonneur inverse-CDF declare : la matrice vient de `ict.time_arrow`.""""""
     rng = random.Random(seed)
     out, cur = [start_idx], start_idx
@@ -49912,10 +49912,10 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,9195
 
 
 print(""echantillonneur defini"")",,,,,,,,6656aa20a9f914cb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,433e27be,markdown,fr,b9fb8b7dd3e8d5e9,"## 5. La mesure
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,433e27be,markdown,fr,b9fb8b7dd3e8d5e9,"## 5. La mesure
 
 Une seule fonction, appliquée telle quelle aux deux régimes : elle construit l'alphabet, les trajectoires (réelle, inversée, deux jumeaux), mesure les deux grandeurs et les témoins de l'organe, puis rapporte l'asymétrie, le plancher et le ratio d'excès. Aucun paramètre n'est ajusté d'un régime à l'autre.",,,,,,,,b9fb8b7dd3e8d5e9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,9f002237,code,fr,2c8d401b17c1a819,"def law(traj, alphabet, idx):
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,9f002237,code,fr,2c8d401b17c1a819,"def law(traj, alphabet, idx):
     """"""Couts d'une trajectoire : etat, residu, part du residu dans la premiere moitie, MDL total.""""""
     c, r = prefix_costs(traj, alphabet)
     L = two_part_code(traj, states_to_index=idx)[""total_bits""]  # MDL total, meme organe que C1
@@ -49974,14 +49974,14 @@ def analyse(name, real):
     print(f""db_error: reelle {res['db_real']:.4f} | inversee {res['db_reversed']:.4f} | jumeau {res['db_z']:.2e}"")
     print(f""L(reelle) / L(jumeau) = {res['ratio_exces']:.3f}"")
     return res",,,,,,,,2c8d401b17c1a819,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,003bc81b,markdown,fr,fb7cca45d4035335,## 6. Régime A — le transitoire,,,,,,,,fb7cca45d4035335,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,3dd07800,code,fr,99913584f58d815d,"resA = analyse(""A"", A)",,,,,,,,99913584f58d815d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,e5b682aa,markdown,fr,0d9a9228c81190cd,"**Lecture.** L'asymétrie entre le sens réel et le sens inversé existe — environ `−4,4 %` — mais elle est de **mauvais signe** : c'est le sens *inversé* qui se décrit le plus court, et l'écart est **inférieur au plancher de bruit** mesuré sur cette instance (`≈ 7,5 %`). Autrement dit, le code ne distingue pas les deux sens au-delà de ce que deux tirages de la *même* loi diffèrent entre eux.
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,003bc81b,markdown,fr,fb7cca45d4035335,## 6. Régime A — le transitoire,,,,,,,,fb7cca45d4035335,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,3dd07800,code,fr,99913584f58d815d,"resA = analyse(""A"", A)",,,,,,,,99913584f58d815d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,e5b682aa,markdown,fr,0d9a9228c81190cd,"**Lecture.** L'asymétrie entre le sens réel et le sens inversé existe — environ `−4,4 %` — mais elle est de **mauvais signe** : c'est le sens *inversé* qui se décrit le plus court, et l'écart est **inférieur au plancher de bruit** mesuré sur cette instance (`≈ 7,5 %`). Autrement dit, le code ne distingue pas les deux sens au-delà de ce que deux tirages de la *même* loi diffèrent entre eux.
 
 Le déséquilibre du code préfixe vaut `0,0` bit : le résidu total est **exactement identique** dans les deux sens. Ce n'est pas une coïncidence numérique ; la section suivante en donne la preuve pour le coût d'**état**, et sa portée exacte pour le **résidu** — qui est plus étroite qu'on ne l'a d'abord écrit.
 
 Le profil, lui, ne montre aucune concentration : la part du résidu dans la première moitié vaut `0,515`, à un demi-point de l'étalement parfait.",,,,,,,,0d9a9228c81190cd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,bbd6732d,code,fr,b2acd6264842ba21,"def rho(y):
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,bbd6732d,code,fr,b2acd6264842ba21,"def rho(y):
     """"""Correlation de rang (Spearman) entre l'indice de pas et la valeur.""""""
     x = np.arange(len(y), dtype=float)
     x = x - x.mean()
@@ -49999,7 +49999,7 @@ for nom, traj in ((""A"", A), (""B"", B)):
     print(f""  rho(pas, residu)         = {rho(r):+.3f} (reelle) | {rho(rr):+.3f} (inversee)"")
     print(f""  somme du cout d'etat     = {sum(c):.1f} (reelle) | {sum(cr):.1f} (inversee)"")
     print(f""  somme du residu          = {sum(r):.1f} (reelle) | {sum(rr):.1f} (inversee)"")",,,,,,,,b2acd6264842ba21,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,aaf4cca2,markdown,fr,f22eb225d6239403,"### Pourquoi le total ne *peut* pas porter la flèche
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,aaf4cca2,markdown,fr,f22eb225d6239403,"### Pourquoi le total ne *peut* pas porter la flèche
 
 Les deux sommes **d'état** sont égales **exactement**, dans les deux régimes. Ce n'est pas propre à ce système : pour un code d'ordre 0 — celui de l'état — c'est une propriété de tout code adaptatif à alphabet fixe.
 
@@ -50012,7 +50012,7 @@ La cellule suivante mesure où s'arrête cette coïncidence : elle tient sur A e
 Conséquence : une asymétrie du *total* ne peut venir que d'un code qui n'est pas symétrique — par exemple `two_part_code`, qui apprend sur la **première moitié** puis évalue la seconde. Les `−4,4 %` du régime A sont donc un effet du **point de partage**, pas de la flèche du temps. C'est un résultat négatif net, et il explique d'avance l'échec de H1 et de H2.
 
 Les corrélations de rang le confirment, chiffres en main : le coût de l'**état** par pas **augmente** le long de la trajectoire réelle (`rho = +0,30` en A, `+0,41` en B), tandis que le **résidu** est quasi décorrélé de l'indice (`−0,13` en A, `−0,04` en B). Aucune des deux grandeurs n'est donc **monotone décroissante** — la première clause de réfutation de l'issue tombe aussi.",,,,,,,,f22eb225d6239403,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,3e786472,code,fr,959cf6895dea25ac,"# --- Portee exacte de l'invariance : ou la preuve d'ordre 0 s'arrete-t-elle ? -------------
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,3e786472,code,fr,959cf6895dea25ac,"# --- Portee exacte de l'invariance : ou la preuve d'ordre 0 s'arrete-t-elle ? -------------
 def marche_permutations(n_valeurs, n_steps, seed):
     """"""Marche aleatoire sur les permutations : noyau symetrique, aucune fleche par construction.""""""
     rng = random.Random(seed)
@@ -50039,18 +50039,18 @@ for nom, traj in (
     cr, rr = prefix_costs(list(reversed(traj)), alpha)
     print(f""{nom:28s} | alphabet {len(alpha):3d} | ""
           f""ecart etat {sum(c) - sum(cr):+.3e} bit | ecart residu {sum(r) - sum(rr):+.3e} bit"")",,,,,,,,959cf6895dea25ac,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,6b42a8ea,markdown,fr,1ab72a5faa1ae8cd,"**Lecture — portée exacte de l'invariance.** L'écart d'**état** est nul partout, y compris sur les marches : l'invariance d'ordre 0 est bien une propriété du **code**, pas de la trajectoire. L'écart de **résidu**, lui, vaut exactement zéro sur les trois trajectoires clairsemées — les deux régimes du banc et la marche sur les permutations de 12, à longueur égale — et cesse de l'être dès que l'alphabet est saturé et que chaque état est quitté plusieurs fois : `+7,8·10⁻²` bit à longueur égale, `+4,29·10⁻¹` bit sur 500 pas.
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,6b42a8ea,markdown,fr,1ab72a5faa1ae8cd,"**Lecture — portée exacte de l'invariance.** L'écart d'**état** est nul partout, y compris sur les marches : l'invariance d'ordre 0 est bien une propriété du **code**, pas de la trajectoire. L'écart de **résidu**, lui, vaut exactement zéro sur les trois trajectoires clairsemées — les deux régimes du banc et la marche sur les permutations de 12, à longueur égale — et cesse de l'être dès que l'alphabet est saturé et que chaque état est quitté plusieurs fois : `+7,8·10⁻²` bit à longueur égale, `+4,29·10⁻¹` bit sur 500 pas.
 
 Ce que la section précédente démontre est donc exact pour le coût d'**état** ; l'égalité du **résidu** est une observation sur ces trajectoires-là. Le marcheur symétrique la réfute sans sortir de la famille des codes adaptatifs à alphabet fixe — et c'est ce que le §6 affirmait à tort en généralisant.",,,,,,,,1ab72a5faa1ae8cd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,32455a7e,markdown,fr,db0a59495654cf75,## 7. Régime B — l'entraîné,,,,,,,,db0a59495654cf75,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,aedfadb9,code,fr,1aae0c8a6e0af3f7,"resB = analyse(""B"", B)",,,,,,,,1aae0c8a6e0af3f7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,148e36f0,markdown,fr,9322e404a3e03e79,"**Lecture.** Ici l'asymétrie réelle/inversée s'effondre à `−0,08 %`, pour un plancher de bruit de `≈ 38 %` : le total ne dit plus **rien** de la direction. Le résidu reste étalé (`0,502` contre `0,499`).
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,32455a7e,markdown,fr,db0a59495654cf75,## 7. Régime B — l'entraîné,,,,,,,,db0a59495654cf75,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,aedfadb9,code,fr,1aae0c8a6e0af3f7,"resB = analyse(""B"", B)",,,,,,,,1aae0c8a6e0af3f7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,148e36f0,markdown,fr,9322e404a3e03e79,"**Lecture.** Ici l'asymétrie réelle/inversée s'effondre à `−0,08 %`, pour un plancher de bruit de `≈ 38 %` : le total ne dit plus **rien** de la direction. Le résidu reste étalé (`0,502` contre `0,499`).
 
 Et pourtant le système est franchement hors d'équilibre : `sigma ≈ 4,5` bits et `db_error ≈ 0,44` pour la trajectoire réelle, contre `8·10⁻¹⁵` et `2,6·10⁻⁸` pour le jumeau réversibilisé. La flèche existe donc bien — elle n'est simplement pas là où C2 la cherchait. Le seul nombre qui la trahit est le **ratio d'excès** `L(réelle) / L(jumeau)`, qui vaut `≈ 1,7` : la trajectoire réelle coûte près du double de la trajectoire la plus proche qui n'a aucune flèche. Ce surcoût est la part de description qu'aucune donnée détaillé-équilibrée ne peut expliquer.",,,,,,,,9322e404a3e03e79,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,e672be57,markdown,fr,c187b5037d800c3a,"## 8. Les verdicts, calculés à partir des seuils scellés
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,e672be57,markdown,fr,c187b5037d800c3a,"## 8. Les verdicts, calculés à partir des seuils scellés
 
 Les constantes ci-dessous sont celles du pré-enregistrement ; elles ne sont pas modifiées après lecture des nombres. Le verdict de C2 est ensuite dérivé mécaniquement de la table du §6 du document scellé.",,,,,,,,c187b5037d800c3a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,3ee79052,code,fr,da795a8d9819198e,"# Seuils scelles (pre-enregistrement §5) : aucun n'est recalibre apres la mesure.
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,3ee79052,code,fr,da795a8d9819198e,"# Seuils scelles (pre-enregistrement §5) : aucun n'est recalibre apres la mesure.
 MARGE, FACTEUR_BRUIT = 0.10, 2.0  # H1 : asymetrie d'au moins 10 % ET 2 fois le plancher de bruit
 H2_HAUT, H2_BAS, H2_PLAT = 0.60, 0.40, 0.10  # H2 : concentration du residu dans la premiere moitie
 EXCES, SIGMA_MIN, DB_MIN, EPS = 1.30, 0.5, 0.05, 1e-6  # H3 : exces, temoins, seuil d'equilibre detaille
@@ -50083,7 +50083,7 @@ else:
 
 print()
 print(""Verdict C2 (#30657) :"", c2)",,,,,,,,da795a8d9819198e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,6bf7429d,markdown,fr,195e6ea8e0483d7a,"| Hypothèse | Mesure décisive | Verdict |
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,6bf7429d,markdown,fr,195e6ea8e0483d7a,"| Hypothèse | Mesure décisive | Verdict |
 |---|---|---|
 | **H1** — le sens naturel compresse mieux (régime A) | asymétrie `−4,4 %`, de signe contraire et sous le plancher `7,5 %` | **réfutée** |
 | **H1′** — idem en régime entraîné | asymétrie `−0,08 %`, plancher `38 %` | **réfutée** |
@@ -50093,10 +50093,10 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,6bf7
 **Verdict porté sur C2 : partiellement réfutée.** Les deux grandeurs que l'issue nomme — MDL de l'état et MDL du résidu — ne portent pas la flèche du temps : **sur ces deux trajectoires**, leur total est invariant par renversement et leur profil est plat. L'invariance d'**ordre 0** est une propriété du code ; celle du **résidu** est une observation sur des trajectoires clairsemées, et la mesure ajoutée au §6 en borne la portée. Une grandeur MDL en porte une, mesurée au même endroit : l'**excès** de la trajectoire réelle sur son jumeau réversibilisé, corroboré indépendamment par `sigma` et `db_error`. C'est exactement ce que Ruffini énonçait : l'asymétrie passé/futur « is certainly not a property of the data itself » — elle est dans la dynamique qui a produit la donnée, et il faut donc un **jumeau** pour la mesurer.
 
 Ce verdict est aussi une leçon de méthode : une hypothèse réfutée par un **théorème** vaut mieux qu'une hypothèse réfutée par du bruit, parce qu'elle dit *pourquoi* le protocole ne pouvait pas marcher. Encore faut-il que le théorème couvre ce qu'on lui fait dire : ici il couvre le coût d'état, et l'égalité du résidu est mesurée — exactement nulle sur ces trajectoires, fausse dès que l'alphabet est saturé.",,,,,,,,195e6ea8e0483d7a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,00f5eafc,markdown,fr,13496619880bc244,"## 9. Voir le profil
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,00f5eafc,markdown,fr,13496619880bc244,"## 9. Voir le profil
 
 Le total est aveugle à la direction ; une figure rend visible ce que les nombres disent : deux courbes de résidu cumulé qui montent au même rythme, sans qu'aucune ne prenne l'avantage.",,,,,,,,13496619880bc244,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,ce55fd20,code,fr,0708e930c01cb4fb,"fig, axes = plt.subplots(1, 2, figsize=(11, 3.6))
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,ce55fd20,code,fr,0708e930c01cb4fb,"fig, axes = plt.subplots(1, 2, figsize=(11, 3.6))
 for ax, (nom, traj) in zip(axes, ((""A — transitoire"", A), (""B — entraîné"", B))):
     alpha = sorted(set(traj))
     _, r = prefix_costs(traj, alpha)
@@ -50120,11 +50120,11 @@ for nom, traj in ((""A"", A), (""B"", B)):
     _, rr = prefix_costs(list(reversed(traj)), alpha)
     print(f""regime {nom} : residu final reel {sum(r):.1f} | inverse {sum(rr):.1f}"")
     print(f""          les deux courbes se rejoignent au pas {len(traj) - 1}"")",,,,,,,,0708e930c01cb4fb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,a43cb170,markdown,fr,93da2c35ecc6e8c8,"Les deux courbes se rejoignent exactement au dernier pas, dans les deux régimes — l'image du théorème du §6. Ce qui ne se voit pas sur cette figure est précisément ce qui porte la flèche : l'écart entre la trajectoire réelle et son jumeau, mesuré au §7.",,,,,,,,93da2c35ecc6e8c8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,b860266f,markdown,fr,2db949ed326e36f1,"## Exercices
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,a43cb170,markdown,fr,93da2c35ecc6e8c8,"Les deux courbes se rejoignent exactement au dernier pas, dans les deux régimes — l'image du théorème du §6. Ce qui ne se voit pas sur cette figure est précisément ce qui porte la flèche : l'écart entre la trajectoire réelle et son jumeau, mesuré au §7.",,,,,,,,93da2c35ecc6e8c8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,b860266f,markdown,fr,2db949ed326e36f1,"## Exercices
 
 Les trois exercices suivants prolongent la mesure ; ils se font avec les organes déjà importés.",,,,,,,,2db949ed326e36f1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,be45ea77,code,fr,2c3a1b1bb6dd9c55,"# Exercice 1 -- la taille change-t-elle le verdict ?
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,be45ea77,code,fr,2c3a1b1bb6dd9c55,"# Exercice 1 -- la taille change-t-elle le verdict ?
 # Refaites la mesure du regime A avec N2 = 8 cellules (meme graine 4242), et
 # comparez l'asymetrie reelle/inversee a celle de N = 12.
 # Question : le signe de l'asymetrie est-il stable, et le plancher de bruit
@@ -50135,8 +50135,8 @@ asym_N2 = None      # TODO etudiant : valeur mesuree
 plancher_N2 = None  # TODO etudiant : valeur mesuree
 print(""Exercice a completer"")
 print(asym_N2, plancher_N2)",,,,,,,,2c3a1b1bb6dd9c55,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,03580028,markdown,fr,eda9a18070df616b,"**Indice 1.** Le plus court est de rendre `build_regime` paramétrable en `n`, puis de réutiliser `analyse` telle quelle. Attendez-vous à ce que le plancher de bruit **augmente** quand la trajectoire raccourcit : moins de pas, moins de configurations visitées, donc plus de variabilité d'un tirage du jumeau à l'autre.",,,,,,,,eda9a18070df616b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,e8bb0bbf,code,fr,9f858bf5b6dcc3a7,"# Exercice 2 -- une perturbation plus forte
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,03580028,markdown,fr,eda9a18070df616b,"**Indice 1.** Le plus court est de rendre `build_regime` paramétrable en `n`, puis de réutiliser `analyse` telle quelle. Attendez-vous à ce que le plancher de bruit **augmente** quand la trajectoire raccourcit : moins de pas, moins de configurations visitées, donc plus de variabilité d'un tirage du jumeau à l'autre.",,,,,,,,eda9a18070df616b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,e8bb0bbf,code,fr,9f858bf5b6dcc3a7,"# Exercice 2 -- une perturbation plus forte
 # En regime B, portez la perturbation de 2 a 6 echanges par cycle (40 cycles
 # de 40 pas, graine 4242). Mesurez sigma, db_error et le ratio d'exces.
 # Question : une dynamique plus violemment relancee produit-elle une flèche
@@ -50146,8 +50146,8 @@ sigma_fort = None       # TODO etudiant
 ratio_fort = None       # TODO etudiant
 print(""Exercice a completer"")
 print(sigma_fort, ratio_fort)",,,,,,,,9f858bf5b6dcc3a7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,32df2855,markdown,fr,92af753784e7c4ba,"**Indice 2.** `perturb(n_swaps=6)` suffit ; le reste de la chaîne ne change pas. Regardez aussi le jumeau : `sigma_jumeau` et `db_jumeau` doivent rester à `10⁻⁸` ou moins, quelle que soit la force de la perturbation — c'est le contrôle qui garantit que l'effet mesuré vient bien de la dynamique réelle et non du code.",,,,,,,,92af753784e7c4ba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,30d9f3fc,code,fr,35abf03e5f319215,"# Exercice 3 -- un systeme sans flèche
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,32df2855,markdown,fr,92af753784e7c4ba,"**Indice 2.** `perturb(n_swaps=6)` suffit ; le reste de la chaîne ne change pas. Regardez aussi le jumeau : `sigma_jumeau` et `db_jumeau` doivent rester à `10⁻⁸` ou moins, quelle que soit la force de la perturbation — c'est le contrôle qui garantit que l'effet mesuré vient bien de la dynamique réelle et non du code.",,,,,,,,92af753784e7c4ba,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,30d9f3fc,code,fr,35abf03e5f319215,"# Exercice 3 -- un systeme sans flèche
 # Construisez une chaine de Markov SYMETRIQUE sur quelques configurations
 # (par exemple un marcheur aleatoire sur les permutations de 4 valeurs, ou un
 # echantillonneur de Metropolis a cible uniforme), echantillonnez-en une
@@ -50158,8 +50158,8 @@ sigma_sym = None  # TODO etudiant
 ratio_sym = None  # TODO etudiant
 print(""Exercice a completer"")
 print(sigma_sym, ratio_sym)",,,,,,,,35abf03e5f319215,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,4b181c83,markdown,fr,0e7d9b76ba10d5d2,"**Indice 3.** Un marcheur aléatoire sur les permutations a une matrice de transition symétrique : `reversibilize` ne la change pas, donc le jumeau est la trajectoire elle-même et le ratio d'excès doit tomber à `≈ 1`. C'est le témoin négatif du banc : sans lui, un ratio d'excès de `1,7` ne prouverait rien.",,,,,,,,0e7d9b76ba10d5d2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,e7a5eab6,markdown,fr,8a2b32a01bed76fc,"## Références et suite
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,4b181c83,markdown,fr,0e7d9b76ba10d5d2,"**Indice 3.** Un marcheur aléatoire sur les permutations a une matrice de transition symétrique : `reversibilize` ne la change pas, donc le jumeau est la trajectoire elle-même et le ratio d'excès doit tomber à `≈ 1`. C'est le témoin négatif du banc : sans lui, un ratio d'excès de `1,7` ne prouverait rien.",,,,,,,,0e7d9b76ba10d5d2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,e7a5eab6,markdown,fr,8a2b32a01bed76fc,"## Références et suite
 
 - **Source primaire** : Giulio Ruffini, *Information, complexity, brains and reality (Kolmogorov Manifesto)*, Starlab Technical Note TN00054, 2007, [arXiv:0704.1147](https://arxiv.org/abs/0704.1147), §4.4 (la flèche du temps) et §4.7 (`E = L − M`). Copie archivée citée au §1.
 - **Pré-enregistrement** : `docs/ict/ruffini-c2-fleche-du-temps-compression-pre-enregistrement.md` — seuils, instance, plancher de bruit et règle de verdict, commités avant ce carnet.
@@ -56742,15 +56742,15 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30-InhibitedInvention-Python.ipynb,f91691bb
 - **[ICT-30b — L'espace atteignable](ICT-30b-EspaceAtteignable-Python.ipynb)** : le quadruplet $(A, F, r, \pi)$ rend « élargir son espace » testable — la greffe des deux bras sur le banc de la strate 7.
 - **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.
 ",,,,,,,,79558bed87d01927,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-31-ContrasteTroisSubstrats-Python.ipynb,ict31-00,markdown,fr,e651886d62ec8bc2,"[← ICT-Life — SubstratCertifie](ICT-Life-SubstratCertifie-Python.ipynb) | [↑ ICT-Series](README.md)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-31-ContrasteTroisSubstrats-Python.ipynb,ict31-00,markdown,fr,e651886d62ec8bc2,"[← ICT-Life — SubstratCertifie](ICT-01b-Life-SubstratCertifie-Python.ipynb) | [↑ ICT-Series](README.md)
 
 # ICT-31 — Le contraste **mesuré** à trois substrats : bistable, Gray-Scott, Jeu de la Vie
 
-**Série ICT** | Précédent : [ICT-Life-SubstratCertifie](./ICT-Life-SubstratCertifie-Python.ipynb) | Suivant : [ICT-32-StratificationCausaleLife](./ICT-32-StratificationCausaleLife-Python.ipynb) | [↑ Série ICT](README.md)
+**Série ICT** | Précédent : [ICT-Life-SubstratCertifie](./ICT-01b-Life-SubstratCertifie-Python.ipynb) | Suivant : [ICT-32-StratificationCausaleLife](./ICT-32-StratificationCausaleLife-Python.ipynb) | [↑ Série ICT](README.md)
 
 > **Série ICT** (Integrated Causal Trajectories) — comparer le Jeu de la Vie, le substrat bistable S2 et Gray-Scott S5 avec la même batterie de mesures permet de rechercher ce qui distingue leurs dynamiques.
 
-[ICT-Life-SubstratCertifie-Python](ICT-Life-SubstratCertifie-Python.ipynb) a livré le **certificat de calibration** du substrat Jeu de la Vie, puis a **tabulé** le contraste des trois substrats (table de la section 4). Ce notebook fait la step suivante : il **mesure** ce contraste — les trois substrats passent par les **mêmes protocoles**, avec les mêmes fonctions du package `ict`, et les nombres parlent d'eux-mêmes.
+[ICT-Life-SubstratCertifie-Python](ICT-01b-Life-SubstratCertifie-Python.ipynb) a livré le **certificat de calibration** du substrat Jeu de la Vie, puis a **tabulé** le contraste des trois substrats (table de la section 4). Ce notebook fait la step suivante : il **mesure** ce contraste — les trois substrats passent par les **mêmes protocoles**, avec les mêmes fonctions du package `ict`, et les nombres parlent d'eux-mêmes.
 
 Les trois substrats (tous déjà outillés par la série — ICT-8 pour le bistable, ICT-9 pour Gray-Scott, ICT-Life pour GOL) :
 
@@ -57171,7 +57171,7 @@ Ce notebook a exécuté **le même protocole** sur les trois substrats de la bat
 2. **GOL est le seul non-réparateur** — une cellule retirée détruit le glider, sans régénération ; S5 recolle partiellement, S2 relaxe (axe R) ;
 3. **L'instrument d'enjeu `I_stake` voit S2 et S5, pas GOL** — l'invariant du glider est translationnel ; la mesure honnête de cet axe est la *déclaration* de cet aveugle (axe S).
 
-Ce que ce notebook ne fait pas : l'**émergence causale** (TPM coarse-grainée, information effective) sur ces trajectoires — le contraste fournit un point de départ pour cette étude sur les trois régimes. Les mono-substrats se creusent dans leurs notebooks respectifs : [ICT-05](ICT-05-AttractorLandscapesEWS-Python.ipynb) (paysages et early-warning du bistable), ICT-9 (morphogenèse Gray-Scott), [ICT-Life](ICT-Life-SubstratCertifie-Python.ipynb) (calibration GOL + pont Lean `hashlife_correct`).
+Ce que ce notebook ne fait pas : l'**émergence causale** (TPM coarse-grainée, information effective) sur ces trajectoires — le contraste fournit un point de départ pour cette étude sur les trois régimes. Les mono-substrats se creusent dans leurs notebooks respectifs : [ICT-05](ICT-05-AttractorLandscapesEWS-Python.ipynb) (paysages et early-warning du bistable), ICT-9 (morphogenèse Gray-Scott), [ICT-Life](ICT-01b-Life-SubstratCertifie-Python.ipynb) (calibration GOL + pont Lean `hashlife_correct`).
 
 *Suite naturelle : un instrument d'enjeu translationnel (distance entre distributions de formes), et le croisement de cette table avec l'information effective des trajectoires certifiées.*",,,,,,,,0696751a5c6b504a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-31-ContrasteTroisSubstrats-Python.ipynb,fin00000,markdown,fr,ecba73c0a3042f4e,"## À retenir
@@ -57207,7 +57207,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-32-StratificationCausaleLife-CSharp.ipynb,c
 
 **Série ICT** | Précédent : [ICT-31-ContrasteTroisSubstrats](./ICT-31-ContrasteTroisSubstrats-Python.ipynb) | Suivant : [ICT-33-SoupCollisions](./ICT-33-SoupCollisions-Python.ipynb) | [↑ Série ICT](README.md) | [Version Python](./ICT-32-StratificationCausaleLife-Python.ipynb)
 
-> **Série** : ICT (Information – Causalité – Topologie), phase narrative de l'issue #5726 — « faire du Jeu de la Vie un *vrai* substrat de stratification ICT ». Prérequis : [ICT-Life-SubstratCertifie-Python.ipynb](ICT-Life-SubstratCertifie-Python.ipynb) (phase-zero, calibration des patterns canoniques) et [ICT-04b-SortingToTPM-CausalEmergence-Python.ipynb](ICT-04b-SortingToTPM-CausalEmergence-Python.ipynb) (l'apportionment appliqué au tri).
+> **Série** : ICT (Information – Causalité – Topologie), phase narrative de l'issue #5726 — « faire du Jeu de la Vie un *vrai* substrat de stratification ICT ». Prérequis : [ICT-01b-Life-SubstratCertifie-Python.ipynb](ICT-01b-Life-SubstratCertifie-Python.ipynb) (phase-zero, calibration des patterns canoniques) et [ICT-04b-SortingToTPM-CausalEmergence-Python.ipynb](ICT-04b-SortingToTPM-CausalEmergence-Python.ipynb) (l'apportionment appliqué au tri).
 
 > **Jumeau C#.** Ce carnet est le portage en C# du carnet Python : mêmes cellules, mêmes mesures, mêmes conclusions. Les organes `ict.life` (moteur B3/S23 torique, trajectoires, patterns canoniques, strates de population et de destin) et `ict.causal_emergence` (déterminisme, dégénérescence, effectiveness, information effective, apportionment glouton, complexité émergente, `partition_profile`) y sont **réimplémentés en BCL pure** : aucun paquet NuGet, aucun réseau, aucun GPU. Le noyau est `.net-csharp` (.NET Interactive) et la culture est épinglée en invariant, si bien que chaque valeur affichée est identique à celle du carnet Python ; chaque valeur affichée est en outre confrontée à sa référence par une assertion exécutable (classe `Verif`).
 
@@ -58122,7 +58122,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-32-StratificationCausaleLife-Python.ipynb,8
 
 **Série ICT** | Précédent : [ICT-31-ContrasteTroisSubstrats](./ICT-31-ContrasteTroisSubstrats-Python.ipynb) | Suivant : [ICT-33-SoupCollisions](./ICT-33-SoupCollisions-Python.ipynb) | [↑ Série ICT](README.md) | [Version C#](./ICT-32-StratificationCausaleLife-CSharp.ipynb)
 
-> **Série** : ICT (Information – Causalité – Topologie), phase narrative de l'issue #5726 — « faire du Jeu de la Vie un *vrai* substrat de stratification ICT ». Prérequis : [ICT-Life-SubstratCertifie-Python.ipynb](ICT-Life-SubstratCertifie-Python.ipynb) (phase-zero, calibration des patterns canoniques) et [ICT-04b-SortingToTPM-CausalEmergence-Python.ipynb](ICT-04b-SortingToTPM-CausalEmergence-Python.ipynb) (l'apportionment appliqué au tri).
+> **Série** : ICT (Information – Causalité – Topologie), phase narrative de l'issue #5726 — « faire du Jeu de la Vie un *vrai* substrat de stratification ICT ». Prérequis : [ICT-01b-Life-SubstratCertifie-Python.ipynb](ICT-01b-Life-SubstratCertifie-Python.ipynb) (phase-zero, calibration des patterns canoniques) et [ICT-04b-SortingToTPM-CausalEmergence-Python.ipynb](ICT-04b-SortingToTPM-CausalEmergence-Python.ipynb) (l'apportionment appliqué au tri).
 
 La phase-zero a livré un substrat **calibré** : le moteur B3/S23 reproduit les périodes et déplacements des cinq patterns canoniques, et le théorème Lean `hashlife_correct` (track `conway_lean`, clos sans `sorry` sur `main`) garantit que ce calcul de trajectoire est correct. Ce notebook pose la question qui reste ouverte : **à quelle échelle le Jeu de la Vie est-il causalement descriptible ?** La batterie de Hoel (*Causal Emergence 2.0*, arXiv:2503.13395) — information effective, effectiveness normalisée, apportionment glouton — répond par la mesure, et la réponse a deux faces :
 
@@ -58366,7 +58366,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-33-SoupCollisions-Python.ipynb,df9d5718,mar
 **Série ICT** | Précédent : [ICT-32-StratificationCausaleLife](./ICT-32-StratificationCausaleLife-Python.ipynb) | Suivant : [ICT-07-CausalAgencyProfiles](./ICT-07-CausalAgencyProfiles-Python.ipynb) | [↑ Série ICT](README.md)
 [→ ICT-01 — Universel, fragile : la consécration du substrat témoin](ICT-01-UniverselFragile-Python.ipynb) | [↑ ICT-Series](README.md)
 
-> **Série** : ICT (Information – Causalité – Topologie), phase narrative de l'issue #5726 — « faire du Jeu de la Vie un *vrai* substrat de stratification ICT ». Prérequis : [ICT-32-StratificationCausaleLife-Python.ipynb](ICT-32-StratificationCausaleLife-Python.ipynb) (la stratification par l'ensemble sur substrat certifié) et [ICT-Life-SubstratCertifie-Python.ipynb](ICT-Life-SubstratCertifie-Python.ipynb) (phase-zero, calibration des patterns canoniques).
+> **Série** : ICT (Information – Causalité – Topologie), phase narrative de l'issue #5726 — « faire du Jeu de la Vie un *vrai* substrat de stratification ICT ». Prérequis : [ICT-32-StratificationCausaleLife-Python.ipynb](ICT-32-StratificationCausaleLife-Python.ipynb) (la stratification par l'ensemble sur substrat certifié) et [ICT-01b-Life-SubstratCertifie-Python.ipynb](ICT-01b-Life-SubstratCertifie-Python.ipynb) (phase-zero, calibration des patterns canoniques).
 
 [ICT-32](ICT-32-StratificationCausaleLife-Python.ipynb) a mesuré le Jeu de la Vie sur des ensembles **fermés et saturés** : le cycle canonique d'une part (déterminisme 1, aucune macro ne bat le micro), l'ensemble **exhaustif** des graines d'un tore d'autre part — toutes les causes possibles énumérées une fois chacune, TPM aux lignes one-hot. Il reste une troisième famille d'ensembles, celle que rencontrent les expérimentateurs du Game of Life depuis Conway : l'**ensemble ouvert et conditionné**. On ne tire pas toutes les graines ; on tire des grilles **aléatoires de densité donnée** — les fameuses *random soups* — et on regarde ce qu'elles deviennent. Ce notebook mesure ce que cette ouverture change pour la batterie ICT :
 
@@ -58645,7 +58645,7 @@ sait lire — son **domaine de competence**. Ces domaines forment le **recouvrem
   divergent, les deux sections sont **incompatibles** — un recollement sain est impossible par
   simple vote.
 
-Le pont Lean qui certifiait le cas geometrique (`hashlife_correct`, [ICT-Life](ICT-Life-SubstratCertifie-Python.ipynb)
+Le pont Lean qui certifiait le cas geometrique (`hashlife_correct`, [ICT-Life](ICT-01b-Life-SubstratCertifie-Python.ipynb)
 §5) n'a pas d'analogue ici : le substrat est **epistemique**, pas algorithmique. Ce que le
 certificat garantissait pour le quadtree (le recollement est *possible* sur ce substrat), ce
 notebook le fait **sur instances** : il mesure si les sections se recollent, et convertit
@@ -59475,7 +59475,7 @@ sait lire — son **domaine de competence**. Ces domaines forment le **recouvrem
   divergent, les deux sections sont **incompatibles** — un recollement sain est impossible par
   simple vote.
 
-Le pont Lean qui certifiait le cas geometrique (`hashlife_correct`, [ICT-Life](ICT-Life-SubstratCertifie-Python.ipynb)
+Le pont Lean qui certifiait le cas geometrique (`hashlife_correct`, [ICT-Life](ICT-01b-Life-SubstratCertifie-Python.ipynb)
 §5) n'a pas d'analogue ici : le substrat est **epistemique**, pas algorithmique. Ce que le
 certificat garantissait pour le quadtree (le recollement est *possible* sur ce substrat), ce
 notebook le fait **sur instances** : il mesure si les sections se recollent, et convertit
@@ -78299,7 +78299,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-Python.ipynb,dd3
 
 - **[ICT-21-Synthèse — CrossSubstrat](ICT-21-Synthese-CrossSubstrat-Python.ipynb)** : le capstone qui branche les greffes sur les cinq substrats.
 - **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.",,,,,,,,1a64279b49b4b7ff,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,42aa5142,markdown,fr,ca6d09cac0bb9540,"# ICT-Life — Substrat de calibration certifié : le Jeu de la Vie entre dans la batterie ICT
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,42aa5142,markdown,fr,ca6d09cac0bb9540,"# ICT-Life — Substrat de calibration certifié : le Jeu de la Vie entre dans la batterie ICT
 **Navigation** : [Index](README.md) | [<< ICT-Greffe5-AttributionCausale-Python](ICT-Greffe5-AttributionCausale-Python.ipynb) | [ICT-MUH-FibreTegmark-Python >>](ICT-MUH-FibreTegmark-Python.ipynb)
 
 > **Série ICT** (Integrated Causal Trajectories) — calibration du Jeu de la Vie comme substrat certifié. Le Jeu de la Vie de Conway (règle **B3/S23** ; M. Gardner, *Mathematical Games*, Scientific American 1970) devient un substrat mesurable de la batterie ICT : une morphodynamique **2-D** à propagation d'information **localisée** — les gliders y jouent le rôle de « particules » transportant une information sur de grands horizons temporels. Et c'est la nouveauté qui fonde ce notebook : le calcul de trajectoire y est **certifié par une preuve formelle**. Le théorème `evolveHashlifeFastAtN_correct_uncond` (Lean 4, `conway_lean/Conway/Life/HashlifeCorrectness.lean`, déclaration atteignable en cherchant le nom du théorème) garantit, **sans hypothèse supplémentaire**, que l'évaluation **Hashlife** (quadtree mémoïsé, sauts temporels $2^k$) calcule *la même chose* que la simulation naïve pas-à-pas — celle-là même qu'implémente `ict.life`. Le théorème `hashlife_correct` du même fichier, lui, est **vacuously true** dès que le saut s'exerce (`p5_large_n_hyps_unsat`) : son hypothèse `BoxAssezGrand g n` est cappée à `n ≤ 2` sur grilles non-vides. La garantie non-vacuous vient donc de `evolveHashlifeFastAtN_correct_uncond` ; `hashlife_correct` n'est cité que pour sa vacuité.
@@ -78314,8 +78314,8 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,42aa5142
 6. Synthèse — le contraste avec les substrats S2 (bistable) et S5 (Gray-Scott), et la route vers le branchement batterie (`ict.agency`, `ict.stake`).
 
 **Module** : `ict/life.py`. **Notebook pédagogique** : des exercices jalonnent le texte.",,,,,,,,ca6d09cac0bb9540,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,statut-epistemique,markdown,fr,0c5285cc1505b6e4,> **Statut épistémique** — **Sans verdict à ce jour** : la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne pas encore ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,0c5285cc1505b6e4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,98fc1295,code,fr,b6a76854612c2fa8,"import os, sys
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,statut-epistemique,markdown,fr,0c5285cc1505b6e4,> **Statut épistémique** — **Sans verdict à ce jour** : la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne pas encore ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,0c5285cc1505b6e4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,98fc1295,code,fr,b6a76854612c2fa8,"import os, sys
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -78332,7 +78332,7 @@ from ict.life import (
 )
 
 print(""numpy"", np.__version__, ""| matplotlib"", plt.matplotlib.__version__)",,,,,,,,b6a76854612c2fa8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,37eef182,markdown,fr,10718c62521a19c5,"## 1. La règle B3/S23 — la morphodynamique minimale
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,37eef182,markdown,fr,10718c62521a19c5,"## 1. La règle B3/S23 — la morphodynamique minimale
 
 Sur une grille 2-D (tore : les bords sont recollés deux à deux), chaque cellule regarde ses 8 voisines de Moore :
 
@@ -78341,7 +78341,7 @@ Sur une grille 2-D (tore : les bords sont recollés deux à deux), chaque cellul
 * tout le reste **meurt** (sous-population ou étouffement).
 
 C'est tout. De cette règle locale émergent des objets globaux — oscillateurs, vaisseaux, gliders — sans qu'aucun ne soit programmé. Commençons par l'oscillateur minimal, le **blinker** : trois cellules en ligne qui basculent entre vertical et horizontal, indéfiniment.",,,,,,,,10718c62521a19c5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,84e2291d,code,fr,05c52f89c7551f6e,"blinker = embed(canonical_pattern(""blinker""), 8)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,84e2291d,code,fr,05c52f89c7551f6e,"blinker = embed(canonical_pattern(""blinker""), 8)
 film = trajectory(blinker, 2)
 
 fig, axes = plt.subplots(1, 3, figsize=(10, 3.6))
@@ -78354,40 +78354,40 @@ plt.show()
 
 for t, g in enumerate(film):
     print(f""t = {t} : cellules vivantes = {live_cells(g)}"")",,,,,,,,05c52f89c7551f6e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,b362a902,markdown,fr,3653557efe4a508f,"### Lecture du résultat
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,b362a902,markdown,fr,3653557efe4a508f,"### Lecture du résultat
 
 À $t=0$ le blinker est **horizontal** (ligne 0, colonnes 0-2) ; à $t=1$ il est **vertical** (colonne 1 — et il est à cheval sur la couture du tore : lignes 7, 0, 1) ; à $t=2$ il est redevenu horizontal — **période 2**, exactement le comportement documenté. Les deux cellules qui naissent à $t=1$ sont celles qui comptaient exactement 3 voisines : $(1,1)$ au-dessus du centre et $(7,1)$ au-dessous — la seconde **à travers la couture du tore** ; les deux extrémités horizontales (1 voisine chacune, le centre) meurent de sous-population, le centre (2 voisines) survit. Le tore n'est donc pas une commodité de bord : il participe à la dynamique dès le blinker, et il garantit qu'aucun pattern ne « tombe » du bord — ce qui compte pour mesurer des trajectoires longues.",,,,,,,,3653557efe4a508f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,55fe4cfd,markdown,fr,4c0265168f99468b,"### Exercice 1 — détecteur de still life
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,55fe4cfd,markdown,fr,4c0265168f99468b,"### Exercice 1 — détecteur de still life
 
 Un **still life** est un motif invariant par la règle : $\text{next}(g) = g$ (le bloc `OO / OO` en est le plus petit exemple). Écrivez le détecteur :
 
 * *Indice* : comparez la grille à son successeur via `next_generation` ;
 * *Étape 1* : calculer le successeur ;
 * *Étape 2* : tester l'égalité exacte (attention au type : pensez à `np.array_equal`).",,,,,,,,4c0265168f99468b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,0bc781cf,code,fr,b7618c6ea9114c8c,"def est_still_life(grille):
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,0bc781cf,code,fr,b7618c6ea9114c8c,"def est_still_life(grille):
     # Etape 1 : successeur de la grille sous B3/S23
     # Etape 2 : egalite exacte entre la grille et son successeur
     return None  # TODO etudiant
 
 print(""Exercice a completer : est_still_life (le bloc devrait repondre True)"")",,,,,,,,b7618c6ea9114c8c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,25223ceb,markdown,fr,5fddd4b84d4facc6,"## 2. La calibration canonique — le certificat du substrat
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,25223ceb,markdown,fr,5fddd4b84d4facc6,"## 2. La calibration canonique — le certificat du substrat
 
 Le module `ict.life` embarque cinq patterns canoniques et leurs constantes documentées (LifeWiki, Berlekamp-Conway-Guy 1982, Catagolue). La fonction `calibrate_all()` rejoue chaque pattern dans le moteur B3/S23 et vérifie que la **période** et le **déplacement** mesurés coïncident avec les constantes attendues. C'est le **certificat de calibration** : s'il échoue, toute mesure ICT construite sur ce substrat est invalide.",,,,,,,,5fddd4b84d4facc6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,5d45cf6f,code,fr,c7b9fa941ce14bdf,"print(f""{'pattern':<10}{'periode':>8}{'deplacement':>14}{'attendu':>24}{'verdict':>9}"")
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,5d45cf6f,code,fr,c7b9fa941ce14bdf,"print(f""{'pattern':<10}{'periode':>8}{'deplacement':>14}{'attendu':>24}{'verdict':>9}"")
 for nom, ok in calibrate_all().items():
     ref = CALIBRATION[nom]
     period, disp = period_and_displacement(embed(canonical_pattern(nom), 32), max_steps=64)
     attendu = f""p={ref['period']}, d={ref['displacement']}""
     print(f""{nom:<10}{period:>8}{str(disp):>14}{attendu:>24}{'OK' if ok else 'ECHEC':>9}"")",,,,,,,,c7b9fa941ce14bdf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,6502f8de,markdown,fr,1254be0575935571,"### Lecture du résultat — et une honnêteté méthodologique
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,6502f8de,markdown,fr,1254be0575935571,"### Lecture du résultat — et une honnêteté méthodologique
 
 Les cinq verdicts sont **OK** : le moteur B3/S23 reproduit les constantes canoniques (blinker $p{=}2$ stationnaire, pulsar $p{=}3$ stationnaire, glider $p{=}4$ diagonal, LWSS $p{=}4$ orthogonal $c/2$, bloc $p{=}1$).
 
 Le déplacement du **LWSS** mérite une note : la forme encodée dans le module n'a **pas** été copiée de mémoire (la première tentative, fautive, faisait diverger la population sans jamais cycler), mais **extraite empiriquement** — en faisant évoluer la synthèse officielle à 3 gliders du LWSS (Catagolue, objet `xq4_6frc`, règle B3/S23) dans le simulateur même, puis en isolant la phase à 9 cellules et en vérifiant ses constantes. La calibration n'est pas une cérémonie : c'est elle qui a attrapé l'erreur.",,,,,,,,1254be0575935571,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,2399a101,markdown,fr,f8b074a756ef26a9,"## 3. Le glider — une particule d'information
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,2399a101,markdown,fr,f8b074a756ef26a9,"## 3. Le glider — une particule d'information
 
 Le glider se déplace d'une case en diagonale toutes les 4 générations : vitesse $1/4$ case/génération ($c/4$, où $c$ est la « vitesse de la lumière » du Jeu de la Vie — une cellule par génération). Sa population reste **constante** (5 cellules) tandis que sa **forme est en translation** : c'est exactement ce qui en fait une *particule* — de l'information physiquement transportée sur un horizon long, la matière première que la batterie ICT veut mesurer (émergence causale macro/micro, surprise, MDL).",,,,,,,,f8b074a756ef26a9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,48c643c2,code,fr,5857be6ebd9429ce,"g0 = embed(canonical_pattern(""glider""), 16)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,48c643c2,code,fr,5857be6ebd9429ce,"g0 = embed(canonical_pattern(""glider""), 16)
 film = trajectory(g0, 12)
 
 fig, axes = plt.subplots(1, 4, figsize=(13, 4))
@@ -78401,26 +78401,26 @@ plt.show()
 p, d = period_and_displacement(embed(canonical_pattern(""glider""), 32))
 print(f""Glider : periode {p}, deplacement {d} -> vitesse diagonale {abs(d[0]) / p:.2f} case/generation (c/4)"")
 print(""Export trajectoire (t=0), format etats discrets :"", sorted(live_cells(film[0])))",,,,,,,,5857be6ebd9429ce,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,da0ab4a6,markdown,fr,4b0d89f39afe2ef9,"### Lecture du résultat
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,da0ab4a6,markdown,fr,4b0d89f39afe2ef9,"### Lecture du résultat
 
 À $t = 0, 4, 8, 12$, la même forme de 5 cellules apparaît décalée d'une case en diagonale à chaque période — la population est constante, la position avance. La dernière ligne montre le **format d'export** : la liste des cellules vivantes `(ligne, colonne)`, la représentation compacte d'un état discret directement consommable par les trajectoires ICT (`ict.trajectories`).",,,,,,,,4b0d89f39afe2ef9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,5b8604e9,markdown,fr,be1b849a1e2265ed,"### Exercice 2 — la vitesse du LWSS
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,5b8604e9,markdown,fr,be1b849a1e2265ed,"### Exercice 2 — la vitesse du LWSS
 
 Le LWSS se déplace orthogonalement à $c/2$. Mesurez-le depuis la trajectoire elle-même :
 
 * *Indice* : suivez l'origine de la boîte englobante (les indices des cellules vivantes, `np.nonzero`, donnent le coin) entre $t=0$ et $t = 4\,n$ ;
 * *Étape 1* : construire la trajectoire du LWSS sur 8 périodes (32 générations) ;
 * *Étape 2* : déplacement total ÷ temps total, en cases/génération — attendu : $0{,}5$.",,,,,,,,be1b849a1e2265ed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,6a7e125e,code,fr,5cc5828221f25a81,"def vitesse_lwss(n_periodes=8):
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,6a7e125e,code,fr,5cc5828221f25a81,"def vitesse_lwss(n_periodes=8):
     # Etape 1 : trajectoire du LWSS sur n_periodes * 4 generations
     # Etape 2 : deplacement du coin de la boite englobante / temps ecoule
     return None  # TODO etudiant
 
 print(""Exercice a completer : vitesse_lwss (attendu 0.5 case/generation, c/2)"")",,,,,,,,5cc5828221f25a81,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,09795740,markdown,fr,b25fea7875e7994d,"## 4. Signatures de population — ce que chaque famille donne à mesurer
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,09795740,markdown,fr,b25fea7875e7994d,"## 4. Signatures de population — ce que chaque famille donne à mesurer
 
 Oscillateurs et vaisseaux n'occupent pas le même coin de l'espace des trajectoires : les premiers bornent une population oscillante *sur place*, les seconds maintiennent une population constante *en translation*. La courbe de population le long du film est déjà une signature mesurable — le premier scalre que la batterie ICT pourra suivre le long d'une trajectoire GOL.",,,,,,,,b25fea7875e7994d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,32a46c00,code,fr,638cb13d375336e8,"fig, ax = plt.subplots(figsize=(9, 4.2))
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,32a46c00,code,fr,638cb13d375336e8,"fig, ax = plt.subplots(figsize=(9, 4.2))
 resumes = {}
 for nom, taille in ((""blinker"", 8), (""pulsar"", 32), (""glider"", 16), (""lwss"", 32)):
     film = trajectory(embed(canonical_pattern(nom), taille), 16)
@@ -78436,7 +78436,7 @@ plt.show()
 
 for nom, (mn, mx, fin) in resumes.items():
     print(f""{nom:<8} population min={mn:<3} max={mx:<3} finale={fin}"")",,,,,,,,638cb13d375336e8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,2228e830,markdown,fr,3e1dc86545857436,"### Lecture du résultat — le contraste des trois substrats
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,2228e830,markdown,fr,3e1dc86545857436,"### Lecture du résultat — le contraste des trois substrats
 
 Deux régimes nets : les **oscillateurs** (blinker, pulsar) présentent une population **oscillante bornée** — un attracteur périodique local ; les **vaisseaux** (glider, LWSS) se **translatent**. Attention : le discriminant n'est **pas** la constance de population — le glider la maintient exactement (5), mais le LWSS **oscille entre 9 et 12** sur sa période 4 (sortie ci-dessus : `min=9 max=12 finale=9`). Ce qui sépare un vaisseau d'un oscillateur, c'est la **translation** de la forme, pas le régime de population. C'est ce second régime — information transportée — que ni le bistable ni la réaction-diffusion ne fournissent :
 
@@ -78447,7 +78447,7 @@ Deux régimes nets : les **oscillateurs** (blinker, pulsar) présentent une popu
 | **Jeu de la Vie (B3/S23)** | ce notebook | **2-D discret** | oscillateurs + vaisseaux | **oui** (glider $c/4$, LWSS $c/2$) | **Lean `evolveHashlifeFastAtN_correct_uncond`** (#6724, #11781) — `hashlife_correct` est vacuously true dès `n ≥ 8` |
 
 Le Jeu de la Vie est le seul des trois à offrir des **trajectoires longues d'objets transporteurs** — et le seul dont le moteur de calcul est **prouvé correct dans le régime non-vacuous** (`evolveHashlifeFastAtN_correct_uncond`, sans hypothèse, Lean 4). Le théorème historique `hashlife_correct` (même fichier) reste vrai techniquement, mais par vacuité dès que le saut s'exerce — il n'établit rien dans le régime où le moteur est réellement utilisé.",,,,,,,,3e1dc86545857436,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,39ca7247,markdown,fr,75b2514d533c3bf7,"## 5. Le pont Lean — ce que `evolveHashlifeFastAtN_correct_uncond` garantit, et où `hashlife_correct` s'arrête
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,39ca7247,markdown,fr,75b2514d533c3bf7,"## 5. Le pont Lean — ce que `evolveHashlifeFastAtN_correct_uncond` garantit, et où `hashlife_correct` s'arrête
 
 La track `conway_lean` (`MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/`) formalise l'algorithme **Hashlife** de Gosper — évaluation par quadtree mémoïsé avec sauts temporels $2^k$. Le théorème central, dans `Conway/Life/HashlifeCorrectness.lean` (déclaration `evolveHashlifeFastAtN_correct_uncond`, cherchable par son nom) :
 
@@ -78458,7 +78458,7 @@ Ce théorème est **entièrement prouvé, sans hypothèse, non-vacuous** : il se
 **Pourquoi ne pas citer `hashlife_correct` ici ?** Le théorème historique `hashlife_correct` (même fichier, cherchable par son nom) est, lui, **vacuously true** dès que le saut s'exerce (`p5_large_n_hyps_unsat`, l. 6382) : son hypothèse `BoxAssezGrand g n` est cappée à `n ≤ 2` sur grilles non-vides (`boxAssezGrand_nonempty_le_two`), tandis que la garde de saut du Hashlife exige `n ≥ jumpSize ≥ 8`. Les deux ensembles sont disjoints — la preuve est valide, mais le contenu de la garantie est vide dans le régime du saut. Le `evolveHashlifeFastAtN_correct_uncond` non-vacuous est ce qui porte le substrat ; `hashlife_correct` n'est mentionné ici que pour nommer sa vacuité.
 
 **Pourquoi la calibration Python reste nécessaire** : le théorème Lean garantit l'*égalité* Hashlife ↔ naïf **dans le monde formel** — il ne garantit pas que l'implémentation Python de la branche naïve est fidèle à la règle B3/S23. Cette fidélité, c'est la calibration de la section 2 qui l'établit, contre les constantes canoniques des patterns. Les deux jambes ensemble fondent le substrat : un moteur **vérifié** (calibration) dont l'accélération éventuelle est **prouvée inoffensive** (`evolveHashlifeFastAtN_correct_uncond`, sans hypothèse). Vérifions l'état du gate sur l'arbre courant :",,,,,,,,75b2514d533c3bf7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,f97a2c0c,code,fr,353b9726733373f5,"import sys
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,f97a2c0c,code,fr,353b9726733373f5,"import sys
 from pathlib import Path
 
 
@@ -78513,7 +78513,7 @@ else:
         if r:
             print(f""  -> {f.relative_to(lake)} : {r}"")
 ",,,,,,,,353b9726733373f5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,f403567a,markdown,fr,1c3401513d995793,"### Lecture du résultat
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,f403567a,markdown,fr,1c3401513d995793,"### Lecture du résultat
 
 Le fichier `HashlifeCorrectness.lean` porte les déclarations de `hashlife_correct` (cas de base) et `hashlife_correctN` (horizon arbitraire), sans `sorry` au niveau code.
 
@@ -78524,7 +78524,7 @@ Le fichier `HashlifeCorrectness.lean` porte les déclarations de `hashlife_corre
 Les trajectoires exportées depuis `ict.life` héritent donc de la garantie **non-vacuous** complète : moteur calibré (sections 2-4) + égalité Hashlife/naïf prouvée par `evolveHashlifeFastAtN_correct_uncond` (cette section, sans hypothèse). Le théorème historique `hashlife_correct` reste vacuously true dans le régime du saut — il ne porte pas cette garantie.
 
 La troisième sortie complète le tableau : le **seul `sorry` réel du lake** `conway_lean` vit dans `HashlifeMarginFragment.lean` (et son miroir `_en`) — c'est le théorème `hashlife_correct_margin`, la correction **relativisée à la marge** (livrable B, #9568), dont le pas d'assemblage P4/P5 est admis et documenté comme cœur ouvert. Le pont se lit donc en deux crans : `hashlife_correct` inconditionnel est complet, la relativisation géométrique reste un fragment assumé.",,,,,,,,1c3401513d995793,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,214dc484,markdown,fr,7cac4cd19a1108ae,"## 6. La batterie ICT — information effective d'une dynamique certifiée
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,214dc484,markdown,fr,7cac4cd19a1108ae,"## 6. La batterie ICT — information effective d'une dynamique certifiée
 
 La phase-zero a livré le substrat ; cette section le **branche sur la batterie de mesures** (`ict/causal_emergence.py` — réimplémentation pédagogique de Hoel, *Causal Emergence 2.0*, arXiv:2503.13395 ; définitions EI : Hoel, Albantakis & Tononi, PNAS 2013). Le protocole en trois gestes :
 
@@ -78533,7 +78533,7 @@ La phase-zero a livré le substrat ; cette section le **branche sur la batterie 
 3. **Mesurer** le profil causal — `causal_profile` applique l'intervention uniforme de Hoel (le *do*) : déterminisme (suffisance), dégénérescence, et **information effective** EI = (det − deg) × log₂(n).
 
 Ce que la certification apporte à l'estimation : une TPM empirique n'a de sens que si le film est exact. Les transitions comptées ici ne sont pas des relevés bruités — la trajectoire est calculée par le moteur dont la branche Hashlife est couverte par `evolveHashlifeFastAtN_correct_uncond` (section 5, sans hypothèse). Le théorème historique `hashlife_correct` est vacuously true dans ce régime (section 5) — la garantie non-vacuous vient de l'unconditional. La chaîne de Markov mesurée est **la vraie chaîne**, pas une approximation d'échantillonnage.",,,,,,,,7cac4cd19a1108ae,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,441238ad,code,fr,f928e1373e22515c,"from ict.causal_emergence import causal_profile
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,441238ad,code,fr,f928e1373e22515c,"from ict.causal_emergence import causal_profile
 from ict.life import trajectory_symbols
 from ict.tpm_estimation import tpm_from_trajectory
 
@@ -78548,12 +78548,12 @@ for name in (""glider"", ""blinker"", ""pulsar"", ""block""):
     profils[name] = causal_profile(tpm)
     p = profils[name]
     print(f""{name:<10}{p['n']:>7}{p['determinism']:>14.3f}{p['degeneracy']:>16.4f}{p['effective_information']:>11.4f}"")",,,,,,,,f928e1373e22515c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,005aeec9,markdown,fr,957a6a34dd6676f3,"### Lecture du résultat
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,005aeec9,markdown,fr,957a6a34dd6676f3,"### Lecture du résultat
 
 Un pattern net se dégage : **EI = log₂(longueur du cycle)**, exactement. Le glider traverse 64 états distincts sur le tore 16×16 (période 4 × 16 pas de déplacement (1, 1)) → EI = 6 bits ; le blinker alterne entre 2 états → 1 bit ; le pulsar cycle sur 3 états → log₂ 3 ≈ 1,585 bit ; le block est un **point fixe** — 1 état, EI = 0 bit : son film causal ne dure qu'un instantané. Déterminisme = 1 et dégénérescence = 0 partout : B3/S23 est déterministe, et chaque état d'un cycle pur a un **unique** prédécesseur — la cause y est à la fois totalement suffisante (det = 1) et totalement nécessaire (deg = 0).
 
 **Ce que l'EI mesure ici — et ce qu'il ne mesure pas (encore).** Sur une dynamique déterministe, l'information effective de la chaîne d'états capte la **profondeur du film causal** — le nombre de bits nécessaires pour situer où l'on est dans le cycle —, pas l'émergence causale *au sens de Hoel*, qui exige la comparaison micro/macro **sous intervention** : le macro ne « bat » le micro que si le coarse-graining augmente l'EI. C'est l'objet de l'exercice 3, et le verdict est instructif : pour le glider, le quotient par translation *réduit* l'EI.",,,,,,,,957a6a34dd6676f3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,332a0580,markdown,fr,c61db07db3ef3dc2,"### Exercice 3 — le quotient par translation : le glider est-il causalement émergent ?
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,332a0580,markdown,fr,c61db07db3ef3dc2,"### Exercice 3 — le quotient par translation : le glider est-il causalement émergent ?
 
 La chaîne des 64 états du glider distingue des grilles qui ne diffèrent que par une **translation** (le même glider, décalé d'une case). Construisez la chaîne **macro** en quotientant par translation — deux grilles sont équivalentes si l'une est l'image de l'autre par `np.roll` — et comparez les deux informations effectives.
 
@@ -78561,14 +78561,14 @@ La chaîne des 64 états du glider distingue des grilles qui ne diffèrent que p
 * *Étape 1* : construire la suite des labels macro (le glider modulo translation ne conserve que ses 4 phases) ;
 * *Étape 2* : `tpm_from_trajectory` + `causal_profile` sur la suite macro ;
 * *Étape 3* : verdict — EI macro (attendu : 2 bits) contre EI micro (6 bits). Le coarse-graining **réduit** l'EI : c'est la *causal reduction* de Hoel — contrairement aux systèmes bruités où la macro-échelle gagne en déterminisme, une dynamique déterministe ne gagne rien à être coarse-grainée : fusionner des états ne peut que détruire de l'information causale.",,,,,,,,c61db07db3ef3dc2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,b95bffd2,code,fr,30cf9c18b53a207e,"def ei_quotient_translation(n_generations=64, size=16):
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,b95bffd2,code,fr,30cf9c18b53a207e,"def ei_quotient_translation(n_generations=64, size=16):
     # Etape 1 : labels macro -- deux grilles equivalentes si image l'une de l'autre par np.roll
     # Etape 2 : tpm_from_trajectory + causal_profile sur la suite macro
     # Etape 3 : retourner (ei_macro, ei_micro) et conclure : causal reduction ou emergence
     return None  # TODO etudiant
 
 print(""Exercice a completer : ei_quotient_translation"")",,,,,,,,30cf9c18b53a207e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,f8c20630,markdown,fr,1666779ae83b6d62,"## 7. Synthèse — et la suite
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,f8c20630,markdown,fr,1666779ae83b6d62,"## 7. Synthèse — et la suite
 
 **Le substrat de calibration repose sur les éléments suivants** :
 
@@ -78587,27 +78587,27 @@ La collision de deux gliders produit un débris dont la nature dépend du point 
 * *Étape 1* : construire la grille (deux `embed`, ou un seul puis écrire le miroir dedans) ;
 * *Étape 2* : évoluer ~40 générations et repérer la stabilisation (population périodique) ;
 * *Étape 3* : retourner le nombre de cellules vivantes finales et la période de l'état final.",,,,,,,,1666779ae83b6d62,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,b38c18de,code,fr,e4a8f2861769de0c,"def collision_deux_gliders():
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,b38c18de,code,fr,e4a8f2861769de0c,"def collision_deux_gliders():
     # Etape 1 : grille avec un glider et son miroir horizontal en trajectoire de collision
     # Etape 2 : evoluer ~40 generations, detecter la stabilisation (population periodique)
     # Etape 3 : retourner (population finale, periode de l'etat final)
     return None  # TODO etudiant
 
 print(""Exercice a completer : collision_deux_gliders"")",,,,,,,,e4a8f2861769de0c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,7f9a64ee-1ce5-4235-b22c-7dfbbbb00e32,markdown,fr,fa444224025340b0,"## À retenir
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,7f9a64ee-1ce5-4235-b22c-7dfbbbb00e32,markdown,fr,fa444224025340b0,"## À retenir
 
 - **Un substrat certifié.** Le Jeu de la Vie (règle **B3/S23**) entre dans la batterie ICT comme substrat **mesurable ET certifié** : la calibration canonique (glider, blinker, pulsar, LWSS) fournit des périodes et déplacements vérifiés contre les constantes documentées.
 - **Le glider est une particule d'information.** Sur ce substrat 2-D à propagation **localisée**, le glider transporte une information sur de grands horizons temporels à vitesse $c/4$ — c'est ce qui le rend exploitable par la batterie.
 - **Le calcul de trajectoire est certifié par une preuve formelle.** Le théorème `evolveHashlifeFastAtN_correct_uncond` (Lean 4) garantit, **sans hypothèse**, que l'évaluation Hashlife (quadtree mémoïsé, sauts $2^k$) calcule *la même chose* que la simulation naïve pas-à-pas de `ict.life`.
 - **La garantie non-vacuous n'est pas `hashlife_correct`.** Ce dernier est **vacuously true** dès que le saut s'exerce (hypothèse `BoxAssezGrand` cappée à `n ≤ 2` sur grilles non-vides) : il est cité pour sa **vacuité**, jamais comme garantie.
 ",,,,,,,,fa444224025340b0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,6d00a689-6a99-4fe1-a161-c8b0337a2a6d,markdown,fr,4c1fa4ccec363023,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,6d00a689-6a99-4fe1-a161-c8b0337a2a6d,markdown,fr,4c1fa4ccec363023,"## Vérifiez votre compréhension
 
 1. Pourquoi `evolveHashlifeFastAtN_correct_uncond` est-il le théorème qui **garantit** la correction du calcul de trajectoire, et non `hashlife_correct` ?
 2. Que signifie « vacuously true » pour `hashlife_correct`, et à partir de quel saut `n` devient-il vide sur grilles non-vides ?
 3. Qu'apporte le **glider** au substrat que le blinker ou le pulsar n'apportent pas (période vs propagation d'information) ?
 ",,,,,,,,4c1fa4ccec363023,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,32a4c691-fc93-4419-ade8-1d26c575b8b2,markdown,fr,a5fa84a478ced007,"## Pour aller plus loin
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb,32a4c691-fc93-4419-ade8-1d26c575b8b2,markdown,fr,a5fa84a478ced007,"## Pour aller plus loin
 
 - **Le pont Lean** : la déclaration `evolveHashlifeFastAtN_correct_uncond` se retrouve dans `conway_lean/Conway/Life/HashlifeCorrectness.lean` — l'explorer montre ce que la calibration Python **doit** encore faire au-delà de la preuve.
 - **L'émergence causale** : les trajectoires certifiées sont branchées sur `ict.causal_emergence` — profil causal, information effective des cycles, et quotient par translation (Hoel) en exercice.
@@ -115818,7 +115818,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42-InoculationBifurcation-Pilot-C
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36i-FLens-TroisSpectres-Python.ipynb,c6936ce6,markdown,fr,2ca3776a870563cf,"Les deux panneaux de la figure disent la même chose autrement : à gauche, des courbes qui se déplacent avec `m` sans reproduire l'ordre des dimensions de boîtes, signe que le plongement domine le signal ; à droite, des points sans alignement, signe qu'il n'y a pas de relation fonctionnelle entre les deux nombres.
 
 **Ce que cela ne dit pas.** Cela ne dit pas que l'instrument de PT-15b est faux. Sur son terrain — des représentations de grande dimension, où le spectre est dense et où la loi de puissance est **observée** et non supposée, avec un diagnostic explicite de Clauset-Shalizi-Newman (alpha de Hill, distance KS, rapport de vraisemblance puissance contre exponentielle, par l'organe `ict.scale_free`) — il mesure quelque chose de réel. Cela dit que son résultat **ne se transporte pas** sur un objet de dimension 2 par un plongement arbitraire. Le pont entre les deux axes doit donc être énoncé comme ce qu'il est : une analogie de forme, avec un domaine de validité à vérifier côté par côté, et non une identité de grandeur.",,,,,,,,2ca3776a870563cf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,3d0e461f,markdown,fr,4053541223410427,"## La question prédictive
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-FlecheCompression-MDL-Python.ipynb,3d0e461f,markdown,fr,4053541223410427,"## La question prédictive
 
 La flèche se lit ici comme une asymétrie de **description** entre passé et futur. La question prédictive la prolonge : si le modèle court du passé est le bon, à quelle cote annonce-t-il le prochain état, et un modèle plus long que lui ferait-il mieux ? Le carnet [Compression-06c — Le prior universel, calculé](../../SciencesCalcul/Informatique/Compression/Compression-06c-Prior-Universel-Melange-Bayesien-Python.ipynb) calcule ce pas sur une classe finie de modèles — prior `2^-longueur`, mélange bayésien, expectimax.",,,,,,,,4053541223410427,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,1049f36e,code,fr,0be266705e8a636a,"// Témoins de fragilité : même masse (2 gliders, 10 cases), seul l'offset varie.

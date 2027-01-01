@@ -23,6 +23,21 @@ Le role reste `smoothTalker` dans les deux bras : il ne predit plus la
 polarite. L'accuracy affichee est celle de la meilleure regle constante
 utilisant uniquement ce role ; 0,5 sur un lot equilibre est le hasard.
 
+## Attribution du geste (`move_author`)
+
+| Valeur canonique | Textes |
+|---|---:|
+| `speaker` | 110 |
+| `reported` | 0 |
+| `character` | 0 |
+| `audience` | 0 |
+| `editorial` | 0 |
+
+Les deux bras sont des paroles directes du locuteur selon leurs prompts :
+leur attribution suit cette provenance (`speaker`), pas un classifieur
+semantique. `reported` exige une position reellement tenue par un tiers ;
+une occurrence lexicale d'un titre ne suffit pas a l'etablir.
+
 ## Rejets a la derniere tentative
 
 | Motif | Paires |
@@ -33,8 +48,8 @@ utilisant uniquement ce role ; 0,5 sur un lot equilibre est le hasard.
 ## Empreintes et rejeu
 
 - corpus source : `d7621fffa05dc857b2110fc44299b04fdbce670efbd76c633ec3917e83aef52c`
-- lot JSONL : `112f68e26b42217beaf9acb4a03840d8749190c4391a6190547d419b77294ba1`
-- rapport JSON : `5374631a26474fef7f1e150e12b5414a15ff8022431398a067de5902678e4743`
+- lot JSONL : `eeac07e4f95329727082fcdfb19e8fdcab6450cc01f1462605d33c785ce1ec27`
+- rapport JSON : `11551892217b709d410c209005864dec3cd5d2597c12339110145660bb37b80a`
 
 Le checkpoint est local et non committe. `--report-only` le relit sans
 cle ni reseau ; sur un clone frais, il reconstruit depuis le rapport

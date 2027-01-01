@@ -70,6 +70,7 @@ from ict.sae_calibration import (  # noqa: E402
     fraction_variance_unexplained,
     l0_measured,
     reconstruction_mse,
+    sommes_carres,
 )
 from ict.sae_traces import (  # noqa: E402
     assert_sae_topk_compatible,
@@ -101,6 +102,11 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--model", default=DEFAULT_MODEL)
     p.add_argument("--sae-repo", default=DEFAULT_SAE_REPO)
     p.add_argument("--out-dir", default=str(Path(__file__).resolve().parent.parent / "traces"))
+    p.add_argument("--variant-tag", default="",
+                   help="suffixe du nom de trace (ex. 'sanspos0') : il permet "
+                        "de publier une VARIANTE de la meme mesure dans un "
+                        "fichier distinct, sans ecraser la trace canonique. "
+                        "La trace se lit toujours avec son report.")
     p.add_argument("--k", type=int, default=None,
                    help="top-k d'encodage (defaut : lu du config.json du depot SAE)")
     p.add_argument("--max-gpu-gib", type=float, default=None,
@@ -291,11 +297,20 @@ def main() -> None:
     h_all: list[np.ndarray] = []
     r_all: list[np.ndarray] = []
     v_all: list[np.ndarray] = []
+    # Meme extraction, deux populations : tous les jetons, et les memes jetons
+    # SANS la position initiale de chaque texte. Le premier jeton porte une
+    # activation massive (Sun, Chen, Kolter, Liu, *Massive Activations in Large
+    # Language Models*, COLM 2024, arXiv 2402.17762) : il domine la variance
+    # expliquee par le SAE. Mesurer les deux populations dans la MEME passe
+    # rend la comparaison interne au run, sans deux extractions a comparer.
+    h_all_sans0: list[np.ndarray] = []
+    r_all_sans0: list[np.ndarray] = []
     counts_total = np.zeros(d_sae, dtype=np.int64)
     per_set: dict[str, dict] = {}
 
     for set_name, prompts in prompt_sets.items():
         h_parts, r_parts, v_parts, ids_parts = [], [], [], []
+        h_parts_sans0, r_parts_sans0 = [], []
         for text in prompts:
             enc = tokenizer(text, return_tensors="pt").to(device)
             captured: dict[str, torch.Tensor] = {}
@@ -331,9 +346,15 @@ def main() -> None:
             r_parts.append(recon.numpy())
             v_parts.append(vals.to(torch.float16).numpy())
             ids_parts.append(ids.numpy())
+            # Position initiale ecustee : la population « sans premier
+            # jeton » est le meme signal moins sa tete.
+            h_parts_sans0.append(h.numpy()[1:])
+            r_parts_sans0.append(recon.numpy()[1:])
         h_set = np.concatenate(h_parts)                          # [T_set, d]
         r_set = np.concatenate(r_parts)
         v_set = np.concatenate(v_parts).astype(np.float32)       # [T_set, k]
+        h_set_sans0 = np.concatenate(h_parts_sans0)              # [T_set - n_textes, d]
+        r_set_sans0 = np.concatenate(r_parts_sans0)
         # Counts alignes sur la semantique de ict.sae_calibration : une feature
         # est "active" sur un token si sa valeur relu est NON NULLE (un slot
         # top-k selectionne mais annule par relu n'est pas une activation).
@@ -342,28 +363,66 @@ def main() -> None:
             live = i.reshape(-1)[v.reshape(-1).astype(np.float32) > 0]
             np.add.at(counts_set, live, 1)
         counts_total += counts_set
+        sommes_set = sommes_carres(h_set, r_set)
+        sommes_set_sans0 = (sommes_carres(h_set_sans0, r_set_sans0)
+                            if h_set_sans0.shape[0] > 0 else None)
         per_set[set_name] = {
             "n_tokens": int(h_set.shape[0]),
             "reconstruction_mse": round(reconstruction_mse(h_set, r_set), 6),
             "fvu": round(fraction_variance_unexplained(h_set, r_set), 4),
             "l0_measured": round(l0_measured(v_set), 2),
+            # Les deux sommes de chaque population : elles se comparent
+            # population contre population (part de la position initiale dans
+            # l'inexplique), sans deduire une moyenne a la main.
+            "sse_residual": sommes_set["sse_residual"],
+            "ssq_total": sommes_set["ssq_total"],
+            "n_tokens_sans_premier_jeton": int(h_set_sans0.shape[0]),
+            "fvu_sans_premier_jeton": (
+                round(fraction_variance_unexplained(h_set_sans0, r_set_sans0), 4)
+                if h_set_sans0.shape[0] > 0 else None
+            ),
+            "sse_residual_sans_premier_jeton": (
+                sommes_set_sans0["sse_residual"] if sommes_set_sans0 else None),
+            "ssq_total_sans_premier_jeton": (
+                sommes_set_sans0["ssq_total"] if sommes_set_sans0 else None),
         }
         arrays[f"counts_{set_name}"] = counts_set
         arrays[f"l0_vals_{set_name}"] = v_set.astype(np.float16)
         h_all.append(h_set)
         r_all.append(r_set)
         v_all.append(v_set)
+        h_all_sans0.append(h_set_sans0)
+        r_all_sans0.append(r_set_sans0)
         print(f"[set] {set_name}: {per_set[set_name]}")
 
     h_corpus = np.concatenate(h_all)
     r_corpus = np.concatenate(r_all)
     v_corpus = np.concatenate(v_all)
+    h_corpus_sans0 = np.concatenate(h_all_sans0)
+    r_corpus_sans0 = np.concatenate(r_all_sans0)
     label = f"{model_slug(args.model)} / {args.sae_repo.rsplit('-', 2)[-2]} ({layer}/{n_layers - 1})"
     report = fidelity_report(
         h_corpus, r_corpus, v_corpus, counts_total,
         k_release=k_release, label=label,
     )
     report["per_set"] = per_set
+    # Meme extraction, deux populations : le rapport porte les DEUX FVU, au
+    # niveau corpus comme au niveau de chaque jeu. C'est la valeur corpus qui
+    # est publiee dans la litterature (et dans le tableau cross-echelle des
+    # carnets) : sans elle, la comparaison « avec / sans premier jeton » n'a
+    # pas de point de depart comparable.
+    report["n_tokens_sans_premier_jeton"] = int(h_corpus_sans0.shape[0])
+    report["fvu_sans_premier_jeton"] = (
+        round(fraction_variance_unexplained(h_corpus_sans0, r_corpus_sans0), 4)
+        if h_corpus_sans0.shape[0] > 0 else None
+    )
+    # Les deux sommes de la population « sans premier jeton » : elles se
+    # comparent a celles de la population complete (meme extraction), et le
+    # rapport des residus donne la part que porte la position initiale.
+    if h_corpus_sans0.shape[0] > 0:
+        sommes_corpus_sans0 = sommes_carres(h_corpus_sans0, r_corpus_sans0)
+        report["sse_residual_sans_premier_jeton"] = sommes_corpus_sans0["sse_residual"]
+        report["ssq_total_sans_premier_jeton"] = sommes_corpus_sans0["ssq_total"]
     report["sae_repo"] = args.sae_repo
     report["model"] = args.model
     report["layer_frac"] = depth["layer_frac"]
@@ -375,6 +434,7 @@ def main() -> None:
         + (f"_temoin_permute{decoder_permuted}" if decoder_permuted is not None
            else "")
         + ("_temoin_constant" if args.recon == "constant" else "")
+        + (f"_{args.variant_tag}" if args.variant_tag else "")
         + f"_layer{layer}of{n_layers}.npz"
     )
     np.savez_compressed(
@@ -388,6 +448,7 @@ def main() -> None:
             "decoder_permuted": decoder_permuted,
             "recon_mode": args.recon,
             "prompts_json": args.prompts_json,
+            "variant_tag": args.variant_tag,
             # Appariement verifie : une trace qui ne dit pas avec quel modele
             # le SAE a ete appris, ni s'il s'agit d'un jumeau, ne permet pas
             # de relire le resultat.

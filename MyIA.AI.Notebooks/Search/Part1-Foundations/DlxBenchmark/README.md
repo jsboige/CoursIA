@@ -25,6 +25,24 @@ Search-08 :
 Le test `test_reference_matrix.py` vérifie ces couvertures par énumération de tous les
 sous-ensembles de lignes.
 
+## Comment lire ce README — Découverte
+
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
+Pour vérifier un dénombrement à la main, commencez par la matrice
+`readme_dlxlib` (6 × 4) du tableau ci-dessus.
+Pour interpréter une mesure, ouvrez le [tableau des résultats](results/dlx_comparison.md)
+et gardez à portée de main le [protocole de mesure](#protocole-de-mesure).
+Pour répéter l'expérience, vérifiez [l'exécution](#exécution).
+
+## Parcours principal — Licence
+
+| Étape | Support | Ce qu'on y apprend |
+|---|---|---|
+| Former une couverture | [`build_instances` dans le pilote](run_comparison.py) | Choisir des lignes telles que chaque colonne contienne exactement un 1 parmi les lignes retenues. |
+| Coder un placement | [Programme C#](Program.cs) et [construction Python](run_comparison.py) | Traduire la position et la valeur d'un chiffre en contraintes de couverture exacte. |
+| Comparer | [Résultats détaillés](results/dlx_comparison.json) | Distinguer accord des comptes, égalité des ensembles et intervention d'un témoin. |
+| Mesurer | [Expériences du carnet Sudoku-02](../../../Sudoku/Sudoku-02-DancingLinks-CSharp.ipynb) | Étudier l'effet de la représentation et de l'arrêt à la première solution. |
+
 ## Ce que contient le dossier
 
 | Fichier | Rôle |
@@ -86,6 +104,37 @@ algorithmes :
 - la résolution des deux moteurs est du même ordre de grandeur, DlxLib étant le plus
   rapide des deux sur les instances 9 × 9 de ce banc.
 
+## Approfondissements — Licence et Master
+
+### Quelle vérification est indépendante
+
+Les champs `counts_equal` et `solutions_equal` du [rapport JSON](results/dlx_comparison.json)
+sont vrais sur les dix instances versionnées. Le pilote compare les solutions en mémoire
+et conserve le verdict de cette comparaison. Pour retrouver les ensembles complets, il faut
+refaire le calcul.
+
+Sur les grilles 4 × 4, la force brute change de méthode. Sur les grilles 9 × 9, le deuxième
+encodeur fournit un contrôle plus ciblé. Il conserve des candidats que le premier écarte en
+amont et utilise à nouveau Dancing Links. Le rapport donne sa première solution, mais le
+pilote compare seulement son compte plafonné à deux à celui de DlxLib. Vérifiez le champ
+`witness_count_equal` séparément. Le code de sortie 1 sanctionne un désaccord entre les deux
+moteurs principaux. Une divergence isolée du témoin ne le déclenche pas.
+
+### Que mesurent les deux chronomètres
+
+Le premier temps porte sur la construction de la représentation de l'instance. Le second
+inclut le montage des structures internes et la recherche. Sur la grille vide 4 × 4
+(`s4_multi`, 288 solutions), le tableau versionné donne 0,013 ms en C# et 1,229 ms en
+Python à l'encodage, puis 2,172 ms et 10,575 ms à la résolution. Sur la première grille de
+`top95`, les temps de résolution affichés sont 1,810 ms et 10,408 ms. Ces mesures
+dépendent notamment des structures de données, du moteur d'exécution et de la machine.
+
+Le tableau emploie le mot « médiane » pour les deux langages, et les deux sources
+tiennent l'étiquette : Python appelle `statistics.median`, et la fonction `Median` de
+[Program.cs](Program.cs) trie une copie des durées avant de prendre la valeur du milieu.
+Les résultats publiés ont été régénérés après cette correction, avec un échauffement et
+trois répétitions mesurées.
+
 ## Ce que ce banc ne dit pas
 
 - Il mesure **une** machine et **un** processus par moteur ; il ne compare pas des
@@ -97,6 +146,14 @@ algorithmes :
 - Le moteur Python du dépôt arrête sa recherche sur un plafond de solutions ; le pilote
   passe un plafond hors de portée quand aucun plafond n'est demandé, faute de quoi il
   s'arrêterait à la première solution.
+
+Sans options, le pilote effectue deux échauffements et cinq répétitions mesurées.
+Avec `--limit` positif, on peut arrêter tôt la recherche. Deux moteurs peuvent alors
+atteindre le même plafond en ayant vu des solutions différentes. Consultez `capped` avant
+de conclure à un dénombrement exhaustif.
+
+Depuis ce répertoire, travaillez dans une copie si vous souhaitez conserver les mesures de
+départ : le pilote réécrit les deux fichiers de `results/`.
 
 ## Ce qui est ailleurs dans le dépôt
 
@@ -129,3 +186,8 @@ moteurs divergent sur une instance.
 
 Les fichiers de `results/` versionnés ont été mesurés sous Windows (`net48`). Une
 exécution locale les remplace : ne les committez que pour publier de nouvelles mesures.
+
+Pour explorer les optimisations, reprenez dans le même carnet la comparaison entre lignes
+denses, matrice réduite et représentation creuse. Pour étudier ce qui rend une couverture
+vérifiable, rapprochez le [certificat Python](../../../Sudoku/dlx_certificates.py) de la
+[formalisation en Lean](../../../Sudoku/sudoku_lean/Sudoku/ExactCover.lean).

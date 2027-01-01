@@ -371,11 +371,26 @@ jobs:
             echo "reason=full render requested" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          ARGS=(--head "$GITHUB_SHA" --mode "$MODE" --render-list "$RUNNER_TEMP/quarto-render-list.txt" --github-output)
+          ARGS=(--head "$GITHUB_SHA" --mode "$MODE" --render-list "$RUNNER_TEMP/quarto-render-list.txt" --remove-list "$RUNNER_TEMP/quarto-remove-list.txt" --github-output)
           if [ -n "$DISPATCH_CACHE_BASE" ]; then
             ARGS+=(--expected-base "$DISPATCH_CACHE_BASE")
           fi
           python3 scripts/ci/quarto_incremental_render.py "${ARGS[@]}"
+
+      - name: Remove vanished pages from cached site
+        if: steps.render-scope.outputs.mode != 'full'
+        # Deletions and renames are scoped (#31958): the old page is removed
+        # from the cached _site BEFORE the limited render, so a renamed
+        # document whose new and old outputs share a path is not deleted
+        # after being freshly rendered, and no stale page is ever published.
+        run: |
+          set -euo pipefail
+          if [ -s "$RUNNER_TEMP/quarto-remove-list.txt" ]; then
+            while IFS= read -r cached; do
+              [ -n "$cached" ] || continue
+              rm -f -- "_site/$cached"
+            done < "$RUNNER_TEMP/quarto-remove-list.txt"
+          fi
 
       - name: Render Quarto site
         if: steps.render-scope.outputs.mode != 'empty'

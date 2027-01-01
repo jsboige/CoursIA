@@ -66,6 +66,13 @@ CONTROLES: dict[str, str] = {
         "python scripts/ci/census_test_reads_outside_filter.py --repo-root . --ref HEAD "
         "--baseline scripts/tests/baseline_census_reads_outside_filter.json"
     ),
+    # Le manifeste du curriculum decrit l'arbre ; sur l'arbre de fusion, une
+    # PR qui ajoute un carnet sans le declarer le rompt. Le controle est une
+    # MESURE sur l'arbre de fusion, pas une exclusion par chemin : c'est
+    # l'attribution qui nomme la PR coupable (#34919, revue du 31/12).
+    "curriculum_manifeste": (
+        "python scripts/notebook_tools/curriculum/curriculum_qualification.py --check"
+    ),
 }
 PREFIXE_CONTROLE = "controle:"
 SCHEMA_ATTRIBUTION = "lot-attribution/v2"
