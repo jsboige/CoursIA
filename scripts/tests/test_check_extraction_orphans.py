@@ -924,23 +924,30 @@ def test_le_registre_des_retraits_declares_nest_pas_signale(tmp_path, monkeypatc
 
     TEMOIN NEGATIF : le registre VOISIN des DECLARATIONS, qui decrit des
     images VIVANTES, reste un consommateur vivant et reste signale.
+
+    Les noms du JOUEUR sont SYNTHETIQUES (`zz-jouet`, `img_jouet.png`) : ce
+    fichier EST un consommateur pour la garde, et un temoin qui emprunterait
+    le chemin REEL d'une image retiree la rendrait ROUGE sur la PR qui retire
+    cette image -- mesure du 2027-01-01 sur la tete 829f38298d2d de #36165
+    (formes `path` et `tail`). Un temoin ne cite que des chemins que l'arbre
+    ne contient pas, donc qu'aucune PR ne peut retirer.
     """
     repo = tmp_path / "retraits"
     repo.mkdir()
     _git(repo, "init", "-q")
-    (repo / "slides" / "06-apprentissage" / "images").mkdir(parents=True)
-    (repo / "slides" / "06-apprentissage" / "images" / "img_134.png").write_bytes(
+    (repo / "slides" / "zz-jouet" / "images").mkdir(parents=True)
+    (repo / "slides" / "zz-jouet" / "images" / "img_jouet.png").write_bytes(
         b"\x89PNG\r\n\x1a\n")
     (repo / "slides" / "_tools").mkdir(parents=True)
     (repo / "slides" / "_tools" / "image_provenance_retirements.tsv").write_text(
         "deck\timage\tdate\tissue\tmotif\n"
-        "06-apprentissage\timages/img_134.png\t2026-12-31\t#36053\tune equation\n",
+        "zz-jouet\timages/img_jouet.png\t2026-12-31\t#36053\tune equation\n",
         encoding="utf-8")
     (repo / "slides" / "_tools" / "image_provenance_declarations.tsv").write_text(
         "deck\timage\torigine\n"
-        "06-apprentissage\timages/img_134.png\tgeneree\n", encoding="utf-8")
+        "zz-jouet\timages/img_jouet.png\tgeneree\n", encoding="utf-8")
     _commit_all(repo, "base")
-    _git(repo, "rm", "-q", "slides/06-apprentissage/images/img_134.png")
+    _git(repo, "rm", "-q", "slides/zz-jouet/images/img_jouet.png")
     _commit_all(repo, "drop")
     rc, out = _run(repo, monkeypatch)
     consumers = {f["consumer"] for f in out["findings"]}
