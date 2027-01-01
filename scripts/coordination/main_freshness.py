@@ -149,6 +149,9 @@ ORGANES = (
     "scripts/coordination/tapis_acceptance.py",
     "scripts/coordination/tapis_age.py",
     "scripts/coordination/tapis_ancre.py",
+    # 01/01 (#29540) : le lecteur de l'etat de presence des entrees non
+    # couvertes change le motif de livraison, donc la selection du grain.
+    "scripts/coordination/tapis_artefact.py",
     "scripts/coordination/tapis_assiette.py",
     "scripts/coordination/tapis_attente.py",
     "scripts/coordination/tapis_avance.py",
