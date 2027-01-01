@@ -29,7 +29,7 @@ from coordination import tapis_leger, tapis_non_tente, tapis_rapide
 from coordination import tapis_qualification as tq
 from coordination import tapis_universel as tu
 
-pytestmark = pytest.mark.usefixtures("forbid_shell_escape")
+pytestmark = pytest.mark.usefixtures("forbid_shell_escape", "artefact_simule")
 
 NOW = datetime(2026, 11, 18, 9, 0, tzinfo=UTC)
 LANE = "myia-ai-01:CoursIA-2"
