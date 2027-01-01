@@ -241,7 +241,7 @@ Kernel Gateway sert un carnet C# avec deux réglages : le préfixe d'annotation 
 - [GeneticSharp PR #87](https://github.com/giacomelli/GeneticSharp/pull/87) — origine du projet (couche métaheuristiques).
 - [Search-11-Metaheuristics-Python](../Part1-Foundations/Search-11-Metaheuristics-Python.ipynb) — introduction Python (PSO, ABC, SA, BRO) et benchmarks comparatifs.
 - [Partie 3 — Cas pratiques](../Part3-Cas-pratiques/README.md) — les carnets d'application GA (détection de bords, optimisation de portefeuille) appartiennent à la Partie 3 ; la série MGS numérotée constitue le cœur propre à la Partie 4.
-- [Série Search](../README.md) — vue d'ensemble des quatre parties.
+- [Série Search](../README.md) — vue d'ensemble des parties.
 - [Catalogue vivant](../../../COURSE_CATALOG.generated.md) — inventaire et statuts.
 
 ---
@@ -253,7 +253,7 @@ Kernel Gateway sert un carnet C# avec deux réglages : le préfixe d'annotation 
 La quatrième partie a changé la question : non plus *« quelle métaheuristique choisir »* (Parties 1 et 2), mais *« comment construire et combiner des métaheuristiques à partir de primitives »*. Trois résultats s'y affirment, tous mesurés :
 
 - **La structure de l'opérateur, pas sa métaphore, décide du comportement.** WOA présente un biais central sur Ackley (Δ = +4,36), EO sur Rastrigin (Δ = +5,97) ; FBI, métaphorique lui aussi, est robuste. Ce qui ancre WOA vers le centre est l'encerclement de la meilleure position, non l'image de la baleine.
-- **La composition ne se décrète pas, elle se mesure.** Un archipel hétérogène battu par son meilleur constituant (0/2), puis retrouvé — 5 graines sur 5 — sous un ratio d'îles et une migration calibrés, mais **conditionnel** au paysage. De même, l'acceptation de Metropolis, détachée de la perturbation, ne porte aucun bénéfice : le bénéfice du recuit est dans le couplage.
+- **La composition ne se décrète pas, elle se mesure.** Un archipel hétérogène battu par son meilleur constituant (0/2), puis retrouvé — 5 graines sur 5 — sous un ratio d'îles et une migration calibrés, mais **conditionnel** au paysage. Dans MGS-19, certaines configurations d'acceptation de Metropolis améliorent les résultats sur le banc bruité étudié ; la meilleure est choisie après comparaison. Ce constat local ne garantit pas un bénéfice général ni n'isole à lui seul l'effet du couplage.
 - **Le No-Free-Lunch a trois réponses, et la plus haute est la représentation.** Choisir l'algorithme (16), puis le paramètre (17), puis l'espace de recherche (21) : sur le Sudoku, le choix de la représentation l'emporte sur le choix du moteur — la représentation continue y échoue, et la cause est mesurée : l'arrondi est une projection discontinue qui expulse 100 % des candidats hors de l'espace admissible.
 
 ### Prochaines étapes
@@ -261,7 +261,7 @@ La quatrième partie a changé la question : non plus *« quelle métaheuristiqu
 - **Le code source de la bibliothèque** : le [fork jsboige/MetaGeneticSharp](https://github.com/jsboige/MetaGeneticSharp) — code source, tests unitaires et feuille de route — prolonge cette partie vers une vraie bibliothèque industrialisable ; les carnets n'en sont que la vitrine pédagogique.
 - **Retour aux fondamentaux Python** : après avoir reconstruit WOA et EO à la main, reprendre [Search-11-Metaheuristics-Python](../Part1-Foundations/Search-11-Metaheuristics-Python.ipynb) (PSO, ABC, SA, BRO via `mealpy`) — l'appel de fonction y apparaît alors comme un *raccourci* au-dessus des mécanismes que l'on vient de reconstruire.
 - **Le pont vers l'ingénierie** : les patterns de composition (sous-populations spécialisées, migration, hybrides assemblés par grammaire fluente) existent dans la littérature mais sont rares dans les bibliothèques grand public ; cette partie en est le socle, transposable à un runtime .NET typé.
-- **La série dans son ensemble** : le [sommaire Search](../README.md) cartographie les quatre parties — celle-ci est le side track C# .NET, qui démontre que les concepts Python se retrouvent, solidement typés et composables, dans un vrai moteur.
+- **La série dans son ensemble** : le [sommaire Search](../README.md) cartographie les parties — celle-ci est le side track C# .NET, qui démontre que les concepts Python se retrouvent, solidement typés et composables, dans un vrai moteur.
 
 ### Le fil rouge
 
