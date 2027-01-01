@@ -87,7 +87,7 @@ Dans le dépôt d'essai, un nouveau fichier apparaît dans `git status --short` 
 
 Un `git diff` vide peut aussi signifier que toutes les modifications sont déjà indexées : comparez alors `git diff --cached` avant de conclure que le prochain commit sera vide. Sélectionnez également les tests qui correspondent aux changements retenus.
 
-Si deux intentions se mêlent dans un fichier déjà suivi, `git add -p -- calculatrice.py` permet d'examiner les fragments avant de les indexer. Des changements voisins peuvent toutefois être présentés dans un même bloc : vérifiez que la sélection reste cohérente et testable.
+Si deux intentions se mêlent dans un fichier déjà suivi, `git add -p -- calculatrice.py` permet d'examiner les fragments avant de les indexer. Par exemple, examinez séparément la gestion d'un diviseur nul et l'ajout d'une fonction de puissance. Des changements voisins peuvent toutefois être présentés dans un même bloc : vérifiez que la sélection reste cohérente et testable.
 
 Vérifiez aussi `additionner(2, 3)` et `soustraire(3, 2)`. Si le fichier a changé après son ajout, choisissez la version à retenir et indexez-la à nouveau si nécessaire.
 
@@ -96,6 +96,8 @@ Dans cet exercice, gardez le travail Git local. Une demande à un modèle peut t
 Dans le [carnet Vibe-05](../../notebooks/Vibe-05-Claude-CLI-Automatisation-Python.ipynb), un contrôle pédagogique repère dans son exemple une possible clé API et un import générique. Il cherche des motifs textuels limités : son résultat ne prouve ni l'absence d'autres secrets ni son branchement à une session réelle.
 
 Avant tout commit, relisez `git diff --cached` et lancez `git diff --cached --check`. Ce contrôle signale notamment certains problèmes d'espacement ou des marqueurs de conflit, pas les erreurs de calcul. Une proposition de message par l'assistant n'est pas non plus une preuve de commit : vérifiez l'historique avec `git log -1` et le contenu enregistré avec `git show -1`. Consultez `/help` pour les commandes disponibles dans votre installation ; pour travailler uniquement le message, demandez une proposition sans exécution de commande Git.
+
+Dans le dépôt d'essai seulement, après avoir vérifié l'index et les tests, vous pouvez enregistrer vous-même les opérations de base avec `git commit -m "feat(calcul): ajouter les opérations de base"`, puis examiner le résumé des fichiers avec `git show --stat -1`. Ce résumé ne remplace pas la lecture du contenu avec `git show -1`.
 
 La [référence des commandes](https://code.claude.com/docs/en/commands) complète l'aide de votre version : si `/commit` figure dans `/help`, lisez sa description avant de l'utiliser. Ne présumez pas qu'un alias est disponible dans toutes les installations.
 
