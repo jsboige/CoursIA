@@ -36,6 +36,7 @@ yaml = pytest.importorskip("yaml")
 # Source unique de verite : le loader de check_twin_parity (evite de dupliquer
 # la logique d'agregation du repertoire file-per-entry).
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import check_twin_parity as _ctp  # noqa: E402
 from check_twin_parity import (
     load_registry, _slug, _latest_audit, _content_sha, verify_recorded_sha,
     update_pair, surgical_rebaseline, migrate_registry_files_per_audit,
@@ -136,8 +137,14 @@ def _sha_valide(rec: dict, key: str) -> bool:
 
 
 def _pair_files() -> list[Path]:
-    """Tous les fichiers *.yaml non `_`-prefixes (un fichier = une paire)."""
-    return sorted(p for p in REGISTRY_DIR.glob("*.yaml") if not p.name.startswith("_"))
+    """Tous les descripteurs de paire (un fichier = une paire), plat ou miroir.
+
+    Delegation a la regle de production (`discover_fiches` : rglob, `_`-prefixes
+    et fichiers d'audit `NNNN-20YY-` ecartes) : le glob plat ne voyait pas les
+    descripteurs migres sous `GenAI/Texte/**` (#31742), d'ou le comptage
+    740 fichiers pour 743 entrees sur la PR #36386.
+    """
+    return list(_ctp.twin_parity_base.discover_fiches(REGISTRY_DIR))
 
 
 class _DupKeyLoader(yaml.SafeLoader):
@@ -386,10 +393,13 @@ def test_one_file_per_pair_and_slug_roundtrip():
         f"{len(files)} fichiers pour {len(_entries())} entrees (un fichier par paire attendu)"
     )
     seen_files = set()
+    by_stem = {p.stem: p for p in files}
     for entry in _entries():
         name = entry.get("name", "?")
-        expected = REGISTRY_DIR / f"{_slug(name)}.yaml"
-        assert expected.exists(), f"fichier attendu manquant pour {name!r} : {expected.name}"
+        expected = by_stem.get(_slug(name))
+        assert expected is not None, (
+            f"fichier attendu manquant pour {name!r} : {_slug(name)}.yaml"
+        )
         seen_files.add(expected.name)
     assert len(seen_files) == len(files), "doublon de fichiers de paires"
 
