@@ -1,0 +1,19 @@
+date: '2026-12-28'
+by: myia-po-2025:roo-extensions
+python_sha: f475773ac622687b910c53911cd7587e12a86ac9
+csharp_sha: e228cbd2ac8f18217ce8a2c45500b142cc1396d1
+content_python_sha: dc9030358dc3754d8245630c3919c19966c2428fae23d1e21a65a1813b539dd0
+content_csharp_sha: e7570e84893fb29c09f177dd5c5f40532b9935edb03a617e834164d8d5b81ab5
+rust_sha: a258de19bb15a128059d76851fb6947ff09cf97f
+content_rust_sha: 7f49e120319976b147dc8f6b57b186e18ee3cc670830615b943db8001da82142
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [ICT-Annexe-ProxyContextuality-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Annexe-ProxyContextuality-Python.ipynb
+  (libellé « Version Rust », cellules 0) ; comparée exactement au jumeau du commit
+  parent (blob be1ff835897c, contenu identique au content_python_sha attesté 85b7919f5753
+  — hors métadonnées de premier niveau, à canonicalisation près ; blob attesté adc4be6298f7
+  relu, contenu vérifié égal au content_python_sha) / contenu 85b7919f5753 (attestation
+  scripts/notebook_tools/twin_pairs.d/ict-annexe-proxy-contextuality/0001-2026-11-22-myia-po-2028-claudish.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

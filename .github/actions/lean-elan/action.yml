@@ -85,10 +85,33 @@ runs:
           sleep $((attempt * 15))
         done
 
+    # #27727 : le `path` archive tout `~/.elan/toolchains`. Une entree peut donc
+    # porter plus que la toolchain demandee : le 31/12, celle de `v4.35.0` pese
+    # 1474 MiB alors que l'archive officielle en fait 567 ; les trois autres
+    # versions tiennent en 698 a 712 MiB. On ne garde que le repertoire de la
+    # version demandee (nom echappe par elan, cf. le pas `Resolve`).
+    # Fail-open : si aucun repertoire ne porte exactement le nom echappe, on ne
+    # supprime rien. Une entree deja trop grosse n'est pas reecrite (cle
+    # existante) : elle se supprime une fois a la main.
+    - name: Prune non-requested toolchains before save
+      if: steps.toolchain.outputs.safe != '' && github.ref == 'refs/heads/main' && steps.toolchain-cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        ESCAPED=$(printf '%s' "${{ steps.toolchain.outputs.version }}" | sed 's|/|--|g; s|:|---|g')
+        if [ ! -d "$HOME/.elan/toolchains/$ESCAPED" ]; then
+          echo "Prune saute : aucun repertoire $ESCAPED -- save integral conserve."
+          exit 0
+        fi
+        find "$HOME/.elan/toolchains" -mindepth 1 -maxdepth 1 -type d ! -name "$ESCAPED" -exec rm -rf {} +
+        echo "Toolchains conservees : $ESCAPED"
+
     # SAVE explicite, sur `main` seulement : c'est le run sur la branche
     # principale qui peuple l'entree que tous les jobs Matrix consommeront.
+    # Garde sur le HIT : sans elle, chaque hit tente une reservation sur une
+    # cle existante et le save echoue en avertissement (mesure : job
+    # 159141730866, run 51495252866).
     - name: Save elan toolchain cache
-      if: steps.toolchain.outputs.safe != '' && github.ref == 'refs/heads/main'
+      if: steps.toolchain.outputs.safe != '' && github.ref == 'refs/heads/main' && steps.toolchain-cache.outputs.cache-hit != 'true'
       uses: actions/cache/save@v4
       with:
         path: ~/.elan/toolchains

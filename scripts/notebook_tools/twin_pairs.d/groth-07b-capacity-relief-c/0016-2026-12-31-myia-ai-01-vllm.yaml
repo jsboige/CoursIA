@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-ai-01:vllm
+python_sha: 105519e0270af01c174697242e8ecb66eeb3e235
+csharp_sha: df8ccba4fa40bb5593b36343a14e8447923ec278
+content_python_sha: 28ad75f77728698b3523d03532c9b8557c71cdf25c8489b8df61a7c7880b8206
+content_csharp_sha: 3451ab6b48169219bbdac8d4f83fb907a55f00c78f16770486730af414239976
+reason: 'Re-attestation a la tete fusionnee du 31/12 (merge de origin/main dans #35487).
+  Le carnet C# de ce lot (axes gradues, #35066) n''a pas change depuis son audit du
+  29/12 ; la fusion apporte les mises a jour de main sur l''autre cote (ou l''attestation
+  plus recente de la paire). Aucun contenu de carnet modifie par cette re-attestation.'
+audit_kind: manual

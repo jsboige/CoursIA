@@ -1,0 +1,10 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 9bd06a686b1731fb612c51917094661d0db706d3
+csharp_sha: 6bebc2bee4f6d7c621b3c62dbc0f78a9523cfed0
+content_python_sha: 084af78861f06466bd11421c39c7e85bf5936f69292df198c332639ce79bb6de
+content_csharp_sha: 4c7311f1b399369fb9ebe2c1c319e1540168341a76a3c03e050185b83645fe1e
+reason: '#35066 : axes gradues dans le seul code de trace du jumeau C#. Carnet re-execute
+  dans un noyau neuf, sorties textuelles comparees une a une aux precedentes et inchangees.
+  Python non touche.'
+audit_kind: manual

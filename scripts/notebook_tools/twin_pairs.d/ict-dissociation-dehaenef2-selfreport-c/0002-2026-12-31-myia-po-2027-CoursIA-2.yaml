@@ -1,0 +1,12 @@
+date: '2026-12-31'
+by: myia-po-2027:CoursIA-2
+python_sha: 454d502499ce1e98cc84becc82d32158731e8ef6
+csharp_sha: e8e9a842d866e10f01abc51970838afcd13031e7
+content_python_sha: 453c3329fd4aa85a1f6427b2ee4885c47959102f58a508713475faa3f7fb8355
+content_csharp_sha: 6c5978820dd3198530d52a29f9da9db503be5c4b47c4be9006d1674e08c03a25
+reason: 'Audit firsthand : aleance NumPy PCG64 reprise a l''identique depuis #35720
+  (NumpyRng porte d''ICT-36d, Lemire d''ICT-20) ; re-execution complete .net-csharp
+  9 cellules 0 erreur, reproduction bit-exacte des valeurs de la source Python (0,136
+  / 0,306 / 0,426 ; score A +0,271 ; delta +0,289, 2*sigma_B = 0,073, verdict F2_CONFIRMED_EXTENDED_REQUIRED
+  4/4).'
+audit_kind: manual

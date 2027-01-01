@@ -1,0 +1,8 @@
+date: '2026-12-31'
+by: myia-po-2023:CoursIA-2
+python_sha: bf04b196d160eff5ef4c091226466784fd129018
+csharp_sha: 85696856a7e9e12914fcc23dae58639a19e89f73
+content_python_sha: 81a632d9ff7e40a09464c33a71b3f3e6dad337dace0ca0be47e9ef47f268860b
+content_csharp_sha: 7b505101445309340acf359cab97ca061866e97956cfa48c24135a950519687c
+reason: chemins d'affichage relatifs, calculs inchangés
+audit_kind: manual

@@ -156,6 +156,6 @@ Conformément au format P0, les recommandations de renommage (aligner les 19 com
 
 ## 7. Périmètres couverts par les inventaires existants
 
-- **Probas Infer⇄PyMC** (19 paires mesurées) : `MyIA.AI.Notebooks/Probas/PARITY-INVENTORY.md` (tranche P1, PR #18795) — non recopié ici ; le scan P2 le reconfirme à l'identique (18 alignées, 1 décalée-titre `02b`, trou symétrique n° 6, extensions unilatérales `Infer-01b`, `Infer-08b`, `PyMC-Observabilite-OTel`).
+- **Probas Infer⇄PyMC** (19 paires mesurées) : `MyIA.AI.Notebooks/Probas/PARITY-INVENTORY.md` (tranche P1, PR #18795) — non recopié ici ; le scan P2 le reconfirme à l'identique (18 alignées, 1 décalée-titre `02b`, trou symétrique n° 6, extensions unilatérales `Infer-01b`, `Infer-08b`, `PyMC-11b-Observabilite-OTel-Python` — sous son nom actuel, la mesure citant celui d'alors, au registre `docs/reference/rename-ledger.d/`).
 - **DecisionTheory** : `MyIA.AI.Notebooks/Probas/DecisionTheory/PARITY-INVENTORY.md` (tranche P0) + enregistrement P0bis `dt-*` (PR #22701).
 

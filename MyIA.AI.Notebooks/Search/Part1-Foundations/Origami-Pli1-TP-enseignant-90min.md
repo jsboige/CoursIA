@@ -81,7 +81,7 @@ Les assertions vérifient les chemins et les coûts, pas l'optimalité. Les cont
 1. **File et parents difficiles :** donner l'initialisation `deque([start])` et `{start: None}` ; faire tracer deux retraits à la main. Puis fournir la fonction BFS si nécessaire, sans donner le tableau.
 2. **Coût confondu avec étapes :** faire calculer à la main le coût d'un trajet à trois cases dont deux ont des coûts différents, en excluant le départ.
 3. **Garantie confondue avec observation :** demander ce que change une heuristique admissible, puis distinguer « testé sur une grille » et « démontré sous hypothèses ».
-4. **Binômes rapides :** changer la graine, relever les trois mesures et expliquer que les conclusions chiffrées peuvent changer ; proposer ensuite [Search-03e](./Search-03e-AStar-Optimality-Lean-Python.ipynb) pour l'optimalité d'A*.
+4. **Binômes rapides :** changer la graine, relever les trois mesures et expliquer que les conclusions chiffrées peuvent changer ; proposer ensuite [Search-03e](./InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb) pour l'optimalité d'A*.
 
 ## Contrôle des acquis : réponses attendues
 

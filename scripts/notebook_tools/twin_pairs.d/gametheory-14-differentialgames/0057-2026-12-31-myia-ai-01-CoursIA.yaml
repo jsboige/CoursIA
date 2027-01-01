@@ -1,0 +1,12 @@
+date: '2026-12-31'
+by: myia-ai-01:CoursIA
+python_sha: b6cebfb9876bfa59cf8794e9a1f1984305999f21
+csharp_sha: 007718751504e437a6c2863195800bb9d24ce7ea
+content_python_sha: 1cf4e802561040e9f19dc1c8e7736dee8a2bb8a56d5d0b5bdd58ca4991dada4c
+content_csharp_sha: 3391ba0ef1552afa7976b9e7ecbfb5c4355c92e6d1d03a36fc65a295e8201382
+rust_sha: 45bacd1b651d26eebaf216f7d6a634576f493db6
+content_rust_sha: 17880cbc3ebf0380eb7a7e3737bd7535275b4fb1038b21ed30a3af61f94787e3
+reason: 'Trois jumeaux relus sur l''arbre fusionne : phrases d''introduction ajoutees
+  sous les titres de section, trois titres francises, exercice 6 au bon niveau ; aucune
+  cellule de code ni sortie modifiee, memes ajouts dans les trois langages (#33472).'
+audit_kind: manual

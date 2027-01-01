@@ -115,11 +115,6 @@ def etendre(noms: list[str], root: str | None = None) -> list[str]:
     return out
 
 
-def equiv(a: str, b: str, root: str | None = None) -> bool:
-    """Deux noms designent-ils le meme fichier, registre compris ?"""
-    return a == b or resoudre(a, root) == resoudre(b, root)
-
-
 def touche(fichiers: list[str], entree: str, root: str | None = None) -> bool:
     """Un des fichiers touche-t-il cette entree de perimetre ?
 

@@ -35,6 +35,7 @@ projets plus ambitieux (`calibration_lean`, `SciencesCalcul/Informatique/Automat
 | [`MathLibExamples/CartierMillerSerre.lean`](MathLibExamples/CartierMillerSerre.lean) | [`MathLibExamples/CartierMillerSerre_en.lean`](MathLibExamples/CartierMillerSerre_en.lean) | 0 | La formule de Serre sur `j = 1728` : pour tout premier impair, le coefficient de `X^(p - 1)` dans `(X³ + X)^((p - 1) / 2)` est la trace de Frobenius dans `ZMod p` ; raccord à l'opérateur polynomial, cas `p = 97` ; congruence du coefficient binomial central `C(2n,n) ≡ a_p (mod p)` pour tout premier `p = 4n + 1`, et critère de coïncidence `a_n = a_p` |
 | [`MathLibExamples/CartierMillerExceptional.lean`](MathLibExamples/CartierMillerExceptional.lean) | [`MathLibExamples/CartierMillerExceptional_en.lean`](MathLibExamples/CartierMillerExceptional_en.lean) | 0 | Le cas exceptionnel `τ = ±1` est vide sur `j = 1728` : `(0, 0)` est de 2-torsion, `#E(F_p)` et `a_p` sont pairs, donc `a_p ≠ ±1` |
 | [`MathLibExamples/CartierMillerIdentity.lean`](MathLibExamples/CartierMillerIdentity.lean) | [`MathLibExamples/CartierMillerIdentity_en.lean`](MathLibExamples/CartierMillerIdentity_en.lean) | 0 | Réduction du scalaire de Cartier ↔ trace sur `j = 1728` : le scalaire de Cartier au degré `1`, celui de l'opérateur de [`CartierMillerOperator.lean`](MathLibExamples/CartierMillerOperator.lean), est l'opposée de la somme de caractère `∑ x, (x³ + x)^((p - 1) / 2)` ; descente le long du polynôme de la courbe, cas supersingulier `p ≡ 3 (mod 4)` et cas chiffré `p = 97` |
+| [`MathLibExamples/CartierMillerSection.lean`](MathLibExamples/CartierMillerSection.lean) | [`MathLibExamples/CartierMillerSection_en.lean`](MathLibExamples/CartierMillerSection_en.lean) | 0 | L'opérateur de Cartier est une surjection scindée : section `f ↦ X · expand_p(f)`, noyau lu sur les coefficients, scindement direct `R[X] = ker C ⊕ X · expand_p(R[X])`, unique, et descente itérée sur `F_p` |
 
 ## Après le jeu : un premier module
 
@@ -58,7 +59,7 @@ lake ni remplacer le parcours d'installation du jeu.
 
 ## La couche Cartier–Miller
 
-Huit modules prolongent la série sur un même objet, le point de quart
+Neuf modules prolongent la série sur un même objet, le point de quart
 d'une courbe elliptique, puis le scalaire de Cartier de sa courbe `j = 1728`.
 Ils se lisent dans cet ordre.
 
@@ -124,6 +125,17 @@ de caractère est l'opposée de la trace de Frobenius
 Cartier le long du polynôme de la courbe, et en déduit la nullité du scalaire
 quand `p ≡ 3 (mod 4)` ; l'identité explicite du manuscrit, sur une courbe
 générale, y reste énoncée sans preuve.
+[`CartierMillerSection.lean`](MathLibExamples/CartierMillerSection.lean)
+revient à l'opérateur seul, sans courbe ni trace, et le lit comme application
+linéaire. De la seule définition `C(f).coeff k = f.coeff (p * k + 1)`, il tire
+que `C` est surjective, de section `f ↦ X · expand_p(f)`
+(`cartier_X_mul_expand`, `cartier_surjective`), que son noyau s'écrit sur les
+coefficients (`cartier_eq_zero_iff`), et que le scindement
+`R[X] = ker C ⊕ X · expand_p(R[X])` existe et est unique
+(`cartier_split_exists`, `cartier_split_unique`). La projection associée est
+idempotente (`section_idempotent`) ; sur `F_p`, l'exposant descend d'un cran
+à chaque passage (`cartier_X_pow_pow_mul`), et sur les polynômes de degré
+`< p`, `C(f)` est le monôme `C (f.coeff 1)` (`cartier_of_natDegree_lt`).
 
 Ce que la couche **ne** prouve pas, et qu'il ne faut pas y lire : l'identification
 de la somme des coefficients à l'évaluation de Cartier–Miller, et, au-delà de la
@@ -138,8 +150,11 @@ général : elle vaut exactement quand `8ⁿ = 1` modulo `p` ou que la trace est
 `CartierMillerSerre` ne construit pas l'action géométrique de Cartier sur les
 différentielles — le scalaire de `dx / y` y est représenté par un coefficient
 polynomial — et ne prouve ni la formule générale de Serre, ni le cas exceptionnel
-`τ = χ`, ni l'identité explicite du manuscrit sur une courbe générale. Les énoncés
-sont transcrits des
+`τ = χ`, ni l'identité explicite du manuscrit sur une courbe générale. Le module
+`CartierMillerSection` n'ajoute rien à cette liste : il scinde `R[X]` sous
+l'opérateur, il n'identifie pas `C` à l'évaluation de Cartier–Miller du
+manuscrit, n'établit pas la borne `O(log p)` sur le nombre de descentes, et ne
+prouve aucun énoncé de théorie des courbes. Les énoncés sont transcrits des
 transcriptions du dépôt d'un manuscrit de travail non révisé par les pairs ;
 l'oracle numérique de `scripts/cartier_miller/` corrobore les calculs par
 l'exécution, il ne les prouve pas.
@@ -152,9 +167,10 @@ lake build MathLibExamples.CartierMillerOperator MathLibExamples.CartierMillerOp
 lake build MathLibExamples.CartierMillerSerre MathLibExamples.CartierMillerSerre_en
 lake build MathLibExamples.CartierMillerExceptional MathLibExamples.CartierMillerExceptional_en
 lake build MathLibExamples.CartierMillerIdentity MathLibExamples.CartierMillerIdentity_en
+lake build MathLibExamples.CartierMillerSection MathLibExamples.CartierMillerSection_en
 ```
 
-Les quatorze cibles importent Mathlib, comme `Basic.lean`.
+Les seize cibles importent Mathlib, comme `Basic.lean`.
 
 ## Résultats clés
 

@@ -1616,7 +1616,9 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     # compteurs d'etat du depot restent surveilles.
     #
     # Mesures FIGEES du film Gource 4K de la serie Vibe-Coding (EPIC #28070,
-    # PR #28786) : les « N lignes » ci-dessous comptent les lignes de texte
+    # PR #28786) -- page docs/film-du-depot/fabrication.md depuis #36235 (la
+    # section a demenage du README de la serie) : les « N lignes » ci-dessous
+    # comptent les lignes de texte
     # que l'OCR de Windows lit sur une TRAME du film, pas les lignes d'un
     # fichier du depot. Le film est livre hors depot et ne change pas : la
     # mesure ne derive avec aucun commit de CoursIA. Meme classe que le run
@@ -1625,7 +1627,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     # au jour du rendu) ne sont PAS exempte : ils ont ete retires de la prose
     # au profit du predicat.
     ArtifactExemption(
-        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/README.md",
+        path="docs/film-du-depot/fabrication.md",
         motif=re.compile(r"la date : 151 lignes"),
         raison=(
             "Film Gource 4K livre hors depot (PR #28786) : lignes de texte "
@@ -1635,7 +1637,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
         ),
     ),
     ArtifactExemption(
-        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/README.md",
+        path="docs/film-du-depot/fabrication.md",
         motif=re.compile(r"profondeur 2 ; 66 lignes"),
         raison=(
             "Meme film, meme compteur OCR, meme extrait en profondeur 1. "
@@ -1643,7 +1645,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
         ),
     ),
     ArtifactExemption(
-        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/README.md",
+        path="docs/film-du-depot/fabrication.md",
         motif=re.compile(r"profondeur 1 ; 41 lignes"),
         raison=(
             "Meme film, meme compteur OCR, meme extrait en profondeur 1 avec "
@@ -1651,7 +1653,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
         ),
     ),
     ArtifactExemption(
-        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/README.md",
+        path="docs/film-du-depot/fabrication.md",
         motif=re.compile(r"mesure donne 828 lignes"),
         raison=(
             "Meme compteur OCR sur le film entier livre (182 trames) : total "
@@ -2034,6 +2036,50 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "proches -- CLAUDE.md, MEMORY.md, rule file), pas un compte de "
             "fichiers du depot. Tournure retablie par la revue du 22/12 "
             "(#33428)."
+        ),
+    ),
+    # Pages d'exploitation Maintenance (#4427) : mesures d'INCIDENT DATEES,
+    # relevees sur un disque ou par un outil de recuperation a la date citee
+    # dans la page. Elles ne derivent pas avec CoursIA -- un disque exFAT du
+    # 2026-12-23, une analyse en lecture seule du 2026-12-23, un rsync de
+    # recuperation du 2026-04-28 : ce sont les PIECES du recit, pas des
+    # comptes d'artefacts du depot. Motifs etroits (nombre ET contexte) : une
+    # reecriture re-signale l'occurrence. Meme classe que les mesures de la
+    # page DarkSnail et de yang-mills ci-dessus.
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/docs/exploitation-disques.md",
+        motif=re.compile(r"Les 570 000 fichiers occupaient 671 Gio"),
+        raison=(
+            "Mesure d'incident datee (2026-12-23, disque exFAT du siege ai-01) : "
+            "contenu du disque tel que mesure ce jour-la, piece du raisonnement "
+            "sur la taille de bloc ; pas un etat du depot CoursIA."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/docs/exploitation-disques.md",
+        motif=re.compile(r"Une copie de 36 665 fichiers \(1,1 Gio de contenu\)"),
+        raison=(
+            "Second point de mesure du meme incident exFAT (2026-12-23) : petit "
+            "jeu de fichiers dont l'espace occupe verifie le calcul par bloc ; "
+            "mesure figee a cette date, pas un compte d'artefacts du depot."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/docs/exploitation-disques.md",
+        motif=re.compile(r"a parcouru 701 746 fichiers et 94 547 index"),
+        raison=(
+            "Compte rendu d'une analyse de disque en lecture seule (2026-12-23), "
+            "cite comme preuve que l'analyse avait deja eu lieu ; c'est un fait "
+            "passe qui ne derive pas avec CoursIA."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/docs/exploitation-redemarrages.md",
+        motif=re.compile(r"112 Go, 552 037 fichiers r.cup.r.s"),
+        raison=(
+            "Bilan de la recuperation apres destruction d'un disque virtuel "
+            "(2026-04-28) : decompte de la copie de l'epoque, figure dans le "
+            "postmortem ; pas un decompte d'artefacts vivants du depot."
         ),
     ),
 )

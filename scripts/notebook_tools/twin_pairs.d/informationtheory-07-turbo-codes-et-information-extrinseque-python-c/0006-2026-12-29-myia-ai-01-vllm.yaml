@@ -1,0 +1,12 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: e8548f97010be6d3f094d0a15ec8faeb4508bd5d
+csharp_sha: 8a7dc3c2f31cbc4fc6d1aabf78a5dca3fd0e3c69
+content_python_sha: b1d3cf8fa6cd8ab1bdb2583ef4247a123921a054e65ef3ef342c156f33eda8cd
+content_csharp_sha: f49603d03d09dfba0711b97ee1ecbcd2dddaca08dc03096647c26345ff53a41d
+rust_sha: 4fc080dba5067c7ba889cd689cd6e38a9dee1336
+content_rust_sha: 17eb62d46bcfc967331e2d0d4fa57374f5d11fa55090e743b128894f26a9c41e
+reason: Jumeau Rust relu en entier par la lane et reexecute apres correction de la
+  prose, des commentaires et des consignes ; le carnet Python ne recoit que le lien
+  vers le jumeau Rust, le carnet C# est inchange.
+audit_kind: manual

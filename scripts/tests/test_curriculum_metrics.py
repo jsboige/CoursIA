@@ -131,8 +131,8 @@ def _reste(ligne: dict, cle: str) -> int:
 
 @pytest.mark.parametrize("isoles", [1, 2])
 def test_cellule_masquee_non_reconstituable_depuis_le_numerateur(isoles: int):
-    """5, 5 et 1 (ou 2) groupes : 11 - 5 - 5 donnait la cellule masquee."""
-    recs = []
+    """6, 5 et 1 (ou 2) groupes : 12 - 6 - 5 donnait la cellule masquee."""
+    recs = [_rec("A6", "2026-03-03T10:00:00Z", carnet="Fictif/X.ipynb")]
     for i in range(1, 6):
         recs.append(_rec(f"A{i}", "2026-03-03T10:00:00Z", carnet="Fictif/X.ipynb"))
         recs.append(_rec(f"B{i}", "2026-03-03T10:00:00Z", carnet="Fictif/Y.ipynb"))
@@ -144,20 +144,44 @@ def test_cellule_masquee_non_reconstituable_depuis_le_numerateur(isoles: int):
     m1 = next(l for l in calculer_m1(recs, fenetres, 20) if l["fenetre"] == "S1")
     (m2,) = calculer_m2(recs, fenetres)
     for ligne, cle in ((m1, "par_carnet"), (m2, "dernier_carnet_avant_decrochage")):
-        assert ligne["numerateur"] == 10 + isoles
-        assert ligne[cle] == {"cellules": {"Fictif/Y.ipynb": 5}, "cellules_omises": True}
+        assert ligne["numerateur"] == 11 + isoles
+        assert ligne[cle] == {"cellules": {"Fictif/X.ipynb": 6}, "cellules_omises": True}
         assert _reste(ligne, cle) >= 3
+
+
+def test_ligne_masquee_quand_tous_les_carnets_valent_deux():
+    """8 groupes, deux par carnet : le total de 8 pour quatre carnets sous le
+    seuil dit que chacun vaut 2. La ligne ressemble a une ligne sous 3 groupes."""
+    recs = [
+        _rec(f"G{i}{j}", "2026-03-03T10:00:00Z", carnet=f"Fictif/K{i}.ipynb")
+        for i in range(4)
+        for j in range(2)
+    ]
+    # Deux semaines de rendus par un autre groupe : S1 devient observable.
+    recs += [_rec("T1", "2026-03-10T10:00:00Z"), _rec("T1", "2026-03-17T10:00:00Z")]
+    m1 = next(l for l in calculer_m1(recs, _fenetres_exemple(), 20) if l["fenetre"] == "S1")
+    (m2,) = calculer_m2(recs, _fenetres_exemple())
+    for ligne, cle in ((m1, "par_carnet"), (m2, "dernier_carnet_avant_decrochage")):
+        assert (ligne["numerateur"], ligne["denominateur"], ligne["taux"]) == (None, None, None)
+        assert ligne["masquee"] is True
+        assert ligne[cle] == {"cellules": {}, "cellules_omises": True}
 
 
 def test_carnets_omis_jamais_nommes():
     """Deux carnets omis pour un reste de 2 groupes valent 1 chacun : ni leur
     nom ni leur nombre ne doivent sortir."""
-    repartition = _publier_repartition({"X": 5, "Y": 5, "Z": 1, "W": 1}, total=12)
-    assert repartition == {"cellules": {"Y": 5}, "cellules_omises": True}
+    repartition = _publier_repartition({"X": 6, "Y": 5, "Z": 1, "W": 1}, total=13)
+    assert repartition == {"cellules": {"X": 6}, "cellules_omises": True}
 
 
-def test_ligne_sous_le_seuil_sans_repartition():
-    assert _publier_repartition({"X": 1, "Y": 1}, total=2) == {"cellules": {}, "cellules_omises": True}
+def test_ex_aequo_omis_ensemble():
+    """3, 3 et 1 groupes : garder un des deux carnets a 3 dirait que l'autre
+    a ete retire pour couvrir un reste de 1."""
+    assert _publier_repartition({"X": 3, "Y": 3, "Z": 1}, total=7) == {"cellules": {}, "cellules_omises": True}
+
+
+def test_ligne_sous_le_seuil_masquee():
+    assert _publier_repartition({"X": 1, "Y": 1}, total=2) is None
 
 
 def test_repartition_complete_et_recouvrements():
@@ -170,32 +194,42 @@ def test_repartition_complete_et_recouvrements():
     assert _publier_repartition({"X": 5, "Y": 4, "Z": 1}, total=6)["cellules"] == {"X": 5, "Y": 4}
 
 
-def test_attaque_exhaustive_de_la_repartition():
-    """Lecteur qui connait la regle et la liste des 4 carnets proposes.
+@pytest.mark.parametrize(
+    ("nb_carnets", "maximum", "recouvrements"),
+    [(2, 12, False), (3, 9, False), (4, 6, False), (5, 4, False), (2, 8, True), (3, 6, True), (4, 4, True)],
+)
+def test_attaque_exhaustive_de_la_repartition(nb_carnets: int, maximum: int, recouvrements: bool):
+    """Lecteur qui connait la regle et la liste des carnets proposes.
 
     Pour chaque sortie possible, on reunit toutes les repartitions qui la
-    produisent. Une cellule d'un groupe n'est jamais determinee. Une cellule
-    de 2 l'est parfois, et seulement quand il manque au moins 2 groupes par
-    carnet non publie : limite ecrite au paragraphe 8 du document.
+    produisent. Aucune cellule non publiee n'est jamais determinee. Avec
+    recouvrements (M1), le total va du plus gros carnet a la somme.
     """
-    carnets = ["K0", "K1", "K2", "K3"]
-    possibles: dict[tuple, list[tuple[int, ...]]] = defaultdict(list)
-    for comptes in itertools.product(range(7), repeat=4):
-        total = sum(comptes)
-        sortie = _publier_repartition({k: v for k, v in zip(carnets, comptes) if v}, total)
-        if total >= 3:
-            possibles[(total, tuple(sortie["cellules"].items()), sortie["cellules_omises"])].append(comptes)
-    for (total, publiees, _), origines in possibles.items():
-        noms = [nom for nom, _ in publiees]
-        reste = total - sum(compte for _, compte in publiees)
-        assert reste == 0 or reste >= 3
+    carnets = [f"K{i}" for i in range(nb_carnets)]
+    possibles: dict[tuple | None, set[tuple[int, ...]]] = defaultdict(set)
+    lignes = masquees = 0
+    for comptes in itertools.product(range(maximum + 1), repeat=nb_carnets):
+        cellules = {k: v for k, v in zip(carnets, comptes) if v}
+        somme = sum(comptes)
+        for total in range(max(comptes), somme + 1) if recouvrements else (somme,):
+            sortie = _publier_repartition(cellules, total)
+            if total >= 3:
+                lignes += 1
+                masquees += sortie is None
+            cle = None if sortie is None else (total, tuple(sortie["cellules"].items()), sortie["cellules_omises"])
+            possibles[cle].add(comptes)
+    for cle, origines in possibles.items():
+        publiees = dict(cle[1]) if cle else {}
+        if cle and not recouvrements:
+            reste = cle[0] - sum(publiees.values())
+            assert reste == 0 or reste >= 3
         for i, carnet in enumerate(carnets):
             valeurs = {comptes[i] for comptes in origines}
-            if carnet in noms or len(valeurs) > 1:
+            if carnet in publiees or valeurs == {0}:
                 continue
-            assert valeurs != {1}
-            if valeurs == {2}:
-                assert reste >= 2 * (len(carnets) - len(noms))
+            assert len(valeurs) > 1, (cle, carnet, valeurs)
+    # Garde-fou : la regle ne doit pas vider les lignes ordinaires.
+    assert masquees <= 0.02 * lignes
 
 
 def test_seance_sans_exercice_exclue_de_m2():

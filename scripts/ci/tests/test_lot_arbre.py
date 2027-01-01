@@ -453,3 +453,17 @@ def test_le_workflow_attend_autant_de_jambes_qu_il_en_lance() -> None:
     texte = _texte_du_workflow()
     jambes = re.search(r"shard: \[([\d, ]+)\]", texte).group(1).split(",")
     assert f"--jambes {len(jambes)}\n" in texte
+
+
+def test_le_checkpoint_d_attribution_est_publie_meme_si_le_job_est_interrompu() -> None:
+    """Une annulation ne doit pas sauter la publication du checkpoint.
+
+    L'annulation peut survenir avant la creation du premier checkpoint : le
+    fichier absent est donc un avertissement, pas un echec du job.
+    """
+    texte = _texte_du_workflow()
+    pos = texte.index("name: lot-attribution")
+    etape = texte[texte.rfind("- uses: actions/upload-artifact@v4", 0, pos):
+                  texte.index("retention-days: 7", pos)]
+    assert "if: always()" in etape
+    assert "if-no-files-found: warn" in etape

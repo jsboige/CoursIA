@@ -1,6 +1,6 @@
 # Cadrage — index des documents épistémiques
 
-> REFERENCE — vivante — dernière révision 2026-12-29
+> REFERENCE — vivante — dernière révision 2026-12-31
 
 > Issue [#17525](https://github.com/jsboige/CoursIA/issues/17525) · règle d'agrégation par **communauté interlocutrice**, pas par texte externe. Le nom du document porte sa **relation** (`-lens`, `-dialogue`, `-position`, `-self-audit`, `-armature`).
 
@@ -40,4 +40,5 @@ Une **veille** (texte connu et non traité) figure dans le tableau comme une lig
 
 - `docs/README.md` — index général de la documentation du dépôt
 - `docs/PARCOURS.md` — schéma maturité 3 axes (#8051)
+- [`relecture-specialistes.md`](relecture-specialistes.md) — accueil d'un relecteur extérieur : page d'accueil, pas un texte de cadrage, donc hors du sommaire ci-dessus
 - `docs/audit/` — audits cross-famille

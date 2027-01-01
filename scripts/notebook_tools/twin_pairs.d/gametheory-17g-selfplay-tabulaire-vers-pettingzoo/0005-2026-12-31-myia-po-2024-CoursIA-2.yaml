@@ -1,0 +1,8 @@
+date: '2026-12-31'
+by: myia-po-2024:CoursIA-2
+python_sha: 9492b3e7eb85f23c18c757079e6f64f4528dbcda
+content_python_sha: 827359a05a22d916824626be4f0adf37174a85f648ab1a4cee66b0e00c83d712
+rust_sha: f31cd36c2f1cb04634bec3e6b7426f5ab3d68a01
+content_rust_sha: d4381a18ffaf662554a3f0ba25298ee6c959ce145a1bf9cc4e268d9acce545e8
+reason: 'promotion prose Prérequis en section ### cote Rust (tranche #34292)'
+audit_kind: manual

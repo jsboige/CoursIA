@@ -1,0 +1,13 @@
+date: '2026-12-29'
+by: myia-po-2025:CoursIA
+python_sha: f88e152e373fd8990fe32fbd0fa5cffa5bd6293b
+csharp_sha: a633e2395ba07445058a31585fe4669a3a6a8e31
+content_python_sha: 893377dabea780569468f69872af535150c971c947b3a1829cfa2e13baba66b8
+content_csharp_sha: 865361ff9ed759f68f6e6367d459d853371e4d1537aeb5c1344c676f525352a2
+rust_sha: d1bcc1ba3718cc439945ef55f49583050950cbcf
+content_rust_sha: 30a2ef09ccc9b677fecf9d4028269329a4a2f1216ad122206606c06584ff5b7b
+reason: 'Relecture du delta de la PR #35607 : un seul paragraphe markdown du carnet
+  Rust (cellule d''interpretation du RPS, symetrie -> isotropie et antisymetrie),
+  aucune cellule de code ni sortie modifiee ; Python et C# inchanges, parite de contenu
+  preservee.'
+audit_kind: manual

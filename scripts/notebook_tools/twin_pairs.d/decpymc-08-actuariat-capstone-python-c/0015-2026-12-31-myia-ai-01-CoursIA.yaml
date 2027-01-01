@@ -1,0 +1,13 @@
+date: '2026-12-31'
+by: myia-ai-01:CoursIA
+python_sha: d15f99f519e04595e05e5fa862c2adb750742e63
+csharp_sha: 390bbf1f478bbcf68237ad86f4e7d1016a075e5d
+content_python_sha: ca693f938de049825f142a44878a7915cc0f5b495c70a6ce2120b255414ad1a8
+content_csharp_sha: dfa02b9c000b03bf1f79d6a151e2be992408f105599ae93c6aeb91baf6fecee7
+rust_sha: e9e1c65fab887b1f2fc6961a974100779ad99128
+content_rust_sha: bce8ad5db2930f1f6bbbf7cd190f00fe690e7042ca956b2ab73330be59ecd6c0
+reason: 'Paire relue apres fusion de main : le seul delta Python est la ligne de navigation
+  (cellule 0, markdown), qui gagne le lien vers DecPyMC-09 a cote du jumeau Rust deja
+  present sur main. Aucune cellule de code, aucune sortie, aucun resultat ne bouge
+  ; le cote C# est inchange.'
+audit_kind: manual

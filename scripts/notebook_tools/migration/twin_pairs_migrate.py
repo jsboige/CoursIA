@@ -24,7 +24,8 @@ Les chemins sont normalises en slashes avant (`\\` -> `/`) : certains carnets
 sont declares avec des backslashes Windows, ce qui produirait des destinations
 distinctes a tort.
 
-Rejouable : une fiche deja a sa destination est ignoree. `--dry-run` (defaut)
+Rejouable : une fiche deja a sa destination est ignoree. `--family` borne
+chaque passage a une destination miroir exacte ; `--dry-run` (defaut)
 ne deplace rien ; `--apply` execute les `git mv` puis met a jour les chemins
 cites ailleurs dans le depot (fichiers suivis hors `twin_pairs.d/`), de
 `scripts/notebook_tools/twin_pairs.d/<paire>.yaml` vers
@@ -148,10 +149,17 @@ def update_cited_paths(moves: list[tuple[str, str, bool]], apply: bool) -> int:
     return len(updated)
 
 
-def migrate(apply: bool) -> int:
-    """Deplace les fiches plates vers leur destination miroir. Rend le nombre
-    de deplacements (ou de simulations en dry-run)."""
+def migrate(apply: bool, selected_family: str) -> int:
+    """Migre une destination miroir exacte ; refuse une sélection sans fiche."""
     fiches = discover_fiches(REGISTRY)
+    selected = [
+        fiche for fiche in fiches
+        if destination_for(*_read_fiche(fiche)) == selected_family
+    ]
+    if not selected:
+        print(f"REFUS : aucune fiche pour la famille {selected_family!r}")
+        return 1
+    fiches = selected
     moved = 0
     skipped = 0
     refused: list[str] = []
@@ -221,8 +229,12 @@ def main() -> int:
         action="store_true",
         help="execute les git mv (descripteur + dossier d'audits)",
     )
+    parser.add_argument(
+        "--family", required=True,
+        help="destination miroir exacte, relative à MyIA.AI.Notebooks",
+    )
     args = parser.parse_args()
-    refused = migrate(apply=args.apply)
+    refused = migrate(apply=args.apply, selected_family=args.family)
     return 1 if refused else 0
 
 
