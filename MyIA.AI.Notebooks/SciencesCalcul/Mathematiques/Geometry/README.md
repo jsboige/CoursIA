@@ -4,7 +4,7 @@ La série **Geometry** applique le raisonnement symbolique aux théorèmes de g�
 
 Le programme est **gradué** : chaque notebook principal ne suppose que ce qui le précède, un même théorème fil rouge (le milieu de l'hypoténuse équidistant des trois sommets) est traversé par les méthodes successives, et les résultats de recherche restent dans les accrétions `b` — le chemin principal se lit sans ouvrir de lettre. Cadre complet : Epic #17544.
 
-**Escalier depuis la série principale** : [Lean-38 — Capstone Geometry](Lean-38-Capstone-Geometry-Lean-Python.ipynb) présente la sous-série et en monte une première marche complète — de la figure numérique jusqu'à la preuve formelle du fil rouge dans le lac companion [`geometry_lean`](geometry_lean/) ; jumeau C# : [Lean-38 — Capstone Geometry](Lean-38-Capstone-Geometry-Lean-CSharp.ipynb).
+**Escalier depuis la série principale** : [Lean-38 — Capstone Geometry](Lean-38-Capstone-Geometry-Lean-Python.ipynb) présente la sous-série et en monte une première marche complète — de la figure numérique jusqu'à la preuve formelle du fil rouge dans le lac companion [`geometry_lean`](geometry_lean/) ; jumeau C# : [Lean-38 — Capstone Geometry](Lean-38-Capstone-Geometry-Lean-CSharp.ipynb) · [jumeau Rust](Lean-38-Capstone-Geometry-Lean-Rust.ipynb).
 
 ## Le programme
 
