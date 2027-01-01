@@ -1,0 +1,13 @@
+date: '2027-01-01'
+by: myia-po-2024:CoursIA
+python_sha: 253c1b20162693f19356c6ad72ea852a364c689f
+content_python_sha: dde0716955866bfc0943f553f9463b58f65c118b7ab9369677adfbc212c2fc93
+rust_sha: 4c7196ba4344ab60ed27a5cf4f8b19e66f0c3a5a
+content_rust_sha: c8355260e6c542ab7d31b0cddcd52be95d9d57d1b2bb335a6963fee85eedea08
+reason: 'Les deux jumeaux de IT-04 portent la meme arete « >> », vers le carnet 06
+  (InformationTheory-06-Debit-Distorsion-Et-Blahut-Arimoto-Python.ipynb) : le 06 n''existe
+  qu''en Python, donc le jumeau Rust suit la convention deja observee sur son arete
+  precedente, qui pointait vers le carnet 07 en Python. Edition markdown d''une ligne
+  par cote (en-tete du carnet), aucun changement de contenu, aucune re-execution ;
+  lue firsthand sur les deux carnets.'
+audit_kind: manual
