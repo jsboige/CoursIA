@@ -129,7 +129,7 @@
     },
     {
       "module": "GameTheory-16-MechanismDesign",
-      "cause": "le carnet lance `pip install -q numpy` à l'exécution ; refusé par **PEP 668** (environnement géré par le système)",
+      "cause": "la cellule « Installation des dependances » appelle `subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-q', pkg])` pour `numpy`, `matplotlib` et `scipy` ; refusé par **PEP 668** (environnement géré par le système)",
       "nature": "carnet"
     }
   ],

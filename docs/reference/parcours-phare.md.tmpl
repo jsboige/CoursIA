@@ -68,16 +68,19 @@ jamais à la racine du dépôt. C'est gratuit — aucun correctif de carnet n'es
 ### 3. Trois dépendances manquent, et l'une d'elles est un repli
 
 - `pymc` n'est pas dans l'image `codespaces` : les {{pymc_carnets}} carnets Probas/DecPyMC qui en
-  dépendent ne s'exécutent pas. La politique `learning_image_policy.json` borne le
+  dépendent ne s'exécutent pas. La politique
+  `docker-configurations/notebook-runner/learning_image_policy.json` borne le
   volume de l'image à 7,0 Go pour les Codespaces ; ajouter PyMC et une JVM n'est donc
   pas un geste gratuit — c'est un **arbitrage de volume** qui appartient au mainteneur.
 - `Tweety-02` lève une `RuntimeError` quand la JVM n'est pas prête. C'est une **sortie
   de repli** : le critère du pli 3.2 l'exclut explicitement (« jamais une sortie de
   repli du type « exécution sautée, API non configurée » »). Le carnet devrait
   s'exécuter quand les outils sont là, et le dire clairement quand ils ne le sont pas.
-- `GameTheory-16` installe `numpy` à l'exécution. Sur une image dont le Python est
-  géré (PEP 668), l'installation est refusée. `numpy` est **déjà** dans l'image : le
-  carnet n'a rien à installer.
+- `GameTheory-16` installe `numpy` à l'exécution : sa cellule « Installation des
+  dependances » appelle `subprocess.check_call([sys.executable, '-m', 'pip',
+  'install', '-q', pkg])` pour `numpy`, `matplotlib` et `scipy`. Sur une image dont le
+  Python est géré (PEP 668), l'installation est refusée. `numpy` est **déjà** dans
+  l'image : le carnet n'a rien à installer.
 
 ## Ce qui est jouable aujourd'hui
 
