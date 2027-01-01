@@ -403,6 +403,30 @@ def test_patch_pair_ajoute_l_entree_engines_rust():
     assert out == analyse.patch_pair(out, "x/Rust.ipynb", "difference connue.", rust)
 
 
+def test_patch_pair_ajoute_engines_rust_sous_des_sous_cles_indentees_de_quatre():
+    """Fiche reelle du registre : `engines:` porte ses sous-cles a quatre espaces
+    (41 fiches sur 179 mesurees le 2026-01-01) ; l'indentation se lit sur le bloc,
+    elle ne se suppose pas a `base + 2` (#36429)."""
+    yaml = """- name: TestPage
+  python: MyIA.AI.Notebooks/GameTheory/S/TestPage-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/S/TestPage-CSharp.ipynb
+  engines:
+      python: {engine: "code du carnet", entry: "bibliotheque standard Python seule"}
+      csharp: {engine: "code du carnet", entry: ".NET seul : aucun paquet NuGet"}
+  implementation_independence: independent-rewrite
+  known_differences: []
+"""
+    rust = {"engine": "bibliotheque standard Rust",
+            "entry": "implementation ecrite dans le carnet (aucun moteur externe)"}
+    out = analyse.patch_pair(yaml.encode("utf-8"), "x/Rust.ipynb", "difference connue.", rust)
+    lines = out.decode("utf-8").split("\n")
+    i = next(k for k, l in enumerate(lines) if l.startswith("      csharp: {engine:"))
+    assert lines[i + 1] == '      rust: {"engine": "bibliotheque standard Rust", ' \
+                             '"entry": "implementation ecrite dans le carnet (aucun moteur externe)"}'
+    assert lines[i + 2] == "  implementation_independence: independent-rewrite"
+    assert out == analyse.patch_pair(out, "x/Rust.ipynb", "difference connue.", rust)
+
+
 def test_patch_pair_appends_to_block_list():
     yaml = PAIR_YAML.replace("known_differences: []", "known_differences:\n  - \"premiere difference\"")
     out = analyse.patch_pair(yaml.encode("utf-8"), "x/Rust.ipynb", "seconde")

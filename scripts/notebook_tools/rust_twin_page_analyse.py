@@ -382,17 +382,28 @@ def patch_pair(raw: bytes, rust_rel: str, entry: str, engines_rust: dict | None 
         if eng:
             ei = eng[0]
             base = len(lines[ei]) - len(lines[ei].lstrip(" "))
-            sub = " " * (base + 2)
+            # L'indentation des sous-cles se LIT sur le bloc, elle ne se suppose
+            # pas : une fiche sur quatre porte `engines:` a quatre espaces sous
+            # la cle, quand l'ancrage `base + 2` ne voyait alors aucune sous-cle
+            # et n'ecrivait pas `engines.rust` (#36429).
+            sub = None
             last = None
             j = ei + 1
             while j < len(lines):
                 l = lines[j]
-                if l.strip() and not l.startswith(sub):
+                if not l.strip():
+                    j += 1
+                    continue
+                indent = len(l) - len(l.lstrip(" "))
+                if indent <= base:
                     break
-                if re.match(rf"^{re.escape(sub)}\w+:", l):
-                    last = j
+                if re.match(rf"^ {{{indent}}}\w+:", l):
+                    if sub is None:
+                        sub = " " * indent
+                    if indent == len(sub):
+                        last = j
                 j += 1
-            if last is not None:
+            if last is not None and sub:
                 lines.insert(last + 1, sub + f"rust: {val}")
     if json.dumps(entry, ensure_ascii=False) in "\n".join(lines):
         return "\n".join(lines).encode("utf-8")

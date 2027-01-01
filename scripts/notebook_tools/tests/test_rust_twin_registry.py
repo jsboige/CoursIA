@@ -152,6 +152,80 @@ def test_write_paire_existante_est_idempotent(depot):
     assert (twin / "test-04-existant-c.yaml").read_bytes() == etat
 
 
+def test_write_essai_a_blanc_paire_existante_rend_zero_sans_ecrire(depot):
+    """--dry-run sur une paire existante : la fiche patchee est comparee en
+    memoire, le code de retour est 0 et le fichier reste identique a l'octet."""
+    root, twin, conf = depot
+    chemin = twin / "test-04-existant-c.yaml"
+    avant = chemin.read_bytes()
+    rc = _cli(root, twin, conf, "write", "--rust",
+              f"{SERIE}/Test-04-Existant-Rust.ipynb", "--note", NOTE, "--dry-run")
+    assert rc == organ.RC_OK
+    assert chemin.read_bytes() == avant
+
+
+FICHE_AVEC_MOTEURS = """- name: "Test-05 Moteurs C#"
+  family: Serie
+  python: MyIA.AI.Notebooks/Serie/Test-05-Moteurs-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Serie/Test-05-Moteurs-CSharp.ipynb
+  parity_level: semantic
+  known_differences:
+    - "phrase d'avant"
+  engines:
+    python: {"engine": "numpy", "entry": "numpy.linalg.det"}
+    csharp: {"engine": "System.Linq", "entry": "System.Linq.Enumerable"}
+  implementation_independence: distinct-engines
+"""
+
+
+def _depot_moteurs(tmp_path: Path) -> tuple[Path, Path, Path]:
+    """Une paire Python/C# inscrite avec un bloc `engines:`, un carnet Rust absent."""
+    root, twin, conf = _depot(tmp_path)
+    _carnet(root / f"{SERIE}/Test-05-Moteurs-Python.ipynb", "python",
+            ["import numpy as np", "print(np.linalg.det(np.eye(2)))"])
+    _carnet(root / f"{SERIE}/Test-05-Moteurs-CSharp.ipynb", "csharp",
+            ["Console.WriteLine(1);"])
+    _carnet(root / f"{SERIE}/Test-05-Moteurs-Rust.ipynb", "rust",
+            [':dep serde = "1"', "fn main() { let _ = serde::de::Error; }"])
+    (twin / "test-05-moteurs-c.yaml").write_text(FICHE_AVEC_MOTEURS, encoding="utf-8")
+    return root, twin, conf
+
+
+def test_write_ajoute_engines_rust_et_la_fiche_passe_le_schema(tmp_path):
+    """Une fiche qui porte `engines:` recoit `engines.rust`, moteur lu dans le
+    carnet comme pour une paire neuve, et passe le controle de schema."""
+    root, twin, conf = _depot_moteurs(tmp_path)
+    resultat = organ.ecrire(root, f"{SERIE}/Test-05-Moteurs-Rust.ipynb", NOTE,
+                            "test", twin, conf)
+    assert resultat["action"] == "add-rust"
+    entree = yaml.safe_load(
+        (twin / "test-05-moteurs-c.yaml").read_text(encoding="utf-8"))[0]
+    assert entree["rust"] == f"{SERIE}/Test-05-Moteurs-Rust.ipynb"
+    assert entree["engines"]["rust"] == {"engine": "serde",
+                                         "entry": "serde::de::Error"}
+    assert organ.twin_parity_base.erreurs_moteurs(entree) == []
+    assert organ._fiche_conforme(entree) == []
+
+
+def test_write_refuse_quand_engines_rust_ne_peut_pas_etre_ecrit(tmp_path):
+    """Bloc `engines:` inline : l'organe refuse et nomme la ligne a ajouter."""
+    root, twin, conf = _depot_moteurs(tmp_path)
+    chemin = twin / "test-05-moteurs-c.yaml"
+    inline = FICHE_AVEC_MOTEURS.replace(
+        '  engines:\n'
+        '    python: {"engine": "numpy", "entry": "numpy.linalg.det"}\n'
+        '    csharp: {"engine": "System.Linq", "entry": "System.Linq.Enumerable"}\n',
+        '  engines: {python: {"engine": "numpy", "entry": "numpy.linalg.det"}, '
+        'csharp: {"engine": "System.Linq", "entry": "System.Linq.Enumerable"}}\n')
+    assert inline != FICHE_AVEC_MOTEURS
+    chemin.write_text(inline, encoding="utf-8")
+    avant = chemin.read_bytes()
+    with pytest.raises(organ.Refus, match="ajouter a la main la ligne"):
+        organ.ecrire(root, f"{SERIE}/Test-05-Moteurs-Rust.ipynb", NOTE,
+                     "test", twin, conf)
+    assert chemin.read_bytes() == avant
+
+
 def test_write_paire_nouvelle_cree_une_fiche_conforme(tmp_path):
     root, twin, conf = _depot(tmp_path)
     _carnet(root / f"{SERIE}/Test-10-Libre-Python.ipynb", "python",
