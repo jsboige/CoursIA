@@ -12,8 +12,10 @@ from pathlib import Path
 
 import pytest
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from dependances import dependency_manifest as dm
+import check_docs_links  # noqa: E402
 
 
 def test_norm_name_unifies_separators():
@@ -237,6 +239,20 @@ def test_render_markdown_mentions_origine_des_motifs(fake_repo: Path):
     markdown = dm.render_markdown(manifest)
     assert "Origine des motifs" in markdown
     assert "mesure" in markdown and "declaration" in markdown
+
+
+def test_render_markdown_porte_l_en_tete_de_page_generee(
+    fake_repo: Path, tmp_path: Path
+):
+    """La page du manifeste se declare generee des sa premiere ligne (#32231).
+
+    Sans cet en-tete, `check_cited_paths` demande a une PR de renommage de
+    reparer le manifeste, que seul le cron du catalogue regenere (#34971).
+    """
+    page = tmp_path / "manifeste-dependances.md"
+    page.write_text(
+        dm.render_markdown(dm.build_manifest(fake_repo)), encoding="utf-8")
+    assert check_docs_links._is_generated_source(page)
 
 
 @pytest.mark.parametrize(

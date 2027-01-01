@@ -1,0 +1,51 @@
+{
+  "excluded_files": [
+    {
+      "path": "docs/ledgers/14169-g1-recouvrement.md",
+      "reason": "#32231 (deplacement de SymbolicAI/SMT vers SymbolicAI/SolveursSMT) : releve date de la mesure G1 ; il nomme le sous-module a son emplacement du jour de la mesure."
+    },
+    {
+      "path": "docs/ledgers/14169-z3linq-upstream-overlap.md",
+      "reason": "#32231 (deplacement de SymbolicAI/SMT vers SymbolicAI/SolveursSMT) : releve date du recouvrement avec l'amont ; les commandes citees sont celles qui ont ete lancees."
+    },
+    {
+      "path": "scripts/notebook_tools/tests/fixtures/z3_20_csharp_26613_sources_only.nb.json",
+      "reason": "#32231 (deplacement de SymbolicAI/SMT vers SymbolicAI/SolveursSMT) : fixture figee, copie des sources du carnet a la revision du defaut #26613 ; ses liens sont ceux de cette revision."
+    }
+  ],
+  "generic_mentions": [
+    {
+      "consumer": ".github/workflows/always-on-guards.yml",
+      "form": "tail",
+      "tokens": [
+        "gateway/requirements.txt"
+      ],
+      "reason": "#32231 (deplacement de SymbolicAI/SMT vers SymbolicAI/SolveursSMT) : le commentaire parle du service TrueSkill (Probas/Infer/gateway/), qui n'a pas bouge ; seule la queue `gateway/requirements.txt` est commune."
+    },
+    {
+      "consumer": "MyIA.AI.Notebooks/NLP/gateway/README.md",
+      "form": "tail",
+      "tokens": [
+        "gateway/requirements.txt"
+      ],
+      "reason": "#32231 (deplacement de SymbolicAI/SMT vers SymbolicAI/SolveursSMT) : la commande s'execute depuis NLP/ et vise NLP/gateway/requirements.txt, qui n'a pas bouge."
+    },
+    {
+      "consumer": ".gitignore",
+      "form": "tail",
+      "tokens": [
+        "data/meals/mealplan_cache.json"
+      ],
+      "reason": "#32231 (deplacement de SymbolicAI/SMT vers SymbolicAI/SolveursSMT) : commentaire qui nomme le cache par son chemin relatif au dossier de serie ; les regles elles-memes portent le nouveau chemin."
+    },
+    {
+      "consumer": "scripts/tests/test_notebook_tools_check_notebook_nav_chain.py",
+      "form": "basename",
+      "tokens": [
+        "Z3-08-Ordonnancement-Python.ipynb"
+      ],
+      "reason": "#32231 (deplacement de SymbolicAI/SMT vers SymbolicAI/SolveursSMT) : chaine de navigation jouet ecrite dans le test ; elle ne se resout dans aucun dossier du depot."
+    }
+  ],
+  "reallocation_plans": []
+}

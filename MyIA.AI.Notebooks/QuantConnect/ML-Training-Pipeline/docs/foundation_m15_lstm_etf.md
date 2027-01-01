@@ -60,7 +60,7 @@ Le M15 LSTM d'origine ([`M15_LSTM_RV.md`](M15_LSTM_RV.md), `m15_lstm_rv.py`) cib
 - Foundation-model zero-shot K-lines OHLCV (Kronos) : NO BEATS.
 - **LSTM fine-tuned direction (M15, ce rung) : NO BEATS.**
 
-Un seul paradigme BEATS : les **politiques d'action apprises** (L4 Decision Transformer). La conclusion de #1409 se **renforce** : l'alpha sur cet univers ETF liquide provient de **politiques d'action** (quand entrer/sortir, sizing), **pas** de la prévision de direction des prix — qu'elle soit zero-shot, fine-tuned, ou trend-overlay.
+Aucun paradigme ne bat sa référence sur cet univers, **politiques d'action apprises** comprises : le L4 Decision Transformer, longtemps présenté comme l'exception, rend NO BEATS sous protocole causal (#21187). La prévision de direction des prix échoue, qu'elle soit zero-shot, fine-tuned, ou trend-overlay.
 
 ## Résiduel
 
@@ -74,5 +74,5 @@ Un seul paradigme BEATS : les **politiques d'action apprises** (L4 Decision Tran
 - Chronos-Bolt (1er rung) : [`foundation_chronos_zeroshot.md`](foundation_chronos_zeroshot.md).
 - Kronos (2e rung) : [`foundation_kronos_zeroshot.md`](foundation_kronos_zeroshot.md).
 - M15 LSTM d'origine (log-RV crypto, KEEPER Gate V2) : [`M15_LSTM_RV.md`](M15_LSTM_RV.md).
-- L4 Decision Transformer (BEATS du ladder, panel @10bps ; OOT réel NO-BEATS) : [`L4_decision_transformer.md`](L4_decision_transformer.md).
+- L4 Decision Transformer (NO BEATS, 0/25, sous protocole causal) : [`L4_decision_transformer.md`](L4_decision_transformer.md).
 - Spin-out : issue #8607. Epic parent parqué : #1409. Capability-core : #1454.

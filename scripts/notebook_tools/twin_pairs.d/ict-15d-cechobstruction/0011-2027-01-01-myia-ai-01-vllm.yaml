@@ -1,0 +1,22 @@
+date: '2027-01-01'
+by: myia-ai-01:vllm
+python_sha: 9e4f37bb33d7b271222b8017dc65aa4ab1a1803b
+csharp_sha: 01d23f9663bf37c18eb43c51bed70ef82be8e699
+content_python_sha: d34590a14d80642a66d1d50c2fe28444bda36fce61693f3fcfe3b6c50687379a
+content_csharp_sha: 9488fecd998b174d708c40194c16ff04389901e56f3756552f3b26def45c23a7
+rust_sha: 48ceab7927eb30aa2f7cf932d18e2787f024db8a
+content_rust_sha: f2ad169ebb1a7baa329596afd7e65edaadb6cf120468b4ab76a3db294490d5a6
+reason: 'Audit de première main après la correction de prose des cellules 9 et 11
+  (markdown seul : aucune cellule de code ni sortie touchée, 2 carnets de 34 et 24
+  cellules) : la source Python et son jumeau Rust portent désormais le même texte,
+  le port C# est inchangé (blob 01d23f96). Mesure : la cellule 8 des côtés Python
+  et Rust imprime window_size=136, 13, 66 et 66 avec n_windows=29, une ligne par substrat,
+  alors que le port C# y imprime n_windows=30 ; les sections découpées ont la forme
+  (30,) pour les trois proxys sur les quatre substrats des côtés Python et Rust, et
+  la cellule 10 des trois côtés imprime n_windows=30, quatre fois. La Lecture 3 dit
+  désormais trente, comme le port C#. La seconde correction renomme le champ sign
+  : sign_consistency vaut max(part positive, part négative) des sommes signées des
+  triplets (ict/cech_obstruction.py, fonction holonomy), et non une part de fenêtres
+  obstruées. Conformité Rust relue sur la branche : 16 mesures, 0 divergence. Source
+  : hermes-agent, C5 cycle 1804, dossier vllm bbec8d53f78d.'
+audit_kind: manual

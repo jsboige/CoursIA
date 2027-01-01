@@ -127,12 +127,12 @@ Détail par seed (alpha=1.0, défaut S4) :
 
 ## Implication pour la ladder (#1409)
 
-L6 **clôt la branche regime-sizing** du Curriculum V3. Avec L1 (TSMOM), L2 (CS
-momentum), L3 (trend long-horizon), L5 (vol-targeted composite) et L6 (HMM
-regime-sizing) tous **NO BEATS**, et L4 (Decision Transformer, action-based) le
-**seul** BEATS, l'évidence dit : **l'alpha sur cet univers provient de politiques
-d'action apprises, pas d'overlays trend ni de sizing régime-conditionnel sur une
-allocation risk-based.**
+L6 **clôt la branche regime-sizing** du Curriculum V3. Aucun échelon, de L1 (TSMOM)
+à L6 (HMM regime-sizing), ne bat sa référence. L4 (Decision Transformer, action-based)
+ne fait pas exception : son premier verdict BEATS lisait les rendements futurs, et la
+mesure sous protocole causal rend **NO BEATS**, 0/25 (#21187). **Sur cet univers, ni les
+politiques d'action apprises, ni les overlays trend, ni le sizing régime-conditionnel
+sur une allocation risk-based n'ont produit d'alpha.**
 
 L'hypothèse centrale de l'Epic — que des signaux *long-horizon trend & regime*
 ajoutent de la valeur au-delà de l'equal-weight après coûts — est **réfutée** sur

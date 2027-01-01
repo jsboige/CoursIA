@@ -1,0 +1,10 @@
+date: '2027-01-01'
+by: myia-po-2024:CoursIA-3
+python_sha: 9fb2c22016a6cb537a85d316bc83e11e98ae49e1
+csharp_sha: 39d53fc0dac17ec26e1439eb46ae888c755d9002
+content_python_sha: 6015b441a3cd8ad4e42d07e97e039aefb5b8d6845a8adf6601f4b1bf982265f9
+content_csharp_sha: e1d454fc0aaa7d7c0b3cc182566d4ce8e5ddc2b3116a870b4adb497150d419a7
+reason: '2027-01-01 (#32231) : renommage de SymbolicAI/SMT en SymbolicAI/SolveursSMT.
+  Une meme cellule markdown change dans les trois editions (un lien vers Z3-04 et
+  le nom du sous-module Automata). Aucune cellule de code ni sortie touchee.'
+audit_kind: manual

@@ -179,6 +179,21 @@ def _classify_result(result: dict, post_sorry, pre_sorry) -> str:
     return _derive_result_kind(result, final, original)
 
 
+def _unmeasured_reason_line(result: dict) -> str | None:
+    """Ligne structuree du motif d'admission (#35514), ou None.
+
+    Le motif d'admission de l'organe confine (cap machine-wide, telemetrie
+    illisible, budget insuffisant...) sort du resultat du prouveur. Il est
+    ecrit sur une ligne a part : la recolte le lit sans analyser la phrase
+    anglaise du message FINAL VERIFY, qui tronque un motif contenant un
+    point et disparait des que la phrase change.
+    """
+    reason = result.get("unmeasured_reason")
+    if not reason:
+        return None
+    return f"RESULT_UNMEASURED_REASON {reason}"
+
+
 def _effective_agent_providers(args: argparse.Namespace) -> dict:
     """Resolve the per-role provider map exactly as the prover will.
 
@@ -469,6 +484,14 @@ async def _run_calibration_ready(
     # and from no_progress without re-parsing the RESULT_* block above.
     result_kind = _classify_result(result, post_sorry, pre_sorry)
     _bg(f"RESULT_KIND {result_kind}")
+    # #35514 : le motif d'admission de l'organe confine (cap machine-wide,
+    # telemetrie illisible, budget insuffisant...) sort du resultat dans un
+    # CANAL STRUCTURE. La recolte ne doit pas le lire dans une phrase
+    # anglaise du message FINAL VERIFY : cette lecture tronque un motif qui
+    # contient un point et disparait des que la phrase change.
+    _unmeasured_reason_line_text = _unmeasured_reason_line(result)
+    if _unmeasured_reason_line_text:
+        _bg(_unmeasured_reason_line_text)
     if result.get("skipped"):
         _bg(f"RESULT_SKIPPED reason={result.get('reason')} detail={result.get('detail')}")
 

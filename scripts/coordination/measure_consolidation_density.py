@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Mesure l'acceptance 4 de #16473 : densite DEEP/CONTENU avant/apres.
 
-Un service suit la definition de ``belt_service_balance.py`` (#18832) : une
+Un service suit la definition de ``coordination.belt.belt_service_balance`` (#18832) : une
 issue distincte referencee par une PR mergee via ``closingIssuesReferences``.
 Les PRs qui ne font que citer une issue avec ``See`` ou ``Part of`` ne sont pas
 dans le denominateur : la mesure ne pretend donc pas couvrir toute la production.
