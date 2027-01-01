@@ -416,6 +416,8 @@ Créez une configuration MCP + Hooks complète pour votre projet.
 
 ### Template de configuration
 
+Ces blocs historiques illustrent les composants à réunir, mais ne constituent pas une configuration directement utilisable : l'URL SearXNG ne démontre pas un serveur MCP, le schéma des hooks reprend les objets signalés plus haut et les commentaires `//` ne font pas partie de JSON. Reprenez la configuration dans un projet d'essai à partir des références de votre version, sans écraser vos réglages.
+
 ```json
 // .mcp.json
 {
