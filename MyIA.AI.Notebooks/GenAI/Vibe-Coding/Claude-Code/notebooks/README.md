@@ -180,14 +180,14 @@ Le répertoire `examples/` contient des fichiers pour les exercices des notebook
 
 ### "Authentication failed"
 
-1. Vérifiez les variables d'environnement :
+1. Sous Bash, vérifiez la présence des variables sans afficher leur valeur :
    ```bash
-   echo $ANTHROPIC_BASE_URL
-   echo $ANTHROPIC_AUTH_TOKEN
+   for variable in ANTHROPIC_BASE_URL ANTHROPIC_AUTH_TOKEN; do
+     if [ -n "${!variable}" ]; then printf '%s : définie\n' "$variable"; else printf '%s : absente\n' "$variable"; fi
+   done
    ```
-2. Consultez [INSTALLATION-CLAUDE-CODE.md](../docs/INSTALLATION-CLAUDE-CODE.md)
-
-La commande précédente affiche la valeur du jeton : ne l'exécutez pas dans une sortie enregistrée ou partagée. Pour vérifier uniquement sa présence sous Bash, utilisez `if [ -n "$ANTHROPIC_AUTH_TOKEN" ]; then printf 'Jeton présent\n'; else printf 'Jeton absent\n'; fi` ; ne recopiez jamais sa valeur.
+   La présence d'une variable ne prouve pas que sa valeur est correcte. Ne recopiez jamais le jeton dans une sortie partagée.
+2. Consultez [INSTALLATION-CLAUDE-CODE.md](../docs/INSTALLATION-CLAUDE-CODE.md).
 
 ### Timeout lors de l'exécution
 
