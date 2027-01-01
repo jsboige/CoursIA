@@ -1,5 +1,7 @@
 # `MyIA.AgentSafetyAnalyzer` — sous-série Roslyn comme garde-fous d'agent
 
+[↑ Vibe-Coding](../README.md) · [↑ GenAI](../../README.md) · [Intégrations .NET](../../Integrations-DotNet/README.md)
+
 > **Axe Roslyn de l'Epic [#10473](https://github.com/jsboige/CoursIA/issues/10473)** —
 > *The Unexpected AI Stack: C#/.NET, Part 1* (Charles Chen, 08/2026).
 > Sub-grain [#10500b](https://github.com/jsboige/CoursIA/issues/10500) — packaging
