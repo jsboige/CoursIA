@@ -1,0 +1,7 @@
+- name: "ICT-36d FLens DecorrelationTemporelle"
+  family: ICT-Series
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36d-FLens-DecorrelationTemporelle-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36d-FLens-DecorrelationTemporelle-CSharp.ipynb
+  parity_level: semantic
+  known_differences:
+    - "La source Python s'appuie sur NumPy et antropy ; le jumeau C# emploie MathNet.Numerics 5.0.0 pour QR/PCA, avec une transcription des définitions HFD et LZC d'antropy 0.2.3. Le générateur NumPy PCG64/SeedSequence/ziggurat est reproduit afin de comparer les mêmes terrains graine par graine. Les calculs flottants des bibliothèques peuvent différer dans les tolérances exécutables déclarées."
