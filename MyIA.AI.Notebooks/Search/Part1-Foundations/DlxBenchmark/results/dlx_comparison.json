@@ -3,8 +3,9 @@
     "dlxlib_version": "1.3.0.0",
     "runtime": "v4.0.30319 | framework 4.0.30319.42000 | process DlxBenchmark",
     "machine": "6.2.9200.0 | 20 cpu logiques | x64",
-    "python": "CPython 3.13.14",
-    "platform": "Windows-11-10.0.26300-SP0"
+    "python": "CPython 3.13.3",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "sources_grilles_absentes": []
   },
   "protocol": {
     "repeats": 3,
@@ -20,13 +21,13 @@
         "count": 1,
         "capped": false,
         "encode_ms": 0.003,
-        "solve_ms": 0.023
+        "solve_ms": 0.011
       },
       "python_dlx": {
         "count": 1,
         "capped": false,
-        "encode_ms": 0.013,
-        "solve_ms": 0.059
+        "encode_ms": 0.008,
+        "solve_ms": 0.032
       },
       "agreement": {
         "counts_equal": true,
@@ -54,13 +55,13 @@
         "count": 3,
         "capped": false,
         "encode_ms": 0.001,
-        "solve_ms": 0.015
+        "solve_ms": 0.009
       },
       "python_dlx": {
         "count": 3,
         "capped": false,
-        "encode_ms": 0.011,
-        "solve_ms": 0.037
+        "encode_ms": 0.006,
+        "solve_ms": 0.021
       },
       "agreement": {
         "counts_equal": true,
@@ -96,14 +97,14 @@
       "dlxlib": {
         "count": 1,
         "capped": false,
-        "encode_ms": 0.004,
-        "solve_ms": 0.058
+        "encode_ms": 0.006,
+        "solve_ms": 0.034
       },
       "python_dlx": {
         "count": 1,
         "capped": false,
-        "encode_ms": 0.224,
-        "solve_ms": 0.232
+        "encode_ms": 0.123,
+        "solve_ms": 0.134
       },
       "agreement": {
         "counts_equal": true,
@@ -126,14 +127,14 @@
       "dlxlib": {
         "count": 288,
         "capped": false,
-        "encode_ms": 0.019,
-        "solve_ms": 3.31
+        "encode_ms": 0.013,
+        "solve_ms": 2.172
       },
       "python_dlx": {
         "count": 288,
         "capped": false,
-        "encode_ms": 0.824,
-        "solve_ms": 19.144
+        "encode_ms": 1.229,
+        "solve_ms": 10.575
       },
       "agreement": {
         "counts_equal": true,
@@ -157,13 +158,13 @@
         "count": 0,
         "capped": false,
         "encode_ms": 0.003,
-        "solve_ms": 0.017
+        "solve_ms": 0.012
       },
       "python_dlx": {
         "count": 0,
         "capped": false,
-        "encode_ms": 0.176,
-        "solve_ms": 0.077
+        "encode_ms": 0.093,
+        "solve_ms": 0.045
       },
       "agreement": {
         "counts_equal": true,
@@ -186,14 +187,14 @@
       "dlxlib": {
         "count": 1,
         "capped": false,
-        "encode_ms": 0.42,
-        "solve_ms": 2.925
+        "encode_ms": 0.309,
+        "solve_ms": 1.81
       },
       "python_dlx": {
         "count": 1,
         "capped": false,
-        "encode_ms": 20.598,
-        "solve_ms": 12.648
+        "encode_ms": 13.857,
+        "solve_ms": 10.408
       },
       "agreement": {
         "counts_equal": true,
@@ -538,14 +539,14 @@
       "dlxlib": {
         "count": 1,
         "capped": false,
-        "encode_ms": 0.419,
-        "solve_ms": 3.05
+        "encode_ms": 0.249,
+        "solve_ms": 1.732
       },
       "python_dlx": {
         "count": 1,
         "capped": false,
-        "encode_ms": 19.102,
-        "solve_ms": 22.272
+        "encode_ms": 7.78,
+        "solve_ms": 9.075
       },
       "agreement": {
         "counts_equal": true,
@@ -890,14 +891,14 @@
       "dlxlib": {
         "count": 1,
         "capped": false,
-        "encode_ms": 0.419,
-        "solve_ms": 2.442
+        "encode_ms": 0.25,
+        "solve_ms": 1.368
       },
       "python_dlx": {
         "count": 1,
         "capped": false,
-        "encode_ms": 21.657,
-        "solve_ms": 13.227
+        "encode_ms": 7.311,
+        "solve_ms": 4.716
       },
       "agreement": {
         "counts_equal": true,
@@ -1242,14 +1243,14 @@
       "dlxlib": {
         "count": 1,
         "capped": false,
-        "encode_ms": 0.348,
-        "solve_ms": 1.739
+        "encode_ms": 0.229,
+        "solve_ms": 0.975
       },
       "python_dlx": {
         "count": 1,
         "capped": false,
-        "encode_ms": 19.054,
-        "solve_ms": 5.423
+        "encode_ms": 11.991,
+        "solve_ms": 2.814
       },
       "agreement": {
         "counts_equal": true,
@@ -1594,14 +1595,14 @@
       "dlxlib": {
         "count": 1,
         "capped": false,
-        "encode_ms": 0.315,
-        "solve_ms": 2.416
+        "encode_ms": 0.197,
+        "solve_ms": 1.244
       },
       "python_dlx": {
         "count": 1,
         "capped": false,
-        "encode_ms": 17.478,
-        "solve_ms": 16.131
+        "encode_ms": 9.949,
+        "solve_ms": 11.549
       },
       "agreement": {
         "counts_equal": true,

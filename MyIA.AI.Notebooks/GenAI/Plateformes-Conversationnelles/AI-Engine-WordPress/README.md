@@ -42,6 +42,36 @@ Le [cas d'usage éditorial](04-Cas-Usage-livresagites/livresagites-parcours.md) 
 
 Prérequis en plus : aucun pour ces deux lectures.
 
+## Ce que les carnets mesurent
+
+Les carnets compagnons mesurent des comportements que le parcours général
+ne laisse pas deviner.
+
+**Une salutation préparée n'est pas une recherche.** Le profil *Valmont*
+du tour est chargé par un code court inséré dans la page, et sa salutation
+se retrouve mot pour mot dans le champ `startSentence` du script de
+préparation `instance-jetable/seed-valmont.php`. Ce profil a
+`contentAware` à `false` : il ne demande ni le contenu de la page courante
+ni la consultation d'un index du catalogue. Une réponse juste sur les
+genres publiés tient alors à la connaissance du modèle, pas à une
+recherche dans le site — la capture de la dernière image du tour, qui
+s'interrompt au milieu d'une phrase, montre le début du texte affiché,
+pas sa provenance.
+
+**L'ouverture d'une page peut réécrire un réglage.** Le carnet Playwright
+utilise `module_workspace` comme indicateur témoin : l'API le passe de
+`False` à `True` et la relecture immédiate confirme `True`. La seule
+ouverture de la page de réglages, sans aucun clic, le ramène ensuite à
+`False`. C'est le point que les sondes d'API ne voient pas : la valeur
+posée est vraie au moment de la relecture, et défaite par la visite.
+
+**Le rendu se mesure en contraste, pas en structure.** L'audit de
+conformité visuelle du carnet de sécurité compare les ratios calculés par
+le navigateur : le doré de la charte sur fond blanc donne 2,24, contre
+9,72 pour le vert profond sur le même fond. Le critère WCAG AA pour le
+texte courant exige 4,5 : la page de présentation échoue sur ce ratio,
+alors que les vérifications de structure restent vertes.
+
 ## Sous-séries
 
 *Chaque dossier porte son propre niveau, rappelé dans son README.*

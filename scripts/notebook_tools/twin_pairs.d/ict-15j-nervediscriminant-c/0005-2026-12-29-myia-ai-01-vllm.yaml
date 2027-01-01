@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 73cd44ec68f984bf6ddf018de9805c055d180199
+csharp_sha: b9b27bb4c456af45c259188bc99a1a8f51dc5afe
+content_python_sha: 83dd76af3768097b7d9dc2b3cda31c1199435bb992a417f97eded77cf6aa7241
+content_csharp_sha: 60e0f825e1129274cc1f74c4bd2e52c8f182ec23614465a50c1c125b8ec2d831
+rust_sha: 441bba74232164bf1b091ffb4f6e60dab3af0935
+content_rust_sha: 0407b2d35a447b409a47a77f90baa44ce37cf662b51389ce810c62d28a9235ec
+reason: 'auto:nav_filter v2 — insertion canonique added-final-pointer de [ICT-15j-NerveDiscriminant-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15j-NerveDiscriminant-Python.ipynb
+  (libellé « jumeau Rust », cellules 22) ; comparée exactement au blob attesté 9a2cae359a13
+  / contenu 51eb91aee7c4 (attestation scripts/notebook_tools/twin_pairs.d/ict-15j-nervediscriminant-c/0004-2026-12-22-myia-po-2023-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
