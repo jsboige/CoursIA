@@ -1,6 +1,6 @@
 {
   "objet": "Témoin de mesure du carnet GEODIFF-03 (Bonnet-Myers) : lecture de l'énoncé amont au tag v0.1.3, et reprise du #print axioms mesuré au Pli 1.",
-  "date_relevé_utc": "2027-01-01T02:55:00Z",
+  "date_relevé_utc": "2027-01-01T02:40:53Z",
   "amont": {
     "dépôt": "https://github.com/qinz1yang/differential-geometry",
     "tag": "v0.1.3",
