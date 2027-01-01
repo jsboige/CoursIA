@@ -560,7 +560,7 @@ cp .env.example .env
 | Référence | Couverture |
 |-----------|------------|
 | de Moura & Ullrich, "The Lean 4 Theorem Prover and Programming Language" (2021) | système Lean 4 |
-| The Mathlib Community, "The Mathlib Library" (2020), arXiv:1910.09436 | Mathlib4 |
+| The mathlib Community, "The Lean Mathematical Library" (CPP 2020), arXiv:1910.09336 | Mathlib4 |
 | Avigad, "Mathematics and Programming" (2024) — *Mathematics in Lean* | Fondations notebooks 1-5 |
 | Jiang et al., "LeanDojo: Theorem Proving with Retrieval-Augmented Language Models" (NeurIPS 2023) | LeanDojo, notebooks 10 |
 | First et al., "AlphaProof: Formal Math Reasoning" (DeepMind, 2024) | Notebook 7 |
