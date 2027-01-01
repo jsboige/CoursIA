@@ -1,0 +1,21 @@
+- name: "Compression-05-MLCompression C#"
+  family: SciencesCalcul/Informatique/Compression
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-CSharp.ipynb
+  parity_level: semantic
+  engines:
+      python: {engine: "PyTorch", entry: "torch 2.12.1, torch.ao.quantization.quantize_dynamic pour la quantification dynamique, pandas pour le tableau final (22 cellule(s) de code)"}
+      csharp: {engine: "TorchSharp-cpu", entry: "TorchSharp-cpu 0.107.0 au-dessus de libtorch 2.10.0.0 (CPU, un fil d'execution), Microsoft.Data.Analysis 0.24.0 pour le tableau final (22 cellule(s) de code)"}
+  implementation_independence: distinct-engines
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Les deux cotes entrainent le meme perceptron 2-128-128-3 (entropie croisee, Adam, 300 epoques) sur le moteur reel de leur runtime : PyTorch cote Python, TorchSharp-cpu (libtorch) cote C#. Les valeurs fixees par l'architecture ou par un calcul deterministe sont assertees en parite dans le carnet C# : 17 283 parametres, 69 132 octets, codes et reconstructions de la grille INT8, distributions adoucies du maitre, non-nuls apres elagage, rapport de compression du tableau. Les valeurs qui dependent d'un entrainement sont jugees par des invariants declares avant la mesure."
+  known_differences:
+    - "ALEA (mesure) : le terrain est tire par le generateur de libtorch (torch.Generator) cote C# et par numpy cote Python ; meme recette et memes graines ne donnent pas les memes points, ni les memes poids apres entrainement. Exactitude de test de la reference : 0.9067 en C#, 0.9183 en Python. Ces valeurs sont donc jugees par invariants, jamais recopiees."
+    - "TorchSharp n'a pas d'equivalent de torch.ao.quantization : la couche a poids quantifies (LinearInt8) est ecrite a la main, avec une echelle symetrique par canal de sortie et une dequantification a la volee. La ligne du tableau s'appelle « INT8 dynamique (a la main) » ; cote Python, quantize_dynamic fournit la couche. Le resultat est compare par invariant (ecart d'exactitude sous un point), pas a la valeur."
+    - "Conteneur de serialisation different : torch.save cote Python, Module.save cote TorchSharp. Les tailles zlib des modeles (colonne zlib_Ko du tableau) ne sont pas comparables a l'octet ; seule la chaine de la section 5 (flux bruts ecrits a la main des deux cotes) est du meme ordre."
+    - "La divergence de Kullback-Leibler n'a pas de reduction batchmean en TorchSharp : la perte de distillation ecrit explicitement la somme des termes divisee par la taille du lot, multipliee par T au carre."
+    - "Le seuil d'elagage est pris couche par couche ; la variante a seuil global du jumeau Python (prune_unstructured_ en mode global) n'est pas portee."
+    - "Falaise de l'elagage one-shot : les deux cotes mesurent une chute nette des 50 % de poids coupes, mais l'invariant du carnet C# n'impose l'ordre entre paliers qu'au-dessus du niveau du hasard : a 80 % et 95 %, les exactitudes mesurees (0.3167 et 0.3333) sont au niveau du hasard et leur ordre n'a pas de sens."
+    - "Signe de l'effet de la distillation : le jumeau Python obtient +0.5 point en faveur de l'eleve distille (0.9222 contre 0.9172 en moyenne sur 3 graines) ; le carnet C# obtient -0.8 point (0.9128 contre 0.9211). Le carnet C# affiche l'ecart et n'asserte pas son signe ; il n'asserte que les deux eleves au-dessus de 0.90 et le compte de 1 251 parametres."
+    - "L'avertissement du compilateur CS1701 apparait en sortie d'erreur des cellules qui utilisent TorchSharp pour la premiere fois : la bibliotheque a ete compilee contre System.Runtime.Numerics 8.0 alors que le runtime est .NET 10. Il est sans effet sur les calculs et reste visible dans les sorties commitees."
+    - "Le carnet C# fixe torch.set_num_threads(1) pour rendre l'ordre des reductions deterministe ; les nombres de cellules et l'ordre des sections sont les memes des deux cotes (55 cellules, 22 de code). Les exercices sont des squelettes compilables sans solution, comme cote Python."
