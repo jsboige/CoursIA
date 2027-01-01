@@ -289,6 +289,21 @@ def test_write_report_preserves_rejection_reasons(tmp_path):
     assert report["rejection_reasons_final_attempt"] == {"negative_target_reclassified": 1}
 
 
+def test_write_report_discards_arms_from_rejected_pair(tmp_path):
+    result = P.generate_pair(
+        _record(), _texts(), ScriptedTeacher([
+            _reply("Une defense qui reproduit exactement le sophisme cible."),
+            _choose("Sophisme 1")]), oppositions={}, seed=42, max_attempts=1)
+    result["arms"] = [{"move_author": "not-a-published-arm"}]
+    source = tmp_path / "source.jsonl"
+    source.write_text(json.dumps(_record()) + "\n", encoding="utf-8")
+    report_path, _ = P.write_report(
+        tmp_path, [result], corpus_path=tmp_path / P.CORPUS_NAME,
+        source_corpus=source, params={}, provenance="checkpoint_local")
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    assert report["attempted_pairs"][0]["arms"] == []
+
+
 def test_real_taxonomy_has_counterparts_but_not_for_every_fallacy():
     oppositions = P.load_virtue_oppositions()
     assert oppositions

@@ -537,6 +537,8 @@ def write_report(out_dir: Path, results: Sequence[dict], *, corpus_path: Path,
             validate_pair(pair)
             arms.extend(pair)
             published["arms"] = [row.__dict__ for row in pair]
+        else:
+            published["arms"] = []
         published_results.append(published)
     corpus_path.write_text(
         "".join(json.dumps(row.__dict__, ensure_ascii=False) + "\n" for row in arms),
