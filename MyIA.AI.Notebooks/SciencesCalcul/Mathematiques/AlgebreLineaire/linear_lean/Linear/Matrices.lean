@@ -13,8 +13,8 @@
   linéaire 3.31, addition et multiplication scalaire 3.34-3.40, produit
   matriciel 3.41-3.51, rang des colonnes et des lignes 3.52, transposée 3.54,
   factorisation colonne-ligne 3.56, égalité des rangs 3.57, rang 3.58). Les
-  exercices 3C.8, 3C.9, 3C.11, 3C.12, 3C.14, 3C.15, 3C.16 sont prouvés ;
-  3C.5 et 3C.17 restent des sorry-cibles documentées (README.md §sorry). Restent
+  exercices 3C.8, 3C.9, 3C.11, 3C.12, 3C.14, 3C.15, 3C.16 et 3C.17 sont prouvés ;
+  3C.5 reste une sorry-cible documentée (README.md §sorry). Restent
   pour des tranches suivantes : 3.E (produits et quotients), 3.F (dualité),
   ainsi que le théorème d'extension 3.4 (`Basis.constr`), qui suppose ce
   vocabulaire.
@@ -422,29 +422,86 @@ theorem exercice_3C_16 (A : Matrix (Fin m) (Fin n) K) (hA : A ≠ 0) :
       simpa [Matrix.col_apply] using hentry
     omega
 
-/-- Exercice **Axler 3C.17** (sorry-cible) : pour `T ∈ ℒ(V)` et deux bases
-`u`, `v` de `V`, les cinq propriétés suivantes sont équivalentes :
+/-- Exercice **Axler 3C.17** : pour `T ∈ ℒ(V)` et deux bases `u`, `v` de
+`V`, les cinq propriétés suivantes sont équivalentes :
 (a) `T` est injective ; (b) les colonnes de `ℳ(T)` sont libres dans
 `K^{n,1}` ; (c) les colonnes de `ℳ(T)` engendrent `K^{n,1}` ; (d) les
 lignes de `ℳ(T)` engendrent `K^{1,n}` ; (e) les lignes de `ℳ(T)` sont
 libres dans `K^{1,n}`.
 
-Cible prover : hard — (a) ↔ (b) par le noyau et
-`LinearIndependent` des colonnes via `Matrix.mulVecLin` ; (b) ↔ (c) par
-l'équivalent Mathlib `LinearMap.injective_iff_surjective` et la dimension
-de `K^n` (la marche 2 porte le même énoncé,
-`injectif_ssi_surjectif_meme_dimension`, qui demande
-`import Linear.ApplicationsLineaires`) ; (c) ↔ (d) par 3.57
-(`rang_colonnes_egal_rang_lignes`) ; (d) ↔ (e) par le même argument que
-(a) ↔ (b) sur les lignes. Tenté : le graphe des implications ; aucune
-branche n'est écrite. -/
+Preuve : chaîne de quatre équivalences assemblée par `tfae_cons_cons`.
+(a) ↔ (b) par `LinearMap.toMatrix_mulVec_repr` (le noyau de `T` se lit sur
+les colonnes) ; (b) ↔ (c) et (d) ↔ (e) par la dimension
+(`LinearIndependent.span_eq_top_of_card_eq_finrank'` et
+`linearIndependent_of_top_le_span_of_card_eq_finrank`) ; (c) ↔ (d) par 3.57
+(`rang_colonnes_egal_rang_lignes`) et `eq_top_of_finrank_eq`. -/
 theorem exercice_3C_17 {n : ℕ} (T : V →ₗ[K] V) (u v : Basis (Fin n) K V) :
     List.TFAE [ Function.Injective T,
       LinearIndependent K (LinearMap.toMatrix u v T).col,
       Submodule.span K (Set.range (LinearMap.toMatrix u v T).col) = ⊤,
       Submodule.span K (Set.range (LinearMap.toMatrix u v T).row) = ⊤,
       LinearIndependent K (LinearMap.toMatrix u v T).row ] := by
-  sorry
+  set M := LinearMap.toMatrix u v T with hM
+  have hcard : Fintype.card (Fin n) = finrank K (Fin n → K) := by
+    rw [Module.finrank_pi]
+  have hspan : ∀ f : Fin n → (Fin n → K), LinearIndependent K f ↔
+      Submodule.span K (Set.range f) = ⊤ := by
+    intro f
+    constructor
+    · intro hf
+      exact hf.span_eq_top_of_card_eq_finrank' hcard
+    · intro hf
+      exact linearIndependent_of_top_le_span_of_card_eq_finrank (le_of_eq hf.symm) hcard
+  have hsum : ∀ g : Fin n → K, (∑ k, g k • M.col k) = M *ᵥ g := by
+    intro g
+    ext i
+    simp [Matrix.mulVec, dotProduct, Finset.sum_apply, Pi.smul_apply,
+      Matrix.col_apply, mul_comm]
+  have hab : Function.Injective T ↔ LinearIndependent K M.col := by
+    constructor
+    · intro hT
+      rw [Fintype.linearIndependent_iff]
+      intro g hg i
+      rw [hsum] at hg
+      obtain ⟨x, hx⟩ := u.equivFun.surjective g
+      rw [← hx] at hg
+      rw [hM, Basis.equivFun_apply,
+        LinearMap.toMatrix_mulVec_repr (v₁ := u) (v₂ := v) T x] at hg
+      have hx0 : x = 0 := by
+        have hTx : T x = 0 := by
+          apply v.equivFun.injective
+          rw [map_zero]
+          exact hg
+        exact hT (by rw [hTx, map_zero])
+      rw [← hx, hx0]
+      simp
+    · intro hcol a b hab
+      have hsub : T (a - b) = 0 := by rw [map_sub, hab, sub_self]
+      have hzero : a - b = 0 := by
+        have hz : M *ᵥ u.repr (a - b) = 0 := by
+          rw [hM, LinearMap.toMatrix_mulVec_repr (v₁ := u) (v₂ := v) T (a - b), hsub,
+            map_zero, Finsupp.coe_zero]
+        have hsum0 : ∑ k, u.repr (a - b) k • M.col k = 0 := by
+          rw [hsum]; exact hz
+        have hzero' : u.repr (a - b) = 0 := by
+          ext i
+          exact (Fintype.linearIndependent_iff.mp hcol) _ hsum0 i
+        exact u.repr.injective (by rw [hzero', map_zero])
+      exact sub_eq_zero.mp hzero
+  have hcd : Submodule.span K (Set.range M.col) = ⊤ ↔
+      Submodule.span K (Set.range M.row) = ⊤ := by
+    constructor
+    · intro h
+      apply eq_top_of_finrank_eq
+      rw [← rang_colonnes_egal_rang_lignes M, h]
+      simp only [finrank_top]
+    · intro h
+      apply eq_top_of_finrank_eq
+      rw [rang_colonnes_egal_rang_lignes M, h]
+      simp only [finrank_top]
+  rw [List.tfae_cons_cons, List.tfae_cons_cons, List.tfae_cons_cons,
+    List.tfae_cons_cons]
+  exact ⟨hab, hspan M.col, hcd, (hspan M.row).symm, List.tfae_singleton _⟩
 
 end Exercices3C
 
