@@ -10,7 +10,7 @@ Apprendre à générer une documentation professionnelle et complète pour vos p
 
 **40 minutes**
 
-Pour essayer l'exemple, préparez la copie du projet statistique et suivez le parcours des docstrings. Pour présenter votre propre projet, faites rejouer sa première commande par une autre personne ; pour entretenir la documentation, choisissez les exemples à vérifier lorsque le code change.
+Deux programmes peuvent afficher `1` et `1,41` pour l'écart-type des valeurs 1 et 3 : avant de conclure à un bug, vérifiez leur convention. Pour essayer l'exemple, préparez la copie du projet statistique et suivez le parcours des docstrings. Pour présenter votre propre projet, faites rejouer sa première commande par une autre personne ; pour entretenir la documentation, choisissez les exemples à vérifier lorsque le code change.
 
 [Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 

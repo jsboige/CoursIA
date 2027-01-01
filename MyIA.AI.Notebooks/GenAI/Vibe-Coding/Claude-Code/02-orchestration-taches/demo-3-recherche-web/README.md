@@ -161,7 +161,7 @@ Fichier `veille-techno.md` avec :
 
 Pour chaque affirmation importante, rattachez le passage source à l'essai effectué et à son résultat ; signalez les désaccords et les points non vérifiés. Indiquez aussi le besoin concret et les contraintes qui motivent la recommandation. Pour chaque source, conservez le lien direct, la date de consultation et, lorsqu'elles sont connues, la version ou la date de publication. Lisez les instructions des pages avant de reprendre une commande ; le rapport doit permettre à une autre personne de vérifier la recommandation.
 
-Les [tâches de l'atelier](../taches-demo.md) proposent d'autres sujets et le [guide de séance](docs/guide-agent.md) fournit une trame de présentation à adapter aux sources réellement consultées.
+Les [tâches de l'atelier](../taches-demo.md) proposent d'autres sujets de veille et un exercice de migration ; le [guide de séance](docs/guide-agent.md) fournit une trame de présentation à adapter aux sources réellement consultées. L'[atelier Assistant développeur](../../03-assistant-developpeur/README.md) applique cette vérification à la lecture des changements de code.
 
 ## Bonnes pratiques
 
