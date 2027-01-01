@@ -834,7 +834,7 @@ Lecture complète (contenu ET `outputs`) des sept non-numérotés restants, 2026
 | **Critique** | Aucune. La matrice (l. 208, TESTÉ CONFIRMÉ, mêmes chiffres κ 0.080 / biais +0.027 / 5 graines) est **exactement** ce que les outputs portent — cohérence parfaite rangée↔notebook. |
 | **Verdict + action** | **SOLIDE, mature**. Aucune action. |
 
-### `ICT-08f-DissociationSaillancePregnance-Python.ipynb` (non numéroté à la lecture) — 35 cellules (22 md, 13 code, 13/13 exécutées)
+### `ICT-08f-DissociationSaillancePregnance-Python.ipynb` (non numéroté à la lecture) — toutes les cellules code exécutées
 
 | Colonne | Contenu |
 |---|---|
