@@ -53,6 +53,7 @@ Client (Claude Code / bot / client OpenAI)
 |----------|-------------|
 | [Claudish-Proxy.md](docs/Claudish-Proxy.md) | Le proxy en détail : wires, topologie hub/relais, cascade par rôle, connecter un agent ou un bot, avancées du fork, **récits de production et leçons transférables**, mesures de la flotte, variables d'environnement (**§8 : quel consommateur lit quelle variable**), dépannage |
 | [MCP-Capability-Negotiation.md](docs/MCP-Capability-Negotiation.md) | Proposition d'août 2026 : laisser l'agent négocier ses capacités à la condensation — et ce que le fork en a construit depuis (§0) |
+| [Partage-Des-Quotas.md](docs/Partage-Des-Quotas.md) | Le partage des forfaits entre les agents : qui sert quel rôle, comment lire un rythme, distinguer un refus d'un forfait plein, et ce qu'on change quand un forfait se remplit (mesures du 25 au 31 décembre 2026) |
 | [claudish.env.secrets.example](configs/claudish.env.secrets.example) | Gabarit de configuration (placeholders uniquement — remplir avec vos valeurs) |
 | [Vibe-01-claude-code-via-claudish-Python.ipynb](notebooks/Vibe-01-claude-code-via-claudish-Python.ipynb) | Carnet pédagogique : interroger Claudish depuis Python |
 | [Vibe-02-mesurer-le-trafic-claudish.ipynb](notebooks/Vibe-02-mesurer-le-trafic-claudish.ipynb) | Carnet pédagogique : mesurer ce qu'un siège voit passer par le proxy, à partir du journal de son conteneur — et ce que ces compteurs ne disent pas |
