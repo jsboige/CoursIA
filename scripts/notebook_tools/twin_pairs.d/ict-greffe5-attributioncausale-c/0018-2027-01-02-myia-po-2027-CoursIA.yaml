@@ -1,0 +1,15 @@
+date: '2027-01-02'
+by: myia-po-2027:CoursIA
+python_sha: a8b1c8918d90430506c28b85e772a762b1b0548e
+csharp_sha: 836683c39c47f8729e0434661a7a4f744af68350
+content_python_sha: cc7a7e83a9589942032d383fa2393bd41630305e730ad8933b5b6358a74ecf53
+content_csharp_sha: fae9bd128acb4312eadc3871dfacaa22cee37475d8f6c421cc80d00e98360ddb
+rust_sha: 0101dd5b8c665033d7f7af883efe7cbe3555d0c9
+content_rust_sha: fc5297fcf106b365b2ca3fb466554e1f6c432bbe64fb82571b2c8b98941e18e3
+reason: 'Rescellage de la tete finale de la tranche Argumentation (#36398). Les trois
+  jumeaux different de l''attestation 0017 par une seule ligne chacun, la ligne de
+  navigation (lien vers ICT-08f-DissociationSaillancePregnance, deplace par la fusion
+  de main) ; audit firsthand sur le diff des blobs : markdown seul, aucune cellule
+  de code ni sortie touchee ; la fusion de origin/main qui suit ne change pas ces
+  trois carnets.'
+audit_kind: manual
