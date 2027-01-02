@@ -1,0 +1,112 @@
+# Conformité différentielle de pt-01-intro-post-training (jumeau Rust, bibliothèque standard seule).
+#
+# Écrite à la main à la livraison (PR #36641) depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule, une mesure par cellule
+# qui imprime, égalité stricte du texte. Les cellules 3, 11 et 17 portent
+# côté Python le préfixe `<Figure ...>` de matplotlib : la mesure isole la
+# ligne imprimée, comme les entrées 03-series-rearrangement et 10-ondes-riemann.
+# Les figures SVG côté Rust (execute_result image/svg+xml) ne portent pas
+# de texte lisible par l'organe : seules les lignes imprimées sont mesurées.
+#
+# Cellules non mesurées :
+#   - c0: aucune sortie des deux côtés (déclaration des aides SVG).
+name: pt-01-intro-post-training
+family: GenAI/PostTraining
+python: MyIA.AI.Notebooks/GenAI/PostTraining/PT-01-intro_post_training-Python.ipynb
+rust: MyIA.AI.Notebooks/GenAI/PostTraining/PT-01-intro_post_training-Rust.ipynb
+measures:
+- id: c3_text
+  description: Sortie de la cellule 3, ligne de frise identique au jumeau Python (prefixe <Figure ...> de matplotlib ignore)
+  tolerance: 0
+  reference: python
+  sides:
+    python:
+      cell: 3
+      pattern: (?m:^(?:<Figure size [^\>\n]*>)*[ \t]*(Frise\ generee\ :\ 6\ jalons\ 2017\-2025\.)[ \t]*(?:<Figure size [^\>\n]*>)*\r?$)
+      transform: text
+    rust:
+      cell: 3
+      pattern: (?m:^(?:<Figure size [^\>\n]*>)*[ \t]*(Frise\ generee\ :\ 6\ jalons\ 2017\-2025\.)[ \t]*(?:<Figure size [^\>\n]*>)*\r?$)
+      transform: text
+- id: c6_text
+  description: Sortie de la cellule 6, texte identique au jumeau Python
+  tolerance: 0
+  reference: python
+  sides:
+    python:
+      cell: 6
+      pattern: \A\s*(.*?)\s*\Z
+      transform: text
+    rust:
+      cell: 6
+      pattern: \A\s*(.*?)\s*\Z
+      transform: text
+- id: c8_text
+  description: Sortie de la cellule 8, texte identique au jumeau Python
+  tolerance: 0
+  reference: python
+  sides:
+    python:
+      cell: 8
+      pattern: \A\s*(.*?)\s*\Z
+      transform: text
+    rust:
+      cell: 8
+      pattern: \A\s*(.*?)\s*\Z
+      transform: text
+- id: c11_text
+  description: Sortie de la cellule 11, ligne identique au jumeau Python (prefixe <Figure ...> de matplotlib ignore)
+  tolerance: 0
+  reference: python
+  sides:
+    python:
+      cell: 11
+      pattern: (?m:^(?:<Figure size [^\>\n]*>)*[ \t]*(Trois\ sous\-figures\ :\ compute,\ VRAM,\ annotation\ humaine\.)[ \t]*(?:<Figure
+        size [^\>\n]*>)*\r?$)
+      transform: text
+    rust:
+      cell: 11
+      pattern: (?m:^(?:<Figure size [^\>\n]*>)*[ \t]*(Trois\ sous\-figures\ :\ compute,\ VRAM,\ annotation\ humaine\.)[ \t]*(?:<Figure
+        size [^\>\n]*>)*\r?$)
+      transform: text
+- id: c13_text
+  description: Sortie de la cellule 13, texte identique au jumeau Python
+  tolerance: 0
+  reference: python
+  sides:
+    python:
+      cell: 13
+      pattern: \A\s*(.*?)\s*\Z
+      transform: text
+    rust:
+      cell: 13
+      pattern: \A\s*(.*?)\s*\Z
+      transform: text
+- id: c17_text
+  description: Sortie de la cellule 17, ligne identique au jumeau Python (prefixe <Figure ...> de matplotlib ignore)
+  tolerance: 0
+  reference: python
+  sides:
+    python:
+      cell: 17
+      pattern: (?m:^(?:<Figure size [^\>\n]*>)*[ \t]*(Arbre\ de\ decision\ genere\ :\ 3\ questions,\ 4\ feuilles\ methode\.)[
+        \t]*(?:<Figure size [^\>\n]*>)*\r?$)
+      transform: text
+    rust:
+      cell: 17
+      pattern: (?m:^(?:<Figure size [^\>\n]*>)*[ \t]*(Arbre\ de\ decision\ genere\ :\ 3\ questions,\ 4\ feuilles\ methode\.)[
+        \t]*(?:<Figure size [^\>\n]*>)*\r?$)
+      transform: text
+- id: c19_text
+  description: Sortie de la cellule 19, texte identique au jumeau Python
+  tolerance: 0
+  reference: python
+  sides:
+    python:
+      cell: 19
+      pattern: \A\s*(.*?)\s*\Z
+      transform: text
+    rust:
+      cell: 19
+      pattern: \A\s*(.*?)\s*\Z
+      transform: text
