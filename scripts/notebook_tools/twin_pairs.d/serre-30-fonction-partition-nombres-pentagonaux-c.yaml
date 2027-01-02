@@ -2,10 +2,13 @@
   family: SciencesCalcul/Mathematiques/Serre100
   python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-30-fonction-partition-nombres-pentagonaux-Python.ipynb
   csharp: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-30-fonction-partition-nombres-pentagonaux-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-30-fonction-partition-nombres-pentagonaux-Rust.ipynb
   parity_level: semantic
   engines:
       python: {engine: "Matplotlib", entry: "importe par le jumeau Python (cellules 13) : matplotlib.pyplot"}
       csharp: {engine: "code du carnet", entry: ".NET seul : aucun paquet NuGet, aucun appel a Python (11 cellule(s) de code)"}
+      rust: {"engine": "bibliotheque standard Rust", "entry": "implementation ecrite dans le carnet (aucun moteur externe)"}
   implementation_independence: independent-rewrite
   known_differences:
     - "Enregistrement de livraison (myia-ai-01:vllm, harnais nb_coder stages 0-5) : portage C# de SERRE-30-fonction-partition-nombres-pentagonaux-Python.ipynb. Execution reelle sur kernel .net-csharp : 11 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957). Parite semantic : portage C# ecrit a la main, sans appel a Python lu dans ses cellules (ni Python.Runtime, ni Py.Import, ni PythonEngine). Moteurs des deux cotes lus dans leurs cellules de code. Aucun verdict de pont porte : jugement de premiere main, laisse a la review."
+    - "2027-01-02 (myia-ai-01:vllm, harnais nb_coder) : cote Rust ajoute, SERRE-30-fonction-partition-nombres-pentagonaux-Rust.ipynb, 24 cellules dont 11 de code, toutes executees sous evcxr sans erreur ; bibliotheque standard Rust seule (aucune crate referencee) ; la mesure par cellule est portee par rust_conformance.d/serre-30-fonction-partition-nombres-pentagonaux.yaml."

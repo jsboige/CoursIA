@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 51a337febbaabb2d45ed21d65a1e769651d23fce
+csharp_sha: 60b2fb9039e89f61c58441a094f02d36a51bdd08
+content_python_sha: 22db6fb3595ec65588354f1af47511fcf0f70ecba11a75527c1c39d8f4b30115
+content_csharp_sha: fd33f6f9b1db9976a68dba65c4b63fac5b4751c19b725fc43aad6c3d446d9658
+rust_sha: fd6a257495a16b6a9e69d80bf689481e74bf5e50
+content_rust_sha: b8c599c1f13a40aac14c18c3d5f7890708e66735c84f5444fb9054a2b41efa3f
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [Lean-17-Conway-Bridge-to-Knots-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb
+  (libellé « Version Rust », cellules 0,13) ; comparée exactement au blob attesté
+  d3ad785a9498 / contenu 788ba93d47c1 (attestation scripts/notebook_tools/twin_pairs.d/lean-17-conway-bridge-to-knots-c/0016-2026-12-27-myia-po-2026-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

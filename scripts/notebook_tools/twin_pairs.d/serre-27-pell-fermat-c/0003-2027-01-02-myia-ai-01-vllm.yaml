@@ -1,0 +1,15 @@
+date: '2027-01-02'
+by: myia-ai-01:vllm
+python_sha: 442d5bc8f799d3f5a0e2b2bd315d0377cb215f09
+csharp_sha: f4cc9a1fcffb8958393bce86b666326a9a70724c
+content_python_sha: 77f8b74ebe33f6eb1466775d9322529421585b9c60b154f0ee56a3f45fa222f0
+content_csharp_sha: c2a6f6d0a0fb85bfc260d016efdb2c0f8a4296e2b84fa8d1f45cafa95a1b79de
+rust_sha: ccd3ef2473539b90c7f329d9f68a3c7928e456bc
+content_rust_sha: 48a2806d4f4c6c9c68746e3c3a31621e392f7a80114e48c7205d03d8ff14f441
+reason: 'Relu a la main sur l''arbre de la serie (tete f2db8c7888) : le cote Rust
+  entre dans la fiche qui portait deja le cote C#. Le carnet Python a recu dans cette
+  serie un lien markdown vers son jumeau Rust (cellule 0 seule, aucun code ni aucune
+  sortie modifie) : la parite du cote C# est relue a la main et reste inchangee ;
+  le cote Rust est celui produit par le harnais nb_coder (36 cellules, 13 de code,
+  toutes executees sous evcxr sans erreur).'
+audit_kind: manual
