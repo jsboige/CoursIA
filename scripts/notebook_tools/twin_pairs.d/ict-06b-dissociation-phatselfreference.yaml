@@ -1,0 +1,14 @@
+- name: "ICT-06b Dissociation Phatselfreference"
+  family: IIT/ICT-Series
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06b-Dissociation-PhatSelfReference-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06b-Dissociation-PhatSelfReference-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Le jumeau C# est une implementation native : BouclePhat en MathNet.Numerics 5.0.0 pour la simulation, System.Numerics.BigInteger pour le codage de Godel. Python.NET 3.1.0 n'intervient que dans la derniere cellule, comme controle croise fournissant les valeurs de reference ict.* ; les calculs C# ne dependent pas du pont."
+  engines:
+    python: {engine: "ict.phat_self_reference et ict.godel_demonstration", entry: "stability_scan, run_full_protocol et nombre_godel_symbolique"}
+    csharp: {engine: "BouclePhat (MathNet.Numerics 5.0.0) et System.Numerics.BigInteger", entry: "cellules 3 a 11 ; cellule 19 : controle croise Python.NET 3.1.0 via Config/PythonNetLoader.cs et Py.CreateScope"}
+  implementation_independence: independent-rewrite
+  known_differences:
+    - "La presentation C# regroupe certaines sorties et conserve les trois exercices sous forme de stubs C# ; elle n'est pas une traduction litterale cellule par cellule."
+    - "La seule cellule Python.NET (derniere) fournit les valeurs de reference pour un controle croise : 60 ratios, 3 horizons et le verdict. Les simulations et le codage de Godel sont calcules nativement en C#."

@@ -1,0 +1,9 @@
+date: '2027-01-02'
+by: myia-po-2028:CoursIA-2
+python_sha: 334d39bef5ce39a4b5e140e920ac78ff72e6bca7
+csharp_sha: 4d1804d4f640a8b738c5c75a8aac155b0d5f81e7
+content_python_sha: 0b60c1648c652183b330a1efc1d3f6ef8c4c83a93e1c9d977f63001890c7a26d
+content_csharp_sha: 5db91fb78791c7410c476a1288b5d4211e635b80b994808c505c1aacfe1289af
+reason: Re-attestation apres fusion de main et alignement de la navigation/registre
+  sur le jumeau C# natif ; aucune cellule code modifiee
+audit_kind: manual
