@@ -1,0 +1,19 @@
+date: '2027-01-02'
+by: myia-po-2025:CoursIA
+python_sha: 4c8c2a7c8b8f40f1bfd029381ec7a61c544005bb
+csharp_sha: aad29be93725e0d9a18c6e98d55178e711d511ca
+content_python_sha: dae091bc6f65c52b7404aa7c20ab799d31acdc44e4efc186e71a07272407e2fd
+content_csharp_sha: 8cd97eb6499ecb507e427f7a80e0bea69e3db000298cb4325d68c1704c2579cd
+rust_sha: 9e60a7b47a02ccb48eb1ce6edfd9e84aee4a7ead
+content_rust_sha: c1acea917d03080157d9d76d26cadc49b029cc40c2400e881fe484a979b6ca86
+reason: 'Re-attestation apres fusion de main (update-branch, tete 52e2af57bd1e). Lecture
+  firsthand des cellules 9 a 14 des trois carnets fusionnes, sources et sorties. Python
+  et C# : blobs inchanges depuis l attestation 0016. Rust : seul ecart par rapport
+  a main = commentaire de la cellule 11 (+3/-2, PR #36409), qui renvoie desormais
+  la verification du biais aux cellules suivantes au lieu de l annoncer ; code et
+  sorties inchanges. Sorties identiques dans les trois jumeaux : N = 120, 30 par case
+  du cross-tab, ATE naif = +3.0000, ATE backdoor = +3.0000, verdict AGREEMENT, effets
+  marginaux +0.00 et +3.00. Residus de formulation hors perimetre de la PR, non traites
+  ici : cellule 13 du jumeau Rust ; cellules 10 et 12 (derniere phrase) des trois
+  jumeaux.'
+audit_kind: manual
