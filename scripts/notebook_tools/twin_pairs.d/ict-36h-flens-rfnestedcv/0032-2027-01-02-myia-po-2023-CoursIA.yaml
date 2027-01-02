@@ -1,0 +1,11 @@
+date: '2027-01-02'
+by: myia-po-2023:CoursIA
+python_sha: c3aeb72c3865c9d30921faaeff83d17b41504823
+csharp_sha: 2942bf447ff8029d9bd0a59a96921137c3874c8b
+content_python_sha: 64b9b5b095a19b1acae5d9dec5815a5091ba12212762a8aff51b43eb989615d0
+content_csharp_sha: b5fcbe623472db789a8cad8f9e7502573d46b680aad8685d6dc9c0a827587f17
+reason: 'Relecture des sections 9 et exercice 3 des deux carnets : C# demande un contraste
+  observe moins moyenne permutee, Python une distribution nulle et p ; difference
+  declaree. Deux cellules markdown C# corrigees, code et sorties inchanges ; autres
+  ecarts historiques conserves.'
+audit_kind: manual
