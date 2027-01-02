@@ -103,7 +103,7 @@ les deux gestes sont les symétries d'axes `0` et `1` :
 - `A (x) = -x` : `z0 ↦ z0`, `z1 ↦ z7`, `z2 ↦ z6`, `z3 ↦ z5`, `z4 ↦ z4` ;
 - `B (x) = 2 - x` : `z0 ↦ z2`, `z1 ↦ z1`, `z3 ↦ z7`, `z4 ↦ z6`, `z5 ↦ z5`.
 
-Le demi-pas `(BA)²` est alors la rotation d'un quart de tour : `x ↦ x + 4`.
+Le demi-pas `(BA)²` est alors la rotation d'un demi-tour : `x ↦ x + 4`.
 Une description qui distingue `z` de `z + 4` doit donc opposer les quatre
 paires `{z0, z4}`, `{z1, z5}`, `{z2, z6}`, `{z3, z7}` : deux choix par
 paire, `2⁴ = 16` descriptions. Le noyau compte les 256 descriptions possibles
@@ -158,8 +158,8 @@ theorem A8_est_reversible : etats.all (fun x => A8 (A8 x) == x) = true := by dec
 /-- `B` est son propre inverse sur le cycle. -/
 theorem B8_est_reversible : etats.all (fun x => B8 (B8 x) == x) = true := by decide
 
-/-- Le demi-pas est bien la rotation d'un quart de tour. -/
-theorem demi_est_quart_de_tour :
+/-- Le demi-pas est bien la rotation d'un demi-tour. -/
+theorem demi_est_demi_tour :
     etats.all (fun x => demi8 x == succ8 (succ8 (succ8 (succ8 x)))) = true := by decide
 
 /-- Il y a 256 descriptions possibles. -/

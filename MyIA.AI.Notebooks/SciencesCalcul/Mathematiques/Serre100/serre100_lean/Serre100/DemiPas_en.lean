@@ -103,7 +103,7 @@ The eight states are enumerated (`z0` … `z7`), the step of the cycle is
 - `A (x) = -x`: `z0 ↦ z0`, `z1 ↦ z7`, `z2 ↦ z6`, `z3 ↦ z5`, `z4 ↦ z4`;
 - `B (x) = 2 - x`: `z0 ↦ z2`, `z1 ↦ z1`, `z3 ↦ z7`, `z4 ↦ z6`, `z5 ↦ z5`.
 
-The half-step `(BA)²` is then the quarter turn: `x ↦ x + 4`. A description
+The half-step `(BA)²` is then the half turn: `x ↦ x + 4`. A description
 that distinguishes `z` from `z + 4` must therefore oppose the four pairs
 `{z0, z4}`, `{z1, z5}`, `{z2, z6}`, `{z3, z7}`: two choices per pair,
 `2⁴ = 16` descriptions. The kernel counts the 256 possible descriptions and
@@ -158,8 +158,8 @@ theorem A8_est_reversible : etats.all (fun x => A8 (A8 x) == x) = true := by dec
 /-- `B` is its own inverse on the cycle. -/
 theorem B8_est_reversible : etats.all (fun x => B8 (B8 x) == x) = true := by decide
 
-/-- The half-step is indeed the quarter turn. -/
-theorem demi_est_quart_de_tour :
+/-- The half-step is indeed the half turn. -/
+theorem demi_est_demi_tour :
     etats.all (fun x => demi8 x == succ8 (succ8 (succ8 (succ8 x)))) = true := by decide
 
 /-- There are 256 possible descriptions. -/
