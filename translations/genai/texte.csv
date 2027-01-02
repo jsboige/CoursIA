@@ -814,7 +814,7 @@ Nous avons couvert les points suivants :
 ***
 
 Merci d'avoir suivi cette introduction au monde de l'IA générative !",,,,,,,,066ece94d75bedcc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,24f3d574,markdown,fr,ad875507918ed9a1,"**Navigation** : [Index](README.md) | [<< Précédent](Texte-09-Production_Patterns-Python.ipynb) | [Suivant >>](Texte-10b-Inference_Mechanics-Python.ipynb)
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,24f3d574,markdown,fr,ad875507918ed9a1,"**Navigation** : [Index](README.md) | [<< Précédent](Texte-09-Production_Patterns-Python.ipynb) | [Suivant >>](Texte-10b-Inference_Mechanics-Python.ipynb)
 
 # 10. Hébergement Local de Modèles Génératifs
 
@@ -882,7 +882,7 @@ On installe/importe ce qui est nécessaire :
 > 2023, *Efficient Memory Management for Large Language Model Serving with
 > PagedAttention*, SOSP'23, arXiv:2309.06180.
 ",,,,,,,,ad875507918ed9a1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,d21f5ebb,markdown,fr,525d2e5d3463210d,"## Concepts Clés
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,d21f5ebb,markdown,fr,525d2e5d3463210d,"## Concepts Clés
 
 ### vLLM (Very Large Language Models)
 
@@ -935,7 +935,7 @@ Les deux serveurs exposent les mêmes endpoints que l'API OpenAI :
 
 
 ",,,,,,,,525d2e5d3463210d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,9ed7840b,code,fr,9f7215ce4dea4154,"# Dépendances pré-provisionnées (requests, aiohttp, openai, tiktoken, semantic-kernel, python-dotenv, anyio, httpx, httpcore) : voir GenAI/requirements.txt
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,9ed7840b,code,fr,9f7215ce4dea4154,"# Dépendances pré-provisionnées (requests, aiohttp, openai, tiktoken, semantic-kernel, python-dotenv, anyio, httpx, httpcore) : voir GenAI/requirements.txt
 
 
 import os
@@ -947,7 +947,7 @@ import openai
 
 
 print(""Importations OK."")",,,,,,,,9f7215ce4dea4154,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,ebb11292,markdown,fr,62c369a961dc5d0a,"### Interprétation de l'installation et des imports
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,ebb11292,markdown,fr,62c369a961dc5d0a,"### Interprétation de l'installation et des imports
 
 Cette cellule prépare **l'environnement Python** nécessaire pour le notebook :
 
@@ -978,7 +978,7 @@ Le message ""Importations OK."" confirme que toutes les bibliothèques sont disp
 
 > **Note** : Les versions spécifiées garantissent la compatibilité avec les endpoints OpenAI-compatibles (vLLM 0.6+, Ollama 0.3+).
 ",,,,,,,,62c369a961dc5d0a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,e10580b6,markdown,fr,908d739a9f27ee54,"## Journalisation colorée
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,e10580b6,markdown,fr,908d739a9f27ee54,"## Journalisation colorée
 
 Nous allons utiliser un logger (via le module `logging`) configuré avec un
 **ColorFormatter** pour afficher les messages en couleur dans la console ou la
@@ -988,7 +988,7 @@ sortie de Jupyter :
 - Les **erreurs** seront en rouge (niveau `ERROR`).
 - Les avertissements (`WARNING`) ou messages de debug (`DEBUG`) auront également leurs couleurs.
 ",,,,,,,,908d739a9f27ee54,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,6dbdd9a6,code,fr,c8b1675af43d8c12,"import logging
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,6dbdd9a6,code,fr,c8b1675af43d8c12,"import logging
 from pathlib import Path
 class ColorFormatter(logging.Formatter):
     """"""
@@ -1021,7 +1021,7 @@ if not logger.handlers:
     logger.addHandler(handler)
 
 logger.info(""Configuration initiale terminée."")",,,,,,,,c8b1675af43d8c12,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,058615e4,markdown,fr,157ed56862a61766,"### Interprétation de la configuration du logger
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,058615e4,markdown,fr,157ed56862a61766,"### Interprétation de la configuration du logger
 
 Ce code configure un **logger coloré** pour faciliter le suivi des tests :
 
@@ -1055,7 +1055,7 @@ Le niveau est fixé à `DEBUG` par défaut (tout est affiché). En production, o
 
 > **Note** : Le formatter utilise des codes ANSI (`\033[XXm`), supportés par la plupart des terminaux modernes.
 ",,,,,,,,157ed56862a61766,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,5aac7e11,markdown,fr,56665d55884c58b6,"## Configuration et définition dynamique des endpoints
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,5aac7e11,markdown,fr,56665d55884c58b6,"## Configuration et définition dynamique des endpoints
 
 Pour simplifier la configuration de nos endpoints (URL d’API, clés d’API, modèles, etc.), nous allons externaliser ces informations dans un fichier `.env` placé à la racine de notre projet ou dans un dossier sécurisé. Copiez le fichier .env.example et renommez le fichier résultant en .env avant de le personnaliser.
 
@@ -1106,7 +1106,7 @@ Dans le notebook, nous allons **lire** ces variables pour construire la liste `e
 - `model` (optionnel) : si le modèle n’est pas fourni, nous pourrons interroger `/models` pour récupérer le nom du (ou des) modèle(s) disponibles.
 
 Grâce à cette configuration dynamique, on peut aisément **alterner** entre différents backends (p. ex. Oobabooga ou vLLM) ou **interroger plusieurs endpoints** pour **comparer leurs performances**.",,,,,,,,56665d55884c58b6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,337157e1,code,fr,a1b16b25df6e03dc,"# Verification des dependances (import guards)
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,337157e1,code,fr,a1b16b25df6e03dc,"# Verification des dependances (import guards)
 try:
     import torch
     torch_AVAILABLE = True
@@ -1201,7 +1201,7 @@ for i in range(1, 10):  # max 9 endpoints, ajustez si besoin
 logger.info(""=== Endpoints chargés ==="")
 for e in endpoints:
     logger.info(f""- name={e['name']}, base={e['api_base']}, key=(len={len(e['api_key'])}), model={e['model']}"")",,,,,,,,a1b16b25df6e03dc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,85f95daa,markdown,fr,e271f149480ff7fd,"### Interprétation de la configuration dynamique
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,85f95daa,markdown,fr,e271f149480ff7fd,"### Interprétation de la configuration dynamique
 
 Le code charge les **endpoints depuis le fichier `.env`** :
 
@@ -1243,7 +1243,7 @@ endpoints = [
 
 > **Important** : Toujours copier `.env.example` vers `.env` et ne jamais committer `.env`.
 ",,,,,,,,e271f149480ff7fd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,bd05a9f6,markdown,fr,69430de333aea822,"## Inspection des modèles disponibles
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,bd05a9f6,markdown,fr,69430de333aea822,"## Inspection des modèles disponibles
 
 Nous allons appeler l'endpoint `/models` de chaque service 
 pour récupérer la liste des modèles chargés côté serveur.
@@ -1275,7 +1275,7 @@ benchmark.
   erreur 500 sur les requêtes — souvent un problème de cache
   corrompu).
 ",,,,,,,,69430de333aea822,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,d5f7f0ac,code,fr,59e6baba5d9a93f2,"import json
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,d5f7f0ac,code,fr,59e6baba5d9a93f2,"import json
 import time
 import requests
 
@@ -1398,7 +1398,7 @@ def update_endpoints_with_model():
 # Test
 update_endpoints_with_model()
 ",,,,,,,,59e6baba5d9a93f2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,89956e45,markdown,fr,019391c0556e6091,"### Analyse de la réponse /models
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,89956e45,markdown,fr,019391c0556e6091,"### Analyse de la réponse /models
 
 L'appel a l'endpoint `/models` permet d'**inspecter les modèles disponibles** sur chaque serveur. La latence de cet aller-retour est mesurée **en direct par la cellule d'appel ci-dessus** (`requests.get` + `time.time`) — re-exécutez-la pour la valeur courante (elle dépend du réseau et de la charge du catalogue interrogé).
 
@@ -1424,7 +1424,7 @@ L'appel a l'endpoint `/models` permet d'**inspecter les modèles disponibles** s
 3. **Nom du modèle** : Le `served-model-name` vLLM (`zwz-8b`, `qwen3.5-35b-a3b`) doit correspondre exactement a `OPENAI_CHAT_MODEL_ID` dans `.env`.
 
 **Les noms de modèles visibles dans la sortie ci-dessus sont des modèles de chat obsolètes, conservés comme état daté — jamais comme cible d'appel.** Le catalogue affiché (`gpt-4-turbo-2024-04-09`, `gpt-3.5-turbo-0125`) est un instantané de ce que le service expose : le serveur porte lui-même leur `shutdown_date: 2026-10-23`. Aucun appel de chat de ce carnet ne cible ces noms — l'organe `scripts/notebook_tools/check_obsolete_chat_model.py` ne signale aucun finding sur ce fichier. Pour un appel réel, la cible recommandée est le vLLM local de la flotte (alias `qwen3.6-35b-a3b`, Swift) ou, à défaut, la génération de chat courante `gpt-5.6-sol` (principal) et `gpt-5.6-luna` (mini) — table de correspondance `docs/genai/model-mapping-openai.md`.",,,,,,,,019391c0556e6091,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,d239831e,markdown,fr,95d7211bc22f320f,"## Test brut via `requests.post`
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,d239831e,markdown,fr,95d7211bc22f320f,"## Test brut via `requests.post`
 
 Ce test vérifie le bon fonctionnement de l'endpoint OpenAI-compatible 
 sans passer par la librairie `openai`. 
@@ -1457,7 +1457,7 @@ librairie `openai` cache les erreurs de négociation JSON et les
 headers serveur (souvent crucial pour identifier un proxy ou un
 load-balancer).
 ",,,,,,,,95d7211bc22f320f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,fdfd6232,code,fr,e5cacb0fe762847b,"def test_brut_endpoints():
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,fdfd6232,code,fr,e5cacb0fe762847b,"def test_brut_endpoints():
     """"""Test brut via requests.post() sur tous les endpoints.""""""
     for ep in endpoints:
         logger.info(f""\n=== Test HTTP brut pour {ep['name']} ==="")
@@ -1534,7 +1534,7 @@ MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,fdfd6232,code,fr,
 # On exécute le test brut
 test_brut_endpoints()
 ",,,,,,,,e5cacb0fe762847b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,c75a3bba,markdown,fr,e709ca9605556d42,"### Interprétation du test HTTP brut
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,c75a3bba,markdown,fr,e709ca9605556d42,"### Interprétation du test HTTP brut
 
 Ce test verifie la **connectivite de base** avec chaque endpoint via `requests.post` (cellule 15, qui mesure la latence en direct via `time.time` — re-exécutez-la pour la valeur courante, dépendante du réseau et de la charge).
 
@@ -1551,13 +1551,13 @@ Ce test verifie la **connectivite de base** avec chaque endpoint via `requests.p
 2. **Modèle open-weight** : llama-4-maverick (Meta) repond via le même format API OpenAI, confirmant l'**interoperabilite** -- tout serveur compatible OpenAI (vLLM, Ollama, TGI, OpenRouter) consomme le même payload.
 3. **Format commun** : Les 2 endpoints utilisent le même format OpenAI (`messages`, `model`, `max_completion_tokens`). C'est ce standard qui permet de basculer entre cloud et local sans changer le code applicatif -- coeur de la promesse d'auto-hebergement.
 ",,,,,,,,e709ca9605556d42,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,432fd30b,markdown,fr,eeefbe68d24a0efd,"## Tokens et logits
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,432fd30b,markdown,fr,eeefbe68d24a0efd,"## Tokens et logits
 
 ### Tests de Tokenizers
 
 Mise en place des fonctions utilitaires de **tokenization** (via `tiktoken` ou l'API `/tokenize` de vLLM), ainsi que quelques helpers pour **dé/retokenizer** en local (via l'API `/detokenize`) et pour **debugger** la segmentation et la correspondance de chaque token.
 ",,,,,,,,eeefbe68d24a0efd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,d428256a,code,fr,31a2d6ff2b9ee1d3,"import re
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,d428256a,code,fr,31a2d6ff2b9ee1d3,"import re
 import requests
 import tiktoken
 import time
@@ -1724,7 +1724,7 @@ for ep in endpoints:
 
 
 ",,,,,,,,31a2d6ff2b9ee1d3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,f81fb799,markdown,fr,f2a89b85763ad1b2,"### Interprétation du debug de tokenisation
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,f81fb799,markdown,fr,f2a89b85763ad1b2,"### Interprétation du debug de tokenisation
 
 La fonction `debug_token_mapping` affiche la correspondance exacte **token_id ↔ fragment de texte** :
 
@@ -1753,7 +1753,7 @@ La fonction `debug_token_mapping` affiche la correspondance exacte **token_id �
 - Forcer ou interdire certains mots dans la génération (via `logit_bias`)
 - Analyser les différences de tokenisation entre modèles
 - Optimiser les prompts pour réduire la consommation de tokens",,,,,,,,f2a89b85763ad1b2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,ex1-tokenization-md,markdown,fr,7bc6be0b315a5743,"### Exercice 1 : Analyse comparative de tokenisation
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,ex1-tokenization-md,markdown,fr,7bc6be0b315a5743,"### Exercice 1 : Analyse comparative de tokenisation
 
 **Durée estimee :** 10-15 minutes
 
@@ -1777,7 +1777,7 @@ La section précédente montre que chaque modèle possede son propre tokenizer. 
 - **Étape 3 :** La réponse contient un champ `tokens` (liste) et `count` (entier)
 - **Indice :** Les fonctions `tokenize_local` et `detokenize_local` définies precedemment montrent le format d'appel
 ",,,,,,,,7bc6be0b315a5743,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,ex1-tokenization-code,code,fr,0cea29966c6cc6b2,"# Exercice 1 : Analyse comparative de tokenisation
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,ex1-tokenization-code,code,fr,0cea29966c6cc6b2,"# Exercice 1 : Analyse comparative de tokenisation
 import requests
 import json
 
@@ -1794,7 +1794,7 @@ def tokenize_text(endpoint_url, text):
 print(""Exercice a completer"")
 pass
 ",,,,,,,,0cea29966c6cc6b2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,6232b9b5,markdown,fr,ac236bf521d8302d,"### Ce que le test `logit_bias` mesure — et ce que ce run n'a pas mesuré
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,6232b9b5,markdown,fr,ac236bf521d8302d,"### Ce que le test `logit_bias` mesure — et ce que ce run n'a pas mesuré
 
 Le test `logit_bias_consistency` evalue **3 aspects critiques** (les limites evoquees ci-dessous valent pour le parcours **OpenRouter** ; le run committé plus bas, lui, tape l'API **OpenAI**) :
 
@@ -1813,7 +1813,7 @@ Le test `logit_bias_consistency` evalue **3 aspects critiques** (les limites evo
 
 > **Ce que ce run donne.** Les trois points ci-dessus decrivent **ce que le test mesure et ce qu'on en attend** — ce n'est pas un résultat observe dans ce carnet. L'exécution commitee plus bas n'a produit **aucun verdict** : le cloud OpenAI a refuse la requête portant `logit_bias` (**HTTP 400**, réponse vide) et l'endpoint local `local-mini-v2` (127.0.0.1:8185) a refuse la connexion. Le code l'a lui-même journalise : « ÉCHEC de la mesure sur 'OpenAI' : endpoint sans réponse pour avec logit_bias -- le test est inexploitable, aucun verdict de coherence ni d'effet n'est emis. » La lecture placee après la cellule d'exécution detaille ce que le run donne, et ce qu'il ne donne pas.
 ",,,,,,,,ac236bf521d8302d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,0703a397,markdown,fr,64f439ff353a9710,"### Test de requête avec des logit_bias
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,0703a397,markdown,fr,64f439ff353a9710,"### Test de requête avec des logit_bias
 
 Nous présentons à présent un **exemple de test** pour le paramètre [`logit_bias`](https://platform.openai.com/docs/api-reference/chat/create#chat-create-logit_bias). Le principe : envoyer deux requêtes identiques vers chaque endpoint :
 
@@ -1822,7 +1822,7 @@ Nous présentons à présent un **exemple de test** pour le paramètre [`logit_b
 
 On compare ensuite les réponses pour voir si l’application du biais a un effet tangible sur la génération. Dans la pratique, vous devrez adapter la valeur du token ID ciblé (`""13824""` ci-dessous) à la sortie que vous aurez obtenue dans la cellule précédente.
 ",,,,,,,,64f439ff353a9710,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,39f8f6ca,code,fr,063d5c47b78d3621,"def combine_message(msg):
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,39f8f6ca,code,fr,063d5c47b78d3621,"def combine_message(msg):
     """"""
     Concatène 'reasoning_content' et 'content' d'un message pour obtenir
     une réponse complète.
@@ -1981,7 +1981,7 @@ finally:
     _h.close()
 print(_log_buf.getvalue())
 ",,,,,,,,063d5c47b78d3621,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,f47a3dfd,markdown,fr,a0edd9bf37cc015e,"### Interprétation de la fonction combine_message
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,f47a3dfd,markdown,fr,a0edd9bf37cc015e,"### Interprétation de la fonction combine_message
 
 Cette fonction utilitaire **fusionne le contenu reasoning et content** :
 
@@ -2025,7 +2025,7 @@ Trois lectures, dans l'ordre :
 2. **L'échec est lui-même instructif.** `logit_bias` n'est pas accepte par tous les backends : ici, c'est le cloud qui a refuse la requête biasee, et c'est le serveur local qui etait absent. C'est une raison de plus de **vérifier qu'un endpoint repond** avant d'en tirer une conclusion — un `400` ou une connexion refusee ne dit rien du comportement du modèle.
 3. **Relancer** : il faut un endpoint dont `/tokenize` repond (le serveur local du port 8185, ou un backend qui accepte `logit_bias`), puis re-executer la cellule. Les sorties se mettront a jour et la lecture ci-dessus sera celle du nouveau run.
 ",,,,,,,,a0edd9bf37cc015e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,27c5c7be,markdown,fr,85a53bdb4fc9abce,"## Test avec la librairie `openai`
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,27c5c7be,markdown,fr,85a53bdb4fc9abce,"## Test avec la librairie `openai`
 
 On reproduit un appel classique OpenAI, 
 mais en changeant `openai.api_base` et `openai.api_key` 
@@ -2052,7 +2052,7 @@ OpenAI, llama.cpp en mode server).
 - **Pas de TOKEN streaming** en mode simple (mais OK avec
   `stream=True` + counters).
 ",,,,,,,,85a53bdb4fc9abce,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,dbc44963,code,fr,a08e11ea516650f8,"from openai import OpenAI
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,dbc44963,code,fr,a08e11ea516650f8,"from openai import OpenAI
 
 def test_openai_chat(api_base, api_key, prompt, model):
     """"""
@@ -2110,7 +2110,7 @@ def test_openai_endpoints():
 # On exécute le test
 test_openai_endpoints()
 ",,,,,,,,a08e11ea516650f8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,5583f1b0,markdown,fr,7b975302380c27ba,"### Interprétation du test avec la bibliothèque OpenAI
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,5583f1b0,markdown,fr,7b975302380c27ba,"### Interprétation du test avec la bibliothèque OpenAI
 
 Ce test utilise la **bibliothèque officielle `openai`** plutot que `requests`. La cellule 27 mesure la latence et le débit **en direct** (`time.time` + `elapsed_time`) pour chaque endpoint — re-exécutez-la pour les valeurs courantes (latence cloud dépendante du réseau et de la charge OpenRouter).
 
@@ -2128,7 +2128,7 @@ Ce test utilise la **bibliothèque officielle `openai`** plutot que `requests`. 
 3. **Vitesse** : sur ce prompt mono-requête, llama-4-maverick est plus rapide en tokens/seconde que gpt-5.2 (débits respectifs affichés par la cellule 27).
 4. **Compatibilite** : La bibliothèque `openai` fonctionne identiquement sur les 2 endpoints -- c'est l'intérêt du standard OpenAI API.
 ",,,,,,,,7b975302380c27ba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,bf2aed36,markdown,fr,f114c83af6f2525d,"## Test avec Semantic Kernel (optionnel)
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,bf2aed36,markdown,fr,f114c83af6f2525d,"## Test avec Semantic Kernel (optionnel)
 
 Exemple d'intégration avec [Semantic Kernel](https://github.com/microsoft/semantic-kernel).
 On crée un Kernel, on y ajoute un service chat OpenAI-like avec l'endpoint souhaité, 
@@ -2152,7 +2152,7 @@ PromptExecutionSettings) qui stress-test la conformité.
 Pour un test focalisé d'un endpoint, `requests.post` est plus
 rapide et plus transparent.
 ",,,,,,,,f114c83af6f2525d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,60fdc325,markdown,fr,a96f093a10167a7c,"### Analyse du Function/Tool Calling
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,60fdc325,markdown,fr,a96f093a10167a7c,"### Analyse du Function/Tool Calling
 
 Le Function Calling permet au LLM de **déclencher des actions structurées** au lieu de générer du texte libre :
 
@@ -2178,7 +2178,7 @@ Le Function Calling permet au LLM de **déclencher des actions structurées** au
 - Certains modèles locaux (Llama 3.1+, Qwen 2.5+)
 
 **Warning possible** : Si un endpoint ne supporte pas le tool calling, il renverra du texte au lieu d'un `function_call`.",,,,,,,,a96f093a10167a7c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,6b8eba5b,code,fr,8e98203b56aa7641,"import semantic_kernel as sk
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,6b8eba5b,code,fr,8e98203b56aa7641,"import semantic_kernel as sk
 from semantic_kernel.connectors.ai.open_ai import (
     OpenAIChatCompletion,
     OpenAIChatPromptExecutionSettings
@@ -2255,7 +2255,7 @@ nest_asyncio.apply()
 
 await test_semantic_kernel()
 ",,,,,,,,8e98203b56aa7641,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,97c5b268,markdown,fr,533d532774b85f90,"> **Source des chiffres observés** : re-exécution du 2026-10-17 (3 endpoints réels :
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,97c5b268,markdown,fr,533d532774b85f90,"> **Source des chiffres observés** : re-exécution du 2026-10-17 (3 endpoints réels :
 > cloud OpenAI gpt-5.2 + vLLM local 8185 Qwen2.5-0.5B + vLLM distant 5002 qwen3.6-35b-a3b).
 > Sorties fraîches de la cellule SK ci-dessus -- plus aucune sortie de run antérieur.
 
@@ -2280,7 +2280,7 @@ les trois backends hétérogènes (cloud, vLLM local, vLLM distant).
 
 > Sur un **déploiement local complet** (vLLM/Ollama distincts par modèle), on ajouterait d'autres modèles locaux avec des latences typiquement plus faibles (pas de retransmission réseau).
 ",,,,,,,,533d532774b85f90,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,adce0340,markdown,fr,544fb5eb31c172b3,"## Test du Function/Tool Calling sur chaque endpoint
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,adce0340,markdown,fr,544fb5eb31c172b3,"## Test du Function/Tool Calling sur chaque endpoint
 
 Avec vLLM, lorsqu’on démarre les containers avec `--enable-auto-tool-choice` et un `--tool-call-parser` adéquat,
 le modèle peut déclencher automatiquement un « tool call » s’il juge qu’un outil est pertinent.  
@@ -2290,7 +2290,7 @@ On doit alors inclure un paramètre `tools` dans la requête, et indiquer `tool_
 et réinjecter manuellement le résultat dans la conversation.  
 Voici un exemple simplifié : on va appeler un `get_weather(location, unit)` sur *tous* les endpoints.
 ",,,,,,,,544fb5eb31c172b3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,6d75405f,code,fr,c812fb517f34b4b6,"# c.939 — re-execute stub for cell[34] (tool_calling)
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,6d75405f,code,fr,c812fb517f34b4b6,"# c.939 — re-execute stub for cell[34] (tool_calling)
 import json
 import os
 from pathlib import Path
@@ -2308,7 +2308,7 @@ else:
     for entry in results.get('cell34_tool_calling', []):
         print(json.dumps(entry, indent=2, ensure_ascii=False))
 ",,,,,,,,c812fb517f34b4b6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,8950ec7f,markdown,fr,ccd20ec6e470f82e,"### Interprétation du test de function calling
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,8950ec7f,markdown,fr,ccd20ec6e470f82e,"### Interprétation du test de function calling
 
 Ce test vérifie le **support natif du function/tool calling** sur les
 **trois endpoints** configurés. Le code source du test itère sur
@@ -2337,7 +2337,7 @@ Ce test vérifie le **support natif du function/tool calling** sur les
    interrogés, sans substitut dégradé — la sortie committée est celle que
    chaque serveur a produite.
 ",,,,,,,,ccd20ec6e470f82e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,2b8044a6,markdown,fr,cf6e307b20730c22,"## Test du Function/Tool Calling via semantic-kernel
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,2b8044a6,markdown,fr,cf6e307b20730c22,"## Test du Function/Tool Calling via semantic-kernel
 
 Le test **function calling** valide que le serveur local supporte
 la **sortie structurée JSON** que les LLMs modernes utilisent pour
@@ -2362,7 +2362,7 @@ le résultat dans `messages`.
 JSON mal formés. Le client doit **valider** le schéma avant
 exécution.
 ",,,,,,,,cf6e307b20730c22,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,d07ace70,markdown,fr,fdd0307219bac923,"### Analyse des résultats du benchmark
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,d07ace70,markdown,fr,fdd0307219bac923,"### Analyse des résultats du benchmark
 
 Le benchmark séquentiel évalue les **performances individuelles** de chaque endpoint :
 
@@ -2398,7 +2398,7 @@ Local medium (14B 4-bit): ~15-20 tok/s (dédié, RTX 3090)
 ```
 
 **Conclusion** : Les modèles locaux peuvent être **plus rapides** que le cloud si bien configurés.",,,,,,,,fdd0307219bac923,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,cfa5ee2a,code,fr,47116d0310e2afae,"import semantic_kernel as sk
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,cfa5ee2a,code,fr,47116d0310e2afae,"import semantic_kernel as sk
 from semantic_kernel.connectors.ai.open_ai import (
     OpenAIChatCompletion,
     OpenAIChatPromptExecutionSettings
@@ -2498,7 +2498,7 @@ nest_asyncio.apply()
 
 await test_semantic_kernel_plugin()
 ",,,,,,,,47116d0310e2afae,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,eecec5a1,markdown,fr,05cf227078af61ce,"> **Source des chiffres observés** : re-exécution du 2026-10-17 (3 endpoints réels :
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,eecec5a1,markdown,fr,05cf227078af61ce,"> **Source des chiffres observés** : re-exécution du 2026-10-17 (3 endpoints réels :
 > cloud OpenAI gpt-5.2 + vLLM local 8185 Qwen2.5-0.5B + vLLM distant 5002 qwen3.6-35b-a3b).
 > Sorties fraîches de la cellule SK + tools ci-dessus -- plus aucune sortie de run antérieur.
 
@@ -2523,14 +2523,14 @@ Ce test évalue le **function calling via Semantic Kernel** (agent + plugin `men
 
 > Sur un **déploiement local complet**, choisir un modèle local assez capacitaire (7B+) pour le function calling, ou déléguer les tâches outils au backend distant.
 ",,,,,,,,05cf227078af61ce,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,c61d07ad,markdown,fr,38bed245b383f3d5,"## Test du mode « Reasoning Outputs »
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,c61d07ad,markdown,fr,38bed245b383f3d5,"## Test du mode « Reasoning Outputs »
 
 Certains modèles (p. ex. DeepSeek R1) sont lancés avec `--enable-reasoning --reasoning-parser deepseek_r1`.
 Cela permet de renvoyer, en plus du `content` final, un champ `reasoning_content` qui détaille la chaîne de raisonnement.
 
 Voici un exemple d’appel sur *tous* les endpoints (certains n’auront pas de champ `reasoning_content` si le modèle ne supporte pas le raisonnement).
 ",,,,,,,,38bed245b383f3d5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,5e537a85,code,fr,9b1b365e4e05dd1f,"# c.939 — re-execute stub for cell[41] (reasoning)
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,5e537a85,code,fr,9b1b365e4e05dd1f,"# c.939 — re-execute stub for cell[41] (reasoning)
 import json
 import os
 from pathlib import Path
@@ -2548,7 +2548,7 @@ else:
     for entry in results.get('cell41_reasoning', []):
         print(json.dumps(entry, indent=2, ensure_ascii=False))
 ",,,,,,,,9b1b365e4e05dd1f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,2c20cd9f,markdown,fr,fc8ab1a0e7e97e47,"### Interprétation du test de reasoning
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,2c20cd9f,markdown,fr,fc8ab1a0e7e97e47,"### Interprétation du test de reasoning
 
 Ce test demande un **calcul mathématique** (`253 * 73 - 287 = ?`) et observe
 le raisonnement sur les trois endpoints.
@@ -2577,7 +2577,7 @@ le raisonnement sur les trois endpoints.
 3. **Ce que la sortie établit** : le calcul est correct sur deux endpoints
    sur trois, l'échec du troisième étant caractérisé par la taille du modèle.
 ",,,,,,,,fc8ab1a0e7e97e47,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,418a8b1d,markdown,fr,2c366fbdca551d3c,"## Benchmark final (avec journaux réguliers)
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,418a8b1d,markdown,fr,2c366fbdca551d3c,"## Benchmark final (avec journaux réguliers)
 
 Cette étape exécute un warm-up + N itérations par endpoint.
 On calcule ensuite la vitesse tokens/s. 
@@ -2588,7 +2588,7 @@ prendre du temps selon la taille du modèle ou la quantization.
 Pour ne pas paraître figé, on ajoute des `print` avant et après l'appel, 
 pour indiquer la progression.
 ",,,,,,,,2c366fbdca551d3c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,d2af2ab4,code,fr,39c63e73ce58b011,"# c.939 — re-execute stub for cell[44] (benchmark)
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,d2af2ab4,code,fr,39c63e73ce58b011,"# c.939 — re-execute stub for cell[44] (benchmark)
 import json
 import os
 from pathlib import Path
@@ -2606,8 +2606,8 @@ else:
     for entry in results.get('cell44_benchmark', []):
         print(json.dumps(entry, indent=2, ensure_ascii=False))
 ",,,,,,,,39c63e73ce58b011,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,jvf0zi92xpo,markdown,fr,3fccdadc00bcb428,"Le benchmark principal est complété. La cellule suivante applique un correctif de compatibilité pour Pydantic 2.x, requis pour les appels d'API Python dans les sections suivantes.",,,,,,,,3fccdadc00bcb428,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,d84d6f8f,code,fr,f2b8c397f7ca2839,"# === WORKAROUND: Pydantic 2.x by_alias bug ===
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,jvf0zi92xpo,markdown,fr,3fccdadc00bcb428,"Le benchmark principal est complété. La cellule suivante applique un correctif de compatibilité pour Pydantic 2.x, requis pour les appels d'API Python dans les sections suivantes.",,,,,,,,3fccdadc00bcb428,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,d84d6f8f,code,fr,f2b8c397f7ca2839,"# === WORKAROUND: Pydantic 2.x by_alias bug ===
 # Ce patch corrige le problème ""TypeError: argument 'by_alias': 'NoneType' object cannot be converted to 'PyBool'""
 # qui survient avec Pydantic 2.x utilisé par l'API OpenAI
 
@@ -2628,7 +2628,7 @@ pydantic.BaseModel.model_dump = _patched_model_dump
 
 print('✓ Pydantic by_alias workaround applied')
 ",,,,,,,,f2b8c397f7ca2839,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,4e401058,markdown,fr,c9f30205fd8860e7,"### Interprétation du benchmark séquentiel
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,4e401058,markdown,fr,c9f30205fd8860e7,"### Interprétation du benchmark séquentiel
 
 Ce test mesure la **vitesse de génération** en mode séquentiel (1 itération,
 après warm-up d'un premier tour) sur les trois endpoints.
@@ -2656,7 +2656,7 @@ elles dérivent avec la charge GPU et réseau et avec l'échantillonnage. L'**or
    réel, sans substitut dégradé ; le test révèle les différences
    architecturales des trois backends.
 ",,,,,,,,c9f30205fd8860e7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,ex2-benchmark-md,markdown,fr,e5c3fcac4018a04d,"### Exercice 2 : Comparaison de performances entre endpoints
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,ex2-benchmark-md,markdown,fr,e5c3fcac4018a04d,"### Exercice 2 : Comparaison de performances entre endpoints
 
 **Durée estimee :** 15-20 minutes
 
@@ -2687,7 +2687,7 @@ Le benchmark précédent montre que les modèles locaux ont des profils de perfo
 - **Étape 3 :** Le debit = `completion_tokens / latence_totale`
 - **Indice :** La fonction `test_openai_chat` définie precedemment peut servir de base, en ajoutant la mesure du temps
 ",,,,,,,,e5c3fcac4018a04d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,ex2-benchmark-code,code,fr,4d3fdcb293b51c2b,"# Exercice 2 : Comparaison de performances entre endpoints
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,ex2-benchmark-code,code,fr,4d3fdcb293b51c2b,"# Exercice 2 : Comparaison de performances entre endpoints
 import time
 from openai import OpenAI
 
@@ -2704,7 +2704,7 @@ results = []  # TODO etudiant : stocker les resultats
 print(""Exercice a completer"")
 pass
 ",,,,,,,,4d3fdcb293b51c2b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,bad3bbd4,markdown,fr,ed8e184d5117350b,"## Test de traitement parallèle (batching)
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,bad3bbd4,markdown,fr,ed8e184d5117350b,"## Test de traitement parallèle (batching)
 
 Dans cette cellule, nous allons :
 - Définir un nombre de requêtes à envoyer en parallèle (`N_PARALLEL`).
@@ -2714,7 +2714,7 @@ Dans cette cellule, nous allons :
 
 **vLLM** est réputé supporter le batching token-level et donc bénéficier d'une meilleure latence moyenne et d'un meilleur débit lorsqu'il y a plusieurs requêtes en parallèle.
 ",,,,,,,,ed8e184d5117350b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,59e1f927,code,fr,23afb70f039fc7f3,"# c.939 — re-execute stub for cell[51] (batching)
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,59e1f927,code,fr,23afb70f039fc7f3,"# c.939 — re-execute stub for cell[51] (batching)
 import json
 import os
 from pathlib import Path
@@ -2732,7 +2732,7 @@ else:
     for entry in results.get('cell51_batching', []):
         print(json.dumps(entry, indent=2, ensure_ascii=False))
 ",,,,,,,,23afb70f039fc7f3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,748e9cea,markdown,fr,dba4f985fec40418,"### Interprétation du test de batching
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,748e9cea,markdown,fr,dba4f985fec40418,"### Interprétation du test de batching
 
 Ce test envoie **25 requêtes simultanées** sur chaque endpoint pour mesurer
 le débit concurrent (continuous batching côté serveur).
@@ -2761,7 +2761,7 @@ le débit concurrent (continuous batching côté serveur).
    invoqués et leur débit mesuré ; la comparaison révèle l'architecture
    (cloud élastique, GPU dédié distant, CPU local).
 ",,,,,,,,dba4f985fec40418,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,c564ba3c,markdown,fr,7437fee129c0a4c9,"## Test de parallélisme global : mesures de débits individuels et ordre d’exécution aléatoire
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,c564ba3c,markdown,fr,7437fee129c0a4c9,"## Test de parallélisme global : mesures de débits individuels et ordre d’exécution aléatoire
 
 Ici, nous souhaitons :
 1. **Mesurer** le débit (tokens/s) **individuellement** pour chaque endpoint.
@@ -2777,7 +2777,7 @@ Ici, nous souhaitons :
   - **Débit** de chaque endpoint : (somme des tokens pour cet endpoint) / (durée totale),
   - **Débit global** : (somme de tous les tokens) / (durée totale).
 ",,,,,,,,7437fee129c0a4c9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,a3bac981,code,fr,d4f0a9e7f800c035,"# c.939 — re-execute stub for cell[54] (global_parallel)
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,a3bac981,code,fr,d4f0a9e7f800c035,"# c.939 — re-execute stub for cell[54] (global_parallel)
 import json
 import os
 from pathlib import Path
@@ -2795,7 +2795,7 @@ else:
     for entry in results.get('cell54_global_parallel', []):
         print(json.dumps(entry, indent=2, ensure_ascii=False))
 ",,,,,,,,d4f0a9e7f800c035,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,9917a421,markdown,fr,18e9284ba6876b38,"### Interprétation du test de parallélisme global
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,9917a421,markdown,fr,18e9284ba6876b38,"### Interprétation du test de parallélisme global
 
 Ce test lance **1 requête par endpoint en parallèle** (3 requêtes simultanées,
 ordre d'arrivée mesuré) pour observer la latence comparative et l'ordre
@@ -2827,7 +2827,7 @@ d'achèvement entre backends hétérogènes.
    physiquement répartis (cloud + local CPU + vLLM distant GPU), comparaison
    directe des latences et de la résilience.
 ",,,,,,,,18e9284ba6876b38,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,eda513f5,markdown,fr,440bae2ee7f319b8,"***
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,eda513f5,markdown,fr,440bae2ee7f319b8,"***
 
 ## Comparaison Coût : Cloud vs Local
 
@@ -2865,7 +2865,7 @@ Volume mensuel où local devient rentable :
 ```
 
 **Conclusion** : Pour un usage intensif (>10M tokens/mois), l'hébergement local est généralement plus économique.",,,,,,,,440bae2ee7f319b8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,8e076821,markdown,fr,e415f333eb44e985,"***
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,8e076821,markdown,fr,e415f333eb44e985,"***
 
 ## Conclusion
 
@@ -2902,7 +2902,7 @@ ollama pull deepseek-r1:8b
 
 - **Notebook 8** : Comparaison détaillée des modèles raisonnants
 - **Notebook 9** : Patterns de production (retry, monitoring)",,,,,,,,e415f333eb44e985,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,0rwzqziuhfx,markdown,fr,ab6b790d3c0f7633,"***
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,0rwzqziuhfx,markdown,fr,ab6b790d3c0f7633,"***
 
 ### Exercice 3 : Déploiement d'un modèle local avec function calling
 
@@ -2941,7 +2941,7 @@ Les modèles locaux modernes (Qwen 2.5, DeepSeek R1) supportent nativement le fu
 - Le schéma de fonction doit être au format JSON Schema
 - Utiliser `tool_choice=""required""` pour forcer l'appel de fonction
 - Les endpoints locaux exposent le même format que OpenAI : `messages`, `tools`, `tool_choice`",,,,,,,,ab6b790d3c0f7633,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,44hkoe4ypqc,code,fr,a5e87e5a4fb2dfc6,"# Configuration
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,44hkoe4ypqc,code,fr,a5e87e5a4fb2dfc6,"# Configuration
 import requests
 import json
 
@@ -2988,7 +2988,7 @@ def test_function_calling():
     pass
 print(""Exercice a completer"")  # TODO: configure function calling tools
 ",,,,,,,,a5e87e5a4fb2dfc6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,fcuezzegeyu,markdown,fr,c2b4970444506642,"### Critères de succès
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,fcuezzegeyu,markdown,fr,c2b4970444506642,"### Critères de succès
 
 - [ ] Le modèle est déployé et accessible via l'endpoint `/v1/chat/completions`
 - [ ] Le schéma de fonction est correctement défini (JSON Schema valide)
@@ -18736,7 +18736,7 @@ Améliorez la classe `RateLimiter` pour supporter :
 3. Un mode ""burst"" (permettre 10 requêtes instantanées, puis throttling)
 
 **Bonus :** Ajouter des statistiques (nombre de requêtes dans les dernières 24h, temps moyen d'attente).",,,,,,,,150e36021834963e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,3705c395,code,fr,eb300eb6f1f4b93f,"# c.911 — injection local endpoint (Qwen2.5-0.5B-Instruct local, port 8185)
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,3705c395,code,fr,eb300eb6f1f4b93f,"# c.911 — injection local endpoint (Qwen2.5-0.5B-Instruct local, port 8185)
 # Définit OPENAI_*_5 dans l'environnement puis APPEND à endpoints[] pour que les benchmarks le voient.
 # Le serveur doit être démarré séparément (c.911 serveur local).
 import os
@@ -18797,7 +18797,7 @@ else:
     _raison = 'VLLM_API_KEY absent (machine pas cloud-capable)' if not vllm_key else f'serveur {VLLM_BASE_URL} injoignable (health-gate)'
     print(f'c.939 vLLM endpoint SKIPPED: {_raison}')
 ",,,,,,,,eb300eb6f1f4b93f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,2a720fbb,markdown,fr,ca7ab0c560a3c6bb,"***
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,2a720fbb,markdown,fr,ca7ab0c560a3c6bb,"***
 
 ## Synthèse : trois backends hétérogènes face aux cinq tests
 
@@ -18843,7 +18843,7 @@ benchmark, batching, parallélisme global) rejouent l'artefact `c939_run_results
 un clone frais. L'artefact est rangé à côté du carnet, hors dépôt ; absent,
 le chargement affiche un message d'information et poursuit, de sorte que le
 carnet s'exécute de bout en bout.",,,,,,,,ca7ab0c560a3c6bb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,2c71978f,code,fr,d6865093e2722e58,"import os
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,2c71978f,code,fr,d6865093e2722e58,"import os
 import urllib.request, json
 
 LOCAL_URL = 'http://127.0.0.1:8185/v1'
@@ -18872,7 +18872,7 @@ local_endpoint = {
 }
 print(f""Endpoint local configure: {local_endpoint}"")
 ",,,,,,,,d6865093e2722e58,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,599120b7,code,fr,3ebe9637fec9e775,"from openai import OpenAI
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,599120b7,code,fr,3ebe9637fec9e775,"from openai import OpenAI
 import time
 
 # self-contained: openai client adds /chat/completions to base_url
@@ -18897,7 +18897,7 @@ tok_per_s = gen_tok / elapsed if elapsed > 0 else 0
 print(f""=== Reponse local-mini ({elapsed:.2f}s, {tokens} tokens, {tok_per_s:.1f} tok/s) ==="")
 print(content)
 ",,,,,,,,3ebe9637fec9e775,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,93ee241a,code,fr,8b8d52080aae52ef,"import asyncio
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,93ee241a,code,fr,8b8d52080aae52ef,"import asyncio
 import aiohttp
 import time
 
@@ -18942,7 +18942,7 @@ for i, (elt, tks) in enumerate(results):
     else:
         print(f""  req#{i+1}: ECHEC"")
 ",,,,,,,,8b8d52080aae52ef,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,3db30bf1,markdown,fr,675e3e795c6936cd,"### Interprétation — benchmark mono-requête local
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,3db30bf1,markdown,fr,675e3e795c6936cd,"### Interprétation — benchmark mono-requête local
 
 La cellule ci-dessus a effectué une requête chat-completion sur le prompt
 « Peux-tu resumer la philosophie stoicienne en quelques lignes ? » avec
@@ -18969,7 +18969,7 @@ prompts courts, le ratio coût/perf local est imbattable.
 - Pas de cache KV (`transformers` brut, pas de `vllm`/`ollama`).
 - Sur du long contexte (`max_tokens > 500`), la latence croît linéairement.
 ",,,,,,,,675e3e795c6936cd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,c653c62a,markdown,fr,f6e3b34c2341ee92,"### Interprétation — parallélisme et contention CPU
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,c653c62a,markdown,fr,f6e3b34c2341ee92,"### Interprétation — parallélisme et contention CPU
 
 La cellule ci-dessus a soumis **5 requêtes en parallèle** (`asyncio.gather` + `aiohttp`)
 avec le prompt « Bonjour, ceci est un test de requêtes paralleles. Peux-tu me
@@ -21566,7 +21566,7 @@ cout_total_usd = None  # TODO etudiant
 requete_declenchant_alerte = None  # TODO etudiant
 marge_restante = None  # TODO etudiant
 print(""EX-0435bis a completer : budget du cours"")",,,,,,,,e91284fb97d5bfa2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb,6e3a8c30,code,fr,d8cfd07b7b0f3965,"# Parameters
+MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb,6e3a8c30,code,fr,d8cfd07b7b0f3965,"# Parameters
 BATCH_MODE = ""true""
 ",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/Texte-11-Quantization-Python.ipynb,36c95c91,code,fr,d8cfd07b7b0f3965,"# Parameters
