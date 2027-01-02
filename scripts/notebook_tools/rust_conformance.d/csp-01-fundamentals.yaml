@@ -74,6 +74,21 @@
 # Controle negatif mesure : une sortie perturbee (16 au lieu de 15) fait
 # rougir l'organe (rc=1, `deg_comparaison_degre`).
 
+
+# Tranche du 2027-01-02 (#30636, port Python) : le jumeau Python passe de la carte
+# d'Australie aux treize régions métropolitaines (HDF, NOR, IDF, GES, BRE, PDL,
+# CVL, BFC, NAQ, ARA, OCC, PACA, COR -- quatre couleurs, vingt-trois contraintes
+# de différence). Les jumeaux Rust et C# portent encore l'instance australienne :
+# leurs sorties ne sont plus comparables au texte Python réécrit. Les côtés
+# concernés sont donc déclarés ABSENTS, avec le motif porté par la mesure, dans
+# l'attente des PR Rust et C# de l'issue #30636 : pour ces mesures la comparaison
+# porte sur le seul côté Python, et l'organe contrôle la déclaration d'absence
+# (la sortie du jumeau déclaré absent doit différer de la référence). Les mesures
+# dont la sortie Python n'a pas changé (cellules 5, 17, 22, 25, 33, 38, 40, 45,
+# 54, 71, 76, 82, 90, 95 à 105) ne sont pas touchées. Les textes `absent:` plus
+# anciens gardent leurs références d'origine (description de l'état à la
+# génération, comme les recalages précédents).
+#
 - name: "CSP-01-Fundamentals"
   family: "Search/Part2-CSP"
   python: MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb
@@ -81,7 +96,7 @@
   rust: MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb
   measures:
     - id: c2_text
-      description: "Sortie de la cellule 2, texte identique au jumeau Python"
+      description: "Sortie de la cellule 2, texte identique au jumeau Python -- côté Rust déclaré absent dans cette tranche : port des treize régions non livré (#30636)"
       tolerance: 0
       reference: python
       sides:
@@ -90,9 +105,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 2
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
+          absent: "Port Rust des treize regions non livre dans cette tranche (#30636) : le jumeau Rust porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR Rust de #30636."
         csharp:
           absent: "La cellule C# 2 diffère du texte Python (ligne 1 : « DLL Choco trouvee : org.chocosolver.solver.dll » contre « Imports OK » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c5_text
@@ -111,7 +124,7 @@
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 5 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c7_text
-      description: "Sortie de la cellule 7, texte identique au jumeau Python"
+      description: "Sortie de la cellule 7, texte identique au jumeau Python -- côté Rust déclaré absent dans cette tranche : port des treize régions non livré (#30636)"
       tolerance: 0
       reference: python
       sides:
@@ -120,13 +133,11 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 7
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
+          absent: "Port Rust des treize regions non livre dans cette tranche (#30636) : le jumeau Rust porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR Rust de #30636."
         csharp:
           absent: "La cellule C# 7 diffère du texte Python (ligne 1 : « Classe CSP C# définie. » contre « Probleme de coloration de l'Australie » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c14_text
-      description: "Sortie de la cellule 14, texte identique au jumeau Python (segment 1/1 ; durées murales en présence seule, valeurs jamais comparées)"
+      description: "Sortie de la cellule 14, texte identique au jumeau Python (segment 1/1 ; durées murales en présence seule, valeurs jamais comparées) -- côté Rust déclaré absent dans cette tranche : port des treize régions non livré (#30636)"
       tolerance: 0
       reference: python
       sides:
@@ -135,13 +146,11 @@
           pattern: "\\A\\s*(.*?)\\s*(?m:^Temps\\ brute\\ force\\ \\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)"
           transform: text
         rust:
-          cell: 14
-          pattern: "\\A\\s*(.*?)\\s*(?m:^Temps\\ brute\\ force\\ \\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)"
-          transform: text
+          absent: "Port Rust des treize regions non livre dans cette tranche (#30636) : le jumeau Rust porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR Rust de #30636."
         csharp:
           absent: "La cellule C# 14 diffère du texte Python (ligne 5 : « … solutions       : 0,82 % » contre « … solutions       : 0.82% » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c14_combinaisons_testees
-      description: "« Combinaisons testees  : » de la cellule 14, même valeur sur les trois côtés"
+      description: "« Combinaisons testees  : » de la cellule 14, même valeur sur les trois côtés -- côté Rust et C# déclaré absent dans cette tranche : port des treize régions non livré (#30636)"
       tolerance: 0
       reference: python
       sides:
@@ -150,15 +159,11 @@
           pattern: "(?m:^Combinaisons\\ testees\\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 14
-          pattern: "(?m:^Combinaisons\\ testees\\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
-          transform: text
+          absent: "Port Rust des treize regions non livre dans cette tranche (#30636) : le jumeau Rust porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR Rust de #30636."
         csharp:
-          cell: 14
-          pattern: "(?m:^Combinaisons\\ testees\\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
-          transform: text
+          absent: "Port C# des treize regions non livre dans cette tranche (#30636) : le jumeau C# porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR C# de #30636."
     - id: c14_solutions_trouvees
-      description: "« Solutions trouvees    : » de la cellule 14, même valeur sur les trois côtés"
+      description: "« Solutions trouvees    : » de la cellule 14, même valeur sur les trois côtés -- côté Rust et C# déclaré absent dans cette tranche : port des treize régions non livré (#30636)"
       tolerance: 0
       reference: python
       sides:
@@ -167,13 +172,9 @@
           pattern: "(?m:^Solutions\\ trouvees\\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 14
-          pattern: "(?m:^Solutions\\ trouvees\\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
-          transform: text
+          absent: "Port Rust des treize regions non livre dans cette tranche (#30636) : le jumeau Rust porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR Rust de #30636."
         csharp:
-          cell: 14
-          pattern: "(?m:^Solutions\\ trouvees\\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
-          transform: text
+          absent: "Port C# des treize regions non livre dans cette tranche (#30636) : le jumeau C# porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR C# de #30636."
     - id: c17_text
       description: "Sortie de la cellule 17, texte identique au jumeau Python"
       tolerance: 0
@@ -190,7 +191,7 @@
         csharp:
           absent: "La cellule C# 17 diffère du texte Python (ligne 1 : « Backtracking simple - Coloration Australie » contre « Fonction backtracking_search definie. » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c19_seg1
-      description: "Sortie de la cellule 19, texte identique au jumeau Python (segment 1/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      description: "Sortie de la cellule 19, texte identique au jumeau Python (segment 1/2 ; durées murales en présence seule, valeurs jamais comparées) -- côté Rust déclaré absent dans cette tranche : port des treize régions non livré (#30636)"
       tolerance: 0
       reference: python
       sides:
@@ -199,13 +200,11 @@
           pattern: "\\A\\s*(.*?)\\s*(?m:^Temps\\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)"
           transform: text
         rust:
-          cell: 19
-          pattern: "\\A\\s*(.*?)\\s*(?m:^Temps\\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)"
-          transform: text
+          absent: "Port Rust des treize regions non livre dans cette tranche (#30636) : le jumeau Rust porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR Rust de #30636."
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 19 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c19_seg2
-      description: "Sortie de la cellule 19, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      description: "Sortie de la cellule 19, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées) -- côté Rust déclaré absent dans cette tranche : port des treize régions non livré (#30636)"
       tolerance: 0
       reference: python
       sides:
@@ -214,9 +213,7 @@
           pattern: "\\A(?:.*?)(?m:^Temps\\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 19
-          pattern: "\\A(?:.*?)(?m:^Temps\\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)\\s*(.*?)\\s*\\Z"
-          transform: text
+          absent: "Port Rust des treize regions non livre dans cette tranche (#30636) : le jumeau Rust porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR Rust de #30636."
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 19 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c22_text
@@ -265,7 +262,7 @@
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 33 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c35_text
-      description: "Sortie de la cellule 35, texte identique au jumeau Python"
+      description: "Sortie de la cellule 35, texte identique au jumeau Python -- côté Rust déclaré absent dans cette tranche : port des treize régions non livré (#30636)"
       tolerance: 0
       reference: python
       sides:
@@ -274,9 +271,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 35
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
+          absent: "Port Rust des treize regions non livre dans cette tranche (#30636) : le jumeau Rust porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR Rust de #30636."
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 35 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c38_text
@@ -338,7 +333,7 @@
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 45 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c49_text
-      description: "Sortie de la cellule 49, texte identique au jumeau Python"
+      description: "Sortie de la cellule 49, texte identique au jumeau Python -- côté Rust déclaré absent dans cette tranche : port des treize régions non livré (#30636)"
       tolerance: 0
       reference: python
       sides:
@@ -347,9 +342,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 49
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
+          absent: "Port Rust des treize regions non livre dans cette tranche (#30636) : le jumeau Rust porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR Rust de #30636."
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 49 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c54_text
@@ -368,7 +361,7 @@
         csharp:
           absent: "La cellule C# 54 diffère du texte Python (ligne 1 : « Exercice de benchmark - decommentez pour tester » contre « Regime 1 : listes completes (3 couleurs candidates par region) » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c57_text
-      description: "Sortie de la cellule 57 (composantes connexes du graphe), texte identique sur les trois cotes"
+      description: "Sortie de la cellule 57 (composantes connexes du graphe), texte identique sur les trois cotes -- côté Rust et C# déclaré absent dans cette tranche : port des treize régions non livré (#30636)"
       tolerance: 0
       reference: python
       sides:
@@ -377,15 +370,11 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 57
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
+          absent: "Port Rust des treize regions non livre dans cette tranche (#30636) : le jumeau Rust porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR Rust de #30636."
         csharp:
-          cell: 32
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text_lf
+          absent: "Port C# des treize regions non livre dans cette tranche (#30636) : le jumeau C# porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR C# de #30636."
     - id: deg_degres
-      description: "Degres des variables du graphe (cellule DEG 59) : les sept valeurs mesurees, dans l'ordre WA, NT, SA, Q, NSW, V, T"
+      description: "Degres des variables du graphe (cellule DEG 59) : les sept valeurs mesurees, dans l'ordre WA, NT, SA, Q, NSW, V, T -- côté Rust et C# déclaré absent dans cette tranche : port des treize régions non livré (#30636)"
       tolerance: 0
       reference: python
       sides:
@@ -394,15 +383,11 @@
           pattern: "(Degré des variables.*?)(?=Témoin)"
           transform: digits
         rust:
-          cell: 59
-          pattern: "(Degré des variables.*?)(?=Témoin)"
-          transform: digits
+          absent: "Port Rust des treize regions non livre dans cette tranche (#30636) : le jumeau Rust porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR Rust de #30636."
         csharp:
-          cell: 34
-          pattern: "(Degré des variables.*?)(?=Témoin)"
-          transform: digits
+          absent: "Port C# des treize regions non livre dans cette tranche (#30636) : le jumeau C# porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR C# de #30636."
     - id: deg_temoin_chrono
-      description: "Cellule DEG 59 : la variable choisie par l'ordre chronologique (temoin SA = Rouge, NSW = Vert)"
+      description: "Cellule DEG 59 : la variable choisie par l'ordre chronologique (temoin SA = Rouge, NSW = Vert) -- côté Rust et C# déclaré absent dans cette tranche : port des treize régions non livré (#30636)"
       tolerance: 0
       reference: python
       sides:
@@ -411,15 +396,11 @@
           pattern: "(?m:^  ordre chronologique -> (\\w+)\\r?$)"
           transform: text
         rust:
-          cell: 59
-          pattern: "(?m:^  ordre chronologique -> (\\w+)\\r?$)"
-          transform: text
+          absent: "Port Rust des treize regions non livre dans cette tranche (#30636) : le jumeau Rust porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR Rust de #30636."
         csharp:
-          cell: 34
-          pattern: "(?m:^  ordre chronologique -> (\\w+)\\r?$)"
-          transform: text
+          absent: "Port C# des treize regions non livre dans cette tranche (#30636) : le jumeau C# porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR C# de #30636."
     - id: deg_temoin_mrv
-      description: "Cellule DEG 59 : la variable choisie par MRV (temoin SA = Rouge, NSW = Vert)"
+      description: "Cellule DEG 59 : la variable choisie par MRV (temoin SA = Rouge, NSW = Vert) -- côté Rust et C# déclaré absent dans cette tranche : port des treize régions non livré (#30636)"
       tolerance: 0
       reference: python
       sides:
@@ -428,15 +409,11 @@
           pattern: "(?m:^  MRV\\s+-> (\\w+)\\r?$)"
           transform: text
         rust:
-          cell: 59
-          pattern: "(?m:^  MRV\\s+-> (\\w+)\\r?$)"
-          transform: text
+          absent: "Port Rust des treize regions non livre dans cette tranche (#30636) : le jumeau Rust porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR Rust de #30636."
         csharp:
-          cell: 34
-          pattern: "(?m:^  MRV\\s+-> (\\w+)\\r?$)"
-          transform: text
+          absent: "Port C# des treize regions non livre dans cette tranche (#30636) : le jumeau C# porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR C# de #30636."
     - id: deg_temoin_degre
-      description: "Cellule DEG 59 : la variable choisie par le seul degre (temoin SA = Rouge, NSW = Vert)"
+      description: "Cellule DEG 59 : la variable choisie par le seul degre (temoin SA = Rouge, NSW = Vert) -- côté Rust et C# déclaré absent dans cette tranche : port des treize régions non livré (#30636)"
       tolerance: 0
       reference: python
       sides:
@@ -445,15 +422,11 @@
           pattern: "(?m:^  degre\\s+-> (\\w+)\\r?$)"
           transform: text
         rust:
-          cell: 59
-          pattern: "(?m:^  degre\\s+-> (\\w+)\\r?$)"
-          transform: text
+          absent: "Port Rust des treize regions non livre dans cette tranche (#30636) : le jumeau Rust porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR Rust de #30636."
         csharp:
-          cell: 34
-          pattern: "(?m:^  degre\\s+-> (\\w+)\\r?$)"
-          transform: text
+          absent: "Port C# des treize regions non livre dans cette tranche (#30636) : le jumeau C# porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR C# de #30636."
     - id: deg_comparaison_chrono
-      description: "Cellule DEG 59 : nombre d'affectations tentees par le backtracking chronologique (11)"
+      description: "Cellule DEG 59 : nombre d'affectations tentees par le backtracking chronologique (11) -- côté Rust et C# déclaré absent dans cette tranche : port des treize régions non livré (#30636)"
       tolerance: 0
       reference: python
       sides:
@@ -462,15 +435,11 @@
           pattern: "(?m:^Backtracking simple\\s+(\\d+)\\r?$)"
           transform: int
         rust:
-          cell: 59
-          pattern: "(?m:^Backtracking simple\\s+(\\d+)\\r?$)"
-          transform: int
+          absent: "Port Rust des treize regions non livre dans cette tranche (#30636) : le jumeau Rust porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR Rust de #30636."
         csharp:
-          cell: 34
-          pattern: "(?m:^Backtracking simple\\s+(\\d+)\\r?$)"
-          transform: int
+          absent: "Port C# des treize regions non livre dans cette tranche (#30636) : le jumeau C# porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR C# de #30636."
     - id: deg_comparaison_mrv
-      description: "Cellule DEG : nombre d'affectations tentees par la variante MRV (15) -- libelle de la ligne desormais identique sur les trois cotes ('+ MRV (LCV desactive)'), la valeur comparee est le compteur"
+      description: "Cellule DEG : nombre d'affectations tentees par la variante MRV (15) -- libelle de la ligne desormais identique sur les trois cotes ('+ MRV (LCV desactive)'), la valeur comparee est le compteur -- côté Rust et C# déclaré absent dans cette tranche : port des treize régions non livré (#30636)"
       tolerance: 0
       reference: python
       sides:
@@ -479,15 +448,11 @@
           pattern: "(?m:^\\+ MRV[^\\n]*?(\\d+)\\s*\\r?$)"
           transform: int
         rust:
-          cell: 59
-          pattern: "(?m:^\\+ MRV[^\\n]*?(\\d+)\\s*\\r?$)"
-          transform: int
+          absent: "Port Rust des treize regions non livre dans cette tranche (#30636) : le jumeau Rust porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR Rust de #30636."
         csharp:
-          cell: 34
-          pattern: "(?m:^\\+ MRV[^\\n]*?(\\d+)\\s*\\r?$)"
-          transform: int
+          absent: "Port C# des treize regions non livre dans cette tranche (#30636) : le jumeau C# porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR C# de #30636."
     - id: deg_comparaison_degre
-      description: "Cellule DEG 59 : nombre d'affectations tentees par la variante degre seul (15)"
+      description: "Cellule DEG 59 : nombre d'affectations tentees par la variante degre seul (15) -- côté Rust et C# déclaré absent dans cette tranche : port des treize régions non livré (#30636)"
       tolerance: 0
       reference: python
       sides:
@@ -496,15 +461,11 @@
           pattern: "(?m:^\\+ degre seul\\s+(\\d+)\\r?$)"
           transform: int
         rust:
-          cell: 59
-          pattern: "(?m:^\\+ degre seul\\s+(\\d+)\\r?$)"
-          transform: int
+          absent: "Port Rust des treize regions non livre dans cette tranche (#30636) : le jumeau Rust porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR Rust de #30636."
         csharp:
-          cell: 34
-          pattern: "(?m:^\\+ degre seul\\s+(\\d+)\\r?$)"
-          transform: int
+          absent: "Port C# des treize regions non livre dans cette tranche (#30636) : le jumeau C# porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR C# de #30636."
     - id: deg_fin
-      description: "Cellule DEG : la phrase de cloture -- desormais identique sur les trois cotes : la validite des TROIS variantes est calculee et verifye de chaque cote, pas seulement celle de la variante degre"
+      description: "Cellule DEG : la phrase de cloture -- desormais identique sur les trois cotes : la validite des TROIS variantes est calculee et verifye de chaque cote, pas seulement celle de la variante degre -- côté Rust et C# déclaré absent dans cette tranche : port des treize régions non livré (#30636)"
       tolerance: 0
       reference: python
       sides:
@@ -513,15 +474,11 @@
           pattern: "(?m:^Toutes les variantes renvoient une solution valide : (\\w+)\\r?$)"
           transform: text
         rust:
-          cell: 59
-          pattern: "(?m:^Toutes les variantes renvoient une solution valide : (\\w+)\\r?$)"
-          transform: text
+          absent: "Port Rust des treize regions non livre dans cette tranche (#30636) : le jumeau Rust porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR Rust de #30636."
         csharp:
-          cell: 34
-          pattern: "(?m:^Toutes les variantes renvoient une solution valide : (\\w+)\\r?$)"
-          transform: text_lf
+          absent: "Port C# des treize regions non livre dans cette tranche (#30636) : le jumeau C# porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR C# de #30636."
     - id: deg_text
-      description: "Sortie complete de la cellule DEG : texte identique sur les trois cotes (rendu de liste au style Python, libelle '+ MRV (LCV desactive)' et phrase de cloture alignes ; C# normalise en LF comme `c57_text`)"
+      description: "Sortie complete de la cellule DEG : texte identique sur les trois cotes (rendu de liste au style Python, libelle '+ MRV (LCV desactive)' et phrase de cloture alignes ; C# normalise en LF comme `c57_text`) -- côté Rust et C# déclaré absent dans cette tranche : port des treize régions non livré (#30636)"
       tolerance: 0
       reference: python
       sides:
@@ -530,15 +487,11 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 59
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
+          absent: "Port Rust des treize regions non livre dans cette tranche (#30636) : le jumeau Rust porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR Rust de #30636."
         csharp:
-          cell: 34
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text_lf
+          absent: "Port C# des treize regions non livre dans cette tranche (#30636) : le jumeau C# porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR C# de #30636."
     - id: c59_text
-      description: "Sortie de la cellule 59 (backtracking chronologique contre backjumping), texte identique sur les trois cotes"
+      description: "Sortie de la cellule 59 (backtracking chronologique contre backjumping), texte identique sur les trois cotes -- côté Rust et C# déclaré absent dans cette tranche : port des treize régions non livré (#30636)"
       tolerance: 0
       reference: python
       sides:
@@ -547,15 +500,11 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 61
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
+          absent: "Port Rust des treize regions non livre dans cette tranche (#30636) : le jumeau Rust porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR Rust de #30636."
         csharp:
-          cell: 36
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text_lf
+          absent: "Port C# des treize regions non livre dans cette tranche (#30636) : le jumeau C# porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR C# de #30636."
     - id: c61_text
-      description: "Sortie de la cellule 61 (ensemble coupe-cycle minimal), texte identique sur les trois cotes"
+      description: "Sortie de la cellule 61 (ensemble coupe-cycle minimal), texte identique sur les trois cotes -- côté Rust et C# déclaré absent dans cette tranche : port des treize régions non livré (#30636)"
       tolerance: 0
       reference: python
       sides:
@@ -564,15 +513,11 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 63
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
+          absent: "Port Rust des treize regions non livre dans cette tranche (#30636) : le jumeau Rust porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR Rust de #30636."
         csharp:
-          cell: 38
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text_lf
+          absent: "Port C# des treize regions non livre dans cette tranche (#30636) : le jumeau C# porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR C# de #30636."
     - id: c63_text
-      description: "Sortie de la cellule 63 (CSP en arbre, passe montante puis descente), texte identique sur les trois cotes"
+      description: "Sortie de la cellule 63 (CSP en arbre, passe montante puis descente), texte identique sur les trois cotes -- côté Rust et C# déclaré absent dans cette tranche : port des treize régions non livré (#30636)"
       tolerance: 0
       reference: python
       sides:
@@ -581,13 +526,9 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 65
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
+          absent: "Port Rust des treize regions non livre dans cette tranche (#30636) : le jumeau Rust porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR Rust de #30636."
         csharp:
-          cell: 40
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text_lf
+          absent: "Port C# des treize regions non livre dans cette tranche (#30636) : le jumeau C# porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR C# de #30636."
 
     - id: c66_text
       description: "Sortie de la cellule 69, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
@@ -616,7 +557,7 @@
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 68 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c68_seg2
-      description: "Sortie de la cellule 71, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      description: "Sortie de la cellule 71, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées) -- côté Rust déclaré absent dans cette tranche : port des treize régions non livré (#30636)"
       tolerance: 0
       reference: python
       sides:
@@ -625,9 +566,7 @@
           pattern: "\\A(?:.*?)(?m:^Temps\\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)\\s*(.*?)\\s*(?m:^Temps\\ \\(toutes\\ solutions\\)\\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)"
           transform: text
         rust:
-          cell: 73
-          pattern: "\\A(?:.*?)(?m:^Temps\\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)\\s*(.*?)\\s*(?m:^Temps\\ \\(toutes\\ solutions\\)\\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)"
-          transform: text
+          absent: "Port Rust des treize regions non livre dans cette tranche (#30636) : le jumeau Rust porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR Rust de #30636."
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 68 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c71_text
@@ -672,7 +611,7 @@
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 79 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c82_seg1
-      description: "Sortie de la cellule 85, texte identique au jumeau Python (segment 1/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      description: "Sortie de la cellule 85, texte identique au jumeau Python (segment 1/2 ; durées murales en présence seule, valeurs jamais comparées) -- côté Rust déclaré absent dans cette tranche : port des treize régions non livré (#30636)"
       tolerance: 0
       reference: python
       sides:
@@ -681,13 +620,11 @@
           pattern: "\\A\\s*(.*?)\\s*(?m:^Temps\\ enumeration\\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\ \\ \\(machine\\-dep,\\ sortie\\ live\\)\\r?$)"
           transform: text
         rust:
-          cell: 87
-          pattern: "\\A\\s*(.*?)\\s*(?m:^Temps\\ enumeration\\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\ \\ \\(machine\\-dep,\\ sortie\\ live\\)\\r?$)"
-          transform: text
+          absent: "Port Rust des treize regions non livre dans cette tranche (#30636) : le jumeau Rust porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR Rust de #30636."
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 82 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c82_seg2
-      description: "Sortie de la cellule 85, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      description: "Sortie de la cellule 85, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées) -- côté Rust déclaré absent dans cette tranche : port des treize régions non livré (#30636)"
       tolerance: 0
       reference: python
       sides:
@@ -696,9 +633,7 @@
           pattern: "\\A(?:.*?)(?m:^Temps\\ enumeration\\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\ \\ \\(machine\\-dep,\\ sortie\\ live\\)\\r?$)\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 87
-          pattern: "\\A(?:.*?)(?m:^Temps\\ enumeration\\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\ \\ \\(machine\\-dep,\\ sortie\\ live\\)\\r?$)\\s*(.*?)\\s*\\Z"
-          transform: text
+          absent: "Port Rust des treize regions non livre dans cette tranche (#30636) : le jumeau Rust porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR Rust de #30636."
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 82 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c85_seg1
@@ -818,7 +753,7 @@
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 100 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: deg_table_canonique
-      description: "Tableau des degres canonique (#30890) : meme texte sur les trois cotes -- Python cellule 7 (ConstraintGraph.degree_table()), Rust cellule 7 et C# cellule 9 (australiaDegrees derive de la seule liste d'adjacences), trie par degre decroissant puis par nom ; la cellule C# 11 lit ce tableau au lieu de recrire les degres en dur"
+      description: "Tableau des degres canonique (#30890) : meme texte sur les trois cotes -- Python cellule 7 (ConstraintGraph.degree_table()), Rust cellule 7 et C# cellule 9 (australiaDegrees derive de la seule liste d'adjacences), trie par degre decroissant puis par nom ; la cellule C# 11 lit ce tableau au lieu de recrire les degres en dur -- côté Rust et C# déclaré absent dans cette tranche : port des treize régions non livré (#30636)"
       tolerance: 0
       reference: python
       sides:
@@ -827,10 +762,6 @@
           pattern: "\\A.*?((?m:^Variable \\| Degre.*))\\Z"
           transform: text
         rust:
-          cell: 7
-          pattern: "\\A.*?((?m:^Variable \\| Degre.*))\\Z"
-          transform: text
+          absent: "Port Rust des treize regions non livre dans cette tranche (#30636) : le jumeau Rust porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR Rust de #30636."
         csharp:
-          cell: 9
-          pattern: "\\A.*?((?m:^Variable \\| Degre.*))\\Z"
-          transform: text_lf
+          absent: "Port C# des treize regions non livre dans cette tranche (#30636) : le jumeau C# porte encore l'instance australienne, sa sortie n'est donc plus comparable au texte Python reecrit ; cote declare absent, a retablir par la PR C# de #30636."
