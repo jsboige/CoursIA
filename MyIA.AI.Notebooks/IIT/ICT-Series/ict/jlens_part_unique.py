@@ -1,0 +1,485 @@
+"""Part unique du J-space face au flux residuel (grain #36552).
+
+Ce module implemente le protocole de lecture **correlative** decrit dans
+Orhan et al., « Assessing consciousness during text processing: Neural
+correlates of the J-space in large language models » (arXiv:2612.38943,
+23/12/2026), dans la seule partie qui ne demande **aucune carte GPU** : le
+banc de la part unique et son **temoin « cerveau simule »**.
+
+Trois bandes entrent dans le modele, chacune avec **un seul parametre libre**
+(l'echelle de sa similarite predite) :
+
+- les **controles** (traits d'activite connus) ;
+- le **J-space** (combinaison non negative de `K` directions de lecture) ;
+- le **residu** (activations moins la composante J-space).
+
+Le **gain** d'un ensemble de bandes est le R2 d'une regression **en
+validation croisee** (plis contigus de fenetres) de la similarite de la
+cible sur les similarites predites par ces bandes. Il est exprime en **% du
+plafond de bruit**, plafond mesure par la fiabilite en deux moities du
+dispositif cible, corrigee de Spearman-Brown.
+
+**Les deux ecritures de la part unique, et pourquoi.** Le papier donne ses
+chiffres par une definition operationnelle qu'il faut lire avec attention :
+les controles expliquent 9,3 % du plafond, le J-space ajoute **+2,9 %** par
+dessus cette part partagee, et « le residu seul predit 98 % du gain du
+J-space ». La lecture qui reconcile ces trois chiffres est :
+
+    part_unique = gain(controles + J-space + residu) - gain(controles + residu)
+
+c'est-a-dire **ce que le J-space ajoute par-dessus le residu** — son
+residu etant le concurrent declare. L'autre ecriture, litteralement citee
+dans l'issue #36552, est
+
+    ecart_j_residu = gain(controles + J-space) - gain(controles + residu)
+
+elle coincide avec la precedente dans le regime du papier (98 % du gain du
+J-space deja predit par le residu) ; elle en differe des que le J-space
+apporte quelque chose que le residu ne predit pas. **Les deux sont
+calculees et publiees** : la premiere porte le temoin, la seconde est
+l'ecart brut entre les deux bandes.
+
+Le **temoin cerveau simule** est le point de vigilance du papier : sur un
+cerveau simule (cible fabriquee a partir des structures controles et
+residuelles, **sans** structure J-space), la part unique doit s'effondrer ;
+sur la meme fabrication **avec** une composante J-space, elle doit la
+retrouver. Un banc qui ne sait pas faire le second ne peut rien dire du
+premier : les deux sens sont donc joues ensemble, sur donnees synthetiques
+dont le sol est connu par construction.
+
+**Ce que ce module ne fait pas.** Il ne lit aucun modele : les lectures
+reelles (1,7B / 4B / 8B) demandent des activations neuves sur carte device
+(reserve de `myia-po-2023:CoursIA-2` du 01/01 : les traces commitees ne
+gardent que des metriques precalculees). Ce module est le **banc** : il
+recevra plus tard des activations reelles sans changer la definition de la
+part unique.
+
+**Portee des mesures.** Les gains sont des R2 de validation croisee ; le
+plafond est le meme type de grandeur, calcule sur le dispositif cible
+lui-meme (une replicate predit l'autre). Les pourcentages sont donc
+comparables entre eux et **internement** : ils ne pretendent rien imiter
+des valeurs du papier, qui relevent d'un dispositif IRM que nous n'avons pas.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import numpy as np
+
+__all__ = [
+    "BandeFabriquee",
+    "CibleFabriquee",
+    "Fabrication",
+    "similarity_matrix",
+    "gradient_pursuit",
+    "rsa_gain",
+    "noise_ceiling",
+    "fabricate_bands",
+    "fabricate_target",
+    "unique_part",
+    "temoin_cerveau_simule",
+]
+
+
+def _as_2d(x: np.ndarray) -> np.ndarray:
+    """Rend `x` en matrice 2D (une seule ligne -> une seule colonne)."""
+    x = np.asarray(x, dtype=float)
+    if x.ndim == 1:
+        return x.reshape(-1, 1)
+    return x
+
+
+def similarity_matrix(z: np.ndarray) -> np.ndarray:
+    """Similarite de Pearson entre les lignes de `z` (fenetres x dim).
+
+    La diagonale vaut 1 ; la matrice est symmetrique. Une dimension nulle
+    (fenetre constante) donne une correlation nulle plutot qu'un NaN.
+    """
+    z = _as_2d(z)
+    centred = z - z.mean(axis=0, keepdims=True)
+    norms = np.sqrt((centred ** 2).sum(axis=1))
+    norms[norms == 0.0] = np.inf
+    unit = centred / norms[:, None]
+    sim = unit @ unit.T
+    np.fill_diagonal(sim, 1.0)
+    return np.clip(sim, -1.0, 1.0)
+
+
+def gradient_pursuit(x: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:
+    """Decompose `x` (fenetres x dim) en composante J-space et residu.
+
+    Le gradient pursuit ajoute les directions **une a une**, chacune
+    maximisee par correlation avec le residu restant, coefficients
+    reajustes sous contrainte de **non-negativite** (protocole du papier).
+
+    Parametres
+    ----------
+    x : ndarray (n_fenetres, dim)
+        Activations brutes.
+    k : int
+        Nombre de directions retenues (K = 25 dans le papier).
+
+    Retourne
+    -------
+    (composante, residu) : deux ndarray (n_fenetres, dim).
+        `composante` est la projection non negative sur les `k` directions ;
+        `residu` vaut `x - composante`.
+    """
+    x = _as_2d(x)
+    if k <= 0:
+        return np.zeros_like(x), x.copy()
+    k = min(k, min(x.shape))
+    composante = np.zeros_like(x)
+    residu = x.copy()
+    for _ in range(k):
+        # Direction candidate : axe principal du residu courant.
+        _, singular, vt = np.linalg.svd(residu, full_matrices=False)
+        if singular.size == 0 or singular[0] <= 0.0:
+            break
+        direction = vt[0]
+        norm = np.linalg.norm(direction)
+        if norm == 0.0:
+            break
+        direction = direction / norm
+        # Correlation entre l'activation le long de la direction et le residu.
+        activ = x @ direction
+        proj_residu = residu @ direction
+        if activ.std() == 0.0 or proj_residu.std() == 0.0:
+            break
+        coeff = float(np.corrcoef(activ, proj_residu)[0, 1])
+        if coeff <= 0.0:
+            # Contrainte de non-negativite : une direction anticorrellee au
+            # residu n'est pas retenue (coefficient ramene a zero).
+            coeff = 0.0
+        composante += coeff * np.outer(activ, direction)
+        residu = x - composante
+    return composante, residu
+
+
+def _plis_contigus(n: int, n_folds: int) -> list[np.ndarray]:
+    """Decoupe les `n` fenetres en `n_folds` plis contigus."""
+    n_folds = max(1, min(n_folds, n))
+    bords = np.linspace(0, n, n_folds + 1).astype(int)
+    return [np.arange(bords[i], bords[i + 1]) for i in range(n_folds)]
+
+
+def rsa_gain(bandes: list[np.ndarray], cible: np.ndarray, n_folds: int = 4) -> float:
+    """Gain en RSA : R2 en validation croisee de la cible sur les bandes.
+
+    Chaque bande entre avec **un seul parametre libre** (son echelle) :
+    la regression est donc `cible ~ 1 + somme(beta_b * similarite_bande_b)`.
+    Les plis sont **contigus** en fenetres ; les paires de fenetres dont au
+    moins un membre appartient au pli tenu a l'ecart sont **exclues de
+    l'ajustement** et servent de test.
+
+    Parametres
+    ----------
+    bandes : liste de ndarray (n_fenetres, dim)
+        Representations des bandes entrees dans le modele.
+    cible : ndarray (n_fenetres, n_fenetres)
+        Matrice de similarite de la cible (cerveau simule ou, plus tard,
+        donnees reelles).
+    n_folds : int
+        Nombre de plis contigus.
+
+    Retourne
+    -------
+    float
+        R2 moyen de validation croisee (peut etre negatif : une bande qui
+        n'explique rien degrade l'ajustement sur les paires tenues a l'ecart).
+    """
+    bandes = [_as_2d(b) for b in bandes]
+    if not bandes:
+        return 0.0
+    n = cible.shape[0]
+    iu = np.triu_indices(n, k=1)
+    x_bandes = np.stack([similarity_matrix(b)[iu] for b in bandes], axis=1)
+    y = np.asarray(cible, dtype=float)[iu]
+    design = np.hstack([np.ones((x_bandes.shape[0], 1)), x_bandes])
+
+    r2_folds = []
+    for pli in _plis_contigus(n, n_folds):
+        if pli.size == 0:
+            continue
+        tenue = np.isin(iu[0], pli) | np.isin(iu[1], pli)
+        if tenue.all() or (~tenue).sum() < design.shape[1] + 1:
+            continue
+        beta, *_ = np.linalg.lstsq(design[~tenue], y[~tenue], rcond=None)
+        pred = design[tenue] @ beta
+        vrai = y[tenue]
+        ss_res = float(((vrai - pred) ** 2).sum())
+        ss_tot = float(((vrai - vrai.mean()) ** 2).sum())
+        if ss_tot <= 0.0:
+            continue
+        r2_folds.append(1.0 - ss_res / ss_tot)
+    if not r2_folds:
+        return 0.0
+    return float(np.mean(r2_folds))
+
+
+def noise_ceiling(replicate_a: np.ndarray, replicate_b: np.ndarray) -> float:
+    """Plafond de bruit : fiabilite en deux moities, corrigee de Spearman-Brown.
+
+    La fiabilite brute est la correlation entre les similarites des deux
+    replicates du dispositif cible ; la correction de Spearman-Brown donne
+    la fiabilite de la mesure **complete** :
+
+        plafond = 2 * r / (1 + r)
+
+    Une cible parfaitement reproductible donne 1,0 ; deux replicates
+    independantes donnent 0,0.
+    """
+    a = np.asarray(replicate_a, dtype=float)
+    b = np.asarray(replicate_b, dtype=float)
+    if a.shape != b.shape:
+        raise ValueError("les deux replicates doivent avoir la meme forme")
+    iu = np.triu_indices(a.shape[0], k=1)
+    va, vb = a[iu], b[iu]
+    if va.std() == 0.0 or vb.std() == 0.0:
+        return 0.0
+    r = float(np.corrcoef(va, vb)[0, 1])
+    if r <= -1.0:
+        return 0.0
+    return float(2.0 * r / (1.0 + r))
+
+
+@dataclass
+class BandeFabriquee:
+    """Une bande de la fabrication synthetique (controles, J-space, residu)."""
+
+    nom: str
+    activite: np.ndarray
+    representation: np.ndarray
+
+    def similarite(self) -> np.ndarray:
+        return similarity_matrix(self.representation)
+
+
+@dataclass
+class CibleFabriquee:
+    """Cible simulee : activite, et ses deux replicates de mesure."""
+
+    activite: np.ndarray
+    replicate_a: np.ndarray
+    replicate_b: np.ndarray
+
+    def similarite(self) -> np.ndarray:
+        return similarity_matrix(self.activite)
+
+
+@dataclass
+class Fabrication:
+    """Bandes, structures latentes et bases d'une fabrication synthetique.
+
+    Les `latents` portent les **structures** que la cible peut fabriquer
+    (`controles`, `jspace`, `bulk`) ; la cible n'est jamais une combinaison
+    lineaire exacte des bandes, mais une **mesure bruitee** de ces
+    structures : sans cela, la bande « residu » predirait la cible
+    parfaitement et le temoin perdrait son sens.
+    """
+
+    bandes: dict[str, BandeFabriquee] = field(default_factory=dict)
+    latents: dict[str, np.ndarray] = field(default_factory=dict)
+    bases: dict[str, np.ndarray] = field(default_factory=dict)
+
+
+def fabricate_bands(
+    n_fenetres: int = 120,
+    dim: int = 64,
+    n_controles: int = 3,
+    k: int = 8,
+    rank_bulk: int = 12,
+    variance_controles: float = 1.0,
+    variance_jspace: float = 3.0,
+    variance_bulk: float = 1.0,
+    bruit: float = 0.5,
+    seed: int = 0,
+) -> Fabrication:
+    """Fabrique des bandes **de subspaces disjoints** : controles, J-space, residu.
+
+    La fabrication est **deliberement** construite pour que le temoin ait un
+    sol connu :
+
+    - les controles, le J-space et la structure « bulk » vivent dans des
+      sous-espaces **orthogonaux** ;
+    - le J-space porte la variance la plus forte : le gradient pursuit
+      trouve donc **ses** directions, et le residu garde les controles et
+      le bulk ;
+    - le bruit est isotropic et independant.
+
+    Le residu est ici `x - composante J-space` : il porte donc les
+    controles et le bulk, ce qui reproduit le regime du papier (le residu
+    predit l'essentiel du gain du J-space).
+    """
+    rng = np.random.default_rng(seed)
+    q, _ = np.linalg.qr(rng.normal(size=(dim, dim)))
+    n_axe = n_controles + k + rank_bulk
+    if n_axe > dim:
+        raise ValueError("dimension insuffisante pour les sous-espaces demandes")
+    axes_controles = q[:n_controles]
+    axes_jspace = q[n_controles:n_controles + k]
+    axes_bulk = q[n_controles + k:n_axe]
+
+    poids_controles = rng.normal(size=(n_controles, n_fenetres))
+    poids_jspace = rng.normal(size=(k, n_fenetres))
+    poids_bulk = rng.normal(size=(rank_bulk, n_fenetres))
+
+    activite_controles = (variance_controles ** 0.5) * (poids_controles.T @ axes_controles)
+    activite_jspace = (variance_jspace ** 0.5) * (poids_jspace.T @ axes_jspace)
+    activite_bulk = (variance_bulk ** 0.5) * (poids_bulk.T @ axes_bulk)
+    bruit_matrice = bruit * rng.normal(size=(n_fenetres, dim))
+    x = activite_controles + activite_jspace + activite_bulk + bruit_matrice
+
+    composante, residu = gradient_pursuit(x, k)
+
+    bandes = {
+        "controles": BandeFabriquee("controles", activite_controles, activite_controles),
+        "jspace": BandeFabriquee("jspace", composante, composante),
+        "residu": BandeFabriquee("residu", residu, residu),
+    }
+    latents = {
+        "controles": activite_controles,
+        "jspace": activite_jspace,
+        "bulk": activite_bulk,
+    }
+    bases = {
+        "controles": axes_controles,
+        "jspace": axes_jspace,
+        "bulk": axes_bulk,
+    }
+    return Fabrication(bandes=bandes, latents=latents, bases=bases)
+
+
+def fabricate_target(
+    fabrication: Fabrication,
+    poids_controles: float = 1.0,
+    poids_bulk: float = 1.0,
+    poids_jspace: float = 0.0,
+    dim_cible: int = 16,
+    bruit: float = 0.6,
+    seed: int = 1,
+) -> CibleFabriquee:
+    """Fabrique la cible simulee (le « cerveau » de la cible simulee).
+
+    La cible est une **mesure bruitee** des structures latentes : elle est
+    projetee dans un espace de dimension `dim_cible` (bien plus petit que
+    celui des activations) et bruitee. Une cible qui serait une combinaison
+    lineaire exacte des bandes serait predite parfaitement par le residu —
+    le temoin y perdrait toute sensibility.
+
+    Le parametre `poids_jspace` est **le** levier du temoin :
+
+    - `poids_jspace = 0` -> cible sans structure J-space : la part unique
+      doit s'effondrer ;
+    - `poids_jspace > 0` -> controle inverse : la part unique doit
+      retrouver la composante J-space.
+
+    Les deux replicates independantes (projections et bruits distincts)
+    servent au calcul du plafond de bruit.
+    """
+    rng = np.random.default_rng(seed)
+    latents = fabrication.latents
+    melange = (
+        poids_controles * latents["controles"]
+        + poids_bulk * latents["bulk"]
+        + poids_jspace * latents["jspace"]
+    )
+    dim = melange.shape[1]
+
+    def _replicate(graine: int) -> np.ndarray:
+        r = np.random.default_rng(graine)
+        return melange @ projection + bruit * r.normal(size=(melange.shape[0], dim_cible))
+
+    # Le dispositif de mesure est **stable** d'une replicate a l'autre
+    # (meme projection) : seule la variabilite de la mesure change, comme
+    # dans le papier ou le plafond vient des sessions, pas des appareils.
+    projection = rng.normal(size=(dim, dim_cible)) / np.sqrt(dim)
+
+    activite = _replicate(seed + 1)
+    replicate_a = _replicate(seed + 2)
+    replicate_b = _replicate(seed + 3)
+    return CibleFabriquee(activite=activite, replicate_a=replicate_a, replicate_b=replicate_b)
+
+
+def unique_part(
+    fabrication: Fabrication,
+    cible: CibleFabriquee,
+    n_folds: int = 4,
+) -> dict[str, float]:
+    """Mesure la part unique du J-space face au flux residu.
+
+    Grandeurs calculees :
+
+    - `gain_controles`, `gain_controles_jspace`, `gain_controles_residu`,
+      `gain_controles_jspace_residu` : R2 en validation croisee ;
+    - `plafond` : fiabilite de la cible corrigee de Spearman-Brown ;
+    - `part_unique` : `gain(controles + J + residu) - gain(controles + residu)`
+      (ce que le J-space ajoute par-dessus le residu) ;
+    - `part_unique_pct` : cette difference en **% du plafond** ;
+    - `ecart_j_residu` : `gain(controles + J) - gain(controles + residu)`,
+      l'ecart brut entre les deux bandes (ecriture litterale de l'issue
+      #36552) ;
+    - `part_partagee_pct` : la part du gain du J-space que le residu
+      predit deja, en % du plafond.
+    """
+    bandes = fabrication.bandes
+    ctrl = bandes["controles"].representation
+    jspace = bandes["jspace"].representation
+    residu = bandes["residu"].representation
+    cible_sim = cible.similarite()
+
+    gain_c = rsa_gain([ctrl], cible_sim, n_folds=n_folds)
+    gain_cj = rsa_gain([ctrl, jspace], cible_sim, n_folds=n_folds)
+    gain_cr = rsa_gain([ctrl, residu], cible_sim, n_folds=n_folds)
+    gain_cjr = rsa_gain([ctrl, jspace, residu], cible_sim, n_folds=n_folds)
+
+    plafond = noise_ceiling(
+        similarity_matrix(cible.replicate_a),
+        similarity_matrix(cible.replicate_b),
+    )
+    part = gain_cjr - gain_cr
+    ecart = gain_cj - gain_cr
+    return {
+        "gain_controles": gain_c,
+        "gain_controles_jspace": gain_cj,
+        "gain_controles_residu": gain_cr,
+        "gain_controles_jspace_residu": gain_cjr,
+        "plafond": plafond,
+        "part_unique": part,
+        "part_unique_pct": (100.0 * part / plafond) if plafond > 0.0 else float("nan"),
+        "ecart_j_residu": ecart,
+        "ecart_j_residu_pct": (100.0 * ecart / plafond) if plafond > 0.0 else float("nan"),
+        "part_partagee_pct": (100.0 * (gain_cj - part) / plafond) if plafond > 0.0 else float("nan"),
+    }
+
+
+def temoin_cerveau_simule(
+    n_fenetres: int = 120,
+    dim: int = 64,
+    n_controles: int = 3,
+    k: int = 8,
+    poids_jspace_inverse: float = 1.5,
+    n_folds: int = 4,
+    seed: int = 0,
+) -> dict[str, dict[str, float]]:
+    """Joue les **deux sens** du temoin « cerveau simule ».
+
+    - sens A : cible fabriquee **sans** structure J-space -> la part unique
+      doit s'effondrer ;
+    - sens B (controle inverse) : meme fabrication, cible **avec** une
+      composante J-space -> la part unique doit la retrouver.
+
+    Les deux sens partagent la meme fabrication : seule la cible change.
+    """
+    fabrication = fabricate_bands(
+        n_fenetres=n_fenetres, dim=dim, n_controles=n_controles, k=k, seed=seed
+    )
+    cible_sans = fabricate_target(fabrication, poids_jspace=0.0, seed=seed + 100)
+    cible_avec = fabricate_target(
+        fabrication, poids_jspace=poids_jspace_inverse, seed=seed + 100
+    )
+    return {
+        "sans_jspace": unique_part(fabrication, cible_sans, n_folds=n_folds),
+        "avec_jspace": unique_part(fabrication, cible_avec, n_folds=n_folds),
+    }

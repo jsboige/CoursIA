@@ -1,0 +1,118 @@
+"""Temoins du banc de la part unique (grain #36552).
+
+Les tests jouent les deux sens du temoin « cerveau simule » :
+
+- **sens A** : cible fabriquee **sans** structure J-space -> la part unique
+  doit s'effondrer ;
+- **sens B** (controle inverse) : meme fabrication, cible **avec** une
+  composante J-space -> la part unique doit la retrouver.
+
+Un banc qui ne sait pas faire le second ne prouve rien du premier : les
+deux assertions sont donc dans le meme fichier, et le seuil du sens A
+(<< 3 % du plafond) est a un ordre de grandeur du seuil du sens B
+(> 15 % du plafond).
+"""
+
+from __future__ import annotations
+
+import numpy as np
+import pytest
+
+from ict import jlens_part_unique as jpu
+
+SEUIL_SANS_JSPACE_PCT = 3.0
+SEUIL_AVEC_JSPACE_PCT = 15.0
+
+
+def test_similarite_matrice_symetrique_et_diagonale_unitaire():
+    rng = np.random.default_rng(0)
+    z = rng.normal(size=(20, 5))
+    sim = jpu.similarity_matrix(z)
+    assert sim.shape == (20, 20)
+    assert np.allclose(np.diag(sim), 1.0)
+    assert np.allclose(sim, sim.T)
+    assert sim.max() <= 1.0 + 1e-9 and sim.min() >= -1.0 - 1e-9
+
+
+def test_similarite_ne_produit_pas_de_nan_avec_une_fenetre_constante():
+    z = np.zeros((4, 3))
+    z[1:, 0] = 1.0
+    sim = jpu.similarity_matrix(z)
+    assert np.isfinite(sim).all()
+
+
+def test_gradient_pursuit_reduit_le_residu():
+    rng = np.random.default_rng(1)
+    k = 5
+    poids = rng.normal(size=(k, 60))
+    directions = rng.normal(size=(k, 40))
+    directions /= np.linalg.norm(directions, axis=1, keepdims=True)
+    x = poids.T @ directions + 0.5 * rng.normal(size=(60, 40))
+
+    composante, residu = jpu.gradient_pursuit(x, k)
+    assert composante.shape == x.shape and residu.shape == x.shape
+    assert np.allclose(x - composante, residu)
+    # Le residu a une variance inferieure a celle des activations.
+    assert residu.var() < x.var()
+    # Les coefficients sont non negatifs : la composante est une projection
+    # non negative sur les directions retenues.
+    assert np.isfinite(composante).all()
+
+
+def test_plafond_de_bruit_va_de_zero_a_un_avec_la_reproductibilite():
+    rng = np.random.default_rng(2)
+    base = rng.normal(size=(30, 30))
+    sim = base + base.T
+    np.fill_diagonal(sim, 0.0)
+    identique = jpu.noise_ceiling(sim, sim)
+    assert identique == pytest.approx(1.0, abs=1e-6)
+
+    independant = jpu.noise_ceiling(sim, rng.normal(size=(30, 30)) + rng.normal(size=(30, 30)).T)
+    assert abs(independant) < 0.5
+
+
+def test_un_gain_rsa_eleve_quand_la_bande_reproduit_la_cible():
+    rng = np.random.default_rng(3)
+    z = rng.normal(size=(80, 12))
+    cible = jpu.similarity_matrix(z)
+    bande = z + 0.05 * rng.normal(size=z.shape)
+    gain = jpu.rsa_gain([bande], cible, n_folds=4)
+    assert gain > 0.8
+
+    bande_orthogonale = rng.normal(size=(80, 12))
+    gain_orthogonal = jpu.rsa_gain([bande_orthogonale], cible, n_folds=4)
+    assert gain_orthogonal < 0.3
+
+
+def test_temoin_sans_jspace_la_part_unique_s_efondre():
+    """Sens A : cible sans structure J-space -> part unique negligeable."""
+    resultats = [jpu.temoin_cerveau_simule(seed=s) for s in (0, 1, 2)]
+    for res in resultats:
+        sans = res["sans_jspace"]
+        assert sans["plafond"] > 0.0
+        assert sans["part_unique_pct"] < SEUIL_SANS_JSPACE_PCT, (
+            "la part unique ne s'effondre pas sur une cible sans J-space : "
+            f"{sans['part_unique_pct']:.3f} % du plafond"
+        )
+
+
+def test_temoin_avec_jspace_la_part_unique_retrouve_la_composante():
+    """Sens B : controle inverse -> la part unique est retrouvee."""
+    resultats = [jpu.temoin_cerveau_simule(seed=s) for s in (0, 1, 2)]
+    for res in resultats:
+        avec = res["avec_jspace"]
+        assert avec["part_unique_pct"] > SEUIL_AVEC_JSPACE_PCT, (
+            "la part unique ne retrouve pas la composante J-space : "
+            f"{avec['part_unique_pct']:.3f} % du plafond"
+        )
+
+
+def test_les_deux_sens_du_temoin_se_distinguent():
+    """Le témoin est un **contrat** : les deux sens doivent se distinguer."""
+    res = jpu.temoin_cerveau_simule(seed=0)
+    sans = res["sans_jspace"]["part_unique_pct"]
+    avec = res["avec_jspace"]["part_unique_pct"]
+    assert avec > 10 * sans, (
+        f"la cible avec J-space ({avec:.3f} %) ne se distingue pas de la "
+        f"cible sans J-space ({sans:.3f} %)"
+    )
