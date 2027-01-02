@@ -1,0 +1,19 @@
+date: '2027-01-02'
+by: myia-po-2027:CoursIA
+python_sha: d6473beab374e9730e7bcffa4fa62f69e990fb46
+csharp_sha: 8f8927bebcf260f24977544f7b5e64edb2855a7f
+content_python_sha: 324e206587fa0342a42a679cdecbb1d4f7e52338935ca374ff5b1d605d2ab44a
+content_csharp_sha: b94ed91de8caae239e759db0e47bfd00cf6a760d44ed3fac349e6f69a4ed590b
+rust_sha: 926319e93ad6acf03a8f3c7a4188ee31f9a86661
+content_rust_sha: 4a964883d1a68af5a2a20b01e6bed9b968d17698591d975ffc9939335aa1efcc
+reason: '2027-01-02 (myia-po-2027:CoursIA, issue #27338) : EDITION UNILATERALE cote
+  Python seul -- confrontation de l enonce de l inegalite de traitement de l information
+  a l hypothese que le code ne verifiait pas (le second etage voit Y seul, chaine
+  de Markov) : 3 cellules inserees apres la lecture de la section 3 (cadrage, mesure,
+  lecture), aucune cellule preexistante modifiee en source, sorties des 8 cellules
+  de code preexistantes identiques a la base ; mesures relevees dans la sortie commitee
+  : I(X;Y) = 0,5310 bit, second etages fonctions de Y seul 0,1733 et 0,3717 bit avec
+  I(X;Z|Y) = 0, second etage qui recoit aussi une mesure de X 0,6726 bit avec I(X;Z|Y)
+  = 0,1468 bit ; reexecution complete noyau python3, 9 cellules de code, 0 erreur
+  ; cotes C# et Rust byte-identiques a main, ecart declare dans known_differences'
+audit_kind: manual
