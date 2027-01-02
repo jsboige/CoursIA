@@ -55,7 +55,7 @@ Les neuf carnets ci-dessous sont descendus de la racine de la série [SymbolicAI
 
 ## Approfondissements — Master
 
-La sous-série a deux paliers lettrés : `07b` mène le théorème de Bell du carnet 07 aux trois plafonds de CHSH ; [07c — Causalité informationnelle](InfoQuant-07c-Causalite-Informationnelle-Python.ipynb) examine ensuite le jeu à deux bits et un canal bruité. Les approfondissements des autres carnets sont les deux dernières parties du carnet et ses exercices.
+La sous-série a deux paliers lettrés : `07b` mène le théorème de Bell du carnet 07 aux trois plafonds de CHSH ; [07c — Causalité informationnelle](InfoQuant-07c-Causalite-Informationnelle-Python.ipynb) · [jumeau C#](InfoQuant-07c-Causalite-Informationnelle-CSharp.ipynb) examine ensuite le jeu à deux bits et un canal bruité. Les approfondissements des autres carnets sont les deux dernières parties du carnet et ses exercices.
 
 ### Autour de 01 : la distillabilité et son trou
 
