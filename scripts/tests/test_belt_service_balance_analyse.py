@@ -19,8 +19,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "coordination"))
 
-import belt_service_balance as bsb  # noqa: E402
-import belt_service_balance_analyse as bsa  # noqa: E402
+from coordination.belt import belt_service_balance as bsb  # noqa: E402
+from coordination.belt import belt_service_balance_analyse as bsa  # noqa: E402
 
 
 NOW = datetime(2026, 12, 1, 12, 0, 0, tzinfo=timezone.utc)
@@ -355,11 +355,24 @@ def test_purete_aucun_import_d_io_reseau_ou_horloge():
         if isinstance(noeud, ast.Import):
             for alias in noeud.names:
                 racine = alias.name.split(".")[0]
-                if racine in INTERDITS_IMPORT or alias.name == "belt_service_balance":
+                if racine in INTERDITS_IMPORT or alias.name in {
+                    "belt_service_balance",
+                    "coordination.belt.belt_service_balance",
+                }:
                     trouves.append(alias.name)
         elif isinstance(noeud, ast.ImportFrom):
             racine = (noeud.module or "").split(".")[0]
-            if racine in INTERDITS_IMPORT or noeud.module == "belt_service_balance":
+            imports_organe = (
+                noeud.module in {
+                    "belt_service_balance",
+                    "coordination.belt.belt_service_balance",
+                }
+                or (
+                    noeud.module == "coordination.belt"
+                    and any(alias.name == "belt_service_balance" for alias in noeud.names)
+                )
+            )
+            if racine in INTERDITS_IMPORT or imports_organe:
                 trouves.append(noeud.module or "")
     assert not trouves, f"imports interdits dans le module pur : {trouves}"
 

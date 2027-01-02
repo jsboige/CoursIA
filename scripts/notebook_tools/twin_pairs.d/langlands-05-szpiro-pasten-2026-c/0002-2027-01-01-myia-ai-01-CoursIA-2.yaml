@@ -1,0 +1,10 @@
+date: '2027-01-01'
+by: myia-ai-01:CoursIA-2
+python_sha: 4a8d369efa17d037b97b2815c6b4528637f8ce4b
+csharp_sha: 1c1f14349f3139ec350a7a90c98188144e588b83
+content_python_sha: 5b1f96ca179ff15a4b6745a6e3650b387475ceda8abba90ecad1e9dfcf83df7f
+content_csharp_sha: 42425c0f5ac7e6900a6d92e715c57d214ff686f88034b1a425c0865347905a96
+reason: Relecture des trois cotes apres ajout des liens de navigation reciproques
+  et des commentaires pedagogiques C#; les calculs et leurs limites semantiques restent
+  alignes, et le carnet C# a ete reexecute avant normalisation du bandeau .NET.
+audit_kind: manual

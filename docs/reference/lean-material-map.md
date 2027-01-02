@@ -26,8 +26,8 @@ Cette page est regeneree par `scripts/lean/lean_material_map.py`. Une table reco
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean` | 12 | 1 | declare | couverte | 1 hors site (4 carnets) | - | 2026-11-16 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/sensitivity_lean` | 12 | 10 | declare | couverte | 1 hors site (4 carnets) | - | 2026-05-15 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/tegmark_muh_lean` | 11 | 0 | declare | couverte | ok (1) | - | 2026-09-21 |
+| `MyIA.AI.Notebooks/Search/search_lean` | 10 | 9 | declare | couverte | ok (1) | 0 / 1 | 2026-07-09 |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean` | 9 | 8 | declare | couverte | ok (1) | - | 2026-11-02 |
-| `MyIA.AI.Notebooks/Search/search_lean` | 9 | 8 | declare | couverte | ok (1) | 0 / 1 | 2026-07-09 |
 | `MyIA.AI.Notebooks/Probas/Applications/Percolation/percolation_lean` | 8 | 7 | declare | couverte | 1 hors site (4 carnets) | - | 2026-09-06 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/formal_logic_lean` | 8 | 0 | declare | couverte | 2 hors site (5 carnets) | 2 / 2 | 2026-09-11 |
 | `MyIA.AI.Notebooks/SymbolicAI/Tweety/argumentation_lean` | 8 | 6 | declare | couverte | ok (1) | - | 2026-06-24 |
@@ -70,7 +70,7 @@ Cette page est regeneree par `scripts/lean/lean_material_map.py`. Une table reco
 
 ### Reconciliation
 
-591 modules + 428 miroirs attribues a un lac + 11 fichiers hors lac + 26 fichiers ecartes (dossier vendu, ou extension `.lean` portee par un fichier qui n'est pas du Lean) = 1056 fichiers `.lean` traces, soit la population entiere de `git ls-files '*.lean'`. Un fichier qui n'apparait dans aucune de ces quatre colonnes a ete perdu en route : c'est le defaut que cette reconciliation rend visible.
+592 modules + 429 miroirs attribues a un lac + 11 fichiers hors lac + 26 fichiers ecartes (dossier vendu, ou extension `.lean` portee par un fichier qui n'est pas du Lean) = 1058 fichiers `.lean` traces, soit la population entiere de `git ls-files '*.lean'`. Un fichier qui n'apparait dans aucune de ces quatre colonnes a ete perdu en route : c'est le defaut que cette reconciliation rend visible.
 
 ### Lacs hors CI
 

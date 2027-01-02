@@ -80,6 +80,81 @@ def test_touched_pairs_by_declared_path(registry: Path) -> None:
     assert touched == {"Beta-02"}
 
 
+def test_build_indexes_finds_fiche_in_mirror_subfolder(tmp_path: Path) -> None:
+    """Disposition miroir (#31742) : une fiche déplacée sous
+    `twin_pairs.d/<famille>/<slug>.yaml` reste lue par `build_indexes`.
+
+    Controle negatif : avec la lecture plate d'avant (`glob("*.yaml")`), la
+    paire n'entre pas dans les index et le controle reste vert sans la voir.
+    """
+    reg = tmp_path / "twin_pairs.d"
+    sub = reg / "GenAI" / "FallacyDetection"
+    sub.mkdir(parents=True)
+    _write_entry(
+        sub,
+        "fallacy-03",
+        "Fallacy-03",
+        python="nb/Fallacy-03-Python.ipynb",
+        csharp="nb/Fallacy-03-CSharp.ipynb",
+    )
+    audit_dir = sub / "fallacy-03"
+    audit_dir.mkdir()
+    (audit_dir / "0001-2026-12-31-lane.yaml").write_text(
+        "date: 2026-12-31\n", encoding="utf-8"
+    )
+    path_to_name, slug_to_names = vtp.build_indexes(reg)
+    assert path_to_name["nb/Fallacy-03-Python.ipynb"] == "Fallacy-03"
+    assert path_to_name["nb/Fallacy-03-CSharp.ipynb"] == "Fallacy-03"
+    assert slug_to_names == {"fallacy-03": ["Fallacy-03"]}
+    touched = vtp.touched_pairs(
+        ["nb/Fallacy-03-CSharp.ipynb"], reg, reg.parent, path_to_name, slug_to_names
+    )
+    assert touched == {"Fallacy-03"}
+
+
+@pytest.mark.parametrize(
+    "changed",
+    [
+        # Attestation déplacée sous la disposition miroir.
+        "twin_pairs.d/GameTheory/MultiAgentRL/gametheory-17g/0004-2026-12-31-lane.yaml",
+        # Fiche déplacée sous la disposition miroir.
+        "twin_pairs.d/GameTheory/MultiAgentRL/gametheory-17g.yaml",
+        # Attestation à plat (forme historique).
+        "twin_pairs.d/gametheory-17g/0004-2026-12-31-lane.yaml",
+        # Fiche à plat : le nom de fichier est `<slug>.yaml`, jamais
+        # `<slug>.yaml` pris comme segment (avant : aucun match).
+        "twin_pairs.d/gametheory-17g.yaml",
+    ],
+)
+def test_touched_pairs_mirror_and_flat_registry_paths(
+    tmp_path: Path, changed: str
+) -> None:
+    """Le slug vient du dossier parent d'une attestation et du nom sans
+    extension d'une fiche, à n'importe quelle profondeur (#31742, revue
+    de #36199). Avant : le premier segment servait de slug — pour une
+    paire déplacée, c'était le nom de la famille, aucune paire trouvée.
+    """
+    reg = tmp_path / "twin_pairs.d"
+    sub = reg / "GameTheory" / "MultiAgentRL"
+    sub.mkdir(parents=True)
+    _write_entry(
+        sub,
+        "gametheory-17g",
+        "GameTheory-17g",
+        python="nb/GameTheory-17g-Python.ipynb",
+        csharp="nb/GameTheory-17g-CSharp.ipynb",
+    )
+    audit_dir = sub / "gametheory-17g"
+    audit_dir.mkdir()
+    (audit_dir / "0004-2026-12-31-lane.yaml").write_text(
+        "date: 2026-12-31\n", encoding="utf-8"
+    )
+    indexes = vtp.build_indexes(reg)
+    assert vtp.touched_pairs(
+        [changed], reg, reg.parent, *indexes
+    ) == {"GameTheory-17g"}
+
+
 def test_touched_pairs_by_registry_entry_and_audit(registry: Path) -> None:
     # Chemins relatifs à la racine, comme `git diff --name-only` les rend :
     # un préfixe de registre absolu ne matcherait jamais (bug corrigé).

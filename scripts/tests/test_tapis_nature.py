@@ -37,8 +37,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coordination import (tapis_ancre, tapis_leger, tapis_nature, tapis_occupation,
-                          tapis_rapide, tapis_repli, tapis_repli_cause,
-                          tapis_universel)
+                          tapis_qualification, tapis_rapide, tapis_repli,
+                          tapis_repli_cause, tapis_universel)
 
 pytestmark = pytest.mark.usefixtures("forbid_shell_escape")
 
@@ -396,6 +396,13 @@ def test_le_point_d_entree_public_sert_la_consolidation_admissible(
     # L'etat de l'ancre est isole : le temoin ne touche pas la rotation
     # reelle de la lane.
     monkeypatch.setenv(tapis_ancre.ENV_ETAT, str(tmp_path))
+    # L'artefact n'est pas mesure : `artefact_depot()` lancerait un vrai
+    # `git ls-files` que la sentinelle `forbid_shell_escape` refuse. `[]` =
+    # depot sans fichier suivi : aucune presence mesuree, et aucune lecture
+    # en aval (seul `None` declenche `artefact_depot()`). Les corps des
+    # issues du temoin sont vides, aucun perimetre n'y depend.
+    monkeypatch.setattr(tapis_qualification.tapis_artefact,
+                        "artefact_depot", lambda: [])
     rapport, code = tapis_leger.tirage(LANE, 4, NOW, 45, "graine", Path("."),
                                        run)
     assert code == 0

@@ -404,7 +404,7 @@ def pr_lane(pr: dict) -> str | None:
 
     Le login GitHub est partage (`jsboige`) : le tag est la seule source
     d'attribution par lane (spec #18832, reprise par
-    `belt_service_balance.attribute_service`). Une PR sans tag n'est pas
+    `coordination.belt.belt_service_balance.attribute_service`). Une PR sans tag n'est pas
     attribuee : elle est comptee a part, jamais repartie au hasard.
     """
     tag = gt.parse_grain_tag(pr.get("body") or "")

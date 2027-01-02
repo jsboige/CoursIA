@@ -1,0 +1,25 @@
+date: '2027-01-01'
+by: myia-po-2024:CoursIA-2
+python_sha: c3aeb72c3865c9d30921faaeff83d17b41504823
+csharp_sha: b693e888c53cd1d52c7316cc487cb7252db94311
+content_python_sha: 64b9b5b095a19b1acae5d9dec5815a5091ba12212762a8aff51b43eb989615d0
+content_csharp_sha: 767d6028ec1edc119aa9bba0d409dd2a76e7f332d83a4b68173373f1c73ba032
+reason: 'Lecture manuelle des deux cotes a la tete e4e30fb3e64 : le commit precedent
+  (a16f61d351c) ajoutait a chaque carnet la section Statut epistemique ; celui-ci
+  corrige la meme cellule de section dans les deux carnets, sans qu''aucune cellule
+  de code, aucune sortie ni aucun execution_count soit touche (comparee cellule a
+  cellule a a16f61d351c : seule la cellule markdown en index 1 a bouge, identifiants
+  et metadonnees inchanges). Chaque section a ete relue contre son propre port. Cote
+  Python : les criteres de refutation reprennent les seuils du carnet (Q1 sous 0,65
+  ou sous le quantile 95 de sa nulle ; Q4 hors de la bande nulle a eta = 0 ; Q3 ecart
+  proche de zero) et le biais nul de Q2 est borne a ce banc ; le vocabulaire emprunte
+  au port C# est retire. Cote C# : le critere de refutation de Q4 ne suppose plus
+  une bascule a une autre amplitude, le carnet situant deja la bascule du portage
+  un cran de grille plus tard que la source, sans que la conclusion change ; l''ecart
+  de portage est donne pour ce que la mesure etablit (non borne par la tolerance de
+  0,05 : -0,057 a eta = 0,04, +0,052 en Q3). Les deux cellules ont des longueurs differentes
+  parce que chacune cite les valeurs mesurees de son port. Parite de structure inchangee
+  : ajout documentaire symetrique en nature, asymetrique en longueur ; l''organe refuse
+  la variation comme DIVERGENT (python=structurel, csharp=structurel), d''ou cet audit
+  manuel.'
+audit_kind: manual

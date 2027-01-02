@@ -70,9 +70,9 @@ Le trait distinctif d'Infer.NET : le modèle déclaratif est **compilé** (via R
 | 10 | [Infer-10-Topic-Models-CSharp](Infer-10-Topic-Models-CSharp.ipynb) | 60 min | LDA, documents-topics-mots |
 | 11 | [Infer-11-Modeles-Hierarchiques-CSharp](Infer-11-Modeles-Hierarchiques-CSharp.ipynb) | 50 min | Modèles hiérarchiques, pooling partiel, shrinkage, VariableArray indexé |
 | 12 | [Infer-12-Crowdsourcing-CSharp](Infer-12-Crowdsourcing-CSharp.ipynb) | 55 min | Workers, communautés, agrégation |
-| 13 | [Infer-13-Sequences](Infer-13-Sequences.ipynb) | 65 min | HMM, séries temporelles, motifs |
-| 14 | [Infer-14-Recommenders](Infer-14-Recommenders.ipynb) | 60 min | Factorisation, Click Model |
-| 15 | [Infer-15-Sparse-Gaussian-Process](Infer-15-Sparse-Gaussian-Process.ipynb) | 55 min | Processus gaussiens, noyau RBF, classification non-linéaire, sparse GP |
+| 13 | [Infer-13-Sequences-CSharp](Infer-13-Sequences-CSharp.ipynb) | 65 min | HMM, séries temporelles, motifs |
+| 14 | [Infer-14-Recommenders-CSharp](Infer-14-Recommenders-CSharp.ipynb) | 60 min | Factorisation, Click Model |
+| 15 | [Infer-15-Sparse-Gaussian-Process-CSharp](Infer-15-Sparse-Gaussian-Process-CSharp.ipynb) | 55 min | Processus gaussiens, noyau RBF, classification non-linéaire, sparse GP |
 | 16 | [Infer-16-Kalman-Filter-CSharp](Infer-16-Kalman-Filter-CSharp.ipynb) | 55 min | Filtre de Kalman, système dynamique linéaire gaussien, conjugaison, EP exacte |
 | 16b | [Infer-16b-Modeles-Bayesiens-Dynamiques](Infer-16b-Modeles-Bayesiens-Dynamiques-DotNet-CSharp.ipynb) | 55 min | **Capstone comparaison de moteurs** : EP d'Infer.NET vs oracle indépendant (forme fermée Kalman, lisseur exact forward-backward du HMM) sur données communes + contrôles négatifs — le jumeau .NET de `PyMC-16b` |
 | 17 | [Infer-17-Change-Point-CSharp](Infer-17-Change-Point-CSharp.ipynb) | 50 min | Détection de rupture, DiscreteUniform, ForEach + If/IfNot sur plage, EP, Poisson |
@@ -852,7 +852,7 @@ Cas d'école du **pooling partiel** : quand les données sont **structurées en 
 
 **Positionnement** : le notebook [Infer-4](Infer-04-Bayesian-Networks-CSharp.ipynb) effleurait le modèle Rats (8 laboratoires) en deux cellules ; Infer-11 en fait un traitement dédié et **démonstratif** — données synthétiques avec **vrais effets connus**, comparaison **no-pool vs partial-pool** mesurée en MSE de récupération. Le gain net (hierarchique bat le no-pooling) et la rétraction visible sur les groupes clairsemés prouvent que le prior de population partagé **emprunte de la force statistique aux voisins** — exactement le paradigme pour lequel Infer.NET (EP analytique sur gaussiennes, `VariableArray` + indexation) est un moteur natif, sans recours au MCMC.
 
-**Applications** : estimations par établissement/classe, essais multi-centres, mesures répétées par sujet, modèles de recommandation (cf [Infer-14](Infer-14-Recommenders.ipynb)), régressions à coefficients variables par groupe.
+**Applications** : estimations par établissement/classe, essais multi-centres, mesures répétées par sujet, modèles de recommandation (cf [Infer-14](Infer-14-Recommenders-CSharp.ipynb)), régressions à coefficients variables par groupe.
 
 ---
 
@@ -860,9 +860,9 @@ Cas d'école du **pooling partiel** : quand les données sont **structurées en 
 
 ### Infer-16 : Filtre de Kalman (système dynamique linéaire gaussien)
 
-Le **filtre de Kalman** (Kalman, 1960) est l'analogue à état **continu** du HMM d'[Infer-13](Infer-13-Sequences.ipynb) : l'état caché $x_t$ (position, température, prix) évolue linéairement avec un bruit gaussien (la *dynamique*, variance $Q$), et on l'observe à travers un autre bruit gaussien (le *capteur*, variance $R$). Parce que tout est **linéaire et gaussien**, l'inférence est **exactement conjugée** : le postérieur reste gaussien à chaque pas, calculable en temps fermé — c'est le cas d'école où Infer.NET (EP) résout l'inférence de manière **exacte**, sans MCMC ni approximation variationnelle.
+Le **filtre de Kalman** (Kalman, 1960) est l'analogue à état **continu** du HMM d'[Infer-13](Infer-13-Sequences-CSharp.ipynb) : l'état caché $x_t$ (position, température, prix) évolue linéairement avec un bruit gaussien (la *dynamique*, variance $Q$), et on l'observe à travers un autre bruit gaussien (le *capteur*, variance $R$). Parce que tout est **linéaire et gaussien**, l'inférence est **exactement conjugée** : le postérieur reste gaussien à chaque pas, calculable en temps fermé — c'est le cas d'école où Infer.NET (EP) résout l'inférence de manière **exacte**, sans MCMC ni approximation variationnelle.
 
-**Durée** : 55 min | **Prérequis** : [Infer-13-Sequences](Infer-13-Sequences.ipynb) (HMM, structure markovienne), [Infer-02-Gaussian-Mixtures-CSharp](Infer-02-Gaussian-Mixtures-CSharp.ipynb) (conjugaison gaussienne)
+**Durée** : 55 min | **Prérequis** : [Infer-13-Sequences-CSharp](Infer-13-Sequences-CSharp.ipynb) (HMM, structure markovienne), [Infer-02-Gaussian-Mixtures-CSharp](Infer-02-Gaussian-Mixtures-CSharp.ipynb) (conjugaison gaussienne)
 
 **Objectifs** :
 
@@ -881,13 +881,13 @@ Le **filtre de Kalman** (Kalman, 1960) est l'analogue à état **continu** du HM
 | Mise à jour | `engine.Infer<Gaussian>(x)` (EP) | Conjugaison : postérieur gaussien exact |
 | Borne de variance | équation de Riccati discrète | L'incertitude résiduelle plafonne (filtre fiable) |
 
-**Positionnement** : [Infer-13](Infer-13-Sequences.ipynb) couvrait le HMM à état **discret** (météo, mots) ; Infer-16 franchit le pas vers l'état **continu** — le filtre le plus utilisé au monde (navigation GPS, fusion de capteurs, contrôle, finance). La récursion pas-à-pas compile le mini-modèle linéaire-gaussien une fois (`Variable.New<double>` + `ObservedValue`), et EP retourne le postérieur exact qui sert d'a priori au pas suivant. Sur une trajectoire dérivante fortement bruitée ($R = 4 \gg Q = 0{,}5$), le filtre réduit l'erreur de **~74 %** (MSE brute 4,88 → filtrée 1,28) et borne la variance postérieure vers **1,2** (vs $R = 4$) — la signature d'un filtre qui *aide*.
+**Positionnement** : [Infer-13](Infer-13-Sequences-CSharp.ipynb) couvrait le HMM à état **discret** (météo, mots) ; Infer-16 franchit le pas vers l'état **continu** — le filtre le plus utilisé au monde (navigation GPS, fusion de capteurs, contrôle, finance). La récursion pas-à-pas compile le mini-modèle linéaire-gaussien une fois (`Variable.New<double>` + `ObservedValue`), et EP retourne le postérieur exact qui sert d'a priori au pas suivant. Sur une trajectoire dérivante fortement bruitée ($R = 4 \gg Q = 0{,}5$), le filtre réduit l'erreur de **~74 %** (MSE brute 4,88 → filtrée 1,28) et borne la variance postérieure vers **1,2** (vs $R = 4$) — la signature d'un filtre qui *aide*.
 
 **Applications** : suivi de mobiles, navigation inertielle et GPS, fusion multi-capteurs, filtrage de signaux, tracking financier, estimation d'état en robotique et contrôle.
 
 ### Infer-16b : Modèles bayésiens dynamiques — capstone de comparaison de moteurs
 
-**Durée** : 55 min | **Prérequis** : [Infer-16-Kalman-Filter-CSharp](Infer-16-Kalman-Filter-CSharp.ipynb) (moteur EP, récursion), [Infer-13-Sequences](Infer-13-Sequences.ipynb) (HMM)
+**Durée** : 55 min | **Prérequis** : [Infer-16-Kalman-Filter-CSharp](Infer-16-Kalman-Filter-CSharp.ipynb) (moteur EP, récursion), [Infer-13-Sequences-CSharp](Infer-13-Sequences-CSharp.ipynb) (HMM)
 
 Le **capstone** de la série .NET : une seule trajectoire/séquence commune alimente **deux moteurs indépendants** — l'inférence EP d'Infer.NET et un **oracle écrit à la main** — et la mesure met en évidence ce que le moteur approximate :
 
@@ -899,9 +899,9 @@ C'est le jumeau .NET du capstone [`PyMC-16b`](../PyMC/) : même discipline (donn
 
 ### Infer-17 : Détection de rupture (change-point bayésien)
 
-Le **point de rupture** (*change-point*) modélise une série qui suit un régime stable, puis **bascule** une seule fois vers un autre régime à un instant `cp` inconnu. Contrairement au HMM d'[Infer-13](Infer-13-Sequences.ipynb) (état discret récurrent) et au filtre de Kalman d'[Infer-16](Infer-16-Kalman-Filter-CSharp.ipynb) (état continu récurrent), l'inconnue n'est pas une trajectoire d'états mais **un unique entier** — l'indice de la rupture. L'idiome Infer.NET : un *a priori* `Variable.DiscreteUniform(N)` sur `cp`, une sélection de vraisemblance `Variable.If(block.Index <= cp)` / `IfNot` à l'intérieur d'un `Variable.ForEach` sur la plage temporelle, et le moteur **EP** qui retourne un postérieur **`Discrete`** sur la localisation de la rupture.
+Le **point de rupture** (*change-point*) modélise une série qui suit un régime stable, puis **bascule** une seule fois vers un autre régime à un instant `cp` inconnu. Contrairement au HMM d'[Infer-13](Infer-13-Sequences-CSharp.ipynb) (état discret récurrent) et au filtre de Kalman d'[Infer-16](Infer-16-Kalman-Filter-CSharp.ipynb) (état continu récurrent), l'inconnue n'est pas une trajectoire d'états mais **un unique entier** — l'indice de la rupture. L'idiome Infer.NET : un *a priori* `Variable.DiscreteUniform(N)` sur `cp`, une sélection de vraisemblance `Variable.If(block.Index <= cp)` / `IfNot` à l'intérieur d'un `Variable.ForEach` sur la plage temporelle, et le moteur **EP** qui retourne un postérieur **`Discrete`** sur la localisation de la rupture.
 
-**Durée** : 50 min | **Prérequis** : [Infer-13-Sequences](Infer-13-Sequences.ipynb) (`Variable.ForEach`), [Infer-02-Gaussian-Mixtures-CSharp](Infer-02-Gaussian-Mixtures-CSharp.ipynb) (conjugaison), [Infer-09-Model-Selection-CSharp](Infer-09-Model-Selection-CSharp.ipynb) (Bayes factors)
+**Durée** : 50 min | **Prérequis** : [Infer-13-Sequences-CSharp](Infer-13-Sequences-CSharp.ipynb) (`Variable.ForEach`), [Infer-02-Gaussian-Mixtures-CSharp](Infer-02-Gaussian-Mixtures-CSharp.ipynb) (conjugaison), [Infer-09-Model-Selection-CSharp](Infer-09-Model-Selection-CSharp.ipynb) (Bayes factors)
 
 **Objectifs** :
 
@@ -920,7 +920,7 @@ Le **point de rupture** (*change-point*) modélise une série qui suit un régim
 | Initialisation EP | `taux.InitialiseTo(...)` | EP déterministe : amorcer les taux évite les optima locaux |
 | Concentration | entropie $H(\text{cp})$ | $H \to 0$ = rupture certaine ; le Bayes factor teste sa réalite (cf. Infer-09) |
 
-**Positionnement** : [Infer-13](Infer-13-Sequences.ipynb) et [Infer-16](Infer-16-Kalman-Filter-CSharp.ipynb) infèrent un état **récurrent** (un par pas) ; Infer-17 infère un **indice structurel unique** couplé à toute la plage — un usage du `If` sur une plage qu'aucun autre notebook n'exploite. Sur le cas gaussien, EP récupère le vrai point caché **exactement** (mode = 50, masse 0,998) ; sur les catastrophes minières (1851–1962), le mode du postérieur tombe en **1891** (intervalle crédible à 90 % : **1886–1892** ; taux 3,1 → 0,9, rapport 3,3×), soit le résultat canonique de la littérature. Le notebook pointe aussi vers [Infer-5 (Causal)](Infer-05-Causal-Inference-CSharp.ipynb) : un point de rupture est un changement de mécanisme générateur.
+**Positionnement** : [Infer-13](Infer-13-Sequences-CSharp.ipynb) et [Infer-16](Infer-16-Kalman-Filter-CSharp.ipynb) infèrent un état **récurrent** (un par pas) ; Infer-17 infère un **indice structurel unique** couplé à toute la plage — un usage du `If` sur une plage qu'aucun autre notebook n'exploite. Sur le cas gaussien, EP récupère le vrai point caché **exactement** (mode = 50, masse 0,998) ; sur les catastrophes minières (1851–1962), le mode du postérieur tombe en **1891** (intervalle crédible à 90 % : **1886–1892** ; taux 3,1 → 0,9, rapport 3,3×), soit le résultat canonique de la littérature. Le notebook pointe aussi vers [Infer-5 (Causal)](Infer-05-Causal-Inference-CSharp.ipynb) : un point de rupture est un changement de mécanisme générateur.
 
 **Applications** : contrôle qualité (dérive de production), finance (changement de régime de marché), épidémiologie, surveillance de capteurs, datation d'événements structurels en sciences sociales et climatiques.
 
