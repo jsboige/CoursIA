@@ -2,10 +2,13 @@
   family: "SciencesCalcul/Informatique/Verification"
   python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/VERIF-10-Conjecture-De-Vaught-Python.ipynb
   rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/VERIF-10-Conjecture-De-Vaught-Rust.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/VERIF-10-Conjecture-De-Vaught-CSharp.ipynb
   parity_level: semantic
   known_differences:
     - "Bibliothèque standard des deux côtés : les ensembles de mots deviennent des HashSet, les enregistrements de mesures des struct ; sorties des cellules comparées texte à texte par la conformité Rust."
+    - "2027-01-02 (myia-ai-01:vllm, serie C# des lots n°45, n°52 et n°53) : portage C# de VERIF-10-Conjecture-De-Vaught-CSharp.ipynb. Le jumeau garde le plan de 28 cellules du jumeau Python (7 de code) et en reprend la prose ; execution reelle sur kernel .net-csharp : 7 cellules de code, 0 erreur (rejeu sur ce siege dans un noyau neuf, 0 difference de sortie cellule par cellule avec celles du tapis) ; crochets du depot passes sur ce carnet sans le modifier. Cote C# : BCL seule, aucun paquet NuGet, aucun appel a Python. Les deux lignes qui citaient le chemin `scripts/check.sh` (absent du depot) nomment desormais le script et le dossier qui le contient, comme le fait le jumeau Rust ; la porte `cited paths` est verte. Le jumeau Rust de la meme page (inscrit le 31/12) n'est pas modifie par ce portage."
   engines:
     python: {engine: "bibliotheque standard Python", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
     rust: {engine: "bibliotheque standard Rust", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+    csharp: {engine: "bibliotheque de classes .NET", entry: "BCL seule : aucun paquet NuGet, aucun appel a Python (7 cellule(s) de code)"}
   implementation_independence: independent-rewrite
