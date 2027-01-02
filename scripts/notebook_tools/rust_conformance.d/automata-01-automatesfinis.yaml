@@ -197,3 +197,37 @@
           cell: 28
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text_lf
+    - id: a5_minimum
+      description: "Nombre minimal de multiplications supplémentaires"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "Multiplications minimales en plus de la lecture directe : (\\d+)"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "Multiplications minimales en plus de la lecture directe : (\\d+)"
+          transform: text
+        csharp:
+          cell: 31
+          pattern: "Multiplications minimales en plus de la lecture directe : (\\d+)"
+          transform: text
+    - id: a5_totaux
+      description: "Paires séparées par les trois règles sur six tailles"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "Totaux : (\\[.*?\\])"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "Totaux : (\\[.*?\\])"
+          transform: text
+        csharp:
+          cell: 33
+          pattern: "Totaux : (\\[.*?\\])"
+          transform: text
