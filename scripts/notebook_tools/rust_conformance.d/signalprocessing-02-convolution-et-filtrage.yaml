@@ -23,6 +23,15 @@
 # Corrigé à la main le 29/12 (PR #35435) : trois cellules markdown « Lecture du résultat »
 # ajoutées côté C# (nouveaux index 2, 5, 19) ; les cellules C# comparées 11 et 20
 # sont relues en 13 et 23 (Python et Rust inchangés).
+# Corrigé à la main le 01/01 (PR #36467) : le jumeau C# ré-exécuté sous le noyau
+# .NET (Windows) écrit ses sorties en CRLF ; le texte est identique à celui du
+# jumeau Python une fois cette différence de plateforme neutralisée. Le côté
+# C# de `c11_text` passe donc de `text` à `text_lf` — même transformation que
+# celle déjà employée par les 38 entrées du registre qui confrontent un carnet
+# C# exécuté sous Windows (ex. `agentsystems-01-perception-vers-action.yaml`).
+# Rien d'autre n'est normalisé (accents, espaces, casse) ; les mesures
+# granulares (`c11_fir_passe_bas…`, `c11_iir_passe_bas…`) continuent de
+# comparer le C# ligne à ligne, leur motif tolérant déjà le `\r` final.
 - name: "SignalProcessing-02-Convolution-Et-Filtrage"
   family: "SciencesCalcul/Informatique/SignalProcessing"
   python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-02-Convolution-Et-Filtrage-Python.ipynb
@@ -45,7 +54,7 @@
         csharp:
           cell: 13
           pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
+          transform: text_lf
     - id: c11_fir_passe_bas_moyenne_glissante_l_11
       description: "« FIR passe-bas (moyenne glissante L=11) : » de la cellule 11, même valeur sur les trois côtés"
       tolerance: 0

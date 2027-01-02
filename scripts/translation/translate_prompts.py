@@ -30,15 +30,14 @@ LANG_NAMES = {
 }
 
 
-def max_tokens_for(fr_text: str, max_tokens_cap: int = 8000, max_tokens_floor: int = 1500) -> int:
-    """Budget de sortie d'une cellule : proportionnel à la source, borné.
+def max_tokens_for(fr_text: str, max_tokens_cap: int = 8000, max_tokens_floor: int = 1500,
+                   cell_type: str = "markdown") -> int:
+    """Budget borné : deux caractères par jeton pour le code, quatre sinon.
 
-    Quatre caractères par jeton en entrée, marge de 1,6 plus 800 jetons ;
-    hérité du fork Argumentum (floor 1500 / cap 8000, dimensionné au champ).
-    Une réponse qui bute sur ce budget est tronquée : l'appelant ne la garde
-    pas (`stop_reason` différent de `end_turn`).
+    Une marge de 1,6 et 800 jetons s'ajoutent à l'estimation. Une réponse
+    tronquée reste refusée par l'appelant, même si le plafond est atteint.
     """
-    approx_in = len(fr_text) / 4
+    approx_in = len(fr_text) / (2 if cell_type == "code" else 4)
     return max(max_tokens_floor, min(max_tokens_cap, int(approx_in * 1.6) + 800))
 
 

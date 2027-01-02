@@ -19,9 +19,9 @@
 # nommée seule est masquée) :
 #   - c1_text : valeur non comparée, déclarée par la spec (#34323, Tolerances, cellule 1) : `Imports OK : z3-solver v4.16.0` -- 2 morceaux mesurés
 - name: "Z3-01b-Style-Declaratif-Linq"
-  family: "SymbolicAI/SMT/Z3-API"
-  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb
-  rust: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Rust.ipynb
+  family: "SymbolicAI/SolveursSMT/Z3"
+  python: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-01b-Style-Declaratif-Linq-Python.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-01b-Style-Declaratif-Linq-Rust.ipynb
   measures:
     - id: c1_text_l2
       description: "Sortie de la cellule 1, ligne 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « `Imports OK : z3-solver v4.16.0` » (#34323, Tolerances, cellule 1))"
