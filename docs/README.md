@@ -320,6 +320,7 @@ Grade distinct des synthèses ci-dessus : ces documents sont **grade T-pré-enre
 
 | Fichier | Rôle |
 |---------|------|
+| [ict/wheeler-reprises-pre-enregistrement.md](ict/wheeler-reprises-pre-enregistrement.md) | Proposition de protocole pour les reprises du jeu de Wheeler : témoins, limites et seuils encore non établis ; aucune mesure sur modèle autorisée à ce stade |
 | [ict/argumentation-type-attaque-pre-enregistrement.md](ict/argumentation-type-attaque-pre-enregistrement.md) | Terrain 2 de #35130 — à graphe de Dung égal, le jugement d'un lecteur suit-il le type d'attaque ASPIC+ ? Fiche proposée avant toute lecture, gel prévu le 07/01 |
 | [ict/meme-trace-autre-raison-pre-enregistrement.md](ict/meme-trace-autre-raison-pre-enregistrement.md) | Terrain 3 de #35130 — deux variantes d'un petit modèle jouent les mêmes coups : l'état interne annonce-t-il le suivant mieux que la partie ? Fiche proposée avant toute mesure, gel prévu le 07/01 |
 | [ict/cech-discriminator-pre-enregistrement.md](ict/cech-discriminator-pre-enregistrement.md) | Discriminant nerf / H¹ pour ICT-15d — protocole verrouillé, suite de la micro-réserve Hermes sur #12248 |
@@ -464,13 +465,13 @@ Preuves visuelles attachées à un chantier : elles ne vivent pas dans `transien
 
 ## Film du dépôt (docs/film-du-depot/)
 
-Le film de l'historique du dépôt — une animation [Gource](https://gource.io/) de son historique git —, les trames qui le racontent et les mesures qu'on en tire. C'est un sujet du dépôt entier : il vivait jusqu'ici dans le README de la série Vibe-Coding (#36235). Le film lui-même vit hors dépôt ; l'outillage est dans `scripts/gource/`.
+Le film de l'historique du dépôt — une animation [Gource](https://gource.io/) de son historique git —, l'arbre des carnets, les trames qui racontent sa croissance et les mesures qu'on en tire. C'est un sujet du dépôt entier : il vivait jusqu'ici dans le README de la série Vibe-Coding (#36235). Le film lui-même vit hors dépôt ; l'outillage est dans `scripts/gource/`.
 
 | Fichier | Description |
 |---------|-------------|
-| [film-du-depot/README.md](film-du-depot/README.md) | Page d'accueil du film : où le trouver, ce qu'il montre et ce qu'il ne montre pas, les jalons de l'historique, les huit trames clés |
+| [film-du-depot/README.md](film-du-depot/README.md) | Page d'accueil du film : l'arbre des carnets coloré par langage, où trouver le film, ce qu'il montre et ce qu'il ne montre pas, les jalons de l'historique, les huit trames clés |
 | [film-du-depot/releves.md](film-du-depot/releves.md) | Relevé hebdomadaire de l'équilibre de la structuration du dépôt (#31751), le plus récent en haut : une paire de trames et une lecture en chiffres par relevé |
-| [film-du-depot/fabrication.md](film-du-depot/fabrication.md) | Binaire Gource compilé avec trois patches, tables de variantes, lectures OCR et journal du moteur, recette de la capture du journal au rendu hebdomadaire |
+| [film-du-depot/fabrication.md](film-du-depot/fabrication.md) | Binaire Gource compilé avec trois patches, tables de variantes, lectures OCR et journal du moteur, recette de la capture du journal au rendu hebdomadaire, recette de l'arbre des carnets |
 
 ## Audit sémantique cross-famille (docs/audit/)
 

@@ -13,6 +13,8 @@ toc: false
 [Parcourir les séries](MyIA.AI.Notebooks/index.qmd){.btn .btn-primary} [Lire la documentation](docs/index.qmd){.btn .btn-secondary}
 :::
 
+![Chaque point est un carnet, chaque branche une série ou un de ses dossiers, et la couleur dit le langage. Une grappe de plusieurs couleurs réunit le plus souvent des jumeaux, le même carnet écrit dans plusieurs langages.](docs/film-du-depot/arbre-par-langage.jpg){fig-alt="Arbre des carnets de CoursIA : treize séries partent du centre, chaque point est un carnet, coloré selon son langage" width="760" fig-align="center"}
+
 ## Pourquoi CoursIA ?
 
 **Du concret, pas du bla-bla.** Chaque concept est illustré par un notebook exécutable, avec code, sortie, et interprétation pédagogique. Les notebooks couvrent l'ensemble du spectre de l'IA :

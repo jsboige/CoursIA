@@ -1,0 +1,12 @@
+date: '2026-12-31'
+by: myia-po-2028:CoursIA-2
+python_sha: dddd3d9809d1269337007463f118209ed0486608
+csharp_sha: b67d384842e9d86766c49aa8e5301817ba937f14
+content_python_sha: 1a39561d61b1beafc512a588facc9cdfcab3805ff43bb22a565eaaced421d2b8
+content_csharp_sha: e2c8b69b690735223ca05c3bafcea973a2b0cdb93d10fd2dda38cb7182a2e718
+rust_sha: 50a238a196a0df20e60e66c5ea796e31fc3d5016
+content_rust_sha: 785c4169509c5182b1103bb82e992afa07b37d375b456add05e25c86568e467c
+reason: '#33436 T1 : premiere cellule markdown du jumeau C# enrichie (Objectifs d''apprentissage,
+  ordre objectifs->prerequis->duree) ; sources de code et sorties inchangees, jumeaux
+  Python et Rust inchanges.'
+audit_kind: manual

@@ -203,24 +203,14 @@ def token_state_sequence(
 #  Centres par prompt pour les 3 flux
 # --------------------------------------------------------------------------- #
 def _position_window(traces: dict, first_position: int) -> dict:
-    """Retient les positions originales à partir de la borne demandée."""
-    origin = traces.get("meta", {}).get("first_position", 0)
-    if not isinstance(origin, int) or origin < 0 or origin > first_position:
-        raise ValueError("origine de trace incompatible avec la fenêtre demandée")
-    skip = first_position - origin
-    prompts = {}
-    for key, entry in traces["prompts"].items():
-        length = len(entry["tokens"])
-        if length <= skip:
-            raise ValueError(f"prompt trop court pour la fenêtre : {key}")
-        if any(len(entry[field]) != length for field in ("ids", "vals")):
-            raise ValueError(f"trace désalignée : {key}")
-        prompts[key] = {
-            name: value[skip:].copy() if name in ("tokens", "ids", "vals") else value
-            for name, value in entry.items()
-        }
-    return {**traces, "prompts": prompts,
-            "meta": {**traces.get("meta", {}), "first_position": first_position}}
+    """Retient les positions originales à partir de la borne demandée.
+
+    Délègue à :func:`ict.trace_contract.position_window`, l'organe commun aux
+    lecteurs de traces ; ce nom est conservé pour les appelants internes.
+    """
+    from .trace_contract import position_window
+
+    return position_window(traces, first_position)
 
 
 def triade_centers(

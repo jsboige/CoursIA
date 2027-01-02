@@ -217,22 +217,36 @@ ROUGE = {"combined_rc": 1,
          "combined_stdout": json.dumps({"verdict": "RED", "failed": ["t.py::test_x"]})}
 
 
-@pytest.mark.parametrize("cas, statuts, organe, joue, verdict", [
-    ("lot-recent", [_statut()], ROUGE, False, "would-merge"),
-    ("lot-ancien-delai", [_statut(heures=9)], DELAI, True, "would-merge"),
-    ("lot-ancien-rouge", [_statut(heures=9)], ROUGE, True, "skipped"),
-    ("lot-rouge", [_statut("failure")], DELAI, True, "skipped"),
-    ("lot-en-cours", [_statut("pending")], DELAI, True, "skipped"),
-    ("autre-contexte", [_statut(contexte="PR gate")], DELAI, True, "skipped"),
-    ("aucun-lot", [], DELAI, True, "skipped"),
-    ("date-illisible", [{**_statut(), "updated_at": "hier"}], DELAI, True, "skipped"),
-    ("date-dans-le-futur", [_statut(heures=-2)], DELAI, True, "skipped"),
-    ("pose-par-un-autre", [_statut(auteur="github-actions[bot]")], ROUGE, True, "skipped"),
-    ("rouge-apres-un-vert", [_statut("failure"), _statut(heures=2)], ROUGE, True, "skipped"),
+# Les fixtures se construisent dans le corps du test, pas dans la liste de
+# parametrage : celle-ci est evaluee a la collecte, avant que freezeclock
+# installe l'horloge gelee, et des `updated_at` poses au moment reel
+# deviendraient perimes de 366 jours sous gel (#36374).
+@pytest.mark.parametrize("cas, spec, organe, joue, verdict", [
+    ("lot-recent", [{}], ROUGE, False, "would-merge"),
+    ("lot-ancien-delai", [{"heures": 9}], DELAI, True, "would-merge"),
+    ("lot-ancien-rouge", [{"heures": 9}], ROUGE, True, "skipped"),
+    ("lot-rouge", [{"etat": "failure"}], DELAI, True, "skipped"),
+    ("lot-en-cours", [{"etat": "pending"}], DELAI, True, "skipped"),
+    ("autre-contexte", [{"contexte": "PR gate"}], DELAI, True, "skipped"),
+    ("aucun-lot", None, DELAI, True, "skipped"),
+    ("date-illisible", [{"illisible": True}], DELAI, True, "skipped"),
+    ("date-dans-le-futur", [{"heures": -2}], DELAI, True, "skipped"),
+    ("pose-par-un-autre", [{"auteur": "github-actions[bot]"}], ROUGE, True, "skipped"),
+    ("rouge-apres-un-vert", [{"etat": "failure"}, {"heures": 2}], ROUGE, True, "skipped"),
 ])
 def test_ce_que_le_lot_change_a_l_arbre_combine(
-    tmp_path, cas, statuts, organe, joue, verdict
+    tmp_path, cas, spec, organe, joue, verdict
 ):
+    if spec is None:
+        statuts = []
+    else:
+        statuts = []
+        for kwargs in spec:
+            statut = _statut(**{k: v for k, v in kwargs.items()
+                                if k != "illisible"})
+            if kwargs.get("illisible"):
+                statut = {**statut, "updated_at": "hier"}
+            statuts.append(statut)
     _, lignes, runner = _passe(
         tmp_path, [_lu(103, {HUMAIN: [_revue()]})], approuvees={103},
         statuts=statuts, **organe)
