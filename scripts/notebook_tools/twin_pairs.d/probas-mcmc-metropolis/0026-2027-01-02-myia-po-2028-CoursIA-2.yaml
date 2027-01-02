@@ -1,0 +1,11 @@
+date: '2027-01-02'
+by: myia-po-2028:CoursIA-2
+python_sha: 35d153c718f12a4f9b867ee17ddd5ef945e584c6
+csharp_sha: b4e9955769a52947f3f9daf892c50bf04f977e38
+content_python_sha: 6fea76ee68f708fdcf63b3e5785464df287eb7ad88481939a469ee923be72426
+content_csharp_sha: e2afa7c120302cac661e4375fd4eac45e8ff0d22396a6e3d04fc703112474e34
+rust_sha: a845a8a2c269e339814f809837fa2b6e54d06f40
+content_rust_sha: 3e3ed34f60ed4fd415074a2b7c9b74d38758c3522aa1c0844d8d00a2f3257004
+reason: Ajout identique dans les trois jumeaux du controle de stationnarite et du
+  faux flux uniforme ; sorties de code inchangees et deja executees.
+audit_kind: manual
