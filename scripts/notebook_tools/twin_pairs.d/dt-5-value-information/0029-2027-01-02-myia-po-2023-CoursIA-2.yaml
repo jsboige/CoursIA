@@ -1,0 +1,9 @@
+date: '2027-01-02'
+by: myia-po-2023:CoursIA-2
+python_sha: 569244e62c0f7ce6aaf8d92fe5d3be5fecbe76c1
+csharp_sha: 1ab81dab8c70f18093e03acfe7fb9f25836248df
+content_python_sha: df6853d56c914e594c885eed7fb96822faab7ea9ab645ddd99fa73f1e099a845
+content_csharp_sha: 8d004ac7294e9c4cff00fc831d37e6b0d455a2bfd3dcc3f4763fe739cc65000a
+reason: Rebaseline apres correction de prose markdown Annexe J (ex æquo à q=0) ; code
+  et sorties inchangés
+audit_kind: manual
