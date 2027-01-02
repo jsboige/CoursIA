@@ -9,6 +9,7 @@ import io
 import os
 import re
 import sys
+from collections import Counter
 
 import pytest
 
@@ -401,3 +402,83 @@ def test_un_texte_que_le_code_calcule_n_est_plus_reclame_en_anglais():
     model = Fake(*reponses, french=lus)
     model.seed = lambda texts: {}
     assert tc.translate(CORPUS, model, run, 2, log=lambda *_: None)[1] == {}
+
+
+def cell(i: str, kind: str, src: str, out: str = "") -> dict:
+    return {"id": i, "cell_type": kind, "source": src, "outputs": [{"output_type": "stream", "text": out}]}
+
+
+@pytest.mark.parametrize("fr, to, juste", [
+    ("7 794 théorèmes, 88 555 587 pas", "7,794 theorems, 88,555,587 steps", True),
+    ("7 794 théorèmes", "7,795 theorems", False),
+    ("un écart de 0,125", "a gap of 0.125", True),
+    ("un écart de 0,125", "a gap of 0125", False),
+    ("moyenne classe1, 3 premières", "class 1 mean, first 3", True),
+    ("moyenne classe1, 3 premières", "class 2 mean, first 3", False),
+])
+def test_milliers_decimales_et_chiffres_colles(fr, to, juste):
+    assert (not any(tc.number_diff(fr, to))) is juste
+
+
+def test_une_sortie_dont_les_lignes_changent_d_ordre_est_refusee():
+    """Traduire une clé peut changer un tri : les mêmes nombres, mais plus sur les mêmes lignes."""
+    assert not tc.prints_other_numbers("note 3 sur 10\nb 5", "out of 10: 3\nb 5")
+    assert tc.prints_other_numbers("note 3 sur 10\nb 5", "b 5\nout of 10: 3")
+
+
+def test_un_texte_coupe_par_une_addition_se_traduit_d_un_bloc():
+    fr = "print('à compléter par l' + 'étudiant')\nx = a + 'b c'"
+    assert tc.code_problems(fr, "print('left to the student')\nx = a + 'b c'", {}) == []
+    assert "structure changed" in tc.code_problems(fr, "print('left to the student')\nx = 'b c'", {})[0]
+
+
+def test_une_colonne_s_elargit_avec_son_libelle_mais_garde_ses_decimales():
+    fr = "print(f\"{'couloir':>7}\")\nprint(f'{x:>7.2f} {y:>7}')"
+    assert tc.code_problems(fr, fr.replace("couloir", "corridor").replace(":>7}", ":>8}"), {}) == []
+    assert "numbers changed" in tc.code_problems(fr, fr.replace(".2f", ".3f"), {})[0]
+
+
+def test_un_repli_imprime_se_traduit():
+    src = "print(f\"{', '.join(noms) or 'AUCUN'}\")"
+    assert tc.code_problems(src, src.replace("AUCUN", "NONE"), {}) == []
+
+
+def test_un_nom_de_carnet_ne_se_traduit_pas():
+    fr = "# Metajeux-03 — La dette\nVoir [Metajeux-04](../M/Metajeux-04-Suite-Python.ipynb) et la partie-2."
+    good = "# Metajeux-03 — The debt\nSee [Metajeux-04](../M/Metajeux-04-Suite-Python.ipynb) and part 2."
+    assert tc.notebook_names(fr) == {"Metajeux-03", "Metajeux-04"}
+    assert tc.markdown_problems(fr, good) == []
+    assert "['Metajeux-03']" in tc.markdown_problems(fr, good.replace("# Metajeux", "# Metagames"))[0]
+
+
+def test_le_vocabulaire_partage_ne_retient_que_le_terme_le_plus_long():
+    glossary = {"Production moyenne attendue": "Expected mean production", "Moyenne attendue": "Average hoped for",
+                "Le carnet suivant reprend la production moyenne attendue": "x", "Production": "Output"}
+    assert list(tc.terms("# production moyenne attendue", glossary)) == ["Production moyenne attendue"]
+    assert tc.terms("# dette bornée", {"Dette bornée": "Dette bornée"}) == {}
+
+
+def test_un_ecart_de_jugement_maintenu_passe_mais_pas_un_nombre():
+    kept: Counter = Counter()
+    found = {"c": [f"{tc.SHARED} 'a b' is 'c d'", "numbers changed: ['3']"]}
+    for _ in range(tc.REFUSALS):
+        assert tc.settle(found, kept) == found
+    assert tc.settle(found, kept) == {"c": ["numbers changed: ['3']"]}
+
+
+def test_un_texte_imprime_par_un_module_ne_bloque_pas_mais_celui_du_code_si():
+    """La ligne vient d'un module importé : rien dans le carnet ne peut la traduire."""
+    line = "perte ancrée dans les données pour une mesure\n"
+    fr = [cell("c", "code", "f()", line)]
+    answer = {"c": {"expected_output": line}}
+    assert tc.execution_problems(fr, [cell("c", "code", "f()", line)], answer) == {}
+    found = tc.execution_problems(fr, [cell("c", "code", f"print({line!r})", line)], answer)
+    assert "French printed" in found["c"][0]
+
+
+def test_un_bloc_de_code_cite_se_juge_a_part_de_la_prose():
+    block = "```js\n// le bouton est dans la barre pour les outils\n```"
+    cells = [cell("t", "markdown", "Le code :\n" + block)]
+    assert tc.static_problems(cells, {"t": {"source": "The code:\n" + block}}, {})["t"][0].startswith(tc.IN_BLOCK)
+    left = tc.static_problems(cells, {"t": {"source": "Le code est dans la barre pour les outils :\n```js\nx\n```"}}, {})
+    assert not any(p.startswith(tc.JUDGED) for p in left["t"])

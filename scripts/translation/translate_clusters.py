@@ -56,8 +56,20 @@ CLUSTER_CHARS = 12_000
 OUTPUT_CHARS = 4_000
 MAX_TOKENS = 16_000
 REFUSALS = 2
+TERM_WORDS = 5
+# Écarts de jugement : le traducteur qui maintient sa réponse ``REFUSALS`` fois a le dernier mot,
+# et le journal le signale. La structure, les nombres et l'exécution n'en font jamais partie.
+SHARED = "title or comment: the shared term for"
+ONE_WORD = "a key or a single-word value must stay unchanged:"
+IN_BLOCK = "French left in a code block:"
+ANNOUNCED = "expected output and real output differ:"
+JUDGED = (SHARED, ONE_WORD, IN_BLOCK, ANNOUNCED)
 
 _NUMBER = re.compile(r"(?<![\w.])\d+(?:[.,]\d+)?")
+_THOUSANDS = re.compile(r"(?<![\w.,])\d{1,3}(?:(?:[ \u00a0\u202f]\d{3})+|(?:,\d{3}){2,})(?!\w)")
+_GLUED = re.compile(r"([^\W\d_]{3})(?=\d)")
+_NAME = re.compile(r"[A-Z][A-Za-z]+(?:-[A-Z][A-Za-z]+)*-\d+[a-z]?(?!\w)")  # un carnet : « Search-02 »
+_WIDTH = re.compile(r"(.?[<>^])\d+(s?)")
 _SPAN = re.compile(r"(?<!`)`([^`\n]+)`(?!`)")
 _LINK = re.compile(r"\]\(([^)\s]+)\)")
 _DATA_FILE = re.compile(r"\.(?:csv|tsv|json|jsonl|txt|ttl|nt|rdf|owl|xml|ya?ml)$", re.I)
@@ -144,7 +156,7 @@ RULES = """Translate this cluster from French into {lang}.
 - CODE: translate every comment, docstring and human-readable string: printed text (units and plurals included), table headers, figure titles, legends and labels, and French data values that are phrases, such as course names. Never touch logic, identifiers, dictionary keys, column names, file names, URLs, query strings, language tags or numbers. Keep the spacing that aligns printed columns.
 - EXPECTED OUTPUT: for each code cell, return exactly what your translated code will print. Same numbers, same lines.
 - Values read from a data file are not in the code: they print unchanged, so keep them unchanged in the expected output and wherever a reading quotes them.
-- Proper names and work titles stay as they are.
+- Proper names and work titles stay as they are, and so do notebook names such as `Search-02`, in titles and link labels too.
 - GLOSSARY: always reuse the given pairs. Return the new French -> {lang} pairs for labels, data values and recurring terms."""
 
 SEED = """Here are the headings, labels and printed texts of a French teaching notebook. Return the French -> {lang} glossary that every part of the notebook must share: recurring terms, heading patterns (for example the numbered series of examples or exercises), table headers, labels. One translation per term, the same word for its singular and plural; when two translations compete, choose one. Use the dictionary form and sentence case. Leave out a word whose translation depends on its context. Leave out proper names, work titles, code identifiers and words that do not change. For English, use American spelling."""
@@ -245,7 +257,8 @@ class Model:
 
 # ---------------------------------------------------------------- contrôles
 def numbers(text: str) -> list[str]:
-    """Nombres d'un texte, virgule décimale ramenée au point."""
+    """Nombres d'un texte : virgule décimale ramenée au point, milliers recollés, « classe1 » lu « classe 1 »."""
+    text = _THOUSANDS.sub(lambda m: re.sub(r"\D", "", m[0]), _GLUED.sub(r"\1 ", text))
     return [n.replace(",", ".") for n in _NUMBER.findall(text)]
 
 
@@ -254,13 +267,32 @@ SPELLED = {"0": ("zéro", "zero", "nul"), "1": ("un", "one"), "2": ("deux", "two
            "8": ("huit", "eight"), "9": ("neuf", "nine"), "10": ("dix", "ten")}
 
 
+def number_diff(before: str, after: str) -> tuple[Counter, Counter]:
+    """Nombres du seul texte français, puis de la seule traduction ; « 7 794 » se dit « 7,794 »."""
+    left, right = Counter(numbers(before)), Counter(numbers(after))
+    left, right = left - right, right - left
+    for n in list(left):
+        grouped = f"{int(n):,}" if n.isdigit() else ""
+        if grouped.count(",") == 1 and grouped in after:
+            same = min(left[n], right[grouped.replace(",", ".")])
+            left[n] -= same
+            right[grouped.replace(",", ".")] -= same
+    return +left, +right
+
+
+def prints_other_numbers(before: str, after: str) -> bool:
+    """Vrai si deux sorties n'ont pas les mêmes nombres, ligne à ligne quand elles ont autant de lignes."""
+    rows = before.splitlines(), after.splitlines()
+    return any(any(number_diff(a, b)) for a, b in (zip(*rows) if len(rows[0]) == len(rows[1]) else [(before, after)]))
+
+
 def number_gaps(before: str, after: str) -> list[str]:
     """Nombres présents d'un seul côté, sauf un petit nombre que l'autre côté écrit en lettres.
 
     « vecteurs privés de 0 » se dit « nonzero vectors » ; « deux champs » se dit « the 2 fields ».
     """
-    left, right = Counter(numbers(before)), Counter(numbers(after))
-    gaps = [(n, after) for n in (left - right)] + [(n, before) for n in (right - left)]
+    left, right = number_diff(before, after)
+    gaps = [(n, after) for n in left] + [(n, before) for n in right]
     return sorted(n for n, other in gaps if not any(w in other.lower() for w in SPELLED.get(n, ())))
 
 
@@ -273,6 +305,8 @@ def displayed(node: ast.AST) -> list[ast.Constant]:
     """Chaînes qu'une expression peut rendre : elle-même, ou chaque branche de ``'OUI' if ok else 'NON'``."""
     if isinstance(node, ast.IfExp):
         return displayed(node.body) + displayed(node.orelse)
+    if isinstance(node, ast.BoolOp):  # ``', '.join(noms) or 'AUCUN'``
+        return [c for value in node.values for c in displayed(value)]
     return [node] if isinstance(node, ast.Constant) and isinstance(node.value, str) else []
 
 
@@ -319,6 +353,22 @@ def columns(tree: ast.AST) -> list[tuple[str, int]]:
     return found
 
 
+class _Joined(ast.NodeTransformer):
+    """``'par l' + 'étudiant'`` devient un seul texte : la traduction n'a pas à le couper au même endroit."""
+
+    def visit_BinOp(self, node: ast.BinOp) -> ast.AST:
+        self.generic_visit(node)
+        if isinstance(node.op, ast.Add) and all(
+                isinstance(x, ast.Constant) and isinstance(x.value, str) for x in (node.left, node.right)):
+            return ast.copy_location(ast.Constant(node.left.value + node.right.value), node)
+        return node
+
+
+def joined(src: str) -> str:
+    """``src``, textes constants mis bout à bout ; les commentaires n'y sont plus."""
+    return ast.unparse(_Joined().visit(ast.parse(src)))
+
+
 def code_problems(before: str, after: str, pairs: dict[tuple[str, bool], str],
                   computed: set[str] = frozenset()) -> list[str]:
     """Écarts de code. ``pairs`` retient la première traduction de chaque texte, affiché ou non.
@@ -327,10 +377,10 @@ def code_problems(before: str, after: str, pairs: dict[tuple[str, bool], str],
     ``computed`` porte les textes sur lesquels le code calcule, à laisser en français.
     """
     try:
-        left, right = ast.parse(before), ast.parse(after)
+        left, right = ast.parse(joined(before)), ast.parse(joined(after))
     except SyntaxError as exc:
         return [f"the code does not parse: {exc}"]
-    if cct._normalized_dump(before) != cct._normalized_dump(after):
+    if cct._normalized_dump(joined(before)) != cct._normalized_dump(joined(after)):
         return ["the code structure changed: only comments and strings may differ"]
     out, shown = [], shown_ids(left)
     if len(comment_rows(before)) != len(comment_rows(after)):
@@ -349,12 +399,14 @@ def code_problems(before: str, after: str, pairs: dict[tuple[str, bool], str],
         first = pairs.setdefault(key, b.value)
         if first != b.value:
             out.append(f"one text, several translations: write {first!r}, not {b.value!r}")
-        if a.value == b.value:
-            continue
-        if numbers(a.value) != numbers(b.value):
+        widths = [_WIDTH.fullmatch(t.value) for t in (a, b)]
+        if a.value == b.value or all(widths) and widths[0].groups() == widths[1].groups():
+            continue  # une colonne s'élargit avec son libellé
+        if any(number_diff(a.value, b.value)):
             out.append(f"numbers changed in a string: {a.value!r} -> {b.value!r}")
         elif frozen(a, shown):
-            out.append(f"a query, an address, a key or a single-word value must stay unchanged: {a.value[:60]!r}")
+            out.append((ONE_WORD if not (_QUERY.search(a.value) or "://" in a.value) else
+                        "a query or an address must stay unchanged:") + f" {a.value[:60]!r}")
     return out
 
 
@@ -369,18 +421,30 @@ def repeated_spans(before: str, after: str) -> Counter:
     return Counter({x: n for x, n in added.items() if x in there})
 
 
+def notebook_names(text: str) -> set[str]:
+    """Noms de carnets d'un texte : ceux que portent ses liens, et celui du titre principal."""
+    named = {m[0] for t in _LINK.findall(text) if (m := _NAME.match(t.rsplit("/", 1)[-1]))}
+    return (named | set(re.findall(rf"(?m)^# ({_NAME.pattern})", text))) & set(_NAME.findall(_LINK.sub("]", text)))
+
+
+def fences(text: str) -> tuple[str, str]:
+    """Un texte sans ses blocs de code, puis ces blocs."""
+    parts = re.split(r"(?ms)^(```.*?^```)[ \t]*$", text)
+    return "".join(parts[::2]), "\n".join(parts[1::2])
+
+
 def markdown_problems(before: str, after: str) -> list[str]:
     """Écarts de structure d'une cellule de texte."""
     out = []
     if _LINK.findall(before) != _LINK.findall(after):
         out.append("link targets changed")
+    if lost := sorted(notebook_names(before) - set(_NAME.findall(after))):
+        out.append(f"notebook names stay as they are: {lost}")
     quoted, now = _SPAN.findall(before), _SPAN.findall(after)
     if not 0 <= len(now) - len(quoted) <= sum(repeated_spans(before, after).values()):
         out.append(f"inline code spans: {len(quoted)} expected, {len(now)} received; only in French: "
                    f"{sorted((Counter(quoted) - Counter(now)))[:5]}, only in the translation: "
                    f"{sorted((Counter(now) - Counter(quoted)))[:5]}")
-    # « agent1 » dans le texte français, « agent 1 » dans la traduction : le même nombre.
-    before, after = (re.sub(r"([^\W\d_]{3})(?=\d)", r"\1 ", t) for t in (before, after))
     if gaps := number_gaps(before, after):
         out.append(f"numbers changed: {gaps[:8]}")
     for name, rx in (("headings", r"(?m)^#{1,6} "), ("table rows", r"(?m)^\|"), ("list items", r"(?m)^\s*(?:[-*]|\d+\.) ")):
@@ -440,9 +504,13 @@ def titles(kind: str, src: str) -> str:
 
 
 def terms(headings: str, glossary: dict[str, str]) -> dict[str, str]:
-    """Expressions du glossaire présentes dans des titres français, une fois chacune."""
-    return dict({fr.lower(): (fr, to) for fr, to in glossary.items()
-                 if " " in fr.strip() and fr.lower() in headings.lower()}.values())
+    """Expressions du glossaire présentes dans des titres français, une fois chacune.
+
+    Une phrase entière n'est pas un terme, et un terme contenu dans un autre suit le plus long.
+    """
+    there = {fr.lower(): (fr, to) for fr, to in glossary.items()
+             if 2 <= len(fr.split()) <= TERM_WORDS and bare(fr) != bare(to) and fr.lower() in headings.lower()}
+    return dict(pair for low, pair in there.items() if not any(low != other and low in other for other in there))
 
 
 def uses(term: str, text: str) -> bool:
@@ -497,7 +565,7 @@ def computed_texts(french: list[dict], translated: list[dict]) -> set[str]:
                 for c in ast.walk(n) if isinstance(c, ast.Constant)}
         found |= {x.value for x, y in zip(*map(cct._string_constants, trees))
                   if id(x) in held - shown and x.value != y.value and " " in x.value.strip()}
-        if numbers(output_of(a)) != numbers(output_of(b)):
+        if prints_other_numbers(output_of(a), output_of(b)):
             return found
     return set()
 
@@ -526,11 +594,13 @@ def static_problems(cells: list[dict], answer: dict[str, dict], glossary: dict[s
             continue
         code = cell["cell_type"] == "code"
         issues = code_problems(src, got["source"], pairs, computed) if code else markdown_problems(src, got["source"])
-        issues += [f"French left: {x!r}" for x in french_left(without(got["source"], computed))]
+        prose, blocks = (got["source"], "") if code else fences(got["source"])
+        issues += [f"French left: {x!r}" for x in french_left(without(prose, computed))]
+        issues += [f"{IN_BLOCK} {x!r}" for x in french_left(without(blocks, computed))]
         if "«" in _SPAN.sub("", got["source"]):
             issues.append("French quotation marks « » left")
         heads = [titles(cell["cell_type"], t) for t in (src, got["source"])]
-        issues += [f"title or comment: the shared term for {fr!r} is {to!r}"
+        issues += [f"{SHARED} {fr!r} is {to!r}"
                    for fr, to in terms(heads[0], glossary).items() if not uses(to, heads[1])]
         if issues:
             found[cid] = issues
@@ -544,6 +614,7 @@ def execution_problems(french: list[dict], translated: list[dict], answer: dict[
     kept = {w.lower() for t in computed for w in words(t)}
     seen_fr = seen_to = ""
     printed: dict[str, str] = {}  # ligne imprimée en français -> même ligne du carnet traduit
+    written: list[str] = []  # textes du code traduit : ce qui s'imprime sans y être vient d'un module ou d'un fichier
     for a, b in zip(french, translated):
         issues = []
         if a["cell_type"] == "code":
@@ -551,7 +622,7 @@ def execution_problems(french: list[dict], translated: list[dict], answer: dict[
             real_fr, real = output_of(a), output_of(b)
             if errors:
                 issues.append(f"execution error: {errors[0].get('ename')}: {errors[0].get('evalue')}")
-            if numbers(real_fr) != numbers(real):
+            if prints_other_numbers(real_fr, real):
                 issues.append("the printed numbers differ from the French notebook")
             want = Counter(answer[a["id"]].get("expected_output", "").split())
             have = Counter(real[:OUTPUT_CHARS].split()) if len(real_fr) > OUTPUT_CHARS else Counter(real.split())
@@ -559,9 +630,11 @@ def execution_problems(french: list[dict], translated: list[dict], answer: dict[
                 issues.append("expected_output is missing: return it with this cell. "
                               f"The translated code printed:\n{real[:OUTPUT_CHARS]}")
             elif want != have and real.strip() and len(real_fr) <= OUTPUT_CHARS:  # rien d'imprimé, rien à citer
-                issues.append("expected output and real output differ: "
-                              f"announced only {sorted((want - have))[:8]}, printed only {sorted((have - want))[:8]}")
-            issues += [f"French printed: {x!r}" for x in french_left(real, kept)]
+                issues.append(f"{ANNOUNCED} announced only {sorted((want - have))[:8]}, printed only "
+                              f"{sorted((have - want))[:8]}. The translated code printed:\n{real[:OUTPUT_CHARS]}")
+            written += [n.value for n in cct._string_constants(ast.parse(text_of(b)))]
+            issues += [f"French printed: {x!r}" for x in french_left(real, kept)
+                       if x not in real_fr or any(t in " ".join(words_of(w)) for w in written for t in triples(x))]
             seen_fr += text_of(a) + "\n" + real_fr + "\n"
             seen_to += text_of(b) + "\n" + real + "\n"
             if len(real_fr.splitlines()) == len(real.splitlines()):
@@ -580,6 +653,17 @@ def execution_problems(french: list[dict], translated: list[dict], answer: dict[
         if issues:
             found[a["id"]] = issues
     return found
+
+
+def words_of(text: str) -> list[str]:
+    """Mots d'un texte, dans l'ordre et en minuscules."""
+    return re.findall(r"\w+", text.lower())
+
+
+def triples(text: str) -> list[str]:
+    """Suites de trois mots d'un texte."""
+    found = words_of(text)
+    return [" ".join(found[i:i + 3]) for i in range(len(found) - 2)]
 
 
 def words(text: str) -> set[str]:
@@ -636,6 +720,7 @@ def untranslated(cells: list[dict], answer: dict[str, dict], known: dict[str, st
     refused = Counter() if refused is None else refused
     shorts = {c["id"]: list(dict.fromkeys(texts_of({**c, "source": answer[c["id"]]["source"]}))) for c in cells}
     texts = {t for kept in shorts.values() for t in kept}
+    data = data | {n for c in cells if c["cell_type"] == "markdown" for n in notebook_names(text_of(c))}
     refused.update(t for t in texts if known.get(t))
     asked = sorted(texts - set(known))
     verdicts = review(asked)
@@ -680,6 +765,18 @@ def merge(found: dict[str, list[str]], more: dict[str, list[str]]) -> None:
         found.setdefault(cid, []).extend(i for i in issues if i not in found.get(cid, []))
 
 
+def settle(found: dict[str, list[str]], kept: Counter) -> dict[str, list[str]]:
+    """``found`` sans les écarts de jugement que le traducteur a maintenus ``REFUSALS`` fois ; ``kept`` les compte."""
+    left = {}
+    for cid, issues in found.items():
+        keys = [(cid, next((p if p == ANNOUNCED else i for p in JUDGED if i.startswith(p)), "")) for i in issues]
+        still = [i for i, key in zip(issues, keys) if not key[1] or kept[key] < REFUSALS]
+        kept.update({key for key in keys if key[1]})
+        if still:
+            left[cid] = still
+    return left
+
+
 def translate(nb: dict, model, run, retries: int = 3, data: set[str] = frozenset(),
               log=print) -> tuple[dict | None, dict[str, list[str]], dict]:
     """Traduit, contrôle, exécute, et renvoie au modèle les grappes en défaut.
@@ -697,6 +794,7 @@ def translate(nb: dict, model, run, retries: int = 3, data: set[str] = frozenset
     computed: set[str] = set()
     known: dict[str, str | None] = {}
     refused: Counter = Counter()
+    judged: Counter = Counter()
     todo, found = list(range(len(clusters))), {}
     past: dict[str, list[str]] = {}
     for attempt in range(1, retries + 2):
@@ -724,6 +822,7 @@ def translate(nb: dict, model, run, retries: int = 3, data: set[str] = frozenset
                 merge(found, static_problems(cells, answer, glossary, computed))
             merge(found, execution_problems(french["cells"], result["cells"], answer, computed))
             merge(found, glossary_problems(french["cells"], result["cells"], glossary, data))
+        found = settle(found, judged)
         log(f"[passe {attempt}] {len(todo)} grappe(s) envoyée(s) sur {len(clusters)}, cellules en défaut : {len(found)}")
         merge(past, found)
         for cid, issues in found.items():
@@ -732,6 +831,9 @@ def translate(nb: dict, model, run, retries: int = 3, data: set[str] = frozenset
             kept = sorted(t for t, n in refused.items() if n >= REFUSALS)
             log(f"[à relire] textes gardés malgré la relecture : {kept}")
             log(f"[à relire] textes laissés en français, le code calcule dessus : {sorted(computed)}")
+            log(f"[à relire] écarts maintenus par le traducteur : {sorted(k for k, n in judged.items() if n > REFUSALS)}")
+            log(f"[à relire] lignes imprimées en français, venues d'un module ou d'un fichier : "
+                f"{[x for c in result['cells'] if c['cell_type'] == 'code' for x in french_left(output_of(c))]}")
             return result, {}, answer
         todo = [k for k, idx in enumerate(clusters) if any(cells[i]["id"] in found for i in idx)]
     return None, found, answer
