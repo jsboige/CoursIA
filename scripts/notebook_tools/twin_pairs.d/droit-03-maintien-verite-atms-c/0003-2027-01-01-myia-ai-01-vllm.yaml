@@ -1,0 +1,16 @@
+date: '2027-01-01'
+by: myia-ai-01:vllm
+python_sha: c613527532822864d8799f07df00c56c51f1574b
+csharp_sha: cb599e23cceca97a548a84a39e82555ad5cd13ec
+content_python_sha: c1bcba9bf1c478c47c3ef06347adc7d0abb795a193f3e2446860a756a55469da
+content_csharp_sha: 4d6bbc06fb0d4008cfb890e239d0d6e590c3e98606377a083181a34618f347d2
+rust_sha: ba2ca2cd96e7ad6986aa90fbd7b8bb760aefbc96
+content_rust_sha: bcab9a39364448eb3d9a8c8c56cc082db002b4e223aa58c3833a83cfb29c1b74
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [Droit-03-Maintien-Verite-ATMS-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Droit/Droit-03-Maintien-Verite-ATMS-Python.ipynb
+  (libellé « jumeau Rust », cellules 0) ; comparée exactement au blob attesté 7dc4f1eeb366
+  / contenu 3aeae60543c9 (attestation scripts/notebook_tools/twin_pairs.d/droit-03-maintien-verite-atms-c/0002-2026-12-31-myia-po-2025-roo-extensions.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
