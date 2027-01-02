@@ -1,0 +1,11 @@
+date: '2027-01-02'
+by: myia-po-2027:CoursIA-2
+python_sha: ae73d87e86d70b070e6a7a75d50101d67723b9fe
+csharp_sha: b8e9ab287d9a0fef9ce5df11ae69ca5cf4cfe7fe
+content_python_sha: fc57a5dd7f31298fd0ecb74e32a0a4f5a4da2ba624fac8e33e6a2b29203fa129
+content_csharp_sha: 74288dbf18d32460fab43dc5397d1b0b96fcbfd11e6d25fa6c224cdfbcff9371
+reason: 'Relus les deux cotes: diff = 2 cellules markdown ajoutees en fin (Verifiez
+  votre comprehension, Pour aller plus loin), memes questions et memes renvois adaptes
+  par langage ; aucune cellule de code ni sortie touchee. Finition #19297, parite
+  semantique preservee.'
+audit_kind: manual
