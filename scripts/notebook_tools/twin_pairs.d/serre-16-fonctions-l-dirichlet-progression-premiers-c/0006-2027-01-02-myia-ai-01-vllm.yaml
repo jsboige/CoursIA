@@ -1,0 +1,17 @@
+date: '2027-01-02'
+by: myia-ai-01:vllm
+python_sha: 2cf33e28d65f7f49d35e7fbf8f0e6039c1b1fafc
+csharp_sha: 4c1a7338bb5a6ccade68567e2383765f1805d0bb
+content_python_sha: 1576d09c2ab91e5a0e140e5e6f1306468c06dd6ecec3c9338ecd1f4d15973af0
+content_csharp_sha: df3b105ad245efbbfbef3f98bc107fcb550662505a73ebefb3b6fe4616e873c0
+reason: 'Prose des cellules 28 et 46 corrigee dans le jumeau C# et dans la source
+  Python : la part asymptotique d''une progression est 1/phi(q) (un demi modulo 4,
+  un quart modulo 5 ; le jumeau disait un quart et un cinquieme) et la figure porte
+  six courbes, six rapports (la source disait huit). Les dix-sept cellules de code
+  du jumeau C# et leurs sorties sont inchangees, objet par objet, par rapport a la
+  tete attestee en 0005 : elles restent celles du rejeu du 02/01. Audit de premiere
+  main : lecture de la cellule 27 du jumeau (six series imprimees, rapports a x =
+  1 000 000 : 0,9981 / 1,0019 / 0,9996 / 0,9999 / 1,0021 / 0,9984), de la cellule
+  24 (pi(x ; q, a) ~ pi(x)/phi(q)) et des cellules 28 et 46 des trois jumeaux (Python,
+  Rust, C#).'
+audit_kind: manual

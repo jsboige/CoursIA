@@ -133,6 +133,11 @@ def test_les_octets_archives_sont_ceux_du_journal(tmp_path):
 def test_la_rotation_ne_se_declenche_pas_sans_motif(tmp_path):
     chemin = tmp_path / "journal.jsonl"
     ecrire_journal(chemin, 3)
+    # Le mois du fichier se lit sur son mtime reel : sous freezeclock,
+    # le mois de l'horloge gelee differe et declenche une rotation
+    # fantome (#36374). Recalage sur l'horloge du processus.
+    now = datetime.now(timezone.utc)
+    os.utime(chemin, (now.timestamp(), now.timestamp()))
 
     rapport = journal.rotate(chemin)
 

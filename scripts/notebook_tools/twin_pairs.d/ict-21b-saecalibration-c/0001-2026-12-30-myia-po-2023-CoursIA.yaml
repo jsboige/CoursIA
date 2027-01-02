@@ -1,0 +1,10 @@
+date: '2026-12-30'
+by: myia-po-2023:CoursIA
+python_sha: 53fa58b3f35dfbff5477f3de84d3dd8adc0a7812
+csharp_sha: 333cd28f5b3aca4e64f596a98f7785a0e1fad3c8
+content_python_sha: e4103c5e1c8128eba1a0bb3bc7b7a47d5e733d346b6fc4ac37728775e40c8eff
+content_csharp_sha: 39ee30d134561d173d440e93e3ecba4886740df30a14c2502bd6a9f6fb130bff
+reason: Lecture des deux carnets, exécution intégrale .NET, assertions sur métriques
+  et 20 couples, vérification visuelle des SVG ; permutation .NET documentée distincte
+  de NumPy.
+audit_kind: manual

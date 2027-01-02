@@ -1,0 +1,79 @@
+# Conformité différentielle de Fallacy-03-taxonomy-coverage-gap (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Empreinte des lignes de tolérance lues à la génération : 229ead97fd6d2a7e
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c2_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#36541, Tolerances, cellule 2) : invariants, pas le commite : la cellule Rust lit le meme fichier, recalcule le nombre de noeuds, de feuilles et de familles, la liste des familles avec leur effectif et le rapport a une decimale, et affiche sa propre ligne de chemin ; les nombres sont des resultats du carnet
+#   - c6_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#36541, Tolerances, cellule 6) : invariants, pas le commite : la cellule Rust encode les deux listes, recalcule l'union dedupliquee et l'intersection, et affiche les compteurs et les noms de l'intersection sous sa forme propre ; l'identite union = 13 + 23 - doublons est verifiee dans le carnet
+#   - c15_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#36541, Tolerances, cellule 15) : invariants, pas le commite : la cellule Rust affiche la date du jour ou elle s'execute et recalcule le nombre de classes, le nombre de feuilles, de noeuds et de familles, les deux facteurs de finesse et le nombre de feuilles hors academie avec son pourcentage
+- name: "Fallacy-03-taxonomy-coverage-gap"
+  family: "GenAI/FallacyDetection"
+  python: MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-03-taxonomy-coverage-gap-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-03-taxonomy-coverage-gap-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-03-taxonomy-coverage-gap-Rust.ipynb
+  measures:
+    - id: c2_text
+      description: "Sortie de la cellule 2, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#36541, Tolerances, cellule 2) : invariants, pas le commite : la cellule Rust lit le meme fichier, recalcule le nombre de noeuds, de feuilles et de familles, la liste des familles avec leur effectif et le rapport a une decimale, et affiche sa propre ligne de chemin ; les nombres sont des resultats du carnet"
+        csharp:
+          absent: "La cellule C# 2 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c6_text
+      description: "Sortie de la cellule 6, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#36541, Tolerances, cellule 6) : invariants, pas le commite : la cellule Rust encode les deux listes, recalcule l'union dedupliquee et l'intersection, et affiche les compteurs et les noms de l'intersection sous sa forme propre ; l'identite union = 13 + 23 - doublons est verifiee dans le carnet"
+        csharp:
+          absent: "La cellule C# 6 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c10_text
+      description: "Sortie de la cellule 10, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 10 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c15_text
+      description: "Sortie de la cellule 15, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#36541, Tolerances, cellule 15) : invariants, pas le commite : la cellule Rust affiche la date du jour ou elle s'execute et recalcule le nombre de classes, le nombre de feuilles, de noeuds et de familles, les deux facteurs de finesse et le nombre de feuilles hors academie avec son pourcentage"
+        csharp:
+          absent: "La cellule C# 15 diffère du texte Python (ligne 7 : « …e du calcul : 2026-12-30 (firsthand sur le CSV repo-local). » contre « …e du calcul : 2026-11-20 (firsthand sur le CSV repo-local). » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."

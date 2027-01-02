@@ -1,0 +1,14 @@
+date: '2027-01-02'
+by: myia-ai-01:vllm
+python_sha: 238533804db301866edc7a2961f89e2db868b9ed
+csharp_sha: 6f90f00c827e50cc317857506a09434c2aabc6a8
+content_python_sha: 9be78ff003fe44427fb110554e2ad961dec88b035d7212787f6ab3b98b36563c
+content_csharp_sha: 51f329561ceac27f1950cbc79b1c5bcfdc6fd8033ff614a6dcc26f1bb7e27883
+reason: 'Prose de la cellule 26 alignee sur le jumeau Python de main (le facteur du
+  rapport est phi(4) = 2, pas 4) et cles outputs/execution_count retirees des trente
+  cellules markdown par post-traitement JSON. Les dix-sept cellules de code sont inchangees,
+  objet par objet, par rapport a la tete attestee en 0004 : leurs sorties sont donc
+  celles du rejeu du 02/01. Audit de premiere main : comparaison objet par objet des
+  cellules de code avant/apres, et lecture de la formule dans les trois jumeaux (Python,
+  Rust, C#).'
+audit_kind: manual

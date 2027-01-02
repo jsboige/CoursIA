@@ -71,7 +71,9 @@ def equite_dispatch(assignment: dict, grains: list[dict],
     deja: set[int] = set()
     if previous:
         for info in (previous.get("lanes") or {}).values():
-            for item in info.get("queue") or []:
+            # Claims puis reservations : une reservation deja dans la file
+            # de la lane n'est pas penalisee, comme un claim (revue G5).
+            for item in (info.get("queue") or []) + (info.get("reservations") or []):
                 if isinstance(item, dict) and item.get("number") is not None:
                     deja.add(int(item["number"]))
     flags = []

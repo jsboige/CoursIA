@@ -1,0 +1,11 @@
+date: '2027-01-01'
+by: myia-ai-01:CoursIA
+python_sha: 07aa5844be0c23ee5f84548b8932cba4a7e9bea0
+csharp_sha: 725e04ca18819271b7cf2687d0cddfe11ffa3f8a
+content_python_sha: b277b9c059e1072b145d74775a44612cd4b0f1a1d1923ab74d0ca53433662855
+content_csharp_sha: b34b4bea7acb8290786de674b1fad3150da4f1f0d6e90749ac97d1072d64abd2
+rust_sha: e35e22b713bc250b3258158185e1b851f01d00e3
+content_rust_sha: dadf63026fc278fffd55a1ad45b4e1d33cf85f39ce146c2d920a0097efe6ee68
+reason: 'fusion de main dans la PR #36205 : cellules markdown de socle et durée côté
+  C#, aucun code changé par la PR'
+audit_kind: manual

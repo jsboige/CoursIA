@@ -930,9 +930,11 @@ def _mirror_fixture(tmp_path, fails=None, warn=False, age_s=0.0):
     if fails is not None:
         path = volume / ".objects-mirror.fails"
         path.write_text(str(fails), encoding="utf-8")
-        if age_s:
-            old = time.time() - age_s
-            os.utime(path, (old, old))
+        # Toujours recalibrer le mtime sur l'horloge du processus : sans
+        # `if age_s:`, un gel d'horloge (freezeclock) laisserait le mtime
+        # reel, ~366 jours en retrait de l'horloge gelee (#36374).
+        old = time.time() - age_s
+        os.utime(path, (old, old))
     if warn:
         (state_dir / "objects-mirror.log").write_text(
             "miroir: rafraichi (2026-11-14T01:02:35+00:00)\n"

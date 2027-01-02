@@ -1,0 +1,15 @@
+date: '2027-01-01'
+by: myia-ai-01:vllm
+python_sha: 40019b1381041f007218a04e575c544af13ed3da
+csharp_sha: 8c4b122110c46b6cf5c9530d701adf460502a9bc
+content_python_sha: 7aa48eaeeb25b5cb369523a57219519a48322f701e9e2ddb6f7ea2a22aae0b0b
+content_csharp_sha: bab44c72fbadfad428f1c24e55e46c4eb8710279b47244893a9a2d9ec5d31607
+reason: 'relecture a la main apres la reparation de la mise en page (regle du 31/12)
+  : la classe utilitaire FormeBooleen est supprimee (chaque cellule rend le booleen
+  .NET directement, la fonction reste dans la cellule qui l''explique) et FormeMatriceFractions
+  separe les lignes par ''; '' (mise en page .NET d''un tableau a deux dimensions)
+  au lieu de '', '' (mise en page d''une liste Python de listes) ; les 9 cellules
+  de code ont ete REJOUES localement (dotnet-script 10.0.116), 0 erreur, stderr vide
+  ; les valeurs sont inchangees, seule la mise en page des matrices change ; cote
+  python inchange'
+audit_kind: manual

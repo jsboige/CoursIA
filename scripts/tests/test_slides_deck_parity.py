@@ -15,6 +15,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+import measure_deck_parity as mdp
 from measure_deck_parity import _stable_measure, figure_gray, measure_ready
 
 from deck_parity_core import (
@@ -370,7 +371,19 @@ def test_stable_measure_waits_for_a_cold_page_to_mount():
     assert page.reads >= 7          # 4 cold reads refused, then 3 agreeing ready reads
 
 
-def test_stable_measure_refuses_an_unmounted_page_at_timeout():
+def test_stable_measure_refuses_an_unmounted_page_at_timeout(monkeypatch):
+    # Horloge avancante : sous freezeclock, time.time() est fige et la
+    # boucle `while time.time() - t0 < timeout_s` ne sort jamais (#36374).
+    class _HorlogeAvancante:
+        def __init__(self, base):
+            self._t = base
+
+        def time(self):
+            self._t += 0.04
+            return self._t
+
+    import time as _time
+    monkeypatch.setattr(mdp, "time", _HorlogeAvancante(_time.time()))
     page = _FakePage([COLD_UNMOUNTED])
     m = _stable_measure(page, 46, wait_ms=0, timeout_s=0.05)
     assert m["present"] is True and m["ready"] is False

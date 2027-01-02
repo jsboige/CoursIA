@@ -402,6 +402,28 @@ def test_moteurs_lus_dans_le_code():
     assert py["engine"] == "numpy" and py["entry"].startswith("numpy.")
 
 
+def test_moteurs_csharp_sans_language_info():
+    """Carnet C# sans `language_info` : le nom de noyau `.net-csharp` (et
+    non le nom de langue) ouvre la branche .NET, jamais la branche Python
+    (#36564, 19 carnets mesurés sur origin/main)."""
+    std = organ.moteurs_du_code(".net-csharp", 'Console.WriteLine("bonjour");')
+    assert std["engine"] == organ.MOTEUR_STD["csharp"]
+    paquet = organ.moteurs_du_code(
+        ".net-csharp", '#r "nuget: MathNet.Numerics"\nvar m = MathNet.Numerics;')
+    assert paquet["engine"] == "MathNet.Numerics"
+
+
+def test_moteurs_le_nom_du_paquet_ne_porte_pas_la_virgule_de_vers():
+    """Le nom du paquet NuGet s'arrête avant la virgule de version et le
+    point-virgule de séparation (`MathNet.Numerics, 5.0.0`,
+    `Google.OrTools; 9.8`) : la fiche `engines:` ne doit pas porter la
+    ponctuation de la déclaration (#36564, mesuré sur 233 carnets
+    `.net-csharp`)."""
+    src = '#r "nuget: MathNet.Numerics, 5.0.0"\n#r "nuget: Google.OrTools; 9.8"\n'
+    csharp = organ.moteurs_du_code(".net-csharp", src)
+    assert csharp["crates"] == ["Google.OrTools", "MathNet.Numerics"]
+
+
 def test_moteurs_les_crates_a_tiret_sont_lues_entieres():
     """Une crate a tiret (`num-rational`) s'ecrit `num_rational` dans le code : ni
     le moteur ni le point d'entree ne se tronquent a `num`."""
