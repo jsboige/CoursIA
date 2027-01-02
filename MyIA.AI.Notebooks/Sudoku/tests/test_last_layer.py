@@ -1,0 +1,55 @@
+"""Tests de Sudoku/scripts/last_layer.py (chantier 2 de #26242).
+
+Invariants de definition, jamais de valeurs attendues du balayage :
+
+  1. A 9 liens, ``AicBoundedSolver`` reproduit ``InferenceSolver`` a la
+     trace pres (controle negatif : la borne de reference est celle du
+     programme).
+  2. La borne mord : a 15 liens, des chaines plus longues qu'a 9 liens
+     apparaissent sur les grilles residuelles.
+"""
+
+from __future__ import annotations
+
+import ast
+import sys
+from pathlib import Path
+
+_SUDOKU = Path(__file__).resolve().parents[1]
+for _p in (str(_SUDOKU), str(_SUDOKU / "scripts")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+from inference_trace import InferenceSolver  # noqa: E402
+from frontier_report import residual  # noqa: E402
+from last_layer import AicBoundedSolver  # noqa: E402
+
+
+def _chain_lengths(solver) -> list:
+    trace = solver.solve()
+    lengths = []
+    for step in trace.steps:
+        if step.rule == "aic":
+            lengths.append(len(ast.literal_eval(step.premises.split("chaine ", 1)[1])))
+    return lengths
+
+
+def test_bound_nine_reproduces_origin():
+    left, _total = residual()
+    _corpus, puzzle = left[0]
+    origin = InferenceSolver(puzzle)
+    bounded = AicBoundedSolver(puzzle, aic_max_links=9)
+    origin_trace = origin.solve()
+    bounded_trace = bounded.solve()
+    assert [s.to_dict() for s in origin_trace.steps] == [
+        s.to_dict() for s in bounded_trace.steps]
+    assert not bounded.is_solved()
+
+
+def test_bound_fifteen_reaches_longer_chains():
+    left, _total = residual()
+    at_nine = max((_chain_lengths(AicBoundedSolver(puzzle, aic_max_links=9))
+                   for _corpus, puzzle in left[:5]), default=[])
+    at_fifteen = max((_chain_lengths(AicBoundedSolver(puzzle, aic_max_links=15))
+                      for _corpus, puzzle in left[:5]), default=[])
+    assert max(at_fifteen) > max(at_nine)
