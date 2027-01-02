@@ -88,8 +88,8 @@ discriminant non nul de 383 chiffres, et affiche les degrés de ses facteurs mod
 et 11. Le jumeau natif importe le même lake dans un kernel Lean 4 et interroge chaque énoncé
 par `#check`, `#print axioms` et `#eval`.
 
-GALOIS-00 annonce 45 minutes de lecture, GALOIS-01 60 minutes et GALOIS-02 75 minutes ; le
-capstone n'annonce pas de durée.
+Les durées de lecture que les carnets annoncent restent dans les carnets, et le catalogue
+porte la colonne. Aucune n'est reprise ici.
 
 ## Approfondissements — Licence et Recherche
 
@@ -174,9 +174,9 @@ Python, version de `sympy`. Pour retrouver une sortie à la lettre, reprendre la
 affichée ; la précaution importe pour GALOIS-01, qui désigne ses racines par
 `sympy.CRootOf(f, j)`.
 
-L'exécution committée du jumeau Python a mesuré 115,3 s pour la construction du lake et
-125,6 s pour l'interrogation de Lean, un peu moins de dix minutes en tout. Ces durées
-dépendent de la machine et de l'état du cache de Mathlib.
+La construction du lake domine le temps de rejeu du capstone. Les durées qu'il mesure
+figurent dans ses sorties committées ; elles dépendent de la machine et de l'état du cache de
+Mathlib, et aucune n'est reprise ici.
 
 ## Pour aller plus loin — Recherche
 
