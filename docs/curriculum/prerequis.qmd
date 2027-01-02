@@ -153,7 +153,7 @@ flowchart LR
   click n13 href "../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.html" "Ouvrir le carnet"
 ```
 
-Mesuré à la génération : **33 arêtes** carnet→carnet sur **20 carnets**, 0 référence(s) de prérequis non résolue(s) sur 2933. Chaque flèche se lit « le carnet source est un prérequis du carnet cible » ; le nombre d'arêtes suit la taxonomie, pas un dessin.
+Mesuré à la génération : **33 arêtes** carnet→carnet sur **20 carnets**, 0 référence(s) de prérequis non résolue(s) sur 2949. Chaque flèche se lit « le carnet source est un prérequis du carnet cible » ; le nombre d'arêtes suit la taxonomie, pas un dessin.
 Dans les détails, un nœud **arrondi** est un carnet d'une autre plage, rappelé
 comme entrée : sans lui la plage paraîtrait sans prérequis.
 
@@ -197,27 +197,27 @@ site, et la garde de fraîcheur de la PR compare le reste de la page.
 | Série | Notions citées | Carnets cités / réels | Couverture |
 |---|---|---|---|
 | BioMedecine | 47 / 47 | 3 / 37 | 8 % |
-| Compression | 142 / 142 | 23 / 51 | 45 % |
-| GameTheory | 194 / 194 | 57 / 330 | 17 % |
+| Compression | 142 / 142 | 23 / 52 | 44 % |
+| GameTheory | 194 / 194 | 57 / 331 | 17 % |
 | IIT | 67 / 67 | 16 / 232 | 6 % |
 | Planners | 111 / 111 | 26 / 34 | 76 % |
 | Probas | 135 / 135 | 34 / 138 | 24 % |
-| SciencesCalcul (`sciencescalcul-mathematiques`) | 25 / 25 | 3 / 283 | 1 % |
+| SciencesCalcul (`sciencescalcul-mathematiques`) | 25 / 25 | 3 / 287 | 1 % |
 | SciencesCalcul (`sciencescalcul-mathematiques-algebre-lineaire`) | 22 / 22 | 2 / 3 | 66 % |
 | SciencesCalcul (`sciencescalcul-mathematiques-galois`) | 41 / 41 | 5 / 5 | complète |
 | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | 84 / 84 | 14 / 17 | 82 % |
-| SciencesCalcul (`sciencescalcul-mathematiques-langlands`) | 59 / 59 | 8 / 18 | 44 % |
+| SciencesCalcul (`sciencescalcul-mathematiques-langlands`) | 59 / 59 | 8 / 20 | 40 % |
 | SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | 27 / 27 | 3 / 4 | 75 % |
 | SciencesCalcul (`sciencescalcul-mathematiques-riemann200`) | 154 / 154 | 35 / 35 | complète |
 | SciencesCalcul (`sciencescalcul-physique`) | 100 / 100 | 18 / 49 | 36 % |
 | SciencesCalcul (`sciencescalcul-physique-constructeur`) | 46 / 46 | 12 / 14 | 85 % |
 | SciencesCalcul (`sciencescalcul-physique-echelles`) | 76 / 76 | 12 / 25 | 48 % |
-| SciencesCalcul (`sciencescalcul-physique-information-quantique`) | 29 / 29 | 6 / 13 | 46 % |
+| SciencesCalcul (`sciencescalcul-physique-information-quantique`) | 29 / 29 | 6 / 22 | 27 % |
 | SciencesCalcul (`sciencescalcul-physique-integrales`) | 49 / 49 | 9 / 13 | 69 % |
 | SciencesCalcul (`sciencescalcul-physique-jauge`) | 37 / 37 | 7 / 16 | 43 % |
 | SciencesCalcul (`sciencescalcul-physique-numerique`) | 24 / 24 | 5 / 7 | 71 % |
 | SciencesCalcul (`sciencescalcul-physique-physiqueml`) | 50 / 50 | 7 / 22 | 31 % |
-| Search | 121 / 121 | 26 / 268 | 9 % |
+| Search | 130 / 130 | 34 / 268 | 12 % |
 | SymbolicAI (`semanticweb`) | 47 / 47 | 8 / 56 | 14 % |
 | SymbolicAI (`tweety`) | 26 / 26 | 5 / 41 | 12 % |
 | Z3-Linq2Z3 *(pilote)* | 227 / 227 | 20 / 20 | complète |
