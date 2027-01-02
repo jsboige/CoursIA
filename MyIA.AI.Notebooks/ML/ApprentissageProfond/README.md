@@ -88,6 +88,8 @@ Le gradient, écrit à la main, est le moteur de tout ce qui suit.
 
 **3.1** — [3.1 — Rétropropagation](DL-01-Retropropagation-Python.ipynb) · [C#](DL-01-Retropropagation-CSharp.ipynb) — **Le gradient vérifié** : différence finie vs analytique, parité exacte avec PyTorch. *Mesures dans le carnet* : écart 1,3e-11 (seuil 1e-6) ; loss initiale, premier pas et trajectoire 3000 iters identiques à 1,1e-16 près ; init nulle = gradient nul (0,500 figé).
 
+**3.1b** — [Différenciation automatique](DL-01b-Differenciation-Automatique-Python.ipynb) — Construire un graphe scalaire, parcourir ses opérations en sens inverse et additionner les contributions de chemins partagés ; comparer les gradients à PyTorch et aux différences finies. Prérequis : dérivées et rétropropagation du 3.1 ; Python et PyTorch sur CPU.
+
 ### Autour de 3.2
 
 Avec un gradient juste, la question devient comment s'en servir.
