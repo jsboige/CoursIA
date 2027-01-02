@@ -1,0 +1,11 @@
+date: '2027-01-01'
+by: myia-po-2026:CoursIA-2
+python_sha: dd4c08f756382a748f3300b830d734605c9c4dcd
+csharp_sha: 26c7e8e0fd7651b42e2cf392b0f8adf031239222
+content_python_sha: 0263d21e64a8cc8c7a652b85fc53f4765525b7d5765807843ba58af313c749aa
+content_csharp_sha: e23f341d22cc0bcc190d43da6865a40a49c2b78164b8e8730b2b7e73600d0c7f
+rust_sha: f7da8fe0080e7fa98bb7ba37957b0ac213815efc
+content_rust_sha: 6e29873910059e6ca05c4bab7a17bb1b9da318436a9ef1f876256bec285397f2
+reason: 'Lecture comparee des trois ajouts : texte identique, correlation identique
+  et sorties concordantes ; C# utilise un test conditionnel au lieu d''une assertion.'
+audit_kind: manual

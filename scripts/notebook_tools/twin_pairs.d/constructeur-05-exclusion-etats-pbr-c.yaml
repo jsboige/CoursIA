@@ -2,10 +2,13 @@
   family: SciencesCalcul/Physique/Constructeur
   python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-05-Exclusion-Etats-PBR-Python.ipynb
   csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-05-Exclusion-Etats-PBR-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-05-Exclusion-Etats-PBR-Rust.ipynb
   parity_level: semantic
   engines:
       python: {engine: "NumPy", entry: "importe par le jumeau Python (cellules 3) : numpy"}
       csharp: {engine: "MathNet.Numerics", entry: "paquets NuGet lus dans ses cellules : MathNet.Numerics 5.0.0 ; calcul ecrit dans le carnet, aucun appel a Python (11 cellule(s) de code)"}
+      rust: {engine: "Rust (bibliotheque standard, edition 2021)", entry: "aucun paquet externe : la seule bibliotheque standard de Rust ; calcul ecrit dans le carnet (11 cellule(s) de code), noyau evcxr"}
   implementation_independence: distinct-engines
   known_differences:
     - "Enregistrement de livraison (myia-po-2025:roo-extensions, harnais nb_coder stages 0-5) : portage C# de Constructeur-05-Exclusion-Etats-PBR-Python.ipynb. Execution reelle sur kernel .net-csharp : 11 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957). Parite semantic : portage C# ecrit a la main, sans appel a Python lu dans ses cellules (ni Python.Runtime, ni Py.Import, ni PythonEngine) ; paquets NuGet lus dans ses cellules : MathNet.Numerics 5.0.0. Moteurs lus dans les imports seuls (une cellule ne dit pas si un paquet fait le travail du carnet ou s'il aide seulement le calcul ecrit) : valeur a confirmer par qui a lu le portage. Aucun verdict de pont porte : jugement de premiere main, laisse a la review."
+    - "2027-01-01 (myia-po-2025:CoursIA) — Le cote Rust utilise la seule bibliotheque standard : le generateur pseudo-aleatoire est `xorshift64*` avec la methode polaire de Marsaglia (le Python utilise le PCG64 de NumPy, le C# son propre tirage), donc la marge `p - w` de la regle de Born differe (0.0003 en Rust, 0.0015 en Python, 0.0046 en C#) alors que l'ecart a la regle reste a 1.11e-16 sur les trois cotes ; les residus d'amplitude des tableaux different dans l'ordre de la 1e-15 a 1e-17 selon l'ordre de sommation, les valeurs lues dans les tables sont bornees et non imposees chiffre a chiffre."

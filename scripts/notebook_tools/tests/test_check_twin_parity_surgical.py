@@ -68,6 +68,13 @@ def _entry_files() -> list[Path]:
 
     Echoue -- ne skippe pas -- si le registre est introuvable ou vide : c'est
     la regression #8586 elle-meme.
+
+    La decouverte delegue a `twin_parity_base.discover_fiches` (la regle de
+    production) au lieu de reimplementer un `glob` plat : en disposition
+    miroir (#31742) les descripteurs vivent dans des sous-repertoires et les
+    fichiers d'audit (`NNNN-20YY-`) doivent etre ecartes par nom. Un glob plat
+    ici rendait `loaded_names` strictement plus large que la fixture des que
+    la premiere famille migrait (rouge sur #36386).
     """
     if not REGISTRY_DIR.is_dir():
         pytest.fail(

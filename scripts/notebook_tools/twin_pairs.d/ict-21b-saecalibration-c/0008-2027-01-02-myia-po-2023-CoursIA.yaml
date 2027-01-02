@@ -1,0 +1,9 @@
+date: '2027-01-02'
+by: myia-po-2023:CoursIA
+python_sha: ddcc7b4fc80a7e96599a32034e976ebd79f382c4
+csharp_sha: 6755daeaf02bc97b3365a04fe7dd0501fd0c119f
+content_python_sha: a27ca9bf93e55220dc6ae5d36153de6fb4f2d06d24fd3a350ea2353d4978440d
+content_csharp_sha: 4da8521894e3e7035af708bbae38f01e5f3db0423045fa941ddc35e39245b182
+reason: Reexecution et clarification des echelles SVG ; valeurs numeriques inchangees
+  et comparaison des vingt couples conservee
+audit_kind: manual

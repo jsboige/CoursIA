@@ -38,6 +38,7 @@ pas sur main : c'est origin qui le porte).
 """
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import sys
@@ -288,6 +289,9 @@ class TestSixCasRefuse:
         wt = fx.wts["feat/pushed"]
         _sans_pr(monkeypatch)
         _tip_distant(monkeypatch, "ok", fx.sha_pushed)
+        # mtime reel contre horloge gelee : sans recalage, l'age du
+        # worktree depasserait la fenetre de 6 h (#36374).
+        os.utime(wt, (pmw.time.time(), pmw.time.time()))
 
         st = pmw.diagnose_worktree(str(wt), str(fx.clone),
                                    activity_window_h=6.0)
