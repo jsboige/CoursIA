@@ -146,6 +146,19 @@ def test_indexes_of_names() -> None:
     assert org.new_index_of("3.9-C.ipynb") is None
     assert org.new_index_of("DL.ipynb") is None
 
+    # Forme large : l'index d'une serie a prefixe est le couple serie-index.
+    # La forme etroite (``old_index_of``) reste celle de l'organe de reecriture.
+    assert org.old_index_of("ICT-18-ArrowOfTime.ipynb") is None
+    assert org.series_index_of("ICT-18-ArrowOfTimeReversibilization-CSharp.ipynb") == "ICT-18"
+    assert org.series_index_of("GameTheory-23b-Capstone-X.ipynb") == "GameTheory-23b"
+    assert org.series_index_of("3.9-Compression.ipynb") is None
+    assert org.series_index_of("3D_CNN.ipynb") is None
+    assert org.series_index_of("DL.ipynb") is None
+    assert org.series_index_of("ICT-18b-Fleche.ipynb") == "ICT-18b"
+    assert org.legacy_index_of("ICT-18-ArrowOfTime.ipynb") == "ICT-18"
+    assert org.legacy_index_of("03_CRF_Etiquetage_Sequentiel.ipynb") == "03"
+    assert org.legacy_index_of("Compression.ipynb") is None
+
 
 def test_label_carries_old_index() -> None:
     assert org.label_carries("3.9", "3.9")
@@ -178,6 +191,147 @@ def test_series_prefix_with_space_is_aligned() -> None:
     rag = {"RAG-01-Hands-On-Grounding-Python.ipynb": ["01-Hands-On-Grounding.ipynb"]}
     assert org.scan_text("[RAG 01 — Hands-On](RAG-01-Hands-On-Grounding-Python.ipynb)", "t.md", rag) == []
     assert len(org.scan_text("[01 — Hands-On](RAG-01-Hands-On-Grounding-Python.ipynb)", "t.md", rag)) == 1
+
+
+def test_ledger_lit_les_anciens_noms_a_prefixe_de_serie(tmp_path: Path) -> None:
+    """Une serie qui preface ses carnets garde la chaine de ses renumerotations.
+
+    L'index etait lu sur le premier segment du nom seul : ``ICT`` n'est pas
+    un nombre, la chaine restait vide et la mesure rendait zero sur toute la
+    famille (28 carnets d'ICT-Series apres la bande G4, #34189).
+    """
+    ledger = tmp_path / "ledger"
+    ledger.mkdir()
+    (ledger / "g4.tsv").write_text(
+        "ancien\tnouveau\tdate\tlane\n"
+        "ICT/ICT-18-ArrowOfTime.ipynb\tICT/ICT-14-ArrowOfTime.ipynb\t2026-12-23\tlane\n"
+        "ICT/ICT-14-FreeEnergySurprise-Python.ipynb\tICT/ICT-10-FreeEnergySurprise-Python.ipynb\t2026-12-23\tlane\n",
+        encoding="utf-8",
+    )
+    chains = org.load_rename_chains(ledger)
+    assert chains == {
+        "ICT-14-ArrowOfTime.ipynb": ["ICT-18-ArrowOfTime.ipynb"],
+        "ICT-10-FreeEnergySurprise-Python.ipynb": ["ICT-14-FreeEnergySurprise-Python.ipynb"],
+    }
+    assert org.chain_indexes(chains["ICT-10-FreeEnergySurprise-Python.ipynb"]) == ["ICT-14"]
+
+
+def test_changement_de_titre_a_index_constant_ne_cree_pas_de_dette(tmp_path: Path) -> None:
+    """L'ancetre qui porte deja l'index canonique n'entre pas dans la chaine.
+
+    Dans une serie a prefixe tout nom porte un index : un changement de titre
+    (``ICT-14-ArrowOfTime -> ICT-14-ArrowOfTimeReversibilization-Python``) ne
+    laisse aucun index perime. Le parcours continue vers les ancetres plus
+    anciens, eux, porteurs d'un autre index.
+    """
+    ledger = tmp_path / "ledger"
+    ledger.mkdir()
+    (ledger / "g4.tsv").write_text(
+        "ancien\tnouveau\tdate\tlane\n"
+        "ICT/ICT-18-ArrowOfTime.ipynb\tICT/ICT-14-ArrowOfTime.ipynb\t2026-12-23\tlane\n",
+        encoding="utf-8",
+    )
+    (ledger / "titre.tsv").write_text(
+        "ancien\tnouveau\tdate\tlane\n"
+        "ICT/ICT-14-ArrowOfTime.ipynb\tICT/ICT-14-ArrowOfTimeReversibilization-Python.ipynb\t2026-12-30\tlane\n",
+        encoding="utf-8",
+    )
+    chains = org.load_rename_chains(ledger)
+    assert chains == {
+        "ICT-14-ArrowOfTime.ipynb": ["ICT-18-ArrowOfTime.ipynb"],
+        "ICT-14-ArrowOfTimeReversibilization-Python.ipynb": ["ICT-18-ArrowOfTime.ipynb"],
+    }
+
+    seul = tmp_path / "seul"
+    seul.mkdir()
+    (seul / "titre.tsv").write_text(
+        "ancien\tnouveau\tdate\tlane\n"
+        "ICT/ICT-14-ArrowOfTime.ipynb\tICT/ICT-14-ArrowOfTimeReversibilization-Python.ipynb\t2026-12-30\tlane\n",
+        encoding="utf-8",
+    )
+    chains = org.load_rename_chains(seul)
+    assert chains == {"ICT-14-ArrowOfTimeReversibilization-Python.ipynb": []}
+    target = "ICT-14-ArrowOfTimeReversibilization-Python.ipynb"
+    assert org.scan_text("[ICT-14 — Flèche du temps](%s)" % target, "t.md", chains) == []
+
+
+def test_serie_a_prefixe_le_prefixe_ne_masque_pas_un_index_perime() -> None:
+    """Le prefixe figure dans tout libelle de la serie : il ne prouve rien.
+
+    Un index y se recycle : ``ICT-14`` a designe l'energie libre (devenue
+    ``ICT-10``) avant de designer la fleche du temps (ancienne ``ICT-18``).
+    Seule la CIBLE dit quel index est perime.
+    """
+    chains = {
+        "ICT-14-ArrowOfTimeReversibilization-Python.ipynb": [
+            "ICT-18-ArrowOfTimeReversibilization-Python.ipynb"
+        ],
+        "ICT-10-FreeEnergySurprise-Python.ipynb": ["ICT-14-FreeEnergySurprise-Python.ipynb"],
+    }
+    arrow = "ICT-14-ArrowOfTimeReversibilization-Python.ipynb"
+    free = "ICT-10-FreeEnergySurprise-Python.ipynb"
+
+    perimes = "voir [ICT-18 — Flèche du temps](%s) puis [ICT-14 — Énergie libre](%s)" % (arrow, free)
+    findings = org.scan_text(perimes, "t.md", chains)
+    assert [(f["old_index"], f["new_index"]) for f in findings] == [
+        ("ICT-18", "ICT-14"),
+        ("ICT-14", "ICT-10"),
+    ]
+
+    alignes = [
+        "[ICT-14 — Flèche du temps](%s)" % arrow,
+        "[ICT-10 — Énergie libre](%s)" % free,
+        "[ICT-14b — Budget de réversibilité](%s)" % arrow,
+        "[ICT 14 — flèche du temps](%s)" % arrow,
+        "[Flèche du temps](%s)" % arrow,
+        "[14 — Flèche du temps](%s)" % arrow,
+    ]
+    for text in alignes:
+        assert org.scan_text(text, "t.md", chains) == [], text
+
+    # La forme courte ne vaut que pour l'index courant : le numero ancien en
+    # tete reste une dette.
+    restes = org.scan_text("[18 — Flèche du temps](%s)" % arrow, "t.md", chains)
+    assert [finding["old_index"] for finding in restes] == ["ICT-18"]
+
+
+def test_serie_a_prefixe_long_forme_courte_et_provenance_annoncee() -> None:
+    """``05b — Ondelettes 1D (ex WS-00a)`` est a jour ; ``WS-00a — …`` ne l'est pas.
+
+    La serie passe d'un prefixe court (``WS``) a un prefixe long
+    (``SignalProcessing``) et affiche le numero seul. L'ancien index y est une
+    provenance annoncee, pas un identifiant que le lecteur suivrait.
+    """
+    target = "SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb"
+    chains = {target: ["WS-00a-Ondelettes-1D-Python.ipynb"]}
+    alignes = [
+        "[05b — Ondelettes 1D (ex WS-00a)](%s)" % target,
+        "[SignalProcessing 05b — Ondelettes 1D (ex WS-00a)](%s)" % target,
+        "[SignalProcessing-05b — Ondelettes 1D](%s)" % target,
+    ]
+    for text in alignes:
+        assert org.scan_text(text, "t.md", chains) == [], text
+
+    restes = org.scan_text("[WS-00a — Ondelettes 1D](%s)" % target, "t.md", chains)
+    assert [(finding["old_index"], finding["new_index"]) for finding in restes] == [
+        ("WS-00a", "SignalProcessing-05b")
+    ]
+
+
+def test_chaine_mixte_index_puis_prefixe_de_serie() -> None:
+    """``13-Epsilon -> ICT-13-Epsilon -> ICT-09-EpsilonMachine`` : les deux index se lisent."""
+    chains = {
+        "ICT-09-EpsilonMachine-Python.ipynb": [
+            "ICT-13-Epsilon.ipynb",
+            "13-Epsilon.ipynb",
+        ]
+    }
+    target = "ICT-09-EpsilonMachine-Python.ipynb"
+    assert org.chain_indexes(chains[target]) == ["ICT-13", "13"]
+    assert [f["old_index"] for f in org.scan_text("[ICT-13](%s)" % target, "t.md", chains)] == ["ICT-13"]
+    assert [f["old_index"] for f in org.scan_text("[13](%s)" % target, "t.md", chains)] == ["13"]
+    for text in ["[ICT-09 — machine epsilon](%s)" % target, "[ICT 09](%s)" % target]:
+        assert org.scan_text(text, "t.md", chains) == [], text
 
 
 def test_scan_tree_reads_prose_and_markdown_cells_only(tmp_path: Path) -> None:

@@ -13,6 +13,13 @@ signale les liens dont le libelle porte encore l'un de ces index.
 Module pur : il ne modifie rien. Un correctif se fait par un organe distinct
 (le meme qui connait les formes de libelle), la mesure reste la brique de base.
 
+Deux formes d'ancien index sont lues : l'index en tete (``3.9``, ``04_CRF``)
+et, quand la SERIE preface ses carnets, le couple serie-index (``ICT-18``,
+``GameTheory-23b``). Dans une telle serie un index se recycle : ``ICT-14`` a
+designe l'energie libre (devenue ``ICT-10``) avant de designer la fleche du
+temps (ancienne ``ICT-18``). La mesure rattache donc chaque libelle a la
+chaine de SA cible, jamais a l'index seul.
+
 Usage :
 
     python scripts/notebook_tools/check_stale_index_labels.py
@@ -46,6 +53,18 @@ LINK_RE = re.compile(
 #: que les autres (``03-CRF``), sinon la chaine des renommages s'arrete a
 #: moitie et le lecteur ne voit jamais l'index d'origine (#35398).
 OLD_INDEX_RE = re.compile(r"^(?P<index>\d+(?:\.\d+)?[a-z]?)(?=[-_.]|$)")
+
+#: Ancien index d'une serie qui preface ses carnets : le couple serie-index
+#: (``ICT-18``, ``GameTheory-23b``). L'index en tete seul ne le voit pas --
+#: ``ICT`` n'est pas un nombre -- et la chaine d'un carnet renomme dans une
+#: telle serie restait vide : la mesure rendait zero sur toute la famille.
+SERIES_OLD_INDEX_RE = re.compile(
+    r"^(?P<series>[A-Za-z][A-Za-z0-9]*)-(?P<index>\d+[a-z]?)(?=[-.]|$)"
+)
+
+#: Numero courant en forme COURTE, en tete d'un libelle : ``05b — Ondelettes
+#: 1D (ex WS-00a)``. Une serie a prefixe long y affiche le numero seul.
+SHORT_INDEX_LEAD_RE = re.compile(r"^\s*(?P<index>\d+[a-z]?)(?![\w])")
 
 #: Dossiers ou la mesure n'a pas de sens (dependances, artefacts, scratch).
 SKIP_DIRS = {".git", ".tmp", ".lake", "node_modules", "dist", "build", "site", "__pycache__"}
@@ -81,6 +100,11 @@ def load_rename_chains(ledger_dir: Path = LEDGER_DIR) -> dict[str, list[str]]:
 
     Le registre peut contenir une boucle (``A -> B`` et ``B -> A``) : le
     parcours s'arrete sur le dernier maillon sur, jamais en boucle.
+
+    Un ancetre qui porte deja l'index CANONIQUE du carnet n'entre pas dans la
+    chaine (``CV-01-Conv -> CV-01-Conv-Python``, ``ICT-14-Fleche ->
+    ICT-14-ArrowOfTime``) : un changement de titre a index constant ne laisse
+    aucun index perime, et le parcours continue vers ses propres ancetres.
     """
     if not ledger_dir.is_dir():
         return {}
@@ -107,7 +131,7 @@ def load_rename_chains(ledger_dir: Path = LEDGER_DIR) -> dict[str, list[str]]:
     for new_name, old_name in pairs:
         previous = predecessor.get(new_name)
         if previous is None or (
-            old_index_of(old_name) is not None and old_index_of(previous) is None
+            legacy_index_of(old_name) is not None and legacy_index_of(previous) is None
         ):
             predecessor[new_name] = old_name
 
@@ -115,8 +139,10 @@ def load_rename_chains(ledger_dir: Path = LEDGER_DIR) -> dict[str, list[str]]:
     for new_name, candidate in predecessor.items():
         seen = {new_name, candidate}
         chain: list[str] = []
+        current = new_index_of(new_name)
         while True:
-            if old_index_of(candidate) is not None and candidate not in chain:
+            index = legacy_index_of(candidate)
+            if index is not None and index != current and candidate not in chain:
                 chain.append(candidate)
             if candidate not in predecessor:
                 break
@@ -137,7 +163,7 @@ def chain_indexes(chain: list[str]) -> list[str]:
     """
     indexes: list[str] = []
     for name in chain:
-        index = old_index_of(name)
+        index = legacy_index_of(name)
         if index and index not in indexes:
             indexes.append(index)
     return indexes
@@ -150,10 +176,40 @@ def old_index_of(old_name: str) -> str | None:
     premier tiret. Un nom dont l'index est suivi d'un tiret bas
     (``03_CRF_Etiquetage_Sequentiel``) est reconnu comme les autres : c'est
     l'index que le lecteur suit encore dans ses libelles.
+
+    Cette fonction ne lit PAS l'index d'une serie a prefixe (``ICT-18``).
+    Elle reste la forme etroite, celle qu'importe l'organe de reecriture
+    (`fix_stale_index_labels.py`), qui n'a pas encore la garde des index
+    recycles : sur ces familles il s'arrete en echec ferme (sortie 2) plutot
+    que de reecrire un index courant. La lecture large est ``legacy_index_of``.
     """
     stem = old_name[:-6] if old_name.endswith(".ipynb") else old_name
     match = OLD_INDEX_RE.match(stem.split("-")[0])
     return match.group("index") if match else None
+
+
+def series_index_of(old_name: str) -> str | None:
+    """Index ``<Serie>-<NN>`` du nom ancien d'une serie a prefixe, ou ``None``.
+
+    ``ICT-18-ArrowOfTime`` rend ``ICT-18``, ``GameTheory-23b-X`` rend
+    ``GameTheory-23b``. Le prefixe fait partie de l'index : dans une telle
+    serie il est le seul a distinguer deux series, et l'index nu s'y recycle
+    d'un carnet a l'autre.
+    """
+    stem = old_name[:-6] if old_name.endswith(".ipynb") else old_name
+    match = SERIES_OLD_INDEX_RE.match(stem)
+    if not match:
+        return None
+    return "%s-%s" % (match.group("series"), match.group("index"))
+
+
+def legacy_index_of(old_name: str) -> str | None:
+    """Index que le lecteur suivait dans l'ancien nom, quelle que soit sa forme.
+
+    Index en tete (``3.9``) ou couple serie-index (``ICT-18``) : la chaine des
+    renommages et la mesure lisent cette forme large.
+    """
+    return old_index_of(old_name) or series_index_of(old_name)
 
 
 def new_index_of(new_name: str) -> str | None:
@@ -188,12 +244,28 @@ def label_carries(label: str, index: str) -> bool:
     return bool(re.search(r"(?<![\w.-])" + re.escape(index) + r"(?![\w])", label))
 
 
+def leads_with_short_index(label: str, new_index: str) -> bool:
+    """Le libelle commence-t-il par le numero courant, sans le prefixe de serie ?
+
+    Une serie a prefixe long affiche souvent le numero seul en tete de libelle
+    (``05b — Ondelettes 1D (ex WS-00a)`` vers ``SignalProcessing-05b-...``).
+    Ce libelle est a jour : l'ancien index y est une PROVENANCE annoncee
+    (``ex``), pas un identifiant que le lecteur suivrait. La forme courte
+    n'est acceptee qu'en tete, la ou se lit l'identifiant affiche : un nombre
+    pris au milieu d'un titre n'est pas un index.
+    """
+    match = SHORT_INDEX_LEAD_RE.match(label)
+    return bool(match) and match.group("index") == new_index.split("-", 1)[1]
+
+
 def scan_text(text: str, origin: str, chains: dict[str, list[str]]) -> list[dict[str, Any]]:
     """Signale les liens d'un texte dont le libelle porte un index perime.
 
     Un lien est signale des que son libelle porte l'un des index de la
     chaine des renommages du carnet vise : la chaine entiere est examinee,
-    pas seulement son maillon le plus ancien.
+    pas seulement son maillon le plus ancien. Dans une serie a prefixe, un
+    numero seul en tete de libelle compte comme l'index qu'il abrege, pour
+    l'index courant comme pour un index perime.
     """
     findings: list[dict[str, Any]] = []
     for match in LINK_RE.finditer(text):
@@ -208,19 +280,38 @@ def scan_text(text: str, origin: str, chains: dict[str, list[str]]) -> list[dict
         if not indexes or not new_index:
             continue
         lowered = label.lower()
-        if new_index.lower() in lowered:
+        series = new_index.split("-")[0].lower()
+        # Les ancetres d'une serie a prefixe portent un index de la forme
+        # ``<Serie>-<NN>``. Quand c'est la meme serie, le prefixe figure dans
+        # TOUT libelle, perime ou non : il ne prouve rien.
+        prefixed = any("-" in index for index in indexes)
+        same_series = any(index.lower().startswith(series + "-") for index in indexes)
+        if not same_series and new_index.lower() in lowered:
             continue
-        # ``RAG 01`` designe ``RAG-01`` : le prefixe de serie est la, seul le
-        # separateur differe. Ce libelle n'est pas perime.
-        if new_index.split("-")[0].lower() in lowered:
+        if not same_series and series in lowered:
+            # ``RAG 01`` designe ``RAG-01`` : le prefixe de serie est la, seul le
+            # separateur differe. Ce libelle n'est pas perime.
             continue
-        carried = None
-        for old_index in indexes:
-            if old_index == new_index:
-                continue
-            if label_carries(label, old_index):
-                carried = old_index
-                break
+        # Index courant : jeton isole en forme longue (``ICT-14b`` ne l'est pas
+        # pour un carnet ``ICT-14``) ou numero seul en tete de libelle ; sinon
+        # la cible tranche.
+        if prefixed and label_carries(label, new_index):
+            continue
+        if prefixed and leads_with_short_index(label, new_index):
+            continue
+        stale = [index for index in indexes if index != new_index]
+        # Le jeton exact d'abord : sur une chaine mixte (``13`` puis ``ICT-13``),
+        # ``[13]`` designe l'index en tete, pas sa forme prefixee.
+        carried = next(
+            (index for index in stale if label_carries(label, index)), None
+        )
+        if carried is None and prefixed:
+            # Le numero seul en tete vaut comme dette : ``18 — Fleche du temps``
+            # sur un carnet devenu ``ICT-14``.
+            carried = next(
+                (index for index in stale if leads_with_short_index(label, index)),
+                None,
+            )
         if carried is None:
             continue
         findings.append({
@@ -323,11 +414,55 @@ def _self_test() -> int:
             print("ECHEC : faux positif sur %r" % text, file=sys.stderr)
             return 1
 
+    # Serie a prefixe : l'ancien index est le couple serie-index, et le
+    # prefixe -- present dans tout libelle de la serie -- ne masque plus un
+    # index perime. Un index recycle se lit sur la CIBLE : ``ICT-14`` est
+    # l'ancien index de l'energie libre et l'index courant de la fleche du
+    # temps.
+    serie = {
+        "ICT-14-ArrowOfTime-Python.ipynb": ["ICT-18-ArrowOfTime-Python.ipynb"],
+        "ICT-10-FreeEnergy-Python.ipynb": ["ICT-14-FreeEnergy.ipynb"],
+    }
+    arrow = "ICT-14-ArrowOfTime-Python.ipynb"
+    free = "ICT-10-FreeEnergy-Python.ipynb"
+    stale = scan_text(
+        "[ICT-18 — Fleche du temps](%s) puis [ICT-14 — Energie libre](%s)" % (arrow, free),
+        "t.md",
+        serie,
+    )
+    if [finding["old_index"] for finding in stale] != ["ICT-18", "ICT-14"]:
+        print("ECHEC : les libelles perimes de la serie a prefixe n'ont pas ete signales", file=sys.stderr)
+        return 1
+    for text in (
+        "[ICT-14 — Fleche du temps](%s)" % arrow,
+        "[ICT-10 — Energie libre](%s)" % free,
+        "[ICT-14b — Budget](%s)" % arrow,
+        "[14 — Fleche du temps](%s)" % arrow,
+    ):
+        if scan_text(text, "t.md", serie):
+            print("ECHEC : faux positif sur %r" % text, file=sys.stderr)
+            return 1
+
+    # Forme courte en tete de libelle : l'ancien index y est une provenance
+    # annoncee (``ex``), pas une dette ; seul un libelle qui n'affiche pas
+    # l'index courant est signale.
+    ondelettes = {"SignalProcessing-05b-Ondelettes-1D-Python.ipynb": ["WS-00a-Ondelettes-1D.ipynb"]}
+    cible = "SignalProcessing-05b-Ondelettes-1D-Python.ipynb"
+    if scan_text("[05b — Ondelettes 1D (ex WS-00a)](%s)" % cible, "t.md", ondelettes):
+        print("ECHEC : faux positif sur un libelle a forme courte", file=sys.stderr)
+        return 1
+    if len(scan_text("[WS-00a — Ondelettes 1D](%s)" % cible, "t.md", ondelettes)) != 1:
+        print("ECHEC : le libelle a ancien index WS n'a pas ete signale", file=sys.stderr)
+        return 1
+    if len(scan_text("[18 — Fleche du temps](%s)" % arrow, "t.md", serie)) != 1:
+        print("ECHEC : le numero ancien en forme courte n'a pas ete signale", file=sys.stderr)
+        return 1
+
     if load_rename_chains(LEDGER_DIR) == {}:
         print("ECHEC : registre des renommages vide ou illisible", file=sys.stderr)
         return 1
 
-    print("SELF-TEST OK : 2 positifs, 5 negatifs, registre lu")
+    print("SELF-TEST OK : 6 positifs, 9 negatifs, registre lu")
     return 0
 
 
