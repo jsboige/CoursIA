@@ -1,0 +1,10 @@
+date: '2027-01-01'
+by: myia-po-2027:CoursIA-2
+python_sha: b29b56cfcf8c7e9cd0085af81d3ea28b3ab928e6
+csharp_sha: 3339d4a4c0a817d29b5492ad7b4b797cc4ccbba8
+content_python_sha: 2703e1d2230028aca9293782e759d8998a1a09559f078c2661124bc773c1eb1a
+content_csharp_sha: 512db5f7fc4d493ddebc600da89b6e33883e6a22d86aa05c1c1129c7c743f02a
+reason: 'PR commune #36491 (#18874) : cure print-verbatim cote Python PyMC-11 fournee
+  print-verbatim ; jumeau C# non touche par cette fournee, relie firsthand. Attestation
+  unique dans la PR commune.'
+audit_kind: manual

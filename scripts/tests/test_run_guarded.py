@@ -1070,8 +1070,10 @@ def test_gpu_hold_publie_par_une_autre_lane_refuse_le_lancement(guarded, tmp_pat
         _cmd_ok([sys.executable, organ, "init", "--state-dir", str(state),
                  "--ledger", "gpu-reservation", "--apply"])
 
-    # A pose et PUBLIE un hold vivant, par l'organe reel.
-    now = datetime.now(timezone.utc)
+    # A pose et PUBLIE un hold vivant, par l'organe reel. Horloge reelle :
+    # l'organe est exerce en sous-processus, qui lit l'horloge reelle
+    # (#36374).
+    now = datetime.fromtimestamp(time.time_ns() / 1e9, timezone.utc)
     stamp = lambda h: (now + timedelta(hours=h)).strftime("%Y-%m-%dT%H:%M:%SZ")  # noqa: E731
     _cmd_ok([sys.executable, organ, "append", "--ledger", "gpu-reservation",
              "--entity", "myia-ai-01#gpu2", "--actor", "myia-ai-01:CoursIA",

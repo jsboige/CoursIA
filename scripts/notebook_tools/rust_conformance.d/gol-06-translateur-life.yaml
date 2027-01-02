@@ -1,0 +1,246 @@
+# Conformité différentielle de GOL-06-Translateur-Life (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Empreinte des lignes de tolérance lues à la génération : 0799565def9fce0b
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c2: lignes d'environnement (versions) en tête, non mesurées (1 côté Python, 1 côté Rust)
+#   - c2_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#36541, Tolerances, cellule 2) : invariants, pas le commite : la cellule Rust affiche sa propre ligne d'environnement (Rust, bibliotheque standard seule) ; aucun numero de version ni etat de generateur n'est repris
+#   - c4_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#36541, Tolerances, cellule 4) : invariants, pas le commite : la cellule Rust enumere les memes configurations dans le meme ordre, en gardant les memes densites, et affiche le nombre de configurations testees, le nombre de translateurs trouves et les dix premiers sous sa propre forme ; les deux compteurs sont des resultats du carnet
+#   - c7_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#36541, Tolerances, cellule 7) : invariants, pas le commite : la cellule Rust compare chaque translateur aux vingt-cinq translations toriques du glider, enonce qu'aucun ne coincide, et garde le premier translateur trouve comme certificat ; les grilles sont affichees sous sa propre forme
+#   - c9_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#36541, Tolerances, cellule 9) : invariants, pas le commite : la cellule Rust regroupe les translateurs par cle canonique, affiche le nombre de classes et l'effectif de chacune (25, 25, 25, 25 et 5), dit lesquelles sont dans l'orbite du glider, et montre que le representant de la derniere est stable sur huit pas ; les grilles sont affichees sous sa propre forme
+#   - c12_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#36541, Tolerances, cellule 12) : invariants, pas le commite : la cellule Rust verifie par une seconde implementation que l'evolution sur huit periodes du translateur egale sa translation par (2, -2), affiche la ligne de certificat et l'encodage pret pour Lean sous sa propre forme
+- name: "GOL-06-Translateur-Life"
+  family: "SciencesCalcul/Informatique/Automata"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-06-Translateur-Life-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-06-Translateur-Life-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-06-Translateur-Life-Rust.ipynb
+  measures:
+    - id: c2_text
+      description: "Sortie de la cellule 2, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "\\A(?:[ \\t]*\\r?\\n)*(?:(?:\\bPython[^\\S\\r\\n]+3\\.\\d+|\\bversion\\b[^\\S\\r\\n]*[:=]?[^\\S\\r\\n]*v?\\d+\\.\\d+|(?m:^[^\\S\\r\\n]*[\\w.-]+[^\\S\\r\\n]*[:=][^\\S\\r\\n]*v?\\d+\\.\\d+\\.\\d+[^\\S\\r\\n]*\\r?$)|(?m:^[^\\S\\r\\n]*configuration[^\\S\\r\\n]+(?:termin[ée]e?|charg[ée]e?|pr[êe]te?|ok)\\b)|[^\\n]*?[A-Za-z_][\\w.-]*(?:[^\\S\\r\\n]*[:=]+[^\\S\\r\\n]*|[^\\S\\r\\n]+)v?\\d+\\.\\d+\\.\\d+[^\\n]*?[A-Za-z_][\\w.-]*(?:[^\\S\\r\\n]*[:=]+[^\\S\\r\\n]*|[^\\S\\r\\n]+)v?\\d+\\.\\d+\\.\\d+|(?im:^(?=[^\\n]*\\b(?:numpy|matplotlib|networkx|scipy|pandas|pulp|nashpy|seaborn|scikit-learn|sklearn|sympy|ortools|statsmodels|torch|tqdm|numba|plotly|pyspiel|open_spiel|python)\\b)(?=[^\\n]*(?:\\d\\.\\d+\\.\\d|\\bimport|\\bcharg|\\bversion|\\bloaded|\\bconfiguration|\\benvironne?ment[^\\S\\r\\n]+pr[êe]t|\\bpython[^\\S\\r\\n]*[:=]?[^\\S\\r\\n]*3\\.))(?:[,;|:=/()+&·•—–.!✓✔✅*-]|[^\\S\\r\\n])*(?:(?:numpy|matplotlib|networkx|scipy|pandas|pulp|nashpy|seaborn|scikit-learn|sklearn|sympy|ortools|statsmodels|torch|tqdm|numba|plotly|pyspiel|open_spiel|python|itertools|dataclasses|collections|functools|typing|random|math|json|time|heapq|copy|abc|statistics|fractions|pathlib|stdlib|only|np|plt|nx|pd|imports?|import[ée]e?s?|loaded|ok|r[ée]ussis?|charg[ée]e?s?|pr[êe]te?s?|versions?|configuration|termin[ée]e?s?|environne?ment|et|and)(?!\\w)|(?:graine|seed)[^\\S\\r\\n]*[:=]?[^\\S\\r\\n]*\\d+|v?\\d+\\.\\d+(?:\\.\\d+)?(?:[a-z]+\\d*)?(?!\\w|\\.\\d))(?:(?:[,;|:=/()+&·•—–.!✓✔✅*-]|[^\\S\\r\\n])+(?:(?:numpy|matplotlib|networkx|scipy|pandas|pulp|nashpy|seaborn|scikit-learn|sklearn|sympy|ortools|statsmodels|torch|tqdm|numba|plotly|pyspiel|open_spiel|python|itertools|dataclasses|collections|functools|typing|random|math|json|time|heapq|copy|abc|statistics|fractions|pathlib|stdlib|only|np|plt|nx|pd|imports?|import[ée]e?s?|loaded|ok|r[ée]ussis?|charg[ée]e?s?|pr[êe]te?s?|versions?|configuration|termin[ée]e?s?|environne?ment|et|and)(?!\\w)|(?:graine|seed)[^\\S\\r\\n]*[:=]?[^\\S\\r\\n]*\\d+|v?\\d+\\.\\d+(?:\\.\\d+)?(?:[a-z]+\\d*)?(?!\\w|\\.\\d)))*(?:[,;|:=/()+&·•—–.!✓✔✅*-]|[^\\S\\r\\n])*\\r?$)|(?im:^(?=[^\\n]*\\b(?:rust|rustc|evcxr)\\b)(?=[^\\n]*(?:))(?:[,;|:=/()+&·•—–.!✓✔✅*-]|[^\\S\\r\\n])*(?:(?:rust|rustc|evcxr|std|stdlib|only|seule?s?|seulement|biblioth[èe]que|library|standard|sans|aucune?|crates?|externes?|[ée]dition|20\\d\\d|imports?|import[ée]e?s?|loaded|ok|r[ée]ussis?|charg[ée]e?s?|pr[êe]te?s?|versions?|configuration|termin[ée]e?s?|environne?ment|et|and)(?!\\w)|(?:graine|seed)[^\\S\\r\\n]*[:=]?[^\\S\\r\\n]*\\d+|v?\\d+\\.\\d+(?:\\.\\d+)?(?:[a-z]+\\d*)?(?!\\w|\\.\\d))(?:(?:[,;|:=/()+&·•—–.!✓✔✅*-]|[^\\S\\r\\n])+(?:(?:rust|rustc|evcxr|std|stdlib|only|seule?s?|seulement|biblioth[èe]que|library|standard|sans|aucune?|crates?|externes?|[ée]dition|20\\d\\d|imports?|import[ée]e?s?|loaded|ok|r[ée]ussis?|charg[ée]e?s?|pr[êe]te?s?|versions?|configuration|termin[ée]e?s?|environne?ment|et|and)(?!\\w)|(?:graine|seed)[^\\S\\r\\n]*[:=]?[^\\S\\r\\n]*\\d+|v?\\d+\\.\\d+(?:\\.\\d+)?(?:[a-z]+\\d*)?(?!\\w|\\.\\d)))*(?:[,;|:=/()+&·•—–.!✓✔✅*-]|[^\\S\\r\\n])*\\r?$))[^\\n]*(?:\\r?\\n|\\Z)(?:[ \\t]*\\r?\\n)*){0,6}\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#36541, Tolerances, cellule 2) : invariants, pas le commite : la cellule Rust affiche sa propre ligne d'environnement (Rust, bibliotheque standard seule) ; aucun numero de version ni etat de generateur n'est repris"
+        csharp:
+          absent: "La cellule C# 2 diffère du texte Python (ligne 1 : « MathNet.Numerics 5.0.0.0 » contre « Graine fixee : RNG.bit_generator.state['state']['state'] = 1… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c4_text
+      description: "Sortie de la cellule 4, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#36541, Tolerances, cellule 4) : invariants, pas le commite : la cellule Rust enumere les memes configurations dans le meme ordre, en gardant les memes densites, et affiche le nombre de configurations testees, le nombre de translateurs trouves et les dix premiers sous sa propre forme ; les deux compteurs sont des resultats du carnet"
+        csharp:
+          absent: "La cellule C# 4 diffère du texte Python (ligne 5 : « 1 1 0 0 1 » contre « [[1 1 0 0 1] » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c4_recherche_translateur
+      description: "« Recherche translateur : » de la cellule 4, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^Recherche\\ translateur\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^Recherche\\ translateur\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 4
+          pattern: "(?m:^Recherche\\ translateur\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c4_espace_de_recherche
+      description: "« Espace de recherche : » de la cellule 4, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^Espace\\ de\\ recherche\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^Espace\\ de\\ recherche\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 4
+          pattern: "(?m:^Espace\\ de\\ recherche\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c4_total_configurations_testees_apres_elaga
+      description: "« Total configurations testees (apres elagage densite [4, 6]) : » de la cellule 4, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^Total\\ configurations\\ testees\\ \\(apres\\ elagage\\ densite\\ \\[4,\\ 6\\]\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^Total\\ configurations\\ testees\\ \\(apres\\ elagage\\ densite\\ \\[4,\\ 6\\]\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 4
+          pattern: "(?m:^Total\\ configurations\\ testees\\ \\(apres\\ elagage\\ densite\\ \\[4,\\ 6\\]\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c4_translateurs_trouves_densite_4
+      description: "« Translateurs trouves (densite >= 4) : » de la cellule 4, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^Translateurs\\ trouves\\ \\(densite\\ >=\\ 4\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^Translateurs\\ trouves\\ \\(densite\\ >=\\ 4\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 4
+          pattern: "(?m:^Translateurs\\ trouves\\ \\(densite\\ >=\\ 4\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c7_text
+      description: "Sortie de la cellule 7, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#36541, Tolerances, cellule 7) : invariants, pas le commite : la cellule Rust compare chaque translateur aux vingt-cinq translations toriques du glider, enonce qu'aucun ne coincide, et garde le premier translateur trouve comme certificat ; les grilles sont affichees sous sa propre forme"
+        csharp:
+          absent: "La cellule C# 7 diffère du texte Python (ligne 2 : « 0 1 0 0 0 » contre « [[0 1 0 0 0] » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c7_glider_canon_5x5_recentree
+      description: "« Glider canon (5x5 recentree) : » de la cellule 7, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "(?m:^Glider\\ canon\\ \\(5x5\\ recentree\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "(?m:^Glider\\ canon\\ \\(5x5\\ recentree\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 7
+          pattern: "(?m:^Glider\\ canon\\ \\(5x5\\ recentree\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c9_text
+      description: "Sortie de la cellule 9, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#36541, Tolerances, cellule 9) : invariants, pas le commite : la cellule Rust regroupe les translateurs par cle canonique, affiche le nombre de classes et l'effectif de chacune (25, 25, 25, 25 et 5), dit lesquelles sont dans l'orbite du glider, et montre que le representant de la derniere est stable sur huit pas ; les grilles sont affichees sous sa propre forme"
+        csharp:
+          absent: "La cellule C# 9 diffère du texte Python (ligne 10 : « 0 0 0 0 1 » contre « [[0 0 0 0 1] » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c9_translateurs
+      description: "« Translateurs : » de la cellule 9, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?m:^Translateurs\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "(?m:^Translateurs\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "(?m:^Translateurs\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c12_text
+      description: "Sortie de la cellule 12, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#36541, Tolerances, cellule 12) : invariants, pas le commite : la cellule Rust verifie par une seconde implementation que l'evolution sur huit periodes du translateur egale sa translation par (2, -2), affiche la ligne de certificat et l'encodage pret pour Lean sous sa propre forme"
+        csharp:
+          absent: "La cellule C# 12 diffère du texte Python (ligne 2 : « 1 1 0 0 1 » contre « [[1 1 0 0 1] » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c17_text
+      description: "Sortie de la cellule 17, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c19_text
+      description: "Sortie de la cellule 19, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c21_text
+      description: "Sortie de la cellule 21, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text

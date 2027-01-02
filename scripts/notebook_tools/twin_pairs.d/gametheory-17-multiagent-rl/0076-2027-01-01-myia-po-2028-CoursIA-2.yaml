@@ -1,0 +1,11 @@
+date: '2027-01-01'
+by: myia-po-2028:CoursIA-2
+python_sha: 1491369714c3431be8cbd2187b7bd09fac8af377
+csharp_sha: 3c623c95ad0a3b8df9946fad6fa1d9b9042ed385
+content_python_sha: 80298f9a7e7494301cf5f53705cf23e0237e24c7119a18533b4051a481fe9fbd
+content_csharp_sha: 4b4a02a9327056eb7127459013c88f147f886be3d8772ff6eff178526c59e970
+rust_sha: 6ce7f6f03863bafa62579f455eebdc6b3977a00a
+content_rust_sha: 1e5c5e07b8d0fe3c92680b10db183d9a24a3b7f8e6cf732f0682cf454888ef36
+reason: 'Re-attestation apres fusion de origin/main : derive des trois langages signalee
+  par le coordinateur, blobs HEAD fusionnes'
+audit_kind: manual
