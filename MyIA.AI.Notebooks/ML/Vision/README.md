@@ -2,7 +2,7 @@
 
 [← ML (famille parente)](../README.md) | [03-Deep-Learning (prérequis)](../ApprentissageProfond/README.md) | [OrchestrationAgents (07) →](../OrchestrationAgents/README.md)
 
-**Kernel** : Python 3 (`coursia-ml-training` compatible ; les jumeaux C# et Rust du CV-01 tournent sous `.net-csharp` et le noyau Rust `evcxr`, le CV-02b sous `lean4-wsl`, le CV-06c sous `py310-gpu`) · **Bibliothèques** : NumPy (implémentations from scratch), PyTorch (parité), matplotlib, Pillow · **Niveau** : intermédiaire (post 03-Deep-Learning) · **CPU** : exécutable là où le carnet l'annonce (CV-02, CV-03, CV-04, CV-04c, CV-05, CV-05b) ; les exécutions committées des carnets CV-02 à CV-06c sont toutes mesurées sur GPU CUDA, chaque carnet imprimant son `device`
+**Kernel** : Python 3 (`coursia-ml-training` compatible ; les jumeaux C# et Rust du CV-01 tournent sous `.net-csharp` et le noyau Rust `evcxr`, le CV-02b sous `lean4-wsl`, le CV-06c sous `py310-gpu`) · **Bibliothèques** : NumPy (implémentations from scratch), PyTorch (parité), matplotlib, Pillow · **Niveau** : intermédiaire (post 03-Deep-Learning) · **CPU** : exécutable là où le carnet l'annonce (CV-02, CV-03, CV-04, CV-04c, CV-05, CV-05b) ; les exécutions committées des carnets CV-04 à CV-06c sont mesurées sur GPU CUDA, chaque carnet imprimant son `device` ; CV-02 et CV-03 calculent toujours sur CPU : ils impriment un `device` sans jamais y placer leurs tenseurs
 
 ## Pourquoi cette série — découverte
 
@@ -55,7 +55,7 @@ La primitive en main, la profondeur pose sa question : pourquoi le gradient s'ef
 
 - *Périmètre* : 20 conv2d empilées nues (effondrement du gradient), skip naïf (gradient réparé mais passe avant qui dérive), bloc pré-norme (les deux réparés), même protocole transposé à 20 blocs d'attention, puis accuracy CIFAR-10 sur 3 graines.
 - *Concept-phare* : **Le skip-connection n'est pas un détail architectural** : c'est le mécanisme qui rend les réseaux profonds entraînables. **C'est le même bloc que l'attention pré-norme dans [DL-04](../ApprentissageProfond/DL-04-Attention-Transformer-From-Scratch-Python.ipynb)**.
-- *Mesures dans le carnet* : rapport de gradients `g_0/g_19` : `plain` 2,16e-08 contre `prenorm` 1,01 ; effondrement exponentiel en la profondeur (D = 4 → 28 : 1,47e-01 → 2,02e-12) ; `res_naif` répare le gradient mais `\|h\|` dérive d'un facteur 88 et la perte initiale monte à 17,4 au lieu de `ln 5` ; attention nue : rapport **plat** (0,92) alors que `\|h\|` est divisé par 2,1e+07 ; CIFAR-10 (5 classes, 3 graines) : `prenorm` 62,0 % ± 2,8 contre `plain` 34,0 % ± 10,0, soit +28,0 points pour un bruit de ±10,4 (rapport 2,7).
+- *Mesures dans le carnet* : rapport de gradients `g_0/g_19` : `plain` 2,16e-08 contre `prenorm` 1,01 ; effondrement exponentiel en la profondeur (D = 4 → 28 : 1,47e-01 → 2,02e-12) ; `res_naif` répare le gradient mais `\|h\|` dérive d'un facteur 88 et la perte initiale monte à 17,4 au lieu de `ln 5` ; attention nue : rapport **plat** (0,92) alors que `\|h\|` est divisé par 2,1e+07 ; CIFAR-10 (5 classes, 3 graines) : `prenorm` 61,7 % ± 2,0 contre `plain` 34,0 % ± 10,0, soit +27,6 points pour un bruit de ±10,2 (rapport 2,7).
 
 Les carnets suivants approfondissent ce palier.
 
@@ -73,7 +73,7 @@ Un détour avant la détection : ce qu'un réseau pré-entraîné apporte, et le
 
 - *Périmètre* : Charger ResNet18 pré-entraîné ImageNet, greffer une tête (5 130 params), comparer gelé vs fine-tuné sur EuroSAT (Sentinel-2, 10 classes d'occupation du sol, 80+30 imgs/classe), 3 graines appariées + test de permutation des signes.
 - *Concept-phare* : **Le feature extractor pré-entraîné est réutilisable — et le prix de ne pas l'adapter se mesure** : le gelé fait déjà ~89 % ; le fine-tuné ajoute ~6 points, mais seulement avec un taux décroissant (à taux constants, l'optimiseur oscille et finit sous le gelé).
-- *Mesures dans le carnet* : backbone gelé 11,18 M params (99,95 % du réseau) ; gelé 89,3 % ± 1,3 (5 130 params entraînés) vs fine-tuné 95,4 % ± 0,8 (Adam différencié 3e-4/3e-3, décroissance x0,3/époque, batch 64, 5 époques) ; écart apparié +6,1 pts sur 3 graines (bruit inter-graines 1,8 pts, rapport 3,3 ; p = 0,250 au test de permutation des signes — plancher bilatéral 2/8 à n = 3).
+- *Mesures dans le carnet* : backbone gelé 11,18 M params (99,95 % du réseau) ; gelé 89,3 % ± 1,3 (5 130 params entraînés) vs fine-tuné 95,1 % ± 0,4 (Adam différencié 3e-4/3e-3, décroissance x0,3/époque, batch 64, 5 époques) ; écart apparié +5,8 pts sur 3 graines (bruit inter-graines 1,7 pts, rapport 3,4 ; p = 0,250 au test de permutation des signes — plancher bilatéral 2/8 à n = 3).
 
 ### Autour de CV-04
 
@@ -151,6 +151,7 @@ Le terrain devient hostile, et la question se déplace : ce que le protocole de 
 - *Périmètre* : **Générateur hostile** : 30 % d'images avec occlusion par grand rectangle sombre + multi-échelle (40 % petits 8-18 px, 60 % gros 30-60 px), 600 imgs train × 4 époques fine-tune, 3 modèles pré-entraînés comparés : **YOLOv5nu** (anchor-based, 2,5 M params), **YOLOv8s** (anchor-free + C2f, 11,1 M params), **YOLO11m** (C3k2, 20 M params), frise chronologique YOLO 2016-2024 dans la section "Récit YOLO", 3 exercices (taux d'occlusion, dominance petits, combiné).
 - *Concept-phare* : **Le protocole de mesure peut masquer la dégradation** : à mAP@0.1, tous les modèles ≥ 0,95 ; le protocole COCO (mAP@0.5:0.95) révélé par `model.val()` capture les vraies différences (YOLOv8s 0,836 contre YOLOv5nu 0,778, YOLO11m 0,716). Leçon de méthodologie d'évaluation : un seuil IoU trop tolérant (= 0,1 style VOC originel) cache les stresseurs.
 - *Mesures dans le carnet* : YOLOv5nu 2,51 M · YOLOv8s 11,14 M · YOLO11m 20,05 M paramètres ; mAP@0.1 sur les images de validation difficiles : 0,950 / 0,979 / 0,962 ; recall : 0,957 / 0,990 / 0,983 ; mAP@0.5:0.95 : 0,778 / 0,836 / 0,716 ; latence mesurée sur GPU en batch 1 (See #16337).
+- *Identifiants encore en code* : les cellules du CV-06 affichent et commentent encore les anciens identifiants internes `4.6` (ce carnet) et `4.5b` (le CV-05b), et une fois `4.4` ; ils ne partent qu'avec une ré-exécution du carnet, suivie dans #36677.
 
 Les carnets suivants approfondissent ce palier.
 
@@ -177,7 +178,7 @@ Les carnets suivants approfondissent ce palier.
 pip install numpy matplotlib torch torchvision pillow
 ```
 
-Les carnets CV-02 et CV-03 s'exécutent sur CPU comme sur GPU (entraînements bornés ; EuroSAT ~94 Mo au premier run pour CV-03 — cache partagé `~/.cache/coursia-datasets`). Les seuils d'entraînement sont calibrés pour la démonstration pédagogique, pas pour la performance ImageNet — voir les notebooks pour les budgets exacts par époque et par taille de sous-ensemble. Les entraînements de CV-02 à CV-06b exigent un GPU pour la recette complète (recette CPU réduite sinon) ; les durées se lisent dans les sorties des carnets et changent à chaque ré-exécution. aucune cellule ne requiert de GPU dédié.
+Les carnets CV-02 et CV-03 calculent sur CPU, que la machine ait un GPU ou non (entraînements bornés ; EuroSAT ~94 Mo au premier run pour CV-03 — cache partagé `~/.cache/coursia-datasets`). Les seuils d'entraînement sont calibrés pour la démonstration pédagogique, pas pour la performance ImageNet — voir les notebooks pour les budgets exacts par époque et par taille de sous-ensemble. Les entraînements de CV-04 à CV-06b exigent un GPU pour la recette complète (recette CPU réduite sinon) ; les durées se lisent dans les sorties des carnets et changent à chaque ré-exécution. aucune cellule ne requiert de GPU dédié.
 
 ## Pour aller plus loin — recherche
 
