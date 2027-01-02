@@ -1,0 +1,12 @@
+date: '2027-01-02'
+by: myia-po-2023:CoursIA-2
+python_sha: 9e4f37bb33d7b271222b8017dc65aa4ab1a1803b
+csharp_sha: ee8eb459f7de3d055c3b978ba761418c60860fe3
+content_python_sha: d34590a14d80642a66d1d50c2fe28444bda36fce61693f3fcfe3b6c50687379a
+content_csharp_sha: 7772c89fec87d1ec556d840ba3dc800f57d62cf14fe78485b2a337edd2ed5ad2
+rust_sha: dac143f3014e032d890a81226dd71e8ce53817e2
+content_rust_sha: 32c6f332c898faa059baa5a07df2be163235bebfa6c6e721088ad807fa67890e
+reason: 'reserve coordinateur CHANGES_REQUESTED 6586900798 : etiquette NON_TRIVIAL
+  vs score, valeurs intermediaires 17,6/82,7, formulations, restauration du format
+  de main, cellule A retenir seule'
+audit_kind: manual

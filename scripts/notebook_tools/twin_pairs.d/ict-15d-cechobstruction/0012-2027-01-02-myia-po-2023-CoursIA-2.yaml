@@ -1,0 +1,14 @@
+date: '2027-01-02'
+by: myia-po-2023:CoursIA-2
+python_sha: 9e4f37bb33d7b271222b8017dc65aa4ab1a1803b
+csharp_sha: a7b0a82d53c82d6ae017cf3688f99ceee5ad623e
+content_python_sha: d34590a14d80642a66d1d50c2fe28444bda36fce61693f3fcfe3b6c50687379a
+content_csharp_sha: 47123d194c6881ed4369b504e0dc5cc0934e06117e850ec1309b15461576b870
+rust_sha: 5481f08c715ce6bab8eba61e0b07f25afec1725d
+content_rust_sha: 3465f640cadcbe64f947282e21ebacc787578f9523f1e9d3b3dd962712912cef
+reason: 'Affirmation 2 de #35767 (section 2) : cellules « A retenir » des jumeaux
+  C# et Rust alignees sur l''énoncé affaibli de la lecture 7 du jumeau Python (mesure
+  du 2026-12-30 : NON_TRIVIAL dans 210/210 essais de bruit independant et 210/210
+  de fenetres melangees, 0 % a 100 % sur une grandeur remesuree ; l''ecart est du
+  bruit pur). Markdown seul, aucune cellule de code ni sortie touchee.'
+audit_kind: manual
