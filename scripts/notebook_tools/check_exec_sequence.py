@@ -57,10 +57,11 @@ Only PARTIAL is exemptable: a carnet whose counters CAN be continuous is a
 defect (DIRTY) and must be re-executed, never declared away.
 
 Verdicts (per notebook):
-    CLEAN        sequence is exactly 1..N
+    CLEAN        sequence is exactly 1..N (2..N+1 on a Rust kernel, see
+                 kernel_origin)
     DUPLICATE    some value appears twice
     UNORDERED    some value is smaller than its predecessor
-    NOT_FROM_1   first value is not 1
+    NOT_FROM_1   first value is not the one a fresh kernel gives
     GAP          deviates from 1..N with no repeat and no decrease
                  (e.g. a cell deleted after the run)
     PARTIAL      at least one code cell has execution_count null (never
@@ -121,11 +122,23 @@ def check_offenders(records):
     return [r for r in records if r["verdict"] != "CLEAN" and not r.get("exempt")]
 
 
-def sequence_verdict(exec_counts):
+def kernel_origin(nb, exec_counts):
+    """First execution_count a fresh kernel gives to this notebook: 1 or 2.
+
+    evcxr, the Rust kernel, starts its counter at 1 and increments it BEFORE
+    answering the first cell (evcxr_jupyter/src/core.rs), so an end-to-end run
+    on a fresh kernel reads 2..N+1 whatever the executor. A Rust notebook that
+    starts at 1 keeps origin 1. Any other first value is judged against 1, so
+    a second run on a live kernel stays NOT_FROM_1."""
+    name = nb.get("metadata", {}).get("kernelspec", {}).get("name")
+    return 2 if name == "rust" and exec_counts[:1] == [2] else 1
+
+
+def sequence_verdict(exec_counts, origin=1):
     """Verdict of one notebook's execution_count sequence.
 
-    CLEAN means EXACTLY 1..N (the reference definition: any deviation
-    from range(1, N+1) is dirty). Priority for the single label: NOT_FROM_1,
+    CLEAN means EXACTLY origin..origin+N-1, i.e. 1..N except on a Rust kernel
+    (see kernel_origin); any deviation is dirty. Priority for the single label: NOT_FROM_1,
     then DUPLICATE, then UNORDERED, then GAP (a hole with no repeat and no
     decrease -- e.g. a cell deleted after the run). The buckets themselves
     are counted independently in the summary."""
@@ -133,9 +146,9 @@ def sequence_verdict(exec_counts):
         return "EMPTY"
     if any(e is None for e in exec_counts):
         return "PARTIAL"
-    if exec_counts == list(range(1, len(exec_counts) + 1)):
+    if exec_counts == list(range(origin, origin + len(exec_counts))):
         return "CLEAN"
-    if exec_counts[0] != 1:
+    if exec_counts[0] != origin:
         return "NOT_FROM_1"
     if len(set(exec_counts)) != len(exec_counts):
         return "DUPLICATE"
@@ -144,19 +157,20 @@ def sequence_verdict(exec_counts):
     return "GAP"
 
 
-def buckets_of(exec_counts):
+def buckets_of(exec_counts, origin=1):
     """Independent violation buckets of a fully-executed sequence.
 
-    GAP is the residual bucket: the sequence deviates from 1..N without any
+    GAP is the residual bucket: the sequence has a hole without any
     of the three named violations."""
     buckets = set()
-    if exec_counts[0] != 1:
+    if exec_counts[0] != origin:
         buckets.add("NOT_FROM_1")
     if len(set(exec_counts)) != len(exec_counts):
         buckets.add("DUPLICATE")
     if any(cur < prev for prev, cur in zip(exec_counts, exec_counts[1:])):
         buckets.add("UNORDERED")
-    if not buckets and exec_counts != list(range(1, len(exec_counts) + 1)):
+    if not buckets and exec_counts != list(
+            range(origin, origin + len(exec_counts))):
         buckets.add("GAP")
     return buckets
 
@@ -192,6 +206,22 @@ def self_test():
         if got != expected:
             failures.append((label, expected, got))
         print(f"  [{status}] {label}: {got}")
+
+    # Rust controls: evcxr numbers a fresh run from 2, and nothing else is
+    # lifted -- a duplicate, a hole or a second run on a live kernel stays dirty.
+    for label, name, seq, expected in [
+        ("rust: fresh kernel 2..N+1 is CLEAN", "rust", [2, 3, 4], "CLEAN"),
+        ("rust: 1..N stays CLEAN", "rust", [1, 2, 3], "CLEAN"),
+        ("rust: duplicate still fires", "rust", [2, 3, 3], "DUPLICATE"),
+        ("rust: gap still fires", "rust", [2, 3, 5], "GAP"),
+        ("rust: second run on a live kernel fires", "rust", [5, 6, 7], "NOT_FROM_1"),
+        ("python: 2..N+1 still fires", "python3", [2, 3, 4], "NOT_FROM_1"),
+    ]:
+        nb = {"metadata": {"kernelspec": {"name": name}}}
+        got = sequence_verdict(seq, kernel_origin(nb, seq))
+        if got != expected:
+            failures.append((label, expected, got))
+        print(f"  [{'ok' if got == expected else 'FAIL'}] {label}: {got}")
 
     # Declared-exemption controls (issue #19930): the rule must lift an exempt
     # PARTIAL and leave everything else gated.
@@ -364,7 +394,7 @@ def scan(target, tracked_only, verbose, *, paths=None, repo_root=None):
         if tracked is not None and posix not in tracked:
             continue
         rec = {"notebook": posix, "family": family_of(path, root),
-               "verdict": "PARSE_ERROR", "sequence": [], "sequence_head": [],
+               "verdict": "PARSE_ERROR", "sequence": [], "sequence_head": [], "origin": 1,
                "exempt": False, "exempt_reason": None}
         try:
             nb = json.loads(path.read_text(encoding="utf-8"))
@@ -372,7 +402,8 @@ def scan(target, tracked_only, verbose, *, paths=None, repo_root=None):
             records.append(rec)
             continue
         ec = code_exec_counts(nb)
-        rec["verdict"] = sequence_verdict(ec)
+        rec["origin"] = kernel_origin(nb, ec)
+        rec["verdict"] = sequence_verdict(ec, rec["origin"])
         rec["sequence"] = ec
         rec["sequence_head"] = ec[:12]
         rec["exempt_reason"] = exemption_reason(posix, rec["verdict"])
@@ -439,7 +470,7 @@ def main():
     for r in records:
         if r["verdict"] not in DIRTY_VERDICTS and r["verdict"] != "CLEAN":
             continue
-        for b in buckets_of(r["sequence"]):
+        for b in buckets_of(r["sequence"], r["origin"]):
             bucket_counts[b] += 1
 
     by_verdict = {}

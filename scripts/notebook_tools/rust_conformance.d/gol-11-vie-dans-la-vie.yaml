@@ -1,0 +1,127 @@
+# Conformité différentielle de GOL-11-Vie-dans-la-vie (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Empreinte des lignes de tolérance lues à la génération : 44136fa355b3678a
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c9: figure côté Python, 3 ligne(s) de son texte mesurée(s)
+#   - c12: figure côté Python, 1 ligne(s) de son texte mesurée(s)
+- name: "GOL-11-Vie-dans-la-vie"
+  family: "SciencesCalcul/Informatique/Automata"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-11-Vie-dans-la-vie-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-11-Vie-dans-la-vie-Rust.ipynb
+  measures:
+    - id: c3_text
+      description: "Sortie de la cellule 3, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c6_text
+      description: "Sortie de la cellule 6, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c9_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 9"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(graine\\ 0:\\ bruit\\ 1734\\ \\->\\ regime\\ vivant\\ \\(gen\\ 300\\)\\ 802)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(graine\\ 0:\\ bruit\\ 1734\\ \\->\\ regime\\ vivant\\ \\(gen\\ 300\\)\\ 802)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c9_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 9"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(graine\\ 1:\\ bruit\\ 1746\\ \\->\\ regime\\ vivant\\ \\(gen\\ 300\\)\\ 535)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(graine\\ 1:\\ bruit\\ 1746\\ \\->\\ regime\\ vivant\\ \\(gen\\ 300\\)\\ 535)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c9_fig3
+      description: "Ligne 3 du texte imprimé avec la figure de la cellule 9"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(graine\\ 7:\\ bruit\\ 1709\\ \\->\\ regime\\ vivant\\ \\(gen\\ 300\\)\\ 728)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(graine\\ 7:\\ bruit\\ 1709\\ \\->\\ regime\\ vivant\\ \\(gen\\ 300\\)\\ 728)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c12_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 12"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(bruit\\ 1734\\ \\->\\ gen\\ 300\\ 802\\ \\->\\ gen\\ 1200\\ 377\\ \\(encore\\ vivant,\\ 377\\ cellules,\\ loin\\ de\\ 0\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(bruit\\ 1734\\ \\->\\ gen\\ 300\\ 802\\ \\->\\ gen\\ 1200\\ 377\\ \\(encore\\ vivant,\\ 377\\ cellules,\\ loin\\ de\\ 0\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c15_text
+      description: "Sortie de la cellule 15, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c18_text
+      description: "Sortie de la cellule 18, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text

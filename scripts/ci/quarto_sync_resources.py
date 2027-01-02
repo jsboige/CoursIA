@@ -15,9 +15,10 @@ already public in the repository, so there is nothing to triage. The
 workflow runs it only in scoped mode, after the render step; full renders
 rebuild ``_site`` from scratch and need no sync.
 
-Deletions and renames never reach this organ: ``force_full_for_rows`` in
-``quarto_incremental_render.py`` forces a full render for them, so a
-stale cached resource is never retained.
+Deletions and the old side of a rename are handled upstream:
+``plan_removals`` in ``quarto_incremental_render.py`` lists the old path,
+and the workflow deletes it from ``_site`` before rendering. The new side
+of a rename reaches this organ as an addition (see ``delta_rows``).
 """
 from __future__ import annotations
 
@@ -54,9 +55,19 @@ RENDER_DOCUMENT_SUFFIXES = (".ipynb", ".qmd", ".md")
 
 
 def delta_rows(base: str, head: str, repo_root: Path) -> list[tuple[str, str]]:
-    """Return (status, path) pairs changed between base and head."""
+    """Return (status, path) pairs changed between base and head.
+
+    ``--no-renames`` is load-bearing: with Git's default rename detection a
+    renamed resource surfaces as a single ``R`` row, which the ``AM`` filter
+    drops, so the new path would never be copied into the cached site (the
+    old path is removed by ``plan_removals`` upstream). Seen as a deletion
+    plus an addition, the addition lands here and is synced.
+    """
     result = subprocess.run(
-        ["git", "-c", "core.quotePath=false", "diff", "--name-status", "--diff-filter=AM", base, head],
+        [
+            "git", "-c", "core.quotePath=false", "diff", "--name-status",
+            "--no-renames", "--diff-filter=AM", base, head,
+        ],
         cwd=repo_root,
         check=True,
         capture_output=True,

@@ -1,0 +1,11 @@
+date: '2026-12-30'
+by: myia-po-2024:CoursIA-2
+python_sha: 49e08825d1d6784002ac4d21730f3ce9246efa02
+csharp_sha: a235d55f387a52a06acc8d9f2915d5ba256b66af
+content_python_sha: 20b118b444ced59091fa6c03d552616f72c4303a676365fd4b8ba2a742c21bca
+content_csharp_sha: 53ed2e50753d47de00acc691021e45290ba4cf1badd291cb47ed2f8ac7070137
+rust_sha: 0f7a5966f15c8d7e7636a48bc89da6806a202e81
+content_rust_sha: 4731938282ba4f138c446bfe9fe50093d2b5079f5af42eedb673c5f3ddce9867
+reason: 'G4 (#29556) : section ''separer vs affecter'' ajoutee aux trois jumeaux,
+  re-executes de bout en bout, 247 affectations parfaites, 174 separations'
+audit_kind: manual

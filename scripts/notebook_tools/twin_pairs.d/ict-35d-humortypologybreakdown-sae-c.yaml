@@ -1,0 +1,15 @@
+- name: "ICT-35d-HumorTypologyBreakdown-SAE C#"
+  family: IIT/ICT-Series
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35d-HumorTypologyBreakdown-SAE-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35d-HumorTypologyBreakdown-SAE-CSharp.ipynb
+  parity_level: semantic
+  engines:
+    python: {engine: "paquet ict maison", entry: "ict.humor_pairs (measure_humor_differential, summarize_global_max_null) et ict.humor_typology (split_by_type, per_pair_deltas, bootstrap_mean_ic, feature_z, final_verdict) + NumPy"}
+    csharp: {engine: "paquet ict maison", entry: "les memes ict.humor_pairs et ict.humor_typology via Python.NET 3.1.0 (PythonNetLoader.cs) ; orchestration, formatage et assertions en C#"}
+  implementation_independence: same-engine
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Les deux carnets invoquent le meme paquet ict maison ; le C# le fait via Python.NET 3.1.0, le pont qualifie de la carte #34786 pour un moteur NumPy non invocable depuis le noyau .NET Interactive. Aucun moteur de substitution n'est introduit : le jumeau asserte chaque valeur commitee de la source (18 jambes, 9 lignes IC, 9 lignes de controle familial, agregat 30 paires, verdict AUCUNE_FEATURE_STABLE) au lieu de recalculer les statistiques en C#. L'accretion from scratch BCL seule de ce protocole existe deja (ICT-35g) ; ce jumeau ne la duplique pas."
+  known_differences:
+    - "Le jumeau C# est un pont, pas un portage : les statistiques (null croise a 2048 tirages, bootstrap a 4000, controle familial) vivent dans les modules Python appeles tels quels, avec les memes graines (seed 42) et les memes parametres pre-enregistres ; les valeurs affichees sont donc celles de la source, verifiees par des assertions executables dans chaque cellule de mesure."
+    - "Le temps C# inclut l'interoperabilite Python.NET ; il ne mesure pas le noyau Python isole."
+    - "Culture : le carnet C# epingle les trois setters (CurrentCulture, DefaultThreadCurrentCulture, DefaultThreadCurrentUICulture) a InvariantCulture, sinon le separateur decimal virgule de la locale machine fausserait les formats."

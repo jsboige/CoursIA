@@ -1,0 +1,16 @@
+date: '2026-12-30'
+by: myia-po-2025:CoursIA
+python_sha: 1080286669999d370788731006f79b38cbd25f2b
+csharp_sha: a1077771e2665adc68f5866d2adeb1290019b076
+content_python_sha: b0c57871d13f89d2e85fa0190962939fac564f48f0fef6271216655e93048b6c
+content_csharp_sha: 08832bb62786c42bc7c8cd9d0b3a6aa38cff9e71a1ded587aba1b65a4b371105
+reason: 'Tranche 2 (#35086) : section 4 bis ajoutee dans les deux jumeaux (cellule
+  de code + lecture). Python : organe natif ict.first_passage.measure_returns applique
+  aux trajectoires de ict.reversibility_budget.state_space_trajectories ; C# : miroir
+  BCL seule (MeasureReturns, RbTrace), aucun NuGet. Rejeu des 9 cellules de code de
+  chaque cote, 0 erreur. Les neuf lignes TEMOIN/TRACE sont identiques mot pour mot
+  des deux cotes : temoin occupation finale 0.0 / premier passage 1.0 / maintien 0.0
+  ; trace c=2.55, xhi=5.5495, occupation finale = premier passage = maintien = 0.5082,
+  ecart budget 0.00e+00, ecarts maximaux nuls sur les 61 instants. Figure PNG (Python)
+  et SVG (C#) produites dans le carnet.'
+audit_kind: manual

@@ -1,6 +1,6 @@
 # Série second pilote `IIT` — qualification complète
 
-> REFERENCE — vivante — dernière révision 2026-12-29
+> REFERENCE — vivante — dernière révision 2026-12-31
 
 Seize carnets, seize valeurs justifiées. Après le pilote `NLP` (#24996), la série
 `MyIA.AI.Notebooks/IIT` est le **second pilote** : elle porte les deux axes sur un
@@ -199,7 +199,7 @@ Mesures : [manifest.json](manifest.json) porte les compteurs du carnet (exercice
 | Geste | Nature |
 |---|---|
 | Enrichir `IIT-09` et `IIT-10` sous le plancher de densité (1078 et 1033, #13410) | grain d'enrichissement séparé, sans requalification |
-| Réaligner `pilot-nlp.md` (11 carnets) sur le manifeste (22 entrées : jumeaux C#, NLP-05b, NLP-12) | contrôle de fraîcheur de l'autre pilote |
+| Réaligner `pilot-nlp.md` (23 carnets lus) sur le manifeste (25 entrées : jumeaux Rust NLP-07 et NLP-09) | contrôle de fraîcheur de l'autre pilote |
 | Étendre la qualification aux autres séries | grain à faire ; le manifeste accepte une série par entrée |
 
 ## Voir aussi

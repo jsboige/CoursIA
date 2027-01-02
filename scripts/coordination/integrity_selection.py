@@ -94,6 +94,14 @@ LECTURES: dict[str, tuple[str, ...]] = {
     "scripts/lean/tests/test_lean_theorem_duplicates.py": (
         "*.lean",
     ),
+    # Les dates de naissance des projets Lean : les lakefiles suivis (lean et
+    # toml), le registre des dates et la page qui les affiche.
+    "scripts/lean/tests/test_lean_material_map.py": (
+        "*.lean",
+        "**/lakefile.toml",
+        "scripts/lean/**",
+        "docs/reference/lean-material-map.md",
+    ),
     # Le gauntlet des gardes : ses scripts.
     "scripts/tests/test_guard_gauntlet.py": (
         "scripts/ci/**",

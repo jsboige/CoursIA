@@ -65,6 +65,7 @@ on:
     paths:
       - 'scripts/notebook_tools/twin_pairs.d/**'
       - 'scripts/notebook_tools/check_twin_parity.py'
+      - 'scripts/notebook_tools/jumeaux/verify_touched_pairs.py'
       - 'MyIA.AI.Notebooks/**/*.ipynb'
   workflow_dispatch:
 
@@ -275,6 +276,58 @@ jobs:
             exit $EXIT
           fi
 
+      # Promotion (B) -> (A) bornee a la PR (#32027 F3, #9399 volet b) : la
+      # verification des SHA enregistres ne relit que les paires que la PR
+      # touche (carnet declare ou fichier de registre modifie), pas le
+      # registre entier contre l'historique entier -- cette derniere passe
+      # (585-969 s) reste quotidienne et advisory dans
+      # twin-parity-drift-audit.yml. Un MISMATCH sur une paire touchee est
+      # une integrite de registre cassee PAR cette PR : il bloque. Les
+      # ecarts pre-existants sur des paires non touchees ne sont pas lus
+      # ici : ils relèvent du rebaseline quotidien, pas de la PR.
+      - name: Verify recorded SHAs of touched pairs (blocking, #32027)
+        id: touched_sha
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_SHA: ${{ github.sha }}
+        run: |
+          set +e
+          BASE=origin/main
+          if [ "$EVENT" = "pull_request" ]; then
+            PARENTS="$(git rev-list --parents -n 1 "$PR_SHA" 2>/dev/null || true)"
+            if [ "$(printf '%s\n' "$PARENTS" | wc -w)" -ge 3 ]; then
+              CANDIDATE="$(git rev-parse -q --verify "${PR_SHA}^1^{commit}" 2>/dev/null || true)"
+              if [ -n "$CANDIDATE" ]; then
+                BASE="$CANDIDATE"
+              fi
+            fi
+          fi
+          BASE_SHA="$(git rev-parse --verify "$BASE^{commit}")"
+          python scripts/notebook_tools/jumeaux/verify_touched_pairs.py --base "$BASE_SHA" > twin_sha_touched_report.json 2>twin_sha_touched_stderr.log
+          EXIT=$?
+          set -e
+          if [ -s twin_sha_touched_stderr.log ]; then
+            echo "Touched-SHA gate diagnostics (stderr, non-fatal):"
+            cat twin_sha_touched_stderr.log
+          fi
+          if ! python -c "import json; json.load(open('twin_sha_touched_report.json'))" 2>/dev/null; then
+            echo "::error title=Touched-SHA report unparseable::Le rapport JSON du gate --verify-recorded-sha PR-scopé (#32027) n'est pas lisible. Tool exit was $EXIT. Panne d'outil, pas un constat de mismatch."
+            tail -c 400 twin_sha_touched_report.json || true
+            cat twin_sha_touched_stderr.log 2>/dev/null || true
+            exit 1
+          fi
+          if [ "$EXIT" = "0" ]; then
+            python -c "import json; d=json.load(open('twin_sha_touched_report.json')); print(f\"SHA enregistrés conformes : {d['ok']} paire(s) touchée(s), {d['mismatch']} mismatch, {d['tool_failure']} panne(s) d'outil.\")"
+          elif [ "$EXIT" = "1" ]; then
+            MISMATCH="$(python -c "import json; print(json.load(open('twin_sha_touched_report.json'))['mismatch'])")"
+            python -c "import json; d=json.load(open('twin_sha_touched_report.json')); [print(f\"- {p['pairs'][0]['name']} : {p['pairs'][0].get('mismatches')}\") for p in d['pairs'] if p and p.get('pairs') and p['pairs'][0].get('status') == 'MISMATCH']"
+            echo "::error title=Twin parity recorded-SHA mismatch (PR-scopé, bloquant #32027)::Cette PR touche $MISMATCH paire(s) dont le SHA enregistré dans le registre ne correspond pas au SHA recalculé à HEAD. Remédiation : audit firsthand, puis \`python scripts/notebook_tools/check_twin_parity.py --update --pair \\\"<nom>\\\" --by \\\"<machine:workspace>\\\"\` (sélecteur obligatoire, cf #8508). Voir twin_sha_touched_report.json dans les artifacts."
+            exit 1
+          else
+            echo "::error title=Touched-SHA gate tool failure::Le gate --verify-recorded-sha PR-scopé (#32027) est sorti en $EXIT (2 = panne d'outil : diff git, registre ou appel à l'organe). Ce n'est pas un constat de mismatch -- voir twin_sha_touched_stderr.log."
+            exit 1
+          fi
+
       - name: Upload report artifact
         if: always()
         uses: actions/upload-artifact@v4
@@ -283,6 +336,8 @@ jobs:
           path: |
             twin_parity_report.json
             twin_parity_stderr.log
+            twin_sha_touched_report.json
+            twin_sha_touched_stderr.log
           if-no-files-found: ignore
 
   # Le job `twin-parity-sha-mismatch` (#9399 volet b, advisory) vivait ici
@@ -295,3 +350,8 @@ jobs:
   # `workflow_dispatch` pour le rejouer).
   # Ce qu'une PR introduit reste juge ICI et reste BLOQUANT : une paire que la
   # PR deplace sans re-attestation rougit le job `twin-parity` ci-dessus.
+  # Depuis #32027 (F3 de #9399), le step `Verify recorded SHAs of touched
+  # pairs` y ajoute la seconde jambe bloquante : les SHA enregistres des
+  # paires que la PR touche (carnet ou fichier de registre) doivent
+  # correspondre a HEAD -- la passe fleet-wide ci-dessus reste, elle,
+  # quotidienne et advisory.

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -170,9 +171,21 @@ def test_generate_pair_accepts_and_pairs_same_speaker():
     assert positive.text == "Texte positif valide par le corpus."
     assert positive.speaker == negative.speaker == "Meme locuteur"
     assert positive.speaker_role == negative.speaker_role == "smoothTalker"
+    assert positive.move_author == negative.move_author == P.MOVE_AUTHOR_SPEAKER
+    assert all(attempt["move_author"] == P.MOVE_AUTHOR_SPEAKER
+               for attempt in result["attempts"])
     assert positive.control["source_prompt"] == B.render_prompt(
         P.pair_from_record(_record()), _texts(), "fr")
     assert len(teacher.calls) == 3
+    legacy = {key: value for key, value in positive.__dict__.items() if key != "move_author"}
+    assert P.Arm(**legacy).move_author == P.MOVE_AUTHOR_SPEAKER
+    assert P.normalize_move_author("reported") == "reported"
+    assert P.normalize_move_author(None) == ""
+    assert P.normalize_move_author("third_party") == ""
+    with pytest.raises(ValueError, match="absent ou invalide"):
+        P.validate_pair([positive, replace(negative, move_author=None)])
+    with pytest.raises(ValueError, match="paroles du locuteur"):
+        P.validate_pair([positive, replace(negative, move_author="reported")])
 
 
 def test_generate_pair_retries_then_rejects_with_named_reason():
@@ -249,6 +262,15 @@ def test_write_and_replay_report_without_checkpoint(tmp_path):
     assert report["n_accepted_pairs"] == 1
     assert report["n_rows"] == 2
     assert report["role_shortcut"]["best_role_only_accuracy"] == 0.5
+    assert report["move_author_attribution"]["counts"] == {
+        author: (2 if author == P.MOVE_AUTHOR_SPEAKER else 0)
+        for author in P.MOVE_AUTHORS
+    }
+    assert report["move_author_attribution"]["semantic_classifier"] is False
+    reported = report["attempted_pairs"][0]
+    assert reported["arms"][0]["move_author"] == P.MOVE_AUTHOR_SPEAKER
+    assert all(attempt["move_author"] == P.MOVE_AUTHOR_SPEAKER
+               for attempt in reported["attempts"])
     assert len(report["corpus"]["sha256"]) == 64
 
 
@@ -265,6 +287,21 @@ def test_write_report_preserves_rejection_reasons(tmp_path):
     report = json.loads(report_path.read_text(encoding="utf-8"))
     assert (tmp_path / P.CORPUS_NAME).read_text(encoding="utf-8") == ""
     assert report["rejection_reasons_final_attempt"] == {"negative_target_reclassified": 1}
+
+
+def test_write_report_discards_arms_from_rejected_pair(tmp_path):
+    result = P.generate_pair(
+        _record(), _texts(), ScriptedTeacher([
+            _reply("Une defense qui reproduit exactement le sophisme cible."),
+            _choose("Sophisme 1")]), oppositions={}, seed=42, max_attempts=1)
+    result["arms"] = [{"move_author": "not-a-published-arm"}]
+    source = tmp_path / "source.jsonl"
+    source.write_text(json.dumps(_record()) + "\n", encoding="utf-8")
+    report_path, _ = P.write_report(
+        tmp_path, [result], corpus_path=tmp_path / P.CORPUS_NAME,
+        source_corpus=source, params={}, provenance="checkpoint_local")
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    assert report["attempted_pairs"][0]["arms"] == []
 
 
 def test_real_taxonomy_has_counterparts_but_not_for_every_fallacy():

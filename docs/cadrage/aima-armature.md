@@ -24,7 +24,7 @@ Structure de la 4e édition lue dans le sommaire du PDF du gisement (p. vii-xiii
 | 3 | Solving Problems by Searching | `Search/Part1-Foundations` | A*, heuristiques (implémentations C#/Python + `Search/MetaGeneticSharp`) | 156 (série Search entière) |
 | 4 | Search in Complex Environments | `Search/Part4-Metaheuristics` | métaheuristiques, algos évolutionnaires (`MetaGeneticSharp`, sous-module) | idem |
 | 5 | Adversarial Search and Games | `GameTheory` | OpenSpiel (`pyspiel`), minimax/CFR/MCTS + miroirs C# | 109 |
-| 6 | Constraint Satisfaction Problems | `Search/Part2-CSP` · `Sudoku` · `SymbolicAI/SMT` · `SymbolicAI/OR-tools-Stiegler.ipynb` | backtracking (`Sudoku-01-Backtracking-Csharp`), solveur SAT/SMT Z3 (`Z3-API`), Google OR-Tools | 156+38+47 |
+| 6 | Constraint Satisfaction Problems | `Search/Part2-CSP` · `Sudoku` · `SymbolicAI/SolveursSMT` · `SymbolicAI/OR-tools-Stiegler.ipynb` | backtracking (`Sudoku-01-Backtracking-Csharp`), solveur SAT/SMT Z3 (`SolveursSMT/Z3`), Google OR-Tools | 156+38+47 |
 | 7 | Logical Agents | `SymbolicAI/Lean` | Lean 4 (logique propositionnelle, satisfiabilité) | 82 |
 | 8 | First-Order Logic | `SymbolicAI/Lean` | Lean 4 (FOL, quantificateurs) | 82 |
 | 9 | Inference in First-Order Logic | `SymbolicAI/Lean` | Lean 4 (chaînage avant via tactiques, résolution) | 82 |
@@ -93,7 +93,7 @@ grep -rlE "Modern Approach|Russell.{0,30}Norvig" MyIA.AI.Notebooks --include="*.
 # depuis l'éclatement #17417, l'ex-DataScienceWithAgents compte par sous-série,
 # le hub résiduel ne portant plus que le chapitre 02 reporté)
 for d in Search Sudoku SymbolicAI/Planners SymbolicAI/Lean SymbolicAI/Tweety \
-         SymbolicAI/SemanticWeb SymbolicAI/SMT SymbolicAI/ArgumentAnalysis \
+         SymbolicAI/SemanticWeb SymbolicAI/SolveursSMT SymbolicAI/ArgumentAnalysis \
          Probas ML/ML.Net ML/PythonDonnees ML/Vision ML/AgentsDonnees \
          ML/OrchestrationAgents ML/ApprentissageProfond ML/DataScienceWithAgents \
          NLP ML/ApprentissageParRenforcement GameTheory IIT \

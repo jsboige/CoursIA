@@ -1,0 +1,17 @@
+date: '2026-12-29'
+by: myia-po-2026:CoursIA
+python_sha: 552239fdd037e535c23d3636cefc67b393b70bd3
+csharp_sha: 2d6e393ce4de33f688b00ac85be7ca98f553abd4
+content_python_sha: d9ffed813ca2a2885535e5b0bebd35f3010131f0b3e469cf8b553e908ec42185
+content_csharp_sha: 11b4df6a23bc6bd061a9e514550572000b72a2ae3533a160f87a3a38ba541664
+rust_sha: 8023321f2b3b65483bad8bd66c7822b10f1f97db
+content_rust_sha: d9e814ddb8766490b24eaa3cfaaf094d5fdf9b522041db12febcdbf4d41586e0
+reason: 'PR #35433, sixieme fusion de main (a95a2bdc22) : resolution de conflit en
+  cellules 0 et 46 markdown seulement (cotes Python et C#) : la ligne ''Conventions
+  de la serie'' (cellule 0) et la ligne ''Sources'' (cellule 46) prennent le texte
+  de origin/main (#35173, sources publiques referencees au lieu des chemins GDrive)
+  ; la ligne ''Versant lac'' cote nous est conservee ; cote Rust inchange depuis l''attestation
+  0020. Aucune cellule de code, aucune sortie, aucun compteur touches. Parite de fond
+  inchangee. Attestation emise apres le commit des carnets, en derniere operation
+  (cf #8957).'
+audit_kind: manual

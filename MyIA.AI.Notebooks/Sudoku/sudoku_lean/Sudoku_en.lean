@@ -11,10 +11,12 @@ import Sudoku.HiddenSets_en
 import Sudoku.LockedCandidates_en
 import Sudoku.Wings_en
 import Sudoku.Fish_en
+import Sudoku.FinnedFish_en
 import Sudoku.Chains_en
 import Sudoku.CaseBounded_en
 import Sudoku.TraceCheck_en
 import Sudoku.Stalled_en
+import Sudoku.StalledUnique_en
 
 /-!
 # Sudoku — soundness of propagation + exact-cover reduction (Lean 4)
@@ -125,6 +127,19 @@ OR-Tools, .NET). See issue #4055 (Lean roadmap #4038).
   second wing (`counterexample_xy_wing_target_blind_to_wing₂`) nor the pivot
   (`counterexample_xyz_wing_target_blind_to_pivot`) the elimination is no longer
   justified.
+- `Sudoku.FinnedFish`: the **finned fish** (T5i of #31021) — the `FinnedFish`
+  premise (disjoint bases, as many covers as bases, candidate positions and fins
+  confined to a single block), the heart `finned_elim_justified` (two cases: a fin
+  carries the value, or the pigeonhole principle fills the covers), the instances
+  `finned_x_wing_elim_justified` and `finned_swordfish_elim_justified`, the 9×9
+  instance `finned_elim_justified_nine`, 0 `sorry`. Witnesses bound the statement:
+  the finned X-Wing does remove a value that is still a candidate
+  (`witness_finned_x_wing_fires`), and five variants are false — without `fins_mem`
+  (`counterexample_finned_without_fins_mem`), without equality of the cardinalities
+  (`counterexample_finned_without_equal_card`), and with the target a fin
+  (`counterexample_finned_target_is_fin`), a position
+  (`counterexample_finned_target_is_spot`) or outside the block
+  (`counterexample_finned_target_outside_block`).
 - `Sudoku.Chains`: the **chain rules** (T5f of #29197) — the **strong link** (two
   cells of a scope, the only candidates of a value that must appear there: one or the
   other carries it, never together), the alternating chain `ChainS` (strong link /
@@ -167,6 +182,12 @@ OR-Tools, .NET). See issue #4055 (Lean roadmap #4038).
   `rule_class_coverage.py`, and `stalled_not_unique`. Acknowledged limit: the witness
   has two solutions; the question of a stop on a state with a unique solution remains
   open.
+- `Sudoku.StalledUnique`: the **non-degenerate instance** of T7 step 2 — a real 9×9
+  state (23 free cells, 48 candidates) whose witness solution is verified compatible,
+  and whose naked-single and hidden-single premises the kernel **refuses**
+  (`stalledUnique_no_naked_single`, `stalledUnique_no_hidden_single`,
+  `stalledUnique_singles_stop`); the uniqueness of the solution is certified by the
+  organ `scripts/stalled_unique_witness.py`, not proved in Lean.
 
 ## Status
 - Proved without `sorry`: (1) the soundness of the naked/hidden single rules

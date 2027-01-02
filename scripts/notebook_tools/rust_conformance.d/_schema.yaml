@@ -59,10 +59,21 @@
 #                                    espaces de bord), `text_lf` (brut, fins
 #                                    de ligne ramenees a LF : un carnet C#
 #                                    execute sous Windows stocke ses sorties
-#                                    en CRLF, rien d'autre n'est normalise) ou
+#                                    en CRLF, rien d'autre n'est normalise),
+#                                    `text_spaces` (brut, toute suite d'espaces
+#                                    ou de fins de ligne ramenee a une espace :
+#                                    compare les nombres d'une table sans sa
+#                                    mise en page) ou
 #                                    `labels` (ensemble d'etiquettes compare
 #                                    dans l'ordre trie : l'ordre de retour
 #                                    d'un core n'est pas une grandeur).
+#
+# Lecture d'une table HTML : une sortie sans `text/plain` dont le mime
+# `text/html` porte un `<table>` (carnet Rust : `myia_nb::table::affiche_table`,
+# protocole evcxr `EVCXR_BEGIN_CONTENT text/html`) est lue par son texte visible
+# -- balises remplacees par une espace, entites decodees, espaces reduits. Les
+# autres sorties HTML (le `<span>Took Nms</span>` d'evcxr, un message
+# d'installation C#) restent hors du texte de la cellule.
 #                      OU
 #                        absent    : motif de l'absence du cote. Un cote
 #                                    explicitement absent est signale dans le

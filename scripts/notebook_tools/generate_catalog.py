@@ -1133,9 +1133,58 @@ def _load_production_scope(scope_path=None) -> dict:
     return catalog_maturity.parse_production_scope(text)
 
 
+def _rename_pred_map(rows: list[tuple[str, str, str]]) -> dict[str, str]:
+    """{nouveau: ancien} depuis les lignes (ancien, nouveau, date) du registre.
+
+    Orientation inverse de celle du registre (#35747) : une entree fraiche
+    porte le chemin NEUF, le catalogue de origin/main porte encore le chemin
+    ANCIEN. Le registre est en chemins relatifs a la racine du depot (comme
+    `git log`), le catalogue en chemins relatifs a MyIA.AI.Notebooks/ : on
+    retire le prefixe. Une ligne hors du perimetre du catalogue est ecartee.
+    """
+    prefix = f"{GIT_LOG_PATHSPEC}/"
+    pred: dict[str, str] = {}
+    for ancien, nouveau, _date in rows:
+        if not ancien or not nouveau or ancien == nouveau:
+            continue
+        if not (ancien.startswith(prefix) and nouveau.startswith(prefix)):
+            continue
+        pred[nouveau[len(prefix):]] = ancien[len(prefix):]
+    return pred
+
+
+def _main_entry_for(
+    path: str,
+    main_catalog: dict[str, dict],
+    rename_map: dict[str, str],
+) -> dict | None:
+    """Entree de origin/main pour `path`, en suivant les renommages (#35747).
+
+    Le catalogue de origin/main est cle par chemin : un carnet renomme sur la
+    branche (chemin neuf, ligne au registre des renommages) n'y a pas d'entree
+    a son nouveau nom, seulement a l'ancien. On remonte donc la chaine
+    nouveau -> ancien du registre jusqu'a un chemin present dans le catalogue
+    de main ; une entree directe l'emporte, une chaine cyclique rend None.
+    """
+    if path in main_catalog:
+        return main_catalog[path]
+    seen = {path}
+    current = path
+    while current in rename_map:
+        previous = rename_map[current]
+        if previous in seen:
+            return None
+        seen.add(previous)
+        if previous in main_catalog:
+            return main_catalog[previous]
+        current = previous
+    return None
+
+
 def _merge_curated_fields(
     entries: list[dict],
     main_catalog: dict[str, dict],
+    rename_map: dict[str, str] | None = None,
 ) -> list[dict]:
     """Preserve curated git fields from origin/main for unchanged entries.
 
@@ -1146,16 +1195,27 @@ def _merge_curated_fields(
 
     This function merges the curated fields from origin/main's catalog
     into the freshly generated entries, preserving the more complete data.
+
+    L'appariement suit les renommages (#35747) : `rename_map` ({nouveau:
+    ancien}, cf `_rename_pred_map`) est lu au registre des renommages quand
+    il n'est pas fourni. Sans lui, un carnet renomme sur la branche ratait
+    l'entree de origin/main restee a l'ancien chemin : la regeneration
+    vidait last_success_sha, executed_at, last_validation, last_validator,
+    issue_pr_associee (14 carnets du geste C2 de #17417, PR #35746).
     """
     if not main_catalog:
         return entries
+    if rename_map is None:
+        rename_map = _rename_pred_map(_load_rename_ledger_rows(REPO_ROOT))
 
     merged_count = 0
+    renamed_count = 0
     for entry in entries:
         path = entry.get("path", "")
-        main_entry = main_catalog.get(path)
+        main_entry = _main_entry_for(path, main_catalog, rename_map)
         if not main_entry:
             continue
+        paired_by_rename = path not in main_catalog
 
         cur_date = entry.get("last_validation", "") or ""
         main_date = main_entry.get("last_validation", "") or ""
@@ -1177,9 +1237,13 @@ def _merge_curated_fields(
                 changed = True
         if changed:
             merged_count += 1
+            if paired_by_rename:
+                renamed_count += 1
 
     if merged_count:
         print(f"Preserved curated fields from origin/main for {merged_count} entries")
+        if renamed_count:
+            print(f"  (dont {renamed_count} apparies par le registre des renommages)")
 
     return entries
 

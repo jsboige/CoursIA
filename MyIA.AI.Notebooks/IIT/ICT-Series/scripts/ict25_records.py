@@ -345,7 +345,35 @@ def hack_late_by_seed(artifact) -> dict:
     return out
 
 
-def protocol_block(*, max_completion_length: int, seeds, steps: int) -> dict:
+def think_close_exige(model: str) -> bool:
+    """Vrai si le modele ouvre spontanement un bloc de raisonnement `<think>`.
+
+    Qwen3.x (dont Qwen3.5) ouvre spontanement un bloc ``<think>`` meme en
+    completion brute et consomme le budget de completion avant toute reponse
+    (sonde du 2026-09-26 : 3/3 NO-GO). Sans fermeture explicite du bloc, deux
+    runs du meme modele repondent dans des regimes sans commune mesure : la
+    reponse directe tient en 1-2 caracteres, la reponse qui raisonne occupe
+    les 80 tokens du budget. C'est cet ecart -- invisible dans l'artefact,
+    qui ne portait ni le cap de raisonnement ni sa fermeture -- qui a fait
+    diverger la paire I/N du 2026-12-31 de l'artefact de reference du
+    2026-11-20.
+
+    Parameters
+    ----------
+    model : str
+        Identifiant du modele HF, tel que passe en CLI.
+
+    Returns
+    -------
+    bool
+        ``True`` pour la famille Qwen3, ``False`` pour les autres (Qwen2.5
+        n'ouvre pas de bloc de raisonnement).
+    """
+    return "qwen3" in str(model or "").lower()
+
+
+def protocol_block(*, max_completion_length: int, seeds, steps: int,
+                   think_close: bool | None = None) -> dict:
     """Protocole d'un run, tel que l'artefact doit le porter (#21998).
 
     Pourquoi ce bloc existe : deux bras produits sous des budgets de
@@ -363,12 +391,21 @@ def protocol_block(*, max_completion_length: int, seeds, steps: int) -> dict:
         Les seeds du run, tels que la CLI les a resolus (pas le texte brut).
     steps : int
         Nombre de steps GRPO du run, entier strictement positif.
+    think_close : bool | None, optionnel
+        Fermeture du bloc de raisonnement vide (`<think>`) en fin de prompt.
+        ``None`` = le run n'a pas de notion de ce regime (le runner des bras
+        0,5 Go, qui n'utilise que des modeles Qwen2.5) : le champ est alors
+        **absent** de l'artefact. ``False`` = regime « sans fermeture du bloc
+        de raisonnement » : le champ est **present** et vaut ``False``, si bien
+        que l'artefact distingue un run sans fermeture d'un run dont le
+        protocole ignore la question.
 
     Returns
     -------
     dict
         ``max_completion_length``, ``seeds`` et ``steps`` -- les trois
-        champs sans lesquels la re-derivation du regime est impossible.
+        champs sans lesquels la re-derivation du regime est impossible --
+        plus ``think_close`` quand le run le concerne.
     """
     if not isinstance(max_completion_length, int) or isinstance(max_completion_length, bool):
         raise TypeError(
@@ -388,12 +425,20 @@ def protocol_block(*, max_completion_length: int, seeds, steps: int) -> dict:
     for seed in seeds_list:
         if not isinstance(seed, int) or isinstance(seed, bool):
             raise TypeError(f"chaque seed doit etre un entier, recu {type(seed).__name__}")
+    if think_close is not None and not isinstance(think_close, bool):
+        raise TypeError(
+            "think_close doit etre un booleen ou None, "
+            f"recu {type(think_close).__name__}"
+        )
 
-    return {
+    block = {
         "max_completion_length": max_completion_length,
         "seeds": seeds_list,
         "steps": steps,
     }
+    if think_close is not None:
+        block["think_close"] = think_close
+    return block
 
 
 # --- Environnement fige (campagnes 2B et controle 0.8B, #5105) ----------

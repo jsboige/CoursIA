@@ -1,0 +1,12 @@
+date: '2027-01-01'
+by: myia-po-2024:CoursIA
+python_sha: c984dd59d664b20c0f9b101fa6e0aa9829900f39
+csharp_sha: f16b18cbfbe2864d6890d41b9bc81e28cc8c62b0
+content_python_sha: 91976d1174c9d712a63fec0664540b0e65bb00f85c092d3815659095558a54ea
+content_csharp_sha: cde86901eb241e3ca1a534dc90360ae51d3b8673f3d6a098f40f149c88c0194f
+rust_sha: c63173d835492b35b5aa54886242e9c10c6e1f61
+content_rust_sha: 80716d889ffe663873826328f032c4caf89be5ac0965a5b9a3b09c3d57fca523
+reason: Reexecution complete du carnet ; sorties telles que le noyau les produit,
+  bandeau probeAddresses retire par l outil prevu ; contre main, fins de ligne ignorees,
+  seule la ligne Microsoft.NET change
+audit_kind: manual

@@ -1888,6 +1888,145 @@ class TestMergeCuratedFields:
         assert result[0]["last_validator"] == "remote@test.com"
         assert result[0]["issue_pr_associee"] == "#2161"
 
+    # --- #35747 : l'appariement suit les renommages -------------------------
+
+    def test_rename_following_preserves_curated_fields(self):
+        """Un carnet renomme sur la branche retrouve l'entree de main restee
+        a l'ancien chemin : last_success_sha, executed_at, last_validation,
+        last_validator et issue_pr_associee ne sont plus vides (14 carnets
+        du geste C2 de #17417 avaient perdu ces champs, PR #35746)."""
+        fresh = [
+            self._entry("Series/new_name.ipynb", last_validation="",
+                        last_validator="", issue_pr_associee=""),
+        ]
+        fresh[0].update({
+            "last_success_sha": "", "executed_at": "",
+            "forensic_category": "",
+        })
+        main = {
+            "Series/old_name.ipynb": {
+                **self._entry(
+                    "Series/old_name.ipynb", last_validation="2026-06-01",
+                    last_validator="dev@example.com",
+                    issue_pr_associee="#2161",
+                ),
+                "last_success_sha": "abc1234",
+                "executed_at": "2026-06-01T08:00:00+00:00",
+                "forensic_category": "A_ALL_EXEC_OK",
+            },
+        }
+        result = _merge_curated_fields(
+            fresh, main,
+            rename_map={"Series/new_name.ipynb": "Series/old_name.ipynb"},
+        )
+        assert result[0]["last_validation"] == "2026-06-01"
+        assert result[0]["last_validator"] == "dev@example.com"
+        assert result[0]["issue_pr_associee"] == "#2161"
+        assert result[0]["last_success_sha"] == "abc1234"
+        assert result[0]["executed_at"] == "2026-06-01T08:00:00+00:00"
+        assert result[0]["forensic_category"] == "A_ALL_EXEC_OK"
+
+    def test_rename_chain_is_followed(self):
+        """Deux renommages successifs : on remonte la chaine jusqu'au chemin
+        present dans le catalogue de main."""
+        fresh = [self._entry("Series/step2.ipynb")]
+        main = {
+            "Series/orig.ipynb": self._entry(
+                "Series/orig.ipynb", last_validation="2026-06-01",
+                last_validator="v@example.com",
+                issue_pr_associee="#1",
+            ),
+        }
+        rename_map = {
+            "Series/step1.ipynb": "Series/orig.ipynb",
+            "Series/step2.ipynb": "Series/step1.ipynb",
+        }
+        result = _merge_curated_fields(fresh, main, rename_map=rename_map)
+        assert result[0]["last_validation"] == "2026-06-01"
+        assert result[0]["last_validator"] == "v@example.com"
+        assert result[0]["issue_pr_associee"] == "#1"
+
+    def test_direct_main_entry_wins_over_rename_chain(self):
+        """Une entree de main deja au chemin courant l'emporte sur la chaine
+        du registre : le renommage est deja reflete sur main."""
+        fresh = [self._entry("Series/step2.ipynb")]
+        main = {
+            "Series/orig.ipynb": self._entry(
+                "Series/orig.ipynb", last_validation="2026-06-01",
+                last_validator="v@example.com",
+                issue_pr_associee="#1",
+            ),
+            "Series/step2.ipynb": self._entry(
+                "Series/step2.ipynb", last_validation="2026-07-01",
+                last_validator="w@example.com",
+                issue_pr_associee="#2",
+            ),
+        }
+        rename_map = {"Series/step2.ipynb": "Series/orig.ipynb"}
+        result = _merge_curated_fields(fresh, main, rename_map=rename_map)
+        assert result[0]["last_validation"] == "2026-07-01"
+        assert result[0]["last_validator"] == "w@example.com"
+        assert result[0]["issue_pr_associee"] == "#2"
+
+    def test_rename_cycle_terminates(self):
+        """Un cycle dans le registre ne boucle pas : aucune entree de main
+        n'est trouvee, l'entree reste inchangee."""
+        fresh = [self._entry("Series/x.ipynb")]
+        main = {
+            "Series/unrelated.ipynb": self._entry(
+                "Series/unrelated.ipynb", last_validation="2026-06-01",
+                last_validator="v@example.com",
+                issue_pr_associee="#1",
+            ),
+        }
+        rename_map = {
+            "Series/x.ipynb": "Series/y.ipynb",
+            "Series/y.ipynb": "Series/x.ipynb",
+        }
+        result = _merge_curated_fields(fresh, main, rename_map=rename_map)
+        assert result[0]["last_validation"] == ""
+        assert result[0]["issue_pr_associee"] == ""
+
+    def test_rename_pred_map_inverts_ledger_rows(self):
+        """Le registre porte ancien -> nouveau en chemins racine de depot ;
+        l'appariement a besoin de l'inverse nouveau -> ancien, ramene aux
+        chemins du catalogue (sous MyIA.AI.Notebooks/). Identites, lignes
+        vides et chemins hors catalogue sont ecartes."""
+        from generate_catalog import _rename_pred_map
+        rows = [
+            ("MyIA.AI.Notebooks/old/a.ipynb", "MyIA.AI.Notebooks/new/a.ipynb",
+             "2026-12-29"),
+            ("MyIA.AI.Notebooks/same.ipynb", "MyIA.AI.Notebooks/same.ipynb",
+             "2026-12-29"),
+            ("", "MyIA.AI.Notebooks/orphan.ipynb", "2026-12-29"),
+            ("scripts/out-of-scope.py", "scripts/out-of-scope2.py", "2026-12-29"),
+        ]
+        assert _rename_pred_map(rows) == {"new/a.ipynb": "old/a.ipynb"}
+
+    def test_default_rename_map_comes_from_ledger(self, tmp_path, monkeypatch):
+        """Sans rename_map explicite, l'appariement lit le registre du depot
+        (docs/reference/rename-ledger.d/*.tsv) a la racine REPO_ROOT."""
+        import generate_catalog as gc
+        from nommage import rename_ledger_io as ledger
+        ledger.append_rows(tmp_path, "fixture", [
+            ("MyIA.AI.Notebooks/Series/Ancien-Nom.ipynb",
+             "MyIA.AI.Notebooks/Series/Nouveau-Nom.ipynb",
+             "2026-12-29", "test"),
+        ], date="2026-12-29")
+        monkeypatch.setattr(gc, "REPO_ROOT", tmp_path)
+        fresh = [self._entry("Series/Nouveau-Nom.ipynb")]
+        main = {
+            "Series/Ancien-Nom.ipynb": self._entry(
+                "Series/Ancien-Nom.ipynb", last_validation="2026-06-01",
+                last_validator="v@example.com",
+                issue_pr_associee="#1",
+            ),
+        }
+        result = _merge_curated_fields(fresh, main)
+        assert result[0]["last_validation"] == "2026-06-01"
+        assert result[0]["last_validator"] == "v@example.com"
+        assert result[0]["issue_pr_associee"] == "#1"
+
     def test_curated_fields_constant_contains_expected_fields(self):
         """CURATED_GIT_FIELDS must contain the 8 git-derived fields curated by c.763.
 

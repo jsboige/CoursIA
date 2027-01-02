@@ -44,7 +44,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from ict.sae_calibration import fraction_variance_unexplained, l0_measured
+from .sae_calibration import fraction_variance_unexplained, l0_measured
 
 __all__ = [
     "TopKSae",

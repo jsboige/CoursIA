@@ -49,12 +49,21 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from coordination import tapis_diff, tapis_qualification as tq
+from coordination import tapis_diff, tapis_joker, tapis_qualification as tq
 from coordination import tapis_repartie as tr
 from coordination.tapis_marqueurs import _JAMAIS
 from coordination.tapis_preuve import Preuve
 
 pytestmark = pytest.mark.usefixtures("forbid_shell_escape")
+
+
+@pytest.fixture(autouse=True)
+def _aucune_mesure_du_depot(monkeypatch):
+    """Un perimetre en glob fait lire la liste des fichiers suivis : ici elle
+    est INJECTEE vide, donc aucun joker n'est resolu et un glob reste un glob
+    (la regle que ces tests temoignent). La resolution d'un joker a un seul
+    fichier est temoignee par `test_tapis_joker.py`."""
+    monkeypatch.setattr(tapis_joker, "suivis", lambda repo_root=None: [])
 
 NOW = datetime(2026, 11, 25, 9, 0, tzinfo=UTC)
 LANE = "myia-po-2024:CoursIA"

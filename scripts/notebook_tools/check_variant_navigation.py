@@ -43,6 +43,20 @@ Les contrôles
                         absente) : elle ne peut pas se dire « équivalence vérifiée ».
                         Finding consultatif : il nomme l'asymétrie, il ne bloque pas.
 
+Le type de correspondance est une propriété de la **relation** entre deux
+variantes, pas de la notion : une même notion peut porter une relation
+« équivalence vérifiée » (deux moteurs de production) et une relation
+« même progression » (un portage réécrit à la main). L'en-tête d'un carnet
+est donc confronté au type déduit de l'**entrée de registre qui porte les deux
+côtés** ; le type de la notion ne sert que de repli quand aucune entrée ne
+porte les deux côtés.
+
+La déclaration « **Variante jumelle** : aucune » (forme négative de l'en-tête)
+vaut déclaration de l'absence de jumeau : le carnet déclare lui-même qu'il
+n'en a pas. Aucune cible n'est alors contrôlée, et ce carnet ne peut pas être
+l'ancre d'une annonce de paire — la navigation ne peut pas déduire une
+correspondance que le carnet refuse.
+
 Limite de lecture du comptage `MISSING_VARIANT`
 ------------------------------------------------
 La clé de notion est dérivée du **nom de fichier** (voir `notion_key`) et le
@@ -115,8 +129,16 @@ SIDE_KEYS = ("python", "csharp", "rust")
 # En-tete canonique d'une variante, dans une cellule markdown de carnet :
 #   **Variante jumelle** : [<label>](../<Serie>/<Nom>-<Langue>.ipynb)
 #   — correspondance : équivalence verifiee · noyau : `python3` (PyMC)
+#
+# Forme NÉGATIVE (aucune variante) : le carnet declare lui-meme qu'il n'a
+# pas de jumeau. Elle vaut declaration de l absences de correspondance :
+#   **Variante jumelle** : aucune — ce carnet est sans paire ...
+# Un carnet qui la porte ne peut pas etre l'ancre d'une annonce de paire
+# (le lecteur ne peut pas en deduire une correspondance que le carnet
+# refuse) ; l'organe ne controle donc pas de lien pour ce carnet.
 HEADER_RE = re.compile(
-    r"^\*\*Variante jumelle\*\*\s*:\s*\[(?P<label>[^\]]+)\]\((?P<path>[^)]+)\)"
+    r"^\*\*Variante jumelle\*\*\s*:\s*"
+    r"(?:\[(?P<label>[^\]]+)\]\((?P<path>[^)]+)\)|(?P<none>aucune))"
     r"(?P<rest>.*)$",
     re.MULTILINE,
 )
@@ -341,6 +363,7 @@ def scan_notebook_headers(notebook: Path) -> list:
                     "notebook": notebook.as_posix(),
                     "label": m.group("label"),
                     "target": m.group("path"),
+                    "sans_variante": m.group("none") is not None,
                     "correspondence": corr.group("value").strip() if corr else None,
                     "kernel": kern.group("value").strip() if kern else None,
                 }
@@ -430,16 +453,47 @@ def verify(repo_root: Path, registry_paths, families, surfaces, extra_surfaces):
             return types.pop()
         return None
 
+    def relation_type(a: str, b: str):
+        """Type deduit de la RELATION qui porte les deux cotes.
+
+        Le type de correspondance est une propriete de la relation entre deux
+        variantes, pas de la notion : une meme notion peut porter une relation
+        « equivalence verifiee » (deux moteurs de production) ET une relation
+        « meme progression » (un portage reecrit a la main). L'organe lit donc
+        l'entree de registre qui porte LES DEUX cotes ; le type de la notion
+        ne sert que de repli quand aucune entree ne porte les deux cotes.
+
+        Rend (trouvee, type) : `trouvee` dit si une entree porte les deux
+        cotes ; `type` vaut None quand les entrees qui les portent se
+        contredisent (type indetermine).
+        """
+        types = set()
+        found = False
+        for e in fam_entries:
+            sides = sides_of(e)
+            if a in sides and b in sides:
+                found = True
+                t = derive_correspondence(e)
+                if t:
+                    types.add(t)
+        if not found:
+            return False, None
+        if len(types) == 1:
+            return True, types.pop()
+        return True, None
+
     findings = []
     stats = {
         "pairs_announced": 0,
         "pairs_attested": 0,
+        "pairs_declares_sans_jumeau": 0,
         "headers": 0,
         "notions": len(groups),
         "notions_multi_cotes": sum(1 for g in groups.values() if len(g["sides"]) >= 3),
     }
 
     # --- Surface A : en-tetes de variante dans les carnets -------------------
+    sans_variante = set()
     notebook_dirs = sorted({parent_dir(s) for s in side_group})
     for d in notebook_dirs:
         abs_dir = repo_root / d
@@ -449,6 +503,14 @@ def verify(repo_root: Path, registry_paths, families, surfaces, extra_surfaces):
             rel_nb = nb_path.relative_to(repo_root).as_posix()
             for header in scan_notebook_headers(nb_path):
                 stats["headers"] += 1
+                if header.get("sans_variante"):
+                    # Declaration « Variante jumelle : aucune » : le carnet
+                    # declare lui-meme etre sans jumeau. Aucune cible a
+                    # controler, et ce carnet ne peut pas etre l'ancre d'une
+                    # annonce de paire : il n'y a rien a quoi rattacher un
+                    # type de correspondance.
+                    sans_variante.add(rel_nb)
+                    continue
                 target = resolve_target(nb_path.parent, header["target"], repo_root)
                 if target is None or not (repo_root / target).exists():
                     findings.append(
@@ -471,7 +533,9 @@ def verify(repo_root: Path, registry_paths, families, surfaces, extra_surfaces):
                     )
                     continue
                 stats["pairs_attested"] += 1
-                derived = group_type(g)
+                trouvee, derived = relation_type(rel_nb, target)
+                if not trouvee:
+                    derived = group_type(g)
                 declared = header.get("correspondence")
                 if declared is None:
                     findings.append(
@@ -514,6 +578,12 @@ def verify(repo_root: Path, registry_paths, families, surfaces, extra_surfaces):
             continue
         for claim in scan_surface_pairs(surf, dir_pairs, repo_root):
             a, b = claim["a"], claim["b"]
+            if a in sans_variante or b in sans_variante:
+                # Un des deux carnets declare « Variante jumelle : aucune » :
+                # la navigation ne peut pas en deduire une correspondance que
+                # le carnet refuse. Ce n'est pas une annonce de paire.
+                stats["pairs_declares_sans_jumeau"] += 1
+                continue
             stats["pairs_announced"] += 1
             g = side_group.get(a)
             if g is not None and g is side_group.get(b):

@@ -69,7 +69,7 @@
       "note": "Lecture directe de CGTTour.lean (lakefile.lean du meme lac est ambigu par basename)"
     },
     {
-      "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb",
+      "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb",
       "cell_id": "d194d5fe",
       "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/Conway/FreeWillTheorem.lean",
       "note": "Declarations reelles de FreeWillTheorem.lean (source de verite, pas une paraphrase)"
@@ -87,13 +87,13 @@
       "note": "Preuve formelle -- compte de lignes d'Abstraction/Basic.lean et declarations portees par le sujet du carnet ; trouvee par l'invariant inverse apres fusion de main ; chemin 03e depuis le re-lettrage f->e (#21252)"
     },
     {
-      "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb",
+      "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb",
       "cell_id": "c7f8529e",
       "source": "MyIA.AI.Notebooks/GameTheory/assignment_lean/Assignment/Counting.lean",
       "note": "Tranche A -- extraits numerotes (lignes 23-32, 50-57, 74-80) du socle Counting.lean ; trouvee par l'invariant inverse apres fusion de main"
     },
     {
-      "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python_en.ipynb",
+      "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python_en.ipynb",
       "cell_id": "c7f8529e",
       "source": "MyIA.AI.Notebooks/GameTheory/assignment_lean/Assignment/Counting.lean",
       "note": "Tranche A -- sibling EN du carnet ANALYSE-12, extraits numerotes du socle Counting.lean ; trouvee par l'invariant inverse apres fusion de main"
@@ -111,13 +111,13 @@
       "note": "Vue d'ensemble du projet -- compte des lignes du module racine Grothendieck.lean (#22129)"
     },
     {
-      "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb",
+      "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb",
       "cell_id": "chsh-code-inv",
       "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/Conway/CHSH.lean",
       "note": "Inventaire des declarations reelles de CHSH.lean et CHSHRandomized.lean -- comptes de lignes et numeros L<n> (#22129)"
     },
     {
-      "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb",
+      "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb",
       "cell_id": "chsh-code-inv",
       "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/Conway/CHSHRandomized.lean",
       "note": "Seconde source lue par la meme cellule : ses citations L43-L167 sont celles de CHSHRandomized.lean, pas de CHSH.lean (#22129)"

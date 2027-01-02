@@ -202,6 +202,17 @@ def token_state_sequence(
 # --------------------------------------------------------------------------- #
 #  Centres par prompt pour les 3 flux
 # --------------------------------------------------------------------------- #
+def _position_window(traces: dict, first_position: int) -> dict:
+    """Retient les positions originales à partir de la borne demandée.
+
+    Délègue à :func:`ict.trace_contract.position_window`, l'organe commun aux
+    lecteurs de traces ; ce nom est conservé pour les appelants internes.
+    """
+    from .trace_contract import position_window
+
+    return position_window(traces, first_position)
+
+
 def triade_centers(
     traces_sae: dict,
     traces_jlens: dict,
@@ -215,8 +226,14 @@ def triade_centers(
     n_control: int = 20,
     n_lens: int = 200,
     rng: Optional[np.random.Generator] = None,
+    first_position: int = 16,
 ) -> Dict[Tuple[str, int], Dict[str, object]]:
     """Calcule les 3 flux de centres (beauty, ignition SAE, lens-agreement).
+
+    La fenêtre commune commence par défaut à la position originale 16 : les
+    premières positions ne font pas partie de l'ajustement J-Lens. Les centres
+    sont relatifs à cette fenêtre. ``first_position=0`` permet de reproduire la
+    lecture historique uniquement si les deux traces commencent à zéro.
 
     Pour chaque prompt partage entre les deux traces (memes tokens, meme
     longueur ``T``), on retourne :
@@ -261,6 +278,15 @@ def triade_centers(
     """
     if rng is None:
         rng = np.random.default_rng(0)
+    if not isinstance(first_position, int) or first_position < 0:
+        raise ValueError("first_position doit être un entier positif ou nul")
+    traces_sae = _position_window(traces_sae, first_position)
+    traces_jlens = _position_window(traces_jlens, first_position)
+    for key in traces_sae["prompts"].keys() & traces_jlens["prompts"].keys():
+        sae_tokens = traces_sae["prompts"][key]["tokens"]
+        jlens_tokens = traces_jlens["prompts"][key]["tokens"]
+        if len(sae_tokens) == len(jlens_tokens) and not np.array_equal(sae_tokens, jlens_tokens):
+            raise ValueError(f"tokens désalignés : {key}")
 
     feat_sae = differential_features(traces_sae, k=k)
     feat_jlens = differential_features(traces_jlens, k=k)
@@ -276,6 +302,7 @@ def triade_centers(
         centers_jlens, T_jlens = ev_jlens[key]
         if T_sae != T_jlens:
             out[key] = {
+                "first_position": first_position,
                 "T": int(T_sae),
                 "beauty": [], "ignition_sae": [], "lens_agreement": [],
                 "n_beauty": 0, "n_ign_sae": 0, "n_ign_jlens": 0,
@@ -318,6 +345,7 @@ def triade_centers(
         lens_agree = sorted(sae_set & jlens_set)
 
         out[key] = {
+            "first_position": first_position,
             "T": T,
             "beauty": centers_beauty,
             "ignition_sae": centers_sae,

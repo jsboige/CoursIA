@@ -69,6 +69,14 @@ flowchart LR
 
 Si vous venez pour un objectif précis : la **sécurité** suit les fondations (00 à 02), les bases de Solidity (03 à 06) puis tests et vérification (12 à 14) ; la **cryptographie** se lit dans l'ordre 15, 16, 17 sans passer par Solidity, les primitives y étant introduites ; les **chaînes alternatives** (18 à 22) sont autonomes et leur ordre n'est pas critique. DeFi et gouvernance se lisent dans l'ordre 07, 08, 09.
 
+### Suivre un jeton pendant toute la durée du contrat
+
+Avant de déployer le moindre programme, écrivez un petit livre de comptes. Une colonne par détenteur, une ligne par opération, puis deux colonnes finales pour la somme des soldes et l’offre totale annoncée. Quelle égalité voulez-vous retrouver après chaque opération acceptée ?
+
+Dans [les standards de jetons](02-Solidity-Advanced/SC-07-Token-Standards-Python.ipynb), un transfert modifie deux soldes, la création augmente la quantité en circulation et la destruction la réduit. Une autorisation de dépense permet à un tiers de réaliser certaines opérations. Accorder l’autorisation n’a pourtant déplacé aucun jeton. Gardez donc les autorisations dans un tableau distinct. Avec [les erreurs et événements](01-Solidity-Foundation/SC-06-Errors-Events-Python.ipynb), vérifiez aussi ce que l’appelant voit lorsqu’une opération est refusée.
+
+[Le compagnon expérimental](02-Solidity-Advanced/SC-07b-ERC20-Invariant-Verification-Python.ipynb) enregistre deux cents traces de cinquante opérations sans violation de l’égalité. [Le compagnon Lean](02-Solidity-Advanced/SC-07c-ERC20-Lean.ipynb) change de question. Si l’état initial vérifie l’égalité et qu’une transition satisfait les conditions du modèle, l’état suivant la vérifie-t-il encore ? Dans [la preuve de l’invariant](erc20_lean/ERC20/Invariant.lean), retrouvez la contribution de chaque opération aux deux dernières colonnes. Pour appliquer ce raisonnement au programme déployé, il reste à établir la correspondance entre le modèle et les transitions effectivement réalisées.
+
 ## Parcours principal
 
 **Pratique.** Le tableau présente le fil principal ; les prérequis propres à chaque carnet restent indiqués dans son introduction. Un jumeau se lit seul : les versions C# de 03 et 04 utilisent Nethereum avec .NET Interactive, tandis que les versions Rust de 21 à 23 explorent les mêmes paliers dans un noyau Rust. Les durées associées aux entrées Python sont des estimations pédagogiques, non des mesures d'exécution.
@@ -282,6 +290,12 @@ SmartContracts/
 
 Les projets auxiliaires complètent ces dossiers : [foundry-lib](foundry-lib/) regroupe les dépendances Foundry, [erc20_lean](erc20_lean/README.md) formalise la conservation du jeton, [greffe4-vote](greffe4-vote/) accompagne le vote sur chaîne, et [mon-premier-projet](mon-premier-projet/) fournit un squelette de démarrage. Les [scripts](scripts/README.md), `setup_env.py`, `web3_tx.py` et `forge_helper.py` facilitent l'installation et les expériences.
 
+### Ce qu’une conservation des soldes ne vous dit pas
+
+Deux transactions peuvent respecter toutes les règles comptables et conduire à des résultats différents selon leur ordre. Les [exemples de marché](02-Solidity-Advanced/SC-08b-MEV-LP-Python.ipynb) font apparaître les prix et les intérêts des participants à côté des invariants du contrat. Pour une même suite d’opérations, séparez la validité technique de chaque transition et la répartition des gains.
+
+En passant à [Move sur Sui](05-Alternative-Chains/SC-21-Move-Sui-Python.ipynb) puis à [Solana avec Anchor](05-Alternative-Chains/SC-22-Solana-Anchor-Python.ipynb), reprenez le livre de comptes de départ. Où l’état réside-t-il ? Qui peut le modifier ? Quelle condition est imposée par le langage et laquelle doit être vérifiée par le programme ? Les versions C# et Rust permettent de reconstruire les contrôles du modèle indépendamment de l’interface de déploiement.
+
 ## Installation
 
 **Pratique.** Préparez l'environnement du noyau avant de suivre les carnets et vérifiez que les exécutables lui sont accessibles.
@@ -440,7 +454,7 @@ Les techniques de vérification formelle de cette série (le carnet 14, le fuzzi
 | SC-9 DAO Governance / SC-17 E2E Voting | [GameTheory](../../GameTheory/README.md) ([Arrow.lean](../../GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/Arrow.lean), [Voting.lean](../../GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/Voting.lean)) | Les hypothèses du théorème d'Arrow éclairent les limites de certaines règles de choix social ; elles doivent être vérifiées avant de les appliquer à un vote donné. Des propriétés de règles de vote (ensemble de Banks, monotonie, STV) sont étudiées dans Voting.lean. Le chiffrement homomorphique (16) et les ZKP (15) sont les briques cryptographiques qui rendent le vote E2E possible |
 | SC-15 ZK-SNARKs / SC-23 Cross-Chain Bridges | [SemanticWeb](../SemanticWeb/README.md) | Une ontologie OWL ou des contraintes SHACL décrivent un domaine comme une interface décrit un contrat : les deux séries séparent la définition des connaissances de leur vérification |
 | 07, 07b et 07c | [Lean — companions VERIF](../../SciencesCalcul/Informatique/Verification/README.md) | [VERIF-02](../../SciencesCalcul/Informatique/Verification/VERIF-02-ERC20-Invariant-Lean-Python.ipynb) démontre l'invariant que 07b observe sur des traces ; [VERIF-03](../../SciencesCalcul/Informatique/Verification/VERIF-03-ERC20-Invariant-Lean.ipynb) en donne la version native |
-| 08 et 09 | [Probas — Décision](../../Probas/DecisionTheory/README.md) | Minimax Regret ([DecPyMC-06](../../Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb)), indice de Gittins ([DecInfer-07b](../../Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb)) et échantillonnage de Thompson ([DecInfer-08](../../Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb)) : choisir des paramètres (slippage, garanties, réserves) sous incertitude |
+| 08 et 09 | [Probas — Décision](../../Probas/DecisionTheory/README.md) | Minimax Regret ([DecPyMC-06](../../Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb)), indice de Gittins ([DecInfer-07b](../../Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb)) et échantillonnage de Thompson ([DecInfer-07c](../../Probas/DecisionTheory/DecInfer/DecInfer-07c-Thompson-Sampling-CSharp.ipynb)) : choisir des paramètres (slippage, garanties, réserves) sous incertitude |
 | 09 et 17 | [Tweety](../Tweety/README.md) | Les préférences et règles de vote ([Tweety-09](../Tweety/Tweety-09-Preferences-Python.ipynb)) donnent leur formalisme aux mécanismes de vote exécutés sur chaîne |
 | 02b et 26 | [ICT — Greffe 4](../../IIT/ICT-Series/ICT-Greffe4-VoteOnChain-Python.ipynb) | Ferme la boucle argumentation → choix social → SmartContracts en branchant le graphe argumentatif, les règles de vote et le comptage exécutable ; pilote le projet [`greffe4-vote`](greffe4-vote/) |
 | Tous | [La mer qui monte](../../../docs/cadrage/grothendieckian-lens.md) | Une grille de lecture grothendieckienne du dépôt (changement de représentation, certification A/B/C) |

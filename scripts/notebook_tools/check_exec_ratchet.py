@@ -35,7 +35,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from check_exec_sequence import code_exec_counts, sequence_verdict
+from check_exec_sequence import (code_exec_counts, kernel_origin,
+                                 sequence_verdict)
 from fork_retry import run_with_fork_retry
 
 # Fail-by-design ack (#11577, #21273): when regressions are detected AND the
@@ -133,10 +134,12 @@ def verdict_at_base(base, path, cwd=None):
     if content is None:
         return "ABSENT", []
     try:
-        ec = code_exec_counts(json.loads(content))
+        nb = json.loads(content)
+        ec = code_exec_counts(nb)
+        origin = kernel_origin(nb, ec)
     except Exception:
         return "PARSE_ERROR", []
-    return sequence_verdict(ec), ec
+    return sequence_verdict(ec, origin), ec
 
 
 def verdict_at_head(path, cwd=None):
@@ -159,10 +162,12 @@ def verdict_at_head(path, cwd=None):
         # Permission denied, transient I/O: no readable file either, same class.
         return "MISSING", []
     try:
-        ec = code_exec_counts(json.loads(text))
+        nb = json.loads(text)
+        ec = code_exec_counts(nb)
+        origin = kernel_origin(nb, ec)
     except Exception:
         return "PARSE_ERROR", []
-    return sequence_verdict(ec), ec
+    return sequence_verdict(ec, origin), ec
 
 
 def ratchet(base, cwd=None):

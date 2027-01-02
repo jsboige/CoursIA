@@ -108,8 +108,9 @@ Une suite de tests d'interface vieillit avec l'application qu'elle teste. Des no
 - [Nouveautés v0.9.1](WHATS-NEW-v0.9.1.md) : de nouvelles pages — calendrier, tâches planifiées — et de nouvelles routes d'API.
 - [Nouveautés v0.10](WHATS-NEW-v0.10.md) : la mémoire repensée, les dossiers d'équipe, le raisonnement affiché en direct, la compaction automatique. L'appel d'outils natif y devient le comportement par défaut : un modèle conversationnel interrogé par l'API sans streaming peut alors renvoyer un contenu vide.
 - [Nouveautés v0.11](WHATS-NEW-v0.11.md) : la refonte de l'interface. Les réglages d'administration deviennent des onglets, et la note détaille ce que ce changement a cassé dans la suite, avec les pièges mesurés au passage : un état transitoire sur lequel il ne faut pas asserter, un libellé devenu ambigu.
+- [Nouveautés v0.12 à v0.14](WHATS-NEW-v0.12-v0.14.md) : huit montées en quatre mois, jusqu'à 0.14.3. Les entrées de menus changent de rôle accessible, la page ne revient plus à l'état `networkidle`, la connexion du navigateur se fait en deux temps et le jeton d'accès expire. La note dit ce qui a été mesuré par une suite sœur, et ce que cette suite doit vérifier en premier.
 
-La suite elle-même a été revalidée sur la flotte v0.11.0 (campagne #9854) : les carnets des modules 01 à 05 le rappellent dans leur note de reproductibilité, et aucun claim de compatibilité n'est porté au-delà de cette version. Le [module 06](06-nouveautes-v0.10/README.md), qui démontre la ligne v0.10, cible v0.10.2. La note de campagne 0.11 indique qu'elle incluait aussi le complément 06 ; elle relate notamment le lien transitoire des réglages et la confusion entre les commandes d'édition du message et celles de la réponse.
+La suite elle-même a été revalidée sur la flotte v0.11.0 (campagne #9854) : les carnets des modules 01 à 05 le rappellent dans leur note de reproductibilité, et aucun claim de compatibilité n'est porté au-delà de cette version. La flotte sert 0.14.3 depuis le 23 décembre 2026 : cette revalidation est donc un relevé daté, et la campagne sur la version courante reste à faire. Le [module 06](06-nouveautes-v0.10/README.md), qui démontre la ligne v0.10, cible v0.10.2. La note de campagne 0.11 indique qu'elle incluait aussi le complément 06 ; elle relate notamment le lien transitoire des réglages et la confusion entre les commandes d'édition du message et celles de la réponse.
 
 Prérequis en plus : une instance dans la version concernée, pour rejouer les exemples.
 
@@ -319,7 +320,7 @@ await page.keyboard.type('Bonjour', { delay: 10 });
 
 ### La route de connexion limite le débit
 
-La route `/api/v1/auths/signin` tolère peu de connexions rapprochées. Si chaque test s'authentifie, la suite reçoit une réponse 429 avant la fin, et ce 429 n'est pas un échec fonctionnel de l'application. On s'authentifie une fois, dans `beforeAll()`, et on réutilise le jeton.
+La route `/api/v1/auths/signin` tolère peu de connexions rapprochées. Si chaque test s'authentifie, la suite reçoit une réponse 429 avant la fin, et ce 429 n'est pas un échec fonctionnel de l'application. On s'authentifie une fois, dans `beforeAll()`, et on réutilise le jeton. Depuis la v0.14.3, un jeton d'accès expire au bout d'un quart d'heure par défaut : une exécution plus longue doit renouveler son jeton à expiration, sans multiplier les connexions (voir [Nouveautés v0.12 à v0.14](WHATS-NEW-v0.12-v0.14.md)).
 
 ```typescript
 let token = '';
@@ -347,12 +348,14 @@ Derrière un serveur mandataire, certaines routes d'API renvoient la page HTML d
 
 **Les tests du module 04 sont presque tous sautés.** C'est attendu sur une instance où ces fonctions ne sont pas configurées : il faut au moins une base de connaissances, des outils MCP configurés et au moins un canal. Chaque test sauté donne sa raison. Lisez-la : un test sauté parce que la fonction est absente est sain, un test sauté parce que son sélecteur est devenu obsolète masque une dérive de l'interface.
 
-**Comment adapter la suite à une autre version de la plateforme ?** Les mécanismes que teste la suite — authentification, éditeur de chat, streaming — sont restés stables de la v0.8 à la v0.11, mais chaque refonte d'interface a cassé des sélecteurs ; la suite est aujourd'hui revalidée sur la flotte v0.11.0 (campagne #9854). Si votre instance diffère :
+**Comment adapter la suite à une autre version de la plateforme ?** Les mécanismes que teste la suite — authentification, éditeur de chat, streaming — sont restés stables de la v0.8 à la v0.11, mais chaque refonte d'interface a cassé des sélecteurs ; la suite a été revalidée pour la dernière fois sur la flotte v0.11.0 (campagne #9854), qui sert depuis 0.14.3. Si votre instance diffère :
 
 1. **Sélecteurs** : vérifiez avec le mode debug (`npx playwright test --debug`) que les sélecteurs de [`helpers/selectors.ts`](helpers/selectors.ts) correspondent à votre version.
 2. **Libellés multilingues** : la ligne v0.9 a changé certains libellés. Adaptez les tests ou préférez `getByRole()`, plus robuste que `getByText()`.
 3. **Nouvelles fonctionnalités** : la v0.9.1 ajoute calendrier et tâches planifiées (voir [Nouveautés v0.9.1](WHATS-NEW-v0.9.1.md)) ; la v0.10 ajoute la mémoire persistante, les dossiers d'équipe et le raisonnement streamé (voir [Nouveautés v0.10](WHATS-NEW-v0.10.md) et le [module 06](06-nouveautes-v0.10/README.md)) ; la v0.11 refond l'interface, dont les réglages d'administration devenus des onglets (voir [Nouveautés v0.11](WHATS-NEW-v0.11.md)). Ce sont de bons candidats pour des exercices bonus.
 4. **Changement de comportement v0.10** : l'appel d'outils natif devient le comportement par défaut. Les modèles conversationnels sans outils qui répondaient normalement peuvent renvoyer des réponses vides s'ils héritent de ce mode — à surveiller lors de l'adaptation des tests de chat.
+5. **Menus et stabilisation du réseau (v0.12.5)** : les entrées des menus de la zone de saisie et du menu du compte ne sont plus des boutons (`menuitem`, `menuitemcheckbox`), et la page ne revient plus à l'état `networkidle`. Un sélecteur lié au seul rôle `button` cesse de correspondre, et le projet de préparation attend cet état.
+6. **Connexion et durée du jeton (v0.14.3)** : la connexion d'un navigateur passe par un second échange, et un jeton d'accès vit un quart d'heure par défaut. Les deux points, leurs pièges mesurés et leurs remèdes sont dans [Nouveautés v0.12 à v0.14](WHATS-NEW-v0.12-v0.14.md).
 
 Le [module 01](01-decouverte/README.md) enseigne les sélecteurs robustes (`getByRole`, `getByTestId`), qui résistent aux changements d'interface.
 

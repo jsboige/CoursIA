@@ -1,0 +1,12 @@
+date: '2026-12-31'
+by: myia-ai-01:CoursIA
+python_sha: c7fbf3a785f3997c6d1b683f6e8ab6397d713462
+csharp_sha: 1f487487277b140b7136c7b7461b1f49d1815e98
+content_python_sha: e9a122b3ee3a68f890c79958468be39c6f1b690d2e4770d91a907cf8737185f2
+content_csharp_sha: f8cdb7f045fd62306edb160de90900424768c4e3d2247ab59584243525651ac9
+rust_sha: 19f905ea50481eeb2c1ff8316e6ff6198b28fbc6
+content_rust_sha: 57b8ce15142a6e2fed5d213a840f0a4d4ebe434a5e65d0fc7befe1ba7e0c18a5
+reason: 'Lecture des deux carnets sur l''arbre fusionné avec main : #35966 a
+  aligné la prose de synthèse, sans toucher au code ni aux sorties de l''un ou
+  l''autre côté.'
+audit_kind: manual

@@ -1,0 +1,9 @@
+date: '2027-01-01'
+by: myia-po-2028:CoursIA-2
+python_sha: ab2f9f3f8542d5e2953e3d214c12d7e01915df8d
+csharp_sha: 1ab81dab8c70f18093e03acfe7fb9f25836248df
+content_python_sha: 4e2123f43a2cff6d0d47e773bb8de4be192a46f0e19f27bf18546f4d8b09566e
+content_csharp_sha: 8d004ac7294e9c4cff00fc831d37e6b0d455a2bfd3dcc3f4763fe739cc65000a
+reason: 'REPAIR #36313: Annexes E/F/G DecPyMC-05 (EVSI perte symetrique, hypothese
+  q, p=0,30 direct) re-executees ; fingerprint de contenu deplace'
+audit_kind: manual

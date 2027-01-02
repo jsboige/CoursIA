@@ -41,8 +41,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from ict.causal_emergence import causal_profile, partition_profile, validate_tpm
-from ict.hoel_causal_emergence import (
+from .causal_emergence import causal_profile, partition_profile, validate_tpm
+from .hoel_causal_emergence import (
     calibrate_fig4,
     element_pair_groups,
     is_legal_grouping,

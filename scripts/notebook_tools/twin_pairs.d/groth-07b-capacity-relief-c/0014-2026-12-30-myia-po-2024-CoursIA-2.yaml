@@ -1,0 +1,8 @@
+date: '2026-12-30'
+by: myia-po-2024:CoursIA-2
+python_sha: ec3c8d348e33a4d3272a953cc921e2ef7d1a4421
+csharp_sha: 2d10e53d28292817682301ad4910184d4739699a
+content_python_sha: a98cc868da729287312f4024ad7dd6ca63b715a46149546a8b2c7379e43a7ee2
+content_csharp_sha: 12562803e92da9a2b45e15c4bbfb49860b33a34bc3fe7d997d493bf02a36c3ef
+reason: 're-execution apres determinisation de max_flow_capacity (figure 1, #29869)'
+audit_kind: manual

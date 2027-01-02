@@ -10,9 +10,10 @@ l'egalite exacte des tokens contre ICT-21 avant d'ecrire quoi que ce soit.
 Le jeu de prompts est importe d'``extract_sae_traces`` (source unique du
 bench — jamais copie, une copie deriverait).
 
-Usage (GPU 2 d'ai-01 STRICT — vLLM tient GPU 0-1) :
+Usage (une seule carte, désignée par son identité — l'identifiant se lit par
+`nvidia-smi -L` ; un numéro de carte n'est pas portable d'une machine à l'autre) :
 
-    CUDA_VISIBLE_DEVICES=2 python scripts/extract_dense_traces.py --stage full \
+    CUDA_VISIBLE_DEVICES=GPU-<uuid> python scripts/extract_dense_traces.py --stage full \
         --check-align traces/ict21_sae_layer16_trained.npz
 
 Defaut : Qwen/Qwen3.5-9B-Base, layer 16, variant trained, seed 42 — les

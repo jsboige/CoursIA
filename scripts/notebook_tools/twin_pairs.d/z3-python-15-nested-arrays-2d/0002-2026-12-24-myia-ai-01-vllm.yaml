@@ -7,7 +7,7 @@ content_csharp_sha: 0ad90325c4bb3e25e91e0bef5ecbf2680e42df0238055d78ddb94bcd594f
 rust_sha: 2d45f8ddb28bf2e7f6abe7f5fa1ce19719816478
 content_rust_sha: b0133bc361f5d35885e738f72e9730b94e5ced50a894796a1e4dbff17b724db0
 reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Z3-15-Nested-Arrays-2D-Rust.ipynb]
-  dans le jumeau Python MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-15-Nested-Arrays-2D-Python.ipynb
+  dans le jumeau Python MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-15-Nested-Arrays-2D-Python.ipynb
   (libellé « Version Rust », cellules 0,21) ; comparée exactement au jumeau du commit
   parent (blob e95be299427e, contenu identique au content_python_sha attesté 934395a464b2
   — hors métadonnées de premier niveau, à canonicalisation près ; blob attesté c746b4fe8b1a

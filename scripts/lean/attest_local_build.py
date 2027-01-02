@@ -147,14 +147,16 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS_DIR = REPO_ROOT / "scripts"
 LEAN_DIR = SCRIPTS_DIR / "lean"
-if str(LEAN_DIR) not in sys.path:
-    sys.path.insert(0, str(LEAN_DIR))
+for _dossier in (SCRIPTS_DIR / "ci", LEAN_DIR):
+    if str(_dossier) not in sys.path:
+        sys.path.insert(0, str(_dossier))
 
 import lake_matrix_dispatch  # noqa: E402
 import lean_build_attestation as attestation  # noqa: E402
 
 import attest_build_targets  # noqa: E402
 import guest_root as guest  # noqa: E402
+from prune_merged_worktrees import is_link_like  # noqa: E402
 
 DEFAULT_REPO = "jsboige/CoursIA"
 MANIFEST_PATH = LEAN_DIR / "ci_lakes.json"
@@ -306,7 +308,7 @@ MODULES_ALL = "all"
 # -- un chemin par defaut plus long que l'ancien rendrait chaque build un
 # peu moins viable. Mesure sur le siege d'ai-01 :
 # `D:\CoursIA\.tmp\pivots` (21 caracteres) contre `D:\coursia-lean-pivots`
-# (22) ; `D:\CoursIA\.tmp\wt-<PR>` (22) contre `D:\attest-lean-wt-pr-<PR>`
+# (22) ; `D:\CoursIA\.tmp\at-<PR>` (22) contre `D:\attest-lean-wt-pr-<PR>`
 # (24). Aucun defaut n'est plus long que l'ancien.
 # --------------------------------------------------------------------------
 
@@ -333,7 +335,9 @@ CACHE_DIRNAME = "cache"
 OLD_CACHE_DIRNAME = "attest-lean-cache"
 
 #: Prefixe du worktree d'attestation, sous le scratch du clone principal.
-WORKTREE_PREFIX = "wt-"
+#: Pas `wt-` : c'est le nom que les lanes donnent a la main a leurs
+#: worktrees, et l'organe retire ce qu'il trouve a son propre chemin.
+WORKTREE_PREFIX = "at-"
 
 #: Racines dont le choix a ete annonce (une ligne par racine et par
 #: processus : l'organe appelle ces resolveurs plusieurs fois par tour).
@@ -1527,21 +1531,13 @@ def check_cache_compatibility(lake_dir: Path, cache_root: Path) -> dict:
 
 
 def _is_junction(path: Path) -> bool:
-    """Vrai si `path` est une jonction/reparse point NTFS."""
-    try:
-        if not path.exists() and not os.path.lexists(str(path)):
-            return False
-    except OSError:
-        return False
-    if os.name != "nt":
-        return os.path.islink(str(path))
-    # `os.path.islink` est Faux sur une junction Windows : c'est la
-    # divergence entre le chemin et sa resolution reelle qui la revele
-    # (cf. scripts/lean/check_mathlib_cache.py, memes primitives).
-    try:
-        return os.path.realpath(str(path)) != str(Path(path).resolve(strict=False))
-    except OSError:
-        return False
+    """Vrai si `path` est un lien : jonction NTFS ou lien symbolique.
+
+    `os.path.islink` est Faux sur une jonction, et comparer
+    `os.path.realpath` a `Path.resolve` ne la revele pas non plus : les deux
+    la suivent. Seul l'attribut du chemin lui-meme repond (#20007).
+    """
+    return is_link_like(path)
 
 
 def _make_junction(link: Path, target: Path) -> None:
@@ -1572,6 +1568,36 @@ def _remove_junction(link: Path) -> None:
         return
     if link.is_symlink():
         link.unlink()
+
+
+def _unlink_links(root: Path) -> list[str]:
+    """Detache tous les liens poses sous `root`, sans en traverser aucun.
+
+    `git worktree remove` SUIT une jonction NTFS et vide sa cible, sans le
+    dire (#29365). Le 31/12 il a ainsi vide le cache Mathlib partage, a
+    travers un `.lake/packages` relie. Tout retrait passe donc d'abord ici.
+
+    Un dossier illisible fait echouer le retrait : il peut cacher
+    exactement la jonction que l'on cherche.
+    """
+    detaches: list[str] = []
+    a_lire = [root]
+    while a_lire:
+        dossier = a_lire.pop()
+        try:
+            with os.scandir(dossier) as entrees:
+                chemins = [Path(entree.path) for entree in entrees]
+        except OSError as exc:
+            raise OrganError(
+                "retrait refuse : dossier illisible {} ({})".format(dossier, exc)
+            ) from exc
+        for chemin in chemins:
+            if is_link_like(chemin):
+                _remove_junction(chemin)
+                detaches.append(str(chemin))
+            elif chemin.is_dir():
+                a_lire.append(chemin)
+    return detaches
 
 
 def prepare_lake(lake_dir: Path, cache_root: Path) -> dict:
@@ -2113,7 +2139,8 @@ def post_attestation(repo: str, pr: int, body: str) -> str:
 
 def cleanup_worktree(worktree: Path) -> None:
     """Retire le worktree **sans** `--force` : un worktree sale est un
-    signal, jamais une raison de forcer."""
+    signal, jamais une raison de forcer. Ses liens sont detaches d'abord."""
+    _unlink_links(worktree)
     proc = _run(["git", "-C", str(REPO_ROOT), "worktree", "remove", str(worktree)])
     if proc.returncode != 0:
         proc = _run(
@@ -2221,7 +2248,7 @@ def _worktree_path(pr: int) -> Path:
     dans le piege que #26699 veut lever (une compilation jetee a chaque
     essai).
 
-    Il vit sous le scratch du clone principal (`<clone>/.tmp/wt-<PR>`),
+    Il vit sous le scratch du clone principal (`<clone>/.tmp/at-<PR>`),
     jamais a la racine d'un disque (#34120). Le nom est court : `lean.exe`
     n'est pas `longPathAware` et le chemin de l'artefact ecrit compte
     (plafond mesure : 249 caracteres).
@@ -2257,21 +2284,36 @@ def _worktree_path_backend(pr: int, backend: str) -> Path:
 def _clear_stale_worktree(worktree: Path) -> None:
     """Retire un worktree d'un essai precedent, s'il en reste un.
 
-    Le retrait se fait **sans** `--force` : un worktree sale est un signal.
-    Si le retrait refuse (worktree enregistre mais absent du disque,
-    parasite), `git worktree prune` nettoie l'enregistrement ; le reste du
-    chemin n'est touche que s'il porte la marque d'un worktree (`.git`).
+    L'organe ne retire que ce qu'il a pu creer : un worktree detache, sans
+    modification suivie. Une branche ou un changement non commite est le
+    travail de quelqu'un ; l'organe s'arrete alors et nomme le chemin.
+
+    Les liens sont detaches avant tout retrait (`_unlink_links`). Le retrait
+    se fait **sans** `--force` ; ce que git laisse sur le disque (chemin trop
+    long, enregistrement deja perdu) est efface ensuite.
     """
     if not worktree.exists():
         return
+    if not (worktree / ".git").is_file():
+        raise OrganError(
+            "chemin de worktree occupe par autre chose : {}".format(worktree)
+        )
+    etat = _run(["git", "-C", str(worktree), "status", "--porcelain"])
+    if etat.returncode == 0:
+        branche = _run(["git", "-C", str(worktree), "symbolic-ref", "-q", "HEAD"])
+        if branche.returncode == 0 or (etat.stdout or "").strip():
+            raise OrganError(
+                "{} porte un travail en cours ({}) : le deplacer ou le "
+                "retirer a la main".format(
+                    worktree,
+                    (branche.stdout or "").strip() or "modifications non commitees",
+                )
+            )
+    _unlink_links(worktree)
     proc = _run(["git", "-C", str(REPO_ROOT), "worktree", "remove", str(worktree)])
     if proc.returncode != 0:
         _run(["git", "-C", str(REPO_ROOT), "worktree", "prune"])
     if worktree.exists():
-        if not (worktree / ".git").is_file():
-            raise OrganError(
-                "chemin de worktree occupe par autre chose : {}".format(worktree)
-            )
         shutil.rmtree(worktree, ignore_errors=True)
 
 

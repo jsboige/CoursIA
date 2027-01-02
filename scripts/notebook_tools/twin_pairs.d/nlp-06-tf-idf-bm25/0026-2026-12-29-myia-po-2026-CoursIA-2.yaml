@@ -1,0 +1,13 @@
+date: '2026-12-29'
+by: myia-po-2026:CoursIA-2
+python_sha: ab6d04501b2eb7beae2e561e2e3e7cf15b763cba
+csharp_sha: b13b42ef06bc27b9fd7218425e9dba9bc3fcb999
+content_python_sha: 351a21f79f5458139274b6a0dae067d5b76416b7f140e6a4bd16f7a587ae475c
+content_csharp_sha: c70c812d66681b396846e86bd2a3de67e2bccc1258f1b18f66e3eaf837eaad38
+rust_sha: e2d7d71079b29962cb2b76e0f57282e05fb7d1a5
+content_rust_sha: 709322755d7de472665cb6ae79589d821ef62c92d21129ca792328612f47aff7
+reason: '2026-12-29 (myia-po-2026:CoursIA-2, #30726) : prérequis de la cellule 0 du
+  jumeau C# NLP-06 aligné sur le README de la série (« fréquences et logarithmes »,
+  retrait de « et vecteurs de mots » qui pointait vers le carnet 07) ; markdown seul,
+  aucune cellule de code, sortie ou métadonnée modifiée.'
+audit_kind: manual

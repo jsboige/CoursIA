@@ -1,0 +1,11 @@
+date: '2026-12-30'
+by: myia-po-2028:CoursIA-2
+python_sha: ac381255354ed42c536f43fe30d91bb321bc4054
+csharp_sha: 81d8e27cd2f3b2ee251af3bf8647e4fb59961205
+content_python_sha: 0ee588fc283764d3d497f665d16b8b16f51ba31b21422fe887ec955941844328
+content_csharp_sha: ef0e71e8812a56d2a8ae2cc6be6f4eb9b6e1de64d168dd15a77724afc08728fc
+rust_sha: 2206b888e58955f568e405f9009002329b3891d4
+content_rust_sha: a36cbbe1f9289928e075670a7438d8f4847e62f884838519d9ac37f0e8a90b38
+reason: inscription du jumeau Rust deplace dans InformedSearch/ (rust_twin_registry
+  write ; attestation a la paire complete)
+audit_kind: manual

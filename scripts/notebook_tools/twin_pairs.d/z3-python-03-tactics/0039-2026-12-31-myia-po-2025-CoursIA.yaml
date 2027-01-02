@@ -1,0 +1,14 @@
+date: '2026-12-31'
+by: myia-po-2025:CoursIA
+python_sha: b1285bc7dc1ca08b846584dccc6807dc340058d0
+csharp_sha: 063820a21bdeca703d3d414483979fb08146daf6
+content_python_sha: 9ee6fe323f1105cd3a4367266605af603b5b3f774bbcbce021d3396291ee9eee
+content_csharp_sha: ca6b9ea03a2011d4330259577e42ffb23d11a5809c22134eccdc69b0bb8737b9
+rust_sha: df15018a1e35490afe8a9aca329c8e97a5f5cac1
+content_rust_sha: 33836272e954b90b5eac2491319448604c95ba0d9cc2464d03dc7193c179dc78
+reason: 'Revue #35999 (ai-01) : objectif 4 du carnet C# corrige (solveur generique
+  MkSolver() puis solveur specialise MkSolver("QF_LIA")), conforme a la section 8
+  du carnet. Markdown seul, cote C# seul (cellule 0) ; aucune cellule de code, sortie,
+  execution_count ni identifiant touche. Parite inchangee : attestation, pas reparation.
+  --update en DERNIERE operation (cf #8957).'
+audit_kind: manual

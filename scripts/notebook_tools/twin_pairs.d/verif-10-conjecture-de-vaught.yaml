@@ -1,0 +1,11 @@
+- name: "VERIF-10-Conjecture-De-Vaught"
+  family: "SciencesCalcul/Informatique/Verification"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/VERIF-10-Conjecture-De-Vaught-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/VERIF-10-Conjecture-De-Vaught-Rust.ipynb
+  parity_level: semantic
+  known_differences:
+    - "Bibliothèque standard des deux côtés : les ensembles de mots deviennent des HashSet, les enregistrements de mesures des struct ; sorties des cellules comparées texte à texte par la conformité Rust."
+  engines:
+    python: {engine: "bibliotheque standard Python", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+    rust: {engine: "bibliotheque standard Rust", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+  implementation_independence: independent-rewrite

@@ -1,0 +1,11 @@
+- name: "SERRE-23-e8-viazovska"
+  family: "SciencesCalcul/Mathematiques/Serre100"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-23-e8-viazovska-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-23-e8-viazovska-Rust.ipynb
+  parity_level: semantic
+  known_differences:
+    - "2026-12-30 (myia-ai-01:vllm, #35908) : portage Rust du carnet SERRE-23 (34 cellules dont 11 de code, 0 erreur, 3 cellules d'exercice en stub, aucune figure). Les tirages sont rejoues par la crate locale `myia_nb` du depot (`pyrandom`), aucune crate tierce ; une espace en trop avant le deux-points (`q^1 :  theta`) a ete corrigee en `q^1:  theta` dans le jumeau reconstruit. Les valeurs imprimees sont celles de la source (porte `rust-conformance` : 1 conforme, 0 divergence)."
+  engines:
+    python: {engine: "numpy", entry: "numpy.arange"}
+    rust: {engine: "bibliotheque standard Rust", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+  implementation_independence: distinct-engines

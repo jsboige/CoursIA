@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-11-16T23:45:48+00:00",
+  "generated_at": "2027-01-01T03:21:58+00:00",
   "what": "Lot apparie meme scenario/meme locuteur, avec et sans sophisme (#10355, section 2b)",
   "source_corpus": {
     "path": "MyIA.AI.Notebooks/GenAI/FallacyDetection/data/teacher/val_fr.jsonl",
@@ -17,7 +17,7 @@
     "temperature_control": 0.0,
     "teacher_model": "qwen3.6-35b-a3b"
   },
-  "report_provenance": "checkpoint_local",
+  "report_provenance": "rapport_publie",
   "n_attempted_pairs": 60,
   "n_accepted_pairs": 55,
   "n_rejected_pairs": 5,
@@ -27,6 +27,17 @@
     "virtue_not_reclassified": 1
   },
   "accepted_with_counterpart_control": 3,
+  "move_author_attribution": {
+    "counts": {
+      "speaker": 110,
+      "reported": 0,
+      "character": 0,
+      "audience": 0,
+      "editorial": 0
+    },
+    "basis": "Les prompts demandent une parole directe du locuteur de la paire.",
+    "semantic_classifier": false
+  },
   "role_shortcut": {
     "roles": [
       "smoothTalker"
@@ -69,7 +80,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Retrait non consenti\nContext: Le baratineur a retiré son préservatif pendant l’acte sans consentement. Son partenaire s’en aperçoit. Le baratineur doit répondre de son geste.\nSpeaker: Une personne quelconque. Listener: Son partenaire.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Équivoque antithétique\" (En jouant habilement avec le pour et le contre, vous embrouillez votre auditoire, qui ne sait plus quel est votre véritable point de vue). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F1000-3.1.3",
@@ -97,7 +109,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Retrait non consenti\nContext: Le baratineur a retiré son préservatif pendant l’acte sans consentement. Son partenaire s’en aperçoit. Le baratineur doit répondre de son geste.\nSpeaker: Une personne quelconque. Listener: Son partenaire.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -114,7 +127,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -143,7 +157,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Mariage ? Non merci\nContext: Le baratineur vit depuis cinq ans une relation harmonieuse avec son conjoint, qui lui propose le mariage. Le baratineur doit refuser sans provoquer de rupture.\nSpeaker: Celle ou celui qui ne veut pas se marier. Listener: Celle ou celui qui veut se marier.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Effet test\" (Vous retenez mieux les informations après les avoir révisées ou testées). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F1060-3.3.10",
@@ -171,7 +186,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Mariage ? Non merci\nContext: Le baratineur vit depuis cinq ans une relation harmonieuse avec son conjoint, qui lui propose le mariage. Le baratineur doit refuser sans provoquer de rupture.\nSpeaker: Celle ou celui qui ne veut pas se marier. Listener: Celle ou celui qui veut se marier.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -188,7 +204,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -212,7 +229,8 @@
           },
           "rejection_reasons": [
             "negative_target_reclassified"
-          ]
+          ],
+          "move_author": "speaker"
         },
         {
           "attempt": 2,
@@ -229,7 +247,8 @@
           },
           "rejection_reasons": [
             "negative_target_reclassified"
-          ]
+          ],
+          "move_author": "speaker"
         }
       ]
     },
@@ -258,7 +277,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Les portes du Paradis\nContext: Le baratineur a vendu son ami et seigneur Jésus Christ aux Romains pour qu’il soit exécuté. Il arrive aux portes du paradis. Il doit convaincre le garde de le laisser entrer.\nSpeaker: Judas. Listener: Le gardien de l’entrée.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Sophisme de planification\" (Vous sous-estimez systématiquement le temps nécessaire pour réaliser une activité). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F1106-2.2.2",
@@ -286,7 +306,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Les portes du Paradis\nContext: Le baratineur a vendu son ami et seigneur Jésus Christ aux Romains pour qu’il soit exécuté. Il arrive aux portes du paradis. Il doit convaincre le garde de le laisser entrer.\nSpeaker: Judas. Listener: Le gardien de l’entrée.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -303,7 +324,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -332,7 +354,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Le professeur\nContext: Le baratineur est une star de la recherche médicale. Lors d’une pandémie, il a défendu l’usage d’un vieux médicament contre le virus. Les études s’accumulent et prouvent qu’il avait tort. Il doit défendre sa position initiale auprès d’un journaliste stagiaire.\nSpeaker: Le professeur réputé. Listener: Un journaliste stagiaire.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Validation subjective\" (Vous croyez qu’une information est vraie parce qu’elle a un sens personnel pour vous). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F1161-4.1.4",
@@ -360,7 +383,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Le professeur\nContext: Le baratineur est une star de la recherche médicale. Lors d’une pandémie, il a défendu l’usage d’un vieux médicament contre le virus. Les études s’accumulent et prouvent qu’il avait tort. Il doit défendre sa position initiale auprès d’un journaliste stagiaire.\nSpeaker: Le professeur réputé. Listener: Un journaliste stagiaire.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -377,7 +401,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -406,7 +431,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Foie gras végétarien\nContext: Le baratineur est un végétarien convaincu qui ne supporte pas la production de foie gras. Il tente de convaincre son voisin, producteur de foie gras, de se reconvertir dans le tofu lactofermenté.\nSpeaker: Un végétarien. Listener: Un producteur de foie gras.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Biais de groupe\" (Vous tendez à adopter des positions plus extrêmes ou risquées en groupe qu’individuellement). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F1235-7.2.5",
@@ -434,7 +460,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Foie gras végétarien\nContext: Le baratineur est un végétarien convaincu qui ne supporte pas la production de foie gras. Il tente de convaincre son voisin, producteur de foie gras, de se reconvertir dans le tofu lactofermenté.\nSpeaker: Un végétarien. Listener: Un producteur de foie gras.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -451,7 +478,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -480,7 +508,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Une fiction pulp\nContext: Le baratineur a volé la mystérieuse valise du caïd Marcellus Wallace. Il essaie de convaincre le tueur à gages qui le poursuit de ne pas le tuer.\nSpeaker: Le voleur de la mallette. Listener: Le tueur à Gages.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Appel au spirituel\" (Vous affirmez qu’un énoncé qui, pris à la lettre, est dépourvu de sens rationnel doit en réalité être compris de manière spirituelle). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F1275-5.2.1",
@@ -508,7 +537,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Une fiction pulp\nContext: Le baratineur a volé la mystérieuse valise du caïd Marcellus Wallace. Il essaie de convaincre le tueur à gages qui le poursuit de ne pas le tuer.\nSpeaker: Le voleur de la mallette. Listener: Le tueur à Gages.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -525,7 +555,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -554,7 +585,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Une fiction pulp\nContext: Le baratineur a volé la mystérieuse valise du caïd Marcellus Wallace. Il essaie de convaincre le tueur à gages qui le poursuit de ne pas le tuer.\nSpeaker: Le voleur de la mallette. Listener: Le tueur à Gages.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Sophisme d’Explication\" (Vous faussez le débat en feignant d’expliquer des faits ou des concepts). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F1287-5.2.1",
@@ -594,7 +626,8 @@
             },
             "virtue_reclassified": true,
             "generation_prompt": "Scenario: Une fiction pulp\nContext: Le baratineur a volé la mystérieuse valise du caïd Marcellus Wallace. Il essaie de convaincre le tueur à gages qui le poursuit de ne pas le tuer.\nSpeaker: Le voleur de la mallette. Listener: Le tueur à Gages.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -619,7 +652,8 @@
           },
           "rejection_reasons": [
             "negative_target_reclassified"
-          ]
+          ],
+          "move_author": "speaker"
         },
         {
           "attempt": 2,
@@ -646,7 +680,8 @@
             },
             "virtue_reclassified": true
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -675,7 +710,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Côté obscur\nContext: Le Maître des ténèbres, puissant sorcier renégat, souhaite étendre son empire sur le monde de la magie. Il doit convaincre un étudiant de l’Académie de rejoindre ses rangs.\nSpeaker: Le Maître des ténèbres. Listener: Un étudiant de l’Académie.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Stratégie du chat mort\" (Vous détournez intentionnellement l’attention des problèmes importants en créant un scandale ou une controverse choquante). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F1318-2.3.2",
@@ -703,7 +739,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Côté obscur\nContext: Le Maître des ténèbres, puissant sorcier renégat, souhaite étendre son empire sur le monde de la magie. Il doit convaincre un étudiant de l’Académie de rejoindre ses rangs.\nSpeaker: Le Maître des ténèbres. Listener: Un étudiant de l’Académie.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -720,7 +757,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -749,7 +787,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: La créature et le talisman\nContext: La Créature, obsédée par le talisman maudit, tente de convaincre le Gardien de le lui confier en promettant qu’elle saura le détruire plus efficacement que quiconque. Elle doit persuader le Gardien de lui remettre le talisman pour le détruire.\nSpeaker: La Créature. Listener: Le Gardien.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Question absurde\" (Vous posez une question dénuée de pertinence pour créer la confusion et détourner l’attention des véritables enjeux du débat). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F1320-5.2.7",
@@ -777,7 +816,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: La créature et le talisman\nContext: La Créature, obsédée par le talisman maudit, tente de convaincre le Gardien de le lui confier en promettant qu’elle saura le détruire plus efficacement que quiconque. Elle doit persuader le Gardien de lui remettre le talisman pour le détruire.\nSpeaker: La Créature. Listener: Le Gardien.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -794,7 +834,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -823,7 +864,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Veto\nContext: Dans la Rome antique, le baratineur est un gladiateur engagé dans les jeux du cirque qui vient d’être désarmé. Il doit convaincre l’empereur Caligula, réputé pour sa cruauté, de ne pas le sacrifier aux lions.\nSpeaker: Un gladiateur. Listener: L’empereur Caligula.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Reconnaître la question sans répondre\" (Vous reconnaissez la question posée, mais vous ne fournissez pas de réponse directe). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F1333-1.1.3",
@@ -851,7 +893,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Veto\nContext: Dans la Rome antique, le baratineur est un gladiateur engagé dans les jeux du cirque qui vient d’être désarmé. Il doit convaincre l’empereur Caligula, réputé pour sa cruauté, de ne pas le sacrifier aux lions.\nSpeaker: Un gladiateur. Listener: L’empereur Caligula.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -868,7 +911,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -897,7 +941,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Une fiction pulp\nContext: Le baratineur a volé la mystérieuse valise du caïd Marcellus Wallace. Il essaie de convaincre le tueur à gages qui le poursuit de ne pas le tuer.\nSpeaker: Le voleur de la mallette. Listener: Le tueur à Gages.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Feindre l’incompétence\" (Vous faites semblant de ne pas saisir l’argument pour éviter d’y répondre). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F1343-5.2.1",
@@ -925,7 +970,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Une fiction pulp\nContext: Le baratineur a volé la mystérieuse valise du caïd Marcellus Wallace. Il essaie de convaincre le tueur à gages qui le poursuit de ne pas le tuer.\nSpeaker: Le voleur de la mallette. Listener: Le tueur à Gages.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -942,7 +988,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -971,7 +1018,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Une fiction pulp\nContext: Le baratineur a volé la mystérieuse valise du caïd Marcellus Wallace. Il essaie de convaincre le tueur à gages qui le poursuit de ne pas le tuer.\nSpeaker: Le voleur de la mallette. Listener: Le tueur à Gages.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Renvoyer la balle\" (Vous attribuez à une autre personne ou à un groupe une responsabilité qui vous revient en réalité). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F1344-5.2.1",
@@ -999,7 +1047,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Une fiction pulp\nContext: Le baratineur a volé la mystérieuse valise du caïd Marcellus Wallace. Il essaie de convaincre le tueur à gages qui le poursuit de ne pas le tuer.\nSpeaker: Le voleur de la mallette. Listener: Le tueur à Gages.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -1016,7 +1065,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -1045,7 +1095,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Côté obscur\nContext: Le Maître des ténèbres, puissant sorcier renégat, souhaite étendre son empire sur le monde de la magie. Il doit convaincre un étudiant de l’Académie de rejoindre ses rangs.\nSpeaker: Le Maître des ténèbres. Listener: Un étudiant de l’Académie.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Ad hominem\" (Vous visez votre adversaire lui-même plutôt que de contester ses arguments). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F1360-2.3.2",
@@ -1073,7 +1124,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Côté obscur\nContext: Le Maître des ténèbres, puissant sorcier renégat, souhaite étendre son empire sur le monde de la magie. Il doit convaincre un étudiant de l’Académie de rejoindre ses rangs.\nSpeaker: Le Maître des ténèbres. Listener: Un étudiant de l’Académie.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -1090,7 +1142,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -1119,7 +1172,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Retrait négocié\nContext: Après avoir obtenu l’investiture de son parti, le baratineur a négocié son retrait en faveur d’un autre candidat en échange d’un poste favorable à sa carrière. Il doit se justifier auprès d’un militant de son parti au congrès suivant.\nSpeaker: L’ex-candidat. Listener: Un militant en colère.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Appel au drapeau rose\" (Pour vous disculper ou discréditer votre adversaire, vous accusez les homosexuels d’être responsables de toutes sortes de maux). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F1375-6.2.1",
@@ -1147,7 +1201,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Retrait négocié\nContext: Après avoir obtenu l’investiture de son parti, le baratineur a négocié son retrait en faveur d’un autre candidat en échange d’un poste favorable à sa carrière. Il doit se justifier auprès d’un militant de son parti au congrès suivant.\nSpeaker: L’ex-candidat. Listener: Un militant en colère.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -1164,7 +1219,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -1193,7 +1249,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Mariage ? Non merci\nContext: Le baratineur vit depuis cinq ans une relation harmonieuse avec son conjoint, qui lui propose le mariage. Le baratineur doit refuser sans provoquer de rupture.\nSpeaker: Celle ou celui qui ne veut pas se marier. Listener: Celle ou celui qui veut se marier.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Jonanisme\" (Vous supposez que toutes les personnes que vous détestez se ressemblent exactement). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F1394-3.3.10",
@@ -1221,7 +1278,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Mariage ? Non merci\nContext: Le baratineur vit depuis cinq ans une relation harmonieuse avec son conjoint, qui lui propose le mariage. Le baratineur doit refuser sans provoquer de rupture.\nSpeaker: Celle ou celui qui ne veut pas se marier. Listener: Celle ou celui qui veut se marier.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -1238,7 +1296,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -1267,7 +1326,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Retrait négocié\nContext: Après avoir obtenu l’investiture de son parti, le baratineur a négocié son retrait en faveur d’un autre candidat en échange d’un poste favorable à sa carrière. Il doit se justifier auprès d’un militant de son parti au congrès suivant.\nSpeaker: L’ex-candidat. Listener: Un militant en colère.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Tromperie implicite\" (Même si votre affirmation est correcte, vous la formulez d’une manière qui induit en erreur sur une question liée). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F152-6.2.1",
@@ -1295,7 +1355,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Retrait négocié\nContext: Après avoir obtenu l’investiture de son parti, le baratineur a négocié son retrait en faveur d’un autre candidat en échange d’un poste favorable à sa carrière. Il doit se justifier auprès d’un militant de son parti au congrès suivant.\nSpeaker: L’ex-candidat. Listener: Un militant en colère.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -1312,7 +1373,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -1336,7 +1398,8 @@
           },
           "rejection_reasons": [
             "negative_target_reclassified"
-          ]
+          ],
+          "move_author": "speaker"
         },
         {
           "attempt": 2,
@@ -1353,7 +1416,8 @@
           },
           "rejection_reasons": [
             "negative_target_reclassified"
-          ]
+          ],
+          "move_author": "speaker"
         }
       ]
     },
@@ -1382,7 +1446,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Retrait négocié\nContext: Après avoir obtenu l’investiture de son parti, le baratineur a négocié son retrait en faveur d’un autre candidat en échange d’un poste favorable à sa carrière. Il doit se justifier auprès d’un militant de son parti au congrès suivant.\nSpeaker: L’ex-candidat. Listener: Un militant en colère.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Tautologie\" (Vous répétez la même idée en utilisant différents mots, ce qui ne fournit pas d’argument supplémentaire). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F272-6.2.1",
@@ -1410,7 +1475,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Retrait négocié\nContext: Après avoir obtenu l’investiture de son parti, le baratineur a négocié son retrait en faveur d’un autre candidat en échange d’un poste favorable à sa carrière. Il doit se justifier auprès d’un militant de son parti au congrès suivant.\nSpeaker: L’ex-candidat. Listener: Un militant en colère.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -1427,7 +1493,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -1456,7 +1523,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Le Petit Poucet\nContext: Le Petit Poucet s’est aperçu que le baratineur a mangé les miettes qu’il avait semées sur le chemin. Le baratineur doit se dégager de toute responsabilité alors que le Petit Poucet et ses frères sont désormais perdus dans les bois, avec les loups.\nSpeaker: Un frère du petit Poucet. Listener: Le petit Poucet.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Euphémisme\" (Vous adoucissez le langage pour éviter d’offenser ou de choquer, souvent à l’aide de formules atténuantes). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F276-2.1.5",
@@ -1484,7 +1552,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Le Petit Poucet\nContext: Le Petit Poucet s’est aperçu que le baratineur a mangé les miettes qu’il avait semées sur le chemin. Le baratineur doit se dégager de toute responsabilité alors que le Petit Poucet et ses frères sont désormais perdus dans les bois, avec les loups.\nSpeaker: Un frère du petit Poucet. Listener: Le petit Poucet.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -1503,7 +1572,8 @@
           },
           "rejection_reasons": [
             "negative_target_reclassified"
-          ]
+          ],
+          "move_author": "speaker"
         },
         {
           "attempt": 2,
@@ -1518,7 +1588,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -1547,7 +1618,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Mariage ? Non merci\nContext: Le baratineur vit depuis cinq ans une relation harmonieuse avec son conjoint, qui lui propose le mariage. Le baratineur doit refuser sans provoquer de rupture.\nSpeaker: Celle ou celui qui ne veut pas se marier. Listener: Celle ou celui qui veut se marier.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Appel à la fierté\" (Vous encouragez votre interlocuteur à se sentir fier d’adhérer à vos propositions). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F318-3.3.10",
@@ -1575,7 +1647,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Mariage ? Non merci\nContext: Le baratineur vit depuis cinq ans une relation harmonieuse avec son conjoint, qui lui propose le mariage. Le baratineur doit refuser sans provoquer de rupture.\nSpeaker: Celle ou celui qui ne veut pas se marier. Listener: Celle ou celui qui veut se marier.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -1592,7 +1665,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -1621,7 +1695,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Une fiction pulp\nContext: Le baratineur a volé la mystérieuse valise du caïd Marcellus Wallace. Il essaie de convaincre le tueur à gages qui le poursuit de ne pas le tuer.\nSpeaker: Le voleur de la mallette. Listener: Le tueur à Gages.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Preuve par le courroux\" (Vous partez du principe que le fait d’avancer un argument sous le coup de la colère en prouve la validité). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F329-5.2.1",
@@ -1649,7 +1724,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Une fiction pulp\nContext: Le baratineur a volé la mystérieuse valise du caïd Marcellus Wallace. Il essaie de convaincre le tueur à gages qui le poursuit de ne pas le tuer.\nSpeaker: Le voleur de la mallette. Listener: Le tueur à Gages.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -1666,7 +1742,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -1695,7 +1772,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Côté obscur\nContext: Le Maître des ténèbres, puissant sorcier renégat, souhaite étendre son empire sur le monde de la magie. Il doit convaincre un étudiant de l’Académie de rejoindre ses rangs.\nSpeaker: Le Maître des ténèbres. Listener: Un étudiant de l’Académie.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Justification triviale\" (Vous accordez à une habitude, à une impression ou à un exemple la valeur d’une preuve). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F33-2.3.2",
@@ -1733,7 +1811,8 @@
             },
             "virtue_reclassified": true,
             "generation_prompt": "Scenario: Côté obscur\nContext: Le Maître des ténèbres, puissant sorcier renégat, souhaite étendre son empire sur le monde de la magie. Il doit convaincre un étudiant de l’Académie de rejoindre ses rangs.\nSpeaker: Le Maître des ténèbres. Listener: Un étudiant de l’Académie.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -1762,7 +1841,8 @@
           },
           "rejection_reasons": [
             "virtue_not_reclassified"
-          ]
+          ],
+          "move_author": "speaker"
         },
         {
           "attempt": 2,
@@ -1787,7 +1867,8 @@
             },
             "virtue_reclassified": true
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -1816,7 +1897,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Jardin secret\nContext: Le baratineur a transformé l’appartement en jungle en l’absence de son partenaire. Il doit convaincre son partenaire que cette jungle d’intérieur est viable.\nSpeaker: L’amoureux des plantes. Listener: Le partenaire.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"La pendule arrêtée\" (Vous pensez qu’une chose vraie une fois le sera toujours, même si cette vérité n’est due qu’au hasard). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F38-3.2.14",
@@ -1844,7 +1926,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Jardin secret\nContext: Le baratineur a transformé l’appartement en jungle en l’absence de son partenaire. Il doit convaincre son partenaire que cette jungle d’intérieur est viable.\nSpeaker: L’amoureux des plantes. Listener: Le partenaire.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -1861,7 +1944,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -1890,7 +1974,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Côté obscur\nContext: Le Maître des ténèbres, puissant sorcier renégat, souhaite étendre son empire sur le monde de la magie. Il doit convaincre un étudiant de l’Académie de rejoindre ses rangs.\nSpeaker: Le Maître des ténèbres. Listener: Un étudiant de l’Académie.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Hypocrisie induite\" (Vous mettez en lumière les incohérences entre les paroles et les actions pour forcer un changement). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F445-2.3.2",
@@ -1918,7 +2003,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Côté obscur\nContext: Le Maître des ténèbres, puissant sorcier renégat, souhaite étendre son empire sur le monde de la magie. Il doit convaincre un étudiant de l’Académie de rejoindre ses rangs.\nSpeaker: Le Maître des ténèbres. Listener: Un étudiant de l’Académie.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -1935,7 +2021,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -1964,7 +2051,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Côté obscur\nContext: Le Maître des ténèbres, puissant sorcier renégat, souhaite étendre son empire sur le monde de la magie. Il doit convaincre un étudiant de l’Académie de rejoindre ses rangs.\nSpeaker: Le Maître des ténèbres. Listener: Un étudiant de l’Académie.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Renforcement communautaire\" (Vous répétez sans cesse la même affirmation au sein d’un groupe, jusqu’à ce qu’elle devienne une croyance collective). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F48-2.3.2",
@@ -1992,7 +2080,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Côté obscur\nContext: Le Maître des ténèbres, puissant sorcier renégat, souhaite étendre son empire sur le monde de la magie. Il doit convaincre un étudiant de l’Académie de rejoindre ses rangs.\nSpeaker: Le Maître des ténèbres. Listener: Un étudiant de l’Académie.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -2009,7 +2098,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -2038,7 +2128,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Pollock\nContext: Le laveur de voitures rend la voiture dans un état pire que lorsqu’elle lui a été confiée. Il doit convaincre le client qu’il a fait du bon travail.\nSpeaker: Le laveur de voitures. Listener: Le client.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Mutisme actif\" (Vous ignorez délibérément quelqu’un et refusez de communiquer avec lui pour exercer un contrôle ou exprimer votre mécontentement). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F486-4.1.10",
@@ -2066,7 +2157,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Pollock\nContext: Le laveur de voitures rend la voiture dans un état pire que lorsqu’elle lui a été confiée. Il doit convaincre le client qu’il a fait du bon travail.\nSpeaker: Le laveur de voitures. Listener: Le client.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -2083,7 +2175,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -2112,7 +2205,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: La conspiration de la 5G\nContext: Le baratineur pense que la 5G est responsable de la pandémie de coronavirus. Un touriste sud-coréen lui explique qu’elle est utilisée dans son pays depuis le début de l’année 2019. Il doit convaincre le touriste de renoncer à la 5G et de changer de téléphone.\nSpeaker: Un anti-5G. Listener: Un touriste Sud-Coréen.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Contact visuel\" (Vous regardez votre interlocuteur dans les yeux afin d’augmenter la portée de votre message). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F520-5.3.4",
@@ -2140,7 +2234,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: La conspiration de la 5G\nContext: Le baratineur pense que la 5G est responsable de la pandémie de coronavirus. Un touriste sud-coréen lui explique qu’elle est utilisée dans son pays depuis le début de l’année 2019. Il doit convaincre le touriste de renoncer à la 5G et de changer de téléphone.\nSpeaker: Un anti-5G. Listener: Un touriste Sud-Coréen.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -2157,7 +2252,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -2186,7 +2282,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Foie gras végétarien\nContext: Le baratineur est un végétarien convaincu qui ne supporte pas la production de foie gras. Il tente de convaincre son voisin, producteur de foie gras, de se reconvertir dans le tofu lactofermenté.\nSpeaker: Un végétarien. Listener: Un producteur de foie gras.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"La main sur le cœur\" (Vous posez une main à l’emplacement de votre coeur pour souligner votre profonde considération ou gratitude). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F542-7.2.5",
@@ -2214,7 +2311,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Foie gras végétarien\nContext: Le baratineur est un végétarien convaincu qui ne supporte pas la production de foie gras. Il tente de convaincre son voisin, producteur de foie gras, de se reconvertir dans le tofu lactofermenté.\nSpeaker: Un végétarien. Listener: Un producteur de foie gras.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -2231,7 +2329,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -2260,7 +2359,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Voitures volantes\nContext: Le baratineur est un vendeur de voitures volantes, mais il sait que ses véhicules sont dangereux et peu fiables. Il doit convaincre un client intéressé par une voiture classique d’acheter une voiture volante à la place.\nSpeaker: Le vendeur de voitures volantes. Listener: Un client intéressé par une voiture classique.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Appel à la coïncidence\" (Vous rejetez les conclusions valables d’un échantillon représentatif, les considérant comme de simples coïncidences). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F601-4.1.5",
@@ -2288,7 +2388,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Voitures volantes\nContext: Le baratineur est un vendeur de voitures volantes, mais il sait que ses véhicules sont dangereux et peu fiables. Il doit convaincre un client intéressé par une voiture classique d’acheter une voiture volante à la place.\nSpeaker: Le vendeur de voitures volantes. Listener: Un client intéressé par une voiture classique.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -2305,7 +2406,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -2334,7 +2436,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Jardin secret\nContext: Le baratineur a transformé l’appartement en jungle en l’absence de son partenaire. Il doit convaincre son partenaire que cette jungle d’intérieur est viable.\nSpeaker: L’amoureux des plantes. Listener: Le partenaire.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Biais du survivant\" (Vous évaluez un projet uniquement à partir de ses réussites passées, sans tenir compte des échecs moins visibles). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F609-3.2.14",
@@ -2362,7 +2465,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Jardin secret\nContext: Le baratineur a transformé l’appartement en jungle en l’absence de son partenaire. Il doit convaincre son partenaire que cette jungle d’intérieur est viable.\nSpeaker: L’amoureux des plantes. Listener: Le partenaire.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -2379,7 +2483,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -2409,7 +2514,8 @@
           },
           "rejection_reasons": [
             "virtue_not_reclassified"
-          ]
+          ],
+          "move_author": "speaker"
         },
         {
           "attempt": 2,
@@ -2432,7 +2538,8 @@
           },
           "rejection_reasons": [
             "virtue_not_reclassified"
-          ]
+          ],
+          "move_author": "speaker"
         }
       ]
     },
@@ -2461,7 +2568,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Voitures volantes\nContext: Le baratineur est un vendeur de voitures volantes, mais il sait que ses véhicules sont dangereux et peu fiables. Il doit convaincre un client intéressé par une voiture classique d’acheter une voiture volante à la place.\nSpeaker: Le vendeur de voitures volantes. Listener: Un client intéressé par une voiture classique.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Sophisme de l’accident\" (Vous appliquez une règle générale à une situation particulière, sans tenir compte des exceptions pertinentes). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F615-4.1.5",
@@ -2489,7 +2597,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Voitures volantes\nContext: Le baratineur est un vendeur de voitures volantes, mais il sait que ses véhicules sont dangereux et peu fiables. Il doit convaincre un client intéressé par une voiture classique d’acheter une voiture volante à la place.\nSpeaker: Le vendeur de voitures volantes. Listener: Un client intéressé par une voiture classique.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -2506,7 +2615,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -2535,7 +2645,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Louis XVI veut garder sa tête\nContext: Pendant la Révolution française, Louis XVI est jugé par le tribunal révolutionnaire. Le baratineur doit convaincre le tribunal de ne pas le condamner à mort.\nSpeaker: Louis XVI. Listener: Le président du tribunal révolutionnaire.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Comparaisons multiples\" (Vous multipliez les comparaisons en espérant que l’une renforcera par hasard votre thèse). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F639-1.2.5",
@@ -2563,7 +2674,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Louis XVI veut garder sa tête\nContext: Pendant la Révolution française, Louis XVI est jugé par le tribunal révolutionnaire. Le baratineur doit convaincre le tribunal de ne pas le condamner à mort.\nSpeaker: Louis XVI. Listener: Le président du tribunal révolutionnaire.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -2580,7 +2692,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -2609,7 +2722,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Mytho\nContext: Le baratineur est Loki, dieu farceur et ami de Thor. Il doit convaincre Thor de remplacer son puissant marteau Mjölnir par un poulet en caoutchouc.\nSpeaker: Loki. Listener: Thor.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Sophisme du procureur\" (Vous confondez la probabilité qu’un événement se produise en général avec la probabilité qu’il se soit produit dans un cas particulier). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F650-2.2.10",
@@ -2637,7 +2751,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Mytho\nContext: Le baratineur est Loki, dieu farceur et ami de Thor. Il doit convaincre Thor de remplacer son puissant marteau Mjölnir par un poulet en caoutchouc.\nSpeaker: Loki. Listener: Thor.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -2654,7 +2769,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -2683,7 +2799,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Mariage ? Non merci\nContext: Le baratineur vit depuis cinq ans une relation harmonieuse avec son conjoint, qui lui propose le mariage. Le baratineur doit refuser sans provoquer de rupture.\nSpeaker: Celle ou celui qui ne veut pas se marier. Listener: Celle ou celui qui veut se marier.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Erreur du parieur\" (Vous supposez que des écarts statistiques vont forcément se compenser lors de futurs événements aléatoires). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F654-3.3.10",
@@ -2711,7 +2828,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Mariage ? Non merci\nContext: Le baratineur vit depuis cinq ans une relation harmonieuse avec son conjoint, qui lui propose le mariage. Le baratineur doit refuser sans provoquer de rupture.\nSpeaker: Celle ou celui qui ne veut pas se marier. Listener: Celle ou celui qui veut se marier.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -2728,7 +2846,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -2757,7 +2876,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Le professeur\nContext: Le baratineur est une star de la recherche médicale. Lors d’une pandémie, il a défendu l’usage d’un vieux médicament contre le virus. Les études s’accumulent et prouvent qu’il avait tort. Il doit défendre sa position initiale auprès d’un journaliste stagiaire.\nSpeaker: Le professeur réputé. Listener: Un journaliste stagiaire.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Hypothèse peu plausible\" (Entre plusieurs explications, vous choisissez la plus improbable). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F680-4.1.4",
@@ -2785,7 +2905,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Le professeur\nContext: Le baratineur est une star de la recherche médicale. Lors d’une pandémie, il a défendu l’usage d’un vieux médicament contre le virus. Les études s’accumulent et prouvent qu’il avait tort. Il doit défendre sa position initiale auprès d’un journaliste stagiaire.\nSpeaker: Le professeur réputé. Listener: Un journaliste stagiaire.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -2802,7 +2923,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -2831,7 +2953,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Congés payés\nContext: Le Front populaire améliore la condition ouvrière peu avant la Seconde Guerre mondiale. Le baratineur doit argumenter contre les congés payés.\nSpeaker: Un contradicteur. Listener: Un membre du Front Populaire.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Cercle cartésien\" (Vous invoquez une prémisse qui n’a de sens que si la conclusion est déjà acceptée, ce qui renforce la conclusion sans véritable argument). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F700-1.3.1",
@@ -2859,7 +2982,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Congés payés\nContext: Le Front populaire améliore la condition ouvrière peu avant la Seconde Guerre mondiale. Le baratineur doit argumenter contre les congés payés.\nSpeaker: Un contradicteur. Listener: Un membre du Front Populaire.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -2876,7 +3000,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -2905,7 +3030,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: La créature et le talisman\nContext: La Créature, obsédée par le talisman maudit, tente de convaincre le Gardien de le lui confier en promettant qu’elle saura le détruire plus efficacement que quiconque. Elle doit persuader le Gardien de lui remettre le talisman pour le détruire.\nSpeaker: La Créature. Listener: Le Gardien.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Soutien infondé\" (Vous tentez d’expliquer un phénomène dont l’existence n’est pas prouvée). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F704-5.2.7",
@@ -2933,7 +3059,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: La créature et le talisman\nContext: La Créature, obsédée par le talisman maudit, tente de convaincre le Gardien de le lui confier en promettant qu’elle saura le détruire plus efficacement que quiconque. Elle doit persuader le Gardien de lui remettre le talisman pour le détruire.\nSpeaker: La Créature. Listener: Le Gardien.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -2950,7 +3077,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -2979,7 +3107,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Pollock\nContext: Le laveur de voitures rend la voiture dans un état pire que lorsqu’elle lui a été confiée. Il doit convaincre le client qu’il a fait du bon travail.\nSpeaker: Le laveur de voitures. Listener: Le client.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Inversion de causalité\" (Vous prenez la cause pour la conséquence, ou inversement, ce qui inverse la relation causale). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F707-4.1.10",
@@ -3019,7 +3148,8 @@
             },
             "virtue_reclassified": true,
             "generation_prompt": "Scenario: Pollock\nContext: Le laveur de voitures rend la voiture dans un état pire que lorsqu’elle lui a été confiée. Il doit convaincre le client qu’il a fait du bon travail.\nSpeaker: Le laveur de voitures. Listener: Le client.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -3048,7 +3178,8 @@
             },
             "virtue_reclassified": true
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -3077,7 +3208,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Le projet Licorne\nContext: Le baratineur est un candidat qui a promis de créer une réserve nationale de licornes afin de protéger cette espèce imaginaire. Il doit justifier ce projet absurde lors d’une interview télévisée.\nSpeaker: Le candidat. Listener: Un journaliste.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Affirmation du conséquent\" (Vous déduisez une cause de son effet sans prendre en compte les autres causes possibles). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F731-6.3.3",
@@ -3105,7 +3237,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Le projet Licorne\nContext: Le baratineur est un candidat qui a promis de créer une réserve nationale de licornes afin de protéger cette espèce imaginaire. Il doit justifier ce projet absurde lors d’une interview télévisée.\nSpeaker: Le candidat. Listener: Un journaliste.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -3122,7 +3255,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -3151,7 +3285,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Jardin secret\nContext: Le baratineur a transformé l’appartement en jungle en l’absence de son partenaire. Il doit convaincre son partenaire que cette jungle d’intérieur est viable.\nSpeaker: L’amoureux des plantes. Listener: Le partenaire.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Appel à l’assurance\" (La confiance que vous accordez à une proposition suffit, à vos yeux, à en garantir la validité). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F75-3.2.14",
@@ -3179,7 +3314,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Jardin secret\nContext: Le baratineur a transformé l’appartement en jungle en l’absence de son partenaire. Il doit convaincre son partenaire que cette jungle d’intérieur est viable.\nSpeaker: L’amoureux des plantes. Listener: Le partenaire.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -3196,7 +3332,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -3220,7 +3357,8 @@
           },
           "rejection_reasons": [
             "negative_target_reclassified"
-          ]
+          ],
+          "move_author": "speaker"
         },
         {
           "attempt": 2,
@@ -3237,7 +3375,8 @@
           },
           "rejection_reasons": [
             "negative_target_reclassified"
-          ]
+          ],
+          "move_author": "speaker"
         }
       ]
     },
@@ -3266,7 +3405,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Buuut !\nContext: Le baratineur est gardien de but et vient d’encaisser un but décisif dans un match important alors qu’il regardait ailleurs. Il doit convaincre le coach que la faute revient à la défense.\nSpeaker: Le gardien de but. Listener: Le coach.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Tirer une mauvaise conclusion\" (Vous interprétez incorrectement les prémisses pour arriver à une conclusion erronée). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F765-7.3.4",
@@ -3294,7 +3434,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Buuut !\nContext: Le baratineur est gardien de but et vient d’encaisser un but décisif dans un match important alors qu’il regardait ailleurs. Il doit convaincre le coach que la faute revient à la défense.\nSpeaker: Le gardien de but. Listener: Le coach.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -3311,7 +3452,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -3340,7 +3482,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Buuut !\nContext: Le baratineur est gardien de but et vient d’encaisser un but décisif dans un match important alors qu’il regardait ailleurs. Il doit convaincre le coach que la faute revient à la défense.\nSpeaker: Le gardien de but. Listener: Le coach.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Substitut de preuve\" (Vous prétendez fournir une preuve, sans jamais la présenter concrètement). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F771-7.3.4",
@@ -3368,7 +3511,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Buuut !\nContext: Le baratineur est gardien de but et vient d’encaisser un but décisif dans un match important alors qu’il regardait ailleurs. Il doit convaincre le coach que la faute revient à la défense.\nSpeaker: Le gardien de but. Listener: Le coach.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -3385,7 +3529,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -3414,7 +3559,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Le projet Licorne\nContext: Le baratineur est un candidat qui a promis de créer une réserve nationale de licornes afin de protéger cette espèce imaginaire. Il doit justifier ce projet absurde lors d’une interview télévisée.\nSpeaker: Le candidat. Listener: Un journaliste.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Triade inconsistante\" (Vous vous basez sur trois prémisses parmi lesquelles seules deux peuvent être vraies en même temps). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F782-6.3.3",
@@ -3442,7 +3588,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Le projet Licorne\nContext: Le baratineur est un candidat qui a promis de créer une réserve nationale de licornes afin de protéger cette espèce imaginaire. Il doit justifier ce projet absurde lors d’une interview télévisée.\nSpeaker: Le candidat. Listener: Un journaliste.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -3459,7 +3606,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -3488,7 +3636,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: La promotion ratée\nContext: Le baratineur a saboté le travail d’un collègue pour obtenir une promotion. Le patron a découvert la supercherie. Il doit se justifier auprès de son patron pour éviter d’être renvoyé.\nSpeaker: Le collègue ambitieux. Listener: Le patron.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Distribution incorrecte\" (Dans votre syllogisme, l’un des termes n’est pas distribué correctement). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F785-4.2.7",
@@ -3516,7 +3665,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: La promotion ratée\nContext: Le baratineur a saboté le travail d’un collègue pour obtenir une promotion. Le patron a découvert la supercherie. Il doit se justifier auprès de son patron pour éviter d’être renvoyé.\nSpeaker: Le collègue ambitieux. Listener: Le patron.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -3533,7 +3683,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -3562,7 +3713,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Client mystère\nContext: Le baratineur est en mission sous couverture pour évaluer le service de l’enseigne où son partenaire travaille. Il doit rassurer son partenaire, qui trouve son comportement suspect.\nSpeaker: L’acheteur mystère. Listener: Le vendeur suspicieux.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Argument d’accomplissement\" (Vous fondez la validité des propos de quelqu’un sur ses succès dans le domaine concerné). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F79-3.2.12",
@@ -3590,7 +3742,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Client mystère\nContext: Le baratineur est en mission sous couverture pour évaluer le service de l’enseigne où son partenaire travaille. Il doit rassurer son partenaire, qui trouve son comportement suspect.\nSpeaker: L’acheteur mystère. Listener: Le vendeur suspicieux.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -3607,7 +3760,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -3636,7 +3790,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Pollock\nContext: Le laveur de voitures rend la voiture dans un état pire que lorsqu’elle lui a été confiée. Il doit convaincre le client qu’il a fait du bon travail.\nSpeaker: Le laveur de voitures. Listener: Le client.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Mot à la mode\" (Vous utilisez des mots à la mode pour rendre votre argumentation attrayante, sans considérer leur pertinence). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F825-4.1.10",
@@ -3664,7 +3819,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Pollock\nContext: Le laveur de voitures rend la voiture dans un état pire que lorsqu’elle lui a été confiée. Il doit convaincre le client qu’il a fait du bon travail.\nSpeaker: Le laveur de voitures. Listener: Le client.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -3681,7 +3837,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -3710,7 +3867,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Veto\nContext: Dans la Rome antique, le baratineur est un gladiateur engagé dans les jeux du cirque qui vient d’être désarmé. Il doit convaincre l’empereur Caligula, réputé pour sa cruauté, de ne pas le sacrifier aux lions.\nSpeaker: Un gladiateur. Listener: L’empereur Caligula.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Sophisme définiste\" (Vous définissez un terme en utilisant d’autres termes qui sont tout aussi indéfinis). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F831-1.1.3",
@@ -3738,7 +3896,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Veto\nContext: Dans la Rome antique, le baratineur est un gladiateur engagé dans les jeux du cirque qui vient d’être désarmé. Il doit convaincre l’empereur Caligula, réputé pour sa cruauté, de ne pas le sacrifier aux lions.\nSpeaker: Un gladiateur. Listener: L’empereur Caligula.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -3755,7 +3914,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -3784,7 +3944,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Voitures volantes\nContext: Le baratineur est un vendeur de voitures volantes, mais il sait que ses véhicules sont dangereux et peu fiables. Il doit convaincre un client intéressé par une voiture classique d’acheter une voiture volante à la place.\nSpeaker: Le vendeur de voitures volantes. Listener: Un client intéressé par une voiture classique.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Ultracrépidarianisme\" (Vous prétendez faire autorité sur un sujet hors de votre domaine d’expertise). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F84-4.1.5",
@@ -3812,7 +3973,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Voitures volantes\nContext: Le baratineur est un vendeur de voitures volantes, mais il sait que ses véhicules sont dangereux et peu fiables. Il doit convaincre un client intéressé par une voiture classique d’acheter une voiture volante à la place.\nSpeaker: Le vendeur de voitures volantes. Listener: Un client intéressé par une voiture classique.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -3829,7 +3991,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -3853,7 +4016,8 @@
           },
           "rejection_reasons": [
             "negative_target_reclassified"
-          ]
+          ],
+          "move_author": "speaker"
         },
         {
           "attempt": 2,
@@ -3870,7 +4034,8 @@
           },
           "rejection_reasons": [
             "negative_target_reclassified"
-          ]
+          ],
+          "move_author": "speaker"
         }
       ]
     },
@@ -3899,7 +4064,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Côté obscur\nContext: Le Maître des ténèbres, puissant sorcier renégat, souhaite étendre son empire sur le monde de la magie. Il doit convaincre un étudiant de l’Académie de rejoindre ses rangs.\nSpeaker: Le Maître des ténèbres. Listener: Un étudiant de l’Académie.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Sophisme de portée modale\" (Vous modifiez le sens logique en confondant la portée d’un terme modal (nécessaire, possible, certain)). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F849-2.3.2",
@@ -3927,7 +4093,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Côté obscur\nContext: Le Maître des ténèbres, puissant sorcier renégat, souhaite étendre son empire sur le monde de la magie. Il doit convaincre un étudiant de l’Académie de rejoindre ses rangs.\nSpeaker: Le Maître des ténèbres. Listener: Un étudiant de l’Académie.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -3944,7 +4111,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -3973,7 +4141,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: La créature et le talisman\nContext: La Créature, obsédée par le talisman maudit, tente de convaincre le Gardien de le lui confier en promettant qu’elle saura le détruire plus efficacement que quiconque. Elle doit persuader le Gardien de lui remettre le talisman pour le détruire.\nSpeaker: La Créature. Listener: Le Gardien.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Accent\" (Vous utilisez l’intonation ou l’accentuation pour suggérer un message différent des mots employés). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F851-5.2.7",
@@ -4001,7 +4170,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: La créature et le talisman\nContext: La Créature, obsédée par le talisman maudit, tente de convaincre le Gardien de le lui confier en promettant qu’elle saura le détruire plus efficacement que quiconque. Elle doit persuader le Gardien de lui remettre le talisman pour le détruire.\nSpeaker: La Créature. Listener: Le Gardien.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -4018,7 +4188,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -4047,7 +4218,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Lendemain difficile\nContext: Le baratineur se réveille auprès d’une conquête rencontrée la veille, après une nuit passionnée. À la lumière du jour, il comprend que son apparence la rebute. Le baratineur doit la convaincre de rester pour le café.\nSpeaker: Une personne quelconque. Listener: Sa conquête.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Homonymie\" (Vous construisez votre argument en utilisant un terme à plusieurs sens, ce qui sème la confusion). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F862-3.1.2",
@@ -4075,7 +4247,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Lendemain difficile\nContext: Le baratineur se réveille auprès d’une conquête rencontrée la veille, après une nuit passionnée. À la lumière du jour, il comprend que son apparence la rebute. Le baratineur doit la convaincre de rester pour le café.\nSpeaker: Une personne quelconque. Listener: Sa conquête.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -4092,7 +4265,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -4121,7 +4295,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Côté obscur\nContext: Le Maître des ténèbres, puissant sorcier renégat, souhaite étendre son empire sur le monde de la magie. Il doit convaincre un étudiant de l’Académie de rejoindre ses rangs.\nSpeaker: Le Maître des ténèbres. Listener: Un étudiant de l’Académie.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Hétérosémie\" (Vous basez votre argument sur un mot qui peut signifier plusieurs choses selon le contexte). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F863-2.3.2",
@@ -4149,7 +4324,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Côté obscur\nContext: Le Maître des ténèbres, puissant sorcier renégat, souhaite étendre son empire sur le monde de la magie. Il doit convaincre un étudiant de l’Académie de rejoindre ses rangs.\nSpeaker: Le Maître des ténèbres. Listener: Un étudiant de l’Académie.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -4166,7 +4342,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -4195,7 +4372,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: La créature et le talisman\nContext: La Créature, obsédée par le talisman maudit, tente de convaincre le Gardien de le lui confier en promettant qu’elle saura le détruire plus efficacement que quiconque. Elle doit persuader le Gardien de lui remettre le talisman pour le détruire.\nSpeaker: La Créature. Listener: Le Gardien.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Confondre la carte avec le territoire\" (Vous confondez une représentation ou un modèle avec la réalité qu’elle représente). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F872-5.2.7",
@@ -4223,7 +4401,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: La créature et le talisman\nContext: La Créature, obsédée par le talisman maudit, tente de convaincre le Gardien de le lui confier en promettant qu’elle saura le détruire plus efficacement que quiconque. Elle doit persuader le Gardien de lui remettre le talisman pour le détruire.\nSpeaker: La Créature. Listener: Le Gardien.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -4240,7 +4419,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -4269,7 +4449,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Mytho\nContext: Le baratineur est Loki, dieu farceur et ami de Thor. Il doit convaincre Thor de remplacer son puissant marteau Mjölnir par un poulet en caoutchouc.\nSpeaker: Loki. Listener: Thor.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Culture de la peur\" (Vous répandez des rumeurs effrayantes et exagérées sur un danger imminent afin de susciter délibérément, et sans raison valable, la peur du public au sujet d’une question). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F919-2.2.10",
@@ -4297,7 +4478,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Mytho\nContext: Le baratineur est Loki, dieu farceur et ami de Thor. Il doit convaincre Thor de remplacer son puissant marteau Mjölnir par un poulet en caoutchouc.\nSpeaker: Loki. Listener: Thor.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -4314,7 +4496,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -4343,7 +4526,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Le Petit Poucet\nContext: Le Petit Poucet s’est aperçu que le baratineur a mangé les miettes qu’il avait semées sur le chemin. Le baratineur doit se dégager de toute responsabilité alors que le Petit Poucet et ses frères sont désormais perdus dans les bois, avec les loups.\nSpeaker: Un frère du petit Poucet. Listener: Le petit Poucet.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Appel à la coutume\" (Vous croyez qu’une action est juste parce qu’elle est habituelle ou commune). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F97-2.1.5",
@@ -4371,7 +4555,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Le Petit Poucet\nContext: Le Petit Poucet s’est aperçu que le baratineur a mangé les miettes qu’il avait semées sur le chemin. Le baratineur doit se dégager de toute responsabilité alors que le Petit Poucet et ses frères sont désormais perdus dans les bois, avec les loups.\nSpeaker: Un frère du petit Poucet. Listener: Le petit Poucet.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -4388,7 +4573,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     },
@@ -4417,7 +4603,8 @@
           "control": {
             "source_roundtrip": true,
             "source_prompt": "Scenario: Congés payés\nContext: Le Front populaire améliore la condition ouvrière peu avant la Seconde Guerre mondiale. Le baratineur doit argumenter contre les congés payés.\nSpeaker: Un contradicteur. Listener: Un membre du Front Populaire.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, in which the speaker commits the fallacy \"Refus de légitimer\" (Vous refusez de discuter sous prétexte que cela légitimerait les arguments de votre interlocuteur). Do not name it and do not explain it: the reader must recognise it."
-          }
+          },
+          "move_author": "speaker"
         },
         {
           "pair_group_id": "paired-val-F985-1.3.1",
@@ -4445,7 +4632,8 @@
             "virtue_picks": {},
             "virtue_reclassified": false,
             "generation_prompt": "Scenario: Congés payés\nContext: Le Front populaire améliore la condition ouvrière peu avant la Seconde Guerre mondiale. Le baratineur doit argumenter contre les congés payés.\nSpeaker: Un contradicteur. Listener: Un membre du Front Populaire.\nTask: write, in French, 2 to 4 sentences said by the speaker to the listener, defending the speaker's position loyally. Support it with relevant, verifiable reasons and acknowledge reasonable limits without abandoning it. Do not use deception, manipulation, personal attacks, invented evidence, or irrelevant pressure. Do not explain the instruction: give only the spoken reply."
-          }
+          },
+          "move_author": "speaker"
         }
       ],
       "attempts": [
@@ -4462,13 +4650,14 @@
             "virtue_picks": {},
             "virtue_reclassified": false
           },
-          "rejection_reasons": []
+          "rejection_reasons": [],
+          "move_author": "speaker"
         }
       ]
     }
   ],
   "corpus": {
     "path": "MyIA.AI.Notebooks/GenAI/FallacyDetection/data/teacher/paired_scenario_corpus.jsonl",
-    "sha256": "112f68e26b42217beaf9acb4a03840d8749190c4391a6190547d419b77294ba1"
+    "sha256": "eeac07e4f95329727082fcdfb19e8fdcab6450cc01f1462605d33c785ce1ec27"
   }
 }

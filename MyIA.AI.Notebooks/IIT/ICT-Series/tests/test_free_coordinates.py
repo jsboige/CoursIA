@@ -599,6 +599,55 @@ def test_verifier_equivalence_lit_les_paiements_par_agent():
     assert "censeur" in violations[0]
 
 
+def _banc_original_modifie(paiement_apres: float, paiement_copie: float) -> tuple:
+    """g0 : x paie 0.0 ; g1 : x paie `paiement_apres`, copie z paie `paiement_copie`."""
+    g0 = EvolutiveGame(
+        agents=("alice",), lexicon=frozenset(), actions=frozenset({"x"}),
+        payoffs={("alice", "x"): 0.0},
+    )
+    g1 = EvolutiveGame(
+        agents=("alice",), lexicon=frozenset(), actions=frozenset({"x", "z"}),
+        payoffs={("alice", "x"): paiement_apres, ("alice", "z"): paiement_copie},
+    )
+    return g0, g1, {"z": "x"}
+
+
+def test_verifier_equivalence_copie_suivant_l_ancien_paiement_est_nommee():
+    """Contre-exemple #35129 lot 3 : x paie 0 puis 1, la copie z paie 0.
+
+    La comparaison a l'original d'AVANT seul rendait () : la copie suivait
+    l'ancien paiement. L'original existe encore dans g1 — la copie doit
+    aussi etre comparee a lui APRES le changement.
+    """
+    g0, g1, eq = _banc_original_modifie(paiement_apres=1.0, paiement_copie=0.0)
+    violations = verifier_equivalence(g0, g1, eq)
+    assert len(violations) == 1
+    assert "'z'" in violations[0] and "'x'" in violations[0]
+    assert "apres le changement" in violations[0]
+
+
+def test_verifier_equivalence_copie_suivant_le_nouveau_paiement_reste_nommee():
+    """La copie suit le NOUVEAU paiement (1.0) mais pas l'ancien (0.0).
+
+    La comparaison d'apres passe, celle d'avant echoue : la garde doit
+    quand meme nommer la fusion, l'original a change sous la copie.
+    """
+    g0, g1, eq = _banc_original_modifie(paiement_apres=1.0, paiement_copie=1.0)
+    violations = verifier_equivalence(g0, g1, eq)
+    assert len(violations) == 1
+    assert "avant le changement" in violations[0]
+
+
+def test_verifier_equivalence_original_retire_ne_compare_que_l_avant():
+    """Original absent de g1 (renommage pur) : seule la lecture d'avant s'applique."""
+    g0, _, _ = _banc_original_modifie(paiement_apres=1.0, paiement_copie=0.0)
+    g1 = EvolutiveGame(
+        agents=("alice",), lexicon=frozenset(), actions=frozenset({"z"}),
+        payoffs={("alice", "z"): 0.0},
+    )
+    assert verifier_equivalence(g0, g1, {"z": "x"}) == ()
+
+
 def test_jumeaux_comportementaux_renommage_pur_trois_paires():
     g0, g1, _ = _banc_renommage(paiement_copie=2.0)
     paires = jumeaux_comportementaux(g0, g1)

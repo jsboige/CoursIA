@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-ai-01:CoursIA
+python_sha: de51bbc9cc1bbb3eea7b0e3a879c758c667bb943
+csharp_sha: 538d18e5f17ef325226dd3c14cf9b761fcbc22d1
+content_python_sha: de94f599b18b8dcd296389775befd26c567909b131d2b541f474e0bfd19ff58d
+content_csharp_sha: 49cdb2c1e97a61c94fd218ac35b8b061b0d32cd2a48a16b2424940482271102e
+rust_sha: 7e76e7f85caee74d1b94cb44c4d0d84d156fd1df
+content_rust_sha: 7a439afa8f4785230d9cfd46b35df08442cab29089de203dcf0c5c1ef2a1f3be
+reason: 'Seule différence du carnet C# depuis la dernière attestation : un lien vers
+  ICT-30b, renommé sur main par #35730. Aucune cellule de code ni sortie ne change.'
+audit_kind: manual

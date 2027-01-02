@@ -87,7 +87,7 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 17
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -133,7 +133,7 @@
       reference: python
       sides:
         python:
-          cell: 22
+          cell: 24
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:

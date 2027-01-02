@@ -82,7 +82,7 @@ jobs:
 
       - name: Build patched Gource 0.53
         run: |
-          bash MyIA.AI.Notebooks/GenAI/Vibe-Coding/assets/gource/build-gource.sh "$HOME/gource-0.53-labels"
+          bash scripts/gource/build-gource.sh "$HOME/gource-0.53-labels"
           echo "GOURCE_BIN=$HOME/gource-0.53-labels/bin/gource" >> "$GITHUB_ENV"
 
       - name: Capture and render the weekly film
@@ -92,7 +92,7 @@ jobs:
           # render-film.sh must run inside the clone (have_repo + worktree
           # capture); outputs go to $RUNNER_TEMP via absolute paths.
           cd "$GITHUB_WORKSPACE"
-          bash "$GITHUB_WORKSPACE/MyIA.AI.Notebooks/GenAI/Vibe-Coding/assets/gource/render-film.sh" \
+          bash "$GITHUB_WORKSPACE/scripts/gource/render-film.sh" \
             --all --headless \
             --rev "$(git rev-parse HEAD)" \
             --log "$RUNNER_TEMP/gource-weekly/gource-weekly-${stamp}.log" \

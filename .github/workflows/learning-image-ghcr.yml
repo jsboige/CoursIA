@@ -9,6 +9,13 @@ name: Learning image (GHCR)
 # les PR executent construction + temoins SANS publication, ce qui prouve le
 # vert sans toucher au paquet.
 #
+# DEUX IMAGES DEPUIS #27547 : `learning` (poste local, 7 noyaux, publiee en
+# `:latest`, `:<date>`, `:sha-<sha>`) et `codespaces` (Codespace, sans la
+# chaine Lean ni l'env `global-3.13`, publiee en `:codespaces`,
+# `:codespaces-<date>`, `:codespaces-sha-<sha>`). Le meme job parametre
+# construit les deux, et chacune est comparee a SON plafond
+# (`learning_image_policy.json` : sections `taille` et `taille_codespaces`).
+#
 # MOINDRE PRIVILEGE (revue du 20/11, deux points de securite) :
 #   1. deux jobs, un droit par job. Le job `construire-temoins` n'a que
 #      `contents: read` et tourne sur PR, push et dispatch -- il construit le
@@ -67,9 +74,28 @@ env:
 
 jobs:
   construire-temoins:
-    name: Construire et executer les 7 temoins
+    name: Construire et executer les temoins (${{ matrix.cible }})
+    # DEUX IMAGES, UN SEUL JOB PARAMETRE (#27547) : `learning` (poste local,
+    # 7 noyaux) et `codespaces` (Codespace, sans la chaine Lean ni l'env
+    # `global-3.13`, 5 noyaux). Chacune est construite, eprouvee par SES
+    # carnets temoins, demarree avec sa commande par defaut et comparee a SON
+    # plafond de taille (`learning_image_policy.json`, sections `taille` et
+    # `taille_codespaces`).
     # Runner heberge : build lourd (compilation du REPL Lean a froid), docker
     # et buildx disponibles, aucune contention avec les machines de la flotte.
+    strategy:
+      # Une image qui echoue ne masque pas le verdict de l'autre.
+      fail-fast: false
+      matrix:
+        include:
+          - cible: learning
+            etiquette: smoke
+            section_taille: taille
+            temoins: witness-python3 witness-global-313 witness-net-csharp witness-net-fsharp witness-net-powershell witness-rust witness-lean4
+          - cible: codespaces
+            etiquette: smoke-codespaces
+            section_taille: taille_codespaces
+            temoins: witness-python3 witness-net-csharp witness-net-fsharp witness-net-powershell witness-rust
     runs-on: ubuntu-latest
     timeout-minutes: 240
     # Lecture seule : ce job construit le Dockerfile d'une pull_request et y
@@ -108,9 +134,9 @@ jobs:
           build-contexts: |
             lean_scripts=MyIA.AI.Notebooks/SymbolicAI/Lean/scripts
           file: ${{ env.DOCKERFILE }}
-          target: learning
+          target: ${{ matrix.cible }}
           load: true
-          tags: ${{ env.IMAGE }}:smoke
+          tags: ${{ env.IMAGE }}:${{ matrix.etiquette }}
           # Aucun cache de registre ici : ce job n'a pas le droit d'ecrire
           # dans ghcr.io. Le cache de couches est ecrit et relu par le job
           # `publier`, qui, lui, est authentifie. Consequence mesuree : la
@@ -118,22 +144,20 @@ jobs:
           # 44795615124) -- c'est aussi la mesure a froid que demande
           # l'acceptance de #27546.
 
-      - name: Temoin par famille de noyau (7 sur 7 exigees)
+      - name: Temoin par famille de noyau (${{ matrix.cible }})
         run: |
           set -uo pipefail
           echo "debut: $(date -u +%FT%TZ)"
           rc=0
           mkdir -p .tmp-out
-          for temoin in witness-python3 witness-global-313 witness-net-csharp \
-                        witness-net-fsharp witness-net-powershell witness-rust \
-                        witness-lean4; do
+          for temoin in ${{ matrix.temoins }}; do
             echo "::group::temoin $temoin"
             debut=$(date +%s)
             if docker run --rm \
                  -v "$PWD/${{ env.CONTEXTE }}/witness:/witness:ro" \
                  -v "$PWD/.tmp-out:/out" \
                  -w /witness \
-                 "${{ env.IMAGE }}:smoke" \
+                 "${{ env.IMAGE }}:${{ matrix.etiquette }}" \
                  jupyter nbconvert --to notebook --execute \
                    --ExecutePreprocessor.timeout=600 \
                    --output "/out/${temoin}.executed.ipynb" \
@@ -159,17 +183,18 @@ jobs:
         id: demarrage
         run: |
           set -uo pipefail
+          conteneur="coursia-demarrage-${{ matrix.cible }}"
           debut=$(date +%s%3N)
-          docker rm -f coursia-demarrage >/dev/null 2>&1 || true
-          if ! docker run -d --name coursia-demarrage \
+          docker rm -f "$conteneur" >/dev/null 2>&1 || true
+          if ! docker run -d --name "$conteneur" \
                -p 8888:8888 \
-               "${{ env.IMAGE }}:smoke"; then
+               "${{ env.IMAGE }}:${{ matrix.etiquette }}"; then
             echo "::error::l'image ne demarre pas avec sa commande par defaut"
             exit 1
           fi
           rc=1
           for i in $(seq 1 120); do
-            etat="$(docker inspect -f '{{.State.Status}}' coursia-demarrage 2>/dev/null || echo absent)"
+            etat="$(docker inspect -f '{{.State.Status}}' "$conteneur" 2>/dev/null || echo absent)"
             if [ "$etat" = "exited" ] || [ "$etat" = "absent" ]; then
               break
             fi
@@ -181,13 +206,13 @@ jobs:
           done
           duree=$(( ($(date +%s%3N) - debut) / 1000 ))
           echo "--- journal du conteneur ---"
-          docker logs coursia-demarrage 2>&1 | tail -20 || true
-          docker rm -f coursia-demarrage >/dev/null 2>&1 || true
+          docker logs "$conteneur" 2>&1 | tail -20 || true
+          docker rm -f "$conteneur" >/dev/null 2>&1 || true
           if [ "$rc" != "0" ]; then
             echo "::error::JupyterLab ne repond pas sur 8888 avec la commande par defaut de l'image (acceptance #27547)"
             exit 1
           fi
-          echo "JupyterLab repond apres ${duree}s (commande par defaut de l'image)"
+          echo "JupyterLab repond apres ${duree}s (commande par defaut de l'image ${{ matrix.cible }})"
           echo "duree_s=${duree}" >> "$GITHUB_OUTPUT"
 
 
@@ -200,15 +225,19 @@ jobs:
         #
         # Le plafond est DECLARE dans
         # `docker-configurations/notebook-runner/learning_image_policy.json`
-        # (section `taille`, avec motif et source) : cet organe compare la
-        # taille decompressee de l'image construite au plafond, et echoue
-        # au-dessus en disant quoi faire.
+        # (section `${{ matrix.section_taille }}`, avec motif et source) : cet
+        # organe compare la taille decompressee de l'image construite au
+        # plafond, et echoue au-dessus en disant quoi faire. Les deux images
+        # ont deux plafonds : `taille` (learning, 12 Go) et
+        # `taille_codespaces` (7,0 Gio, regle sur la mesure du 2026-12-31).
         run: |
           set -uo pipefail
-          if python3 scripts/ci/check_learning_image_size.py --image "${{ env.IMAGE }}:smoke"; then
+          if python3 scripts/ci/check_learning_image_size.py \
+               --image "${{ env.IMAGE }}:${{ matrix.etiquette }}" \
+               --section "${{ matrix.section_taille }}"; then
             :
           else
-            echo "::error::l'image d'apprentissage depasse le plafond declare (learning_image_policy.json, section taille)"
+            echo "::error::l'image ${{ matrix.cible }} depasse le plafond declare (learning_image_policy.json, section ${{ matrix.section_taille }})"
             exit 1
           fi
 
@@ -219,18 +248,19 @@ jobs:
           {
             echo "## Image d'apprentissage — releve (construction + temoins)"
             echo
+            echo "- image : \`${{ matrix.cible }}\` (etiquette \`${{ matrix.etiquette }}\`)"
             echo "- evenement : ${{ github.event_name }}"
-            if docker image inspect "${{ env.IMAGE }}:smoke" >/dev/null 2>&1; then
+            if docker image inspect "${{ env.IMAGE }}:${{ matrix.etiquette }}" >/dev/null 2>&1; then
               # Grandeur utile = donnees de couches DECOMPRESSEES (celle qui
               # sature le disque d'un Codespace a l'extraction), mesuree par
               # l'organe sur l'export. `.Size` est aussi affiche : sous le
               # stockeur containerd, c'est la somme des blobs COMPRESSES
               # (mesure du 2026-12-24 : 3,90 Gio contre 11,38 Gio extraits).
-              taille_inspect="$(docker image inspect '${{ env.IMAGE }}:smoke' --format '{{.Size}}')"
+              taille_inspect="$(docker image inspect '${{ env.IMAGE }}:${{ matrix.etiquette }}' --format '{{.Size}}')"
               echo "- .Size (depend du driver de stockage) : ${taille_inspect} octets"
-              python3 scripts/ci/check_learning_image_size.py --image "${{ env.IMAGE }}:smoke" --mesure-seule || true
-              plafond="$(python3 -c "import json;print(json.load(open('docker-configurations/notebook-runner/learning_image_policy.json'))['taille']['plafond_octets'])")"
-              echo "- plafond declare : ${plafond} octets ($(( plafond / 1024 / 1024 / 1024 )) Gio)"
+              python3 scripts/ci/check_learning_image_size.py --image "${{ env.IMAGE }}:${{ matrix.etiquette }}" --mesure-seule || true
+              plafond="$(python3 -c "import json;print(json.load(open('docker-configurations/notebook-runner/learning_image_policy.json'))['${{ matrix.section_taille }}']['plafond_octets'])")"
+              echo "- plafond declare (section \`${{ matrix.section_taille }}\`) : ${plafond} octets ($(( plafond / 1024 / 1024 / 1024 )) Gio)"
             fi
             echo "- publication : job `publier` (absent sur evenement pull_request)"
             if [ -n "${{ steps.demarrage.outputs.duree_s }}" ]; then
@@ -242,9 +272,9 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   publier:
-    name: Publier (etiquettes date, sha, latest)
-    # Depend des temoins : on ne publie une image que si les 7 carnets
-    # temoins sont passes.
+    name: Publier (etiquettes date, sha, latest, codespaces)
+    # Depend des temoins : on ne publie une image que si les carnets temoins
+    # de CHACUNE des deux images (matrice du job precedent) sont passes.
     needs: construire-temoins
     # Jamais sur une pull_request : c'est ici que vit le droit
     # `packages: write`. Le dispatch exige en plus l'option `pousser`, sinon
@@ -279,6 +309,38 @@ jobs:
           sha_tag="sha-${GITHUB_SHA::12}"
           echo "date_tag=$date_tag" >> "$GITHUB_OUTPUT"
           echo "sha_tag=$sha_tag" >> "$GITHUB_OUTPUT"
+
+      - name: Publication Codespaces (etiquettes codespaces, date, sha)
+        # L'image que `.devcontainer/devcontainer.json` tire pour un Codespace :
+        # meme Dockerfile, cible `codespaces` (sans la chaine Lean ni l'env
+        # `global-3.13`, cf section `taille_codespaces` de la politique).
+        # Publiee AVANT `learning` : ses couches (socle `app-base`) chauffent
+        # le cache de registre dedie `:buildcache-codespaces`.
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ env.CONTEXTE }}
+          file: ${{ env.DOCKERFILE }}
+          target: codespaces
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:codespaces
+            ${{ env.IMAGE }}:codespaces-${{ steps.tags.outputs.date_tag }}
+            ${{ env.IMAGE }}:codespaces-${{ steps.tags.outputs.sha_tag }}
+          cache-from: type=registry,ref=${{ env.IMAGE }}:buildcache-codespaces
+          cache-to: type=registry,ref=${{ env.IMAGE }}:buildcache-codespaces,mode=max
+
+      - name: Plafond de taille sur l'image Codespaces publiee (#27547)
+        run: |
+          set -uo pipefail
+          docker pull "${{ env.IMAGE }}:codespaces"
+          if python3 scripts/ci/check_learning_image_size.py \
+               --image "${{ env.IMAGE }}:codespaces" \
+               --section taille_codespaces; then
+            :
+          else
+            echo "::error::l'image CODESPACES publiee depasse le plafond declare (learning_image_policy.json, section taille_codespaces)"
+            exit 1
+          fi
 
       - name: Publication (etiquettes date, sha, latest)
         uses: docker/build-push-action@v6
@@ -321,7 +383,8 @@ jobs:
             echo "- evenement : ${{ github.event_name }}"
             echo "- etiquette date : \`${{ steps.tags.outputs.date_tag }}\`"
             echo "- etiquette sha : \`${{ steps.tags.outputs.sha_tag }}\`"
-            echo "- cache de couches : registre \`${{ env.IMAGE }}:buildcache\` (mode=max)"
+            echo "- image Codespaces : \`${{ env.IMAGE }}:codespaces\` (+ \`codespaces-${{ steps.tags.outputs.date_tag }}\`, \`codespaces-${{ steps.tags.outputs.sha_tag }}\`)"
+            echo "- caches de couches : registre \`${{ env.IMAGE }}:buildcache\` et \`${{ env.IMAGE }}:buildcache-codespaces\` (mode=max)"
             echo
             echo "_Le temps de construction par etape est dans le journal du job ;_"
           } >> "$GITHUB_STEP_SUMMARY"

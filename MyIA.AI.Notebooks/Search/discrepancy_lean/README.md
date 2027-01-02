@@ -25,7 +25,7 @@ qu'énoncée au seul cas `n = 1` (`Nat.log 2 1 = 0`) et vraie pour tout `n ≠ 1
 
 ## Désambiguïsation (une ligne)
 
-« Discrepancy » dans [Search-03c](../Part1-Foundations/Search-03c-LimitedDiscrepancySearch-Python.ipynb)
+« Discrepancy » dans [Search-03c](../Part1-Foundations/InformedSearch/Search-03c-LimitedDiscrepancySearch-Python.ipynb)
 = *Limited Discrepancy Search* de Harvey & Ginsberg (choix non heuristiques
 dans un arbre de recherche) — **aucun rapport** avec les sommes signées
 formalisées ici.
