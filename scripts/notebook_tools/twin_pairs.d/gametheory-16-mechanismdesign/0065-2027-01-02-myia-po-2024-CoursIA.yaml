@@ -1,0 +1,20 @@
+date: '2027-01-02'
+by: myia-po-2024:CoursIA
+python_sha: 87284b36a41af4ff2248e7153c522646f858dae2
+csharp_sha: 9a62d34360fb1bd2af5afde59b340abb951bd6b4
+content_python_sha: 4dce2d2a59d1c33c03fdc4bf1d6174d76397f576c528936990a51da02d528cd4
+content_csharp_sha: 546bed53a6a0163954e07102f5eebbf90b3ceaccaab2a53fdcb9ebbdfafcaf6f
+rust_sha: 05bb1cb52ed048ad8ba71d25876c8b3351c912fe
+content_rust_sha: 5a3d0002953cdff8fbd4fbfce8a0d5aa55e6c06677dfda39a4dc47bb882aabda
+reason: 'Reparation du cliquet Output-flood (#36540) : la cellule de simulation Rust
+  (rang brut 14) emet desormais tout son texte en un seul bloc de contenu text/plain
+  vide, soit 573 -> 2 objets pour la cellule et 739 -> 168 pour le carnet ; les 572
+  lignes sont identiques a celles de main a la ligne vide de tete pres (evcxr 0.23.0
+  ne commence jamais un bloc de contenu par une ligne vide), texte de 35 986 caracteres,
+  sha256 c860d319. Carnet Rust re-execute en place (17 cellules de code, 0 erreur)
+  ; registre de conformite : 22 mesures conformes, 0 divergence, dont les six c15_fig1
+  a c15_fig6 portent sur ce bloc. Cotes Python et C# relus, inchanges depuis l attestation
+  0063 (blobs 87284b36 et 9a62d343) : le jumeau Python (rang brut 18) imprime le meme
+  en-tete puis sa figure matplotlib, sans tracer les bins ni le nuage ; le jumeau
+  C# (25 cellules, 9 code) n a pas cette simulation.'
+audit_kind: manual
