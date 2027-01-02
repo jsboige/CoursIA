@@ -1,0 +1,10 @@
+{
+  "name": "coursia-plantes",
+  "private": true,
+  "description": "Plantes des séries : bouquet animé et marge des pages.",
+  "type": "module",
+  "license": "MIT",
+  "dependencies": {
+    "@alpaca-software/web-flora": "0.2.0"
+  }
+}
