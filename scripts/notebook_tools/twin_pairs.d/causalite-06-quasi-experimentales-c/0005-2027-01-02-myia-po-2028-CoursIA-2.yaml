@@ -1,0 +1,10 @@
+date: '2027-01-02'
+by: myia-po-2028:CoursIA-2
+python_sha: 6caabd7407c6b5527a62c1e40606886c2fdd02c3
+csharp_sha: 7dda60e41923416a4e51d7a373212c5328f10816
+content_python_sha: 39acc2e4906bf98acd4569d35063dae2d664b3bc4d164739e688100408369ed6
+content_csharp_sha: 733dbc27bfaa2846fefee157db0cc104c9f9dacb6cbcf12056518e41a1407d45
+reason: 'Graine C5 #19309 : section 7 deploiement par vagues accretee aux deux jumeaux,
+  re-execution Papermill concordante (ATT 3.192, TWFE 2.435/1.996) ; restauration
+  language_info.version Python 3.13.14'
+audit_kind: manual
