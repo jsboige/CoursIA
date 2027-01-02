@@ -17,7 +17,7 @@ from collections import Counter
 
 import check_code_translation as cct
 from cluster_cells import output_of, steady, text_of
-from cluster_code import comments_of, shown_ids, structure_change
+from cluster_code import comments_of, structure_change
 from cluster_french import _ENGLISH, _FRENCH, french_words, identifiers
 from cluster_numbers import prints_other_numbers
 from cluster_tokens import code_tokens
@@ -33,11 +33,12 @@ _END = r"(?![\w/\\(-]|\.\w)"
 _WORD = re.compile(_START + r"[^\W\d_]{2,}(?:-[^\W\d_]+)*" + _END)
 _TOOL = re.compile(r"(?:an?|au|aux|ce|de|des|du|elle|en|est|et|il|la|le|les|on|ou|par|pas|pour|que|qui|sa|se|ses|son|sur|un|une)", re.I)
 _LINK_WORD = re.compile(r"\b(?:de|et|la|le|au|en|un)\b", re.I)  # « longueur de Planck »
-_GAP = re.compile(r" (?:[àa] |[ldnscjm]['’])?", re.I)  # ce qui sépare deux mots d'une même expression : « mort de l'univers »
+_GAP = re.compile(r" (?:[àa] |(?:[ldnscjmt]|qu)['’])?", re.I)  # ce qui sépare deux mots d'une même expression : « mort de l'univers »
+_ELISION = re.compile(r"(?<![\w\\])(?:[cdjlmnst]|(?:jus|lors|puis)?qu)['’]$", re.I)  # « l' » et « qu' » partent avec leur mot
 # Ce qu'une phrase garde tel quel : code cité, formule, cible de lien, balise, adresse.
 _KEEP = re.compile(r"(`[^`\n]*`|\$[^$\n]*\$|\]\([^)\n]*\)|<[^>\n]+>|\w+://\S+)")
 _CUT = re.compile(r'("[^"\n]*"|“[^”\n]*”|«[^»\n]*»|\|)')  # une citation et une case de tableau se jugent seules
-_YEAR = re.compile(r"\((?:1[89]|20)\d\d\w?\)")  # une référence garde le titre de l'ouvrage
+_YEAR = re.compile(r"\((?:[^()\d]*, )?(?:1[89]|20)\d\d\w?\)|, (?:1[89]|20)\d\d, pp?\.")  # une référence garde le titre de l'ouvrage
 _TEXTS = {tokenize.STRING, tokenize.COMMENT} | {getattr(tokenize, n) for n in ("FSTRING_MIDDLE", "TSTRING_MIDDLE")
                                                 if hasattr(tokenize, n)}
 
@@ -71,9 +72,13 @@ def zones(cell: dict) -> list[str]:
     return written(cell) + (output_of(cell).splitlines() if cell["cell_type"] == "code" else [])
 
 
-def matcher(pairs: dict[str, str]) -> re.Pattern:
-    """Reconnaît les expressions de ``pairs``, la plus longue d'abord."""
-    return re.compile(_START + "(?:" + "|".join(map(re.escape, sorted(pairs, key=len, reverse=True))) + ")" + _END)
+def matcher(pairs: dict[str, str], prose: bool = False) -> re.Pattern:
+    """Reconnaît les expressions de ``pairs``, la plus longue d'abord.
+
+    Dans une prose, une barre sépare deux mots (« mémoire/robustesse ») ; dans un code, elle est celle d'un chemin.
+    """
+    start, end = (_START.replace("/", ""), _END.replace("/", "")) if prose else (_START, _END)
+    return re.compile(start + "(?:" + "|".join(map(re.escape, sorted(pairs, key=len, reverse=True))) + ")" + end)
 
 
 def mostly_french(text: str) -> bool:
@@ -87,6 +92,8 @@ def still_french(text: str, pairs: dict[str, str], left: dict[str, str]) -> bool
     ``left`` porte les expressions que l'exécution interdit de traduire : un
     libellé qui en contient une reste entier, plutôt qu'à moitié anglais.
     """
+    if any(pairs[m[0]] != m[0] and _ELISION.search(text[:m.start()]) for m in matcher(pairs).finditer(text)):
+        return True
     rest = matcher(pairs).sub(lambda m: m[0] if pairs[m[0]] == m[0] else " ", text)
     return mostly_french(rest) or bool(left and not _ENGLISH.search(rest) and matcher(left).search(rest))
 
@@ -108,6 +115,12 @@ def neighbours(text: str) -> list[list[re.Match]]:
     return groups
 
 
+def begins(text: str, word: re.Match) -> int:
+    """Début d'un mot, avec l'élision qui le précède."""
+    elided = _ELISION.search(text[:word.start()])
+    return elided.start() if elided else word.start()
+
+
 def placed(line: str) -> list[tuple[int, str]]:
     """Citations, cases de tableau et reste d'une ligne, avec leur place."""
     at, out = 0, []
@@ -117,11 +130,9 @@ def placed(line: str) -> list[tuple[int, str]]:
     return out
 
 
-def addressed(cell: dict) -> list[str]:
-    """Lignes du code qui s'adressent au lecteur : ce qu'il affiche, et ses commentaires."""
-    tree = ast.parse(text_of(cell))
-    shown = shown_ids(tree)
-    texts = [c.value for c in cct._string_constants(tree) if id(c) in shown] + comments_of(text_of(cell))
+def sentences(cell: dict) -> list[str]:
+    """Lignes des textes et des commentaires d'un code."""
+    texts = [c.value for c in cct._string_constants(ast.parse(text_of(cell)))] + comments_of(text_of(cell))
     return [line for text in texts for line in text.splitlines()]
 
 
@@ -131,8 +142,9 @@ def unchanged(french: list[dict], translated: list[dict]) -> dict[str, str]:
     Une expression va aussi loin que le texte français : « valeurs propres » se
     demande en entier, même si « valeurs » est aussi le nom d'une variable ou un
     mot que l'anglais emploie ailleurs. Seule, une variable garde son nom, et
-    avec elle tout texte du même nom. Un texte affiché resté tout entier en
-    français se demande d'un bloc ; un corpus, que le code lit, reste tel quel.
+    avec elle tout texte du même nom. Un texte du code resté tout entier en
+    français se demande d'un bloc : un libellé se traduit en entier, un corpus
+    que le carnet étudie reste en entier.
     """
     english, named = english_words(french, translated), identifiers(translated)
     found: dict[str, str] = {}
@@ -143,14 +155,15 @@ def unchanged(french: list[dict], translated: list[dict]) -> dict[str, str]:
             for group in neighbours(piece):
                 cuts = [i for i, (a, b) in enumerate(zip(group, group[1:]), 1) if piece[a.start():b.end()] not in native]
                 for run in (group[i:j] for i, j in zip([0, *cuts], [*cuts, len(group)])):
-                    text = piece[run[0].start():run[-1].end()]
+                    first = begins(piece, run[0])
+                    text = piece[first:run[-1].end()]
                     if len(run) <= LENGTH and any(m[0].lower() not in english and m[0] not in named and not _TOOL.fullmatch(m[0])
                                                   for m in run) and not _YEAR.search(line) and not still_french(piece, {text: ""}, {}):
-                        start = at + run[0].start()
+                        start = at + first
                         found.setdefault(text, line[max(0, start - CONTEXT):start + len(text) + CONTEXT].strip())
-        for line in addressed(cell) if cell["cell_type"] == "code" else ():
+        for line in sentences(cell) if cell["cell_type"] == "code" else ():
             spots = list(_WORD.finditer(line))
-            text = line[spots[0].start():spots[-1].end()] if spots else ""
+            text = line[begins(line, spots[0]):].rstrip(" .:;,!?…=-") if spots else ""
             if len(spots) > 1 and text in text_of(before) and mostly_french(line):
                 found.setdefault(text, line.strip())
     return found
@@ -164,8 +177,11 @@ def swap(line: str, pairs: dict[str, str], left: dict[str, str], see=unescaped) 
     seen, done, last = see(line), [], 0
     if not pairs or _YEAR.search(seen):
         return line
+    wide = {fr: to for fr, to in pairs.items() if _CUT.search(fr)}  # un texte entier, avec ses citations ou ses colonnes
+    if wide and matcher(wide).search(seen):
+        return matcher(wide).sub(lambda m: wide[m[0]], line)
     for at, piece in placed(seen):
-        for m in matcher(pairs).finditer(piece) if not still_french(piece, pairs, left) else ():
+        for m in matcher(pairs, see is masked).finditer(piece) if not still_french(piece, pairs, left) else ():
             done += [line[last:at + m.start()], pairs[m[0]]]
             last = at + m.end()
     return "".join(done) + line[last:]
@@ -241,7 +257,7 @@ def plausible(text: str, to: str, line: str, own: set[str]) -> bool:
     « étiquettes » pour « labels ». ``own`` porte les mots du seul carnet français.
     """
     return not (text == to or re.search(rf"(?<!\w){re.escape(to)}(?!\w)", line)
-                or len(to.split()) > len(text.split()) + 3 or set(to) & set("'\"\\{}`\n<>#*|$")
+                or len(to.split()) > len(text.split()) + 3 or set(to) & set("'\"\\{}`\n<>#*|$") - set(text)
                 or french_words(to) or {w.lower() for w in words(to)} <= own)
 
 

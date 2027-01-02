@@ -100,9 +100,16 @@ def test_un_libelle_a_moitie_intraduisible_reste_entier():
     assert cw.swap("longueur de Planck", {"longueur": "length"}, {}) == "longueur de Planck"
 
 
-@pytest.mark.parametrize("line", ["Les prix montent dans la ville", "Knuth, D. E. (1976). Mariages stables"])
+@pytest.mark.parametrize("line", ["Les prix montent dans la ville", "Knuth, D. E. (1976). Mariages stables",
+                                  "*Prix et mariages* (Legendre, 1798)", "Prix et mariages, *Annals*, 7(1), 1937, pp. 1-68"])
 def test_une_phrase_ou_un_titre_francais_cite_ne_se_traduit_pas_mot_a_mot(line):
     assert cw.swap(line, {"prix": "prices", "stables": "stable"}, {}) == line
+
+
+def test_une_barre_separe_deux_mots_dans_une_lecture_et_deux_dossiers_dans_un_code():
+    line, pairs = "It wins on prix/stables, see `data/prix`.", {"prix": "prices", "stables": "stable"}
+    assert cw.swap(line, pairs, {}, cw.masked) == "It wins on prices/stable, see `data/prix`."
+    assert cw.swap("data/prix", pairs, {}) == "data/prix"
 
 
 def test_deux_valeurs_distinctes_le_restent():
@@ -177,10 +184,31 @@ def test_une_cle_lue_par_l_option_de_reprise(tmp_path, monkeypatch, capsys):
     assert tc.text_of(done["cells"][0]) == "| Yes |" and tc.origin_of(str(out))["lang"] == "en"
 
 
-def test_un_texte_affiche_reste_en_francais_se_demande_d_un_bloc_mais_pas_un_corpus():
+def test_un_texte_du_code_reste_en_francais_se_demande_d_un_bloc_et_un_corpus_reste_entier():
     code = ("code", "# borne large : au-dela, la prime ruine l'assure\nphrases = ['la mer, le soir, est calme']\n"
                     "print('Exercice 2 à compléter.')\nprint(len(phrases[0]))")
-    whole, note = "Exercice 2 à compléter", "borne large : au-dela, la prime ruine l'assure"
-    texts, outs, _, asked = finish([code], [code], {whole: "Exercise 2 to complete", note: "loose bound: beyond it, the premium ruins the insured"})
-    assert {whole, note} <= set(asked) and not any("mer" in text for text in asked)
-    assert outs[0] == "Exercise 2 to complete.\n26" and "['la mer, le soir, est calme']" in texts[0] and "# loose bound" in texts[0]
+    whole, note, studied = "Exercice 2 à compléter", "borne large : au-dela, la prime ruine l'assure", "la mer, le soir, est calme"
+    texts, outs, _, asked = finish([code], [code], {whole: "Exercise 2 to complete", "soir": "evening",
+                                                    note: "loose bound: beyond it, the premium ruins the insured"})
+    assert {whole, note, studied} <= set(asked)
+    assert outs[0] == "Exercise 2 to complete.\n26" and f"['{studied}']" in texts[0] and "# loose bound" in texts[0]
+
+
+def test_un_texte_entier_garde_ses_colonnes_et_ses_citations():
+    code = ("code", "print('coût | `nb` nœuds (moyenne) | le plus court')\nprint('sur \"Wordle\", qui gagne ?')")
+    texts, outs, _, _ = finish([code], [code], {"coût | `nb` nœuds (moyenne) | le plus court": "cost | `nb` nodes (mean) | the shortest",
+                                                "coût": "price", 'sur "Wordle", qui gagne': 'on "Wordle", who wins'})
+    assert outs[0] == 'cost | `nb` nodes (mean) | the shortest\non "Wordle", who wins ?'
+
+
+def test_une_elision_part_avec_son_mot():
+    code = ("code", "print(\"Je prefere qu'on reponde en francais.\")\nprint(\"C'etait bien la ligne 17\", \"l'univers\")")
+    asked = cw.unchanged(notebook(code)["cells"], notebook(code)["cells"])
+    assert {"Je prefere qu'on reponde en francais", "l'univers"} <= set(asked) and "univers" not in asked
+    title = ("code", "print('Lignes :\\n\\'On the line\\'')\nprint(\"l'arbitre siffle la fin (minute 90)\")")
+    asked = cw.unchanged(notebook(title)["cells"], notebook(title)["cells"])
+    assert "l'arbitre siffle la fin (minute 90)" in asked and not any(text.startswith("n'") for text in asked)
+    texts, outs, _, _ = finish([code], [code], {"Je prefere qu'on reponde en francais": "I prefer French answers", "l'univers": "the universe"})
+    assert outs[0] == "I prefer French answers.\nC'etait bien la ligne 17 the universe"
+    assert cw.swap("qu'on reponde en francais", {"on reponde en francais": "we answer in English"}, {}) == "qu'on reponde en francais"
+    assert cw.swap("the list's mot, d'Hondt's cas", {"mot": "word", "cas": "case"}, {}) == "the list's word, d'Hondt's case"
