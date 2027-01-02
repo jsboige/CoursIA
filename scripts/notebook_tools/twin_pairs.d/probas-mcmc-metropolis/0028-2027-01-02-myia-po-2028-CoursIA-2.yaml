@@ -1,0 +1,10 @@
+date: '2027-01-02'
+by: myia-po-2028:CoursIA-2
+python_sha: 97acec39ef1ad83279a47232046a987425c9151a
+csharp_sha: 909c30067741e22afda3722f165b1f3d6f0414c1
+content_python_sha: 4e898df4e355e9a1440662512fd2419b9c0f860cc1d3e298d4f9c993195c713f
+content_csharp_sha: f78363e2f7a99b575352d75128de1b130266c71fecb5738973ca9281cc4f5511
+rust_sha: f3efd9243682c9ad904388bde25c30e6dc22ac3b
+content_rust_sha: 58112adfe017b77cb422d851da819d6a9fdef176aa678903a3ed7ac7dd2a159a
+reason: B18 section 7 Ising sur cylindre ajoutee et executee dans les trois jumeaux
+audit_kind: manual
