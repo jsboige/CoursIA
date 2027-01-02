@@ -1,0 +1,13 @@
+date: '2026-12-29'
+by: myia-po-2028:CoursIA-2
+python_sha: 461f64e95882e7edda01d2039fa1a0e924bed562
+csharp_sha: 2ac49ce6f2db6b2748424854104b3bdd7c3b27e1
+content_python_sha: 845ebfd76433e5a660a3571610e639738ec3a51b291b5a742119c51f9800f22c
+content_csharp_sha: 03339c826cc568b855e4b8128fafced0f71fcf094bce8d7e79634bb3f285fc3f
+reason: 'Rebase de la PR #32225 sur origin/main : Infer-14 et PyMC-14 deplaces vers
+  Probas/Recommenders/ (git mv purs) ; cote Python inchange par le rebase (blob de
+  main), cote C# : 2 cellules markdown, uniquement des suffixes -CSharp des liens
+  (audit firsthand cellule par cellule vs commit d''origine, 0 code, 0 sortie, 0 execution_count).
+  main a fait avancer les deux blobs depuis l''attestation 0067 (2026-12-25) ; re-baseline
+  sur les SHA courants, --update en dernier.'
+audit_kind: manual

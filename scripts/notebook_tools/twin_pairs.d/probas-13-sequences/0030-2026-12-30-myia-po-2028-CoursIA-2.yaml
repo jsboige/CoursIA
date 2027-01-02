@@ -1,0 +1,9 @@
+date: '2026-12-30'
+by: myia-po-2028:CoursIA-2
+python_sha: 289363f855e002aad7f334b2430bd51e88f48561
+csharp_sha: fd105806142c9b7e8e65ac072969a90e47075f91
+content_python_sha: 3bbd4cbc702e1a6ab12bda45e7a27e2985f9cc585180496abc73b814f5682c96
+content_csharp_sha: a7cea6111d9d47d1ef75e7a58e5c0f0399933add1c43fd5242aa03d9e4174005
+reason: 'DRIFT after #32225 rename: markdown navigation links to Probas/Recommenders
+  only, symmetric prose change in both twins (firsthand diff verified)'
+audit_kind: manual

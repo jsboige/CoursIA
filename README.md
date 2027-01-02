@@ -205,6 +205,7 @@ flowchart LR
 | Connaissances (*Part III, Knowledge, Reasoning, and Planning*) | **SymbolicAI** | Logique, graphes de connaissances, planification, solveurs SMT, preuves Lean. |
 | Incertitude (*Part IV, Uncertain Knowledge and Reasoning*) | **Probas** | Réseaux bayésiens, modèles graphiques, causalité. |
 | Décision (*Part IV*, chapitres 16 et 17) | **Probas/DecisionTheory** | D'une croyance chiffrée à une action : utilité espérée, valeur de l'information, décisions en séquence (MDP). |
+| Filtrage collaboratif | **Probas/Recommenders** | L'inférence des préférences à partir d'une matrice de notes incomplète — l'incertitude sur un score n'est pas un désaccord entre clics et jugements. |
 | Décision à plusieurs (*Part IV*, chapitre 18) | **GameTheory** | Des agents dont les choix dépendent les uns des autres. |
 | Apprentissage, à chaque étage | **ML**, **RL** | Un modèle entraîné sur des exemples, une stratégie apprise par l'expérience. |
 
