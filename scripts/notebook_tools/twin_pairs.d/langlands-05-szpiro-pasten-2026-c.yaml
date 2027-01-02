@@ -1,0 +1,14 @@
+- name: "LANGLANDS-05-szpiro-pasten-2026 C#"
+  family: SciencesCalcul/Mathematiques/Langlands
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-05-szpiro-pasten-2026-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-05-szpiro-pasten-2026-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-05-szpiro-pasten-2026-Rust.ipynb
+  parity_level: semantic
+  engines:
+    python: {engine: "code du carnet", entry: "Python standard, calculs entiers exacts et contrôles actifs"}
+    csharp: {engine: "code du carnet", entry: ".NET 9 / .net-csharp, bibliothèque standard et BigInteger"}
+    rust: {engine: "code du carnet", entry: "Rust (evcxr), bibliothèque standard seule, factorisation et indicatrice d'Euler écrites à la main"}
+  implementation_independence: independent-rewrite
+  known_differences:
+    - "Le portage C# reprend les factorisations admissibles N = D·M, la minimisation exacte de M·φ(D) et le proxy de discriminant du jumeau Python. Les logarithmes ne servent qu'à l'affichage. Le discriminant calculé est celui du modèle et les calculs ne démontrent pas les corollaires rapportés de Pasten. Les trois exercices restent des stubs exécutables."
+    - "Côté Rust ajouté (2027-01-01, myia-ai-01:vllm) : LANGLANDS-05-szpiro-pasten-2026-Rust.ipynb, 20 cellules dont 7 de code aux indices du jumeau Python, aucune sortie en erreur ; les trois cellules qui impriment (5, 7, 10) rendent le texte du jumeau Python caractère par caractère (152, 385 et 294 caractères) ; moteur Rust : code du carnet, bibliothèque standard seule (factorint, totient et combinaisons écrits à la main, aucun crate) là où le Python appelle sympy et itertools ; écart de forme : trois cellules markdown diffèrent (0 : le dernier lien pointe vers le jumeau Python au lieu du jumeau Rust ; 1 : la citation de Borcherds et sa glose réécrites sur sept lignes au lieu d'une ; 19 : une ligne de texte de plus, « Ce carnet Rust rejoue le même fil pédagogique que son jumeau Python. »)."

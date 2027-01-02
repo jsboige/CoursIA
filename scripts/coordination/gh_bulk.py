@@ -18,31 +18,17 @@ from coordination.gh_lecture import (  # noqa: F401  -- adresse unique
     Lecture, LectureIncomplete, issue)
 from coordination.gh_run import Run, run_defaut
 from coordination.tapis_citations_merges import des_commits_merges
+from coordination.gh_bulk_echeance import (  # noqa: F401  -- re-export : une seule adresse
+    FETCH_TIMEOUT_S, MUR_TIRAGE_S, TIMEOUT_S, TIMEOUT_S_CORPS, _timeout)
+from coordination.gh_bulk_prs import _normaliser_prs  # noqa: F401  -- re-export
 
 DEPOT_GH = "jsboige/CoursIA"
-#: Le plafond d'UN appel (`gh api`, `git log`) : un appel qui depasse est
-#: coupe, pas attendu. A ne pas confondre avec la duree d'un ETAGE : c'est
-#: l'echeance partagee qui borne l'etage (#28114, I6).
-TIMEOUT_S = 15
-#: Le `git fetch` est un aller-retour reseau (mesure du 22/11 : 18 a 20 s) :
-#: il a son propre plafond, plus large que celui d'un appel.
-FETCH_TIMEOUT_S = 90
-#: Un appel qui porte des **CORPS** (la page du pool, la qualification d'un lot,
-#: la page des PRs ouvertes) dure plus longtemps qu'un appel de metadonnees :
-#: mesures du 23/11 sur ce siege, 3,76 s pour la page du pool (50 issues, corps
-#: + 12 commentaires) et 2,05 s pour la qualification d'un lot de 50 ; et du
-#: 24/11, 41 s pour la page 1 des PRs ouvertes (100 corps de PR). Le plafond
-#: de 15 s les couperait sur un reseau lent : ils gardent le plafond large.
-TIMEOUT_S_CORPS = 90
-#: L'echeance UNIQUE d'un tirage de lane, partagee par ses etages.
-MUR_TIRAGE_S = 60
 # Un 502/504 se resorbe en relisant la meme page en plus petit.
 TAILLES_PAGE = (50, 25, 12)
 PAGES_PRS_MAX = 20  # au-dela : lecture incomplete plutot que tronquee
 FETCH_AGE_MAX_H = 6  # age max de la pointe locale d'origin/main sans fetch
 _TRANSITOIRE_RE = re.compile(r"\b50[24]\b|Bad Gateway|Gateway Time-?out", re.IGNORECASE)
 _ISO = "%Y-%m-%dT%H:%M:%SZ"
-_PR_TEXTE = ("title", "body", "created_at", "updated_at")
 # Requete legere : y ajouter `timelineItems` fait repondre le serveur en 504.
 QUERY = """query($owner:String!,$name:String!,$n:Int!,$after:String){
  repository(owner:$owner,name:$name){
@@ -50,22 +36,6 @@ QUERY = """query($owner:String!,$name:String!,$n:Int!,$after:String){
    pageInfo{hasNextPage endCursor}
    nodes{number title body createdAt updatedAt labels(first:20){nodes{name}}
     comments(last:12){totalCount nodes{createdAt author{login} body}}}}}}"""
-
-
-def _timeout(echeance: float | None, plafond: float = TIMEOUT_S,
-             horloge=time.monotonic) -> int:
-    """Le timeout d'un appel : le plus petit du plafond et du temps restant.
-
-    L'echeance est **monotone et unique** : elle est posee une fois pour tout
-    le tirage et partagee par ses etages. Le temps restant est recalcule
-    avant chaque appel, donc un etage qui a consomme sa part voit l'etage
-    suivant etre coupe plutot qu'attendu (#28114, I6).
-
-    Sans echeance (un appel isole), le plafond de l'appel s'applique seul.
-    """
-    if echeance is None:
-        return int(plafond)
-    return max(1, int(min(plafond, echeance - horloge())))
 
 
 def _appel(run: Run, argv: list[str], lecture: str, page: object,
@@ -133,10 +103,7 @@ def lire_prs_ouvertes(run: Run = run_defaut, depot: str = DEPOT_GH,
             raise LectureIncomplete("prs_ouvertes", page,
                                     f"reponse illisible : {exc}") from exc
         try:
-            rows.extend({**{k: pr.get(k) or "" for k in _PR_TEXTE}, "number": pr["number"],
-                         "draft": bool(pr.get("draft")), "merged_at": pr.get("merged_at"),
-                         "head": (pr.get("head") or {}).get("ref") or "",
-                         "author": (pr.get("user") or {}).get("login") or ""} for pr in chunk)
+            rows.extend(_normaliser_prs(chunk))
         except (KeyError, TypeError, AttributeError) as exc:
             raise LectureIncomplete("prs_ouvertes", page,
                                     f"reponse illisible : {exc}") from exc

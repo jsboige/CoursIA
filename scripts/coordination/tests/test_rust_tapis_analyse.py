@@ -23,6 +23,8 @@ from __future__ import annotations
 
 import ast
 import datetime
+import json
+import re
 import sys
 from pathlib import Path
 
@@ -31,12 +33,14 @@ COORDINATION = TESTS.parent
 SCRIPTS = COORDINATION.parent
 MODULE_PATH = COORDINATION / "rust_tapis_analyse.py"
 ORGANE_PATH = COORDINATION / "rust_tapis.py"
+TRANSPORT_PATH = COORDINATION / "rust_tapis_gh.py"
 
 for _dossier in (SCRIPTS, COORDINATION):
     if str(_dossier) not in sys.path:
         sys.path.insert(0, str(_dossier))
 
 import rust_tapis_analyse as analyse  # noqa: E402
+import rust_tapis_gh as transport  # noqa: E402
 from coordination import rust_tapis as organe  # noqa: E402
 
 RACINE = "MyIA.AI.Notebooks/"
@@ -50,7 +54,7 @@ NOMS_DEPLACES = (
     "_specifieur", "_statut_spec", "_amorce", "_codeur", "_age_heures",
     "_couvre_epic_wide", "etat_de_page", "signaux", "lanes_actives",
     "detecter_doubles", "_reconstruire", "prs_rust", "_cellule",
-    "table_station", "corps_synthese",
+    "table_station", "corps_synthese", "est_issue_du_chemin",
 )
 
 NOMS_IMPURS_RESTES = (
@@ -58,6 +62,13 @@ NOMS_IMPURS_RESTES = (
     "_prs_ouvertes", "_fichiers_pr", "_parse_claims", "prs_par_fichier",
     "_upsert", "corps_station", "corps_hors_chemin", "publier",
     "_charger_cache", "_ecrire_cache", "collecter", "main",
+    "_etats_pr", "_etats_pr_par_lots",
+)
+
+#: Les noms que l'organe reimporte du module de transport (#26364, scission T8).
+NOMS_TRANSPORT = (
+    "DEPOT_GH", "_api", "_commentaires", "_etats_pr", "_etats_pr_par_lots",
+    "_fichiers_pr", "_gh", "_issues_du_chemin", "_prs_ouvertes",
 )
 
 # --- La pureté du module, sur son ARBRE SYNTAXTIQUE ------------------------
@@ -201,6 +212,10 @@ def _corps_organe() -> ast.Module:
     return ast.parse(ORGANE_PATH.read_text(encoding="utf-8"))
 
 
+def _corps_transport() -> ast.Module:
+    return ast.parse(TRANSPORT_PATH.read_text(encoding="utf-8"))
+
+
 def test_l_organe_ne_redefinit_aucune_fonction_deplacee():
     """Échec si l'organe redéfinit une fonction ou classe déplacée."""
     redefinies = {
@@ -228,14 +243,38 @@ def test_l_organe_expose_les_noms_deplaces_dans_son_espace_de_noms():
         assert hasattr(organe, nom), f"l'organe n'expose plus {nom}"
 
 
-def test_les_fonctions_impures_restent_dans_l_organe():
-    noms_organe = {
-        noeud.name for noeud in _corps_organe().body
-        if isinstance(noeud, (ast.FunctionDef, ast.AsyncFunctionDef))
-    }
+def test_les_fonctions_impures_restent_dans_un_module_impur():
+    """Une fonction impure vit dans l'organe ou dans son module de transport.
+
+    Elle ne vit **jamais** dans le module pur `rust_tapis_analyse.py` : le
+    contrat de purete porte sur la couche d'analyse, pas sur la presence
+    du code dans l'organe lui-meme. Depuis la scission T8, le transport
+    GitHub (`rust_tapis_gh.py`) est le deuxieme module impur du tapis.
+    """
+    def _noms(module: ast.Module) -> set[str]:
+        return {
+            noeud.name for noeud in module.body
+            if isinstance(noeud, (ast.FunctionDef, ast.AsyncFunctionDef))
+        }
+
+    impurs = _noms(_corps_organe()) | _noms(_corps_transport())
     for nom in NOMS_IMPURS_RESTES:
-        assert nom in noms_organe, f"{nom} doit rester dans l'organe"
+        assert nom in impurs, f"{nom} doit rester dans un module impur"
         assert not hasattr(analyse, nom), f"{nom} ne doit pas être dans le module"
+
+
+def test_l_organe_importe_les_noms_du_transport():
+    """L'organe reimporte le transport : son espace de noms ne change pas."""
+    importes: set[str] = set()
+    for noeud in _corps_organe().body:
+        if (isinstance(noeud, ast.ImportFrom)
+                and noeud.module == "rust_tapis_gh"):
+            importes.update(alias.name for alias in noeud.names)
+    manquants = set(NOMS_TRANSPORT) - importes
+    assert manquants == set(), (
+        "l'organe n'importe pas du transport : " + ", ".join(sorted(manquants)))
+    for nom in NOMS_TRANSPORT:
+        assert hasattr(organe, nom), f"l'organe n'expose plus {nom}"
 
 
 # --- Le pool ---------------------------------------------------------------
@@ -324,6 +363,58 @@ def test_le_reducteur_de_claims_ouvre_et_ferme():
     actifs = analyse.claims_actifs(claims)
     assert list(actifs) == ["lane-a"]
     assert actifs["lane-a"].paths == ("c",)
+
+
+def test_le_reducteur_v2_ne_libere_pas_une_livraison_en_vol():
+    """Une `[DELIVERED]` dont la PR est ouverte ne libere pas la lane (#12386).
+
+    Semantique v2 du protocole de claim : la substance est en vol, la lane
+    reste bloquee sur le perimetre livre jusqu'a la fusion de la PR. Avant ce
+    correctif, la livraison fermait le verrou : les autres pages du meme lot
+    passaient en « portee sans claim », un signal **faux** (mesure a 12 pages
+    de la campagne le 2027-01-01).
+    """
+    page = RACINE + "Sudoku/Sudoku-01-Backtracking-Rust.ipynb"
+    claims = [
+        analyse.Claim(lane="lane-a", issue=1, marker="CLAIMED",
+                      created_at="2027-01-01T10:00:00Z", paths=(page,)),
+        analyse.Claim(lane="lane-a", issue=1, marker="DELIVERED",
+                      created_at="2027-01-01T11:00:00Z", paths=(page,),
+                      action="close", pr_ref=36500),
+    ]
+    # PR ouverte : la lane reste bloquee sur la page livree.
+    actifs = analyse.claims_actifs(claims, {36500: "OPEN"})
+    assert "lane-a" in actifs, "une livraison en vol ne libere pas la lane"
+    assert actifs["lane-a"].paths == (page,)
+    # PR fusionnee : la lane reste bloquee (v2 : open_locked).
+    assert "lane-a" in analyse.claims_actifs(claims, {36500: "MERGED"})
+    # PR fermee sans fusion : la livraison libere.
+    assert analyse.claims_actifs(claims, {36500: "CLOSED"}) == {}
+    # Livraison sans reference de PR : fermeture (v1).
+    sans_pr = [analyse.Claim(lane="lane-a", issue=1, marker="DELIVERED",
+                              created_at="2027-01-01T11:00:00Z", paths=(page,),
+                              action="close")]
+    assert analyse.claims_actifs(sans_pr) == {}
+
+
+def test_les_titres_de_la_campagne_sont_retenus():
+    """Toutes les variantes de titre de la campagne portent des claims.
+
+    Le filtre ne lisait que les lots « Rust std » : les lots « Rust · vllm
+    n°47 » et le grand tapis « Pli 2 bis » (ou les claims de pages sont
+    poses) etaient **ignores** -- leurs commentaires n'etaient jamais lus et
+    leurs pages semblaient sans claim actif.
+    """
+    assert analyse.est_issue_du_chemin(
+        "[Origami Rust] Lot « Rust · vllm n°47 » — cinq jumeaux Rust")
+    assert analyse.est_issue_du_chemin(
+        "[Origami Rust · Pli 2 bis] Le grand tapis des portages Rust")
+    assert analyse.est_issue_du_chemin(
+        "[Origami Rust] Lot « Rust std · Vibe n°13 » — NLP,IIT,MIMO")
+    assert analyse.est_issue_du_chemin("[Chemin Rust · Station 2] Search fondations")
+    assert analyse.est_issue_du_chemin("Spec portage Rust -- Sudoku-01-Backtracking")
+    assert not analyse.est_issue_du_chemin("Un ticket sans rapport")
+    assert not analyse.est_issue_du_chemin("")
 
 
 def test_la_cellule_claim_tronque_le_perimetre():
@@ -539,3 +630,81 @@ def test_le_commentaire_de_synthese_publie_les_signaux():
     assert "lane-a" in corps and "2 page(s)" in corps
     assert str(analyse.ISSUE_QUALIFICATION) in corps
     assert "2026-12-15T10:00:00Z" in corps
+
+
+# --- La lecture des etats de PR par lots GraphQL ----------------------------
+
+
+def test_les_etats_de_pr_se_lisent_par_lots_et_non_pr_par_pr(monkeypatch):
+    """Un lot GraphQL de 50 alias remplace un appel REST par PR."""
+    appels: list[str] = []
+
+    def faux_gh(args, timeout=90):
+        appels.append(args[-1])
+        # La requete porte les alias ``pN`` : on rend l'etat de chaque alias.
+        import re as _re
+        alias = [int(n) for n in _re.findall(r"p(\d+): pullRequest", args[-1])]
+        etats = {n: ("MERGED" if n % 3 == 0 else "CLOSED") for n in alias}
+        return json.dumps({"data": {"repository": {
+            f"p{n}": {"state": e} for n, e in etats.items()}}})
+
+    monkeypatch.setattr(transport, "_gh", faux_gh)
+    refs = list(range(1, 121))
+    etats = organe._etats_pr_par_lots(refs, taille=50)
+    assert len(appels) == 3, "120 PRs doivent se lire en 3 lots, pas en 120 appels"
+    assert etats[3] == "MERGED" and etats[1] == "CLOSED"
+    assert set(etats) == set(refs)
+
+
+def test_une_pr_illisible_vaut_closed_et_ne_bloque_pas(monkeypatch):
+    def faux_gh(args, timeout=90):
+        raise RuntimeError("réseau indisponible")
+
+    monkeypatch.setattr(transport, "_gh", faux_gh)
+    etats = organe._etats_pr({4242, 7}, [{"number": 7}])
+    assert etats[7] == "OPEN"
+    assert etats[4242] == "CLOSED"
+
+
+# --- Le cache de transport : une difference de forme degrade, ne plante pas --
+
+
+def test_un_cache_avec_un_champ_inconnu_ne_casse_pas_la_reconstruction():
+    """Un payload de cache ecrit par une autre version reste lisible."""
+    donnees = {
+        "pages": [{
+            "station": 7, "serie": "Grothendieck", "nom": "GROTH-13",
+            "chemin_csharp": "X-CSharp.ipynb", "chemin_python": "X-Python.ipynb",
+            "chemin_rust": "X-Rust.ipynb",
+            "champ_ajoute_par_une_autre_version": 42,
+        }],
+        "issues": [],
+        "claims": [{
+            "lane": "myia-a:CoursIA-2", "issue": 32251, "marker": "CLAIMED",
+            "created_at": "2026-12-15T10:00:00Z", "paths": None, "url": "",
+            "action": "open", "titre_issue": "Rust", "pr_ref": 36493,
+            "champ_ajoute_par_une_autre_version": 42,
+        }],
+        "prs_index": {},
+    }
+    pages, issues, claims, prs_index = analyse._reconstruire(donnees)
+    assert len(pages) == 1 and pages[0].nom == "GROTH-13"
+    assert len(claims) == 1
+    assert claims[0].pr_ref == 36493
+    assert not hasattr(claims[0], "champ_ajoute_par_une_autre_version")
+
+
+def test_le_cache_de_transport_ignore_un_cache_d_une_autre_version(tmp_path,
+                                                                 monkeypatch):
+    """Un cache ecrit par une autre version de l'organe est relu, pas lu."""
+    monkeypatch.setattr(organe, "_cache_path", lambda repo: tmp_path / "cache.json")
+    donnees = {"pages": [], "issues": [], "claims": [], "prs_index": {}}
+    organe._ecrire_cache("repo", donnees)
+    assert organe._charger_cache("repo", 3600) == donnees
+
+    # Une version de cache anterieure (schema different) est refusee.
+    chemin = tmp_path / "cache.json"
+    brut = json.loads(chemin.read_text(encoding="utf-8"))
+    brut["version"] = organe.VERSION_CACHE - 1
+    chemin.write_text(json.dumps(brut), encoding="utf-8")
+    assert organe._charger_cache("repo", 3600) is None

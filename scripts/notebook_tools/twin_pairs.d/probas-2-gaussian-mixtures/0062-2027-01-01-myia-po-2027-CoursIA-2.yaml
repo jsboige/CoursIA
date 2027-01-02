@@ -1,0 +1,10 @@
+date: '2027-01-01'
+by: myia-po-2027:CoursIA-2
+python_sha: e54e8d5cfa41a25b7e9acb1f4122be9bda279a8c
+csharp_sha: 75c27f0aff8175417c6984df68079de300df246e
+content_python_sha: 8b89ddf3aaae9593d4eb33012f04faf762c520176d79b391c88534a33711b1fe
+content_csharp_sha: e1c7d97953dec6e13e7997944d160ca625853cf3c7ff1a477e881a4e9dfdf1ab
+reason: 'PR commune #36491 (#18874) : cure print-verbatim cote Python PyMC-02 cellule
+  19, lecture cellule 20 alignee (16.10) ; jumeau C# non touche par cette fournee,
+  relie firsthand. Attestation unique dans la PR commune.'
+audit_kind: manual

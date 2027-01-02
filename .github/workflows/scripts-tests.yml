@@ -147,19 +147,33 @@ on:
       - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/tests/test_recette_structure.py'
       - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/recherche_programme.py'
       - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/tests/test_recherche_programme.py'
+      # #36527 : les ponts `neuro_symbolic_bridge.py` et
+      # `operations_reelles_bridge.py` (chargeur commun `extraction_carnet.py`)
+      # et leurs fichiers de test. Meme regime que le bloc #29605 ci-dessus :
+      # le dossier reste marqueur CI-EXCLUDED, CES fichiers sont cables dans
+      # le bloc pytest partage. Le declencheur suit aussi les SOURCES que les
+      # tests relisent : les trois modules et les deux carnets d'ou le
+      # chargeur extrait les definitions.
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/extraction_carnet.py'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/neuro_symbolic_bridge.py'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/operations_reelles_bridge.py'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/tests/test_neuro_symbolic_bridge.py'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/tests/test_operations_reelles_bridge.py'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb'
       - 'MyIA.AI.Notebooks/GameTheory/game_theory_utils.py'
       - 'MyIA.AI.Notebooks/GameTheory/limit_sets.py'
       - 'MyIA.AI.Notebooks/GameTheory/trust_simulation/**'
       - 'MyIA.AI.Notebooks/GameTheory/requirements.txt'
       # #21100 pli 0 Origami (Kernel Gateway) (mirror of the push path above).
-      - 'MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/**'
+      - 'MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/gateway/**'
       # #19571 pli 1 HMM/Viterbi (mirror of the push path above).
       - 'MyIA.AI.Notebooks/NLP/gateway/**'
       # #28370 export du corpus Z3 par la serie : une modification de l'export
       # doit rejouer le test de parite (scripts/notebook_tools/tests/
       # test_z3_instances_parity.py), sans quoi la derive export/carnets
       # s'installerait en silence.
-      - 'MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/z3_instances.py'
+      - 'MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/z3_instances.py'
       # #23423 (mirror of the push path above).
       - 'MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/launchers/launch_capped.sh'
       # #25366 T4 : quatre fichiers de test qu'AUCUNE jambe ne collectait,
@@ -1101,6 +1115,8 @@ jobs:
             MyIA.AI.Notebooks/GameTheory/tests \
             MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/tests/test_recette_structure.py \
             MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/tests/test_recherche_programme.py \
+            MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/tests/test_neuro_symbolic_bridge.py \
+            MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/tests/test_operations_reelles_bridge.py \
             MyIA.AI.Notebooks/IIT/ICT-Series/scripts/tests \
             MyIA.AI.Notebooks/QuantConnect/scripts/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/HalloweenIndicator-QC/tests \
@@ -1121,8 +1137,8 @@ jobs:
             MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claudish/notebooks/helpers/test_claudish_needs.py \
             MyIA.AI.Notebooks/GameTheory/gateway/test_gt13_cfr_notebook_endpoint.py \
             MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_notebook_endpoint.py \
-            MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_z3_02_notebook_endpoint.py \
-            MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_run_gateway.py \
+            MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/gateway/test_z3_02_notebook_endpoint.py \
+            MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/gateway/test_run_gateway.py \
             MyIA.AI.Notebooks/QuantConnect/projects/Cloud-MeanReversion-Sectors/test_daily_scan.py \
             MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/test_target_guard.py \
             MyIA.AI.Notebooks/SymbolicAI/Tweety/scripts/test_validate_syntax.py \

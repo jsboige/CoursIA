@@ -1,0 +1,12 @@
+date: '2026-12-31'
+by: myia-po-2028:CoursIA-2
+python_sha: e3a2d49cd797b09eb087ca33931f455978ad60e6
+csharp_sha: c7ade7d2acb6b6e1cb61a73d49b9a9e5e6eac164
+content_python_sha: 941df9283a133ad7637da2ff7a78ad2cfbca8ec19ed784fa80771837b537c577
+content_csharp_sha: bcfa2b3792df3b05174f410307e6ea2ea90226712f6662700481e655af5f5364
+rust_sha: f0128133ed3a1330afc9871cbeb1d6be114daff0
+content_rust_sha: a320ac1513cd7f82e84490b93e04a0438d450ef844acdb9be7ac17861412e10e
+reason: 'Reparation CHANGES_REQUESTED #36305 (review myia-ai-01 2026-12-31T19:50Z)
+  : lien ../GameTheory-16c dans les trois jumeaux 17e. Edition markdown seule, outputs
+  et execution_count preserves (verifie contre HEAD).'
+audit_kind: manual

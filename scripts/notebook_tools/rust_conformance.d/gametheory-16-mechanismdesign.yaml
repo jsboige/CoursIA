@@ -37,6 +37,17 @@
 # inchangés. Le côté Rust est inchangé (54 cellules) et le jumeau C# n'est pas
 # modifié.
 #
+# Après l'insertion de la section 4.6.5 côté Rust (2026-12-31, portage Rust de
+# la PR #36168, tranche de #35251 : 2 cellules insérées côté Rust aux rangs
+# bruts 33 et 34 — annonce markdown et cellule de code du contrôle négatif,
+# mêmes textes que côté Python), les rangs bruts Rust AU-DELÀ du rang 32 sont
+# décalés de +2 : le rang brut Rust vaut « numérotation + 2 » pour ces cellules
+# (« numérotation » avant cette insertion). Le carnet Rust passe de 54 à 56
+# cellules (17 de code). Les rangs bruts Rust jusqu'au rang 32 sont inchangés.
+# La nouvelle mesure c34_text compare la cellule 38 côté Python à la cellule 34
+# côté Rust ; les `rust:` des mesures c35_text à c50_text sont ré-indexés. Le
+# jumeau C# n'est pas modifié.
+#
 # Cellules non mesurées (motif relevé à la génération) :
 #   - c15: figure côté Python, 6 ligne(s) de son texte mesurée(s)
 #   - figure #33473 (rang brut 7 côté Python) : figure « espace des messages /
@@ -275,8 +286,23 @@
           transform: text
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 30 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c34_text
+      description: "Sortie de la cellule 38 côté Python (cellule 34 côté Rust), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 33
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 34 (structure de cellules différente du jumeau Python, 25 cellules) : côté déclaré absent, mesuré à l'insertion ; la comparaison stricte porte sur Python et Rust."
     - id: c35_text
-      description: "Sortie de la cellule 41 côté Python (cellule 35 côté Rust), texte identique au jumeau Python"
+      description: "Sortie de la cellule 41 côté Python (cellule 37 côté Rust), texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
@@ -285,13 +311,13 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 34
+          cell: 36
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 35 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c38_text
-      description: "Sortie de la cellule 44 côté Python (cellule 38 côté Rust), texte identique au jumeau Python"
+      description: "Sortie de la cellule 44 côté Python (cellule 40 côté Rust), texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
@@ -300,13 +326,13 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 37
+          cell: 39
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 38 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c39_text
-      description: "Sortie de la cellule 45 côté Python (cellule 39 côté Rust), texte identique au jumeau Python"
+      description: "Sortie de la cellule 45 côté Python (cellule 41 côté Rust), texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
@@ -315,13 +341,13 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 38
+          cell: 40
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 39 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c44_text
-      description: "Sortie de la cellule 50 côté Python (cellule 44 côté Rust), texte identique au jumeau Python"
+      description: "Sortie de la cellule 50 côté Python (cellule 46 côté Rust), texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
@@ -330,13 +356,13 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 43
+          cell: 45
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 44 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c46_text
-      description: "Sortie de la cellule 52 côté Python (cellule 46 côté Rust), texte identique au jumeau Python"
+      description: "Sortie de la cellule 52 côté Python (cellule 48 côté Rust), texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
@@ -345,13 +371,13 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 45
+          cell: 47
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 46 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c50_text
-      description: "Sortie de la cellule 59 côté Python (cellule 50 côté Rust), texte identique au jumeau Python"
+      description: "Sortie de la cellule 59 côté Python (cellule 52 côté Rust), texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
@@ -360,7 +386,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 49
+          cell: 51
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:

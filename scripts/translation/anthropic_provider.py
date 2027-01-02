@@ -16,10 +16,9 @@ l'environnement n'est JAMAIS lue : sur les postes de la flotte elle peut
 pointer ailleurs. Clé : `ANTHROPIC_API_KEY`, lue dans l'environnement seul
 (secrets-hygiene.md : aucun littéral, aucun défaut).
 
-Barème : `DEFAULT_PRICE_IN_USD_PER_MTOK` et `DEFAULT_PRICE_OUT_USD_PER_MTOK`
-sont des valeurs **supposées** (classe Haiku), surchargeables par `--price-in`
-/ `--price-out`. Le barème est nommé « supposé » tant que le mainteneur ne
-l'a pas confirmé. Aucun appel payant n'est fait avant son accord.
+Barème par défaut : Haiku 5.5, surchargeable par `--price-in` / `--price-out`.
+Le palier long est appliqué aux tarifs par défaut pour ce modèle. Le compteur
+est une estimation, pas une facture ni une garantie de plafond avant appel.
 
 Réponses incomplètes : l'usage rendu porte aussi `stop_reason`. L'appelant ne
 garde une réponse que si elle vaut `end_turn` ; une réponse tronquée
@@ -29,7 +28,9 @@ si elle était finie.
 from __future__ import annotations
 
 import json
+import math
 import os
+import tempfile
 import time
 import urllib.request
 
@@ -38,9 +39,10 @@ ANTHROPIC_BASE_URL = "https://api.anthropic.com"
 ANTHROPIC_VERSION = "2023-06-01"
 DEFAULT_MODEL = os.environ.get("TRANSLATE_MODEL_ANTHROPIC", "claude-haiku-5-5")
 
-# Barème supposé, en USD par million de jetons (voir la docstring du module).
-DEFAULT_PRICE_IN_USD_PER_MTOK = 1.0
-DEFAULT_PRICE_OUT_USD_PER_MTOK = 5.0
+# Haiku 5.5, USD par million de jetons, tarif jusqu'à 100 000 jetons d'entrée.
+# https://platform.claude.com/docs/en/about-claude/pricing (relevé 2026-12-30).
+DEFAULT_PRICE_IN_USD_PER_MTOK = 0.1
+DEFAULT_PRICE_OUT_USD_PER_MTOK = 0.5
 # API Batch : moitié du prix (constante de politique, pas une remise négociée).
 BATCH_DISCOUNT = 0.5
 
@@ -61,6 +63,20 @@ def anthropic_key() -> str | None:
 def _text_of(content: list) -> str:
     """Concatène les blocs de texte d'une réponse (`content[].text`)."""
     return "".join(b.get("text", "") for b in content or [] if b.get("type") == "text")
+
+
+def validate_usage(usage: dict) -> None:
+    """Refuse une comptabilité incomplète ou mal formée après une réponse."""
+    required = ("input_tokens", "output_tokens")
+    optional = ("cache_read_input_tokens", "cache_creation_input_tokens")
+    if not isinstance(usage, dict):
+        raise ValueError("usage de jetons invalide")
+    for key in required + optional:
+        if key not in usage and key in optional:
+            continue
+        value = usage.get(key)
+        if type(value) is not int or value < 0:
+            raise ValueError(f"usage de jetons invalide ou absent : {key}")
 
 
 def _usage_of(message: dict) -> dict:
@@ -167,32 +183,54 @@ def new_spend() -> dict:
 
 
 def load_spend(path: str) -> dict:
-    """Lit le compteur ; fichier absent ou illisible -> compteur neuf.
+    """Lit le compteur ; seul un fichier absent crée un compteur neuf.
 
-    ``billed_batches`` (lots déjà comptés dans ce compteur) n'est recopié que
-    si c'est une liste de chaînes : un compteur écrit avant cette clé reste
-    lisible, et une valeur d'un autre type est ignorée.
+    Un compteur illisible ou invalide suspend la passe pour préserver son état.
+    Les anciens compteurs sans ``billed_batches`` restent lisibles.
     """
     try:
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
-        out = new_spend()
-        if isinstance(data, dict):
-            for k in out:
-                if k in data:
-                    out[k] = data[k]
-            billed = data.get("billed_batches")
-            if isinstance(billed, list) and all(isinstance(x, str) for x in billed):
-                out["billed_batches"] = list(billed)
-        return out
-    except (OSError, ValueError):
+    except FileNotFoundError:
         return new_spend()
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"compteur de dépense illisible : {path}") from exc
+    if not isinstance(data, dict):
+        raise ValueError(f"compteur de dépense invalide : {path}")
+    out = new_spend()
+    if not all(key in data for key in out):
+        raise ValueError(f"compteur de dépense incomplet : {path}")
+    for key in out:
+        value = data[key]
+        if (type(value) not in (int, float) or not math.isfinite(value)
+                or value < 0 or (key != "cost_usd" and type(value) is not int)):
+            raise ValueError(f"champ {key} invalide dans le compteur : {path}")
+        out[key] = value
+    billed = data.get("billed_batches", [])
+    if not isinstance(billed, list) or not all(isinstance(x, str) for x in billed):
+        raise ValueError(f"billed_batches invalide dans le compteur : {path}")
+    if "billed_batches" in data:
+        out["billed_batches"] = list(billed)
+    return {**data, **out}
 
 
 def save_spend(path: str, spend: dict) -> None:
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(spend, f, indent=2, ensure_ascii=False)
-        f.write("\n")
+    """Remplace le compteur seulement après écriture complète du nouveau contenu."""
+    directory = os.path.dirname(os.path.abspath(path))
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n",
+                                         dir=directory, delete=False) as f:
+            tmp_path = f.name
+            json.dump(spend, f, indent=2, ensure_ascii=False)
+            f.write("\n")
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_path, path)
+        tmp_path = None
+    finally:
+        if tmp_path is not None:
+            os.unlink(tmp_path)
 
 
 def cost_usd(input_tokens: int, output_tokens: int, price_in: float, price_out: float,
@@ -202,20 +240,44 @@ def cost_usd(input_tokens: int, output_tokens: int, price_in: float, price_out: 
     return rate * (input_tokens * price_in + output_tokens * price_out) / 1_000_000.0
 
 
-def record_usage(spend: dict, usage: dict, price_in: float, price_out: float,
-                 batch: bool = False) -> dict:
-    """Ajoute un usage ``{input_tokens, output_tokens}`` au compteur (mutation + retour).
+def resolve_prices(model: str, price_in: float | None, price_out: float | None) -> tuple:
+    """Résout les tarifs et signale les composantes utilisant le barème Haiku."""
+    default_in, default_out = price_in is None, price_out is None
+    if model != "claude-haiku-5-5" and (default_in or default_out):
+        raise ValueError("modèle Anthropic non tarifé : fournir --price-in et --price-out")
+    price_in = DEFAULT_PRICE_IN_USD_PER_MTOK if default_in else price_in
+    price_out = DEFAULT_PRICE_OUT_USD_PER_MTOK if default_out else price_out
+    if any(not math.isfinite(p) or p <= 0 for p in (price_in, price_out)):
+        raise ValueError("tarifs Anthropic invalides : valeurs finies et positives requises")
+    return price_in, price_out, default_in, default_out
 
-    Tout usage reçu est facturé, y compris celui d'une réponse incomplète : les
-    jetons ont été consommés.
+
+def record_usage(spend: dict, usage: dict, price_in: float, price_out: float,
+                 batch: bool = False, model: str | None = None,
+                 default_in: bool = False, default_out: bool = False) -> dict:
+    """Ajoute l'usage au compteur, y compris celui d'une réponse incomplète.
+
+    Le palier long Haiku 5.5 s'applique à toute la requête ; les tarifs
+    personnalisés sont laissés à l'appelant. Les écritures de cache sont
+    estimées au tarif une heure, par prudence, si leur durée est inconnue.
     """
     it = int(usage.get("input_tokens", 0) or 0)
     ot = int(usage.get("output_tokens", 0) or 0)
+    cached = int(usage.get("cache_read_input_tokens", 0) or 0)
+    written = int(usage.get("cache_creation_input_tokens", 0) or 0)
+    if model == "claude-haiku-5-5" and it + cached + written > 100_000:
+        if default_in:
+            price_in *= 5
+        if default_out:
+            price_out *= 5
     spend["calls"] = int(spend.get("calls", 0)) + 1
-    spend["input_tokens"] = int(spend.get("input_tokens", 0)) + it
+    spend["input_tokens"] = int(spend.get("input_tokens", 0)) + it + cached + written
     spend["output_tokens"] = int(spend.get("output_tokens", 0)) + ot
-    spend["cost_usd"] = round(float(spend.get("cost_usd", 0.0))
-                              + cost_usd(it, ot, price_in, price_out, batch), 6)
+    cost = cost_usd(it, ot, price_in, price_out, batch)
+    cost += cost_usd(cached, 0, price_in * 0.1, price_out, batch)
+    cost += cost_usd(written, 0, price_in * 2, price_out, batch)
+    # Ne pas arrondir chaque appel : les fractions de microdollar s'accumulent.
+    spend["cost_usd"] = math.fsum((float(spend.get("cost_usd", 0.0)), cost))
     return spend
 
 

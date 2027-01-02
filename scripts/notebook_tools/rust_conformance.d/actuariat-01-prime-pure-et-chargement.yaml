@@ -266,7 +266,7 @@
       reference: python
       sides:
         python:
-          cell: 35
+          cell: 37
           pattern: 'Disposition à payer d.un bon risque : (\d+) EUR/an'
           transform: float
         csharp:
@@ -274,7 +274,7 @@
           pattern: 'Disposition à payer d.un bon risque : (\d+) €'
           transform: float
         rust:
-          cell: 35
+          cell: 37
           pattern: 'Disposition à payer d.un bon risque : (\d+) EUR/an'
           transform: float
     - id: pi_mixte_tour0
@@ -285,7 +285,7 @@
       reference: python
       sides:
         python:
-          cell: 35
+          cell: 37
           pattern: '0\s+0\.500\s+(\d+)\s+10988'
           transform: float
         csharp:
@@ -293,7 +293,7 @@
           pattern: '1 \|.*?\|\s+(\d+)'
           transform: float
         rust:
-          cell: 35
+          cell: 37
           pattern: '0\s+0\.500\s+(\d+)\s+10988'
           transform: float
     - id: stub_exercice_1

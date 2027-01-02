@@ -852,8 +852,13 @@ class TestDocumentationContextAvecExtension(unittest.TestCase):
         verrait alors la protection sans corpus, ce qui ne prouverait rien.
         """
         registre = Path(__file__).resolve().parents[1] / "twin_pairs.d"
+        # Plate ou miroir (#31742) : le corpus se lit par decouverte
+        # recursive, sinon les fiches deposees en sous-dossier echappent.
+        sys.path.insert(0, str(registre.parent))
+        from jumeaux.twin_pairs_layout import discover_fiches  # noqa: E402
+
         lignes = []
-        for p in sorted(registre.glob("*.yaml")):
+        for p in discover_fiches(registre):
             for ligne in p.read_text(encoding="utf-8").splitlines():
                 m = re.search(r"(\S+\.ipynb) devient (\S+\.ipynb)", ligne)
                 if m:

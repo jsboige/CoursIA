@@ -998,7 +998,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     # le depot ; les reecrire n'aurait pas de sens.
     ArtifactExemption(
         path=(
-            "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/"
+            "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/"
             "Z3-18-Sudoku-Modes-Python.ipynb"
         ),
         motif=re.compile(r"(par \*\*16 cellules\*\*|ces 16 cellules)"),
@@ -1010,7 +1010,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ),
     ArtifactExemption(
         path=(
-            "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/"
+            "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/"
             "Z3-18-Sudoku-Modes-Python.ipynb"
         ),
         motif=re.compile(r"les 4 cellules de chaque (rangée|colonne|bloc)"),
@@ -1029,7 +1029,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     # clause de chemin change, et elle est exacte (jamais un glob).
     ArtifactExemption(
         path=(
-            "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/"
+            "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/"
             "Z3-18-Sudoku-Modes-Rust.ipynb"
         ),
         motif=re.compile(r"(par \*\*16 cellules\*\*|ces 16 cellules)"),
@@ -1042,7 +1042,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ),
     ArtifactExemption(
         path=(
-            "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/"
+            "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/"
             "Z3-18-Sudoku-Modes-Rust.ipynb"
         ),
         motif=re.compile(r"les 4 cellules de chaque (rangée|colonne|bloc)"),
@@ -1054,7 +1054,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ),
     ArtifactExemption(
         path=(
-            "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/"
+            "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/"
             "Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb"
         ),
         motif=re.compile(r"\(81 cellules\)"),
@@ -1065,7 +1065,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ),
     ArtifactExemption(
         path=(
-            "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/"
+            "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/"
             "Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb"
         ),
         motif=re.compile(r"les 9 cellules de chaque (ligne|colonne|sous-grille)"),
@@ -1076,7 +1076,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ),
     ArtifactExemption(
         path=(
-            "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/"
+            "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/"
             "Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb"
         ),
         motif=re.compile(r"81 lignes de proprietes"),
@@ -1088,7 +1088,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ),
     ArtifactExemption(
         path=(
-            "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/"
+            "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/"
             "Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb"
         ),
         motif=re.compile(r"parcourt les 81 cellules"),
@@ -1099,7 +1099,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ),
     ArtifactExemption(
         path=(
-            "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/"
+            "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/"
             "Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb"
         ),
         motif=re.compile(r"9 lambdas enumerant 9 cellules chacune"),
@@ -1111,7 +1111,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ),
     ArtifactExemption(
         path=(
-            "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/"
+            "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/"
             "Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb"
         ),
         motif=re.compile(r"une \*\*rangee\*\* de 4 cellules"),
@@ -1123,7 +1123,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ),
     ArtifactExemption(
         path=(
-            "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/"
+            "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/"
             "Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb"
         ),
         motif=re.compile(r"(les|des) 4 cellules du bloc"),
@@ -1134,7 +1134,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ),
     ArtifactExemption(
         path=(
-            "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/"
+            "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/"
             "Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb"
         ),
         motif=re.compile(r"`Z3Methods\.Distinct` sur les 9 cellules"),
@@ -2036,6 +2036,50 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "proches -- CLAUDE.md, MEMORY.md, rule file), pas un compte de "
             "fichiers du depot. Tournure retablie par la revue du 22/12 "
             "(#33428)."
+        ),
+    ),
+    # Pages d'exploitation Maintenance (#4427) : mesures d'INCIDENT DATEES,
+    # relevees sur un disque ou par un outil de recuperation a la date citee
+    # dans la page. Elles ne derivent pas avec CoursIA -- un disque exFAT du
+    # 2026-12-23, une analyse en lecture seule du 2026-12-23, un rsync de
+    # recuperation du 2026-04-28 : ce sont les PIECES du recit, pas des
+    # comptes d'artefacts du depot. Motifs etroits (nombre ET contexte) : une
+    # reecriture re-signale l'occurrence. Meme classe que les mesures de la
+    # page DarkSnail et de yang-mills ci-dessus.
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/docs/exploitation-disques.md",
+        motif=re.compile(r"Les 570 000 fichiers occupaient 671 Gio"),
+        raison=(
+            "Mesure d'incident datee (2026-12-23, disque exFAT du siege ai-01) : "
+            "contenu du disque tel que mesure ce jour-la, piece du raisonnement "
+            "sur la taille de bloc ; pas un etat du depot CoursIA."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/docs/exploitation-disques.md",
+        motif=re.compile(r"Une copie de 36 665 fichiers \(1,1 Gio de contenu\)"),
+        raison=(
+            "Second point de mesure du meme incident exFAT (2026-12-23) : petit "
+            "jeu de fichiers dont l'espace occupe verifie le calcul par bloc ; "
+            "mesure figee a cette date, pas un compte d'artefacts du depot."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/docs/exploitation-disques.md",
+        motif=re.compile(r"a parcouru 701 746 fichiers et 94 547 index"),
+        raison=(
+            "Compte rendu d'une analyse de disque en lecture seule (2026-12-23), "
+            "cite comme preuve que l'analyse avait deja eu lieu ; c'est un fait "
+            "passe qui ne derive pas avec CoursIA."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/docs/exploitation-redemarrages.md",
+        motif=re.compile(r"112 Go, 552 037 fichiers r.cup.r.s"),
+        raison=(
+            "Bilan de la recuperation apres destruction d'un disque virtuel "
+            "(2026-04-28) : decompte de la copie de l'epoque, figure dans le "
+            "postmortem ; pas un decompte d'artefacts vivants du depot."
         ),
     ),
 )

@@ -4,6 +4,8 @@ import Astar.Optimality
 import Astar.OptimalCost
 import Astar.Consistency
 import Astar.Examples
+import Astar.SearchState
+import Astar.Termination
 
 /-!
 # Astar — root of the `search_lean` sub-lake (A* optimality)
@@ -15,7 +17,7 @@ files in the same lake, both compile; namespace `Astar_en` (anti-collision
 with FR `Astar`); non-docstring content byte-identical (CI drift-detectable);
 EN docstrings manually translated.
 
-Aggregates the six bricks of the Lean 4 / Mathlib 4 formalization of
+Aggregates the components of the Lean 4 / Mathlib 4 formalization of
 **A\* optimality under admissible heuristic** (Hart, Nilsson & Raphael,
 1968).
 
@@ -47,12 +49,19 @@ Aggregates the six bricks of the Lean 4 / Mathlib 4 formalization of
   arc rejected, zero-weight arc accepted, unreachable goal, and consistency
   restricted to existing arcs.
 
+- `Astar.SearchState` — partial transition relation: minimum `g + h`
+  selection, frontier, closed vertices and stopping; preservation of path
+  validity and cost throughout finite runs.
+- `Astar.Termination` — termination of the `graphNoReopen` variant on a
+  finite vertex type, by a lexicographic measure (stopping indicator,
+  closed deficit, frontier length).
+
 ## Scope
 
-These statements bear on **paths** and the **optimal cost**, not on the
-**algorithm** of A*: neither priority queue, nor closed vertices, nor
-stopping condition are modelled, and tree search is not distinguished from
-graph search (with or without reopening).
+The operational model is relational and partial: it supplies neither an
+executable queue nor a proof of completeness or optimality. The reopening
+variant does not yet compare best known costs. Termination is proved for
+`graphNoReopen` (`Astar.Termination`), not for `tree` or `graphReopen`.
 
 ## i18n convention #4980 (sibling pair)
 
