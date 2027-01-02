@@ -45,6 +45,9 @@ MAX_MANIFEST_BYTES = 64 * 1024 * 1024
 MAX_ASSET_BYTES = 2_000_000_000
 USER_AGENT = "CoursIA-Lean-artifact-restorer/1"
 SHA256_RE = re.compile(r"[0-9a-f]{64}")
+#: Nom d'asset admissible : aucune barre oblique, aucun point-virgule, aucune
+#: requete -- le nom vient du manifeste epingle, l'adresse se construit avec.
+ASSET_NAME_RE = re.compile(r"[A-Za-z0-9._-]+")
 
 
 class ArtifactError(Exception):
@@ -66,7 +69,7 @@ def sha256_file(path: Path) -> str:
 def _download_to(url: str, destination: Path, limit: int) -> int:
     request = urllib.request.Request(
         url,
-        headers={"Accept": "application/vnd.github+json", "User-Agent": USER_AGENT},
+        headers={"Accept": "application/octet-stream", "User-Agent": USER_AGENT},
     )
     total = 0
     try:
@@ -85,16 +88,16 @@ def _download_to(url: str, destination: Path, limit: int) -> int:
     return total
 
 
-def _json_from_url(url: str, limit: int = MAX_MANIFEST_BYTES) -> dict[str, Any]:
-    request = urllib.request.Request(
-        url,
-        headers={"Accept": "application/vnd.github+json", "User-Agent": USER_AGENT},
-    )
+def _json_from_file(path: Path, limit: int = MAX_MANIFEST_BYTES) -> dict[str, Any]:
+    """Lit un JSON **deja telecharge** : aucun appel reseau ici.
+
+    Le manifeste est verifie par son empreinte (MANIFEST_SHA256) avant d'etre
+    lu : la lecture ne fait que decodifier ce qui a ete telecharge.
+    """
     try:
-        with urllib.request.urlopen(request, timeout=60) as response:
-            raw = response.read(limit + 1)
-    except (urllib.error.URLError, OSError) as exc:
-        raise ToolError(f"échec de lecture de {url}: {exc}") from exc
+        raw = path.read_bytes()[:limit + 1]
+    except OSError as exc:
+        raise ToolError(f"échec de lecture de {path}: {exc}") from exc
     if len(raw) > limit:
         raise ArtifactError("réponse JSON au-delà de la limite")
     try:
@@ -106,19 +109,18 @@ def _json_from_url(url: str, limit: int = MAX_MANIFEST_BYTES) -> dict[str, Any]:
     return value
 
 
-def _asset_url(release: dict[str, Any], name: str) -> str:
-    assets = release.get("assets")
-    if not isinstance(assets, list):
-        raise ArtifactError("liste d'assets absente de la release")
-    matches = [asset for asset in assets if isinstance(asset, dict)
-               and asset.get("name") == name]
-    if len(matches) != 1:
-        raise ArtifactError(f"asset absent ou dupliqué: {name}")
-    url = matches[0].get("browser_download_url")
-    prefix = f"https://github.com/{REPOSITORY}/releases/download/{RELEASE_TAG}/"
-    if not isinstance(url, str) or not url.startswith(prefix):
-        raise ArtifactError(f"URL d'asset inattendue: {name}")
-    return url
+def _asset_url(name: str) -> str:
+    """Adresse du fichier de la release epinglee, construite sans l'API.
+
+    L'adresse d'un fichier de release est connue d'avance ; elle ne compte
+    pas dans la limite anonyme de l'API GitHub, que tous les runners de la
+    flotte partagent derriere la meme adresse (#36568). L'API n'apportait
+    aucune garantie de plus ici : le manifeste est epingle par son sha256
+    et chaque morceau par le sien.
+    """
+    if not isinstance(name, str) or not ASSET_NAME_RE.fullmatch(name):
+        raise ArtifactError(f"nom d'asset invalide: {name!r}")
+    return f"https://github.com/{REPOSITORY}/releases/download/{RELEASE_TAG}/{name}"
 
 
 def validate_manifest(manifest: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
@@ -171,33 +173,26 @@ def validate_manifest(manifest: dict[str, Any]) -> tuple[list[dict[str, Any]], l
     return parts, files
 
 
-def _release_and_manifest() -> tuple[dict[str, Any], dict[str, Any]]:
+def _release_and_manifest() -> dict[str, Any]:
+    """Manifeste de la release epinglee, telecharge puis verifie par empreinte.
+
+    Aucun appel a l'API GitHub : la limite anonyme de l'API est partagee par
+    tous les runners de la flotte (#36568).
+    """
     if not SHA256_RE.fullmatch(MANIFEST_SHA256):
         raise ToolError("empreinte de manifeste non configurée après publication")
-    release_url = (
-        f"https://api.github.com/repos/{REPOSITORY}/releases/tags/{RELEASE_TAG}"
-    )
-    release = _json_from_url(release_url)
-    if (release.get("tag_name") != RELEASE_TAG or release.get("draft")
-            or release.get("prerelease")):
-        raise ArtifactError("release absente, brouillon ou préversion")
-    manifest_url = _asset_url(release, MANIFEST_ASSET)
+    manifest_url = _asset_url(MANIFEST_ASSET)
     with tempfile.TemporaryDirectory(prefix="poincare-manifest-") as temp:
         path = Path(temp) / MANIFEST_ASSET
         _download_to(manifest_url, path, MAX_MANIFEST_BYTES)
         if sha256_file(path) != MANIFEST_SHA256:
             raise ArtifactError("empreinte du manifeste différente de l'épinglage")
-        try:
-            manifest = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError) as exc:
-            raise ArtifactError(f"manifeste illisible: {exc}") from exc
-    if not isinstance(manifest, dict):
-        raise ArtifactError("le manifeste n'est pas un objet")
+        manifest = _json_from_file(path)
     validate_manifest(manifest)
-    return release, manifest
+    return manifest
 
 
-def _download_archive(release: dict[str, Any], manifest: dict[str, Any], target: Path) -> None:
+def _download_archive(manifest: dict[str, Any], target: Path) -> None:
     parts, _files = validate_manifest(manifest)
     expected_size = manifest.get("archive_bytes")
     expected_hash = manifest.get("archive_sha256")
@@ -212,7 +207,7 @@ def _download_archive(release: dict[str, Any], manifest: dict[str, Any], target:
                 name = part["name"]
                 downloaded = target.with_name(name)
                 try:
-                    size = _download_to(_asset_url(release, name), downloaded, part["size"])
+                    size = _download_to(_asset_url(name), downloaded, part["size"])
                     if size != part["size"] or sha256_file(downloaded) != part["sha256"]:
                         raise ArtifactError(f"part altérée: {name}")
                     with downloaded.open("rb") as source:
@@ -482,7 +477,7 @@ def _install_archive(project: Path, work: Path, archive: Path,
 
 def restore(project: Path) -> int:
     """Télécharge, vérifie et installe les artefacts dans le lake de la CI."""
-    release, manifest = _release_and_manifest()
+    manifest = _release_and_manifest()
     _parts, files = validate_manifest(manifest)
     project = project.resolve()
     if not project.is_dir():
@@ -494,7 +489,7 @@ def restore(project: Path) -> int:
     with tempfile.TemporaryDirectory(prefix="poincare-restore-", dir=build_root) as temp:
         work = Path(temp)
         archive = work / "artifact.tar.zst"
-        _download_archive(release, manifest, archive)
+        _download_archive(manifest, archive)
         _install_archive(project, work, archive, files)
     return len(files)
 

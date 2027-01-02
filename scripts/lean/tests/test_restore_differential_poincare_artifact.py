@@ -82,15 +82,21 @@ def test_manifest_refuses_asset_over_release_limit():
         organ.validate_manifest(manifest)
 
 
-def test_asset_url_must_belong_to_pinned_release():
-    release = {
-        "assets": [{
-            "name": PART,
-            "browser_download_url": "https://example.invalid/attacker",
-        }]
-    }
-    with pytest.raises(organ.ArtifactError, match="URL d'asset inattendue"):
-        organ._asset_url(release, PART)
+def test_asset_url_is_built_on_the_pinned_release_without_the_api():
+    """L'adresse du fichier se construit : elle ne passe pas par l'API, dont la
+    limite anonyme est partagee par tous les runners (#36568)."""
+    url = organ._asset_url(PART)
+    assert url == (
+        f"https://github.com/{organ.REPOSITORY}/releases/download/"
+        f"{organ.RELEASE_TAG}/{PART}"
+    )
+    assert "api.github.com" not in url
+
+
+def test_asset_url_refuses_a_name_that_could_leave_the_release():
+    for nom in ("../evil", "sous/dossier", "asset?x=1", "asset;rm", ""):
+        with pytest.raises(organ.ArtifactError, match="nom d'asset invalide"):
+            organ._asset_url(nom)
 
 
 def test_archive_table_must_match_manifest_exactly(monkeypatch, tmp_path):
@@ -161,12 +167,49 @@ def test_download_archive_checks_each_part_and_global_digest(monkeypatch, tmp_pa
     manifest["archive_sha256"] = digest
     manifest["parts"] = [{"name": PART, "size": len(payload), "sha256": digest}]
     output = tmp_path / "archive.tar.zst"
-    organ._download_archive({"assets": []}, manifest, output)
+    organ._download_archive(manifest, output)
     assert output.read_bytes() == payload
 
     manifest["parts"][0]["sha256"] = "0" * 64
     with pytest.raises(organ.ArtifactError, match="part altérée"):
-        organ._download_archive({"assets": []}, manifest, output)
+        organ._download_archive(manifest, output)
+
+
+def test_restore_never_opens_an_address_of_the_api(monkeypatch, tmp_path):
+    """La restauration ne passe pas par l'API GitHub : la limite anonyme est
+    partagee par tous les runners de la flotte (#36568). Le temoin observe
+    toutes les adresses ouvertes pendant la restauration (manifeste puis
+    morceaux)."""
+    payload = b"archive"
+    digest = hashlib.sha256(payload).hexdigest()
+    manifest = _manifest()
+    manifest["archive_bytes"] = len(payload)
+    manifest["archive_sha256"] = digest
+    manifest["parts"] = [{"name": PART, "size": len(payload), "sha256": digest}]
+    manifeste = json.dumps(manifest).encode("utf-8")
+    ouvertes: list[str] = []
+
+    def fake_download(url, destination, limit):
+        ouvertes.append(url)
+        destination.write_bytes(manifeste if url.endswith(".json") else payload)
+        return destination.stat().st_size
+
+    def urlopen_interdit(request, *_args, **_kwargs):
+        url = getattr(request, "full_url", str(request))
+        ouvertes.append(url)
+        raise AssertionError(f"la restauration a ouvert {url}")
+
+    monkeypatch.setattr(organ, "_download_to", fake_download)
+    monkeypatch.setattr(organ.urllib.request, "urlopen", urlopen_interdit)
+    monkeypatch.setattr(organ, "MANIFEST_SHA256", hashlib.sha256(manifeste).hexdigest())
+
+    lu = organ._release_and_manifest()
+    assert lu["release_tag"] == organ.RELEASE_TAG
+    organ._download_archive(lu, tmp_path / "archive.tar.zst")
+
+    assert ouvertes, "la restauration n'a ouvert aucune adresse : le temoin ne prouve rien"
+    assert not [url for url in ouvertes if "api.github.com" in url]
+    assert all(url.startswith("https://github.com/") for url in ouvertes)
 
 
 def test_tar_command_errors_are_not_accepted(monkeypatch, tmp_path):
