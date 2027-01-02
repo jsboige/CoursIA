@@ -133,6 +133,19 @@
           cell: 9
           pattern: "T=\\s*80 \\| regret empirique = ([\\d.]+)"
           transform: "float"
+    - id: exposant_loglog
+      description: "Cellule 9 : exposant log-log du regret sur T = 20, 40, 80 (Python 0.95, Rust 0.97), meme estimateur des deux cotes (moindres carres sur ln T et ln regret) ; tolerance = 0.21, borne de trois sigma sur les deux horizons extremes : trois erreurs standards de la moyenne rapportees au regret valent 0.166 a T = 20 et 0.123 a T = 80, soit (0.166 + 0.123) / ln 4 = 0.21 sur la pente ; l'ecart vient des tirages de l'apprenant, qui diffèrent d'un generateur a l'autre"
+      tolerance: 0.21
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "mesure \\(Python\\) = ([\\d.]+)"
+          transform: "float"
+        rust:
+          cell: 9
+          pattern: "mesure \\(Rust\\) = ([\\d.]+)"
+          transform: "float"
     - id: exercice_11
       description: "Cellule 11 : message du squelette de l'exercice 1 (Rust seul : le squelette Python ne produit aucune sortie)"
       tolerance: 0
