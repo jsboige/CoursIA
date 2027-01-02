@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -19,6 +20,11 @@ MODULE = Path(__file__).resolve().parents[1] / "coordination" / "defect_stages.p
 SPEC = importlib.util.spec_from_file_location("defect_stages", MODULE)
 assert SPEC and SPEC.loader
 subject = importlib.util.module_from_spec(SPEC)
+# Enregistre le module avant execution : le gel d'horloge (freezeclock)
+# recalibre les liaisons `datetime` des modules de sys.modules a la
+# fin de la collecte ; sans enregistrement, `subject` lit l'horloge
+# reelle pendant que le test lit l'horloge gelee (#36374).
+sys.modules["defect_stages"] = subject
 SPEC.loader.exec_module(subject)
 
 

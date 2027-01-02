@@ -1,0 +1,16 @@
+date: '2027-01-02'
+by: myia-ai-01:vllm
+python_sha: 88afd06a512b0f95f492bb45e5818af1c53960e3
+csharp_sha: d84a7af4fc4be832ca987e6fb66bcd3a543ba384
+content_python_sha: 874d0bd4cbdebf9b19ef78a9a66b0b52871ae00af65045adc5d47e067e0de618
+content_csharp_sha: 42ed6d49519d06d2b353bf48d31c1223f16503365c83d5abfab79a11eb8f4338
+rust_sha: fad6b3f3c5af10653a05dcf93023dfda4675d1ac
+content_rust_sha: 1426e4dfd349198f7df98d8eadf0a76a22e9f0fb2bc32b297c4ec31211734a64
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [Fallacy-03-taxonomy-coverage-gap-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-03-taxonomy-coverage-gap-Python.ipynb
+  (libellé « jumeau Rust », cellules 0) ; comparée exactement au blob attesté e588aef8eb8d
+  / contenu 30449187a700 (attestation scripts/notebook_tools/twin_pairs.d/GenAI/FallacyDetection/fallacy-03-taxonomy-coverage-gap-c/0001-2026-12-31-myia-po-2025-roo-extensions.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

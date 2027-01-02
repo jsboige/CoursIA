@@ -6,6 +6,9 @@ import Grothendieck.GodementComplex
 import Grothendieck.GodementExactness
 import Mathlib.Algebra.Homology.Additive
 import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
+import Mathlib.Algebra.Homology.HomologicalComplexAbelian
+import Mathlib.Algebra.Homology.HomologySequence
+import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
 
 /-!
 # Partie 95, brique 1 : la cohomologie de Godement — définition et recalages
@@ -51,6 +54,12 @@ définition historique, antérieure à toute présentation par Ext).
    `Exact.epi_kernelLift`) et mono (l'unité de Godement est mono, Partie 90,
    évaluée en `U`) — donc un iso (`isIso_iff_epi_and_mono`, `AddCommGrpCat`
    est balancée).
+8. `godementCanonicalShortComplex` et `godementSectionsShortComplex` assemblent
+   les complexes canoniques et leurs sections en suites courtes exactes, degré
+   par degré par la Partie 108 et l'évaluation ponctuelle.
+9. `godementCohomologyMap`, `godementCohomologyConnecting` et les trois
+   théorèmes `godementCohomology_exact_*` donnent la connexion et l'exactitude
+   de la suite longue sous les hypothèses indiquées.
 
 ## Ce que cette brique pose vs. ce qu'elle laisse ouvert
 
@@ -61,14 +70,13 @@ réutilisable — le capstone « flasque ⇒ Γ-acyclique » (Partie 102 fusionn
 2** : `H⁰_God(U, F) ≅ F(U)` pour `F` faisceau — le mur de faisheification
 identifié au plan P95 n'est pas requis ici : le mono de l'unité (Partie 90)
 et l'exactitude du pas B (Partie 91), évalués en `U`, suffisent. La
-faisheification reste requise par la brique 3 seule.
+suite exacte longue ci-dessous s'applique à une suite courte exacte de
+**préfaisceaux** dont l'unité de Godement du terme droit est monique.
 
-**Non posé** — frontières nommées :
-- la **fonctorialité en `F`** : elle exige d'abord la fonctorialité du
-  *complexe canonique* lui-même (`F ↦ C^●F` sur les morphismes), que la
-  Partie 92 n'a pas posée — grain distinct `godementCanonicalComplex_map` ;
-- la suite exacte longue (brique 3 : cone ou dimension-shift — c'est elle
-  qui exigera la faisheification abélienne).
+**Frontières** : les morphismes du complexe canonique ont été construits dans
+les Parties 96–97. La suite longue conditionnelle ci-dessous ne démontre ni
+l'exactitude des sections d'une suite arbitraire de faisceaux, ni la
+comparaison avec la cohomologie dérivée usuelle des faisceaux.
 
 ## Références
 
@@ -135,8 +143,9 @@ exacte sans aucun recours aux tiges ni à AB5 ; (2) l'unité de Godement
 est mono pour `F` faisceau (Partie 90), donc sa composante en `U` aussi ;
 (3) le relèvement au noyau `F(U) ⟶ ker d⁰(U)` est alors epi (exactitude
 évaluée) et mono (composition du mono évalué avec `kernel.ι`), donc un
-iso en `AddCommGrpCat` balancée. La faisheification identifiée au plan P95
-n'est requise que par la brique 3 (suite exacte longue). -/
+iso en `AddCommGrpCat` balancée. La suite longue conditionnelle construite
+plus bas travaille également dans la catégorie des préfaisceaux ; elle ne
+règle pas la comparaison à la cohomologie dérivée des faisceaux. -/
 
 /-- **La différentielle de degré 0 du complexe des sections est la
 composante en `U` de `d⁰`** : le champ `d` de `mapHomologicalComplex` est
@@ -196,8 +205,8 @@ La chaîne : `H⁰ = ker d⁰` car il n'y a rien en degré −1 (recalage
 est epi (`exact_app_toGodement_godementCanonicalDZero`,
 `Exact.epi_kernelLift`) et mono (l'unité de Godement est mono, Partie 90,
 et composer à droite avec `kernel.ι` préserve le mono) — un iso en
-`AddCommGrpCat` balancée. Aucune faisheification : le mur identifié au
-plan P95 n'appartient qu'à la brique 3 (suite exacte longue).
+`AddCommGrpCat` balancée. Aucune faisheification n'est nécessaire pour
+ce résultat ; la comparaison à la cohomologie dérivée reste distincte.
 *Correspondance Stacks* — partiel : `CechDerivedEffaceability/GodementResolution.lean:185` (`godUnit`), `:197` (`godUnit_app_apply`), `:204` (`mono_godUnit`). Stacks a le **meme mecanisme** — l'inclusion d'une section et de ses restrictions, dont la composante indexee par `V` est l'identite — et en tire un **mono** `M ⟶ god R M`. Notre version en tire un **iso** `F(U) ≅ H⁰_God(U,F)`, sur des objets differents. -/
 noncomputable def godementZerothCohomologyIso (U : Opens X)
     (F : X.Presheaf AddCommGrpCat.{u}) (hF : TopCat.Presheaf.IsSheaf F) :
@@ -312,5 +321,114 @@ Stacks atteint l'effaçabilité de 01EN. Ce module ne porte pas ces deux
 résultats : ils sont du ressort du Čech, pas du complexe des sections.
 
 -/
+
+/-! ## Suite des complexes canoniques
+
+La partie 108 fournit l'exactitude de chaque étage. On assemble d'abord ces
+étages en une suite courte de complexes, sans supposer que la cohomologie
+ainsi définie coïncide avec la cohomologie dérivée des faisceaux. -/
+
+/-- La suite des complexes canoniques associée à un complexe court de
+préfaisceaux ; la nullité du composé est vérifiée à chaque degré. -/
+noncomputable def godementCanonicalShortComplex
+    (S : ShortComplex (X.Presheaf AddCommGrpCat.{u})) :
+    ShortComplex (CochainComplex (X.Presheaf AddCommGrpCat.{u}) ℕ) :=
+  ShortComplex.mk (godementCanonicalComplexMap S.X₁ S.X₂ S.f)
+    (godementCanonicalComplexMap S.X₂ S.X₃ S.g) (by
+      ext n : 1
+      exact godementCanonicalMap_comp_zero n)
+
+/-- La suite des complexes canoniques est courte exacte lorsque la suite de
+préfaisceaux l'est et que l'unité du terme droit est monique. -/
+theorem shortExact_godementCanonicalShortComplex
+    {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
+    (hS : S.ShortExact) (hsep : Mono (toGodement S.X₃)) :
+    (godementCanonicalShortComplex S).ShortExact := by
+  apply HomologicalComplex.shortExact_of_degreewise_shortExact
+  intro n
+  change (ShortComplex.mk (godementCanonicalMap S.X₁ S.X₂ S.f n)
+    (godementCanonicalMap S.X₂ S.X₃ S.g n)
+    (godementCanonicalMap_comp_zero n)).ShortExact
+  exact shortExact_godementCanonicalObj hS hsep n
+
+/-- La suite des complexes de sections associée à une suite de préfaisceaux. -/
+noncomputable def godementSectionsShortComplex (U : Opens X)
+    (S : ShortComplex (X.Presheaf AddCommGrpCat.{u})) :
+    ShortComplex (CochainComplex AddCommGrpCat.{u} ℕ) :=
+  (godementCanonicalShortComplex S).map
+    ((sectionsFunctorAdditive (X := X) U).mapHomologicalComplex (ComplexShape.up ℕ))
+
+/-- L'évaluation ponctuelle transporte l'exactitude de chaque étage. -/
+theorem shortExact_godementSectionsShortComplex (U : Opens X)
+    {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
+    (hS : S.ShortExact) (hsep : Mono (toGodement S.X₃)) :
+    (godementSectionsShortComplex U S).ShortExact := by
+  apply HomologicalComplex.shortExact_of_degreewise_shortExact
+  intro n
+  haveI hz : ((evaluation (Opposite (Opens X)) AddCommGrpCat.{u}).obj
+      (Opposite.op U)).PreservesZeroMorphisms := ⟨fun _ _ => by simp⟩
+  let E := (evaluation (Opposite (Opens X)) AddCommGrpCat.{u}).obj (Opposite.op U)
+  let T := ShortComplex.mk (godementCanonicalMap S.X₁ S.X₂ S.f n)
+    (godementCanonicalMap S.X₂ S.X₃ S.g n) (godementCanonicalMap_comp_zero n)
+  have hT : T.ShortExact := shortExact_godementCanonicalObj hS hsep n
+  haveI : Mono T.f := hT.mono_f
+  haveI : Epi T.g := hT.epi_g
+  have he : (T.map E).Exact :=
+    (((evaluation (Opposite (Opens X)) AddCommGrpCat.{u}).obj
+      (Opposite.op U)).exact_tfae.out 3 1 rfl rfl).mp ⟨inferInstance, inferInstance⟩
+      T hT.exact
+  haveI : Mono (T.map E).f := by
+    change Mono (T.f.app (op U))
+    exact ((NatTrans.mono_iff_mono_app T.f).mp hT.mono_f) (op U)
+  haveI : Epi (T.map E).g := by
+    change Epi (T.g.app (op U))
+    exact ((NatTrans.epi_iff_epi_app T.g).mp hT.epi_g) (op U)
+  change (T.map E).ShortExact
+  exact ⟨he⟩
+
+/-- Le morphisme de cohomologie induit par un morphisme de préfaisceaux. -/
+noncomputable def godementCohomologyMap (U : Opens X)
+    {F G : X.Presheaf AddCommGrpCat.{u}} (f : F ⟶ G) (n : ℕ) :
+    godementCohomologyObj U F n ⟶ godementCohomologyObj U G n :=
+  HomologicalComplex.homologyMap
+    (((sectionsFunctorAdditive (X := X) U).mapHomologicalComplex
+      (ComplexShape.up ℕ)).map (godementCanonicalComplexMap F G f)) n
+
+/-- Le morphisme de connexion pour la suite courte de complexes de sections. -/
+noncomputable def godementCohomologyConnecting (U : Opens X)
+    {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
+    (hS : S.ShortExact) (hsep : Mono (toGodement S.X₃)) (n : ℕ) :
+    godementCohomologyObj U S.X₃ n ⟶ godementCohomologyObj U S.X₁ (n + 1) :=
+  (shortExact_godementSectionsShortComplex U hS hsep).δ n (n + 1) rfl
+
+/-- Exactitude au terme central de degré `n` de la suite longue. -/
+theorem godementCohomology_exact_middle (U : Opens X)
+    {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
+    (hS : S.ShortExact) (hsep : Mono (toGodement S.X₃)) (n : ℕ) :
+    (ShortComplex.mk (godementCohomologyMap U S.f n)
+      (godementCohomologyMap U S.g n) (by
+        change HomologicalComplex.homologyMap (godementSectionsShortComplex U S).f n ≫
+          HomologicalComplex.homologyMap (godementSectionsShortComplex U S).g n = 0
+        rw [← HomologicalComplex.homologyMap_comp,
+          (godementSectionsShortComplex U S).zero, HomologicalComplex.homologyMap_zero])).Exact := by
+  exact (shortExact_godementSectionsShortComplex U hS hsep).homology_exact₂ n
+
+/-- Exactitude au terme droit de degré `n` de la suite longue. -/
+theorem godementCohomology_exact_right (U : Opens X)
+    {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
+    (hS : S.ShortExact) (hsep : Mono (toGodement S.X₃)) (n : ℕ) :
+    (ShortComplex.mk (godementCohomologyMap U S.g n)
+      (godementCohomologyConnecting U hS hsep n)
+      ((shortExact_godementSectionsShortComplex U hS hsep).comp_δ n (n + 1) rfl)).Exact := by
+  exact (shortExact_godementSectionsShortComplex U hS hsep).homology_exact₃ n (n + 1) rfl
+
+/-- Exactitude au terme gauche de degré `n + 1` de la suite longue. -/
+theorem godementCohomology_exact_left (U : Opens X)
+    {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
+    (hS : S.ShortExact) (hsep : Mono (toGodement S.X₃)) (n : ℕ) :
+    (ShortComplex.mk (godementCohomologyConnecting U hS hsep n)
+      (godementCohomologyMap U S.f (n + 1))
+      ((shortExact_godementSectionsShortComplex U hS hsep).δ_comp n (n + 1) rfl)).Exact := by
+  exact (shortExact_godementSectionsShortComplex U hS hsep).homology_exact₁ n (n + 1) rfl
 
 end Grothendieck.SheafCohomology

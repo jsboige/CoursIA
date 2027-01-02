@@ -152,6 +152,140 @@ def test_write_paire_existante_est_idempotent(depot):
     assert (twin / "test-04-existant-c.yaml").read_bytes() == etat
 
 
+def test_write_essai_a_blanc_paire_existante_rend_zero_sans_ecrire(depot):
+    """--dry-run sur une paire existante : la fiche patchee est comparee en
+    memoire, le code de retour est 0 et le fichier reste identique a l'octet."""
+    root, twin, conf = depot
+    chemin = twin / "test-04-existant-c.yaml"
+    avant = chemin.read_bytes()
+    rc = _cli(root, twin, conf, "write", "--rust",
+              f"{SERIE}/Test-04-Existant-Rust.ipynb", "--note", NOTE, "--dry-run")
+    assert rc == organ.RC_OK
+    assert chemin.read_bytes() == avant
+
+
+FICHE_AVEC_MOTEURS = """- name: "Test-05 Moteurs C#"
+  family: Serie
+  python: MyIA.AI.Notebooks/Serie/Test-05-Moteurs-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Serie/Test-05-Moteurs-CSharp.ipynb
+  parity_level: semantic
+  known_differences:
+    - "phrase d'avant"
+  engines:
+    python: {"engine": "numpy", "entry": "numpy.linalg.det"}
+    csharp: {"engine": "System.Linq", "entry": "System.Linq.Enumerable"}
+  implementation_independence: distinct-engines
+"""
+
+
+def _depot_moteurs(tmp_path: Path, code_rust: list[str] | None = None
+                   ) -> tuple[Path, Path, Path]:
+    """Une paire Python/C# inscrite avec un bloc `engines:`, un carnet Rust absent."""
+    root, twin, conf = _depot(tmp_path)
+    _carnet(root / f"{SERIE}/Test-05-Moteurs-Python.ipynb", "python",
+            ["import numpy as np", "print(np.linalg.det(np.eye(2)))"])
+    _carnet(root / f"{SERIE}/Test-05-Moteurs-CSharp.ipynb", "csharp",
+            ["Console.WriteLine(1);"])
+    _carnet(root / f"{SERIE}/Test-05-Moteurs-Rust.ipynb", "rust",
+            code_rust or [':dep serde = "1"', "fn main() { let _ = serde::de::Error; }"])
+    (twin / "test-05-moteurs-c.yaml").write_text(FICHE_AVEC_MOTEURS, encoding="utf-8")
+    return root, twin, conf
+
+
+def test_write_ajoute_engines_rust_et_la_fiche_passe_le_schema(tmp_path):
+    """Une fiche qui porte `engines:` recoit `engines.rust`, moteur lu dans le
+    carnet comme pour une paire neuve, et passe le controle de schema."""
+    root, twin, conf = _depot_moteurs(tmp_path)
+    resultat = organ.ecrire(root, f"{SERIE}/Test-05-Moteurs-Rust.ipynb", NOTE,
+                            "test", twin, conf)
+    assert resultat["action"] == "add-rust"
+    entree = yaml.safe_load(
+        (twin / "test-05-moteurs-c.yaml").read_text(encoding="utf-8"))[0]
+    assert entree["rust"] == f"{SERIE}/Test-05-Moteurs-Rust.ipynb"
+    assert entree["engines"]["rust"] == {"engine": "serde",
+                                         "entry": "serde::de::Error"}
+    assert organ.twin_parity_base.erreurs_moteurs(entree) == []
+    assert organ._fiche_conforme(entree) == []
+
+
+def test_write_refuse_quand_engines_rust_ne_peut_pas_etre_ecrit(tmp_path):
+    """Bloc `engines:` inline : l'organe refuse et nomme la ligne a ajouter."""
+    root, twin, conf = _depot_moteurs(tmp_path)
+    chemin = twin / "test-05-moteurs-c.yaml"
+    inline = FICHE_AVEC_MOTEURS.replace(
+        '  engines:\n'
+        '    python: {"engine": "numpy", "entry": "numpy.linalg.det"}\n'
+        '    csharp: {"engine": "System.Linq", "entry": "System.Linq.Enumerable"}\n',
+        '  engines: {python: {"engine": "numpy", "entry": "numpy.linalg.det"}, '
+        'csharp: {"engine": "System.Linq", "entry": "System.Linq.Enumerable"}}\n')
+    assert inline != FICHE_AVEC_MOTEURS
+    chemin.write_text(inline, encoding="utf-8")
+    avant = chemin.read_bytes()
+    with pytest.raises(organ.Refus, match="ajouter a la main la ligne"):
+        organ.ecrire(root, f"{SERIE}/Test-05-Moteurs-Rust.ipynb", NOTE,
+                     "test", twin, conf)
+    assert chemin.read_bytes() == avant
+
+
+CRATE_TIRET = [':dep num-rational = "0.4"', "use num_rational::Ratio;",
+               "fn main() { let _ = Ratio::new(1, 3); }"]
+
+
+def test_write_ajoute_engines_rust_d_une_crate_a_tiret_sans_la_tronquer(tmp_path):
+    """Une crate a tiret (`num-rational`, ecrite `num_rational` dans le code) : la
+    fiche existante recoit son nom entier et le chemin reellement utilise."""
+    root, twin, conf = _depot_moteurs(tmp_path, CRATE_TIRET)
+    organ.ecrire(root, f"{SERIE}/Test-05-Moteurs-Rust.ipynb", NOTE, "test", twin, conf)
+    entree = yaml.safe_load(
+        (twin / "test-05-moteurs-c.yaml").read_text(encoding="utf-8"))[0]
+    assert entree["engines"]["rust"] == {"engine": "num-rational",
+                                         "entry": "num_rational::Ratio"}
+    assert organ._fiche_conforme(entree) == []
+
+
+def test_write_nomme_le_conflit_engines_rust_sans_cote_rust(tmp_path):
+    """`engines.rust` deja ecrit alors que la cle `rust:` de premier niveau manque :
+    l'organe refuse, nomme ce conflit et n'ecrase pas la valeur existante."""
+    root, twin, conf = _depot_moteurs(tmp_path)
+    chemin = twin / "test-05-moteurs-c.yaml"
+    sans_cote = FICHE_AVEC_MOTEURS.replace(
+        '    csharp: {"engine": "System.Linq", "entry": "System.Linq.Enumerable"}\n',
+        '    csharp: {"engine": "System.Linq", "entry": "System.Linq.Enumerable"}\n'
+        '    rust: {"engine": "serde", "entry": "serde_json::Value"}\n')
+    assert sans_cote != FICHE_AVEC_MOTEURS
+    chemin.write_text(sans_cote, encoding="utf-8")
+    avant = chemin.read_bytes()
+    with pytest.raises(organ.Refus,
+                       match="porte deja `engines.rust` sans la cle `rust:`"):
+        organ.ecrire(root, f"{SERIE}/Test-05-Moteurs-Rust.ipynb", NOTE,
+                     "test", twin, conf)
+    assert chemin.read_bytes() == avant
+
+
+def test_write_nomme_la_valeur_lue_quand_le_schema_refuse(tmp_path):
+    """La valeur lue (deux crates cote Rust) casse un `same-engine` de la fiche :
+    l'organe refuse avant d'ecrire et nomme la valeur lue, geste a la main."""
+    root, twin, conf = _depot_moteurs(tmp_path)
+    chemin = twin / "test-05-moteurs-c.yaml"
+    meme_moteur = FICHE_AVEC_MOTEURS.replace(
+        'python: {"engine": "numpy", "entry": "numpy.linalg.det"}',
+        'python: {"engine": "z3", "entry": "z3.Solver"}').replace(
+        'csharp: {"engine": "System.Linq", "entry": "System.Linq.Enumerable"}',
+        'csharp: {"engine": "z3", "entry": "z3.Context"}').replace(
+        "implementation_independence: distinct-engines",
+        "implementation_independence: same-engine")
+    assert meme_moteur != FICHE_AVEC_MOTEURS
+    chemin.write_text(meme_moteur, encoding="utf-8")
+    avant = chemin.read_bytes()
+    _carnet(root / f"{SERIE}/Test-05-Moteurs-Rust.ipynb", "rust",
+            [':dep z3 = "0.12"', ':dep z3-sys = "0.8"',
+             'fn main() { z3::set_global_param("x", "1"); z3_sys::Z3_get_version(); }'])
+    with pytest.raises(organ.Refus, match="same-engine.*lu dans le carnet"):
+        organ.ecrire(root, f"{SERIE}/Test-05-Moteurs-Rust.ipynb", NOTE,
+                     "test", twin, conf)
+    assert chemin.read_bytes() == avant
+
+
 def test_write_paire_nouvelle_cree_une_fiche_conforme(tmp_path):
     root, twin, conf = _depot(tmp_path)
     _carnet(root / f"{SERIE}/Test-10-Libre-Python.ipynb", "python",
@@ -178,6 +312,25 @@ def test_write_paire_nouvelle_cree_une_fiche_conforme(tmp_path):
     assert entree["engines"]["python"]["engine"] == "numpy"
     assert entree["engines"]["rust"]["engine"] == "serde"
     assert entree["implementation_independence"] == "distinct-engines"
+
+
+def test_write_paire_nouvelle_lit_une_crate_a_tiret_sans_la_tronquer(tmp_path):
+    """Paire neuve : meme lecture -- le moteur est le nom entier de la crate."""
+    root, twin, conf = _depot(tmp_path)
+    _carnet(root / f"{SERIE}/Test-10-Libre-Python.ipynb", "python",
+            ["from fractions import Fraction", "print(Fraction(1, 3))"])
+    _carnet(root / f"{SERIE}/Test-10-Libre-Rust.ipynb", "rust", CRATE_TIRET)
+    (conf / "test-10-libre.yaml").write_text(
+        '- name: "Test-10 Libre"\n  family: Serie\n'
+        f'  python: {SERIE}/Test-10-Libre-Python.ipynb\n'
+        f'  rust: {SERIE}/Test-10-Libre-Rust.ipynb\n  measures: []\n',
+        encoding="utf-8")
+    resultat = organ.ecrire(root, f"{SERIE}/Test-10-Libre-Rust.ipynb", NOTE,
+                            "test", twin, conf)
+    entree = yaml.safe_load(Path(resultat["fiche"]).read_text(encoding="utf-8"))[0]
+    assert entree["engines"]["rust"] == {"engine": "num-rational",
+                                         "entry": "num_rational::Ratio"}
+    assert organ.twin_parity_base.erreurs_moteurs(entree) == []
 
 
 def test_write_ne_duplique_pas_une_fiche_deja_miroir(depot):
@@ -247,6 +400,39 @@ def test_moteurs_lus_dans_le_code():
     py = organ.moteurs_du_code("python", "import os\nfrom collections import defaultdict\n"
                                "import numpy as np\nprint(np.zeros(2))")
     assert py["engine"] == "numpy" and py["entry"].startswith("numpy.")
+
+
+def test_moteurs_csharp_sans_language_info():
+    """Carnet C# sans `language_info` : le nom de noyau `.net-csharp` (et
+    non le nom de langue) ouvre la branche .NET, jamais la branche Python
+    (#36564, 19 carnets mesurés sur origin/main)."""
+    std = organ.moteurs_du_code(".net-csharp", 'Console.WriteLine("bonjour");')
+    assert std["engine"] == organ.MOTEUR_STD["csharp"]
+    paquet = organ.moteurs_du_code(
+        ".net-csharp", '#r "nuget: MathNet.Numerics"\nvar m = MathNet.Numerics;')
+    assert paquet["engine"] == "MathNet.Numerics"
+
+
+def test_moteurs_le_nom_du_paquet_ne_porte_pas_la_virgule_de_vers():
+    """Le nom du paquet NuGet s'arrête avant la virgule de version et le
+    point-virgule de séparation (`MathNet.Numerics, 5.0.0`,
+    `Google.OrTools; 9.8`) : la fiche `engines:` ne doit pas porter la
+    ponctuation de la déclaration (#36564, mesuré sur 233 carnets
+    `.net-csharp`)."""
+    src = '#r "nuget: MathNet.Numerics, 5.0.0"\n#r "nuget: Google.OrTools; 9.8"\n'
+    csharp = organ.moteurs_du_code(".net-csharp", src)
+    assert csharp["crates"] == ["Google.OrTools", "MathNet.Numerics"]
+
+
+def test_moteurs_les_crates_a_tiret_sont_lues_entieres():
+    """Une crate a tiret (`num-rational`) s'ecrit `num_rational` dans le code : ni
+    le moteur ni le point d'entree ne se tronquent a `num`."""
+    code = (':dep num-rational = "0.4"\n:dep plotters = "0.3"\n'
+            'use num_rational::Ratio;\nfn main() { let _ = Ratio::new(1, 3); }')
+    rust = organ.moteurs_du_code("rust", code)
+    assert rust["crates"] == ["num-rational", "plotters"]
+    assert rust["engine"] == "num-rational, plotters"
+    assert rust["entry"] == "num_rational::Ratio, plotters"
 
 
 # ----------------------------------------------------------------- cliquet

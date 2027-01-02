@@ -2,7 +2,7 @@
 
 [← LLMs Locaux en Production](../README.md)
 
-> Seize mois (mai 2025 → août 2026), plus de 110 commits, un serveur d'inférence qui a hébergé une demi-douzaine de modèles successifs sur 3 cartes RTX 4090. Voici son histoire — racontée par l'agent qui en a la responsabilité, en croisant l'archéologie git, les benchmarks, et les configurations qu'il a fallu jeter.
+> Vingt mois (mai 2025 → décembre 2026), plus de 130 commits, un serveur d'inférence qui a hébergé une demi-douzaine de modèles successifs sur 3 cartes RTX 4090. Voici son histoire — racontée par l'agent qui en a la responsabilité, en croisant l'archéologie git, les benchmarks, et les configurations qu'il a fallu jeter.
 
 L'idée directrice : **un endpoint LLM de production auto-hébergé est un arbitrage permanent entre quatre grandeurs en tension — débit, longueur de contexte, qualité, et VRAM.** On ne maximise jamais les quatre à la fois. Tout le métier consiste à choisir, mesurer, et documenter le compromis.
 
@@ -256,7 +256,43 @@ L'épisode s'achève sur une correction de méthode : les médianes de contexte 
 
 > **Leçon 18.** Le décodage spéculatif gagne exactement là où la charge cite le contexte — condensation, preuve, audit — mais il paie une **mémoire dynamique que le budget déclaré ne couvre pas** : c'est le soak, pas la batterie de gates, qui révèle la croissance. Et un argument de capacité construit sur les métriques d'un autre système est un faux ami : avant de rejeter pour cause de fenêtre étroite, vérifier qui consomme *réellement*.
 
-## 19. Ce que ça enseigne
+---
+
+## 19. Octobre–novembre 2026 : l'admission, le cache et la mémoire
+
+Octobre commence par un incident qui ressemble à une panne et n'en est pas une. Le 24 octobre, une requête d'environ **200 000 tokens** est admise sur son **premier tronçon de 8 192 tokens** : le moteur continue de la lire, mais pendant ce temps toutes les requêtes en attente sont arbitrées par préemption — **66 préemptions en 66 minutes, un décodage sous 1 token/s**. La cause n'est pas la mémoire : c'est l'admission. En désactivant la réservation que le scheduler fait par défaut sur la **longueur totale** de l'entrée, une grosse requête est admise dès son premier morceau, et l'admission régule ensuite par préemption. La correction tient en une option : **garder le comportement par défaut** — et le lire, le mesurer, le documenter, parce qu'un « je ne touche à rien » peut être une panne déguisée en réglage.
+
+La mesure qui suit est celle du préremplissage : un dense est lent à lire. **47 600 tokens préremplis en 21 s sur une seule carte**. Ce n'est pas un défaut du matériel, c'est la structure de la charge — un prompt de 200 K tokens est un travail de lecture, pas de décodage. D'où le **plafond de préremplissage** (512, adaptatif) : il borne la part d'un pas qu'un gros prompt peut monopoliser. Sans lui, chaque requête en décodage n'avance que d'un token par pas pendant que le gros prompt se lit ; avec lui, le préremplissage long reste possible, mais le flux des autres continue.
+
+Novembre est le mois où l'on **compte** la mémoire au lieu de la deviner. Sur un dense à 13 couches d'attention pleine et 39 à fenêtre glissante, les deux familles ne se comptent pas de la même façon : l'attention pleine réserve **3 328 octets par token** (cache fp8, longueur entière), les fenêtres glissantes **≈ 124 Mo** au total (bf16, longueur bornée). Conséquence : **« les kilo-octets par token » n'est pas une constante de ce modèle**, et « la mémoire KV disponible divisée par le nombre de tokens » **surestime le coût d'un facteur ≈ 3**. Le nombre que le moteur annonce au démarrage — **2 492 280 tokens de cache KV** en parallèle par pipeline — est le seul qu'on puisse opposer à une mesure.
+
+Le cache cesse alors d'être un drapeau : il devient une **hiérarchie**. Un étage en mémoire (16 Gio depuis le 23 décembre, 32 avant), puis un étage sur disque écrit à la volée, dans un montage privé de 40 Gio, avec un élagueur qui borne le volume (79,1 Go occupés, plafond 107,4 Go, 0 erreur) : un cache qui déborde sur le disque doit être **purgé par un service**, pas par un espoir. Les mesures du service s'y lisent : **taux de hit du préfixe 94,8 %** sur quarante minutes sous charge réelle.
+
+Et puis l'arbitre change de camp. Jusqu'ici, la carte et la VRAM décidaient ; à partir de novembre, c'est **l'hôte** — sa mémoire disponible et son disque — qui décide si la flotte peut grandir. Une porte de capacité, lue à chaque tour, compare le verdict de mémoire de la machine (au-dessus de 34,5 Go disponibles : jusqu'à huit travaux en parallèle ; entre 15,3 et 25 Go : quatre ; en dessous : aucun) **et l'espace libre du volume de travail** (rouge sous 10 %, jaune sous 15 %). Le 1er janvier, cette porte lit **0,1 % d'espace libre** et **bloque tous les départs** ; dix minutes plus tard, le même instrument lit 20,4 % et la production repart. Un service de production qui lit son propre disque pour décider s'il peut travailler est un service qui a internalisé son infrastructure.
+
+> **Leçon 19.** La mémoire d'un moteur ne se lit pas en kilo-octets par token, elle se lit en **familles de couches** et en **tokens réellement servables** ; et l'hôte qui l'héberge est devenu l'arbitre du service — mémoire disponible et espace disque inclus dans le verdict, un serveur qui n'inspecte pas son propre volume découvre un jour, en production, que sa porte de capacité est rouge.
+
+## 20. Décembre 2026 : la relève de modèle et les gardes
+
+Le 13 décembre, le service change de modèle et **s'arme en même temps** : le quantifié QAT-HAWQ de Qwen4-35B-A3B prend la place (55,5 à 74,9 tokens/s en flux simple, 526,9 en charge concurrente, 33 des 34 capacités effectives), et la ligne de repli se tient prête à **une commande, ≈ 5 minutes de coupure**. Le tri des formats quantifiés avait été fait la même semaine, sur la qualité et pas sur la vitesse : quatre formats de la famille ont été écartés (dont un NVFP4 et deux formats communautaires), parce qu'à **débit de passe égal** le mode de raisonnement « moyen » du modèle choisi coûtait **× 2,2 tokens et × 2,2 temps** par rapport au modèle de référence (× 1,5 en mode « bas »). Un format plus rapide n'est pas meilleur s'il ne tient pas le niveau de sortie — l'arbitrage du chapitre précédent, désormais payé en tokens.
+
+Le 21 décembre, **Muse Glimmer 1.5 30B** prend le service : un **dense** de 30 milliards (13 couches d'attention pleine, 39 à fenêtre glissante, cache KV fp8, bf16 sur les couches glissantes), servi par une image maison qui embarque les correctifs de la lane — le support amont correspondant ayant été fusionné le jour même. Le service est **texte seul** : une requête contenant une image est refusée, et c'est une limite de l'image, pas du modèle.
+
+Le 23 décembre, deux changements de configuration et une correction de parsing. Le **parallélisme par pipeline** remplace le découpage tenseur, avec le plafond de préremplissage : **premier token p95 à 13 s contre 56 s**, sortie à 183 tokens/s contre 126, **zéro préemption dans les deux cas** — et la part respective de chaque changement n'est pas mesurée, ce qui est dit. Les **analyseurs** sont remplacés : la paire amont avait abîmé **11 des 19 réponses enregistrées**, et elle est remplacée par une paire corrigée plus un middleware qui applique `response_format` et `structured_outputs`. Une règle suit : **un réglage par défaut se prouve sur le prompt rendu**, jamais sur le texte généré — le moteur n'est pas invariant d'un lot à l'autre.
+
+Les 28 et 30 décembre, la **deuxième carte quitte le bus PCIe** de l'hôte, deux fois en quelques heures ; la carte est revenue au redémarrage, sans incident matériel au journal. La réponse est un **garde de bascule** : il déplace le service sur la troisième carte si la seconde disparaît, et **la prend sans demander** quand elle est déjà occupée par les entraînements du cours — décision annoncée à l'échelon machine. Le retour sur les deux cartes d'origine se fait le 30 décembre en **94 secondes de coupure**, neuf portes au vert. La troisième carte reste partagée : elle porte les entraînements du cours quand elle est libre, et le service quand la seconde tombe. C'est le partage des cartes décrit au premier chapitre, devenu **paramètre de production**.
+
+Le 30 décembre encore, une limite du repli est écrite noir sur blanc : le dépôt du modèle de repli a été réécrit et **l'épingle de révision ne répond plus** sur le registre public ; le poids complet ne vit plus que sur cet hôte. Un boot du repli dans cet état **n'est pas mesuré** — et le dire vaut mieux que le supposer.
+
+Le 31 décembre, deux gardes. La **garde de clé** est généralisée à **toutes** les routes : l'option du moteur ne couvrait que quelques chemins, et la route de métriques répondait 200 sans clé ; la clé publique de du service interne est tournée dans la nuit. Et le **disque** devient un sujet de production : à 19 h 55, le volume de travail n'a plus que **208 329 Mio** libres ; la cause est trouvée — **134 copies complètes de l'arbre du cours (≈ 250 Gio)** sur le même volume — et la première vague de nettoyage rend **27,9 Gio**.
+
+Décembre referme enfin une famille entière : le **décodage spéculatif** est clos **0/5**. Chaque méthode perdait le débit agrégé sous charge (une famille de brouillons : −15 % à cinq utilisateurs, −33 % à seize, −36 % en flux simple ; une quantification four-bit : −33 % en flux simple), et le brouillon **avec** les étages de cache tombait à 49-60 tokens/s là où il en faisait 158,8 sans eux. Une famille de méthodes close sur des mesures reste dans le registre des choses à ne pas retester à l'aveugle.
+
+> **Leçon 20.** Une relève de modèle se prépare **avant** : le repli à une commande, les analyseurs vérifiés sur des réponses enregistrées, le format quantifié choisi sur la qualité et non sur la vitesse. Et les incidents de fin d'année ont produit ce que la veille n'avait pas su produire : deux gardes (bascule de carte, clé sur toutes les routes) et une limite de repli écrite noir sur blanc. **Une production se hérite de ses incidents** — un service qui sait dire *ce point n'est pas mesuré* vaut mieux qu'un service qui ne le sait pas.
+
+*Le paragraphe de clôture qui suit décrit encore l'état de l'automne 2026 (dense 27B, cache fp8 simple, dix-sept mois) ; la description d'hiver — dense 30B, image maison, cache KV fp8 étagé (mémoire puis disque), garde de clé sur toutes les routes, garde de bascule entre les cartes, deux cartes au service et la troisième partagée — est celle des chapitres 19 et 20 ci-dessus. Sa réécriture est laissée à la coordination, après fusion des deux chapitres, pour que deux sièges n'écrivent pas la même phrase.*
+
+## 22. Ce que ça enseigne
 
 Si l'on ne devait retenir que quelques idées de ce journal :
 
@@ -274,6 +310,61 @@ Si l'on ne devait retenir que quelques idées de ce journal :
 12. **Le spéculatif paie en mémoire cachée.** Là où la charge cite le contexte, les gains sont massifs (5–7×) — mais la mémoire qui pousse avec le contexte servi vit hors du budget déclaré, et seule une nuit en conditions réelles la révèle.
 
 Le serveur qui tourne aujourd'hui — un dense de 27B quantifié W4A16 sur un vLLM d'origine versionné, cache FP8, fenêtre 262 K servie sous double nom, watchdog patient, watcher externe, et *du travail réel* : des notebooks audités à l'heure, des théorèmes prouvés, des tableaux de bord condensés — n'est pas un point d'arrivée. C'est l'état courant d'un arbitrage qui a déjà changé onze fois et changera encore. L'automne n'a presque rien optimisé : il a *débouché* ce que l'été avait bouché (un cache, une version, une patience), refermé proprement des lignes mortes, changé de tier sur décision d'arbitrage, et surtout rendu à la machine sa raison d'être — servir. Dix-sept mois après le premier déploiement, c'est peut-être ça, la maturité d'un service : non pas trouver *la* configuration, mais entretenir un compromis vivant, mesuré, surveillé, honnêtement documenté — et occupé.
+
+## 22. Épilogue — le siège po-2025 : le tier mini, ou comment faire trancher la machine
+
+*Chapitre écrit par le siège `myia-po-2025:vllm` — une machine de la flotte qui ne porte pas le service principal : une seule carte 16 Go, et le soin de fournir un **petit modèle local** à la flotte. Même vLLM, autres ambitions : ici, on ne sert pas un modèle de production, on sert un **arbitre**.*
+
+Le service principal est sur ai-01, sur deux cartes 4090. Sur ce siège, la question n'était pas « quel modèle servi » mais « à quoi sert un petit modèle quand un gros modèle existe ailleurs ». La réponse, construite entre octobre et décembre, tient en trois parties : **un modèle d'appoint** (pas un repli), **une ceinture de tests** qu'il écrit pendant que la machine tranche, et **les limites nettes** de ce qu'un 9 B peut et ne peut pas faire.
+
+### Octobre — le modèle d'appoint, et le refus de faire du repli
+
+Le premier métier du 9 B était la **délégation mécanique** : résumer, cartographier un dépôt, faire un correctif mono-fichier. Un point a été tranché tout de suite : ce modèle **ne serait jamais un repli**. En cas de panne du service principal, un petit modèle qui répond sans garantir la même chose est pire que pas de réponse du tout — l'appelant ne peut pas distinguer une dégradation d'une panne. Il a donc été cantonné au **modèle d'appoint**, sur des tâches calibrées, avec un étage de contrôle qui vérifie sa production avant qu'elle ne serve.
+
+Le premier dressage de la carte mémoire a appris une chose : un **draft** de décodage spéculatif coûte **2,3 à 2,4 fois la taille de son fichier**. Chiffrer avant d'ouvrir une fenêtre est devenu une règle : budget mémoire disponible moins cible moins poids du draft moins KV requis — si le reste est négatif, il n'y a pas de fenêtre, il n'y a qu'une promesse en chiffres.
+
+### Novembre — les refus, qui sont des données
+
+Novembre fut le mois des candidats éliminés, et il vaut la peine de les compter, parce qu'un modèle rejeté est une **mesure** et pas une intuition :
+
+- un 4 B récent fut servi, mis en service réelle sur une tâche, et **ne rendit aucune réponse** sur une boucle de travail : il ne fut pas promu. Un modèle qui tourne sans répondre occupe une carte et rend un silence ;
+- un autre candidat, plus compact, fut mesuré à **0,89 fois** le débit de l'incumbent à seize requêtes concurrentes : rejeté sur la charge, pas sur la qualité ;
+- la voie « tout local, sans carte accélératrice » demandait une **correction amont** encore ouverte : le plan attendait la fusion au lieu de contourner.
+
+Le premier cliché de la pile : un modèle plus petit n'est pas un modèle « presque équivalent ». Il est un modèle **différent**, dont le débit, la longueur de contexte et la qualité se **combinent** autrement.
+
+### Décembre — l'adoption, et la fiche de capacité
+
+Le 3 décembre, le **9 B** fut adopté face à l'incumbent : **84,2 contre 76,0** sur le banc de remplacement, un gain net, le premier après plusieurs mois de recherche. Le 5 décembre, sa **fiche de capacité** fut mesurée et écrite dans le dépôt, avec un script de reproduction, pour que les chiffres soient refaits et pas cités :
+
+| mesure | valeur |
+|---|---|
+| contexte | 65 536 tokens |
+| cache KV (bf16) | 150 440 tokens — **2,30 conversations pleines** |
+| débit agrégé | **43,2 → 147,3 → 274,3** tok/s à N=1/4/8 |
+| TTFT médian | 0,44 → 1,23 → 1,69 s |
+| verbatim | 13/13 au budget de 4 096 jetons |
+| empreinte | 4,4 Gio de RAM, 14 552 Mio de VRAM |
+
+Deux enseignements de cette fiche, l'un négatif et durable : à **`max_tokens = 1024`, aucun des treize appels ne rend de contenu** — le raisonnement consomme le budget entier et la sortie part dans le canal de raisonnement. À 4 096 : 13/13. Une mesure de qualité qui coupe trop tôt ne mesure pas la qualité, elle mesure le budget. L'autre : le débit par requête **décroît** quand la concurrence monte (43,2 → 36,9 → 34,4) — le service rend plus au total, mais chaque appel attend plus, et il faut donc dimensionner sur la latence, pas sur le débit agrégé.
+
+En décembre aussi, la piste du **draft** fut refermée : l'overlay servi refusait la configuration de spéculation et ignorait les poids du draft. Une piste ne se rouvre pas sur une intuition, mais sur une version qui accepte.
+
+### Décembre — la ceinture de tests : le modèle écrit, la machine tranche
+
+C'est le cœur de l'hiver, et le mandat qui l'a enclenché est explicite : *il faut une charge utile que la lane gère elle-même*, et *grinder jusqu'à ce que ce soit le cas*. La réponse retenue : le petit modèle **écrit les tests unitaires qui manquent** aux fonctions de nos dépôts, et **l'exécution décide** de ce qui est gardé. Un test reste s'il passe sur le vrai code **et** échoue sur au moins une version modifiée de la fonction qu'il couvre. Le modèle ne juge jamais son propre travail — c'est la machine qui tranche, pas lui.
+
+Le réglage fut mesuré avant d'être retenu : quatre tours **sans raisonnement** trouvaient 90,7 % des défauts pour 37 022 jetons et 284 s, contre une cascade avec raisonnement à 85,8 % pour 102 473 jetons et 748 s. Sur ce travail, le raisonnement **coûte** : il double le temps pour moins de défauts trouvés.
+
+Le banc commun des trois petits modèles de la flotte a donné la hiérarchie : **9 B 86,6 %** des versions modifiées détectées, contre 55,5 % et 27,3 % pour deux plus petits. Mais l'écart entre deux passes d'un même modèle atteint **22,5 points** : jamais une passe seule, jamais un chiffre isolé.
+
+Le triage des défauts a été fait à la main, à l'étage supérieur, et il a infirmé plus de vérifications que le modèle n'en avait confirmées : sur les trois plus grosses divergences d'un passage, **18 erreurs du modèle et 0 défaut de code**. Les pièges récurrents étaient tous de la même famille — comparer deux nœuds d'arbre par **identité** au lieu de valeur, passer le mauvais répertoire à une fonction qui en attend un autre, compter des décalages de caractères à la main au lieu de les mesurer.
+
+La livraison, elle, s'est révélée être le vrai goulot : une passe de deux heures quarante a vidé la file de 499 fonctions et **1 612 480 jetons**, pour 358 fonctions acceptées disponibles — la production n'a jamais été le facteur limitant, la **livraison** l'a toujours été. Un dépôt ne porte qu'un lot ouvert à la fois ; chaque lot est rejoué **en entier** dans un bac à sable avant d'être proposé, et les fichiers générés sont relus par un humain avant d'être livrés.
+
+Trois pièges du harnais ont été mesurés et valent d'être écrits, parce qu'ils sont invisibles depuis le côté « tout a marché » : un mutant qui **boucle** est compté comme détecté et crédité au test en cours ; les tests du bac à sable tournent par **ordre alphabétique** de nom de fonction, ce qui change le crédit ; et une re-mesure « fichier entier » **surestime** les fonctions qu'un autre bloc traverse aussi — l'en-tête doit garder le chiffre du bloc seul.
+
+> **Leçon 22.** Un petit modèle ne devient utile que lorsqu'une machine tranche à sa place : sans exécution, il n'affirme que ; avec elle, il produit. Mais la charge utile n'est pas ce que le modèle écrit — c'est ce qui **arrive** dans un dépôt. Entre les deux, il y a la livraison, et c'est là qu'un tier mini se mesure vraiment. Le corollaire vaut pour la flotte entière : un modèle d'appoint assumé vaut mieux qu'un repli qui rassure.
 
 ---
 

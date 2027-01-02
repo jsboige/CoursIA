@@ -165,9 +165,15 @@ un bloc `with` ou `async with` sont aussi exclus, même si le contexte ne rediri
 rien ; une redirection établie ailleurs reste possible. Pour `write`, seuls les récepteurs syntaxiques
 `sys.stdout` et `sys.stderr` sont admis, sans prouver que `sys` n'est pas
 masqué. Une revue humaine des chaînes modifiées reste donc indispensable.
-Par prudence, un segment contenant un chiffre, un symbole monétaire ou `%` ne peut pas être
-modifié, même pour traduire la prose qui l'entoure : cela rejette certaines
-traductions valides. Les unités abrégées `kg`, `mg`, `lb`, `oz`, `km`,
+Dans les segments affichables, la suite des nombres doit rester identique ;
+les segments contenant un symbole monétaire, `%` ou un caractère numérique
+non décimal restent figés. Cette vérification syntaxique ne garantit pas la
+conservation du sens. Les libellés de certaines figures matplotlib sont admis
+lorsque les imports et les variables de figure sont repérés localement sans
+réaffectation ; cela ne prouve pas leur type à l'exécution. Le budget de sortie
+utilise deux caractères par jeton pour le code, contre quatre pour le texte,
+avec les mêmes bornes en traitement unitaire et par lot. Les unités abrégées
+`kg`, `mg`, `lb`, `oz`, `km`,
 `cm`, `mm`, `mL`, `°C` et `°F` sont également conservées dans chaque segment,
 y compris après interpolation ; leur présence dans une prose ordinaire peut
 entraîner un refus abusif. La détection ignore la casse, mais une graphie

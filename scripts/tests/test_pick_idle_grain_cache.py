@@ -171,7 +171,11 @@ def test_three_shared_payloads_are_reused_without_changing_derivations(
         # #13386 : fixture mergedAt relatif (NOW - 1h) pour eviter la derive
         # temporelle -- hardcoder une date absolue ("2026-09-01T00:00:00Z")
         # faisait sortir la PR de la fenetre de 24 h apres 24h d'horloge.
-        "mergedAt": (pig.NOW - dt.timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        # Au moment de l'appel (pas pig.NOW, fige a l'import) : sous
+        # freezeclock, le filtre de la lecture cache compare au `now`
+        # gelee (#36374).
+        "mergedAt": (dt.datetime.now(dt.timezone.utc)
+                     - dt.timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
     series_pr = {
         **visit_pr,

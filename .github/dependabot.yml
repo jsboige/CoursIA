@@ -11,7 +11,7 @@ updates:
       interval: "weekly"
       day: "monday"
     allow:
-      - dependency-name: "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq"
+      - dependency-name: "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3.Linq"
       - dependency-name: "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentum"
     commit-message:
       prefix: "chore(submodule)"

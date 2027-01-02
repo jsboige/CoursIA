@@ -1,0 +1,12 @@
+date: '2027-01-02'
+by: myia-ai-01:vllm
+python_sha: 238533804db301866edc7a2961f89e2db868b9ed
+csharp_sha: 6e8e35f93869a139e5efbc008ae72e22ca851150
+content_python_sha: 9be78ff003fe44427fb110554e2ad961dec88b035d7212787f6ab3b98b36563c
+content_csharp_sha: 36c1d61fa6f5bce8450dfea752ff1be501b6d64284cbca940c4491f964ef104d
+reason: 'Facteur phi(q) corrige dans la cellule 27 (q remplace phi(q)) et carnet rejoue
+  sous le noyau .net-csharp : les six rapports valent 0,9981 / 1,0019 / 0,9996 / 0,9999
+  / 1,0021 / 0,9984, identiques au jumeau Rust de main. Audit de premiere main : relecture
+  du code du jumeau C# et comparaison ligne a ligne avec les sorties du jumeau Rust
+  de main.'
+audit_kind: manual
