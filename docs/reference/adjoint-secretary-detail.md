@@ -1,6 +1,6 @@
 # Skill `adjoint-secretary` — détail : récits, verbatims et mesures
 
-> REFERENCE — vivante — dernière révision 2026-12-25
+> REFERENCE — vivante — dernière révision 2027-01-02
 
 Détail de [`.claude/skills/adjoint-secretary/SKILL.md`](../../.claude/skills/adjoint-secretary/SKILL.md), le skill de rôle du secrétariat (`myia-po-2028:CoursIA-3` et `myia-po-2026:CoursIA-3` depuis le 2026-12-21) (harness-hygiene, tier 2).
 
