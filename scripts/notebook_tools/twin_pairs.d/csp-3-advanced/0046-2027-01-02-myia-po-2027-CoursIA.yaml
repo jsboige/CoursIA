@@ -1,0 +1,15 @@
+date: '2027-01-02'
+by: myia-po-2027:CoursIA
+python_sha: 07b7e29e16ea584466635f4c65afbcbdd9d94adc
+csharp_sha: 404d98cda26998cb7f92753a223d0fc840b3ee06
+content_python_sha: 59f5da6c2aa8f7bbe6f88098d5dbe0a12b4e53182017f12dffa0f3197c954696
+content_csharp_sha: f3bb06309acd04ddd8bbbfe262b0e0c6c30decb6135d22b961df06d5cab8d208
+rust_sha: 756b2cf270ab575855d0dacf614fdf4dded34a29
+content_rust_sha: 70c95d43c9536b77f13aaf785dcd27f32a2022f532e2f7ec40e0352b730c10f5
+reason: 'Audit firsthand apres la sortie de l''encart de la carte cote Python seul
+  (PR #36566) : la cellule 106 imprime 96 departements peints, 96 etiquettes sur la
+  carte, 4 dans l''encart ; figure relue a l''oeil (nord en haut, aucun departement
+  recouvert) ; re-execution complete du carnet Python, 41 cellules de code, 0 erreur
+  ; jumeaux C# et Rust inchanges ; check_rust_conformance.py --entry CSP-03-Advanced
+  : 1 conforme, 0 divergence. Ecart declare dans known_differences.'
+audit_kind: manual

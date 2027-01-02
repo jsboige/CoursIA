@@ -1,0 +1,14 @@
+date: '2027-01-02'
+by: myia-po-2027:CoursIA
+python_sha: 833a3e1e87e43e58cfec27350b8c5d531d300d82
+csharp_sha: 8de7ea4c39d700da93f101409b41819a6ced107a
+content_python_sha: 0d8c7566c4ba282e63523fd664f954ca1d7384adefd0ba00af75853a49c1ef60
+content_csharp_sha: e46535547314047d3a4cfb73505e1a39d536ed447b84e4705d59979cc5f58ffe
+rust_sha: 61eba9d381b5cdb39f698aad6feb9e335f2f108a
+content_rust_sha: cbf2a8ced478dd001cb89fa110c3cc29ab893d1cbbda74672ca3860237e062b4
+reason: 'Audit firsthand apres la pose geographique des graphes cote Python seul (PR
+  #36566) : figures des cellules 9, 16, 22, 31 et 44 relues a l''oeil (nord en haut,
+  Bretagne a l''ouest) ; re-execution complete du carnet Python, 30 cellules de code,
+  0 erreur ; jumeaux C# et Rust inchanges ; check_rust_conformance.py --entry App-02
+  GraphColoring (departements) : 1 conforme, 0 divergence. Ecart declare dans known_differences.'
+audit_kind: manual
