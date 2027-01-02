@@ -1,0 +1,23 @@
+date: '2027-01-01'
+by: myia-ai-01:vllm
+python_sha: 4ad977a10906bb26f0cbcc1ebd9cfe214e8e9c3b
+csharp_sha: 37aae4f1ee5782495523d3e4c1c2f17e5e4a7500
+content_python_sha: 954c97647853c060d3deb40c76ce254c09929c0e51978396ee4c9ea292186d5f
+content_csharp_sha: 308bd7c85b1cc38e44b3ed3b3c54b766a96165f055b1804c865bd233594e345d
+rust_sha: 70ce9559a1e5a91acb9b8aedb6252fa3ccd2e460
+content_rust_sha: 9e17e81cdc21c1f7dea6a2b2a7904882aaedd64971dced389a48933c1b63431d
+reason: 'Audit de premiere main des trois carnets apres fusion de la tete 51825403a6
+  de #36399 dans la branche de #36461 : seul le jumeau C# a bouge -- son bloc figure
+  passe des indices 23/24/25 a 22/23/24 comme le Python (sa lecture du resultat pour
+  c = 10 passe de 22 a 25, meme nombre de cellules, 51) et sa cellule 23 imprime la
+  ligne Python « figure : franchissement pour c = 10 entre m = 125 (borne 133.033
+  > circuit 132.969) et m = 126 (borne 133.326 < circuit 133.980) » au lieu de « figure
+  : 4095 points, m de 2 a 4096 ; plus grand m ou B_10 depasse le circuit de Ryser
+  : 125 » ; Python et Rust inchanges depuis l attestation 0010. Lu sur les sorties
+  commitees : 15 cellules de code de chaque cote aux memes indices ; 12 cellules de
+  texte identiques au Python cote Rust et cote C# hors fins de ligne CRLF ; cellule
+  4 : ecart declare (ligne des imports) ; cellule 23 : ligne figure identique aux
+  trois cotes (registre de conformite c23_figure, corrige a la main au commit precedent de cette branche)
+  ; restent propres au jumeau C# les deux textes markdown de la figure et le trace
+  par matplotlib a travers le pont Python.NET.'
+audit_kind: manual

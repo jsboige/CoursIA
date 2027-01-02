@@ -430,21 +430,27 @@
           cell: 21
           pattern: "(?m:^autour\\ du\\ franchissement\\ pour\\ c\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
-    - id: c24_text
-      description: "Sortie de la cellule 24, texte identique au jumeau Python"
+    # Corrigé à la main (2027-01-01, #36461) : depuis la révision 51825403a6 du jumeau
+    # C# (#36399), son bloc figure est aux indices 22/23/24 comme le Python et sa
+    # cellule 23 imprime la même ligne (fins de ligne CRLF près) ; le côté C# est
+    # mesuré au lieu d'être déclaré absent.
+    - id: c23_figure
+      description: "« figure : franchissement pour c = 10 » de la cellule 23, même valeur sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 24
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          cell: 23
+          pattern: "(?m:figure\ :[ \t]+([^\n]*?)[ \t]*\r?$)"
           transform: text
         rust:
-          cell: 24
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          cell: 23
+          pattern: "(?m:figure\ :[ \t]+([^\n]*?)[ \t]*\r?$)"
           transform: text
         csharp:
-          absent: "La cellule C# 24 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          cell: 23
+          pattern: "(?m:figure\ :[ \t]+([^\n]*?)[ \t]*\r?$)"
+          transform: text
     - id: c27_text
       description: "Sortie de la cellule 27, texte identique au jumeau Python"
       tolerance: 0
@@ -475,82 +481,97 @@
           transform: text
         csharp:
           absent: "La cellule C# 30 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
-    - id: c30_def_beyond_c
-      description: "« def Beyond (c : » de la cellule 30, même valeur sur les trois côtés"
+    - id: c33_text
+      description: "Sortie de la cellule 33, texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 30
+          cell: 33
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 33
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 33 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c33_def_beyond_c
+      description: "« def Beyond (c : » de la cellule 33, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
           pattern: "(?m:^def\\ Beyond\\ \\(c\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 30
+          cell: 33
           pattern: "(?m:^def\\ Beyond\\ \\(c\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 30
+          cell: 33
           pattern: "(?m:^def\\ Beyond\\ \\(c\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
-    - id: c30_lecture
-      description: "« Lecture : » de la cellule 30, même valeur sur les trois côtés"
+    - id: c33_lecture
+      description: "« Lecture : » de la cellule 33, même valeur sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 30
+          cell: 33
           pattern: "(?m:^Lecture\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 30
+          cell: 33
           pattern: "(?m:^Lecture\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 30
+          cell: 33
           pattern: "(?m:^Lecture\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
-    - id: c34_text
-      description: "Sortie de la cellule 34, texte identique au jumeau Python"
+    - id: c37_text
+      description: "Sortie de la cellule 37, texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 34
+          cell: 37
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 34
+          cell: 37
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "La cellule C# 34 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
-    - id: c36_text
-      description: "Sortie de la cellule 36, texte identique au jumeau Python"
+          absent: "La cellule C# 37 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c39_text
+      description: "Sortie de la cellule 39, texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 36
+          cell: 39
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 36
+          cell: 39
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "La cellule C# 36 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
-    - id: c38_text
-      description: "Sortie de la cellule 38, texte identique au jumeau Python"
+          absent: "La cellule C# 39 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c41_text
+      description: "Sortie de la cellule 41, texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 38
+          cell: 41
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 38
+          cell: 41
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "La cellule C# 38 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "La cellule C# 41 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."

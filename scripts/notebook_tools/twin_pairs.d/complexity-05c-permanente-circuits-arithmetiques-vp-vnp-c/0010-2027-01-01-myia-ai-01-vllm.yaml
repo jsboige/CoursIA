@@ -1,0 +1,19 @@
+date: '2027-01-01'
+by: myia-ai-01:vllm
+python_sha: 4ad977a10906bb26f0cbcc1ebd9cfe214e8e9c3b
+csharp_sha: 495cf767c51e99049bb64c000822248737fa93da
+content_python_sha: 954c97647853c060d3deb40c76ce254c09929c0e51978396ee4c9ea292186d5f
+content_csharp_sha: d6d24270d737066a20cc7bf965fed905929720357c1e4328b92bb301637f898a
+rust_sha: 70ce9559a1e5a91acb9b8aedb6252fa3ccd2e460
+content_rust_sha: 9e17e81cdc21c1f7dea6a2b2a7904882aaedd64971dced389a48933c1b63431d
+reason: 'symetrique : tous les cotes ont bouge de facon equivalente (python, csharp,
+  rust) : python : cells +3, code_cells +1, code_with_outputs +1, markdown_cells +2
+  ; sections ajoutees : la figure le croisement vu en un coup dœil, lecture du resultat
+  la borne qui perd et celle qui gagne encore ; csharp : cells +3, code_cells +1,
+  code_with_outputs +1, markdown_cells +2 ; sections ajoutees : la meme confrontation
+  en une figure, lecture de la figure la borne gagne dabord puis perd ; rust : cells
+  +3, code_cells +1, code_with_outputs +1, markdown_cells +2 ; sections ajoutees :
+  la figure le croisement vu en un coup dœil, lecture du resultat la borne qui perd
+  et celle qui gagne encore. Parite structurelle plausible ; cette mesure est structurelle
+  : elle ne compare ni la valeur des sorties ni le texte des cellules.'
+audit_kind: measured
