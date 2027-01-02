@@ -1,0 +1,9 @@
+date: '2027-01-02'
+by: myia-po-2024:CoursIA
+python_sha: b4c5cd718d332d75286f6c80f85eda950004a0fb
+csharp_sha: 30a499639fa5c85fa1acc044bcce2c1a924bcac5
+content_python_sha: 83533f3174b294e6ba78ccb34725dbf31d313074aa501671682b1643e4c4fe4c
+content_csharp_sha: ad66a7f03dfa1f01b3e429a4c8d68e742da92b571f83ae78c04c4c29ead2e761
+reason: 'Balayage des referents courts du renommage #32931 : lien de navigation et
+  libelle du carnet tete-a-tete reecrits dans les deux cotes (markdown seul)'
+audit_kind: measured
