@@ -16,8 +16,8 @@ import sys
 
 import pytest
 
-# Le binding z3 est une dependance declaree de la serie Z3-API
-# (`MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/requirements.txt`). Sur un runner
+# Le binding z3 est une dependance declaree de la serie Z3
+# (`MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/requirements.txt`). Sur un runner
 # qui ne l'a pas installe, le module entier est ignore plutot que rouge : la
 # sonde s'execute la ou la serie est outillee.
 z3 = pytest.importorskip("z3")
@@ -131,12 +131,20 @@ def test_les_modeles_lisibles_sont_valides(rows: list) -> None:
 
 
 def test_les_modeles_lisibles_concordent_sur_le_corpus(rows: list) -> None:
-    """Sur ce corpus, les configurations lisibles rendent la meme solution."""
-    for entry in verdicts(rows):
-        if entry.readable_configs:
-            assert entry.readable_models_agree, (
-                f"{entry.instance} : modeles lisibles en desaccord {entry.fingerprints}"
-            )
+    """Sur l'instance a solution unique, les configurations lisibles concordent.
+
+    L'accord n'est un invariant que la ou la solution est unique
+    (SEND + MORE = MONEY) : la coloration de Petersen a 3 couleurs admet
+    plusieurs solutions valides, et les chaines rendent des colorations
+    differentes — c'est un resultat de la sonde, pas un defaut. L'ancien
+    test portait l'accord sur tout le corpus : il passait par coincidence
+    de graine (defaut de Z3) et echouait sous une graine epinglee.
+    """
+    entry = next(item for item in verdicts(rows) if item.instance == "send_more_money")
+    if entry.readable_configs:
+        assert entry.readable_models_agree, (
+            f"{entry.instance} : modeles lisibles en desaccord {entry.fingerprints}"
+        )
 
 
 def test_le_cryptarithme_a_la_solution_unique(corpus: list) -> None:

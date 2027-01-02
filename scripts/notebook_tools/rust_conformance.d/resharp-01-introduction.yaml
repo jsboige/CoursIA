@@ -14,8 +14,8 @@
 # Empreinte des lignes de tolérance lues à la génération : e2b26ef1acbd19a4
 - name: "Resharp-01-Introduction"
   family: "SymbolicAI/SMT/Resharp"
-  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Resharp/Resharp-01-Introduction-Python.ipynb
-  rust: MyIA.AI.Notebooks/SymbolicAI/SMT/Resharp/Resharp-01-Introduction-Rust.ipynb
+  python: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Resharp/Resharp-01-Introduction-Python.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Resharp/Resharp-01-Introduction-Rust.ipynb
   measures:
     - id: c1_text
       description: "Sortie de la cellule 1, texte identique au jumeau Python"

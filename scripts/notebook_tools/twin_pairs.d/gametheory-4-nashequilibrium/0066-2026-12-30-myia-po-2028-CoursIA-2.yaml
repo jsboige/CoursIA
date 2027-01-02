@@ -1,0 +1,12 @@
+date: '2026-12-30'
+by: myia-po-2028:CoursIA-2
+python_sha: d57cb7bb960e8df3fa493690320e7e4736a29e58
+csharp_sha: 33fd6d2b5618873de1894e809bd8fd397fd13654
+content_python_sha: 8702471f933e51229933c4da8e5679dabdc2309b1e1656dd31a7096be675751b
+content_csharp_sha: 921394b2d10dd09380b772369d33de7d8bdd52d8a55e8764559552b51c5b0c0a
+rust_sha: 90ad2cc2ee4eb9321948ded8de37a8171d89af8d
+content_rust_sha: a5c379c20e38abdfe39261753397d2fe8190c13841b1612d7206469800decaea
+reason: '2026-12-30 (#34920/#34466): cellule 28 Python seule, palette contourf centree
+  sur les comptes entiers; notebook Python reexecute Papermill (23 cellules code,
+  0 erreur), rendu relu: SH 2 Nash vert, PD 1 Nash bleu; C# et Rust inchanges.'
+audit_kind: measured

@@ -17,9 +17,9 @@ positives dégénérées ; toutes < 1 pt de DirAcc, consommés par le coût de t
 
 ## Hypothèse (#8607)
 
-L1-L6 du Curriculum V3 sont tous NO BEATS (overlays *trend* / *regime-sizing* sur allocation
-*risk-based*), à l'exception de **L4 (Decision Transformer)** — le seul échelon BEATS, qui
-apprend une **politique d'action** plutôt qu'une prévision de retour. Un **foundation-model
+Aucun échelon L1-L6 du Curriculum V3 ne bat sa référence : ni les overlays *trend* /
+*regime-sizing* sur allocation *risk-based*, ni **L4 (Decision Transformer)**, qui apprend une
+**politique d'action** plutôt qu'une prévision de retour. Un **foundation-model
 zero-shot** est un **troisième paradigme** : pas d'entraînement sur l'univers, pas d'overlay,
 prévision directe transférée depuis un pré-entraînement massif. La question de #8607 : un tel
 modèle bat-il majority-class sur le panier anti-biais en direction, aux **horizons longs**
@@ -106,12 +106,12 @@ future) ; une comparaison directe nécessiterait M15 fine-tuné sur le même uni
 ## Implication pour #8607 / #1409
 
 Le paradigme **foundation-model zero-shot** **ne bat pas majority-class** sur le panier
-anti-biais en direction — rejoignant L1-L6 (tous NO BEATS sauf L4-DT). Cela **renforce** la
-conclusion centrale de l'Epic #1409 : **l'alpha sur cet univers provient de politiques d'action
-apprises** (L4 Decision Transformer), **pas** d'overlays *trend*, de *sizing* régime-conditionnel,
-**ni de prévision foundation-model zero-shot**.
+anti-biais en direction — rejoignant L1-L6, dont aucun ne bat sa référence. Cela **étend** le
+constat de l'Epic #1409 : sur cet univers, ni les overlays *trend*, ni le *sizing*
+régime-conditionnel, ni les **politiques d'action apprises** (L4 Decision Transformer, NO BEATS
+sous protocole causal, #21187), **ni la prévision foundation-model zero-shot** n'ont produit d'alpha.
 
-Trois paradigmes testés, un seul BEATS (action-based, panel @10bps) : la prévision de retour/direction — qu'elle
+Trois paradigmes testés, aucun BEATS : la prévision de retour/direction — qu'elle
 vienne d'un overlay artisanal (L1-L3, L5) ou d'un foundation-model de 200M params pré-entraîné
 sur 100B séries (ce rung) — ne produit pas d'edge robuste après coûts sur cet univers.
 
@@ -134,6 +134,6 @@ sur 100B séries (ce rung) — ne produit pas d'edge robuste après coûts sur c
 - Chronos-Bolt: Amazon Science, 2025 — 250× plus rapide, tokenisation continue.
 - Kronos (AAAI 2026) — shiyu-coder/Kronos, K-lines OHLCV.
 - M15 LSTM (KEEPER Gate V2) : [`docs/M15_LSTM_RV.md`](M15_LSTM_RV.md) (crypto, vol-forecasting).
-- L4 Decision Transformer (BEATS du ladder, panel @10bps ; OOT réel NO-BEATS) : [`docs/L4_decision_transformer.md`](L4_decision_transformer.md).
+- L4 Decision Transformer (NO BEATS, 0/25, sous protocole causal) : [`docs/L4_decision_transformer.md`](L4_decision_transformer.md).
 - L6 HMM regime-sizing (dernier rung NO BEATS avant spin-out) : [`docs/L6_hmm_regime_sizing.md`](L6_hmm_regime_sizing.md).
 - Spin-out : issue #8607. Epic parent parqué : #1409.

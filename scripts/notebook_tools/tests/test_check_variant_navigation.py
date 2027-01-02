@@ -81,7 +81,11 @@ class VariantNavigationFixture(unittest.TestCase):
         self.registry = self.root / "registry"
         (self.registry / "probas-1-setup").mkdir(parents=True)
         (self.registry / "probas-1-setup.yaml").write_text(ENTRY, encoding="utf-8")
-        (self.registry / "probas-1-setup" / "0001-audit.yaml").write_text(AUDIT, encoding="utf-8")
+        # Nom de fichier d'audit conforme a AUDIT_NAME_RE (`NNNN-YYYY-...`) :
+        # c'est ce nom que l'organe reconnait pour reconstituer `audits:`.
+        (self.registry / "probas-1-setup" / "0001-2026-11-26-myia-po-2026-CoursIA-2.yaml").write_text(
+            AUDIT, encoding="utf-8"
+        )
 
         # Cote Python : en-tete canonique pointant vers le jumeau C#.
         _write_nb(
@@ -335,6 +339,86 @@ class TestCleDeNotion(unittest.TestCase):
         self.assertNotEqual(
             notion_key(f"{PY_DIR}/PyMC-01-Setup-Python.ipynb", dirs),
             notion_key(f"{CS_DIR}/Infer-02-Gaussian-Mixtures-CSharp.ipynb", dirs),
+        )
+
+
+class TestDeclarationNegative(VariantNavigationFixture):
+    """« Variante jumelle : aucune » : le carnet declare lui-meme n'avoir
+    pas de jumeau. La navigation ne peut pas en deduire une paire."""
+
+    def _ecrire_sans_jumeau(self) -> str:
+        py = f"{PY_DIR}/PyMC-03-Sans-Jumeau-Python.ipynb"
+        cs = f"{CS_DIR}/Infer-03-Sans-Jumeau-CSharp.ipynb"
+        _write_nb(
+            self.root / py,
+            _nb(
+                "# PyMC-03\n\n**Variante jumelle** : aucune — ce carnet est sans "
+                "paire ; il illustre le noyau analytique que NUTS approxime.\n"
+            ),
+        )
+        _write_nb(self.root / cs, _nb("# Infer-03\n"))
+        readme = self.root / "MyIA.AI.Notebooks/Probas/README.md"
+        readme.write_text(
+            "# Probas\n\n"
+            "| 03 | [C#](Infer/Infer-03-Sans-Jumeau-CSharp.ipynb) · "
+            "[Python](PyMC/PyMC-03-Sans-Jumeau-Python.ipynb) |\n",
+            encoding="utf-8",
+        )
+        return py
+
+    def test_paire_avec_un_carnet_sans_jumeau_nest_pas_un_finding(self):
+        py = self._ecrire_sans_jumeau()
+        findings, stats = self._verify()
+        non_attestees = self._kinds(findings, "UNATTESTED_PAIR")
+        self.assertEqual(
+            [],
+            [f for f in non_attestees if "Sans-Jumeau" in f["detail"]],
+            f"une declaration « sans jumeau » exclut la paire : {non_attestees}",
+        )
+        self.assertGreaterEqual(stats["pairs_declares_sans_jumeau"], 1)
+        self.assertIn(py, self.root.as_posix() + "/" + py)
+
+    def test_declaration_negative_ne_produit_pas_de_lien_casse(self):
+        self._ecrire_sans_jumeau()
+        findings, _ = self._verify()
+        casses = self._kinds(findings, "BROKEN_LINK")
+        self.assertEqual(
+            [],
+            [f for f in casses if "Sans-Jumeau" in f["detail"]],
+            f"une declaration negative ne cible rien : {casses}",
+        )
+
+
+class TestTypeParRelation(VariantNavigationFixture):
+    """Le type de correspondance est porte par la RELATION, pas par la notion :
+    une notion peut porter deux relations de types differents."""
+
+    def test_chaque_entete_confronte_a_sa_propre_relation(self):
+        cs2 = f"{CS_DIR}/Infer-01-Setup-Port-CSharp.ipynb"
+        _write_nb(
+            self.root / cs2,
+            _nb(
+                "# Infer-01 port\n\n**Variante jumelle** : [PyMC-01-Setup-Python]"
+                "(../PyMC/PyMC-01-Setup-Python.ipynb)"
+                f" — correspondance : {TYPE_PROGRESSION} · noyau : `.net-csharp`\n",
+                kernel=".net-csharp",
+            ),
+        )
+        # Seconde entree de la MEME notion (meme pivot python), de type
+        # different : le portage reecrit a la main vaut « meme progression ».
+        (self.registry / "probas-1-setup-port.yaml").write_text(
+            ENTRY.replace(
+                f"  csharp: {CS_NOTEBOOK}",
+                f"  csharp: {cs2}",
+            ).replace("parity_level: native-both", "parity_level: surface"),
+            encoding="utf-8",
+        )
+        findings, _ = self._verify()
+        mm = self._kinds(findings, "TYPE_MISMATCH")
+        self.assertEqual(
+            [],
+            mm,
+            f"chaque en-tete doit etre confronte a sa relation : {mm}",
         )
 
 

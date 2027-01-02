@@ -126,7 +126,9 @@ def lanes_en_file(draw: dict | None) -> dict[int, str]:
         return {}
     porteur: dict[int, str] = {}
     for lane, bloc in (draw.get("lanes") or {}).items():
-        for item in bloc.get("queue") or []:
+        # Claims puis reservations : un grain reserve est porte par sa lane,
+        # pas libre (revue G5).
+        for item in (bloc.get("queue") or []) + (bloc.get("reservations") or []):
             num = item.get("number")
             if isinstance(num, int):
                 porteur.setdefault(num, lane)

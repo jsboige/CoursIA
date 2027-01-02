@@ -80,12 +80,13 @@ allocation + execution gate) **does not beat S4 v2 alone**.
 
 ## Implication for Ladder (#1409)
 
-L5 closes the composite branch of the ladder: with L1, L2, L3, L5 all NO BEATS
-and L4 (Decision Transformer, action-based) the only BEATS, the evidence says
-**alpha on this universe comes from learned action policies, not from trend
-overlays or vol conditioning on top of risk-based allocation**. Vol-targeting
-remains worth keeping as a *risk* overlay (finding 2) for any production
-candidate built on L4 or S4 v2.
+L5 closes the composite branch of the ladder: no rung from L1 to L5 beats its
+reference. That includes L4 (Decision Transformer, action-based), whose first
+BEATS verdict used realized future returns as an input; under the causal protocol
+it is NO BEATS, 0/25 (#21187). **On this universe, neither learned action
+policies, nor trend overlays, nor vol conditioning on top of risk-based
+allocation produced alpha**. Vol-targeting remains worth keeping as a *risk*
+overlay (finding 2) for any production candidate built on S4 v2.
 
 ## Data
 

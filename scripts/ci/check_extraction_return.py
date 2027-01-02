@@ -56,8 +56,8 @@ import sys
 # Chemins des cinq sous-modules (source : `.gitmodules`).
 SUBMODULE_PATHS = (
     "MyIA.AI.Notebooks/Search/MetaGeneticSharp",
-    "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq",
-    "MyIA.AI.Notebooks/SymbolicAI/SMT/Automata",
+    "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3.Linq",
+    "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Automata",
     "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentum",
     "MyIA.AI.Notebooks/GenAI/SemanticKernel/semantic-fleet",
 )

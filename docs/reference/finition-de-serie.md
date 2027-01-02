@@ -1,6 +1,6 @@
 # Finition de série : critères de sortie
 
-> REFERENCE — vivante — dernière révision 2026-11-11
+> REFERENCE — vivante — dernière révision 2026-12-31
 
 Régime validé par le mainteneur le 2026-10-05 (issue de suivi #19297). Une série passe en **finition** quand on cesse d'y ajouter des carnets pour la rendre lisible de bout en bout. Elle en sort quand les critères ci-dessous sont remplis.
 
@@ -20,7 +20,7 @@ Régime validé par le mainteneur le 2026-10-05 (issue de suivi #19297). Une sé
    Le tableau récapitulatif de fin de section majeure (déjà exigé) reste en place : « À retenir » le complète, il ne le remplace pas.
 3. **Capstone, là où il vient naturellement.** Un carnet qui réinvestit plusieurs carnets de la série sur un problème plus grand. Il n'est pas exigé dans une série où aucun problème ne s'y prête. Si la série n'en a pas, son README le dit en une phrase.
 
-Au niveau du dépôt : un **parcours 0 de 2 h**, tiré du chemin local existant (Search → Sudoku → ML, README racine) et chronométré, est proposé en entrée.
+Au niveau du dépôt : un **parcours 0 de 2 h**, tiré du chemin local existant (Search → ML, README racine) et chronométré, est proposé en entrée.
 
 ## Comment appliquer
 

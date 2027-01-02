@@ -1,0 +1,10 @@
+date: '2027-01-02'
+by: myia-po-2024:CoursIA
+python_sha: 70709bdd7151decde90d2316b60eeb885f4e6e9b
+csharp_sha: 6f9b1472fbda2c08acd656b0df6c57534c36f021
+content_python_sha: e356bae22968cada0eabc45f8d1dd19854f63bb8a5df2a99f96a5e122624ec03
+content_csharp_sha: b2492e7760f8da77407f904a07aab103344da4316b8331a383731b9b11979b14
+reason: 'accration P20 de #28905 : section des trois registres ajoutee aux jumeaux
+  Python et C# (consigne, cellule de code, lecture), trois carnets re-executes ; sorties
+  de la nouvelle cellule identiques dans les trois langues'
+audit_kind: manual

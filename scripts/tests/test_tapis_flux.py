@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import sys
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "coordination"))
@@ -237,7 +237,12 @@ def _historique(monkeypatch, entrees: list[list], parents: dict | None) -> None:
     monkeypatch.setattr(tapis_simple, "lire_historique",
                         lambda dossier: {"recentes": {i: e for i, e in enumerate(entrees)}})
     monkeypatch.setattr(tapis_simple, "lister_parents", lambda *a, **k: parents)
-    monkeypatch.setattr(tf, "commentaires_gh", lambda n: [commentaire(flux())])
+    # Echeance relative a l'horloge du processus : la date absolue
+    # 2027-01-31 est passee sous freezeclock (horloge +366 jours) et
+    # `expire` court-circuite le verdict attendu (#36374).
+    echeance = (datetime.now(UTC) + timedelta(days=30)).strftime("%Y-%m-%d")
+    monkeypatch.setattr(
+        tf, "commentaires_gh", lambda n: [commentaire(flux(echeance=echeance))])
 
 
 def test_main_mesure_avec_la_famille_du_parent(monkeypatch, capsys):

@@ -51,6 +51,21 @@ CI_ROOTS = (
 )
 CI_FILES = (Path(".pre-commit-config.yaml"),)
 
+# Artefacts de build local : ils ne sont pas des citations de CI. La collecte
+# parcourait *tout* fichier des racines CI, donc les `__pycache__/*.pyc`
+# produits par un simple `python` local etaient comptes comme des citations --
+# et la page derivee devenait dependante de la machine (le `--check` echouait
+# sur un poste ayant execute Python, jamais sur le runner propre du cron).
+DOSSIERS_ARTIFACTS = ("__pycache__",)
+SUFFIXES_ARTIFACTS = frozenset({".pyc", ".pyo"})
+
+
+def _est_artifact_local(path: Path) -> bool:
+    """Un artefact de build local n'est jamais une citation de CI."""
+    if any(part in DOSSIERS_ARTIFACTS for part in path.parts):
+        return True
+    return path.suffix in SUFFIXES_ARTIFACTS
+
 
 def find_root(start: Path | None = None) -> Path:
     """Racine du depot (deux niveaux au-dessus de ce fichier)."""
@@ -158,7 +173,7 @@ def collect_references(root: Path, tools: list[Path]) -> tuple[dict[str, list[st
         if not base.exists():
             continue
         for path in sorted(base.rglob("*")):
-            if path.is_file():
+            if path.is_file() and not _est_artifact_local(path):
                 ci_files.append(path)
                 ci_labels[path] = path.relative_to(root).as_posix()
     for rel in CI_FILES:

@@ -103,11 +103,11 @@ prouvée en Lean — en gardant chaque barreau exécutable : un carnet, un moteu
 | GOL-03 | [GOL-03-Vie-Lean](GOL-03-Vie-Lean.ipynb) | Le Jeu de la Vie **calculé par le noyau Lean** : représentation de la grille, règle, moteur d'évolution, configurations stables et oscillateurs | `lean4-wsl` |
 | GOL-04 | [GOL-04-Canons-Python](GOL-04-Canons-Python.ipynb) | Reconnaître un motif par sa période et son transitoire, puis le générer par recherche bornée — le canon comme témoin vérifié | `python3` |
 | GOL-05 | [GOL-05-Pattern-Tour-Lean](GOL-05-Pattern-Tour-Lean.ipynb) | La tournée des motifs : parcourir les déclarations du lake `conway_lean` et les interroger une à une | `lean4-wsl` |
-| GOL-06 | [GOL-06-Translateur-Life-Python](GOL-06-Translateur-Life-Python.ipynb) · [jumeau C#](GOL-06-Translateur-Life-CSharp.ipynb) | Synthétiser un translateur de Life sur grille bornée — la construction elle-même, sans son certificat | `python3-lean` |
+| GOL-06 | [GOL-06-Translateur-Life-Python](GOL-06-Translateur-Life-Python.ipynb) · [jumeau C#](GOL-06-Translateur-Life-CSharp.ipynb) · [jumeau Rust](GOL-06-Translateur-Life-Rust.ipynb) | Synthétiser un translateur de Life sur grille bornée — la construction elle-même, sans son certificat | `python3-lean` |
 | GOL-07 | [GOL-07-Hashlife-Correctness-Lean](GOL-07-Hashlife-Correctness-Lean.ipynb) | La correction de Hashlife **comme théorème Lean** : l'algorithme et sa preuve dans le même carnet | `lean4-wsl` |
 | GOL-08 | [GOL-08-Loi-II-Translateur-Life-Python](GOL-08-Loi-II-Translateur-Life-Python.ipynb) · [jumeau Rust](GOL-08-Loi-II-Translateur-Life-Rust.ipynb) | La Loi II sur substrat Life : synthétiser un translateur, et scopé son certificat d'impossibilité — [approfondissement GOL-08b](#autour-de-gol-08--formaliser-le-certificat) | `python3` |
 | GOL-09 | [GOL-09-Perplexite-Structurelle-Hashlife-Python](GOL-09-Perplexite-Structurelle-Hashlife-Python.ipynb) | La perplexité structurelle Hashlife, mesure de la taille comprimée des trajectoires et du coût en temps (exposant α HashLife) | `python3` |
-| GOL-10 | [GOL-10-Fractran-Python](GOL-10-Fractran-Python.ipynb) · [jumeau Rust](GOL-10-Fractran-Rust.ipynb) | Calculer avec des fractions : registres premiers, Fibonacci, Collatz et compilation de machines de Minsky ; **§ 5 bis** : densité positive Collatz en Lean (`AxiomMath/CollatzPositiveDensity`) — *mesure finie* (≈ 1 des `n < 10⁴` convergent) vs *garantie asymptotique* (minorant `⌊N/2^2^2^163⌋` = 0 à toute échelle accessible) | `python3` |
+| GOL-10 | [GOL-10-Fractran-Python](GOL-10-Fractran-Python.ipynb) · [jumeau Rust](GOL-10-Fractran-Rust.ipynb) · [jumeau C#](GOL-10-Fractran-CSharp.ipynb) | Calculer avec des fractions : registres premiers, Fibonacci, Collatz et compilation de machines de Minsky ; **§ 5 bis** : densité positive Collatz en Lean (`AxiomMath/CollatzPositiveDensity`) — *mesure finie* (≈ 1 des `n < 10⁴` convergent) vs *garantie asymptotique* (minorant `⌊N/2^2^2^163⌋` = 0 à toute échelle accessible) | `python3` |
 | GOL-11 | [GOL-11-Vie-dans-la-vie-Python](GOL-11-Vie-dans-la-vie-Python.ipynb) · [jumeau Rust](GOL-11-Vie-dans-la-vie-Rust.ipynb) | L'émergence **mesurée** : la chute du bruit d'un champ aléatoire vers un régime vivant persistant et reproductible | `python3` |
 | GOL-12 | [GOL-12-Hypergraphe-Physique-Python](GOL-12-Hypergraphe-Physique-Python.ipynb) | Le **modèle de physique** sur un second terrain : la réécriture d'hypergraphes, l'espace multiway mesuré comme non réductible, et le graphe causal reconstruit depuis le registre de jetons | `python3` |
 | GOL-13 | [GOL-13-Metamathematique-Empirique-Python](GOL-13-Metamathematique-Empirique-Python.ipynb) | Le réseau de preuves comme objet d'étude : imports du lac Conway, petit graphe de théorèmes, frontière entre mesure et intelligibilité | `python3` |
@@ -129,7 +129,7 @@ GOL-08 s'adresse à qui veut la Loi II ; son prolongement GOL-08b (le certificat
 
 Les voisins hors sous-série : [Lean-16](../../../SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb)
 (l'homme et l'œuvre, en amont), [Lean-16b](../../../SymbolicAI/Lean/Lean-16b-Conway-FRACTRAN-Lean.ipynb)
-(FRACTRAN sur kernel Lean natif, dont GOL-10 est le compagnon Python) et [Lean-13e](../../../SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb) (libre arbitre),
+(FRACTRAN sur kernel Lean natif, dont GOL-10 est le compagnon Python) et [Lean-13e](../../Physique/InformationQuantique/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb) (libre arbitre),
 puis [Lean-17](../../../SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb) (pont vers les nœuds).
 Côté GameTheory, le chemin minimal (escalier Metajeux) précède GOL-08 :
 [Metajeux-04](../../../GameTheory/Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb).
@@ -243,12 +243,12 @@ et GOL-03 ; GOL-08 et GOL-08b se lisent ensemble.
   : apprendre un AFD par requêtes plutôt que le donner explicitement.
 - [Lean-14 — finitude et dérivées](../../../SymbolicAI/Lean/Lean-14-Finiteness-Derivatives-Lean-Python.ipynb)
   : la route algébrique des dérivées de Brzozowski et son pendant formel.
-- [Z3-04 — chaînes et regex](../../../SymbolicAI/SMT/Z3-API/Z3-04-Strings-Regex-Python.ipynb) : le
+- [Z3-04 — chaînes et regex](../../../SymbolicAI/SolveursSMT/Z3/Z3-04-Strings-Regex-Python.ipynb) : le
   même objet, mais comme contrainte que le solveur décide plutôt que comme programme qu'on
   exécute — le pendant symbolique des conversions d'`Automata-02`.
 - [Lean-16](../../../SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb),
   [Lean-16b](../../../SymbolicAI/Lean/Lean-16b-Conway-FRACTRAN-Lean.ipynb),
-  [Lean-13e](../../../SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb),
+  [Lean-13e](../../Physique/InformationQuantique/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb),
   [Lean-17](../../../SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb),
   [Lean-39 — capstone GOL](../../../SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb) : les carnets
   Lean voisins de la sous-série GOL (l'homme et l'œuvre, FRACTRAN sur kernel Lean, libre

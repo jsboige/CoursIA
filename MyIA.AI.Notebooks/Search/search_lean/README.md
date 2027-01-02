@@ -77,7 +77,8 @@ opérationnelle : ils portent sur les chemins et le coût optimal.
 - [`Astar/OptimalCost.lean`](Astar/OptimalCost.lean) — `Reaches`, `optimalCost`, suppression des boucles, `exists_optimal_pathFrom` (atteinte), `optimal_suffix_le`.
 - [`Astar/Consistency.lean`](Astar/Consistency.lean) — `consistent_implies_path_bound` (consistance ⟹ admissibilité, téléscopage), `consistent_prefix_bound`, `consistent_implies_f_monotone`, `consistent_le_optimalCost`.
 - [`Astar/Examples.lean`](Astar/Examples.lean) — témoins contrôlés sur `u --0--> v --2--> w` : arc absent rejeté, arc de poids nul accepté, chaîne valide, but inatteignable, consistance restreinte aux arcs existants.
-- [`Astar/SearchState.lean`](Astar/SearchState.lean) — transitions relationnelles, invariants de validité sur les exécutions finies et témoins de sélection ; optimalité et terminaison restent ouvertes.
+- [`Astar/SearchState.lean`](Astar/SearchState.lean) — transitions relationnelles, invariants de validité sur les exécutions finies et témoins de sélection.
+- [`Astar/Termination.lean`](Astar/Termination.lean) — terminaison de la variante `graphNoReopen` sur un type de sommets fini, par mesure lexicographique (`NoReopenMeasure`) ; complétude et optimalité d'une exécution restent ouvertes.
 - Fichiers jumeaux anglais `_en.lean` pour chaque module (convention #4980, même corps hors docstrings).
 - [`Szpiro.lean`](Szpiro.lean) / [`Szpiro_en.lean`](Szpiro_en.lean) — ancrage Mathlib des bornes de Pasten 2026 (#16549, voir section dédiée).
 
@@ -282,7 +283,8 @@ Ce livrable couvre les phases 1-3 (#4048) :
 Phases suivantes (suivi #4048, #34880) :
 
 - [x] Modèle relationnel partiel de sélection, frontière, sommets fermés et arrêt ; validité des chemins renvoyés sur les exécutions finies (`Astar/SearchState.lean`).
-- [ ] File exécutable, terminaison, complétude et preuve « A* renvoie un chemin optimal ».
+- [x] Terminaison de la variante `graphNoReopen` sur un type de sommets fini, par mesure lexicographique (`Astar/Termination.lean`).
+- [ ] File exécutable, complétude et preuve « A* renvoie un chemin optimal ».
 - [ ] Compléter la politique avec réouverture : génération des successeurs et comparaison des meilleurs coûts connus.
 
 ## Références

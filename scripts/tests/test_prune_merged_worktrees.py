@@ -929,7 +929,11 @@ class TestMaxPrOpenDays:
 
     def test_activity_age_from_lane_owner_marker(self, tmp_path):
         (tmp_path / ".lane-owner").write_text("lane", encoding="utf-8")
-        assert pmw.recent_activity_age_hours(str(tmp_path)) < 0.1
+        # `now` = mtime reel du marqueur : sans injection, l'age calcule
+        # depuis time.time() gelee depasserait 0.1 h (#36374).
+        age = pmw.recent_activity_age_hours(
+            str(tmp_path), now=(tmp_path / ".lane-owner").stat().st_mtime)
+        assert age < 0.1
 
     def test_activity_age_is_infinite_for_an_unreadable_path(self, tmp_path):
         # Aucune activite prouvable : le worktree n'est pas protege par la
