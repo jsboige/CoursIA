@@ -1,0 +1,168 @@
+# Conformité différentielle de PT-01-intro_post_training (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Empreinte des lignes de tolérance lues à la génération : 44136fa355b3678a
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c3: figure côté Python, 1 ligne(s) de son texte mesurée(s)
+#   - c6: figure côté Python, 6 ligne(s) de son texte mesurée(s)
+#   - c11: figure côté Python, aucune ligne chiffrée à comparer
+#   - c17: figure côté Python, 1 ligne(s) de son texte mesurée(s)
+- name: "PT-01-intro_post_training"
+  family: "GenAI/PostTraining"
+  python: MyIA.AI.Notebooks/GenAI/PostTraining/PT-01-intro_post_training-Python.ipynb
+  rust: MyIA.AI.Notebooks/GenAI/PostTraining/PT-01-intro_post_training-Rust.ipynb
+  measures:
+    - id: c3_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Frise\\ generee\\ :\\ 6\\ jalons\\ 2017\\-2025\\.)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Frise\\ generee\\ :\\ 6\\ jalons\\ 2017\\-2025\\.)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c6_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 6"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Technique\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Signal\\ \\ Modeles\\ actifs\\ \\ \\ \\ \\ \\ \\ RM\\ appris\\ Critic\\ Annotation\\ humaine\\ VRAM\\ relative\\ \\(Qwen\\-0\\.5B\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Technique\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Signal\\ \\ Modeles\\ actifs\\ \\ \\ \\ \\ \\ \\ RM\\ appris\\ Critic\\ Annotation\\ humaine\\ VRAM\\ relative\\ \\(Qwen\\-0\\.5B\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c6_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 6"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(SFT\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\(prompt,\\ reponse\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ non\\ \\ \\ \\ non\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ reponses\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.0x)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(SFT\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\(prompt,\\ reponse\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ non\\ \\ \\ \\ non\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ reponses\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.0x)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c6_fig3
+      description: "Ligne 3 du texte imprimé avec la figure de la cellule 6"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(RLHF\\ \\(PPO\\)\\ preferences\\ \\->\\ RM\\ \\->\\ reward\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ OUI\\ \\ \\ \\ OUI\\ \\ \\ \\ \\ \\ \\ \\ preferences\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3\\.5x)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(RLHF\\ \\(PPO\\)\\ preferences\\ \\->\\ RM\\ \\->\\ reward\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ OUI\\ \\ \\ \\ OUI\\ \\ \\ \\ \\ \\ \\ \\ preferences\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3\\.5x)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c6_fig4
+      description: "Ligne 4 du texte imprimé avec la figure de la cellule 6"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(DPO\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ preferences\\ \\(pair\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ non\\ \\ \\ \\ non\\ \\ \\ \\ \\ \\ \\ \\ preferences\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.4x)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(DPO\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ preferences\\ \\(pair\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ non\\ \\ \\ \\ non\\ \\ \\ \\ \\ \\ \\ \\ preferences\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.4x)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c6_fig5
+      description: "Ligne 5 du texte imprimé avec la figure de la cellule 6"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(GRPO\\ \\ \\ \\ \\ reward\\ \\(group\\-relative\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ OUI\\ \\(optionnel\\)\\ \\ \\ \\ non\\ \\ \\ \\ \\ \\ \\ \\ preferences\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.8x)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(GRPO\\ \\ \\ \\ \\ reward\\ \\(group\\-relative\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ OUI\\ \\(optionnel\\)\\ \\ \\ \\ non\\ \\ \\ \\ \\ \\ \\ \\ preferences\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.8x)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c6_fig6
+      description: "Ligne 6 du texte imprimé avec la figure de la cellule 6"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(RLVR\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ verificateur\\ exact\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ non\\ \\ \\ \\ non\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ AUCUNE\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.6x)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(RLVR\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ verificateur\\ exact\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ non\\ \\ \\ \\ non\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ AUCUNE\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.6x)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c8_text
+      description: "Sortie de la cellule 8, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c13_text
+      description: "Sortie de la cellule 13, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c17_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 17"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Arbre\\ de\\ decision\\ genere\\ :\\ 3\\ questions,\\ 4\\ feuilles\\ methode\\.)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Arbre\\ de\\ decision\\ genere\\ :\\ 3\\ questions,\\ 4\\ feuilles\\ methode\\.)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c19_text
+      description: "Sortie de la cellule 19, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
