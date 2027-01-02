@@ -10,7 +10,7 @@ reason: '2027-01-02 (myia-po-2027:CoursIA, issue #30636, tranche 3 des 3 -- port
   (HDF, NOR, IDF, GES, BRE, PDL, CVL, BFC, NAQ, ARA, OCC, PACA, COR), quatre couleurs,
   23 contraintes de difference, la Corse sans voisine. PORTEE MESUREE du diff C# (blob
   de contenu 9f0f973c1346 -> a5e43a94) : 14 cellules de code reecrites en place (les
-  cellules 9, 11, 14, 17, 22, 29, 32, 34, 36, 38, 40, 43, 46, 48) et 23 cellules de
+  cellules 9, 11, 14, 17, 22, 29, 32, 34, 36, 38, 40, 43, 46, 48) et 21 cellules de
   markdown reecrites en place ; 0 cellule inseree, 0 cellule supprimee, 64 cellules
   avant comme apres. Re-execution complete sous le noyau .net-csharp : 25 cellules
   de code, 25 succes, 0 erreur, execution_count renseigne partout (Choco-solver 4.10.17
