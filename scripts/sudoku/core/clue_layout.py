@@ -20,6 +20,12 @@ de la serie : `corpus.search_effort` et `corpus.count_solutions`. Ce module
 n'ecrit ni solveur ni mesure de difficulte : il prepare des grilles et lit les
 deux organs.
 
+Deux modules voisins portent la suite, extraits pour la taille (le cliquet de
+taille des scripts, #26364, refuse un script neuf de plus de 800 lignes) :
+`clue_disposition.py` pour la mesure de la disposition, `clue_corpus.py` pour
+la description de la disposition dans les corpus de la serie. Les trois
+modules exposent la meme chose qu'avant la scission.
+
 **Organe, pas second solveur.** La propagation, la recherche MRV et le
 denombrement des solutions viennent de `solvers.py` via `corpus.py`, l'organe
 canonique de la serie (`solve_sudoku`, `is_valid_puzzle`) ; ce module les
@@ -56,15 +62,43 @@ except ImportError:  # import par chemin de fichier (tests) : la chaine
         search_effort,
     )
 
+try:  # import comme membre du paquet `scripts.sudoku.core`
+    from .clue_disposition import disposition_measures, unit_counts
+except ImportError:  # import par chemin de fichier (tests) : meme contournement
+    from clue_disposition import (  # type: ignore[no-redef]
+        disposition_measures,
+        unit_counts,
+    )
+
+try:
+    from .clue_corpus import corpus_disposition
+except ImportError:
+    from clue_corpus import corpus_disposition  # type: ignore[no-redef]
+
+__all__ = [
+    "CORPUS_FILES",
+    "PUZZLE_DIR",
+    "REGIMES",
+    "corpus_disposition",
+    "count_solutions",
+    "disposition_measures",
+    "format_report",
+    "format_sweep",
+    "load_corpus",
+    "measure_effect",
+    "measure_regime",
+    "measure_sweep",
+    "place_clues",
+    "sample_positions",
+    "search_effort",
+    "unit_counts",
+]
+
 #: Les trois regimes d'echantillonnage compares.
 REGIMES: tuple[str, ...] = ("disperse", "concentre", "aleatoire")
 
-#: Les quatre cadres de coin, qui portent la concentration.
-_CORNER_STACKS: tuple[int, ...] = (0, 2, 6, 8)
-
-
 # ---------------------------------------------------------------------------
-# Mesure de la disposition
+# Cadre de numerotation
 # ---------------------------------------------------------------------------
 
 
@@ -72,104 +106,6 @@ def _stack_of(cell: int) -> int:
     """Numero du cadre (0 a 8) d'une case, en numerotation ligne majeure."""
     return (cell // 9 // 3) * 3 + (cell % 9) // 3
 
-
-def unit_counts(puzzle: Sequence[int] | np.ndarray) -> dict[str, list[int]]:
-    """Repartit les indices sur les lignes, les colonnes et les cadres.
-
-    Les compteurs sont des **nombres d'indices**, pas des sommes de
-    valeurs : une ligne qui porte les indices 7 et 2 compte pour deux
-    indices, pas pour neuf.
-
-    Args:
-        puzzle: tableau de 81 entiers, 0 pour une case vide.
-
-    Returns:
-        Trois listes de neuf compteurs : `rows`, `cols`, `stacks`.
-    """
-    grid = np.asarray(puzzle, dtype=np.int64).reshape(9, 9)
-    filled = (grid != 0).astype(np.int64)
-    return {
-        "rows": [int(v) for v in filled.sum(axis=1)],
-        "cols": [int(v) for v in filled.sum(axis=0)],
-        "stacks": [int(v) for v in filled.reshape(3, 3, 9).sum(axis=2).reshape(-1)],
-    }
-
-
-def _entropy(counts: Sequence[int]) -> float:
-    """Entropie de Shannon normalisee d'une repartition de compteurs.
-
-    L'entropie vaut 0 quand tous les indices sont dans une seule unite, et 1
-    quand ils sont repartis egalement sur toutes les unites. La normalisation
-    utilise le logarithme de la taille de l'echantillon : `log2(9)` pour les
-    lignes, les colonnes et les cadres, `log2(27)` pour les trois familles
-    reunies.
-
-    Args:
-        counts: compteurs positifs ou nuls.
-
-    Returns:
-        L'entropie normalisee, dans `[0, 1]`.
-    """
-    total = sum(counts)
-    if total == 0:
-        return 0.0
-    n_units = len(counts)
-    entropy = 0.0
-    for value in counts:
-        if value <= 0:
-            continue
-        p = value / total
-        entropy -= p * math.log2(p)
-    return entropy / math.log2(n_units)
-
-
-def disposition_measures(puzzle: Sequence[int] | np.ndarray) -> dict[str, Any]:
-    """Mesure la disposition des indices d'une grille.
-
-    Ce que la mesure ajoute au compte des indices : comment ils sont
-    repartis. Une unite **vide** (aucun indice) et une unite a **un seul**
-    indice ne sont pas la meme chose ; l'**ecart** entre l'unite la plus
-    chargee et la moins chargee non plus ; l'**entropie** de la repartition
-    non plus.
-
-    Args:
-        puzzle: tableau de 81 entiers, 0 pour une case vide.
-
-    Returns:
-        Un dictionnaire de mesures : `clues`, les trois repartitions, les
-        ecarts, les comptes d'unites vides et a un seul indice, les entropies
-        par famille et sur les vingt-sept unites, et la part des indices
-        portes par les quatre cadres de coin.
-    """
-    grid = np.asarray(puzzle, dtype=np.int64).reshape(9, 9)
-    counts = unit_counts(puzzle)
-    rows, cols, stacks = counts["rows"], counts["cols"], counts["stacks"]
-    all_units = rows + cols + stacks
-    corner = sum(
-        int((grid[(s // 3) * 3 : (s // 3) * 3 + 3, (s % 3) * 3 : (s % 3) * 3 + 3] != 0).sum())
-        for s in _CORNER_STACKS
-    )
-    clues = int((grid != 0).sum())
-    return {
-        "clues": clues,
-        "rows": rows,
-        "cols": cols,
-        "stacks": stacks,
-        "row_spread": max(rows) - min(rows),
-        "col_spread": max(cols) - min(cols),
-        "stack_spread": max(stacks) - min(stacks),
-        "empty_rows": sum(1 for v in rows if v == 0),
-        "empty_cols": sum(1 for v in cols if v == 0),
-        "empty_stacks": sum(1 for v in stacks if v == 0),
-        "single_rows": sum(1 for v in rows if v == 1),
-        "single_cols": sum(1 for v in cols if v == 1),
-        "single_stacks": sum(1 for v in stacks if v == 1),
-        "entropy_rows": _entropy(rows),
-        "entropy_cols": _entropy(cols),
-        "entropy_stacks": _entropy(stacks),
-        "entropy_units": _entropy(all_units),
-        "corner_share": (corner / clues) if clues else 0.0,
-    }
 
 
 # ---------------------------------------------------------------------------
@@ -651,52 +587,6 @@ def format_sweep(payload: dict[str, Any]) -> str:
                  "mediane, effort des tirages resolus")
     return "\n".join(lines)
 
-
-def corpus_disposition() -> dict[str, Any]:
-    """Decrit la disposition des indices dans les corpus de la serie.
-
-    Cette description **confonde** le nombre d'indices et leur placement :
-    c'est exactement pourquoi l'experience controlee (`measure_effect`) suit.
-    Elle est publiee pour le meme motif que le protocole scelle de l'EPIC :
-    montrer ce que la donnee ne dit pas.
-
-    Returns:
-        Un dictionnaire par fichier de corpus : nombre de grilles, entropie
-        mediane des lignes et des colonnes, ecart median des cadres, part
-        mediane des indices portes par les cadres de coin, mediane des
-        decisions de recherche, nombre median d'indices, et comptage des
-        **unites vides** (lignes ou colonnes sans aucun indice) : nombre de
-        grilles qui en portent au moins une, et nombre maximal d'unites
-        vides sur une grille du corpus.
-    """
-    out: dict[str, Any] = {}
-    names = list(CORPUS_FILES) + [
-        "Sudoku_gen_facile.txt",
-        "Sudoku_gen_moyen.txt",
-        "Sudoku_gen_difficile.txt",
-    ]
-    for name in names:
-        path = PUZZLE_DIR / name
-        if not path.exists():
-            continue
-        puzzles = load_corpus(path)
-        measures = [disposition_measures(puzzle) for puzzle in puzzles]
-        efforts = [int(search_effort(puzzle)) for puzzle in puzzles]
-        efforts = [e for e in efforts if e >= 0]
-        # Unites vides : lignes et colonnes, confondues, comme dans l'experience.
-        empty_units = [m["empty_rows"] + m["empty_cols"] for m in measures]
-        out[name] = {
-            "grids": len(puzzles),
-            "median_entropy_rows": float(statistics.median(m["entropy_rows"] for m in measures)),
-            "median_entropy_cols": float(statistics.median(m["entropy_cols"] for m in measures)),
-            "median_stack_spread": float(statistics.median(m["stack_spread"] for m in measures)),
-            "median_corner_share": float(statistics.median(m["corner_share"] for m in measures)),
-            "median_decisions": float(statistics.median(efforts)) if efforts else None,
-            "median_clues": float(statistics.median(m["clues"] for m in measures)),
-            "grids_with_empty_units": sum(1 for n in empty_units if n > 0),
-            "max_empty_units": max(empty_units) if empty_units else 0,
-        }
-    return out
 
 
 def format_report(payload: dict[str, Any]) -> str:
