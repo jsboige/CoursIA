@@ -18,7 +18,7 @@
 # Valeurs non comparées (lignes de tolérance de la spec, appliquées
 # comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
 # nommée seule est masquée) :
-#   - c29_text : la cellule 29 a ete recomputee lors de l'accretion M2 (#30001) sur un siege sans clone Mathlib : les deux cotes impriment desormais la meme sequence « False / Reporte » (14 lignes comparees a l'octet pres, aucune ligne masquee).
+#   - c29_text : la cellule 29 cote Python affiche la mesure detaillee (clone trouve : True, statut : Mesure, 21 lignes) ; le cote Rust affiche le repli Reporte (14 lignes, sans clone) ; le jeton compare est fichiers_lean = 8311, les deux sequences entieres sont des ancres.
 - name: "17-l-autre-hypothese-de-riemann"
   family: "SciencesCalcul/Mathematiques/Riemann200"
   python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/17-l-autre-hypothese-de-riemann.ipynb
@@ -194,13 +194,13 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c29_text
-      description: "Sortie de la cellule 29 : séquence identique au jumeau Python après réconciliation des lignes déclarées (5 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#34482, Tolerances, cellule 26))"
+      description: "Sortie de la cellule 29 : mesure detaillee cote Python (clone trouve, statut Mesure) contre repli Reporte cote Rust ; le jeton commun compare est fichiers_lean = 8311, les deux sequences entieres servent d'ancres"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 29
-          pattern: "\\Aclone\\ de\\ Mathlib\\ trouve\\ :\\ False[ \\t]*(?:\\r\\n|\\r|\\n)statut\\ :\\ Reporte\\ \\-\\-\\ mesure\\ non\\ rejouee\\ sur\\ cette\\ machine[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ commit_court\\ =\\ 0df444a360e[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ date_clone\\ =\\ 2026\\-08\\-21[ \\t]*(?:\\r\\n|\\r|\\n)(\\ \\ fichiers_lean\\ =\\ 8311)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ declaration_WeierstrassCurve\\ =\\ Mathlib/AlgebraicGeometry/EllipticCurve/Weierstrass\\.lean:77[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ loi_de_groupe\\ =\\ \\['Affine/Point\\.lean:782',\\ 'Jacobian/Point\\.lean:588',\\ 'Projective/Point\\.lean:572'\\][ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ fichiers_WeierstrassCurve\\ =\\ 20[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ fichiers_Hasse\\ =\\ 9[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ classes_Hasse\\ =\\ \\{'derivee':\\ 4,\\ 'diagramme':\\ 5,\\ 'a_classer':\\ 0\\}[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ fichiers_Hasse_dans_EllipticCurve\\ =\\ 0[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ fichiers_WeilConjecture\\ =\\ 0[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ fichiers_WeierstrassCurve_LFunction\\ =\\ 1[ \\t]*\\s*\\Z"
+          pattern: "\\Aclone\\ de\\ Mathlib\\ trouve\\ :\\ True[ \\t]*(?:\\r\\n|\\r|\\n)statut\\ :\\ Mesure[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ Weierstrass\\.lean\\ :\\ declaration\\ 'structure\\ WeierstrassCurve'\\ ligne\\ 77[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ Weierstrass\\.lean\\ :\\ sha256\\ 471c1e8ec85a9905[ \\t]*(?:\\r\\n|\\r|\\n)(\\ \\ fichiers_lean\\ =\\ 8311)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ fichiers_WeierstrassCurve\\ =\\ 20[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ fichiers_Hasse\\ =\\ 9[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ fichiers_WeilConjecture\\ =\\ 0[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ fichiers_WeierstrassCurve_LFunction\\ =\\ 1[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ classes\\ des\\ occurrences\\ de\\ Hasse\\ :\\ \\{'derivee':\\ 4,\\ 'diagramme':\\ 5,\\ 'a_classer':\\ 0\\}[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ derivee\\ \\ \\ \\ Mathlib/Algebra/Polynomial/HasseDeriv\\.lean[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ derivee\\ \\ \\ \\ Mathlib/Algebra/Polynomial/Taylor\\.lean[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ derivee\\ \\ \\ \\ Mathlib/Algebra/Vertex/VertexOperator\\.lean[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ derivee\\ \\ \\ \\ Mathlib/RingTheory/LaurentSeries\\.lean[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ diagramme\\ \\ Mathlib/Combinatorics/SimpleGraph/Coloring/Constructions\\.lean[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ diagramme\\ \\ Mathlib/Combinatorics/SimpleGraph/CompleteMultipartite\\.lean[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ diagramme\\ \\ Mathlib/Combinatorics/SimpleGraph/CycleGraph\\.lean[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ diagramme\\ \\ Mathlib/Combinatorics/SimpleGraph/Hasse\\.lean[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ diagramme\\ \\ Mathlib/Order/Grade\\.lean[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ dossier\\ EllipticCurve\\ :\\ 19\\ fichiers,\\ dont\\ 0\\ mentionnant\\ Hasse[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ commit\\ du\\ clone\\ :\\ 0df444a360e[ \\t]*\\s*\\Z"
           transform: text
         rust:
           cell: 29
