@@ -40,9 +40,18 @@ EVAL = "eval_rl_dt"
 
 
 def _load(name: str):
-    # torch and statsmodels are imported at module scope by these scripts: the
-    # pipeline's own requirements provide them, so no test is conditionally skipped.
-    return importlib.import_module(name)
+    # torch and statsmodels are imported at module scope by these scripts.
+    # The fast lane installs neither, and this file loads the scripts
+    # dynamically, so a collection-time guard cannot see the absence: skip
+    # only the affected test instead of failing it (the heavy suite covers
+    # it). A missing module owned by the repo is not skipped -- it stays red.
+    try:
+        return importlib.import_module(name)
+    except ModuleNotFoundError as exc:
+        missing = (exc.name or "").split(".")[0]
+        if missing in {"torch", "statsmodels"}:
+            pytest.importorskip(missing)
+        raise
 
 
 def _paths(seed: int = 19016) -> list[np.ndarray]:
