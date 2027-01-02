@@ -61,6 +61,7 @@ Exit code : 0 si --check (non-bloquant), sinon 1 si un drift detecte.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import csv
 import hashlib
 import json
@@ -102,6 +103,25 @@ def normalize(text: str) -> str:
 
 def cell_hash(text: str) -> str:
     return hashlib.sha256(normalize(text).encode("utf-8")).hexdigest()[:16]
+
+
+@contextlib.contextmanager
+def large_csv_fields():
+    """Relève, le temps d'une lecture, la limite de taille de champ du lecteur CSV.
+
+    Une colonne de texte d'une cellule peut dépasser les 131 072 caractères que
+    le module ``csv`` accepte par défaut (#36669 : 140 979 caractères pour la
+    cellule ``cell-004`` de ``ICT-05c-AnalogCognitionWaves-CSharp``). Au-delà,
+    ``csv.DictReader`` lève ``_csv.Error: field larger than field limit`` et la
+    garde ne mesure plus le CSV. La limite est restaurée en sortie, quoi qu'il
+    arrive — même geste que ``check_pivot_coverage.py``.
+    """
+    previous_limit = csv.field_size_limit()
+    csv.field_size_limit(max(previous_limit, 2**31 - 1))
+    try:
+        yield
+    finally:
+        csv.field_size_limit(previous_limit)
 
 
 def _scrub_machine_paths(text: str) -> str:
@@ -209,7 +229,7 @@ def translated_notebook_path(source_path: str, lang: str, repo_root: Path) -> Pa
 def check_csv(csv_path: Path, repo_root: Path) -> list[dict]:
     """Verifie un CSV de synchro contre les notebooks courants. Retourne les anomalies."""
     anomalies: list[dict] = []
-    with csv_path.open(encoding="utf-8") as f:
+    with large_csv_fields(), csv_path.open(encoding="utf-8") as f:
         reader = csv.DictReader(f)
         rows = list(reader)
         source_cache: dict[str, dict[str, str] | None] = {}
@@ -400,7 +420,7 @@ def csv_fill_stats(csv_path: Path) -> dict[str, dict[str, int]]:
     stats: dict[str, dict[str, int]] = {}
     total = 0
     filled: dict[str, int] = {lang: 0 for lang in ALL_LANGS}
-    with csv_path.open(encoding="utf-8") as f:
+    with large_csv_fields(), csv_path.open(encoding="utf-8") as f:
         for row in csv.DictReader(f):
             if not row.get("notebook") or not row.get("cell_id"):
                 continue
@@ -568,7 +588,7 @@ def main() -> int:
         fill_by_csv[str(csv_path)] = csv_fill_stats(csv_path)
         # Collecte des notebooks référencés (pour l'étape 5 : out-of-scope
         # detection). On lit rapidement le CSV sans relancer check_csv.
-        with csv_path.open(encoding="utf-8") as f:
+        with large_csv_fields(), csv_path.open(encoding="utf-8") as f:
             for row in csv.DictReader(f):
                 nb = row.get("notebook", "")
                 if nb:

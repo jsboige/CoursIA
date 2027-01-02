@@ -244,6 +244,97 @@ def test_load_existing_csv_setdefaults_missing_columns(tmp_path):
 
 
 # --------------------------------------------------------------------------
+# load_existing_csv — champ au-delà de la limite par défaut du lecteur CSV (#36669)
+# --------------------------------------------------------------------------
+
+# Taille mesurée sur iit.csv resynchronisé : 140 979 caractères pour la cellule
+# ``cell-004`` de ``ICT-05c-AnalogCognitionWaves-CSharp`` ; la limite par défaut
+# du module ``csv`` est 131 072.
+BIG_FIELD = "x" * 140_000
+
+
+def _write_rows(path, rows):
+    with path.open("w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=e.COLUMNS, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+    return path
+
+
+def test_load_existing_csv_reads_field_over_csv_default_limit(tmp_path):
+    # T1 doit relire le CSV qu'il vient d'écrire, champ de 140 000 caractères compris.
+    p = _write_rows(tmp_path / "big.csv", [
+        _row("nb.ipynb", "c1"),
+        _row("nb.ipynb", "c2", src_hash="big", text_fr=BIG_FIELD),
+    ])
+    limit_before = csv.field_size_limit()
+    rows = e.load_existing_csv(p)
+    assert len(rows) == 2
+    assert rows[1]["text_fr"] == BIG_FIELD
+    # La limite relevée le temps de la lecture est restaurée en sortie.
+    assert csv.field_size_limit() == limit_before
+
+
+def test_load_existing_csv_restores_csv_limit_when_read_fails(tmp_path):
+    # La limite est restaurée même quand la lecture échoue.
+    limit_before = csv.field_size_limit()
+    with pytest.raises(OSError):
+        e.load_existing_csv(tmp_path / "absent.csv")
+    assert csv.field_size_limit() == limit_before
+
+
+def test_main_update_rereads_csv_with_oversized_field(tmp_path, monkeypatch):
+    # Chaîne complète du défaut : ``--update`` sur un CSV qui porte le champ. Sortie
+    # nulle, champ conservé, pivots rafraîchis.
+    nb = _write_nb(tmp_path, "nb.ipynb", [
+        {"id": "c1", "type": "markdown", "source": ["nouveau texte"]},
+        {"id": "c2", "type": "markdown", "source": [BIG_FIELD]},
+    ])
+    existing = _write_rows(tmp_path / "existing.csv", [
+        _row("nb.ipynb", "c1"),
+        _row("nb.ipynb", "c2", src_hash="big", text_fr=BIG_FIELD),
+    ])
+    monkeypatch.setattr(sys, "argv", [
+        "extract_cells_to_csv.py", str(nb), "--update", str(existing),
+        "--repo-root", str(tmp_path),
+    ])
+    assert e.main() == 0
+    previous = csv.field_size_limit()
+    csv.field_size_limit(2**31 - 1)
+    try:
+        with existing.open(encoding="utf-8", newline="") as f:
+            rows = {r["cell_id"]: r for r in csv.DictReader(f)}
+    finally:
+        csv.field_size_limit(previous)
+    assert rows["c1"]["src_hash"] == e.cell_hash("nouveau texte")
+    assert rows["c2"]["src_hash"] == e.cell_hash(BIG_FIELD)
+    assert rows["c2"]["text_fr"] == BIG_FIELD
+
+
+def test_main_full_update_rereads_csv_with_oversized_field(tmp_path, monkeypatch):
+    # Forme exacte du défaut mesuré sur iit.csv : ``--update --full`` lit d'abord le CSV
+    # pour en dériver la borne du scan. CSV déjà en synchronisation -> sortie nulle,
+    # rien de modifié.
+    (tmp_path / "serie").mkdir()
+    _write_nb(tmp_path, "serie/nb.ipynb", [
+        {"id": "c1", "type": "markdown", "source": ["texte"]},
+        {"id": "c2", "type": "markdown", "source": [BIG_FIELD]},
+    ])
+    rows = [
+        _row("serie/nb.ipynb", "c1", src_hash=e.cell_hash("texte")),
+        _row("serie/nb.ipynb", "c2", src_hash=e.cell_hash(BIG_FIELD), text_fr=BIG_FIELD),
+    ]
+    existing = _write_rows(tmp_path / "existing.csv", rows)
+    digest_before = e.cell_hash(existing.read_bytes().decode("utf-8"))
+    monkeypatch.setattr(sys, "argv", [
+        "extract_cells_to_csv.py", str(tmp_path / "serie"), "--update", str(existing),
+        "--full", "--repo-root", str(tmp_path),
+    ])
+    assert e.main() == 0
+    assert e.cell_hash(existing.read_bytes().decode("utf-8")) == digest_before
+
+
+# --------------------------------------------------------------------------
 # update_existing_csv — PRÉ-update stats, preserve T3 cols, append, orphan
 # --------------------------------------------------------------------------
 

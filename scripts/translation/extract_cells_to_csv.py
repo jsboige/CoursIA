@@ -246,14 +246,26 @@ def load_existing_csv(csv_path: Path) -> list[dict]:
     toutes les colonnes (CSV créé par une version antérieure du script), les
     clés manquantes sont remplies avec la chaîne vide pour rester compatible
     avec DictWriter.
+
+    Une colonne de texte d'une cellule peut dépasser les 131 072 caractères que
+    le lecteur CSV accepte par défaut (#36669 : 140 979 caractères pour la
+    cellule ``cell-004`` de ``ICT-05c-AnalogCognitionWaves-CSharp``). Sans cela
+    l'organe ne relit plus le CSV qu'il vient d'écrire. La limite est relevée le
+    temps de la lecture puis restaurée — même geste que
+    ``check_pivot_coverage.py``.
     """
-    with csv_path.open(encoding="utf-8", newline="") as f:
-        reader = csv.DictReader(f)
-        rows = []
-        for row in reader:
-            for col in COLUMNS:
-                row.setdefault(col, "")
-            rows.append(row)
+    previous_limit = csv.field_size_limit()
+    csv.field_size_limit(max(previous_limit, 2**31 - 1))
+    try:
+        with csv_path.open(encoding="utf-8", newline="") as f:
+            reader = csv.DictReader(f)
+            rows = []
+            for row in reader:
+                for col in COLUMNS:
+                    row.setdefault(col, "")
+                rows.append(row)
+    finally:
+        csv.field_size_limit(previous_limit)
     return rows
 
 
