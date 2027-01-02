@@ -49,7 +49,7 @@ Fidélité de la reconstitution de la scène Lego (dataset officiel NeRF, 106 vu
 
 ---
 
-## 3. Socle splats (`Gen3D-03-Gaussian-Splats-Concepts-Python.ipynb`) — reproduction **exacte**
+## 3. Socle splats (`Gen3D-02-Gaussian-Splats-Concepts-Python.ipynb`) — reproduction **exacte**
 
 Exécution fraîche sur `po-2028` (torch 2.8.0+cu126, semences du carnet inchangées, **0 `execution_count` nul, 0 erreur**), comparée aux sorties committées du dépôt.
 
@@ -83,7 +83,7 @@ Exécution fraîche sur `po-2028` (torch 2.8.0+cu126, semences du carnet inchang
 
 **Les sorties committées du carnet sont remplacées par les présentes.** La re-exécution a produit des sorties **identiques en valeur** (tableau ci-dessus) mais des **images re-encodées** et des horodatages d'exécution neufs : le carnet est committé avec ses sorties fraîches, conformément à C.2, et le tableau de mesures ci-dessus est la preuve de l'équivalence.
 
-**Un défaut de portabilité trouvé au passage, corrigé depuis.** Au moment de cette mesure, `Gen3D-05-3DGS-Optimization-Tradeoffs-Python.ipynb` posait `os.environ["CUDA_VISIBLE_DEVICES"] = "1"` dans sa première cellule. Sur une machine à **un seul GPU** — dont `po-2028` — cette ligne masquait le device et rendait le carnet inexécutable tel quel. C'était un défaut **du carnet**, pas de la machine ; il a été signalé ici plutôt que corrigé dans une PR qui aurait déformé le périmètre de ce cycle. La correction est venue avec #21699 : la première cellule **lit** désormais la sélection au lieu de la fixer — une valeur de `CUDA_VISIBLE_DEVICES` déjà imposée par l'environnement est respectée, sinon le carnet retient le GPU le plus libre (`torch.cuda.mem_get_info`). Le carnet tourne ainsi sur un poste à un seul GPU comme sur un poste à plusieurs.
+**Un défaut de portabilité trouvé au passage, corrigé depuis.** Au moment de cette mesure, `Gen3D-02c-3DGS-Optimization-Tradeoffs-Python.ipynb` posait `os.environ["CUDA_VISIBLE_DEVICES"] = "1"` dans sa première cellule. Sur une machine à **un seul GPU** — dont `po-2028` — cette ligne masquait le device et rendait le carnet inexécutable tel quel. C'était un défaut **du carnet**, pas de la machine ; il a été signalé ici plutôt que corrigé dans une PR qui aurait déformé le périmètre de ce cycle. La correction est venue avec #21699 : la première cellule **lit** désormais la sélection au lieu de la fixer — une valeur de `CUDA_VISIBLE_DEVICES` déjà imposée par l'environnement est respectée, sinon le carnet retient le GPU le plus libre (`torch.cuda.mem_get_info`). Le carnet tourne ainsi sur un poste à un seul GPU comme sur un poste à plusieurs.
 
 ---
 
@@ -91,8 +91,8 @@ Exécution fraîche sur `po-2028` (torch 2.8.0+cu126, semences du carnet inchang
 
 | Carnet | Exigence | État sur `po-2028` |
 |---|---|---|
-| `Gen3D-04-3DGS-From-Scratch-with-gsplat-Python` | moteur `gsplat` (extension CUDA compilée) | **Non exécutable ici** : `nvcc` absent, pas de chaîne CUDA installée ; l'installation du moteur est un chantier à part |
-| `Gen3D-05-3DGS-Optimization-Tradeoffs-Python` | idem | **Non exécutable ici** : même moteur. L'index de GPU codé en dur relevé lors de la mesure (§3) a été retiré par #21699 et ne bloque plus |
+| `Gen3D-02b-3DGS-From-Scratch-with-gsplat-Python` | moteur `gsplat` (extension CUDA compilée) | **Non exécutable ici** : `nvcc` absent, pas de chaîne CUDA installée ; l'installation du moteur est un chantier à part |
+| `Gen3D-02c-3DGS-Optimization-Tradeoffs-Python` | idem | **Non exécutable ici** : même moteur. L'index de GPU codé en dur relevé lors de la mesure (§3) a été retiré par #21699 et ne bloque plus |
 
 Deux observations qui valent pour la flotte, au-delà de ce poste :
 

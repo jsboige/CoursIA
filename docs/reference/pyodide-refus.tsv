@@ -8,15 +8,15 @@ MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-6-Local-Docker-Deployme
 MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-7-Terminal-Long-Runs-Python.ipynb	00-GenAI-Environment	reseau	reseau=localhost:8765
 MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-9-File-de-reservation-et-equite-Python.ipynb	00-GenAI-Environment	suffisance	suffisance=hors_serie:debt_ledger : module hors serie non livre par le bundle
 MyIA.AI.Notebooks/GenAI/3D/Gen3D-01-NeRF-Depuis-Zero-Python.ipynb	3D	gpu,reseau	gpu=torch,torch.nn,usage CUDA explicite;reseau=cseweb.ucsd.edu
-MyIA.AI.Notebooks/GenAI/3D/Gen3D-02-NeRF-Critique-Python.ipynb	3D	gpu	gpu=torch,torch.nn,usage CUDA explicite
-MyIA.AI.Notebooks/GenAI/3D/Gen3D-03-Gaussian-Splats-Concepts-Python.ipynb	3D	gpu	gpu=torch,torch.nn.functional
-MyIA.AI.Notebooks/GenAI/3D/Gen3D-04-3DGS-From-Scratch-with-gsplat-Python.ipynb	3D	gpu,import_absent,suffisance	gpu=torch,torch.nn.functional,usage CUDA explicite;import_absent=lpips;suffisance=absent_distribution:gsplat : absent de la distribution;absent_distribution:torchmetrics.functional.image : absent de la distribution
-MyIA.AI.Notebooks/GenAI/3D/Gen3D-05-3DGS-Optimization-Tradeoffs-Python.ipynb	3D	gpu,suffisance	gpu=torch,torch.nn.functional,usage CUDA explicite;suffisance=absent_distribution:gsplat : absent de la distribution
-MyIA.AI.Notebooks/GenAI/3D/Gen3D-07-Flow-Matching-Voxel-Joint-Python.ipynb	3D	gpu	gpu=torch,torch.nn
-MyIA.AI.Notebooks/GenAI/3D/Gen3D-08-Rendu-Analytique-vs-Radiance-Field-Python.ipynb	3D	gpu	gpu=torch,torch.nn,torch.nn.functional
-MyIA.AI.Notebooks/GenAI/3D/Gen3D-12-Perte-Equilibree-Voxel-Python.ipynb	3D	gpu	gpu=torch,torch.nn
-MyIA.AI.Notebooks/GenAI/3D/Gen3D-13-Jouet-64-Voxels-GPU-Python.ipynb	3D	gpu	gpu=torch,torch.nn,torch.nn.functional,usage CUDA explicite
-MyIA.AI.Notebooks/GenAI/3D/Gen3D-14-Dust-Sand3D-Programme-3D-Python.ipynb	3D	gpu,suffisance	gpu=torch,usage CUDA explicite;suffisance=absent_distribution:huggingface_hub : absent de la distribution;absent_distribution:transformers : absent de la distribution
+MyIA.AI.Notebooks/GenAI/3D/Gen3D-01b-NeRF-Critique-Python.ipynb	3D	gpu	gpu=torch,torch.nn,usage CUDA explicite
+MyIA.AI.Notebooks/GenAI/3D/Gen3D-02-Gaussian-Splats-Concepts-Python.ipynb	3D	gpu	gpu=torch,torch.nn.functional
+MyIA.AI.Notebooks/GenAI/3D/Gen3D-02b-3DGS-From-Scratch-with-gsplat-Python.ipynb	3D	gpu,import_absent,suffisance	gpu=torch,torch.nn.functional,usage CUDA explicite;import_absent=lpips;suffisance=absent_distribution:gsplat : absent de la distribution;absent_distribution:torchmetrics.functional.image : absent de la distribution
+MyIA.AI.Notebooks/GenAI/3D/Gen3D-02c-3DGS-Optimization-Tradeoffs-Python.ipynb	3D	gpu,suffisance	gpu=torch,torch.nn.functional,usage CUDA explicite;suffisance=absent_distribution:gsplat : absent de la distribution
+MyIA.AI.Notebooks/GenAI/3D/Gen3D-04-Flow-Matching-Voxel-Joint-Python.ipynb	3D	gpu	gpu=torch,torch.nn
+MyIA.AI.Notebooks/GenAI/3D/Gen3D-03-Rendu-Analytique-vs-Radiance-Field-Python.ipynb	3D	gpu	gpu=torch,torch.nn,torch.nn.functional
+MyIA.AI.Notebooks/GenAI/3D/Gen3D-04b-Perte-Equilibree-Voxel-Python.ipynb	3D	gpu	gpu=torch,torch.nn
+MyIA.AI.Notebooks/GenAI/3D/Gen3D-04c-Jouet-64-Voxels-GPU-Python.ipynb	3D	gpu	gpu=torch,torch.nn,torch.nn.functional,usage CUDA explicite
+MyIA.AI.Notebooks/GenAI/3D/Gen3D-05-Dust-Sand3D-Programme-3D-Python.ipynb	3D	gpu,suffisance	gpu=torch,usage CUDA explicite;suffisance=absent_distribution:huggingface_hub : absent de la distribution;absent_distribution:transformers : absent de la distribution
 MyIA.AI.Notebooks/GenAI/AgentFramework/AgentFramework-08-MCP-Python.ipynb	AgentFramework	import_absent,suffisance	import_absent=agent_framework;suffisance=absent_distribution:mcp : absent de la distribution;absent_distribution:mcp.client.stdio : absent de la distribution;absent_distribution:mcp.server.mcpserver : absent de la distribution
 MyIA.AI.Notebooks/GenAI/AgentFramework/AgentFramework-14-Fort-Boyard-Python.ipynb	AgentFramework	cle,import_absent,reseau,suffisance	cle=1;reseau=localhost:5002;import_absent=agent_framework,agent_framework.openai,agent_framework.orchestrations;suffisance=absent_distribution:dotenv : absent de la distribution
 MyIA.AI.Notebooks/cross-series/AgentSystems/AgentSystems-03-Trois-Cerveaux-Meme-Banc-Python.ipynb	AgentSystems	reseau,suffisance	reseau=models.myia.io;suffisance=absent_distribution:semantic_kernel : absent de la distribution;absent_distribution:semantic_kernel.connectors.ai : absent de la distribution;absent_distribution:semantic_kernel.connectors.ai.open_ai : absent de la distribution;absent_distribution:semantic_kernel.contents : absent de la distribution

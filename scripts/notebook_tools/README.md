@@ -1062,7 +1062,7 @@ touche pas la pièce) sont rapportés et doivent se lire.
 
 Prérequis, dans l'environnement du noyau : `bpy` (GPL-3.0, Python 3.13) et
 `sand3d` (Apache-2.0). Consommateur :
-`MyIA.AI.Notebooks/GenAI/3D/Gen3D-14-Dust-Sand3D-Programme-3D-Python.ipynb`.
+`MyIA.AI.Notebooks/GenAI/3D/Gen3D-05-Dust-Sand3D-Programme-3D-Python.ipynb`.
 
 ---
 
