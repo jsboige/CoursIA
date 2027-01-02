@@ -60,7 +60,7 @@ cells = [
         "# `--disable-pip-version-check` : sans lui, pip affiche a chaque execution son avis de\n",
         "# mise a jour, qui contient le chemin complet de l'interpreteur (donc un chemin machine).\n",
         "# La notice est supprimee a la source ; elle n'est plus masquee dans la sortie.\n",
-        "!pip install --disable-pip-version-check yfinance matplotlib scikit-learn -q",
+        "!pip install --disable-pip-version-check yfinance matplotlib scikit-learn -q\n",
         "# La cellule doit produire une sortie : sans elle, C.2 lit « execution_count\n",
         "# pose mais aucune sortie ». La ligne ci-dessous est la preuve de l'execution.\n",
         "print(\"dependances installees : yfinance, matplotlib, scikit-learn\")",

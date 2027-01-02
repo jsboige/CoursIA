@@ -1,21 +1,28 @@
 # Stratégies QuantConnect — Descriptions Détaillées
 
-Descriptions par catégorie des projets de trading algorithmique. Pour le tableau de performance résumé, voir [README.md](README.md).
+Descriptions par catégorie des projets de trading algorithmique. Pour choisir un projet selon la question qu’il pose, voir [README.md](README.md). Les chiffres bruts de chaque simulation sont dans [catalog.json](catalog.json) ; en cas d’écart, le README du projet fait foi.
 
-> **Dossiers sans fiche ici.** Les dossiers présents sur disque mais sans verdict de backtest classant (évaluations en cours de stratégies publiques ou d'articles, benchmarks et corrélations d'appui, documentation interne) sont listés dans la section [« Livrables en attente de classement »](README.md#livrables-en-attente-de-classement-pr%C3%A9sents-sur-disque-non-encore-d%C3%A9partis-par-robustesse) du README — ils n'ont pas de fiche détaillée tant que leur classement par robustesse n'est pas établi (#17526).
+> **Dossiers sans fiche ici.** Certains dossiers n’ont pas de simulation qui permette de les classer : évaluations en cours de stratégies publiques ou d’articles, portefeuilles témoins, calculs de corrélation, documentation interne. Le [README](README.md#approfondissements--licence-et-master) les présente tous, rangés par question (#17526).
 
 > **Lecture vérifiée sous frais réels (#1630, 2018-2025).** Les Sharpes ci-dessous sont des valeurs **catalogue (pré-frais, fenêtres variables)**. La campagne #1630 a re-vérifié 36+ stratégies sous frais IBKR réels sur une fenêtre alignée 2018-2025 — plusieurs s'effondrent, d'autres tiennent :
 
 | Stratégie | Sharpe catalogue | Sharpe aligné | Verdict |
 |-----------|------------------|---------------|---------|
 | HighBookToMarketFScore | 2.09 | **0.41** | autre fenêtre : 2.09 = Sharpe OOS 1 an de la fiche (#25264) ; MaxDD -60% sur 2018-2025 |
-| PuppiesOfTheDow | 1.99 | **0.30** | effondrement -85% |
+| PuppiesOfTheDow | 1.99 | **0.30** | autre fenêtre : 1.99 = Sharpe hors échantillon d’un an de la fiche ; 0,74 sur seize ans et demi ([guide](PuppiesOfTheDow-QC/README.md)) |
 | ML-Trend-Scanning | 0.66 | **0.33** | effondrement -50% |
 | AllWeather | 0.67 | **0.47** | dégradation -30% |
 | LongShortHarvest | 3.39 | **1.64** | tient (PSR 98.7% : un vrai Sharpe supérieur à 1 est très probable, [lire le PSR](../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)) |
 | TrendWeather | 1.16 | **0.948** | tient (PSR 56.6%, meilleur composite) |
 
 Leaders vérifiés alignés (backbone no-ML) : **EMATrend 0.611** / **composite-c2 0.574**. Discriminateur : la résistance aux frais dépend du *realized-turnover* (fréquence × taille par trade × homogénéité des frais du panier), pas de l'asset-class. Catalogue complet + comparatifs best-vs-aligned + diagnostics par stratégie : [docs/qc/qc-comparative-backtests.md](../../../docs/qc/qc-comparative-backtests.md) (See #1630).
+
+Quatre réserves accompagnent ces chiffres.
+
+- **Framework_Composite_EMATrend (0.611, PSR 19,8 %, puis 8,95 % à la simulation de contrôle)** ne détient que cinq grandes valeurs technologiques américaines dans sa poche de croisement de moyennes : AAPL, MSFT, GOOGL, AMZN et NVDA. Ce choix fait avec le recul gonfle le résultat (biais de survie).
+- **composite-c2-equityfactor (0.574, PSR 25,8 %)** répartit son risque sur vingt-cinq actions et plusieurs facteurs. Son ratio est un peu plus bas, sa composition plus solide.
+- **TrendFollowing (1.072 au catalogue)** ne se reproduit pas à partir du `main.py` du dépôt. Une copie du programme, simulée de 2015 à 2024 avec les frais d’IBKR, rend environ 0,36 à 0,41, avec un PSR inférieur à 9 %. Le 1.072 vient d’un état antérieur du code.
+- **Framework_Composite_TrendWeather (1.155 au catalogue)** se reproduit sur sa fenêtre : 1,15 du 1er janvier 2015 au 31 décembre 2025 (#19393). Mais sa liste de quinze titres a été écrite en 2026. Avec les quinze plus grandes capitalisations connues à chaque date, le verdict fixé d’avance est `NO BEATS` contre SPY et contre 60/40 : voir [TrendWeatherPointInTime](TrendWeatherPointInTime/README.md).
 
 ## EMA Crossover (Débutant)
 
@@ -122,7 +129,7 @@ Stratégies ML/AI implémentées avec `sklearn` (compatible QC Cloud). Basées s
 - [ML-Ensemble](ML-Ensemble/) : Ensemble Ridge/RF/LightGBM, 30 large-caps
 - [ML-EnhancedPairs](ML-EnhancedPairs/) : ML-enhanced pairs trading
 - [ML-DeepLearning](ML-DeepLearning/) : LSTM/GRU prediction (PyTorch)
-- [DL-LSTM](DL-LSTM/) : LSTM bidirectionnel pré-entraîné (PyTorch)
+- [DL-LSTM](DL-LSTM/) : LSTM pré-entraîné (PyTorch), unidirectionnel dans `main.py` et bidirectionnel dans le carnet du projet
 - [ML-TextClassification](ML-TextClassification/) : NLP Naive Bayes sentiment simulé
 - [RL-Portfolio](RL-Portfolio/) : Q-Learning allocation multi-asset
 - [Reinforcement-Learning-Trading](Reinforcement-Learning-Trading/) : DQN experience replay (book implementation)
