@@ -88,7 +88,7 @@ Usage
     # exit 1 si drift/missing (CI-ready, mode historique fleet-wide)
     python check_twin_parity.py --check
     # restreindre a une famille
-    python check_twin_parity.py --family SMT/Z3-API
+    python check_twin_parity.py --family SolveursSMT/Z3
     # une seule paire (ne parcourt que celle-ci ; nom inconnu = rc 2, #20197)
     python check_twin_parity.py --check --pair "SW-9 JSON-LD"
     # rebaseline apres audit firsthand (ecrit les SHAs courants).

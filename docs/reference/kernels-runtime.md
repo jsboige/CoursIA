@@ -1,6 +1,6 @@
 # Kernels & Runtime — Cluster CoursIA
 
-> REFERENCE — vivante — dernière révision 2026-12-31
+> REFERENCE — vivante — dernière révision 2027-01-01
 
 Document de référence détaillant l'inventaire kernels obligatoire sur toute machine du cluster (cf CLAUDE.md règle H.2).
 
@@ -520,7 +520,7 @@ Le défaut est donc au **lancement**, pas dans les envs. `python3-wsl` et `pytho
 | `rust` | **timeout readiness** (60 s) | - | `evcxr_jupyter.exe` — kernel Rust natif, compilation au démarrage ; statut mesuré tel quel |
 | `torch2121` | **RETIREE le 17/11** | - | pointait sous `D:/dev/CoursIA/.tmp/torch2121_venv/` (répertoire scratch purgé par les nettoyages de session — classe #23997), **0 consommateur sur `main`** ; `kernel.json` sauvegardée (`%APPDATA%\jupyter\kernels\_bak-20261117-tmp-pointers\`) avant retrait |
 
-**Canon de re-exécution po-2027** : `python3` → **(3.13.16, numpy 2.5.4)**, `D:/dev/CoursIA/venv` (venv du projet).
+**Canon de re-exécution po-2027** : `python3` → **(3.13.16, numpy 2.4.6)**, `D:/dev/CoursIA/venv` (venv du projet). Mesuré le 2027-01-01 (UTC) : `numpy-2.4.6.dist-info` daté du 2026-11-24, `numba` 0.66.0 qui exige `numpy<2.5,>=1.22` ; la valeur `numpy 2.5.4` portée jusqu'ici datait de la mesure de #27079 (2026-11-21), antérieure au changement du venv. L'arbitrage « rester en 2.4.6 avec numba 0.66.0 ou monter en 2.5.x avec une numba compatible » (#36394, point 1) n'est pas tranché : cette ligne porte la valeur mesurée, pas un état décidé.
 
 Prédicat #23997 re-attesté après retrait : `check_kernelspec_temp_paths.py --check-exists` → `CLEAN : aucun interpreteur sous un chemin temporaire`.
 
@@ -958,7 +958,7 @@ Le carnet `GenAI/Audio/02-Advanced/02-11-SVS-Singing-Voice-RVC.ipynb` (conversio
 
 ### Env dédié DiffSinger — `diffsinger` (py3.10 + DiffSinger CPU, 2026-12-31, #25355)
 
-La section 8 du carnet `GenAI/Audio/02-Advanced/Audio-02-12-Conversion-Voix-Chantee-Python.ipynb` (synthèse de voix chantée) pilote le code amont `openvpi/DiffSinger` (branche `master`, commit `d32e41d`), qui ne tourne pas dans l'env `rvc` : il importe `scipy.signal.kaiser`, une fonction fenêtre que scipy 1.13 a retirée de l'espace de noms `scipy.signal`. **La cellule crée l'env elle-même** (clone de `rvc`, puis pip, puis pins) : aucune installation manuelle n'est due. La ligne est ici pour la relecture, et pour un siège qui voudrait préparer l'env avant la première exécution.
+La section 8 du carnet `GenAI/Audio/02-Advanced/Audio-02-12-Conversion-Voix-Chantee-Python.ipynb` (synthèse de voix chantée) pilote le code amont `openvpi/DiffSinger` (branche `master`, commit `d32e41d`), qui ne tourne pas dans l'env `rvc` : il importe `scipy.signal.kaiser`, une fonction fenêtre que scipy 1.13 a retirée de l'espace de noms `scipy.signal`. **La cellule crée l'env elle-même** (clone de `rvc`, puis pip, puis pins) : aucune installation manuelle n'est due — le préfixe conda est dérivé de l'interpréteur en cours (`Path(sys.executable).parent.parent.parent.parent` — quatre `parent`, de `<préfixe>/envs/<env>/bin/python` jusqu'au préfixe), Miniconda comme Miniforge. La ligne est ici pour la relecture, et pour un siège qui voudrait préparer l'env avant la première exécution.
 
 | Élément | Valeur |
 |---------|--------|
@@ -969,7 +969,7 @@ La section 8 du carnet `GenAI/Audio/02-Advanced/Audio-02-12-Conversion-Voix-Chan
 | Stack mesurée (2026-12-31, po-2027) | Python 3.10.21 · torch 2.4.1+cpu · numpy 1.23.5 · scipy 1.11.4 · lightning 2.6.6 · librosa 0.11.0 · soundfile 0.14.0 |
 | Usage | Exécution de la section 8 du carnet 02-12 sur **CPU** — pas de GPU requis ; le carnet reste sous le kernelspec `rvc-wsl` et pilote cet env par sous-processus |
 
-**Siège Miniforge (mesuré 2026-12-31, po-2024, #36201).** La cellule de la section 8 écrit en dur le préfixe `~/miniconda3` (`etc/profile.d/conda.sh` et `envs/diffsinger/bin/python`). Sur un siège Miniforge, le lien symbolique `~/miniconda3 -> ~/miniforge3` le fait résoudre : la cellule crée alors l'env et vérifie les poids comme décrit ci-dessus. Les octets de `assets/02-12-diffsinger-voix.wav` dépendent du siège : des exécutions répétées de ce siège redonnent toujours le même fichier — celui que le carnet embarque depuis #36300 —, différent de celui que le siège po-2027 avait produit auparavant, toutes les mesures imprimées étant égales.
+**Siège Miniforge (mesuré 2026-12-31, po-2024, #36201).** La cellule de la section 8 ne porte plus de préfixe en dur : depuis #36366 elle le déduit de `sys.executable` (quatre `parent` depuis `<préfixe>/envs/<env>/bin/python` — `etc/profile.d/conda.sh` et `envs/diffsinger/bin/python` sont calculés à partir de là), donc un siège Miniforge la résout directement, sans lien symbolique `~/miniconda3 -> ~/miniforge3`. Les octets de `assets/02-12-diffsinger-voix.wav` dépendent du siège : des exécutions répétées de ce siège redonnent toujours le même fichier — celui que le carnet embarque depuis #36300 —, différent de celui que le siège po-2027 avait produit auparavant, toutes les mesures imprimées étant égales.
 
 ### Env dédié ArgumentAnalysis — `coursia-argumentanalysis` (2026-12-08, #30552)
 

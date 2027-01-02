@@ -1,0 +1,11 @@
+- name: "Z3-01b-Style-Declaratif-Linq"
+  family: "SymbolicAI/SolveursSMT/Z3"
+  python: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-01b-Style-Declaratif-Linq-Python.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-01b-Style-Declaratif-Linq-Rust.ipynb
+  parity_level: semantic
+  known_differences:
+    - "2027-01-01 (myia-po-2024:CoursIA-3, #32231) : côté Rust ajouté au registre au renommage de la série en SolveursSMT. 30 cellules dont 10 de code de chaque côté, aucune sortie error. Sorties comparées : 8 des 10 cellules de code sont identiques ; la première affiche la version chargée (z3-solver 4.16.0 contre crate `z3` et libz3 5.3.3), la troisième rend le même noyau dans l'ordre inverse."
+  engines:
+    python: {engine: "z3", entry: "z3"}
+    rust: {engine: "z3", entry: "z3::set_global_param"}
+  implementation_independence: same-engine

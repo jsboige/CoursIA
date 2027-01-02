@@ -35,6 +35,7 @@ from __future__ import annotations
 import gzip
 import importlib.util
 import json
+import os
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -132,6 +133,11 @@ def test_les_octets_archives_sont_ceux_du_journal(tmp_path):
 def test_la_rotation_ne_se_declenche_pas_sans_motif(tmp_path):
     chemin = tmp_path / "journal.jsonl"
     ecrire_journal(chemin, 3)
+    # Le mois du fichier se lit sur son mtime reel : sous freezeclock,
+    # le mois de l'horloge gelee differe et declenche une rotation
+    # fantome (#36374). Recalage sur l'horloge du processus.
+    now = datetime.now(timezone.utc)
+    os.utime(chemin, (now.timestamp(), now.timestamp()))
 
     rapport = journal.rotate(chemin)
 
@@ -152,6 +158,10 @@ def test_le_seuil_de_taille_declenche_la_rotation(tmp_path):
 def test_le_changement_de_mois_declenche_la_rotation(tmp_path):
     chemin = tmp_path / "journal.jsonl"
     ecrire_journal(chemin, 3)
+    # Le mois du journal se lit sur la date du FICHIER : elle est posee a T0,
+    # sinon le test compare T0 + 32 jours au mois ou la suite tourne, et echoue
+    # pendant tout ce mois-la (janvier 2027).
+    os.utime(chemin, (T0.timestamp(), T0.timestamp()))
     dans_un_mois = T0 + timedelta(days=32)
 
     raison = journal.rotation_due(chemin, moment=dans_un_mois)

@@ -7,6 +7,7 @@ reseau : les fils et la lecture `gh` sont construits en memoire.
 """
 import json
 import sys
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
@@ -27,6 +28,19 @@ pytestmark = pytest.mark.usefixtures("forbid_shell_escape")
 SIEGE = "myia-ai-01:CoursIA"
 WORKER = "myia-po-2026:CoursIA"
 MAINTENANT = "2026-12-05T00:00:00Z"
+
+#: Une echeance **relative** au maintenant reel, pour la fixture dont la date
+#: est comparee a l'horloge du tireur. Un tampon ne retient une issue que si
+#: son echeance est « a venir » : une date ecrite en dur finit par expirer,
+#: et le test echouait le jour ou elle etait atteinte (2027-01-01). Elle se
+#: calcule **au moment de l'appel** du test, jamais a l'import : un gel
+#: d'horloge avance le maintenant apres la collecte, et une constante
+#: calculee a l'import resterait dans le passe par rapport a lui. Les dates
+#: en dur qui restent dans ce fichier sont lues comme de **simples valeurs**
+#: (elles sont comparees a leur propre attendu, jamais a l'horloge) : elles
+#: ne expirent pas.
+def _prochain() -> str:
+    return (date.today() + timedelta(days=30)).isoformat()
 
 
 def com(minute: int, corps: str) -> dict:
@@ -393,7 +407,7 @@ def test_tirer_fait_prevaloir_le_tampon_sur_la_decision_du_projet(monkeypatch, t
     « a venir » : c'est le tampon qui fait foi."""
     _main(monkeypatch, tmp_path,
           tampons={2: {"source": "tampon", "lane": SIEGE, "quand": MAINTENANT,
-                       "prochain": "2027-01-01", "motif": "revue"}},
+                       "prochain": _prochain(), "motif": "revue"}},
           journal=[_LU], projet=("jsboige", 73),
           projet_dec={2: {"source": "projet", "prochain": "2026-01-02"}})
     assert ts.main(["tirer", "--n", "5", "--json"]) == 0

@@ -3709,6 +3709,82 @@ def slot_reservation_reason(
     return f"slot-collision-unreadable:rc={res.returncode}"
 
 
+def output_collapse_reason(
+    runner: Runner, pr: int, head: str, body: str | None, files: list[dict]
+) -> str | None:
+    """Porte de collapse de sortie (#21424 T7) : refus d'une PR de carnet
+    dont une cellule substantial s'effondre sans justification dans le body.
+
+    L'organe ``check_output_collapse.py`` bloque deja en fast lane ; cette
+    porte le rejoue a la tete exacte de la PR, contre la base de fusion, en
+    appelant les fonctions partagees de l'organe (``compare``,
+    ``parse_collapse_justification``, ``_unaddressed``) -- jamais une
+    recopie du seuil ni de la grammaire de justification. La tete est
+    rapatriee sous ``fetch_lock`` comme les portes voisines ; les lectures
+    git de l'organe passent en ``cwd=REPO_ROOT``.
+
+    Cout nul pour les PRs qui ne touchent pas de carnet (filtre suffixe).
+    Tout echec de mesure (fetch, merge-base, import, analyse d'un carnet
+    invalide) est un skip ``output-collapse-unreadable`` : fail-closed,
+    comme les portes voisines -- une mesure impossible ne devient pas un
+    feu vert. ``None`` quand aucun finding non justifie n'est mesure.
+    """
+    ipynb_paths = sorted({
+        str((row or {}).get("path") or "")
+        for row in files
+        if str((row or {}).get("path") or "").endswith(".ipynb")
+        and not str((row or {}).get("path") or "").endswith("_output.ipynb")
+    })
+    if not ipynb_paths:
+        return None
+    try:
+        with fetch_lock():
+            fetch = runner.run(
+                ["git", "-C", str(REPO_ROOT), "fetch", "--quiet", "origin",
+                 "main", f"pull/{pr}/head"]
+            )
+    except FetchLockTimeout:
+        return "output-collapse-lock-timeout"
+    if fetch.returncode != 0:
+        if fetch.returncode == TIMEOUT_RC:
+            return "output-collapse-timeout"
+        return "output-collapse-unreadable:fetch"
+    mb = runner.run(
+        ["git", "-C", str(REPO_ROOT), "merge-base", "origin/main", head]
+    )
+    base = mb.stdout.strip() if mb.returncode == 0 else ""
+    if not base:
+        return "output-collapse-unreadable:merge-base"
+    notebook_tools = str(REPO_ROOT / "scripts" / "notebook_tools")
+    if notebook_tools not in sys.path:
+        sys.path.insert(0, notebook_tools)
+    try:
+        import check_output_collapse as collapse  # noqa: PLC0415
+    except ImportError:
+        return "output-collapse-unreadable:import"
+    try:
+        renames = collapse.renamed_notebooks(
+            base, head, cwd=str(REPO_ROOT))
+        rows = collapse.compare(
+            base, head, ipynb_paths, cwd=str(REPO_ROOT), renames=renames)
+    except Exception as exc:  # carnet invalide, git, OSError : fail-closed
+        return f"output-collapse-unreadable:{type(exc).__name__}"
+    bad = [row for row in rows if row.get("regressed")]
+    if not bad:
+        return None
+    justified = collapse.parse_collapse_justification(body or "")
+    unaddressed = collapse._unaddressed(bad, justified)
+    if not unaddressed:
+        return None
+    first = unaddressed[0]
+    return (
+        f"output-collapse-unjustified:{first.get('notebook')}"
+        f":cell {first.get('cell')} -- re-executer avec les cles configurees "
+        "ou justifier la cellule dans une section "
+        "'## Output-collapse justification' du body"
+    )
+
+
 def _runner_token(runner: Runner) -> str:
     """Renvoie le token gh resolu par le runner (helpers, ne double pas l'appel)."""
     return resolve_token(runner)
@@ -4847,6 +4923,14 @@ def evaluate_pr(
             pr, view_head, "replay-ok", None, False,
             disposition, stack_state, stack_inc, None, mode_label, lifts,
         )
+    # 5quinquies.bis. collapse de sortie (#21424 T7) : un carnet dont une
+    # cellule substantial s'effondre a la tete exacte sans justification
+    # dans le body est refuse -- la fast lane bloque deja, cette porte
+    # rejoue la mesure a la tete epinglee avant le merge.
+    reason = output_collapse_reason(
+        runner, pr, view_head, view.get("body"), view.get("files") or [])
+    if reason is not None:
+        return skip(reason, stack_state, stack_inc)
     # 5quinquies. tests d'integrite sur l'arbre fusionne main + tete. Place
     # apres tous les autres controles bon marche (il coute ~1 min) et avant le
     # REST final, qui reste le dernier pour garder la fenetre de course courte.

@@ -1,0 +1,12 @@
+date: '2027-01-01'
+by: myia-po-2024:CoursIA
+python_sha: d5751c1f18188c721abe6f8e88bb205196967e52
+csharp_sha: b43d08ea5fb817c2db6c9a8d76fd287ceda5d3af
+content_python_sha: 915c104e06837e165c1b21a7b83431aede48175d5130c05b1c6b3a3bd2c1fecf
+content_csharp_sha: b1de8f29466f4f7491f75d5fcf22de1e9fbbc118b0d41953c849f926cbacd522
+rust_sha: 1ba78d849e6cb8f3b045f9bc748356ca7b7a43db
+content_rust_sha: f71a4db7ba97407cad2fe00a4a91652380d226aafd3c26f9fcdfde7b1d6d1268
+reason: Reexecution complete du carnet apres restauration de LegendRow (trait et libelle
+  de la legende revenus a by + 15, figures identiques a main) ; sorties telles que
+  le noyau les produit, bandeau probeAddresses retire par l outil prevu
+audit_kind: manual

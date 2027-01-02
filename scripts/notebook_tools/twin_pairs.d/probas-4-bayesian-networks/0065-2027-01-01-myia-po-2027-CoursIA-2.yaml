@@ -1,0 +1,10 @@
+date: '2027-01-01'
+by: myia-po-2027:CoursIA-2
+python_sha: 474ad4e1e3f28c5200717ec46e24239e628857d2
+csharp_sha: e0feec77d329ba474d13ff86fb3e88c4658cc46c
+content_python_sha: 55f39dfb415893b46ec6de0a481d65e49367f2afc8f2f8d5bb2e050c55dbe98c
+content_csharp_sha: 0608a6ed6aa98c73c96b18c35dc6d654975865fa9832c7aea1e087538a2ac9a7
+reason: 'cote Python relu : cures print-verbatim cellules 11/40/51 puis re-execution
+  Papermill 68/68 (bloc metadata.papermill frais) ; cote C# relu : inchange, aucune
+  cellule modifiee ; parite de contenu preservee, seul le SHA du jumeau Python a bouge'
+audit_kind: manual

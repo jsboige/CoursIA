@@ -207,9 +207,43 @@ def _quote_wsl_path(path: str) -> str:
     return shlex.quote(path)
 
 
-def _papermill_cmd(venv: str) -> str:
-    """Build the WSL papermill activation command for a venv."""
-    return f"source {_quote_wsl_path(venv)}/bin/activate && papermill"
+def _venv_has_activate(venv: str) -> bool:
+    """True when ``<venv>/bin/activate`` exists inside WSL (venv-style prefix).
+
+    Conda prefixes ship ``bin/python`` but no ``bin/activate`` (#36297), so
+    ``source .../bin/activate`` fails on them. The probe runs inside WSL, on
+    the filesystem that owns the prefix. One detection, shared by
+    ``_papermill_cmd`` and ``check_env_wsl``.
+    """
+    rc, _, _ = run_wsl(f"test -f {_quote_wsl_path(venv)}/bin/activate")
+    return rc == 0
+
+
+def _papermill_cmd(venv: str, has_activate: bool = True) -> str:
+    """Build the WSL papermill command for a prefix.
+
+    Venv-style prefixes (``bin/activate`` present) are activated and the
+    bare ``papermill`` is run; conda prefixes have no ``bin/activate``, so
+    papermill is invoked through the prefix's own interpreter (#36297).
+    """
+    quoted = _quote_wsl_path(venv)
+    if has_activate:
+        return f"source {quoted}/bin/activate && papermill"
+    return f"{quoted}/bin/python -m papermill"
+
+
+def _wsl_env_module_cmd(venv: str, has_activate: bool, module: str,
+                        rest: str = "") -> str:
+    """Build a WSL ``<module>`` command run inside ``venv``.
+
+    Venv-style prefixes activate first and call the bare module command;
+    conda prefixes call the module through the prefix's own interpreter
+    (``python -m <module>``), since they have no ``bin/activate`` (#36297).
+    """
+    quoted = _quote_wsl_path(venv)
+    if has_activate:
+        return f"source {quoted}/bin/activate && {module} {rest}".rstrip()
+    return f"{quoted}/bin/python -m {module} {rest}".rstrip()
 
 
 def _wsl_lake_root(execution_cwd: str) -> str | None:
@@ -238,9 +272,15 @@ def check_env_wsl() -> bool:
         print(f"  venv: MISSING — run: wsl -e bash -c 'python3 -m venv {WSL_VENV}'")
         ok = False
 
+    # One detection for both probes below: conda prefixes have no
+    # bin/activate, so `source .../bin/activate` would fail there (#36297).
+    has_activate = _venv_has_activate(WSL_VENV)
+
     # Check packages
     pkgs = ["papermill", "ipykernel", "nashpy", "matplotlib", "numpy", "scipy"]
-    rc, out, _ = run_wsl(f"source {WSL_VENV}/bin/activate && pip list --format=columns 2>/dev/null")
+    rc, out, _ = run_wsl(
+        _wsl_env_module_cmd(WSL_VENV, has_activate, "pip", "list --format=columns 2>/dev/null")
+    )
     for pkg in pkgs:
         if pkg.lower() in out.lower():
             print(f"  {pkg}: OK")
@@ -253,7 +293,7 @@ def check_env_wsl() -> bool:
     # metadata.kernelspec.name — surfacing the gap here lets `check-env` catch it
     # at setup time, not at the first NoSuchKernel during execution.
     rc, kspec_out, _ = run_wsl(
-        f"source {WSL_VENV}/bin/activate && jupyter kernelspec list 2>/dev/null"
+        _wsl_env_module_cmd(WSL_VENV, has_activate, "jupyter", "kernelspec list 2>/dev/null")
     )
     if rc == 0 and kspec_out.strip():
         # `jupyter kernelspec list` output:
@@ -346,7 +386,8 @@ def execute_notebook_wsl(notebook: str, output: str | None = None,
     print(f"[info] cwd: {wsl_cwd}")
 
     cmd = (
-        f'cd {shlex.quote(wsl_cwd)} && {_papermill_cmd(use_venv)} '
+        f'cd {shlex.quote(wsl_cwd)} && '
+        f'{_papermill_cmd(use_venv, _venv_has_activate(use_venv))} '
         f'--kernel {shlex.quote(kernel)} --cwd {shlex.quote(wsl_cwd)} '
         f'--start-timeout {timeout} '
         f'{shlex.quote(wsl_input)} {shlex.quote(wsl_output)}'

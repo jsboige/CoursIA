@@ -22,7 +22,7 @@ les précédentes — le contrôle est le même, et il est vert.
 
 ## Résumé
 
-**Lakes actifs (9)** :
+**Lakes actifs (10)** :
 
 | Répertoire | Toolchain | sorry (production) | Modules | Statut |
 |-----------|-----------|--------------------|---------|--------|
@@ -35,7 +35,7 @@ les précédentes — le contrôle est le même, et il est vert.
 | `assignment_lean` | v4.33.0 | 0 | Definitions / Duality / KuhnMunkres / Optimality (+ `_en`) | COMPLET (#12598) |
 | `asymmetric_information_lean` | v4.35.0 | 0 | Lemons / Signaling / Screening / MiyazakiWilson / BayesianLink (+ `_en`) | COMPLET (Epic #12844) |
 | `SocialChoice/social_choice_lean_peters` | v4.32.1 | 0 | PetersTour (+ `_en`) + ApprovalDefs/Core/Pareto/Quota/Consensus/Payment (14 `.lean` FR+EN) | Tour de référence + core d'approbation (#17988) |
-| `conway_cgt_lean` | v4.31.0-rc2 | 0 | CGTTour (+ `_en`) | Tour de référence |
+| `conway_cgt_lean` | v4.33.0-rc1 | 0 | CGTTour (+ `_en`) | Tour de référence |
 
 **Tombstones (absorbés, EPIC #4365)** :
 
@@ -402,7 +402,7 @@ fermeture dans le home canonique (passe 40, #1453 ; §1 bis).
 | assignment_lean | COMPLET | 0 sorry (#12598). |
 | asymmetric_information_lean | COMPLET | 0 code sorry (Epic #12844). |
 | SocialChoice/social_choice_lean_peters | EN COURS | 0 sorry. Tour de Peters (référence, `94a4c650`, Mathlib `520045ab`, v4.32.1) **plus** six libs de preuve du core d'approbation BGP 2026 (`Approval*`, plan #17988) — ces dernières sont une cible de preuve, pas seulement une référence ; le théorème de non-vacuité du core reste à livrer (cf. §Cibles de preuve restantes). |
-| conway_cgt_lean | N/A | Tour de référence (v4.31.0-rc2, suit l'amont). |
+| conway_cgt_lean | N/A | Tour de référence (v4.33.0-rc1, suit l'amont). |
 
 Les cibles de calibration Conway (Doomsday / FRACTRAN / Look-and-Say / Nim / Angel) vivent dans `SciencesCalcul/Informatique/Automata/conway_lean/` et sont toujours consommées par `agent_tests/prover/config.py` (co-évolution du harnais prover #1453).
 

@@ -293,6 +293,8 @@ ouverte documentée**.
 | `Sudoku/HiddenSets.lean` | Les ensembles cachés — `HiddenCombo`, `hidden_present_of_full_house`, `hidden_combo_elim_justified`, `hidden_pair_elim_justified`, `hidden_triple_elim_justified`, `hidden_quad_elim_justified`. |
 | `Sudoku/LockedCandidates.lean` | Les candidats verrouillés — `Locked`, `Locked.cell_of`, `locked_elim_justified`, `pointing_elim_justified`, `claiming_elim_justified`, `locked_elim_justified_nine`. |
 | `Sudoku/Chains.lean` | Chaînes et motifs associés : `skyscraper`, `two_string_kite`, `remote_pairs`, `x_chain` et `simple_coloring`. |
+| `Sudoku/CaseBounded.lean` | Chaîne XY, W-Wing et rectangle vide — `xy_chain_elim_justified`, `w_wing_elim_justified`, `empty_rectangle_elim_justified`, avec témoins et contre-exemples. |
+| `Sudoku/FinnedFish.lean` | Poissons à ailerons — `finned_elim_justified`, `finned_x_wing_elim_justified`, `finned_swordfish_elim_justified`, avec témoin et contre-exemples. |
 | `Sudoku/Fish.lean` | Les poissons — `Fish`, `Fish.IsSpot`, `fish_elim_justified` (n bases → n couvertures), `fish_preserves`, les instances `x_wing_elim_justified`, `swordfish_elim_justified`, `jellyfish_elim_justified`, `fish_elim_justified_nine` + témoins et contre-exemples. |
 | `Sudoku/Rectangles.lean` | Rectangles d'unicité : types 1 à 4 et 6 de `UniqueRectangle` (le type 2 : deux coins lâches portant `{a, b, c}` ; le type 3 : deux coins lâches alignés et `|E| - 1` cases de la ligne portant des candidats de `E` ; le type 4 : deux coins lâches alignés dont la valeur visée n'a, dans la portée, que ces deux places possibles — la portée est une maison pleine et aucune case fixée de la portée ne porte déjà `v` ; le type 6 : deux coins serrés en diagonale dont la valeur visée n'a, dans les deux lignes et les deux colonnes, que les coins pour places possibles — les deux lignes et les deux colonnes sont des maisons pleines et aucune case fixée ne porte déjà `v`), `HiddenRectangle`, type 1 d'`AvoidableRectangle` (sous unicité de l'état initial) ; `RectangleGeometry.partner`, `unique_rectangle_elim_justified`, `unique_rectangle_type2_elim_justified`, `unique_rectangle_type3_elim_justified`, `unique_rectangle_type4_elim_justified`, `unique_rectangle_type6_elim_justified`, `hidden_rectangle_elim_justified`, `avoidable_rectangle_elim_justified` + témoins et contre-témoins. |
 | `Sudoku/Uniqueness.lean` | L'unicité de solution — `UniqueSolution`, `UniqueExactCover`, `unique_solution_iff_unique_exact_cover`, `notUniqueSolution_of_two` + cas négatif `uniqueSolution_not_imp_uniqueExactCover`. |
@@ -308,17 +310,17 @@ anglais) et une racine `Sudoku_en.lean` — convention i18n de l'EPIC #4980.
 ### Couverture des règles d'inférence
 
 La référence du décompte est `RULE_ORDER` dans
-`MyIA.AI.Notebooks/Sudoku/scripts/inference_trace.py` (**33 règles** au 25/12/2026 ;
+`MyIA.AI.Notebooks/Sudoku/scripts/inference_trace.py` (**33 règles** au 02/01/2027 ;
 la partition `RULE_CLASSES` de `rule_class_coverage.py` le confirme), et non
-le compte de l'inventaire d'octobre (#29197 : quinze règles gelées). Au 25/12/2026, le
-lake formalise **23 des 33** :
+le compte de l'inventaire initial (#29197 : quinze règles gelées). À cette date, le
+lake formalise **28 des 33** :
 les singles nus et cachés, les ensembles nus et cachés (paire/triple/quad), les
 candidats verrouillés (pointing/claiming), les trois poissons ordinaires
-(x-wing, swordfish, jellyfish), `skyscraper`, `two_string_kite`, `remote_pairs`,
-`x_chain`, `simple_coloring`, `unique_rectangle` (types 1 à 4 et 6), `hidden_rectangle`,
+(x-wing, swordfish, jellyfish), `finned_x_wing`, `finned_swordfish`, `skyscraper`,
+`two_string_kite`, `empty_rectangle`, `remote_pairs`, `xy_chain`, `x_chain`,
+`simple_coloring`, `w_wing`, `unique_rectangle` (types 1 à 4 et 6), `hidden_rectangle`,
 `avoidable_rectangle` (type 1), et les ailes (`xy_wing`/`xyz_wing`). Restent non
-couverts : `finned_x_wing`, `finned_swordfish`, `empty_rectangle`, `xy_chain`,
-`w_wing`, `bug_plus_one`, `xor_coloring`, `aic`, `als_xz` et `sue_de_coq`.
+couverts : `bug_plus_one`, `xor_coloring`, `aic`, `als_xz` et `sue_de_coq`.
 `rule_class_coverage.py` mesure en plus la frontière des **quinze** règles de l'objectif
 T7 sur 186 grilles du pilote : 104 résolues, 82 états d'arrêt (tous à solution unique,
 le plus simple à 23 cases vides) — c'est l'arrière-plan de `Sudoku.Stalled` (témoin

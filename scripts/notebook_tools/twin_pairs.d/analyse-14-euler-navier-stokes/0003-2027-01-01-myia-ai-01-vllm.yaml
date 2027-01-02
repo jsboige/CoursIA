@@ -1,0 +1,16 @@
+date: '2027-01-01'
+by: myia-ai-01:vllm
+python_sha: 2ca31bc2c8af05b2fb98cfeb9d374b11a1e2d280
+csharp_sha: 8135b04c70689c3fd683bc465db214fcc80c2e72
+content_python_sha: 09e216b10bb673eb5a61e993c261e35d1f1869a0d1de5cb5cb64bfa2273a6b4f
+content_csharp_sha: a8858b785e1eaec52bf4d0ec263d24471b8cfc1cdd916b74187ebd01530faaa5
+rust_sha: 084934a431b1638250e9d997dad8857549e73a18
+content_rust_sha: a4d55e26a575ae67af4c6501dee4db454c61cca12024ac441300a3fc1f8afda4
+reason: 'cote C# relu a la main sur l''arbre de la serie : ANALYSE-14-Euler-Navier-Stokes-CSharp.ipynb,
+  19 cellules dont 4 de code, kernel .net-csharp, 0 erreur d''execution, execution_count
+  renseigne sur les 4 cellules ; sorties des 4 cellules de code comparees aux sorties
+  commitees du jumeau Python (et au jumeau Rust) : 0 divergence sur 4/4, la seule
+  difference etant la ligne vide emise par le noyau .net-csharp (meme phenomene que le
+  Rust) ; cotes python et rust inchanges (sha identiques a l''attestation 0002) ;
+  la fiche de paire porte desormais les trois cotes (triplet)'
+audit_kind: manual

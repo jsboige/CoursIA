@@ -1,6 +1,6 @@
 # Git workflow — détail : verbatim force-push, incidents, rationale
 
-> REFERENCE — vivante — dernière révision 2026-12-31
+> REFERENCE — vivante — dernière révision 2027-01-01
 
 Détail durable de [`.claude/rules/git-workflow.md`](../../.claude/rules/git-workflow.md) (harness-hygiene tier 2). La règle porte le périmètre opératoire ; ce fichier porte les verbatims et les incidents qui le fondent.
 
@@ -93,6 +93,8 @@ Une règle du harnais est **datée de sa rédaction, pas de sa lecture**. Quand 
 | … REFUSE | 4 (main + 3 PR OPEN) | 4 |
 
 Le worktree de test créé sur `fix/14142-qc40-followup-state` (PR #14403 mergée par squash 2026-09-02) a été retiré — c'est le **contrôle positif** manquant à tout prédicat d'ascendance : un squash-merge efface l'ascendance, mais `gh pr list --state all --search` retrouve la PR par le nom de branche.
+
+**Lire une comparaison de patchs sans conclure trop vite.** L'[audit des branches de mai 2026](../archive/dette-branches-audit-2026-05-27.md) utilisait `git cherry main origin/<branche>` pour distinguer les patchs déjà présents des commits sans équivalent. Ce témoin compare les patchs **commit par commit** : après un squash de plusieurs commits, chacun peut apparaître sans équivalent alors que leur effet combiné est livré. À l'inverse, une équivalence de patchs ne prouve pas à elle seule qu'une branche ou un worktree peut être supprimé : état non commité, fichiers non suivis, PR et autres usages restent à vérifier. L'organe [`prune_merged_worktrees.py`](../../scripts/ci/prune_merged_worktrees.py) complète la comparaison par commit par une comparaison du patch de la branche entière ; ses refus et ses autres vérifications restent distincts. L'audit archivé conserve ses listes comme photographie datée, pas comme autorisation de suppression.
 
 **L'ancre PR passe au listing REST par branche (2026-11, #23636)** : `gh pr list --state all --search "head:<branche>"` consomme le chemin de recherche GraphQL, refusé sous le login partagé alors même que le compteur horaire du seau `search` reste positif (plafond de points propre au chemin de recherche ; mesure firsthand 2026-10-31 : 3 échecs consécutifs `GraphQL: API rate limit already exceeded` alors que `gh api rate_limit` rendait `core: 4950` — le compteur ne prédit pas ce refus, seul le log de l'appel tranche). L'ancre autoritative est désormais `gh api "repos/<owner>/<repo>/pulls?state=all&head=<owner>:<branche>&per_page=5"` : seau `core`, filtre sur la tête **exacte** — le qualificatif `head:` de `--search` matche par sous-chaîne, donc moins précis pour l'intention « la PR dont `headRefName == branche` ». Le repli `--search` reste réservé aux branches de fork dont le propriétaire du head est inconnu : le filtre `head=` accepte bien `<fork-owner>:<branch>`, mais la voie REST de l'organe ne connaît que le propriétaire du dépôt courant. Ce n'est **pas** l'ancre interdite `commits/<oid>/pulls` (faux négatifs mesurés sur PRs OPEN) : le listing par branche n'a pas ce défaut. Fail-closed conservé dans l'organe : une erreur `gh` reste un `RuntimeError` → verdict `no_gh_unverifiable`, jamais un « 0 worktree » silencieux. Correctif appliqué dans `anchor_search_pr_for_branch` de `scripts/ci/prune_merged_worktrees.py` ; récurrence fondatrice #15369, mesure #23636, déploiement #23642.
 

@@ -164,45 +164,70 @@ theorem grassmann [Module.Finite K V] (U W : Submodule K V) :
 
 /-! ### Exercices du chapitre 2 (Axler, « Exercises 2A / 2C »)
 
-Trois sorry-cibles documentées (mandat user 2026-11-03) : énoncés seulement,
-comptées dans le sorry-baseline du lake (`README.md §sorry`). -/
+Les trois exercices sont prouvés ci-dessous — les sorry-cibles du mandat
+user 2026-11-03 sont levées dans ce fichier. -/
 
-/-- Exercice **Axler 2A.13** (sorry-cible) : si `v` est libre et que la
-famille `i ↦ v i + w` est dépendante, alors `w` est dans l'envergement de
-`v`.
+/-- Exercice **Axler 2A.13** : si `v` est libre et que la famille
+`i ↦ v i + w` est dépendante, alors `w` est dans l'envergement de `v`.
 
-Cible prover : medium — par contraposée sur une relation de dépendance
-`∑ g i • (v i + w) = 0` non triviale, distinguer `∑ g i = 0` (donne une
-dépendance sur `v`, contradiction) de `∑ g i ≠ 0` (isole `w`). Tenté : le
-squelette par cas ; la réécriture de `w` comme combinaison reste à écrire. -/
+Preuve : une relation de dépendance non triviale
+`∑ g i • (v i + w) = 0` se scinde en `(∑ g i • v i) + (∑ g i) • w = 0`.
+Si `∑ g i = 0`, elle donne une dépendance sur `v`, impossible ; sinon on
+isole `w = -(∑ g i)⁻¹ • ∑ g i • v i`, combinaison des `v i`. -/
 theorem exercice_2A_13 {n : ℕ} (v : Fin n → V) (w : V)
     (hv : LinearIndependent K v)
     (h : ¬ LinearIndependent K (fun i => v i + w)) :
     w ∈ span K (Set.range v) := by
-  sorry
+  obtain ⟨g, hg, i, hi⟩ := combinaison_non_triviale (fun i => v i + w) h
+  have hsplit : ∑ i, g i • (v i + w) = (∑ i, g i • v i) + (∑ i, g i) • w := by
+    simp only [smul_add, Finset.sum_add_distrib, ← Finset.sum_smul]
+  rw [hsplit] at hg
+  by_cases hs : ∑ i, g i = 0
+  · rw [hs, zero_smul, add_zero] at hg
+    exact absurd ((Fintype.linearIndependent_iff.mp hv) g hg i) hi
+  · have hB : (∑ i, g i) • w = -(∑ i, g i • v i) := by
+      rw [eq_neg_iff_add_eq_zero, add_comm]
+      exact hg
+    have hw : w = (∑ i, g i)⁻¹ • ((∑ i, g i) • w) := by
+      rw [← mul_smul, inv_mul_cancel₀ hs, one_smul]
+    rw [hw, hB, smul_neg]
+    exact neg_mem (smul_mem _ _ (sum_mem fun j _ => smul_mem _ _
+      (subset_span (Set.mem_range_self j))))
 
-/-- Exercice **Axler 2C.12** (sorry-cible) : dans un espace de dimension 8,
-des sous-espaces `U` de dimension 3 et `W` de dimension 5 dont la somme est
+/-- Exercice **Axler 2C.12** : dans un espace de dimension 8, des
+sous-espaces `U` de dimension 3 et `W` de dimension 5 dont la somme est
 l'espace entier sont supplémentaires (`U ⊕ W = V`).
 
-Cible prover : easy-medium — par la formule 2.43 (`grassmann`),
-`finrank (U ⊓ W) = 3 + 5 − 8 = 0`, donc `U ⊓ W = ⊥`, et `IsCompl` s'ensuit
-avec `U ⊔ W = ⊤`. Tenté : le canal 2.43 seul ; la conclusion `IsCompl`
-reste à écrire. -/
+Preuve : la formule 2.43 (`grassmann`) donne
+`finrank (U ⊔ W) + finrank (U ⊓ W) = 3 + 5` ; avec `U ⊔ W = ⊤`, la
+dimension de l'intersection vaut `0`, donc `U ⊓ W = ⊥` par
+`finrank_eq_zero`, et `IsCompl` s'ensuit. -/
 theorem exercice_2C_12 [Module.Finite K V] (U W : Submodule K V)
     (hdim : finrank K V = 8) (hU : finrank K ↥U = 3) (hW : finrank K ↥W = 5)
     (hsup : U ⊔ W = ⊤) : IsCompl U W := by
-  sorry
+  have hgrass := grassmann U W
+  rw [hsup, finrank_top, hdim, hU, hW] at hgrass
+  have hinf : finrank K ↥(U ⊓ W) = 0 := by omega
+  have hbot : U ⊓ W = ⊥ := finrank_eq_zero.mp hinf
+  exact isCompl_iff.mpr ⟨by rw [disjoint_iff_inf_le, hbot],
+    codisjoint_iff.mpr hsup⟩
 
-/-- Exercice **Axler 2C.13** (sorry-cible) : dans un espace de dimension 9,
-deux sous-espaces de dimension 5 chacun ont une intersection non nulle.
+/-- Exercice **Axler 2C.13** : dans un espace de dimension 9, deux
+sous-espaces de dimension 5 chacun ont une intersection non nulle.
 
-Cible prover : easy-medium — par contraposée de 2.43 : si `U ⊓ W = ⊥`,
-alors `finrank (U ⊔ W) = 10 > 9 = finrank V`, contredisant 2.37. Tenté : le
-canal par l'absurde ; l'inégalité finale reste à écrire. -/
+Preuve : par l'absurde, si `U ⊓ W = ⊥`, la formule 2.43 (`grassmann`)
+donne `finrank (U ⊔ W) = 10`, au-dessus de `finrank V = 9` — contredit
+par `finrank_le`. -/
 theorem exercice_2C_13 [Module.Finite K V] (U W : Submodule K V)
     (hdim : finrank K V = 9) (hU : finrank K ↥U = 5) (hW : finrank K ↥W = 5) :
     U ⊓ W ≠ ⊥ := by
-  sorry
+  intro hbot
+  have hgrass := grassmann U W
+  rw [hbot] at hgrass
+  have h0 : finrank K ↥(⊥ : Submodule K V) = 0 := finrank_eq_zero.mpr rfl
+  rw [h0, hU, hW] at hgrass
+  have hle := finrank_le (U ⊔ W)
+  rw [hdim] at hle
+  omega
 
 end Linear

@@ -7,6 +7,7 @@ deux changements verts chacun de leur cote, rouges une fois fusionnes.
 
 import importlib.util
 import json
+import os
 import re
 import subprocess
 import sys
@@ -453,6 +454,9 @@ def _porte(tmp_path, monkeypatch, **champs):
     chemin = tmp_path / "porte.json"
     etat = {"level": "ORANGE", "availableGB": 25.0, "staleAfterMinutes": 15}
     chemin.write_text(json.dumps({**etat, **champs}), encoding="utf-8")
+    # mtime reel contre horloge gelee : sans recalage, l'age de la porte
+    # depasserait staleAfterMinutes et elle serait jugee perimee (#36374).
+    os.utime(chemin, (pc.time.time(), pc.time.time()))
     monkeypatch.setattr(pc, "MEMORY_GATE", chemin)
     return chemin
 

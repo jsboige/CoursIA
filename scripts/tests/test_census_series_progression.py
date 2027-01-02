@@ -390,7 +390,7 @@ TRANCHE_3: dict[str, str] = {
     "ML/ApprentissageSymbolique": FORME_A,
     "ML/ApprentissageParRenforcement": FORME_A,
     "SymbolicAI/Tweety": FORME_A,
-    "SymbolicAI/SMT": FORME_A,
+    "SymbolicAI/SolveursSMT": FORME_A,
     "SymbolicAI/SymPy": FORME_A,
     "SymbolicAI/ArgumentAnalysis": FORME_A,
     "SymbolicAI/Planners": FORME_A,
