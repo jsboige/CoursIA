@@ -182,7 +182,7 @@ des suffixes (#5081), pas de cet inventaire.
 
 ### Autour de 07
 
-#### [Infer-7b : TrueSkill — Formules Fermées](Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb)
+#### [Infer-7b : TrueSkill — Formules Fermées](Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb) · [jumeau Rust](Infer-07b-TrueSkill-Formules-Fermees-Rust.ipynb)
 
 **Durée** : 30 min | **Prérequis** : [Infer-07-TrueSkill-CSharp](Infer-07-TrueSkill-CSharp.ipynb)
 
