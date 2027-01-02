@@ -1,0 +1,12 @@
+date: '2027-01-02'
+by: myia-po-2027:CoursIA-2
+python_sha: 9d4e67d18320600627aea76773dc3b870bb45ac9
+csharp_sha: 4688188f6ac5095baaa3d78433ba9950e374caeb
+content_python_sha: 7188a27807d368d76f17d4890e253fed706b3971c2442582a3556080d2fb6917
+content_csharp_sha: 16fa392a7465f23761c65aa6c054f70194440efd1e75e476a776f930c58d7ce1
+reason: 'Relus les trois cotes: ajout en fin de carnet d''une seule cellule markdown
+  avec les trois blocs canoniques (A retenir, Verifiez votre comprehension, Pour aller
+  plus loin), aucune cellule de code ni sortie touchee; jumeau Rust non enregistre
+  dans la fiche (paire Python/C#). Variation purement additive, parite semantique
+  preservee (#19297 tranche Automata 02).'
+audit_kind: manual
