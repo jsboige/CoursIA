@@ -289,8 +289,12 @@ def test_une_file_vide_reste_vide():
     assert apq.order_entries([]) == []
 
 
-def test_le_tri_porte_sur_des_entrees_reellement_classees():
+def test_le_tri_porte_sur_des_entrees_reellement_classees(monkeypatch):
     """Le tri des entrees REELLES de la queue suit l'age de creation."""
+    # L'index de pile reel lance un `git fetch` reseau sans timeout
+    # (jusqu'a ~6 min) : le tri ne le necessite pas, on le court-circuite
+    # (#36374 -- le test depassait le timeout de 300 s des deux cotes).
+    monkeypatch.setattr(mod, "default_stack_index", lambda: {})
     ancienne = _entree_reelle(8)
     ancienne["created_at"] = "2026-10-01T00:00:00Z"
     nouvelle = _entree_reelle(9)

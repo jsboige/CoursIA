@@ -12,7 +12,7 @@ Le dossier se lit par **escaliers** : chaque famille de lentilles a le sien, ran
 - **les paliers lettrés** — les accrétions (`21b`, `21c`, `22b`, `36b` à `36j`, `40a`, `42b` à `42f`) approfondissent un palier du parcours ou outillent un instrument sur le même terrain ; elles ne sont pas des étapes et se lisent dans la section [Approfondissements](#approfondissements), après le carnet dont elles dérivent ;
 - **les tables d'escalier** — chaque escalier se lit dans l'ordre de sa table, sauf l'escalier « papier LSD » (36c à 36h), dont l'ordre de lecture est celui de sa propre table et non celui des lettres.
 
-Les carnets dont le nom finit par `-CSharp` sont les jumeaux C# : même protocole, organes portés en BCL. Chaque carnet porte son statut épistémique en tête.
+Les carnets dont le nom finit par `-CSharp` sont les jumeaux C# : même protocole, avec les outils précisés dans chaque carnet. Chaque carnet porte son statut épistémique en tête.
 
 ## Parcours principal
 
@@ -54,7 +54,7 @@ Le dictionnaire creux comme instrument : on lit un modèle par les features qu'u
 |---|---|
 | [ICT-20-FeatureCatastrophes-Python](ICT-20-FeatureCatastrophes-Python.ipynb) · [jumeau C#](ICT-20-FeatureCatastrophes-CSharp.ipynb) | **Calibration** — changepoints, EWS (*early-warning signals*) et hystérésis en feature-space |
 | [ICT-21-SAETrajectoires-Python](ICT-21-SAETrajectoires-Python.ipynb) | **Le substrat SAE** — des features SAE aux trajectoires d'états discrets (Qwen + Qwen-Scope, jalon 9B ici ; réplication cross-échelle dans #5105 / #7396) |
-| [ICT-21b-SAECalibration-Python](ICT-21b-SAECalibration-Python.ipynb) | **Calibration des SAE par échelle** — vérité-terrain de reconstruction (FVU corpus, L0 mesuré, features mortes) des SAE officiels Qwen-Scope, à profondeur appariée |
+| [ICT-21b-SAECalibration-Python](ICT-21b-SAECalibration-Python.ipynb) · [jumeau C#](ICT-21b-SAECalibration-CSharp.ipynb) | **Calibration des SAE par échelle** — vérité-terrain de reconstruction (FVU corpus, L0 mesuré, features mortes) des SAE officiels Qwen-Scope, à profondeur appariée |
 | [ICT-21c-SAECatastrophes-Python](ICT-21c-SAECatastrophes-Python.ipynb) | **Catastrophes du dictionnaire SAE — forme et dynamique** : perturbations appariées à trois échelles × deux régimes (trained/control) |
 | [ICT-43-Calibration-MultiEchelle-Python](ICT-43-Calibration-MultiEchelle-Python.ipynb) | **Calibration multi-échelle, Phase 0** — inventaire des SAE (ouverture de l'Epic #8236) |
 | [ICT-21d-SAETeteATete-Python](ICT-21d-SAETeteATete-Python.ipynb) | **Tête-à-tête SAE↔J-space** (couche 16, 9B-Base) — les deux lentilles du workspace global confrontées sur le même modèle |
@@ -85,7 +85,7 @@ La géométrie interne lue par sous-espaces et par sondes : le F-Lens factorise 
 | [ICT-36-FLens-FactoredGeometry-Python](ICT-36-FLens-FactoredGeometry-Python.ipynb) | **F-Lens, mode factored-geometry** — sous-espaces et additivité, primitives numpy seules, CPU |
 | [ICT-36b-RuzsaOnFactorGeometry-Python](ICT-36b-RuzsaOnFactorGeometry-Python.ipynb) · [jumeau C#](ICT-36b-RuzsaOnFactorGeometry-CSharp.ipynb) | **Distance de Ruzsa appliquée à la factor geometry** — greffe des primitives entropiques de PFR (#18405) |
 | [ICT-36c-FLens-HiguchiBridge-Python](ICT-36c-FLens-HiguchiBridge-Python.ipynb) | **Pont F-Lens × Higuchi** — quatre instruments de dimensionnalité sur terrain à facteurs contrôlés |
-| [ICT-36d-FLens-DecorrelationTemporelle-Python](ICT-36d-FLens-DecorrelationTemporelle-Python.ipynb) · [accrétion C# from scratch](ICT-36d-FLens-DecorrelationTemporelle-From-Scratch-CSharp.ipynb) | **Pont F-Lens × HFD** — la décorrélation temporelle à carte de facteurs constante |
+| [ICT-36d-FLens-DecorrelationTemporelle-Python](ICT-36d-FLens-DecorrelationTemporelle-Python.ipynb) · [jumeau C# SOTA](ICT-36d-FLens-DecorrelationTemporelle-CSharp.ipynb) · [accrétion C# from scratch](ICT-36d-FLens-DecorrelationTemporelle-From-Scratch-CSharp.ipynb) | **Pont F-Lens × HFD** — la décorrélation temporelle à carte de facteurs constante |
 | [ICT-36e-FLens-SNR-Python](ICT-36e-FLens-SNR-Python.ipynb) | **Pont F-Lens × SNR** — la référence au plancher de bruit |
 | [ICT-36f-FLens-SpecParam-Python](ICT-36f-FLens-SpecParam-Python.ipynb) | **Pont F-Lens × specparam** — l'instrument spectral du papier LSD |
 | [ICT-36g-FLens-InteractionTransmodal-Python](ICT-36g-FLens-InteractionTransmodal-Python.ipynb) | **Pont F-Lens × interaction substance × musique** — le plan factoriel de l'hypothèse H3 et la complexité par région, dans les instruments du papier LSD |
@@ -150,7 +150,7 @@ Les paliers lettrés ne sont pas des étapes du parcours principal : chacun appr
 
 ### Escalier SAE
 
-- [21b — SAE Calibration](ICT-21b-SAECalibration-Python.ipynb) — ce que chaque SAE reconstruit réellement du flux résiduel à profondeur appariée : vérité-terrain de reconstruction (FVU corpus, L0 mesuré, features mortes), loi d'usage des activations, et mortalité des features selon le seuil.
+- [21b — SAE Calibration](ICT-21b-SAECalibration-Python.ipynb) · [jumeau C#](ICT-21b-SAECalibration-CSharp.ipynb) — ce que chaque SAE reconstruit réellement du flux résiduel à profondeur appariée : vérité-terrain de reconstruction (FVU corpus, L0 mesuré, features mortes), loi d'usage des activations, et mortalité des features selon le seuil.
 - [21c — SAE Catastrophes](ICT-21c-SAECatastrophes-Python.ipynb) — forme du dictionnaire (loi d'usage, Gini, spécialisation par registre) et dynamique sous perturbations appariées par trois ordres (vives, mortes, aléatoire) : seuil f50, path-divergence, analyse d'échelle, inoculation tentée puis réfutée.
 
 ### Escalier substrat LLM et persona

@@ -5,8 +5,9 @@ import Astar.Graph
 
 Modèle relationnel d'une étape : la sélection prend un élément de priorité minimale,
 puis l'algorithme s'arrête sur le but ou développe le sommet choisi. Les variantes
-précisent si un sommet fermé peut être réintroduit. Ce module ne démontre pas encore
-la complétude, la terminaison, ni l'optimalité d'une exécution.
+précisent si un sommet fermé peut être réintroduit. Ce module ne démontre pas
+la complétude ni l'optimalité d'une exécution ; la terminaison de la variante
+`graphNoReopen` est prouvée dans `Astar.Termination`.
 -/
 
 namespace Astar
