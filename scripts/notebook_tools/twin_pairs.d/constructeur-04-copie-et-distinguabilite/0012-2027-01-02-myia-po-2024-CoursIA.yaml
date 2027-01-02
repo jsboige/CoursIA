@@ -1,0 +1,10 @@
+date: '2027-01-02'
+by: myia-po-2024:CoursIA
+python_sha: 6330ff92745d98313206a88d73b217f0de6b89fb
+csharp_sha: 6f9b1472fbda2c08acd656b0df6c57534c36f021
+content_python_sha: 5e46bcb1edbbd922128dac8fd678f180fc2d4429ee15002216434c32c6e5e35c
+content_csharp_sha: b2492e7760f8da77407f904a07aab103344da4316b8331a383731b9b11979b14
+reason: 'Cellule Python 20 : 12 lignes de commentaire ajoutees pour le ratchet de
+  densite (spec #26782) ; aucune ligne de code changee ; carnet re-execute (8 cellules
+  sur 8) ; sorties identiques ; le jumeau C# est inchange.'
+audit_kind: manual
