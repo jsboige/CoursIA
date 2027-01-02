@@ -14,3 +14,10 @@
       le noyau .net-csharp (17 cellules, 0 erreur) : les six rapports phi(q).pi(x;q,a)/pi(x)
       valent 0,9981 / 1,0019 / 0,9996 / 0,9999 / 1,0021 / 0,9984, identiques au jumeau Rust de
       main, et la figure annonce bien une limite de 1."
+    - "Prose corrigee le 02/01 (cellules 28 et 46, relecture du secretaire myia-po-2028) : le jumeau
+      disait qu'une progression porte asymptotiquement un quart (resp. un cinquieme) des premiers
+      et comptait huit courbes et huit rapports. La part est 1/phi(q) : un demi modulo 4, un quart
+      modulo 5 ; la cellule 27 imprime six series (deux classes modulo 4, quatre modulo 5). La
+      source Python portait les deux memes comptes (huit) : corrigee dans la meme PR ; le jumeau
+      Rust de main dit deja six. Markdown seul : les dix-sept cellules de code sont inchangees,
+      objet par objet, par rapport a la tete attestee en 0005."
