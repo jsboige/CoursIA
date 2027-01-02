@@ -271,6 +271,62 @@
      ]
     }
    }
+  },
+  {
+   "ts": "2027-01-02T08:28:04.608621Z",
+   "runners": {
+    "myia-po-2028-linux-docker-3": {
+     "host": "myia-po-2028-linux-docker",
+     "slow": [
+      {
+       "job": "Always-on guards -- edited :: Always-on guards -- metadata + body",
+       "duration_minutes": 4.63,
+       "pool_median_minutes": 1.4,
+       "ratio": 3.31,
+       "conclusion": "success",
+       "pool_rule": "self-hosted-only/v2",
+       "run_id": 53266851293,
+       "job_id": 164958174096,
+       "started_at": "2027-01-02T07:34:18Z",
+       "completed_at": "2027-01-02T07:38:56Z"
+      }
+     ]
+    },
+    "myia-po-2028-linux-docker-1": {
+     "host": "myia-po-2028-linux-docker",
+     "slow": [
+      {
+       "job": "Notebook Execution Required :: Detect notebook changes",
+       "duration_minutes": 6.57,
+       "pool_median_minutes": 0.61,
+       "ratio": 10.79,
+       "conclusion": "success",
+       "pool_rule": "self-hosted-only/v2",
+       "run_id": 53266243292,
+       "job_id": 164956285587,
+       "started_at": "2027-01-02T07:28:14Z",
+       "completed_at": "2027-01-02T07:34:48Z"
+      }
+     ]
+    },
+    "myia-ai-01-wsl-1": {
+     "host": "myia-ai-01-wsl",
+     "slow": [
+      {
+       "job": "Notebook Execution Required :: Static validation (H.1/H.3/C.1)",
+       "duration_minutes": 2.27,
+       "pool_median_minutes": 0.52,
+       "ratio": 4.39,
+       "conclusion": "success",
+       "pool_rule": "self-hosted-only/v2",
+       "run_id": 53267502941,
+       "job_id": 164960350218,
+       "started_at": "2027-01-02T07:41:34Z",
+       "completed_at": "2027-01-02T07:43:50Z"
+      }
+     ]
+    }
+   }
   }
  ],
  "signaled": {
