@@ -656,8 +656,10 @@ Deux lacs nouveaux sont apparus dans la série depuis la PR 1 :
   dans `ci_lakes.json` et dans la matrice, mais **pas** dans `lean_births.json` : l'épingle
   de naissance lui manque ;
 - `differential_poincare_lean` — le lac de `Lean-42-Poincare-Conjecture-Python.ipynb` ; sa
-  jambe de CI est **suspendue** dans `ci_lakes.json` (`ci-leg: suspended-until-cached`,
-  suivie par #29465).
+  jambe de CI a été **suspendue** dans `ci_lakes.json` (`ci-leg: suspended-until-cached`,
+  suivie par #29465) pendant la production du cache du rev épinglé : elle est **relevée**,
+  les artefacts de l'amont étant publiés hors du cache Actions et restaurés avant
+  `lake build` (`scripts/lean/restore_differential_poincare_artifact.py`).
 
 Les bases `sorry` se lisent dans `ci_lakes.json` (champ `sorry-baseline`) : elles valent 0
 partout sauf `knot_lean` (8), `linear_lean` (7) et `conway_lean` (1). La PR 1 notait 4 pour

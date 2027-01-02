@@ -381,6 +381,9 @@ on:
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean/lakefile.lean'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean/lean-toolchain'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean/lake-manifest.json'
+      # Restaurateur des artefacts de l'amont (cle pre-build-script du
+      # manifeste) : une modification du restaurateur relance CE lac.
+      - 'scripts/lean/restore_differential_poincare_artifact.py'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/**.lean'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/lakefile.lean'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/lean-toolchain'
@@ -750,6 +753,9 @@ on:
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean/lakefile.lean'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean/lean-toolchain'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean/lake-manifest.json'
+      # Restaurateur des artefacts de l'amont (cle pre-build-script du
+      # manifeste) : une modification du restaurateur relance CE lac.
+      - 'scripts/lean/restore_differential_poincare_artifact.py'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/**.lean'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/lakefile.lean'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/lean-toolchain'

@@ -68,14 +68,34 @@ SELF_COVER_FILE = "scripts/lean/ci_lakes.json"
 # ne demande donc aucun retouchage ici -- c'est le contrat que la
 # docstring du module annonce, et le faire respecter vaut mieux que
 # suivre l'etat du jour a la main.
+#
+# La levee de #29465 a retire la derniere suspension du manifeste reel.
+# Le mecanisme de suspension reste couvert par une entree SYNTHETIQUE :
+# un organe dont le comportement disparait avec son dernier cas reel
+# cesse d'etre verifie -- c'est le trou que ce fallback bouche.
 _MANIFESTE_REEL = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
 _SUSPENDUS_REELS = [e for e in _MANIFESTE_REEL["lakes"]
                     if e.get("ci-leg") == "suspended-until-cached"]
-assert len(_SUSPENDUS_REELS) == 1, (
-    "le manifeste reel doit porter exactement une suspension de jambe CI, "
-    f"il en porte {len(_SUSPENDUS_REELS)}")
-LAKE_SUSPENDU = _SUSPENDUS_REELS[0]["lake"]
-TRACKER_SUSPENDU = _SUSPENDUS_REELS[0].get("ci-leg-tracker", "")
+_LAC_EXEMPLE = {
+    "lake": "exemple_suspendu",
+    "project-path": "MyIA.AI.Notebooks/Exemples/exemple_suspendu_lean",
+    "display-name": "exemple_suspendu_lean",
+    "ci-leg": "suspended-until-cached",
+    "ci-leg-tracker": "#29465",
+    "paths": [
+        "MyIA.AI.Notebooks/Exemples/exemple_suspendu_lean/**.lean",
+        "MyIA.AI.Notebooks/Exemples/exemple_suspendu_lean/lakefile.lean",
+    ],
+}
+_MANIFESTE_TEST = (_MANIFESTE_REEL if _SUSPENDUS_REELS
+                   else {"lakes": [*_MANIFESTE_REEL["lakes"], _LAC_EXEMPLE]})
+_SUSPENDUS_TEST = [e for e in _MANIFESTE_TEST["lakes"]
+                   if e.get("ci-leg") == "suspended-until-cached"]
+assert len(_SUSPENDUS_TEST) == 1, (
+    "le manifeste de test doit porter exactement une suspension de jambe CI, "
+    f"il en porte {len(_SUSPENDUS_TEST)}")
+LAKE_SUSPENDU = _SUSPENDUS_TEST[0]["lake"]
+TRACKER_SUSPENDU = _SUSPENDUS_TEST[0].get("ci-leg-tracker", "")
 
 
 def _load(path: Path, name: str):
@@ -97,7 +117,9 @@ def attestation_mod():
 
 @pytest.fixture(scope="module")
 def manifest():
-    return json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    """Le manifeste de test : le reel, plus une suspension synthetique
+    quand le reel n'en porte aucune (le mecanisme reste couvert)."""
+    return _MANIFESTE_TEST
 
 
 @pytest.fixture(scope="module")
@@ -107,6 +129,28 @@ def lac_suspendu(manifest):
                 if e.get("lake") == LAKE_SUSPENDU]
     assert len(entries) == 1, "le lac suspendu doit etre au manifeste"
     return entries[0]
+
+
+# --- La levee de #29465 : le lac Poincare n'est plus suspendu ---------------
+
+
+def test_la_jambe_poincare_n_est_plus_suspendue(dispatch_mod):
+    """La levee de #29465 : la jambe `differential_poincare` est declaree au
+    manifeste SANS cle de suspension, et son lac porte desormais le
+    `pre-build-script` qui restaure les artefacts de l'amont epingle.
+
+    C'est le temoin de la levee : sans cette entree, la suspension
+    disparaitrait du manifeste sans que rien ne dise que la jambe
+    repart -- et le restaurateur pourrait disparaitre du meme coup.
+    """
+    entrees = [e for e in _MANIFESTE_REEL["lakes"]
+               if e["lake"] == "differential_poincare"]
+    assert len(entrees) == 1, "le lac Poincare doit rester declare au manifeste"
+    entree = entrees[0]
+    assert dispatch_mod.leg_suspended(entree) is False
+    assert entree.get("pre-build-script") == (
+        "scripts/lean/restore_differential_poincare_artifact.py")
+    assert "scripts/lean/restore_differential_poincare_artifact.py" in entree["paths"]
 
 
 # --- La suspension est declaree au manifeste, pas codee en dur --------------
@@ -335,8 +379,11 @@ def test_le_json_stdout_porte_les_jambes_sautees(tmp_path, lac_suspendu):
     la jambe sautee entiere, et reste du JSON (aucune annotation)."""
     changed = tmp_path / "changed.txt"
     changed.write_text(_lakefile(lac_suspendu) + "\n", encoding="utf-8")
+    mpath = tmp_path / "manifest.json"
+    mpath.write_text(json.dumps(_MANIFESTE_TEST), encoding="utf-8")
     proc = subprocess.run(
-        [sys.executable, str(DISPATCH), "--changed-file", str(changed)],
+        [sys.executable, str(DISPATCH), "--manifest", str(mpath),
+         "--changed-file", str(changed)],
         capture_output=True, text=True, encoding="utf-8", errors="replace",
         check=True)
     assert json.loads(proc.stdout) == {
@@ -359,8 +406,11 @@ def _dispatch_ci(tmp_path, chemins):
     changed.write_text("\n".join(chemins) + "\n", encoding="utf-8")
     out = tmp_path / "gh_output.txt"
     resume = tmp_path / "step_summary.md"
+    mpath = tmp_path / "manifest.json"
+    mpath.write_text(json.dumps(_MANIFESTE_TEST), encoding="utf-8")
     proc = subprocess.run(
         [sys.executable, str(DISPATCH),
+         "--manifest", str(mpath),
          "--changed-file", str(changed),
          "--outputs-file", str(out),
          "--summary-file", str(resume)],
