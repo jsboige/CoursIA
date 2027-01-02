@@ -1,0 +1,13 @@
+date: '2027-01-02'
+by: myia-po-2028:CoursIA-2
+python_sha: 1644093f3e8012cc0ce4613bc2bd707f5ab198cc
+csharp_sha: 79c60b5781d5a24b4c9b5a46fc68a07e0348d3f2
+content_python_sha: 5a196f21928e905e4b195be2342269f77fb5283e5d9c18bf98966da5bb0c1d8f
+content_csharp_sha: 282fa4a35a9be830c9714b1cb965b89142e093cfe9f8831709338aa74e962fc1
+rust_sha: cc05fce1df3f4ed9a6fda6cc6dc7eab1bdf1f334
+content_rust_sha: 4d152267bf616039de4b996afec762a29d73aa9da377371f1e2a0e61687967ad
+reason: 'Cellule 8 Rust reecrite en une ligne par carnet (titre sur la ligne) pour
+  passer le ratchet Output-flood : evcxr emet un objet de sortie par ligne, 129 objets
+  > cap 50 contre 107 a la base ; memes donnees et ordre, re-executee via Papermill.
+  #36542'
+audit_kind: manual
