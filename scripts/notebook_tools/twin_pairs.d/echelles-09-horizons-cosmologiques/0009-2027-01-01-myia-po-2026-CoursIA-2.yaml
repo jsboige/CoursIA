@@ -1,0 +1,11 @@
+date: '2027-01-01'
+by: myia-po-2026:CoursIA-2
+python_sha: f22f2a738299d2d26b30545d066bfde131c3792b
+csharp_sha: 42239dfc32601904aa636a4bf341095377216f1d
+content_python_sha: 9956a04de5c547305f7812153b7ceb58323ab422636bd3945ddd390f18e04bb9
+content_csharp_sha: 95c9d2bf0c9ba8e654f5835f1bdbd2eb743df7f305f8010d998face4673a5bb9
+rust_sha: 4b9a7183e0ced4e707c7d2396b841d6dbf894ff9
+content_rust_sha: e1d5c022679fe47eeebff7bb156c36800d36f3ebe39386f60b9b9d880373083c
+reason: 'Correction markdown identique dans les trois carnets : 0,56 correspond au
+  resultat 0,5644 et l''age a z=10 est formule correctement.'
+audit_kind: manual

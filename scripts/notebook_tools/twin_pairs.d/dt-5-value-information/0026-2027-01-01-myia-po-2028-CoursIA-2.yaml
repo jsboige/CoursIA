@@ -1,0 +1,9 @@
+date: '2027-01-01'
+by: myia-po-2028:CoursIA-2
+python_sha: c1bec3d342f0bc2626e694d7215cb2045a5382e6
+csharp_sha: 1ab81dab8c70f18093e03acfe7fb9f25836248df
+content_python_sha: 295035eb7cfece4e9e101c0feb7d67e7f03ecb86ab0253d4bb67a20c9a169d8c
+content_csharp_sha: 8d004ac7294e9c4cff00fc831d37e6b0d455a2bfd3dcc3f4763fe739cc65000a
+reason: 'B15 #29627: Annexe I cote Python seul (liberte de contenu #12933) — fingerprint
+  deplace'
+audit_kind: manual

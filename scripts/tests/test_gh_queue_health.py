@@ -998,9 +998,12 @@ def test_26357_replay_without_now_keeps_the_stock_known(tmp_path: Path) -> None:
     assert ok.returncode == 0, ok.stdout + ok.stderr
     assert json.loads(ok.stdout)["counts"]["known_zombies"] == 37 + 82
 
-    created = (
-        dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=30)
-    ).strftime("%Y-%m-%dT%H:%M:%SZ")
+    # Date absolue, pas relative a l'horloge : le sous-processus lit
+    # l'horloge reelle alors que ce module lit l'horloge gelee sous
+    # freezeclock, et un `created` dans le futur de l'horloge reelle
+    # masquerait le DRIFT (#36374). 2026-09-25 est perime sous toute
+    # horloge d'execution plausible, gel ou non.
+    created = "2026-09-25T10:00:00Z"
     new_zombie = [
         {"id": 43098738400, "name": "new-zombie", "created_at": created,
          "event": "issue_comment", "head_branch": "main",

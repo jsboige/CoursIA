@@ -34,7 +34,15 @@
     "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-CSharp.ipynb",
     "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Python.ipynb",
     "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-CSharp.ipynb",
-    "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Python.ipynb"
+    "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Python.ipynb",
+    "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+    "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb",
+    "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+    "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+    "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb",
+    "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb",
+    "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+    "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Rust.ipynb"
   ],
   "notebook_tree": [
     {
@@ -265,6 +273,70 @@
       "depth": 2,
       "label_fr": "Couverture minimale avec le solveur SMT Z3 (jumeau C#)",
       "repository_path": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "Search/Part2-CSP/01-rust",
+      "decimal_path": "1.2.21",
+      "depth": 2,
+      "label_fr": "Fondamentaux des CSP (jumeau Rust)",
+      "repository_path": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "Search/Part2-CSP/02-rust",
+      "decimal_path": "1.2.22",
+      "depth": 2,
+      "label_fr": "Propagation de contraintes et consistance (jumeau Rust)",
+      "repository_path": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "Search/Part2-CSP/03-rust",
+      "decimal_path": "1.2.23",
+      "depth": 2,
+      "label_fr": "CSP avancé : contraintes globales, solveurs et LNS (jumeau Rust)",
+      "repository_path": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "Search/Part2-CSP/05-rust",
+      "decimal_path": "1.2.24",
+      "depth": 2,
+      "label_fr": "Optimisation combinatoire (jumeau Rust)",
+      "repository_path": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "Search/Part2-CSP/07-rust",
+      "decimal_path": "1.2.25",
+      "depth": 2,
+      "label_fr": "Contraintes souples (jumeau Rust)",
+      "repository_path": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "Search/Part2-CSP/08-rust",
+      "decimal_path": "1.2.26",
+      "depth": 2,
+      "label_fr": "Raisonnement temporel (jumeau Rust)",
+      "repository_path": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "Search/Part2-CSP/09-rust",
+      "decimal_path": "1.2.27",
+      "depth": 2,
+      "label_fr": "CSP distribués (DisCSP) (jumeau Rust)",
+      "repository_path": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "Search/Part2-CSP/10-rust",
+      "decimal_path": "1.2.28",
+      "depth": 2,
+      "label_fr": "Couverture minimale avec le solveur SMT Z3 (jumeau Rust)",
+      "repository_path": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Rust.ipynb"
     }
   ],
   "concepts": [
@@ -751,6 +823,22 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-CSharp.ipynb",
           "cell_id": "835c5534"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-40"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-41"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-42"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-45"
         }
       ],
       "prerequisites": [
@@ -1005,6 +1093,10 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-CSharp.ipynb",
           "cell_id": "9f051749"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-001"
         }
       ],
       "prerequisites": [
@@ -1044,6 +1136,18 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb",
           "cell_id": "75c9ebf3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-003"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-005"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb",
+          "cell_id": "cell-004"
         }
       ],
       "prerequisites": [
@@ -1085,6 +1189,18 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-CSharp.ipynb",
           "cell_id": "72e0ef68"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-009"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-010"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-011"
         }
       ],
       "prerequisites": [
@@ -1121,6 +1237,18 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-CSharp.ipynb",
           "cell_id": "eb8596f9"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-006"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-007"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-008"
         }
       ],
       "prerequisites": [
@@ -1177,6 +1305,30 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-CSharp.ipynb",
           "cell_id": "03e05d28"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-045"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-047"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-075"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-20"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-21"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "974e7b32"
         }
       ],
       "prerequisites": [
@@ -1211,6 +1363,18 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb",
           "cell_id": "03e42870"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-029"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-030"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-031"
         }
       ],
       "prerequisites": [
@@ -1260,6 +1424,30 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb",
           "cell_id": "nqueens-count-interp"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-072"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-073"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-074"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-26"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-27"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-28"
         }
       ],
       "prerequisites": [
@@ -1364,6 +1552,22 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-CSharp.ipynb",
           "cell_id": "f73333ce"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-012"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-017"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-019"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-020"
         }
       ],
       "prerequisites": [
@@ -1416,6 +1620,22 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-CSharp.ipynb",
           "cell_id": "1fc4be53"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-014"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-015"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Rust.ipynb",
+          "cell_id": "cell-005"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Rust.ipynb",
+          "cell_id": "cell-007"
         }
       ],
       "prerequisites": [
@@ -1447,6 +1667,22 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb",
           "cell_id": "c126csp1-noeuds-trajectoire"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-022"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-023"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-027"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-028"
         }
       ],
       "prerequisites": [
@@ -1486,6 +1722,18 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-CSharp.ipynb",
           "cell_id": "c5p1tr4n"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-032"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-035"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-036"
         }
       ],
       "prerequisites": [
@@ -1517,6 +1765,14 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-CSharp.ipynb",
           "cell_id": "51b6440b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-037"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-038"
         }
       ],
       "prerequisites": [
@@ -1564,6 +1820,22 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-CSharp.ipynb",
           "cell_id": "f691a71f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-039"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-040"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-042"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-052"
         }
       ],
       "prerequisites": [
@@ -1589,6 +1861,10 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb",
           "cell_id": "2f59658f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb",
+          "cell_id": "cell-001"
         }
       ],
       "prerequisites": [
@@ -1628,6 +1904,18 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb",
           "cell_id": "f6d09070"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb",
+          "cell_id": "cell-007"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb",
+          "cell_id": "cell-008"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb",
+          "cell_id": "cell-009"
         }
       ],
       "prerequisites": [
@@ -1659,6 +1947,14 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb",
           "cell_id": "bf302925"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb",
+          "cell_id": "cell-010"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb",
+          "cell_id": "cell-012"
         }
       ],
       "prerequisites": [
@@ -1714,6 +2010,30 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb",
           "cell_id": "3637dc02"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb",
+          "cell_id": "cell-014"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb",
+          "cell_id": "cell-015"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb",
+          "cell_id": "cell-017"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb",
+          "cell_id": "cell-018"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb",
+          "cell_id": "cell-024"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb",
+          "cell_id": "cell-030"
         }
       ],
       "prerequisites": [
@@ -1762,6 +2082,22 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb",
           "cell_id": "fb3e446c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb",
+          "cell_id": "cell-038"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb",
+          "cell_id": "cell-039"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb",
+          "cell_id": "cell-041"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb",
+          "cell_id": "cell-042"
         }
       ],
       "prerequisites": [
@@ -1805,6 +2141,18 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb",
           "cell_id": "lecture-csp2-mac-8reines"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb",
+          "cell_id": "cell-043"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb",
+          "cell_id": "cell-044"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb",
+          "cell_id": "cell-051"
         }
       ],
       "prerequisites": [
@@ -1858,6 +2206,26 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb",
           "cell_id": "6adf1701"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb",
+          "cell_id": "cell-047"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb",
+          "cell_id": "cell-048"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb",
+          "cell_id": "cell-049"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb",
+          "cell_id": "cell-053"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb",
+          "cell_id": "cell-057"
         }
       ],
       "prerequisites": [
@@ -1888,6 +2256,10 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb",
           "cell_id": "524f1d7a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb",
+          "cell_id": "cell-061"
         }
       ],
       "prerequisites": [
@@ -1920,6 +2292,14 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-CSharp.ipynb",
           "cell_id": "b67e8386"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-81"
         }
       ],
       "prerequisites": [
@@ -1986,6 +2366,30 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-CSharp.ipynb",
           "cell_id": "c514399d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-061"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-062"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-063"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-4"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-5"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-6"
         }
       ],
       "prerequisites": [
@@ -2037,6 +2441,22 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-04-Scheduling-CSharp.ipynb",
           "cell_id": "d0a780bb"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-7"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-8"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-9"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-12"
         }
       ],
       "prerequisites": [
@@ -2076,6 +2496,18 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-CSharp.ipynb",
           "cell_id": "0413eac6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-13"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-14"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-15"
         }
       ],
       "prerequisites": [
@@ -2115,6 +2547,18 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-CSharp.ipynb",
           "cell_id": "835c5534"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-16"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-17"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-18"
         }
       ],
       "prerequisites": [
@@ -2189,6 +2633,22 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-CSharp.ipynb",
           "cell_id": "029f9672"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-30"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-35"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-36"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-91"
         }
       ],
       "prerequisites": [
@@ -2220,6 +2680,22 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb",
           "cell_id": "oco91jvy6h9"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-33"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-34"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-35"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-36"
         }
       ],
       "prerequisites": [
@@ -2251,6 +2727,22 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb",
           "cell_id": "c157csp1-miroir-4reines"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-066"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-29"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-37"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-38"
         }
       ],
       "prerequisites": [
@@ -2925,6 +3417,22 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb",
           "cell_id": "combined-interp"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-69"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-70"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-71"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-74"
         }
       ],
       "prerequisites": [
@@ -2982,6 +3490,14 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-CSharp.ipynb",
           "cell_id": "a2be939c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-028"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-064"
         }
       ],
       "prerequisites": [
@@ -3029,6 +3545,26 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-CSharp.ipynb",
           "cell_id": "cp-sat-bpp"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-002"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-004"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-006"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-055"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-056"
         }
       ],
       "prerequisites": [
@@ -3080,6 +3616,34 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-CSharp.ipynb",
           "cell_id": "d3984b1b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-009"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-011"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-013"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-014"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-039"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-057"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-058"
         }
       ],
       "prerequisites": [
@@ -3127,6 +3691,30 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-CSharp.ipynb",
           "cell_id": "9f9e08b0"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-015"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-018"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-020"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-021"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-059"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-060"
         }
       ],
       "prerequisites": [
@@ -3179,6 +3767,30 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-CSharp.ipynb",
           "cell_id": "c131csp5-portfolio-tie"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-022"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-023"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-026"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-027"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-046"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-047"
         }
       ],
       "prerequisites": [
@@ -3210,6 +3822,22 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Python.ipynb",
           "cell_id": "2wgurgb2klh"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-034"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-035"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-036"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-037"
         }
       ],
       "prerequisites": [
@@ -3269,6 +3897,18 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-CSharp.ipynb",
           "cell_id": "5bf7a7bc"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Rust.ipynb",
+          "cell_id": "cell-002"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Rust.ipynb",
+          "cell_id": "cell-003"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Rust.ipynb",
+          "cell_id": "cell-004"
         }
       ],
       "prerequisites": [
@@ -3316,6 +3956,22 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-CSharp.ipynb",
           "cell_id": "73b7112f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Rust.ipynb",
+          "cell_id": "cell-008"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Rust.ipynb",
+          "cell_id": "cell-009"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Rust.ipynb",
+          "cell_id": "cell-010"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Rust.ipynb",
+          "cell_id": "cell-012"
         }
       ],
       "prerequisites": [
@@ -3369,6 +4025,22 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Python.ipynb",
           "cell_id": "scaling-benchmark-interpretation"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-033"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Rust.ipynb",
+          "cell_id": "cell-010"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Rust.ipynb",
+          "cell_id": "cell-012"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Rust.ipynb",
+          "cell_id": "cell-023"
         }
       ],
       "prerequisites": [
@@ -3400,6 +4072,14 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-CSharp.ipynb",
           "cell_id": "a4eb9a27"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb",
+          "cell_id": "section-1-intro"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb",
+          "cell_id": "section-6-summary"
         }
       ],
       "prerequisites": [
@@ -3448,6 +4128,22 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-CSharp.ipynb",
           "cell_id": "semiring-code-c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb",
+          "cell_id": "section-2-semiring"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb",
+          "cell_id": "semiring-classes"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb",
+          "cell_id": "semiring-impl"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb",
+          "cell_id": "soft-csp-class"
         }
       ],
       "prerequisites": [
@@ -3491,6 +4187,22 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-CSharp.ipynb",
           "cell_id": "csp7-lecture-ec9"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb",
+          "cell_id": "section-3-fuzzy"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb",
+          "cell_id": "by4l0ubymqa"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb",
+          "cell_id": "9310777f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb",
+          "cell_id": "lec-csp7-3"
         }
       ],
       "prerequisites": [
@@ -3547,6 +4259,30 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-CSharp.ipynb",
           "cell_id": "eb7560c3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb",
+          "cell_id": "section-4-weighted"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb",
+          "cell_id": "weighted-functions"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb",
+          "cell_id": "lec-csp7-1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb",
+          "cell_id": "675ea1bb"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb",
+          "cell_id": "924683c0"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb",
+          "cell_id": "lec-csp7-4"
         }
       ],
       "prerequisites": [
@@ -3595,6 +4331,26 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-CSharp.ipynb",
           "cell_id": "dc498b73"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb",
+          "cell_id": "section-5-or-tools"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb",
+          "cell_id": "or-tools-soft"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb",
+          "cell_id": "lec-csp7-2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb",
+          "cell_id": "nurse-soft-example"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb",
+          "cell_id": "n3uw4y8shk"
         }
       ],
       "prerequisites": [
@@ -3678,6 +4434,30 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Python.ipynb",
           "cell_id": "lec-csp7-7"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb",
+          "cell_id": "8d4877cf"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb",
+          "cell_id": "exercise-template"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb",
+          "cell_id": "lec-csp7-5"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb",
+          "cell_id": "cb4d7bcd"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb",
+          "cell_id": "lec-csp7-6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb",
+          "cell_id": "lec-csp7-7"
         }
       ],
       "prerequisites": [
@@ -3723,6 +4503,22 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-CSharp.ipynb",
           "cell_id": "f6510b84"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb",
+          "cell_id": "8e4ee6e6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb",
+          "cell_id": "29b10084"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb",
+          "cell_id": "lec-csp7-8"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb",
+          "cell_id": "013d0140"
         }
       ],
       "prerequisites": [
@@ -3759,6 +4555,18 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-CSharp.ipynb",
           "cell_id": "009153c5"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb",
+          "cell_id": "cell-002"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb",
+          "cell_id": "cell-022"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb",
+          "cell_id": "cell-045"
         }
       ],
       "prerequisites": [
@@ -3799,6 +4607,18 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-CSharp.ipynb",
           "cell_id": "239a0411"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb",
+          "cell_id": "cell-003"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb",
+          "cell_id": "cell-004"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb",
+          "cell_id": "cell-007"
         }
       ],
       "prerequisites": [
@@ -3838,6 +4658,18 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-CSharp.ipynb",
           "cell_id": "f90cdbb8"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb",
+          "cell_id": "cell-024"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb",
+          "cell_id": "cell-025"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb",
+          "cell_id": "cell-026"
         }
       ],
       "prerequisites": [
@@ -3894,6 +4726,26 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-CSharp.ipynb",
           "cell_id": "363fc862"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb",
+          "cell_id": "cell-008"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb",
+          "cell_id": "cell-009"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb",
+          "cell_id": "cell-011"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb",
+          "cell_id": "cell-012"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb",
+          "cell_id": "cell-029"
         }
       ],
       "prerequisites": [
@@ -3937,6 +4789,22 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-CSharp.ipynb",
           "cell_id": "f7b05018"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb",
+          "cell_id": "cell-008"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb",
+          "cell_id": "cell-009"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb",
+          "cell_id": "cell-030"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb",
+          "cell_id": "cell-031"
         }
       ],
       "prerequisites": [
@@ -3978,6 +4846,18 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-CSharp.ipynb",
           "cell_id": "b47b38f7"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb",
+          "cell_id": "cell-039"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb",
+          "cell_id": "cell-040"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb",
+          "cell_id": "cell-041"
         }
       ],
       "prerequisites": [
@@ -4019,6 +4899,14 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-CSharp.ipynb",
           "cell_id": "59d8cdea"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb",
+          "cell_id": "cell-015"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb",
+          "cell_id": "cell-016"
         }
       ],
       "prerequisites": [
@@ -4064,6 +4952,30 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-CSharp.ipynb",
           "cell_id": "81b1d4b6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb",
+          "cell_id": "cell-017"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb",
+          "cell_id": "cell-018"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb",
+          "cell_id": "cell-021"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb",
+          "cell_id": "cell-034"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb",
+          "cell_id": "cell-035"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb",
+          "cell_id": "cell-036"
         }
       ],
       "prerequisites": [
@@ -4105,6 +5017,18 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-CSharp.ipynb",
           "cell_id": "c3afe23c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "59a9f735"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "7d033d6b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "0c962b80"
         }
       ],
       "prerequisites": [
@@ -4137,6 +5061,14 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-CSharp.ipynb",
           "cell_id": "cc993327"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "5372e8bb"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "a145ea7d"
         }
       ],
       "prerequisites": [
@@ -4200,6 +5132,30 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-CSharp.ipynb",
           "cell_id": "d6ee1c81"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "a145ea7d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "31458609"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "64685847"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "df42b015"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "246daaec"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "810782b5"
         }
       ],
       "prerequisites": [
@@ -4241,6 +5197,18 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-CSharp.ipynb",
           "cell_id": "b35ae939"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "fc3e044b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "a4d9bedb"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "0171cc69"
         }
       ],
       "prerequisites": [
@@ -4297,6 +5265,26 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-CSharp.ipynb",
           "cell_id": "1817fd7e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "69ea70ae"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "330ee6b8"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "758c45c2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "3a45c40b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "7ce87d77"
         }
       ],
       "prerequisites": [
@@ -4321,6 +5309,14 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Python.ipynb",
           "cell_id": "21837d36"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "6cc2042a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "ea3c76e4"
         }
       ],
       "prerequisites": [
@@ -4385,6 +5381,34 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-CSharp.ipynb",
           "cell_id": "0518e56f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "a4ffa5be"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "a0f0f4db"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "bc0cd033"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "3cb52267"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "9b27d4ad"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "cba6f8c1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "02680893"
         }
       ],
       "prerequisites": [
@@ -4425,6 +5449,22 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-CSharp.ipynb",
           "cell_id": "7d329e8f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "8ffcf6d7"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "bd1cef31"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "1b1cf980"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "6e7a7d1f"
         }
       ],
       "prerequisites": [
@@ -4461,6 +5501,14 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-06-Hybridization-CSharp.ipynb",
           "cell_id": "abf825f9"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-052"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-031"
         }
       ],
       "prerequisites": [
@@ -4520,6 +5568,26 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-06-Hybridization-CSharp.ipynb",
           "cell_id": "60bf394e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-052"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-053"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-054"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-055"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-033"
         }
       ],
       "prerequisites": [
@@ -4672,6 +5740,22 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Python.ipynb",
           "cell_id": "5c7f3b14"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb",
+          "cell_id": "cell-037"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb",
+          "cell_id": "cell-041"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Rust.ipynb",
+          "cell_id": "cell-005"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Rust.ipynb",
+          "cell_id": "cell-010"
         }
       ],
       "prerequisites": [
@@ -4708,6 +5792,14 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Python.ipynb",
           "cell_id": "ae6d9851"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-029"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-030"
         }
       ],
       "prerequisites": [
@@ -4769,11 +5861,305 @@
         {
           "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb",
           "cell_id": "nqueens-scale-interp"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-23"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-25"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-031"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-032"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-033"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Rust.ipynb",
+          "cell_id": "cell-011"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Rust.ipynb",
+          "cell_id": "cell-012"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Rust.ipynb",
+          "cell_id": "cell-014"
         }
       ],
       "prerequisites": [
         "0fa283d4-f97c-41c4-aace-9298dedb2770",
         "f9d96fd9-616a-417b-9731-02c8c57fc6ca"
+      ]
+    },
+    {
+      "id": "042fb3a5-c264-46ff-a3ef-af870abb650a",
+      "path": "search/portage-rust-std",
+      "decimal_path": "18",
+      "depth": 0,
+      "label_fr": "Portage en Rust par la bibliothèque standard",
+      "label_en": "Porting to Rust with the standard library only",
+      "definition_fr": "Les jumeaux Rust de la série CSP réimplémentent chaque carnet Python sans ajouter de dépendance : les solveurs industriels de la source (python-constraint, OR-Tools CP-SAT, Choco) cèdent la place à des recherches écrites à la main, les figures à du SVG ou des caractères, les tirages aléatoires à un générateur réécrit. Parmi ces huit jumeaux, seul le carnet Z3 déclare une crate, parce que le solveur SMT y est l'objet du cours.",
+      "definition_en": "The Rust twins of the CSP series re-implement each Python notebook without adding any dependency: the industrial solvers of the source (python-constraint, OR-Tools CP-SAT, Choco) give way to hand-written searches, figures to SVG or characters, random draws to a rewritten generator. Among these eight twins, only the Z3 notebook declares a crate, because the SMT solver is there the subject of the course.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-19"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb",
+          "cell_id": "cell-001"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-001"
+        }
+      ],
+      "prerequisites": [
+        "89117d37-532a-483f-9659-367cd808e550"
+      ]
+    },
+    {
+      "id": "3f6291b6-7ad3-4813-aea2-f65b765f88ec",
+      "path": "search/portage-rust-std/masques-de-bits",
+      "decimal_path": "18.1",
+      "depth": 1,
+      "label_fr": "Domaines en masques de bits",
+      "label_en": "Domains as bitmasks",
+      "definition_fr": "Le domaine d'une variable tient dans un seul entier, un bit par valeur. Le nombre de valeurs encore viables se lit avec `count_ones`, la plus petite avec `trailing_zeros`. Aux N-Reines, trois registres — colonnes prises et deux familles de diagonales — donnent en une expression les lignes libres d'une colonne, et se mettent à jour par un décalage à gauche ou à droite quand une reine est posée.",
+      "definition_en": "A variable's domain fits in a single integer, one bit per value. The number of values still viable is read with `count_ones`, the smallest with `trailing_zeros`. For N-Queens, three registers — columns taken and two families of diagonals — give the free rows of a column in one expression, and are updated by a left or right shift when a queen is placed.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-21"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-27"
+        }
+      ],
+      "prerequisites": [
+        "042fb3a5-c264-46ff-a3ef-af870abb650a",
+        "4ee7c80e-d9f5-419b-adaa-f8bf74627a89"
+      ]
+    },
+    {
+      "id": "f2aef62d-aebb-4bae-89d1-b84efa72a2fc",
+      "path": "search/portage-rust-std/separation-evaluation",
+      "decimal_path": "18.2",
+      "depth": 1,
+      "label_fr": "Séparation et évaluation écrite à la main",
+      "label_en": "Hand-written branch and bound",
+      "definition_fr": "Sans solveur, un optimum se prouve par une recherche en profondeur qui garde à chaque nœud la meilleure solution rencontrée et une borne qui sert à élaguer : au bin packing, la somme des tailles divisée par la capacité ; au sac à dos, la borne de Dantzig, calculée en entiers. Un budget de nœuds borne la recherche et rend mesurable le coût de la preuve.",
+      "definition_en": "Without a solver, an optimum is proved by a depth-first search that keeps, at each node, the best solution met so far and a bound used to prune: for bin packing, the sum of sizes divided by the capacity; for the knapsack, the Dantzig bound, computed in integers. A node budget bounds the search and makes the cost of the proof measurable.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-004"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-011"
+        }
+      ],
+      "prerequisites": [
+        "042fb3a5-c264-46ff-a3ef-af870abb650a",
+        "a9744f4b-3099-44ad-85ad-f8c5665b65f8",
+        "4ced2c69-54d6-4eab-96a1-c559fb285f79"
+      ]
+    },
+    {
+      "id": "666379bb-9597-40dc-b5b4-27e941c85594",
+      "path": "search/portage-rust-std/parite-valeurs-pivots",
+      "decimal_path": "18.3",
+      "depth": 1,
+      "label_fr": "Parité aux valeurs-pivots d'un jumeau, sans moteur embarqué",
+      "label_en": "Parity against a twin's pivot values, without an embedded engine",
+      "definition_fr": "Un port qui n'embarque aucun moteur ne peut pas relancer le solveur de référence. Il reprend l'instance exacte d'un jumeau, la résout avec ses propres fonctions, puis confronte le résultat aux valeurs que ce jumeau a publiées avec son moteur industriel : un makespan de 9, un coût de 18, un optimum de 31. Ce qui converge est la grandeur optimale prouvée ; qu'une solution coïncide parmi les solutions équivalentes est une coïncidence vérifiée, pas une loi.",
+      "definition_en": "A port that embeds no engine cannot re-run the reference solver. It takes the exact instance of a twin notebook, solves it with its own functions, then confronts the result with the values that twin published with its industrial engine: a makespan of 9, a cost of 18, an optimum of 31. What converges is the proved optimal quantity; that one solution coincides among equivalent solutions is a checked coincidence, not a law.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-82"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-83"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-90"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb",
+          "cell_id": "cell-92"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-054"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-062"
+        }
+      ],
+      "prerequisites": [
+        "042fb3a5-c264-46ff-a3ef-af870abb650a",
+        "ad129b4b-247d-4bca-ba4e-adcb628de78c"
+      ]
+    },
+    {
+      "id": "973770e0-488d-480b-88fe-ef45064799bc",
+      "path": "search/portage-rust-std/figure-sans-traceur",
+      "decimal_path": "18.4",
+      "depth": 1,
+      "label_fr": "Figure sans traceur : SVG écrit à la main et rendu en caractères",
+      "label_en": "Figures without a plotting library: hand-written SVG and character output",
+      "definition_fr": "Sans matplotlib, une figure est une chaîne de caractères assemblée soi-même : axes, grille, points et étiquettes deviennent des éléments SVG dont le port calcule les coordonnées, et un arbre de recherche se dessine en caractères. Les valeurs tracées sont relues par les fonctions qui les calculent, jamais recopiées.",
+      "definition_en": "Without matplotlib, a figure is a character string assembled by hand: axes, grid, points and labels become SVG elements whose coordinates the port computes, and a search tree is drawn with characters. The plotted values are read back from the functions that compute them, never copied.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb",
+          "cell_id": "cell-028"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb",
+          "cell_id": "cell-056"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-025"
+        }
+      ],
+      "prerequisites": [
+        "042fb3a5-c264-46ff-a3ef-af870abb650a"
+      ]
+    },
+    {
+      "id": "35703f93-93af-4f83-b131-896304c497ad",
+      "path": "search/portage-rust-std/fidelite-numerique",
+      "decimal_path": "18.5",
+      "depth": 1,
+      "label_fr": "Reproduire les nombres de la source : MT19937 et arrondi vers le pair",
+      "label_en": "Reproducing the source's numbers: MT19937 and round-half-to-even",
+      "definition_fr": "Un port fidèle affiche les mêmes nombres que sa source. Les instances tirées au hasard demandent le générateur de CPython, MT19937, réimplémenté avec son initialisation par tableau pour qu'une même graine donne la même instance. L'arrondi de Python envoie les moitiés vers l'entier pair, alors que `f64::round` s'en éloigne : il se réécrit avant de reconvertir en heures un horaire discrétisé.",
+      "definition_en": "A faithful port prints the same numbers as its source. Randomly drawn instances require CPython's generator, MT19937, re-implemented with its array initialization so that the same seed gives the same instance. Python's rounding sends halves to the even integer, whereas `f64::round` moves away from zero: it is rewritten before converting a discretized schedule back into hours.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-054"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-Rust.ipynb",
+          "cell_id": "924683c0"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb",
+          "cell_id": "cell-040"
+        }
+      ],
+      "prerequisites": [
+        "042fb3a5-c264-46ff-a3ef-af870abb650a",
+        "ac09b856-0f9f-4ef1-9d62-55291e8a0e9f"
+      ]
+    },
+    {
+      "id": "59d99e8f-bde6-49c6-b246-8b4ae3675c67",
+      "path": "search/portage-rust-std/cellule-autonome",
+      "decimal_path": "18.6",
+      "depth": 1,
+      "label_fr": "Cellule autonome : le socle redéfini dans chaque cellule",
+      "label_en": "Self-contained cells: the base rebuilt in each cell",
+      "definition_fr": "Sous evcxr, les fonctions définies dans une cellule ne sont pas réutilisées telles quelles par la suivante dans ce port. Chaque cellule reconstruit donc dans un bloc le socle dont elle a besoin — structure CSP, heuristiques, instance — et recalcule ses invariants sur la solution obtenue au lieu de les afficher en dur.",
+      "definition_en": "Under evcxr, functions defined in one cell are not reused as-is by the next one in this port. Each cell therefore rebuilds in a block the base it needs — CSP structure, heuristics, instance — and recomputes its invariants on the solution obtained instead of printing them hard-coded.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-017"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-019"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-05-Optimization-Rust.ipynb",
+          "cell_id": "cell-006"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Rust.ipynb",
+          "cell_id": "cell-004"
+        }
+      ],
+      "prerequisites": [
+        "042fb3a5-c264-46ff-a3ef-af870abb650a"
+      ]
+    },
+    {
+      "id": "2bb90d81-78c4-4fcb-b468-9d1fd0e0f687",
+      "path": "search/portage-rust-std/typage-statique",
+      "decimal_path": "18.7",
+      "depth": 1,
+      "label_fr": "Le typage statique porte le modèle",
+      "label_en": "Static typing carries the model",
+      "definition_fr": "Là où la source range des valeurs hétérogènes dans un dictionnaire et distingue les messages par une chaîne, le port déclare des types. Le CSP est générique en ses variables et ses valeurs ; chaque domaine est un vecteur homogène, un vecteur par type de valeurs ; et le type d'un message est une variante d'énumération, que `match` oblige à examiner cas par cas.",
+      "definition_en": "Where the source stores heterogeneous values in a dictionary and tells messages apart by a string, the port declares types. The CSP is generic in its variables and values; each domain is a homogeneous vector, one vector per value type; and a message's type is an enum variant, which `match` forces to examine case by case.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-017"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb",
+          "cell_id": "cell-049"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb",
+          "cell_id": "cell-008"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb",
+          "cell_id": "5372e8bb"
+        }
+      ],
+      "prerequisites": [
+        "042fb3a5-c264-46ff-a3ef-af870abb650a",
+        "4ee7c80e-d9f5-419b-adaa-f8bf74627a89"
+      ]
+    },
+    {
+      "id": "08e9c500-007b-451b-892c-8ce41128867c",
+      "path": "search/portage-rust-std/z3-crate",
+      "decimal_path": "18.8",
+      "depth": 1,
+      "label_fr": "Appeler Z3 depuis Rust : la crate z3",
+      "label_en": "Calling Z3 from Rust: the z3 crate",
+      "definition_fr": "Le jumeau Rust du carnet Z3 est, parmi ces huit jumeaux, le seul à déclarer une dépendance : la directive evcxr `:dep z3`, écrite une seule fois en tête de carnet, charge la crate qui enveloppe le solveur. Le modèle emploie les mêmes notions que côté Python — booléens, entiers, `Solver`, `Optimize` — et la minimalité de l'optimum se prouve de la même façon : un second appel au solveur, avec « au plus l'optimum moins un », rend `unsat`.",
+      "definition_en": "The Rust twin of the Z3 notebook is, among these eight twins, the only one to declare a dependency: the evcxr directive `:dep z3`, written once at the top of the notebook, loads the crate wrapping the solver. The model uses the same notions as on the Python side — Booleans, integers, `Solver`, `Optimize` — and the optimality of the optimum is proved the same way: a second solver call, with “at most the optimum minus one”, returns `unsat`.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Rust.ipynb",
+          "cell_id": "cell-001"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Rust.ipynb",
+          "cell_id": "cell-009"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Rust.ipynb",
+          "cell_id": "cell-010"
+        }
+      ],
+      "prerequisites": [
+        "042fb3a5-c264-46ff-a3ef-af870abb650a",
+        "b716cd54-8ed1-4de8-b7fa-b3d6346d0720"
       ]
     }
   ]

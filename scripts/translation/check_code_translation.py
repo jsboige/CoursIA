@@ -8,8 +8,8 @@ d'import ni les chaînes non affichées. Ce module le vérifie sans réseau :
   - Python : ``ast.parse`` des deux côtés, arbre normalisé identique (docstrings
     retirées, chaque constante chaîne remplacée par ``"<str>"``), et constantes
     chaîne byte-identiques hors positions « affichables » ; dans ces dernières,
-    les segments contenant un nombre, un symbole monétaire ou % sont figés,
-    et une liste limitée d'unités est conservée ;
+    la suite des nombres et une liste limitée d'unités sont conservées ; les
+    segments contenant un symbole monétaire ou % restent figés ;
   - autres langages : un lexeur compare le code, les directives et les chaînes
     non reconnues comme directement affichées. Certains littéraux de
     Console.WriteLine et des macros d'affichage Rust sont traduisibles : leurs
@@ -33,6 +33,8 @@ import re
 import sys
 import unicodedata
 
+from matplotlib_display import displayable_ids as _matplotlib_displayable_ids
+
 # Noms candidats à l'affichage. Le dernier maillon sert au premier filtre ;
 # _displayable_string_ids vérifie ensuite le récepteur et les arguments admis.
 # Ces formes restent syntaxiques et ne prouvent pas la destination des données.
@@ -47,6 +49,7 @@ STRING_TOKEN = "«S»"
 _PROTECTED_UNITS = re.compile(
     r"(?<!\w)(?:kg|mg|lb|oz|km|cm|mm|ml|°c|°f)(?!\w)", re.IGNORECASE
 )
+_PROTECTED_NUMBERS = re.compile(r"[+-]?\d+(?:[.,]\d+)*(?:[eE][+-]?\d+)?")
 
 _DIRECTIVE_PREFIXES = ("#r", "#load", "#i", "#nullable", "#!")
 
@@ -141,6 +144,7 @@ def _displayable_string_ids(tree: ast.AST) -> set[int]:
         for statement in context.body
         for child in ast.walk(statement)
     }
+    displayable.update(_matplotlib_displayable_ids(tree, _mark_displayable) - in_context)
     for node in ast.walk(tree):
         if (not isinstance(node, ast.Call) or id(node) in in_context
                 or _call_name(node) not in DISPLAY_FUNCTIONS):
@@ -204,9 +208,9 @@ def python_check(src_before: str, src_after: str) -> tuple[bool, list[str]]:
     Deux moitiés : (1) les arbres normalisés (docstrings retirées, constantes
     chaîne blanchies) doivent être identiques ; (2) chaque constante chaîne
     doit être byte-identique, sauf en position affichable (docstring, ou
-    argument d'un appel d'affichage). Dans ces positions, les segments avec
-    chiffres, symboles monétaires ou pourcentage restent figés, ainsi que les
-    graphies reconnues d'une liste limitée d'unités.
+    argument d'un appel d'affichage). Dans ces positions, les nombres et les
+    graphies reconnues d'une liste limitée d'unités restent identiques ; les
+    segments avec symbole monétaire ou pourcentage restent figés.
     """
     try:
         tree_before = ast.parse(src_before)
@@ -231,14 +235,18 @@ def python_check(src_before: str, src_after: str) -> tuple[bool, list[str]]:
                       f"reçu={len(after_strs)}")
     displayable = _displayable_string_ids(tree_before)
     for index, (before, after) in enumerate(zip(before_strs, after_strs)):
-        contains_value = any(
-            ch.isnumeric() or unicodedata.category(ch) == "Sc" or ch == "%"
+        protected_symbol = any(
+            unicodedata.category(ch) == "Sc" or ch == "%"
+            or (ch.isnumeric() and not ch.isdecimal())
             for ch in before.value + after.value
         )
+        numbers_changed = (_PROTECTED_NUMBERS.findall(before.value)
+                           != _PROTECTED_NUMBERS.findall(after.value))
         units_changed = (_PROTECTED_UNITS.findall(before.value)
                          != _PROTECTED_UNITS.findall(after.value))
         if before.value != after.value and (
-            id(before) not in displayable or contains_value or units_changed
+            id(before) not in displayable or protected_symbol
+            or numbers_changed or units_changed
         ):
             errors.append(
                 f"string drift at string #{index} "

@@ -1,0 +1,9 @@
+date: '2027-01-01'
+by: myia-po-2026:CoursIA
+python_sha: 963950c6125c587e88e749b5fee0a5abb9840b2f
+csharp_sha: de395c953c61617e3419d84e86237c03ae4584cb
+content_python_sha: b137684b22100a914365a520b04693dbb0c677da7577a7e5850d639d5ccecb13
+content_csharp_sha: 34db710f9e7d7bf714390612e3038f26a7c6fb355a1d7c50f99f385bc82b45a6
+reason: Libellé du lien vers le sommaire corrigé à l'identique sur les deux versions
+  ; diff relu, code et sorties inchangés.
+audit_kind: manual

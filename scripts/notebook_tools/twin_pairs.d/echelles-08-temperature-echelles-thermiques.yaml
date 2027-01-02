@@ -2,10 +2,13 @@
   family: SciencesCalcul/Physique/Echelles
   python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-08-Temperature-Echelles-Thermiques-Python.ipynb
   rust: MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-08-Temperature-Echelles-Thermiques-Rust.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-08-Temperature-Echelles-Thermiques-CSharp.ipynb
   parity_level: semantic
   known_differences:
     - "2026-12-30 (myia-ai-01:CoursIA-2, #35958) : creation du jumeau Rust du carnet Echelles-08-Temperature-Echelles-Thermiques-Python.ipynb (spec #35958, lot parent #35957). Le portage garde la structure de cellules du jumeau Python (23 cellules, 8 de code) et en reprend la prose integralement ; les trois exercices deviennent des stubs Option<f64> sans solution. Les calculs n'emploient que la bibliotheque standard Rust (Vec<f64>, f64::exp, f64::sqrt, ln()) ; les deux figures (facteur de Boltzmann a trois temperatures, fraction ionisee) sont tracees par plotters 0.3.7 et affichees par evcxr_figure dans la cellule qui les trace. Le carnet ne declare aucun jumeau C# : la page n'en a pas sur origin/main. Les differences d'ecriture des nombres (exposant sur deux chiffres, groupement des milliers) sont portees par des aides de formatage ecrites a la main, cote Rust ; les mesures de conformite differentielle sont dans rust_conformance.d/echelles-08-temperature-echelles-thermiques.yaml."
+    - "2027-01-01 (myia-ai-01:vllm, lot C# n°45, issue #36404) : portage C# de Echelles-08-Temperature-Echelles-Thermiques-CSharp.ipynb. Le jumeau garde le plan de 23 cellules du jumeau Python (8 de code) et en reprend la prose ; execution reelle sur kernel .net-csharp : 8 cellules de code, 0 erreur (rejeu sur ce siege dans un noyau neuf, sorties identiques a celles du tapis) ; 18 portes du harnais vertes sur ce jumeau, porte figure-lost comprise. Les trois exercices deviennent des stubs Option<f64> sans solution. Cote C# : BCL seule, aucun paquet NuGet, aucun appel a Python ; les deux figures sont tracees par le carnet lui-meme et affichees dans la cellule qui les trace. La marge p - w depend du tirage cote C# (0,0046) comme elle depend du tirage de chaque cote ; l'ecart a la regle de Born reste identique (1.11e-16). Le jumeau Rust de la meme page (inscrit le 30/12) n'est pas modifie par ce portage."
   engines:
     python: {engine: "code du carnet", entry: "numpy et matplotlib"}
     rust: {engine: "code du carnet", entry: "bibliotheque standard Rust seule (Vec<f64>, f64::exp, f64::sqrt) plus plotters 0.3.7 pour les deux figures"}
+    csharp: {engine: "code du carnet", entry: "BCL seule : aucun paquet NuGet, aucun appel a Python (8 cellule(s) de code)"}
   implementation_independence: independent-rewrite

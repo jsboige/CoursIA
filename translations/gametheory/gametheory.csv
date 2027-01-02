@@ -40827,7 +40827,7 @@ MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregati
 L'encodage de Sen est typiquement **3-4x plus compact** en clauses que celui d'Arrow sur la même instance, car l'axiome IIA -- qui compare chaque paire de profils partageant le même ordre sur une paire d'alternatives -- genere un nombre de clauses quadratique en le nombre de profils. La liberte minimale, elle, n'ajoute qu'une clause unitaire par paire de liberte par profil.
 
 > **Limite du DPLL from-scratch (Prong B #3801, verdict honnete).** Sans apprentissage de clauses (clause-learning CDCL), DPLL explore un arbre de branchement exponentiel. Sur ces instances modestes (216 variables), le UNSAT est trouve en temps raisonnable, mais le passage a l'echelle (4+ alternatives ou 3+ votants) devient prohibitif. Les solveurs CDCL industriels (Glucose, CaDiCaL) gerent ces tailles grace a l'apprentissage de clauses et aux heuristiques VSIDS. La couverture SMT via Microsoft.Z3 (NuGet) est l'extension naturelle pour les instances plus larges (cf. Python original Partie 2).",,,,,,,,d0c9b8ee1e8b90cf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb,z3-tranche3-0,markdown,fr,60ab00d0da293375,"***
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb,z3-tranche3-0,markdown,fr,8cc8a1e7d9d4a338,"***
 
 ## 7. Theoreme d'Arrow par SMT : Z3 et variables entieres
 
@@ -40837,9 +40837,9 @@ L'avantage du SMT : les contraintes d'**ordre total** (transitivite, antisymetri
 
 **Verdict SOTA (EPIC #3801) : RECOVERABLE-LOCAL.** Microsoft.Z3 4.12.2 (version max publiee sur NuGet) est installable et invocable en kernel `.net-csharp` (confirme cycle précédent : `x>0 AND x<0` -> UNSATISFIABLE, `x>5` -> SATISFIABLE x=6). On execute donc le **vrai solveur Z3**, pas un workaround.
 
-Sous Linux et sous macOS Apple Silicon, le package NuGet ne contient pas la bibliothèque native de Z3 : la cellule suivante charge alors celle du paquet Python `z3-solver`, celui du twin Python, par `Z3NativeLoader.cs` de la série [Z3-API](../../SymbolicAI/SMT/Z3-API/README.md) (voir l'en-tête du fichier). Pour utiliser la même version de Z3 que le package NuGet : `pip install z3-solver==4.12.2.0`.",,,,,,,,60ab00d0da293375,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb,z3-tranche3-1,code,fr,e7e57e3ed7bc9153,"#r ""nuget: Microsoft.Z3, 4.12.2""
-#load ""../../SymbolicAI/SMT/Z3-API/Z3NativeLoader.cs""
+Sous Linux et sous macOS Apple Silicon, le package NuGet ne contient pas la bibliothèque native de Z3 : la cellule suivante charge alors celle du paquet Python `z3-solver`, celui du twin Python, par `Z3NativeLoader.cs` de la série [Z3-API](../../SymbolicAI/SolveursSMT/Z3/README.md) (voir l'en-tête du fichier). Pour utiliser la même version de Z3 que le package NuGet : `pip install z3-solver==4.12.2.0`.",,,,,,,,8cc8a1e7d9d4a338,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb,z3-tranche3-1,code,fr,3b9351347c954c03,"#r ""nuget: Microsoft.Z3, 4.12.2""
+#load ""../../SymbolicAI/SolveursSMT/Z3/Z3NativeLoader.cs""
 using Microsoft.Z3;
 
 // Bibliotheque native de Z3 hors Windows et macOS Intel (voir Z3NativeLoader.cs)
@@ -40970,7 +40970,8 @@ Console.WriteLine($""  Contraintes (assert): {arrZ3.NConstraints}"");
 Console.WriteLine($""  Resultat            : {z3Status.ToString().ToLower()}"");
 Console.WriteLine($""  Temps               : {z3Watch.Elapsed.TotalMilliseconds:F1} ms"");
 if (z3Status == Status.UNSATISFIABLE)
-    Console.WriteLine(""=> Arrow verifie : Pareto + IIA + non-dictature = IMPOSSIBLE (SMT entiers)"");",,,,,,,,e7e57e3ed7bc9153,,,,,,,,,,,,,,,
+    Console.WriteLine(""=> Arrow verifie : Pareto + IIA + non-dictature = IMPOSSIBLE (SMT entiers)"");
+",,,,,,,,3b9351347c954c03,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb,z3-tranche3-2,code,fr,5e543395d8583151,"// === Relaxation : 2 alternatives = SAT, et benchmark SAT vs SMT ===
 // Avec 2 alternatives, aucun cycle n'est possible : le theoreme d'Arrow ne tient plus.
 var z3Ctx2 = new Context();
@@ -128068,11 +128069,11 @@ Le témoin visé, en trois morceaux mesurés :
 2. le **coût des attitudes rivales** -- refuser et réinitialiser, contre le type vrai, en gain cumulé ;
 3. le **contrôle négatif** -- une évidence cohérente avec la base doit produire une expansion pure,
    c'est-à-dire zéro incision.",,,,,,,,9dde24e8f19d878a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-CSharp.ipynb,setup,code,fr,9ff9fbc8b20a9836,"#r ""nuget: Microsoft.Z3, 4.12.2""
-#load ""../SymbolicAI/SMT/Z3-API/Z3NativeLoader.cs""
+MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-CSharp.ipynb,setup,code,fr,8a730515354ede2f,"#r ""nuget: Microsoft.Z3, 4.12.2""
+#load ""../SymbolicAI/SolveursSMT/Z3/Z3NativeLoader.cs""
 Z3NativeLoader.Register(typeof(Microsoft.Z3.Context).Assembly);
 Console.WriteLine($""Z3 natif : {Microsoft.Z3.Version.FullVersion}"");
-",,,,,,,,9ff9fbc8b20a9836,,,,,,,,,,,,,,,
+",,,,,,,,8a730515354ede2f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-CSharp.ipynb,env,markdown,fr,b3cace3198fc652e,"### Environnement opérationnel
 
 Microsoft.Z3 4.12.2 avec le chargeur canonique et le moteur natif affiché en sortie est l'organe de consistance : chaque contrôle de cohérence et chaque
@@ -194842,8 +194843,8 @@ MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodg
 ## 0. Configuration et imports
 
 Ce carnet utilise les tableaux 2D et LINQ pour les manipulations de matrices et l'enumeration recursive des permutations (Kemeny est resolu par enumeration exhaustive des `m!` permutations possibles).",,,,,,,,78dcd8df5b9ac753,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodgson-CSharp.ipynb,cell-002,code,fr,a90b36d6bc889219,"#r ""nuget: Microsoft.Z3, 4.12.2""
-#load ""../../SymbolicAI/SMT/Z3-API/Z3NativeLoader.cs""
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodgson-CSharp.ipynb,cell-002,code,fr,45fd569b00c17a5a,"#r ""nuget: Microsoft.Z3, 4.12.2""
+#load ""../../SymbolicAI/SolveursSMT/Z3/Z3NativeLoader.cs""
 // Configuration et imports (chargement Z3 canonique de la serie, miroir SC-04)
 using System;
 using System.Collections.Generic;
@@ -194919,7 +194920,8 @@ Console.WriteLine(""Configuration OK : SocialChoice 08 - Kemeny, Ranked Pairs, D
 Console.WriteLine($""Runtime .NET version : {Environment.Version}"");
 Console.WriteLine($""Microsoft.Z3 version : {typeof(Context).Assembly.GetName().Version}"");
 Console.WriteLine($""Z3 version : {Microsoft.Z3.Version.FullVersion}"");
-Console.WriteLine($""Culture : {CultureInfo.CurrentCulture.Name}"");",,,,,,,,a90b36d6bc889219,,,,,,,,,,,,,,,
+Console.WriteLine($""Culture : {CultureInfo.CurrentCulture.Name}"");
+",,,,,,,,45fd569b00c17a5a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodgson-CSharp.ipynb,cell-003,markdown,fr,971eb66ad56d51ee,"### Configuration de l'environnement
 
 Le carnet utilise principalement les tableaux 2D pour les calculs de matrices pairwise et l'enumeration recursive des permutations pour enumerer les classements. Pour `m <= 6` alternatives, l'enumeration directe reste rapide ; au-dela, il faut basculer sur une formulation ILP/SAT, presentee en section 4.",,,,,,,,971eb66ad56d51ee,,,,,,,,,,,,,,,
@@ -196896,9 +196898,9 @@ regles ; le profil discriminant en fin de section montre qu'elle change le comit
 recherche exhaustive -- y compris pour Monroe, dont l'affectation equilibree est verifiee
 quota par quota.
 ",,,,,,,,3fe4a8747cc7b404,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-09-Committees-STV-Monroe-ChamberlinCourant-CSharp.ipynb,cell-010,code,fr,5e3a9d401b033ef9,"// Z3 Optimize : Chamberlin-Courant et Monroe (contrainte d'equilibre des charges)
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-09-Committees-STV-Monroe-ChamberlinCourant-CSharp.ipynb,cell-010,code,fr,563c9fe3716d44a7,"// Z3 Optimize : Chamberlin-Courant et Monroe (contrainte d'equilibre des charges)
 #r ""nuget: Microsoft.Z3, 4.12.2""
-#load ""../../SymbolicAI/SMT/Z3-API/Z3NativeLoader.cs""
+#load ""../../SymbolicAI/SolveursSMT/Z3/Z3NativeLoader.cs""
 using Microsoft.Z3;
 using System;
 using System.Collections.Generic;
@@ -197149,7 +197151,7 @@ Console.WriteLine(""un representant de rang <= 2, et le comite de CC ne vaudrait
 if (!okM || !okCC) throw new InvalidOperationException(""Z3 doit retrouver l'optimum des deux regles"");
 if (!quotasOkD) throw new InvalidOperationException(""L'affectation de monroe_z3 doit respecter les quotas d'equilibre"");
 if (WMzD.OrderBy(c => c).SequenceEqual(WCCzD.OrderBy(c => c)))
-    throw new InvalidOperationException(""Le profil doit discriminer Monroe et CC"");",,,,,,,,5e3a9d401b033ef9,,,,,,,,,,,,,,,
+    throw new InvalidOperationException(""Le profil doit discriminer Monroe et CC"");",,,,,,,,563c9fe3716d44a7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-09-Committees-STV-Monroe-ChamberlinCourant-CSharp.ipynb,cell-011,markdown,fr,871451f88a696911,"## 6. Experimentation : fil rouge + profils aleatoires
 
 Comparons les trois regles sur le fil rouge, puis sur un echantillon aleatoire de profils (mesure du taux d'accord des comites elus).
@@ -198114,7 +198116,7 @@ Le carnet prolonge SC-07 (core electoral) et SC-08 (Kemeny / Ranked Pairs / Dodg
 
 **References.** Lang, J. & Xia, L. (2016). *Voting in Combinatorial Domains*. In *Handbook of Computational Social Choice* (Brandt, Conitzer, Endriss, Lang & Procaccia ed.), ch. 9, pp. 197-252. Cambridge University Press. Ancrage du carnet : p. 207-210 pour Chamberlin-Courant, Monroe, PLNE et NP-completude. ISBN 978-1-107-06043-2 ; Elkind, E., Faliszewski, P., Skowron, P. & Slinko, A. (2017). *Properties of Multiwinner Voting Rules*. Social Choice and Welfare 48(3):599-632 (article, pas un chapitre du Handbook -- le Handbook le cite sous ""Elkind et al. 2014a"") ; Monroe, B.L. (1995). *Fully Proportional Representation*. American Political Science Review 89(4):925-940 ; Chamberlin, J. & Courant, P. (1983). *Representative Deliberations* ; Brams, S. & Potthoff, R. (1998). *Utilitarian Fairness in Committee Selection* (resolution PLNE de Chamberlin-Courant) ; Procaccia, A., Rosenschein, J. & Zohar, A. (2008). *On the complexity of achieving proportional representation* (Social Choice and Welfare, NP-completude) ; Lu, T. & Boutilier, C. (2011a). *Budgeted Social Choice* (NP-completude, cadre budgeted). Notebooks voisins : 01-Arrow, ChoixSocial-03-Voting-Methods-Python, 04-SAT-Z3, ChoixSocial-07-Committees-Core-Python, ChoixSocial-08-Kemeny-RankedPairs-Dodgson-Python.
 ",,,,,,,,4bd29b0dc3e2740b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-10-Manipulation-Strategique-MultiWinner-CSharp.ipynb,sc10cs-intro,markdown,fr,490d84590ea06167,"# 10 — Manipulation stratégique et règles à comité (C#)
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-10-Manipulation-Strategique-MultiWinner-CSharp.ipynb,sc10cs-intro,markdown,fr,10ded856f05e09cf,"# 10 — Manipulation stratégique et règles à comité (C#)
 
 **Navigation** : [<< ChoixSocial-09 (série Python)](ChoixSocial-09-Committees-STV-Monroe-ChamberlinCourant-Python.ipynb) · [<< ChoixSocial-04 (jumeau C# précédent)](ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb) | [Twin Python](ChoixSocial-10-Manipulation-Strategique-MultiWinner-Python.ipynb) · [>> ChoixSocial-11 (suivant)](ChoixSocial-11-Vote-Par-Approbation-CSharp.ipynb) | [Index](README.md)
 
@@ -198129,7 +198131,7 @@ MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-10-Manipulation-Strategiqu
 
 ## Prérequis et conventions
 
-- Kernel `.net-csharp` (.NET 9) ; Z3 est chargé par le package NuGet `Microsoft.Z3` ; hors Windows et macOS Intel, sa bibliothèque native est trouvée par [`Z3NativeLoader.cs`](../../SymbolicAI/SMT/Z3-API/Z3NativeLoader.cs).
+- Kernel `.net-csharp` (.NET 9) ; Z3 est chargé par le package NuGet `Microsoft.Z3` ; hors Windows et macOS Intel, sa bibliothèque native est trouvée par [`Z3NativeLoader.cs`](../../SymbolicAI/SolveursSMT/Z3/Z3NativeLoader.cs).
 - Un bulletin est un ordre strict complet ; un comité est un ensemble trié.
 - À égalité, les candidats puis les comités sont départagés par ordre ordinal croissant. L'utilité est `m - rang` du meilleur membre du comité, avec rang commençant à 1.
 - Le STV utilise le quota de Droop, transfère les surplus et complète par les survivants classés par voix décroissantes puis ordre ordinal.
@@ -198143,9 +198145,9 @@ MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-10-Manipulation-Strategiqu
 | 5–7 | Énumérations exhaustives |
 | 8 | Recherche symbolique Z3 et comparaison brute |
 | 9 | Exercices |
-| 10 | Conclusion |",,,,,,,,490d84590ea06167,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-10-Manipulation-Strategique-MultiWinner-CSharp.ipynb,sc10cs-code1,code,fr,23a72e00d4219fae,"#r ""nuget: Microsoft.Z3, 4.12.2""
-#load ""../../SymbolicAI/SMT/Z3-API/Z3NativeLoader.cs""
+| 10 | Conclusion |",,,,,,,,10ded856f05e09cf,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-10-Manipulation-Strategique-MultiWinner-CSharp.ipynb,sc10cs-code1,code,fr,314e9115035bce3e,"#r ""nuget: Microsoft.Z3, 4.12.2""
+#load ""../../SymbolicAI/SolveursSMT/Z3/Z3NativeLoader.cs""
 
 using System;
 using System.Collections.Generic;
@@ -198160,7 +198162,7 @@ Z3NativeLoader.Register(typeof(Context).Assembly);
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
-Console.WriteLine(""Configuration OK : manipulation stratégique à comité — C# .NET 9"");",,,,,,,,23a72e00d4219fae,,,,,,,,,,,,,,,
+Console.WriteLine(""Configuration OK : manipulation stratégique à comité — C# .NET 9"");",,,,,,,,314e9115035bce3e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-10-Manipulation-Strategique-MultiWinner-CSharp.ipynb,sc10cs-setup-read,markdown,fr,ec3bba92c64e3ba1,"### Lecture du résultat
 
 La ligne `Configuration OK` ne s’affiche qu’après le chargement du paquet NuGet du solveur et la fixation de la culture invariante : l’environnement est prêt, et les impressions qui suivent ne dépendent pas des réglages régionaux de la machine. Aucun scrutin n’est encore produit à ce stade ; les cinq règles sont implémentées dans la cellule de code de la section 1.",,,,,,,,ec3bba92c64e3ba1,,,,,,,,,,,,,,,
