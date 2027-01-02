@@ -106,5 +106,5 @@ Le contrôle d’édition du corpus n’est pas supposé contrôler exactement l
 
 Source de l’hypothèse : Schmidhuber, *Driven by Compression Progress*, 2009, §2.16, p. 12 du PDF. Copie archivée et lue : `G:\Mon Drive\MyIA\IA\Bibliographie IA\MachineLearning\Deep Learning Foundations\2009 - Schmidhuber - Driven by Compression Progress (arXiv 0812.4360v2).pdf`.
 
-Protocole consommé par : `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35h-HumorSubjectiveCompression-Python.ipynb`.
+Protocole consommé par : `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18h-HumorSubjectiveCompression-Python.ipynb`.
 Organe dédié : `ict/humor_subjective_compression.py`.

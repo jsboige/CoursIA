@@ -1,4 +1,4 @@
-"""Tests for the pre-registered ICT-35h language-model measurement."""
+"""Tests for the pre-registered ICT-18h language-model measurement."""
 from __future__ import annotations
 
 import math

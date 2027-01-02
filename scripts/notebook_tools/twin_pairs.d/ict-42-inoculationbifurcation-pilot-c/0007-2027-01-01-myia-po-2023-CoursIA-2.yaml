@@ -1,0 +1,8 @@
+date: '2027-01-01'
+by: myia-po-2023:CoursIA-2
+python_sha: 19c614ed9788a4ba170e4095f8ce04a79db05920
+csharp_sha: 1a1ff0a4e72fcdecbfbd3a99ee9f686a835f5f78
+content_python_sha: 5a701ce8a6f8c8ade2c968d97e388608a2a6dcd4e7151dcd1bf44ca3928f8caa
+content_csharp_sha: 4073b7ec2494832630af46947ed193740db4f678cf15333a9b93c71fe1c19809
+reason: reecriture de reference unique par l'organe de renommage G6, diff inspecte
+audit_kind: manual

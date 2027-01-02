@@ -2,7 +2,7 @@
 """La jambe compression de l'humour : ce qu'un code de surface peut dire de la chute.
 
 Protocole scelle : ``docs/ict/ict35e-compression-humour-pre-enregistrement.md``
-(issue #30657). Premier consommateur : ``ICT-35e-HumorCompression-Python``.
+(issue #30657). Premier consommateur : ``ICT-18e-HumorCompression-Python``.
 
 La these testee est celle de Schmidhuber (section 2.16, *Driven by Compression
 Progress*, 2009) : une chute de blague est une description dont la longueur

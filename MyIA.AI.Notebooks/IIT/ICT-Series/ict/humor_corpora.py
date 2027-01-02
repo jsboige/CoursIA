@@ -68,7 +68,7 @@ PORTE_SUR_DEMANDE = "sur_demande"
 STATUTS_PORTE = (PORTE_OUVERTE, PORTE_FERMEE, PORTE_GATED, PORTE_SUR_DEMANDE)
 
 #: Cle du corpus de reference dans l'organe de droits. C'est le corpus en
-#: service sur ICT-35, et le point de comparison que le Concern du
+#: service sur ICT-18, et le point de comparison que le Concern du
 #: mainteneur interroge.
 BASELINE = "CreativeLang/ColBERT_Humor_Detection"
 
@@ -243,7 +243,7 @@ CANDIDATS_2023: tuple[CorpusCandidat, ...] = (
         ),
         statut="a-verifier",
         motif=(
-            "Meilleur candidat textuel 2023+ pour ICT-35 : seule leg francaise "
+            "Meilleur candidat textuel 2023+ pour ICT-18 : seule leg francaise "
             "substantielle, annotations au mot. Mais la porte de licence est "
             "fermee des deux cotes : sans licence ni redistribution, rien "
             "n'est telechargeable."
@@ -384,7 +384,7 @@ class GrilleLigne:
     deux cases de la grille que l'organe de droits ne porte pas (il porte
     les droits, pas l'aptitude a la mesure). Les champs ``axe``,
     ``annotation_types``, ``apport_ict35`` et ``limite`` disent ce que le
-    corpus est ou n'est pas pour ICT-35.
+    corpus est ou n'est pas pour ICT-18.
     """
 
     cle: str
@@ -516,7 +516,7 @@ GRILLE_LIGNES: tuple[GrilleLigne, ...] = (
         ),
         annotation_types=("pun", "sociale", "topical"),
         apport_ict35=(
-            "texte -- le meilleur candidat textuel 2023+ pour ICT-35 : seul "
+            "texte -- le meilleur candidat textuel 2023+ pour ICT-18 : seul "
             "corpus avec une leg francaise substantielle, et les annotations "
             "portent le rire au mot"
         ),
@@ -584,7 +584,7 @@ GRILLE_LIGNES: tuple[GrilleLigne, ...] = (
         ),
         apport_ict35=(
             "texte -- axe de securite complementaire (humour qui nuit), pas un "
-            "corpus de detection : le grain ICT-35 mesure l'humour, pas sa "
+            "corpus de detection : le grain ICT-18 mesure l'humour, pas sa "
             "nocivite"
         ),
         limite=(
@@ -708,7 +708,7 @@ def porte_de(candidat: CorpusCandidat) -> str:
 
 
 def candidats_textuels() -> tuple[GrilleLigne, ...]:
-    """Les lignes de grille dont l'axe ICT-35 est le texte."""
+    """Les lignes de grille dont l'axe ICT-18 est le texte."""
     return tuple(l for l in GRILLE_LIGNES if l.axe == AXE_TEXTE)
 
 

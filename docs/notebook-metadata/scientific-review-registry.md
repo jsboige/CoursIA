@@ -572,19 +572,19 @@ fera se périmer dès que le code de la série bougera.
   review_date: "2026-09-21"
   evidence_pr: "#14831"
   notes: "Recherche active — appréciation posée au sign-off du schéma."
-- notebook_path: IIT/ICT-Series/ICT-35-HumorCausalProbe-Pilot-Python.ipynb
+- notebook_path: IIT/ICT-Series/ICT-18-HumorCausalProbe-Pilot-Python.ipynb
   confidence: research
   reviewed_code_sha: 837c4e864c1edb7c79312362060e03c770f048f9f0d702f8e6db6e94781017b7
   review_date: "2026-09-21"
   evidence_pr: "#14831"
   notes: "Recherche active — appréciation posée au sign-off du schéma."
-- notebook_path: IIT/ICT-Series/ICT-35b-HumorCausalPairs-SAE-Python.ipynb
+- notebook_path: IIT/ICT-Series/ICT-18b-HumorCausalPairs-SAE-Python.ipynb
   confidence: research
   reviewed_code_sha: 9848440cfce428e34d3542c00471197235b2db632cc893426dbbdb15d6e8e1fb
   review_date: "2026-09-21"
   evidence_pr: "#14831"
   notes: "Recherche active — appréciation posée au sign-off du schéma."
-- notebook_path: IIT/ICT-Series/ICT-35c-HumorDepthProfile-SAE-Python.ipynb
+- notebook_path: IIT/ICT-Series/ICT-18c-HumorDepthProfile-SAE-Python.ipynb
   confidence: research
   reviewed_code_sha: 4bfea9bf8a989868b48734958d5346c01c69918af914c04ea12b356b73b6df64
   review_date: "2026-09-21"

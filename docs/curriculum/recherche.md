@@ -519,18 +519,18 @@ Inférence probabiliste (Infer.NET, Pyro, PyMC), théorie de l'information inté
 | 109 | [ICT-32 — Stratification causale du Jeu de la Vie :…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-32-StratificationCausaleLife-Rust.ipynb) | BETA | Non |
 | 110 | [ICT-33 — Ensembles ouverts : soupes, collisions, et la…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-33-SoupCollisions-Python.ipynb) | BETA | Oui |
 | 111 | [ICT-34 — Le banc de recollement des lectures : quatre…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-34-BancRecollementLectures-Rust.ipynb) | BETA | Oui |
-| 112 | [ICT-35 -- HumorCausalProbe-Pilot : substrat HLS, sans…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35-HumorCausalProbe-Pilot-Python.ipynb) | BETA | Non |
-| 113 | [ICT-35b — HumorCausalPairs-SAE : paires minimales,…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35b-HumorCausalPairs-SAE-CSharp.ipynb) | BETA | Non |
-| 114 | [ICT-35b — HumorCausalPairs-SAE : paires minimales,…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35b-HumorCausalPairs-SAE-Python.ipynb) | BETA | Non |
-| 115 | [ICT-35c -- HumorDepthProfile-SAE : le verdict survit-il…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35c-HumorDepthProfile-SAE-CSharp.ipynb) | BETA | Oui |
-| 116 | [ICT-35c -- HumorDepthProfile-SAE : le verdict survit-il…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35c-HumorDepthProfile-SAE-Python.ipynb) | BETA | Oui |
-| 117 | [ICT-35c -- HumorDepthProfile-SAE : le verdict survit-il…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35c-HumorDepthProfile-SAE-Rust.ipynb) | BETA | Oui |
-| 118 | [ICT-35d — HumorTypologyBreakdown-SAE : le verdict…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35d-HumorTypologyBreakdown-SAE-CSharp.ipynb) | BETA | Oui |
-| 119 | [ICT-35d -- HumorTypologyBreakdown-SAE : le verdict…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35d-HumorTypologyBreakdown-SAE-Python.ipynb) | BETA | Oui |
-| 120 | [ICT-35e -- HumorCompression : une chute de blague…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35e-HumorCompression-Python.ipynb) | BETA | Oui |
-| 121 | [ICT-35f — HumorCausalPairs-SAE : paires minimales,…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35f-HumorCausalPairs-SAE-From-Scratch-CSharp.ipynb) | BETA | Non |
-| 122 | [ICT-35g — HumorTypologyBreakdown-SAE : le verdict…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35g-HumorTypologyBreakdown-SAE-From-Scratch-CSharp.ipynb) | BETA | Oui |
-| 123 | [ICT-35h — Quand une chute rend une régularité plus…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35h-HumorSubjectiveCompression-Python.ipynb) | BETA | Oui |
+| 112 | [ICT-35 -- HumorCausalProbe-Pilot : substrat HLS, sans…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18-HumorCausalProbe-Pilot-Python.ipynb) | BETA | Non |
+| 113 | [ICT-35b — HumorCausalPairs-SAE : paires minimales,…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18b-HumorCausalPairs-SAE-CSharp.ipynb) | BETA | Non |
+| 114 | [ICT-35b — HumorCausalPairs-SAE : paires minimales,…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18b-HumorCausalPairs-SAE-Python.ipynb) | BETA | Non |
+| 115 | [ICT-35c -- HumorDepthProfile-SAE : le verdict survit-il…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-HumorDepthProfile-SAE-CSharp.ipynb) | BETA | Oui |
+| 116 | [ICT-35c -- HumorDepthProfile-SAE : le verdict survit-il…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-HumorDepthProfile-SAE-Python.ipynb) | BETA | Oui |
+| 117 | [ICT-35c -- HumorDepthProfile-SAE : le verdict survit-il…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-HumorDepthProfile-SAE-Rust.ipynb) | BETA | Oui |
+| 118 | [ICT-35d — HumorTypologyBreakdown-SAE : le verdict…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18d-HumorTypologyBreakdown-SAE-CSharp.ipynb) | BETA | Oui |
+| 119 | [ICT-35d -- HumorTypologyBreakdown-SAE : le verdict…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18d-HumorTypologyBreakdown-SAE-Python.ipynb) | BETA | Oui |
+| 120 | [ICT-35e -- HumorCompression : une chute de blague…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18e-HumorCompression-Python.ipynb) | BETA | Oui |
+| 121 | [ICT-35f — HumorCausalPairs-SAE : paires minimales,…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18f-HumorCausalPairs-SAE-From-Scratch-CSharp.ipynb) | BETA | Non |
+| 122 | [ICT-35g — HumorTypologyBreakdown-SAE : le verdict…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18g-HumorTypologyBreakdown-SAE-From-Scratch-CSharp.ipynb) | BETA | Oui |
+| 123 | [ICT-35h — Quand une chute rend une régularité plus…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18h-HumorSubjectiveCompression-Python.ipynb) | BETA | Oui |
 | 124 | [ICT-46 — Strate 7 : freebits de second ordre, le banc…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-46-Strate7-FreeCoordinates-CSharp.ipynb) | BETA | Oui |
 | 125 | [ICT-46 — Strate 7 : freebits de second ordre, le banc…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-46-Strate7-FreeCoordinates-Python.ipynb) | BETA | Oui |
 | 126 | [ICT-46b — Le banc unique de la strate 7 : six proxys,…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-46b-BancUnique-Strate7-Python.ipynb) | BETA | Oui |

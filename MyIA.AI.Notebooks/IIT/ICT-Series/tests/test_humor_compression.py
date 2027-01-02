@@ -1,4 +1,4 @@
-"""Tests de ``ict.humor_compression`` (ICT-35e, See #30657).
+"""Tests de ``ict.humor_compression`` (ICT-18e, See #30657).
 
 Quatre familles, toutes falsifiables :
 

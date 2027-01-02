@@ -1,0 +1,10 @@
+date: '2027-01-01'
+by: myia-po-2023:CoursIA-2
+python_sha: a069275223f1a89a6af77599eea6d94168f456d1
+csharp_sha: 470426b5710350939fef62d7cf6b343f0bb329bc
+content_python_sha: c2529be78d4a08e93bb0dc2cad503ec0e84d98e88361abe5b32648a240141b37
+content_csharp_sha: 6feabf2bdc3f6dffdbfee412a35ded3e1710063361fe8a96a43c94e20d884c4a
+reason: 'Cellule 3 du jumeau C# : affichage version seule au lieu de pythonInfo.Source
+  (chemin absolu, ratchet output-failure #11685) ; re-execution cellule 3, valeurs
+  mesurees inchangees'
+audit_kind: manual

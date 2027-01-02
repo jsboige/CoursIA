@@ -2,8 +2,8 @@
 
 Le registre `scripts/notebook_tools/twin_pairs.d/` decrit des paires : deux
 carnets qui enseignent le meme contenu dans deux langages, adosses aux
-bibliotheques qualifiees (#34769, ICT-35g). Un carnet C# reecrit sans
-bibliotheque est une **accretion**, pas le second cote d'une paire : ICT-35g
+bibliotheques qualifiees (#34769, ICT-18g). Un carnet C# reecrit sans
+bibliotheque est une **accretion**, pas le second cote d'une paire : ICT-18g
 y avait ete inscrit avant d'en etre retire, et rien n'empechait de le
 reinscrire. Un jumeau C# legitime peut pourtant porter le nom
 `*-From-Scratch-CSharp.ipynb` (KNOTS-01, paires from-scratch des deux cotes) :
@@ -79,15 +79,15 @@ def test_detector_flags_a_new_from_scratch_csharp_registration():
     """Controle negatif : une inscription neuve hors liste est signalee."""
     entries = [
         (
-            "ict-35d-humortypologybreakdown-sae.yaml",
+            "ict-18d-humortypologybreakdown-sae.yaml",
             {
-                "python": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35d-HumorTypologyBreakdown-SAE-Python.ipynb",
-                "csharp": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35g-HumorTypologyBreakdown-SAE-From-Scratch-CSharp.ipynb",
+                "python": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18d-HumorTypologyBreakdown-SAE-Python.ipynb",
+                "csharp": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18g-HumorTypologyBreakdown-SAE-From-Scratch-CSharp.ipynb",
             },
         )
     ]
     assert from_scratch_csharp_entries(entries) - FROM_SCRATCH_CSHARP_ALLOWLIST == {
-        "ict-35d-humortypologybreakdown-sae.yaml"
+        "ict-18d-humortypologybreakdown-sae.yaml"
     }
 
 
@@ -95,10 +95,10 @@ def test_detector_ignores_a_plain_csharp_twin():
     """Un jumeau C# ordinaire n'entre pas dans l'ensemble from-scratch."""
     entries = [
         (
-            "ict-35b-humorcausalpairs-sae-c.yaml",
+            "ict-18b-humorcausalpairs-sae-c.yaml",
             {
-                "python": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35b-HumorCausalPairs-SAE-Python.ipynb",
-                "csharp": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35b-HumorCausalPairs-SAE-CSharp.ipynb",
+                "python": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18b-HumorCausalPairs-SAE-Python.ipynb",
+                "csharp": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18b-HumorCausalPairs-SAE-CSharp.ipynb",
             },
         )
     ]

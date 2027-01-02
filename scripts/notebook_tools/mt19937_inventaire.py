@@ -54,7 +54,7 @@ COPIES = (
           ("PythonRandom",), "cpython", "GenRandInt32", (11, 12)),
     Copie("ICTProxy", f"{_ICT}/ICT-11-Capstone-PhiFK/ICT-Annexe-ProxyContextuality-CSharp.ipynb",
           ("GenerateurPython",), "cpython", "NextUInt32", (42, 99)),
-    Copie("ICT35", f"{_ICT}/ICT-35-HumorCausalProbe-Pilot-CSharp.ipynb",
+    Copie("ICT35", f"{_ICT}/ICT-18-HumorCausalProbe-Pilot-CSharp.ipynb",
           ("PythonRandom",), "cpython", "NextWord", (42, 13306)),
     Copie("Causalite06",
           "MyIA.AI.Notebooks/Probas/Causalite/Causalite-06-Quasi-Experimentales-CSharp.ipynb",

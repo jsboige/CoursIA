@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """Typologie des 30 paires minimales humour/unfun (issue #14035, critere 4).
 
-Tranche finale observationnelle : ICT-35b a mesure l'agregat des 30 paires a
-la couche 12/24, ICT-35c aux profondeurs early/mid/late -- toutes deux sur le
+Tranche finale observationnelle : ICT-18b a mesure l'agregat des 30 paires a
+la couche 12/24, ICT-18c aux profondeurs early/mid/late -- toutes deux sur le
 pairing complet. Le critere 4 du protocole exige la stabilite **inter-formes**
 (pun, sociale/non-topical, topical) et le critere d'acceptance des effets
 rapportes avec IC et taille d'effet. Ce module porte les jambes d'inference
@@ -26,7 +26,7 @@ que la blague fonctionne) :
 
 Les paires dont le classement se discute ( deux mecanismes reels, un
 dominant retenu) sont listees dans :data:`BORDERLINE` ; la robustesse du
-verdict au reclassement de ces cas est l'exercice 1 du notebook ICT-35d.
+verdict au reclassement de ces cas est l'exercice 1 du notebook ICT-18d.
 """
 
 from __future__ import annotations

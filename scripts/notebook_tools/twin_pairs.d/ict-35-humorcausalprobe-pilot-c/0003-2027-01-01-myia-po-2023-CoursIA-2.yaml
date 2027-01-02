@@ -1,0 +1,8 @@
+date: '2027-01-01'
+by: myia-po-2023:CoursIA-2
+python_sha: 5ff265df830cafe67cfdfb331c5f57fcd6cb5b12
+csharp_sha: e156c171a7008f516e41a1e79f8b4acafa8bcc80
+content_python_sha: 9e475f4afe1cbb8685550d07385055052cc2f5819ab1e1e9eb25a48fcf501adb
+content_csharp_sha: c49c059ed6c69240b49bff1ed2bbd217bdfb8dbbd568a42a6c55379804d05830
+reason: renommage G6 humour ICT-35 -> ICT-18, passe manuelle et re-execution des jumeaux
+audit_kind: measured

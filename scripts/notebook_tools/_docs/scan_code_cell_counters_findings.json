@@ -126,7 +126,7 @@
     "class": "KEEP"
   },
   {
-    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-35-HumorCausalProbe-Pilot-Python.ipynb",
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-18-HumorCausalProbe-Pilot-Python.ipynb",
     "cell_index": 11,
     "line_no": 5,
     "text": "# = moyenne des 5 repetitions ; 1 ligne par groupe N = 30 lignes) ; StratifiedKFold",

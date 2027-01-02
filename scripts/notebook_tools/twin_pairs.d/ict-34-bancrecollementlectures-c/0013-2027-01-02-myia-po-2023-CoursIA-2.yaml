@@ -1,0 +1,11 @@
+date: '2027-01-02'
+by: myia-po-2023:CoursIA-2
+python_sha: d4eeb7a16ce42318ab46695c0a369a45a1692716
+csharp_sha: e0ab01f8b4e58e156784ec6063a6c87cc8fe4c6e
+content_python_sha: 75d7d2529191f80be617e875acc341164e55ebc605d0d75654a5af08376fc1f3
+content_csharp_sha: 5c2f3149731f8436b611992c859ac15691cd3d44ed32fd870c07b57006dc35f7
+rust_sha: 3d81424ef7a00fbc40da1283f155ba384fb28d78
+content_rust_sha: 25dcf338464477e57f54f57eee7fb6474cd033163ec58a51655e13f76c790dd6
+reason: Rebaseline apres correction de l'ancien nom ICT-35 en ICT-18 dans la ligne
+  de navigation (markdown seul) ; code et sorties inchanges
+audit_kind: manual

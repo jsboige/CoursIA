@@ -145,7 +145,7 @@ def test_h1_below_the_navigation_block_is_found(tmp_path):
 
 
 def test_no_h1_at_all_is_its_own_bucket(tmp_path):
-    p = _write(tmp_path, "ICT-35-HumorCausalProbe-Pilot-Python.ipynb",
+    p = _write(tmp_path, "ICT-18-HumorCausalProbe-Pilot-Python.ipynb",
                _notebook("> **Statut epistemique** — sans verdict", "## Contexte"))
     found = organ.classify(p, json.loads(p.read_text(encoding="utf-8")))
     assert found["kind"] == "missing_h1"

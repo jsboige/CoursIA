@@ -1,0 +1,11 @@
+date: '2027-01-01'
+by: myia-po-2023:CoursIA-2
+python_sha: 494f3a3bb76c1c9f22f7be383796361aa22f3b70
+csharp_sha: 2c7efb051af3fca533f36da9a68e4d500ca447e9
+content_python_sha: 389ed35699b3849cf18faaaf69c25a5bf9de61b8e5ca738a1c29f59384bb0461
+content_csharp_sha: f8de774872432998fc40bb85810cb7a35fdf8733b3f6e8cda09c474576351258
+rust_sha: 21bcae3c0b4dbafd878a0b3971a9a00fca3a988d
+content_rust_sha: bdf1f97934d11e7019d2dff8712d3b245ef41b9bac5f496d81054f3f15d87250
+reason: 'renommage G6 humour : trois lignes de cible de lien ICT-35 -> ICT-18 dans
+  les trois cotes, diff inspecte apres update-branch'
+audit_kind: manual
