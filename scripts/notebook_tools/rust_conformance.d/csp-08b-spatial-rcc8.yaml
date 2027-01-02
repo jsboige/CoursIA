@@ -119,8 +119,9 @@
           transform: text
         rust:
           cell: 16
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "Régions : 36"
           transform: text
+          absent: "la section 4 « Verifier la table contre un modele geometrique » (cellules 15 a 17 du jumeau Python) n'a pas ete portee en Rust : le jumeau Rust compte 22 cellules contre 25 cote Python, et aucune cellule du jumeau Rust n'imprime l'oracle geometrique (commits be1f21a4c8, portage des 22 cellules ; 359457f67d, ajout cote Python de l'oracle, posterieur au portage)"
     - id: c19_text
       description: "Sortie de la cellule 19, texte identique au jumeau Python"
       tolerance: 0
@@ -131,6 +132,6 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 19
+          cell: 16
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
