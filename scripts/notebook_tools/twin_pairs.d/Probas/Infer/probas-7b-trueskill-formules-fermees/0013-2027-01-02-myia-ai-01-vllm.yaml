@@ -1,0 +1,16 @@
+date: '2027-01-02'
+by: myia-ai-01:vllm
+python_sha: 1ec53f1e72c5a37f4aa52edfc39ececf0284f4a1
+csharp_sha: aa9dcf6df820bb4655816fc979b4b248ecccafd2
+content_python_sha: 8e02e036bd7ed621734f7253223cc798dfe11343b8487b9fd5a1f85598be2637
+content_csharp_sha: 151b5d9a2f1a439732a91bbade2a476372896f8e30e4829d2d7a207220a74e74
+rust_sha: 0bb282ea0ae32a224c5058966d6e5caae4f6a0db
+content_rust_sha: e21a6a3e26feae6a21fb8ce4e8e8d996b2fb5c8f3d91515d8bbda814c51c0d9b
+reason: 'auto:nav_filter v2 — insertion canonique added-marker-free-link de [Infer-07b-TrueSkill-Formules-Fermees-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb
+  (libellé « Infer-07b-TrueSkill-Formules-Fermees-Rust », cellules 0) ; comparée exactement
+  au blob attesté 95eece3251af / contenu 38f405e95599 (attestation scripts/notebook_tools/twin_pairs.d/Probas/Infer/probas-7b-trueskill-formules-fermees/0012-2026-12-31-myia-ai-01-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
