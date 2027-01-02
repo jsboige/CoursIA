@@ -1,0 +1,9 @@
+date: '2027-01-02'
+by: myia-ai-01:CoursIA
+python_sha: 0edaae0c0a9c8cdc96febd807be534f5fd286ee4
+csharp_sha: e054155422fa9a4e255a9ff49caabc1b80088988
+content_python_sha: 1a69b5258082795928cce63e95a85d86635e760905fe90ebc89dd8de1356e2ac
+content_csharp_sha: e5636395199be578e4fd88c2117e5ed731ffd1748db425ce2c8400b8fadd51e8
+reason: Lien de navigation vers l'accretion C# PyMC-05b (#35912) ; aucune cellule
+  de code ni de contenu du jumeau touchee.
+audit_kind: manual
