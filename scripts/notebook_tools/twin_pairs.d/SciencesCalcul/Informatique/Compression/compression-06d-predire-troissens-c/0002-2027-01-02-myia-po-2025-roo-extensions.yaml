@@ -1,0 +1,8 @@
+date: '2027-01-02'
+by: myia-po-2025:roo-extensions
+python_sha: f21bf1d0a06392ea48f4355bf64837ab94604f7d
+csharp_sha: 059c1cfa61b549a49177b07cdb203d8238aebe6b
+content_python_sha: c8879f74904c9be30aa8a46ed5bf04b46c7012ebf3d892dacf486ea4739abedc
+content_csharp_sha: 4939880982e2d491ef625f443f8600f873cc99f53d16467ce4c4cd2279e4d98a
+reason: 'PR #36585 : correction de la revue, apres normalisation du carnet'
+audit_kind: manual
