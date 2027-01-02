@@ -184,7 +184,7 @@ _CJK_LANG_SUFFIXES = ("_zh", "_ja", "_ko")
 # 2026-08-21 : 14 PRs sur 5 lanes le matin, puis 11 PRs sur 3 lanes l'apres-midi,
 # toutes sur `yaml_block_open_no_close`, toutes reparees par la meme commande.
 #
-# La table est volontairement PARTIELLE : `fix_hr_separator.py` ne traite QUE le
+# La table est volontairement PARTIELLE : `reparation/fix_hr_separator.py` ne traite QUE le
 # separateur `---` en tete de cellule. Les six autres regles n'ont pas de fixer
 # outille, et leur absence ici EST le message — annoncer une reparation
 # automatique pour une regle qui n'en a pas couterait plus cher que le silence.
@@ -696,7 +696,7 @@ def _selfcheck() -> int:
           "predecessors")
 
     # ---- naked_marker_heading (#23306) ------------------------------------------
-    # The predicate is the FIXER's (`fix_hint_headings.py`), so the controls of
+    # The predicate is the FIXER's (`reparation/fix_hint_headings.py`), so the controls of
     # the two organs must agree or the detector sends a notebook to a fixer that
     # will not touch it. Three positives = the three observed shapes on the
     # corpus (with counter, bare marker, TODO). Negatives = the four shapes the

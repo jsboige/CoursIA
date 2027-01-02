@@ -13,21 +13,21 @@ Ce README présente l'organisation et l'usage des outils de `notebook_tools`.
 |-----------|---------|------|
 | **Detecteurs anti-regression** | `detect_blank_figures.py`, `detect_fabricated_outputs.py`, `detect_svg_decimal_commas.py`, `detect_svg_empty_display.py`, `detect_ascii_workaround.py`, `detect_accent_stripping.py`, `detect_link_target_regression.py`, `detect_solution_leaks.py`, `detect_cjk_residue.py`, `detect_paragraph_length.py`, `detect_mermaid_fill_without_color.py` | Flags deterministes par regle C.1 / H.1 / SOTA / #2876 (axe-1 texte + **axe-3 link-targets** triade) / #3801 / #4970 / **#6927** (SVG inline rollout) / **#6891 axe-2 fabrication textuelle** (sibling detector) / **#8428** (CJK LLM-translation residue, regression-guard post-fleet-sweep) / **#15405** (paragraphes markdown > 2000 c, wall-of-text guard) / **#15022** (mermaid fill sans color, clair-sur-clair theme sombre) |
 | **Validateurs CI** | `validate_pr_notebooks.py`, `check_c2_compliance.py`, `check_notebook_navlinks.py`, `check_plotly_static_risk.py` | Gates pre-merge, `--check` exit-code CI-ready |
-| **Index affiche apres renommage** | `check_stale_index_labels.py`, `fix_stale_index_labels.py`, `notebook_source_patch.py`, `stale_index_surfaces.py` | Mesure puis reecrit les index AFFICHES perimes apres un renommage de serie (`4.1` -> `CV-01`) : source de verite = registre des renommages ; ecriture chirurgicale, markdown seul (#35635) — voir la section dediee plus bas |
+| **Index affiche apres renommage** | `check_stale_index_labels.py`, `reparation/fix_stale_index_labels.py`, `notebook_source_patch.py`, `stale_index_surfaces.py` | Mesure puis reecrit les index AFFICHES perimes apres un renommage de serie (`4.1` -> `CV-01`) : source de verite = registre des renommages ; ecriture chirurgicale, markdown seul (#35635) — voir la section dediee plus bas |
 | **Scanners structurels** | `scan_cell_ordering.py`, `scan_md_hierarchy.py`, `scan_figure_visual_signature.py` | Audit hierarchie markdown + ordre cellules pedagogiques + **signature visuelle des figures PNG (consolidation L777-L1/L778-L1/L2/L779-L1/L2/L780-L1/L2/L3/L781-L1/L2/L3 du rollout MANIFEST c.754-c.781, EPIC #5780)** |
 | **Execution kernels** | `dotnet_executor.py`, `exec_dotnet_persist.py`, `exec_single_cell.py`, `batch_reexecute.py`, `wsl_papermill.py` | .NET Interactive + Python Papermill via WSL |
 | **Relevé runtime kernels** | `measure_kernels_runtime.py` | Lance les kernelspecs Jupyter et exporte les versions Python/numpy effectives en JSON |
 | **Versions de bibliothèques** | `notebook_lib_versions.py`, `lib_version_manifest.json` | Recense les littéraux de version des cellules de code (`#r "nuget: X, v"`, `pip install x==v`, URL de build Tweety) et classe chaque site contre les canoniques du manifeste (#23073) |
 | **Manifeste des dépendances** | `dependances/dependency_manifest.py`, `dependency_manifest_policy.json` | Table des dépendances par famille de noyau (verdict d'inclusion dans l'image CPU, motifs mesurés ou déclarés, conflits de versions, manifeste consolidé) — Epic #27543 pli 1 (#27544) |
-| **QC quantbooks** | `qc_quantbook_execute.py`, `qc_classify.py`, `execute_qcpy_docker.py`, `fix_qc_notebooks.py` | Subset QuantConnect (QuantBook non-executable via MCP) |
+| **QC quantbooks** | `qc_quantbook_execute.py`, `qc_classify.py`, `execute_qcpy_docker.py`, `reparation/fix_qc_notebooks.py` | Subset QuantConnect (QuantBook non-executable via MCP) |
 | **Anti-banner / hygiene** | `environnement/strip_probe_banner.py`, `environnement/strip_machine_paths.py`, `environnement/scrub_papermill_paths.py`, `audit_pip_install_cells.py`, `dependances/pip_leak_delta.py` | Stop & Repair (secrets-hygiene §6) + banner #6309 + pip leaks |
-| **Catalogue & dashboards** | `generate_catalog.py`, `generate_curriculum_rdf.py`, `curriculum/query_curriculum.py`, `verify_catalog_readme.py`, `catalog_coverage.py`, `catalog_health.py`, `fix_catalog_drift.py`, `generate_health_dashboard.py`, `weekly_digest.py`, `extract_readme_figures.py` | Catalogue, export RDF interrogeable du cursus, verdict de montrabilité et ledger d'attestations (#29415), figures README + dashboards |
+| **Catalogue & dashboards** | `generate_catalog.py`, `generate_curriculum_rdf.py`, `curriculum/query_curriculum.py`, `verify_catalog_readme.py`, `catalog_coverage.py`, `catalog_health.py`, `reparation/fix_catalog_drift.py`, `generate_health_dashboard.py`, `weekly_digest.py`, `extract_readme_figures.py` | Catalogue, export RDF interrogeable du cursus, verdict de montrabilité et ledger d'attestations (#29415), figures README + dashboards |
 | **Audit & regression** | `audit_c1_c3.py`, `audit_solution_leaks.py`, `regression_scan.py`, `forensic_scan.py`, `diagnose_broken.py`, `check_exercise_numbering.py` | Audits structurels C.1/C.3 + fuite solution (#4970) + regression cluster + diagnostics + **G7 de la grille d'audit pedagogique (#31402) : continuite de la numerotation des exercices lue au niveau du LECTEUR (trou, doublon, suite qui ne repart pas a 1), exemple guide avant l'exercice, contradiction stub/en-tete** |
 | **Census Semantic Kernel** | `sk_surface_census.py` | Surface Semantic Kernel **reellement utilisee** par les cellules de code de chaque carnet, et correspondance Microsoft Agent Framework **verifiee par introspection** du paquet installe (`PRESENT` / `ABSENT` / `SANS_EQUIVALENT`) — cartographie de la migration SK → MAF (#34061) |
 | **Extraction & parsing** | `notebook_tools.py`, `notebook_helpers.py`, `notebook_lint.py`, `extract_notebook_skeleton.py`, `count_exercises.py`, `count_notebooks_by_series.py`, `expand_catalog_markers.py`, `golden_set.yml`, `golden_set.lock.txt` | CLI multi-famille + helpers parsing + golden set |
 | **C# / .NET persistence** | — (archivés : `_exec_bdd_csharp.py`, `_fix_gt15b_compilation.py`, `_fix_lean34_unused_vars.py` → `scripts/notebook_tools/_archive/`) | Diagnostic + fix cibles C# specifiques (GT-15, Lean34) ; voir `_archive/README.md` (palier 1 #18153, 2026-10-01) |
 | **Leak-fix batch (legacy)** | `_fix_leaks_batch1.py` (archivé), `restructure_sw_2613.py` | Migration SW (#2613) + de-leak batch 1 legacy 2026 ; batches 2-5 archivés 2026-10-01 (`_archive/README.md` palier 1 #18153) |
-| **Divers** | `_alpha_diag.py`, `cell_order_ci.py`, `fix_audio_dependencies.py`, `flatten_import_notebook.py`, `generate_16e.py`, `generate_parcours.py`, `epita_prcon_autograde.py`, `sudoku_validate_outputs.py` | Cibles specifiques (diagnostics, EPITA autograde, parcours 16e) ; `optimize_dvs.py` archivé 2026-10-01 (`_archive/README.md` palier 1 #18153) |
+| **Divers** | `_alpha_diag.py`, `cell_order_ci.py`, `reparation/fix_audio_dependencies.py`, `flatten_import_notebook.py`, `generate_16e.py`, `generate_parcours.py`, `epita_prcon_autograde.py`, `sudoku_validate_outputs.py` | Cibles specifiques (diagnostics, EPITA autograde, parcours 16e) ; `optimize_dvs.py` archivé 2026-10-01 (`_archive/README.md` palier 1 #18153) |
 | **Rendu pédagogique** | `knot_diagram.py` | Diagrammes de nœuds 2D depuis un PD-code SnapPy — Python pur (faces par système de rotation, plongement de Tutte, arcs Bezier, halo sur/sous), substitut portable au rendu POSIX `draw`+`mpost` de Spherogram (#21908) |
 | **Exécution confinée d'un programme 3D** | `sand3d_runner.py` | Exécute un programme Sand3D (Python qui pilote `bpy`) comme code non fiable : analyse syntaxique, sous-processus jetable avec délai, export GLB, relecture de l'en-tête glTF côté carnet, rendu depuis le seul fichier exporté (#32346) |
 
@@ -58,7 +58,7 @@ telle que `--help` la rend (relue le 29/12/2026).
 | `check_twin_parity.py` | Parité des jumeaux Python / C# | `check_twin_parity.py [--registry REGISTRY] [--family FAMILY] [--check] [--json] [--summary-by-verdict]` |
 | `check_prose_quantitative_claims.py` | Compteurs écrits à la main dans la prose | `check_prose_quantitative_claims.py (--all \| --diff RANGE) [--class {artifact,machine,env,stochastic,structural,all}] [--strict]` |
 | `check_c2_compliance.py` | Conformité C.2 d'un carnet ou d'une série | `check_c2_compliance.py [--serie SERIE] [--path PATH] [--fix] [--json] [notebook]` |
-| `fix_missing_kernelspec.py` | Poser un `kernelspec` manquant | `fix_missing_kernelspec.py [--root ROOT] [--apply CHEMIN ...] [--align-alias CHEMIN ...] [--json]` |
+| `reparation/fix_missing_kernelspec.py` | Poser un `kernelspec` manquant | `reparation/fix_missing_kernelspec.py [--root ROOT] [--apply CHEMIN ...] [--align-alias CHEMIN ...] [--json]` |
 | `notebook_ids.py` | Identifiants stables d'un carnet | `notebook_ids.py {mint,check,resolve} ...` |
 | `measure_kernels_runtime.py` | Mesurer les runtimes des noyaux | `measure_kernels_runtime.py [--timeout TIMEOUT] [--kernel KERNELS] [--output OUTPUT]` |
 | `pyodide_eligibility.py` | Éligibilité Pyodide d'un lot | `pyodide_eligibility.py [--repo REPO] [--format {md,json}] [--out OUT] [--limit-series LIMIT_SERIES]` |
@@ -598,7 +598,7 @@ jamais une table d'index ecrite a la main.
 | Organe | Role |
 |--------|------|
 | `check_stale_index_labels.py` | **Mesure** la dette de navigation : les libelles de liens qui portent un index perime, sur tout le depot. `--json`, `--fail` (sortie 1 si une dette est mesuree), `--self-test` |
-| `fix_stale_index_labels.py` | **Reecrit** ces index vers l'index canonique : titres, libelles de liens, cellules de tableau, etiquettes en gras, ancres ; la prose est optionnelle (`--prose`). Perimetre par famille (`--family`) et par cible (`--target`). Ecriture **chirurgicale** dans un `.ipynb` : seuls les litteraux JSON modifies sont reecrits, cellules de code, sorties, `execution_count`, identifiants et metadonnees restent byte-identiques |
+| `reparation/fix_stale_index_labels.py` | **Reecrit** ces index vers l'index canonique : titres, libelles de liens, cellules de tableau, etiquettes en gras, ancres ; la prose est optionnelle (`--prose`). Perimetre par famille (`--family`) et par cible (`--target`). Ecriture **chirurgicale** dans un `.ipynb` : seuls les litteraux JSON modifies sont reecrits, cellules de code, sorties, `execution_count`, identifiants et metadonnees restent byte-identiques |
 | `notebook_source_patch.py` | Module **pur** (ni reseau, ni disque, ni horloge, ni journal) : le patch chirurgical des tableaux `source`, reutilisable par d'autres organes |
 | `stale_index_surfaces.py` | Module **pur** (ni reseau, ni disque, ni horloge, ni journal) : les SURFACES markdown (motifs, zones protegees, titres, cellules de tableau, blocs de code) portees hors de l'organe, pour le tenir sous le plafond de taille des scripts neufs ; une fence ne s'y ferme que sur le meme caractere, avec une longueur au moins egale a celle de l'ouverture |
 
@@ -866,7 +866,7 @@ pour le fallback Playwright + execution **via QC Cloud** (`mcp__qc-mcp-lite__*`)
 - `qc_classify.py` : classifie un notebook QC (quantbook vs explore vs
   recherche)
 - `execute_qcpy_docker.py` : variante Docker QuantConnect Lean engine
-- `fix_qc_notebooks.py` : fix structures communes (imports,
+- `reparation/fix_qc_notebooks.py` : fix structures communes (imports,
   AddEquity calls)
 
 **Regle user 2026-04-26** : QC quantbooks = exigence d'execution
@@ -877,7 +877,7 @@ pour le fallback Playwright + execution **via QC Cloud** (`mcp__qc-mcp-lite__*`)
 ## Catalogue & dashboards (artefacts automatisation)
 
 `generate_catalog.py`, `verify_catalog_readme.py`, `catalog_coverage.py`,
-`fix_catalog_drift.py` : regeneration du catalogue (`COURSE_CATALOG.generated.json`,
+`reparation/fix_catalog_drift.py` : regeneration du catalogue (`COURSE_CATALOG.generated.json`,
 marqueurs `<!-- CATALOG-STATUS:START -->...:END -->`).
 
 **Regle d'exclusion du scan** (#15606) : le generateur n'indexe PAS tout
