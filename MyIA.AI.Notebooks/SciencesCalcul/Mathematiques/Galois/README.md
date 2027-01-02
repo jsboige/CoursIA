@@ -1,21 +1,250 @@
 # GALOIS — le problème inverse de Galois, M₂₃ refermé
 
-Sous-série de la série [Lean](../../../SymbolicAI/Lean/README.md) — **îlot à une entrée** de la gradation #17545 (décision du 24/09, note de conception c.6408913452) : le problème inverse de Galois descend ici avec son lac [`galois_lean`](galois_lean/README.md). Pas de capstone au niveau de la série (décision du 11/10 : le capstone de série reste MIMO-only) — l'îlot se réduit à quatre carnets — un carnet d'accès (GALOIS-00), les deux paliers qui l'appliquent (GALOIS-01, polynômes, racines et automorphismes ; GALOIS-02, la correspondance de Galois) et le capstone **de la sous-série**, GALOIS-03, avec un jumeau Python et son compagnon natif Lean — et à son lac, le lac y est exposé en entier (sections 3-4 et annexes A-B du carnet Python).
+[↑ Mathématiques](../README.md) · [Parcours de notebooks](../../../README.md)
 
-L'ancien identifiant de série (`Lean-22` → `GALOIS-01`) est consigné dans `docs/reference/rename-ledger.tsv`.
+Le problème inverse de Galois demande si un groupe fini donné est le groupe de Galois d'une
+extension du corps des rationnels. Parmi les vingt-six groupes sporadiques simples, un seul lui
+résistait : le groupe de Mathieu M₂₃. Cette série prend ce cas pour objet et en montre les deux
+faces, que le capstone tient à part.
 
-**Escalier depuis la série principale** : l'entrée se fait depuis [MIMO-04 — Capstone](../../../SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb), sortie de la sous-série MIMO ; le parcours entre par [GALOIS-00 — l'escalier d'accès](GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb), passe par le [palier P0 — polynômes, racines et automorphismes](GALOIS-01-Polynomes-Racines-Automorphismes-Python.ipynb), puis le [palier P1 — la correspondance de Galois](GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python.ipynb), rejoint le capstone GALOIS-03, et l'îlot se referme sur lui — le parcours principal reprend à [VERIF-02 (ERC-20)](../../Informatique/Verification/VERIF-02-ERC20-Invariant-Lean-Python.ipynb).
+- **Prouvé.** M₂₃ est un groupe simple, d'ordre 10 200 960. Le théorème est établi sous Lean 4
+  avec Mathlib : le capstone construit le lake `galois_lean`, interroge les deux énoncés et
+  affiche les axiomes dont ils dépendent.
+- **Cité.** M₂₃ est un groupe de Galois sur ℚ. Le théorème est un préprint de 2026, que le dépôt
+  ne formalise pas. Le capstone manipule le polynôme explicite du préprint (empreinte,
+  irréductibilité, discriminant, factorisations modulo p) et dit où s'arrête ce qu'il vérifie.
 
-| Carnet | Contenu | Durée |
+Le chemin qui mène au capstone construit, un carnet par outil, ce que celui-ci suppose acquis :
+calculer l'ordre d'un groupe de permutations sans énumérer ses éléments, sur M₂₃ et le design
+de Witt ; traiter les polynômes à coefficients rationnels et compter les automorphismes de leur
+corps de rupture ; lire la correspondance de Galois sur des extensions intermédiaires.
+
+GALOIS-00 suppose une théorie des groupes finis de niveau licence (ordre, sous-groupe, orbite,
+stabilisateur) ; GALOIS-01, l'algèbre élémentaire des polynômes ; GALOIS-02, les acquis de
+GALOIS-01. Aucun des trois ne demande de connaître Lean : GALOIS-00 lit le certificat Lean comme
+un fichier de données. Le capstone se lit au niveau recherche, et ses sorties committées
+permettent de le lire sans le rejouer. Les carnets Python s'exécutent sous noyau Python 3 avec
+`sympy` ; le capstone pilote Lean 4 par WSL, et son jumeau natif s'exécute sous le noyau
+`lean4-wsl`. Les comptes sont délégués au catalogue.
+
+## Comment lire ce README — Découverte
+
+Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture)
+permet de choisir sa profondeur de lecture.
+
+- **Vous découvrez** : suivez le parcours principal. GALOIS-00 fait manipuler M₂₃ et le design
+  de Witt, GALOIS-01 mesure les automorphismes d'un corps de rupture, GALOIS-02 établit la
+  table de correspondance, GALOIS-03 referme le problème.
+- **Vous creusez un palier** : reprenez les exercices des carnets. Les approfondissements
+  ajoutent la couche M₂₂ et le code de Golay, le cas où la réduction modulo p ne conclut pas,
+  l'hypothèse qui répare la correspondance, et les annexes du capstone.
+- **Vous cherchez la recherche en cours** : « Pour aller plus loin » sépare ce que le dépôt
+  prouve de ce qu'il cite, et dit ce qui reste à formaliser.
+
+À l'issue du parcours, vous pourrez recalculer l'ordre d'un groupe sporadique par une chaîne
+de stabilisateurs, dire sur un exemple mesuré pourquoi une extension est ou n'est pas
+galoisienne, et lire un certificat `#print axioms` pour dire de quels axiomes un énoncé dépend.
+
+## Parcours principal — Licence et Recherche
+
+| # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
+|---|---|---|---|---|
+| 00 | [M₂₃ et le design de Witt](GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb) | Lire M₂₃ comme groupe de permutations : ses générateurs relus dans le certificat Lean, son ordre recalculé par une chaîne de stabilisateurs ; vérifier que le groupe est primitif et qu'il agit sur les 253 heptades du design de Witt S(4,7,23), dont la propriété définitoire est contrôlée sur tous les quadruplets | Licence | [Autour de 00](#autour-de-00) |
+| 01 | [Polynômes, racines, corps de rupture et automorphismes](GALOIS-01-Polynomes-Racines-Automorphismes-Python.ipynb) | Décider l'irréductibilité d'un polynôme sur ℚ par Eisenstein ou par réduction modulo p, et reconnaître le cas où la réduction ne conclut pas ; calculer dans un corps de rupture ; compter les automorphismes d'un corps de nombres par deux voies indépendantes ; mesurer l'inégalité entre ce nombre et le degré de l'extension | Licence | [Autour de 01](#autour-de-01) |
+| 02 | [La correspondance de Galois](GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python.ipynb) | Lire un groupe fini dans sa table de loi ; énumérer ses sous-groupes et décider lesquels sont distingués ; calculer un corps fixe ; établir la table de correspondance entre sous-groupes et corps intermédiaires ; diagnostiquer l'échec de la correspondance sur une extension non galoisienne | Licence ; après 01 | [Autour de 02](#autour-de-02) |
+| 03 | [Le problème inverse de Galois pour M₂₃](GALOIS-03-Probleme-Inverse-M23-Python.ipynb) · [jumeau natif Lean](GALOIS-03-Probleme-Inverse-M23-Lean.ipynb) | Exécuter sous Lean la simplicité de M₂₃ et en auditer les axiomes ; manipuler le polynôme de degré 23 du préprint ; lire la complétion adique et les groupes de ramification inférieure dans un kernel Lean 4 ; distinguer ce que le dépôt prouve de ce qu'il cite | Recherche ; après 00 à 02 | [Autour de 03](#autour-de-03) |
+
+### Le fil du parcours — Licence et Recherche
+
+Le premier mouvement est **le groupe**. GALOIS-00 relit les trois générateurs de M₂₃ dans le
+certificat Lean, rattache chaque donnée à sa ligne du fichier et la confronte à son énoncé Lean.
+Il recalcule ensuite l'ordre du groupe par la chaîne de stabilisateurs que la preuve met en
+œuvre : dans le stabilisateur de 22, les orbites successives ont 22, 21, 20, 16 puis 3 points,
+d'où 443 520 éléments ; le degré 23 ramène l'ordre du groupe à 10 200 960, identique au
+résultat de Schreier-Sims. Il extrait du même fichier les 253 heptades du design de Witt
+S(4,7,23), vérifie que l'orbite d'une heptade sous le groupe est l'ensemble des 253, et que
+chacun des 8 855 quadruplets de points tient dans exactement une heptade.
+
+Le deuxième mouvement est **l'anneau des polynômes**. GALOIS-01 compte, sur quatre polynômes,
+les automorphismes du corps de rupture `K = Q[X]/(f)` par deux voies indépendantes, qui
+concordent, puis compare ce nombre au degré `[K:Q]`. Il y a égalité pour `x² − 2` et pour le
+cinquième polynôme cyclotomique `Φ₅` ; inégalité stricte pour `x³ − 2` et `x⁴ − 2`. Le carnet
+nomme ce que l'égalité signifie : `K` est alors le corps de décomposition de `f`, et
+l'extension est dite galoisienne.
+
+Le troisième mouvement est **la correspondance**. GALOIS-02 lit le groupe `Aut(K/Q)` dans sa
+table de loi, énumère ses sous-groupes, calcule les corps fixes et établit, ligne à ligne, la
+table qui relie sous-groupes et corps intermédiaires. Sur les trois extensions galoisiennes à
+l'étude (`Q(√2, √3)`, le corps de décomposition de `x³ − 2`, `Q(ζ₅)`), les deux identités
+`[G:H] = [K^H:Q]` et `[K:K^H] = |H|` sont vérifiées sur chaque ligne ; sur le contre-exemple
+`Q(∜2)`, la première échoue, et le carnet nomme l'hypothèse manquante : la normalité.
+
+Le dernier mouvement est **le capstone**. Le jumeau Python de GALOIS-03 construit le lake
+`galois_lean`, puis interroge `Sporadic.card_M23` et `Sporadic.simple_M23` : tous deux ne
+dépendent que des axiomes `propext`, `Classical.choice` et `Quot.sound`. Il vérifie que les
+heptades extraites du certificat concordent avec l'énoncé `heptadList_length`, recalcule de
+toutes pièces l'empreinte du polynôme `f₁` du préprint, le trouve irréductible sur ℚ, à
+discriminant non nul de 383 chiffres, et affiche les degrés de ses facteurs modulo 2, 3, 5, 7
+et 11. Le jumeau natif importe le même lake dans un kernel Lean 4 et interroge chaque énoncé
+par `#check`, `#print axioms` et `#eval`.
+
+GALOIS-00 annonce 45 minutes de lecture, GALOIS-01 60 minutes et GALOIS-02 75 minutes ; le
+capstone n'annonce pas de durée.
+
+## Approfondissements — Licence et Recherche
+
+La série Galois n'a ni sous-série ni carnet lettré. Ce qu'un palier laisse de côté, ou renvoie à
+un autre carnet, est rassemblé ici, palier par palier.
+
+### Autour de 00
+
+- **Ce que le carnet laisse à la preuve.** GALOIS-00 reconstruit les deux objets du capstone,
+  le groupe et le design, avec les mêmes données et la même méthode. Il suit le squelette de la
+  preuve de simplicité et dit, étape par étape, ce qui se ferme par le calcul et ce qui relève
+  de la preuve formelle ; la simplicité de M₂₃ elle-même reste établie par le capstone.
+- **La couche M₂₂.** L'exercice 1 compare le stabilisateur de 22 à M₂₂. Le même fichier Lean
+  porte aussi la preuve complète de la simplicité de M₂₂ et de PSL(3,4), que GALOIS-00 laisse
+  fermée ; le jumeau natif du capstone en interroge un échantillon, avec `Sporadic.card_M22`,
+  qui donne l'ordre 443 520.
+- **Le code de Golay.** L'exercice 3 part des heptades pour retrouver le code de Golay binaire
+  [23, 12, 7]. La construction inverse, des mots de poids 7 du code vers les heptades, est celle
+  du script `build_m23.py` cité en en-tête du fichier
+  [`Galois/M23Lean4Web.lean`](galois_lean/Galois/M23Lean4Web.lean) du lake.
+
+### Autour de 01
+
+- **Le cas où la réduction ne conclut pas.** Le polynôme `x⁴ + 1` est réductible modulo 3 : le
+  critère de réduction ne dit alors rien sur son irréductibilité sur ℚ. Le carnet le remplace
+  par le critère d'Eisenstein, appliqué en 2 au polynôme `(x + 1)⁴ + 1`.
+- **Ce que le capstone refait sur un polynôme de recherche.** Le polynôme `f₁` du préprint est
+  de degré 23. Sur lui, le capstone retrouve l'irréductibilité sur ℚ et un discriminant non nul
+  de 383 chiffres, puis affiche les degrés de ses facteurs modulo quelques nombres premiers.
+  Chaque ligne somme à 23, le degré de `f₁`.
+
+| p | Degrés des facteurs de `f₁` modulo p |
+|---|---|
+| 2 | 3, 4, 16 |
+| 3 | 1, 4, 18 |
+| 5 | 1, 11, 11 |
+| 7 | 1, 2, 4, 8, 8 |
+| 11 | 2, 7, 14 |
+
+### Autour de 02
+
+- **L'hypothèse qui répare la correspondance.** Sur `Q(∜2)/Q`, l'inégalité de GALOIS-01 est
+  stricte : deux sous-groupes pour trois corps intermédiaires. La correspondance y échoue, le
+  corps ℚ n'y est le corps fixe d'aucun sous-groupe, et le carnet isole l'hypothèse manquante :
+  la normalité, la séparabilité étant acquise.
+- **Le palier suivant.** Calculer le groupe de Galois d'un polynôme sans construire son corps
+  de décomposition, par factorisation modulo p et types de cycles de Frobenius, est le sujet
+  de [SERRE-17](../Serre100/SERRE-17-chebotarev-frobenius-types-cycles-Python.ipynb), dans la
+  série Serre100.
+
+### Autour de 03
+
+- **Le jumeau natif.** Le compagnon Lean de GALOIS-03 importe le lake `galois_lean` dans un
+  kernel Lean 4, au lieu de lancer `lake` en sous-processus et d'en lire du texte. Il reprend
+  l'ordre, la simplicité et le design de Witt, puis parcourt les deux modules d'arithmétique
+  locale du lake : la complétion adique et les groupes de ramification inférieure. Il exige le
+  noyau `lean4-wsl` et un lake déjà construit.
+- **Les annexes du jumeau Python.** L'annexe A approche un anneau local par ses troncatures,
+  avec la complétion adique ; l'annexe B parcourt la tour des groupes de ramification
+  inférieure ; l'annexe C recoupe l'ordre et la simplicité de M₂₃ avec le corpus
+  [`AxiomMath/CFSG`](https://github.com/AxiomMath/CFSG), à un commit épinglé ; l'annexe D lit
+  l'errata de ce corpus, dont l'empreinte du PDF est vérifiée.
+- **Ce qu'aucun des deux n'établit.** Que M₂₃ est un groupe de Galois sur ℚ : voir « Pour
+  aller plus loin ».
+
+## Installation — pratique, tous niveaux
+
+| Usage | Dépendances |
+|---|---|
+| GALOIS-00, GALOIS-01, GALOIS-02 | Python 3 avec `sympy`. Aucune clé d'API. Aucune installation de Lean : GALOIS-00 lit le certificat Lean comme un fichier de données. |
+| GALOIS-03 (jumeau Python) | WSL avec `elan` et `lake` ; le lake `galois_lean` construit, Mathlib étant récupéré par cache ; Python 3 avec `sympy` et `pypdf` ; un accès réseau pour les annexes C et D. |
+| GALOIS-03 (jumeau natif) | Le noyau Jupyter `lean4-wsl` ; le lake `galois_lean` construit. |
+
+Le lake `galois_lean` est un frère des carnets, dans ce dossier. Le jumeau Python le résout par
+`find_lean_project`, défini dans
+[lean_notebook_utils.py](../../../SymbolicAI/Lean/lean_notebook_utils.py) : aucune
+configuration manuelle. Les dépendances Python demandées par le dossier sont listées dans
+[requirements.txt](requirements.txt).
+
+Chaque carnet Python affiche sa fiche d'exécution dans ses sorties committées : version de
+Python, version de `sympy`. Pour retrouver une sortie à la lettre, reprendre la version
+affichée ; la précaution importe pour GALOIS-01, qui désigne ses racines par
+`sympy.CRootOf(f, j)`.
+
+L'exécution committée du jumeau Python a mesuré 115,3 s pour la construction du lake et
+125,6 s pour l'interrogation de Lean, un peu moins de dix minutes en tout. Ces durées
+dépendent de la machine et de l'état du cache de Mathlib.
+
+## Pour aller plus loin — Recherche
+
+### Les deux énoncés, et ce qui reste à formaliser
+
+| Énoncé | Statut dans le dépôt | Établi par |
 |---|---|---|
-| [GALOIS-00-Groupe-M23-Design-Witt-Python](GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb) | **L'escalier d'accès** au capstone — le socle que GALOIS-03 suppose, **recalculé** ou **relu** plutôt qu'affirmé : M₂₃ comme groupe de permutations (ordre 10 200 960 par deux voies indépendantes — chaîne de stabilisateurs 23·22·21·20·16·3 et Schreier-Sims —, **ordre** du stabilisateur de point 443 520, générateurs, transitivité et primitivité), le design de Witt S(4,7,23) **lu** dans le certificat Lean puis vérifié exhaustivement (253 heptades, λ₄=1/λ₃=5/λ₂=21/λ₁=77, deux couches 77/176, action de M₂₃ sur les blocs), les 6 certificats de fidélité au lac `galois_lean` et les ancres de fraîcheur qui les rattachent au fichier ; l'identification `Stab(22) ≅ M₂₂` (exercice 1) et la simplicité de M₂₃ restent au capstone GALOIS-03 ; 3 exercices | 45 min |
-| [GALOIS-01-Polynomes-Racines-Automorphismes-Python](GALOIS-01-Polynomes-Racines-Automorphismes-Python.ipynb) | **Palier P0** de l'escalier — le socle algébrique que la marche suppose : anneau `Q[X]` et division euclidienne, irréductibilité (Eisenstein, réduction modulo `p`, avec le contre-exemple `x^4+1` où la réduction ne conclut pas et Eisenstein sauve le cas), racines et multiplicité, corps de rupture `K = Q[X]/(f)` et degré `[K:Q]`, morphismes de corps et `Aut(K/Q)` **mesuré par deux voies indépendantes** (appartenance des racines à `K` par algèbre linéaire exacte, puis isomorphismes `K → K` par factorisation sur `K` sans réutiliser la première voie), discriminant ; le tableau établit `|Aut| = [K:Q]` pour `x²−2` et `Φ₅`, et `|Aut| < [K:Q]` pour `x³−2` (1 < 3) et `x⁴−2` (2 < 4) — le phénomène que le palier P1 explique ; 4 exercices | 60 min |
-| [GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python](GALOIS-02-Correspondance-Galois-Extensions-Intermediaires-Python.ipynb) | **Palier P1** de l'escalier — la correspondance de Galois, **mesurée** sur les extensions intermédiaires : `K = Q[X]/(f)` repris de P0 avec une méthode d'évaluation, `Aut(K/Q)` comme table de loi (associativité et inverse vérifiés sur tous les triplets), sous-groupes par fermeture, sous-groupes distingués par composition `g h g⁻¹`, corps fixe `K^H` comme noyau commun des `M_σ − I`, et la table de correspondance ligne à ligne — les deux identités `[G:H] = [K^H:Q]` et `[K:K^H] = |H|` vérifiées sur chaque ligne de trois cas galoisiens (`V₄` pour `Q(√2, √3)`, `S₃` pour le corps de décomposition de `x³−2`, `C₄` pour `Q(ζ₅)`), la première en échec sur le témoin `Q(∜2)/Q` séparable et non normal ; la rupture entre sous-groupes distingués (`A₃`, corps fixe `Q(ω)` galoisien) et conjugués est mesurée sur `S₃` ; 3 exercices | 75 min |
-| [GALOIS-03-Probleme-Inverse-M23-Python](GALOIS-03-Probleme-Inverse-M23-Python.ipynb) | Le problème inverse de Galois refermé (arXiv:2608.08538, 9 août 2026) : M₂₃ prouvé simple d'ordre 10 200 960 **à l'écran** (`card_M23`/`simple_M23` exécutés, `#print axioms` = liste blanche), design de Witt S(4,7,23) vérifié des deux côtés (253 heptades), polynôme f₁ de degré 23 manipulé pour de vrai (empreinte, irréductibilité, discriminant 383 chiffres, Frobenius mod p) — les deux énoncés distingués : prouvé vs cité | 45 min |
-| [GALOIS-03-Probleme-Inverse-M23-Lean](GALOIS-03-Probleme-Inverse-M23-Lean.ipynb) | Compagnon **natif** du carnet Python : le lake `galois_lean` y est importé dans un kernel Lean 4 (`lean4-wsl`) et chaque énoncé est interrogé par `#check`, `#print axioms` et `#eval` — ordre et simplicité de M₂₃ audités, 253 heptades du design de Witt, complétion adique et exemples résolus joués nativement, tour de ramification inférieure, trois exercices à dé-commenter | même parcours que le jumeau Python |
+| M₂₃ est un groupe simple d'ordre 10 200 960 | Prouvé sous Lean 4 avec Mathlib | le lake `galois_lean`, exécuté par GALOIS-03 |
+| M₂₃ est un groupe de Galois sur ℚ | Cité d'un préprint, non formalisé | le préprint ; GALOIS-03 vérifie le polynôme, pas le groupe |
 
-**Note de numérotation** : la marche d'escalier Galois baptise son palier P0 `GALOIS-01` (décision du coordinateur du 03/12) ; le capstone M₂₃, jusqu'ici `GALOIS-01`, est renuméroté `GALOIS-03` par cette PR, libérant le numéro P0 à son palier de polynômes. Le numéro `GALOIS-02` est pris par le palier P1 (la correspondance de Galois, #30634), qui explique le phénomène mesuré par le tableau du palier P0 (`|Aut| < [K:Q]`).
+Le second énoncé repose sur une chaîne que le dépôt ne formalise pas. Le capstone en énumère
+les marches : l'extension galoisienne régulière de ℚ(t) construite sur une triple de classes
+de conjugaison non rigide, par des applications de Belyi calculées numériquement ; l'existence
+de Riemann ; la descente du corps des modules ; la spécialisation par l'irréductibilité de
+Hilbert. Le lake [`grothendieck_lean`](../Grothendieck/grothendieck_lean/README.md) en porte le
+socle géométrique (sites, faisceaux, cohomologie), mais ni le π₁ étale ni l'existence de
+Riemann. Identifier le groupe de Galois du polynôme `f₁` à M₂₃ requiert Magma : cette étape
+n'est pas reproduite dans le dépôt.
 
-**Prérequis d'entrée** : Python 3 (NumPy, sympy — la version de `sympy` n'est pas épinglée par le carnet ; chaque carnet porte dans `metadata.language_info` la version de l'exécution committée : Python 3.12.3 pour GALOIS-00 et le palier P0, Python 3.13.16 pour le jumeau Python de GALOIS-03 et le palier P1. Le palier P0 indexe ses racines par `sympy.CRootOf(f, j)` : une montée de version de `sympy` qui renumérote les racines ne changerait ni les degrés, ni les cardinaux d'automorphismes, ni les verdicts du tableau, mais déplacerait les valeurs ligne à ligne — un pin de `sympy` serait le vrai verrou de reproductibilité, il n'est pas posé ici). Le lac `galois_lean` est résolu par `find_lean_project` — le lac est frère du carnet dans l'îlot, aucune configuration manuelle. Le compagnon natif s'exécute sous le noyau `lean4-wsl` (Lean 4 dans WSL) et demande que ce lac soit construit au préalable.
+### Formalisations Lean
 
-**Statut du lac** : `galois_lean` est **sorry-free** (mode `real` : 0 `sorry` tactique, 0 `native_decide`, 0 `axiom` déclaré) — preuve M₂₃ *vendored* Apache-2.0 depuis [`KitaKen1/finite-simple-groups-lean`](https://github.com/KitaKen1/finite-simple-groups-lean), axiomes `{propext, Classical.choice, Quot.sound}` (whitelist §B), gardé par le job `galois_lean` de la matrice `lean-ci-matrix.yml` (wrapper `lean-galois.yml` supprimé, #23011). Détail : [`galois_lean/README.md`](galois_lean/README.md).
+Le lake [`galois_lean`](galois_lean/README.md) tient en trois modules d'origines différentes.
+`Galois.M23Lean4Web` porte M₂₃, son ordre et sa simplicité ; il est vendored de
+[`KitaKen1/finite-simple-groups-lean`](https://github.com/KitaKen1/finite-simple-groups-lean),
+sous licence Apache-2.0. `Galois.AdicCompletionLocalRing` et `Galois.LowerRamificationGroup`
+sont portés de
+[`anthropics/fermats-last-theorem`](https://github.com/anthropics/fermats-last-theorem). Le
+capstone mesure le fichier vendored : aucun `sorry` en position de preuve, aucun
+`native_decide`, aucun `axiom` déclaré. La provenance, la toolchain, la politique d'axiomes et
+le job `galois_lean` de
+[`lean-ci-matrix.yml`](../../../../.github/workflows/lean-ci-matrix.yml) sont décrits dans le
+README du lake. Les énoncés s'interrogent dans le jumeau natif de GALOIS-03.
+
+### Sources et provenance
+
+- **Le préprint.** Xiaoyu Huang, Blake Jackson, Kyu-Hwan Lee, Bjorn Poonen, Rachel Pries et
+  Shaowu Zhang, *The Mathieu group M₂₃ is a Galois group over ℚ*,
+  [arXiv:2608.08538](https://arxiv.org/abs/2608.08538). Les vingt-cinq autres groupes
+  sporadiques simples avaient été réalisés comme groupes de Galois sur ℚ entre 1984 et 1989.
+  Le préprint ferme ce programme par un polynôme explicite de degré 23 à coefficients
+  rationnels, dont le corps de décomposition a pour groupe de Galois M₂₃ et qui n'est ramifié
+  qu'en 2, 3 et 23. La certification du groupe passe par la commande `GaloisProof` de Magma ;
+  le calcul des applications de Belyi suit l'algorithme numérique de Costa, Klug, Musty,
+  Schiavone, Sijsling et Voight. Le code compagnon est publié dans
+  [`shaowuz/m23isgalois`](https://github.com/shaowuz/m23isgalois).
+- **La preuve Lean.** L'en-tête de `Galois/M23Lean4Web.lean` conserve son copyright et sa
+  mention d'usage de l'IA (« Developed with assistance from Claude Code »), telles qu'elles
+  sont arrivées de l'amont.
+- **Le témoin croisé.** Le corpus [`AxiomMath/CFSG`](https://github.com/AxiomMath/CFSG) et son
+  errata, lus par les annexes C et D du capstone.
+- **Un détour élémentaire.** Senia Sheydvasser,
+  [*Classifying Groups*](https://derangedmathematician.substack.com/p/classifying-groups),
+  parcours que le capstone propose avant d'arriver aux groupes sporadiques.
+
+## Ressources — tous niveaux
+
+- **Pour lire la théorie** : les ouvrages et notes que les carnets proposent eux-mêmes — Serge
+  Lang, *Algebra* ; Artin, *Algebra* (Prentice-Hall) ; Emil Artin, *Galois Theory* (Notre Dame
+  Mathematical Lectures) ; David Cox, *Galois Theory* ; les notes de Keith Conrad sur
+  `keithconrad.org/blurbs`.
+- **Entrée et sortie du parcours** : le parcours arrive de
+  [MIMO-04 — Capstone](../../../SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb)
+  et repart vers
+  [VERIF-02 (ERC-20)](../../Informatique/Verification/VERIF-02-ERC20-Invariant-Lean-Python.ipynb).
+- **Anciens identifiants** : `Lean-22` est devenu `GALOIS-01`. La table des renommages est
+  [rename-ledger.tsv](../../../../docs/reference/rename-ledger.tsv).
+- **README voisins** : [Mathématiques](../README.md) · [SciencesCalcul](../../README.md) ·
+  [la série Lean](../../../SymbolicAI/Lean/README.md), qui liste encore Galois parmi ses
+  sous-séries.
+
+[Retour aux notebooks](../../../README.md) · [Catalogue du dépôt](../../../../COURSE_CATALOG.generated.md)
