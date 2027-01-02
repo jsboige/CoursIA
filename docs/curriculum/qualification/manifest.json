@@ -631,6 +631,32 @@
           }
         },
         {
+          "path": "MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-Rust.ipynb",
+          "difficulte": "D2",
+          "recherche": "R1",
+          "criteres": {
+            "prerequis": 2,
+            "outillage": 1,
+            "autonomie": 2
+          },
+          "justification": "Les trois exercices « Bernoulli », « expliquer un score » et « mots vides » adaptent des formules données et les vérifient sur des fixtures (A2). Bayes, MLE, logarithmes et le carnet 02 forment les prérequis de licence (P2). Le contrôle croisé avec le comportement de CountVectorizer + MultinomialNB et le balayage d’alpha construisent un instrument de vérification sur huit documents ; ils ne constituent pas une question ouverte (R1). La réimplémentation du scoreur de référence est écrite dans le carnet, avec la bibliothèque standard seule : aucune crate n’est à installer (O1).",
+          "mesures": {
+            "exercices": 3,
+            "cellules_code": 9,
+            "cellules_md": 18,
+            "prose_chars": 17575,
+            "densite": 1952,
+            "densite_plancher": 1200,
+            "kernel": "Rust",
+            "exigences": {
+              "api": false,
+              "gpu": false,
+              "cloud": false,
+              "wsl": false
+            }
+          }
+        },
+        {
           "path": "MyIA.AI.Notebooks/NLP/NLP-11-Classement-Texte-RegressionLogistique-FromScratch-Python.ipynb",
           "difficulte": "D4",
           "recherche": "R2",
