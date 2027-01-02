@@ -119,7 +119,7 @@ Both KEEPERS use the **anti-FAANG/Mag7 universe** (SPY, TLT, XLF, XLK, XLE, XLV,
 
 **Architecture**: LASSO/RF/LightGBM classifiers predicting sign(return_{t+h}) at h ∈ {60, 120, 252} days.
 
-**Why it fails**: AUC 0.61 is above 0.50 but below the 0.55 gate. Directional accuracy doesn't translate to Sharpe after transaction costs (50bps). Signal concentrated in altcoins (XRP, ADA, DOT) which are noisier.
+**Why it fails**: AUC 0.61 passes the 0.55 gate, but the net Sharpe gain does not (p=0.115, required p<0.05). Directional accuracy doesn't translate to Sharpe after transaction costs (50bps). Signal concentrated in altcoins (XRP, ADA, DOT) which are noisier.
 
 **Lesson**: Long-horizon ML direction prediction carries weak signal insufficient for profitable trading after costs.
 
