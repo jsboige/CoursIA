@@ -44,12 +44,10 @@ import argparse
 import ast
 import copy
 import hashlib
-import io
 import json
 import os
 import re
 import sys
-import tokenize
 import unicodedata
 from collections import Counter
 
@@ -57,26 +55,25 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import anthropic_provider as ap  # noqa: E402
 import check_code_translation as cct  # noqa: E402
+from cluster_code import ONE_WORD, code_problems, comments_of, frozen, shown_ids  # noqa: E402
+from cluster_numbers import number_gaps, prints_other_numbers  # noqa: E402
+from cluster_prompts import PAIRS_TOOL, REVIEW, RULES, SEED, SYSTEM, TOOL  # noqa: E402
 from translate_prompts import LANG_NAMES  # noqa: E402
 
 CLUSTER_CHARS = 12_000
 OUTPUT_CHARS = 4_000
-MAX_TOKENS = 16_000
+MAX_TOKENS = 32_000
 REFUSALS = 2
 TERM_WORDS = 5
 # Écarts de jugement : le traducteur qui maintient sa réponse ``REFUSALS`` fois a le dernier mot,
 # et le journal le signale. La structure, les nombres et l'exécution n'en font jamais partie.
 SHARED = "title or comment: the shared term for"
-ONE_WORD = "a key or a single-word value must stay unchanged:"
 IN_BLOCK = "French left in a code block:"
 ANNOUNCED = "expected output and real output differ:"
-JUDGED = (SHARED, ONE_WORD, IN_BLOCK, ANNOUNCED)
+QUOTED = "nothing prints this quote, keep it only if it names something in the code:"
+JUDGED = (SHARED, ONE_WORD, IN_BLOCK, ANNOUNCED, QUOTED)
 
-_NUMBER = re.compile(r"(?<![\w.])\d+(?:[.,]\d+)?")
-_THOUSANDS = re.compile(r"(?<![\w.,])\d{1,3}(?:(?:[ \u00a0\u202f]\d{3})+|(?:,\d{3}){2,})(?!\w)")
-_GLUED = re.compile(r"([^\W\d_]{3})(?=\d)")
 _NAME = re.compile(r"[A-Z][A-Za-z]+(?:-[A-Z][A-Za-z]+)*-\d+[a-z]?(?!\w)")  # un carnet : « Search-02 »
-_WIDTH = re.compile(r"(.?[<>^])\d+([,_]?(?:\.\d+)?[a-zA-Z%]?)")  # « >14, » ou « <12.2% » : seule la largeur varie
 # Ce qu'une réexécution change sans rien changer au cours : date, version, durée, bruit d'arrondi.
 _VOLATILE = re.compile(
     r"\b20\d\d-\d\d-\d\d(?:[T ]\d\d:\d\d(?::\d\d(?:\.\d+)?)?)?"
@@ -90,7 +87,6 @@ _LINK = re.compile(r"\]\(([^)\s]+)\)")
 _DATA_FILE = re.compile(r"\.(?:csv|tsv|json|jsonl|txt|ttl|nt|rdf|owl|xml|ya?ml)$", re.I)
 _YEAR = re.compile(r"\((?:1[89]|20)\d\d\w?\)")  # une référence : « Knuth, D.E. (1976). **Mariages stables** »
 _TITLE = re.compile(r"(\*{1,3}|_)(?=\S).+?(?<=\S)\1|\"[^\"]+\"|“[^”]+”")
-_QUERY = re.compile(r"\b(?:SELECT|PREFIX|CONSTRUCT|ASK)\b")
 _FRENCH = re.compile(r"\b(?:les|des|une|est|dans|pour|avec|sont|du|aux|cette|qui|sur|par|ne|pas)\b", re.I)
 _ENGLISH = re.compile(r"\b(?:the|of|and|is|are|in|to|with|for|that|by|not|this|from)\b", re.I)
 
@@ -203,54 +199,16 @@ def build_clusters(cells: list[dict], limit: int = CLUSTER_CHARS) -> list[list[i
     return clusters
 
 
+def halves(idx: list[int], cells: list[dict], answer: dict[str, dict]) -> list[list[int]]:
+    """Une grappe, ou ses deux moitiés quand le modèle n'en a rien rendu : sa réponse était trop longue."""
+    if any(cells[i]["id"] in answer for i in idx):
+        return [idx]
+    parts = build_clusters([cells[i] for i in idx], 0)  # une unité par morceau, code et lecture ensemble
+    middle = sum(len(p) for p in parts[:len(parts) // 2])
+    return [idx[:middle], idx[middle:]] if middle else [idx]
+
+
 # ---------------------------------------------------------------- appel
-SYSTEM = (
-    "You translate French teaching notebooks. You receive a CLUSTER: consecutive cells where the "
-    "prose comments on the code and on the printed output. Code, expected output and readings must "
-    "stay consistent with each other after translation.")
-
-RULES = """Translate this cluster from French into {lang}.
-- Return every cell, same ids, same order.
-- MARKDOWN: translate all prose, headings and table text. Keep link targets, math and numbers unchanged. Keep the same number of `inline code` spans, in the same order. When a span quotes a printed label or a data value that you translated, use the translated form; otherwise keep it byte-identical.
-- Navigation lines are prose too: translate the label of each link, never its target. Use {lang} punctuation and quotation marks, not « ». When the French text explains a {lang} term with its French name, drop the French name. For English, use American spelling, sentence case in headings and labels, and no space before a colon unless it aligns a column.
-- CODE: translate every comment, docstring and human-readable string: printed text (units and plurals included), table headers, figure titles, legends and labels, and French data values that are phrases, such as course names. Never touch logic, identifiers, dictionary keys, column names, file names, URLs, query strings, language tags or numbers. Keep the spacing that aligns printed columns.
-- EXPECTED OUTPUT: for each code cell, return exactly what your translated code will print. Same numbers, same lines.
-- Values read from a data file are not in the code: they print unchanged, so keep them unchanged in the expected output and wherever a reading quotes them.
-- Proper names and work titles stay as they are, and so do notebook names such as `Search-02`, in titles and link labels too.
-- GLOSSARY: always reuse the given pairs. Return the new French -> {lang} pairs for labels, data values and recurring terms."""
-
-SEED = """Here are the headings, labels and printed texts of a French teaching notebook. Return the French -> {lang} glossary that every part of the notebook must share: recurring terms, heading patterns (for example the numbered series of examples or exercises), table headers, labels. One translation per term, the same word for its singular and plural; when two translations compete, choose one. Use the dictionary form and sentence case. Leave out a word whose translation depends on its context. Leave out proper names, work titles, code identifiers and words that do not change. For English, use American spelling."""
-
-REVIEW = """These short texts come from the {lang} translation of a French teaching notebook. Return only those that still contain French and should have been translated, each with its {lang} translation, spacing and placeholders kept. Leave out proper names, work titles, file names, code, technical terms used as they are in {lang}, and words that are also correct {lang}."""
-
-TOOL = {
-    "name": "submit_cluster",
-    "description": "Return the translated cluster.",
-    "input_schema": {
-        "type": "object",
-        "properties": {
-            "cells": {"type": "array", "items": {
-                "type": "object",
-                "properties": {"id": {"type": "string"}, "source": {"type": "string"},
-                               "expected_output": {"type": "string"}},
-                "required": ["id", "source"]}},
-            "glossary": {"type": "array", "items": {
-                "type": "object",
-                "properties": {"fr": {"type": "string"}, "to": {"type": "string"}},
-                "required": ["fr", "to"]}},
-        },
-        "required": ["cells", "glossary"],
-    },
-}
-
-
-PAIRS_TOOL = {
-    "name": "submit_pairs",
-    "description": "Return French -> target pairs.",
-    "input_schema": {"type": "object", "required": ["pairs"], "properties": {"pairs": TOOL["input_schema"]["properties"]["glossary"]}},
-}
-
-
 def cluster_payload(cells: list[dict], idx: list[int], glossary: dict[str, str]) -> dict:
     """JSON envoyé au modèle pour une grappe."""
     rows = []
@@ -316,167 +274,6 @@ class Model:
 
 
 # ---------------------------------------------------------------- contrôles
-def numbers(text: str) -> list[str]:
-    """Nombres d'un texte : virgule décimale ramenée au point, milliers recollés, « classe1 » lu « classe 1 »."""
-    text = _THOUSANDS.sub(lambda m: re.sub(r"\D", "", m[0]), _GLUED.sub(r"\1 ", text))
-    return [n.replace(",", ".") for n in _NUMBER.findall(text)]
-
-
-SPELLED = {"0": ("zéro", "zero", "nul"), "1": ("un", "one"), "2": ("deux", "two"), "3": ("trois", "three"),
-           "4": ("quatre", "four"), "5": ("cinq", "five"), "6": ("six",), "7": ("sept", "seven"),
-           "8": ("huit", "eight"), "9": ("neuf", "nine"), "10": ("dix", "ten")}
-
-
-def number_diff(before: str, after: str) -> tuple[Counter, Counter]:
-    """Nombres du seul texte français, puis de la seule traduction ; « 7 794 » se dit « 7,794 »."""
-    left, right = Counter(numbers(before)), Counter(numbers(after))
-    left, right = left - right, right - left
-    for n in list(left):
-        grouped = f"{int(n):,}" if n.isdigit() else ""
-        if grouped.count(",") == 1 and grouped in after:
-            same = min(left[n], right[grouped.replace(",", ".")])
-            left[n] -= same
-            right[grouped.replace(",", ".")] -= same
-    return +left, +right
-
-
-def prints_other_numbers(before: str, after: str) -> bool:
-    """Vrai si deux sorties n'ont pas les mêmes nombres, ligne à ligne quand elles ont autant de lignes."""
-    rows = before.splitlines(), after.splitlines()
-    return any(any(number_diff(a, b)) for a, b in (zip(*rows) if len(rows[0]) == len(rows[1]) else [(before, after)]))
-
-
-def number_gaps(before: str, after: str) -> list[str]:
-    """Nombres présents d'un seul côté, sauf un petit nombre que l'autre côté écrit en lettres.
-
-    « vecteurs privés de 0 » se dit « nonzero vectors » ; « deux champs » se dit « the 2 fields ».
-    """
-    left, right = number_diff(before, after)
-    gaps = [(n, after) for n in left] + [(n, before) for n in right]
-    return sorted(n for n, other in gaps if not any(w in other.lower() for w in SPELLED.get(n, ())))
-
-
-PLOT_CALLS = frozenset({"title", "suptitle", "set_title", "xlabel", "ylabel", "set_xlabel", "set_ylabel",
-                        "set_zlabel", "text", "annotate", "legend", "figtext"})
-PLOT_KEYWORDS = frozenset({"label", "title", "xlabel", "ylabel"})
-
-
-def displayed(node: ast.AST) -> list[ast.Constant]:
-    """Chaînes qu'une expression peut rendre : elle-même, ou chaque branche de ``'OUI' if ok else 'NON'``."""
-    if isinstance(node, ast.IfExp):
-        return displayed(node.body) + displayed(node.orelse)
-    if isinstance(node, ast.BoolOp):  # ``', '.join(noms) or 'AUCUN'``
-        return [c for value in node.values for c in displayed(value)]
-    return [node] if isinstance(node, ast.Constant) and isinstance(node.value, str) else []
-
-
-def label_ids(tree: ast.AST) -> set[int]:
-    """Noms d'un seul mot rangés dans une liste ou un tuple : ``("Log-normale", gen)``, ``["Uniforme[-1,1]"]``.
-
-    Une majuscule les distingue d'une option, et ils ne servent nulle part
-    ailleurs dans la cellule, donc ni de clé ni de valeur comparée.
-    """
-    keys = {id(n) for s in ast.walk(tree) if isinstance(s, ast.Subscript) for n in ast.walk(s.slice)}
-    held = [e for n in ast.walk(tree) if isinstance(n, (ast.List, ast.Tuple)) and id(n) not in keys for e in n.elts
-            if isinstance(e, ast.Constant) and isinstance(e.value, str) and re.match(r"[^\W\d_a-zà-ÿ]\S*$", e.value)]
-    elsewhere = Counter(c.value for c in cct._string_constants(tree)) - Counter(e.value for e in held)
-    return {id(e) for e in held if e.value not in elsewhere}
-
-
-def shown_ids(tree: ast.AST) -> set[int]:
-    """Chaînes affichées : impressions, textes de figures, trous ``f"{'Note':<5}"`` et ``f"{'OUI' if ok else 'NON'}"``."""
-    shown = cct._displayable_string_ids(tree) | label_ids(tree)
-    for node in ast.walk(tree):
-        if not isinstance(node, ast.Call):
-            continue
-        plotted = [k.value for k in node.keywords if k.arg in PLOT_KEYWORDS]
-        if cct._call_name(node) in PLOT_CALLS:
-            plotted += node.args
-        shown |= {id(c) for arg in plotted for c in ast.walk(arg)
-                  if isinstance(c, ast.Constant) and isinstance(c.value, str)}
-        if cct._call_name(node) in cct.DISPLAY_FUNCTIONS:
-            for arg in node.args:
-                holes = [v.value for v in arg.values if isinstance(v, ast.FormattedValue)] \
-                    if isinstance(arg, ast.JoinedStr) else [arg]
-                shown |= {id(c) for hole in holes for c in displayed(hole)}
-    return shown
-
-
-def columns(tree: ast.AST) -> list[tuple[str, int]]:
-    """En-têtes imprimés à largeur fixe, ``f"{'Note':<5}"``, avec leur largeur."""
-    found = []
-    for node in ast.walk(tree):
-        if isinstance(node, ast.FormattedValue) and isinstance(node.value, ast.Constant) and node.format_spec:
-            width = re.match(r".?[<>^]?(\d+)", ast.unparse(node.format_spec).strip("f'\""))
-            if width and isinstance(node.value.value, str):
-                found.append((node.value.value, int(width.group(1))))
-    return found
-
-
-class _Joined(ast.NodeTransformer):
-    """``'par l' + 'étudiant'`` devient un seul texte : la traduction n'a pas à le couper au même endroit.
-
-    Un filet, ``'-' * 58``, perd sa longueur : il suit la largeur des colonnes traduites.
-    """
-
-    def visit_BinOp(self, node: ast.BinOp) -> ast.AST:
-        self.generic_visit(node)
-        if isinstance(node.op, ast.Add) and all(
-                isinstance(x, ast.Constant) and isinstance(x.value, str) for x in (node.left, node.right)):
-            return ast.copy_location(ast.Constant(node.left.value + node.right.value), node)
-        if isinstance(node.op, ast.Mult) and isinstance(node.left, ast.Constant) and isinstance(node.right, ast.Constant) \
-                and isinstance(node.left.value, str) and re.fullmatch(r"([-=_*~#.─═])\1*", node.left.value):
-            node.right = ast.copy_location(ast.Constant(1), node.right)
-        return node
-
-
-def joined(src: str) -> str:
-    """``src``, textes constants mis bout à bout ; les commentaires n'y sont plus."""
-    return ast.unparse(_Joined().visit(ast.parse(src)))
-
-
-def code_problems(before: str, after: str, pairs: dict[tuple[str, bool], str],
-                  computed: set[str] = frozenset()) -> list[str]:
-    """Écarts de code. ``pairs`` retient la première traduction de chaque texte, affiché ou non.
-
-    Un même mot peut être une clé ici et un libellé là : la clé reste, le libellé se traduit.
-    ``computed`` porte les textes sur lesquels le code calcule, à laisser en français.
-    """
-    try:
-        left, right = ast.parse(joined(before)), ast.parse(joined(after))
-    except SyntaxError as exc:
-        return [f"the code does not parse: {exc}"]
-    if cct._normalized_dump(joined(before)) != cct._normalized_dump(joined(after)):
-        return ["the code structure changed: only comments and strings may differ"]
-    out, shown = [], shown_ids(left)
-    if len(comment_rows(before)) != len(comment_rows(after)):
-        out.append(f"comments: {len(comment_rows(before))} expected, {len(comment_rows(after))} received "
-                   "(comment lines that follow each other count as one)")
-    out += [f"the label {b!r} is wider than its column ({width} characters): shorten it"
-            for (a, _), (b, width) in zip(columns(left), columns(right)) if len(b) > width >= len(a)]
-    for a, b in zip(cct._string_constants(left), cct._string_constants(right)):
-        if a.value in computed:
-            if a.value != b.value:
-                out.append(f"the code computes on this text: keep it in French: {a.value[:80]!r}")
-            continue
-        key = (a.value, id(a) in shown)
-        if a.value == b.value and key not in pairs:
-            continue  # resté en français : `untranslated` juge s'il fallait le traduire
-        widths = [_WIDTH.fullmatch(t.value) for t in (a, b)]
-        if all(widths) and widths[0].groups() == widths[1].groups():
-            continue  # une colonne s'élargit avec son libellé
-        first = pairs.setdefault(key, b.value)
-        if first != b.value:
-            out.append(f"one text, several translations: write {first!r}, not {b.value!r}")
-        if a.value == b.value:
-            continue
-        if any(number_diff(a.value, b.value)):
-            out.append(f"numbers changed in a string: {a.value!r} -> {b.value!r}")
-        elif frozen(a, shown):
-            out.append((ONE_WORD if not (_QUERY.search(a.value) or "://" in a.value) else
-                        "a query or an address must stay unchanged:") + f" {a.value[:60]!r}")
-    return out
-
 
 def repeated_spans(before: str, after: str) -> Counter:
     """Citations de code ajoutées par la traduction et déjà écrites dans le texte français.
@@ -513,44 +310,14 @@ def markdown_problems(before: str, after: str) -> list[str]:
         out.append(f"inline code spans: {len(quoted)} expected, {len(now)} received; only in French: "
                    f"{sorted((Counter(quoted) - Counter(now)))[:5]}, only in the translation: "
                    f"{sorted((Counter(now) - Counter(quoted)))[:5]}")
-    if gaps := number_gaps(before, after):
-        out.append(f"numbers changed: {gaps[:8]}")
+    lost, added = number_gaps(before, after)
+    if lost or added:
+        out.append(f"numbers changed: only in French {lost[:6]}, only in the translation {added[:6]}; write the "
+                   "numbers of the French text, with the same digits")
     for name, rx in (("headings", r"(?m)^#{1,6} "), ("table rows", r"(?m)^\|"), ("list items", r"(?m)^\s*(?:[-*]|\d+\.) ")):
         if len(re.findall(rx, before)) != len(re.findall(rx, after)):
             out.append(f"{name}: count changed")
     return out
-
-
-def frozen(node: ast.Constant, shown: set[int]) -> bool:
-    """Vrai si une chaîne doit rester telle quelle : requête, adresse, clé ou mot isolé non affiché.
-
-    Un mot bordé d'espaces, ``' garde '``, sert à composer une phrase : il se traduit.
-    """
-    return bool(_QUERY.search(node.value) or "://" in node.value
-                or (id(node) not in shown and not re.search(r"\s", node.value)))
-
-
-def comments_of(src: str) -> list[str]:
-    """Commentaires d'un code Python, sans leur dièse."""
-    try:
-        return [t.string.lstrip("# ") for t in tokenize.generate_tokens(io.StringIO(src).readline)
-                if t.type == tokenize.COMMENT]
-    except (tokenize.TokenError, SyntaxError):
-        return []  # code invalide : `code_problems` le signale
-
-
-def comment_rows(src: str) -> list[int]:
-    """Lignes où commence un commentaire ; des lignes de commentaire qui se suivent n'en font qu'un.
-
-    Un paragraphe de quatre lignes peut en prendre trois une fois traduit.
-    """
-    try:
-        found = [(t.start[0], not t.line[:t.start[1]].strip())
-                 for t in tokenize.generate_tokens(io.StringIO(src).readline) if t.type == tokenize.COMMENT]
-    except (tokenize.TokenError, SyntaxError):
-        return []
-    alone = {row for row, whole in found if whole}
-    return [row for row, whole in found if not (whole and row - 1 in alone)]
 
 
 def texts_of(cell: dict) -> list[str]:
@@ -680,7 +447,9 @@ def execution_problems(french: list[dict], translated: list[dict], answer: dict[
     """Compare les deux carnets exécutés, puis les lectures aux sorties réelles."""
     found: dict[str, list[str]] = {}
     kept = {w.lower() for t in computed for w in words(t)}
-    seen_fr = seen_to = ""
+    seen_fr = ""
+    named = "\n".join(text_of(b) for b in translated if b["cell_type"] == "code")
+    everywhere = named + "\n" + "\n".join(map(output_of, translated))
     printed: dict[str, str] = {}  # ligne imprimée en français -> même ligne du carnet traduit
     written: list[str] = []  # textes du code traduit : ce qui s'imprime sans y être vient d'un module ou d'un fichier
     for a, b in zip(french, translated):
@@ -690,8 +459,9 @@ def execution_problems(french: list[dict], translated: list[dict], answer: dict[
             real_fr, real = output_of(a), output_of(b)
             if errors:
                 issues.append(f"execution error: {errors[0].get('ename')}: {errors[0].get('evalue')}")
-            if prints_other_numbers(steady(real_fr), steady(real)):
-                issues.append("the printed numbers differ from the French notebook")
+            if other := prints_other_numbers(steady(real_fr), steady(real)):
+                issues.append("the printed numbers differ from the French notebook: "
+                              + " -> ".join(f"`{x.strip()[:200]}`" for x in other))
             want = Counter(steady(answer[a["id"]].get("expected_output") or "").split())
             have = Counter(steady(real[:OUTPUT_CHARS] if len(real_fr) > OUTPUT_CHARS else real).split())
             if not want and have:
@@ -704,9 +474,9 @@ def execution_problems(french: list[dict], translated: list[dict], answer: dict[
             issues += [f"French printed: {x!r}" for x in french_left(real, kept)
                        if x not in real_fr or any(t in " ".join(words_of(w)) for w in written for t in triples(x))]
             seen_fr += text_of(a) + "\n" + real_fr + "\n"
-            seen_to += text_of(b) + "\n" + real + "\n"
-            if len(real_fr.splitlines()) == len(real.splitlines()):
-                printed.update(zip(map(str.strip, real_fr.splitlines()), map(str.strip, real.splitlines())))
+            for rows in ((comments_of(text_of(a)), comments_of(text_of(b))), (real_fr.splitlines(), real.splitlines())):
+                if len(rows[0]) == len(rows[1]):
+                    printed.update(zip(*([x.strip() for x in side] for side in rows)))
         else:
             quoted, now = _SPAN.findall(text_of(a)), _SPAN.findall(text_of(b))
             extra = repeated_spans(text_of(a), text_of(b))
@@ -714,13 +484,19 @@ def execution_problems(french: list[dict], translated: list[dict], answer: dict[
                 quoted, now = ([x for x in spans if x not in extra] for spans in (quoted, now))
             # Une autre différence de nombre est nommée par `markdown_problems`.
             for x, y in zip(quoted, now) if len(quoted) == len(now) else ():
-                if x in seen_fr and y not in seen_to:
-                    now = next((t for f, t in printed.items() if x in f), "")
-                    issues.append(f"the reading quotes `{y}` (French `{x}`), absent from the translated code and outputs"
-                                  + (f"; that line now prints `{now}`: quote it exactly" if now else ""))
+                if quotes(x, seen_fr) and y not in everywhere:
+                    line = next((t for f, t in printed.items() if quotes(x.lstrip("# "), f)), "")
+                    issues.append((f"{QUOTED} " if words(y) <= words(named) else "")
+                                  + f"the reading quotes `{y}` (French `{x}`), absent from the translated code and outputs"
+                                  + (f"; that line now reads `{line}`: quote it exactly" if line else ""))
         if issues:
             found[a["id"]] = issues
     return found
+
+
+def quotes(quote: str, text: str) -> bool:
+    """Vrai si ``text`` contient la citation en entier : ``q`` n'est pas dans « que »."""
+    return bool(quote) and re.search(rf"(?<!\w){re.escape(quote)}(?!\w)", text) is not None
 
 
 def words_of(text: str) -> list[str]:
@@ -777,13 +553,20 @@ def glossary_problems(french: list[dict], translated: list[dict], glossary: dict
     return found
 
 
+def backwards(text: str, proposal: str, french: set[str]) -> bool:
+    """Vrai si la relecture rend du français pour un texte déjà traduit : elle a pris la traduction à l'envers."""
+    weight = [len(_FRENCH.findall(t)) + len(re.findall("[àâçéèêëîïôùûœ]", t.lower())) for t in (text, proposal)]
+    return weight[1] > weight[0] or (bare(proposal) in french and bare(text) not in french)
+
+
 def untranslated(cells: list[dict], answer: dict[str, dict], known: dict[str, str | None], review,
                  data: set[str] = frozenset(), refused: Counter | None = None) -> dict[str, list[str]]:
     """Textes courts de la traduction que la relecture juge encore français.
 
-    ``known`` garde les verdicts d'une passe à l'autre. Deux cas ne sont pas des
-    écarts : les mots à changer viennent tous des données lues, ou le traducteur
-    a maintenu le texte deux fois (``refused``), ce que le rapport signale.
+    ``known`` garde les verdicts d'une passe à l'autre. Trois cas ne sont pas des
+    écarts : les mots à changer viennent tous des données lues, la relecture
+    propose du français, ou le traducteur a maintenu le texte deux fois
+    (``refused``), ce que le rapport signale.
     """
     refused = Counter() if refused is None else refused
     shorts = {c["id"]: list(dict.fromkeys(texts_of({**c, "source": answer[c["id"]]["source"]}))) for c in cells}
@@ -792,7 +575,9 @@ def untranslated(cells: list[dict], answer: dict[str, dict], known: dict[str, st
     refused.update(t for t in texts if known.get(t))
     asked = sorted(texts - set(known))
     verdicts = review(asked)
-    known.update({t: None if words(t) - words(verdicts.get(t, t)) <= data else verdicts[t] for t in asked})
+    french = {bare(t) for c in cells for t in texts_of(c)}
+    known.update({t: None if words(t) - words(verdicts.get(t, t)) <= data or backwards(t, verdicts[t], french)
+                  else verdicts[t] for t in asked})
     return {cid: issues for cid, kept in shorts.items()
             if (issues := [f"French left: {t!r}; translate it in its context, for example {known[t]!r}"
                            for t in kept if known[t] and refused[t] < REFUSALS])}
@@ -904,6 +689,7 @@ def translate(nb: dict, model, run, retries: int = 3, data: set[str] = frozenset
             log(f"[à relire] lignes imprimées en français, venues d'un module ou d'un fichier : "
                 f"{[x for c in result['cells'] if c['cell_type'] == 'code' for x in french_left(output_of(c))]}")
             return result, {}, answer
+        clusters = [half for idx in clusters for half in halves(idx, cells, answer)]
         todo = [k for k, idx in enumerate(clusters) if any(cells[i]["id"] in found for i in idx)]
     return None, found, answer
 

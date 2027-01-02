@@ -16,6 +16,7 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
+import cluster_numbers as cn  # noqa: E402
 import translate_clusters as tc  # noqa: E402
 
 NB = {"cells": [
@@ -253,7 +254,7 @@ def test_une_citation_fausse_recoit_la_ligne_reellement_imprimee():
     fr = [cell("c", "code", "f()", "99 au total\n"), cell("l", "markdown", "On lit `99 au total`.")]
     to = [cell("c", "code", "f()", "99 in total\n"), cell("l", "markdown", "It prints `99 overall`.")]
     found = tc.execution_problems(fr, to, {"c": {"expected_output": "99 in total"}})
-    assert list(found) == ["l"] and "now prints `99 in total`" in found["l"][0]
+    assert list(found) == ["l"] and "now reads `99 in total`" in found["l"][0]
 
 
 def test_un_terme_partage_peut_recevoir_un_mot_de_plus():
@@ -368,7 +369,7 @@ def test_un_corpus_sur_lequel_le_code_calcule_reste_en_francais():
     result, found, _ = tc.translate(CORPUS, model, run, 1, log=lines.append)
     assert found == {} and tc.output_of(result["cells"][0]) == "distinct words: 8"
     asked = model.asked[1][0]
-    assert sum("keep it in French" in p for p in asked) == 2 and not any("mots distincts" in p for p in asked)
+    assert sum("keep it in French" in p for p in asked) == 2 and not any("keep it in French" in p and "mots distincts" in p for p in asked)
     assert any("le but est marque" in x for x in lines if x.startswith("[à relire]"))
 
 
@@ -397,7 +398,8 @@ def test_un_nom_range_dans_une_liste_se_traduit_mais_pas_une_colonne():
     ("12 cas", "twelve cases", ["12"]),
 ])
 def test_un_petit_nombre_peut_s_ecrire_en_lettres(fr, to, gaps):
-    assert tc.number_gaps(fr, to) == gaps
+    lost, added = cn.number_gaps(fr, to)
+    assert lost + added == gaps
 
 
 def test_une_citation_repetee_passe_mais_pas_une_citation_inventee():
@@ -453,9 +455,107 @@ def cell(i: str, kind: str, src: str, out: str = "") -> dict:
     ("un écart de 0,125", "a gap of 0125", False),
     ("moyenne classe1, 3 premières", "class 1 mean, first 3", True),
     ("moyenne classe1, 3 premières", "class 2 mean, first 3", False),
+    (r"un écart de $1{,}4$", "a gap of $1.4$", True),
+    (r"un écart de $1{,}4$", "a gap of $1.5$", False),
+    ("un prix de 1071,51", "a price of 1,071.51", True),
+    ("un prix de 1071,51", "a price of 1,071.52", False),
+    ("4 683² paires", "4,683² pairs", True),
+    (r"$12\,500$ pas", "$12,500$ steps", True),
+    ("2,070 389 bits", "2.070389 bits", True),
+    ("2,070 389 bits", "2.070 389 bits", True),
+    ("2,07 bits", "2.070389 bits", False),
+    ("valent0,1,1,2", "are 0, 1, 1, 2", True),
+    ("valent 0,1,1,2", "are 0, 1, 1, 3", False),
+    ("un IC95 par profil", "a 95% CI per profile", True),
+    ("la v2 adapte", "version 2 adapts", True),
+    ("PONT prof.2", "BRIDGE depth 2", True),
 ])
 def test_milliers_decimales_et_chiffres_colles(fr, to, juste):
-    assert (not any(tc.number_diff(fr, to))) is juste
+    assert (not any(cn.number_diff(fr, to))) is juste
+
+
+@pytest.mark.parametrize("fr, to, gaps", [
+    ("les années 90", "the 1990s", ([], [])),
+    ("les années 1940-50", "the 1940s and 1950s", ([], [])),
+    ("les années 80", "the 1990s", (["80"], ["1990"])),
+    ("Bhaskara II, XIIe siècle", "Bhaskara II, 12th century", ([], [])),
+    ("Bhaskara II, XIe siècle", "Bhaskara II, 12th century", ([], ["12"])),
+    ("une enchère d'ordre 2", "a second-price auction", ([], [])),
+    ("## Le quantile\n\nÀ 90 %, rien.", "## The 90% quantile\n\nAt 90%, nothing.", ([], [])),
+    ("de 5 à 3, puis 5", "from 5 to 3, then 3", (["5"], ["3"])),
+    ("un cas : 1 sur 12", "one case: 12 out of 12", ([], ["12"])),  # le 1 s'écrit ailleurs, le 12 n'est pas une répétition
+])
+def test_dates_ordres_et_repetitions(fr, to, gaps):
+    assert cn.number_gaps(fr, to) == gaps
+
+
+def test_un_ordre_s_ecrit_en_lettres_dans_une_ligne_imprimee():
+    assert not cn.string_gaps("moments d'ordre 2 : ", "second-order moments: ")
+    assert cn.string_gaps("moments d'ordre 2 : ", "moments: ")
+    assert cn.string_gaps("ordre 2, puis 2 pas", "second order, then steps")  # un seul « second » pour deux 2
+    assert cn.string_gaps("un pas", "1 step")  # « un » est partout : il ne justifie rien ici
+
+
+def test_un_texte_passe_de_l_autre_cote_d_une_valeur():
+    fr = "print(f'signal de {f0} Hz')\nprint(f'{nom} : {lot}')\nprint(f'{n} sur 10')"
+    to = "print(f'{f0} Hz signal')\nprint(f'{nom}: {lot}')\nprint(f'out of 10: {n}')"
+    assert tc.code_problems(fr, to, {}) == []
+    assert "numbers changed" in tc.code_problems(fr, to.replace("of 10", "of 20"), {})[0]
+    assert "structure changed" in tc.code_problems(fr, to.replace("{f0} Hz", "Hz"), {})[0]
+
+
+def test_une_structure_modifiee_nomme_la_ligne_et_le_nom_change():
+    found = tc.code_problems("ecart = 1\nprint('écart', ecart)", "gap = 1\nprint('gap', gap)", {})
+    assert len(found) == 1 and "-ecart = 1" in found[0] and "+gap = 1" in found[0]
+
+
+def test_la_largeur_d_un_format_sans_alignement_varie_mais_pas_celle_d_un_texte():
+    fr = "print(f'{x:14.4g} {n:4d}')\ny = '14.4g'"
+    assert tc.code_problems(fr, fr.replace("{x:14", "{x:18").replace(":4d", ":6d"), {}) == []
+    assert "numbers changed" in tc.code_problems(fr, fr.replace("4g}", "3g}"), {})[0]
+    assert "numbers changed" in tc.code_problems(fr, fr.replace("'14.4g'", "'18.4g'"), {})[0]
+
+
+def cites(texte: str, lu: str, code: str = "print('Que dire ?')\ngamma = 0\n", to: str = "print('What to say?')\ngamma = 0\n"):
+    """Écarts d'une lecture qui cite du code, après un code et sa traduction."""
+    nb = {"cells": [cell("c", "code", code), cell("l", "markdown", texte)]}
+    got = {"c": {"source": to, "expected_output": "What to say?"}, "l": {"source": lu}}
+    return tc.execution_problems(run(nb)["cells"], run(tc.assemble(nb, got))["cells"], got).get("l", [])
+
+
+def test_une_citation_se_cherche_en_mot_entier():
+    assert cites("Ici `q` compte.", "Here `q` counts.") == []  # « q » n'est pas cité par « Que »
+    assert "`Que`" in cites("`Que` ouvre la phrase.", "`Que` opens the sentence.")[0]
+
+
+def test_une_citation_montre_le_commentaire_traduit():
+    found = cites("Suivre `# Indice`.", "Follow `# Indice`.", "# Indice : partir de 0\nx = 0\n", "# Hint: start from 0\nx = 0\n")
+    assert "now reads `Hint: start from 0`" in found[0]
+
+
+def test_un_nom_du_code_cite_finit_par_etre_accepte():
+    """`gamma=0` est un argument du code, même si la figure imprime « gamma = 0 » autrement."""
+    found = cites("`gamma=0` coupe tout.", "`gamma=0` cuts everything.", "print('gamma=0')\ngamma = 0\n", "print('zero gamma')\ngamma = 0\n")
+    assert found[0].startswith(tc.QUOTED)
+    kept: Counter = Counter()
+    assert [bool(tc.settle({"l": found}, kept)) for _ in range(tc.REFUSALS + 1)] == [True] * tc.REFUSALS + [False]
+
+
+def test_une_relecture_a_l_envers_est_ignoree():
+    """La relecture a rendu le français de textes déjà traduits : ce n'est pas un écart."""
+    cells = [cell("t", "markdown", "## Objectifs\n\n## Regime reel\n\n## La moyenne")]
+    answer = {"t": {"source": "## Learning goals\n\n## Real regime\n\n## La moyenne"}}
+    lus = {"Learning goals": "Objectifs d'étude", "Real regime": "Regime reel", "La moyenne": "The mean"}
+    found = tc.untranslated(cells, answer, {}, lambda textes: {t: lus[t] for t in textes})
+    assert len(found["t"]) == 1 and "'La moyenne'" in found["t"][0]
+
+
+def test_une_grappe_sans_reponse_est_coupee_en_deux():
+    cells = [cell("t1", "markdown", "a"), cell("c1", "code", "x = 1"), cell("l1", "markdown", "b"),
+             cell("c2", "code", "y = 2"), cell("l2", "markdown", "c")]
+    assert tc.halves([0, 1, 2, 3, 4], cells, {}) == [[0, 1, 2], [3, 4]]
+    assert tc.halves([0, 1, 2, 3, 4], cells, {"c1": {}}) == [[0, 1, 2, 3, 4]]
+    assert tc.halves([3, 4], cells, {}) == [[3, 4]]
 
 
 def test_une_sortie_dont_les_lignes_changent_d_ordre_est_refusee():
