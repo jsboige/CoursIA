@@ -1,0 +1,9 @@
+date: '2027-01-02'
+by: myia-po-2024:CoursIA-2
+python_sha: f3df79024459957252afc171da5a3f20ee865535
+csharp_sha: 5817e25bb2fca87bbf23f5478d4394c047e77e96
+content_python_sha: d76219d54e7fdcc0fb11bb73349c318f155d0e2fc84df5f36c48c489fb079c74
+content_csharp_sha: 879b3d3785db4bcf1f2006e7629ed0259932b1217b403e780db9bd0e6c13df5d
+reason: 'DecInfer-01 (#30139): retrait des ShowFactorGraph = true (cellules 21 et
+  39), ré-exécution Papermill 56 cellules, 0 erreur, 0 fichier horodaté Model_* produit'
+audit_kind: manual
