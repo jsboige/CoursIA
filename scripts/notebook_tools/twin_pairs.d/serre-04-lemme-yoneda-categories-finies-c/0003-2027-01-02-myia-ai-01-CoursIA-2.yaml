@@ -1,0 +1,10 @@
+date: '2027-01-02'
+by: myia-ai-01:CoursIA-2
+python_sha: 031e8f4977b41d7df6d37eff3043b37598f7ba94
+csharp_sha: a9191a38d971ea51939a7f786ea165e26914b6ff
+content_python_sha: a5558fd2c5bf8267b0d4e2930523a56a8993e03cf224f3790d1cf28f0bbeff53
+content_csharp_sha: 13b90596e1b8ff1658a87099ff49bd532a83bf355671492c90c74bd489e22cff
+reason: 'Accretion markdown identique dans les trois jumeaux (Python, C#, Rust) :
+  renvoi au module Lean Serre100/DemiPas.lean ; aucune cellule de code touchee, aucune
+  re-execution due.'
+audit_kind: manual
