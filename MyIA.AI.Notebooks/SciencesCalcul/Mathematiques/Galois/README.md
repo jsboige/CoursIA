@@ -244,8 +244,11 @@ README du lake. Les énoncés s'interrogent dans le jumeau natif de GALOIS-03.
   [MIMO-04 — Capstone](../../../SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb)
   et repart vers
   [VERIF-02 (ERC-20)](../../Informatique/Verification/VERIF-02-ERC20-Invariant-Lean-Python.ipynb).
-- **Anciens identifiants** : `Lean-22` est devenu `GALOIS-01`. La table des renommages est
-  [rename-ledger.tsv](../../../../docs/reference/rename-ledger.tsv).
+- **Anciens identifiants** : le capstone s'est d'abord appelé `Lean-22`, puis
+  `GALOIS-01-Probleme-Inverse-M23-Python`. Le numéro `GALOIS-01` désigne aujourd'hui le palier
+  des polynômes. La table des renommages,
+  [rename-ledger.tsv](../../../../docs/reference/rename-ledger.tsv), porte ces deux anciens
+  noms, pas la renumérotation.
 - **README voisins** : [Mathématiques](../README.md) · [SciencesCalcul](../../README.md) ·
   [la série Lean](../../../SymbolicAI/Lean/README.md), qui liste encore Galois parmi ses
   sous-séries.
