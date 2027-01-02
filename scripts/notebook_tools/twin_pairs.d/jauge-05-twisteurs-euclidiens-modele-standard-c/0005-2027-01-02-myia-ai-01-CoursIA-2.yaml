@@ -1,0 +1,10 @@
+date: '2027-01-02'
+by: myia-ai-01:CoursIA-2
+python_sha: ef64845b19677bd59f3118932a6d76295422017e
+csharp_sha: 747eb66660b6737ccf93d2bbc3692376dbed705c
+content_python_sha: dcf50d92abef31c3c9e190437501dea9da32a93d0c113273488f344f58b3ec8d
+content_csharp_sha: 87bb59c606c16a1a58a393256faece99b5cda243e84dbd7f2c9bd0cf63c0c29f
+reason: 'Revue manuelle de P23: les deux jumeaux ajoutent la meme section d''obstruction
+  de Hopf, les memes exemples de recollement et le meme exercice 4; les differences
+  de syntaxe et les assertions C# supplementaires sont documentees dans known_differences.'
+audit_kind: manual
