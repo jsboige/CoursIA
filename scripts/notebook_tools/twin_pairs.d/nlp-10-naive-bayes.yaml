@@ -5,8 +5,8 @@
   rust: MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
-  bridge_verdict_reason: "Les implémentations Python et C# principales sont pédagogiques from scratch ; le témoin réel scikit-learn est appelé directement en Python et via Python.NET en C#. Côté Rust (evcxr) : bibliothèque standard seule, sans les bibliothèques importées par le jumeau Python (sklearn)."
+  bridge_verdict_reason: "Les implémentations Python et C# principales sont pédagogiques from scratch ; le témoin réel scikit-learn est appelé directement en Python et via Python.NET en C#. Côté Rust (evcxr) : crates smartcore."
   known_differences:
     - "C# utilise Python.NET pour CountVectorizer et MultinomialNB ; les comptages, scores et expériences principaux sont calculés en C#."
     - "Les exercices Bernoulli exposent les log-probabilités en Python et les probabilités en C#."
-    - "2027-01-01 (myia-ai-01:vllm, harnais nb_coder) : côté Rust ajouté, NLP-10-Classement-Texte-NaiveBayes-FromScratch-Rust.ipynb, 27 cellules dont 9 de code, toutes exécutées sous evcxr sans erreur. bibliothèques Python remplacées par un calcul en bibliothèque standard Rust : sklearn. conformité : 9 mesure(s) dans rust_conformance.d/nlp-10-classement-texte-naivebayes-fromscratch.yaml"
+    - "2027-01-02 (myia-ai-01:vllm, harnais nb_coder) : côté Rust ajouté, NLP-10-Classement-Texte-NaiveBayes-FromScratch-Rust.ipynb, 27 cellules dont 9 de code, toutes exécutées sous evcxr sans erreur. bibliothèques Python remplacées par un calcul en bibliothèque standard Rust : sklearn. conformité : 9 mesure(s) dans rust_conformance.d/nlp-10-classement-texte-naivebayes-fromscratch.yaml. écarts et cellules non mesurées : c12_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#36499, Tolerances, cellule 12) : la sortie stockée de la source (cellule 12)"
