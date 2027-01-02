@@ -29,6 +29,10 @@ Python sans commande magique (sinon, code de sortie 3), dont la réexécution en
 français redonne les sorties du dépôt (sinon, code de sortie 4, avant tout appel).
 Durées, dates et versions peuvent bouger, tant que la prose ne les cite pas.
 
+Le carnet rendu porte l'empreinte du carnet français dont il vient
+(`metadata.coursia.translation`). Relancer la commande ne coûte rien tant que le
+français n'a pas changé ; s'il a changé, le carnet est traduit à nouveau.
+
 Usage ::
 
     ANTHROPIC_API_KEY=... python scripts/translation/translate_clusters.py \\
@@ -39,6 +43,7 @@ from __future__ import annotations
 import argparse
 import ast
 import copy
+import hashlib
 import io
 import json
 import os
@@ -133,6 +138,20 @@ def output_of(cell: dict) -> str:
 def steady(text: str) -> str:
     """Texte sans ce qui change à chaque exécution ; une durée reste une durée."""
     return _VOLATILE.sub("<t>", text.replace("\\", "/"))
+
+
+def source_hash(cells: list[dict]) -> str:
+    """Empreinte du carnet français : textes, codes et sorties, sans ce qui bouge à chaque exécution."""
+    parts = [[c["id"], c["cell_type"], text_of(c), steady(output_of(c))] for c in cells]
+    return hashlib.sha256(json.dumps(parts, ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
+
+
+def origin_of(path: str) -> dict:
+    """Langue et empreinte inscrites dans un carnet déjà traduit ; vide s'il n'y en a pas."""
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        return (json.load(f)["metadata"].get("coursia") or {}).get("translation") or {}
 
 
 def drifted(committed: list[dict], rerun: list[dict]) -> dict[str, list[str]]:
@@ -914,6 +933,10 @@ def main(argv: list[str] | None = None) -> int:
     if foreign:
         print(f"HORS PERIMETRE : cellules de code qui ne sont pas du Python pur : {foreign}", file=sys.stderr)
         return 3
+    origin = {"lang": args.lang, "source_hash": source_hash(nb["cells"])}
+    if origin_of(args.out) == origin:
+        print(f"A JOUR : {args.out} vient déjà de ce carnet français, aucun appel")
+        return 0
     cwd = os.path.dirname(os.path.abspath(args.notebook))
     french = execute(nb, cwd, args.kernel)
     drift = drifted(nb["cells"], french["cells"])
@@ -931,6 +954,7 @@ def main(argv: list[str] | None = None) -> int:
     if result is None:
         print(f"REFUSE : {len(found)} cellule(s) en défaut, rien n'est écrit")
         return 1
+    result["metadata"].setdefault("coursia", {})["translation"] = origin
     with open(args.out, "w", encoding="utf-8", newline="\n") as f:
         json.dump(point_decimals(result) if args.lang == "en" else result, f, ensure_ascii=False, indent=1)
         f.write("\n")
