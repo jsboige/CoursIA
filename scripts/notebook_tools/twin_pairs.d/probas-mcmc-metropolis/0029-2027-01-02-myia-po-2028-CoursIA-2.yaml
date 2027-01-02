@@ -1,0 +1,11 @@
+date: '2027-01-02'
+by: myia-po-2028:CoursIA-2
+python_sha: 830a79ad206d609712e3106af8e7c525f8111378
+csharp_sha: 909c30067741e22afda3722f165b1f3d6f0414c1
+content_python_sha: cf87868e07f47e3db8fb53190725011a379199a026e8b6421ac6ce1aaf369d07
+content_csharp_sha: f78363e2f7a99b575352d75128de1b130266c71fecb5738973ca9281cc4f5511
+rust_sha: f3efd9243682c9ad904388bde25c30e6dc22ac3b
+content_rust_sha: 58112adfe017b77cb422d851da819d6a9fdef176aa678903a3ed7ac7dd2a159a
+reason: 'merge main : cellule 14 Python (sortie stub) repliée depuis main, sources
+  et section 7 inchangées'
+audit_kind: manual
