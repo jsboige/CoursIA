@@ -14,23 +14,27 @@ _NUMBER = re.compile(r"(?<!\w)(?<!\d\.)\d+(?:[.,]\d+)?")
 _COMMA = re.compile(r"(?<=\d)\{,\}(?=\d)")  # « 0{,}5 », la virgule décimale d'une formule
 _THIN = re.compile(r"(?<=\d)(?:\\[, ]|~)(?=\d{3}(?!\d))")  # « 12\,500 »
 _FINE = re.compile(r"(?<![\w.,])\d+[.,]\d{3}(?:[ \u00a0\u202f]\d{3})+(?!\d)")  # « 2,070 389 »
+_HOUR = re.compile(r"(?<=\d)[ \u00a0]?h[ \u00a0]?(?=[0-5]\d(?!\w))")  # « 9h30 »
 _LIST = re.compile(r"(?<![\w.,])\d+(?:,\d+){2,}(?![\w.])")  # « 0,1,1,2 »
 _GROUPS = re.compile(r"\d{1,3}(?:,\d{3})+")
 _THOUSANDS = re.compile(
     r"(?<![\w.,])\d{1,3}(?:(?:[ \u00a0\u202f]\d{3})+|(?:,\d{3}){2,}|(?:,\d{3})+(?=\.\d))(?![^\W\u00b2\u00b3])")
-_GLUED = re.compile(r"([^\W\d_]{2}|(?<!\w)[vV])(?=\d)")  # « classe1 », « IC95 », « v2 »
+_GLUED = re.compile(r"([^\W\d_]{2}|(?<!\w)[vVx])(?=\d)")  # « classe1 », « IC95 », « v2 », « x3,4 »
 
 SPELLED = {"0": ("zéro", "zero", "nul"), "1": ("un", "one", "first", "premier", "première"),
            "2": ("deux", "two", "second", "seconde", "deuxième"), "3": ("trois", "three", "third", "troisième"),
            "4": ("quatre", "four", "fourth", "quatrième"), "5": ("cinq", "five", "fifth"), "6": ("six", "sixth"),
            "7": ("sept", "seven"), "8": ("huit", "eight"), "9": ("neuf", "nine"), "10": ("dix", "ten")}
 ARTICLES = ("un", "nul")  # trop courants pour justifier un nombre dans une ligne imprimée
+_MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November",
+           "December")
 _ROMAN = ((10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I"))
 
 
 def numbers(text: str) -> list[str]:
     """Nombres d'un texte : virgule décimale ramenée au point, milliers recollés, « classe1 » lu « classe 1 »."""
     text = _FINE.sub(lambda m: "".join(m[0].split()), _THIN.sub(" ", _COMMA.sub(".", text)))
+    text = _HOUR.sub(" ", text)
     text = _LIST.sub(lambda m: m[0] if _GROUPS.fullmatch(m[0]) else m[0].replace(",", " , "), _GLUED.sub(r"\1 ", text))
     text = _THOUSANDS.sub(lambda m: re.sub(r"\D", "", m[0]), text)
     return [n.replace(",", ".") for n in _NUMBER.findall(text)]
@@ -59,11 +63,14 @@ def roman(n: int) -> str:
 
 
 def _dated(before: str, after: str, left: Counter, right: Counter) -> None:
-    """Retire des écarts les décennies et les siècles : « les années 90 », « XIIe siècle »."""
+    """Retire des écarts les décennies, les siècles et les mois : « les années 90 », « XIIe siècle », « le 19/12 »."""
+    for n in list(left):
+        if n.isdigit() and 0 < int(n) < 13 and re.search(rf"\b\d{{1,2}}/0?{int(n)}\b", before) and _MONTHS[int(n) - 1] in after:
+            del left[n]
     for n in list(right):
         if re.fullmatch(r"(?:1[5-9]|20)\d0", n) and re.search(rf"\b{n}s\b", after) and left[n[2:]]:
             del left[n[2:]], right[n]
-        elif n.isdigit() and int(n) < 40 and re.search(rf"\b{n}(?:st|nd|rd|th)[ -]centur", after) \
+        elif n.isdigit() and int(n) < 40 and re.search(rf"\b{n}(?:st|nd|rd|th)\b", after) and "centur" in after \
                 and re.search(rf"\b{roman(int(n))}(?:e|er|ème|ᵉ)?\b", before):
             del right[n]
 

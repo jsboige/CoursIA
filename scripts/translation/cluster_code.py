@@ -21,6 +21,7 @@ _QUERY = re.compile(r"\b(?:SELECT|PREFIX|CONSTRUCT|ASK)\b")
 
 PLOT_CALLS = frozenset({"title", "suptitle", "set_title", "xlabel", "ylabel", "set_xlabel", "set_ylabel",
                         "set_zlabel", "text", "annotate", "legend", "figtext"})
+SEARCHES = frozenset({"startswith", "endswith", "find", "index", "removeprefix", "removesuffix", "partition", "search"})
 PLOT_KEYWORDS = frozenset({"label", "title", "xlabel", "ylabel"})
 
 
@@ -173,6 +174,8 @@ def code_problems(before: str, after: str, pairs: dict[tuple[str, bool], str],
                 out.append(f"the code computes on this text: keep it in French: {a.value[:80]!r}")
             continue
         key = (a.value, id(a) in shown)
+        if not re.search(r"[^\W_]", a.value + b):
+            continue  # « : » ou « : » sans espace : rien à traduire
         if a.value == b and key not in pairs:
             continue  # resté en français : `untranslated` juge s'il fallait le traduire
         widths = [(_SPEC if id(a) in specs else _WIDTH).fullmatch(x) for x in (a.value, b)]
@@ -201,6 +204,12 @@ def frozen(node: ast.Constant, shown: set[int]) -> bool:
     """
     return bool(_QUERY.search(node.value)
                 or (id(node) not in shown and ("://" in node.value or not re.search(r"\s", node.value))))
+
+
+def sought_ids(tree: ast.AST) -> set[int]:
+    """Textes que le code cherche dans un autre, ``s.startswith('# --- Imports')`` : souvent dans un fichier français."""
+    return {id(c) for n in ast.walk(tree) if isinstance(n, ast.Call) and cct._call_name(n) in SEARCHES
+            for arg in n.args for c in ast.walk(arg) if isinstance(c, ast.Constant) and isinstance(c.value, str)}
 
 
 def comments_of(src: str) -> list[str]:

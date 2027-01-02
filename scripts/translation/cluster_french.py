@@ -65,21 +65,29 @@ def identifiers(cells: list[dict]) -> set[str]:
 def free_words(cells: list[dict], printed: str) -> set[str]:
     """Mots isolés qui ne servent qu'à l'affichage : ``verdict = 'oui' if ok else 'non'``.
 
-    Ils figurent dans la sortie ``printed`` et le carnet ne les emploie jamais
+    L'un d'eux au moins figure dans la sortie ``printed``, et le carnet ne les emploie jamais
     autrement : ni clé, ni nom de colonne, ni valeur comparée, ni option, ni
-    identifiant du même nom. L'exécution arbitre ensuite, comme pour tout texte.
+    identifiant du même nom. Les branches d'un même choix se traduisent ensemble,
+    ou pas du tout. L'exécution arbitre ensuite, comme pour tout texte.
     """
-    free, used = set(), identifiers(cells)
-    for cell in cells:
+    groups: dict[tuple, set[str]] = {}
+    used = identifiers(cells)
+    for rank, cell in enumerate(cells):
         if cell["cell_type"] != "code":
             continue
         tree = ast.parse("".join(cell["source"]))
         shown = shown_ids(tree)
         parent = {id(child): node for node in ast.walk(tree) for child in ast.iter_child_nodes(node)}
         for node in cct._string_constants(tree):
-            (free if id(node) in shown or _only_kept(node, parent) else used).add(node.value)
-    return {w for w in free - used if re.fullmatch(r"\S*[^\W\d_]{2}\S*", w)
-            and re.search(rf"(?<!\w){re.escape(w)}(?!\w)", printed)}
+            if id(node) in shown or _only_kept(node, parent):
+                up = parent[id(node)]
+                together = id(up) if isinstance(up, (ast.IfExp, ast.Dict)) else node.value
+                groups.setdefault((rank, together), set()).add(node.value)
+            else:
+                used.add(node.value)
+    one = {w for group in groups.values() for w in group if re.fullmatch(r"\S*[^\W\d_]{2}\S*", w)}
+    read = {w for w in one if re.search(rf"(?<!\w){re.escape(w)}(?!\w)", printed)}
+    return {w for group in groups.values() if group & read and not group & used for w in group & one}
 
 
 def _only_kept(node: ast.Constant, parent: dict[int, ast.AST]) -> bool:

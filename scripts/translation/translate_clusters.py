@@ -54,10 +54,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import anthropic_provider as ap  # noqa: E402
 import check_code_translation as cct  # noqa: E402
-from cluster_code import ONE_WORD, code_problems, comments_of, frozen, shown_ids  # noqa: E402
+from cluster_code import ONE_WORD, code_problems, comments_of, frozen, shown_ids, sought_ids  # noqa: E402
 from cluster_french import backwards, bare, free_words, french_left, french_words, identifiers  # noqa: E402
 from cluster_numbers import number_gaps, prints_other_numbers  # noqa: E402
 from cluster_prompts import PAIRS_TOOL, REVIEW, RULES, SEED, SYSTEM, TOOL  # noqa: E402
+from cluster_repairs import english_quotes, harmonize, restore_names  # noqa: E402
 from translate_prompts import LANG_NAMES  # noqa: E402
 
 CLUSTER_CHARS = 12_000
@@ -305,7 +306,7 @@ def markdown_problems(before: str, after: str) -> list[str]:
     if lost or added:
         out.append(f"numbers changed: only in French {lost[:6]}, only in the translation {added[:6]}; write the "
                    "numbers of the French text, with the same digits")
-    for name, rx in (("headings", r"(?m)^#{1,6} "), ("table rows", r"(?m)^\|"), ("list items", r"(?m)^\s*(?:[-*]|\d+\.) ")):
+    for name, rx in (("headings", r"(?m)^#{1,6} "), ("table rows", r"(?m)^\|"), ("list items", r"(?m)^\s*(?:[-*]|\d{1,2}\.) ")):
         if len(re.findall(rx, before)) != len(re.findall(rx, after)):
             out.append(f"{name}: count changed")
     return out
@@ -360,16 +361,19 @@ def computed_texts(french: list[dict], translated: list[dict], free: set[str] = 
 
     Un corpus d'entraînement, des documents à classer : le code compte leurs
     mots, et les traduire change les résultats que les lectures commentent. Un
-    code abîmé ou en erreur change aussi les nombres : il se répare d'abord.
+    code abîmé change aussi les nombres : il se répare d'abord. En erreur, il
+    cherchait peut-être un texte traduit dans un fichier resté français.
     """
     found: set[str] = set()
     for a, b in zip(french, translated):
         if a["cell_type"] != "code":
             continue
         trees = ast.parse(text_of(a)), ast.parse(text_of(b))
-        if (cct._normalized_dump(text_of(a)) != cct._normalized_dump(text_of(b))
-                or any(o.get("output_type") == "error" for o in b.get("outputs", []))):
+        if cct._normalized_dump(text_of(a)) != cct._normalized_dump(text_of(b)):
             return set()
+        if any(o.get("output_type") == "error" for o in b.get("outputs", [])):
+            sought = sought_ids(trees[0])
+            return {x.value for x, y in zip(*map(cct._string_constants, trees)) if id(x) in sought and x.value != y.value}
         shown = shown_ids(trees[0])
         held = {id(c) for n in ast.walk(trees[0]) if isinstance(n, (ast.List, ast.Tuple, ast.Set, ast.Dict))
                 for c in ast.walk(n) if isinstance(c, ast.Constant)}
@@ -594,6 +598,11 @@ def merge(found: dict[str, list[str]], more: dict[str, list[str]]) -> None:
         found.setdefault(cid, []).extend(i for i in issues if i not in found.get(cid, []))
 
 
+def unreadable(issues: list[str]) -> bool:
+    """Vrai pour une cellule absente ou un code qui ne se lit pas : rien à exécuter, et rien à garder de la réponse."""
+    return any(p.startswith(("missing cell", "the code does not parse")) for p in issues)
+
+
 def settle(found: dict[str, list[str]], kept: Counter) -> dict[str, list[str]]:
     """``found`` sans les écarts de jugement que le traducteur a maintenus ``REFUSALS`` fois ; ``kept`` les compte."""
     left = {}
@@ -622,6 +631,7 @@ def translate(nb: dict, model, run, retries: int = 3, data: set[str] = frozenset
     log(f"[vocabulaire] {len(glossary)} termes")
     answer: dict[str, dict] = {}
     data = data | frozen_words(cells, free)
+    french_code = {c["id"]: text_of(c) for c in cells if c["cell_type"] == "code"}
     computed: set[str] = set()
     known: dict[str, str | None] = {}
     refused: Counter = Counter()
@@ -632,17 +642,20 @@ def translate(nb: dict, model, run, retries: int = 3, data: set[str] = frozenset
         for k in todo:
             ids = [cells[i]["id"] for i in clusters[k]]
             got = model.cluster(cluster_payload(french["cells"], clusters[k], glossary),
-                                [{"id": c, **answer[c]} for c in ids if c in answer],
+                                [{"id": c, **answer[c]} for c in ids if c in answer and not unreadable(found.get(c, []))],
                                 [f"cell {c}: {p}" for c in ids for p in found.get(c, [])],
                                 [f"cell {c}: {p}" for c in ids for p in past.get(c, []) if p not in found.get(c, [])])
             for row in records(got, "cells"):
                 # Une correction ne touche que les cellules en défaut : les autres sont acquises.
                 if row.get("id") in ids and "source" in row and (not found or row["id"] in found):
-                    answer[row["id"]] = {x: row[x] for x in ("source", "expected_output") if x in row}
+                    answer[row["id"]] = {x: english_quotes(str(row[x])) for x in ("source", "expected_output") if x in row}
+                    if french_code.get(row["id"]):
+                        answer[row["id"]]["source"] = restore_names(french_code[row["id"]], answer[row["id"]]["source"])
             for pair in records(got, "glossary"):
                 glossary.setdefault(pair.get("fr", ""), pair.get("to", ""))
+        harmonize([(src, answer[c]) for c, src in french_code.items() if c in answer], computed, free)
         found, result = static_problems(cells, answer, glossary, computed, free), None
-        if not any(p.startswith(("missing cell", "the code does not parse")) for ps in found.values() for p in ps):
+        if not any(map(unreadable, found.values())):
             merge(found, untranslated(cells, answer, known, model.review, data, refused, free))
             result = run(assemble(nb, answer))
             more = computed_texts(french["cells"], result["cells"], free) - computed
