@@ -233,7 +233,7 @@ l'Epic) ; un dossier de revue est alors préparé (T2).*
 - [ ] `MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-7-Text-to-Video-Poids-Ouverts-Python.ipynb`
 <!-- MyIA.AI.Notebooks/GenAI/Texte -->
 - [ ] `MyIA.AI.Notebooks/GenAI/Texte/Texte-09-Production_Patterns-Python.ipynb`
-- [ ] `MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb`
+- [ ] `MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb`
 - [ ] `MyIA.AI.Notebooks/GenAI/Texte/Texte-11-Quantization-Python.ipynb`
 - [ ] `MyIA.AI.Notebooks/GenAI/Texte/Texte-12-Test_Time_Scaling-Python.ipynb`
 - [ ] `MyIA.AI.Notebooks/GenAI/Texte/Texte-13-Agentic_Orchestration-Python.ipynb`
