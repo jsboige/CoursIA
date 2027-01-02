@@ -39,6 +39,14 @@ flowchart BT
 - **Approfondissements** propose des parcours ciblés si vous n'avez pas besoin de tout ; **Pour aller plus loin** pointe vers les séries voisines du dépôt. Les prérequis d'installation sont regroupés plus bas ; le dépannage courant est dans la FAQ.
 - Les figures du README sont des sorties de carnets, chacune porte un texte alternatif en français.
 
+### Qu’est-ce que le graphe sait d’un carnet ?
+
+Prenez une question familière. Dans quelle série figure ce carnet et quels concepts le graphe relie-t-il par une relation de prérequis ? Le nom du fichier donne parfois un indice. Pour poser la question à l’ensemble du dépôt, il faut identifier sans ambiguïté le carnet, la série et la relation entre les deux. [Le graphe du cursus](SW-11d-CurriculumGraph-Python.ipynb) permet de suivre le passage des métadonnées à des triplets RDF.
+
+Écrivez ensuite [la requête SPARQL](SW-04-SPARQL-Python.ipynb) qui exige les trois renseignements. Si une ligne manque, relâchez une condition à la fois. Une ressource peut être présente dans le graphe et absente du résultat parce qu’une propriété facultative de la source est devenue obligatoire dans votre requête. Dans l’instantané du carnet, seule une partie des ressources possède les annotations les plus riches. Faites décrire par la requête ce que vous avez réellement sélectionné.
+
+Trois opérations interviennent désormais. Interroger retrouve les faits correspondant à un motif. Inférer en déduit de nouveaux à partir d’un vocabulaire et de règles. [Valider avec SHACL](SW-08-SHACL-Python.ipynb) vérifie les exigences du producteur ou du consommateur des données, par exemple la présence d’un renseignement nécessaire à la publication.
+
 ## Notebooks
 
 | # | Notebook | Ce qu'on y apprend | Durée | Statut |
@@ -106,7 +114,7 @@ Le dossier porte aussi : `data/` (ontologies et fixtures de test : `animals.ttl`
 
 Le socle : un fait élémentaire est un **triplet** sujet-prédicat-objet (SW-2), les triplets forment des **graphes** que l'on sérialise, fusionne et filtre (SW-3), et **SPARQL** les interroge comme SQL interroge une base relationnelle — projections, filtres, jointures implicites, `OPTIONAL`, `UNION`, pagination (SW-4). Le SW-1 pose la pile technologique W3C (Unicode → URI → RDF → RDFS → OWL → SPARQL) et le premier graphe « Hello World ». Les types de nœuds (URI, blank nodes, littéraux typés ou langués) et les formats de sérialisation (Turtle, N-Triples, RDF/XML) s'y manipulent concrètement, ainsi que la sélection pattern avec LINQ et les listes RDF. L'accrétion **SW-03b** approfondit ce socle côté .NET : charger une ressource distante par URI, filtrer les triplets pendant le parse, typer un littéral, interroger un endpoint SPARQL, persister un graphe et inspecter une liste RDF déjà construite.
 
-Chaque fondation .NET a son **miroir Python** au même numéro (rdflib) : suivre l'une ou l'autre pile mène au même socle.
+Les fondations SW-2 à SW-4 ont leur **miroir Python** au même numéro (rdflib) ; SW-1 n'en a pas : suivre l'une ou l'autre pile mène au même socle.
 
 ### Étape 2 : données liées et ontologies (SW-5 à SW-7)
 
@@ -184,6 +192,12 @@ Pour créer des ontologies et des vocabulaires : **SW-6** (RDFS) → **SW-7** (O
 ### Questions ouvertes
 
 La **provenance des assertions** reste une limite écrite des certificats du SW-16 : un certificat prouve la dérivation, pas l'origine des faits assertés — question de recherche ouverte ([#158](https://github.com/jsboige/CoursIA/issues/158)).
+
+### Faut-il valider avant ou après l’inférence ?
+
+Dans [l’expérience de mise en quarantaine](SW-08b-Quarantaine-Apres-Inference-Python.ipynb), les triplets déclarés passent le contrôle. L’inférence OWL-RL fait entrer une ressource dans la population visée par une contrainte, et le graphe enrichi échoue. Relevez les triplets qui justifient ce changement, puis cherchez dans le journal RDF la décision prise à l’égard des données concernées.
+
+Ce cas explique le rôle des étapes consacrées à la provenance, à la sérialisation et à la recherche documentaire sur graphe. Un consommateur qui reçoit le graphe enrichi doit pouvoir savoir quelles affirmations viennent de la source, lesquelles ont été dérivées et sur quelle version a porté la validation. Dans une réponse générée à partir du graphe, remontez de chaque proposition au chemin qui la justifie.
 
 ## Prérequis
 

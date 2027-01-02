@@ -332,6 +332,40 @@ def test_prefetch_ignore_un_numero_unique(monkeypatch):
 # --- 4. la voie en processus rend les memes verdicts -----------------------
 
 
+def _source_du_chemin_de_tirage(pig) -> str:
+    """La source du chemin de tirage : `main` **et** ce qu'il appelle.
+
+    Depuis #28114, `main` est une enveloppe : elle arme le budget de
+    commande et delegue au corps reel du tirage. Lire la source de `main`
+    seul ne prouve donc plus que l'appel `check_claims(...,
+    strict_snapshot=True)` est sur le chemin du tapis — le test echouait
+    alors que le contrat tient toujours.
+
+    On suit donc la chaine : une fonction du module **citee** par une
+    source deja collectee est ajoutee, sur trois niveaux.
+    """
+    import inspect
+
+    morceaux = [inspect.getsource(pig.main)]
+    vus = {pig.main.__name__}
+    for _ in range(3):
+        total = "\n".join(morceaux)
+        ajoute = False
+        for nom, obj in vars(pig).items():
+            if not inspect.isfunction(obj):
+                continue
+            if getattr(obj, "__module__", "") != pig.__name__:
+                continue
+            if nom in vus or f"{nom}(" not in total:
+                continue
+            morceaux.append(inspect.getsource(obj))
+            vus.add(nom)
+            ajoute = True
+        if not ajoute:
+            break
+    return "\n".join(morceaux)
+
+
 def test_le_tapis_appelle_le_lecteur_en_mode_strict(monkeypatch):
     """Le tapis passe bien par `check_claims(..., strict_snapshot=True)`."""
     appele: dict = {}
@@ -347,7 +381,10 @@ def test_le_tapis_appelle_le_lecteur_en_mode_strict(monkeypatch):
     # : ici on verifie seulement le contrat de l'appel, qui est le point
     # que ce PR change.
     import inspect
-    source = inspect.getsource(pig.main)
+    source = _source_du_chemin_de_tirage(pig)
+    # La chaine a bien ete suivie : la source collectee est plus large que
+    # celle de `main` seul (l'enveloppe du budget y est).
+    assert len(source) > len(inspect.getsource(pig.main))
     assert "strict_snapshot=True" in source
 
 

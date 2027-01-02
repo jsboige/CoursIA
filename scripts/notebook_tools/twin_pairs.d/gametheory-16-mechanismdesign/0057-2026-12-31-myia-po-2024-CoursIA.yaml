@@ -1,0 +1,14 @@
+date: '2026-12-31'
+by: myia-po-2024:CoursIA
+python_sha: db7136e21c45af2ec7b55a822b31489ca3bf0ece
+csharp_sha: 9a62d34360fb1bd2af5afde59b340abb951bd6b4
+content_python_sha: fad47f048f6c80f63a317dbe710faa7144cbb4d2424ab54711ade3dfceaeda2b
+content_csharp_sha: 546bed53a6a0163954e07102f5eebbf90b3ceaccaab2a53fdcb9ebbdfafcaf6f
+rust_sha: fb54d5c76e0722e92d3b15288de6f111c04e6cc9
+content_rust_sha: 810ee208b09055f523ccedc920872b8ed3ccf5c9f107bd582698b7f6d48b48b4
+reason: Section 4.6.5 (exercice proposition 8 avec controle negatif) ajoutee cote
+  Python le 31/12 (#35251) ; jumeaux C# et Rust relus cellule par cellule, inchanges
+  -- le C# n'a pas de section 4.6, le Rust garde sa 4.6 sans l'exercice ; ecart de
+  structure declare, la these centrale et les 4.6.1 a 4.6.4 restent identiques des
+  deux cotes.
+audit_kind: manual

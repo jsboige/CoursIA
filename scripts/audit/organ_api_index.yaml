@@ -155,7 +155,7 @@ series:
     # Controle negatif : ICT-12e (consommateur Infer.NET+PyMC, 0 def/class) = 0 collision.
 
   SMT:
-    owner_path: MyIA.AI.Notebooks/SymbolicAI/SMT
+    owner_path: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT
     organ: "solveur Z3 -- pipelines de contraintes (taches, crypto, sudoku-SMT)"
     symbols:
       - compter_solutions
@@ -258,7 +258,7 @@ submodules:
       - SubEvolutionContext
 
   Z3.Linq:
-    owner_path: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq
+    owner_path: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3.Linq
     remote: MyIntelligenceAgency/Z3.Linq
     pin: 8a2562dba761
     organ: "binding LINQ->Z3 : Theorem<S>, rewriters d'attributs, exemples Sudoku/RiverCrossing"
@@ -274,7 +274,7 @@ submodules:
       - MissionariesAndCannibals
 
   Automata:
-    owner_path: MyIA.AI.Notebooks/SymbolicAI/SMT/Automata
+    owner_path: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Automata
     remote: MyIntelligenceAgency/Automata
     pin: b1335eebafac
     organ: "automates symboliques (Microsoft) : CharSetSolver, tree algebra, BDD algebras"

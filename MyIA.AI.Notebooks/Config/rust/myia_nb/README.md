@@ -1,6 +1,6 @@
 # `myia_nb` — l'aide partagée des carnets Rust
 
-Crate locale, sans dépendance, qui porte ce que chaque carnet Rust du dépôt recopiait : l'affichage « à la Python » des valeurs, la mesure d'un temps d'exécution, et le moteur MCTS (module `mcts`) que les carnets Rust de la série Search réécrivaient chacun de leur côté.
+Crate locale, sans dépendance, qui porte ce que chaque carnet Rust du dépôt recopiait : l'affichage « à la Python » des valeurs, la mesure d'un temps d'exécution, les tableaux en HTML (module `table`), et le moteur MCTS (module `mcts`) que les carnets Rust de la série Search réécrivaient chacun de leur côté.
 
 ## Pourquoi une crate
 
@@ -37,6 +37,10 @@ Un `:dep` ajouté en cours de carnet recompile la session et efface les variable
 | `py_tup(v)` | `(1, 2)`, `(1,)` pour un singleton, `()` pour le vide |
 | `time_it(f)` | le résultat du calcul et sa `Duration` ; le calcul est exécuté **une fois** |
 | `ms(d)` | `12.345 ms`, trois décimales |
+| `table::html_table(entetes, lignes)` | une table HTML : en-têtes (`<th>`), lignes (`<td>`), colonnes numériques alignées à droite |
+| `table::affiche_table(entetes, lignes)` | la même table, affichée par le protocole `text/html` d'evcxr (`EVCXR_BEGIN_CONTENT text/html`) |
+
+**Les tableaux s'affichent en HTML.** Un carnet Rust qui imitait le `print(df.to_string())` de pandas recopiait un formateur de colonnes de largeur fixe, et sa mise en page ne ressemblait à celle d'aucun autre côté du triplet. `table::affiche_table` rend un vrai tableau dans Jupyter ; la conformité compare les nombres, pas la mise en page (`transform: text_spaces` côté registre).
 
 ## Modules de modélisation
 
@@ -73,7 +77,22 @@ Plusieurs carnets de la série ML-Cours tirent de cette crate leurs moteurs, por
 cargo test --manifest-path MyIA.AI.Notebooks/Config/rust/myia_nb/Cargo.toml
 ```
 
+Les tests de la caisse tournent en CI sur `myia-nb-tests.yml`.
+
 Aucune dépendance, aucun réseau : la crate se construit avec la toolchain épinglée du pli 0. Le dossier `target/` et le fichier `Cargo.lock` sont ignorés : une bibliothèque sans dépendance ne publie pas de verrou, dont le format dépend de la version de `cargo` qui l'a produit.
+
+## Lire les carnets par paires
+
+La crate sert surtout les comparaisons entre un carnet Rust et son jumeau
+Python : on y lit d'abord le verdict, puis on discute les temps et les
+comptes. Séparez le texte imprimé, la valeur calculée et le temps de
+calcul — chacun demande un contrôle différent.
+
+| Expérience | Deux lectures | Ce qu'on y apprend |
+|---|---|---|
+| Sudoku et diagrammes de décision | [Rust](../../../Sudoku/Sudoku-14-BDD-Rust.ipynb) · [Python](../../../Sudoku/Sudoku-14-BDD-Python.ipynb) | Comparer d'abord le verdict sur une grille valide puis sur une grille invalide. Les sorties commises donnent `Résolu en 0.3 ms : True` en Rust et `Résolu en 3.1 ms : True` en Python : la grille est résolue des deux côtés, seule la durée varie. Un seul chronométrage par langage ne permet pas de classer les solveurs. |
+| Contraintes SHACL | [Rust](../../../SymbolicAI/SemanticWeb/SW-08-SHACL-Rust.ipynb) · [Python](../../../SymbolicAI/SemanticWeb/SW-08-SHACL-Python.ipynb) | Retrouver la contrainte violée, puis la correction qui fait passer le verdict à `True` (« Conforme apres corrections : True » des deux côtés). Une autre contrainte peut encore échouer plus loin. |
+| Extension d'une ontologie | [Rust](../../../SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-Rust.ipynb) · [Python](../../../SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-Python.ipynb) | L'état inféré passe de 32 à 43 triplets côté Rust et de 174 à 196 côté Python. Chercher quel fait nouveau chaque moteur déduit et quelles règles il applique avant de comparer les totaux : les deux moteurs ne portent pas le même ensemble de règles. |
 
 ## Référence
 

@@ -1,0 +1,10 @@
+date: '2026-12-30'
+by: myia-po-2028:CoursIA-2
+python_sha: 0da76187f15058699083f6276f7fc11506cd2417
+csharp_sha: b3f20303a13d37c601c103f263001ce11b64fd43
+content_python_sha: b64d85fe57a20736cfaa6df0c8a88a0025c9be0f00ac3c91755b06bc190c8449
+content_csharp_sha: 1a90262fec765e9c40d68c7b33eadd72502f91b8a92a88b96e4da07493caf620
+reason: 'Python seul modifie (cellule 16 markdown: suppression renvoi mort vers cellule
+  exercise inexistante); C# inchange. Renvoi relu contre les cellules voisines du
+  carnet.'
+audit_kind: manual

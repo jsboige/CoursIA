@@ -62,7 +62,7 @@ def test_family_of_first_component():
 
 
 def test_family_of_nested_family_takes_top_level():
-    assert dos.family_of("MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Python-01.ipynb") == "SymbolicAI"
+    assert dos.family_of("MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Python-01.ipynb") == "SymbolicAI"
 
 
 def test_family_of_outside_root_is_none():

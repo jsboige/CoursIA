@@ -76,6 +76,38 @@ class TestBuckets:
         assert ces.buckets_of([1, 2, 3, 4]) == set()
 
 
+class TestRustKernelOrigin:
+    """evcxr numbers the first cell of a fresh kernel 2, not 1."""
+
+    @staticmethod
+    def _verdict(kernel, seq):
+        nb = {"metadata": {"kernelspec": {"name": kernel}}}
+        origin = ces.kernel_origin(nb, seq)
+        return ces.sequence_verdict(seq, origin), ces.buckets_of(seq, origin)
+
+    @pytest.mark.parametrize("seq, verdict", [
+        ([2, 3, 4], "CLEAN"),
+        ([1, 2, 3], "CLEAN"),
+        ([2, 3, 3], "DUPLICATE"),
+        ([2, 4, 3], "UNORDERED"),
+        ([2, 3, 5], "GAP"),
+        ([5, 6, 7], "NOT_FROM_1"),
+    ])
+    def test_rust(self, seq, verdict):
+        got, buckets = self._verdict("rust", seq)
+        assert got == verdict
+        assert buckets == (set() if verdict == "CLEAN" else {verdict})
+
+    def test_other_kernels_keep_origin_1(self):
+        for kernel in ("python3", ".net-csharp", "lean4-wsl", None):
+            assert self._verdict(kernel, [2, 3, 4])[0] == "NOT_FROM_1"
+
+    def test_missing_kernelspec_and_empty_sequence(self):
+        assert ces.kernel_origin({}, [2, 3]) == 1
+        assert ces.kernel_origin(
+            {"metadata": {"kernelspec": {"name": "rust"}}}, []) == 1
+
+
 def _write_nb(tmp_path, exec_counts, name="nb.ipynb"):
     nb = {
         "cells": [

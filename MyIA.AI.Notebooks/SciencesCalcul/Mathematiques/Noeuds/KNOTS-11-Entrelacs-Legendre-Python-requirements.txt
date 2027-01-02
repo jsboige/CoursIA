@@ -9,11 +9,13 @@
 #
 # Versions de l'execution enregistree dans le carnet : numpy 2.3.4, sympy 1.14.0, snappy 3.3.2.
 
-# numpy — discretisation des courbes, integrale de Gauss, produits vectoriels
-numpy>=2.2
+# numpy — discretisation des courbes, integrale de Gauss, produits vectoriels.
+# Le carnet n'appelle que des fonctions presentes depuis numpy 1.24, borne commune
+# de la serie ; exiger numpy 2 viderait l'intersection avec la serie IIT (< 2.0).
+numpy>=1.24
 
 # sympy — symbole de Legendre, factorisation modulo p, arithmetique des entiers
 sympy>=1.14
 
 # snappy — liens L2a1 (Hopf) et L5a1 (Whitehead), nombre d'enlacement, homologie, volume
-snappy>=3.3
+snappy>=3.2

@@ -1,0 +1,967 @@
+{
+ "source": {
+  "issue": 35359,
+  "pr": 35701,
+  "organe": "scripts/check_markdown_claims_output.py",
+  "organe_base": "origin/main -- copie hors depot du fichier d'origine",
+  "commits": {
+   "base": "cab867eaeab77",
+   "tete_mesuree_avant_artefact": "3ae802a877f56",
+   "tete_avec_artefact": "HEAD de la branche de la PR"
+  },
+  "arbre": "identique pour les deux mesures : la PR ne modifie aucun carnet",
+  "portee": {
+   "racine": "MyIA.AI.Notebooks",
+   "carnets_parcourus": 3148,
+   "erreurs_de_lecture": {
+    "avant": 0,
+    "apres": 0
+   },
+   "paquets_ko": 0,
+   "enumeration": "git ls-files -- MyIA.AI.Notebooks, fichiers .ipynb, hors _archive"
+  },
+  "fenetres_de_mesure_utc": {
+   "avant": "2026-12-29T20:40Z",
+   "apres_final": "2026-12-30T08:14Z"
+  },
+  "methode": "balayage des 3148 carnets par check_notebook(), agregation en un JSON ; le rejeu in-process de l'organe de base redonne exactement le meme multiset de signalements (0 ecart) que le balayage d'origine"
+ },
+ "verdict": "74 signalements disparus, 0 apparu ; les 74 occurrences relues une a une",
+ "avant": {
+  "carnets_non_propres": 1420,
+  "verdicts": {
+   "FABRICATION_DETECTED": 1379,
+   "CLAIM_UNPROVEN": 41
+  },
+  "signalements": 6229,
+  "calculs_declares": 296
+ },
+ "apres": {
+  "carnets_non_propres": 1413,
+  "verdicts": {
+   "FABRICATION_DETECTED": 1372,
+   "CLAIM_UNPROVEN": 41
+  },
+  "signalements": 6155,
+  "calculs_declares": 296
+ },
+ "delta": {
+  "signalements_disparus": 74,
+  "signalements_apparus": 0,
+  "carnets_touches": 35,
+  "carnets_devenus_propres": 7
+ },
+ "formes_des_74": {
+  "etiquette_de_lien_vers_un_carnet": 62,
+  "renvoi_structurel_definition": 5,
+  "renvoi_structurel_ouverte": 7
+ },
+ "mots_cles_des_renvois_structurels": {
+  "ouverte": 1,
+  "définitions": 2,
+  "définition": 3,
+  "ouvertes": 6
+ },
+ "cibles_des_etiquettes_de_lien": {
+  "MLC-09-Grokking-Generalisation-Python.ipynb": 13,
+  "MLC-06-Clustering-KMeans-PCA-Python.ipynb": 9,
+  "2.13-Analyse-Erreurs.ipynb": 8,
+  "MLC-03-Regression-lineaire-logistique-Python.ipynb": 6,
+  "MLC-08-Theorie-PAC-Python.ipynb": 6,
+  "CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb": 3,
+  "../../ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb": 2,
+  "../DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb": 2,
+  "../DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb": 2,
+  "CV-02-ConvNet-Profonde-Residuelles-Python.ipynb": 2,
+  "MLC-07-Modeles-Non-Parametriques-Python.ipynb": 2,
+  "../ApprentissageProfond/DL-04-Attention-Transformer-From-Scratch-Python.ipynb": 1,
+  "2.10-Optimisation-Hyperparametres.ipynb": 1,
+  "2.12-Donnees-Desequilibrees.ipynb": 1,
+  "CV-04-Detection-Anchor-From-Scratch-Python.ipynb": 1,
+  "DL-01-Retropropagation-Python.ipynb": 1,
+  "DL-09-Compression-Quantization-FP-Python.ipynb": 1,
+  "PyDS-06-Statistiques_Descriptives-Python.ipynb": 1
+ },
+ "carnets_devenus_propres": [
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03b-Naive-Bayes-Generatif-Python.ipynb",
+   "verdict_avant": "FABRICATION_DETECTED",
+   "signalements_avant": 1,
+   "verdict_apres": "CLEAN"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07b-SMO-From-Scratch-Python.ipynb",
+   "verdict_avant": "FABRICATION_DETECTED",
+   "signalements_avant": 1,
+   "verdict_apres": "CLEAN"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03j-QIP-Deux-Messages-Python.ipynb",
+   "verdict_avant": "FABRICATION_DETECTED",
+   "signalements_avant": 1,
+   "verdict_apres": "CLEAN"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03j-QIP-Deux-Messages-Rust.ipynb",
+   "verdict_avant": "FABRICATION_DETECTED",
+   "signalements_avant": 1,
+   "verdict_apres": "CLEAN"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-CSharp.ipynb",
+   "verdict_avant": "FABRICATION_DETECTED",
+   "signalements_avant": 2,
+   "verdict_apres": "CLEAN"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-Python.ipynb",
+   "verdict_avant": "FABRICATION_DETECTED",
+   "signalements_avant": 2,
+   "verdict_apres": "CLEAN"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-Rust.ipynb",
+   "verdict_avant": "FABRICATION_DETECTED",
+   "signalements_avant": 2,
+   "verdict_apres": "CLEAN"
+  }
+ ],
+ "occurrences_disparues": [
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-02-Optimisateurs-Python.ipynb",
+   "cellule": 16,
+   "jeton": "3.1",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "DL-01-Retropropagation-Python.ipynb",
+   "contexte": "*** /  /  / Le vallon 2D est une métaphore ; le test est le MLP 2-32-2 de [3.1](DL-01-Retropropagation-Python.ipynb) / sur `make_moons` (redéfini ci-dessous en compact). "
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb",
+   "cellule": 10,
+   "jeton": "2.9",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "../DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb",
+   "contexte": " ; les courbes de précision seules ne tranchent pas le mécanisme. Le [2.9](../DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb) montre"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb",
+   "cellule": 13,
+   "jeton": "2.8",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "../DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb",
+   "contexte": "sons les deux expériences l'une contre l'autre, face à la théorie de [2.8](../DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb) : /  / - **La borne VC"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb",
+   "cellule": 18,
+   "jeton": "2.8",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "../DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb",
+   "contexte": "s normes garantissent la généralisation. /  / Le lien avec la théorie de [2.8](../DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb) est donc une quest"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb",
+   "cellule": 18,
+   "jeton": "2.9",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "../DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb",
+   "contexte": "ties du modèle et tester des interventions ciblées, comme le discute [2.9](../DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb). Les o"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-09d-Quantization-INT8-Calibration-Python.ipynb",
+   "cellule": 49,
+   "jeton": "3.9",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "DL-09-Compression-Quantization-FP-Python.ipynb",
+   "contexte": " / Les questions ci-dessous prolongent les questions 1 à 3 de [3.9](DL-09-Compression-Quantization-FP-Python.ipynb) : la numérotation continue la partie I. / "
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.10-Optimisation-Hyperparametres.ipynb",
+   "cellule": 12,
+   "jeton": "2.9",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-09-Grokking-Generalisation-Python.ipynb",
+   "contexte": "](MLC-05-Biais-Variance-CV-ROC-Python.ipynb) (validation croisée) et [2.9](MLC-09-Grokking-Generalisation-Python.ipynb) (la métrique qu'on optimise doit être la bo"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.10-Optimisation-Hyperparametres.ipynb",
+   "cellule": 22,
+   "jeton": "2.13",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "2.13-Analyse-Erreurs.ipynb",
+   "contexte": "n search bayésien, et fermer le protocole par un critère d'arrêt. Le [2.13](2.13-Analyse-Erreurs.ipynb) prend le relais sur le *diagnostic* : une fois le modèle rég"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb",
+   "cellule": 27,
+   "jeton": "2.12",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "2.12-Donnees-Desequilibrees.ipynb",
+   "contexte": "1) + coord descent + sélection de λ + cas colinéarité. / - **Après** : [2.12](2.12-Donnees-Desequilibrees.ipynb) classes déséquilibrées. [2.13](2.13-Analyse-Erreurs.i"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb",
+   "cellule": 27,
+   "jeton": "2.13",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "2.13-Analyse-Erreurs.ipynb",
+   "contexte": " : [2.12](2.12-Donnees-Desequilibrees.ipynb) classes déséquilibrées. [2.13](2.13-Analyse-Erreurs.ipynb) diagnostic."
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03b-Naive-Bayes-Generatif-CSharp.ipynb",
+   "cellule": 9,
+   "jeton": "2.3",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-03-Regression-lineaire-logistique-Python.ipynb",
+   "contexte": "Naive Bayes face à la **régression logistique** (le discriminatif de [2.3](MLC-03-Regression-lineaire-logistique-Python.ipynb)) sur des données **gaussiennes corré"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03b-Naive-Bayes-Generatif-Python.ipynb",
+   "cellule": 9,
+   "jeton": "2.3",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-03-Regression-lineaire-logistique-Python.ipynb",
+   "contexte": "Naive Bayes face à la **régression logistique** (le discriminatif de [2.3](MLC-03-Regression-lineaire-logistique-Python.ipynb)) sur des données **gaussiennes corré"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-CSharp.ipynb",
+   "cellule": 10,
+   "jeton": "2.3",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-03-Regression-lineaire-logistique-Python.ipynb",
+   "contexte": "rcit les coefficients (0.59 vs 0.64) — c'est le remède promis par le [2.3](MLC-03-Regression-lineaire-logistique-Python.ipynb), pas une baguette magique."
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-CSharp.ipynb",
+   "cellule": 13,
+   "jeton": "2.6",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-06-Clustering-KMeans-PCA-Python.ipynb",
+   "contexte": "ojette $X$ sur ses $k$ premières composantes principales — celles du [2.6](MLC-06-Clustering-KMeans-PCA-Python.ipynb), non réenseignées ici — puis régresse $Y$ des"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-Python.ipynb",
+   "cellule": 9,
+   "jeton": "2.3",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-03-Regression-lineaire-logistique-Python.ipynb",
+   "contexte": "rcit les coefficients (0.59 vs 0.64) — c'est le remède promis par le [2.3](MLC-03-Regression-lineaire-logistique-Python.ipynb), pas une baguette magique."
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-Python.ipynb",
+   "cellule": 12,
+   "jeton": "2.6",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-06-Clustering-KMeans-PCA-Python.ipynb",
+   "contexte": "ojette $X$ sur ses $k$ premières composantes principales — celles du [2.6](MLC-06-Clustering-KMeans-PCA-Python.ipynb), non réenseignées ici — puis régresse $Y$ des"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-Rust.ipynb",
+   "cellule": 9,
+   "jeton": "2.3",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-03-Regression-lineaire-logistique-Python.ipynb",
+   "contexte": "(0.60 contre 0.62 pour la min-norme) — c'est le remède promis par le [2.3](MLC-03-Regression-lineaire-logistique-Python.ipynb), pas une baguette magique."
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-Rust.ipynb",
+   "cellule": 12,
+   "jeton": "2.6",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-06-Clustering-KMeans-PCA-Python.ipynb",
+   "contexte": "ojette $X$ sur ses $k$ premières composantes principales — celles du [2.6](MLC-06-Clustering-KMeans-PCA-Python.ipynb), non réenseignées ici : le spectre du Gram de"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03d-Modele-Gaussien-LDA-QDA-CSharp.ipynb",
+   "cellule": 10,
+   "jeton": "2.3",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-03-Regression-lineaire-logistique-Python.ipynb",
+   "contexte": " qui se produit ici. /  / On compare sur les **mêmes splits et graines** [2.3](MLC-03-Regression-lineaire-logistique-Python.ipynb) : LDA, QDA, logistique (linéaire), N"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-CSharp.ipynb",
+   "cellule": 2,
+   "jeton": "2.13",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "2.13-Analyse-Erreurs.ipynb",
+   "contexte": "ans qu'aucune metrique agregee ne le revele. C'est exactement ce que [2.13](2.13-Analyse-Erreurs.ipynb) demontrait sur le churn telecom : le piege n'est pas dans le"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-CSharp.ipynb",
+   "cellule": 31,
+   "jeton": "2.13",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "2.13-Analyse-Erreurs.ipynb",
+   "contexte": "*** /  /  / Comme dans le notebook [2.13](2.13-Analyse-Erreurs.ipynb), l'aggregation masque des **poches d'erreur**. Nous en avons"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-CSharp.ipynb",
+   "cellule": 33,
+   "jeton": "2.13",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "2.13-Analyse-Erreurs.ipynb",
+   "contexte": "le uniquement quand on croise les attributs. C'est le meme geste que [2.13](2.13-Analyse-Erreurs.ipynb) : ne pas s'arreter a la moyenne. **Ici la moyenne cache en p"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-Python.ipynb",
+   "cellule": 2,
+   "jeton": "2.13",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "2.13-Analyse-Erreurs.ipynb",
+   "contexte": "ans qu'aucune metrique agregee ne le revele. C'est exactement ce que [2.13](2.13-Analyse-Erreurs.ipynb) demontrait sur le churn telecom : le piege n'est pas dans le"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-Python.ipynb",
+   "cellule": 31,
+   "jeton": "2.13",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "2.13-Analyse-Erreurs.ipynb",
+   "contexte": "*** /  /  / Comme dans le notebook [2.13](2.13-Analyse-Erreurs.ipynb), l'aggregation masque des **poches d'erreur**. Nous en avons"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-Python.ipynb",
+   "cellule": 33,
+   "jeton": "2.13",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "2.13-Analyse-Erreurs.ipynb",
+   "contexte": "le uniquement quand on croise les attributs. C'est le meme geste que [2.13](2.13-Analyse-Erreurs.ipynb) : ne pas s'arreter a la moyenne. **Ici la moyenne cache en p"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-06-Clustering-KMeans-PCA-Python.ipynb",
+   "cellule": 64,
+   "jeton": "2.7",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-07-Modeles-Non-Parametriques-Python.ipynb",
+   "contexte": "entre NumPy/Pandas et les ateliers agents. La série se poursuit avec [2.7](MLC-07-Modeles-Non-Parametriques-Python.ipynb) (modèles non paramétriques), [2.8](MLC-08"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-06-Clustering-KMeans-PCA-Python.ipynb",
+   "cellule": 64,
+   "jeton": "2.9",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-09-Grokking-Generalisation-Python.ipynb",
+   "contexte": "amétriques), [2.8](MLC-08-Theorie-PAC-Python.ipynb) (théorie PAC) et [2.9](MLC-09-Grokking-Generalisation-Python.ipynb) (grokking)."
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-CSharp.ipynb",
+   "cellule": 21,
+   "jeton": "2.6",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-06-Clustering-KMeans-PCA-Python.ipynb",
+   "contexte": "nt du changement d'espace. /  / **Repères transverses** : /  / - Le notebook [2.6](MLC-06-Clustering-KMeans-PCA-Python.ipynb) traitait du **non supervisé** (KMeans, ACP) :"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-CSharp.ipynb",
+   "cellule": 21,
+   "jeton": "2.8",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-08-Theorie-PAC-Python.ipynb",
+   "contexte": "rvisé (2.6). Deux notebooks théoriques prolongent ensuite la série : [2.8](MLC-08-Theorie-PAC-Python.ipynb) (théorie PAC, dimension VC) et [2.9](MLC-09-Grokking-Ge"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-CSharp.ipynb",
+   "cellule": 21,
+   "jeton": "2.9",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-09-Grokking-Generalisation-Python.ipynb",
+   "contexte": "2.8](MLC-08-Theorie-PAC-Python.ipynb) (théorie PAC, dimension VC) et [2.9](MLC-09-Grokking-Generalisation-Python.ipynb) (grokking). La suite logique est ensuite l'"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Python.ipynb",
+   "cellule": 21,
+   "jeton": "2.6",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-06-Clustering-KMeans-PCA-Python.ipynb",
+   "contexte": "nt du changement d'espace. /  / **Repères transverses** : /  / - Le notebook [2.6](MLC-06-Clustering-KMeans-PCA-Python.ipynb) traitait du **non supervisé** (KMeans, ACP) :"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Python.ipynb",
+   "cellule": 21,
+   "jeton": "2.8",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-08-Theorie-PAC-Python.ipynb",
+   "contexte": "rvisé (2.6). Deux notebooks théoriques prolongent ensuite la série : [2.8](MLC-08-Theorie-PAC-Python.ipynb) (théorie PAC, dimension VC) et [2.9](MLC-09-Grokking-Ge"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Python.ipynb",
+   "cellule": 21,
+   "jeton": "2.9",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-09-Grokking-Generalisation-Python.ipynb",
+   "contexte": "2.8](MLC-08-Theorie-PAC-Python.ipynb) (théorie PAC, dimension VC) et [2.9](MLC-09-Grokking-Generalisation-Python.ipynb) (grokking). La suite logique est ensuite l'"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Rust.ipynb",
+   "cellule": 21,
+   "jeton": "2.6",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-06-Clustering-KMeans-PCA-Python.ipynb",
+   "contexte": "nt du changement d'espace. /  / **Repères transverses** : /  / - Le notebook [2.6](MLC-06-Clustering-KMeans-PCA-Python.ipynb) traitait du **non supervisé** (KMeans, ACP) :"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Rust.ipynb",
+   "cellule": 21,
+   "jeton": "2.8",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-08-Theorie-PAC-Python.ipynb",
+   "contexte": "rvisé (2.6). Deux notebooks théoriques prolongent ensuite la série : [2.8](MLC-08-Theorie-PAC-Python.ipynb) (théorie PAC, dimension VC) et [2.9](MLC-09-Grokking-Ge"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Rust.ipynb",
+   "cellule": 21,
+   "jeton": "2.9",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-09-Grokking-Generalisation-Python.ipynb",
+   "contexte": "2.8](MLC-08-Theorie-PAC-Python.ipynb) (théorie PAC, dimension VC) et [2.9](MLC-09-Grokking-Generalisation-Python.ipynb) (grokking). La suite logique est ensuite l'"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07b-SMO-From-Scratch-Python.ipynb",
+   "cellule": 10,
+   "jeton": "2.7",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-07-Modeles-Non-Parametriques-Python.ipynb",
+   "contexte": " / On reprend le dataset `make_moons` qu'utilisait [2.7](MLC-07-Modeles-Non-Parametriques-Python.ipynb) (les deux croissants non linéairement sép"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb",
+   "cellule": 22,
+   "jeton": "2.5 ",
+   "mecanisme": "renvoi_structurel",
+   "mot_cle": "ouverte",
+   "cible": null,
+   "contexte": " / Nous avons fermé la boucle ouverte en 2.5 : le **compromis biais-variance** n'est pas seulement un phénomène observé, il découle d'u"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb",
+   "cellule": 19,
+   "jeton": "2.8",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-08-Theorie-PAC-Python.ipynb",
+   "contexte": "tron que / l'histoire de l'IA a fait converger — est le sujet du cours [2.8](MLC-08-Theorie-PAC-Python.ipynb)."
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb",
+   "cellule": 9,
+   "jeton": "2.6",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-06-Clustering-KMeans-PCA-Python.ipynb",
+   "contexte": ") et on la projette en 2D par **ACP** — le même outil qu'au notebook [2.6](MLC-06-Clustering-KMeans-PCA-Python.ipynb). Après le grok, les nombres ne sont plus disp"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb",
+   "cellule": 12,
+   "jeton": "2.8",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-08-Theorie-PAC-Python.ipynb",
+   "contexte": " / Le grokking *semble* défier la théorie PAC du [2.8](MLC-08-Theorie-PAC-Python.ipynb) : le réseau généralise **longtemps après** avoir minimi"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb",
+   "cellule": 13,
+   "jeton": "3.5",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "../../ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb",
+   "contexte": "* (la transition de phase) — s'exercent dans le traitement canonique [3.5](../../ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb) (ses Exercic"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb",
+   "cellule": 18,
+   "jeton": "2.8",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-08-Theorie-PAC-Python.ipynb",
+   "contexte": "fréquence. Reliez ce constat au compromis capacité/généralisation du [2.8](MLC-08-Theorie-PAC-Python.ipynb)."
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb",
+   "cellule": 20,
+   "jeton": "2.6",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-06-Clustering-KMeans-PCA-Python.ipynb",
+   "contexte": "cité visible dans les embeddings projetés, dans l'esprit de l'ACP du [2.6](MLC-06-Clustering-KMeans-PCA-Python.ipynb). Le rôle causal du weight-decay et celui du c"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb",
+   "cellule": 20,
+   "jeton": "3.5",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "../../ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb",
+   "contexte": " de Fourier ne sont pas isolés par ces figures : le contre-témoin du [3.5](../../ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb) traite le pr"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09b-GenEFT-Theorie-Effective-Python.ipynb",
+   "cellule": 13,
+   "jeton": "2.9",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-09-Grokking-Generalisation-Python.ipynb",
+   "contexte": "ude de test, elle, **monte avec retard** — le tableau du grokking du [2.9](MLC-09-Grokking-Generalisation-Python.ipynb), ici sans weight-decay, porté par la seule "
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09b-GenEFT-Theorie-Effective-Python.ipynb",
+   "cellule": 20,
+   "jeton": "2.6",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-06-Clustering-KMeans-PCA-Python.ipynb",
+   "contexte": "embeddings appris à la section 4 — en retrouvant au passage l'ACP du [2.6](MLC-06-Clustering-KMeans-PCA-Python.ipynb) et « l'horloge » du [2.9](MLC-09-Grokking-Gen"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09b-GenEFT-Theorie-Effective-Python.ipynb",
+   "cellule": 20,
+   "jeton": "2.9",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-09-Grokking-Generalisation-Python.ipynb",
+   "contexte": "[2.6](MLC-06-Clustering-KMeans-PCA-Python.ipynb) et « l'horloge » du [2.9](MLC-09-Grokking-Generalisation-Python.ipynb)."
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09b-GenEFT-Theorie-Effective-Python.ipynb",
+   "cellule": 22,
+   "jeton": "2.9",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-09-Grokking-Generalisation-Python.ipynb",
+   "contexte": " à l'œil et au chiffre. C'est le même phénomène que « l'horloge » du [2.9](MLC-09-Grokking-Generalisation-Python.ipynb) : la structure du problème réapparaît dans "
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09b-GenEFT-Theorie-Effective-Python.ipynb",
+   "cellule": 31,
+   "jeton": "2.9",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-09-Grokking-Generalisation-Python.ipynb",
+   "contexte": "l avec $\\geq 10^3$ pas de retard sur le train — le régime retardé du [2.9](MLC-09-Grokking-Generalisation-Python.ipynb). /  / Le trait blanc — la droite $\\eta_{\\mathrm"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09b-GenEFT-Theorie-Effective-Python.ipynb",
+   "cellule": 39,
+   "jeton": "2.9",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-09-Grokking-Generalisation-Python.ipynb",
+   "contexte": "le $\\eta_{\\mathrm{dec}}/\\eta_{\\mathrm{enc}} \\lesssim 10$. /  / Retour au [2.9](MLC-09-Grokking-Generalisation-Python.ipynb) : le grokking y apparaissait comme une curi"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09b-GenEFT-Theorie-Effective-Python.ipynb",
+   "cellule": 39,
+   "jeton": "2.10",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "2.10-Optimisation-Hyperparametres.ipynb",
+   "contexte": "a frontière, pas de la tracer. La suite logique de la série reste le [2.10](2.10-Optimisation-Hyperparametres.ipynb) côté pratique, et le [3.5 — Phénomènes de génér"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09c-Grokking-Diagrammes-Phases-Python.ipynb",
+   "cellule": 15,
+   "jeton": "2.9",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-09-Grokking-Generalisation-Python.ipynb",
+   "contexte": " apres generalisation, la representation utile (le cercle ordonne du [2.9](MLC-09-Grokking-Generalisation-Python.ipynb)) s'est-elle construite de zero, ou etait-el"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09c-Grokking-Diagrammes-Phases-Python.ipynb",
+   "cellule": 28,
+   "jeton": "2.9",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-09-Grokking-Generalisation-Python.ipynb",
+   "contexte": " / Ce compagnon du [2.9](MLC-09-Grokking-Generalisation-Python.ipynb) a remplacé la courbe isolée par une **carte"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09f-Grokking-Theorie-Effective-Lean.ipynb",
+   "cellule": 16,
+   "jeton": "2.9",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-09-Grokking-Generalisation-Python.ipynb",
+   "contexte": "dings de cinq entrées. Le grokking d'un perceptron est mesuré dans /   [2.9](MLC-09-Grokking-Generalisation-Python.ipynb) et [2.9c](MLC-09c-Grokking-Diagrammes-Phase"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb",
+   "cellule": 29,
+   "jeton": "1.6",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "PyDS-06-Statistiques_Descriptives-Python.ipynb",
+   "contexte": "ces fabrique le signe. Corrélation n'est pas causalité : le notebook [1.6](PyDS-06-Statistiques_Descriptives-Python.ipynb) le démonte proprement. /  / La matrice est s"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/Vision/CV-03-TransferLearning-ResNet-Python.ipynb",
+   "cellule": 10,
+   "jeton": "4.2",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "CV-02-ConvNet-Profonde-Residuelles-Python.ipynb",
+   "contexte": "**L'anatomie d'un ResNet18.** Le réseau de [4.2](CV-02-ConvNet-Profonde-Residuelles-Python.ipynb) est ici en vrai : un *stem* (grande con"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/Vision/CV-03-TransferLearning-ResNet-Python.ipynb",
+   "cellule": 34,
+   "jeton": "3.4",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "../ApprentissageProfond/DL-04-Attention-Transformer-From-Scratch-Python.ipynb",
+   "contexte": "figé dont on réapprend la tête, c'est le transformer pré-entraîné du [3.4](../ApprentissageProfond/DL-04-Attention-Transformer-From-Scratch-Python.ipynb) dont on r"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/Vision/CV-03-TransferLearning-ResNet-Python.ipynb",
+   "cellule": 34,
+   "jeton": "4.2",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "CV-02-ConvNet-Profonde-Residuelles-Python.ipynb",
+   "contexte": " projection ; les blocs résiduels qu'on gèle ou dégelte sont ceux du [4.2](CV-02-ConvNet-Profonde-Residuelles-Python.ipynb). Et quand [Track2](../OrchestrationAgen"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/Vision/CV-05b-Detection-SOTA-Ultralytics-Python.ipynb",
+   "cellule": 14,
+   "jeton": "4.6",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb",
+   "contexte": "la série Vision (04) (101-points × 10 IoU seuils) est documenté dans [4.6](CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb)."
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/Vision/CV-05b-Detection-SOTA-Ultralytics-Python.ipynb",
+   "cellule": 23,
+   "jeton": "4.6",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb",
+   "contexte": "ernier est le **protocole principal** de la série Vision (04) depuis [4.6](CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb)."
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb",
+   "cellule": 41,
+   "jeton": "4.4",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "CV-04-Detection-Anchor-From-Scratch-Python.ipynb",
+   "contexte": "aset* — Universite de Pennsylvanie / Fudan. / - Carnets de la lignee : [4.4](CV-04-Detection-Anchor-From-Scratch-Python.ipynb), /   [4.5b](CV-05b-Detection-SOTA-Ultral"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb",
+   "cellule": 41,
+   "jeton": "4.6",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb",
+   "contexte": "thon.ipynb), [4.5c](CV-05c-YOLOv5-Bench-Ultralytics-Python.ipynb), /   [4.6](CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb), /   [4.5d](CV-05d-Detection-SO"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03j-QIP-Deux-Messages-Python.ipynb",
+   "cellule": 49,
+   "jeton": "3.1",
+   "mecanisme": "renvoi_structurel",
+   "mot_cle": "définitions",
+   "cible": null,
+   "contexte": "u 23 novembre 2026, auteur unique).pdf`. Cités : les définitions 2.2, 3.1 et 4.1, le lemme 2.3, les lemmes 3.5 à 3.8, le lemme 4.2, la remarque 4.3, le théorème 4."
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03j-QIP-Deux-Messages-Rust.ipynb",
+   "cellule": 49,
+   "jeton": "3.1",
+   "mecanisme": "renvoi_structurel",
+   "mot_cle": "définitions",
+   "cible": null,
+   "contexte": "u 23 novembre 2026, auteur unique).pdf`. Cités : les définitions 2.2, 3.1 et 4.1, le lemme 2.3, les lemmes 3.5 à 3.8, le lemme 4.2, la remarque 4.3, le théorème 4."
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02b-Matrices-Lean.ipynb",
+   "cellule": 30,
+   "jeton": "3.43",
+   "mecanisme": "renvoi_structurel",
+   "mot_cle": "définition",
+   "cible": null,
+   "contexte": "ormule en général, puis le théorème qui justifie toute la définition (3.43) : **la matrice d'une composée est le produit des matrices**."
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-CSharp.ipynb",
+   "cellule": 24,
+   "jeton": "18.5",
+   "mecanisme": "renvoi_structurel",
+   "mot_cle": "ouvertes",
+   "cible": null,
+   "contexte": "tout cela n'est établi au sens de la communauté** : prémices ouvertes 18.5, 18.6, /    28.3, 28.4 en amont, étoile refusée à la borne de valence à $N=4$, preprint non"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-CSharp.ipynb",
+   "cellule": 24,
+   "jeton": "18.6",
+   "mecanisme": "renvoi_structurel",
+   "mot_cle": "ouvertes",
+   "cible": null,
+   "contexte": "ela n'est établi au sens de la communauté** : prémices ouvertes 18.5, 18.6, /    28.3, 28.4 en amont, étoile refusée à la borne de valence à $N=4$, preprint non relu."
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-Python.ipynb",
+   "cellule": 24,
+   "jeton": "18.5",
+   "mecanisme": "renvoi_structurel",
+   "mot_cle": "ouvertes",
+   "cible": null,
+   "contexte": "tout cela n'est établi au sens de la communauté** : prémices ouvertes 18.5, 18.6, /    28.3, 28.4 en amont, étoile refusée à la borne de valence à $N=4$, preprint non"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-Python.ipynb",
+   "cellule": 24,
+   "jeton": "18.6",
+   "mecanisme": "renvoi_structurel",
+   "mot_cle": "ouvertes",
+   "cible": null,
+   "contexte": "ela n'est établi au sens de la communauté** : prémices ouvertes 18.5, 18.6, /    28.3, 28.4 en amont, étoile refusée à la borne de valence à $N=4$, preprint non relu."
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-Rust.ipynb",
+   "cellule": 24,
+   "jeton": "18.5",
+   "mecanisme": "renvoi_structurel",
+   "mot_cle": "ouvertes",
+   "cible": null,
+   "contexte": "tout cela n'est établi au sens de la communauté** : prémices ouvertes 18.5, 18.6, /    28.3, 28.4 en amont, étoile refusée à la borne de valence à $N=4$, preprint non"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-Rust.ipynb",
+   "cellule": 24,
+   "jeton": "18.6",
+   "mecanisme": "renvoi_structurel",
+   "mot_cle": "ouvertes",
+   "cible": null,
+   "contexte": "ela n'est établi au sens de la communauté** : prémices ouvertes 18.5, 18.6, /    28.3, 28.4 en amont, étoile refusée à la borne de valence à $N=4$, preprint non relu."
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-04-Theoreme-Hudson-Spherique-Noyau-Auto-Dual-Python.ipynb",
+   "cellule": 16,
+   "jeton": "2.5",
+   "mecanisme": "renvoi_structurel",
+   "mot_cle": "définition",
+   "cible": null,
+   "contexte": "Les trois routes — la définition harmonique 2.5, la forme spectrale 2.8 et la route polynomiale du dépôt — rendent le **même opérateur** "
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-04-Theoreme-Hudson-Spherique-Noyau-Auto-Dual-Python.ipynb",
+   "cellule": 54,
+   "jeton": "2.5",
+   "mecanisme": "renvoi_structurel",
+   "mot_cle": "définition",
+   "cible": null,
+   "contexte": "j}$ noyaux de $j = \\tfrac12$ et $j = 1$, par la définition harmonique 2.5, la forme spectrale 2.8 et la route polynomiale du dépôt — trois routes qui rendent le mê"
+  }
+ ],
+ "hors_delta_deja_excuses_par_l_organe_de_base": [
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.10-Optimisation-Hyperparametres.ipynb",
+   "cellule": 12,
+   "jeton": "2.5",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-05-Biais-Variance-CV-ROC-Python.ipynb",
+   "contexte": " optimise le test (ou pire, le train) **fabrique** un résultat — cf. [2.5](MLC-05-Biais-Variance-CV-ROC-Python.ipynb) (validation croisée) et [2.9](MLC-09-Grokking",
+   "note": "les nouveaux predicats la reconnaissent aussi, mais l'organe de base l'excusait deja par un autre predicat : aucun changement de verdict"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb",
+   "cellule": 13,
+   "jeton": "2.10",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "2.10-Optimisation-Hyperparametres.ipynb",
+   "contexte": "LassoCV le fait en interne. C'est la **méthodologie du réglage** que [2.10](2.10-Optimisation-Hyperparametres.ipynb) pose en général, appliquée ici à LASSO. Le brid",
+   "note": "les nouveaux predicats la reconnaissent aussi, mais l'organe de base l'excusait deja par un autre predicat : aucun changement de verdict"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb",
+   "cellule": 27,
+   "jeton": "2.10",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "2.10-Optimisation-Hyperparametres.ipynb",
+   "contexte": "ssion-Grande-Dimension-Python.ipynb) Ridge (L2) en grande dimension. [2.10](2.10-Optimisation-Hyperparametres.ipynb) méthodologie du réglage. / - **Maintenant** : 2.1",
+   "note": "les nouveaux predicats la reconnaissent aussi, mais l'organe de base l'excusait deja par un autre predicat : aucun changement de verdict"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03d-Modele-Gaussien-LDA-QDA-CSharp.ipynb",
+   "cellule": 16,
+   "jeton": "2.6",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-06-Clustering-KMeans-PCA-Python.ipynb",
+   "contexte": "-1}(μ_1-μ_0)` — celui qui sépare le mieux les classes — alors que le [2.6](MLC-06-Clustering-KMeans-PCA-Python.ipynb) projette sur l'axe **de variance maximale** (",
+   "note": "les nouveaux predicats la reconnaissent aussi, mais l'organe de base l'excusait deja par un autre predicat : aucun changement de verdict"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03d-Modele-Gaussien-LDA-QDA-CSharp.ipynb",
+   "cellule": 19,
+   "jeton": "2.6",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-06-Clustering-KMeans-PCA-Python.ipynb",
+   "contexte": ") choisit l'axe discriminant ; la projection non supervisée (PCA, cf [2.6](MLC-06-Clustering-KMeans-PCA-Python.ipynb)) choisit l'axe de variance. Quand le signal d",
+   "note": "les nouveaux predicats la reconnaissent aussi, mais l'organe de base l'excusait deja par un autre predicat : aucun changement de verdict"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03d-Modele-Gaussien-LDA-QDA-CSharp.ipynb",
+   "cellule": 22,
+   "jeton": "2.5",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-05-Biais-Variance-CV-ROC-Python.ipynb",
+   "contexte": "ré (une prédiction à 70 % est correcte ~70 % du temps), l'autre non. [2.5](MLC-05-Biais-Variance-CV-ROC-Python.ipynb) introduisait la courbe ROC ; ici on regarde l",
+   "note": "les nouveaux predicats la reconnaissent aussi, mais l'organe de base l'excusait deja par un autre predicat : aucun changement de verdict"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03d-Modele-Gaussien-LDA-QDA-CSharp.ipynb",
+   "cellule": 30,
+   "jeton": "2.6",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-06-Clustering-KMeans-PCA-Python.ipynb",
+   "contexte": "DA) sépare les classes mieux que la projection de variance maximale ([2.6](MLC-06-Clustering-KMeans-PCA-Python.ipynb)). Le bon choix n'est pas « le modèle qui a le",
+   "note": "les nouveaux predicats la reconnaissent aussi, mais l'organe de base l'excusait deja par un autre predicat : aucun changement de verdict"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-06-Clustering-KMeans-PCA-Python.ipynb",
+   "cellule": 64,
+   "jeton": "2.8",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-08-Theorie-PAC-Python.ipynb",
+   "contexte": "Modeles-Non-Parametriques-Python.ipynb) (modèles non paramétriques), [2.8](MLC-08-Theorie-PAC-Python.ipynb) (théorie PAC) et [2.9](MLC-09-Grokking-Generalisation-P",
+   "note": "les nouveaux predicats la reconnaissent aussi, mais l'organe de base l'excusait deja par un autre predicat : aucun changement de verdict"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb",
+   "cellule": 12,
+   "jeton": "2.5",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "MLC-05-Biais-Variance-CV-ROC-Python.ipynb",
+   "contexte": "qui décroît — une lecture *dynamique* du compromis biais-variance du [2.5](MLC-05-Biais-Variance-CV-ROC-Python.ipynb). /  / > **Référence.** Liu, Z., Kitouni, O., Nolt",
+   "note": "les nouveaux predicats la reconnaissent aussi, mais l'organe de base l'excusait deja par un autre predicat : aucun changement de verdict"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/Vision/CV-05b-Detection-SOTA-Ultralytics-Python.ipynb",
+   "cellule": 17,
+   "jeton": "4.4",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "CV-04-Detection-Anchor-From-Scratch-Python.ipynb",
+   "contexte": "mparaison inclus. /  / **Lire plutôt que recopier.** Une ré-exécution du [4.4](CV-04-Detection-Anchor-From-Scratch-Python.ipynb) ou du [4.5](CV-05-Detection-SOTA-Torch",
+   "note": "les nouveaux predicats la reconnaissent aussi, mais l'organe de base l'excusait deja par un autre predicat : aucun changement de verdict"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/ML/Vision/CV-05b-Detection-SOTA-Ultralytics-Python.ipynb",
+   "cellule": 17,
+   "jeton": "4.5",
+   "mecanisme": "etiquette_de_lien",
+   "mot_cle": null,
+   "cible": "CV-05-Detection-SOTA-Torchvision-Python.ipynb",
+   "contexte": "ion du [4.4](CV-04-Detection-Anchor-From-Scratch-Python.ipynb) ou du [4.5](CV-05-Detection-SOTA-Torchvision-Python.ipynb) déplace leurs durées et leurs latences, q",
+   "note": "les nouveaux predicats la reconnaissent aussi, mais l'organe de base l'excusait deja par un autre predicat : aucun changement de verdict"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03j-QIP-Deux-Messages-Python.ipynb",
+   "cellule": 49,
+   "jeton": "4.1",
+   "mecanisme": "renvoi_structurel",
+   "mot_cle": "définitions",
+   "cible": null,
+   "contexte": "vembre 2026, auteur unique).pdf`. Cités : les définitions 2.2, 3.1 et 4.1, le lemme 2.3, les lemmes 3.5 à 3.8, le lemme 4.2, la remarque 4.3, le théorème 4.4, le p",
+   "note": "les nouveaux predicats la reconnaissent aussi, mais l'organe de base l'excusait deja par un autre predicat : aucun changement de verdict"
+  },
+  {
+   "carnet": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03j-QIP-Deux-Messages-Rust.ipynb",
+   "cellule": 49,
+   "jeton": "4.1",
+   "mecanisme": "renvoi_structurel",
+   "mot_cle": "définitions",
+   "cible": null,
+   "contexte": "vembre 2026, auteur unique).pdf`. Cités : les définitions 2.2, 3.1 et 4.1, le lemme 2.3, les lemmes 3.5 à 3.8, le lemme 4.2, la remarque 4.3, le théorème 4.4, le p",
+   "note": "les nouveaux predicats la reconnaissent aussi, mais l'organe de base l'excusait deja par un autre predicat : aucun changement de verdict"
+  }
+ ],
+ "series_completes_hors_depot": {
+  "chemin": "G:\\Mon Drive\\MyIA\\IA\\CoursIA-artefacts\\35359-corpus-markdown-claims-2026-12-29",
+  "fichiers": {
+   "corpus_before.json": {
+    "octets": 1599949,
+    "sha256": "78571c3a23149eae36b381abaab4a8485401501df8d933834218a7e930805e7c"
+   },
+   "corpus_final.json": {
+    "octets": 1863617,
+    "sha256": "3a46472a26e4d6acb9dbaca565f84d96277f30d25df31d9becfdf76c8d085cb2"
+   },
+   "corpus_after.json": {
+    "octets": 1584636,
+    "sha256": "1eba411b8faba5906d293b19d7a4fef03bcf9b9dc1c332d483fa2e49bea7e5f5"
+   },
+   "diff_corpus.txt": {
+    "octets": 7275,
+    "sha256": "fd20108dfacd98fe99ae0f8632c638a43620eb25a683d1a22f9af8b6f2829803"
+   },
+   "derive_35359_final.json": {
+    "octets": 39406,
+    "sha256": "d6c559f5ca655ece7402be739e1e7778223f365029202b678b2f82e561eb56f7"
+   },
+   "derive_occurrences.py": {
+    "octets": 6067,
+    "sha256": "007b0327a5b0bcbceafb1401fef745556f27781b593554c335d567b40d9ae674"
+   },
+   "split_occurrences.py": {
+    "octets": 1994,
+    "sha256": "3924adb1fe0f6c6559dae4438de72d49cd227998caa652c055ba91fa256c84e9"
+   }
+  }
+ },
+ "reproduction": [
+  "python scripts/check_markdown_claims_output.py <carnet>  # balayage d'un carnet",
+  "python -m pytest scripts/tests/test_markdown_claims_noise_33843.py -q  # famille 5",
+  "suite : les quatre fichiers scripts/tests/test_markdown_claims_*.py (352 tests)"
+ ]
+}

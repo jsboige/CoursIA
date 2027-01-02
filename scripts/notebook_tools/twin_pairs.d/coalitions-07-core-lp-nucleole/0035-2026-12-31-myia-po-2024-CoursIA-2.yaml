@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-po-2024:CoursIA-2
+python_sha: c87a3eea36baffc70f505edf1f363c6e4d9b94de
+csharp_sha: 4c1b63969567e277bdc5f3d94dcf78680a8b1883
+content_python_sha: 7866249184c71bcfa05f146c198b80f4ccda4553bddf91b9ef2ee184e55525e9
+content_csharp_sha: 75f20334bc2939c6a9990f660402e2e4b87f2fada091504bf7e6bcf454b6ffdc
+rust_sha: 472fc612932cc17d3e26db524ad88713dc0e98f4
+content_rust_sha: 1f075bd34c1cbc447f3e1ff7971af7a9255af8be82e7ff09915896291cf95fd0
+reason: 'Coalitions-07 : lecture G1 du dividende corrige, ordre Rust repare, re-execution
+  des trois jumeaux (#36051)'
+audit_kind: manual

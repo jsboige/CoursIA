@@ -2050,15 +2050,20 @@ def verify_sorry_replacement(filepath: str, sorry_line: int, replacement: str,
 
     # P5: relocate only within the declaration containing the requested anchor.
     MAX_RELOCATION_RANGE = 30
+    # #1453 passe 40 : la ligne d'ancre et les candidates se mesurent sur les
+    # VRAIES lignes de `sorry` (scanner de commentaires du fichier entier). Le
+    # test ligne par ligne `strip_lean_comments(sorry_text)` perdait l'état
+    # d'un bloc `/-- ... -/` ouvert plus haut : la prose « sorry » d'une
+    # docstring passait pour le jeton, P5 ne relocalisait pas et le
+    # remplacement était splicé DANS la docstring (trace passe 39 : prose
+    # aux lignes 812/817, vrai sorry à 855, déclaration à 825).
+    real_sorry_lines = set(find_real_sorry_lines(content))
     sorry_text = lines[sorry_line - 1]
-    if not _SORRY_TOKEN_RE.search(strip_lean_comments(sorry_text)):
+    if sorry_line not in real_sorry_lines:
         target_decl, _, target_header_line, _ = find_enclosing_declaration(
             lines, sorry_line)
         candidates = []
-        for i, line in enumerate(lines):
-            if not _SORRY_TOKEN_RE.search(strip_lean_comments(line)):
-                continue
-            candidate_line = i + 1
+        for candidate_line in sorted(real_sorry_lines):
             if abs(candidate_line - sorry_line) > MAX_RELOCATION_RANGE:
                 continue
             candidate_decl, _, candidate_header_line, _ = (

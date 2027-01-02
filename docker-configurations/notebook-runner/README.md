@@ -43,7 +43,13 @@ docker-compose run notebook-runner -e EXECUTION_TIMEOUT=600 /notebooks/path/to/n
 Une seconde cible du meme `Dockerfile` construit l'**image d'apprentissage** :
 une image unique qui demarre JupyterLab avec tous les noyaux canoniques du
 depot. Elle REBUILT les etages du runner (`base` → `python-env` →
-`global-313` → `dotnet-interactive` → `lean-env`) au lieu de les dupliquer.
+`dotnet-interactive` → `app-base` → `global-313` → `lean-env`) au lieu de les
+dupliquer. Une troisieme cible, `codespaces`, s'arrete a `app-base` : c'est
+l'image que tire le devcontainer d'un Codespace, sans la chaine Lean ni l'env
+`global-3.13` (Lean 4 s'y installe a la demande par
+`coursia_lean_install.sh` ; le plafond de taille de chacune des deux images
+est declare dans `learning_image_policy.json`, sections `taille` et
+`taille_codespaces`).
 
 ```bash
 # Compose (l'entree `additional_contexts` fournit le wrapper Lean canonique)
@@ -69,9 +75,10 @@ recopie ni reecrit dans le contexte Docker ; sans lui, la construction echoue
 Le workflow [`learning-image-ghcr`](../../.github/workflows/learning-image-ghcr.yml)
 (publie par #27546) reconstruit l'image quand le `Dockerfile`, les exigences,
 les temoins ou le manifeste du pli 1.1 changent, execute un carnet temoin par
-famille de noyau (7 sur 7 exigees), puis publie sur GHCR avec une etiquette
-versionnee et `latest`. Une fois le paquet public, l'apprenant n'a **rien a
-construire** :
+famille de noyau (7 sur 7 pour `learning`, 5 sur 5 pour `codespaces`), puis
+publie sur GHCR avec une etiquette versionnee et `latest` (et `codespaces`,
+`codespaces-<date>`, `codespaces-sha-<sha>` pour l'image des Codespaces). Une
+fois le paquet public, l'apprenant n'a **rien a construire** :
 
 ```bash
 docker run -p 8888:8888 ghcr.io/jsboige/coursia-learning:latest

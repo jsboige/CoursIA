@@ -72,13 +72,17 @@ Un job qui ne déclare **pas** de besoin de RAM n'est pas refusé sur cette port
 
 Le choix, quand plusieurs devices sont admissibles : la **préférence explicite** du job d'abord, sinon le device **le moins chargé** sur la fenêtre mesurée (on décharge la carte déjà la plus chargée), à occupation égale le plus de marge VRAM.
 
-## Trois règles de mesure qui ne vont pas de soi
+## Cinq règles de mesure qui ne vont pas de soi
 
 **L'union, pas la somme.** Un second `held` publié pendant une réservation déjà ouverte prolonge la même fenêtre (`build_windows` ne la rouvre pas). La fonction d'union fusionne aussi les intervalles qui se recouvrent et ne les compte qu'une fois ; un témoin direct vérifie que `[10 h, 12 h)` et `[11 h, 13 h)` valent trois heures, pas quatre.
 
 **Une libération publiée tardivement ferme la fenêtre à la fin *annoncée*.** Mesure du 28/12 sur la référence : `myia-po-2023#gpu1` publie sa libération le 2026-12-03 pour un run annoncé le 2026-10-21 de 16:41 à 20:00 (« run terminé depuis, aucun processus de cette lane sur le device »). Sans cette règle, la fenêtre vaut 43 jours et le device paraît occupé 55,7 % du temps au lieu de 3 h 19. Le délai de publication n'est pas de l'occupation. Les fenêtres ainsi fermées sont **listées** dans le rapport : une correction silencieuse serait une triche.
 
 **Une libération sans `held` qui la précède ne compte aucune occupation.** Témoin négatif : un device jamais tenu n'a pas de taux. C'est le cas de `myia-po-2024#gpu0` à sa deuxième observation.
+
+**Le taux affiché est un taux de *réservation*, pas une mesure de calcul.** Le registre enregistre des réservations (`held` → `released`) : une fenêtre compte jusqu'à sa libération publiée, et jusqu'à la fin de la fenêtre demandée si elle reste ouverte. Rien dans le registre ne dit si la carte a calculé pendant ce temps — une fenêtre ouverte et une fenêtre effectivement exploitée se ressemblent. Le bloc publié le dit explicitement, pour qu'un lecteur ne prenne pas la part du temps où la carte **était réservée** pour une occupation mesurée de la carte.
+
+**Une source citée par un job se résout dans le dépôt, ou nomme la PR qui l'apporte.** Constat du 29/12 : le job `grpo-qwen35-9b-seed-0` citait un chemin **relatif au sous-dossier** `scripts/results/m19_minicpm5_grpo/` — il lui manquait le préfixe `MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/`, et le fichier `qwen35_9b_seed42_smoke.json` n'existait donc pas dans le dépôt : le coût annoncé du smoke 9B n'était pas vérifiable. L'artefact réel est `MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/results/m19_minicpm5_grpo/qwen35_9b_seed42_smoke.json`. Un test échoue désormais si une source citée ne se résout pas et si le job ne nomme pas la PR qui l'apporte.
 
 ## L'état mesuré de la flotte (28/12, référence `ops/gpu-ledger`)
 

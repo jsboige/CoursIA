@@ -1,0 +1,9 @@
+date: '2026-12-31'
+by: myia-po-2026:CoursIA
+python_sha: b1b1c1d1c8d123aee5865b0f5a816c41b4f3c7c8
+csharp_sha: c6193cb8fe2111f63de0df06ef761a0ee83a6ed5
+content_python_sha: 87e7bbeb9159eb83f4c939c2d8ec318a5f4c3a043d8d7001697161e78f011aaf
+content_csharp_sha: 043ef80c2f3690f4a541d54dfc42f97afd00f791c678bb2affec29ca4e11b64c
+reason: 'Relecture des deux jumeaux : prose C# reancree sur les resultats conserves,
+  code et sorties inchanges ; lmcut reste documente dans le carnet.'
+audit_kind: manual

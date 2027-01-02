@@ -20,9 +20,56 @@ comparees honnetement (aucune privilegiee a priori) :
    Mesure de Monte-Carlo directement sur la dynamique. **Robuste** : elle
    n'exige pas de discretiser l'etat (le piege qui annulait ``sigma`` sur les
    substrats continus dans ICT-18), et se mesure sur tous les substrats.
-   Premier passage et maintien se lisent sur les memes trajectoires
-   (:func:`state_space_trajectories` puis
-   :func:`ict.first_passage.measure_returns`).
+
+**Contrat temporel ( tranche #35086)** : deux mesures distinctes, exposees
+sous deux noms distincts.
+
+.. attention::
+
+   Les deux mesures se lisent sur la **meme loi** de perturbation, mais
+   **chaque appel tire ses propres trajectoires** : la primitive n'est pas un
+   multiplexeur de realisation, et « les memes trajectoires » n'est vrai que
+   sous une condition que l'appelant fournit.
+
+   - Un **meme objet** ``rng`` passe aux deux appels ne fait pas l'affaire :
+     le generateur a avance depuis le premier appel, le second tire d'autres
+     perturbations.
+   - Sans ``rng`` (nouveau ``default_rng()`` a chaque appel), les deux appels
+     sont des tirages independants.
+
+   Pour une lecture **appariee** des deux mesures sur une **seule**
+   realisation, deux voies :
+
+   - tirer les trajectoires **une fois** avec
+     :func:`state_space_trajectories`, puis lire les deux colonnes de
+     :func:`ict.first_passage.measure_returns` sur ce tableau --
+     ``first_passage[-1]`` (premier passage) et ``occupancy[-1]``
+     (occupation a l'instant ``tau``) ;
+   - ou fournir a chaque appel un **generateur distinct, reinitialise a la
+     meme graine**. Les deux mesures ne tirent que par
+     :func:`state_space_trajectories`, avec les memes arguments et dans le
+     meme ordre, et :func:`ict.first_passage.measure_returns` ne tire rien :
+     les deux generateurs produisent donc les memes perturbations, pour les
+     primitives comme pour les courbes (rayon par rayon). C'est ce que font
+     les temoins de cette tranche.
+
+  - :func:`state_space_budget_occupation` (nom historique :
+    :func:`state_space_budget`) -- **occupation finale** : l'etat est dans la
+    consigne a l'instant exact ``tau``. Une entree suivie d'une sortie vaut
+    un echec.
+  - :func:`state_space_budget_first_passage` -- **premier passage** : la
+    trajectoire est entree dans la consigne a un instant quelconque
+    ``<= tau``. Une entree suivie d'une sortie vaut un succes.
+
+Le traitement d'un **etat initial deja dans la consigne** est explicite :
+l'occupation l'ignore (elle ne lit que l'instant final), et le premier passage
+l'aligne sur l'option ``include_initial`` de
+:func:`ict.first_passage.measure_returns` -- ``True`` (defaut) compte une
+entree a ``t = 0``, ``False`` n'admet l'entree qu'a partir de ``t = 1``.
+
+L'organe natif du premier passage, du maintien et de l'occupation instantanee
+est :func:`ict.first_passage.measure_returns` ; la primitive l'appelle, elle
+ne le reimplemente pas.
 
 2. **Version travail** : distance a la projection reversible ``P_rev`` deja
    construite dans :mod:`ict.time_arrow`. C'est la quantite de dynamique
@@ -46,6 +93,7 @@ from typing import Callable, Optional, Sequence, Tuple
 import numpy as np
 
 from . import time_arrow
+from .first_passage import measure_returns
 
 
 # --------------------------------------------------------------------------- #
@@ -136,7 +184,7 @@ def state_space_trajectories(
     return trajectories
 
 
-def state_space_budget(
+def state_space_budget_occupation(
     step_fn: StepFn,
     anchor: np.ndarray,
     radius: float,
@@ -163,12 +211,12 @@ def state_space_budget(
     la consigne (consigne robustement defendue), ``0.0`` = aucun (consigne
     perdue / etat absorbant ailleurs).
 
-    Note datee du 2026-12-27 (#35086) : cette fonction etait decrite comme
-    comptant un retour « en ``<= tau`` pas ». Elle n'observe que l'etat final :
-    un passage dans la consigne suivi d'une sortie vaut un echec. Pour le
-    premier passage (retour « en ``<= tau`` pas ») ou le maintien, partir de
-    :func:`state_space_trajectories` et de
-    :func:`ict.first_passage.measure_returns`. Le calcul est inchange.
+    **Contrat temporel** : la mesure ne lit que l'instant ``tau``. Ce n'est
+    **pas** un premier passage : une trajectoire qui entre dans la consigne
+    puis en ressort avant ``tau`` vaut un echec, et une trajectoire dont l'etat
+    initial ``x_0`` est deja dans la consigne n'est comptee que si elle y est
+    encore a l'instant ``tau``. Pour le premier passage, voir
+    :func:`state_space_budget_first_passage`.
 
     Parametres :
       - ``step_fn`` : fonction ``etat -> etat_suivant`` (un pas de dynamique).
@@ -202,6 +250,146 @@ def state_space_budget(
         if np.linalg.norm(final - anchor) <= consigne_radius
     )
     return n_success / n_samples
+
+
+def state_space_budget(
+    step_fn: StepFn,
+    anchor: np.ndarray,
+    radius: float,
+    tau: int,
+    n_samples: int = 200,
+    rng: Optional[np.random.Generator] = None,
+    consigne_radius: Optional[float] = None,
+    bounds: Optional[Tuple[float, float]] = None,
+) -> float:
+    """Nom historique de :func:`state_space_budget_occupation`.
+
+    Le nom ``state_space_budget`` est celui utilise par les consommateurs
+    existants (``ict.strate6_s1_adoption``) et par les artefacts publies ; il
+    est conserve tel quel pour ne deplacer aucun resultat deja publie. La
+    mesure est l'**occupation finale** ; le premier passage a son propre nom,
+    :func:`state_space_budget_first_passage`.
+
+    Renvoie exactement la meme valeur que
+    :func:`state_space_budget_occupation` avec les memes arguments.
+    """
+    return state_space_budget_occupation(
+        step_fn,
+        anchor,
+        radius=radius,
+        tau=tau,
+        n_samples=n_samples,
+        rng=rng,
+        consigne_radius=consigne_radius,
+        bounds=bounds,
+    )
+
+
+def state_space_budget_first_passage(
+    step_fn: StepFn,
+    anchor: np.ndarray,
+    radius: float,
+    tau: int,
+    n_samples: int = 200,
+    rng: Optional[np.random.Generator] = None,
+    consigne_radius: Optional[float] = None,
+    bounds: Optional[Tuple[float, float]] = None,
+    include_initial: bool = True,
+) -> float:
+    """Budget espace d'etats ``B_state(r, tau)`` : **premier passage**.
+
+    Fraction des perturbations de magnitude ``<= radius`` (uniformes dans la
+    boule) dont la trajectoire **entre** dans la region de consigne a un
+    instant quelconque ``<= tau``. Contrairement a
+    :func:`state_space_budget_occupation`, une entree suivie d'une sortie
+    vaut un **succes** : la mesure porte sur l'instant de la premiere entree,
+    pas sur l'etat final.
+
+    L'occupation finale et le premier passage portent sur la **meme loi** de
+    perturbation, mais **cet appel tire ses propres trajectoires** : il ne
+    partage pas la realisation d'un autre appel, et la domination du premier
+    passage sur l'occupation ne se lit que sur une realization commune. Pour
+    lire les deux mesures sur une **seule** realization, tirer les
+    trajectoires une fois avec :func:`state_space_trajectories` et lire
+    ``measure_returns(trajectories, anchor, consigne_radius)`` --
+    ``first_passage[-1]`` et ``occupancy[-1]`` -- ou donner a chaque appel un
+    generateur distinct reinitialise a la meme graine (voir le contrat en
+    tete de module). Le maintien (entree et jamais sortie depuis) reste
+    accessible par :func:`ict.first_passage.measure_returns`.
+
+    **Traitement d'un etat initial deja dans la consigne** : l'option
+    ``include_initial`` tranche, comme dans
+    :func:`ict.first_passage.measure_returns`.
+
+      - ``True`` (defaut) : une perturbation dont ``x_0`` est deja dans la
+        consigne compte comme un passage a ``t = 0`` ;
+      - ``False`` : l'entree n'est admise qu'a partir de ``t = 1``, une
+        perturbation deja dans la consigne a ``t = 0`` doit y revenir.
+
+    Parametres : identiques a :func:`state_space_budget_occupation`, plus
+    ``include_initial`` (bool, defaut ``True``).
+
+    Retourne un scalaire dans ``[0, 1]``.
+    """
+    anchor = np.asarray(anchor, dtype=float).ravel()
+    if consigne_radius is None:
+        consigne_radius = radius / 2.0
+    if consigne_radius <= 0:
+        raise ValueError("consigne_radius doit etre > 0")
+    if not isinstance(include_initial, bool):
+        raise TypeError("include_initial doit etre un booleen")
+
+    trajectories = state_space_trajectories(
+        step_fn, anchor, radius, tau, n_samples=n_samples, rng=rng, bounds=bounds
+    )
+    measures = measure_returns(
+        trajectories, anchor, consigne_radius, include_initial=include_initial
+    )
+    return float(measures.first_passage[-1])
+
+
+def budget_curve_first_passage(
+    step_fn: StepFn,
+    anchor: np.ndarray,
+    radii: Sequence[float],
+    tau: int,
+    n_samples: int = 200,
+    rng: Optional[np.random.Generator] = None,
+    consigne_radius: Optional[float] = None,
+    bounds: Optional[Tuple[float, float]] = None,
+    include_initial: bool = True,
+) -> np.ndarray:
+    """Courbe de **premier passage** sur une grille de rayons de perturbation.
+
+    Companion de :func:`budget_curve`, qui trace l'**occupation finale**.
+    Avec un generateur **distinct, reinitialise a la meme graine** que celui
+    de :func:`budget_curve`, les deux courbes se lisent sur les memes
+    perturbations, rayon par rayon (les deux fonctions ne tirent que par
+    :func:`state_space_trajectories`, avec les memes arguments et dans le
+    meme ordre). Leur ecart mesure alors la part des trajectoires qui
+    entrent dans la consigne puis en ressortent avant l'horizon. Un **meme
+    objet** generateur passe aux deux appels ne fait pas l'affaire : il a
+    avance depuis le premier appel, et les deux courbes ne sont plus
+    comparees perturbation a perturbation.
+
+    Retourne un ``np.ndarray`` 1-D de meme longueur que ``radii``.
+    """
+    return np.array(
+        [
+            state_space_budget_first_passage(
+                step_fn,
+                anchor,
+                radius=float(r),
+                tau=tau,
+                n_samples=n_samples,
+                rng=rng,
+                consigne_radius=consigne_radius,
+                bounds=bounds,
+                include_initial=include_initial,
+            )
+            for r in radii
+        ]
+    )
 
 
 def budget_curve(

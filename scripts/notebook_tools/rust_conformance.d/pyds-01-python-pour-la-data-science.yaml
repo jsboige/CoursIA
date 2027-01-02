@@ -16,10 +16,10 @@
 # Cellules non mesurées (motif relevé à la génération) :
 #   - c29: ligne d'environnement (versions) en tête, non mesurée (1 côté Python, 0 côté Rust)
 - name: "PyDS-01-Python_pour_la_Data_Science"
-  family: "ML/PythonDonnees/notebooks"
-  python: MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-01-Python_pour_la_Data_Science-Python.ipynb
-  csharp: MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-01-Python_pour_la_Data_Science-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-01-Python_pour_la_Data_Science-Rust.ipynb
+  family: "ML/PythonDonnees"
+  python: MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-01-Python_pour_la_Data_Science-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-01-Python_pour_la_Data_Science-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-01-Python_pour_la_Data_Science-Rust.ipynb
   measures:
     - id: c3_text
       description: "Sortie de la cellule 3, texte identique au jumeau Python"

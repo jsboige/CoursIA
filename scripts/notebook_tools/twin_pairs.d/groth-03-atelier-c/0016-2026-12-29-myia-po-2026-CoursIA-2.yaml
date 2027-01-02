@@ -1,0 +1,10 @@
+date: '2026-12-29'
+by: myia-po-2026:CoursIA-2
+python_sha: ee96633d1e0b0ec3b09e06594dc9c7ac30dc75fb
+csharp_sha: 29b52e433fd093cd8417c53416575e81764e810b
+content_python_sha: 13d07e6e5c23734ed8b1e0b48744a9ab51548ffbfb9efab507f3004d71c55c0f
+content_csharp_sha: 8607b5889dc6bbc4f0e2655c1d4c11183a722927a6afbcc047cf2a880620a0ce
+rust_sha: 4b4a77cbfbe336c4095139c67f4b56ead589e248
+content_rust_sha: 83fe7ef43ef21a2140900879cfe9a59c277052c44f7fe61b5072d299528b2785
+reason: 'epigraphe de la cellule 0 remplacee sur les trois cotes (markdown seul, #35641)'
+audit_kind: manual

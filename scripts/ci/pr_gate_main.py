@@ -24,7 +24,8 @@ Ce qui est decide ici
   CANCELLED plutot que FAILURE (#13510, #27768), et le motif qu'elle
   affiche ;
 * le NIVEAU de l'annotation d'organe : `warning` pour un INCONCLUSIVE (un
-  etat inconnu n'est pas un defaut de la PR), `error` sinon ;
+  etat inconnu n'est pas un defaut de la PR) et pour une ATTENTE de
+  plancher (un minuteur n'est pas une panne -- #35729), `error` sinon ;
 * le CONTRAT des arguments : les memes options, les memes types, les memes
   defauts, les memes aides, rendus comme DONNEES pures.
 
@@ -219,17 +220,59 @@ def gate_error_outcome(exc: BaseException) -> Outcome:
 # --- le plancher de merge ----------------------------------------------------
 
 
-def dwell_decision(dwell_ok: bool, dwell_msg: str) -> DwellDecision:
+def dwell_attente_detail(dwell_msg: str, lift_at: str = "") -> str:
+    """Le DETAIL d'un verdict d'ATTENTE (plancher de merge non ecoule).
+
+    Ce que la porte refuse, ici, n'est pas un defaut de la PR : c'est un
+    MINUTEUR. Le dire est une obligation d'affichage (#35729) -- sinon la
+    liste des controles affiche « PR gate : echec » et rien ne distingue
+    « j'attends jusqu'a 23:47 » de « quelque chose est casse ».
+
+    L'attente est nommee EN PREMIER, avec l'heure de levee : c'est la
+    premiere question du lecteur d'un rouge. Le message du plancher reste
+    DERNIER, intact : c'est lui que les lecteurs machinaux re-parsent
+    (`merge_dwell.parse_pending_message` lit la tete, le plancher, le
+    reste et l'heure d'ecoulement) -- le prefixe ne le deplace donc pas.
+
+    `lift_at` est l'heure de levee RELATIVE (le premier balayage
+    nominal apres le plancher). Elle est lue par l'appelant dans le
+    message du plancher ; une heure illisible ne degrade que l'affichage
+    (le verdict reste un DWELL).
+    """
+    if lift_at:
+        head = (
+            "EN ATTENTE jusqu'a {} -- rien a corriger (minuteur de "
+            "fusion) : ".format(lift_at)
+        )
+    else:
+        head = (
+            "EN ATTENTE (plancher de fusion non ecoule) -- rien a "
+            "corriger : "
+        )
+    return head + dwell_msg
+
+
+def dwell_decision(
+    dwell_ok: bool, dwell_msg: str, lift_at: str = ""
+) -> DwellDecision:
     """La decision du plancher de merge, une fois le verdict verte.
 
     Un plancher NON ecoule REFUSE la fusion : le code passe a 1 et le
     verdict devient DWELL. Un plancher respecte conserve le verdict
     courant. Dans les deux cas, la ligne du plancher est journalisee.
+
+    Le detail du DWELL porte l'ATTENTE en tete (`dwell_attente_detail`) :
+    le verdict reste un refus de fusionner, il se presente plus comme une
+    panne du code (#35729).
     """
     if dwell_ok:
         return DwellDecision(log=f"[pr-gate] {dwell_msg}")
     return DwellDecision(
-        outcome=Outcome(code=1, kind=KIND_DWELL, detail=dwell_msg),
+        outcome=Outcome(
+            code=1,
+            kind=KIND_DWELL,
+            detail=dwell_attente_detail(dwell_msg, lift_at),
+        ),
     )
 
 
@@ -305,14 +348,25 @@ def decide_self_cancel(
 # --- les messages de l'organe ------------------------------------------------
 
 
-def annotation_level(code: int) -> str:
+def annotation_level(code: int, kind: str = "") -> str:
     """Le niveau de l'annotation d'organe.
 
     Un verdict INCONCLUSIVE n'est pas un defaut : il est rendu en WARNING
     pour que l'UI ne le lise pas comme un echec de contenu. La jambe sort
     quand meme non-zero : l'etat est inconnu (regle 1).
+
+    Une ATTENTE (plancher de merge non ecoule, `KIND_DWELL`) n'est pas
+    un defaut non plus : c'est un minuteur. L'annotation passe donc en
+    WARNING elle aussi -- une annotation d'ERREUR sous un controle qui
+    attend deux heures se lit comme une panne de code (#35729). Le code
+    de sortie, lui, ne bouge pas : la fusion reste refusee.
+
+    `kind` est la NATURE du verdict ; l'appelant la lit dans la FORME
+    qu'il pose lui-meme (le vocabulaire des formes lui appartient).
     """
-    return "warning" if code == QUOTA_INCONCLUSIVE_CODE else "error"
+    if code == QUOTA_INCONCLUSIVE_CODE or kind == KIND_DWELL:
+        return "warning"
+    return "error"
 
 
 def verdict_line(message: str) -> str:

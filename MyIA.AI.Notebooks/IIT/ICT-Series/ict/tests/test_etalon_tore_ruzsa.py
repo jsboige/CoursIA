@@ -17,7 +17,11 @@ ruzsa = etalon.ruzsa
 _ICT = Path(__file__).resolve().parents[1]
 _RESULTATS = _ICT / "results" / "etalon_tore_ruzsa.json"
 _CARNET_SOURCE = (
-    _ICT.parents[2] / "SymbolicAI" / "Lean" / "Analyse" / "ANALYSE-04-PFR-Primitives-Python.ipynb"
+    _ICT.parents[2]
+    / "SciencesCalcul"
+    / "Mathematiques"
+    / "Analyse"
+    / "ANALYSE-04-PFR-Primitives-Python.ipynb"
 )
 
 

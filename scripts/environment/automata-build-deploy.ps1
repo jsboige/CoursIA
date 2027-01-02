@@ -17,11 +17,11 @@
 #   Linq2Z3-10-Witness-Generation-Automata-CSharp self-contained (no publish account, offline-friendly).
 #
 # Mirrors scripts/environment/z3-build-deploy.ps1 (Z3.Linq fork). See #2979 step 6.
-# See: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb (cell 1)
+# See: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb (cell 1)
 
 param(
     # Path to the Automata submodule (auto-detected relative to this script).
-    [string]$SubmoduleDir = (Resolve-Path (Join-Path $PSScriptRoot "..\..\MyIA.AI.Notebooks\SymbolicAI\SMT\Automata")),
+    [string]$SubmoduleDir = (Resolve-Path (Join-Path $PSScriptRoot "..\..\MyIA.AI.Notebooks\SymbolicAI\SolveursSMT\Automata")),
 
     # Build configuration.
     [string]$Configuration = "Release",

@@ -2,7 +2,8 @@
 CPU diagnostic: compare RRN model configs on PE96 + synthetic puzzles.
 
 Benchmarks h192_s16 vs h256_s24 vs h256_s16 models on:
-  1. Project Euler 96 (51 hard puzzles, 17-24 givens)
+  1. "pe96": 51 generated hard puzzles (17-24 givens) -- these are NOT the
+     Project Euler grids; the report keeps the key name "pe96"
   2. 1000 synthetic puzzles (mixed difficulty)
 
 Outputs: JSON report + console summary.
@@ -82,10 +83,14 @@ def load_model(cfg, device):
 
 
 def get_pe96_puzzles():
-    """Project Euler 96: 51 hard Sudoku grids (17-24 givens).
+    """51 generated hard Sudoku grids (17-24 givens), reported under "pe96".
 
-    These are classic minimal-clue puzzles. We generate a representative
-    set of 51 hard puzzles since the PE96 file is not in the repo.
+    These are NOT the grids of Project Euler problem 96: they are generated
+    here, with a fixed seed, and only stand in for them. The Project Euler
+    grids are in the repo -- indices 1 to 50 of
+    MyIA.AI.Notebooks/Sudoku/Puzzles/Sudoku_Easy51.txt (origin and rights:
+    MyIA.AI.Notebooks/Sudoku/Puzzles/PROVENANCE.md). The report keeps the
+    key name "pe96" for the generated set.
     Uses the Norvig solver to verify each puzzle is solvable.
     """
     rng = np.random.RandomState(96)

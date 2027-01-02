@@ -14,7 +14,7 @@ Les deux attestations in-repo, indépendantes par le domaine :
 | Attestation | Substrat | Témoin |
 |---|---|---|
 | Paire `GameTheory-13b/13c` (A5, exécutées) | jeux (safe subgame solving) | contre-témoin du raffinement naïf, garantie contrôlée |
-| `Search/Part1-Foundations/Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb` (#19013) | recherche de chemin (LPA*) | garantie transportée, localité payée juste |
+| `Search/Part1-Foundations/InformedSearch/Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb` (#19013) | recherche de chemin (LPA*) | garantie transportée, localité payée juste |
 
 **Re-mesures firsthand de ce cycle** (une statuation ne s'appuie pas sur la mesure d'un autre sans relire — G.1) :
 

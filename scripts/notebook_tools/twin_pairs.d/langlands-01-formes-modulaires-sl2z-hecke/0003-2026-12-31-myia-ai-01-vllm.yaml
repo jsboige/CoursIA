@@ -1,0 +1,9 @@
+date: '2026-12-31'
+by: myia-ai-01:vllm
+python_sha: 7f45b366e89dc1ce0657a21e4124a3f1ae1a750e
+content_python_sha: 5efb059b203e9bd055e62e84829fe34cddf09781bd3214c2876993727f3fa455
+rust_sha: b9047c63a1cdd35c7af0d94bd5b0cf56a2857511
+content_rust_sha: 84c274e154e461fd8f32ab67b9bc97566cd6b2a8321521786cf1bc5f11f35896
+reason: 'page Python reconstruite pour le cliquet papermill (#36058) : blocs papermill
+  retires, sortie de la cellule 15 revenue a celle de main ; le jumeau Rust est inchangé'
+audit_kind: manual

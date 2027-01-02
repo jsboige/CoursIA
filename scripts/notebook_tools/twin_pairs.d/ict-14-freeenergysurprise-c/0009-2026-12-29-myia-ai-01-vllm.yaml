@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 370d0e4da1696f389d2c367da342a2a5da84c147
+csharp_sha: 0a2d79869c349efea011e6043e558e745fd9cd96
+content_python_sha: 5188c4aa6f628b65b827273a3f685c8ab6ab3d74ebaa495fee0ac4eac4f60109
+content_csharp_sha: 7e942a668637f710e89ef6416ca6ef22ff32ca1d26c5a302eddab8b81caa37e7
+rust_sha: f1876b619da8e11c853710ddb5291a58798c931a
+content_rust_sha: 9fb7448808a5c99d77539831bc5f2769899dc0a9d76809e1874448a926b72165
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [ICT-10-FreeEnergySurprise-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/IIT/ICT-Series/ICT-10-FreeEnergySurprise-Python.ipynb
+  (libellé « jumeau Rust », cellules 0) ; comparée exactement au blob attesté 9bd06a686b17
+  / contenu 084af78861f0 (attestation scripts/notebook_tools/twin_pairs.d/ict-14-freeenergysurprise-c/0007-2026-12-23-myia-po-2023-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

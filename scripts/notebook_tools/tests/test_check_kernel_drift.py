@@ -647,7 +647,7 @@ def test_canonical_transition_scoped_series_02ml_accepted():
     b = {"language_version": "3.13.14",
          "kernelspec_name": "coursia-ml-training"}
     path = ("MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/"
-            "2.14b-XAI-Shap-Attribution-Causal-Bridge.ipynb")
+            "MLC-14b-XAI-Shap-Attribution-Causal-Bridge-Python.ipynb")
     assert ckd.accepted_canonical_transition(a, b, nb_path=path) is True
     # Sans chemin, la meme derive reste rouge : aucune entree GLOBALE n'a
     # ete ajoutee pour ce kernelspec.
@@ -779,7 +779,7 @@ def test_canonical_transition_scoped_series_reverse_still_refused():
     b = {"language_version": "3.11.15",
          "kernelspec_name": "coursia-ml-training"}
     path = ("MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/"
-            "2.14b-XAI-Shap-Attribution-Causal-Bridge.ipynb")
+            "MLC-14b-XAI-Shap-Attribution-Causal-Bridge-Python.ipynb")
     # L'assertion manquait depuis #23187 : la fonction calculait `path` et
     # ne controlait rien, donc ce controle negatif passait sans controler.
     assert ckd.accepted_canonical_transition(a, b, nb_path=path) is False

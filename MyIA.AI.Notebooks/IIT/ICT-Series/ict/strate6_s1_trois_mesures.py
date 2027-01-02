@@ -37,9 +37,9 @@ from typing import Dict, List, Optional, Sequence
 
 import numpy as np
 
-from ict.first_passage import measure_returns
-from ict.reversibility_budget import state_space_trajectories
-from ict.strate6_s1_adoption import (
+from .first_passage import measure_returns
+from .reversibility_budget import state_space_trajectories
+from .strate6_s1_adoption import (
     RADII,
     PolyAdoptionGame,
     analyze_sweep,

@@ -4,15 +4,15 @@
 
 Au lieu de concevoir un algorithme d'exploration, on peut déclarer ce qu'une solution doit respecter et laisser un solveur la trouver : c'est le changement de regard qu'apporte la programmation par contraintes. Un problème s'y écrit comme un triplet (X, D, C) — des variables, leurs domaines, les contraintes qui les lient — et sa résolution combine deux mécanismes : une recherche avec retour arrière, héritée de la [Partie 1](../Part1-Foundations/README.md), et une **propagation** qui retire des domaines les valeurs devenues impossibles avant même de les essayer.
 
-Le fil rouge des deux premières étapes est la coloration de la carte d'Australie. L'étape 1 en pose le **graphe de contraintes** : sept régions, trois couleurs possibles pour chacune, une contrainte de différence par frontière ; la Tasmanie, sans voisine, reste à l'écart du graphe.
+Le fil rouge des deux premières étapes est la coloration d'une carte. L'étape 1 en pose le **graphe de contraintes** sur la carte d'Australie : sept régions, trois couleurs possibles pour chacune, une contrainte de différence par frontière ; la Tasmanie, sans voisine, reste à l'écart du graphe.
 
 [![Graphe de contraintes de la coloration de l'Australie : sept variables aux domaines de trois couleurs, la Tasmanie isolée](assets/readme/csp1-backtracking-tree.png)](CSP-01-Fundamentals-Python.ipynb)
 
-L'étape 2 montre la propagation sur ce même graphe : une fois l'Australie-Occidentale (WA) fixée à Rouge, l'algorithme AC-3 réduit à {Vert, Bleu} les domaines de ses deux voisines, sans essayer aucune valeur.
+L'étape 2 change de carte et de granularité : le graphe des **treize régions métropolitaines françaises**, dont les frontières donnent vingt-trois contraintes de différence et qui exige quatre couleurs. Une fois la **Centre-Val de Loire (CVL)** fixée à Rouge, l'algorithme AC-3 réduit à {Vert, Bleu, Jaune} les domaines de ses six voisines directes — six révisions, sans cascade — sans essayer aucune valeur. Les versions Python et Rust portent cette instance ; la version C# de cette étape conserve encore la carte australienne et fait l'objet d'une tranche distincte.
 
-[![Propagation AC-3 sur la coloration de l'Australie, avant et après : WA fixée à Rouge, domaines de SA et NT réduits à Vert et Bleu](assets/readme/csp2-ac3-propagation.png)](CSP-02-Consistency-Python.ipynb)
+[![Propagation AC-3 sur la coloration des treize régions métropolitaines françaises, avant et après : CVL fixée à Rouge, domaines de ses six voisines directes réduits à Vert, Bleu et Jaune](assets/readme/csp2-ac3-propagation.png)](CSP-02-Consistency-Python.ipynb)
 
-La suite monte en puissance : contraintes globales, ordonnancement, optimisation combinatoire, fonctionnement interne d'un solveur moderne, puis trois variantes du modèle — contraintes souples, temporelles, distribuées — et un passage au solveur SMT Z3. Chaque étape existe en deux versions jumelles, l'une en Python, l'autre en C# sous .NET Interactive : même sujet, mêmes problèmes, et de chaque côté, dès que le sujet s'y prête, un solveur reconnu plutôt qu'une réimplémentation simplifiée. L'étape 4 offre en outre un troisième jumeau en Rust (kernel evcxr), qui exécute le même moteur CP-SAT par la crate `cp_sat`. La partie s'adresse à des lecteurs qui connaissent le backtracking de la Partie 1 et lisent l'un des deux langages.
+La suite monte en puissance : contraintes globales, ordonnancement, optimisation combinatoire, fonctionnement interne d'un solveur moderne, puis trois variantes du modèle — contraintes souples, temporelles, distribuées — et un passage au solveur SMT Z3. Chaque étape existe en deux versions jumelles, l'une en Python, l'autre en C# sous .NET Interactive : même sujet, mêmes problèmes, et de chaque côté, dès que le sujet s'y prête, un solveur reconnu plutôt qu'une réimplémentation simplifiée. Toutes les étapes sauf la sixième offrent en outre un troisième jumeau en Rust (kernel evcxr) ; à l'étape 4, il exécute le même moteur CP-SAT par la crate `cp_sat`. La partie s'adresse à des lecteurs qui connaissent le backtracking de la Partie 1 et lisent l'un des deux langages.
 
 ## Comment lire ce README — découverte
 
@@ -36,6 +36,7 @@ Les numéros donnent un ordre de lecture conseillé, pas une chaîne de dépenda
 | 6 | Hybridation — [Python](CSP-06-Hybridization-Python.ipynb) · [C#](CSP-06-Hybridization-CSharp.ipynb) | Comprendre pourquoi CP-SAT porte ce nom : la génération paresseuse de clauses (*Lazy Clause Generation*) fait apprendre des clauses SAT à un solveur de contraintes. Puis trois couplages : apprentissage automatique, modèle de langage qui rédige le modèle, recherche parallèle. | Lecture avancée. Les étapes 3 à 5 ; notions de SAT. | [Autour de 6](#autour-de-6) |
 | 7 | Contraintes souples — [Python](CSP-07-Soft-Python.ipynb) · [C#](CSP-07-Soft-CSharp.ipynb) · [Rust](CSP-07-Soft-Rust.ipynb) | Remplacer « satisfaite ou non » par un degré ou un coût : cadre algébrique des semi-anneaux, CSP flous, pondérés et hiérarchiques ; planning d'infirmiers avec préférences, puis avec un critère d'équité. | Lecture avancée. Les étapes 1 et 2 ; CP-SAT (étape 3) pour les sections qui l'utilisent. | [Autour de 7](#autour-de-7) |
 | 8 | Contraintes temporelles — [Python](CSP-08-Temporal-Python.ipynb) · [C#](CSP-08-Temporal-CSharp.ipynb) · [Rust](CSP-08-Temporal-Rust.ipynb) | Raisonner sur des intervalles de temps : les treize relations d'Allen et leur table de composition, les problèmes temporels simples (STP) résolus par plus courts chemins, leur extension à des créneaux disjoints (TCSP). | Lecture avancée. Les étapes 1 et 2 ; l'algorithme de Floyd-Warshall. | [Autour de 8](#autour-de-8) |
+| 8b | Raisonnement spatial qualitatif — [Python](CSP-08b-Spatial-RCC8-Python.ipynb) | Relations RCC8, composition et fermeture par chemins ; un réseau incohérent mais stable par propagation montre les limites de la déduction locale. | Lecture avancée. Étapes 1, 2 et 8. | [Autour de 8](#autour-de-8) |
 | 9 | Résolution distribuée — [Python](CSP-09-Distributed-Python.ipynb) · [C#](CSP-09-Distributed-CSharp.ipynb) · [Rust](CSP-09-Distributed-Rust.ipynb) | Résoudre quand aucun agent ne détient le problème entier : backtracking asynchrone (ABT), variante à engagement faible (AWC), protection des contraintes privées. | Lecture avancée. Les étapes 1 et 2 ; échange de messages entre agents. | [Autour de 9](#autour-de-9) |
 | 10 | Optimisation SMT avec Z3 — [Python](CSP-10-Optimisation-Z3-Python.ipynb) · [C#](CSP-10-Optimisation-Z3-CSharp.ipynb) · [Rust](CSP-10-Optimisation-Z3-Rust.ipynb) | Formuler une couverture minimale — placer le moins de capteurs possible pour couvrir une grille — pour un solveur SMT, et obtenir une preuve de minimalité là où l'énumération exhaustive devient impraticable. | Licence. Les étapes 1, 2 et 5. | [Autour de 10](#autour-de-10) |
 
@@ -123,6 +124,8 @@ La table de composition n'est pas recopiée : elle est engendrée par énumérat
 
 Viennent ensuite les problèmes temporels simples : une journée de cinq événements résolue par Floyd-Warshall, puis une réunion à trois participants dont l'unique créneau commun tombe de 15 h à 16 h. La même journée résolue par CP-SAT rend un autre horaire, lui aussi valide : un problème temporel consistant admet en général plusieurs solutions. La version C# suit ce plan avec la liaison .NET de CP-SAT et ScottPlot.
 
+Le complément [RCC8 spatial](CSP-08b-Spatial-RCC8-Python.ipynb) transpose le raisonnement qualitatif aux régions : huit relations, table de composition et propagation jusqu'au point fixe. Un contre-exemple à quatre régions illustre la limite de cette propagation ; l'énumération des affectations atomiques démontre l'incohérence que la fermeture seule ne voit pas.
+
 ### Autour de 9
 
 Ici, aucune bibliothèque : les deux versions écrivent les algorithmes dans le carnet. ABT colorie un cycle de quatre agents en 10 messages ; AWC lui ajoute des priorités dynamiques ; des agents à contraintes privées répartissent trois hôpitaux sur des créneaux distincts sans rien révéler de leurs raisons.
@@ -156,7 +159,7 @@ Les carnets s'ouvrent depuis un clone du dépôt, sans les déplacer : plusieurs
 | Toutes les versions C# | Le noyau .NET Interactive | Voir le [README de la série](../README.md) pour la mise en place. Les paquets NuGet sont restaurés à la première exécution : prévoir un accès réseau. |
 | Étapes 1, 2, 3, 5 et 7 (C#) | Choco-solver | La bibliothèque, précompilée pour .NET, est fournie dans ce dossier (`org.chocosolver.solver.dll`) ; le runtime IKVM est restauré par NuGet. |
 | Étapes 4, 6 et 8 (C#) | OR-Tools | Liaison .NET restaurée par NuGet. |
-| Étape 10 (C#) | Z3 | Paquet `Microsoft.Z3`, et chargeur de bibliothèque native partagé [`Z3NativeLoader.cs`](../../SymbolicAI/SMT/Z3-API/Z3NativeLoader.cs). |
+| Étape 10 (C#) | Z3 | Paquet `Microsoft.Z3`, et chargeur de bibliothèque native partagé [`Z3NativeLoader.cs`](../../SymbolicAI/SolveursSMT/Z3/Z3NativeLoader.cs). |
 | Étape 6, appel réel au modèle de langage (facultatif) | Variables d'environnement `VLLM_BASE_URL` et `VLLM_API_KEY`, et au besoin `VLLM_MODEL` | Elles désignent un service de complétion de chat joignable en HTTP. Sans elles, la cellule l'indique et la suite s'appuie sur l'exemple de référence. |
 | Étape 4, version Rust | Le kernel evcxr, la crate `cp_sat` et OR-Tools C++ installé (`ORTOOLS_PREFIX=/opt/ortools`, `RUSTFLAGS='-Clink-arg=-lprotobuf'`) | La crate lie le moteur natif : l'exécution se fait sous Linux/WSL ; l'archive C++ d'OR-Tools pour Windows n'a pas été essayée. Voir la première cellule du carnet Rust, et la [recette d'installation d'OR-Tools C++](../../../docs/reference/kernels-runtime.md#bibliothèques-natives--z3-or-tools-highs). |
 
@@ -171,7 +174,7 @@ Les figures de cette page sont des sorties d'exécution extraites des carnets et
 La programmation par contraintes n'est pas un paradigme isolé : elle partage ses fondations avec deux familles voisines, qui attaquent le même problème déclaratif sous un autre angle.
 
 - **SAT** (satisfiabilité booléenne) : décider si une formule propositionnelle admet un modèle ; solveurs DPLL puis CDCL.
-- **SMT** (SAT modulo théories) : SAT enrichi de théories — arithmétique, tableaux, vecteurs de bits, chaînes ; voir la série [Z3-Linq2Z3](../../SymbolicAI/SMT/Z3-Linq2Z3/README.md).
+- **SMT** (SAT modulo théories) : SAT enrichi de théories — arithmétique, tableaux, vecteurs de bits, chaînes ; voir la série [Z3-Linq2Z3](../../SymbolicAI/SolveursSMT/Z3-Linq2Z3/README.md).
 - **CP** (programmation par contraintes) : domaines finis, contraintes globales, propagation ; c'est cette partie.
 
 Bardin, S., Bjørner, N. & Cadar, C. (2019), *Bringing CP, SAT and SMT together: Next Challenges in Constraint Solving* (Dagstuhl Seminar 19062), Dagstuhl Reports 9(2):27 — [doi:10.4230/DagRep.9.2.27](https://doi.org/10.4230/DagRep.9.2.27) — est la référence commune qui pose ce pont. C'est un rapport de séminaire, ni tutoriel ni article de recherche : il cartographie ce que les trois communautés partagent déjà et leurs angles morts.
@@ -190,7 +193,7 @@ La partie illustre ce pont dans le code, à deux endroits. L'étape 6 décrit la
 
 - [Partie 3 : Cas pratiques](../Part3-Cas-pratiques/README.md) met ces techniques au travail sur des problèmes complets.
 - [Sudoku](../../Sudoku/README.md) est une application directe de la résolution par contraintes.
-- [Z3-Linq2Z3](../../SymbolicAI/SMT/Z3-Linq2Z3/README.md) prolonge l'étape 10 du côté SMT, en C#.
+- [Z3-Linq2Z3](../../SymbolicAI/SolveursSMT/Z3-Linq2Z3/README.md) prolonge l'étape 10 du côté SMT, en C#.
 - [Planners](../../SymbolicAI/Planners/README.md) et [Tweety](../../SymbolicAI/Tweety/README.md) poursuivent le raisonnement déclaratif vers la planification et la logique formelle.
 - [Infer](../../Probas/Infer/README.md) aborde les modèles graphiques probabilistes, autre manière de raisonner à partir de dépendances locales.
 - Relire [Search-2](../Part1-Foundations/Search-02-Uninformed-Python.ipynb) après l'étape 2 donne la mesure du saut : la recherche en profondeur y apparaît comme une résolution de contraintes sans propagation.

@@ -2366,6 +2366,19 @@ class _FakeDwell:
             raise self.raises
         return self.verdict
 
+    @staticmethod
+    def parse_pending_message(message):
+        """L'INVERSE du message, delegates au vrai module.
+
+        Le double stands in for `scripts/ci/merge_dwell.py` : il doit donc
+        repondre comme lui sur la surface que l'organe relit pour l'heure
+        de levee (#35729). Le parseur est pur et sans reseau : le prendre
+        tel quel ne rend pas le double moins double, il le rend fidele.
+        """
+        from merge_dwell_decision import parse_pending_message
+
+        return parse_pending_message(message)
+
 
 def test_fork_pr_is_never_held_by_the_dwell_floor(monkeypatch):
     """Une PR de fork sort avant le plancher, meme avec --dwell-min actif."""
@@ -2418,7 +2431,10 @@ def test_dwell_does_not_run_when_ci_is_red(monkeypatch):
 
 
 def test_dwell_red_is_prefixed_so_the_cause_is_readable(capsys, monkeypatch):
-    fake = _FakeDwell(verdict=(False, "tete du 2026-09-07T11:55:00Z, reste 115 min"))
+    fake = _FakeDwell(verdict=(False, (
+        "tete du 2026-09-07T11:55:00Z, 5 min -- plancher 120 min, reste "
+        "115 min ; ecoule a 2026-09-07T13:55:00Z."
+    )))
     monkeypatch.setattr(pr_gate, "_merge_dwell", fake, raising=False)
     monkeypatch.setattr(pr_gate, "wait_and_decide", lambda *_a, **_kw: (0, "PASS"))
 
@@ -2427,11 +2443,19 @@ def test_dwell_red_is_prefixed_so_the_cause_is_readable(capsys, monkeypatch):
     )
     assert code == 1
     captured = capsys.readouterr()
-    assert "DWELL -- tete du 2026-09-07T11:55:00Z" in captured.out
+    # #35729 : le rouge d'un plancher est une ATTENTE, pas une panne. Elle
+    # est nommee EN PREMIER, avec l'heure de levee.
+    assert "DWELL -- EN ATTENTE jusqu'a 2026-09-07T13:55:00Z" in captured.out
+    assert "rien a corriger" in captured.out
+    # la cause du plancher reste dans le message
+    assert "tete du 2026-09-07T11:55:00Z" in captured.out
     # #15472 : le check-run derive du job ne montre que « exit code 1 » sans
-    # annotation — la RAISON du rouge doit etre portee par un ::error:: mot
-    # pour mot (c'est la surface que lisent humains et balayages).
-    assert "::error::[pr-gate] DWELL -- tete du 2026-09-07T11:55:00Z" in captured.err
+    # annotation — la RAISON du rouge doit etre portee par une annotation mot
+    # pour mot (c'est la surface que lisent humains et balayages). Elle est un
+    # AVERTISSEMENT : une attente n'est pas une panne (#35729).
+    assert "::warning::[pr-gate] DWELL -- EN ATTENTE jusqu'a 2026-09-07T13:55:00Z" in captured.err
+    assert "tete du 2026-09-07T11:55:00Z" in captured.err
+    assert "::error::[pr-gate] DWELL" not in captured.err
 
 
 def test_red_ci_verdict_carries_annotation(capsys, monkeypatch):
@@ -2662,7 +2686,7 @@ def test_step_summary_dwell_guides_against_repush(tmp_path, monkeypatch):
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
     dwell_msg = (
         "tete du 2026-09-07T11:55:00Z, 5 min -- plancher 120 min, reste "
-        "115 min, leve au premier balayage suivant 2026-09-07T13:55:00Z. "
+        "115 min ; ecoule a 2026-09-07T13:55:00Z. "
         "Le balayage horaire re-agrege cette jambe."
     )
     fake = _FakeDwell(verdict=(False, dwell_msg))
@@ -2674,7 +2698,8 @@ def test_step_summary_dwell_guides_against_repush(tmp_path, monkeypatch):
     )
     assert code == 1
     text = summary.read_text(encoding="utf-8")
-    assert "DWELL -- tete du 2026-09-07T11:55:00Z" in text
+    # #35729 : l'ATTENTE et son heure de levee en tete du resume.
+    assert "DWELL -- EN ATTENTE jusqu'a 2026-09-07T13:55:00Z" in text
     assert "2026-09-07T13:55:00Z" in text, "the LIFT time, not just minutes"
     assert "Ne pas re-pusher" in text
 
@@ -3086,7 +3111,7 @@ def test_the_two_surfaces_render_the_same_text(tmp_path, monkeypatch):
     )
     dwell_msg = (
         "tete du 2026-09-07T11:55:00Z, 5 min -- plancher 120 min, reste "
-        "115 min, leve au premier balayage suivant 2026-09-07T13:55:00Z."
+        "115 min ; ecoule a 2026-09-07T13:55:00Z."
     )
     monkeypatch.setattr(
         pr_gate, "_merge_dwell", _FakeDwell(verdict=(False, dwell_msg)),
@@ -3097,10 +3122,11 @@ def test_the_two_surfaces_render_the_same_text(tmp_path, monkeypatch):
         ["--repo", "o/r", "--sha", "deadbeef", "--pr", "7", "--dwell-min", "120"]
     )
     assert code == 1
-    body = pr_gate.verdict_body("DWELL -- " + dwell_msg)
-    assert seen["output[summary]"] == body, "check-run: le corps partage"
-    assert "2026-09-07T13:55:00Z" in seen["output[summary]"]
-    assert "Ne pas re-pusher" in seen["output[summary]"]
+    body = seen["output[summary]"]
+    # #35729 : l'ATTENTE et son heure de levee ouvrent le corps partage.
+    assert "EN ATTENTE jusqu'a 2026-09-07T13:55:00Z" in body
+    assert "2026-09-07T13:55:00Z" in body
+    assert "Ne pas re-pusher" in body
     assert body in summary.read_text(encoding="utf-8"), "step summary: le meme corps"
 
 

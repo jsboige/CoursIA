@@ -208,6 +208,43 @@ class TestTriadeCentersWithFixtures:
         jl = load_jlens(jl_path)
         return sae, jl
 
+    def test_window_excludes_initial_positions_for_both_lenses(self, traces):
+        sae, jlens = traces
+        adjusted_sae = TR._position_window(sae, 16)
+        adjusted_jlens = TR._position_window(jlens, 16)
+        for original, adjusted in ((sae, adjusted_sae), (jlens, adjusted_jlens)):
+            for key, entry in original["prompts"].items():
+                for field in ("tokens", "ids", "vals"):
+                    np.testing.assert_array_equal(adjusted["prompts"][key][field], entry[field][16:])
+                assert len(entry["tokens"]) == len(adjusted["prompts"][key]["tokens"]) + 16
+        assert adjusted_jlens["meta"]["first_position"] == 16
+        again = TR._position_window(adjusted_jlens, 16)
+        for key in again["prompts"]:
+            np.testing.assert_array_equal(again["prompts"][key]["tokens"],
+                                          adjusted_jlens["prompts"][key]["tokens"])
+        with pytest.raises(ValueError, match="origine"):
+            TR._position_window(adjusted_jlens, 0)
+
+    def test_mismatched_tokens_are_rejected(self, traces):
+        sae, jlens = traces
+        key = next(iter(sae["prompts"].keys() & jlens["prompts"].keys()))
+        altered = {**jlens, "prompts": dict(jlens["prompts"])}
+        entry = dict(altered["prompts"][key])
+        entry["tokens"] = entry["tokens"].copy()
+        entry["tokens"][16] = "MISMATCH"
+        altered["prompts"][key] = entry
+        with pytest.raises(ValueError, match="tokens désalignés"):
+            TR.triade_centers(sae, altered)
+
+    def test_historical_window_is_explicit(self, traces):
+        sae, jlens = traces
+        historical = TR.triade_centers(sae, jlens, first_position=0, n_control=2)
+        adjusted = TR.triade_centers(sae, jlens, n_control=2)
+        for key in historical.keys() & adjusted.keys():
+            assert historical[key]["first_position"] == 0
+            assert adjusted[key]["first_position"] == 16
+            assert historical[key]["T"] == adjusted[key]["T"] + 16
+
     def test_returns_one_entry_per_shared_prompt(self, traces):
         sae, jl = traces
         per = TR.triade_centers(sae, jl, k=64, q=0.9, persistence=3,

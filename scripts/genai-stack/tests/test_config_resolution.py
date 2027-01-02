@@ -68,3 +68,37 @@ def test_a_foreign_config_is_replaced_by_the_same_genai_object(monkeypatch):
     loaded[0].bind_genai_config()
 
     assert sys.modules["config"] is before
+
+
+def test_runtest_setup_rebinds_a_foreign_config(monkeypatch):
+    """Avant chaque cas, `pytest_runtest_setup` re-attache le `config` de genai-stack.
+
+    Un `config` etranger pose dans `sys.modules` (celui d'un autre paquet du
+    depot importe sur le meme worker xdist) est remplace par le module
+    genai-stack avant l'execution du cas. L'item porte un `path` situe dans
+    ce dossier : vider le crochet `pytest_runtest_setup` laisse le module
+    etranger en place et ce temoin echoue.
+    """
+    import types
+
+    import config as before
+
+    # Le conftest de ce dossier tel que pytest l'a charge (son nom de module
+    # depend du mode d'import) : le recharger par chemin creerait un second etat.
+    conftest_file = TESTS_DIR / "conftest.py"
+    loaded = [
+        module for module in list(sys.modules.values())
+        if getattr(module, "__file__", None) and Path(module.__file__).resolve() == conftest_file
+    ]
+    assert loaded, "conftest de genai-stack non charge"
+
+    class _Item:
+        path = TESTS_DIR / "test_config_resolution.py"
+
+    foreign = types.ModuleType("config")
+    monkeypatch.setitem(sys.modules, "config", foreign)
+
+    loaded[0].pytest_runtest_setup(_Item())
+
+    assert sys.modules["config"] is before
+    assert sys.modules["config"] is not foreign

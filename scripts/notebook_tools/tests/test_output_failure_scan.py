@@ -52,6 +52,7 @@ MOVED_CONSTANTS = {
     "CAPABILITY_WITNESS_PATTERNS",
     "_TRACE_LINE_MARKERS",
     "SKIP_MARK",
+    "PRIVATE_ADDRESS_RE",
 }
 
 GPU_SRC = "print(info)\nprint(f'VRAM utilisee : {v:.2f} GB')"
@@ -141,7 +142,42 @@ def test_scan_ignores_markdown_and_empty_notebook():
     md = _nb(_cell("graphviz non disponible", cell_type="markdown"))
     assert mod.scan(md)["TOOL_FAILURE"] == []
     assert mod.scan(None) == {"TOOL_FAILURE": [], "MACHINE_PATH": [],
-                              "DECLARED_FALLBACK": [], "PROGRAM_LITERAL": []}
+                              "DECLARED_FALLBACK": [], "PROGRAM_LITERAL": [],
+                              "PRIVATE_ADDRESS": []}
+
+
+# --- #33244: adresse privee, source et sortie ------------------------------
+
+def test_private_address_fires_on_source_default_and_httpx_output():
+    src = "vllm_base = os.environ.get('VLLM_BASE_URL') or \"http://192.168.1.10:5002/v1\""
+    out = _stream('INFO:httpx:HTTP Request: POST http://192.168.1.10:5002/v1/'
+                  'chat/completions "HTTP/1.1 200 OK"')
+    got = mod.scan(_nb(_cell(src, [out])))
+    assert [m for _, m in got["PRIVATE_ADDRESS"]] == [
+        "192.168.1.10", "192.168.1.10"]
+
+
+def test_private_address_scans_markdown_prose():
+    md = _nb(_cell("l'hote (hote-exemple -> 192.168.1.11) se resolut",
+                   cell_type="markdown"))
+    assert len(mod.scan(md)["PRIVATE_ADDRESS"]) == 1
+
+
+def test_private_address_covers_172_and_10_with_port_or_path():
+    for line in ("http://172.20.3.4:5000", "http://172.31.255.255:443",
+                 "http://10.2.3.4:8000", "http://10.2.3.4/v1"):
+        assert mod.scan(_nb(_cell("print(x)", [_stream(line)])))["PRIVATE_ADDRESS"], line
+
+
+def test_private_address_exempts_docker_internal_and_version_strings():
+    for line in ("http://172.17.0.1:2375", "http://172.18.2.3:2375",
+                 "http://192.168.112.5:2375",
+                 "warning: Version=10.0.0.0, Culture=neutral",
+                 # borne documentee : 10. nu, sans port ni chemin.
+                 "hote 10.0.0.5 dans le reseau",
+                 "adresse publique 8.8.8.8:53",
+                 "http://172.32.0.1:5000"):
+        assert mod.scan(_nb(_cell("print(x)", [_stream(line)])))["PRIVATE_ADDRESS"] == [], line
 
 
 # --- iterateurs et vues textuelles -----------------------------------------

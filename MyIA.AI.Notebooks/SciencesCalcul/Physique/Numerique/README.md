@@ -47,7 +47,7 @@ Que compare-t-on dans une cellule traversée par le choc ? Le solveur en conserv
 
 **Sur le choc**, les trois ordres restent proches de un. La variation totale, somme des écarts absolus entre voisins, révèle ce que cette pente cache. Pour MUSCL, elle reste à 0,8 sur les grilles essayées. Pour Richtmyer, elle dépasse sa valeur initiale et le profil oscille au-delà du maximum exact.
 
-**Dans la raréfaction**, avec un nombre de Courant de 0,4, les ordres de MUSCL et de Richtmyer valent 0,988 et 0,980. Même en limitant la mesure à l’intérieur de l’éventail, on obtient 0,980 et 0,967. Où trouver alors une solution assez régulière ?
+**Dans la raréfaction**, avec un nombre de Courant de 0,4, les ordres de MUSCL et de Richtmyer valent 0,999 et 0,959. Même en limitant la mesure à l’intérieur de l’éventail, on obtient 1,003 et 0,956. Où trouver alors une solution assez régulière ?
 
 ![À t = 0,15, pour N = 400, les profils de Godunov, MUSCL et Richtmyer suivent de près la référence lisse de Burgers.](assets/readme/ordre.png)
 

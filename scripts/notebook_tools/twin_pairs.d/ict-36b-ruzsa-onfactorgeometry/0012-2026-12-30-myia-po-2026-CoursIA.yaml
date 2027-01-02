@@ -1,0 +1,12 @@
+date: '2026-12-30'
+by: myia-po-2026:CoursIA
+python_sha: 286965a3e8a41fb18a67bdefe8b8f1c8472d9e6c
+csharp_sha: dc3124498fe035b81dccaf9218faaba0e1256874
+content_python_sha: f1f27d8d6539868f76f6d2e98059b6e0a0c5b2b32703afe7203f8ea9b7f5f570
+content_csharp_sha: 7c87ddeabc01a3b5d87a58dbccc4440814bfaee572baa72b1dc8e240af08b6a7
+rust_sha: 8dbbd990ead946d9a1b41f7c765aea685f209189
+content_rust_sha: 347c32dc848c68d222a304eeacca4997039e029f5cfce39023b442258a6c1194
+reason: '2026-12-30 : synthese (cellule 17, markdown) des deux carnets alignee sur
+  la sortie committee de la cellule 9 (hash LSB 0.072061 au lieu de 0.066838) ; edition
+  markdown seule, aucune re-execution ; pivot iit.csv rafraichi'
+audit_kind: manual

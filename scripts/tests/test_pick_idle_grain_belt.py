@@ -3606,7 +3606,8 @@ def test_belt_arms_the_pool_ceiling_before_the_pool_load(monkeypatch, capsys):
     pig._BELT_DEADLINE[0] = None
     try:
         rc = pig.main(["--lane", "myia-po-2025:CoursIA", "--belt",
-                       "--belt-time-budget", "60", "--json"])
+                       "--belt-time-budget", "60", "--red-budget", "0",
+                       "--json"])
         assert rc == 0
         assert seen["deadline"] == pytest.approx(
             3000.0 + pig._belt_pool_ceiling()), (
@@ -3809,6 +3810,58 @@ def test_main_runs_the_repair_phase_inside_its_own_deadline(monkeypatch):
         nits.NITS_PASS_BUDGET_S = previous_budget
         nits._NITS_PASS_DEADLINE = None
     _ = clock
+
+
+def test_command_deadline_survives_belt_clock_disarm(monkeypatch):
+    """#28114 : le plafond commande survit aux clocks internes du tapis."""
+    _patched_clock(monkeypatch, start=3000.0)
+    seen = {}
+
+    def fake_main(argv):
+        seen["command"] = pig._COMMAND_DEADLINE[0]
+        seen["belt_before"] = pig._BELT_DEADLINE[0]
+        pig._arm_belt_run_clock(240)
+        seen["belt_armed"] = pig._BELT_DEADLINE[0]
+        pig._disarm_belt_run_clock()
+        seen["belt_after_disarm"] = pig._BELT_DEADLINE[0]
+        return 0
+
+    monkeypatch.setattr(pig, "_main_without_command_deadline", fake_main)
+    pig._COMMAND_DEADLINE[0] = None
+    pig._BELT_DEADLINE[0] = None
+    try:
+        assert pig.main(["--lane", "myia-po-2024:CoursIA",
+                         "--red-budget", "30"]) == 0
+        assert seen["command"] == pytest.approx(3030.0)
+        assert seen["belt_before"] == pytest.approx(3030.0)
+        assert seen["belt_armed"] == pytest.approx(3030.0)
+        assert seen["belt_after_disarm"] == pytest.approx(3030.0)
+        assert pig._COMMAND_DEADLINE[0] is None
+        assert pig._BELT_DEADLINE[0] is None
+    finally:
+        pig._COMMAND_DEADLINE[0] = None
+        pig._BELT_DEADLINE[0] = None
+
+
+def test_red_budget_zero_keeps_full_command_unbounded(monkeypatch):
+    """L'option 0 laisse intact le comportement sans mur de commande."""
+    _patched_clock(monkeypatch, start=4000.0)
+    seen = {}
+
+    def fake_main(argv):
+        seen["command"] = pig._COMMAND_DEADLINE[0]
+        seen["belt"] = pig._BELT_DEADLINE[0]
+        return 0
+
+    monkeypatch.setattr(pig, "_main_without_command_deadline", fake_main)
+    pig._COMMAND_DEADLINE[0] = None
+    pig._BELT_DEADLINE[0] = None
+    try:
+        assert pig.main(["--red-budget", "0"]) == 0
+        assert seen == {"command": None, "belt": None}
+    finally:
+        pig._COMMAND_DEADLINE[0] = None
+        pig._BELT_DEADLINE[0] = None
 
 
 def test_belt_withdraws_candidate_covered_by_open_pr():
