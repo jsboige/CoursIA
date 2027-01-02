@@ -105044,7 +105044,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-Dissociation-DehaeneF2-SelfReport
 
 - **[ICT-36 — FLens, geometrie factorisee](ICT-36-FLens-FactoredGeometry-Python.ipynb)** : l'entree de la famille FLens -- les sous-espaces factoriels d'un generateur synthetique a verite terrain, mesures par overlap avec hypotheses pre-enregistrees.
 - **[ICT-0 — Cadrage de la serie](../ICT-0-Framing.md)** : le principe directeur de la serie ICT.",,,,,,,,d554f3723767e69f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,8928045b,markdown,fr,58ee6d0e3f50db9e,"# Tete-a-tete SAE <-> J-space -- les deux lentilles du workspace global sur Qwen3.5-9B-Base (couche 16)
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,8928045b,markdown,fr,58ee6d0e3f50db9e,"# Tete-a-tete SAE <-> J-space -- les deux lentilles du workspace global sur Qwen3.5-9B-Base (couche 16)
 
 **Navigation** : [Index](README.md) | [<< ICT-24 WorkspaceIgnition](ICT-24-WorkspaceIgnition-Python.ipynb) | [ICT-21 SAE Trajectoires >>](ICT-21-SAETrajectoires-Python.ipynb)
 
@@ -105056,8 +105056,8 @@ L'article d'Anthropic *Global Workspace in Claude* (2025) identifie le **workspa
 
 > **Question fondatrice.** *Sur la même couche (16) du même modèle (Qwen3.5-9B-Base), les deux lentilles -- SAE et J-space -- identifient-elles les mêmes positions/token comme ""workspace"", et separaient-elles les mêmes regimes de prompts ?*
 ",,,,,,,,58ee6d0e3f50db9e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,statut-epistemique,markdown,fr,db026a721b8f3023,> **Statut épistémique** — **reproduit dans le modèle** : SAE Qwen-Scope ≠ jacobien J-Lens neuronpedia sur le même modèle. Portée et détail dans la [matrice de dissociations](../../../../docs/ict/dissociations-matrix.md).,,,,,,,,db026a721b8f3023,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,e4c78fa7,markdown,fr,d6377223424033cd,"## Objectifs d'apprentissage
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,statut-epistemique,markdown,fr,db026a721b8f3023,> **Statut épistémique** — **reproduit dans le modèle** : SAE Qwen-Scope ≠ jacobien J-Lens neuronpedia sur le même modèle. Portée et détail dans la [matrice de dissociations](../../../../docs/ict/dissociations-matrix.md).,,,,,,,,db026a721b8f3023,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,e4c78fa7,markdown,fr,d6377223424033cd,"## Objectifs d'apprentissage
 
 A la fin de ce notebook, vous saurez :
 1. **Charger deux familles de lentilles** (SAE Qwen-Scope et J-Lens Anthropic) sur le même substrat pre-extrait, en respectant le garde-fou anti-melange (`meta[""lens""]`).
@@ -105072,7 +105072,7 @@ A la fin de ce notebook, vous saurez :
 
 ### Durée estimee : 35 minutes
 ",,,,,,,,d6377223424033cd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,71824809,markdown,fr,2d70f977d8db7245,"## Garde-fous d'honnetete (a lire avant les chiffres)
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,71824809,markdown,fr,2d70f977d8db7245,"## Garde-fous d'honnetete (a lire avant les chiffres)
 
 Ces cinq garde-fous conditionnent la lecture de chaque résultat. Ils sont issus de la docstring de `ict/jlens_traces.py` et de `ict/workspace.py`.
 
@@ -105082,7 +105082,7 @@ Ces cinq garde-fous conditionnent la lecture de chaque résultat. Ils sont issus
 4. **Observationnel, pas interventionnel.** Ce notebook mesure des **correspondances** (correlations de concentration, separation des jeux). Il n'etablit **pas** qu'une lentille cause l'autre, ni que le workspace existe -- seulement si les deux lentilles *convergent* ou *divergent* sur les mêmes positions.
 5. **Qwen n'est pas Claude.** Nous mesurons Qwen3.5-9B-Base a poids ouverts (avantage pédagogique : reproductible). Les seuils d'Anthropic (<10 %, ~100x) sont mesures sur Claude et **ne sont pas importes comme attendus**.
 ",,,,,,,,2d70f977d8db7245,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,5fa215ee,markdown,fr,a515c10d4677c37a,"## Architecture : GPU confine, banc numpy-only
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,5fa215ee,markdown,fr,a515c10d4677c37a,"## Architecture : GPU confine, banc numpy-only
 
 ```
   extraction GPU (torch, confinee aux scripts extract_*)
@@ -105104,11 +105104,11 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,
 - Le `torch`/`transformers` est **confine au pipeline d'extraction** ; les traces reviennent en `.npz` et tout ce notebook est **numpy-only**.
 - Le garde-fou anti-melange (`ict.jlens_traces.load_traces`) **refuse** une trace SAE (et inversement) via `meta[""lens""]`.
 ",,,,,,,,a515c10d4677c37a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,27eeeaf5,markdown,fr,9154fa9b9296e908,"## 1. Chargement des traces -- les DEUX lentilles, trained + contrôle
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,27eeeaf5,markdown,fr,9154fa9b9296e908,"## 1. Chargement des traces -- les DEUX lentilles, trained + contrôle
 
 On charge les quatre fixtures pre-extraites : SAE (ICT-21) et J-Lens (ICT-24), chacune en variante **trained** et **control** (permutation seedee des lignes d'input embeddings). Les deux extracteurs ont tourne sur les **mêmes 5 jeux x 4 prompts** (code_python, prose_fr, dialogue, math, narrative_en), soit 2 699 positions identiques.
 ",,,,,,,,9154fa9b9296e908,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,canon-ict-root,code,fr,74a7173355b5413a,"# Racine canonique de la serie : remonte les parents depuis le dossier du
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,canon-ict-root,code,fr,74a7173355b5413a,"# Racine canonique de la serie : remonte les parents depuis le dossier du
 # notebook jusqu'au package ict/, puis en derive les dossiers de donnees.
 # La serie reste executable depuis sa racine comme depuis le dossier d'une
 # sous-serie (arbitrage #4362, preparation de l'arc A).
@@ -105127,7 +105127,7 @@ RUNS_DIR = ICT_ROOT / ""runs""
 SCRIPTS_DIR = ICT_ROOT / ""scripts""
 print(f""racine ict : {ICT_ROOT.name}"")
 ",,,,,,,,74a7173355b5413a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,b02a4bd5,code,fr,0082b944daf12dd4,"import json, os, sys
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,b02a4bd5,code,fr,0082b944daf12dd4,"import json, os, sys
 from pathlib import Path
 
 import numpy as np
@@ -105152,11 +105152,11 @@ traces[(""jlens"", ""trained"")] = jt.load_traces(NPZ[(""jlens"", ""trained"")])
 traces[(""jlens"", ""control"")] = jt.load_traces(NPZ[(""jlens"", ""control"")])
 print(""4 traces chargees :"", {k: v[""meta""][""variant""] for k, v in traces.items()})
 ",,,,,,,,0082b944daf12dd4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,e359cd23,markdown,fr,7788678133947aa6,"## 2. Vérification des metadonnees -- couche 16, type de lentille, dimension
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,e359cd23,markdown,fr,7788678133947aa6,"## 2. Vérification des metadonnees -- couche 16, type de lentille, dimension
 
 On confirme que les deux lentilles sont bien a la **couche 16**, qu'elles portent le bon **type** (`meta[""lens""]`), et surtout que leurs **espaces de features sont différents** (`d_sae`). On verifie aussi que les **positions/token sont alignes** entre les deux lentilles (mêmes prompts).
 ",,,,,,,,7788678133947aa6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,4b4ac6ae,code,fr,f28ad81e870ee4c0,"SETS = sorted({s for s, _ in traces[(""sae"", ""trained"")][""prompts""]})
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,4b4ac6ae,code,fr,f28ad81e870ee4c0,"SETS = sorted({s for s, _ in traces[(""sae"", ""trained"")][""prompts""]})
 
 def meta_row(lens, variant):
     m = traces[(lens, variant)][""meta""]
@@ -105188,7 +105188,7 @@ aligned = all(
 )
 print(""tokens token-a-token alignes sur les"", len(keys_sae), ""prompts :"", aligned)
 ",,,,,,,,f28ad81e870ee4c0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,65a171ce,markdown,fr,d627986a82e396c1,"### Interprétation : deux lentilles, deux espaces, même couche
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,65a171ce,markdown,fr,d627986a82e396c1,"### Interprétation : deux lentilles, deux espaces, même couche
 
 | Aspect | SAE (ICT-21) | J-Lens (ICT-24) |
 |--------|--------------|-----------------|
@@ -105200,13 +105200,13 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,
 
 Les positions/token sont **alignees** : on peut comparer les deux lentilles position par position (2699 positions), mais **jamais feature par feature** -- les espaces sont disjoints. C'est le point de départ methodologique de toute la suite.
 ",,,,,,,,d627986a82e396c1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,823fe0fe,markdown,fr,2cbd33a39ba1df98,"## 3. Activation moyenne par jeu et features differentielles (chaque lentille)
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,823fe0fe,markdown,fr,2cbd33a39ba1df98,"## 3. Activation moyenne par jeu et features differentielles (chaque lentille)
 
 Pour chaque lentille, on calcule le vecteur d'**activation moyenne** [d_sae] par jeu de prompts (`mean_activation_by_set`), puis les **features differentielles** : le top-64 des coordonnees qui *discriminent les regimes* (variance inter-jeux de l'activation moyenne), plutot que les plus actives en absolu (qui seraient dominees par la ponctuation/formatage).
 
 > **Pourquoi on ne compare pas directement ces vecteurs.** Les vecteurs moyens vivent dans des espaces de dimensions différentes (65 536 vs 248 320) et de **nature différente**. Les ""features differentielles"" du SAE sont des indices de features opakes ; celles du J-Lens sont des token-IDs du vocabulaire. On les rapporte **separement**, la métrique croisee viendra dans la section 5.
 ",,,,,,,,2cbd33a39ba1df98,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,91b9eed2,code,fr,09cd10f6671b7f70,"K_DIFF = 64   # nombre de features differentielles (schema amende #5101)
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,91b9eed2,code,fr,09cd10f6671b7f70,"K_DIFF = 64   # nombre de features differentielles (schema amende #5101)
 
 means  = {(l, v): st.mean_activation_by_set(traces[(l, v)]) for l in (""sae"",""jlens"") for v in (""trained"",""control"")}
 diffs  = {(l, v): st.differential_features(traces[(l, v)], k=K_DIFF)
@@ -105222,11 +105222,11 @@ for lens in (""sae"", ""jlens""):
               f""nonzero={int((profile != 0).sum())}/{K_DIFF}"")
     print()
 ",,,,,,,,09cd10f6671b7f70,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,ffff626e,markdown,fr,b4eb706987c1992d,"## 4. Lecture qualitative : que distingue chaque lentille ?
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,ffff626e,markdown,fr,b4eb706987c1992d,"## 4. Lecture qualitative : que distingue chaque lentille ?
 
 On visualise, pour chaque lentille, le **profil d'activation moyen par jeu** projete sur les features differentielles (une heatmap sets x features). Visuellement : quelles lentilles *separent* le mieux les jeux ?
 ",,,,,,,,b4eb706987c1992d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,d989d072,code,fr,c9e5195d70db6a36,"fig, axes = plt.subplots(1, 2, figsize=(13, 4.2), sharey=True)
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,d989d072,code,fr,c9e5195d70db6a36,"fig, axes = plt.subplots(1, 2, figsize=(13, 4.2), sharey=True)
 for ax, lens in zip(axes, (""sae"", ""jlens"")):
     feat = diffs[(lens, ""trained"")]
     mat = np.stack([means[(lens, ""trained"")][s][feat] for s in SETS])  # [n_sets, K_DIFF]
@@ -105241,7 +105241,7 @@ plt.colorbar(im, ax=axes, fraction=0.02, label=""z-score"")
 plt.suptitle(""Profils differentiels par lentille -- chaque lentille separe-t-elle les jeux ?"", y=1.02)
 plt.show()
 ",,,,,,,,c9e5195d70db6a36,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,4eee8ef1,markdown,fr,92eefd708ee3c21c,"## 5. Comparaison croisee -- métrique dans l'espace partage (positions/token)
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,4eee8ef1,markdown,fr,92eefd708ee3c21c,"## 5. Comparaison croisee -- métrique dans l'espace partage (positions/token)
 
 Puisqu'on ne peut pas croiser feature-a-feature (espaces disjoints), on compare les deux lentilles dans le **seul espace partage** : celui des **positions/token** (les 2 699 positions, identiques entre lentilles).
 
@@ -105251,7 +105251,7 @@ Pour chaque position, on calcule le **coefficient de Gini** de son vecteur top-5
 
 **Ce que la métrique teste** : si les deux lentilles identifient le *même* workspace, les *mêmes* positions devraient être concentrees dans le SAE et dans le J-Lens. On calcule donc la **correlation de Pearson** des vecteurs de concentration position-par-position entre les deux lentilles.
 ",,,,,,,,92eefd708ee3c21c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,8e50e7a1,code,fr,c28dbf24756fa5f8,"def concentration_series(traces_dict, lens, variant, metric=""gini""):
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,8e50e7a1,code,fr,c28dbf24756fa5f8,"def concentration_series(traces_dict, lens, variant, metric=""gini""):
     """"""Pour chaque position, un scalaire de concentration sur son top-50.""""""
     pieces = []
     for s in SETS:
@@ -105285,11 +105285,11 @@ print(f""  JLENS trained : mean={conc[('jlens','trained')].mean():.4f}  std={con
 print(f""  Pearson(SAE, J-Lens) TRAINED = {r_trained:+.4f}"")
 print(f""  Pearson(SAE, J-Lens) CONTROL = {r_control:+.4f}"")
 ",,,,,,,,c28dbf24756fa5f8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,d89c056b,markdown,fr,bbb719b33a049164,"### Visualisation : nuage concentration SAE vs J-Lens (trained)
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,d89c056b,markdown,fr,bbb719b33a049164,"### Visualisation : nuage concentration SAE vs J-Lens (trained)
 
 Chaque point est une position. Si les deux lentilles convergeaient vers le même workspace, on verrait une **structure nette** (nuage diagonal ou amas distincts). Un nuage diffus signale une **divergence** : les deux lentilles s'allument sur des positions différentes.
 ",,,,,,,,bbb719b33a049164,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,fa039a81,code,fr,680f951936277fcd,"fig, axes = plt.subplots(1, 2, figsize=(12, 4.6))
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,fa039a81,code,fr,680f951936277fcd,"fig, axes = plt.subplots(1, 2, figsize=(12, 4.6))
 for ax, v, r in zip(axes, (""trained"", ""control""), (r_trained, r_control)):
     # couleur par jeu pour reperer une eventuelle structure par regime
     col = np.concatenate([np.full(traces[(""sae"",v)][""prompts""][(s,i)][""vals""].shape[0], j)
@@ -105301,11 +105301,11 @@ for ax, v, r in zip(axes, (""trained"", ""control""), (r_trained, r_control)):
 plt.suptitle(""Tete-a-tete position-par-position : les deux lentilles s'allument-elles sur les memes positions ?"", y=1.02)
 plt.show()
 ",,,,,,,,680f951936277fcd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,06d1bf4c,markdown,fr,e26287a3955ceac5,"## 6. Separation des jeux -- les deux lentilles decoupent-elles le même espace de regimes ?
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,06d1bf4c,markdown,fr,e26287a3955ceac5,"## 6. Separation des jeux -- les deux lentilles decoupent-elles le même espace de regimes ?
 
 La concentration position-par-position est une métrique *locale*. On ajoute une métrique *globale* : pour chaque lentille, on construit la **matrice de separation des jeux** (distance cosinus entre vecteurs moyens par jeu, projetes sur les features differentielles). Si les deux lentilles decoupent l'espace des regimes de la même facon, leurs matrices de separation doivent être **correlees**.
 ",,,,,,,,e26287a3955ceac5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,59e45ccb,code,fr,7a9751f5607c7143,"def set_separation_matrix(lens, variant):
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,59e45ccb,code,fr,7a9751f5607c7143,"def set_separation_matrix(lens, variant):
     """"""Matrice [n_sets, n_sets] de distance cosinus entre profils moyens par jeu
     projetes sur les K_DIFF features differentielles de CETTE lentille.""""""
     feat = diffs[(lens, variant)]
@@ -105336,14 +105336,14 @@ plt.suptitle(f""Decoupage des regimes -- correlation inter-lentilles r = {r_sep:
 plt.show()
 print(f""Pearson(matrices de separation SAE, J-Lens) = {r_sep:+.4f}"")
 ",,,,,,,,7a9751f5607c7143,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,641da141,markdown,fr,f65933c0fe6d56a7,"## 7. Ablation contrôle -- les deux lentilles se degradent-elles pareil ?
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,641da141,markdown,fr,f65933c0fe6d56a7,"## 7. Ablation contrôle -- les deux lentilles se degradent-elles pareil ?
 
 Le **contrôle** est une permutation seedee des lignes d'input embeddings : un modèle nul sans structure linguistique. Un signal réel doit **se degrader** sur le contrôle. On verifie deux choses :
 
 1. **Degradation individuelle** : le top-logit moyen (J-Lens) et l'activation moyenne (SAE) chutent-ils sur le contrôle ?
 2. **Degradation croisee** : la correlation de concentration SAE <-> J-Lens chute-t-elle pareil sur le contrôle ? Si oui, l'ablation valide le signal croise ; si les deux lentilles repondent differemment a la permutation, c'est une **divergence de robustesse** a signaler.
 ",,,,,,,,f65933c0fe6d56a7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,2767105d,code,fr,3c060023c18d9747,"# 1. Degradation individuelle
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,2767105d,code,fr,3c060023c18d9747,"# 1. Degradation individuelle
 def topk_stats(lens, variant):
     vals = np.concatenate([traces[(lens,variant)][""prompts""][(s,i)][""vals""].astype(np.float64).ravel()
                            for s in SETS for i in range(4)])
@@ -105367,7 +105367,7 @@ if delta > 0:
 else:
     print(""  -> Le signal croise NE se degrade pas sur le controle : diverge de robustesse a interpreter."")
 ",,,,,,,,3c060023c18d9747,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,3dbfb480,markdown,fr,30cacd2e9fe88215,"### Interprétation : lecture honnête du contrôle
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,3dbfb480,markdown,fr,30cacd2e9fe88215,"### Interprétation : lecture honnête du contrôle
 
 | Indice | Attendu si signal réel | Ce qu'on observe |
 |--------|------------------------|------------------|
@@ -105377,7 +105377,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,
 
 **Ce que le contrôle ne prouve pas.** Une degradation du signal croise sur le contrôle confirme que la correspondance SAE <-> J-Lens **depend de la structure linguistique** -- pas qu'une lentille *cause* l'autre, ni que le workspace existe. C'est un **blinding** de l'ablation, pas une preuve causale (qui exigerait le Gate 24, phase GPU).
 ",,,,,,,,30cacd2e9fe88215,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,6684906d,markdown,fr,9fb7f42f068af9a2,"## 8. Discussion HONNETE -- divergence sémantique des deux lentilles
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,6684906d,markdown,fr,9fb7f42f068af9a2,"## 8. Discussion HONNETE -- divergence sémantique des deux lentilles
 
 Ce tete-a-tete compare deux représentations de **nature mathematique différente**. Il faut le dire explicitement, sans les vendre comme equivalentes.
 
@@ -105409,13 +105409,13 @@ Il n'existe pas de **passerelle naturelle** entre une feature SAE et un token-ID
 | Les deux lentilles decoupent ou non les **mêmes regimes** | Que le workspace global existe |
 | La correspondance **depend de la structure linguistique** (contrôle) | Une equivalence des représentations |
 ",,,,,,,,9fb7f42f068af9a2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,e84ad491,markdown,fr,655deeb0788f8603,"## Exercice 1 -- métrique alternative : part du top-1
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,e84ad491,markdown,fr,655deeb0788f8603,"## Exercice 1 -- métrique alternative : part du top-1
 
 La concentration Gini du top-50 mesure l'inegalite globale. Une métrique plus brute est la **part du top-1** (top-1 / somme du top-50) : quelle fraction de l'activation tient en une seule direction. Recalculer la correlation croisee SAE <-> J-Lens avec cette métrique et comparer au Gini.
 
 **Indices.** `# Étape 1` : utiliser `concentration_series(..., metric=""top1_share"")` déjà définie. `# Étape 2` : recalculer Pearson trained et control. `# Étape 3` : le verdict (convergence/divergence) est-il robuste au choix de la métrique ?
 ",,,,,,,,655deeb0788f8603,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,d48ee785,code,fr,bbb73435be65c2f3,"# Exercice 1 : part du top-1 comme metrique de concentration alternative
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,d48ee785,code,fr,bbb73435be65c2f3,"# Exercice 1 : part du top-1 comme metrique de concentration alternative
 # TODO etudiant :
 #  - Etape 1 : conc_top1 = {(l,v): concentration_series(traces, l, v, ""top1_share"") ...}
 #  - Etape 2 : r_t1_trained = pearson(...) , r_t1_control = pearson(...)
@@ -105423,13 +105423,13 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,
 resultats_ex1 = None  # TODO etudiant
 print(""Exercice a completer"")
 ",,,,,,,,bbb73435be65c2f3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,a553d1ee,markdown,fr,22f18556d03646c8,"## Exercice 2 -- stabilite de la correlation croisee au nombre de features differentielles
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,a553d1ee,markdown,fr,22f18556d03646c8,"## Exercice 2 -- stabilite de la correlation croisee au nombre de features differentielles
 
 La matrice de separation des jeux (section 6) depend de `K_DIFF` (fixe a 64). Recalculer la correlation inter-lentilles des matrices de separation pour `K_DIFF` in {16, 32, 64, 128} et tracer la courbe. Le verdict (les deux lentilles decoupent-elles pareil ?) est-il stable ?
 
 **Indices.** `# Étape 1` : boucler `st.differential_features(traces[(l,""trained"")], k=K)` pour K in {16,32,64,128}. `# Étape 2` : reconstruire la matrice de separation et extraire la correlation inter-lentilles. `# Étape 3` : tracer r_sep vs K et conclure.
 ",,,,,,,,22f18556d03646c8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,50f870bb,code,fr,3873b4f804c2600a,"# Exercice 2 : stabilite de la separation inter-lentilles vs K_DIFF
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,50f870bb,code,fr,3873b4f804c2600a,"# Exercice 2 : stabilite de la separation inter-lentilles vs K_DIFF
 # TODO etudiant :
 #  - Etape 1 : pour K in (16, 32, 64, 128), recalculer diffs puis set_separation_matrix.
 #  - Etape 2 : collecter r_sep(K) = pearson(triangulaire SAE, triangulaire J-Lens).
@@ -105437,13 +105437,13 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,
 resultats_ex2 = None  # TODO etudiant
 print(""Exercice a completer"")
 ",,,,,,,,3873b4f804c2600a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,3c790195,markdown,fr,d92a30f544b9a7ff,"## Exercice 3 -- decodage des token-IDs differentiels du J-Lens
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,3c790195,markdown,fr,d92a30f544b9a7ff,"## Exercice 3 -- decodage des token-IDs differentiels du J-Lens
 
 Les features differentielles du J-Lens sont des **token-IDs** du vocabulaire de desembedding (contrairement aux features SAE qui sont opakes). En principe, ils sont **interpretables**. Ce notebook reste numpy-only (pas de tokenizer charge), mais l'exercice consiste a esquiver la procedure de decodage : charger le tokenizer de `Qwen/Qwen3.5-9B-Base` via `transformers`, decoder les top-20 token-IDs differentiels du J-Lens trained, et repérer si certains tokens ont un sens linguistique evident par regime (ex. tokens de code pour `code_python`).
 
 **Indices.** `# Étape 1` : `from transformers import AutoTokenizer; tok = AutoTokenizer.from_pretrained(""Qwen/Qwen3.5-9B-Base"")`. `# Étape 2` : pour chaque jeu, prendre les token-IDs les plus actifs du J-Lens dans le profil differentiel. `# Étape 3` : decoder et repérer les regularites par regime.
 ",,,,,,,,d92a30f544b9a7ff,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,aa4fe6a0,code,fr,c26581313a814979,"# Exercice 3 : decodage des token-IDs differentiels du J-Lens (requiert transformers, optionnel)
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,aa4fe6a0,code,fr,c26581313a814979,"# Exercice 3 : decodage des token-IDs differentiels du J-Lens (requiert transformers, optionnel)
 # TODO etudiant :
 #  - Etape 1 : charger le tokenizer de Qwen3.5-9B-Base (hors numpy-only, GPU non requis).
 #  - Etape 2 : pour chaque jeu, extraire les top-20 token-IDs les plus actifs du J-Lens trained.
@@ -105451,7 +105451,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,
 resultats_ex3 = None  # TODO etudiant
 print(""Exercice a completer"")
 ",,,,,,,,c26581313a814979,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,b6e7d527,markdown,fr,ba013531f1a3ef3f,"## 9. Conrep : sharedness (S_b) et idiosyncrasie (I_b) d'un espace de représentations
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,b6e7d527,markdown,fr,ba013531f1a3ef3f,"## 9. Conrep : sharedness (S_b) et idiosyncrasie (I_b) d'un espace de représentations
 
 Les sections 1 a 8 comparent deux **lentilles** (deux instruments d'observation). Cette section change de question : au lieu de comparer deux instruments sur un même modèle, on **interroge la structure interne d'un espace de représentations** -- le framework *conrep* (Durstewitz & Buehler, arXiv 2610.15496 ; Durstewitz, arXiv 2610.25184), dont le plan d'analyse est pre-enregistre (OSF `czxqe`).
 
@@ -105503,7 +105503,7 @@ delta_ij = (1 - cos(v_i, v_j)) / 2     dans [0, 1]
 ```
 
 Le facteur 1/2 place la dissimilarite dans `[0, 1]` : c'est l'échelle sur laquelle `S_b = 1 - alpha_b` est une proportion.",,,,,,,,ba013531f1a3ef3f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,fd993df4,code,fr,6d5db45e38ad1a0c,"# ----------------------------------------------------------------------------
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,fd993df4,code,fr,6d5db45e38ad1a0c,"# ----------------------------------------------------------------------------
 # Cadre conrep : estimateurs S_b et I_b conformes au plan d'analyse (OSF czxqe).
 #
 # Aucun import de la bibliotheque `conrep` : on REPRODUIT le calcul depuis le
@@ -105655,7 +105655,7 @@ def conrep_simulate(N, tau2, sigma2, rng, alpha=0.30):
 
 
 print(""cadre conrep charge : estimateurs S_b / I_b (plan d'analyse OSF czxqe)"")",,,,,,,,6d5db45e38ad1a0c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,e25df82b,code,fr,9cdb76dabbbbddd1,"# ----------------------------------------------------------------------------
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,e25df82b,code,fr,9cdb76dabbbbddd1,"# ----------------------------------------------------------------------------
 # PONT 1 : le transport du framework seul.
 #
 # 6 modeles (3 SAE + 3 J-Lens) sur les memes 5 concepts ; pour chaque couple
@@ -105714,7 +105714,7 @@ print(""-"" * 104)
 print(""Rappel : S_b (echelle de moyenne) et I_b (echelle de variance) sont INCOMMENSURABLES."")
 print(""          On lit l'un ET l'autre, on ne les compare pas."")
 print(""N = nombre de segments (individus) du concept ; IC95 = sous-echantillonnage sans remise."")",,,,,,,,9cdb76dabbbbddd1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,e08f16a5,markdown,fr,8472f331ec6c2c90,"### Interprétation : ce que le pont 1 montre
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,e08f16a5,markdown,fr,8472f331ec6c2c90,"### Interprétation : ce que le pont 1 montre
 
 Trois faits, l'un plus solide que l'autre :
 
@@ -105725,7 +105725,7 @@ Trois faits, l'un plus solide que l'autre :
 3. **`I_b` est plus faible et plus incertain.** Les valeurs d'idiosyncrasie (0.06 à 0.68) sont plus basses que les `S_b`, et leurs intervalles à 95 % sont **larges** -- c'est le comportement attendu à petit `N` (25 à 43 segments par concept, contre 125 participants dans le protocole original, qui exige au moins 50 unités de niveau-2 pour un estimateur sans biais). **C'est pourquoi chaque `I_b` est affichée avec son intervalle, jamais le point seul.** À `N` aussi faible, on lit `I_b` comme une borne indicative, pas une mesure fine.
 
 **Le fait qui prépare le pont 2.** Les 3 modèles SAE s'accordent sur le classement des concepts par `S_b` (Pearson de `+0.74` à `+0.95` entre eux), mais l'espace J-Lens est **anti-correlé** avec chacun d'eux (`jlens-9B` vs `sae-1.7B` = **`−0.92`**). La *géométrie* d'un concept n'est donc pas lisible de la même façon dans un espace de features SAE que dans un espace de token-IDs. Ce fait, mesuré par le tableau ci-dessus, est exactement ce que le pont 2 va tester -- et ce qu'il va infirmer.",,,,,,,,8472f331ec6c2c90,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,335f7d80,markdown,fr,deb17f3c888116c4,"### Stratification par taille : le périmètre, et pourquoi il s'arrête là
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,335f7d80,markdown,fr,deb17f3c888116c4,"### Stratification par taille : le périmètre, et pourquoi il s'arrête là
 
 Le pont 1 porte **six** modèles, trois par instrument, alignés sur la même échelle de taille -- et, pour chaque taille, la **même couche** des deux côtés :
 
@@ -105775,7 +105775,7 @@ Pour le pont 2, il faudra en outre la trace `control` (lentille dégradée) de c
 > Corollaire pour le pont 2 : le test de stabilité croisée charge, outre la trace `trained`, la trace `control` (lentille dégradée) de chaque modèle. **Cinq** modèles en ont les deux (`sae-9B`, `sae-2B`, `sae-1.7B`, `jlens-9B`, `jlens-1.7B`) ; le fit local 2B n'a encore que sa trace `trained`, donc `jlens-2B` figure au pont 1 et pas au pont 2. Dès que son contrôle sera produit, il s'ajoutera et le pont 2 s'élargira à six.
 
 *Vérification de ce tableau* — le catalogue public se relit sur quatre points d'API (aucun compte requis) : `GET https://huggingface.co/api/models/neuronpedia/jacobian-lens` pour les familles publiées, `GET .../api/models/neuronpedia/jacobian-lens/tree/main/<famille>/jlens/Salesforce-wikitext` pour la taille du fichier, `GET .../neuronpedia/jacobian-lens/resolve/main/<famille>/jlens/Salesforce-wikitext/config.yaml` pour le protocole de fit, et `GET .../neuronpedia/jacobian-lens/resolve/main/<famille>/jlens/Salesforce-wikitext/<modèle>_jacobian_lens.pt` avec un en-tête `Range: bytes=0-4194303` pour l'inventaire des couches (`source_layers`), sans téléchargement des poids. Le nombre de couches du modèle se lit sur `GET https://huggingface.co/<modèle>/raw/main/config.json` (`text_config.num_hidden_layers` pour les Qwen3.5).",,,,,,,,deb17f3c888116c4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,44d70a61,code,fr,d0d602c33eed5a9d,"# ----------------------------------------------------------------------------
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,44d70a61,code,fr,d0d602c33eed5a9d,"# ----------------------------------------------------------------------------
 # PONT 2 : une property du CONCEPT, ou un artefact d'un INSTRUMENT ?
 #
 # Question : un concept a S_b elevee est-il plus STABLE (moins de decalage
@@ -105915,7 +105915,7 @@ for a in MODELS_L:
     for b in MODELS_L:
         line += ""%+9.2f "" % pearson(np.array(S_by[a]), np.array(S_by[b]))
     print(line)",,,,,,,,d0d602c33eed5a9d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,45b46237,markdown,fr,3de3e9f3a329ae04,"### Interprétation : verdict du pont 2 -- **pas de lien stable entre sharedness et stabilité**
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,45b46237,markdown,fr,3de3e9f3a329ae04,"### Interprétation : verdict du pont 2 -- **pas de lien stable entre sharedness et stabilité**
 
 C'est un **résultat négatif**, et il est mesuré, pas supposé. La lecture :
 
@@ -105936,7 +105936,7 @@ C'est un **résultat négatif**, et il est mesuré, pas supposé. La lecture :
 > **Note de méthode.** Le pont 2 est formulé en CROISÉ (source ≠ cible) *précisément* pour éviter le piège de la corrélation intra-modèle, qui est entachée par la normalisation de l'instrument de stabilité par `delta = 1 − S_b` du même modèle. On a vérifié ce piège : la forte corrélation apparente que l'on observe à l'intérieur d'un seul modèle s'évapore dès qu'on retire cette normalisation. C'est pourquoi seul le test croisé est retenu ici comme tranchant, et il donne un verdict négatif.
 >
 > **Note sur la significativité.** Sur 20 paires, **une** atteint `p_perm < 0.05` (la paire `sae-2B -> sae-9B`, `r = −0.985`, `p = 0.008`). Avec 20 tests, **une** significativité à 0.05 est en dessous de ce qu'on attend par hasard (espérance 1.0) : elle ne constitue pas une preuve, d'autant qu'elle a le **mauvais signe** -- elle dit qu'un `S_b` élevé s'accompagne de *plus* de décalage, ce qui contredit l'hypothèse « sharedness = stabilité ». Ce n'est pas un signal : c'est du bruit, et il va dans le sens opposé à l'hypothèse testée. Le verdict repose donc sur l'**absence de lien stable**, pas sur une significativité ponctuelle.",,,,,,,,3de3e9f3a329ae04,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,2bc418a8,markdown,fr,14c20ab4623281fc,"## Exercice 4 -- recalculer `I_b` A LA MAIN sur un concept jouet
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,2bc418a8,markdown,fr,14c20ab4623281fc,"## Exercice 4 -- recalculer `I_b` A LA MAIN sur un concept jouet
 
 Sur un concept jouet, on **retrace le calcul de `I_b` a la main** sur une matrice dyadique petite (5 individus), en s'arretant a chaque étape. C'est ce qui rend l'estimateur intelligible au lieu d'opaque : chaque grandeur est un pas explicite, au lieu d'un calcul d'un seul appel.
 
@@ -105952,7 +105952,7 @@ La matrice `toy_delta` est donnee (dissimilarites dans `[0, 1]`, diagonale nulle
 
 **# Indice** : a la fin, comparez votre `I_b` manuel a `conrep_components(toy_delta)[1]` -- ils doivent être identiques (a l'arrondi pret). Si ce n'est pas le cas, l'étape 3 (le facteur `c`) est celle qui se rate le plus souvent : **ne mettez pas `c = 1`**, même si le résultat parait plausible -- le facteur correct est `(N-1)/(N-2) = 4/3` ici, et l'écart sur `I_b` est franc.
 ",,,,,,,,14c20ab4623281fc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,263810e5,code,fr,b1242126174def7f,"# Exercice 4 : recalcul manuel de I_b sur un concept jouet (5 individus).
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,263810e5,code,fr,b1242126174def7f,"# Exercice 4 : recalcul manuel de I_b sur un concept jouet (5 individus).
 # La matrice est DONNEE : l'etudiant la parcourt etape par etape.
 #
 # Note de conception : cette matrice N'EST PAS exactement additive. Le
@@ -105993,7 +105993,7 @@ print(""  detail : alpha=%.4f  tau2=%.6f  sigma2=%.6f  Vtot=%.6f""
 print(""Exercice a completer : votre I_b_main doit egaler ref_I a l'arrondi pret."")
 
 result_ex4 = None  # TODO etudiant : y mettre votre I_b_main manuel",,,,,,,,b1242126174def7f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,c4b44b52,markdown,fr,d4c48542153df566,"## Exercice 5 -- `S_b` et `I_b` : deux échelles, pas deux faces d'une même piece
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,c4b44b52,markdown,fr,d4c48542153df566,"## Exercice 5 -- `S_b` et `I_b` : deux échelles, pas deux faces d'une même piece
 
 Le garde-fou de la section 9.1 dit que `S_b` (échelle de **moyenne**) et `I_b` (échelle de **variance**) sont **incommensurables**. Cet exercice le rend concret : on genere deux concepts jouets qui partagent **presque la même `S_b`** mais ont des **`I_b` très différentes**. Si `I_b` etait « le complement » de `S_b`, on ne pourrait pas.
 
@@ -106004,7 +106004,7 @@ La cle : `S_b = 1 - alpha` ne depend que de la **moyenne** des dyades ; `I_b = 2
 - **Étape 2** -- faire en sorte que `conc_a` ait une **`I_b` faible** et `conc_b` une **`I_b` forte** (c'est le `tau2` de `conrep_simulate` qui pilote `I_b`).
 - **Étape 3** -- afficher les quatre nombres ; vérifier que les deux `S_b` sont proches tandis que les deux `I_b` s'ecartent.
 - **Étape 4** -- en une phrase : pourquoi un `S_b` eleve ne garantit ni un `I_b` eleve ni un `I_b` faible ?",,,,,,,,d4c48542153df566,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,01a07b88,code,fr,7035eb7b067451e8,"# Exercice 5 : S_b (echelle de moyenne) et I_b (echelle de variance) sont
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,01a07b88,code,fr,7035eb7b067451e8,"# Exercice 5 : S_b (echelle de moyenne) et I_b (echelle de variance) sont
 # incommensurables -- on peut faire bouger l'une sans toucher a l'autre.
 rng5 = np.random.default_rng(5)
 N = 40
@@ -106029,7 +106029,7 @@ else:
     print(""Exercice a completer (Etape 4) : une phrase -- pourquoi un S_b eleve"")
     print(""ne garantit ni un I_b eleve ni un I_b faible ?"")
     result_ex5 = None  # TODO etudiant : y mettre votre phrase d'explication",,,,,,,,7035eb7b067451e8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,f015b841,markdown,fr,bc03386ebd06cadd,"## Exercice 6 -- reproduire le verdict NÉGATIF du pont 2
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,f015b841,markdown,fr,bc03386ebd06cadd,"## Exercice 6 -- reproduire le verdict NÉGATIF du pont 2
 
 Le pont 2 conclut que le lien « sharedness <-> stabilite » **n'est pas transportable** d'un instrument a l'autre. Un résultat négatif ne se **moyenne** pas : il se **rejoue**. Cet exercice demande de reproduire le verdict par une voie différente de celle du notebook, pour vérifier qu'il ne tient pas a un detail d'implementation.
 
@@ -106042,7 +106042,7 @@ Le notebook utilise la correlation de **Pearson** sur 5 concepts, par paire (sou
 - **Étape 4** -- conclure en une phrase : le verdict négatif du pont 2 est-il **general** (il tient pour tout couple d'instruments) ou **spécifique** a une famille d'instruments ? Attention a la distinction : « correlation moyenne proche de zero » et « pas de lien » ne sont **pas** la même chose -- la moyenne peut masquer deux liens de signe oppose. C'est cette lecture qui decide si `S_b` est une property du concept ou une property de l'instrument.
 
 **# Indice** : Pearson applique aux rangs donne Spearman ; attribuez aux valeurs ex aequo la moyenne des rangs qu'elles occupent. Une série constante rend la correlation mathematiquement indefinie ; l'organe utilise ici renvoie conventionnellement zero dans ce cas. Comparez avec `pairs` déjà calcule dans la cellule du pont 2.",,,,,,,,bc03386ebd06cadd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,a4c05043,code,fr,3e67e1e497ded910,"# Exercice 6 : reproduire le verdict NEGATIF du pont 2 par une voie independante.
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,a4c05043,code,fr,3e67e1e497ded910,"# Exercice 6 : reproduire le verdict NEGATIF du pont 2 par une voie independante.
 # Spearman utilise les rangs moyens pour les valeurs ex aequo.
 from ict.assembly_index import spearman
 
@@ -106109,7 +106109,7 @@ print(""  negatif du pont 2 tient donc par une voie independante."")
 #              couple J-Lens / SAE ? C'est cette lecture qui decide si S_b est
 #              une property du concept ou une property de l'instrument.
 result_ex6 = None  # TODO etudiant : y mettre votre phrase de conclusion",,,,,,,,3e67e1e497ded910,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,369561c5,markdown,fr,52d5d26744c067e6,"## À retenir
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,369561c5,markdown,fr,52d5d26744c067e6,"## À retenir
 
 Ce notebook realise un **tete-a-tete GPU-free** entre les deux lentilles du workspace global -- SAE (Qwen-Scope) et J-Lens (Anthropic) -- **sur le même modèle (Qwen3.5-9B-Base), a la même couche (16)**, seul modèle pour lequel les deux appareils sont publies.
 
@@ -106131,7 +106131,7 @@ Ce notebook realise un **tete-a-tete GPU-free** entre les deux lentilles du work
 ### Pont avec la série
 
 Ce tete-a-tete complete [ICT-24](ICT-24-WorkspaceIgnition-Python.ipynb) (workspace / J-lens) et [ICT-21](ICT-21-SAETrajectoires-Python.ipynb) (substrat SAE) en confrontant leurs deux operationalisations du même concept. Le verdict observationnel de convergence/divergence eclaire la **co-localisation cross-méthode**. La section 9, elle, est le **pont vers le cadre conrep** (Durstewitz, arXiv 2610.15496 / 2610.25184) : elle operationalise la notion de sharedness/idiosyncrasie **sur nos propres traces**, sans dependre du code de l'auteur.",,,,,,,,52d5d26744c067e6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,1ddcd2ce,markdown,fr,8dbae69581b9aa05,"## Pour aller plus loin
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,1ddcd2ce,markdown,fr,8dbae69581b9aa05,"## Pour aller plus loin
 
 - Anthropic, *Global Workspace in Claude* (2025) -- [anthropic.com/research/global-workspace](https://www.anthropic.com/research/global-workspace). Opérateur d'acces = jacobien des logits (J-space).
 - Qwen-Scope : SAE officiel `Qwen/SAE-Res-Qwen3.5-9B-Base-W64K-L0_50` (top-k strict, L0=50).
@@ -106155,7 +106155,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,
 - `G:\Mon Drive\MyIA\IA\Bibliographie IA\MachineLearning\Interpretability, Evaluation and Reproducibility\2026 - Durstewitz - Concept Representations in Vector Space (OSF pre-registration czxqe).md` (+ `.json` de métadonnées)
 
 Les publications sous droits ne sont pas committes dans CoursIA ; seules leurs **references** et leur **chemin d'archive** le sont.",,,,,,,,8dbae69581b9aa05,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,fin00000,markdown,fr,3517a7b8879d19d2,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb,fin00000,markdown,fr,3517a7b8879d19d2,"## Vérifiez votre compréhension
 
 1. **Pourquoi les deux lentilles ne peuvent-elles pas être comparées feature à feature ?**
 <details><summary>Réponse</summary>
