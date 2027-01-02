@@ -1,0 +1,105 @@
+{
+  "objet": "enveloppe de commit d'un job de chargement de poids -- bras 9B (Qwen/Qwen3.5-9B)",
+  "issue": 15293,
+  "mesure_le": "2027-01-02",
+  "machine": "myia-ai-01",
+  "environnement": {
+    "os": "Windows 11 Pro 10.0.26300",
+    "python": "3.12.9",
+    "torch": "2.11.0+cu126"
+  },
+  "snapshot": {
+    "modele": "Qwen/Qwen3.5-9B",
+    "fichiers_safetensors": 4,
+    "go_sur_disque": 17.98,
+    "params": 9653104368,
+    "go_parametres_bf16": 17.98,
+    "go_parametres_fp32": 35.961,
+    "plus_gros_tenseur": {
+      "nom": "lm_head.weight",
+      "go": 1.895,
+      "forme": [248320, 4096],
+      "dtype": "BF16"
+    },
+    "dtypes": {"BF16": 9653100528, "F32": 3840}
+  },
+  "mesures": {
+    "mmap_lecture_seule_4_fichiers": {
+      "commit_gio": 0.045,
+      "rss_gio": 0.018,
+      "lecture": "les 4 fichiers de poids (17,98 Gio) mappes en ACCESS_READ, une page lue"
+    },
+    "mmap_copy_on_write_4_fichiers": {
+      "commit_gio": 18.025,
+      "rss_gio": 0.018,
+      "lecture": "les memes 4 fichiers en ACCESS_COPY (FILE_MAP_COPY) -- la charge est totale"
+    },
+    "safetensors_safe_open_4_fichiers": {
+      "commit_gio": 19.497,
+      "commit_pic_gio": 22.601,
+      "rss_gio": 0.485,
+      "lecture": "safe_open sur les 4 fichiers, puis copie forcee d'un tenseur de 64 MiB"
+    },
+    "safe_open_un_seul_fichier": {
+      "fichier": "model.safetensors-00001-of-00004.safetensors",
+      "go_fichier": 4.914,
+      "commit_gio": 6.414,
+      "commit_pic_gio": 11.338,
+      "rss_gio": 0.485,
+      "lecture": "A mmap lecture seule (0,019) -> B safe_open (6,414) -> C get_tensor (6,414)"
+    },
+    "import_torch_cpu": {
+      "commit_gio": 1.471,
+      "rss_gio": 0.484,
+      "lecture": "delta de commit entre l'avant-import et l'apres-import, hors tout chargement de poids"
+    },
+    "lecture_des_entetes_seule": {
+      "commit_gio": 0.0,
+      "lecture": "la lecture des en-tetes JSON ne charge aucun octet de poids"
+    }
+  },
+  "enveloppe_derivee": {
+    "bfloat16_diffuse": {
+      "mapping_gib": 17.980403155,
+      "copie_transitoire_gib": 1.89453125,
+      "runtime_torch_gib": 1.471,
+      "borne_inferieure_gib": 21.345934405
+    },
+    "float32_diffuse": {
+      "mapping_gib": 17.980403155,
+      "copie_transitoire_gib": 3.7890625,
+      "runtime_torch_gib": 1.471,
+      "borne_inferieure_gib": 23.240465655
+    },
+    "float32_resident": {
+      "mapping_gib": 17.980403155,
+      "copie_transitoire_gib": 35.961,
+      "runtime_torch_gib": 1.471,
+      "borne_inferieure_gib": 55.412403155
+    },
+    "note": "La borne est une borne inferieure : le pic mesure de l'etape de mapping (22,601 Gio) la depasse de 1,25 Gio. Le plafond qui fait foi est le pic de commit releve par le lanceur, pas cette borne."
+  },
+  "verdict_registre": {
+    "fichier": "scripts/coordination/gpu_jobs.json",
+    "bras": "grpo-qwen35-9b-seed-*",
+    "ram_gib_declare": 20.0,
+    "borne_inferieure_gib": 21.345934405,
+    "verdict": "IMPOSSIBLE",
+    "motif": "la valeur declaree est sous la borne derivee : elle ne peut pas meme contenir le mapping copy-on-write (17,98 Gio) et le runtime (1,471 Gio)."
+  },
+  "temoin_de_crash": {
+    "plafond_gib": 16,
+    "rc": 3221225477,
+    "rc_hex": "0xC0000005",
+    "stderr": "vide",
+    "marge_gib": -0.4,
+    "plafond_gib_temoin_passant": 32,
+    "lecture": "a plafond identique, le seul parametre qui change est le plafond de commit ; le job passe a 32 Gio et meurt en ACCESS_VIOLATION sans traceback a 16 Gio."
+  },
+  "provenance": {
+    "sondes": "mmap_only_probe.py, cow_mapping_probe.py, commit_attribution_probe.py, open_path_ladder_probe.py, envelope_constants_probe.py",
+    "hors_depot": "D:/Dev/probe15099_runs/ (sondes et sorties brutes)",
+    "outil_derive": "scripts/estimate_commit_envelope.py",
+    "journal_du_lanceur": "scripts/ci/run_guarded.py (PR #36659 : ligne « pic de commit du job »)"
+  }
+}
