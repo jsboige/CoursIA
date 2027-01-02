@@ -67,9 +67,10 @@
 #     `chromadb`, `google-adk` et `mlflow-skinny` ; `opentelemetry-api`
 #     via dix paquets, dont `fastapi` et `opentelemetry-sdk`. Ces trois
 #     lignes sont le seul changement du corps du verrou.
-#   - les deux empreintes ci-dessus (manifeste, projection) sont
-#     mesurees sur les blobs de `main` apres #35157. Le bloc qui suit
-#     garde la provenance des epinglages (mesure du 2026-12-26).
+#   - les empreintes du manifeste et de la projection etaient alors
+#     mesurees sur les blobs de `main` apres #35157 ; les empreintes
+#     ci-dessus correspondent au verrou actuel. Le bloc qui suit garde
+#     la provenance des epinglages (mesure du 2026-12-26).
 #
 # Ce qui change par rapport au verrou du 2026-12-23 (main, 507 epinglages) :
 # Mesure du 2026-12-26, comparaison des epinglages (507 -> 508) :
