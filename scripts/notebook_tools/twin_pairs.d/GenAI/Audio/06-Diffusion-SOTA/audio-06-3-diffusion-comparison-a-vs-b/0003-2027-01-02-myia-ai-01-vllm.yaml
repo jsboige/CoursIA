@@ -1,0 +1,21 @@
+date: '2027-01-02'
+by: myia-ai-01:vllm
+python_sha: 042bb957bd91ec7341aec6442322e78ded685c39
+csharp_sha: 0f75f09bb767761aa608d39afe6b57486aaa2426
+content_python_sha: ca81bdb1926043cd2a6dbca19cc6073759c5ecb7e1145811045bec2056add3f8
+content_csharp_sha: 2d6b33f088c4ee5be6c94f317bb52dc4cf3936cbfb84c86d8ad5428ae3d3f4ae
+rust_sha: 874a9b55e6128b1d73462fb433ead608012e3f2c
+content_rust_sha: 623504341ec8eb0e5526058f2cd9cc78f75f2faa2f214ba2607c649f05ddcc21
+reason: 'Relu a la main sur l''arbre de la serie (02/01/2027) : le cote C# (Audio-06-3-Diffusion-Comparison-A-vs-B-CSharp.ipynb,
+  17 cellules dont 1 de code, noyau .net-csharp, language_info C#, execution_count
+  1, 0 sortie en erreur, aucun #r, aucun pont Python lu dans la cellule) est le carnet
+  livre par le harnais nb_coder (grain nbcoder/auto-36559-audio-06-3-diffusion-comparison-a-vs-b-c-3fce31,
+  execution reelle sur le noyau, verdict approve du critique independant) ; la lane
+  ne l''a PAS rejoue dans un noyau neuf pour cette attestation. Lu par la lane : la
+  cellule de code et sa sortie commitee, comparee a celle du jumeau Python -- memes
+  valeurs affichees ; ecarts de forme declares dans la fiche (421 au lieu de 421.0,
+  24 blocs de flux la ou Python en emet un). Cote Python : la seule difference contre
+  origin/main est le lien « jumeau C# » de la navigation (cellule 0), mesuree sur
+  l''arbre fusionne. Cote Rust : inchange (non modifie par cette serie), non relu
+  dans cette attestation.'
+audit_kind: manual
