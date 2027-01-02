@@ -109,6 +109,18 @@ class TestParseReadmeProjects:
         names = parse_readme_projects(readme)
         assert "Proj" in names
 
+    def test_extracts_links_to_project_guides(self, tmp_path):
+        readme = tmp_path / "README.md"
+        readme.write_text(
+            "| [Actions et obligations](Alpha/README.md) | Test |\n"
+            "| [Beta](Beta/README.md#resultats) | Test |\n"
+            "| [Carte](../README.md) | Test |\n"
+            "| [Section](#resultats) | Test |\n"
+            "| [Depot](https://example.org/README.md) | Test |\n",
+            encoding="utf-8",
+        )
+        assert parse_readme_projects(readme) == {"Alpha", "Beta"}
+
     def test_skips_http_links(self, tmp_path):
         readme = _make_readme(tmp_path, "[Docs](https://example.com)")
         names = parse_readme_projects(readme)

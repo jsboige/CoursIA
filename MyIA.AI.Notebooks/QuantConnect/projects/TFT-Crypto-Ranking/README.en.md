@@ -10,6 +10,19 @@
 
 Research notebook applying the Temporal Fusion Transformer (TFT, Lim et al. 2021) for crypto cross-sectional ranking (BTC vs ETH direction prediction). Uses 26 features (11 BTC-specific + 11 ETH-specific + 4 cross-asset). Architecture includes Variable Selection Network (VSN), Gated Residual Network (GRN), LSTM encoder, and multi-head attention. Walk-forward 5-fold validation across 4 seeds with 10bps transaction costs. The BTC buy-and-hold witness, computed on the same test windows as the models, reaches Sharpe 0.708. Best model: TFT (Sharpe 0.781, edge +0.073, z=1.20); DLinear baseline reaches Sharpe 0.676. Verdict: INCONCLUSIVE (z=1.20, insufficient for BEATS threshold).
 
+## Results
+
+| Model | Parameters | Accuracy | Mean Sharpe ± std | Edge vs witness | z |
+|---|---:|---:|---:|---:|---:|
+| TFT | 30,857 | 52.9% | 0.781 ± 0.969 | +0.073 | 1.20 |
+| BTC held (witness) | — | — | 0.708 | — | — |
+| DLinear | 122 | 52.8% | 0.676 ± 1.231 | -0.033 | -0.61 |
+| LSTM | 56,897 | 51.6% | 0.542 ± 1.118 | -0.166 | -6.02 |
+
+The `INCONCLUSIVE` verdict is about the TFT, the best of the three. The notebook requires `z` above 2 to conclude `BEATS`.
+
+In the first version, the target and the simulated return covered two different days, and DLinear came first (0.742 against 0.656 for the TFT). See [#36438](https://github.com/jsboige/CoursIA/issues/36438). The French page works through an example.
+
 ## How to Run
 
 ### Lean CLI
