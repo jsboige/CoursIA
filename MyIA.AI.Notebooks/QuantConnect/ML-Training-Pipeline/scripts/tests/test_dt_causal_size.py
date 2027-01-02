@@ -10,9 +10,9 @@ decision dont aucune entree n'a change.
   aucune entree ne depend d'une donnee posterieure a la ligne k-2.
 - ``rtg_rows`` porte la condition de fuite (temoin negatif) : un RTG realise
   transporte le futur, le calendrier fixe non.
-- ``sweep_l6_dt_extension.run_single_combo`` garde aujourd'hui le chemin qui
-  anticipe ; le test de son fold de test est marque ``xfail(strict=True)``
-  jusqu'a ce que le balayage passe par le module (tranche 2, apres #36420).
+- ``sweep_l6_dt_extension.run_single_combo`` evalue son fold de test par
+  ``dt_causal_decisions`` (RTG du calendrier d'entrainement) ; le test de son
+  fold de test verifie l'invariance aux prix futurs du fold.
 
 Le modele n'est pas entraine : la causalite est une propriete de la chaine
 (alignement des fenetres, RTG d'entree), pas des poids, et les logits
@@ -411,10 +411,6 @@ def test_rtg_rows_must_have_one_value_per_row():
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "run_single_combo nourrit encore le modele avec le RTG realise du fold de "
-    "test ; le test passe quand le balayage evalue par dt_causal_decisions "
-    "(tranche 2, apres la fusion de #36420)"))
 def test_sweep_decisions_do_not_read_the_future_of_the_test_fold(
         monkeypatch, isolated_rng):
     """Par ``run_single_combo`` : une prediction au contexte inchange ne bouge pas.

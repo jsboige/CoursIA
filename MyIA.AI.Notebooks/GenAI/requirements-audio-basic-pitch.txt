@@ -1,0 +1,15 @@
+# basic-pitch[onnx] — transcription note à note (carnet Audio-04-18)
+#
+# Fichier dédié, hors de GenAI/requirements-audio.txt : le carnet Audio-04-18 tourne
+# dans un environnement Python 3.11 dédié (noyau `basicpitch-t4`, Python 3.11.17
+# mesuré dans ses sorties), alors que le reste de la série Audio suit le noyau canon
+# Python 3.13. L'extra `onnx` fait servir le modèle ICASSP 2022 par onnxruntime, ce
+# qui rend le carnet exécutable sur CPU sans TensorFlow.
+#
+# Installation (environnement Python 3.11) :
+#   python3.11 -m venv .venv-basicpitch && . .venv-basicpitch/bin/activate
+#   pip install -r requirements-audio-basic-pitch.txt
+#
+# Version : le carnet n'affiche aucune version de basic-pitch (`n/a` dans ses sorties),
+# aucune borne n'est donc posée ici.
+basic-pitch[onnx]

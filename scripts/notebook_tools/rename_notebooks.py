@@ -405,6 +405,7 @@ def scan_referents(forms_list: list[RefForms], repo: Path | None = None) -> Plan
             raw = p.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
             continue
+        plan_couche.note_bare_name_citations(plan, forms_list, rel, raw)
         verdict = plan_couche.scan_text(ctx, rel, raw)
         plan.fragmented.extend(verdict.fragmented)
         if verdict.mixed_refused:
@@ -1067,6 +1068,11 @@ def report(plan: Plan, pairs: list[tuple[str, str]]) -> None:
         print(f"== REFERENCES FRAGMENTEES (source JSON scindee en elements) : {len(plan.fragmented)} -- manuel")
         for rel, i in plan.fragmented:
             print(f"   {rel} cell {i}")
+    if plan.bare_name_pending:
+        print(f"== NOMS NUS EN ATTENTE (#32047 point 6) : {len(plan.bare_name_pending)} "
+              "fichier(s) -- jamais reecrits, erreur tant que la liste n'est pas vide")
+        for rel, stem in plan.bare_name_pending:
+            print(f"   {rel} cite `{stem}`")
     print("== hors renommage (regeneration planifiee, #34971) : " + ", ".join(DEPENDENCY_GENERATED_FILES))
 
 
@@ -1209,6 +1215,10 @@ def main(argv: list[str] | None = None) -> int:
     plan = scan_referents(forms_list, repo)
     plan.moves = pairs
     report(plan, pairs)
+
+    if plan.bare_name_pending:  # #32047 point 6 : erreur dure, --allow-manual non compris
+        print(f"VERDICT : {len(plan.bare_name_pending)} nom(s) nu(s) en attente -- traiter a la main.")
+        return 1
 
     if not a.apply:
         print("\n[dry-run] rien n'a ete ecrit. Avant --apply : passer les hooks "

@@ -1,11 +1,23 @@
 # Le film du dépôt
 
-Le dépôt CoursIA, vu dans le temps : une animation de son historique git, les seize trames qui le racontent et les pages qui le mesurent. Cette page dit ce que montre le film, comment le lire et quels jalons y sont ancrés ; deux autres pages la prolongent :
+Le dépôt CoursIA, vu dans le temps : une animation de son historique git, l'arbre des carnets tel qu'il est aujourd'hui, les seize trames qui racontent sa croissance et les pages qui la mesurent. Cette page dit ce que montrent l'arbre et le film, comment les lire et quels jalons y sont ancrés ; deux autres pages la prolongent :
 
 - [releves.md](releves.md) — le relevé hebdomadaire de l'équilibre de la structuration du dépôt, le plus récent en haut ;
 - [fabrication.md](fabrication.md) — comment le film est fait et mesuré : binaire patché, tables de variantes, lectures OCR, recette complète.
 
 L'outillage qui produit le film et les lectures est rangé dans `scripts/gource/` ([`render-film.sh`](../../scripts/gource/render-film.sh), [`build-gource.sh`](../../scripts/gource/build-gource.sh)) ; les images sont dans [`trames/`](trames/08-2026-11-etat-final.jpg).
+
+## L'arbre des carnets
+
+![Arbre des carnets de CoursIA : treize séries partent du centre, chaque point est un carnet, coloré selon son langage](arbre-par-langage.jpg)
+
+*Les carnets de `main` au 1ᵉʳ janvier 2027, à la révision `17f47545ef`.*
+
+**Comment le lire.** Chaque point est un carnet. Les branches partent du centre : d'abord les séries, puis leurs dossiers, jusqu'au dossier qui contient les carnets. La couleur dit le langage : bleu pour Python, violet pour C#, orange pour Rust, or pour Lean. Une grappe d'une seule couleur est une série écrite dans un seul langage. Une grappe de plusieurs couleurs réunit le plus souvent des **jumeaux**, le même carnet écrit dans deux ou trois langages : c'est le cas de sept carnets sur dix dans ces dossiers.
+
+**Ce qu'il ne dit pas.** La taille d'une grappe compte des carnets, pas leur qualité ni leur longueur. La place des branches vient d'une simulation de forces : deux rendus du même historique montrent les mêmes carnets et les mêmes couleurs, avec une autre silhouette. Les autres fichiers du dépôt (scripts, documentation, preuves Lean hors carnet) n'y figurent pas.
+
+L'arbre se refait avec [`render-arbre.sh`](../../scripts/gource/render-arbre.sh) ; la recette est dans [fabrication.md](fabrication.md#larbre-des-carnets-un-langage-une-couleur).
 
 ## Voir le dépôt vivre — animation Gource de l'historique
 

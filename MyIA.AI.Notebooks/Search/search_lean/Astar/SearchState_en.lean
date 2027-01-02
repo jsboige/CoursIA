@@ -5,8 +5,9 @@ import Astar.Graph_en
 
 Relational model of a step: selection takes an element of minimal priority,
 then the algorithm stops at the goal or expands the chosen vertex. The variants
-specify whether a closed vertex may be reintroduced. This module does not yet
-prove completeness, termination, or optimality of an execution.
+specify whether a closed vertex may be reintroduced. This module does not
+prove completeness or optimality of an execution; termination of the
+`graphNoReopen` variant is proved in `Astar.Termination_en`.
 -/
 
 namespace Astar_en
@@ -141,7 +142,9 @@ inductive SearchStep (policy : SearchPolicy) (G : WeightedGraph V) (goal : V)
       (treeComplete : policy = .tree → ∀ v, G.HasArc e.vertex v →
         ∃ child ∈ children, child.vertex = v)
       (noReopenComplete : policy = .graphNoReopen → ∀ v, G.HasArc e.vertex v →
-        v ∉ s.closed → v ≠ e.vertex → ∃ child ∈ children, child.vertex = v) :
+        v ∉ s.closed → v ≠ e.vertex → ∃ child ∈ children, child.vertex = v)
+      (reopenComplete : policy = .graphReopen → ∀ v, G.HasArc e.vertex v →
+        v ≠ e.vertex → ∃ child ∈ children, child.vertex = v) :
       SearchStep policy G goal h s t
   | discardClosed (e : SearchEntry V) (remaining : List (SearchEntry V))
       (noReopen : policy = .graphNoReopen) (closed : e.vertex ∈ s.closed)
@@ -159,7 +162,7 @@ theorem step_preserves_valid_entries (policy : SearchPolicy) (G : WeightedGraph 
   | finish _ hf _ =>
     rw [hf.2.2.2.1]
     exact valid
-  | expand e remaining children _ _ hexp _ _ =>
+  | expand e remaining children _ _ hexp _ _ _ =>
     exact expansion_preserves_valid_entries policy G start h s t e remaining children hexp valid
   | discardClosed _ _ _ _ _ remove openEq _ _ =>
     intro entry hentry
@@ -237,7 +240,7 @@ theorem step_requires_no_result (policy : SearchPolicy) (G : WeightedGraph V)
     (hs : SearchStep policy G goal h s t) : s.result = none := by
   cases hs with
   | finish _ hf _ => exact hf.1
-  | expand _ _ _ _ _ hexp _ _ => exact hexp.2.1
+  | expand _ _ _ _ _ hexp _ _ _ => exact hexp.2.1
   | discardClosed _ _ _ _ pending _ _ _ _ => exact pending
 
 /-- In tree search, the closed set does not filter successors. -/
@@ -293,7 +296,7 @@ theorem no_step_of_empty (policy : SearchPolicy) (G : WeightedGraph V)
   intro hs
   cases hs with
   | finish e hf _ => exact no_selection_of_empty h s empty e hf.2.1
-  | expand e _ _ _ _ hexp _ _ => exact no_selection_of_empty h s empty e hexp.1
+  | expand e _ _ _ _ hexp _ _ _ => exact no_selection_of_empty h s empty e hexp.1
   | discardClosed e remaining _ _ _ remove _ _ _ =>
     have hm : e ∈ s.openEntries := remove.mem_iff.mpr (by simp)
     rw [empty] at hm
@@ -336,7 +339,7 @@ theorem initial_single_arc_step (G : WeightedGraph V) (start goal : V) (h : V �
     SearchStep .tree G goal h (InitialState start)
       ⟨[⟨goal, [start, goal], G.cost start goal⟩], ∅, none⟩ := by
   refine SearchStep.expand ⟨start, [start], 0⟩ []
-    [⟨goal, [start, goal], G.cost start goal⟩] ?_ ?_ ?_ ?_ ?_
+    [⟨goal, [start, goal], G.cost start goal⟩] ?_ ?_ ?_ ?_ ?_ ?_
   · exact hne
   · simp [CanEnqueue]
   · simp [Expansion, Selected, InitialState, Extends, CanEnqueue, harc]
@@ -344,6 +347,7 @@ theorem initial_single_arc_step (G : WeightedGraph V) (start goal : V) (h : V �
     have hv' : v = goal := unique v hv
     subst v
     simp
+  · simp
   · simp
 
 /-- With one outgoing arc to the goal, an execution reaches it at the arc cost. -/

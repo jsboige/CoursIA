@@ -50017,16 +50017,20 @@ MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-
 Pour la classification, nous devons définir ce que nous voulons predire. Ici, nous allons predire la **direction du marche a J+1** :
 - **1** : Le prix monte le lendemain
 - **0** : Le prix baisse ou reste stable le lendemain",,,,,,,,4fd145eac7126ada,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-b96f80a2,code,fr,fecc0e25bd01bf92,"# Calculer le return du jour suivant
+MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-b96f80a2,code,fr,e3c173df6de52ee8,"# Calculer le return du jour suivant
 df['next_day_return'] = df['close'].pct_change().shift(-1)
 
-# Creer le label binaire (1 = hausse, 0 = baisse/flat)
-df['target'] = (df['next_day_return'] > 0).astype(int)
+# Creer le label binaire (1 = hausse, 0 = baisse/flat).
+# La derniere ligne n'a pas de rendement connu : son label reste NaN
+# (et non 0), sinon `dropna()` la conserverait comme une ""baisse"".
+df['target'] = (df['next_day_return'] > 0).astype(float).where(df['next_day_return'].notna())
 
 print(""Variable cible creee"")
 print(f""\nDistribution des classes:"")
-print(df['target'].value_counts())
-print(f""\nProportion de hausses: {df['target'].mean():.2%}"")",,,,,,,,fecc0e25bd01bf92,,,,,,,,,,,,,,,
+print(df['target'].value_counts(dropna=False))
+print(f""\nProportion de hausses: {df['target'].mean():.2%}"")
+print(f""\nLignes sans rendement connu (label NaN, ecartees au nettoyage): {df['target'].isna().sum()}"")
+",,,,,,,,e3c173df6de52ee8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-7634ece2,markdown,fr,d7f55404af3fde14,"### Nettoyage des Données
 
 Les indicateurs rolling et les shifts generent des NaN. Supprimons les lignes incompletes.",,,,,,,,d7f55404af3fde14,,,,,,,,,,,,,,,
@@ -50046,7 +50050,7 @@ print(f""Dataset apres nettoyage: {df_clean.shape}"")
 print(f""\nLignes supprimees: {len(df) - len(df_clean)}"")
 print(f""\nApercu du dataset nettoy:"")
 df_clean.head()",,,,,,,,bae7b225789ee805,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-fba98e21,markdown,fr,65cf563d0d23d77f,"### Interprétation : Feature Engineering
+MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-fba98e21,markdown,fr,658f26e6d64fc099,"### Interprétation : Feature Engineering
 
 | Feature | Description | Rôle pour la prediction |
 |---------|-------------|------------------------|
@@ -50056,7 +50060,10 @@ MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-
 | Returns passes | Performance recente | Inertie du marche |
 | Volatilite | Dispersion des returns | Aversion au risque |
 
-> **Point crucial** : La variable cible utilise `.shift(-1)` pour regarder le return du **jour suivant**. C'est ce que nous voulons predire. Si nous oublions le shift, nous aurions un lookahead bias (tricher en voyant le futur).",,,,,,,,65cf563d0d23d77f,,,,,,,,,,,,,,,
+> **Point crucial** : La variable cible utilise `.shift(-1)` pour regarder le return du **jour suivant**. C'est ce que nous voulons predire. Si nous oublions le shift, nous aurions un lookahead bias (tricher en voyant le futur).
+
+> **Dernière séance** : pour la dernière ligne de la fenêtre, le rendement du lendemain n'existe pas — on ne sait pas ce que fera la séance suivante. Son label reste donc `NaN` et non `0` : sinon `dropna()` la conserverait dans le dataset comme une « baisse » qui n'a pas eu lieu. Le nettoyage écarte cette dernière ligne, avec celles dont les fenêtrages sont incomplets ; le jeu final s'étend du 2024-07-05 au 2026-06-08.
+",,,,,,,,658f26e6d64fc099,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-2327cd9f,markdown,fr,f23aec5abfa5e464,"***
 
 ## 4. Model Training (10 min)
@@ -50153,19 +50160,20 @@ print(f""  Vrais Negatifs (Baisse predite, Baisse reelle): {cm[0, 0]}"")
 print(f""  Faux Positifs (Hausse predite, Baisse reelle): {cm[0, 1]}"")
 print(f""  Faux Negatifs (Baisse predite, Hausse reelle): {cm[1, 0]}"")
 print(f""  Vrais Positifs (Hausse predite, Hausse reelle): {cm[1, 1]}"")",,,,,,,,ed13321393d4d2b9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-d1164fc9,markdown,fr,872c35f8cd81cdac,"### Interprétation : Metriques de Classification
+MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-d1164fc9,markdown,fr,1e218d8e90c3ddce,"### Interprétation : Metriques de Classification
 
 | Métrique | Valeur mesurée | Signification |
 |----------|----------------|---------------|
-| Accuracy | 45.89 % | Part des jours de test correctement classés |
-| Part des hausses dans le test | 54.79 % | Accuracy de la règle naïve « toujours hausse » |
+| Accuracy | 46.21 % | Part des jours de test correctement classés |
+| Part des hausses dans le test | 55.17 % | Accuracy de la règle naïve « toujours hausse » |
 | Précision (Hausse) | 0.51 | Parmi les hausses prédites, combien en sont vraiment |
 | Rappel (Hausse) | 0.59 | Parmi les jours de hausse du test, combien sont détectés |
-| Rappel (Baisse) | 0.30 | Parmi les jours de baisse du test, combien sont détectés |
+| Rappel (Baisse) | 0.31 | Parmi les jours de baisse du test, combien sont détectés |
 
-> **Lecture.** Le bon point de comparaison n'est pas 50 % mais la règle naïve qui prédit toujours la classe majoritaire du test : elle obtiendrait 54.79 %. Le modèle fait 45.89 %, près de 9 points de moins. Sa précision sur la classe Hausse (0.51) est même sous la part des hausses (0.548) : quand il annonce une hausse, il a moins souvent raison que la fréquence de base. La matrice de confusion montre d'où vient l'écart : sur 53 baisses prédites, 20 seulement sont des baisses.
+> **Lecture.** Le bon point de comparaison n'est pas 50 % mais la règle naïve qui prédit toujours la classe majoritaire du test : elle obtiendrait 55.17 %. Le modèle fait 46.21 %, près de 9 points de moins. Sa précision sur la classe Hausse (0.51) est même sous la part des hausses (55.17 %) : quand il annonce une hausse, il a moins souvent raison que la fréquence de base. La matrice de confusion montre d'où vient l'écart : sur 53 baisses prédites, 20 seulement sont des baisses.
 
-> **En trading**, l'accuracy ne suffit pas : un modèle juste un jour sur deux peut gagner si ses gains dépassent ses pertes, et l'inverse. Mais un modèle qui ne bat pas la règle naïve sur des données qu'il n'a pas vues n'a pas encore montré de signal : avant d'en parler en termes de gains, il faut changer de features ou valider sur plusieurs fenêtres (voir les exercices suggérés en fin de notebook).",,,,,,,,872c35f8cd81cdac,,,,,,,,,,,,,,,
+> **En trading**, l'accuracy ne suffit pas : un modèle juste un jour sur deux peut gagner si ses gains dépassent ses pertes, et l'inverse. Mais un modèle qui ne bat pas la règle naïve sur des données qu'il n'a pas vues n'a pas encore montré de signal : avant d'en parler en termes de gains, il faut changer de features ou valider sur plusieurs fenêtres (voir les exercices suggérés en fin de notebook).
+",,,,,,,,1e218d8e90c3ddce,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-ea710a17,markdown,fr,c8b3c12888ec9cae,"### Feature Importance
 
 Le Random Forest nous donne l'importance de chaque feature pour la prediction.",,,,,,,,c8b3c12888ec9cae,,,,,,,,,,,,,,,
@@ -50328,7 +50336,7 @@ RESEARCH (ce notebook)           PRODUCTION (main.py)
 ```
 
 > **Important** : Les features calculees dans l'algorithme doivent être **identiques** a celles du notebook. Toute différence entrainera des predictions incorrectes.",,,,,,,,100f03f564a0534b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-e78e511b,markdown,fr,99c88aeb96f2f776,"***
+MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-01-Classification-Python.ipynb,cell-e78e511b,markdown,fr,29ce5ef403ae4fb7,"***
 
 ## Conclusion et Prochaines Étapes
 
@@ -50346,12 +50354,12 @@ Dans ce notebook, nous avons :
 ### Points Clés a Retenir
 
 | Concept | Description |
-|---------|-------------|
+|---------|------------|
 | QuantBook | API synchrone pour la recherche, retourne DataFrame pandas |
 | Split temporel | Toujours respecter la chronologie, jamais de shuffle |
 | Variable cible | Utiliser `.shift(-1)` pour predire le futur |
 | ObjectStore | Mécanisme de persistance pour partager modèle Research -> Algorithm |
-| Point de comparaison | L'accuracy se compare à la règle naïve « toujours la classe majoritaire » (ici 54.79 %), pas à 50 % ; le modèle de ce notebook (45.89 %) ne la bat pas |
+| Point de comparaison | L'accuracy se compare à la règle naïve « toujours la classe majoritaire » (ici 55.17 %), pas à 50 % ; le modèle de ce notebook (46.21 %) ne la bat pas |
 
 ### Prochaines Étapes
 
@@ -50374,7 +50382,8 @@ Dans ce notebook, nous avons :
 
 ***
 
-**Notebook complete.** Le workflow Research -> ObjectStore -> Algorithm est en place ; le modèle entraîné ici ne bat pas la règle naïve sur le test, il sert à montrer le circuit, pas à trader. Les exercices ci-dessus sont la suite pour chercher un signal.",,,,,,,,99c88aeb96f2f776,,,,,,,,,,,,,,,
+**Notebook complete.** Le workflow Research -> ObjectStore -> Algorithm est en place ; le modèle entraîné ici ne bat pas la règle naïve sur le test, il sert à montrer le circuit, pas à trader. Les exercices ci-dessus sont la suite pour chercher un signal.
+",,,,,,,,29ce5ef403ae4fb7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-02-LSTM-Python.ipynb,cell-5d62108f,markdown,fr,a5d16576857cfdf2,"# Notebook de Recherche : Deep Learning LSTM pour la Prediction de Prix
 Ce notebook accompagne **QC-Py-22-Deep-Learning-LSTM-Python** et demontre le workflow complet
 d'entraînement d'un modèle LSTM avec PyTorch dans l'environnement QuantBook.

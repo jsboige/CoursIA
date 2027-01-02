@@ -108,3 +108,35 @@
         python: {cell: 17, pattern: '(?m)^plus \|[^\n]* = ([0-9.]+)\r?$', transform: float}
         csharp: {cell: 17, pattern: '(?m)^plus \|[^\n]* = ([0-9.]+)\r?$', transform: float}
         rust: {cell: 17, pattern: '(?m)^plus \|[^\n]* = ([0-9.]+)\r?$', transform: float}
+    - id: trois_registres_bruit_z
+      description: "Contraste sous bruit Z de 5 pour cent par registre : répétition et parité à trois retours, parité à un seul retour"
+      reference: python
+      tolerance: 0
+      sides:
+        python: {cell: 20, pattern: '(— bruit Z de 5 % par registre —\r?\nrépétition[^\n]*: 0\.729000\r?\nparité, trois retours[^\n]*: 0\.729000\r?\nparité, un seul retour[^\n]*: 0\.900000)', transform: text_lf}
+        csharp: {cell: 20, pattern: '(— bruit Z de 5 % par registre —\r?\nrépétition[^\n]*: 0\.729000\r?\nparité, trois retours[^\n]*: 0\.729000\r?\nparité, un seul retour[^\n]*: 0\.900000)', transform: text_lf}
+        rust: {cell: 20, pattern: '(— bruit Z de 5 % par registre —\r?\nrépétition[^\n]*: 0\.729000\r?\nparité, trois retours[^\n]*: 0\.729000\r?\nparité, un seul retour[^\n]*: 0\.900000)', transform: text_lf}
+    - id: trois_registres_phase_commune
+      description: "Phase commune de plus ou moins pi sur 6 : le contraste revient sur la parité et s'efface sur la répétition"
+      reference: python
+      tolerance: 0
+      sides:
+        python: {cell: 20, pattern: '(— phase commune de ±pi/6 —\r?\nphi = \+1·pi/6 \| répétition \+0\.000000 \| parité trois retours 0\.649519 \| parité un seul retour 0\.866025\r?\nphi = -1·pi/6 \| répétition \+0\.000000 \| parité trois retours 0\.649519 \| parité un seul retour 0\.866025)', transform: text_lf}
+        csharp: {cell: 20, pattern: '(— phase commune de ±pi/6 —\r?\nphi = \+1·pi/6 \| répétition \+0\.000000 \| parité trois retours 0\.649519 \| parité un seul retour 0\.866025\r?\nphi = -1·pi/6 \| répétition \+0\.000000 \| parité trois retours 0\.649519 \| parité un seul retour 0\.866025)', transform: text_lf}
+        rust: {cell: 20, pattern: '(— phase commune de ±pi/6 —\r?\nphi = \+1·pi/6 \| répétition \+0\.000000 \| parité trois retours 0\.649519 \| parité un seul retour 0\.866025\r?\nphi = -1·pi/6 \| répétition \+0\.000000 \| parité trois retours 0\.649519 \| parité un seul retour 0\.866025)', transform: text_lf}
+    - id: trois_registres_piege_temoins
+      description: "Piège 1 : même contraste à trois lectures, mais le bit se lit sur une seule copie et non sur une seule part"
+      reference: python
+      tolerance: 0
+      sides:
+        python: {cell: 20, pattern: '(— piège 1 :[^\n]*\r?\nrépétition, trois lectures : 0\.729000 \| le bit se lit sur une seule copie : 0\.900000\r?\nparité, trois lectures[^\n]*: 0\.729000 \| une part seule ne dit rien du bit : 0\.000000)', transform: text_lf}
+        csharp: {cell: 20, pattern: '(— piège 1 :[^\n]*\r?\nrépétition, trois lectures : 0\.729000 \| le bit se lit sur une seule copie : 0\.900000\r?\nparité, trois lectures[^\n]*: 0\.729000 \| une part seule ne dit rien du bit : 0\.000000)', transform: text_lf}
+        rust: {cell: 20, pattern: '(— piège 1 :[^\n]*\r?\nrépétition, trois lectures : 0\.729000 \| le bit se lit sur une seule copie : 0\.900000\r?\nparité, trois lectures[^\n]*: 0\.729000 \| une part seule ne dit rien du bit : 0\.000000)', transform: text_lf}
+    - id: trois_registres_piege_traces
+      description: "Piège 2 : mêmes traces, contrastes lus différemment selon le nombre de témoins"
+      reference: python
+      tolerance: 0
+      sides:
+        python: {cell: 20, pattern: '(— piège 2 :[^\n]*\r?\ntrace la plus probable \(1, 1, 1\) : 0\.857375\r?\ncontrastes lus sur ces mêmes traces : produit 0\.729000 \| majorité 0\.985500 \| lecture unique 0\.900000)', transform: text_lf}
+        csharp: {cell: 20, pattern: '(— piège 2 :[^\n]*\r?\ntrace la plus probable \(1, 1, 1\) : 0\.857375\r?\ncontrastes lus sur ces mêmes traces : produit 0\.729000 \| majorité 0\.985500 \| lecture unique 0\.900000)', transform: text_lf}
+        rust: {cell: 20, pattern: '(— piège 2 :[^\n]*\r?\ntrace la plus probable \(1, 1, 1\) : 0\.857375\r?\ncontrastes lus sur ces mêmes traces : produit 0\.729000 \| majorité 0\.985500 \| lecture unique 0\.900000)', transform: text_lf}

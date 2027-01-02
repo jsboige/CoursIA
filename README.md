@@ -8,6 +8,12 @@ Le cours s'adresse aux étudiants, aux enseignants et aux développeurs ; lire u
 
 Les carnets utilisent Python, C# (avec .NET Interactive), Rust (avec evcxr) et Lean 4, un langage de preuve. Beaucoup existent en **jumeaux** : même problème et même progression dans plusieurs langages, pour distinguer l'idée de son écriture. Une bonne part du cours fonctionne sur une machine ordinaire, sans clé d'API ni carte graphique (GPU) ; les autres séries annoncent leurs besoins d'entrée.
 
+<p align="center">
+  <a href="docs/film-du-depot/README.md"><img src="docs/film-du-depot/arbre-par-langage.jpg" alt="Arbre des carnets de CoursIA : treize séries partent du centre, chaque point est un carnet, coloré selon son langage" width="760"></a>
+</p>
+
+*L'arbre des carnets. Chaque point est un carnet, chaque branche une série ou un de ses dossiers, et la couleur dit le langage. Une grappe de plusieurs couleurs réunit le plus souvent des jumeaux. [Comment le lire, et le film de sa croissance](docs/film-du-depot/README.md#larbre-des-carnets).*
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 > **Catalogue vivant.** Le nombre de carnets par série, leur statut (READY, DEMO) et leur maturité (PRODUCTION, BETA) sont dans **[`COURSE_CATALOG.generated.md`](COURSE_CATALOG.generated.md)**, produit automatiquement. Cette page donne la vue d'ensemble pédagogique.

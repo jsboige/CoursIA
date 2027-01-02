@@ -1,0 +1,16 @@
+date: '2027-01-01'
+by: myia-ai-01:vllm
+python_sha: 0a575ddfeab744603560756293c525166f5ee01b
+csharp_sha: bce4c4e941695c2f2aa3ff3b632d0e5194123e68
+content_python_sha: 2d25b4bfee1e460e0f9ce2f92899e267ce5f1d6f5831a96efbee757623e0b6b0
+content_csharp_sha: 8c80e3533a155b4312614d2f41482cc867439a85c9c88676b21a36760fbcb535
+rust_sha: 16b21bda553a662f1c21787e2347931bd035f077
+content_rust_sha: 523797485c89eaabf2670dc0a6fc7e28a8b21a3a357e09e881733bfff8671fff
+reason: 'auto:nav_filter v2 — insertion canonique added-final-pointer de [Fallacy-01-taxonomy-intro-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-01-taxonomy-intro-Python.ipynb
+  (libellé « jumeau Rust », cellules 16) ; comparée exactement au blob attesté b96280aaf83e
+  / contenu 2349e5f96ade (attestation scripts/notebook_tools/twin_pairs.d/fallacy-01-taxonomy-intro-c/0001-2026-12-31-myia-po-2025-roo-extensions.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

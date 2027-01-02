@@ -35,6 +35,7 @@ import json
 import os
 import re
 import subprocess
+import time
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -567,9 +568,13 @@ def _ts(minutes_ago):
     """Horodatage ISO Z dynamique -- le tier se mesure contre le `now` du
     selecteur, donc les fixtures de ce bloc doivent etre RELATIVES (les dates
     fixes 2026-01-01 du bloc historique sont toutes matures par construction,
-    ce qui est aussi pourquoi leurs assertions portent un rang 0)."""
-    return (datetime.now(timezone.utc) - timedelta(minutes=minutes_ago)
-            ).strftime("%Y-%m-%dT%H:%M:%SZ")
+    ce qui est aussi pourquoi leurs assertions portent un rang 0).
+
+    L'horloge reelle (time.time_ns, non gelee par freezeclock) car le
+    selecteur est exerce en sous-processus, qui lit l'horloge reelle
+    (#36374)."""
+    return (datetime.fromtimestamp(time.time_ns() / 1e9, timezone.utc)
+            - timedelta(minutes=minutes_ago)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def test_verdict_older_than_floor_is_mature(tmp_path):

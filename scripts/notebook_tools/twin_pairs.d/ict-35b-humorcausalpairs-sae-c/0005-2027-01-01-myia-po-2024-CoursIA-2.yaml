@@ -1,0 +1,15 @@
+date: '2027-01-01'
+by: myia-po-2024:CoursIA-2
+python_sha: 2ef1f533899b9bdead8be30b8dc95f85fb41db66
+csharp_sha: 0f27f1300381502f458bbf38d8e5cdbdc959d29e
+content_python_sha: 4bae17b6bd3b466fca026878819778ee23aaf8d30d79aa2f64e4212ed95a0ed1
+content_csharp_sha: a7bb6955c99958d1d80c2ec1cfcdb2f71867625387238770b9e0062891668fb8
+reason: 'Lecture manuelle des deux cotes : le jumeau Python porte deja une section
+  Statut epistemique (sans verdict a ce jour, aucune ligne de la matrice pour ce carnet)
+  ; le port C# en etait depourvu et recoit la section en quatre elements, avec les
+  valeurs recalculees par l''organe Python natif ict.humor_pairs appele via le pont
+  Python.NET (bras entraine : delta_pair 27,83, null_p99 35,81, ratio_vs_ctrl 0,97,
+  contre 22,01 / 27,62 / 0,96 pour le bras controle ; aucune feature sur 32768 au-dela
+  de z = 3). Ce lot ne modifie que le cote C#. Ecart assume et declare : l''ajout
+  est documentaire, il ne change ni la mesure, ni le protocole, ni le verdict INCONCLUSIVE.'
+audit_kind: manual
