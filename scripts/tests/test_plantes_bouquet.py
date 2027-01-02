@@ -1,6 +1,7 @@
 """L'historique d'un carnet, le temps du film et la composition des bouquets."""
 import json
 import pathlib
+import re
 import sys
 
 import pytest
@@ -76,11 +77,33 @@ def test_une_tige_sans_carnet_est_signalee():
         plans.composer({"tiges": {"P1": {}, "P9": {}}}, [carnet("P1", "a", 1)])
 
 
+def test_une_serie_sans_carnet_est_signalee():
+    with pytest.raises(ValueError, match="sans carnet"):
+        plans.composer({"tiges": {}}, [])
+
+
+TRAITS = ("encre", "petale", "feuillage", "feuille")
+ESPECES = [tuple(re.search(rf'\b{trait}: "([^"]+)"', ligne)[1] for trait in TRAITS)
+           for ligne in (BOUQUET.parent / "especes.js").read_text(encoding="utf-8").splitlines() if ligne.lstrip().startswith("{ encre:")]
+
+
+def espece(tige: dict) -> tuple[str, ...]:
+    """Les quatre traits d'une tige ; la composition range les petales sous la cle `espece`."""
+    return tuple(tige["espece" if trait == "petale" else trait] for trait in TRAITS)
+
+
+def test_deux_especes_du_jardin_n_ont_jamais_la_meme_teinte():
+    """La couleur suffit a reconnaitre une espece : c'est ce que promet le mode de lecture."""
+    assert len(ESPECES) > 1 and len({encre for encre, *_ in ESPECES}) == len(ESPECES)
+
+
 @pytest.mark.parametrize("fichier", sorted((BOUQUET / "series").glob("*.json")), ids=lambda f: f.stem)
 def test_une_espece_par_tige(fichier):
-    """Deux parties d'un bouquet n'ont jamais la meme teinte : la couleur dit l'espece."""
+    """Chaque partie d'un bouquet porte une espece entiere du jardin, et jamais celle d'une autre."""
     composition = json.loads(fichier.read_text(encoding="utf-8"))
     tiges = composition["tiges"].values()
-    assert len({t["encre"] for t in tiges}) == len(tiges)
+    especes = [espece(t) for t in tiges]
+    assert set(especes) <= set(ESPECES), "une tige melange les traits de deux especes, ou porte une teinte inconnue"
+    assert len(set(especes)) == len(especes), "deux tiges de la meme espece"
     assert sorted(t["rang"] for t in tiges) == list(range(len(tiges))), "un rang par tige, autour du lien"
     assert {t.get("port", "touffe") for t in tiges} <= {"touffe", "epi", "ombelle", "corymbe"}

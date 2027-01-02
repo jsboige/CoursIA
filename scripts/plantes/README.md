@@ -9,10 +9,11 @@ Chaque série de carnets peut se dessiner comme une plante. Deux usages, indépe
 
 ## Comment se lit une plante
 
-- **La couleur dit l'espèce**, c'est-à-dire la sous-série. Jamais le langage.
+- **Une tige, une espèce.** Dans le bouquet, une tige par sous-série ; dans la marge, une tige par chapitre de la page (ses titres de deuxième niveau), à la hauteur de son titre.
+- **La couleur dit l'espèce.** Jamais le langage. Le jardin compte sept espèces : dans la marge, une page de plus de sept chapitres reprend la première.
 - **La forme de la fleur dit le langage** du carnet : simple pour Python, double pour C#, étoilée pour Rust, en lis pour Lean.
 - **Une touffe est un numéro du parcours.** Une accrétion (`08b`, `08c`) est une pousse latérale aux fleurs plus petites.
-- **Deux espèces ne poussent jamais sur le même tronc** : plusieurs sous-séries font un bouquet.
+- **Deux espèces ne poussent jamais sur le même tronc** : plusieurs sous-séries font un bouquet, plusieurs chapitres font plusieurs tiges le long de la page.
 - **Les feuilles et les fougères** montrent le reste : un rameau feuillu pour les fichiers de soutien, une fronde par projet Lean.
 
 Le numéro et la lettre suivent [la convention d'accrétion](../../.claude/rules/notebook-accretion-numbering.md).
@@ -43,7 +44,7 @@ Les sorties vont dans `scripts/plantes/essai/`, ignoré par git. La date de nais
 
 ## Ajouter une série au bouquet
 
-Copier `bouquet/series/search.json`, puis y déclarer les sous-séries, leur espèce et leur place. Les espèces disponibles sont dans [`especes.js`](especes.js). Le test `scripts/tests/test_plantes_bouquet.py` refuse deux tiges de la même espèce, une tige sans carnet et une sous-série sans tige.
+Copier `bouquet/series/search.json`, puis y déclarer les sous-séries, leur espèce et leur place. Les espèces disponibles sont dans [`especes.js`](especes.js). Le test `scripts/tests/test_plantes_bouquet.py` refuse deux tiges de la même espèce et une tige qui mélange les traits de deux espèces ; le dessin s'arrête sur une tige sans carnet ou une sous-série sans tige.
 
 ## Crédits
 

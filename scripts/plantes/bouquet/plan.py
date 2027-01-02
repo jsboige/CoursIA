@@ -72,6 +72,8 @@ def composer(composition: dict, carnets: list[dict], fichiers: dict[str, list[in
     `fichiers` : naissances des fichiers de soutien de chaque partie, une feuille chacun ; `modules` :
     naissances des modules de chaque projet Lean, une penne de fougere chacun.
     """
+    if not carnets:
+        raise ValueError("serie sans carnet : rien a dessiner")
     fichiers, modules = fichiers or {}, modules or {}
     frondes = composition.get("frondes", {})
     if set(modules) != set(frondes):
