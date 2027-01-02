@@ -1,0 +1,11 @@
+date: '2027-01-02'
+by: myia-po-2023:CoursIA
+python_sha: dcb21ef7e995606dcb72755af4222054361c2fa2
+csharp_sha: 5dc3aa395988303a7f6eabcfcf01c6f8e9880216
+content_python_sha: aa5732591dbcff56671f3140b5adb486f5baedecf2ee6e2cf7e0e7c1944cc399
+content_csharp_sha: aa8a12ecb16860f5ace71809faab6f6d09cb2c4a2ea24e60d57a7c107cf5dedf
+rust_sha: 708cc7a2ef198618f33bd2c36f9c605e8969ba3c
+content_rust_sha: 6a9ec470d58b1fc1aafcd02fda5df83dc16ce0bf1242c6aee8633b250f420bf9
+reason: 'Lecture des trois routes : les trois carnets ajoutent le meme sondage borne
+  et ses limites ; les differences natives et exercices preexistants restent documentes.'
+audit_kind: manual
