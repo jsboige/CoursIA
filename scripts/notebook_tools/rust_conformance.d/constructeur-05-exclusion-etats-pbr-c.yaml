@@ -1,0 +1,380 @@
+- name: "Constructeur-05 Exclusion des etats PBR"
+  family: "SciencesCalcul/Physique/Constructeur"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-05-Exclusion-Etats-PBR-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-05-Exclusion-Etats-PBR-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-05-Exclusion-Etats-PBR-Rust.ipynb
+  measures:
+    - id: cellule_3
+      description: "Cellule 3 : sortie entiere identique sur les trois cotes"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 3
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        csharp:
+          cell: 3
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 3
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cellule_9
+      description: "Cellule 9 : sortie entiere identique sur les trois cotes"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 9
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        csharp:
+          cell: 9
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 9
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cellule_14
+      description: "Cellule 14 : sortie entiere identique sur les trois cotes"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 14
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        csharp:
+          cell: 14
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 14
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cellule_19
+      description: "Cellule 19 : sortie entiere identique sur les trois cotes"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 19
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        csharp:
+          cell: 19
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 19
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cellule_21
+      description: "Cellule 21 : sortie entiere identique sur les trois cotes"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 21
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        csharp:
+          cell: 21
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 21
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cellule_28
+      description: "Cellule 28 : sortie entiere identique sur les trois cotes"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 28
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        csharp:
+          cell: 28
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 28
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cellule_6
+      description: "Cellule 6 : sortie identique sur les trois cotes, lignes vides du jumeau C# repliees"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 6
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_spaces"
+        csharp:
+          cell: 6
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_spaces"
+        rust:
+          cell: 6
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_spaces"
+    - id: cellule_11
+      description: "Cellule 11 : les quatre issues et les quatre exclusions, identiques sur les trois cotes"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 11
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        csharp:
+          cell: 11
+          pattern: "(?s)\\A\\s*(.*?)(?:\\r?\\nwarning CS1701:.*)?\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 11
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: seuil_2
+      description: "Cellule 16 : seuil 45.000 degres et angle retenu (le residu d'amplitude reste inferieur a 1e-15)"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 16
+          pattern: "(2 \\| +45\\.000 \\| +0\\.7071 \\| +55\\.0 \\| +\\-58\\.719 \\| +106\\.1967) \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])"
+          transform: "text_lf"
+        csharp:
+          cell: 16
+          pattern: "(2 \\| +45\\.000 \\| +0\\.7071 \\| +55\\.0 \\| +\\-58\\.719 \\| +106\\.1967) \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])"
+          transform: "text_lf"
+        rust:
+          cell: 16
+          pattern: "(2 \\| +45\\.000 \\| +0\\.7071 \\| +55\\.0 \\| +\\-58\\.719 \\| +106\\.1967) \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])"
+          transform: "text_lf"
+    - id: seuil_3
+      description: "Cellule 16 : seuil 29.140 degres et angle retenu (le residu d'amplitude reste inferieur a 1e-15)"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 16
+          pattern: "(3 \\| +29\\.140 \\| +0\\.4869 \\| +39\\.1 \\| +\\-56\\.053 \\| +103\\.5803) \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])"
+          transform: "text_lf"
+        csharp:
+          cell: 16
+          pattern: "(3 \\| +29\\.140 \\| +0\\.4869 \\| +39\\.1 \\| +\\-56\\.053 \\| +103\\.5803) \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])"
+          transform: "text_lf"
+        rust:
+          cell: 16
+          pattern: "(3 \\| +29\\.140 \\| +0\\.4869 \\| +39\\.1 \\| +\\-56\\.053 \\| +103\\.5803) \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])"
+          transform: "text_lf"
+    - id: seuil_4
+      description: "Cellule 16 : seuil 21.428 degres et angle retenu (le residu d'amplitude reste inferieur a 1e-15)"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 16
+          pattern: "(4 \\| +21\\.428 \\| +0\\.3653 \\| +31\\.4 \\| +\\-49\\.286 \\| +107\\.1541) \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])"
+          transform: "text_lf"
+        csharp:
+          cell: 16
+          pattern: "(4 \\| +21\\.428 \\| +0\\.3653 \\| +31\\.4 \\| +\\-49\\.286 \\| +107\\.1541) \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])"
+          transform: "text_lf"
+        rust:
+          cell: 16
+          pattern: "(4 \\| +21\\.428 \\| +0\\.3653 \\| +31\\.4 \\| +\\-49\\.286 \\| +107\\.1541) \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])"
+          transform: "text_lf"
+    - id: dichotomie_beta
+      description: "Cellule 16 : beta par dichotomie et beta explicite coincident pour n = 2"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 16
+          pattern: "(n = 2, theta = 55 deg : beta par dichotomie 106\\.1967 deg, beta explicite 106\\.1967 deg)"
+          transform: "text_lf"
+        csharp:
+          cell: 16
+          pattern: "(n = 2, theta = 55 deg : beta par dichotomie 106\\.1967 deg, beta explicite 106\\.1967 deg)"
+          transform: "text_lf"
+        rust:
+          cell: 16
+          pattern: "(n = 2, theta = 55 deg : beta par dichotomie 106\\.1967 deg, beta explicite 106\\.1967 deg)"
+          transform: "text_lf"
+    - id: frontiere_20_degres
+      description: "Cellule 16 : plus petite probabilite interdite sur la grille a 20 degres"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 16
+          pattern: "(n = 3, theta = 20 deg : plus petite probabilite interdite sur la grille : 0\\.015802)"
+          transform: "text_lf"
+        csharp:
+          cell: 16
+          pattern: "(n = 3, theta = 20 deg : plus petite probabilite interdite sur la grille : 0\\.015802)"
+          transform: "text_lf"
+        rust:
+          cell: 16
+          pattern: "(n = 3, theta = 20 deg : plus petite probabilite interdite sur la grille : 0\\.015802)"
+          transform: "text_lf"
+    - id: atteinte_frontiere
+      description: "Cellule 16 : la dichotomie atteint la frontiere pour alpha = 180 et beta = 0"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 16
+          pattern: "(atteinte pour alpha = 180 deg et beta = 0 deg)"
+          transform: "text_lf"
+        csharp:
+          cell: 16
+          pattern: "(atteinte pour alpha = 180 deg et beta = 0 deg)"
+          transform: "text_lf"
+        rust:
+          cell: 16
+          pattern: "(atteinte pour alpha = 180 deg et beta = 0 deg)"
+          transform: "text_lf"
+    - id: decomposition_2
+      description: "Cellule 24 : les sept ecarts de la decomposition pour n = 2 restent inferieurs a 1e-14"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 24
+          pattern: "(2 \\|)(?: +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]))(?: \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])){6}"
+          transform: "text_lf"
+        csharp:
+          cell: 24
+          pattern: "(2 \\|)(?: +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]))(?: \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])){6}"
+          transform: "text_lf"
+        rust:
+          cell: 24
+          pattern: "(2 \\|)(?: +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]))(?: \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])){6}"
+          transform: "text_lf"
+    - id: decomposition_3
+      description: "Cellule 24 : les sept ecarts de la decomposition pour n = 3 restent inferieurs a 1e-14"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 24
+          pattern: "(3 \\|)(?: +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]))(?: \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])){6}"
+          transform: "text_lf"
+        csharp:
+          cell: 24
+          pattern: "(3 \\|)(?: +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]))(?: \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])){6}"
+          transform: "text_lf"
+        rust:
+          cell: 24
+          pattern: "(3 \\|)(?: +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]))(?: \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])){6}"
+          transform: "text_lf"
+    - id: seuils_a3
+      description: "Cellule 24 : les six seuils (A3), leurs ecarts et leurs marges"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 24
+          pattern: "(n \\| seuil \\(A3\\) deg \\| seuil par le polygone deg \\| ecart \\| delta au seuil \\| tan\\(seuil/2\\) \\| 2\\^\\(1/n\\) - 1 \\| marge a -10 deg \\| au seuil \\| a \\+10 deg\\r?\\n\\s*1 \\| +90\\.000000 \\| +90\\.000000) \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +1\\.000000 \\| +1\\.000000 \\| +1\\.000000 \\| +\\-0\\.123257 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +0\\.000000\\r?\\n\\s*2 \\| +45\\.000000 \\| +45\\.000000 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +0\\.707107 \\| +0\\.414214 \\| +0\\.414214 \\| +\\-0\\.245576 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +0\\.245576\\r?\\n\\s*3 \\| +29\\.139958 \\| +29\\.139958 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +0\\.486945 \\| +0\\.259921 \\| +0\\.259921 \\| +\\-0\\.387497 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +0\\.410340\\r?\\n\\s*4 \\| +21\\.428229 \\| +21\\.428229 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +0\\.365335 \\| +0\\.189207 \\| +0\\.189207 \\| +\\-0\\.525004 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +0\\.597400\\r?\\n\\s*5 \\| +16\\.915628 \\| +16\\.915628 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +0\\.290963 \\| +0\\.148698 \\| +0\\.148698 \\| +\\-0\\.653121 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +0\\.803365\\r?\\n\\s*6 \\| +13\\.963590 \\| +13\\.963590 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +0\\.241305 \\| +0\\.122462 \\| +0\\.122462 \\| +\\-0\\.770801 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +1\\.027961"
+          transform: "text_lf"
+        csharp:
+          cell: 24
+          pattern: "(n \\| seuil \\(A3\\) deg \\| seuil par le polygone deg \\| ecart \\| delta au seuil \\| tan\\(seuil/2\\) \\| 2\\^\\(1/n\\) - 1 \\| marge a -10 deg \\| au seuil \\| a \\+10 deg\\r?\\n\\s*1 \\| +90\\.000000 \\| +90\\.000000) \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +1\\.000000 \\| +1\\.000000 \\| +1\\.000000 \\| +\\-0\\.123257 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +0\\.000000\\r?\\n\\s*2 \\| +45\\.000000 \\| +45\\.000000 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +0\\.707107 \\| +0\\.414214 \\| +0\\.414214 \\| +\\-0\\.245576 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +0\\.245576\\r?\\n\\s*3 \\| +29\\.139958 \\| +29\\.139958 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +0\\.486945 \\| +0\\.259921 \\| +0\\.259921 \\| +\\-0\\.387497 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +0\\.410340\\r?\\n\\s*4 \\| +21\\.428229 \\| +21\\.428229 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +0\\.365335 \\| +0\\.189207 \\| +0\\.189207 \\| +\\-0\\.525004 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +0\\.597400\\r?\\n\\s*5 \\| +16\\.915628 \\| +16\\.915628 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +0\\.290963 \\| +0\\.148698 \\| +0\\.148698 \\| +\\-0\\.653121 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +0\\.803365\\r?\\n\\s*6 \\| +13\\.963590 \\| +13\\.963590 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +0\\.241305 \\| +0\\.122462 \\| +0\\.122462 \\| +\\-0\\.770801 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +1\\.027961"
+          transform: "text_lf"
+        rust:
+          cell: 24
+          pattern: "(n \\| seuil \\(A3\\) deg \\| seuil par le polygone deg \\| ecart \\| delta au seuil \\| tan\\(seuil/2\\) \\| 2\\^\\(1/n\\) - 1 \\| marge a -10 deg \\| au seuil \\| a \\+10 deg\\r?\\n\\s*1 \\| +90\\.000000 \\| +90\\.000000) \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +1\\.000000 \\| +1\\.000000 \\| +1\\.000000 \\| +\\-0\\.123257 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +0\\.000000\\r?\\n\\s*2 \\| +45\\.000000 \\| +45\\.000000 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +0\\.707107 \\| +0\\.414214 \\| +0\\.414214 \\| +\\-0\\.245576 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +0\\.245576\\r?\\n\\s*3 \\| +29\\.139958 \\| +29\\.139958 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +0\\.486945 \\| +0\\.259921 \\| +0\\.259921 \\| +\\-0\\.387497 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +0\\.410340\\r?\\n\\s*4 \\| +21\\.428229 \\| +21\\.428229 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +0\\.365335 \\| +0\\.189207 \\| +0\\.189207 \\| +\\-0\\.525004 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +0\\.597400\\r?\\n\\s*5 \\| +16\\.915628 \\| +16\\.915628 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +0\\.290963 \\| +0\\.148698 \\| +0\\.148698 \\| +\\-0\\.653121 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +0\\.803365\\r?\\n\\s*6 \\| +13\\.963590 \\| +13\\.963590 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +0\\.241305 \\| +0\\.122462 \\| +0\\.122462 \\| +\\-0\\.770801 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9]) \\| +1\\.027961"
+          transform: "text_lf"
+    - id: bornes_sigma
+      description: "Cellule 24 : les dix bornes de la section 5 et la difference borne - sigma"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 24
+          pattern: "(theta \\(deg\\) \\| n \\| seuil \\(deg\\) \\| sigma \\(pi, 0\\), section 5 \\| sigma = 1\\^T M 1 \\| borne pour toute mesure \\| borne - sigma \\(pi, 0\\)\\r?\\n\\s*10\\.0 \\| +1 \\| +90\\.000 \\| +0\\.826352 \\| +0\\.826352 \\| +0\\.826352) \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])\\r?\\n\\s*10\\.0 \\| +2 \\| +45\\.000 \\| +0\\.657980 \\| +0\\.657980 \\| +0\\.657980 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])\\r?\\n\\s*10\\.0 \\| +3 \\| +29\\.140 \\| +0\\.498129 \\| +0\\.498129 \\| +0\\.498129 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])\\r?\\n\\s*10\\.0 \\| +4 \\| +21\\.428 \\| +0\\.350797 \\| +0\\.350797 \\| +0\\.350797 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])\\r?\\n\\s*20\\.0 \\| +1 \\| +90\\.000 \\| +0\\.657980 \\| +0\\.657980 \\| +0\\.657980 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])\\r?\\n\\s*20\\.0 \\| +2 \\| +45\\.000 \\| +0\\.357212 \\| +0\\.357212 \\| +0\\.357212 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])\\r?\\n\\s*20\\.0 \\| +3 \\| +29\\.140 \\| +0\\.126418 \\| +0\\.126418 \\| +0\\.126418 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])\\r?\\n\\s*20\\.0 \\| +4 \\| +21\\.428 \\| +0\\.006430 \\| +0\\.006430 \\| +0\\.006430 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])\\r?\\n\\s*35\\.0 \\| +3 \\| +29\\.140 \\| +0\\.057109 \\| +0\\.057109 \\| +0\\.000000 \\| +\\-5\\.71e\\-02\\r?\\n\\s*35\\.0 \\| +4 \\| +21\\.428 \\| +0\\.674839 \\| +0\\.674839 \\| +0\\.000000 \\| +\\-6\\.75e\\-01"
+          transform: "text_lf"
+        csharp:
+          cell: 24
+          pattern: "(theta \\(deg\\) \\| n \\| seuil \\(deg\\) \\| sigma \\(pi, 0\\), section 5 \\| sigma = 1\\^T M 1 \\| borne pour toute mesure \\| borne - sigma \\(pi, 0\\)\\r?\\n\\s*10\\.0 \\| +1 \\| +90\\.000 \\| +0\\.826352 \\| +0\\.826352 \\| +0\\.826352) \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])\\r?\\n\\s*10\\.0 \\| +2 \\| +45\\.000 \\| +0\\.657980 \\| +0\\.657980 \\| +0\\.657980 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])\\r?\\n\\s*10\\.0 \\| +3 \\| +29\\.140 \\| +0\\.498129 \\| +0\\.498129 \\| +0\\.498129 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])\\r?\\n\\s*10\\.0 \\| +4 \\| +21\\.428 \\| +0\\.350797 \\| +0\\.350797 \\| +0\\.350797 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])\\r?\\n\\s*20\\.0 \\| +1 \\| +90\\.000 \\| +0\\.657980 \\| +0\\.657980 \\| +0\\.657980 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])\\r?\\n\\s*20\\.0 \\| +2 \\| +45\\.000 \\| +0\\.357212 \\| +0\\.357212 \\| +0\\.357212 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])\\r?\\n\\s*20\\.0 \\| +3 \\| +29\\.140 \\| +0\\.126418 \\| +0\\.126418 \\| +0\\.126418 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])\\r?\\n\\s*20\\.0 \\| +4 \\| +21\\.428 \\| +0\\.006430 \\| +0\\.006430 \\| +0\\.006430 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])\\r?\\n\\s*35\\.0 \\| +3 \\| +29\\.140 \\| +0\\.057109 \\| +0\\.057109 \\| +0\\.000000 \\| +\\-5\\.71e\\-02\\r?\\n\\s*35\\.0 \\| +4 \\| +21\\.428 \\| +0\\.674839 \\| +0\\.674839 \\| +0\\.000000 \\| +\\-6\\.75e\\-01"
+          transform: "text_lf"
+        rust:
+          cell: 24
+          pattern: "(theta \\(deg\\) \\| n \\| seuil \\(deg\\) \\| sigma \\(pi, 0\\), section 5 \\| sigma = 1\\^T M 1 \\| borne pour toute mesure \\| borne - sigma \\(pi, 0\\)\\r?\\n\\s*10\\.0 \\| +1 \\| +90\\.000 \\| +0\\.826352 \\| +0\\.826352 \\| +0\\.826352) \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])\\r?\\n\\s*10\\.0 \\| +2 \\| +45\\.000 \\| +0\\.657980 \\| +0\\.657980 \\| +0\\.657980 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])\\r?\\n\\s*10\\.0 \\| +3 \\| +29\\.140 \\| +0\\.498129 \\| +0\\.498129 \\| +0\\.498129 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])\\r?\\n\\s*10\\.0 \\| +4 \\| +21\\.428 \\| +0\\.350797 \\| +0\\.350797 \\| +0\\.350797 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])\\r?\\n\\s*20\\.0 \\| +1 \\| +90\\.000 \\| +0\\.657980 \\| +0\\.657980 \\| +0\\.657980 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])\\r?\\n\\s*20\\.0 \\| +2 \\| +45\\.000 \\| +0\\.357212 \\| +0\\.357212 \\| +0\\.357212 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])\\r?\\n\\s*20\\.0 \\| +3 \\| +29\\.140 \\| +0\\.126418 \\| +0\\.126418 \\| +0\\.126418 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])\\r?\\n\\s*20\\.0 \\| +4 \\| +21\\.428 \\| +0\\.006430 \\| +0\\.006430 \\| +0\\.006430 \\| +(?:0\\.0+e\\+00|[+-]?\\d\\.\\d+e-1[5-9])\\r?\\n\\s*35\\.0 \\| +3 \\| +29\\.140 \\| +0\\.057109 \\| +0\\.057109 \\| +0\\.000000 \\| +\\-5\\.71e\\-02\\r?\\n\\s*35\\.0 \\| +4 \\| +21\\.428 \\| +0\\.674839 \\| +0\\.674839 \\| +0\\.000000 \\| +\\-6\\.75e\\-01"
+          transform: "text_lf"
+    - id: n_forme_fermee
+      description: "Cellule 24 : les onze plus petits n de la forme fermee"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 24
+          pattern: "(theta \\(deg\\) \\| plus petit n \\(boucle\\) \\| forme fermee ln 2 / ln\\(1 \\+ tan\\(theta/2\\)\\)\\r?\\n\\s*90\\.0 \\| +1 \\| +1)\\r?\\n\\s*75\\.0 \\| +2 \\| +2\\r?\\n\\s*60\\.0 \\| +2 \\| +2\\r?\\n\\s*45\\.0 \\| +2 \\| +2\\r?\\n\\s*40\\.0 \\| +3 \\| +3\\r?\\n\\s*30\\.0 \\| +3 \\| +3\\r?\\n\\s*25\\.0 \\| +4 \\| +4\\r?\\n\\s*20\\.0 \\| +5 \\| +5\\r?\\n\\s*15\\.0 \\| +6 \\| +6\\r?\\n\\s*10\\.0 \\| +9 \\| +9\\r?\\n\\s*5\\.0 \\| +17 \\| +17"
+          transform: "text_lf"
+        csharp:
+          cell: 24
+          pattern: "(theta \\(deg\\) \\| plus petit n \\(boucle\\) \\| forme fermee ln 2 / ln\\(1 \\+ tan\\(theta/2\\)\\)\\r?\\n\\s*90\\.0 \\| +1 \\| +1)\\r?\\n\\s*75\\.0 \\| +2 \\| +2\\r?\\n\\s*60\\.0 \\| +2 \\| +2\\r?\\n\\s*45\\.0 \\| +2 \\| +2\\r?\\n\\s*40\\.0 \\| +3 \\| +3\\r?\\n\\s*30\\.0 \\| +3 \\| +3\\r?\\n\\s*25\\.0 \\| +4 \\| +4\\r?\\n\\s*20\\.0 \\| +5 \\| +5\\r?\\n\\s*15\\.0 \\| +6 \\| +6\\r?\\n\\s*10\\.0 \\| +9 \\| +9\\r?\\n\\s*5\\.0 \\| +17 \\| +17"
+          transform: "text_lf"
+        rust:
+          cell: 24
+          pattern: "(theta \\(deg\\) \\| plus petit n \\(boucle\\) \\| forme fermee ln 2 / ln\\(1 \\+ tan\\(theta/2\\)\\)\\r?\\n\\s*90\\.0 \\| +1 \\| +1)\\r?\\n\\s*75\\.0 \\| +2 \\| +2\\r?\\n\\s*60\\.0 \\| +2 \\| +2\\r?\\n\\s*45\\.0 \\| +2 \\| +2\\r?\\n\\s*40\\.0 \\| +3 \\| +3\\r?\\n\\s*30\\.0 \\| +3 \\| +3\\r?\\n\\s*25\\.0 \\| +4 \\| +4\\r?\\n\\s*20\\.0 \\| +5 \\| +5\\r?\\n\\s*15\\.0 \\| +6 \\| +6\\r?\\n\\s*10\\.0 \\| +9 \\| +9\\r?\\n\\s*5\\.0 \\| +17 \\| +17"
+          transform: "text_lf"
+    - id: ecart_born
+      description: "Cellule 31 : ecart maximal a la regle de Born sur 2000 tirages"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 31
+          pattern: "sur 2000 tirages : ecart maximal a la regle de Born (\\d\\.\\d\\de-1[5-9]) ; plus petite marge p - w : 0\\.\\d*[1-9]\\d*"
+          transform: "text_lf"
+        csharp:
+          cell: 31
+          pattern: "sur 2000 tirages : ecart maximal a la regle de Born (\\d\\.\\d\\de-1[5-9]) ; plus petite marge p - w : 0\\.\\d*[1-9]\\d*"
+          transform: "text_lf"
+        rust:
+          cell: 31
+          pattern: "sur 2000 tirages : ecart maximal a la regle de Born (\\d\\.\\d\\de-1[5-9]) ; plus petite marge p - w : 0\\.\\d*[1-9]\\d*"
+          transform: "text_lf"
+    - id: bornes_poids_commun
+      description: "Cellule 31 : les quatre poids communs du modele et la borne associee"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 31
+          pattern: "(theta \\(deg\\) \\| poids commun du modele \\| borne a un systeme : omega <= 1 - delta\\r?\\n(?:[^\\r\\n]*\\r?\\n){3}[^\\r\\n]*)"
+          transform: "text_lf"
+        csharp:
+          cell: 31
+          pattern: "(theta \\(deg\\) \\| poids commun du modele \\| borne a un systeme : omega <= 1 - delta\\r?\\n(?:[^\\r\\n]*\\r?\\n){3}[^\\r\\n]*)"
+          transform: "text_lf"
+        rust:
+          cell: 31
+          pattern: "(theta \\(deg\\) \\| poids commun du modele \\| borne a un systeme : omega <= 1 - delta\\r?\\n(?:[^\\r\\n]*\\r?\\n){3}[^\\r\\n]*)"
+          transform: "text_lf"
+    - id: bornes_theorique
+      description: "Cellule 31 : les sept bornes theoriques pour 15, 30, 45 et 60 degres"
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 31
+          pattern: "(n \\| borne a 15 deg \\| borne a 30 deg \\| borne a 45 deg \\| borne a 60 deg\\r?\\n(?:[^\\r\\n]*\\r?\\n){6}[^\\r\\n]*)"
+          transform: "text_lf"
+        csharp:
+          cell: 31
+          pattern: "(n \\| borne a 15 deg \\| borne a 30 deg \\| borne a 45 deg \\| borne a 60 deg\\r?\\n(?:[^\\r\\n]*\\r?\\n){6}[^\\r\\n]*)"
+          transform: "text_lf"
+        rust:
+          cell: 31
+          pattern: "(n \\| borne a 15 deg \\| borne a 30 deg \\| borne a 45 deg \\| borne a 60 deg\\r?\\n(?:[^\\r\\n]*\\r?\\n){6}[^\\r\\n]*)"
+          transform: "text_lf"

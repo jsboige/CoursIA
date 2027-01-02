@@ -355,7 +355,8 @@ def test_une_mention_ne_tient_pas_le_grain_une_forme_de_cloture_le_tient(monkeyp
     mention = [{"number": 99, "title": "Fix(coordination): un ajustement #7",
                 "body": "Grain: LIGHT/guard -- lane myia-po-2025:CoursIA-2\n\nRefs #7"}]
     servis, ecartees, *_ = tq.qualifier([7], LANE, NOW, 45, mention,
-                                        lambda *a: "[]", preuve=None)
+                                        lambda *a: "[]", preuve=None,
+                                        artefact=[])
     assert [e.numero for e in servis] == [7], "une mention n'occupe pas l'issue"
     assert 7 not in ecartees, "l'issue n'est pas ecartee pour une mention"
     assert any("#99" in n for n in servis[0].notes), "la couverture reste dite"
@@ -363,7 +364,8 @@ def test_une_mention_ne_tient_pas_le_grain_une_forme_de_cloture_le_tient(monkeyp
     cloture = [{"number": 99, "title": "Fix(coordination): un ajustement #7",
                 "body": "Grain: LIGHT/guard -- lane myia-po-2025:CoursIA-2\n\nCloses #7"}]
     servis, ecartees, *_ = tq.qualifier([7], LANE, NOW, 45, cloture,
-                                        lambda *a: "[]", preuve=None)
+                                        lambda *a: "[]", preuve=None,
+                                        artefact=[])
     assert [e.numero for e in servis] == [], "une issue occupee n'est pas servie"
     assert ecartees[7]["code"] == "OCCUPEE", "l'occupation a son code"
     assert "#99" in ecartees[7]["motif"], "le motif nomme la PR qui occupe"

@@ -130,7 +130,7 @@ NOTEBOOK_SUBTREES = (
     "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/",                     # tranche 15 #10923 (21)
     "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/",  # tranche 3 #10923 (25, EPITA Argumentum)
     "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/",         # tranche 5 #10923 (26, RDF/OWL/SPARQL EPITA-Sub-symbolic)
-    "MyIA.AI.Notebooks/SymbolicAI/SMT/",               # tranche 14 #10923 (46 notebooks Z3/SMT)
+    "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/",               # tranche 14 #10923 (46 notebooks Z3/SMT)
     "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/",    # tranche 14 #10923 (27 notebooks blockchain)
     "MyIA.AI.Notebooks/SymbolicAI/Tweety/",            # tranche 4 #10923 (32, manipulation arguments)
     "MyIA.AI.Notebooks/SymbolicAI/Planners/",          # tranche 6 #10923 (24)

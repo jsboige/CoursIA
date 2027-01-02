@@ -16,10 +16,10 @@
 #   - c17_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#34325, Tolerances, cellule 17) : invariants, témoin non comparé au commit
 #   - c20_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#34325, Tolerances, cellule 20) : invariants, témoin non comparé au commit
 - name: "Z3-14-BitVectors-Overflow"
-  family: "SymbolicAI/SMT/Z3-API"
-  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-14-BitVectors-Overflow-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-14-BitVectors-Overflow-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-14-BitVectors-Overflow-Rust.ipynb
+  family: "SymbolicAI/SolveursSMT/Z3"
+  python: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-14-BitVectors-Overflow-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-14-BitVectors-Overflow-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-14-BitVectors-Overflow-Rust.ipynb
   measures:
     - id: c1_text
       description: "Sortie de la cellule 1, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"

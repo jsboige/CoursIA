@@ -363,8 +363,8 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # #35056 : les deux suites de services ont été remplacées par un
         # témoin unique du point de terminaison embarqué dans RL-05.
         "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_notebook_endpoint.py",
-        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_run_gateway.py",
-        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_z3_02_notebook_endpoint.py",
+        "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/gateway/test_run_gateway.py",
+        "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/gateway/test_z3_02_notebook_endpoint.py",
         # #25366 T4 : quatre fichiers de test qu'aucune jambe ne collectait,
         # mesures hermetiques en local (stdlib + pytest, zero reseau, zero
         # Docker, zero GPU) : 8 verts + 1 saut (test_daily_scan), 17 verts
@@ -679,7 +679,19 @@ CI_EXCLUDED_PLAN: dict[str, str] = {
 # du paiement, cout annonce des exceptions, rang contre une reference
 # exhaustive), joues par la meme jambe ; marqueurs et fichiers ne bougent
 # pas. 1046 + 3 = 1049 items, mesure par la jambe CI sur l'arbre fusionne.
-CI_EXCLUDED_BASELINE = {"marqueurs": 21, "fichiers": 60, "items": 1049}
+# #36527 : `Compression/tests/test_neuro_symbolic_bridge.py` (15 tests) et
+# `Compression/tests/test_operations_reelles_bridge.py` (15 tests) entrent
+# dans la population exclue : nouveau carnet Compression-13, ses deux ponts
+# (`neuro_symbolic_bridge.py`, `operations_reelles_bridge.py`) et le chargeur
+# commun (`extraction_carnet.py`). Meme marqueur de dossier que #29605, donc
+# meme population exclue ; les deux fichiers sont cables de la meme facon
+# dans le bloc pytest partage de `scripts-tests.yml` (declencheur + suite, le
+# declencheur suivant aussi les sources relues). Lever l'exclusion du dossier
+# n'est pas possible : `test_recette_structure.py` et
+# `test_recherche_programme.py` demandent numpy, absent de la jambe rapide.
+# Mesure par cet organe sur la branche : 21 marqueurs, 60 + 2 = 62 fichiers,
+# 1049 + 30 = 1079 items.
+CI_EXCLUDED_BASELINE = {"marqueurs": 21, "fichiers": 62, "items": 1079}
 
 # Une suite de tests de la famille `scripts/**/tests/` : le repertoire doit
 # porter au moins un `test_*.py` pour compter comme suite (#22735).

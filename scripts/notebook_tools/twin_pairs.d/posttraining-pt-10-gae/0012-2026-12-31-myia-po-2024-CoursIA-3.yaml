@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-po-2024:CoursIA-3
+python_sha: 34713a5667218350fee2303d483a7532641c58f4
+csharp_sha: 8b0fff8e879cadae97e22b5fbde0f4f1721a2c15
+content_python_sha: e1831379de183878728783d3ff53b2322776fd31da63dbe6893318de4843c106
+content_csharp_sha: 839c489607639228ee3b8b5304dad23057d9821d8f1328e5faa3607619733be7
+reason: 'Renommage SymbolicAI/SMT -> SolveursSMT et Z3-API -> Z3 (#32231). Cote C#
+  : chemin mis a jour en cellule de code 1 et liens 11, 14, 17 et 20, carnet re-execute
+  en entier. Difference des sorties relue : REINFORCE 0,811 +/- 0,092 -> 0,814 +/-
+  0,096, valeurs non citees en prose. Cote Python inchange ; parite de contenu inchangee.'
+audit_kind: manual

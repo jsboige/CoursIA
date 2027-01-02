@@ -53,7 +53,7 @@ Laissant la mathématique au carnet `ANALYSE-05` (livré), on tire trois leçons
 
 ### Ré-évaluation à la lumière d'ANALYSE-05 (2026-10-28)
 
-> Mesures à l'appui : audit de pin, `#check` et `#print axioms` dans [`ANALYSE-05-KLS-Lean-Python` §3 et §3.2](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-05-KLS-Lean-Python.ipynb) — carnet committé sur `main`, outputs inclus.
+> Mesures à l'appui : audit de pin, `#check` et `#print axioms` dans [`ANALYSE-05-KLS-Lean-Python` §3 et §DL-02](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-05-KLS-Lean-Python.ipynb) — carnet committé sur `main`, outputs inclus.
 
 [`ANALYSE-05-KLS-Lean-Python`](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-05-KLS-Lean-Python.ipynb) est livrée — grains 1 et 2 par #19830 et #19834, grain 4 (Song–Zhang O(1), `ANALYSE-05b`) par #22275. Le pied de page de cette note demandait de confronter L1–L3 à ce que l'expérience concrète aurait montré ; c'est fait ci-dessous, mesures sur `main` à l'appui.
 

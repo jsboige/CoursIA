@@ -1,0 +1,15 @@
+date: '2027-01-01'
+by: myia-ai-01:CoursIA-2
+python_sha: 77022eec565e855ae4b12534115c3124c9a8cdc2
+csharp_sha: bf63ae4944a3747cdfcc70d7cf2fa8db2a2a3079
+content_python_sha: 8637cd99474f101d89e3379689dd728377350fa77539ee0231b4f41e3b8ef11e
+content_csharp_sha: 0f2b153639d6d376bab97542f689d979cf5c5f6ad754fd76eb3545e466013023
+reason: 'Audit manuel firsthand des deux cotes (lecture integrale des 64 et 70 cellules)
+  : meme plan de sections (39 sections markdown communes), noyau chiffre identique
+  (Grippe 67.7 %, Covid 30.5 %, Minimax 30000, Minimax Regret 40000, Hurwicz gamma*
+  = 0.417, seuil 38 %, Disque 95.8 %, Hellinger 0.5898, EU 85.5/85.0/74.2), ecarts
+  MCMC max 0.002 ; le port C# reecrit l''echantillonnage et ses diagnostics dans le
+  carnet (aucun moteur de production) et laisse les trois exemples guides en exercices,
+  la ou le cote Python les resout. Type retenu : meme progression, pas equivalence
+  verifiee.'
+audit_kind: manual

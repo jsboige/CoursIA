@@ -1,0 +1,16 @@
+- name: DecPyMC-6 Expert-Systems Python C#
+  family: Probas/DecisionTheory-Infer.NET-PyMC
+  python: MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-CSharp.ipynb
+  parity_level: surface
+  engines:
+    python: {engine: "PyMC (NUTS) + ArviZ", entry: "pm.sample dans la section 9b (modele Beta-Bernoulli, puis modele hierarchique non centre), az.rhat / az.ess / az.summary dans les diagnostics de convergence"}
+    csharp: {engine: "aucun moteur externe : reecriture a la main (MT19937, SliceSampler de Neal 2003, R-hat scinde, ESS bulk, rendu SVG)", entry: "cellule de preambule (classes Mt19937, SliceSampler, Stats) puis les cellules 9b et hierarchique qui les appellent"}
+  implementation_independence: distinct-engines
+  known_differences:
+    - "Port C# du carnet DecPyMC-06-Expert-Systems-Python.ipynb : meme plan de sections, implementation reecrite. Le type retenu est « meme progression » et non « equivalence verifiee » : le cote C# ne fait pas le travail du carnet au moyen d'un moteur de production (il reecrit l'echantillonnage bayesien et ses diagnostics dans le carnet), et il s'arrete au meme etage pedagogique, ses trois exemples guides restant des enonces a completer."
+    - "Noyau commun, valeurs identiques au chiffre affiche des deux cotes : posteriors du diagnostic (Grippe 67.7 %, Covid 30.5 %, Rhume 1.8 %), criteres robustes (Minimax : Obligations, pire cas 30000 ; Minimax Regret : Immobilier, max regret 40000 ; utilite esperee max : Actions 50000), Hurwicz (seuil analytique gamma* = 50/120 = 0.417, verifie a 1e-4 cote C#), bascule de sensibilite entre P(Recession) 30 % et 40 % (seuil 38 %), systeme expert multi-sources (Disque 95.8 %, utilite esperee -20), distance de Hellinger 0.5898 et source la plus critique (avis utilisateur, 29.0 %), scenario medical (utilite esperee 85.5 / 85.0 / 74.2, recommandation EU : Aucun)."
+    - "Ce que le cote C# ajoute : reecriture integrale de la chaine d'echantillonnage (generateur MT19937 reproduisant le flux de numpy.random.seed(42), echantillonneur par tranches de Neal, R-hat scinde, ESS bulk sans variante tail), rendu SVG artisanal (10 figures), assertions Verif.Proche / Egal / Vrai sur chaque valeur cle, et les references Neal 2003, Gelman & Rubin 1992, Vehtari et al. 2021."
+    - "Ce que le cote Python ajoute : l'appel a PyMC (NUTS, 4 chaines, 1000 tune + 2000 draws) et a ArviZ (traces, R-hat, ESS bulk ET tail, resume), les figures matplotlib (19 figures), la sous-section « Reproductibilite de l'echantillonnage » sur la variabilite inter-executions, et trois exercices supplementaires absents du cote C#."
+    - "Les trois exercices guides resolus cote Python (choix de poste, systeme expert multi-sources meteo, systeme expert informatique — PR #31034) sont des enonces non resolus cote C# (valeurs a produire, code squelette, sortie « Exercice a completer »)."
+    - "Les valeurs MCMC different legerement entre les deux cotes (moyennes 0.800 / 0.883 / 0.752 contre 0.802 / 0.882 / 0.751, ecart maximal 0.002 ; ETI a 0.006 pres ; R-hat et ESS distincts) : NUTS multi-chaines d'un cote, echantillonnage par tranches de l'autre. Ces ecarts sont attendus, ce ne sont pas des defauts."

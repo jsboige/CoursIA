@@ -1,0 +1,15 @@
+date: '2027-01-01'
+by: myia-po-2025:CoursIA
+python_sha: 889c3e1836b8b30d1c3ed29f129d5abc4dda49a7
+csharp_sha: 7d5bccc945c2404e1c3775755170133ce9b5e4cc
+content_python_sha: 645409c4fc40bc411e6f56b1f370d911d8bac932e3125e02d1324f31ebd4c16f
+content_csharp_sha: f766fb6e3c8c177e3750d1f18939c35c2348515ec5b929a7192fd41746ef739a
+rust_sha: 1b94ac3a32df0494e14327325ac4910f7188150c
+content_rust_sha: 32a676fcba894823ef60c6323181099bf2c093e37d7a3bf0e647c40a97482b95
+reason: 'Troisieme cote ajoutee a la paire (#35180) : Constructeur-05-Exclusion-Etats-PBR-Rust.ipynb,
+  kernel evcxr, 38 cellules, 11 de code, execute de bout en bout (0 erreur). Troisieme
+  cote de la paire : Constructeur-05-Exclusion-Etats-PBR-Rust.ipynb, kernel evcxr,
+  38 cellules, 11 cellules de code, execute de bout en bout (0 erreur). Cote Python
+  : seul le lien `jumeau Rust` de la navigation de la cellule 0 est ajoute (markdown
+  seul, 0 cellule de code, 0 sortie, 0 execution_count). Cote C# inchange.'
+audit_kind: measured
