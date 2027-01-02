@@ -137,11 +137,13 @@ def structure_change(left: ast.AST, right: ast.AST) -> str:
 
 
 def code_problems(before: str, after: str, pairs: dict[tuple[str, bool], str],
-                  computed: set[str] = frozenset(), free: set[str] = frozenset()) -> list[str]:
+                  computed: set[str] = frozenset(), free: set[str] = frozenset(),
+                  settled: dict[tuple[str, bool], str] | None = None) -> list[str]:
     """Écarts de code. ``pairs`` retient la première traduction de chaque texte, affiché ou non.
 
     Un même mot peut être une clé ici et un libellé là : la clé reste, le libellé se traduit.
-    ``computed`` porte les textes sur lesquels le code calcule, à laisser en français.
+    ``computed`` porte les textes sur lesquels le code calcule, à laisser en français ;
+    ``settled``, ce qu'une traduction antérieure a choisi, clés renommées comprises.
     """
     try:
         left, right = joined(before), joined(after)
@@ -174,7 +176,7 @@ def code_problems(before: str, after: str, pairs: dict[tuple[str, bool], str],
                 out.append(f"the code computes on this text: keep it in French: {a.value[:80]!r}")
             continue
         key = (a.value, id(a) in shown)
-        if not re.search(r"[^\W_]", a.value + b):
+        if not re.search(r"[^\W_]", a.value + b) or settled and settled.get(key) == b:
             continue  # « : » ou « : » sans espace : rien à traduire
         if a.value == b and key not in pairs:
             continue  # resté en français : `untranslated` juge s'il fallait le traduire
