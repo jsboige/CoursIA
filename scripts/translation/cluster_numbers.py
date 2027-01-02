@@ -21,7 +21,7 @@ _THOUSANDS = re.compile(
     r"(?<![\w.,])\d{1,3}(?:(?:[ \u00a0\u202f]\d{3})+|(?:,\d{3}){2,}|(?:,\d{3})+(?=\.\d))(?![^\W\u00b2\u00b3])")
 _GLUED = re.compile(r"([^\W\d_]{2}|(?<!\w)[vVx])(?=\d)")  # « classe1 », « IC95 », « v2 », « x3,4 »
 
-SPELLED = {"0": ("zéro", "zero", "nul"), "1": ("un", "one", "first", "premier", "première"),
+SPELLED = {"0": ("zéro", "zero", "nul"), "1": ("un", "one", "first", "single", "premier", "première"),
            "2": ("deux", "two", "second", "seconde", "deuxième"), "3": ("trois", "three", "third", "troisième"),
            "4": ("quatre", "four", "fourth", "quatrième"), "5": ("cinq", "five", "fifth"), "6": ("six", "sixth"),
            "7": ("sept", "seven"), "8": ("huit", "eight"), "9": ("neuf", "nine"), "10": ("dix", "ten")}
@@ -82,7 +82,7 @@ def number_gaps(before: str, after: str) -> tuple[list[str], list[str]]:
     lettres (« privés de 0 », « nonzero ») ; une date dite autrement ; un nombre
     que l'un des deux textes répète, quand rien ne manque en face.
     """
-    left, right = number_diff(before, after)
+    left, right = number_diff(before.replace("4e de couverture", ""), after)  # « back cover »
     _dated(before, after, left, right)
     lost = sorted(n for n in left if not any(w in after.lower() for w in SPELLED.get(n, ())))
     added = sorted(n for n in right if not any(w in before.lower() for w in SPELLED.get(n, ())))

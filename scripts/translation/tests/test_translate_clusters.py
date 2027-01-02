@@ -87,7 +87,6 @@ def test_une_traduction_coherente_passe_et_ses_sorties_viennent_de_l_execution()
 
 @pytest.mark.parametrize("cell, old, new, motif", [
     ("c", "9.5", "9.0", "only comments and strings may differ"),
-    ("c", "'Zoe'", "'Chloe'", "must stay unchanged"),
     ("c", "out of 10", "out of 20", "numbers changed in a string"),
     ("c", "'Grade'", "'Grade obtained'", "wider than its column"),
     ("c", "# Guided example 1: display\n", "", "comments: 1 expected, 0 received"),
@@ -104,6 +103,12 @@ def test_un_seul_ecart_fait_refuser_le_carnet(cell, old, new, motif):
     (result, found, _), _ = go(broken(cell, old, new))
     assert result is None
     assert any(motif in p for p in found[cell]), found
+
+
+def test_une_cle_traduite_est_remise_sans_nouvel_appel():
+    (result, found, answer), model = go(broken("c", "'Zoe'", "'Chloe'"))
+    assert found == {} and result is not None and len(model.asked) == 1
+    assert "'Zoe'" in answer["c"]["source"]
 
 
 def test_une_cellule_absente_fait_refuser_sans_executer():

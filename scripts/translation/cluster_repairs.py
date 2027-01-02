@@ -45,9 +45,9 @@ def _plain(source: str, tree: ast.AST) -> list[ast.Constant]:
 def harmonize(codes: list[tuple[str, dict]], computed: set[str] = frozenset(), free: set[str] = frozenset()) -> None:
     """Un texte français, une traduction dans tout le carnet : la première fait foi.
 
-    ``codes`` associe chaque code français à sa réponse, dont ``source`` et
-    ``expected_output`` sont corrigés sur place. Une clé, un texte sur lequel le
-    code calcule et un texte coupé par une valeur restent tels que le modèle les a rendus.
+    Une clé, une requête et un texte sur lequel le code calcule reprennent leur
+    français. ``codes`` associe chaque code français à sa réponse, dont ``source``
+    et ``expected_output`` sont corrigés sur place.
     """
     chosen: dict[tuple[str, bool], str] = {}
     held = []
@@ -59,15 +59,17 @@ def harmonize(codes: list[tuple[str, dict]], computed: set[str] = frozenset(), f
         if structure_change(left, right):
             continue
         shown, plain = shown_ids(left, free), {id(c) for c in _plain(row["source"], right)}
-        pairs = [(a, b, (a.value, id(a) in shown)) for a, b in zip(*map(cct._string_constants, (left, right)))
-                 if id(b) in plain and a.value not in computed and not frozen(a, shown)]
-        for a, b, key in pairs:
-            if a.value != b.value:
+        pairs = [(b, (a.value, id(a) in shown)) for a, b in zip(*map(cct._string_constants, (left, right))) if id(b) in plain]
+        for a, b in zip(*map(cct._string_constants, (left, right))):
+            key = (a.value, id(a) in shown)
+            if a.value in computed or frozen(a, shown):
+                chosen[key] = a.value
+            elif id(b) in plain and a.value != b.value:
                 chosen.setdefault(key, b.value)
         held.append((row, pairs))
     for row, pairs in held:
         lines = row["source"].encode("utf-8").splitlines(keepends=True)
-        for _, b, key in sorted(pairs, key=lambda p: (p[1].lineno, p[1].col_offset), reverse=True):
+        for b, key in sorted(pairs, key=lambda p: (p[0].lineno, p[0].col_offset), reverse=True):
             to = chosen.get(key, b.value)
             if to == b.value:
                 continue

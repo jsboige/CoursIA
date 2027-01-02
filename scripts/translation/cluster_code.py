@@ -184,7 +184,7 @@ def code_problems(before: str, after: str, pairs: dict[tuple[str, bool], str],
         if id(a) in inside and not (a.value.strip() and b.strip()):
             continue  # le texte est passé de l'autre côté d'une valeur
         first = b if id(a) in specs else pairs.setdefault(key, b)
-        if first != b:
+        if first.split() != b.split() and not (id(a) in inside and len(a.value.split()) < 3):  # « sur » : « of » ou « on »
             out.append(f"one text, several translations: write {first!r}, not {b!r}")
         if a.value == b:
             continue

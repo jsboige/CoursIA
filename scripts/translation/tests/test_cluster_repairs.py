@@ -44,16 +44,36 @@ def test_la_premiere_traduction_fait_foi():
     assert {row["source"] for _, row in codes} == {"x = ['the key']"}
 
 
-@pytest.mark.parametrize("fr, en, kw", [
-    ("x = ['clé']\ny = ['clé']", "x = ['key']\ny = ['clé']", {}),  # un mot isolé : le contrôle tranche
-    ("x = ['la clé']\ny = ['la clé']", "x = ['the key']\ny = ['la clé']", {"computed": {"la clé"}}),
-    ("x = ['la clé']\ny = f'la clé{x}'", "x = ['the key']\ny = f'la clé{x}'", {}),
-    ("x = ['la clé']\ny = ['la clé']", "x = ['the key']\ny = ['la clé'] + x", {}),
-    ("x = ['la clé']\ny = ['la clé']", "x = ['the key'\ny = ['la clé']", {})])
-def test_ce_que_la_reparation_ne_touche_pas(fr, en, kw):
+@pytest.mark.parametrize("fr, en", [
+    ("x = ['la clé']\ny = f'la clé{x}'", "x = ['the key']\ny = f'la clé{x}'"),
+    ("x = ['la clé']\ny = ['la clé']", "x = ['the key']\ny = ['la clé'] + x"),
+    ("x = ['la clé']\ny = ['la clé']", "x = ['the key'\ny = ['la clé']")])
+def test_ce_que_la_reparation_ne_touche_pas(fr, en):
     codes = rows((fr, en))
-    cr.harmonize(codes, **kw)
+    cr.harmonize(codes)
     assert codes[0][1]["source"] == en
+
+
+@pytest.mark.parametrize("fr, en, computed", [
+    ("x = ['clé']\nprint('une clé')", "x = ['key']\nprint('a key')", set()),
+    ("x = ['la clé']\nprint('une clé')", "x = ['the key']\nprint('a key')", {"la clé"}),
+    ("x = ['SELECT a FROM b']\nprint('une clé')", "x = ['SELECT one FROM b']\nprint('a key')", set())])
+def test_une_cle_ou_un_texte_calcule_reprend_son_francais(fr, en, computed):
+    codes = rows((fr, en), printed="key, the key")
+    cr.harmonize(codes, computed)
+    assert codes[0][1]["source"] == fr.splitlines()[0] + "\nprint('a key')"
+
+
+def test_un_morceau_de_phrase_suit_sa_phrase():
+    assert tc.code_problems("print(f'{a} sur {b}')\nprint(f'{a} sur {c}')", "print(f'{a} of {b}')\nprint(f'{a} on {c}')", {}) == []
+    assert tc.code_problems("print('le coût', 1)\nprint('le coût ')\nprint('le coût')",
+                            "print('the cost', 1)\nprint('the cost')\nprint('the cost ')", {}) == []
+    assert tc.code_problems("print(f'{a} le coût moyen')\nprint(f'{b} le coût moyen')",
+                            "print(f'{a} the mean cost')\nprint(f'{b} the average cost')", {})
+
+
+def test_une_unite_de_duree_s_ecrit_en_minuscules():
+    assert tc.steady("8 S->T") == "8 S->T" and tc.steady("8 s, 3 ms, 2 secondes") == "<t>, <t>, <t>"
 
 
 def test_le_remplacement_garde_un_code_valide():
@@ -71,7 +91,8 @@ def test_la_ponctuation_seule_peut_varier():
 
 @pytest.mark.parametrize("fr, en", [
     ("le bloc du 19/12", "the December 19 block"), ("mercredi 9h30", "Wednesday 9:30"),
-    ("au XVIIe siècle, puis au XVIIIe", "in the 17th century, then the 18th")])
+    ("au XVIIe siècle, puis au XVIIIe", "in the 17th century, then the 18th"),
+    ("un modèle à 1 seuil", "a single-threshold model"), ("page 2 et 4e de couverture", "page 2 and back cover")])
 def test_une_date_se_dit_autrement(fr, en):
     assert cn.number_gaps(fr, en) == ([], [])
 
