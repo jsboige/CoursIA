@@ -1,0 +1,46 @@
+date: '2027-01-02'
+by: myia-po-2027:CoursIA
+python_sha: 26eadf5e9ec0d0b080cc8d571163cabf027dcb1f
+csharp_sha: b04e3344f1764636e3540eaf6ceaf9cbe001119b
+content_python_sha: 00f03530ff0d356a4d369bf59b4bca8f5ee3b379a2ddfa681678761c1b0172b0
+content_csharp_sha: a5e43a94a5990ea5ca967961e44f8df9d3457d0960a65b1e12ccb5ea12f182e2
+reason: '2027-01-02 (myia-po-2027:CoursIA, issue #30636, tranche 3 des 3 -- port C#)
+  : EDITION UNILATERALE cote C# seul -- l''instance de reference du carnet passe de
+  la carte d''Australie (7 territoires, 3 couleurs) aux treize regions metropolitaines
+  (HDF, NOR, IDF, GES, BRE, PDL, CVL, BFC, NAQ, ARA, OCC, PACA, COR), quatre couleurs,
+  23 contraintes de difference, la Corse sans voisine. PORTEE MESUREE du diff C# (blob
+  de contenu 9f0f973c1346 -> a5e43a94) : 14 cellules de code reecrites en place (les
+  cellules 9, 11, 14, 17, 22, 29, 32, 34, 36, 38, 40, 43, 46, 48) et 23 cellules de
+  markdown reecrites en place ; 0 cellule inseree, 0 cellule supprimee, 64 cellules
+  avant comme apres. Re-execution complete sous le noyau .net-csharp : 25 cellules
+  de code, 25 succes, 0 erreur, execution_count renseigne partout (Choco-solver 4.10.17
+  via IKVM 8.15.0 charge). MESURES RELEVEES DANS LA SORTIE COMMITEE : 23 paires de
+  contraintes et 67108864 combinaisons brutes ; brute force a 3 couleurs 1594323 combinaisons
+  pour 0 solution (42,09 fois plus a 4 couleurs) ; backtracking 26 affectations a
+  4 couleurs et 156 a 3 couleurs ; variantes 26/26/26 a 4 couleurs et 156/120/120
+  a 3 couleurs ; degre seul 28 puis 174 ; backjumping 146/507/147 en chronologique
+  contre 146/150/147, 12 remontees sur la Corse contre 0, echantillon de 2000 ordres
+  : 355 de moins, 1645 autant, 0 de plus ; coupe-cycle minimale HDF, IDF, PDL, ARA
+  apres 454 graphes testes (12 coupes de taille 4) ; conditionnement par la coupe
+  256 affectations examinees, 192 consistantes, 168 prolongees, 3116 valeurs essayees
+  ; rupture de symetrie 20736 solutions et 43076 noeuds, HDF fixee 5184 et 10745,
+  triangle NOR, IDF, CVL 864 et 1795, 864 formes canoniques ; Choco 20736 solutions
+  et 5184 coloriages du continent. PARITE MESUREE AVEC LE JUMEAU PYTHON : les trois
+  cellules de structure (backjumping, coupe-cycle, CSP en arbre) produisent un texte
+  identique a celui du jumeau Python apres normalisation des fins de ligne ; les memes
+  grandeurs sont mesurees des deux cotes ; le registre de conformite mesure desormais
+  vingt cotes C# (cote Rust deja mesure par la tranche 2) et declare les trente-cinq
+  autres absents pour une raison de STRUCTURE -- le jumeau .NET compte 64 cellules
+  la ou le jumeau Python en compte 108 -- et non plus d''instance. CORRECTIF PORTE
+  PAR LA TRANCHE : ResoudreArbre indexait affectation[parent[variable]] sans garde
+  ; quand la variable en echec est la racine, parent vaut null et l indexation levait
+  ArgumentNullException -- la lecture est desormais faite sans indexation directe
+  (equivalent du .get() cote Python). Cote Python : BYTE-IDENTIQUE a la tranche 1
+  (carnet et registre repris par le merge des tranches Python et Rust, aucun conflit).
+  La parite d INSTANCE est etablie : les trois jumeaux portent les treize regions
+  ; la parite SEMANTIQUE du socle commun (classe CSP, backtracking, MRV, LCV, sections
+  5bis, 5ter et 6) est inchangee. --update en DERNIERE operation (cf #8957) : les
+  normalisations outillees (bandeau probeAddresses, chemins papermill, fins de ligne)
+  ont ete appliquees AVANT le commit du carnet, le commit porte deja la forme normalisee
+  ; aucune normalisation outillee n a ete appliquee apres.'
+audit_kind: manual
