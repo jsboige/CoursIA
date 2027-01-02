@@ -47,10 +47,13 @@ MESURES_REL = "docs/reference/parcours-phare-mesures.json"
 OUTPUT_REL = "docs/reference/parcours-phare.md"
 
 #: La page d'accueil du parcours (pli 3.3) : meme artefact, meme mesure. Elle
-#: vit dans le foyer de la page de mesure : la racine de `docs/` ne porte que
-#: des fichiers d'entree (regle de la racine, `docs/README.md`).
-PAGE_TEMPLATE_REL = "docs/reference/parcours-phare-accueil.md.tmpl"
-PAGE_OUTPUT_REL = "docs/reference/parcours-phare-accueil.md"
+#: vit dans le foyer des parcours pedagogiques (`docs/curriculum/`, carte de
+#: `docs/README.md`) : la racine de `docs/` ne porte que des fichiers d'entree
+#: (regle de la racine), et `docs/reference/` est un repertoire a plat dont la
+#: cible est la structure (organ `check_flat_dirs.py`) — une page d'accueil ne
+#: s'y ajoute pas.
+PAGE_TEMPLATE_REL = "docs/curriculum/parcours-phare-accueil.md.tmpl"
+PAGE_OUTPUT_REL = "docs/curriculum/parcours-phare-accueil.md"
 
 #: Racine des carnets, pour les liens de la page d'accueil.
 NOTEBOOKS_REL = "MyIA.AI.Notebooks"

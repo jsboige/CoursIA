@@ -9,8 +9,8 @@ installation et sans clé d'API ; le temps affiché est le temps de mur mesuré,
 résultat obtenu est le carnet entier — jamais une sortie de repli.
 
 Cette page est l'**accueil** du parcours. La **mesure** qui la fonde, module par
-module, est dans [la page de mesure](parcours-phare.md) ; les deux pages lisent le
-même artefact, `docs/reference/parcours-phare-mesures.json`.
+module, est dans [la page de mesure](../reference/parcours-phare.md) ; les deux pages
+lisent le même artefact, `docs/reference/parcours-phare-mesures.json`.
 
 [![Ouvrir dans GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://github.com/codespaces/new?hide_repo_select=true&repo=jsboige%2FCoursIA&ref=main&machine=basicLinux32gb&devcontainer_path=.devcontainer%2Fdevcontainer.json){.parcours-cta}
 
@@ -39,8 +39,8 @@ Le carnet se lance **depuis son dossier**, jamais depuis la racine du dépôt (v
 [Comment lancer un carnet](#comment-lancer-un-carnet)).
 
 **Le niveau**, lui, n'est pas mesuré : il vient du référentiel des niveaux de
-sortie, [`curriculum/niveaux.json`](../curriculum/niveaux.json). Le référentiel
-classe 2 des 15 modules du parcours :
+sortie, [`niveaux.json`](niveaux.json). Le référentiel classe
+2 des 15 modules du parcours :
 
 | Module | Strate | Prérequis |
 |---|---|---|
@@ -141,7 +141,7 @@ Les obstacles ne sont pas du même ordre : l'**image** du Codespace (elle ne por
 **carnet** lui-même (l'un d'eux installe ses dépendances à l'exécution, ce que
 l'environnement géré refuse), et le **repli** (le carnet qui exige la JVM lève une
 erreur au lieu de s'exécuter). La cause mesurée de chaque obstacle, module par
-module, est dans [la page de mesure](parcours-phare.md#trois-obstacles-trois-mesures).
+module, est dans [la page de mesure](../reference/parcours-phare.md#trois-obstacles-trois-mesures).
 
 ## Ce que cette page ne dit pas
 
@@ -156,7 +156,8 @@ module, est dans [la page de mesure](parcours-phare.md#trois-obstacles-trois-mes
 
 ## Retrouver la mesure
 
-- La page de mesure, module par module : [parcours-phare.md](parcours-phare.md).
+- La page de mesure, module par module :
+  [parcours-phare.md](../reference/parcours-phare.md).
 - L'artefact qui fonde les deux pages :
   `docs/reference/parcours-phare-mesures.json`.
 - Les issues : [#27554](https://github.com/jsboige/CoursIA/issues/27554) (cette

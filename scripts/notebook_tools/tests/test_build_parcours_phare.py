@@ -2,7 +2,7 @@
 
 Le generateur produit deux pages depuis un seul artefact de mesure :
 `docs/reference/parcours-phare.md` (la mesure) et
-`docs/reference/parcours-phare-accueil.md` (l'accueil du parcours). Ces tests
+`docs/curriculum/parcours-phare-accueil.md` (l'accueil du parcours). Ces tests
 exercent les quatre conditions qui font la valeur de l'outil :
 
 1. **Chaque chiffre de la page vient de l'artefact** — une page abimee ne
@@ -78,11 +78,14 @@ def test_la_page_de_mesure_nest_pas_touchee():
     assert rendu == (RACINE / build.OUTPUT_REL).read_text(encoding="utf-8")
 
 
-def test_la_page_vit_dans_le_foyer_de_la_page_de_mesure():
-    """La racine de `docs/` ne porte que des fichiers d'entree : la page les rejoint
-    depuis les parcours, elle vit donc a cote de la page de mesure."""
+def test_la_page_vit_dans_le_foyer_des_parcours():
+    """La page d'accueil rejoint le foyer des parcours pedagogiques
+    (`docs/curriculum/`, carte de `docs/README.md`). Ni la racine de `docs/`, qui
+    ne porte que des fichiers d'entree, ni `docs/reference/`, repertoire a plat
+    dont la cible est la structure (organ `check_flat_dirs.py`)."""
     dossier_page = Path(build.PAGE_OUTPUT_REL).parent
-    assert dossier_page == Path(build.OUTPUT_REL).parent == Path("docs/reference")
+    assert dossier_page == Path(build.NIVEAUX_REL).parent == Path("docs/curriculum")
+    assert dossier_page != Path(build.OUTPUT_REL).parent
 
 
 def test_la_page_se_declare_generee():
@@ -110,8 +113,9 @@ def test_les_compteurs_de_la_page_viennent_de_l_artefact():
 
 
 def test_chaque_module_jouable_est_liste_avec_son_temps_et_son_lien():
+    remontee = "../" * len(Path(build.PAGE_OUTPUT_REL).parent.parts)
     for entry in MESURES["playable"]:
-        lien = "../../%s/%s" % (build.NOTEBOOKS_REL, entry["path"])
+        lien = "%s%s/%s" % (remontee, build.NOTEBOOKS_REL, entry["path"])
         assert "| [%s](%s) |" % (entry["module"], lien) in PAGE, entry["module"]
         assert "| %s |" % entry["wall"] in PAGE
 
@@ -145,10 +149,13 @@ def test_les_noms_des_modules_en_echec_ne_sont_pas_rendus():
         assert entry["module"] not in PAGE, entry["module"]
 
 
-def test_les_obstacles_ne_portent_pas_de_renvoi_interne():
-    """Le renvoi « voir obstacle 3 » vaut pour la page de mesure, pas ici."""
+def test_les_obstacles_renvoyent_a_la_page_de_mesure():
+    """Le renvoi « voir obstacle 3 » vaut pour la page de mesure, pas ici : la page
+    pointe vers la section des obstacles de cette page, depuis son propre dossier."""
     assert "(voir obstacle" not in PAGE
-    assert "](parcours-phare.md#trois-obstacles-trois-mesures)" in PAGE
+    cibles = re.findall(r"\]\(([^)#\s]+)#trois-obstacles-trois-mesures\)", PAGE)
+    assert len(cibles) == 1
+    assert (DOSSIER_PAGE / cibles[0]).resolve() == (RACINE / build.OUTPUT_REL).resolve()
 
 
 # --------------------------------------------------------------------------
@@ -159,7 +166,9 @@ def test_les_niveaux_annonces_sont_ceux_du_referentiel():
     """La table des niveaux est exactement ce que le referentiel classe."""
     lignes = build._niveaux(MESURES, RACINE)
     assert build._table_niveaux(lignes) in PAGE
-    assert "classe %d des %d modules" % (len(lignes), len(MESURES["playable"])) in PAGE
+    # La coupure de ligne du gabarit ne change pas la phrase : blancs normalises.
+    phrase = "classe %d des %d modules" % (len(lignes), len(MESURES["playable"]))
+    assert phrase in " ".join(PAGE.split())
     assert build._reste_niveaux(MESURES, len(lignes)) in PAGE
 
 
