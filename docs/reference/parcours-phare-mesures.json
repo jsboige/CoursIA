@@ -113,7 +113,7 @@
       "nature": "image + **repli dans le carnet** (voir obstacle 3)"
     },
     {
-      "module": "PyMC-13-Sequences",
+      "module": "PyMC-13-Sequences-Python",
       "cause": "`ModuleNotFoundError: No module named 'pymc'`",
       "nature": "image"
     },

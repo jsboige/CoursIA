@@ -17979,14 +17979,14 @@ Elle ne se separe pas : les traits ressortent a **exactement zero** et toutes le
 1. **Constater** l'effondrement sur le modèle renforce, avec des metriques explicites (`max|U|`, ecart-type latent, RMSE).
 2. **Tester la cause** : briser la symetrie par initialisation asymetrique (Variation A), puis par contrainte de signe (Variation B).
 3. **Conclure** sur ce qu'EP peut et ne peut pas faire ici — et pourquoi le même modèle apprend sous NUTS (jumeau PyMC-14, section 3bis « OOS »).",,,,,,,,e250014b5af6d4ad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders-CSharp.ipynb,ykur4bu57gs,markdown,fr,0df7594afbce8b2c,"### Un jeu de données structure — et apprenable
+MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders-CSharp.ipynb,ykur4bu57gs,markdown,fr,81e1f48665910399,"### Un jeu de données structure — et apprenable
 
 Nous creons un jeu de données avec un **pattern clair** :
 - **Users 0, 1** : preferent les items 0, 1 (profil « action ») — notes 4-5
 - **Users 2, 3** : preferent les items 3, 4 (profil « romance ») — notes 4-5 ; ils notent l'item 2 (1 et 2)
 - **User 4** : profil mixte (notes 3-4)
 
-Ce pattern n'est pas une vue de l'esprit : le jumeau PyMC de ce notebook ([`PyMC-14-Recommenders`](../PyMC/PyMC-14-Recommenders.ipynb), section 3bis « OOS ») apprend une structure equivalente sur sa propre grille. La question de cette section n'est donc pas « le problème est-il apprenable ? » mais « **pourquoi EP, lui, ne l'apprend-il pas ?** ».",,,,,,,,0df7594afbce8b2c,,,,,,,,,,,,,,,
+Ce pattern n'est pas une vue de l'esprit : le jumeau PyMC de ce notebook ([`PyMC-14-Recommenders-Python`](../PyMC/PyMC-14-Recommenders-Python.ipynb), section 3bis « OOS ») apprend une structure equivalente sur sa propre grille. La question de cette section n'est donc pas « le problème est-il apprenable ? » mais « **pourquoi EP, lui, ne l'apprend-il pas ?** ».",,,,,,,,81e1f48665910399,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders-CSharp.ipynb,9zx24xbim5,code,fr,11bea581a86a51bb,"// Factorisation corrigee avec plus de donnees
 
 // Configuration amelioree
@@ -18416,7 +18416,7 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders-CSharp.ipynb,diag-sym-res-b
 Mais **ce que** le modèle apprend est le problème. Le biais chute et le trait non negatif ajoute une intensite positive a **toutes** les paires : un monde ou tout le monde aime tout, un peu plus ou un peu moins. Le juge est le critere structurel fixe plus haut — les **croisements** entre clusters doivent etre predits bas. Or la matrice predite donne ses scores les plus **eleves** aux croisements : les utilisateurs « romance » (notes 5 et 4 sur les items 3-4) se voient predire l'item 1 — le favori du cluster *adverse* — avec les scores maximaux de toute la matrice.
 
 La contrainte qui brise la symetrie interdit aussi au modèle de representer la **bipolarite** des gouts : un produit de termes non negatifs ne peut pas etre negatif, l'information de « dislike » n'a nulle part ou aller. EP s'est echappe du zero — vers une structure inversee.",,,,,,,,7f2289a112814252,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders-CSharp.ipynb,9bmicn9ogwa,markdown,fr,4dc5cf461c04022a,"### Analyse : diagnostic mesure, verdict honnete
+MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders-CSharp.ipynb,9bmicn9ogwa,markdown,fr,879c1e407689afb3,"### Analyse : diagnostic mesure, verdict honnete
 
 | Configuration | max\|U\| | Ecart-type latent | RMSE observe | Ce qui est appris |
 |---|---|---|---|---|
@@ -18430,9 +18430,9 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders-CSharp.ipynb,9bmicn9ogwa,ma
 2. **Ce n'est pas un point de depart mal choisi** (Variation A). Partis de messages initiaux non nulles et distincts, les itérations EP retombent **exactement** a zero : le point symetrique est un **attracteur**, pas un simple point de passage.
 3. **Briser la symetrie par la force est possible mais contre-productif ici** (Variation B). La contrainte de signe deplace l'inference hors du zero et ameliore même le RMSE observe — mais le modèle ne peut plus representer le dislike (un produit de termes non negatifs est non negatif), et la structure apprise **contredit** les données : les croisements entre clusters sont predits hauts.
 
-**Pourquoi NUTS, lui, apprend.** L'echantillonneur visite les deux modes en miroir au lieu de les moyenner en une seule gaussienne ; evalue par score bayesien predictif (moyenne des produits $U \cdot V$ tirage par tirage), le modèle recupere la structure. Le jumeau `PyMC-14-Recommenders.ipynb` (section 3bis « OOS ») le mesure : RMSE test 1.11 contre 1.95 pour la baseline moyenne, classement aime > non-aime parfait. La section 4bis ci-dessous mesure le même effondrement EP sur une grille 8x8 complete.
+**Pourquoi NUTS, lui, apprend.** L'echantillonneur visite les deux modes en miroir au lieu de les moyenner en une seule gaussienne ; evalue par score bayesien predictif (moyenne des produits $U \cdot V$ tirage par tirage), le modèle recupere la structure. Le jumeau `PyMC-14-Recommenders-Python.ipynb` (section 3bis « OOS ») le mesure : RMSE test 1.11 contre 1.95 pour la baseline moyenne, classement aime > non-aime parfait. La section 4bis ci-dessous mesure le même effondrement EP sur une grille 8x8 complete.
 
-**Lecon.** Sur un modèle non identifiable par symetrie de signe, l'algorithme d'inference n'est pas un detail d'implementation : EP (approximation gaussienne unimodale) moyenne les modes et efface la latente ; l'echantillonnage les traverse. Pour de vraies recommandations sans renoncer aux features explicites, la section 5 prend une route différente : le cold-start par **features** (age, genre) remplace les facteurs latents appris.",,,,,,,,4dc5cf461c04022a,,,,,,,,,,,,,,,
+**Lecon.** Sur un modèle non identifiable par symetrie de signe, l'algorithme d'inference n'est pas un detail d'implementation : EP (approximation gaussienne unimodale) moyenne les modes et efface la latente ; l'echantillonnage les traverse. Pour de vraies recommandations sans renoncer aux features explicites, la section 5 prend une route différente : le cold-start par **features** (age, genre) remplace les facteurs latents appris.",,,,,,,,879c1e407689afb3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders-CSharp.ipynb,97d9f518,markdown,fr,0df6d918299cb950,"## 4. Prediction de Notes
 
 Nous utilisons maintenant les posterieurs inferes pour predire des notes sur des paires (utilisateur, item) non observees. Cette étape permet d'evaluer la qualite du modèle et d'identifier les problemes de convergence.",,,,,,,,0df6d918299cb950,,,,,,,,,,,,,,,
@@ -19847,7 +19847,7 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders-CSharp.ipynb,f7dda4f7,code,
 // TODO: Etape 3 - Afficher le plus proche d'Alice et comparer avec l'exemple guide
 Console.WriteLine(""Exercice a completer : similarite sur notes observees"");
 ",,,,,,,,9fcf179503af7a52,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders-CSharp.ipynb,09e7ba15,markdown,fr,6ad6ae15a7e80fe1,"## Conclusion
+MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders-CSharp.ipynb,09e7ba15,markdown,fr,4d782e81300fac11,"## Conclusion
 
 Ce notebook a presente les systèmes de recommandation bayesiens : factorisation matricielle, cold-start hybride et fusion multi-sources via le Click Model.
 
@@ -19886,9 +19886,9 @@ Ce notebook a presente les systèmes de recommandation bayesiens : factorisation
 
 **Relation a la serie.**
 
-- Jumeau Python : [PyMC-14-Recommenders](../PyMC/PyMC-14-Recommenders.ipynb) (PyMC/PyTensor, MCMC, Salakhutdinov-Mnih 2008 PMF).
+- Jumeau Python : [PyMC-14-Recommenders-Python](../PyMC/PyMC-14-Recommenders-Python.ipynb) (PyMC/PyTensor, MCMC, Salakhutdinov-Mnih 2008 PMF).
 - Thème connexe : [Infer-10](Infer-10-Topic-Models-CSharp.ipynb) (LDA, applicable a la recommandation basee sur le contenu texte, voir Wang-Blei 2011).
-- Thème connexe : [Infer-12](Infer-12-Crowdsourcing-CSharp.ipynb) (aggregation de jugements d'experts, dual du click model pour la fusion multi-source).",,,,,,,,6ad6ae15a7e80fe1,,,,,,,,,,,,,,,
+- Thème connexe : [Infer-12](Infer-12-Crowdsourcing-CSharp.ipynb) (aggregation de jugements d'experts, dual du click model pour la fusion multi-source).",,,,,,,,4d782e81300fac11,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-15-Sparse-Gaussian-Process-CSharp.ipynb,dfaeec11,markdown,fr,6665d960a30da4ac,"# Infer-15-Sparse-Gaussian-Process-CSharp : Processus Gaussiens et frontières non-linéaires
 
 **Série** : Programmation Probabiliste avec Infer.NET (15/18)
@@ -20248,7 +20248,7 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-15-Sparse-Gaussian-Process-CSharp.ipynb,816
 
 - **Pont hiérarchique** ([Infer-11-Modèles-Hiérarchiques](Infer-11-Modeles-Hierarchiques-CSharp.ipynb)) : la longueur d'échelle $\ell$ du noyau RBF est un hyperparamètre ; un GP qui apprendrait une longueur par groupe d'inputs est, structurellement, un modèle hiérarchique sur ces hyperparamètres. Ce notebook, en restant à $\ell$ fixée, montre d'abord le mécanisme bayésien avant d'envisager sa généralisation hiérarchique.
 - **Suivant** ([Infer-16-Kalman-Filter-CSharp](Infer-16-Kalman-Filter-CSharp.ipynb)) : le GP est le pendant **statique** (covariance dans l'espace des entrées) du modèle d'état markovien (covariance dans le temps). Un modèle d’état gaussien linéaire admet le filtrage exact de Kalman ; ici la classification probit nécessite une approximation EP.",,,,,,,,6c822fdf0708524c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-15-Sparse-Gaussian-Process-CSharp.ipynb,cell-076f7eaf,markdown,fr,8ae63a66a7e1c8a1,"## Conclusion — ce que nous avons appris
+MyIA.AI.Notebooks/Probas/Infer/Infer-15-Sparse-Gaussian-Process-CSharp.ipynb,cell-076f7eaf,markdown,fr,903b570150cb77c4,"## Conclusion — ce que nous avons appris
 
 Ce notebook a prolongé la **Bayes Point Machine** d'Infer-8 (frontière linéaire) en un **Processus Gaussien** capable de tracer une frontière **non-linéaire** — illustrée ici par un échantillon de *donut* ; les régions continues ne sont pas séparables par un hyperplan.
 
@@ -20287,7 +20287,7 @@ Le GP ouvre la voie aux **modèles hiérarchiques** (Infer-11) où plusieurs gro
 - [Infer-08-Classification-CSharp](Infer-08-Classification-CSharp.ipynb) — Bayes Point Machine (BPM), frontière linéaire. Comparaison en §8 du notebook.
 - [Infer-11-Modèles-Hiérarchiques](Infer-11-Modeles-Hierarchiques-CSharp.ipynb) — généralisation hiérarchique : une longueur de corrélation $\ell$ par groupe d'inputs, vs $\ell$ fixée ici.
 - [Infer-16-Kalman-Filter-CSharp](Infer-16-Kalman-Filter-CSharp.ipynb) — Kalman est le GP temporel : covariance dans le temps (modèle d'état markovien) au lieu de covariance dans l'espace des entrées.
-- PyMC-15-Sparse-Gaussian-Process (jumeau Python) — même substance algorithmique (sparse GP pour la classification), stack NUTS+`pm.gp.Latent`+Logit+inducing points+ARD+HSGP au lieu de EP+`SparseGP`+Probit+EP-Forster.
+- PyMC-15-Sparse-Gaussian-Process-Python (jumeau Python) — même substance algorithmique (sparse GP pour la classification), stack NUTS+`pm.gp.Latent`+Logit+inducing points+ARD+HSGP au lieu de EP+`SparseGP`+Probit+EP-Forster.
 
 **Pour aller plus loin — variantes non couvertes dans ce notebook.**
 
@@ -20298,7 +20298,7 @@ Le sparse GP variationnel peut être étendu en :
 - **Stochastic Variational GP** — Hensman et al. (2013, *UAI '13*) cité plus haut, le pendant scalable du notebook : minibatch sur les observations + inducing points fixes.
 - **Multi-class / multi-label GP** — extension directe avec un classifieur softmax sur les scores gaussiens latents.
 
-Pour cette classification GP, EP et HMC/NUTS sont deux méthodes d’inférence approchée : EP ajuste des messages, tandis que HMC/NUTS utilise des tirages. Le jumeau PyMC-15 emploie cette seconde famille.",,,,,,,,8ae63a66a7e1c8a1,,,,,,,,,,,,,,,
+Pour cette classification GP, EP et HMC/NUTS sont deux méthodes d’inférence approchée : EP ajuste des messages, tandis que HMC/NUTS utilise des tirages. Le jumeau PyMC-15 emploie cette seconde famille.",,,,,,,,903b570150cb77c4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-16-Kalman-Filter-CSharp.ipynb,56307ca7,markdown,fr,869b361184b53ce9,"# Infer-16 — Filtre de Kalman : systèmes dynamiques linéaires gaussiens
 
 > **Série Infer.NET (16/18).** Ce notebook étend [Infer-13 (Séquences / HMM)](Infer-13-Sequences-CSharp.ipynb)

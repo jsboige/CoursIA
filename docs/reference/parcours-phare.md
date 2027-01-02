@@ -56,7 +56,7 @@ Les 15 carnets ensemble tiennent en **3 min 06 s** de temps de carnet.
 | Module | Cause mesurée | Nature de l'obstacle |
 |---|---|---|
 | Tweety-02-Basic-Logics | `RuntimeError: Installation Tweety incomplète` — ni JVM (`java` absent de l'image) ni JARs TweetyProject | image + **repli dans le carnet** (voir obstacle 3) |
-| PyMC-13-Sequences | `ModuleNotFoundError: No module named 'pymc'` | image |
+| PyMC-13-Sequences-Python | `ModuleNotFoundError: No module named 'pymc'` | image |
 | PyMC-16b-Modeles-Bayesiens-Dynamiques | `ModuleNotFoundError: No module named 'pymc'` | image |
 | DecPyMC-01-Utility-Foundations | `ModuleNotFoundError: No module named 'pymc'` | image |
 | GameTheory-16-MechanismDesign | la cellule « Installation des dependances » appelle `subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-q', pkg])` pour `numpy`, `matplotlib` et `scipy` ; refusé par **PEP 668** (environnement géré par le système) | carnet |

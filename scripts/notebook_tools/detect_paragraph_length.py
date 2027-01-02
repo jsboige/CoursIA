@@ -311,7 +311,7 @@ FOUNDING_PARAGRAPH = (
     "preuve complete attend une formalisation des MDP absente de "
     "Mathlib. La percolation ([`Applications/Percolation/`](Applications/"
     "Percolation/README.md)) complete ce trio Lean avec "
-    "[`Percolation-02-Lean`](Applications/Percolation/Percolation-02-Lean.ipynb) "
+    "[`Percolation-02-Noyau-Fini-Lean`](Applications/Percolation/Percolation-02-Noyau-Fini-Lean.ipynb) "
     "(noyau fini prouve sans `sorry`, compagnon du lake "
     "`percolation_lean`), jumeau de la simulation Python "
     "[`Percolation-01-Supercritique-Python`](Applications/Percolation/"

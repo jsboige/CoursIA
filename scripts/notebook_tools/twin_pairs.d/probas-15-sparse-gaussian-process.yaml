@@ -1,6 +1,6 @@
 - name: Probas-15 Sparse-Gaussian-Process
   family: Probas/Infer.NET-PyMC
-  python: MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb
+  python: MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process-Python.ipynb
   csharp: MyIA.AI.Notebooks/Probas/Infer/Infer-15-Sparse-Gaussian-Process-CSharp.ipynb
   parity_level: native-both
   bridge_verdict: SOTA-OK

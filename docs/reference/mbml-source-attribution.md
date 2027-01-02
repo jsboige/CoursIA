@@ -54,9 +54,9 @@ Les **verdicts de cycle** d'audit et les **décisions de suivi** ne vivent plus 
 | PyMC/PyMC-10-Topic-Models-Python.ipynb | 34 (19+15) | LDA — « Source primaire : Blei, Ng & Jordan (2003) » — source canonique |
 | PyMC/PyMC-11-Modeles-Hierarchiques-Python.ipynb | 23 (14+9) | Pooling partiel — attribution au jumeau Infer-11 uniquement |
 | **PyMC/PyMC-12-Crowdsourcing-Python.ipynb** | 43 (27+16) | Worker models Honest/Biased/Community (jumeau PyMC d'Infer-12) — source canonique = Dawid & Skene (1979), **citée** (53 mentions mesurées) ; Raykar / Karger / MBML Ch.7 non mentionnés, contrairement au jumeau Infer-12 |
-| PyMC/PyMC-13-Sequences.ipynb | 39 (22+17) | HMM forward-backward échantillonné — pas d'attribution |
-| PyMC/PyMC-14-Recommenders.ipynb | 58 (34+24) | « Adapté de : Infer-14-Recommenders-CSharp » + « Origine : PMF Salakhutdinov & Mnih (2008) » — attribution double explicite (jumeau interne + source primaire) |
-| PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb | 27 (16+11) | GP sparse — attribution au jumeau Infer-15 uniquement |
+| PyMC/PyMC-13-Sequences-Python.ipynb | 39 (22+17) | HMM forward-backward échantillonné — pas d'attribution |
+| PyMC/PyMC-14-Recommenders-Python.ipynb | 58 (34+24) | « Adapté de : Infer-14-Recommenders-CSharp » + « Origine : PMF Salakhutdinov & Mnih (2008) » — attribution double explicite (jumeau interne + source primaire) |
+| PyMC/PyMC-15-Sparse-Gaussian-Process-Python.ipynb | 27 (16+11) | GP sparse — attribution au jumeau Infer-15 uniquement |
 | PyMC/PyMC-16-Kalman-Filter-Python.ipynb | 20 (12+8) | Kalman — attribution au jumeau Infer-16 uniquement |
 | PyMC/PyMC-17-Change-Point-Python.ipynb | 21 (13+8) | Change-point — attribution au jumeau Infer-17 uniquement |
 | PyMC/PyMC-18-Survival-Analysis-Python.ipynb | 21 (13+8) | Survie — attribution au jumeau Infer-18 uniquement |

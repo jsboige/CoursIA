@@ -1,6 +1,6 @@
 # Setup macOS / Linux — équivalents cross-OS du cluster CoursIA
 
-> REFERENCE — vivante — dernière révision 2026-12-28
+> REFERENCE — vivante — dernière révision 2027-01-02
 
 Le dépôt CoursIA a été développé sous Windows (WSL pour Lean/GameTheory). Un contributeur macOS ou Linux peut exécuter la majorité des notebooks sans modification — les kernels .NET Interactive, Python et Lean 4 sont cross-OS. Ce document donne les **équivalents Mac/Linux** des instructions d'installation Windows (`winget`/`choco`/`Set-ExecutionPolicy`) référencées dans [kernels-runtime.md](kernels-runtime.md), [env-python-reparation.md](env-python-reparation.md) et les READMEs de séries.
 
@@ -242,7 +242,7 @@ L'enregistrement refuse un interpréteur placé dans un dossier temporaire et sa
 cd MyIA.AI.Notebooks/Probas/Applications/Percolation/percolation_lean
 lake exe cache get && lake build      # une fois : télécharge Mathlib (environ 7 Go)
 cd -
-python scripts/notebook_tools/notebook_tools.py execute MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-02-Lean.ipynb --kernel lean4-wsl --cwd MyIA.AI.Notebooks/Probas/Applications/Percolation/percolation_lean
+python scripts/notebook_tools/notebook_tools.py execute MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-02-Noyau-Fini-Lean.ipynb --kernel lean4-wsl --cwd MyIA.AI.Notebooks/Probas/Applications/Percolation/percolation_lean
 ```
 
 Mesuré sous Ubuntu 24.04 sur Percolation-02 et sur Lean-08b (projet `grothendieck_lean`) : mêmes sorties que celles publiées.
