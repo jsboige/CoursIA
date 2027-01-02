@@ -680,7 +680,7 @@ fera se périmer dès que le code de la série bougera.
   review_date: "2026-09-21"
   evidence_pr: "#14831"
   notes: "Recherche active — appréciation posée au sign-off du schéma."
-- notebook_path: IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb
+- notebook_path: IIT/ICT-Series/lentilles/ICT-21d-SAETeteATete-Python.ipynb
   confidence: research
   reviewed_code_sha: cfd3b01f84cc4e455e1ff9faea8260eae4a01fad436b9fa11678f86f3ce7317f
   review_date: "2026-09-21"

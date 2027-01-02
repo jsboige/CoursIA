@@ -62,10 +62,6 @@
       "note": "Lentille de test direct, nommee par le test et non par un jalon : en-tete du carnet « See #19343 (T3 Dehaene F2), Part of #8182 » ; vit dans lentilles/ (bancs de mesure), hors sequence numerotee."
     },
     {
-      "path_glob": "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-*",
-      "note": "Lentille « couche 16 » (README.md:270, #5959) : tete-a-tete SAE <-> J-space, banc de confrontation des deux lentilles du workspace global — nommee par sa fonction, pas par un numero."
-    },
-    {
       "path_glob": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-MUH-*",
       "note": "« cite, non mesurable ici » (README.md:342, row R10) : reference citee (ict/hoffman_interface_toy.py, ict/mixed_state.py) plutot que jalon livre numerote."
     },
