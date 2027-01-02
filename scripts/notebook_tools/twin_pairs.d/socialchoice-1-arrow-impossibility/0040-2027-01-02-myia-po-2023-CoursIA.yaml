@@ -1,0 +1,11 @@
+date: '2027-01-02'
+by: myia-po-2023:CoursIA
+python_sha: 6963eaa4d47fc0d74ab6ab9307b71af4bf04a992
+csharp_sha: aa171a10d063de50461685b3eeb03c212981ad19
+content_python_sha: b632a4b6aa52ed4263922f11b38549460732a0d287cc34242ac29b19e8b75afd
+content_csharp_sha: e939c7265c38ec32f6d9173afe163750d232152b720ef329d1cdd2dd366e0d1f
+rust_sha: 00f053e6651ddbf7de0404ffa237bea46e952850
+content_rust_sha: 29e0bbe45d449953a391a913f595fce3e3264f08bc179aaf074c2e4195d34563
+reason: 'Comparaison Python C# Rust : rendu C# modifie, PNG identique ; instance SAT
+  et verdicts UNSAT inchanges ; CPython et temps varient avec le poste.'
+audit_kind: manual

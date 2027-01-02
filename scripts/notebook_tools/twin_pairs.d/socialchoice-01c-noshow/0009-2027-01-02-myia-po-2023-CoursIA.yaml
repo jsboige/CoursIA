@@ -1,0 +1,9 @@
+date: '2027-01-02'
+by: myia-po-2023:CoursIA
+python_sha: 54a81a9c00bee5c66349263ebfc3c026aa2b8750
+csharp_sha: c54738feed82d9c925cdf23f9ae607a6c0f31e34
+content_python_sha: b1aa3dc55dc0d38e70675df5770bcad78a8eb4d141f1224a8db0b18ae5d6d07d
+content_csharp_sha: b93760c2c00b11363a941fc03462f3e9f6bbec1e2bfb1457c39797d1cb067daf
+reason: 'Comparaison des jumeaux : changement C# limite au rendu HTML, PNG identique
+  et verdicts Borda et IRV conserves ; Python inchange.'
+audit_kind: manual
