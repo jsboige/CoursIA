@@ -1,0 +1,10 @@
+date: '2027-01-02'
+by: myia-po-2023:CoursIA
+python_sha: 3a1a59b38986723cd9ad70a29b24ce4e6c3aa6ba
+csharp_sha: 34c0ebabaf10d8f25f6ffc8c13bd676b4aed3f54
+content_python_sha: 91d1a00ed01d97152a1ea4bebc69d023d488db6d389bc2f75d21613fa7de3add
+content_csharp_sha: 32fc75dd30de88266365fc5bcd99026dcb354653064b4239d0550ae8eac7c69a
+reason: 'Relecture des 37 cellules Python et CSharp et comparaison des exercices et
+  calculs ; seul changement de la paire depuis main : lien de navigation Python vers
+  DL-01b, code et sorties inchanges ; differences preexistantes documentees.'
+audit_kind: manual
