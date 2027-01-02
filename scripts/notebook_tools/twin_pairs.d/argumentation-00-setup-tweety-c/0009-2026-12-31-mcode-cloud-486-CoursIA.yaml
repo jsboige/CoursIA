@@ -1,0 +1,24 @@
+date: '2026-12-31'
+by: mcode-cloud-486:CoursIA
+python_sha: b43ef2e5174bd91985f1aca222f9fb3b5b769df7
+csharp_sha: 043c4ff72a8ac269024d5f51ed577c0f4f6be072
+content_python_sha: 75a142fd0a64ceec94c89bbedf1b078d5b85e1ea751eb3ef4c208594229919b5
+content_csharp_sha: 437aa127207ff6a443684d0fbce136c55e7442a1743cd348923e749f16df6986
+reason: 'Relecture integrale des deux cotes de la paire par la lane mcode-cloud-486:CoursIA
+  (agent MCode hors flotte, pas un humain), apres le remplacement du vocabulaire «
+  rung » par les numeros de la serie (issue #34966, famille 0-init). Cote Python :
+  6 cellules Markdown modifiees (0, 1, 8, 10, 11, 13), 16 lignes ; cote C# : 5 cellules
+  Markdown modifiees (0, 1, 8, 12, 13), 6 lignes. Sur les deux cotes, aucune cellule
+  de code, aucune sortie, aucun execution_count et aucune metadonnee ne changent (comparaison
+  cellule par cellule contre origin/main) : seules des sources Markdown bougent. La
+  variation que l''organe classe DIVERGENT vient du nombre de cellules de prose touchees,
+  6 contre 5, qui reflete l''asymetrie deja documentee dans known_differences entre
+  le source et son jumeau .NET, pas une divergence de contenu : les memes phrases
+  portent le meme remplacement des deux cotes (rung 0-init -> carnet 00 (initialisation)
+  ; rung formel et 2-formal -> carnet 05 ; rung 1 -> carnet 02 ; rungs 1 a 4 -> carnets
+  02, 05, 07 et 08 ; les rungs suivants -> les carnets suivants ; ligne de tableau
+  | **Rung** | -> | **Carnet** | 00 — initialisation). Ce que cette attestation n''etablit
+  pas : une re-execution des carnets (aucune cellule de code n''ayant change, aucune
+  n''etait due) ni une parite de structure cellule par cellule, que parity_level native-both
+  ne pretend pas.'
+audit_kind: manual

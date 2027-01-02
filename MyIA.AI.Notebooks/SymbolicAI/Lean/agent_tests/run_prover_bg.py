@@ -107,6 +107,7 @@ from lean_backend_request import (  # noqa: E402
 from prover.config import DEMOS, PROVIDERS  # noqa: E402
 from prover.provider_gate import (  # noqa: E402  (#18709: gate partage)
     effective_agent_providers,
+    format_routing_summary,
     validate_provider_credentials,
 )
 from prover.provers import MultiAgentSorryProver  # noqa: E402
@@ -176,6 +177,21 @@ def _classify_result(result: dict, post_sorry, pre_sorry) -> str:
         known = final if final is not None else original
         final = original = known if known is not None else 0
     return _derive_result_kind(result, final, original)
+
+
+def _unmeasured_reason_line(result: dict) -> str | None:
+    """Ligne structuree du motif d'admission (#35514), ou None.
+
+    Le motif d'admission de l'organe confine (cap machine-wide, telemetrie
+    illisible, budget insuffisant...) sort du resultat du prouveur. Il est
+    ecrit sur une ligne a part : la recolte le lit sans analyser la phrase
+    anglaise du message FINAL VERIFY, qui tronque un motif contenant un
+    point et disparait des que la phrase change.
+    """
+    reason = result.get("unmeasured_reason")
+    if not reason:
+        return None
+    return f"RESULT_UNMEASURED_REASON {reason}"
 
 
 def _effective_agent_providers(args: argparse.Namespace) -> dict:
@@ -283,12 +299,12 @@ async def main(args: argparse.Namespace) -> int:
         f"director={args.director_provider or 'none'} "
         f"max_iter={args.max_iter} workflow_timeout={args.workflow_timeout}s"
     )
+    eff = _effective_agent_providers(args)
+    _bg(f"PROVIDER_GATE_ROUTING (carte de contrôle) {format_routing_summary(eff)}")
 
     # #1453 fail-fast: refuse to launch when a routed provider has no
     # credentials, BEFORE stubbing the target or taking the tree lock.
-    _gate_problems = _validate_provider_credentials(
-        _effective_agent_providers(args)
-    )
+    _gate_problems = _validate_provider_credentials(eff)
     if _gate_problems:
         for _p in _gate_problems:
             _bg(f"PROVIDER_GATE {_p}")
@@ -468,6 +484,14 @@ async def _run_calibration_ready(
     # and from no_progress without re-parsing the RESULT_* block above.
     result_kind = _classify_result(result, post_sorry, pre_sorry)
     _bg(f"RESULT_KIND {result_kind}")
+    # #35514 : le motif d'admission de l'organe confine (cap machine-wide,
+    # telemetrie illisible, budget insuffisant...) sort du resultat dans un
+    # CANAL STRUCTURE. La recolte ne doit pas le lire dans une phrase
+    # anglaise du message FINAL VERIFY : cette lecture tronque un motif qui
+    # contient un point et disparait des que la phrase change.
+    _unmeasured_reason_line_text = _unmeasured_reason_line(result)
+    if _unmeasured_reason_line_text:
+        _bg(_unmeasured_reason_line_text)
     if result.get("skipped"):
         _bg(f"RESULT_SKIPPED reason={result.get('reason')} detail={result.get('detail')}")
 

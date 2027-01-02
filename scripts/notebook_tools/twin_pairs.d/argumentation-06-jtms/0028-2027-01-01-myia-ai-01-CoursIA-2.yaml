@@ -1,0 +1,14 @@
+date: '2027-01-01'
+by: myia-ai-01:CoursIA-2
+python_sha: ea50fa34e0aea6ce5a41a56f9d6dd19dd99fd395
+csharp_sha: c118e9c8b5a78b0b457eaf3d112e287c8452f128
+content_python_sha: cb9ac19ea9cae9118418f9f1dfa4a03bfc1abfc756372afce98d3deafd6dee67
+content_csharp_sha: 3d3244d73ad93fecc5acf0c453264cec9421208e0730f57a2f3d769d81b1853b
+rust_sha: 9a7ed1da144383b15a827562af79f3e2bed7213d
+content_rust_sha: 3c07c2be1786c05cc807bd70769639a6684debc2d9a2b07a7196fa1d6adb4feb
+reason: 'Lecture directe des trois carnets JTMS : la cellule de code 23 du Python
+  a ete modifiee et les carnets Python et Rust ont ete re-executes ; le C# n''a pas
+  change. Le controle check_rust_conformance.py mesure 10 sorties strictes Python/Rust
+  identiques, sans divergence. La raison de l''attestation precedente, qui niait toute
+  modification de cellule de code ou de sortie, etait perimee.'
+audit_kind: manual

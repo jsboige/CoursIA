@@ -1,4 +1,4 @@
-# Lentilles — trente-trois carnets, cinq escaliers de lecture d'un substrat
+# Lentilles — trente-quatre carnets, cinq escaliers de lecture d'un substrat
 
 Dossier de la [série ICT](../README.md) qui rassemble les carnets mesurant chacun **une lecture d'un substrat** : la géométrie factorisée d'un F-Lens, l'auto-localisation d'un S-Lens, les catastrophes de features d'un dictionnaire SAE, l'ignition du workspace, la bifurcation d'une représentation sous inoculation. Ces carnets partagent un objet — les traces internes d'un modèle — et diffèrent par l'instrument qui les lit. Le rangement suit cet instrument : un escalier par famille de lentilles.
 
@@ -12,7 +12,7 @@ Le dossier se lit par **escaliers** : chaque famille de lentilles a le sien, ran
 - **les paliers lettrés** — les accrétions (`21b`, `21c`, `22b`, `36b` à `36j`, `40a`, `42b` à `42f`) approfondissent un palier du parcours ou outillent un instrument sur le même terrain ; elles ne sont pas des étapes et se lisent dans la section [Approfondissements](#approfondissements), après le carnet dont elles dérivent ;
 - **les tables d'escalier** — chaque escalier se lit dans l'ordre de sa table, sauf l'escalier « papier LSD » (36c à 36h), dont l'ordre de lecture est celui de sa propre table et non celui des lettres.
 
-Les carnets dont le nom finit par `-CSharp` sont les jumeaux C# : même protocole, organes portés en BCL. Chaque carnet porte son statut épistémique en tête.
+Les carnets dont le nom finit par `-CSharp` sont les jumeaux C# : même protocole, avec les outils précisés dans chaque carnet. Chaque carnet porte son statut épistémique en tête.
 
 ## Parcours principal
 
@@ -25,7 +25,7 @@ La table suit un ordre de lecture : chaque étape tient dans un carnet, et les p
 | 3 | [ICT-22-LLMSubstrat-Python](ICT-22-LLMSubstrat-Python.ipynb) · [jumeau C#](ICT-22-LLMSubstrat-CSharp.ipynb) | Ce qu'exige le **double contrôle** — shuffle temporel et modèle-contrôle — pour créditer une émergence causale sur un transformer, et pourquoi le même panel de features différentielles sert de capteur aux deux variantes de poids | [22b](ICT-22b-CausalInterventionEngine-Python.ipynb) |
 | 4 | [ICT-23-PersonaCatastrophe-Python](ICT-23-PersonaCatastrophe-Python.ipynb) | Comment la **fronce de Thom** — potentiel V(p ; a, b), avec a = −transgression × charge et b = récompense — rend compte du désalignement émergent : bistabilité, hystérésis, signaux d'alerte de Wissel et Scheffer, signature d'inoculation | |
 | 5 | [ICT-24-WorkspaceIgnition-Python](ICT-24-WorkspaceIgnition-Python.ipynb) | Ce que la lecture **Global Workspace** (Baars ; Dehaene) ajoute à la batterie IIT sur le même substrat S4 : sous-ensemble à fan-out d'influence disproportionné, co-localisation des ignitions et des pics de complexité créditée, ablation sélective des features-workspace | |
-| 6 | [ICT-Dissociation-DehaeneF2-SelfReport-Python](ICT-Dissociation-DehaeneF2-SelfReport-Python.ipynb) | Ce que le test F2 de Dehaene demande au self-model — reconnaît-il sa propre trajectoire quand le **store étendu** est vidé ? — et comment les régimes A (store plein), B (store vidé) et C (self-model ablate) tranchent la prédiction | |
+| 6 | [ICT-Dissociation-DehaeneF2-SelfReport-Python](ICT-Dissociation-DehaeneF2-SelfReport-Python.ipynb) · [jumeau C#](ICT-Dissociation-DehaeneF2-SelfReport-CSharp.ipynb) | Ce que le test F2 de Dehaene demande au self-model — reconnaît-il sa propre trajectoire quand le **store étendu** est vidé ? — et comment les régimes A (store plein), B (store vidé) et C (self-model ablate) tranchent la prédiction | |
 | 7 | [ICT-SAE-JLens-TeteATete-Python](ICT-SAE-JLens-TeteATete-Python.ipynb) | Ce qui sépare deux lentilles du même substrat — la SAE de Qwen-Scope et le J-Lens d'Anthropic, couche 16 — et comment bâtir une métrique de comparaison croisée défendable dans l'espace partagé des positions, avec ablation témoin | |
 | 8 | [ICT-36-FLens-FactoredGeometry-Python](ICT-36-FLens-FactoredGeometry-Python.ipynb) | L'organisation géométrique des facteurs d'un processus prédictif dans le flux résiduel : sous-espaces additifs, superposés ou orthogonaux, primitives numpy seules et témoins à vérité exacte | [36b](ICT-36b-RuzsaOnFactorGeometry-Python.ipynb) · [jumeau Rust](ICT-36b-RuzsaOnFactorGeometry-Rust.ipynb) · [36c](ICT-36c-FLens-HiguchiBridge-Python.ipynb) · [36d](ICT-36d-FLens-DecorrelationTemporelle-Python.ipynb) · [36e](ICT-36e-FLens-SNR-Python.ipynb) · [36f](ICT-36f-FLens-SpecParam-Python.ipynb) · [36g](ICT-36g-FLens-InteractionTransmodal-Python.ipynb) · [36h](ICT-36h-FLens-RFNestedCV-Python.ipynb) · [36i](ICT-36i-FLens-TroisSpectres-Python.ipynb) · [36j](ICT-36j-FLens-CalibrationMEG-Python.ipynb) |
 | 9 | [ICT-37-FLens-BeliefState-Python](ICT-37-FLens-BeliefState-Python.ipynb) | Si un état prédictif suffisant est **linéairement accessible** dans le flux résiduel, où et quand : sondes Ridge à métriques hors échantillon sur les processus Mess3 et RRXOR, split gelé par identifiant | [40a](ICT-40a-TriangulationCausale-Python.ipynb) |
@@ -35,6 +35,7 @@ La table suit un ordre de lecture : chaque étape tient dans un carnet, et les p
 | 13 | [ICT-43-Calibration-MultiEchelle-Python](ICT-43-Calibration-MultiEchelle-Python.ipynb) | La **calibration multi-échelle** avant toute comparaison : inventaire des SAE réellement publiés, appariement des échelles, facteur d'expansion et profondeur relative — les écarts contre l'annonce deviennent un résultat | |
 | 14 | [ICT-47-PainAxisDistillation-Python](ICT-47-PainAxisDistillation-Python.ipynb) | Si la douleur est une **direction linéaire unique** du flux résiduel ou un conglomérat de constructions : directions difference-in-means par catégorie, contrôles appariés et lecture causale sous contrat Gate 24 | |
 | 15 | [ICT-49-JLensFideliteCrossTaille-Python](ICT-49-JLensFideliteCrossTaille-Python.ipynb) · [jumeau C#](ICT-49-JLensFideliteCrossTaille-CSharp.ipynb) | La **stabilité cross-taille de la fidélité J-Lens** : classement des concepts, tendance par échelle et structure de profondeur de 1.7B à 27B, en notant la provenance mêlée des lentilles (fits locaux et lentilles publiées) ; contrôle de la lecture en 4 bits à 9B, puis deux prédictions écrites avant la mesure à 14B | |
+| 16 | [ICT-50-SondesJumeauConversationnel-Python](ICT-50-SondesJumeauConversationnel-Python.ipynb) | Si un SAE appris sur le **modèle de base** lit encore son **jumeau conversationnel** : trois sondes aux seuils scellés avant la mesure — fidélité du reconstructeur, classement du panel de features, contrôle de relecture — sur une paire base/jumeau de même famille, avec deux témoins de reconstruction et une nulle de permutation | |
 
 ## Comment exécuter un carnet du dossier
 
@@ -45,7 +46,7 @@ Le package `ict/` vit à la racine de la série (`../ict/`), pas dans ce dossier
 
 Les liens relatifs des carnets pointent vers le parent (`../`) — package `ict/`, README de série, carnets restés à la racine : c'est la conséquence directe du rangement en dossier, et rien d'autre n'a changé dans les carnets.
 
-## Escalier SAE — six carnets
+## Escalier SAE — sept carnets
 
 Le dictionnaire creux comme instrument : on lit un modèle par les features qu'un auto-encodeur parcimonieux en extrait, puis on mesure ce que ce dictionnaire fait, et ce qu'il rate.
 
@@ -53,10 +54,13 @@ Le dictionnaire creux comme instrument : on lit un modèle par les features qu'u
 |---|---|
 | [ICT-20-FeatureCatastrophes-Python](ICT-20-FeatureCatastrophes-Python.ipynb) · [jumeau C#](ICT-20-FeatureCatastrophes-CSharp.ipynb) | **Calibration** — changepoints, EWS (*early-warning signals*) et hystérésis en feature-space |
 | [ICT-21-SAETrajectoires-Python](ICT-21-SAETrajectoires-Python.ipynb) | **Le substrat SAE** — des features SAE aux trajectoires d'états discrets (Qwen + Qwen-Scope, jalon 9B ici ; réplication cross-échelle dans #5105 / #7396) |
-| [ICT-21b-SAECalibration-Python](ICT-21b-SAECalibration-Python.ipynb) | **Calibration des SAE par échelle** — vérité-terrain de reconstruction (FVU corpus, L0 mesuré, features mortes) des SAE officiels Qwen-Scope, à profondeur appariée |
+| [ICT-21b-SAECalibration-Python](ICT-21b-SAECalibration-Python.ipynb) · [jumeau C#](ICT-21b-SAECalibration-CSharp.ipynb) | **Calibration des SAE par échelle** — vérité-terrain de reconstruction (FVU corpus, L0 mesuré, features mortes) des SAE officiels Qwen-Scope, à profondeur appariée |
 | [ICT-21c-SAECatastrophes-Python](ICT-21c-SAECatastrophes-Python.ipynb) | **Catastrophes du dictionnaire SAE — forme et dynamique** : perturbations appariées à trois échelles × deux régimes (trained/control) |
 | [ICT-43-Calibration-MultiEchelle-Python](ICT-43-Calibration-MultiEchelle-Python.ipynb) | **Calibration multi-échelle, Phase 0** — inventaire des SAE (ouverture de l'Epic #8236) |
 | [ICT-SAE-JLens-TeteATete-Python](ICT-SAE-JLens-TeteATete-Python.ipynb) | **Tête-à-tête SAE↔J-space** (couche 16, 9B-Base) — les deux lentilles du workspace global confrontées sur le même modèle |
+| [ICT-50-SondesJumeauConversationnel-Python](ICT-50-SondesJumeauConversationnel-Python.ipynb) | **Le transfert du dictionnaire au jumeau conversationnel** — un SAE appris sur la base, appliqué au jumeau obtenu par reprise conversationnelle des mêmes poids : fidélité du reconstructeur, classement du panel de features, contrôle de relecture, aux seuils scellés avant la mesure |
+
+**ICT-50, entrée postérieure à la carte v2.** Comme ICT-49, ce carnet a été produit après la carte qui rangeait le dossier : il ne crée pas un escalier neuf, il rejoint celui dont l'instrument est déjà le sien — le dictionnaire. Il y mesure le **transfert** de ce dictionnaire, d'un modèle de base vers un modèle conversationnel de même famille, là où les autres carnets de l'escalier mesurent sa forme, sa calibration ou ses catastrophes.
 
 ## Escalier substrat LLM et persona — cinq carnets
 
@@ -68,7 +72,7 @@ Le modèle de langue lui-même comme substrat : ce qu'il porte (persona, workspa
 | [ICT-22b-CausalInterventionEngine-Python](ICT-22b-CausalInterventionEngine-Python.ipynb) | **Moteur d'intervention causal — opérer, contrôler, mesurer** : `ablate`, `clamp`, `patch`, `steer`, `interchange` sous un contrat commun, avec contrôles appariés obligatoires |
 | [ICT-23-PersonaCatastrophe-Python](ICT-23-PersonaCatastrophe-Python.ipynb) | **Désalignement émergent par fronce**, énergie libre et MDL — capstone de l'escalier |
 | [ICT-24-WorkspaceIgnition-Python](ICT-24-WorkspaceIgnition-Python.ipynb) | **WorkspaceIgnition** — l'axe *Global Workspace* (Dehaene, Baars) comme cinquième jambe : pics d'emergence-gain et événements d'ignition |
-| [ICT-Dissociation-DehaeneF2-SelfReport-Python](ICT-Dissociation-DehaeneF2-SelfReport-Python.ipynb) | **Le self-model survit-il au vidage du store étendu ?** — volet direct du test F2 de Dehaene (Part of #8182) |
+| [ICT-Dissociation-DehaeneF2-SelfReport-Python](ICT-Dissociation-DehaeneF2-SelfReport-Python.ipynb) · [jumeau C#](ICT-Dissociation-DehaeneF2-SelfReport-CSharp.ipynb) | **Le self-model survit-il au vidage du store étendu ?** — volet direct du test F2 de Dehaene (Part of #8182) |
 
 **Pourquoi ICT-22 et ICT-22b sont ici, et non dans l'escalier SAE.** La carte v2 de #20298 les rangeait avec les SAE ; relus par leur contenu, aucun des deux ne mesure le dictionnaire : ICT-22 installe le LLM comme substrat et se sert des features SAE comme d'une entrée, ICT-22b outille l'intervention causale sur les activations de ce substrat, indépendamment de la lentille qui les a nommées. Ils suivent donc le substrat, et l'escalier SAE garde les six carnets dont l'instrument **est** le dictionnaire. Le choix est écrit ici, comme l'arbitrage le demandait, plutôt que déduit du nom de fichier — les deux carnets portent d'ailleurs « LLMSubstrat » et « CausalInterventionEngine », qui disent la même chose que cette table.
 
@@ -81,7 +85,7 @@ La géométrie interne lue par sous-espaces et par sondes : le F-Lens factorise 
 | [ICT-36-FLens-FactoredGeometry-Python](ICT-36-FLens-FactoredGeometry-Python.ipynb) | **F-Lens, mode factored-geometry** — sous-espaces et additivité, primitives numpy seules, CPU |
 | [ICT-36b-RuzsaOnFactorGeometry-Python](ICT-36b-RuzsaOnFactorGeometry-Python.ipynb) · [jumeau C#](ICT-36b-RuzsaOnFactorGeometry-CSharp.ipynb) | **Distance de Ruzsa appliquée à la factor geometry** — greffe des primitives entropiques de PFR (#18405) |
 | [ICT-36c-FLens-HiguchiBridge-Python](ICT-36c-FLens-HiguchiBridge-Python.ipynb) | **Pont F-Lens × Higuchi** — quatre instruments de dimensionnalité sur terrain à facteurs contrôlés |
-| [ICT-36d-FLens-DecorrelationTemporelle-Python](ICT-36d-FLens-DecorrelationTemporelle-Python.ipynb) · [accrétion C# from scratch](ICT-36d-FLens-DecorrelationTemporelle-From-Scratch-CSharp.ipynb) | **Pont F-Lens × HFD** — la décorrélation temporelle à carte de facteurs constante |
+| [ICT-36d-FLens-DecorrelationTemporelle-Python](ICT-36d-FLens-DecorrelationTemporelle-Python.ipynb) · [jumeau C# SOTA](ICT-36d-FLens-DecorrelationTemporelle-CSharp.ipynb) · [accrétion C# from scratch](ICT-36d-FLens-DecorrelationTemporelle-From-Scratch-CSharp.ipynb) | **Pont F-Lens × HFD** — la décorrélation temporelle à carte de facteurs constante |
 | [ICT-36e-FLens-SNR-Python](ICT-36e-FLens-SNR-Python.ipynb) | **Pont F-Lens × SNR** — la référence au plancher de bruit |
 | [ICT-36f-FLens-SpecParam-Python](ICT-36f-FLens-SpecParam-Python.ipynb) | **Pont F-Lens × specparam** — l'instrument spectral du papier LSD |
 | [ICT-36g-FLens-InteractionTransmodal-Python](ICT-36g-FLens-InteractionTransmodal-Python.ipynb) | **Pont F-Lens × interaction substance × musique** — le plan factoriel de l'hypothèse H3 et la complexité par région, dans les instruments du papier LSD |
@@ -146,7 +150,7 @@ Les paliers lettrés ne sont pas des étapes du parcours principal : chacun appr
 
 ### Escalier SAE
 
-- [21b — SAE Calibration](ICT-21b-SAECalibration-Python.ipynb) — ce que chaque SAE reconstruit réellement du flux résiduel à profondeur appariée : vérité-terrain de reconstruction (FVU corpus, L0 mesuré, features mortes), loi d'usage des activations, et mortalité des features selon le seuil.
+- [21b — SAE Calibration](ICT-21b-SAECalibration-Python.ipynb) · [jumeau C#](ICT-21b-SAECalibration-CSharp.ipynb) — ce que chaque SAE reconstruit réellement du flux résiduel à profondeur appariée : vérité-terrain de reconstruction (FVU corpus, L0 mesuré, features mortes), loi d'usage des activations, et mortalité des features selon le seuil.
 - [21c — SAE Catastrophes](ICT-21c-SAECatastrophes-Python.ipynb) — forme du dictionnaire (loi d'usage, Gini, spécialisation par registre) et dynamique sous perturbations appariées par trois ordres (vives, mortes, aléatoire) : seuil f50, path-divergence, analyse d'échelle, inoculation tentée puis réfutée.
 
 ### Escalier substrat LLM et persona
@@ -178,6 +182,6 @@ Les paliers lettrés ne sont pas des étapes du parcours principal : chacun appr
 
 - **Le capstone 16** (`ICT-16-Capstone-Lentilles-Accord`) : à la racine de la série, point d'entrée du dossier, livré après G4 (#28195).
 - **Les carnets transverses** — le banc de recollement (ICT-34), la synthèse cross-substrat, la strate 7 (ICT-46) — qui ne mesurent pas une lentille unique et restent à la racine.
-- **Le package `ict/`** : il sert tout le dossier depuis `../ict/`, et reste hors de ce répertoire pour que les trente-trois carnets partagent une seule installation.
+- **Le package `ict/`** : il sert tout le dossier depuis `../ict/`, et reste hors de ce répertoire pour que les trente-quatre carnets partagent une seule installation.
 
 Le retour vers la [série ICT](../README.md) se fait depuis n'importe quel carnet.

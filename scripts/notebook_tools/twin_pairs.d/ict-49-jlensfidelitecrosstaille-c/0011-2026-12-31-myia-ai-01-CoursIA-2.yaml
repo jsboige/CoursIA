@@ -1,0 +1,13 @@
+date: '2026-12-31'
+by: myia-ai-01:CoursIA-2
+python_sha: 109bb2ad6a258448386120ae479eae600efa4bd2
+csharp_sha: 685ba110aeafb6995f916a1d04fcda969bdad634
+content_python_sha: a8c90b43749efc1d40280fde12142a8b148c91e89056a18fae2feca8606859ec
+content_csharp_sha: 1f9cdec7e27dc465a96870766bf8d994ac498222e44f57167aab60d30fcb8dbc
+reason: 'PR #36063 (tete cdb194a128b) : le jumeau Python recoit un lien de navigation
+  vers ICT-50 -- une seule ligne de markdown (cellule 0), aucune cellule de code,
+  aucune sortie, aucun execution_count touche ; le jumeau C# est inchange. Contenu
+  Python : 8e656ea2 -> a8c90b43. L''ecart de prose deja declare (25/11, revue #28344)
+  reste le meme ; le lien ajoute est un renvoi de navigation, il ne change ni le code,
+  ni les sorties, ni les mesures.'
+audit_kind: manual

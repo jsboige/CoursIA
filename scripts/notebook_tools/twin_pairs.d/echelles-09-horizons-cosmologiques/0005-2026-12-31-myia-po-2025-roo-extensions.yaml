@@ -1,0 +1,14 @@
+date: '2026-12-31'
+by: myia-po-2025:roo-extensions
+python_sha: 3cc2cb6e6772bcf695a7e9030806e54a097371a4
+content_python_sha: c40f35f0130c644faccc2ad12a9af540857341daee2226dd4e2e71f6b1e16e56
+rust_sha: bf6f4710c30af68bef226ddee733ae66e8bb0c74
+content_rust_sha: fead12f2ef7e19bf6e8a46b7dee22300df3aa2c7b3ba120b3076661ff6450122
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [Echelles-09-Horizons-Cosmologiques-CSharp.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-09-Horizons-Cosmologiques-Python.ipynb
+  (libellé « jumeau C# », cellules 0) ; comparée exactement au blob attesté a5b818f73b5c
+  / contenu cf0f7689f458 (attestation scripts/notebook_tools/twin_pairs.d/echelles-09-horizons-cosmologiques/0004-2026-12-31-myia-ai-01-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

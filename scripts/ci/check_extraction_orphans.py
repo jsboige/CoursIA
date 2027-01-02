@@ -556,10 +556,27 @@ def _run(argv: list[str] | None = None) -> int:
             blob_sha[path] = parts[2]
             if len(parts) >= 4 and parts[3].isdigit():
                 blob_size[path] = int(parts[3])
+        elif len(parts) >= 3 and parts[1] == "commit":
+            # Sous-module (gitlink) : son chemin EXISTE et se cite, mais il
+            # n'a pas de blob a lire. Sans lui, un sous-module deplace rendait
+            # orphelines toutes les pages qui citent son nouveau chemin
+            # (#32231, 34 faux constats mesures sur #36179).
+            tree_files.add(path)
+
+    # Un sous-module retire est un DOSSIER : une citation de son nom peut
+    # designer un dossier vivant de meme nom (`Automata/README.md` lu depuis
+    # `Informatique/`). Les dossiers comptent donc pour la RESOLUTION, mais
+    # pas pour les queues vivantes ci-dessous, qui designent des fichiers.
+    resolvable: set[str] = set(tree_files)
+    for p in tree_files:
+        parent = posixpath.dirname(p)
+        while parent and parent not in resolvable:
+            resolvable.add(parent)
+            parent = posixpath.dirname(parent)
 
     def resolver(basename: str, consumer: str) -> bool:
         cdir = posixpath.dirname(consumer)
-        return posixpath.normpath(posixpath.join(cdir, basename)) in tree_files
+        return posixpath.normpath(posixpath.join(cdir, basename)) in resolvable
 
     basenames = {posixpath.basename(p) for p in removed}
 
@@ -712,7 +729,7 @@ def _run(argv: list[str] | None = None) -> int:
             forms = [form for form, needle in needles_for(rem, path, resolver)
                      if not (is_yaml and needle == posixpath.basename(rem))
                      and occurrence_uncovered(
-                         blob, needle, cdir, tree_files, require_link=(form == "basename"),
+                         blob, needle, cdir, resolvable, require_link=(form == "basename"),
                          notebooks_relative=is_notebooks_relative_consumer(path),
                          live_tails=(live_tails if form == "tail" else None),
                          neutralised=extraction_orphans_coverage.neutralised_mentions(

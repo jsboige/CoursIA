@@ -59,7 +59,10 @@ def render_board(b: dict) -> str:
         served = info["assigned"] - len(rest)
         rec = info["recette"] or {}
         rec_txt = f" | recette {rec.get('verdict')}" + (f" #{rec['issue']}" if rec.get("verdict") == "DUE" else "")
-        lines.append(f"  {lane} : {served}/{info['assigned']} rendues, assiette {rest}{rec_txt if rec else ''}")
+        split = ""
+        if info.get("reservations"):
+            split = f" ({info.get('claims', 0)} claims + {info['reservations']} reservations)"
+        lines.append(f"  {lane} : {served}/{info['assigned']} rendues, assiette {rest}{split}{rec_txt if rec else ''}")
         # #25082 point D -- l'adherence au tapis, dans la meme ligne : le
         # coordinateur voit la file ET ce que la lane a reellement travaille.
         adh = info.get("adherence") or {}
@@ -172,6 +175,12 @@ def msg_repartition_enregistree(chemin, nb_issues: int) -> str:
 def msg_avertissement_cap(lane: str, numero: int, motif: str) -> str:
     """L'avertissement de cap : il n'a jamais refusé une répartition."""
     return f"AVERTISSEMENT cap : {lane} #{numero} -- {motif}"
+
+
+def msg_reservation_expiree(lane: str, numero: int, cycles: int) -> str:
+    """La reservation expiree : dite a l'ecran au record qui l'expire."""
+    return (f"RESERVATION EXPIREE : {lane} #{numero} "
+            f"({cycles} cycles sans PR) -- le grain revient au tapis")
 
 
 def msg_avertissement_flux(lane: str, numero: int, motif: str) -> str:

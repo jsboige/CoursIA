@@ -89,8 +89,8 @@ l'**imprédictibilité directionnelle** elle-même : trois échecs distincts con
 le même constat — prédire un *retour* (L3) ou un *signe de momentum* (L1/L2) ne suffit pas.
 
 C'est ce qui motive **L4 Decision Transformer** : au lieu de prévoir un retour, apprendre
-directement une **action** (buy/hold/sell) par offline RL. L4 est le **seul échelon qui
-BEATS** le buy-and-hold (#1461), confirmant que le changement de paradigme
-(action-based) contourne l'échec de la prévision de retour.
+directement une **action** (buy/hold/sell) par offline RL. Ce changement de paradigme ne
+suffit pas non plus : mesuré sous protocole causal, L4 rend **NO BEATS** sur les
+25 symboles (#21187, [`L4_decision_transformer.md`](L4_decision_transformer.md)).
 
 Référence : sweep GPU canonique `scripts/L3_trend_long_horizon_gpu.py` (#1576). Epic #1409.

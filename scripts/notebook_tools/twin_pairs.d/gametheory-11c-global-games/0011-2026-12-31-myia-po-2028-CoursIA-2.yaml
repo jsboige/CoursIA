@@ -1,0 +1,13 @@
+date: '2026-12-31'
+by: myia-po-2028:CoursIA-2
+python_sha: f069b8d9984a2afbb4b564008b9eac641f0de67c
+csharp_sha: c2b15c26cc29c127b996fc2769b1cc0ef4adeb1a
+content_python_sha: 8e4f19f5c409f3982890f42faf63435ac19c3c67b3a93246767e78607b086985
+content_csharp_sha: 24454177047d99ba38b93094d703b16b531a6eb80666ecafb881699b2c443490
+rust_sha: 98326e3b483b771cf2f374554d53d1ef0f9f2ad6
+content_rust_sha: 1adb4cdc59cff8023b8a24ed422759e2ce7c24284f25bdd746b6b13ae3a285ba
+reason: 'Reparation CHANGES_REQUESTED #36305 (review myia-ai-01 2026-12-31T19:50Z)
+  : fusion du ### Prerequis ajoute dans la cellule ## Prerequis existante (11c, 11f,
+  sans perte) et lien ../GameTheory-16c dans les trois jumeaux 17e. Editions markdown
+  seules, outputs et execution_count preserves (verifie contre HEAD).'
+audit_kind: manual

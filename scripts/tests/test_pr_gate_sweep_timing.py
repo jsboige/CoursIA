@@ -12,6 +12,7 @@ import json
 import os
 import re
 import subprocess
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -73,7 +74,9 @@ def _run_instrument(tmp_path: Path, run: dict, jobs: list[dict]):
 
 
 def test_job_start_measures_queue_and_ignores_run_started_at(tmp_path):
-    now = datetime.now(timezone.utc)
+    # Horloge reelle : le selecteur est exerce en sous-processus et lit
+    # l'horloge reelle, pas celle gelee par freezeclock (#36374).
+    now = datetime.fromtimestamp(time.time_ns() / 1e9, timezone.utc)
     created = now - timedelta(minutes=12)
     started = now - timedelta(minutes=2)
     run = {
@@ -100,7 +103,9 @@ def test_job_start_measures_queue_and_ignores_run_started_at(tmp_path):
 
 
 def test_missing_job_timestamp_warns_without_fabricating_zero(tmp_path):
-    now = datetime.now(timezone.utc)
+    # Horloge reelle : le selecteur est exerce en sous-processus et lit
+    # l'horloge reelle, pas celle gelee par freezeclock (#36374).
+    now = datetime.fromtimestamp(time.time_ns() / 1e9, timezone.utc)
     run = {"created_at": _iso(now), "run_started_at": _iso(now)}
     jobs = [{"name": JOB_NAME, "started_at": None}]
 
@@ -113,7 +118,9 @@ def test_missing_job_timestamp_warns_without_fabricating_zero(tmp_path):
 
 
 def test_ambiguous_job_match_warns_instead_of_selecting_one(tmp_path):
-    now = datetime.now(timezone.utc)
+    # Horloge reelle : le selecteur est exerce en sous-processus et lit
+    # l'horloge reelle, pas celle gelee par freezeclock (#36374).
+    now = datetime.fromtimestamp(time.time_ns() / 1e9, timezone.utc)
     run = {"created_at": _iso(now)}
     jobs = [
         {"name": JOB_NAME, "started_at": _iso(now)},

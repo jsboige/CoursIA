@@ -144,8 +144,29 @@ class TestCli:
         wt = _aged_worktree(tmp_path, age_h=1.0)
         assert loh.main([str(wt), "--loop", "1"]) == loh.EXIT_USAGE
 
-    def test_loop_borne_bat_le_nombre_demande(self, tmp_path, capsys):
+    def test_loop_borne_bat_le_nombre_demande(self, tmp_path, capsys, monkeypatch):
         wt = _aged_worktree(tmp_path, age_h=7.0)
+
+        # Horloge avancante : sous freezeclock, time.time() est fige, donc
+        # le second battement verrait ts == mtime et serait ignore
+        # (#36374). sleep devient un no-op pour ne pas attendre 30 s.
+        class _HorlogeAvancante:
+            def __init__(self, base, reel):
+                self._t = base
+                self._reel = reel
+
+            def time(self):
+                self._t += 1.0
+                return self._t
+
+            def sleep(self, _seconds):
+                pass
+
+            def __getattr__(self, nom):
+                # strftime, localtime, ... delegues au vrai module time.
+                return getattr(self._reel, nom)
+
+        monkeypatch.setattr(loh, "time", _HorlogeAvancante(time.time(), time))
         code = loh.main([str(wt), "--loop", str(loh.MIN_LOOP_SECONDS), "--beats", "2"])
         assert code == loh.EXIT_OK
         assert capsys.readouterr().out.count("battu") == 2

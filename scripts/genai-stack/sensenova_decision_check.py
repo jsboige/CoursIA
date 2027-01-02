@@ -205,9 +205,12 @@ def lire_gold(path: Path) -> dict[str, dict[str, Any]]:
     """Charge les reponses attendues, indexees par fichier de requete.
 
     Le gold ne touche jamais la requete envoyee au modele : il sert seulement
-    a mesurer. Deux formes :
+    a mesurer. Trois formes :
     - `{"type": "choice", "answer": "<libelle>"}` : exactitude ;
-    - `{"type": "noul", "probability": 1.0}` : verite binaire (Brier, ECE).
+    - `{"type": "noul", "probability": 1.0}` : verite binaire (Brier, ECE) ;
+    - `{"type": "score", "level": 3}` : niveau vrai d'une echelle ordonnee
+      (index 0 du niveau le plus bas), mesure par erreur absolue, Brier
+      normalise, exactitude du niveau modal et taux a un niveau pres.
     """
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
@@ -228,6 +231,12 @@ def lire_gold(path: Path) -> dict[str, dict[str, Any]]:
             probability = attendu.get("probability")
             if not isinstance(probability, (int, float)) or not 0.0 <= float(probability) <= 1.0:
                 raise RequeteInvalide(f"{path}:{source}: 'noul' exige 'probability' dans [0, 1]")
+        elif kind == "score":
+            level = attendu.get("level")
+            if isinstance(level, bool) or not isinstance(level, int) or not 0 <= level <= 9:
+                raise RequeteInvalide(
+                    f"{path}:{source}: 'score' exige 'level' (entier de 0 a 9, index du niveau)"
+                )
         else:
             raise RequeteInvalide(
                 f"{path}:{source}: type de gold inconnu ({kind!r}) ; attendu: choice, noul"
@@ -241,14 +250,42 @@ def lire_gold(path: Path) -> dict[str, dict[str, Any]]:
     return gold
 
 
-def _reponse_de(answer: dict[str, Any], gold: dict[str, Any]) -> dict[str, Any] | None:
-    """Extrait la reponse utile d'une question, ou ``None`` si elle est absente."""
+def _reponse_de(answer: dict[str, Any], gold: dict[str, Any],
+                niveaux: int | None = None) -> dict[str, Any] | None:
+    """Extrait la reponse utile d'une question, ou ``None`` si elle est absente.
+
+    Pour la forme `score`, le modele renvoie l'**esperance** de niveau
+    (`score`, echelle 0..n-1) et la distribution par niveau
+    (`probabilities`) ; le niveau modal en est l'argmax. `niveaux` est le
+    nombre de niveaux de l'echelle, lu dans la requete : il normalise les
+    mesures sur [0, 1].
+    """
     if gold.get("type") == "choice":
         valeur = answer.get("choice")
         if not isinstance(valeur, str):
             return None
         return {"kind": "choice", "value": valeur, "expected": gold["answer"],
                 "correct": valeur == gold["answer"]}
+    if gold.get("type") == "score":
+        valeur = answer.get("score")
+        probabilities = answer.get("probabilities")
+        if isinstance(valeur, bool) or not isinstance(valeur, (int, float)):
+            return None
+        if not isinstance(probabilities, dict) or not probabilities:
+            return None
+        if not isinstance(niveaux, int) or niveaux < 2:
+            return None
+        attendu = int(gold["level"])
+        modal = max(probabilities, key=lambda cle: probabilities[cle])
+        try:
+            modal_level = int(modal)
+        except (TypeError, ValueError):
+            return None
+        portee = float(niveaux - 1)
+        return {"kind": "score", "value": float(valeur), "expected": float(attendu),
+                "modal": modal_level, "correct": modal_level == attendu,
+                "within_one": abs(modal_level - attendu) <= 1,
+                "confidence": answer.get("confidence"), "levels": niveaux}
     probability = answer.get("noul")
     if not isinstance(probability, (int, float)):
         return None
@@ -258,9 +295,15 @@ def _reponse_de(answer: dict[str, Any], gold: dict[str, Any]) -> dict[str, Any] 
 
 
 def mesurer_calibration(observations: list[dict[str, Any]]) -> dict[str, Any]:
-    """Exactitude (choice) et calibration (noul) : Brier et ECE a 10 tranches."""
+    """Exactitude (choice), calibration (noul) et echelle ordonnee (score).
+
+    Pour `score`, les mesures sont normalisees sur [0, 1] par la portee de
+    l'echelle (`levels - 1`) : l'erreur absolue moyenne, le Brier, l'exactitude
+    du niveau modal et le taux d'un niveau modal a un niveau pres du vrai.
+    """
     choix = [item for item in observations if item["kind"] == "choice"]
     noul = [item for item in observations if item["kind"] == "noul"]
+    notes = [item for item in observations if item["kind"] == "score"]
 
     exactitude = None
     if choix:
@@ -283,12 +326,41 @@ def mesurer_calibration(observations: list[dict[str, Any]]) -> dict[str, Any]:
             verite = sum(item["expected"] for item in bucket) / len(bucket)
             ece += (len(bucket) / total) * abs(confiance - verite)
 
+    score_mae = None
+    score_brier = None
+    score_top1 = None
+    score_within_one = None
+    score_confidence = None
+    if notes:
+        portees = [float(item["levels"] - 1) for item in notes]
+        ecarts = [item["value"] - item["expected"] for item in notes]
+        score_mae = sum(abs(ecart) for ecart in ecarts) / len(ecarts) / (
+            sum(portees) / len(portees)
+        )
+        score_brier = sum(ecart ** 2 for ecart in ecarts) / len(ecarts) / (
+            (sum(portees) / len(portees)) ** 2
+        )
+        score_top1 = sum(1 for item in notes if item["correct"]) / len(notes)
+        score_within_one = sum(1 for item in notes if item["within_one"]) / len(notes)
+        confiances = [
+            float(item["confidence"]) for item in notes
+            if isinstance(item.get("confidence"), (int, float))
+        ]
+        if confiances:
+            score_confidence = sum(confiances) / len(confiances)
+
     return {
         "accuracy": exactitude,
         "choice_items": len(choix),
         "brier": brier,
         "ece": ece,
         "noul_items": len(noul),
+        "score_items": len(notes),
+        "score_mae": score_mae,
+        "score_brier": score_brier,
+        "score_top1": score_top1,
+        "score_within_one": score_within_one,
+        "score_confidence_mean": score_confidence,
     }
 
 
@@ -364,7 +436,10 @@ def executer_banc(
                 identifiant = next(iter(payload["questions"]))
                 answer = response["answers"].get(identifiant)
                 if isinstance(answer, dict):
-                    mesure = _reponse_de(answer, attendu)
+                    question = payload["questions"][identifiant]
+                    criteres = question.get("criteria")
+                    niveaux = len(criteres) if isinstance(criteres, list) else None
+                    mesure = _reponse_de(answer, attendu, niveaux)
                     if mesure is not None:
                         observations.append(mesure)
         result_items.append({
@@ -423,7 +498,8 @@ def construire_parser() -> argparse.ArgumentParser:
                         help="Valide et resume les requetes sans charger de modele")
     parser.add_argument("--gold", type=Path,
                         help=("JSON des reponses attendues, indexe par fichier de requete ; "
-                              "alimente exactitude (choice) et Brier/ECE (noul)"))
+                              "alimente exactitude (choice), Brier/ECE (noul) et les "
+                              "mesures d'echelle ordonnee (score)"))
     parser.add_argument("--chargement-direct-gpu", action="store_true",
                         help=("Ecrit les poids directement sur la carte au lieu de les "
                               "materialiser en RAM hote (lot admis sur un hote dont la "

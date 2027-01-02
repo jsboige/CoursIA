@@ -8,7 +8,7 @@ Ce module explore les modèles de pointe : Qwen Image Edit avancé, FLUX, SD 3.5
 
 ## Comment lire ce README
 
-- Vous voulez **une image de haute qualité** : [02-2](Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb) (FLUX.1-schnell) et [02-3](02-3-Generation-Image-MMDiT.ipynb) (SD 3.5) sont les deux générateurs du module dont la qualité porte le propos.
+- Vous voulez **une image de haute qualité** : [02-2](Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb) (FLUX.1-schnell) et [02-3](Image-02-3-Generation-Image-MMDiT-Python.ipynb) (SD 3.5) sont les deux générateurs du module dont la qualité porte le propos.
 - Vous voulez **itérer vite sur un prompt** : [02-4](Image-02-4-Z-Image-Lumina2-Python.ipynb) (Z-Image, ~10 GB) est le prototypage rapide ; [02-5](Image-02-5-Bonsai-Image-Ternary-Python.ipynb) descend à ~5 GB de VRAM pour du matériel modeste.
 - Vous vous demandez **ce que la contrainte coûte en qualité** : lisez [02-5](Image-02-5-Bonsai-Image-Ternary-Python.ipynb) (quantification ternaire) puis [02-6](Image-02-6-Few-Step-Generative-Models-IMM-TVM-Python.ipynb), qui mesure le compromis nombre d'évaluations / qualité / latence au lieu de le citer ; l'édition d'image reste chez [01-5b](../01-Foundation/Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb).
 
@@ -30,7 +30,7 @@ Cette navigation par niveaux suit le principe des séries à plusieurs vitesses 
 |---|----------|---------|---------|------ |--------------------|
 | 1 | [Image-01-5b-Edition-Image-Prompt-Iterations-Python](../01-Foundation/Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb) | Édition itérative par prompt (Qwen Image Edit 2509) | ComfyUI | ~29GB | Éditer une image par itérations successives (masque d'inpainting, batch de variantes thématiques) |
 | 2 | [Image-02-2-Generation-Image-Haute-Qualite-Python](Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb) | Génération FLUX | ComfyUI | Variable | Générer une image haute qualité avec FLUX.1-schnell et comparer les ratios d'aspect |
-| 3 | [02-3-Generation-Image-MMDiT](02-3-Generation-Image-MMDiT.ipynb) | SD 3.5 | ComfyUI | Variable | Contrôler finement une génération avec SD 3.5 |
+| 3 | [Image-02-3-Generation-Image-MMDiT-Python](Image-02-3-Generation-Image-MMDiT-Python.ipynb) | SD 3.5 | ComfyUI | Variable | Contrôler finement une génération avec SD 3.5 |
 | 4 | [Image-02-4-Z-Image-Lumina2-Python](Image-02-4-Z-Image-Lumina2-Python.ipynb) | Z-Image/Lumina | ComfyUI | ~10GB | Prototyper rapidement : itérer sur un prompt avec un modèle léger (~10 GB) |
 | 5 | [Image-02-5-Bonsai-Image-Ternary-Python](Image-02-5-Bonsai-Image-Ternary-Python.ipynb) | Quantification ternaire 1.58-bit (BitNet), custom node | ComfyUI (custom node) | ~5GB | Déployer la génération sur matériel modeste : quantification ternaire ~5 GB, génération ~2 s |
 | 6 | [Image-02-6-Few-Step-Generative-Models-IMM-TVM-Python](Image-02-6-Few-Step-Generative-Models-IMM-TVM-Python.ipynb) | Few-step : IMM (CIFAR-10) et TVM (ImageNet-256), compromis nombre d'évaluations / qualité / latence **mesuré** | Code officiel des dépôts clonés, poids officiels | ~4GB | Générer en 1 à 4 évaluations du réseau et **mesurer** le compromis qualité / latence |

@@ -1,0 +1,11 @@
+date: '2027-01-02'
+by: myia-ai-01:CoursIA-2
+python_sha: 5a5a501a6fc688ea51e3e97d19b3a76f141e9fc2
+csharp_sha: 4d7db7562b30acb7dac561fae6ed114dbdba849c
+content_python_sha: 71f7a98a15ffee825c2e40e9e93ed1b0d1b0ab26b6e893c8a438b9b00863e619
+content_csharp_sha: bbdafb0a049566a0c53f2633e540d85876780ced232c2c0d21719298cf70816e
+rust_sha: eaca3f5352015459c8f49feab87db10d94567eaf
+content_rust_sha: 70c3fc6a1fc9e28a1d71096e66e33354f18709d5d8a0cff8dfdf6ea29d302f33
+reason: Ré-exécution fraîche des jumeaux C# et Rust après correction commune de la
+  lecture des éléments d'ordre 2; Python, C# et Rust portent le même énoncé corrigé.
+audit_kind: manual

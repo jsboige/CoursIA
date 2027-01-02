@@ -1,0 +1,5 @@
+{
+  "path": "scripts/coordination/tapis_rapide.py",
+  "lines": 444,
+  "note": "Tapis rapide (#22983, tranche T1 de #26364) : plafond T1 de 480 lignes. Epingle a 444 apres extraction pure des parents/ancetres (regexes de declaration, parent_de, _conteneur_de, _ancetres) dans `scripts/coordination/tapis_rapide_parents.py`, re-exportes sous leurs adresses historiques ; aucune regle d'ecart ni verdict change."
+}

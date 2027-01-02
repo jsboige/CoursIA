@@ -607,10 +607,14 @@ def test_l_organe_expose_les_constantes():
 
 
 def test_l_organe_ne_grossit_pas():
-    """Le module existe pour que l'organe baisse, pas pour le deporter."""
+    """Le module existe pour que l'organe baisse, pas pour le deporter.
+
+    Plafond 1300 -> 1310 pour #32047 point 6 (decision ai-01 01/01) : +5
+    lignes nettes dans l'organe (note, rapport, gate), le reste vit dans
+    `nommage/rename_notebooks_plan.py`."""
     lignes = len((_OUTILS / "rename_notebooks.py")
                  .read_text(encoding="utf-8").splitlines())
-    assert lignes < 1300, "l'organe fait %d lignes" % lignes
+    assert lignes < 1310, "l'organe fait %d lignes" % lignes
 
 
 # ---------------------------------------------------------------------------
@@ -649,8 +653,17 @@ def test_formes_courtes_des_stems_hors_grammaire_sous_unique_name():
     for f in (indexed, legacy):
         anciens = {old for _, _, old, _ in plan.build_patterns([f])}
         assert f.stem in anciens, f.stem
+    # #32047 point 6 (decision ai-01 01/01) : un stem hors grammaire
+    # MULTI-JETONS a basename unique ouvre nom de fichier ET nom nu ; un
+    # stem monojeton (`Introduction`) reste a la forme complete seule.
     anciens = {old for _, _, old, _ in plan.build_patterns([generique])}
     assert generique.stem not in anciens
+    assert generique.filename not in anciens
+    multi = plan.ref_forms("S/ICT-Life-SubstratCertifie-Python.ipynb",
+                           "S/ICT-01b-Life-SubstratCertifie-Python.ipynb")
+    multi.unique_name = True
+    anciens = {old for _, _, old, _ in plan.build_patterns([multi])}
+    assert multi.stem in anciens and multi.filename in anciens
     # Fail-closed : sans la mesure, la forme complete seule.
     indexed.unique_name = False
     anciens = {old for _, _, old, _ in plan.build_patterns([indexed])}
@@ -671,6 +684,40 @@ def test_formes_courtes_des_stems_mot_plus_index_sous_unique_name():
     forme.unique_name = False
     anciens = {old for _, _, old, _ in plan.build_patterns([forme])}
     assert "Fiche4-Triage.ipynb" not in anciens
+
+
+def test_point6_stem_hors_grammaire_unique_ouvre_nom_de_fichier_et_nom_nu():
+    """#32047 point 6, temoin `ICT-Life-SubstratCertifie` : sans unicite
+    mesuree, seule la forme complete ; avec, le nom de fichier et le stem nu
+    sont portants, y compris dans un lien relatif."""
+    forme = plan.ref_forms(
+        "IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb",
+        "IIT/ICT-Series/ICT-01b-Life-SubstratCertifie-Python.ipynb")
+    forme.unique_name = False
+    anciens = {old for _, _, old, _ in plan.build_patterns([forme])}
+    assert forme.stem not in anciens and forme.filename not in anciens
+    forme.unique_name = True
+    motifs = plan.build_patterns([forme])
+    anciens = {old for _, _, old, _ in motifs}
+    assert forme.stem in anciens and forme.filename in anciens
+    lien = "[Lecture](ICT-Life-SubstratCertifie-Python.ipynb)"
+    assert any(motif.search(lien) for _f, motif, _a, _n in motifs)
+    prose = f"Le carnet {forme.stem} pose le substrat."
+    assert any(motif.search(prose) for _f, motif, _a, _n in motifs)
+
+
+def test_point6_bare_name_pending_separe_unique_de_non_unique():
+    """Le predicat borne le cas : hors grammaire ET non unique. Un stem
+    indexe non unique garde ses refus existants, hors de ce predicat."""
+    non_unique = plan.ref_forms("S/ICT-Life-SubstratCertifie-Python.ipynb",
+                                "S/ICT-01b-Life-SubstratCertifie-Python.ipynb")
+    assert plan.bare_name_pending(non_unique) is True
+    non_unique.unique_name = True
+    assert plan.bare_name_pending(non_unique) is False
+    indexed = plan.ref_forms("S/3.5-Phenomenes.ipynb", "S/3.5-Phenomenes-X.ipynb")
+    assert plan.bare_name_pending(indexed) is False
+    mot_index = plan.ref_forms("S/Fiche4-Triage.ipynb", "S/AT-04-Triage-Python.ipynb")
+    assert plan.bare_name_pending(mot_index) is False
 
 
 def test_stem_mot_plus_index_ne_recoiffe_jamais_un_dossier():

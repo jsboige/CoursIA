@@ -43,11 +43,11 @@ Après le chapitre 01, comparez le retournement d'un bit, sa remise à zéro et 
 
 [Python](Constructeur-04-Copie-Distinguabilite-Python.ipynb) · [C#](Constructeur-04-Copie-Distinguabilite-CSharp.ipynb) · [Rust](Constructeur-04-Copie-Distinguabilite-Rust.ipynb)
 
-Comparez la matrice de Gram avant et après une copie, puis opposez une base orthogonale à deux états non orthogonaux. Le copieur classique réussit sur les états de base et intrique $|+\rangle$ ; la borne de Helstrom mesure la distinguabilité des deux paires. Trois exercices portent sur les images de CNOT, le test à trois états et la fidélité après copie.
+Comparez la matrice de Gram avant et après une copie, puis opposez une base orthogonale à deux états non orthogonaux. Le copieur classique réussit sur les états de base et intrique $|+\rangle$ ; la borne de Helstrom mesure la distinguabilité des deux paires. Trois exercices portent sur les images de CNOT, le test à trois états et la fidélité après copie. Un dernier calcul écrit un bit dans trois registres, par répétition ou par parité. Sous bruit, les deux encodages donnent le même contraste à trois lectures et ne se distinguent que par le nombre de registres qui portent la valeur ; une phase commune, elle, les sépare.
 
 ### Constructeur-05 — Exclure un état : le théorème de Pusey, Barrett et Rudolph
 
-[Python](Constructeur-05-Exclusion-Etats-PBR-Python.ipynb)
+[Python](Constructeur-05-Exclusion-Etats-PBR-Python.ipynb) · [C#](Constructeur-05-Exclusion-Etats-PBR-CSharp.ipynb) · [Rust](Constructeur-05-Exclusion-Etats-PBR-Rust.ipynb)
 
 Après le chapitre 04, demandez si une mesure peut exclure à tous les coups l'une de deux préparations d'un qubit décrites par des états non orthogonaux. Le carnet montre par le calcul que rien ne l'exclut sur un seul système, construit sur deux systèmes la mesure dont chaque issue exclut une paire de préparations, puis suit le circuit de l'article jusqu'à son seuil, établit que ce seuil vaut pour toute mesure et non pour ce seul circuit, et regarde ce que les zéros deviennent sous un petit bruit. Un contre-modèle décrit l'état comme une connaissance et montre ce que le théorème laisse ouvert. Trois exercices portent sur la probabilité interdite, l'argument ontique et la frontière en nombre de systèmes.
 

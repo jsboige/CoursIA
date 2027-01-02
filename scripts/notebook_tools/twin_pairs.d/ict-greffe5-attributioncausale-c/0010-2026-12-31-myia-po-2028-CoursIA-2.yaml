@@ -1,0 +1,10 @@
+date: '2026-12-31'
+by: myia-po-2028:CoursIA-2
+python_sha: d344bc587e1c9ed07a74b7779369ffb5f2d7e18f
+csharp_sha: ed8d20d71a8fd04be5e4fdf688e1d2d44f92df24
+content_python_sha: dd7ce1a3e920b9727acddeab4994ee9b134bcc09d95c9b1508c4a66b23d96639
+content_csharp_sha: 617b8881523879c200a5f451774c2603fde54994a075f956b2c7300f00cdb5e2
+reason: '34647 Greffe5 C# cellule 13 : annonce de biais -> verification (le biaise
+  se verifie a la cellule suivante), cellules 4/6/9/11/13 reexecutees, banniere de
+  sonde retiree'
+audit_kind: manual

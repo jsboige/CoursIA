@@ -54,7 +54,7 @@ La primitive en main, la profondeur pose sa question : pourquoi le gradient s'ef
 **CV-02** — [CV-02 — ConvNet profonde : pourquoi les résiduelles](CV-02-ConvNet-Profonde-Residuelles-Python.ipynb)
 
 - *Périmètre* : 20 conv2d empilées nues (effondrement du gradient), skip naïf (gradient réparé mais passe avant qui dérive), bloc pré-norme (les deux réparés), même protocole transposé à 20 blocs d'attention, puis accuracy CIFAR-10 sur 3 graines.
-- *Concept-phare* : **Le skip-connection n'est pas un détail architectural** : c'est le mécanisme qui rend les réseaux profonds entraînables. **C'est le même bloc que l'attention pré-norme dans [3.4](../ApprentissageProfond/DL-04-Attention-Transformer-From-Scratch-Python.ipynb)**.
+- *Concept-phare* : **Le skip-connection n'est pas un détail architectural** : c'est le mécanisme qui rend les réseaux profonds entraînables. **C'est le même bloc que l'attention pré-norme dans [DL-04](../ApprentissageProfond/DL-04-Attention-Transformer-From-Scratch-Python.ipynb)**.
 - *Mesures dans le carnet* : rapport de gradients `g_0/g_19` : `plain` 2,16e-08 contre `prenorm` 1,01 ; effondrement exponentiel en la profondeur (D = 4 → 28 : 1,47e-01 → 2,02e-12) ; `res_naif` répare le gradient mais `\|h\|` dérive d'un facteur 88 et la perte initiale monte à 17,4 au lieu de `ln 5` ; attention nue : rapport **plat** (0,92) alors que `\|h\|` est divisé par 2,1e+07 ; CIFAR-10 (5 classes, 3 graines) : `prenorm` 62,0 % ± 2,8 contre `plain` 34,0 % ± 10,0, soit +28,0 points pour un bruit de ±10,4 (rapport 2,7).
 
 Les carnets suivants approfondissent ce palier.
@@ -63,7 +63,7 @@ Les carnets suivants approfondissent ce palier.
   - *Périmètre* : Companion kernel `lean4-wsl` du lake `learning_theory_lean` : la paire plafond/plancher `c ^ n` (pile plain) vs `(1-c) ^ n` (pile résiduelle) `#check`ée depuis le lake, anti-triangulaire au pire cas `t = ±2/5`, ancres numériques `norm_num`, balayage en profondeur rejoué en `Float`, 3 exercices.
   - *Concept-phare* : **La mesure du CV-02 devient un théorème** : `abs_deriv_plainStack_le` majore, `abs_deriv_residualStack_ge` minore — le raccourci identité garantit un plancher géométrique là où la pile nue a un plafond qui s'effondre.
   - *Mesures dans le carnet* : table `boundTable 0.4 [5,10,15,20]` : `c^n` 0,010240 → 0,000000 contre `(1-c)^n` 0,077760 → 0,000037 ; à n = 24 le plancher résiduel tient encore à 5e-06 ; exécution kernel lean4-wsl, 0 erreur (See #13106).
-  - *Prérequis en plus* : le CV-02, dont il est le compagnon natif Lean pour la moitié théorique ; le kernel `lean4-wsl` et le lake `learning_theory_lean`, dont il importe le module `GradientFlow`. Même montage que le [2.8d de 02-ML-Cours](../DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb) pour l'autre moitié du lake.
+  - *Prérequis en plus* : le CV-02, dont il est le compagnon natif Lean pour la moitié théorique ; le kernel `lean4-wsl` et le lake `learning_theory_lean`, dont il importe le module `GradientFlow`. Même montage que le [MLC-08d de 02-ML-Cours](../DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb) pour l'autre moitié du lake.
 
 ### Autour de CV-03
 
@@ -89,8 +89,8 @@ Les carnets suivants approfondissent ce palier.
 
 - **CV-04b** — [CV-04b — Détection anchor-free : le renversement CenterNet](CV-04b-Detection-AnchorFree-From-Scratch-Python.ipynb)
   - *Périmètre* : CenterNet-like à la main sur le terrain du CV-04 : cible gaussienne (rayon canonique CornerNet, 3 cas de recouvrement, garde-fou causal IoU ≥ 0,7 sur grille exhaustive 30×30), offset sous-cellulaire, régression de taille, focal loss modifiée (facteurs (1−p)², p², (1−y)⁴) avec garde-fous analytiques, décodage par max-pool 3×3 + top-K, NMS, mAP VOC07/VOC10 au même harnais que CV-04, ablation de l'offset, mesure des collisions de centres, 3 exercices.
-  - *Concept-phare* : **Prédire un point, pas une boîte** : l'anchor-free supprime la grille et ses cinq hyperparamètres — la contrepartie mesurée est la quantification (l'offset vaut 12,5 points de mAP07 et 9,3 de mAP10) et une capacité mono-échelle qui rend 20,1 points de mAP07 et 27,0 de mAP10 à la grille d'anchors sur ce terrain de tailles étalées.
-  - *Mesures dans le carnet* : 83 621 paramètres contre 74 717 au CV-04 (léger avantage de capacité côté anchor-free : l'écart mesure la méthode) ; 12 époques ; focal loss vérifiée au garde-fou (faux positif confiant sur un voisin à y = 0,6 : poids du voisin 0,0258, pour une théorie de (1−0,6)⁴ = 0,0256) ; mAP@0.5 (mêmes 400 images / 817 GT) : VOC07 0,652 / VOC10 0,644 contre 0,853 / 0,914 à la grille 3×3 d'anchors ; ablation sans offset : 0,527 / 0,551 ; collisions de centres : 0 sur 817 GT, contrôle positif forcé détecté (See #16057).
+  - *Concept-phare* : **Prédire un point, pas une boîte** : l'anchor-free supprime la grille et ses cinq hyperparamètres — la contrepartie mesurée est la quantification (l'offset vaut 13,8 points de mAP07 et 10,7 de mAP10) et une capacité mono-échelle qui rend 18,3 points de mAP07 et 23,0 de mAP10 à la grille d'anchors sur ce terrain de tailles étalées.
+  - *Mesures dans le carnet* : 83 621 paramètres contre 74 717 au CV-04 (léger avantage de capacité côté anchor-free : l'écart mesure la méthode) ; 12 époques ; focal loss vérifiée au garde-fou (faux positif confiant sur un voisin à y = 0,6 : poids du voisin 0,0258, pour une théorie de (1−0,6)⁴ = 0,0256) ; mAP@0.5 (mêmes 400 images / 817 GT) : VOC07 0,670 / VOC10 0,684 contre 0,853 / 0,914 à la grille 3×3 d'anchors ; ablation sans offset : 0,532 / 0,577 ; collisions de centres : 0 sur 817 GT, contrôle positif forcé détecté (See #16057).
   - *Prérequis en plus* : le CV-04, dont il reprend le terrain pour que la comparaison ait un sens ; noyau `coursia-ml-training`, exécution mesurée sur GPU CUDA.
 - **CV-04c** — [CV-04c — Détection d'objets from scratch : la Focal Loss](CV-04c-Detection-FocalLoss-From-Scratch-Python.ipynb)
   - *Périmètre* : Dérivation mathématique de $FL(p_t) = -\alpha_t (1 - p_t)^\gamma \log p_t$ depuis la BCE pondérée, implémentation PyTorch vectorisée sans lib, preuve numérique sur le régime 1000:1 (950 easy negatives + 50 hard negatives + 1 positif) que la contribution des easy negatives passe de 29 % du total BCE à 0,0 % en FL (γ=2), comparaison d'entraînement BCE vs focal sur classifieur binaire pathologique (80 positifs vs 8000 négatifs), 3 exercices (gradient analytique vs autograd, focal multi-classe, mini-détecteur avec focal).
@@ -167,7 +167,7 @@ Les carnets suivants approfondissent ce palier.
 
 ## Prérequis — découverte
 
-- [`03-Deep-Learning`](../ApprentissageProfond/README.md) en entier — en particulier [3.4 (Attention-Transformer from scratch)](../ApprentissageProfond/DL-04-Attention-Transformer-From-Scratch-Python.ipynb) qui partage le mécanisme résiduel.
+- [`03-Deep-Learning`](../ApprentissageProfond/README.md) en entier — en particulier [DL-04 (Attention-Transformer from scratch)](../ApprentissageProfond/DL-04-Attention-Transformer-From-Scratch-Python.ipynb) qui partage le mécanisme résiduel.
 - NumPy niveau [PythonDonnees (01), carnet 1.2](../PythonDonnees/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb) (broadcast, produits matriciels).
 - PyTorch CPU (installé via `pip install torch torchvision`).
 

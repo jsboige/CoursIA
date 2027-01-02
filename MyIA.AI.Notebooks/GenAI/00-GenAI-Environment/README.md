@@ -87,7 +87,7 @@ COMFYUI_API_TOKEN=...
 Points fréquents :
 
 - Le fichier `.env` doit être dans `MyIA.AI.Notebooks/GenAI/`, pas dans le sous-répertoire `00-GenAI-Environment/`.
-- `OPENAI_API_KEY` et `OPENROUTER_API_KEY` sont deux clés différentes. OpenAI pour les modeaux OpenAI directs, OpenRouter pour l'accès multi-fournisseurs.
+- `OPENAI_API_KEY` et `OPENROUTER_API_KEY` sont deux clés différentes. OpenAI pour les modèles OpenAI directs, OpenRouter pour l'accès multi-fournisseurs.
 - Le script de validation (`python scripts/genai-stack/genai.py validate --full`) détecte les clés manquantes avant l'exécution.
 
 ### Docker Desktop ne démarre pas ou les conteneurs échouent
@@ -128,7 +128,7 @@ Le script `genai.py docker status` montre l'état de chaque conteneur. Les servi
 | **OpenAI Direct** | [GenAIEnv-00-3](GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb) | Catalogue accessible sans GPU local | Clé et coût éventuel selon l'usage |
 | **Docker local** (ComfyUI, Forge, Z-Image) | [GenAIEnv-00-5](GenAIEnv-00-5-ComfyUI-Local-Test-Python.ipynb), [GenAIEnv-00-6](GenAIEnv-00-6-Local-Docker-Deployment-Python.ipynb) | Contrôle local | GPU requis selon le service, configuration plus lourde |
 
-Les notebooks GenAI utilisent un mélange : APIs cloud pour les modeaux de langage (GPT, Claude), Docker local pour les modeaux d'image/audio (ComfyUI, Whisper). Le notebook [GenAIEnv-00-1](GenAIEnv-00-1-Environment-Setup-Python.ipynb) configure les deux.
+Les notebooks GenAI utilisent un mélange : APIs cloud pour les modèles de langage (GPT, Claude), Docker local pour les modèles d'image/audio (ComfyUI, Whisper). Le notebook [GenAIEnv-00-1](GenAIEnv-00-1-Environment-Setup-Python.ipynb) configure les deux.
 
 ### Peut-on exécuter les notebooks GenAI sans Docker ?
 

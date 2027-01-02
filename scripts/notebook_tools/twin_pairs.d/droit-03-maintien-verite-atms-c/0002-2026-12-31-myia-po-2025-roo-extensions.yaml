@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-po-2025:roo-extensions
+python_sha: 7dc4f1eeb366b630fca3df376896ff9215fc2619
+csharp_sha: cb599e23cceca97a548a84a39e82555ad5cd13ec
+content_python_sha: 3aeae60543c9fca4f5c77461a9ec41d655b7afe82b0fdc75cabc4f4f91d253ed
+content_csharp_sha: 4d6bbc06fb0d4008cfb890e239d0d6e590c3e98606377a083181a34618f347d2
+reason: 'Reprise apres revue du mainteneur : le moteur C# est desormais un portage
+  ligne a ligne de argumentation_lib._atms_core (retrait sans re-propagation, appartenance
+  exacte, erreur sur noeud absent) ; jumeau Python inchange ; controle rejoue dans
+  une cellule dediee sur kernel .net-csharp (6 cas, 0 ecart)'
+audit_kind: manual
