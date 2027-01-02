@@ -223,14 +223,57 @@ def _download_archive(manifest: dict[str, Any], target: Path) -> None:
         raise ArtifactError("taille ou SHA-256 de l'archive assemblée incorrecte")
 
 
-def _safe_archive_paths(archive: Path, expected_files: list[dict[str, Any]]) -> list[str]:
+def _run_tar_over_zstd(archive: Path, tar_args: list[str], timeout: int,
+                       cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
+    """Fait lire `archive` (zstd) par `tar`, sans dependre de l'option zstd de tar.
+
+    L'option zstd de GNU tar (1.31 et plus) n'est pas garantie sur le runner
+    qui porte la jambe, et l'option refusee fait sortir tar en 2 (mesure du
+    2027-01-02 sur le job « tests des modules modifies » du runner : les deux
+    tests de restauration echouaient sur l'ecriture de l'archive).
+
+    Le binaire `zstd`, lui, fait partie du contrat de l'image runner
+    (`scripts/ci/docker/linux-runner/Dockerfile`) -- et c'est deja par lui que
+    le PRODUCTEUR ecrit l'archive (`publish_differential_poincare_artifact.py`).
+    Le consommateur lit donc la meme archive par le meme chemin : `zstd -dc`
+    alimente `tar -f -`.
+
+    L'archive passe a `zstd` et le flux a `tar` : aucun chemin de fichier
+    n'est donne a `tar`, donc aucune conversion de chemin par MSYS
+    n'intervient (mesure du 2027-01-02 : `-C <chemin Windows>` passe a `tar`
+    en MSYS sortait en 2). Le repertoire de destination passe par `cwd`.
+    """
+    tar = shutil.which("tar")
+    zstd = shutil.which("zstd")
+    if tar is None or zstd is None:
+        raise ToolError(
+            "tar et zstd sont requis pour lire l'archive "
+            f"(tar={tar}, zstd={zstd})")
+    decompressor = subprocess.Popen([zstd, "-dc", str(archive)], stdout=subprocess.PIPE)
     try:
         result = subprocess.run(
-            ["tar", "--zstd", "-tf", str(archive)], check=True,
+            [tar, *tar_args], stdin=decompressor.stdout, cwd=cwd,
             capture_output=True, text=True, encoding="utf-8", errors="replace",
-            timeout=300,
+            timeout=timeout,
         )
     except (OSError, subprocess.SubprocessError) as exc:
+        raise ToolError(f"impossible de lire l'archive: {exc}") from exc
+    finally:
+        if decompressor.stdout is not None:
+            decompressor.stdout.close()
+        decompressor_code = decompressor.wait()
+    if result.returncode != 0 or decompressor_code != 0:
+        raise ToolError(
+            "lecture de l'archive impossible "
+            f"(tar={result.returncode}, zstd={decompressor_code}, "
+            f"stderr={result.stderr.strip()[:400]})")
+    return result
+
+
+def _safe_archive_paths(archive: Path, expected_files: list[dict[str, Any]]) -> list[str]:
+    try:
+        result = _run_tar_over_zstd(archive, ["-tf", "-"], timeout=300)
+    except ToolError as exc:
         raise ToolError(f"impossible de lire la table de l'archive: {exc}") from exc
     # L'ensemble des chemins declarés est construit UNE FOIS : le reconstruire
     # a chaque membre rend la verification quadratique (825 s sur 70 998
@@ -461,15 +504,11 @@ def _install_archive(project: Path, work: Path, archive: Path,
     _safe_archive_paths(archive, files)
     staging = work / "staging"
     staging.mkdir()
-    try:
-        subprocess.run(
-            ["tar", "--zstd", "-xf", str(archive), "-C", str(staging),
-             "--no-same-owner", "--no-same-permissions"],
-            check=True, capture_output=True, text=True, encoding="utf-8",
-            errors="replace", timeout=900,
-        )
-    except (OSError, subprocess.SubprocessError) as exc:
-        raise ToolError(f"échec d'extraction vérifiée: {exc}") from exc
+    _run_tar_over_zstd(
+        archive,
+        ["-xf", "-", "--no-same-owner", "--no-same-permissions"],
+        timeout=900, cwd=staging,
+    )
     _verify_extracted(staging, files)
     archive.unlink(missing_ok=True)
     _install_extracted(project, staging, files)

@@ -6,11 +6,12 @@ import hashlib
 import json
 import subprocess
 import time
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from types import SimpleNamespace
 
 import pytest
 
+from scripts.lean import publish_differential_poincare_artifact as publisher
 from scripts.lean import restore_differential_poincare_artifact as organ
 
 
@@ -102,15 +103,15 @@ def test_asset_url_refuses_a_name_that_could_leave_the_release():
 def test_archive_table_must_match_manifest_exactly(monkeypatch, tmp_path):
     expected = _manifest()["files"]
     monkeypatch.setattr(
-        organ.subprocess,
-        "run",
+        organ,
+        "_run_tar_over_zstd",
         lambda *args, **kwargs: SimpleNamespace(stdout=ARTIFACT + "\n", stderr=""),
     )
     assert organ._safe_archive_paths(tmp_path / "archive.tar.zst", expected) == [ARTIFACT]
 
     monkeypatch.setattr(
-        organ.subprocess,
-        "run",
+        organ,
+        "_run_tar_over_zstd",
         lambda *args, **kwargs: SimpleNamespace(
             stdout=ARTIFACT + "\n.lake/packages/DifferentialGeometry/.lake/build/lib/"
             "lean/DifferentialGeometry/../../escape\n",
@@ -212,13 +213,30 @@ def test_restore_never_opens_an_address_of_the_api(monkeypatch, tmp_path):
     assert all(url.startswith("https://github.com/") for url in ouvertes)
 
 
-def test_tar_command_errors_are_not_accepted(monkeypatch, tmp_path):
-    def fail(*_args, **_kwargs):
-        raise subprocess.CalledProcessError(2, "tar", stderr="bad archive")
+def test_la_lecture_ne_depend_pas_de_l_option_tar_zstd():
+    """Le consommateur ne doit pas exiger l'option `tar --zstd`.
 
-    monkeypatch.setattr(organ.subprocess, "run", fail)
+    Temoin du rouge du 2027-01-02 (job « tests des modules modifies » du
+    runner) : `tar --zstd -cf ...` y sortait en 2, et le producteur comme le
+    consommateur passaient par le binaire `zstd`. L'option `--zstd` exige un
+    tar qui la connait (GNU tar 1.31 et plus) ; le runner ne le garantit pas.
+    """
+    source = Path(organ.__file__).read_text(encoding="utf-8")
+    assert "--zstd" not in source, (
+        "la restauration ne doit pas appeler tar avec --zstd : "
+        "le runner n'a pas cette garantie")
+
+
+def test_tar_command_errors_are_not_accepted(tmp_path):
+    """Une archive illisible ne doit pas etre prise pour une table conforme.
+
+    Temoin reel (pas de mock) : l'archive contient des octets qui ne sont pas
+    une archive zstd, donc la lecture echoue et l'echec est refuse.
+    """
+    archive = tmp_path / "archive.tar.zst"
+    archive.write_bytes(b"ceci n'est pas une archive")
     with pytest.raises(organ.ToolError, match="table de l'archive"):
-        organ._safe_archive_paths(tmp_path / "archive.tar.zst", _manifest()["files"])
+        organ._safe_archive_paths(archive, _manifest()["files"])
 
 
 def _lake_manifest(rev: str) -> dict:
@@ -290,8 +308,8 @@ def test_archive_table_check_stays_linear_on_a_large_manifest(monkeypatch, tmp_p
     ]
     expected = [{"path": path, "size": 1, "sha256": DIGEST} for path in paths]
     monkeypatch.setattr(
-        organ.subprocess,
-        "run",
+        organ,
+        "_run_tar_over_zstd",
         lambda *args, **kwargs: SimpleNamespace(stdout="\n".join(paths), stderr=""),
     )
     start = time.monotonic()
@@ -302,9 +320,18 @@ def test_archive_table_check_stays_linear_on_a_large_manifest(monkeypatch, tmp_p
 
 
 def _build_archive(tmp_path: Path, payloads: dict[str, bytes]) -> tuple[Path, list[dict]]:
-    """Construit une archive tar.zst réelle et son manifeste de fichiers."""
+    """Construit une archive tar.zst réelle et son manifeste de fichiers.
+
+    L'archive est produite par l'ORGANE DU PRODUCTEUR
+    (`publish_differential_poincare_artifact.build_archive`) : la fixture porte
+    alors exactement la forme que la restauration doit lire. Le producteur
+    ecrit par le binaire `zstd` (`zstd -c` alimente par `tar -cf -`), pas par
+    l'option `tar --zstd` : sur le runner de CI, cette option fait sortir tar
+    en 2 (mesure du 2027-01-02, job « tests des modules modifies »).
+    """
     root = tmp_path / "source"
     files = []
+    entries = []
     for relative, payload in payloads.items():
         path = root.joinpath(*Path(relative).parts)
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -314,18 +341,15 @@ def _build_archive(tmp_path: Path, payloads: dict[str, bytes]) -> tuple[Path, li
             "size": len(payload),
             "sha256": hashlib.sha256(payload).hexdigest(),
         })
-    archive = tmp_path / "artifact.tar.zst"
+        entries.append((PurePosixPath(relative), path))
     # Les membres doivent porter EXACTEMENT les chemins du manifeste
     # (`.lake/packages/...`), sans prefixe `./` et sans membre repertoire :
     # c'est ce que `_safe_archive_paths` exige (le producteur archive une
     # liste de fichiers, pas une arborescence).
     listing = tmp_path / "files.list"
-    listing.write_text("\n".join(sorted(payloads)), encoding="utf-8")
-    subprocess.run(
-        ["tar", "--zstd", "-cf", str(archive), "-C", str(root), "-T", str(listing)],
-        check=True, capture_output=True, text=True, encoding="utf-8",
-        errors="replace", timeout=300,
-    )
+    publisher.write_listing(entries, listing)
+    archive = tmp_path / "artifact.tar.zst"
+    publisher.build_archive(root, listing, archive, level=3)
     return archive, files
 
 
