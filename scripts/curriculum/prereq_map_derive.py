@@ -307,7 +307,7 @@ def real_inventory(series: dict, root: Path = REPO_ROOT) -> set[str]:
     son dossier hôte : il n'entre pas dans le calcul du dossier commun. Sinon la
     racine remonte au parent commun des deux dossiers et avale la série voisine
     tout entière — un seul carnet de la série pilote rangé dans le dossier frère
-    `Z3-API` suffisait à la faire passer pour quasi vide.
+    `Z3-API` (devenu `Z3`) suffisait à la faire passer pour quasi vide.
     """
     relocated = relocated_notebooks(series)
     notebooks = [n.replace("\\", "/") for n in series["notebooks"]]

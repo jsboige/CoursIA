@@ -262,7 +262,7 @@ Parade mesurée sans toucher à la machine (`myia-po-2027`, 2026-12-01) : `scrip
 | Carnet (`gh-release`) | Exécution | Erreurs | Durée | Sorties texte vs `main` |
 |---|---|---|---|---|
 | `Search/Part2-CSP/CSP-10-Optimisation-Z3-Rust.ipynb` | complète, toutes cellules exécutées | 0 | 85,7 s | identiques |
-| `SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-Rust.ipynb` | complète, toutes cellules exécutées | 0 | 76,9 s | identiques |
+| `SymbolicAI/SolveursSMT/Z3/Z3-11-Graph-Coloring-Rust.ipynb` | complète, toutes cellules exécutées | 0 | 76,9 s | identiques |
 
 Trois prérequis pour la voie WSL, ceux du docstring de `wsl_papermill.py` : un venv, `evcxr_jupyter`, le kernelspec `rust`. La voie WSL lève le bloqueur de ré-exécution ; le verdict `RECOVERABLE-MACHINE` reste vrai pour l'exécution **native** Windows. La CI Linux n'est pas concernée : elle utilise l'asset `glibc`.
 
@@ -273,9 +273,9 @@ Le `:dep` de tête déclare **la feature que le carnet soutient** (option 3 de #
 | Carnet | `:dep` déclaré | Liaison mesurée |
 |---|---|---|
 | `Search/Part2-CSP/CSP-10-Optimisation-Z3-Rust.ipynb` (main) | `z3 = { version = "0.24.0", features = ["gh-release"] }` | échoue à l'édition de liens (asset Windows MSVC-only) |
-| `SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-Rust.ipynb` (main) | idem | idem |
-| `SymbolicAI/SMT/Z3-API/Z3-18-Sudoku-Modes-Rust.ipynb` (PR #28604) | `z3 = "0.23.0"` (aucune feature) | lie la `libz3` système du poste (5.3.3.0) |
-| `SymbolicAI/SMT/Z3-API/Z3-17-Array-Theory-Rust.ipynb` (PR #28732) | `z3 = "0.23.0"` (aucune feature) | idem ; exécution réelle mesurée sur ce siège (kernel `rust`, exécution complète, 0 erreur) |
+| `SymbolicAI/SolveursSMT/Z3/Z3-11-Graph-Coloring-Rust.ipynb` (main) | idem | idem |
+| `SymbolicAI/SolveursSMT/Z3/Z3-18-Sudoku-Modes-Rust.ipynb` (PR #28604) | `z3 = "0.23.0"` (aucune feature) | lie la `libz3` système du poste (5.3.3.0) |
+| `SymbolicAI/SolveursSMT/Z3/Z3-17-Array-Theory-Rust.ipynb` (PR #28732) | `z3 = "0.23.0"` (aucune feature) | idem ; exécution réelle mesurée sur ce siège (kernel `rust`, exécution complète, 0 erreur) |
 
 - La page nomme **l'hôte d'exécution** et la feature retenue.
 - L'écart de moteur (libz3 système liée par défaut, contre asset MSVC de la release) se déclare dans le registre `scripts/notebook_tools/rust_conformance.d/`, qui porte la mesure ; l'entrée Z3-17 y est déclarée **non comparable** d'un côté à l'autre.

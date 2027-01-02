@@ -1,0 +1,12 @@
+date: '2027-01-01'
+by: myia-po-2027:CoursIA
+python_sha: 0bbd10d09c15ce8d45ac0b368767ebf80299e645
+csharp_sha: 2fa86621ccb92dfed65d611ac4be8e767047aaea
+content_python_sha: 7224d2ade3463e1153dc678c6bd2c79888a30bf429989d63160ad9dd74a64334
+content_csharp_sha: cb12f94e9d574c46f7d2b55a49948ac930fa0c6355de0cd7e0b981196bd6b5a9
+rust_sha: ce78a4bf11183807bc2f265906a06d0ea684336f
+content_rust_sha: 46f1218b0044744a667d20e5b51718182c590d1f4564cc09e68dca7bffdb1c80
+reason: Renommage ICT-08f (deplacement en ICT-08-ValenceFieldsAndAnimats) + reecriture
+  de liens markdown + adaptation des amorcages C#/Rust au sous-dossier ; sorties re-executees
+  depuis le nouvel emplacement (13/13 cellules, 0 erreur), valeurs mesurees inchangees
+audit_kind: manual

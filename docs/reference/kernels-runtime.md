@@ -520,7 +520,7 @@ Le défaut est donc au **lancement**, pas dans les envs. `python3-wsl` et `pytho
 | `rust` | **timeout readiness** (60 s) | - | `evcxr_jupyter.exe` — kernel Rust natif, compilation au démarrage ; statut mesuré tel quel |
 | `torch2121` | **RETIREE le 17/11** | - | pointait sous `D:/dev/CoursIA/.tmp/torch2121_venv/` (répertoire scratch purgé par les nettoyages de session — classe #23997), **0 consommateur sur `main`** ; `kernel.json` sauvegardée (`%APPDATA%\jupyter\kernels\_bak-20261117-tmp-pointers\`) avant retrait |
 
-**Canon de re-exécution po-2027** : `python3` → **(3.13.16, numpy 2.5.4)**, `D:/dev/CoursIA/venv` (venv du projet).
+**Canon de re-exécution po-2027** : `python3` → **(3.13.16, numpy 2.4.6)**, `D:/dev/CoursIA/venv` (venv du projet). Mesuré le 2027-01-01 (UTC) : `numpy-2.4.6.dist-info` daté du 2026-11-24, `numba` 0.66.0 qui exige `numpy<2.5,>=1.22` ; la valeur `numpy 2.5.4` portée jusqu'ici datait de la mesure de #27079 (2026-11-21), antérieure au changement du venv. L'arbitrage « rester en 2.4.6 avec numba 0.66.0 ou monter en 2.5.x avec une numba compatible » (#36394, point 1) n'est pas tranché : cette ligne porte la valeur mesurée, pas un état décidé.
 
 Prédicat #23997 re-attesté après retrait : `check_kernelspec_temp_paths.py --check-exists` → `CLEAN : aucun interpreteur sous un chemin temporaire`.
 

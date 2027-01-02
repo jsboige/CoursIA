@@ -121,4 +121,3 @@ jupyterlab>=4.0.0
 
 # === Cloud (Day 7, optionnel) ===
 google-cloud-bigquery>=3.0.0
-google-cloud-aiplatform>=1.40.0

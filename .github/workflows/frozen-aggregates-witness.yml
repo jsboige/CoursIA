@@ -44,7 +44,7 @@ jobs:
     # auto-hebergee (pattern bare-cross-dir-load-gate.yml, #13378). Le `if:`
     # de job saute les PRs de fork (pr_gate.py compte `skipped` comme OK) :
     # aucun code de fork n'atteint le runner.
-    runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
+    runs-on: ubuntu-latest
     if: github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository
     timeout-minutes: 10
     steps:

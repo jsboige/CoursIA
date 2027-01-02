@@ -320,6 +320,7 @@ Grade distinct des synthèses ci-dessus : ces documents sont **grade T-pré-enre
 
 | Fichier | Rôle |
 |---------|------|
+| [ict/wheeler-reprises-pre-enregistrement.md](ict/wheeler-reprises-pre-enregistrement.md) | Proposition de protocole pour les reprises du jeu de Wheeler : témoins, limites et seuils encore non établis ; aucune mesure sur modèle autorisée à ce stade |
 | [ict/argumentation-type-attaque-pre-enregistrement.md](ict/argumentation-type-attaque-pre-enregistrement.md) | Terrain 2 de #35130 — à graphe de Dung égal, le jugement d'un lecteur suit-il le type d'attaque ASPIC+ ? Fiche proposée avant toute lecture, gel prévu le 07/01 |
 | [ict/meme-trace-autre-raison-pre-enregistrement.md](ict/meme-trace-autre-raison-pre-enregistrement.md) | Terrain 3 de #35130 — deux variantes d'un petit modèle jouent les mêmes coups : l'état interne annonce-t-il le suivant mieux que la partie ? Fiche proposée avant toute mesure, gel prévu le 07/01 |
 | [ict/cech-discriminator-pre-enregistrement.md](ict/cech-discriminator-pre-enregistrement.md) | Discriminant nerf / H¹ pour ICT-15d — protocole verrouillé, suite de la micro-réserve Hermes sur #12248 |
@@ -366,7 +367,7 @@ Guides pédagogiques et parcours d'apprentissage.
 | [curriculum/aima-mapping/README.md](curriculum/aima-mapping/README.md) | AIMA : tables des matières 3e et 4e en données (ancre PDF par ligne), correspondance section → phase → carnets → compétences, sections sans couverture, ce qui dépasse le livre, et écarts de découpage entre les deux éditions |
 | [curriculum/genai-rush.md](curriculum/genai-rush.md) | Accéléré vers GenAI |
 | [curriculum/symbolic-formalization.md](curriculum/symbolic-formalization.md) | IA Symbolique et Formalisation |
-| [curriculum/grille-intuition-avant-formalisme.md](curriculum/grille-intuition-avant-formalisme.md) | Grille de rédaction « intuition avant formalisme » — cinq règles d'ouverture de carnet, ce que #15806 a établi et ce qu'elle y ajoute, pilote sur la série SMT/Z3-API |
+| [curriculum/grille-intuition-avant-formalisme.md](curriculum/grille-intuition-avant-formalisme.md) | Grille de rédaction « intuition avant formalisme » — cinq règles d'ouverture de carnet, ce que #15806 a établi et ce qu'elle y ajoute, pilote sur la série SolveursSMT/Z3 |
 | [curriculum/taxonomy/README.md](curriculum/taxonomy/README.md) | Schéma de taxonomie pédagogique et tranches Compression + Probas (Infer) + GameTheory (cœur) + Search (Part1-Foundations) + Planners (cœur classique) + IIT (cœur) + Z3-Linq2Z3, avec export SKOS/OWL et validation globale `--all` |
 | [curriculum/ia-hybride.md](curriculum/ia-hybride.md) | IA hybride — LLM + solveurs + vérificateurs (manuel, EPIC #13844) |
 | [curriculum/ia-societe-responsabilite.md](curriculum/ia-societe-responsabilite.md) | Parcours IA, société et responsabilité — 16 étapes en 5 actes, des biais mesurés aux choix sociaux et à l'argumentation (EPIC #13844) |

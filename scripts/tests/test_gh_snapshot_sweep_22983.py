@@ -539,6 +539,9 @@ def test_un_verrou_vide_et_jeune_est_respecte(monkeypatch, tmp_path):
     directory.mkdir(parents=True, exist_ok=True)
     lock = directory / "refresh.lock"
     lock.write_text("", encoding="utf-8")            # verrou VIDE et jeune
+    # mtime reel contre horloge gelee : sans recalage, l'age depasserait
+    # LOCK_STALE_SECONDS et le verrou vide serait vole (#36374).
+    os.utime(lock, (time.time(), time.time()))
     with pytest.raises(gs.SnapshotLockTimeout), \
             gs.snapshot_lock("jsboige/CoursIA", timeout=0.6):
         pytest.fail("verrou VIDE vole : la section protegee n'est plus "

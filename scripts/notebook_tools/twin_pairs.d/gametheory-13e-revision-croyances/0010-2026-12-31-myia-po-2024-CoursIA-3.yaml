@@ -1,0 +1,13 @@
+date: '2026-12-31'
+by: myia-po-2024:CoursIA-3
+python_sha: ed3f1d908a488f22c10e5b54d71adfb4522f1cf2
+csharp_sha: 73603713ebd0b5b7548dfa5c6d218e99ddd71695
+content_python_sha: f625281d9e4c9f9782043a17845afa4be75bc87a19dda51e8dadb2cda599cd81
+content_csharp_sha: bcec1eba2e665d9c868847549db83ece524ece9404c70693dea76e6c772a782b
+rust_sha: 4bd0dcbce844c17b6558f2f77ffd7a491b2856f0
+content_rust_sha: e354d29454b26ff0d2bcc53f603c380dfebdfbda81a41f4c88191dc324483264
+reason: 'Renommage SymbolicAI/SMT -> SolveursSMT et Z3-API -> Z3 (#32231). Cote C#
+  : chemin mis a jour en cellule de code 1, carnet re-execute en entier. Difference
+  des sorties relue : version de Z3 affichee 4.12.2.0, celle qu''annonce la prose.
+  Cote Python inchange ; parite de contenu inchangee.'
+audit_kind: manual

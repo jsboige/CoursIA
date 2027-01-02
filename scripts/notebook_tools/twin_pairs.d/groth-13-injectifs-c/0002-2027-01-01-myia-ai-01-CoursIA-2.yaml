@@ -1,0 +1,16 @@
+date: '2027-01-01'
+by: myia-ai-01:CoursIA-2
+python_sha: 9e376b532637dbc04d9f8e1cc345db5dbf841098
+csharp_sha: bd073870658e3c21db6b5dfdfbb8e7faba790ca6
+content_python_sha: 56cf1fa6a38e400161899742e7a265293a041e34bd473851e7ebea717711f5d8
+content_csharp_sha: 15151ef9f3c77375779fc68cc1c5acfb7d1ca847e5f9a716fa43a2300f16aeff
+rust_sha: bef4acd84d2338e3a5124db6448db11fc8aff1c9
+content_rust_sha: 998b083d0b52c4eb663fc1c312da6a92fcd8a4d8e4d9f4267ebe76db52d6753f
+reason: 'Troisieme cote ajoutee a la paire (#32251 (station 7)) : GROTH-13-Injectifs-Rust.ipynb,
+  kernel evcxr, 19 cellules, 7 de code, execute de bout en bout (0 erreur). ecarts
+  de sortie : aucun sur les sept cellules de code (texte identique au jumeau Python
+  apres neutralisation CRLF cote .NET) ; 7 mesures declarees et toutes conformes dans
+  rust_conformance.d/groth-13-injectifs.yaml (tolerance 0). Cote Python : seul le
+  lien `jumeau Rust` de la navigation est ajoute (markdown seul, 0 cellule de code,
+  0 sortie, 0 execution_count). Cote C# inchange.'
+audit_kind: measured

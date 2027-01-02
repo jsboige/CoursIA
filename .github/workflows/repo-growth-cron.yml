@@ -45,7 +45,7 @@ jobs:
     name: Croissance hebdomadaire de l'historique
     # Meme runner que repo-size-advisory.yml : le clone complet de l'historique
     # (fetch-depth 0) est trop lourd pour un runner public.
-    runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Checkout (historique complet, blobs a la demande)

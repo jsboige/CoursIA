@@ -1,0 +1,18 @@
+date: '2027-01-01'
+by: myia-ai-01:vllm
+python_sha: 55a4b0fca3b74ebc413d67d20c16b7ebe0400b2f
+csharp_sha: 19a3cc5de13be860797426554d013457dff5692e
+content_python_sha: 2f28183028ff8bb53f6dde250eae092b918112ae6e0bc0632d2a91ca0ce8bac5
+content_csharp_sha: b351496fb3f8dc431239b1df156c9afc8ccd49a660a5c6a74bea2d941dfa0210
+rust_sha: 91cc054561783640ff385e74e7117830a48c0043
+content_rust_sha: 44c1343514f7a9271705559a3ce97f097d0626556e7783e22ad9fde8bd6a1e02
+reason: 'Relu a la main sur l''arbre de la serie : le cote C# (ANALYSE-16-Krzyz-Coefficient-Conjecture-CSharp.ipynb,
+  27 cellules dont 8 de code) a ete rejoue dans un noyau .net-csharp neuf sur ce siege
+  -- 8 cellules de code, 0 erreur, sorties identiques a celles du tapis (0 difference
+  cellule par cellule) ; 17 portes du harnais vertes sur ce jumeau ; le verdict du
+  critique independant est lu (approve, sans constat). Cote Python : la seule difference
+  mesuree par l''organe est l''ajout du lien « jumeau C# » dans la navigation (cellules
+  0 et 26), accompanyee de la ligne « jumeau C# » du README de la famille ; le reste
+  du carnet (cellules, code, sorties, ordre, prose) est inchange. Cote Rust : inchange
+  (mesure de l''organe), non relu dans cette attestation.'
+audit_kind: manual

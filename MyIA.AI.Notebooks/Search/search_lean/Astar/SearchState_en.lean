@@ -5,8 +5,9 @@ import Astar.Graph_en
 
 Relational model of a step: selection takes an element of minimal priority,
 then the algorithm stops at the goal or expands the chosen vertex. The variants
-specify whether a closed vertex may be reintroduced. This module does not yet
-prove completeness, termination, or optimality of an execution.
+specify whether a closed vertex may be reintroduced. This module does not
+prove completeness or optimality of an execution; termination of the
+`graphNoReopen` variant is proved in `Astar.Termination_en`.
 -/
 
 namespace Astar_en

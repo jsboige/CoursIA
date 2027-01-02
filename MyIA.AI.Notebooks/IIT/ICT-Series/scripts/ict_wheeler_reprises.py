@@ -182,15 +182,79 @@ def mesurer_sauvegardes(parties: int, graine: int) -> dict:
             "compatibles_par_longueur": profils}
 
 
+def mesurer_decoupage(
+    parties: int, graine: int, prefixe: int, reprises: int, questions_par_reprise: int,
+    erreur: float = 0.02,
+) -> dict:
+    """Compare deux témoins sur les mêmes tables et questions, sans modèle.
+
+    Les réponses du joueur fixe sont inversées indépendamment avec probabilité
+    ``erreur``. Le joueur cohérent retire les mots incompatibles à chaque tour.
+    Les résultats par découpage sont descriptifs, sans estimation de puissance.
+    """
+    if (parties < 1 or prefixe < 0 or reprises < 1 or questions_par_reprise < 1
+            or prefixe + reprises * questions_par_reprise > 32
+            or not 0 <= erreur <= 1):
+        raise ValueError("Paramètres de découpage invalides")
+    rng_cas = random.Random(graine)
+    generateurs = {nom: random.Random(graine + i + 1)
+                   for i, nom in enumerate(("fixe", "coherent"))}
+    contradictions = {nom: 0 for nom in generateurs}
+    for _ in range(parties):
+        table = [rng_cas.getrandbits(32) for _ in range(64)]
+        questions = rng_cas.sample(range(32), prefixe + reprises * questions_par_reprise)
+        for nom, rng in generateurs.items():
+            mot_fixe = rng.randrange(64)
+
+            def repondre(candidats: set[int], question: int) -> set[int]:
+                mot = mot_fixe if nom == "fixe" else rng.choice(sorted(candidats))
+                reponse = (table[mot] >> question) & 1
+                if nom == "fixe" and rng.random() < erreur:
+                    reponse ^= 1
+                return {i for i in candidats if (table[i] >> question) & 1 == reponse}
+
+            commun = set(range(64))
+            for question in questions[:prefixe]:
+                commun = repondre(commun, question)
+                if not commun:
+                    break
+            intersection = commun.copy()
+            if commun:
+                for branche in range(reprises):
+                    candidats = commun.copy()
+                    debut = prefixe + branche * questions_par_reprise
+                    for question in questions[debut:debut + questions_par_reprise]:
+                        candidats = repondre(candidats, question)
+                        if not candidats:
+                            break
+                    intersection.intersection_update(candidats)
+            contradictions[nom] += int(not intersection)
+    return {
+        "parties": parties, "graine": graine, "prefixe": prefixe,
+        "reprises": reprises, "questions_par_reprise": questions_par_reprise,
+        "erreur_fixe": erreur, "contradictions": contradictions,
+        "proportions": {nom: nombre / parties for nom, nombre in contradictions.items()},
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--parties", type=int, default=4000)
     parser.add_argument("--graine", type=int, default=35183)
-    parser.add_argument("--decomposition", action="store_true",
-                        help="Distinguer préfixe, branches et incompatibilité entre branches")
-    parser.add_argument("--sauvegardes", action="store_true",
-                        help="Comparer la première sauvegarde compatible sur trois reprises")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--decomposition", action="store_true",
+                       help="Distinguer préfixe, branches et incompatibilité entre branches")
+    modes.add_argument("--sauvegardes", action="store_true",
+                       help="Comparer la première sauvegarde compatible sur trois reprises")
+    modes.add_argument("--decoupage", type=int, nargs=3,
+                       metavar=("PREFIXE", "REPRISES", "QUESTIONS"),
+                       help="Comparer les témoins pour un découpage donné")
     args = parser.parse_args()
+    if args.decoupage:
+        prefixe, reprises, questions = args.decoupage
+        print(json.dumps(mesurer_decoupage(
+            args.parties, args.graine, prefixe, reprises, questions), indent=2))
+        return
     if args.sauvegardes:
         print(json.dumps(mesurer_sauvegardes(args.parties, args.graine), indent=2))
         return

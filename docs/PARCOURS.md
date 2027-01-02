@@ -178,7 +178,7 @@ Les liens sont relatifs à la racine du dépôt (depuis `docs/`, remonter d'un n
 | **Search — Partie 1 — Fondations** | algorithmes de recherche (BFS, DFS, A*, métaheuristiques) | [`../MyIA.AI.Notebooks/Search/Part1-Foundations/README.md`](../MyIA.AI.Notebooks/Search/Part1-Foundations/README.md) |
 | **SymbolicAI — Lean** | vérification formelle Lean 4, prouveurs interactifs | [`../MyIA.AI.Notebooks/SymbolicAI/Lean/README.md`](../MyIA.AI.Notebooks/SymbolicAI/Lean/README.md) |
 | **SymbolicAI — Planners / 02-Classical** | planification classique PDDL, Fast Downward | [`../MyIA.AI.Notebooks/SymbolicAI/Planners/02-Classical/README.md`](../MyIA.AI.Notebooks/SymbolicAI/Planners/02-Classical/README.md) |
-| **SymbolicAI — SMT / Z3-API** | solveur SMT Z3, API Python | [`../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/README.md`](../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/README.md) |
+| **SymbolicAI — SolveursSMT / Z3** | solveur SMT Z3, API Python | [`../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/README.md`](../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/README.md) |
 
 ## Liens
 

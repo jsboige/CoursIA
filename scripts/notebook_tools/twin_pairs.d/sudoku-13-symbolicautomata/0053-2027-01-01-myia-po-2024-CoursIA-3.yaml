@@ -1,0 +1,14 @@
+date: '2027-01-01'
+by: myia-po-2024:CoursIA-3
+python_sha: 63c7c3c40a6d3e960130da454da6d2d63dace927
+csharp_sha: 129bddd1bcae0ccf6b806b8e7ce4b5c8f83b1519
+content_python_sha: c7644bf90ef6bf8ce31ab2c3693161625b11176f1f29b8c0424aff7ac101b45a
+content_csharp_sha: 5c727314070eed82a7fe489d0298923a35ce1e11a8d3fd60ae03db7ccb73c79a
+rust_sha: 7dfef2bf0bbab8d406a58b986c3798ad13b5af38
+content_rust_sha: f842730af45b5e245d3b2305ecfe38f581c2f517eeacca72ca5ec4cc3abd909a
+reason: '2027-01-01 (#32231) : cote C# seul. Les chemins SymbolicAI/SMT des cellules
+  9, 18, 22 et 48 deviennent SolveursSMT, le carnet a ete reexecute en entier, sans
+  erreur. Memes resultats de resolution ; les durees changent. Le backtracking naif
+  gagne 11 grilles sur 12 au lieu de 12, et la lecture (cellule 57) le dit. Cote Python
+  : un lien markdown. Parite semantique inchangee.'
+audit_kind: manual
