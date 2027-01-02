@@ -83,7 +83,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c16_text
-      description: "Sortie de la cellule 16 (exercice 1), texte identique au jumeau Python"
+      description: "Sortie de la cellule 16 (deux fluides et deux étiquettes temporelles), texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
@@ -95,29 +95,55 @@
           cell: 16
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
-    - id: c18_text
-      description: "Sortie de la cellule 18 (exercice 2), texte identique au jumeau Python"
+    - id: c19_text
+      description: "Sortie de la cellule 19 (corrélation entre horloges), texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 19
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 18
+          cell: 19
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
-    - id: c20_text
-      description: "Sortie de la cellule 20 (exercice 3), texte identique au jumeau Python"
+    - id: c22_text
+      description: "Sortie de la cellule 22 (exercice 1), texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 22
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 20
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c24_text
+      description: "Sortie de la cellule 24 (exercice 2), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c26_text
+      description: "Sortie de la cellule 26 (exercice 3), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 26
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text

@@ -23,9 +23,11 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 import threading
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -865,6 +867,10 @@ def test_lock_refuses_a_second_reducer_and_recovers_after_release(tmp_path):
     lock_path = tmp_path / ".reduce.lock"
     with dl.LedgerLock(lock_path, timeout=0.05, poll=0.01):
         assert lock_path.exists()
+        # Le verrou est cree avec un mtime reel ; sous gel d'horloge,
+        # l'age calcule depuis time.time() gelee depasserait stale_after
+        # et le second reducteur volerait le verrou (#36374).
+        os.utime(lock_path, (time.time(), time.time()))
         with pytest.raises(dl.LedgerError) as excinfo:
             with dl.LedgerLock(lock_path, timeout=0.05, poll=0.01, stale_after=600):
                 pass  # pragma: no cover - the lock must not be granted
@@ -3247,6 +3253,10 @@ def _admission_by_run_guarded(guarded, monkeypatch, *, work, state_dir, lane,
     def organ_on_sandbox(args, timeout=120):
         if args and args[0] in ("check_pending", "publish"):
             args = [*args, "--repo", str(work)]
+            # Le sous-processus lit l'horloge reelle, pas celle du
+            # processus de test : injecter `--now` (horloge gelee ici)
+            # aligne le gate sur les stamps du fixture (#36374).
+            args = [*args, "--now", _utc_offset(0)]
         return real_organ(args, timeout=timeout)
 
     monkeypatch.setattr(guarded, "_run_ledger_organ", organ_on_sandbox)

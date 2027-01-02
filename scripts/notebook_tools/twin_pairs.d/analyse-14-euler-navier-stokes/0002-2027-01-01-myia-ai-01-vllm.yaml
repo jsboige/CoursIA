@@ -1,0 +1,14 @@
+date: '2027-01-01'
+by: myia-ai-01:vllm
+python_sha: 2ca31bc2c8af05b2fb98cfeb9d374b11a1e2d280
+content_python_sha: 09e216b10bb673eb5a61e993c261e35d1f1869a0d1de5cb5cb64bfa2273a6b4f
+rust_sha: 084934a431b1638250e9d997dad8857549e73a18
+content_rust_sha: a4d55e26a575ae67af4c6501dee4db454c61cca12024ac441300a3fc1f8afda4
+reason: 'auto:nav_filter v2 — insertion canonique added-nav-table-row+extended-nav-bar
+  de [ANALYSE-14-Euler-Navier-Stokes-CSharp.ipynb] dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-14-Euler-Navier-Stokes-Python.ipynb
+  (libellé « jumeau C# », cellules 2,16) ; comparée exactement au blob attesté 94046f9694bf
+  / contenu a7768d48ec62 (attestation scripts/notebook_tools/twin_pairs.d/analyse-14-euler-navier-stokes/0001-2026-12-30-myia-po-2026-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
