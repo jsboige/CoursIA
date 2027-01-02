@@ -51,6 +51,14 @@ budget) ET si l'agregat par modele reproduit l'agregat publie
 (`summary.json`) au chiffre pres ; 1 sinon. Une discordance de la premiere
 sorte signale que les chiffres publies melangent des budgets, une discordance
 de la seconde que le harnais ou les artefacts ont bouge depuis la publication.
+Le controle de concordance porte aussi sur la PRESENCE d'un modele de chaque
+cote : un modele score ici et absent du resume publie (ou l'inverse) est un
+ecart, jamais un cas ignore.
+
+Le rendu markdown donne DEUX tableaux annonces separement : le premier est
+par jambe de budget, et les moyennes d'etage y sont etiquetees par leur
+budget (le seau `tiers` existe deja par jambe) ; le second porte l'agregat
+tous budgets confondus, celui que produit `summarize`.
 """
 
 from __future__ import annotations
@@ -323,10 +331,21 @@ def verifier_contre_summary(
     if not chemin.is_file():
         return []
     publie = json.loads(chemin.read_text(encoding="utf-8"))
+    publie_par_modele: dict[str, Any] = publie.get("per_model") or {}
     lignes: list[dict[str, Any]] = []
     for model_key, stats in par_modele["per_model"].items():
-        publie_model = (publie.get("per_model") or {}).get(model_key)
-        if not publie_model:
+        publie_model = publie_par_modele.get(model_key)
+        if not isinstance(publie_model, dict):
+            # Un modele scoree mais absent du resume publie est un ECART, pas
+            # un cas a sauter : le resume ne rend pas compte d'une graine
+            # commitee. Sauter la ligne laissait le controle vert.
+            lignes.append({
+                "model_key": model_key,
+                "concordant": False,
+                "ecart": "scoree ici, absente du resume publie",
+                "controles": {},
+                "publie": {"n_seeds": None, "delta_mean": None, "delta_std": None},
+            })
             continue
         controles = {
             "n_seeds": publie_model.get("n_seeds") == stats["n_seeds"],
@@ -338,7 +357,26 @@ def verifier_contre_summary(
         lignes.append({
             "model_key": model_key,
             "concordant": all(controles.values()),
+            "ecart": None if all(controles.values()) else "chiffres differents",
             "controles": controles,
+            "publie": {
+                "n_seeds": publie_model.get("n_seeds"),
+                "delta_mean": publie_model.get("delta_mean"),
+                "delta_std": publie_model.get("delta_std"),
+            },
+        })
+    for model_key in sorted(publie_par_modele):
+        # Reciproque : un modele du resume publie qui n'a plus de graine
+        # scoree ici (artefact retire, run reclasse) dit que les chiffres
+        # publies ne decrivent plus les artefacts commites.
+        if model_key in par_modele["per_model"]:
+            continue
+        publie_model = publie_par_modele[model_key]
+        lignes.append({
+            "model_key": model_key,
+            "concordant": False,
+            "ecart": "publiee, absente des artefacts scores ici",
+            "controles": {},
             "publie": {
                 "n_seeds": publie_model.get("n_seeds"),
                 "delta_mean": publie_model.get("delta_mean"),
@@ -358,27 +396,51 @@ def rendre_markdown(
     par_jambe: dict[int | None, dict[str, Any]],
     par_modele: dict[str, Any],
 ) -> str:
-    """Le tableau par jambe, en markdown (destine a la documentation)."""
-    lignes = [
+    """Deux tableaux markdown (destines a la documentation), annonces separement.
+
+    Le premier est PAR JAMBE : chaque ligne y porte le budget de sa jambe,
+    les moyennes d'etage comprises -- le seau `tiers` existe deja par jambe
+    (construire_table), il est lu la. La moyenne tous budgets confondus,
+    celle que produit `summarize`, n'y entre pas : avec deux jambes elle
+    n'appartient a aucune d'elles, et la placer dans le tableau « par jambe »
+    y reintroduisait le melange que ce script mesure. Elle a son propre
+    tableau, annonce comme tel.
+    """
+    par_jambe_md = [
         "| Jambe de budget | Modele | Etage | Graines | eval pre | eval post | delta | +- 1 std | courbes saines |",
         "|---|---|---|---:|---:|---:|---:|---:|---|",
     ]
     for budget, table in par_jambe.items():
+        etiquette = str(budget) if budget is not None else "n.d."
         for model_key, stats in table["per_model"].items():
-            lignes.append(
-                f"| {budget if budget is not None else 'n.d.'} "
+            par_jambe_md.append(
+                f"| {etiquette} "
                 f"| {stats['label']} | {stats['tier']} | {stats['n_seeds']} "
                 f"| {_fmt(stats['pre_mean'])} | {_fmt(stats['post_mean'])} "
                 f"| {_fmt(stats['delta_mean'])} | {_fmt(stats['delta_std'])} "
                 f"| {'oui' if table['courbes_saines'][model_key] else 'non'} |"
             )
+        for tier, valeurs in table["tiers"].items():
+            par_jambe_md.append(
+                f"| {etiquette} : **moyenne etage {tier}** | | {tier} "
+                f"| {valeurs['n_seeds']} | | "
+                f"| {_fmt(valeurs['delta_mean'])} | {_fmt(valeurs['delta_std'])} "
+                f"| {'oui' if valeurs['toutes_courbes_saines'] else 'non'} |"
+            )
+    tous_budgets_md = [
+        "",
+        "Agregat par modele, tous budgets confondus (ce que produit `summarize`) :",
+        "",
+        "| Etage | Graines | delta | +- 1 std | courbes saines |",
+        "|---|---:|---:|---:|---|",
+    ]
     for tier, valeurs in par_modele["tiers"].items():
-        lignes.append(
-            f"| **moyenne etage {tier}** | | {tier} | {valeurs['n_seeds']} | | "
+        tous_budgets_md.append(
+            f"| {tier} | {valeurs['n_seeds']} "
             f"| {_fmt(valeurs['delta_mean'])} | {_fmt(valeurs['delta_std'])} "
             f"| {'oui' if valeurs['toutes_courbes_saines'] else 'non'} |"
         )
-    return "\n".join(lignes)
+    return "\n".join(par_jambe_md + tous_budgets_md)
 
 
 def rendre_texte(
@@ -429,8 +491,10 @@ def rendre_texte(
         sortie.append("Controle de concordance avec l'agregat publie (summary.json) :")
         for ligne in concordance:
             sortie.append(
-                f"  {ligne['model_key']} : concordant={ligne['concordant']} "
-                f"(n={ligne['publie']['n_seeds']}, delta={_fmt(ligne['publie']['delta_mean'])}, "
+                f"  {ligne['model_key']} : concordant={ligne['concordant']}"
+                + (f" -- {ligne['ecart']}" if ligne["ecart"] else "")
+                + f" (n={ligne['publie']['n_seeds']}, "
+                f"delta={_fmt(ligne['publie']['delta_mean'])}, "
                 f"+- {_fmt(ligne['publie']['delta_std'])})"
             )
     if resultat_sonde is not None:
@@ -479,7 +543,8 @@ def main() -> int:
     parseur.add_argument("--json", action="store_true",
                          help="sortie JSON au lieu du rapport texte")
     parseur.add_argument("--markdown", action="store_true",
-                         help="sortie du tableau markdown seul")
+                         help="sortie des deux tableaux markdown seuls "
+                              "(par jambe, puis tous budgets confondus)")
     parseur.add_argument("--sans-sonde", action="store_true",
                          help="ne pas lancer la sonde d'agregation")
     parseur.add_argument("--sonde-modele", default="qwen3_8b",
