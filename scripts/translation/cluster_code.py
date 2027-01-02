@@ -45,9 +45,13 @@ def label_ids(tree: ast.AST) -> set[int]:
     return {id(e) for e in held if e.value not in elsewhere}
 
 
-def shown_ids(tree: ast.AST) -> set[int]:
-    """Chaînes affichées : impressions, textes de figures, trous ``f"{'Note':<5}"`` et ``f"{'OUI' if ok else 'NON'}"``."""
+def shown_ids(tree: ast.AST, free: set[str] = frozenset()) -> set[int]:
+    """Chaînes affichées : impressions, textes de figures, trous ``f"{'Note':<5}"`` et ``f"{'OUI' if ok else 'NON'}"``.
+
+    ``free`` porte les mots isolés que tout le carnet ne fait qu'afficher.
+    """
     shown = cct._displayable_string_ids(tree) | label_ids(tree)
+    shown |= {id(c) for c in cct._string_constants(tree) if c.value in free}
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
             continue
@@ -131,7 +135,7 @@ def structure_change(left: ast.AST, right: ast.AST) -> str:
 
 
 def code_problems(before: str, after: str, pairs: dict[tuple[str, bool], str],
-                  computed: set[str] = frozenset()) -> list[str]:
+                  computed: set[str] = frozenset(), free: set[str] = frozenset()) -> list[str]:
     """Écarts de code. ``pairs`` retient la première traduction de chaque texte, affiché ou non.
 
     Un même mot peut être une clé ici et un libellé là : la clé reste, le libellé se traduit.
@@ -144,7 +148,7 @@ def code_problems(before: str, after: str, pairs: dict[tuple[str, bool], str],
     if change := structure_change(left, right):
         return ["the code structure changed: only comments and strings may differ, every variable and function "
                 f"keeps its French name. Expected (-) and received (+), strings emptied: {change}"]
-    out, shown = [], shown_ids(left)
+    out, shown = [], shown_ids(left, free)
     if len(comment_rows(before)) != len(comment_rows(after)):
         out.append(f"comments: {len(comment_rows(before))} expected, {len(comment_rows(after))} received "
                    "(comment lines that follow each other count as one)")

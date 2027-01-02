@@ -48,7 +48,6 @@ import json
 import os
 import re
 import sys
-import unicodedata
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -56,6 +55,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import anthropic_provider as ap  # noqa: E402
 import check_code_translation as cct  # noqa: E402
 from cluster_code import ONE_WORD, code_problems, comments_of, frozen, shown_ids  # noqa: E402
+from cluster_french import backwards, bare, free_words, french_left, french_words, identifiers  # noqa: E402
 from cluster_numbers import number_gaps, prints_other_numbers  # noqa: E402
 from cluster_prompts import PAIRS_TOOL, REVIEW, RULES, SEED, SYSTEM, TOOL  # noqa: E402
 from translate_prompts import LANG_NAMES  # noqa: E402
@@ -85,10 +85,6 @@ _VOLATILE = re.compile(
 _SPAN = re.compile(r"(?<!`)`([^`\n]+)`(?!`)")
 _LINK = re.compile(r"\]\(([^)\s]+)\)")
 _DATA_FILE = re.compile(r"\.(?:csv|tsv|json|jsonl|txt|ttl|nt|rdf|owl|xml|ya?ml)$", re.I)
-_YEAR = re.compile(r"\((?:1[89]|20)\d\d\w?\)")  # une référence : « Knuth, D.E. (1976). **Mariages stables** »
-_TITLE = re.compile(r"(\*{1,3}|_)(?=\S).+?(?<=\S)\1|\"[^\"]+\"|“[^”]+”")
-_FRENCH = re.compile(r"\b(?:les|des|une|est|dans|pour|avec|sont|du|aux|cette|qui|sur|par|ne|pas)\b", re.I)
-_ENGLISH = re.compile(r"\b(?:the|of|and|is|are|in|to|with|for|that|by|not|this|from)\b", re.I)
 
 
 # ---------------------------------------------------------------- lecture
@@ -96,11 +92,6 @@ def text_of(cell: dict) -> str:
     """Source d'une cellule, en une seule chaîne."""
     src = cell.get("source", "")
     return src if isinstance(src, str) else "".join(src)
-
-
-def bare(text: str) -> str:
-    """Texte sans accents ni casse : « Données » et « donnees » sont le même mot."""
-    return "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c)).casefold()
 
 
 def not_python(cells: list[dict]) -> list[str]:
@@ -320,17 +311,17 @@ def markdown_problems(before: str, after: str) -> list[str]:
     return out
 
 
-def texts_of(cell: dict) -> list[str]:
+def texts_of(cell: dict, free: set[str] = frozenset()) -> list[str]:
     """Textes courts d'une cellule qu'un lecteur voit : chaînes et commentaires, titres, libellés, en-têtes."""
     src = text_of(cell)
     if cell["cell_type"] == "code":
         tree = ast.parse(src)
-        shown = shown_ids(tree)
+        shown = shown_ids(tree, free)
         found = [c.value for c in cct._string_constants(tree) if not frozen(c, shown)] + comments_of(src)
     else:
         found = re.findall(r"(?m)^#{1,6} +(.+)$", src) + re.findall(r"(?<!!)\[([^\]]+)\]\(", src)
         found += [c.strip() for row in re.findall(r"(?m)^\|(.+)\|\s*$", src) for c in row.split("|")]
-    return [t for t in found if re.search(r"[^\W\d_]{3}", _SPAN.sub("", t))]
+    return [t for t in found if re.search(r"[^\W\d_]{3}", _SPAN.sub("", t)) or french_words(t)]
 
 
 def titles(kind: str, src: str) -> str:
@@ -357,22 +348,6 @@ def uses(term: str, text: str) -> bool:
     return all(any(w.startswith(t[:max(3, len(t) - 2)]) for w in there) for t in wanted)
 
 
-def french_left(text: str, kept: set[str] = frozenset()) -> list[str]:
-    """Lignes où il reste au moins deux mots-outils français, hors code, liens et mots de ``kept``.
-
-    Une ligne qui a plus de mots-outils anglais que de français est une phrase
-    anglaise qui cite un texte français. Une référence garde le titre de l'ouvrage.
-    """
-    found = []
-    for line in text.splitlines():
-        line = _TITLE.sub("", line) if _YEAR.search(line) else line
-        line = _LINK.sub("]", _SPAN.sub("", line))
-        left = [m.lower() for m in _FRENCH.findall(line) if m.lower() not in kept]
-        if len(set(left)) >= 2 and len(left) >= len(_ENGLISH.findall(line)):
-            found.append(line.strip()[:90])
-    return found
-
-
 def without(text: str, kept: set[str]) -> str:
     """``text`` sans les textes français qu'il doit garder."""
     for known in sorted(kept, key=len, reverse=True):
@@ -380,7 +355,7 @@ def without(text: str, kept: set[str]) -> str:
     return text
 
 
-def computed_texts(french: list[dict], translated: list[dict]) -> set[str]:
+def computed_texts(french: list[dict], translated: list[dict], free: set[str] = frozenset()) -> set[str]:
     """Textes rangés dans une liste ou un dictionnaire et traduits, avant le premier nombre imprimé qui change.
 
     Un corpus d'entraînement, des documents à classer : le code compte leurs
@@ -399,25 +374,26 @@ def computed_texts(french: list[dict], translated: list[dict]) -> set[str]:
         held = {id(c) for n in ast.walk(trees[0]) if isinstance(n, (ast.List, ast.Tuple, ast.Set, ast.Dict))
                 for c in ast.walk(n) if isinstance(c, ast.Constant)}
         found |= {x.value for x, y in zip(*map(cct._string_constants, trees))
-                  if id(x) in held - shown and x.value != y.value and " " in x.value.strip()}
+                  if id(x) in held and x.value != y.value
+                  and (x.value in free or id(x) not in shown and " " in x.value.strip())}
         if prints_other_numbers(output_of(a), output_of(b)):
             return found
     return set()
 
 
-def frozen_words(cells: list[dict]) -> set[str]:
+def frozen_words(cells: list[dict], free: set[str] = frozenset()) -> set[str]:
     """Mots que le code garde en français : clés et valeurs d'un seul mot. Un texte peut les citer."""
     found: set[str] = set()
     for cell in cells:
         if cell["cell_type"] == "code":
             tree = ast.parse(text_of(cell))
-            shown = shown_ids(tree)
+            shown = shown_ids(tree, free)
             found |= {w for c in cct._string_constants(tree) if frozen(c, shown) for w in words(c.value)}
     return found
 
 
 def static_problems(cells: list[dict], answer: dict[str, dict], glossary: dict[str, str],
-                    computed: set[str] = frozenset()) -> dict[str, list[str]]:
+                    computed: set[str] = frozenset(), free: set[str] = frozenset()) -> dict[str, list[str]]:
     """Contrôles sans exécution, par identifiant de cellule."""
     found: dict[str, list[str]] = {}
     pairs: dict[tuple[str, bool], str] = {}
@@ -428,7 +404,8 @@ def static_problems(cells: list[dict], answer: dict[str, dict], glossary: dict[s
             found[cid] = ["missing cell"]
             continue
         code = cell["cell_type"] == "code"
-        issues = code_problems(src, got["source"], pairs, computed) if code else markdown_problems(src, got["source"])
+        issues = code_problems(src, got["source"], pairs, computed, free) if code else \
+            markdown_problems(src, got["source"])
         prose, blocks = (got["source"], "") if code else fences(got["source"])
         issues += [f"French left: {x!r}" for x in french_left(without(prose, computed))]
         issues += [f"{IN_BLOCK} {x!r}" for x in french_left(without(blocks, computed))]
@@ -553,15 +530,10 @@ def glossary_problems(french: list[dict], translated: list[dict], glossary: dict
     return found
 
 
-def backwards(text: str, proposal: str, french: set[str]) -> bool:
-    """Vrai si la relecture rend du français pour un texte déjà traduit : elle a pris la traduction à l'envers."""
-    weight = [len(_FRENCH.findall(t)) + len(re.findall("[àâçéèêëîïôùûœ]", t.lower())) for t in (text, proposal)]
-    return weight[1] > weight[0] or (bare(proposal) in french and bare(text) not in french)
-
-
 def untranslated(cells: list[dict], answer: dict[str, dict], known: dict[str, str | None], review,
-                 data: set[str] = frozenset(), refused: Counter | None = None) -> dict[str, list[str]]:
-    """Textes courts de la traduction que la relecture juge encore français.
+                 data: set[str] = frozenset(), refused: Counter | None = None,
+                 free: set[str] = frozenset()) -> dict[str, list[str]]:
+    """Textes courts de la traduction que la relecture juge encore français, ou qui portent un mot français.
 
     ``known`` garde les verdicts d'une passe à l'autre. Trois cas ne sont pas des
     écarts : les mots à changer viennent tous des données lues, la relecture
@@ -569,17 +541,21 @@ def untranslated(cells: list[dict], answer: dict[str, dict], known: dict[str, st
     (``refused``), ce que le rapport signale.
     """
     refused = Counter() if refused is None else refused
-    shorts = {c["id"]: list(dict.fromkeys(texts_of({**c, "source": answer[c["id"]]["source"]}))) for c in cells}
+    shorts = {c["id"]: list(dict.fromkeys(texts_of({**c, "source": answer[c["id"]]["source"]}, free))) for c in cells}
     texts = {t for kept in shorts.values() for t in kept}
     data = data | {n for c in cells if c["cell_type"] == "markdown" for n in notebook_names(text_of(c))}
     refused.update(t for t in texts if known.get(t))
     asked = sorted(texts - set(known))
     verdicts = review(asked)
-    french = {bare(t) for c in cells for t in texts_of(c)}
+    french = {bare(t) for c in cells for t in texts_of(c, free)}
+    named = identifiers(cells)
     known.update({t: None if words(t) - words(verdicts.get(t, t)) <= data or backwards(t, verdicts[t], french)
-                  else verdicts[t] for t in asked})
+                  else f"translate it in its context, for example {verdicts[t]!r}" for t in asked})
+    # La relecture en laisse passer : un mot français dans une ligne anglaise suffit, sauf s'il nomme une variable.
+    known.update({t: f"these words are French: {sorted(left)}" for t in asked if not known[t] and t not in verdicts
+                  and (left := french_words(t) - data - named)})
     return {cid: issues for cid, kept in shorts.items()
-            if (issues := [f"French left: {t!r}; translate it in its context, for example {known[t]!r}"
+            if (issues := [f"French left: {t[:400]!r}; {known[t]}"
                            for t in kept if known[t] and refused[t] < REFUSALS])}
 
 
@@ -641,10 +617,11 @@ def translate(nb: dict, model, run, retries: int = 3, data: set[str] = frozenset
     """
     cells, clusters = nb["cells"], build_clusters(nb["cells"])
     french = french or run(nb)
-    glossary = model.seed(list(dict.fromkeys(t for c in cells for t in texts_of(c))))
+    free = free_words(cells, "\n".join(output_of(c) for c in french["cells"] if c["cell_type"] == "code"))
+    glossary = model.seed(list(dict.fromkeys(t for c in cells for t in texts_of(c, free))))
     log(f"[vocabulaire] {len(glossary)} termes")
     answer: dict[str, dict] = {}
-    data = data | frozen_words(cells)
+    data = data | frozen_words(cells, free)
     computed: set[str] = set()
     known: dict[str, str | None] = {}
     refused: Counter = Counter()
@@ -664,16 +641,16 @@ def translate(nb: dict, model, run, retries: int = 3, data: set[str] = frozenset
                     answer[row["id"]] = {x: row[x] for x in ("source", "expected_output") if x in row}
             for pair in records(got, "glossary"):
                 glossary.setdefault(pair.get("fr", ""), pair.get("to", ""))
-        found, result = static_problems(cells, answer, glossary, computed), None
+        found, result = static_problems(cells, answer, glossary, computed, free), None
         if not any(p.startswith(("missing cell", "the code does not parse")) for ps in found.values() for p in ps):
-            merge(found, untranslated(cells, answer, known, model.review, data, refused))
+            merge(found, untranslated(cells, answer, known, model.review, data, refused, free))
             result = run(assemble(nb, answer))
-            more = computed_texts(french["cells"], result["cells"]) - computed
+            more = computed_texts(french["cells"], result["cells"], free) - computed
             if more:
                 computed |= more
                 known.update(dict.fromkeys(more))
                 data = data | {w for t in more for w in words(t)}
-                merge(found, static_problems(cells, answer, glossary, computed))
+                merge(found, static_problems(cells, answer, glossary, computed, free))
             merge(found, execution_problems(french["cells"], result["cells"], answer, computed))
             merge(found, glossary_problems(french["cells"], result["cells"], glossary, data))
         found = settle(found, judged)
