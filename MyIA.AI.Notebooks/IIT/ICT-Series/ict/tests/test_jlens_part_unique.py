@@ -75,11 +75,21 @@ def test_le_plafond_vaut_la_fiabilite_d_une_replicate_complete_pas_une_moyenne_d
     """Le plafond vaut `r`, pas `2r/(1+r)`.
 
     Les deux replicates du banc sont des mesures **completes** : leur
-    correlation `r` est deja la fiabilite de la mesure complete. La
-    correction de Spearman-Brown rend la fiabilite de la *moyenne de
-    deux moities* -- elle ne s'applique pas ici, et surestimerait le
-    plafond (0,74 pour `r = 0,59` la ou la mesure complete en rend
-    0,59).
+    correlation `r` est deja la fiabilite de la mesure complete.
+
+    Ce n'est pas une formule de Spearman-Brown : c'est celle du papier
+    (p. 19), **carree**. Le papier estime son plafond par `r_AB`, la
+    correlation entre les matrices de similarite de deux participants, et
+    en deduit que « the correlation that any model can reach with one
+    participant's matrix is bounded by sqrt(r_AB) » : son plafond est
+    `sqrt(r_AB)`, en unites de correlation, parce que son score est
+    lui-meme une correlation. Le banc mesure un **R2** : le meme plafond,
+    dans la meme unite que le score, vaut `(sqrt(r_AB))^2 = r_AB`.
+
+    La correction de Spearman-Brown rend la fiabilite de la *moyenne de
+    deux moities* -- elle n'apparait dans aucune des deux sources, et elle
+    surestimerait le plafond (0,74 pour `r = 0,59` la ou la mesure
+    complete en rend 0,59).
     """
     rng = np.random.default_rng(7)
     a = rng.normal(size=(40, 40))
@@ -94,6 +104,81 @@ def test_le_plafond_vaut_la_fiabilite_d_une_replicate_complete_pas_une_moyenne_d
     assert plafond != pytest.approx(2.0 * r / (1.0 + r), abs=1e-6)
     # Et le plafond d'une mesure reproductible reste 1,0.
     assert jpu.noise_ceiling(a, a) == pytest.approx(1.0, abs=1e-9)
+
+
+def test_le_plafond_papier_est_la_racine_du_plafond_notre():
+    """L'unite du papier : plafond `sqrt(r)`, score en correlation.
+
+    Le papier (p. 19) rapporte ses contributions en `dr/sqrt(r_AB)`. Le
+    banc mesure un R2 : son plafond est `r`, celui du papier `sqrt(r)`.
+    """
+    fab = jpu.fabricate_bands(seed=0)
+    cible = jpu.fabricate_target(fab, poids_jspace=1.5, seed=100)
+    mesures = jpu.unique_part(fab, cible)
+    assert mesures["plafond_papier"] == pytest.approx(
+        np.sqrt(mesures["plafond"]), abs=1e-12
+    )
+    # Les deux lectures sont publiees : R2 et correlation.
+    assert mesures["part_unique_pct_papier"] > mesures["part_unique_pct"]
+    assert mesures["gain_jspace_propre_pct_papier"] > 0.0
+
+
+def test_le_gain_en_correlation_degrade_comme_le_gain_en_r2():
+    """Une bande qui reproduit la cible a un gain eleve dans les deux
+    unites ; une bande orthogonale, un gain faible."""
+    rng = np.random.default_rng(3)
+    z = rng.normal(size=(80, 12))
+    cible = jpu.similarity_matrix(z)
+    bande = z + 0.05 * rng.normal(size=z.shape)
+    assert jpu.rsa_gain_correlation([bande], cible, n_folds=4) > 0.8
+
+    orthogonale = rng.normal(size=(80, 12))
+    assert jpu.rsa_gain_correlation([orthogonale], cible, n_folds=4) < 0.3
+
+
+def test_les_conclusions_tiennent_sous_la_similarite_du_papier():
+    """Temoine de sensibilite : le produit croise (p. 13, p. 19) rend les
+    memes conclusions que le cosinus.
+
+    Sous les deux similarites, la part unique de la cible AVEC reste
+    tres au-dessus de celle de la cible SANS, et le deplacement des tokens
+    generiques reste sans effet qualitatif au seuil du papier.
+    """
+    fab = jpu.fabricate_bands(seed=0)
+    cible_avec = jpu.fabricate_target(fab, poids_jspace=1.5, seed=100)
+    cible_sans = jpu.fabricate_target(fab, poids_jspace=0.0, seed=100)
+
+    temoin = jpu.temoin_sensibilite_similarite(fab, cible_avec)
+    assert temoin["n_directions_deplacees"] >= 1.0
+
+    for cle in ("part_unique_pct_cosinus", "part_unique_pct_produit_croise"):
+        avec = jpu.unique_part(
+            fab,
+            cible_avec,
+            similarite=(
+                jpu.similarity_matrix
+                if "cosinus" in cle
+                else jpu.similarity_produit_croise
+            ),
+        )
+        sans = jpu.unique_part(
+            fab,
+            cible_sans,
+            similarite=(
+                jpu.similarity_matrix
+                if "cosinus" in cle
+                else jpu.similarity_produit_croise
+            ),
+        )
+        assert avec["part_unique_pct"] > sans["part_unique_pct"]
+        # Le rapport des deux sens reste d'un ordre de grandeur.
+        assert avec["part_unique_pct"] / sans["part_unique_pct"] > 10.0
+
+    # L'ecart entre les deux similarites reste borne (il n'est pas infini).
+    assert abs(temoin["ecart_part_unique_pct"]) < 10.0
+    # Le deplacement reste sans effet qualitatif sous les deux.
+    assert abs(temoin["ecart_deplacement_pct_cosinus"]) < 1.0
+    assert abs(temoin["ecart_deplacement_pct_produit_croise"]) < 1.0
 
 
 def test_un_gain_rsa_eleve_quand_la_bande_reproduit_la_cible():

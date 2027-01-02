@@ -39,10 +39,29 @@ plafond de bruit**, plafond mesure par la **fiabilite d'une replicate
 complete** du dispositif cible : les deux replicates du banc sont des
 mesures de longueur complete, chacune avec son propre bruit independant,
 donc leur correlation `r` est deja la part de la variance de la cible
-qu'un modele sans bruit peut expliquer. La correction de Spearman-Brown
-(`2r/(1+r)`) extrapole la fiabilite de deux **moities** a la mesure
-complete : elle ne s'applique pas ici, ou les deux replicates sont
-deja completes.
+qu'un modele sans bruit peut expliquer.
+
+**Ce plafond n'est pas une extrapolation, c'est l'attenuation du papier.**
+Le papier (p. 19) estime son plafond par la correlation `r_AB` entre les
+matrices de similarite de **deux participants** et en deduit que « the
+correlation that any model can reach with one participant's matrix is
+bounded by sqrt(r_AB) » : son plafond est `sqrt(r_AB)`, en unites de
+**correlation**, parce que son score est lui-meme une correlation (p. 19 :
+« scored by the Pearson correlation between predicted and measured
+similarities over the held-out pairs »). Le banc mesure un **R2** : le
+meme plafond, exprime dans la meme unite que le score, vaut
+`(sqrt(r_AB))^2 = r_AB`. D'ou `plafond = r`. Ce n'est donc ni une
+formule de Spearman-Brown ni une convention a nous : c'est la formule du
+papier, **carree** parce que notre score est un R2. La correction de
+Spearman-Brown (`2r/(1+r)`) n'intervient dans aucune des deux sources : elle
+extrapole la fiabilite de deux **moities** a la mesure complete, ce qui
+n'a de sens ni pour deux participants (mesures distinctes) ni pour deux
+replicates de longueur complete.
+
+Comme les deux unites different (correlation d'un cote, R2 de l'autre), les
+pourcentages du banc ne sont **pas** directement comparables a ceux du
+papier : meme mesure, 48,998 % dans l'unite du papier contre 31,626 % dans
+la notre (`rsa_gain_correlation`, `unique_part`).
 
 **Les deux ecritures de la part unique, et pourquoi.** Le papier donne ses
 chiffres par une definition operationnelle qu'il faut lire avec attention :
@@ -108,9 +127,11 @@ __all__ = [
     "DecalageTokensGeneriques",
     "Fabrication",
     "similarity_matrix",
+    "similarity_produit_croise",
     "gradient_pursuit",
     "gradient_pursuit_detaille",
     "rsa_gain",
+    "rsa_gain_correlation",
     "noise_ceiling",
     "fabricate_bands",
     "fabricate_target",
@@ -121,6 +142,7 @@ __all__ = [
     "temoin_cerveau_simule",
     "deplacer_tokens_generiques",
     "temoin_tokens_generiques",
+    "temoin_sensibilite_similarite",
 ]
 
 
@@ -153,6 +175,16 @@ def similarity_matrix(z: np.ndarray) -> np.ndarray:
     elle decide : c'est cette retiree de la composante constante qui
     rend le deplacement de la seule moyenne des coefficients un
     **no-op** pour la similarite (voir `deplacer_tokens_generiques`).
+
+    **Ce que fait le papier.** Sa similarite de bande est le **produit
+    croise** de deux motifs centres (p. 13 : the inner product of its two
+    bins ; p. 19 : Continuous features took the mean of their samples in
+    each bin minus their mean over all bins) : meme centrage par
+    dimension sur les bins, mais **sans** normalisation par ligne. Le banc
+    utilise le **cosinus** de ces memes lignes : meme centrage,
+    normalisation differente. `similarity_produit_croise` donne la
+    variante du papier, et l'ecart mesure entre les deux est **publie**
+    (temoine `temoin_sensibilite_similarite`).
     """
     z = _as_2d(z)
     centred = z - z.mean(axis=0, keepdims=True)
@@ -162,6 +194,18 @@ def similarity_matrix(z: np.ndarray) -> np.ndarray:
     sim = unit @ unit.T
     np.fill_diagonal(sim, 1.0)
     return np.clip(sim, -1.0, 1.0)
+
+
+def similarity_produit_croise(z: np.ndarray) -> np.ndarray:
+    """Variante du papier : produit croise des lignes centrees par
+    dimension, **sans** normalisation par ligne (p. 13 et p. 19).
+
+    Sert de temoin de sensibilite : les conclusions du banc doivent
+    tenir sous les deux similarites.
+    """
+    z = _as_2d(z)
+    centred = z - z.mean(axis=0, keepdims=True)
+    return centred @ centred.T
 
 
 @dataclass
@@ -282,7 +326,12 @@ def _plis_contigus(n: int, n_folds: int) -> list[np.ndarray]:
     return [np.arange(bords[i], bords[i + 1]) for i in range(n_folds)]
 
 
-def rsa_gain(bandes: list[np.ndarray], cible: np.ndarray, n_folds: int = 4) -> float:
+def rsa_gain(
+    bandes: list[np.ndarray],
+    cible: np.ndarray,
+    n_folds: int = 4,
+    similarite=None,
+) -> float:
     """Gain en RSA : R2 en validation croisee de la cible sur les bandes.
 
     Chaque bande entre avec **un seul parametre libre** (son echelle) :
@@ -307,12 +356,13 @@ def rsa_gain(bandes: list[np.ndarray], cible: np.ndarray, n_folds: int = 4) -> f
         R2 moyen de validation croisee (peut etre negatif : une bande qui
         n'explique rien degrade l'ajustement sur les paires tenues a l'ecart).
     """
+    sim = similarity_matrix if similarite is None else similarite
     bandes = [_as_2d(b) for b in bandes]
     if not bandes:
         return 0.0
     n = cible.shape[0]
     iu = np.triu_indices(n, k=1)
-    x_bandes = np.stack([similarity_matrix(b)[iu] for b in bandes], axis=1)
+    x_bandes = np.stack([sim(b)[iu] for b in bandes], axis=1)
     y = np.asarray(cible, dtype=float)[iu]
     design = np.hstack([np.ones((x_bandes.shape[0], 1)), x_bandes])
 
@@ -336,6 +386,53 @@ def rsa_gain(bandes: list[np.ndarray], cible: np.ndarray, n_folds: int = 4) -> f
     return float(np.mean(r2_folds))
 
 
+def rsa_gain_correlation(
+    bandes: list[np.ndarray],
+    cible: np.ndarray,
+    n_folds: int = 4,
+    similarite=None,
+) -> float:
+    """Gain en **correlation** (l'unite du papier), companion de `rsa_gain`.
+
+    Le papier (p. 19) note ses modeles « scored by the Pearson
+    correlation between predicted and measured similarities over the
+    held-out pairs ». Cette fonction rend la meme grandeur dans cette
+    unite-la : la correlation de Pearson entre les similarites **predites**
+    et les similarites **mesurees**, sur les paires tenues a l'ecart.
+
+    Le banc mesure ailleurs un **R2** (`rsa_gain`). Les deux grandeurs ne
+    sont pas interchangeables : un meme ecart se lit 48,998 % dans l'unite
+    du papier (correlation / sqrt(r)) et 31,626 % dans la notre (R2 / r).
+    C'est pourquoi les deux sont calculees et publiees.
+    """
+    sim = similarity_matrix if similarite is None else similarite
+    bandes = [_as_2d(b) for b in bandes]
+    if not bandes:
+        return 0.0
+    n = cible.shape[0]
+    iu = np.triu_indices(n, k=1)
+    x_bandes = np.stack([sim(b)[iu] for b in bandes], axis=1)
+    y = np.asarray(cible, dtype=float)[iu]
+    design = np.hstack([np.ones((x_bandes.shape[0], 1)), x_bandes])
+
+    rs = []
+    for pli in _plis_contigus(n, n_folds):
+        if pli.size == 0:
+            continue
+        tenue = np.isin(iu[0], pli) | np.isin(iu[1], pli)
+        if tenue.all() or (~tenue).sum() < design.shape[1] + 1:
+            continue
+        beta, *_ = np.linalg.lstsq(design[~tenue], y[~tenue], rcond=None)
+        pred = design[tenue] @ beta
+        vrai = y[tenue]
+        if pred.std() == 0.0 or vrai.std() == 0.0:
+            continue
+        rs.append(float(np.corrcoef(pred, vrai)[0, 1]))
+    if not rs:
+        return 0.0
+    return float(np.mean(rs))
+
+
 def noise_ceiling(replicate_a: np.ndarray, replicate_b: np.ndarray) -> float:
     """Plafond de bruit : la part de la variance de la cible qu'un modele
     sans bruit peut expliquer.
@@ -347,15 +444,21 @@ def noise_ceiling(replicate_a: np.ndarray, replicate_b: np.ndarray) -> float:
 
         plafond = r
 
-    La correction de Spearman-Brown (`2 * r / (1 + r)`) donne la
-    fiabilite de la **moyenne de deux moities** : elle extrapole une
-    fiabilite mesuree sur des moities a la mesure complete. Elle
-    s'appliquerait si les deux replicates etaient deux moities de la
-    cible, ou si la cible etait la moyenne de deux mesures
-    independantes ; ici les deux replicates sont deja de longueur
-    complete et la cible est une mesure unique, donc la formule de
-    Spearman-Brown **surestimerait** le plafond (elle rend 0,74 pour
-    `r = 0,59` la ou la mesure complete en rend 0,59).
+    **Ce n'est pas une formule de Spearman-Brown, et ce n'est pas une
+    convention a nous : c'est celle du papier, carree.** Le papier (p. 19)
+    estime son plafond par la correlation `r_AB` entre les matrices de
+    similarite de deux participants et en deduit que « the correlation that
+    any model can reach with one participant's matrix is bounded by
+    sqrt(r_AB) » ; son plafond est donc `sqrt(r_AB)`, en unites de
+    **correlation**, parce que son score est lui-meme une correlation. Le
+    banc mesure un **R2** : le meme plafond, exprime dans la meme unite que
+    le score, vaut `(sqrt(r_AB))^2 = r_AB`.
+
+    La correction de Spearman-Brown (`2 * r / (1 + r)`) n'apparait dans
+    aucune des deux sources : elle extrapole la fiabilite de deux
+    **moities** a la mesure complete, ce qui n'a de sens ni pour deux
+    participants (deux mesures distinctes) ni pour deux replicates de
+    longueur complete.
 
     Une cible parfaitement reproductible donne 1,0 ; deux replicates
     independantes donnent 0,0.
@@ -578,6 +681,7 @@ def unique_part(
     n_folds: int = 4,
     jspace_override: np.ndarray | None = None,
     residu_override: np.ndarray | None = None,
+    similarite=None,
 ) -> dict[str, float]:
     """Mesure la part unique du J-space face au flux residu.
 
@@ -607,25 +711,53 @@ def unique_part(
     residu : c'est ainsi que le deplacement des tokens generiques
     (J' = J - G, R' = R + G) se mesure sans reconstruire la fabrication.
     """
+    sim = similarity_matrix if similarite is None else similarite
     bandes = fabrication.bandes
     ctrl = bandes["controles"].representation
     jspace = bandes["jspace"].representation if jspace_override is None else jspace_override
     residu = bandes["residu"].representation if residu_override is None else residu_override
-    cible_sim = cible.similarite()
+    # La similarite de la cible est calculee par la **meme** fonction que
+    # celle des bandes : le papier construit ses matrices de similarite de
+    # la meme maniere pour les donnees et pour les fonctions.
+    cible_sim = sim(cible.activite)
 
-    gain_c = rsa_gain([ctrl], cible_sim, n_folds=n_folds)
-    gain_cj = rsa_gain([ctrl, jspace], cible_sim, n_folds=n_folds)
-    gain_cr = rsa_gain([ctrl, residu], cible_sim, n_folds=n_folds)
-    gain_cjr = rsa_gain([ctrl, jspace, residu], cible_sim, n_folds=n_folds)
+    gain_c = rsa_gain([ctrl], cible_sim, n_folds=n_folds, similarite=sim)
+    gain_cj = rsa_gain([ctrl, jspace], cible_sim, n_folds=n_folds, similarite=sim)
+    gain_cr = rsa_gain([ctrl, residu], cible_sim, n_folds=n_folds, similarite=sim)
+    gain_cjr = rsa_gain(
+        [ctrl, jspace, residu], cible_sim, n_folds=n_folds, similarite=sim
+    )
 
+    # Le plafond est la correlation de Pearson entre les matrices de
+    # similarite des deux replicates (c'est `r_AB` du papier, p. 19) ; les
+    # matrices sont construites par la meme fonction que les bandes.
     plafond = noise_ceiling(
-        similarity_matrix(cible.replicate_a),
-        similarity_matrix(cible.replicate_b),
+        sim(cible.replicate_a),
+        sim(cible.replicate_b),
     )
     part = gain_cjr - gain_cr
     ecart = gain_cj - gain_cr
     gain_j_propre = gain_cj - gain_c
     gain_r_propre = gain_cr - gain_c
+
+    # Meme mesure, dans l'**unite du papier** : score de correlation,
+    # plafond sqrt(r) (p. 19). Les deux lectures sont publiees parce
+    # qu'elles ne sont pas interchangeables.
+    corr_c = rsa_gain_correlation([ctrl], cible_sim, n_folds=n_folds, similarite=sim)
+    corr_cj = rsa_gain_correlation(
+        [ctrl, jspace], cible_sim, n_folds=n_folds, similarite=sim
+    )
+    corr_cr = rsa_gain_correlation(
+        [ctrl, residu], cible_sim, n_folds=n_folds, similarite=sim
+    )
+    corr_cjr = rsa_gain_correlation(
+        [ctrl, jspace, residu], cible_sim, n_folds=n_folds, similarite=sim
+    )
+    plafond_papier = float(np.sqrt(plafond)) if plafond > 0.0 else float("nan")
+    part_corr = corr_cjr - corr_cr
+    gain_j_corr = corr_cj - corr_c
+    gain_r_corr = corr_cr - corr_c
+
     return {
         "gain_controles": gain_c,
         "gain_controles_jspace": gain_cj,
@@ -641,6 +773,22 @@ def unique_part(
         ),
         "part_partagee_du_gain_pct": (
             (100.0 * gain_r_propre / gain_j_propre) if gain_j_propre > 0.0 else float("nan")
+        ),
+        # --- unite du papier (correlation, plafond sqrt(r)) ---
+        "plafond_papier": plafond_papier,
+        "gain_controles_correlation": corr_c,
+        "gain_controles_jspace_correlation": corr_cj,
+        "gain_controles_residu_correlation": corr_cr,
+        "gain_controles_jspace_residu_correlation": corr_cjr,
+        "part_unique_correlation": part_corr,
+        "part_unique_pct_papier": (
+            (100.0 * part_corr / plafond_papier) if plafond_papier > 0.0 else float("nan")
+        ),
+        "gain_jspace_propre_pct_papier": (
+            (100.0 * gain_j_corr / plafond_papier) if plafond_papier > 0.0 else float("nan")
+        ),
+        "part_partagee_du_gain_pct_papier": (
+            (100.0 * gain_r_corr / gain_j_corr) if gain_j_corr > 0.0 else float("nan")
         ),
     }
 
@@ -913,4 +1061,67 @@ def temoin_tokens_generiques(
         "gain_controles_residu_avant": avant["gain_controles_residu"],
         "gain_controles_residu_apres": apres["gain_controles_residu"],
         "ecart_max_invariant_somme": float(np.max(np.abs(somme_apres - somme_avant))),
+    }
+
+
+def temoin_sensibilite_similarite(
+    fabrication: Fabrication,
+    cible: CibleFabriquee,
+    fraction_max: float = 0.30,
+    n_folds: int = 4,
+) -> dict[str, float]:
+    """Temoine de sensibilite : les conclusions tiennent-elles sous les
+    **deux** similarites ?
+
+    - `similarity_matrix` : cosinus des lignes centrees par dimension
+      (notre banc) ;
+    - `similarity_produit_croise` : produit croise des memes lignes, sans
+      normalisation par ligne (**le papier**, p. 13 et p. 19).
+
+    Les deux centrent chaque dimension sur sa moyenne prise sur les
+    fenetres, comme le papier centre chaque dimension sur ses bins. Ce
+    qui change est la normalisation.
+
+    Rend, pour chaque similarite : la part unique en % du plafond, la
+    part unique dans l'**unite du papier** (correlation / sqrt(r)), et
+    l'ecart de part unique caused par le deplacement des tokens
+    generiques au seuil du papier.
+    """
+    decalage = deplacer_tokens_generiques(fabrication, fraction_max=fraction_max)
+
+    def mesures(similarite) -> dict[str, float]:
+        avant = unique_part(fabrication, cible, n_folds=n_folds, similarite=similarite)
+        apres = unique_part(
+            fabrication,
+            cible,
+            n_folds=n_folds,
+            similarite=similarite,
+            jspace_override=decalage.jspace_deplace,
+            residu_override=decalage.residu_deplace,
+        )
+        return {
+            "part_unique_pct": avant["part_unique_pct"],
+            "part_unique_pct_papier": avant["part_unique_pct_papier"],
+            "gain_jspace_propre_pct": avant["gain_jspace_propre_pct"],
+            "part_partagee_du_gain_pct": avant["part_partagee_du_gain_pct"],
+            "ecart_deplacement_pct": (
+                apres["part_unique_pct"] - avant["part_unique_pct"]
+            ),
+        }
+
+    cos = mesures(similarity_matrix)
+    pc = mesures(similarity_produit_croise)
+    return {
+        "part_unique_pct_cosinus": cos["part_unique_pct"],
+        "part_unique_pct_produit_croise": pc["part_unique_pct"],
+        "ecart_part_unique_pct": pc["part_unique_pct"] - cos["part_unique_pct"],
+        "part_unique_pct_papier_cosinus": cos["part_unique_pct_papier"],
+        "part_unique_pct_papier_produit_croise": pc["part_unique_pct_papier"],
+        "ecart_part_unique_pct_papier": (
+            pc["part_unique_pct_papier"] - cos["part_unique_pct_papier"]
+        ),
+        "ecart_deplacement_pct_cosinus": cos["ecart_deplacement_pct"],
+        "ecart_deplacement_pct_produit_croise": pc["ecart_deplacement_pct"],
+        "n_directions_deplacees": float(decalage.n_directions_deplacees),
+        "fraction_couverte": decalage.fraction_couverte,
     }
