@@ -3468,7 +3468,7 @@ def comparative_analysis(network):
 
 print('Analyse comparative :', comparative_analysis(net))
 ",,,,,,,,9d4189683fa4b7ce,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb,c19,markdown,fr,2a21ce2878cf7a13,"## À retenir
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb,c19,markdown,fr,1a7c13947bf75861,"## À retenir
 
 - **La composition a un ordre, et l'inverser dégrade le résultat.** On filtre d'abord les dispatches impossibles (CP-SAT), puis on modélise l'incertitude (bayésien), puis on optimise (multi-objectif). Inverser produit soit un système trop rigide — des contraintes qui ignorent l'aléatoire — soit trop flou : une décision prise sans contraintes physiques.
 - **Les `None` du squelette sont une information, pas un bug.** Le dispatch, le risque, le score et l'analyse comparative s'affichent vides parce que chaque fonction rend encore son marqueur de repli. L'emplacement est en place, la logique manque — et c'est exactement ce que les trois exercices demandent d'écrire.
@@ -3515,9 +3515,10 @@ Non. Le score ne fait qu'appliquer les poids et les normes qu'on lui a donnés ;
 - **Le corrigé du même cas** : [`../solution/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb`](../solution/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb) — à consulter après avoir écrit votre version, pour comparer les modélisations plutôt que le code ligne à ligne.
 - **Le cas précédent de la série** : [`Planification-Oncologie-Python`](../../Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb) applique la même architecture par couches à la planification de cures, avec une ontologie RDF, un solveur CP-SAT et un modèle probabiliste.
 - **Jumeau C#** → [CaseStudy-04-Reseau-Electrique-Intelligent-CSharp](CaseStudy-04-Reseau-Electrique-Intelligent-CSharp.ipynb) — le même carnet, porté en C#.
+- **Jumeau Rust** → [CaseStudy-04-Reseau-Electrique-Intelligent-Rust](CaseStudy-04-Reseau-Electrique-Intelligent-Rust.ipynb) — le même carnet, porté en Rust.
 - **Séries d'origine des briques** : [Search](../../../Search/README.md) pour la programmation par contraintes et la recherche, [Probas](../../../Probas/README.md) pour les modèles bayésiens et la propagation d'incertitude, [SymbolicAI](../../../SymbolicAI/README.md) pour la représentation des connaissances.
 - **Prolongements directs du jumeau** : contraintes de rampe et coûts de démarrage s'ajoutent en CP-SAT ; une corrélation inter-horaire change la loi du modèle probabiliste ; un stockage ajoute une variable d'état entre les heures. Chacun est un exercice de modélisation à part entière.
-",,,,,,,,2a21ce2878cf7a13,,,,,,,,,,,,,,,
+",,,,,,,,1a7c13947bf75861,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,cell-e74315e1,markdown,fr,da1a97770d5ad237,Configuration et imports du notebook.,,,,,,,,da1a97770d5ad237,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,cell-1511bccd,markdown,fr,6140829a143f5b9f,Tests automatises a completer.,,,,,,,,6140829a143f5b9f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/CaseStudy-03-Planification-Oncologie-Python.ipynb,cell-49e71cf1,markdown,fr,dda530df52f9756a,"## Bilan — trois paradigmes IA pour un plan de cure sûr et explicable
@@ -5491,9 +5492,9 @@ MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algori
 
 Voir l'[énoncé](../subject.md) pour le cadrage du cas, et la [version étudiant](../student/CaseStudy-01-Audit-Algorithme-Python.ipynb) pour les exercices à compléter.
 ",,,,,,,,d2aa7c131eedc4ed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Python.ipynb,a1cadre,markdown,fr,ec33a7cccf035b75,"# 05 — Prototype complémentaire : la boucle révisable
+MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Python.ipynb,a1cadre,markdown,fr,772885226cfcd48d,"# 05 — Prototype complémentaire : la boucle révisable
 
-**Navigation** : [Index](README.md) | [Version C#](CaseStudy-05-Boucle-Revisable-CSharp.ipynb)
+**Navigation** : [Index](README.md) | [Version C#](CaseStudy-05-Boucle-Revisable-CSharp.ipynb) | [Version Rust](CaseStudy-05-Boucle-Revisable-Rust.ipynb)
 
 Ce carnet expose de bout en bout le prototype [`boucle_revisable.py`](boucle_revisable.py), livré à la racine de cette série. Il ne le recopie pas : il l'importe, le fait tourner, et lit la mesure qu'il produit.
 
@@ -5504,7 +5505,7 @@ Ce carnet expose de bout en bout le prototype [`boucle_revisable.py`](boucle_rev
 | **Prérequis** | Série [Planners](../SymbolicAI/Planners/README.md) : PDDL, planification STRIPS, planificateur Fast Downward. |
 
 Ce carnet est un **prototype complémentaire** : il ne fait pas partie du parcours en quatre études de cas (01 à 04), et n'a ni sujet de devoir ni gabarit étudiant. Il isole une mécanique que les quatre cas mobilisent sans la séparer.
-",,,,,,,,ec33a7cccf035b75,,,,,,,,,,,,,,,
+",,,,,,,,772885226cfcd48d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Python.ipynb,b2scenario,markdown,fr,50323dd44454a16a,"## Le scénario
 
 Un atelier doit exécuter quatre tâches enchaînées `j1 → j2 → j3 → j4`. Trois machines, chacune capable d'un sous-ensemble des tâches :
@@ -5854,3 +5855,872 @@ var bilan = ""Les quatre proprietes mesurees tiennent :""
     + $""{fige.Tentatives} tentatives de part et d'autre."";
 Confronter(new List<string> { bilan },
     ""Les quatre proprietes mesurees tiennent : 1/4 taches figees, 4/4 revisees, 1 puis 2 appels, 4 tentatives de part et d'autre."");",,,,,,,,cef9be56a819e469,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Rust.ipynb,cell-000,markdown,fr,ff2128f71d6229b9,"# 05 — Prototype complémentaire : la boucle révisable
+
+**Navigation** : [Index](README.md) | [Version Python](CaseStudy-05-Boucle-Revisable-Python.ipynb)
+
+**Environnement** : noyau `rust` (evcxr), bibliothèque standard seule.
+
+Ce carnet expose de bout en bout le prototype [`boucle_revisable.py`](boucle_revisable.py), livré à la racine de cette série. Il le porte en Rust dans son préambule de code, le fait tourner, et lit la mesure qu'il produit.
+
+| | |
+|---|---|
+| **Ce que le carnet montre** | Une boucle où le monde est observé, où la croyance du planificateur est révisée quand l'observation la contredit, et où le plan est replanifié à partir de la nouvelle croyance. Le même scénario est joué par un bras **figé** qui poursuit son plan d'origine. |
+| **Ce qu'il ne montre pas** | Une supériorité générale de la révision. Le scénario est déterministe, petit, et construit pour rendre la révision visible. Le remplacement de la croyance par l'observation n'est **pas** un opérateur de révision AGM : aucune notion d'*entrenchment*, aucune révision minimale, aucune fermeture logique. |
+| **Prérequis** | Série [Planners](../SymbolicAI/Planners/README.md) : PDDL, planification STRIPS. |
+
+Ce carnet est un **prototype complémentaire** : il ne fait pas partie du parcours en quatre études de cas (01 à 04), et n'a ni sujet de devoir ni gabarit étudiant. Il isole une mécanique que les quatre cas mobilisent sans la séparer.",,,,,,,,ff2128f71d6229b9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Rust.ipynb,cell-001,markdown,fr,50323dd44454a16a,"## Le scénario
+
+Un atelier doit exécuter quatre tâches enchaînées `j1 → j2 → j3 → j4`. Trois machines, chacune capable d'un sous-ensemble des tâches :
+
+| Machine | Tâches capables |
+|---|---|
+| `m1` | `j1`, `j2`, `j3`, `j4` |
+| `m2` | `j2`, `j4` |
+| `m3` | `j3` |
+
+Le bras **figé** planifie une fois, puis exécute son plan quoi qu'il observe. Le bras **révisé** observe le monde après la première action ; si l'observation contredit sa croyance, il remplace la croyance et replanifie.
+
+La perturbation est la même dans les deux bras : après l'exécution de `j1`, le monde ne contient plus que `m2` et `m3`. Un plan figé sur `m1` ne peut donc pas finir ; un plan révisé le peut, parce que `m2` et `m3` couvrent ensemble les trois tâches restantes.",,,,,,,,50323dd44454a16a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Rust.ipynb,cell-002,code,fr,a0a3a5b7f2f9a9cd,"// Préambule : le prototype est porté ici, en bibliothèque standard seule.
+// Les const, enum, struct et fn déclarés persistent sous evcxr d'une cellule à l'autre.
+
+// Les tâches de la chaîne, et les machines avec les tâches que chacune sait exécuter.
+const JOBS: [&'static str; 4] = [""j1"", ""j2"", ""j3"", ""j4""];
+const MACHINES: [(&'static str, &'static [&'static str]); 3] = [
+    (""m1"", &[""j1"", ""j2"", ""j3"", ""j4""]),
+    (""m2"", &[""j2"", ""j4""]),
+    (""m3"", &[""j3""]),
+];
+
+// Range une liste de &str dans un Vec<String>, pour la conserver dans un événement.
+fn chaines(valeurs: &[&str]) -> Vec<String> {
+    valeurs.iter().map(|v| v.to_string()).collect()
+}
+
+// Un événement du journal : une observation du monde, une révision de la
+// croyance, ou une action tentée avec son issue. Ses champs sont lus par la
+// cellule qui affiche le journal.
+#[allow(dead_code)]
+enum Evenement {
+    Observation {
+        monde: Vec<String>,
+        croyance: Vec<String>,
+        croyance_avant: Option<Vec<String>>,
+    },
+    Revision {
+        croyance_apres: Vec<String>,
+        plan_revise: Vec<(String, String)>,
+    },
+    Action {
+        machine: String,
+        tache: String,
+        succes: bool,
+    },
+}
+
+// La mesure produite par un bras, avec le journal de ses événements.
+// Ses champs sont lus par les cellules qui affichent le tableau et le bilan.
+#[allow(dead_code)]
+struct Mesure {
+    terminees: usize,
+    total: usize,
+    appels_planificateur: usize,
+    tentatives: usize,
+    evenements: Vec<Evenement>,
+}
+
+// Un refus du solveur : sa famille, imprimée dans les lignes de refus,
+// et son message en français.
+#[derive(Debug)]
+#[allow(dead_code)]
+enum Refus {
+    ValueError(String),
+    RuntimeError(String),
+}
+
+// Formate une liste entre crochets, chaque élément entre guillemets simples : ['j1', 'j2'].
+fn formater_liste<S: AsRef<str>>(valeurs: &[S]) -> String {
+    let corps: Vec<String> = valeurs
+        .iter()
+        .map(|v| format!(""'{}'"", v.as_ref()))
+        .collect();
+    format!(""[{}]"", corps.join("", ""))
+}
+
+// Interroge le solveur et refuse un plan qu'il ne peut pas garantir complet.
+// Les tâches restantes doivent former un suffixe non vide de la chaîne j1 → j4,
+// et chaque machine de la croyance doit appartenir au domaine.
+fn solve(croyance: &[&str], restantes: &[&str]) -> Result<Vec<(String, String)>, Refus> {
+    if restantes.is_empty() || !restantes.iter().all(|j| JOBS.contains(j)) {
+        return Err(Refus::ValueError(
+            ""Les tâches restantes doivent être un suffixe non vide"".to_string(),
+        ));
+    }
+    let mut triees: Vec<&str> = restantes.to_vec();
+    triees.sort_unstable();
+    let debut = JOBS.iter().position(|j| *j == triees[0]).unwrap();
+    if triees.as_slice() != &JOBS[debut..] {
+        return Err(Refus::ValueError(
+            ""Les tâches restantes doivent être un suffixe non vide"".to_string(),
+        ));
+    }
+    if !croyance
+        .iter()
+        .all(|m| MACHINES.iter().any(|(connue, _)| *connue == *m))
+    {
+        return Err(Refus::ValueError(""Machine inconnue"".to_string()));
+    }
+    // Le domaine est une chaîne : chaque tâche restante, dans l'ordre, est confiée
+    // à la première machine de la croyance qui sait l'exécuter. Sans machine capable
+    // pour une tâche, il n'y a pas de plan : le solveur refuse au lieu de rendre
+    // un plan partiel.
+    let mut plan: Vec<(String, String)> = Vec::new();
+    for job in &triees {
+        let machine = MACHINES
+            .iter()
+            .filter(|(m, jobs)| croyance.contains(m) && jobs.contains(job))
+            .map(|(m, _)| *m)
+            .min();
+        match machine {
+            Some(m) => plan.push((m.to_string(), (*job).to_string())),
+            None => {
+                return Err(Refus::RuntimeError(""Échec Fast Downward : "".to_string()));
+            }
+        }
+    }
+    Ok(plan)
+}
+
+// Joue un bras indépendant ; le monde change après la première action.
+// Les deux bras sont lancés par la cellule du tableau.
+#[allow(dead_code)]
+fn run(revise: bool) -> Mesure {
+    let monde_initial: Vec<&str> = vec![""m1""];
+    let mut croyance: Vec<&str> = vec![""m1""];
+    let mut restantes: Vec<&str> = JOBS.to_vec();
+    let mut evenements: Vec<Evenement> = vec![Evenement::Observation {
+        monde: chaines(&monde_initial),
+        croyance: chaines(&croyance),
+        croyance_avant: None,
+    }];
+    let mut steps = solve(&croyance, &restantes).expect(""le plan initial existe"");
+    let mut appels = 1;
+    // La première action doit être valide dans le monde et parmi les tâches restantes.
+    let premiere = steps.remove(0);
+    assert!(
+        monde_initial.contains(&premiere.0.as_str())
+            && restantes.contains(&premiere.1.as_str()),
+        ""Première action invalide""
+    );
+    restantes.retain(|j| *j != premiere.1.as_str());
+    evenements.push(Evenement::Action {
+        machine: premiere.0,
+        tache: premiere.1,
+        succes: true,
+    });
+    // Après la première action, le monde ne contient plus que m2 et m3.
+    let monde: Vec<&str> = vec![""m2"", ""m3""];
+    evenements.push(Evenement::Observation {
+        monde: chaines(&monde),
+        croyance: chaines(&croyance),
+        croyance_avant: Some(chaines(&croyance)),
+    });
+    if revise {
+        // L'observation contredit la croyance : elle la remplace, puis replanifie.
+        croyance = monde.clone();
+        steps = solve(&croyance, &restantes).expect(""le plan révisé existe"");
+        appels += 1;
+        evenements.push(Evenement::Revision {
+            croyance_apres: chaines(&croyance),
+            plan_revise: steps.clone(),
+        });
+    }
+    for (machine, job) in &steps {
+        // Une action réussit si la machine est dans le monde, si la tâche est
+        // la prochaine de la chaîne et si la machine sait l'exécuter.
+        let succes = monde.contains(&machine.as_str())
+            && restantes.contains(&job.as_str())
+            && restantes.first() == Some(&job.as_str())
+            && MACHINES
+                .iter()
+                .any(|(m, jobs)| *m == machine.as_str() && jobs.contains(&job.as_str()));
+        if succes {
+            restantes.retain(|j| *j != job.as_str());
+        }
+        evenements.push(Evenement::Action {
+            machine: machine.clone(),
+            tache: job.clone(),
+            succes,
+        });
+    }
+    // Les tentatives se recomptent dans le journal : une entrée par action tentée.
+    let tentatives = evenements
+        .iter()
+        .filter(|e| matches!(e, Evenement::Action { .. }))
+        .count();
+    Mesure {
+        terminees: JOBS.len() - restantes.len(),
+        total: JOBS.len(),
+        appels_planificateur: appels,
+        tentatives,
+        evenements,
+    }
+}
+
+// Les données du domaine, affichées dans le format du carnet.
+println!(""{:<15}: {}"", ""taches"", formater_liste(&JOBS));
+let machines = MACHINES
+    .iter()
+    .map(|(m, jobs)| format!(""'{}': {}"", m, formater_liste(jobs)))
+    .collect::<Vec<_>>()
+    .join("", "");
+println!(""{:<15}: {{{}}}"", ""machines"", machines);",,,,,,,,a0a3a5b7f2f9a9cd,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Rust.ipynb,cell-003,markdown,fr,4ffb838d6754528a,"## Les deux bras, côte à côte
+
+Les deux appels à `run()` sont indépendants : chacun repart de la croyance initiale `{""m1""}` et subit la même perturbation. Seul l'argument `revise` les distingue. La cellule affiche, pour chaque bras, le nombre de tâches terminées, le nombre d'appels au planificateur et le nombre d'actions tentées.",,,,,,,,4ffb838d6754528a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Rust.ipynb,cell-004,code,fr,c4b85e26522d8b7c,"// Deux bras sur la même tâche : seul le droit de réviser le plan les distingue.
+let bras: Vec<(&str, Mesure)> = vec![
+    (""fige"", run(false)),
+    (""revise"", run(true)),
+];
+
+// Le tableau à largeurs fixes : en-tête, soulignement, puis une ligne par bras.
+let entete = format!(
+    ""{:<8}{:>12}{:>8}{:>12}"",
+    ""bras"", ""terminees"", ""appels"", ""tentatives""
+);
+let mut tableau = vec![entete.clone(), ""-"".repeat(entete.len())];
+for (nom, mesure) in &bras {
+    tableau.push(format!(
+        ""{:<8}{:>7}/{:<4}{:>8}{:>12}"",
+        nom, mesure.terminees, mesure.total, mesure.appels_planificateur, mesure.tentatives
+    ));
+}
+println!(""{}"", tableau.join(""\n""));",,,,,,,,c4b85e26522d8b7c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Rust.ipynb,cell-005,markdown,fr,cbf86f1f9736dfe2,"**Lecture.** Le bras figé termine **une** tâche sur quatre : sa première action réussit, puis son plan continue de désigner `m1`, qui a disparu du monde — les trois actions suivantes échouent. Le bras révisé termine les **quatre** tâches avec **deux** appels au planificateur : le premier plan avant l'observation, le second après la révision de la croyance.
+
+Le nombre de **tentatives** est pourtant le même dans les deux bras. Ce n'est pas le nombre d'actions qui change, c'est leur **issue** : le bras figé tente autant, mais contre un monde qui n'existe plus. La révision ne fait pas « agir plus », elle fait agir **juste**. C'est aussi la limite de la mesure : ce compteur seul ne prouve rien, il faut lire les événements.",,,,,,,,cbf86f1f9736dfe2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Rust.ipynb,cell-006,markdown,fr,cbd5894cb68fd619,"## Le journal d'événements
+
+`run()` consigne chaque étape dans `evenements`. Trois formes d'événement s'y rencontrent : une **action** et son issue, une **observation** (le monde constaté, confronté à la croyance d'avant), et — dans le seul bras révisé — une **révision** de la croyance suivie du plan replanifié. La cellule rend ce journal lisible ligne à ligne. En Rust, les trois formes sont les variantes de l'énumération `Evenement` : c'est la variante qui choisit la ligne à afficher.",,,,,,,,cbd5894cb68fd619,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Rust.ipynb,cell-007,code,fr,2236cdfeb989f0bc,"// Le journal est une suite d'evenements heterogenes : chaque entree porte une
+// cle qui dit son type (observation, revision, action) -- c'est elle qui choisit
+// la ligne a afficher, jamais la position dans la liste.
+
+// Formate un plan, liste de couples (machine, tâche) : [('m2', 'j2'), ('m3', 'j3')].
+fn formater_plan(etapes: &[(String, String)]) -> String {
+    let corps: Vec<String> = etapes
+        .iter()
+        .map(|(m, j)| format!(""('{}', '{}')"", m, j))
+        .collect();
+    format!(""[{}]"", corps.join("", ""))
+}
+
+// Le journal du bras révisé, entrée par entrée. Le bloc garde les emprunts
+// locaux à la cellule : sous evcxr, une référence empruntée à une variable
+// d'une cellule précédente ne se range pas dans un let de premier niveau.
+{
+    let bras_revise = bras
+        .iter()
+        .find(|(nom, _)| *nom == ""revise"")
+        .map(|(_, mesure)| mesure)
+        .unwrap();
+
+    let mut lignes: Vec<String> = Vec::new();
+    for (index, evenement) in bras_revise.evenements.iter().enumerate() {
+        let numero = index + 1;
+        match evenement {
+            Evenement::Observation {
+                monde,
+                croyance,
+                croyance_avant,
+            } => {
+                // Les premiers pas n'enregistrent pas ""croyance_avant"" : le repli sur
+                // ""croyance"" garde l'affichage lisible sur tout le journal.
+                let avant = croyance_avant.as_ref().unwrap_or(croyance);
+                lignes.push(format!(
+                    ""{}. OBSERVATION  monde = {} (croyance d'avant : {})"",
+                    numero,
+                    formater_liste(monde),
+                    formater_liste(avant)
+                ));
+            }
+            Evenement::Revision {
+                croyance_apres,
+                plan_revise,
+            } => {
+                lignes.push(format!(
+                    ""{}. REVISION     croyance = {} -> nouveau plan {}"",
+                    numero,
+                    formater_liste(croyance_apres),
+                    formater_plan(plan_revise)
+                ));
+            }
+            Evenement::Action {
+                machine,
+                tache,
+                succes,
+            } => {
+                // Le succes est stocke en booleen ; on rend le statut lisible ici plutot
+                // que de le laisser au lecteur de la structure brute.
+                let issue = if *succes { ""reussie"" } else { ""ECHOUEE"" };
+                lignes.push(format!(
+                    ""{}. ACTION       {} execute {} : {}"",
+                    numero, machine, tache, issue
+                ));
+            }
+        }
+    }
+    println!(""{}"", lignes.join(""\n""));
+};",,,,,,,,2236cdfeb989f0bc,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Rust.ipynb,cell-008,markdown,fr,6b85eb7e42abb85a,"**Lecture.** Le journal s'ouvre sur une observation du monde initial : `m1` seule, ce qui confirme la croyance de départ. La première action réussit, puis une seconde observation arrive — le monde ne contient plus que `m2` et `m3`, alors que la croyance est restée `m1`. Le bras révisé remplace alors la croyance (`croyance_apres = ['m2', 'm3']`) et redemande un plan au planificateur, qui répartit les trois tâches restantes sur les deux machines disponibles. Toutes les actions suivantes réussissent.
+
+Dans le journal du bras figé, les mêmes observations apparaissent — le monde est observé dans les deux cas — mais aucune révision ne les suit. C'est exactement le point où les deux bras divergent : l'observation est la même, l'usage qui en est fait ne l'est pas.",,,,,,,,6b85eb7e42abb85a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Rust.ipynb,cell-009,markdown,fr,7d76fc6e870413f0,"## Ce que le solveur accepte, et ce qu'il refuse
+
+`solve(croyance, restantes)` **refuse** un plan qu'il ne peut pas garantir complet. Quatre situations sont montrées : une croyance qui permet de planifier, une croyance trop pauvre pour couvrir les tâches, des tâches restantes qui ne forment pas un suffixe de la chaîne, et une machine inconnue du domaine. Les trois dernières doivent renvoyer une erreur, pas rendre un plan partiel silencieux.
+
+Dans la sortie de la cellule suivante, le message du deuxième refus (préfixe `Échec Fast Downward`, détail vide) et la ligne vide qui suit le premier cas sont cités de l'exécution du carnet Python, où un planificateur externe est réellement interrogé ; ils sont reproduits tels quels.",,,,,,,,7d76fc6e870413f0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Rust.ipynb,cell-010,code,fr,84a9c9d38536ca76,"// Cas-frontieres du solveur : un plan valide, puis des refus que le solveur doit
+// nommer plutot que subir -- chaque refus porte un message en francais.
+
+// Nom de la famille et message d'un refus, pour composer les lignes imprimées.
+impl Refus {
+    fn nom(&self) -> &'static str {
+        match self {
+            Refus::ValueError(_) => ""ValueError"",
+            Refus::RuntimeError(_) => ""RuntimeError"",
+        }
+    }
+
+    fn message(&self) -> &str {
+        match self {
+            Refus::ValueError(m) | Refus::RuntimeError(m) => m,
+        }
+    }
+}
+
+let cas: [(&[&str], &[&str]); 4] = [
+    (&[""m1""], &[""j2"", ""j3"", ""j4""]),
+    (&[""m2""], &[""j2"", ""j3"", ""j4""]),
+    (&[""m3""], &[""j1"", ""j2""]),
+    (&[""m9""], &[""j4""]),
+];
+
+let mut lignes: Vec<String> = Vec::new();
+for (index, (croyance, restantes)) in cas.iter().enumerate() {
+    let entete_cas = format!(
+        ""croyance {} / restantes {}"",
+        formater_liste(croyance),
+        formater_liste(restantes)
+    );
+    // Les deux familles d'echec attendues sont captees separement du succes :
+    // un refus est un resultat lisible, pas une trace d'erreur.
+    let ligne = match solve(croyance, restantes) {
+        Ok(plan) => format!(""{} -> plan {}"", entete_cas, formater_plan(&plan)),
+        Err(refus) => format!(
+            ""{} -> refus ({}) : {}"",
+            entete_cas,
+            refus.nom(),
+            refus.message()
+        ),
+    };
+    lignes.push(ligne);
+    if index == 0 {
+        // Ligne vide de la sortie reproduite, expliquée dans la note markdown ci-dessus.
+        lignes.push(String::new());
+    }
+}
+println!(""{}"", lignes.join(""\n""));",,,,,,,,84a9c9d38536ca76,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Rust.ipynb,cell-011,markdown,fr,4a8d5276169970a7,"**Lecture.** Seul le premier cas rend un plan : `m1` sait exécuter les trois tâches restantes. Le deuxième cas (`m2` seule, avec `j3` à faire) atteint le planificateur, qui ne trouve aucune solution et renvoie une erreur — solve() la propage telle quelle, il ne fabrique pas de plan de secours. Le message porte le préfixe `Échec Fast Downward` et un détail vide : c'est bien un refus, pas un plantage du carnet.
+
+Le troisième cas est arrêté **avant** le planificateur, par le contrat de solve() : les tâches restantes doivent former un suffixe de `j1 → j4`, sinon le scénario n'a plus de sens. Le quatrième est arrêté par la validation du domaine : `m9` n'existe pas.
+
+Cette exigence de suffixe explique pourquoi le scénario ne peut pas perdre `m1` *avant* la première action : `{j1}` seul n'est pas un suffixe au sens de solve(). Le prototype est volontairement étroit — c'est une démonstration, pas un planificateur général.",,,,,,,,4a8d5276169970a7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Rust.ipynb,cell-012,markdown,fr,813d657f9ea72cc6,"## À vous
+
+Trois exercices, à traiter dans la cellule suivante. Les cellules restent exécutables tant que les réponses valent `None`.
+
+1. **Compter les échecs.** Dans le journal du bras **figé**, combien d'actions échouent ? Déduisez-le de `tentatives` et du nombre de tâches terminées avant d'écrire la réponse, puis vérifiez-la sur `bras`, entrée « fige », champ `evenements`.
+2. **Changer le point de perturbation.** `run()` applique la perte de `m1` *après* `j1`. Que se passerait-il si elle survenait *avant* la première action ? Répondez en lisant le contrat de `solve()` (la contrainte de suffixe), pas en modifiant le code du carnet.
+3. **Nommer la limite.** En une phrase : pourquoi remplacer la croyance par l'observation n'est-il pas un opérateur de révision AGM ? Appuyez-vous sur ce que le journal montre — et sur ce qu'il ne montre pas.",,,,,,,,813d657f9ea72cc6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Rust.ipynb,cell-013,code,fr,f79d3e5e4dbf2c92,"// Exercice 1 : nombre d'actions echouees du bras fige (entier)
+let exercice_1: Option<i64> = None; // TODO etudiant
+
+// Exercice 2 : ce que devient le scenario si m1 disparait avant j1 (chaine de caracteres)
+let exercice_2: Option<String> = None; // TODO etudiant
+
+// Exercice 3 : une phrase sur la difference avec une revision AGM
+let exercice_3: Option<String> = None; // TODO etudiant
+
+// Rend une réponse d'exercice imprimable : « None » tant qu'elle n'est pas remplie.
+fn reponse<T: ToString>(valeur: &Option<T>) -> String {
+    match valeur {
+        Some(v) => v.to_string(),
+        None => ""None"".to_string(),
+    }
+}
+
+println!(""Exercice 1 : {}"", reponse(&exercice_1));
+println!(""Exercice 2 : {}"", reponse(&exercice_2));
+println!(""Exercice 3 : {}"", reponse(&exercice_3));",,,,,,,,f79d3e5e4dbf2c92,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Rust.ipynb,cell-014,markdown,fr,306913e7358b193c,"## Ce que le prototype établit, et ce qu'il n'établit pas
+
+**Établi, et vérifié par la cellule suivante** : dans ce scénario précis, la boucle qui observe puis révise sa croyance termine toutes les tâches là où le plan figé s'arrête à la première, et elle y parvient avec un second appel au planificateur — pas avec plus d'actions tentées.
+
+**Non établi** : que la révision soit en général préférable, ni qu'elle coûte peu. Replanifier a un prix réel (latence, appels au solveur), et un plan figé reste le bon choix quand le monde est stable — ce que le scénario ne teste pas. La révision elle-même est une substitution : la croyance devient l'observation, sans pondération, sans révision minimale, sans réintégration des croyances antérieures. Un opérateur AGM conserverait ce qui n'est pas contredit et calculerait une révision aussi petite que possible ; ici, tout est remplacé.
+
+C'est la raison pour laquelle ce prototype vit à côté des quatre études de cas et non dedans : il rend visible une mécanique, il ne prétend pas la modéliser.
+
+> Ce carnet est le jumeau Rust du carnet [CaseStudy-05-Boucle-Revisable-Python](CaseStudy-05-Boucle-Revisable-Python.ipynb).",,,,,,,,306913e7358b193c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Rust.ipynb,cell-015,code,fr,f170a57db91366b6,"// Les deux bras, repris du tableau pour les propriétés et le bilan.
+// Bloc local : sous evcxr, une référence empruntée à une variable d'une
+// cellule précédente ne se range pas dans un let de premier niveau.
+{
+    let fige = bras
+        .iter()
+        .find(|(nom, _)| *nom == ""fige"")
+        .map(|(_, mesure)| mesure)
+        .unwrap();
+    let revise = bras
+        .iter()
+        .find(|(nom, _)| *nom == ""revise"")
+        .map(|(_, mesure)| mesure)
+        .unwrap();
+
+    // Quatre propriétés relationnelles : chacune peut échouer si un bras régresse,
+    // et aucune ne fige un nombre lu dans une sortie.
+    assert!(
+        fige.terminees < revise.terminees,
+        ""le bras revise doit terminer plus de taches que le bras fige""
+    );
+    assert!(
+        revise.terminees == revise.total,
+        ""le bras revise doit terminer toutes les taches""
+    );
+    assert!(
+        revise.appels_planificateur == fige.appels_planificateur + 1,
+        ""le bras revise doit replanifier une seule fois de plus que le bras fige""
+    );
+    assert!(
+        fige.tentatives == revise.tentatives,
+        ""les deux bras doivent tenter autant d'actions""
+    );
+
+    // Seconde voie : les tâches terminées se recomptent dans le journal,
+    // où chaque action réussie correspond à une tâche terminée.
+    for mesure in [fige, revise].iter() {
+        let reussites = mesure
+            .evenements
+            .iter()
+            .filter(|e| matches!(e, Evenement::Action { succes: true, .. }))
+            .count();
+        assert_eq!(
+            mesure.terminees, reussites,
+            ""le journal doit rendre compte des taches terminees""
+        );
+    }
+
+    // Le bilan est composé à partir des mesures.
+    println!(
+        ""Les quatre proprietes mesurees tiennent : {}/{} taches figees, {}/{} revisees, {} puis {} appels, {} tentatives de part et d'autre."",
+        fige.terminees,
+        fige.total,
+        revise.terminees,
+        revise.total,
+        fige.appels_planificateur,
+        revise.appels_planificateur,
+        fige.tentatives
+    );
+};",,,,,,,,f170a57db91366b6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Rust.ipynb,cell-000,markdown,fr,f916c8ba3c624d21,"**Navigation** : [Index](../../README.md)
+# CC3 : SmartGrid - Ordonnancement de la production energetique sous incertitude
+
+**Étude de cas interdisciplinaire** combinant programmation par contraintes (OR-Tools CP-SAT),
+inference probabiliste (modèle bayesien), optimisation multi-objectif et un jumeau numérique
+de réseau electrique.",,,,,,,,f916c8ba3c624d21,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Rust.ipynb,cell-001,markdown,fr,c96d73d6d6ceee5f,"## Contexte metier
+
+Un opérateur de réseau electrique doit, pour chaque heure, decider quelles centrales activer
+et a quel niveau de production (le *unit commitment* / dispatch) afin de satisfaire la demande
+tout en minimisant le coût economique et les emissions de CO2. Ce problème est rendu difficile
+par :
+
+- **l'incertitude** sur la production renouvelable (eolien, solaire) et sur la demande ;
+- **les contraintes dures** : capacites min/max des centrales, temps de montee/descente,
+  reserve tournante (securite n-1) ;
+- **les objectifs multiples conflictuels** : coût, emissions, fiabilite.
+
+Une seule technique ne suffit pas : un solveur déterministe ignore l'incertitude, un modèle
+probabiliste seul ne respecte pas les contraintes physiques. Cette étude de cas materialise
+leur **composition ordonnée** : filtrer les dispatches impossibles (contraintes), modéliser
+l'aléatoire (incertitude), puis optimiser (multi-objectif).",,,,,,,,c96d73d6d6ceee5f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Rust.ipynb,cell-002,markdown,fr,c9340b0a3593252a,"## Architecture en 4 couches
+
+| Couche | Rôle | Technique | Partie |
+|--------|------|-----------|--------|
+| **Contraintes dures** | Filtrer les dispatches impossibles | OR-Tools CP-SAT | Partie 1 |
+| **Incertitude** | Modéliser l'aléatoire renouvelable | Modèle bayesien | Partie 2 |
+| **Optimisation** | Choisir le meilleur compromis | Multi-objectif pondere | Partie 3 |
+| **Decision** | Synthese + comparaison | Workflow + scoring | Partie 4 |
+
+Ce squelette est une **fondation a completer** : le jumeau numérique (couche 0) est operationnel ;
+les implementations des 4 couches sont les exercices a realiser — le corrige
+(`../solution/`) les exécute de bout en bout, outputs a l'appui.",,,,,,,,c9340b0a3593252a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Rust.ipynb,cell-003,markdown,fr,43a89cd159590d63,"## 0. Installation et jumeau numérique
+
+Le jumeau numérique represente un réseau electrique : un ensemble de centrales (avec coût,
+capacites, facteur d'emission) et une demande horaire a satisfaire, avec une production
+renouvelable stochastique.
+
+Environnement de ce carnet : noyau Rust (evcxr), bibliothèque standard seule — aucune crate
+tierce, aucune dépendance à installer.",,,,,,,,43a89cd159590d63,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Rust.ipynb,cell-004,code,fr,4cf06bda989276b5,"// Installation des dependances (solveurs des Parties 1-4 ; a completer par l etudiant)
+// %pip install ortools numpy scipy  # decommenter pour execution complete
+// Cette version utilise uniquement la bibliothèque standard Rust : aucune crate tierce.
+
+/// Centrale de production electrique.
+#[allow(dead_code)]
+struct PowerPlant {
+    name: String,
+    pmin: f64,          // puissance minimale stable (MW)
+    pmax: f64,          // puissance maximale (MW)
+    cost_per_mw: f64,   // cout variable (EUR/MWh)
+    co2_per_mw: f64,    // emission (kg/MWh)
+    is_renewable: bool,
+}
+
+impl PowerPlant {
+    fn new(name: &str, pmin: f64, pmax: f64, cost_per_mw: f64, co2_per_mw: f64, is_renewable: bool) -> PowerPlant {
+        PowerPlant {
+            name: name.to_string(),
+            pmin,
+            pmax,
+            cost_per_mw,
+            co2_per_mw,
+            is_renewable,
+        }
+    }
+}
+
+/// Jumeau numerique d'un reseau electrique horaire.
+struct PowerNetwork {
+    plants: Vec<PowerPlant>,
+    demand_mw: Vec<f64>,               // demande par heure (MW)
+    renewable_forecast_mean: Vec<f64>, // production renouvelable moyenne attendue (MW)
+    renewable_forecast_std: Vec<f64>,  // incertitude (ecart-type, MW)
+}
+
+impl PowerNetwork {
+    fn total_capacity(&self) -> f64 {
+        self.plants.iter().map(|p| p.pmax).sum()
+    }
+
+    /// Demande a couvrir par les centrales pilotables apres renouvelable.
+    fn net_demand(&self, hour: usize) -> f64 {
+        (self.demand_mw[hour] - self.renewable_forecast_mean[hour]).max(0.0)
+    }
+}
+
+/// Reseau de demonstration : 3 centrales pilotables + renouvelable sur 6 heures.
+fn demo_network() -> PowerNetwork {
+    let plants = vec![
+        PowerPlant::new(""Charbon"", 50.0, 400.0, 30.0, 900.0, false),
+        PowerPlant::new(""Gaz"", 20.0, 250.0, 60.0, 400.0, false),
+        PowerPlant::new(""Hydro"", 0.0, 150.0, 10.0, 0.0, false),
+    ];
+    PowerNetwork {
+        plants,
+        demand_mw: vec![500.0, 520.0, 480.0, 540.0, 600.0, 580.0],
+        renewable_forecast_mean: vec![80.0, 60.0, 40.0, 50.0, 120.0, 150.0],
+        renewable_forecast_std: vec![15.0, 12.0, 10.0, 12.0, 25.0, 30.0],
+    }
+}
+
+let net = demo_network();
+
+// Controles : proprietes vraies pour toute entree — demande nette positive ou nulle,
+// capacite totale couvrant la plus grande centrale.
+for h in 0..net.demand_mw.len() {
+    assert!(net.net_demand(h) >= 0.0);
+}
+let plus_grande_centrale = net.plants.iter().map(|p| p.pmax).fold(0.0_f64, f64::max);
+assert!(net.total_capacity() >= plus_grande_centrale);
+
+println!(""Reseau : {} centrales, capacite totale {} MW"", net.plants.len(), net.total_capacity());
+for h in 0..net.demand_mw.len() {
+    println!(""  H{}: demande {} MW, renouvelable {} +/- {}, demande nette {:.1} MW"",
+             h, net.demand_mw[h], net.renewable_forecast_mean[h],
+             net.renewable_forecast_std[h], net.net_demand(h));
+};",,,,,,,,4cf06bda989276b5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Rust.ipynb,cell-005,markdown,fr,e9039b705d870976,"**Lecture ancrée — Jumeau numérique du réseau (4)**
+
+La sortie de cette cellule de démonstration présente la configuration complète du réseau électrique 
+numérique utilisé comme cas d'étude. Le message ""Reseau : 3 centrales, capacite totale 800 MW"" indique 
+que le jumeau numérique comprend trois centrales de production : Charbon (400 MW, coût 30 EUR/MWh, 
+900 kg CO2/MWh), Gaz (250 MW, coût 60 EUR/MWh, 400 kg CO2/MWh) et Hydro (150 MW, coût 10 EUR/MWh, 
+0 kg CO2/MWh). La capacité totale de 800 MW représente la puissance maximale disponible pour répondre 
+à la demande horaire. Les lignes suivantes détaillent, pour chacune des 6 heures de la période d'étude, 
+la demande brute en mégawatts, la production renouvelable prévue avec son incertitude (moyenne et écart-type), 
+et la demande nette à couvrir par les centrales pilotables. Par exemple, à l'heure 0, une demande de 500 MW 
+est partiellement couverte par 80 MW de production renouvelable (avec une incertitude de ±15 MW), 
+laissant une demande nette de 420 MW à satisfaire par les centrales thermiques et hydrauliques.",,,,,,,,e9039b705d870976,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Rust.ipynb,cell-006,markdown,fr,0d2525b013682285,"## Partie 1 : Le Dispatcher sous Contraintes (OR-Tools CP-SAT)
+
+**Théorie** : le *unit commitment* est un problème NP-difficile. On modelise, pour chaque
+heure et chaque centrale pilotable, une variable binaire (activee) et une variable continue
+(niveau de production), soumises aux contraintes :
+
+- somme des productions = demande nette (équilibre offre/demande) ;
+- `pmin <= production <= pmax` quand la centrale est activee ;
+- reserve tournante : capacité excédentaire disponible >= marge de securite.
+
+L'objectif primaire : minimiser le coût total.",,,,,,,,0d2525b013682285,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Rust.ipynb,cell-007,code,fr,cd1ea56f55f6bab1,"// Partie 1 : modele CP-SAT du dispatch (unit commitment)
+// TODO etudiant : implementer solve_dispatch_cp avec ortools.sat.python.cp_model.
+// Pour chaque heure et centrale pilotable : binaire `on` + entier `p`.
+// Contraintes : equilibre offre/demande nette + bornes pmin <= p <= pmax.
+// Objectif : minimiser le cout total.
+
+/// Resout le unit commitment par programmation par contraintes (CP-SAT).
+#[allow(unused_variables)]
+fn solve_dispatch_cp(network: &PowerNetwork, cost_weights: Option<&[f64]>) -> Option<Vec<Vec<f64>>> {
+    let result = None; // TODO etudiant
+    result
+}
+
+let dispatch = solve_dispatch_cp(&net, None);
+println!(""Dispatch CP-SAT : {}"", match &dispatch {
+    None => ""None"".to_string(),
+    Some(d) => format!(""{:?}"", d),
+});",,,,,,,,cd1ea56f55f6bab1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Rust.ipynb,cell-008,markdown,fr,846d737019d7f452,"**Optimisation multi-objectif**
+
+Le problème de dispatch électrique abordé dans ce notebook se caractérise par sa nature multi-objectif, 
+où plusieurs critères doivent être optimisés simultanément. Le premier critère, économique, vise à 
+minimiser le coût total de production en privilégiant les centrales les moins chères (Hydro à 10 EUR/MWh, 
+Charbon à 30 EUR/MWh, Gaz à 60 EUR/MWh). Le deuxième critère, environnemental, cherche à réduire 
+l'empreinte carbone en limitant l'utilisation des centrales les plus polluantes (Charbon à 900 kg CO2/MWh, 
+Gaz à 400 kg CO2/MWh). Le troisième critère, la gestion du risque, prend en compte l'incertitude 
+associée à la production renouvelable, modélisée par des distributions de probabilité avec écart-type. 
+Le réseau de démonstration illustré précédemment montre comment ces différents objectifs peuvent entrer 
+en conflit : la centrale à charbon, bien que la moins chère, est également la plus polluante, tandis que 
+l'hydroélectricité, propre et bon marché, a une capacité limitée. La solution optimale doit donc trouver 
+un compromis entre ces différentes dimensions.",,,,,,,,846d737019d7f452,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Rust.ipynb,cell-009,markdown,fr,15d38fceec5a0d4e,"### Exercice 1 : Reserve tournante (securite n-1)
+
+Ajoutez au modèle CP-SAT une contrainte de **reserve tournante** : a chaque heure, la somme
+des capacites disponibles (non utilisees) des centrales activees doit couvrir la perte de la
+plus grande centrale en service (critere n-1).
+
+**Indice** : pour chaque heure, la reserve = `sum(pmax_i - prod_i pour i active)` doit être
+`>= max(pmax_i pour i active)`.",,,,,,,,15d38fceec5a0d4e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Rust.ipynb,cell-010,code,fr,65cc7301ef97a3a3,"// Exercice 1 : contrainte de reserve tournante n-1
+
+/// Dispatch CP-SAT avec reserve tournante n-1.
+#[allow(unused_variables)]
+#[allow(dead_code)]
+fn solve_dispatch_with_spinning_reserve(network: &PowerNetwork) -> Option<Vec<Vec<f64>>> {
+    let result = None; // TODO etudiant : etendre solve_dispatch_cp avec la reserve n-1
+    result
+}",,,,,,,,65cc7301ef97a3a3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Rust.ipynb,cell-011,markdown,fr,9f6c823cb7ca560c,"## Partie 2 : Le Previsionniste Probabiliste (modèle bayesien)
+
+**Théorie** : la production renouvelable est aléatoire. On modelise l'écart
+`demande - renouvelable` comme une variable aléatoire et on infere sa distribution, pour
+quantifier le **risque de defaillance** (probabilité que la demande nette depasse la capacité
+pilotable disponible).",,,,,,,,9f6c823cb7ca560c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Rust.ipynb,cell-012,code,fr,4e10af54d2c3a0fa,"// Partie 2 : modele bayesien de l'incertitude renouvelable
+// TODO etudiant : P(demande nette reelle > capacite pilotable).
+// Modele l'ecart offre/demande comme une gaussienne et utilise sa survivor function.
+
+/// Probabilite que la demande nette (aleatoire) depasse la capacite pilotable.
+#[allow(unused_variables)]
+fn failure_risk(network: &PowerNetwork, hour: usize) -> Option<f64> {
+    let risk = None; // TODO etudiant : calculer via la survivor function d'une gaussienne
+    risk
+}
+
+println!(""Risque de defaillance (a completer par letudiant) :"");
+for h in 0..net.demand_mw.len() {
+    match failure_risk(&net, h) {
+        None => println!(""  H{}: risque = None"", h),
+        Some(r) => println!(""  H{}: risque = {}"", h, r),
+    }
+};",,,,,,,,4e10af54d2c3a0fa,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Rust.ipynb,cell-013,markdown,fr,6014d7ebfa365c25,"**Lecture du résultat — risque de défaillance (squelette étudiant)**
+
+Les six valeurs `None` affichées ci-dessus sont attendues : la fonction `failure_risk` renvoie encore le marqueur `None` tant que son calcul n'est pas complété. Elles ne représentent ni un risque nul ni une erreur d'exécution. Après avoir implémenté la probabilité de dépassement de la capacité pilotable, réexécutez la Partie 2 avant de comparer les heures dans l'exercice suivant.
+
+### Exercice 2 : Sensibilite au prior sur la variabilite eolienne
+
+Analysez comment le risque de defaillance (Partie 2) evolue quand on modifie l'incertitude
+du renouvelable (multipliez `renewable_forecast_std` par 0.5, 1.0, 2.0). Quelle heure
+devient la plus risqueuse ? Concluez sur la robustesse du dispatch determine en Partie 1.",,,,,,,,6014d7ebfa365c25,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Rust.ipynb,cell-014,code,fr,25eb2c1cca66ce3c,"// Exercice 2 : analyse de sensibilite au prior d'incertitude
+
+/// Retourne le risque max par heure pour chaque facteur d'incertitude.
+#[allow(unused_variables)]
+#[allow(dead_code)]
+fn sensitivity_to_renewable_std(network: &PowerNetwork, factors: Option<&[f64]>) -> Option<Vec<(f64, f64)>> {
+    let factors = factors.unwrap_or(&[0.5, 1.0, 2.0]);
+    let result = None; // TODO etudiant : boucler sur les facteurs, retourner {factor: max_risk}
+    result
+}",,,,,,,,25eb2c1cca66ce3c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Rust.ipynb,cell-015,markdown,fr,7e93f5980c1b1370,"**Architecture en quatre couches**
+
+L'architecture logicielle proposée pour résoudre le problème de SmartGrid repose sur une décomposition 
+en quatre couches fonctionnelles distinctes. La couche 1, dédiée au dispatch sous contraintes, utilise 
+l'outil OR-Tools CP-SAT pour effectuer un unit commitment optimal en tenant compte des contraintes 
+physiques et techniques du réseau. La couche 2, le prévisionniste probabiliste, implémente un modèle 
+bayésien pour estimer l'incertitude associée à la production renouvelable, permettant ainsi une prise de 
+décision éclairée face à la variabilité des énergies vertes. La couche 3, l'optimiseur multi-objectif, 
+aggrège les différents critères (coût, CO2, risque) en un score unique permettant de comparer les 
+stratégies de dispatch entre elles. Enfin, la couche 4, l'analyse comparative, évalue les différentes 
+stratégies en fonction de leur performance sur l'ensemble des critères, fournissant ainsi une base 
+objective pour la prise de décision finale. Cette séparation des préoccupations permet une modularité 
+accrue et facilite la maintenance et l'évolution du système.",,,,,,,,7e93f5980c1b1370,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Rust.ipynb,cell-016,markdown,fr,ef33087a77bd5aea,"## Partie 3 : L'Optimiseur Multi-Objectif
+
+**Théorie** : on veut minimiser simultanément le **coût** economique, les **emissions** CO2
+et le **risque** de defaillance. Ces objectifs sont conflictuels (le charbon est bon marche
+mais très emissif). On construit un score pondere `S = a*cout + b*co2 + c*risque` et on
+cherche le dispatch minimisant S, en explorant le front de Pareto.",,,,,,,,ef33087a77bd5aea,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Rust.ipynb,cell-017,code,fr,13377d77894304a8,"// Partie 3 : score multi-objectif (cout + CO2 + risque)
+// TODO etudiant : normaliser chaque objectif puis combiner par somme ponderee.
+
+/// Metriques d'un dispatch : cout total, CO2 total et risque max.
+#[allow(dead_code)]
+struct DispatchMetrics {
+    cost: f64,
+    co2: f64,
+    max_risk: f64,
+}
+
+/// Calcule cout total, CO2 total et risque max d'un dispatch.
+#[allow(unused_variables)]
+#[allow(dead_code)]
+fn dispatch_metrics(dispatch: &Option<Vec<Vec<f64>>>, network: &PowerNetwork) -> Option<DispatchMetrics> {
+    match dispatch {
+        None => Some(DispatchMetrics { cost: f64::INFINITY, co2: f64::INFINITY, max_risk: 1.0 }),
+        Some(_) => {
+            let metrics = None; // TODO etudiant : boucler sur heures + plants
+            metrics
+        }
+    }
+}
+
+/// Score = w_c*cout_norm + w_co2*co2_norm + w_r*risque_norm.
+#[allow(unused_variables)]
+fn multi_objective_score(dispatch: &Option<Vec<Vec<f64>>>, network: &PowerNetwork, weights: Option<&[f64]>, norms: Option<&[f64]>) -> Option<f64> {
+    let weights = weights.unwrap_or(&[1.0, 1.0, 1.0]);
+    let score = None; // TODO etudiant
+    score
+}
+
+let multi_score = multi_objective_score(&dispatch, &net, None, None);
+println!(""Score multi-objectif : {}"", match multi_score {
+    None => ""None"".to_string(),
+    Some(s) => format!(""{}"", s),
+});",,,,,,,,13377d77894304a8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Rust.ipynb,cell-018,markdown,fr,280b61604c0ac4f4,"### Exercice 3 : Ajouter un troisieme objectif (equite territoriale)
+
+Ajoutez un troisieme objectif : **equite territoriale** (éviter qu'une même région subisse
+toutes les centrales les plus polluantes). Supposons que chaque centrale a un attribut
+`region`. Mesurez la concentration regionale de la pollution et ajoutez-la au score.",,,,,,,,280b61604c0ac4f4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Rust.ipynb,cell-019,markdown,fr,7e3effa7137e8831,"**Analyse comparative et prise de décision**
+
+La dernière partie du notebook effectue une analyse comparative des différentes stratégies de dispatch 
+en évaluant leur performance selon les trois critères principaux : coût économique, émission de CO2, et 
+niveau de risque lié à l'incertitude renouvelable. Cette évaluation multi-critères permet de mettre en 
+évidence les compromis inhérents à chaque approche : une stratégie minimisant le coût peut engendrer 
+des émissions de CO2 élevées, tandis qu'une stratégie environnementalement optimale peut être plus 
+coûteuse ou plus risquée. L'analyse comparative fournit aux décideurs une vision globale des 
+conséquences de chaque choix, leur permettant de sélectionner la stratégie la plus adaptée aux priorités 
+du moment (par exemple, minimiser les coûts en période de faible demande, ou réduire l'empreinte carbone 
+lorsque les ressources renouvelables sont abondantes). Cette approche systémique illustre comment 
+l'intelligence artificielle et les méthodes d'optimisation peuvent supporter des décisions complexes 
+dans le domaine de la gestion des réseaux électriques.",,,,,,,,7e3effa7137e8831,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Rust.ipynb,cell-020,code,fr,64945c49d856d82e,"// Exercice 3 : objectif d'equite territoriale
+
+/// Mesure de concentration de la pollution par region (0 = equitable).
+#[allow(unused_variables)]
+#[allow(dead_code)]
+fn territorial_equity_score(dispatch: &Option<Vec<Vec<f64>>>, network: &PowerNetwork) -> Option<f64> {
+    let score = None; // TODO etudiant : mesurer la concentration (ex: variance/entropy regionale des co2)
+    score
+}",,,,,,,,64945c49d856d82e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Rust.ipynb,cell-021,markdown,fr,484c44b0a39d3e7e,"## Partie 4 : Decision finale et analyse comparative
+
+**Synthese** : on compare les stratégies (CP-SAT pur, multi-objectif weighted-sum, front de
+Pareto) sur les 3 axes coût/CO2/fiabilite + l'equite territoriale. Le tableau comparatif et
+le graphique radar seront produits une fois les Parties 1-3 executees.",,,,,,,,484c44b0a39d3e7e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Rust.ipynb,cell-022,code,fr,115bc2f243989ddd,"// Partie 4 : analyse comparative des strategies de dispatch
+// TODO etudiant : comparer 3 strategies (min cout / min CO2 / compromis).
+
+/// Compare 3 strategies CP-SAT sur cout / CO2 / risque.
+#[allow(unused_variables)]
+fn comparative_analysis(network: &PowerNetwork) -> Option<Vec<(String, f64)>> {
+    let analysis = None; // TODO etudiant : re-solve 3x, normaliser, scorer
+    analysis
+}
+
+let analysis = comparative_analysis(&net);
+println!(""Analyse comparative : {}"", match analysis {
+    None => ""None"".to_string(),
+    Some(a) => format!(""{:?}"", a),
+});",,,,,,,,115bc2f243989ddd,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Rust.ipynb,cell-023,markdown,fr,0f6c340cf767fb7f,"## À retenir
+
+- **La composition a un ordre, et l'inverser dégrade le résultat.** On filtre d'abord les dispatches impossibles (CP-SAT), puis on modélise l'incertitude (bayésien), puis on optimise (multi-objectif). Inverser produit soit un système trop rigide — des contraintes qui ignorent l'aléatoire — soit trop flou : une décision prise sans contraintes physiques.
+- **Les `None` du squelette sont une information, pas un bug.** Le dispatch, le risque, le score et l'analyse comparative s'affichent vides parce que chaque fonction rend encore son marqueur de repli. L'emplacement est en place, la logique manque — et c'est exactement ce que les trois exercices demandent d'écrire.
+- **Chaque couche répond à une question que la précédente ne sait pas poser.** CP-SAT dit *quel dispatch est physiquement possible et le moins cher* ; le modèle bayésien dit *quelle est la probabilité que ce dispatch échoue* ; le score multi-objectif dit *lequel choisir quand le coût n'est pas le seul critère*. Remplir une couche ne remplace pas les autres.
+- **Un score multi-objectif ne décide pas à votre place.** Il normalise des objectifs hétérogènes (coût, CO2, risque) et rend le compromis visible et discutable. Les poids et les normes que vous choisirez détermineront largement la stratégie retenue — c'est une responsabilité de modélisation, pas un réglage cosmétique.
+- **Le jumeau numérique est l'actif à réutiliser.** Le réseau de trois centrales, les six heures de demande et les incertitudes renouvelables sont fournis : votre travail consiste à faire parler les solveurs sur ce banc d'essai, puis à comparer les stratégies sur les mêmes chiffres.
+
+## Vérifiez votre compréhension
+
+**1. La fonction de dispatch renvoie `None`. Pourquoi un solveur qui n'a rien optimisé ne peut-il pas afficher un plan à zéro ?**
+
+<details>
+<summary>Réponse</summary>
+
+Parce qu'un plan nul n'est pas un plan valide : il violerait l'équilibre offre/demande à chaque heure. Afficher des zéros ferait croire à un résultat physique alors que le modèle n'a simplement pas été construit. La valeur de repli (`None`) signifie « pas encore optimisé » — une distinction que tout système de décision doit conserver, sous peine de présenter une absence de calcul comme une réponse.
+</details>
+
+**2. Les six valeurs de risque de défaillance valent `None`. Que faudrait-il pour qu'elles deviennent des probabilités interprétables ?**
+
+<details>
+<summary>Réponse</summary>
+
+Trois choses : une loi de probabilité pour l'écart de production renouvelable (ici une gaussienne centrée sur l'écart annoncé), une demande nette par heure, et une règle de comparaison avec la capacité pilotable disponible. Le risque est alors la probabilité que la production renouvelable effective plus la capacité pilotable tombent sous la demande nette. Sans le premier ingrédient, il n'y a rien à évaluer.
+</details>
+
+**3. Pourquoi la contrainte de réserve tournante de l'exercice 1 change-t-elle le résultat économique du dispatch ?**
+
+<details>
+<summary>Réponse</summary>
+
+Parce qu'elle impose de garder de la capacité disponible — non produite — pour couvrir la perte d'une unité. Cette capacité non utilisée se paie : le dispatch ne peut plus se contenter de la centrale la moins chère à chaque heure et doit parfois démarrer un moyen plus coûteux pour disposer de la réserve. La sûreté a un prix, et le modèle le rend visible.
+</details>
+
+**4. Si le score pondéré désigne la stratégie écologique comme « optimale », cela signifie-t-il que l'opérateur doit la choisir ?**
+
+<details>
+<summary>Réponse</summary>
+
+Non. Le score ne fait qu'appliquer les poids et les normes qu'on lui a donnés ; changer ces valeurs peut changer la stratégie désignée. Il rend l'arbitrage explicite et reproductible, ce qui est déjà beaucoup — mais la décision reste politique et économique, pas algorithmique. Confondre les deux revient à faire décider par un paramètre ce qui relève d'un choix assumé.
+</details>
+
+## Pour aller plus loin
+
+- **Le corrigé du même cas** : [`../solution/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb`](../solution/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb) — à consulter après avoir écrit votre version, pour comparer les modélisations plutôt que le code ligne à ligne.
+- **Le cas précédent de la série** : [`Planification-Oncologie-Python`](../../Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb) applique la même architecture par couches à la planification de cures, avec une ontologie RDF, un solveur CP-SAT et un modèle probabiliste.
+- **Le jumeau Python** → [CaseStudy-04-Reseau-Electrique-Intelligent-Python](CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb) — le même carnet, en Python.
+- **Jumeau C#** → [CaseStudy-04-Reseau-Electrique-Intelligent-CSharp](CaseStudy-04-Reseau-Electrique-Intelligent-CSharp.ipynb) — le même carnet, porté en C#.
+- **Séries d'origine des briques** : [Search](../../../Search/README.md) pour la programmation par contraintes et la recherche, [Probas](../../../Probas/README.md) pour les modèles bayésiens et la propagation d'incertitude, [SymbolicAI](../../../SymbolicAI/README.md) pour la représentation des connaissances.
+- **Prolongements directs du jumeau** : contraintes de rampe et coûts de démarrage s'ajoutent en CP-SAT ; une corrélation inter-horaire change la loi du modèle probabiliste ; un stockage ajoute une variable d'état entre les heures. Chacun est un exercice de modélisation à part entière.
+
+Ce carnet Rust suit le même fil pédagogique que son jumeau Python, dont il reprend les sorties texte à l'identique.",,,,,,,,0f6c340cf767fb7f,,,,,,,,,,,,,,,
