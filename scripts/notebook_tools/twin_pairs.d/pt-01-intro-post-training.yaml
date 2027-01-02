@@ -1,0 +1,11 @@
+- name: "PT-01-intro_post_training"
+  family: "GenAI/PostTraining"
+  python: MyIA.AI.Notebooks/GenAI/PostTraining/PT-01-intro_post_training-Python.ipynb
+  rust: MyIA.AI.Notebooks/GenAI/PostTraining/PT-01-intro_post_training-Rust.ipynb
+  parity_level: semantic
+  known_differences:
+    - "Page theorique sans calcul : les trois figures sont des SVG ecrits a la main et les deux formes du tableau sont calculees au caractere pres ; les trois exercices sont des stubs en Option vide, comme les None de la source."
+  engines:
+    python: {engine: "matplotlib, numpy, pandas", entry: "matplotlib.pyplot, numpy, pandas.DataFrame"}
+    rust: {engine: "bibliotheque standard Rust", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+  implementation_independence: distinct-engines
