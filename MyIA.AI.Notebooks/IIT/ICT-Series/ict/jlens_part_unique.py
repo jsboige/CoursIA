@@ -6,6 +6,25 @@ correlates of the J-space in large language models » (arXiv:2612.38943,
 23/12/2026), dans la seule partie qui ne demande **aucune carte GPU** : le
 banc de la part unique et son **temoin « cerveau simule »**.
 
+**Ce que ce module ne fait pas : il ne calcule aucun jacobien.** Le J-space
+du papier est l'espace ** defini par la lentille jacobienne** — « l'ensemble
+des representations reportables que cet outil isole » (Gurnee et al., 2026,
+cites par Orhan et al., p. 2). Ici, les directions « J » sont produites par
+*gradient pursuit* sur une structure **fabriquee** : ce module est un
+**simulateur du protocole** (les trois bandes, le gain, les temoins), pas une
+lecture d'un modele reel.
+
+L'**instrument reel est deja dans ce depot** : `ict/jlens_scales.py`
+(registre des sept dorsales et de leurs ajustements),
+`scripts/extract_jlens_fidelity.py` et `scripts/extract_jlens_traces.py`
+(llecture de la lentille jacobienne), et les calibrations
+`traces/calib_jlens_*.npz` commitees pour 1,7B / 2B / 8B / 9B / 27B. La
+tranche « lectures reelles » de #36552 doit **consommer ces organes**, pas
+reimplementer la lentille. Une seule porte reste ouverte, et elle est notee
+dans le depot : l'API `jlens` n'expose pas la decomposition spectrale du
+jacobien (`scripts/extract_jlens_traces.py`, point 3 ouvert) — c'est la que
+se joue l'acces aux directions.
+
 Trois bandes entrent dans le modele, chacune avec **un seul parametre libre**
 (l'echelle de sa similarite predite) :
 
