@@ -1,0 +1,11 @@
+date: '2027-01-02'
+by: myia-po-2023:CoursIA
+python_sha: bc85663bbd90fc36eb0ca9bd36e5d5fd8b768112
+csharp_sha: 8ee239280cd35e430104ce5428e7c25b90c48b35
+content_python_sha: c2157c56a5a0d89803bed4bc62d6669e8ba8d56672f26708cccc114f2879f4ad
+content_csharp_sha: 26f8cb2ec6ffd610382644c6cfe00f0e4db20815334d0e6311ba3e428a16dbac
+reason: Retrait d une reference de cycle dans un commentaire C# ; code executable
+  inchange, sorties reexecutees equivalentes a la base hors fins de ligne, Python
+  inchange. Le socle causal et les differences from-scratch et IKVM/JPype restent
+  ceux du registre.
+audit_kind: manual
