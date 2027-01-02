@@ -69,6 +69,10 @@ DEFAULT_PAGES = (
     "/",
     "/MyIA.AI.Notebooks/index.html",
     "/docs/parcours.html",
+    # Page d'accueil du parcours phare (#27554, pli 3.3) : ses propres liens
+    # -- un carnet et un bouton de lancement par module -- sont sondes comme
+    # ceux des autres pages critiques.
+    "/docs/curriculum/parcours-phare-accueil.html",
     "/COURSE_CATALOG.generated.html",
     # Les 16 README de series (#10921, sous-grain garde/series, 2026-11-10) :
     # la mesure qui fonde cette extension y a trouve 54 liens casses sur 674
