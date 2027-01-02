@@ -357,6 +357,10 @@ class Plan:
     code_cells: list[tuple[str, int, str]] = field(default_factory=list)
     outputs: list[tuple[str, int, str]] = field(default_factory=list)
     fragmented: list[tuple[str, int]] = field(default_factory=list)
+    # #32047 point 6 : fichiers citant le nom nu d'un stem hors grammaire
+    # dont le basename n'est PAS unique -- jamais reecrits, liste a traiter
+    # a la main, sortie en erreur tant que la liste n'est pas vide.
+    bare_name_pending: list[tuple[str, str]] = field(default_factory=list)
 
 
 def ref_forms(old_rel: str, new_rel: str) -> RefForms:
@@ -387,6 +391,35 @@ def _tail_of(stem: str) -> str:
         if low.endswith(t):
             return stem[-len(t):]
     return ""
+
+
+def bare_name_pending(f: RefForms) -> bool:
+    """#32047 point 6 : stem hors de toute grammaire porteuse (ni index de
+    tete, ni prefixe legacy, ni mot+index) dont le basename n'est pas unique
+    dans le depot. Ses formes courtes ne sont ni portantes ni refusables
+    par motif : l'organe les liste et sort en erreur (voir scan_referents)."""
+    return not f.unique_name and not (
+        STEM_RE.match(f.stem) or INDEXED_RE.match(f.stem)
+        or LEGACY_PREFIX_RE.match(f.stem) or WORD_INDEX_RE.match(f.stem))
+
+
+def bare_name_citations(f: RefForms, raw: str) -> bool:
+    """#32047 point 6 : le texte cite-t-il le nom de fichier ou le nom nu
+    d'un stem en attente (`bare_name_pending`) ? Meme garde de frontieres
+    que `build_patterns` (stem nu : ni mot, ni `/` a droite)."""
+    if not bare_name_pending(f):
+        return False
+    return bool(re.search(r"(?<![\w-])" + re.escape(f.filename) + r"(?![\w-])", raw)
+                or re.search(r"(?<![\w-])" + re.escape(f.stem) + r"(?![\w/-])", raw))
+
+
+def note_bare_name_citations(plan: Plan, forms_list: list[RefForms], rel: str,
+                             raw: str) -> None:
+    """#32047 point 6 : consigne dans le plan les fichiers citant un stem
+    en attente (nom de fichier ou nom nu) -- jamais reecrits."""
+    for f in forms_list:
+        if bare_name_citations(f, raw):
+            plan.bare_name_pending.append((rel, f.stem))
 
 
 def build_patterns(forms_list: list[RefForms]) -> list[tuple[RefForms, re.Pattern[str], str, str]]:
@@ -423,6 +456,20 @@ def build_patterns(forms_list: list[RefForms]) -> list[tuple[RefForms, re.Patter
             # le stem (`Path('../<nom>')`) le recoifferait en nom de fichier,
             # chemin mort.
             pairs.append((f.filename, new_stem + ".ipynb"))
+        elif f.unique_name and f.stem.count("-") >= 2:
+            # #32047 point 6 (decision ai-01 01/01) : stem hors grammaire a
+            # au moins trois jetons (ex. `ICT-Life-SubstratCertifie-Python`)
+            # -- nom de fichier ET nom nu portants quand le basename est
+            # unique dans le depot. Moins de trois jetons (`Introduction`,
+            # `Introduction-CSharp`) : le nom nu reste un mot courant, la
+            # forme complete seule (#28490). Sans unicite mesuree,
+            # `bare_name_pending` liste les fichiers et fait sortir en
+            # erreur : jamais de reecriture ambiguë.
+            pairs += [
+                (f.filename, new_stem + ".ipynb"),
+                (f.stem, new_stem),
+                (f.urlencoded, new_stem.replace(" ", "%20")),
+            ]
         if old_tail:
             pairs.append((f.abbrev + old_tail,
                           _new_abbrev(f) + _tail_of(new_stem)))
