@@ -2,6 +2,8 @@
   family: IIT/ICT-Series
   python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14b-ReversibilityBudget-Python.ipynb
   csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14b-ReversibilityBudget-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14b-ReversibilityBudget-Rust.ipynb
   parity_level: semantic
   known_differences:
     - "Enregistrement de livraison (myia-ai-01:vllm, harnais nb_coder stages 0-5) : portage C# de ICT-14b-ReversibilityBudget-Python.ipynb. Execution reelle sur kernel .net-csharp : 8 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957). Parite semantic : portage ecrit a la main des deux cotes, sans moteur externe nommable (le niveau natif des deux cotes en exige un par cote). Aucun verdict de pont porte : jugement de premiere main, laisse a la review."
+    - "Cote Rust ajoute (myia-po-2027:CoursIA-2, #35732, spec v2 du 30/12) : portage std seul de ICT-14b-ReversibilityBudget-Python.ipynb, 31 cellules dont 9 de code, toutes executees sous evcxr sans erreur. Generateur xoshiro256** au lieu de PCG64 numpy : les cellules aleatoires (5, 9, 15, 18) portent des invariants (plages et verdicts), pas des valeurs a l'octet pres ; les cellules deterministes (sanity check, section 4 bis) reprennent les neuf lignes a l'identique. P1 PASS (tau=-0.833, p=0.002), P2 DISSOCIATION (tau=-0.333), P3 PASS (0.300 -> 0.000). Conformite : 9 mesures dans rust_conformance.d/ict-14b-reversibilitybudget.yaml."

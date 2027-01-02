@@ -1,0 +1,158 @@
+# Conformité différentielle de ICT-14b-ReversibilityBudget (portage Rust, #35732).
+#
+# Écrite à la livraison depuis les sorties COMMITÉES des trois carnets :
+# correspondance par index de cellule (le portage Rust garde la structure du
+# jumeau Python), égalité stricte du texte sur les cellules déterministes
+# (sanity check §2, section §4 bis : perturbations imposées, aucune valeur
+# tirée). Les cellules aléatoires (9, 15, 18) portent un contrat d'invariants
+# déclaré par la spec v2 du 30/12 : générateur xoshiro256** au lieu de PCG64
+# numpy, seuls les invariants (plages, signes, verdicts) sont jugés — le côté
+# Rust y est déclaré absent avec la raison, comme dans les entrées précédentes
+# à contrat d'invariants. Le côté C# est comparé où sa cellule alignée imprime
+# le même texte (fins de ligne CRLF du noyau .NET neutralisées par `text_lf`),
+# sinon déclaré absent avec l'écart mesuré (virgules décimales, annotations
+# d'API). La cellule 3 n'imprime ni version de bibliothèque côté Rust.
+
+- name: "ICT-14b-ReversibilityBudget"
+  family: "IIT/ICT-Series"
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14b-ReversibilityBudget-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14b-ReversibilityBudget-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14b-ReversibilityBudget-Rust.ipynb
+  measures:
+    - id: c3_api
+      description: "Inventaire de l'API du budget (cellule 3), les six noms OK sur Python et Rust"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "(?s:sample_ball\\s+OK.+?covariation_with_ews\\s+OK)"
+          transform: text_lf
+        rust:
+          cell: 3
+          pattern: "(?s:sample_ball\\s+OK.+?covariation_with_ews\\s+OK)"
+          transform: text_lf
+        csharp:
+          absent: "La cellule C# 3 diffère du texte Python (annotations d'API entre parenthèses, « inliné » / « absent » pour deux noms, et une ligne de version de runtime) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_sanity
+      description: "Sanity check §2 (cellule 5), texte identique Python et Rust (capture arretée au verdict, le résultat de fin de cellule Rust est exclu)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\A\\s*(.*VERDICT SANITY : PASS \\(4/4 attestations conformes aux attendus nommes\\))"
+          transform: text_lf
+        rust:
+          cell: 5
+          pattern: "\\A\\s*(.*VERDICT SANITY : PASS \\(4/4 attestations conformes aux attendus nommes\\))"
+          transform: text_lf
+        csharp:
+          absent: "La cellule C# 5 diffère du texte Python (virgules décimales « 1,0000 », attendus « 1 » / « 0 » et tolérance « 1E-06 » au lieu de « 1e-06 ») : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c9_p1
+      description: "P1 sur S2 (cellule 9) : pli de May ; côté Rust à invariants déclarés par la spec"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?m:^c_fold \\(modele de May\\) = 2\\.6043$)"
+          transform: text_lf
+        rust:
+          absent: "contrat a invariants declare par la spec (#35732, Tolerances, cellule 9) : invariants du carnet Rust : c_fold in [1.3, 5.21], tau et p dans [-1, 1] / [0, 1] ; verdict P1 PASS mesure (tau=-0.833, p=0.002)."
+        csharp:
+          absent: "La cellule C# 9 n'est pas mesurée dans cette entrée (contrat d'invariants porté par la spec pour les cellules aléatoires) ; la comparaison porte sur le pli Python, le Rust étant jugé sur ses invariants."
+    - id: c12_trois_mesures
+      description: "Section §4 bis (cellule 12), texte identique sur les trois côtés (capture arrêtée à la dernière ligne de trace, le résultat de fin de cellule Rust est exclu)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "\\A\\s*(.*\\|premier passage - maintien\\| = 0\\.0000)"
+          transform: text_lf
+        rust:
+          cell: 12
+          pattern: "\\A\\s*(.*\\|premier passage - maintien\\| = 0\\.0000)"
+          transform: text_lf
+        csharp:
+          cell: 12
+          pattern: "\\A\\s*(.*\\|premier passage - maintien\\| = 0\\.0000)"
+          transform: text_lf
+    - id: c15_p2
+      description: "P2 sur S4 (cellule 15) : trois régimes ; côté Rust à invariants déclarés par la spec"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(?m:^mitotique \\(S4 agent\\)\\s+sigma =\\s+0\\.0000\\s+B_state = 0\\.950$)"
+          transform: text_lf
+        rust:
+          absent: "contrat a invariants declare par la spec (#35732, Tolerances, cellule 15) : invariants du carnet Rust : sigma et B_state dans [0, 1] par regime ; verdict P2 DISSOCIATION mesure (tau=-0.333, p=0.602)."
+        csharp:
+          absent: "La cellule C# 15 diffère du texte Python (virgules décimales, valeurs B_state 0,925 / 0,725 / 0,975) : côté déclaré absent, mesuré à la génération ; le Rust est jugé sur ses invariants."
+    - id: c18_p3
+      description: "P3 sur S3 (cellule 18) : pré/post-convergence ; côté Rust à invariants déclarés par la spec"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m:^B_state post-convergence \\(depuis monoculture\\)\\s+= 0\\.000$)"
+          transform: text_lf
+        rust:
+          absent: "contrat a invariants declare par la spec (#35732, Tolerances, cellule 18) : invariants du carnet Rust : B_state pre et post dans [0, 1], post < pre ; verdict P3 PASS mesure (0.300 -> 0.000)."
+        csharp:
+          absent: "La cellule C# 18 diffère du texte Python (virgules décimales, B_state pre = 0,167) : côté déclaré absent, mesuré à la génération ; le Rust est jugé sur ses invariants."
+    - id: c22_exercice_1
+      description: "En-tête de l'exercice 1 (cellule 22), ligne « Exercice a completer » identique sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m:^Exercice a completer\\r?$)"
+          transform: text_lf
+        csharp:
+          cell: 22
+          pattern: "(?m:^Exercice a completer\\r?$)"
+          transform: text_lf
+        rust:
+          cell: 22
+          pattern: "(?m:^Exercice a completer\\r?$)"
+          transform: text_lf
+    - id: c24_exercice_2
+      description: "En-tête de l'exercice 2 (cellule 24), ligne « Exercice a completer » identique sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "(?m:^Exercice a completer\\r?$)"
+          transform: text_lf
+        csharp:
+          cell: 24
+          pattern: "(?m:^Exercice a completer\\r?$)"
+          transform: text_lf
+        rust:
+          cell: 24
+          pattern: "(?m:^Exercice a completer\\r?$)"
+          transform: text_lf
+    - id: c26_exercice_3
+      description: "En-tête de l'exercice 3 (cellule 26), ligne « Exercice a completer » identique sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "(?m:^Exercice a completer\\r?$)"
+          transform: text_lf
+        csharp:
+          cell: 26
+          pattern: "(?m:^Exercice a completer\\r?$)"
+          transform: text_lf
+        rust:
+          cell: 26
+          pattern: "(?m:^Exercice a completer\\r?$)"
+          transform: text_lf
