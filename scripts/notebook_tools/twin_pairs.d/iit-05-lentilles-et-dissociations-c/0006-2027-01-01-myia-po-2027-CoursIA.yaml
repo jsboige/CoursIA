@@ -1,0 +1,11 @@
+date: '2027-01-01'
+by: myia-po-2027:CoursIA
+python_sha: 2087a80d7fef053c590e1283aa8869ababe80796
+csharp_sha: 0a401da27346311e0d929a33b1401a1281f2bd25
+content_python_sha: f473c0ca21120e4e34ad3e55c2bae294ae7997ff18253378066c096e75f502cc
+content_csharp_sha: eeaf0bf9433f1adde695ce9990247e583d9982763fce18ff662c2ba7bcecccb8
+rust_sha: bc18315aaf203109b7b5a68a1f6f21a39a7320d1
+content_rust_sha: cd616609a2e19a1a1aedb374f3555716854bc875a8495381fb5e991dd3977b4a
+reason: Reecriture de liens markdown (adresse ICT-08f) dans la cellule de renvoi ;
+  aucune cellule de code ne change, aucune sortie ne change
+audit_kind: manual

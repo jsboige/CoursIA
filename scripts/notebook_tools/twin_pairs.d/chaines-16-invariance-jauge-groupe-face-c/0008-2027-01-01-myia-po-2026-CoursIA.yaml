@@ -1,0 +1,9 @@
+date: '2027-01-01'
+by: myia-po-2026:CoursIA
+python_sha: b4a8d874b9f199b128b917482d8d2ea9eded818e
+csharp_sha: a832fd488628c7577c2a2b2e761ed3afbcde072e
+content_python_sha: c42b62de526232ed843b6bb2f10e7d9a2abde2612bb8ccf692b61eabf380c4bd
+content_csharp_sha: e6142b870e517c9a641410e7414e2cd6a6a084413b06d4ebbe3e18aa6870f522
+reason: Deux blocs de fin identiques ajoutes aux deux jumeaux ; conclusions et controles
+  enregistres compares, code et sorties inchanges.
+audit_kind: manual

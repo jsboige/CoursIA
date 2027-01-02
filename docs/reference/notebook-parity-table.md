@@ -1,6 +1,6 @@
 # Table de parité cross-série — notebooks Python ⇄ .NET
 
-> REFERENCE — vivante — dernière révision 2026-12-18
+> REFERENCE — vivante — dernière révision 2026-12-31
 
 > **Statut (2026-07-20)** : document de **cartographie** créé le 2026-07-03 (PR po-2023 C202) en
 > contribution à l'EPIC **#4956** « Parité .NET ⇄ Python des séries de notebooks »
@@ -80,7 +80,7 @@ potentielle** pour les workers qui piochent dans le pool cross-lane
 | **SymbolicAI/Tweety** | `MyIA.AI.Notebooks/SymbolicAI/Tweety/` | ≈11 | **P-CS** | cs-ipy (IKVM) | D-facile | jurisprudence #4667 (IKVM 11 ↔ Java 15) | po-2026 | **Coquille qui a cédé** — référence pour IKVM |
 | **SymbolicAI/SemanticWeb** | `MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/` | ≈10 | **P-CS** | cs-ipy (dotNetRDF) | D-facile | NuGet dotNetRDF | po-2025 | Mandat #4956 : « bien balisé » |
 | **SymbolicAI/Planners** | `MyIA.AI.Notebooks/SymbolicAI/Planners/` | ≈8 | **P-NS** | py-ipy (wrappers) | D-facile | PythonNet wrappers | po-2025 | Mandat #4956 : « pas de blocage, surtout des wrappers » |
-| **SymbolicAI/SMT (Z3)** | `MyIA.AI.Notebooks/SymbolicAI/SMT/` | ≈10 | **P-CS** | cs-ipy (Microsoft.Z3 NuGet) + py-ipy | D-facile | NuGet Microsoft.Z3 (#1206) | po-2025 | Cible `Z3.Linq` série #4677 en cours, **D-facile** |
+| **SymbolicAI/SolveursSMT (Z3)** | `MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/` | ≈10 | **P-CS** | cs-ipy (Microsoft.Z3 NuGet) + py-ipy | D-facile | NuGet Microsoft.Z3 (#1206) | po-2025 | Cible `Z3.Linq` série #4677 en cours, **D-facile** |
 | **SymbolicAI/SmartContracts** | `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/` | ≈8 | **P-NS** | cs-ipy (.NET) | D-fort | Nethereum + foundry existant | po-2025 | Mandat #4956 : « morceau conséquent », scoping dédié marathon |
 | **ML/ApprentissageSymbolique** | `MyIA.AI.Notebooks/ML/ApprentissageSymbolique/` | ≈5 | **P-NS** | py-ipy | D-os | effort dédié marathon (comme GT) | (à assigner) | Mandat #4956 : « effort dédié, à grignoter petit à petit » |
 | **SymbolicAI/Neurosymbolic-EML** | `MyIA.AI.Notebooks/SymbolicAI/Neurosymbolic-EML/` | ≈5 | **P-NS** | py-ipy | D-os | effort dédié | (à assigner) | Idem SymbolicLearning — os dur |

@@ -23,7 +23,7 @@ Aucune paire n'est significativement différente (alpha=0.05). Les 3 paradigmes 
 
 - **Kronos ↔ M15 (n=45, propre)** : la comparaison centrale. La difference moyenne appariée est −0.00047 (M15 0.05 points de % plus négatif), CI95 chevauche 0 largement, t=−0.112 (p=0.91). Le fine-tuning LSTM **ne change pas** l'edge directionnel relativement au zero-shot Kronos.
 - **Picture 3-voies cohérente** : Chronos↔Kronos et Chronos↔M15 tout aussi non significatifs. Quelle que soit la méthode de prévision (langage-TS pré-entraîné, AR OHLCV, ou LSTM fine-tuned sur le log-return), l'edge directionnel atterrit au même endroit (~−0.03, reliably sous majority).
-- **Reinforce #1409** : la conclusion capability-core (l'alpha vient de **politiques d'action** L4-DT, pas de prévision de direction prix) est désormais étayée à **deux niveaux statistiques** — (1) chaque rung est SIG-nég vs majority (seed-level, c.902/c.904), (2) aucun rung n'en bat un autre (paired cross-rung, ce cycle). L'absence d'edge directionnel n'est pas un artefact d'un paradigme particulier ; elle est **robuste à travers les paradigmes**.
+- **Reinforce #1409** : le constat (pas d'alpha par la prévision de direction prix) est désormais étayé à **deux niveaux statistiques** — (1) chaque rung est SIG-nég vs majority (seed-level, c.902/c.904), (2) aucun rung n'en bat un autre (paired cross-rung, ce cycle). L'absence d'edge directionnel n'est pas un artefact d'un paradigme particulier ; elle est **robuste à travers les paradigmes**.
 
 ## Méthode
 
@@ -42,4 +42,4 @@ Test **apparié par (symbole, horizon, seed)** sur les edges par seed **déjà c
 - Seed-level one-sample (par rung vs majority) : [`kronos_zeroshot/seed_significance_verdict.md`](../kronos_zeroshot/seed_significance_verdict.md) (c.902) · [`m15_lstm_etf/seed_significance_verdict.md`](../m15_lstm_etf/seed_significance_verdict.md) (c.904).
 - C893-L : gate cross-seed inopérant pour zero-shot déterministes (Chronos std_edge=0).
 - C897-L : Kronos/M15 stochastiques → std_edge>0 → VRAI test (et vraie variance appariée ici).
-- Spin-out : #8607. Epic parent : #1409 (capability-core, alpha = politiques d'action L4-DT).
+- Spin-out : #8607. Epic parent : #1409 (capability-core).

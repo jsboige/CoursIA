@@ -33,7 +33,7 @@ l'Epic #24838 sanctionne « `.lean` quand c'est possible » (veto notebooks du
 | `Linear/Polynomes.lean` | facteur linéaire et zéro, nombre de zéros, division, factorisations sur `ℂ` et sur `ℝ` | 4.6, 4.8, 4.9, 4.12-4.16 |
 | `Linear/Eigenvalues.lean` | sous-espaces invariants, valeurs et vecteurs propres, existence sur `ℂ`, polynôme minimal | 5.1, 5.2, 5.5, 5.8, 5.11, 5.12, 5.15-5.19, 5.22, 5.27 |
 | `Linear/ProduitScalaire.lean` | produit scalaire dans la convention d'Axler, norme, orthogonalité, Cauchy–Schwarz, familles orthonormées | 6.2, 6.6-6.14, 6.17, 6.21, 6.22 |
-| `Linear/OperateursProduitScalaire.lean` | adjoint, opérateurs auto-adjoints et normaux, théorème spectral, trois exemples, opérateurs positifs, isométries et unitaires, valeurs singulières | 7.1, 7.5, 7.6, 7.9, 7.10, 7.12, 7.14, 7.16, 7.18-7.23, 7.26, 7.27, 7.29, 7.30, 7.31 (sens (c) ⇒ (a)), 7.33, 7.34, 7.38 (sens (a) ⇒ (b) et (f) ⇒ (a)), 7.43, 7.44, 7.49 ((a) ⇔ (b) ⇔ (c)), 7.51, 7.53 ((a) ⇔ (b)), 7.64 (b), 7.65, 7.68 (a), 7.69 (sens direct), exercice 7E.2 |
+| `Linear/OperateursProduitScalaire.lean` | adjoint, opérateurs auto-adjoints et normaux, théorème spectral, trois exemples, opérateurs positifs, isométries et unitaires, valeurs singulières, normes d'opérateurs, norme = racine de la plus grande valeur propre de `T* ∘ₗ T` | 7.1, 7.5, 7.6, 7.9, 7.10, 7.12, 7.14, 7.16, 7.18-7.23, 7.26, 7.27, 7.29, 7.30, 7.31 (sens (c) ⇒ (a)), 7.33, 7.34, 7.38 (sens (a) ⇒ (b) et (f) ⇒ (a)), 7.43, 7.44, 7.49 ((a) ⇔ (b) ⇔ (c)), 7.51, 7.53 ((a) ⇔ (b)), 7.64 (b), 7.65, 7.68 (a), 7.69 (sens direct), exercice 7E.2, 7.70, 7.86, exercices 7F.1 et 7F.5, 7.82, 7.84, 7.85 |
 | `Linear.lean` | agrégateur racine | — |
 
 Les compagnons `LINEAR-01` (chapitres 1-2) et `LINEAR-02` (applications
@@ -85,19 +85,11 @@ Les **exercices** sont des sorry-cibles documentées (mandat user 2026-11-03) :
 énoncés sous numéro Axler, docstring `Cible prover : <niveau> — <tenté>`,
 jamais certifiées.
 
-- `exercice_1B_3` (existence + unicité d'un antécédent par dilatation) ;
-- `exercice_2A_13` (familles translatées dépendantes) ;
-- `exercice_2C_12` (dim 8 = 3 + 5, supplémentaires) ;
-- `exercice_2C_13` (dim 9, deux sous-espaces de dim 5 s'intersectent) ;
-- `exercice_3C_5` (formes matricielles d'une application linéaire : bases
-  rendant la matrice diagonale à `dim range T` uns) ;
-- `exercice_3C_16` (rang 1 ssi la matrice est un produit extérieur `c dᵀ`) ;
-- `exercice_3C_17` (équivalence des caractérisations de l'injectivité par
-  les colonnes et les lignes de ℳ(T)).
+- `exercice_1B_3` (existence + unicité d'un antécédent par dilatation).
 
-**Compte** : 7 `sorry` distincts (mode `real`), mesuré par
+**Compte** : 1 `sorry` distinct (mode `real`), mesuré par
 `python scripts/lean/count_code_sorry.py --json` (champ
-`distinct_code_sorry`) — baseline CI `7` dans `scripts/lean/ci_lakes.json`.
+`distinct_code_sorry`) — baseline CI `1` dans `scripts/lean/ci_lakes.json`.
 Les théorèmes du texte (tous les numéros ci-dessus) sont délégués ou prouvés,
 zéro sorry.
 
@@ -111,7 +103,7 @@ un gap tant que la tranche n'est pas déclarée (organ
 ## CI
 
 Lake déclaré dans `scripts/lean/ci_lakes.json` (`linear`,
-`sorry-baseline: "7"`, `sorry-filter-mode: "real"`) et câblé dans la matrice
+`sorry-baseline: "1"`, `sorry-filter-mode: "real"`) et câblé dans la matrice
 `lean-ci-matrix.yml` (chemins du répertoire, blocs push + PR).
 
 ## Build local

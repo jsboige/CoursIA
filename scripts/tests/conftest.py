@@ -139,6 +139,27 @@ class GhTokenEnv:
 
 
 @pytest.fixture
+def artefact_simule(monkeypatch):
+    """La SOURCE de l'etat de presence est SIMULEE : aucun processus ne sort.
+
+    La lecture de l'artefact (#29540) -- la liste des fichiers **suivis** du
+    depot, lue par `git ls-files` -- est une lecture de **source**. Un test
+    dont les sources sont simulees (`forbid_shell_escape`) ne peut pas la
+    laisser sortir : la source est simulee ici, a la couture meme de la
+    lecture.
+
+    La liste simulee est **vide** : elle vaut « aucune mesure », et l'etat de
+    presence reste muet -- exactement ce que l'artefact declare quand la
+    mesure n'a pas ete prise. Un test qui veut mesurer passe la liste qu'il
+    veut au parametre `artefact` de l'appel (le contrat d'injection).
+    """
+    import check_lane_claim
+
+    monkeypatch.setattr(check_lane_claim, "_git_tracked_files",
+                        lambda repo_root: [])
+
+
+@pytest.fixture
 def gh_token_env():
     """Capture et restaure ``GH_TOKEN`` autour du test (#21994)."""
     env = GhTokenEnv(os.environ.get("GH_TOKEN"))

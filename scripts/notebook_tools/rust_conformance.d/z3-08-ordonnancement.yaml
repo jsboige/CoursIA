@@ -28,10 +28,10 @@
 # Le fichier n'est jamais réécrit par l'outil une fois présent : une divergence
 # qui traduit un écart d'API documenté se corrige À LA MAIN, avec son motif.
 - name: "Z3-08-Ordonnancement"
-  family: "SymbolicAI/SMT/Z3-API"
-  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-08-Ordonnancement-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-08-Ordonnancement-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-08-Ordonnancement-Rust.ipynb
+  family: "SymbolicAI/SolveursSMT/Z3"
+  python: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-08-Ordonnancement-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-08-Ordonnancement-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-08-Ordonnancement-Rust.ipynb
   measures:
     - id: c3_text
       description: "Sortie de la cellule 3 (instance 3 jobs x 2 machines), texte identique au jumeau Python"

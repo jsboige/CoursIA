@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 import sys
+import types
 from pathlib import Path
 from unittest.mock import patch
 
@@ -374,3 +375,176 @@ def test_table_verdict_reads_the_quarter_threshold():
     assert table_verdict(["unmeasured"])["conclusion"] == "sans_conclusion"
     assert table_verdict(["unmeasured"] * 2 + ["proved"] * 6)["conclusion"] == "conclusion"
     assert table_verdict(["unmeasured"] * 3 + ["proved"] * 6)["conclusion"] == "sans_conclusion"
+
+
+# --- #35514 : le motif d'admission passe par un CANAL STRUCTURE ----------
+#
+# Mesure du 01/01/2027 (organe confine, `scripts/lean/lean_exec.py run
+# --cap 0`) : le refus est nomme — « machine-wide cap 0: native population 0
+# + requested budget 2 > cap », sortie 125, statut `refused`. Ce motif
+# contient un point : la regexe qui le lisait DANS la phrase anglaise du
+# message FINAL VERIFY s'arretait au premier point et perdait la fin de la
+# cause — le tableau pouvait alors dire « non mesure » sans dire pourquoi.
+# Le motif voyage desormais sur une ligne a part, ecrite par le lanceur.
+
+REAL_ADMISSION_REASON = (
+    "machine-wide cap 0: native population 0 + requested budget 2 > cap"
+)
+
+
+def test_structured_refusal_reason_is_read_without_any_prose():
+    stdout = (
+        "[BG] RESULT_SUCCESS False\n"
+        "[BG] RESULT_UNMEASURED_REASON " + REAL_ADMISSION_REASON + "\n"
+        "[BG] FINAL ok=False kind=unmeasured sorry_after=1 elapsed=2.0\n"
+        "[BG] EXIT code=0\n"
+    )
+    completed = fleet_bench.subprocess.CompletedProcess(
+        args=[], returncode=0, stdout=stdout)
+    with patch.object(fleet_bench.subprocess, "run", return_value=completed):
+        arm = fleet_bench._launch_arm("baseline", 0, "local", 1, 10)
+    assert arm["result_kind"] == "unmeasured"
+    assert arm["unmeasured_reason"] == REAL_ADMISSION_REASON
+
+
+def test_structured_refusal_reason_wins_over_the_truncated_prose():
+    stdout = (
+        "[BG] RESULT_UNMEASURED_REASON " + REAL_ADMISSION_REASON + "\n"
+        "[BG] FINAL ok=False kind=unmeasured sorry_after=1 elapsed=2.0\n"
+        "FINAL VERIFY ORGAN_REFUSED: no build was run. Admission refused by "
+        "the organ: machine-wide cap 0. Original restored; candidate "
+        "archived as scaffold patch: /tmp/candidate.patch\n"
+        "[BG] EXIT code=0\n"
+    )
+    completed = fleet_bench.subprocess.CompletedProcess(
+        args=[], returncode=0, stdout=stdout)
+    with patch.object(fleet_bench.subprocess, "run", return_value=completed):
+        arm = fleet_bench._launch_arm("baseline", 0, "local", 1, 10)
+    assert arm["unmeasured_reason"] == REAL_ADMISSION_REASON
+
+
+def test_the_structured_reason_reaches_the_table_verdict():
+    payload = {
+        "arms": [{
+            "arm": "baseline", "provider": "local", "status": "runner_error",
+            "success": False, "result_kind": "unmeasured",
+            "unmeasured_reason": REAL_ADMISSION_REASON,
+        }],
+        "comparison": {"status": "measured"},
+    }
+    verdict = fleet_bench._apply_table_verdict(payload)
+    assert verdict["raisons_refus"] == [REAL_ADMISSION_REASON]
+def _bench_args(demo_id: int = 66) -> types.SimpleNamespace:
+    return types.SimpleNamespace(
+        demo_id=demo_id, baseline_provider="local", iterations=1,
+        timeout_s=1.0, probe_timeout_s=0.1,
+    )
+
+
+def _patch_tree_lock(monkeypatch, tmp_path) -> None:
+    """Le verrou d'arbre est neutralise : le temoin mesure l'orchestration."""
+    import prover.tree_lock as tree_lock
+
+    monkeypatch.setattr(tree_lock, "find_lean_project_root", lambda target: tmp_path)
+    monkeypatch.setattr(tree_lock, "acquire_tree_lock",
+                        lambda root, demo_id: (tmp_path / "verrou", "verrou de test"))
+    monkeypatch.setattr(tree_lock, "release_tree_lock", lambda lock_path: None)
+
+
+def _arm(arm: str, success: bool, error_code: str | None = None,
+         result_kind: str = "no_progress") -> dict:
+    return {"arm": arm, "provider": "local", "status": "completed",
+            "success": success, "error_code": error_code,
+            "proof_success": success, "elapsed_s": 1.0,
+            "result_kind": result_kind, "unmeasured_reason": None}
+
+
+def test_fleet_arm_is_attempted_even_when_the_baseline_fails(tmp_path, monkeypatch):
+    """L'echec du baseline n'annule pas la mesure du bras fleet.
+
+    Mesure du 2026-12-31 (campagne #31453) : sur 7 cellules de campagne sur
+    8, le baseline echouait en PROOF_NOT_VERIFIED et le bras fleet n'etait
+    jamais lance -- le tableau perdait le bras de pointe, dont la mesure ne
+    depend pas du baseline. Temoin : ce test echoue sur l'instrument
+    d'avant la correction.
+    """
+    target = tmp_path / "target.lean"
+    target.write_bytes(b"theorem original : True := by\n  sorry\n")
+    calls = []
+
+    def fake_launch(arm, demo_id, provider, iterations, timeout_s,
+                    endpoint=None, token=None, lock_owner_pid=None):
+        calls.append(arm)
+        if arm == "baseline":
+            return _arm("baseline", False, "PROOF_NOT_VERIFIED")
+        return _arm("fleet", True, None, result_kind="proved")
+
+    monkeypatch.setattr(fleet_bench, "_launch_arm", fake_launch)
+    monkeypatch.setattr(fleet_bench, "_validate_demo_target", lambda demo_id: target)
+    monkeypatch.setattr(fleet_bench, "probe_endpoint", lambda *a, **k: None)
+    _patch_tree_lock(monkeypatch, tmp_path)
+
+    payload = {"arms": [], "comparison": {"status": "incomplete"}}
+    with pytest.raises(fleet_bench.BenchError) as error:
+        fleet_bench._execute_comparison(_bench_args(), "http://localhost/v1",
+                                        None, payload)
+
+    assert calls == ["baseline", "fleet"]
+    assert [arm["arm"] for arm in payload["arms"]] == ["baseline", "fleet"]
+    comparison = payload["comparison"]
+    assert comparison["status"] == "partial"
+    assert comparison["paired"] is True
+    assert comparison["arms_status"]["fleet"]["measured"] is True
+    assert comparison["arms_status"]["fleet"]["proved"] is True
+    assert comparison["arms_status"]["baseline"]["measured"] is True
+    assert comparison["arms_status"]["baseline"]["proved"] is False
+    assert comparison["arms_status"]["baseline"]["error_code"] == "PROOF_NOT_VERIFIED"
+    assert error.value.code == "PROOF_NOT_VERIFIED"
+
+
+def test_unreachable_endpoint_keeps_the_baseline_and_names_the_reason(tmp_path, monkeypatch):
+    """Un endpoint injoignable ne perd pas la mesure du baseline deja rendue."""
+    target = tmp_path / "target.lean"
+    target.write_bytes(b"theorem original : True := by\n  sorry\n")
+
+    def fake_launch(arm, demo_id, provider, iterations, timeout_s,
+                    endpoint=None, token=None, lock_owner_pid=None):
+        return _arm(arm, True, None, result_kind="proved")
+
+    def fake_probe(endpoint, token, timeout_s):
+        raise fleet_bench.BenchError("FLEET_ENDPOINT_UNREACHABLE",
+                                      "GET /models a echoue (URLError).")
+
+    monkeypatch.setattr(fleet_bench, "_launch_arm", fake_launch)
+    monkeypatch.setattr(fleet_bench, "_validate_demo_target", lambda demo_id: target)
+    monkeypatch.setattr(fleet_bench, "probe_endpoint", fake_probe)
+    _patch_tree_lock(monkeypatch, tmp_path)
+
+    payload = {"arms": [], "comparison": {"status": "incomplete"}}
+    with pytest.raises(fleet_bench.BenchError) as error:
+        fleet_bench._execute_comparison(_bench_args(), "http://localhost/v1",
+                                        None, payload)
+
+    assert error.value.code == "FLEET_ENDPOINT_UNREACHABLE"
+    assert [arm["arm"] for arm in payload["arms"]] == ["baseline"]
+    comparison = payload["comparison"]
+    assert comparison["status"] == "partial"
+    assert comparison["paired"] is False
+    assert comparison["arms_status"]["fleet"]["measured"] is False
+    assert comparison["arms_status"]["fleet"]["error_code"] == "FLEET_ENDPOINT_UNREACHABLE"
+    assert comparison["arms_status"]["fleet"]["reason"]
+    # Une comparaison sans paire ne fabrique ni parite ni ecart de latence.
+    assert comparison["proof_parity"] is None
+    assert comparison["latency_delta_s_fleet_minus_baseline"] is None
+    assert comparison["latency_improved"] is None
+
+
+def test_comparison_payload_never_fabricates_a_pair():
+    comparison = fleet_bench._comparison_payload(None, None)
+    assert comparison["status"] == "inconclusive"
+    assert comparison["paired"] is False
+    assert comparison["proof_parity"] is None
+    assert comparison["latency_delta_s_fleet_minus_baseline"] is None
+    assert comparison["latency_improved"] is None
+    assert comparison["arms_status"]["baseline"]["measured"] is False
+    assert comparison["arms_status"]["fleet"]["measured"] is False

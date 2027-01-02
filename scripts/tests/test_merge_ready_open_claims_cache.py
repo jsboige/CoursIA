@@ -168,10 +168,16 @@ def test_le_temoin_du_delai_meurt_avec_la_regle(monkeypatch):
     assert runner.received[0][1] is None, runner.received
 
 
-def test_une_seule_lecture_pour_deux_candidats_qui_touchent_le_registre(tmp_path: Path):
+def test_une_seule_lecture_pour_deux_candidats_qui_touchent_le_registre(
+        tmp_path: Path, monkeypatch):
     """Les revendications sont une propriete de l'etat des PRs ouvertes, pas de
     la PR evaluee : deux candidats qui touchent le registre declenchent UNE
     lecture, pas deux. Sans le cache, la passe payait N x 165 s."""
+    # L'index de pile reel attend un `git fetch` reseau sans timeout
+    # (budget 1200 s) : le cache de revendications ne le necessite pas,
+    # on le court-circuite (#36374 -- le test depassait le timeout des
+    # deux cotes, gel ou non).
+    monkeypatch.setattr(mr, "_index_pile", lambda gate, budget: ({}, [], False))
     vue1 = default_view(pr=123, files=(TWIN_FILE,), head=HEAD)
     vue2 = default_view(pr=456, files=(TWIN_FILE,), head=HEAD)
     runner = ScriptedRunner(prs=(123, 456), views={123: vue1, 456: vue2})

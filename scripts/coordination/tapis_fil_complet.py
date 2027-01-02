@@ -50,7 +50,8 @@ CODES_REFUS = ("FIL_ILLISIBLE", "MUR_EPUISE", NON_MESURE)
 
 def confirmer(retenus: list, lecture, lane: str, maintenant: datetime, jours: int,
               echeance: float | None = None, horloge=time.monotonic,
-              appels_max: int = APPELS_MAX, preuve=None, prs_par_issue=None) -> tuple[list, list, list[int], int]:
+              appels_max: int = APPELS_MAX, preuve=None, prs_par_issue=None,
+              artefact=None) -> tuple[list, list, list[int], int]:
     """Re-decide sur le fil complet les candidats RETENUS par la fenetre.
 
     Rend `(confirmes, rejetes, echecs, appels)`. Un candidat dont la fenetre
@@ -99,7 +100,7 @@ def confirmer(retenus: list, lecture, lane: str, maintenant: datetime, jours: in
         code = tapis_reverif._redecrire(e, ouvertes, parents, ctx, fil,
                                          tapis_rapide)
         code = tapis_reprise_livree.decider(e, fil, code, preuve, ouvertes, parents, ctx,
-                                     prs_par_issue)
+                                     prs_par_issue, artefact)
         if code is None:
             confirmes.append(e)
         else:
