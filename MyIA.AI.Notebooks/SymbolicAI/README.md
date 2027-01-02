@@ -6,9 +6,9 @@ pagetitle: "SymbolicAI - Intelligence Artificielle Symbolique"
 
 <!-- CATALOG-STATUS
 series: SymbolicAI
-pedagogical_count: 427
-breakdown: SMT=84, ArgumentAnalysis=82, Lean=75, SemanticWeb=56, SmartContracts=44, Tweety=41, Planners=33, SymPy=9, Clips=2, root=1
-maturity: BETA=406, ALPHA=16, DRAFT=5
+pedagogical_count: 416
+breakdown: SolveursSMT=85, ArgumentAnalysis=84, Lean=61, SemanticWeb=56, SmartContracts=44, Tweety=41, Planners=33, SymPy=9, Clips=2, root=1
+maturity: BETA=394, ALPHA=17, DRAFT=5
 -->
 
 # Intelligence artificielle symbolique — représenter, déduire et prouver

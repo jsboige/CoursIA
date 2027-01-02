@@ -197,22 +197,22 @@ site, et la garde de fraîcheur de la PR compare le reste de la page.
 | Série | Notions citées | Carnets cités / réels | Couverture |
 |---|---|---|---|
 | BioMedecine | 47 / 47 | 3 / 37 | 8 % |
-| Compression | 142 / 142 | 23 / 52 | 44 % |
+| Compression | 142 / 142 | 23 / 54 | 42 % |
 | GameTheory | 194 / 194 | 57 / 331 | 17 % |
-| IIT | 67 / 67 | 16 / 232 | 6 % |
+| IIT | 67 / 67 | 16 / 234 | 6 % |
 | Planners | 111 / 111 | 26 / 34 | 76 % |
-| Probas | 135 / 135 | 34 / 138 | 24 % |
-| SciencesCalcul (`sciencescalcul-mathematiques`) | 25 / 25 | 3 / 287 | 1 % |
+| Probas | 135 / 135 | 34 / 139 | 24 % |
+| SciencesCalcul (`sciencescalcul-mathematiques`) | 25 / 25 | 3 / 293 | 1 % |
 | SciencesCalcul (`sciencescalcul-mathematiques-algebre-lineaire`) | 22 / 22 | 2 / 3 | 66 % |
 | SciencesCalcul (`sciencescalcul-mathematiques-galois`) | 41 / 41 | 5 / 5 | complète |
-| SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | 84 / 84 | 14 / 17 | 82 % |
-| SciencesCalcul (`sciencescalcul-mathematiques-langlands`) | 59 / 59 | 8 / 20 | 40 % |
+| SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | 84 / 84 | 14 / 18 | 77 % |
+| SciencesCalcul (`sciencescalcul-mathematiques-langlands`) | 59 / 59 | 8 / 21 | 38 % |
 | SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | 27 / 27 | 3 / 4 | 75 % |
 | SciencesCalcul (`sciencescalcul-mathematiques-riemann200`) | 154 / 154 | 35 / 35 | complète |
 | SciencesCalcul (`sciencescalcul-physique`) | 100 / 100 | 18 / 49 | 36 % |
-| SciencesCalcul (`sciencescalcul-physique-constructeur`) | 46 / 46 | 12 / 14 | 85 % |
-| SciencesCalcul (`sciencescalcul-physique-echelles`) | 76 / 76 | 12 / 25 | 48 % |
-| SciencesCalcul (`sciencescalcul-physique-information-quantique`) | 29 / 29 | 6 / 22 | 27 % |
+| SciencesCalcul (`sciencescalcul-physique-constructeur`) | 46 / 46 | 12 / 15 | 80 % |
+| SciencesCalcul (`sciencescalcul-physique-echelles`) | 76 / 76 | 12 / 27 | 44 % |
+| SciencesCalcul (`sciencescalcul-physique-information-quantique`) | 29 / 29 | 6 / 23 | 26 % |
 | SciencesCalcul (`sciencescalcul-physique-integrales`) | 49 / 49 | 9 / 13 | 69 % |
 | SciencesCalcul (`sciencescalcul-physique-jauge`) | 37 / 37 | 7 / 16 | 43 % |
 | SciencesCalcul (`sciencescalcul-physique-numerique`) | 24 / 24 | 5 / 7 | 71 % |

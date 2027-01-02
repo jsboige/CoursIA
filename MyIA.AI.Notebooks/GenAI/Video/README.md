@@ -2,9 +2,9 @@
 
 <!-- CATALOG-STATUS
 series: GenAI-Video
-pedagogical_count: 24
-breakdown: Video=24
-maturity: BETA=21, ALPHA=3
+pedagogical_count: 25
+breakdown: Video=25
+maturity: BETA=22, ALPHA=3
 -->
 
 [← Documentation GenAI](../README.md) | [↑ ..](../README.md) | [→ Audio Sync](../Audio/04-Applications/Audio-04-04-Audio-Video-Sync-Python.ipynb)

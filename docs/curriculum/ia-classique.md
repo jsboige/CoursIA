@@ -20,43 +20,43 @@ Algorithmes de recherche classique, satisfaction de contraintes (CSP), résoluti
 
 | Métrique | Valeur |
 |----------|--------|
-| Notebooks | 327 |
+| Notebooks | 329 |
 | PRODUCTION | 0 |
-| BETA | 327 |
+| BETA | 329 |
 | ALPHA | 0 |
 
-## Search/Part1-Foundations (86 notebooks)
+## Search/Part1-Foundations (87 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
-| 1 | [Search-01 : Espaces d'états et formalisation de…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace-CSharp.ipynb) | BETA | Oui |
-| 2 | [Search-01 : Espaces d'états et formulation de problèmes](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace-Python.ipynb) | BETA | Oui |
-| 3 | [Search-01 : Espaces d'états et formalisation de…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace-Rust.ipynb) | BETA | Oui |
-| 4 | [Search-02-Uninformed (C#) : Algorithmes de Recherche…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-CSharp.ipynb) | BETA | Oui |
-| 5 | [Search-02-Uninformed-Python : Algorithmes de Recherche…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb) | BETA | Oui |
-| 6 | [Search-02-Uninformed : Algorithmes de recherche non…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Rust.ipynb) | BETA | Oui |
-| 7 | [Search-02b : Théorie des Graphes avec NetworkX (C#)](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02b-NetworkX-CSharp.ipynb) | BETA | Oui |
-| 8 | [Search-02b-NetworkX-Python : Algorithmes de Graphe avec…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02b-NetworkX-Python.ipynb) | BETA | Oui |
-| 9 | [Search-Rust-NetworkX : graphes et réseaux avec petgraph…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02b-NetworkX-Rust.ipynb) | BETA | Oui |
-| 10 | [Search-02d : RRT et RRT* en C#](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02d-RRT-Recherche-Continue-CSharp.ipynb) | BETA | Oui |
-| 11 | [Search-02d : Recherche continue — RRT et RRT*…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02d-RRT-Recherche-Continue-Python.ipynb) | BETA | Oui |
-| 12 | [Search-02d : Recherche continue — RRT et RRT*…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02d-RRT-Recherche-Continue-Rust.ipynb) | BETA | Oui |
-| 13 | [Search-03-Informed (C#) : Recherche Informée](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-CSharp.ipynb) | BETA | Oui |
-| 14 | [Search-03-Informed-Python : Algorithmes de Recherche…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-Python.ipynb) | BETA | Oui |
-| 15 | [Search-03-Informed-Python : Algorithmes de Recherche…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-Rust.ipynb) | BETA | Oui |
-| 16 | [Search-03b (C#) — Bases de données de motifs (Pattern…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03b-PatternDatabases-CSharp.ipynb) | BETA | Oui |
-| 17 | [Search-03b — Bases de données de motifs (Pattern…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03b-PatternDatabases-Python.ipynb) | BETA | Oui |
-| 18 | [Search-03b — Bases de données de motifs (Pattern…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03b-PatternDatabases-Rust.ipynb) | BETA | Oui |
-| 19 | [Search-03c (C#) — Recherche à écart limité (Limited…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03c-LimitedDiscrepancySearch-CSharp.ipynb) | BETA | Oui |
-| 20 | [Search-03c — Recherche à écart limité (Limited…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03c-LimitedDiscrepancySearch-Python.ipynb) | BETA | Oui |
-| 21 | [Search-03c (Rust) — Recherche à écart limité (Limited…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03c-LimitedDiscrepancySearch-Rust.ipynb) | BETA | Oui |
-| 22 | [Search-03d (C#) — Weighted A\* : recherche à…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03d-WeightedAstar-CSharp.ipynb) | BETA | Oui |
-| 23 | [Search-03d — Weighted A\* : recherche à sous-optimalité…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03d-WeightedAstar-Python.ipynb) | BETA | Oui |
-| 24 | [Search-03d — Weighted A\* : recherche à sous-optimalité…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03d-WeightedAstar-Rust.ipynb) | BETA | Oui |
-| 25 | [Search-03e : A* et l'optimalité sous heuristique…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb) | BETA | Non |
-| 26 | [Search-03f · Réparer localement sous garantie : la…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03f-Reparer-Localement-Sous-Garantie-CSharp.ipynb) | BETA | Oui |
-| 27 | [Search-03f · Réparer localement sous garantie : la…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb) | BETA | Oui |
-| 28 | [Search-03f · Réparer localement sous garantie : la…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03f-Reparer-Localement-Sous-Garantie-Rust.ipynb) | BETA | Oui |
+| 1 | [Search-03b (C#) — Bases de données de motifs (Pattern…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03b-PatternDatabases-CSharp.ipynb) | BETA | Oui |
+| 2 | [Search-03b — Bases de données de motifs (Pattern…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03b-PatternDatabases-Python.ipynb) | BETA | Oui |
+| 3 | [Search-03b — Bases de données de motifs (Pattern…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03b-PatternDatabases-Rust.ipynb) | BETA | Oui |
+| 4 | [Search-03c (C#) — Recherche à écart limité (Limited…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03c-LimitedDiscrepancySearch-CSharp.ipynb) | BETA | Oui |
+| 5 | [Search-03c — Recherche à écart limité (Limited…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03c-LimitedDiscrepancySearch-Python.ipynb) | BETA | Oui |
+| 6 | [Search-03c (Rust) — Recherche à écart limité (Limited…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03c-LimitedDiscrepancySearch-Rust.ipynb) | BETA | Oui |
+| 7 | [Search-03d (C#) — Weighted A\* : recherche à…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03d-WeightedAstar-CSharp.ipynb) | BETA | Oui |
+| 8 | [Search-03d — Weighted A\* : recherche à sous-optimalité…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03d-WeightedAstar-Python.ipynb) | BETA | Oui |
+| 9 | [Search-03d — Weighted A\* : recherche à sous-optimalité…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03d-WeightedAstar-Rust.ipynb) | BETA | Oui |
+| 10 | [Search-03e : A* et les bornes sous heuristique…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb) | BETA | Non |
+| 11 | [Search-03f · Réparer localement sous garantie : la…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03f-Reparer-Localement-Sous-Garantie-CSharp.ipynb) | BETA | Oui |
+| 12 | [Search-03f · Réparer localement sous garantie : la…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb) | BETA | Oui |
+| 13 | [Search-03f · Réparer localement sous garantie : la…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/InformedSearch/Search-03f-Reparer-Localement-Sous-Garantie-Rust.ipynb) | BETA | Oui |
+| 14 | [Search-01 : Espaces d'états et formalisation de…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace-CSharp.ipynb) | BETA | Oui |
+| 15 | [Search-01 : Espaces d'états et formulation de problèmes](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace-Python.ipynb) | BETA | Oui |
+| 16 | [Search-01 : Espaces d'états et formalisation de…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace-Rust.ipynb) | BETA | Oui |
+| 17 | [Search-02-Uninformed (C#) : Algorithmes de Recherche…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-CSharp.ipynb) | BETA | Oui |
+| 18 | [Search-02-Uninformed-Python : Algorithmes de Recherche…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb) | BETA | Oui |
+| 19 | [Search-02-Uninformed : Algorithmes de recherche non…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Rust.ipynb) | BETA | Oui |
+| 20 | [Search-02b : Théorie des Graphes avec NetworkX (C#)](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02b-NetworkX-CSharp.ipynb) | BETA | Oui |
+| 21 | [Search-02b-NetworkX-Python : Algorithmes de Graphe avec…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02b-NetworkX-Python.ipynb) | BETA | Oui |
+| 22 | [Search-Rust-NetworkX : graphes et réseaux avec petgraph…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02b-NetworkX-Rust.ipynb) | BETA | Oui |
+| 23 | [Search-02d : RRT et RRT* en C#](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02d-RRT-Recherche-Continue-CSharp.ipynb) | BETA | Oui |
+| 24 | [Search-02d : Recherche continue — RRT et RRT*…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02d-RRT-Recherche-Continue-Python.ipynb) | BETA | Oui |
+| 25 | [Search-02d : Recherche continue — RRT et RRT*…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02d-RRT-Recherche-Continue-Rust.ipynb) | BETA | Oui |
+| 26 | [Search-03-Informed (C#) : Recherche Informée](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-CSharp.ipynb) | BETA | Oui |
+| 27 | [Search-03-Informed-Python : Algorithmes de Recherche…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-Python.ipynb) | BETA | Oui |
+| 28 | [Search-03-Informed-Python : Algorithmes de Recherche…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-Rust.ipynb) | BETA | Oui |
 | 29 | [Search-04-LocalSearch (C#) : Recherche Locale et…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch-CSharp.ipynb) | BETA | Oui |
 | 30 | [Search-04-LocalSearch-Python : Recherche Locale et…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch-Python.ipynb) | BETA | Oui |
 | 31 | [Search-04-LocalSearch-Python : Recherche Locale et…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch-Rust.ipynb) | BETA | Oui |
@@ -82,41 +82,42 @@ Algorithmes de recherche classique, satisfaction de contraintes (CSP), résoluti
 | 51 | [Search-08-DancingLinks : L'algorithme X et Dancing…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-08-DancingLinks-Rust.ipynb) | BETA | Oui |
 | 52 | [Search-09 : Programmation Linéaire et Simplexe (C# /…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09-LinearProgramming-CSharp.ipynb) | BETA | Oui |
 | 53 | [Search-09-LinearProgramming-Python : Programmation…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09-LinearProgramming-Python.ipynb) | BETA | Oui |
-| 54 | [Search-09b — Minima fallacieux et relaxation SDP…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09b-SpuriousMinima-CSharp.ipynb) | BETA | Oui |
-| 55 | [Search-09b : Minima fallacieux — le paysage de la…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09b-SpuriousMinima-Python.ipynb) | BETA | Oui |
-| 56 | [Search-09c — Discrépance combinatoire : colorier ±1…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09c-CombinatorialDiscrepancy-CSharp.ipynb) | BETA | Oui |
-| 57 | [Search-09c — Discrépance combinatoire : colorier ±1…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09c-CombinatorialDiscrepancy-Python.ipynb) | BETA | Oui |
-| 58 | [Search-09d - Beck-Fiala (la noix disc <= 2k-1) et le…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09d-BeckFiala-Lean-Python.ipynb) | BETA | Oui |
-| 59 | [Search-09e — Discrépance combinatoire : la couche…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09e-Komlos-Lean.ipynb) | BETA | Oui |
-| 60 | [Search-09f : Du linéaire au convexe — l'escalier LP QP…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-CSharp.ipynb) | BETA | Oui |
-| 61 | [Search-09f : Du linéaire au convexe — l'escalier LP QP…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-Python.ipynb) | BETA | Oui |
-| 62 | [Search-10 (C#) : Automates Finis Classiques — jumeau…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-CSharp.ipynb) | BETA | Oui |
-| 63 | [Search-10 : Automates Symboliques avec Z3](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb) | BETA | Non |
-| 64 | [Search-11 (C#) : Métaheuristiques — Optimisation par…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11-Metaheuristics-CSharp.ipynb) | BETA | Oui |
-| 65 | [Search-11-métaheuristiques : Optimisation avec MEALPy](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11-Metaheuristics-Python.ipynb) | BETA | Oui |
-| 66 | [Search-11-métaheuristiques : PSO, ABC, SA et BRO écrits…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11-Metaheuristics-Rust.ipynb) | BETA | Oui |
-| 67 | [Search-11b : Métaheuristiques d'optimisation (C# /…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11b-Metaheuristiques-Deep-CSharp.ipynb) | BETA | Oui |
-| 68 | [Search-11b (Part 2) : Particle Swarm Optimization (C# /…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11b-Metaheuristiques-Deep-Part2-CSharp.ipynb) | BETA | Oui |
-| 69 | [Search-11b-Métaheuristiques-Deep-Part3 : Artificial Bee…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11b-Metaheuristiques-Deep-Part3-CSharp.ipynb) | BETA | Oui |
-| 70 | [Search-11b-Métaheuristiques-Deep-Part4 : Benchmark…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11b-Metaheuristiques-Deep-Part4-CSharp.ipynb) | BETA | Oui |
-| 71 | [Search-11c — Sélection empirique d'algorithmes : deux…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb) | BETA | Oui |
-| 72 | [Search-11d — Descente sous budget : la loi derrière les…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11d-Descente-Sous-Budget-CSharp.ipynb) | BETA | Oui |
-| 73 | [Search-11d — Descente sous budget : la loi derrière les…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11d-Descente-Sous-Budget-Python.ipynb) | BETA | Oui |
-| 74 | [Search-11d — Descente sous budget : la loi derrière les…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11d-Descente-Sous-Budget-Rust.ipynb) | BETA | Oui |
-| 75 | [Search-12 — Branch-and-bound et qualité de borne](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-12-BranchAndBound-Borne-LP-CSharp.ipynb) | BETA | Oui |
-| 76 | [Search-12 — Branch-and-bound et qualité de borne](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-12-BranchAndBound-Borne-LP-Python.ipynb) | BETA | Oui |
-| 77 | [Search-12 — Branch-and-bound et qualité de borne](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-12-BranchAndBound-Borne-LP-Rust.ipynb) | BETA | Oui |
-| 78 | [Search-12a — Composer des regards : play forward,…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-12a-Composer-Regards-CSharp.ipynb) | BETA | Oui |
-| 79 | [Search-12a — Composer des regards : play forward,…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-12a-Composer-Regards-Python.ipynb) | BETA | Oui |
-| 80 | [Search-12a — Composer des regards : play forward,…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-12a-Composer-Regards-Rust.ipynb) | BETA | Oui |
-| 81 | [Search-13 — Groupes automatiques : le problème du mot…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-13-AutomaticGroups-WordProblem-CSharp.ipynb) | BETA | Oui |
-| 82 | [Search-13 — Groupes automatiques : le problème du mot…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-13-AutomaticGroups-WordProblem-Python.ipynb) | BETA | Oui |
-| 83 | [Search-13 — Groupes automatiques : le problème du mot…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-13-AutomaticGroups-WordProblem-Rust.ipynb) | BETA | Oui |
-| 84 | [Search-13a — Traverser des murs : chemins minimaux…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-13a-Traverser-Murs-Certifies-CSharp.ipynb) | BETA | Oui |
-| 85 | [Search-13a — Traverser des murs : chemins minimaux…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-13a-Traverser-Murs-Certifies-Python.ipynb) | BETA | Oui |
-| 86 | [Search-13a — Traverser des murs : chemins minimaux…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-13a-Traverser-Murs-Certifies-Rust.ipynb) | BETA | Oui |
+| 54 | [Search-09 — Programmation linéaire et entière en Rust](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09-LinearProgramming-Rust.ipynb) | BETA | Oui |
+| 55 | [Search-09b — Minima fallacieux et relaxation SDP…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09b-SpuriousMinima-CSharp.ipynb) | BETA | Oui |
+| 56 | [Search-09b : Minima fallacieux — le paysage de la…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09b-SpuriousMinima-Python.ipynb) | BETA | Oui |
+| 57 | [Search-09c — Discrépance combinatoire : colorier ±1…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09c-CombinatorialDiscrepancy-CSharp.ipynb) | BETA | Oui |
+| 58 | [Search-09c — Discrépance combinatoire : colorier ±1…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09c-CombinatorialDiscrepancy-Python.ipynb) | BETA | Oui |
+| 59 | [Search-09d - Beck-Fiala (la noix disc <= 2k-1) et le…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09d-BeckFiala-Lean-Python.ipynb) | BETA | Oui |
+| 60 | [Search-09e — Discrépance combinatoire : la couche…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09e-Komlos-Lean.ipynb) | BETA | Oui |
+| 61 | [Search-09f : Du linéaire au convexe — l'escalier LP QP…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-CSharp.ipynb) | BETA | Oui |
+| 62 | [Search-09f : Du linéaire au convexe — l'escalier LP QP…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-Python.ipynb) | BETA | Oui |
+| 63 | [Search-10 (C#) : Automates Finis Classiques — jumeau…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-CSharp.ipynb) | BETA | Oui |
+| 64 | [Search-10 : Automates Symboliques avec Z3](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb) | BETA | Non |
+| 65 | [Search-11 (C#) : Métaheuristiques — Optimisation par…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11-Metaheuristics-CSharp.ipynb) | BETA | Oui |
+| 66 | [Search-11-métaheuristiques : Optimisation avec MEALPy](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11-Metaheuristics-Python.ipynb) | BETA | Oui |
+| 67 | [Search-11-métaheuristiques : PSO, ABC, SA et BRO écrits…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11-Metaheuristics-Rust.ipynb) | BETA | Oui |
+| 68 | [Search-11b : Métaheuristiques d'optimisation (C# /…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11b-Metaheuristiques-Deep-CSharp.ipynb) | BETA | Oui |
+| 69 | [Search-11b (Part 2) : Particle Swarm Optimization (C# /…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11b-Metaheuristiques-Deep-Part2-CSharp.ipynb) | BETA | Oui |
+| 70 | [Search-11b-Métaheuristiques-Deep-Part3 : Artificial Bee…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11b-Metaheuristiques-Deep-Part3-CSharp.ipynb) | BETA | Oui |
+| 71 | [Search-11b-Métaheuristiques-Deep-Part4 : Benchmark…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11b-Metaheuristiques-Deep-Part4-CSharp.ipynb) | BETA | Oui |
+| 72 | [Search-11c — Sélection empirique d'algorithmes : deux…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb) | BETA | Oui |
+| 73 | [Search-11d — Descente sous budget : la loi derrière les…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11d-Descente-Sous-Budget-CSharp.ipynb) | BETA | Oui |
+| 74 | [Search-11d — Descente sous budget : la loi derrière les…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11d-Descente-Sous-Budget-Python.ipynb) | BETA | Oui |
+| 75 | [Search-11d — Descente sous budget : la loi derrière les…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11d-Descente-Sous-Budget-Rust.ipynb) | BETA | Oui |
+| 76 | [Search-12 — Branch-and-bound et qualité de borne](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-12-BranchAndBound-Borne-LP-CSharp.ipynb) | BETA | Oui |
+| 77 | [Search-12 — Branch-and-bound et qualité de borne](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-12-BranchAndBound-Borne-LP-Python.ipynb) | BETA | Oui |
+| 78 | [Search-12 — Branch-and-bound et qualité de borne](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-12-BranchAndBound-Borne-LP-Rust.ipynb) | BETA | Oui |
+| 79 | [Search-12a — Composer des regards : play forward,…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-12a-Composer-Regards-CSharp.ipynb) | BETA | Oui |
+| 80 | [Search-12a — Composer des regards : play forward,…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-12a-Composer-Regards-Python.ipynb) | BETA | Oui |
+| 81 | [Search-12a — Composer des regards : play forward,…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-12a-Composer-Regards-Rust.ipynb) | BETA | Oui |
+| 82 | [Search-13 — Groupes automatiques : le problème du mot…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-13-AutomaticGroups-WordProblem-CSharp.ipynb) | BETA | Oui |
+| 83 | [Search-13 — Groupes automatiques : le problème du mot…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-13-AutomaticGroups-WordProblem-Python.ipynb) | BETA | Oui |
+| 84 | [Search-13 — Groupes automatiques : le problème du mot…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-13-AutomaticGroups-WordProblem-Rust.ipynb) | BETA | Oui |
+| 85 | [Search-13a — Traverser des murs : chemins minimaux…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-13a-Traverser-Murs-Certifies-CSharp.ipynb) | BETA | Oui |
+| 86 | [Search-13a — Traverser des murs : chemins minimaux…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-13a-Traverser-Murs-Certifies-Python.ipynb) | BETA | Oui |
+| 87 | [Search-13a — Traverser des murs : chemins minimaux…](../../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-13a-Traverser-Murs-Certifies-Rust.ipynb) | BETA | Oui |
 
-## Search/Part2-CSP (29 notebooks)
+## Search/Part2-CSP (30 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
@@ -143,12 +144,13 @@ Algorithmes de recherche classique, satisfaction de contraintes (CSP), résoluti
 | 21 | [CSP-8 : Temporels - Raisonnement sur le Temps](../../MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-CSharp.ipynb) | BETA | Non |
 | 22 | [CSP-8 : Temporels - Raisonnement sur le Temps](../../MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Python.ipynb) | BETA | Non |
 | 23 | [CSP-8 : Temporels - Raisonnement sur le Temps](../../MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08-Temporal-Rust.ipynb) | BETA | Non |
-| 24 | [CSP-09-Distributed-Python : CSP Distribués (DisCSP)](../../MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-CSharp.ipynb) | BETA | Oui |
-| 25 | [CSP-09-Distributed-Python : CSP Distribués (DisCSP)](../../MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Python.ipynb) | BETA | Oui |
-| 26 | [CSP-09-Distributed-Rust : CSP Distribués (DisCSP)](../../MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb) | BETA | Oui |
-| 27 | [CSP-10 — Couverture minimale avec Z3 en C#](../../MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-CSharp.ipynb) | BETA | Oui |
-| 28 | [CSP-10-Optimisation-Z3-Python : Couverture Minimale…](../../MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Python.ipynb) | BETA | Oui |
-| 29 | [CSP-10-Optimisation-Z3-Rust : Couverture Minimale avec…](../../MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Rust.ipynb) | BETA | Oui |
+| 24 | [CSP-08b — Raisonnement spatial qualitatif avec RCC8](../../MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08b-Spatial-RCC8-Python.ipynb) | BETA | Oui |
+| 25 | [CSP-09-Distributed-Python : CSP Distribués (DisCSP)](../../MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-CSharp.ipynb) | BETA | Oui |
+| 26 | [CSP-09-Distributed-Python : CSP Distribués (DisCSP)](../../MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Python.ipynb) | BETA | Oui |
+| 27 | [CSP-09-Distributed-Rust : CSP Distribués (DisCSP)](../../MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb) | BETA | Oui |
+| 28 | [CSP-10 — Couverture minimale avec Z3 en C#](../../MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-CSharp.ipynb) | BETA | Oui |
+| 29 | [CSP-10-Optimisation-Z3-Python : Couverture Minimale…](../../MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Python.ipynb) | BETA | Oui |
+| 30 | [CSP-10-Optimisation-Z3-Rust : Couverture Minimale avec…](../../MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Rust.ipynb) | BETA | Oui |
 
 ## Search/Part3-Cas-pratiques (67 notebooks)
 

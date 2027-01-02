@@ -20,43 +20,45 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 
 | Métrique | Valeur |
 |----------|--------|
-| Notebooks | 363 |
+| Notebooks | 376 |
 | PRODUCTION | 0 |
-| BETA | 336 |
-| ALPHA | 27 |
+| BETA | 348 |
+| ALPHA | 28 |
 
-## GenAI/00-GenAI-Environment (10 notebooks)
+## GenAI/00-GenAI-Environment (11 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
 | 1 | [GenAI Environment Setup - CoursIA](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-1-Environment-Setup-Python.ipynb) | BETA | Non |
-| 2 | [GenAI Environment 00-10 — Le job et son observabilité](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-10-Job-et-observabilite-Python.ipynb) | BETA | Non |
-| 3 | [Docker Services Management - GenAI](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-2-Docker-Services-Management-Python.ipynb) | BETA | Non |
-| 4 | [Configuration des API Endpoints](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb) | BETA | Non |
-| 5 | [Environment Validation - GenAI](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-4-Environment-Validation-Python.ipynb) | BETA | Non |
-| 6 | [00-5: ComfyUI Local - Test Rapide](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-5-ComfyUI-Local-Test-Python.ipynb) | BETA | Non |
-| 7 | [Deploiement Docker Local des Services GenAI](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-6-Local-Docker-Deployment-Python.ipynb) | BETA | Non |
-| 8 | [GenAI Environment — Terminal pour les longs…](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-7-Terminal-Long-Runs-Python.ipynb) | BETA | Non |
-| 9 | [GenAI Environment 00-8 — Admission : la charge de…](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-8-Admission-et-charge-partagee-Python.ipynb) | BETA | Non |
-| 10 | [GenAI Environment 00-9 — La file de réservation et…](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-9-File-de-reservation-et-equite-Python.ipynb) | BETA | Non |
+| 2 | [GenAI Environment 00-10 — Le job et son observabilité](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-10-Job-et-observabilite-CSharp.ipynb) | BETA | Non |
+| 3 | [GenAI Environment 00-10 — Le job et son observabilité](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-10-Job-et-observabilite-Python.ipynb) | BETA | Non |
+| 4 | [Docker Services Management - GenAI](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-2-Docker-Services-Management-Python.ipynb) | BETA | Non |
+| 5 | [Configuration des API Endpoints](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb) | BETA | Non |
+| 6 | [Environment Validation - GenAI](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-4-Environment-Validation-Python.ipynb) | BETA | Non |
+| 7 | [00-5: ComfyUI Local - Test Rapide](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-5-ComfyUI-Local-Test-Python.ipynb) | BETA | Non |
+| 8 | [Deploiement Docker Local des Services GenAI](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-6-Local-Docker-Deployment-Python.ipynb) | BETA | Non |
+| 9 | [GenAI Environment — Terminal pour les longs…](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-7-Terminal-Long-Runs-Python.ipynb) | BETA | Non |
+| 10 | [GenAI Environment 00-8 — Admission : la charge de…](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-8-Admission-et-charge-partagee-Python.ipynb) | BETA | Non |
+| 11 | [GenAI Environment 00-9 — La file de réservation et…](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-9-File-de-reservation-et-equite-Python.ipynb) | BETA | Non |
 
-## GenAI/3D (13 notebooks)
+## GenAI/3D (14 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
 | 1 | [3D-01 — NeRF from scratch : représenter une scène 3D…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-01-NeRF-Depuis-Zero-Python.ipynb) | BETA | Non |
-| 2 | [3D-02 — Critique de NeRF : cinq limitations mesurées](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-01b-NeRF-Critique-Python.ipynb) | BETA | Non |
-| 3 | [3D-03 — Gaussian Splats : la transition du volume…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-02-Gaussian-Splats-Concepts-Python.ipynb) | BETA | Non |
-| 4 | [3D-04 — 3DGS avec gsplat : brancher le vrai moteur](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-02b-3DGS-From-Scratch-with-gsplat-Python.ipynb) | BETA | Non |
-| 5 | [3D-05 — Tradeoffs d'optimisation 3DGS : densification,…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-02c-3DGS-Optimization-Tradeoffs-Python.ipynb) | BETA | Non |
-| 6 | [3D-07 — Générer les niveaux d'une hiérarchie ensemble :…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-04-Flow-Matching-Voxel-Joint-Python.ipynb) | BETA | Non |
-| 7 | [3D-08 — Rendu analytique contre radiance field : quand…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-03-Rendu-Analytique-vs-Radiance-Field-Python.ipynb) | ALPHA | Non |
-| 8 | [3D-09 — Des photos au MNT : reconstruire et contrôler…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-06-Photogrammetrie-MNT-Python.ipynb) | BETA | Oui |
-| 9 | [3D-10 — SIG web : couches, repères et niveaux de détail](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-06b-SIG-3D-Tiles-Python.ipynb) | BETA | Oui |
-| 10 | [3D-12 — Perte équilibrée : pourquoi la cross-entropy…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-04b-Perte-Equilibree-Voxel-Python.ipynb) | BETA | Oui |
-| 11 | [3D-13 — Le jouet 64³ sur GPU : l'effondrement mesuré,…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-04c-Jouet-64-Voxels-GPU-Python.ipynb) | ALPHA | Non |
-| 12 | [3D-14 — Dust et Sand3D : écrire un objet 3D comme un…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-05-Dust-Sand3D-Programme-3D-Python.ipynb) | BETA | Non |
-| 13 | [3D-15 — OneCurve-GS : une courbe de tonalité partagée,…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-02d-OneCurve-GS-Basse-Lumiere-Python.ipynb) | BETA | Non |
+| 2 | [Gen3D-01b — Critique de NeRF : cinq limitations…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-01b-NeRF-Critique-Python.ipynb) | BETA | Non |
+| 3 | [Gen3D-02 — Gaussian Splats : la transition du volume…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-02-Gaussian-Splats-Concepts-Python.ipynb) | BETA | Non |
+| 4 | [Gen3D-02b — 3DGS avec gsplat : brancher le vrai moteur](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-02b-3DGS-From-Scratch-with-gsplat-Python.ipynb) | BETA | Non |
+| 5 | [Gen3D-02c — Tradeoffs d'optimisation 3DGS :…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-02c-3DGS-Optimization-Tradeoffs-Python.ipynb) | BETA | Non |
+| 6 | [Gen3D-04 — Générer les niveaux d'une hiérarchie…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-04-Flow-Matching-Voxel-Joint-Python.ipynb) | BETA | Non |
+| 7 | [Gen3D-03 — Rendu analytique contre radiance field :…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-03-Rendu-Analytique-vs-Radiance-Field-Python.ipynb) | ALPHA | Non |
+| 8 | [Gen3D-06 — Des photos au MNT : reconstruire et…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-06-Photogrammetrie-MNT-Python.ipynb) | BETA | Oui |
+| 9 | [Gen3D-06b — SIG web : couches, repères et niveaux de…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-06b-SIG-3D-Tiles-Python.ipynb) | BETA | Oui |
+| 10 | [Gen3D-04b — Perte équilibrée : pourquoi la…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-04b-Perte-Equilibree-Voxel-Python.ipynb) | BETA | Oui |
+| 11 | [Gen3D-04c — Le jouet 64³ sur GPU : l'effondrement…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-04c-Jouet-64-Voxels-GPU-Python.ipynb) | ALPHA | Non |
+| 12 | [Gen3D-05 — Dust et Sand3D : écrire un objet 3D comme un…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-05-Dust-Sand3D-Programme-3D-Python.ipynb) | BETA | Non |
+| 13 | [Gen3D-02d — OneCurve-GS : une courbe de tonalité…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-02d-OneCurve-GS-Basse-Lumiere-Python.ipynb) | BETA | Non |
+| 14 | [Gen3D-04d — Le checkpoint JoVox-64 exécuté : image…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-04d-JoVox-64-Checkpoint-Python.ipynb) | BETA | Non |
 
 ## GenAI/AgentFramework (2 notebooks)
 
@@ -136,15 +138,19 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 | 7 | [Générateur de Recettes PDF](../../MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/CaseStudy-02-receipe_maker-Python.ipynb) | BETA | Non |
 | 8 | [PDF Recipe Generator](../../MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/CaseStudy-02-receipe_maker-Python_en.ipynb) | BETA | Non |
 
-## GenAI/FallacyDetection (5 notebooks)
+## GenAI/FallacyDetection (9 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
-| 1 | [01 — Introduction : taxonomies de sophismes et terrain…](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-01-taxonomy-intro-Python.ipynb) | BETA | Oui |
-| 2 | [02 — Paysage des datasets de détection de sophismes](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-02-fallacy-datasets-landscape-Python.ipynb) | BETA | Non |
-| 3 | [03 — Écart de couverture taxonomique : académique vs…](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-03-taxonomy-coverage-gap-Python.ipynb) | BETA | Oui |
-| 4 | [04 — Matrice de couverture cross-notebooks](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-04-coverage-matrix-Python.ipynb) | BETA | Oui |
-| 5 | [05 — Constructeur du dataset de Phase 2 : produit…](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-05-dataset-builder-Python.ipynb) | BETA | Oui |
+| 1 | [01 — Introduction : taxonomies de sophismes et terrain…](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-01-taxonomy-intro-CSharp.ipynb) | BETA | Oui |
+| 2 | [01 — Introduction : taxonomies de sophismes et terrain…](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-01-taxonomy-intro-Python.ipynb) | BETA | Oui |
+| 3 | [01 — Introduction : taxonomies de sophismes et terrain…](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-01-taxonomy-intro-Rust.ipynb) | BETA | Oui |
+| 4 | [02 — Paysage des datasets de détection de sophismes](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-02-fallacy-datasets-landscape-Python.ipynb) | BETA | Non |
+| 5 | [03 — Écart de couverture taxonomique : académique vs…](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-03-taxonomy-coverage-gap-CSharp.ipynb) | BETA | Oui |
+| 6 | [03 — Écart de couverture taxonomique : académique vs…](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-03-taxonomy-coverage-gap-Python.ipynb) | BETA | Oui |
+| 7 | [03 — Écart de couverture taxonomique : académique vs…](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-03-taxonomy-coverage-gap-Rust.ipynb) | BETA | Oui |
+| 8 | [04 — Matrice de couverture cross-notebooks](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-04-coverage-matrix-Python.ipynb) | BETA | Oui |
+| 9 | [05 — Constructeur du dataset de Phase 2 : produit…](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-05-dataset-builder-Python.ipynb) | BETA | Oui |
 
 ## GenAI/FineTuning (22 notebooks)
 
@@ -173,12 +179,13 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 | 21 | [FT-06: Vision-language LoRA — fine-tuning the decoder…](../../MyIA.AI.Notebooks/GenAI/FineTuning/FT-06-Vision-Language-LoRA-Python_en.ipynb) | BETA | Non |
 | 22 | [FT-07 — Anatomie mémoire d'un pas d'entraînement, et…](../../MyIA.AI.Notebooks/GenAI/FineTuning/FT-07-Anatomie-Memoire-Entrainement-Parallelismes-Python.ipynb) | BETA | Non |
 
-## GenAI/HumorDetection (2 notebooks)
+## GenAI/HumorDetection (3 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
-| 1 | [01 — Détection d'humour : le problème, binaire contre…](../../MyIA.AI.Notebooks/GenAI/HumorDetection/Humor-01-humor-intro-Python.ipynb) | BETA | Oui |
-| 2 | [01 — Détection d'humour : le problème, binaire contre…](../../MyIA.AI.Notebooks/GenAI/HumorDetection/Humor-01-humor-intro-Rust.ipynb) | BETA | Oui |
+| 1 | [01 — Détection d'humour : le problème, binaire contre…](../../MyIA.AI.Notebooks/GenAI/HumorDetection/Humor-01-humor-intro-CSharp.ipynb) | BETA | Oui |
+| 2 | [01 — Détection d'humour : le problème, binaire contre…](../../MyIA.AI.Notebooks/GenAI/HumorDetection/Humor-01-humor-intro-Python.ipynb) | BETA | Oui |
+| 3 | [01 — Détection d'humour : le problème, binaire contre…](../../MyIA.AI.Notebooks/GenAI/HumorDetection/Humor-01-humor-intro-Rust.ipynb) | BETA | Oui |
 
 ## GenAI/Image (39 notebooks)
 
@@ -190,16 +197,16 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 | 4 | [Image Generation and Analysis via Multimodal API](../../MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-2-Generation-Image-API-Python_en.ipynb) | BETA | Non |
 | 5 | [Opérations de Base sur les Images](../../MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-3-Basic-Image-Operations-Python.ipynb) | BETA | Non |
 | 6 | [Génération d'images locale via Forge](../../MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-4-Generation-Image-Locale-Forge-Python.ipynb) | BETA | Non |
-| 7 | [Qwen Image-Edit MLC-05 - API ComfyUI](../../MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-5-Edition-Image-Prompt-Python.ipynb) | BETA | Non |
+| 7 | [Qwen Image-Edit 2.5 - API ComfyUI](../../MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-5-Edition-Image-Prompt-Python.ipynb) | BETA | Non |
 | 8 | [Qwen Image Edit 2509 - Édition Avancée d'Images](../../MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb) | BETA | Non |
-| 9 | [Génération d'images de pointe (MMDiT)](../../MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb) | BETA | Non |
-| 10 | [Génération d'images haute qualité](../../MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb) | BETA | Non |
+| 9 | [Génération d'images haute qualité](../../MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb) | BETA | Non |
+| 10 | [Génération d'images de pointe (MMDiT)](../../MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb) | BETA | Non |
 | 11 | [Z-Image (Lumina-2) : Generation Avancee avec ComfyUI](../../MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-4-Z-Image-Lumina2-Python.ipynb) | BETA | Non |
 | 12 | [Bonsai-Image : Generation Text-to-Image avec…](../../MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-5-Bonsai-Image-Ternary-Python.ipynb) | BETA | Non |
 | 13 | [02-6 - Modèles generatifs few-step : IMM et TVM](../../MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-6-Few-Step-Generative-Models-IMM-TVM-Python.ipynb) | BETA | Non |
-| 14 | [Performance Optimization pour la Génération d'Images](../../MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb) | BETA | Non |
-| 15 | [Comparaison Multi-Modèles : SDXL Lightning-4step, Qwen…](../../MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-1-Multi-Model-Comparison-Python.ipynb) | BETA | Non |
-| 16 | [Workflow Orchestration - Chaînage Multi-Modèles](../../MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-2-Workflow-Orchestration-Python.ipynb) | BETA | Non |
+| 14 | [Comparaison Multi-Modèles : SDXL Lightning-4step, Qwen…](../../MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-1-Multi-Model-Comparison-Python.ipynb) | BETA | Non |
+| 15 | [Workflow Orchestration - Chaînage Multi-Modèles](../../MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-2-Workflow-Orchestration-Python.ipynb) | BETA | Non |
+| 16 | [Performance Optimization pour la Génération d'Images](../../MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb) | BETA | Non |
 | 17 | [Pipeline VLM in-graph : character design depuis une…](../../MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-4-VLM-Character-Design-Workflow-Python.ipynb) | BETA | Non |
 | 18 | [Cache de caractéristiques : accélérer le débruitage…](../../MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-5-Cache-Features-LiteCa-Python.ipynb) | ALPHA | Non |
 | 19 | [Educational Content Generation - GenAI](../../MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-1-Educational-Content-Generation-Python.ipynb) | BETA | Non |
@@ -224,7 +231,7 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 | 38 | [05-2 — DiscoDiffusion : la CLIP-guided diffusion…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-2-DiscoDiffusion-CLIP-Guided-Diffusion-Python.ipynb) | BETA | Non |
 | 39 | [05-3 — CLIPasso : le sketching sémantique par CLIP…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-3-CLIPasso-Semantic-Sketching-Python.ipynb) | BETA | Non |
 
-## GenAI/Integrations-DotNet (17 notebooks)
+## GenAI/Integrations-DotNet (18 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
@@ -242,9 +249,10 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 | 12 | [CSharpRepl attache a un process .NET vivant](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/CSharpRepl/CSharpRepl-01-Live-Patching-CSharp.ipynb) | ALPHA | Oui |
 | 13 | [GitHub Copilot SDK en C# : binding, streaming, Scrutor](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/CopilotSDK/CopilotSDK-01-GitHub-Binding-CSharp.ipynb) | BETA | Non |
 | 14 | [EF Core : des requêtes vérifiées à la compilation](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/EFCore-01-Requetes-Compilees-CSharp.ipynb) | BETA | Oui |
-| 15 | [Orleans × Aspire : le silo orchestré, les identités…](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Orleans/Orleans-02-Aspire-CoHost-CSharp.ipynb) | BETA | Oui |
-| 16 | [Orleans × Aspire : un cluster de deux silos, l'état…](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Orleans/Orleans-04-Aspire-Cluster-Redis-CSharp.ipynb) | BETA | Non |
-| 17 | [Scrutor et minimal API : des endpoints par convention](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Scrutor/Scrutor-01-Endpoints-Par-Convention-CSharp.ipynb) | BETA | Non |
+| 15 | [MarkItDown : convertir des documents en Markdown, et…](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/MarkItDown-01-Conversion-Documents-CSharp.ipynb) | BETA | Non |
+| 16 | [Orleans × Aspire : le silo orchestré, les identités…](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Orleans/Orleans-02-Aspire-CoHost-CSharp.ipynb) | BETA | Oui |
+| 17 | [Orleans × Aspire : un cluster de deux silos, l'état…](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Orleans/Orleans-04-Aspire-Cluster-Redis-CSharp.ipynb) | BETA | Non |
+| 18 | [Scrutor et minimal API : des endpoints par convention](../../MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Scrutor/Scrutor-01-Endpoints-Par-Convention-CSharp.ipynb) | BETA | Non |
 
 ## GenAI/Plateformes-Conversationnelles (20 notebooks)
 
@@ -328,7 +336,7 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 | 17 | [RAG 11 — Les représentations convergent-elles ? Mesurer…](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-11-Alignement-Representationnel-Cross-Modal-Python.ipynb) | BETA | Non |
 | 18 | [RAG 12 — Rédiger un rapport avec citations : le…](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-12-Redaction-Rapport-STORM-Python.ipynb) | BETA | Non |
 
-## GenAI/Security (12 notebooks)
+## GenAI/Security (13 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
@@ -337,45 +345,47 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 | 3 | [Oversight — Scaling Laws sur le jeu de Nim (R12,…](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Security-01-Oversight-Scaling-Laws-Nim-Python.ipynb) | BETA | Non |
 | 4 | [Security-02-Oversight-Scaling-Laws-Analytics-Python](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Security-02-Oversight-Scaling-Laws-Analytics-Python.ipynb) | BETA | Oui |
 | 5 | [Security-03-Oversight-Scaling-Laws-Statistics-Python](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Security-03-Oversight-Scaling-Laws-Statistics-Python.ipynb) | BETA | Oui |
-| 6 | [Security-04-Oversight-Scaling-Laws-Wargames-Python](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Security-04-Oversight-Scaling-Laws-Wargames-Python.ipynb) | BETA | Oui |
-| 7 | [Backdoor Code — Houdini à trois étages contre un Guard…](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Security-05-Backdoor-Code-From-Scratch-Python.ipynb) | BETA | Oui |
-| 8 | [Neurones dormants — reprogrammer un neurone endormi…](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Security-06-Backdoor-Dormant-Neurons-Python.ipynb) | BETA | Non |
-| 9 | [Sécurité des modèles de texte — détecter une porte…](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Security-07-Backdoor-Detection-Spectral-Clustering-Python.ipynb) | BETA | Non |
-| 10 | [Red team au-delà de l'injection — jailbreaks,…](../../MyIA.AI.Notebooks/GenAI/Security/RedTeam/Security-11-RedTeam-Beyond-Injection-Python.ipynb) | BETA | Oui |
-| 11 | [Surface d'attaque des outils MCP — le piège de la…](../../MyIA.AI.Notebooks/GenAI/Security/Tooling/Security-09-Tooling-MCP-Attack-Surface-Python.ipynb) | BETA | Non |
-| 12 | [Auditer un serveur MCP public réel — data.gouv.fr](../../MyIA.AI.Notebooks/GenAI/Security/Tooling/Security-10-Tooling-MCP-Audit-DataGouv-Python.ipynb) | BETA | Non |
+| 6 | [Security-04-Oversight-Scaling-Laws-Wargames-CSharp](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Security-04-Oversight-Scaling-Laws-Wargames-CSharp.ipynb) | BETA | Oui |
+| 7 | [Security-04-Oversight-Scaling-Laws-Wargames-Python](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Security-04-Oversight-Scaling-Laws-Wargames-Python.ipynb) | BETA | Oui |
+| 8 | [Backdoor Code — Houdini à trois étages contre un Guard…](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Security-05-Backdoor-Code-From-Scratch-Python.ipynb) | BETA | Oui |
+| 9 | [Neurones dormants — reprogrammer un neurone endormi…](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Security-06-Backdoor-Dormant-Neurons-Python.ipynb) | BETA | Non |
+| 10 | [Sécurité des modèles de texte — détecter une porte…](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Security-07-Backdoor-Detection-Spectral-Clustering-Python.ipynb) | BETA | Non |
+| 11 | [Red team au-delà de l'injection — jailbreaks,…](../../MyIA.AI.Notebooks/GenAI/Security/RedTeam/Security-11-RedTeam-Beyond-Injection-Python.ipynb) | BETA | Oui |
+| 12 | [Surface d'attaque des outils MCP — le piège de la…](../../MyIA.AI.Notebooks/GenAI/Security/Tooling/Security-09-Tooling-MCP-Attack-Surface-Python.ipynb) | BETA | Non |
+| 13 | [Auditer un serveur MCP public réel — data.gouv.fr](../../MyIA.AI.Notebooks/GenAI/Security/Tooling/Security-10-Tooling-MCP-Audit-DataGouv-Python.ipynb) | BETA | Non |
 
-## GenAI/SemanticKernel (25 notebooks)
+## GenAI/SemanticKernel (26 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
 | 1 | [SemanticKernel-00 — Préparer une configuration sans…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-00-Environnement-Python.ipynb) | ALPHA | Non |
-| 2 | [SemanticKernel-01-Intro : Introduction à Semantic…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-01-Intro-CSharp.ipynb) | BETA | Non |
-| 3 | [SemanticKernel-01-Intro : Introduction a Semantic…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-01-Intro-Python.ipynb) | BETA | Non |
-| 4 | [SemanticKernel-02-Functions-Advanced : Function…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-02-Functions-Advanced-Python.ipynb) | BETA | Non |
-| 5 | [SemanticKernel-03-Agents : Agent Framework Semantic…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-03-Agents-Python.ipynb) | BETA | Non |
-| 6 | [SemanticKernel-04-Filters-Observability : Filtres et…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-04-Filters-Observability-Python.ipynb) | BETA | Non |
-| 7 | [SemanticKernel-05-VectorStores : RAG avec Qdrant](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-05-VectorStores-Python.ipynb) | BETA | Non |
-| 8 | [SemanticKernel-06-ProcessFramework : Workflows et…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-06-ProcessFramework-Python.ipynb) | BETA | Non |
-| 9 | [SemanticKernel-07-MultiModal : Images, Audio et Vision](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-07-MultiModal-Python.ipynb) | BETA | Non |
-| 10 | [SemanticKernel-08-MCP : Model Context Protocol et…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-08-MCP-CSharp.ipynb) | BETA | Non |
-| 11 | [SemanticKernel-08-MCP : Model Context Protocol et…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-08-MCP-Python.ipynb) | BETA | Non |
-| 12 | [SemanticKernel-08a-MCP-Remote-HTTP : consommer un…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-08a-MCP-Remote-HTTP-Python.ipynb) | BETA | Oui |
-| 13 | [SemanticKernel-09-Building-CLR : Interoperabilite…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-09-Building-CLR-Python.ipynb) | BETA | Non |
-| 14 | [SemanticKernel-10-NotebookMaker : Système Multi-Agents…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-10-NotebookMaker-Python.ipynb) | BETA | Non |
-| 15 | [SemanticKernel-10b-NotebookMaker-Batch-Parameterized :…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-10b-NotebookMaker-Batch-Parameterized-Python.ipynb) | BETA | Non |
-| 16 | [SemanticKernel-11-A2A : le protocole Agent2Agent à côté…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-11-A2A-Python.ipynb) | BETA | Oui |
-| 17 | [Notebook de conception de Notebook](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-12-AutoInteractive-CSharp.ipynb) | BETA | Non |
-| 18 | [Projet Createur de Mail personnalise](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-13-Createur-Mail-Personnalise-Python.ipynb) | BETA | Non |
-| 19 | [Jeu de devinette : Père Fouras vs Laurent Jalabert](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-14-Fort-Boyard-Python.ipynb) | BETA | Non |
-| 20 | [Semantic-fleet : la couche de décision — choisir un…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-15-Fleet-Decision-CSharp.ipynb) | BETA | Oui |
-| 21 | [Semantic-fleet : router les prompts par préfixe — le…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-16-Fleet-Radix-PromptMatcher-CSharp.ipynb) | BETA | Oui |
-| 22 | [Semantic-fleet MultiConnector : router les prompts…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-17-Fleet-MultiConnector-Routing-CSharp.ipynb) | BETA | Non |
-| 23 | [Semantic-fleet et claudish : une passerelle, plusieurs…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-18-Fleet-Claudish-Routing-CSharp.ipynb) | BETA | Non |
-| 24 | [Semantic-fleet : capstone — faire travailler la flotte…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-19-Fleet-Capstone-CSharp.ipynb) | BETA | Non |
-| 25 | [Analyse et classification sur Titanic](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-99-Notebook-Generated-Python.ipynb) | BETA | Oui |
+| 2 | [SemanticKernel-00 — Préparer une configuration sans…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-00-Environnement-Rust.ipynb) | ALPHA | Non |
+| 3 | [SemanticKernel-01-Intro : Introduction à Semantic…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-01-Intro-CSharp.ipynb) | BETA | Non |
+| 4 | [SemanticKernel-01-Intro : Introduction a Semantic…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-01-Intro-Python.ipynb) | BETA | Non |
+| 5 | [SemanticKernel-02-Functions-Advanced : Function…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-02-Functions-Advanced-Python.ipynb) | BETA | Non |
+| 6 | [SemanticKernel-03-Agents : Agent Framework Semantic…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-03-Agents-Python.ipynb) | BETA | Non |
+| 7 | [SemanticKernel-04-Filters-Observability : Filtres et…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-04-Filters-Observability-Python.ipynb) | BETA | Non |
+| 8 | [SemanticKernel-05-VectorStores : RAG avec Qdrant](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-05-VectorStores-Python.ipynb) | BETA | Non |
+| 9 | [SemanticKernel-06-ProcessFramework : Workflows et…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-06-ProcessFramework-Python.ipynb) | BETA | Non |
+| 10 | [SemanticKernel-07-MultiModal : Images, Audio et Vision](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-07-MultiModal-Python.ipynb) | BETA | Non |
+| 11 | [SemanticKernel-08-MCP : Model Context Protocol et…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-08-MCP-CSharp.ipynb) | BETA | Non |
+| 12 | [SemanticKernel-08-MCP : Model Context Protocol et…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-08-MCP-Python.ipynb) | BETA | Non |
+| 13 | [SemanticKernel-08a-MCP-Remote-HTTP : consommer un…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-08a-MCP-Remote-HTTP-Python.ipynb) | BETA | Oui |
+| 14 | [SemanticKernel-09-Building-CLR : Interoperabilite…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-09-Building-CLR-Python.ipynb) | BETA | Non |
+| 15 | [SemanticKernel-10-NotebookMaker : Système Multi-Agents…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-10-NotebookMaker-Python.ipynb) | BETA | Non |
+| 16 | [SemanticKernel-10b-NotebookMaker-Batch-Parameterized :…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-10b-NotebookMaker-Batch-Parameterized-Python.ipynb) | BETA | Non |
+| 17 | [SemanticKernel-11-A2A : le protocole Agent2Agent à côté…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-11-A2A-Python.ipynb) | BETA | Oui |
+| 18 | [Notebook de conception de Notebook](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-12-AutoInteractive-CSharp.ipynb) | BETA | Non |
+| 19 | [Projet Createur de Mail personnalise](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-13-Createur-Mail-Personnalise-Python.ipynb) | BETA | Non |
+| 20 | [Jeu de devinette : Père Fouras vs Laurent Jalabert](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-14-Fort-Boyard-Python.ipynb) | BETA | Non |
+| 21 | [Semantic-fleet : la couche de décision — choisir un…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-15-Fleet-Decision-CSharp.ipynb) | BETA | Oui |
+| 22 | [Semantic-fleet : router les prompts par préfixe — le…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-16-Fleet-Radix-PromptMatcher-CSharp.ipynb) | BETA | Oui |
+| 23 | [Semantic-fleet MultiConnector : router les prompts…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-17-Fleet-MultiConnector-Routing-CSharp.ipynb) | BETA | Non |
+| 24 | [Semantic-fleet et claudish : une passerelle, plusieurs…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-18-Fleet-Claudish-Routing-CSharp.ipynb) | BETA | Non |
+| 25 | [Semantic-fleet : capstone — faire travailler la flotte…](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-19-Fleet-Capstone-CSharp.ipynb) | BETA | Non |
+| 26 | [Analyse et classification sur Titanic](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-99-Notebook-Generated-Python.ipynb) | BETA | Oui |
 
-## GenAI/Texte (57 notebooks)
+## GenAI/Texte (58 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
@@ -413,31 +423,32 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 | 32 | [13b — Évaluation d'agents : succès, coût, ablation et…](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-13b-Agent_Evaluation-Python.ipynb) | BETA | Non |
 | 33 | [13c — Gouverner une boucle d'outils : coupe-circuit,…](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-13c-Agent_Gouvernance-CSharp.ipynb) | BETA | Oui |
 | 34 | [13c — Gouverner une boucle d'outils : coupe-circuit,…](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-13c-Agent_Gouvernance-Python.ipynb) | BETA | Oui |
-| 35 | [14. Mémoire persistante pour le test-time scaling](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-14-Persistent_Memory-Python.ipynb) | BETA | Non |
-| 36 | [14b — Mémoire paginée d’agent](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-14b-Paginated_Memory-CSharp.ipynb) | BETA | Oui |
-| 37 | [14b. Mémoire paginee d'agent -- fenêtre glissante,…](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-14b-Paginated_Memory-Python.ipynb) | BETA | Oui |
-| 38 | [14b. Mémoire paginee d'agent -- fenêtre glissante,…](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-14b-Paginated_Memory-Rust.ipynb) | BETA | Oui |
-| 39 | [15. Tree-of-Thoughts sur de vrais problèmes de…](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-15-Tree_of_Thoughts_Search-Python.ipynb) | BETA | Non |
-| 40 | [16. Scaling du test-time compute (Snell 2024)](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-16-Scaling_Test_Time_Compute-Python.ipynb) | BETA | Non |
-| 41 | [17. Modèles a raisonnement natif vs scaling du…](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-17-Native_Reasoning_vs_Scaling-Python.ipynb) | BETA | Non |
-| 42 | [18. Plugins Semantic Kernel pour le test-time scaling](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-18-Semantic_Kernel_Plugins-Python.ipynb) | BETA | Non |
-| 43 | [19. Orchestration et tâches planifiées avec Open WebUI…](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-19-OWUI_Orchestration-Python.ipynb) | BETA | Non |
-| 44 | [20. OWUI Native API — introspection REST et surface…](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-20-OWUI_Native_API-Python.ipynb) | BETA | Non |
-| 45 | [22 — Évaluer les sorties générées : BLEU, ROUGE,…](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-22-Evaluating_Generated_Text-Python.ipynb) | BETA | Non |
-| 46 | [22b — Profil cognitif d'un LLM : batterie CHC, profil «…](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-22b-Profil_Cognitif_CHC-Python.ipynb) | BETA | Non |
-| 47 | [22c. DSPy — du prompt écrit au prompt compilé](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-22c-DSPy_Prompt_Compile-Python.ipynb) | BETA | Non |
-| 48 | [23. Du notebook a l'application - servir le RAG de la…](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-23-Du_Notebook_A_L_Application-Python.ipynb) | BETA | Non |
-| 49 | [24 — Agents génératifs : mémoire, réflexion et…](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-24-Generative_Agents_MiniMonde-Python.ipynb) | BETA | Non |
-| 50 | [TV-00a C# — RoPE from scratch : coder la position par…](../../MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-00a-RoPE-from-scratch-CSharp.ipynb) | BETA | Oui |
-| 51 | [TV-00a — RoPE from scratch : coder la position par…](../../MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-00a-RoPE-from-scratch-Python.ipynb) | BETA | Oui |
-| 52 | [TV-00b C# — Variantes d’attention : MHA, MQA, GQA, SWA](../../MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-00b-Attention-Variants-from-scratch-CSharp.ipynb) | BETA | Oui |
-| 53 | [TV-00b — Variantes d’attention : MHA, MQA, GQA, SWA](../../MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-00b-Attention-Variants-from-scratch-Python.ipynb) | BETA | Non |
-| 54 | [TV-00d — Encodeur seul et encodeur-décodeur : les deux…](../../MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-00d-Encodeurs-from-scratch-Python.ipynb) | BETA | Oui |
-| 55 | [TV-01 — La boîte ouverte côté industrie : Mistral-7B…](../../MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-01-Attention-Variants-SOTA-Python.ipynb) | BETA | Non |
-| 56 | [TV-02 — MoE SOTA : le routage réel d’OLMoE-1B-7B](../../MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-02-MoE-SOTA-Python.ipynb) | BETA | Non |
-| 57 | [TV-04 — DiscoLoop : récurrence à deux canaux pour le…](../../MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-04-DiscoLoop-Python.ipynb) | ALPHA | Oui |
+| 35 | [13c — Gouverner une boucle d'outils : coupe-circuit,…](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-13c-Agent_Gouvernance-Rust.ipynb) | BETA | Oui |
+| 36 | [14. Mémoire persistante pour le test-time scaling](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-14-Persistent_Memory-Python.ipynb) | BETA | Non |
+| 37 | [14b — Mémoire paginée d’agent](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-14b-Paginated_Memory-CSharp.ipynb) | BETA | Oui |
+| 38 | [14b. Mémoire paginee d'agent -- fenêtre glissante,…](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-14b-Paginated_Memory-Python.ipynb) | BETA | Oui |
+| 39 | [14b. Mémoire paginee d'agent -- fenêtre glissante,…](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-14b-Paginated_Memory-Rust.ipynb) | BETA | Oui |
+| 40 | [15. Tree-of-Thoughts sur de vrais problèmes de…](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-15-Tree_of_Thoughts_Search-Python.ipynb) | BETA | Non |
+| 41 | [16. Scaling du test-time compute (Snell 2024)](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-16-Scaling_Test_Time_Compute-Python.ipynb) | BETA | Non |
+| 42 | [17. Modèles a raisonnement natif vs scaling du…](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-17-Native_Reasoning_vs_Scaling-Python.ipynb) | BETA | Non |
+| 43 | [18. Plugins Semantic Kernel pour le test-time scaling](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-18-Semantic_Kernel_Plugins-Python.ipynb) | BETA | Non |
+| 44 | [19. Orchestration et tâches planifiées avec Open WebUI…](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-19-OWUI_Orchestration-Python.ipynb) | BETA | Non |
+| 45 | [20. OWUI Native API — introspection REST et surface…](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-20-OWUI_Native_API-Python.ipynb) | BETA | Non |
+| 46 | [22 — Évaluer les sorties générées : BLEU, ROUGE,…](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-22-Evaluating_Generated_Text-Python.ipynb) | BETA | Non |
+| 47 | [22b — Profil cognitif d'un LLM : batterie CHC, profil «…](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-22b-Profil_Cognitif_CHC-Python.ipynb) | BETA | Non |
+| 48 | [22c. DSPy — du prompt écrit au prompt compilé](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-22c-DSPy_Prompt_Compile-Python.ipynb) | BETA | Non |
+| 49 | [23. Du notebook a l'application - servir le RAG de la…](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-23-Du_Notebook_A_L_Application-Python.ipynb) | BETA | Non |
+| 50 | [24 — Agents génératifs : mémoire, réflexion et…](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-24-Generative_Agents_MiniMonde-Python.ipynb) | BETA | Non |
+| 51 | [TV-00a C# — RoPE from scratch : coder la position par…](../../MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-00a-RoPE-from-scratch-CSharp.ipynb) | BETA | Oui |
+| 52 | [TV-00a — RoPE from scratch : coder la position par…](../../MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-00a-RoPE-from-scratch-Python.ipynb) | BETA | Oui |
+| 53 | [TV-00b C# — Variantes d’attention : MHA, MQA, GQA, SWA](../../MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-00b-Attention-Variants-from-scratch-CSharp.ipynb) | BETA | Oui |
+| 54 | [TV-00b — Variantes d’attention : MHA, MQA, GQA, SWA](../../MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-00b-Attention-Variants-from-scratch-Python.ipynb) | BETA | Non |
+| 55 | [TV-00d — Encodeur seul et encodeur-décodeur : les deux…](../../MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-00d-Encodeurs-from-scratch-Python.ipynb) | BETA | Oui |
+| 56 | [TV-01 — La boîte ouverte côté industrie : Mistral-7B…](../../MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-01-Attention-Variants-SOTA-Python.ipynb) | BETA | Non |
+| 57 | [TV-02 — MoE SOTA : le routage réel d’OLMoE-1B-7B](../../MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-02-MoE-SOTA-Python.ipynb) | BETA | Non |
+| 58 | [TV-04 — DiscoLoop : récurrence à deux canaux pour le…](../../MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-04-DiscoLoop-Python.ipynb) | ALPHA | Oui |
 
-## GenAI/Vibe-Coding (7 notebooks)
+## GenAI/Vibe-Coding (8 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
@@ -447,9 +458,10 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 | 4 | [Claude CLI - Agents et Subagents](../../MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/notebooks/Vibe-04-Claude-CLI-Agents-Python.ipynb) | BETA | Oui |
 | 5 | [Claude CLI - Automatisation Avancee](../../MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/notebooks/Vibe-05-Claude-CLI-Automatisation-Python.ipynb) | BETA | Non |
 | 6 | [Claude Code via Claudish](../../MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claudish/notebooks/Vibe-01-claude-code-via-claudish-Python.ipynb) | BETA | Non |
-| 7 | [Garde-fous Roslyn pour le code genere par agent](../../MyIA.AI.Notebooks/GenAI/Vibe-Coding/analyzers/Vibe-01-Roslyn-Code-Guardrails-CSharp.ipynb) | BETA | Oui |
+| 7 | [Vibe-02 — Mesurer ce qu'un siège voit passer par le…](../../MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claudish/notebooks/Vibe-02-mesurer-le-trafic-claudish.ipynb) | BETA | Non |
+| 8 | [Garde-fous Roslyn pour le code genere par agent](../../MyIA.AI.Notebooks/GenAI/Vibe-Coding/analyzers/Vibe-01-Roslyn-Code-Guardrails-CSharp.ipynb) | BETA | Oui |
 
-## GenAI/Video (24 notebooks)
+## GenAI/Video (25 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
@@ -461,19 +473,20 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 | 6 | [AnimateDiff - Introduction a la Generation…](../../MyIA.AI.Notebooks/GenAI/Video/01-Foundation/Video-01-5-Generation-Text-to-Video-Intro-Python.ipynb) | BETA | Non |
 | 7 | [HunyuanVideo](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-1-Generation-Video-Locale-Python.ipynb) | BETA | Non |
 | 8 | [LTX-Video - Generation Video Rapide et Legere](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-2-Generation-Video-Legere-Python.ipynb) | BETA | Non |
-| 9 | [Generation Video Multilingue avec Wan MLC-01/MLC-02](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Generation-Video-Multilingue-Python.ipynb) | BETA | Non |
+| 9 | [Generation Video Multilingue avec Wan 2.1/2.2](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Generation-Video-Multilingue-Python.ipynb) | BETA | Non |
 | 10 | [SVD - Stable Video Diffusion (Image-to-Video)](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-4-Image-to-Video-Diffusion-Python.ipynb) | BETA | Non |
 | 11 | [Generation Audiovisuelle Conjointe avec LTX-2 (Video +…](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-5-Video-Audio-Conjoint-Python.ipynb) | BETA | Non |
-| 12 | [MiniMax H3 (Hailuo DL-00) — Architecture, capacités… et…](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-6-Video-Architecture-Licensing-Python.ipynb) | BETA | Non |
-| 13 | [MiniMax H3 (Hailuo 3.0) — Architecture, capacités… et…](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-6-Video-Architecture-Licensing-Rust.ipynb) | BETA | Non |
-| 14 | [CogVideoX - Génération Vidéo depuis Texte (Open…](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-7-Text-to-Video-Poids-Ouverts-Python.ipynb) | BETA | Non |
-| 15 | [Modèle du monde et raisonnement simulatif avec PAN 2…](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb) | BETA | Non |
-| 16 | [Comparaison Multi-Modèles de Generation Video](../../MyIA.AI.Notebooks/GenAI/Video/03-Orchestration/Video-03-1-Multi-Model-Video-Comparison-Python.ipynb) | BETA | Non |
-| 17 | [Orchestration de Pipelines Video](../../MyIA.AI.Notebooks/GenAI/Video/03-Orchestration/Video-03-2-Video-Workflow-Orchestration-Python.ipynb) | ALPHA | Non |
-| 18 | [ComfyUI - Workflows Video via API](../../MyIA.AI.Notebooks/GenAI/Video/03-Orchestration/Video-03-3-ComfyUI-Video-Workflows-Python.ipynb) | BETA | Non |
-| 19 | [Generation de Videos Educatives](../../MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-1-Educational-Video-Generation-Python.ipynb) | BETA | Non |
-| 20 | [Workflows Video Creatifs](../../MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-2-Creative-Video-Workflows-Python.ipynb) | BETA | Non |
-| 21 | [Sora API - Generation Video Cloud](../../MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-3-Generation-Video-Cloud-API-Python.ipynb) | BETA | Non |
-| 22 | [Pipeline Video de Production](../../MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb) | BETA | Non |
-| 23 | [MiniMax H3 (Hailuo) — Génération vidéo par le service…](../../MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-5-Video-Cloud-API-Python.ipynb) | BETA | Non |
-| 24 | [MiniMax video-01 (v1) — Génération vidéo par le service…](../../MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-5b-Video-Cloud-API-v1-Python.ipynb) | BETA | Non |
+| 12 | [MiniMax H3 (Hailuo 3.0) — Architecture, capacités… et…](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-6-Video-Architecture-Licensing-CSharp.ipynb) | BETA | Non |
+| 13 | [MiniMax H3 (Hailuo 3.0) — Architecture, capacités… et…](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-6-Video-Architecture-Licensing-Python.ipynb) | BETA | Non |
+| 14 | [MiniMax H3 (Hailuo 3.0) — Architecture, capacités… et…](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-6-Video-Architecture-Licensing-Rust.ipynb) | BETA | Non |
+| 15 | [CogVideoX - Génération Vidéo depuis Texte (Open…](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-7-Text-to-Video-Poids-Ouverts-Python.ipynb) | BETA | Non |
+| 16 | [Modèle du monde et raisonnement simulatif avec PAN 2…](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb) | BETA | Non |
+| 17 | [Comparaison Multi-Modèles de Generation Video](../../MyIA.AI.Notebooks/GenAI/Video/03-Orchestration/Video-03-1-Multi-Model-Video-Comparison-Python.ipynb) | BETA | Non |
+| 18 | [Orchestration de Pipelines Video](../../MyIA.AI.Notebooks/GenAI/Video/03-Orchestration/Video-03-2-Video-Workflow-Orchestration-Python.ipynb) | ALPHA | Non |
+| 19 | [ComfyUI - Workflows Video via API](../../MyIA.AI.Notebooks/GenAI/Video/03-Orchestration/Video-03-3-ComfyUI-Video-Workflows-Python.ipynb) | BETA | Non |
+| 20 | [Generation de Videos Educatives](../../MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-1-Educational-Video-Generation-Python.ipynb) | BETA | Non |
+| 21 | [Workflows Video Creatifs](../../MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-2-Creative-Video-Workflows-Python.ipynb) | BETA | Non |
+| 22 | [Sora API - Generation Video Cloud](../../MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-3-Generation-Video-Cloud-API-Python.ipynb) | BETA | Non |
+| 23 | [Pipeline Video de Production](../../MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb) | BETA | Non |
+| 24 | [MiniMax H3 (Hailuo) — Génération vidéo par le service…](../../MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-5-Video-Cloud-API-Python.ipynb) | BETA | Non |
+| 25 | [MiniMax video-01 (v1) — Génération vidéo par le service…](../../MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-5b-Video-Cloud-API-v1-Python.ipynb) | BETA | Non |

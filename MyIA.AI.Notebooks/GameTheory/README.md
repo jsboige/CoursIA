@@ -6,9 +6,9 @@ pagetitle: "Théorie des Jeux - Game Theory"
 
 <!-- CATALOG-STATUS
 series: GameTheory
-pedagogical_count: 325
-breakdown: root=199, SocialChoice=46, Dynamics=33, Metajeux=19, Coalitions=15, MultiAgentRL=13
-maturity: BETA=312, ALPHA=10, DRAFT=3
+pedagogical_count: 331
+breakdown: root=204, SocialChoice=46, Dynamics=34, Metajeux=19, Coalitions=15, MultiAgentRL=13
+maturity: BETA=318, ALPHA=13
 -->
 
 # Théorie des jeux — stratégies, équilibres et coopération

@@ -4,9 +4,9 @@ pagetitle: "Machine learning — données, modèles et agents"
 
 <!-- CATALOG-STATUS
 series: ML
-pedagogical_count: 306
-breakdown: ApprentissageParRenforcement=74, DataScienceWithAgents=69, ApprentissageProfond=42, ApprentissageSymbolique=35, ML.Net=31, Vision=20, OrchestrationAgents=14, PythonDonnees=14, AgentsDonnees=7
-maturity: BETA=296, ALPHA=7, DRAFT=3
+pedagogical_count: 311
+breakdown: ApprentissageParRenforcement=75, DataScienceWithAgents=70, ApprentissageProfond=44, ApprentissageSymbolique=35, ML.Net=32, Vision=20, OrchestrationAgents=14, PythonDonnees=14, AgentsDonnees=7
+maturity: BETA=300, ALPHA=8, DRAFT=3
 -->
 
 [↑ Parcours de notebooks](../README.md) · [Cours et supports sur l'apprentissage](../../slides/06-apprentissage/)

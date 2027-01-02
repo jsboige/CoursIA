@@ -2,9 +2,9 @@
 
 <!-- CATALOG-STATUS
 series: ML-ML.Net
-pedagogical_count: 31
-breakdown: ML.Net=31
-maturity: BETA=29, ALPHA=2
+pedagogical_count: 32
+breakdown: ML.Net=32
+maturity: BETA=29, ALPHA=3
 -->
 
 [← Apprentissage automatique](../README.md) · [AgentsDonnees (06, Python) →](../AgentsDonnees/README.md) · [Inférence probabiliste](../../Probas/Infer/README.md)

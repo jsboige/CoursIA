@@ -2,9 +2,9 @@
 
 <!-- CATALOG-STATUS
 series: GenAI-00-GenAI-Environment
-pedagogical_count: 10
-breakdown: 00-GenAI-Environment=10
-maturity: BETA=10
+pedagogical_count: 11
+breakdown: 00-GenAI-Environment=11
+maturity: BETA=11
 -->
 
 [← GenAI](../README.md) | [↑ ..](../README.md) | [→ Image](../Image/README.md)
