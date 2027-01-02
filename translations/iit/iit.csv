@@ -83071,7 +83071,7 @@ L'étape 0 de l'épic #8236 a calibré ce que chaque SAE reconstruit avant que q
 - **Trois métriques, trois réponses.** J-lens : overlap@10 est multiplié par environ trois (0.0063 → 0.0213 au 1.7B, 0.0146 → 0.0423 au 2B) et la KL tombe (22.48 → 12.52 et 11.07 → 8.18 nats) — mais la L2 relative ne bouge quasiment pas (0.764 → 0.771 et 1.236 → 1.225). Aucune métrique unique ne résume la qualité explicative.
 
 **Limite assumée** : l'écart 2B > 1.7B mêle génération (Qwen3.5 vs Qwen3) et taille — il n'est pas décroisé ici ; et le FVU SAE et l'overlap@10 ne vivent pas sur la même échelle. Prochaine étape inscrite : 9B/W64K (relais carte > 8 Go).",,,,,,,,5db86ee7b0313344,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21b-SAECalibration-Python.ipynb,16591c0f,markdown,fr,0f04e823de7fb0f7,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21b-SAECalibration-Python.ipynb,16591c0f,markdown,fr,24433b78505ca2ad,"## Vérifiez votre compréhension
 
 1. **Variance expliquée.** Le SAE 1.7B rend FVU = 0.6855 et le 2B FVU = 0.2849. Exprimez chacun en « variance expliquée » et situez l'écart.
 2. **Features mortes.** À seuil 1 %, 879 features vivantes (1.7B) sur un dictionnaire de 32 768. Quel pourcentage du dictionnaire est réellement mobilisé, et pourquoi la garde « L0 = 50.0 exact » n'est-elle pas contradictoire avec ce chiffre ?
@@ -83081,10 +83081,10 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21b-SAECalibration-Python.ipynb,1
 <summary>Réponses</summary>
 
 1. Variance expliquée = 1 − FVU : 31.4 % pour le 1.7B, 71.5 % pour le 2B — un écart de 40.1 points à L0 et fraction de profondeur appariées. Une comparaison de forme (Gini, spécialisation) qui croise les échelles sans rappeler cet écart compare des dictionnaires qui ne portent pas la même fraction du signal.
-2. 879/32 768 ≈ 2.7 %. L0 = 50 compte les features actives **par token** (les 50 plus fortes du top-k) ; la vivacité à 1 % demande qu'une feature porte ≥ 1 % de la masse **sur le corpus**. Beaucoup de features du top-k par token n'accumulent jamais cette masse : ponctuellement actives, elles restent mortes au sens du corpus.
+2. 879/32 768 ≈ 2.7 %. L0 = 50 compte les features actives **par token** (les 50 plus fortes du top-k) ; la vivacité à 1 % demande qu'une feature soit non nulle sur au moins 1 % des **tokens du corpus**, et non qu'elle porte 1 % de la masse d'activation. Beaucoup de features du top-k par token restent sous ce seuil de fréquence : elles sont ponctuellement actives, mais dites mortes selon ce critère.
 3. Le modèle qui reconstruit le mieux (FVU 0.269, ~73 % de variance expliquée) prédit les downstream **moins** bien que le modèle qui reconstruit deux fois moins bien (overlap 0.0162 vs 0.029). La corrélation positive globale (rho = +0.377) n'est donc pas un couplage garanti — et avec p = 0.104, elle n'est pas significative à 5 % sur 20 points : c'est la limitation n°6 du SDL, mesurée.
 
-</details>",,,,,,,,0f04e823de7fb0f7,,,,,,,,,,,,,,,
+</details>",,,,,,,,24433b78505ca2ad,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21b-SAECalibration-Python.ipynb,175f336e,markdown,fr,fb48c3112502e4a7,"## Conclusion
 
 À profondeur appariée (frac 0.5) et largeur de dictionnaire identique (W32K, L0 = 50), les SAE officiels Qwen-Scope reconstruisent **31,4 % (1.7B) et 71,5 % (2B) de la variance** du flux résiduel sur la batterie partagée de la série. Trois conséquences pour la suite de #8236 :
@@ -83110,17 +83110,17 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21b-SAECalibration-Python.ipynb,5
 - **Grille R14** — Sharkey et al., *Open Problems in Mechanistic Interpretability* ([arXiv:2501.16496](https://arxiv.org/abs/2501.16496)), §2.1.2c : les neuf limitations, dont la n°6 est mesurée ici au rang de Spearman.
 
 Revenir au [cadrage de la série](../ICT-0-Framing.md).",,,,,,,,e4f37a1c4bf80b6e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21c-SAECatastrophes-Python.ipynb,e0971260,markdown,fr,b83ae51f29c9afc5,"# ICT-21c-SAECatastrophes-Python — forme et dynamique des perturbations du dictionnaire
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21c-SAECatastrophes-Python.ipynb,e0971260,markdown,fr,426f7a1c15546315,"# ICT-21c-SAECatastrophes-Python — forme et dynamique des perturbations du dictionnaire
 
 **Navigation** : [Index](../README.md) | [<< ICT-21b-SAECalibration-Python](ICT-21b-SAECalibration-Python.ipynb) | [ICT-22 — LLM Substrat >>](ICT-22-LLMSubstrat-Python.ipynb) | [Tete-a-tete SAE<->J-space >>](ICT-21d-SAETeteATete-Python.ipynb)
 
-**Livrable 2 de l'épic #8236.** L'étape 0 (calibration) a établi ce que chaque SAE reconstruit ; ce compagnon demande ce qui se passe quand on **perturbe** le dictionnaire. La théorie des catastrophes distingue la **forme** (la géométrie de l'état — où vit la masse représentationnelle) de la **dynamique** (comment l'état répond quand une perturbation franchit un seuil). Nous mesurons les deux sur les traces committées, à trois échelles et deux régimes (trained vs control), puis nous disons honnêtement ce que le banc figé ne peut pas montrer.
+**Livrable 2 de l'épic #8236.** L'étape 0 (calibration) a établi ce que chaque SAE reconstruit ; ce compagnon demande ce qui se passe quand on **perturbe** le dictionnaire. La théorie des catastrophes distingue la **forme** (la géométrie de l'état — où vit la masse représentationnelle) de la **dynamique** (comment l'état répond quand une perturbation franchit un seuil). Nous mesurons les deux sur les traces committées, à trois points (trois tailles, deux générations de pré-entraînement) et deux régimes (trained vs control), puis nous disons honnêtement ce que le banc figé ne peut pas montrer.
 
 ## Objectifs d'apprentissage
 
 1. Mesurer la **forme** d'un dictionnaire SAE : loi d'usage, concentration (Gini), spécialisation par registre
 2. Mesurer la **dynamique** sous perturbations appariées : ablation par trois ordres (vives, mortes, aléatoire), seuil f50, path-divergence
-3. Conduire une **analyse d'échelle** : le seuil critique dépend-il de la taille du modèle ? Du régime trained/control ?
+3. Conduire une **analyse par génération** : le seuil critique dépend-il de la taille du modèle, ou de sa génération de pré-entraînement ? Du régime trained/control ?
 4. Tester et **réfuter proprement** l'inoculation (une pré-ablation adoucit-elle la vague suivante ?)
 5. Confronter les proxys numpy au **FVU réel** de la trace GPU (ablation aléatoire seedée, 2B)
 
@@ -83132,14 +83132,14 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21c-SAECatastrophes-Python.ipynb,
 ## Garde-fous d'honnêteté (à lire avant les résultats)
 
 - **Le banc est figé.** Nous mesurons la masse représentationnelle des top-k activations committées, pas un re-forward : la « réponse » du système est la masse qui survit dans le code sparse, pas la sortie du modèle. Les seules mesures en FVU réel viennent de la trace GPU de l'étape 0 (`calib_degradation`, 2B).
-- **Trois échelles ne font pas une loi d'échelle.** 1.7B, 2B, 9B suffisent à repérer un contraste ; le verdict « universel » exige plus — nous conclurons « signe stable, magnitude variable ».
+- **Trois points ne font pas une loi d'échelle.** 1.7B (Qwen3), 2B et 9B (Qwen3.5) suffisent à repérer un contraste ; le verdict « universel » exige plus — nous conclurons « signe stable, magnitude variable », en nommant la variable qui porte la magnitude : à taille quasi constante elle varie d'un facteur ~16, à génération constante elle ne bouge pas.
 - **L'ordre aléatoire est seedé.** Toutes les moyennes portent sur trois graines (42, 7, 99) ; la graine figure dans le code.
 
 ***
 
-## Le banc : trois échelles, deux régimes
+## Le banc : trois points, deux générations, deux régimes
 
-Les paires trained/control proviennent d'ICT-21 : le régime **trained** est le modèle ayant atteint sa phase de spécialisation, le **control** un témoin apparié (cf. `ict/sae_traces.py` pour le protocole d'appariement). Chaque trace donne, par token et par registre (code, prose FR, dialogue, math, récit EN), les identifiants et intensités des 50 features actives.",,,,,,,,b83ae51f29c9afc5,,,,,,,,,,,,,,,
+Les paires trained/control proviennent d'ICT-21 : le régime **trained** est le modèle ayant atteint sa phase de spécialisation, le **control** un témoin apparié (cf. `ict/sae_traces.py` pour le protocole d'appariement). Chaque trace donne, par token et par registre (code, prose FR, dialogue, math, récit EN), les identifiants et intensités des 50 features actives.",,,,,,,,426f7a1c15546315,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21c-SAECatastrophes-Python.ipynb,statut-epistemique,markdown,fr,5b16c4463763e87a,> **Statut épistémique** — **Sans verdict à ce jour** : aucune ligne de la [matrice de dissociations](../../../../docs/ict/dissociations-matrix.md) ne concerne ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,5b16c4463763e87a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21c-SAECatastrophes-Python.ipynb,canon-ict-root,code,fr,74a7173355b5413a,"# Racine canonique de la serie : remonte les parents depuis le dossier du
 # notebook jusqu'au package ict/, puis en derive les dossiers de donnees.
@@ -83307,11 +83307,13 @@ ax.set_title(""Qwen3.5-2B L12 [trained] : trois ordres, memes features"")
 ax.legend(loc=""lower left"", fontsize=9)
 fig.tight_layout()
 plt.show()",,,,,,,,daad8408848f48fa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21c-SAECatastrophes-Python.ipynb,1e1be1f9,markdown,fr,99f2402ecc95d267,"
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21c-SAECatastrophes-Python.ipynb,1e1be1f9,markdown,fr,989ae2bdae611d54,"
 
-## L'analyse d'échelle : le seuil dépend-il de la taille ?
+## La lecture par génération : le seuil suit-il la génération du modèle ?
 
-Le tableau de dynamique contient un contraste que la forme n'annonçait pas : pour le régime trained, f50_vives monte de **0.0043** (1.7B) à **0.070** (2B) et **0.068** (9B) — un facteur ~16 entre la plus petite échelle et les deux suivantes. Pour le control, f50_vives reste ~0.013 partout. Voyons le motif en entier.",,,,,,,,99f2402ecc95d267,,,,,,,,,,,,,,,
+Le tableau de dynamique contient un contraste que la forme n'annonçait pas : pour le régime trained, f50_vives monte de **0.0043** (1.7B) à **0.070** (2B) et **0.068** (9B) — un facteur ~16 entre le plus petit point et les deux suivants. Pour le control, f50_vives reste ~0.013 partout.
+
+Mais ces trois points ne sont pas trois tailles d'une même famille : **le 1.7B est un Qwen3**, les **2B et 9B sont des Qwen3.5** (registre `ict/sae_scales.py`, PR #16026). Taille et génération sont donc confondus dans ce tableau, et c'est la question qu'il faut poser : **le seuil suit-il la taille du modèle, ou sa génération de pré-entraînement ?** Voyons le motif en entier.",,,,,,,,989ae2bdae611d54,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21c-SAECatastrophes-Python.ipynb,28256cfe,code,fr,6e983716e30f03ec,"fig, ax = plt.subplots(figsize=(7.2, 4.0))
 echelles = [""Qwen3-1.7B L14"", ""Qwen3.5-2B L12"", ""Qwen3.5-9B L16""]
 x = np.arange(len(echelles))
@@ -83328,11 +83330,18 @@ ax.set_title(""Seuil de la catastrophe vives par echelle et regime"")
 ax.legend()
 fig.tight_layout()
 plt.show()",,,,,,,,6e983716e30f03ec,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21c-SAECatastrophes-Python.ipynb,3c67410e,markdown,fr,e228c65631a53824,"### Lecture du résultat — un contraste d'échelle qui ne concerne que le trained
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21c-SAECatastrophes-Python.ipynb,3c67410e,markdown,fr,ff9b5e1d16eb53e4,"### Lecture du résultat — un contraste qui concerne le trained, et qui suit la génération
 
-La courbe **control** est plate (~0.013 aux trois échelles) : son seuil ne dépend pas de la taille. La courbe **trained** saute d'un ordre de grandeur entre 1.7B et 2B puis se stabilise (2B ≈ 9B). Autrement dit : **la concentration extrême de la tête vive est une propriété de la plus petite échelle spécialisée**, pas une loi générale — les échelles supérieures diluent leur tête (cohérent avec leur Gini plus bas, 0.69 contre 0.85).
+La courbe **control** est plate (~0.013 aux trois points) : son seuil ne dépend ni de la taille, ni de la génération. La courbe **trained** saute d'un ordre de grandeur entre 1.7B et 2B, puis ne bouge plus (0.070 au 2B, 0.068 au 9B).
 
-Le verdict honnête de l'analyse d'échelle est donc en deux clauses : le **signe** des contrastes (trained recrute plus, distribue plus, résiste mieux au nettoyage) est stable aux trois échelles ; la **magnitude** du seuil vives ne l'est pas, et c'est précisément à 1.7B — l'échelle la plus proche du régime de grokking documenté dans ICT-21 — qu'elle est extrême. Trois points ne fondent pas une loi ; ils fondent une hypothèse à inscrire dans le tracker (#8236, balayage 4B/27B en GPU).",,,,,,,,e228c65631a53824,,,,,,,,,,,,,,,
+Les deux paires de points disponibles disent **quelle** variable explique cet écart :
+
+- **Paire de taille, génération constante** — Qwen3.5-2B contre Qwen3.5-9B : la taille est multipliée par 4,5, le seuil ne bouge pas (0.070 contre 0.068). À génération constante, **la taille ne déplace pas le seuil**.
+- **Paire de génération, taille quasi constante** — Qwen3-1.7B contre Qwen3.5-2B : 15 % d'écart de taille, ×16 sur le seuil. C'est le **contraire** d'un effet d'échelle.
+
+Le verdict honnête tient donc en deux clauses : le **signe** des contrastes (trained recrute plus, distribue plus, résiste mieux au nettoyage) est stable aux trois points ; la **magnitude** du seuil vives varie d'un facteur ~16, et cette variation suit le **changement de génération de pré-entraînement** (Qwen3 contre Qwen3.5), pas la taille du modèle. Dire du 1.7B qu'il porte « la concentration extrême de la tête vive parce qu'il est le plus petit » était une attribution de convenance : il est aussi le seul point Qwen3 du banc.
+
+Ce qui **reste non établi** : le tableau ne contient qu'un point Qwen3, donc la génération est le candidat le mieux soutenu par les données du banc, pas une loi démontrée. Le point qui manque est le **8B-Qwen3** — même génération que le 1.7B, taille du côté Qwen3.5 : il remplit la case « Qwen3 × grande taille » et sépare définitivement les deux lectures (exercice 3 : extraction GPU de la paire trained/control). Sur la statistique de séparation des registres, ICT-21 va déjà dans ce sens : chez Qwen3 (1.7B et 8B), le contraste entraîné/contrôle s'effondre, alors qu'il tient à Qwen3.5 (2B et 9B) — cf. ICT-21, « Une quatrième échelle : Qwen3-8B » ; son point 8B y est une mesure **importée** (PR #12565), et la statistique n'est pas celle du seuil d'ici.",,,,,,,,ff9b5e1d16eb53e4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21c-SAECatastrophes-Python.ipynb,b7cd8c02,markdown,fr,28fe4d0f49a07d02,"
 
 ## Fragilité différentielle : qui casse le premier ?
@@ -83582,7 +83591,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21c-SAECatastrophes-Python.ipynb,
 - **Exercice 1** : comparer l'entropie des poids par feature et la fragilité des registres teste une hypothèse sur la **répartition de l'usage**. Si math a l'entropie la plus basse et casse plus tôt, cette association suggère un noyau concentré ; elle ne démontre ni une cause ni une meilleure interprétabilité. L'entropie de cette distribution n'est **pas** une longueur MDL : celle-ci devrait compter ensemble les bits nécessaires pour décrire le dictionnaire et les codes résiduels à une précision fixée, puis être comparée hors échantillon. R14 propose MDL comme candidat *conditionnel* au choix du code et de la tâche, pas comme score garanti. Pour le lien avec la reconstruction et les limites des SAE, voir la grille d'[ICT-21](ICT-21-SAETrajectoires-Python.ipynb).
 - **Exercice 2** : la distinction entre path-divergence (banc figé, mesurée) et hystérésis (re-forward, à mesurer). C'est le cœur méthodologique du notebook : chaque limite du banc est aussi une expérience désignée.
 - **Exercice 3** : la question d'échelle laissée ouverte — palier ou monotone — avec un protocole prêt (le script existe, la paire calibration 8B aussi).",,,,,,,,cc9f3e6fb5b39c5e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21c-SAECatastrophes-Python.ipynb,86f5323f,markdown,fr,9eb585c48ea1b1d4,"## À retenir
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21c-SAECatastrophes-Python.ipynb,86f5323f,markdown,fr,2ac8e39d7d244cd1,"## À retenir
 
 - **La forme suit le régime.** Le régime trained active 2-3× plus de features que son témoin apparié (1.7B : 14 966 vs 8 191 ; 2B : 16 636 vs 6 589 ; 9B : 20 786 vs 6 925 — même largeur 32 768), distribue sa masse (Gini 0.68-0.85 contre 0.87-0.92) et spécialise ses tops par registre (enrichissement 0.27-0.51 contre 0.74-0.86). Le control est un dictionnaire « gros traits communs » ; le trained, un dictionnaire « experts par registre ».
 - **La dynamique est massivement path-dépendante.** f50 vaut 0.004-0.07 en ordre vives, ~0.49-0.55 en aléatoire, 0.93-0.996 en mortes : ablater 7 % des features les plus actives emporte la moitié de la masse ; ablater la moitié la moins active ne coûte presque rien (path-divergence 0.53-0.82).
@@ -83590,7 +83599,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21c-SAECatastrophes-Python.ipynb,
 - **L'inoculation est absente — et c'est un négatif propre.** Adoucissement entre −1.8 % et +5.4 % : la pré-ablation aléatoire de 20 % ne protège de rien au banc figé. Mais ce banc ne peut pas montrer une inoculation qui passerait par la re-réponse du système : le test honnête exige un re-forward (exercice 2, GPU).
 - **Le point de vérité GPU confirme en plus dur.** Ablation aléatoire seedée sur 2B : FVU 0.2849 → 0.4692 (50 % gardé) → 0.8217 (15 % gardé), pendant que le L0 recolle à ~50 (49.71) — le code sparse recrute des features de remplacement **sans conserver sa fidélité**.
 
-**Verdict d'échelle en deux clauses** : le signe des contrastes (trained recrute plus, distribue plus, résiste mieux au nettoyage) est stable aux trois échelles ; la magnitude du seuil vives ne l'est pas (0.0043 au 1.7B, ~0.07 au 2B/9B ; control plat à ~0.013). Trois points fondent une hypothèse de balayage (#8236), pas une loi.",,,,,,,,9eb585c48ea1b1d4,,,,,,,,,,,,,,,
+**Verdict de génération en deux clauses** : le signe des contrastes (trained recrute plus, distribue plus, résiste mieux au nettoyage) est stable aux trois points ; la magnitude du seuil vives ne l'est pas (0.0043 au 1.7B, ~0.07 au 2B/9B ; control plat à ~0.013). Ce contraste suit la **génération** de pré-entraînement, pas la taille : à génération constante (Qwen3.5, 2B → 9B, taille ×4,5) le seuil ne bouge pas, alors qu'à taille quasi constante (Qwen3-1.7B ↔ Qwen3.5-2B) il varie d'un facteur ~16. Un seul point Qwen3 figure au banc : la génération reste une hypothèse à trancher par le point 8B-Qwen3 (exercice 3), pas une loi.",,,,,,,,2ac8e39d7d244cd1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21c-SAECatastrophes-Python.ipynb,2a44d62b,markdown,fr,0260de1066dbcff4,"## Vérifiez votre compréhension
 
 1. **Path-divergence.** Pour le 2B trained, f50_vives = 0.0701 et f50_mortes = 0.9299. Que signifie concrètement chacun de ces deux nombres pour une politique de nettoyage du dictionnaire ?
@@ -83613,25 +83622,25 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21c-SAECatastrophes-Python.ipynb,
 - **#8236** — l'épic multi-échelle : balayage 4B/27B, hystérésis par re-forward, phasage du tracker.
 
 Revenir au [cadrage de la série](../ICT-0-Framing.md).",,,,,,,,6c36e9a0b424b827,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21c-SAECatastrophes-Python.ipynb,117eda5e,markdown,fr,f40bb8fd5f1a74eb,"
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21c-SAECatastrophes-Python.ipynb,117eda5e,markdown,fr,6cb1bc6c97ed80fb,"
 
 ***
 
 ## Conclusion — verdict honnête
 
-Ce compagnon a caractérisé la **forme** et la **dynamique** des dictionnaires SAE sous perturbation, à trois échelles et deux régimes :
+Ce compagnon a caractérisé la **forme** et la **dynamique** des dictionnaires SAE sous perturbation, à trois points (trois tailles, deux générations de pré-entraînement) et deux régimes :
 
 | Question | Verdict | Statut |
 |---|---|---|
-| La forme dépend-elle du régime ? | Oui, fortement : trained recrute 2-3× plus de features, distribue sa masse (Gini bas), spécialise ses tops par registre | stable aux 3 échelles |
-| La dynamique est-elle path-dépendante ? | Massivement : f50 varie de 0.004 (vives) à 0.99 (mortes) ; path-divergence 0.53-0.82 | stable aux 3 échelles |
-| Le seuil dépend-il de l'échelle ? | Pour trained seulement : f50_vives 0.004 (1.7B) → 0.07 (2B, 9B) ; control plat | **magnitude non stable** — hypothèse de balayage |
-| Un registre casse-t-il avant l'autre ? | math avant code (2B, 9B) ; indifférencié à 1.7B | stable sur 2 échelles |
+| La forme dépend-elle du régime ? | Oui, fortement : trained recrute 2-3× plus de features, distribue sa masse (Gini bas), spécialise ses tops par registre | stable aux 3 points |
+| La dynamique est-elle path-dépendante ? | Massivement : f50 varie de 0.004 (vives) à 0.99 (mortes) ; path-divergence 0.53-0.82 | stable aux 3 points |
+| Le seuil dépend-il de la taille du modèle, ou de sa génération ? | Pour trained seulement : f50_vives 0.004 (1.7B-Qwen3) → 0.07 (2B, 9B-Qwen3.5) ; control plat. À génération constante la taille ne déplace pas le seuil (2B ≈ 9B) ; à taille quasi constante il varie de ×16 (1.7B-Qwen3 ↔ 2B-Qwen3.5) | **non stable** — le contraste suit la **génération**, à trancher par le point 8B-Qwen3 (exercice 3) |
+| Un registre casse-t-il avant l'autre ? | math avant code (2B, 9B) ; indifférencié à 1.7B | stable sur 2 points |
 | L'inoculation opère-t-elle ? | **Non, au banc figé** (adoucissement ≤ 5 %) — le test honnête exige un re-forward | négatif propre, falsifiable |
 
 Ce que ce banc **ne montre pas** : la substitution réelle des features (le L0 constant du point GPU en est l'indice), l'hystérésis d'aller-retour, et tout ce qui exige que le système réponde entre deux perturbations. Les proxys de masse sont des bornes, pas des prédicteurs.
 
-L'agenda que ce notebook ouvre pour #8236 : le balayage d'échelle complet (4B, 27B, 35B-A3B — le phasage du tracker), l'hystérésis par re-forward, et la jonction avec la J-lens (la forme du dictionnaire vue depuis l'espace J, cf. [Tete-a-tete](ICT-21d-SAETeteATete-Python.ipynb)).
+L'agenda que ce notebook ouvre pour #8236 : le point **8B-Qwen3** de la paire trained/control (exercice 3 — il remplit la case « Qwen3 × grande taille » et départage génération contre taille), puis le balayage **à génération constante** (Qwen3.5 : 27B, 35B-A3B — les tailles restantes du registre `ict/sae_scales.py` ; le 4B du phasage initial n'existe pas dans Qwen-Scope), l'hystérésis par re-forward, et la jonction avec la J-lens (la forme du dictionnaire vue depuis l'espace J, cf. [Tete-a-tete](ICT-21d-SAETeteATete-Python.ipynb)).
 
 ***
 
@@ -83646,7 +83655,7 @@ L'agenda que ce notebook ouvre pour #8236 : le balayage d'échelle complet (4B, 
 
 ***
 
-**Navigation** : [Index](../README.md) | [<< ICT-21b-SAECalibration-Python](ICT-21b-SAECalibration-Python.ipynb) | [ICT-22 — LLM Substrat >>](ICT-22-LLMSubstrat-Python.ipynb) | [Tete-a-tete SAE<->J-space >>](ICT-21d-SAETeteATete-Python.ipynb)",,,,,,,,f40bb8fd5f1a74eb,,,,,,,,,,,,,,,
+**Navigation** : [Index](../README.md) | [<< ICT-21b-SAECalibration-Python](ICT-21b-SAECalibration-Python.ipynb) | [ICT-22 — LLM Substrat >>](ICT-22-LLMSubstrat-Python.ipynb) | [Tete-a-tete SAE<->J-space >>](ICT-21d-SAETeteATete-Python.ipynb)",,,,,,,,6cb1bc6c97ed80fb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-22-LLMSubstrat-Python.ipynb,ict22-c01,markdown,fr,4de6af01c7099ce3,"# ICT-22 — LLMSubstrat : le transformer comme quatrième substrat du banc cross-substrat
 
 *Part of #4588 (strate 5). See #5102. Dépend de #5090 (trois scalaires) + #5101 (traces SAE .npz d'ICT-21).*
@@ -116319,3 +116328,4 @@ Une seule paire change de signe, `sae-1.7B` vers `jlens-1.7B`, de `+0.052` à `�
 
 La division entre familles n'est donc pas produite par la zone non ajustée. Elle reste la description de vingt paires non indépendantes, lues sur cinq concepts.
 ",,,,,,,,857a233bf3931c01,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21b-SAECalibration-Python.ipynb,09fe84a3,markdown,fr,9a43f7a8a14fc61d,"**Navigation — jumeau .NET :** [ICT-21b-SAECalibration-CSharp](ICT-21b-SAECalibration-CSharp.ipynb) relit les mêmes traces en C#, avec MathNet.Numerics et les organes Python de la série.",,,,,,,,9a43f7a8a14fc61d,,,,,,,,,,,,,,,
