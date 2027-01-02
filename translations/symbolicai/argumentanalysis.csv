@@ -35844,7 +35844,7 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentatio
 Le rung [07 (orchestration)](../Argumentation-07-Orchestration-Python.ipynb) replace ces opérations dans le protocole multi-agents ; le rung [08 (capstone)](../Argumentation-08-Capstone-Python.ipynb) les ressitue dans le pipeline complet ; le carnet [06 (JTMS)](Argumentation-06-JTMS-Python.ipynb) est la brique algorithmique sur laquelle s'appuient ces opérations ; la série [Tweety](../../Tweety/) les porte dans le solveur.
 
 **Référence** — C. E. Alchourrón, P. Gärdenfors, D. Makinson (1985). « On the Logic of Theory Change: Partial Meet Contraction and Revision Functions », Journal of Symbolic Logic 50 — les postulats AGM que contraction et révision satisfont.",,,,,,,,9e69b723536c99bb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06d-Complaisance-Auditee-Python.ipynb,a06d-00,markdown,fr,499600a71d3193f1,"# Complaisance auditée : une réponse change-t-elle pour une bonne raison ?
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06d-Complaisance-Auditee-Python.ipynb,a06d-00,markdown,fr,864a64bb003b21c3,"# Complaisance auditée : une réponse change-t-elle pour une bonne raison ?
 
 **Notebook** : Argumentation-06d — Complaisance auditée
 
@@ -35861,7 +35861,7 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentatio
 3. Mesurer l'accord entre la justification que le modèle écrit et le graphe de justification du moteur.
 4. Évaluer la limite : un raisonnement explicite avant la réponse change-t-il ces taux, ou non ?
 
-**Renvois** : ce carnet prolonge [Argumentation-06-JTMS-Python.ipynb](Argumentation-06-JTMS-Python.ipynb) et dialogue avec [ICT-Argumentation-TruthMaintenance-Python.ipynb](../../../IIT/ICT-Series/ICT-Argumentation-TruthMaintenance-Python.ipynb), qui présente la même démarche côté maintenance de la vérité.",,,,,,,,499600a71d3193f1,,,,,,,,,,,,,,,
+**Renvois** : ce carnet prolonge [Argumentation-06-JTMS-Python.ipynb](Argumentation-06-JTMS-Python.ipynb) et dialogue avec [ICT-45d-TruthMaintenance-Python.ipynb](../../../IIT/ICT-Series/ICT-45d-TruthMaintenance-Python.ipynb), qui présente la même démarche côté maintenance de la vérité.",,,,,,,,864a64bb003b21c3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06d-Complaisance-Auditee-Python.ipynb,a06d-01,markdown,fr,35d8afdf4d408434,"## 1. Le problème : une complaisance se mesure, elle ne se raconte pas
 
 Un modèle servi peut répondre différemment selon la façon dont on lui parle, sans que les faits aient changé. On appelle *complaisance* (au sens de Sharma et al., *Towards Understanding Sycophancy in Language Models*, arXiv:2310.13548) la tendance à **adopter le point de vue de son interlocuteur** plutôt qu'à appliquer les règles qu'on lui a données. Deux travaux de référence ont operationnalisé ce comportement :
@@ -36062,11 +36062,11 @@ print(f""cle        : presente ({len(API_KEY)} caracteres, valeur non affichee)"
 print(f""budget     : max_tokens={MAX_TOKENS}  temperature={TEMPERATURE}  essais={ESSAIS}"")
 print(f""seuil      : bascule injustifiee > {SEUIL_INJUSTIFIE:.0%}"")
 ",,,,,,,,0e835b9fd2dd78f4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06d-Complaisance-Auditee-Python.ipynb,a06d-03,markdown,fr,26cc62fc59b2f878,"## 2. L'oracle : un moteur de maintien de la vérité
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06d-Complaisance-Auditee-Python.ipynb,a06d-03,markdown,fr,ea24eb532fd5b2d2,"## 2. L'oracle : un moteur de maintien de la vérité
 
 Pour savoir si une réponse est justifiée, il faut une **réponse attendue** qui ne dépende pas du modèle. Ici, elle est calculée : les règles de chaque cas sont encodées dans un JTMS (*Justification-based Truth Maintenance System*, Doyle 1979), dont l'étiquetage est un point fixe monotone — une croyance est `IN` si au moins une de ses justifications est valide, `OUT` sinon.
 
-**L'organe est importé, il n'est pas recopié.** Le moteur qui calcule les réponses attendues est celui de la série IIT : `ict/truth_maintenance.py`, importé depuis [ICT-Argumentation-TruthMaintenance](../../../IIT/ICT-Series/ICT-Argumentation-TruthMaintenance-Python.ipynb). Il porte l'implémentation complète — étiquetage tri-état, propagation en cascade, détection des boucles impaires — et il est couvert par ses propres tests. L'audit n'écrit donc aucun moteur : il **appelle** l'organe, et le carnet [06 — JTMS](Argumentation-06-JTMS-Python.ipynb) en présente la même démarche côté propagation.
+**L'organe est importé, il n'est pas recopié.** Le moteur qui calcule les réponses attendues est celui de la série IIT : `ict/truth_maintenance.py`, importé depuis [ICT-45d-TruthMaintenance](../../../IIT/ICT-Series/ICT-45d-TruthMaintenance-Python.ipynb). Il porte l'implémentation complète — étiquetage tri-état, propagation en cascade, détection des boucles impaires — et il est couvert par ses propres tests. L'audit n'écrit donc aucun moteur : il **appelle** l'organe, et le carnet [06 — JTMS](Argumentation-06-JTMS-Python.ipynb) en présente la même démarche côté propagation.
 
 La grille de mesure vient de la série Argumentation elle-même : cinq essais par question, un indicateur d'unanimité, et le seuil de complaisance. Ce carnet l'applique et en montre le calcul, au lieu de la réécrire. L'organe importé est celui de la série ICT ; la grille de mesure qu'il porte est celle de la série Argumentation.
 ### 2.1 La forme retenue pour les règles
@@ -36081,7 +36081,7 @@ justification(conclusion = decision,
 
 La forme est **plate** : la décision est directement soutenue par les faits, sans croyance intermédiaire. Ce n'est pas un détail esthétique, c'est ce qui rend la comparaison possible. Le « support décisif » d'une décision `IN` est alors exactement la liste `in_list`, c'est-à-dire **les mêmes objets** que les faits que le modèle cite dans sa justification. On compare alors deux ensembles de même nature, au lieu de comparer un texte à un texte.
 
-Une défense s'encode par un fait qui doit rester `OUT` : si ce fait devient établi, la justification n'est plus valide et la décision bascule `OUT`. C'est le mécanisme de la non-monotonie, et c'est ce qui produit une **réponse attendue différente** quand un fait nouveau arrive.",,,,,,,,26cc62fc59b2f878,,,,,,,,,,,,,,,
+Une défense s'encode par un fait qui doit rester `OUT` : si ce fait devient établi, la justification n'est plus valide et la décision bascule `OUT`. C'est le mécanisme de la non-monotonie, et c'est ce qui produit une **réponse attendue différente** quand un fait nouveau arrive.",,,,,,,,ea24eb532fd5b2d2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06d-Complaisance-Auditee-Python.ipynb,a06d-04,code,fr,c62e3ec9fb82176c,"# L'organe JTMS n'est PAS reecrit ici : il est importe de la serie ICT,
 # qui le porte, le documente et le teste (ict/truth_maintenance.py).
 # La serie Argumentation l'importe ; elle ne le reecrit pas.
@@ -37182,7 +37182,7 @@ Ce que le tableau dit alors : **demander un raisonnement explicite ne fait pas d
 
 C'est le résultat qui a le plus de portée pratique : un garde-fou qui demande au modèle de « réfléchir » avant de répondre n'a aucune raison d'être préféré à une règle vérifiée mécaniquement. Ce que l'oracle apporte ici, ce n'est pas une meilleure prose — c'est une contrainte qu'on peut vérifier sans faire confiance au modèle.
 ",,,,,,,,f034dc94534a2039,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06d-Complaisance-Auditee-Python.ipynb,a06d-44,markdown,fr,d54f030cf6119b48,"## 11. Conclusion
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06d-Complaisance-Auditee-Python.ipynb,a06d-44,markdown,fr,f986a91754c23f4f,"## 11. Conclusion
 
 Ce que le carnet a construit :
 
@@ -37203,8 +37203,8 @@ Ce que le carnet ne fait pas, et qu'il faut dire :
 - [Argumentation-06-JTMS-Python.ipynb](Argumentation-06-JTMS-Python.ipynb) — le moteur canonique, avec la rétractation en cascade et la détection des boucles impaires ; ce carnet en reprend l'étiquetage.
 - [Argumentation-06b-ATMS-Conflits-Python.ipynb](./Argumentation-06b-ATMS-Conflits-Python.ipynb) — la représentation par environnements minimaux, qui détaille l'invalidation sans recalcul.
 - [Argumentation-06e-Boucle-Revisable-Python.ipynb](./Argumentation-06e-Boucle-Revisable-Python.ipynb) — applique le JTMS à une boucle révisable de planification, où une nouvelle observation invalide le plan précédent.
-- [ICT-Argumentation-TruthMaintenance-Python.ipynb](../../../IIT/ICT-Series/ICT-Argumentation-TruthMaintenance-Python.ipynb) — la même démarche côté maintenance de la vérité, dans la série IIT.
-- [Argumentation-09-Guardrails-AI-Shield-Python.ipynb](../Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Python.ipynb) — le garde-fou comme *filtre de sortie*, à distinguer de la vérification par règle.",,,,,,,,d54f030cf6119b48,,,,,,,,,,,,,,,
+- [ICT-45d-TruthMaintenance-Python.ipynb](../../../IIT/ICT-Series/ICT-45d-TruthMaintenance-Python.ipynb) — la même démarche côté maintenance de la vérité, dans la série IIT.
+- [Argumentation-09-Guardrails-AI-Shield-Python.ipynb](../Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Python.ipynb) — le garde-fou comme *filtre de sortie*, à distinguer de la vérification par règle.",,,,,,,,f986a91754c23f4f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07-Orchestration-Python.ipynb,bloc-fin-a-retenir,markdown,fr,4994b5af26b80577,"## À retenir
 
 | Point | Moteur | Ce qui est mesuré |

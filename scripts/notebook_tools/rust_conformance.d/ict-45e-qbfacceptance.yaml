@@ -1,4 +1,4 @@
-# Conformité différentielle de ICT-Argumentation-QBFAcceptance (portage Rust nb_coder).
+# Conformité différentielle de ICT-45e-QBFAcceptance (portage Rust nb_coder).
 #
 # Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
 # des carnets : correspondance par index de cellule (le portage garde la
@@ -20,11 +20,11 @@
 # comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
 # nommée seule est masquée) :
 #   - c2_text : lignes déclarées par la spec (#35235, Tolerances, cellule 2) : réconciliation de séquences -- absent côté Rust : « organe argumentation : argumentation.py », « organe qbf : qbf.py » (2 ligne(s) retirée(s) côté Python) ; propres à Rust : aucun (0 ligne(s) retirée(s) côté Rust) ; 1 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 1 ligne(s) vide(s) côté Python, 1 côté Rust -- tolérance : absentes côté Rust -- 1 mesure de séquence
-- name: "ICT-Argumentation-QBFAcceptance"
+- name: "ICT-45e-QBFAcceptance"
   family: "IIT/ICT-Series"
-  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-QBFAcceptance-Python.ipynb
-  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-QBFAcceptance-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-QBFAcceptance-Rust.ipynb
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45e-QBFAcceptance-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45e-QBFAcceptance-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45e-QBFAcceptance-Rust.ipynb
   measures:
     - id: c2_text
       description: "Sortie de la cellule 2 : séquence identique au jumeau Python après réconciliation des lignes déclarées (1 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#35235, Tolerances, cellule 2))"

@@ -1,4 +1,4 @@
-# Conformité différentielle de ICT-Greffe4-VoteOnChain (portage Rust nb_coder).
+# Conformité différentielle de ICT-45g-VoteOnChain (portage Rust nb_coder).
 #
 # Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
 # des carnets : correspondance par index de cellule (le portage garde la
@@ -16,11 +16,11 @@
 # Cellules non mesurées (motif relevé à la génération) :
 #   - c17_seg1: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35254, Tolerances, cellule 17) : invariants du carnet Rust : seules les lignes de résultat sont reprises
 #   - c17_seg2: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35254, Tolerances, cellule 17) : invariants du carnet Rust : seules les lignes de résultat sont reprises
-- name: "ICT-Greffe4-VoteOnChain"
+- name: "ICT-45g-VoteOnChain"
   family: "IIT/ICT-Series"
-  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe4-VoteOnChain-Python.ipynb
-  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe4-VoteOnChain-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe4-VoteOnChain-Rust.ipynb
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45g-VoteOnChain-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45g-VoteOnChain-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45g-VoteOnChain-Rust.ipynb
   measures:
     - id: c5_text
       description: "Sortie de la cellule 5, texte identique au jumeau Python"

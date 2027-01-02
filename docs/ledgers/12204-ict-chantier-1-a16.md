@@ -38,7 +38,7 @@ La dernière ligne est le cœur du verdict : la sémantique de Dung **n'a pas de
 
 ## 3. Les mesures
 
-Cellule exécutée : `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Python.ipynb`, cellule `b0ab82c3` (§8bis), sur le noyau `python3` ; quatre assertions exécutables vertes.
+Cellule exécutée : `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45-BeliefTrajectories-Python.ipynb`, cellule `b0ab82c3` (§8bis), sur le noyau `python3` ; quatre assertions exécutables vertes.
 
 **Chevauchement** — deux coups qui attaquent la même ressource et s'attaquent mutuellement :
 
@@ -87,7 +87,7 @@ Le candidat naturel est le **jeu coopératif à gains** — la décomposition de
 |---|---|---|
 | Premier témoin de la loi (coordonnées libres) | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-46-Strate7-FreeCoordinates-Python.ipynb`, cellule `1df2880c` | mesuré, antérieur à cette tranche |
 | Organe du premier témoin | `MyIA.AI.Notebooks/IIT/ICT-Series/ict/free_coordinates.py:275` (`composition_report`) | antérieur |
-| Second témoin (argumentation) | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Python.ipynb`, cellule `b0ab82c3` (§8bis) | mesuré par cette tranche |
+| Second témoin (argumentation) | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45-BeliefTrajectories-Python.ipynb`, cellule `b0ab82c3` (§8bis) | mesuré par cette tranche |
 | Pré-enregistrement de la mesure | même carnet, cellule `88035f1b` | écrit avant l'exécution |
 | Lecture de la mesure | même carnet, cellule `ea57657b` | postérieure à l'exécution |
 | Sémantique invoquée | `MyIA.AI.Notebooks/IIT/ICT-Series/ict/argumentation.py:112`, `:185`, `:226` | antérieure |

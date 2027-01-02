@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-30
+> REFERENCE — vivante — dernière révision 2027-01-01
 
 # Contrat de falsifiabilité de la thèse unificatrice — strate 6
 
@@ -506,7 +506,7 @@ n'a pas été fait dans le fil consulté.
 
 | Fait | Source |
 |---|---|
-| Carnet | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-Capstone-Python.ipynb` |
+| Carnet | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45f-Capstone-Python.ipynb` |
 | Livraison | PR **#23864** — `Add(ict,#23777): carnet capstone du palier 21 -- triplet, refutation de sigma, quatre lectures` — MERGED **2026-11-01** |
 | Exécution | Cellules de code exécutées avec sorties (C.2) — vérifié sur `main` au 2026-11-29 |
 | Contenu couvert vs liste J3 de l'[OVERRIDE] | agrégation (protocole agrégé), verdicts nommés (y compris « non résolu » sur dispersion nulle), carnet, quatre lectures + collage, témoins négatifs, exercices |
@@ -609,7 +609,7 @@ régénération du catalogue deviennent un grain LIGHT mécanique.
 | `docs/ict/dissociations-matrix.md` | matrice de dissociation ICT (J3 devait la mettre à jour) |
 | `docs/ict/palier21-argumentation-note-de-conception.md` | note de conception sœur #23777 (APPROVED ai-01) — source de la contradiction 20/21 |
 | `docs/ict/banc-strate7-note-de-conception.md` | note sœur de strate 7 — conditionne l'inversion 20/21 |
-| `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-Capstone-Python.ipynb` | carnet capstone (PR #23864) |
+| `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-45f-Capstone-Python.ipynb` | carnet capstone (PR #23864) |
 | `MyIA.AI.Notebooks/IIT/ICT-Series/ict/strate6_s1_adoption.py` | banc J1 (PR #19486) |
 | `MyIA.AI.Notebooks/IIT/ICT-Series/ict/reversibility_budget.py` | organe budget (PR #7334) |
 | `MyIA.AI.Notebooks/IIT/ICT-Series/ict/argumentation.py` | organe argumentation (PR #7336 / #7341) |

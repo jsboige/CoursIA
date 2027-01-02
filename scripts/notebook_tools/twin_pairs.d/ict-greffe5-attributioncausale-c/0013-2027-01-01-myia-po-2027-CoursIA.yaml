@@ -1,0 +1,12 @@
+date: '2027-01-01'
+by: myia-po-2027:CoursIA
+python_sha: 5bdc7d69184cb01bdb3a84add69d4aabbea72ef2
+csharp_sha: 56af4d60234e5964d8eeeaeb0b78a5449938b73d
+content_python_sha: f2e896458138889b81b23b777ed3125b558ae0eb96be4058dafb342c094365a1
+content_csharp_sha: 5b6b66c93ac3a6ae8cb648c3cf28ad8a2ab27e770981fd92a9334eabe2310fbb
+rust_sha: f865db991e87262458ce66944aa51afadb55ad1e
+content_rust_sha: ac78e21d0d83d1e7a2bdfeee977fa4c86df12fb2be84b70fe7dd6ed8e83c0cb1
+reason: 'renommage ICT-45 a 45g (#32931) : liens de navigation et libelles vers les
+  carnets renommes, reecrits sur chaque cote porteuse ; aucune cellule de code ni
+  aucune sortie ne change (audit cellule par cellule : markdown seul)'
+audit_kind: manual

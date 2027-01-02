@@ -3,8 +3,8 @@
 Contrat (fille de l'EPIC #31611, dans la suite du capstone ICT) :
 
 - l'organe Python ``ict.truth_maintenance`` (importe par le carnet Python
-  ``ICT-Argumentation-TruthMaintenance-Python``) et le port C# **natif** du
-  carnet jumeau ``ICT-Argumentation-TruthMaintenance-CSharp`` (classes
+  ``ICT-45d-TruthMaintenance-Python``) et le port C# **natif** du
+  carnet jumeau ``ICT-45d-TruthMaintenance-CSharp`` (classes
   ``JTMS``/``ATMS``/``Argumentation`` definies dans sa cellule 3, BCL seule)
   rejouent le MEME fichier ``fixtures/truth_maintenance_conformance.json`` :
   une suite d'operations par cas et les valeurs attendues.
@@ -224,7 +224,7 @@ def construire():
         "schema": SCHEMA,
         "notice": (
             "Jeu de conformance partage entre l'organe Python ict.truth_maintenance et le "
-            "port C# natif du carnet ICT-Argumentation-TruthMaintenance-CSharp. Les operations "
+            "port C# natif du carnet ICT-45d-TruthMaintenance-CSharp. Les operations "
             "sont rejouees a l'identique par les deux implementations ; les valeurs attendues "
             "sont mesurees par l'organe Python, dont la fidelite a la source EPITA 1.4.1-JTMS "
             "(tete 487210fb) est prouvee par execution differentielle. Les tables se comparent "
