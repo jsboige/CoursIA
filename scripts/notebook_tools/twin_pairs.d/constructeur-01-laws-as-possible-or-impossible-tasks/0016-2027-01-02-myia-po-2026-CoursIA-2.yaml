@@ -1,0 +1,9 @@
+date: '2027-01-02'
+by: myia-po-2026:CoursIA-2
+python_sha: d07d93154f50577dc175ab64f48ffe94b212ab1a
+csharp_sha: 106bf15659f3eb9d83152ca369ec587a97bcc85d
+content_python_sha: f432c46f01a2bd977abd238987bc75f18761769fd8fb1633faba672ba1b1b5e1
+content_csharp_sha: fb4deed96ea08b9c7107be78c100c61affd0175b235a411b828f0c62246a3e3b
+reason: 'Syntheses Python et C# relues : la meme correction distingue la porte directe
+  du temoin de mediation locale ; sorties conservees.'
+audit_kind: manual

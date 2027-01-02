@@ -1,7 +1,7 @@
 # Conformité différentielle de Constructeur-01-Lois-Comme-Taches (portage Rust, #28018).
 #
 # Correspondance écrite à la main, comme le veut le registre : le portage Rust
-# garde la structure de cellules du jumeau Python (20 cellules, 7 de code,
+# garde la structure de cellules du jumeau Python (23 cellules, 8 de code,
 # mêmes index), donc la correspondance par index de cellule est vérifiée ici et
 # déclarée explicitement — elle n'est pas déduite.
 #
@@ -90,55 +90,69 @@
           transform: text
         csharp:
           absent: "La cellule C# 10 rend les mêmes lignes et les mêmes valeurs, mais avec des fins de ligne CRLF et une ligne vide après chaque ligne : côté déclaré absent, écart mesuré à la génération ; la comparaison stricte porte sur Python et Rust, les grandeurs fines ci-dessous portent la comparaison à trois côtés."
-    - id: c12_text
-      description: "Sortie de la cellule 12 (exercice 1), texte identique sur les trois côtés"
+    - id: phase_sweep_half_pi
+      description: "Concurrence à la phase pi/2 dans les trois éditions"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 12
+          pattern: "(?m:^\\s*0\\.5\\s*\\|\\s*([0-9.]+))"
+        rust:
+          cell: 12
+          pattern: "(?m:^\\s*0\\.5\\s*\\|\\s*([0-9.]+))"
+        csharp:
+          cell: 12
+          pattern: "(?m:^\\s*0\\.5\\s*\\|\\s*([0-9.]+))"
+    - id: c12_text
+      description: "Sortie de la cellule 15 (exercice 1), texte identique sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 12
+          cell: 15
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          cell: 12
+          cell: 15
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c13_text
-      description: "Sortie de la cellule 13 (exercice 2), texte identique sur les trois côtés"
+      description: "Sortie de la cellule 16 (exercice 2), texte identique sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 16
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 13
+          cell: 16
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          cell: 13
+          cell: 16
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c14_text
-      description: "Sortie de la cellule 14 (exercice 3), texte identique sur les trois côtés"
+      description: "Sortie de la cellule 17 (exercice 3), texte identique sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 17
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 14
+          cell: 17
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          cell: 14
+          cell: 17
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c2_accomplie_par_le_constructeur
