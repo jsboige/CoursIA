@@ -534,6 +534,12 @@ MyIA.AI.Notebooks/Sudoku/sudoku_models/*.pth
 MyIA.AI.Notebooks/Sudoku/sudoku_models/*.h5
 MyIA.AI.Notebooks/Sudoku/sudoku_models/*.log
 MyIA.AI.Notebooks/Sudoku/sudoku_models/*.json
+# EXCEPTION: resultats agreges lus par la cellule 34 de Sudoku-16-NeuralNetwork-Python (#36690)
+!MyIA.AI.Notebooks/Sudoku/sudoku_models/overnight_sweep_results.json
+!MyIA.AI.Notebooks/Sudoku/sudoku_models/finetuned_h192_s16_strat_v2_results.json
+!MyIA.AI.Notebooks/Sudoku/sudoku_models/finetuned_h256_s16_strat_v2_results.json
+!MyIA.AI.Notebooks/Sudoku/sudoku_models/finetuned_h192_s24_strat_v2_results.json
+!MyIA.AI.Notebooks/Sudoku/sudoku_models/eval_all_results.json
 # EXCEPTION: validated checkpoints for reproducibility
 !MyIA.AI.Notebooks/Sudoku/sudoku_models/checkpoints/*.pt
 
@@ -865,8 +871,16 @@ slides/*/analysis/titles-slidev.txt
 
 # Sudoku NN training artifacts (large binary files)
 MyIA.AI.Notebooks/Sudoku/sudoku_models/
+!MyIA.AI.Notebooks/Sudoku/sudoku_models/
+MyIA.AI.Notebooks/Sudoku/sudoku_models/*
 # EXCEPTION: validated checkpoints required for notebook reproducibility
 !MyIA.AI.Notebooks/Sudoku/sudoku_models/checkpoints/
+# EXCEPTION: resultats agreges lus par la cellule 34 de Sudoku-16-NeuralNetwork-Python (#36690)
+!MyIA.AI.Notebooks/Sudoku/sudoku_models/overnight_sweep_results.json
+!MyIA.AI.Notebooks/Sudoku/sudoku_models/finetuned_h192_s16_strat_v2_results.json
+!MyIA.AI.Notebooks/Sudoku/sudoku_models/finetuned_h256_s16_strat_v2_results.json
+!MyIA.AI.Notebooks/Sudoku/sudoku_models/finetuned_h192_s24_strat_v2_results.json
+!MyIA.AI.Notebooks/Sudoku/sudoku_models/eval_all_results.json
 *_dqn_model.pt
 best_dqn_model.pt
 dqn_backtest.png
