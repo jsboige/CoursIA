@@ -116,3 +116,33 @@ def test_les_deux_sens_du_temoin_se_distinguent():
         f"la cible avec J-space ({avec:.3f} %) ne se distingue pas de la "
         f"cible sans J-space ({sans:.3f} %)"
     )
+
+
+def test_temoin_appariement_la_part_unique_ne_survit_pas_a_un_faux_appariement():
+    """23 decalages cycliques, p-value rendue : 1/24 = 0,0417 (papier : 0,042)."""
+    res = jpu.temoin_cerveau_simule(seed=0)
+    app = res["appariement_avec_jspace"]
+    assert app["n_decalages"] == 23
+    assert app["n_decalages_atteignant"] == 0, (
+        "un decalage cyclique atteint la valeur observee : l'appariement "
+        "porte l'ecart, pas la structure"
+    )
+    assert app["p_value"] == pytest.approx(1.0 / 24.0, abs=1e-9)
+    assert app["p_value"] <= 0.05
+    # La part unique decalee est d'un ordre de grandeur inferieur a l'observee.
+    assert app["part_unique_max_decalee"] < app["part_unique_observee"] / 10.0
+
+
+def test_courbe_k_croit_et_la_carte_converge():
+    """La part unique croît avec K et la carte de gain converge (r croissant)."""
+    res = jpu.temoin_cerveau_simule(seed=0)
+    courbe = res["courbe_k_avec_jspace"]["part_unique_pct_par_k"]
+    assert courbe[25] > courbe[6] > courbe[1], (
+        f"la part unique ne croît pas avec K : {courbe}"
+    )
+    convergences = res["courbe_k_avec_jspace"]["convergence"]
+    assert len(convergences) == 2
+    assert convergences[1]["r"] > convergences[0]["r"], (
+        "la convergence de la carte ne s'améliore pas avec K : "
+        f"{convergences}"
+    )

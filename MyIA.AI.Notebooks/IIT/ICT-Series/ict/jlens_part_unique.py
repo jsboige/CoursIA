@@ -78,6 +78,9 @@ __all__ = [
     "fabricate_bands",
     "fabricate_target",
     "unique_part",
+    "fabrication_avec_k",
+    "courbe_k",
+    "temoin_appariement",
     "temoin_cerveau_simule",
 ]
 
@@ -270,18 +273,22 @@ class CibleFabriquee:
 
 @dataclass
 class Fabrication:
-    """Bandes, structures latentes et bases d'une fabrication synthetique.
+    """Bandes, structures latentes, bases et activations d'une fabrication.
 
     Les `latents` portent les **structures** que la cible peut fabriquer
     (`controles`, `jspace`, `bulk`) ; la cible n'est jamais une combinaison
     lineaire exacte des bandes, mais une **mesure bruitee** de ces
     structures : sans cela, la bande « residu » predirait la cible
     parfaitement et le temoin perdrait son sens.
+
+    Les `activations` sont conservees pour pouvoir **rejouer la
+    decomposition** avec un autre nombre de directions (courbe en K).
     """
 
     bandes: dict[str, BandeFabriquee] = field(default_factory=dict)
     latents: dict[str, np.ndarray] = field(default_factory=dict)
     bases: dict[str, np.ndarray] = field(default_factory=dict)
+    activations: np.ndarray | None = None
 
 
 def fabricate_bands(
@@ -348,7 +355,7 @@ def fabricate_bands(
         "jspace": axes_jspace,
         "bulk": axes_bulk,
     }
-    return Fabrication(bandes=bandes, latents=latents, bases=bases)
+    return Fabrication(bandes=bandes, latents=latents, bases=bases, activations=x)
 
 
 def fabricate_target(
@@ -406,6 +413,7 @@ def unique_part(
     fabrication: Fabrication,
     cible: CibleFabriquee,
     n_folds: int = 4,
+    jspace_override: np.ndarray | None = None,
 ) -> dict[str, float]:
     """Mesure la part unique du J-space face au flux residu.
 
@@ -422,10 +430,14 @@ def unique_part(
       #36552) ;
     - `part_partagee_pct` : la part du gain du J-space que le residu
       predit deja, en % du plafond.
+
+    `jspace_override` remplace la representation de la bande J-space :
+    c'est ainsi que le temoin d'appariement decale l'appariement sans
+    toucher a la cible.
     """
     bandes = fabrication.bandes
     ctrl = bandes["controles"].representation
-    jspace = bandes["jspace"].representation
+    jspace = bandes["jspace"].representation if jspace_override is None else jspace_override
     residu = bandes["residu"].representation
     cible_sim = cible.similarite()
 
@@ -451,6 +463,100 @@ def unique_part(
         "ecart_j_residu": ecart,
         "ecart_j_residu_pct": (100.0 * ecart / plafond) if plafond > 0.0 else float("nan"),
         "part_partagee_pct": (100.0 * (gain_cj - part) / plafond) if plafond > 0.0 else float("nan"),
+    }
+
+
+def fabrication_avec_k(fabrication: Fabrication, k: int) -> Fabrication:
+    """Rejoue la decomposition J-space avec `k` directions, sur les memes activations.
+
+    Tout le reste (controles, latents, cible) est inchange : seule la
+    decomposition varie, ce qui rend la **courbe en K** comparable.
+    """
+    if fabrication.activations is None:
+        raise ValueError("la fabrication ne porte pas ses activations")
+    composante, residu = gradient_pursuit(fabrication.activations, k)
+    bandes = dict(fabrication.bandes)
+    bandes["jspace"] = BandeFabriquee("jspace", composante, composante)
+    bandes["residu"] = BandeFabriquee("residu", residu, residu)
+    return Fabrication(
+        bandes=bandes,
+        latents=fabrication.latents,
+        bases=fabrication.bases,
+        activations=fabrication.activations,
+    )
+
+
+def courbe_k(
+    fabrication: Fabrication,
+    cible: CibleFabriquee,
+    ks: tuple[int, ...] = (1, 6, 25),
+    n_folds: int = 4,
+) -> dict[str, object]:
+    """Courbe en K : part unique selon le nombre de directions retenues.
+
+    Le papier mesure la convergence de la carte de gain quand K croit
+    (r = 0,91 pour un vecteur, 0,99 a partir de six et au-dela) ; ici la
+    meme grandeur est rendue sur le banc synthetique :
+
+    - `part_unique_pct_par_k` : la part unique, en % du plafond, pour
+      chaque K ;
+    - `convergence` : la correlation (Pearson) entre les similarites des
+      bandes J-space de deux K successifs — elle dit si la carte de gain
+      se stabilise.
+    """
+    par_k: dict[int, float] = {}
+    similarites: dict[int, np.ndarray] = {}
+    for k in ks:
+        fab_k = fabrication_avec_k(fabrication, k)
+        mesures = unique_part(fab_k, cible, n_folds=n_folds)
+        par_k[int(k)] = float(mesures["part_unique_pct"])
+        similarites[int(k)] = fab_k.bandes["jspace"].similarite()
+
+    ks_sorted = sorted(similarites)
+    convergence: list[dict[str, float]] = []
+    for k1, k2 in zip(ks_sorted, ks_sorted[1:]):
+        a = similarites[k1][np.triu_indices(len(similarites[k1]), k=1)]
+        b = similarites[k2][np.triu_indices(len(similarites[k2]), k=1)]
+        r = float(np.corrcoef(a, b)[0, 1]) if a.std() > 0 and b.std() > 0 else float("nan")
+        convergence.append({"k1": float(k1), "k2": float(k2), "r": r})
+    return {"part_unique_pct_par_k": par_k, "convergence": convergence}
+
+
+def temoin_appariement(
+    fabrication: Fabrication,
+    cible: CibleFabriquee,
+    n_decalages: int = 23,
+    n_folds: int = 4,
+) -> dict[str, float]:
+    """Temoin d'appariement : la part unique survit-elle a un faux appariement ?
+
+    La bande J-space est decalee **cycliquement** de 1 a `n_decalages`
+    fenetres : l'appariement avec la cible est rompu, et la part unique
+    doit s'effondrer. La p-value rendue est
+
+        p = (1 + nombre de decalages qui atteignent la valeur observee) / (n_decalages + 1)
+
+    soit, pour 23 decalages et aucun decalage qui atteint la valeur
+    observee, **p = 1/24 = 0,0417** — la valeur que le papier publie
+    (0,042) pour son propre temoin d'appariement.
+    """
+    observe = float(unique_part(fabrication, cible, n_folds=n_folds)["part_unique"])
+    jspace = fabrication.bandes["jspace"].representation
+    decales: list[float] = []
+    for decalage in range(1, n_decalages + 1):
+        decale = np.roll(jspace, decalage, axis=0)
+        part = float(unique_part(fabrication, cible, n_folds=n_folds,
+                                 jspace_override=decale)["part_unique"])
+        decales.append(part)
+    n_atteignent = sum(1 for v in decales if v >= observe)
+    p_value = (1.0 + n_atteignent) / (n_decalages + 1.0)
+    return {
+        "part_unique_observee": observe,
+        "part_unique_max_decalee": float(max(decales)) if decales else float("nan"),
+        "part_unique_moyenne_decalee": float(np.mean(decales)) if decales else float("nan"),
+        "n_decalages": float(n_decalages),
+        "n_decalages_atteignant": float(n_atteignent),
+        "p_value": p_value,
     }
 
 
@@ -482,4 +588,8 @@ def temoin_cerveau_simule(
     return {
         "sans_jspace": unique_part(fabrication, cible_sans, n_folds=n_folds),
         "avec_jspace": unique_part(fabrication, cible_avec, n_folds=n_folds),
+        "appariement_avec_jspace": temoin_appariement(
+            fabrication, cible_avec, n_folds=n_folds
+        ),
+        "courbe_k_avec_jspace": courbe_k(fabrication, cible_avec, n_folds=n_folds),
     }
