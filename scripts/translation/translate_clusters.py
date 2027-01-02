@@ -10,7 +10,7 @@ selon le principe du DatasetUpdater d'Argumentum (enregistrements liés, voisins
 déjà traduits gardés en contexte, plusieurs champs mis à jour ensemble).
 
 Un premier appel fixe le vocabulaire du carnet (titres, libellés, textes
-imprimés), que toutes les grappes reçoivent. Le modèle rend, pour chaque cellule
+imprimés, commentaires courts), que toutes les grappes reçoivent. Le modèle rend, pour chaque cellule
 de code, le code traduit **et** la sortie qu'il en attend. Le carnet est ensuite
 exécuté, et l'exécution arbitre :
 
@@ -27,7 +27,7 @@ Un seul écart et le carnet n'est pas rendu (code de sortie 1). Les sorties
 écrites viennent toujours de l'exécution, jamais du modèle. Périmètre : carnets
 Python sans commande magique (sinon, code de sortie 3), dont la réexécution en
 français redonne les sorties du dépôt (sinon, code de sortie 4, avant tout appel).
-Durées, dates et versions peuvent bouger, tant que la prose ne les cite pas.
+Durées, débits, dates et versions peuvent bouger, tant que la prose ne les cite pas.
 
 Le carnet rendu porte l'empreinte du carnet français dont il vient
 (`metadata.coursia.translation`). Relancer la commande ne coûte rien tant que le
@@ -75,12 +75,13 @@ QUOTED = "nothing prints this quote, keep it only if it names something in the c
 JUDGED = (SHARED, ONE_WORD, IN_BLOCK, ANNOUNCED, QUOTED)
 
 _NAME = re.compile(r"[A-Z][A-Za-z]+(?:-[A-Z][A-Za-z]+)*-\d+[a-z]?(?!\w)")  # un carnet : « Search-02 »
-# Ce qu'une réexécution change sans rien changer au cours : date, version, durée, bruit d'arrondi.
+# Ce qu'une réexécution change sans rien changer au cours : date, version, durée, débit, bruit d'arrondi.
 _VOLATILE = re.compile(
     r"\b20\d\d-\d\d-\d\d(?:[T ]\d\d:\d\d(?::\d\d(?:\.\d+)?)?)?"
     r"|\b\d+\.\d+\.\d+\b"
     r"|(?<=version)(?:\s*[:=])?\s*\d+(?:\.\d+)+\b"
-    r"|(?:(?<=seconds': )|(?<=time_ms': ))\d+(?:\.\d+)?(?:e-?\d+)?"
+    r"|(?:(?<=seconds': )|(?<=time_ms': )|(?<=[a-z]{3}/s=))\d+(?:\.\d+)?(?:e[+-]?\d+)?"
+    r"|(?<![\w.])\d+(?:[.,]\d+)?\s?(?:[kmg]i?)?(?:o|b|octets|bytes|it|tokens)/s\b"
     r"|(?<![\w.])\d+(?:[.,]\d+)?(?:e-?\d+)?\s?(?-i:ms|[µu]s|ns|s|sec|secondes?|seconds?|min|minutes?)\b"
     r"|(?<![\w.])\d(?:\.\d+)?e-1[4-9]\b", re.I)
 _SPAN = re.compile(r"(?<!`)`([^`\n]+)`(?!`)")
@@ -145,7 +146,7 @@ def origin_of(path: str) -> dict:
 def drifted(committed: list[dict], rerun: list[dict]) -> dict[str, list[str]]:
     """Cellules dont la réexécution française s'écarte des sorties du dépôt.
 
-    Une durée, une date ou une version peut bouger, sauf si la prose la cite :
+    Une durée, un débit, une date ou une version peut bouger, sauf si la prose la cite :
     la lecture traduite commenterait un chiffre que le carnet n'imprime plus.
     """
     prose = " ".join(" ".join(text_of(c) for c in committed if c["cell_type"] != "code").split())
