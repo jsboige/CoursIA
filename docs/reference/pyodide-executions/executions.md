@@ -1,6 +1,6 @@
 # Executions reelles sous JupyterLite (Pyodide)
 
-> REFERENCE — vivante — dernière révision 2026-12-20
+> REFERENCE — vivante — dernière révision 2027-01-02
 
 <!-- Genere par scripts/notebook_tools/pyodide_browser_run.py -- ne pas editer a la main. -->
 

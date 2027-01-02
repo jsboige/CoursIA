@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-24
+> REFERENCE — vivante — dernière révision 2027-01-02
 
 # 3D Tiles — mesures publiques et prototype local
 

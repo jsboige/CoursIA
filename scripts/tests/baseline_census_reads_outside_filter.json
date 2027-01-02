@@ -1293,7 +1293,7 @@
     },
     {
       "test": "scripts/tests/test_pyodide_browser_run.py",
-      "path": "MyIA.AI.Notebooks/GenAI/3D/Gen3D-10-SIG-3D-Tiles-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/3D/Gen3D-06b-SIG-3D-Tiles-Python.ipynb",
       "resolution": "racine"
     },
     {
