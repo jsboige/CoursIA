@@ -1,0 +1,11 @@
+date: '2027-01-02'
+by: myia-po-2028:CoursIA-2
+python_sha: 1383340b9b4b4d9dbeafc9e1f3c0cd753fb455d4
+csharp_sha: aad29be93725e0d9a18c6e98d55178e711d511ca
+content_python_sha: 0d1ade4370215ce33431d18b351d806cb0aad8061b98255fef4d991ad47f3a45
+content_csharp_sha: 8cd97eb6499ecb507e427f7a80e0bea69e3db000298cb4325d68c1704c2579cd
+rust_sha: 63dc31b2e5022459811751b4bb1c83f17496f0ce
+content_rust_sha: 01f7c4c420db0a2918081b4dd169447103f6b82592dfdef528061dc543b10a4f
+reason: 'Re-attestation apres fusion de main (drift contenu Python dae091bc -> 0d1ade43,
+  Rust bf29fc99 -> 01f7c4c4) ; relance secretaire #36381'
+audit_kind: manual
