@@ -1,0 +1,15 @@
+date: '2027-01-02'
+by: myia-ai-01:vllm
+python_sha: 642afab4405ec70268b571b4eba6b51f69026b32
+csharp_sha: 721773930e8b34fd3a737a5459174f95192d9a85
+content_python_sha: 1e12bcd6bd85b8d6b782763ed391efb124e6a863d75af944171f7b6232dfc50a
+content_csharp_sha: 043fb09129059fb6f65e12bbf25d457069066ea5601277e3ed1ce5fa0a8073ae
+rust_sha: 6ab58d6686f60be9d0d1d22dace6b27343666dbf
+content_rust_sha: 9dabe87c0b442235b46ad890289e418b49b05e6184a27bd8e22bfadc4a2411a7
+reason: 'Relu a la main sur l''arbre de la serie : le cote C# (jumeau de 7 cellules
+  de code) a ete rejoue dans un noyau .net-csharp neuf sur ce siege -- 0 difference
+  de sortie cellule par cellule avec le carnet du tapis ; crochets du depot passes
+  sur ce carnet sans le modifier. Verdict du critique independant lu sur le grain
+  du lot n°45. Cote Python et cote Rust : inchanges par ce portage (mesure de l''organe),
+  non relus dans cette attestation.'
+audit_kind: manual
