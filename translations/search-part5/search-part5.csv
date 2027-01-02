@@ -4938,7 +4938,7 @@ Console.WriteLine($""Controle N=3, P=9 : statut={controlP9.Status}, ""
                   + $""flux={controlP9Audit.Valid}, LP={controlP9Topology.Valid}"");
 Console.WriteLine($""Limite N=5, grille 5x6 : CP-SAT bande={limitN5.Status} ""
                   + ""(pas de comparaison MIP revendiquee)"");",,,,,,,,946a44781368cf07,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-02-Factorio-Balancer-CSharp.ipynb,69d379eb,markdown,fr,6e9f7d37cb868e44,"### Lecture du résultat
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-02-Factorio-Balancer-CSharp.ipynb,69d379eb,markdown,fr,7a097d40597e9cb2,"### Lecture du résultat
 
 La sortie committée récapitule le verdict : `OPTIMAL` des deux côtés pour 2x3 et 3x4 (CP ceil `INFEASIBLE` pour 3x4), `FEASIBLE` côté MIP mais `OPTIMAL` côté CP-SAT pour 4x5, toutes les validations à `True` avec `charge max 8.000/8`, le contrôle P=9 à `OPTIMAL`, et la limite N=5 affichée `FEASIBLE` sans comparaison MIP revendiquée.
 
@@ -4948,7 +4948,7 @@ La sortie committée récapitule le verdict : `OPTIMAL` des deux côtés pour 2x
 ### Source canonique
 
 - **Venturini, G. (2024-12-27). *Learning Solver Design: Automating Factorio Balancers***. Article de blog personnel.
-  - Archive : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Constraint Programming\2024 - Venturini - Learning Solver Design - Automating Factorio Balancers.pdf`
+  - Article en ligne : `https://gianlucaventurini.com/posts/2024/factorio-sat`
   - Pas de licence declaree : reimplementation originale ci-dessus.
   - Attribution : grille de cellules, conservation locale et objectif de balance.
   - Divergence : mixer redistributif a une cellule au lieu du splitter a deux cellules.
@@ -4961,7 +4961,7 @@ La sortie committée récapitule le verdict : `OPTIMAL` des deux côtés pour 2x
 - Le cas `N=5` illustre seulement une limite de temps : aucun verdict MIP comparatif n'est revendique.
 - Le mixer relaxe la semantique du splitter Factorio : la repartition entre ses sorties est libre, ce qui fait du modele une borne superieure de faisabilite. Le durcissement C9 (section 7) mesure l'ecart : 0/6 solutions principales survivent au split equitable, et les trois cas principaux deviennent `INFEASIBLE` -- la relaxation n'est donc pas un angle mort, elle est quantifiee.
 - Les underground belts restent hors perimetre.
-- CP-SAT est deterministe ici (`num_workers=1`, graine fixe) ; SCIP n'offre pas la meme reproductibilite bit-a-bit.",,,,,,,,6e9f7d37cb868e44,,,,,,,,,,,,,,,
+- CP-SAT est deterministe ici (`num_workers=1`, graine fixe) ; SCIP n'offre pas la meme reproductibilite bit-a-bit.",,,,,,,,7a097d40597e9cb2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-02-Factorio-Balancer-CSharp.ipynb,e8aa0211,markdown,fr,fa1fe0e11a55da74,"### Exercice 1 : ajouter un underground belt dans le modele
 
 Reprenez `SolveCpSatBalancer` et ajoutez un type de composant `underground belt` qui transporte le flux jusqu'a une position alignee a distance fixee, sans obstacle intermediaire.
@@ -6218,7 +6218,7 @@ print(f""Controle N=3, P=9 : statut={control_p9['status']}, ""
       f""flux={control_p9_audit['valid']}, LP={control_p9_topology['valid']}"")
 print(f""Limite N=5, grille 5x6 : CP-SAT bande={limit_n5['status']} ""
       f""(pas de comparaison MIP revendiquee)"")",,,,,,,,ca8930aba2c20e42,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-02-Factorio-Balancer-Python.ipynb,f0601255,markdown,fr,ba0371cebdc1a4b8,"### Lecture du résultat
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-02-Factorio-Balancer-Python.ipynb,f0601255,markdown,fr,d633382beef47c2d,"### Lecture du résultat
 
 La sortie committée récapitule le verdict : `OPTIMAL` des deux côtés pour 2x3 et 3x4 (CP ceil `INFEASIBLE` pour 3x4), `FEASIBLE` côté MIP mais `OPTIMAL` côté CP-SAT pour 4x5, toutes les validations à `True` avec `charge max 8.000/8`, le contrôle P=9 à `OPTIMAL`, et la limite N=5 affichée `FEASIBLE` sans comparaison MIP revendiquée.
 
@@ -6228,7 +6228,7 @@ La sortie committée récapitule le verdict : `OPTIMAL` des deux côtés pour 2x
 ### Source canonique
 
 - **Venturini, G. (2024-12-27). *Learning Solver Design: Automating Factorio Balancers***. Article de blog personnel.
-  - Archive : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Constraint Programming\2024 - Venturini - Learning Solver Design - Automating Factorio Balancers.pdf`
+  - Adresse publique : https://gianlucaventurini.com/posts/2024/factorio-sat
   - Pas de licence declaree : reimplementation originale ci-dessus.
   - Attribution : grille de cellules, conservation locale et objectif de balance.
   - Divergence : mixer redistributif a une cellule au lieu du splitter a deux cellules.
@@ -6241,7 +6241,7 @@ La sortie committée récapitule le verdict : `OPTIMAL` des deux côtés pour 2x
 - Le cas `N=5` illustre seulement une limite de temps : aucun verdict MIP comparatif n'est revendique.
 - Le mixer relaxe la semantique du splitter Factorio : la repartition entre ses sorties est libre, ce qui fait du modele une borne superieure de faisabilite. Le durcissement C9 (section 7) mesure l'ecart : 0/6 solutions principales survivent au split equitable, et les trois cas principaux deviennent `INFEASIBLE` -- la relaxation n'est donc pas un angle mort, elle est quantifiee.
 - Les underground belts restent hors perimetre.
-- CP-SAT est deterministe ici (`num_workers=1`, graine fixe) ; SCIP n'offre pas la meme reproductibilite bit-a-bit.",,,,,,,,ba0371cebdc1a4b8,,,,,,,,,,,,,,,
+- CP-SAT est deterministe ici (`num_workers=1`, graine fixe) ; SCIP n'offre pas la meme reproductibilite bit-a-bit.",,,,,,,,d633382beef47c2d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-02-Factorio-Balancer-Python.ipynb,f8214c9a,markdown,fr,8b48474e2014a965,"### Exercice 1 : ajouter un underground belt dans le modele
 
 Reprenez `solve_cpsat_balancer` et ajoutez un type de composant `underground belt` qui permet de transporter le flux sur 2 cellules alignees (sans obstacle entre les deux).
@@ -6760,7 +6760,7 @@ Méthode : pour chaque vecteur de quatre temps d'arrivée, calculer `makespan = 
 MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-03-MAPF-Guarantee-Audit-CSharp.ipynb,cell-019,markdown,fr,837f4fbd4c86787c,"## 5. Un oracle CP-SAT indépendant pour le makespan
 
 Pour chaque horizon `H`, l'oracle crée les booléens `x[a,p,t]`, impose une position par agent et par temps, les mouvements légaux, la persistance au but, puis interdit conflits sommet et swaps. Le premier horizon faisable est le makespan optimal **du modèle fini**.",,,,,,,,837f4fbd4c86787c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-03-MAPF-Guarantee-Audit-CSharp.ipynb,cell-020,code,fr,c222447aeec3eb5f,"using Google.OrTools.Sat;
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-03-MAPF-Guarantee-Audit-CSharp.ipynb,cell-020,code,fr,55cefebfddea0b69,"using Google.OrTools.Sat;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -6869,11 +6869,11 @@ public static class MapfOracle
 
         var solver = new CpSolver
         {
-            StringParameters = $""max_time_in_seconds={timeLimit.ToString(CultureInfo.InvariantCulture)} num_search_workers=4""
+            StringParameters = $""max_time_in_seconds:{timeLimit.ToString(CultureInfo.InvariantCulture)} num_search_workers:4""
         };
         solver.Solve(model);
         CpSolverStatus status = solver.Response.Status;
-        string statusName = status.ToString();
+        string statusName = status.ToString().ToUpperInvariant();
         if (status != CpSolverStatus.Optimal && status != CpSolverStatus.Feasible)
         {
             return (new Dictionary<string, List<int[]>>(), statusName, false);
@@ -6916,12 +6916,11 @@ public static class MapfOracle
     }
 }
 
-Console.WriteLine(""Oracle défini : recherche croissante du premier horizon faisable"");",,,,,,,,c222447aeec3eb5f,,,,,,,,,,,,,,,
+Console.WriteLine(""Oracle défini : recherche croissante du premier horizon faisable"");",,,,,,,,55cefebfddea0b69,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-03-MAPF-Guarantee-Audit-CSharp.ipynb,cell-021,markdown,fr,c8a164f3bd32af3f,"**Interprétation.** L'oracle ne réutilise ni l'horizon ni les contraintes du solveur étudiant. La recherche croissante rend la borne inférieure et le premier horizon faisable visibles ; le statut CP-SAT reste attaché à chaque modèle fini.
 
 La sortie se limite au print `Oracle défini : recherche croissante du premier horizon faisable` : à ce stade aucune résolution n'a encore tourné ; la borne inférieure de départ sera le maximum des distances de Manhattan start→goal, et l'oracle fera monter l'horizon jusqu'au premier modèle faisable.",,,,,,,,c8a164f3bd32af3f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-03-MAPF-Guarantee-Audit-CSharp.ipynb,cell-022,code,fr,f87b43143543d119,"using Google.OrTools.Sat;
-using System;
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-03-MAPF-Guarantee-Audit-CSharp.ipynb,cell-022,code,fr,5b9409993031d456,"using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -6932,143 +6931,30 @@ public record OracleRow(string Scenario, int LowerBound, int OracleMakespan, str
 var oracleRows = new List<OracleRow>();
 var oraclePaths = new Dictionary<string, Dictionary<string, List<int[]>>>();
 
-// Résolution CP-SAT à horizon fixé : premier horizon faisable = optimum du modèle fini.
-(Dictionary<string, List<int[]>> paths, string statusName, bool found) SolveAtHorizon(JsonElement scenario, int horizon, double timeLimit)
-{
-    var positions = MapfModel.ScenarioPositions(scenario);
-    var index = positions.Select((position, i) => (position, i))
-        .ToDictionary(item => MapfIo.Key(item.position), item => item.i);
-    var neighbors = positions
-        .Select(position => MapfModel.Neighbors(position, positions)
-            .Select(neighbor => index[MapfIo.Key(neighbor)])
-            .ToList())
-        .ToList();
-    var drones = scenario.GetProperty(""drones"").EnumerateArray().ToList();
-    var model = new CpModel();
-    var x = new Dictionary<(int Agent, int Position, int Time), BoolVar>();
-
-    for (int agent = 0; agent < drones.Count; agent++)
-    {
-        for (int position = 0; position < positions.Count; position++)
-        {
-            for (int time = 0; time <= horizon; time++)
-            {
-                x[(agent, position, time)] = model.NewBoolVar($""x_{agent}_{position}_{time}"");
-            }
-        }
-    }
-
-    for (int agent = 0; agent < drones.Count; agent++)
-    {
-        var drone = drones[agent];
-        for (int time = 0; time <= horizon; time++)
-        {
-            model.AddExactlyOne(Enumerable.Range(0, positions.Count)
-                .Select(position => (ILiteral)x[(agent, position, time)]));
-        }
-
-        int startIndex = index[MapfIo.Key(MapfIo.ToVector(drone.GetProperty(""start"")))];
-        int goalIndex = index[MapfIo.Key(MapfIo.ToVector(drone.GetProperty(""goal"")))];
-        model.Add(x[(agent, startIndex, 0)] == 1);
-        model.Add(x[(agent, goalIndex, horizon)] == 1);
-
-        for (int time = 0; time < horizon; time++)
-        {
-            model.Add(x[(agent, goalIndex, time)] <= x[(agent, goalIndex, time + 1)]);
-            for (int position = 0; position < positions.Count; position++)
-            {
-                LinearExpr nextPositions = LinearExpr.Sum(neighbors[position]
-                    .Select(next => (ILiteral)x[(agent, next, time + 1)]));
-                model.Add(x[(agent, position, time)] <= nextPositions);
-            }
-        }
-    }
-
-    for (int time = 0; time <= horizon; time++)
-    {
-        for (int position = 0; position < positions.Count; position++)
-        {
-            model.AddAtMostOne(Enumerable.Range(0, drones.Count)
-                .Select(agent => (ILiteral)x[(agent, position, time)]));
-        }
-    }
-
-    var directedEdges = new List<(int From, int To)>();
-    for (int from = 0; from < positions.Count; from++)
-    {
-        foreach (int to in neighbors[from])
-        {
-            if (from != to) { directedEdges.Add((from, to)); }
-        }
-    }
-
-    for (int time = 0; time < horizon; time++)
-    {
-        foreach (var edge in directedEdges)
-        {
-            for (int first = 0; first < drones.Count; first++)
-            {
-                for (int second = first + 1; second < drones.Count; second++)
-                {
-                    model.Add(
-                        x[(first, edge.From, time)] + x[(first, edge.To, time + 1)]
-                        + x[(second, edge.To, time)] + x[(second, edge.From, time + 1)] <= 3);
-                }
-            }
-        }
-    }
-
-    var solver = new CpSolver
-    {
-        StringParameters = $""max_time_in_seconds:{timeLimit.ToString(CultureInfo.InvariantCulture)} num_search_workers:4""
-    };
-    solver.Solve(model);
-    CpSolverStatus status = solver.Response.Status;
-    string statusName = status.ToString().ToUpperInvariant();
-    if (status != CpSolverStatus.Optimal && status != CpSolverStatus.Feasible)
-    {
-        return (new Dictionary<string, List<int[]>>(), statusName, false);
-    }
-
-    var solved = new Dictionary<string, List<int[]>>();
-    for (int agent = 0; agent < drones.Count; agent++)
-    {
-        string agentId = drones[agent].GetProperty(""id"").GetInt32()
-            .ToString(CultureInfo.InvariantCulture);
-        var path = new List<int[]>();
-        for (int time = 0; time <= horizon; time++)
-        {
-            int position = Enumerable.Range(0, positions.Count)
-                .Single(candidate => solver.BooleanValue(x[(agent, candidate, time)]));
-            path.Add(positions[position]);
-        }
-        solved[agentId] = path;
-    }
-    return (solved, statusName, true);
-}
-
+// L'oracle de la cellule précédente fait monter l'horizon jusqu'au premier
+// modèle faisable ; la validation des trajectoires reste par MapfValidator.
 foreach (var scenario in data.GetProperty(""scenarios"").EnumerateArray())
 {
     string scenarioName = scenario.GetProperty(""name"").GetString() ?? """";
     var drones = scenario.GetProperty(""drones"").EnumerateArray().ToList();
-    int lower = drones.Max(drone => MapfIo.ToVector(drone.GetProperty(""start""))
-        .Zip(MapfIo.ToVector(drone.GetProperty(""goal"")), (a, b) => Math.Abs(a - b))
-        .Sum());
+    int lower = drones.Max(drone => MapfOracle.Manhattan(
+        MapfIo.ToVector(drone.GetProperty(""start"")),
+        MapfIo.ToVector(drone.GetProperty(""goal""))));
 
     for (int horizon = lower; horizon < lower + 21; horizon++)
     {
-        var result = SolveAtHorizon(scenario, horizon, 20.0);
-        if (!result.found) { continue; }
+        var result = MapfOracle.SolveAtHorizon(scenario, horizon, 20.0);
+        if (!result.Found) { continue; }
 
-        var serializedPaths = JsonSerializer.SerializeToElement(result.paths);
+        var serializedPaths = JsonSerializer.SerializeToElement(result.Paths);
         var issues = MapfValidator.ValidatePaths(scenario, serializedPaths);
         if (issues.Count != 0)
         {
             throw new InvalidOperationException(""Trajectoire oracle invalide : "" + string.Join(""; "", issues));
         }
 
-        oraclePaths[scenarioName] = result.paths;
-        oracleRows.Add(new OracleRow(scenarioName, lower, horizon, result.statusName, ""OK""));
+        oraclePaths[scenarioName] = result.Paths;
+        oracleRows.Add(new OracleRow(scenarioName, lower, horizon, result.StatusName, ""OK""));
         break;
     }
     if (oracleRows.Count(o => o.Scenario == scenarioName) == 0)
@@ -7088,7 +6974,7 @@ Console.WriteLine($""{headers[0].PadLeft(w0)} {headers[1].PadLeft(w1)} {headers[
 foreach (var row in oracleRows)
 {
     Console.WriteLine($""{row.Scenario.PadLeft(w0)} {row.LowerBound.ToString(CultureInfo.InvariantCulture).PadLeft(w1)} {row.OracleMakespan.ToString(CultureInfo.InvariantCulture).PadLeft(w2)} {row.CpSatStatus.PadLeft(w3)} {row.Validation.PadLeft(w4)}"");
-}",,,,,,,,f87b43143543d119,,,,,,,,,,,,,,,
+}",,,,,,,,5b9409993031d456,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-03-MAPF-Guarantee-Audit-CSharp.ipynb,cell-023,markdown,fr,420c90003c3a5e3b,"**Interprétation.** Sur chaque petite instance, la borne de distance et le premier horizon faisable coïncident ou sont séparés par la coordination requise. Le résultat établit un makespan minimal pour ce modèle explicite et cette recherche d'horizons — pas une garantie universelle sur le code étudiant.
 
 La sortie affiche pour chaque scénario `borne inférieure = makespan oracle` avec le statut `OPTIMAL` : `micro_flat` 6/6, `micro_3d` 8/8, `medium_flat` 12/12. La borne de distance est donc atteinte telle quelle sur ces trois instances, et chaque trajectoire oracle repasse le validateur (`validation OK`).",,,,,,,,420c90003c3a5e3b,,,,,,,,,,,,,,,
@@ -10211,7 +10097,7 @@ from ortools.sat.python import cp_model
 print(f""Python {sys.version.split()[0]} | OR-Tools {__import__('ortools').__version__} | pandas {pd.__version__}"")
 print(""Contrat : données générées localement | CP-SAT 1 worker | AETG-like seed=42"")
 print(""Source : PrCon H4, Valérian Pichot, PR #58, commit 75000d6d (MIT)"")",,,,,,,,db0228c9400411c3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-05-CoveringArrays-Guarantee-Audit-Python.ipynb,ae17b2d0,markdown,fr,25b3bc662ce13b98,"**Interprétation.** Le contrat fixe ce qui influe sur la reproductibilité. Le temps restera dépendant de la machine, mais les suites construites et les statuts seront comparables : aucune graine implicite ni fichier distant ne se cache dans l'expérience. La sortie committée affiche `Python 3.13.14 | OR-Tools 9.15.6755 | pandas 2.3.3` et le contrat `CP-SAT 1 worker | AETG-like seed=42` : ce sont les versions et la graine du run audité ci-dessous.",,,,,,,,25b3bc662ce13b98,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-05-CoveringArrays-Guarantee-Audit-Python.ipynb,ae17b2d0,markdown,fr,190a7dc5f0cb9971,"**Interprétation.** Le contrat fixe ce qui influe sur la reproductibilité. Le temps restera dépendant de la machine, mais les suites construites et les statuts seront comparables : aucune graine implicite ni fichier distant ne se cache dans l'expérience. La sortie committée affiche `Python 3.13.16 | OR-Tools 9.15.6755 | pandas 2.3.3` et le contrat `CP-SAT 1 worker | AETG-like seed=42` : ce sont les versions et la graine du run audité ci-dessous.",,,,,,,,190a7dc5f0cb9971,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-05-CoveringArrays-Guarantee-Audit-Python.ipynb,2e258d1e,markdown,fr,ba1f304280d04642,"## 2. Couvrir des interactions, pas seulement des valeurs
 
 Pour $k$ paramètres, chacun doté d'un domaine, une interaction de force $t$ choisit $t$ paramètres et une valeur pour chacun. Une suite couvre l'interaction si au moins une de ses lignes réalise simultanément ces valeurs. Un $CA(N;t,k,v)$ uniforme contient $N$ lignes, $k$ colonnes, $v$ valeurs par colonne et couvre toutes les interactions de force $t$.
@@ -10512,7 +10398,7 @@ MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-05-CoveringArrays-Guarantee
 - [Frontieres-03 — MAPF Guarantee Audit](Frontieres-03-MAPF-Guarantee-Audit-Python.ipynb) : même discipline, séparer solution valide, optimum observé et garantie prouvée.
 
 Le projet H4 reste la source du geste et de la question : [dépôt](https://github.com/jsboigeEpita/2026-Epita-Programmation-par-Contraintes/tree/main/H4-Covering-Arrays) (MIT), notebook, solveur CP-SAT, IPOG, AETG et slides — non recopiés ici.",,,,,,,,32c63ab07fe88370,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-05-CoveringArrays-Guarantee-Audit-Python.ipynb,d82201c2,markdown,fr,b98f87ccef2ce97d,"## 9. Conclusion
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-05-CoveringArrays-Guarantee-Audit-Python.ipynb,d82201c2,markdown,fr,03fb9a469c31e360,"## 9. Conclusion
 
 Le geste transmis par **Valérian Pichot** est de traiter la réduction d'une campagne de tests comme un problème de contraintes : couvrir toutes les interactions pertinentes avec le moins de lignes possible, puis confronter exact et heuristiques. La distillation CoursIA ajoute un appareil d'audit indépendant et une question préalable : **toutes les interactions cartésiennes sont-elles réellement possibles ?**
 
@@ -10538,7 +10424,7 @@ Trois niveaux de preuve doivent rester séparés : l'oracle établit la **validi
 
 1. La borne de comptage ne compte que des **paires** : elle divise le nombre d'interactions par ce qu'une ligne peut couvrir au maximum (`C(4,2) = 6`). Elle ignore la **géométrie du recouvrement** — aucune sélection d’au plus quatre lignes ne peut couvrir les 24 interactions simultanément. Son écart d'une ligne est donc l'information utile : la borne est un plancher, et l'optimum mesuré (5) en est la première réalisation. C'est un minorant non atteint, pas un minorant faux.
 2. Le **validateur conscient** a raison. La différence ne vient pas du code mais de l'**univers exigible** : les deux interactions impossibles (`((0, 1), (1, 1))` et `((2, 1), (3, 0))`) contredisent la contrainte sémantique et ne peuvent jamais être couvertes. Le validateur naïf exige les 24 interactions cartésiennes, dont 2 ne sont pas couvrables : il produit un **faux positif**, l'inverse du cas habituel où l'on accuse une suite d'être incomplète. Le carnet revendique cette dissymétrie : le niveau zéro — bien définir ce qui est exigible — précède le niveau un (valider une suite).
-3. On peut affirmer que les trois suites sont **valides** (`heuristiques_valides` vaut `True` partout) et que l'optimum de cette instance est **au plus 9**. Le statut `FEASIBLE` et la borne solveur 0 ne prouvent pas seuls que neuf est l'optimum. Cependant, les 54 interactions et les six couvertes par ligne imposent au moins neuf lignes ; le témoin à neuf atteint cette borne. On peut donc affirmer que l'optimum vaut neuf **par comptage**, tout en conservant le statut réel `FEASIBLE` du solveur. Le benchmark le signale : le temps exact de cette instance (14,9900 s) est sans commune mesure avec celui des trois autres (0,0006 s à 0,8147 s), signe qu'elle a touché la limite de temps.
+3. On peut affirmer que les trois suites sont **valides** (`heuristiques_valides` vaut `True` partout) et que l'optimum de cette instance est **au plus 9**. Le statut `FEASIBLE` et la borne solveur 0 ne prouvent pas seuls que neuf est l'optimum. Cependant, les 54 interactions et les six couvertes par ligne imposent au moins neuf lignes ; le témoin à neuf atteint cette borne. On peut donc affirmer que l'optimum vaut neuf **par comptage**, tout en conservant le statut réel `FEASIBLE` du solveur. Le benchmark le signale : le temps exact de cette instance (environ 15 s) atteint la limite accordée au solveur, alors que les trois autres se résolvent en moins d'une seconde dans l'exécution conservée.
 4. Chaque niveau est établi par une mesure distincte du benchmark. La **validité** vient de l'oracle indépendant : couverture et `valid=True` pour chaque suite. La **borne supérieure** est l'incumbent du solveur — le `N` rendu par l'exact ou par une heuristique, quel que soit le statut ; c'est elle qui autorise à dire « une suite de taille 6 existe ». La **minimalité** demande un minorant valide atteint par une suite couvrante. Trois instances du benchmark (binaire k=4, binaire k=5, contraint) reçoivent cette preuve du solveur `OPTIMAL` avec borne fermée. La quatrième, ternaire, conserve son statut solveur `FEASIBLE` et sa borne solveur 0 ; son optimum neuf est néanmoins établi par le minorant combinatoire $\lceil54/6\rceil=9$ et le témoin de même taille.
 
 </details>
@@ -10547,9 +10433,9 @@ Trois niveaux de preuve doivent rester séparés : l'oracle établit la **validi
 
 - **Carnet suivant** : [Frontieres-06-LearningToBranch-Generalization-Audit](Frontieres-06-LearningToBranch-Generalization-Audit-Python.ipynb) — l'apprentissage à brancher : quand l'ordre des variables se décide sur les instances elles-mêmes
 - **Navigation — même famille, autre garantie** : [Frontieres-03-MAPF-Guarantee-Audit](Frontieres-03-MAPF-Guarantee-Audit-Python.ipynb) — séparer solution valide, optimum observé et garantie prouvée, sur un autre problème
-- **Partie** : [Index de la Partie 5 — Frontières](README.md) — les onze carnets de la famille et leurs audits de garantie
+- **Partie** : [Index de la Partie 5 — Frontières](README.md) — les carnets de la famille et leurs audits de garantie
 - **Le geste source** : le projet H4 de [Valérian Pichot](https://github.com/jsboigeEpita/2026-Epita-Programmation-par-Contraintes/tree/main/H4-Covering-Arrays) (MIT), déjà cité en section 8 — notebook, solveur CP-SAT, IPOG, AETG et slides ; et la documentation **Google OR-Tools** sur `cp_model` (variables booléennes, contraintes, statut et borne du solveur)
-",,,,,,,,b98f87ccef2ce97d,,,,,,,,,,,,,,,
+",,,,,,,,03fb9a469c31e360,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-06-LearningToBranch-Generalization-Audit-CSharp.ipynb,15ef8a72,markdown,fr,fc8acfb25bbb01e6,"# Frontieres-06 — Learning to branch
 ## Auditer la généralisation avant d'annoncer un gain
 
@@ -11727,8 +11613,7 @@ Chaque split est répété avec cinq graines du modèle. Les mêmes CSP held-out
 - top-1 par nœud sur les traces held-out de l'oracle.
 
 La moyenne géométrique des ratios limite l'effet d'échelle entre instances, tandis que la médiane décrit une instance centrale. Une victoire stricte exige `<`, pas `≤` : égaler MRV en nœuds tout en ajoutant de l'inférence n'est pas une victoire opérationnelle.",,,,,,,,af235c13ff7feb22,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-06-LearningToBranch-Generalization-Audit-Python.ipynb,43850db4,code,fr,b0c4aeef2d44b31f,"
-# Protocole complet : traces de baseline, splitting, entraînement multi-seeds,
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-06-LearningToBranch-Generalization-Audit-Python.ipynb,43850db4,code,fr,5bf66fb36f317d67,"# Protocole complet : traces de baseline, splitting, entraînement multi-seeds,
 # évaluation sur les instances de test, rapport JSON.
 def main(output_dir: Path) -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -11762,12 +11647,14 @@ def main(output_dir: Path) -> None:
         splits.append((f""leave_{held_out}_out"", all_ids - test_ids, test_ids))
 
 # Cinq seeds par split : la variance d'entraînement est rapportée, pas moyennée
-# en silence.
+# en silence. Une synthèse par split est affichée ; les vingt résultats détaillés
+# restent dans maturation_report.json, sans une sortie stdout par seed.
     summaries: list[dict] = []
     evaluation_rows: list[dict] = []
     model_seeds = [11, 23, 42, 71, 101]
     for split_name, train_ids, test_ids in splits:
         baseline = choose_train_baseline(baselines, train_ids)
+        split_summaries: list[dict] = []
         for model_seed in model_seeds:
             model = train_policy(trace, train_ids, model_seed)
             policy = learned_heuristic(model)
@@ -11796,7 +11683,29 @@ def main(output_dir: Path) -> None:
             summary[""test_instances""] = len(test_ids)
             summary[""all_valid""] = bool(split_frame[""valid""].all())
             summaries.append(summary)
-            print(json.dumps(summary, ensure_ascii=False), flush=True)
+            split_summaries.append(summary)
+        split_frame_summary = pd.DataFrame(split_summaries)
+        print(json.dumps({
+            ""split"": split_name,
+            ""selected_baseline"": baseline,
+            ""model_seeds"": model_seeds,
+            ""all_solved"": bool(split_frame_summary[""all_solved""].all()),
+            ""all_valid"": bool(split_frame_summary[""all_valid""].all()),
+            ""median_node_ratio_range"": [
+                float(split_frame_summary[""median_node_ratio""].min()),
+                float(split_frame_summary[""median_node_ratio""].max()),
+            ],
+            ""median_time_ratio_range"": [
+                float(split_frame_summary[""median_time_ratio""].min()),
+                float(split_frame_summary[""median_time_ratio""].max()),
+            ],
+            ""strict_node_wins"": int(split_frame_summary[""strict_node_wins""].sum()),
+            ""strict_time_wins"": int(split_frame_summary[""strict_time_wins""].sum()),
+            ""top1_node_accuracy_range"": [
+                float(split_frame_summary[""top1_node_accuracy""].min()),
+                float(split_frame_summary[""top1_node_accuracy""].max()),
+            ],
+        }, ensure_ascii=False), flush=True)
 
     pd.DataFrame(evaluation_rows).to_csv(output_dir / ""evaluation_runs.csv"", index=False)
     report = {
@@ -11826,7 +11735,8 @@ def main(output_dir: Path) -> None:
 
 
 
-print('Protocole expérimental prêt : split groupé et leave-one-family-out')",,,,,,,,b0c4aeef2d44b31f,,,,,,,,,,,,,,,
+print('Protocole expérimental prêt : split groupé et leave-one-family-out')
+",,,,,,,,5bf66fb36f317d67,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-06-LearningToBranch-Generalization-Audit-Python.ipynb,d4ecc541,markdown,fr,9cf20db4882db660,"## 6. Exécution fraîche — matérialiser le coût de chaque claim
 
 La cellule suivante régénère les CSV et le rapport JSON sous `data/app28-learning-to-branch-audit/`. Elle résout d'abord les 36 instances avec quatre heuristiques classiques, collecte les lignes candidates aux nœuds visités par `dom/wdeg`, puis entraîne et évalue 20 combinaisons split × graine.
@@ -11841,9 +11751,9 @@ OUTPUT_DIR = Path(""data/app28-learning-to-branch-audit"")
 main(OUTPUT_DIR)
 print(f""Artefacts frais écrits dans {OUTPUT_DIR.as_posix()}"")
 ",,,,,,,,e979f10affd9918e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-06-LearningToBranch-Generalization-Audit-Python.ipynb,3e4209d1,markdown,fr,df83133ff82307e3,"### Vingt évaluations, toutes valides, mais pas vingt preuves indépendantes
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-06-LearningToBranch-Generalization-Audit-Python.ipynb,3e4209d1,markdown,fr,cf38a2a9a8730a7d,"### Vingt évaluations, toutes valides, mais pas vingt preuves indépendantes
 
-Les lignes ci-dessus constituent la trace du run complet : 36 instances, quatre heuristiques classiques, quatre protocoles de séparation et cinq graines. Toute ligne `all_valid: true` atteste que les solutions des deux méthodes ont passé le validateur indépendant.
+La trace du run complet couvre 36 instances, quatre heuristiques classiques, quatre protocoles de séparation et cinq graines. Chaque split affiche une synthèse de ses cinq évaluations : les indicateurs `all_solved: true` et `all_valid: true` attestent que toutes les solutions des deux méthodes ont passé le validateur indépendant. Le rapport JSON conserve le détail de chaque graine.
 
 Les cinq graines d'un split réutilisent toutefois les mêmes instances et les mêmes labels. Elles échantillonnent l'instabilité de l'entraînement, pas cinq jeux de test indépendants. Si l'argmax du modèle reste identique, les nœuds seront identiques même si les probabilités changent légèrement ; le temps, lui, continue à fluctuer avec la machine.
 
@@ -11851,7 +11761,8 @@ Les cinq graines d'un split réutilisent toutefois les mêmes instances et les m
 
 La table agrège maintenant les cinq répétitions de chaque split. Une victoire en nœuds ne suffit pas : une politique utile doit aussi amortir son inférence. Les intervalles min–max ne sont pas des intervalles de confiance ; ils décrivent seulement les cinq graines annoncées.
 
-Le split groupé mesure le renouvellement d'instances au sein d'un mélange de familles. Les splits leave-one-family-out mesurent un transfert de structure. Les comparer révèle si une politique stable est réellement robuste ou simplement stable dans sa zone d'entraînement.",,,,,,,,df83133ff82307e3,,,,,,,,,,,,,,,
+Le split groupé mesure le renouvellement d'instances au sein d'un mélange de familles. Les splits leave-one-family-out mesurent un transfert de structure. Les comparer révèle si une politique stable est réellement robuste ou simplement stable dans sa zone d'entraînement.
+",,,,,,,,cf38a2a9a8730a7d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-06-LearningToBranch-Generalization-Audit-Python.ipynb,27c1591c,code,fr,cb024f18bb145a1c,"import json
 
 report = json.loads((OUTPUT_DIR / ""maturation_report.json"").read_text(encoding=""utf-8""))
@@ -11868,15 +11779,16 @@ aggregate = summary.groupby(""split"").agg(
     solutions_valides=(""all_valid"", ""all""),
 ).round(3)
 aggregate",,,,,,,,cb024f18bb145a1c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-06-LearningToBranch-Generalization-Audit-Python.ipynb,a178da54,markdown,fr,973c1914b9b4619f,"### Stable ne signifie pas général, et moins de nœuds ne signifie pas plus rapide
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-06-LearningToBranch-Generalization-Audit-Python.ipynb,a178da54,markdown,fr,2cbb3c9bf4ff25d5,"### Stable ne signifie pas général, et moins de nœuds ne signifie pas plus rapide
 
 Le split groupé, coloring-out et latin-out ont un top-1 et des ratios de nœuds identiques sur les cinq graines : l'argmax de la politique est **stable à cette échelle**. Cette invariance ne fournit pas cinq confirmations indépendantes ; elle dit que les variations internes du gradient boosting ne changent pas le candidat classé premier sur ces nœuds.
 
-Seul le transfert vers N-reines expose une variabilité de politique visible. Le top-1 varie de 0,621 à 0,637 et la médiane de nœuds de 1,53× à 2,82× celle de `dom/wdeg`. La famille tenue à l'écart combine une structure dense et des diagonales absentes des deux autres familles : les features locales ne suffisent pas à préserver le comportement de l'oracle.
+Seul le transfert vers N-reines expose une variabilité de politique visible. Le top-1 varie de 0,604 à 0,665 et la médiane de nœuds de 1,53× à 2,82× celle de `dom/wdeg`. La famille tenue à l'écart combine une structure dense et des diagonales absentes des deux autres familles : les features locales ne suffisent pas à préserver le comportement de l'oracle.
 
-Le résultat temporel est plus sévère qu'une simple absence de gain. Selon split et graine, la médiane vaut **4,90× à 19,66× le temps de la baseline**, avec zéro victoire stricte sur 240 comparaisons held-out. Le split coloring-out peut même avoir une moyenne géométrique de nœuds légèrement favorable tout en restant 13,38× à 19,66× plus lent en médiane.
+Le résultat temporel est plus sévère qu'une simple absence de gain. Selon split et graine, la médiane vaut **8,00× à 122,69× le temps de la baseline** dans l'exécution conservée, avec zéro victoire stricte sur 240 comparaisons held-out. Le split coloring-out peut même avoir une moyenne géométrique de nœuds légèrement favorable tout en restant 52,28× à 122,69× plus lent en médiane.
 
-La leçon n'est pas « le ML ne marche pas ». Elle est conditionnelle et plus utile : **sur ce banc, avec scoring pandas/scikit-learn à chaque nœud, l'imitation locale ne réduit pas assez l'arbre pour amortir son coût et ne transfère pas proprement vers N-reines**.",,,,,,,,973c1914b9b4619f,,,,,,,,,,,,,,,
+La leçon n'est pas « le ML ne marche pas ». Elle est conditionnelle et plus utile : **sur ce banc, avec scoring pandas/scikit-learn à chaque nœud, l'imitation locale ne réduit pas assez l'arbre pour amortir son coût et ne transfère pas proprement vers N-reines**.
+",,,,,,,,2cbb3c9bf4ff25d5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-06-LearningToBranch-Generalization-Audit-Python.ipynb,5f7a32de,code,fr,ef4ab8a1df0904c9,"evaluation = pd.read_csv(OUTPUT_DIR / ""evaluation_runs.csv"")
 learned = evaluation[evaluation[""heuristic""] == ""learned_policy""].copy()
 inference_by_split = learned.groupby(""split"").agg(
@@ -11885,11 +11797,11 @@ inference_by_split = learned.groupby(""split"").agg(
     noeuds_medians=(""nodes"", ""median""),
 ).round(3)
 inference_by_split",,,,,,,,ef4ab8a1df0904c9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-06-LearningToBranch-Generalization-Audit-Python.ipynb,0735b86e,markdown,fr,c365d80dd7d2cd7a,"### Le coût d'inférence domine précisément quand l'arbre est petit
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-06-LearningToBranch-Generalization-Audit-Python.ipynb,0735b86e,markdown,fr,b2fad309fc4e442e,"### Le coût d'inférence domine précisément quand l'arbre est petit
 
-La part d'inférence médiane atteint 72,4 % à 93,3 % selon le split et la graine. Agrégée par famille de split, elle reste comprise entre 74,7 % et 92,6 %. Scorer chaque variable construit un DataFrame et appelle `predict_proba` à chaque nœud ; sur des arbres de 21,5 à 30,5 nœuds médians, ce coût fixe est difficile à amortir. Sur une instance beaucoup plus dure, une réduction substantielle de l'arbre pourrait changer l'équilibre — ce notebook ne l'observe pas et ne l'affirme pas.
+La part d'inférence, médiane sur toutes les évaluations d'un split, atteint 70,9 % à 94,3 % : le minimum est celui de queens, le maximum celui de coloring. Scorer chaque variable construit un DataFrame et appelle `predict_proba` à chaque nœud ; sur des arbres de 21,5 à 30,5 nœuds médians, ce coût fixe est difficile à amortir. Sur une instance beaucoup plus dure, une réduction substantielle de l'arbre pourrait changer l'équilibre — ce notebook ne l'observe pas et ne l'affirme pas.
 
-La décomposition évite deux lectures abusives. Premièrement, retirer artificiellement le temps d'inférence répondrait à une question contrefactuelle : le solveur réellement déployé doit payer ce coût. Deuxièmement, extrapoler le facteur 19,66× à un moteur compilé serait tout aussi incorrect. Le résultat porte sur cette implémentation Python per-node.
+La décomposition évite deux lectures abusives. Premièrement, retirer artificiellement le temps d'inférence répondrait à une question contrefactuelle : le solveur réellement déployé doit payer ce coût. Deuxièmement, extrapoler le facteur 122,69× à un moteur compilé serait tout aussi incorrect. Le résultat porte sur cette implémentation Python per-node.
 
 ## 9. Quatre exercices développés
 
@@ -11901,7 +11813,8 @@ Construisez les ensembles de `node_id` et d'`instance_id` des deux côtés. Vér
 
 **Questions :** pourquoi une intersection vide de nœuds ne suffit-elle pas ? Quel objet doit être passé à `GroupShuffleSplit` ? Comment testeriez-vous la disjonction dans une CI ?
 
-**Étapes suggérées :** filtrer la trace par listes d'instances, extraire les identifiants, calculer les intersections et retourner un dictionnaire de deux booléens. Le stub doit rester sûr si les ensembles sont vides.",,,,,,,,c365d80dd7d2cd7a,,,,,,,,,,,,,,,
+**Étapes suggérées :** filtrer la trace par listes d'instances, extraire les identifiants, calculer les intersections et retourner un dictionnaire de deux booléens. Le stub doit rester sûr si les ensembles sont vides.
+",,,,,,,,b2fad309fc4e442e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-06-LearningToBranch-Generalization-Audit-Python.ipynb,acecbdba,code,fr,e3f29200153ad55a,"# TODO étudiant : construire train_node_ids et test_node_ids à partir de deux listes d'instances.
 train_node_ids = set()
 test_node_ids = set()
@@ -11961,7 +11874,7 @@ MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-06-LearningToBranch-General
     return None
 
 print(""Exercice 4 à compléter : seuil d'amortissement de l'inférence"")",,,,,,,,7619fda0e5a3ccd0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-06-LearningToBranch-Generalization-Audit-Python.ipynb,c3f0193b,markdown,fr,9297571b75dcff92,"## 10. Bilan critique — ce que la garantie apporte et ce qu'elle coûte
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-06-LearningToBranch-Generalization-Audit-Python.ipynb,c3f0193b,markdown,fr,5e58e528425e503c,"## 10. Bilan critique — ce que la garantie apporte et ce qu'elle coûte
 
 | Claim | Preuve dans Frontieres-06 | Coût de la garantie | Limite |
 |---|---|---|---|
@@ -11977,7 +11890,7 @@ Les garanties ont un prix expérimental. Grouper par instance réduit la taille 
 
 ### Limites scientifiques
 
-Le banc contient de petits CSP binaires synthétiques et cherche une première solution ; il ne couvre ni contraintes globales natives, ni optimisation, ni solveurs industriels. `dom/wdeg` et activity sont des variantes pédagogiques, non des implémentations canoniques complètes. Les temps absolus et les facteurs 4,90×–19,66× appartiennent à cette machine et au scoring pandas/scikit-learn per-node. L'absence de gain n'est donc pas une réfutation générale du learning-to-branch.
+Le banc contient de petits CSP binaires synthétiques et cherche une première solution ; il ne couvre ni contraintes globales natives, ni optimisation, ni solveurs industriels. `dom/wdeg` et activity sont des variantes pédagogiques, non des implémentations canoniques complètes. Les temps absolus et les facteurs 8,00×–122,69× appartiennent à cette machine et au scoring pandas/scikit-learn per-node. L'absence de gain n'est donc pas une réfutation générale du learning-to-branch.
 
 L'oracle imité reste une heuristique. Une suite plus ambitieuse apprendrait une valeur contrefactuelle ou un ranking groupé, distillerait le modèle vers une règle légère, ajouterait abstention et cache, testerait des instances plus dures, et comparerait à budget de calcul égal. Ces extensions doivent conserver les splits groupés et le validateur, faute de quoi elles amélioreraient le score en affaiblissant la preuve.
 
@@ -11989,32 +11902,32 @@ La maturation CoursIA ne transforme pas le résultat négatif en critique des au
 
 ## Conclusion — une bonne décision locale doit encore payer sa place dans le solveur
 
-App-28 établit quatre résultats bornés. Premièrement, le split doit suivre l'instance, pas les lignes candidates. Deuxièmement, un top-1 stable ne garantit ni transfert ni réduction de l'arbre. Troisièmement, le transfert vers N-reines dégrade ici la médiane de nœuds jusqu'à 2,82×. Quatrièmement, l'inférence consomme 72,4 % à 93,3 % du temps ML selon split et graine et conduit à zéro victoire temporelle sur 240 comparaisons, avec des médianes 4,90× à 19,66× plus lentes.
+App-28 établit quatre résultats bornés. Premièrement, le split doit suivre l'instance, pas les lignes candidates. Deuxièmement, un top-1 stable ne garantit ni transfert ni réduction de l'arbre. Troisièmement, le transfert vers N-reines dégrade ici la médiane de nœuds jusqu'à 2,82×. Quatrièmement, l'inférence représente 70,9 % à 94,3 % du temps ML dans les médianes par split et conduit à zéro victoire temporelle sur 240 comparaisons, avec des médianes 8,00× à 122,69× plus lentes.
 
 Le ML ne gagne pas sur ce banc. Cette absence de gain est un résultat scientifique parce que le protocole permet de dire **où** la promesse échoue : stabilité locale, transfert structurel et amortissement du coût. Le résultat transférable n'est pas « éviter le ML », mais une méthode : grouper avant d'évaluer, comparer une trajectoire complète, compter le coût réel et conserver la validité comme condition préalable.
 
 ### À retenir
 
 1. **Le split suit l'instance, pas la ligne** : le banc materialise 36 instances (12 par famille), et chaque évaluation oppose 24 instances d'entraînement à 12 instances de test disjointes. Un nœud ne peut pas être vu des deux côtés, sans quoi le score mesure la mémorisation et non la décision.
-2. **La stabilité ne dit rien de la généralisation** : l'exactitude top-1 agrégée par `node_id` est *rigoureusement* identique sur les cinq graines pour trois des quatre splits — 0,573 (groupé), 0,411 (coloring), 0,598 (latin), avec min = max. Le seul split qui bouge est `leave_queens_out` (0,621 à 0,637) : c'est celui où la famille la plus structurée est tenue à l'écart.
+2. **La stabilité ne dit rien de la généralisation** : l'exactitude top-1 agrégée par `node_id` est *rigoureusement* identique sur les cinq graines pour trois des quatre splits — 0,587 (groupé), 0,419 (coloring), 0,557 (latin), avec min = max. Le seul split qui bouge est `leave_queens_out` (0,604 à 0,665) : c'est celui où la famille la plus structurée est tenue à l'écart.
 3. **La même statistique s'étale quand la politique déborde** : sur `leave_queens_out`, la médiane du ratio de nœuds va de 1,53× à 2,82× selon la graine, alors qu'elle reste à 1,00× sur les trois autres splits. L'écart entre les cinq graines est lui-même un signal : une politique stable donne un ratio identique, une politique qui déborde donne un intervalle. L'agent appris explore davantage l'arbre hors de sa famille d'entraînement.
-4. **Gagner en nœuds ne se convertit pas en gagner en temps** : le ratio de temps médian va de 4,90× (groupé) à 19,66× (coloring), et les victoires temporelles strictes sont **nulles sur les quatre splits** (0 victoire sur 240 comparaisons). Les victoires de nœuds existent pourtant — 3 instances sur 12 sur le split groupé — : elles sont réelles, minoritaires, et non amorties par le surcoût d'inférence.
-5. **L'inférence domine quand l'arbre est court** : la part médiane d'inférence dans le temps ML va de 0,747 (queens) à 0,926 (coloring), alors que le temps total médian reste entre 0,096 s et 0,171 s et que le nombre médian de nœuds visités va de 21,5 à 30,5. L'arbre le plus court est celui où la décision apendue coûte le plus cher en proportion.
+4. **Gagner en nœuds ne se convertit pas en gagner en temps** : le ratio de temps médian va de 8,00× (N-reines tenues à l'écart) à 122,69× (coloring) dans l'exécution conservée, et les victoires temporelles strictes sont **nulles sur les quatre splits** (0 victoire sur 240 comparaisons). Les victoires de nœuds existent pourtant — 3 instances sur 12 sur le split groupé — : elles sont réelles, minoritaires, et non amorties par le surcoût d'inférence.
+5. **L'inférence domine quand l'arbre est court** : la part médiane d'inférence dans le temps ML va de 0,709 (queens) à 0,943 (coloring), alors que le nombre médian de nœuds visités va de 21,5 à 30,5 sur les quatre synthèses par split. L'arbre le plus court est celui où la décision apendue coûte le plus cher en proportion.
 
 ### Vérifiez votre compréhension
 
-1. **Sur trois des quatre splits, l'exactitude top-1 est identique sur les cinq graines (0,573 / 0,411 / 0,598) ; sur le quatrième, elle varie de 0,621 à 0,637. Que garantit la constance observée, et que ne garantit-elle pas ?**
-2. **Le ratio de temps médian vaut 4,90× au mieux et 19,66× au pire, et aucune instance ne gagne strictement en temps sur les 240 comparaisons. Pourtant, sur le split groupé, l'agent appris visite moins de nœuds sur 3 instances sur 12. Comment réconcilier ces deux mesures ?**
+1. **Sur trois des quatre splits, l'exactitude top-1 est identique sur les cinq graines (0,587 / 0,419 / 0,557) ; sur le quatrième, elle varie de 0,604 à 0,665. Que garantit la constance observée, et que ne garantit-elle pas ?**
+2. **Le ratio de temps médian vaut 8,00× au mieux et 122,69× au pire, et aucune instance ne gagne strictement en temps sur les 240 comparaisons. Pourtant, sur le split groupé, l'agent appris visite moins de nœuds sur 3 instances sur 12. Comment réconcilier ces deux mesures ?**
 3. **Sur `leave_queens_out`, la médiane du ratio de nœuds varie de 1,53× à 2,82× selon la graine, alors qu'elle reste à 1,00× sur les trois autres splits. Que révèle cet écart entre les cinq graines d'un même split ?**
-4. **La part d'inférence atteint 0,926 du temps ML sur le split coloring, celui dont le temps total médian est le plus court (0,096 s) et dont le nombre médian de nœuds est le plus bas (21,5). N'est-ce pas contradictoire qu'un arbre plus court rende l'inférence plus présente ?**
+4. **La part d'inférence atteint 0,943 du temps ML sur le split coloring, celui dont le nombre médian de nœuds est le plus bas (21,5). N'est-ce pas contradictoire qu'un arbre plus court rende l'inférence plus présente ?**
 
 <details>
 <summary>Réponses</summary>
 
-1. Elle garantit la reproductibilité de l'apprentissage **sur ces instances** : à split fixé, les cinq graines produisent le même classement top-1. Elle ne garantit ni la généralisation à des instances nouvelles, ni le transfert à une famille tenue à l'écart — et c'est exactement là que le carnet la met en défaut : `leave_queens_out` est le seul split dont le score bouge (0,621 à 0,637). Un score parfaitement stable peut coexister avec un échec au transfert ; la constance mesure la répétabilité, pas la généralisation.
-2. Les deux mesures portent sur des grandeurs différentes : les **nœuds** (volume de recherche) et le **temps** (coût total, inférence comprise). Gagner en nœuds sur 3 instances sur 12 ne suffit pas à compenser le surcoût d'inférence payé à chaque décision : d'où un temps médian 4,90× à 19,66× supérieur et **zéro** victoire temporelle stricte. Le gain de nœuds est authentique ; il est minoritaire et il n'est pas amorti. C'est aussi pourquoi le banc conclut par l'absence de gain : le critère annoncé (le temps) n'est pas atteint, même si un critère intermédiaire l'est parfois.
+1. Elle garantit la reproductibilité de l'apprentissage **sur ces instances** : à split fixé, les cinq graines produisent le même classement top-1. Elle ne garantit ni la généralisation à des instances nouvelles, ni le transfert à une famille tenue à l'écart — et c'est exactement là que le carnet la met en défaut : `leave_queens_out` est le seul split dont le score bouge (0,604 à 0,665). Un score parfaitement stable peut coexister avec un échec au transfert ; la constance mesure la répétabilité, pas la généralisation.
+2. Les deux mesures portent sur des grandeurs différentes : les **nœuds** (volume de recherche) et le **temps** (coût total, inférence comprise). Gagner en nœuds sur 3 instances sur 12 ne suffit pas à compenser le surcoût d'inférence payé à chaque décision : d'où un temps médian 8,00× à 122,69× supérieur et **zéro** victoire temporelle stricte. Le gain de nœuds est authentique ; il est minoritaire et il n'est pas amorti. C'est aussi pourquoi le banc conclut par l'absence de gain : le critère annoncé (le temps) n'est pas atteint, même si un critère intermédiaire l'est parfois.
 3. Il révèle que la variabilité ne porte pas sur le jeu de test : les cinq graines partagent les mêmes instances et les mêmes labels, donc un écart sur le ratio de nœuds traduit un **changement de décision** de la politique — l'argmax classé premier n'est plus le même — et non un changement d'échantillon. Sur les trois splits où la politique reste dans sa zone, l'argmax est identique d'une graine à l'autre et le ratio est donc rigoureusement identique ; sur le split de transfert, l'argmax change et le ratio s'étale de 1,53× à 2,82×. Corollaire : l'étendue minimal–maximal d'une statistique sur cinq graines est un signal d'instabilité de la politique, pas un intervalle de confiance sur la performance.
-4. Non, il n'y a pas de contradiction : les deux grandeurs n'ont pas la même base. La part d'inférence est un **rapport** — temps d'inférence divisé par temps total ML — ; elle monte mécaniquement quand le dénominateur se réduit, même si le temps d'inférence absolu ne change pas. Ici le surcoût est bien réel (le ratio de temps ML est le plus élevé du banc, 13,38× à 19,66× sur coloring), mais c'est la part de *recherche* relative qui s'effondre. Une part d'inférence élevée ne dit donc pas « l'inférence est lente » : elle dit « il reste peu de temps à lui opposer », ce qui est précisément le régime où l'amortissement d'un modèle ne peut pas se faire.
+4. Non, il n'y a pas de contradiction : les deux grandeurs n'ont pas la même base. La part d'inférence est un **rapport** — temps d'inférence divisé par temps total ML — ; elle monte mécaniquement quand le dénominateur se réduit, même si le temps d'inférence absolu ne change pas. Ici le surcoût est bien réel (le ratio de temps ML atteint 52,28× à 122,69× sur coloring), mais c'est la part de *recherche* relative qui s'effondre. Une part d'inférence élevée ne dit donc pas « l'inférence est lente » : elle dit « il reste peu de temps à lui opposer », ce qui est précisément le régime où l'amortissement d'un modèle ne peut pas se faire.
 
 </details>
 
@@ -12023,7 +11936,7 @@ Le ML ne gagne pas sur ce banc. Cette absence de gain est un résultat scientifi
 - Boussemart, F., Hemery, F., Lecoutre, C. & Sais, L. (2004). *Boosting systematic search by weighting constraints*. ECAI.
 - Kotthoff, L. (2014). *Algorithm Selection for Combinatorial Search Problems: A Survey*. AI Magazine.
 - Bengio, Y., Lodi, A. & Prouvost, A. (2021). *Machine Learning for Combinatorial Optimization: a Methodological Tour d'Horizon*. EJOR.
-- Balcan, M.-F. (2020). *Data-Driven Algorithm Design*. Beyond the Worst-Case Analysis of Algorithms.",,,,,,,,9297571b75dcff92,,,,,,,,,,,,,,,
+- Balcan, M.-F. (2020). *Data-Driven Algorithm Design*. Beyond the Worst-Case Analysis of Algorithms.",,,,,,,,5e58e528425e503c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-07-SALBP-AssemblyLineBalancing-Audit-CSharp.ipynb,12174e35,markdown,fr,f0a7486dbc3acb24,"# Frontieres-07 — Équilibrage de chaîne d'assemblage (SALBP)
 
 [Version Python](Frontieres-07-SALBP-AssemblyLineBalancing-Audit-Python.ipynb) · [Parcours Partie 5](README.md)
@@ -12916,7 +12829,7 @@ Un mix doit être normalisé et documenté. La moyenne pondérée transforme une
 Dans une étude industrielle, trois voies sont possibles : utiliser une unité plus fine pour conserver des coefficients entiers, modéliser plusieurs scénarios explicitement, ou accepter l'approximation moyenne en mesurant ses dépassements sur des séquences simulées. Le choix doit apparaître dans le contrat de preuve, pas seulement dans une fonction utilitaire.
 
 Les trois exercices reconstruisent ainsi le fil du notebook : une borne dit ce qui est impossible, un filtre de dominance dit quels compromis méritent d'être conservés, et un mix dit sous quelle distribution une capacité moyenne est interprétable.",,,,,,,,3c339ece2950d07f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-07-SALBP-AssemblyLineBalancing-Audit-CSharp.ipynb,6eba71e6,markdown,fr,b174e29e5005321b,"## Hommage au projet B1 — une ambition d'ingénierie devenue leçon de preuve
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-07-SALBP-AssemblyLineBalancing-Audit-CSharp.ipynb,6eba71e6,markdown,fr,cf0dfef496f6ee86,"## Hommage au projet B1 — une ambition d'ingénierie devenue leçon de preuve
 
 Cette application doit son sujet et son architecture comparative à **Ilias Kalalou et Kaelan Grall**, auteurs du projet B1 « Équilibrage de chaîne d'assemblage » en Programmation par Contraintes, EPITA SCIA 2026. Leur dépôt rassemble un éventail rarement réuni dans un projet étudiant : deux variantes canoniques de SALBP, deux solveurs exacts de familles différentes, RPW, un corpus d'instances, une suite de tests, une interface Streamlit, un volet multi-modèles et une exploration Pareto.
 
@@ -12932,26 +12845,8 @@ La maturation CoursIA ne recopie aucun module, cellule, texte ou graphique étud
 Ces renforcements ne sont pas un jugement sur les personnes. Un balayage Pareto borné est un choix raisonnable pour préserver l'interactivité d'une application ; une formulation conservatrice par modèle constitue une vraie garantie ; une table de références est un artefact courant dans les benchmarks. Le rôle d'une distillation pédagogique est de rendre visibles les hypothèses et les niveaux de preuve afin que le lecteur sache quand ces choix suffisent et quand l'étude doit être prolongée.
 
 Le projet source, sa PR principale et les intégrations de slides sont documentés dans `data/app29-salbp-audit/SOURCE.md`, avec licence et commits. Les petites données CoursIA sont de nouvelles instances synthétiques. Les résultats de ce carnet portent sur ce banc. Le dépôt B1 documente ses propres instances et mesures. Le carnet prolonge le geste de B1 en apprenant à **auditer ce qu'un solveur autorise réellement à dire**.
-
-## 9. Bilan critique — quatre niveaux de confiance, et leur coût
-
-Une valeur d'objectif tient rarement toute seule. Au terme du parcours, quatre niveaux s'empilent :
-
-1. **affectation produite** — on possède une décision concrète tâche → station ;
-2. **affectation validée indépendamment** — couverture, précédences et charges sont recalculées ;
-3. **incumbent + borne + statut** — on sait si la solution est seulement réalisable ou prouvée optimale ;
-4. **référence comparable** — l'écart externe repose sur une identité structurelle et une provenance.
-
-Chaque niveau coûte quelque chose. Le validateur duplique volontairement une partie de la logique. Les bornes et statuts alourdissent les artefacts. Les hashes imposent de conserver les données exactes. Le balayage Pareto multiplie les résolutions. Le modèle conservateur MMALBP utilise davantage de stations que la moyenne pondérée. Ce coût n'est pas du bruit administratif : il achète la possibilité de relire, reproduire et contester le résultat sans dépendre de la confiance dans un seul script.
-
-**Ce que les expériences établissent ici :** cinq petites instances déterministes donnent dix résolutions exactes fermées et valides ; RPW fournit cinq solutions valides sans revendiquer de preuve ; une jointure homonyme est refusée ; le front `m=4..10` contient quatre points certifiés ; le contrat MMALBP conservateur demande 4 stations tandis que le mix 75/25 en demande 3 ; sur le régime discriminant, RPW dépasse l'optimum certifié dans 3 candidats sur 20, d'une station chacun.
-
-**Ce qu'elles n'établissent pas :** la performance relative des solveurs à grande échelle, la qualité générale de RPW, le taux de dépassement de RPW au-delà des vingt candidats mesurés, l'optimalité ou la provenance des 25 benchmarks source, la robustesse d'un mix pondéré à toute séquence de production, ni la validité industrielle des durées synthétiques. `OPTIMAL` qualifie toujours un modèle et une instance précis.
-
-**Pour aller plus loin :** importer un benchmark externe redistribuable avec citation et checksum ; mesurer plusieurs tailles et seeds ; ajouter temps de changement de série, postes parallèles et compétences opérateurs ; comparer moyenne pondérée, scénarios et chance constraints ; utiliser RPW comme hint ; produire un front observé sous timeout en distinguant clairement points fermés et incumbents.
-
-**Références historiques :** Salveson (1955) formalise le problème d'équilibrage de ligne ; Helgeson & Birnie (1961) introduisent le Ranked Positional Weight ; Scholl (1999) synthétise modèles, données et méthodes du SALBP. Elles situent la leçon : depuis l'origine, équilibrer une ligne signifie articuler modèle, procédure et preuve — exactement le dialogue que B1 a choisi de construire.",,,,,,,,b174e29e5005321b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-07-SALBP-AssemblyLineBalancing-Audit-CSharp.ipynb,a7f31c04,markdown,fr,2f8a5f3507a15bbe,"### À retenir
+",,,,,,,,cf0dfef496f6ee86,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-07-SALBP-AssemblyLineBalancing-Audit-CSharp.ipynb,a7f31c04,markdown,fr,e0e2cb833ff0e54f,"### À retenir
 
 1. **Deux formulations, deux informations** : sur le même atelier, CP-SAT résout SALBP-1 en `OPTIMAL` (objectif 4.0, borne 4.0, écart 0.0) et SALBP-2 en `OPTIMAL` (objectif 11.0, borne 11.0, écart 0.0) — l'une minimise le nombre de stations, l'autre le temps de cycle. La validation **hors solveur** recalcule les charges `{1: 14, 0: 4, 2: 11, 3: 11}`, 4 stations, cycle 14 : c'est elle qui prouve que la solution affichée est une affectation, pas seulement un nombre.
 2. **Même valeur, trois statuts épistémiques** : CP-SAT `OPTIMAL 4.0` (borne 4.0, écart 0.0), LinearSolver/CBC `OPTIMAL 4` (borne 4.0, écart 0.0) et RPW `HEURISTIC 4.0` (borne et écart absents) rendent le même nombre de stations — mais seul le statut `OPTIMAL` dont la borne est fermée autorise à parler de minimalité. RPW fournit une solution valide sans revendiquer aucune preuve.
@@ -12960,30 +12855,8 @@ MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-07-SALBP-AssemblyLineBalanc
 5. **Le contrat du multi-modèle se choisit, et il se paie** : le MMALBP conservateur, qui impose que chaque modèle tienne dans chaque station, demande **4** stations (`OPTIMAL`, borne 4.0) ; le mix pondéré 75/25 en demande **3** (`OPTIMAL`, bornes 3.0, durées effectives `[6, 4, 6, 3, 7, 4, 4, 4]`). Une station de moins, une garantie de moins.
 6. **Un front certified est un objet, pas un tracé** : le front `m = 4..10` de l'instance dédiée est `certified=True` et compte **quatre** points — 4 stations pour un cycle 13.0, 5 pour 11.0, 6 pour 9.0, 7 pour 8.0 — tous `OPTIMAL` et validés.
 
-### Vérifiez votre compréhension
-
-1. **CP-SAT, LinearSolver/CBC et RPW rendent tous les trois 4 stations sur la même instance. Lesquels de ces résultats autorisent à écrire « l'optimum est de 4 stations », et qu'est-ce qui manque à l'autre ?**
-2. **Sur le régime discriminant, RPW dépasse l'optimum certifié dans 3 cas sur 20, d'une station ; sur le régime facile, l'écart est nul sur les 5 instances. Pourquoi mesurer l'heuristique sur deux régimes, et que changerait une conclusion tirée du seul régime facile ?**
-3. **La jointure refuse une référence dont seule l'étiquette correspond, l'instance modifiée partageant le nom `coursia-toy`. Quelle garantie le refus apporte-t-il, et quel calcul aurait produit l'acceptation ?**
-4. **Le MMALBP conservateur demande 4 stations quand le mix pondéré 75/25 en demande 3. Lequel des deux contrats préserve la garantie, et que perd-on exactement dans l'autre ?**
-
-<details>
-<summary>Réponses</summary>
-
-1. **Seuls les deux solveurs exacts** l'autorisent : ils portent un statut `OPTIMAL`, une borne égale à l'incumbent (4.0) et un écart nul — la minimalité est établie sur ce modèle et cette instance. RPW porte le statut `HEURISTIC`, une borne et un écart absents : il livre une affectation **valide** (validation hors solveur `True`) mais **aucune preuve** ; il peut rendre 4 sans que 4 soit optimal ailleurs. Noter aussi que la concordance de valeur entre CP-SAT et LinearSolver/CBC est une **corroboration**, pas la preuve : la preuve, c'est la borne fermée de chacun, obtenue indépendamment.
-2. Parce qu'un écart nul sur cinq instances ne dit rien du comportement de l'heuristique ailleurs. Le régime facile a une chaîne la plus longue de 4 à 5, le régime discriminant de 10 à 15 : plus la chaîne est longue, moins l'ordre de placement est libre, et plus RPW a de décisions à prendre. Une conclusion tirée du seul régime facile — « RPW est optimal ici » — serait une généralisation sans mesure. Même dans le régime discriminant, l'écart mesuré reste une **borne inférieure** sur la qualité de RPW : il établit que RPW peut perdre une station, pas à quelle fréquence au-delà des 20 candidats examinés.
-3. Le refus garantit qu'on ne compare pas deux instances qui ne partagent qu'un **nom**. L'étiquette `coursia-toy` a été conservée alors que la dernière durée passait de 5 à 6 : la charge de cette station change, et la référence refusée porte la valeur 2, qui n'a aucun rapport avec l'optimum de l'instance courante (4). L'acceptation aurait produit un écart calculé entre deux instances différentes — un nombre **exact et faux**, la pire des situations, parce qu'il résiste à la relecture. Le carnet oppose au refus l'acceptation de la jointure dont l'identité structurelle correspond, dont l'empreinte `11480c70…b972` atteste la provenance.
-4. Le **conservateur** préserve la garantie : il conserve les deux jeux de durées, `A` et `B`, et son affectation est validée modèle par modèle (`valid=True` sur les deux modes, et `True` pour le conservateur comme pour le mix). Le mix pondéré remplace chaque durée par une moyenne pondérée par tâche (`[6, 4, 6, 3, 7, 4, 4, 4]`) : la ligne reste équilibrée **en moyenne pondérée**, mais plus aucune garantie ne porte sur un modèle pris isolément — et le modèle minoritaire, à 25 % de la demande, n'est plus couvert. On ne perd pas la validité d'une affectation, on perd la **granularité** de la garantie : c'est le prix d'une station, et il est mesuré.
-
-</details>
-
-### Pour aller plus loin
-
-- **Carnet suivant** : [Frontieres-10-NeuralDiving-Coloration-Python](Frontieres-10-NeuralDiving-Coloration-Python.ipynb) — le hint appris : une affectation partielle injectée dans CP-SAT, où la cohérence avec l’adjacence se mesure au lieu de se présumer
-- **Même exigence de preuve, autre échelle** : [Frontieres-11-Abstraction-Dette-ShortestPath-Python](Frontieres-11-Abstraction-Dette-ShortestPath-Python.ipynb) — l’abstraction à dette bornée : on paie l’agrégation interne pour resserrer la borne, l’agrégation moyenne servant de contre-témoin mesuré
-- **Dans CoursIA** : [CSP-4 — Scheduling](../Part2-CSP/CSP-04-Scheduling-Python.ipynb), le pont déjà cité en navigation, et [CSP-5 — Optimisation](../Part2-CSP/CSP-05-Optimization-Python.ipynb) — incumbent, borne et écart, lus dans l'autre sens
-- **Source et prolongements** : le projet B1 « Équilibrage de chaîne d'assemblage » d'**Ilias Kalalou** et **Kaelan Grall** (EPITA SCIA 2026), dont la provenance et la licence sont consignées dans [SOURCE.md](data/app29-salbp-audit/SOURCE.md) ; et les références historiques citées en fin de carnet — Salveson (1955) sur la formulation du SALBP, Helgeson & Birnie (1961) sur le RPW, Scholl (1999) sur les modèles, les données et les méthodes
-",,,,,,,,2f8a5f3507a15bbe,,,,,,,,,,,,,,,
+Les vérifications et les prolongements suivent dans les cellules suivantes.
+",,,,,,,,e0e2cb833ff0e54f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-07-SALBP-AssemblyLineBalancing-Audit-Python.ipynb,12174e35,markdown,fr,117bdce99e646282,"# Frontieres-07 — Équilibrage de chaîne d'assemblage (SALBP)
 ## De l'affectation au certificat : statut, borne, provenance
 
@@ -13770,9 +13643,9 @@ Un mix doit être normalisé et documenté. La moyenne pondérée transforme une
 Dans une étude industrielle, trois voies sont possibles : utiliser une unité plus fine pour conserver des coefficients entiers, modéliser plusieurs scénarios explicitement, ou accepter l'approximation moyenne en mesurant ses dépassements sur des séquences simulées. Le choix doit apparaître dans le contrat de preuve, pas seulement dans une fonction utilitaire.
 
 Les trois exercices reconstruisent ainsi le fil du notebook : une borne dit ce qui est impossible, un filtre de dominance dit quels compromis méritent d'être conservés, et un mix dit sous quelle distribution une capacité moyenne est interprétable.",,,,,,,,3c339ece2950d07f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-07-SALBP-AssemblyLineBalancing-Audit-Python.ipynb,6eba71e6,markdown,fr,46e48c04a13f13f4,"## Hommage au projet B1 — une ambition d'ingénierie devenue leçon de preuve
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-07-SALBP-AssemblyLineBalancing-Audit-Python.ipynb,6eba71e6,markdown,fr,c227ac5445778cc1,"## Hommage au projet B1 — une ambition d'ingénierie devenue leçon de preuve
 
-Cette application doit son sujet et son architecture comparative à **Ilias Kalalou et Kaelan Grall**, auteurs du projet B1 « Équilibrage de chaîne d'assemblage » en Programmation par Contraintes, EPITA SCIA 2026. Leur dépôt rassemble un éventail rarement réuni dans un projet étudiant : deux variantes canoniques de SALBP, deux solveurs exacts de familles différentes, RPW, 25 fichiers d'instances, 57 tests, une interface Streamlit, un volet multi-modèles et une exploration Pareto.
+Cette application doit son sujet et son architecture comparative à **Ilias Kalalou et Kaelan Grall**, auteurs du projet B1 « Équilibrage de chaîne d'assemblage » en Programmation par Contraintes, EPITA SCIA 2026. Leur dépôt rassemble un éventail rarement réuni dans un projet étudiant : deux variantes canoniques de SALBP, deux solveurs exacts de familles différentes, RPW, un corpus d'instances, une suite de tests, une interface Streamlit, un volet multi-modèles et une exploration Pareto.
 
 Ce qui mérite l'hommage n'est pas seulement la quantité de composants. C'est le mouvement intellectuel : ne pas s'arrêter à une affectation CP-SAT, mais demander comment une autre formulation la recroise, comment une heuristique de métier se comporte, comment plusieurs produits partagent une ligne et comment deux objectifs industriels entrent en tension. App-29 conserve précisément ce mouvement.
 
@@ -13785,27 +13658,8 @@ La maturation CoursIA ne recopie aucun module, cellule, texte ou graphique étud
 
 Ces renforcements ne sont pas un jugement sur les personnes. Un balayage Pareto borné est un choix raisonnable pour préserver l'interactivité d'une application ; une formulation conservatrice par modèle constitue une vraie garantie ; une table de références est un artefact courant dans les benchmarks. Le rôle d'une distillation pédagogique est de rendre visibles les hypothèses et les niveaux de preuve afin que le lecteur sache quand ces choix suffisent et quand l'étude doit être prolongée.
 
-Le projet source, sa PR principale et les intégrations de slides sont documentés dans `data/app29-salbp-audit/SOURCE.md`, avec licence et commits. Les petites données CoursIA sont nouvelles et synthétiques : les résultats de ce notebook n'endossent ni ne remplacent les mesures industrielles ou les 25 fichiers du projet. Ils prolongent le geste de B1 dans un autre registre — apprendre à **auditer ce qu'un solveur autorise réellement à dire**.
-
-## 10. Bilan critique — quatre niveaux de confiance, et leur coût
-
-Une valeur d'objectif tient rarement toute seule. Au terme du parcours, quatre niveaux s'empilent :
-
-1. **affectation produite** — on possède une décision concrète tâche → station ;
-2. **affectation validée indépendamment** — couverture, précédences et charges sont recalculées ;
-3. **incumbent + borne + statut** — on sait si la solution est seulement réalisable ou prouvée optimale ;
-4. **référence comparable** — l'écart externe repose sur une identité structurelle et une provenance.
-
-Chaque niveau coûte quelque chose. Le validateur duplique volontairement une partie de la logique. Les bornes et statuts alourdissent les artefacts. Les hashes imposent de conserver les données exactes. Le balayage Pareto multiplie les résolutions. Le modèle conservateur MMALBP utilise davantage de stations que la moyenne pondérée. Ce coût n'est pas du bruit administratif : il achète la possibilité de relire, reproduire et contester le résultat sans dépendre de la confiance dans un seul script.
-
-**Ce que les expériences établissent ici :** cinq petites instances déterministes donnent dix résolutions exactes fermées et valides ; RPW fournit cinq solutions valides sans revendiquer de preuve ; une jointure homonyme est refusée ; le front `m=4..10` contient quatre points certifiés ; le contrat MMALBP conservateur demande 4 stations tandis que le mix 75/25 en demande 3 ; sur le régime discriminant, RPW dépasse l'optimum certifié dans 3 candidats sur 20, d'une station chacun.
-
-**Ce qu'elles n'établissent pas :** la performance relative des solveurs à grande échelle, la qualité générale de RPW, le taux de dépassement de RPW au-delà des vingt candidats mesurés, l'optimalité ou la provenance des 25 benchmarks source, la robustesse d'un mix pondéré à toute séquence de production, ni la validité industrielle des durées synthétiques. `OPTIMAL` qualifie toujours un modèle et une instance précis.
-
-**Pour aller plus loin :** importer un benchmark externe redistribuable avec citation et checksum ; mesurer plusieurs tailles et seeds ; ajouter temps de changement de série, postes parallèles et compétences opérateurs ; comparer moyenne pondérée, scénarios et chance constraints ; utiliser RPW comme hint ; produire un front observé sous timeout en distinguant clairement points fermés et incumbents.
-
-**Références historiques :** Salveson (1955) formalise le problème d'équilibrage de ligne ; Helgeson & Birnie (1961) introduisent le Ranked Positional Weight ; Scholl (1999) synthétise modèles, données et méthodes du SALBP. Elles situent la leçon : depuis l'origine, équilibrer une ligne signifie articuler modèle, procédure et preuve — exactement le dialogue que B1 a choisi de construire.",,,,,,,,46e48c04a13f13f4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-07-SALBP-AssemblyLineBalancing-Audit-Python.ipynb,a7f31c04,markdown,fr,96cfeeacf34787ed,"### À retenir
+Le projet source, sa PR principale et les intégrations de slides sont documentés dans `data/app29-salbp-audit/SOURCE.md`, avec licence et commits. Les petites données CoursIA sont nouvelles et synthétiques : les résultats de ce notebook n'endossent ni ne remplacent les mesures industrielles ou les instances du projet. Ils prolongent le geste de B1 dans un autre registre — apprendre à **auditer ce qu'un solveur autorise réellement à dire**.",,,,,,,,c227ac5445778cc1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-07-SALBP-AssemblyLineBalancing-Audit-Python.ipynb,a7f31c04,markdown,fr,63f67aad3356011d,"### À retenir
 
 1. **Deux formulations, deux informations** : sur le même atelier, CP-SAT résout SALBP-1 en `OPTIMAL` (objectif 4.0, borne 4.0, écart 0.0) et SALBP-2 en `OPTIMAL` (objectif 11.0, borne 11.0, écart 0.0) — l'une minimise le nombre de stations, l'autre le temps de cycle. La validation **hors solveur** recalcule les charges `{1: 14, 0: 4, 2: 11, 3: 11}`, 4 stations, cycle 14 : c'est elle qui prouve que la solution affichée est une affectation, pas seulement un nombre.
 2. **Même valeur, trois statuts épistémiques** : CP-SAT `OPTIMAL 4.0` (borne 4.0, écart 0.0), PuLP/CBC `OPTIMAL 4.0` (borne 4.0, écart 0.0) et RPW `HEURISTIC 4.0` (borne `NaN`, écart `NaN`) rendent le même nombre de stations — mais seul le statut `OPTIMAL` dont la borne est fermée autorise à parler de minimalité. RPW fournit une solution valide sans revendiquer aucune preuve.
@@ -13814,30 +13668,8 @@ MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-07-SALBP-AssemblyLineBalanc
 5. **Le contrat du multi-modèle se choisit, et il se paie** : le MMALBP conservateur, qui impose que chaque modèle tienne dans chaque station, demande **4** stations (`OPTIMAL`, borne 4.0) ; le mix pondéré 75/25 en demande **3** (`OPTIMAL`, bornes 3.0, durées effectives `[6, 4, 6, 3, 7, 4, 4, 4]`). Une station de moins, une garantie de moins.
 6. **Un front certified est un objet, pas un tracé** : le front `m = 4..10` de l'instance dédiée est `certified=True` et compte **quatre** points — 4 stations pour un cycle 13.0, 5 pour 11.0, 6 pour 9.0, 7 pour 8.0 — tous `OPTIMAL` et validés.
 
-### Vérifiez votre compréhension
-
-1. **CP-SAT, PuLP/CBC et RPW rendent tous les trois 4 stations sur la même instance. Lesquels de ces résultats autorisent à écrire « l'optimum est de 4 stations », et qu'est-ce qui manque à l'autre ?**
-2. **Sur le régime discriminant, RPW dépasse l'optimum certifié dans 3 cas sur 20, d'une station ; sur le régime facile, l'écart est nul sur les 5 instances. Pourquoi mesurer l'heuristique sur deux régimes, et que changerait une conclusion tirée du seul régime facile ?**
-3. **La jointure refuse une référence dont seule l'étiquette correspond, l'instance modifiée partageant le nom `coursia-toy`. Quelle garantie le refus apporte-t-il, et quel calcul aurait produit l'acceptation ?**
-4. **Le MMALBP conservateur demande 4 stations quand le mix pondéré 75/25 en demande 3. Lequel des deux contrats préserve la garantie, et que perd-on exactement dans l'autre ?**
-
-<details>
-<summary>Réponses</summary>
-
-1. **Seuls les deux solveurs exacts** l'autorisent : ils portent un statut `OPTIMAL`, une borne égale à l'incumbent (4.0) et un écart nul — la minimalité est établie sur ce modèle et cette instance. RPW porte le statut `HEURISTIC`, une borne `NaN` et un écart `NaN` : il livre une affectation **valide** (validation hors solveur `True`) mais **aucune preuve** ; il peut rendre 4 sans que 4 soit optimal ailleurs. Noter aussi que la concordance de valeur entre CP-SAT et PuLP/CBC est une **corroboration**, pas la preuve : la preuve, c'est la borne fermée de chacun, obtenue indépendamment.
-2. Parce qu'un écart nul sur cinq instances ne dit rien du comportement de l'heuristique ailleurs. Le régime facile a une chaîne la plus longue de 4 à 5, le régime discriminant de 10 à 15 : plus la chaîne est longue, moins l'ordre de placement est libre, et plus RPW a de décisions à prendre. Une conclusion tirée du seul régime facile — « RPW est optimal ici » — serait une généralisation sans mesure. Même dans le régime discriminant, l'écart mesuré reste une **borne inférieure** sur la qualité de RPW : il établit que RPW peut perdre une station, pas à quelle fréquence au-delà des 20 candidats examinés.
-3. Le refus garantit qu'on ne compare pas deux instances qui ne partagent qu'un **nom**. L'étiquette `coursia-toy` a été conservée alors que la dernière durée passait de 5 à 6 : la charge de cette station change, et la référence refusée porte la valeur 2, qui n'a aucun rapport avec l'optimum de l'instance courante (4). L'acceptation aurait produit un écart calculé entre deux instances différentes — un nombre **exact et faux**, la pire des situations, parce qu'il résiste à la relecture. Le carnet oppose au refus l'acceptation de la jointure dont l'identité structurelle correspond, dont l'empreinte `11480c70…b972` atteste la provenance.
-4. Le **conservateur** préserve la garantie : il conserve les deux jeux de durées, `A` et `B`, et son affectation est validée modèle par modèle (`valid=True` sur les deux modes, et `True` pour le conservateur comme pour le mix). Le mix pondéré remplace chaque durée par une moyenne pondérée par tâche (`[6, 4, 6, 3, 7, 4, 4, 4]`) : la ligne reste équilibrée **en moyenne pondérée**, mais plus aucune garantie ne porte sur un modèle pris isolément — et le modèle minoritaire, à 25 % de la demande, n'est plus couvert. On ne perd pas la validité d'une affectation, on perd la **granularité** de la garantie : c'est le prix d'une station, et il est mesuré.
-
-</details>
-
-### Pour aller plus loin
-
-- **Carnet suivant** : [Frontieres-10-NeuralDiving-Coloration-Python](Frontieres-10-NeuralDiving-Coloration-Python.ipynb) — le hint appris : une affectation partielle injectée dans CP-SAT, où la cohérence avec l’adjacence se mesure au lieu de se présumer
-- **Même exigence de preuve, autre échelle** : [Frontieres-11-Abstraction-Dette-ShortestPath-Python](Frontieres-11-Abstraction-Dette-ShortestPath-Python.ipynb) — l’abstraction à dette bornée : on paie l’agrégation interne pour resserrer la borne, l’agrégation moyenne servant de contre-témoin mesuré
-- **Dans CoursIA** : [CSP-4 — Scheduling](../Part2-CSP/CSP-04-Scheduling-Python.ipynb), le pont déjà cité en navigation, et [CSP-5 — Optimisation](../Part2-CSP/CSP-05-Optimization-Python.ipynb) — incumbent, borne et écart, lus dans l'autre sens
-- **Source et prolongements** : le projet B1 « Équilibrage de chaîne d'assemblage » d'**Ilias Kalalou** et **Kaelan Grall** (EPITA SCIA 2026), dont la provenance et la licence sont consignées dans [SOURCE.md](data/app29-salbp-audit/SOURCE.md) ; et les références historiques citées en fin de carnet — Salveson (1955) sur la formulation du SALBP, Helgeson & Birnie (1961) sur le RPW, Scholl (1999) sur les modèles, les données et les méthodes
-",,,,,,,,96cfeeacf34787ed,,,,,,,,,,,,,,,
+Les vérifications et les prolongements suivent dans les cellules suivantes.
+",,,,,,,,63f67aad3356011d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-08-OrbitalAssembly-Certificate-Audit-CSharp.ipynb,f08c-000,markdown,fr,ae9237a19b02742c,"# Frontieres-08 — Ordonnancement d'assemblage orbital
 ## Le certificat, pas seulement le chiffre : encodage lexicographique, comparaison appariée, front d'échange
 
@@ -19803,7 +19635,7 @@ MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-10-NeuralDiving-Coloration-
 - Nair, V., Bartunov, S., Gimeno, F., et al. (2021). *Solving Mixed Integer Programs Using Neural Networks*. [arXiv:2012.13349](https://arxiv.org/abs/2012.13349).
 - Bengio, Y., Lodi, A., Prouvost, A. (2021). *Machine Learning for Combinatorial Optimization: a Methodological Tour d’Horizon*. EJOR 290(2). [DOI 10.1016/j.ejor.2020.07.063](https://doi.org/10.1016/j.ejor.2020.07.063).
 - Boussemart, F., Hemery, F., Lecoutre, C., Sais, L. (2004). *Boosting Systematic Search by Weighting Constraints* (dom/wdeg). ECAI. [Notice DBLP](https://dblp.org/rec/conf/ecai/BoussemartHLS04.html).",,,,,,,,c5b835bec392a607,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-10-NeuralDiving-Coloration-Python.ipynb,e186bf33,markdown,fr,118982af13ef6675,"# Frontieres-10 — Neural diving : un plongeur appris pour CP-SAT
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-10-NeuralDiving-Coloration-Python.ipynb,e186bf33,markdown,fr,fed050f2de6d5b2c,"# Frontieres-10 — Neural diving : un plongeur appris pour CP-SAT
 
 ## Du conseil aux valeurs aux branches prouvées : ce que le diving apporte, mesure à l'appui
 
@@ -19817,10 +19649,10 @@ Une branche de la recherche « machine learning for combinatorial optimization �
 
 La reproduction est entièrement locale, sur une famille synthétique de taille notebook, et ne copie ni code ni figure de l'article. Le but n'est pas de « refaire l'article », mais de mesurer sur un cas où la recherche travaille vraiment ce que le mécanisme promet : moins de nœuds, ou une recherche plus stable. Verdict au programme : **deux nombres ensemble** — la médiane des branches, et la queue de distribution.
 
-Source : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Search\2021 - Nair et al - Solving Mixed Integer Programs Using Neural Networks.pdf` (gisement partagé).
+Source : Nair et al. (2021), *Solving Mixed Integer Programs Using Neural Networks*, https://arxiv.org/abs/2012.13349v3 (lu sur une copie téléchargée à cette adresse).
 
 **Navigation — version C#** : [ouvrir le carnet C#](Frontieres-10-NeuralDiving-Coloration-CSharp.ipynb) | [Frontieres-09-RCPSP-Max-Feasibility-Bounds-Python](Frontieres-09-RCPSP-Max-Feasibility-Bounds-Python.ipynb)
-",,,,,,,,118982af13ef6675,,,,,,,,,,,,,,,
+",,,,,,,,fed050f2de6d5b2c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-10-NeuralDiving-Coloration-Python.ipynb,836b4015,markdown,fr,f7aab471c0dbee4b,"## 1. Où le diving s'insère dans l'architecture d'un solveur
 
 Un solveur de programmation par contraintes (CP-SAT ici) cherche en alternant deux opérations : **brancher** (fixer une variable à une valeur) et **propager** (déduire les conséquences). La taille de la recherche se mesure en nombre de branches explorées avant la première preuve d'optimalité (`NumBranches()`).
@@ -20282,18 +20114,17 @@ Limites assumées : famille synthétique unique, 25 instances de test, hints **c
 
 </details>
 ",,,,,,,,11623c993c99d779,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-10-NeuralDiving-Coloration-Python.ipynb,8749738f,markdown,fr,fc32166f9dbe7411,"## Pour aller plus loin
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-10-NeuralDiving-Coloration-Python.ipynb,8749738f,markdown,fr,aeb346bcca3cc1f5,"## Pour aller plus loin
 
 - **Frontieres-06 Learning to Branch** ([Recherche](Frontieres-06-LearningToBranch-Generalization-Audit-Python.ipynb)) : l'autre moitié du geste Nair — la priorité de branchement apprise, auditée sur la même famille de questions (arbre × temps × coût d'inférence). La complémentarité des deux verdicts : aucune source d'amélioration locale ne se transforme en gain global sans mesure intégrée.
 - **Exercices en extension** : remplacer le MLP par un classifieur basé sur la structure (features de degré), ou entraîner le plongeur sur les conflits (régression du nombre de conflits).
 
 Bibliographie :
 
-- Nair, V., Bartunov, S., Gimeno, F., et al. (2021). *Solving Mixed Integer Programs Using Neural Networks*. arXiv:2012.13349 (v3, juillet 2021). — gisement partagé : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Search\2021 - Nair et al - Solving Mixed Integer Programs Using Neural Networks.pdf`.
+- Nair, V., Bartunov, S., Gimeno, F., et al. (2021). *Solving Mixed Integer Programs Using Neural Networks*. arXiv:2012.13349 (v3, juillet 2021).
 - Bengio, Y., Lodi, A., Prouvost, A. (2021). *Machine Learning for Combinatorial Optimization: a Methodological Tour d'Horizon*. EJOR 290(2).
 - Boussemart, F., Hemery, F., Lecoutre, C., Sais, L. (2004). *Boosting Systematic Search by Weighting Constraints* (dom/wdeg). ECAI.
-
-(Toutes les publications sont archivées dans le gisement `G:\Mon Drive\MyIA\IA\Bibliographie IA`.)",,,,,,,,fc32166f9dbe7411,,,,,,,,,,,,,,,
+",,,,,,,,aeb346bcca3cc1f5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-11-Abstraction-Dette-ShortestPath-CSharp.ipynb,8afa4bd9,markdown,fr,aadd5345e177dbe2,"# Frontieres-11 — Abstraire à dette bornée : certifier un trajet sans le calculer
 
 **Navigation** : [Version Python](Frontieres-11-Abstraction-Dette-ShortestPath-Python.ipynb) · [Partie 5](README.md) · [Search](../README.md) | [>> Frontieres-12 WordProblem](Frontieres-12-WordProblem-Automata-Python.ipynb)
@@ -27364,14 +27195,14 @@ int balleBfs50 = BfsBallZ2(50);
 Verifier(sectionBfs, ""BFS(50) contre la formule"", balleBfs50, BallZ2(50));
 Verifier(sectionBfs, ""BFS(50) contre la sortie Python"", balleBfs50, 5_101);
 Console.WriteLine(FormattableString.Invariant($""\n[PASS] balle BFS(50) = 2·50²+2·50+1 = {balleBfs50:N0}""));",,,,,,,,c30343afab4b3d8d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-12-WordProblem-Automata-CSharp.ipynb,cell-014,markdown,fr,68776d4f9dc74f59,"## Croissance — polynôme vs exponentielle
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-12-WordProblem-Automata-CSharp.ipynb,cell-014,markdown,fr,1ae88cd573db0820,"## Croissance — polynôme vs exponentielle
 
 On **compte** (on ne cite pas) les éléments par distance :
 
 - **`Z²`** : la balle de rayon `R` a `2R² + 2R + 1` points — croissance **polynôme de degré 2** (le réseau est « maigre »).
-- **`F₂`** : chaque mot géodésique de longueur `R−1` s'étend de **3** façons (toute lettre sauf l'inverse de la dernière) ; la balle de rayon `R` vaut `2·3^R − 1` — croissance **exponentielle de base 3** (le groupe libre « explode »).
+- **`F₂`** : chaque mot géodésique de longueur `R−1` s'étend de **3** façons (toute lettre sauf l'inverse de la dernière) ; la balle de rayon `R` vaut `2·3^R − 1` — croissance **exponentielle de base 3** (le groupe libre « explose »).
 
-La courbe ci-dessous (échelle log) rend l'écart visible : la droite exponentielle de `F₂` s'envole, la courbe polynôme de `Z²` s'aplatit.",,,,,,,,68776d4f9dc74f59,,,,,,,,,,,,,,,
+La courbe ci-dessous (échelle log) rend l'écart visible : la droite exponentielle de `F₂` s'envole, la courbe polynôme de `Z²` s'aplatit.",,,,,,,,1ae88cd573db0820,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-12-WordProblem-Automata-CSharp.ipynb,cell-015,code,fr,4ce500e0e1112f0b,"// Générer les sphères, tracer les balles et attester la parité
 long Puissance3(int exposant)
 {
@@ -27528,13 +27359,13 @@ Le contraste BFS/automate sépare deux coûts que l'on confond :
 - **L'automate** lit le **mot** lettre par lettre : son coût est **linéaire en la longueur du mot**, quel que soit le groupe, quel que soit le rayon. Il ne construit jamais la balle.
 
 C'est le payoff du framing « langage régulier » : la géodésie, qui vue comme exploration de la balle coûte le prix de la croissance, coûte **linéaire** une fois qu'on la reconnaît comme un langage fini à lire. Le tableau BFS/automate et la courbe de croissance ne disent pas deux choses : ils disent que le choix de la **représentation** (balle à explorer / automate à lire) décide du coût.",,,,,,,,961dde39867e45fa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-12-WordProblem-Automata-CSharp.ipynb,cell-018,markdown,fr,dd28a539494c2430,"### « Régulier » ne veut pas dire « en général »
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-12-WordProblem-Automata-CSharp.ipynb,cell-018,markdown,fr,3fba3d880b9364e1,"### « Régulier » ne veut pas dire « en général »
 
 Il faut borner l'affirmation que ce carnet a établie. Les deux groupes témoins ont un problème du mot **décidable**, et un langage géodésique **régulier** : la réduction est algorithmique et l'automate est fini. Ce n'est **pas** la règle générale.
 
-Un groupe présenté finiment peut avoir un problème du mot **indécidable** — il existe de tels groupes (Boone–Dehn, 1950) : aucun algorithme ne décide, pour un mot arbitraire, s'il représente l'élément neutre. « Automatique » (le langage des géodésiques est régulier) est donc une **propriété spéciale**, un privilège des groupes bien comportés comme `Z²` et `F₂`, pas le défaut des groupes finiment présentés.
+Un groupe présenté finiment peut avoir un problème du mot **indécidable** — il existe de tels groupes, théorème de Novikov–Boone (1955–1958), problème posé par Dehn en 1911 : aucun algorithme ne décide, pour un mot arbitraire, s'il représente l'élément neutre. « Automatique » (le langage géodésique est régulier — propriété voisine de l'automaticité, voir plus bas) est donc une **propriété spéciale**, un privilège des groupes bien comportés comme `Z²` et `F₂`, pas le défaut des groupes finiment présentés.
 
-La discipline de ce carnet — mesurer que l'automate et l'oracle coïncident — ne généralise qu'aux groupes où cette coïncidence est **vraie**. C'est précisément pourquoi elle est un **audit** : elle ne déclare pas la régularité, elle la **vérifie sur les groupes choisis**, et le lecteur doit savoir que d'autres groupes la refuseront.",,,,,,,,dd28a539494c2430,,,,,,,,,,,,,,,
+La discipline de ce carnet — mesurer que l'automate et l'oracle coïncident — ne généralise qu'aux groupes où cette coïncidence est **vraie**. C'est précisément pourquoi elle est un **audit** : elle ne déclare pas la régularité, elle la **vérifie sur les groupes choisis**, et le lecteur doit savoir que d'autres groupes la refuseront.",,,,,,,,3fba3d880b9364e1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-12-WordProblem-Automata-CSharp.ipynb,cell-019,markdown,fr,59ec2a572f23c19f,"## Exercice 1 — l'automate de `Z²` en une fonction
 
 Complète `z2_geodesic_accepts` : elle doit renvoyer `true` si et seulement si le mot est géodésique dans `Z²`.",,,,,,,,59ec2a572f23c19f,,,,,,,,,,,,,,,
@@ -27556,7 +27387,7 @@ MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-12-WordProblem-Automata-CSh
 {
     return Array.Empty<long>(); // TODO etudiant
 }",,,,,,,,c18f0d30c481bf5b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-12-WordProblem-Automata-CSharp.ipynb,cell-025,markdown,fr,f8d07cf2cf2caa14,"## À retenir
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-12-WordProblem-Automata-CSharp.ipynb,cell-025,markdown,fr,cfb8fe44bcfa2c44,"## À retenir
 
 | Groupe | Relations | Langage géodésique | Coût de la géodésie |
 |---|---|---|---|
@@ -27565,9 +27396,9 @@ MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-12-WordProblem-Automata-CSh
 
 Trois faits tiennent le carnet. (1) Le **problème du mot** et la **géodésie** se décident par la **forme normale** — commutation + annulation pour `Z²`, annulation seule pour `F₂`. (2) Le langage des mots géodésiques est **régulier**, et l'automate qui le calcule **coïncide** avec l'oracle, mesure à l'appui. (3) Reconnaître cette régularité **change le coût** : de la croissance de la balle (quadratique / exponentielle, payée par le BFS) au **linéaire** en la longueur du mot (payée par l'automate).
 
-Et une borne honnête : ces deux groupes sont **bien comportés**. Un groupe finiment présenté peut avoir un problème du mot **indécidable** (Boone–Dehn) — la régularité mesurée ici est un privilège, pas la règle.
+Et une borne honnête : ces deux groupes sont **bien comportés**. Un groupe finiment présenté peut avoir un problème du mot **indécidable** — théorème de Novikov–Boone (1955–1958), problème posé par Dehn en 1911 — la régularité mesurée ici est un privilège, pas la règle.
 
-> **Bilan de parité :** voir « Attestation de parité — écarts par section » sous la figure de croissance.",,,,,,,,f8d07cf2cf2caa14,,,,,,,,,,,,,,,
+> **Bilan de parité :** voir « Attestation de parité — écarts par section » sous la figure de croissance.",,,,,,,,cfb8fe44bcfa2c44,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-12-WordProblem-Automata-CSharp.ipynb,cell-026,markdown,fr,30bddd7359ab4bcb,"### Pour aller plus loin
 
 - **Groupes « automatiques »** : les groupes **automatiques** (Epstein, Cannon, Thurston et al., 1992) sont ceux dont un langage régulier de formes normales satisfait la propriété des *compagnons de route* (fellow traveller property) — ce n'est pas « le langage géodésique est régulier ». `Z²` et `F₂` en sont deux exemples, et leurs langages géodésiques sont bien réguliers, comme le carnet vient de le construire. La croissance ne tranche pas la question : le théorème de Gromov identifie la croissance polynomiale aux groupes virtuellement nilpotents, mais le groupe de Heisenberg, nilpotent, n'est **pas** automatique (un groupe nilpotent ne l'est que s'il est virtuellement abélien). `F₂`, à croissance exponentielle, l'est. Piste ouverte : les **groupes hyperboliques**, où Cannon montre la régularité géodésique pour tout système générateur.
@@ -27775,7 +27606,7 @@ Pour décider qu'un mot est géodésique, deux stratégies :
 - **Automate** : on lit le mot lettre par lettre dans l'automate à 9 états. Le coût est **`|mot|` = `R`** pas — **linéaire**, et indépendant de la taille de la balle.
 
 Mesurons les deux sur des rayons croissants.",,,,,,,,76600e30f1dfa76a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-12-WordProblem-Automata-Python.ipynb,5f0985eb,code,fr,3bf31ae0f11783d8,"def bfs_ball_z2(R):
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-12-WordProblem-Automata-Python.ipynb,5f0985eb,code,fr,639baed6a9e50377,"def bfs_ball_z2(R):
     """"""Balle de rayon R dans Z^2 par BFS (voisins = pas a, A, b, B). Compte les nœuds.""""""
     seen = {(0, 0)}
     frontier = deque([(0, 0, 0)])   # (i, j, dist)
@@ -27801,17 +27632,17 @@ for R in [10, 20, 50, 100, 200, 500]:
     steps = acceptor_steps_z2([""a""] * R)   # mot geodesique de longueur R
     print(f""{R:>4} | {bfs:>14,} | {steps:>15,} | {bfs / steps:>18,.1f}"")
 
-# coherence : la balle BFSree coincide avec la formule 2R^2+2R+1
+# cohérence : la balle comptée par BFS coïncide avec la formule 2R^2+2R+1
 assert bfs_ball_z2(50) == 2 * 50 ** 2 + 2 * 50 + 1
-print(""\n[PASS] balle BFS(50) = 2·50²+2·50+1 ="", f""{bfs_ball_z2(50):,}"")",,,,,,,,3bf31ae0f11783d8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-12-WordProblem-Automata-Python.ipynb,f120194d,markdown,fr,68776d4f9dc74f59,"## Croissance — polynôme vs exponentielle
+print(""\n[PASS] balle BFS(50) = 2·50²+2·50+1 ="", f""{bfs_ball_z2(50):,}"")",,,,,,,,639baed6a9e50377,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-12-WordProblem-Automata-Python.ipynb,f120194d,markdown,fr,1ae88cd573db0820,"## Croissance — polynôme vs exponentielle
 
 On **compte** (on ne cite pas) les éléments par distance :
 
 - **`Z²`** : la balle de rayon `R` a `2R² + 2R + 1` points — croissance **polynôme de degré 2** (le réseau est « maigre »).
-- **`F₂`** : chaque mot géodésique de longueur `R−1` s'étend de **3** façons (toute lettre sauf l'inverse de la dernière) ; la balle de rayon `R` vaut `2·3^R − 1` — croissance **exponentielle de base 3** (le groupe libre « explode »).
+- **`F₂`** : chaque mot géodésique de longueur `R−1` s'étend de **3** façons (toute lettre sauf l'inverse de la dernière) ; la balle de rayon `R` vaut `2·3^R − 1` — croissance **exponentielle de base 3** (le groupe libre « explose »).
 
-La courbe ci-dessous (échelle log) rend l'écart visible : la droite exponentielle de `F₂` s'envole, la courbe polynôme de `Z²` s'aplatit.",,,,,,,,68776d4f9dc74f59,,,,,,,,,,,,,,,
+La courbe ci-dessous (échelle log) rend l'écart visible : la droite exponentielle de `F₂` s'envole, la courbe polynôme de `Z²` s'aplatit.",,,,,,,,1ae88cd573db0820,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-12-WordProblem-Automata-Python.ipynb,938a6db1,code,fr,9cefc8c03cc6ec5b,"def ball_z2(R):
     """"""Balle de rayon R dans Z^2 = 2R^2+2R+1 (elements a distance <= R).""""""
     return 2 * R * R + 2 * R + 1
@@ -27873,14 +27704,14 @@ Le contraste BFS/automate sépare deux coûts que l'on confond :
 
 C'est le payoff du framing « langage régulier » : la géodésie, qui vue comme exploration de la balle coûte le prix de la croissance, coûte **linéaire** une fois qu'on la reconnaît comme un langage fini à lire. Le tableau BFS/automate et la courbe de croissance ne disent pas deux choses : ils disent que le choix de la **représentation** (balle à explorer / automate à lire) décide du coût.
 ",,,,,,,,961dde39867e45fa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-12-WordProblem-Automata-Python.ipynb,d12general,markdown,fr,dd28a539494c2430,"### « Régulier » ne veut pas dire « en général »
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-12-WordProblem-Automata-Python.ipynb,d12general,markdown,fr,3fba3d880b9364e1,"### « Régulier » ne veut pas dire « en général »
 
 Il faut borner l'affirmation que ce carnet a établie. Les deux groupes témoins ont un problème du mot **décidable**, et un langage géodésique **régulier** : la réduction est algorithmique et l'automate est fini. Ce n'est **pas** la règle générale.
 
-Un groupe présenté finiment peut avoir un problème du mot **indécidable** — il existe de tels groupes (Boone–Dehn, 1950) : aucun algorithme ne décide, pour un mot arbitraire, s'il représente l'élément neutre. « Automatique » (le langage des géodésiques est régulier) est donc une **propriété spéciale**, un privilège des groupes bien comportés comme `Z²` et `F₂`, pas le défaut des groupes finiment présentés.
+Un groupe présenté finiment peut avoir un problème du mot **indécidable** — il existe de tels groupes, théorème de Novikov–Boone (1955–1958), problème posé par Dehn en 1911 : aucun algorithme ne décide, pour un mot arbitraire, s'il représente l'élément neutre. « Automatique » (le langage géodésique est régulier — propriété voisine de l'automaticité, voir plus bas) est donc une **propriété spéciale**, un privilège des groupes bien comportés comme `Z²` et `F₂`, pas le défaut des groupes finiment présentés.
 
 La discipline de ce carnet — mesurer que l'automate et l'oracle coïncident — ne généralise qu'aux groupes où cette coïncidence est **vraie**. C'est précisément pourquoi elle est un **audit** : elle ne déclare pas la régularité, elle la **vérifie sur les groupes choisis**, et le lecteur doit savoir que d'autres groupes la refuseront.
-",,,,,,,,dd28a539494c2430,,,,,,,,,,,,,,,
+",,,,,,,,3fba3d880b9364e1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-12-WordProblem-Automata-Python.ipynb,1d3527f0,markdown,fr,2bd47b47c11ab75c,"## Exercice 1 — l'automate de `Z²` en une fonction
 
 Complète `z2_geodesic_accepts` : elle doit renvoyer `True` si et seulement si le mot est géodésique dans `Z²`, en se rappelant **uniquement** le signe engagé pour `a` et le signe engagé pour `b` (l'idée des 9 états du bloc automates). Un conflit de signe (un `a` puis un `A`, ou l'inverse) rend le mot non géodésique.
@@ -27922,7 +27753,7 @@ MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-12-WordProblem-Automata-Pyt
     """"""
     result = None  # TODO etudiant
     return result",,,,,,,,45696fb1118eabcb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-12-WordProblem-Automata-Python.ipynb,d12retain,markdown,fr,08b6da984f8c370f,"## À retenir
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-12-WordProblem-Automata-Python.ipynb,d12retain,markdown,fr,3ebacf52b3419807,"## À retenir
 
 | Groupe | Relations | Langage géodésique | Coût de la géodésie |
 |---|---|---|---|
@@ -27931,8 +27762,8 @@ MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-12-WordProblem-Automata-Pyt
 
 Trois faits tiennent le carnet. (1) Le **problème du mot** et la **géodésie** se décident par la **forme normale** — commutation + annulation pour `Z²`, annulation seule pour `F₂`. (2) Le langage des mots géodésiques est **régulier**, et l'automate qui le calcule **coïncide** avec l'oracle, mesure à l'appui. (3) Reconnaître cette régularité **change le coût** : de la croissance de la balle (quadratique / exponentielle, payée par le BFS) au **linéaire** en la longueur du mot (payée par l'automate).
 
-Et une borne honnête : ces deux groupes sont **bien comportés**. Un groupe finiment présenté peut avoir un problème du mot **indécidable** (Boone–Dehn) — la régularité mesurée ici est un privilège, pas la règle.
-",,,,,,,,08b6da984f8c370f,,,,,,,,,,,,,,,
+Et une borne honnête : ces deux groupes sont **bien comportés**. Un groupe finiment présenté peut avoir un problème du mot **indécidable** — théorème de Novikov–Boone (1955–1958), problème posé par Dehn en 1911 — la régularité mesurée ici est un privilège, pas la règle.
+",,,,,,,,3ebacf52b3419807,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-12-WordProblem-Automata-Python.ipynb,9935eb58,markdown,fr,946a0156b158ee95,"### Pour aller plus loin
 
 - **Groupes « automatiques »** : les groupes **automatiques** (Epstein, Cannon, Thurston et al., 1992) sont ceux dont un langage régulier de formes normales satisfait la propriété des *compagnons de route* (fellow traveller property) — ce n'est pas « le langage géodésique est régulier ». `Z²` et `F₂` en sont deux exemples, et leurs langages géodésiques sont bien réguliers, comme le carnet vient de le construire. La croissance ne tranche pas la question : le théorème de Gromov identifie la croissance polynomiale aux groupes virtuellement nilpotents, mais le groupe de Heisenberg, nilpotent, n'est **pas** automatique (un groupe nilpotent ne l'est que s'il est virtuellement abélien). `F₂`, à croissance exponentielle, l'est. Piste ouverte : les **groupes hyperboliques**, où Cannon montre la régularité géodésique pour tout système générateur.
@@ -28634,9 +28465,9 @@ Trois bornes honnêtes à la portée de l'audit :
 3. **L'optimum est borné par le solveur.** L'oracle PLNE (CBC) est cher : l'audit reste à l'échelle où il est **rapide**. Au-delà, on perd le dénominateur exact.
 
 Aucune de ces trois limites n'entame la garantie ; elles **définissent** ce que l'audit est en droit d'affirmer — et c'est cette prudence qui sépare un audit d'une démonstration.",,,,,,,,dd81357107162839,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-13-Approximation-Guarantee-Audit-CSharp.ipynb,cell-021,markdown,fr,87001683a2b94a93,"## Navigation
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-13-Approximation-Guarantee-Audit-CSharp.ipynb,cell-021,markdown,fr,3bf0e4eef879c96c,"## Navigation
 
-[<< Frontières-12 — Le problème du mot par automates](Frontieres-12-WordProblem-Automata-CSharp.ipynb) · [Version Python](Frontieres-13-Approximation-Guarantee-Audit-Python.ipynb) | [Retour à la série Frontières](README.md)",,,,,,,,87001683a2b94a93,,,,,,,,,,,,,,,
+[<< Frontières-12 — Le problème du mot par automates](Frontieres-12-WordProblem-Automata-CSharp.ipynb) · [Version Python](Frontieres-13-Approximation-Guarantee-Audit-Python.ipynb) | [Retour à la série Frontières](README.md) | [Série Search](../README.md)",,,,,,,,3bf0e4eef879c96c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-13-Approximation-Guarantee-Audit-Python.ipynb,a9890c47,markdown,fr,f20d883fbc43408b,"# Frontières-13 — Audit de garanties d'approximation : le prix de la rapidité
 
 **Série :** [Search — Partie 5 : Frontières](README.md) · **Langage :** Python · **Précédent :** [Frontières-12 — Le problème du mot par automates](Frontieres-12-WordProblem-Automata-Python.ipynb) | [jumeau C#](Frontieres-13-Approximation-Guarantee-Audit-CSharp.ipynb) | [jumeau Rust](Frontieres-13-Approximation-Guarantee-Audit-Rust.ipynb)
@@ -28850,10 +28681,10 @@ Trois bornes honnêtes à la portée de l'audit :
 
 Aucune de ces trois limites n'entame la garantie ; elles **définissent** ce que l'audit est en droit d'affirmer — et c'est cette prudence qui sépare un audit d'une démonstration.
 ",,,,,,,,dd81357107162839,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-13-Approximation-Guarantee-Audit-Python.ipynb,ee7329f2,markdown,fr,b01eb8e243b49892,"## Navigation
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-13-Approximation-Guarantee-Audit-Python.ipynb,ee7329f2,markdown,fr,afe8ae902cc675e3,"## Navigation
 
-[<< Frontières-12 — Le problème du mot par automates](Frontieres-12-WordProblem-Automata-Python.ipynb) | [Retour à la série Frontières](README.md) | [jumeau C#](Frontieres-13-Approximation-Guarantee-Audit-CSharp.ipynb) | [jumeau Rust](Frontieres-13-Approximation-Guarantee-Audit-Rust.ipynb)
-",,,,,,,,b01eb8e243b49892,,,,,,,,,,,,,,,
+[<< Frontières-12 — Le problème du mot par automates](Frontieres-12-WordProblem-Automata-Python.ipynb) | [Retour à la série Frontières](README.md) | [jumeau C#](Frontieres-13-Approximation-Guarantee-Audit-CSharp.ipynb) | [jumeau Rust](Frontieres-13-Approximation-Guarantee-Audit-Rust.ipynb) | [Série Search](../README.md)
+",,,,,,,,afe8ae902cc675e3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-06-LearningToBranch-Generalization-Audit-CSharp.ipynb,groupes-graphe,markdown,fr,364b3821cac80a9e,"### Exemple guidé — à quel moment le problème est-il vraiment nouveau ?
 
 Sur une trace de coloration, chaque ligne décrit un sommet candidat. Lisons les lignes par paires.
@@ -29937,8 +29768,94 @@ Trois bornes honnêtes à la portée de l'audit :
 3. **L'optimum est borné par la recherche exacte.** L'oracle exact est cher : l'audit reste à l'échelle où il est **rapide**. Au-delà, on perd le dénominateur exact.
 
 Aucune de ces trois limites n'entame la garantie ; elles **définissent** ce que l'audit est en droit d'affirmer — et c'est cette prudence qui sépare un audit d'une démonstration.",,,,,,,,04f936959fb7d7b1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-13-Approximation-Guarantee-Audit-Rust.ipynb,cell-021,markdown,fr,289303ce219072f0,"## Navigation
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-13-Approximation-Guarantee-Audit-Rust.ipynb,cell-021,markdown,fr,9828cdac209d420f,"## Navigation
 
-[<< Frontières-12 — Le problème du mot par automates](Frontieres-12-WordProblem-Automata-Python.ipynb) | [Retour à la série Frontières](README.md) | [jumeau Python](Frontieres-13-Approximation-Guarantee-Audit-Python.ipynb) | [jumeau C#](Frontieres-13-Approximation-Guarantee-Audit-CSharp.ipynb)
+[<< Frontières-12 — Le problème du mot par automates](Frontieres-12-WordProblem-Automata-Python.ipynb) | [Retour à la série Frontières](README.md) | [jumeau Python](Frontieres-13-Approximation-Guarantee-Audit-Python.ipynb) | [jumeau C#](Frontieres-13-Approximation-Guarantee-Audit-CSharp.ipynb) | [Série Search](../README.md)
 
-> Carnet issu de l'EPIC #26534.",,,,,,,,289303ce219072f0,,,,,,,,,,,,,,,
+> Carnet issu de l'EPIC #26534.",,,,,,,,9828cdac209d420f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-07-SALBP-AssemblyLineBalancing-Audit-CSharp.ipynb,98f70ede,markdown,fr,6305ed74005545d9,"## 9. Bilan critique — quatre niveaux de confiance, et leur coût
+
+Une valeur d'objectif tient rarement toute seule. Au terme du parcours, quatre niveaux s'empilent :
+
+1. **affectation produite** — on possède une décision concrète tâche → station ;
+2. **affectation validée indépendamment** — couverture, précédences et charges sont recalculées ;
+3. **incumbent + borne + statut** — on sait si la solution est seulement réalisable ou prouvée optimale ;
+4. **référence comparable** — l'écart externe repose sur une identité structurelle et une provenance.
+
+Chaque niveau coûte quelque chose. Le validateur duplique volontairement une partie de la logique. Les bornes et statuts alourdissent les artefacts. Les hashes imposent de conserver les données exactes. Le balayage Pareto multiplie les résolutions. Le modèle conservateur MMALBP utilise davantage de stations que la moyenne pondérée. Ce coût n'est pas du bruit administratif : il achète la possibilité de relire, reproduire et contester le résultat sans dépendre de la confiance dans un seul script.
+
+**Ce que les expériences établissent ici :** cinq petites instances déterministes donnent dix résolutions exactes fermées et valides ; RPW fournit cinq solutions valides sans revendiquer de preuve ; une jointure homonyme est refusée ; le front `m=4..10` contient quatre points certifiés ; le contrat MMALBP conservateur demande 4 stations tandis que le mix 75/25 en demande 3 ; sur le régime discriminant, RPW dépasse l'optimum certifié dans 3 candidats sur 20, d'une station chacun.
+
+**Ce qu'elles n'établissent pas :** la performance relative des solveurs à grande échelle, la qualité générale de RPW, le taux de dépassement de RPW au-delà des vingt candidats mesurés, l'optimalité ou la provenance des 25 benchmarks source, la robustesse d'un mix pondéré à toute séquence de production, ni la validité industrielle des durées synthétiques. `OPTIMAL` qualifie toujours un modèle et une instance précis.
+
+**Pour aller plus loin :** importer un benchmark externe redistribuable avec citation et checksum ; mesurer plusieurs tailles et seeds ; ajouter temps de changement de série, postes parallèles et compétences opérateurs ; comparer moyenne pondérée, scénarios et chance constraints ; utiliser RPW comme hint ; produire un front observé sous timeout en distinguant clairement points fermés et incumbents.
+
+**Références historiques :** Salveson (1955) formalise le problème d'équilibrage de ligne ; Helgeson & Birnie (1961) introduisent le Ranked Positional Weight ; Scholl (1999) synthétise modèles, données et méthodes du SALBP. Elles situent la leçon : depuis l'origine, équilibrer une ligne signifie articuler modèle, procédure et preuve — exactement le dialogue que B1 a choisi de construire.
+",,,,,,,,6305ed74005545d9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-07-SALBP-AssemblyLineBalancing-Audit-CSharp.ipynb,1eaa44b4,markdown,fr,3e64cedaf53f9b71,"### Vérifiez votre compréhension
+
+1. **CP-SAT, LinearSolver/CBC et RPW rendent tous les trois 4 stations sur la même instance. Lesquels de ces résultats autorisent à écrire « l'optimum est de 4 stations », et qu'est-ce qui manque à l'autre ?**
+2. **Sur le régime discriminant, RPW dépasse l'optimum certifié dans 3 cas sur 20, d'une station ; sur le régime facile, l'écart est nul sur les 5 instances. Pourquoi mesurer l'heuristique sur deux régimes, et que changerait une conclusion tirée du seul régime facile ?**
+3. **La jointure refuse une référence dont seule l'étiquette correspond, l'instance modifiée partageant le nom `coursia-toy`. Quelle garantie le refus apporte-t-il, et quel calcul aurait produit l'acceptation ?**
+4. **Le MMALBP conservateur demande 4 stations quand le mix pondéré 75/25 en demande 3. Lequel des deux contrats préserve la garantie, et que perd-on exactement dans l'autre ?**
+
+<details>
+<summary>Réponses</summary>
+
+1. **Seuls les deux solveurs exacts** l'autorisent : ils portent un statut `OPTIMAL`, une borne égale à l'incumbent (4.0) et un écart nul — la minimalité est établie sur ce modèle et cette instance. RPW porte le statut `HEURISTIC`, une borne et un écart absents : il livre une affectation **valide** (validation hors solveur `True`) mais **aucune preuve** ; il peut rendre 4 sans que 4 soit optimal ailleurs. Noter aussi que la concordance de valeur entre CP-SAT et LinearSolver/CBC est une **corroboration**, pas la preuve : la preuve, c'est la borne fermée de chacun, obtenue indépendamment.
+2. Parce qu'un écart nul sur cinq instances ne dit rien du comportement de l'heuristique ailleurs. Le régime facile a une chaîne la plus longue de 4 à 5, le régime discriminant de 10 à 15 : plus la chaîne est longue, moins l'ordre de placement est libre, et plus RPW a de décisions à prendre. Une conclusion tirée du seul régime facile — « RPW est optimal ici » — serait une généralisation sans mesure. Même dans le régime discriminant, l'écart mesuré reste une **borne inférieure** sur la qualité de RPW : il établit que RPW peut perdre une station, pas à quelle fréquence au-delà des 20 candidats examinés.
+3. Le refus garantit qu'on ne compare pas deux instances qui ne partagent qu'un **nom**. L'étiquette `coursia-toy` a été conservée alors que la dernière durée passait de 5 à 6 : la charge de cette station change, et la référence refusée porte la valeur 2, qui n'a aucun rapport avec l'optimum de l'instance courante (4). L'acceptation aurait produit un écart calculé entre deux instances différentes — un nombre **exact et faux**, la pire des situations, parce qu'il résiste à la relecture. Le carnet oppose au refus l'acceptation de la jointure dont l'identité structurelle correspond, dont l'empreinte `11480c70…b972` atteste la provenance.
+4. Le **conservateur** préserve la garantie : il conserve les deux jeux de durées, `A` et `B`, et son affectation est validée modèle par modèle (`valid=True` sur les deux modes, et `True` pour le conservateur comme pour le mix). Le mix pondéré remplace chaque durée par une moyenne pondérée par tâche (`[6, 4, 6, 3, 7, 4, 4, 4]`) : la ligne reste équilibrée **en moyenne pondérée**, mais plus aucune garantie ne porte sur un modèle pris isolément — et le modèle minoritaire, à 25 % de la demande, n'est plus couvert. On ne perd pas la validité d'une affectation, on perd la **granularité** de la garantie : c'est le prix d'une station, et il est mesuré.
+
+</details>
+",,,,,,,,3e64cedaf53f9b71,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-07-SALBP-AssemblyLineBalancing-Audit-CSharp.ipynb,e6587499,markdown,fr,6e4f7583a092d727,"### Pour aller plus loin
+
+- **Carnet suivant** : [Frontieres-10-NeuralDiving-Coloration-Python](Frontieres-10-NeuralDiving-Coloration-Python.ipynb) — le hint appris : une affectation partielle injectée dans CP-SAT, où la cohérence avec l’adjacence se mesure au lieu de se présumer
+- **Même exigence de preuve, autre échelle** : [Frontieres-11-Abstraction-Dette-ShortestPath-Python](Frontieres-11-Abstraction-Dette-ShortestPath-Python.ipynb) — l’abstraction à dette bornée : on paie l’agrégation interne pour resserrer la borne, l’agrégation moyenne servant de contre-témoin mesuré
+- **Dans CoursIA** : [CSP-4 — Scheduling](../Part2-CSP/CSP-04-Scheduling-Python.ipynb), le pont déjà cité en navigation, et [CSP-5 — Optimisation](../Part2-CSP/CSP-05-Optimization-Python.ipynb) — incumbent, borne et écart, lus dans l'autre sens
+- **Source et prolongements** : le projet B1 « Équilibrage de chaîne d'assemblage » d'**Ilias Kalalou** et **Kaelan Grall** (EPITA SCIA 2026), dont la provenance et la licence sont consignées dans [SOURCE.md](data/app29-salbp-audit/SOURCE.md) ; et les références historiques citées en fin de carnet — Salveson (1955) sur la formulation du SALBP, Helgeson & Birnie (1961) sur le RPW, Scholl (1999) sur les modèles, les données et les méthodes
+",,,,,,,,6e4f7583a092d727,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-07-SALBP-AssemblyLineBalancing-Audit-Python.ipynb,0882e5b0,markdown,fr,94863837f176d490,"## 10. Bilan critique — quatre niveaux de confiance, et leur coût
+
+Une valeur d'objectif tient rarement toute seule. Au terme du parcours, quatre niveaux s'empilent :
+
+1. **affectation produite** — on possède une décision concrète tâche → station ;
+2. **affectation validée indépendamment** — couverture, précédences et charges sont recalculées ;
+3. **incumbent + borne + statut** — on sait si la solution est seulement réalisable ou prouvée optimale ;
+4. **référence comparable** — l'écart externe repose sur une identité structurelle et une provenance.
+
+Chaque niveau coûte quelque chose. Le validateur duplique volontairement une partie de la logique. Les bornes et statuts alourdissent les artefacts. Les hashes imposent de conserver les données exactes. Le balayage Pareto multiplie les résolutions. Le modèle conservateur MMALBP utilise davantage de stations que la moyenne pondérée. Ce coût n'est pas du bruit administratif : il achète la possibilité de relire, reproduire et contester le résultat sans dépendre de la confiance dans un seul script.
+
+**Ce que les expériences établissent ici :** cinq petites instances déterministes donnent dix résolutions exactes fermées et valides ; RPW fournit cinq solutions valides sans revendiquer de preuve ; une jointure homonyme est refusée ; le front `m=4..10` contient quatre points certifiés ; le contrat MMALBP conservateur demande 4 stations tandis que le mix 75/25 en demande 3 ; sur le régime discriminant, RPW dépasse l'optimum certifié dans 3 candidats sur 20, d'une station chacun.
+
+**Ce qu'elles n'établissent pas :** la performance relative des solveurs à grande échelle, la qualité générale de RPW, le taux de dépassement de RPW au-delà des vingt candidats mesurés, l'optimalité ou la provenance des 25 benchmarks source, la robustesse d'un mix pondéré à toute séquence de production, ni la validité industrielle des durées synthétiques. `OPTIMAL` qualifie toujours un modèle et une instance précis.
+
+**Pour aller plus loin :** importer un benchmark externe redistribuable avec citation et checksum ; mesurer plusieurs tailles et seeds ; ajouter temps de changement de série, postes parallèles et compétences opérateurs ; comparer moyenne pondérée, scénarios et chance constraints ; utiliser RPW comme hint ; produire un front observé sous timeout en distinguant clairement points fermés et incumbents.
+
+**Références historiques :** Salveson (1955) formalise le problème d'équilibrage de ligne ; Helgeson & Birnie (1961) introduisent le Ranked Positional Weight ; Scholl (1999) synthétise modèles, données et méthodes du SALBP. Elles situent la leçon : depuis l'origine, équilibrer une ligne signifie articuler modèle, procédure et preuve — exactement le dialogue que B1 a choisi de construire.
+",,,,,,,,94863837f176d490,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-07-SALBP-AssemblyLineBalancing-Audit-Python.ipynb,a10f33fa,markdown,fr,ca701a6bfa994d70,"### Vérifiez votre compréhension
+
+1. **CP-SAT, PuLP/CBC et RPW rendent tous les trois 4 stations sur la même instance. Lesquels de ces résultats autorisent à écrire « l'optimum est de 4 stations », et qu'est-ce qui manque à l'autre ?**
+2. **Sur le régime discriminant, RPW dépasse l'optimum certifié dans 3 cas sur 20, d'une station ; sur le régime facile, l'écart est nul sur les 5 instances. Pourquoi mesurer l'heuristique sur deux régimes, et que changerait une conclusion tirée du seul régime facile ?**
+3. **La jointure refuse une référence dont seule l'étiquette correspond, l'instance modifiée partageant le nom `coursia-toy`. Quelle garantie le refus apporte-t-il, et quel calcul aurait produit l'acceptation ?**
+4. **Le MMALBP conservateur demande 4 stations quand le mix pondéré 75/25 en demande 3. Lequel des deux contrats préserve la garantie, et que perd-on exactement dans l'autre ?**
+
+<details>
+<summary>Réponses</summary>
+
+1. **Seuls les deux solveurs exacts** l'autorisent : ils portent un statut `OPTIMAL`, une borne égale à l'incumbent (4.0) et un écart nul — la minimalité est établie sur ce modèle et cette instance. RPW porte le statut `HEURISTIC`, une borne `NaN` et un écart `NaN` : il livre une affectation **valide** (validation hors solveur `True`) mais **aucune preuve** ; il peut rendre 4 sans que 4 soit optimal ailleurs. Noter aussi que la concordance de valeur entre CP-SAT et PuLP/CBC est une **corroboration**, pas la preuve : la preuve, c'est la borne fermée de chacun, obtenue indépendamment.
+2. Parce qu'un écart nul sur cinq instances ne dit rien du comportement de l'heuristique ailleurs. Le régime facile a une chaîne la plus longue de 4 à 5, le régime discriminant de 10 à 15 : plus la chaîne est longue, moins l'ordre de placement est libre, et plus RPW a de décisions à prendre. Une conclusion tirée du seul régime facile — « RPW est optimal ici » — serait une généralisation sans mesure. Même dans le régime discriminant, l'écart mesuré reste une **borne inférieure** sur la qualité de RPW : il établit que RPW peut perdre une station, pas à quelle fréquence au-delà des 20 candidats examinés.
+3. Le refus garantit qu'on ne compare pas deux instances qui ne partagent qu'un **nom**. L'étiquette `coursia-toy` a été conservée alors que la dernière durée passait de 5 à 6 : la charge de cette station change, et la référence refusée porte la valeur 2, qui n'a aucun rapport avec l'optimum de l'instance courante (4). L'acceptation aurait produit un écart calculé entre deux instances différentes — un nombre **exact et faux**, la pire des situations, parce qu'il résiste à la relecture. Le carnet oppose au refus l'acceptation de la jointure dont l'identité structurelle correspond, dont l'empreinte `11480c70…b972` atteste la provenance.
+4. Le **conservateur** préserve la garantie : il conserve les deux jeux de durées, `A` et `B`, et son affectation est validée modèle par modèle (`valid=True` sur les deux modes, et `True` pour le conservateur comme pour le mix). Le mix pondéré remplace chaque durée par une moyenne pondérée par tâche (`[6, 4, 6, 3, 7, 4, 4, 4]`) : la ligne reste équilibrée **en moyenne pondérée**, mais plus aucune garantie ne porte sur un modèle pris isolément — et le modèle minoritaire, à 25 % de la demande, n'est plus couvert. On ne perd pas la validité d'une affectation, on perd la **granularité** de la garantie : c'est le prix d'une station, et il est mesuré.
+
+</details>
+",,,,,,,,ca701a6bfa994d70,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-07-SALBP-AssemblyLineBalancing-Audit-Python.ipynb,a25e6b7e,markdown,fr,6e4f7583a092d727,"### Pour aller plus loin
+
+- **Carnet suivant** : [Frontieres-10-NeuralDiving-Coloration-Python](Frontieres-10-NeuralDiving-Coloration-Python.ipynb) — le hint appris : une affectation partielle injectée dans CP-SAT, où la cohérence avec l’adjacence se mesure au lieu de se présumer
+- **Même exigence de preuve, autre échelle** : [Frontieres-11-Abstraction-Dette-ShortestPath-Python](Frontieres-11-Abstraction-Dette-ShortestPath-Python.ipynb) — l’abstraction à dette bornée : on paie l’agrégation interne pour resserrer la borne, l’agrégation moyenne servant de contre-témoin mesuré
+- **Dans CoursIA** : [CSP-4 — Scheduling](../Part2-CSP/CSP-04-Scheduling-Python.ipynb), le pont déjà cité en navigation, et [CSP-5 — Optimisation](../Part2-CSP/CSP-05-Optimization-Python.ipynb) — incumbent, borne et écart, lus dans l'autre sens
+- **Source et prolongements** : le projet B1 « Équilibrage de chaîne d'assemblage » d'**Ilias Kalalou** et **Kaelan Grall** (EPITA SCIA 2026), dont la provenance et la licence sont consignées dans [SOURCE.md](data/app29-salbp-audit/SOURCE.md) ; et les références historiques citées en fin de carnet — Salveson (1955) sur la formulation du SALBP, Helgeson & Birnie (1961) sur le RPW, Scholl (1999) sur les modèles, les données et les méthodes
+",,,,,,,,6e4f7583a092d727,,,,,,,,,,,,,,,

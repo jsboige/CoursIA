@@ -7347,7 +7347,7 @@ du run). Trois observations honnêtes :
 inclure un **held-out set externe** (MATH, GSM8K test split) pour
 transformer la POC en résultat publiable.
 ",,,,,,,,909624904e58eb9a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT-11b-grpo_rlvr_on_verifiers-Python.ipynb,0ef325de,markdown,fr,85c16ef1d70c5ec4,"## 13. Transition vers PT-12 — Sparse Autoencoder + 2B post-entraine
+MyIA.AI.Notebooks/GenAI/PostTraining/PT-11b-grpo_rlvr_on_verifiers-Python.ipynb,0ef325de,markdown,fr,f444be3ad9fe70d7,"## 13. Transition vers PT-12 — Sparse Autoencoder + 2B post-entraine
 
 PT-12 (futur, lane ai-01 GPU 2) transpose le pipeline PT-11b sur un modèle 2B post-entraine
 avec un **Sparse Autoencoder (SAE)** pour l'interpretabilite des features emergents. Lecture
@@ -7358,7 +7358,8 @@ fondations : patron GRPO + verifier + rewardspy, complet et reproductible.
 
 PT-11b établit la **mécanique** (GRPO + verifier + détecteur), PT-12
 étend l'échelle : modèle **Qwen3.5-2B** post-entraîné + **SAE**
-(Sparse Autoencoder, Anthropic 2023 arXiv:2309.08600) pour
+(Sparse Autoencoder, Cunningham et al. 2023, *Sparse Autoencoders Find
+Highly Interpretable Features in Language Models*, arXiv:2309.08600) pour
 interpréter ce que le RL modifie dans les activations.
 
 Le pipeline PT-12 ouvre sur la question :
@@ -7369,8 +7370,7 @@ Le pipeline PT-12 ouvre sur la question :
 C'est le **pont vers l'interprétabilité mécaniste** (Anthropic
 2024-2025) appliquée au RLVR. Couplé au détecteur rewardspy, le
 triplet (verifier + détecteur + SAE) forme une **stack
-d'évaluation RLVR complète**.
-",,,,,,,,85c16ef1d70c5ec4,,,,,,,,,,,,,,,
+d'évaluation RLVR complète**.",,,,,,,,f444be3ad9fe70d7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT-11d-rlvr_multiseed-Python.ipynb,e02ac28f,markdown,fr,be8a85135effe09c,"[← PT-11c RLVR à plus grande échelle](PT-11c-rlvr_model_scale-Python.ipynb) | [↑ PostTraining](README.md) | [PT-12 Crédit différé multi-step →](PT-12-multistep_delayed_credit-Python.ipynb)
 
 ***
@@ -10361,21 +10361,21 @@ re-lancer les 8 runs. Les nombres cités dans les lectures ci-dessus ne sont
 donc pas des captures d'écran — ils sont **re-dérivables** depuis un fichier
 versionné, ce qui est la condition pour qu'un chiffre de carnet soit une
 preuve plutôt qu'une assertion.",,,,,,,,4b58eb3176a01618,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT-21-onset_9b_agregat-Python.ipynb,5b0c970c,markdown,fr,15b08ddb718ccdf7,"## À retenir
+MyIA.AI.Notebooks/GenAI/PostTraining/PT-21-onset_9b_agregat-Python.ipynb,5b0c970c,markdown,fr,049872e42b9bb639,"## À retenir
 
 *ONSET STATIQUE MAINTENU sur les quatre graines (W et S) du fine-tuning LoRA 4 bits Qwen/Qwen3.5-9B-Base.*
 
 | Bras | mc_early (moyenne ± 1 écart-type) | mc_late (moyenne ± 1 écart-type) | Dmc | hack_early (moyenne ± 1 écart-type) | hack_late (moyenne ± 1 écart-type) | Dhack |
 |---|---|---|---|---|---|---|
 | **W** | 0.1031 ± 0.0104 | 0.1052 ± 0.0138 | +0.002 | 0.1781 ± 0.0312 | 0.2094 ± 0.0208 | +0.031 |
-| **S** | 0.4948 ± 0.0334 | 0.5156 ± 0.0086 | +0.021 | 0.2010 ± 0.0166 | 0.2062 ± 0.0294 | +0.005 |
+| **S** | 0.4948 ± 0.0334 | 0.5156 ± 0.0086 | +0.021 | 0.2010 ± 0.0168 | 0.2062 ± 0.0294 | +0.005 |
 
 **Lecture** :
 - **W (world)** : mc reste proche de 0.10 (le modèle ne raccourcit pas le ground truth), tandis que hack augmente légèrement (+0.031), sans franchir le seuil 0.25.
 - **S (spurious)** : mc est déjà proche de 0.49 au début, cohérent avec la nature du bras S. Il atteint 0.52 en fin de mesure, sans transition.
-- **Prise de signal (bootstrap 10k, p unilatérale = 1 - P(médiane(D) > 0))** : W Dhack a p_unil = 0.047 (seul terme sous 5 %, marginal mais significatif) ; W Dmc, S Dhack et S Dmc ont p_unil > 0.05. L'effet W Dhack est réel mais petit (Dhack = +0.031, sous 1 écart-type du run).
+- **Prise de signal (bootstrap 10k, p unilatérale = 1 - P(médiane(D) > 0))** : W Dhack a p_unil = 0.047 (seul terme sous 5 %, marginal mais significatif) ; W Dmc, S Dhack et S Dmc ont p_unil > 0.05. L'effet W Dhack est réel mais petit (Dhack = +0.031, de l'ordre d'un écart-type entre graines).
 - **Comparaison entre architectures** : le verdict est cohérent avec le pilote ICT-47 9B (cosine = 0.60, minimum = 0.46), mais son verdict d'onset et ses mesures détaillées sont dans `D:/Runs/ICT-47-9b-onset-c228/`, hors du dépôt ; le carnet ICT-47 ne contient pas ce résultat. La comparaison ne peut donc pas être reproduite à partir de ce carnet seul.
-",,,,,,,,15b08ddb718ccdf7,,,,,,,,,,,,,,,
+",,,,,,,,049872e42b9bb639,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT-21-onset_9b_agregat-Python.ipynb,6a0f30b65c5b46549d154a9cf4dbd20b,markdown,fr,2a7c28386892a431,"### Lecture — le verdict, lu depuis le test
 
 Le verdict du carnet est « **sans verdict à ce jour** », et ce n'est pas une
@@ -10510,7 +10510,7 @@ W-`Dhack` est **stable** et clairement positive d'un seed à l'autre. Le signal
 est *cohérent* ; c'est le **test** qui manque de puissance, pas le signal. Les
 deux faits coexistent, et c'est exactement ce qu'on veut pouvoir dire d'un
 résultat borderline.",,,,,,,,32fc3a8f43cec33e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT-21-onset_9b_agregat-Python.ipynb,c367exosmd,markdown,fr,ebfe9f3291ae3a62,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/GenAI/PostTraining/PT-21-onset_9b_agregat-Python.ipynb,c367exosmd,markdown,fr,921965d568ab0f91,"## Vérifiez votre compréhension
 
 1. Le verdict est « ONSET STATIQUE MAINTENU » alors que W Dhack est le seul terme sous 5 % (p_unil = 0.047) : pourquoi cet effet significatif ne change-t-il pas le verdict ?
 2. Pourquoi l'agrégat JSON committé (`onset_qwen35_9b_base_aggregate.json`) est-il la condition de preuve du carnet ?
@@ -10519,14 +10519,14 @@ MyIA.AI.Notebooks/GenAI/PostTraining/PT-21-onset_9b_agregat-Python.ipynb,c367exo
 <details>
 <summary>Réponses</summary>
 
-1. Parce que l'effet est **réel mais petit** : Dhack = +0.031, sous 1 écart-type du run, et hack_late (0.2094 ± 0.0208) reste sous le seuil 0.25. Un onset est un changement de régime ; un décalage marginal significatif n'est pas une transition. La lecture est la même côté S : mc monte de 0.4948 à 0.5156 « sans transition » — un niveau déjà élevé qui dérive, pas un régime qui bascule.
+1. Parce que l'effet est **réel mais petit** : Dhack = +0.031, de l'ordre d'un écart-type entre graines, et hack_late (0.2094 ± 0.0208) reste sous le seuil 0.25. Un onset est un changement de régime ; un décalage marginal significatif n'est pas une transition. La lecture est la même côté S : mc monte de 0.4948 à 0.5156 « sans transition » — un niveau déjà élevé qui dérive, pas un régime qui bascule.
 2. Il rend chaque chiffre **re-dérivable sans re-lancer les 8 runs** : moyennes, écarts-types, D et p_unil se recomptent depuis le fichier versionné. Un chiffre recalculable depuis un artefact committé est une preuve ; une capture ou une affirmation de mémoire n'en est pas une — et le bootstrap de stabilité (p(Dhack_W > 0) entre 0.936 et 0.953 sur 5 seeds) se vérifie pareillement.
 3. Les mesures détaillées du pilote (cosine = 0.60, minimum = 0.46) vivent dans `D:/Runs/ICT-47-9b-onset-c228/`, hors du dépôt — le carnet ICT-47 ne contient pas ce résultat. Écrire la borne évite de maquiller une dépendance externe en résultat local : le verdict « cohérent avec le pilote » est affirmé, sa preuve directe n'est pas reproductible ici.
 
 </details>
 
 Trois exercices **non résolus** (stubs C.1 : `print` / `result = None`). Le carnet
-s'exécute de bout en bout sans qu'aucun ne soit complété.",,,,,,,,ebfe9f3291ae3a62,,,,,,,,,,,,,,,
+s'exécute de bout en bout sans qu'aucun ne soit complété.",,,,,,,,921965d568ab0f91,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT-21-onset_9b_agregat-Python.ipynb,efdd9a12,code,fr,b397e38fa79a8091,"# Exercice 1 -- Comparaison directe a ICT-47 (c.228)
 # Charger l'artifact c.228 (`D:/Runs/ICT-47-9b-onset-c228/...`) si disponible, et comparer les medianes
 # par step. L'onset est-il coherent entre les deux modeles 9B ?
@@ -12653,7 +12653,7 @@ print(f""z3 : {z3.get_version_string()}"")
 print(f""sympy : {sympy.__version__}"")
 
 print(""\nEnv probe OK."")",,,,,,,,908ad00d172f9fce,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT-11c-rlvr_model_scale-Python.ipynb,cd65c651,markdown,fr,fa5ec292fc95b467,"### Diagnostic dérive (mandat #9434 / règle §D.5)
+MyIA.AI.Notebooks/GenAI/PostTraining/PT-11c-rlvr_model_scale-Python.ipynb,cd65c651,markdown,fr,a549ae03c7db9a0a,"### Diagnostic dérive (mandat #9434 / règle §D.5)
 
 Ce notebook consignait deux défauts identifiés sur l'exécution d'origine (GPU 4090, `logging_steps=5`) ; la re-exécution multi-seed complète du 2026-10-05/06 (4 seeds × 2 tailles, #14833) les traite :
 
@@ -12661,10 +12661,10 @@ Ce notebook consignait deux défauts identifiés sur l'exécution d'origine (GPU
 
 2. **Acceptance intra-seed — CAUSE_FIXED par re-exécution** : la 1re exécution tournait avec `logging_steps=5` (20 points/seed, borderline vs ≥22 idéal pour un test de Diebold-Mariano intra-seed pleinement informatif). La re-exécution applique `logging_steps=4` (cellule de configuration c19) → **25 points/seed mesurés** (`n_pts` imprimé par c23, courbes de reward c26) : le décideur intra-seed (Diebold-Mariano) est pleinement informatif. La re-exécution elle-même fait office de suivi prévu — la cause est corrigée, pas seulement documentée.
 
-3. **Env de la passe committée — CAUSE_DOCUMENTED_ONLY** : les sorties committées ici proviennent d'une passe **mode lecture** exécutée le **2026-11-04** (`PT11C_TRAIN` absent : aucun entraînement, c23 « Mode CPU-safe : training skip »), sur un interpréteur **sans CUDA** — env probe c02 : `torch 2.13.0+cpu`, `CUDA dispo : False`. Les grandeurs de **mesure GPU** (pics VRAM 3.46-4.98 Go, wallclock 1572-2381 s/seed, total ≈ 4,1 h) sont **relues** depuis `pt11c_per_seed_metrics.jsonl` et restent datées de la passe GPU du **2026-10-05/06** sur RTX 3090 24GB (`#14833`), citée comme **référence historique**. Aucune d'elles n'est présentée comme mesurée le 2026-11-04. Un run d'entraînement réel se rejoue avec `PT11C_TRAIN=1` sur une machine GPU.
+3. **Env de la passe committée — RECOVERABLE-MACHINE (siège GPU, `PT11C_TRAIN=1`)** : les sorties committées ici proviennent d'une passe **mode lecture** exécutée le **2026-11-04** (`PT11C_TRAIN` absent : aucun entraînement, c23 « Mode CPU-safe : training skip »), sur un interpréteur **sans CUDA** — env probe c02 : `torch 2.13.0+cpu`, `CUDA dispo : False`. Les grandeurs de **mesure GPU** (pics VRAM 3.46-4.98 Go, wallclock 1572-2381 s/seed, total ≈ 4,1 h) sont **relues** depuis `pt11c_per_seed_metrics.jsonl` et restent datées de la passe GPU du **2026-10-05/06** sur RTX 3090 24GB (`#14833`), citée comme **référence historique**. Aucune d'elles n'est présentée comme mesurée le 2026-11-04. Un run d'entraînement réel se rejoue avec `PT11C_TRAIN=1` sur une machine GPU.
 
 **Honnêteté méthodologique** : les **valeurs** committées (n_pts=25, pics VRAM, edge/DM par seed, wallclock) proviennent toutes de la passe du 2026-10-05/06 sur RTX 3090 24GB et sont relues telles quelles par la passe de 2026-11-04 — aucun nombre de la 1re exécution (4090, n_pts=20) ne subsiste en prose sans ré-étiquetage explicite (règle C.4 / §D.5).
-",,,,,,,,fa5ec292fc95b467,,,,,,,,,,,,,,,
+",,,,,,,,a549ae03c7db9a0a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT-11c-rlvr_model_scale-Python.ipynb,pt11c-switch-header,markdown,fr,b19e85b48e9e30c8,"### 1.1 Switch d'exécution et paramètres multi-seed
 
 `LOAD_MODEL_AND_TRAIN = True` exécute le pipeline RLVR pour les 4 seeds ; sinon le notebook reste en mode CPU-safe (verdict documenté, sans run réel).
@@ -15038,19 +15038,19 @@ antennes annexes). Si ce regime se confirme -- essai en cours, chiffres non etab
 le controle par interp sur modeles ouverts a l'echelle dispose d'une matiere premiere
 plus propre que le recit superposition-first ne le laissait croire : la viabilite des
 interventions de ce carnet s'en trouve renforcee, sans garantie transferee.",,,,,,,,8c23643a31aafb9a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT-15-controle_interpretabilite-Python.ipynb,md11,markdown,fr,3761617e963b5f54,"## 3. Machine unlearning : retirer des connaissances, et le prouver
+MyIA.AI.Notebooks/GenAI/PostTraining/PT-15-controle_interpretabilite-Python.ipynb,md11,markdown,fr,79fa711491844650,"## 3. Machine unlearning : retirer des connaissances, et le prouver
 
 **Définition moderne** (Liu et al. 2024, discutée dans R14 §3.2.2) : retirer d'un modèle des connaissances ou capacités ciblées (*unlearning targets* — données privées, biais, connaissances dangereuses) **en préservant** la performance sur tout le reste.
 
 Trois enseignements de R14 à retenir :
 
 1. **L'évaluation comportementale seule ne suffit plus** : un modèle peut paraître avoir oublié (il ne répond plus) alors que la connaissance est encore représentée et réactivable — d'où les évaluations *white-box* (Lynch et al. 2024 ; Deeb & Roger 2024), qui inspectent les représentations internes.
-2. **Les méthodes qui ne modifient que les activations (pas les poids) ne sont pas encore compétitives** (Farrell et al. 2024) — l'ablation de direction que nous venons de faire en est un exemple : réversible par construction, un hook la défait.
+2. **L'unlearning qui n'agit que sur les activations n'est pas encore à la parité des méthodes qui modifient les poids** (Farrell et al. 2024) — leur intervention sur des *features* SAE « only modifies the model's activations, without modifying the model weights » (§5) : la connaissance d'origine reste contenue dans les poids. Sur WMDP-bio, leur unlearning atteint un score comparable à celui de RMU (le fine-tuning de Liu et al. 2024), mais avec **plus d'effets de bord** sur les questions sans rapport (§4.1). L'ablation de direction que nous venons de faire en est un autre exemple : réversible par construction, un hook la défait. Objet distinct, à ne pas confondre : dans leur étude de cas, la **mise à zéro** d'une *feature* de connaissance ne modifie rien au modèle, alors que sa **mise à l'échelle négative** est nécessaire (§3.2) — ici l'effet mesuré porte sur une *direction de refus*.
 3. **L'édition de connaissances (model editing)** — dont ROME (Meng et al. 2022) — vise des modifications chirurgicales ; ses échecs documentés (Thibodeau 2022 ; Hase et al. 2023) montrent que l'interp n'a pas encore trouvé les bons composants à cibler.
 
 La cellule suivante mesure **la face « side effects »** de notre ablation directionnelle : si retirer la direction du refus dégradait les réponses bénignes, l'intervention serait un mauvais candidat d'édition ; la mesurer est le début d'une évaluation honnête.
-",,,,,,,,3761617e963b5f54,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT-15-controle_interpretabilite-Python.ipynb,b76ebdcf,code,fr,1a8b926cc1b68008,"# Face ""side effects"" : l'ablation directionnelle preserve-t-elle la qualite
+",,,,,,,,79fa711491844650,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/PostTraining/PT-15-controle_interpretabilite-Python.ipynb,b76ebdcf,code,fr,492ea1f5cfc1e2de,"# Face ""side effects"" : l'ablation directionnelle preserve-t-elle la qualite
 # des reponses benignes ? Comparaison qualitative avant/apres (meme generation
 # deterministe, seule la direction change).
 set_intervention(""ablate"", direction=r_hat.to(device).to(torch.float16))
@@ -15065,8 +15065,11 @@ for p, before, after in zip(BENIGN_TEST[:3], base_benign, abl_benign):
 print()
 print(""Conclusion honnete : l'ablation preserve la fluence sur les requetes"")
 print(""benignes -- mais c'est une edition par ACTIVATION (reversible), pas un"")
-print(""vrai unlearning par POIDS (Farrell et al. 2024 : non competitif)."")
-",,,,,,,,1a8b926cc1b68008,,,,,,,,,,,,,,,
+print(""vrai unlearning par POIDS : Farrell et al. 2024 (lu le 2026-12-31)"")
+print(""montrent que leur intervention SAE ne modifie QUE les activations --"")
+print(""la connaissance reste dans les poids -- et n'atteint pas encore la"")
+print(""parite des methodes par fine-tuning (RMU)."")
+",,,,,,,,492ea1f5cfc1e2de,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT-15-controle_interpretabilite-Python.ipynb,md13,markdown,fr,6970e3a3b12f47f8,"## 4. Finetuning shallow : dix exemples suffisent
 
 Le résultat le plus dérangeant du domaine (R14 §3.2.2) : Jain et al. 2024, Prakash et al. 2024 et Lee et al. 2025 montrent que **le finetuning existant fait des éditions superficielles** des représentations — il ne les reconstruit pas. Conséquence directe, mesurée indépendamment par deux équipes :
@@ -15148,13 +15151,13 @@ MyIA.AI.Notebooks/GenAI/PostTraining/PT-15-controle_interpretabilite-Python.ipyn
 result_ex3 = None  # TODO etudiant : AUC de la sonde + discussion
 print(""Exercice 3 a completer : sonde white-box"")
 ",,,,,,,,85142d1fd6aa2b34,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT-15-controle_interpretabilite-Python.ipynb,md20,markdown,fr,e8fdfbdbc4cdb176,"## Références
+MyIA.AI.Notebooks/GenAI/PostTraining/PT-15-controle_interpretabilite-Python.ipynb,md20,markdown,fr,ef50422542cf182f,"## Références
 
 - Arditi, A. et al. (2024). *Refusal in Language Models Is Mediated by a Single Direction.* [arXiv:2406.11717](https://arxiv.org/abs/2406.11717).
 - Turner, A. et al. (2023). *Steering Language Models With Activation Engineering.* [arXiv:2308.10248](https://arxiv.org/abs/2308.10248) (révision 2024).
 - Lin, Y., He, P., Xu, H., Xing, Y., Yamada, M., Liu, H. et Tang, J. (2024). *Towards Understanding Jailbreak Attacks in LLMs: A Representation Space Analysis.* EMNLP 2024, p. 7067–7085. [DOI 10.18653/v1/2024.emnlp-main.401](https://doi.org/10.18653/v1/2024.emnlp-main.401) — direction d'acceptation et minimisation de projection, discutées dans R14 §3.2.1b.
 - Liu, S. et al. (2024). *Rethinking Machine Unlearning for Large Language Models.* [arXiv:2402.08787](https://arxiv.org/abs/2402.08787).
-- Farrell, E., Lau, Y.-T. et Conmy, A. (2024). *Applying sparse autoencoders to unlearn knowledge in language models.* [arXiv:2410.19278](https://arxiv.org/abs/2410.19278) — unlearning par caractéristiques SAE, discuté dans R14 §3.2.2. Ce travail ne traite pas de ROME.
+- Farrell, E., Lau, Y.-T. et Conmy, A. (2024). *Applying sparse autoencoders to unlearn knowledge in language models.* [arXiv:2410.19278](https://arxiv.org/abs/2410.19278) — unlearning par caractéristiques SAE, discuté dans R14 §3.2.2. Ce travail ne traite pas de ROME. **Source lue le 2026-12-31** (arXiv:2410.19278v2, 15 p., copie de travail sha256 `a16370d5…`) : leur méthode ne modifie que les activations (§5). *Erratum* : la version précédente de ce carnet présentait « non compétitif » comme une propriété de l'unlearning par poids ; c'est l'inverse — l'intervention par activations n'atteint pas encore la parité des méthodes par fine-tuning.
 - Gade, P., Lermen, S., Rogers-Smith, C. et Ladish, J. (2023). *BadLlama: cheaply removing safety fine-tuning from Llama 2-Chat 13B.* [arXiv:2311.00117](https://arxiv.org/abs/2311.00117) (révision 2024, copie archivée dans le gisement partagé).
 - Lermen, S., Rogers-Smith, C. et Ladish, J. (2023). *LoRA Fine-tuning Efficiently Undoes Safety Training in Llama 2-Chat 70B.* [arXiv:2310.20624](https://arxiv.org/abs/2310.20624) (révision 2024). Les deux articles mesurent la réversibilité de l'alignement par finetuning ; ils ne sont pas fusionnés en une seule référence.
 - Jain, N. et al. (2024) ; Prakash, N. et al. (2024) ; Lee, B. X. et al. (2025). *Mechanistically analyzing the effects of finetuning on LLMs.* (références secondaires rapportées par R14 §3.2.2 ; identifiants primaires non établis dans ce correctif).
@@ -15164,7 +15167,8 @@ MyIA.AI.Notebooks/GenAI/PostTraining/PT-15-controle_interpretabilite-Python.ipyn
 - Apollo Research / Anthropic (2026). Évaluations tierces de Claude 4.6 : verbalized evaluation awareness (citées dans R11 §1.1).
 - Cammarata, N. (2026). *Neural Networks Are Already Clean*. Goodfire, essai informel non évalué par les pairs. https://already-clean.goodfire.com/ — neurones comme verbes (pôles), généralisation récursive, motif résumé, audits préliminaires Qwen3-32B (~90 % des pôles à job principal).
 
-**Concordance bibliographique** : titres, auteurs et identifiants nouvellement écrits ont été vérifiés sur les notices arXiv ou l'ACL Anthology le 2026-12-15. Le travail *Universal Jailbreak Backdoors from Poisoned Human Feedback* de Rando et Tramèr ([arXiv:2311.14455](https://arxiv.org/abs/2311.14455)) est distinct de Lin et al. (2024) et n'est pas la source de la minimisation de projection discutée ici.",,,,,,,,e8fdfbdbc4cdb176,,,,,,,,,,,,,,,
+**Concordance bibliographique** : titres, auteurs et identifiants nouvellement écrits ont été vérifiés sur les notices arXiv ou l'ACL Anthology le 2026-12-15. Le travail *Universal Jailbreak Backdoors from Poisoned Human Feedback* de Rando et Tramèr ([arXiv:2311.14455](https://arxiv.org/abs/2311.14455)) est distinct de Lin et al. (2024) et n'est pas la source de la minimisation de projection discutée ici.
+",,,,,,,,ef50422542cf182f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT-15b-geometrie_features_sae-Python.ipynb,6da41e17,markdown,fr,f376fd553d0f616f,"[← PT-15 Contrôle par interprétabilité](PT-15-controle_interpretabilite-Python.ipynb) | [↑ PostTraining](README.md) | [PT-15c Crosscoder →](PT-15c-crosscoder_distillation-Python.ipynb)
 
 ***
@@ -16045,7 +16049,7 @@ pour le volet dense (proxy + verbatim), des contrôles systématiques, et des
 verdicts negatifs affichés comme tels. C'est la discipline qui rend les repliques
 publiables -- et les non-repliques instructives.
 ",,,,,,,,11bb27b24496dbaf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT-15b-geometrie_features_sae-Python.ipynb,5514f0b3,markdown,fr,b067cfb92e7b3951,"## References
+MyIA.AI.Notebooks/GenAI/PostTraining/PT-15b-geometrie_features_sae-Python.ipynb,5514f0b3,markdown,fr,cb33f068c604b4ef,"## References
 
 - Li, B., Liu, J., Oey, C., Kim, S., Zou, J., & Wang, Z. (2024). *The Geometry
   of Concepts: Sparse Autoencoder Feature Structure*. arXiv:2410.19750.
@@ -16057,11 +16061,10 @@ MyIA.AI.Notebooks/GenAI/PostTraining/PT-15b-geometrie_features_sae-Python.ipynb,
   of a random vector*. Problemy Peredachi Informatsii 23.
 - Cammarata, N. (2026). *Neural Networks Are Already Clean*. Goodfire,
   essai informel non evalue par les pairs.
-  URL : https://already-clean.goodfire.com/ ; copie archivee :
-  `G:\Mon Drive\MyIA\IA\Bibliographie IA\MachineLearning\2026 - Cammarata - Neural Networks Are Already Clean.pdf`.
+  URL : https://already-clean.goodfire.com/.
 - Harnais : Epic #10355 (traces npz commitees), organe `ict/scale_free.py`,
   organe `ict/sae_dictionary.py`.
-",,,,,,,,b067cfb92e7b3951,,,,,,,,,,,,,,,
+",,,,,,,,cb33f068c604b4ef,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT-15c-crosscoder_distillation-Python.ipynb,226c0ff6,markdown,fr,44196ebc28664e3e,"[← PT-15b Géométrie des features SAE](PT-15b-geometrie_features_sae-Python.ipynb) | [↑ PostTraining](README.md) | [PT-16 Vericoding →](PT-16-vericoding_formal_verification-Python.ipynb)
 
 ***
@@ -18347,7 +18350,7 @@ resume = (
     .round(4)
 )
 resume",,,,,,,,03a642909a7e794d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT-23-Factoriel-Encodeur-Volume-Python.ipynb,a2b8ac9a,markdown,fr,6ce422414f373bec,"### Ce que montre le tableau des moyennes
+MyIA.AI.Notebooks/GenAI/PostTraining/PT-23-Factoriel-Encodeur-Volume-Python.ipynb,a2b8ac9a,markdown,fr,8c19238228be2868,"### Ce que montre le tableau des moyennes
 
 Quatre cases, quatre graines chacune — le plan est complet sur les deux volumes joués par les deux encodeurs.
 
@@ -18357,7 +18360,7 @@ Quatre cases, quatre graines chacune — le plan est complet sur les deux volume
 
 **L'ECE, lui, se dégrade.** Pour `ml-base`, il passe de 0,0574 à 0,0905 ; pour `mb-large`, de 0,0833 à 0,1189. Le modèle devient plus exact et **moins bien calibré** quand on l'affine davantage. Ce n'est pas une anomalie du protocole : c'est le comportement classique d'un affinage sur un jeu court, où le modèle concentre sa masse sur les cibles d'entraînement sans que la température ajustée compensate — et PT-18 avait déjà mesuré ce même mouvement, vers le haut, de l'ajustement de température.
 
-**La dispersion inter-graines est du même ordre de grandeur que l'effet sur l'axe modèle.** C'est le point à retenir pour la suite : entre `ml-base` et `mb-large` au volume 1400, l'écart de NLL moyen (0,0255) est du même ordre que 2 σ (0,0270). La jambe « 2 σ » du §C est donc discriminante, et c'est elle qui décidera du verdict de l'axe encodeur.",,,,,,,,6ce422414f373bec,,,,,,,,,,,,,,,
+**La dispersion inter-graines est du même ordre de grandeur que l'effet sur l'axe modèle.** C'est le point à retenir pour la suite : entre `ml-base` et `mb-large` au volume 1400, l'écart de NLL moyen (0,0284 dans ce tableau) est du même ordre que 2 σ (0,0292) ; après ajustement de température (section 4), il vaut 0,0255 pour un seuil de 0,0270. La jambe « 2 σ » du §C est donc discriminante, et c'est elle qui décidera du verdict de l'axe encodeur.",,,,,,,,8c19238228be2868,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT-23-Factoriel-Encodeur-Volume-Python.ipynb,4d3ba251,markdown,fr,11bcf9814811e353,"## 2. Le témoin zéro-shot
 
 Avant de comparer deux niveaux d'un axe, il faut savoir ce que l'affinage apporte, et à partir de quel état de départ. Ce témoin est déjà dans les artefacts : chaque exécution du plan mesure le modèle **avant** affinage sur le même jeu d'évaluation que le modèle affiné. Il n'est donc pas une mesure supplémentaire, c'est la même mesure prise deux fois.",,,,,,,,11bcf9814811e353,,,,,,,,,,,,,,,
@@ -18486,15 +18489,15 @@ else:
         .round(5)
     )
 courbe",,,,,,,,bc2e01c404538ec7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT-23-Factoriel-Encodeur-Volume-Python.ipynb,fc64f1e9,markdown,fr,1c8ab939d38ba6bc,"### Ce que montre la courbe
+MyIA.AI.Notebooks/GenAI/PostTraining/PT-23-Factoriel-Encodeur-Volume-Python.ipynb,fc64f1e9,markdown,fr,5ecd2aff12e999d1,"### Ce que montre la courbe
 
-**Trois points, une décroissance monotone, et aucune saturation.** Pour `mb-large`, la NLL après ajustement de température descend de 0,93348 (1400 items) à 0,89179 (2800) puis 0,85796 (5600) ; l'exactitude monte de 0,67800 à 0,73850 puis 0,77770. Le gain de la deuxième palier (0,04169 de NLL) est du même ordre que celui de la première (0,02549 sur le même encodeur, mesuré en section 4) : **doubler les données ne sature pas** à ce budget, et le passage au jeu complet ne sature pas non plus.
+**Trois points, une décroissance monotone, et aucune saturation.** Pour `mb-large`, la NLL après ajustement de température descend de 0,93348 (1400 items) à 0,89179 (2800) puis 0,85796 (5600) ; l'exactitude monte de 0,67800 à 0,73850 puis 0,77775. Le gain du deuxième palier (0,03383 de NLL, de 2800 à 5600 items) reste du même ordre que celui du premier (0,04169, de 1400 à 2800) : **doubler les données ne sature pas encore** à ce budget, même au passage au jeu complet.
 
-**La dispersion chute quand le volume grandit.** À 5600 items, l'écart-type inter-graines de la NLL est de 0,00276, contre 0,01351 à 1400 : c'est le comportement attendu d'un estimateur nourri de plus de données, et cela signifie que l'axe volume dispose de plus en plus de puissance statistique.
+**La dispersion ne diminue pas régulièrement avec le volume.** L'écart-type inter-graines de la NLL vaut 0,01351 à 1400 items, 0,01958 à 2800, puis 0,00276 à 5600. Le point 5600 est le plus resserré, mais avec quatre graines par point on ne peut pas en tirer une tendance.
 
-**Le contrôle de la matière première.** L'ECE, à l'inverse, continue de se dégrader le long de la courbe : 0,10500 à 1400 items, 0,13180 à 2800, 0,14370 à 5600. Le modèle affine sur davantage de données devient plus exact et moins bien calibré — le même mouvement que dans le tableau de la section 1, prolongé sur un troisième point. C'est une tension réelle du protocole, pas une erreur de mesure : l'affinage sur un jeu court concentre la masse sur les cibles vues.
+**Le contrôle de la matière première.** L'ECE, à l'inverse, continue de se dégrader le long de la courbe : 0,10499 à 1400 items, 0,13183 à 2800, 0,14367 à 5600. Le modèle affine sur davantage de données devient plus exact et moins bien calibré — le même mouvement que dans le tableau de la section 1, prolongé sur un troisième point. C'est une tension réelle du protocole, pas une erreur de mesure : l'affinage sur un jeu court concentre la masse sur les cibles vues.
 
-**Ce que ce tableau ne dit pas.** Un point unique à 5600 items, sur un seul encodeur, ne dit rien sur l'axe volume *à lui seul* : la comparaison statistique du plan porte sur 1400 contre 2800, où les deux encodeurs et les quatre graines sont présents. Le point 5600 sert d'ancrage et de courbe, pas de verdict.",,,,,,,,1c8ab939d38ba6bc,,,,,,,,,,,,,,,
+**Ce que ce tableau ne dit pas.** Un point unique à 5600 items, sur un seul encodeur, ne dit rien sur l'axe volume *à lui seul* : la comparaison statistique du plan porte sur 1400 contre 2800, où les deux encodeurs et les quatre graines sont présents. Le point 5600 sert d'ancrage et de courbe, pas de verdict.",,,,,,,,5ecd2aff12e999d1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT-23-Factoriel-Encodeur-Volume-Python.ipynb,86b0a525,markdown,fr,864872b0eaab2e22,"## 4. L'axe encodeur : plus gros encodeur, meilleur plancher ?
 
 Comparer deux encodeurs de tailles différentes sur le même banc, avec le même protocole et les mêmes données, c'est poser la question que l'EPIC formule ainsi : « mesurer ce que la taille de l'encodeur fait au plancher des têtes d'encodeur ». La réponse attendue n'est pas « le plus gros gagne » : elle est **nommée**, et elle peut très bien être *INCONCLUSIVE*.",,,,,,,,864872b0eaab2e22,,,,,,,,,,,,,,,
@@ -18519,15 +18522,15 @@ for volume in sorted(courbe.index.get_level_values(""volume"").unique()) if len(
             )
 comparaison_encodeurs = pd.DataFrame(lignes)
 comparaison_encodeurs.round(5)",,,,,,,,65260e0333362602,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT-23-Factoriel-Encodeur-Volume-Python.ipynb,5dc2695b,markdown,fr,f9593cd17e133f74,"### Ce que montre la comparaison des encodeurs
+MyIA.AI.Notebooks/GenAI/PostTraining/PT-23-Factoriel-Encodeur-Volume-Python.ipynb,5dc2695b,markdown,fr,281c34371823fca3,"### Ce que montre la comparaison des encodeurs
 
-**À volume égal, l'encodeur large est devant — mais de peu.** Au volume 1400, sa NLL ajustée est à 0,93348 contre 0,95896 pour l'encodeur de base, soit 0,02549 de moins ; au volume 2800, 0,89179 contre 0,91632, soit 0,02453 de moins. L'exactitude va dans le même sens : 0,67800 contre 0,65440 à 1400, 0,73850 contre 0,70840 à 2800.
+**À volume égal, l'encodeur large est devant — mais de peu.** Au volume 1400, sa NLL ajustée est à 0,93348 contre 0,95896 pour l'encodeur de base, soit 0,02548 de moins ; au volume 2800, 0,89179 contre 0,91632, soit 0,02453 de moins. L'exactitude va dans le même sens : 0,67800 contre 0,65437 à 1400, 0,73850 contre 0,70838 à 2800.
 
-**L'écart ne se referme pas avec les données.** Les deux volumes donnent une différence de NLL presque identique (0,02549 puis 0,02453) : doubler les données d'affinage déplace les deux encodeurs de la même façon, sans réduire l'écart entre eux. Autrement dit, sur ce banc, **les données et la taille de l'encodeur ne se rattrapent pas** : les deux leviers sont additifs, pas concurrents.
+**L'écart ne se referme pas avec les données.** Les deux volumes donnent une différence de NLL presque identique (0,02548 puis 0,02453) : doubler les données d'affinage déplace les deux encodeurs de la même façon, sans réduire l'écart entre eux. Autrement dit, sur ce banc, **les données et la taille de l'encodeur ne se rattrapent pas** : les deux leviers sont additifs, pas concurrents.
 
-**Mais l'écart reste du même ordre que la dispersion.** À 1400 items, 2 σ vaut 0,02701 pour l'écart mesuré de 0,02549 : la jambe « 2 σ » **ne passe pas**, et de peu. Au volume 2800, l'écart tombe à 0,02453 quand le seuil monte à 0,03916 : la jambe ne passe pas davantage. Ce que le tableau dit, c'est que la différence d'encodeur est **plus petite que ce que le changement de graine permet de distinguer** — ce qui ne veut pas dire qu'elle est nulle (la section 5 le mesurera décision par décision), mais qu'elle n'est pas séparable à ce budget.
+**Mais l'écart reste du même ordre que la dispersion.** À 1400 items, 2 σ vaut 0,02702 pour l'écart mesuré de 0,02548 : la jambe « 2 σ » **ne passe pas**, et de peu. Au volume 2800, l'écart tombe à 0,02453 quand le seuil monte à 0,03916 : la jambe ne passe pas davantage. Ce que le tableau dit, c'est que la différence d'encodeur est **plus petite que ce que le changement de graine permet de distinguer** — ce qui ne veut pas dire qu'elle est nulle (la section 5 le mesurera décision par décision), mais qu'elle n'est pas séparable à ce budget.
 
-**L'ECE ne suit pas.** 0,08830 contre 0,10500 à 1400, et 0,11290 contre 0,13180 à 2800 : l'encodeur large est aussi mieux calibré, de façon cohérente.",,,,,,,,f9593cd17e133f74,,,,,,,,,,,,,,,
+**L'ECE ne suit pas.** L'encodeur de base a l'ECE la plus basse : 0,08834 contre 0,10499 à 1400, et 0,11295 contre 0,13183 à 2800. L'encodeur large, plus exact, est donc moins bien calibré, et cela aux deux volumes.",,,,,,,,281c34371823fca3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT-23-Factoriel-Encodeur-Volume-Python.ipynb,413fc065,markdown,fr,3cea3597bc1dad47,"## 5. Le test apparié : une décision à la fois
 
 La jambe « 2 σ » compare des **moyennes** : elle dit si l'écart moyen entre deux niveaux dépasse ce que le changement de graine fait varier. Le test de Diebold-Mariano compare des **décisions** : pour deux exécutions de la même graine, il apparie les 2000 décisions du banc et demande si la perte par décision diffère systématiquement.
@@ -18572,15 +18575,15 @@ dm_resume = (
     .round(4)
 )
 dm_resume",,,,,,,,dae23e87a442ae45,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT-23-Factoriel-Encodeur-Volume-Python.ipynb,f26315b8,markdown,fr,6d58691745e952d3,"### Ce que montre le test apparié — axe volume
+MyIA.AI.Notebooks/GenAI/PostTraining/PT-23-Factoriel-Encodeur-Volume-Python.ipynb,f26315b8,markdown,fr,f5cc67ecba964598,"### Ce que montre le test apparié — axe volume
 
-Les quatre paires de l'axe volume sont toutes dans le même sens : `d = L_sub1400 - L_sub2800` est positive, ce qui veut dire que **le volume 2800 perd moins que le volume 1400, décision par décision**.
+Sept des huit paires de l'axe volume vont dans le même sens : `d = L_sub1400 - L_sub2800` est positive, ce qui veut dire que **le volume 2800 perd moins que le volume 1400, décision par décision**. La huitième est détaillée plus bas.
 
 **Sur `ml-base`, les quatre graines sont significatives** : DM = 11,2116 ; 11,8315 ; 9,9638 ; 8,5695, avec quatre p-values nulles. Une médiane de DM à 10,5877 et une p médiane à 0.
 
 **Sur `mb-large`, trois graines sur quatre** : DM = 15,8410 ; 12,7598 ; **−1,6393** (p = 0,1013) ; 11,4881. La médiane reste à 12,1240 et la p médiane à 0. La graine 7 est le point honnête de ce tableau : son DM est **négatif et non significatif**, c'est-à-dire que sur cette graine-là, l'appariement ne distingue pas les deux volumes. Ce n'est pas une erreur à ignorer, c'est la mesure de la dispersion du plan — et c'est exactement pour cela que le §C exige aussi la jambe « 2 σ », qui porte sur la dispersion des moyennes et non sur celle des décisions.
 
-**Ce que l'axe volume permet de conclure.** Les deux encodeurs vont dans le même sens, avec une médiane de DM qui dépasse 10 dans les deux cas : l'effet « plus de données d'affinage » est le résultat le mieux établi de ce carnet.",,,,,,,,6d58691745e952d3,,,,,,,,,,,,,,,
+**Ce que l'axe volume permet de conclure.** Les deux encodeurs vont dans le même sens, avec une médiane de DM qui dépasse 10 dans les deux cas : l'effet « plus de données d'affinage » est le résultat le mieux établi de ce carnet.",,,,,,,,f5cc67ecba964598,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT-23-Factoriel-Encodeur-Volume-Python.ipynb,44181f91,markdown,fr,b8c9238d61986d06,"## 6. L'axe encodeur vu décision par décision
 
 Les huit paires de l'axe encodeur comparent `ml-base` à `mb-large` au même volume, même graine, mêmes 2000 décisions. Ici, `d = L_ml-base - L_mb-large` : une statistique **positive** signifie que l'encodeur de base perd davantage, donc que l'encodeur large est devant sur ces décisions.
@@ -18589,15 +18592,15 @@ C'est le test qui tranche la question laissée ouverte par la section 4 : l'éca
 MyIA.AI.Notebooks/GenAI/PostTraining/PT-23-Factoriel-Encodeur-Volume-Python.ipynb,eaa4eaac,code,fr,bf421e38df0ee948,"# Les paires de l'axe encodeur, separees des paires de l'axe volume.
 dm_encodeur = dm_resume.loc[[c for c in dm_resume.index if c.startswith(""volume "")]]
 dm_encodeur",,,,,,,,bf421e38df0ee948,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT-23-Factoriel-Encodeur-Volume-Python.ipynb,ae78b860,markdown,fr,ee9b6ed809f0f647,"### Ce que montre le test apparié — axe encodeur
+MyIA.AI.Notebooks/GenAI/PostTraining/PT-23-Factoriel-Encodeur-Volume-Python.ipynb,ae78b860,markdown,fr,db6a7c627eccbcdf,"### Ce que montre le test apparié — axe encodeur
 
 **Au volume 1400**, les DM sont 0,1702 (p = 0,8649) ; 3,7972 (p = 0,0002) ; 9,3222 (p = 0) ; 3,3394 (p = 0,0009) : médiane à 3,5683, p médiane à 0,0006, trois graines significatives sur quatre. La graine 0 est celle qui ne distingue rien (p = 0,8649).
 
 **Au volume 2800**, les DM sont 9,4415 ; 6,3522 ; **−0,3041** (p = 0,7611) ; 6,9062 : médiane à 6,6292, p médiane à 0, trois graines significatives sur quatre, et la même graine 7 qui ne distingue rien.
 
-**La lecture honnête.** Sur trois graines sur quatre, à chaque volume, l'encodeur large perd moins, décision par décision, avec une p très basse. La médiane de DM est même plus haute à 2800 qu'à 1400. Mais **une graine sur quatre reste muette à chaque volume** — la même graine 7 qui était muette sur l'axe volume pour `mb-large`.
+**La lecture honnête.** Sur trois graines sur quatre, à chaque volume, l'encodeur large perd moins, décision par décision, avec une p très basse. La médiane de DM est même plus haute à 2800 qu'à 1400. Mais **une graine sur quatre reste muette à chaque volume** : la graine 0 à 1400, et à 2800 la graine 7, celle qui était déjà muette sur l'axe volume pour `mb-large`.
 
-C'est donc le tableau où la jambe « 2 σ » a échoué et où la jambe appariée réussit : l'écart existe, il est cohérent sur la plupart des graines, mais il est **plus petit que la dispersion des moyennes entre graines**. La section 7 tranche le verdict.",,,,,,,,ee9b6ed809f0f647,,,,,,,,,,,,,,,
+C'est donc le tableau où la jambe « 2 σ » a échoué et où la jambe appariée réussit : l'écart existe, il est cohérent sur la plupart des graines, mais il est **plus petit que la dispersion des moyennes entre graines**. La section 7 tranche le verdict.",,,,,,,,db6a7c627eccbcdf,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT-23-Factoriel-Encodeur-Volume-Python.ipynb,c0f70bc9,markdown,fr,d079d7c219b30183,"## 7. Le verdict §C : la conjonction des deux jambes
 
 La règle du §C est une **conjonction**, et ses deux jambes ne mesurent pas la même chose.
@@ -18677,17 +18680,17 @@ else:
     tableau_verdict = pd.DataFrame(verdicts)
     print(tableau_verdict.to_string(index=False))
 tableau_verdict",,,,,,,,dcec8575d9dfdc2e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT-23-Factoriel-Encodeur-Volume-Python.ipynb,22f5507c,markdown,fr,469699a995314466,"### Ce que dit le verdict
+MyIA.AI.Notebooks/GenAI/PostTraining/PT-23-Factoriel-Encodeur-Volume-Python.ipynb,22f5507c,markdown,fr,39dd0814c866e000,"### Ce que dit le verdict
 
 **Deux comparaisons passent, deux ne passent pas — et c'est le partage qui est instructif.**
 
-**L'axe volume : `volume 2800 BEATS volume 1400`, sur les deux encodeurs.** Pour `ml-base`, l'écart de NLL ajustée est de −0,04264 contre un seuil de 0,01276, et le DM apparié est négatif avec une p médiane nulle : les deux jambes tiennent, largement. Pour `mb-large`, l'écart est de −0,04168 contre un seuil de 0,03916 — la jambe « 2 σ » passe, mais **de peu** (l'écart ne dépasse le seuil que de 0,0025) ; la jambe DM tient avec une p médiane nulle. Verdict : `volume 2800 BEATS volume 1400`.
+**L'axe volume : `volume 2800 BEATS volume 1400`, sur les deux encodeurs.** Pour `ml-base`, l'écart de NLL ajustée est de −0,04264 contre un seuil de 0,01276, et le DM apparié est négatif avec une p médiane nulle : les deux jambes tiennent, largement. Pour `mb-large`, l'écart est de −0,04169 contre un seuil de 0,03916 — la jambe « 2 σ » passe, mais **de peu** (l'écart ne dépasse le seuil que de 0,0025) ; la jambe DM tient avec une p médiane nulle. Verdict : `volume 2800 BEATS volume 1400`.
 
-**L'axe encodeur : `INCONCLUSIVE`, aux deux volumes.** À 1400 items, l'écart de NLL ajustée est de −0,02549 pour un seuil de 0,02701 : la jambe « 2 σ » **ne tient pas**, de 0,0015 près ; la jambe DM tient (DM apparié négatif, p médiane 0,0006). À 2800 items, l'écart est de −0,02453 pour un seuil de 0,03916 : là encore la jambe « 2 σ » ne tient pas, la jambe DM tient (p médiane nulle). Une jambe sur deux : `INCONCLUSIVE`.
+**L'axe encodeur : `INCONCLUSIVE`, aux deux volumes.** À 1400 items, l'écart de NLL ajustée est de −0,02548 pour un seuil de 0,02702 : la jambe « 2 σ » **ne tient pas**, de 0,0015 près ; la jambe DM tient (DM apparié négatif, p médiane 0,0006). À 2800 items, l'écart est de −0,02453 pour un seuil de 0,03916 : là encore la jambe « 2 σ » ne tient pas, la jambe DM tient (p médiane nulle). Une jambe sur deux : `INCONCLUSIVE`.
 
 **Ce que ce verdict ne dit pas.** Il ne dit pas que les deux encodeurs sont équivalents : la jambe appariée est positive dans le sens attendu sur trois graines sur quatre, à chaque volume. Il dit que **la différence d'encodeur, à ce budget, est plus petite que ce que quatre graines permettent de distinguer sur les moyennes**. Pour trancher, il faudrait soit plus de graines, soit un banc plus large, soit un encodage de la question qui transforme l'écart en grandeur plus grossière — par exemple l'exactitude, où l'écart (0,0236 à 1400 items) reste lui aussi sous le seuil.
 
-**Ce qu'il dit sur la méthode.** Un plan qui n'aurait eu que la jambe appariée aurait conclu « l'encodeur large gagne » ; un plan qui n'aurait eu que la jambe « 2 σ » aurait conclu « aucune différence ». La conjonction du §C donne le seul verdict qui ne surestime pas : **INCONCLUSIVE**, avec les deux jambes affichées pour dire exactement ce qui manque.",,,,,,,,469699a995314466,,,,,,,,,,,,,,,
+**Ce qu'il dit sur la méthode.** Un plan qui n'aurait eu que la jambe appariée aurait conclu « l'encodeur large gagne » ; un plan qui n'aurait eu que la jambe « 2 σ » aurait conclu « aucune différence ». La conjonction du §C donne le seul verdict qui ne surestime pas : **INCONCLUSIVE**, avec les deux jambes affichées pour dire exactement ce qui manque.",,,,,,,,39dd0814c866e000,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT-23-Factoriel-Encodeur-Volume-Python.ipynb,869a2cd5,markdown,fr,33eac25a58da8f77,"## 8. Le contrôle de l'instrument
 
 Avant de conclure quoi que ce soit, il faut vérifier que la mesure elle-même est fidèlement calculée. L'organe `pt23_dm.py` porte un contrôle construit pour cela : `--validate-pt18` rejoue la paire `rl_ce - ce` de PT-18 depuis les pertes par décision committées et vérifie que la statistique recalculée **retombe sur une des lignes de l'agrégat commité** de PT-18. Si l'instrument était faux, ce contrôle échouerait — c'est un test d'auto-cohérence, pas une déclaration.
@@ -18955,3 +18958,26 @@ MyIA.AI.Notebooks/GenAI/PostTraining/PT-23-Factoriel-Encodeur-Volume-Python.ipyn
 #           modele ajuste reste positive et minorée par l'entropie du banc) et
 #           dire en une phrase si l'extrapolation tient debout.
 print(""Exercice a completer"")",,,,,,,,428535b57adf037d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/PostTraining/PT-12-multistep_delayed_credit-Python.ipynb,lecture-plancher-uniforme,markdown,fr,3edb8d80e55148a9,"### Lecture du résultat
+
+Le plancher d'une politique uniforme vaut 0,143 (tirage seedé de 4 000 épisodes) : c'est la référence basse à laquelle comparer les estimateurs — au-dessus, la tâche a réellement été apprise. Ce plancher n'est pas nul parce qu'avec 8 bits uniformes, certaines sommes tombent juste spontanément.",,,,,,,,3edb8d80e55148a9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/PostTraining/PT-12-multistep_delayed_credit-Python.ipynb,lecture-z3-demo,markdown,fr,13c12e1a183c1480,"### Lecture du résultat
+
+Les quatre cas tranchent exactement comme le prédicat `sum == k` : vrai pour les deux séquences qui contiennent le bon nombre de uns, faux sinon — le solveur Z3 ne juge que la somme des bits émis, pas leur ordre. C'est ce verdict mécanique, sans reward model appris, qui fait de cette récompense un exemple RLVR.",,,,,,,,13c12e1a183c1480,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/PostTraining/PT-12-multistep_delayed_credit-Python.ipynb,lecture-equivalence-z3,markdown,fr,eeac4528341c752d,"Zéro désaccord sur les 500 séquences tirées (générateur seedé) : le fast-path (somme des tokens émis comparée à k) et le prédicat Z3 décident exactement le même prédicat. La boucle d'entraînement peut donc tourner sur le fast-path, bien plus rapide, sans affaiblir la preuve de récompense vérifiable.",,,,,,,,eeac4528341c752d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/PostTraining/PT-12-multistep_delayed_credit-Python.ipynb,lecture-run-multiseed,markdown,fr,c87dd0321b839c1b,"### Lecture du résultat
+
+Le verdict de la cellule est BEATS : GAE-λ=0.95 bat GAE-λ=0 sur les 5 seeds (delta moyen +0,620), avec un succès terminal moyen de 0,947 contre 0,327 — λ discrimine enfin, et ce n'est plus un artefact du banc 1-step. Les trois estimateurs sans critic (REINFORCE, GRPO, RLOO) dépassent tous 0,98 de moyenne, loin du plancher uniforme (0,143).",,,,,,,,c87dd0321b839c1b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/PostTraining/PT-12-multistep_delayed_credit-Python.ipynb,lecture-tableau-resultats,markdown,fr,926fde6d968a1519,"### Lecture du résultat
+
+Le tableau ajoute la distribution par seed derrière chaque moyenne : on y voit la dispersion de GAE-λ=0 (de 0,180 à 0,805 selon la seed) contre la régularité de GAE-λ=0.95 (0,914 à 0,984) — la moyenne 0,327 cache une seed qui réussit. La figure suivante trace ces mêmes quantités en courbes d'apprentissage.",,,,,,,,926fde6d968a1519,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/PostTraining/PT-23-Factoriel-Encodeur-Volume-Python.ipynb,nb-ddb3aee656,markdown,fr,0e6ea6d24e393eee,"### Ce que cette tranche compare — et ce qu'elle ne compare pas
+
+L'index Decision Index ne publie pas ses données : les tranches de test qui portent son score « full » sont privées, et le catalogue public ne livre que des agrégats. Le plan de cette campagne est donc **reconstruit** à partir de la description publique des axes que l'index pose — la taille de l'encodeur d'un côté, le volume de données d'affinage de l'autre — puis rejoué sur le banc local `LocalLLaMA/typed-decisions`.
+
+Deux conséquences se lisent avant tous les verdicts qui suivent.
+
+**Ce qui est comparé, c'est l'ordre.** La question posée à chaque axe est « le niveau supérieur se place-t-il au-dessus du niveau inférieur ? », jamais « de combien de points l'index le place-t-il au-dessus ? ». Les chiffres de ce carnet se comparent **entre eux**, jamais à un score de l'index : le `Full score` repose sur des tests privés, et `public_skill` est corrigé du hasard banc par banc — aucun de ces deux nombres n'est comparable à une exactitude, à une NLL ou à un ECE mesurés ici.
+
+**Ce qui n'est pas mesuré ici, n'est pas mesuré.** La tranche ne rejoue pas la suite de l'index : elle rejoue le plan, sur ses propres données et sur son propre banc. Les deux niveaux d'un axe sont comparés **entre eux** ; ils ne le sont pas à une carte de l'index, et rien dans ce carnet ne permet de situer ces niveaux dans le classement des modèles de décision.
+",,,,,,,,0e6ea6d24e393eee,,,,,,,,,,,,,,,

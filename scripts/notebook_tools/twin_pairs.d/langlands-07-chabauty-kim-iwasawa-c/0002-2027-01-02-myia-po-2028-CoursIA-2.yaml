@@ -1,0 +1,10 @@
+date: '2027-01-02'
+by: myia-po-2028:CoursIA-2
+python_sha: 28a37b7bcc98f6d5c455d4424e822c886f7bc924
+csharp_sha: adf4069256146acdd5864a006aed5f67b6a7a0c4
+content_python_sha: ba3777b53c50c68c84c304d6eff3994947f36ee64d4c00e25cfaebc76caa110e
+content_csharp_sha: b1f8525aec1d3b63f687a073031318ad5b3b06b5be0b02bd47ef50847439959b
+reason: 'Re-attestation apres fusion de main : drift de contenu des deux jumeaux (Python
+  9982e86b -> ba3777b5, C# fc44c352 -> b1f8525a) ; les deux cotes relus, structure
+  semantique inchangee'
+audit_kind: manual

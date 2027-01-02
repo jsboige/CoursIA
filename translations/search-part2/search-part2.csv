@@ -2495,45 +2495,52 @@ public class CSP
 public delegate bool UnaryConstraint(object vi);
 
 Console.WriteLine(""Classes CSP et BinaryConstraint definies (C#/.NET)"");",,,,,,,,fbcec59d60a2fe65,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,19676238,markdown,fr,dacf786135481f14,"### Problèmes de reference
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,19676238,markdown,fr,4051252623d7c964,"### Problèmes de reference
 
 Nous utilisons trois problèmes classiques pour illustrer la propagation :
 
-Concrètement : la **coloration de l'Australie** (7 variables, graphe peu dense), les **8-Reines** (8 variables, graphe complet) et un **chemin linéaire** A-B-C (cas d'école où AC-3 suffit à résoudre). Chaque problème sollicite la propagation à un degré différent.",,,,,,,,dacf786135481f14,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,f47c5c6a,code,fr,d7120790d12cdf93,"// Problemes de reference : Australie (coloration), 8-Reines, chemin lineaire
+Concrètement : la **coloration des 13 régions métropolitaines** (13 variables, 23 frontières), les **8-Reines** (8 variables, graphe complet) et un **chemin linéaire** A-B-C (cas d'école où AC-3 suffit à résoudre). Chaque problème sollicite la propagation à un degré différent.
+
+L'exemple de carte ne vient plus de l'Australie d'AIMA mais des données publiques : le graphe de contraintes est mesuré sur les contours de la couche `region` d'ADMIN-EXPRESS (IGN, licence `lov2`). Côté Python, la table est portée par `search_helpers.FRANCE_REGIONS_ADJACENCY` ; aucun module n'est partagé entre les deux langages, la cellule suivante la recopie à l'identique. La Corse, sans voisine, est isolée dans le graphe, et quatre couleurs sont nécessaires : les 13 régions ne sont pas colorables en trois couleurs.",,,,,,,,4051252623d7c964,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,f47c5c6a,code,fr,383a7b239c2a6d29,"// Problemes de reference : regions de France (coloration), 8-Reines
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
-// 1. Coloration de l Australie (3 couleurs)
-var colors = new List<object> { ""Rouge"", ""Vert"", ""Bleu"" };
-var australiaDomains = new Dictionary<string, List<object>>
+// 1. Coloration des 13 regions metropolitaines (4 couleurs)
+// Table d'adjacence mesuree sur ADMIN-EXPRESS (IGN, licence lov2) : 13 variables,
+// 23 frontieres, la Corse isolee (degre 0). Quatre couleurs sont necessaires : les
+// 13 regions metropolitaines ne sont pas colorables en trois couleurs (mesure portee
+// par la section 6 de CSP-03-Advanced). C'est la table
+// search_helpers.FRANCE_REGIONS_ADJACENCY du cote Python, recopiee a l'identique.
+var franceAdjacency = new Dictionary<string, List<string>>
 {
-    [""WA""] = new List<object>(colors),
-    [""NT""] = new List<object>(colors),
-    [""SA""] = new List<object>(colors),
-    [""Q""]  = new List<object>(colors),
-    [""NSW""] = new List<object>(colors),
-    [""V""]  = new List<object>(colors),
-    [""T""]  = new List<object>(colors)
+    [""HDF""] = new List<string> { ""NOR"", ""IDF"", ""GES"" },
+    [""NOR""] = new List<string> { ""HDF"", ""IDF"", ""CVL"", ""PDL"", ""BRE"" },
+    [""IDF""] = new List<string> { ""HDF"", ""GES"", ""BFC"", ""CVL"", ""NOR"" },
+    [""GES""] = new List<string> { ""HDF"", ""IDF"", ""BFC"" },
+    [""BRE""] = new List<string> { ""NOR"", ""PDL"" },
+    [""PDL""] = new List<string> { ""BRE"", ""NOR"", ""CVL"", ""NAQ"" },
+    [""CVL""] = new List<string> { ""NOR"", ""IDF"", ""BFC"", ""ARA"", ""NAQ"", ""PDL"" },
+    [""BFC""] = new List<string> { ""IDF"", ""GES"", ""ARA"", ""CVL"" },
+    [""NAQ""] = new List<string> { ""PDL"", ""CVL"", ""ARA"", ""OCC"" },
+    [""ARA""] = new List<string> { ""BFC"", ""CVL"", ""NAQ"", ""OCC"", ""PACA"" },
+    [""OCC""] = new List<string> { ""NAQ"", ""ARA"", ""PACA"" },
+    [""PACA""] = new List<string> { ""ARA"", ""OCC"" },
+    [""COR""] = new List<string>()
 };
-var australiaNeighbors = new Dictionary<string, List<string>>
-{
-    [""WA""] = new List<string> { ""NT"", ""SA"" },
-    [""NT""] = new List<string> { ""WA"", ""SA"", ""Q"" },
-    [""SA""] = new List<string> { ""WA"", ""NT"", ""Q"", ""NSW"", ""V"" },
-    [""Q""]  = new List<string> { ""NT"", ""SA"", ""NSW"" },
-    [""NSW""] = new List<string> { ""Q"", ""SA"", ""V"" },
-    [""V""]  = new List<string> { ""SA"", ""NSW"" },
-    [""T""]  = new List<string>()
-};
+var franceVars = franceAdjacency.Keys.ToList();
+var colors = new List<object> { ""Rouge"", ""Vert"", ""Bleu"", ""Jaune"" };
+var franceDomains = franceAdjacency.ToDictionary(kv => kv.Key, kv => new List<object>(colors));
+var franceNeighbors = franceAdjacency.ToDictionary(kv => kv.Key, kv => new List<string>(kv.Value));
 BinaryConstraint differentColors = (vi, vj) => !vi.Equals(vj);
-var australiaConstraints = new Dictionary<(string, string), List<BinaryConstraint>>();
-foreach (var (xi, neighs) in australiaNeighbors)
+var franceConstraints = new Dictionary<(string, string), List<BinaryConstraint>>();
+foreach (var (xi, neighs) in franceNeighbors)
     foreach (var xj in neighs)
-        australiaConstraints[(xi, xj)] = new List<BinaryConstraint> { differentColors };
-var australiaCSP = new CSP(australiaDomains, australiaNeighbors, australiaConstraints);
-Console.WriteLine($""Australie : {australiaCSP}"");
+        franceConstraints[(xi, xj)] = new List<BinaryConstraint> { differentColors };
+var franceCSP = new CSP(franceDomains, franceNeighbors, franceConstraints);
+Console.WriteLine($""Regions de France : {franceCSP}"");
+
 
 // 2. N-Reines (8-Reines : 8 colonnes, domaine 1..8)
 int n = 8;
@@ -2568,13 +2575,13 @@ foreach (var (xi, neighs) in nqNeighbors)
     }
 }
 var nqueensCSP = new CSP(nqDomains, nqNeighbors, nqConstraints);
-Console.WriteLine($""N-Reines ({n}x{n}) : {nqueensCSP}"");",,,,,,,,d7120790d12cdf93,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,c5ec7cb3,markdown,fr,7530e7d6b7988598,"## 2. Node Consistency (~5 min)
+Console.WriteLine($""N-Reines ({n}x{n}) : {nqueensCSP}"");",,,,,,,,383a7b239c2a6d29,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,c5ec7cb3,markdown,fr,2e8cfca7eafe992d,"## 2. Node Consistency (~5 min)
 
 La **consistance de noeud** (node consistency) est la forme la plus simple de propagation : pour chaque variable Xi, on supprime du domaine de Xi les valeurs qui violent une **contrainte unaire**. Mathematiquement : Xi est node-consistent ssi pour tout vi dans D(Xi), il existe une affectation de Xi a vi qui satisfait la contrainte unaire.
 
-Concrètement, une contrainte unaire type « `WA` ne peut pas être Rouge » (indisponibilité d'un enseignant, salle fermée un jour) se traite exactement à ce niveau, avant toute contrainte binaire.",,,,,,,,7530e7d6b7988598,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,5ad5527d,code,fr,6d74f3e254b85765,"// Implementation de node consistency en C#
+Concrètement, une contrainte unaire type « la Bretagne (`BRE`) ne peut pas être Rouge » (préférence imposée d'emblée par le décideur, indépendamment des régions voisines ; ou, dans un emploi du temps, indisponibilité d'un enseignant, salle fermée un jour) se traite exactement à ce niveau, avant toute contrainte binaire.",,,,,,,,2e8cfca7eafe992d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,5ad5527d,code,fr,b5a8be000cd3a581,"// Implementation de node consistency en C#
 public static CSP NodeConsistent(CSP csp, Dictionary<string, List<UnaryConstraint>> unaryConstraints)
 {
     var newDomains = new Dictionary<string, List<object>>();
@@ -2590,20 +2597,20 @@ public static CSP NodeConsistent(CSP csp, Dictionary<string, List<UnaryConstrain
     return new CSP(newDomains, csp.Neighbors, csp.Constraints);
 }
 
-// Exemple : coloration de l Australie avec contrainte unaire WA != Rouge
+// Exemple : coloration des regions de France avec contrainte unaire BRE != Rouge
 var unaryEx = new Dictionary<string, List<UnaryConstraint>>
 {
-    [""WA""] = new List<UnaryConstraint> { vi => !vi.Equals(""Rouge"") }
+    [""BRE""] = new List<UnaryConstraint> { vi => !vi.Equals(""Rouge"") }
 };
-var ausFiltered = NodeConsistent(australiaCSP, unaryEx);
-Console.WriteLine(""Domaines apres node consistency (WA != Rouge) :"");
-foreach (var (varName, dom) in ausFiltered.Domains)
-    Console.WriteLine($""  {varName,4} : [{string.Join("", "", dom)}]"");",,,,,,,,6d74f3e254b85765,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,f6d09070,markdown,fr,3c63865aa04b744d,"### Interpretation : node consistency
+var franceFiltered = NodeConsistent(franceCSP, unaryEx);
+Console.WriteLine(""Domaines apres node consistency (BRE != Rouge) :"");
+foreach (var (varName, dom) in franceFiltered.Domains)
+    Console.WriteLine($""  {varName,4} : [{string.Join("", "", dom)}]"");",,,,,,,,b5a8be000cd3a581,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,f6d09070,markdown,fr,caf4bb253b230fa4,"### Interpretation : node consistency
 
-**Sortie obtenue** : le domaine de `WA` est réduit de 3 a 2 couleurs (`Vert`, `Bleu`) après application de la contrainte unaire `WA != Rouge`. Les autres variables conservent leur domaine intact. Node consistency est **O(n * d)** ou n est le nombre de variables et d la taille moyenne des domaines. C est une étape **preliminaire** : elle prepare le terrain pour la consistance d arc, qui est plus puissante mais plus couteuse.
+**Sortie obtenue** : le domaine de `BRE` est réduit de 4 à 3 couleurs (`Vert`, `Bleu`, `Jaune`) après application de la contrainte unaire `BRE != Rouge`. Les douze autres variables conservent leur domaine intact. Node consistency est **O(n * d)** ou n est le nombre de variables et d la taille moyenne des domaines. C est une étape **preliminaire** : elle prepare le terrain pour la consistance d arc, qui est plus puissante mais plus couteuse.
 
-La sortie le montre ligne à ligne : seul `WA` passe à `[Vert, Bleu]` ; les six autres variables restent à `[Rouge, Vert, Bleu]` — la contrainte unaire ne touche que sa propre variable.",,,,,,,,3c63865aa04b744d,,,,,,,,,,,,,,,
+La sortie le montre ligne à ligne : seul `BRE` passe à `[Vert, Bleu, Jaune]` ; les douze autres régions restent à `[Rouge, Vert, Bleu, Jaune]` — la contrainte unaire ne touche que sa propre variable.",,,,,,,,caf4bb253b230fa4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,51c9d13f,markdown,fr,b348fe0454bef0a5,"## 3. Arc Consistency et AC-3 (~12 min)
 
 La **consistance d arc** (arc consistency) est le niveau de propagation le plus utilise en pratique. Un arc `(Xi, Xj)` est arc-consistent si pour toute valeur `vi` dans D(Xi), il existe une valeur `vj` dans D(Xj) telle que la contrainte binaire `(Xi=vi, Xj=vj)` soit satisfaite. Si ce n est pas le cas, `vi` peut etre supprime de D(Xi).
@@ -2680,68 +2687,68 @@ public static (CSP, int) AC3(CSP csp)
 }
 
 Console.WriteLine(""Fonction AC3 definie (Mackworth 1977)"");",,,,,,,,fbc73c9da6a2033b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,443ef982,markdown,fr,da2cb606d3331d27,"### Application : AC-3 sur la coloration de l Australie
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,443ef982,markdown,fr,b26c76cfb9033a24,"### Application : AC-3 sur la coloration des 13 régions
 
-Appliquons AC-3 **sans aucune assignation préalable** : les 7 domaines partent à 3 couleurs, et nous observons quelles valeurs la propagation élimine d'elle-même — le cas « favorable » où le graphe est peut-être déjà arc-consistant.",,,,,,,,da2cb606d3331d27,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,80aabb73,code,fr,0734ea730f8be329,"// Appliquer AC-3 a la coloration de l Australie (sans assignation prealable)
-// Copie profonde des domaines pour ne pas modifier australiaCSP
-var ausCSP = new CSP(
-    australiaCSP.Domains.ToDictionary(kv => kv.Key, kv => new List<object>(kv.Value)),
-    australiaCSP.Neighbors,
-    australiaCSP.Constraints
+Appliquons AC-3 **sans aucune assignation préalable** : les 13 domaines partent à 4 couleurs, et nous observons quelles valeurs la propagation élimine d'elle-même — le cas « favorable » où le graphe est peut-être déjà arc-consistant.",,,,,,,,b26c76cfb9033a24,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,80aabb73,code,fr,817baa2f96b90c93,"// Appliquer AC-3 a la coloration des regions de France (sans assignation prealable)
+// Copie profonde des domaines pour ne pas modifier franceCSP
+var frCSP = new CSP(
+    franceCSP.Domains.ToDictionary(kv => kv.Key, kv => new List<object>(kv.Value)),
+    franceCSP.Neighbors,
+    franceCSP.Constraints
 );
 
 Console.WriteLine(""Domaines AVANT AC-3 :"");
-foreach (var (varName, dom) in ausCSP.Domains)
+foreach (var (varName, dom) in frCSP.Domains)
     Console.WriteLine($""  {varName,4} : {dom.Count} valeurs"");
 
-var (ausReduced, revCount) = AC3(ausCSP);
+var (frReduced, revCount) = AC3(frCSP);
 
 Console.WriteLine();
 Console.WriteLine($""Apres AC-3 : {revCount} revisions d arcs effectuees"");
 Console.WriteLine();
 Console.WriteLine(""Domaines APRES AC-3 :"");
-foreach (var (varName, dom) in ausReduced.Domains)
-    Console.WriteLine($""  {varName,4} : {dom.Count} valeurs [{string.Join("", "", dom)}]"");",,,,,,,,0734ea730f8be329,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,d5ad161d,markdown,fr,de6fd2911864d752,"### Interpretation : AC-3 sans assignation prealable
+foreach (var (varName, dom) in frReduced.Domains)
+    Console.WriteLine($""  {varName,4} : {dom.Count} valeurs [{string.Join("", "", dom)}]"");",,,,,,,,817baa2f96b90c93,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,d5ad161d,markdown,fr,4034853584e86482,"### Interpretation : AC-3 sans assignation prealable
 
-**Sortie obtenue** : AC-3 ne supprime **aucune** valeur sur la coloration de l Australie sans assignation prealable. C est attendu : avec 3 couleurs et un graphe planaire, tous les noeuds sont déjà arc-consistants (chaque couleur d un noeud est supportee par les couleurs des voisins). AC-3 brille surtout **après une assignation** : il propage alors la reduction de domaine aux variables non assignees.
+**Sortie obtenue** : AC-3 ne supprime **aucune** valeur sur la coloration des 13 régions sans assignation prealable. C est attendu : une contrainte « couleurs différentes » porte sur quatre couleurs, donc tant qu'un voisin garde au moins deux valeurs, chacune des valeurs de la région en trouve une différente chez lui — chaque valeur de chaque domaine a un support. AC-3 brille surtout **après une assignation** : il propage alors la reduction de domaine aux variables non assignees.
 
-La sortie confirme `Apres AC-3 : 0 revisions d arcs effectuees` : les 7 domaines restent à `[Rouge, Vert, Bleu]`, aucune valeur n'est éliminée.",,,,,,,,de6fd2911864d752,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,9cfe2b71,markdown,fr,837458dae6b67c3b,"### AC-3 après une assignation
+La sortie confirme `Apres AC-3 : 0 revisions d arcs effectuees` : les 13 domaines restent à `[Rouge, Vert, Bleu, Jaune]`, aucune valeur n'est éliminée.",,,,,,,,4034853584e86482,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,9cfe2b71,markdown,fr,c02bc7bb58c5de46,"### AC-3 après une assignation
 
-Fixons maintenant `WA = Rouge` **avant** AC-3 : la propagation doit alors se mettre en cascade — c'est exactement le mécanisme que MAC réappliquera après chaque assignation (section 6).",,,,,,,,837458dae6b67c3b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,d390fc54,code,fr,b931a273ec4c3389,"// Observer l effet d AC-3 apres assignation : WA = Rouge
-var ausCSP2 = new CSP(
-    australiaCSP.Domains.ToDictionary(kv => kv.Key, kv => new List<object>(kv.Value)),
-    australiaCSP.Neighbors,
-    australiaCSP.Constraints
+Fixons maintenant `CVL = Rouge` — le Centre-Val de Loire, la région la plus connectée de la carte avec six voisines — **avant** AC-3, et regardons jusqu'où la propagation se rend : c'est le mécanisme que MAC réappliquera après chaque assignation (section 6).",,,,,,,,c02bc7bb58c5de46,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,d390fc54,code,fr,42ccdc0ef0ed45ae,"// Observer l effet d AC-3 apres assignation : CVL = Rouge
+var frCSP2 = new CSP(
+    franceCSP.Domains.ToDictionary(kv => kv.Key, kv => new List<object>(kv.Value)),
+    franceCSP.Neighbors,
+    franceCSP.Constraints
 );
-// Assigner WA = Rouge
-ausCSP2.Domains[""WA""] = new List<object> { ""Rouge"" };
+// Assigner CVL = Rouge
+frCSP2.Domains[""CVL""] = new List<object> { ""Rouge"" };
 
-Console.WriteLine(""Domaines AVANT AC-3 (apres WA = Rouge) :"");
-foreach (var (varName, dom) in ausCSP2.Domains)
+Console.WriteLine(""Domaines AVANT AC-3 (apres CVL = Rouge) :"");
+foreach (var (varName, dom) in frCSP2.Domains)
     Console.WriteLine($""  {varName,4} : [{string.Join("", "", dom)}]"");
 
 // Capturer les tailles avant mutation : AC3 modifie les domaines du CSP en place.
-var domainesAvantAC3 = ausCSP2.Domains.ToDictionary(kv => kv.Key, kv => kv.Value.Count);
+var domainesAvantAC3 = frCSP2.Domains.ToDictionary(kv => kv.Key, kv => kv.Value.Count);
 
-var (ausReduced2, revCount2) = AC3(ausCSP2);
+var (frReduced2, revCount2) = AC3(frCSP2);
 
 Console.WriteLine();
 Console.WriteLine($""Apres AC-3 : {revCount2} revisions d arcs"");
 Console.WriteLine();
 Console.WriteLine(""Domaines APRES AC-3 :"");
-foreach (var (varName, dom) in ausReduced2.Domains)
-    Console.WriteLine($""  {varName,4} : [{string.Join("", "", dom)}]"");",,,,,,,,b931a273ec4c3389,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,56a9c0b9,markdown,fr,6f5048fbc976d641,"### Interpretation : AC-3 après assignation
+foreach (var (varName, dom) in frReduced2.Domains)
+    Console.WriteLine($""  {varName,4} : [{string.Join("", "", dom)}]"");",,,,,,,,42ccdc0ef0ed45ae,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,56a9c0b9,markdown,fr,3875395dd80ae4d8,"### Interpretation : AC-3 après assignation
 
-**Sortie obtenue** : la sortie affiche `Apres AC-3 : 2 revisions d arcs` et seuls les voisins directs de `WA` sont filtrés : `NT : [Vert, Bleu]` et `SA : [Vert, Bleu]` perdent `Rouge`, tandis que `Q`, `NSW`, `V` et `T` conservent leurs 3 couleurs. La propagation s'arrête là : chaque couleur restante de `Q` garde un support chez ses voisins. La **puissance** d'AC-3 se mesure au nombre de domaines réduits par **une seule assignation**.",,,,,,,,6f5048fbc976d641,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,7defc0f8,markdown,fr,7631b9e58ad900ba,"### Visualisation de l impact d AC-3 (ScottPlot)
+**Sortie obtenue** : la sortie affiche `Apres AC-3 : 6 revisions d arcs` et seuls les voisins directs de `CVL` sont filtrés : `NOR`, `IDF`, `PDL`, `BFC`, `NAQ` et `ARA` passent à `[Vert, Bleu, Jaune]` et perdent `Rouge`, tandis que `HDF`, `GES`, `BRE`, `OCC`, `PACA` et `COR` conservent leurs 4 couleurs. La propagation s'arrête là : chaque couleur restante de ces régions garde un support chez ses voisins. La **puissance** d'AC-3 se mesure au nombre de domaines réduits par **une seule assignation**.",,,,,,,,3875395dd80ae4d8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,7defc0f8,markdown,fr,34be6adfb42899e5,"### Visualisation de l impact d AC-3 (ScottPlot)
 
-Pour visualiser l impact, nous utilisons **ScottPlot 5.0.55** (package NuGet `.NET Interactive`). Le graphique compare la taille des domaines avant et après AC-3 pour les 7 variables de l Australie.",,,,,,,,7631b9e58ad900ba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,822a850c,code,fr,2d90a21e2ff24252,"// Visualisation ScottPlot : comparaison tailles de domaines avant/apres AC-3
+Pour visualiser l impact, nous utilisons **ScottPlot 5.0.55** (package NuGet `.NET Interactive`). Le graphique compare la taille des domaines avant et après AC-3 pour les 13 régions métropolitaines.",,,,,,,,34be6adfb42899e5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,822a850c,code,fr,4e798027e9d0d94e,"// Visualisation ScottPlot : comparaison tailles de domaines avant/apres AC-3
 #r ""nuget: ScottPlot, 5.0.55""
 using ScottPlot;
 using Microsoft.DotNet.Interactive;
@@ -2751,15 +2758,15 @@ using Microsoft.DotNet.Interactive.Formatting;
 record HtmlBrut(string Valeur);
 Formatter.Register<HtmlBrut>(html => html.Valeur, ""text/html"");
 
-// Donnees : tailles des domaines avant et apres AC-3 (avec WA = Rouge)
-string[] vars = { ""WA"", ""NT"", ""SA"", ""Q"", ""NSW"", ""V"", ""T"" };
+// Donnees : tailles des domaines avant et apres AC-3 (avec CVL = Rouge)
+string[] vars = franceVars.ToArray();
 double[] domainBefore = vars.Select(v => (double)domainesAvantAC3[v]).ToArray();
-double[] domainAfter = vars.Select(v => (double)ausReduced2.Domains[v].Count).ToArray();
+double[] domainAfter = vars.Select(v => (double)frReduced2.Domains[v].Count).ToArray();
 Console.WriteLine(""Tailles avant -> apres AC-3 : "" + string.Join("", "",
     vars.Select((v, i) => $""{v}: {domainBefore[i]} -> {domainAfter[i]}"")));
 
 // Positions x : avant = -0.2, apres = +0.2 (groupes de 2 barres par variable)
-double[] xPos = { 0, 1, 2, 3, 4, 5, 6 };
+double[] xPos = Enumerable.Range(0, vars.Length).Select(x => (double)x).ToArray();
 double[] xBefore = xPos.Select(x => x - 0.2).ToArray();
 double[] xAfter  = xPos.Select(x => x + 0.2).ToArray();
 
@@ -2767,18 +2774,18 @@ var plt = new ScottPlot.Plot();
 var barsBefore = plt.Add.Bars(xBefore, domainBefore);
 barsBefore.LegendText = ""Avant AC-3"";
 var barsAfter = plt.Add.Bars(xAfter, domainAfter);
-barsAfter.LegendText = ""Apres AC-3 (WA=Rouge)"";
+barsAfter.LegendText = ""Apres AC-3 (CVL=Rouge)"";
 
 plt.Axes.Bottom.SetTicks(xPos, vars);
-plt.XLabel(""Variable"");
+plt.XLabel(""Region"");
 plt.YLabel(""Taille du domaine"");
-plt.Title(""AC-3 : reduction des domaines apres assignation (Australie)"");
+plt.Title(""AC-3 : reduction des domaines apres assignation (regions de France)"");
 plt.ShowLegend();
 plt.Axes.Margins(bottom: 0);
 plt.Layout.Fixed(new ScottPlot.PixelPadding(70));
 plt.Font.Set(""DejaVu Sans"");
-Console.WriteLine($""Graphique ScottPlot prepare : comparaison avant/apres AC-3 ({vars.Length} variables)"");
-display(new HtmlBrut(plt.GetPngHtml(700, 400)), ""text/html"");",,,,,,,,2d90a21e2ff24252,,,,,,,,,,,,,,,
+Console.WriteLine($""Graphique ScottPlot prepare : comparaison avant/apres AC-3 ({vars.Length} regions)"");
+display(new HtmlBrut(plt.GetPngHtml(900, 400)), ""text/html"");",,,,,,,,4e798027e9d0d94e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,118a2321,markdown,fr,99fc68f10dd1d028,"### AC-3 peut-il résoudre un CSP seul ?
 
 Sur des problèmes ou la consistance d arc suffit a determiner les domaines, AC-3 peut résoudre le CSP sans backtracking. Testons sur un chemin lineaire A-B-C avec 2 couleurs, **après avoir fixé `A = 0`** : sans assignation, le chemin serait déjà arc-consistant et AC-3 ne filtrerait rien (cf. cellule précédente).",,,,,,,,99fc68f10dd1d028,,,,,,,,,,,,,,,
@@ -2831,46 +2838,64 @@ MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,3637dc02,mark
 2. Les domaines sont suffisamment petits par rapport aux contraintes
 
 > **Theoreme** : pour un CSP dont le graphe de contraintes est un arbre, la consistance d'arc garantit la resolution en $O(ed^2)$. Pour les graphes avec cycles (ex: 8-Reines), il faut **combiner** AC-3 avec une recherche (backtracking) -> c est le rôle du MAC.",,,,,,,,7e8f1282b19757da,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,27444f04,markdown,fr,a93efa3acf6f12b6,"## 4. AC-3 avec Choco-solver (comparaison solveur SOTA)
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,27444f04,markdown,fr,ff852cc844d01e71,"## 4. AC-3 avec Choco-solver (comparaison solveur SOTA)
 
-Choco-solver integre **nativement** la propagation de contraintes : chaque appel a `model.post(...)` declenche la propagation sur les contraintes impliquees. Pour observer l équivalent de notre AC-3 custom, nous utilisons le **propagateur `arithm`** qui implemente la consistance d arc sur les contraintes binaires `!=`.
+Choco-solver intègre **nativement** la propagation de contraintes : une contrainte postée avec `model.post(...)` est enregistrée dans le modèle, et le solveur propage jusqu'au point fixe — en une fois avec `solver.propagate()`, ou au début de chaque `solve()`. Pour observer l équivalent de notre AC-3 custom, nous utilisons le **propagateur `arithm`**, qui maintient la consistance d arc sur les contraintes binaires `!=`.
 
 ### Comparaison Choco vs AC-3 custom
 
-L implementation Choco sera plus concise (Choco gere la propagation en interne), mais nous montrons ici la **même sémantique** : colorier l Australie avec `WA = Rouge`, puis laisser Choco résoudre par propagation + recherche.",,,,,,,,a93efa3acf6f12b6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,e8494c37,code,fr,959bd85365e0e2a8,"// Modelisation Choco : coloration de l Australie avec propagation native
+Même sémantique que notre AC-3 : colorier les 13 régions métropolitaines avec `CVL = Rouge`. Nous demandons d'abord à Choco sa **propagation seule** et comparons ses domaines, valeur par valeur, à ceux de notre AC-3 ; nous le laissons ensuite résoudre par propagation + recherche. C'est le modèle que la section 3.6 du jumeau Python rejoue avec **pychoco**.
+",,,,,,,,ff852cc844d01e71,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,e8494c37,code,fr,aa59e0686741b331,"// Modelisation Choco : coloration des 13 regions metropolitaines avec propagation native
 using org.chocosolver.solver;
 using org.chocosolver.solver.variables;
 using org.chocosolver.solver.constraints;
 
-var model = new Model(""Australie AC-3 via Choco"");
+var model = new Model(""Regions de France AC-3 via Choco"");
 
-// 7 variables, domaine 1..3 (3 couleurs)
-IntVar WA  = model.intVar(""WA"",  1, 3);
-IntVar NT  = model.intVar(""NT"",  1, 3);
-IntVar SA  = model.intVar(""SA"",  1, 3);
-IntVar Q   = model.intVar(""Q"",   1, 3);
-IntVar NSW = model.intVar(""NSW"", 1, 3);
-IntVar V   = model.intVar(""V"",   1, 3);
-IntVar T   = model.intVar(""T"",   1, 3);
+// 13 variables, domaine 1..4 (4 couleurs : 1 = Rouge, 2 = Vert, 3 = Bleu, 4 = Jaune).
+// Meme modele que la section 3.6 du jumeau Python (pychoco) : variables creees dans
+// l ordre de la table d adjacence, une contrainte != par arc oriente.
+var nomCouleur = new Dictionary<int, string> { [1] = ""Rouge"", [2] = ""Vert"", [3] = ""Bleu"", [4] = ""Jaune"" };
+var regionVar = new Dictionary<string, IntVar>();
+foreach (var r in franceVars)
+    regionVar[r] = model.intVar(r, 1, 4);
+foreach (var (r, neighs) in franceNeighbors)
+    foreach (var v in neighs)
+        model.arithm(regionVar[r], ""!="", regionVar[v]).post();
 
-var allVars = new IntVar[] { WA, NT, SA, Q, NSW, V, T };
-var neighborsChoco = new (IntVar, IntVar)[]
+// Assigner CVL = 1 (Rouge) -- equivalent a notre AC-3 custom
+model.arithm(regionVar[""CVL""], ""="", 1).post();
+
+// Propagation seule (fixpoint, avant toute recherche) : lire les domaines filtres par
+// Choco et les comparer, valeur par valeur, aux domaines laisses par notre AC-3.
+// Solver.propagate() ne rend rien : un modele infaisable leve une ContradictionException.
+var solver = model.getSolver();
+bool faisable = true;
+try
 {
-    (WA, NT), (NT, WA), (WA, SA), (SA, WA), (NT, SA), (SA, NT),
-    (NT, Q), (Q, NT), (SA, Q), (Q, SA), (Q, NSW), (NSW, Q),
-    (SA, NSW), (NSW, SA), (SA, V), (V, SA), (NSW, V), (V, NSW)
-};
-
-// Contraintes binaires != (model.arithm)
-foreach (var (a, b) in neighborsChoco)
-    model.arithm(a, ""!="", b).post();
-
-// Assigner WA = 1 (Rouge) -- equivalent a notre AC-3 custom
-model.arithm(WA, ""="", 1).post();
+    solver.propagate();
+}
+catch (org.chocosolver.solver.exception.ContradictionException)
+{
+    faisable = false;
+}
+Console.WriteLine($""Propagation seule de Choco (fixpoint, avant recherche) : faisable = {faisable}"");
+Console.WriteLine(""Domaines apres propagation Choco :"");
+bool memesDomaines = true;
+foreach (var r in franceVars)
+{
+    // Domaine Choco en noms de couleurs, dans l ordre Rouge, Vert, Bleu, Jaune
+    var domChoco = nomCouleur.Keys.OrderBy(k => k).Where(k => regionVar[r].contains(k))
+        .Select(k => nomCouleur[k]).ToList();
+    bool identique = ((IEnumerable<object>)domChoco).SequenceEqual(frReduced2.Domains[r]);
+    if (!identique) memesDomaines = false;
+    Console.WriteLine($""  {r,-4} : [{string.Join("", "", domChoco)}]{(identique ? """" : ""  <-- ECART avec l AC-3 maison"")}"");
+}
+Console.WriteLine($""  -> {(memesDomaines ? ""domaines identiques a ceux de l AC-3 maison pour les 13 regions"" : ""ECART avec l AC-3 maison"")}"");
+solver.reset();
 
 // Resoudre : Choco applique la propagation + recherche automatiquement
-var solver = model.getSolver();
 bool solved = solver.solve();
 Console.WriteLine($""Choco solveur : solved = {solved}, solutions trouvees = {model.getSolver().getSolutionCount()}"");
 
@@ -2878,29 +2903,30 @@ if (solved)
 {
     Console.WriteLine();
     Console.WriteLine(""Assignation trouvee par Choco :"");
-    Console.WriteLine($""  WA  = {WA.getValue()}"");
-    Console.WriteLine($""  NT  = {NT.getValue()}"");
-    Console.WriteLine($""  SA  = {SA.getValue()}"");
-    Console.WriteLine($""  Q   = {Q.getValue()}"");
-    Console.WriteLine($""  NSW = {NSW.getValue()}"");
-    Console.WriteLine($""  V   = {V.getValue()}"");
-    Console.WriteLine($""  T   = {T.getValue()}"");
+    foreach (var r in franceVars)
+    {
+        int val = regionVar[r].getValue();
+        Console.WriteLine($""  {r,-4} = {val} ({nomCouleur[val]})"");
+    }
 }
-solver.reset();",,,,,,,,959bd85365e0e2a8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,5340e47e,markdown,fr,0b7e0c2af5d4b4ed,"### Interpretation : AC-3 Choco vs custom
+solver.reset();",,,,,,,,aa59e0686741b331,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,5340e47e,markdown,fr,492c2eec2c15fdc7,"### Interpretation : AC-3 Choco vs custom
 
-**Sortie obtenue** : la sortie affiche `Choco solveur : solved = True, solutions trouvees = 1`, puis l'assignation `WA = 1, NT = 3, SA = 2, Q = 1, NSW = 3, V = 1, T = 1` : Choco trouve **une seule** solution après `WA = 1` (Rouge). La propagation intégrée réduit instantanément les domaines des voisins (comme notre AC-3 custom), puis le solveur sélectionne les valeurs restantes en une seule étape.
+**Sortie obtenue** : la propagation seule de Choco (`solver.propagate()`, point fixe atteint **avant** toute recherche) rend `faisable = True` et laisse les **mêmes domaines que notre AC-3 maison**, région par région : `CVL` à `[Rouge]`, ses six voisines (`NOR`, `IDF`, `PDL`, `BFC`, `NAQ`, `ARA`) à `[Vert, Bleu, Jaune]`, les six autres (`HDF`, `GES`, `BRE`, `OCC`, `PACA`, `COR`) à leurs quatre couleurs — la sortie conclut `domaines identiques a ceux de l AC-3 maison pour les 13 regions`. Puis un seul appel `solve()` affiche `Choco solveur : solved = True, solutions trouvees = 1` et l'assignation `HDF = 4 (Jaune), NOR = 2 (Vert), IDF = 3 (Bleu), GES = 1 (Rouge), BRE = 1 (Rouge), PDL = 3 (Bleu), CVL = 1 (Rouge), BFC = 2 (Vert), NAQ = 2 (Vert), ARA = 3 (Bleu), OCC = 1 (Rouge), PACA = 2 (Vert), COR = 1 (Rouge)` : deux régions voisines n'y portent jamais la même couleur.
+
+**Parité lib-vs-lib (état mesuré) :** le jumeau Python ([CSP-02-Consistency-Python](CSP-02-Consistency-Python.ipynb), section 3.6) construit ce même modèle avec **pychoco** — même moteur Choco, bindings Java via IKVM ici et Python là-bas. Son premier `solve()` rend l'assignation ci-dessus **valeur pour valeur** : mêmes variables dans le même ordre, même `!=` sur chaque arc orienté, même `CVL = 1`.
 
 ### Comparaison synthetique
 
-| Aspect | AC-3 custom (C#) | Choco AC-3 (Java via IKVM) |
-|--------|------------------|------------------------------|
-| Temps exécution (Australie) | mesuré en sortie (benchmark AC-3) | non mesuré ici (overhead IKVM) |
-| Domaines reduits identiques | oui | oui (même sémantique) |
-| Recherche integree | non (preprocesseur seul) | oui (solveur complet) |
+| Aspect | AC-3 custom (C#) | Choco (Java via IKVM) |
+|--------|------------------|-----------------------|
+| Domaines après `CVL = Rouge` | six régions réduites à 3 couleurs | identiques, valeur par valeur (mesuré) |
+| File d'arcs à écrire | oui (`Revise` + file) | non (propagateurs natifs) |
+| Recherche integree | non (prétraitement seul) | oui (`solve()`) |
 | Utilisable en production | pédagogique | oui (veritable solveur SOTA) |
 
-**Verdict** : les deux implementations donnent le **même résultat sémantique** (mêmes domaines après propagation), mais Choco offre une **integration recherche + propagation** que l AC-3 custom ne fournit pas seul. Pour des problèmes reels (N-Reines, Sudoku), on combine AC-3 avec backtracking -> c est l objet de la section suivante.",,,,,,,,0b7e0c2af5d4b4ed,,,,,,,,,,,,,,,
+**Verdict** : sur cette instance, notre AC-3 et la propagation native de Choco sont **indiscernables sur les domaines** — c'est le résultat attendu : le point fixe de l'arc-consistance est unique, et l'AC-3 maison l'atteint avec une file d'arcs écrite à la main là où Choco l'atteint avec ses propagateurs. Ce que Choco ajoute, c'est la **recherche intégrée** : la même propagation, relancée à chaque décision, aboutit à une solution complète. Pour des problèmes reels (N-Reines, Sudoku), on combine AC-3 avec backtracking -> c est l objet de la section suivante.
+",,,,,,,,492c2eec2c15fdc7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,f0a05e54,markdown,fr,f3dbaea6db6e6765,"## 5. Forward Checking (~8 min)
 
 Le **Forward Checking** (FC) integre la propagation de contraintes dans la recherche : après chaque assignation `Xi = vi`, FC supprime des domaines des variables **non assignees** les valeurs incompatibles avec `vi`. Si une variable non assignee voit son domaine devenir vide, on **backtrack** immediatement.
@@ -3293,7 +3319,7 @@ La consistance peut etre assuree a différents niveaux, du plus simple au plus f
 $$\text{Node Consistency} \subset \text{Arc Consistency} \subset \text{Path Consistency} \subset \text{k-Consistency}$$
 
 Plus le niveau est fort, plus l'elagage est important, mais plus le coût de propagation est eleve.",,,,,,,,ac0a059c9b45d8be,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,cell-2,code,fr,769800d4e3054eb3,"# Imports pour tout le notebook
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,cell-2,code,fr,ee8b99d7bff064c1,"# Imports pour tout le notebook
 import sys
 import copy
 import time
@@ -3305,11 +3331,12 @@ from collections import deque
 # Helpers partages de la serie Search
 sys.path.insert(0, '..')
 from search_helpers import (draw_csp_graph, benchmark_table, plot_benchmark,
-                            AUSTRALIA_POS)
+                            FRANCE_REGIONS_ADJACENCY, FRANCE_REGIONS_POS,
+                            FRANCE_REGION_NAMES)
 
 %matplotlib inline
 
-print(""Imports OK"")",,,,,,,,769800d4e3054eb3,,,,,,,,,,,,,,,
+print(""Imports OK"")",,,,,,,,ee8b99d7bff064c1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,cell-3,markdown,fr,f5ebef8690855a05,"### Classe CSP (rappel de CSP-1)
 
 Nous reutilisons la classe CSP définie dans le notebook précédent, avec quelques méthodes supplementaires pour la propagation.",,,,,,,,f5ebef8690855a05,,,,,,,,,,,,,,,
@@ -3379,30 +3406,29 @@ MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,cell-4,code,f
         return constraints
 
 print(""Classe CSP definie."")",,,,,,,,d5f900fa515b8d79,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,cell-5,markdown,fr,0d8d997aeceac50a,Definissons également les problèmes de reference que nous utiliserons tout au long du notebook : la coloration de l'Australie et les N-Reines.,,,,,,,,0d8d997aeceac50a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,cell-6,code,fr,7f57b3cb6dfba06f,"# === Problemes de reference ===
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,cell-5,markdown,fr,089e1be68a90ab48,"Definissons également les problèmes de reference que nous utiliserons tout au long du notebook : la coloration des 13 régions métropolitaines de France et les N-Reines.
 
-# --- Coloration de l'Australie ---
-australia_vars = ['WA', 'NT', 'SA', 'Q', 'NSW', 'V', 'T']
-australia_domains = {v: ['Rouge', 'Vert', 'Bleu'] for v in australia_vars}
-australia_neighbors = {
-    'WA':  ['NT', 'SA'],
-    'NT':  ['WA', 'SA', 'Q'],
-    'SA':  ['WA', 'NT', 'Q', 'NSW', 'V'],
-    'Q':   ['NT', 'SA', 'NSW'],
-    'NSW': ['Q', 'SA', 'V'],
-    'V':   ['SA', 'NSW'],
-    'T':   []
-}
+L'exemple de carte ne vient plus de l'Australie d'AIMA mais des données publiques : le graphe de contraintes est mesuré sur les contours de la couche `region` d'ADMIN-EXPRESS (IGN, licence `lov2`), et il est porté par `search_helpers.FRANCE_REGIONS_ADJACENCY` — 13 variables, 23 frontières, la Corse isolée. Le remplacement conserve exactement les mêmes notions (contraintes binaires de type « couleurs différentes entre voisins »).",,,,,,,,089e1be68a90ab48,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,cell-6,code,fr,88bf0878ade5044c,"# === Problemes de reference ===
+
+# --- Coloration des 13 regions metropolitaines ---
+# Table d'adjacence mesuree sur ADMIN-EXPRESS (IGN, licence lov2), portee par
+# search_helpers.FRANCE_REGIONS_ADJACENCY : 13 variables, 23 frontieres, la
+# Corse isolee (degre 0). Quatre couleurs sont necessaires : les 13 regions
+# metropolitaines ne sont pas colorables en trois couleurs (mesure portee par
+# la section 6 de CSP-03-Advanced).
+france_vars = list(FRANCE_REGIONS_ADJACENCY)
+france_domains = {v: ['Rouge', 'Vert', 'Bleu', 'Jaune'] for v in france_vars}
+france_neighbors = {v: list(FRANCE_REGIONS_ADJACENCY[v]) for v in france_vars}
 
 def different_values(var1, val1, var2, val2):
     """"""Contrainte : deux variables voisines doivent avoir des valeurs differentes.""""""
     return val1 != val2
 
-def make_australia_csp():
-    """"""Cree une nouvelle instance du CSP de coloration de l'Australie.""""""
-    return CSP(australia_vars, australia_domains,
-               australia_neighbors, different_values)
+def make_france_csp():
+    """"""Cree une nouvelle instance du CSP de coloration des regions francaises.""""""
+    return CSP(france_vars, france_domains,
+               france_neighbors, different_values)
 
 # --- N-Reines ---
 def make_nqueens_csp(n):
@@ -3454,7 +3480,7 @@ def select_mrv(csp, assignment, domains):
     unassigned = [v for v in csp.variables if v not in assignment]
     return min(unassigned, key=lambda v: len(domains[v]))
 
-print(""Problemes de reference et utilitaires definis."")",,,,,,,,7f57b3cb6dfba06f,,,,,,,,,,,,,,,
+print(""Problemes de reference et utilitaires definis."")",,,,,,,,88bf0878ade5044c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,cell-7,markdown,fr,a17a0c7bf6e57feb,"***
 
 ## 2. Node Consistency (~5 min)
@@ -3632,114 +3658,113 @@ def ac3(csp, domains=None, arcs=None, verbose=False):
     return True  # Tous les domaines sont non vides
 
 print(""Fonctions revise() et ac3() definies."")",,,,,,,,8544475e65ac620a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,cell-13,markdown,fr,34fcd20ff21601e6,"### Application : AC-3 sur la coloration de l'Australie
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,cell-13,markdown,fr,ecbdecb8fd1a62f5,"### Application : AC-3 sur la coloration des 13 régions
 
-Appliquons AC-3 a la coloration de l'Australie et observons les reductions de domaines. Rappelons que chaque variable commence avec le domaine {Rouge, Vert, Bleu}.",,,,,,,,34fcd20ff21601e6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,cell-14,code,fr,73f45fee20ed356b,"# AC-3 sur la coloration de l'Australie (domaines complets)
-csp_aus = make_australia_csp()
-domains_aus = csp_aus.copy_domains()
+Appliquons AC-3 a la coloration des 13 régions métropolitaines et observons les reductions de domaines. Rappelons que chaque variable commence avec le domaine {Rouge, Vert, Bleu, Jaune} : quatre couleurs sont nécessaires, car les 13 régions ne sont pas colorables en trois couleurs (vérifié par retour arrière sur ce même graphe).",,,,,,,,ecbdecb8fd1a62f5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,cell-14,code,fr,4bc67436e97e0694,"# AC-3 sur la coloration des 13 regions metropolitaines (domaines complets)
+csp_fr = make_france_csp()
+domains_fr = csp_fr.copy_domains()
 
 print(""Domaines AVANT AC-3 :"")
-for var in australia_vars:
-    print(f""  {var:>3} : {domains_aus[var]}"")
+for var in france_vars:
+    print(f""  {var:>4} : {domains_fr[var]}"")
 
 print(""\nExecution de AC-3 :"")
-result = ac3(csp_aus, domains_aus, verbose=True)
+result = ac3(csp_fr, domains_fr, verbose=True)
 
 print(f""\nResultat : {'Consistant' if result else 'Echec'}"")
 print(""\nDomaines APRES AC-3 :"")
-for var in australia_vars:
-    print(f""  {var:>3} : {domains_aus[var]}"")",,,,,,,,73f45fee20ed356b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,cell-15,markdown,fr,6eb88a100952debc,"### Interpretation : AC-3 sans assignation prealable
+for var in france_vars:
+    print(f""  {var:>4} : {domains_fr[var]}"")",,,,,,,,4bc67436e97e0694,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,cell-15,markdown,fr,df1d886fd58850bc,"### Interpretation : AC-3 sans assignation prealable
 
-**Sortie obtenue** : AC-3 ne réduit aucun domaine sur la coloration australienne sans assignation prealable.
+**Sortie obtenue** : AC-3 ne réduit aucun domaine sur la coloration des 13 régions sans assignation prealable (`AC-3 termine : 0 revisions effectuees.`).
 
-| Variable | Domaine avant | Domaine après | Reduction |
+| Variable | Domaine avant | Domaine apres | Reduction |
 |----------|--------------|---------------|----------|
-| WA, NT, ... | {R, V, B} | {R, V, B} | Aucune |
+| HDF, NOR, ... | {R, V, B, J} | {R, V, B, J} | Aucune |
 
-**Pourquoi ?** Pour chaque valeur de chaque variable, il existe toujours un support dans les voisins (car 3 couleurs pour une contrainte != laisse toujours 2 choix possibles). AC-3 ne peut rien eliminer.
+**Pourquoi ?** Pour chaque valeur de chaque variable, il existe toujours un support dans les voisins (une contrainte `!=` sur quatre couleurs laisse toujours au moins trois choix). AC-3 ne peut rien eliminer.
 
-> **Lecon** : AC-3 sur les domaines initiaux n'est pas toujours utile. Sa puissance apparait surtout **après une assignation**, quand les domaines commencent a se reduire.",,,,,,,,6eb88a100952debc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,cell-16,markdown,fr,3c20bf32a9fa517d,"### AC-3 après une assignation
+> **Lecon** : AC-3 sur les domaines initiaux n'est pas toujours utile. Sa puissance apparait surtout **après une assignation**, quand les domaines commencent a se reduire.",,,,,,,,df1d886fd58850bc,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,cell-16,markdown,fr,63198386c2d96c7a,"### AC-3 après une assignation
 
-Observons ce qui se passe quand on fixe WA = Rouge, puis qu'on applique AC-3.",,,,,,,,3c20bf32a9fa517d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,cell-17,code,fr,4dc11624ec40adbe,"# AC-3 apres assignation WA = Rouge
-csp_aus2 = make_australia_csp()
-domains_aus2 = csp_aus2.copy_domains()
+Observons ce qui se passe quand on fixe CVL = Rouge (le Centre-Val de Loire, le noeud de degree 6 de la carte), puis qu'on applique AC-3.",,,,,,,,63198386c2d96c7a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,cell-17,code,fr,65fa2f7e98625d59,"# AC-3 apres assignation CVL = Rouge
+csp_fr2 = make_france_csp()
+domains_fr2 = csp_fr2.copy_domains()
 
-# Simuler l'assignation WA = Rouge en reduisant le domaine
-domains_aus2['WA'] = ['Rouge']
+# Simuler l'assignation CVL = Rouge en reduisant le domaine
+domains_fr2['CVL'] = ['Rouge']
 
-print(""Domaines apres WA = Rouge :"")
-for var in australia_vars:
-    print(f""  {var:>3} : {domains_aus2[var]}"")
+print(""Domaines apres CVL = Rouge :"")
+for var in france_vars:
+    print(f""  {var:>4} : {domains_fr2[var]}"")
 
 print(""\nExecution de AC-3 :"")
-result2 = ac3(csp_aus2, domains_aus2, verbose=True)
+result2 = ac3(csp_fr2, domains_fr2, verbose=True)
 
 print(f""\nResultat : {'Consistant' if result2 else 'Echec'}"")
 print(""\nDomaines APRES AC-3 :"")
-for var in australia_vars:
-    print(f""  {var:>3} : {domains_aus2[var]}"")",,,,,,,,4dc11624ec40adbe,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,cell-18,markdown,fr,40a12747a8fed005,"### Interpretation : AC-3 après assignation
+for var in france_vars:
+    print(f""  {var:>4} : {domains_fr2[var]}"")",,,,,,,,65fa2f7e98625d59,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,cell-18,markdown,fr,8b999f4b97425e64,"### Interpretation : AC-3 après assignation
 
-**Sortie obtenue** : AC-3 propage l'assignation WA = Rouge et réduit les domaines des **voisins directs** de WA, c'est-a-dire NT et SA (2 revisions effectuees, cf. la sortie ci-dessus). Les autres variables (Q, NSW, V) restent inchangees.
+**Sortie obtenue** : AC-3 propage l'assignation CVL = Rouge et retire Rouge des domaines des **six voisins directs** de CVL — NOR, IDF, PDL, BFC, NAQ et ARA (6 revisions effectuees). Les six autres variables (HDF, GES, BRE, OCC, PACA et la Corse) conservent leurs quatre valeurs.
 
-| Variable | Domaine avant AC-3 | Domaine après AC-3 | Explication |
+| Variable | Domaine avant AC-3 | Domaine apres AC-3 | Explication |
 |----------|-------------------|--------------------|--------------|
-| WA | {Rouge} | {Rouge} | Fixe par l'assignation |
-| NT | {R, V, B} | {V, B} | Voisin de WA : Rouge retire |
-| SA | {R, V, B} | {V, B} | Voisin de WA : Rouge retire |
-| Q | {R, V, B} | {R, V, B} (inchange) | Voisin de NT/SA, mais garde un support pour chaque couleur |
-| NSW, V | {R, V, B} | {R, V, B} (inchange) | Idem : aucune valeur n'y perd son dernier support |
+| CVL | {Rouge} | {Rouge} | Fixe par l'assignation |
+| NOR, IDF, PDL, BFC, NAQ, ARA | {R, V, B, J} | {V, B, J} | Voisins de CVL : Rouge retire |
+| HDF, GES, BRE, OCC, PACA | {R, V, B, J} | {R, V, B, J} (inchange) | Voisins de voisins : chaque couleur garde un support |
+| COR | {R, V, B, J} | {R, V, B, J} (inchange) | Ile isolee : aucun voisin, aucune contrainte |
 
 **Points clés** :
-1. L'assignation de WA se propage a ses voisins directs NT et SA (Rouge retire).
-2. En general, reduire NT et SA *pourrait* declencher d'autres reductions (effet de cascade), mais **seulement** si la reduction supprime le **dernier support** d'une valeur chez un voisin. Ici NT = {V, B} et SA = {V, B} laissent un support a chaque couleur de Q/NSW/V : la cascade s'arrete des le premier niveau (2 revisions).
-3. T (Tasmanie) reste inchangee car elle n'a aucun voisin.
+1. L'assignation de CVL se propage a ses six voisins directs (Rouge retire) : la carte porte 23 frontieres, donc 46 arcs orientes dans la file d'AC-3.
+2. La propagation **s'arrete au premier niveau** ici : retirer Rouge a un voisin ne supprime le dernier support d'aucune couleur ailleurs, car une contrainte `!=` sur quatre couleurs laisse toujours trois choix.
+3. La Corse reste inchangee : elle n'a aucun voisin — c'est la composante isolee du graphe.
 
-> **Observation** : AC-3 après une assignation fait au moins le travail du Forward Checking (reduction des voisins directs) et peut aller plus loin par cascade. Sur cette instance, la propagation s'arrete des le premier niveau, faute de support supprime en aval.",,,,,,,,40a12747a8fed005,,,,,,,,,,,,,,,
+> **Observation** : AC-3 après une assignation fait au moins le travail du Forward Checking (reduction des voisins directs) et peut aller plus loin par cascade. Sur cette instance, la cascade ne se déclenche pas, faute de support supprime en aval.",,,,,,,,8b999f4b97425e64,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,cell-19,markdown,fr,ea032063546321fa,"### Visualisation de la propagation
 
 Visualisons l'état du graphe de contraintes avant et après l'application de AC-3.",,,,,,,,ea032063546321fa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,cell-20,code,fr,f62dcfc398bbb94d,"# Visualisation avant et apres AC-3
-fig, axes = plt.subplots(1, 2, figsize=(16, 7))
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,cell-20,code,fr,9bc0a63ae2fbfe00,"# Visualisation avant et apres AC-3
+fig, axes = plt.subplots(1, 2, figsize=(17, 8))
 
-constraints_list = csp_aus2.get_constraints_list()
+constraints_list = csp_fr2.get_constraints_list()
 
-# Avant AC-3 : domaines initiaux apres assignation WA=Rouge
-domains_before = {v: ['Rouge', 'Vert', 'Bleu'] for v in australia_vars}
-domains_before['WA'] = ['Rouge']
+# Avant AC-3 : domaines initiaux apres assignation CVL=Rouge
+domains_before = {v: ['Rouge', 'Vert', 'Bleu', 'Jaune'] for v in france_vars}
+domains_before['CVL'] = ['Rouge']
 
 for ax, doms, title in [
-    (axes[0], domains_before, ""Avant AC-3 (WA=Rouge fixe)""),
-    (axes[1], domains_aus2, ""Apres AC-3"")
+    (axes[0], domains_before, ""Avant AC-3 (CVL=Rouge fixe)""),
+    (axes[1], domains_fr2, ""Apres AC-3"")
 ]:
     try:
         import networkx as nx
         G = nx.Graph()
-        G.add_nodes_from(australia_vars)
+        G.add_nodes_from(france_vars)
         for c in constraints_list:
             G.add_edge(c[0], c[1])
 
-        # Positions geographiques canoniques (search_helpers.AUSTRALIA_POS) :
+        # Positions geographiques canoniques (search_helpers.FRANCE_REGIONS_POS) :
         # un spring_layout force-directed ne suit aucune geographie et peut
-        # afficher la carte de l'Australie a l'envers (#30636). Le jumeau
+        # afficher la carte a l'envers (#30636). Le jumeau
         # CSP-02-Consistency-Rust place deja les etats a la main.
-        pos = AUSTRALIA_POS
+        pos = FRANCE_REGIONS_POS
 
         colors = []
         for v in G.nodes():
             if len(doms[v]) == 1:
                 colors.append('#90EE90')  # Assigne / domaine singleton
-            elif len(doms[v]) < 3:
+            elif len(doms[v]) < 4:
                 colors.append('#FFD700')  # Domaine reduit
             else:
                 colors.append('#ADD8E6')  # Domaine complet
 
         nx.draw(G, pos, ax=ax, with_labels=True, node_color=colors,
-                node_size=900, font_size=10, font_weight='bold',
+                node_size=800, font_size=10, font_weight='bold',
                 edge_color='gray', width=1.5)
 
         for v in G.nodes():
@@ -3747,7 +3772,7 @@ for ax, doms, title in [
             dom_str = str(doms[v])
             if len(dom_str) > 25:
                 dom_str = f""|D|={len(doms[v])}""
-            ax.text(x, y - 0.15, dom_str, ha='center', fontsize=7,
+            ax.text(x, y - 0.18, dom_str, ha='center', fontsize=7,
                     bbox=dict(boxstyle='round,pad=0.2', facecolor='wheat', alpha=0.5))
 
         ax.set_title(title, fontsize=12, fontweight='bold')
@@ -3761,20 +3786,20 @@ legend_items = [
     mpatches.Patch(facecolor='#ADD8E6', edgecolor='black', label='Domaine complet'),
 ]
 fig.legend(handles=legend_items, loc='lower center', ncol=3, fontsize=10)
-plt.suptitle(""Propagation AC-3 sur la coloration de l'Australie"",
+plt.suptitle(""Propagation AC-3 sur la coloration des 13 regions metropolitaines"",
              fontsize=14, fontweight='bold')
 plt.tight_layout(rect=[0, 0.06, 1, 0.95])
-plt.show()",,,,,,,,f62dcfc398bbb94d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,cell-21,markdown,fr,ef1e204d31935ad6,"### Interpretation : visualisation de la propagation
+plt.show()",,,,,,,,9bc0a63ae2fbfe00,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,cell-21,markdown,fr,a74c660bc44f8360,"### Interpretation : visualisation de la propagation
 
-**Sortie obtenue** : la comparaison visuelle montre l'effet de AC-3 sur cette instance — après l'assignation WA = Rouge, les domaines de NT et SA passent à {Vert, Bleu} (nœuds jaunes) tandis que Q, NSW, V et T conservent leurs trois valeurs et que WA n'apparaît qu'avec sa valeur assignée (nœud vert).
+**Sortie obtenue** : la comparaison visuelle montre l'effet de AC-3 sur cette instance — après l'assignation CVL = Rouge, les domaines de NOR, IDF, PDL, BFC, NAQ et ARA passent à {Vert, Bleu, Jaune} (nœuds jaunes) tandis que HDF, GES, BRE, OCC, PACA et la Corse conservent leurs quatre valeurs (nœuds bleus) et que CVL n'apparaît qu'avec sa valeur assignée (nœud vert).
 
 **Points clés** :
 1. Les noeuds verts (singleton) representent les variables dont le domaine est réduit a une seule valeur
 2. Les noeuds jaunes montrent les variables dont le domaine a ete partiellement réduit
-3. Sur cette instance, l'assignation de WA réduit directement NT et SA (Rouge retire) ; la propagation **s'arrete la**, car NT = {V, B} et SA = {V, B} laissent encore un support a Q, NSW et V. AC-3 peut propager plus loin sur d'autres instances, quand une reduction supprime le dernier support d'une valeur chez un voisin et declenche de nouvelles revisions.
+3. Sur cette instance, l'assignation de CVL réduit directement ses six voisins (Rouge retire) ; la propagation **s'arrete la**, car une valeur retiree a un voisin ne supprime le support d'aucune autre couleur chez les voisins de voisins. AC-3 peut propager plus loin sur d'autres instances, quand une réduction supprime le dernier support d'une valeur chez un voisin et declenche de nouvelles revisions.
 
-> **Résultat important** : dans certains cas, AC-3 seul peut résoudre le CSP completement (quand tous les domaines deviennent des singletons). Sinon, il faut combiner AC-3 avec le backtracking.",,,,,,,,ef1e204d31935ad6,,,,,,,,,,,,,,,
+> **Résultat important** : dans certains cas, AC-3 seul peut résoudre le CSP completement (quand tous les domaines deviennent des singletons). Sinon, il faut combiner AC-3 avec le backtracking.",,,,,,,,a74c660bc44f8360,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,cell-22,markdown,fr,c6c17d203e2acb8a,"### AC-3 peut-il résoudre un CSP seul ?
 
 Testons sur un exemple ou AC-3 suffit a trouver la solution : un petit CSP fortement contraint.",,,,,,,,c6c17d203e2acb8a,,,,,,,,,,,,,,,
@@ -3971,16 +3996,16 @@ def ac3_with_animation(csp, animator=None):
 
 
 print(""Animateur AC-3 pret."")",,,,,,,,5ae93524c825c2a6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,8df62d59,markdown,fr,d2d77e963d5989c2,Exemple d'animation AC-3 sur la carte d'Australie,,,,,,,,d2d77e963d5989c2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,ghrjeojlay,code,fr,798e13195dcbdb53,"# Exemple d'animation AC-3 sur la carte d'Australie
-print(""=== Animation AC-3 sur la coloration d'Australie ===\n"")
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,8df62d59,markdown,fr,6117dff292377e9b,Exemple d'animation AC-3 sur la carte des 13 régions,,,,,,,,6117dff292377e9b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,ghrjeojlay,code,fr,0853cbd9e53821ee,"# Exemple d'animation AC-3 sur la carte des 13 regions metropolitaines
+print(""=== Animation AC-3 sur la coloration des 13 regions ===\n"")
 
-# Utiliser le CSP de l'Australie deja defini
-au_csp = make_australia_csp()
+# Utiliser le CSP des 13 regions deja defini
+fr_csp = make_france_csp()
 
 # Executer AC-3 avec animation
 animator = AC3Animator()
-success, domains, animator = ac3_with_animation(au_csp, animator)
+success, domains, animator = ac3_with_animation(fr_csp, animator)
 
 print(f""AC-3 reussi : {success}"")
 print(f""Domaines reduits :"")
@@ -4002,8 +4027,8 @@ ax.grid(True, alpha=0.3)
 plt.tight_layout()
 plt.show()
 
-print(f""\nNombre d'etats captures : {len(animator.states)}"")",,,,,,,,798e13195dcbdb53,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,fa1651a3,markdown,fr,bce6cccf7dd7df9b,"**Lecture — animation AC-3.** L'animation déroule 19 états capturés de la file d'arcs sur la coloration de l'Australie, et les domaines affichés restent {Rouge, Vert, Bleu} pour les sept variables : sans assignation préalable, AC-3 ne réduit aucun domaine sur cette instance, ce qui confirme la lecture de la section « AC-3 sans assignation préalable ». La figure jointe retrace la taille de la file d'arcs à chaque étape, jusqu'à son épuisement ; le message `AC-3 reussi : True` confirme que le fixpoint est atteint sans domaine vide.",,,,,,,,bce6cccf7dd7df9b,,,,,,,,,,,,,,,
+print(f""\nNombre d'etats captures : {len(animator.states)}"")",,,,,,,,0853cbd9e53821ee,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,fa1651a3,markdown,fr,20319e2de827cb67,"**Lecture — animation AC-3.** L'animation déroule 47 états capturés de la file d'arcs sur la coloration des 13 régions (46 arcs orientes pour 23 frontières, plus l'état initial), et les domaines affichés restent {Rouge, Vert, Bleu, Jaune} pour les treize variables : sans assignation préalable, AC-3 ne réduit aucun domaine sur cette instance, ce qui confirme la lecture de la section « AC-3 sans assignation préalable ». La figure jointe retrace la taille de la file d'arcs à chaque étape, jusqu'à son épuisement ; le message `AC-3 reussi : True` confirme que le fixpoint est atteint sans domaine vide.",,,,,,,,20319e2de827cb67,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,xql0p2h6dl,markdown,fr,1dadc2428d42c38d,"### Comparaison AC-3 vs AC-4
 
 | Critere | AC-3 | AC-4 |
@@ -4026,7 +4051,7 @@ MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,xql0p2h6dl,ma
 
 Cependant, AC-4 a une overhead memoire et implementation plus complexe.",,,,,,,,1dadc2428d42c38d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,d4293646,markdown,fr,86e61c3ddfefba16,"**Lecture — comparaison AC-3 vs AC-4.** Le tableau lit le compromis entre les deux algorithmes : AC-4 abaisse la complexité pire cas de O(e·d³) à O(e·d²) et évite les révisions inutiles, mais au prix d'un espace mémoire O(e·d²) contre O(e) et d'une implémentation nettement plus complexe — AC-3 reste le choix généraliste, retenu par la plupart des solveurs dont OR-Tools, tandis qu'AC-4 vise les très gros CSP à nombreuses révisions redondantes.",,,,,,,,86e61c3ddfefba16,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,tlxcmhaidl,code,fr,c0c85b764606ec3d,"# Benchmark simplifie : nombre de revisions d'arcs
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,tlxcmhaidl,code,fr,2b0417782189f01b,"# Benchmark simplifie : nombre de revisions d'arcs
 def benchmark_ac3_vs_simple(csp, iterations=10):
     """"""Compare le nombre de revisions d'arcs entre AC-3 et une version naive.""""""
     
@@ -4059,15 +4084,15 @@ def benchmark_ac3_vs_simple(csp, iterations=10):
     
     return total_revisions / iterations
 
-# Benchmark sur la carte d'Australie
-au_csp_bench = make_australia_csp()
-avg_revisions = benchmark_ac3_vs_simple(au_csp_bench)
-print(f""\nBenchmark AC-3 sur l'Australie :"")
+# Benchmark sur la carte des 13 regions metropolitaines
+fr_csp_bench = make_france_csp()
+avg_revisions = benchmark_ac3_vs_simple(fr_csp_bench)
+print(f""\nBenchmark AC-3 sur les 13 regions :"")
 print(f""  Nombre moyen de revisions d'arcs : {avg_revisions:.1f}"")
-print(f""  Nombre d'arcs initial : {sum(len(au_csp_bench.neighbors[v]) for v in au_csp_bench.variables)}"")",,,,,,,,c0c85b764606ec3d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,g5zmk00nuqu,markdown,fr,ff93c13a2de01e37,"### Interpretation : AC-3 vs AC-4
+print(f""  Nombre d'arcs initial : {sum(len(fr_csp_bench.neighbors[v]) for v in fr_csp_bench.variables)}"")",,,,,,,,2b0417782189f01b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,g5zmk00nuqu,markdown,fr,5cf2160e028e6b6d,"### Interpretation : AC-3 vs AC-4
 
-**Sortie obtenue** : sur la carte d'Australie, AC-3 effectue en moyenne 18,0 révisions d'arcs pour 18 arcs initiaux dans le graphe — chaque arc n'est révisé qu'environ une fois en moyenne, la propagation atteint vite son fixpoint sur cette instance, un ordre de grandeur cohérent avec les 2 révisions du chemin linéaire A-B-C.
+**Sortie obtenue** : sur la carte des 13 régions, AC-3 traite en moyenne 46,0 arcs pour 46 arcs initiaux dans le graphe — chaque arc est révisé environ une fois, la propagation atteint vite son fixpoint sur cette instance, un ordre de grandeur cohérent avec les 2 révisions du chemin linéaire A-B-C.
 
 **Quand utiliser AC-3 ?**
 - La plupart des cas pratiques
@@ -4079,8 +4104,7 @@ MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,g5zmk00nuqu,m
 - Quand la complexité pire cas est critique
 - Implementation avec des structures de données persistantes
 
-**En pratique** : AC-3 est souvent suffisant et est l'algorithme par defaut dans la plupart des solveurs CSP (y compris OR-Tools).
-",,,,,,,,ff93c13a2de01e37,,,,,,,,,,,,,,,
+**En pratique** : AC-3 est souvent suffisant et est l'algorithme par defaut dans la plupart des solveurs CSP (y compris OR-Tools).",,,,,,,,5cf2160e028e6b6d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,b1b042g5n7,markdown,fr,2dad07eaaa34a51a,"### 3.5 AC-3 vs AC-4 : Comparaison des algorithmes de consistance d'arc
 
 AC-3 n'est pas le seul algorithme pour etablir la consistance d'arc. Voici une comparaison avec **AC-4**, une alternative optimisee pour certains cas.
@@ -4180,7 +4204,7 @@ print(""Backtracking avec Forward Checking defini."")",,,,,,,,0eca6b8f0612a172,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,cell-27,markdown,fr,acdb295a6955a1a8,"### Trace du Forward Checking sur la coloration
 
 Observons pas a pas comment le Forward Checking réduit les domaines au fur et a mesure des assignations.",,,,,,,,acdb295a6955a1a8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,cell-28,code,fr,79bab9184ae29e7f,"# Trace detaillee du Forward Checking
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,cell-28,code,fr,8201e76f53379983,"# Trace detaillee du Forward Checking
 def fc_trace(csp, verbose=True):
     """"""Forward Checking avec trace des domaines a chaque etape.""""""
     assignment = {}
@@ -4202,12 +4226,12 @@ def fc_trace(csp, verbose=True):
                 if verbose:
                     indent = ""  "" * depth
                     status = ""OK"" if success else ""ECHEC (domaine vide)""
-                    print(f""{indent}Assigner {var} = {val} [{status}]"")
+                    # Domaines restants, sur la ligne de l'etape : meme trace que le jumeau Rust
+                    ligne = f""{indent}Assigner {var} = {val} [{status}]""
                     if success:
-                        # Afficher les domaines restants
                         unassigned = [v for v in csp.variables if v not in assignment]
-                        for u in unassigned:
-                            print(f""{indent}  D({u}) = {domains[u]}"")
+                        ligne += """".join(f"" | D({u}) = {domains[u]}"" for u in unassigned)
+                    print(ligne)
 
                 if success:
                     if solve(depth + 1):
@@ -4221,16 +4245,16 @@ def fc_trace(csp, verbose=True):
     found = solve(0)
     return assignment if found else None
 
-# Executer sur la coloration de l'Australie
-csp_fc = make_australia_csp()
-print(""Forward Checking - Coloration de l'Australie"")
+# Executer sur la coloration des 13 regions metropolitaines
+csp_fc = make_france_csp()
+print(""Forward Checking - Coloration des 13 regions metropolitaines"")
 print(""="" * 55)
 sol_fc = fc_trace(csp_fc)
 print(f""\nSolution : {sol_fc}"")
-print(f""Assignations : {csp_fc.n_assigns}"")",,,,,,,,79bab9184ae29e7f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,cell-29,markdown,fr,6dceca74d300792e,"### Interpretation : trace du Forward Checking
+print(f""Assignations : {csp_fc.n_assigns}"")",,,,,,,,8201e76f53379983,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,cell-29,markdown,fr,b982e372f6385696,"### Interpretation : trace du Forward Checking
 
-**Sortie obtenue** : la trace enchaîne sept assignations — WA = Rouge, NT = Vert, SA = Bleu, Q = Rouge, NSW = Vert, V = Rouge, T = Rouge — en réduisant à chaque pas les domaines des voisins (D(NT) = [Vert, Bleu] après WA = Rouge, D(SA) = [Bleu] après NT = Vert), et se termine par `Assignations : 7` avec la solution {'WA': 'Rouge', 'NT': 'Vert', 'SA': 'Bleu', 'Q': 'Rouge', 'NSW': 'Vert', 'V': 'Rouge', 'T': 'Rouge'} : le Forward Checking colore la carte en une seule descente, sans échec intermédiaire.
+**Sortie obtenue** : la trace enchaîne treize assignations — HDF = Rouge, NOR = Vert, IDF = Bleu, GES = Vert, CVL = Rouge, BFC = Jaune, PDL = Bleu, BRE = Rouge, NAQ = Vert, ARA = Bleu, OCC = Rouge, PACA = Vert, COR = Rouge — en réduisant à chaque pas les domaines des voisins (D(NOR) = [Vert, Bleu, Jaune] après HDF = Rouge, D(BFC) = [Jaune] après CVL = Rouge), et se termine par `Assignations : 13` avec la solution {'HDF': 'Rouge', 'NOR': 'Vert', 'IDF': 'Bleu', 'GES': 'Vert', 'CVL': 'Rouge', 'BFC': 'Jaune', 'PDL': 'Bleu', 'BRE': 'Rouge', 'NAQ': 'Vert', 'ARA': 'Bleu', 'OCC': 'Rouge', 'PACA': 'Vert', 'COR': 'Rouge'} : le Forward Checking colorie la carte en une seule descente, sans échec intermédiaire.
 
 La trace montre comment les domaines se reduisent a chaque assignation.
 
@@ -4247,7 +4271,7 @@ La trace montre comment les domaines se reduisent a chaque assignation.
 | Coût par assignation | $O(\text{voisins assignes})$ | $O(\text{voisins} \times \vert D\vert)$ |
 | Noeuds explores | Plus | Moins |
 
-> **Intuition** : le Forward Checking ""regarde un coup d'avance"" en verifiant que chaque voisin a encore au moins une valeur viable.",,,,,,,,6dceca74d300792e,,,,,,,,,,,,,,,
+> **Intuition** : le Forward Checking ""regarde un coup d'avance"" en verifiant que chaque voisin a encore au moins une valeur viable.",,,,,,,,b982e372f6385696,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,cell-30,markdown,fr,7460a3d24aa81a7b,"***
 
 ## 5. MAC - Maintaining Arc Consistency (~8 min)
@@ -5265,13 +5289,15 @@ Une contrainte globale comme `AllDifferent(x1, x2, ..., xn)` pourrait etre decom
 - Parallélisme multi-thread
 
 C'est aujourd'hui l'un des solveurs CP les plus performants au monde, regulierement classe premier dans les competitions MiniZinc.",,,,,,,,8c9b6b9a04f878c9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,imports,code,fr,783d1917ec77578c,"# Imports pour tout le notebook
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,imports,code,fr,17d7260c4835c87d,"# Imports pour tout le notebook
 import sys
 import time
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 from itertools import permutations, combinations
+import pandas as pd
+from IPython.display import display
 
 # python-constraint (CSP academique)
 try:
@@ -5295,7 +5321,7 @@ from search_helpers import benchmark_table
 
 print(f""python-constraint : {'OK' if HAS_CONSTRAINT else 'MANQUANT'}"")
 print(f""OR-Tools          : {'OK' if HAS_ORTOOLS else 'MANQUANT'}"")
-print(""Imports OK"")",,,,,,,,783d1917ec77578c,,,,,,,,,,,,,,,
+print(""Imports OK"")",,,,,,,,17d7260c4835c87d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,section-2-global,markdown,fr,e44daf93f78ab46c,"***
 
 ## 2. Contraintes globales (~10 min)
@@ -5319,7 +5345,7 @@ Considerons 3 variables $x_1, x_2, x_3$ avec domaines $\{1, 2\}, \{1, 2\}, \{1, 
 Le propagateur AllDifferent (base sur le **theoreme de Hall** et le couplage maximal dans un graphe biparti) detecte immediatement cette inconsistance.
 
 **Exemple concret** : dans un Sudoku, chaque ligne, colonne et bloc 3x3 est une contrainte AllDifferent sur 9 variables.",,,,,,,,ad2c0c84c9d63c22,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,alldiff-demo,code,fr,6853731e3a37901c,"# Demonstration AllDifferent : Sudoku simplifie (4x4)
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,alldiff-demo,code,fr,78b32294701660e4,"# Demonstration AllDifferent : Sudoku simplifie (4x4)
 # Comparaison python-constraint vs decomposition binaire
 
 if HAS_CONSTRAINT:
@@ -5362,37 +5388,43 @@ if HAS_CONSTRAINT:
     solutions_global = p_global.getSolutions()
     t_global = (time.time() - start) * 1000
     
-    print(""Mini-Sudoku 4x4 avec AllDifferent"")
-    print(""="" * 40)
+    # Ce que recouvre une AllDifferent : chaque unite de 4 cases vaut C(4, 2) = 6 paires
+    # binaires, et une paire qui partage a la fois une ligne (ou une colonne) et un bloc
+    # ne compte qu'une fois.
+    unites = [[(r, c) for c in range(4)] for r in range(4)]
+    unites += [[(r, c) for r in range(4)] for c in range(4)]
+    unites += [[(2 * br + r, 2 * bc + c) for r in range(2) for c in range(2)]
+               for br in range(2) for bc in range(2)]
+    paires_binaires = {frozenset((a, b)) for unite in unites
+                       for a, b in combinations(unite, 2)}
+    print(f""{len(unites)} contraintes AllDifferent, soit {len(paires_binaires)} paires binaires distinctes"")
     print(f""Solutions trouvees : {len(solutions_global)}"")
     print(f""Temps : {t_global:.2f} ms"")
     
     if solutions_global:
         sol = solutions_global[0]
-        print(""\nPremiere solution :"")
-        for r in range(4):
-            row = [str(sol[(r, c)]) for c in range(4)]
-            sep = "" | "" if True else "" ""
-            print(f""  {row[0]} {row[1]} | {row[2]} {row[3]}"")
-            if r == 1:
-                print(f""  --+--"")
+        print(""Premiere solution :"")
+        grille = pd.DataFrame([[sol[(r, c)] for c in range(4)] for r in range(4)],
+                              index=[f""Ligne {r + 1}"" for r in range(4)],
+                              columns=[f""Colonne {c + 1}"" for c in range(4)])
+        display(grille)
 else:
-    print(""python-constraint requis pour cette cellule."")",,,,,,,,6853731e3a37901c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,alldiff-interp,markdown,fr,12d7fad9d7580b73,"### Interpretation : AllDifferent sur le Mini-Sudoku
+    print(""python-constraint requis pour cette cellule."")",,,,,,,,78b32294701660e4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,alldiff-interp,markdown,fr,eeb2dcdeb2847e85,"### Interpretation : AllDifferent sur le Mini-Sudoku
 
 **Sortie obtenue** : le mini-Sudoku 4x4 est resolu avec les contraintes AllDifferent.
 
 | Aspect | Valeur | Signification |
 |--------|--------|---------------|
-| Contraintes AllDifferent | 12 | 4 lignes + 4 colonnes + 4 blocs 2x2 |
-| Contraintes binaires equivalentes | 56 | paires de cases distinctes partageant une ligne, une colonne ou un bloc (une paire ligne-bloc ou colonne-bloc n'est comptee qu'une fois ; la somme directe $12 \times \binom{4}{2} = 72$ les compterait deux fois) |
-| Solutions | Variable | Depend des indices donnes |
+| Contraintes AllDifferent | 12 | 4 lignes + 4 colonnes + 4 blocs 2x2 ; comptées par la cellule |
+| Contraintes binaires equivalentes | 56 | paires de cases distinctes partageant une ligne, une colonne ou un bloc, comptées par la cellule dans `paires_binaires` (une paire ligne-bloc ou colonne-bloc n'est comptee qu'une fois ; la somme directe $12 \times \binom{4}{2} = 72$ les compterait deux fois) |
+| Solutions | 18 | Affiché par la cellule ; ce nombre ne dépend que des quatre indices fixés dans le code |
 
 **Points clés** :
 1. La modélisation AllDifferent est **concise** : 12 contraintes au lieu de 56 paires distinctes
 2. Le propagateur AllDifferent est **plus fort** que la décomposition binaire
 3. Pour un Sudoku 9x9, la différence est encore plus marquee : 27 AllDifferent vs 810 paires distinctes
-",,,,,,,,12d7fad9d7580b73,,,,,,,,,,,,,,,
+",,,,,,,,eeb2dcdeb2847e85,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,cumulative-intro,markdown,fr,22ee9bf26cacff11,"### 2.2 Cumulative : ordonnancement sous contraintes de ressources
 
 La contrainte `Cumulative(starts, durations, demands, capacity)` impose que la somme des demandes des tâches en cours a chaque instant ne depasse pas la capacité.
@@ -5402,7 +5434,7 @@ $$\forall t : \sum_{i : s_i \leq t < s_i + d_i} r_i \leq C$$
 Ou $s_i$ est le debut, $d_i$ la durée, $r_i$ la demande de la tâche $i$, et $C$ la capacité.
 
 **Exemple** : 4 tâches a planifier sur 2 machines.",,,,,,,,22ee9bf26cacff11,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,cumulative-demo,code,fr,169005e59d5cc9ad,"# Demonstration Cumulative : ordonnancement de 4 taches sur 2 machines
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,cumulative-demo,code,fr,345f9dfd45f46b58,"# Demonstration Cumulative : ordonnancement de 4 taches sur 2 machines
 
 # Taches : (nom, duree, ressource_requise)
 tasks = [
@@ -5446,23 +5478,18 @@ if HAS_ORTOOLS:
     solver.parameters.num_search_workers = 1
     status = solver.solve(model)
     
-    print(""Ordonnancement de 4 taches sur 2 machines"")
-    print(""="" * 50)
     print(f""Statut : {solver.status_name(status)}"")
     print(f""Makespan optimal : {solver.value(makespan)} unites de temps"")
-    print()
-    
+
     schedule = {}
-    print(f""{'Tache':<8} {'Debut':>6} {'Fin':>6} {'Duree':>6}"")
-    print(""-"" * 30)
     for name, duration, demand in tasks:
-        s = solver.value(starts[name])
-        e = solver.value(ends[name])
-        schedule[name] = (s, e, duration)
-        print(f""{name:<8} {s:>6} {e:>6} {duration:>6}"")
+        schedule[name] = (solver.value(starts[name]), solver.value(ends[name]), duration)
+    display(pd.DataFrame(
+        [{""Tache"": name, ""Debut"": s, ""Fin"": e, ""Duree"": d} for name, (s, e, d) in schedule.items()]
+    ).set_index(""Tache""))
 else:
     print(""OR-Tools requis pour cette cellule."")
-    schedule = {""A"": (0, 3, 3), ""B"": (0, 2, 2), ""C"": (2, 6, 4), ""D"": (3, 5, 2)}",,,,,,,,169005e59d5cc9ad,,,,,,,,,,,,,,,
+    schedule = {""A"": (0, 3, 3), ""B"": (0, 2, 2), ""C"": (2, 6, 4), ""D"": (3, 5, 2)}",,,,,,,,345f9dfd45f46b58,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,s8zo94of1fc,markdown,fr,18fe2f6fd9f34282,"***
 ### Interprétation : ce que la contrainte Cumulative modélise
 
@@ -5536,7 +5563,7 @@ MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,circuit-intro,ma
 La contrainte `Circuit(next)` impose que les variables `next[i]` definissent un unique cycle passant par tous les noeuds. Si `next[i] = j`, alors le successeur du noeud $i$ dans le cycle est $j$.
 
 C'est la contrainte cle pour modéliser le **Problème du Voyageur de Commerce** (TSP) : trouver le circuit le plus court passant par toutes les villes.",,,,,,,,0b37cd97830410d7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,circuit-demo,code,fr,47ef79cf993e71c1,"# Demonstration : contrainte Circuit (cycle hamiltonien) pour le TSP
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,circuit-demo,code,fr,89ea773fbcb3a61d,"# Demonstration : contrainte Circuit (cycle hamiltonien) pour le TSP
 # La contrainte Circuit impose un unique cycle passant par tous les noeuds.
 # On modelise chaque arc (i -> j) par un booleen active, et on minimise la distance totale.
 
@@ -5580,10 +5607,7 @@ if HAS_ORTOOLS:
     solver.parameters.num_search_workers = 1
     status = solver.solve(model)
 
-    print('Contrainte Circuit : TSP a 5 villes (OR-Tools)')
-    print('=' * 50)
     print(f'Statut : {solver.status_name(status)}')
-    print()
 
     if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         # Reconstruction du tour en partant de la ville 0 (Paris)
@@ -5597,15 +5621,14 @@ if HAS_ORTOOLS:
         tour_str = ' -> '.join(cities[i] for i in order) + ' -> ' + cities[order[0]]
         print(f'Tour optimal : {tour_str}')
         print(f'Distance totale : {total} km')
-        print()
-        print('Successeurs (next[i]) :')
-        for i in range(n):
-            print(f'  {cities[i]:>10} -> {cities[solver.value(next_var[i])]}')
+        successeurs = pd.Series([cities[solver.value(v)] for v in next_var],
+                                index=pd.Index(cities, name='Ville'), name='Successeur')
+        display(successeurs.to_frame())
     else:
         print('Aucun tour trouve (instance infaisable).')
 else:
-    print('OR-Tools requis pour cette cellule.')",,,,,,,,47ef79cf993e71c1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,circuit-interp,markdown,fr,f7d949f211c5a433,"### Interpretation : la contrainte Circuit resout le TSP
+    print('OR-Tools requis pour cette cellule.')",,,,,,,,89ea773fbcb3a61d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,circuit-interp,markdown,fr,0a870eee1290c0d0,"### Interpretation : la contrainte Circuit resout le TSP
 
 **Sortie obtenue** : le solveur trouve un **tour optimal** passant par les 5 villes. La contrainte `Circuit` elimine automatiquement les sous-tours, et l'objectif `minimize` selectionne le circuit de distance totale minimale.
 
@@ -5616,21 +5639,21 @@ MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,circuit-interp,m
 | Distance totale | 2460 km | Somme des arcs du circuit |
 | Tours possibles | $(5-1)!/2 = 12$ | Petite instance, mais NP-difficile en general |
 
-**À noter.** Ce TSP admet **plusieurs tours optimaux équivalents** (2460 km) : par exemple Paris -> Lille -> Bordeaux -> Marseille -> Lyon -> Paris totalise aussi 225 + 810 + 645 + 315 + 465 = 2460 km. Le solveur en retourne un seul (celui affiché ci-dessus) ; pour le relire sans ambiguïté, on suit les `Successeurs (next[i])` imprimés par la cellule.
+**À noter.** Ce TSP admet **plusieurs tours optimaux équivalents** (2460 km) : par exemple Paris -> Lille -> Bordeaux -> Marseille -> Lyon -> Paris totalise aussi 225 + 810 + 645 + 315 + 465 = 2460 km. Le solveur en retourne un seul (celui affiché ci-dessus) ; pour le relire sans ambiguïté, on suit la table des successeurs affichée par la cellule.
 
 **Points clés** :
 1. La contrainte `Circuit` garantit un **unique cycle hamiltonien** sans sous-tours, en une seule contrainte globale.
 2. Chaque arc $(i \to j)$ est modelise par un **booléen actif** : la forme correcte de l'API OR-Tools est `model.add_circuit(arcs)` ou `arcs` est une liste de triplets `(depart, arrivee, litteral_booleen)`.
 3. La liaison `model.add(next_var[i] == j).only_enforce_if(active)` reflete l'arc actif dans la variable entiere `next_var`, lisible pour reconstruire le tour.
 4. Sans contrainte globale, il faudrait ajouter des contraintes d'elimination de sous-tours (formulation MTZ ou DFJ), nettement plus verbeuses.
-5. Pour de grandes instances, on combine `Circuit` avec LNS (section 5).",,,,,,,,f7d949f211c5a433,,,,,,,,,,,,,,,
+5. Pour de grandes instances, on combine `Circuit` avec LNS (section 5).",,,,,,,,0a870eee1290c0d0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,table-intro,markdown,fr,978724458b1bab88,"### 2.4 Table : contraintes extensionnelles
 
 La contrainte `Table(vars, tuples)` impose que les valeurs des variables correspondent a l'un des tuples autorises (ou interdits). C'est utile pour :
 - Des règles metier complexes qui ne se decomposent pas en contraintes simples
 - Des tables de compatibilite (ex : composants electroniques, emplois du temps)
 - Des contraintes apprises a partir de données",,,,,,,,978724458b1bab88,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,table-demo,code,fr,8acb1c634486b62c,"# Demonstration Table : compatibilite de composants
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,table-demo,code,fr,0f027532eb42a404,"# Demonstration Table : compatibilite de composants
 # Trois composants (CPU, RAM, Carte mere) avec des combinaisons compatibles
 
 if HAS_ORTOOLS:
@@ -5679,18 +5702,15 @@ if HAS_ORTOOLS:
     solver.parameters.enumerate_all_solutions = True
     status = solver.solve(model, callback)
     
-    print(""Compatibilite de composants PC (contrainte Table)"")
-    print(""="" * 55)
     print(f""Espace total sans contraintes : {4 * 4 * 4} = 64 combinaisons"")
     print(f""Combinaisons compatibles      : {len(callback._solutions)}"")
     print(f""Reduction                     : {100 - len(callback._solutions)/64*100:.0f}%"")
-    print()
-    print(f""{'CPU':<15} {'RAM':<12} {'Carte mere':<12}"")
-    print(""-"" * 40)
-    for c, r, m in sorted(callback._solutions):
-        print(f""{cpu_names[c]:<15} {ram_names[r]:<12} {mb_names[m]:<12}"")
+    display(pd.DataFrame(
+        [{""CPU"": cpu_names[c], ""RAM"": ram_names[r], ""Carte mere"": mb_names[m]}
+         for c, r, m in sorted(callback._solutions)]
+    ))
 else:
-    print(""OR-Tools requis pour cette cellule."")",,,,,,,,8acb1c634486b62c,,,,,,,,,,,,,,,
+    print(""OR-Tools requis pour cette cellule."")",,,,,,,,0f027532eb42a404,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,table-interp,markdown,fr,8f9cf667962e1011,"### Interpretation : contrainte Table
 
 **Sortie obtenue** : sur 64 combinaisons possibles, seules 24 sont compatibles.
@@ -5733,10 +5753,10 @@ Google OR-Tools CP-SAT est un solveur de **programmation par contraintes** base 
 | `CpSolver()` | Créer un solveur |
 | `solver.solve(model)` | Résoudre |
 | `solver.value(var)` | Lire une valeur |",,,,,,,,41e09322b449a9f0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,nqueens-cpsat-intro,markdown,fr,051e77f3451d5fcd,"### 3.1 N-Reines avec CP-SAT
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,nqueens-cpsat-intro,markdown,fr,d47a99bd492f0d36,"### 3.1 N-Reines avec CP-SAT
 
-Resolvons le problème des N-Reines avec OR-Tools et comparons la performance avec notre backtracking des notebooks précédents.",,,,,,,,051e77f3451d5fcd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,nqueens-cpsat,code,fr,d80d03b11b2cd57e,"def solve_nqueens_cpsat(n, find_all=False):
+Resolvons le problème des N-Reines avec OR-Tools et mesurons comment son temps de résolution croît avec N.",,,,,,,,d47a99bd492f0d36,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,nqueens-cpsat,code,fr,0f2925f01a8ddec1,"def solve_nqueens_cpsat(n, find_all=False):
     """"""Resout le probleme des N-Reines avec OR-Tools CP-SAT.""""""
     if not HAS_ORTOOLS:
         print(""OR-Tools requis."")
@@ -5785,10 +5805,8 @@ MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,nqueens-cpsat,co
 # Resoudre N-Reines pour N = 8
 sol_8, count_8, time_8 = solve_nqueens_cpsat(8)
 
-print(""N-Reines avec CP-SAT"")
-print(""="" * 40)
 print(f""N = 8 : solution trouvee en {time_8:.2f} ms"")
-print(f""Solution : {sol_8}"")",,,,,,,,d80d03b11b2cd57e,,,,,,,,,,,,,,,
+print(f""Solution : {sol_8}"")",,,,,,,,0f2925f01a8ddec1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,22jzbure7v3,markdown,fr,7fc634416e363136,"***
 ### Interprétation : N-Reines avec CP-SAT
 
@@ -5799,26 +5817,19 @@ Ce code montre l'élégance de la modélisation CP-SAT par rapport au backtracki
 
 Le solveur CP-SAT gère automatiquement la propagation et le branchement, trouvant rapidement des solutions même pour N=50 ou plus, là où le backtracking manuel serait lent.
 ",,,,,,,,7fc634416e363136,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,nqueens-scale,code,fr,3a0c6f534e90d3ba,"# Montee en echelle : N = 8 a N = 100
-print(""Montee en echelle : temps pour trouver UNE solution"")
-print(""="" * 50)
-print(f""{'N':>6} {'Temps (ms)':>12} {'Solution':>10}"")
-print(""-"" * 35)
-
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,nqueens-scale,code,fr,ea2ac65e0bd79660,"# Montee en echelle : N = 8 a N = 100
 scale_results = []
 for n in [8, 12, 20, 30, 50, 75, 100]:
     sol, count, t = solve_nqueens_cpsat(n)
     found = ""Oui"" if sol else ""Non""
-    scale_results.append((n, t, found))
-    print(f""{n:>6} {t:>12.2f} {found:>10}"")
+    scale_results.append({""N"": n, ""Temps (ms)"": round(t, 2), ""Solution"": found})
 
-print()
-print(""Comparaison avec notre backtracking (CSP-1) :"")
-print(""  - Backtracking + MRV : N=12 peut prendre des secondes"")
-print(""  - CP-SAT : N=100 en quelques millisecondes"")",,,,,,,,3a0c6f534e90d3ba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,nqueens-scale-interp,markdown,fr,9df036b6a876d933,"### Interpretation : CP-SAT vs backtracking
+display(pd.DataFrame(scale_results).set_index(""N""))",,,,,,,,ea2ac65e0bd79660,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,nqueens-scale-interp,markdown,fr,ab9d6563dc97cb55,"### Interpretation : CP-SAT vs backtracking
 
 **Sortie obtenue** : le temps de resolution croit (Runtime *machine-dep*) de N=8 a N=100. CP-SAT reste praticable jusqu'a N=100 (Runtime *machine-dep*), la ou le backtracking devient intraitable.
+
+Le tableau de la cellule ne mesure que CP-SAT. Le backtracking de CSP-1 n'est pas relancé dans ce carnet : la colonne « estimation » ci-dessous reste une estimation, pas une mesure de cette cellule.
 
 | N | CP-SAT (ms, mesure) | Backtracking + MRV (estimation) | Verdict |
 |---|---------------------|--------------------------------|---------|
@@ -5834,24 +5845,23 @@ MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,nqueens-scale-in
 4. **Propagation** : chaque assignation declenche des propagations en chaîne très efficaces
 
 > **Note methodologique -- separation structurel / machine-dep** : CP-SAT est déterministe sur instance + seed (verdict comparatif = invariant structurel : CP-SAT plus rapide que backtracking a partir de N >= 20-30 grace au propagateur AllDifferent specialise). En revanche, le **temps d'exécution** depend du CLR Python + charge système + taille instance N-Reines (coût fixe de démarrage CP-SAT même pour N=8, runtime N=50 nettement superieur a N=20) ; il **ne survit pas** a une re-exécution sur une autre machine, même si l'ordre de grandeur est preserve.
-",,,,,,,,9df036b6a876d933,,,,,,,,,,,,,,,
+",,,,,,,,ab9d6563dc97cb55,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,nqueens-all-intro,markdown,fr,63a2431f57fc5c1b,"### 3.2 Enumerer toutes les solutions
 
 CP-SAT permet aussi d'enumerer **toutes** les solutions d'un problème. Comptons les solutions pour différentes tailles de N-Reines.",,,,,,,,63a2431f57fc5c1b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,nqueens-count,code,fr,136ea5a24b050fff,"# Enumeration de toutes les solutions
-print(""Nombre de solutions du probleme des N-Reines"")
-print(""="" * 45)
-print(f""{'N':>4} {'Solutions':>12} {'Temps (ms)':>12}"")
-print(""-"" * 30)
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,nqueens-count,code,fr,b8c18a0ac614c08a,"# Enumeration de toutes les solutions
 
 known_solutions = {1: 1, 2: 0, 3: 0, 4: 2, 5: 10, 6: 4, 7: 40, 8: 92,
                    9: 352, 10: 724, 11: 2680, 12: 14200}
 
+count_results = []
 for n in range(4, 13):
     _, count, t = solve_nqueens_cpsat(n, find_all=True)
-    expected = known_solutions.get(n, '?')
-    check = "" OK"" if count == expected else f"" (attendu: {expected})""
-    print(f""{n:>4} {count:>12} {t:>12.1f}{check}"")",,,,,,,,136ea5a24b050fff,,,,,,,,,,,,,,,
+    expected = known_solutions.get(n)
+    count_results.append({""N"": n, ""Solutions"": count, ""Temps (ms)"": round(t, 1),
+                          ""Nombre connu"": expected,
+                          ""Verdict"": ""OK"" if count == expected else f""attendu : {expected}""})
+display(pd.DataFrame(count_results).set_index(""N""))",,,,,,,,b8c18a0ac614c08a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,nqueens-count-interp,markdown,fr,5c65f4d2b7f37703,"### Interpretation : enumeration des solutions N-Reines
 
 **Sortie obtenue** : CP-SAT enumere toutes les solutions en accord avec les valeurs connues.
@@ -5891,7 +5901,7 @@ Chaque solution a donc jusqu'a **8 variantes symetriques** (certaines solutions 
 Pour les N-Reines, une stratégie simple :
 - Fixer la première reine dans la moitie superieure de la première colonne : $q_0 < \lceil n/2 \rceil$
 - Imposer $q_0 < q_{n-1}$ (elimine la reflexion horizontale)",,,,,,,,9f72a941bbc00aee,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,xigolmh79cr,code,fr,2f73d37f065ded3f,"# Implementation de la reification
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,xigolmh79cr,code,fr,0c82ef70df9e07d5,"# Implementation de la reification
 from dataclasses import dataclass
 from typing import Any, Callable, List, Set, Optional
 
@@ -5929,9 +5939,7 @@ class ReifiedConstraint:
 
 
 # Exemple : reification pour la contrainte (x < y)
-print(""=== Exemple de Reification ==="")
 print(""Contrainte : b <=> (x < y)"")
-print()
 
 # Variables : b (booleen), x et y (entiers)
 bool_var = 'b'
@@ -5953,11 +5961,12 @@ test_cases = [
     {'b': False, 'x': 1, 'y': 2},  # b=False, x<y -> Echec
 ]
 
+reification_cases = []
 for assignment in test_cases:
-    result = reified.evaluate(assignment)
-    status = ""Satisfaite"" if result else ""Violee""
-    print(f""  {assignment} -> {status}"")
-",,,,,,,,2f73d37f065ded3f,,,,,,,,,,,,,,,
+    statut = ""Satisfaite"" if reified.evaluate(assignment) else ""Violee""
+    reification_cases.append({**assignment, ""Statut"": statut})
+display(pd.DataFrame(reification_cases))
+",,,,,,,,0c82ef70df9e07d5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,2e60a2a9,markdown,fr,9b265ff7a5b6a770,Implementation des Set Variables,,,,,,,,9b265ff7a5b6a770,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,lppmj6rfz8,code,fr,e8a19a6980d9bd42,"# Implementation des Set Variables
 from typing import FrozenSet
@@ -6052,7 +6061,7 @@ Les **set variables** permettent de modéliser des variables dont la valeur est 
 
 Exemple : $S = \{1, 3, 5\}$ avec contraintes sur la cardinalite, l'appartenance, etc.
 ",,,,,,,,293cb6f035915cf5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,symmetry-demo,code,fr,fb113ed28f1b5087,"def solve_nqueens_with_symmetry_breaking(n, find_all=True):
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,symmetry-demo,code,fr,b7a1b380f3bd3f7e,"def solve_nqueens_with_symmetry_breaking(n, find_all=True):
     """"""N-Reines avec cassage de symetries.""""""
     if not HAS_ORTOOLS:
         return 0, 0, 0, 0
@@ -6102,16 +6111,16 @@ MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,symmetry-demo,co
 
 
 # Comparaison avec et sans cassage de symetries
-print(""Impact du cassage de symetries sur N-Reines"")
-print(""="" * 65)
-print(f""{'N':>4} {'Sans SB':>10} {'Temps':>10} {'Avec SB':>10} {'Temps':>10} {'Ratio sol':>10}"")
-print(""-"" * 65)
 
+symmetry_results = []
 for n in [6, 8, 10, 11, 12]:
     c1, t1, c2, t2 = solve_nqueens_with_symmetry_breaking(n)
     ratio = f""{c1/c2:.1f}x"" if c2 > 0 else ""--""
-    print(f""{n:>4} {c1:>10} {t1:>9.1f}ms {c2:>10} {t2:>9.1f}ms {ratio:>10}"")",,,,,,,,fb113ed28f1b5087,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,symmetry-interp,markdown,fr,e3cb29b7f444974b,"### Interpretation : cassage de symetries
+    symmetry_results.append({""N"": n, ""Sans SB"": c1, ""Temps sans SB (ms)"": round(t1, 1),
+                             ""Avec SB"": c2, ""Temps avec SB (ms)"": round(t2, 1),
+                             ""Ratio solutions"": ratio})
+display(pd.DataFrame(symmetry_results).set_index(""N""))",,,,,,,,b7a1b380f3bd3f7e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,symmetry-interp,markdown,fr,21b3bc724a3e5529,"### Interpretation : cassage de symetries
 
 **Sortie obtenue** : le cassage de symetries réduit le nombre de solutions (ratio ~2,6x) et, a partir de N=8, le temps de recherche.
 
@@ -6128,9 +6137,9 @@ MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,symmetry-interp,
 
 ### Cas classique : le principe des tiroirs
 
-Le **problème des pigeons** (pigeonhole principle) illustre le rôle du propagateur AllDifferent : placer $n+1$ pigeons dans $n$ trous, un par trou, est impossible. En théorie (Haken 1985), prouver cette infaisabilite est exponentiellement couteux pour les solveurs SAT **sans propagateur dedie**. En pratique, CP-SAT la detecte ici en un runtime *machine-dep* de l'ordre de la fraction de milliseconde grace a son propagateur AllDifferent : le cassage de symetries n'apporte donc **aucun gain** sur cette instance (voir le benchmark ci-dessous).
-",,,,,,,,e3cb29b7f444974b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,symmetry-pigeonhole,code,fr,adae55a730b03510,"# Demonstration : pigeonhole principle avec et sans cassage de symetries
+Le **problème des pigeons** (pigeonhole principle) illustre le rôle du propagateur AllDifferent : placer $n+1$ pigeons dans $n$ trous, un par trou, est impossible. En théorie (Haken 1985), prouver cette infaisabilite est exponentiellement couteux pour les solveurs SAT **sans propagateur dedie**. En pratique, CP-SAT la detecte ici en un runtime *machine-dep* de l'ordre de la fraction de milliseconde grace a son propagateur AllDifferent : le cassage de symetries n'apporte donc **aucun gain** sur cette instance (voir le tableau ci-dessous). Le gain d'un cassage de symetries se voit sur les solveurs depourvus de ce propagateur, qui doivent explorer avant d'echouer.
+",,,,,,,,21b3bc724a3e5529,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,symmetry-pigeonhole,code,fr,c13f99c262b74c63,"# Demonstration : pigeonhole principle avec et sans cassage de symetries
 def pigeonhole_test(n_pigeons, n_holes, break_symmetry=False):
     """"""Tente de placer n_pigeons dans n_holes (1 par trou).
     Retourne (faisable, temps_ms).""""""
@@ -6157,20 +6166,16 @@ def pigeonhole_test(n_pigeons, n_holes, break_symmetry=False):
     return status in (cp_model.OPTIMAL, cp_model.FEASIBLE), elapsed
 
 
-print(""Pigeonhole principle : n+1 pigeons dans n trous"")
-print(""="" * 60)
-print(f""{'Pigeons':>8} {'Trous':>6} {'Sans SB (ms)':>14} {'Avec SB (ms)':>14} {'Speedup':>8}"")
-print(""-"" * 55)
-
+pigeonhole_results = []
 for n in [5, 8, 10, 15, 20]:
     _, t_no_sb = pigeonhole_test(n + 1, n, break_symmetry=False)
     _, t_sb = pigeonhole_test(n + 1, n, break_symmetry=True)
     speedup = f""{t_no_sb / t_sb:.1f}x"" if t_sb > 0 else ""--""
-    print(f""{n+1:>8} {n:>6} {t_no_sb:>13.1f} {t_sb:>13.1f} {speedup:>8}"")
+    pigeonhole_results.append({""Pigeons"": n + 1, ""Trous"": n,
+                               ""Sans SB (ms)"": round(t_no_sb, 1), ""Avec SB (ms)"": round(t_sb, 1),
+                               ""Speedup"": speedup})
 
-print(""\nNote : CP-SAT detecte rapidement l'infaisabilite grace a"")
-print(""son propagateur AllDifferent. Le gain est surtout visible"")
-print(""sur des solveurs moins sophistiques."")",,,,,,,,adae55a730b03510,,,,,,,,,,,,,,,
+display(pd.DataFrame(pigeonhole_results).set_index([""Pigeons"", ""Trous""]))",,,,,,,,c13f99c262b74c63,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,section-5-lns,markdown,fr,d85eb949cbd3ed43,"***
 
 ## 5. Recherche a Grand Voisinage (LNS) (~8 min)
@@ -6415,7 +6420,7 @@ Combinons tout ce que nous avons appris dans un problème realiste : la **planif
 - **Préférences** (objectif) :
   - Maths le matin (bonus +2)
   - Pas de cours le mardi après-midi si possible (bonus +1 par creneau libre)",,,,,,,,8cd2654b22c048c3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,combined-model,code,fr,535e7900d4d4799d,"# Modele complet de planification de cours
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,combined-model,code,fr,cc6bdae6c687a261,"# Modele complet de planification de cours
 
 if HAS_ORTOOLS:
     model = cp_model.CpModel()
@@ -6472,28 +6477,27 @@ if HAS_ORTOOLS:
     
     # Resolution
     solver = cp_model.CpSolver()
+    # Une seule graine et un seul ouvrier : le planning affiche est le meme d'une execution a l'autre
+    # (le modele admet 2520 plannings de score 7 ; avec les reglages par defaut, CP-SAT en rend un autre a chaque fois)
+    solver.parameters.random_seed = 42
+    solver.parameters.num_search_workers = 1
     status = solver.solve(model)
     
-    print(""Planification de cours - Modele complet"")
-    print(""="" * 55)
     print(f""Statut    : {solver.status_name(status)}"")
     print(f""Preference: {solver.value(preference_score)} (max possible: {2 + n_courses})"")
-    print()
-    
+
     planning = {}
-    print(f""{'Cours':<12} {'Salle':<8} {'Creneau':<12}"")
-    print(""-"" * 35)
     for c in courses:
-        r = solver.value(room_vars[c])
-        s = solver.value(slot_vars[c])
-        planning[c] = (rooms[r], slots[s])
-        print(f""{c:<12} {rooms[r]:<8} {slots[s]:<12}"")
+        planning[c] = (rooms[solver.value(room_vars[c])], slots[solver.value(slot_vars[c])])
+    display(pd.DataFrame(
+        [{""Cours"": c, ""Salle"": room, ""Creneau"": slot} for c, (room, slot) in planning.items()]
+    ).set_index(""Cours""))
 else:
     print(""OR-Tools requis pour cette cellule."")
     courses = ['Maths', 'Physique', 'Info', 'Anglais', 'Histoire']
     rooms = ['A', 'B', 'C']
     slots = ['Lun_AM', 'Lun_PM', 'Mar_AM', 'Mar_PM']
-    planning = {}",,,,,,,,535e7900d4d4799d,,,,,,,,,,,,,,,
+    planning = {}",,,,,,,,cc6bdae6c687a261,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,31a8t3se5i3,markdown,fr,20e1a464ee316892,"***
 ### Interprétation : Modèle complet de planification
 
@@ -20580,47 +20584,45 @@ Console.WriteLine($""  IsConsistent({{Q0:0, Q1:1}}) = {nqueensCSP.IsConsistent(d
 Console.WriteLine($""  IsConsistent({{Q0:0, Q1:4}}) = {nqueensCSP.IsConsistent(safePair)}  (attendu : True, pas d'attaque)"");
 Console.WriteLine($""  -> {(attackRejected && safeAccepted ? ""OK : contrainte diagonale active (Bug 1 maitrise)"" : ""ECHEC : contrainte diagonale inactive (regression Bug 1 !)"")}"");
 ",,,,,,,,b48de1c7bb78f791,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,ff5d9beb,markdown,fr,c6317630596438be,"### 3.6 Tranche lib-vs-lib : la propagation native du solveur Choco (pychoco)
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,ff5d9beb,markdown,fr,67ee21ed3619845a,"### 3.6 Tranche lib-vs-lib : la propagation native du solveur Choco (pychoco)
 
 Notre AC-3 maison (section 3) est un algorithme de **propagation** : il réduit les domaines mais n'assigne rien. Un solveur industriel comme **Choco-solver** intègre natement cette propagation **dans** la recherche : à chaque décision, les domaines sont filtrés avant l'exploration. Le **jumeau .NET** de ce notebook ([CSP-02-Consistency-CSharp](CSP-02-Consistency-CSharp.ipynb)) montre exactement cette cellule avec Choco via le pont IKVM ; ici nous la rejouons avec **pychoco** (binding Python officiel du même moteur Choco) — les deux jumeaux atteignent le même solveur de production.
 
-Nous reprenons le modèle de la cellule « AC-3 après assignation » : Australie, 3 couleurs, `WA = 1` (Rouge) fixé.
-",,,,,,,,c6317630596438be,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,bc53522b,code,fr,72ddb6412c295656,"import time
+Nous reprenons le modèle de la cellule « AC-3 après assignation » : les 13 régions métropolitaines, 4 couleurs, `CVL = 1` (Rouge) fixé.",,,,,,,,67ee21ed3619845a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,bc53522b,code,fr,f034d791f0a26d57,"import time
 import pychoco
 
-# Australie via Choco (pychoco) : meme modele que la section 4 du jumeau C#
-choc_model = pychoco.Model(""Australie AC-3 via Choco"")
-choc_vars = {v: choc_model.intvar(1, 3, name=v) for v in australia_vars}
-for v1 in australia_vars:
-    for v2 in australia_neighbors[v1]:
+# 13 regions metropolitaines via Choco (pychoco) : meme modele que la section 4 du jumeau C#
+choc_model = pychoco.Model(""13 regions AC-3 via Choco"")
+choc_vars = {v: choc_model.intvar(1, 4, name=v) for v in france_vars}
+for v1 in france_vars:
+    for v2 in france_neighbors[v1]:
         choc_model.arithm(choc_vars[v1], ""!="", choc_vars[v2]).post()
 
-# Assigner WA = 1 (Rouge) -- equivalent a notre AC-3 custom de la cellule precedente
-choc_model.arithm(choc_vars[""WA""], ""="", 1).post()
+# Assigner CVL = 1 (Rouge) -- equivalent a notre AC-3 custom de la cellule precedente
+choc_model.arithm(choc_vars[""CVL""], ""="", 1).post()
 
 t0 = time.perf_counter()
 choc_solver = choc_model.get_solver()
 solved = choc_solver.solve()
 choco_ms = (time.perf_counter() - t0) * 1000.0
 
-color_names = {1: ""Rouge"", 2: ""Vert"", 3: ""Bleu""}
+color_names = {1: ""Rouge"", 2: ""Vert"", 3: ""Bleu"", 4: ""Jaune""}
 print(f""Choco solveur : solved = {bool(solved)}, solutions trouvees = {choc_solver.get_solution_count()}"")
 if solved:
     print()
     print(""Assignation trouvee par Choco :"")
-    for v in australia_vars:
+    for v in france_vars:
         val = choc_vars[v].get_value()
         print(f""  {v:<4} = {val} ({color_names[val]})"")
-print(f""Temps : {choco_ms:.2f} ms  (runtime machine-dep, cf. regle #9434 -- non fige en prose)"")
-",,,,,,,,72ddb6412c295656,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,bb89bb89,markdown,fr,272404f968e6333a,"### Lecture du résultat : propagation Choco vs AC-3 maison
+print(f""Temps : {choco_ms:.2f} ms  (runtime machine-dep, cf. regle #9434 -- non fige en prose)"")",,,,,,,,f034d791f0a26d57,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,bb89bb89,markdown,fr,fefdfd9a54fc4160,"### Lecture du résultat : propagation Choco vs AC-3 maison
 
-**Sortie obtenue** : Choco résout l'Australie en un seul appel `solve()` — la propagation (filtrage des domaines après `WA = 1`, équivalente à notre AC-3 de la cellule précédente) et la recherche sont **intégrées** : pas de file d'arcs à gérer, le solveur applique ses propagateurs à chaque décision.
+**Sortie obtenue** : Choco résout la carte des 13 régions en un seul appel `solve()` (`solved = True`, une solution trouvée) — la propagation (filtrage des domaines après `CVL = 1`, équivalente à notre AC-3 de la cellule précédente) et la recherche sont **intégrées** : pas de file d'arcs à gérer, le solveur applique ses propagateurs à chaque décision. L'assignation affichée respecte les 23 frontières : HDF = Jaune, NOR = Vert, IDF = Bleu, GES = Rouge, BRE = Rouge, PDL = Bleu, CVL = Rouge, BFC = Vert, NAQ = Vert, ARA = Bleu, OCC = Rouge, PACA = Vert, COR = Rouge.
 
-**Parité lib-vs-lib** : le jumeau C# exécute le même modèle (7 `IntVar` 1..3, `arithm !=` sur les adjacences, `WA = 1`) via Choco 4.10.17/IKVM et obtient aussi une solution valide équivalente — même moteur (Choco), deux bindings (.NET/IKVM et Python/pychoco). L'assignation exacte des autres variables peut différer de notre AC-3 maison comme du jumeau : toutes sont des solutions valides du même modèle.
+**Parité lib-vs-lib (état mesuré) :** le jumeau Rust rejoue le même modèle en `std` seul (sa section 3.6) ; le jumeau .NET, qui embarque le même moteur Choco via IKVM, porte ce modèle dans sa section 4 (13 `IntVar` 1..4, `arithm !=` sur chaque arc orienté, `CVL = 1`) : sa propagation seule laisse les mêmes 13 domaines que son AC-3 maison, et son premier `solve()` rend l'assignation affichée ci-dessus, valeur pour valeur. Même moteur (Choco), deux bindings (.NET/IKVM et Python/pychoco).
 
-**Ce que notre AC-3 maison apporte** : la transparence — on voit la file d'arcs, les révisions, le fixpoint. Choco apporte l'industrialisation — propagation optimisée, heuristiques, recherche mondiale. Les deux notebooks gardent le socle from-scratch (tranche 1) **et** le pont industriel (tranche 2).",,,,,,,,272404f968e6333a,,,,,,,,,,,,,,,
+**Ce que notre AC-3 maison apporte** : la transparence — on voit la file d'arcs, les révisions, le fixpoint. Choco apporte l'industrialisation — propagation optimisée, heuristiques, recherche mondiale. Les deux notebooks gardent le socle from-scratch (tranche 1) **et** le pont industriel (tranche 2).",,,,,,,,fefdfd9a54fc4160,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Python.ipynb,787472a5,markdown,fr,7e68586495d07601,"***
 
 ## Annexe : parité lib-vs-lib — le même moteur Choco que le jumeau C#
@@ -22303,15 +22305,15 @@ La sortie affiche `Choco-solver via IKVM 8.15.0 - Pret pour propagation et consi
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,lecture-csp2-classes,markdown,fr,592b5b9f5904330d,"### Lecture : classes définies
 
 La sortie affiche `Classes CSP et BinaryConstraint definies (C#/.NET)` : le modèle de données (domaines, voisins, contraintes binaires) et le délégué `UnaryConstraint` utilisé par la section 2 sont en place.",,,,,,,,592b5b9f5904330d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,lecture-csp2-problemes,markdown,fr,cc9a1e2a2b3c663b,"### Lecture : les deux problèmes de référence
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,lecture-csp2-problemes,markdown,fr,06b257c9bb7de596,"### Lecture : les deux problèmes de référence
 
-La sortie affiche `Australie : CSP(7 variables, 9 contraintes binaires)` et `N-Reines (8x8) : CSP(8 variables, 28 contraintes binaires)` : la coloration (graphe peu dense) et les 8-Reines (graphe complet, 28 paires de colonnes) offriront deux régimes de propagation très différents.",,,,,,,,cc9a1e2a2b3c663b,,,,,,,,,,,,,,,
+La sortie affiche `Regions de France : CSP(13 variables, 23 contraintes binaires)` et `N-Reines (8x8) : CSP(8 variables, 28 contraintes binaires)` : la coloration (13 variables, 23 frontières, une région isolée) et les 8-Reines (graphe complet, 28 paires de colonnes) offriront deux régimes de propagation très différents.",,,,,,,,06b257c9bb7de596,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,lecture-csp2-garde-diagonale,markdown,fr,37e40c53b8ec3fe5,"### Lecture : la garde anti-régression
 
 La sortie affiche `IsConsistent({Q0:0, Q1:1}) = False` et `IsConsistent({Q0:0, Q1:4}) = True`, puis `-> OK : contrainte diagonale active (Bug 1 maitrise)` : la contrainte diagonale rejette bien une paire en attaque et accepte une paire sûre — le bug #7721 ne peut pas réapparaître silencieusement.",,,,,,,,37e40c53b8ec3fe5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,lecture-csp2-plot-ac3,markdown,fr,28d34016f0848e70,"### Lecture : l'impact d'AC-3 en graphique
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,lecture-csp2-plot-ac3,markdown,fr,efef977f129cf08b,"### Lecture : l'impact d'AC-3 en graphique
 
-Le graphique juxtapose, pour chacune des 7 variables de l'Australie, la taille du domaine avant et après AC-3 (avec `WA = Rouge`) : les barres « Après AC-3 » raccourcissent là où la propagation a filtré, visualisant le gain mesuré dans les cellules précédentes (la sortie texte confirme `comparaison avant/apres AC-3 (7 variables)`).",,,,,,,,28d34016f0848e70,,,,,,,,,,,,,,,
+Le graphique juxtapose, pour chacune des 13 régions métropolitaines, la taille du domaine avant et après AC-3 (avec `CVL = Rouge`) : les barres « Après AC-3 » raccourcissent pour les six voisines directes de CVL (`NOR`, `IDF`, `PDL`, `BFC`, `NAQ`, `ARA` : de 4 à 3 valeurs) et gardent leur hauteur partout ailleurs — `CVL` comprise, dont la barre est à 1 dès le départ puisque sa couleur est fixée avant AC-3, et la Corse, qui n'a aucune voisine — visualisant le gain mesuré dans les cellules précédentes (la sortie texte confirme `comparaison avant/apres AC-3 (13 regions)`).",,,,,,,,efef977f129cf08b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,lecture-csp2-mac-8reines,markdown,fr,96bb0079164aa72a,"### Lecture : MAC sur 8-Reines
 
 La sortie affiche `Noeuds explores : 20` et `Solution trouvee : OUI` : avec AC-3 complet après chaque assignation, MAC résout les 8-Reines en explorant **20 nœuds** — le filtrage en cascade épargne l'essentiel de la recherche. Le temps mesuré, dépendant de la machine, figure dans la sortie.",,,,,,,,96bb0079164aa72a,,,,,,,,,,,,,,,
@@ -29319,32 +29321,51 @@ impl<V: Clone + PartialEq + Ord, D: Clone + PartialEq> Csp<V, D> {
 
 println!(""Classe CSP definie."");
 ",,,,,,,,5c0f25d88d822ae1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-005,markdown,fr,0d8d997aeceac50a,"Definissons également les problèmes de reference que nous utiliserons tout au long du notebook : la coloration de l'Australie et les N-Reines.
-",,,,,,,,0d8d997aeceac50a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-006,code,fr,847caa8f8246fdc8,"// === Problemes de reference ===
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-005,markdown,fr,848aa1843fc23f3d,"Definissons également les problèmes de reference que nous utiliserons tout au long du notebook : la coloration des 13 régions métropolitaines de France et les N-Reines.
 
-// --- Coloration de l'Australie ---
-const AUSTRALIA_VARS: [&str; 7] = [""WA"", ""NT"", ""SA"", ""Q"", ""NSW"", ""V"", ""T""];
+L'exemple de carte ne vient plus de l'Australie d'AIMA mais des données publiques : le graphe de contraintes est mesuré sur les contours de la couche `region` d'ADMIN-EXPRESS (IGN, licence `lov2`) — 13 variables, 23 frontières, la Corse isolée. Le remplacement conserve exactement les mêmes notions (contraintes binaires de type « couleurs différentes entre voisins »).",,,,,,,,848aa1843fc23f3d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-006,code,fr,d48df11f3200a1ed,"// === Problemes de reference ===
 
-fn australia_neighbors() -> Vec<(&'static str, Vec<&'static str>)> {
+// --- Coloration des 13 regions metropolitaines ---
+// Table d'adjacence mesuree sur ADMIN-EXPRESS (IGN, licence lov2) :
+// 13 variables, 23 frontieres, la Corse isolee (degre 0). Quatre couleurs
+// sont necessaires : les 13 regions metropolitaines ne sont pas colorables
+// en trois couleurs (mesure portee par la section 6 de CSP-03-Advanced).
+const FRANCE_VARS: [&str; 13] = [
+    ""HDF"", ""NOR"", ""IDF"", ""GES"", ""BRE"", ""PDL"", ""CVL"", ""BFC"", ""NAQ"", ""ARA"", ""OCC"",
+    ""PACA"", ""COR"",
+];
+
+fn france_neighbors() -> Vec<(&'static str, Vec<&'static str>)> {
     vec![
-        (""WA"", vec![""NT"", ""SA""]),
-        (""NT"", vec![""WA"", ""SA"", ""Q""]),
-        (""SA"", vec![""WA"", ""NT"", ""Q"", ""NSW"", ""V""]),
-        (""Q"", vec![""NT"", ""SA"", ""NSW""]),
-        (""NSW"", vec![""Q"", ""SA"", ""V""]),
-        (""V"", vec![""SA"", ""NSW""]),
-        (""T"", vec![]),
+        (""HDF"", vec![""NOR"", ""IDF"", ""GES""]),
+        (""NOR"", vec![""HDF"", ""IDF"", ""CVL"", ""PDL"", ""BRE""]),
+        (""IDF"", vec![""HDF"", ""GES"", ""BFC"", ""CVL"", ""NOR""]),
+        (""GES"", vec![""HDF"", ""IDF"", ""BFC""]),
+        (""BRE"", vec![""NOR"", ""PDL""]),
+        (""PDL"", vec![""BRE"", ""NOR"", ""CVL"", ""NAQ""]),
+        (""CVL"", vec![""NOR"", ""IDF"", ""BFC"", ""ARA"", ""NAQ"", ""PDL""]),
+        (""BFC"", vec![""IDF"", ""GES"", ""ARA"", ""CVL""]),
+        (""NAQ"", vec![""PDL"", ""CVL"", ""ARA"", ""OCC""]),
+        (""ARA"", vec![""BFC"", ""CVL"", ""NAQ"", ""OCC"", ""PACA""]),
+        (""OCC"", vec![""NAQ"", ""ARA"", ""PACA""]),
+        (""PACA"", vec![""ARA"", ""OCC""]),
+        (""COR"", vec![]),
     ]
 }
 
-fn australia_domains() -> Vec<(String, Vec<String>)> {
-    AUSTRALIA_VARS
+fn france_domains() -> Vec<(String, Vec<String>)> {
+    FRANCE_VARS
         .iter()
         .map(|v| {
             (
                 v.to_string(),
-                vec![""Rouge"".to_string(), ""Vert"".to_string(), ""Bleu"".to_string()],
+                vec![
+                    ""Rouge"".to_string(),
+                    ""Vert"".to_string(),
+                    ""Bleu"".to_string(),
+                    ""Jaune"".to_string(),
+                ],
             )
         })
         .collect()
@@ -29355,12 +29376,12 @@ fn different_values(_var1: &String, val1: &String, _var2: &String, val2: &String
     val1 != val2
 }
 
-/// Cree une nouvelle instance du CSP de coloration de l'Australie.
-fn make_australia_csp() -> Csp<String, String> {
+/// Cree une nouvelle instance du CSP de coloration des 13 regions francaises.
+fn make_france_csp() -> Csp<String, String> {
     Csp {
-        variables: AUSTRALIA_VARS.iter().map(|v| v.to_string()).collect(),
-        domains: australia_domains(),
-        neighbors: australia_neighbors()
+        variables: FRANCE_VARS.iter().map(|v| v.to_string()).collect(),
+        domains: france_domains(),
+        neighbors: france_neighbors()
             .into_iter()
             .map(|(k, ns)| (k.to_string(), ns.into_iter().map(|n| n.to_string()).collect()))
             .collect(),
@@ -29539,8 +29560,7 @@ fn py_bool(b: bool) -> String {
     }
 }
 
-println!(""Problemes de reference et utilitaires definis."");
-",,,,,,,,847caa8f8246fdc8,,,,,,,,,,,,,,,
+println!(""Problemes de reference et utilitaires definis."");",,,,,,,,d48df11f3200a1ed,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-007,markdown,fr,a17a0c7bf6e57feb,"***
 
 ## 2. Node Consistency (~5 min)
@@ -29792,120 +29812,120 @@ fn ac3<V: Clone + PartialEq + Ord + std::fmt::Display, D: Clone + PartialEq + Py
 
 println!(""Fonctions revise() et ac3() definies."");
 ",,,,,,,,0d819769a9bbedf9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-013,markdown,fr,34fcd20ff21601e6,"### Application : AC-3 sur la coloration de l'Australie
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-013,markdown,fr,ecbdecb8fd1a62f5,"### Application : AC-3 sur la coloration des 13 régions
 
-Appliquons AC-3 a la coloration de l'Australie et observons les reductions de domaines. Rappelons que chaque variable commence avec le domaine {Rouge, Vert, Bleu}.
-",,,,,,,,34fcd20ff21601e6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-014,code,fr,8d5bbf5c56736016,"// AC-3 sur la coloration de l'Australie (domaines complets)
+Appliquons AC-3 a la coloration des 13 régions métropolitaines et observons les reductions de domaines. Rappelons que chaque variable commence avec le domaine {Rouge, Vert, Bleu, Jaune} : quatre couleurs sont nécessaires, car les 13 régions ne sont pas colorables en trois couleurs (vérifié par retour arrière sur ce même graphe).",,,,,,,,ecbdecb8fd1a62f5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-014,code,fr,8603fca74bff77bd,"// AC-3 sur la coloration des 13 regions metropolitaines (domaines complets)
 {
-    let csp_aus = make_australia_csp();
-    let mut domains_aus = csp_aus.copy_domains();
+    let csp_fr = make_france_csp();
+    let mut domains_fr = csp_fr.copy_domains();
 
     println!(""Domaines AVANT AC-3 :"");
-    for var in AUSTRALIA_VARS.iter() {
-        let dom = dom_of(&domains_aus, &var.to_string());
-        println!(""  {:>3} : {}"", var, py_list_repr(&dom));
+    for var in FRANCE_VARS.iter() {
+        let dom = dom_of(&domains_fr, &var.to_string());
+        println!(""  {:>4} : {}"", var, py_list_repr(&dom));
     }
 
     println!();
     println!(""Execution de AC-3 :"");
-    let result = ac3(&csp_aus, &mut domains_aus, None, true);
+    let result = ac3(&csp_fr, &mut domains_fr, None, true);
 
     println!();
     println!(""Resultat : {}"", if result { ""Consistant"" } else { ""Echec"" });
     println!();
     println!(""Domaines APRES AC-3 :"");
-    for var in AUSTRALIA_VARS.iter() {
-        let dom = dom_of(&domains_aus, &var.to_string());
-        println!(""  {:>3} : {}"", var, py_list_repr(&dom));
+    for var in FRANCE_VARS.iter() {
+        let dom = dom_of(&domains_fr, &var.to_string());
+        println!(""  {:>4} : {}"", var, py_list_repr(&dom));
     }
-};",,,,,,,,8d5bbf5c56736016,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-015,markdown,fr,6eb88a100952debc,"### Interpretation : AC-3 sans assignation prealable
+};",,,,,,,,8603fca74bff77bd,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-015,markdown,fr,df1d886fd58850bc,"### Interpretation : AC-3 sans assignation prealable
 
-**Sortie obtenue** : AC-3 ne réduit aucun domaine sur la coloration australienne sans assignation prealable.
+**Sortie obtenue** : AC-3 ne réduit aucun domaine sur la coloration des 13 régions sans assignation prealable (`AC-3 termine : 0 revisions effectuees.`).
 
-| Variable | Domaine avant | Domaine après | Reduction |
+| Variable | Domaine avant | Domaine apres | Reduction |
 |----------|--------------|---------------|----------|
-| WA, NT, ... | {R, V, B} | {R, V, B} | Aucune |
+| HDF, NOR, ... | {R, V, B, J} | {R, V, B, J} | Aucune |
 
-**Pourquoi ?** Pour chaque valeur de chaque variable, il existe toujours un support dans les voisins (car 3 couleurs pour une contrainte != laisse toujours 2 choix possibles). AC-3 ne peut rien eliminer.
+**Pourquoi ?** Pour chaque valeur de chaque variable, il existe toujours un support dans les voisins (une contrainte `!=` sur quatre couleurs laisse toujours au moins trois choix). AC-3 ne peut rien eliminer.
 
-> **Lecon** : AC-3 sur les domaines initiaux n'est pas toujours utile. Sa puissance apparait surtout **après une assignation**, quand les domaines commencent a se reduire.
-",,,,,,,,6eb88a100952debc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-016,markdown,fr,3c20bf32a9fa517d,"### AC-3 après une assignation
+> **Lecon** : AC-3 sur les domaines initiaux n'est pas toujours utile. Sa puissance apparait surtout **après une assignation**, quand les domaines commencent a se reduire.",,,,,,,,df1d886fd58850bc,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-016,markdown,fr,63198386c2d96c7a,"### AC-3 après une assignation
 
-Observons ce qui se passe quand on fixe WA = Rouge, puis qu'on applique AC-3.
-",,,,,,,,3c20bf32a9fa517d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-017,code,fr,65bf598aad2720cd,"// AC-3 apres assignation WA = Rouge
+Observons ce qui se passe quand on fixe CVL = Rouge (le Centre-Val de Loire, le noeud de degree 6 de la carte), puis qu'on applique AC-3.",,,,,,,,63198386c2d96c7a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-017,code,fr,28f2b70991decf39,"// AC-3 apres assignation CVL = Rouge
 //
 // Le CSP est de type utilisateur : il est construit et consomme dans un bloc,
 // seuls les domaines finaux (type std) survivent d'une cellule a l'autre.
-let domaines_aus2: Vec<(String, Vec<String>)> = {
-    let csp_aus2 = make_australia_csp();
-    let mut doms = csp_aus2.copy_domains();
+let domaines_fr2: Vec<(String, Vec<String>)> = {
+    let csp_fr2 = make_france_csp();
+    let mut doms = csp_fr2.copy_domains();
 
-    // Simuler l'assignation WA = Rouge en reduisant le domaine
-    if let Some((_, d)) = doms.iter_mut().find(|(k, _)| k == ""WA"") {
+    // Simuler l'assignation CVL = Rouge en reduisant le domaine
+    if let Some((_, d)) = doms.iter_mut().find(|(k, _)| k == ""CVL"") {
         *d = vec![""Rouge"".to_string()];
     }
 
-    println!(""Domaines apres WA = Rouge :"");
-    for var in AUSTRALIA_VARS.iter() {
-        println!(""  {:>3} : {}"", var, py_list_repr(&dom_of(&doms, &var.to_string())));
+    println!(""Domaines apres CVL = Rouge :"");
+    for var in FRANCE_VARS.iter() {
+        println!(""  {:>4} : {}"", var, py_list_repr(&dom_of(&doms, &var.to_string())));
     }
 
     println!();
     println!(""Execution de AC-3 :"");
-    let result2 = ac3(&csp_aus2, &mut doms, None, true);
+    let result2 = ac3(&csp_fr2, &mut doms, None, true);
 
     println!();
     println!(""Resultat : {}"", if result2 { ""Consistant"" } else { ""Echec"" });
     println!();
     println!(""Domaines APRES AC-3 :"");
-    for var in AUSTRALIA_VARS.iter() {
-        println!(""  {:>3} : {}"", var, py_list_repr(&dom_of(&doms, &var.to_string())));
+    for var in FRANCE_VARS.iter() {
+        println!(""  {:>4} : {}"", var, py_list_repr(&dom_of(&doms, &var.to_string())));
     }
 
     doms
-};
-",,,,,,,,65bf598aad2720cd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-018,markdown,fr,40a12747a8fed005,"### Interpretation : AC-3 après assignation
+};",,,,,,,,28f2b70991decf39,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-018,markdown,fr,8b999f4b97425e64,"### Interpretation : AC-3 après assignation
 
-**Sortie obtenue** : AC-3 propage l'assignation WA = Rouge et réduit les domaines des **voisins directs** de WA, c'est-a-dire NT et SA (2 revisions effectuees, cf. la sortie ci-dessus). Les autres variables (Q, NSW, V) restent inchangees.
+**Sortie obtenue** : AC-3 propage l'assignation CVL = Rouge et retire Rouge des domaines des **six voisins directs** de CVL — NOR, IDF, PDL, BFC, NAQ et ARA (6 revisions effectuees). Les six autres variables (HDF, GES, BRE, OCC, PACA et la Corse) conservent leurs quatre valeurs.
 
-| Variable | Domaine avant AC-3 | Domaine après AC-3 | Explication |
+| Variable | Domaine avant AC-3 | Domaine apres AC-3 | Explication |
 |----------|-------------------|--------------------|--------------|
-| WA | {Rouge} | {Rouge} | Fixe par l'assignation |
-| NT | {R, V, B} | {V, B} | Voisin de WA : Rouge retire |
-| SA | {R, V, B} | {V, B} | Voisin de WA : Rouge retire |
-| Q | {R, V, B} | {R, V, B} (inchange) | Voisin de NT/SA, mais garde un support pour chaque couleur |
-| NSW, V | {R, V, B} | {R, V, B} (inchange) | Idem : aucune valeur n'y perd son dernier support |
+| CVL | {Rouge} | {Rouge} | Fixe par l'assignation |
+| NOR, IDF, PDL, BFC, NAQ, ARA | {R, V, B, J} | {V, B, J} | Voisins de CVL : Rouge retire |
+| HDF, GES, BRE, OCC, PACA | {R, V, B, J} | {R, V, B, J} (inchange) | Voisins de voisins : chaque couleur garde un support |
+| COR | {R, V, B, J} | {R, V, B, J} (inchange) | Ile isolee : aucun voisin, aucune contrainte |
 
 **Points clés** :
-1. L'assignation de WA se propage a ses voisins directs NT et SA (Rouge retire).
-2. En general, reduire NT et SA *pourrait* declencher d'autres reductions (effet de cascade), mais **seulement** si la reduction supprime le **dernier support** d'une valeur chez un voisin. Ici NT = {V, B} et SA = {V, B} laissent un support a chaque couleur de Q/NSW/V : la cascade s'arrete des le premier niveau (2 revisions).
-3. T (Tasmanie) reste inchangee car elle n'a aucun voisin.
+1. L'assignation de CVL se propage a ses six voisins directs (Rouge retire) : la carte porte 23 frontieres, donc 46 arcs orientes dans la file d'AC-3.
+2. La propagation **s'arrete au premier niveau** ici : retirer Rouge a un voisin ne supprime le dernier support d'aucune couleur ailleurs, car une contrainte `!=` sur quatre couleurs laisse toujours trois choix.
+3. La Corse reste inchangee : elle n'a aucun voisin — c'est la composante isolee du graphe.
 
-> **Observation** : AC-3 après une assignation fait au moins le travail du Forward Checking (reduction des voisins directs) et peut aller plus loin par cascade. Sur cette instance, la propagation s'arrete des le premier niveau, faute de support supprime en aval.
-",,,,,,,,40a12747a8fed005,,,,,,,,,,,,,,,
+> **Observation** : AC-3 après une assignation fait au moins le travail du Forward Checking (reduction des voisins directs) et peut aller plus loin par cascade. Sur cette instance, la cascade ne se déclenche pas, faute de support supprime en aval.",,,,,,,,8b999f4b97425e64,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-019,markdown,fr,ea032063546321fa,"### Visualisation de la propagation
 
 Visualisons l'état du graphe de contraintes avant et après l'application de AC-3.
 ",,,,,,,,ea032063546321fa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-020,code,fr,11a321455f5f4e50,"// Visualisation avant et apres AC-3
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-020,code,fr,05957d2295aa535e,"// Visualisation avant et apres AC-3
 //
-// La source utilise networkx (spring_layout) et matplotlib : en std seul, le graphe
-// est restitue en SVG ecrit a la main, avec des positions fixes inspirees de la carte
-// (WA a l'ouest, NT au nord, SA au centre, Q au nord-est, NSW a l'est, V au sud-est,
-// T sous V).
-const AUSTRALIA_POS: [(&str, f64, f64); 7] = [
-    (""WA"", 120.0, 300.0),
-    (""NT"", 260.0, 150.0),
-    (""SA"", 330.0, 290.0),
-    (""Q"", 450.0, 140.0),
-    (""NSW"", 520.0, 270.0),
-    (""V"", 450.0, 420.0),
-    (""T"", 450.0, 505.0),
+// La source utilise networkx et matplotlib : en std seul, le graphe
+// est restitue en SVG ecrit a la main, avec des positions fixes inspirees
+// de la carte (HDF au nord, GES au nord-est, BRE a l'ouest, COR en
+// Mediterranee, a l'est).
+const FRANCE_POS: [(&str, f64, f64); 13] = [
+    (""HDF"", 322.0, 100.5),
+    (""NOR"", 179.0, 138.5),
+    (""IDF"", 333.0, 186.0),
+    (""GES"", 443.0, 119.5),
+    (""BRE"", 80.0, 195.5),
+    (""PDL"", 168.0, 262.0),
+    (""CVL"", 300.0, 243.0),
+    (""BFC"", 421.0, 224.0),
+    (""NAQ"", 223.0, 366.5),
+    (""ARA"", 432.0, 300.0),
+    (""OCC"", 377.0, 404.5),
+    (""PACA"", 476.0, 357.0),
+    (""COR"", 564.0, 461.5),
 ];
 
 fn svg_escape(s: &str) -> String {
@@ -29927,8 +29947,8 @@ fn svg_panel(domains: &[(String, Vec<String>)], edges: &[(String, String)], dx: 
     ));
     // Aretes = liste des contraintes du CSP
     for (a, b) in edges {
-        let pa = AUSTRALIA_POS.iter().find(|(v, _, _)| *v == a.as_str());
-        let pb = AUSTRALIA_POS.iter().find(|(v, _, _)| *v == b.as_str());
+        let pa = FRANCE_POS.iter().find(|(v, _, _)| *v == a.as_str());
+        let pb = FRANCE_POS.iter().find(|(v, _, _)| *v == b.as_str());
         if let (Some((_, ax, ay)), Some((_, bx, by))) = (pa, pb) {
             s.push_str(&format!(
                 ""<line x1=\""{}\"" y1=\""{}\"" x2=\""{}\"" y2=\""{}\"" stroke=\""gray\"" stroke-width=\""1.5\""/>"",
@@ -29936,7 +29956,7 @@ fn svg_panel(domains: &[(String, Vec<String>)], edges: &[(String, String)], dx: 
             ));
         }
     }
-    for (v, x, y) in AUSTRALIA_POS.iter() {
+    for (v, x, y) in FRANCE_POS.iter() {
         let dom = domains
             .iter()
             .find(|(k, _)| k.as_str() == *v)
@@ -29947,7 +29967,7 @@ fn svg_panel(domains: &[(String, Vec<String>)], edges: &[(String, String)], dx: 
         // Domaine complet
         let color = if dom.len() == 1 {
             ""#90EE90""
-        } else if dom.len() < 3 {
+        } else if dom.len() < 4 {
             ""#FFD700""
         } else {
             ""#ADD8E6""
@@ -29980,21 +30000,21 @@ fn svg_panel(domains: &[(String, Vec<String>)], edges: &[(String, String)], dx: 
 }
 
 let svg_ac3: String = {
-    let csp = make_australia_csp();
+    let csp = make_france_csp();
     let edges = csp.get_constraints_list();
 
-    // Avant AC-3 : domaines initiaux apres assignation WA=Rouge
-    let mut domains_before = australia_domains();
-    if let Some((_, d)) = domains_before.iter_mut().find(|(k, _)| k.as_str() == ""WA"") {
+    // Avant AC-3 : domaines initiaux apres assignation CVL=Rouge
+    let mut domains_before = france_domains();
+    if let Some((_, d)) = domains_before.iter_mut().find(|(k, _)| k.as_str() == ""CVL"") {
         *d = vec![""Rouge"".to_string()];
     }
 
     let mut s = String::new();
     s.push_str(""<svg xmlns=\""http://www.w3.org/2000/svg\"" width=\""1200\"" height=\""620\"" viewBox=\""0 0 1200 620\"">"");
     s.push_str(""<rect x=\""0\"" y=\""0\"" width=\""1200\"" height=\""620\"" fill=\""#ffffff\""/>"");
-    s.push_str(""<text x=\""600\"" y=\""26\"" text-anchor=\""middle\"" font-size=\""18\"" font-weight=\""bold\"" fill=\""black\"">Propagation AC-3 sur la coloration de l'Australie</text>"");
-    s.push_str(&svg_panel(&domains_before, &edges, 0.0, ""Avant AC-3 (WA=Rouge fixe)""));
-    s.push_str(&svg_panel(&domaines_aus2, &edges, 600.0, ""Apres AC-3""));
+    s.push_str(""<text x=\""600\"" y=\""26\"" text-anchor=\""middle\"" font-size=\""18\"" font-weight=\""bold\"" fill=\""black\"">Propagation AC-3 sur la coloration des 13 regions metropolitaines</text>"");
+    s.push_str(&svg_panel(&domains_before, &edges, 0.0, ""Avant AC-3 (CVL=Rouge fixe)""));
+    s.push_str(&svg_panel(&domaines_fr2, &edges, 600.0, ""Apres AC-3""));
 
     // Legende
     for (i, (color, label)) in [
@@ -30021,19 +30041,17 @@ let svg_ac3: String = {
     s
 };
 
-println!(""EVCXR_BEGIN_CONTENT image/svg+xml\n{}\nEVCXR_END_CONTENT"", svg_ac3);
-",,,,,,,,11a321455f5f4e50,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-021,markdown,fr,ef1e204d31935ad6,"### Interpretation : visualisation de la propagation
+println!(""EVCXR_BEGIN_CONTENT image/svg+xml\n{}\nEVCXR_END_CONTENT"", svg_ac3);",,,,,,,,05957d2295aa535e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-021,markdown,fr,a74c660bc44f8360,"### Interpretation : visualisation de la propagation
 
-**Sortie obtenue** : la comparaison visuelle montre l'effet de AC-3 sur cette instance — après l'assignation WA = Rouge, les domaines de NT et SA passent à {Vert, Bleu} (nœuds jaunes) tandis que Q, NSW, V et T conservent leurs trois valeurs et que WA n'apparaît qu'avec sa valeur assignée (nœud vert).
+**Sortie obtenue** : la comparaison visuelle montre l'effet de AC-3 sur cette instance — après l'assignation CVL = Rouge, les domaines de NOR, IDF, PDL, BFC, NAQ et ARA passent à {Vert, Bleu, Jaune} (nœuds jaunes) tandis que HDF, GES, BRE, OCC, PACA et la Corse conservent leurs quatre valeurs (nœuds bleus) et que CVL n'apparaît qu'avec sa valeur assignée (nœud vert).
 
 **Points clés** :
 1. Les noeuds verts (singleton) representent les variables dont le domaine est réduit a une seule valeur
 2. Les noeuds jaunes montrent les variables dont le domaine a ete partiellement réduit
-3. Sur cette instance, l'assignation de WA réduit directement NT et SA (Rouge retire) ; la propagation **s'arrete la**, car NT = {V, B} et SA = {V, B} laissent encore un support a Q, NSW et V. AC-3 peut propager plus loin sur d'autres instances, quand une reduction supprime le dernier support d'une valeur chez un voisin et declenche de nouvelles revisions.
+3. Sur cette instance, l'assignation de CVL réduit directement ses six voisins (Rouge retire) ; la propagation **s'arrete la**, car une valeur retiree a un voisin ne supprime le support d'aucune autre couleur chez les voisins de voisins. AC-3 peut propager plus loin sur d'autres instances, quand une réduction supprime le dernier support d'une valeur chez un voisin et declenche de nouvelles revisions.
 
-> **Résultat important** : dans certains cas, AC-3 seul peut résoudre le CSP completement (quand tous les domaines deviennent des singletons). Sinon, il faut combiner AC-3 avec le backtracking.
-",,,,,,,,ef1e204d31935ad6,,,,,,,,,,,,,,,
+> **Résultat important** : dans certains cas, AC-3 seul peut résoudre le CSP completement (quand tous les domaines deviennent des singletons). Sinon, il faut combiner AC-3 avec le backtracking.",,,,,,,,a74c660bc44f8360,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-022,markdown,fr,c6c17d203e2acb8a,"### AC-3 peut-il résoudre un CSP seul ?
 
 Testons sur un exemple ou AC-3 suffit a trouver la solution : un petit CSP fortement contraint.
@@ -30252,9 +30270,8 @@ fn ac3_with_animation(
 
 println!(""Animateur AC-3 pret."");
 ",,,,,,,,8ee85cd2be501712,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-027,markdown,fr,d2d77e963d5989c2,"Exemple d'animation AC-3 sur la carte d'Australie
-",,,,,,,,d2d77e963d5989c2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-028,code,fr,4d59bf237523f7ec,"// Figure : evolution de la taille de la file d'arcs a chaque etat capture
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-027,markdown,fr,6117dff292377e9b,Exemple d'animation AC-3 sur la carte des 13 régions,,,,,,,,6117dff292377e9b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-028,code,fr,c8c43c6ee81f87a1,"// Figure : evolution de la taille de la file d'arcs a chaque etat capture
 // (SVG ecrit a la main : en std seul, pas de traceur matplotlib)
 fn svg_queue_curve(queue_sizes: &[usize]) -> String {
     let (width, height) = (1000.0_f64, 600.0_f64);
@@ -30308,16 +30325,16 @@ fn svg_queue_curve(queue_sizes: &[usize]) -> String {
     s
 }
 
-// Exemple d'animation AC-3 sur la carte d'Australie
+// Exemple d'animation AC-3 sur la carte des 13 regions metropolitaines
 {
-    println!(""=== Animation AC-3 sur la coloration d'Australie ===\n"");
+    println!(""=== Animation AC-3 sur la coloration des 13 regions ===\n"");
 
-    // Utiliser le CSP de l'Australie deja defini
-    let au_csp = make_australia_csp();
+    // Utiliser le CSP des 13 regions deja defini
+    let fr_csp = make_france_csp();
 
     // Executer AC-3 avec animation
     let mut animator = Ac3Animator { states: Vec::new() };
-    let (success, domains) = ac3_with_animation(&au_csp, &mut animator);
+    let (success, domains) = ac3_with_animation(&fr_csp, &mut animator);
 
     println!(""AC-3 reussi : {}"", py_bool(success));
     println!(""Domaines reduits :"");
@@ -30334,9 +30351,8 @@ fn svg_queue_curve(queue_sizes: &[usize]) -> String {
     println!(""Nombre d'etats captures : {}"", animator.states.len());
     let svg = svg_queue_curve(&queue_sizes);
     println!(""EVCXR_BEGIN_CONTENT image/svg+xml\n{}\nEVCXR_END_CONTENT"", svg);
-};",,,,,,,,4d59bf237523f7ec,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-029,markdown,fr,bce6cccf7dd7df9b,"**Lecture — animation AC-3.** L'animation déroule 19 états capturés de la file d'arcs sur la coloration de l'Australie, et les domaines affichés restent {Rouge, Vert, Bleu} pour les sept variables : sans assignation préalable, AC-3 ne réduit aucun domaine sur cette instance, ce qui confirme la lecture de la section « AC-3 sans assignation préalable ». La figure jointe retrace la taille de la file d'arcs à chaque étape, jusqu'à son épuisement ; le message `AC-3 reussi : True` confirme que le fixpoint est atteint sans domaine vide.
-",,,,,,,,bce6cccf7dd7df9b,,,,,,,,,,,,,,,
+};",,,,,,,,c8c43c6ee81f87a1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-029,markdown,fr,20319e2de827cb67,"**Lecture — animation AC-3.** L'animation déroule 47 états capturés de la file d'arcs sur la coloration des 13 régions (46 arcs orientes pour 23 frontières, plus l'état initial), et les domaines affichés restent {Rouge, Vert, Bleu, Jaune} pour les treize variables : sans assignation préalable, AC-3 ne réduit aucun domaine sur cette instance, ce qui confirme la lecture de la section « AC-3 sans assignation préalable ». La figure jointe retrace la taille de la file d'arcs à chaque étape, jusqu'à son épuisement ; le message `AC-3 reussi : True` confirme que le fixpoint est atteint sans domaine vide.",,,,,,,,20319e2de827cb67,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-030,markdown,fr,1dadc2428d42c38d,"### Comparaison AC-3 vs AC-4
 
 | Critere | AC-3 | AC-4 |
@@ -30361,7 +30377,7 @@ Cependant, AC-4 a une overhead memoire et implementation plus complexe.
 ",,,,,,,,1dadc2428d42c38d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-031,markdown,fr,86e61c3ddfefba16,"**Lecture — comparaison AC-3 vs AC-4.** Le tableau lit le compromis entre les deux algorithmes : AC-4 abaisse la complexité pire cas de O(e·d³) à O(e·d²) et évite les révisions inutiles, mais au prix d'un espace mémoire O(e·d²) contre O(e) et d'une implémentation nettement plus complexe — AC-3 reste le choix généraliste, retenu par la plupart des solveurs dont OR-Tools, tandis qu'AC-4 vise les très gros CSP à nombreuses révisions redondantes.
 ",,,,,,,,86e61c3ddfefba16,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-032,code,fr,3cf15ecf8d96a083,"// Benchmark simplifie : nombre de revisions d'arcs
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-032,code,fr,12df09a37a9e8ba4,"// Benchmark simplifie : nombre de revisions d'arcs
 //
 // Ici on compte CHAQUE arc depile (et non les seules revisions effectives),
 // comme le fait le benchmark de la source.
@@ -30397,23 +30413,23 @@ fn benchmark_ac3_vs_simple(csp: &Csp<String, String>, iterations: usize) -> f64 
     total_revisions as f64 / iterations as f64
 }
 
-// Benchmark sur la carte d'Australie
+// Benchmark sur les 13 regions
 {
-    let au_csp_bench = make_australia_csp();
-    let avg_revisions = benchmark_ac3_vs_simple(&au_csp_bench, 10);
-    let n_arcs: usize = au_csp_bench
+    let fr_csp_bench = make_france_csp();
+    let avg_revisions = benchmark_ac3_vs_simple(&fr_csp_bench, 10);
+    let n_arcs: usize = fr_csp_bench
         .variables
         .iter()
-        .map(|v| au_csp_bench.neighbors_of(v).len())
+        .map(|v| fr_csp_bench.neighbors_of(v).len())
         .sum();
     println!();
-    println!(""Benchmark AC-3 sur l'Australie :"");
+    println!(""Benchmark AC-3 sur les 13 regions :"");
     println!(""  Nombre moyen de revisions d'arcs : {:.1}"", avg_revisions);
     println!(""  Nombre d'arcs initial : {}"", n_arcs);
-};",,,,,,,,3cf15ecf8d96a083,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-033,markdown,fr,ff93c13a2de01e37,"### Interpretation : AC-3 vs AC-4
+};",,,,,,,,12df09a37a9e8ba4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-033,markdown,fr,5cf2160e028e6b6d,"### Interpretation : AC-3 vs AC-4
 
-**Sortie obtenue** : sur la carte d'Australie, AC-3 effectue en moyenne 18,0 révisions d'arcs pour 18 arcs initiaux dans le graphe — chaque arc n'est révisé qu'environ une fois en moyenne, la propagation atteint vite son fixpoint sur cette instance, un ordre de grandeur cohérent avec les 2 révisions du chemin linéaire A-B-C.
+**Sortie obtenue** : sur la carte des 13 régions, AC-3 traite en moyenne 46,0 arcs pour 46 arcs initiaux dans le graphe — chaque arc est révisé environ une fois, la propagation atteint vite son fixpoint sur cette instance, un ordre de grandeur cohérent avec les 2 révisions du chemin linéaire A-B-C.
 
 **Quand utiliser AC-3 ?**
 - La plupart des cas pratiques
@@ -30425,23 +30441,21 @@ MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-033,markdo
 - Quand la complexité pire cas est critique
 - Implementation avec des structures de données persistantes
 
-**En pratique** : AC-3 est souvent suffisant et est l'algorithme par defaut dans la plupart des solveurs CSP (y compris OR-Tools).
-",,,,,,,,ff93c13a2de01e37,,,,,,,,,,,,,,,
+**En pratique** : AC-3 est souvent suffisant et est l'algorithme par defaut dans la plupart des solveurs CSP (y compris OR-Tools).",,,,,,,,5cf2160e028e6b6d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-034,markdown,fr,2dad07eaaa34a51a,"### 3.5 AC-3 vs AC-4 : Comparaison des algorithmes de consistance d'arc
 
 AC-3 n'est pas le seul algorithme pour etablir la consistance d'arc. Voici une comparaison avec **AC-4**, une alternative optimisee pour certains cas.
 ",,,,,,,,2dad07eaaa34a51a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-035,markdown,fr,468862ae1b24e683,"### 3.6 Propagation intégrée à la recherche, sans bibliothèque
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-035,markdown,fr,8b6f40fabd529919,"### 3.6 Propagation intégrée à la recherche, sans bibliothèque
 
 Notre AC-3 maison (section 3) est un algorithme de **propagation** : il réduit les domaines mais n'assigne rien. Un solveur industriel intègre nativement cette propagation **dans** la recherche : à chaque décision, les domaines sont filtrés avant l'exploration.
 
 **Ce que la tranche lib-vs-lib apporte, et ce qu'elle a ici d'équivalent.** La cellule correspondante de la source rejoue un solveur industriel (Choco-solver : binding Python d'un côté, Choco via IKVM de l'autre) — les deux jumeaux atteignent le même moteur de production, sur le même modèle. En std seul, aucune bibliothèque de solveurs n'est disponible : **cette tranche n'a donc pas d'équivalent**. Le port ne remplace pas l'algorithme par un autre : il intègre la propagation à la recherche, en s'appuyant sur les briques déjà écrites dans ce carnet — AC-3 (section 3) pour le filtrage des domaines, une recherche en profondeur pour les décisions.
 
-Nous reprenons le modèle de la cellule « AC-3 après assignation » : Australie, 3 couleurs, `WA = 1` (Rouge) fixé.
-",,,,,,,,468862ae1b24e683,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-036,code,fr,45747eb730dea5d4,"// Solveur std : AC-3 puis recherche en profondeur, sans aucune bibliotheque.
+Nous reprenons le modèle de la cellule « AC-3 après assignation » : les 13 régions métropolitaines, 4 couleurs, `CVL = 1` (Rouge) fixé.",,,,,,,,8b6f40fabd529919,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-036,code,fr,eead11c74f6404e8,"// Solveur std : AC-3 puis recherche en profondeur, sans aucune bibliotheque.
 
-/// Contrainte d'inegalite entre deux couleurs (entiers 1..=3).
+/// Contrainte d'inegalite entre deux couleurs (entiers 1..=4).
 fn colors_differ(_v1: &String, a: &usize, _v2: &String, b: &usize) -> bool {
     a != b
 }
@@ -30451,7 +30465,9 @@ fn color_name(v: usize) -> &'static str {
     match v {
         1 => ""Rouge"",
         2 => ""Vert"",
-        _ => ""Bleu"",
+        3 => ""Bleu"",
+        4 => ""Jaune"",
+        _ => ""Inconnue"",
     }
 }
 
@@ -30511,15 +30527,15 @@ fn std_search(
 }
 
 // Solveur std (AC-3 + recherche en profondeur) : meme modele que la source
-// (7 variables entieres 1..=3, inegalite sur chaque adjacence).
+// (13 variables entieres 1..=4, inegalite sur chaque adjacence).
 {
     let csp_col = Csp {
-        variables: AUSTRALIA_VARS.iter().map(|v| v.to_string()).collect(),
-        domains: AUSTRALIA_VARS
+        variables: FRANCE_VARS.iter().map(|v| v.to_string()).collect(),
+        domains: FRANCE_VARS
             .iter()
-            .map(|v| (v.to_string(), vec![1usize, 2, 3]))
+            .map(|v| (v.to_string(), vec![1usize, 2, 3, 4]))
             .collect(),
-        neighbors: australia_neighbors()
+        neighbors: france_neighbors()
             .into_iter()
             .map(|(k, ns)| (k.to_string(), ns.into_iter().map(|n| n.to_string()).collect()))
             .collect(),
@@ -30528,9 +30544,9 @@ fn std_search(
         n_backtracks: 0,
     };
 
-    // Assigner WA = 1 (Rouge) -- equivalent a notre AC-3 custom de la cellule precedente
+    // Assigner CVL = 1 (Rouge) -- equivalent a notre AC-3 custom de la cellule precedente
     let mut domains = csp_col.copy_domains();
-    if let Some((_, d)) = domains.iter_mut().find(|(k, _)| k.as_str() == ""WA"") {
+    if let Some((_, d)) = domains.iter_mut().find(|(k, _)| k.as_str() == ""CVL"") {
         *d = vec![1usize];
     }
 
@@ -30545,9 +30561,9 @@ fn std_search(
     let elapsed_ms = t0.elapsed().as_secs_f64() * 1000.0;
 
     // Solution : le domaine de chaque variable est un singleton.
-    let solution: Vec<(String, usize)> = AUSTRALIA_VARS
+    let solution: Vec<(String, usize)> = FRANCE_VARS
         .iter()
-        .map(|v| (v.to_string(), dom_of(&domains, &v.to_string())[0]))
+        .map(|v| (v.to_string(), dom_of(&domains, &v.to_string()).first().copied().unwrap_or(0)))
         .collect();
 
     println!(
@@ -30566,48 +30582,58 @@ fn std_search(
 
     // Verifications calculees (jamais en dur).
     let c1 = solved;
-    let c2 = solution.iter().any(|(v, val)| v.as_str() == ""WA"" && *val == 1);
+    let c2 = solution.iter().any(|(v, val)| v.as_str() == ""CVL"" && *val == 1);
     let mut c3 = true;
     for (a, b) in csp_col.get_constraints_list() {
-        let va = dom_of(&domains, &a)[0];
-        let vb = dom_of(&domains, &b)[0];
-        if !colors_differ(&a, &va, &b, &vb) {
-            c3 = false;
+        match (dom_of(&domains, &a).first(), dom_of(&domains, &b).first()) {
+            (Some(va), Some(vb)) => {
+                if !colors_differ(&a, va, &b, vb) {
+                    c3 = false;
+                }
+            }
+            _ => c3 = false,
         }
     }
-    let c4 = AUSTRALIA_VARS
+    let c4 = FRANCE_VARS
         .iter()
         .all(|v| dom_of(&domains, &v.to_string()).len() == 1);
 
     println!();
     println!(""Verifications :"");
     println!(""  probleme resolu : {}"", if c1 { ""CONFORME"" } else { ""ECART"" });
-    println!(""  WA = 1 : {}"", if c2 { ""CONFORME"" } else { ""ECART"" });
+    println!(""  CVL = 1 : {}"", if c2 { ""CONFORME"" } else { ""ECART"" });
     println!(""  contraintes != satisfaites : {}"", if c3 { ""CONFORME"" } else { ""ECART"" });
     println!(""  domaines finaux singletons : {}"", if c4 { ""CONFORME"" } else { ""ECART"" });
 
     println!(""Temps : {:.2} ms  (depend de la machine)"", elapsed_ms);
-};",,,,,,,,45747eb730dea5d4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-037,markdown,fr,443167b8ca77d923,"### Lecture du résultat : solveur std vs AC-3 maison
+};",,,,,,,,eead11c74f6404e8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-037,markdown,fr,66e790b7ea0aabd7,"### Lecture du résultat : solveur std vs AC-3 maison
 
-**Sortie obtenue** : le solveur std résout l'Australie — la propagation (filtrage des domaines après `WA = 1`, équivalente à notre AC-3 de la cellule précédente) et la recherche sont **intégrées** : la propagation est relancée sur les arcs voisins après chaque décision, et la recherche s'arrête à la première solution.
+**Sortie obtenue** : le solveur std résout les 13 régions métropolitaines — la propagation (filtrage des domaines après `CVL = 1`, équivalente à notre AC-3 de la cellule précédente) et la recherche sont **intégrées** : la propagation est relancée sur les arcs voisins après chaque décision, et la recherche s'arrête à la première solution. La première solution trouvée par l'ordre décrit (première variable non singleton, valeurs croissantes) est celle du tableau ci-dessous.
 
-**Deux affectations valides du même modèle.** Le solveur std de ce carnet et le solveur industriel de la source ne retiennent pas la même coloration : toutes les deux sont valides, mais les strategies de recherche different (ici : première variable non.singleton, valeurs croissantes).
+**Deux affectations valides du même modèle.** Le solveur std de ce carnet et le solveur industriel du jumeau Python (Choco via pychoco, une solution en un appel `solve()`) ne retiennent pas la même coloration : toutes les deux sont valides, mais les stratégies de recherche diffèrent.
 
-| Variable | Solveur std (AC-3 + recherche) | Solveur industriel (sortie de la source) |
+| Variable | Solveur std (AC-3 + recherche) | Solveur industriel (sortie du jumeau Python) |
 |----------|-------------------------------|------------------------------------------|
-| WA | 1 (Rouge) | 1 (Rouge) |
-| NT | 2 (Vert) | 3 (Bleu) |
-| SA | 3 (Bleu) | 2 (Vert) |
-| Q | 1 (Rouge) | 1 (Rouge) |
-| NSW | 2 (Vert) | 3 (Bleu) |
-| V | 1 (Rouge) | 1 (Rouge) |
-| T | 1 (Rouge) | 1 (Rouge) |
+| HDF | 1 (Rouge) | 4 (Jaune) |
+| NOR | 2 (Vert) | 2 (Vert) |
+| IDF | 3 (Bleu) | 3 (Bleu) |
+| GES | 2 (Vert) | 1 (Rouge) |
+| BRE | 1 (Rouge) | 1 (Rouge) |
+| PDL | 3 (Bleu) | 3 (Bleu) |
+| CVL | 1 (Rouge) | 1 (Rouge) |
+| BFC | 4 (Jaune) | 2 (Vert) |
+| NAQ | 2 (Vert) | 2 (Vert) |
+| ARA | 3 (Bleu) | 3 (Bleu) |
+| OCC | 1 (Rouge) | 1 (Rouge) |
+| PACA | 2 (Vert) | 2 (Vert) |
+| COR | 1 (Rouge) | 1 (Rouge) |
 
-Les deux affectations satisfont toutes les contraintes `!=` du modèle, et les domaines finaux sont des singletons dans les deux cas.
+Les deux affectations satisfont les 23 frontières (`!=`), vérifié variable par variable sur la table d'adjacence. Les domaines finaux sont des singletons dans les deux cas : le solveur std l'affiche (`domaines finaux singletons : CONFORME`), Choco renvoie une affectation complète.
 
-**Ce que notre AC-3 maison apporte** : la transparence — on voit la file d'arcs, les révisions, le fixpoint, et le solveur std se comporte comme un solveur industriel sur le plan de l'intégration propagation/recherche. C'est l'idée que la section 5 (MAC) généralise.
-",,,,,,,,443167b8ca77d923,,,,,,,,,,,,,,,
+**Parité lib-vs-lib avec le jumeau .NET (état mesuré).** Le jumeau .NET porte ce même modèle (13 `IntVar` 1..4, `arithm !=` sur chaque arc orienté, `CVL = 1`, sa section 4) : sa propagation seule laisse les mêmes 13 domaines que son AC-3 maison, et son premier `solve()` rend l'affectation de la colonne de droite, valeur pour valeur. Derrière ses deux bindings, Java via IKVM et Python via pychoco, le même moteur (Choco) rend la même première solution.
+
+**Ce que notre AC-3 maison apporte** : la transparence — on voit la file d'arcs, les révisions, le fixpoint, et le solveur std se comporte comme un solveur industriel sur le plan de l'intégration propagation/recherche. C'est l'idée que la section 5 (MAC) généralise.",,,,,,,,66e790b7ea0aabd7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-038,markdown,fr,0bc75508514b9f15,"***
 
 ## 4. Forward Checking (~8 min)
@@ -30744,7 +30770,7 @@ MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-040,markdo
 
 Observons pas a pas comment le Forward Checking réduit les domaines au fur et a mesure des assignations.
 ",,,,,,,,acdb295a6955a1a8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-041,code,fr,37de41e1fef3ae75,"// Trace detaillee du Forward Checking
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-041,code,fr,9f80324be0322742,"// Trace detaillee du Forward Checking
 
 /// Forward Checking avec trace des domaines a chaque etape.
 fn fc_trace<
@@ -30772,15 +30798,17 @@ fn fc_trace<
             if verbose {
                 let indent = ""  "".repeat(depth);
                 let status = if success { ""OK"" } else { ""ECHEC (domaine vide)"" };
-                println!(""{}Assigner {} = {} [{}]"", indent, var, val, status);
+                let mut ligne = format!(""{}Assigner {} = {} [{}]"", indent, var, val, status);
                 if success {
-                    // Afficher les domaines restants
+                    // Domaines restants, sur la ligne de l'etape : le kernel Rust
+                    // fait de chaque ligne de sortie un objet distinct du carnet
                     for u in csp.variables.iter() {
                         if !assignment.iter().any(|(k, _)| k == u) {
-                            println!(""{}  D({}) = {}"", indent, u, py_list_repr(&dom_of(domains, u)));
+                            ligne.push_str(&format!("" | D({}) = {}"", u, py_list_repr(&dom_of(domains, u))));
                         }
                     }
                 }
+                println!(""{}"", ligne);
             }
 
             if success && fc_trace(csp, assignment, domains, verbose, depth + 1) {
@@ -30795,13 +30823,13 @@ fn fc_trace<
     false
 }
 
-// Executer sur la coloration de l'Australie
+// Executer sur la coloration des 13 regions metropolitaines
 {
-    let mut csp_fc = make_australia_csp();
+    let mut csp_fc = make_france_csp();
     let mut assignment: Vec<(String, String)> = Vec::new();
     let mut domains = csp_fc.copy_domains();
 
-    println!(""Forward Checking - Coloration de l'Australie"");
+    println!(""Forward Checking - Coloration des 13 regions metropolitaines"");
     println!(""{}"", ""="".repeat(55));
     let found = fc_trace(&mut csp_fc, &mut assignment, &mut domains, true, 0);
 
@@ -30816,10 +30844,10 @@ fn fc_trace<
         println!(""Solution : None"");
     }
     println!(""Assignations : {}"", csp_fc.n_assigns);
-};",,,,,,,,37de41e1fef3ae75,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-042,markdown,fr,6dceca74d300792e,"### Interpretation : trace du Forward Checking
+};",,,,,,,,9f80324be0322742,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-042,markdown,fr,b982e372f6385696,"### Interpretation : trace du Forward Checking
 
-**Sortie obtenue** : la trace enchaîne sept assignations — WA = Rouge, NT = Vert, SA = Bleu, Q = Rouge, NSW = Vert, V = Rouge, T = Rouge — en réduisant à chaque pas les domaines des voisins (D(NT) = [Vert, Bleu] après WA = Rouge, D(SA) = [Bleu] après NT = Vert), et se termine par `Assignations : 7` avec la solution {'WA': 'Rouge', 'NT': 'Vert', 'SA': 'Bleu', 'Q': 'Rouge', 'NSW': 'Vert', 'V': 'Rouge', 'T': 'Rouge'} : le Forward Checking colore la carte en une seule descente, sans échec intermédiaire.
+**Sortie obtenue** : la trace enchaîne treize assignations — HDF = Rouge, NOR = Vert, IDF = Bleu, GES = Vert, CVL = Rouge, BFC = Jaune, PDL = Bleu, BRE = Rouge, NAQ = Vert, ARA = Bleu, OCC = Rouge, PACA = Vert, COR = Rouge — en réduisant à chaque pas les domaines des voisins (D(NOR) = [Vert, Bleu, Jaune] après HDF = Rouge, D(BFC) = [Jaune] après CVL = Rouge), et se termine par `Assignations : 13` avec la solution {'HDF': 'Rouge', 'NOR': 'Vert', 'IDF': 'Bleu', 'GES': 'Vert', 'CVL': 'Rouge', 'BFC': 'Jaune', 'PDL': 'Bleu', 'BRE': 'Rouge', 'NAQ': 'Vert', 'ARA': 'Bleu', 'OCC': 'Rouge', 'PACA': 'Vert', 'COR': 'Rouge'} : le Forward Checking colorie la carte en une seule descente, sans échec intermédiaire.
 
 La trace montre comment les domaines se reduisent a chaque assignation.
 
@@ -30836,8 +30864,7 @@ La trace montre comment les domaines se reduisent a chaque assignation.
 | Coût par assignation | $O(\text{voisins assignes})$ | $O(\text{voisins} \times \vert D\vert)$ |
 | Noeuds explores | Plus | Moins |
 
-> **Intuition** : le Forward Checking ""regarde un coup d'avance"" en verifiant que chaque voisin a encore au moins une valeur viable.
-",,,,,,,,6dceca74d300792e,,,,,,,,,,,,,,,
+> **Intuition** : le Forward Checking ""regarde un coup d'avance"" en verifiant que chaque voisin a encore au moins une valeur viable.",,,,,,,,b982e372f6385696,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-043,markdown,fr,7460a3d24aa81a7b,"***
 
 ## 5. MAC - Maintaining Arc Consistency (~8 min)
@@ -31601,27 +31628,26 @@ MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-071,markdo
 Ce notebook a couvert les techniques fondamentales de propagation de contraintes pour les CSP : la **consistance de noeud** (contraintes unaires), la **consistance d'arc** avec l'algorithme AC-3, le **Forward Checking** (propagation 1 niveau) et le **MAC** (propagation complete en cascade). Les benchmarks sur les N-Reines ont montre que MAC reduit fortement le nombre d'assignations par rapport au backtracking pur. Les rapports quantitatifs derived de ces assignations sont presentes dans le tableau de la cellule 57 ; ils confirment l'interet de la propagation pour reduire l'espace de recherche, tout en rappelant que son cout doit etre compare aux durees mesurees sur l'execution concernee.
 
 Ces techniques constituent le socle des solveurs CSP industriels comme OR-Tools. Le prochain notebook [CSP-3-Avance](CSP-03-Advanced-Python.ipynb) etendra ces concepts aux contraintes globales (AllDifferent), a la recherche locale (Min-Conflicts) et aux problemes d'optimisation (COP), avec des applications directes en ordonnancement et planification.",,,,,,,,a363c02f634a1d69,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-072,markdown,fr,328547c1f38edcad,"## À retenir
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-072,markdown,fr,d9213d396ae0276e,"## À retenir
 
 1. **La consistance de noeud ne regarde que les contraintes unaires** : sur l'exemple d'introduction, elle élimine les valeurs invalides (X : [1, 2, 3, 4, 5] → [3, 4, 5] ; Y : ['a', 'b', 'c'] → ['b', 'c']) mais ne relie aucune variable à une autre — il n'y a donc rien à réviser.
-2. **AC-3 ne révise que ce qui est forcé** : sur la carte d'Australie (18 arcs), il effectue **0 révision** tant qu'aucune variable n'est assignée ; dès que WA = Rouge, il révise NT et SA (D(NT) = D(SA) = ['Vert', 'Bleu']) pour **2 révisions**. La propagation est amorcée par une assignation, elle n'en tient pas lieu.
-3. **AC-3 seul peut terminer un problème — sur un cas dégénéré** : sur l'instance A/B/C, 2 révisions suffisent à réduire les trois domaines à des singletons ({'A': 'R', 'B': 'V', 'C': 'R'}) ; sur la carte à sept variables, c'est le solveur std de la section 3.6 (AC-3 intégré à une recherche en profondeur) qui apporte la solution complète (1 solution ; les affectations du solveur std et de Choco sont côte à côte dans le tableau de la cellule 37).
+2. **AC-3 ne révise que ce qui est forcé** : sur la carte des 13 régions (23 frontières, 46 arcs), il effectue **0 révision** tant qu'aucune variable n'est assignée ; dès que CVL = Rouge, il révise les six voisins directs (D(NOR) = D(IDF) = D(PDL) = D(BFC) = D(NAQ) = D(ARA) = ['Vert', 'Bleu', 'Jaune']) pour **6 révisions**. La propagation est amorcée par une assignation, elle n'en tient pas lieu.
+3. **AC-3 seul peut terminer un problème — sur un cas dégénéré** : sur l'instance A/B/C, 2 révisions suffisent à réduire les trois domaines à des singletons ({'A': 'R', 'B': 'V', 'C': 'R'}) ; sur la carte à treize variables, c'est le solveur std de la section 3.6 (AC-3 intégré à une recherche en profondeur) qui apporte la solution complète, et le Forward Checking du carnet la colorie en 13 affectations.
 4. **La propagation se paie en affectations évitées** : sur les 8-Reines, MAC + MRV ne demande que **20 affectations** (12 backtracks) contre **876** pour le backtracking simple et **67** pour Forward Checking + MRV ; l'écart se lit à toutes les tailles (N = 12 : 51 contre 3066).
-5. **Le choix de l'algorithme de consistance est un compromis mesuré** : AC-3 est en $O(e \cdot d^3)$ au pire cas, AC-4 en $O(e \cdot d^2)$ mais avec $O(e \cdot d^2)$ de mémoire et une implémentation plus lourde ; le benchmark du carnet compte en moyenne **18,0 révisions d'arcs** pour 18 arcs initiaux.",,,,,,,,328547c1f38edcad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-073,markdown,fr,fccbf3da36adc18b,"## Vérifiez votre compréhension
+5. **Le choix de l'algorithme de consistance est un compromis mesuré** : AC-3 est en $O(e \cdot d^3)$ au pire cas, AC-4 en $O(e \cdot d^2)$ mais avec $O(e \cdot d^2)$ de mémoire et une implémentation plus lourde ; le benchmark du carnet traite en moyenne **46,0 arcs** pour 46 arcs initiaux.",,,,,,,,d9213d396ae0276e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-073,markdown,fr,d667fcaf53e9dfc3,"## Vérifiez votre compréhension
 
-1. Pourquoi AC-3 effectue-t-il 0 révision sur la carte d'Australie, alors qu'aucune valeur n'y est encore fixée ?
+1. Pourquoi AC-3 effectue-t-il 0 révision sur la carte des 13 régions, alors qu'aucune valeur n'y est encore fixée ?
 2. Sur les 8-Reines, pourquoi MAC + MRV (20 affectations) est-il plus économe que Forward Checking + MRV (67) ?
 3. Que gagne-t-on, et que perd-on, en remplaçant AC-3 par AC-4 ?
 
 <details><summary>Réponses</summary>
 
-1. Parce que la consistance d'arc n'est pas la satisfiabilité : tant qu'aucune valeur n'est fixée, chaque valeur de chaque domaine a encore un support chez ses voisins, donc aucune révision n'est déclenchée. Il faut une assignation (WA = Rouge) pour amorcer la propagation — d'où les 2 révisions observées ensuite.
+1. Parce que la consistance d'arc n'est pas la satisfiabilité : tant qu'aucune valeur n'est fixée, chaque valeur de chaque domaine a encore un support chez ses voisins, donc aucune révision n'est déclenchée. Il faut une assignation (CVL = Rouge) pour amorcer la propagation — d'où les 6 révisions observées ensuite.
 2. Forward Checking ne propage qu'un niveau : il réduit les domaines des voisins immédiats de la variable assignée. MAC maintient la consistance d'arc en cascade, ce qui coûte plus de propagation mais élague plus tôt ; le surcoût est compensé, et l'on passe de 67 affectations / 59 backtracks à 20 affectations / 12 backtracks.
 3. AC-4 est en $O(e \cdot d^2)$ au lieu de $O(e \cdot d^3)$, mais il doit compter les supports de chaque valeur et mémoriser des structures en $O(e \cdot d^2)$ : le gain asymptotique se paie en mémoire et en complexité d'implémentation. Sur les instances de taille modeste, mesurées ici, l'écart pratique est faible.
 
-</details>
-",,,,,,,,fccbf3da36adc18b,,,,,,,,,,,,,,,
+</details>",,,,,,,,d667fcaf53e9dfc3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Rust.ipynb,cell-074,markdown,fr,e9b9b0e5916c78c6,"## Pour aller plus loin
 
 - **Carnet suivant** : [CSP-03-Advanced-Python.ipynb](CSP-03-Advanced-Python.ipynb) — les contraintes globales (AllDifferent, Cumulative, Circuit, Table), la recherche locale (Min-Conflicts) et les CSP d'optimisation : la propagation devient une brique de solveurs industriels.
@@ -47567,26 +47593,26 @@ Le témoin tranche ce que les compteurs seuls ne montrent pas. Avec `SA = Rouge`
 Sur les compteurs, le degré seul égale MRV et ne bat pas le backtracking chronologique sur cette instance. C'est le prix du statique : une variable vient de perdre une partie de ses voisines, et le degré ne le voit pas. En contrepartie, il ne dépend que de la structure du graphe, pas des domaines : il se lit une fois, sur le graphe, avant tout calcul.",,,,,,,,ad7541752f3b4b9d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-CSharp.ipynb,efeaf609,markdown,fr,81c17786b4b3c587,"Pour compléter cette étude de la propagation, la [section 6 de CSP-03 Python](CSP-03-Advanced-Python.ipynb) démontre trois techniques qui exploitent la structure du graphe : **backjumping dirigé par les conflits**, **conditionnement par coupe-cycle** et **résolution sur décomposition arborescente**. Leurs coûts y sont comparés au retour arrière chronologique sur des instances instrumentées.",,,,,,,,81c17786b4b3c587,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,e60de677,markdown,fr,be9bce5a2ff2ecc1,"La [section 6 de CSP-03 Python](CSP-03-Advanced-Python.ipynb) complète ces techniques de propagation en exploitant la structure du graphe : **backjumping dirigé par les conflits**, **conditionnement par coupe-cycle** et **résolution sur décomposition arborescente**. Elle compare leurs coûts au retour arrière chronologique sur des instances instrumentées.",,,,,,,,be9bce5a2ff2ecc1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,b1ad0672,markdown,fr,167179b793cb1581,"## À retenir
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,b1ad0672,markdown,fr,7eb65280fcd0bc98,"## À retenir
 
 1. **La consistance de noeud ne regarde que les contraintes unaires** : sur l'exemple d'introduction, elle élimine les valeurs invalides (X : [1, 2, 3, 4, 5] → [3, 4, 5] ; Y : ['a', 'b', 'c'] → ['b', 'c']) mais ne relie aucune variable à une autre — il n'y a donc rien à réviser.
-2. **AC-3 ne révise que ce qui est forcé** : sur la carte d'Australie (18 arcs), il effectue **0 révision** tant qu'aucune variable n'est assignée ; dès que WA = Rouge, il révise NT et SA (D(NT) = D(SA) = ['Vert', 'Bleu']) pour **2 révisions**. La propagation est amorcée par une assignation, elle n'en tient pas lieu.
-3. **AC-3 seul peut terminer un problème — sur un cas dégénéré** : sur l'instance A/B/C, 2 révisions suffisent à réduire les trois domaines à des singletons ({'A': 'R', 'B': 'V', 'C': 'R'}) ; sur la carte à sept variables, c'est le solveur Choco qui apporte la solution complète (1 solution : WA = Rouge, NT = Bleu, SA = Vert).
+2. **AC-3 ne révise que ce qui est forcé** : sur la carte des 13 régions (23 frontières, 46 arcs), il effectue **0 révision** tant qu'aucune variable n'est assignée ; dès que CVL = Rouge, il révise les six voisins directs (D(NOR) = D(IDF) = D(PDL) = D(BFC) = D(NAQ) = D(ARA) = ['Vert', 'Bleu', 'Jaune']) pour **6 révisions**. La propagation est amorcée par une assignation, elle n'en tient pas lieu.
+3. **AC-3 seul peut terminer un problème — sur un cas dégénéré** : sur l'instance A/B/C, 2 révisions suffisent à réduire les trois domaines à des singletons ({'A': 'R', 'B': 'V', 'C': 'R'}) ; sur la carte à treize variables, c'est le solveur Choco qui apporte la solution complète (une solution trouvée en un appel `solve()`), et le Forward Checking du carnet la colorie en 13 affectations.
 4. **La propagation se paie en affectations évitées** : sur les 8-Reines, MAC + MRV ne demande que **20 affectations** (12 backtracks) contre **876** pour le backtracking simple et **67** pour Forward Checking + MRV ; l'écart se lit à toutes les tailles (N = 12 : 51 contre 3066).
-5. **Le choix de l'algorithme de consistance est un compromis mesuré** : AC-3 est en $O(e \cdot d^3)$ au pire cas, AC-4 en $O(e \cdot d^2)$ mais avec $O(e \cdot d^2)$ de mémoire et une implémentation plus lourde ; le benchmark du carnet compte en moyenne **18,0 révisions d'arcs** pour 18 arcs initiaux.",,,,,,,,167179b793cb1581,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,5615ce27,markdown,fr,fccbf3da36adc18b,"## Vérifiez votre compréhension
+5. **Le choix de l'algorithme de consistance est un compromis mesuré** : AC-3 est en $O(e \cdot d^3)$ au pire cas, AC-4 en $O(e \cdot d^2)$ mais avec $O(e \cdot d^2)$ de mémoire et une implémentation plus lourde ; le benchmark du carnet traite en moyenne **46,0 arcs** pour 46 arcs initiaux.",,,,,,,,7eb65280fcd0bc98,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,5615ce27,markdown,fr,d667fcaf53e9dfc3,"## Vérifiez votre compréhension
 
-1. Pourquoi AC-3 effectue-t-il 0 révision sur la carte d'Australie, alors qu'aucune valeur n'y est encore fixée ?
+1. Pourquoi AC-3 effectue-t-il 0 révision sur la carte des 13 régions, alors qu'aucune valeur n'y est encore fixée ?
 2. Sur les 8-Reines, pourquoi MAC + MRV (20 affectations) est-il plus économe que Forward Checking + MRV (67) ?
 3. Que gagne-t-on, et que perd-on, en remplaçant AC-3 par AC-4 ?
 
 <details><summary>Réponses</summary>
 
-1. Parce que la consistance d'arc n'est pas la satisfiabilité : tant qu'aucune valeur n'est fixée, chaque valeur de chaque domaine a encore un support chez ses voisins, donc aucune révision n'est déclenchée. Il faut une assignation (WA = Rouge) pour amorcer la propagation — d'où les 2 révisions observées ensuite.
+1. Parce que la consistance d'arc n'est pas la satisfiabilité : tant qu'aucune valeur n'est fixée, chaque valeur de chaque domaine a encore un support chez ses voisins, donc aucune révision n'est déclenchée. Il faut une assignation (CVL = Rouge) pour amorcer la propagation — d'où les 6 révisions observées ensuite.
 2. Forward Checking ne propage qu'un niveau : il réduit les domaines des voisins immédiats de la variable assignée. MAC maintient la consistance d'arc en cascade, ce qui coûte plus de propagation mais élague plus tôt ; le surcoût est compensé, et l'on passe de 67 affectations / 59 backtracks à 20 affectations / 12 backtracks.
 3. AC-4 est en $O(e \cdot d^2)$ au lieu de $O(e \cdot d^3)$, mais il doit compter les supports de chaque valeur et mémoriser des structures en $O(e \cdot d^2)$ : le gain asymptotique se paie en mémoire et en complexité d'implémentation. Sur les instances de taille modeste, mesurées ici, l'écart pratique est faible.
 
-</details>",,,,,,,,fccbf3da36adc18b,,,,,,,,,,,,,,,
+</details>",,,,,,,,d667fcaf53e9dfc3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb,0336b61a,markdown,fr,2b27f4ff3d88d468,"## Pour aller plus loin
 
 - **Carnet suivant** : [CSP-03-Advanced-Python.ipynb](CSP-03-Advanced-Python.ipynb) — les contraintes globales (AllDifferent, Cumulative, Circuit, Table), la recherche locale (Min-Conflicts) et les CSP d'optimisation : la propagation devient une brique de solveurs industriels.
@@ -53777,3 +53803,317 @@ MyIA.AI.Notebooks/Search/Part2-CSP/CSP-07-Soft-CSharp.ipynb,a6cb03b3,markdown,fr
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-CSharp.ipynb,a0da8d98,markdown,fr,bb6d900da2d72b5e,**Navigation** : [Partie 2 — Programmation par contraintes](README.md) | [Série Search](../README.md) | [Notebooks](../../README.md),,,,,,,,bb6d900da2d72b5e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Python.ipynb,6d0d03b4,markdown,fr,bb6d900da2d72b5e,**Navigation** : [Partie 2 — Programmation par contraintes](README.md) | [Série Search](../README.md) | [Notebooks](../../README.md),,,,,,,,bb6d900da2d72b5e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-Rust.ipynb,aca99989,markdown,fr,bb6d900da2d72b5e,**Navigation** : [Partie 2 — Programmation par contraintes](README.md) | [Série Search](../README.md) | [Notebooks](../../README.md),,,,,,,,bb6d900da2d72b5e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08b-Spatial-RCC8-Python.ipynb,efe3c6e0,markdown,fr,b4d2b17051103d8a,"# CSP-08b — Raisonnement spatial qualitatif avec RCC8
+
+**Navigation** : [CSP-08 — Raisonnement temporel](CSP-08-Temporal-Python.ipynb) | [Index CSP](README.md)
+
+**Prérequis** : contraintes binaires et ensembles ; le carnet CSP-08 introduit les relations d'Allen et la propagation temporelle. **Durée indicative** : 45 minutes.
+
+Dans le carnet précédent, les contraintes décrivent des intervalles de temps. Ici elles décrivent des **régions spatiales** : disjointes, en contact, en recouvrement ou incluses. Nous étudions la composition de ces relations et la propagation par chemins, puis la différence entre cohérence locale et existence d'une réalisation globale.
+
+**Objectifs** : lire une relation et sa converse ; propager des contraintes par composition ; expliquer pourquoi l'absence de contradiction locale ne constitue pas à elle seule une preuve de satisfiabilité.",,,,,,,,b4d2b17051103d8a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08b-Spatial-RCC8-Python.ipynb,ea3aec5e,markdown,fr,37ab782f22d9b7e4,"## 1. Huit relations et disjonctions
+
+RCC8 utilise huit relations de base entre régions : `DC` (disjointes), `EC` (contact externe), `PO` (recouvrement partiel), `EQ` (égales), `TPP` et `NTPP` (inclusion propre tangentielle ou non), et leurs converses `TPPi` et `NTPPi`. La convention porte sur des régions appropriées au modèle topologique considéré : une simple collection de points ou des rectangles ne représentent pas nécessairement toutes les possibilités du calcul.
+
+Une contrainte entre deux régions est un **ensemble** de relations possibles. Par exemple, `{DC, EC}` exprime une incertitude entre séparation et contact. Une composition `r ∘ s` contient les relations possibles entre A et C lorsque A est en relation `r` avec B et B en relation `s` avec C ; les compositions de disjonctions sont des unions de compositions élémentaires.",,,,,,,,37ab782f22d9b7e4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08b-Spatial-RCC8-Python.ipynb,c4561db5,code,fr,0153ff4a07befe9a,"RELATIONS = frozenset({""DC"", ""EC"", ""PO"", ""EQ"", ""TPP"", ""NTPP"", ""TPPi"", ""NTPPi""})
+CONVERSE = {r: r for r in (""DC"", ""EC"", ""PO"", ""EQ"")}
+CONVERSE.update({""TPP"": ""TPPi"", ""TPPi"": ""TPP"", ""NTPP"": ""NTPPi"", ""NTPPi"": ""NTPP""})
+assert set(CONVERSE) == RELATIONS
+assert all(CONVERSE[CONVERSE[r]] == r for r in RELATIONS)
+print(""Relations RCC8 :"", "", "".join(sorted(RELATIONS)))
+print(""Converse de TPP :"", CONVERSE[""TPP""])
+",,,,,,,,0153ff4a07befe9a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08b-Spatial-RCC8-Python.ipynb,a1713289,markdown,fr,7bb7dc5570e53c25,"### Lecture et exercice 1 — inverser une contrainte
+
+La converse échange le rôle des deux régions. Une relation symétrique est sa propre converse, tandis qu'une inclusion devient une inclusion inverse. Le test vérifie que deux inversions successives redonnent la relation initiale.
+
+**À compléter** : écrire `converse_ensemble` qui applique cette opération à toutes les relations d'une contrainte. Tester le résultat sur `{DC, TPP}` sans modifier l'ensemble initial.",,,,,,,,7bb7dc5570e53c25,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08b-Spatial-RCC8-Python.ipynb,253b04e4,code,fr,657b4f9cd581b2a8,"# TODO étudiant : construire la converse de chaque relation de la contrainte.
+def converse_ensemble(relations):
+    return None  # À compléter
+
+print(""Exercice 1 : fonction converse_ensemble à compléter."")",,,,,,,,657b4f9cd581b2a8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08b-Spatial-RCC8-Python.ipynb,96624504,markdown,fr,8376464bcaaf3a23,"## 2. Table de composition
+
+La table ci-dessous est une **adaptation pédagogique** de [`rcc8/composition_table.py`](https://github.com/jsboigeEpita/2026-Epita-Intelligence-Symbolique/blob/2fb146a614e8ef4be1b704cfd736ae4ae255d924/groupe-O1-Raisonnement_spatial_qualitatif_par_les_calculs_RCC8/rcc8/composition_table.py), projet `groupe-O1-Raisonnement_spatial_qualitatif_par_les_calculs_RCC8`, commit `2fb146a614e8ef4be1b704cfd736ae4ae255d924`. Le dépôt est sous [licence MIT](https://github.com/jsboigeEpita/2026-Epita-Intelligence-Symbolique/blob/2fb146a614e8ef4be1b704cfd736ae4ae255d924/LICENSE) ; son avis et sa licence sont reproduits en fin de carnet. Les noms `TPPi` et `NTPPi` correspondent à `TPPI` et `NTPPI` dans le projet.
+
+La table représente les compositions du calcul RCC8, et non l'énumération de quelques figures. Les tests de forme, d'identité et de converse ci-dessous détectent des erreurs de transcription mais ne prouvent pas à eux seuls l'exactitude topologique de la table.",,,,,,,,8376464bcaaf3a23,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08b-Spatial-RCC8-Python.ipynb,048de41b,code,fr,69adadbadfa70483,"# Adapté de la table MIT du projet O1 ; notice de licence en fin de carnet.
+ordre = (""DC"", ""EC"", ""PO"", ""TPP"", ""NTPP"", ""TPPi"", ""NTPPi"", ""EQ"")
+lignes = {
+    ""DC"": (""*"", ""DC EC PO TPP NTPP"", ""DC EC PO TPP NTPP"", ""DC EC PO TPP NTPP"", ""DC EC PO TPP NTPP"", ""DC"", ""DC"", ""DC""),
+    ""EC"": (""DC EC PO TPPi NTPPi"", ""DC EC PO TPP TPPi EQ"", ""DC EC PO TPP NTPP"", ""EC PO TPP NTPP"", ""PO TPP NTPP"", ""DC EC"", ""DC"", ""EC""),
+    ""PO"": (""DC EC PO TPPi NTPPi"", ""DC EC PO TPPi NTPPi"", ""*"", ""PO TPP NTPP"", ""PO TPP NTPP"", ""DC EC PO TPPi NTPPi"", ""DC EC PO TPPi NTPPi"", ""PO""),
+    ""TPP"": (""DC"", ""DC EC"", ""DC EC PO TPP NTPP"", ""TPP NTPP"", ""NTPP"", ""DC EC PO TPP TPPi EQ"", ""DC EC PO TPPi NTPPi"", ""TPP""),
+    ""NTPP"": (""DC"", ""DC"", ""DC EC PO TPP NTPP"", ""NTPP"", ""NTPP"", ""DC EC PO TPP NTPP"", ""*"", ""NTPP""),
+    ""TPPi"": (""DC EC PO TPPi NTPPi"", ""EC PO TPPi NTPPi"", ""PO TPPi NTPPi"", ""PO TPP TPPi EQ"", ""PO TPP NTPP"", ""TPPi NTPPi"", ""NTPPi"", ""TPPi""),
+    ""NTPPi"": (""DC EC PO TPPi NTPPi"", ""PO TPPi NTPPi"", ""PO TPPi NTPPi"", ""PO TPPi NTPPi"", ""PO TPP NTPP TPPi NTPPi EQ"", ""NTPPi"", ""NTPPi"", ""NTPPi""),
+    ""EQ"": (""DC"", ""EC"", ""PO"", ""TPP"", ""NTPP"", ""TPPi"", ""NTPPi"", ""EQ""),
+}
+TABLE = {(a, b): RELATIONS if cell == ""*"" else frozenset(cell.split())
+         for a, row in lignes.items() for b, cell in zip(ordre, row)}
+assert len(TABLE) == 64 and all(v and v <= RELATIONS for v in TABLE.values())
+assert all(TABLE[""EQ"", r] == TABLE[r, ""EQ""] == {r} for r in RELATIONS)
+assert all({CONVERSE[x] for x in TABLE[a, b]} == TABLE[CONVERSE[b], CONVERSE[a]]
+           for a in RELATIONS for b in RELATIONS)
+print(""Table :"", len(TABLE), ""compositions ; identité et converse vérifiées."")
+print(""TPP composé avec TPP :"", sorted(TABLE[""TPP"", ""TPP""]))",,,,,,,,69adadbadfa70483,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08b-Spatial-RCC8-Python.ipynb,e01fc261,markdown,fr,3227431d304c0a96,"### Interprétation et exercice 2 — composer des disjonctions
+
+L'identité `EQ` laisse la relation inchangée. Composer deux inclusions tangentielles permet soit une inclusion tangentielle, soit une inclusion non tangentielle. La vérification de la converse renverse également l'ordre des deux relations.
+
+**À compléter** : définir une fonction qui compose deux ensembles de relations en réunissant les résultats de `TABLE[a, b]` pour toutes leurs paires.",,,,,,,,3227431d304c0a96,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08b-Spatial-RCC8-Python.ipynb,19b54ef4,code,fr,cbd02e8475ea7a20,"# TODO étudiant : composer deux ensembles de relations avec TABLE.
+def composer_ensembles(gauche, droite):
+    return None  # À compléter
+
+print(""Exercice 2 : composition de disjonctions à compléter."")",,,,,,,,cbd02e8475ea7a20,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08b-Spatial-RCC8-Python.ipynb,48d25293,markdown,fr,9b30c13c65ce3743,"## 3. Fermeture par chemins
+
+Pour chaque triplet distinct `(i, j, k)`, on remplace la contrainte de `i` vers `k` par son intersection avec la composition des contraintes `i → j` et `j → k`. On répète jusqu'à stabilisation, tout en maintenant la converse. Un ensemble vide prouve une contradiction ; une fermeture non vide ne garantit pas en général l'existence de régions satisfaisant simultanément toutes les contraintes.
+
+La fonction ci-dessous utilise une copie du réseau fourni et retourne explicitement son état, plutôt que de présenter une propagation comme un solveur global.",,,,,,,,9b30c13c65ce3743,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08b-Spatial-RCC8-Python.ipynb,5914dd5c,code,fr,6bff3ab1d953039e,"from itertools import permutations
+
+
+def inverse_ensemble(valeurs):
+    return frozenset(CONVERSE[r] for r in valeurs)
+
+
+def composition(gauche, droite):
+    return frozenset(r for a in gauche for b in droite for r in TABLE[a, b])
+
+
+def fermeture_chemins(sommets, contraintes):
+    """"""Retourne (cohérent par chemins, réseau réduit), sans modifier l'entrée.""""""
+    sommets = tuple(sommets)
+    if len(set(sommets)) != len(sommets):
+        raise ValueError(""Sommets répétés"")
+    # Toute paire non contrainte admet initialement les huit relations.
+    reseau = {(i, j): RELATIONS for i in sommets for j in sommets if i != j}
+    for (i, j), valeurs in contraintes.items():
+        valeurs = frozenset(valeurs)
+        if (i, j) not in reseau or not valeurs or not valeurs <= RELATIONS:
+            raise ValueError(""Contrainte invalide"")
+        reseau[i, j] &= valeurs
+        reseau[j, i] &= inverse_ensemble(valeurs)
+    if any(not v for v in reseau.values()):
+        return False, reseau
+    modifie = True
+    while modifie:
+        modifie = False
+        for i, j, k in permutations(sommets, 3):
+            # Le chemin i → j → k restreint la contrainte directe i → k.
+            nouveau = reseau[i, k] & composition(reseau[i, j], reseau[j, k])
+            if not nouveau:
+                reseau[i, k] = reseau[k, i] = frozenset()
+                return False, reseau
+            if nouveau != reseau[i, k]:
+                reseau[i, k] = nouveau
+                reseau[k, i] = inverse_ensemble(nouveau)
+                modifie = True
+    return True, reseau
+
+print(""Fermeture par chemins définie : intersection, converse et point fixe."")",,,,,,,,6bff3ab1d953039e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08b-Spatial-RCC8-Python.ipynb,ba1710ed,markdown,fr,68210f3c671ab0a0,"### Exemple guidé — une chaîne et sa contradiction
+
+Commençons par deux inclusions tangentielles. Puis ajoutons une séparation entre les extrémités : celle-ci contredit la composition des deux inclusions. Le calcul suivant vérifie les deux résultats avec la même fonction.",,,,,,,,68210f3c671ab0a0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08b-Spatial-RCC8-Python.ipynb,de578f45,code,fr,7c8b055437dfab93,"# Deux inclusions successives restreignent la relation entre les extrémités.
+chaine = {(""A"", ""B""): {""TPP""}, (""B"", ""C""): {""TPP""}}
+coherent, reduit = fermeture_chemins(""ABC"", chaine)
+assert coherent and reduit[""A"", ""C""] == {""TPP"", ""NTPP""}
+print(""Chaîne :"", coherent, ""A vers C :"", sorted(reduit[""A"", ""C""]))
+contradictoire = {**chaine, (""A"", ""C""): {""DC""}}
+coherent_contradictoire, _ = fermeture_chemins(""ABC"", contradictoire)
+assert not coherent_contradictoire
+print(""Avec A disjoint de C :"", coherent_contradictoire)",,,,,,,,7c8b055437dfab93,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08b-Spatial-RCC8-Python.ipynb,ca230b90,markdown,fr,e057d5d9fab99b2c,"### Lecture et exercice 3 — modifier une contrainte
+
+La première propagation réduit la relation entre les extrémités ; la seconde découvre une contradiction. L'échec est un certificat local, car aucune relation ne satisfait à la fois la contrainte directe et le chemin.
+
+**À compléter** : remplacer la contrainte `A → C` par `{DC, TPP}`, relancer la fermeture et examiner les relations restantes. Comparer avec le réseau initial et vérifier que celui-ci n'a pas été modifié.",,,,,,,,e057d5d9fab99b2c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08b-Spatial-RCC8-Python.ipynb,aeb98e32,code,fr,18e12b0d25bcf473,"# TODO étudiant : créer un nouveau réseau et appeler fermeture_chemins.
+reseau_exercice = None
+print(""Exercice 3 : modifier la contrainte et observer la fermeture."")",,,,,,,,18e12b0d25bcf473,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08b-Spatial-RCC8-Python.ipynb,4e2f1ceb,markdown,fr,bb4347abef9a567c,"## 4. Vérifier la table contre un modèle géométrique
+
+Les tests des sections précédentes vérifient la **forme** de la table transcrite : identité, converse, programmes de cellules. Ils ne disent pas si une composition est *topologiquement* juste. On construit ici un **oracle indépendant** : les régions deviennent des rectangles de cellules unitaires dans une grille 3 × 3, la relation se déduit de la géométrie des ensembles, puis on vérifie que toute composition observée appartient à la composition tabulée.
+
+Le modèle est discret, donc plus pauvre que la topologie générale : une région y est un rectangle de cellules, deux régions se touchent quand elles partagent une arête, et le contact par un seul point n'existe pas. Ce que l'oracle teste est donc une **instance** de la sémantique de la table, non la table entière : c'est un témoin de cohérence, pas une preuve d'exactitude topologique.",,,,,,,,bb4347abef9a567c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08b-Spatial-RCC8-Python.ipynb,60e48261,code,fr,29598beb5c8402f0,"# Oracle géométrique indépendant : les régions sont des rectangles de cellules.
+GRILLE = 3
+
+def rectangles():
+    """"""Tous les rectangles non vides de la grille, en cellules unitaires.""""""
+    regions = []
+    for r0 in range(GRILLE):
+        for r1 in range(r0, GRILLE):
+            for c0 in range(GRILLE):
+                for c1 in range(c0, GRILLE):
+                    regions.append(frozenset(
+                        (r, c) for r in range(r0, r1 + 1) for c in range(c0, c1 + 1)))
+    return regions
+
+REGIONS = rectangles()
+
+def contact(A, B):
+    """"""Deux régions distinctes se touchent-elles par une arête de cellule ?""""""
+    return any(abs(r - rr) + abs(c - cc) == 1 for (r, c) in A for (rr, cc) in B)
+
+def relation_geometrique(A, B):
+    """"""Relation RCC8 déduite de la géométrie des deux ensembles de cellules.""""""
+    if A == B:
+        return ""EQ""
+    if A < B:
+        return ""TPP"" if contact(A, B) else ""NTPP""
+    if B < A:
+        return ""TPPi"" if contact(A, B) else ""NTPPi""
+    if not (A & B):
+        return ""EC"" if contact(A, B) else ""DC""
+    return ""PO""
+
+# Relation géométrique de chaque paire, calculée une seule fois.
+REL = {(i, j): relation_geometrique(REGIONS[i], REGIONS[j])
+       for i in range(len(REGIONS)) for j in range(len(REGIONS))}
+
+# Cohérence de la converse sur toutes les paires de régions.
+incoherences = sum(1 for (i, j), r in REL.items() if CONVERSE[r] != REL[j, i])
+print(f""Régions : {len(REGIONS)} ; paires : {len(REL)} ; incohérences de converse : {incoherences}"")
+assert incoherences == 0
+
+def compter_violations(table):
+    """"""Triplets dont la relation observée sort de la composition tabulée.""""""
+    violations = 0
+    for i in range(len(REGIONS)):
+        for j in range(len(REGIONS)):
+            rab = REL[i, j]
+            for k in range(len(REGIONS)):
+                if REL[i, k] not in table[rab, REL[j, k]]:
+                    violations += 1
+    return violations
+
+# Soundesse de la table transcrite sur ce modèle géométrique.
+violations = compter_violations(TABLE)
+print(f""Triplets examinés : {len(REGIONS) ** 3} ; violations de la table : {violations}"")
+assert violations == 0
+
+# Contrôle négatif : le même test doit détecter une table corrompue.
+corruptions = {
+    ""PO o PO ramenée à {PO}"": ((""PO"", ""PO""), frozenset({""PO""})),
+    ""EQ o PO ramenée à {EQ}"": ((""EQ"", ""PO""), frozenset({""EQ""})),
+    ""DC o PO ramenée à {DC}"": ((""DC"", ""PO""), frozenset({""DC""})),
+}
+for libelle, (cle, valeur) in corruptions.items():
+    table = dict(TABLE)
+    table[cle] = valeur
+    detectees = compter_violations(table)
+    print(f""Table corrompue ({libelle}) : violations {detectees}"")
+    assert detectees > 0",,,,,,,,29598beb5c8402f0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08b-Spatial-RCC8-Python.ipynb,d231c672,markdown,fr,7d2059386959d9c8,"### Lecture du résultat
+
+L'épreuve est franchie : les 1 296 paires examinées ne révèlent aucune incohérence de converse, et aucun des 46 656 triplets ne sort de ce que la transcription autorise. Le test n'est pas vide de pouvoir : les trois tables corrompues de contrôle sont détectées, avec 2 154, 262 et 588 triplets fautifs respectivement.
+
+Ce que l'épreuve établit se limite à ce qu'elle énonce : la transcription est **cohérente sur une instance géométrique particulière**. Elle ne dit rien du plan continu, où deux figures qui se touchent en un unique pixel peuvent être distinguées là où une trame les confond. La section suivante porte sur un autre objet : non plus la justesse de la transcription, mais la suffisance de la fermeture par chemins.",,,,,,,,7d2059386959d9c8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08b-Spatial-RCC8-Python.ipynb,424ccf43,markdown,fr,69fd45cb9bef5246,"## Limite : une fermeture qui ne détecte pas l'incohérence
+
+Considérons quatre régions : les contraintes ci-dessous constituent un témoin adapté de [RCC-8-Reasoner, exemple `04_pc_incomplete`](https://github.com/varvand/RCC-8-Reasoner/blob/05dc70997763e91074b9c8acb5cf81fcc943b5f9/examples/04_pc_incomplete.txt). La fermeture par chemins ne garantit pas l'existence de quatre régions réalisant simultanément toutes les contraintes.
+
+Pour le démontrer sans restreindre les régions à un échantillon géométrique, examinons **toutes les 32 affectations atomiques** : une relation de base pour chaque paire, choisie dans son domaine. Toute réalisation imposerait une de ces affectations ; pour chaque triangle, la relation directe devrait appartenir à la composition des deux autres. Si aucune affectation ne satisfait cette condition nécessaire, aucune réalisation n'existe. La réciproque n'est pas affirmée : une affectation passant ce test n'est pas nécessairement réalisable.",,,,,,,,69fd45cb9bef5246,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08b-Spatial-RCC8-Python.ipynb,7baeb19b,code,fr,1be886dd721bb625,"from itertools import product
+
+# Le témoin est stable par fermeture, mais n'admet aucune affectation atomique compatible.
+temoin = {
+    (""1"", ""2""): {""PO""},
+    (""1"", ""3""): {""NTPP"", ""TPPi""},
+    (""1"", ""4""): {""TPP"", ""NTPPi""},
+    (""2"", ""3""): {""TPP"", ""NTPPi""},
+    (""2"", ""4""): {""NTPP"", ""TPPi""},
+    (""3"", ""4""): {""TPP"", ""TPPi""},
+}
+coherent, ferme = fermeture_chemins(""1234"", temoin)
+assert coherent and all(ferme[p] == domaine for p, domaine in temoin.items())
+
+paires = list(temoin)
+examines = 0
+compatibles = 0
+for choix in product(*(sorted(temoin[p]) for p in paires)):
+    atomique = dict(zip(paires, choix))
+    atomique.update({(b, a): CONVERSE[r] for (a, b), r in list(atomique.items())})
+    examines += 1
+    # Une réalisation doit respecter la table sur chaque triangle orienté.
+    if all(atomique[a, c] in TABLE[atomique[a, b], atomique[b, c]]
+           for a, b, c in permutations(""1234"", 3)):
+        compatibles += 1
+assert examines == 32 and compatibles == 0
+print(f""Fermeture : {coherent}, domaines inchangés"")
+print(f""Affectations atomiques examinées : {examines} ; compatibles : {compatibles}"")",,,,,,,,1be886dd721bb625,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08b-Spatial-RCC8-Python.ipynb,20d3e029,markdown,fr,eaab4830e8f467d9,"### Lecture du résultat
+
+La fermeture laisse les domaines du témoin inchangés : elle ne détecte donc aucune contradiction. Pourtant, l'énumération examine les 32 affectations atomiques possibles et n'en trouve aucune compatible avec toutes les contraintes triangulaires. La cohérence par chemins est ici une condition nécessaire, mais non suffisante, de la satisfaisabilité globale.",,,,,,,,eaab4830e8f467d9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08b-Spatial-RCC8-Python.ipynb,36b5256b,markdown,fr,c434cc5a2814c22e,"### Vérifications du raisonnement
+
+La fermeture conserve les contraintes fournies, synchronise les converses et atteint un point fixe. Ces propriétés vérifient l'implémentation ; elles ne suffisent pas à établir l'exactitude de toute la table topologique.",,,,,,,,c434cc5a2814c22e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08b-Spatial-RCC8-Python.ipynb,7c836a66,code,fr,7a5a3924566c6e44,"# Réappliquer la fermeture doit conserver le réseau déjà stabilisé et son entrée.
+original = {paire: valeurs.copy() for paire, valeurs in chaine.items()}
+ok, ferme_chaine = fermeture_chemins(""ABC"", chaine)
+ok_bis, ferme_bis = fermeture_chemins(""ABC"", ferme_chaine)
+assert chaine == original and ok and ok_bis and ferme_bis == ferme_chaine
+assert all(ferme_chaine[j, i] == inverse_ensemble(valeurs)
+           for (i, j), valeurs in ferme_chaine.items())
+# Second réseau : A = B et B inclus dans C interdisent A disjoint de C.
+second_contradictoire = {(""A"", ""B""): {""EQ""}, (""B"", ""C""): {""TPP""}, (""A"", ""C""): {""DC""}}
+ok_impossible, impossible = fermeture_chemins(""ABC"", second_contradictoire)
+assert not ok_impossible
+assert all(impossible[j, i] == inverse_ensemble(valeurs)
+           for (i, j), valeurs in impossible.items())
+print(""Non-mutation, point fixe, converses et seconde contradiction vérifiés."")",,,,,,,,7a5a3924566c6e44,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08b-Spatial-RCC8-Python.ipynb,56928a3f,markdown,fr,5050dbc10d3a186c,"## À retenir
+
+| Opération | Rôle | Limite |
+|---|---|---|
+| Converse | Inverser le sens d'une contrainte | Elle ne décide pas seule si le réseau est réalisable. |
+| Composition | Déduire les relations possibles le long d'un chemin | Elle combine deux contraintes, pas tous les chemins simultanément. |
+| Fermeture par chemins | Répéter les intersections jusqu'au point fixe | Une contradiction détectée est décisive ; l'absence de contradiction n'est pas une preuve générale de réalisation. |
+
+## Vérifiez votre compréhension
+
+1. Pourquoi faut-il inverser l'ordre des relations lorsqu'on prend la converse d'une composition ?
+2. Que prouve un ensemble de relations vide après propagation ?
+3. Pourquoi un réseau réduit sans ensemble vide ne suffit-il pas, en général, à conclure qu'il est satisfiable ?
+
+<details><summary>Éléments de réponse</summary>
+
+1. Inverser le chemin `A → B → C` donne `C → B → A` : on inverse à la fois chaque relation et leur ordre.
+2. Aucune relation ne satisfait à la fois la contrainte directe et les conséquences du chemin ; le réseau est contradictoire.
+3. Les chemins sont vérifiés localement. La compatibilité de chaque triplet ne garantit pas que toutes les contraintes partagent une même réalisation globale.
+
+</details>
+
+## Pour aller plus loin
+
+Revenir au [carnet temporel CSP-08](CSP-08-Temporal-Python.ipynb) : comparer la composition des relations spatiales avec celle des relations d'Allen, puis étudier les conditions où une méthode locale suffit à décider le problème considéré.",,,,,,,,5050dbc10d3a186c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part2-CSP/CSP-08b-Spatial-RCC8-Python.ipynb,260682cd,markdown,fr,476e86bdb5749b82,"## Licence de la table adaptée
+
+MIT License
+
+Copyright (c) 2026 The 2026-Epita-Intelligence-Symbolique contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the ""Software""), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED ""AS IS"", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.",,,,,,,,476e86bdb5749b82,,,,,,,,,,,,,,,

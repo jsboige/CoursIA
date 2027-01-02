@@ -6139,16 +6139,16 @@ MyIA.AI.Notebooks/GenAI/FineTuning/FT-01-Introduction-FineTuning-Python.ipynb,5f
 `VRAM libre : 14.3 Go` après suppression des references et `empty_cache()`. Sur les ~17,2 Go vus en section 1, l'entraînement LoRA complet n'avait donc occupe qu'une fraction visible de la carte. Cette cellule n'est pas de la decoration : dans un notebook suivant, le premier reflexe est de rendre la VRAM avant de charger le prochain modèle -- sinon l'`OutOfMemoryError` arrive a la cellule d'après, très loin de sa vraie cause.","### Reading the result: memory handed back
 
 `VRAM libre : 15.1 Go` after deleting the references and calling `empty_cache()`. Of the ~17.2 GB seen in section 1, the complete LoRA training had therefore occupied only a visible fraction of the card. This cell is not decoration: in a follow-on notebook, the first reflex is to hand the VRAM back before loading the next model — otherwise the `OutOfMemoryError` arrives at the next cell, very far from its true cause.",,,,,,,1f697dae7737f999,279d9a08f616c6f3,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,f06e6861,markdown,fr,f37eb83dcd5ea216,"# FT-04 : RLHF et Alignement — Préférences Humaines et DPO
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,f06e6861,markdown,fr,5cf41c6a0b891419,"# FT-04 : RLHF et Alignement — Préférences Humaines et DPO
 **Navigation** : [Index](README.md) | [<< 03 — SFT](FT-03-Supervised-FineTuning-SFT-Python.ipynb) | [05 — Fusion et routage >>](FT-05-ModelMerging-Routing-Python.ipynb)
 
 **Version anglaise** : [FT-04 — RLHF et Alignement (en)](FT-04-RLHF-DPO-Python_en.ipynb)
 
 **Objectif** : Comprendre comment les préférences humaines permettent d'aligner un LLM, du Reward Model au DPO (Direct Préférence Optimization).
 
-**Prerequis** : FT-01 (panorama du fine-tuning), FT-02 (quantization QLoRA), FT-03 (SFT)
+**Prérequis** : FT-01 (panorama du fine-tuning), FT-02 (quantization QLoRA), FT-03 (SFT)
 
-**Duree estimee** : ~30 min
+**Durée estimee** : ~30 min
 
 **Plan du notebook** :
 1. Pourquoi le SFT ne suffit pas
@@ -6156,7 +6156,7 @@ MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,f06e6861,markdown
 3. Données de préférence (chosen vs rejected)
 4. Le Reward Model
 5. DPO : Optimisation Directe des Préférences
-6. Evaluation : SFT vs DPO
+6. Évaluation : SFT vs DPO
 7. Comparaison RLHF vs DPO
 
 **Navigation** : [FT-01](./FT-01-Introduction-FineTuning-Python.ipynb) | [FT-02](./FT-02-QLoRA-Quantization-Python.ipynb) | [FT-03](./FT-03-Supervised-FineTuning-SFT-Python.ipynb) | **FT-04**
@@ -6187,16 +6187,16 @@ de la valeur RLHF/DPO. Partie 4 (reward model) = référence, pas le
 cœur pédagogique.
 
 **Exercices** : 3 stubs (#25-#30 = Exercice 1/2/3). Chacun ~30 min.
-",,,,,,,,f37eb83dcd5ea216,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,aab72a6a,markdown,fr,06059b2cecc25b05,"## 1. Pourquoi le SFT ne suffit pas
+",,,,,,,,5cf41c6a0b891419,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,aab72a6a,markdown,fr,1e1c5415500d0871,"## 1. Pourquoi le SFT ne suffit pas
 
 Le FT-03 nous a montre comment transformer un modèle de base en modèle instruct via le SFT. Mais le SFT a des limites fondamentales :
 
-- **Pas de notion de qualite** : Le SFT apprend a reproduire les reponses du dataset, sans distinguer une bonne reponse d'une excellente.
-- **Pas d'alignement** : Un modèle SFT peut generer des reponses techniquement correctes mais maladroites, trop longues, ou manquant de nuances.
-- **Pas de signal de préférence** : Le SFT optimise la cross-entropy sur une seule reponse cible, pas une métrique de ""qualite percue par l'utilisateur"".
+- **Pas de notion de qualité** : Le SFT apprend a reproduire les réponses du dataset, sans distinguer une bonne réponse d'une excellente.
+- **Pas d'alignement** : Un modèle SFT peut generer des réponses techniquement correctes mais maladroites, trop longues, ou manquant de nuances.
+- **Pas de signal de préférence** : Le SFT optimise la cross-entropy sur une seule réponse cible, pas une métrique de ""qualité percue par l'utilisateur"".
 
-**Le problème central** : Comment faire pour que le modèle produise des reponses que les humains *preferent* ?
+**Le problème central** : Comment faire pour que le modèle produise des réponses que les humains *preferent* ?
 
 **Argument central du notebook** : le SFT apprend au modèle à *imiter*
 un style de réponse, mais ne lui apprend pas à *préférer* une bonne
@@ -6211,8 +6211,8 @@ injectant une **métrique de préférence** dans l'optimisation.
 **Branchement série FineTuning** : FT-03 (SFT) → FT-04 (DPO/RLHF) →
 FT-05 (merging) — c'est la **triade alignement** d'un LLM moderne :
 SFT pour la forme, DPO pour les préférences, merging pour combiner.
-",,,,,,,,06059b2cecc25b05,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,cf276e7f,markdown,fr,69eb2e4223d88da9,"**Observation** : Le modèle de base genere du texte coherent mais ne peut pas distinguer une reponse ""bonne"" d'une reponse ""preferee par l'utilisateur"". Le SFT resout partiellement ce problème en apprenant des reponses cibles, mais il n'apprend pas a **ranger** les reponses par qualite.
+",,,,,,,,1e1c5415500d0871,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,cf276e7f,markdown,fr,e53c0d42a2800911,"**Observation** : Le modèle de base genere du texte coherent mais ne peut pas distinguer une réponse ""bonne"" d'une réponse ""preferee par l'utilisateur"". Le SFT resout partiellement ce problème en apprenant des réponses cibles, mais il n'apprend pas a **ranger** les réponses par qualité.
 
 C'est la que le RLHF intervient : utiliser les **préférences humaines** comme signal d'apprentissage.
 
@@ -6230,8 +6230,8 @@ effectue une génération témoin. Le verdict qualitatif attendu est :
 suite. Sans ce constat, le passage SFT → DPO semble arbitraire.
 Avec ce constat, il devient **logique** : on ne peut pas aligner un
 modèle qui ne sait pas ce qu'est une bonne réponse.
-",,,,,,,,69eb2e4223d88da9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,699a9bff,markdown,fr,69b217a888b17cfa,"## 2. Le Pipeline RLHF
+",,,,,,,,e53c0d42a2800911,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,699a9bff,markdown,fr,2f315dd00ae2d828,"## 2. Le Pipeline RLHF
 
 Le RLHF (Reinforcement Learning from Human Feedback) resout ce problème en 3 étapes :
 
@@ -6246,7 +6246,7 @@ Le RLHF (Reinforcement Learning from Human Feedback) resout ce problème en 3 é
 
 **Étape 1 -- SFT** (déjà vu en FT-03) : Créer un modèle de base qui suit les instructions.
 
-**Étape 2 -- Reward Model** : Entraîner un modèle a scorer les reponses selon les préférences humaines. Pour chaque paire (question, reponse), le RM attribue un score.
+**Étape 2 -- Reward Model** : Entraîner un modèle a scorer les réponses selon les préférences humaines. Pour chaque paire (question, réponse), le RM attribue un score.
 
 **Étape 3 -- PPO ou DPO** : Optimiser le modèle pour maximiser le score du reward model (PPO) ou directement les préférences (DPO).
 
@@ -6265,13 +6265,13 @@ Dans ce notebook, nous implementons les étapes 2 et 3.
 **Coût computationnel** : SFT (1×) + RM (1×) + PPO itératif (N×).
 DPO contourne ce coût en **supprimant les étapes 2 et 3** et en
 optimisant directement la préférence — c'est l'objet de la partie 5.
-",,,,,,,,69b217a888b17cfa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,7923db4b,markdown,fr,8723a296185321a8,"## 3. Données de Préférence
+",,,,,,,,2f315dd00ae2d828,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,7923db4b,markdown,fr,53b178d263364a1c,"## 3. Données de Préférence
 
-Le RLHF repose sur un type de données spécifique : les **paires de préférence**. Pour chaque prompt, on collecte deux reponses et on retient laquelle l'annotateur prefere :
+Le RLHF repose sur un type de données spécifique : les **paires de préférence**. Pour chaque prompt, on collecte deux réponses et on retient laquelle l'annotateur prefere :
 
-- **chosen** (y_w) : la reponse preferee
-- **rejected** (y_l) : la reponse jugee moins bonne
+- **chosen** (y_w) : la réponse preferee
+- **rejected** (y_l) : la réponse jugee moins bonne
 
 Le modèle de récompense apprend a donner un score plus eleve a `chosen` qu'a `rejected`.
 
@@ -6295,7 +6295,7 @@ preference_data = [
 - **Volume** : 5K-100K paires pour un alignement robuste (échelle
   InstructGPT/ChatGPT).
 
-L'ancienne version de ce notebook entraînait le DPO sur **6 paires** : la « métrique parfaite » qui en sortait (100 % de préférences correctes) était de la mémorisation — optimiser des log-probs sur 6 exemples ne prouve rien de l'alignement. Le builder ci-dessous produit **126 paires** sur **42 fonds** (définitions, comparaisons, pourquois — même corpus que FT-03) avec **trois familles de dégradations**, et réserve **6 fonds (18 paires) à l'évaluation disjointe** : ces paires ne seront JAMAIS vues pendant l'entraînement, et c'est sur elles que le verdict se lira.",,,,,,,,8723a296185321a8,,,,,,,,,,,,,,,
+L'ancienne version de ce notebook entraînait le DPO sur **6 paires** : la « métrique parfaite » qui en sortait (100 % de préférences correctes) était de la mémorisation — optimiser des log-probs sur 6 exemples ne prouve rien de l'alignement. Le builder ci-dessous produit **126 paires** sur **42 fonds** (définitions, comparaisons, pourquois — même corpus que FT-03) avec **trois familles de dégradations**, et réserve **6 fonds (18 paires) à l'évaluation disjointe** : ces paires ne seront JAMAIS vues pendant l'entraînement, et c'est sur elles que le verdict se lira.",,,,,,,,53b178d263364a1c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,46932655,markdown,fr,e6a7faf4fe33dc8a,"**Analyse des données** : les réponses ""chosen"" sont précises, structurées, nuancées ; les rejets le sont par **construction**, selon trois familles de défauts qui recouvrent les vrais modes d'échec d'un LLM :
 
 | Famille | Défaut simulé | Exemple typique |
@@ -6307,15 +6307,15 @@ MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,46932655,markdown
 Le choix de design important : les rejets **vagues** et **hors-sujet** sont aussi longs que les choisis — le modèle ne peut pas apprendre « court = mauvais ». Ce qu'il reste comme signal, et c'est le vrai signal DPO, est le **style** : fait précis et structure contre remplissage, familiarité ou déraillement. C'est exactement ce que les datasets de préférence réels (Anthropic HH, UltraFeedback) encodent : deux réponses au même prompt, une meilleure que l'autre pour des raisons de qualité, pas de longueur.
 
 Le **split par fond** est plus exigeant qu'un split par paire : les 18 paires d'évaluation portent sur 6 sujets jamais rencontrés — ni leur réponse choisie, ni aucun rejet. L'accuracy d'éval mesure donc la généralisation du style à des fonds nouveaux, pas la reconnaissance de sujets vus.",,,,,,,,e6a7faf4fe33dc8a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,1561becb,markdown,fr,6735b2b17822d560,"## 4. Le Reward Model (Modèle de Récompense)
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,1561becb,markdown,fr,7323ec36b5d4e0a7,"## 4. Le Reward Model (Modèle de Récompense)
 
-Le Reward Model est un modèle qui attribue un **score de qualite** a chaque reponse. Il est entraine sur les paires de préférence avec le modèle de Bradley-Terry :
+Le Reward Model est un modèle qui attribue un **score de qualité** a chaque réponse. Il est entraine sur les paires de préférence avec le modèle de Bradley-Terry :
 
 $$P(y_w \succ y_l) = \sigma(r(x, y_w) - r(x, y_l))$$
 
 ou $r(x, y)$ est le score de récompense et $\sigma$ est la fonction sigmoid.
 
-En pratique, une mesure simple de ""qualite"" est la **log-probabilite** que le modèle attribue a la reponse. Verifions si le modèle de base distingue déjà les bonnes des mauvaises reponses :
+En pratique, une mesure simple de ""qualité"" est la **log-probabilité** que le modèle attribue a la réponse. Verifions si le modèle de base distingue déjà les bonnes des mauvaises réponses :
 
 **Architecture du Reward Model** :
 
@@ -6333,7 +6333,7 @@ réponse `chosen` qu'à `rejected`.
 **Coût** : 1× le coût SFT (modèle de même taille). C'est le
 **surcoût principal du RLHF** par rapport au DPO — et c'est
 justement ce que DPO élimine (cf partie 5).
-",,,,,,,,6735b2b17822d560,,,,,,,,,,,,,,,
+",,,,,,,,7323ec36b5d4e0a7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,480e4c6f,markdown,fr,28946caf8fff2874,"**Observation** — et c'est la plus contre-intuitive du notebook : le modèle de base ne préfère `chosen` que sur **24 %** des 126 paires, et le détail par famille dit pourquoi :
 
 | Famille de rejet | Le base préfère `chosen` |
@@ -6347,7 +6347,7 @@ Le proxy de log-probabilité **préfère le remplissage lisse** : une phrase vag
 Seul le hors-sujet verbeux est déjà bien classé (62 %) : répondre à côté produit des ruptures de cohérence locales que le modèle détecte. La fenêtre que DPO doit fermer est donc immense sur les deux autres familles — et la section suivante montre ce qu'il peut et ne peut pas en fermer.
 
 En pratique, les reward models réels (ChatGPT, Claude) sont entraînés sur des millions de paires et des modèles 7B-70B : ils apprennent le classement, pas un proxy de fluidité. Le DPO contourne carrément le reward model séparé.",,,,,,,,28946caf8fff2874,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,ae24ccd3,markdown,fr,7c74067c187431f1,"## 5. DPO : Optimisation Directe des Préférences
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,ae24ccd3,markdown,fr,c6b811ad58b86462,"## 5. DPO : Optimisation Directe des Préférences
 
 Le DPO (Direct Préférence Optimization, [Rafailov et al., 2023](https://arxiv.org/abs/2305.18290)) est une alternative elegante au pipeline PPO classique. Il elimine le besoin d'un reward model separe.
 
@@ -6355,11 +6355,11 @@ Le DPO (Direct Préférence Optimization, [Rafailov et al., 2023](https://arxiv.
 
 | Aspect | PPO | DPO |
 |--------|-----|-----|
-| Reward Model | Necessaire (entraine separement) | Pas necessaire |
-| Modèles en memoire | 4 (policy, ref, reward, value) | 2 (policy, reference) |
+| Reward Model | Nécessaire (entraine separement) | Pas nécessaire |
+| Modèles en mémoire | 4 (policy, ref, reward, value) | 2 (policy, référence) |
 | Stabilite | Difficile (hyperparamètres sensibles) | Plus stable |
 | Étapes | RM training + PPO loop | Un seul passage d'entraînement |
-| Complexite code | Elevee | Simple |
+| Complexité code | Elevee | Simple |
 
 **Le DPO (Rafailov et al. 2023, arXiv:2305.18290)** est une
 **réécriture analytique** du PPO-RLHF qui élimine le reward model.
@@ -6376,8 +6376,8 @@ reward model explicite.
 que PPO-RLHF (cf partie 7 : ~1 jour contre ~3 jours), **2× moins cher en VRAM**,
 et **plus stable** (pas de critic qui diverge). C'est le défaut
 moderne pour les assistants conversationnels.
-",,,,,,,,7c74067c187431f1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,f2a193b3,markdown,fr,b167b257c2781361,"### 5a. La perte DPO
+",,,,,,,,c6b811ad58b86462,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,f2a193b3,markdown,fr,44e03c3ca423afe5,"### 5a. La perte DPO
 
 La fonction de perte du DPO est derivee analytiquement a partir de l'objectif RLHF :
 
@@ -6385,12 +6385,12 @@ $$\mathcal{L}_{DPO} = -\mathbb{E}\left[\log \sigma\left(\beta \left(\log \frac{\
 
 Ou :
 - $\pi_\theta$ = modèle en cours d'entraînement (policy)
-- $\pi_{ref}$ = modèle de reference fige (SFT)
-- $y_w$ = reponse choisie (chosen / winner)
-- $y_l$ = reponse rejetee (rejected / loser)
-- $\beta$ = temperature (contrôle la force de l'alignement)
+- $\pi_{ref}$ = modèle de référence fige (SFT)
+- $y_w$ = réponse choisie (chosen / winner)
+- $y_l$ = réponse rejetee (rejected / loser)
+- $\beta$ = température (contrôle la force de l'alignement)
 
-**Intuition** : Le DPO pousse le modèle a augmenter les log-probs des reponses ""chosen"" et a diminuer celles des ""rejected"", par rapport au modèle de reference.
+**Intuition** : Le DPO pousse le modèle a augmenter les log-probs des réponses ""chosen"" et a diminuer celles des ""rejected"", par rapport au modèle de référence.
 
 **Formule de la perte DPO** (vue de l'intérieur) :
 
@@ -6415,7 +6415,7 @@ un signal de reward externe. DPO a une loss directe sur les
 préférences. La **différence d'implémentation** est minimale (les
 deux utilisent le ratio `π/π_ref`), mais l'**absence de critic** est
 ce qui rend DPO plus simple.
-",,,,,,,,b167b257c2781361,,,,,,,,,,,,,,,
+",,,,,,,,44e03c3ca423afe5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,9829bdc8,markdown,fr,85814d0d110fb1ba,"Le SFT de référence (3 epochs sur **36 exemples** — les réponses `chosen` des fonds d'entraînement) est terminé. Ce modèle servira de **référence** $\pi_{ref}$ pour le DPO.
 
 **Lecture** — et elle doit être honnête : ce SFT de 36 exemples **ne fait pas un bon assistant**. Les générations de la cellule suivante en témoignent : français approximatif (« Les models instruct ne sont pas des instructeurs »), phrases bancales (« Batch training fait des retours, mais stochastic gradient descent peut laisser les retours en place »), fond approximatif (« ...s'inspire de la machine learning, mais avec un ensemble de plusieurs copies »). C'est **voulu** : FT-03 a montré ce qu'un SFT à cette échelle transmet (un comportement, pas des connaissances). Le rôle de $\pi_{ref}$ ici n'est pas d'être bon — c'est d'être un **point de départ mesurable** dont le DPO déplacera les préférences. En production, le SFT de référence serait lui-même sérieux (des milliers d'exemples) avant que le DPO ne l'affine.
@@ -6428,9 +6428,9 @@ MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,4ae5d1fb,markdown
 **Lecture** : ces log-probs servent de **baseline** pour DPO — la perte ne récompense pas « avoir une haute probabilité sur chosen » (le base model le fait déjà mal, on l'a vu), mais « monter chosen **plus vite que** ce que la référence aurait fait, tout en descendant rejected relativement à elle ». C'est le détour par la référence qui transforme un signal de probabilité en signal de **préférence relative**.
 
 **Pourquoi cette baseline** : DPO a besoin des log-probs de π_ref pour chaque (prompt, chosen, rejected). Les calculer en avance évite de les recalculer à chaque step — sans ce cache, chaque step paierait une passe avant supplémentaire sur le modèle de référence.",,,,,,,,56630058ac7887ef,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,54550dc1,markdown,fr,87dbb1526baa12c4,"## 6. Evaluation : SFT vs DPO
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,54550dc1,markdown,fr,9cdc2f27ce45a3f0,"## 6. Évaluation : SFT vs DPO
 
-Comparons les reponses du modèle SFT (reference) et du modèle DPO (aligne). Le DPO a du pousser le modèle a privilegier le style ""chosen"" : reponses plus precises, structurees et utiles.
+Comparons les réponses du modèle SFT (référence) et du modèle DPO (aligne). Le DPO a du pousser le modèle a privilegier le style ""chosen"" : réponses plus precises, structurees et utiles.
 
 **Lecture** : la cellule #18 effectue l'entraînement DPO avec
 `beta = 0.1` sur **108 paires d'entraînement** (36 fonds), mini-batches
@@ -6439,7 +6439,7 @@ sur les **18 paires d'évaluation disjointes** (6 fonds jamais vus).
 `beta = 0.1` est le défaut standard pour les modèles 0.5B-1.5B.
 
 **Hyperparamètres canoniques DPO** :
-- `beta` (temperature) : 0.1 (conservateur) à 0.5 (agressif).
+- `beta` (température) : 0.1 (conservateur) à 0.5 (agressif).
   0.1 = défaut InstructGPT, 0.5 = défaut Anthropic HH.
 - `learning_rate` : 1e-5 à 5e-6 (5-10× plus petit que SFT — DPO est
   instable avec grand LR).
@@ -6449,7 +6449,7 @@ sur les **18 paires d'évaluation disjointes** (6 fonds jamais vus).
 **Drift du modèle** : la KL `π || π_ref` doit rester sous 0.3-0.5
 nats par token. Au-delà, le modèle perd ses capacités générales.
 C'est le **trade-off fondamental** de l'alignement : on sacrifie
-de l'instruction-following générique pour gagner sur les préférences.",,,,,,,,87dbb1526baa12c4,,,,,,,,,,,,,,,
+de l'instruction-following générique pour gagner sur les préférences.",,,,,,,,9cdc2f27ce45a3f0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,32fa6669,markdown,fr,5881a68aaf528586,"**Analyse — le verdict que l'ancienne version de ce notebook cachait.** Trois lectures, dans l'ordre d'importance :
 
 1. **Le contraste train/eval est LA métrique.** Accuracy sur les 108 paires d'entraînement : **97 %** (105/108). Accuracy sur les **18 paires d'évaluation disjointes** — 6 sujets jamais vus, ni leurs réponses ni leurs rejets : **56 %** (10/18). L'ancienne version affichait « 6/6 (100 %) » en le présentant comme un succès : ce 100 %-là, c'est ce 97 %-là — de la **mémorisation**. À 56 % sur des fonds nouveaux, le DPO de 108 paires est à peine au-dessus du hasard (50 %) : à cette échelle, il apprend surtout les paires qu'il voit. La courbe d'epoch le confirme : l'eval passe par **39 %** à l'epoch 1 (sous le hasard — pousser les log-probs des paires vues dégrade d'abord la préférence ailleurs), puis remonte à 56 % et s'y stabilise.
@@ -6457,7 +6457,7 @@ MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,32fa6669,markdown
 2. **Le transfert est réel mais inégal, famille par famille.** Rapporté au proxy du modèle de base (section 4 : vague 2 %, expéditive 7 %, hors-sujet 62 %), l'eval post-DPO donne : contre l'**expéditive** 5/6 (83 % — transfert net), contre le **vague** 2/6 (33 % — amélioré depuis 2 %, mais loin du compte), contre le **hors-sujet** 3/6 (50 % — pas mieux que le base, qui le classait déjà bien). Le DPO transfère ce qui est *cohérent entre sujets* (le style expéditif est toujours familier), moins ce qui est *spécifique* (le vague lisse ressemble à du bon texte pour un petit modèle).
 
 3. **Les générations, elles, n'ont pas changé de ligue.** SFT et DPO produisent tous deux du semi-charabia (lisez-les ci-dessus). C'est la leçon la plus profonde du DPO à petite échelle : **il aligne un classement, il ne crée pas de compétence**. Le plafond des générations vient du SFT de départ (36 exemples) et de la taille du modèle — le DPO déplace les préférences relatives dans cet espace limité, il ne l'agrandit pas. La marge moyenne positive sur l'eval (+0,1483 log-prob/token) dit que la direction est bonne ; le 56 % dit que le chemin est long. En production : SFT sérieux d'abord, DPO sur des dizaines de milliers de paires ensuite — et l'évaluation sur jeu disjoint, toujours.",,,,,,,,5881a68aaf528586,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,76b4c345,markdown,fr,5f4419e7639b630d,"## 7. RLHF vs DPO — Comparaison
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,76b4c345,markdown,fr,16712ffac6aa3bbe,"## 7. RLHF vs DPO — Comparaison
 
 ### Quand utiliser quoi ?
 
@@ -6466,8 +6466,8 @@ MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,76b4c345,markdown
 | **Simplicite** | Complexe (4 modèles) | Simple (2 modèles) |
 | **Données** | Préférences + Reward Model | Préférences uniquement |
 | **Stabilite** | Sensible aux hyperparamètres | Stable |
-| **Cout compute** | Eleve (boucle RL) | Modere (un seul passage) |
-| **Qualite** | Très bonne si bien règle | Comparable a PPO |
+| **Coût compute** | Eleve (boucle RL) | Modere (un seul passage) |
+| **Qualité** | Très bonne si bien règle | Comparable a PPO |
 | **Cas d'usage** | ChatGPT, Claude (production) | Fine-tuning rapide, recherches |
 
 ### En pratique aujourd'hui
@@ -6490,7 +6490,7 @@ MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,76b4c345,markdown
 (préférences stables), PPO pour l'adaptation online (RLVR,
 RL-from-AI-Feedback). Ce notebook illustre DPO car c'est le défaut
 moderne pour Qwen, Llama-Chat, Mistral-Instruct.
-",,,,,,,,5f4419e7639b630d,,,,,,,,,,,,,,,
+",,,,,,,,16712ffac6aa3bbe,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,6e5e858f,markdown,fr,655257cee776768a,"## 8. Exercices
 
 Mettez en pratique les concepts de ce notebook. Chaque exercice s'appuie sur les concepts précédents.
@@ -6508,14 +6508,14 @@ Mettez en pratique les concepts de ce notebook. Chaque exercice s'appuie sur les
 stubs `pass` / `print` / `result = None # TODO etudiant`. Le
 notebook s'exécute de bout en bout même non-complété.
 ",,,,,,,,655257cee776768a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,12ef4dfc,markdown,fr,9479bf5c497afa1b,"### Exercice 1 : Créer un dataset de préférences thématique
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,12ef4dfc,markdown,fr,d7efabf6a7d9dfa6,"### Exercice 1 : Créer un dataset de préférences thématique
 
-Créez un dataset de 8 paires de préférence sur un thème de votre choix (cuisine, voyage, musique, etc.). Chaque paire doit avoir une reponse ""chosen"" precise et une reponse ""rejected"" vague ou biaisee.
+Créez un dataset de 8 paires de préférence sur un thème de votre choix (cuisine, voyage, musique, etc.). Chaque paire doit avoir une réponse ""chosen"" precise et une réponse ""rejected"" vague ou biaisee.
 
 **Indices** :
 - Inspirez-vous du dataset synthetique de la section 3
-- Les reponses ""chosen"" doivent etre factuelles et structurees
-- Les reponses ""rejected"" doivent etre plausibles mais de moindre qualite
+- Les réponses ""chosen"" doivent être factuelles et structurees
+- Les réponses ""rejected"" doivent être plausibles mais de moindre qualité
 
 **Pédagogie de l'exercice** : créer un dataset de préférences
 thématique à 8 paires. Trois compétences visées :
@@ -6545,17 +6545,17 @@ Une paire indistinguable est inutile — DPO ne peut rien en tirer.
 **Piège classique** : confondre `chosen` avec ""plus longue"" — la
 préférence n'est pas la longueur. Une réponse courte et précise
 bat une réponse longue et vague.
-",,,,,,,,9479bf5c497afa1b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,5b4c35e5,markdown,fr,2ec0f4e930ba9a83,"### Exercice 2 : Analyser l'impact du paramètre beta
+",,,,,,,,d7efabf6a7d9dfa6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,5b4c35e5,markdown,fr,814e107d51b2472e,"### Exercice 2 : Analyser l'impact du paramètre beta
 
 Le paramètre `beta` dans DPO contrôle la force de l'alignement. Testez avec `beta = 0.01` (faible) et `beta = 1.0` (fort) et observez les différences.
 
-**Indice** : Un beta trop faible ne change rien ; un beta trop fort peut degrader la coherence du texte.
+**Indice** : Un beta trop faible ne change rien ; un beta trop fort peut degrader la cohérence du texte.
 
 **Pédagogie de l'exercice** : tester l'impact du paramètre β sur DPO.
 Trois compétences visées :
 
-1. **Comprendre β comme temperature** : β petit = push conservateur
+1. **Comprendre β comme température** : β petit = push conservateur
    (le modèle reste proche de π_ref), β grand = push agressif
    (le modèle dérive plus, plus de risque de catastrophic forgetting).
 2. **Mesurer le trade-off reward/KL** : un β optimal maximise le
@@ -6574,13 +6574,13 @@ agressif pour des modèles très pré-entraînés.
 **Critère de validation** : identifier visuellement le β qui maximise
 le reward **sans** dépasser KL > 0.5. C'est ce qu'on appelle le
 **β de sweet spot**.
-",,,,,,,,2ec0f4e930ba9a83,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,34e276ed,markdown,fr,b89feefccc517828,"### Exercice 3 : RLHF vs SFT — Avantages et limites
+",,,,,,,,814e107d51b2472e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,34e276ed,markdown,fr,c422f2b643268d5f,"### Exercice 3 : RLHF vs SFT — Avantages et limites
 
 En vous basant sur les expériences de ce notebook et des notebooks précédents (FT-01 a FT-03), redigez une courte analyse (3-5 phrases en markdown) comparant :
 1. Ce que le SFT apporte par rapport au modèle de base
 2. Ce que le DPO/RLHF apporte par rapport au SFT
-3. Les limites de notre implementation pedagogique
+3. Les limites de notre implementation pédagogique
 
 **Pédagogie de l'exercice** : réflexion qualitative RLHF vs SFT
 (et DPO). Trois compétences visées :
@@ -6609,8 +6609,8 @@ couvrant :
 **Critère de validation** : l'analyse doit citer au moins une
 référence précise (Rafailov et al. 2023 arXiv:2305.18290, Ouyang
 et al. 2022 InstructGPT, ou un papier équivalent).
-",,,,,,,,b89feefccc517828,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,64ce4cf1,markdown,fr,0e857e0bcf5d1927,"## 9. Resume du FT-04
+",,,,,,,,c422f2b643268d5f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,64ce4cf1,markdown,fr,276f390906ca11c3,"## 9. Resume du FT-04
 
 | Concept | Detail |
 |---------|--------|
@@ -6619,7 +6619,7 @@ MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,64ce4cf1,markdown
 | **Reward proxy** | La log-prob moyenne préfère le texte lisse : le base ne choisit `chosen` que sur 24 % des paires |
 | **DPO** | Optimisation directe des préférences, sans reward model séparé |
 | **Perte DPO** | Maximise la marge entre log-probs chosen vs rejected par rapport à la référence |
-| **Beta** | Paramètre de temperature controlant la force de l'alignement |
+| **Beta** | Paramètre de température controlant la force de l'alignement |
 | **Résultat** | Train 97 % (mémorisation) vs **eval disjointe 56 %** — et des générations inchangées : DPO aligne un classement, il ne crée pas de compétence |
 
 **Prochaines étapes** : Le FT-05 explorera le merge de modèles et le routing, qui permettent de combiner plusieurs modèles specialises en un seul modèle plus performant.
@@ -6628,7 +6628,7 @@ MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb,64ce4cf1,markdown
 
 ***
 
-**Navigation** : [FT-01](./FT-01-Introduction-FineTuning-Python.ipynb) | [FT-02](./FT-02-QLoRA-Quantization-Python.ipynb) | [FT-03](./FT-03-Supervised-FineTuning-SFT-Python.ipynb) | **FT-04** | [FT-05](./FT-05-ModelMerging-Routing-Python.ipynb)",,,,,,,,0e857e0bcf5d1927,,,,,,,,,,,,,,,
+**Navigation** : [FT-01](./FT-01-Introduction-FineTuning-Python.ipynb) | [FT-02](./FT-02-QLoRA-Quantization-Python.ipynb) | [FT-03](./FT-03-Supervised-FineTuning-SFT-Python.ipynb) | **FT-04** | [FT-05](./FT-05-ModelMerging-Routing-Python.ipynb)",,,,,,,,276f390906ca11c3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb,ft02-param-md,markdown,fr,b7fd6d909d676810,"### Les paramètres du carnet
 
 Toute la configuration du carnet tient dans la cellule ci-dessous : le taux d'apprentissage, le nombre d'époques, le rang et le rapport alpha/r de l'adaptateur, les modules cibles, la graine. Le reste du carnet ne lit que `CONFIG` — jamais une constante écrite en dur dans une cellule.
@@ -9997,7 +9997,7 @@ MyIA.AI.Notebooks/GenAI/FineTuning/FT-00a-LoRA-from-scratch-CSharp.ipynb,7b4cdab
 | la fusion | même fonction en arithmétique exacte, avec une dérive flottante à mesurer |
 
 **Étape suivante** : le même mécanisme à l'échelle industrielle — [FT-01](FT-01-Introduction-FineTuning-Python.ipynb) (LoRA `peft` sur GPT-2), [FT-02](FT-02-QLoRA-Quantization-Python.ipynb) (QLoRA : base 4-bit + adaptateurs), [FT-06](FT-06-Vision-Language-LoRA-Python.ipynb) (vision-langage). Vous y reconnaîtrez chaque pièce que vous venez d'écrire à la main.",,,,,,,,2e994e4d2a2ff04a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-CSharp.ipynb,535f7c9c,markdown,fr,82e6a201632c33e1,"# FT-00b C# : LoRA hyperparams from scratch — ablation rang × alpha
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-CSharp.ipynb,535f7c9c,markdown,fr,41def613496a0190,"# FT-00b C# : LoRA hyperparams from scratch — ablation rang × alpha
 **Navigation** : [Index](README.md) | [<< Précédent](FT-00a-LoRA-from-scratch-CSharp.ipynb) | [Suivant >>](FT-00c-LoRA-SOTA-Comparison-Python.ipynb)
 
 **Version anglaise** : [FT-00b — LoRA hyperparams (en)](FT-00b-LoRA-Hyperparams-from-scratch-Python_en.ipynb)
@@ -10010,11 +10010,11 @@ MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-CSharp.i
 
 **Position dans la série** : FT-00a démontait le mécanisme ; ce notebook ferme la question du **réglage** — quand un rang trop petit sous-adapte, comment le facteur alpha modifie les résultats, et pourquoi le scaling `alpha/r` est ce qui rend le rang et la magnitude **découplables**.
 
-**Au Programme** : 1. reprendre le mécanisme `LoRALinear` · 2. assembler la mini-tâche (Fashion-MNIST inversé, classifieur gelé) · 3. pré-entraîner le modèle sur le domaine inversé · 4. lancer l'ablation des 18 configurations · 5. lire la table exactitude × budget × scaling · 6. situer les trois baselines · 7. trois exemples guidés, puis trois exercices.
+**Au Programme** : 1. reprendre le mécanisme `LoRALinear` · 2. assembler la mini-tâche (Fashion-MNIST inversé, classifieur gelé) · 3. pré-entraîner le modèle sur le domaine inversé · 4. lancer l'ablation des 18 configurations · 5. lire la table exactitude × budget × scaling · 6. situer les trois baselines · 7. quatre exemples guidés et trois exercices.
 
 [Version Python](FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb)
 
-Les archives Fashion-MNIST sont lues depuis `COURSIA_FASHION_MNIST`. Les indices PCG64 seedés sont stockés dans [FT-00b-fashion-indices.json](FT-00b-fashion-indices.json), dont l’empreinte est vérifiée avant usage. Les images traversent le réseau à chaque lot ; aucune caractéristique n’est mise en cache.",,,,,,,,82e6a201632c33e1,,,,,,,,,,,,,,,
+Les archives Fashion-MNIST sont lues depuis `COURSIA_FASHION_MNIST`. Les indices PCG64 seedés sont stockés dans [FT-00b-fashion-indices.json](FT-00b-fashion-indices.json), dont l’empreinte est vérifiée avant usage. Les images traversent le réseau à chaque lot ; aucune caractéristique n’est mise en cache.",,,,,,,,41def613496a0190,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-CSharp.ipynb,e02900e9,markdown,fr,b2e02648cc56f443,### Vérification de l'environnement,,,,,,,,b2e02648cc56f443,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-CSharp.ipynb,3d837bf5,code,fr,984a6214946b7e4c,"#r ""nuget:TorchSharp-cpu, 0.107.0""
 // Configurer le moteur CPU et la graine pour le banc complet.
@@ -10077,7 +10077,7 @@ MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-CSharp.i
 On reprend la même tâche jouet que FT-00a (mini-tâche §3), avec un sous-ensemble pour rester sous 15 min CPU : 10 000 images d'entraînement, 2 000 de test. Le modèle jouet est un **petit CNN** pré-entraîné sur le domaine inversé ; on adapte **uniquement** sa tête `Linear(512, 10)` via LoRA.
 
 Le CNN est gelé après pré-entraînement : ses 512 features servent de représentation fixe, et la tâche d'adaptation se réduit à une tête `512 → 10` — la configuration la plus favorable à LoRA (peu de paramètres, changement de domaine net).",,,,,,,,b057d64c8ebea579,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-CSharp.ipynb,9e06497b,code,fr,ce46f532e88d2654,"// Lire le corpus et vérifier le hash et l’unicité des indices PCG64.
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-CSharp.ipynb,9e06497b,code,fr,ff3c4294cda636ed,"// Lire le corpus et vérifier le hash et l’unicité des indices PCG64.
 var dossier = Environment.GetEnvironmentVariable(""COURSIA_FASHION_MNIST"") ?? throw new Exception(""Définir COURSIA_FASHION_MNIST vers les archives Fashion-MNIST"");
 int Entier(Stream s)
 {
@@ -10103,19 +10103,22 @@ int Entier(Stream s)
 
 var(images, labels) = Charger(""train"", 60000);
 var(testImages, testLabels) = Charger(""t10k"", 10000);
-var indexBytes = File.ReadAllBytes(""FT-00b-fashion-indices.json"");
-var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(indexBytes)).ToLowerInvariant();
+string indexText;
+using (var reader = new StreamReader(""FT-00b-fashion-indices.json"", detectEncodingFromByteOrderMarks: true))
+    indexText = reader.ReadToEnd().Replace(""\r\n"", ""\n"");
+// Le blob du dépôt est en LF ; un checkout Windows (core.autocrlf=true) le réécrit en CRLF.
+// On normalise avant l’empreinte : on vérifie le CONTENU du jeu d’indices, pas la conversion de fins de ligne propre à la machine.
+var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(indexText))).ToLowerInvariant();
 if (hash != ""9b61c00bfedbb90ae8ad600bb11c12b13ef05bb0d12efa781abbd3240e9ff130"")
     throw new Exception(""empreinte des indices inattendue"");
-var doc = System.Text.Json.JsonDocument.Parse(indexBytes);
+var doc = System.Text.Json.JsonDocument.Parse(indexText);
 long[] trainArray = doc.RootElement.GetProperty(""train"").EnumerateArray().Select(x => x.GetInt64()).ToArray();
 long[] testArray = doc.RootElement.GetProperty(""test"").EnumerateArray().Select(x => x.GetInt64()).ToArray();
 if (trainArray.Length != 10000 || trainArray.Distinct().Count() != 10000 || trainArray.Any(x => x < 0 || x >= 60000) || testArray.Length != 2000 || testArray.Distinct().Count() != 2000 || testArray.Any(x => x < 0 || x >= 10000))
     throw new Exception(""indices invalides"");
 var trainIndex = torch.tensor(trainArray);
 var testIndex = torch.tensor(testArray);
-Console.WriteLine($""Fashion-MNIST : sous-ensemble {trainIndex.shape[0]} train et {testIndex.shape[0]} test, PCG64 graine 42, SHA-256 {hash}"");
-",,,,,,,,ce46f532e88d2654,,,,,,,,,,,,,,,
+Console.WriteLine($""Fashion-MNIST : sous-ensemble {trainIndex.shape[0]} train et {testIndex.shape[0]} test, PCG64 graine 42, SHA-256 {hash}"");",,,,,,,,ff3c4294cda636ed,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-CSharp.ipynb,6facd54e,markdown,fr,b8100508fa896e34,"### Sous-ensemble
 
 Les indices PCG64 de la source sont fournis dans le JSON, contrôlé par SHA-256, sans doublon. Les images originales sont chargées une fois.
@@ -10339,10 +10342,10 @@ Comparez la base gelée, l’adaptation de toute la tête et LoRA à rang 4, sur
 La base évalue la tête pré-entraînée sans adaptation sur la cible. Le témoin full dégèle cette tête et l'entraîne pendant deux époques, sans modifier le backbone. LoRA, pour sa part, entraîne seulement ses deux facteurs autour d'une tête fraîche gelée. Les trois lignes partagent le sous-ensemble et la métrique, mais la tête de départ du témoin full diffère de celle des 18 essais LoRA.
 
 Un modèle plus contraint peut dépasser le témoin full sur un jeu et un budget donnés : régularisation implicite, initialisation et dynamique d'optimisation influencent le résultat. Il faut donc lire le témoin comme un point de comparaison, pas comme une borne mathématique. Les 5 130 paramètres du témoin incluent son biais ; les comptes LoRA affichés correspondent uniquement aux facteurs A et B.",,,,,,,,0aa38ed494fdbcf4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-CSharp.ipynb,caed7102,markdown,fr,d36d25ab906997af,"## 7. Exemples guidés et exercices
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-CSharp.ipynb,caed7102,markdown,fr,39eb1f568e5bb672,"## 7. Exemples guidés et exercices
 
-Les trois exemples mesurent le coût en paramètres rapporté à l’exactitude, les normes de la correction de poids et une trajectoire d’apprentissage. Après chaque exemple, compléter le `TODO` de l’exercice correspondant pour mesurer une autre configuration.
-",,,,,,,,d36d25ab906997af,,,,,,,,,,,,,,,
+Les quatre exemples mesurent le coût en paramètres rapporté à l’exactitude, les normes de la correction de poids, l’invariant normalisé et une trajectoire d’apprentissage. L’exercice 1 suit l’exemple 1 ; l’exemple 4 prolonge l’exemple 2 avant l’exercice 2, puis l’exemple 3 précède l’exercice 3.
+",,,,,,,,39eb1f568e5bb672,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-CSharp.ipynb,c29823db,markdown,fr,f3af918ac65e1ae7,"### Exemple guidé 1 : rapport params/accuracy pour `alpha/r = 1.0`
 
 Pour `alpha/r = 1.0`, calculer le **rapport `params / accuracy`** pour chaque `r ∈ {1, 2, 4, 8, 16, 32}` à partir des 18 mesures de la section 4. Identifier le `r` qui **minimise** ce rapport — ce score compare le coût moyen rapporté à l’exactitude sur cette tâche.
@@ -10395,20 +10398,33 @@ foreach (double s in new[]
     Console.WriteLine($""alpha/r={s:F1}, ||delta W||={n.Item1:F4}, ||A||={n.Item2:F4}, ||B||={n.Item3:F4}"");
 }
 ",,,,,,,,d42c2aab4b04a28d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-CSharp.ipynb,81b67d76,markdown,fr,230545349c0142f5,"### Normes
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-CSharp.ipynb,81b67d76,markdown,fr,da9f39f6c24a5004,"### Normes
 
 La norme affichée est celle du delta effectif, qui inclut le scaling. Comparer aussi les normes A et B.
 
 Le produit `B A` est la correction avant mise à l'échelle ; `delta W = (alpha/r) B A` est la modification effective ajoutée à W. L'exemple entraîne séparément deux têtes de rang 4 et imprime la norme du delta effectif ainsi que celles de A et de B. Comparer simplement les normes de B ne suffit pas, car A et B peuvent changer simultanément.
 
-Multiplier le scaling ne multiplie pas nécessairement le delta final par le même facteur : modifier le scaling change aussi les gradients et donc la trajectoire d'apprentissage. Pour examiner le produit non mis à l'échelle, l'exercice propose de diviser la norme du delta par le scaling correspondant. Cette mesure reste dépendante des poids, des données et des deux époques utilisées.",,,,,,,,230545349c0142f5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-CSharp.ipynb,efd955c0,markdown,fr,85e6f6978ca91ff7,"### Exercice 2 : norme de `B A` selon le scaling
+Multiplier le scaling ne multiplie pas nécessairement le delta final par le même facteur : modifier le scaling change aussi les gradients et donc la trajectoire d'apprentissage. Pour examiner le produit non mis à l'échelle, l'exemple guidé 4 divise la norme du delta par le scaling correspondant. Cette mesure reste dépendante des poids, des données et des deux époques utilisées.",,,,,,,,da9f39f6c24a5004,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-CSharp.ipynb,efd955c0,markdown,fr,64383c53afb7c236,"### Exercice 2 : l'invariant normalisé au fil des **rangs**
 
-Pour les trois scalings `0.5`, `1.0` et `2.0`, à rang 4, réentraîner les adaptateurs et comparer la norme du produit non mis à l'échelle `B A`. `TrainMeasure` retourne la norme du delta effectif qui inclut le scaling ; déduisez-en la grandeur à comparer. Discutez les résultats sans présumer d'une tendance.",,,,,,,,85e6f6978ca91ff7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-CSharp.ipynb,954eb543,code,fr,df433fe2fafae159,"// TODO étudiant : reprendre TrainMeasure pour 0.5, 1.0, 2.0 et normaliser la norme du delta par le scaling.
-object resultNorm = null;
-Console.WriteLine(""Exercice 2 à compléter : norme normalisée"");
-",,,,,,,,df433fe2fafae159,,,,,,,,,,,,,,,
+L'exemple guide 4 a fait varier le **scaling** à rang fixé (`r = 4`) : l'invariant normalisé `‖B@A‖ / r` y décroît quand le scaling dépasse 1. Ici on fait varier l'**autre** knob, le **rang** `r`, à scaling fixé (`alpha/r = 1.0`) : pour chaque `r ∈ {1, 2, 4, 8, 16, 32}`, mesurer `‖B@A‖ / r` après les 2 epochs d'entraînement.
+
+**Question** : à `alpha/r` fixé, le facteur appliqué au delta reste constant ; la norme apprise par degré de liberté reste-t-elle stable ou change-t-elle avec `r` ? Confronter l'invariant à l'accuracy de chaque rang.
+
+**Indice 1** : `TrainMeasure(scale)` retourne `(‖delta_W‖, ‖A‖, ‖B‖)` ; le produit `‖B@A‖` s'en déduit en divisant `‖delta_W‖` par le scaling, puis on divise par `r`. Pour faire varier le rang, construire la tête avec `FreshHead(rank, scale)` et entraîner comme dans l'ablation (2 epochs, Adam sur les paramètres `requires_grad`).
+
+**Indice 2** : l'accuracy de chaque configuration est déjà dans `results` (tuples `(rank, alpha, scale, count, acc, sec)`) — la filtrer plutôt que d'entraîner un second modèle de test.",,,,,,,,64383c53afb7c236,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-CSharp.ipynb,954eb543,code,fr,26e2e01f11bdce50,"// Exercice 2 : invariant normalise ||B@A|| / r au fil des rangs (alpha/r = 1.0)
+//
+// Indice 1 : TrainMeasure(scale) retourne (||delta_W||, ||A||, ||B||) ;
+//            ||B@A|| = ||delta_W|| / scaling. Pour faire varier le rang,
+//            construire la tete avec FreshHead(rank, scale) comme dans l'ablation.
+// Indice 2 : l'accuracy de chaque configuration est deja dans 'results'
+//            (tuples (rank, alpha, scale, count, acc, sec)).
+object result = null; // TODO etudiant : pour chaque r de ranks, calculer ||B@A|| / r a alpha/r = 1.0
+Console.WriteLine(""=== ||B@A|| / r par rang (alpha/r = 1.0) ==="");
+Console.WriteLine(""TODO : completer la mesure de l'invariant normalise par rang"");
+Console.WriteLine(""TODO : comparer la magnitude par degre de liberte a l'accuracy de 'results'"");",,,,,,,,26e2e01f11bdce50,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-CSharp.ipynb,9b42a7e5,markdown,fr,ac116949af91ef6c,"### Exemple guidé 3 : trajectoire sur six époques
 
 Pour `r=4` et `alpha/r=2`, entraîner six époques et mesurer l'exactitude après chacune. Observer si la trajectoire monte, plafonne ou baisse sur ce replay, puis discuter ce qu'un arrêt anticipé pourrait faire. Le test ne garantit pas que cette tendance se reproduise à une autre graine.",,,,,,,,ac116949af91ef6c,,,,,,,,,,,,,,,
@@ -10445,35 +10461,35 @@ MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-CSharp.i
 Le rang fixe le budget, tandis que alpha/r règle le facteur appliqué au delta. L’ablation, les baselines et les normes ci-dessus permettent de confronter ces choix sur le même jeu.
 
 Pour prolonger cette lecture, refaites la comparaison avec plusieurs graines et gardez un jeu de validation séparé du test final. Les rapports paramètres/exactitude sont utiles pour ce banc, mais ils ne mesurent ni la mémoire d’optimiseur, ni le coût d’inférence après fusion, ni la sensibilité à un autre décalage de domaine. Un choix de rang doit tenir compte de ces contraintes et de la variation des résultats, en plus du meilleur score observé. Une comparaison sur plusieurs jeux de données donnerait aussi un contexte plus solide.",,,,,,,,506876d282d2993c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,6420b00a,markdown,fr,472dfbf1579ed442,"# FT-00d : LoRA + QLoRA SOTA Comparison
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,6420b00a,markdown,fr,da9563fb0b7e65ed,"# FT-00d : LoRA + QLoRA SOTA Comparison
 **Navigation** : [Index](README.md) | [00c — LoRA SOTA](FT-00c-LoRA-SOTA-Comparison-Python.ipynb) | [01 — Introduction >>](FT-01-Introduction-FineTuning-Python.ipynb)
 
 ## Pourquoi ce notebook
 
 Les notebooks **FT-00a**, **FT-00b**, **FT-00c** demontrent LoRA **a la main** puis avec la
-lib `peft` sur la meme mini-tache (Fashion-MNIST, SmallCNN, fine-tune du dernier FC).
+lib `peft` sur la même mini-tâche (Fashion-MNIST, SmallCNN, fine-tune du dernier FC).
 Le **bloc B.5** ajoute la quantification 4-bit (NF4 + double quant + paged optim) de
 `bitsandbytes` au-dessus de `peft.LoraConfig` -- c'est **QLoRA**, la technique qui permet
-de fine-tuner des modeles 7B sur un GPU consumer (RTX 3090 / 4090).
+de fine-tuner des modèles 7B sur un GPU consumer (RTX 3090 / 4090).
 
 **Question que ce notebook tranche** : `bitsandbytes` 4-bit ne quantifie que les couches
-`nn.Linear`. Si la mini-tache reste un CNN avec beaucoup de `Conv2d`, le gain VRAM peut
-etre **quasi nul**. On mesure d'abord la fraction quantifiable du modele avant d'invoquer
-QLoRA, pour ne pas masquer le piege structurel.
+`nn.Linear`. Si la mini-tâche reste un CNN avec beaucoup de `Conv2d`, le gain VRAM peut
+être **quasi nul**. On mesure d'abord la fraction quantifiable du modèle avant d'invoquer
+QLoRA, pour ne pas masquer le piège structurel.
 
 Trois cas, dont deux entraines de bout en bout :
 
-1. **SmallCNN** (la mini-tache de FT-00a/00c) -- 19.85 % de `nn.Linear`, 80.15 % de
+1. **SmallCNN** (la mini-tâche de FT-00a/00c) -- 19.85 % de `nn.Linear`, 80.15 % de
    `Conv2d`. Cas **degenere** : QLoRA mord peu, on le dit et on le montre.
 2. **MLP large** (784-1024-1024-10) -- 100 % de `nn.Linear`. Cas ou bnb mord a fond.
-3. **DistilBERT** (cas LLM reel) -- 64.37 % de `nn.Linear` (mesure au chargement,
+3. **DistilBERT** (cas LLM réel) -- 64.37 % de `nn.Linear` (mesure au chargement,
    section 3). Cas ou QLoRA devient
-   **indispensable** : c'est la direction de FT-02 a FT-06, qui demarrent sur des modeles 0.8B-1.3B (OPT-1.3B, Qwen3.5-0.8B) et extrapolent les ordres de grandeur jusqu'au 7B.
+   **indispensable** : c'est la direction de FT-02 a FT-06, qui demarrent sur des modèles 0.8B-1.3B (OPT-1.3B, Qwen3.5-0.8B) et extrapolent les ordres de grandeur jusqu'au 7B.
 
 ## Plan
 
-1. **Mesure structurelle first-hand** : fraction nn.Linear / total sur les 3 modeles.
-2. **Cas SmallCNN** : on pose quand meme la quantification 4-bit sur le seul FC, on
+1. **Mesure structurelle first-hand** : fraction nn.Linear / total sur les 3 modèles.
+2. **Cas SmallCNN** : on pose quand même la quantification 4-bit sur le seul FC, on
    mesure la VRAM avant/apres et l'accuracy. Le gain est marginal, on le dit.
 3. **Cas DistilBERT** : on charge `distilbert-base-uncased` (66 955 010 params fp32,
    64.37 % Linear mesures),
@@ -10481,9 +10497,9 @@ Trois cas, dont deux entraines de bout en bout :
    bnb_4bit_use_double_quant=True)` via `prepare_model_for_kbit_training`, puis on pose
    `peft.LoraConfig` par-dessus, on fine-tune 2 epochs sur Fashion-MNIST, on mesure.
 4. **Tableau comparatif** : SmallCNN-LoRA vs SmallCNN-QLoRA vs DistilBERT-QLoRA,
-   params entrainables, VRAM, accuracy.
-5. **Branchement FT-02** : la quantification 4-bit n'a de sens que sur un modele ou les
-   `nn.Linear` dominent. Au-dela de ~7B params, QLoRA devient la seule voie sur GPU
+   params entraînables, VRAM, accuracy.
+5. **Branchement FT-02** : la quantification 4-bit n'a de sens que sur un modèle ou les
+   `nn.Linear` dominent. Au-delà de ~7B params, QLoRA devient la seule voie sur GPU
    24 Go. FT-02 montre le `paged_adamw_8bit` et le `device_map='auto'`.
 
 ## References
@@ -10491,8 +10507,8 @@ Trois cas, dont deux entraines de bout en bout :
 - QLoRA paper (Dettmers et al. 2023) : https://arxiv.org/abs/2305.14314
 - Hugging Face PEFT : https://huggingface.co/docs/peft
 - bitsandbytes : https://github.com/TimDettmers/bitsandbytes
-",,,,,,,,472dfbf1579ed442,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,b3a102b4,markdown,fr,6ff53579125a47b5,"### Verification de l'environnement
+",,,,,,,,da9563fb0b7e65ed,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,b3a102b4,markdown,fr,b3393dd619754a3c,"### Vérification de l'environnement
 
 Ce notebook exige :
 
@@ -10505,7 +10521,7 @@ Ce notebook exige :
 SmallCNN sans quantification runtime). Les cellules 5-6 (DistilBERT + bnb) necessitent
 un GPU CUDA. Si `torch.cuda.is_available()` est `False`, ces cellules sont documentees
 mais skippees (sorties attendues fournies en commentaire).
-",,,,,,,,6ff53579125a47b5,,,,,,,,,,,,,,,
+",,,,,,,,b3393dd619754a3c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,b61dcfbd,code,fr,d015b64be7067c08,"import copy
 import time
 import os
@@ -10543,15 +10559,15 @@ try:
 except ImportError:
     print(""tx       NON INSTALLE -- pip install transformers"")
 ",,,,,,,,d015b64be7067c08,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,3b360745,markdown,fr,8a4aacbce72da7c6,"### Lecture du resultat : l'environnement d'execution
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,3b360745,markdown,fr,bae1403006aecf4e,"### Lecture du résultat : l'environnement d'exécution
 
-Note la presence/absence de `bitsandbytes` : sur CPU, `bitsandbytes` peut etre installe
-(stub) mais le runtime CUDA-only fait qu'aucune quantification reelle n'a lieu. La
+Note la presence/absence de `bitsandbytes` : sur CPU, `bitsandbytes` peut être installe
+(stub) mais le runtime CUDA-only fait qu'aucune quantification réelle n'a lieu. La
 mesure structurelle qui suit n'a pas besoin de bnb : elle ne compte que les modules.
-",,,,,,,,8a4aacbce72da7c6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,89ff020e,markdown,fr,ec27f0c7d232149a,"## 1. La mesure structurelle : fraction nn.Linear / total
+",,,,,,,,bae1403006aecf4e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,89ff020e,markdown,fr,18c1e0418be1ac2e,"## 1. La mesure structurelle : fraction nn.Linear / total
 
-**Le piege que personne ne dit** : `bitsandbytes` 4-bit ne quantifie QUE les couches
+**Le piège que personne ne dit** : `bitsandbytes` 4-bit ne quantifie QUE les couches
 `nn.Linear` (via `Linear4bit`). Les `Conv2d`, `BatchNorm2d`, `LayerNorm`, etc. restent
 en fp16/fp32. Sur un CNN, la majorite des poids sont dans les convolutions, donc le
 gain VRAM est marginal ou nul. Sur un transformer (BERT, GPT), la majorite des poids
@@ -10559,7 +10575,7 @@ sont dans les projections `nn.Linear` -- la, QLoRA mord vraiment.
 
 On mesure la fraction quantifiable : SmallCNN et BigMLP ci-dessous (structurelle,
 sans GPU), DistilBERT a son chargement en section 3 :
-",,,,,,,,ec27f0c7d232149a,,,,,,,,,,,,,,,
+",,,,,,,,18c1e0418be1ac2e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,50797398,code,fr,2a0b80f206fba1fb,"import torch.nn as nn
 
 class SmallCNN(nn.Module):
@@ -10619,26 +10635,26 @@ for name, m in [(""SmallCNN"", SmallCNN()), (""BigMLP"", BigMLP())]:
     print(f""      -- fraction quantifiable par bnb 4-bit : {quant:.2f}%"")
     print()
 ",,,,,,,,2a0b80f206fba1fb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,d2d8f247,markdown,fr,f0978815b8d1c474,"### Lecture du resultat : SmallCNN a 20 % de Linear, BigMLP a 100 %
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,d2d8f247,markdown,fr,948337ce99ca3c00,"### Lecture du résultat : SmallCNN a 20 % de Linear, BigMLP a 100 %
 
 La **fraction quantifiable** est la part des poids que `bitsandbytes` peut convertir
 en NF4. Sur SmallCNN, 80 % des poids sont dans les convolutions -- inaccessibles a bnb.
 Sur BigMLP, 100 % des poids sont dans les `nn.Linear` -- bnb mord a fond.
 
-**Conclusion operee** : avant d'invoquer QLoRA sur un modele, on verifie sa composition.
+**Conclusion operee** : avant d'invoquer QLoRA sur un modèle, on verifie sa composition.
 Si la fraction est < 50 %, le gain VRAM est marginal ou nul. C'est une **mesure
 structurelle**, pas une mesure runtime : elle ne necessite pas de GPU.
-",,,,,,,,f0978815b8d1c474,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,b070a527,markdown,fr,1b312111dd37f47a,"## 2. Cas SmallCNN : QLoRA sur un CNN
+",,,,,,,,948337ce99ca3c00,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,b070a527,markdown,fr,a8b120d8e25fd635,"## 2. Cas SmallCNN : QLoRA sur un CNN
 
-On tente quand meme : on charge SmallCNN comme FT-00c, on wrappe le `fc` en
+On tente quand même : on charge SmallCNN comme FT-00c, on wrappe le `fc` en
 `Linear4bit` via `bitsandbytes`, on pose `peft.LoraConfig` par-dessus. On s'attend a
 un gain VRAM marginal (~20 % des params en NF4) et une accuracy equivalente au LoRA
 FT-00c (le dernier FC est de toute facon gele puis LoRA-dessus).
 
 Cette cellule necessite CUDA. Si l'environnement est CPU-only, elle est skippee et le
-resultat theorique est donne en commentaire.
-",,,,,,,,1b312111dd37f47a,,,,,,,,,,,,,,,
+résultat théorique est donne en commentaire.
+",,,,,,,,a8b120d8e25fd635,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,8f39ba6e,code,fr,f7bc3b49a5cc9563,"import os
 import time
 
@@ -10710,33 +10726,33 @@ else:
     print(""Sur SmallCNN, le gain VRAM vs FT-00c (LoRA fp16) est marginal car 80% des params"")
     print(""restent en fp16 (Conv2d non quantifiables). C'est le piege structurel documente en section 1."")
 ",,,,,,,,6401b3d25d4fe29f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,459c9d8e,markdown,fr,20ceec0e9c943ec4,"### Lecture du resultat : QLoRA sur SmallCNN = gain VRAM marginal, qualite en retrait
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,459c9d8e,markdown,fr,720fae0827dbc318,"### Lecture du résultat : QLoRA sur SmallCNN = gain VRAM marginal, qualité en retrait
 
 Comparaison avec FT-00c (LoRA fp32, exactitude 0.7351) :
 
-- **Parametres entrainables** : 2 344 (contre 3 752 en fp32 -- la configuration 4-bit
-  n'entraine pas le meme budget LoRA).
+- **Paramètres entraînables** : 2 344 (contre 3 752 en fp32 -- la configuration 4-bit
+  n'entraine pas le même budget LoRA).
 - **VRAM** : gain marginal (pic mesure au tableau, section 4 -- FT-00c, execute sur
-  CPU, n'a pas de pic VRAM commite a comparer). Sur un modele de 29 k params, le gain
-  est invisible. Sur un modele de 7B, il devient determinant.
-- **Exactitude** : valeur observee sur ce run = 0.5452, soit **environ 19 points en retrait par rapport a FT-00c** (0.7351, valeur FT-00a reprise par la table de FT-00c). La variabilite d'un run a l'autre tient en quelques points d'exactitude (CUDA non deterministe malgre la graine) ; cette marge est a garder comme reserve generale sur le chiffre final, plutot que d'ecrire une valeur precise que le prochain run dementira. Contrairement
-  a l'intuition « QLoRA ne degrade pas la qualite », la quantification NF4 coute ici
-  clairement de l'exactitude sur ce petit modele : 2 epochs ne compensent pas.
+  CPU, n'a pas de pic VRAM commite a comparer). Sur un modèle de 29 k params, le gain
+  est invisible. Sur un modèle de 7B, il devient determinant.
+- **Exactitude** : valeur observee sur ce run = 0.5452, soit **environ 19 points en retrait par rapport a FT-00c** (0.7351, valeur FT-00a reprise par la table de FT-00c). La variabilite d'un run a l'autre tient en quelques points d'exactitude (CUDA non déterministe malgre la graine) ; cette marge est a garder comme reserve générale sur le chiffre final, plutot que d'écrire une valeur precise que le prochain run dementira. Contrairement
+  a l'intuition « QLoRA ne degrade pas la qualité », la quantification NF4 coute ici
+  clairement de l'exactitude sur ce petit modèle : 2 epochs ne compensent pas.
 
-**Conclusion operee** : QLoRA n'a de sens que sur les modeles ou les `nn.Linear`
+**Conclusion operee** : QLoRA n'a de sens que sur les modèles ou les `nn.Linear`
 dominent ET ou la taille rend la VRAM contraignante. Sur SmallCNN, c'est un exercice
-de style avec un cout mesure. Sur DistilBERT, la question VRAM se pose vraiment.
-",,,,,,,,20ceec0e9c943ec4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,03b2c046,markdown,fr,c88c4d51164f78d6,"## 3. Cas DistilBERT : la ou QLoRA mord vraiment
+de style avec un coût mesure. Sur DistilBERT, la question VRAM se pose vraiment.
+",,,,,,,,720fae0827dbc318,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,03b2c046,markdown,fr,d3836b3eb512898e,"## 3. Cas DistilBERT : la ou QLoRA mord vraiment
 
-DistilBERT-base-uncased (66 955 010 params fp32, 6 couches, hidden 768, 12 tetes) a une
+DistilBERT-base-uncased (66 955 010 params fp32, 6 couches, hidden 768, 12 têtes) a une
 fraction de `nn.Linear` de 64.37 %, mesuree au chargement ci-dessous (projections
 Q/K/V/O + intermediate + output dans chaque couche). C'est la ou QLoRA brille : la quantification 4-bit mord sur l'essentiel.
 
-**Cette cellule necessite CUDA** -- le pic VRAM mesure sur ce run est de **166 MB** (modele 4-bit +
-LoRA) ; le modele fp32 de reference passe par la RAM CPU. Sur CPU, skip et voir
+**Cette cellule necessite CUDA** -- le pic VRAM mesure sur ce run est de **166 MB** (modèle 4-bit +
+LoRA) ; le modèle fp32 de référence passe par la RAM CPU. Sur CPU, skip et voir
 commentaire.
-",,,,,,,,c88c4d51164f78d6,,,,,,,,,,,,,,,
+",,,,,,,,d3836b3eb512898e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,473121a3,code,fr,b2dfdb83fa226e80,"if DEV == ""cuda"":
     from transformers import AutoTokenizer, AutoModelForSequenceClassification
     from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
@@ -10828,17 +10844,17 @@ else:
     print(""  Sans quantification (fp16), pic VRAM ~250 MB (modele deja petit)."")
     print(""  Le gain de QLoRA devient determinant a partir de 7B+ (cf FT-02 a FT-06)."")
 ",,,,,,,,b2dfdb83fa226e80,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,7f44b542,markdown,fr,f1fab06fe22ae4f7,"### Lecture du resultat : DistilBERT-QLoRA - perte en recul doux, VRAM minuscule
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,7f44b542,markdown,fr,08ecb910bfb91560,"### Lecture du résultat : DistilBERT-QLoRA - perte en recul doux, VRAM minuscule
 
-Sur 50 steps, la perte passe d'environ 0.70 (valeur initiale) a une perte finale d'environ 0.65 (valeur observee sur ce run) : le modele apprend, mais la descente est modeste sur un budget aussi court. La variabilite d'un run a l'autre tient en quelques points de perte dans un sens ou dans l'autre -- CUDA non deterministe malgre la graine ; cette marge est a garder comme reserve generale sur la perte finale, plutot que d'ecrire un chiffre precis que le prochain run dementira.
+Sur 50 steps, la perte passe d'environ 0.70 (valeur initiale) a une perte finale d'environ 0.65 (valeur observee sur ce run) : le modèle apprend, mais la descente est modeste sur un budget aussi court. La variabilite d'un run a l'autre tient en quelques points de perte dans un sens ou dans l'autre -- CUDA non déterministe malgre la graine ; cette marge est a garder comme reserve générale sur la perte finale, plutot que d'écrire un chiffre précis que le prochain run dementira.
 
-Le pic VRAM mesure est de **166 MB** -- DistilBERT 4-bit + LoRA tient des dizaines de fois dans les 24 Go d'une RTX 4090. **Sans quantification** (fp16), le meme modele prendrait ~250 MB : deja acceptable. Le gain de QLoRA devient reellement visible a mesure que le modele grandit -- FT-02 le mesure sur OPT-1.3B et l'extrapole jusqu'au 7B.
-",,,,,,,,f1fab06fe22ae4f7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,5eb44242,markdown,fr,a8a46d6b90c3a8e8,"## 4. Tableau comparatif : trois cas, trois fractions quantifiables
+Le pic VRAM mesure est de **166 MB** -- DistilBERT 4-bit + LoRA tient des dizaines de fois dans les 24 Go d'une RTX 4090. **Sans quantification** (fp16), le même modèle prendrait ~250 MB : déjà acceptable. Le gain de QLoRA devient reellement visible a mesure que le modèle grandit -- FT-02 le mesure sur OPT-1.3B et l'extrapole jusqu'au 7B.
+",,,,,,,,08ecb910bfb91560,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,5eb44242,markdown,fr,5dd967797ed6652f,"## 4. Tableau comparatif : trois cas, trois fractions quantifiables
 
-Resultats synthetiques. Les valeurs reelles dependent du GPU ; les **ordres de grandeur**
+Résultats synthetiques. Les valeurs reelles dependent du GPU ; les **ordres de grandeur**
 sont reproductibles (small GPU comme le RTX 4060 8 Go est suffisant pour les 3 cas).
-",,,,,,,,a8a46d6b90c3a8e8,,,,,,,,,,,,,,,
+",,,,,,,,5dd967797ed6652f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,7864c87a,code,fr,6532514d69adc3f1,"import pandas as pd
 
 # Valeurs REELLES mesurees a l execution (run commite : RTX 3080 Ti Laptop, torch 2.11.0+cu128)
@@ -10864,65 +10880,65 @@ print(tableau.to_string(index=False))
 #   la ligne « from scratch r=4 (FT-00a) » du tableau commite de FT-00c (0.7351 / 3752,
 #   run CPU, pas de pic VRAM mesure) ; la ligne BigMLP est un calcul theorique.
 #   Jamais mesurees ici.",,,,,,,,6532514d69adc3f1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,1308e59b,markdown,fr,1e4a0326d52bb169,"### Lecture du resultat : le ratio trainable depend du modele et de la configuration
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,1308e59b,markdown,fr,89098667db1841e1,"### Lecture du résultat : le ratio trainable depend du modèle et de la configuration
 
 La colonne `Trainable %` vaut 0.220 % (DistilBERT), 0.880 % (BigMLP), 8.064 %
 (SmallCNN-QLoRA) et 12.909 % (SmallCNN-LoRA fp32) : le ratio n'est **pas une constante
-de LoRA** -- il depend du modele et de la configuration. Le budget absolu change aussi :
+de LoRA** -- il depend du modèle et de la configuration. Le budget absolu change aussi :
 SmallCNN-QLoRA entraine 2 344 params la ou le FT-00c fp32 en entrainait 3 752 (la
-configuration 4-bit ne cible pas le meme budget, cf. section 2). Ce que QLoRA change
-toujours, c'est la **memoire du modele gele** (les poids quantifies en NF4 prennent
-~25 % de la place fp16). Sur un 7B, c'est la difference entre 'fit dans 24 Go' et 'OOM'.
-",,,,,,,,1e4a0326d52bb169,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,25849791,markdown,fr,39cc83daf230b66f,"## 5. Branchement vers FT-02 : la voie industrielle
+configuration 4-bit ne cible pas le même budget, cf. section 2). Ce que QLoRA change
+toujours, c'est la **mémoire du modèle gele** (les poids quantifies en NF4 prennent
+~25 % de la place fp16). Sur un 7B, c'est la différence entre 'fit dans 24 Go' et 'OOM'.
+",,,,,,,,89098667db1841e1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,25849791,markdown,fr,96111096b90c5566,"## 5. Branchement vers FT-02 : la voie industrielle
 
 FT-02 montre la mise en production de QLoRA sur un LLM open-weight (OPT-1.3B, ordres de grandeur 7B en exercice) :
 
 - `BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type='nf4',
    bnb_4bit_use_double_quant=True, bnb_4bit_compute_dtype=torch.bfloat16)`
 - `prepare_model_for_kbit_training(model)` (gel des BatchNorm, gradient checkpointing)
-- `paged_adamw_8bit` (l'optimiseur 8-bit de bnb, ~75 % deconomie sur l'etat Adam)
+- `paged_adamw_8bit` (l'optimiseur 8-bit de bnb, ~75 % deconomie sur l'état Adam)
 - `device_map='auto'` (repartition automatique modele/quantification sur multi-GPU)
 - LoRA sur `q_proj`, `v_proj` (les projections query/value ciblees par FT-02 sur OPT)
 
 **C'est la que QLoRA devient determinant** : sur 7B params, la quantification 4-bit
 fait passer la VRAM de ~14 Go (fp16) a ~4 Go, ce qui rend le fine-tuning accessible
 sur des GPU 24 Go au lieu de 40+ Go.
-",,,,,,,,39cc83daf230b66f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,0a262a94,markdown,fr,a75f76cbb5489dfe,"## 6. Exercices
+",,,,,,,,96111096b90c5566,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,0a262a94,markdown,fr,5503a035f4a63075,"## 6. Exercices
 
-### Exercice 1 : predire la fraction quantifiable d'un modele inconnu
+### Exercice 1 : predire la fraction quantifiable d'un modèle inconnu
 
-Ecrire une fonction `predict_quantizable_fraction(model)` qui retourne le ratio
-params `nn.Linear` / total, et l'appliquer sur les modeles suivants :
+Écrire une fonction `predict_quantizable_fraction(model)` qui retourne le ratio
+params `nn.Linear` / total, et l'appliquer sur les modèles suivants :
 
 - ResNet-50 (torchvision)
 - GPT-2 (transformers)
 - un MLP de votre choix
 
-Verifier que la prediction correspond a la composition reelle des poids. Si GPT-2
+Vérifier que la prediction correspond a la composition réelle des poids. Si GPT-2
 est ~85 % Linear et ResNet-50 est ~15 %, alors QLoRA est adapte au premier et
 inutile au second.
-",,,,,,,,a75f76cbb5489dfe,,,,,,,,,,,,,,,
+",,,,,,,,5503a035f4a63075,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,a7d3aa09,code,fr,2d5aa32c87979279,"# Exercice 1 : a completer par l'etudiant
 def predict_quantifiable_fraction(model):
     """"""Retourne la fraction de params dans nn.Linear (quantifiable par bnb).""""""
     # TODO etudiant
     pass
 ",,,,,,,,2d5aa32c87979279,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,4f5cbdcb,markdown,fr,e420f78a7e5cea80,"### Exercice 2 : estimer la VRAM avant execution
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,4f5cbdcb,markdown,fr,5cb26ab8420030a0,"### Exercice 2 : estimer la VRAM avant exécution
 
-Pour un modele LLM (DistilBERT, GPT-2, Phi-3-mini) et une configuration donnee
-(fp32, fp16, int8, nf4), calculer la VRAM theorique necessaire :
+Pour un modèle LLM (DistilBERT, GPT-2, Phi-3-mini) et une configuration donnee
+(fp32, fp16, int8, nf4), calculer la VRAM théorique nécessaire :
 
 - `VRAM_params = N_params * bytes_par_param`
 - `VRAM_grads = N_trainable_params * bytes_par_grad`
 - `VRAM_optim = N_trainable_params * 2 * bytes_par_optim_state` (Adam : 2 moments)
 - `VRAM_activations = batch_size * seq_len * hidden * bytes_par_act * n_layers`
 
-Verifier que la VRAM mesuree par `torch.cuda.max_memory_allocated()` correspond a
+Vérifier que la VRAM mesuree par `torch.cuda.max_memory_allocated()` correspond a
 l'estimation a 20 % pres (overhead PyTorch).
-",,,,,,,,e420f78a7e5cea80,,,,,,,,,,,,,,,
+",,,,,,,,5cb26ab8420030a0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,98b607f4,code,fr,748021fb69e1d878,"# Exercice 2 : a completer par l'etudiant
 def estimate_vram(n_params, n_trainable, hidden, n_layers, batch_size, seq_len,
                    param_dtype=""fp16"", optim=""adamw""):
@@ -10930,21 +10946,21 @@ def estimate_vram(n_params, n_trainable, hidden, n_layers, batch_size, seq_len,
     # TODO etudiant
     pass
 ",,,,,,,,748021fb69e1d878,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,f79a9606,markdown,fr,67eea4dae4ce4042,"### Exercice 3 : brancher vers FT-02
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,f79a9606,markdown,fr,85dbea9638a249b2,"### Exercice 3 : brancher vers FT-02
 
-Lire `FT-02-QLoRA-Quantization-Python.ipynb` et verifier que les 4 points suivants sont
+Lire `FT-02-QLoRA-Quantization-Python.ipynb` et vérifier que les 4 points suivants sont
 couverts :
 
 1. `BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type='nf4',
    bnb_4bit_use_double_quant=True)` est utilise.
 2. `prepare_model_for_kbit_training` est appele avant `get_peft_model`.
-3. `paged_adamw_8bit` est utilise comme optimiseur (etat Adam 8-bit).
+3. `paged_adamw_8bit` est utilise comme optimiseur (état Adam 8-bit).
 4. `target_modules=[""q_proj"", ""v_proj""]` -- LoRA sur les projections query/value
    d'OPT (la liste complete q/k/v/o est l'usage canonique sur les Llama, pas le
    choix de FT-02).
 
 Si un de ces points manque, le fine-tuning 7B risque un OOM ou une accuracy degradee.
-",,,,,,,,67eea4dae4ce4042,,,,,,,,,,,,,,,
+",,,,,,,,85dbea9638a249b2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,16945b4c,code,fr,a63ad72f220c1a5e,"# Exercice 3 : ouvrir FT-02 et verifier les 4 points
 FT02 = ""FT-02-QLoRA-Quantization-Python.ipynb""  # a cote de ce notebook
 if not os.path.exists(FT02):  # cwd = racine du depot (ex. papermill --cwd racine)
@@ -10958,29 +10974,29 @@ for i, c in enumerate(nb['cells']):
         if kw in src:
             print(f""  cell {i}: contient '{kw}' -- OK"")
 ",,,,,,,,a63ad72f220c1a5e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,7cae0288,markdown,fr,be7b52b30a6e12a4,"## Resume
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb,7cae0288,markdown,fr,7edc61b4a551f7b8,"## Resume
 
 QLoRA = LoRA + quantification 4-bit NF4 (Dettmers et al. 2023). Le gain est
 **structurel** : il mord sur les `nn.Linear`, et c'est la que les transformers concentrent l'essentiel de leurs
 poids -- 64.37 % sur DistilBERT mesure dans ce notebook, ~85 % sur
-GPT-2 (ordre de grandeur de l'exercice 1). Sur un CNN, le gain est marginal et peut etre nul.
+GPT-2 (ordre de grandeur de l'exercice 1). Sur un CNN, le gain est marginal et peut être nul.
 
-**Trois lecons a retenir** :
+**Trois leçons a retenir** :
 
 1. **Mesurer la fraction quantifiable avant d'invoquer QLoRA** : si la fraction est
    < 50 %, le gain est marginal. La mesure est structurelle (pas besoin de GPU).
-2. **Le budget trainable depend du modele et de la configuration** -- de 0.220 %
+2. **Le budget trainable depend du modèle et de la configuration** -- de 0.220 %
    (DistilBERT) a 12.909 % (SmallCNN-LoRA) ici ; SmallCNN-QLoRA n'entraine pas le
-   meme budget que le fp32 de FT-00c. Ce que QLoRA change toujours, c'est la memoire
-   du **modele gele** : 4-bit vs fp16.
+   même budget que le fp32 de FT-00c. Ce que QLoRA change toujours, c'est la mémoire
+   du **modèle gele** : 4-bit vs fp16.
 3. **Le gain devient determinant a partir de 7B** : sur DistilBERT (66 M), on passe
    de ~250 MB a **166 MB** (mesure sur ce run) ; sur Phi-3-mini (3.8B), de ~7.6 GB a ~2.5 GB ; sur
    Llama-2-7B, de ~14 GB a ~4 GB.
 
 Branchement : FT-02 met en pratique sur un LLM 7B avec `paged_adamw_8bit` et
 `device_map='auto'`. FT-03-FT-06 montrent l'usage sur SFT, DPO, model merging.
-",,,,,,,,be7b52b30a6e12a4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-07-Anatomie-Memoire-Entrainement-Parallelismes-Python.ipynb,5a1e044d,markdown,fr,bf6b7da37407cb60,"# FT-07 — Anatomie mémoire d'un pas d'entraînement, et parallélismes
+",,,,,,,,7edc61b4a551f7b8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-07-Anatomie-Memoire-Entrainement-Parallelismes-Python.ipynb,5a1e044d,markdown,fr,a52533abaa2225f2,"# FT-07 — Anatomie mémoire d'un pas d'entraînement, et parallélismes
 
 **Navigation** : [Index](README.md) | [<< 06 — LoRA vision-langage](FT-06-Vision-Language-LoRA-Python.ipynb)
 
@@ -10992,10 +11008,9 @@ de ce qui est **rapporté** par la littérature.
 **Source.** *The Ultra-Scale Playbook: Training LLMs on GPU Clusters* — Nouamane Tazi, Ferdinand Mom,
 Haojun Zhao, Phuc Nguyen, Mohamed Mekkouri, Leandro Werra, Thomas Wolf (Hugging Face), février 2025.
 En libre accès : <https://huggingface.co/spaces/nanotron/ultrascale-playbook>.
-Copie archivée au gisement partagé :
-`G:\Mon Drive\MyIA\IA\Bibliographie IA\MachineLearning\2025 - Tazi Mom Zhao Nguyen Mekkouri Werra Wolf - The Ultra-Scale Playbook - Training LLMs on GPU Clusters (Hugging Face).pdf`
+PDF public : https://huggingface.co/spaces/nanotron/ultrascale-playbook/blob/main/The_Ultra-Scale_Playbook_Training_LLMs_on_GPU_Clusters.pdf
 — sha256 `274a19a2577ed220cd3a102b4469c44310e4a7c8e8f8ebc36842d907cb51e127`, 14 059 172 octets.
-Tout ce que ce carnet attribue à l'Ultra-Scale Playbook de Hugging Face est lu dans cette copie.
+Tout ce que ce carnet attribue à l'Ultra-Scale Playbook de Hugging Face est lu dans ce PDF.
 
 **Périmètre, dit avant de commencer.** Cette machine a un seul GPU consumer, et le noyau canonique
 `python3` porte `torch 2.13.0+cpu` : aucune mesure multi-GPU, aucun cluster. Les résultats du playbook qui
@@ -11004,7 +11019,7 @@ ce qui vient de la source, ligne par ligne.
 
 **Pourquoi ce carnet ouvre la série FineTuning.** LoRA et QLoRA, mesurés dans FT-00d et FT-02, sont des
 contournements d'un budget mémoire. Ce carnet rend ce budget explicite : ce que les carnets suivants
-subissent, celui-ci le calcule et le mesure.",,,,,,,,bf6b7da37407cb60,,,,,,,,,,,,,,,
+subissent, celui-ci le calcule et le mesure.",,,,,,,,a52533abaa2225f2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-07-Anatomie-Memoire-Entrainement-Parallelismes-Python.ipynb,fb7c3c6b,markdown,fr,898e988342e34a40,"## 1. Combien d'octets par paramètre
 
 Avant de parler de mémoire, il faut savoir de combien de paramètres on parle. Le playbook donne la
@@ -11610,3 +11625,35 @@ MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.i
 À `r = 4`, l'invariant normalisé `‖B@A‖ / r` baisse à chaque palier de scaling : 0.3592 (`alpha/r = 0.5`), 0.2926 (`alpha/r = 1.0`), 0.2353 (`alpha/r = 2.0`), et la sortie conclut « ‖BA‖/r décroît au-delà de 1 : True ». Le produit `B @ A` rétrécit donc quand le scaling monte : l'optimisation compense l'amplification au lieu de la subir. La magnitude effective `‖delta_W‖` (colonne `s·‖BA‖`) continue pourtant de croître — 0.7184, puis 1.1705, puis 1.8824, les deux dernières valeurs étant celles de l'exemple guide 2 — mais d'un facteur 1,63 puis 1,61 par doublement du scaling, au-dessous du ×2 d'une amplification linéaire : c'est le « True » de la ligne « La magnitude effective ralentit au-delà de 1 ». Le signal suramplifié plafonne ; l'exercice 2 bascule cette mesure sur l'autre knob, le rang.","### Reading the result: the normalized invariant decreases with the scaling
 
 At `r = 4`, the normalized invariant `‖B@A‖ / r` drops at every scaling step: 0.3592 (`alpha/r = 0.5`), 0.2926 (`alpha/r = 1.0`), 0.2353 (`alpha/r = 2.0`), and the output concludes ""‖BA‖/r décroît au-delà de 1 : True"". The product `B @ A` therefore shrinks as the scaling rises: the optimization compensates for the amplification instead of undergoing it. The effective magnitude `‖delta_W‖` (column `s·‖BA‖`) nonetheless keeps growing — 0.7184, then 1.1705, then 1.8824, the last two values being those of guided example 2 — but by a factor of 1.63 then 1.61 per doubling of the scaling, below the ×2 of a linear amplification: this is the ""True"" of the line ""La magnitude effective ralentit au-delà de 1"". The over-amplified signal caps; exercise 2 switches this measurement to the other knob, the rank.",,,,,,,d48bbb19665c19f9,6685eebdc471c1d9,,,,,,,d48bbb19665c19f9,,,,,,,
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-CSharp.ipynb,cf825717,markdown,fr,d0432855de125f0c,"### Exemple guidé 4 : l'invariant normalisé `‖B@A‖ / r` (contribution de `diego2mmm-lang`, PR #31553)
+
+L'exemple guidé 2 mesure `‖delta_W‖` pour deux scalings à `r = 4`. On isole ici le **produit** `B @ A` lui-même : comme `‖delta_W‖ = (alpha/r) * ‖B @ A‖`, la grandeur **sans amplification** s'obtient en divisant par le scaling. On la mesure pour les trois scalings `alpha/r ∈ {0.5, 1.0, 2.0}` à `r = 4`, puis on la normalise par `r` pour comparer ce que chaque degré de liberté apporte.
+
+**Pourquoi c'est utile** : c'est le test de calibration du knob `alpha`. Si `‖B@A‖ / r` ne décroît pas quand le scaling dépasse 1, l'amplification est purement linéaire — le signal ne sature pas et `alpha/r` ne sert plus qu'à multiplier l'erreur.
+
+*Code et boucle contribués par `diego2mmm-lang` (PR #31553) ; lecture C# rédigée lors du portage. Adaptation C# : `TrainMeasure(scale)` retourne le triplet `(‖delta_W‖, ‖A‖, ‖B‖)` et `‖delta_W‖` inclut déjà le scaling, donc `‖B@A‖ = ‖delta_W‖ / scaling`.*",,,,,,,,d0432855de125f0c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-CSharp.ipynb,7914098a,code,fr,5d0f4b83e60ee727,"// Exemple guide 4 : invariant normalise ||B@A|| / r sur les trois scalings (r = 4)
+// Contribution de diego2mmm-lang (PR #31553) : boucle, grandeurs et conclusions.
+//
+// ||delta_W|| inclut deja le scaling : ||B@A|| = ||delta_W|| / scaling.
+int r = 4;
+var normalise = new List<double>();
+var effectif = new List<double>();
+foreach (double s in new[] { 0.5, 1.0, 2.0 })
+{
+    var n = TrainMeasure(s);
+    double ba = n.Item1 / s;      // ||B@A|| : le produit B@A, sans amplification
+    normalise.Add(ba / r);        // ||B@A|| / r : l'invariant normalise
+    effectif.Add(s * ba);         // s * ||B@A|| : la magnitude effective du delta
+    Console.WriteLine($""alpha/r={s:F1} | ||BA||/r={ba / r:F4} | ||BA||/s={ba / s:F4} | s*||BA||={s * ba:F4}"");
+}
+bool decroit = normalise[1] > normalise[2];
+bool sature = effectif[2] / effectif[1] < effectif[1] / effectif[0];
+Console.WriteLine($""||BA||/r decroit au-dela de 1 : {decroit}"");
+Console.WriteLine($""La magnitude effective ralentit au-dela de 1 : {sature}"");",,,,,,,,5d0f4b83e60ee727,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-CSharp.ipynb,c71ff7db,markdown,fr,8a9118419df32b98,"### Lecture du résultat : l'invariant normalisé décroît, la saturation effective n'est pas mesurable ici
+
+À `r = 4`, l'invariant normalisé `‖B@A‖ / r` baisse à chaque palier de scaling : 0,3898 (`alpha/r = 0,5`), 0,2908 (`alpha/r = 1,0`), 0,2189 (`alpha/r = 2,0`) — la sortie conclut « ‖BA‖/r décroît au-delà de 1 : True ». Le produit `B @ A` rétrécit donc quand le scaling monte ; une hypothèse est que l'optimisation compense partiellement l'amplification.
+
+La magnitude effective `‖delta_W‖` (colonne `s*||BA||`) continue de croître — 0,7796, puis 1,1634, puis 1,7509. Le facteur de croissance reste à peu près constant (×1,49 puis ×1,50), sans ralentissement mesurable : la sortie affiche « La magnitude effective ralentit au-delà de 1 : False ». Le jumeau Python, en PyTorch CUDA, mesure ×1,63 puis ×1,61 et conclut « True ». Les différences de backend, d'initialisation et d'ordre des lots sont des causes possibles, non établies ; le critère de ralentissement bascule sur un écart de l'ordre du bruit entre ces deux runs, sans mesure de variabilité multi-graine. L'invariant normalisé décroît dans les deux versions. L'exercice 2 bascule cette mesure sur l'autre knob, le rang.
+",,,,,,,,8a9118419df32b98,,,,,,,,,,,,,,,

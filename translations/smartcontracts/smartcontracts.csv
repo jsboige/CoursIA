@@ -5834,10 +5834,10 @@ MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-10-Account-A
 ## 5. Exemple guide et Exercice
 
 L'exemple guidé ci-dessous montre un contrat résolu (solution étudiante). Un exercice à compléter suit.",,,,,,,,0011eb9c1528513b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-10-Account-Abstraction-Python.ipynb,cell-10,code,fr,83c7a46eac623af6,"# Exemple guide : Social Recovery Account (solution damiendth + godric + kim, TP 2026)
+MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-10-Account-Abstraction-Python.ipynb,cell-10,code,fr,21822f8cdbd9a875,"# Exemple guide : Social Recovery Account (solution damiendth et deux coéquipiers, TP 2026)
 # Version standalone (sans dependances ERC-4337)
 # Contrat avec recuperation sociale via des gardiens : startRecovery, approveRecovery, cancelRecovery
-# Solution etudiante : Godric Bouteloup, Kim Tayant-Serrat, Damien Duthou (TP 2026)
+# Solution etudiante : `damiendth` et deux coéquipiers (TP 2026)
 
 EXERCISE_RECOVERY = '''
 // SPDX-License-Identifier: MIT
@@ -5972,10 +5972,10 @@ print(f""Recovery demarree par guardian1, approvals: {recovery.functions.recover
 transact_and_wait(w3, recovery.functions.approveRecovery(), guardian2)
 print(f""Approuvee par guardian2 -> nouveau owner: {recovery.functions.owner().call()}"")
 print(f""Nouveau owner attendu:                    {new_owner}"")
-print(f""Etat recovery reset (pendingNewOwner): {recovery.functions.pendingNewOwner().call()}"")",,,,,,,,83c7a46eac623af6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-10-Account-Abstraction-Python.ipynb,5efac378,markdown,fr,41ae5788f00f8fd0,"### Analyse : Social Recovery Account
+print(f""Etat recovery reset (pendingNewOwner): {recovery.functions.pendingNewOwner().call()}"")",,,,,,,,21822f8cdbd9a875,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-10-Account-Abstraction-Python.ipynb,5efac378,markdown,fr,c2d995d3bbf45fbb,"### Analyse : Social Recovery Account
 
-**Solution validée** (Godric Bouteloup, Kim Tayant-Serrat, Damien Duthou, TP 2026) : Le contrat `SocialRecoveryAccount` implémente un système complet de récupération sociale.
+**Solution validée** (`damiendth` et deux coéquipiers, TP 2026) : Le contrat `SocialRecoveryAccount` implémente un système complet de récupération sociale.
 
 | Fonction | Modificateur | Mécanisme |
 |----------|-------------|-----------|
@@ -5995,7 +5995,7 @@ MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-10-Account-A
 - Le pattern `threshold` sur N gardiens évite la perte de compte si un gardien est compromis
 - Le `require(!isGuardian[g])` dans le constructeur empêche les doublons
 - `hasApprovedRecovery` empêche un gardien de voter deux fois
-- Le reset complet dans `approveRecovery()` et `cancelRecovery()` nettoie tous les mappings",,,,,,,,41ae5788f00f8fd0,,,,,,,,,,,,,,,
+- Le reset complet dans `approveRecovery()` et `cancelRecovery()` nettoie tous les mappings",,,,,,,,c2d995d3bbf45fbb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-10-Account-Abstraction-Python.ipynb,246f9637,markdown,fr,c1fe60028b593385,"### Exercice : Daily Spending Limit
 
 Créez un contrat `SpendingLimitAccount` qui reprend la structure du `StandaloneSmartAccount` de la section 2 et ajoute une limite de dépense journalière. Le scaffold reste autonome : il ne prétend pas hériter du contrat compilé dans une autre cellule.",,,,,,,,c1fe60028b593385,,,,,,,,,,,,,,,

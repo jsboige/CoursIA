@@ -1,0 +1,11 @@
+date: '2027-01-01'
+by: myia-po-2028:CoursIA-2
+python_sha: 0a238c0b920bf086596149cfc7872f5b98eb6556
+csharp_sha: 7edb336dface6eb11837a735e9322ba5f51a7e85
+content_python_sha: 0327e45ad8ffc41aff6dbce68e8adbab25da84fd0347cd51c6bd317fc214cfdb
+content_csharp_sha: 5e0cd595e1eea8999cdccbf2eefa45f1f3ae8e09e46f8da9247b2bf62027af6c
+rust_sha: 19abecf4009ca5cb28a063bf789b1ee89db2ccbc
+content_rust_sha: a94a6209e3757defe57516c07e88a61274cae0c39100682f93d6f7f9dd24ae40
+reason: 'Re-attestation apres fusion de origin/main (jambe Rust #36497 mergee, lien
+  canonique LANGLANDS-06 dans la navigation du jumeau C#)'
+audit_kind: manual
