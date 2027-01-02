@@ -1,6 +1,6 @@
 # STABLE_SNAPSHOT.md — Notebook Execution Forensic Audit
 
-> REFERENCE — vivante — dernière révision 2026-12-29
+> REFERENCE — vivante — dernière révision 2027-01-01
 
 Révision de **forme** : la seule ligne du tableau des renommages a été actualisée (`research_archive.ipynb` → `QCPartner-01-Research-Archive-Python.ipynb`, provenance conservée). Les **données de l'instantané** — dates, SHA, comptes de cellules — restent celles du relevé du 2026-07-17 (`d8ea11a`) : aucune ré-exécution n'a été faite sur ces carnets.
 
@@ -43,6 +43,20 @@ Révision de **forme** : la seule ligne du tableau des renommages a été actual
 | **Sudoku** | 36 | 36 | 0 | 0 | 0 | 0 | 100.0% |
 | **SymbolicAI** | 222 | 220 | 1 | 0 | 1 | 0 | 99.1% |
 | **TOP** | 1 | 0 | 0 | 1 | 0 | 0 | 0.0% |
+
+### Précision sur le relevé GenAI de juillet 2026
+
+Le [détail archivé de l'instantané GenAI](../archive/STABLE_SNAPSHOT_GENAI.md) donne, pour la même révision `d8ea11a`, le décompte historique suivant :
+
+| Mesure du relevé | Valeur |
+|---|---:|
+| Carnets | 144 |
+| Cellules de code | 1 795 |
+| Cellules sans sortie enregistrée | 247 |
+
+Les carnets sont classés `A_ALL_EXEC_OK` dans ce relevé : cela signifie que leurs cellules de code portent un compteur d'exécution et qu'aucune sortie d'erreur n'a été comptée, non que chaque cellule a produit une sortie utile ou que les services externes ont été validés. La nature des cellules sans sortie n'est pas établie individuellement par ce total ; le document source demande leur examen.
+
+Ces chiffres décrivent uniquement l'état relevé le 17 juillet 2026 ; ils ne sont pas une mesure de la couverture actuelle.
 
 ---
 

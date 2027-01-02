@@ -1,0 +1,14 @@
+date: '2027-01-01'
+by: myia-po-2023:CoursIA-2
+python_sha: 2fd4471154f37099589e23e4467f79ab39cd9d26
+csharp_sha: 651ee183bf67f55e5cd087bf8c2c79cd33fe28ec
+content_python_sha: d431f994e7c314942a55c9d269ef10f02e7c701625ac0a48682209a2debb7521
+content_csharp_sha: 1142e8f38f9a7bca92079bb8455f863e64393fc8acacd8a3b9d0fe52d509ecdd
+rust_sha: 34268f9864e6d5eec20c319698cd58ccff21b7bd
+content_rust_sha: e400b172c927603019a96a3d24debf1911e1449061a7a89b17fecb9e1f37c91c
+reason: '#36410 : compteur des retournements forces par le bruit ajoute aux trois
+  jumeaux (Python, Rust, C#), cellules de lecture reecrites avec les valeurs mesurees,
+  conformance Rust etendue aux quatre lignes de compteur. Les trois carnets re-executés
+  (9/9 cellules de code, 0 erreur) ; check_rust_conformance 1 conforme / 0 divergence,
+  check_twin_parity OK=1 / DRIFT=0.'
+audit_kind: manual

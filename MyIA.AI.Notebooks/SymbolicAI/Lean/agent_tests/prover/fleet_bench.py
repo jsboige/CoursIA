@@ -51,6 +51,15 @@ ORGAN_REFUSED_NO_REASON_RE = re.compile(
     r"FINAL VERIFY ORGAN_REFUSED: no build was run\.\s*"
     r"Admission reason not captured\.",
 )
+# #35514 : canal STRUCTURE du motif d'admission. Le prouveur l'ecrit sur sa
+# propre ligne RESULT_UNMEASURED_REASON ; la lecture de la phrase anglaise du
+# message FINAL VERIFY reste le REPLI (un run lance avant cette ligne existe
+# encore sur le disque), mais elle n'est plus la voie principale : la regexe
+# de prose tronque un motif qui contient un point.
+UNMEASURED_REASON_RE = re.compile(
+    r"^\[BG\] RESULT_UNMEASURED_REASON (?P<reason>.+?)\s*$",
+    re.MULTILINE,
+)
 
 
 class BenchError(RuntimeError):
@@ -382,10 +391,21 @@ def _execute_comparison(args, endpoint: str, token: str | None,
 def _refusal_reason(stdout: str) -> str | None:
     """Raison du refus de l'organe, telle que le prouveur l'a ecrite.
 
-    Le prouveur l'ecrit dans son message FINAL VERIFY ORGAN_REFUSED (#35521).
+    Deux canaux, dans cet ordre :
+
+    1. la ligne structuree ``RESULT_UNMEASURED_REASON`` (#35514) — le motif
+       d'admission tel quel, points compris ;
+    2. le repli historique : la phrase du message FINAL VERIFY ORGAN_REFUSED
+       (#35521), pour les runs lances avant la ligne structuree.
+
     La recolte doit la porter jusqu'au tableau : un run non mesure sans
     raison ne se rejoue pas, il se devine.
     """
+    structured = UNMEASURED_REASON_RE.search(stdout)
+    if structured:
+        reason = structured.group("reason").strip()
+        if reason:
+            return reason
     match = ORGAN_REFUSED_RE.search(stdout)
     if match:
         return match.group("reason").strip()

@@ -317,8 +317,8 @@ class TestRealInventory:
     `real_inventory` -- aucune lecture de l'etat de `main`.
     """
 
-    HOME = "SMT/Z3-Linq2Z3"
-    SISTER = "SMT/Z3-API"
+    HOME = "SolveursSMT/Z3-Linq2Z3"
+    SISTER = "SolveursSMT/Z3"
 
     def test_carnet_range_dans_un_dossier_frere_n_avale_pas_ce_dossier(self, tmp_path):
         """Le carnet deplace entre ; les autres carnets de son dossier hote, non."""

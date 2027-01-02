@@ -2723,7 +2723,7 @@ $P(v)$ est **vrai** (sat) ou **faux** (unsat). On utilise le solveur comme un «
 | **Décision** | lookup dans `Dictionary` | solveur SMT (Z3) : `sat`/`unsat` |
 | **Cas d'usage** | mots sur $\{a,b\}$ | intervalles, parité, propriétés arithmétiques |
 ",,,,,,,,8083784d7f601a0f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-CSharp.ipynb,91914c88-fb90-4f6e-92d5-515d81072508,markdown,fr,6873d43d23402798,"## 4. Automates Symboliques avec Z3
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-CSharp.ipynb,91914c88-fb90-4f6e-92d5-515d81072508,markdown,fr,b64a701707771af3,"## 4. Automates Symboliques avec Z3
 
 ### 4.1 Installation et importation de Microsoft.Z3
 
@@ -2731,12 +2731,12 @@ Z3 est le solveur SMT de Microsoft Research. En .NET, on l'obtient via le packag
 `Microsoft.Z3` (version 4.12.2, dernière publiée). La cellule suivante restore le package
 et importe l'espace de noms.
 
-Sous Linux et sous macOS Apple Silicon, ce package ne contient pas la bibliothèque native de Z3 : la cellule charge alors celle du paquet Python `z3-solver`, par `Z3NativeLoader.cs` de la série [Z3-API](../../SymbolicAI/SMT/Z3-API/README.md) (voir l'en-tête du fichier). Pour utiliser la même version de Z3 que le package NuGet : `pip install z3-solver==4.12.2.0`.
-",,,,,,,,6873d43d23402798,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-CSharp.ipynb,4dc984fd-3317-4383-9fd8-e46d9ba6c3af,code,fr,2d79c5913cabe6f3,"// Restoration du package NuGet Microsoft.Z3 (solveur SOT de Microsoft Research).
+Sous Linux et sous macOS Apple Silicon, ce package ne contient pas la bibliothèque native de Z3 : la cellule charge alors celle du paquet Python `z3-solver`, par `Z3NativeLoader.cs` de la série [Z3-API](../../SymbolicAI/SolveursSMT/Z3/README.md) (voir l'en-tête du fichier). Pour utiliser la même version de Z3 que le package NuGet : `pip install z3-solver==4.12.2.0`.
+",,,,,,,,b64a701707771af3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-CSharp.ipynb,4dc984fd-3317-4383-9fd8-e46d9ba6c3af,code,fr,99e11a3277a32592,"// Restoration du package NuGet Microsoft.Z3 (solveur SOT de Microsoft Research).
 // Version 4.12.2 = derniere publiee sur NuGet (4.13+ n'existe pas encore en package).
 #r ""nuget: Microsoft.Z3, 4.12.2""
-#load ""../../SymbolicAI/SMT/Z3-API/Z3NativeLoader.cs""
+#load ""../../SymbolicAI/SolveursSMT/Z3/Z3NativeLoader.cs""
 using Microsoft.Z3;
 using System.Text;
 
@@ -2752,7 +2752,7 @@ Types de variables disponibles :
   - IntExpr  : Entiers mathematiques (infinis, via MkIntConst)
   - BitVecExpr : Vecteurs de bits (taille fixe)
   - BoolExpr : Booleens (formules logiques)
-  - RealExpr : Nombres reels"".Display();",,,,,,,,2d79c5913cabe6f3,,,,,,,,,,,,,,,
+  - RealExpr : Nombres reels"".Display();",,,,,,,,99e11a3277a32592,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-CSharp.ipynb,fd9ed1af-0b0d-4752-b685-d5c9a00708c5,markdown,fr,6d5806b6913197e5,"### 4.2 Prédicats Symboliques avec Z3
 
 Construisons des prédicats sur une variable entière `x`. Z3 représente chaque prédicat comme
@@ -3175,9 +3175,9 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipy
 ### 2.1 Installation et importation
 
 La librairie `automata-lib` permet de manipuler facilement des automates finis en Python.",,,,,,,,c96764f637a59ff8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb,2cced8bf,code,fr,6919e8d276b36c54,"# automata-lib (>= 7.1.0) : moteur d'automates (DFA/NFA). 9.2.0 = version de reference.
-# Plancher mesure : 7.1.0 fait passer les 18 tests du service (7.2.0 n'existe pas sur PyPI).
-# Dependence declaree dans requirements-automata.txt ; import en cellule suivante.",,,,,,,,6919e8d276b36c54,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb,2cced8bf,code,fr,2f586712a8b29635,"# automata-lib (>= 7.1.0) : moteur d'automates (DFA/NFA). 9.2.0 = version de reference.
+# Plancher mesure : 7.1.0 fait passer les 19 tests du contrat (7.2.0 n'existe pas sur PyPI).
+# Dependence declaree dans requirements-automata.txt ; import en cellule suivante.",,,,,,,,2f586712a8b29635,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb,af7c2764,markdown,fr,e4d0e3844191f15d,Suite de l'implementation.,,,,,,,,e4d0e3844191f15d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb,e672a56d,code,fr,0d2031f5239917fb,"import sys
 sys.path.insert(0, '..')
@@ -4714,7 +4714,7 @@ Au lieu d'Automata.Net, nous utilisons :
    - Classe `SymbolicAutomaton` ce notebook
    - Adaptation aux besoins spécifiques
    - Flexibilite pour l'extension",,,,,,,,3c645218c767acc5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb,816404b2,markdown,fr,24c03c3928d6c9d8,"## 8. Resume
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb,816404b2,markdown,fr,05fd67d008316af1,"## 8. Resume
 
 ### Concepts clés
 
@@ -4753,7 +4753,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipy
 - **SymbolicAI** : [SymbolicAI/SymbolicAI](../../SymbolicAI/README.md)
 - **Applications** : [App-01-NQueens-Python](../Part3-Cas-pratiques/App-01-NQueens-Python.ipynb)
 
-- **Génération de témoin** : [Z3-Linq2Z3/10 — Witness Generation Automata](../../SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb) — ce carnet décide l'appartenance ; le notebook 10 **produit** un mot du langage, la case que la reconnaissance laisse vide.",,,,,,,,24c03c3928d6c9d8,,,,,,,,,,,,,,,
+- **Génération de témoin** : [Z3-Linq2Z3/10 — Witness Generation Automata](../../SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb) — ce carnet décide l'appartenance ; le notebook 10 **produit** un mot du langage, la case que la reconnaissance laisse vide.",,,,,,,,05fd67d008316af1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb,05b6c839,markdown,fr,46684d09c6fd13ef,"## 9. Exemple guide
 
 ### Exemple guide 1 : Automate pour multiples de 3
@@ -4977,7 +4977,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipy
 **Series connexes** : 
 - [Sudoku-12-Z3-Python](../../Sudoku/Sudoku-12-Z3-Python.ipynb) - Bases de Z3
 - [Sudoku-13-SymbolicAutomata-CSharp](../../Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb) - Sudoku solver par automates symboliques",,,,,,,,cd4a83c6ab1c84bb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb,40a6ca12,markdown,fr,1512be4e8f5900c1,"## Conclusion
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb,40a6ca12,markdown,fr,e8edbfb69bf9a253,"## Conclusion
 
 Ce notebook a presente les **automates symboliques**, une extension des automates finis classiques qui levent la limitation fondamentale des alphabets finis.
 
@@ -4992,11 +4992,11 @@ Ce notebook a presente les **automates symboliques**, une extension des automate
 
 ### Leçon principale
 
-Les automates classiques exigent une transition par symbole concret, impossible sur des alphabets infinis. Les automates symboliques resolvent ce problème en etiquettant les transitions par des **prédicats logiques** et en utilisant un **solveur SMT (Z3)** pour tester l'acceptation. Les opérations de cloture (union, intersection, complement) se rejouent au niveau des prédicats.
+Les automates classiques exigent une transition par symbole concret, impossible sur des alphabets infinis. Les automates symboliques resolvent ce problème en etiquetant les transitions par des **prédicats logiques** et en utilisant un **solveur SMT (Z3)** pour tester l'acceptation. Les opérations de cloture (union, intersection, complement) se rejouent au niveau des prédicats.
 
 Cette approche ouvre des applications de **vérification de proprietes** : portes codees (security system), compteurs bornes avec invariants, et même Mini-Sudoku 2x2 comme automate symbolique.
 
-La section 10 referme le parcours : le même cœur d'exécution (`automata_core.py`), servi en HTTP : l'automate de la section 2.3 est rejoué par le service web, sans réécrire une ligne de logique.
+La section 10 referme le parcours : le cœur du service est désormais dans le carnet, qui le montre et le sert via Kernel Gateway ; l'automate de la section 2.3 est rejoué en JSON puis exposé par le véritable endpoint `POST /automata/run`, sans réécrire la logique d'`automata-lib`.
 
 **Suite** : [Search-11 - Métaheuristiques](Search-11-Metaheuristics-Python.ipynb) | [Retour au sommaire](../README.md)
 
@@ -5011,8 +5011,7 @@ La section 10 referme le parcours : le même cœur d'exécution (`automata_core.
 - Veanes, M. (2013). *Applications of Symbolic Finite Automata* (CIAA) -- vérification PyMuPDF 2026-10-05, 8 pages. Socle des carnets de la série Search/Part1-Foundations sur les SFA.
 - Veanes, M., Bjørner, N. & de Moura, L. (2010). *Symbolic Automata Constraint Solving* (CAV) -- vérification PyMuPDF 2026-10-05, 15 pages.
 - Veanes, M., de Halleux, P. & Tillmann, N. (2010). *Rex -- Symbolic Regular Expression Explorer* -- lu le 2026-10-09 dans la version *Technical Report* MSR-TR-2009-137 (11 pages ; Rex est implemente sur le solveur SMT Z3). Le disque GDrive porte aussi la version ICST, presente mais non extractible localement au 2026-10-09.
-
-",,,,,,,,1512be4e8f5900c1,,,,,,,,,,,,,,,
+",,,,,,,,e8edbfb69bf9a253,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11-Metaheuristics-CSharp.ipynb,434b7647,markdown,fr,1b3837d7e9ef25ee,"# Search-11 (C#) : Métaheuristiques — Optimisation par essaim, recuit et evolution
 
 **Navigation** : [<< Search-10 SymbolicAutomata](Search-10-SymbolicAutomata-Python.ipynb) | [Index Part 1](../README.md) | [Search-11b Métaheuristiques (Deep)](Search-11b-Metaheuristiques-Deep-CSharp.ipynb) >>
@@ -31113,7 +31112,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-CSharp.ipy
 - Verdict SOTA (Prong A) : **SOTA-OK** — le vrai moteur (`automata-lib` 9.2.0, celui du jumeau
   Python) est installé et invoqué via PythonNet 3.1.0 ; les sorties committées sont ses sorties
   réelles. La parité de la paire passe de `surface` à pont-vivant.",,,,,,,,518e762e2ae82331,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-CSharp.ipynb,e3095c98,markdown,fr,cb221972ed12fc16,"## References
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-CSharp.ipynb,e3095c98,markdown,fr,60dea1781154f2db,"## References
 
 * Veanes, M. (2013). *Applications of Symbolic Finite Automata* (CIAA) -- vérification PyMuPDF 2026-10-05, 8 pages.
 Veanes, M., Bjørner, N. & de Moura, L. (2010). *Symbolic Automata Constraint Solving* (CAV) -- vérification PyMuPDF 2026-10-05, 15 pages.
@@ -31121,8 +31120,8 @@ Veanes, M., de Halleux, P. & Tillmann, N. (2010). *Rex -- Symbolic Regular Expre
 
 Jumeau Python : `Search-10-SymbolicAutomata-Python.ipynb`. Ce carnet C# est aligne sur le Python pour les citations (le carnet C# ne citait pas Veanes avant cette PR -- c'est le gap comble par #19277).
 
-**Voir aussi** — [Z3-Linq2Z3/10 — Witness Generation Automata](../../SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb) : passer de la reconnaissance à la **production** d'un témoin depuis `A & ~B`.
-",,,,,,,,cb221972ed12fc16,,,,,,,,,,,,,,,
+**Voir aussi** — [Z3-Linq2Z3/10 — Witness Generation Automata](../../SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb) : passer de la reconnaissance à la **production** d'un témoin depuis `A & ~B`.
+",,,,,,,,60dea1781154f2db,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11-Metaheuristics-CSharp.ipynb,s11-landscapes-lecture,markdown,fr,d9c0f13d440dc244,"### Lecture des quatre paysages : chaque fonction est un diagnostic
 
 Le tableau de sortie n'est pas une liste : c'est une trousse d'outils de diagnostic. **Sphere** (unimodale, convexe) : tout marche, y compris un gradient — elle sert de *sanity check*. **Rastrigin** (multimodale : cosinus superposés à la sphère) : piège à bassins secondaires — elle teste la capacité à *échapper* aux optima locaux. **Rosenbrock** (vallée parabolique étroite) : le gradient existe partout mais zigzague d'une paroi à l'autre — elle teste la *progression dans un couloir*. **Ackley** (plateau quasi plat + puits central) : presque aucun signal de pente — elle teste l'*exploration* quand le paysage ne guide pas. À chaque paysage son échec caractéristique : c'est pour cela qu'aucun algorithme ne domine le tableau final du §6.",,,,,,,,d9c0f13d440dc244,,,,,,,,,,,,,,,
@@ -63210,18 +63209,21 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-Python.
 #   2. comparer la variance au cas long-only de l'exemple guide (0,005788)
 #   3. identifier les actifs en position courte et leur poids
 print(""Exercice a completer : variance minimale globale, shorts autorises."")",,,,,,,,e9c0592bc06cee97,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb,49c71d0e,markdown,fr,fcf3c30f309ee2c0,"## 10. Le carnet devient un service web (pli 0 v2)
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb,49c71d0e,markdown,fr,366bf50fec630ee9,"## 10. Le carnet devient un service web (pli 0 v2, puis #35056 tranche 7)
 
-Depuis le pli 0 v2 (#26511), ce carnet n'est pas seulement un support de cours : il expose son organe d'automates comme un **service web**. Le cœur d'exécution vit dans [`automata_core.py`](automata_core.py) — construction, validation, parcours (`read_input_stepwise`) et opérations (`complement` / `union` / `intersection`) restent délégués à `automata-lib`, jamais réimplémentés.
+Depuis le pli 0 v2 (#26511), ce carnet n'est pas seulement un support de cours : il expose son organe d'automates comme un **service web**. La tranche 7 de #35056 a rapatré le cœur d'exécution **dans ce carnet** : il n'y a plus de module Python ni de service FastAPI à côté — la cellule de préparation ci-dessous porte le contrat complet, et la cellule d'endpoint Kernel Gateway lui donne un front HTTP.
 
-Deux frontends partagent ce cœur :
+Le cœur ne réimplémente rien : construction, validation, parcours (`read_input_stepwise`) et opérations (`complement` / `union` / `intersection`) restent délégués à `automata-lib`, exactement comme en section 2. Ce que la cellule ajoute, c'est la **forme d'échange** : un DFA décrit en JSON (les cinq champs canoniques d'`automata-lib`), une opération nommée, et des réponses JSON `ok` / `invalid` / `error`. Le DFA pair de « a » de la section 2.3 rejoué en JSON valide la sérialisation de bout en bout.
 
-| Frontend | Rôle |
-|---|---|
-| **`automata_service.py`** | service FastAPI autonome — `POST /automata/run`, codes HTTP 200/422/502 |
-| **Cellule d'endpoint ci-dessous** | Kernel Gateway en mode notebook-http sur ce carnet — même contrat |
+**Lancement** (Kernel Gateway, API `notebook-http`, port 8899 par défaut) :
 
-**Contrat `POST /automata/run`** :
+```bash
+python -m kernel_gateway --api kernel_gateway.notebook_http --ip 127.0.0.1 --port 8899 --seed_uri=""Search-10-SymbolicAutomata-Python.ipynb""
+```
+
+En mode `notebook-http`, le serveur exécute ce carnet puis injecte la requête dans la variable `REQUEST` de la cellule d'endpoint, sous la forme d'une chaîne JSON d'enveloppe `{""body"": <corps brut>, ""args"": {...}, ""path"": {...}, ""headers"": {...}}` ; la cellule extrait `body` et répond par `print` d'un objet JSON. La cellule est inerte en exécution de cours (Papermill, Jupyter) : sans `REQUEST`, elle affiche un message et laisse l'exécution continuer.
+
+**Contrat `POST /automata/run`** (corps JSON brut, porté par le champ `body` de l'enveloppe `REQUEST`) :
 
 ```json
 {""automaton"": {""states"": [""q_even"", ""q_odd""], ""input_symbols"": [""a"", ""b""],
@@ -63234,46 +63236,148 @@ Deux frontends partagent ce cœur :
 
 - `op` omis ou `""accepts""` : verdict d'acceptation + trace des états parcourus (état initial compris).
 - `""complement""`, `""union""`, `""intersection""` : automate résultant, sérialisé dans le même format que l'entrée (`other` requis pour les deux derniers).
-- Réponses : `{""status"": ""ok"", ""data"": {""accepted"": ..., ""trace"": [...]}}` ou `{""status"": ""ok"", ""data"": {""automaton"": {...}}}` — et `{""status"": ""invalid"", ...}` (automate malformé, mot hors alphabet, opération inconnue) ou `{""status"": ""error"", ...}` (échec inattendu).",,,,,,,,fcf3c30f309ee2c0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb,a763bd5c,code,fr,a7e4c293475fa4b7,"# Plis 0 v2 (#26511) : le coeur d'execution vit dans automata_core.py
-import sys as _sys
-from pathlib import Path as _Path
-
-# Depuis le pli 0 v2, l'organe d'operations vit dans le module de la serie :
-# automata_service.py (le service web) importe EXACTEMENT cette meme fonction --
-# le carnet de cours et le service partagent un seul coeur.
+- Réponses : `{""status"": ""ok"", ""data"": {""accepted"": ..., ""trace"": [...]}}` ou `{""status"": ""ok"", ""data"": {""automaton"": {...}}}` — et `{""status"": ""invalid"", ...}` (automate malformé, mot hors alphabet, opération inconnue) ou `{""status"": ""error"", ...}` (échec inattendu). En mode `notebook-http`, le statut voyage dans le corps de la réponse ; la correspondance HTTP historique du contrat est 200 / 422 / 502.",,,,,,,,366bf50fec630ee9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb,a763bd5c,code,fr,b172360984a54548,"# Section 10 — le coeur d'execution du service, rapatre dans le carnet (#35056, tranche 7).
+# Avant cette tranche, ce coeur vivait dans un module Python separe ; il est ici, explique
+# par la section 2 (DFA de 2.3, operations de 2.4). Le carnet d'origine porte
+# l'algorithme, l'enseigne, et devient le service.
 #
-# Contrat d'execution (#26559) : le carnet doit trouver son coeur depuis
-# n'importe quel cwd raisonnable. La sonde MONTE d'abord (cwd + ancetres :
-# chemin nominal, le harnais de cours execute dans le dossier du carnet),
-# puis DESCEND en largeur bornee -- budget de 500 repertoires, parcours
-# alphabetique deterministe, dossiers caches exclus -- pour couvrir le cas ou
-# le cwd est AU-DESSUS du dossier du carnet (typiquement la racine du depot,
-# pour un nbconvert --execute ou un futur organe partis de la racine). Si le
-# module n'est trouve nulle part, l'import ci-dessous leve naturellement
-# ModuleNotFoundError : aucun silence, aucune erreur fabriquee.
-if ""automata_core"" not in _sys.modules:
-    _trouve = None
-    for _dir in [_Path.cwd(), *_Path.cwd().parents[:4]]:  # sonde montante
-        if (_dir / ""automata_core.py"").exists():
-            _trouve = _dir
-            break
-    if _trouve is None:  # sonde descendante bornee (#26559)
-        _frontiere = [_Path.cwd()]
-        _visites = 0
-        while _frontiere and _visites < 500:
-            _dir = _frontiere.pop(0)
-            _visites += 1
-            if (_dir / ""automata_core.py"").exists():
-                _trouve = _dir
-                break
-            _frontiere.extend(sorted(
-                _d for _d in _dir.iterdir()
-                if _d.is_dir() and not _d.name.startswith(""."")
-            ))
-    if _trouve is not None:
-        _sys.path.insert(0, str(_trouve))
-from automata_core import AutomataInputError, run as _automata_run
+# Contrat POST /automata/run partage par la cellule d'endpoint ci-dessous :
+# construction, validation, parcours (read_input_stepwise) et operations
+# (complement / union / intersection) sont delegues a automata-lib, jamais
+# reimplementes ici. Seules la forme JSON d'echange et les statuts
+# invalid / error vivent dans cette cellule.
+from typing import Any as _Any
+
+from automata.base.exceptions import AutomatonException, RejectionException
+from automata.fa.dfa import DFA
+
+
+class AutomataInputError(ValueError):
+    """"""Automate malforme, mot hors alphabet ou operation inconnue (status invalid).""""""
+
+
+class AutomataRunError(RuntimeError):
+    """"""Echec inattendu pendant le parcours ou l'operation (status error).""""""
+
+
+AUTOMATA_ALLOWED_OPS = (""accepts"", ""complement"", ""intersection"", ""union"")
+
+
+def automata_build_dfa(spec: _Any) -> DFA:
+    """"""Construit et valide un DFA depuis sa forme JSON (format automata-lib).
+
+    Les cinq champs canoniques sont requis ; la validation structurelle est
+    celle d'automata-lib (etats, transitions completes sur l'alphabet, etats
+    finaux inclus dans les etats, etc.).
+    """"""
+    if not isinstance(spec, dict):
+        raise AutomataInputError(""l'automate doit etre un objet JSON"")
+    required = (""states"", ""input_symbols"", ""transitions"", ""initial_state"", ""final_states"")
+    missing = [name for name in required if name not in spec]
+    if missing:
+        raise AutomataInputError(""champs manquants : "" + "", "".join(missing))
+    try:
+        return DFA(
+            states=set(spec[""states""]),
+            input_symbols=set(spec[""input_symbols""]),
+            transitions=dict(spec[""transitions""]),
+            initial_state=spec[""initial_state""],
+            final_states=set(spec[""final_states""]),
+        )
+    except (TypeError, ValueError, AutomatonException) as exc:
+        # AutomatonException (InvalidStateError, MissingSymbolError, ...) :
+        # la validation structurelle d'automata-lib, relayee en status invalid.
+        raise AutomataInputError(""automate invalide : "" + str(exc)) from exc
+
+
+def automata_check_word(dfa: DFA, word: _Any) -> str:
+    """"""Valide que le mot est une chaine sur l'alphabet de l'automate.""""""
+    if not isinstance(word, str):
+        raise AutomataInputError(""le mot doit etre une chaine"")
+    outside = sorted({symbol for symbol in word if symbol not in dfa.input_symbols})
+    if outside:
+        raise AutomataInputError(
+            ""le mot utilise des symboles hors alphabet : "" + "", "".join(outside)
+        )
+    return word
+
+
+def _automata_state_key(state: _Any) -> str:
+    """"""Cle JSON stable d'un etat (automata-lib renomme les etats en int apres operations).""""""
+    return str(state)
+
+
+def automata_serialize(dfa: DFA) -> dict[str, _Any]:
+    """"""Serialise un DFA en forme JSON (frozenset -> listes triees de chaines).""""""
+    transitions = {
+        _automata_state_key(source): {
+            str(symbol): _automata_state_key(target) for symbol, target in sorted(transitions.items())
+        }
+        for source, transitions in dfa.transitions.items()
+    }
+    return {
+        ""states"": sorted(_automata_state_key(state) for state in dfa.states),
+        ""input_symbols"": sorted(_automata_state_key(symbol) for symbol in dfa.input_symbols),
+        ""transitions"": transitions,
+        ""initial_state"": _automata_state_key(dfa.initial_state),
+        ""final_states"": sorted(_automata_state_key(state) for state in dfa.final_states),
+    }
+
+
+def automata_run(payload: _Any) -> dict[str, _Any]:
+    """"""Execute le contrat POST /automata/run et retourne le bloc ``data``.
+
+    - ``op`` omis ou ``accepts`` : verdict d'acceptation + trace des etats
+      parcourus (etat initial compris, un etat par symbole consomme).
+    - ``complement`` / ``union`` / ``intersection`` : automate resultant,
+      serialise dans le meme format que l'entree.
+    """"""
+    if not isinstance(payload, dict):
+        raise AutomataInputError(""le corps de la requete doit etre un objet JSON"")
+    op = payload.get(""op"", ""accepts"")
+    if op not in AUTOMATA_ALLOWED_OPS:
+        raise AutomataInputError(
+            ""operation inconnue : "" + repr(op) + "" (attendues : "" + "", "".join(AUTOMATA_ALLOWED_OPS) + "")""
+        )
+
+    dfa = automata_build_dfa(payload.get(""automaton""))
+
+    if op == ""accepts"":
+        word = automata_check_word(dfa, payload.get(""word""))
+        # read_input_stepwise rend l'etat initial compris et LEVE
+        # RejectionException si l'etat d'arrivee n'est pas final : un mot
+        # rejete est une reponse valide (accepted=False, trace complete),
+        # pas un echec d'execution.
+        trace: list[str] = []
+        rejected = False
+        try:
+            for state in dfa.read_input_stepwise(word):
+                trace.append(str(state))
+        except RejectionException:
+            rejected = True
+        except Exception as exc:  # parcours inattendu (bug lib, transition cassee)
+            raise AutomataRunError(""echec du parcours : "" + str(exc)) from exc
+        return {""accepted"": not rejected, ""trace"": trace}
+
+    if op == ""complement"":
+        try:
+            result = dfa.complement()
+        except Exception as exc:
+            raise AutomataRunError(""echec du complement : "" + str(exc)) from exc
+        return {""automaton"": automata_serialize(result)}
+
+    other = automata_build_dfa(payload.get(""other""))
+    if other.input_symbols != dfa.input_symbols:
+        raise AutomataInputError(
+            ""les deux automates doivent partager exactement le meme alphabet""
+        )
+    try:
+        result = dfa.union(other) if op == ""union"" else dfa.intersection(other)
+    except Exception as exc:
+        raise AutomataRunError(""echec de l'operation "" + op + "" : "" + str(exc)) from exc
+    return {""automaton"": automata_serialize(result)}
+
 
 # Le DFA pair de 'a' de la section 2.3, en forme JSON du contrat POST /automata/run
 _dfa_even_a_json = {
@@ -63288,40 +63392,47 @@ _dfa_even_a_json = {
 }
 
 # Le meme parcours que read_input_stepwise, passe par le coeur du service
-_verdict = _automata_run({""automaton"": _dfa_even_a_json, ""word"": ""aa""})
+_verdict = automata_run({""automaton"": _dfa_even_a_json, ""word"": ""aa""})
 print(""Verdict du coeur du service sur 'aa' :"", _verdict[""accepted""])
 print(""Trace des etats (etat initial compris) :"", "" -> "".join(_verdict[""trace""]))
 
 # Le complement, serialise dans le meme format que l'entree : automata-lib
 # renomme les etats apres l'operation, la serialisation les rend echangeables.
-_complement = _automata_run({""automaton"": _dfa_even_a_json, ""op"": ""complement""})[""automaton""]
+_complement = automata_run({""automaton"": _dfa_even_a_json, ""op"": ""complement""})[""automaton""]
 print(""Etats du complement serialise :"", sorted(_complement[""states""]))
-_rejoue = _automata_run({""automaton"": _complement, ""word"": ""aa""})
-print(""Complement rejoue sur 'aa' (rejet attendu) :"", _rejoue[""accepted""])",,,,,,,,a7e4c293475fa4b7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb,d58d0192,markdown,fr,2d8cf66778426ba4,"### Interprétation : le cœur du service rejoue la section 2.3
+_rejoue = automata_run({""automaton"": _complement, ""word"": ""aa""})
+print(""Complement rejoue sur 'aa' (rejet attendu) :"", _rejoue[""accepted""])",,,,,,,,b172360984a54548,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb,d58d0192,markdown,fr,c8951ca706d98bff,"### Interprétation : le cœur du service rejoue la section 2.3
 
-La trace `q_even -> q_odd -> q_even` est exactement celle du `dfa_even_a` de la section 2.3 : le cœur du service n'est pas une réimplémentation, c'est le même `automata-lib` qui parcourt le même automate — décrit cette fois en JSON, le format que le service échange avec ses clients. Le complément sérialisé se **rejoue** : les états renommés par l'opération redeviennent des clés JSON, et l'automate reconstruit rejette `'aa'` (le langage initial l'acceptait) — le passage complément/rejeu valide la sérialisation de bout en bout. C'est ce même cœur qui répond aux deux frontends : le service FastAPI `automata_service.py` et la cellule d'endpoint ci-dessous.",,,,,,,,2d8cf66778426ba4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb,19f31a94,code,fr,b2a648b9eb55a63d,"# POST /automata/run
-# Cellule d'endpoint Kernel Gateway (pli 0 v2, #26511).
+La trace `q_even -> q_odd -> q_even` est exactement celle du `dfa_even_a` de la section 2.3 : le cœur du service n'est pas une réimplémentation, c'est le même `automata-lib` qui parcourt le même automate — décrit cette fois en JSON, le format que le service échange avec ses clients. Le complément sérialisé se **rejoue** : les états renommés par l'opération redeviennent des clés JSON, et l'automate reconstruit rejette `'aa'` (le langage initial l'acceptait) — le passage complément/rejeu valide la sérialisation de bout en bout. Depuis la tranche 7 de #35056, ce cœur vit dans la cellule ci-dessus, dans le carnet lui-même, et la cellule d'endpoint suivante n'a plus qu'à le servir.",,,,,,,,c8951ca706d98bff,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb,19f31a94,code,fr,728ef0210ecb3108,"# POST /automata/run
+# Cellule d'endpoint Kernel Gateway (pli 0 v2, #26511 ; coeur rapatre dans le
+# carnet par #35056 tranche 7).
 #
-# Servie par `jupyter kernelgateway --KernelGatewayApp.api=notebook-http` sur CE
-# carnet, cette cellule répond au POST /automata/run avec le même contrat que
-# automata_service.py (status ok / invalid / error). En mode notebook-http, le
-# corps de la réponse porte le statut ; les codes HTTP finaux (200/422/502) sont
-# portés par le service FastAPI — les deux frontends partagent le cœur
-# automata_core.
-# Forme de REQUEST en notebook-http : enveloppe {""body"": ""<corps JSON>"", ...} —
-# le corps réel vit sous la clé ""body"" (chaîne), d'où la double extraction.
-# En exécution de cours (Jupyter ou Papermill), la variable REQUEST n'existe pas :
-# la garde court-circuite et l'exécution de bout en bout reste intacte (C.1).
+# Servie par `python -m kernel_gateway --api kernel_gateway.notebook_http
+# --seed_uri=<ce carnet>`, cette cellule repond au POST /automata/run avec le
+# coeur de la cellule de preparation ci-dessus (`automata_run`, memes statuts
+# ok / invalid / error que le contrat historique 200/422/502 du frontend
+# FastAPI retire).
+# En mode notebook-http, REQUEST est une chaine JSON d'enveloppe
+# {""body"": <corps brut>, ""args"": {...}, ""path"": {...}, ""headers"": {...}} ;
+# le corps brut est aussi accepte directement (dict ou chaine JSON), pour les
+# tests qui executent la cellule hors serveur.
+# En execution de cours (Jupyter ou Papermill), la variable REQUEST n'existe
+# pas : la garde court-circuite et l'execution de bout en bout reste intacte (C.1).
 import json as _json2
 
 if ""REQUEST"" in globals():
     try:
-        _req = _json2.loads(REQUEST) if isinstance(REQUEST, str) else dict(REQUEST)
-        _raw_body = _req.get(""body"", _req)
-        _payload = _json2.loads(_raw_body) if isinstance(_raw_body, str) else dict(_raw_body)
-        _data = _automata_run(_payload)
+        _payload = (
+            _json2.loads(REQUEST) if isinstance(REQUEST, str) else dict(REQUEST)
+        )
+        if isinstance(_payload, dict) and isinstance(
+            _payload.get(""body""), (dict, str)
+        ):
+            _body = _payload[""body""]
+            _payload = _json2.loads(_body) if isinstance(_body, str) else dict(_body)
+        _data = automata_run(_payload)
         print(_json2.dumps({""status"": ""ok"", ""data"": _data}, ensure_ascii=False))
     except (AutomataInputError, _json2.JSONDecodeError, KeyError, TypeError):
         print(_json2.dumps({""status"": ""invalid"", ""error"": ""entrée invalide : vérifiez automaton, op (accepts, complement, intersection, union), word et other""}, ensure_ascii=False))
@@ -63329,7 +63440,7 @@ if ""REQUEST"" in globals():
         print(_json2.dumps({""status"": ""error"", ""error"": ""échec de l'exécution de l'automate""}, ensure_ascii=False))
 else:
     print(""Endpoint POST /automata/run (Kernel Gateway) : inactif en exécution de cours — REQUEST absent."")
-    print(""Le même contrat ok / invalid / error est servi par automata_service.py (FastAPI, service réel de la série)."")",,,,,,,,b2a648b9eb55a63d,,,,,,,,,,,,,,,
+    print(""Le même contrat ok / invalid / error est servi par la cellule de préparation ci-dessus (coeur du carnet)."")",,,,,,,,728ef0210ecb3108,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11-Metaheuristics-Python.ipynb,9b99ec12,markdown,fr,d7ac414e8c2a8521,"### Lecture des deux tableaux
 
 **Premier tableau** (graine fixee a 42). Le temps suit le nombre d'evaluations (500 a 5000) ; la fitness, elle, ne varie pas avec `pop_size` de facon lisible : trois reglages sur quatre finissent sur la **meme** valeur. A graine fixee, c'est le tirage initial qui decide de l'optimum local atteint, pas la taille de l'essaim. Le second tableau fait varier la graine pour chiffrer cet effet.

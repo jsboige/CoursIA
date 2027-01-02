@@ -1,7 +1,7 @@
 - name: "Z3-Python-16 Meal-Planner"
-  family: SMT/Z3-API
-  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb
+  family: SolveursSMT/Z3
+  python: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16-Meal-Planner-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16-Meal-Planner-CSharp.ipynb
   parity_level: native-both
   engines:
     python: {engine: "Z3", entry: "z3-solver, API Python (`z3`)"}

@@ -16,11 +16,13 @@
   l'opérateur de 7.19 sur `ℂ²` (7.33), opérateurs positifs (7.34 ;
   7.38, sens (a) ⇒ (b) et (f) ⇒ (a) ; 7.43), isométries et opérateurs
   unitaires (7.44, 7.49, 7.51, 7.53), valeurs singulières (7.64 (b),
-  7.65, 7.68 (a), 7.69 sens direct, paire de Schmidt de l'exercice 7E.2).
+  7.65, 7.68 (a), 7.69 sens direct, paire de Schmidt de l'exercice 7E.2)
+  et décomposition en valeurs singulières (7.70), puis les normes
+  d'opérateurs (7.86), les exercices 7F.1 et 7F.5, et 7.82–7.85
+  (norme = racine de la plus grande valeur propre de `T* ∘ₗ T`).
   Restent à écrire : l'autre direction de 7.31 (un opérateur normal sur
   `ℂ` est diagonalisable dans une base orthonormée, par le théorème de
-  Schur 6.38), puis la décomposition en valeurs singulières 7.70 et la
-  section 7F.
+  Schur 6.38).
 
   Les espaces sont de dimension finie : Mathlib y fournit l'adjoint d'une
   application linéaire (`LinearMap.adjoint`, `≃ₗ⋆`) et l'algèbre de star
@@ -1358,7 +1360,281 @@ theorem inner_T_of_eigenvectors_adjoint_comp_self {T : E →ₗ[𝕜] F} {μ ν 
   · rw [h1, h]
     simp
 
+/-- **Vers 7.70** — si `a` est un vecteur propre de `T* ∘ₗ T` de valeur
+propre réelle `μ`, alors `⟪T a, T b⟫ = μ ⟪a, b⟫` pour tout `b` :
+`⟪T a, T b⟫ = ⟪T* (T a), b⟫`. -/
+theorem inner_T_of_eigenvector {T : E →ₗ[𝕜] F} {μ : ℝ} {a : E}
+    (ha : (LinearMap.adjoint T ∘ₗ T) a = (μ : 𝕜) • a) (b : E) :
+    inner 𝕜 (T a) (T b) = (μ : 𝕜) * inner 𝕜 a b := by
+  rw [LinearMap.comp_apply] at ha
+  have hcast : (starRingEnd 𝕜) (μ : 𝕜) = (μ : 𝕜) := by simp
+  rw [← LinearMap.adjoint_inner_left T b (T a), ha, inner_smul_left, hcast]
+
+/-- **Axler 7.70** — décomposition en valeurs singulières : pour `T : E →ₗ[𝕜] F`
+entre espaces de dimension finie, il existe une base orthonormée `e` de `E`,
+des nombres réels `s i ≥ 0` et des vecteurs `f i` de `F`, orthonormés sur
+l'ensemble des `i` où `s i ≠ 0`, tels que
+`T v = ∑ i, (s i : 𝕜) • ⟪e i, v⟫ • f i` pour tout `v`
+(coefficient `⟪e i, v⟫`, linéaire en `v`, convention de Mathlib). On prend `e` base
+orthonormée de vecteurs propres de `T* ∘ₗ T`, `s i = √μ i` et
+`f i = (s i)⁻¹ • T (e i)` quand `s i ≠ 0` (0 sinon) ; les termes à `s i = 0`
+s'évanouissent car `‖T (e i)‖² = μ i = 0`. -/
+theorem singular_value_decomposition (T : E →ₗ[𝕜] F) :
+    ∃ (e : OrthonormalBasis (Fin (Module.finrank 𝕜 E)) 𝕜 E)
+      (s : Fin (Module.finrank 𝕜 E) → ℝ) (f : Fin (Module.finrank 𝕜 E) → F),
+      (∀ i, 0 ≤ s i) ∧
+      (∀ i, s i ≠ 0 → ∀ j, s j ≠ 0 → inner 𝕜 (f i) (f j) = if i = j then 1 else 0) ∧
+      (∀ v : E, T v = ∑ i, (s i : 𝕜) • inner 𝕜 (e i) v • f i) := by
+  obtain ⟨b, μ, hμ, hμnonneg⟩ := eigenvalues_adjoint_comp_self_nonneg T
+  set s : Fin (Module.finrank 𝕜 E) → ℝ := fun i => Real.sqrt (μ i) with hs_def
+  set f : Fin (Module.finrank 𝕜 E) → F :=
+    fun i => if h : s i ≠ 0 then ((s i : 𝕜))⁻¹ • T (b i) else 0 with hf_def
+  have hs : ∀ i, s i = Real.sqrt (μ i) := fun i => rfl
+  have hs_nonneg : ∀ i, 0 ≤ s i := fun i => Real.sqrt_nonneg _
+  have hμ_eq : ∀ i, μ i = (s i) ^ 2 := fun i => (Real.sq_sqrt (hμnonneg i)).symm
+  have hf_pos : ∀ i, s i ≠ 0 → f i = ((s i : 𝕜))⁻¹ • T (b i) :=
+    fun i hi => dif_pos hi
+  refine ⟨b, s, f, hs_nonneg, ?_, ?_⟩
+  · intro i hi j hj
+    by_cases hEq : i = j
+    · subst hEq
+      rw [if_pos rfl]
+      have hsK : (s i : 𝕜) ≠ 0 := by exact_mod_cast hi
+      have hnorm : inner 𝕜 (T (b i)) (T (b i)) = ((s i : 𝕜)) ^ 2 := by
+        rw [inner_self_eq_norm_sq_to_K, ← RCLike.ofReal_pow,
+          norm_sq_T_of_eigenvector_adjoint_comp_self (hμ i) (b.orthonormal.norm_eq_one i),
+          hμ_eq i, RCLike.ofReal_pow]
+      rw [hf_pos i hi, inner_smul_left, inner_smul_right, hnorm]
+      have hcast : (starRingEnd 𝕜) (((s i : 𝕜))⁻¹) = ((s i : 𝕜))⁻¹ := by
+        rw [map_inv₀]; simp
+      rw [hcast]
+      field_simp
+    · rw [if_neg hEq, hf_pos i hi, hf_pos j hj, inner_smul_left, inner_smul_right,
+        inner_T_of_eigenvector (hμ i) (b j), b.orthonormal.2 hEq, mul_zero]
+      simp
+  · intro v
+    have hv : v = ∑ i, inner 𝕜 (b i) v • b i := by
+      nth_rewrite 1 [← b.sum_repr v]
+      apply Finset.sum_congr rfl
+      intro i _
+      rw [b.repr_apply_apply]
+    nth_rewrite 1 [hv]
+    rw [map_sum]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [map_smul]
+    by_cases hi : s i = 0
+    · have hμ0 : μ i = 0 := by
+        have h : (s i) ^ 2 = μ i := by rw [hs i]; exact Real.sq_sqrt (hμnonneg i)
+        rw [hi] at h
+        norm_num at h
+        exact h.symm
+      have hn : ‖T (b i)‖ ^ 2 = μ i :=
+        norm_sq_T_of_eigenvector_adjoint_comp_self (hμ i) (b.orthonormal.norm_eq_one i)
+      rw [hμ0, sq_eq_zero_iff, norm_eq_zero] at hn
+      rw [hn, smul_zero, hi]
+      simp
+    · have hsK : (s i : 𝕜) ≠ 0 := by exact_mod_cast hi
+      rw [hf_pos i hi, smul_smul, smul_smul, mul_comm (s i : 𝕜) (inner 𝕜 (b i) v),
+        mul_assoc, mul_inv_cancel₀ hsK, mul_one]
+
 end ValeursSingulieres
+
+section NormesOperateurs
+
+variable {𝕜 E F G : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
+  [FiniteDimensional 𝕜 E] [NormedAddCommGroup F] [InnerProductSpace 𝕜 F]
+  [FiniteDimensional 𝕜 F] [NormedAddCommGroup G] [InnerProductSpace 𝕜 G]
+  [FiniteDimensional 𝕜 G]
+
+/-- **Axler 7.86** — la norme d'un opérateur `T ∈ L(E, F)` : le supremum de
+`‖T v‖` sur la boule unité. Délégation à la norme d'opérateur de Mathlib
+(`ContinuousLinearMap.opNorm`), la section 7F d'Axler n'en donnant pas
+d'autre définition ; le passage de `E →ₗ[𝕜] F` à `E →L[𝕜] F` passe par
+`LinearMap.toContinuousLinearMap` (espace de dimension finie). -/
+def normeOperateur (T : E →ₗ[𝕜] F) : ℝ :=
+  ‖(T.toContinuousLinearMap : E →L[𝕜] F)‖
+
+/-- La norme d'un opérateur est non négative. -/
+theorem normeOperateur_nonneg (T : E →ₗ[𝕜] F) : 0 ≤ normeOperateur T :=
+  norm_nonneg _
+
+/-- **Axler 7.86 (conséquence)** — si `‖T v‖ ≤ M ‖v‖` pour tout `v`, alors
+`‖T‖ ≤ M` : c'est la lecture « supremum sur la boule unité » de la
+définition. -/
+theorem normeOperateur_le_of_bound (T : E →ₗ[𝕜] F) {M : ℝ} (hM : 0 ≤ M)
+    (h : ∀ v, ‖T v‖ ≤ M * ‖v‖) : normeOperateur T ≤ M :=
+  ContinuousLinearMap.opNorm_le_bound (T.toContinuousLinearMap : E →L[𝕜] F) hM h
+
+/-- **Exercice 7F.5** — sous-multiplicativité : `‖S ∘ₗ T‖ ≤ ‖S‖ ‖T‖`. -/
+theorem normeOperateur_comp_le (S : F →ₗ[𝕜] G) (T : E →ₗ[𝕜] F) :
+    normeOperateur (S ∘ₗ T) ≤ normeOperateur S * normeOperateur T := by
+  have hcomp : (S ∘ₗ T).toContinuousLinearMap
+      = (S.toContinuousLinearMap : F →L[𝕜] G).comp (T.toContinuousLinearMap : E →L[𝕜] F) := by
+    ext v
+    rfl
+  simp only [normeOperateur]
+  rw [hcomp]
+  exact ContinuousLinearMap.opNorm_comp_le _ _
+
+/-- **Exercice 7F.1** — inégalité triangulaire inversée :
+`‖S‖ − ‖T‖ ≤ ‖S − T‖`. On écrit `S = (S − T) + T` et on applique
+l'inégalité triangulaire, puis le symétrique. -/
+theorem normeOperateur_sub_ge (S T : E →ₗ[𝕜] F) :
+    normeOperateur S - normeOperateur T ≤ normeOperateur (S - T) := by
+  have hsum : (S.toContinuousLinearMap : E →L[𝕜] F)
+      = (S - T).toContinuousLinearMap + (T.toContinuousLinearMap : E →L[𝕜] F) := by
+    simp only [map_sub]
+    rw [sub_add_cancel]
+  have h1 : normeOperateur S ≤ normeOperateur (S - T) + normeOperateur T := by
+    simp only [normeOperateur]
+    rw [hsum]
+    exact norm_add_le _ _
+  have hsum' : (T.toContinuousLinearMap : E →L[𝕜] F)
+      = (T - S).toContinuousLinearMap + (S.toContinuousLinearMap : E →L[𝕜] F) := by
+    simp only [map_sub]
+    rw [sub_add_cancel]
+  have h2 : normeOperateur T ≤ normeOperateur (T - S) + normeOperateur S := by
+    simp only [normeOperateur]
+    rw [hsum']
+    exact norm_add_le _ _
+  have hneg : (S - T).toContinuousLinearMap
+      = -((T - S).toContinuousLinearMap : E →L[𝕜] F) := by
+    simp only [map_sub, neg_sub]
+  have heq : normeOperateur (T - S) = normeOperateur (S - T) := by
+    simp only [normeOperateur]
+    rw [hneg]
+    exact (norm_neg _).symm
+  linarith
+
+end NormesOperateurs
+
+section ValeursSingulieresMax
+
+variable {𝕜 E F : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
+  [FiniteDimensional 𝕜 E] [NormedAddCommGroup F] [InnerProductSpace 𝕜 F]
+  [FiniteDimensional 𝕜 F]
+
+/-- **7.82 (cœur)** — l'identité spectrale de `T* ∘ₗ T` : si `b` est une base
+orthonormée de vecteurs propres de `T* ∘ₗ T` de valeurs propres `μ`, alors
+`‖T v‖² = ∑ i, μ i ‖⟪b i, v⟫‖²`. C'est l'égalité que la preuve d'Axler
+obtient en développant `T v` dans la décomposition en valeurs singulières ;
+elle se démontre ici par le produit scalaire `⟪T* (T v), v⟫ = ‖T v‖²`. -/
+theorem norm_sq_T_eq_sum_eigenvalues {n : ℕ} {b : OrthonormalBasis (Fin n) 𝕜 E}
+    {μ : Fin n → ℝ} {T : E →ₗ[𝕜] F}
+    (hμ : ∀ i, (LinearMap.adjoint T ∘ₗ T) (b i) = (μ i : 𝕜) • b i) (v : E) :
+    ‖T v‖ ^ 2 = ∑ i, μ i * ‖inner 𝕜 (b i) v‖ ^ 2 := by
+  have hv : v = ∑ i, inner 𝕜 (b i) v • b i := by
+    nth_rewrite 1 [← b.sum_repr v]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [b.repr_apply_apply]
+  have hSv : (LinearMap.adjoint T ∘ₗ T) v
+      = ∑ i, (inner 𝕜 (b i) v) • ((μ i : 𝕜) • b i) := by
+    nth_rewrite 1 [hv]
+    rw [map_sum]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [map_smul, hμ]
+  have hid : inner 𝕜 (T v) (T v) = inner 𝕜 ((LinearMap.adjoint T ∘ₗ T) v) v := by
+    rw [LinearMap.comp_apply]
+    exact (LinearMap.adjoint_inner_left T v (T v)).symm
+  have hinner : inner 𝕜 ((LinearMap.adjoint T ∘ₗ T) v) v
+      = ↑(∑ i, μ i * ‖inner 𝕜 (b i) v‖ ^ 2) := by
+    rw [hSv, sum_inner]
+    calc ∑ i, inner 𝕜 ((inner 𝕜 (b i) v) • ((μ i : 𝕜) • b i)) v
+        = ∑ i, ↑(μ i * ‖inner 𝕜 (b i) v‖ ^ 2) := by
+          apply Finset.sum_congr rfl
+          intro i _
+          rw [inner_smul_left, inner_smul_left, RCLike.conj_ofReal,
+            ← mul_assoc, mul_comm (starRingEnd 𝕜 (inner 𝕜 (b i) v)) (μ i : 𝕜),
+            mul_assoc, RCLike.conj_mul, ← RCLike.ofReal_pow, ← RCLike.ofReal_mul]
+      _ = ↑(∑ i, μ i * ‖inner 𝕜 (b i) v‖ ^ 2) := by
+          rw [← RCLike.ofReal_sum]
+  have h2 : (↑‖T v‖ : 𝕜) ^ 2 = ↑(∑ i, μ i * ‖inner 𝕜 (b i) v‖ ^ 2) := by
+    rw [← inner_self_eq_norm_sq_to_K, hid, hinner]
+  rw [← RCLike.ofReal_pow] at h2
+  exact_mod_cast h2
+
+/-- **7.82** — la borne supérieure : si toutes les valeurs propres de
+`T* ∘ₗ T` sont majorées par `M`, alors `‖T v‖² ≤ M ‖v‖²` pour tout `v`
+(c'est l'inégalité de Bessel appliquée au spectre). -/
+theorem norm_sq_T_le_of_eigenvalue_bound {n : ℕ} {b : OrthonormalBasis (Fin n) 𝕜 E}
+    {μ : Fin n → ℝ} {T : E →ₗ[𝕜] F} {M : ℝ}
+    (hμ : ∀ i, (LinearMap.adjoint T ∘ₗ T) (b i) = (μ i : 𝕜) • b i)
+    (hM : ∀ i, μ i ≤ M) (v : E) :
+    ‖T v‖ ^ 2 ≤ M * ‖v‖ ^ 2 := by
+  rw [norm_sq_T_eq_sum_eigenvalues hμ v]
+  calc ∑ i, μ i * ‖inner 𝕜 (b i) v‖ ^ 2
+      ≤ ∑ i, M * ‖inner 𝕜 (b i) v‖ ^ 2 := by
+        apply Finset.sum_le_sum
+        intro i _
+        exact mul_le_mul_of_nonneg_right (hM i) (sq_nonneg _)
+    _ = M * (∑ i, ‖inner 𝕜 (b i) v‖ ^ 2) := by
+        rw [← Finset.mul_sum]
+    _ = M * ‖v‖ ^ 2 := by rw [b.sum_sq_norm_inner_right]
+
+/-- **7.82 / 7.84** — la norme de l'opérateur est majorée par la racine de la
+borne supérieure du spectre de `T* ∘ₗ T`. -/
+theorem normeOperateur_le_sqrt_of_bound (T : E →ₗ[𝕜] F) {M : ℝ} (hM : 0 ≤ M)
+    (h : ∀ v, ‖T v‖ ^ 2 ≤ M * ‖v‖ ^ 2) : normeOperateur T ≤ Real.sqrt M := by
+  refine normeOperateur_le_of_bound T (Real.sqrt_nonneg M) ?_
+  intro v
+  have hsq : (Real.sqrt M * ‖v‖) ^ 2 = M * ‖v‖ ^ 2 := by
+    rw [mul_pow, Real.sq_sqrt hM]
+  have h1 : ‖T v‖ ^ 2 ≤ (Real.sqrt M * ‖v‖) ^ 2 := by
+    rw [hsq]
+    exact h v
+  have hpos : 0 ≤ Real.sqrt M * ‖v‖ :=
+    mul_nonneg (Real.sqrt_nonneg M) (norm_nonneg v)
+  nlinarith [norm_nonneg (T v)]
+
+/-- **7.82** — même énoncé que `normeOperateur_le_sqrt_of_bound`, avec la
+borne `M` donnée comme majorant des valeurs propres de `T* ∘ₗ T`. -/
+theorem normeOperateur_le_sqrt_of_eigenvalue_bound {n : ℕ}
+    {b : OrthonormalBasis (Fin n) 𝕜 E} {μ : Fin n → ℝ} {T : E →ₗ[𝕜] F} {M : ℝ}
+    (hμ : ∀ i, (LinearMap.adjoint T ∘ₗ T) (b i) = (μ i : 𝕜) • b i)
+    (hM : ∀ i, μ i ≤ M) (hM0 : 0 ≤ M) :
+    normeOperateur T ≤ Real.sqrt M :=
+  normeOperateur_le_sqrt_of_bound T hM0
+    (fun v => norm_sq_T_le_of_eigenvalue_bound hμ hM v)
+
+/-- **7.84 / 7.85 (borne inférieure)** — si `v` est un vecteur propre unitaire
+de `T* ∘ₗ T` de valeur propre `μ`, alors `√μ ≤ ‖T‖` : la valeur `‖T v‖` est
+atteinte sur la boule unité. -/
+theorem sqrt_eigenvalue_le_normeOperateur {T : E →ₗ[𝕜] F} {μ : ℝ} {v : E}
+    (hv : (LinearMap.adjoint T ∘ₗ T) v = (μ : 𝕜) • v) (hv1 : ‖v‖ = 1) :
+    Real.sqrt μ ≤ normeOperateur T := by
+  have hsq : ‖T v‖ ^ 2 = μ :=
+    norm_sq_T_of_eigenvector_adjoint_comp_self hv hv1
+  have hle : ‖T v‖ ≤ normeOperateur T := by
+    have h := ContinuousLinearMap.le_opNorm (T.toContinuousLinearMap : E →L[𝕜] F) v
+    rw [hv1, mul_one] at h
+    exact h
+  have hμ : μ ≤ (normeOperateur T) ^ 2 := by
+    rw [← hsq]
+    exact pow_le_pow_left₀ (norm_nonneg _) hle 2
+  calc Real.sqrt μ ≤ Real.sqrt ((normeOperateur T) ^ 2) := Real.sqrt_le_sqrt hμ
+    _ = normeOperateur T := Real.sqrt_sq (normeOperateur_nonneg T)
+
+/-- **7.84 / 7.85** — la norme de l'opérateur vaut la racine de la plus grande
+valeur propre de `T* ∘ₗ T` : borne supérieure (7.82) et borne inférieure
+atteinte en un vecteur propre unitaire associé. -/
+theorem normeOperateur_eq_sqrt_max_eigenvalue {n : ℕ}
+    {b : OrthonormalBasis (Fin n) 𝕜 E} {μ : Fin n → ℝ} {T : E →ₗ[𝕜] F}
+    (hn : Nonempty (Fin n))
+    (hμ : ∀ i, (LinearMap.adjoint T ∘ₗ T) (b i) = (μ i : 𝕜) • b i)
+    (hμnn : ∀ i, 0 ≤ μ i) :
+    ∃ i₀, (∀ i, μ i ≤ μ i₀) ∧ normeOperateur T = Real.sqrt (μ i₀) := by
+  haveI := hn
+  obtain ⟨i₀, -, hi₀⟩ := Finset.exists_max_image Finset.univ μ Finset.univ_nonempty
+  refine ⟨i₀, fun i => hi₀ i (Finset.mem_univ i), ?_⟩
+  apply le_antisymm
+  · exact normeOperateur_le_sqrt_of_eigenvalue_bound hμ
+      (fun i => hi₀ i (Finset.mem_univ i)) (hμnn i₀)
+  · exact sqrt_eigenvalue_le_normeOperateur (hμ i₀) (b.orthonormal.norm_eq_one i₀)
+
+end ValeursSingulieresMax
 
 end
 
