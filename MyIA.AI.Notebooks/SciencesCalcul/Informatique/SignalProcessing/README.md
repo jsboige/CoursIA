@@ -8,6 +8,16 @@ Pour la retrouver, on va construire le signal échantillon par échantillon. On 
 
 Ce parcours s’adresse à qui sait lire une boucle, tracer une courbe et interpréter la fréquence d’une sinusoïde. Un peu de trigonométrie suffit pour entrer. Les carnets introduisent le spectre, le décibel et les filtres à mesure que l’expérience les réclame.
 
+## Objectifs
+
+À la fin de ce parcours, vous saurez :
+
+- lire un signal dans le domaine fréquentiel : reconnaître une fréquence, un alias et une fuite spectrale, et choisir la fenêtre qui convient ;
+- filtrer en fréquence et en temps : appliquer le théorème de la convolution, comparer FIR et IIR, et mesurer ce qu’un filtre enlève au signal utile ;
+- quantifier un signal : relier le pas de quantification, le bruit $\Delta^2/12$ et la loi des 6,02 dB par bit ;
+- transmettre sur un canal bruité : calculer une capacité de Shannon–Hartley et mesurer le rapport signal/bruit en décibels ;
+- localiser une note dans le temps et la fréquence, puis passer au signal bidimensionnel que forme une image.
+
 ## Comment lire ce README — Découverte
 
 [Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Suivez le trajet d’une mesure ou partez d’une question précise.
@@ -41,7 +51,7 @@ Les quatre carnets lettrés 04b, 05b, 06b et 06c prolongent le parcours principa
 
 ### Exercices des carnets numérotés
 
-Les carnets 01 à 03 regroupent leurs exercices sous une section « Exercices » ; ceux des carnets 04 à 07 les intercalent entre les parties. Chaque squelette s’exécute sans erreur tant qu’il n’est pas complété. Les carnets 04 à 07 proposent en plus, en fin de parcours, une section « Vérifiez votre compréhension ».
+Les carnets 01 à 03 regroupent leurs exercices sous une section « Exercices » ; ceux des carnets 04 à 07 les intercalent entre les parties. Chaque squelette s’exécute sans erreur tant qu’il n’est pas complété. Tous les carnets proposent en fin de parcours une section « Vérifiez votre compréhension ».
 
 - **01** : la phase que la magnitude du spectre oublie, le filtre passe-haut et passe-bande, le rapport signal sur bruit avant et après filtrage.
 - **02** : la réponse d’un moyenneur de longueur impaire à la fréquence de Nyquist, ce qu’un filtre à réponse impulsionnelle finie laisse passer en haute fréquence, le coefficient d’un filtre récursif pour une coupure visée, le passe-haut par inversion spectrale, un notch trop étroit ou décentré.
