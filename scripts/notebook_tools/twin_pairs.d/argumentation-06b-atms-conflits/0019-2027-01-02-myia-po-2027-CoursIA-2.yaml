@@ -1,0 +1,11 @@
+date: '2027-01-02'
+by: myia-po-2027:CoursIA-2
+python_sha: 62b266d9f86f1067bb7de757d712e15cdd0fb2d1
+csharp_sha: 4e9bce82b7edd9adf8f6581731276c47cdaee094
+content_python_sha: af63bdd32ff5e3051524088666d72392e5893907a58c8949609b62b0fe71f900
+content_csharp_sha: 6a46228e8577dfa6462ae7413e077a21fb5e6f8eb93567f90e7fa707198fdf97
+reason: 'Relus les deux cotes de la paire: diff Python = 5 substitutions markdown
+  ''rung'' -> ''carnet'' (cellules 1, 42, 44), aucune cellule de code ni sortie touchee;
+  jumeau C# deja en forme ''carnet'', 0 occurrence de ''rung''. Variation purement
+  lexicale, parite semantique preservee (#34966 fournee 06b).'
+audit_kind: manual
