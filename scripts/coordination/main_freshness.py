@@ -124,6 +124,8 @@ ORGANES = (
     "scripts/coordination/delivery_grammar.py",
     "scripts/coordination/fil_tronque.py",
     "scripts/coordination/gh_bulk.py",
+    "scripts/coordination/gh_bulk_echeance.py",
+    "scripts/coordination/gh_bulk_prs.py",
     "scripts/coordination/gh_cache.py",
     "scripts/coordination/gh_cache_fichier.py",
     "scripts/coordination/gh_issues.py",
@@ -216,6 +218,7 @@ ORGANES = (
     "scripts/coordination/tapis_qualification.py",
     "scripts/coordination/tapis_qualification_fil.py",
     "scripts/coordination/tapis_rapide.py",
+    "scripts/coordination/tapis_rapide_parents.py",
     # 31/12 (#35792) : `tapis_renommages.py` applique le registre des
     # renommages a la preuve de livraison, des deux cotes de la comparaison.
     "scripts/coordination/tapis_renommages.py",

@@ -5,6 +5,7 @@ import Astar.OptimalCost
 import Astar.Consistency
 import Astar.Examples
 import Astar.SearchState
+import Astar.Termination
 
 /-!
 # Astar — root of the `search_lean` sub-lake (A* optimality)
@@ -51,12 +52,16 @@ Aggregates the components of the Lean 4 / Mathlib 4 formalization of
 - `Astar.SearchState` — partial transition relation: minimum `g + h`
   selection, frontier, closed vertices and stopping; preservation of path
   validity and cost throughout finite runs.
+- `Astar.Termination` — termination of the `graphNoReopen` variant on a
+  finite vertex type, by a lexicographic measure (stopping indicator,
+  closed deficit, frontier length).
 
 ## Scope
 
 The operational model is relational and partial: it supplies neither an
-executable queue nor a proof of termination, completeness or optimality.
-The reopening variant does not yet compare best known costs.
+executable queue nor a proof of completeness or optimality. The reopening
+variant does not yet compare best known costs. Termination is proved for
+`graphNoReopen` (`Astar.Termination`), not for `tree` or `graphReopen`.
 
 ## i18n convention #4980 (sibling pair)
 

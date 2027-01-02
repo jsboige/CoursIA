@@ -87,3 +87,10 @@ matplotlib==3.10.9             # figures
 # Mêmes pins que le lock de l'image d'apprentissage.
 ipykernel==7.4.0               # noyau du kernelspec coursia-argumentanalysis
 pytest==9.2.0                  # scripts/tests/test_argumentation_*.py
+
+# Argumentation-14 (logique ELPI) : la roue publiée de leanelpi 0.4.3 est manylinux
+# (cf. conclusions du carnet, mesuré sous WSL en Python 3.12.3) ; le marqueur évite de
+# faire échouer l'installation de l'environnement de la série sous Windows et macOS,
+# où le carnet ne tourne pas. Le carnet tourne en Python 3.12 alors que cet
+# environnement est en 3.13 : la compatibilité 3.13 n'est pas mesurée ici (#35420).
+leanelpi==0.4.3; sys_platform == "linux"

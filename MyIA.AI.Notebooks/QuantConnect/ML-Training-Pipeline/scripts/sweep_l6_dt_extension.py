@@ -9,12 +9,13 @@ Extends the L4 Decision Transformer (action-only) with:
 Same sweep protocol as L4: 26 symbols x 4 seeds (0/1/7/42) x 5-fold walk-forward.
 Verdict: BEATS / NO BEATS / INCONCLUSIVE (>= 2 sigma edge cross-seed).
 
-WARNING -- known look-ahead, do not publish a verdict from this script as is.
-The test trajectories carry a return-to-go summed over the realized future
-rewards of the test fold, and the model reads it at evaluation time. The same
-defect produced the withdrawn L4 result (24/26 symbols). Under the causal
-protocol L4 is NO BEATS, 0/25 (#21187). This script was not ported to it, and no
-L6 extension result is committed.
+The test fold is evaluated under the L4 causal protocol (causal-v1, #21187):
+one decision per test row, from ``dt_causal_decisions``, with a fixed-schedule
+RTG computed on the training fold only -- no input reads a price later than
+row k-2. Each result declares ``eval_protocol`` and ``rtg_mode``. The earlier
+test path fed the model the realized return-to-go of the test fold; that defect
+produced the withdrawn L4 result (24/26 symbols), under the causal protocol
+NO BEATS, 0/25.
 
 L6 hypothesis: adding size head + cost-aware loss improves risk-adjusted returns
 by reducing unnecessary trades and adapting position size to conviction.
@@ -80,6 +81,12 @@ try:
     from walk_forward import WalkForwardSplitter
 except ImportError:
     WalkForwardSplitter = None
+
+# Causal evaluation of the test fold (#36421): the test decisions come from
+# dt_causal_decisions, with a fixed-schedule RTG from the training fold,
+# as in the L4 causal protocol (#21187).
+from dt_causal_size import dt_causal_decisions  # noqa: E402
+from validate_xrp_dt import CAUSAL_EVAL_PROTOCOL, train_rtg_per_step  # noqa: E402
 
 # Try thermal watchdog
 try:
@@ -847,6 +854,8 @@ def run_single_combo(
         n_folds: number of completed folds
         n_trades: total trades across folds
         size_distribution: distribution of predicted sizes
+        eval_protocol: CAUSAL_EVAL_PROTOCOL (causal-v1, #21187)
+        rtg_mode: "fixed-schedule" (RTG from the training fold only, #36421)
     """
     np.random.seed(seed)
     torch.manual_seed(seed)
@@ -946,56 +955,29 @@ def run_single_combo(
         )
         model = result["model"]
 
-        # Build test trajectories
-        test_trajs = build_trajectories_with_size(
+        # Causal evaluation of the test fold (#36421): one decision per test
+        # row, from dt_causal_decisions, with a fixed-schedule RTG computed
+        # on the training fold only. No input reads a price later than row
+        # k-2 of the decided row k. The decision of row k pilots the return
+        # k -> k+1, so the series starts at first_k = window + context_length.
+        model.eval()
+        causal_actions, causal_sizes, first_k = dt_causal_decisions(
+            model,
             test_prices,
             test_features_norm,
             window=window,
             context_length=context_length,
-            commission=effective_commission / 10000.0,
+            rtg_per_step=train_rtg_per_step(train_trajs),
+            batch_size=64,
+            device=device,
         )
+        all_action_preds = causal_actions[first_k:]
+        all_size_preds = causal_sizes[first_k:]
 
-        if len(test_trajs["states"]) <= context_length:
+        if len(all_action_preds) < 10:
             continue
 
-        # Predict on test set
-        model.eval()
-        with torch.no_grad():
-            batches = create_sequence_batches_with_size(
-                test_trajs,
-                context_length=context_length,
-                batch_size=64,
-                shuffle=False,
-            )
-            all_action_preds = []
-            all_size_preds = []
-            for batch in batches:
-                states = batch["states"].to(device)
-                actions = batch["actions"].to(device)
-                sizes = batch["sizes"].to(device)
-                rtg = batch["rtg"].to(device)
-                mask = batch["attention_mask"].to(device)
-
-                action_logits, size_logits = model(
-                    states, actions, sizes, rtg, attention_mask=mask
-                )
-                action_preds = action_logits.argmax(dim=-1)[:, -1].cpu().numpy()
-                size_preds = size_logits.argmax(dim=-1)[:, -1].cpu().numpy()
-                all_action_preds.extend(action_preds.tolist())
-                all_size_preds.extend(size_preds.tolist())
-
-        # Align predictions with test prices
-        n_preds = len(all_action_preds)
-        if n_preds < 10:
-            continue
-
-        test_prices_subset = test_prices[window : window + n_preds]
-
-        if len(test_prices_subset) < n_preds:
-            n_preds = len(test_prices_subset)
-            all_action_preds = all_action_preds[:n_preds]
-            all_size_preds = all_size_preds[:n_preds]
-        test_prices_subset = test_prices_subset[:n_preds]
+        test_prices_subset = test_prices[first_k:]
 
         # Simulate dual-head DT portfolio
         dt_rets = simulate_dual_head_portfolio(
@@ -1064,6 +1046,8 @@ def run_single_combo(
         "size_distribution": size_dist,
         "commission_bps": effective_commission,
         "fold_deltas": [round(d, 4) for d in fold_deltas],
+        "eval_protocol": CAUSAL_EVAL_PROTOCOL,
+        "rtg_mode": "fixed-schedule",
     }
 
 

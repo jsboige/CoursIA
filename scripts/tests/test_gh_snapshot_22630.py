@@ -18,6 +18,7 @@ racine de l'instantane est redirigee vers `tmp_path` (jamais le
 """
 
 import json
+import os
 import sys
 import time
 import types
@@ -256,6 +257,9 @@ def test_verrou_expire_ne_laisse_pas_ecrire_sans_exclusion(monkeypatch):
     lock = gs.snapshot_dir("jsboige/CoursIA") / "refresh.lock"
     lock.parent.mkdir(parents=True, exist_ok=True)
     lock.write_text("autre lane", encoding="utf-8")
+    # mtime reel contre horloge gelee : sans recalage, l'age depasserait
+    # LOCK_STALE_SECONDS et le verrou serait vole (#36374).
+    os.utime(lock, (time.time(), time.time()))
     monkeypatch.setattr(gs.time, "monotonic", iter([0, 2]).__next__)
     with (pytest.raises(gs.SnapshotLockTimeout),
           gs.snapshot_lock("jsboige/CoursIA", timeout=1)):
