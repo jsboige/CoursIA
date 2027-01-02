@@ -17826,9 +17826,9 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06-CatastropheGrammar-Python.ipynb,159c24bb
 - [ICT-06c — Turing 1952 contre Thom 1991](ICT-06c-Turing1952-Thom-Morphogenese-Python.ipynb) : la longueur d'onde chimique et le canal — le désaccord entre réaction-diffusion et « canalisation » instruit sur un banc (distillation externe, accrétion du palier 06).
 - [Lire Thom (1991) avec la série](README.md#socle-théorique-transverse--lire-thom-1991-avec-la-série) : la lecture suivie de la *Sémiophysique* chapitre par chapitre — le lacet de prédation (ch. 4), la coïncidence des coplis (ch. 3), la proie fictive (ch. 5).
 - [Le document de cadrage de la série](ICT-0-Framing.md) pour situer ce carnet dans le parcours ICT.",,,,,,,,a27bf01fb125e223,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06b-Dissociation-PhatSelfReference-Python.ipynb,90e840be,markdown,fr,ff62246460bad278,"# Boucle auto-referentielle p_hat (case 2 /)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06b-Dissociation-PhatSelfReference-Python.ipynb,90e840be,markdown,fr,cfc8404314e09072,"# Boucle auto-referentielle p_hat (case 2 /)
 
-**Série ICT** | Précédent : [ICT-Dissociation-SaillancePregnance](./ICT-Dissociation-SaillancePregnance-Python.ipynb) | Suivant : — | [↑ Série ICT](README.md)
+**Série ICT** | Précédent : [ICT-08f-DissociationSaillancePregnance](ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb) | Suivant : [Accrétion from scratch C#](./ICT-06b-Dissociation-PhatSelfReference-From-Scratch-CSharp.ipynb) | [↑ Série ICT](README.md)
 
 ## Contexte et ancrage
 
@@ -17889,11 +17889,10 @@ these : le verdict experimental reste independant du temoin.
 9. Synthese + verdict honnete a 2 niveaux
 10. Verdict agrege + credit temoin
 11+. Exercices (>=3) et conclusion
-*Famille **dissociations** de la serie ICT : Precedent : [case 1 -- s ⟂ π](ICT-Dissociation-SaillancePregnance-Python.ipynb) | Suivant : [case F2 -- self-model et store etendu](lentilles/ICT-Dissociation-DehaeneF2-SelfReport-Python.ipynb).*
-",,,,,,,,ff62246460bad278,,,,,,,,,,,,,,,
+*Famille **dissociations** de la serie ICT : Precedent : [case 1 -- s ⟂ π](ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb) | Suivant : [case F2 -- self-model et store etendu](lentilles/ICT-Dissociation-DehaeneF2-SelfReport-Python.ipynb).*",,,,,,,,cfc8404314e09072,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06b-Dissociation-PhatSelfReference-Python.ipynb,statut-epistemique,markdown,fr,7bef78e611f7124c,"> **Statut épistémique** — **Testé (confirmé)**, case « p̂ auto-référent » : la boucle fermée `p̂ → action → p̂` diverge au-delà d'une frontière de couplage κ_c, sur 5/5 graines. L'écart initial à la prédiction linéaire (0.080 mesuré contre ≈ 0.053) est diagnostiqué `ARTEFACT_DE_MESURE` : critère fini et arrondi de maille. Ce diagnostic n'est pas produit par les sorties de ce carnet, qui n'exécute que la grille de maille 0.02 ; il vient de la grille fine du module `ict/phat_causal_unlink.py` (`FINE_GRID` sur l'intervalle [0.050, 0.080]), où la frontière retombe à 0.062, au voisinage de `KAPPA_STAR_FINITE` ≈ 0.06113. Ce biais n'est donc pas une propriété de la boucle. Portée et détail dans la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md).",,,,,,,,7bef78e611f7124c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06b-Dissociation-PhatSelfReference-Python.ipynb,acquis-renvoi,markdown,fr,218adf502a3594d1,"> **Acquis et parenté** : second cas produit par le générateur de dissociations [#9533](https://github.com/jsboige/CoursIA/issues/9533) — se lit après le premier cas du même générateur, [ICT-Dissociation-SaillancePregnance-Python](ICT-Dissociation-SaillancePregnance-Python.ipynb).
-",,,,,,,,218adf502a3594d1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06b-Dissociation-PhatSelfReference-Python.ipynb,acquis-renvoi,markdown,fr,9885cae1938dd5dd,"> **Acquis et parenté** : second cas produit par le générateur de dissociations [#9533](https://github.com/jsboige/CoursIA/issues/9533) — se lit après le premier cas du même générateur, [ICT-08f-DissociationSaillancePregnance-Python](ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb).
+",,,,,,,,9885cae1938dd5dd,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06b-Dissociation-PhatSelfReference-Python.ipynb,06f9926b,code,fr,3652fcb9fa0888f2,"import sys, os
 # Le notebook vit dans ICT-Series/ ; le package ict est juste a cote.
 sys.path.insert(0, os.getcwd())
@@ -18246,9 +18245,9 @@ selon la meme discipline (1 case = 1 notebook = 1 PR).
 - `#8182` -- tracker de veille grade C (jalon 2 reactivation post-test)
 - `#9553` -- case 1 (`s ⟂ pi`) testee par po-2023, MERGED 2026-08-05
 ",,,,,,,,32cc23aa1d9327f7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06b-Dissociation-PhatSelfReference-Python.ipynb,fin00000,markdown,fr,c9dc77d0302212cd,"## Pour aller plus loin
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06b-Dissociation-PhatSelfReference-Python.ipynb,fin00000,markdown,fr,163c183a87b41c5e,"## Pour aller plus loin
 
-- **Case 1** (s ⟂ π) : [Boucle saillance → pregnance](ICT-Dissociation-SaillancePregnance-Python.ipynb) — le premier cas de la matrice inversée, verdict FALSIFIED au niveau total / CONFIRMED au niveau décision.
+- **Case 1** (s ⟂ π) : [Boucle saillance → pregnance](ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb) — le premier cas de la matrice inversée, verdict FALSIFIED au niveau total / CONFIRMED au niveau décision.
 - **Case F2** (self-model et store étendu) : [Déhaene F2 — self-report](lentilles/ICT-Dissociation-DehaeneF2-SelfReport-Python.ipynb) — la suite de la famille.
 - La [matrice inversée de dissociations](../../../docs/ict/dissociations-matrix.md) et son générateur (Epic [#9533](https://github.com/jsboige/CoursIA/issues/9533)) : chaque case vide désigne une expérience manquante ; ce carnet en a testé la case 2, pré-enregistrée dans la PR #9546.
 - Hofstadter, *I Am a Strange Loop* — le témoin de lecture grade C activé par ce test (auto-référence comme boucle étrange), rapporté à #8182.
@@ -18256,7 +18255,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06b-Dissociation-PhatSelfReference-Python.i
 
 ***
 
-> Carnet issu de l'EPIC #9533.",,,,,,,,c9dc77d0302212cd,,,,,,,,,,,,,,,
+> Carnet issu de l'EPIC #9533.",,,,,,,,163c183a87b41c5e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-CSharp.ipynb,cell-000,markdown,fr,2743105a344aad0e,"# ICT-06c — Turing 1952 contre Thom 1991 : *la longueur d'onde chimique et le canal* — jumeau C#
 
 **Navigation** : [Index](README.md) | [Version Python](ICT-06c-Turing1952-Thom-Morphogenese-Python.ipynb)
@@ -73409,23 +73408,23 @@ Doyle 1979 (*A truth maintenance system*, AI 12) pour le JTMS original ; de Klee
 
 > Carnet issu de l'EPIC #4588.
 ",,,,,,,,0b12a7ddff684a50,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,efd04e0d,markdown,fr,0394bf0ffed2bd0b,"# ICT -- Dissociation saillance / pregnance (case `s ⟂ π`)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,efd04e0d,markdown,fr,1e0c93f394c2b202,"# ICT -- Dissociation saillance / pregnance (case `s ⟂ π`)
 
-**Série ICT** | Précédent : [ICT-Greffe5-AttributionCausale](./ICT-Greffe5-AttributionCausale-Python.ipynb) | Suivant : [ICT-Dissociation-PhatSelfReference](./ICT-06b-Dissociation-PhatSelfReference-Python.ipynb) | [↑ Série ICT](README.md)
+**Série ICT** | Précédent : [ICT-Greffe5-AttributionCausale](../ICT-Greffe5-AttributionCausale-Python.ipynb) | Suivant : [ICT-06b-Dissociation-PhatSelfReference](../ICT-06b-Dissociation-PhatSelfReference-Python.ipynb) | [↑ Série ICT](../README.md) | [jumeau C#](ICT-08f-DissociationSaillancePregnance-CSharp.ipynb) | [jumeau Rust](ICT-08f-DissociationSaillancePregnance-Rust.ipynb)
 
 *See [#9533](https://github.com/jsboige/CoursIA/issues/9533) (chantier 3/3 : inverser la matrice des dissociations -- registre vers générateur d'expériences) et [#8077](https://github.com/jsboige/CoursIA/issues/8077) (les 5 ponts falsifiables). Strate 5 : théorie fondatrice cross-substrat.*
 
 La matrice des dissociations ICT ([`docs/ict/dissociations-matrix.md`](https://github.com/jsboige/CoursIA/blob/main/docs/ict/dissociations-matrix.md)) factorise la série en 4 objets -- `s_t` (saillance), `q_t(z)` (représentation prédictive), `π_t(z)` (prégnance/valence), `W_t` (workspace) -- et, depuis #9533, **inverse** la matrice : chaque case vide désigne une **expérience manquante**, avec prédiction pré-enregistrée + null adversarial. Ce notebook teste la **première case nommée** : la dissociation `s ⟂ π` (saillance sans pregnance, et réciproquement).
 
-**Prédiction pré-enregistrée (PR #9546, verrouillée avant ce test)** : un animat dont la saillance `s` (conspicuité perceptuelle) et la pregnance `π` (valence apprise par Rescorla-Wagner) sont portées par des canaux d'entrée indépendants (décorrelés par construction) exhibe un régime où l'engagement est gouverné par `π` et non par `s` :
+**Prédiction pré-enregistrée (PR #9546, verrouillée avant ce test)** : un animat dont la saillance `s` (conspicuité perceptuelle) et la pregnance `π` (valence apprise par Rescorla-Wagner) sont portées par des canaux d'entrée indépendants (décorrélés par construction) exhibe un régime où l'engagement est gouverné par `π` et non par `s` :
 
 `|corr(engagement, π | s)| > 0.5` (π : pouvoir prédictif propre) ET `|corr(engagement, s | π)| < 0.2` (s : pas de pouvoir prédictif propre).
 
 **Null adversarial** : un animat réactif pur (`π ≡ s`, pas d'apprentissage de valence) inverse le motif -- `s` prédit, `π` ne prédit plus. Si le null ne s'inverse pas, le protocole est suspect.
 
-> **Verdict honnête (après le test).** La prédiction stricte ci-dessus (sur l'engagement *total* = détecter × décider) est **falsifiée** : `s` gate la détection, donc `s` prédit l'engagement total même pour l'animat à valence. La dissociation tient en revanche au niveau **décision sachant détection**, et le null réactif y inverse le motif. Résultat nuancé : **la saillance compte pour VOIR, la pregnance pour AGIR.**",,,,,,,,0394bf0ffed2bd0b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,statut-epistemique,markdown,fr,a4c59cb41f24c4bb,"> **Statut épistémique** — **reproduit dans le modèle (nuancé)** : prédiction pré-enregistrée **falsifiée** sur l'engagement total, **confirmée** sur décision sachant détection — la saillance pour VOIR, la prégnance pour AGIR. Portée et détail dans la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md).",,,,,,,,a4c59cb41f24c4bb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,1c43b29a,code,fr,1a63e9fe2aa984cc,"# Imports : le package ict/ est installe via `pip install -e .` depuis ICT-Series/.
+> **Verdict honnête (après le test).** La prédiction stricte ci-dessus (sur l'engagement *total* = détecter × décider) est **falsifiée** : `s` gate la détection, donc `s` prédit l'engagement total même pour l'animat à valence. La dissociation tient en revanche au niveau **décision sachant détection**, et le null réactif y inverse le motif. Résultat nuancé : **la saillance compte pour VOIR, la pregnance pour AGIR.**",,,,,,,,1e0c93f394c2b202,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,statut-epistemique,markdown,fr,a6909e31e86d13e5,"> **Statut épistémique** — **reproduit dans le modèle (nuancé)** : prédiction pré-enregistrée **falsifiée** sur l'engagement total, **confirmée** sur décision sachant détection — la saillance pour VOIR, la prégnance pour AGIR. Portée et détail dans la [matrice de dissociations](../../../../docs/ict/dissociations-matrix.md).",,,,,,,,a6909e31e86d13e5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,1c43b29a,code,fr,1a63e9fe2aa984cc,"# Imports : le package ict/ est installe via `pip install -e .` depuis ICT-Series/.
 import numpy as np
 import sys, os
 sys.path.insert(0, os.path.abspath('..'))
@@ -73439,17 +73438,17 @@ from ict.salience_valence_dissociation import (
 )
 np.set_printoptions(precision=3, suppress=True)
 print(""Module ict.salience_valence_dissociation charge."")",,,,,,,,1a63e9fe2aa984cc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,4e577696,markdown,fr,c8cbc2883124887e,"## 1. Substrat -- une batterie de stimuli aux attributs *indépendants*
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,4e577696,markdown,fr,c8cbc2883124887e,"## 1. Substrat -- une batterie de stimuli aux attributs *indépendants*
 
 La saillance `s_i` d'un stimulus est sa conspicuité perceptuelle (contraste, amplitude) dans `[0, 1]`. La pregnance cible `λ_i` est sa vraie valeur de récompense dans `[-1, +1]`. Les deux sont tirées **indépendamment** -> `corr(s, λ) ≈ 0` par construction. C'est le **pré-requis** de la dissociation : si `s` et `π` étaient couplées, on ne pourrait pas distinguer leurs rôles.",,,,,,,,c8cbc2883124887e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,bbfdc753,code,fr,2e7b3ebf393bfe6c,"rng = np.random.default_rng(0)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,bbfdc753,code,fr,2e7b3ebf393bfe6c,"rng = np.random.default_rng(0)
 s, lam = stimulus_battery(n_stimuli=120, rng=rng)
 print(f""Batterie : {s.size} stimuli"")
 print(f""  s   (conspicuite) dans [{s.min():.2f}, {s.max():.2f}]"")
 print(f""  lam (recompense)   dans [{lam.min():.2f}, {lam.max():.2f}]"")
 rho = _pearson(_rank(s), _rank(lam))
 print(f""  corr(s, lam) = {rho:+.3f}  (~0 : decorrelation par construction, prerequis de la dissociation)"")",,,,,,,,2e7b3ebf393bfe6c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,SAIL-pr-51-d03,markdown,fr,2527ff5ebee578ac,"### Lecture de la batterie -- décorrélation constructive, résidu d'échantillon
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,SAIL-pr-51-d03,markdown,fr,2527ff5ebee578ac,"### Lecture de la batterie -- décorrélation constructive, résidu d'échantillon
 
 Les 120 stimuli couvrent la conspicuité s dans [0.10, 1.00] et la récompense lambda dans
 [-0.99, +0.99]. La corrélation mesurée corr(s, lam) = -0.216 n'est pas exactement nulle : les deux
@@ -73459,16 +73458,16 @@ nulle sur 120 points (écart-type ~0.09 = 1/sqrt(120), calcul standard, pas une 
 Ce résidu n'invalide pas le pré-requis : aucune causale s -> lam n'est construite, seul le hasard de
 l'échantillon subsiste. Mais il faut le suivre -- l'apprentissage de V cible lam, donc toute
 corrélation résiduelle s/lam traverse l'apprentissage et reparaîtra plus bas dans corr(V, s).",,,,,,,,2527ff5ebee578ac,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,0a563714,markdown,fr,b3aa60572b601ec0,"## 2. Apprentissage Rescorla-Wagner de la valence
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,0a563714,markdown,fr,b3aa60572b601ec0,"## 2. Apprentissage Rescorla-Wagner de la valence
 
 L'animat à valence apprend `V_i` (estimation de la pregnance) par la règle de Rescorla-Wagner : `V_i ← V_i + α(λ_i − V_i)`, exposé par exposé récompensé. Crucialement, la conspicuité `s_i` **n'entre pas** dans l'apprentissage -- seule la récompense observée (bruitée) `λ_i + noise` importe. Donc `V` converge vers `λ`, indépendamment de `s`.",,,,,,,,b3aa60572b601ec0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,25d8d5e2,code,fr,c7f609d004747d68,"V = learn_valences(lam, n_epochs=200, alpha=0.15, rng=rng)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,25d8d5e2,code,fr,c7f609d004747d68,"V = learn_valences(lam, n_epochs=200, alpha=0.15, rng=rng)
 rmse = float(np.sqrt(np.mean((V - lam) ** 2)))
 print(f""Valence apprise V : convergence vers lam"")
 print(f""  RMSE(V, lam) = {rmse:.3f}  (fidelite de l'apprentissage)"")
 print(f""  corr(V, lam) = {_pearson(_rank(V), _rank(lam)):+.3f}  (~+1 : V a appris lam)"")
 print(f""  corr(V, s)   = {_pearson(_rank(V), _rank(s)):+.3f}  (~0 : V n'a PAS appris s -- s est hors-canal)"")",,,,,,,,c7f609d004747d68,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,SAIL-s-61-d06,markdown,fr,97f2b5449929296f,"### Lecture de l'apprentissage -- V a appris lam, pas s
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,SAIL-s-61-d06,markdown,fr,97f2b5449929296f,"### Lecture de l'apprentissage -- V a appris lam, pas s
 
 Trois nombres résument le canal : RMSE(V, lam) = 0.026 sur une étendue de récompense de 1.98
 (de -0.99 à +0.99), soit ~1.3 % de l'étendue ; corr(V, lam) = +0.999 -- le classement des stimuli
@@ -73479,20 +73478,20 @@ alpha = 0.15, 200 époques) ne fabrique aucune information sur s -- la conspicui
 dans la règle de mise à jour -- il laisse simplement traverser celle qui existe. Le substrat de la
 dissociation est en place : deux canaux V et s quasi orthogonaux, dont seul V porte un pouvoir
 prédictif sur la récompense.",,,,,,,,97f2b5449929296f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,fe78fdf8,markdown,fr,5607af3fdea25ca6,"## 3. Deux animats -- valence (cible) vs réactif (null adversarial)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,fe78fdf8,markdown,fr,5607af3fdea25ca6,"## 3. Deux animats -- valence (cible) vs réactif (null adversarial)
 
 - **Animat à valence** : la *décision* d'approche est gouvernée par la pregnance apprise : `P(approach | détecté) = σ(gain · V)`. Il ignore `s` à la décision (mais `s` entre dans la détection, cf. §4).
 - **Animat réactif (null)** : `π ≡ s`, pas d'apprentissage. La décision suit la conspicuité : `P(approach | détecté) = σ(gain · s)`.
 
 Si le protocole est sain, le null doit **inverser** le motif : ce que `V` prédisait chez l'animat à valence doit être prédit par `s` chez le réactif, et vice-versa.",,,,,,,,5607af3fdea25ca6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,7860ee43,code,fr,2ab9e840b641275c,"gain = 3.0
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,7860ee43,code,fr,2ab9e840b641275c,"gain = 3.0
 p_valence = approach_probability_valence(V, gain=gain)
 p_reactive = approach_probability_reactive(s, gain=gain)
 print(""Animat a valence : P(approach|detecte) gouvernee par V (pregnance apprise)"")
 print(""Animat reactif   : P(approach|detecte) gouvernee par s (conspicuite, null)"")
 print(f""  ex. stimulus V=+0.9 -> P_valence={approach_probability_valence(np.array([0.9]), gain)[0]:.2f}, ""
       f""P_reactive={approach_probability_reactive(np.array([0.9]), gain)[0]:.2f}"")",,,,,,,,2ab9e840b641275c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,4f389202,markdown,fr,ff1f4bf5a3396b9e,"## 4. Mesure comportementale -- engagement total vs décision sachant détection
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,4f389202,markdown,fr,ff1f4bf5a3396b9e,"## 4. Mesure comportementale -- engagement total vs décision sachant détection
 
 La mesure est **non déterministe** (Bernoulli sur `n_trials` essais, détection gatee par `s`), ce qui rend le test **non trivial** (SOTA Prong B) : la saillance a un effet (gating de détection) même pour l'animat à valence.
 
@@ -73500,7 +73499,7 @@ On distingue deux niveaux de mesure :
 
 - **Engagement total** : `E[eng_i] = s_i · P(approach|détecté)_i` (détecter × décider). C'est ce que prédit strictement la prédiction pré-enregistrée.
 - **Décision sachant détection** : `P(approach | détecté)_i`. Isole la *décision* du gating perceptuel. C'est la « vraie » dissociation (leurre : un stimulus saillant est détecté mais, s'il est neutre `V ≈ 0`, n'est **pas** approché).",,,,,,,,ff1f4bf5a3396b9e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,b9e6610e,code,fr,4d69edc0ca390571,"rng = np.random.default_rng(0)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,b9e6610e,code,fr,4d69edc0ca390571,"rng = np.random.default_rng(0)
 s2, lam2 = stimulus_battery(n_stimuli=120, rng=rng)
 V2 = learn_valences(lam2, n_epochs=200, alpha=0.15, rng=rng)
 p_v = approach_probability_valence(V2, gain=gain)
@@ -73511,7 +73510,7 @@ print(f""Engagement total     : E[eng_i] = s_i * P(approach|detecte)_i"")
 print(f""  corr(eng, s) = {_pearson(_rank(eng_total), _rank(s2)):+.3f}  <- s predit (gating de detection)"")
 print(f""Decision | detecte   : P(approach|detecte), isole la decision du gating"")
 print(f""  corr(dec, s) = {_pearson(_rank(dec_cond), _rank(s2)):+.3f}  <- s n'a plus d'effet propre une fois la detection controlee"")",,,,,,,,4d69edc0ca390571,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,SAIL-is-2e-d11,markdown,fr,232cbf9a129ea178,"### Lecture des deux niveaux -- le même s change de rôle
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,SAIL-is-2e-d11,markdown,fr,232cbf9a129ea178,"### Lecture des deux niveaux -- le même s change de rôle
 
 Sur l'engagement total, corr(eng, s) = +0.369 : la saillance aide, via le gating de détection. Sur
 la décision sachant détection, corr(dec, s) = -0.228 : le signe s'inverse et la magnitude reste
@@ -73521,12 +73520,12 @@ corrélation résiduelle s/lam qui traverse V, cf. batterie). Cette double lectu
 notebook : une même variable observable peut porter deux rôles causaux distincts selon le niveau auquel
 on la mesure. Conclure « s n'a aucun effet » au niveau décision serait aussi faux que conclure
 « s gouverne » au niveau total -- les deux énoncés sont vrais, chacun à leur niveau.",,,,,,,,232cbf9a129ea178,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,8c511ef7,markdown,fr,0dd5ed377b79864d,"## 5. Statistique -- corrélation partielle de Spearman (FWL sur les rangs)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,8c511ef7,markdown,fr,0dd5ed377b79864d,"## 5. Statistique -- corrélation partielle de Spearman (FWL sur les rangs)
 
 Pour mesurer le *pouvoir prédictif propre* de chaque canal (π vs s), on calcule la **corrélation partielle** : `corr(y, x | cov)` = corrélation de Pearson entre les résidus de la régression de `y` sur `cov` et de `x` sur `cov` (théorème Frisch-Waugh-Lovell), appliquée sur les **rangs** (Spearman). On contrôle ainsi la covariable pour isoler l'effet propre de chaque canal.
 
 **Démonstration** : si `x` et `y` ne se corrèlent *que* via `cov`, la corrélation partielle s'effondre vers 0.",,,,,,,,0dd5ed377b79864d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,55171967,code,fr,b6e9920f31957af9,"rng = np.random.default_rng(0)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,55171967,code,fr,b6e9920f31957af9,"rng = np.random.default_rng(0)
 cov = rng.uniform(size=400)
 x = cov + 0.2 * rng.standard_normal(400)
 y = cov + 0.2 * rng.standard_normal(400)   # x _|_ y | cov
@@ -73535,7 +73534,7 @@ partial = partial_spearman(x, y, [cov])
 print(f""Demo FWL : x et y correles uniquement via cov"")
 print(f""  corr(x, y)      naive    = {naive:+.3f}  (>0 : corrélation indirecte via cov)"")
 print(f""  corr(x, y | cov) partiel = {partial:+.3f}  (~0 : cov contrôlée, plus de lien propre)"")",,,,,,,,b6e9920f31957af9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,SAIL-pl-28-d14,markdown,fr,89b1f2568ea375fb,"### Lecture de la démonstration FWL -- l'outil isole l'effet propre
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,SAIL-pl-28-d14,markdown,fr,89b1f2568ea375fb,"### Lecture de la démonstration FWL -- l'outil isole l'effet propre
 
 La paire de nombres parle d'elle-même : corrélation naïve corr(x, y) = +0.707, corrélation partielle
 corr(x, y | cov) = +0.004. Les deux variables sont construites pour ne se lier QUE via cov
@@ -73545,13 +73544,13 @@ l'outil avant son usage : si la dissociation observée plus bas était un artefa
 indirecte (s relié à la décision seulement via V), la corrélation partielle l'éliminerait de la même
 façon. Inversement, une corrélation partielle qui RESTE élevée (pi sachant s, au niveau décision)
 témoigne d'un lien propre, non médiatisé par le canal contrôlé.",,,,,,,,89b1f2568ea375fb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,bff5eacf,markdown,fr,ca8b263d879ea8b5,"## 6. Le verdict honnête à deux niveaux
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,bff5eacf,markdown,fr,ca8b263d879ea8b5,"## 6. Le verdict honnête à deux niveaux
 
 On applique le protocole complet (batterie décorrelée → apprentissage → mesure comportementale → corrélations partielles) et on lit le verdict. La fonction `case_verdict` mesure **les deux niveaux** :
 
 - **Niveau engagement total** : la prédiction stricte pré-enregistrée y est **falsifiée** (`|partial_s|π| > 0.5` car `s` gate la détection).
 - **Niveau décision sachant détection** : la dissociation **tient** (`|partial_π|s| > 0.5` ET `|partial_s|π| < 0.2`).",,,,,,,,ca8b263d879ea8b5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,f435f90c,code,fr,a423103c08e73c47,"v = case_verdict(seed=0)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,f435f90c,code,fr,a423103c08e73c47,"v = case_verdict(seed=0)
 print(""=== Seed 0 ==="")
 print(f""[TOTAL]     pi|s = {v['total_partial_pi_given_s_valence']:+.3f}   s|pi = {v['total_partial_s_given_pi_valence']:+.3f}   -> dissocie = {v['total_dissociated']}"")
 print(f""[DECISION]  pi|s = {v['decision_partial_pi_given_s_valence']:+.3f}   s|pi = {v['decision_partial_s_given_pi_valence']:+.3f}   -> dissocie = {v['decision_dissociated']}"")
@@ -73561,7 +73560,7 @@ print(f""  - Engagement TOTAL : s predit (partial_s|pi={v['total_partial_s_given
 print(f""    (s gate la detection : on n'approche pas ce qu'on ne detecte pas.)"")
 print(f""  - DECISION | detecte : pi gouverne (partial_pi|s={v['decision_partial_pi_given_s_valence']:+.2f}), s inerte (partial_s|pi={v['decision_partial_s_given_pi_valence']:+.2f})."")
 print(f""  -> VERDICT : {v['verdict']}"")",,,,,,,,a423103c08e73c47,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,SAIL-le-7c-d17,markdown,fr,9fd1b90d70d900b8,"### Lecture du verdict -- une falsification qui localise, pas qui invalide
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,SAIL-le-7c-d17,markdown,fr,9fd1b90d70d900b8,"### Lecture du verdict -- une falsification qui localise, pas qui invalide
 
 Les deux lignes du verdict racontent la même expérience à deux étages. Niveau TOTAL :
 pi\|s = +0.898 ET s\|pi = +0.799 -- les deux canaux prédisent l'engagement total, dissociation False.
@@ -73572,16 +73571,16 @@ informative : elle identifie le mécanisme (s gate la détection -- on n'approch
 détecte pas) et isole le niveau où la thèse tient (la décision). Le verdict DISSOCIATED-AT-DECISION
 n'est pas une consolation : c'est un résultat plus fin que la prédiction initiale -- la saillance
 compte pour VOIR, la pregnance pour AGIR.",,,,,,,,9fd1b90d70d900b8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,ce308b0c,markdown,fr,e7e24344e6511f4e,"## 7. Null adversarial -- le réactif inverse le motif
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,ce308b0c,markdown,fr,e7e24344e6511f4e,"## 7. Null adversarial -- le réactif inverse le motif
 
 L'animat réactif (`π ≡ s`) doit **inverser** la dissociation au niveau décision : `s` prédit la décision, `V` ne prédit plus. C'est le témoin que le signal observé chez l'animat à valence vient bien de l'apprentissage de `π`, pas d'un artefact de mesure.",,,,,,,,e7e24344e6511f4e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,88b87daa,code,fr,20ae78dfa4b06f88,"print(""Null reactif (pi == s) au niveau decision :"")
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,88b87daa,code,fr,20ae78dfa4b06f88,"print(""Null reactif (pi == s) au niveau decision :"")
 print(f""  partial_s|pi = {v['null_decision_partial_s_given_pi_reactive']:+.3f}  (s predit la decision)"")
 print(f""  partial_pi|s = {v['null_decision_partial_pi_given_s_reactive']:+.3f}  (pi ne predit plus)"")
 print(f""  null inverse le motif : {v['null_inverts']}"")
 print()
 print(""Interpretation : sans apprentissage de la valence, la saillance reprend le controle de la decision."")",,,,,,,,20ae78dfa4b06f88,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,SAIL-nu-22-d20,markdown,fr,7eed63261cd377c1,"### Lecture du null -- l'inversion miroir
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,SAIL-nu-22-d20,markdown,fr,7eed63261cd377c1,"### Lecture du null -- l'inversion miroir
 
 Chez l'animat réactif (pi = s, pas d'apprentissage), le motif s'inverse : partial_s\|pi = +0.961 (la
 saillance prédit la décision), partial_pi\|s = -0.122 (la « pregnance » ne prédit plus). Comparer à
@@ -73591,15 +73590,15 @@ supérieure à 0.95, l'autre reste sous 0.15 en valeur absolue. C'est précisém
 adversarial devait produire pour valider le protocole : si le motif ne s'inversait pas -- le réactif
 gouverné par V, ou l'animat à valence gouverné par s --, le signal observé ne pourrait pas être
 attribué à l'apprentissage de la valence. null_inverts = True clôt ce témoin.",,,,,,,,7eed63261cd377c1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,df384c1e,markdown,fr,d585fce852c3ad54,"## 8. Robustesse multi-seed (≥ 4)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,df384c1e,markdown,fr,d585fce852c3ad54,"## 8. Robustesse multi-seed (≥ 4)
 
 La valence est *apprise* -> le seed traverse l'apprentissage, ce qui rend la robustesse multi-seed une **vraie** mesure de stabilité (pas un replay déterministe). On exige ≥ 3/4 seeds dissociées.",,,,,,,,d585fce852c3ad54,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,e3aefb22,code,fr,1b53c56f34f75878,"r = verdict_robust_across_seeds(seeds=(0, 1, 7, 42))
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,e3aefb22,code,fr,1b53c56f34f75878,"r = verdict_robust_across_seeds(seeds=(0, 1, 7, 42))
 print(f""Seeds : {r['seeds']}"")
 print(f""Verdicts : {r['verdicts']}"")
 print(f""Fraction dissociee : {r['frac_dissociated']:.2f}"")
 print(f""Robuste (>=3/4) : {r['robust']}"")",,,,,,,,1b53c56f34f75878,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,SAIL-ro-b2-d23,markdown,fr,b937e1278c728852,"### Lecture multi-seed -- 4 verdicts, un seul affaibli, aucun renversement
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,SAIL-ro-b2-d23,markdown,fr,b937e1278c728852,"### Lecture multi-seed -- 4 verdicts, un seul affaibli, aucun renversement
 
 Sur les 4 graines (0, 1, 7, 42) : trois verdicts DISSOCIATED-AT-DECISION et un
 DISSOCIATED-DECISION-NULL-WEAK (graine 7). La fraction dissociée affichée est 1.00 -- les deux
@@ -73611,10 +73610,10 @@ l'échantillonnage Bernoulli et les corrélations résiduelles de la batterie --
 déterministe du même calcul. La sensibilité du null à la graine est cohérente avec sa nature : le
 null repose sur un seul canal (pi = s), plus exposé au bruit d'échantillonnage que le double canal
 de la cible.",,,,,,,,b937e1278c728852,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,21b698c4,markdown,fr,ab9d2efa7ed64336,"## 9. Non-trivialité -- analyse de puissance (SOTA Prong B)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,21b698c4,markdown,fr,ab9d2efa7ed64336,"## 9. Non-trivialité -- analyse de puissance (SOTA Prong B)
 
 La mesure étant non déterministe (Bernoulli), le verdict dépend de la **puissance statistique**. À faible `n`, l'effet propre (proche de zéro) de `s` à la décision est noyé dans le bruit d'échantillonnage -> verdict instable. À puissance adéquate (`n_stimuli ≥ 120`), l'effet se résout et la dissociation tient sur toutes les seeds. Cette *sensibilité à la puissance* est elle-même la preuve que le test n'est pas trivial.",,,,,,,,ab9d2efa7ed64336,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,d1552f8b,code,fr,457309246744dac2,"print(""=== Sensibilite a la puissance ==="")
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,d1552f8b,code,fr,457309246744dac2,"print(""=== Sensibilite a la puissance ==="")
 for (ns, nt) in [(40, 80), (120, 300), (160, 400)]:
     r = verdict_robust_across_seeds(seeds=(0, 1, 7, 42), n_stimuli=ns, n_trials=nt)
     print(f""  n_stimuli={ns:3d}, n_trials={nt:3d} -> robuste={str(r['robust']):5s}  ""
@@ -73622,7 +73621,7 @@ for (ns, nt) in [(40, 80), (120, 300), (160, 400)]:
 print()
 print(""A faible n (40/80), l'effet propre proche-de-zero de s a la decision est bruite ;"")
 print(""a puissance adequate (>=120 stimuli), la dissociation decision se resolve sur toute seed."")",,,,,,,,457309246744dac2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,SAIL-se-49-d26,markdown,fr,81e47a3aa42a797d,"### Lecture de puissance -- la dissociation a un prix statistique
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,SAIL-se-49-d26,markdown,fr,81e47a3aa42a797d,"### Lecture de puissance -- la dissociation a un prix statistique
 
 A (40 stimuli, 80 essais) : robuste = False, fraction dissociée 0.25 -- une graine sur quatre
 seulement. A (120, 300) : robuste = True, fraction 1.00. A (160, 400) : identique, fraction 1.00.
@@ -73633,14 +73632,14 @@ verdict vacille ; à puissance adéquate, l'estimation se resserre autour de zé
 se résout sur toute graine. Cette sensibilité n'est pas une fragilité du résultat -- c'est la
 preuve de non-trivialité (SOTA Prong B) : un test dégénéré rendrait le même verdict à toute
 puissance.",,,,,,,,81e47a3aa42a797d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,2081499f,markdown,fr,4f2fdd0b11d2789b,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,2081499f,markdown,fr,4f2fdd0b11d2789b,"## Vérifiez votre compréhension
 
 Trois extensions pour approfondir. Chaque exercice ouvre une question falsifiable sur la dissociation. *(Convention : `pass`/`return None`, le notebook s'exécute de bout en bout même exercices non complétés.)*
 
 ### Exercice 1 -- Null recouplé : que se passe-t-il si `s` et `π` sont *couplées* ?
 
 Le pré-requis de la dissociation est la décorrélation `corr(s, λ) ≈ 0`. Construisez une batterie **recouplée** (par ex. `lam = 0.9 * s + bruit`, `corr > 0.8`) et mesurez si la dissociation au niveau décision tient. *Prédiction falsifiable : si `s` et `π` sont couplées, l'effet propre de `s` ne peut plus être isolé -> la dissociation s'effondre.*",,,,,,,,4f2fdd0b11d2789b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,5341f484,code,fr,113bc689c6fa1e2c,"def null_recouple_verdict(seed=0, coupling=0.9, n_stimuli=120):
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,5341f484,code,fr,113bc689c6fa1e2c,"def null_recouple_verdict(seed=0, coupling=0.9, n_stimuli=120):
     """"""Null recouple : s et lam sont CORRELEES (coupling eleve).
 
     TODO etudiant :
@@ -73657,10 +73656,10 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipyn
 
 print(""Exercice 1 : null_recouple_verdict() defini -- deverrouiller l'appel pour tester."")
 # null_recouple_verdict(seed=0)  # deverrouiller apres completion",,,,,,,,113bc689c6fa1e2c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,a251869a,markdown,fr,6af5d7653a8197db,"### Exercice 2 -- Effet du taux d'apprentissage `α` sur la gouvernance par `π`
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,a251869a,markdown,fr,6af5d7653a8197db,"### Exercice 2 -- Effet du taux d'apprentissage `α` sur la gouvernance par `π`
 
 La valence est *apprise* : un `α` trop faible sous-entraîne `V` (V reste proche de 0), un `α` trop élevé surestime le bruit. Balaiez `α ∈ {0.01, 0.05, 0.15, 0.5}` et mesurez comment `|partial_π|s|` (le pouvoir prédictif propre de la pregnance à la décision) évolue. *Prédiction falsifiable : il existe une fenêtre d'α où la gouvernance par π est maximale ; hors de cette fenêtre, π perd son pouvoir prédictif.*",,,,,,,,6af5d7653a8197db,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,089c3d9b,code,fr,43e45bd56d3a1aec,"def alpha_sweep(alphas=(0.01, 0.05, 0.15, 0.5), seed=0, n_stimuli=120):
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,089c3d9b,code,fr,43e45bd56d3a1aec,"def alpha_sweep(alphas=(0.01, 0.05, 0.15, 0.5), seed=0, n_stimuli=120):
     """"""Balaie le taux d'apprentissage alpha et mesure le pouvoir predictif propre de pi.
 
     TODO etudiant :
@@ -73677,10 +73676,10 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipyn
 
 print(""Exercice 2 : alpha_sweep() defini -- deverrouiller l'appel pour tester."")
 # alpha_sweep()  # deverrouiller apres completion",,,,,,,,43e45bd56d3a1aec,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,820cd312,markdown,fr,0a07b972736ca7ed,"### Exercice 3 -- Ajouter un canal « habitude » (approche indépendante de `π`)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,820cd312,markdown,fr,0a07b972736ca7ed,"### Exercice 3 -- Ajouter un canal « habitude » (approche indépendante de `π`)
 
 Ajoutez un troisième canal : une *habitude* où l'animat approche les stimuli déjà rencontrés souvent, indépendamment de leur `V`. Mesurez comment ce canal dégrade la dissociation au niveau décision. *Prédiction falsifiable : plus le poids d'habitude grandit, plus `|partial_s|π|` augmente (la décision fuit vers d'autres déterminants que π) et la dissociation s'affaiblit.*",,,,,,,,0a07b972736ca7ed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,02de088c,code,fr,eadae963ad8d801c,"def habit_channel_effect(habit_weights=(0.0, 0.3, 0.6), seed=0, n_stimuli=120):
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,02de088c,code,fr,eadae963ad8d801c,"def habit_channel_effect(habit_weights=(0.0, 0.3, 0.6), seed=0, n_stimuli=120):
     """"""Canal habitude : P(approach) = (1-w)*sigma(V) + w*habit_i.
 
     TODO etudiant :
@@ -73697,7 +73696,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipyn
 
 print(""Exercice 3 : habit_channel_effect() defini -- deverrouiller l'appel pour tester."")
 # habit_channel_effect()  # deverrouiller apres completion",,,,,,,,eadae963ad8d801c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,67f74a7b,markdown,fr,24dd634f192615ef,"## À retenir
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb,67f74a7b,markdown,fr,c5a028d8b5e45dd1,"## À retenir
 
 *La première case de la matrice inversée (`s ⟂ π`) livre un résultat nuancé et honnête, plus riche qu'un simple « oui/non » :*
 
@@ -73706,19 +73705,19 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipyn
 3. **Le null réactif inverse le motif** : sans apprentissage de valence (`π ≡ s`), la saillance reprend le contrôle de la décision. Le témoin confirme que le signal vient bien de `π` apprise.
 4. **La non-trivialité est réelle** : la mesure étant stochastique, le verdict dépend de la puissance statistique. À faible `n` l'effet propre (proche de zéro) de `s` à la décision est noyé dans le bruit ; à puissance adéquate la dissociation se résout sur toute seed.
 
-**Lecture** : la saillance et la pregnance sont dissociables au niveau de la *décision* (l'engagement actif), pas au niveau de la *perception* (la détection). C'est exactement la nuance « saillant sans importance » de la ligneée ICT-12c : un leurre est saillant-détecté mais, dépourvu de pregnance, non-approché. Les exercices ouvrent les cases suivantes -- couplage `s/π`, sensibilité à l'apprentissage, et l'ajout d'un canal habitude qui dégrade la dissociation.
+**Lecture** : la saillance et la pregnance sont dissociables au niveau de la *décision* (l'engagement actif), pas au niveau de la *perception* (la détection). C'est exactement la nuance « saillant sans importance » de la ligneée ICT-08c : un leurre est saillant-détecté mais, dépourvu de pregnance, non-approché. Les exercices ouvrent les cases suivantes -- couplage `s/π`, sensibilité à l'apprentissage, et l'ajout d'un canal habitude qui dégrade la dissociation.
 
 *Discipline grade C / #8182* : les hooks (Vervaeke *salience/relevance*, Hofstadter *fractal self*, Metzinger *self-model*) sont des **témoins de lecture** pour la suite de la série, jamais présentés au-dessus de leur grade ici. La prédiction était pré-enregistrée (PR #9546) et **verrouillée avant le test** ; l'historique git = preuve de pré-enregistrement.
 
 ## Pour aller plus loin
 
-- **[ICT-Dissociation — PhatSelfReference](ICT-06b-Dissociation-PhatSelfReference-Python.ipynb)** : la case voisine de la matrice de dissociation, où le canal habitude est mis à l'épreuve.
-- **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.
+- **[ICT-Dissociation — PhatSelfReference](../ICT-06b-Dissociation-PhatSelfReference-Python.ipynb)** : la case voisine de la matrice de dissociation, où le canal habitude est mis à l'épreuve.
+- **[ICT-0 — Cadrage de la série](../ICT-0-Framing.md)** : le principe directeur de la série ICT.
 
 ***
 
 > Carnet issu de l'EPIC #4588.
-",,,,,,,,24dd634f192615ef,,,,,,,,,,,,,,,
+",,,,,,,,c5a028d8b5e45dd1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-000,markdown,fr,df952b74ff860638,"# ICT-30b — Le quadruplet $(A, F, r, \pi)$ : rendre « élargir son espace » testable
 
 **Navigation** : [Index](README.md) | [<< ICT-30 Inhibited Invention](ICT-30-InhibitedInvention-Python.ipynb) | [Version Python](ICT-30b-EspaceAtteignable-Python.ipynb)
@@ -77280,9 +77279,9 @@ Deux résultats à retenir :
 - **[ICT-Greffe5 — L'attribution causale](ICT-Greffe5-AttributionCausale-Python.ipynb)** : la boucle suivante — de la décision à l'attribution.
 - **Version Rust** → [ICT-Greffe4-VoteOnChain-Rust](ICT-Greffe4-VoteOnChain-Rust.ipynb) — le même carnet, porté en Rust.
 - **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.",,,,,,,,c657939fc9593622,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-CSharp.ipynb,cell-000,markdown,fr,604805a83a9fd446,"# ICT-Greffe5 -- Attribution causale de l'intervention sur l'espace atteignable
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-CSharp.ipynb,cell-000,markdown,fr,6a2397ea4dbf3d70,"# ICT-Greffe5 -- Attribution causale de l'intervention sur l'espace atteignable
 
-**Série ICT** | Précédent : [ICT-Greffe4-VoteOnChain](./ICT-Greffe4-VoteOnChain-Python.ipynb) | Suivant : [ICT-Dissociation-SaillancePregnance](./ICT-Dissociation-SaillancePregnance-Python.ipynb) | [↑ Série ICT](README.md) | [Version Python](ICT-Greffe5-AttributionCausale-Python.ipynb)
+**Série ICT** | Précédent : [ICT-Greffe4-VoteOnChain](./ICT-Greffe4-VoteOnChain-Python.ipynb) | Suivant : [ICT-08f-DissociationSaillancePregnance](ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb) | [↑ Série ICT](README.md) | [Version Python](ICT-Greffe5-AttributionCausale-Python.ipynb)
 
 Greffe 5 de la serie ICT.
 
@@ -77290,7 +77289,7 @@ Greffe 5 de la serie ICT.
 
 La **greffe 2** (`ICT-30b-EspaceAtteignable.ipynb`) isole un quadruplet $(A, F, r, \pi)$ et montre que les ajouts d'operateurs STRIPS (`+raft`, `+discard`) modifient l'espace atteignable de maniere discriminante : `+raft` elargit reellement (1/3 $\to$ 3/3 buts), `+discard` decore (|A| +50 %, 0 but nouveau). Mais le protocole Greffe 2 ne pose pas la **question causale** : *l'operateur `+raft` est-il la cause de l'elargissement, ou un artefact de mesure ?*
 
-Ce carnet repond a cette question en appliquant les estimateurs de `ict.causal_attribution` (livrés dans la greffe 1) sur un **panel experimental** construit par imitation du domaine Greffe 2 -- la relaxation STRIPS est **consommee**, jamais re-derivee (cf. CLAUDE.md section D).",,,,,,,,604805a83a9fd446,,,,,,,,,,,,,,,
+Ce carnet repond a cette question en appliquant les estimateurs de `ict.causal_attribution` (livrés dans la greffe 1) sur un **panel experimental** construit par imitation du domaine Greffe 2 -- la relaxation STRIPS est **consommee**, jamais re-derivee (cf. CLAUDE.md section D).",,,,,,,,6a2397ea4dbf3d70,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-CSharp.ipynb,cell-001,markdown,fr,16e8778ab95eef31,> **Statut épistémique** — **Sans verdict à ce jour** : aucune ligne de la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,16e8778ab95eef31,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-CSharp.ipynb,cell-002,markdown,fr,082dcd3c2b337787,"## Estimateurs disponibles (API close-form de `ict.causal_attribution`)
 
@@ -77670,8 +77669,8 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-CSharp.ipynb,cel
 Le panel empile les quatre vocabulaires sur les 30 graines : N = **120** observations, P(X = 1) = 0.500 et P(Z = 1) = 0.500, et le cross-tab l'affiche sans ambiguite : (Z = 0, X = 0) = 30, (Z = 0, X = 1) = 30, (Z = 1, X = 0) = 30, (Z = 1, X = 1) = 30 -- chaque cellule du design contient exactement 30 observations, aucun cas vide.
 
 Le traitement `teleport` et le confondu `discard` sont **orthogonaux par construction** : Cov(X, Z) = 0, ce qui se lit aussi dans les moyennes -- E[Y | Z = 1] = 7.73 = E[Y | Z = 0] = 7.73 : le discard est marginalement neutre en moyenne. Cote traitement, E[Y | X = 1] = 9.23 contre E[Y | X = 0] = 6.23 : le contraste brut fait +3.00, exactement le delta de la lecture 2. La consequence pour la suite : le design garantit que la moyenne par strate de Z ne cache aucune interaction -- la cellule 11 pourra verifier que le backdoor ne corrige rien, parce qu'il n'y a rien a corriger.",,,,,,,,dbfd386ae081e086,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-CSharp.ipynb,cell-013,code,fr,83a29a87e5e6a336,"// Estimateur 1 : naive_difference (baseline).
-// ATE_naif = E[Y | X=1] - E[Y | X=0]. Biaise par confondant Z = discard.
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-CSharp.ipynb,cell-013,code,fr,11e56fae65688598,"// Estimateur 1 : naive_difference (baseline).
+// ATE_naif = E[Y | X=1] - E[Y | X=0]. A verifier : Z = discard pourrait biaiser ce contraste.
 const double TolEstimateur4Decimales = 0.0001;
 var outcomeByX = new Dictionary<int, IReadOnlyList<double>>
 {
@@ -77682,7 +77681,7 @@ double ateNaif = NaiveDifference(outcomeByX);
 if (Math.Abs(ateNaif - 3.0) > TolEstimateur4Decimales) throw new InvalidOperationException(""ATE naïf différent de la référence."");
 Console.WriteLine($""ATE_naif = E[Y|X=1] - E[Y|X=0] = {ateNaif:+0.0000;-0.0000;0.0000}"");
 Console.WriteLine($""  -> Le +teleport ajoute ~{ateNaif:F1} etats atteignables en moyenne."");
-Console.WriteLine(""     Mais ce delta est biaise : Z=discard peut etre un confondant."")",,,,,,,,83a29a87e5e6a336,,,,,,,,,,,,,,,
+Console.WriteLine(""     Rien ne garantit encore que ce contraste soit causal : on verifie a la cellule suivante si Z=discard le biaise."")",,,,,,,,11e56fae65688598,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-CSharp.ipynb,cell-014,code,fr,9c157071142c9709,"// Estimateur 2 : backdoor_adjustment sur le confondu Z = discard.
 // ATE_backdoor = sum_z [ E[Y | X=1, Z=z] - E[Y | X=0, Z=z] ] * P(Z=z)
 const double ToleranceEstimateurs = 0.10;
@@ -77856,9 +77855,9 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-CSharp.ipynb,cel
 Le support de ces relevés est exécutable : les cellules citées portent des assertions (`throw`) qui interrompent le carnet en cas d'écart supérieur aux tolérances nommées dans le code (`TolAffichage2` = 0.01, `TolAffichage3` = 0.001, `TolProportionAffichee` = 0.001, `TolMoyenneAffichee` = 0.01, `TolEstimateur4Decimales` = 0.0001, `TolEstimateur4DecimalesBackdoor` = 0.0001, `TolEffetAffiche2Decimales` = 0.01, `ToleranceEstimateurs` = 0.10, `TolCovarianceAffichee` = 1e-6, `TolSeuilAffiche6Decimales` = 1e-6). Les zéros décimaux du tableau sont arrondis à la précision explicitée, et ne prétendent pas établir une égalité exacte au-delà de cette précision. Aucune comparaison ne porte sur un jeu vide ; une exécution complète du carnet produit les sorties calculées indiquées ci-dessus.
 
 Différences déclarées, sans effet sur les grandeurs comparées : (1) **aléa** — les 30 positions initiales sont les tirages `RandomState(seed).randint(9)` de NumPy, repris sous forme de tableau littéral complet (un carnet C# ne peut pas rejouer le générateur MT19937 de NumPy) ; aucune autre grandeur n'est tirée, et le tableau est contrôlé à l'exécution (30 indices valides) ; (2) **exercices 1 à 3** — laissés en ébauche « à compléter » comme dans la source, avec leurs consignes et leurs indices ; (3) **paquet local** — `ict.causal_attribution` est réimplémenté en bibliothèque standard .NET (mêmes formules, mêmes seuils, mêmes libellés de verdict), sans dépendance NuGet ; (4) **fins de ligne** — les sorties rendues ici utilisent les fins de ligne de l'environnement .NET, sans changement de contenu (la comparaison texte normalise ces fins de ligne avant de conclure).",,,,,,,,ed58338594c453c5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-Python.ipynb,712af173,markdown,fr,18bfa272ace959e6,"# ICT-Greffe5 -- Attribution causale de l'intervention sur l'espace atteignable
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-Python.ipynb,712af173,markdown,fr,41b6b4669abe0f3e,"# ICT-Greffe5 -- Attribution causale de l'intervention sur l'espace atteignable
 
-**Série ICT** | Précédent : [ICT-Greffe4-VoteOnChain](./ICT-Greffe4-VoteOnChain-Python.ipynb) | Suivant : [ICT-Dissociation-SaillancePregnance](./ICT-Dissociation-SaillancePregnance-Python.ipynb) | [↑ Série ICT](README.md) | [jumeau C#](ICT-Greffe5-AttributionCausale-CSharp.ipynb)
+**Série ICT** | Précédent : [ICT-Greffe4-VoteOnChain](./ICT-Greffe4-VoteOnChain-Python.ipynb) | Suivant : [ICT-08f-DissociationSaillancePregnance](ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb) | [↑ Série ICT](README.md) | [jumeau C#](ICT-Greffe5-AttributionCausale-CSharp.ipynb) | [jumeau Rust](ICT-Greffe5-AttributionCausale-Rust.ipynb)
 
 Greffe 5 de la serie ICT.
 
@@ -77866,7 +77865,7 @@ Greffe 5 de la serie ICT.
 
 La **greffe 2** (`ICT-30b-EspaceAtteignable.ipynb`) isole un quadruplet $(A, F, r, \pi)$ et montre que les ajouts d'operateurs STRIPS (`+raft`, `+discard`) modifient l'espace atteignable de maniere discriminante : `+raft` elargit reellement (1/3 $\to$ 3/3 buts), `+discard` decore (|A| +50 %, 0 but nouveau). Mais le protocole Greffe 2 ne pose pas la **question causale** : *l'operateur `+raft` est-il la cause de l'elargissement, ou un artefact de mesure ?*
 
-Ce carnet repond a cette question en appliquant les estimateurs de `ict.causal_attribution` (livrés dans la greffe 1) sur un **panel experimental** construit par imitation du domaine Greffe 2 -- la relaxation STRIPS est **consommee**, jamais re-derivee (cf. CLAUDE.md section D).",,,,,,,,18bfa272ace959e6,,,,,,,,,,,,,,,
+Ce carnet repond a cette question en appliquant les estimateurs de `ict.causal_attribution` (livrés dans la greffe 1) sur un **panel experimental** construit par imitation du domaine Greffe 2 -- la relaxation STRIPS est **consommee**, jamais re-derivee (cf. CLAUDE.md section D).",,,,,,,,41b6b4669abe0f3e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-Python.ipynb,statut-epistemique,markdown,fr,16e8778ab95eef31,> **Statut épistémique** — **Sans verdict à ce jour** : aucune ligne de la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,16e8778ab95eef31,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-Python.ipynb,af095d92,markdown,fr,082dcd3c2b337787,"## Estimateurs disponibles (API close-form de `ict.causal_attribution`)
 
@@ -104759,7 +104758,9 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-49-JLensFideliteCrossTaille-Pytho
 - **La dynamique des catastrophes** sous perturbation, au-delà de la fidélité statique, est portée par l'**EPIC #8236**.
 - **Les carnets frères** : le tête-à-tête SAE↔J-Lens (ICT-24) et la géométrie factored (ICT-36) — ce carnet leur ajoute l'axe de la **taille du modèle**.
 ",,,,,,,,c31d8c32735a9a17,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-Dissociation-DehaeneF2-SelfReport-Python.ipynb,c00,markdown,fr,9fc420b805a18b2d,"# ICT -- Dissociation F2 Dehaene : le self-model survit-il au vidage du store etendu ?
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-Dissociation-DehaeneF2-SelfReport-Python.ipynb,c00,markdown,fr,b0ee629b020f064b,"# ICT -- Dissociation F2 Dehaene : le self-model survit-il au vidage du store etendu ?
+
+**Navigation** : [Index](README.md) | [Version C#](ICT-Dissociation-DehaeneF2-SelfReport-CSharp.ipynb)
 
 *See [#19343](https://github.com/jsboige/CoursIA/issues/19343) (T3 Dehaene F2 -- self-model minimal sans `extended_mind_store`), volet direct du test F2. Part of [#8182](https://github.com/jsboige/CoursIA/issues/8182) (carrefour iceberg x socle topos). Le volet **proxy** de la meme issue a ete livre par [#19345](https://github.com/jsboige/CoursIA/pull/19345) ; ce carnet porte le volet **direct** restant.*
 
@@ -104769,8 +104770,7 @@ Le F2 de Dehaene (Global Neuronal Workspace) pose que le **self-model est une SO
 
 Mesure sur substrat **synthetique numpy-only** (aucune trace GPU requise), sur les quatre graines pre-enregistrees `{0, 1, 7, 42}`.
 
-*Famille **dissociations** de la serie ICT : [case 1 -- s ⟂ π](../ICT-Dissociation-SaillancePregnance-Python.ipynb) | [case 2 -- p̂ auto-referentiel](../ICT-06b-Dissociation-PhatSelfReference-Python.ipynb).*
-",,,,,,,,9fc420b805a18b2d,,,,,,,,,,,,,,,
+*Famille **dissociations** de la serie ICT : [case 1 -- s ⟂ π](../ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb) | [case 2 -- p̂ auto-referentiel](../ICT-06b-Dissociation-PhatSelfReference-Python.ipynb).*",,,,,,,,b0ee629b020f064b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-Dissociation-DehaeneF2-SelfReport-Python.ipynb,c01,markdown,fr,26525729d240ebec,"> **Statut epistemique** -- **Mesure** (substrat synthetique). Verdict `F2_CONFIRMED_EXTENDED_REQUIRED` : le store etendu apporte une contribution **marginale significative** a la reconnaissance du self-model (delta = +0,289 contre un seuil pre-enregistre de 2*sigma_B = 0,073 ; 4 graines sur 4 dans le sens attendu). **Nuance mesuree, non masquee** : le regime B garde une reconnaissance **significative** (p < 0,02) -- le self-model **persiste** sans le store, plus faiblement. La conclusion porte sur ce modele synthetique, **pas** sur un LLM. Details : [matrice des dissociations](../../../../docs/ict/dissociations-matrix.md) et `ict/results/dehaene_f2_abc_results.json`.
 ",,,,,,,,26525729d240ebec,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-Dissociation-DehaeneF2-SelfReport-Python.ipynb,c02,markdown,fr,d6a53778cac9cceb,"## 1. Le probleme -- F2, prediction et falsification
@@ -111319,7 +111319,7 @@ MyIA.AI.Notebooks/IIT/IIT-05-Lentilles-et-Dissociations-CSharp.ipynb,cell-022,co
 //          les autres lisent periph_state, qui change d'un seed a l'autre.
 Dictionary<string, int>? table_robustesse = null; // TODO etudiant : dict {lentille: nb de seeds OUI sur 20}
 Console.WriteLine(""Exercice 3 a completer : tableau lentille -> OUI sur N/20 seeds"");",,,,,,,,978cc5c1cc6c6fc7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/IIT-05-Lentilles-et-Dissociations-CSharp.ipynb,cell-023,markdown,fr,1137c82733f09af6,"## À retenir
+MyIA.AI.Notebooks/IIT/IIT-05-Lentilles-et-Dissociations-CSharp.ipynb,cell-023,markdown,fr,ca65240171039e30,"## À retenir
 
 _Des lentilles, un même substrat, et des verdicts qui ne s'accordent pas : ce que ce carnet établit n'est pas qu'une théorie a raison, mais que chaque lentille est un instrument dont le domaine de validité se mesure._
 
@@ -111356,7 +111356,7 @@ Les trois exemples guidés du carnet, et la question que chacun laisse :
 **Suite logique (hors scope ce grain)** :
 - Lecture firsthand de Solms (affect, valence) et Joscha Bach (world-model, self-model) -- **dette explicite** mentionnee dans le grain #12215.
 - Six autres lentilles (IIT au sens strict, Integrated Information, Phenomenal Consciousness theories) pour completer le panorama.
-- Vers la serie ICT -- la question posee par ce grain (""l'angle dissociation merite-t-il une serie dediee ?"") a depuis une reponse partielle : les carnets [ICT-Dissociation-DehaeneF2-SelfReport-Python](./ICT-Series/lentilles/ICT-Dissociation-DehaeneF2-SelfReport-Python.ipynb) (self-model vs vidage du store etendu), [ICT-Dissociation-SaillancePregnance-Python](./ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb) (dissociation saillance / pregnance) et [ICT-06b-Dissociation-PhatSelfReference-Python](./ICT-Series/ICT-06b-Dissociation-PhatSelfReference-Python.ipynb) (boucle auto-referentielle p_hat) ; le pont IIT-GWT falsifiable est [ICT-24](./ICT-Series/lentilles/ICT-24-WorkspaceIgnition-Python.ipynb). Carte complete de la serie : [README ICT](./ICT-Series/README.md).",,,,,,,,1137c82733f09af6,,,,,,,,,,,,,,,
+- Vers la serie ICT -- la question posee par ce grain (""l'angle dissociation merite-t-il une serie dediee ?"") a depuis une reponse partielle : les carnets [ICT-Dissociation-DehaeneF2-SelfReport-Python](./ICT-Series/lentilles/ICT-Dissociation-DehaeneF2-SelfReport-Python.ipynb) (self-model vs vidage du store etendu), [ICT-08f-DissociationSaillancePregnance-Python](./ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb) (dissociation saillance / pregnance) et [ICT-06b-Dissociation-PhatSelfReference-Python](./ICT-Series/ICT-06b-Dissociation-PhatSelfReference-Python.ipynb) (boucle auto-referentielle p_hat) ; le pont IIT-GWT falsifiable est [ICT-24](./ICT-Series/lentilles/ICT-24-WorkspaceIgnition-Python.ipynb). Carte complete de la serie : [README ICT](./ICT-Series/README.md).",,,,,,,,ca65240171039e30,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/IIT-05-Lentilles-et-Dissociations-CSharp.ipynb,cell-024,markdown,fr,e044845fce34a958,"## Pour aller plus loin
 
 - Baars, B. J. (1988). *A Cognitive Theory of Consciousness*. Cambridge University Press. **RAPORTE**.
@@ -111861,7 +111861,7 @@ MyIA.AI.Notebooks/IIT/IIT-05-Lentilles-et-Dissociations-Python.ipynb,d6e38376,co
 table_robustesse = None  # TODO etudiant : dict {lentille: nb de seeds OUI sur 20}
 print('Exercice 3 a completer : tableau lentille -> OUI sur N/20 seeds')
 ",,,,,,,,89b3d45bd323dec1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/IIT-05-Lentilles-et-Dissociations-Python.ipynb,25f9a9c3,markdown,fr,76a93013f6573e01,"## À retenir
+MyIA.AI.Notebooks/IIT/IIT-05-Lentilles-et-Dissociations-Python.ipynb,25f9a9c3,markdown,fr,91c33449d424de2a,"## À retenir
 
 _Des lentilles, un même substrat, et des verdicts qui ne s'accordent pas : ce que ce carnet établit n'est pas qu'une théorie a raison, mais que chaque lentille est un instrument dont le domaine de validité se mesure._
 
@@ -111898,8 +111898,9 @@ Les trois exemples guidés du carnet, et la question que chacun laisse :
 **Suite logique (hors scope ce grain)** :
 - Lecture firsthand de Solms (affect, valence) et Joscha Bach (world-model, self-model) -- **dette explicite** mentionnee dans le grain #12215.
 - Six autres lentilles (IIT au sens strict, Integrated Information, Phenomenal Consciousness theories) pour completer le panorama.
-- Vers la serie ICT -- la question posee par ce grain (""l'angle dissociation merite-t-il une serie dediee ?"") a depuis une reponse partielle : les carnets  [ICT-Dissociation-DehaeneF2-SelfReport-Python](./ICT-Series/lentilles/ICT-Dissociation-DehaeneF2-SelfReport-Python.ipynb) (self-model vs vidage du store etendu),  [ICT-Dissociation-SaillancePregnance-Python](./ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb) (dissociation saillance / pregnance) et  [ICT-06b-Dissociation-PhatSelfReference-Python](./ICT-Series/ICT-06b-Dissociation-PhatSelfReference-Python.ipynb) (boucle auto-referentielle p_hat) ; le pont IIT-GWT falsifiable est  [ICT-24](./ICT-Series/lentilles/ICT-24-WorkspaceIgnition-Python.ipynb). Carte complete de la serie : [README ICT](./ICT-Series/README.md).
-- **Jumeau C#** → [IIT-05-Lentilles-et-Dissociations-CSharp](IIT-05-Lentilles-et-Dissociations-CSharp.ipynb) — le même carnet, porté en C#.",,,,,,,,76a93013f6573e01,,,,,,,,,,,,,,,
+- Vers la serie ICT -- la question posee par ce grain (""l'angle dissociation merite-t-il une serie dediee ?"") a depuis une reponse partielle : les carnets  [ICT-Dissociation-DehaeneF2-SelfReport-Python](./ICT-Series/lentilles/ICT-Dissociation-DehaeneF2-SelfReport-Python.ipynb) (self-model vs vidage du store etendu),  [ICT-08f-DissociationSaillancePregnance-Python](./ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb) (dissociation saillance / pregnance) et  [ICT-06b-Dissociation-PhatSelfReference-Python](./ICT-Series/ICT-06b-Dissociation-PhatSelfReference-Python.ipynb) (boucle auto-referentielle p_hat) ; le pont IIT-GWT falsifiable est  [ICT-24](./ICT-Series/lentilles/ICT-24-WorkspaceIgnition-Python.ipynb). Carte complete de la serie : [README ICT](./ICT-Series/README.md).
+- **Jumeau C#** → [IIT-05-Lentilles-et-Dissociations-CSharp](IIT-05-Lentilles-et-Dissociations-CSharp.ipynb) — le même carnet, porté en C#.
+- **Jumeau Rust** → [IIT-05-Lentilles-et-Dissociations-Rust](IIT-05-Lentilles-et-Dissociations-Rust.ipynb) — le même carnet, porté en Rust.",,,,,,,,91c33449d424de2a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/IIT-05-Lentilles-et-Dissociations-Python.ipynb,d046143c,markdown,fr,c66583e11a8713d2,"## Pour aller plus loin
 
 - Baars, B. J. (1988). *A Cognitive Theory of Consciousness*. Cambridge University Press. **RAPORTE**.

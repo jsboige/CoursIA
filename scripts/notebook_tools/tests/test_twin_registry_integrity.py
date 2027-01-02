@@ -36,11 +36,13 @@ yaml = pytest.importorskip("yaml")
 # Source unique de verite : le loader de check_twin_parity (evite de dupliquer
 # la logique d'agregation du repertoire file-per-entry).
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import check_twin_parity as _ctp  # noqa: E402
 from check_twin_parity import (
     load_registry, _slug, _latest_audit, _content_sha, verify_recorded_sha,
     update_pair, surgical_rebaseline, migrate_registry_files_per_audit,
     _audit_filename, _AUDIT_LANE_SLUG_MAX, REBASELINE_TEMPLATE,
 )  # noqa: E402
+from jumeaux.twin_pairs_layout import AUDIT_NAME_RE, discover_fiches  # noqa: E402
 
 REGISTRY_DIR = Path(__file__).resolve().parents[1] / "twin_pairs.d"
 SCHEMA = REGISTRY_DIR / "_schema.yaml"
@@ -136,8 +138,12 @@ def _sha_valide(rec: dict, key: str) -> bool:
 
 
 def _pair_files() -> list[Path]:
-    """Tous les fichiers *.yaml non `_`-prefixes (un fichier = une paire)."""
-    return sorted(p for p in REGISTRY_DIR.glob("*.yaml") if not p.name.startswith("_"))
+    """Fiches du registre (un fichier = une paire), plate ou miroir (#31742).
+
+    `discover_fiches` rend les descripteurs a n'importe quelle profondeur et
+    ecarte les fichiers d'audit par nom et la documentation `_`-prefixee.
+    """
+    return list(discover_fiches(REGISTRY_DIR))
 
 
 class _DupKeyLoader(yaml.SafeLoader):
@@ -185,22 +191,64 @@ def test_no_duplicate_pair_names():
     assert not dupes, f"noms de paires dupliques : {dupes}"
 
 
-def test_no_duplicate_notebook_paths():
-    """Un notebook ne doit apparaitre que dans une seule paire."""
-    seen: dict[str, str] = {}
+def _relation_path_collisions(entries: list[dict]) -> list[str]:
+    """Refuse les doublons de relation sans interdire plusieurs variantes.
+
+    Un même notebook peut être relié à plusieurs variantes de sa famille
+    (par exemple un port C# et un jumeau natif). En revanche, une relation
+    identique ne peut pas être enregistrée deux fois, ni un notebook partagé
+    entre des familles différentes.
+    """
+    path_families: dict[str, set[str]] = {}
+    relations: dict[tuple[str, frozenset[str]], str] = {}
     collisions = []
-    for entry in _entries():
-        # rust (#27098 organe 1) : conditionnel -- les paires binaires n'ont pas la cle,
-        # et un path absent ne compte pas comme doublon (garder None hors de ``seen``).
-        for side in ("python", "csharp", "rust"):
-            path = entry.get(side)
-            if not path:
-                continue
-            if path in seen:
-                collisions.append(f"{path} : {seen[path]} et {entry.get('name')}")
-            else:
-                seen[path] = entry.get("name", "?")
-    assert not collisions, "notebooks enregistres deux fois : " + "; ".join(collisions)
+    for entry in entries:
+        name = entry.get("name", "?")
+        family = entry.get("family", "?")
+        paths = [entry.get(side) for side in ("python", "csharp", "rust")
+                 if entry.get(side)]
+        if len(paths) != len(set(paths)):
+            collisions.append(f"{name} : un notebook apparait plusieurs fois dans la relation")
+        relation = (family, frozenset(paths))
+        previous = relations.setdefault(relation, name)
+        if previous != name:
+            collisions.append(f"relation {sorted(paths)} : {previous} et {name}")
+        for path in paths:
+            families = path_families.setdefault(path, set())
+            if families and family not in families:
+                collisions.append(
+                    f"{path} : familles distinctes {sorted(families)} et {family}"
+                )
+            families.add(family)
+    return collisions
+
+
+def test_no_duplicate_notebook_paths():
+    """Les variantes partagent un notebook seulement dans des relations distinctes."""
+    collisions = _relation_path_collisions(_entries())
+    assert not collisions, "relations de notebooks en collision : " + "; ".join(collisions)
+
+
+def test_path_partage_entre_variantes_distinctes_est_accepte():
+    """Un même carnet peut avoir plusieurs variantes dans la même famille."""
+    entries = [
+        {"name": "Pair A", "family": "Probas", "python": "shared.ipynb",
+         "csharp": "native.ipynb"},
+        {"name": "Pair B", "family": "Probas", "python": "shared.ipynb",
+         "csharp": "port.ipynb"},
+    ]
+    assert _relation_path_collisions(entries) == []
+
+
+def test_path_partage_entre_familles_distinctes_reste_refuse():
+    """Le partage accidentel d'un carnet entre familles distinctes reste rouge."""
+    entries = [
+        {"name": "Pair A", "family": "Probas", "python": "shared.ipynb",
+         "csharp": "a.ipynb"},
+        {"name": "Pair B", "family": "Decision", "python": "shared.ipynb",
+         "csharp": "b.ipynb"},
+    ]
+    assert _relation_path_collisions(entries)
 
 
 def test_required_keys_present():
@@ -386,11 +434,18 @@ def test_one_file_per_pair_and_slug_roundtrip():
         f"{len(files)} fichiers pour {len(_entries())} entrees (un fichier par paire attendu)"
     )
     seen_files = set()
+    by_stem = {p.stem: p for p in files}
     for entry in _entries():
         name = entry.get("name", "?")
-        expected = REGISTRY_DIR / f"{_slug(name)}.yaml"
-        assert expected.exists(), f"fichier attendu manquant pour {name!r} : {expected.name}"
-        seen_files.add(expected.name)
+        # Plate (`twin_pairs.d/<slug>.yaml`) ou miroir (#31742,
+        # `twin_pairs.d/<famille>/<slug>.yaml`) : la fiche se localise par
+        # son slug dans la decouverte, jamais par un chemin plat suppose.
+        matches = [f for f in files if f.stem == _slug(name)]
+        assert len(matches) == 1, (
+            f"fiche attendue manquante ou ambigue pour {name!r} "
+            f"(slug {_slug(name)!r}) : {len(matches)} occurrence(s)"
+        )
+        seen_files.add(matches[0])
     assert len(seen_files) == len(files), "doublon de fichiers de paires"
 
 
@@ -413,7 +468,7 @@ def test_audit_filenames_bounded_for_windows():
     prefixe fixe (repo + `twin_pairs.d/<pair-slug>/` + `<idx:04d>-<date>-`)
     consomme deja ~100 chars, d'ou la borne sur la part lane du nom."""
     max_name = 4 + 1 + 10 + 1 + _AUDIT_LANE_SLUG_MAX + len(".yaml")
-    for f in REGISTRY_DIR.glob("*/*.yaml"):
+    for f in (p for p in REGISTRY_DIR.rglob("*.yaml") if AUDIT_NAME_RE.match(p.name)):
         assert len(f.name) <= max_name, (
             f"nom de fichier d'audit trop long ({len(f.name)} > {max_name}) : {f.name}"
         )
@@ -453,10 +508,16 @@ def test_audit_index_unique_and_no_identical_duplicates_per_pair():
 
     bad_index: list[str] = []
     bad_dup: list[str] = []
-    for pair_dir in sorted(p for p in REGISTRY_DIR.iterdir() if p.is_dir()):
+    # Repertoires d'audits, plate ou miroir (#31742) : un dossier de famille
+    # n'est pas une paire -- on groupe par repertoire reellement porteur de
+    # fichiers d'audit (nom `NNNN-20YY-...`), a n'importe quelle profondeur.
+    audit_dirs = sorted(
+        {f.parent for f in REGISTRY_DIR.rglob("*.yaml") if AUDIT_NAME_RE.match(f.name)}
+    )
+    for pair_dir in audit_dirs:
         seen_idx: dict[str, str] = {}
         seen_digest: dict[str, str] = {}
-        for f in sorted(pair_dir.glob("*.yaml")):
+        for f in sorted(p for p in pair_dir.glob("*.yaml") if AUDIT_NAME_RE.match(p.name)):
             idx = f.name.split("-", 1)[0]
             prev = seen_idx.setdefault(idx, f.name)
             if prev != f.name:

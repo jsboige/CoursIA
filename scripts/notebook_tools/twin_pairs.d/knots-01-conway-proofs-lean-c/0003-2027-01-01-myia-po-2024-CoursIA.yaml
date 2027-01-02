@@ -1,0 +1,10 @@
+date: '2027-01-01'
+by: myia-po-2024:CoursIA
+python_sha: eb10a86b0feda4c486d11d6a5eec99d614c85216
+csharp_sha: dd2ed7007093bf756086c5a7ed0c2d4f87267bb0
+content_python_sha: 4472012a38af1a0c8045b52768d6bcf97fd8aa9848c10b0a57fdeaeb0a126126
+content_csharp_sha: 2234fd7d3b432fbded4444978307fe2ccd2d6c55ad1e34a9e73c2568c752efce
+reason: 'Reperents reecrits vers la sous-serie InformationQuantique (#29533) : markdown
+  et liens de navigation seulement, aucune cellule de code, aucune sortie et aucun
+  execution_count modifies.'
+audit_kind: manual

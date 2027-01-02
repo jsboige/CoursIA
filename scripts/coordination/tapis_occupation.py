@@ -148,9 +148,17 @@ def marques_pr(prs_ou_index, lane: str) -> dict[int, str]:
 
     `{numero: "occupee:#28054"}`. La PR de la lane elle-meme n'occupe pas :
     c'est elle qui doit porter sa propre issue au merge (P0).
+
+    **La regle est locale** (#35798, tranche 2) : l'occupation se decide sur
+    les **references legitimes** des PRs recues, quel que soit l'index
+    transmis -- la qualification indexait sur toutes les mentions `#N` : une
+    issue *parlee* en parait occupee (253 contre 110 sur les 133 PRs).
     """
-    index = (prs_ou_index if isinstance(prs_ou_index, dict)
-             else prs_par_issue(prs_ou_index))
+    if isinstance(prs_ou_index, dict):
+        recus = [pr for prs in prs_ou_index.values() for pr in prs]
+        index = prs_par_issue(recus)
+    else:
+        index = prs_par_issue(prs_ou_index)
     marques: dict[int, str] = {}
     for num, prs in index.items():
         autres = [pr for pr in prs if lane_de_pr(pr) != lane]

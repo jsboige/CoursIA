@@ -82,6 +82,10 @@ RC_FINDING = 1
 RC_INSTRUMENT = 2
 
 STDLIB_PY = getattr(sys, "stdlib_module_names", frozenset())
+#: Une crate Rust declaree en tete de carnet : `:dep nom = ...`. Le nom peut
+#: porter un tiret (`num-rational`) : il est alors ecrit avec des SOULIGNES
+#: dans le code (`num_rational::Ratio`) (#36447).
+DEP_CRATE = re.compile(r"^\s*:dep\s+([A-Za-z_][A-Za-z0-9_-]*)", re.M)
 MOTEUR_STD = {
     "python": "bibliotheque standard Python",
     "csharp": "bibliotheque de classes .NET",
@@ -212,12 +216,17 @@ def moteurs_du_code(langage: str, src: str) -> dict:
     """
     cote = (langage or "").strip().lower()
     if cote.startswith("rust") or ":dep " in src:
-        crates = sorted(set(re.findall(r"^\s*:dep\s+([A-Za-z_][A-Za-z0-9_]*)", src, re.M)))
+        crates = sorted(set(DEP_CRATE.findall(src)))
         crates = [c for c in crates if c != "myia_nb"]  # aide d'affichage du depot
         entrees = {}
         for crate in crates:
-            trouve = re.search(rf"\b{re.escape(crate)}::([A-Za-z_][A-Za-z0-9_:]*)", src)
-            entrees[crate] = f"{crate}::{trouve.group(1)}" if trouve else crate
+            # Une crate a tiret s'ecrit avec des soulignes dans le code
+            # (`num-rational` -> `num_rational::Ratio`) : le point d'entree
+            # nomme le chemin REELLEMENT utilise, jamais le nom tronque
+            # (`num`), qui ne se trouve dans aucun carnet (#36447).
+            ident = crate.replace("-", "_")
+            trouve = re.search(rf"\b{re.escape(ident)}::([A-Za-z_][A-Za-z0-9_:]*)", src)
+            entrees[crate] = f"{ident}::{trouve.group(1)}" if trouve else ident
         return {"engine": ", ".join(crates) if crates else MOTEUR_STD["rust"],
                 "entry": ", ".join(entrees.values()) if entrees
                 else "implementation ecrite dans le carnet (aucun moteur externe)",
@@ -372,19 +381,62 @@ def ecrire(repo_root: Path, rust: str, note: str | None, by: str,
         chemin, avant = fiche
         if note not in (avant.get("known_differences") or []):
             brut = chemin.read_bytes()
-            patche = patch_pair(brut, rust, note)
+            # Une fiche qui porte deja `engines.rust` sans la cle `rust:` de
+            # premier niveau nomme un moteur Rust pour un cote qu'elle ne
+            # declare pas : c'est un conflit a trancher a la main, pas une
+            # valeur a ecraser (#36447).
+            moteurs_avant = avant.get("engines")
+            if isinstance(moteurs_avant, dict) and "rust" in moteurs_avant:
+                raise Refus(
+                    f"{chemin} porte deja `engines.rust` sans la cle `rust:` "
+                    f"de premier niveau : la fiche nomme un moteur Rust "
+                    f"(ecrit : {json.dumps(moteurs_avant['rust'], ensure_ascii=False)}) "
+                    f"pour un cote qu'elle ne declare pas. L'organe n'ecrase pas "
+                    f"cette valeur : ajouter a la main `rust: {rust}` (le carnet "
+                    f"de ce cote) ou corriger `engines.rust` a la main")
+            # Une fiche qui porte un bloc `engines:` exige un moteur pour chaque
+            # cote declare (#34219) : `engines.rust` se lit dans le carnet, comme
+            # pour une paire neuve (#36429).
+            engines_rust = (_moteur_du_carnet(repo_root, rust)
+                            if avant.get("engines") is not None else None)
+            if avant.get("engines") is not None and engines_rust is None:
+                raise Refus(f"carnet Rust introuvable ({rust}) : le moteur de "
+                            "`engines.rust` ne peut pas etre lu")
+            patche = patch_pair(brut, rust, note, engines_rust)
+            # L'essai a blanc compare la fiche PATCHEE EN MEMOIRE : le fichier
+            # sur le disque n'est pas ecrit, le relire verrait l'ancienne
+            # version et signalerait un ecart qui n'existe pas (#36429).
+            apres = _entree_dans_texte(patche.decode("utf-8", errors="replace"), python)
+            if apres is None:
+                raise InstrumentError(f"fiche illisible apres patch : {chemin}")
+            if engines_rust is not None and \
+                    (apres.get("engines") or {}).get("rust") != engines_rust:
+                raise Refus(
+                    f"`engines.rust` n'a pas pu etre ecrit dans {chemin} (bloc "
+                    "`engines:` inline) : ajouter a la main la ligne "
+                    f"`rust: {json.dumps(engines_rust, ensure_ascii=False)}` sous `engines:`")
+            ecarts = _ecarts(avant, apres, rust, note, engines_rust)
+            if ecarts:
+                raise InstrumentError(f"ecart inattendu dans {chemin} : {ecarts}")
+            erreurs = _fiche_conforme(apres)
+            if erreurs:
+                # La valeur lue ne passe pas le schema de la fiche (par exemple
+                # `same-engine` declare et deux crates cote Rust) : elle est
+                # nommee pour un geste a la main -- l'organe n'invente pas une
+                # valeur qui conviendrait (#36447).
+                lu = (f" ; `engines.rust` lu dans le carnet : "
+                      f"{json.dumps(engines_rust, ensure_ascii=False)} -- a ecrire "
+                      "a la main avec une valeur conforme au schema, ou a decider "
+                      "en revoyant `implementation_independence`"
+                      if engines_rust is not None else "")
+                raise Refus(f"fiche non conforme apres l'ajout du cote Rust "
+                            f"({'; '.join(erreurs)}){lu} : {chemin}")
             if not dry_run:
                 chemin.write_bytes(patche)
-            apres = _relire(chemin, python)
-            if apres is None:
-                if not dry_run:
+                relue = _relire(chemin, python)
+                if relue is None or relue != apres:
                     chemin.write_bytes(brut)
-                raise InstrumentError(f"fiche illisible apres ecriture : {chemin}")
-            ecarts = _ecarts(avant, apres, rust, note)
-            if ecarts:
-                if not dry_run:
-                    chemin.write_bytes(brut)
-                raise InstrumentError(f"ecart inattendu dans {chemin} : {ecarts}")
+                    raise InstrumentError(f"fiche relue differente apres ecriture : {chemin}")
             return {"action": "add-rust", "rust": rust, "fiche": str(chemin),
                     "python": python, "csharp": csharp, "note": note}
         return {"action": "deja-declare", "rust": rust, "fiche": str(chemin)}
@@ -432,11 +484,11 @@ def _destination(twin_dir: Path, nom: str) -> Path:
     return twin_dir / f"{slug_fiche}.yaml"
 
 
-def _relire(chemin: Path, python: str) -> dict | None:
-    """L'entree de la fiche qui declare ce jumeau Python, relue du disque."""
+def _entree_dans_texte(texte: str, python: str) -> dict | None:
+    """L'entree de la fiche qui declare ce jumeau Python, lue depuis son texte."""
     try:
-        data = yaml.safe_load(chemin.read_text(encoding="utf-8"))
-    except (yaml.YAMLError, OSError, UnicodeDecodeError):
+        data = yaml.safe_load(texte)
+    except yaml.YAMLError:
         return None
     if isinstance(data, dict):
         data = [data]
@@ -448,13 +500,39 @@ def _relire(chemin: Path, python: str) -> dict | None:
     return None
 
 
-def _ecarts(avant: dict, apres: dict, rust: str, note: str) -> list[str]:
+def _relire(chemin: Path, python: str) -> dict | None:
+    """L'entree de la fiche qui declare ce jumeau Python, relue du disque."""
+    try:
+        texte = chemin.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+    return _entree_dans_texte(texte, python)
+
+
+def _moteur_du_carnet(repo_root: Path, rust: str) -> dict | None:
+    """`engines.rust` lu dans le carnet (meme source que `_fiche_neuve`)."""
+    chemin = repo_root / rust
+    if not chemin.is_file():
+        return None
+    moteurs = faits_carnet(chemin)["moteurs"]
+    return {"engine": moteurs["engine"], "entry": moteurs["entry"]}
+
+
+def _ecarts(avant: dict, apres: dict, rust: str, note: str,
+            engines_rust: dict | None = None) -> list[str]:
     """Ecarts entre l'entree avant et apres ecriture (hors `rust:` et la note)."""
     ecarts = []
     for cle in sorted(set(avant) | set(apres)):
         if cle == "rust":
             if apres.get(cle) != rust:
                 ecarts.append(f"rust: {apres.get(cle)!r} au lieu de {rust!r}")
+            continue
+        if cle == "engines":
+            attendu = dict(avant.get(cle) or {})
+            if engines_rust is not None:
+                attendu["rust"] = engines_rust
+            if apres.get(cle) != attendu:
+                ecarts.append(f"engines : {apres.get(cle)!r} au lieu de {attendu!r}")
             continue
         if cle == "known_differences":
             differences = list(avant.get(cle) or [])

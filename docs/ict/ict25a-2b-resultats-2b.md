@@ -432,7 +432,18 @@ fichiers de pilotes qui l'ont produit, et ces empreintes diffèrent d'une jambe
 | `N` du 2026-11-20 (§2) | `5358e9f20ec2…` | `ff700d20d1e9…` | `d658cc0a3d46…` | `220d9610` | 617,42 | **non declare** — établi par le contrôle du pas 0 (§8.2) |
 | `I` du 2026-12-14 (§7) | `d015cb363a55…` | `ff700d20d1e9…` | `5df476fb02ca…` | `88abd6d0` | 621,47 | **non declare** — établi par le contrôle du pas 0 (§8.2) |
 | `I` et `N` du 2026-12-31, **sans** fermeture (témoin) | `d015cb363a55…` | `571d17983f3f…` | `883d1a4a60a3…` | `364edeb8` | 621,47 | sans fermeture du bloc de raisonnement |
-| `I` et `N` du 2026-12-31, **avec** fermeture (ici) | `226c2ec534fb…` | `71b13f4d4424…` | `883d1a4a60a3…` | `53dd3489d4da` | 621,47 | **fermeture** (`protocol.think_close: true`) |
+| `I` du 2026-12-31, **avec** fermeture (ici) | `226c2ec534fb…` | `71b13f4d4424…` | `883d1a4a60a3…` | `53dd3489d4da` | 621,47 | **fermeture** (`protocol.think_close: true`) |
+| `N` du 2026-12-31, **avec** fermeture (ici) | `226c2ec534fb…` | `71b13f4d4424…` | `883d1a4a60a3…` | `4b8dbf5ab361` | 621,47 | **fermeture** (`protocol.think_close: true`) |
+
+**Les deux bras de la configuration « avec fermeture » ne portent pas la même
+révision**, et c'est mesuré : `env.git.sha` vaut `53dd3489d4da` dans la capture
+du bras `I` et `4b8dbf5ab361` dans celle du bras `N` (`dirty: false` dans les
+deux). L'appariement tient malgré cet écart : `53dd3489d4da` est l'**ancêtre**
+de `4b8dbf5ab361` (`git merge-base --is-ancestor` vrai) et, entre ces deux
+révisions, `git diff --name-status -M` ne rend que **six renommages** de
+fichiers de résultats dans `runs/`, **aucun fichier `.py`** — donc aucune ligne
+de code ne change entre les deux bras. Les empreintes des pilotes
+enregistrées dans les deux captures sont identiques (§8.2).
 
 Les quatre configurations ne partagent pas toutes la même empreinte de
 pilotes. Comparer un bras d'une configuration à l'autre ne permet donc pas,
@@ -524,8 +535,13 @@ enregistrées dans la capture du bras `I` et dans celle du bras `N` sont
 **identiques entre les deux bras**, et identiques au recalcul fait sur l'arbre
 au moment de la lecture (`sha256` recalculé sur `ict25a_scaleup_grpo.py`,
 `ict25_records.py`, `ict25_arms.py` : `226c2ec5…`, `71b13f4d…`,
-`883d1a4a…`). Les deux captures portent le même `env.git.sha` (`53dd3489d4d`,
-`dirty: false`) et le même `env.cuda`. Les artefacts du jour sont postérieurs à
+`883d1a4a…`). Les deux captures portent le même `dirty: false` et le même
+`env.cuda`, mais **des `env.git.sha` différents** : `53dd3489d4da` pour le bras
+`I`, `4b8dbf5ab361` pour le bras `N` (§8.1). L'appariement tient malgré cet
+écart : `53dd3489d4da` est l'ancêtre de `4b8dbf5ab361`, et entre ces deux
+révisions seuls des fichiers de résultats sont renommés — aucune ligne de code
+ne change, et les empreintes des pilotes sont identiques entre les deux
+captures. Les artefacts du jour sont postérieurs à
 #32143 : leur `env.pilot` décrit les fichiers effectivement employés (point
 d'entrée et modules importés), et non le runner historique de l'arbre du
 module.

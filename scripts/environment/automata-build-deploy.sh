@@ -24,7 +24,7 @@
 #   --force        Rebuild even if .deploy/ already looks complete.
 #
 # Mirrors scripts/environment/z3-build-deploy.sh (Z3.Linq fork). See #2979 step 6.
-# See: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb (cell 1)
+# See: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb (cell 1)
 
 set -euo pipefail
 
@@ -57,7 +57,7 @@ done
 # scripts/environment/), mirroring the .ps1 default.
 if [[ -z "$SUBMODULE_DIR" ]]; then
   SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-  SUBMODULE_DIR="$SCRIPT_DIR/../../MyIA.AI.Notebooks/SymbolicAI/SMT/Automata"
+  SUBMODULE_DIR="$SCRIPT_DIR/../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Automata"
 fi
 
 printf '%s=== Automata Fork Build for CoursIA SymbolicAI ===%s\n' "$C_CYAN" "$C_RESET"

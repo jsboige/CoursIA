@@ -294,6 +294,66 @@
           transform: text
         csharp:
           absent: "La cellule C# 11 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c11_counter1
+      description: "Ligne de compteur (coups forcés) de la cellule 11, p = 0.00, écrite à la main pour #36410"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m:^[ \\t]*(bloc\\ 5×5,\\ p\\ =\\ 0\\.00\\ \\ \\->\\ \\ coups\\ C\\ forcés\\ chez\\ AllD\\ :\\ 0\\ ;\\ coups\\ D\\ forcés\\ chez\\ TFT\\ :\\ 0)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "(?m:^[ \\t]*(bloc\\ 5×5,\\ p\\ =\\ 0\\.00\\ \\ \\->\\ \\ coups\\ C\\ forcés\\ chez\\ AllD\\ :\\ 0\\ ;\\ coups\\ D\\ forcés\\ chez\\ TFT\\ :\\ 0)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 13 imprime les compteurs dans un autre format (sans le préfixe « bloc 5×5, p = ... -> ») et avec les valeurs de son propre générateur (0 ; 0) : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c11_counter2
+      description: "Ligne de compteur (coups forcés) de la cellule 11, p = 0.01, écrite à la main pour #36410"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m:^[ \\t]*(bloc\\ 5×5,\\ p\\ =\\ 0\\.01\\ \\ \\->\\ \\ coups\\ C\\ forcés\\ chez\\ AllD\\ :\\ 517\\ ;\\ coups\\ D\\ forcés\\ chez\\ TFT\\ :\\ 3743)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "(?m:^[ \\t]*(bloc\\ 5×5,\\ p\\ =\\ 0\\.01\\ \\ \\->\\ \\ coups\\ C\\ forcés\\ chez\\ AllD\\ :\\ 517\\ ;\\ coups\\ D\\ forcés\\ chez\\ TFT\\ :\\ 3743)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 13 imprime les compteurs dans un autre format (sans le préfixe « bloc 5×5, p = ... -> ») et avec les valeurs de son propre générateur (536 ; 3787) : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c11_counter3
+      description: "Ligne de compteur (coups forcés) de la cellule 11, p = 0.02, écrite à la main pour #36410"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m:^[ \\t]*(bloc\\ 5×5,\\ p\\ =\\ 0\\.02\\ \\ \\->\\ \\ coups\\ C\\ forcés\\ chez\\ AllD\\ :\\ 881\\ ;\\ coups\\ D\\ forcés\\ chez\\ TFT\\ :\\ 8401)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "(?m:^[ \\t]*(bloc\\ 5×5,\\ p\\ =\\ 0\\.02\\ \\ \\->\\ \\ coups\\ C\\ forcés\\ chez\\ AllD\\ :\\ 881\\ ;\\ coups\\ D\\ forcés\\ chez\\ TFT\\ :\\ 8401)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 13 imprime les compteurs dans un autre format (sans le préfixe « bloc 5×5, p = ... -> ») et avec les valeurs de son propre générateur (1087 ; 8243) : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c11_counter4
+      description: "Ligne de compteur (coups forcés) de la cellule 11, p = 0.05, écrite à la main pour #36410"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m:^[ \\t]*(bloc\\ 5×5,\\ p\\ =\\ 0\\.05\\ \\ \\->\\ \\ coups\\ C\\ forcés\\ chez\\ AllD\\ :\\ 2617\\ ;\\ coups\\ D\\ forcés\\ chez\\ TFT\\ :\\ 21756)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "(?m:^[ \\t]*(bloc\\ 5×5,\\ p\\ =\\ 0\\.05\\ \\ \\->\\ \\ coups\\ C\\ forcés\\ chez\\ AllD\\ :\\ 2617\\ ;\\ coups\\ D\\ forcés\\ chez\\ TFT\\ :\\ 21756)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 13 imprime les compteurs dans un autre format (sans le préfixe « bloc 5×5, p = ... -> ») et avec les valeurs de son propre générateur (3024 ; 21687) : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
     - id: c14_text
       description: "Sortie de la cellule 14, texte identique au jumeau Python"
       tolerance: 0

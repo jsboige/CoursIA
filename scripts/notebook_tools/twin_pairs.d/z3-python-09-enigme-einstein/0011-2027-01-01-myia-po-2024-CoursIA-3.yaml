@@ -1,0 +1,12 @@
+date: '2027-01-01'
+by: myia-po-2024:CoursIA-3
+python_sha: 2404756bafae6355e4dbd64caaa06f441238d234
+csharp_sha: a9f87e4016c6f2106d62cb2ff1f8a307e0caf7af
+content_python_sha: b618b70a29dac6c3c9ba3231a37bca10d4b6a294cf7b059fb869f11f508ec27f
+content_csharp_sha: 50267e7ab27d494fb9865c4b73c67e6536bb95276ef52151a914ac09b1e4cfbc
+rust_sha: 83cca0db21becdbed5f0f91bf45349e8735db27d
+content_rust_sha: df1af2e92807b44fe60278935ed48c2fa32ce17b83614daed962c3a6cde099cd
+reason: '2027-01-01 (#32231) : premiere attestation du cote Rust, ajoute au registre
+  au renommage de la serie en SolveursSMT. Sorties des editions comparees cellule a
+  cellule ; le detail est dans known_differences.'
+audit_kind: manual

@@ -19,10 +19,14 @@ elle est la trace des cas deja arbitres.
 from __future__ import annotations
 
 import re
+import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 REGISTRY_DIR = REPO_ROOT / "scripts" / "notebook_tools" / "twin_pairs.d"
+sys.path.insert(0, str(REPO_ROOT / "scripts" / "notebook_tools" / "jumeaux"))
+
+from twin_pairs_layout import discover_fiches  # noqa: E402
 
 #: Entrees dont le cote C# est un carnet `*-From-Scratch-CSharp.ipynb`,
 #: arbitrees une a une (nom de fichier de la fiche).
@@ -45,7 +49,7 @@ _SIDE_RE = re.compile(r"^  (python|rust|csharp):\s*(\S+)\s*$", re.MULTILINE)
 def load_registry_entries(registry_dir: Path = REGISTRY_DIR) -> list[tuple[str, dict[str, str]]]:
     """Chaque fiche du registre : (nom de fichier, cotes python/rust/csharp)."""
     entries = []
-    for path in sorted(registry_dir.glob("*.yaml")):
+    for path in discover_fiches(registry_dir):
         sides: dict[str, str] = {}
         for name, value in _SIDE_RE.findall(path.read_text(encoding="utf-8")):
             sides.setdefault(name, value)

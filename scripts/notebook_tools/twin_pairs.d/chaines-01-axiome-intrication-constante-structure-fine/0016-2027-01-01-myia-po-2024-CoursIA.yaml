@@ -1,0 +1,13 @@
+date: '2027-01-01'
+by: myia-po-2024:CoursIA
+python_sha: c5ead44bacb714a611ed0cc83779ab52774b1dee
+csharp_sha: 97ad72f05219f8573052ceec8cdb96b91870200e
+content_python_sha: abc1152f3578df0ae69c69f6feb8f595c973187767dabcea19198d11e10943e3
+content_csharp_sha: 47b87bd708c4cdea38a23fb3665563482a6774bf2029dfc580d93a54e31e52d0
+rust_sha: 4b9f48ab05c017b8694643202319d01fbeb0bb27
+content_rust_sha: 328514a760f240c781b58ea1a095f1b69126d8a51761422b12bd21540cad93b7
+reason: 'Rattachement au nouvel emplacement des Lean-13 (#29533) : cellule 27, edition
+  markdown identique sur les trois cotes (meme source avant et apres sur Python, C#
+  et Rust) ; aucun code, aucune sortie, aucun execution_count modifie. Le reste de
+  la parite est celui de l''attestation du meme jour, non relu.'
+audit_kind: manual

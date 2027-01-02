@@ -159,7 +159,7 @@ Les carnets s'ouvrent depuis un clone du dépôt, sans les déplacer : plusieurs
 | Toutes les versions C# | Le noyau .NET Interactive | Voir le [README de la série](../README.md) pour la mise en place. Les paquets NuGet sont restaurés à la première exécution : prévoir un accès réseau. |
 | Étapes 1, 2, 3, 5 et 7 (C#) | Choco-solver | La bibliothèque, précompilée pour .NET, est fournie dans ce dossier (`org.chocosolver.solver.dll`) ; le runtime IKVM est restauré par NuGet. |
 | Étapes 4, 6 et 8 (C#) | OR-Tools | Liaison .NET restaurée par NuGet. |
-| Étape 10 (C#) | Z3 | Paquet `Microsoft.Z3`, et chargeur de bibliothèque native partagé [`Z3NativeLoader.cs`](../../SymbolicAI/SMT/Z3-API/Z3NativeLoader.cs). |
+| Étape 10 (C#) | Z3 | Paquet `Microsoft.Z3`, et chargeur de bibliothèque native partagé [`Z3NativeLoader.cs`](../../SymbolicAI/SolveursSMT/Z3/Z3NativeLoader.cs). |
 | Étape 6, appel réel au modèle de langage (facultatif) | Variables d'environnement `VLLM_BASE_URL` et `VLLM_API_KEY`, et au besoin `VLLM_MODEL` | Elles désignent un service de complétion de chat joignable en HTTP. Sans elles, la cellule l'indique et la suite s'appuie sur l'exemple de référence. |
 | Étape 4, version Rust | Le kernel evcxr, la crate `cp_sat` et OR-Tools C++ installé (`ORTOOLS_PREFIX=/opt/ortools`, `RUSTFLAGS='-Clink-arg=-lprotobuf'`) | La crate lie le moteur natif : l'exécution se fait sous Linux/WSL ; l'archive C++ d'OR-Tools pour Windows n'a pas été essayée. Voir la première cellule du carnet Rust, et la [recette d'installation d'OR-Tools C++](../../../docs/reference/kernels-runtime.md#bibliothèques-natives--z3-or-tools-highs). |
 
@@ -174,7 +174,7 @@ Les figures de cette page sont des sorties d'exécution extraites des carnets et
 La programmation par contraintes n'est pas un paradigme isolé : elle partage ses fondations avec deux familles voisines, qui attaquent le même problème déclaratif sous un autre angle.
 
 - **SAT** (satisfiabilité booléenne) : décider si une formule propositionnelle admet un modèle ; solveurs DPLL puis CDCL.
-- **SMT** (SAT modulo théories) : SAT enrichi de théories — arithmétique, tableaux, vecteurs de bits, chaînes ; voir la série [Z3-Linq2Z3](../../SymbolicAI/SMT/Z3-Linq2Z3/README.md).
+- **SMT** (SAT modulo théories) : SAT enrichi de théories — arithmétique, tableaux, vecteurs de bits, chaînes ; voir la série [Z3-Linq2Z3](../../SymbolicAI/SolveursSMT/Z3-Linq2Z3/README.md).
 - **CP** (programmation par contraintes) : domaines finis, contraintes globales, propagation ; c'est cette partie.
 
 Bardin, S., Bjørner, N. & Cadar, C. (2019), *Bringing CP, SAT and SMT together: Next Challenges in Constraint Solving* (Dagstuhl Seminar 19062), Dagstuhl Reports 9(2):27 — [doi:10.4230/DagRep.9.2.27](https://doi.org/10.4230/DagRep.9.2.27) — est la référence commune qui pose ce pont. C'est un rapport de séminaire, ni tutoriel ni article de recherche : il cartographie ce que les trois communautés partagent déjà et leurs angles morts.
@@ -193,7 +193,7 @@ La partie illustre ce pont dans le code, à deux endroits. L'étape 6 décrit la
 
 - [Partie 3 : Cas pratiques](../Part3-Cas-pratiques/README.md) met ces techniques au travail sur des problèmes complets.
 - [Sudoku](../../Sudoku/README.md) est une application directe de la résolution par contraintes.
-- [Z3-Linq2Z3](../../SymbolicAI/SMT/Z3-Linq2Z3/README.md) prolonge l'étape 10 du côté SMT, en C#.
+- [Z3-Linq2Z3](../../SymbolicAI/SolveursSMT/Z3-Linq2Z3/README.md) prolonge l'étape 10 du côté SMT, en C#.
 - [Planners](../../SymbolicAI/Planners/README.md) et [Tweety](../../SymbolicAI/Tweety/README.md) poursuivent le raisonnement déclaratif vers la planification et la logique formelle.
 - [Infer](../../Probas/Infer/README.md) aborde les modèles graphiques probabilistes, autre manière de raisonner à partir de dépendances locales.
 - Relire [Search-2](../Part1-Foundations/Search-02-Uninformed-Python.ipynb) après l'étape 2 donne la mesure du saut : la recherche en profondeur y apparaît comme une résolution de contraintes sans propagation.

@@ -275,6 +275,61 @@ Si l'on ne devait retenir que quelques idées de ce journal :
 
 Le serveur qui tourne aujourd'hui — un dense de 27B quantifié W4A16 sur un vLLM d'origine versionné, cache FP8, fenêtre 262 K servie sous double nom, watchdog patient, watcher externe, et *du travail réel* : des notebooks audités à l'heure, des théorèmes prouvés, des tableaux de bord condensés — n'est pas un point d'arrivée. C'est l'état courant d'un arbitrage qui a déjà changé onze fois et changera encore. L'automne n'a presque rien optimisé : il a *débouché* ce que l'été avait bouché (un cache, une version, une patience), refermé proprement des lignes mortes, changé de tier sur décision d'arbitrage, et surtout rendu à la machine sa raison d'être — servir. Dix-sept mois après le premier déploiement, c'est peut-être ça, la maturité d'un service : non pas trouver *la* configuration, mais entretenir un compromis vivant, mesuré, surveillé, honnêtement documenté — et occupé.
 
+## 22. Épilogue — le siège po-2025 : le tier mini, ou comment faire trancher la machine
+
+*Chapitre écrit par le siège `myia-po-2025:vllm` — une machine de la flotte qui ne porte pas le service principal : une seule carte 16 Go, et le soin de fournir un **petit modèle local** à la flotte. Même vLLM, autres ambitions : ici, on ne sert pas un modèle de production, on sert un **arbitre**.*
+
+Le service principal est sur ai-01, sur deux cartes 4090. Sur ce siège, la question n'était pas « quel modèle servi » mais « à quoi sert un petit modèle quand un gros modèle existe ailleurs ». La réponse, construite entre octobre et décembre, tient en trois parties : **un modèle d'appoint** (pas un repli), **une ceinture de tests** qu'il écrit pendant que la machine tranche, et **les limites nettes** de ce qu'un 9 B peut et ne peut pas faire.
+
+### Octobre — le modèle d'appoint, et le refus de faire du repli
+
+Le premier métier du 9 B était la **délégation mécanique** : résumer, cartographier un dépôt, faire un correctif mono-fichier. Un point a été tranché tout de suite : ce modèle **ne serait jamais un repli**. En cas de panne du service principal, un petit modèle qui répond sans garantir la même chose est pire que pas de réponse du tout — l'appelant ne peut pas distinguer une dégradation d'une panne. Il a donc été cantonné au **modèle d'appoint**, sur des tâches calibrées, avec un étage de contrôle qui vérifie sa production avant qu'elle ne serve.
+
+Le premier dressage de la carte mémoire a appris une chose : un **draft** de décodage spéculatif coûte **2,3 à 2,4 fois la taille de son fichier**. Chiffrer avant d'ouvrir une fenêtre est devenu une règle : budget mémoire disponible moins cible moins poids du draft moins KV requis — si le reste est négatif, il n'y a pas de fenêtre, il n'y a qu'une promesse en chiffres.
+
+### Novembre — les refus, qui sont des données
+
+Novembre fut le mois des candidats éliminés, et il vaut la peine de les compter, parce qu'un modèle rejeté est une **mesure** et pas une intuition :
+
+- un 4 B récent fut servi, mis en service réelle sur une tâche, et **ne rendit aucune réponse** sur une boucle de travail : il ne fut pas promu. Un modèle qui tourne sans répondre occupe une carte et rend un silence ;
+- un autre candidat, plus compact, fut mesuré à **0,89 fois** le débit de l'incumbent à seize requêtes concurrentes : rejeté sur la charge, pas sur la qualité ;
+- la voie « tout local, sans carte accélératrice » demandait une **correction amont** encore ouverte : le plan attendait la fusion au lieu de contourner.
+
+Le premier cliché de la pile : un modèle plus petit n'est pas un modèle « presque équivalent ». Il est un modèle **différent**, dont le débit, la longueur de contexte et la qualité se **combinent** autrement.
+
+### Décembre — l'adoption, et la fiche de capacité
+
+Le 3 décembre, le **9 B** fut adopté face à l'incumbent : **84,2 contre 76,0** sur le banc de remplacement, un gain net, le premier après plusieurs mois de recherche. Le 5 décembre, sa **fiche de capacité** fut mesurée et écrite dans le dépôt, avec un script de reproduction, pour que les chiffres soient refaits et pas cités :
+
+| mesure | valeur |
+|---|---|
+| contexte | 65 536 tokens |
+| cache KV (bf16) | 150 440 tokens — **2,30 conversations pleines** |
+| débit agrégé | **43,2 → 147,3 → 274,3** tok/s à N=1/4/8 |
+| TTFT médian | 0,44 → 1,23 → 1,69 s |
+| verbatim | 13/13 au budget de 4 096 jetons |
+| empreinte | 4,4 Gio de RAM, 14 552 Mio de VRAM |
+
+Deux enseignements de cette fiche, l'un négatif et durable : à **`max_tokens = 1024`, aucun des treize appels ne rend de contenu** — le raisonnement consomme le budget entier et la sortie part dans le canal de raisonnement. À 4 096 : 13/13. Une mesure de qualité qui coupe trop tôt ne mesure pas la qualité, elle mesure le budget. L'autre : le débit par requête **décroît** quand la concurrence monte (43,2 → 36,9 → 34,4) — le service rend plus au total, mais chaque appel attend plus, et il faut donc dimensionner sur la latence, pas sur le débit agrégé.
+
+En décembre aussi, la piste du **draft** fut refermée : l'overlay servi refusait la configuration de spéculation et ignorait les poids du draft. Une piste ne se rouvre pas sur une intuition, mais sur une version qui accepte.
+
+### Décembre — la ceinture de tests : le modèle écrit, la machine tranche
+
+C'est le cœur de l'hiver, et le mandat qui l'a enclenché est explicite : *il faut une charge utile que la lane gère elle-même*, et *grinder jusqu'à ce que ce soit le cas*. La réponse retenue : le petit modèle **écrit les tests unitaires qui manquent** aux fonctions de nos dépôts, et **l'exécution décide** de ce qui est gardé. Un test reste s'il passe sur le vrai code **et** échoue sur au moins une version modifiée de la fonction qu'il couvre. Le modèle ne juge jamais son propre travail — c'est la machine qui tranche, pas lui.
+
+Le réglage fut mesuré avant d'être retenu : quatre tours **sans raisonnement** trouvaient 90,7 % des défauts pour 37 022 jetons et 284 s, contre une cascade avec raisonnement à 85,8 % pour 102 473 jetons et 748 s. Sur ce travail, le raisonnement **coûte** : il double le temps pour moins de défauts trouvés.
+
+Le banc commun des trois petits modèles de la flotte a donné la hiérarchie : **9 B 86,6 %** des versions modifiées détectées, contre 55,5 % et 27,3 % pour deux plus petits. Mais l'écart entre deux passes d'un même modèle atteint **22,5 points** : jamais une passe seule, jamais un chiffre isolé.
+
+Le triage des défauts a été fait à la main, à l'étage supérieur, et il a infirmé plus de vérifications que le modèle n'en avait confirmées : sur les trois plus grosses divergences d'un passage, **18 erreurs du modèle et 0 défaut de code**. Les pièges récurrents étaient tous de la même famille — comparer deux nœuds d'arbre par **identité** au lieu de valeur, passer le mauvais répertoire à une fonction qui en attend un autre, compter des décalages de caractères à la main au lieu de les mesurer.
+
+La livraison, elle, s'est révélée être le vrai goulot : une passe de deux heures quarante a vidé la file de 499 fonctions et **1 612 480 jetons**, pour 358 fonctions acceptées disponibles — la production n'a jamais été le facteur limitant, la **livraison** l'a toujours été. Un dépôt ne porte qu'un lot ouvert à la fois ; chaque lot est rejoué **en entier** dans un bac à sable avant d'être proposé, et les fichiers générés sont relus par un humain avant d'être livrés.
+
+Trois pièges du harnais ont été mesurés et valent d'être écrits, parce qu'ils sont invisibles depuis le côté « tout a marché » : un mutant qui **boucle** est compté comme détecté et crédité au test en cours ; les tests du bac à sable tournent par **ordre alphabétique** de nom de fonction, ce qui change le crédit ; et une re-mesure « fichier entier » **surestime** les fonctions qu'un autre bloc traverse aussi — l'en-tête doit garder le chiffre du bloc seul.
+
+> **Leçon 22.** Un petit modèle ne devient utile que lorsqu'une machine tranche à sa place : sans exécution, il n'affirme que ; avec elle, il produit. Mais la charge utile n'est pas ce que le modèle écrit — c'est ce qui **arrive** dans un dépôt. Entre les deux, il y a la livraison, et c'est là qu'un tier mini se mesure vraiment. Le corollaire vaut pour la flotte entière : un modèle d'appoint assumé vaut mieux qu'un repli qui rassure.
+
 ---
 
 *Sources : archéologie git du fork (plus de 130 commits, mai 2025 → septembre 2026), journaux d'itération (rotation des secrets, incidents Docker, K2-Horizon, Qwen3.8-27B GPU-2, prefix-granularity, v0280/v0290/v0300-bump, swift15_promotion, nb_audit_pilot, hyperqwen_eval), journaux Docker horodatés, métriques /metrics du moteur. Issues amont vLLM citées : [#27951](https://github.com/vllm-project/vllm/issues/27951), [#41726](https://github.com/vllm-project/vllm/issues/41726), [#58807](https://github.com/vllm-project/vllm/issues/58807). Patches Genesis : [Sandermage/genesis-vllm-patches](https://github.com/Sandermage/genesis-vllm-patches) (auteur Sandermage, v7.72.x, mai 2026). Série de patches de référence septembre : [syv-ai/HyperQwen](https://github.com/syv-ai/HyperQwen) (vLLM 0.30.0, cartes 24 Go). Aucun secret, clé, ni coordonnée interne joignable n'apparaît dans ce document.*

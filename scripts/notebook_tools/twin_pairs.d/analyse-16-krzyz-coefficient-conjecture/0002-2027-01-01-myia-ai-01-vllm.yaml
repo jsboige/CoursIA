@@ -1,0 +1,15 @@
+date: '2027-01-01'
+by: myia-ai-01:vllm
+python_sha: 55a4b0fca3b74ebc413d67d20c16b7ebe0400b2f
+content_python_sha: 2f28183028ff8bb53f6dde250eae092b918112ae6e0bc0632d2a91ca0ce8bac5
+rust_sha: 91cc054561783640ff385e74e7117830a48c0043
+content_rust_sha: 44c1343514f7a9271705559a3ce97f097d0626556e7783e22ad9fde8bd6a1e02
+reason: 'auto:nav_filter v2 — insertion canonique added-final-pointer+extended-nav-bar
+  de [ANALYSE-16-Krzyz-Coefficient-Conjecture-CSharp.ipynb] dans le jumeau Python
+  MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-16-Krzyz-Coefficient-Conjecture-Python.ipynb
+  (libellé « jumeau C# », cellules 0,26) ; comparée exactement au blob attesté 40ffc421f02c
+  / contenu 52f24544ab13 (attestation scripts/notebook_tools/twin_pairs.d/analyse-16-krzyz-coefficient-conjecture/0001-2026-12-30-myia-po-2026-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
