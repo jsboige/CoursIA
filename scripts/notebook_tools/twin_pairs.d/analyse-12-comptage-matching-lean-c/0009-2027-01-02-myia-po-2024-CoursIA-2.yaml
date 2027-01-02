@@ -1,0 +1,11 @@
+date: '2027-01-02'
+by: myia-po-2024:CoursIA-2
+python_sha: c83072e9d0cb40fde5d80a2bbd63d4583c72395b
+csharp_sha: fcb6e5999e50f51453c96534b6dbb1c6159f9825
+content_python_sha: 5dc8a2727d41d6eb2cf8aa0ac6a9c56665479148c8a6a5e3e4a4c4b01d3ae736
+content_csharp_sha: 45764b37adadbffdb734ba6b3c51854681377110c6504e6ed78781b07d595938
+rust_sha: 0977725434da53393370ea0dab98d9ffb8d558e5
+content_rust_sha: d9bdbe4722512d905b614f9bda649ce46c317f2086e9a9b1ec8fe85fe7683426
+reason: 'accretion section 10 demi-tour M10 #30001, trois cotes, comptes recouper,
+  sorties sonde restaurees depuis origin/main'
+audit_kind: manual
