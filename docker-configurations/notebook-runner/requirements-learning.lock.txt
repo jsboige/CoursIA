@@ -4,8 +4,8 @@
 # manifeste consolide du pli 1.1 (#27544). L'image installe CE fichier :
 # versions exactes et empreintes, aucune resolution a l'execution.
 #
-# manifeste-dependances.json sha256 : e871f5cb3b291ed79ce909b09c6d262c1acf4f66db0b7b383ccf003126972c71
-# requirements-learning.txt   sha256 : 9d88a6a686a219e10aef7307a41ec5d9659fcfd39853f191e3d2d93856016157
+# manifeste-dependances.json sha256 : 70e341e4b7731066f4af084c537c5fd5dfadbdc509950b52fe5aa3999dbbccdc
+# requirements-learning.txt   sha256 : 23ee9f26597e0b745fae7873d2a9019966e27d3e0faf8818974b183883bb86ca
 #
 # Ces empreintes sont mesurees sur la forme **versionnee** (LF) des sources.
 # Sur un poste Windows, un checkout `core.autocrlf=true` rend le fichier
@@ -187,12 +187,12 @@ agent-framework-core==1.26.0 \
     --hash=sha256:175b75f07e15d1bb7b6cea9cb35b965ac2528cd96e3eae8f791c85c48c7232b3 \
     --hash=sha256:7ecd792184c8e706220ea3994fba71aa422a3e8be396a510ec2c4dd014289bca
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   agent-framework-openai
 agent-framework-openai==1.18.2 \
     --hash=sha256:e88cd384af6cdc12a855425fd92d6131519550cc6157afc24796250af8ebb33e \
     --hash=sha256:f0522f10ced39f9956cdb55956582f1abcbfdda528cf7d9a02c46f2f73e09460
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 aiobotocore==3.10.0 \
     --hash=sha256:35480ef11c51e23087273b85d97f80da2f356a46ce5f3fb88e24483cd343ffdb \
     --hash=sha256:de0ccbcb82b6b0009f1b6667f48442e9d0432f9b8bfe6172fa51777cbea89d03
@@ -418,11 +418,11 @@ annotated-types==0.8.0 \
 anthropic==2.25.0 \
     --hash=sha256:59470fb899e8312fccb0b63314d97787f8b5ac2b2298cf4c8c21afd29a010f2e \
     --hash=sha256:9e0c638dd9a94676220197762e23d85757c2e176e58100b8a3d46d1e99dcd6b5
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 antropy==0.1.9 \
     --hash=sha256:7c234464e065a566eaff4d367db31c0983ef669803ba7c4e35c74e1518adee21 \
     --hash=sha256:b9926491579f6135a0b4461696410abbaf108b182f3d83f009787445625b0089
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 anyio==4.16.0 \
     --hash=sha256:59bb03251907983d1603d27c3087ddb1e93299ea2163adcdba37899a4fb12ffb \
     --hash=sha256:c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026
@@ -522,11 +522,11 @@ autograd==1.9.1 \
 automata-lib==9.2.0 \
     --hash=sha256:9d7ddd6b3536aee86604e003d68229b30adb610c7d0e895b34e63eacb549b829 \
     --hash=sha256:d0da096e157c6a390a5830390a69f34e093787fe529787976235e85b3938bda5
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 axelrod==4.14.0 \
     --hash=sha256:96c4355550c95aa945ed828b82cf3ba172c4642573eb661bb9320d3fab0e4f7d \
     --hash=sha256:dd5974bab01fa0a2b3967132266e7e1174d0005e1a7403364b260560322ae788
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 babel==2.19.0 \
     --hash=sha256:6d49734aed1d595b2c065d012174df8c83964692f26fc461702281634dd7555b \
     --hash=sha256:fddd2cbbbac7c299af3c2880be23609c331bd94f0912baca6cb0abfe054dfc27
@@ -977,7 +977,7 @@ brotli==1.2.1 \
     --hash=sha256:fb5df75d1b1c42d997adbb39eac61f2cdb48efa26304a0cb9c0b757c9bc20732 \
     --hash=sha256:fb6a4d400aa531c73a718b337116fad77ba8dc6df34fa615c808bfc55ffb19ca \
     --hash=sha256:ff02e697d947f518e9e99f2b25698045a5ddffa95049c4d95b5a8cf3618d9008
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 build==1.6.1 \
     --hash=sha256:51cc11666391ab6f092070437ac747002ff46f3e4113a3622177ee6b488bfc53 \
     --hash=sha256:ecd351a4be9d35a9eaaba244a7687143c9c7d4aea6ac964e7e7ddab20cbcf4e7
@@ -1367,7 +1367,7 @@ chromadb==1.5.9 \
     --hash=sha256:814b9c95617377f6501e5757d63dfddb554a283a7739c87b9fa573850174e6f3 \
     --hash=sha256:9192d111bd662241625867962333d99369a00769a50f8b2f58cb388731274d7e \
     --hash=sha256:cc09b3df76e5a5cb386aed2715a2eea152e3949f9e1ba93c7119505377749929
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 ckzg==2.1.8 \
     --hash=sha256:036b8de43a07340609a3a4445d4da542cb9487c58dc0752c2d419c7be1f3dbdb \
     --hash=sha256:0580e8a1780d44a85c6edaa44e30a6a85565ad26593becb320d7353bc05e8627 \
@@ -1629,7 +1629,7 @@ cryptography==51.0.1 \
     --hash=sha256:f9c18c710877eb0207015c39cc5bb13d923072e3410fa21c0f8dbccd78ca4ef7 \
     --hash=sha256:fe98363c62de07fa9ac1644432df4981eeefede15d14284b75dd365493b0a4dd
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   authlib
     #   google-adk
     #   google-auth
@@ -1672,7 +1672,7 @@ cvxpy==1.10.0 \
     --hash=sha256:f0d36969c7c6fa91bd9ab13865ceab36b319a57003f8d2cd292ca817bb522562 \
     --hash=sha256:fe93366624e8092d3553eeb9dbb22964c8105daca0ce1f65fbd35746516f1880
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   dowhy
 cycler==0.12.1 \
     --hash=sha256:85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30 \
@@ -2065,7 +2065,7 @@ dataclasses-json==0.6.7 \
 deap==1.4.4 \
     --hash=sha256:06c2fcf2e9f870da035c1372c9156ee817c2c31659ee70aae2dcc0849d2c8c49 \
     --hash=sha256:50d4bd924fca5a16a3dba8bfdb1140a55e9c24ce50816ab4f5683d2f31c2d734
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 debugpy==2.0.0a2 \
     --hash=sha256:022422388258604dc2edae2807ead4c10873f6a17389ffe73911444730ed6cc8 \
     --hash=sha256:07890bc8dba30846339d0f4383c7634e3f4ce6c439c4562b612bd13cfed40657 \
@@ -2139,13 +2139,11 @@ docker==7.2.0 \
 docstring-parser==0.18.0 \
     --hash=sha256:292510982205c12b1248696f44959db3cdd1740237a968ea1e2e7a900eeb2015 \
     --hash=sha256:b3fcbed555c47d8479be0796ef7e19c2670d428d72e96da63f3a40122860374b
-    # via
-    #   anthropic
-    #   google-cloud-aiplatform
+    # via anthropic
 dowhy==0.12 \
     --hash=sha256:545fbcf73861302ec919b3079005e808ea2c2f036b5b1ad5f8e94e9467ebbc00 \
     --hash=sha256:de67fbb3066d25cb065b32af669373065e2f18dfd1f95938da346bc6a315d163
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 duckdb==2.1.0.dev2612211253 \
     --hash=sha256:09143a9a310896e27de1eb6e63a9c605b0648da8b3baed8b381f2710b4ac3eb7 \
     --hash=sha256:0f94a3fd8d1caeb8274bfcde627bfca05893535526030dc133eabd5fa63aad08 \
@@ -2166,7 +2164,7 @@ duckdb==2.1.0.dev2612211253 \
 duckduckgo-search==8.1.1 \
     --hash=sha256:9da91c9eb26a17e016ea1da26235d40404b46b0565ea86d75a9f78cc9441f935 \
     --hash=sha256:f48adbb06626ee05918f7e0cef3a45639e9939805c4fc179e68c48a12f1b5062
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 durationpy==0.12 \
     --hash=sha256:03e8223034b4a874c1c0022672aead4e6d7ed792bb418be3c5616f6494eb14cc \
     --hash=sha256:a102cfd01a9881dc2c9c91c061e9ad22953623ddc95c329d837a44e0c335e796
@@ -2186,7 +2184,7 @@ entrypoints==0.4.2 \
 esda==2.10.0 \
     --hash=sha256:2dad5b73d8408bc2fe5fff95524a38b98552e09cc494df5010649f8f12019ea5 \
     --hash=sha256:d7ddc446b59e17855b46b43bce16819bce711f8694d273a17754532429f870d6
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 eth-abi==6.0.0 \
     --hash=sha256:05ad63b50bd5448cfac0079b3cc5464de7464b4336a2496bf368d5808c7f9e9f \
     --hash=sha256:e83a0ed91f2dadeeb50236d673736fe2edc6fcc0a1c1e13d461192d4b23d5bcc
@@ -2198,7 +2196,7 @@ eth-account==0.14.0 \
     --hash=sha256:2c8291b1a8fcbd29a55b07f75f0a0aaffd04704d3ec28d1396587f18a5541c6d \
     --hash=sha256:efdcb57f32f133e9152510e44772a4bcfe519317dfd8f7e7c5ead8189f73a2b6
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   eth-tester
     #   web3
 eth-bloom==4.0.0 \
@@ -2233,7 +2231,7 @@ eth-rlp==3.0.0 \
 eth-tester==0.14.0b1 \
     --hash=sha256:6d65d662b611f417bbad8014992e558d5b9024d0a034edc4dcb22c90064dba77 \
     --hash=sha256:c011aa3fe8a45a04dd7ff7dcdf759ff42389132cb39c4c738439079323deab9e
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 eth-typing==6.0.0 \
     --hash=sha256:315dd460dc0b71c15a6cd51e3c0b70d237eec8771beb844144f3a1fb4adb2392 \
     --hash=sha256:ee74fb641eb36dd885e1c42c2a3055314efa532b3e71480816df70a94d35cfb9
@@ -2249,7 +2247,7 @@ eth-utils==6.0.0 \
     --hash=sha256:63cf48ee32c45541cb5748751909a8345c470432fb6f0fed4bd7c53fd6400469 \
     --hash=sha256:eb54b2f82dd300d3142c49a89da195e823f5e5284d43203593f87c67bad92a96
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   eth-abi
     #   eth-account
     #   eth-keyfile
@@ -2427,7 +2425,7 @@ flask==3.1.3 \
     --hash=sha256:0ef0e52b8a9cd932855379197dd8f94047b359ca0a78695144304cb45f87c9eb \
     --hash=sha256:f4bcbefc124291925f1a26446da31a5178f9483862233b23c0c96a20701f670c
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   flask-cors
     #   mlflow
 flask-cors==6.0.5 \
@@ -2440,11 +2438,11 @@ flatbuffers==26.12.11 \
     # via onnxruntime
 flipper==0.15.6 \
     --hash=sha256:f0e1f557bfd3218216c1cce3da5570dc8042715a146f46f3fa3c04c03c27ab45
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 folium==1.0.0 \
     --hash=sha256:9e7ade633e3962e5a677d81803763819395f09189823631283ac08b5df5ca5ad \
     --hash=sha256:f890429a3a3fd83e27f77edcb6839ec4e6ca03d774cfc1221b5fb979f0add287
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 fonttools==4.69.1 \
     --hash=sha256:017ef6361db599dd1f16c6508cc929607d690abdb66824997582819a21457b9d \
     --hash=sha256:02f39e7bafb18cdf77aa918501d8176c7abb085cf5caa8c6700daf37f80405a3 \
@@ -2515,7 +2513,7 @@ fonttools==4.69.1 \
 fooof==1.1.1 \
     --hash=sha256:32dd2f82fbe958c322a788d316bc9bafb84181bda089680b96d2ae378d31e052 \
     --hash=sha256:58d415a383470d7f23fa1823cd5ef6c6545e05eef4ead9bd96db3436fb8f4092
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 formulaic==1.2.2 \
     --hash=sha256:0f84ff49e3fc9dc0e68ab08a0a9427874021aa6c558e66b44dc634a35739b09b \
     --hash=sha256:c99e8f11ff7d327eaecaf63855ca69b7fa0da100ad6c0041ef80912fbac667e6
@@ -2794,7 +2792,7 @@ geopandas==1.2.1 \
     --hash=sha256:5a9504f96b645394b16c6c993349fc398eda8357f2b411af8bb09ee1e9d1c9f0 \
     --hash=sha256:777f8925eae4c6203e9757ad8bdc45c3aba54a8ca1fcb61e9a977a55547bd38c
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   esda
     #   libpysal
 gitdb==4.0.12 \
@@ -2810,7 +2808,7 @@ gitpython==3.2.1 \
 google-adk==2.17.1 \
     --hash=sha256:1876df5b9d355cf6368dddd11ae2f1e39876e256cf276483b5aa10a6d1cae8b1 \
     --hash=sha256:5c020ff3af8ae0a387794014e6e4683b022c0bfbfd813081dd09ef8c0a802f9f
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 google-ai-generativelanguage==0.6.15 \
     --hash=sha256:5a03ef86377aa184ffef3662ca28f19eeee158733e45d7947982eb953c6ebb6c \
     --hash=sha256:8f6d9dc4c12b065fe2d0289026171acea5183ebf2d0b11cefe12f3821e159ec3
@@ -2821,10 +2819,8 @@ google-api-core==2.33.0 \
     # via
     #   google-ai-generativelanguage
     #   google-api-python-client
-    #   google-cloud-aiplatform
     #   google-cloud-bigquery
     #   google-cloud-core
-    #   google-cloud-resource-manager
     #   google-cloud-storage
     #   google-cloud-storage-control
     #   google-generativeai
@@ -2844,10 +2840,8 @@ google-auth==2.63.7 \
     #   google-api-python-client
     #   google-auth-httplib2
     #   google-auth-oauthlib
-    #   google-cloud-aiplatform
     #   google-cloud-bigquery
     #   google-cloud-core
-    #   google-cloud-resource-manager
     #   google-cloud-storage
     #   google-cloud-storage-control
     #   google-genai
@@ -2860,32 +2854,20 @@ google-auth-oauthlib==1.6.0 \
     --hash=sha256:654fa95d015fd3968167fcb10251759b2becf07afde10f4c5fd33f09661e66b3 \
     --hash=sha256:e7057df843732e031bbe0f3666172166b4080bccf05df1f6d84bc9993aea6c9b
     # via gcsfs
-google-cloud-aiplatform==1.91.0 \
-    --hash=sha256:b14e5e52b52b6012c7dc253beab34c511fdc53c69b13f436ddb06882c1a92cd7 \
-    --hash=sha256:ff8df100c2af692d114a2219d3abbb96110b3e5655f342fdbb6aefad43901b52
-    # via -r .tmp/req-uv.txt
 google-cloud-bigquery==3.47.2 \
     --hash=sha256:5d888b9b04bb8390b78ab4ea684033900988d5b88ae297175cfad0040f223cc1 \
     --hash=sha256:5e97f395dc0721b6e2b2fcadebfe7bc3bb8a44dc5afd333e1ebde45a70668dde
-    # via
-    #   -r .tmp/req-uv.txt
-    #   google-cloud-aiplatform
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 google-cloud-core==2.9.2 \
     --hash=sha256:d4e66eff6820044cf239ee5782eaa3f21f39833fab8061c2ac811141efbbd23a \
     --hash=sha256:e89f2fc35ceae247803940c17fec20ee447a270f4f945a1d44c708c392adf49b
     # via
     #   google-cloud-bigquery
     #   google-cloud-storage
-google-cloud-resource-manager==1.18.0 \
-    --hash=sha256:69bab144acd75878ebe44b720903dc3d140cb7d3be3261eaa8bc81e48afaff33 \
-    --hash=sha256:db689f800a14c66d041196a7fbb8bb8aae8dc87f28c2929e101a5ec766b15512
-    # via google-cloud-aiplatform
 google-cloud-storage==2.19.0 \
     --hash=sha256:aeb971b5c29cf8ab98445082cbfe7b161a1f48ed275822f59ed3f1524ea54fba \
     --hash=sha256:cd05e9e7191ba6cb68934d8eb76054d9be4562aa89dbc4236feee4d7d51342b2
-    # via
-    #   gcsfs
-    #   google-cloud-aiplatform
+    # via gcsfs
 google-cloud-storage-control==1.12.0 \
     --hash=sha256:20f7f1252fa5635d47e12f746aa69d719e31eb9405cbbd14cdfba317db27d421 \
     --hash=sha256:49090d03532c0c84c6246a5fd490c31fd4bbffb4c7771c0a6744ec23a194a5f6
@@ -2931,7 +2913,7 @@ google-genai==3.12.0 \
     # via google-adk
 google-generativeai==0.8.6 \
     --hash=sha256:37a0eaaa95e5bbf888828e20a4a1b2c196cc9527d194706e58a68ff388aeb0fa
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 google-resumable-media==2.11.1 \
     --hash=sha256:295299bf590682f1bdeb381cec845e3c95c04b1efa7c118342c2fca2d47b2d38 \
     --hash=sha256:e00ecb2af9297fcd49a5b5fd444130f62b3b239f93ced529d61c0046d022e0af
@@ -2973,7 +2955,7 @@ graphviz==0.21 \
     --hash=sha256:20743e7183be82aaaa8ad6c93f8893c923bd6658a04c32ee115edb3c8a835f78 \
     --hash=sha256:54f33de9f4f911d7e84e4191749cac8cc5653f815b06738c54db9a15ab8b1e42
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   causal-learn
     #   google-adk
     #   torchlens
@@ -3061,9 +3043,7 @@ greenlet==3.5.6 \
 grpc-google-iam-v1==0.14.4 \
     --hash=sha256:392b3796947ed6334e61171d9ab06bf7eb357f554e5fc7556ad7aab6d0e17038 \
     --hash=sha256:412facc320fcbd94034b4df3d557662051d4d8adfa86e0ddb4dca70a3f739964
-    # via
-    #   google-cloud-resource-manager
-    #   google-cloud-storage-control
+    # via google-cloud-storage-control
 grpcio==1.86.1 \
     --hash=sha256:03f18d302bfaa3b589628e3b739c1a97f9f2f1f8e1c9849afdd957b9625e1e13 \
     --hash=sha256:0beb4cdc29da9593cb414a63426d0c56197e3b3565aecf814a4114aab1b94332 \
@@ -3129,7 +3109,6 @@ grpcio==1.86.1 \
     # via
     #   chromadb
     #   google-api-core
-    #   google-cloud-resource-manager
     #   google-cloud-storage-control
     #   googleapis-common-protos
     #   grpc-google-iam-v1
@@ -3151,7 +3130,7 @@ gymnasium==1.4.0 \
     --hash=sha256:1cb947c59e7c72d8eabb2c2274c00cd20948e69f8452a9ef4092223be24fdf0e \
     --hash=sha256:9754f630a32abfdbb76386abe1bc1e706c982db2d62dfa119c9952eb2de7697d
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   pettingzoo
 h11==0.16.0 \
     --hash=sha256:4e35b956cf45792e4caa5885e69fba00bdbc6ffafbfa020300e549b208ee5ff1 \
@@ -3321,7 +3300,7 @@ hmmlearn==0.3.3 \
     --hash=sha256:e6a807f79b5ecaaf57e899d0b876f76ac029026c4d9b2b2ba8c277205905e0f3 \
     --hash=sha256:eebd93dca06b2ec6e7196a0b432118de3f4050bf7f75497d54d068d7e238c537 \
     --hash=sha256:fea742fb093e722b8a75f21fe8648be135cdf62a497ae8d58bb2d798eadffe96
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 hpack==4.2.0 \
     --hash=sha256:0895cfa3b5531fc65fe439c05eb65144f123bf7a394fcaa56aa423548d8e45c0 \
     --hash=sha256:858ac0b02280fa582b5080d68db0899c62a80375e0e5413a74970c5e518b6986
@@ -3468,7 +3447,7 @@ httpx==0.28.1 \
     --hash=sha256:75e98c5f16b0f35b567856f597f06ff2270a374470a5c2392242528e3e3e42fc \
     --hash=sha256:d909fcccc110f8c7faf814ca82a9a4d816bc5a6dbfea25d6591d6985b8ba59ad
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   chromadb
     #   google-adk
     #   gql
@@ -3598,7 +3577,7 @@ ipykernel==7.4.0 \
     --hash=sha256:4330114d22b9b33575b2c7c68753fc8faabbbcfbc60b0cdff9f14dd4ce63742f \
     --hash=sha256:a6757f790ddc5a6006b813d82da1a9dbb65b3a00f2b6607df776418c6566ec1c
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   jupyter
     #   jupyter-console
     #   jupyterlab
@@ -3619,7 +3598,7 @@ ipywidgets==8.1.9 \
     --hash=sha256:bcccba38a6ec3253f7a39c943cea5b9ad01999ce071396171adbc51c6a6a8613 \
     --hash=sha256:f2b8cbcaae10252b809fbe4d7470db75c09b769a32cbf816d20e5ca6d3c5a79d
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   jupyter
 isoduration==20.11.0 \
     --hash=sha256:ac2f9015137935279eac671f94f89eb00584f940f5dc49462a0c4ee692ba1bd9 \
@@ -3770,7 +3749,7 @@ joblib==1.6.0 \
     --hash=sha256:2ccc96785b12046c08fd6d55839c12857831b54a3c1673ffadd2f04bfc4eda03 \
     --hash=sha256:3dbbf9f6e4b592a2357b854608e980fe6390d131d7a82f011a377ef2ebef7aba
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   causal-learn
     #   dowhy
     #   nltk
@@ -3832,7 +3811,7 @@ jpype1==1.8.1 \
     --hash=sha256:f73a619d4b4783b4e6f7d48a47655f105faff98c420760975de465b44c8e099b \
     --hash=sha256:fb255e889bf1269c30861e9aeaa57c9ba2e733ba9ad26a06e2ba905c7eaa52ca
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   pslpython
 json5==0.17.3 \
     --hash=sha256:2c8b22a893c35cd6a3c5ccbf1dd1c7d02c25dc1b5897fea658f9bf08c2e05f9a \
@@ -3875,7 +3854,7 @@ jsonschema-specifications==2025.9.1 \
 jupyter==1.1.1 \
     --hash=sha256:7a59533c22af65439b24bbe60373a4e95af8f16ac65a6c00820ad378e3f7cc83 \
     --hash=sha256:d55467bceabdea49d7e3624af7e33d59c37fff53ed3a350e1ac957bed731de7a
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 jupyter-builder==1.4.0 \
     --hash=sha256:55ca9b5fe7710065a43c8efa144ef648370319765810fe365355ec878c94b4ef \
     --hash=sha256:ccf76aec76d30e3d70c959364a5827efeb027997caa24056f9746cae05d22d8a
@@ -3916,7 +3895,7 @@ jupyter-events==0.12.1 \
 jupyter-kernel-gateway==3.0.1 \
     --hash=sha256:900690c4c0e796867355468d685f7fa1cf3c7775d08e871c157f77d65fbd6d7f \
     --hash=sha256:9f74a2f4ff9f03737bcab79f44ae0f6473ee32deb30fce00b8f05adcdd023f03
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 jupyter-lsp==2.3.1 \
     --hash=sha256:71b954d834e85ff3096400554f2eefaf7fe37053036f9a782b0f7c5e42dadb81 \
     --hash=sha256:fdf8a4aa7d85813976d6e29e95e6a2c8f752701f926f2715305249a3829805a6
@@ -3939,7 +3918,7 @@ jupyterlab==4.7.0 \
     --hash=sha256:90370f33a822029fb5729f40a392883088b416cad3ad4611f44893b87cd20f39 \
     --hash=sha256:e8b3b8fc9a95bfaaf8e25fea0d4bd5eb7735a62eab3cc13d54e04ff985486baf
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   jupyter
     #   notebook
 jupyterlab-pygments==0.3.0 \
@@ -3963,7 +3942,7 @@ jupytext==1.19.8 \
 kaggle==2.2.6 \
     --hash=sha256:71dd551e44b85a7fb0e763dc094d262bdc1fcfb9a9df40c667f38e789eab2cbc \
     --hash=sha256:b791a0b238e7fb542695ac303d84f7a72919bb8a5d5c95c0232e4bbefa73649d
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 kagglesdk==0.1.40 \
     --hash=sha256:0c5d1cbca7372eead1147ec3dd2727801cec1e59bfb8c9967e2500b1272a3f6a \
     --hash=sha256:673930d115f4606a020ea5637c3b2582f4d4adb9e91c0590511ff3bb248e88c0
@@ -3971,7 +3950,7 @@ kagglesdk==0.1.40 \
 kglab==0.6.1 \
     --hash=sha256:77162e3de5cbbf2b1abfad052e5a9c1c66debb4338112978b2bc0b1e07d8cade \
     --hash=sha256:f55ec0934a7f442bd7e59fb23ff42cf0d7ef3aaf7b4f5193c3c559906537d0dc
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 kiwisolver==1.5.1 \
     --hash=sha256:007a5553dfc4f4e8d184f588a0200e2cd4b63a59cc8796df3c39909e679dc7a0 \
     --hash=sha256:0324cd2567259b7a095f6cf18a52b0ffc6f3de9e69528ff1bc0e7a37bd43ff1a \
@@ -4181,7 +4160,7 @@ kubernetes==37.0.3 \
 langchain==1.7.1 \
     --hash=sha256:23d3d32b8e8b1eb0409f14d27acf0edbfd606831ee3cfc43ed9e5cfc56cec9fa \
     --hash=sha256:764a3f4827b328217d213df3f3e984bc3af2ea74644a3a9bcffecf6329931cd1
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 langchain-classic==1.1.0 \
     --hash=sha256:770902e38ffec85bf74b80616ea536265f439aed1c918e3fe2b8b4c0ca7a29aa \
     --hash=sha256:ee5b4c28b6f843bec0fde671dd1983b9b07573d88995f3415396a887ff1ec76a
@@ -4190,13 +4169,13 @@ langchain-community==0.4.2 \
     --hash=sha256:84dd8c5122532394d5b6849a5fc9995ef28e4f77227daeb09f24b3d942e9e466 \
     --hash=sha256:a99308160d53d7e9b5965ee665e5173709914338210089fd5788ad724432c21e
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   langchain-experimental
 langchain-core==1.9.6 \
     --hash=sha256:d9ea6c5c1740cebb045b0f9d7bf05108d751ffcc97864ace27de62507048d275 \
     --hash=sha256:da9ae579615a3b4fc03f98d8df7be08d5889efad06a08eb9fc96ab2020fb62ec
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   langchain
     #   langchain-classic
     #   langchain-community
@@ -4210,11 +4189,11 @@ langchain-core==1.9.6 \
 langchain-experimental==0.4.2 \
     --hash=sha256:1130fa7ecad5959e687295b2f7850ae3e5d8eeee6796bf9e99910806475d8acc \
     --hash=sha256:fd98b9948cb6f991e0f632ea3d5fb839bcfe21e6d5a190a51126a76270a66d40
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 langchain-openai==1.8.11 \
     --hash=sha256:0c526ad2803b02a080cbb8fa26512bafa9fe663bfe7130a1154d1cecfd40c1f5 \
     --hash=sha256:5d7c6f546685d3c6226d0fee2ed1ee979b9c3562ede93f24d691aa69392e2a9d
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 langchain-protocol==0.0.22 \
     --hash=sha256:61267bc9f478c9df35ccdafd9fdf556b2698435232d59def54b3809bb02585bb \
     --hash=sha256:d264998a507b735320c15a7b366051cbf41e21f771bea1b03a911f2c58af02e7
@@ -4229,7 +4208,7 @@ langgraph==1.3.6 \
     --hash=sha256:08916aa216b6da82669f1e4d733633ab32248398696c43eb60a0148c175b03d7 \
     --hash=sha256:4e9efa2168ce3e9412f3f407c6c684d8a0356225a479a04f2359a41e377bb181
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   langchain
 langgraph-checkpoint==4.4.2 \
     --hash=sha256:7d2ed8f29b3432cec5051bb6980ba0c317849abd00e720f1b3ef81ba5e8fd680 \
@@ -4265,12 +4244,12 @@ lark==1.3.1 \
 lean-interact==0.11.6 \
     --hash=sha256:b2ecc21072140f4a4c2c8ecf8d5eef0d73be50f4209d9620baeb80b9fd5872d5 \
     --hash=sha256:eb86becb60d4dc41bfe13aeaf32fe26b1e56c29ec1bc0fadf9fc2fcfc816d476
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 libpysal==4.15.1 \
     --hash=sha256:50b723d7e14600c9cd6ddb639ee3849c42673ac12ac785100dc7a40b97462238 \
     --hash=sha256:df4d91e93b6cdf3c9d3a47ae9c0ce6efa85502b227496a36178facafd594c4d1
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   esda
 litellm==1.109.0 \
     --hash=sha256:267639caedf188b4b9417132c3778ec322e774f8a24b836d12d8843e5b2d5e14 \
@@ -4281,7 +4260,7 @@ litellm==1.109.0 \
     --hash=sha256:d30ef6121630c2380d567c484cb63ece2b74637b38baf240ea23f4f12da0c706 \
     --hash=sha256:d9a5bf856384f962c3eced5afc82dc0724e6f2433e47df6459e7f5c322af69b0 \
     --hash=sha256:e2e76acab04fe377f18bd1467fb3033204c93b0c70085df7af0fdcde20edcf07
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 llvmlite==0.50.0 \
     --hash=sha256:0225351ad77ea30501fc5b4c09ff6868169fde50c5a576cdfda1645091157616 \
     --hash=sha256:1cb21c420a47dcfa56223228d013c6f9d234e05e06e6819a41638d78bbd78e6c \
@@ -4630,7 +4609,7 @@ lxml==7.0.0b1 \
     --hash=sha256:fef2aa3eebc4887d2791fd10f9dac9851ab3c3fc6ce40d9a4cf19071baf04c07 \
     --hash=sha256:fef703d09f731bbe98962f406807e987182b744c866d51a9d8e3ff38ca8f171c
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   duckduckgo-search
 lz4==4.4.5 \
     --hash=sha256:0846e6e78f374156ccf21c631de80967e03cc3c01c373c665789dc0c5431e7fc \
@@ -4690,7 +4669,7 @@ lz4==4.4.5 \
     --hash=sha256:f6538aaaedd091d6e5abdaa19b99e6e82697d67518f114721b5248709b639fad \
     --hash=sha256:f9b8bde9909a010c75b3aea58ec3910393b758f3c219beed67063693df854db0 \
     --hash=sha256:ff1b50aeeec64df5603f17984e4b5be6166058dcf8f1e26a3da40d7a0f6ab547
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 mako==1.4.3 \
     --hash=sha256:723296007c870bfd6b3f0c3230dba7198096e5269297ebf5e4eff9e7ffa39d4f \
     --hash=sha256:cd6537fe88d5fec315c55c2f8529bc4ce7a9a352ad7db3eeaa6a66e2dd4ec37a
@@ -4698,7 +4677,7 @@ mako==1.4.3 \
 mapclassify==2.11.0 \
     --hash=sha256:85dbfe747e5b5aed1f1fd41ef5de0c0ab8322227ee308191a44fff12c59c197d \
     --hash=sha256:a510178db75c9b12db3207d748993e0cc5be4132171a4adc42d0b723515352b1
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 markdown-it-py==4.4.0 \
     --hash=sha256:54aabf22be5c222fb6267aa11bed4c616658c7cee1ba0dc9bd87a1e3258395ad \
     --hash=sha256:fd3818d620986c906b06e15cd8d2013a55fe58c948ce1fe6f2ebf926145a0503
@@ -4871,7 +4850,7 @@ marshmallow==3.26.2 \
 matching==1.4.3 \
     --hash=sha256:0ce02354174aff8e0dc6fdc155a0f25e113107b7dbf983e51a8288e1726efdd1 \
     --hash=sha256:130d9e88661f623dc39e84675facee2ce2b192420a2f8c4f274a38393837a5de
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 matplotlib==3.10.9 \
     --hash=sha256:09218df8a93712bd6ea133e83a153c755448cf7868316c531cffcc43f69d1cc9 \
     --hash=sha256:10cc5ce06d10231c36f40e875f3c7e8050362a4ee8f0ee5d29a6b3277d57bb42 \
@@ -4929,7 +4908,7 @@ matplotlib==3.10.9 \
     --hash=sha256:f76e640a5268850bfda54b5131b1b1941cc685e42c5fa98ed9f2d64038308cba \
     --hash=sha256:fd66508e8c6877d98e586654b608a0456db8d7e8a546eb1e2600efd957302358
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   axelrod
     #   causal-learn
     #   mealpy
@@ -4953,7 +4932,7 @@ mdurl==0.1.2 \
 mealpy==3.1.0 \
     --hash=sha256:0c4dd93f9b941415b70778ad649da4f514aff352d8134ed3a1ba801e729cfdbc \
     --hash=sha256:e2db3d561198501e0a509e1903f3f63cdd5026ff77e417178fc8182c89eb36fd
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 meteorjson==3.13.0 \
     --hash=sha256:05126ca8ba5054cdcdaa86d63e6f09713c45b8259f89496a0d1f43a55fb07c7f \
     --hash=sha256:060c6f30fbd96e9413ff34a5320c3074b50e8624c4e5521c01f02579773c0eaf \
@@ -5076,7 +5055,7 @@ ml-dtypes==0.7.0 \
 mlflow==3.19.0 \
     --hash=sha256:3eb6abdb3e56723086f7ddf9f0e0718c0f2d97ce1ffc2ab7ac30bcfb3d4c0bde \
     --hash=sha256:d2886a303ba9b3d6c1704fbe20c79b78f3fc0bf1653b4d87cdb0250f5a0a2f71
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 mlflow-skinny==3.19.0 \
     --hash=sha256:50f6fbe95475e5acf617c4bb87950300e827872f1391acc644c743fa60fcd939 \
     --hash=sha256:6c4995a16fabb466c76af5d2343f2b79719e352ce708fadff3f4d9066f012c70
@@ -5271,12 +5250,12 @@ mpmath==1.4.1 \
     --hash=sha256:dc4f0ea2304480d4a9a48a94c1020571558ade522b44a6912efac63a586e140f \
     --hash=sha256:efd6d1b75f09d69524a67609949812668b28e81ecbfe0ab449ced8c13e92642e
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   sympy
 mpyc==0.11 \
     --hash=sha256:059ffa3396089ebb77beb43ea2f8040f2a20f3fc7ff6d3c839df3b3f3c28d38e \
     --hash=sha256:7ddab524d0202a20a30c5459e248be722962f475077453c2cbc65dc6a2eed49c
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 msgspec==0.22.0 \
     --hash=sha256:0067057df265795f742658b15dbe53f3b6f21d19dcfa53676db11088cfa41e0a \
     --hash=sha256:024138c51afd335d0b4dce401be33902caafac2b64f8c9f2509a378986175d98 \
@@ -5609,7 +5588,7 @@ narwhals==2.31.0 \
 nashpy==0.0.43 \
     --hash=sha256:3a5a8492daa2d8d8dd7a41ca9745887502970b5bc2c2018763950cbbb8c12845 \
     --hash=sha256:9ec9a9795b6084b580b4bc2a17216643a39ebaf1d58503e3b9689b3d2d55ce42
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 nbclient==0.11.0 \
     --hash=sha256:04a134a5b087f2c5887f228aca155db50169b8cd9334dee6942c8e927e56081a \
     --hash=sha256:ef7fa0d59d6e1d41103933d8a445a18d5de860ca6b613b87b8574accdb3c2895
@@ -5634,7 +5613,7 @@ nbformat==5.11.1 \
 nest-asyncio==1.6.0 \
     --hash=sha256:6f172d5449aca15afd6c646851f4e31e02c598d553a667e38cafa997cfec55fe \
     --hash=sha256:87af6efd6b5e897c81050477ef65c62e2b2f35d51703cae01aff2905b1852e1c
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 nest-asyncio2==1.7.4 \
     --hash=sha256:86e77b52c3d1496b294af3c944b44213b9b82a12a5ee590c0acc4ca4692ef6c7 \
     --hash=sha256:995b1409d926ec55e0876ea39a69bffdd8852cf1db3652c177e8c8ffdbcaf3cc
@@ -5643,7 +5622,7 @@ networkx==3.7 \
     --hash=sha256:e3fd2c13a7814cee3746340d8d7f8598a67f16a58bf47fb7f8793fab6efca1b0 \
     --hash=sha256:fd77a511bd90f39f3d016351345b52cf5319b813bdca01de3f755d3cca62e96a
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   automata-lib
     #   causal-learn
     #   dowhy
@@ -5657,7 +5636,7 @@ networkx==3.7 \
 nltk==3.10.4 \
     --hash=sha256:44679f4e9220abfd496d2c8cdb22f8425ccbe557604f9aa5cacb1c44003dabc1 \
     --hash=sha256:769ba5413f265b7d3e87cd163cc28efa01e29eeef8bb6080bc907949d9fcfb51
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 notebook==7.7.0 \
     --hash=sha256:1d513b067d791010419cf343582ce7cb6e45a1555fc9fc7786286ebe3e83cb73 \
     --hash=sha256:57101923d0a2e5ab437b8debfecc4c9b5226e3b1b876c0fe7a35fc140e0043ef
@@ -5779,7 +5758,7 @@ numpy==2.4.6 \
     --hash=sha256:f407cb6b8e9d6d8c626bc73c945db1706035af8fd632295547bf1c9e46d092d6 \
     --hash=sha256:f74a575920ab21fe304421a3fc28793d82e299cae9eccb37084e9fc7f3617c20
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   antropy
     #   autograd
     #   axelrod
@@ -5888,7 +5867,7 @@ onnx==1.22.0 \
     --hash=sha256:ef40c0aaf0b643857ea9306fc7eddce17eaf9fb0407e4801f1fc5758443a38e0 \
     --hash=sha256:f3c120dcdb70ad738f3c061b32798f408ea299eb69f84dd69ab4a6bf3c2ec01f
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   skl2onnx
 onnxruntime==1.32.0 \
     --hash=sha256:02ea12a28c069ea8510093d95a7f6ff8126bfd9fc5c0d3381c03b80fb2b424ba \
@@ -5916,7 +5895,7 @@ onnxruntime==1.32.0 \
     --hash=sha256:e36c187006e7a7c8b8d6d57f1a209dd63f52430dca6c282b177718ad6b841054 \
     --hash=sha256:efe7456952c243a05a53d5b8732953625144642c2f3989094277f6217f0c0c40
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   chromadb
 open-spiel==2.0.2 \
     --hash=sha256:21f2d582e423ee2f5c8eb2119f84f8a236c04e243dce5a31be56e2a36634c92a \
@@ -5936,12 +5915,12 @@ open-spiel==2.0.2 \
     --hash=sha256:bfa52822f309379bbdc8820bafa5bceee7a3e882efecba58ff65e3b8a807672b \
     --hash=sha256:d9ad97d7590f1e4504cf23b8fefbcc4cd00065cd2bb627550b2fdfa72fbd1783 \
     --hash=sha256:edce4e7090c0a4162ee23eb922f4160dfab71286ac2f9a4608d80bab02804d61
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 openai==2.54.0 \
     --hash=sha256:89089789197ccdb87f173a03145ed1598d00795220c93e96cf712b1cbf5e5f2b \
     --hash=sha256:e3e6f8bc1ba30ddf381ace1a14340eed381cb984a1a59bd0f34b5be3b5d49cfa
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   agent-framework-openai
     #   langchain-openai
     #   litellm
@@ -5983,7 +5962,7 @@ opentelemetry-sdk==1.45.2 \
     --hash=sha256:7eec4de13dd21ff3a1670dcb0e02079e692736f94d733dfdce5af461d884248d \
     --hash=sha256:ff974ea70ee4f1d51e2ec152db37c2b626c7bf82bb3f7d86114fd8704e7199c6
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   chromadb
     #   google-adk
     #   mlflow-skinny
@@ -5997,7 +5976,7 @@ opentelemetry-semantic-conventions==0.66b2 \
 optuna==5.1.0 \
     --hash=sha256:6a4eed79680fdb4f0a70e9a9a59530ae8e9e976db1362e4660de1fdd89434e67 \
     --hash=sha256:aba6a73d32e4ccf58c00ea70a60bf5bcece6b34defb024474dddd0962dc070b1
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 orjson==3.13.0 \
     --hash=sha256:0526a3456db67b264c6d661b5f090077f326b6cd074d0ef53a72763595dec5d7 \
     --hash=sha256:08bf722f923d2100bc5e5a5dcf72c656db557049c1bea26582fdd5dd9d5395a1 \
@@ -6149,7 +6128,7 @@ ortools==9.12.4544 \
     --hash=sha256:e33598960fbea63cb087a078a657153cb8ed963bf818d730b9b38f1ba6dad62e \
     --hash=sha256:ef58e80d19b5215849c008e9b64edf158cb00b893c8a4adf2c7a1510bb3776d8 \
     --hash=sha256:fb3348008c74a691e3d0ca64941e7227aaf83739299aecf68ec00772d513528f
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 osqp==1.1.3 \
     --hash=sha256:0a168153f6058075d017e713d20eb4214c5daeb957b497c3c31340d0e63e1288 \
     --hash=sha256:0f30aee462d990a29ae9718e6b967db0c6527e0570b3d92db6b46fc6632d0c16 \
@@ -6199,12 +6178,12 @@ overrides==7.7.0 \
     # via chromadb
 owlready2==0.51 \
     --hash=sha256:65adebc79ff6abdd2a0bde8d3aac21c6beed8699bf1e7c849d30eba9c513795e
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 owlrl==7.6.2 \
     --hash=sha256:83347bf7f133979e87b2b18695d51d25510b99cec3f6919b5df05d4fbf058ae0 \
     --hash=sha256:c743f35c2d908396e77823852bb1ebbce88340cd49961493983bec42c93283a8
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   kglab
     #   pyshacl
 oxrdflib==0.5.0 \
@@ -6219,7 +6198,6 @@ packaging==26.4 \
     #   dask
     #   geopandas
     #   google-adk
-    #   google-cloud-aiplatform
     #   google-cloud-bigquery
     #   huggingface-hub
     #   ipykernel
@@ -6318,7 +6296,7 @@ pandas==3.1.2 \
     --hash=sha256:fd9db4e343bdea7949c1daa8c532839ebf3ab00176b435b51cd8528af1e3d045 \
     --hash=sha256:fdfc776463ab8c597cc918e4a194489a9b1572228c7d6ef0c7e3f2d7c63e966d
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   axelrod
     #   causal-learn
     #   dask
@@ -6345,7 +6323,7 @@ pandocfilters==1.5.1 \
 papermill==2.7.0 \
     --hash=sha256:e1855e6670100a02bb4f8a6870484a5c10b84a8d2e49c49921c90209940c7514 \
     --hash=sha256:ec10b37594a060662f57269e1ebd108c209d204450f00fdfeb70a1c7cfb7fbc8
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 parsimonious==0.10.0 \
     --hash=sha256:8281600da180ec8ae35427a4ab4f7b82bfec1e3d1e52f80cb60ea82b9512501c \
     --hash=sha256:982ab435fabe86519b57f6b35610aa4e4e977e9f02a14353edf4bbc75369fc0f
@@ -6365,7 +6343,7 @@ patsy==1.0.3 \
 pettingzoo==1.28.0 \
     --hash=sha256:0fb11a6c708061e50e1f588440e5a3335e437bee3ae9eaf490afa830d50431b0 \
     --hash=sha256:5e0b763c7d270c7b72028ffee41501dc7b386bb21c6590a84e501edbae811580
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 pexpect==4.9.0 \
     --hash=sha256:7236d1e080e4936be2dc3e326cec0af72acf9212a7e1d060210e70a47e253523 \
     --hash=sha256:ee7d41123f3c9911050ea2c2dac107568dc43b2d3b0c7557a33212c398ead30f
@@ -6373,7 +6351,7 @@ pexpect==4.9.0 \
 phe==1.5.0 \
     --hash=sha256:992fb7091d2427f0d9733946f8f350acdd4d1d012057f2aad364ba79f970339c \
     --hash=sha256:a0d0098e22474b3027cbc0b05e9de2290bc603f1728bf401f498abbdbe795391
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 pickleshare==0.7.5 \
     --hash=sha256:87683d47965c1da65cdacaf31c8441d12b8044cdec9aca500cd78fc2c683afca \
     --hash=sha256:9649af414d74d4df115d5d718f82acb59c9d418196b7b4290ed47a12ce62df56
@@ -6463,7 +6441,7 @@ pillow==13.0.0 \
     --hash=sha256:ff3fe9eb621fbb9db4c4be33ab946f6bac5f98ab50ca8d3260503653656c961b \
     --hash=sha256:ffea6b2986a797c84b6d1d27d4f43e0b83c73fc16281a930891cd237cf0d08fe
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   matplotlib
     #   torchlens
 platformdirs==4.16.0 \
@@ -6484,7 +6462,7 @@ playwright==1.66.1 \
     --hash=sha256:e7914239af3b60589b8f6c19ee6fb04a9d65ee094d1be30e7e839f5e71440aa7 \
     --hash=sha256:eaa9ede6f1b3f2c8382717284e5380d0cca778bce853f2226f797a69fc48d1e1
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   pytest-playwright
 plink==2.4.9 \
     --hash=sha256:a2086266b1ad0e30144118b282d556b4e6075aae61df6fe0b77a3daf26bc2ecd \
@@ -6770,8 +6748,6 @@ proto-plus==1.28.2 \
     # via
     #   google-ai-generativelanguage
     #   google-api-core
-    #   google-cloud-aiplatform
-    #   google-cloud-resource-manager
     #   google-cloud-storage-control
 protobuf==5.29.6 \
     --hash=sha256:36ade6ff88212e91aef4e687a971a11d7d24d6948a66751abc1b3238648f5d05 \
@@ -6789,8 +6765,6 @@ protobuf==5.29.6 \
     #   databricks-sdk
     #   google-ai-generativelanguage
     #   google-api-core
-    #   google-cloud-aiplatform
-    #   google-cloud-resource-manager
     #   google-cloud-storage-control
     #   google-generativeai
     #   googleapis-common-protos
@@ -6842,7 +6816,7 @@ ptyprocess==0.7.0 \
 pulp==3.3.2 \
     --hash=sha256:631b166f72086971a9597f7a0233ababa99bb8d50a01cd543f7758be5a9f86c0 \
     --hash=sha256:d0904700c207ac11e25e3b1213b70eae1d6fb25faa719d75f3f15054901258c0
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 pure-eval==0.2.4 \
     --hash=sha256:260c2774686e651b79f8b8e7fc9d80b3599ea6a66334b47d5f4abb69fc2c0ea1 \
     --hash=sha256:96cae060a313cfaad51bb761278bfb0e62dc0248d9315a81173752dc546cd37a
@@ -6851,19 +6825,19 @@ py-ecc==9.0.0b1 \
     --hash=sha256:42c8d4df108911f12466c8ecbeeec69343953dcba9abcbfe4085e9a71e0c91d5 \
     --hash=sha256:6d2e5365e52c78c93e03bc35f0109e4de5a022f9d3ed3935342d52d666fe3b5f
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   eth-keyfile
     #   py-evm
 py-evm==0.12.1b1 \
     --hash=sha256:015ebc8dd95925030be87ce4b3fd31e3c70df626c5ad8665fb06cd611c73eb68 \
     --hash=sha256:7bcd9935a3ac2989c8f068b2006f136189281ebc6e279663405cb2c5397ed890
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   eth-tester
 py-solc-x==2.1.0 \
     --hash=sha256:4bf45aa96c29ed0a3654dcb6951f0f14c648d2be3f938260babbbd1ace6dde04 \
     --hash=sha256:aa78ea0ae6df87729280532400d7529a3d881dbe4e77db27ea173a7ce6329a05
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 pyarrow==26.0.1 \
     --hash=sha256:0044cb9303c3ae082cc52a2493312109c955bcfa84e87be768736f7d6d8f6257 \
     --hash=sha256:0187cbe6558cb158e148dd7b779f59cab6104163d148d808d04f293dc897b7ec \
@@ -6916,7 +6890,7 @@ pyarrow==26.0.1 \
     --hash=sha256:ed1e19bfaf79565b74e3b0a45a0ba6d05620e68d5a5b48a8193c2bbee7cf5484 \
     --hash=sha256:f71221bbc7707e3fad920d0478db9350791d4714ec445299ee0d56559fbc156c
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   dask
     #   kglab
     #   mlflow
@@ -7202,7 +7176,7 @@ pycryptodome==3.24.1 \
     --hash=sha256:f4bdc3f6b34cf9d05fce5b7ef02c48b767edf75679301f2658bc8f13f328faeb \
     --hash=sha256:f9f3231051f23c3779206de45f40396d571a69eabde2905947d5e89421d23acd
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   eth-hash
     #   eth-keyfile
     #   vyper
@@ -7211,7 +7185,7 @@ pydantic==2.14.4 \
     --hash=sha256:653a2ad9f6d8858529c77c72717d0ea991d6c6837fe683246b2f4b2bbfc3fadc \
     --hash=sha256:7c19f1d46f8accf55a4617a6116e1ade64840870f397b846a2c53fb9019414ba
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   agent-framework-core
     #   anthropic
     #   chromadb
@@ -7219,7 +7193,6 @@ pydantic==2.14.4 \
     #   eth-utils
     #   fastapi
     #   google-adk
-    #   google-cloud-aiplatform
     #   google-genai
     #   google-generativeai
     #   kubernetes
@@ -7385,7 +7358,7 @@ pydantic-settings==2.16.4 \
     --hash=sha256:4847e7bee4579e8cc3c74beb22e462807270811e6aaadb4d07271a481e9daa75 \
     --hash=sha256:673acf91cd87e608bdebb9fe45796ba643714357299f9484642d5601b145b508
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   chromadb
     #   langchain-community
     #   litellm
@@ -7396,7 +7369,7 @@ pydot==4.0.1 \
 pygad==3.9.2 \
     --hash=sha256:3f064e79a5a1ca98f673993485f721e0217ed7b4de5a4fd3b6ed7936ade654da \
     --hash=sha256:f9666d850b465c34ed7ff7faed1737e72ccc97ac9055fe3106b436aae2d4390c
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 pygments==2.21.1 \
     --hash=sha256:25abec17e464ad42ce80606a0f2f9d9097c59868e168ec41f28620c1d74f15e6 \
     --hash=sha256:53c6f74de0141a082ac434e208b3f467b4698804b75b40e5e1570f331b04243d
@@ -7445,7 +7418,7 @@ pymoo==0.6.2 \
     --hash=sha256:fb5e9b15e797ad626810e88d7d5b24c37ffbfe372c64a66754924d1b8ed288a0 \
     --hash=sha256:fd5efd5c12f6d4bf92ff84da4e85ac1f37eacfc007f0cce9946e5a816a502a1f \
     --hash=sha256:ffd16204031a08119dc13292fc02903dce68694ab6eca66a0b24c54c05183771
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 pynvml==13.0.1 \
     --hash=sha256:1245991d9db786b4d2f277ce66869bd58f38ac654e38c9397d18f243c8f6e48f \
     --hash=sha256:e2b20e0a501eeec951e2455b7ab444759cf048e0e13a57b08049fa2775266aa8
@@ -7582,7 +7555,7 @@ pyproj==3.8.0 \
     --hash=sha256:faa68c0996bdd3fd997d86c676e758b72a96209ab14b7c5e8b8dcf3b23f85881 \
     --hash=sha256:fe26eb69e78f8b8d30ee67a6a6cfc172dd6085bc2c164a7143568138cb3a5a39
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   geopandas
 pyproject-hooks==1.3.3 \
     --hash=sha256:5fc53fdac9f7bd63fbcdc868fb5f90b4784d78a53a3d3388cd738b807441a20b \
@@ -7592,11 +7565,11 @@ pyshacl==0.40.2 \
     --hash=sha256:3b089fcfe82dccca2a9d560d88665ca0345f828b9cf21de554e611a55c2c7277 \
     --hash=sha256:edf0a7c15074902a1a420e8cfb89a764a9eed990b6ea15b8c30c40f2220eef61
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   kglab
 pysui==1.5.1 \
     --hash=sha256:34f39dc461fa10f6bee44888b4ec81c9551ca7dcc91194aa6d011b862515cb9b
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 pysui-fastcrypto==0.7.7 \
     --hash=sha256:0cc2ac4792d4cafa3786c0cb1bf4104b72e268ea6b9fd881aa9932e84a978cbc \
     --hash=sha256:0e72c34f7e1397fb07c38384682c1a3ad22211f8e7d3e7ba389ae3db6cce7e21 \
@@ -7609,7 +7582,7 @@ pytest==9.2.0 \
     --hash=sha256:07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588 \
     --hash=sha256:97c4f3b1f3c7414aa36465e09b8220f1d03627993bd51b1282e193753c80557b
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   pytest-asyncio
     #   pytest-html
     #   pytest-metadata
@@ -7617,11 +7590,11 @@ pytest==9.2.0 \
 pytest-asyncio==2.0.0a1 \
     --hash=sha256:a6a27f1ebaa7e47e46a7d1a7ff96896ffa9a80d622ea87f5686686050ac6c499 \
     --hash=sha256:ff414952c8659b6752e8688b7533a68ed28bf1de11221b8bcb4081b279440b08
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 pytest-html==4.2.0 \
     --hash=sha256:b6a88cba507500d8709959201e2e757d3941e859fd17cfd4ed87b16fc0c67912 \
     --hash=sha256:ff5caf3e17a974008e5816edda61168e6c3da442b078a44f8744865862a85636
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 pytest-metadata==3.1.1 \
     --hash=sha256:c8e0844db684ee1c798cfa38908d20d67d0463ecb6137c72e91f418558dd5f4b \
     --hash=sha256:d2a29b0355fbc03f168aa96d41ff88b1a3b44a3b02acbe491801c98a048017c8
@@ -7629,11 +7602,11 @@ pytest-metadata==3.1.1 \
 pytest-playwright==0.10.0 \
     --hash=sha256:47baf574dfb120bb53675d05c9784f8bf94e04c6dd7477dc56159ce732191952 \
     --hash=sha256:8314d1af726e2c15531635902ece3ee47ed83f5a75c937a7eda8686d3dae6c0d
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 python-bitcoinlib==0.12.2 \
     --hash=sha256:2f29a9f475f21c12169b3a6cc8820f34f11362d7ff1200a5703dce3e4e903a44 \
     --hash=sha256:c65ab61427c77c38d397bfc431f71d86fd355b453a536496ec3fcb41bd10087d
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 python-crfsuite==0.9.12 \
     --hash=sha256:0bc929cbfe88b775361feba36f9632170d411a3a3a1e31d53e3a07452bb54588 \
     --hash=sha256:0d32e41c407208e539fb33f2611e73455529f2ba1112a34eff161dafaaafe48b \
@@ -7699,7 +7672,7 @@ python-dotenv==1.2.4 \
     --hash=sha256:42269a8a5b3fd54ffa6f3d84b18abed50064717576b4ecf03dc4a55d8aa04fdc \
     --hash=sha256:f0d53e69935a851c0dcc78f3ab7aaccd8cabef0b92382b576b824212902873c0
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   agent-framework-core
     #   google-adk
     #   kaggle
@@ -7785,7 +7758,7 @@ python-sat==1.9.dev27 \
     --hash=sha256:f1fa59e44a61803112a176315244372be2371452c9cc37882301b0ea6ffd65a7 \
     --hash=sha256:f5fd4a898f352ed12adb7fb82edcd7d27f2b8feeaf84655cf80eaa3440ec7934 \
     --hash=sha256:f9116c93437769d306aeaaa23731e70d043f0839ce47e86495e3f94a77091990
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 python-slugify==9.2.1 \
     --hash=sha256:6fc4952279d6f757f4d1a3f4818a2a712d17aeaa38e5123a44bda56df81fe37c \
     --hash=sha256:e8632a79ae1acda22ce0fc0d57e996dcd996fcb8fab6e4bfdf94c60ad7bfa0d8
@@ -7799,7 +7772,7 @@ pyunormalize==18.0.0 \
 pyvis==0.3.2 \
     --hash=sha256:5720c4ca8161dc5d9ab352015723abb7a8bb8fb443edeb07f7a322db34a97555
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   kglab
 pyx==0.18 \
     --hash=sha256:966da6b5186e06fd3849c210dae92c88e120279c0bbecfe03bda3f763e92d7cc
@@ -8090,12 +8063,12 @@ rasterio==1.5.2 \
     --hash=sha256:edbf60e95cb26604b7b884a7edf64a778a0f5ab64aed6f0b7dc9c1664967ae0c \
     --hash=sha256:f85cec5d23e7cd8d22a4b4edba11f63a94008c396a03433b8fb260140c00cb90 \
     --hash=sha256:f9f3360cc66d1e2172018f9858db5c39e1f0046a5029e07645cff67a009e0801
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 rdflib==7.6.0 \
     --hash=sha256:30c0a3ebf4c0e09215f066be7246794b6492e054e782d7ac2a34c9f70a15e0dd \
     --hash=sha256:6c831288d5e4a5a7ece85d0ccde9877d512a3d0f02d7c06455d00d6d0ea379df
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   csvwlib
     #   kglab
     #   morph-kgc
@@ -8112,7 +8085,7 @@ rdflib-jsonld==0.6.2 \
 realalg==0.3.7 \
     --hash=sha256:fb48ac2916fee4df416889777d4e06f1bd83cb7ce7e00bf8228d9e09f0c08463
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   flipper
 reasonable==0.5.0a2 \
     --hash=sha256:0a9e18161bc6540bed9deeb4517b821cbd9a75e2f678ed6d2f470ca830dec01d \
@@ -8148,7 +8121,7 @@ reasonable==0.5.0a2 \
     --hash=sha256:ec83d3eb23676056d78b71f36f569a0a476b2dfbcd9cc8a0ba34e07268d4d06b \
     --hash=sha256:edb18b3bfebb7adb24833007a109767b4337f66dc9b1425ac4eaf08d237fa1bd \
     --hash=sha256:fc0caba1e1df90697aa09454f1780ef9f3bb6b450d0b9ee9dee4108a17c86e2c
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 referencing==0.37.0 \
     --hash=sha256:381329a9f99628c9069361716891d34ad94af76e461dcb0335825aecc7692231 \
     --hash=sha256:44aefc3142c5b842538163acb373e24cce6632bd54bdb01b21ad5863489f50d8
@@ -8280,7 +8253,7 @@ requests==2.34.2 \
     --hash=sha256:2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0 \
     --hash=sha256:f288924cae4e29463698d6d60bc6a4da69c89185ad1e0bcc4104f584e960b9ed
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   csvwlib
     #   databricks-sdk
     #   docker
@@ -8484,7 +8457,7 @@ rustuna==0.3.1 \
     --hash=sha256:c5db3c5dd2914928389298d4bc1b3d80169fee26d4799d76bc349244f3e636bf \
     --hash=sha256:db40986f91ec94b0c9d51c6f2701c2e3b566e61765eaea19432b1fd79cc04081 \
     --hash=sha256:e1f23a9fb7442625367bb56e1c2f79464b4b5af4573593506e0195e7c09c54c0
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 s3fs==2026.9.0 \
     --hash=sha256:eb185fd98e20a1c9375087d9b2a6ef506f0cd01ae0c0c94efc79f88403fb81fe \
     --hash=sha256:ec078ff0122d28fd21d36ea4987794e4f42ecd6e8785eeaa083208771c1464e5
@@ -8670,7 +8643,7 @@ scipy==1.18.1 \
     --hash=sha256:f55fa87b6c612ecd6b058f167c53231b1d14e412efe361d3d6e38b3631c73218 \
     --hash=sha256:fdaf5ea890a6183d0565f51a61799d67081bd5b1cf03c5f4b3fd3732108625c9
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   antropy
     #   axelrod
     #   causal-learn
@@ -8758,7 +8731,7 @@ scs==3.4.0 \
 seaborn==0.13.2 \
     --hash=sha256:636f8336facf092165e27924f223d3c62ca560b1f2bb5dff7ab7fad265361987 \
     --hash=sha256:93e60a40988f4d65e9f4885df477e2fdaff6b73a9ded434c1ab356dd57eefff7
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 semantic-version==2.10.0 \
     --hash=sha256:bdabb6d336998cbb378d4b9db3a4b56a1e3235701dc05ea2690d9a997ed5041c \
     --hash=sha256:de78a3b8e0feda74cabc54aab2da702113e33ac9d9eb9d2389bcf1f58b7d9177
@@ -8769,14 +8742,14 @@ send2trash==2.2.0 \
     # via jupyter-server
 seqeval==1.2.2 \
     --hash=sha256:f28e97c3ab96d6fcd32b648f6438ff2e09cfba87f05939da9b3970713ec56e6f
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 setreplace==0.2.0 \
     --hash=sha256:2641f8ef3a0aa79d8f427b274b826565a2923be0726e28e022723528f2a5b46a \
     --hash=sha256:45317af87879ab1fb0fc86ca37aea7a40c65170912427f65503c31499e03604d \
     --hash=sha256:62e75176152cd32b5cc83119a24a270748a0e365a1b8a21a0d7988e6c0c6062f \
     --hash=sha256:90af2f48a97a481040934511ba45bd643b9ff46e8e12c7799199608a958ad017 \
     --hash=sha256:f80de255844b441b9f617fc6e75709a4bc8bccf62ae0bff8bef3d676c41092d9
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 setuptools==84.2.1 \
     --hash=sha256:3ff8b3b5492a0aa66960f4419365a86b84e013070d4313e4d4a6894f5d64d6bc \
     --hash=sha256:ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2
@@ -8812,7 +8785,7 @@ shap==0.54.1 \
     --hash=sha256:e6ac3ef69d44753d7030b0df41977cdbe44bd59c405e6c0f036399931b671232 \
     --hash=sha256:f0eb821c206a74eb5bfeef72976f230e01c9b6b176dee8996bd9639dbd263b38 \
     --hash=sha256:f4842232639ec9717f63e9088e81955359fc78f9998b86c707bcbb6cb79f44f1
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 shapely==2.2.0 \
     --hash=sha256:000c0ce2a3ba49427e6288b7add9de5d8525d4e65d6ebc8840103040d4d57b86 \
     --hash=sha256:0a63e6b68ec785ef3aae3935c4aa9fb8edccced94e23c79d5d85276442c60859 \
@@ -8879,10 +8852,9 @@ shapely==2.2.0 \
     --hash=sha256:fdb599ec540cea5b635ac47bf24fca4cdfd1c39730ffc0b6cf0d2666b0dd9a33 \
     --hash=sha256:ff9e87b534edf35af65758fafb31ad3b797354cba9323899e263f450c69a2ff2
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   esda
     #   geopandas
-    #   google-cloud-aiplatform
     #   libpysal
 shellingham==1.5.4 \
     --hash=sha256:7ecfff8f2fd72616f7481040475a65b2bf8af90a56c89140852d1120324e8686 \
@@ -8898,11 +8870,11 @@ six==1.17.0 \
 skl2onnx==1.21.0 \
     --hash=sha256:7f2176b79aa0a8b9700cb5e39412df1b9fa485aeae027ea3ba904a41903202c3 \
     --hash=sha256:d184eba0bb573ac5f59510b107b06672ec5c449f3b1e6f1a91df47d7bc550fc0
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 sklearn-crfsuite==0.5.0 \
     --hash=sha256:136cb941ff5f7ce62a2c378988d1123ac1037241e73999ae404509a2135078e9 \
     --hash=sha256:9cb7a881969b6426d28ada69ada7eff4c789a3c508eafc32d39c0d078ce3bebc
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 skops==0.16.0 \
     --hash=sha256:58ddb63fed9f2a8545baa1a91c45c26d44cf65c83e2fd217541c41e411cf1d74 \
     --hash=sha256:5b2eb1bc49392c74a38db04481e2d110f97d9a72d6ae38fbd698aa7a865a9070
@@ -8955,7 +8927,7 @@ snappy==3.3.2 \
     --hash=sha256:e313ffe71ba89b616dcffe44a729229dc2b043014df3e63df181c514abbbab53 \
     --hash=sha256:e3afead8ed68f22e474bf957a180f607f1f2411dae742ad6961f682fe20dc56a \
     --hash=sha256:f051868f6b669288db23013f1bf282bf474216561fa50f0f5ea41283f0bffc5e
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 snappy-manifolds==1.4 \
     --hash=sha256:3a5b354e6cb545bed6d13a5f0b99a399d03a352c51111662150632c0c7d316dc \
     --hash=sha256:826a8911b0da6b960811e50b88c2ad9825e2d2d27c6e7ae571592ca3d146b860
@@ -9027,7 +8999,7 @@ spacy==3.8.21 \
     --hash=sha256:f91c7eb2bd761840c7854dc43d340ffd663a2b23a632b84a61ac18d98886aeb4 \
     --hash=sha256:fcfae612fe679a34aa46e7014874336f5e310e17ff7372f4cd855def79e5eb97 \
     --hash=sha256:fd33a1f014c6db612c4fdc791c6ab9969777634f07c6d70d6c6fdc13de378f2b
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 spacy-legacy==3.0.12 \
     --hash=sha256:476e3bd0d05f8c339ed60f40986c07387c0a71479245d6d0f4298dbd52cda55f \
     --hash=sha256:b37d6e0c9b6e1d7ca1cf5bc7152ab64a4c4671f59c85adaf7a3fcb870357a774
@@ -9039,7 +9011,7 @@ spacy-loggers==1.0.5 \
 sparqlwrapper==2.0.0 \
     --hash=sha256:3fed3ebcc77617a4a74d2644b86fd88e0f32e7f7003ac7b2b334c026201731f1 \
     --hash=sha256:c99a7204fff676ee28e6acef327dc1ff8451c6f7217dcd8d49e8872f324a8a20
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 sparsediffpy==0.10.0 \
     --hash=sha256:0440bdab986f6dfc3fcdb821f46ab2c6d32584c8d3183f669aac5d6c980582a7 \
     --hash=sha256:09fca69ad9ea490623a134fa36d4145a84720cf3dd6ee80b31b98768edf53b84 \
@@ -9352,7 +9324,7 @@ statsmodels==0.15.0 \
     --hash=sha256:edd803f4606061af8c7a83e2326ea294cbfa802a908dfbda4a88347301fb6820 \
     --hash=sha256:edee066ac9b171d95c3de925225331a21de1deb5b6452f252bc853e44566e72b
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   causal-learn
     #   dowhy
     #   kglab
@@ -9378,16 +9350,16 @@ stim==1.17.dev1793242987 \
     --hash=sha256:dab537914ae6ab99ee93a3db0b7b9f3c561132a3c18b082e26f3df279d579767 \
     --hash=sha256:df69e7c13b69159407e3c3e3080d7379a0bfb1e3953f3ddfff545d1e780862fb \
     --hash=sha256:e17283ccce77c75bde192968554c1f793a63bb74069d91dc254c445d1dd56b9f
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 stumpy==1.14.1 \
     --hash=sha256:1150c95905fdee5f6cb8c77d7136035c2ef4f4aed8d41af73a550a4cf55c7fc5 \
     --hash=sha256:1cb13696724ddab4b512b16843d37ccf4047aee19e072d1ad83024e1fa6fde96
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 sympy==1.15.0rc3 \
     --hash=sha256:1085d1c82ce35726aef3053b25c731d8e40d219f4d6670bc1243ee4964097567 \
     --hash=sha256:61690626af0e1407a883da91a96cf907c286e34607818b7b2b0c565433034401
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   dowhy
     #   realalg
     #   torch
@@ -9395,12 +9367,12 @@ tabulate==0.10.0 \
     --hash=sha256:e2cfde8f79420f6deeffdeda9aaec3b6bc5abce947655d17ac662b126e48a60d \
     --hash=sha256:f0b0622e567335c8fabaaa659f1b33bcb6ddfe2e496071b743aa113f8774f2d3
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   sklearn-crfsuite
 tavily-python==0.8.5 \
     --hash=sha256:1795965c3ffe5654856244d637daa816a4ee947aca57d0588b731c69e75e71fe \
     --hash=sha256:f8d2880f5aa67cf3ee2eb1f7c9336ea50dc331eb1e406688391badb0140599a7
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 tenacity==9.1.4 \
     --hash=sha256:6095a360c919085f28c6527de529e76a06ad89b23659fa881ae0649b867a9d55 \
     --hash=sha256:adb31d4c263f2bd041081ab33b498309a57c77f9acf2db65aadf0898179cf93a
@@ -9434,7 +9406,7 @@ tenseal==0.3.18 \
     --hash=sha256:e9fdcc51b659b9c941a872fa5ceba3834c3819b2077b0b025fb205f4f7ab9a08 \
     --hash=sha256:ecb01bc2c7d26e26dd7d5c93313dad9a2d9f00ca4590960beb80f3bc4b76e9a2 \
     --hash=sha256:fb43f77db558ebf6cb498684ace988e4cefc2ba57769b1e38ea4777c9156040f
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 terminado==0.19.0 \
     --hash=sha256:735bfd8122589505f79e3a4f4145b980bbcc2217fe8355afb07f157507e549a4 \
     --hash=sha256:ffaf84487b91737eb0a5e761786b6fdfba1d8f24f7b659c9a1d56bd31050882a
@@ -9598,7 +9570,7 @@ tokenizers==0.23.3 \
     --hash=sha256:ec82e80e65a862275b97c3d90b7a523df8d9519ee48aeb4e9625b2cc909274e0 \
     --hash=sha256:efa3d7318406b4d115dce61ad5061953f1f44b128e79c020ce4615d763e23b6e
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   chromadb
     #   litellm
 toolz==1.2.0 \
@@ -9645,7 +9617,7 @@ torch==2.16.0+cpu \
 torchlens==3.0.3 \
     --hash=sha256:22db5f1337e84b344de2ad5a2eb97241397bcb8adc52b4f2820bf52f4456b77d \
     --hash=sha256:c484b7056098db57091d295d4638290f83c0808d9fcfeaa31c338f3ca3eb5d30
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 tornado==6.6.2 \
     --hash=sha256:0360ac2c2f563f66f01d2e065518e80849a3af7ceb81710883b509ef9683e71f \
     --hash=sha256:0595f2ee0ba829904e1cbd190268acfcd7da5e5c23ecc7eccdfc14db60a595c0 \
@@ -9702,7 +9674,7 @@ tqdm==4.70.2 \
     --hash=sha256:5420da0446299e28e4ffacbf567e78f76c304202c830ce2d8333284137ec592e \
     --hash=sha256:ade66c02b42aad5b97ae4ac56d6a3811e1bba404be081ae325e95d510f39079c
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   axelrod
     #   causal-learn
     #   chromadb
@@ -9833,7 +9805,6 @@ typing-extensions==4.16.0 \
     #   fastapi
     #   formulaic
     #   google-adk
-    #   google-cloud-aiplatform
     #   google-genai
     #   google-generativeai
     #   grpcio
@@ -10037,7 +10008,7 @@ uvloop==0.24.0 \
 vyper==0.5.0b3 \
     --hash=sha256:d953ac954f5485b66360f853600e1cc79591da215578f6978c4c1f5bd353c489 \
     --hash=sha256:e3bf4f900ba0995175968825a9fb968a57fd0cd40938fd37b2d50962b0eb5729
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 wasabi==1.1.3 \
     --hash=sha256:4bb3008f003809db0c3e28b4daf20906ea871a2bb43f9914197d540f4f2e0878 \
     --hash=sha256:f76e16e8f7e79f8c4c8be49b4024ac725713ab10cd7f19350ad18a8e3f71728c
@@ -10166,7 +10137,7 @@ weasel==1.1.0 \
 web3==8.0.0 \
     --hash=sha256:2276762aa5d86807eabad5af5c585a84bd6d9a706a613f8456c645a9669ffeb5 \
     --hash=sha256:8d898fe1909037d6269c998d27c1806ce201cf6d7e49514ad6f3e4dcc64e6e9a
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 webcolors==25.10.0 \
     --hash=sha256:032c727334856fc0b968f63daa252a1ac93d33db2f5267756623c210e57a4f1d \
     --hash=sha256:62abae86504f66d0f6364c2a8520de4a0c47b80c03fc3a5f1815fedbef7c19bf
@@ -10263,7 +10234,7 @@ werkzeug==3.1.9 \
     --hash=sha256:55ca7c70a75689be937aa27f8ff4b018f06ff4838fc73045560bf0f5a1291060 \
     --hash=sha256:6392e50c78460ba618e5b21f08a71f59c99ce99cdc6cf6e3dd7e6ccca8754fab
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   flask
     #   flask-cors
 wheel==0.48.0 \
@@ -10378,11 +10349,11 @@ xgboost==3.5.0 \
     --hash=sha256:b5140d060cfcf4a4bddbc26675f561473c7763eb6cd7c57bb1bc27549804e750 \
     --hash=sha256:fa76c40f60e556581e9494dd7a4d87532a88493adee7699176d8991bd3b4c977 \
     --hash=sha256:fe9fc8385e1857db2aa06c80f5f572295cabed4bf4f8d3ed2bb7b04cc3731926
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 xrpl-py==5.3.0b0 \
     --hash=sha256:8ff04efdbf66c61fd5488fd4e32d30c2e75b95d8e0cebd54c2f916c7efb05557 \
     --hash=sha256:da67f187b4c812569ba50c17db27c52bcde3c40c44b808cd81d2b624f9790f72
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 xxhash==4.1.0 \
     --hash=sha256:007b639130c0c9c6b3b7b8e1862470f14a30645d4436f96bf8c666958001ceb8 \
     --hash=sha256:00e2042a0899f2fa573881b022448c9ef73992fc94400099f920f48d9fb63414 \
@@ -10767,7 +10738,7 @@ z3-solver==5.5.0.0 \
     --hash=sha256:da263914d924fae7893d4c85a6fcecfe5fd114a6db44919d38ed7b7ff7efef5c \
     --hash=sha256:e891d3a0e31f5899d3beed8345b4565787cb59d9e2bb205ec86a776674096e89 \
     --hash=sha256:fd14a8733748c4e5a6f8aa458ab592753436c97ee0900a17bcfd6f618bc7d060
-    # via -r .tmp/req-uv.txt
+    # via -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
 zipp==4.1.2 \
     --hash=sha256:b30cb6cd253122169c47de245ca24a86bac2a5d3802ba15bf7ba6414eb9e144d \
     --hash=sha256:cf474b90b07ea932637e17c6b9479de2b2882900b0d311bdaf4f5c000a15a97f
@@ -10846,5 +10817,5 @@ zstandard==0.26.0 \
     --hash=sha256:fe34197f93a054e3fd1504bef7cea8f3f2f96322b498b640c1b982044c3d5342 \
     --hash=sha256:ffd9ee6428c49d5fdcc460584114bd52ef84d56897d085d3542d3e91072d283f
     # via
-    #   -r .tmp/req-uv.txt
+    #   -r D:/dev/CoursIA/.tmp/po2028-c0414/34961-req-uv.txt
     #   langsmith
