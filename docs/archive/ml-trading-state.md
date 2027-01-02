@@ -57,6 +57,8 @@ Ladder #1409 complet : L1 TSMOM, L2 carry+dual-momentum, L3 trend long-horizon, 
 
 **Conclusion V3** : sur cet univers/periode, l'alpha vient des **politiques d'action apprises** (L4), pas des overlays de trend ni du conditionnement vol par-dessus une allocation risk-based. Les overlays trend (12-1 TSMOM) sont systematiquement destructeurs (-0.260 en ablation L5) ; le vol-targeting est un outil de gestion du risque legitime mais Sharpe-neutre. Detail : `ML-Training-Pipeline/docs/L1_tsmom.md`, `L2_dual_momentum.md`, `L5_vol_targeted_composite.md`, `STAGE7_DECISION_TRANSFORMER.md`.
 
+> **Correction (2027-01-01).** Le verdict de L4 cité ci-dessus est retiré. L'entrée « retour à venir » du modèle contenait les rendements futurs du fold de test. Sous protocole causal, L4 rend **NO BEATS, 0/25** (#21187) : aucun échelon du ladder ne bat sa référence, et la « Conclusion V3 » sur les politiques d'action apprises ne tient plus, et la suite « Industrialiser L4 DT » ci-dessous n'a plus d'objet. Mesure : [`L4_decision_transformer.md`](../../MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/docs/L4_decision_transformer.md).
+
 **A poursuivre (post-ladder)** :
 - Industrialiser L4 DT : multi-seed etendu (run BG ai-01 en cours), puis migration QC Cloud
 - Production candidate = S3+S4 v2 (KEEPERS) avec vol-targeting 10% en overlay de risque

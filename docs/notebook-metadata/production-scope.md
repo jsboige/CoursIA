@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-31
+> REFERENCE — vivante — dernière révision 2027-01-01
 
 # Périmètre PRODUCTION — dérivation mécanique v1
 
@@ -208,7 +208,7 @@ l'Epic) ; un dossier de revue est alors préparé (T2).*
 
 - [ ] `MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb`
 - [ ] `MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb`
-- [ ] `MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb`
+- [ ] `MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb`
 - [ ] `MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-4-Z-Image-Lumina2-Python.ipynb`
 - [ ] `MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-5-Bonsai-Image-Ternary-Python.ipynb`
 <!-- MyIA.AI.Notebooks/GenAI/Audio/02-Advanced -->
@@ -311,7 +311,7 @@ l'Epic) ; un dossier de revue est alors préparé (T2).*
 - [ ] `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-10-LeanDojo-Lean-Python.ipynb`
 - [ ] `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11-TorchLean-Lean.ipynb`
 - [ ] `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-12-Sensitivity-Theorem-Lean-Python.ipynb`
-- [ ] `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13-Kochen-Specker-Lean-Python.ipynb`
+- [ ] `MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/Lean-13-Kochen-Specker-Lean-Python.ipynb`
 - [ ] `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-14-Finiteness-Derivatives-Lean-Python.ipynb`
 - [ ] `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-02-Tribut-Python.ipynb`
   <!-- KNOTS-01 et KNOTS-02 : la serie Noeuds est rangee sous SciencesCalcul/Mathematiques/Noeuds depuis l'issue #29533 -->

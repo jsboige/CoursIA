@@ -1,0 +1,13 @@
+date: '2027-01-01'
+by: myia-po-2024:CoursIA
+python_sha: 43cbba8dfde246f9cde493418550390d040c1ba1
+csharp_sha: ab35660c9568a967195748f7fb3599be55224e71
+content_python_sha: eb7a9547fdaf5741a8c2ee5844621fc3c2dac6172675c8b93e8cd3b5c925e9a5
+content_csharp_sha: 4ec7d40105a97b230ef25f442ed5e250d59a97037cc57e5416fab4df49684c10
+rust_sha: 348f3b792da433efbb3ac38f06c0dae1781625c5
+content_rust_sha: db63c405b7f12f3f70d765da583573bb2b12f339232003dc77e482e9d0b0e363
+reason: '#31679 : echafaudage de verification du portage retire du carnet C# (AssertClose/AssertVrai
+  -> diagnostics DIFF, 0 throw, 0 renvoi au carnet Python), re-execution en place
+  kernel .net-csharp, strip_probe_banner applique ; le jumeau Python est inchange
+  (seul le carnet C# bouge)'
+audit_kind: manual

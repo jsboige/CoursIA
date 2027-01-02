@@ -1,6 +1,6 @@
 # Environnement des séries Search et SymbolicAI — installation et contrôle
 
-> REFERENCE — vivante — dernière révision 2026-12-20
+> REFERENCE — vivante — dernière révision 2026-12-31
 
 > Issue : [#31231](https://github.com/jsboige/CoursIA/issues/31231).
 > Périmètre : les deux séries que les sujets de projet EPITA-IS renvoient —
@@ -115,7 +115,7 @@ Liste des parties et de leurs requirements (mesuré le 2026-12-08) :
 | SymbolicAI | Lean | `SymbolicAI/Lean/requirements.txt` (+ `Lean/agent_tests/requirements.txt`) |
 | SymbolicAI | Planners | `SymbolicAI/Planners/requirements.txt` |
 | SymbolicAI | SemanticWeb | `SymbolicAI/SemanticWeb/requirements.txt` |
-| SymbolicAI | SMT | `SymbolicAI/SMT/Z3-API/requirements.txt` (+ `gateway/requirements.txt`) |
+| SymbolicAI | SMT | `SymbolicAI/SolveursSMT/Z3/requirements.txt` (+ `gateway/requirements.txt`) |
 | SymbolicAI | SmartContracts | `SymbolicAI/SmartContracts/requirements.txt` (+ `requirements-optional.txt`) |
 | SymbolicAI | Tweety | `SymbolicAI/Tweety/requirements.txt` |
 | ML | ApprentissageSymbolique | `ML/ApprentissageSymbolique/requirements.txt` (+ `vendor/difflogic/experiments/requirements.txt`) |

@@ -1,6 +1,6 @@
 """Parite entre l'export du corpus Z3 et les sorties committes des carnets.
 
-L'export `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/z3_instances.py` ne vaut que
+L'export `MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/z3_instances.py` ne vaut que
 s'il reproduit **exactement** ce que les carnets publient. Ce test lit les
 **sorties committes** des deux carnets (la preuve de reference, dans git) et
 contrôle que l'export les retrouve.
@@ -24,13 +24,13 @@ from pathlib import Path
 
 import pytest
 
-# Le binding z3 est une dependance declaree de la serie Z3-API
-# (`MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/requirements.txt`). Sur un runner
+# Le binding z3 est une dependance declaree de la serie Z3
+# (`MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/requirements.txt`). Sur un runner
 # qui ne l'a pas installe, le module entier est ignore plutot que rouge.
 z3 = pytest.importorskip("z3")
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-SERIES_DIR = REPO_ROOT / "MyIA.AI.Notebooks" / "SymbolicAI" / "SMT" / "Z3-API"
+SERIES_DIR = REPO_ROOT / "MyIA.AI.Notebooks" / "SymbolicAI" / "SolveursSMT" / "Z3"
 sys.path.insert(0, str(SERIES_DIR))
 
 from z3_instances import (  # noqa: E402
@@ -145,7 +145,7 @@ def test_le_cryptarithme_exporte_est_bien_satisfaisable() -> None:
 def test_le_repertoire_de_la_serie_est_bien_resolu() -> None:
     """Le test ne doit pas tourner sur une autre copie du depot.
 
-    L'export doit venir de la serie Z3-API du depot mesure, pas d'un module
+    L'export doit venir de la serie Z3 du depot mesure, pas d'un module
     homonyme installe ailleurs.
     """
     assert os.path.samefile(SERIES_DIR, SERIES_DIR)

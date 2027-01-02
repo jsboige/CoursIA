@@ -119,7 +119,25 @@ def test_check_detecte_la_derive(tmp_path: Path) -> None:
 
 
 # ---------------------------------------------------------------------------
-# 5. Couverture reelle -- 100 % des outils de premier niveau du depot
+# 5. Un artefact de build local n'est PAS une citation de CI -- la page
+#    derivee ne doit pas dependre de la machine qui l'a regeneree
+# ---------------------------------------------------------------------------
+def test_artefacts_locaux_ne_sont_pas_comptes_comme_citations(tmp_path: Path) -> None:
+    _build_tree(tmp_path)
+    ci = tmp_path / "scripts" / "ci"
+    (ci / "__pycache__").mkdir(parents=True)
+    (ci / "__pycache__" / "avec_doc.cpython-313.pyc").write_bytes(
+        b"\x00\x00avec_doc.py\x00 artefact compile localement\x00"
+    )
+    page, stats = nti.render(tmp_path)
+
+    assert "__pycache__" not in page, "un artefact local ne doit pas etre cite"
+    assert ".pyc" not in page, "un artefact local ne doit pas apparaitre dans la page"
+    assert stats["cites_par_ci"] == 0, "le .pyc local ne compte pas comme citation"
+
+
+# ---------------------------------------------------------------------------
+# 6. Couverture reelle -- 100 % des outils de premier niveau du depot
 # ---------------------------------------------------------------------------
 def test_couverture_reelle_de_l_arbre_du_depot() -> None:
     tools = nti.list_tools(REPO_ROOT)
