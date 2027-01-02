@@ -25,7 +25,9 @@ exécuté, et l'exécution arbitre :
 
 Un seul écart et le carnet n'est pas rendu (code de sortie 1). Les sorties
 écrites viennent toujours de l'exécution, jamais du modèle. Périmètre : carnets
-Python sans commande magique (sinon, code de sortie 3).
+Python sans commande magique (sinon, code de sortie 3), dont la réexécution en
+français redonne les sorties du dépôt (sinon, code de sortie 4, avant tout appel).
+Durées, dates et versions peuvent bouger, tant que la prose ne les cite pas.
 
 Usage ::
 
@@ -70,6 +72,14 @@ _THOUSANDS = re.compile(r"(?<![\w.,])\d{1,3}(?:(?:[ \u00a0\u202f]\d{3})+|(?:,\d{
 _GLUED = re.compile(r"([^\W\d_]{3})(?=\d)")
 _NAME = re.compile(r"[A-Z][A-Za-z]+(?:-[A-Z][A-Za-z]+)*-\d+[a-z]?(?!\w)")  # un carnet : « Search-02 »
 _WIDTH = re.compile(r"(.?[<>^])\d+([,_]?(?:\.\d+)?[a-zA-Z%]?)")  # « >14, » ou « <12.2% » : seule la largeur varie
+# Ce qu'une réexécution change sans rien changer au cours : date, version, durée, bruit d'arrondi.
+_VOLATILE = re.compile(
+    r"\b20\d\d-\d\d-\d\d(?:[T ]\d\d:\d\d(?::\d\d(?:\.\d+)?)?)?"
+    r"|\b\d+\.\d+\.\d+\b"
+    r"|(?<=version)(?:\s*[:=])?\s*\d+(?:\.\d+)+\b"
+    r"|(?:(?<=seconds': )|(?<=time_ms': ))\d+(?:\.\d+)?(?:e-?\d+)?"
+    r"|(?<![\w.])\d+(?:[.,]\d+)?(?:e-?\d+)?\s?(?:ms|[µu]s|ns|s|sec|secondes?|seconds?|min|minutes?)\b"
+    r"|(?<![\w.])\d(?:\.\d+)?e-1[4-9]\b", re.I)
 _SPAN = re.compile(r"(?<!`)`([^`\n]+)`(?!`)")
 _LINK = re.compile(r"\]\(([^)\s]+)\)")
 _DATA_FILE = re.compile(r"\.(?:csv|tsv|json|jsonl|txt|ttl|nt|rdf|owl|xml|ya?ml)$", re.I)
@@ -105,14 +115,45 @@ def not_python(cells: list[dict]) -> list[str]:
 
 def output_of(cell: dict) -> str:
     """Texte des sorties d'une cellule : flux et `text/plain`, images exclues."""
-    parts = []
+    parts, flow = [], None
     for out in cell.get("outputs", []):
         data = out.get("data", {})
         if any(k.startswith("image/") for k in data):
             continue
         txt = out.get("text") or data.get("text/plain") or ""
-        parts.append(txt if isinstance(txt, str) else "".join(txt))
+        txt = txt if isinstance(txt, str) else "".join(txt)
+        if flow and out.get("name") == flow:  # un même flux, enregistré en deux morceaux
+            parts[-1] += txt
+        else:
+            parts.append(txt)
+        flow = out.get("name")
     return "\n".join(p.rstrip("\n") for p in parts if p.strip())
+
+
+def steady(text: str) -> str:
+    """Texte sans ce qui change à chaque exécution ; une durée reste une durée."""
+    return _VOLATILE.sub("<t>", text.replace("\\", "/"))
+
+
+def drifted(committed: list[dict], rerun: list[dict]) -> dict[str, list[str]]:
+    """Cellules dont la réexécution française s'écarte des sorties du dépôt.
+
+    Une durée, une date ou une version peut bouger, sauf si la prose la cite :
+    la lecture traduite commenterait un chiffre que le carnet n'imprime plus.
+    """
+    prose = " ".join(" ".join(text_of(c) for c in committed if c["cell_type"] != "code").split())
+    found = {}
+    for a, b in zip(committed, rerun):
+        if a["cell_type"] != "code":
+            continue
+        before, after = " ".join(output_of(a).split()), " ".join(output_of(b).split())
+        if steady(before) != steady(after):
+            found[a["id"]] = ["the French notebook no longer prints its committed output"]
+            continue
+        gone = [v.strip() for v in _VOLATILE.findall(before) if v not in after and v.strip() in prose]
+        if gone:
+            found[a["id"]] = [f"the prose quotes values that changed: {sorted(set(gone))[:5]}"]
+    return found
 
 
 def build_clusters(cells: list[dict], limit: int = CLUSTER_CHARS) -> list[list[int]]:
@@ -630,10 +671,10 @@ def execution_problems(french: list[dict], translated: list[dict], answer: dict[
             real_fr, real = output_of(a), output_of(b)
             if errors:
                 issues.append(f"execution error: {errors[0].get('ename')}: {errors[0].get('evalue')}")
-            if prints_other_numbers(real_fr, real):
+            if prints_other_numbers(steady(real_fr), steady(real)):
                 issues.append("the printed numbers differ from the French notebook")
-            want = Counter((answer[a["id"]].get("expected_output") or "").split())
-            have = Counter(real[:OUTPUT_CHARS].split()) if len(real_fr) > OUTPUT_CHARS else Counter(real.split())
+            want = Counter(steady(answer[a["id"]].get("expected_output") or "").split())
+            have = Counter(steady(real[:OUTPUT_CHARS] if len(real_fr) > OUTPUT_CHARS else real).split())
             if not want and have:
                 issues.append("expected_output is missing: return it with this cell. "
                               f"The translated code printed:\n{real[:OUTPUT_CHARS]}")
@@ -786,15 +827,16 @@ def settle(found: dict[str, list[str]], kept: Counter) -> dict[str, list[str]]:
 
 
 def translate(nb: dict, model, run, retries: int = 3, data: set[str] = frozenset(),
-              log=print) -> tuple[dict | None, dict[str, list[str]], dict]:
+              log=print, french: dict | None = None) -> tuple[dict | None, dict[str, list[str]], dict]:
     """Traduit, contrôle, exécute, et renvoie au modèle les grappes en défaut.
 
     ``model`` répond à ``seed``, ``cluster`` et ``review`` ; ``run(carnet)`` rend
-    le carnet exécuté ; ``data`` porte les mots des fichiers lus. Retourne le
-    carnet ou ``None``, les écarts et les réponses.
+    le carnet exécuté ; ``data`` porte les mots des fichiers lus ; ``french`` est
+    le carnet français déjà exécuté. Retourne le carnet ou ``None``, les écarts et
+    les réponses.
     """
     cells, clusters = nb["cells"], build_clusters(nb["cells"])
-    french = run(nb)
+    french = french or run(nb)
     glossary = model.seed(list(dict.fromkeys(t for c in cells for t in texts_of(c))))
     log(f"[vocabulaire] {len(glossary)} termes")
     answer: dict[str, dict] = {}
@@ -869,10 +911,16 @@ def main(argv: list[str] | None = None) -> int:
     if foreign:
         print(f"HORS PERIMETRE : cellules de code qui ne sont pas du Python pur : {foreign}", file=sys.stderr)
         return 3
-    model = Model(args.lang, args.model, key, args.max_cost_usd, args.spend_file)
     cwd = os.path.dirname(os.path.abspath(args.notebook))
+    french = execute(nb, cwd, args.kernel)
+    drift = drifted(nb["cells"], french["cells"])
+    if drift:
+        print("ECARTE : la réexécution française ne redonne pas les sorties du dépôt, aucun appel\n"
+              + "\n".join(f"    {cid}: {issues[0]}" for cid, issues in drift.items()), file=sys.stderr)
+        return 4
+    model = Model(args.lang, args.model, key, args.max_cost_usd, args.spend_file)
     result, found, answer = translate(nb, model, lambda n: execute(n, cwd, args.kernel), args.retries,
-                                      data_words(nb["cells"], cwd))
+                                      data_words(nb["cells"], cwd), french=french)
     if args.report:
         with open(args.report, "w", encoding="utf-8", newline="\n") as f:
             json.dump({"found": found, "answer": answer, "spend": model.spend}, f, ensure_ascii=False, indent=1)

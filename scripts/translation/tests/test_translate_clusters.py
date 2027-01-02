@@ -458,6 +458,38 @@ def test_une_sortie_annoncee_nulle_vaut_une_sortie_manquante():
     assert "expected_output" in found["c"][0] and "3 grades" in found["c"][0]
 
 
+def _printed(out, prose="", cid="c"):
+    flows = [{"output_type": "stream", "name": "stdout", "text": t} for t in ([out] if isinstance(out, str) else out)]
+    return [{"id": cid, "cell_type": "code", "source": "f()", "outputs": flows},
+            {"id": "m", "cell_type": "markdown", "source": prose}]
+
+
+@pytest.mark.parametrize("before, after", [
+    ("numpy 2.4.6 | graine 7", "numpy 2.5.3 | graine 7"),
+    ("NetworkX version: 3.6.1", "NetworkX version: 3.7"),
+    ("Résolu: True en 2.15 ms", "Résolu: True en 2.81 ms"),
+    ("Date du calcul : 2026-11-20", "Date du calcul : 2027-01-02"),
+    ("{'elapsed_seconds': 3.99e-06, 'n': 6}", "{'elapsed_seconds': 2.29e-06, 'n': 6}"),
+    ("écart max = 6.1e-16", "écart max = 4.4e-16"),
+    (["écart = ", "0.0046\n"], "écart = 0.0046\n"),
+    ("écrit : a/b.json", "écrit : a\\b.json"),
+])
+def test_une_duree_ou_une_version_qui_bouge_n_ecarte_pas_le_carnet(before, after):
+    assert tc.drifted(_printed(before), _printed(after)) == {}
+
+
+def test_un_resultat_qui_bouge_ecarte_le_carnet():
+    assert "c" in tc.drifted(_printed("3 problèmes en 2 ms"), _printed("2 problèmes en 2 ms"))
+    assert "c" in tc.drifted(_printed("gain 0.945"), _printed("gain 0.846"))
+    assert "c" in tc.drifted(_printed("p = 1.2e-12"), _printed("p = 1.3e-12"))
+
+
+def test_une_duree_citee_par_la_prose_ecarte_le_carnet():
+    prose = "La recherche a pris 2.15 ms."
+    assert "2.15 ms" in tc.drifted(_printed("en 2.15 ms", prose), _printed("en 2.81 ms", prose))["c"][0]
+    assert tc.drifted(_printed("en 2.15 ms", prose), _printed("en 2.15 ms", prose)) == {}
+
+
 def test_un_repli_imprime_se_traduit():
     src = "print(f\"{', '.join(noms) or 'AUCUN'}\")"
     assert tc.code_problems(src, src.replace("AUCUN", "NONE"), {}) == []
