@@ -1,0 +1,29 @@
+date: '2027-01-02'
+by: myia-po-2027:CoursIA
+python_sha: 26eadf5e9ec0d0b080cc8d571163cabf027dcb1f
+csharp_sha: a07d2d649505ee4037528ecfe3788d5c6e178162
+content_python_sha: 00f03530ff0d356a4d369bf59b4bca8f5ee3b379a2ddfa681678761c1b0172b0
+content_csharp_sha: 9f0f973c1346f0d33d3fec71c6b1c959210be869103c739b40f6ab8a65ef04ba
+reason: '2027-01-02 (myia-po-2027:CoursIA, issue #30636, tranche 1 des 3 -- port Python)
+  : EDITION UNILATERALE cote Python seul -- l''instance de reference du carnet passe
+  de la carte d''Australie aux treize regions metropolitaines (HDF, NOR, IDF, GES,
+  BRE, PDL, CVL, BFC, NAQ, ARA, OCC, PACA, COR) : quatre couleurs, vingt-trois contraintes
+  de difference, la Corse sans voisine. PORTEE MESUREE du diff Python (origin/main
+  -> HEAD, blob Python 26eadf5e9ec0) : 53 cellules EDITEES en place --
+  19 cellules de code reecrites (les cellules 2, 7, 10, 14, 19, 27, 35, 42, 49, 51,
+  57, 59, 61, 63, 65, 68, 73, 84, 87) et 34 cellules de markdown (19 reecrites integralement,
+  15 retouchees par pivots) ; 0 cellule inseree, 0 cellule supprimee, 108 cellules
+  avant comme apres. Re-execution complete : 41 cellules de code, 0 erreur, execution_count
+  1 a 41. MESURES RELEVEES DANS LA SORTIE COMMITEE : a quatre couleurs 26/26/26 affectations
+  (naif/MRV/MRV+LCV, aucun retour arriere) ; a trois couleurs 156/120/120 ; degre
+  seul 28 et 174 ; 20736 solutions au total, 864 formes canoniques apres rupture de
+  symetrie, 5184 coloriages du continent ; coupe-cycle minimale de taille 4 (HDF,
+  IDF, PDL, ARA) apres 454 graphes testes ; backjumping 507 -> 150 noeuds avec la
+  Corse en 9e position, 12 remontees contre 0. Cote C# : BYTE-IDENTIQUE a main (blob
+  a07d2d649505) -- il porte encore l''instance australienne : la parite d''INSTANCE
+  est donc rompue jusqu''a la tranche C# de #30636, la parite de PLAN (meme suite
+  de sections, meme socle de classe CSP, backtracking, MRV, LCV, sections 5bis, 5ter
+  et 6bis) est inchangee. Le registre de conformite declare les cotes Rust et C# absents
+  sur les mesures concernees, avec le motif porte par la mesure. --update en DERNIERE
+  operation (cf #8957) : aucune normalisation outillee n''a ete appliquee apres.'
+audit_kind: manual
