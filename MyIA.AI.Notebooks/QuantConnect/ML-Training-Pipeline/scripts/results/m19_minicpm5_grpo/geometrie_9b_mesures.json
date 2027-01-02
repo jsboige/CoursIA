@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "objet": "Geometrie mesuree du bras GRPO 9B (Qwen3.5-9B, graine 0) sur la carte 2 de myia-ai-01 -- run de mesure, 2 pas observes sur 3, arret par le plancher machine du garde",
+  "mesure_le": "2027-01-02T09:00:43Z",
+  "graine": 0,
+  "geometrie": {
+    "budget_completion_tokens": 1024,
+    "micro_batch": 2,
+    "grad_accum": 16,
+    "batch_effectif": 32
+  },
+  "mesures": {
+    "vram_pic_mib": 24066,
+    "vram_carte_mib": 24564,
+    "vram_marge_mib": 498,
+    "vram_pas_entrainement_mib": 24064,
+    "echantillons_vram": 45,
+    "rss_pic_gib": 36.8,
+    "commit_prive_pic_gib": 62.252,
+    "step_time_s": [
+      1316.0,
+      2618.0
+    ],
+    "pas_observes": 2,
+    "step_time_moyen_s": 1967.0,
+    "step_time_max_s": 2618.0,
+    "ram_libre_min_gib": 5.4,
+    "plancher_machine_gib": 6.0,
+    "duree_run_s": 6729
+  },
+  "marge_ram_gib": 4.0,
+  "projection_100_pas_minutes": 3770,
+  "projection_100_pas_minutes_max": 5017,
+  "signal": [
+    {
+      "pas": 1,
+      "clipped_ratio": 1.0,
+      "grad_norm": 0.0,
+      "mean_length": 1024,
+      "mean_terminated_length": 0,
+      "loss": 0.0,
+      "rewards_dapo_reward_mean": 0.03125,
+      "entropy": 0.0,
+      "step_time_s": 1316.0
+    },
+    {
+      "pas": 2,
+      "clipped_ratio": 0.9375,
+      "grad_norm": 0.957,
+      "mean_length": 1020,
+      "mean_terminated_length": 953,
+      "loss": -2.474,
+      "rewards_dapo_reward_mean": 0.09375,
+      "entropy": 0.01668,
+      "step_time_s": 2618.0
+    }
+  ],
+  "arret": {
+    "cause": "plancher machine du garde : RAM libre 5.4 Gio < 6.0 Gio",
+    "horodatage_utc": "2027-01-02T09:21:56Z",
+    "duree_s": 6729,
+    "artefact_ecrit": false
+  },
+  "provenance": {
+    "mesures": {
+      "vram": "nvidia-smi --query-gpu=index,memory.used, 45 echantillons a 2 s pendant le pas d'entrainement (fenetre 2027-01-02T09:01:53Z..2027-01-02T09:03:30Z) ; fichier brut D:/Dev/probe15099_runs/vram_sample_9b_step.txt (hors depot) ; pic global 24 066 Mio releve pendant la pre-eval",
+      "rss": "pic du garde dans son bilan de fin de run (36.8 Gio) et lecture directe psutil memory_info().rss sur le pid 79716 ; RAM libre minimale 5.4 Gio",
+      "commit": "psutil memory_info().pagefile sur le pid 79716 (2027-01-02T09:00:43Z) : 62,252 Gio de commit prive pour 36,8 Gio de RSS -- le mapping copy-on-write des poids est charge en totalite dans le commit sans l'etre en resident (cf. PR #36664)",
+      "duree": "champs step_time des enregistrements de pas du journal du garde (1316 s au pas 1, 2618 s au pas 2 -- le pas 1 ne porte aucun gradient et ne fait donc pas de backward ; le pas 2 en fait un)"
+    },
+    "artefact": "AUCUN : le run a ete tue par le plancher machine du garde a 09:21:56Z avant l'ecriture de l'artefact du probe (qwen35_9b_seed0_smoke.json, attendu dans D:/Dev/probe15099_runs). Toutes les grandeurs ci-dessus viennent du journal et de mesures directes.",
+    "journal": "D:/Dev/probe15099_runs/guard-grpo-qwen35-9b-c1024-mb2-fixed2.log (hors depot) ; ses horodatages `[HH:MM:SS]` sont en heure LOCALE, sans suffixe Z -- les 6729 s ecoulees et l'ISO de la liberation (2027-01-02T09:22:01Z) font foi",
+    "issue": "jsboige/CoursIA#15293"
+  }
+}
