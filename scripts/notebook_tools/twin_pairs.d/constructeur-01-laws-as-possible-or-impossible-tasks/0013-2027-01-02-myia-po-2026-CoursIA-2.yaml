@@ -1,0 +1,10 @@
+date: '2027-01-02'
+by: myia-po-2026:CoursIA-2
+python_sha: 146229c0ba17f82f691b75c712dbbc6c371279fd
+csharp_sha: 06efad8eac2e17647f9cae3e23b20d1b4a72eb06
+content_python_sha: d5a281d348d51fb0d734efe5c44b9dc68375fcf3ee4936792f3e4ff968ea75dd
+content_csharp_sha: ee6e4d1a6381a52a64481f462e13b48c38bf53092ecf0d32a8fd9f4645ba6351
+reason: 'Lecture des deux editions et comparaison du balayage ajoute : memes phases,
+  calcul de concurrence et sorties ; Python emploie assert, C# une exception conditionnelle
+  equivalente ; differences preexistantes conservees.'
+audit_kind: manual
