@@ -1,6 +1,6 @@
 # Kernels & Runtime — Cluster CoursIA
 
-> REFERENCE — vivante — dernière révision 2027-01-01
+> REFERENCE — vivante — dernière révision 2027-01-02
 
 Document de référence détaillant l'inventaire kernels obligatoire sur toute machine du cluster (cf CLAUDE.md règle H.2).
 
@@ -48,6 +48,41 @@ Les trois pins sont consommés par l'image `docker-configurations/notebook-runne
 en `ARG` documentés (épinglage #29336, pli 1) : Miniforge `26.9.4-2`, elan-init
 `v4.4.0` + toolchain Lean `v4.33.0`, toolchain Rust `1.100.0`. La table reste la
 source unique : l'image et le manifeste du pli 1.1 y lisent la même valeur.
+
+## Lean natif Windows : chemins trop longs pendant un build
+
+Un `failed to write` sur un artefact Lean profond peut provenir de la longueur
+**physique** du chemin, même si `LongPathsEnabled` et `core.longpaths` sont
+activés. Sur une machine et la toolchain 4.33.1, le seuil d'écriture mesuré
+était de 249 caractères ; ce chiffre est une mesure locale, pas une garantie
+pour toutes les versions. Un lecteur `subst` raccourcit le chemin affiché,
+mais ne raccourcit pas nécessairement celui résolu par Lake et Lean.
+
+Pour une attestation locale de PR, réservée au coordinateur, choisir si
+nécessaire une racine de pivots physiquement plus courte **dans le scratch du
+clone principal**, puis mesurer les chemins prédits :
+
+```powershell
+python scripts/lean/attest_local_build.py <PR> --backend native --pivots-root D:/Dev/CoursIA/.tmp/p --modules all --jobs 3 --budget 4 --timeout 2400 --measure-paths --dry-run --json
+```
+
+Adapter le chemin au clone principal et le numéro à la PR qui touche le lac
+visé : la racine indiquée est un exemple, pas une longueur garantie. Examiner
+`artifact_depth` et sa marge avant de lancer un build ; une racine vide ne
+mesure pas les sources ou dépendances qui n'y sont pas encore présentes.
+Sans `--dry-run`, la
+commande effectue l'attestation ; `--modules all` demande le lac entier,
+contrairement au mode `auto` limité aux modules concernés et à leurs
+consommateurs. Conserver la racine physique, le SHA, le journal complet et le
+code de sortie ; vérifier que le bon lac a été construit et que le journal ne
+contient ni `failed to write` ni échec Lean. Une mesure de chemin ou un essai à
+blanc n'est pas un build réussi.
+
+Les options, les caches et les limites de cette mesure sont détaillés dans la
+[référence de l'organe](scripts-reference.md).
+Le build complet de `differential_lean` sur une racine courte reste à attester
+pour [#32239](https://github.com/jsboige/CoursIA/issues/32239) ; les résultats
+d'un autre lac ne constituent pas cette preuve.
 
 ## .NET Interactive (C# notebooks)
 
