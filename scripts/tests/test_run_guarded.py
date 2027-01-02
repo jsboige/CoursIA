@@ -37,6 +37,7 @@ organe qui repond HOLD ne peut pas voir un gate qui rend OK_TO_RUN a tort.
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -1152,3 +1153,145 @@ def test_verdict_vert_hors_lecture_git_fraiche_refuse(guarded, tmp_path, monkeyp
     assert "NON_AUTORITAIRE" in journal, journal
     assert "TRIVIAL_OK" not in journal, "l'enfant ne doit pas avoir demarre"
     assert [c[0] for c in calls] == ["check_pending"], calls
+
+
+# ---------------------------------------------------------------------------
+# Pic de commit du job, mesure par le noyau (issue #15099 / #21661)
+#
+# Pourquoi ce temoin : le 02/01, un chargement de poids s'est termine quatre
+# fois sur cinq par un `ACCESS_VIOLATION` sans traceback Python. La cause
+# pressentee -- le plafond dur de commit du Job Object, qui fait ECHOUE les
+# allocations au lieu de swapper -- ne se tranche pas a l'ceil : il faut la
+# grandeur que le plafond borne, mesuree par le noyau. Le lanceur ne la
+# rendait pas : il ne parlait que de RSS (resident), qui est une autre
+# grandeur. Ces tests prouvent que le lancer rend desormais le PIC DE COMMIT
+# du job, et que la marge contre le plafond est nommee quand la fin est opaque.
+# ---------------------------------------------------------------------------
+
+ALLOC_COMMIT_CHILD = (
+    "import time\n"
+    "blocks = [bytearray(64 * 1024 * 1024) for _ in range(8)]\n"
+    "print('ALLOC_OK', flush=True)\n"
+    "time.sleep(3)\n"
+)
+
+OPAQUE_RC_CHILD = "import sys\nsys.exit(3221225477)\n"
+
+GIB = 1024 ** 3
+
+
+def test_le_masque_retrouve_le_code_opaque_quand_le_code_est_signe(guarded):
+    """Le masque `& 0xFFFFFFFF` est ce qui fait la correspondance.
+
+    Sur Windows, le noyau rend le code de sortie NON signe : un enfant qui
+    rend `3221225477` donne deja la bonne forme, et le masque ne sert a rien
+    dans ce test de bout en bout. Le cas que le masque traite -- un code lu
+    **signe**, donc negatif -- ne peut pas etre produit par un processus sur
+    cette plateforme ; il se prouve donc sur la **decision** elle-meme.
+    """
+    signe = 3221225477 - 2 ** 32                      # -1073741819
+    assert signe < 0, signe
+    assert guarded._opaque_reason(signe) == "ACCESS_VIOLATION (0xC0000005)"
+    # la forme non signee donne la MEME reponse : c'est le masque qui equate
+    assert guarded._opaque_reason(3221225477) == guarded._opaque_reason(signe)
+
+
+def test_un_code_signe_negatif_hors_dictionnaire_nest_pas_opaque(guarded):
+    """CONTROLE NEGATIF : le masque n'invente pas de correspondance.
+
+    `-11` n'est pas `139` : sans masque, un code signe negatif ne trouve
+    rien ; avec le masque, `-11` donne 4294967285, qui n'est toujours pas
+    dans le dictionnaire. Un code hors liste reste un code hors liste.
+    """
+    assert guarded._opaque_reason(-11) is None
+    assert guarded._opaque_reason(4294967285) is None
+    assert guarded._opaque_reason(None) is None
+
+
+def test_la_marge_negative_du_bilan_est_qualifiee(guarded):
+    """Un pic AU-DESSUS du plafond est qualifie, pas lu comme « proche ».
+
+    C'est le cas que le bilan doit departager : un pic qui depasse le
+    plafond est la preuve la plus forte que le plafond a borne
+    l'engagement. Sans qualification, la phrase laissait le lecteur
+    classer un pic au-dessus du plafond parmi les pics proches.
+    """
+    au_dessus = guarded._commit_report(int(5.2 * GIB), 4 * GIB)
+    assert "plafond DEPASSE" in au_dessus, au_dessus
+    assert "marge -1.2 GiB" in au_dessus, au_dessus
+    # le cas sous plafond garde sa forme d'origine
+    au_dessous = guarded._commit_report(int(0.5 * GIB), 4 * GIB)
+    assert "marge 3.5 GiB" in au_dessous, au_dessous
+    assert "DEPASSE" not in au_dessous, au_dessous
+
+
+def test_le_bilan_rend_le_pic_de_commit_du_job(guarded, tmp_path):
+    """Le pic de commit du job est rendu par le bilan, mesure par le noyau.
+
+    L'enfant alloue 512 Mio de memoire **commitee** et les garde. Le pic
+    mesure par le Job Object doit le voir : avant le correctif, le bilan ne
+    parlait que de RSS, et le test echouait (aucune mention du commit).
+    """
+    rc, out, journal = _run(
+        guarded,
+        [sys.executable, "-c", ALLOC_COMMIT_CHILD],
+        tmp_path,
+        extra=["--limit-gib", "8", "--reserve-gib", "1", "--poll", "0.5",
+               "--job-memory-limit-gib", "4"],
+    )
+    assert "ALLOC_OK" in journal, f"l'enfant aurait du allouer :\n{out}\n{journal}"
+    assert "pic de commit du job" in journal, (
+        "le bilan doit rendre le pic de commit du job :\n" + journal)
+    pic = re.search(r"pic de commit du job ([0-9.]+) GiB", journal)
+    assert pic, journal
+    assert float(pic.group(1)) >= 0.4, (
+        f"le pic mesure ({pic.group(1)} GiB) doit voir les 512 Mio alloues :\n"
+        f"{journal}")
+    # borne SUPERIEURE : l'enfant a tenu sous le plafond de 4.0 GiB, donc
+    # le pic ne peut pas le depasser. Sans cette borne, une valeur rendue
+    # dans la mauvaise unite (GiB au lieu d'octets) passerait le test.
+    assert float(pic.group(1)) <= 4.0, (
+        f"le pic mesure ({pic.group(1)} GiB) ne peut pas depasser le plafond "
+        f"de 4.0 GiB : l'unite rendue n'est pas l'octet ?\n{journal}")
+    assert "plafond 4.0 GiB" in journal, journal
+
+
+def test_sans_job_object_le_pic_de_commit_est_dit_non_mesurable(guarded, tmp_path):
+    """CONTROLE NEGATIF : sans Job Object, il n'y a pas de pic de commit.
+
+    Le lanceur le DIT au lieu d'inventer un chiffre : la degradation est
+    nommee, pas masquee par une valeur fabricate.
+    """
+    rc, out, journal = _run(
+        guarded,
+        [sys.executable, "-c", TRIVIAL_CHILD],
+        tmp_path,
+        extra=["--limit-gib", "8", "--reserve-gib", "1", "--no-job"],
+    )
+    assert rc == 0, journal
+    assert "pic de commit du job non mesurable" in journal, journal
+
+
+def test_fin_opaque_nomme_la_marge_de_commit(guarded, tmp_path):
+    """Un rc opaque (acces refuse) est accompagne de la marge de commit.
+
+    C'est la ligne qui manquait le 02/01 : sans elle, l'operateur ne pouvait
+    pas distinguer "le plafond du job a fait echouer l'allocation" de
+    "la cause est ailleurs".
+
+    Portee de ce test : il prouve que la **ligne** est emise et qu'elle
+    nomme la marge. Il ne prouve pas le masque `& 0xFFFFFFFF` -- sur
+    Windows, le noyau rend le code deja non signe : le masque se prouve sur
+    la decision (`test_le_masque_retrouve_le_code_opaque_quand_le_code_est_signe`).
+    """
+    rc, out, journal = _run(
+        guarded,
+        [sys.executable, "-c", OPAQUE_RC_CHILD],
+        tmp_path,
+        extra=["--limit-gib", "8", "--reserve-gib", "1",
+               "--job-memory-limit-gib", "4"],
+    )
+    assert "FIN OPAQUE" in journal, journal
+    assert "ACCESS_VIOLATION" in journal, journal
+    assert "pic de commit du job" in journal, journal
+    assert "ECHOUE l'allocation" in journal, journal
