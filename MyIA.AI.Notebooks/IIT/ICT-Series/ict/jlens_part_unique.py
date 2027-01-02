@@ -59,6 +59,15 @@ plafond est le meme type de grandeur, calcule sur le dispositif cible
 lui-meme (une replicate predit l'autre). Les pourcentages sont donc
 comparables entre eux et **internement** : ils ne pretendent rien imiter
 des valeurs du papier, qui relevent d'un dispositif IRM que nous n'avons pas.
+
+**Le regime de notre banc n'est pas celui du papier, et le module le dit.**
+Le papier publie un regime ou le flux residuel explique l'essentiel du
+gain du J-space (98 %). Notre fabrication met le residu et le J-space
+**presque orthogonaux** : la part du gain propre du J-space que le residu
+obtient de son cote y est de l'ordre de **1 %**, pas de 98 %. Les
+pourcentages de part unique de ce banc mesurent donc une **sensibilité de
+la mesure**, pas un partage : ils disent ce que la mesure sait distinguer,
+pas ce que le cerveau fait.
 """
 
 from __future__ import annotations
@@ -70,9 +79,12 @@ import numpy as np
 __all__ = [
     "BandeFabriquee",
     "CibleFabriquee",
+    "DecompositionGradientPursuit",
+    "DecalageTokensGeneriques",
     "Fabrication",
     "similarity_matrix",
     "gradient_pursuit",
+    "gradient_pursuit_detaille",
     "rsa_gain",
     "noise_ceiling",
     "fabricate_bands",
@@ -82,6 +94,8 @@ __all__ = [
     "courbe_k",
     "temoin_appariement",
     "temoin_cerveau_simule",
+    "deplacer_tokens_generiques",
+    "temoin_tokens_generiques",
 ]
 
 
@@ -109,6 +123,93 @@ def similarity_matrix(z: np.ndarray) -> np.ndarray:
     return np.clip(sim, -1.0, 1.0)
 
 
+@dataclass
+class DecompositionGradientPursuit:
+    """Decomposition complete : composante, residu, directions et coefficients.
+
+    Les `coefficients` portent la valeur de chaque direction **par fenetre**
+    (matrice `directions x fenetres`) : c'est la grandeur que le papier
+    manipule quand il deplace les tokens generiques (la partie quasi stable
+    de ces coefficients est deplacee vers le residu). Les `poids` sont les
+    scalaires de non-negativite associes a chaque direction.
+    """
+
+    composante: np.ndarray
+    residu: np.ndarray
+    directions: np.ndarray
+    coefficients: np.ndarray
+    poids: np.ndarray
+
+
+def gradient_pursuit_detaille(x: np.ndarray, k: int) -> DecompositionGradientPursuit:
+    """Gradient pursuit detaille : directions et coefficients par fenetre.
+
+    Meme algorithme que `gradient_pursuit`, mais la decomposition expose
+    aussi les **directions** retenues et le **coefficient de chaque direction
+    par fenetre** — c'est ce qui permet de mesurer la partie quasi stable
+    des coefficients (les « tokens generiques » du papier).
+    """
+    x = _as_2d(x)
+    if k <= 0:
+        return DecompositionGradientPursuit(
+            composante=np.zeros_like(x),
+            residu=x.copy(),
+            directions=np.zeros((0, x.shape[1])),
+            coefficients=np.zeros((0, x.shape[0])),
+            poids=np.zeros(0),
+        )
+    k = min(k, min(x.shape))
+    composante = np.zeros_like(x)
+    residu = x.copy()
+    directions: list[np.ndarray] = []
+    poids: list[float] = []
+    for _ in range(k):
+        # Direction candidate : axe principal du residu courant.
+        _, singular, vt = np.linalg.svd(residu, full_matrices=False)
+        if singular.size == 0 or singular[0] <= 0.0:
+            break
+        direction = vt[0]
+        norm = np.linalg.norm(direction)
+        if norm == 0.0:
+            break
+        direction = direction / norm
+        # Convention de signe **canonique** : le signe d'un vecteur propre de
+        # la SVD n'est fixe que par convention de la bibliotheque, et deux
+        # versions de numpy ne choisissent pas la meme. On impose donc que
+        # la coordonnee de plus grande amplitude soit positive : la
+        # decomposition devient reproductible d'un environnement a l'autre.
+        pivot = int(np.argmax(np.abs(direction)))
+        if direction[pivot] < 0.0:
+            direction = -direction
+        # Correlation entre l'activation le long de la direction et le residu.
+        activ = x @ direction
+        proj_residu = residu @ direction
+        if activ.std() == 0.0 or proj_residu.std() == 0.0:
+            break
+        coeff = float(np.corrcoef(activ, proj_residu)[0, 1])
+        if coeff <= 0.0:
+            # Contrainte de non-negativite : une direction anticorrellee au
+            # residu n'est pas retenue (coefficient ramene a zero).
+            coeff = 0.0
+        composante += coeff * np.outer(activ, direction)
+        residu = x - composante
+        directions.append(direction)
+        poids.append(coeff)
+    if directions:
+        dirs = np.stack(directions)
+        coeffs = (x @ dirs.T).T      # (n_directions, n_fenetres)
+    else:
+        dirs = np.zeros((0, x.shape[1]))
+        coeffs = np.zeros((0, x.shape[0]))
+    return DecompositionGradientPursuit(
+        composante=composante,
+        residu=residu,
+        directions=dirs,
+        coefficients=coeffs,
+        poids=np.asarray(poids, dtype=float),
+    )
+
+
 def gradient_pursuit(x: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:
     """Decompose `x` (fenetres x dim) en composante J-space et residu.
 
@@ -129,35 +230,8 @@ def gradient_pursuit(x: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:
         `composante` est la projection non negative sur les `k` directions ;
         `residu` vaut `x - composante`.
     """
-    x = _as_2d(x)
-    if k <= 0:
-        return np.zeros_like(x), x.copy()
-    k = min(k, min(x.shape))
-    composante = np.zeros_like(x)
-    residu = x.copy()
-    for _ in range(k):
-        # Direction candidate : axe principal du residu courant.
-        _, singular, vt = np.linalg.svd(residu, full_matrices=False)
-        if singular.size == 0 or singular[0] <= 0.0:
-            break
-        direction = vt[0]
-        norm = np.linalg.norm(direction)
-        if norm == 0.0:
-            break
-        direction = direction / norm
-        # Correlation entre l'activation le long de la direction et le residu.
-        activ = x @ direction
-        proj_residu = residu @ direction
-        if activ.std() == 0.0 or proj_residu.std() == 0.0:
-            break
-        coeff = float(np.corrcoef(activ, proj_residu)[0, 1])
-        if coeff <= 0.0:
-            # Contrainte de non-negativite : une direction anticorrellee au
-            # residu n'est pas retenue (coefficient ramene a zero).
-            coeff = 0.0
-        composante += coeff * np.outer(activ, direction)
-        residu = x - composante
-    return composante, residu
+    decomposition = gradient_pursuit_detaille(x, k)
+    return decomposition.composante, decomposition.residu
 
 
 def _plis_contigus(n: int, n_folds: int) -> list[np.ndarray]:
@@ -289,6 +363,9 @@ class Fabrication:
     latents: dict[str, np.ndarray] = field(default_factory=dict)
     bases: dict[str, np.ndarray] = field(default_factory=dict)
     activations: np.ndarray | None = None
+    directions: np.ndarray | None = None
+    poids: np.ndarray | None = None
+    coefficients: np.ndarray | None = None
 
 
 def fabricate_bands(
@@ -301,6 +378,9 @@ def fabricate_bands(
     variance_jspace: float = 3.0,
     variance_bulk: float = 1.0,
     bruit: float = 0.5,
+    n_generiques: int = 2,
+    variance_generiques: float = 0.05,
+    constante_generique: float = 1.5,
     seed: int = 0,
 ) -> Fabrication:
     """Fabrique des bandes **de subspaces disjoints** : controles, J-space, residu.
@@ -315,6 +395,13 @@ def fabricate_bands(
       le bulk ;
     - le bruit est isotropic et independant.
 
+    Les `n_generiques` premieres directions du J-space portent une
+    structure **quasi stable** : leur coefficient varie peu d'une fenetre a
+    l'autre (variance `variance_generiques` autour de `constante_generique`).
+    C'est l'homologue des « tokens generiques » du papier — sans elle, la
+    partie quasi stable des coefficients serait nulle et le deplacement
+    `J' = J - G, R' = R + G` ne deplacerait rien : le temoin serait vide.
+
     Le residu est ici `x - composante J-space` : il porte donc les
     controles et le bulk, ce qui reproduit le regime du papier (le residu
     predit l'essentiel du gain du J-space).
@@ -324,12 +411,19 @@ def fabricate_bands(
     n_axe = n_controles + k + rank_bulk
     if n_axe > dim:
         raise ValueError("dimension insuffisante pour les sous-espaces demandes")
+    if n_generiques > k:
+        raise ValueError("plus de directions generiques que de directions J-space")
     axes_controles = q[:n_controles]
     axes_jspace = q[n_controles:n_controles + k]
     axes_bulk = q[n_controles + k:n_axe]
 
     poids_controles = rng.normal(size=(n_controles, n_fenetres))
     poids_jspace = rng.normal(size=(k, n_fenetres))
+    if n_generiques > 0:
+        poids_generiques = constante_generique + (variance_generiques ** 0.5) * rng.normal(
+            size=(n_generiques, n_fenetres)
+        )
+        poids_jspace[:n_generiques] = poids_generiques
     poids_bulk = rng.normal(size=(rank_bulk, n_fenetres))
 
     activite_controles = (variance_controles ** 0.5) * (poids_controles.T @ axes_controles)
@@ -339,6 +433,7 @@ def fabricate_bands(
     x = activite_controles + activite_jspace + activite_bulk + bruit_matrice
 
     composante, residu = gradient_pursuit(x, k)
+    decomposition = gradient_pursuit_detaille(x, k)
 
     bandes = {
         "controles": BandeFabriquee("controles", activite_controles, activite_controles),
@@ -355,7 +450,15 @@ def fabricate_bands(
         "jspace": axes_jspace,
         "bulk": axes_bulk,
     }
-    return Fabrication(bandes=bandes, latents=latents, bases=bases, activations=x)
+    return Fabrication(
+        bandes=bandes,
+        latents=latents,
+        bases=bases,
+        activations=x,
+        directions=decomposition.directions,
+        poids=decomposition.poids,
+        coefficients=decomposition.coefficients,
+    )
 
 
 def fabricate_target(
@@ -414,6 +517,7 @@ def unique_part(
     cible: CibleFabriquee,
     n_folds: int = 4,
     jspace_override: np.ndarray | None = None,
+    residu_override: np.ndarray | None = None,
 ) -> dict[str, float]:
     """Mesure la part unique du J-space face au flux residu.
 
@@ -428,17 +532,24 @@ def unique_part(
     - `ecart_j_residu` : `gain(controles + J) - gain(controles + residu)`,
       l'ecart brut entre les deux bandes (ecriture litterale de l'issue
       #36552) ;
-    - `part_partagee_pct` : la part du gain du J-space que le residu
-      predit deja, en % du plafond.
+    - `gain_jspace_propre_pct` : ce que le J-space ajoute aux controles
+      seuls, en % du plafond (le « 9,3 % » du papier) ;
+    - `part_partagee_du_gain_pct` : la part du gain que le J-space ajoute
+      aux controles que le **flux residu** obtient de son cote, en % :
+      c'est le « le residu seul predit X % du gain du J-space » du
+      papier. Ce ratio peut **depasser 100 %** : il n'a de sens que
+      lorsque le J-space apporte reellement quelque chose.
 
     `jspace_override` remplace la representation de la bande J-space :
     c'est ainsi que le temoin d'appariement decale l'appariement sans
-    toucher a la cible.
+    toucher a la cible. `residu_override` fait de meme pour le flux
+    residu : c'est ainsi que le deplacement des tokens generiques
+    (J' = J - G, R' = R + G) se mesure sans reconstruire la fabrication.
     """
     bandes = fabrication.bandes
     ctrl = bandes["controles"].representation
     jspace = bandes["jspace"].representation if jspace_override is None else jspace_override
-    residu = bandes["residu"].representation
+    residu = bandes["residu"].representation if residu_override is None else residu_override
     cible_sim = cible.similarite()
 
     gain_c = rsa_gain([ctrl], cible_sim, n_folds=n_folds)
@@ -452,6 +563,8 @@ def unique_part(
     )
     part = gain_cjr - gain_cr
     ecart = gain_cj - gain_cr
+    gain_j_propre = gain_cj - gain_c
+    gain_r_propre = gain_cr - gain_c
     return {
         "gain_controles": gain_c,
         "gain_controles_jspace": gain_cj,
@@ -462,7 +575,12 @@ def unique_part(
         "part_unique_pct": (100.0 * part / plafond) if plafond > 0.0 else float("nan"),
         "ecart_j_residu": ecart,
         "ecart_j_residu_pct": (100.0 * ecart / plafond) if plafond > 0.0 else float("nan"),
-        "part_partagee_pct": (100.0 * (gain_cj - part) / plafond) if plafond > 0.0 else float("nan"),
+        "gain_jspace_propre_pct": (
+            (100.0 * gain_j_propre / plafond) if plafond > 0.0 else float("nan")
+        ),
+        "part_partagee_du_gain_pct": (
+            (100.0 * gain_r_propre / gain_j_propre) if gain_j_propre > 0.0 else float("nan")
+        ),
     }
 
 
@@ -474,7 +592,8 @@ def fabrication_avec_k(fabrication: Fabrication, k: int) -> Fabrication:
     """
     if fabrication.activations is None:
         raise ValueError("la fabrication ne porte pas ses activations")
-    composante, residu = gradient_pursuit(fabrication.activations, k)
+    decomposition = gradient_pursuit_detaille(fabrication.activations, k)
+    composante, residu = decomposition.composante, decomposition.residu
     bandes = dict(fabrication.bandes)
     bandes["jspace"] = BandeFabriquee("jspace", composante, composante)
     bandes["residu"] = BandeFabriquee("residu", residu, residu)
@@ -483,6 +602,9 @@ def fabrication_avec_k(fabrication: Fabrication, k: int) -> Fabrication:
         latents=fabrication.latents,
         bases=fabrication.bases,
         activations=fabrication.activations,
+        directions=decomposition.directions,
+        poids=decomposition.poids,
+        coefficients=decomposition.coefficients,
     )
 
 
@@ -592,4 +714,140 @@ def temoin_cerveau_simule(
             fabrication, cible_avec, n_folds=n_folds
         ),
         "courbe_k_avec_jspace": courbe_k(fabrication, cible_avec, n_folds=n_folds),
+    }
+
+
+@dataclass
+class DecalageTokensGeneriques:
+    """Deplacement des tokens generiques : G, J' = J - G, R' = R + G.
+
+    - `generique` : la quantite G deplacee (fenetres x dim) ;
+    - `jspace_deplace` (J') et `residu_deplace` (R') : les deux bandes
+      apres deplacement ;
+    - `fraction_couverte` : la part de la masse de coefficients que le
+      deplacement a recouverte ;
+    - `n_directions_deplacees` : combien de directions ont ete deplacees.
+    """
+
+    generique: np.ndarray
+    jspace_deplace: np.ndarray
+    residu_deplace: np.ndarray
+    fraction_couverte: float
+    n_directions_deplacees: int
+    directions_deplacees: list[int]
+    dispersions: list[float] = field(default_factory=list)
+
+
+def deplacer_tokens_generiques(
+    fabrication: Fabrication,
+    fraction_max: float = 0.30,
+) -> DecalageTokensGeneriques:
+    """Deplace vers le residu la part **quasi stable** des coefficients.
+
+    Le papier deplace les « tokens generiques » — la part des coefficients
+    qui reste quasi stable d'une fenetre a l'autre — vers le flux residu,
+    jusqu'a recouvrir **30 %** des coefficients (J' = J - G, R' = R + G),
+    et constate que le seuil est arbitraire et sans effet qualitatif.
+
+    **Notre operationalisation.** Une direction `k` est dite generique
+    quand ses coefficients par fenetre varient peu *relativement* a leur
+    moyenne : `dispersion_k = ecart_type / |moyenne|`. Les directions sont
+    classees par dispersion croissante, et l'on deplace tant que la **masse
+    de coefficients** recouverte reste sous `fraction_max` (30 %).
+
+    **Ce qui est deplace.** La **contribution entiere** de ces directions a
+    la bande J-space, c'est-a-dire leurs coefficients, et pas seulement leur
+    moyenne : deplier la seule moyenne serait un **no-op** pour la
+    similarite de Pearson, qui centre chaque dimension avant de coreler.
+    Ce que l'on deplace est donc exactement une somme de termes de la
+    decomposition : `J' + R' = J + R` a l'arithmetique machine pres.
+    """
+    directions = fabrication.directions
+    coefficients = fabrication.coefficients
+    poids = fabrication.poids
+    if directions is None or coefficients is None or poids is None:
+        raise ValueError("la fabrication ne porte pas sa decomposition detaillee")
+
+    jspace = fabrication.bandes["jspace"].representation
+    residu = fabrication.bandes["residu"].representation
+    if directions.shape[0] == 0:
+        return DecalageTokensGeneriques(
+            generique=np.zeros_like(jspace),
+            jspace_deplace=jspace.copy(),
+            residu_deplace=residu.copy(),
+            fraction_couverte=0.0,
+            n_directions_deplacees=0,
+            directions_deplacees=[],
+        )
+
+    moyennes = coefficients.mean(axis=1)
+    dispersions = coefficients.std(axis=1) / (np.abs(moyennes) + 1e-12)
+    masse_direction = poids * np.abs(coefficients).sum(axis=1)
+    masse_totale = float(masse_direction.sum())
+
+    ordre = np.argsort(dispersions)
+    selection: list[int] = []
+    generique = np.zeros_like(jspace)
+    cumule = 0.0
+    for k in ordre:
+        if masse_totale <= 0.0:
+            break
+        # Tolerance : a `fraction_max = 1`, la derniere direction doit
+        # pouvoir entrer (sinon le resultat dependrait des arrondis de la
+        # somme accumulee, donc de l'environnement).
+        plafond = fraction_max * masse_totale + 1e-9 * masse_totale
+        if selection and cumule + float(masse_direction[k]) > plafond:
+            break
+        selection.append(int(k))
+        cumule += float(masse_direction[k])
+        generique += poids[k] * np.outer(coefficients[k], directions[k])
+
+    fraction_couverte = (cumule / masse_totale) if masse_totale > 0.0 else 0.0
+    return DecalageTokensGeneriques(
+        generique=generique,
+        jspace_deplace=jspace - generique,
+        residu_deplace=residu + generique,
+        fraction_couverte=fraction_couverte,
+        n_directions_deplacees=len(selection),
+        directions_deplacees=selection,
+        dispersions=[float(dispersions[k]) for k in selection],
+    )
+
+
+def temoin_tokens_generiques(
+    fabrication: Fabrication,
+    cible: CibleFabriquee,
+    fraction_max: float = 0.30,
+    n_folds: int = 4,
+) -> dict[str, float]:
+    """Mesure l'effet du deplacement des tokens generiques sur la part unique.
+
+    Rend la part unique **avant** et **apres** deplacement (en % du
+    plafond), l'ecart entre les deux, la fraction de coefficients recouverte,
+    et l'ecart numerique a l'invariant `J' + R' = J + R` — un ecart qui
+    devrait rester au niveau de l'arithmetique machine.
+    """
+    avant = unique_part(fabrication, cible, n_folds=n_folds)
+    decalage = deplacer_tokens_generiques(fabrication, fraction_max=fraction_max)
+    apres = unique_part(
+        fabrication,
+        cible,
+        n_folds=n_folds,
+        jspace_override=decalage.jspace_deplace,
+        residu_override=decalage.residu_deplace,
+    )
+    somme_avant = (
+        fabrication.bandes["jspace"].representation
+        + fabrication.bandes["residu"].representation
+    )
+    somme_apres = decalage.jspace_deplace + decalage.residu_deplace
+    return {
+        "fraction_couverte": decalage.fraction_couverte,
+        "n_directions_deplacees": float(decalage.n_directions_deplacees),
+        "part_unique_avant_pct": avant["part_unique_pct"],
+        "part_unique_apres_pct": apres["part_unique_pct"],
+        "ecart_part_unique_pct": apres["part_unique_pct"] - avant["part_unique_pct"],
+        "gain_controles_residu_avant": avant["gain_controles_residu"],
+        "gain_controles_residu_apres": apres["gain_controles_residu"],
+        "ecart_max_invariant_somme": float(np.max(np.abs(somme_apres - somme_avant))),
     }

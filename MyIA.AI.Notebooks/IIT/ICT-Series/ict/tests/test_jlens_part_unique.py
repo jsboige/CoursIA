@@ -146,3 +146,78 @@ def test_courbe_k_croit_et_la_carte_converge():
         "la convergence de la carte ne s'améliore pas avec K : "
         f"{convergences}"
     )
+
+
+# --- Deplacement des tokens generiques (J' = J - G, R' = R + G) -----------
+
+
+def test_le_deplacement_preserve_la_somme_des_bandes():
+    """Invariant : deplacer des tokens ne change pas la somme J + R.
+
+    C'est ce qui distingue un deplacement de tokens d'un simple
+    changement de bande : la masse de la representation est la meme.
+    """
+    fab = jpu.fabricate_bands(seed=0)
+    decalage = jpu.deplacer_tokens_generiques(fab)
+    somme_avant = (
+        fab.bandes["jspace"].representation + fab.bandes["residu"].representation
+    )
+    somme_apres = decalage.jspace_deplace + decalage.residu_deplace
+    assert np.max(np.abs(somme_apres - somme_avant)) < 1e-9
+
+
+def test_le_deplacement_cible_la_direction_la_plus_quasi_stable():
+    """La direction deplacee est celle dont les coefficients varient le moins."""
+    fab = jpu.fabricate_bands(seed=0)
+    decalage = jpu.deplacer_tokens_generiques(fab, fraction_max=0.30)
+    dispersions = fab.coefficients.std(axis=1) / (np.abs(fab.coefficients.mean(axis=1)) + 1e-12)
+    assert decalage.n_directions_deplacees >= 1
+    assert decalage.directions_deplacees[0] == int(np.argmin(dispersions)), (
+        "la direction deplacee n'est pas la plus stable : "
+        f"{decalage.directions_deplacees} contre {int(np.argmin(dispersions))}"
+    )
+    # La part recouverte reste dans le voisinage du seuil du papier (30 %).
+    assert decalage.fraction_couverte <= 0.30 + 1e-9
+
+
+def test_au_seuil_du_papier_le_deplacement_est_sans_effet_qualitatif():
+    """A 30 % de coefficients recouverts, la part unique ne bouge pas."""
+    fab = jpu.fabricate_bands(seed=0)
+    cible = jpu.fabricate_target(fab, poids_jspace=1.5, seed=100)
+    res = jpu.temoin_tokens_generiques(fab, cible, fraction_max=0.30)
+    assert abs(res["ecart_part_unique_pct"]) < 1.0, (
+        "le deplacement a un effet qualitatif au seuil du papier : "
+        f"{res['ecart_part_unique_pct']:.3f} points"
+    )
+    assert res["ecart_max_invariant_somme"] < 1e-9
+
+
+def test_au_dela_du_seuil_l_effet_devient_qualitatif():
+    """Au-dela du seuil, des directions variables entrent et le resultat bascule."""
+    fab = jpu.fabricate_bands(seed=0)
+    cible = jpu.fabricate_target(fab, poids_jspace=1.5, seed=100)
+    res = jpu.temoin_tokens_generiques(fab, cible, fraction_max=1.0)
+    assert abs(res["ecart_part_unique_pct"]) > 5.0, (
+        "au-dela du seuil, l'effet reste qualitatif : "
+        f"{res['ecart_part_unique_pct']:.3f} points"
+    )
+
+
+def test_deplacer_la_seule_moyenne_des_coefficients_est_un_no_op():
+    """Piege mesure : retirer la seule moyenne ne change rien a la similarite.
+
+    Pearson centre chaque dimension avant de coreler : un decalage
+    constant ajoute a toutes les fenetres est donc invisible. C'est ce qui
+    oblige a deplacer la contribution entiere des directions generiques.
+    """
+    fab = jpu.fabricate_bands(seed=0)
+    jspace = fab.bandes["jspace"].representation
+    stables = fab.coefficients.mean(axis=1)
+    generique_moyen = sum(
+        fab.poids[k] * stables[k] * np.outer(np.ones(fab.coefficients.shape[1]),
+                                            fab.directions[k])
+        for k in range(fab.coefficients.shape[0])
+    )
+    sim_avant = jpu.similarity_matrix(jspace)
+    sim_apres = jpu.similarity_matrix(jspace - generique_moyen)
+    assert np.allclose(sim_avant, sim_apres, atol=1e-9)
