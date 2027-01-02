@@ -166,13 +166,16 @@ un autre carnet, est rassemblé ici, palier par palier.
 Le lake `galois_lean` est un frère des carnets, dans ce dossier. Le jumeau Python le résout par
 `find_lean_project`, défini dans
 [lean_notebook_utils.py](../../../SymbolicAI/Lean/lean_notebook_utils.py) : aucune
-configuration manuelle. Les dépendances Python demandées par le dossier sont listées dans
-[requirements.txt](requirements.txt).
+configuration manuelle. Les carnets Python importent `sympy` ; le jumeau Python importe aussi
+`pypdf`, pour ses annexes. Le [requirements.txt](requirements.txt) du dossier est hérité de la
+série Lean : il décrit l'environnement Lean, pas les imports des carnets, et ne mentionne pas
+`pypdf`.
 
-Chaque carnet Python affiche sa fiche d'exécution dans ses sorties committées : version de
-Python, version de `sympy`. Pour retrouver une sortie à la lettre, reprendre la version
-affichée ; la précaution importe pour GALOIS-01, qui désigne ses racines par
-`sympy.CRootOf(f, j)`.
+Les quatre carnets Python portent la version de leur exécution dans leurs métadonnées. Trois
+d'entre eux l'affichent aussi dans leurs sorties committées, sous la forme d'une fiche
+d'exécution : version de Python, version de `sympy`. Pour retrouver une sortie à la lettre,
+reprendre la version affichée ; la précaution importe pour GALOIS-01, qui désigne ses racines
+par `sympy.CRootOf(f, j)`.
 
 La construction du lake domine le temps de rejeu du capstone. Les durées qu'il mesure
 figurent dans ses sorties committées ; elles dépendent de la machine et de l'état du cache de
