@@ -1,0 +1,11 @@
+date: '2027-01-02'
+by: myia-po-2024:CoursIA
+python_sha: 6a5c432f73236340c9ba5b0f92c5f7a21a56e6ff
+csharp_sha: 11e8eaa8b463f772ce7a0fd583eae6766725dd68
+content_python_sha: 4f2e1459b9d36b382b68b1f9b36df0e88fb280b758b47a3300b924b678b33586
+content_csharp_sha: c2d49377172921596efaa61c95837bb745507bcf629bc12b3a7fe182cd0c8a46
+reason: 'Source et jumeau re-executes le 2027-01-02 sur les noyaux courants (pyphi-iit
+  / .net-csharp) ; comparaison chiffree mesuree a l''execution : 102 lignes identiques,
+  0 ecart ; date de derniere modification de l''organe ict/time_arrow.py (2026-12-31)
+  mesuree.'
+audit_kind: measured
