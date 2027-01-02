@@ -103,7 +103,7 @@ theorem noReopen_step_measure_decreases (G : WeightedGraph V) (goal : V) (h : V 
     unfold NoReopenMeasure
     rw [hs, ht]
     exact Prod.Lex.left _ _ (by norm_num)
-  | expand e remaining children notGoal allowed hexp treeComplete noReopenComplete =>
+  | expand e remaining children notGoal allowed hexp treeComplete noReopenComplete reopenComplete =>
     have hne : e.vertex ∉ s.closed := by simpa [CanEnqueue] using allowed
     have hdef : ClosedDeficit t < ClosedDeficit s :=
       expansion_noReopen_deficit_lt G h s t e remaining children hexp hne
@@ -151,7 +151,7 @@ theorem accessible_noReopen_searchStep (G : WeightedGraph V) (goal : V) (h : V �
     frontier state closes the processed vertex. -/
 example : SearchStep .graphNoReopen ⟨fun _ _ => none⟩ true (fun _ => 0)
     ⟨[⟨false, [false], 0⟩], ∅, none⟩ ⟨[], {false}, none⟩ := by
-  refine SearchStep.expand ⟨false, [false], 0⟩ [] [] ?_ ?_ ?_ ?_ ?_
+  refine SearchStep.expand ⟨false, [false], 0⟩ [] [] ?_ ?_ ?_ ?_ ?_ ?_
   · decide
   · simp [CanEnqueue]
   · simp [Expansion, Selected]
@@ -163,6 +163,8 @@ example : SearchStep .graphNoReopen ⟨fun _ _ => none⟩ true (fun _ => 0)
     obtain ⟨w, hw⟩ := hv
     dsimp only at hw
     cases hw
+  · intro hpol
+    cases hpol
 
 /-- Witness: the measure goes from `(1, (2, 1))` to `(1, (1, 0))` between
     the initial state on `Bool` and the state obtained by closing `false`. -/
