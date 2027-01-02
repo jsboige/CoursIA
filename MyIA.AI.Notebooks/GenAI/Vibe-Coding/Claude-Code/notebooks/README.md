@@ -50,7 +50,7 @@ Cette série ne porte aucun palier lettré : la gradation est portée par la num
 
 - **le guide d'installation** de la CLI et les modèles alternatifs : [INSTALLATION-CLAUDE-CODE.md](../docs/INSTALLATION-CLAUDE-CODE.md) ;
 - **la cheat sheet** des commandes et raccourcis : [CHEAT-SHEET.md](../docs/CHEAT-SHEET.md) ;
-- **l'index de la série Claude Code**, qui liste les autres livrables du module : [../../README.md](../../README.md) ;
+- **l'index Vibe-Coding**, qui présente les différents parcours : [../../README.md](../../README.md) ;
 - **la règle de lecture** des README de série, exposée à la racine du dépôt, dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
 Le lien `../../README.md` ci-dessus mène à l'index Vibe-Coding ; pour l'[index Claude Code](../README.md), remontez d'un seul niveau. Le [mini-projet d'exemple](examples/sample_project/) est accessible depuis ce répertoire.
