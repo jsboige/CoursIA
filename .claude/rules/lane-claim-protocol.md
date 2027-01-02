@@ -4,10 +4,10 @@ S'applique à tous les agents du cluster CoursIA (workers `po-*` + coordinateur 
 
 ## Règle HARD — côté worker
 
-0. **Lire l'issue EN ENTIER avant tout geste** : le body, puis **tous** les commentaires dans l'ordre (`gh issue view N --comments`). Un `Concern` user sans réponse prime sur le claim : la première réponse de la lane le cite. Motif (#19898) : [détail](../../docs/reference/lane-claim-detail.md#slim-29600-lecture-entiere).
+0. **Lire l'issue EN ENTIER avant tout geste** : le body, puis **tous** les commentaires dans l'ordre (`gh issue view N --comments`). Un `Concern` user sans réponse prime sur le claim : la première réponse de la lane le cite **et dit comment le grain en tient compte**. Motif (#19898) : [détail](../../docs/reference/lane-claim-detail.md#slim-29600-lecture-entiere).
 1. **Avant d'ÉDITER un fichier** pour un grain rattaché à une issue #N : vérifier les claims — `python scripts/check_lane_claim.py N --lane <lane>` (sans `--lane` : exit 2, rien vérifié ; péremption 48 h, #12751). Un `[CLAIMED]` d'une **autre lane** non levé → ne pas commencer, piocher ailleurs. Le check précède l'**édition**, pas le push (L898).
 2. **Poser son claim sur l'issue** : `gh issue comment N --body "[CLAIMED] lane <machine:workspace> — <intention en une ligne>"`. Pas de timestamp dans le corps : le `createdAt` serveur fait foi.
-   - **Amender le scope** : `[CLAIMED-AMEND] lane <machine:workspace> -- paths: <scope corrigé COMPLET>` (événement **open remplaçant** #13022). Un amend **sans** clause `paths:` repasse la claim en **epic-wide** (fail-CLOSED).
+   - **Amender le scope** : `[CLAIMED-AMEND] lane <machine:workspace> -- paths: <scope corrigé COMPLET>` (**même ligne** — une clause `paths:` à la ligne suivante n'est pas lue, le claim redevient epic-wide ; événement **open remplaçant** #13022). Un amend **sans** clause `paths:` repasse la claim en **epic-wide** (fail-CLOSED).
 3. **Tout timestamp rédigé est en UTC explicite.** Suffixe `Z` sur heure locale proscrit ; en conflit, `createdAt` serveur **l'emporte toujours**.
 4. Le dashboard garde le récit de cycle ; il n'est plus le registre de verrous : seul le commentaire d'issue fait foi cross-lane.
 

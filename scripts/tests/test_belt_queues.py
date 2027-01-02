@@ -479,34 +479,56 @@ def test_record_sans_reservation_porte_la_cle_vide():
     assert rec["lanes"][A]["reservations"] == []
 
 
-def _precedent_avec_reservation(numero, cycles):
+def _horas_ago(n):
+    from datetime import timedelta as _td
+    return (NOW - _td(hours=n)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _precedent_avec_reservation(numero, reserve_le):
     return {"lanes": {A: {"queue": [], "reservations": [
         {"number": numero, "title": "t", "family": None,
-         "cycles_sans_pr": cycles}]}}}
+         "reserve_le": reserve_le}]}}}
 
 
 def test_record_incremente_la_reservation_sans_pr_ouverte():
     belt = {"picks": [_pick(n) for n in (5, 6, 7)]}
     rec = bq.record({"lanes": {A: {"queue": [5, 6, 7]}}}, belt, NOW,
-                    previous=_precedent_avec_reservation(7, 0), open_prs=[])
+                    previous=_precedent_avec_reservation(7, _horas_ago(5)),
+                    open_prs=[])
     assert rec["lanes"][A]["reservations"][0]["cycles_sans_pr"] == 1
+    assert rec["lanes"][A]["reservations"][0]["reserve_le"] == _horas_ago(5)
+
+
+def test_deux_records_a_cinq_minutes_n_avancent_rien():
+    """Le compteur compte le temps ecoule, pas les appels a record."""
+    belt = {"picks": [_pick(n) for n in (5, 6, 7)]}
+    premier = bq.record({"lanes": {A: {"queue": [5, 6, 7]}}}, belt, NOW,
+                        open_prs=[])
+    from datetime import timedelta as _td
+    rec = bq.record({"lanes": {A: {"queue": [5, 6, 7]}}}, belt,
+                    NOW + _td(minutes=5), previous=premier, open_prs=[])
+    assert rec["lanes"][A]["reservations"][0]["cycles_sans_pr"] == 0
+    assert rec["lanes"][A]["reservations"][0]["reserve_le"] == \
+        premier["lanes"][A]["reservations"][0]["reserve_le"]
 
 
 def test_record_expire_une_reservation_a_deux_cycles_sans_pr():
     belt = {"picks": [_pick(n) for n in (5, 6, 7)]}
     rec = bq.record({"lanes": {A: {"queue": [5, 6, 7]}}}, belt, NOW,
-                    previous=_precedent_avec_reservation(7, 1), open_prs=[])
+                    previous=_precedent_avec_reservation(7, _horas_ago(8)),
+                    open_prs=[])
     assert rec["lanes"][A]["reservations"] == []
     assert rec["reservations_expirees"][0]["number"] == 7
     assert rec["reservations_expirees"][0]["cycles_sans_pr"] == 2
 
 
-def test_record_une_pr_ouverte_repart_le_compteur_de_la_reservation():
+def test_record_une_pr_ouverte_ne_fait_pas_pere_la_reservation():
     belt = {"picks": [_pick(n) for n in (5, 6, 7)]}
     pr = {"number": 42, "title": "fix(x,#7): travail",
           "body": "Grain: MED/tooling — lane %s — prev: MED/tooling #1\nSee #7" % A}
     rec = bq.record({"lanes": {A: {"queue": [5, 6, 7]}}}, belt, NOW,
-                    previous=_precedent_avec_reservation(7, 1), open_prs=[pr])
+                    previous=_precedent_avec_reservation(7, _horas_ago(9)),
+                    open_prs=[pr])
     assert rec["lanes"][A]["reservations"][0]["cycles_sans_pr"] == 0
     assert "reservations_expirees" not in rec
 
@@ -514,6 +536,43 @@ def test_record_une_pr_ouverte_repart_le_compteur_de_la_reservation():
 def test_record_sans_lecture_des_prs_ne_fait_expiter_aucune_reservation():
     belt = {"picks": [_pick(n) for n in (5, 6, 7)]}
     rec = bq.record({"lanes": {A: {"queue": [5, 6, 7]}}}, belt, NOW,
-                    previous=_precedent_avec_reservation(7, 1), open_prs=None)
-    assert rec["lanes"][A]["reservations"][0]["cycles_sans_pr"] == 1
+                    previous=_precedent_avec_reservation(7, _horas_ago(9)),
+                    open_prs=None)
+    assert rec["lanes"][A]["reservations"][0]["reserve_le"] == _horas_ago(9)
     assert "reservations_expirees" not in rec
+
+
+def test_jusqu_au_suspend_l_expiration_des_reservations():
+    belt = {"picks": [_pick(n) for n in (5, 6, 7)]}
+    rec = bq.record({"lanes": {A: {"queue": [5, 6, 7], "jusqu_au": "2027-01-10"}}},
+                    belt, NOW,
+                    previous=_precedent_avec_reservation(7, _horas_ago(12)),
+                    open_prs=[])
+    assert rec["lanes"][A]["reservations"][0]["number"] == 7
+    assert rec["lanes"][A]["jusqu_au"] == "2027-01-10"
+    assert "reservations_expirees" not in rec
+
+
+# --- Les lecteurs lisent claims PUIS reservations ------------------------------
+
+def test_grains_de_la_file_clame_puis_reserve():
+    info = {"queue": [{"number": 1}], "reservations": [{"number": 2}]}
+    assert [it["number"] for it in bq.grains_de_la_file(info)] == [1, 2]
+    assert bq.grains_de_la_file({}) == []
+
+
+def test_measure_plates_compte_claims_et_reservations():
+    previous = {"assigned_at": "2026-10-06T10:00:00Z", "lanes": {A: {
+        "arc": None, "queue": [{"number": 5}], "reservations": [{"number": 6}]}}}
+    payloads = {5: _payload(5), 6: _payload(6)}
+    plates = bq.measure_plates(previous, payloads.__getitem__)
+    assert plates[A]["assigned"] == 2
+    assert plates[A]["claims"] == 1 and plates[A]["reservations"] == 1
+    assert [it["number"] for it in plates[A]["remaining"]] == [5, 6]
+
+
+def test_lanes_en_file_porte_une_reservation():
+    import tableau_flotte as tf
+    draw = {"lanes": {A: {"queue": [{"number": 1}],
+                          "reservations": [{"number": 2}]}}}
+    assert tf.lanes_en_file(draw) == {1: A, 2: A}
