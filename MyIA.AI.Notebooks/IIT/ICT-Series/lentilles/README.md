@@ -1,4 +1,4 @@
-# Lentilles — trente-quatre carnets, cinq escaliers de lecture d'un substrat
+# Lentilles — trente-cinq carnets, six escaliers de lecture d'un substrat
 
 Dossier de la [série ICT](../README.md) qui rassemble les carnets mesurant chacun **une lecture d'un substrat** : la géométrie factorisée d'un F-Lens, l'auto-localisation d'un S-Lens, les catastrophes de features d'un dictionnaire SAE, l'ignition du workspace, la bifurcation d'une représentation sous inoculation. Ces carnets partagent un objet — les traces internes d'un modèle — et diffèrent par l'instrument qui les lit. Le rangement suit cet instrument : un escalier par famille de lentilles.
 
@@ -36,6 +36,7 @@ La table suit un ordre de lecture : chaque étape tient dans un carnet, et les p
 | 14 | [ICT-47-PainAxisDistillation-Python](ICT-47-PainAxisDistillation-Python.ipynb) | Si la douleur est une **direction linéaire unique** du flux résiduel ou un conglomérat de constructions : directions difference-in-means par catégorie, contrôles appariés et lecture causale sous contrat Gate 24 | |
 | 15 | [ICT-49-JLensFideliteCrossTaille-Python](ICT-49-JLensFideliteCrossTaille-Python.ipynb) · [jumeau C#](ICT-49-JLensFideliteCrossTaille-CSharp.ipynb) | La **stabilité cross-taille de la fidélité J-Lens** : classement des concepts, tendance par échelle et structure de profondeur de 1.7B à 27B, en notant la provenance mêlée des lentilles (fits locaux et lentilles publiées) ; contrôle de la lecture en 4 bits à 9B, puis deux prédictions écrites avant la mesure à 14B | |
 | 16 | [ICT-50-SondesJumeauConversationnel-Python](ICT-50-SondesJumeauConversationnel-Python.ipynb) | Si un SAE appris sur le **modèle de base** lit encore son **jumeau conversationnel** : trois sondes aux seuils scellés avant la mesure — fidélité du reconstructeur, classement du panel de features, contrôle de relecture — sur une paire base/jumeau de même famille, avec deux témoins de reconstruction et une nulle de permutation | |
+| 17 | [ICT-51-JLensPartUniqueVsResidu-Python](ICT-51-JLensPartUniqueVsResidu-Python.ipynb) | La **part unique** du J-space face au **flux résiduel** : ce que la lecture J-Lens ajoute par-dessus son concurrent déclaré, en % d'un plafond de bruit, avec le témoin « cerveau simulé » joué dans les deux sens, le témoin d'appariement (23 décalages cycliques) et le déplacement des tokens génériques | |
 
 ## Comment exécuter un carnet du dossier
 
@@ -144,6 +145,14 @@ Une représentation se laisse-t-elle déplacer par un préfixe, et à quel prix 
 
 Un seul carnet aujourd'hui : l'escalier est ouvert, et il est nommé comme tel plutôt que fondu dans un voisin dont il ne partage pas l'instrument.
 
+## Escalier J-Lens — un carnet
+
+| Carnet | Ce qu'il mesure |
+|---|---|
+| [ICT-51-JLensPartUniqueVsResidu-Python](ICT-51-JLensPartUniqueVsResidu-Python.ipynb) | **La part unique du J-space face au flux résiduel** — le troisième comparateur que le tête-à-tête SAE↔J-Lens ne posait jamais : la part du gain de la lecture J-Lens que le résidu n'explique pas, en % d'un plafond de bruit, avec le témoin « cerveau simulé » (les deux sens), le témoin d'appariement (23 décalages cycliques) et le déplacement des tokens génériques |
+
+**Pourquoi un escalier à part.** L'instrument de ce carnet n'est ni le dictionnaire SAE (escalier SAE) ni le substrat LLM pris comme terrain d'intervention (escalier substrat) : c'est la **mise en concurrence** du J-space et du flux résiduel, c'est-à-dire une question de compétition entre deux lectures du même espace. Il prolonge le fil J-Lens (ICT-49, ICT-SAE-JLens-TeteATete) sans partager leur instrument. Les lectures **réelles** (1,7 B / 4 B / 8 B) restent à venir : le banc existe, les activations manquent.
+
 ## Approfondissements
 
 Les paliers lettrés ne sont pas des étapes du parcours principal : chacun approfondit le palier dont il dérive, sur le même terrain ou sur un banc voisin, et se lit après lui.
@@ -182,6 +191,6 @@ Les paliers lettrés ne sont pas des étapes du parcours principal : chacun appr
 
 - **Le capstone 16** (`ICT-16-Capstone-Lentilles-Accord`) : à la racine de la série, point d'entrée du dossier, livré après G4 (#28195).
 - **Les carnets transverses** — le banc de recollement (ICT-34), la synthèse cross-substrat, la strate 7 (ICT-46) — qui ne mesurent pas une lentille unique et restent à la racine.
-- **Le package `ict/`** : il sert tout le dossier depuis `../ict/`, et reste hors de ce répertoire pour que les trente-quatre carnets partagent une seule installation.
+- **Le package `ict/`** : il sert tout le dossier depuis `../ict/`, et reste hors de ce répertoire pour que les trente-cinq carnets partagent une seule installation.
 
 Le retour vers la [série ICT](../README.md) se fait depuis n'importe quel carnet.
