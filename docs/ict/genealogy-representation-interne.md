@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-26
+> REFERENCE — vivante — dernière révision 2027-01-02
 
 # ICT — 4e fil de lecture : le problème de la représentation interne (généalogie de `p̂`, ICT-10 → ICT-17)
 

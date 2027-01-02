@@ -1,6 +1,6 @@
 # Discrepancy_lean comme contrôle négatif d'allégation de strate-advance
 
-> REFERENCE — vivante — dernière révision 2026-12-15
+> REFERENCE — vivante — dernière révision 2027-01-02
 
 > Issue de référence : **#13565**.
 > Lake : `MyIA.AI.Notebooks/Search/discrepancy_lean/Discrepancy/`.
