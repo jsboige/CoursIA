@@ -47,6 +47,24 @@ Client (Claude Code / bot / client OpenAI)
   → réponse retraduite vers le wire du client
 ```
 
+## Parcours pédagogique : suivre une requête
+
+Ce parcours s'adresse aux personnes qui relient un assistant de code à un service de modèles. Des notions de HTTP, la lecture d'un dictionnaire Python et la distinction entre requête et réponse suffisent. Les exemples et les tests se consultent sans compte.
+
+- **Découvrir** : dans le [carnet Vibe-01](notebooks/Vibe-01-claude-code-via-claudish-Python.ipynb), comparez le catalogue intégré au client à la liste renvoyée par le service. Avant de conclure qu'un modèle manque, vérifiez le service interrogé et la date de la réponse ; les deux listes peuvent évoluer indépendamment.
+- **Approfondir** : ouvrez le [client Python](notebooks/helpers/claudish_client.py) et ses [tests](notebooks/helpers/test_claudish_client.py). `chat` réunit les blocs textuels d'une réponse JSON ; `stream_chat` livre des fragments successifs. Le temps jusqu'au premier fragment et le temps jusqu'à la réponse complète sont deux mesures distinctes. Les tests utilisent des réponses simulées ; ils ne prouvent pas qu'une génération réelle a réussi.
+- **Chercher** : posez la même question à plusieurs modèles en conservant la requête, les critères de réussite, les erreurs HTTP et les éventuelles notifications de substitution. Une réponse arrivée à temps ne suffit pas à identifier le moteur ni le trajet suivi. Distinguez une substitution de modèle d'un changement de relais.
+
+Les exercices du carnet invitent notamment à conserver le JSON complet et à classer les erreurs ; une valeur `None` peut signaler une fonction encore à compléter. Le [module de déclaration des besoins](notebooks/helpers/claudish_needs.py) et [ses tests](notebooks/helpers/test_claudish_needs.py) permettent aussi d'étudier localement la négociation des capacités, sans garantir qu'un service donné l'applique.
+
+Pour étudier le client hors ligne, installez Python 3, `httpx` et `pytest`, puis exécutez depuis ce répertoire :
+
+```bash
+python -m pytest -q notebooks/helpers
+```
+
+Une génération réelle exige une instance accessible et la configuration du processus qui exécute le carnet. Consultez le [gabarit](configs/claudish.env.secrets.example) et le [guide](docs/Claudish-Proxy.md) ; gardez les valeurs d'accès hors du code, des journaux et des sorties partagées.
+
 ## Documentation
 
 | Document | Description |
