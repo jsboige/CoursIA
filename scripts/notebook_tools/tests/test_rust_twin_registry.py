@@ -402,6 +402,40 @@ def test_moteurs_lus_dans_le_code():
     assert py["engine"] == "numpy" and py["entry"].startswith("numpy.")
 
 
+def test_moteurs_le_noyau_dotnet_csharp_ouvre_la_branche_csharp():
+    """Un carnet C# sans `language_info` porte le nom de noyau `.net-csharp` :
+    ce nom doit ouvrir la branche C#. Sinon l'organe lui attribue le moteur
+    Python -- 19 carnets du depot etaient lus ainsi (#36564)."""
+    src = 'Console.WriteLine("bonjour");\n'
+    assert organ.moteurs_du_code(".net-csharp", src)["engine"] == organ.MOTEUR_STD["csharp"]
+    assert organ.moteurs_du_code("dotnet", src)["engine"] == organ.MOTEUR_STD["csharp"]
+    # Le noyau F# n'est pas C# : il ne doit pas ouvrir la branche .NET.
+    assert organ.moteurs_du_code(".net-fsharp", src)["engine"] == organ.MOTEUR_STD["python"]
+
+
+def test_faits_carnet_sans_language_info_lit_le_nom_de_noyau(tmp_path):
+    """Le langage est lu dans `language_info`, puis dans le nom de noyau : un
+    carnet C# sans `language_info` est un carnet C#, pas un carnet Python."""
+    chemin = tmp_path / "Test-01-CSharp.ipynb"
+    chemin.write_text(json.dumps({
+        "cells": [{"cell_type": "code", "execution_count": 1, "metadata": {},
+                   "outputs": [], "source": ['Console.WriteLine("x");']}],
+        "metadata": {"kernelspec": {"name": ".net-csharp", "display_name": ".NET (C#)"}},
+    }, ensure_ascii=False), encoding="utf-8")
+    faits = organ.faits_carnet(chemin)
+    assert faits["langage"] == ".net-csharp"
+    assert faits["moteurs"]["engine"] == organ.MOTEUR_STD["csharp"]
+
+
+def test_moteurs_le_nom_du_paquet_ne_porte_pas_la_virgule_de_vers():
+    """`#r "nuget: MathNet.Numerics, 5.0.0"` nomme le paquet `MathNet.Numerics` :
+    la virgule de la version ne doit pas rester dans la valeur du moteur."""
+    src = '#r "nuget: MathNet.Numerics, 5.0.0"\n#r "nuget: Google.OrTools; 9.8"\n'
+    csharp = organ.moteurs_du_code(".net-csharp", src)
+    assert csharp["crates"] == ["Google.OrTools", "MathNet.Numerics"]
+    assert csharp["engine"] == "Google.OrTools, MathNet.Numerics"
+
+
 def test_moteurs_les_crates_a_tiret_sont_lues_entieres():
     """Une crate a tiret (`num-rational`) s'ecrit `num_rational` dans le code : ni
     le moteur ni le point d'entree ne se tronquent a `num`."""

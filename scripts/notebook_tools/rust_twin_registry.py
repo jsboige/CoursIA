@@ -231,8 +231,16 @@ def moteurs_du_code(langage: str, src: str) -> dict:
                 "entry": ", ".join(entrees.values()) if entrees
                 else "implementation ecrite dans le carnet (aucun moteur externe)",
                 "crates": crates}
-    if "nuget:" in src or cote.startswith("c#") or cote.startswith("dotnet"):
-        paquets = sorted(set(re.findall(r'#r\s+"nuget:\s*([^"/\s]+)', src)))
+    # Le nom de noyau `.net-csharp` est le seul signal de langage des carnets
+    # C# qui n'ont pas de `language_info` : sans cette condition, ils
+    # tombaient dans la branche Python et l'organe leur attribuait le moteur
+    # Python (#36564). Le noyau F# n'est pas C# : il reste exclu.
+    if ("nuget:" in src or cote.startswith("c#") or cote.startswith("dotnet")
+            or cote.startswith(".net-csharp")):
+        # Le nom du paquet s'arrete a la virgule ou au point-virgule qui le
+        # sépare de sa version (`#r "nuget: MathNet.Numerics, 5.0.0"`) : la
+        # valeur écrite dans le registre ne doit pas porter la virgule.
+        paquets = sorted(set(re.findall(r'#r\s+"nuget:\s*([^"/\s,;]+)', src)))
         return {"engine": ", ".join(paquets) if paquets else MOTEUR_STD["csharp"],
                 "entry": ", ".join(paquets) if paquets
                 else "implementation ecrite dans le carnet (aucun moteur externe)",
