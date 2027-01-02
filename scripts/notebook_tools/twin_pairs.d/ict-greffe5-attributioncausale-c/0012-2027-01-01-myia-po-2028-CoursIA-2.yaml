@@ -1,0 +1,14 @@
+date: '2027-01-01'
+by: myia-po-2028:CoursIA-2
+python_sha: 60f2c1300a5965878dd91d89671273bc54ffd89a
+csharp_sha: 8129fe6b68266f72d2e7b549615b24b504cdeadf
+content_python_sha: d0b1482907469c29eccb814a960e85eca2853f6ae915c5e6fb820740db3f6412
+content_csharp_sha: 1071f1636689c5f99b37b46b739b257ab027fc8312b957bc7e5068eab48111bc
+rust_sha: 9bb49c0b56de5c206ea8757264ebb60ba38408a2
+content_rust_sha: a88697fd4e0aefb0b61c076c23a34b0a33110a8f060bfa7f3a63685524047c07
+reason: 'Relus les deux cotes : Python cellules 11 et 13 (annonce de biais -> verification,
+  miroir de la correction C# PR #36196) ; C# cell 11 et diff complet vs main (4 lignes,
+  annonce seule). Sorties numeriques identiques (ATE +3.0000, N=120, moyennes inchangees)
+  ; seul le texte des cellules 11/13 Python bouge, le C# reste inchange depuis son
+  attestation 0011.'
+audit_kind: manual
