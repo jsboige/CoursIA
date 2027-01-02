@@ -856,7 +856,28 @@ def build_trainer(
         # (5,78 GiB, 4717,9 M parametres tous sur cuda:0) et echouait sur "auto".
         # Forcer le GPU rend l'echec honnete : un modele qui ne tient pas OOM au
         # lieu de lever une erreur opaque.
-        model_init_kwargs=dict(device_map={"": 0}),
+        #
+        # `dtype="bfloat16"` n'est pas cosmetique : TRL appelle
+        # `create_model_from_path(model, **model_init_kwargs)`, et cette
+        # fonction impose `dtype = "float32"` quand l'appelant n'en declare pas
+        # (sa docstring : « If 'dtype' is not specified, 'dtype' defaults to
+        # "float32" »). Les 9,65 B parametres du 9B etaient donc materialises en
+        # **fp32** sur la carte -- 38,6 Gio de poids pour 23,99 Gio de carte --
+        # alors que la quantisation NF4 demandee ne s'applique qu'apres.
+        # Mesure A/B sur la carte 2 d'ai-01 (02/01, meme carte, meme env, meme
+        # snapshot, meme BitsAndBytesConfig ; le seul parametre qui varie est
+        # le `dtype` du chargement, sur le CHEMIN DE PRODUCTION de TRL) :
+        #   - `create_model_from_path` SANS dtype  -> le process meurt en
+        #     violation d'acces (rc 3221225477) pendant le chargement, 60 s,
+        #     sur une carte mesuree VIDE (46 Mio, 0 processus) ;
+        #   - `create_model_from_path` AVEC `dtype="bfloat16"` -> chargement
+        #     REUSSI en 19,4 s, `is_loaded_in_4bit=True`, pic alloue 7,38 Gio ;
+        #   - temoin tiers, `from_pretrained` direct SANS passer par TRL ->
+        #     REUSSI en 25,0 s, `is_loaded_in_4bit=True`, pic alloue 7,19 Gio.
+        # Le defaut de TRL, et non le modele, etait la cause du CUDA OOM au
+        # chargement (le run du 02/01 07:07Z, qui cherchait la geometrie 1024 /
+        # micro-batch 2, echouait exactement la).
+        model_init_kwargs=dict(device_map={"": 0}, dtype="bfloat16"),
         max_steps=steps,  # cap NON lineaire (lecon #13596)
         learning_rate=2e-5,
         warmup_steps=5,
