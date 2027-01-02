@@ -438,6 +438,26 @@ def test_une_colonne_s_elargit_avec_son_libelle_mais_garde_ses_decimales():
     assert "numbers changed" in tc.code_problems(fr, fr.replace(".2f", ".3f"), {})[0]
 
 
+def test_une_colonne_de_milliers_ou_de_pourcentages_s_elargit_aussi():
+    fr = "print(f'{x:>14,} {y:<12.2%}')"
+    assert tc.code_problems(fr, "print(f'{x:>16,} {y:<14.2%}')", {}) == []
+    assert "numbers changed" in tc.code_problems(fr, fr.replace(".2%", ".1%"), {})[0]
+
+
+def test_un_filet_suit_la_largeur_du_tableau_mais_pas_un_texte_repete():
+    fr = "print('-' * 58)\nprint('a' * 3)"
+    assert tc.code_problems(fr, fr.replace("58", "64"), {}) == []
+    assert tc.code_problems(fr, fr.replace("'a' * 3", "'a' * 4"), {})
+
+
+def test_une_sortie_annoncee_nulle_vaut_une_sortie_manquante():
+    def cell(out):
+        return {"id": "c", "cell_type": "code", "source": "f()", "outputs": [{"output_type": "stream", "text": out}]}
+    found = tc.execution_problems([cell("3 notes\n")], [cell("3 grades\n")],
+                                  {"c": {"source": "f()", "expected_output": None}})
+    assert "expected_output" in found["c"][0] and "3 grades" in found["c"][0]
+
+
 def test_un_repli_imprime_se_traduit():
     src = "print(f\"{', '.join(noms) or 'AUCUN'}\")"
     assert tc.code_problems(src, src.replace("AUCUN", "NONE"), {}) == []

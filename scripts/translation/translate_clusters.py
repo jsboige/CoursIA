@@ -69,7 +69,7 @@ _NUMBER = re.compile(r"(?<![\w.])\d+(?:[.,]\d+)?")
 _THOUSANDS = re.compile(r"(?<![\w.,])\d{1,3}(?:(?:[ \u00a0\u202f]\d{3})+|(?:,\d{3}){2,})(?!\w)")
 _GLUED = re.compile(r"([^\W\d_]{3})(?=\d)")
 _NAME = re.compile(r"[A-Z][A-Za-z]+(?:-[A-Z][A-Za-z]+)*-\d+[a-z]?(?!\w)")  # un carnet : « Search-02 »
-_WIDTH = re.compile(r"(.?[<>^])\d+(s?)")
+_WIDTH = re.compile(r"(.?[<>^])\d+([,_]?(?:\.\d+)?[a-zA-Z%]?)")  # « >14, » ou « <12.2% » : seule la largeur varie
 _SPAN = re.compile(r"(?<!`)`([^`\n]+)`(?!`)")
 _LINK = re.compile(r"\]\(([^)\s]+)\)")
 _DATA_FILE = re.compile(r"\.(?:csv|tsv|json|jsonl|txt|ttl|nt|rdf|owl|xml|ya?ml)$", re.I)
@@ -354,13 +354,19 @@ def columns(tree: ast.AST) -> list[tuple[str, int]]:
 
 
 class _Joined(ast.NodeTransformer):
-    """``'par l' + 'étudiant'`` devient un seul texte : la traduction n'a pas à le couper au même endroit."""
+    """``'par l' + 'étudiant'`` devient un seul texte : la traduction n'a pas à le couper au même endroit.
+
+    Un filet, ``'-' * 58``, perd sa longueur : il suit la largeur des colonnes traduites.
+    """
 
     def visit_BinOp(self, node: ast.BinOp) -> ast.AST:
         self.generic_visit(node)
         if isinstance(node.op, ast.Add) and all(
                 isinstance(x, ast.Constant) and isinstance(x.value, str) for x in (node.left, node.right)):
             return ast.copy_location(ast.Constant(node.left.value + node.right.value), node)
+        if isinstance(node.op, ast.Mult) and isinstance(node.left, ast.Constant) and isinstance(node.right, ast.Constant) \
+                and isinstance(node.left.value, str) and re.fullmatch(r"([-=_*~#.─═])\1*", node.left.value):
+            node.right = ast.copy_location(ast.Constant(1), node.right)
         return node
 
 
@@ -396,12 +402,14 @@ def code_problems(before: str, after: str, pairs: dict[tuple[str, bool], str],
         key = (a.value, id(a) in shown)
         if a.value == b.value and key not in pairs:
             continue  # resté en français : `untranslated` juge s'il fallait le traduire
+        widths = [_WIDTH.fullmatch(t.value) for t in (a, b)]
+        if all(widths) and widths[0].groups() == widths[1].groups():
+            continue  # une colonne s'élargit avec son libellé
         first = pairs.setdefault(key, b.value)
         if first != b.value:
             out.append(f"one text, several translations: write {first!r}, not {b.value!r}")
-        widths = [_WIDTH.fullmatch(t.value) for t in (a, b)]
-        if a.value == b.value or all(widths) and widths[0].groups() == widths[1].groups():
-            continue  # une colonne s'élargit avec son libellé
+        if a.value == b.value:
+            continue
         if any(number_diff(a.value, b.value)):
             out.append(f"numbers changed in a string: {a.value!r} -> {b.value!r}")
         elif frozen(a, shown):
@@ -624,7 +632,7 @@ def execution_problems(french: list[dict], translated: list[dict], answer: dict[
                 issues.append(f"execution error: {errors[0].get('ename')}: {errors[0].get('evalue')}")
             if prints_other_numbers(real_fr, real):
                 issues.append("the printed numbers differ from the French notebook")
-            want = Counter(answer[a["id"]].get("expected_output", "").split())
+            want = Counter((answer[a["id"]].get("expected_output") or "").split())
             have = Counter(real[:OUTPUT_CHARS].split()) if len(real_fr) > OUTPUT_CHARS else Counter(real.split())
             if not want and have:
                 issues.append("expected_output is missing: return it with this cell. "
