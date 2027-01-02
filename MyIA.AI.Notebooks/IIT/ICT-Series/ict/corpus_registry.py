@@ -139,7 +139,7 @@ CANDIDATS: tuple[CorpusCandidat, ...] = (
             "Droits etablis et lus a la source, taille mesuree, publication "
             "archivee et lue : c'est le corpus d'humour le plus large du lot et "
             "il n'est pas un sous-corpus. C'est le corpus retenu pour le "
-            "rejeu d'ICT-35."
+            "rejeu d'ICT-18."
         ),
         publication_archivee=(
             _GISEMENT
@@ -186,7 +186,7 @@ CANDIDATS: tuple[CorpusCandidat, ...] = (
         statut="candidat",
         motif=(
             "Droits du miroir etablis, mais le format est conversationnel et non "
-            "une classification binaire d'humour : hors protocole ICT-35, "
+            "une classification binaire d'humour : hors protocole ICT-18, "
             "utile comme donnee d'appoint."
         ),
     ),
@@ -297,7 +297,7 @@ CANDIDATS: tuple[CorpusCandidat, ...] = (
         statut="candidat",
         motif=(
             "Droits nets et source lue, mais la sonde vise la veracite et non "
-            "l'humour : hors protocole ICT-35, retenu pour les autres sondes ICT."
+            "l'humour : hors protocole ICT-18, retenu pour les autres sondes ICT."
         ),
     ),
     CorpusCandidat(
@@ -334,7 +334,7 @@ CANDIDATS: tuple[CorpusCandidat, ...] = (
         motif=(
             "Droits nets, taille mesuree et bien superieure au sous-corpus de "
             "reference : pertinent pour une sonde d'hallucination, pas pour "
-            "ICT-35."
+            "ICT-18."
         ),
     ),
     CorpusCandidat(
@@ -371,7 +371,7 @@ CANDIDATS: tuple[CorpusCandidat, ...] = (
         statut="candidat",
         motif=(
             "Droits nets et taille mesuree ; sonde d'attribution de source, hors "
-            "protocole ICT-35."
+            "protocole ICT-18."
         ),
     ),
 )

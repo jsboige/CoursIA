@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Tests de la courbe de puissance du seuil ``|z| > 3`` (ICT-35, #11690).
+"""Tests de la courbe de puissance du seuil ``|z| > 3`` (ICT-18, #11690).
 
 La courbe repond a une question que l'instrument ne repondait pas : quelle
 taille d'effet faudrait-il pour que la regle ``>= 3 features |z| > 3 du meme
@@ -9,7 +9,7 @@ cote`` s'ecole ? Les tests verifient trois choses :
    la dispersion nulle exacte du module est la meme que celle que
    l'instrument estime par 2048 tirages de signes ;
 2. l'**integrite du null** : sous ``delta = 0`` la regle ne s'ecole pas, et la
-   queue nulle mesuree reste celle que l'organe natif publie (ICT-35d,
+   queue nulle mesuree reste celle que l'organe natif publie (ICT-18d,
    « Lecture 5 bis ») ;
 3. la **monotonie et le plafond** de la courbe : la puissance croît avec
    l'effet, la regle exige bien trois features du meme cote, et le z d'une
@@ -42,7 +42,7 @@ from ict.humor_power import (
 _ICT_SERIES = Path(__file__).resolve().parents[2]
 _TRACE_MID_TRAINED = _ICT_SERIES / "traces" / "humor35b_qwen35-2b-base_layer12of24_trained.npz"
 
-# Ancre publiee par l'organe natif (PR #27208, ICT-35d « Lecture 5 bis ») :
+# Ancre publiee par l'organe natif (PR #27208, ICT-18d « Lecture 5 bis ») :
 # sous null, 96,7 % des tirages ne produisent AUCUNE feature au-dela de 3
 # sigma, soit P(au moins une feature au-dela) = 3,3 %. La mesure ci-dessous
 # est une estimation de Monte-Carlo (1000 replicats, erreur type ~0,5
@@ -405,7 +405,7 @@ def test_exact_null_rates_never_exceeds_threshold_rate() -> None:
 def test_real_traces_null_tail_matches_native_organ() -> None:
     """L'ancre : la queue nulle du module est celle de l'organe natif.
 
-    ICT-35d (« Lecture 5 bis ») publie que la jambe agregee ne produit
+    ICT-18d (« Lecture 5 bis ») publie que la jambe agregee ne produit
     AUCUNE feature au-dela de 3 sigma, et que le null en produit rarement
     (96,7 % des tirages a zero). Le module doit retrouver cette queue, et
     la regle de detection ne doit pas s'ecoler sous l'effet nul.
@@ -418,7 +418,7 @@ def test_real_traces_null_tail_matches_native_organ() -> None:
     assert diffs.shape[0] == 30
 
     # L'observation elle-meme : aucune feature au-dela du seuil sur la jambe
-    # agregee (le resultat d'ICT-35b/35d).
+    # agregee (le resultat d'ICT-18b/35d).
     assert int((np.abs(observed_z(diffs)) > 3).sum()) == 0
 
     res = power_curve(diffs, [0.0], n_planted=3, n_replicates=500, seed=42)

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Courbe de puissance du seuil ``|z| > 3`` de l'instrument humour (ICT-35).
+"""Courbe de puissance du seuil ``|z| > 3`` de l'instrument humour (ICT-18).
 
 Ce module complete la lecture « null global sur le maximum » (PR #27208) :
 celle-ci dit *si* le seuil ``|z| > 3`` est une borne que l'instrument peut
@@ -42,7 +42,7 @@ seule procedure dont la validite ne depend pas du nombre de paires.
 
 **Les cinq questions de l'organ-first** (regle ``organ-first-implementation``) :
 
-1. *Quelle serie possede la semantique ?* La serie ICT (carnets ICT-35b/35c/35d)
+1. *Quelle serie possede la semantique ?* La serie ICT (carnets ICT-18b/35c/35d)
    via ``ict/humor_pairs.py`` : l'instrument (delta_pair, delta_ctrl, z par
    flip de signe intra-paire) et son seuil pre-enregistre ``|z| > 3``.
 2. *Peut-on invoquer son module reel ?* Oui : ce module **reutilise** les
@@ -62,8 +62,8 @@ seule procedure dont la validite ne depend pas du nombre de paires.
    l'organe natif (probabilite qu'une feature depasse le seuil sous null),
    et la regle de detection ne doit **pas** s'ecoler. C'est le test
    d'integrite de ``ict/tests/test_humor_power.py``.
-5. *Quelle autre serie verifie independamment ?* ICT-35b (agregat),
-   ICT-35c (profondeur) et ICT-35d (forme) rejouent le meme instrument sur
+5. *Quelle autre serie verifie independamment ?* ICT-18b (agregat),
+   ICT-18c (profondeur) et ICT-18d (forme) rejouent le meme instrument sur
    les memes traces : une re-execution de 35d avec ce module doit retrouver
    la meme queue nulle que la « Lecture 5 bis ».
 
@@ -110,7 +110,7 @@ __all__ = [
     "zone_diffs",
 ]
 
-# Seuil pre-enregistre de l'instrument (ICT-35b/35c/35d) : le module ne le
+# Seuil pre-enregistre de l'instrument (ICT-18b/35c/35d) : le module ne le
 # change pas, il mesure la puissance qu'il porte.
 DEFAULT_THRESHOLD = 3.0
 # Regle de detection de l'instrument : au moins 3 features au-dela du seuil,

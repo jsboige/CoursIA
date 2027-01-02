@@ -8,7 +8,7 @@ plus d'execution positionnelle des cellules du banc 18c : le chargement est
 local (snapshot Argumentum commite), deterministe et sans cle OpenRouter.
 
 Ce module reste la couche ICT : il re-exporte les contrats canoniques de
-l'organe (corpus, paires) pour la stabilite des consommateurs (ICT-35*,
+l'organe (corpus, paires) pour la stabilite des consommateurs (ICT-18*,
 tests) et porte la couche de mesure differentielle sur traces SAE
 (verdict pre-registre c.5743321902, ecart null corrige c.5743498870 --
 numpy uniquement, discipline ict/).

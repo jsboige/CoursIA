@@ -1,4 +1,4 @@
-"""Comparaison inter-tailles de la chaine d'etiquetage humour (ICT-35, #20299).
+"""Comparaison inter-tailles de la chaine d'etiquetage humour (ICT-18, #20299).
 
 La regle de #20299 impose qu'une experience sur un phenomene complexe soit
 stratefiee par taille de modele : meme mesure, meme protocole, memes graines,
@@ -934,7 +934,7 @@ def variabilite(run_a: Mapping[str, Any], run_b: Mapping[str, Any]) -> dict:
 
 def markdown_variabilite(rapport: Mapping[str, Any]) -> str:
     """Rend le rapport de stabilite en markdown."""
-    lignes = ["# Chaine humour ICT-35 : stabilite entre deux runs (#20299)", ""]
+    lignes = ["# Chaine humour ICT-18 : stabilite entre deux runs (#20299)", ""]
     lignes.append(f"- modele servi : **{rapport['modele']}**")
     lignes.append(f"- regime : {rapport['regime']}")
     lignes.append(
@@ -1091,7 +1091,7 @@ def _resume_serving(palier: Mapping[str, Any]) -> str:
 
 def markdown(rapport: Mapping[str, Any]) -> str:
     """Rend le rapport en markdown (tableau par palier, sans agregation)."""
-    lignes = ["# Chaine humour ICT-35 : comparaison inter-tailles (#20299)", ""]
+    lignes = ["# Chaine humour ICT-18 : comparaison inter-tailles (#20299)", ""]
     lignes.append(f"- palier de tete : **{rapport['tete_model']}** (`{rapport['tete']}`)")
     lignes.append("- protocole identique a chaque palier : meme graine, meme version de prompt, "
                   "meme temperature, meme `top_p`, meme budget de tokens, meme ensemble d'items")
