@@ -1,7 +1,7 @@
 date: '2027-01-01'
 by: myia-po-2028:CoursIA-2
 python_sha: 2db8104725a43a36090cfc964126ac941f10c541
-csharp_sha: c7fb9fb4c95d5b7314849f7ef80fc4e3adc288e3
+csharp_sha: 8786a70e9335ded31b079e75477ecd840c2a95f4
 content_python_sha: 0dcf87b1e2c555c8a082dcb11cbe56ca6079935bc62cdef7ce913a0b6d639440
 content_csharp_sha: 4fb356e31c6acb01f318a0424bd0f9f802b1084668bb313394ae6a6c8c881cfb
 reason: First attestation for SOTA C# twin using MathNet.Numerics 5.0.0; Papermill
