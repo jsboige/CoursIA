@@ -45051,27 +45051,27 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-20-Separation-
 Le mini-benchmark répond à la question que la piste unique laissait ouverte : la hiérarchie tient-elle sur d'autres morceaux ? Sur 3 pistes et SDR **médian** (la médiane résiste aux pistes-atypiques qu'une moyenne écraserait), `htdemucs_ft` domine partout : 12,0 vs 11,6 sur `vocals`, 5,3 vs 4,8 sur `drums` — le gain du fine-tune par source est réel mais **modeste** (0,4 à 0,6 dB), pas la révolution que la spécialisation laissait espérer.
 
 La hiérarchie interne est plus instructive : `drums` reste le stem le plus difficile (4,8-5,3 dB, contre 9 à 12 ailleurs) — ses transitoires et son spectre large en font la cible la plus fragile de la séparation, un résultat cohérent d'une piste à l'autre. La durée totale du carnet (**234 s**, temps d'exécution imprimé en fin de dernière cellule) borne aussi honnêtement le coût de la mesure : deux modèles, trois pistes de 30 s, moins de quatre minutes de calcul.",,,,,,,,c50813440574b964,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-20-Separation-Avancee-Qualite-Python.ipynb,dc452910,markdown,fr,4edcd4c97f084161,"## Conclusion
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-20-Separation-Avancee-Qualite-Python.ipynb,dc452910,markdown,fr,f2dd3729068471a1,"## Conclusion
 
 Ce carnet a mesuré, sur de vraies chansons avec leurs références studio, l'écart entre cinq modèles de séparation sur trois familles d'architectures (Demucs v3/v4, RoFormer, MDX23). Les points a retenir :
 
 - les nombres du benchmark sont des **mesures** : le temoin négatif (SDR effondre face a la reference d'une autre piste) l'etablit ; le contrôle de cohérence d'énergie vaut pour Demucs et MDX23C (prédictions indépendantes), pas pour BS-RoFormer, dont l'instrumental est fabriqué par soustraction (`instrumental = mix - vocals`) — le residu de remix n'y mesure rien, alors que le residu a -61,9 dB de MDX23C est une vraie mesure bicible ;
 - la lecture utile est **par stem** (exercice 2), pas en global : chaque architecture a ses gains ;
 - a architecture egale, **la specialisation par source paie** (fine-tune, même corpus) ;
-- **un changement de famille d'architecture paie davantage qu'un changement de generation** : mesure sur une piste, BS-RoFormer gagne ~2,2 dB sur les voix face au v4, quand v3 -> v4 ne bougeait pas (l'accompagnement herite du même gain par construction : checkpoint mono-cible) ;
-- **la troisième famille se place entre les deux** : MDX23C-8KFFT (FFT 8 192, sans attention) gagne ~1,8 dB sur les voix face au v4 (10,03 contre 8,24) et cede 0,4 dB a BS-RoFormer — le maillon intermédiaire du classement publié se vérifie sur cette piste ;
-- la hiérarchie **tient au-delà d'une piste** : en median sur 3 morceaux, `htdemucs_ft` domine partout mais d'un demi-dB seulement — le gain du fine-tune est réel, pas spectaculaire ;
-- `drums` reste le stem le plus difficile de tous les modèles (SDR median 4,8-5,3 dB contre 9 a 12 ailleurs) — les transitoires percutants sont la limite structurelle de la separation, pas un defaut d'entraînement ;
+- **un changement de famille d'architecture paie davantage qu'un changement de generation** : mesure sur une piste, BS-RoFormer gagne ~2,5 dB sur les voix face au v4, quand v3 -> v4 ne bougeait pas (l'accompagnement herite du même gain par construction : checkpoint mono-cible) ;
+- **la troisième famille se place entre les deux** : MDX23C-8KFFT (FFT 8 192, sans attention) gagne ~2,0 dB sur les voix face au v4 (9,58 contre 7,54) et cede ~0,5 dB a BS-RoFormer — le maillon intermédiaire du classement publié se vérifie sur cette piste ;
+- la hiérarchie **tient au-delà d'une piste** : en median sur 3 morceaux, `htdemucs_ft` domine partout mais de 0,3 à 0,8 dB seulement — le gain du fine-tune est réel, pas spectaculaire ;
+- `drums` reste le stem le plus difficile de tous les modèles (SDR median 3,0-3,8 dB contre 8,8 à 11,7 ailleurs) — les transitoires percutants sont la limite structurelle de la separation, pas un defaut d'entraînement ;
 - l'évaluation reste objective : la composante subjective (protocole MOS, proxies SNR/SI-SDR/LSD/STOI) est l'objet du carnet [04-19](../04-Voix/Audio-04-19-Evaluation-MOS-Python.ipynb).
 
 ## Pour aller plus loin
 
 - [02-4 Demucs — le geste de base](../../02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb)
 - [04-19 Évaluation MOS — l'évaluation subjective](../04-Voix/Audio-04-19-Evaluation-MOS-Python.ipynb)
-- MUSDB18 : Bertin et al., « MUSDB18: An Open Dataset and Benchmark for Music Source Separation », ISMIR 2016 — <https://arxiv.org/abs/1609.07229>
+- MUSDB18 : Rafii, Z., Liutkus, A., Stöter, F.-R., Mimilakis, S. I. & Bittner, R. (2017), « The MUSDB18 corpus for music separation » — <https://sigsep.github.io/datasets/musdb.html>
 - EPIC #20568 (Origami Audio), Pli 2 — ce carnet en porte la case « separation avancee »
 
-**Suivant : [04-21 — SI-SDR, contre-épreuve](Audio-04-21-SI-SDR-Contre-Epreuve-Python.ipynb)** — étalonner la métrique avant de classer les moteurs.",,,,,,,,4edcd4c97f084161,,,,,,,,,,,,,,,
+**Suivant : [04-21 — SI-SDR, contre-épreuve](Audio-04-21-SI-SDR-Contre-Epreuve-Python.ipynb)** — étalonner la métrique avant de classer les moteurs.",,,,,,,,f2dd3729068471a1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-21-SI-SDR-Contre-Epreuve-Python.ipynb,c74d2997,markdown,fr,e3df8c47f53d7688,"# SI-SDR — ce que la métrique mesure, et son point zéro
 
 **Navigation :** [← 04-20 — Séparation avancée](Audio-04-20-Separation-Avancee-Qualite-Python.ipynb) | [Sommaire Musique](README.md)
