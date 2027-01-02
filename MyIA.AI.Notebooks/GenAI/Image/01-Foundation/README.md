@@ -10,7 +10,7 @@ Ce module couvre les fondamentaux de la génération d'images par IA : modèles 
 
 - Vous voulez **produire une image tout de suite** : commencez par [Image-01-1](Image-01-1-Generation-Image-Texte-API-Python.ipynb) (API cloud) ou par [Image-01-4](Image-01-4-Generation-Image-Locale-Forge-Python.ipynb) (local, SDXL Turbo en 4 steps au lieu des dizaines habituelles).
 - Vous voulez **comprendre ce que manipulent les modèles** : [Image-01-3](Image-01-3-Basic-Image-Operations-Python.ipynb) pose les bases PIL/OpenCV avant d'éditer quoi que ce soit — c'est le préalable pour lire les sorties des carnets suivants.
-- Vous voulez **éditer une image existante** : [Image-01-5](Image-01-5-Edition-Image-Prompt-Python.ipynb) et ses approfondissements [5b](Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb) et [5c](Image-01-5c-Edition-Image-Prompt-Workflows-Python.ipynb) (édition par prompt via ComfyUI, compte ~29 GB de VRAM et un service joignable).
+- Vous voulez **éditer une image existante** : [Image-01-5](Image-01-5-Edition-Image-Prompt-Python.ipynb) et ses approfondissements [5b](Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb), [5c](Image-01-5c-Edition-Image-Prompt-Workflows-Python.ipynb) et [5d](Image-01-5d-Edition-Controlee-Masque-Description-References-Python.ipynb) (édition par prompt via ComfyUI, compte ~29 GB de VRAM et un service joignable).
 
 Cette navigation par niveaux suit le principe des séries à plusieurs vitesses décrit dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
@@ -46,6 +46,7 @@ Le catalogue du dépôt (`COURSE_CATALOG.generated.md`) est la source des décom
 |---|----------|---------|---------|------|
 | 5b | [Image-01-5b-Edition-Image-Prompt-Iterations-Python](Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb) | Édition itérative par prompt (Qwen Image Edit 2509) | ComfyUI | ~29GB |
 | 5c | [Image-01-5c-Edition-Image-Prompt-Workflows-Python](Image-01-5c-Edition-Image-Prompt-Workflows-Python.ipynb) | Workflows d'édition par prompt (Qwen-Image 2.1, nomadoor) sur instance hébergée | ComfyUI 0.37.2 (hébergée) | Hébergée (INT8, #17266) |
+| 5d | [Image-01-5d-Edition-Controlee-Masque-Description-References-Python](Image-01-5d-Edition-Controlee-Masque-Description-References-Python.ipynb) | Édition contrôlée : masque, description, image de référence, et dérive cumulée | ComfyUI (hébergée) | Hébergée (Q4_K_M) |
 
 **[Image-01-1](Image-01-1-Generation-Image-Texte-API-Python.ipynb) — API cloud.** Le point d'entrée le plus immédiat : un prompt, une clé, et gpt-image-1 renvoie un visuel en ~19 s :
 
