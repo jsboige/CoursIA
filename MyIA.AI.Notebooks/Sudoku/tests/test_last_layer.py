@@ -9,6 +9,9 @@ Invariants de definition, jamais de valeurs attendues du balayage :
      apparaissent sur les grilles residuelles.
   3. Les maillons groupes debloquent : a 9 liens, ``GroupedAicSolver``
      resout une grille residuelle que la borne seule laisse bloquee.
+  4. L'emboitement ajoute des grilles : a 9 liens, profondeur 2,
+     ``measure_nested`` resout une grille que le groupement seul
+     laisse bloquee (grille finale validee par l'organe).
 """
 
 from __future__ import annotations
@@ -24,7 +27,7 @@ for _p in (str(_SUDOKU), str(_SUDOKU / "scripts")):
 
 from inference_trace import InferenceSolver  # noqa: E402
 from frontier_report import residual  # noqa: E402
-from last_layer import AicBoundedSolver, GroupedAicSolver  # noqa: E402
+from last_layer import AicBoundedSolver, GroupedAicSolver, measure_nested  # noqa: E402
 
 
 def _chain_lengths(solver) -> list:
@@ -66,3 +69,13 @@ def test_grouped_nodes_unlock_a_residual_grid_at_nine_links():
     grouped = GroupedAicSolver(puzzle, aic_max_links=9)
     grouped.solve()
     assert grouped.is_solved()
+
+
+def test_nested_depth_two_unlocks_a_grouped_stalled_grid():
+    left, _total = residual()
+    _corpus, puzzle = left[16]
+    grouped = GroupedAicSolver(puzzle, aic_max_links=9)
+    grouped.solve()
+    assert not grouped.is_solved()
+    solved, _steps, _aic_steps, _seconds = measure_nested(puzzle, 9, depth=2)
+    assert solved

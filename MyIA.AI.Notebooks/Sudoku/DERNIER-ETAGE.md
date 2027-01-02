@@ -93,6 +93,29 @@ complète du 8 janvier.
 
 - Chaînes à nœuds groupés et à nœuds presque verrouillés. (Mesuré :
   9/34 dès 9 liens ; voir ci-dessus.)
-- Un puis deux niveaux d'emboîtement.
+## Troisième essai : l'emboîtement
+
+`NestedGroupedSolver` alimente les liens forts avec les extrémités des
+chaînes groupées trouvées au tour précédent, puis rejoue la grille
+d'origine ; jusqu'à deux niveaux. Une solution compte seulement si la
+grille finale est valide (indices respectés, unités 1-9) — un lien
+dérivé mal fondé ne doit pas « résoudre ».
+
+| Borne | Résolues (emboîté, profondeur 2) | Temps total (34 grilles) |
+|---|---:|---:|
+| 9 liens | 11/34 | 16,8 s |
+| 11 liens | 11/34 | 16,8 s |
+| 13 liens | 11/34 | 16,6 s |
+| 15 liens | 11/34 | 16,6 s |
+
+L'emboîtement ajoute deux grilles à celles du groupement seul
+(`0834000000000700…` et `0203000000060080…`, toutes deux
+`Sudoku_top95.txt`). Le seuil de confirmation (30/34) reste loin :
+23 grilles subsistent, dont les 7 premières du résidu, qui ne
+tombent à aucune des trois familles mesurées. La longueur de borne
+n'a jamais fait la différence : le gain vient de la richesse des
+maillons (groupement, puis emboîtement), pas de leur nombre.
+
+- Un puis deux niveaux d'emboîtement. (Mesuré : 11/34 à 9 liens.)
 - Table complète et figure le 8 janvier ; synthèse des cinq chantiers
   le 10 janvier.
