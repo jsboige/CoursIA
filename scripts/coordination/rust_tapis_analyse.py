@@ -33,7 +33,7 @@ from __future__ import annotations
 import datetime
 import fnmatch
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from pathlib import Path
 
 #: Racine des carnets dans l'arbre du dépôt.
@@ -69,7 +69,7 @@ STATIONS: tuple[dict, ...] = (
         "numero": 4,
         "titre": "SymbolicAI",
         "series": (
-            "SymbolicAI/SMT",
+            "SymbolicAI/SolveursSMT",
             "SymbolicAI/SemanticWeb",
             "SymbolicAI/ArgumentAnalysis",
             "SymbolicAI/Planners",
@@ -139,6 +139,30 @@ _TITRE_LOT = re.compile(r"^\[Origami Rust\]\s*Lot\s*.?Rust std\s*·\s*(?P<lot>.+
 #: Les titres d'issue qui portent une station du chemin.
 _TITRE_STATION = re.compile(r"^\[Chemin Rust · Station (?P<numero>\d+)\]")
 
+#: Prefixe des titres d'issue de la campagne Origami Rust, toutes variantes.
+#: Le prefixe seul suffit a dire que l'issue **porte des claims de pages** :
+#: les lots nomment « Rust std » (#35254 ...) ou « Rust · vllm n°47 »
+#: (#36458, #36499), et le grand tapis lui-meme est « [Origami Rust · Pli 2
+#: bis] » (#32251). Un filtre trop etroit **ignorait ces issues** : leurs
+#: commentaires n'etaient jamais lus, donc leurs claims etaient invisibles et
+#: leurs pages portees semblaient « sans claim actif » — un signal faux.
+_PREFIXE_ORIGAMI = re.compile(r"^\[Origami Rust[^\]]*\]")
+
+
+def est_issue_du_chemin(titre: str) -> bool:
+    """L'issue porte-t-elle des claims de pages du chemin Rust ?
+
+    Quatre familles sont acceptees : station, lot, spec de page, et le prefixe
+    « [Origami Rust … ] » qui couvre **toutes** les variantes de titre de la
+    campagne (lots « Rust std », lots « Rust · vllm n°47 », et le grand tapis
+    « Pli 2 bis »).
+    """
+    if not titre:
+        return False
+    if _TITRE_STATION.match(titre) or _TITRE_LOT.match(titre) or _TITRE_PAGE.match(titre):
+        return True
+    return bool(_PREFIXE_ORIGAMI.match(titre))
+
 
 @dataclass(frozen=True)
 class Page:
@@ -172,6 +196,7 @@ class Claim:
     url: str = ""
     action: str = "open"
     titre_issue: str = ""
+    pr_ref: int | None = None
 
 
 @dataclass
@@ -274,17 +299,37 @@ def _forme_graphql(commentaire: dict) -> dict:
     }
 
 
-def claims_actifs(claims: list[Claim]) -> dict[str, Claim]:
-    """Le dernier claim **actif** par lane.
+def claims_actifs(claims: list[Claim],
+                  pr_states: dict[int, str] | None = None) -> dict[str, Claim]:
+    """Le dernier claim **actif** par lane, sous la semantique **v2**.
 
     Le reducteur est celui du protocole : `[CLAIMED]` et `[CLAIMED-AMEND]`
     ouvrent, les autres marqueurs ferment. Un lane sans `lane` lisible est
     signale comme `(non attribuee)` : elle n'est jamais devinee.
+
+    **Un `[DELIVERED]` dont la PR est encore ouverte ne libere pas la lane**
+    (#12386, semantique v2 du protocole de claim) : la substance est en vol,
+    la page reste occupee jusqu'a la fusion de la PR. Avant ce correctif, la
+    livraison d'une page fermait le verrou de la lane **et** faisait passer
+    les autres pages du meme lot en « portee sans claim » — un signal
+    **faux**, mesure a 12 pages de la campagne.
+
+    `pr_states` est injecte (le module reste pur) : `{numero_de_pr: "OPEN" |
+    "MERGED" | "CLOSED"}`. Une PR absente de la carte vaut PR **fermee** : le
+    verrou est libere, l'absence d'information ne bloque personne.
     """
     actifs: dict[str, Claim] = {}
     for claim in sorted(claims, key=lambda c: (c.created_at, c.issue)):
         if claim.action == "open":
             actifs[claim.lane] = claim
+        elif claim.marker == "DELIVERED" and claim.pr_ref is not None:
+            etat = (pr_states or {}).get(claim.pr_ref)
+            if etat in ("OPEN", "MERGED"):
+                # La PR est en vol (ou fusionnee) : la lane reste bloquee sur
+                # le perimetre livre.
+                actifs[claim.lane] = claim
+            elif claim.lane in actifs:
+                del actifs[claim.lane]
         elif claim.lane in actifs:
             del actifs[claim.lane]
     return actifs
@@ -575,11 +620,35 @@ def detecter_doubles(lines: list[Ligne], claims: dict[str, Claim]) -> list[dict]
     return resultat
 
 
+#: Les champs connus des structures relues d'un cache.
+_CHAMPS_PAGE = frozenset(f.name for f in fields(Page))
+_CHAMPS_CLAIM = frozenset(f.name for f in fields(Claim))
+
+
+def _page_de(donnees: dict) -> Page:
+    """Une page relue d'un cache : un champ inconnu est ignore.
+
+    Le cache de transport peut avoir ete ecrit par une version qui ne
+    connait pas tous les champs (ou qui en connait un de plus) : une
+    difference de forme doit **degrader** l'organe, pas le planter.
+    """
+    return Page(**{k: v for k, v in donnees.items() if k in _CHAMPS_PAGE})
+
+
+def _claim_de(donnees: dict) -> Claim:
+    """Un claim relu d'un cache : un champ inconnu est ignore.
+
+    Memes raisons que `_page_de` : le champ `pr_ref` ajoute apres coup
+    faisait planter l'organe sur un cache ecrit par une autre version.
+    """
+    return Claim(**{k: v for k, v in donnees.items() if k in _CHAMPS_CLAIM})
+
+
 def _reconstruire(donnees: dict) -> tuple[list[Page], list[dict], list[Claim],
                                           dict[str, list[dict]]]:
-    pages = [Page(**p) for p in donnees["pages"]]
+    pages = [_page_de(p) for p in donnees["pages"]]
     issues = donnees["issues"]
-    claims = [Claim(**c) for c in donnees["claims"]]
+    claims = [_claim_de(c) for c in donnees["claims"]]
     prs_index = donnees["prs_index"]
     return pages, issues, claims, prs_index
 

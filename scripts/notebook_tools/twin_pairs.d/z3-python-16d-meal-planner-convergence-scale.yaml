@@ -1,7 +1,7 @@
 - name: "Z3-Python-16d Meal Planner Convergence Scale"
-  family: SMT/Z3-API
-  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16d-Meal-Planner-Convergence-Scale-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16d-Meal-Planner-Convergence-Scale-CSharp.ipynb
+  family: SolveursSMT/Z3
+  python: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16d-Meal-Planner-Convergence-Scale-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16d-Meal-Planner-Convergence-Scale-CSharp.ipynb
   parity_level: native-both
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Z3 pseudo-booleen (PBEq/PBLe/PBGe ponderes) et theorie des tableaux (Store/Select) branches NATIVEMENT des deux cotes : pyz3 (`from z3 import *`, PbEq/PbLe/PbGe, Array/Store/Select) et Microsoft.Z3 .NET (`#r \"nuget: Microsoft.Z3\"`, ctx.MkPBEq/MkPBLe/MkPBGe, ctx.MkConstArray/MkStore/MkSelect) sont les deux bindings officiels du meme coeur C++ Z3 — pas de pont intermediaire. Meme cache de recettes Ciqual x RecipeML, meme theoreme (7 menus x 5 plats), memes verdicts mesures cote a cote (A : temps de construction mesure seul, sans resolution lancee ; B unknown par timeout ; C/C'/C'' sat)."

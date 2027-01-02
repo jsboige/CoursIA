@@ -1,0 +1,12 @@
+date: '2027-01-01'
+by: myia-po-2024:CoursIA
+python_sha: aeb20b8312b43f2340eaf6c1a59fdb85687240fa
+csharp_sha: fe22b551ba9dd57c51c63413b6bd729feff3885a
+content_python_sha: 3dca68244d80bddcf7a40b4fa12f453edd38d960f062eb6ce5ec26681386fd57
+content_csharp_sha: 415128806eb69bed615d8037b9efb7afbd2f11f7d3f08f5bb8fff1f093ddcf5c
+rust_sha: 30d849c1654d2da6c3983d6d53035946fc0bd36e
+content_rust_sha: 58849824eb50ee22163d671c1da4b29dff0eb5294b28a2f48fdacd3f68962729
+reason: 'Reperents de navigation du carnet Python recales apres le rattachement de
+  la chaine de navigation (#29533) : markdown et liens seulement, aucune cellule de
+  code, aucune sortie, aucun execution_count modifie'
+audit_kind: manual

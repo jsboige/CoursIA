@@ -40,7 +40,7 @@ jobs:
   probe:
     # Garde same-repo : un fork ne sonde pas le depot amont (forme du controleur).
     if: github.repository == 'jsboige/CoursIA'
-    runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Checkout sparse (scripts/ci + workflows)

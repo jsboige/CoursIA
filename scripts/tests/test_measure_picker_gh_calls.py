@@ -33,6 +33,7 @@ import pathlib
 import subprocess
 import sys
 import threading
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
@@ -159,8 +160,13 @@ def test_voie_legacy_neutralise_les_trois_precharges():
 
 
 def test_index_file_injecte_le_corpus_tel_quel(tmp_path):
+    # Date relative a l'horloge du processus : une date absolue
+    # (2026-12-01) sort de la fenetre de 90 jours sous freezeclock,
+    # dont l'horloge est 366 jours dans le futur (#36374).
+    merged_at = (datetime.now(timezone.utc)
+                 - timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
     corpus = [{"number": 1, "title": "t", "body": "cite #1",
-               "mergedAt": "2026-12-01T00:00:00Z", "state": "MERGED"}]
+               "mergedAt": merged_at, "state": "MERGED"}]
     fichier = tmp_path / "corpus.json"
     fichier.write_text(json.dumps(corpus), encoding="utf-8")
     picker = organ.load_picker()
@@ -169,7 +175,7 @@ def test_index_file_injecte_le_corpus_tel_quel(tmp_path):
     assert picker.merged_prs_index() == corpus
     # La sonde lit l'index injecte : reponse locale, sans appel reseau.
     assert picker.merged_pr_signal(
-        1, index=picker.merged_prs_index()) == "2026-12-01T00:00:00Z"
+        1, index=picker.merged_prs_index()) == merged_at
 
 
 # --- R2 : le classement par pile seul est fail-OPEN en multi-thread ------

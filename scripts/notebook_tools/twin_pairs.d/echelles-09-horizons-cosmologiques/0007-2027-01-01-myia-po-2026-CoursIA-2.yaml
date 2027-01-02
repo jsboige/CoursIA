@@ -1,0 +1,12 @@
+date: '2027-01-01'
+by: myia-po-2026:CoursIA-2
+python_sha: 29f9ef8743113830eef82ef02035ca31337e856a
+csharp_sha: 59166ff8292a37d147a34bbbfb37f559e2ed7336
+content_python_sha: f1fa2cf20f69361fb6c87c11e5672ef03e8c5f958f05343e5b62638a6dd931ae
+content_csharp_sha: 0389ff403243eab9503e45b8d9e4fe7c610292eb41f04d8f8727e2d4c90819d9
+rust_sha: f421089082490c8af6049408b2857e03f893bcfb
+content_rust_sha: c68de22b64cd4a9daaef564ecdb080dbadaacf7eb165e513975455f8231fd912
+reason: 'Lecture complete des 27 cellules des trois carnets : hypotheses, quadratures,
+  controles, exercices et sorties compares ; nouvelle section horloges et fluides
+  concordante, ecarts numeriques de raffinement limites au flottant.'
+audit_kind: manual

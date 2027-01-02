@@ -1149,6 +1149,7 @@ la phase 1, déjà passée.
         group_chat = AgentGroupChat(
             agents=agents,
             selection_strategy=strategy,
+            termination_strategy=_iteration_cap(max_turns),
             chat_history=history,
         )
 

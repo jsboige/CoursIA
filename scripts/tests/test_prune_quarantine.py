@@ -149,7 +149,7 @@ def _nested_submodule(wt: Path, rel: str) -> Path:
 
     C'est la disposition REELLE d'un worktree lie : le sous-module est
     enregistre sous `modules/<chemin-du-sous-module>`, donc imbrique
-    (`modules/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq`), et son
+    (`modules/MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3.Linq`), et son
     `config` porte un `core.worktree` RELATIF vers l'arborescence de
     travail d'origine (mesure, #25838).
     """
@@ -170,7 +170,7 @@ def _nested_submodule(wt: Path, rel: str) -> Path:
         "\tsymlinks = false\n"
         "\tignorecase = true\n"
         "\tworktree = ../../../../../../../../../CoursIA-2-wt/absent/"
-        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq\n",
+        "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3.Linq\n",
         encoding="utf-8",
     )
     return sub
@@ -923,7 +923,7 @@ class TestRealNestedLayout:
     def test_gitdir_imbrique_trouve(self, tmp_path):
         wt = _real_worktree(tmp_path)
         sub = _nested_submodule(
-            wt, "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq")
+            wt, "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3.Linq")
         found = pmw._submodule_gitdirs(
             pmw.worktree_gitdir(str(wt)) / "modules")
         assert found == [sub]
@@ -931,7 +931,7 @@ class TestRealNestedLayout:
     def test_quarantaine_imbriquee_preserve_les_objets(self, tmp_path):
         wt = _real_worktree(tmp_path)
         sub = _nested_submodule(
-            wt, "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq")
+            wt, "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3.Linq")
         before = _count_objects_with_work_tree(sub)
         assert before > 0
         ok, msg, info = pmw.quarantine_worktree_modules(
@@ -940,7 +940,7 @@ class TestRealNestedLayout:
         assert info["preserved"] is True
         assert [m["readable"] for m in info["modules"]] == [True]
         moved = (Path(info["quarantine"]) / "modules"
-                 / "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq")
+                 / "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3.Linq")
         assert moved.is_dir(), "le gitdir est DEPLACE, pas supprime"
         assert _count_objects_with_work_tree(moved) == before
 
@@ -956,7 +956,7 @@ class TestStaleCoreWorktree:
             self, tmp_path):
         wt = _real_worktree(tmp_path)
         sub = _nested_submodule(
-            wt, "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq")
+            wt, "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3.Linq")
         # Sans neutralisation, git echoue sur le pointeur perime.
         proc = _git("--git-dir", str(sub), "count-objects", "-v")
         assert proc.returncode != 0, "le pointeur perime doit echouer"
@@ -966,7 +966,7 @@ class TestStaleCoreWorktree:
     def test_la_charge_utile_n_est_pas_reecrite(self, tmp_path):
         wt = _real_worktree(tmp_path)
         sub = _nested_submodule(
-            wt, "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq")
+            wt, "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3.Linq")
         config = (sub / "config").read_text(encoding="utf-8")
         pmw._gitdir_is_readable(sub)
         assert (sub / "config").read_text(encoding="utf-8") == config, (
@@ -1219,7 +1219,7 @@ class TestRetraitSansForce:
     decontamination qui le permet.
     """
 
-    SUB = "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq"
+    SUB = "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3.Linq"
 
     def _superprojet(self, tmp_path):
         src = tmp_path / "src"
