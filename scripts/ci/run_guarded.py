@@ -127,25 +127,17 @@ JOB_OBJECT_LIMIT_JOB_MEMORY = 0x00000200
 CREATE_SUSPENDED = 0x00000004
 
 
-def _win_job_kill_on_close(memory_limit_bytes=0):
-    """Job Object Windows avec ``KILL_ON_JOB_CLOSE`` (anti-orphelin structurel).
+def _job_structs():
+    """Structures Win32 du Job Object (creees a la demande, Windows seul).
 
-    ``memory_limit_bytes`` > 0 ajoute le plafond dur de memoire commitee du
-    job (``JOB_OBJECT_LIMIT_JOB_MEMORY``) : au-dela, les allocations
-    **echouent** -- la machine ne swappe pas pour sauver le job.
-
-    Retourne ``(job, kernel32)`` ou ``None`` si indisponible. L'enfant assigne
-    a ce job est tue par le systeme des que le handle se ferme -- c'est-a-dire
-    des que ce lanceur meurt, quelle qu'en soit la cause (fermeture de session,
-    kill -9, crash). Sans ce job, un enfant survit a son observateur : c'est
-    exactement le mode de defaillance de l'incident du 2026-10-05.
+    ``ctypes.wintypes`` n'existe pas hors Windows : les classes sont donc
+    construites au premier appel, pas au chargement du module.
     """
-    if os.name != "nt":
-        return None
+    global _JOB_STRUCTS
+    if _JOB_STRUCTS is not None:
+        return _JOB_STRUCTS
     import ctypes
     from ctypes import wintypes
-
-    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
 
     class _IoCounters(ctypes.Structure):
         _fields_ = [(n, ctypes.c_ulonglong) for n in (
@@ -171,12 +163,103 @@ def _win_job_kill_on_close(memory_limit_bytes=0):
                     ("PeakProcessMemoryUsed", ctypes.c_size_t),
                     ("PeakJobMemoryUsed", ctypes.c_size_t)]
 
+    _JOB_STRUCTS = (_IoCounters, _BasicLimit, _ExtLimit)
+    return _JOB_STRUCTS
+
+
+_JOB_STRUCTS = None
+
+# Codes de sortie "opaques" : l'enfant n'a pas rendu d'erreur Python, le
+# noyau a rendu un acces refuse a la memoire. Leur cause est le plus souvent
+# un echec d'allocation -- donc un plafond de commit atteint -- mais pas
+# toujours : la marge de commit mesuree tranche.
+_OPAQUE_RC = {
+    3221225477: "ACCESS_VIOLATION (0xC0000005)",
+    3221226505: "STACK_BUFFER_OVERRUN (0xC0000409)",
+    3221225781: "STATUS_HEAP_CORRUPTION (0xC0000374)",
+    139: "SIGSEGV",
+}
+
+
+def _job_peak_memory(handle_pair):
+    """PIC de memoire engagee par le job, mesure par le noyau (octets).
+
+    Le Job Object tient deja la reponse : ``PeakJobMemoryUsed`` de
+    ``JOBOBJECT_EXTENDED_LIMIT_INFORMATION`` est le pic de memoire engagee
+    par le job (processus et enfants). C'est la MEME grandeur que borne
+    ``--job-memory-limit-gib`` : la comparer au plafond decide si un echec
+    d'allocation vient du plafond (les allocations echouent alors au lieu de
+    swapper) ou d'ailleurs (pilote, pagefile de l'hote, contention).
+
+    Mesure par le noyau, donc sans fenetre d'echantillonnage : un pic de
+    courte duree ne peut pas passer entre deux polls.
+
+    0 quand la mesure est indisponible (pas de job, hors Windows, appel
+    refuse par le noyau) -- jamais de valeur inventee.
+    """
+    if handle_pair is None:
+        return 0
+    import ctypes
+    from ctypes import wintypes
+
+    job, kernel32 = handle_pair
+    try:
+        kernel32.QueryInformationJobObject.argtypes = [
+            wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD,
+            ctypes.POINTER(wintypes.DWORD)]
+        kernel32.QueryInformationJobObject.restype = wintypes.BOOL
+    except AttributeError:                              # pragma: no cover
+        return 0
+    _, _, ext_limit = _job_structs()
+    info = ext_limit()
+    returned = wintypes.DWORD(0)
+    ok = kernel32.QueryInformationJobObject(
+        wintypes.HANDLE(job), 9, ctypes.byref(info), ctypes.sizeof(info),
+        ctypes.byref(returned))                         # 9 = Extended
+    if not ok:
+        return 0
+    return int(info.PeakJobMemoryUsed)
+
+
+def _commit_report(peak_bytes, job_limit_bytes):
+    """Phrase de bilan : le pic de commit du job contre son plafond."""
+    if not peak_bytes:
+        return "pic de commit du job non mesurable"
+    if job_limit_bytes:
+        return (f"pic de commit du job {peak_bytes / GiB:.1f} GiB / plafond "
+                f"{job_limit_bytes / GiB:.1f} GiB (marge "
+                f"{(job_limit_bytes - peak_bytes) / GiB:.1f} GiB)")
+    return f"pic de commit du job {peak_bytes / GiB:.1f} GiB (aucun plafond de commit)"
+
+
+def _win_job_kill_on_close(memory_limit_bytes=0):
+    """Job Object Windows avec ``KILL_ON_JOB_CLOSE`` (anti-orphelin structurel).
+
+    ``memory_limit_bytes`` > 0 ajoute le plafond dur de memoire commitee du
+    job (``JOB_OBJECT_LIMIT_JOB_MEMORY``) : au-dela, les allocations
+    **echouent** -- la machine ne swappe pas pour sauver le job.
+
+    Retourne ``(job, kernel32)`` ou ``None`` si indisponible. L'enfant assigne
+    a ce job est tue par le systeme des que le handle se ferme -- c'est-a-dire
+    des que ce lanceur meurt, quelle qu'en soit la cause (fermeture de session,
+    kill -9, crash). Sans ce job, un enfant survit a son observateur : c'est
+    exactement le mode de defaillance de l'incident du 2026-10-05.
+    """
+    if os.name != "nt":
+        return None
+    import ctypes
+    from ctypes import wintypes
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+
+    _, _, ext_limit = _job_structs()
+
     kernel32.CreateJobObjectW.restype = wintypes.HANDLE
     kernel32.CreateJobObjectW.argtypes = [ctypes.c_void_p, wintypes.LPCWSTR]
     job = kernel32.CreateJobObjectW(None, None)
     if not job:
         return None
-    info = _ExtLimit()
+    info = ext_limit()
     info.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
     if memory_limit_bytes:
         info.BasicLimitInformation.LimitFlags |= JOB_OBJECT_LIMIT_JOB_MEMORY
@@ -1405,7 +1488,8 @@ def main(argv=None):
         except subprocess.TimeoutExpired:
             pass
         _say(fh, f"bilan : pic RSS {peak_rss / GiB:.1f} GiB, RAM libre minimale "
-                 f"{min_free / GiB:.1f} GiB, duree {int(time.time() - t0)} s")
+                 f"{min_free / GiB:.1f} GiB, duree {int(time.time() - t0)} s, "
+                 f"{_commit_report(_job_peak_memory(job), job_limit)}")
         _release_gpu_if_held(gpu_res, fh, f"arret garde ({reason})",
                          args.gpu_ledger_remote)
         _write_gpu_register(gpu_res, args, fh)
@@ -1413,9 +1497,22 @@ def main(argv=None):
         return RC_LIMIT if reason.startswith("plafond") else RC_FLOOR
 
     rc = proc.returncode
+    commit_sentence = _commit_report(_job_peak_memory(job), job_limit)
     _say(fh, f"termine rc={rc} en {int(time.time() - t0)} s -- sous les deux "
              f"plafonds (pic RSS {peak_rss / GiB:.1f} GiB / {args.limit_gib:.1f} GiB, "
-             f"RAM libre minimale {min_free / GiB:.1f} GiB)")
+             f"RAM libre minimale {min_free / GiB:.1f} GiB, {commit_sentence})")
+    if rc is not None and (rc & 0xFFFFFFFF) in _OPAQUE_RC:
+        # Fin opaque : le noyau a rendu un acces refuse a la memoire sans
+        # traceback Python. La marge de commit mesuree contre le plafond
+        # tranche les deux causes possibles -- elle est NOMEE, pas devinee.
+        # Windows rend le code sur 32 bits ; Python peut le lire signe, donc
+        # la comparaison se fait sur la forme non signee.
+        rc32 = rc & 0xFFFFFFFF
+        _say(fh, f"FIN OPAQUE rc={rc32} ({_OPAQUE_RC[rc32]}) : {commit_sentence}. "
+                 f"Un pic PROCHE du plafond du job indique que le plafond a fait "
+                 f"ECHOUE l'allocation (le noyau ne swappe pas pour le job) ; "
+                 f"un pic LOIN du plafond indique une cause hors commit "
+                 f"(pilote, pagefile de l'hote, contention memoire).")
     released_ok = _release_gpu_if_held(gpu_res, fh, "sortie normale", args.gpu_ledger_remote)
     _write_gpu_register(gpu_res, args, fh)
     close_logs()
