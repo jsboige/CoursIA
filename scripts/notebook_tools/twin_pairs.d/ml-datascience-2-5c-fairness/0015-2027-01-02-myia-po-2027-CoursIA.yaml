@@ -1,0 +1,12 @@
+date: '2027-01-02'
+by: myia-po-2027:CoursIA
+python_sha: 476d830a508397d8d8c8e2a577b5b670eb477ebe
+csharp_sha: d571c3b0af77a70e681a2fcbc7bb18ce4d7db929
+content_python_sha: f6cc62d7f77836c33ac18889a8a9ba6d70e33db7ab3f54477f667d0cf3459340
+content_csharp_sha: bfaa5de90dfeb265752728036c3c61b1c6ae2a60cb656a7d017ff74bb154c7bc
+reason: 'Cure #18874 sur MLC-05c (Python seul) : canevas des reperes guides passe
+  des print() au markdown (cellule ecae2682), cellule code e7b32a34 sans texte statique
+  ; re-execution Papermill 43/43, 0 erreur ; sorties texte identiques a main hors
+  banniere d''environnement (numpy 2.4.6, pandas 3.0.5) ; deux figures assets re-enregistrees
+  ; jumeau C# inchange.'
+audit_kind: manual
