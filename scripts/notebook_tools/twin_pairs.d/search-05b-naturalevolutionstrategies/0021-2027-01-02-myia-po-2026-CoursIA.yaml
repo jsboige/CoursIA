@@ -1,0 +1,11 @@
+date: '2027-01-02'
+by: myia-po-2026:CoursIA
+python_sha: dbd39d476e74783d6d6de8c78aaab5a185205c96
+csharp_sha: 94f16f8ee210d7573535931e3c32f4032d972a55
+content_python_sha: bebc0b8b7cc9251da39de5086da8aae19b6d752decae1abcf04b79f55fe93695
+content_csharp_sha: 963f04f57c577caf2fadeaad0f4255c07ea8e28279a24aa70c092b7af348f409
+rust_sha: 367bc481095f1e533f92128656a97636e389a8f7
+content_rust_sha: d8e7f7af8624aaff77019d63d39c7b5a19636729bae5c2d34f831c5a6f7be2de
+reason: Commentaires Rust corriges et reexecution complete ; intentions, exercices
+  et limites relus, cinq mesures differentielles verifiees.
+audit_kind: manual
