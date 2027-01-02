@@ -1,0 +1,70 @@
+- name: "Search-05b Natural Evolution Strategies"
+  family: "Search/Part1-Foundations"
+  python: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05b-NaturalEvolutionStrategies-Python.ipynb
+  rust: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05b-NaturalEvolutionStrategies-Rust.ipynb
+  measures:
+    - id: covariance_coefficient_5d
+      description: "Coefficient du terme quadratique pour les matrices 5D de référence"
+      tolerance: 0.000051
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "prediction du terme d'ordre 2[^\\n]* = ([0-9.]+)"
+          transform: float
+        rust:
+          cell: 11
+          pattern: "Témoin 5D : coefficient=([0-9.]+)"
+          transform: float
+    - id: covariance_ratio_eta_05
+      description: "Erreur normalisée pour eta = 0,5"
+      tolerance: 0.000051
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m)^\\s*0\\.5\\s*\\|\\s*[0-9.eE+-]+\\s*\\|\\s*([0-9.]+)"
+          transform: float
+        rust:
+          cell: 11
+          pattern: "η=0\\.500 \\| erreur / η²=([0-9.]+)"
+          transform: float
+    - id: covariance_ratio_eta_01
+      description: "Erreur normalisée pour eta = 0,1"
+      tolerance: 0.000051
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m)^\\s*0\\.1\\s*\\|\\s*[0-9.eE+-]+\\s*\\|\\s*([0-9.]+)"
+          transform: float
+        rust:
+          cell: 11
+          pattern: "η=0\\.100 \\| erreur / η²=([0-9.]+)"
+          transform: float
+    - id: covariance_ratio_eta_002
+      description: "Erreur normalisée pour eta = 0,02"
+      tolerance: 0.000051
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m)^\\s*0\\.02\\s*\\|\\s*[0-9.eE+-]+\\s*\\|\\s*([0-9.]+)"
+          transform: float
+        rust:
+          cell: 11
+          pattern: "η=0\\.020 \\| erreur / η²=([0-9.]+)"
+          transform: float
+    - id: covariance_ratio_eta_0004
+      description: "Erreur normalisée pour eta = 0,004"
+      tolerance: 0.000051
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m)^\\s*0\\.004\\s*\\|\\s*[0-9.eE+-]+\\s*\\|\\s*([0-9.]+)"
+          transform: float
+        rust:
+          cell: 11
+          pattern: "η=0\\.004 \\| erreur / η²=([0-9.]+)"
+          transform: float
