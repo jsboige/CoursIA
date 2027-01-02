@@ -37,7 +37,7 @@ La [mesure du 3 décembre 2026](docs/FAIRNESS.md) retient 27 profils sur 55 pour
 
 Regardez les intervalles de confiance à 95 % et les effectifs avant d’interpréter l’écart. Deux graphies d’un même niveau d’expérience séparent artificiellement deux profils des onze autres. Le [module de calcul](app/fairness.py) montre l’effet du regroupement. Des compétences déclarées peuvent être corrélées à l’expérience ou à la localisation même si ces deux attributs sont absents du score. Les ratios seuls ne suffisent à établir ni l’équité ni une discrimination.
 
-Pour refaire cet audit pas à pas, avec les intervalles de confiance et trois exercices, ouvrez le carnet [Matching-CV-01-Équité-Sous-Groupes-Python](Matching-CV-01-Equite-Sous-Groupes-Python.ipynb). Le parcours métier qui l’encadre est [Matching RH équitable](../../../docs/curriculum/matching-rh.md).
+Pour refaire cet audit pas à pas, avec les intervalles de confiance et trois exercices, ouvrez le carnet [Matching-CV-01-Équité-Sous-Groupes-Python](Matching-CV-01-Equite-Sous-Groupes-Python.ipynb) · [jumeau C#](Matching-CV-01-Equite-Sous-Groupes-CSharp.ipynb). Le parcours métier qui l’encadre est [Matching RH équitable](../../../docs/curriculum/matching-rh.md).
 
 ## Approfondissements — Licence et Master
 
