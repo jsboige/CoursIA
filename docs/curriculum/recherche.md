@@ -544,9 +544,9 @@ Inférence probabiliste (Infer.NET, Pyro, PyMC), théorie de l'information inté
 | 134 | [ICT — Substrat argumentation : maintenance de la…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-TruthMaintenance-CSharp.ipynb) | BETA | Oui |
 | 135 | [ICT — Substrat argumentation : maintenance de la…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-TruthMaintenance-Python.ipynb) | BETA | Oui |
 | 136 | [ICT — Substrat argumentation : maintenance de la…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-TruthMaintenance-Rust.ipynb) | BETA | Oui |
-| 137 | [ICT -- Dissociation saillance / pregnance (case s ⟂ π)](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-CSharp.ipynb) | BETA | Oui |
-| 138 | [ICT -- Dissociation saillance / pregnance (case s ⟂ π)…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-From-Scratch-CSharp.ipynb) | BETA | Oui |
-| 139 | [ICT -- Dissociation saillance / pregnance (case s ⟂ π)](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb) | BETA | Oui |
+| 137 | [ICT -- Dissociation saillance / pregnance (case s ⟂ π)](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-CSharp.ipynb) | BETA | Oui |
+| 138 | [ICT -- Dissociation saillance / pregnance (case s ⟂ π)…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-From-Scratch-CSharp.ipynb) | BETA | Oui |
+| 139 | [ICT -- Dissociation saillance / pregnance (case s ⟂ π)](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08f-DissociationSaillancePregnance-Python.ipynb) | BETA | Oui |
 | 140 | [ICT-Greffe2 — Le quadruplet $(A, F, r, \pi)$ : rendre «…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb) | BETA | Oui |
 | 141 | [ICT-Greffe2 — Le quadruplet $(A, F, r, \pi)$ : rendre «…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb) | BETA | Oui |
 | 142 | [ICT-Greffe2 — Le quadruplet $(A, F, r, \pi)$ : rendre «…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb) | BETA | Oui |
