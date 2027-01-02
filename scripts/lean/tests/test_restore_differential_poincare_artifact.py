@@ -8,6 +8,7 @@ import subprocess
 import time
 from pathlib import Path, PurePosixPath
 from types import SimpleNamespace
+from urllib.parse import urlparse
 
 import pytest
 
@@ -91,7 +92,7 @@ def test_asset_url_is_built_on_the_pinned_release_without_the_api():
         f"https://github.com/{organ.REPOSITORY}/releases/download/"
         f"{organ.RELEASE_TAG}/{PART}"
     )
-    assert "api.github.com" not in url
+    assert urlparse(url).hostname != "api.github.com"
 
 
 def test_asset_url_refuses_a_name_that_could_leave_the_release():
@@ -209,8 +210,11 @@ def test_restore_never_opens_an_address_of_the_api(monkeypatch, tmp_path):
     organ._download_archive(lu, tmp_path / "archive.tar.zst")
 
     assert ouvertes, "la restauration n'a ouvert aucune adresse : le temoin ne prouve rien"
-    assert not [url for url in ouvertes if "api.github.com" in url]
-    assert all(url.startswith("https://github.com/") for url in ouvertes)
+    assert not [url for url in ouvertes if urlparse(url).hostname == "api.github.com"]
+    assert all(
+        urlparse(url).hostname == "github.com" and urlparse(url).scheme == "https"
+        for url in ouvertes
+    )
 
 
 def test_la_lecture_ne_depend_pas_de_l_option_tar_zstd():
