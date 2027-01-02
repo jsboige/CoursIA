@@ -1273,16 +1273,16 @@ honest verdict). Full method + results per rung: `docs/L<n>_*.md` + `scripts/res
 
 | Rung | Strategy | Verdict | Key metric | Doc |
 |------|----------|---------|------------|-----|
-| L1 | TSMOM multi-asset | NO BEATS | net Sharpe -2.26 to -2.56 (costs kill) | `docs/L1_tsmom.md` |
-| L2 | Carry + dual momentum | NO BEATS | best CS 252d delta -0.153 | `docs/L2_dual_momentum.md` |
-| L3 | Trend long-horizon | NO BEATS | 0/75 signal, median AUC 0.509 | `results/l3_trend_long_horizon/` |
-| **L4** | **Decision Transformer (action-based)** | **BEATS** (panel @10bps) | **24/26, median AUC 0.558** ; @50bps INCONCLUSIVE ; holdout temporel 06/08 non reproduit (interne -6.63σ DM p 0.085, frais +19.97σ DM p 0.236) ; **OOT réel 04/09 NO-BEATS** (train gelé 2025-06-30, -5.38σ, DM mse p 0.142, 0/5 seeds) | `docs/L4_decision_transformer.md` |
+| L1 | TSMOM multi-asset | NO BEATS | net Sharpe -0.15 to 0.38 vs 1.13 for buy-and-hold | `docs/L1_tsmom.md` |
+| L2 | Carry + dual momentum | NO BEATS | best CS 252d delta -0.314 | `docs/L2_dual_momentum.md` |
+| L3 | Trend long-horizon | INCONCLUSIVE | 1/75 signal, median AUC 0.509 | `results/l3_trend_long_horizon/` |
+| L4 | Decision Transformer (action-based) | NO BEATS | 0/25 signal (VIX excluded, it has no volume; 0/26 cells in `results.json`), median AUC 0.496 over the 26 cells, causal protocol (#21187) ; the former "24/26" used realized future returns as an input | `docs/L4_decision_transformer.md` |
 | L5 | Vol-targeted trend composite | NO BEATS | delta -0.236 vs S4 v2, t=-2.49, DSR 0.074 | `docs/L5_vol_targeted_composite.md` |
 | (side) | PatchTST forecast-based (mislabeled "L5" before 2026-06-12) | NO BEATS | 0/26, median AUC 0.501 | `results/l5_patchtst/` |
 
-Conclusion: alpha on this universe comes from learned action policies (L4) — **in cross-section / panel only (@10bps)**; the L4 edge does NOT survive temporal holdout (internal split 06/08: -6.63σ, DM p 0.085) — not trend
-overlays or vol conditioning on risk-based allocation. Vol-targeting achieves its 10%
-risk target at ~zero Sharpe cost — keep as a *risk* overlay on production candidates
+Conclusion: no rung of this ladder beats its reference on this universe — neither learned
+action policies (L4), nor trend overlays, nor vol conditioning on risk-based allocation.
+Vol-targeting achieves its 10% risk target at ~zero Sharpe cost — keep as a *risk* overlay on production candidates
 (S3 HMM + S4 v2 Ridge KEEPERS), not as an alpha source.
 
 ## Fenêtre de test perdue avec un `gap` : verdicts concernés (2026-12-22, #33563)
@@ -1620,7 +1620,7 @@ OBSOLETE** per #1409 cleanup. POST-FIX verdict above (0 BEATS, 14 FAILS) plus th
 audit (SPY pathological, majority 54.6-58.7% up days) make them invalid as baselines and
 forbidden as production models. They are retained on disk under `checkpoints/` for forensic
 reproducibility only — do NOT load them for new work. Valid starting points are the
-Curriculum V2 KEEPERS (M12, M15, S3, S4 v2 — see README) and the L4 Decision Transformer.
+Curriculum V2 KEEPERS (M12, M15, S3, S4 v2 — see README).
 
 ## dqn [ARCHIVED]
 

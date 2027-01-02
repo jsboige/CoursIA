@@ -1,0 +1,10 @@
+date: '2026-12-31'
+by: myia-po-2026:CoursIA
+python_sha: d23267b77ece3a5bb4ac6b8d615f1c9949f4575b
+csharp_sha: e8d479582c8f249e406570da5024f3b6350c0ef4
+content_python_sha: e7f63366cec7a45faa77c4c8fe209045761cf38a9f3db4a6dc54f44a01929d11
+content_csharp_sha: 139cd80b8ed4fac1f59caccd742e5b8f276c0eb09f4f0a48a4a8bfe04d312774
+reason: 'Relecture des deux jumeaux : introduction C# et comparaison Fast Downward
+  reancrees sur les trois domaines ; moteurs distincts explicites, code et sorties
+  inchanges.'
+audit_kind: manual

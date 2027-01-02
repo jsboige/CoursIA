@@ -10,7 +10,7 @@ Les 3 foundation rungs (Chronos-Bolt #8610, Kronos #8620, M15 LSTM #8625) sont t
 
 > La baseline directionnelle la plus triviale qui soit — **persistence** (prédire que la direction de demain = la direction d'aujourd'hui, naive momentum) — fait-elle mieux ou pire que les modèles foundation/fine-tuned qui « apprennent » la série ?
 
-Si oui, la sophistication est inutile. Si une triviale atterrit sur le même edge, **#1409 (alpha = politiques d'action L4-DT, pas prévision de direction) est renforcé par exhaustion du spectre méthodologique** : trivial → classique → foundation → fine-tuned, tous NO BEATS.
+Si oui, la sophistication est inutile. Si une triviale atterrit sur le même edge, **le constat de #1409 (pas d'alpha par la prévision de direction) est renforcé par exhaustion du spectre méthodologique** : trivial → classique → foundation → fine-tuned, tous NO BEATS.
 
 ## Verdict persistence — edge ≈ -0.029, **indiscernable des 3 foundation rungs**
 
@@ -42,7 +42,7 @@ Persistence = déterministe (pas de seed) → 9/9 DEGENERATE au seed-level test 
 
 - **persistence ≈ Kronos ≈ M15 ≈ Chronos ≈ -0.03** sous majority. Une baseline triviale (prédire la dernière direction) atterrit sur le **même edge** que Chronos-Bolt pré-entraîné sur des millions de séries temporelles, Kronos AR, et un LSTM fine-tuned sur le log-return.
 - **Le résultat n'était PAS triviallement prévisible** : persistence aurait pu être strictement pire (si les ETF étaient fortement anti-persistents / mean-reverting) ou strictement meilleure (si fortement trend-following). Elle atterrit pile au même endroit que les SOTA — ni mieux ni pire, tous fiablement sous majority.
-- **Exhaustion du spectre #1409** : la prévision de direction prix sur ETF liquide est absente **à tous les niveaux de sophistication** — trivial (persistence), zero-shot langage-TS (Chronos), zero-shot OHLCV AR (Kronos), fine-tuned LSTM (M15). Aucun n'extrait d'edge directionnel ; tous sont ~-0.03 sous majority. L'alpha vient de **politiques d'action** (L4-DT), pas de la prévision de direction — désormais étayé par exhaustion méthodologique complète.
+- **Exhaustion du spectre #1409** : la prévision de direction prix sur ETF liquide est absente **à tous les niveaux de sophistication** — trivial (persistence), zero-shot langage-TS (Chronos), zero-shot OHLCV AR (Kronos), fine-tuned LSTM (M15). Aucun n'extrait d'edge directionnel ; tous sont ~-0.03 sous majority. Les **politiques d'action** (L4-DT) ne font pas mieux : NO BEATS sous protocole causal (#21187).
 
 ## Méthode
 
@@ -60,4 +60,4 @@ Le random-walk financier (« la meilleure prévision de demain est aujourd'hui �
 - Seed-level one-sample (par rung vs majority) : `seed_significance_verdict.md` (c.902/c.904).
 - Paired cross-rung : `cross_rung_paired/verdict.md` (c.905, PR #8631).
 - C893-L : gate cross-seed inopérant pour déterministes (persistence + Chronos). C898-L : réutiliser les helpers stables, ne pas muter un importé.
-- Spin-out : #8607. Epic parent : #1409 (capability-core, alpha = politiques d'action L4-DT).
+- Spin-out : #8607. Epic parent : #1409 (capability-core).

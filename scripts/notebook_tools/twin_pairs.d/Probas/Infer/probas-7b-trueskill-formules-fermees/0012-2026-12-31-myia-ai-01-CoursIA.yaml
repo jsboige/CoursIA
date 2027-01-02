@@ -1,0 +1,9 @@
+date: '2026-12-31'
+by: myia-ai-01:CoursIA
+python_sha: 95eece3251afb00c6ce398c82b6f6109e1d6ca43
+csharp_sha: aa9dcf6df820bb4655816fc979b4b248ecccafd2
+content_python_sha: 38f405e9559969209ac83a5d3203c43f25167da460e33f6a10129cedbee53dcc
+content_csharp_sha: 151b5d9a2f1a439732a91bbade2a476372896f8e30e4829d2d7a207220a74e74
+reason: 'Arbre fusionné avec main : seules des cellules de texte et de navigation
+  diffèrent, le calcul des deux langages est inchangé.'
+audit_kind: manual

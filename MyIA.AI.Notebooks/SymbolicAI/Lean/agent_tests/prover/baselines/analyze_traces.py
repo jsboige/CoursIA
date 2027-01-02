@@ -138,6 +138,7 @@ _AGENT_TESTS = Path(__file__).resolve().parents[2]
 if str(_AGENT_TESTS) not in sys.path:
     sys.path.insert(0, str(_AGENT_TESTS))
 from prover.verdicts import derive_result_kind as _derive_result_kind  # noqa: E402
+from prover.verdicts import table_verdict as _table_verdict  # noqa: E402
 
 
 def extract_target(filename):
@@ -560,6 +561,12 @@ _by_population = {
     for population in ("calibration", "real", "legacy_unknown")
 }
 _by_mode = defaultdict(lambda: defaultdict(int))
+# Le seuil du tableau (#35514 point 3) se lit sur la population entiere :
+# on garde la suite des verdicts et la raison de refus de chaque run.
+_kinds_by_population = {population: [] for population in
+                        ("calibration", "real", "legacy_unknown")}
+_reasons_by_population = {population: [] for population in
+                          ("calibration", "real", "legacy_unknown")}
 _total = 0
 for _rf in result_files:
     try:
@@ -595,6 +602,10 @@ for _rf in result_files:
         _kind = _derive_result_kind(_d.get("result", {}), _d.get("final_sorry"), _d.get("original_sorry"))
         _verdicts[_kind]["rederived"] += 1
     _verdicts[_kind]["count"] += 1
+    _kinds_by_population[_population].append(_kind)
+    _reasons_by_population[_population].append(
+        _d.get("unmeasured_reason")
+        or (_d.get("result") or {}).get("unmeasured_reason"))
     _el = _d.get("elapsed_s")
     if isinstance(_el, (int, float)):
         _verdicts[_kind]["elapsed"].append(_el)
@@ -614,7 +625,8 @@ print(f"\n{_total} result files classified ({_preset_n} preset result_kind, "
 _VERDICT_ORDER = [
     "sorry_decreased", "structural_only", "correctly_refused",
     "heartbeat_budget_exceeded", "decomposition_regression",
-    "reasoning_budget_exceeded", "provider_outage", "crashed", "no_progress",
+    "reasoning_budget_exceeded", "provider_outage", "crashed", "unmeasured",
+    "no_progress",
 ]
 for _population in ("calibration", "real", "legacy_unknown"):
     _verdicts = _by_population[_population]
@@ -629,9 +641,17 @@ for _population in ("calibration", "real", "legacy_unknown"):
         print(f"{_kind:<28} {_v['count']:>6} {_mean:>8.0f}s {_v['preset']:>7} {_v['rederived']:>10}")
     _population_total = sum(v["count"] for v in _verdicts.values())
     _no_progress = _verdicts.get("no_progress", {}).get("count", 0)
+    # Verdict du tableau (#35514 point 3) : plus d'un quart de runs non
+    # mesures -> le tableau n'a pas de conclusion.
+    _table = _table_verdict(_kinds_by_population[_population],
+                             _reasons_by_population[_population])
     if _population_total:
         print(f"  no_progress share: {_no_progress / _population_total * 100:.0f}% "
               f"of {_population_total}")
+        print(f"  non mesure share: {_table['part_non_measuree'] * 100:.0f}% "
+              f"of {_population_total} - verdict tableau : {_table['conclusion']}")
+        for _reason in _table["raisons_refus"]:
+            print(f"    refus: {_reason}")
     else:
         print("  no results")
 if _by_mode:

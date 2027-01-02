@@ -1,0 +1,13 @@
+date: '2026-12-29'
+by: myia-po-2026:CoursIA-2
+python_sha: 816f5284df00f6c31152e4b4b97fa163d96080e0
+csharp_sha: a3dbd3a0f683396cabae85276520eb61c37f1d74
+content_python_sha: 5a400a9db7a3a822d89d08b0857c1be3c5eae71ce9788701d3839471a3c5556f
+content_csharp_sha: fbe93b5cb78ef029c9fdf97026172e2d78fb46bcda7cd198baf32ce2c2b4de8d
+rust_sha: fc3d129b95678cef8d7960b807536182e65eccf8
+content_rust_sha: 84d5ed0832c005feaa4c097c2fbd459a00df85e27a779f595cd2f16dc3efbf7f
+reason: 'Point 5 de #33191 : textes des trois jumeaux revus (derivation de Rankine-Hugoniot,
+  renvois) ; jumeau C# reexecute sous .NET Interactive apres passage des cellules
+  12 et 15 a FI(x, format), sortie identique au jumeau Python ; conformite Rust 22
+  mesures OK, cote C# mesure sur c12_fig1 et c15_text.'
+audit_kind: manual

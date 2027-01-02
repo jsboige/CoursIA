@@ -2,9 +2,9 @@
 
 <!-- CATALOG-STATUS
 series: GenAI-Texte
-pedagogical_count: 63
-breakdown: Texte=63
-maturity: BETA=52, DRAFT=7, ALPHA=4
+pedagogical_count: 64
+breakdown: Texte=64
+maturity: BETA=53, DRAFT=7, ALPHA=4
 -->
 
 [← Documentation GenAI](../README.md) | [↑ ..](../README.md) | [→ Semantic Kernel](../SemanticKernel/README.md)
@@ -99,7 +99,7 @@ Les lettres prolongent le numéro nu du même palier. Les prérequis techniques 
 
 ### Autour de 13
 - **13b — [Texte-13b-Agent_Evaluation-Python.ipynb](Texte-13b-Agent_Evaluation-Python.ipynb)** : Versant **mesure** du 13 : taux de succès par correcteur déterministe, coût par trajectoire (tours/appels/tokens/latence), delta d'ablation (retrait d'un moteur de la boîte à outils) et sûreté (instruction hostile dissimulée dans le contenu d'un outil) ; route LLM déclarée à l'exécution (routeur DeepSeek self-hosted, repli OpenAI gpt-5.2 affiché), juge LLM avec garde-fou anti-biais A/B puis B/A, 3 exercices C.1 — **45 min**
-- **13c — [Texte-13c-Agent_Gouvernance-Python.ipynb](Texte-13c-Agent_Gouvernance-Python.ipynb)** ([version C#](Texte-13c-Agent_Gouvernance-CSharp.ipynb)) : Versant **contrôle** du 13 : une boucle d'outils simulée et instrumentée (trace, coût, horloge), trois dérives qu'une garde sur le nombre de tours ne voit pas, trois détecteurs qui lisent la trace et coupent tôt (répétition, série d'échecs, vitesse de dépense) avec le coût évité mesuré, un gouverneur de budget à trois échelles (accepter, dégrader, refuser, arrêter), fiabilité d'une chaîne d'appels (`p ** n`) et effet des réessais vérifié par Monte Carlo ; CPU seul, sans appel réseau ni clé, 3 exercices C.1 — **60 min**
+- **13c — [Texte-13c-Agent_Gouvernance-Python.ipynb](Texte-13c-Agent_Gouvernance-Python.ipynb)** ([version C#](Texte-13c-Agent_Gouvernance-CSharp.ipynb) · [version Rust](Texte-13c-Agent_Gouvernance-Rust.ipynb)) : Versant **contrôle** du 13 : une boucle d'outils simulée et instrumentée (trace, coût, horloge), trois dérives qu'une garde sur le nombre de tours ne voit pas, trois détecteurs qui lisent la trace et coupent tôt (répétition, série d'échecs, vitesse de dépense) avec le coût évité mesuré, un gouverneur de budget à trois échelles (accepter, dégrader, refuser, arrêter), fiabilité d'une chaîne d'appels (`p ** n`) et effet des réessais vérifié par Monte Carlo ; CPU seul, sans appel réseau ni clé, 3 exercices C.1 — **60 min**
 
 ### Autour de 14
 - **14b — [Texte-14b-Paginated_Memory-Python.ipynb](Texte-14b-Paginated_Memory-Python.ipynb)** : Mémoire paginée d'agent (Python) — fenêtre glissante, résumé progressif, éviction LRU/MRU, mémoire vectorielle paginée, mémoire multi-domaine ; 3 exercices (#18330) — **70 min**

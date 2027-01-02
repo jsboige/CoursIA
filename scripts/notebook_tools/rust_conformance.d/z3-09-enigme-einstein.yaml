@@ -52,10 +52,10 @@
 # 1 solution, 17/1 sans indice 9/15, même témoin) ; seul le temps de
 # résolution diffère, mesure d'environnement et non de sémantique.
 - name: "Z3-09-Enigme-Einstein"
-  family: "SymbolicAI/SMT/Z3-API"
-  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-09-Enigme-Einstein-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-09-Enigme-Einstein-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-09-Enigme-Einstein-Rust.ipynb
+  family: "SymbolicAI/SolveursSMT/Z3"
+  python: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-09-Enigme-Einstein-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-09-Enigme-Einstein-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-09-Enigme-Einstein-Rust.ipynb
   measures:
     - id: c3_encode
       description: "Cellule 3 — message d'encodage (25 variables de position, 5 groupes Distinct, 15 indices)"

@@ -1,6 +1,6 @@
 """Temoins des lectures ancrees des sorties d'amont (serie 04-Vision, #32352).
 
-Le module `dswa_amont.py` est partage par 4.5, 4.5b et 4.5d : il lit les
+Le module `dswa_amont.py` est partage par CV-05, CV-05b et CV-05d : il lit les
 sorties commitees des carnets amont. Ces tests prouvent le comportement que le
 grain exige :
 
@@ -31,6 +31,14 @@ import dswa_amont as A  # noqa: E402
 NB_44 = "CV-04-Detection-Anchor-From-Scratch-Python.ipynb"
 NB_45 = "CV-05-Detection-SOTA-Torchvision-Python.ipynb"
 NB_45B = "CV-05b-Detection-SOTA-Ultralytics-Python.ipynb"
+NB_45D = "CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb"
+
+#: Les trois carnets de la chaine de lecture amont -> aval.
+CHAINE = (NB_45, NB_45B, NB_45D)
+
+#: Un index perime dans une source de carnet : « 4.4 », « 4.5 », « 4.5b »...
+#: Le (?<![\w.]) empeche de capturer un nombre comme « 0.45 » ou « 2.4.5 ».
+MOTIF_INDEX_PERIME = re.compile(r"(?<![\w.])4\.(?:4|5[bc]?|d|6[bc]?)(?![\w.])")
 
 MOTIF_VOC = r"VOC07 11-point ([\d.]+) \| VOC10 all-point ([\d.]+)"
 
@@ -48,7 +56,7 @@ def _copie(carnet: Path, dossier: Path, mutation=None) -> Path:
 
 
 def _mutant_voc07(contenu: dict) -> None:
-    """Ajoute une ligne VOC07 parasite dans une cellule code du 4.4."""
+    """Ajoute une ligne VOC07 parasite dans une cellule code du CV-04."""
     for cellule in contenu["cells"]:
         if cellule.get("cell_type") == "code" and cellule.get("id") != A.C44_VOC:
             cellule.setdefault("outputs", []).append({
@@ -57,7 +65,7 @@ def _mutant_voc07(contenu: dict) -> None:
                 "text": ["VOC07 11-point 0.111 | VOC10 all-point 0.222\n"],
             })
             return
-    raise AssertionError("aucune cellule code trouvee dans le 4.4")
+    raise AssertionError("aucune cellule code trouvee dans le CV-04")
 
 
 def _sorties_stream(cellule: dict) -> str:
@@ -68,7 +76,7 @@ def _sorties_stream(cellule: dict) -> str:
 
 
 def _mutant_journal(contenu: dict, transformation) -> None:
-    """Applique `transformation` aux lignes d'epoque du journal ancre du 4.4."""
+    """Applique `transformation` aux lignes d'epoque du journal ancre du CV-04."""
     for cellule in contenu["cells"]:
         if cellule.get("id") == A.C44_EPOQUES:
             lignes = [ligne for ligne in _sorties_stream(cellule).splitlines()
@@ -79,7 +87,7 @@ def _mutant_journal(contenu: dict, transformation) -> None:
                 "text": ["\n".join(transformation(lignes)) + "\n"],
             }]
             return
-    raise AssertionError("cellule ancree introuvable dans le 4.4")
+    raise AssertionError("cellule ancree introuvable dans le CV-04")
 
 
 def test_un_journal_tronque_est_signale(tmp_path):
@@ -115,15 +123,15 @@ def test_une_ligne_d_epoque_incomplete_est_signalee(tmp_path):
 
 
 def test_le_budget_attendu_suit_la_source_du_44():
-    """Le nombre d'epoques attendu est lu dans la source du 4.4, pas invente.
+    """Le nombre d'epoques attendu est lu dans la source du CV-04, pas invente.
 
     Le module ne lit pas la source du carnet amont : il porte une attente, et
-    ce temoin la relie a son critere (`EPOCHS` dans la source du 4.4). Un
-    changement du budget du 4.4 fait donc echouer ce test.
+    ce temoin la relie a son critere (`EPOCHS` dans la source du CV-04). Un
+    changement du budget du CV-04 fait donc echouer ce test.
     """
     source = (SERIE / NB_44).read_text(encoding="utf-8")
     trouve = re.search(r"EPOCHS = (\d+)", source)
-    assert trouve is not None, "EPOCHS introuvable dans la source du 4.4"
+    assert trouve is not None, "EPOCHS introuvable dans la source du CV-04"
     assert int(trouve.group(1)) == A.C44_EPOQUES_ATTENDUES
 
 
@@ -169,7 +177,7 @@ def test_une_mesure_repetee_est_signalee_en_double(tmp_path):
                     "text": ["VOC07 11-point 0.853 | VOC10 all-point 0.914\n"],
                 })
                 return
-        raise AssertionError("cellule ancree introuvable dans le 4.4")
+        raise AssertionError("cellule ancree introuvable dans le CV-04")
 
     copie = _copie(SERIE / NB_44, tmp_path, mutation)
     with pytest.raises(A.ErreurLectureAmont) as echec:
@@ -197,18 +205,37 @@ def test_les_rangees_amont_sont_lues_modele_par_modele():
     """Chaque modele attendu est lu une fois ; un modele absent est signale."""
     rangees = A.mesures_amont(
         A.sorties_committees(NB_45, cellule=A.C45_TABLEAU), A.MOTIF_LIGNE_45,
-        "rangees du 4.5", NB_45, ("faster-rcnn", "retinanet", "fcos"))
+        "rangees du CV-05", NB_45, ("faster-rcnn", "retinanet", "fcos"))
     assert set(rangees) == {"faster-rcnn", "retinanet", "fcos"}
     assert rangees["faster-rcnn"].group(1) == "faster-rcnn"
 
     rangees_45b = A.mesures_amont(
         A.sorties_committees(NB_45B, cellule=A.C45B_TABLEAU), A.MOTIF_LIGNE_45B,
-        "rangees du 4.5b", NB_45B, ("yolo11n", "yolo11s", "yolov5nu", "yolov8s"))
+        "rangees du CV-05b", NB_45B, ("yolo11n", "yolo11s", "yolov5nu", "yolov8s"))
     assert set(rangees_45b) == {"yolo11n", "yolo11s", "yolov5nu", "yolov8s"}
 
     with pytest.raises(A.ErreurLectureAmont) as echec:
         A.mesures_amont(
             A.sorties_committees(NB_45, cellule=A.C45_TABLEAU), A.MOTIF_LIGNE_45,
-            "rangees du 4.5", NB_45, ("faster-rcnn", "retinanet", "fcos", "yolov8s"))
+            "rangees du CV-05", NB_45, ("faster-rcnn", "retinanet", "fcos", "yolov8s"))
     assert "introuvables" in str(echec.value)
     assert "yolov8s" in str(echec.value)
+
+
+def test_aucun_index_perime_dans_les_sources_de_la_chaine():
+    """Les sources de la chaine n'affichent plus l'ancien index (#35635).
+
+    Le renommage de serie a change le NOM des carnets ; l'index affiche dans
+    les commentaires, les libelles de tableau et les messages devait suivre.
+    Ce temoin echoue si un « 4.5 » revient dans une des trois sources : la
+    lecture d'amont repose sur la coherence du libelle affiche et du motif de
+    lecture, et c'est cette coherence que le renommage brise en silence.
+    """
+    for nom in CHAINE:
+        contenu = json.loads((SERIE / nom).read_text(encoding="utf-8"))
+        for cellule in contenu["cells"]:
+            for ligne in "".join(cellule["source"]).splitlines():
+                trouve = MOTIF_INDEX_PERIME.search(ligne)
+                assert trouve is None, (
+                    f"{nom} porte encore l'index perime « {trouve.group(0)} » : "
+                    f"{ligne.strip()}")

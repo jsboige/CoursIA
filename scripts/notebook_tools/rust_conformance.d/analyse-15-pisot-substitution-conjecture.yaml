@@ -11,9 +11,9 @@
 # n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
 # d'une PR suit les révisions du carnet).
 - name: "ANALYSE-15-Pisot-Substitution-Conjecture"
-  family: "SymbolicAI/Lean/Analyse"
-  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-15-Pisot-Substitution-Conjecture-Python.ipynb
-  rust: MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-15-Pisot-Substitution-Conjecture-Rust.ipynb
+  family: "SciencesCalcul/Mathematiques/Analyse"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-15-Pisot-Substitution-Conjecture-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-15-Pisot-Substitution-Conjecture-Rust.ipynb
   measures:
     - id: c7_text
       description: "Sortie de la cellule 7, texte identique au jumeau Python"

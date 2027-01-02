@@ -67,32 +67,11 @@ RUN python3 -m pip install --break-system-packages --no-cache-dir \
     && python3 -m ipykernel install --name python3 --user \
     && rm -rf /root/.cache/pip
 
-# Stage 2b: kernel Python 3.13 "global-3.13" (notebooks serie Lean, #16262)
-# Lean-08-Agentic-Proving-Python.ipynb et ses siblings portent le kernelspec
-# `global-3.13` (cf scripts/notebook_tools/check_kernel_suffix_canon.py,
-# PYTHON_ENV_NAMES). Env construite via miniforge (conda-forge), meme canal
-# que les env des machines de la flotte, puis enregistree en kernelspec.
-FROM python-env AS global-313
-
-# Miniforge epingle (releve #29336, pli 1 de l'EPIC #27543) : l'URL d'installateur
-# suivait le canal `latest` ; version fixee a la sortie stable en vigueur a
-# l'epinglage (mesure 2026-11-29 : tag `26.9.4-2`).
-ARG MINIFORGE_VERSION=26.9.4-2
-# `conda clean -afy` dans le meme RUN que la creation de l'env : le cache des
-# paquets conda pese 351,9 Mio dans cet etage, dont 346,7 Mio que AUCUN lien
-# dur de l'env ne reference (mesure du 2026-12-24 sur la couche publiee :
-# archives .conda et paquets extraits non lies). L'env `global-3.13` garde
-# ses fichiers : conda les lie par liens durs, la donnee survit au menage.
-# Retire apres coup, ce cache ne gagnerait rien (la couche le garderait).
-RUN wget -q https://github.com/conda-forge/miniforge/releases/download/${MINIFORGE_VERSION}/Miniforge3-Linux-x86_64.sh -O /tmp/miniforge.sh \
-    && bash /tmp/miniforge.sh -b -p /opt/miniforge \
-    && /opt/miniforge/bin/conda create -y -n global-3.13 python=3.13 ipykernel \
-    && /opt/miniforge/envs/global-3.13/bin/python -m ipykernel install --name global-3.13 --user \
-    && /opt/miniforge/bin/conda clean -afy \
-    && rm /tmp/miniforge.sh
-
 # Stage 3: .NET Interactive
-FROM global-313 AS dotnet-interactive
+# Depuis la variante Codespaces (#27547), ce stage part de `python-env` SANS
+# l'env conda `global-3.13` : cet env (0,70 Gio decompresses) n'est plus que
+# dans la chaine `learning` (stage 4a), ou il reste enregistre comme avant.
+FROM python-env AS dotnet-interactive
 
 # Pin canon 1.0.712001 (decision #18766, docs/reference/kernels-runtime.md) :
 # sans --version, l'install prend le dernier build publie, actuellement casse
@@ -101,67 +80,27 @@ FROM global-313 AS dotnet-interactive
 RUN dotnet tool install --global Microsoft.dotnet-interactive --version 1.0.712001 \
     && ~/.dotnet/tools/dotnet-interactive jupyter install
 
-# Stage 4: Lean 4 toolchain (elan)
-FROM dotnet-interactive AS lean-env
-
-# elan-init epingle (releve #29336, pli 1 de l'EPIC #27543) : `master` suivait
-# le canal mouvant ; tag fixe. Le toolchain Lean par defaut est aussi epingle
-# (la toolchain du depot, cf ARG LEAN_TOOLCHAIN du stage learning) au lieu de
-# `stable` qui bouge.
-ARG ELAN_INIT_REF=v4.4.0
-ARG LEAN_TOOLCHAIN=leanprover/lean4:v4.33.0
-RUN curl -sL https://raw.githubusercontent.com/leanprover/elan/${ELAN_INIT_REF}/elan-init.sh \
-    | sh -s -- -y --default-toolchain ${LEAN_TOOLCHAIN} \
-    && echo 'export PATH="$HOME/.elan/bin:$PATH"' >> ~/.bashrc
-
-# Set environment
-ENV PATH="/root/.dotnet/tools:/root/.elan/bin:${PATH}" \
-    PYTHONUNBUFFERED=1 \
-    DOTNET_INTERACTIVE_DEFAULT_TOOLCHAIN=net9.0 \
-    LANG=C.UTF-8
-
-# Copy runner script
-COPY h7_p3_notebook_runner.sh /scripts/h7_p3_notebook_runner.sh
-RUN chmod +x /scripts/h7_p3_notebook_runner.sh
-
-# Working directory for notebooks
-WORKDIR /notebooks
-
-ENTRYPOINT ["/scripts/h7_p3_notebook_runner.sh"]
-
 # =============================================================================
-# Stage 5: image d'APPRENTISSAGE (pli 1.2 de l'Epic #27543, #27545)
+# Stage 4: socle commun des images d'apprentissage (JupyterLab + verrou + Rust)
 # =============================================================================
-# Une image unique qui demarre JupyterLab avec les noyaux canoniques de
-# docs/reference/kernels-runtime.md : `python3`, `global-3.13`, `.net-csharp`,
-# `.net-fsharp`, `.net-powershell`, `lean4` et `rust` (evcxr).
-#
-# Les etages precedents sont HERITES, pas dupliques : `learning` part de
-# `lean-env`, qui part de `dotnet-interactive`, etc. Le cout de l'image
-# d'apprentissage est donc celui de l'image d'execution + JupyterLab + les
-# paquets du manifeste -- c'est ce que la decision de forme (image unique vs
-# variantes par famille) doit arbitrer.
-#
-# Les paquets Python ne sont PAS ecrits a la main ici : ils sont la projection
-# du manifeste consolide du pli 1.1 (#27544), produite par
-# scripts/notebook_tools/curriculum/emit_learning_requirements.py a partir de
-# docs/curriculum/manifeste-dependances.json. Le fichier `requirements` est
-# versionne dans le depot et verifie par `--check`.
-FROM lean-env AS learning
+# Ce socle est PARTAGE par les deux images d'apprentissage :
+#   - `learning` (poste local) ajoute la chaine Lean 4 complete (etage 5) ;
+#   - `codespaces` (Codespaces) s'arrete ici : sans la chaine Lean, l'image
+#     tient sur le disque de la machine gratuite (#27547, mesure du 30/12).
+FROM dotnet-interactive AS app-base
 
 # Versions epinglees (cf docs/reference/kernels-runtime.md) :
 # - evcxr_jupyter 0.22.0 (publication 2025-08-18) ;
-# - Lean : la toolchain des lakes du depot (v4.33.0, lue dans
-#   MyIA.AI.Notebooks/GameTheory/game_theory_lean/lean-toolchain) ;
-# - lean4_jupyter : la fourche durable du depot, tag v0.0.3-launch-errors
-#   (cf scripts/lean/setup_native_lean4_import.py, FORK_TAG).
+# - toolchain Rust epinglee (releve #29336, pli 1 de l'EPIC #27543) : `stable`
+#   suivait la derniere stable au build ; version consignee dans le fil de
+#   l'EPIC le 2026-11-21 (dispatch du 20/11).
 ARG EVCXR_VERSION=0.22.0
-ARG LEAN_TOOLCHAIN=leanprover/lean4:v4.33.0
-ARG LEAN4_JUPYTER_SPEC=lean4_jupyter @ git+https://github.com/jsboige/lean4_jupyter.git@v0.0.3-launch-errors
-# Toolchain Rust epingle (releve #29336, pli 1 de l'EPIC #27543) : `stable`
-# suivait la derniere stable au build ; version consigne dans le fil de l'EPIC
-# le 2026-11-21 (dispatch du 20/11).
 ARG RUST_TOOLCHAIN=1.100.0
+
+# Environnement commun (herite par `codespaces`, `lean-env` et `learning`).
+ENV PYTHONUNBUFFERED=1 \
+    DOTNET_INTERACTIVE_DEFAULT_TOOLCHAIN=net9.0 \
+    LANG=C.UTF-8
 
 # --- 1) JupyterLab + paquets du manifeste 1.1 -------------------------------
 # L'image installe le VERROU (`requirements-learning.lock.txt`) : versions
@@ -236,6 +175,128 @@ RUN set -eux; \
     # minimal les exclut deja en partie ; le reste (15,7 Mio mesures le
     # 2026-12-24) n'est pas utilise par evcxr.
     rm -rf /root/.rustup/toolchains/*/share/doc /root/.rustup/toolchains/*/share/man
+
+# =============================================================================
+# Stage 4b: image Codespaces — sans la chaine Lean (#27547)
+# =============================================================================
+# L'image que `.devcontainer/devcontainer.json` tire pour un Codespace :
+# meme Dockerfile, sans la chaine Lean. La chaine Lean 4 (couche decompressee
+# de 3,1 Gio) est ce qui faisait deborder le disque de la machine gratuite
+# (`basicLinux32gb`, 29 Gio) : l'extraction echouait sur une couche Lean
+# (« no space left on device », mesure du 30/12). Lean 4 s'installe a la
+# demande dans le Codespace par une commande courte :
+#   sh docker-configurations/notebook-runner/coursia_lean_install.sh
+# (l'installateur vit dans /workspaces, ou il restait 26 Go libres).
+#
+# Sans la chaine Lean, l'image reste a 7,40 Gio decompresses, et le pic de
+# tirage (8,09 Gio, blob compresse du verrou compris) depasse encore les
+# 8,0 Gio libres mesures dans le Codespace le 2026-12-31 : d'ou le retrait
+# aussi de l'env conda `global-3.13` (stage 4a, 0,70 Gio, aucun carnet ne le
+# declare) -> 7,44 Gio de pic, 0,56 Gio de marge. Detail chiffre :
+# learning_image_policy.json, section `taille_codespaces`.
+#
+# L'image complete reste celle du poste local (`learning`, stage 6).
+FROM app-base AS codespaces
+
+# PATH sans /root/.elan : la chaine Lean n'est pas dans cette image.
+ENV PATH="/root/.cargo/bin:/root/.dotnet/tools:${PATH}"
+WORKDIR /notebooks
+EXPOSE 8888
+ENTRYPOINT []
+CMD ["jupyter-lab", "--ip=0.0.0.0", "--port=8888", "--no-browser", "--allow-root"]
+
+# =============================================================================
+# Stage 4a: kernel Python 3.13 "global-3.13" (chaine `learning` seule, #16262)
+# =============================================================================
+# Env conda `global-3.13` (miniforge, conda-forge), enregistree en kernelspec.
+# Ce stage n'est PAS dans la chaine `codespaces` : mesure du 2026-12-31 dans un
+# Codespace `basicLinux32gb` (journal de creation, df a 04:52:05Z juste apres
+# le tirage) -- 8,0 Gio libres sur le volume de Docker ; sans les couches Lean
+# mais avec cet env, le pic de tirage de l'image `:codespaces` vaut 8,09 Gio
+# (somme decompressee 7,40 Gio plus le blob compresse de la couche du verrou,
+# 1,37 Gio, encore sur le disque pendant l'extraction) : 91 281 830 octets
+# au-dessus de la place libre, le tirage echouerait comme le 30/12. Retire,
+# le pic tombe a 7,44 Gio. Aucun carnet du depot ne declare ce kernelspec
+# (releve du 2026-12-31 sur les 3373 carnets : 0 usage ; les carnets Lean a
+# cellules Python portent `python3-lean`) : le retrait ne coute rien a
+# Codespaces, et `learning` garde le noyau comme avant.
+FROM app-base AS global-313
+
+# Miniforge epingle (releve #29336, pli 1 de l'EPIC #27543) : l'URL d'installateur
+# suivait le canal `latest` ; version fixee a la sortie stable en vigueur a
+# l'epinglage (mesure 2026-11-29 : tag `26.9.4-2`).
+ARG MINIFORGE_VERSION=26.9.4-2
+# `conda clean -afy` dans le meme RUN que la creation de l'env : le cache des
+# paquets conda pese 351,9 Mio dans cet etage, dont 346,7 Mio que AUCUN lien
+# dur de l'env ne reference (mesure du 2026-12-24 sur la couche publiee :
+# archives .conda et paquets extraits non lies). L'env `global-3.13` garde
+# ses fichiers : conda les lie par liens durs, la donnee survit au menage.
+# Retire apres coup, ce cache ne gagnerait rien (la couche le garderait).
+RUN wget -q https://github.com/conda-forge/miniforge/releases/download/${MINIFORGE_VERSION}/Miniforge3-Linux-x86_64.sh -O /tmp/miniforge.sh \
+    && bash /tmp/miniforge.sh -b -p /opt/miniforge \
+    && /opt/miniforge/bin/conda create -y -n global-3.13 python=3.13 ipykernel \
+    && /opt/miniforge/envs/global-3.13/bin/python -m ipykernel install --name global-3.13 --user \
+    && /opt/miniforge/bin/conda clean -afy \
+    && rm /tmp/miniforge.sh
+
+# Stage 5: Lean 4 toolchain (elan)
+FROM global-313 AS lean-env
+
+# elan-init epingle (releve #29336, pli 1 de l'EPIC #27543) : `master` suivait
+# le canal mouvant ; tag fixe. Le toolchain Lean par defaut est aussi epingle
+# (la toolchain du depot, cf ARG LEAN_TOOLCHAIN du stage learning) au lieu de
+# `stable` qui bouge.
+ARG ELAN_INIT_REF=v4.4.0
+ARG LEAN_TOOLCHAIN=leanprover/lean4:v4.33.0
+RUN curl -sL https://raw.githubusercontent.com/leanprover/elan/${ELAN_INIT_REF}/elan-init.sh \
+    | sh -s -- -y --default-toolchain ${LEAN_TOOLCHAIN} \
+    && echo 'export PATH="$HOME/.elan/bin:$PATH"' >> ~/.bashrc
+
+# Set environment (PYTHONUNBUFFERED, DOTNET_INTERACTIVE_DEFAULT_TOOLCHAIN et
+# LANG viennent du socle `app-base` ; seul PATH gagne /root/.elan/bin ici).
+ENV PATH="/root/.dotnet/tools:/root/.elan/bin:${PATH}"
+
+# Copy runner script
+COPY h7_p3_notebook_runner.sh /scripts/h7_p3_notebook_runner.sh
+RUN chmod +x /scripts/h7_p3_notebook_runner.sh
+
+# Working directory for notebooks
+WORKDIR /notebooks
+
+ENTRYPOINT ["/scripts/h7_p3_notebook_runner.sh"]
+
+# =============================================================================
+# Stage 6: image d'APPRENTISSAGE, poste local (pli 1.2 de l'Epic #27543, #27545)
+# =============================================================================
+# Une image unique qui demarre JupyterLab avec les noyaux canoniques de
+# docs/reference/kernels-runtime.md : `python3`, `global-3.13`, `.net-csharp`,
+# `.net-fsharp`, `.net-powershell`, `lean4` et `rust` (evcxr).
+#
+# Les etages precedents sont HERITES, pas dupliques : `learning` part de
+# `lean-env`, qui part de `global-313`, qui part de `app-base`, qui part de
+# `dotnet-interactive`, qui part de `python-env`.
+# Le cout de l'image d'apprentissage est donc celui de l'image d'execution +
+# JupyterLab + les paquets du manifeste -- c'est ce que la decision de forme
+# (image unique vs variantes par famille) doit arbitrer.
+#
+# Variante Codespaces : l'etage 4b (`codespaces`) est le socle `app-base` SANS
+# la chaine Lean ni l'env `global-3.13` ; l'image complete de ce stage reste
+# celle du poste local.
+#
+# Les paquets Python ne sont PAS ecrits a la main dans le socle (etage 4) :
+# ils sont la projection du manifeste consolide du pli 1.1 (#27544), produite
+# par scripts/notebook_tools/curriculum/emit_learning_requirements.py a partir
+# de docs/curriculum/manifeste-dependances.json. Le fichier `requirements` est
+# versionne dans le depot et verifie par `--check`.
+FROM lean-env AS learning
+
+# Versions epinglees (cf docs/reference/kernels-runtime.md) :
+# - Lean : la toolchain des lakes du depot (v4.33.0, lue dans
+#   MyIA.AI.Notebooks/GameTheory/game_theory_lean/lean-toolchain) ;
+# - lean4_jupyter : la fourche durable du depot, tag v0.0.3-launch-errors
+#   (cf scripts/lean/setup_native_lean4_import.py, FORK_TAG).
+ARG LEAN_TOOLCHAIN=leanprover/lean4:v4.33.0
+ARG LEAN4_JUPYTER_SPEC=lean4_jupyter @ git+https://github.com/jsboige/lean4_jupyter.git@v0.0.3-launch-errors
 
 # --- 3) Noyau Lean 4 (`lean4`) ----------------------------------------------
 # Chemin canonique du depot (scripts/lean/setup_native_lean4_import.py +

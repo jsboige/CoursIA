@@ -416,8 +416,14 @@ def _organ_run(
         if payload.get("exit_code") == 125 or status == "refused":
             reason = payload.get("reason") or "refuse par lean_exec (admission)"
             return -2, child_out, reason
+        if status == "dead_tool":
+            reason = payload.get("reason") or "outil absent ou inaccessible"
+            return -2, child_out, f"lean_exec: outil mort : {reason}"
         rc_child = payload.get("child_exit_code")
-        return (rc_child if rc_child is not None else 0), child_out, child_err
+        if rc_child is None:
+            reason = payload.get("reason") or "aucun code de sortie enfant"
+            return -2, child_out, f"lean_exec: {reason}"
+        return rc_child, child_out, child_err
     finally:
         for p in (out_path, err_path):
             try:

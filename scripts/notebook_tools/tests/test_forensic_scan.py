@@ -5,6 +5,8 @@ Filesystem methods use tmp_path for isolation.
 """
 
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -14,10 +16,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from forensic_scan import (
     EXCLUDE_DIRS,
     RULE_C2_DATE,
+    _last_commit_date_per_file,
+    _last_commit_sha_per_file,
+    _parse_commit_index,
     categorize_notebook,
     collect_notebooks,
+    get_commit_index,
+    get_last_commit_date,
+    get_last_commit_sha,
     get_series,
     is_excluded,
+    reset_commit_index_cache,
 )
 
 
@@ -270,3 +279,140 @@ class TestConstants:
         assert "_archives" in EXCLUDE_DIRS
         assert ".ipynb_checkpoints" in EXCLUDE_DIRS
         assert "node_modules" in EXCLUDE_DIRS
+
+
+# ---------------------------------------------------------------------------
+# Index git batche des derniers commits (#35747)
+# ---------------------------------------------------------------------------
+
+def _git(repo: Path, *args: str, env: dict | None = None) -> str:
+    return subprocess.run(
+        ["git", "-C", str(repo), "-c", "user.name=Test",
+         "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false",
+         "-c", "core.autocrlf=false", *args],
+        check=True, capture_output=True, text=True, encoding="utf-8",
+        env={**os.environ, **(env or {})},
+    ).stdout
+
+
+def _commit(repo: Path, day: int, message: str) -> None:
+    stamp = f"2026-12-{day:02d}T08:00:00+00:00"
+    _git(repo, "add", "--all")
+    _git(repo, "commit", "-q", "-m", message,
+         env={"GIT_AUTHOR_DATE": stamp, "GIT_COMMITTER_DATE": stamp})
+
+
+def _repo_with_rename(tmp_path: Path) -> Path:
+    """Depot jetable : ajout, renommage commite, modification, renommage non commite.
+
+    c1 : a.ipynb + b.ipynb ajoutes
+    c2 : b.ipynb renomme en b-renamed.ipynb (commit de renommage)
+    c3 : a.ipynb modifie
+    puis b-renamed.ipynb est renomme SUR DISQUE sans commit (le cas des
+    4 ecarts mesures pendant le geste C2 de #17417).
+    """
+    _git(tmp_path, "init", "-q")
+    (tmp_path / "series").mkdir()
+    (tmp_path / "series" / "a.ipynb").write_text('{"cells": []}', encoding="utf-8")
+    (tmp_path / "series" / "b.ipynb").write_text('{"cells": []}', encoding="utf-8")
+    _commit(tmp_path, 10, "c1")
+    _git(tmp_path, "mv", "series/b.ipynb", "series/b-renamed.ipynb")
+    _commit(tmp_path, 11, "c2 rename")
+    (tmp_path / "series" / "a.ipynb").write_text('{"cells": [1]}', encoding="utf-8")
+    _commit(tmp_path, 12, "c3")
+    (tmp_path / "series" / "b-renamed.ipynb").rename(
+        tmp_path / "series" / "b-uncommitted.ipynb")
+    return tmp_path
+
+
+class TestParseCommitIndex:
+    def test_first_occurrence_wins_and_rename_attributes_both_names(self):
+        raw = (
+            b"a" * 40 + b"\tabcdef1\t2026-12-12T08:00:00+00:00\x00"
+            + b"\nR100\x00old.ipynb\x00new.ipynb\x00"
+            + b"b" * 40 + b"\t1234567\t2026-12-11T08:00:00+00:00\x00"
+            + b"\nM\x00other.ipynb\x00A\x00old.ipynb\x00"
+            + b"D\x00gone.ipynb\x00"
+        )
+        index = _parse_commit_index(raw)
+        # le commit de renommage est attribue aux deux noms
+        assert index["new.ipynb"] == ("abcdef1", "2026-12-12T08:00:00+00:00")
+        assert index["old.ipynb"] == ("abcdef1", "2026-12-12T08:00:00+00:00")
+        # un chemin plus ancien garde le commit du plus recent
+        assert index["other.ipynb"] == ("1234567", "2026-12-11T08:00:00+00:00")
+        assert index["gone.ipynb"] == ("1234567", "2026-12-11T08:00:00+00:00")
+
+    def test_short_sha_pinned_to_seven_chars(self):
+        raw = (
+            b"c" * 40 + b"\tabcdef1234\t2026-12-12T08:00:00+00:00\x00"
+            b"\nA\x00wide.ipynb\x00"
+        )
+        assert _parse_commit_index(raw)["wide.ipynb"][0] == "abcdef1"
+
+
+class TestCommitIndex:
+    def test_index_matches_per_file_including_renames(self, tmp_path):
+        """Equivalence index batche vs `git log -1` par fichier, sur un
+        echantillon qui porte un renommage commite et un renommage non commite."""
+        repo = _repo_with_rename(tmp_path)
+        reset_commit_index_cache()
+        assert get_commit_index(repo) is not None
+        rels = [
+            "series/a.ipynb",
+            "series/b-renamed.ipynb",
+            "series/b.ipynb",
+            "series/b-uncommitted.ipynb",
+            "series/never-committed.ipynb",
+        ]
+        for rel in rels:
+            path = repo / rel
+            assert get_last_commit_sha(path, repo) == _last_commit_sha_per_file(rel, repo)
+            assert get_last_commit_date(path, repo) == _last_commit_date_per_file(rel, repo)
+        # le commit de renommage (c2 = HEAD~1) est le dernier a toucher les DEUX noms
+        rename_sha = _git(repo, "rev-parse", "--short=7", "HEAD~1").strip()
+        assert get_last_commit_sha(repo / "series/b.ipynb", repo) == rename_sha
+        assert get_last_commit_sha(repo / "series/b-renamed.ipynb", repo) == rename_sha
+        # chemin non commite : None des deux cotes (le per-fichier rend '' -> None)
+        assert get_last_commit_sha(repo / "series/b-uncommitted.ipynb", repo) is None
+        assert get_last_commit_date(repo / "series/never-committed.ipynb", repo) is None
+
+    def test_index_built_once_per_repo(self, tmp_path, monkeypatch):
+        """Un seul git log batche pour tous les carnets d'un meme depot."""
+        repo = _repo_with_rename(tmp_path)
+        reset_commit_index_cache()
+        real_run = subprocess.run
+        batch_calls: list[list[str]] = []
+
+        def spy(cmd, *args, **kwargs):
+            if isinstance(cmd, list) and "--name-status" in cmd:
+                batch_calls.append(list(cmd))
+            return real_run(cmd, *args, **kwargs)
+
+        monkeypatch.setattr("forensic_scan.subprocess.run", spy)
+        for rel in ("series/a.ipynb", "series/b-renamed.ipynb", "series/b.ipynb"):
+            path = repo / rel
+            assert get_last_commit_sha(path, repo) is not None
+            assert get_last_commit_date(path, repo) is not None
+        assert len(batch_calls) == 1
+
+    def test_falls_back_to_per_file_when_batch_log_fails(self, tmp_path, monkeypatch):
+        """Si le git log batche echoue, l'index vaut None et chaque appel
+        rejoue le `git log -1` par fichier d'avant : meme resultat."""
+        repo = _repo_with_rename(tmp_path)
+        reset_commit_index_cache()
+        real_run = subprocess.run
+
+        def failing_batch(cmd, *args, **kwargs):
+            if isinstance(cmd, list) and "--name-status" in cmd:
+                return subprocess.CompletedProcess(
+                    cmd, returncode=128, stdout=b"", stderr=b"fatal: simulated")
+            return real_run(cmd, *args, **kwargs)
+
+        monkeypatch.setattr("forensic_scan.subprocess.run", failing_batch)
+        assert get_commit_index(repo) is None
+        sha = get_last_commit_sha(repo / "series/a.ipynb", repo)
+        assert sha == _last_commit_sha_per_file("series/a.ipynb", repo)
+        assert len(sha) == 7
+        date = get_last_commit_date(repo / "series/b-renamed.ipynb", repo)
+        assert date == _last_commit_date_per_file("series/b-renamed.ipynb", repo)
+        assert get_last_commit_sha(repo / "series/never-committed.ipynb", repo) is None

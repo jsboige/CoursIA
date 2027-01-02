@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-po-2028:CoursIA
+python_sha: ac676859d307d6be377b344467a15fd149bbbbfe
+csharp_sha: 9ec79b93e2c4eb35a6aef17cfa5e4ccf3403c203
+content_python_sha: 52a5892533db5d413061d2e64557197993e5e9ecb446a960df8796d55c0791c4
+content_csharp_sha: e07fc221f6b0db5736e073ef958fb5446c8790f813c6f10a4dac45763502eb5d
+rust_sha: 56dff4acb49d9469fe8c2e5bad1803d4defcfac1
+content_rust_sha: 41bc5c791b9c6fb78db33d53a427a2f69fcc15a37507cc686883a0f32c82783e
+reason: 'Renommage DecInfer-08-Thompson-Sampling-CSharp -> DecInfer-07c-Thompson-Sampling-CSharp
+  (#29627 geste 2). Cote C# DecInfer-07-Sequential-CSharp : seules la navigation (lien
+  Suivant vers 07c) et une phrase de prose changent (cellule 0 et une cellule markdown)
+  ; 0 cellule de code, 0 sortie, 0 execution_count touchees. Cote Python et Rust :
+  inchanges. Le carnet C# dedie au Thompson Sampling sort de cette paire et forme
+  desormais dt-7b-bandits avec DecPyMC-07b-Bandits-Python (asymetrie du carnet C#
+  unique deja declaree).'
+audit_kind: manual

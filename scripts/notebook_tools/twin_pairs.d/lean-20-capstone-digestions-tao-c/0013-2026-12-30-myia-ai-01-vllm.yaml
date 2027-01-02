@@ -1,0 +1,19 @@
+date: '2026-12-30'
+by: myia-ai-01:vllm
+python_sha: 15e0c98230b747b54b212360a6b38ba9ef60f5d8
+csharp_sha: 8d6fde38f0721e7432e564e1488c75873e87cb25
+content_python_sha: eec3601cdbdea1b51fc034be818a2e7a740446bc72a4ba843a5337a74d627487
+content_csharp_sha: b1ac66aed4d55ffdf07adbba8c08f666dbe21d74b2b33fa94a21bb1371c400aa
+rust_sha: 1a22bf77768fb37508efbbd636ea7893cff67056
+content_rust_sha: eba261887ad5fa9860882a93348a69f52efee75bc2b60f4bf554cd4d34e010ac
+reason: 'Relecture a la main sur l'' arbre fusionne (30/12, 20:21Z) : cote Python,
+  une seule cellule change depuis l'' attestation 0011 du 29/12 (blob 73e5bc4f ->
+  15e0c982, contenu f2db3707 -> eec3601c) -- la cellule 0 (markdown, id 3ec1fd35)
+  recoit la ligne « **Jumeau Rust** : [Lean-20-Capstone-Digestions-Tao-Rust](Lean-20-Capstone-Digestions-Tao-Rust.ipynb)
+  » ; 18 cellules avant et apres, 0 cellule de code touchee, sorties, execution_count
+  et metadonnees de carnet inchanges. Cote C#, blob inchange (8d6fde38). Cote Rust,
+  entre mon attestation du 29/12 (00201f07) et la tete (1a22bf77) : 4 cellules markdown
+  changees (0, 2, 4, 17), 0 cellule de code, sorties et compteurs inchanges -- les
+  onze liens de la sous-serie ANALYSE repartent sur ../../SciencesCalcul/Mathematiques/Analyse/
+  (edc4d669ef).'
+audit_kind: manual

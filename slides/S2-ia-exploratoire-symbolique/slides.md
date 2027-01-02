@@ -76,7 +76,7 @@ layout: cover
 - Définitions multiples de l'intelligence et de l'IA
 - Concevoir != comprendre
 - Définition mouvante:
-  - Automates  Calculateur  Algorithmes  Bases de connaissances  Systèmes experts  Systèmes probabilistes  Apprentissage profond  ?
+  - Automates → Calculateur → Algorithmes → Bases de connaissances → Systèmes experts → Systèmes probabilistes → Apprentissage profond → ?
 - 4 types d'approches:
   - Penser comme l'homme
   - Penser de façon rationnelle
@@ -371,7 +371,7 @@ Source : A. M. Turing, <em>Computing machinery and intelligence</em>, <em>Mind</
   - Concurrentiel vs coopératif
   - Communication vs aléatoire
 - **Connu vs inconnu**
-  - Monde réel  cas complexes
+  - Monde réel → cas complexes
 
 
 
@@ -446,7 +446,7 @@ layout: section
 
 # Agent fondé sur des buts
 
-- Réactif  Délibératif
+- Réactif → Délibératif
 - Exploration du Futur, séquences d'actions
 - Recherche, planification
 
@@ -516,7 +516,7 @@ layout: section
 - **Actions:** Poser une reine
 - **Cout de chemin:** N.A
 - **Note:** Meilleure formulation: une reine par colonne, de gauche à droite, légale.
-  - 1,8* 10^14 positions (dur)  2057 positions (facile)
+  - 1,8 × 10<sup>14</sup> positions (dur) → 2057 positions (facile)
 
 
 ---
@@ -553,9 +553,9 @@ layout: two-cols
 ::right::
 
 
-<img src="./images/img_021.png" width="380">
-<img src="./images/img_022.png" width="380">
-<img src="./images/img_023.png" width="380">
+<img src="./images/img_021.png" width="380" alt="Parcours en largeur d'un arbre A-G en quatre étapes : la racine, puis chaque niveau de gauche à droite">
+<img src="./images/img_022.png" width="380" alt="Parcours en profondeur d'un arbre A-O en trois étapes : une branche descendue jusqu'au bout, puis retour en arrière">
+<img src="./images/img_023.png" width="380" alt="Recherche bidirectionnelle : deux arbres radiaux, issus du départ et du but, qui se rejoignent">
 
 
 
@@ -680,10 +680,10 @@ layout: two-cols
   - A information parfaite
 - Progrès récents: jeux à information imparfaite (Libratus, StarCraft 2)
 - **Difficulté**
-  - Imprédictibilité  arbre d'exploration complet
+  - Imprédictibilité → arbre d'exploration complet
   - Souvent impraticable, solution optimale impossible
 - **Performance critique:**
-  - temps  victoire
+  - temps → victoire
 
 
 ---
@@ -736,10 +736,10 @@ layout: two-cols
 
 
 - **Contexte:**
-  - Régions adjacentes  couleurs ≠
+  - Régions adjacentes → couleurs ≠
   - Théorie des graphes: 4 couleurs (Ici: 3)
 - **Définition:**
-  - Variables WA, NT… Domaines Di = {R,V,B}
+  - Variables WA, NT… Domaines Di = \{R, V, B\}
   - Contraintes : WA ≠ NT etc.
 - **Techniques**
   - Exploration avec heuristiques
@@ -755,10 +755,10 @@ layout: two-cols
 ::right::
 
 
-<img src="./images/img_032.png" width="380">
-<img src="./images/img_033.png" width="380">
-<img src="./images/img_034.png" width="380">
-<img src="./images/img_035.png" width="380">
+<img src="./images/img_032.png" width="380" alt="Carte d'Australie découpée en sept régions à colorier">
+<img src="./images/img_033.png" width="380" alt="Coloration pas à pas : Australie-Occidentale en rouge, Territoire du Nord en vert, Australie-Méridionale en bleu">
+<img src="./images/img_034.png" width="380" alt="Coloration en commençant par la région la plus contrainte : Australie-Méridionale en bleu, Territoire du Nord en vert, Queensland en rouge">
+<img src="./images/img_035.png" width="380" alt="Choix de la valeur du Queensland : le rouge laisse une valeur à l'Australie-Méridionale, le bleu n'en laisse aucune">
 
 <style scoped>
 /* Quatre figures empilees a 380 px dans la colonne de droite : la troisieme
@@ -823,7 +823,7 @@ layout: two-cols
   - **Syntaxe:** séquences possibles de symboles
   - **Sémantique:** faits auxquels les énoncés correspondent
 - **Raisonnement:**
-  - Conséquence logique  inférence
+  - Conséquence logique ← inférence
 - **Propriétés:**
   - **Correction:** préserve la validité sémantique
   - **Cohérence / consistance:** Pas de contradiction
@@ -835,9 +835,9 @@ layout: two-cols
 ::right::
 
 
-<img src="./images/img_038.png" width="380">
-<img src="./images/img_039.png" width="380">
-<img src="./images/img_040.png" width="380">
+<img src="./images/img_038.png" width="380" alt="Conséquence logique : α ⊨ β si et seulement si M(α) est inclus dans M(β), deux ensembles de modèles emboîtés">
+<img src="./images/img_039.png" width="380" alt="Sémantique : les énoncés ont pour conséquence d'autres énoncés, comme les aspects du monde réel en causent d'autres">
+<img src="./images/img_040.png" width="380" alt="Utilisateur, ordinateur et monde : l'utilisateur fournit des énoncés, l'ordinateur rend des conclusions">
 
 
 
@@ -882,9 +882,9 @@ layout: two-cols
 ::right::
 
 
-<img src="./images/img_041.png" width="380">
-<img src="./images/img_042.png" width="380">
-<img src="./images/img_043.png" width="380">
+<img src="./images/img_041.png" width="380" alt="Grammaire BNF de la logique propositionnelle et priorité des opérateurs : ¬, ∧, ∨, ⇒, ⇔">
+<img src="./images/img_042.png" width="380" alt="Table de vérité des connecteurs logiques pour P et Q">
+<img src="./images/img_043.png" width="380" alt="Diagrammes de Venn de P ∨ Q, P ∧ Q, P ⇒ Q et P ⇔ Q">
 
 <style scoped>
 /* Trois figures empilees a 380 px : les diagrammes de Venn de la derniere
@@ -903,14 +903,14 @@ img { max-height: 170px !important; width: auto !important; }
   - Vérifier qu'un énoncé est une conséquence de la KB, i.e. un théorème
 - Inférence par la preuve: utilisation de règles de dérivation cohérentes pour produire une chaîne de conclusions conduisant au but
 - **Exemple de règles cohérentes**
-  - **RÈGLE / PREMISSES / CONCLUSION**
-  - Modus Ponens : A, A  B  B
-  - Introduction du Et : A, B  A  B
-  - Elimination du Et : A  B  A
-  - Double Négation : A  A
-  - Résolution d'unité : A  B, B  A
-  - Reductio ad absurdum : A  B  (A  B)
-  - Résolution : A  B, B  C  A  C
+  - **RÈGLE : PRÉMISSES ⊢ CONCLUSION**
+  - Modus Ponens : A, A → B ⊢ B
+  - Introduction du Et : A, B ⊢ A ∧ B
+  - Élimination du Et : A ∧ B ⊢ A
+  - Double négation : ¬¬A ⊢ A
+  - Résolution d'unité : A ∨ B, ¬B ⊢ A
+  - Reductio ad absurdum : A → B ⊢ ¬(A ∧ ¬B)
+  - Résolution : A ∨ B, ¬B ∨ C ⊢ A ∨ C
 
 
 ---
@@ -919,8 +919,8 @@ img { max-height: 170px !important; width: auto !important; }
 # Procédures d'inférence
 
 - **Inférence naturelle**
-  - 1 Humide - Premisse - "Il fait humide"
-  - 2 HumideChaud - Premisse - "S'il fait humide, il fait chaud"
+  - 1 Humide - Prémisse - "Il fait humide"
+  - 2 Humide → Chaud - Prémisse - "S'il fait humide, il fait chaud"
   - 3 Chaud - Modus Ponens(1,2) - "Il fait chaud"
 - **Chainages avant**
   - Raisonnement par les données
@@ -949,9 +949,9 @@ img { max-height: 170px !important; width: auto !important; }
   - **Fonctions:** relations avec une valeur résultat pour des données entrées
     - père de, meilleur ami, deuxième moitié, un de plus que
 - **Quantificateurs:**
-  - Il existe x: x
-  - Pour chaque x: x
-- **Règles :** (x) student(x)  smart(x) = "Il y a un étudiant intelligent"
+  - Il existe x : ∃x
+  - Pour chaque x : ∀x
+- **Règles :** (∃x) étudiant(x) ∧ intelligent(x) = "Il y a un étudiant intelligent"
 
 
 ---
@@ -994,9 +994,9 @@ layout: two-cols
 ::right::
 
 
-<img src="./images/img_044.png" width="380">
-<img src="./images/img_045.png" width="380">
-<img src="./images/img_046.png" width="380">
+<img src="./images/img_044.png" width="380" alt="Monde du Wumpus : grille 4 × 4 avec puits, brises, odeurs et or">
+<img src="./images/img_045.png" width="380" alt="Connaissances de l'agent arrivé en (2,3) dans le monde du Wumpus">
+<img src="./images/img_046.png" width="380" alt="Légende de la grille : A agent, B brise, L lueur, OK case sûre, P puits, O odeur, V visitée, W Wumpus">
 
 <style scoped>
 /* Trois figures empilees a 380 px sous douze puces : la seconde table
@@ -1061,17 +1061,17 @@ layout: two-cols
 **Qu'est-ce qu'un argument?**
 
 - **Une proposition supportée par**
-  - d'autres proposition (= les prémisses)
+  - d'autres propositions (= les prémisses)
   - le raisonnement
   - C'est la conclusion de l'argument
 - **Argument ≠ Opinion**
 - **Déduction vs Induction**
-  - Déduction  nécessité logique
-  - Induction  Corroboration
+  - Déduction → nécessité logique
+  - Induction → Corroboration
     - Prémisses particulières
-  - Argument Moral  principe
-  - Légal  loi, jurisprudence etc.
-  - Esthétique  critère
+  - Argument Moral → principe
+  - Légal → loi, jurisprudence etc.
+  - Esthétique → critère
 
 
 

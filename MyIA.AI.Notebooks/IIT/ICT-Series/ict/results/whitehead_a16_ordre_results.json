@@ -1,0 +1,66 @@
+{
+  "protocole": "docs/ict/whitehead-a16-ordre-pre-enregistrement.md",
+  "recensements": [
+    {
+      "taille": 5,
+      "relations": 1024,
+      "paires_statuts": {
+        "false/false": 206,
+        "true/true": 818
+      },
+      "desaccords_ordre": 0,
+      "premier_desaccord": null,
+      "faux_negatifs": 0,
+      "premier_faux_negatif": null,
+      "faux_negatifs_inverse": 0,
+      "premier_faux_negatif_inverse": null,
+      "faux_positifs": 0,
+      "indecis": 0,
+      "desaccords_oracle": 0
+    },
+    {
+      "taille": 6,
+      "relations": 32768,
+      "paires_statuts": {
+        "false/false": 6741,
+        "false/true": 18,
+        "true/false": 18,
+        "true/true": 25991
+      },
+      "desaccords_ordre": 36,
+      "premier_desaccord": {
+        "masque": 1023,
+        "inverse": 32664,
+        "normal": "true",
+        "inverse_statut": "false",
+        "oracle": "false",
+        "temoin": {
+          "region": 0,
+          "autre": 1,
+          "membres": 60
+        }
+      },
+      "faux_negatifs": 18,
+      "premier_faux_negatif": {
+        "masque": 1023,
+        "temoin": {
+          "region": 0,
+          "autre": 1,
+          "membres": 60
+        }
+      },
+      "faux_negatifs_inverse": 18,
+      "premier_faux_negatif_inverse": {
+        "masque": 32153,
+        "temoin": {
+          "region": 4,
+          "autre": 5,
+          "membres": 15
+        }
+      },
+      "faux_positifs": 0,
+      "indecis": 0,
+      "desaccords_oracle": 0
+    }
+  ]
+}

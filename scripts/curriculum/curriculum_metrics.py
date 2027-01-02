@@ -9,11 +9,13 @@ des cles opaques d'entree, jamais serialisees.
 
 Regles porteuses :
 - seuil de 3 groupes par sous-cellule publiee (section 1 du document) ;
-- suppression complementaire : le total d'une ligne est toujours publie
-  (c'est la metrique) ; c'est donc la repartition par carnet qui cede.
-  Si ce qui manque au total vaut 1 ou 2 groupes, la plus petite cellule
-  publiee est retiree a son tour. Le nom et le nombre des carnets omis ne
-  sortent pas : avec eux, la soustraction redeviendrait possible ;
+- suppression complementaire : le total d'une ligne est publie (c'est la
+  metrique) ; c'est donc la repartition par carnet qui cede. Si ce qui
+  manque au total vaut 1 ou 2 groupes, ou exactement 2 par carnet omis,
+  la plus petite valeur publiee est retiree a son tour. S'il n'y a plus
+  rien a retirer, la ligne entiere est masquee. Le nom et le nombre des
+  carnets omis ne sortent pas : avec eux, la soustraction redeviendrait
+  possible ;
 - M2 : fenetres censurees (les deux dernieres), k = 2, population ancree
   dans la fenetre de reference ;
 - fenetres actives (v1.1) : semaines ou au moins 3 groupes du cours ont
@@ -155,24 +157,41 @@ def _publier_repartition(
     cellules: Mapping[str, int],
     total: int,
     seuil: int = SEUIL_MIN_GROUPES,
-) -> dict[str, Any]:
-    """Repartition par carnet, sans cellule sous le seuil ni difference utile.
+) -> dict[str, Any] | None:
+    """Repartition par carnet, ou None quand la ligne entiere est masquee.
 
-    `total` est publie sur la meme ligne. Un lecteur peut donc toujours
-    calculer total - somme des cellules publiees : ce reste doit valoir 0
-    ou au moins `seuil` groupes. Tant qu'il vaut 1 ou 2, la plus petite
-    cellule publiee est omise elle aussi. Pour M1, un groupe peut rendre
-    plusieurs carnets : la somme peut depasser le total, et la soustraction
-    ne dit alors rien.
+    `total` est publie sur la meme ligne. Un lecteur peut donc calculer le
+    reste : total - somme des cellules publiees. Il sait aussi qu'un carnet
+    omis vaut au plus `seuil` - 1 groupes. Deux restes le renseignent :
+    - de 1 a `seuil` - 1 : c'est un effectif sous le seuil ;
+    - `seuil` - 1 par carnet omis : ils sont tous a ce maximum.
+    Dans les deux cas, la plus petite valeur publiee est omise elle aussi,
+    avec tous les carnets qui ont cette valeur : en garder un dirait lequel
+    a ete retire. Un seul retrait suffit, puisqu'il ajoute au moins `seuil`
+    groupes au reste. Sans rien a retirer, la ligne est masquee.
 
-    Seul un booleen signale une omission. Le nom ou le nombre des carnets
-    omis suffirait a retrouver une cellule : deux carnets omis pour un reste
-    de 2 groupes valent forcement 1 chacun.
+    Pour M1, un groupe peut rendre plusieurs carnets : la somme peut
+    depasser le total, et la soustraction ne dit alors rien.
+
+    Seul un booleen signale une omission, jamais le nom ni le nombre des
+    carnets omis.
     """
+    if total < seuil:
+        return None
     publiees = {k: v for k, v in sorted(cellules.items()) if v >= seuil}
-    while publiees and 0 < total - sum(publiees.values()) < seuil:
-        del publiees[min(publiees, key=lambda k: (publiees[k], k))]
+    omis = len(cellules) - len(publiees)
+    reste = total - sum(publiees.values())
+    if omis and (0 < reste < seuil or reste == (seuil - 1) * omis):
+        if not publiees:
+            return None
+        plus_petite = min(publiees.values())
+        publiees = {k: v for k, v in publiees.items() if v != plus_petite}
     return {"cellules": publiees, "cellules_omises": len(publiees) < len(cellules)}
+
+
+def _repartition_masquee() -> dict[str, Any]:
+    """Ce que montre une ligne masquee, quelle qu'en soit la raison."""
+    return {"cellules": {}, "cellules_omises": True}
 
 
 def calculer_m1(
@@ -208,10 +227,11 @@ def calculer_m1(
         groupes_fenetre = {
             g for (et, c, _), groupes in rendus.items() if et == etiquette and c == cours for g in groupes
         }
+        # Meme regle que M2 (document sections 1 et 4) : sous 3 groupes
+        # distincts, ou si le total trahit la repartition, la cellule
+        # cours x fenetre n'est pas publiee.
         repartition = _publier_repartition(carnets, total=len(groupes_fenetre))
-        # Meme seuil que M2 (document sections 1 et 4) : sous 3 groupes
-        # distincts, la cellule cours x fenetre n'est pas publiee.
-        publie = len(groupes_fenetre) >= SEUIL_MIN_GROUPES
+        publie = repartition is not None
         declares = groupes_declares.get(cours, 0) if isinstance(groupes_declares, Mapping) else groupes_declares
         lignes.append(
             {
@@ -223,7 +243,7 @@ def calculer_m1(
                 "denominateur": declares if publie else None,
                 "taux": round(len(groupes_fenetre) / declares, 4) if publie and declares else None,
                 "masquee": not publie,
-                "par_carnet": repartition,
+                "par_carnet": repartition or _repartition_masquee(),
             }
         )
     return lignes
@@ -298,7 +318,7 @@ def calculer_m2(
             for g in decrochages:
                 distribution[dernier_carnet.get((g, cours_nom), "?")] += 1
             repartition = _publier_repartition(distribution, total=len(decrochages))
-            publie = len(decrochages) >= SEUIL_MIN_GROUPES
+            publie = repartition is not None
             lignes.append(
                 {
                     "metrique": "M2",
@@ -309,7 +329,7 @@ def calculer_m2(
                     "denominateur": len(ancre) if publie else None,
                     "taux": round(len(decrochages) / len(ancre), 4) if publie and ancre else None,
                     "masquee": not publie,
-                    "dernier_carnet_avant_decrochage": repartition,
+                    "dernier_carnet_avant_decrochage": repartition or _repartition_masquee(),
                 }
             )
     lignes.sort(key=lambda l: (l["cours"] or "", l["fenetre"]))

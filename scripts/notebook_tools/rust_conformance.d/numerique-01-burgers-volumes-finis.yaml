@@ -88,7 +88,9 @@
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(controle\\ temporel\\ :\\ max\\ \\|t_atteint\\ \\-\\ t_final\\|\\ =\\ 0\\.00e\\+00)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
-          absent: "La cellule C# 12 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+          cell: 12
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(controle\\ temporel\\ :\\ max\\ \\|t_atteint\\ \\-\\ t_final\\|\\ =\\ 0\\.00e\\+00)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
     - id: c12_fig2
       description: "Ligne 2 du texte imprimé avec la figure de la cellule 12"
       tolerance: 0
@@ -254,7 +256,9 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "La cellule C# 15 diffère du texte Python (ligne 3 : « écart relatif : 1,64e-06 » contre « écart relatif : 1.64e-06 » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
     - id: c15_prediction_analytique
       description: "« prédiction analytique : » de la cellule 15, même valeur sur les trois côtés"
       tolerance: 0

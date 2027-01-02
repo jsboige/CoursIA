@@ -75,7 +75,7 @@ from typing import Callable, Dict, List, Sequence, Tuple
 
 import numpy as np
 
-from ict.causal_engine import (
+from .causal_engine import (
     InterventionRecord,
     InterventionSpec,
     apply_intervention,
@@ -84,9 +84,9 @@ from ict.causal_engine import (
     random_target_matched,
     sham_of,
 )
-from ict.lens_gates import heldout_linear_score
-from ict.sae_calibration import fraction_variance_unexplained
-from ict.sae_dictionary import factor_selectivity, train_sae
+from .lens_gates import heldout_linear_score
+from .sae_calibration import fraction_variance_unexplained
+from .sae_dictionary import factor_selectivity, train_sae
 
 __all__ = [
     "BATTERY_ARMS",

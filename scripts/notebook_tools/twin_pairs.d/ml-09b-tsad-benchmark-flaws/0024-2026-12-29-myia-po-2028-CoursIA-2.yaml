@@ -1,0 +1,9 @@
+date: '2026-12-29'
+by: myia-po-2028:CoursIA-2
+python_sha: f48539b4093a1558dd7da9af0bb9aaa792c01c27
+csharp_sha: 983ca6bac8f3dfeb3a559a0dbe5ca00fa530fac5
+content_python_sha: 42ab12f27f82bd852e6df2fad3349f1a5d2c4325364fc22e76af602c12be8072
+content_csharp_sha: 97ccfcbd967f58f192fbcde617591cb127f7ffd50ab2c29d501fdd982e63100e
+reason: 'point 3 de la CHANGES_REQUESTED ai-01 (2026-12-29T17:49Z) : une seule attestation
+  neuve apres rebase et correction cellule C# 22 ; 0017 et 0023 retires'
+audit_kind: manual

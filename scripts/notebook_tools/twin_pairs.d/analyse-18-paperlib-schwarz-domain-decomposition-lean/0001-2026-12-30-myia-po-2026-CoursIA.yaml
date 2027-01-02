@@ -1,0 +1,21 @@
+date: '2026-12-30'
+by: myia-po-2026:CoursIA
+python_sha: e1255a356ff782abfa26e635ffa6b8cc5b1491cb
+content_python_sha: 5934d16dad03ba342c9d5a227dfde5835490fb6bd7646304e36ef4b710dacf28
+rust_sha: 54317416d7732ef37a64a095f9271df8482c5618
+content_rust_sha: 6d1359e2f3ba6dfeb615175436c0939784a46547b054fd9c43445ca96c71a34b
+reason: 'PR #35433 (tranche Analyse, #29533, deplacement de la sous-serie vers SciencesCalcul/Mathematiques/Analyse/)
+  : attestation due par l''inscription de la cle rust au registre des jumeaux, emise
+  apres le commit des fiches et de la fusion de main, en derniere operation (cf #8957).
+  Fiche nouvelle (new-pair, parite semantique) : le portage ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-Rust
+  suit son jumeau Python au nouveau chemin. Audit firsthand : plan de 29 cellules
+  identique (8 de code, 0 erreur sous evcxr ; crates num-bigint, num-rational, num-traits
+  declarees en tete) ; sorties identiques sur les 8 cellules de code, lignes vides
+  pres (17 lignes non vides) ; 8 mesures de conformite OK ; aucun jumeau C# ; markdown
+  : 11 cellules differentes sur 21, toutes de portage ou de navigation -- liens croises,
+  prerequis (trois crates qualifiees), types Rust (Rational, structure Ecart, champs
+  au lieu de cles), qualificatif de dK_5/dt (nul a la precision affichee cote Python,
+  tres faible sans etre nul cote Rust), grille en dix points (ancre de section propre
+  a chaque carnet), phrases de cloture propres au carnet Rust (cellule 28). Aucune
+  difference de code executable ni de sortie.'
+audit_kind: manual

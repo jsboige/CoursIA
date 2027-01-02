@@ -1,0 +1,13 @@
+date: '2026-12-30'
+by: myia-po-2026:CoursIA
+python_sha: a76da69567095b4e6e4616c78f46c6ff22a6e888
+csharp_sha: 3c743bab5c4c4522775474a3bef7d104135021a5
+content_python_sha: ef8d092d66e8fbbde9bea09a590606fb666b9036af9c6eac8e89fb8cf5ff4cb5
+content_csharp_sha: 7592884816a13c4c099bac13afd9d856016be054809c7273a8f4d5f8e7460e4c
+rust_sha: e50c777672f7dcd91387703a80d4506032800b0a
+content_rust_sha: 8ca999042470ba47b56545b899744b8d2c34749b0f775a2502981bb372f76dc5
+reason: 'ANALYSE-06 Python re-execute depuis SciencesCalcul/Mathematiques/Analyse
+  (#35402) : cellule 8 par motifs (Separations 33-58, Sens2026 66-90) ; jumeau Rust
+  resynchronise (cellule statique 8) et re-execute sous evcxr 10/10, 0 erreur ; sorties
+  de code identiques Python/Rust ; conformite Rust 35/35'
+audit_kind: manual

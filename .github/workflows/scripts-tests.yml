@@ -136,19 +136,30 @@ on:
       - 'MyIA.AI.Notebooks/GameTheory/GameTheory-06-EvolutionTrust-Python.ipynb'
       # #21886 (miroir du bloc push ci-dessus).
       - 'MyIA.AI.Notebooks/GameTheory/tests/**'
+      # #29605 : les modules `recette_structure.py` et `recherche_programme.py`
+      # de la serie Compression et leurs fichiers de test. Le DOSSIER reste
+      # marqueur CI-EXCLUDED (les autres tests du dossier ne sont pas joues
+      # par la CI), mais CES fichiers sont cables dans le bloc pytest
+      # partage : sans declencheur, une PR qui ne touche que eux
+      # n'executerait jamais la suite (le motif #10416). Le declencheur suit
+      # aussi les SOURCES que les tests relisent.
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/recette_structure.py'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/tests/test_recette_structure.py'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/recherche_programme.py'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/tests/test_recherche_programme.py'
       - 'MyIA.AI.Notebooks/GameTheory/game_theory_utils.py'
       - 'MyIA.AI.Notebooks/GameTheory/limit_sets.py'
       - 'MyIA.AI.Notebooks/GameTheory/trust_simulation/**'
       - 'MyIA.AI.Notebooks/GameTheory/requirements.txt'
       # #21100 pli 0 Origami (Kernel Gateway) (mirror of the push path above).
-      - 'MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/**'
+      - 'MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/gateway/**'
       # #19571 pli 1 HMM/Viterbi (mirror of the push path above).
       - 'MyIA.AI.Notebooks/NLP/gateway/**'
       # #28370 export du corpus Z3 par la serie : une modification de l'export
       # doit rejouer le test de parite (scripts/notebook_tools/tests/
       # test_z3_instances_parity.py), sans quoi la derive export/carnets
       # s'installerait en silence.
-      - 'MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/z3_instances.py'
+      - 'MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/z3_instances.py'
       # #23423 (mirror of the push path above).
       - 'MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/launchers/launch_capped.sh'
       # #25366 T4 : quatre fichiers de test qu'AUCUNE jambe ne collectait,
@@ -1088,6 +1099,8 @@ jobs:
             scripts/fallacy_detection/tests \
             scripts/humor_detection/tests \
             MyIA.AI.Notebooks/GameTheory/tests \
+            MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/tests/test_recette_structure.py \
+            MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/tests/test_recherche_programme.py \
             MyIA.AI.Notebooks/IIT/ICT-Series/scripts/tests \
             MyIA.AI.Notebooks/QuantConnect/scripts/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/HalloweenIndicator-QC/tests \
@@ -1108,8 +1121,8 @@ jobs:
             MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claudish/notebooks/helpers/test_claudish_needs.py \
             MyIA.AI.Notebooks/GameTheory/gateway/test_gt13_cfr_notebook_endpoint.py \
             MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_notebook_endpoint.py \
-            MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_z3_02_notebook_endpoint.py \
-            MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_run_gateway.py \
+            MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/gateway/test_z3_02_notebook_endpoint.py \
+            MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/gateway/test_run_gateway.py \
             MyIA.AI.Notebooks/QuantConnect/projects/Cloud-MeanReversion-Sectors/test_daily_scan.py \
             MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/test_target_guard.py \
             MyIA.AI.Notebooks/SymbolicAI/Tweety/scripts/test_validate_syntax.py \
@@ -1368,6 +1381,20 @@ jobs:
             --repo-root . \
             --ref HEAD \
             --baseline scripts/tests/baseline_census_reads_outside_filter.json
+
+      # #34919 : le manifeste du curriculum est une MESURE de l'arbre de
+      # fusion, pas une exclusion par chemin. Le controle est joue dans la
+      # jambe du lot seulement : sur une PR isolee, il dirait que la PR casse
+      # le manifeste alors que c'est l'arbre de fusion qui le casse --
+      # l'attribution (`lot_arbre attribuer`) nomme la PR coupable. C'est ce
+      # qui remplace la liste des sujets exclus (une PR exclue n'a aucune
+      # sortie : les 21 PRs ouvertes, dont tous les carnets `-CSharp`,
+      # n'auraient jamais ete mergees par le robot).
+      - name: Manifeste du curriculum sur l'arbre de fusion (#34919)
+        id: curriculum_manifeste
+        if: always() && startsWith(github.ref, 'refs/heads/lot/') && steps.checkout.outcome == 'success' && steps.tete_arbre.outcome == 'success'
+        run: |
+          python scripts/notebook_tools/curriculum/curriculum_qualification.py --check
 
       # #25510 : chaque jambe d'un lot dit son etat et CE QUI est rouge, pour
       # que le job `attribution` ne rejoue que cela, PR par PR. Une jambe verte
@@ -1668,9 +1695,10 @@ jobs:
           --autre-suite "adk-contracts=${{ needs.adk-contracts.result }}"
           --sortie "${RUNNER_TEMP}/attribution.json"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: lot-attribution
           path: ${{ runner.temp }}/attribution.json
           overwrite: true
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 7

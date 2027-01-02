@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-po-2026:CoursIA
+python_sha: e2fa649d3e6fd321d0538ff2adb61314a02e3aea
+csharp_sha: 0ac66a67bdebd85e1ac28cdfe7bd2b829ecc17e2
+content_python_sha: 7e463b3da97f29e5f0116d57f6ede1f2f186444cad187cfbea2217a3e32294c6
+content_csharp_sha: 5747264abd79886adf053422994e73b1a784277f4727657e9d1d176c1b557de8
+rust_sha: 8023321f2b3b65483bad8bd66c7822b10f1f97db
+content_rust_sha: d9e814ddb8766490b24eaa3cfaaf094d5fdf9b522041db12febcdbf4d41586e0
+reason: 'PR #35433, depuis l''attestation 0018 : une seule cellule a bouge. Cellule
+  46 markdown (id fin-plus-06d) du cote Python : ligne de navigation vers le jumeau
+  Rust (Explorer la version Rust) ajoutee par la fusion de origin/main 6890cf4154
+  -- la ligne figure sur main et est absente du blob Python atteste par 0018 ; cote
+  C# identique a l''attestation (blob git 0ac66a67) et cote Rust sans blob enregistre.
+  Aucune cellule de code, aucune sortie, aucun compteur touches. Parite de fond inchangee.
+  Attestation emise apres le commit des carnets, en derniere operation (cf #8957).'
+audit_kind: manual

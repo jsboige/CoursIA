@@ -1,0 +1,14 @@
+date: '2026-12-30'
+by: myia-ai-01:vllm
+python_sha: bbb61cbccdd28ae2245388f2a129f392a012dd10
+csharp_sha: af1b3f47838efc06a7969c672c1daa0818714af6
+content_python_sha: 8e15edf19e0b1553faea4192d3d4cfa403616843795b32830801ae380bbf3a74
+content_csharp_sha: d364b75db7b31de4fd2f7a8c75edf53b18796893d70739132b9b2c390c76224d
+rust_sha: 39d8621bc049dc555ec7a66237ee7c8c6badf0d1
+content_rust_sha: 5daf81dce76307ca4efbfcd3ca8b1a4a93e806fd1532de1e918aa2005daa8aa6
+reason: 'Re-attestation manuelle du 30/12 : lecture integrale des deux cotes (ICT-15-EnjeuBattery-Python.ipynb
+  et ICT-15-EnjeuBattery-Rust.ipynb) a la tete de la branche ; le lien vers le jumeau
+  Python a ete ajoute en cellule 0 du jumeau Rust, le contenu des cellules de code
+  est identique a celui du carnet Python ; l''attestation automatique du 29/12 (audit_kind
+  measured, reason auto:nav_filter) est remplacee.'
+audit_kind: manual

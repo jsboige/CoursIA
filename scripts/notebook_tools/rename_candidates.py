@@ -27,6 +27,7 @@ import re
 import subprocess
 import sys
 import time
+from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Callable
 
@@ -116,6 +117,54 @@ def find_rename_candidates(
                         "ambigu": len(old_paths) > 1 or len(new_paths) > 1,
                     })
     return candidates
+
+
+def find_changed_name_candidates(
+    commits: list[dict], *, pathspec: str = GIT_LOG_PATHSPEC,
+    min_ratio: float = 0.6, max_pairs: int = 400,
+) -> dict:
+    """Repère des noms proches dans un commit, sans comparer les contenus.
+
+    La borne porte sur le produit des ajouts et suppressions du commit entier :
+    au-delà il est omis et identifié dans le résultat, jamais tronqué en silence.
+    Les résultats sont des hypothèses et non des raccords du catalogue.
+    """
+    if not 0 <= min_ratio <= 1 or max_pairs < 1:
+        raise ValueError("Seuil ou borne de comparaison invalide.")
+    prefix = f"{pathspec}/"
+    candidates: list[dict] = []
+    skipped: list[dict] = []
+    for commit in commits:
+        old_paths = sorted(p for p in commit["deleted"]
+                           if p.startswith(prefix) and p.endswith(".ipynb"))
+        new_paths = sorted(p for p in commit["added"]
+                           if p.startswith(prefix) and p.endswith(".ipynb"))
+        pairs = len(old_paths) * len(new_paths)
+        if pairs > max_pairs:
+            skipped.append({"commit": commit["sha"], "paires": pairs})
+            continue
+        matches: list[dict] = []
+        for old in old_paths:
+            old_name = old.rsplit("/", 1)[-1]
+            for new in new_paths:
+                new_name = new.rsplit("/", 1)[-1]
+                ratio = SequenceMatcher(None, old_name.casefold(),
+                                        new_name.casefold(), autojunk=False).ratio()
+                if ratio >= min_ratio:
+                    matches.append({"commit": commit["sha"], "ancien": old,
+                                    "nouveau": new, "proximite_nom": ratio})
+        for match in matches:
+            match["ambigu"] = any(
+                other is not match and (other["ancien"] == match["ancien"]
+                                        or other["nouveau"] == match["nouveau"])
+                for other in matches
+            )
+        # Les noms identiques sont déjà servis par l'autre diagnostic, mais
+        # comptent comme alternatives lorsqu'on qualifie l'ambiguïté.
+        candidates.extend(match for match in matches
+                          if match["ancien"].rsplit("/", 1)[-1]
+                          != match["nouveau"].rsplit("/", 1)[-1])
+    return {"candidats": candidates, "commits_omis": skipped}
 
 
 def inspect_rename_candidate(
@@ -215,3 +264,37 @@ def add_rename_audit_arguments(audit_group: argparse._ArgumentGroup) -> None:
             "rien n'explique. N'ecrit aucun catalogue."
         ),
     )
+
+
+def main() -> None:
+    """Diagnostic autonome : pas de modification de la CLI du générateur."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--min-ratio", type=float, default=0.6,
+                        help="Proximité minimale des noms, entre 0 et 1.")
+    parser.add_argument("--max-pairs", type=int, default=400,
+                        help="Nombre maximal de paires par commit.")
+    args = parser.parse_args()
+    if not 0 <= args.min_ratio <= 1 or args.max_pairs < 1:
+        parser.error("--min-ratio doit être entre 0 et 1 et --max-pairs positif")
+    # L'import tardif réutilise le parseur et le contrat du générateur sans
+    # ajouter une dépendance circulaire lors de l'import normal de ce module.
+    import generate_catalog
+
+    try:
+        commits, _ = generate_catalog._run_git_log(no_lazy_fetch=True)
+    except generate_catalog.GitMetadataUnavailable as exc:
+        print(f"Candidats non mesurés : {exc}", file=sys.stderr)
+        raise SystemExit(1) from exc
+    result = find_changed_name_candidates(
+        commits, min_ratio=args.min_ratio, max_pairs=args.max_pairs)
+    result["limites"] = (
+        "Ajouts et suppressions de noms différents dans le même commit ; "
+        "proximité des seuls noms, pas des contenus. Copies exclues ; "
+        "commits au-delà de la borne omis et listés. Aucun raccord appliqué. "
+        "Historique local uniquement, candidats à vérifier individuellement."
+    )
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()

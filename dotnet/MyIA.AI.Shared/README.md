@@ -242,7 +242,7 @@ Deuxième tranche du volet B2 : le premier ordre, sous `Search/Logic/FirstOrder/
 Le point de décision n°1 de #21909 (KB AIMA + vrai solveur) est tranché ici :
 la famille de résolution ne réimplémente pas un prouveur, elle **ancre** les
 phrases sur le domaine fini et délègue la décision de satisfiabilité à
-l'**organe Z3.Linq** du sous-module `SymbolicAI/SMT/Z3.Linq` (références
+l'**organe Z3.Linq** du sous-module `SymbolicAI/SolveursSMT/Z3.Linq` (références
 `.deploy`, gitlink épinglé — cf `MyIA.AI.Shared.csproj`).
 
 | Élément | Rôle |
