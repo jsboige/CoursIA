@@ -23,17 +23,17 @@
   rust: MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-Rust.ipynb
   measures:
     - id: c2_text
-      description: "Sortie de la cellule 2, texte identique au jumeau Python"
+      description: "Bannière de la cellule 2, hors versions de bibliothèques propres à l'environnement Python"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 3
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "(?m:^(GameTheory-04e -- tranches 2\\.\\.N \\(implementations effectives\\)\\.)\\r?$)"
           transform: text
         rust:
           cell: 2
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "(?m:^(GameTheory-04e -- tranches 2\\.\\.N \\(implementations effectives\\)\\.)\\r?$)"
           transform: text
         csharp:
           absent: "La cellule C# 2 diffère du texte Python (ligne 2 : « Référence Python citée : numpy 2.3.5 | nashpy 0.0.43 | matpl… » contre « numpy 2.3.5 | nashpy 0.0.43 | matplotlib 3.10.3 » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
