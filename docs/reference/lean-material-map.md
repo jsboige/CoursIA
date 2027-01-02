@@ -11,7 +11,7 @@ Cette page est regeneree par `scripts/lean/lean_material_map.py`. Une table reco
 | Lac | Modules | Miroirs | CI | Gate axiomes | Site = consommateur | Doublons declares | Naissance |
 |---|---|---|---|---|---|---|---|
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean` | 100 | 98 | declare | couverte | 1 hors site (6 carnets) | - | 2026-05-31 |
-| `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean` | 58 | 42 | declare | couverte | 1 hors site (9 carnets) | 2 / 2 | 2026-05-28 |
+| `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean` | 58 | 42 | declare | couverte | 2 hors site (9 carnets) | 2 / 2 | 2026-05-28 |
 | `MyIA.AI.Notebooks/Search/discrepancy_lean` | 37 | 29 | declare | couverte | ok (1) | - | 2026-08-25 |
 | `MyIA.AI.Notebooks/ML/learning_theory_lean` | 32 | 30 | declare | couverte | ok (5) | - | 2026-06-25 |
 | `MyIA.AI.Notebooks/GameTheory/game_theory_lean` | 25 | 10 | declare | couverte | ok (3) | - | 2026-07-10 |
@@ -25,8 +25,8 @@ Cette page est regeneree par `scripts/lean/lean_material_map.py`. Une table reco
 | `MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean` | 13 | 9 | declare | couverte | non consomme | 1 / 1 | 2026-11-08 |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean` | 12 | 1 | declare | couverte | 1 hors site (4 carnets) | - | 2026-11-16 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/sensitivity_lean` | 12 | 10 | declare | couverte | 1 hors site (4 carnets) | - | 2026-05-15 |
+| `MyIA.AI.Notebooks/Search/search_lean` | 11 | 10 | declare | couverte | ok (1) | 0 / 1 | 2026-07-09 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/tegmark_muh_lean` | 11 | 0 | declare | couverte | ok (1) | - | 2026-09-21 |
-| `MyIA.AI.Notebooks/Search/search_lean` | 10 | 9 | declare | couverte | ok (1) | 0 / 1 | 2026-07-09 |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean` | 9 | 8 | declare | couverte | ok (1) | - | 2026-11-02 |
 | `MyIA.AI.Notebooks/Probas/Applications/Percolation/percolation_lean` | 8 | 7 | declare | couverte | 1 hors site (4 carnets) | - | 2026-09-06 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/formal_logic_lean` | 8 | 0 | declare | couverte | 2 hors site (5 carnets) | 2 / 2 | 2026-09-11 |
@@ -70,7 +70,7 @@ Cette page est regeneree par `scripts/lean/lean_material_map.py`. Une table reco
 
 ### Reconciliation
 
-592 modules + 429 miroirs attribues a un lac + 11 fichiers hors lac + 26 fichiers ecartes (dossier vendu, ou extension `.lean` portee par un fichier qui n'est pas du Lean) = 1058 fichiers `.lean` traces, soit la population entiere de `git ls-files '*.lean'`. Un fichier qui n'apparait dans aucune de ces quatre colonnes a ete perdu en route : c'est le defaut que cette reconciliation rend visible.
+593 modules + 430 miroirs attribues a un lac + 11 fichiers hors lac + 26 fichiers ecartes (dossier vendu, ou extension `.lean` portee par un fichier qui n'est pas du Lean) = 1060 fichiers `.lean` traces, soit la population entiere de `git ls-files '*.lean'`. Un fichier qui n'apparait dans aucune de ces quatre colonnes a ete perdu en route : c'est le defaut que cette reconciliation rend visible.
 
 ### Lacs hors CI
 
@@ -107,7 +107,7 @@ La doctrine demande qu'un lac vive dans le dossier de la (sous-)serie dont les c
 36 lacs sur 51 sont consommes, dont 10 depuis un dossier hors site. Ce n'est pas un defaut en soi : c'est le fait que R1 rend arbitrable, et que la ligne nomme.
 
 - `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean` — 6 carnets, hors site : `MyIA.AI.Notebooks/SymbolicAI/Lean`
-- `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean` — 9 carnets, hors site : `MyIA.AI.Notebooks/SymbolicAI/Lean`
+- `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean` — 9 carnets, hors site : `MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique`, `MyIA.AI.Notebooks/SymbolicAI/Lean`
 - `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean` — 4 carnets, hors site : `MyIA.AI.Notebooks/SymbolicAI/Lean`
 - `MyIA.AI.Notebooks/SymbolicAI/Lean/sensitivity_lean` — 4 carnets, hors site : `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse`
 - `MyIA.AI.Notebooks/Probas/Applications/Percolation/percolation_lean` — 4 carnets, hors site : `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse`
