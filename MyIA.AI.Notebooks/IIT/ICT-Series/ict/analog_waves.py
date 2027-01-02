@@ -270,12 +270,28 @@ def principal_angle(a: np.ndarray, b: np.ndarray, dim: int = 2) -> float:
 
     0 deg = memes directions de variance (meme sous-espace de codage) ;
     90 deg = sous-espaces orthogonaux. Mesure la separation des
-    sous-espaces de contexte (preprint, « subspace coding »).
+    sous-espaces de contexte (preprint, « subspace coding »). `dim` est une
+    borne superieure : les directions sous le seuil de rang numerique sont
+    exclues. Un nuage constant ne definit aucune direction et est refuse.
+    Pour des rangs distincts, seuls les angles principaux communs sont mesures.
     """
+    if dim < 1:
+        raise ValueError("dim doit etre positif")
+
     def subspace(m: np.ndarray) -> np.ndarray:
+        if m.shape[0] == 0 or np.all(m == m[0]):
+            raise ValueError("un nuage constant ne definit aucune direction")
         centered = m - m.mean(axis=0)
-        _, _, vt = np.linalg.svd(centered, full_matrices=False)
-        return vt[:dim]
+        _, singular_values, vt = np.linalg.svd(centered, full_matrices=False)
+        if singular_values.size == 0 or singular_values[0] == 0:
+            raise ValueError("un nuage constant ne definit aucune direction")
+        tolerance = (
+            singular_values[0]
+            * max(centered.shape)
+            * np.finfo(singular_values.dtype).eps
+        )
+        rank = int(np.count_nonzero(singular_values > tolerance))
+        return vt[:min(dim, rank)]
 
     # svd croise des directions principales (dim, D) : les singulieres sont
     # les cosinus des angles principaux — insensible a des longueurs T
