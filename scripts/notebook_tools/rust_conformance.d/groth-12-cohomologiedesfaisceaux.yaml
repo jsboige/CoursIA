@@ -11,11 +11,12 @@
 # n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
 # d'une PR suit les révisions du carnet).
 #
-# Empreinte des lignes de tolérance lues à la génération : 25eaa4608c81d0fa
+# Empreinte des lignes de tolérance lues à la génération : 1496104758591b4e
 #
-# Cellules non mesurées (motif relevé à la génération) :
-#   - c2_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#36499, Tolerances, cellule 2) : invariants, pas le commité : les cellules Rust gardent une sortie vide (zéro caractère) ; ces déclarations sont citées dans la note markdown qui précède la cellule
-#   - c16_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#36499, Tolerances, cellule 16) : invariants, pas le commité : les cellules Rust gardent une sortie vide (zéro caractère) ; ces déclarations sont citées dans la note markdown qui précède la cellule
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c16_text : valeur non comparée, déclarée par la spec (#36499, Tolerances, cellule 16) : forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement -- 28 morceaux mesurés
 - name: "GROTH-12-CohomologieDesFaisceaux"
   family: "SciencesCalcul/Mathematiques/Grothendieck"
   python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-12-CohomologieDesFaisceaux-Python.ipynb
@@ -23,7 +24,7 @@
   rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-12-CohomologieDesFaisceaux-Rust.ipynb
   measures:
     - id: c2_text
-      description: "Sortie de la cellule 2, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      description: "Sortie de la cellule 2, texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
@@ -32,9 +33,45 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          absent: "contrat a invariants declare par la spec (#36499, Tolerances, cellule 2) : invariants, pas le commité : les cellules Rust gardent une sortie vide (zéro caractère) ; ces déclarations sont citées dans la note markdown qui précède la cellule"
+          cell: 2
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
         csharp:
           absent: "La cellule C# 2 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c2_lac
+      description: "« lac     : » de la cellule 2, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "(?m:^lac\\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "(?m:^lac\\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 2
+          pattern: "(?m:^lac\\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c2_archive
+      description: "« archive : » de la cellule 2, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "(?m:^archive\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "(?m:^archive\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 2
+          pattern: "(?m:^archive\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
     - id: c4_text
       description: "Sortie de la cellule 4, texte identique au jumeau Python"
       tolerance: 0
@@ -431,19 +468,482 @@
           cell: 14
           pattern: "(?m:^dim\\ H\\^1\\ du\\ Godement\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
-    - id: c16_text
-      description: "Sortie de la cellule 16, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+    - id: c16_text_l1
+      description: "Sortie de la cellule 16, ligne 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#36499, Tolerances, cellule 16))"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 16
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "(?m:^[ \\t]*(01DZ\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Basic\\.lean:209\\ —\\ def\\ H0_equiv_global_sections)[ \\t]*\\r?$)"
           transform: text
         rust:
-          absent: "contrat a invariants declare par la spec (#36499, Tolerances, cellule 16) : invariants, pas le commité : les cellules Rust gardent une sortie vide (zéro caractère) ; ces déclarations sont citées dans la note markdown qui précède la cellule"
+          cell: 16
+          pattern: "(?m:^[ \\t]*(01DZ\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Basic\\.lean:209\\ —\\ def\\ H0_equiv_global_sections)[ \\t]*\\r?$)"
+          transform: text
         csharp:
-          absent: "La cellule C# 16 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          cell: 16
+          pattern: "(?m:^[ \\t]*(01DZ\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Basic\\.lean:209\\ —\\ def\\ H0_equiv_global_sections)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text_l2
+      description: "Sortie de la cellule 16, ligne 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#36499, Tolerances, cellule 16))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(01DZ\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Basic\\.lean:220\\ —\\ theorem\\ H_map_add)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(01DZ\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Basic\\.lean:220\\ —\\ theorem\\ H_map_add)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(01DZ\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Basic\\.lean:220\\ —\\ theorem\\ H_map_add)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text_l3
+      description: "Sortie de la cellule 16, ligne 3 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#36499, Tolerances, cellule 16))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(01DZ\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Basic\\.lean:342\\ —\\ def\\ cohomologyAt)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(01DZ\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Basic\\.lean:342\\ —\\ def\\ cohomologyAt)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(01DZ\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Basic\\.lean:342\\ —\\ def\\ cohomologyAt)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text_l4
+      description: "Sortie de la cellule 16, ligne 4 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#36499, Tolerances, cellule 16))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(01ED\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Cech\\.lean:105\\ —\\ def\\ cechComplexObj)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(01ED\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Cech\\.lean:105\\ —\\ def\\ cechComplexObj)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(01ED\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Cech\\.lean:105\\ —\\ def\\ cechComplexObj)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text_l5
+      description: "Sortie de la cellule 16, ligne 5 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#36499, Tolerances, cellule 16))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(01ED\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Cech\\.lean:143\\ —\\ def\\ cochainComplexFunctor_type)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(01ED\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Cech\\.lean:143\\ —\\ def\\ cochainComplexFunctor_type)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(01ED\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Cech\\.lean:143\\ —\\ def\\ cochainComplexFunctor_type)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text_l6
+      description: "Sortie de la cellule 16, ligne 6 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#36499, Tolerances, cellule 16))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(01ED\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Cech\\.lean:203\\ —\\ theorem\\ cechComplexFunctor_map_id)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(01ED\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Cech\\.lean:203\\ —\\ theorem\\ cechComplexFunctor_map_id)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(01ED\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Cech\\.lean:203\\ —\\ theorem\\ cechComplexFunctor_map_id)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text_l7
+      description: "Sortie de la cellule 16, ligne 7 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#36499, Tolerances, cellule 16))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(01EG\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Basic\\.lean:209\\ —\\ def\\ H0_equiv_global_sections)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(01EG\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Basic\\.lean:209\\ —\\ def\\ H0_equiv_global_sections)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(01EG\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Basic\\.lean:209\\ —\\ def\\ H0_equiv_global_sections)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text_l8
+      description: "Sortie de la cellule 16, ligne 8 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#36499, Tolerances, cellule 16))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(01EB\\ \\ \\ \\ \\ \\ \\ SheafCohomology/MayerVietoris\\.lean:146\\ —\\ theorem\\ mv_sequence_exact)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(01EB\\ \\ \\ \\ \\ \\ \\ SheafCohomology/MayerVietoris\\.lean:146\\ —\\ theorem\\ mv_sequence_exact)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(01EB\\ \\ \\ \\ \\ \\ \\ SheafCohomology/MayerVietoris\\.lean:146\\ —\\ theorem\\ mv_sequence_exact)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text_l9
+      description: "Sortie de la cellule 16, ligne 9 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#36499, Tolerances, cellule 16))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(01EB\\ \\ \\ \\ \\ \\ \\ SheafCohomology/MayerVietoris\\.lean:155\\ —\\ theorem\\ mv_delta_toBiprod_eq_zero)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(01EB\\ \\ \\ \\ \\ \\ \\ SheafCohomology/MayerVietoris\\.lean:155\\ —\\ theorem\\ mv_delta_toBiprod_eq_zero)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(01EB\\ \\ \\ \\ \\ \\ \\ SheafCohomology/MayerVietoris\\.lean:155\\ —\\ theorem\\ mv_delta_toBiprod_eq_zero)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text_l10
+      description: "Sortie de la cellule 16, ligne 10 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#36499, Tolerances, cellule 16))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(01EB\\ \\ \\ \\ \\ \\ \\ MayerVietorisSquare\\.lean:116\\ —\\ theorem\\ sheaf_condition_iff_bijective)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(01EB\\ \\ \\ \\ \\ \\ \\ MayerVietorisSquare\\.lean:116\\ —\\ theorem\\ sheaf_condition_iff_bijective)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(01EB\\ \\ \\ \\ \\ \\ \\ MayerVietorisSquare\\.lean:116\\ —\\ theorem\\ sheaf_condition_iff_bijective)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text_l11
+      description: "Sortie de la cellule 16, ligne 11 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#36499, Tolerances, cellule 16))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(01EB\\ \\ \\ \\ \\ \\ \\ MayerVietorisSquare\\.lean:189\\ —\\ theorem\\ sheaf_satisfies_MV_condition)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(01EB\\ \\ \\ \\ \\ \\ \\ MayerVietorisSquare\\.lean:189\\ —\\ theorem\\ sheaf_satisfies_MV_condition)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(01EB\\ \\ \\ \\ \\ \\ \\ MayerVietorisSquare\\.lean:189\\ —\\ theorem\\ sheaf_satisfies_MV_condition)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text_l12
+      description: "Sortie de la cellule 16, ligne 12 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#36499, Tolerances, cellule 16))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(09SW\\ \\ \\ \\ \\ \\ \\ Flasque\\.lean:108\\ —\\ class\\ IsFlasqueSieves)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(09SW\\ \\ \\ \\ \\ \\ \\ Flasque\\.lean:108\\ —\\ class\\ IsFlasqueSieves)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(09SW\\ \\ \\ \\ \\ \\ \\ Flasque\\.lean:108\\ —\\ class\\ IsFlasqueSieves)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text_l13
+      description: "Sortie de la cellule 16, ligne 13 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#36499, Tolerances, cellule 16))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(09SW\\ \\ \\ \\ \\ \\ \\ Flasque\\.lean:113\\ —\\ theorem\\ isFlasqueSieves_iff)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(09SW\\ \\ \\ \\ \\ \\ \\ Flasque\\.lean:113\\ —\\ theorem\\ isFlasqueSieves_iff)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(09SW\\ \\ \\ \\ \\ \\ \\ Flasque\\.lean:113\\ —\\ theorem\\ isFlasqueSieves_iff)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text_l14
+      description: "Sortie de la cellule 16, ligne 14 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#36499, Tolerances, cellule 16))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(09SY\\ \\ \\ \\ \\ \\ \\ FlasqueAcyclic\\.lean:171\\ —\\ theorem\\ subsingleton_H_one_of_flasque)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(09SY\\ \\ \\ \\ \\ \\ \\ FlasqueAcyclic\\.lean:171\\ —\\ theorem\\ subsingleton_H_one_of_flasque)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(09SY\\ \\ \\ \\ \\ \\ \\ FlasqueAcyclic\\.lean:171\\ —\\ theorem\\ subsingleton_H_one_of_flasque)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text_l15
+      description: "Sortie de la cellule 16, ligne 15 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#36499, Tolerances, cellule 16))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(09SY\\ \\ \\ \\ \\ \\ \\ FlasqueAcyclic\\.lean:282\\ —\\ theorem\\ subsingleton_H_succ_of_flasque_all)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(09SY\\ \\ \\ \\ \\ \\ \\ FlasqueAcyclic\\.lean:282\\ —\\ theorem\\ subsingleton_H_succ_of_flasque_all)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(09SY\\ \\ \\ \\ \\ \\ \\ FlasqueAcyclic\\.lean:282\\ —\\ theorem\\ subsingleton_H_succ_of_flasque_all)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text_l16
+      description: "Sortie de la cellule 16, ligne 16 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#36499, Tolerances, cellule 16))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(09SY\\ \\ \\ \\ \\ \\ \\ GodementAcyclicity\\.lean:108\\ —\\ theorem\\ godementUnitChain_extends)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(09SY\\ \\ \\ \\ \\ \\ \\ GodementAcyclicity\\.lean:108\\ —\\ theorem\\ godementUnitChain_extends)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(09SY\\ \\ \\ \\ \\ \\ \\ GodementAcyclicity\\.lean:108\\ —\\ theorem\\ godementUnitChain_extends)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text_l17
+      description: "Sortie de la cellule 16, ligne 17 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#36499, Tolerances, cellule 16))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(0FKR\\ \\ \\ \\ \\ \\ \\ Godement\\.lean:100\\ —\\ def\\ godementPresheaf)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(0FKR\\ \\ \\ \\ \\ \\ \\ Godement\\.lean:100\\ —\\ def\\ godementPresheaf)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(0FKR\\ \\ \\ \\ \\ \\ \\ Godement\\.lean:100\\ —\\ def\\ godementPresheaf)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text_l18
+      description: "Sortie de la cellule 16, ligne 18 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#36499, Tolerances, cellule 16))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(0FKR\\ \\ \\ \\ \\ \\ \\ Godement\\.lean:195\\ —\\ theorem\\ isSheaf_godementPresheaf)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(0FKR\\ \\ \\ \\ \\ \\ \\ Godement\\.lean:195\\ —\\ theorem\\ isSheaf_godementPresheaf)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(0FKR\\ \\ \\ \\ \\ \\ \\ Godement\\.lean:195\\ —\\ theorem\\ isSheaf_godementPresheaf)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text_l19
+      description: "Sortie de la cellule 16, ligne 19 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#36499, Tolerances, cellule 16))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(0FKS\\ \\ \\ \\ \\ \\ \\ GodementResolution\\.lean:89\\ —\\ def\\ godementUnitIter)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(0FKS\\ \\ \\ \\ \\ \\ \\ GodementResolution\\.lean:89\\ —\\ def\\ godementUnitIter)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(0FKS\\ \\ \\ \\ \\ \\ \\ GodementResolution\\.lean:89\\ —\\ def\\ godementUnitIter)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text_l20
+      description: "Sortie de la cellule 16, ligne 20 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#36499, Tolerances, cellule 16))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(0FKS\\ \\ \\ \\ \\ \\ \\ GodementResolution\\.lean:134\\ —\\ theorem\\ godementUnit_injective_of_isSheaf)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(0FKS\\ \\ \\ \\ \\ \\ \\ GodementResolution\\.lean:134\\ —\\ theorem\\ godementUnit_injective_of_isSheaf)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(0FKS\\ \\ \\ \\ \\ \\ \\ GodementResolution\\.lean:134\\ —\\ theorem\\ godementUnit_injective_of_isSheaf)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text_l21p1
+      description: "Sortie de la cellule 16, ligne 21, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#36499, Tolerances, cellule 16))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(0FKS\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Godement\\.lean:1)(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+—\\ def\\ godementSectionsComplex[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(0FKS\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Godement\\.lean:1)(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+—\\ def\\ godementSectionsComplex[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(0FKS\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Godement\\.lean:1)(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+—\\ def\\ godementSectionsComplex[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text_l21p2
+      description: "Sortie de la cellule 16, ligne 21, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#36499, Tolerances, cellule 16))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^0FKS\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Godement\\.lean:1(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(—\\ def\\ godementSectionsComplex)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^0FKS\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Godement\\.lean:1(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(—\\ def\\ godementSectionsComplex)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^0FKS\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Godement\\.lean:1(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(—\\ def\\ godementSectionsComplex)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text_l22p1
+      description: "Sortie de la cellule 16, ligne 22, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#36499, Tolerances, cellule 16))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(0FKS\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Godement\\.lean:2)(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+—\\ def\\ godementZerothCohomologyIso[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(0FKS\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Godement\\.lean:2)(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+—\\ def\\ godementZerothCohomologyIso[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(0FKS\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Godement\\.lean:2)(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+—\\ def\\ godementZerothCohomologyIso[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text_l22p2
+      description: "Sortie de la cellule 16, ligne 22, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#36499, Tolerances, cellule 16))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^0FKS\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Godement\\.lean:2(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(—\\ def\\ godementZerothCohomologyIso)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^0FKS\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Godement\\.lean:2(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(—\\ def\\ godementZerothCohomologyIso)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^0FKS\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Godement\\.lean:2(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(—\\ def\\ godementZerothCohomologyIso)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text_l23p1
+      description: "Sortie de la cellule 16, ligne 23, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#36499, Tolerances, cellule 16))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(01EQ\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Godement\\.lean:1)(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+—\\ def\\ godementCohomologyObj[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(01EQ\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Godement\\.lean:1)(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+—\\ def\\ godementCohomologyObj[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(01EQ\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Godement\\.lean:1)(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+—\\ def\\ godementCohomologyObj[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text_l23p2
+      description: "Sortie de la cellule 16, ligne 23, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#36499, Tolerances, cellule 16))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^01EQ\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Godement\\.lean:1(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(—\\ def\\ godementCohomologyObj)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^01EQ\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Godement\\.lean:1(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(—\\ def\\ godementCohomologyObj)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^01EQ\\ \\ \\ \\ \\ \\ \\ SheafCohomology/Godement\\.lean:1(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(—\\ def\\ godementCohomologyObj)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text_l24
+      description: "Sortie de la cellule 16, ligne 24 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#36499, Tolerances, cellule 16))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(23\\ declarations\\ lues\\ sur\\ disque,\\ 0\\ introuvable\\(s\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(23\\ declarations\\ lues\\ sur\\ disque,\\ 0\\ introuvable\\(s\\))[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(23\\ declarations\\ lues\\ sur\\ disque,\\ 0\\ introuvable\\(s\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text_structure
+      description: "Sortie de la cellule 16 : ordre des lignes et des jetons identique au jumeau Python (tolérance « forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement ; forme seulement » (#36499, Tolerances, cellule 16) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\A\\s*\\s*(01DZ)[ \\t\\f\\v]+SheafCohomology/Basic\\.lean:209[ \\t\\f\\v]+—[ \\t\\f\\v]+def[ \\t\\f\\v]+H0_equiv_global_sections[ \\t]*\\r?\\n[ \\t]*01DZ[ \\t\\f\\v]+SheafCohomology/Basic\\.lean:220[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+H_map_add[ \\t]*\\r?\\n[ \\t]*01DZ[ \\t\\f\\v]+SheafCohomology/Basic\\.lean:342[ \\t\\f\\v]+—[ \\t\\f\\v]+def[ \\t\\f\\v]+cohomologyAt[ \\t]*\\r?\\n[ \\t]*01ED[ \\t\\f\\v]+SheafCohomology/Cech\\.lean:105[ \\t\\f\\v]+—[ \\t\\f\\v]+def[ \\t\\f\\v]+cechComplexObj[ \\t]*\\r?\\n[ \\t]*01ED[ \\t\\f\\v]+SheafCohomology/Cech\\.lean:143[ \\t\\f\\v]+—[ \\t\\f\\v]+def[ \\t\\f\\v]+cochainComplexFunctor_type[ \\t]*\\r?\\n[ \\t]*01ED[ \\t\\f\\v]+SheafCohomology/Cech\\.lean:203[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+cechComplexFunctor_map_id[ \\t]*\\r?\\n[ \\t]*01EG[ \\t\\f\\v]+SheafCohomology/Basic\\.lean:209[ \\t\\f\\v]+—[ \\t\\f\\v]+def[ \\t\\f\\v]+H0_equiv_global_sections[ \\t]*\\r?\\n[ \\t]*01EB[ \\t\\f\\v]+SheafCohomology/MayerVietoris\\.lean:146[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+mv_sequence_exact[ \\t]*\\r?\\n[ \\t]*01EB[ \\t\\f\\v]+SheafCohomology/MayerVietoris\\.lean:155[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+mv_delta_toBiprod_eq_zero[ \\t]*\\r?\\n[ \\t]*01EB[ \\t\\f\\v]+MayerVietorisSquare\\.lean:116[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+sheaf_condition_iff_bijective[ \\t]*\\r?\\n[ \\t]*01EB[ \\t\\f\\v]+MayerVietorisSquare\\.lean:189[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+sheaf_satisfies_MV_condition[ \\t]*\\r?\\n[ \\t]*09SW[ \\t\\f\\v]+Flasque\\.lean:108[ \\t\\f\\v]+—[ \\t\\f\\v]+class[ \\t\\f\\v]+IsFlasqueSieves[ \\t]*\\r?\\n[ \\t]*09SW[ \\t\\f\\v]+Flasque\\.lean:113[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+isFlasqueSieves_iff[ \\t]*\\r?\\n[ \\t]*09SY[ \\t\\f\\v]+FlasqueAcyclic\\.lean:171[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+subsingleton_H_one_of_flasque[ \\t]*\\r?\\n[ \\t]*09SY[ \\t\\f\\v]+FlasqueAcyclic\\.lean:282[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+subsingleton_H_succ_of_flasque_all[ \\t]*\\r?\\n[ \\t]*09SY[ \\t\\f\\v]+GodementAcyclicity\\.lean:108[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+godementUnitChain_extends[ \\t]*\\r?\\n[ \\t]*0FKR[ \\t\\f\\v]+Godement\\.lean:100[ \\t\\f\\v]+—[ \\t\\f\\v]+def[ \\t\\f\\v]+godementPresheaf[ \\t]*\\r?\\n[ \\t]*0FKR[ \\t\\f\\v]+Godement\\.lean:195[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+isSheaf_godementPresheaf[ \\t]*\\r?\\n[ \\t]*0FKS[ \\t\\f\\v]+GodementResolution\\.lean:89[ \\t\\f\\v]+—[ \\t\\f\\v]+def[ \\t\\f\\v]+godementUnitIter[ \\t]*\\r?\\n[ \\t]*0FKS[ \\t\\f\\v]+GodementResolution\\.lean:134[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+godementUnit_injective_of_isSheaf[ \\t]*\\r?\\n[ \\t]*0FKS[ \\t\\f\\v]+SheafCohomology/Godement\\.lean:1(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+—[ \\t\\f\\v]+def[ \\t\\f\\v]+godementSectionsComplex[ \\t]*\\r?\\n[ \\t]*0FKS[ \\t\\f\\v]+SheafCohomology/Godement\\.lean:2(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+—[ \\t\\f\\v]+def[ \\t\\f\\v]+godementZerothCohomologyIso[ \\t]*\\r?\\n[ \\t]*01EQ[ \\t\\f\\v]+SheafCohomology/Godement\\.lean:1(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+—[ \\t\\f\\v]+def[ \\t\\f\\v]+godementCohomologyObj[ \\t]*\\r?\\n[ \\t]*23[ \\t\\f\\v]+declarations[ \\t\\f\\v]+lues[ \\t\\f\\v]+sur[ \\t\\f\\v]+disque,[ \\t\\f\\v]+0[ \\t\\f\\v]+introuvable\\(s\\)\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "\\A\\s*\\s*(01DZ)[ \\t\\f\\v]+SheafCohomology/Basic\\.lean:209[ \\t\\f\\v]+—[ \\t\\f\\v]+def[ \\t\\f\\v]+H0_equiv_global_sections[ \\t]*\\r?\\n[ \\t]*01DZ[ \\t\\f\\v]+SheafCohomology/Basic\\.lean:220[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+H_map_add[ \\t]*\\r?\\n[ \\t]*01DZ[ \\t\\f\\v]+SheafCohomology/Basic\\.lean:342[ \\t\\f\\v]+—[ \\t\\f\\v]+def[ \\t\\f\\v]+cohomologyAt[ \\t]*\\r?\\n[ \\t]*01ED[ \\t\\f\\v]+SheafCohomology/Cech\\.lean:105[ \\t\\f\\v]+—[ \\t\\f\\v]+def[ \\t\\f\\v]+cechComplexObj[ \\t]*\\r?\\n[ \\t]*01ED[ \\t\\f\\v]+SheafCohomology/Cech\\.lean:143[ \\t\\f\\v]+—[ \\t\\f\\v]+def[ \\t\\f\\v]+cochainComplexFunctor_type[ \\t]*\\r?\\n[ \\t]*01ED[ \\t\\f\\v]+SheafCohomology/Cech\\.lean:203[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+cechComplexFunctor_map_id[ \\t]*\\r?\\n[ \\t]*01EG[ \\t\\f\\v]+SheafCohomology/Basic\\.lean:209[ \\t\\f\\v]+—[ \\t\\f\\v]+def[ \\t\\f\\v]+H0_equiv_global_sections[ \\t]*\\r?\\n[ \\t]*01EB[ \\t\\f\\v]+SheafCohomology/MayerVietoris\\.lean:146[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+mv_sequence_exact[ \\t]*\\r?\\n[ \\t]*01EB[ \\t\\f\\v]+SheafCohomology/MayerVietoris\\.lean:155[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+mv_delta_toBiprod_eq_zero[ \\t]*\\r?\\n[ \\t]*01EB[ \\t\\f\\v]+MayerVietorisSquare\\.lean:116[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+sheaf_condition_iff_bijective[ \\t]*\\r?\\n[ \\t]*01EB[ \\t\\f\\v]+MayerVietorisSquare\\.lean:189[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+sheaf_satisfies_MV_condition[ \\t]*\\r?\\n[ \\t]*09SW[ \\t\\f\\v]+Flasque\\.lean:108[ \\t\\f\\v]+—[ \\t\\f\\v]+class[ \\t\\f\\v]+IsFlasqueSieves[ \\t]*\\r?\\n[ \\t]*09SW[ \\t\\f\\v]+Flasque\\.lean:113[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+isFlasqueSieves_iff[ \\t]*\\r?\\n[ \\t]*09SY[ \\t\\f\\v]+FlasqueAcyclic\\.lean:171[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+subsingleton_H_one_of_flasque[ \\t]*\\r?\\n[ \\t]*09SY[ \\t\\f\\v]+FlasqueAcyclic\\.lean:282[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+subsingleton_H_succ_of_flasque_all[ \\t]*\\r?\\n[ \\t]*09SY[ \\t\\f\\v]+GodementAcyclicity\\.lean:108[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+godementUnitChain_extends[ \\t]*\\r?\\n[ \\t]*0FKR[ \\t\\f\\v]+Godement\\.lean:100[ \\t\\f\\v]+—[ \\t\\f\\v]+def[ \\t\\f\\v]+godementPresheaf[ \\t]*\\r?\\n[ \\t]*0FKR[ \\t\\f\\v]+Godement\\.lean:195[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+isSheaf_godementPresheaf[ \\t]*\\r?\\n[ \\t]*0FKS[ \\t\\f\\v]+GodementResolution\\.lean:89[ \\t\\f\\v]+—[ \\t\\f\\v]+def[ \\t\\f\\v]+godementUnitIter[ \\t]*\\r?\\n[ \\t]*0FKS[ \\t\\f\\v]+GodementResolution\\.lean:134[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+godementUnit_injective_of_isSheaf[ \\t]*\\r?\\n[ \\t]*0FKS[ \\t\\f\\v]+SheafCohomology/Godement\\.lean:1(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+—[ \\t\\f\\v]+def[ \\t\\f\\v]+godementSectionsComplex[ \\t]*\\r?\\n[ \\t]*0FKS[ \\t\\f\\v]+SheafCohomology/Godement\\.lean:2(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+—[ \\t\\f\\v]+def[ \\t\\f\\v]+godementZerothCohomologyIso[ \\t]*\\r?\\n[ \\t]*01EQ[ \\t\\f\\v]+SheafCohomology/Godement\\.lean:1(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+—[ \\t\\f\\v]+def[ \\t\\f\\v]+godementCohomologyObj[ \\t]*\\r?\\n[ \\t]*23[ \\t\\f\\v]+declarations[ \\t\\f\\v]+lues[ \\t\\f\\v]+sur[ \\t\\f\\v]+disque,[ \\t\\f\\v]+0[ \\t\\f\\v]+introuvable\\(s\\)\\s*\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "\\A\\s*\\s*(01DZ)[ \\t\\f\\v]+SheafCohomology/Basic\\.lean:209[ \\t\\f\\v]+—[ \\t\\f\\v]+def[ \\t\\f\\v]+H0_equiv_global_sections[ \\t]*\\r?\\n[ \\t]*01DZ[ \\t\\f\\v]+SheafCohomology/Basic\\.lean:220[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+H_map_add[ \\t]*\\r?\\n[ \\t]*01DZ[ \\t\\f\\v]+SheafCohomology/Basic\\.lean:342[ \\t\\f\\v]+—[ \\t\\f\\v]+def[ \\t\\f\\v]+cohomologyAt[ \\t]*\\r?\\n[ \\t]*01ED[ \\t\\f\\v]+SheafCohomology/Cech\\.lean:105[ \\t\\f\\v]+—[ \\t\\f\\v]+def[ \\t\\f\\v]+cechComplexObj[ \\t]*\\r?\\n[ \\t]*01ED[ \\t\\f\\v]+SheafCohomology/Cech\\.lean:143[ \\t\\f\\v]+—[ \\t\\f\\v]+def[ \\t\\f\\v]+cochainComplexFunctor_type[ \\t]*\\r?\\n[ \\t]*01ED[ \\t\\f\\v]+SheafCohomology/Cech\\.lean:203[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+cechComplexFunctor_map_id[ \\t]*\\r?\\n[ \\t]*01EG[ \\t\\f\\v]+SheafCohomology/Basic\\.lean:209[ \\t\\f\\v]+—[ \\t\\f\\v]+def[ \\t\\f\\v]+H0_equiv_global_sections[ \\t]*\\r?\\n[ \\t]*01EB[ \\t\\f\\v]+SheafCohomology/MayerVietoris\\.lean:146[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+mv_sequence_exact[ \\t]*\\r?\\n[ \\t]*01EB[ \\t\\f\\v]+SheafCohomology/MayerVietoris\\.lean:155[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+mv_delta_toBiprod_eq_zero[ \\t]*\\r?\\n[ \\t]*01EB[ \\t\\f\\v]+MayerVietorisSquare\\.lean:116[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+sheaf_condition_iff_bijective[ \\t]*\\r?\\n[ \\t]*01EB[ \\t\\f\\v]+MayerVietorisSquare\\.lean:189[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+sheaf_satisfies_MV_condition[ \\t]*\\r?\\n[ \\t]*09SW[ \\t\\f\\v]+Flasque\\.lean:108[ \\t\\f\\v]+—[ \\t\\f\\v]+class[ \\t\\f\\v]+IsFlasqueSieves[ \\t]*\\r?\\n[ \\t]*09SW[ \\t\\f\\v]+Flasque\\.lean:113[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+isFlasqueSieves_iff[ \\t]*\\r?\\n[ \\t]*09SY[ \\t\\f\\v]+FlasqueAcyclic\\.lean:171[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+subsingleton_H_one_of_flasque[ \\t]*\\r?\\n[ \\t]*09SY[ \\t\\f\\v]+FlasqueAcyclic\\.lean:282[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+subsingleton_H_succ_of_flasque_all[ \\t]*\\r?\\n[ \\t]*09SY[ \\t\\f\\v]+GodementAcyclicity\\.lean:108[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+godementUnitChain_extends[ \\t]*\\r?\\n[ \\t]*0FKR[ \\t\\f\\v]+Godement\\.lean:100[ \\t\\f\\v]+—[ \\t\\f\\v]+def[ \\t\\f\\v]+godementPresheaf[ \\t]*\\r?\\n[ \\t]*0FKR[ \\t\\f\\v]+Godement\\.lean:195[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+isSheaf_godementPresheaf[ \\t]*\\r?\\n[ \\t]*0FKS[ \\t\\f\\v]+GodementResolution\\.lean:89[ \\t\\f\\v]+—[ \\t\\f\\v]+def[ \\t\\f\\v]+godementUnitIter[ \\t]*\\r?\\n[ \\t]*0FKS[ \\t\\f\\v]+GodementResolution\\.lean:134[ \\t\\f\\v]+—[ \\t\\f\\v]+theorem[ \\t\\f\\v]+godementUnit_injective_of_isSheaf[ \\t]*\\r?\\n[ \\t]*0FKS[ \\t\\f\\v]+SheafCohomology/Godement\\.lean:1(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+—[ \\t\\f\\v]+def[ \\t\\f\\v]+godementSectionsComplex[ \\t]*\\r?\\n[ \\t]*0FKS[ \\t\\f\\v]+SheafCohomology/Godement\\.lean:2(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+—[ \\t\\f\\v]+def[ \\t\\f\\v]+godementZerothCohomologyIso[ \\t]*\\r?\\n[ \\t]*01EQ[ \\t\\f\\v]+SheafCohomology/Godement\\.lean:1(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+—[ \\t\\f\\v]+def[ \\t\\f\\v]+godementCohomologyObj[ \\t]*\\r?\\n[ \\t]*23[ \\t\\f\\v]+declarations[ \\t\\f\\v]+lues[ \\t\\f\\v]+sur[ \\t\\f\\v]+disque,[ \\t\\f\\v]+0[ \\t\\f\\v]+introuvable\\(s\\)\\s*\\s*\\Z"
+          transform: text
     - id: c20_text
       description: "Sortie de la cellule 20, texte identique au jumeau Python"
       tolerance: 0
