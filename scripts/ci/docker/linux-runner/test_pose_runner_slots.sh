@@ -11,7 +11,8 @@
 # `bash-syntax-advisory.yml` (decouverte par `test_*.sh`).
 #
 # CONTROLE NEGATIF : un cas qui doit ECHOUER est present (source portant un
-# ExecStart numerique, unite effective portant un ExecStart numerique). Sans
+# ExecStart numerique, unite effective portant un ExecStart numerique, unite
+# effective que systemctl ne laisse pas lire -- en echec ou page vide). Sans
 # eux, un script qui ne refuse jamais passerait vert.
 set -uo pipefail
 
@@ -109,6 +110,46 @@ else
   ko "cas 2 : le drop-in a ete ecrase"
 fi
 
+# --- cas 2b : le plan dit COMBIEN de fichiers restent a poser ----------------
+# Sur la fixture ci-dessus, les CINQ fichiers restent a poser (deux differents,
+# trois absents). Un drapeau 0/1 annoncait "1 fichier(s) a poser" des qu'un
+# seul differait : le plan complet se lisait comme un geste d'un fichier.
+if grep -q 'RESULTAT : 5 fichier(s) a poser' <<< "$out"; then
+  ok "cas 2b : le plan annonce 5 fichier(s) a poser quand les cinq restent a poser"
+else
+  ko "cas 2b : le plan n'annonce pas 5 fichier(s) a poser : $(grep '^RESULTAT' <<< "$out")"
+fi
+
+# Une deuxieme racine, ou les cibles sont les copies exactes des cinq sources :
+# rien a poser.
+mkdir -p "$TEST_DIR/same/usr/local/bin" \
+         "$TEST_DIR/same/etc/systemd/system/coursia-runner.service.d"
+cp "$PERSIST/coursia-runner-start.sh" "$TEST_DIR/same/usr/local/bin/"
+cp "$PERSIST/coursia-runner.service" "$TEST_DIR/same/etc/systemd/system/"
+for d in 10-sizing 40-scale-14 50-cap-10; do
+  cp "$PERSIST/coursia-runner.service.d/$d.conf" \
+     "$TEST_DIR/same/etc/systemd/system/coursia-runner.service.d/"
+done
+out_same="$(COURSIA_POSE_ROOT="$TEST_DIR/same" bash "$POSE" --dry-run 2>&1)"
+rc_same=$?
+if [ "$rc_same" -eq 0 ] && grep -q 'RESULTAT : les cinq fichiers sont deja identiques' <<< "$out_same" \
+   && ! grep -q 'fichier(s) a poser' <<< "$out_same"; then
+  ok "cas 2b : cibles identiques aux sources -- rien a poser, et le plan le dit"
+else
+  ko "cas 2b : cibles identiques aux sources -- verdict faux (rc=$rc_same) : $(grep '^RESULTAT' <<< "$out_same")"
+fi
+
+# Un seul fichier diverge (le wrapper) : le compte est 1, ni 0 ni 5.
+printf '#!/usr/bin/env bash\n# ancienne version du wrapper\n' \
+  > "$TEST_DIR/same/usr/local/bin/coursia-runner-start.sh"
+out_one="$(COURSIA_POSE_ROOT="$TEST_DIR/same" bash "$POSE" --dry-run 2>&1)"
+rc_one=$?
+if [ "$rc_one" -eq 0 ] && grep -q 'RESULTAT : 1 fichier(s) a poser' <<< "$out_one"; then
+  ok "cas 2b : un seul fichier diverge -- le plan annonce 1 fichier(s) a poser"
+else
+  ko "cas 2b : un seul fichier diverge -- compte faux (rc=$rc_one) : $(grep '^RESULTAT' <<< "$out_one")"
+fi
+
 # --- cas 3 : une source portant un ExecStart numerique est REFUSEE ---------
 out3="$(COURSIA_POSE_SRC="$TEST_DIR/src/persist" COURSIA_POSE_ROOT="$TEST_DIR/root" \
         bash "$POSE" --dry-run 2>&1)"
@@ -146,10 +187,55 @@ STUB
 chmod +x "$TEST_DIR/bin/systemctl"
 out5="$(PATH="$TEST_DIR/bin:$PATH" bash "$POSE" --check-effective 2>&1)"
 rc5=$?
-if [ "$rc5" -eq 0 ]; then
+if [ "$rc5" -eq 0 ] && grep -q '^OK : aucune ExecStart numerique' <<< "$out5"; then
   ok "cas 5 : le controle final passe sur une unite effective sans ExecStart numerique"
 else
   ko "cas 5 : le controle final a echoue a tort (rc=$rc5) : $out5"
+fi
+
+# --- cas 6 : unite effective ILLISIBLE -- systemctl cat en echec ------------
+# CONTROLE NEGATIF du controle : une lecture qui echoue n'est pas une unite
+# sans ExecStart numerique. Lu avec `2>/dev/null || true`, l'echec donnait une
+# lecture vide, donc OK et rc=0 sur une unite que personne n'avait lue.
+cat > "$TEST_DIR/bin/systemctl" <<'STUB'
+#!/usr/bin/env bash
+echo "System has not been booted with systemd (PID 1). Can't operate." >&2
+exit 1
+STUB
+chmod +x "$TEST_DIR/bin/systemctl"
+out6="$(PATH="$TEST_DIR/bin:$PATH" bash "$POSE" --check-effective 2>&1)"
+rc6=$?
+if [ "$rc6" -ne 0 ]; then
+  ok "cas 6 : le controle final ECHOUE quand systemctl cat echoue (rc=$rc6)"
+else
+  ko "cas 6 : le controle final a dit OK sur une unite qu'il n'a pas lue (rc=0)"
+fi
+if grep -q 'unite EFFECTIVE ILLISIBLE' <<< "$out6" && grep -q "Can't operate" <<< "$out6"; then
+  ok "cas 6 : le refus nomme la cause (ILLISIBLE) et porte le mot de systemctl"
+else
+  ko "cas 6 : le refus ne nomme pas la cause : $out6"
+fi
+
+# --- cas 7 : unite effective ILLISIBLE -- lecture vide ----------------------
+# Meme refus quand systemctl rend une page vide sans erreur (unite sans
+# fichier, unit file efface) : rien n'a ete mesure.
+cat > "$TEST_DIR/bin/systemctl" <<'STUB'
+#!/usr/bin/env bash
+exit 0
+STUB
+chmod +x "$TEST_DIR/bin/systemctl"
+out7="$(PATH="$TEST_DIR/bin:$PATH" bash "$POSE" --check-effective 2>&1)"
+rc7=$?
+if [ "$rc7" -ne 0 ]; then
+  ok "cas 7 : le controle final ECHOUE quand systemctl cat rend une lecture vide (rc=$rc7)"
+else
+  ko "cas 7 : le controle final a dit OK sur une lecture vide (rc=0)"
+fi
+if grep -q 'unite EFFECTIVE ILLISIBLE' <<< "$out7" && grep -q 'lecture vide' <<< "$out7" \
+   && ! grep -q '^OK :' <<< "$out7"; then
+  ok "cas 7 : le refus nomme la cause (ILLISIBLE, lecture vide) et n'affiche pas OK"
+else
+  ko "cas 7 : le refus ne nomme pas la cause : $out7"
 fi
 
 # --- verdict ----------------------------------------------------------------

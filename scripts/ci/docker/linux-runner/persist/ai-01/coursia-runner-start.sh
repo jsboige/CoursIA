@@ -64,7 +64,12 @@ if [ "$ARG" != "stop" ] && [[ ! "$ARG" =~ ^[1-9][0-9]*$ ]]; then
   echo "COURSIA_RUNNER_SLOTS doit etre un entier positif (recu: $ARG)" >&2
   exit 2
 fi
-if [ "$ARG" != "stop" ] && [ "$ARG" -gt 2 ]; then
+# Le plafond se lit d'abord par LONGUEUR : `[ "$ARG" -gt 2 ]` rend une erreur
+# (code 2) sur un entier hors de la plage de bash, et `if` lit cette erreur
+# comme « faux » -- le plafond etait saute pour les valeurs les plus eloignees
+# (un nombre de slots a vingt chiffres passait le filtre de forme ci-dessus).
+# La forme est deja verifiee : plus d'un chiffre signifie 10 ou plus.
+if [ "$ARG" != "stop" ] && { [ "${#ARG}" -gt 1 ] || [ "$ARG" -gt 2 ]; }; then
   echo "ai-01 autorise au plus 2 slots (budget Maintenance); recu: $ARG" >&2
   exit 2
 fi
