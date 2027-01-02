@@ -530,6 +530,76 @@ def test_iter_csvs_dir_recursive_sorted(tmp_path):
 
 
 # --------------------------------------------------------------------------
+# Champ au-delà de la limite par défaut du lecteur CSV (#36669)
+# --------------------------------------------------------------------------
+
+# Taille mesurée sur iit.csv resynchronisé : 140 979 caractères pour la cellule
+# ``cell-004`` de ``ICT-05c-AnalogCognitionWaves-CSharp`` ; la limite par défaut
+# du module ``csv`` est 131 072.
+BIG_FIELD = "x" * 140_000
+
+
+def _write_big_nb(repo_root, c2_source=None):
+    _write_nb(repo_root, "nb.ipynb", [
+        {"id": "c1", "type": "markdown", "source": ["bonjour"]},
+        {"id": "c2", "type": "markdown", "source": [c2_source or BIG_FIELD]},
+    ])
+
+
+def _write_big_csv(path):
+    """Deux lignes dont une, en synchronisation avec ``nb.ipynb``, dépasse la limite."""
+    return _write_csv(path, [
+        _row("c1", t.cell_hash("bonjour")),
+        _row("c2", t.cell_hash(BIG_FIELD), text_fr=BIG_FIELD),
+    ])
+
+
+def test_check_csv_reads_field_over_csv_default_limit(tmp_path):
+    # La garde mesure le CSV au lieu de s'arrêter sur ``field larger than field limit``.
+    _write_big_nb(tmp_path)
+    csv_path = _write_big_csv(tmp_path / "sync.csv")
+    limit_before = csv.field_size_limit()
+    assert t.check_csv(csv_path, tmp_path) == []
+    assert csv.field_size_limit() == limit_before
+
+
+def test_check_csv_keeps_verdicts_on_row_with_oversized_field(tmp_path):
+    # La ligne au champ dépassant la limite est vérifiée comme les autres : sa dérive est vue.
+    _write_big_nb(tmp_path, c2_source="autre texte")
+    csv_path = _write_big_csv(tmp_path / "sync.csv")
+    anomalies = t.check_csv(csv_path, tmp_path)
+    assert [a["verdict"] for a in anomalies] == ["SRC_DRIFT"]
+    assert anomalies[0]["cell_id"] == "c2"
+
+
+def test_csv_fill_stats_reads_field_over_csv_default_limit(tmp_path):
+    csv_path = _write_big_csv(tmp_path / "sync.csv")
+    stats = t.csv_fill_stats(csv_path)
+    # Seule la ligne au grand champ dépose un texte pivot (``_row`` laisse ``text_fr`` vide) ;
+    # elle compte dans le dénominateur comme dans le numérateur.
+    assert stats["fr"] == {"filled": 1, "total": 2}
+    assert stats["en"] == {"filled": 0, "total": 2}
+
+
+def test_large_csv_fields_restores_limit_when_body_fails():
+    limit_before = csv.field_size_limit()
+    with pytest.raises(RuntimeError):
+        with t.large_csv_fields():
+            raise RuntimeError("lecture interrompue")
+    assert csv.field_size_limit() == limit_before
+
+
+def test_main_reads_csv_with_oversized_field(tmp_path, monkeypatch):
+    # Les trois lectures de main() passent : aucune ne s'arrête sur le champ.
+    _write_big_nb(tmp_path)
+    csv_path = _write_big_csv(tmp_path / "sync.csv")
+    monkeypatch.setattr(sys, "argv", [
+        "check_translation_sync.py", str(csv_path), "--repo-root", str(tmp_path),
+    ])
+    assert t.main() == 0
+
+
+# --------------------------------------------------------------------------
 # main() — exit codes (2 missing, 0 no-csv/in-sync/--check, 1 drift)
 # --------------------------------------------------------------------------
 
