@@ -240,13 +240,15 @@
  *    en KaTeX (corps de 17 a 18 px) ; le quatorzieme, `img_112`, n'est pas
  *    reproduit : il repetait la regle de mise a jour de l'etape 2 de la
  *    diapo 108, composee une seule fois, en affichage. Les trois diagrammes
- *    entrent dans le contrat. Les fichiers PNG restent sur le disque, sans
- *    etre referencees : le census de provenance
- *    (`slides/_tools/image_provenance.py`) reconstitue la diapositive
- *    d'origine d'un `img_NNN` par cumul de rang et ne publie rien au-dela du
- *    premier rang manquant -- retirer les rangs 110 a 113 ferait passer le
- *    deck de `certifie` a `partiel (126/140)` et perdrait la diapositive
- *    d'origine des images de rang superieur (mesure faite, puis annulee).
+ *    entrent dans le contrat. Ces fichiers PNG quittent le disque : leur
+ *    retrait est declare dans le registre des retraits
+ *    (`slides/_tools/image_provenance_retirements.tsv`, #36164). Sans cette
+ *    declaration, le census de provenance
+ *    (`slides/_tools/image_provenance.py`) ne publie rien au-dela du
+ *    premier rang d'image manquant : le deck passait de `certifie` a
+ *    `partiel` et la diapositive d'origine des images de rang superieur se
+ *    vidait (mesure faite le 31/12, retrait alors annule). Avec elle, ces
+ *    rangs sont comptes a part et le deck reste `certifie`.
  *    Chaque valeur est MESUREe sur le rendu servi. Diapo 108 : deux
  *    colonnes d'etapes, et en bande (440 x 181 px) le pseudo-code `img_109`
  *    a son echelle naturelle (0,39 -> 1,00 ; surface peinte 32911 -> 77287
