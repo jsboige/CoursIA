@@ -1,0 +1,21 @@
+date: '2027-01-02'
+by: myia-ai-01:vllm
+python_sha: 57e7200200c4175ffc207619437be798891314ce
+csharp_sha: d53972c6f0b10e5dccc4d420012a82af9ecad0de
+content_python_sha: 9ffdb1cbdc24411011812ff37afba4208e9317c50b3af661a7d53654561bbf1c
+content_csharp_sha: 5851ced1eaaa884bdf0e4d92f1b08bcb6dfd1a0c67349792fa4cbe3ee973c3c2
+rust_sha: 7ce218460ad9aa9abaecc4ca26c580642edfb84c
+content_rust_sha: 0bd06e20ae3fcc21573cb4a48c80e68ce5a36633e303ed04fcbe55ae506f4361
+reason: 'Relu a la main sur l''arbre de la serie (02/01/2027) : le cote C# (GameTheory-04l-Complexite-PPAD-CSharp.ipynb,
+  10 cellules dont 4 de code, noyau .net-csharp, language_info C#, execution_count
+  1 a 4, 0 sortie en erreur, aucun #r, aucun pont Python lu dans les cellules) est
+  le carnet livre par le harnais nb_coder (grain nbcoder/auto-36559-gametheory-04l-complexite-ppad-csharp-03970a,
+  execution reelle sur le noyau, verdict approve du critique independant) ; la lane
+  ne l''a PAS rejoue dans un noyau neuf pour cette attestation. Lu par la lane : les
+  4 cellules de code et leurs sorties commitees, comparees a celles du jumeau Python
+  -- memes nombres, memes verdicts ; ecarts de forme declares dans la fiche (listes
+  sans crochets, fractions en a/b, un bloc de flux par Console.WriteLine). Cote Python
+  : la seule difference contre origin/main est le lien « jumeau C# » de la navigation
+  (cellule 0), mesuree sur l''arbre fusionne. Cote Rust : inchange (non modifie par
+  cette serie), non relu dans cette attestation.'
+audit_kind: manual
