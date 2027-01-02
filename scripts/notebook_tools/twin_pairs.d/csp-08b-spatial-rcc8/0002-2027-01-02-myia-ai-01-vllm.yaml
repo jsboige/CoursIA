@@ -1,0 +1,10 @@
+date: '2027-01-02'
+by: myia-ai-01:vllm
+python_sha: af6f04cb3470b31b94fa09524f588ba55336220a
+content_python_sha: 35c30e08131c10dfb42b6ead2cdd1e0bb8ef109bd7789e82ebd8ebb1a626c705
+rust_sha: fb87545bdc0335daeb0854efcc5daf6bb1d3fef8
+content_rust_sha: 64149f9064d4d2fcf1efd29ec933a20122487354d3c58b16293a939c228fa503
+reason: 'Relu a la main sur l''arbre de la serie apres la fusion de main (tete 02224c60ce)
+  : le jumeau Rust n''a pas ete modifie par la fusion. Le jumeau reste celui approuve
+  par le critique independant ; la parite est re-read par la main sur l''arbre fusionne.'
+audit_kind: manual
