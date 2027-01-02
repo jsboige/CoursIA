@@ -15,9 +15,9 @@ Les carnets sont en français. Ils associent des exemples guidés et des exercic
 
 <!-- CATALOG-STATUS
 series: ALL
-total: 3084
-breakdown: SciencesCalcul=718, SymbolicAI=427, GenAI=391, GameTheory=325, ML=306, Search=263, IIT=211, QuantConnect=186, Probas=134, Sudoku=70, NLP=25, cross-series=15, CaseStudies=13
-maturity: BETA=2867, DRAFT=107, ALPHA=106, TEMPLATE=4
+total: 3233
+breakdown: SciencesCalcul=818, SymbolicAI=416, GenAI=406, GameTheory=331, ML=311, Search=266, IIT=234, QuantConnect=188, Probas=139, Sudoku=70, NLP=26, cross-series=15, CaseStudies=13
+maturity: BETA=3009, ALPHA=112, DRAFT=107, TEMPLATE=5
 -->
 
 Ces nombres viennent d'une régénération automatique quotidienne. Le [catalogue complet](../COURSE_CATALOG.generated.md) les détaille carnet par carnet, avec leur état d'avancement ; le texte de ce guide ne les recopie donc pas.

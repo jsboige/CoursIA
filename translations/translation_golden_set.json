@@ -46,8 +46,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/RepeatedGames/Folk.lean",
    "en": "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/RepeatedGames/Folk_en.lean",
-   "sha1_fr": "6eee8a2fd7e2c118e62c86f762c3c6d6f333fe99",
-   "sha1_en": "0ce409cb37ae26611bfbc76dcc091080cd2ad098"
+   "sha1_fr": "a4c533a97493f82f5300aa24f13d2f61bfddea2b",
+   "sha1_en": "6a8210bc69747c38436d5cee1c082c9ccbdb0dc2"
   },
   {
    "kind": "lean",
@@ -314,6 +314,13 @@
    "en": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/CooperativeGames/ConeKernel_en.lean",
    "sha1_fr": "b71480832981a15ed9e1ebbb79268350eee52b23",
    "sha1_en": "cc77dbe8a23ca201d1981f2d8c1d430c82fe7c14"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/CooperativeGames/LoiV.lean",
+   "en": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/CooperativeGames/LoiV_en.lean",
+   "sha1_fr": "13597cc9aaa838f0253cfade2ac6bb11cf00c28d",
+   "sha1_en": "65efc74f90a873a8e823ac48a3c10f92da0189ca"
   },
   {
    "kind": "lean",
@@ -1056,7 +1063,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/README.en.md",
-   "sha1_fr": "6e63eb06426955819d330c285b5cf94e632fede7",
+   "sha1_fr": "307f7af1110e5c9a48e03ea2f262244470b0d817",
    "sha1_en": "3406a3a050aba48ba1da96e61f79695db49260eb"
   },
   {
@@ -1416,8 +1423,8 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/ML-Classification/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/ML-Classification/README.en.md",
-   "sha1_fr": "71c9671a0406fa43be14e7b115158446778ec499",
-   "sha1_en": "3d8eeb5766593ddf335ffabf70144b133c262d99"
+   "sha1_fr": "f4749a7da1a41fb280ff2de3b2586e9b194f9a02",
+   "sha1_en": "d33cf3a1109e7e801aefbf4d95f94d6585bb7ad0"
   },
   {
    "kind": "readme",
@@ -1612,8 +1619,8 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/TFT-Crypto-Ranking/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/TFT-Crypto-Ranking/README.en.md",
-   "sha1_fr": "570d4d48f3db288d92a3e1b3eedf67d1f02f8413",
-   "sha1_en": "0cb51a6a3f77b362361a5d87efaaf19ee4d72ee4"
+   "sha1_fr": "d73a0b847e3e1e85022dc59dd0beb000497c0200",
+   "sha1_en": "411a8d41999d44b785cc5075a883a483ac56ee7f"
   },
   {
    "kind": "readme",
@@ -1648,14 +1655,14 @@
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/Vol-Ensemble-Conservative/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/Vol-Ensemble-Conservative/README.en.md",
    "sha1_fr": "4fb8d6c96cff53fd3b38e37b6d6aeaa0e88c68db",
-   "sha1_en": "21a7de934f98d95b3f637f54f6d4708c969c170c"
+   "sha1_en": "d1b68b4d80e9310b8a6f2cff8f820447d467d9b6"
   },
   {
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/Vol-GARCH-Target/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/Vol-GARCH-Target/README.en.md",
-   "sha1_fr": "46417ac1317098331c64aeb7b28b53d4b2710958",
-   "sha1_en": "d7dfe3ca07ad311fde126827a82bc629f7ce8767"
+   "sha1_fr": "b76d3c05968d17396a082d3640fdaf476c1fd04c",
+   "sha1_en": "53fbd9c2679a7dcc7a00a73b9ddd2b19b9aee28d"
   },
   {
    "kind": "readme",
@@ -1969,7 +1976,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/README.md",
    "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/README.en.md",
-   "sha1_fr": "fc7ef9b4b717b7a84f6e4059d41de2c0eeffd62a",
+   "sha1_fr": "9025f1d365db5f4603143f495a4015ebb228b608",
    "sha1_en": "448e02bd732ba44dfd6c5216a022166f498d72aa"
   },
   {
@@ -2002,9 +2009,9 @@
    "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python.ipynb",
    "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08h-Borne-Couverture-C24-14-4-Lean-Python_en.ipynb",
    "sha1_fr": "70afa1466104f4d7869f4557c93996b15aec04fb",
-   "sha1_en": "41f602ce202f0ebd67d671e4f702fce8ff2e23ac",
+   "sha1_en": "b9c96f6d206c26b867f0240942451cbd20d61b36",
    "sources_sha1_fr": "209ed98e579a457387148b6eaa8a996531741e21",
-   "sources_sha1_en": "3de7442af393677bdb9eddb168d7f0355ca328cb"
+   "sources_sha1_en": "d18a51c0f59ef2df9e60e93e9e818f82a1ed3936"
   },
   {
    "kind": "lean",
@@ -2084,13 +2091,20 @@
    "sha1_en": "a941c52bfb5cd9c5750e0ded69535e3b495214de"
   },
   {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean/Linear/Dualite.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean/Linear/Dualite_en.lean",
+   "sha1_fr": "f4ba56e5883b8a128dbeb4c6b89ceea9d9c5b09b",
+   "sha1_en": "41a5b347524abcb4ea0d3029d51923c86d085008"
+  },
+  {
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb",
    "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python_en.ipynb",
-   "sha1_fr": "afa2a37fe4c202d335a97c998869285a36ce644e",
-   "sha1_en": "676ec670e810bbf4baea233e434235845f5691c2",
-   "sources_sha1_fr": "6f519478eeef25d3112dfd87fcfd1160966b185e",
-   "sources_sha1_en": "f787a71e70d710da4cb9bb47e2d076abc60ef526"
+   "sha1_fr": "deac0c022ee258318c7eb6069a3fdda44e65888b",
+   "sha1_en": "99ce0eef45c3de313f1644e4b73505f3366f9f5c",
+   "sources_sha1_fr": "2af0ced2243d66cbef810106d163fd591798b9f8",
+   "sources_sha1_en": "9e4a495338bfd7c68923ad04db87793b5e6d8fe4"
   },
   {
    "kind": "notebook",
@@ -2123,19 +2137,19 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb",
    "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python_en.ipynb",
-   "sha1_fr": "a31477e5bdbfe9d898e5bca84bf549f6a37bcaf1",
+   "sha1_fr": "c16e641749b2099897bfac8e8b39d6c073a597b7",
    "sha1_en": "92888f0913fbc672a99c203d126eeb9dd42551d2",
-   "sources_sha1_fr": "63e0f3e18075e02b39841f445029a51b81151a99",
+   "sources_sha1_fr": "6cf383265b56886eb6c4dd411f2885a08c786e1f",
    "sources_sha1_en": "af1c198cd98378978b0f454ec8f461a646d4ec74"
   },
   {
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python.ipynb",
    "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python_en.ipynb",
-   "sha1_fr": "c4ddf3abbc746c536a27d802683d0a964ed7410a",
-   "sha1_en": "ebd0a8bdf5321d2f62fb45910ad539f4dd954c90",
-   "sources_sha1_fr": "dc000da8cdcbce1a8bb431584c4f0d16d2768773",
-   "sources_sha1_en": "82d524d0cbe8c8b8c1720b0e3378d562397cc605"
+   "sha1_fr": "3e85ff83776084393c4656ee800aed69fae5f883",
+   "sha1_en": "7bf2b32cc9a5c0b00ee8638a36ea8ec6198896f7",
+   "sources_sha1_fr": "3cf65e1205dbb14476e87ce74959f17f606d1c96",
+   "sources_sha1_en": "908c28d4e77dcde3150465a3dfe8761c020e256e"
   },
   {
    "kind": "lean",
@@ -2715,8 +2729,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SheafCohomology/Godement.lean",
    "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SheafCohomology/Godement_en.lean",
-   "sha1_fr": "1b133c49bac8f7317710c211089df937f08c9ba6",
-   "sha1_en": "258686671fccac44e4bc8ea629ad351826073525"
+   "sha1_fr": "1f26217bf19895f60845686fa9da1db6b944b71f",
+   "sha1_en": "a478e5f5892a9317f046f5f0a4afdafd7d44ab52"
   },
   {
    "kind": "lean",
@@ -2904,8 +2918,8 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/README.md",
    "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/README.en.md",
-   "sha1_fr": "ad56da000e2bb7ce1c0ac070da376dcfb5dbbf75",
-   "sha1_en": "9db702573bf62cd7ad4efa4c31ea99c94c0fa500"
+   "sha1_fr": "663a1f416515ce4f3f87cfbe8f06883b2c1b0305",
+   "sha1_en": "bf126355560e30221386e699b56057d675d426af"
   },
   {
    "kind": "lean",
@@ -3401,8 +3415,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/Search/search_lean/Astar.lean",
    "en": "MyIA.AI.Notebooks/Search/search_lean/Astar_en.lean",
-   "sha1_fr": "e4ee7528338fada458d03828081769789b7896df",
-   "sha1_en": "2830a628a049ec5a104030c9b6ecdaa4be0d26e2"
+   "sha1_fr": "2a3c9391159cd9febccd0ed1243dcd3e6a155ffe",
+   "sha1_en": "3a75df953df9454d15d06207ec40387c6efe5eb3"
   },
   {
    "kind": "lean",
@@ -3448,6 +3462,20 @@
   },
   {
    "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/Search/search_lean/Astar/SearchState.lean",
+   "en": "MyIA.AI.Notebooks/Search/search_lean/Astar/SearchState_en.lean",
+   "sha1_fr": "9e08792c8ab939ed61e1179a78f0320add77529b",
+   "sha1_en": "aa546f15285ae55472c64973f79af2b021a64530"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/Search/search_lean/Astar/Termination.lean",
+   "en": "MyIA.AI.Notebooks/Search/search_lean/Astar/Termination_en.lean",
+   "sha1_fr": "4f9785b561364dbf1a600c17fedbdbc514524b9c",
+   "sha1_en": "429b67dd8cd8fc06a4f9d394c4a8b9788e448ec8"
+  },
+  {
+   "kind": "lean",
    "fr": "MyIA.AI.Notebooks/Search/search_lean/Szpiro.lean",
    "en": "MyIA.AI.Notebooks/Search/search_lean/Szpiro_en.lean",
    "sha1_fr": "944a68a1a59bf2e4b84ecca245d3b78e9d3f1f87",
@@ -3457,8 +3485,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku.lean",
    "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku_en.lean",
-   "sha1_fr": "763ee10fda8f4d4cb25a056eda40c5523aa1a3b8",
-   "sha1_en": "61e467322b580f638b17f9035c3f6e213fe81713"
+   "sha1_fr": "60d827be594a7282e4d255d7741b38995e8befb6",
+   "sha1_en": "a7c26abe3170b79f91d83c86b41465d712339f91"
   },
   {
    "kind": "lean",
@@ -3494,6 +3522,13 @@
    "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/ExactCover_en.lean",
    "sha1_fr": "850e175952b7095581c45a6e3cb6196eac028516",
    "sha1_en": "e5e165654283cc51eb75c09e4d8ee30d1cf89c0e"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/FinnedFish.lean",
+   "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/FinnedFish_en.lean",
+   "sha1_fr": "b418f139b8581ea9c2a4e8ac8132b8be8f419fe5",
+   "sha1_en": "1b102f08e8faf15d97116da108249d8cc339557b"
   },
   {
    "kind": "lean",
@@ -3744,8 +3779,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples/MathLibExamples/CartierMillerIdentity.lean",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples/MathLibExamples/CartierMillerIdentity_en.lean",
-   "sha1_fr": "86d9504c2b4a01562edab71bbec9445c8711f90a",
-   "sha1_en": "fee95446fd9620d85ead3e08245190bdff972180"
+   "sha1_fr": "c956f05947a44a91d1b1a5335c7400fa3b5fffbe",
+   "sha1_en": "a8e038256611589f78ec781529039c705598d984"
   },
   {
    "kind": "lean",
@@ -3763,17 +3798,24 @@
   },
   {
    "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples/MathLibExamples/CartierMillerSection.lean",
+   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples/MathLibExamples/CartierMillerSection_en.lean",
+   "sha1_fr": "e324f933fe872c4f0a963fe30fdfff3f4e855a23",
+   "sha1_en": "b6c2426a308b4d6c6e1f9ce66303815e4221d76e"
+  },
+  {
+   "kind": "lean",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples/MathLibExamples/CartierMillerSerre.lean",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples/MathLibExamples/CartierMillerSerre_en.lean",
-   "sha1_fr": "9c4b3db9178a01a74bfa14362b1d1c068a6cb71e",
-   "sha1_en": "fae1149413edaeb14b4b51f5c0cdb4b534283155"
+   "sha1_fr": "577cf451547a76038d3ccf7b3745b1400ddb0566",
+   "sha1_en": "2301f914fe870b6e33a674ddd3c59b537dba3263"
   },
   {
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples/MathLibExamples/CartierMillerTrace.lean",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples/MathLibExamples/CartierMillerTrace_en.lean",
-   "sha1_fr": "214f48668d36ef41470bb178c3ef4633aafd741d",
-   "sha1_en": "0d80fb2c4e59246bd4ea93980c0b4e3b8284546b"
+   "sha1_fr": "522ae6eb0f366c085d67f4a462605a147dab458b",
+   "sha1_en": "d509ad1f9fd8371aed2691f0fabc124dfaf887df"
   },
   {
    "kind": "lean",
@@ -3800,7 +3842,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples/README.md",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples/README.en.md",
-   "sha1_fr": "39a8c9744cf154be1402dafa4974d756bdc2860c",
+   "sha1_fr": "64b0a1071358666c5f08c867c1257bc273de3c43",
    "sha1_en": "39403f58eee15043c5d1bfb1b6b13d5bef748ac2"
   },
   {
@@ -3989,7 +4031,7 @@
  "counts": {
   "notebook": 29,
   "readme": 96,
-  "lean": 436
+  "lean": 442
  },
  "orphans_en": [
   "MyIA.AI.Notebooks/GameTheory/minimax_lean/Minimax.en.md",

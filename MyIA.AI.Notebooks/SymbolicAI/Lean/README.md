@@ -2,9 +2,9 @@
 
 <!-- CATALOG-STATUS
 series: SymbolicAI-Lean
-pedagogical_count: 75
-breakdown: Lean=75
-maturity: BETA=68, ALPHA=5, DRAFT=2
+pedagogical_count: 61
+breakdown: Lean=61
+maturity: BETA=54, ALPHA=5, DRAFT=2
 -->
 
 [← SemanticWeb](../SemanticWeb/README.md) | [↑ SymbolicAI](../README.md) | [Planners →](../Planners/README.md)

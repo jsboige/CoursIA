@@ -1,8 +1,8 @@
 <!-- CATALOG-STATUS
 series: SymbolicAI-SMT
-pedagogical_count: 84
-breakdown: SMT=84
-maturity: BETA=83, DRAFT=1
+pedagogical_count: 0
+breakdown: 
+maturity: 
 -->
 
 # SMT - Satisfiability Modulo Theories

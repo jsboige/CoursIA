@@ -1,66 +1,66 @@
 # Tableau de santé du dépôt — snapshot dérivé du catalogue
 
-> Snapshot statique généré depuis `COURSE_CATALOG.generated.json` (date catalogue : **2026-12-30**).
+> Snapshot statique généré depuis `COURSE_CATALOG.generated.json` (date catalogue : **2027-01-02**).
 > Ce fichier **n'est pas maintenu à la main** : il est dérivé du catalogue (acceptance #4 de #4210).
 > Pour le régénérer : `python scripts/notebook_tools/generate_health_dashboard.py`.
 
-**3084** notebooks référencés au catalogue.
+**3233** notebooks référencés au catalogue.
 
 ## État global
 
 | Statut | Count | % |
 |--------|-------|---|
-| READY | 2735 | 88.7% |
-| DEMO | 346 | 11.2% |
-| BROKEN | 2 | 0.1% |
+| READY | 2856 | 88.3% |
+| DEMO | 374 | 11.6% |
+| BROKEN | 3 | 0.1% |
 
 ## Exigences d'environnement (badges)
 
 | Exigence | Notebooks concernés |
 |----------|---------------------|
-| **local** (exécutable sans GPU/cloud/WSL) | 2276 |
-| WSL requis | 151 |
-| GPU requis | 276 |
-| Cloud requis (QC / GenAI Docker) | 190 |
-| API key requise | 304 |
+| **local** (exécutable sans GPU/cloud/WSL) | 2417 |
+| WSL requis | 142 |
+| GPU requis | 282 |
+| Cloud requis (QC / GenAI Docker) | 192 |
+| API key requise | 314 |
 
 ## Distribution par série
 
 | Série | READY | DEMO | BROKEN | Total | % READY |
 |-------|-------|------|--------|-------|---------|
 | CaseStudies | 11 | 2 | 0 | 13 | 85% |
-| GameTheory | 295 | 30 | 0 | 325 | 91% |
-| GenAI | 327 | 62 | 2 | 391 | 84% |
-| IIT | 191 | 20 | 0 | 211 | 91% |
-| ML | 281 | 25 | 0 | 306 | 92% |
-| NLP | 23 | 2 | 0 | 25 | 92% |
-| Probas | 128 | 6 | 0 | 134 | 96% |
-| QuantConnect | 161 | 25 | 0 | 186 | 87% |
-| SciencesCalcul | 628 | 89 | 0 | 718 | 87% |
-| Search | 232 | 31 | 0 | 263 | 88% |
-| Sudoku | 57 | 13 | 0 | 70 | 81% |
-| SymbolicAI | 392 | 35 | 0 | 427 | 92% |
+| GameTheory | 300 | 31 | 0 | 331 | 91% |
+| GenAI | 338 | 65 | 3 | 406 | 83% |
+| IIT | 208 | 26 | 0 | 234 | 89% |
+| ML | 284 | 27 | 0 | 311 | 91% |
+| NLP | 24 | 2 | 0 | 26 | 92% |
+| Probas | 133 | 6 | 0 | 139 | 96% |
+| QuantConnect | 163 | 25 | 0 | 188 | 87% |
+| SciencesCalcul | 710 | 108 | 0 | 818 | 87% |
+| Search | 235 | 31 | 0 | 266 | 88% |
+| Sudoku | 58 | 12 | 0 | 70 | 83% |
+| SymbolicAI | 383 | 33 | 0 | 416 | 92% |
 | cross-series | 9 | 6 | 0 | 15 | 60% |
 
 ## Kernels
 
 | Kernel | Count |
 |--------|-------|
-| Python 3 | 1259 |
-| .NET (C#) | 735 |
-| Rust | 501 |
-| Python3 | 165 |
+| Python 3 | 1268 |
+| .NET (C#) | 795 |
+| Rust | 552 |
+| Python3 | 183 |
 | Python 3 (ipykernel) | 85 |
 | Lean 4 (WSL) | 71 |
-| .Net-Csharp | 60 |
+| .Net-Csharp | 68 |
 | Python 3.13 (coursia-argumentanalysis, ArgumentAnalysis) | 39 |
 | Python (coursia-ml-training) | 22 |
 | Python 3 (coursia-ml-training) | 15 |
 | coursia-ml-training | 13 |
 | Python 3 (WSL) | 6 |
 | Python 3.13.x (CPython canonique serie Lean) | 6 |
+| Python 3 (venv projet) | 6 |
 | Python 3 (PyPhi/IIT) | 5 |
-| Python 3 (venv projet) | 5 |
 | Python 3.9 (PyPhi/IIT) | 4 |
 | Python3-Lean | 4 |
 | Python 3.13.x (CPython canonique série Lean) | 4 |
@@ -84,7 +84,9 @@
 | .venv | 2 |
 | Python 3 (c820) | 1 |
 | Lean (WSL) | 1 |
+| Lean 4 (WSL, formal-papers arXiv:1010.5595) | 1 |
 | rust | 1 |
+| Jovox310 | 1 |
 | CoursIA MAF | 1 |
 | Python (dia-tts) | 1 |
 | Python 3.10 (acestep) | 1 |
@@ -114,23 +116,24 @@
 | Foundation-Py-Default | 1 |
 | Python 3.13 (coursia-py313) | 1 |
 | .NET | 1 |
+| Lean 4 (WSL, conway-build) | 1 |
 | Python 3.11 (PhysiqueML-14) | 1 |
 | .venv (3.14.3) | 1 |
 | .NET(C#) | 1 |
 | Python3-Wsl | 1 |
 | Lean 4 (WSL, grothendieck-16200) | 1 |
 | Python 3 (leandojo-v2) | 1 |
-| Lean 4 (WSL, conway-build) | 1 |
 | .venv (3.12.3) | 1 |
 | cours-ia | 1 |
 | Python 3 (SC-16 Concrete, WSL) | 1 |
 | Python 3 (smartcontracts) | 1 |
 
-## BROKEN (2 — à traiter en priorité)
+## BROKEN (3 — à traiter en priorité)
 
 | Série | Notebook | Maturité | Dernière validation |
 |-------|----------|----------|---------------------|
-| GenAI | Notebook de travail | TEMPLATE | 2026-12-18 |
+| GenAI | Notebook de travail | TEMPLATE | 2027-01-02 |
+| GenAI | Notebook de travail | TEMPLATE | 2027-01-02 |
 | GenAI | Notebook de travail | TEMPLATE | 2026-12-18 |
 
 ## Voir aussi

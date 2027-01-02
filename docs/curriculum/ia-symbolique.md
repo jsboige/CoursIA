@@ -20,10 +20,10 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 
 | Métrique | Valeur |
 |----------|--------|
-| Notebooks | 457 |
+| Notebooks | 446 |
 | PRODUCTION | 0 |
-| BETA | 439 |
-| ALPHA | 18 |
+| BETA | 427 |
+| ALPHA | 19 |
 
 ## ML/ApprentissageSymbolique (35 notebooks)
 
@@ -71,7 +71,7 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 |---|----------|----------|------------|
 | 1 | [Configuration de l'environnement C#](../../MyIA.AI.Notebooks/SymbolicAI/OR-tools-Stiegler.ipynb) | BETA | Oui |
 
-## SymbolicAI/ArgumentAnalysis (82 notebooks)
+## SymbolicAI/ArgumentAnalysis (84 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
@@ -123,40 +123,42 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 | 46 | [Complaisance auditée : une réponse change-t-elle pour…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06d-Complaisance-Auditee-Python.ipynb) | BETA | Non |
 | 47 | [06e — Boucle révisable en Python](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06e-Boucle-Revisable-Python.ipynb) | BETA | Oui |
 | 48 | [Révision propagée : de Tweety au JTMS et au…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06f-Revision-Propagated-Python.ipynb) | BETA | Oui |
-| 49 | [Évidences résiduelles : présence, identification et…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06g-Evidences-Residuelles-Python.ipynb) | BETA | Oui |
-| 50 | [Évidences résiduelles : présence, identification et…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06g-Evidences-Residuelles-Rust.ipynb) | BETA | Oui |
-| 51 | [Deux paradigmes d'orchestration](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07-Orchestration-Python.ipynb) | BETA | Non |
-| 52 | [Le bus de communication multi-agents en C#](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07b-Communication-Channels-CSharp.ipynb) | BETA | Oui |
-| 53 | [Le bus de communication multi-agents — le contrat,…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07b-Communication-Channels-Python.ipynb) | BETA | Oui |
-| 54 | [Le bus de communication multi-agents — le contrat,…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07b-Communication-Channels-Rust.ipynb) | BETA | Oui |
-| 55 | [Orchestration d’un débat : comparer sept modes par le…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07c-Orchestration-Modes-CSharp.ipynb) | BETA | Oui |
-| 56 | [Orchestration d'un debat : arbitrer entre sept…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07c-Orchestration-Modes-Python.ipynb) | BETA | Oui |
-| 57 | [Orchestration d'un debat : arbitrer entre sept…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07c-Orchestration-Modes-Rust.ipynb) | BETA | Oui |
-| 58 | [Argumentation-07d — Enquête Sherlock, Watson et…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07d-Enquete-Sherlock-Watson-Moriarty-Python.ipynb) | BETA | Non |
-| 59 | [Argumentation-07d — Enquête Sherlock, Watson et…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07d-Enquete-Sherlock-Watson-Moriarty-Rust.ipynb) | BETA | Oui |
-| 60 | [Capstone d'intégration (baseline 0-shot vs pipeline)](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb) | BETA | Non |
-| 61 | [Analyse rhétorique collaborative par agents IA —…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08b-Executor-Python.ipynb) | BETA | Non |
-| 62 | [Interface de configuration et préparation du texte](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08c-UI-Configuration-Python.ipynb) | BETA | Oui |
-| 63 | [Restitution en 3 actes — scaffold déterministe,…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08d-Restitution-3-Actes-Python.ipynb) | BETA | Non |
-| 64 | [ArgumentProfile : la fiche d'identité…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08e-Argument-Profile-Python.ipynb) | BETA | Non |
-| 65 | [Synthèse multidimensionnelle — le catalogue light /…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08f-Synthese-Multidimensionnelle-Python.ipynb) | BETA | Oui |
-| 66 | [Garde-fous de pipeline LLM : le contrat d'échec de l'AI…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Python.ipynb) | BETA | Oui |
-| 67 | [Garde-fous de pipeline LLM : le contrat d'échec de l'AI…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb) | BETA | Non |
-| 68 | [Privacy d'export et minage de motifs — opaque_id,…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-10-Privacy-Export-Python.ipynb) | BETA | Oui |
-| 69 | [Argumentation-11 — Protocole de débat et sécurité](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-11-Debate-Protocol-Safety-Python.ipynb) | BETA | Non |
-| 70 | [Détection symbolique de sophismes — l'étage symbolique…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-12-Fallacy-Rules-Symboliques-Python.ipynb) | BETA | Oui |
-| 71 | [Gouvernance multi-agents : scrutins, protocoles, choix…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-13-Gouvernance-Multi-Agents-Python.ipynb) | BETA | Oui |
-| 72 | [Logique typée d'ordre supérieur : le modèle propose, la…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-14-Logique-Elpi-Verification-Python.ipynb) | BETA | Oui |
-| 73 | [Graphes d'argumentation datés — l'instrument $G_t^{arg}…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-Obs-01-Graphes-Dates-Python.ipynb) | BETA | Oui |
-| 74 | [Observatoire des formes relationnelles — Cas 1](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-Obs-02-Initiation-Python.ipynb) | BETA | Oui |
-| 75 | [Strate 6 : le banc de recollement](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-Obs-03-Recollement-Lectures-Python.ipynb) | BETA | Oui |
-| 76 | [Strate 6 : le recollement sur lectures réellement…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-Obs-04-Recollement-Strate6-Python.ipynb) | BETA | Oui |
-| 77 | [Ontologie AIF.owl — l'architecture Argumentum des…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-Onto-01-AIF-OWL2-CSharp.ipynb) | BETA | Oui |
-| 78 | [Ontologie AIF.owl — l'architecture Argumentum des…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-Onto-01-AIF-OWL2-Python.ipynb) | BETA | Oui |
-| 79 | [Ontologie AIF.owl — l'architecture Argumentum des…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-Onto-01-AIF-OWL2-Rust.ipynb) | BETA | Non |
-| 80 | [Liens croisés crossLink et attaques AIF du CSV…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-Onto-02-CrossLinks-CSV-Python.ipynb) | BETA | Oui |
-| 81 | [Ontologie des vertus argumentatives — le pôle miroir…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-Onto-03-Vertus-SKOS-Python.ipynb) | BETA | Oui |
-| 82 | [I2 — Génération de contre-arguments par raisonnement…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/groupe-I2-contre-arguments-aspic/I2_Contre_arguments_ASPIC.ipynb) | BETA | Oui |
+| 49 | [Évidences résiduelles : présence, identification et…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06g-Evidences-Residuelles-CSharp.ipynb) | BETA | Oui |
+| 50 | [Évidences résiduelles : présence, identification et…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06g-Evidences-Residuelles-Python.ipynb) | BETA | Oui |
+| 51 | [Évidences résiduelles : présence, identification et…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06g-Evidences-Residuelles-Rust.ipynb) | BETA | Oui |
+| 52 | [Deux paradigmes d'orchestration](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07-Orchestration-Python.ipynb) | BETA | Non |
+| 53 | [Le bus de communication multi-agents en C#](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07b-Communication-Channels-CSharp.ipynb) | BETA | Oui |
+| 54 | [Le bus de communication multi-agents — le contrat,…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07b-Communication-Channels-Python.ipynb) | BETA | Oui |
+| 55 | [Le bus de communication multi-agents — le contrat,…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07b-Communication-Channels-Rust.ipynb) | BETA | Oui |
+| 56 | [Orchestration d’un débat : comparer sept modes par le…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07c-Orchestration-Modes-CSharp.ipynb) | BETA | Oui |
+| 57 | [Orchestration d'un debat : arbitrer entre sept…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07c-Orchestration-Modes-Python.ipynb) | BETA | Oui |
+| 58 | [Orchestration d'un debat : arbitrer entre sept…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07c-Orchestration-Modes-Rust.ipynb) | BETA | Oui |
+| 59 | [Argumentation-07d — Enquête Sherlock, Watson et…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07d-Enquete-Sherlock-Watson-Moriarty-Python.ipynb) | ALPHA | Non |
+| 60 | [Argumentation-07d — Enquête Sherlock, Watson et…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07d-Enquete-Sherlock-Watson-Moriarty-Rust.ipynb) | BETA | Oui |
+| 61 | [Capstone d'intégration (baseline 0-shot vs pipeline)](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-Capstone-Python.ipynb) | BETA | Non |
+| 62 | [Analyse rhétorique collaborative par agents IA —…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08b-Executor-Python.ipynb) | BETA | Non |
+| 63 | [Interface de configuration et préparation du texte](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08c-UI-Configuration-Python.ipynb) | BETA | Oui |
+| 64 | [Restitution en 3 actes — scaffold déterministe,…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08d-Restitution-3-Actes-Python.ipynb) | BETA | Non |
+| 65 | [ArgumentProfile : la fiche d'identité…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08e-Argument-Profile-Python.ipynb) | BETA | Non |
+| 66 | [Synthèse multidimensionnelle — le catalogue light /…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08f-Synthese-Multidimensionnelle-Python.ipynb) | BETA | Oui |
+| 67 | [Garde-fous de pipeline LLM : le contrat d'échec de l'AI…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Python.ipynb) | BETA | Oui |
+| 68 | [Garde-fous de pipeline LLM : le contrat d'échec de l'AI…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb) | BETA | Non |
+| 69 | [Privacy d'export et minage de motifs — opaque_id,…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-10-Privacy-Export-Python.ipynb) | BETA | Oui |
+| 70 | [Argumentation-11 — Protocole de débat et sécurité](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-11-Debate-Protocol-Safety-Python.ipynb) | BETA | Non |
+| 71 | [Détection symbolique de sophismes — l'étage symbolique…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-12-Fallacy-Rules-Symboliques-Python.ipynb) | BETA | Oui |
+| 72 | [Gouvernance multi-agents : scrutins, protocoles, choix…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-13-Gouvernance-Multi-Agents-Python.ipynb) | BETA | Oui |
+| 73 | [Logique typée d'ordre supérieur : le modèle propose, la…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-14-Logique-Elpi-Verification-Python.ipynb) | BETA | Oui |
+| 74 | [Logique typée d'ordre supérieur : un petit moteur ELPI…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-14b-Logique-Elpi-Verification-From-Scratch-CSharp.ipynb) | BETA | Non |
+| 75 | [Graphes d'argumentation datés — l'instrument $G_t^{arg}…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-Obs-01-Graphes-Dates-Python.ipynb) | BETA | Oui |
+| 76 | [Observatoire des formes relationnelles — Cas 1](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-Obs-02-Initiation-Python.ipynb) | BETA | Oui |
+| 77 | [Strate 6 : le banc de recollement](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-Obs-03-Recollement-Lectures-Python.ipynb) | BETA | Oui |
+| 78 | [Strate 6 : le recollement sur lectures réellement…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-Obs-04-Recollement-Strate6-Python.ipynb) | BETA | Oui |
+| 79 | [Ontologie AIF.owl — l'architecture Argumentum des…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-Onto-01-AIF-OWL2-CSharp.ipynb) | BETA | Oui |
+| 80 | [Ontologie AIF.owl — l'architecture Argumentum des…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-Onto-01-AIF-OWL2-Python.ipynb) | BETA | Oui |
+| 81 | [Ontologie AIF.owl — l'architecture Argumentum des…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-Onto-01-AIF-OWL2-Rust.ipynb) | BETA | Non |
+| 82 | [Liens croisés crossLink et attaques AIF du CSV…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-Onto-02-CrossLinks-CSV-Python.ipynb) | BETA | Oui |
+| 83 | [Ontologie des vertus argumentatives — le pôle miroir…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-Onto-03-Vertus-SKOS-Python.ipynb) | BETA | Oui |
+| 84 | [I2 — Génération de contre-arguments par raisonnement…](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/groupe-I2-contre-arguments-aspic/I2_Contre_arguments_ASPIC.ipynb) | BETA | Oui |
 
 ## SymbolicAI/Clips (2 notebooks)
 
@@ -165,7 +167,7 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 | 1 | [Règles exactes vs appartenance floue](../../MyIA.AI.Notebooks/SymbolicAI/Clips/CLIPS-01-Regles-Exactes-Versus-Appartenance-Floue-Python.ipynb) | BETA | Oui |
 | 2 | [Facteurs de certitude : propager une confiance le long…](../../MyIA.AI.Notebooks/SymbolicAI/Clips/CLIPS-02-Facteurs-De-Certitude-Python.ipynb) | BETA | Oui |
 
-## SymbolicAI/Lean (73 notebooks)
+## SymbolicAI/Lean (59 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
@@ -193,55 +195,41 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 | 22 | [Lean-12 : Le Théorème de Sensibilité (Huang 2019)](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-12-Sensitivity-Theorem-Lean-Python.ipynb) | BETA | Non |
 | 23 | [Lean-12b — Théorème de Sensibilité de Huang (companion…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-12b-Sensitivity-Theorem-Lean.ipynb) | BETA | Non |
 | 24 | [Lean-12c : algèbre TPR — binding, unbinding et…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-12c-Tensor-Product-Representations-Lean.ipynb) | BETA | Non |
-| 25 | [Lean-13 : Le Théorème de Kochen-Specker (Cabello 18…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13-Kochen-Specker-Lean-Python.ipynb) | BETA | Non |
-| 26 | [Lean-13b : la borne de Tsirelson — digestion formelle…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13b-CHSH-Tsirelson-Lean.ipynb) | BETA | Non |
-| 27 | [Lean-13c : la saturation de Tsirelson — le témoin de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13c-CHSH-Landau-Saturation-Lean.ipynb) | BETA | Non |
-| 28 | [Lean-13d : du CHSH au libre arbitre — la route…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13d-CHSH-Indeterminisme-Lean.ipynb) | BETA | Non |
-| 29 | [Lean-13e : Le Théorème du Libre Arbitre (Conway-Kochen)](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb) | BETA | Non |
-| 30 | [Lean-13f : Corrélation de Bell du vide — OQP 12](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13f-Correlation-Bell-Vide-Lean-Python.ipynb) | BETA | Non |
-| 31 | [Lean-13g : CGLMP — les mesures optimales sur états…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13g-CGLMP-Mesures-Optimales-Lean-Python.ipynb) | BETA | Non |
-| 32 | [Lean-13h : Maps PPT et la borne 2(d−1) — OQP 38](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13h-Maps-PPT-Borne-Lean-Python.ipynb) | BETA | Non |
-| 33 | [Lean-13i : Jeux non locaux — après CHSH, I3322 et le…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13i-JeuxNonLocaux-I3322-Lean-Python.ipynb) | BETA | Non |
-| 34 | [Lean-15 : Grothendieck en images (twin C# .NET)](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-CSharp.ipynb) | ALPHA | Non |
-| 35 | [Lean-15 : Grothendieck en images](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-Python.ipynb) | ALPHA | Non |
-| 36 | [Lean-15b : Monodromie et groupe fondamental — le plan…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15b-Monodromie-Groupe-Fondamental-Lean-Python.ipynb) | BETA | Non |
-| 37 | [Lean-16 - Conway, l'homme et l'oeuvre (jumeau C#)](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-CSharp.ipynb) | BETA | Non |
-| 38 | [Lean-16 - Conway, l'homme et l'oeuvre](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb) | BETA | Non |
-| 39 | [Lean-16 - Conway, l'homme et l'oeuvre (jumeau Rust)](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Rust.ipynb) | BETA | Non |
-| 40 | [Lean-16b : FRACTRAN, la machine universelle de Conway,…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16b-Conway-FRACTRAN-Lean.ipynb) | BETA | Non |
-| 41 | [Lean-17 : le pont Conway — du Game of Life à la théorie…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-CSharp.ipynb) | BETA | Non |
-| 42 | [Lean-17 : le pont Conway — du Game of Life (16) à la…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb) | BETA | Non |
-| 43 | [Lean-19 : Detection MIMO par index de comptage -- banc…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-CSharp.ipynb) | BETA | Non |
-| 44 | [Lean-19 : Detection MIMO par index de comptage -- banc…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Python.ipynb) | BETA | Non |
-| 45 | [Lean-19b : Borne de Chernoff pour le BSC -- extension…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19b-Borne-Chernoff-CSharp.ipynb) | BETA | Non |
-| 46 | [Lean-19b : Borne de Chernoff pour le BSC -- extension…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19b-Borne-Chernoff-Python.ipynb) | BETA | Non |
-| 47 | [Lean-19b : Borne de Chernoff pour le BSC -- extension…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19b-Borne-Chernoff-Rust.ipynb) | BETA | Non |
-| 48 | [Lean-19c : borne de Bernstein pour le BSC (C#)](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19c-Borne-Bernstein-CSharp.ipynb) | BETA | Non |
-| 49 | [Lean-19c : borne de Bernstein pour le BSC (Python)](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19c-Borne-Bernstein-Python.ipynb) | BETA | Non |
-| 50 | [Lean-19c : borne de Bernstein pour le BSC (Rust)](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19c-Borne-Bernstein-Rust.ipynb) | BETA | Non |
-| 51 | [Lean-19d — Inférence bayésienne Beta-Binomial (C#)](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19d-Inference-Bayesian-Beta-Binomial-CSharp.ipynb) | ALPHA | Non |
-| 52 | [Lean-19d — Inférence bayésienne Beta-Binomial (Python)](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19d-Inference-Bayesian-Beta-Binomial-Python.ipynb) | ALPHA | Non |
-| 53 | [Lean-20 : Capstone — digérer le travail formel de Tao…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb) | BETA | Non |
-| 54 | [Lean-20 : Capstone — digérer le travail formel de Tao…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb) | BETA | Non |
-| 55 | [Lean-21 : Capstone — escalier vers la sous-série MIMO…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-21-Capstone-MIMO-Python.ipynb) | ALPHA | Non |
-| 56 | [Lean-26 : Hommage à James R. Munkres — le cours 18.901…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-26-Munkres-Tribute-Lean.ipynb) | BETA | Non |
-| 57 | [Lean-27 : coloration d'arêtes et conjecture de Tutte —…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-27-EdgeColoring-Tutte-Lean.ipynb) | BETA | Non |
-| 58 | [Lean-28 : Le problème de Hopf sur S⁶ — digestion d'une…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-28-Complex-Structure-S6-Python.ipynb) | BETA | Non |
-| 59 | [Capstone Langlands — l'escalier : de la forme calculée…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-CSharp.ipynb) | BETA | Non |
-| 60 | [Capstone Langlands — l'escalier : de la forme calculée…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb) | BETA | Non |
-| 61 | [Capstone Langlands — l'escalier : de la forme calculée…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Rust.ipynb) | BETA | Non |
-| 62 | [Lean-33 : espaces de Schwartz — décroissance et…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb) | BETA | Non |
-| 63 | [Lean-36 : structures mathematiques finies — l'Annexe A…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-36-Structures-Finies-MUH-Lean.ipynb) | BETA | Non |
-| 64 | [Lean-37 : Capstone — la sous-série « Serre 100 »](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-37-Capstone-Serre100-Python.ipynb) | BETA | Non |
-| 65 | [Lean-39 : Capstone — la sous-série « GOL »](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb) | BETA | Non |
-| 66 | [Lean-42 — La conjecture de Poincaré en Lean : ce que…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-42-Poincare-Conjecture-Python.ipynb) | BETA | Non |
-| 67 | [Lean-44 — La trace de Frobenius de la courbe y² = x³ +…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-44-Trace-Frobenius-1728-Lean.ipynb) | BETA | Non |
-| 68 | [Lean-45 — Spécification exécutable : un interpréteur…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-45-Specification-Executable-Interpreteur-Certifie-Lean-Python.ipynb) | BETA | Non |
-| 69 | [Lean-46 — La conjecture de Vaught tombe : ensemble…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-46-Conjecture-De-Vaught-Python.ipynb) | BETA | Non |
-| 70 | [Lean-46 — La conjecture de Vaught tombe : ensemble…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-46-Conjecture-De-Vaught-Rust.ipynb) | BETA | Non |
-| 71 | [Lean-47 — Ultrafiltres : de Tao à Sheydvasser, et ce…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-47-Ultrafiltres-Tao-Sheydvasser-Python.ipynb) | BETA | Non |
-| 72 | [Lean-47 — Ultrafiltres : de Tao à Sheydvasser, et ce…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-47-Ultrafiltres-Tao-Sheydvasser-Rust.ipynb) | BETA | Non |
-| 73 | [Lean-48 — MORPH : compiler un proof-sketch vers Lean 4,…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-48-MORPH-Compilateur-De-Proofs-Lean-Python.ipynb) | BETA | Non |
+| 25 | [Lean-15 : Grothendieck en images (twin C# .NET)](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-CSharp.ipynb) | ALPHA | Non |
+| 26 | [Lean-15 : Grothendieck en images](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-Python.ipynb) | ALPHA | Non |
+| 27 | [Lean-15b : Monodromie et groupe fondamental — le plan…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15b-Monodromie-Groupe-Fondamental-Lean-Python.ipynb) | BETA | Non |
+| 28 | [Lean-16 - Conway, l'homme et l'oeuvre (jumeau C#)](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-CSharp.ipynb) | BETA | Non |
+| 29 | [Lean-16 - Conway, l'homme et l'oeuvre](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb) | BETA | Non |
+| 30 | [Lean-16 - Conway, l'homme et l'oeuvre (jumeau Rust)](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Rust.ipynb) | BETA | Non |
+| 31 | [Lean-16b : FRACTRAN, la machine universelle de Conway,…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16b-Conway-FRACTRAN-Lean.ipynb) | BETA | Non |
+| 32 | [Lean-17 : le pont Conway — du Game of Life à la théorie…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-CSharp.ipynb) | BETA | Non |
+| 33 | [Lean-17 : le pont Conway — du Game of Life (16) à la…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb) | BETA | Non |
+| 34 | [Lean-19 : Detection MIMO par index de comptage -- banc…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-CSharp.ipynb) | BETA | Non |
+| 35 | [Lean-19 : Detection MIMO par index de comptage -- banc…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Python.ipynb) | BETA | Non |
+| 36 | [Lean-19 : Detection MIMO par index de comptage -- banc…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Rust.ipynb) | BETA | Non |
+| 37 | [Lean-19d — Inférence bayésienne Beta-Binomial (C#)](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19d-Inference-Bayesian-Beta-Binomial-CSharp.ipynb) | ALPHA | Non |
+| 38 | [Lean-19d — Inférence bayésienne Beta-Binomial (Python)](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19d-Inference-Bayesian-Beta-Binomial-Python.ipynb) | ALPHA | Non |
+| 39 | [Lean-20 : Capstone — digérer le travail formel de Tao…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb) | BETA | Non |
+| 40 | [Lean-20 : Capstone — digérer le travail formel de Tao…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb) | BETA | Non |
+| 41 | [Lean-20 : Capstone — digérer le travail formel de Tao…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Rust.ipynb) | BETA | Non |
+| 42 | [Lean-21 : Capstone — escalier vers la sous-série MIMO…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-21-Capstone-MIMO-Python.ipynb) | ALPHA | Non |
+| 43 | [Lean-26 : Hommage à James R. Munkres — le cours 18.901…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-26-Munkres-Tribute-Lean.ipynb) | BETA | Non |
+| 44 | [Lean-27 : coloration d'arêtes et conjecture de Tutte —…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-27-EdgeColoring-Tutte-Lean.ipynb) | BETA | Non |
+| 45 | [Lean-28 : Le problème de Hopf sur S⁶ — digestion d'une…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-28-Complex-Structure-S6-Python.ipynb) | BETA | Non |
+| 46 | [Capstone Langlands — l'escalier : de la forme calculée…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-CSharp.ipynb) | BETA | Non |
+| 47 | [Capstone Langlands — l'escalier : de la forme calculée…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb) | BETA | Non |
+| 48 | [Capstone Langlands — l'escalier : de la forme calculée…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Rust.ipynb) | BETA | Non |
+| 49 | [Lean-33 : espaces de Schwartz — décroissance et…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb) | BETA | Non |
+| 50 | [Lean-36 : structures mathematiques finies — l'Annexe A…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-36-Structures-Finies-MUH-Lean.ipynb) | BETA | Non |
+| 51 | [Lean-37 : Capstone — la sous-série « Serre 100 »](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-37-Capstone-Serre100-Python.ipynb) | BETA | Non |
+| 52 | [Lean-39 : Capstone — la sous-série « GOL »](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb) | BETA | Non |
+| 53 | [Lean-42 — La conjecture de Poincaré en Lean : ce que…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-42-Poincare-Conjecture-Python.ipynb) | BETA | Non |
+| 54 | [Lean-44 — La trace de Frobenius de la courbe y² = x³ +…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-44-Trace-Frobenius-1728-Lean.ipynb) | BETA | Non |
+| 55 | [Lean-45 — Spécification exécutable : un interpréteur…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-45-Specification-Executable-Interpreteur-Certifie-Lean-Python.ipynb) | BETA | Non |
+| 56 | [Lean-47 — Ultrafiltres : de Tao à Sheydvasser, et ce…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-47-Ultrafiltres-Tao-Sheydvasser-CSharp.ipynb) | BETA | Non |
+| 57 | [Lean-47 — Ultrafiltres : de Tao à Sheydvasser, et ce…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-47-Ultrafiltres-Tao-Sheydvasser-Python.ipynb) | BETA | Non |
+| 58 | [Lean-47 — Ultrafiltres : de Tao à Sheydvasser, et ce…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-47-Ultrafiltres-Tao-Sheydvasser-Rust.ipynb) | BETA | Non |
+| 59 | [Lean-48 — MORPH : compiler un proof-sketch vers Lean 4,…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-48-MORPH-Compilateur-De-Proofs-Lean-Python.ipynb) | BETA | Non |
 
 ## SymbolicAI/Planners (33 notebooks)
 
@@ -257,7 +245,7 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 | 8 | [Planners-3 : Recherche dans l'Espace d'États — twin C#…](../../MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb) | BETA | Oui |
 | 9 | [Planners-03-State-Space-Python - Recherche dans…](../../MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-Python.ipynb) | BETA | Oui |
 | 10 | [Planners-03-State-Space-Rust - Recherche dans l'Espace…](../../MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-Rust.ipynb) | BETA | Oui |
-| 11 | [Planners-04-Fast-Downward-Python (C#)](../../MyIA.AI.Notebooks/SymbolicAI/Planners/02-Classical/Planners-04-Fast-Downward-CSharp.ipynb) | BETA | Oui |
+| 11 | [Planners-04-Fast-Downward-CSharp - Planificateur…](../../MyIA.AI.Notebooks/SymbolicAI/Planners/02-Classical/Planners-04-Fast-Downward-CSharp.ipynb) | BETA | Oui |
 | 12 | [Planners-04-Fast-Downward-Python - Planificateur…](../../MyIA.AI.Notebooks/SymbolicAI/Planners/02-Classical/Planners-04-Fast-Downward-Python.ipynb) | BETA | Oui |
 | 13 | [Planners-05-Heuristics-CSharp](../../MyIA.AI.Notebooks/SymbolicAI/Planners/02-Classical/Planners-05-Heuristics-CSharp.ipynb) | BETA | Oui |
 | 14 | [Planners-5-Heuristiques en Planification](../../MyIA.AI.Notebooks/SymbolicAI/Planners/02-Classical/Planners-05-Heuristics-Python.ipynb) | BETA | Oui |
@@ -265,13 +253,13 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 | 16 | [Planners-5c — Le différentiel d'atteignabilité : ce que…](../../MyIA.AI.Notebooks/SymbolicAI/Planners/02-Classical/Planners-05c-Differentiel-Atteignabilite-CSharp.ipynb) | BETA | Oui |
 | 17 | [Planners-5c — Le différentiel d'atteignabilité : ce que…](../../MyIA.AI.Notebooks/SymbolicAI/Planners/02-Classical/Planners-05c-Differentiel-Atteignabilite-Python.ipynb) | BETA | Oui |
 | 18 | [Planners-05c — Le différentiel d'atteignabilité : ce…](../../MyIA.AI.Notebooks/SymbolicAI/Planners/02-Classical/Planners-05c-Differentiel-Atteignabilite-Rust.ipynb) | BETA | Oui |
-| 19 | [Planners-06-Domains-CSharp — Jumeau C# : planificateur…](../../MyIA.AI.Notebooks/SymbolicAI/Planners/02-Classical/Planners-06-Domains-CSharp.ipynb) | BETA | Oui |
+| 19 | [Planners-06-Domains-CSharp — Planification STRIPS](../../MyIA.AI.Notebooks/SymbolicAI/Planners/02-Classical/Planners-06-Domains-CSharp.ipynb) | BETA | Oui |
 | 20 | [Planners-06-Domains-Python - Domaines Classiques de…](../../MyIA.AI.Notebooks/SymbolicAI/Planners/02-Classical/Planners-06-Domains-Python.ipynb) | BETA | Oui |
-| 21 | [Planners-07-OR-Tools-CSharp — Jumeau C# : solveur CP…](../../MyIA.AI.Notebooks/SymbolicAI/Planners/03-Advanced/Planners-07-OR-Tools-CSharp.ipynb) | BETA | Oui |
+| 21 | [Planners-07-OR-Tools-CSharp — Programmation par…](../../MyIA.AI.Notebooks/SymbolicAI/Planners/03-Advanced/Planners-07-OR-Tools-CSharp.ipynb) | BETA | Oui |
 | 22 | [Planners-07-OR-Tools-Python - Programmation par…](../../MyIA.AI.Notebooks/SymbolicAI/Planners/03-Advanced/Planners-07-OR-Tools-Python.ipynb) | BETA | Oui |
 | 23 | [Planners-08-Temporal-Python — Planification Temporelle…](../../MyIA.AI.Notebooks/SymbolicAI/Planners/03-Advanced/Planners-08-Temporal-CSharp.ipynb) | BETA | Oui |
 | 24 | [Planners-08-Temporal-Python - Planification Temporelle](../../MyIA.AI.Notebooks/SymbolicAI/Planners/03-Advanced/Planners-08-Temporal-Python.ipynb) | BETA | Oui |
-| 25 | [Planners-09-HTN-Python (C#)](../../MyIA.AI.Notebooks/SymbolicAI/Planners/03-Advanced/Planners-09-HTN-CSharp.ipynb) | BETA | Oui |
+| 25 | [Planners-09-HTN-CSharp — Planification hiérarchique](../../MyIA.AI.Notebooks/SymbolicAI/Planners/03-Advanced/Planners-09-HTN-CSharp.ipynb) | BETA | Oui |
 | 26 | [Planners-09-HTN-Python - Planification Hiérarchique](../../MyIA.AI.Notebooks/SymbolicAI/Planners/03-Advanced/Planners-09-HTN-Python.ipynb) | BETA | Oui |
 | 27 | [Planners-13 — Mesurer la qualité des plans (benchmark…](../../MyIA.AI.Notebooks/SymbolicAI/Planners/03-Advanced/Planners-13-Mesure-Qualite-Plans-CSharp.ipynb) | BETA | Oui |
 | 28 | [Planners-13 — Mesurer la qualité des plans (benchmark…](../../MyIA.AI.Notebooks/SymbolicAI/Planners/03-Advanced/Planners-13-Mesure-Qualite-Plans-Python.ipynb) | BETA | Oui |
@@ -280,94 +268,6 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 | 31 | [Planners-11: Unified Planning](../../MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic/Planners-11-Unified-Planning-CSharp.ipynb) | BETA | Oui |
 | 32 | [Planners-11: Unified Planning](../../MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic/Planners-11-Unified-Planning-Python.ipynb) | BETA | Oui |
 | 33 | [Planners-12: Learning to Plan avec LOOP](../../MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic/Planners-12-LOOP-Python.ipynb) | BETA | Non |
-
-## SymbolicAI/SMT (83 notebooks)
-
-| # | Notebook | Maturité | Exécutable |
-|---|----------|----------|------------|
-| 1 | [Z3 (C# / .NET) — Introduction au solveur SMT](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-CSharp.ipynb) | BETA | Oui |
-| 2 | [Z3-Python 01 — Introduction a la resolution de…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb) | BETA | Oui |
-| 3 | [Z3-Rust-01 : Introduction a la resolution de…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Rust.ipynb) | BETA | Oui |
-| 4 | [Z3-Python 01b — Du style declaratif LINQ au solveur Z3…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb) | BETA | Oui |
-| 5 | [Z3-Rust 01b — Du style declaratif LINQ au solveur Z3 en…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Rust.ipynb) | BETA | Oui |
-| 6 | [Z3 (C# / .NET) — Sudoku par contraintes](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-02-Sudoku-CSharp.ipynb) | BETA | Oui |
-| 7 | [Z3-Python 02 — Sudoku comme problème de satisfaction de…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-02-Sudoku-Python.ipynb) | BETA | Oui |
-| 8 | [Z3 (C# / .NET) — Tactiques, théories BitVec et Array](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-03-Tactics-CSharp.ipynb) | BETA | Oui |
-| 9 | [Z3-Python 03 — Tactiques et théories](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-03-Tactics-Python.ipynb) | BETA | Oui |
-| 10 | [Z3-Rust 03 — Tactiques et théories](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-03-Tactics-Rust.ipynb) | BETA | Oui |
-| 11 | [Z3 (C# / .NET) — Théorie des chaînes et expressions…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-04-Strings-Regex-CSharp.ipynb) | BETA | Oui |
-| 12 | [Z3-Python 04 — Chaînes de caractères et expressions…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-04-Strings-Regex-Python.ipynb) | BETA | Oui |
-| 13 | [Z3 (C# / .NET) — Quantificateurs et preuves par…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-05-Quantifiers-Proofs-CSharp.ipynb) | BETA | Oui |
-| 14 | [Z3-Python 05 — Quantificateurs et preuves formelles](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-05-Quantifiers-Proofs-Python.ipynb) | BETA | Oui |
-| 15 | [Z3-Python 06 -- Optimisation avancee (twin C#)](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-06-Advanced-Optimization-CSharp.ipynb) | BETA | Oui |
-| 16 | [Z3-Python 06 — Optimisation avancee](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-06-Advanced-Optimization-Python.ipynb) | BETA | Oui |
-| 17 | [Z3 (C# / .NET) — Ordonnancement de taches (Job-Shop…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-08-Ordonnancement-CSharp.ipynb) | BETA | Oui |
-| 18 | [Z3-Python-08 : Ordonnancement de tâches (Job-Shop…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-08-Ordonnancement-Python.ipynb) | BETA | Oui |
-| 19 | [Z3-Rust-08 : Ordonnancement de taches (Job-Shop…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-08-Ordonnancement-Rust.ipynb) | BETA | Oui |
-| 20 | [Z3-CSharp-09 : L'enigme d'Einstein (Zebra puzzle)](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-09-Enigme-Einstein-CSharp.ipynb) | BETA | Oui |
-| 21 | [Z3-Python-09 : L'enigme d'Einstein (Zebra puzzle)](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-09-Enigme-Einstein-Python.ipynb) | BETA | Oui |
-| 22 | [Z3-Rust 09 — L'enigme d'Einstein (Zebra puzzle)](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-09-Enigme-Einstein-Rust.ipynb) | BETA | Oui |
-| 23 | [10. Cryptarithmes (SEND + MORE = MONEY) — jumeau C#](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-10-Cryptarithmetic-CSharp.ipynb) | BETA | Oui |
-| 24 | [10. Cryptarithmes (SEND + MORE = MONEY)](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-10-Cryptarithmetic-Python.ipynb) | BETA | Oui |
-| 25 | [10. Cryptarithmes (SEND + MORE = MONEY)](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-10-Cryptarithmetic-Rust.ipynb) | BETA | Oui |
-| 26 | [Z3-CSharp-11 : Coloration de graphe avec Z3](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-CSharp.ipynb) | BETA | Oui |
-| 27 | [11 - Coloration de Graphe avec Z3](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-Python.ipynb) | BETA | Oui |
-| 28 | [11 - Coloration de Graphe avec Z3 (Rust)](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-Rust.ipynb) | BETA | Oui |
-| 29 | [12. Arithmetique reelle : raisonner sur les…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-12-Real-Arithmetic-CSharp.ipynb) | BETA | Oui |
-| 30 | [12. Arithmetique reelle : raisonner sur les…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-12-Real-Arithmetic-Python.ipynb) | BETA | Oui |
-| 31 | [12. Arithmetique reelle : raisonner sur les…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-12-Real-Arithmetic-Rust.ipynb) | BETA | Oui |
-| 32 | [13. UNSAT cores : expliquer l'insatisfiabilite (le '…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-CSharp.ipynb) | BETA | Oui |
-| 33 | [13. UNSAT cores : expliquer l'insatisfiabilite (le '…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-Python.ipynb) | BETA | Oui |
-| 34 | [13. UNSAT cores : expliquer l'insatisfiabilité (le «…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-Rust.ipynb) | BETA | Oui |
-| 35 | [Z3-CSharp-13b — UNSAT cores et MUS](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13b-UnsatCores-MUS-CSharp.ipynb) | BETA | Oui |
-| 36 | [Z3-Python-13b — UNSAT cores : le MUS (sous-ensemble…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13b-UnsatCores-MUS-Python.ipynb) | BETA | Oui |
-| 37 | [Z3-Rust-13b — UNSAT cores : le MUS (sous-ensemble…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13b-UnsatCores-MUS-Rust.ipynb) | BETA | Oui |
-| 38 | [14. Bit-vectors : verifier le debordement arithmetique](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-14-BitVectors-Overflow-CSharp.ipynb) | BETA | Oui |
-| 39 | [14. Bit-vectors : verifier le debordement arithmetique](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-14-BitVectors-Overflow-Python.ipynb) | BETA | Oui |
-| 40 | [14. Bit-vectors : verifier le debordement arithmetique](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-14-BitVectors-Overflow-Rust.ipynb) | BETA | Oui |
-| 41 | [15. Tableaux imbriqués et grilles 2D : carrés latins,…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-15-Nested-Arrays-2D-CSharp.ipynb) | BETA | Oui |
-| 42 | [15. Tableaux imbriqués et grilles 2D : carrés latins,…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-15-Nested-Arrays-2D-Python.ipynb) | BETA | Oui |
-| 43 | [15. Tableaux imbriqués et grilles 2D : carrés latins,…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-15-Nested-Arrays-2D-Rust.ipynb) | BETA | Oui |
-| 44 | [16. Meal-Planner déclaratif : du modèle Z3 au plan…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb) | BETA | Oui |
-| 45 | [16. Meal-Planner déclaratif : du modèle Z3 au plan…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-Python.ipynb) | BETA | Oui |
-| 46 | [Z3-CSharp-16b — Meal-Planner : couche de données…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb) | BETA | Oui |
-| 47 | [Z3-Python-16b — Meal-Planner : couche de données…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-Python.ipynb) | BETA | Oui |
-| 48 | [Z3-C#-16c — Meal-Planner : capstone patient…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16c-Meal-Planner-Patient-Capstone-CSharp.ipynb) | BETA | Oui |
-| 49 | [Z3-Python-16c — Meal-Planner : capstone patient…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16c-Meal-Planner-Patient-Capstone-Python.ipynb) | BETA | Oui |
-| 50 | [Z3-C#-16d — Convergence à l'échelle : l'encodage décide…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16d-Meal-Planner-Convergence-Scale-CSharp.ipynb) | BETA | Oui |
-| 51 | [Z3-Python-16d — Convergence à l'échelle : l'encodage…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16d-Meal-Planner-Convergence-Scale-Python.ipynb) | BETA | Oui |
-| 52 | [Z3-C#-16e — Meal-Planner : l'optimisation (du SAT à…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16e-Meal-Planner-Optimize-CSharp.ipynb) | BETA | Oui |
-| 53 | [Z3-Python-16e — Meal-Planner : l'optimisation (du SAT à…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16e-Meal-Planner-Optimize-Python.ipynb) | BETA | Oui |
-| 54 | [Z3 (C# / .NET) 17 — Théorie des tableaux : Select,…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-17-Array-Theory-CSharp.ipynb) | BETA | Oui |
-| 55 | [Z3-Python 17 — Théorie des tableaux : Select, Store et…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-17-Array-Theory-Python.ipynb) | BETA | Oui |
-| 56 | [Z3-Rust 17 — Théorie des tableaux : Select, Store et…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-17-Array-Theory-Rust.ipynb) | BETA | Oui |
-| 57 | [Z3 (C# / .NET) 18 — Sudoku 4x4 : comparaison des modes…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-18-Sudoku-Modes-CSharp.ipynb) | BETA | Oui |
-| 58 | [Z3-Python 18 — Sudoku 4x4 : comparaison des modes Array…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-18-Sudoku-Modes-Python.ipynb) | BETA | Oui |
-| 59 | [Z3-Rust 18 — Sudoku 4x4 : comparaison des modes Array…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-18-Sudoku-Modes-Rust.ipynb) | BETA | Oui |
-| 60 | [Z3 (C# / .NET) — Optimisation multi-objectif…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-19-Optimization-Lexicographic-CSharp.ipynb) | BETA | Oui |
-| 61 | [Z3-19 -- Optimisation multi-objectif (lexicographique,…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-19-Optimization-Lexicographic-Python.ipynb) | BETA | Oui |
-| 62 | [Z3-Rust-19 : Optimisation multi-objectif…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-19-Optimization-Lexicographic-Rust.ipynb) | BETA | Oui |
-| 63 | [Z3-CSharp 20 — La machine de Gödel : se réécrire…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-20-Machine-de-Goedel-CSharp.ipynb) | BETA | Oui |
-| 64 | [Z3-Python 20 — La machine de Gödel : se réécrire…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-20-Machine-de-Goedel-Python.ipynb) | BETA | Oui |
-| 65 | [Z3-Python 21 — Vérification appliquée : un contrat…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-21-Verification-Appliquee-Contrat-Faible-Python.ipynb) | BETA | Oui |
-| 66 | [LINQ to Z3 - Résolution de Contraintes Déclarative](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb) | BETA | Oui |
-| 67 | [Sudoku : Théorème Explicite vs Modèle Implicite par…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb) | BETA | Oui |
-| 68 | [Sudoku 4x4 : comparaison des modes Array et Constants](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-03-Sudoku-Modes-Comparison-CSharp.ipynb) | BETA | Oui |
-| 69 | [Théorie des Tableaux Z3 — Select, Store et Switching](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-04-Array-Theory-CSharp.ipynb) | BETA | Oui |
-| 70 | [Tableaux Imbriqués et Grilles 2D : API Déclarative…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb) | BETA | Oui |
-| 71 | [Notebook 06 — Meal-Planner declaratif : du modèle Z3 au…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb) | BETA | Oui |
-| 72 | [08 — Capstone hiérarchique : du squelette int\[\]\[\] réel…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb) | BETA | Oui |
-| 73 | [09 — Convergence à l'échelle : l'encodage décide de la…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb) | BETA | Oui |
-| 74 | [10 — Générer un témoin depuis A & ~B (fork Automata…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb) | BETA | Oui |
-| 75 | [Notebook 11 — Ordonnancement d'atelier (Job Shop…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb) | BETA | Oui |
-| 76 | [Notebook 12 - Coloration de graphe : le graphe de…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb) | BETA | Oui |
-| 77 | [Notebook 13 — Cryptarithmes : l'arithmétique…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-13-Cryptarithmetic-SMT-CSharp.ipynb) | BETA | Oui |
-| 78 | [Notebook 14 — De SAT à OPT : optimisation et…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb) | BETA | Oui |
-| 79 | [15 — Théorie des bit-vectors Z3 : vérifier le…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-15-BitVectors-Overflow-CSharp.ipynb) | BETA | Oui |
-| 80 | [17 — UNSAT cores Z3 : expliquer l'insatisfiabilité (le…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-17-Unsat-Cores-CSharp.ipynb) | BETA | Oui |
-| 81 | [Notebook 18 - L'enigme d'Einstein : la logique des…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-18-Einsteins-Riddle-CSharp.ipynb) | BETA | Oui |
-| 82 | [19 - B10 : solveur et chaine de tactiques configurables](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-19-Solver-Choice-and-Tactics-CSharp.ipynb) | BETA | Oui |
-| 83 | [20 — Étendre le DSL : réécriture de prédicats et…](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb) | BETA | Oui |
 
 ## SymbolicAI/SemanticWeb (56 notebooks)
 
@@ -476,6 +376,95 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 | 40 | [SC-25 : Deploiement Mainnet (L2)](../../MyIA.AI.Notebooks/SymbolicAI/SmartContracts/06-Real-World/SC-25-Mainnet-Deploy-Python.ipynb) | BETA | Non |
 | 41 | [SC-26 : Projet Final - DApp Complete](../../MyIA.AI.Notebooks/SymbolicAI/SmartContracts/06-Real-World/SC-26-Final-Project-Python.ipynb) | BETA | Oui |
 | 42 | [SC-27 : Dette d'irréversibilité — la boucle de…](../../MyIA.AI.Notebooks/SymbolicAI/SmartContracts/06-Real-World/SC-27-Dette-Irreversibilite-Python.ipynb) | BETA | Oui |
+
+## SymbolicAI/SolveursSMT (84 notebooks)
+
+| # | Notebook | Maturité | Exécutable |
+|---|----------|----------|------------|
+| 1 | [Resharp-01 — Introduction : lire un motif comme une…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Resharp/Resharp-01-Introduction-Python.ipynb) | BETA | Oui |
+| 2 | [LINQ to Z3 - Résolution de Contraintes Déclarative](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb) | BETA | Oui |
+| 3 | [Sudoku : Théorème Explicite vs Modèle Implicite par…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb) | BETA | Oui |
+| 4 | [Sudoku 4x4 : comparaison des modes Array et Constants](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-03-Sudoku-Modes-Comparison-CSharp.ipynb) | BETA | Oui |
+| 5 | [Théorie des Tableaux Z3 — Select, Store et Switching](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-04-Array-Theory-CSharp.ipynb) | BETA | Oui |
+| 6 | [Tableaux Imbriqués et Grilles 2D : API Déclarative…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb) | BETA | Oui |
+| 7 | [Notebook 06 — Meal-Planner declaratif : du modèle Z3 au…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb) | BETA | Oui |
+| 8 | [08 — Capstone hiérarchique : du squelette int\[\]\[\] réel…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb) | BETA | Oui |
+| 9 | [09 — Convergence à l'échelle : l'encodage décide de la…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb) | BETA | Oui |
+| 10 | [10 — Générer un témoin depuis A & ~B (fork Automata…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb) | BETA | Oui |
+| 11 | [Notebook 11 — Ordonnancement d'atelier (Job Shop…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb) | BETA | Oui |
+| 12 | [Notebook 12 - Coloration de graphe : le graphe de…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb) | BETA | Oui |
+| 13 | [Notebook 13 — Cryptarithmes : l'arithmétique…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-13-Cryptarithmetic-SMT-CSharp.ipynb) | BETA | Oui |
+| 14 | [Notebook 14 — De SAT à OPT : optimisation et…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb) | BETA | Oui |
+| 15 | [15 — Théorie des bit-vectors Z3 : vérifier le…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-15-BitVectors-Overflow-CSharp.ipynb) | BETA | Oui |
+| 16 | [17 — UNSAT cores Z3 : expliquer l'insatisfiabilité (le…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-17-Unsat-Cores-CSharp.ipynb) | BETA | Oui |
+| 17 | [Notebook 18 - L'enigme d'Einstein : la logique des…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-18-Einsteins-Riddle-CSharp.ipynb) | BETA | Oui |
+| 18 | [19 - B10 : solveur et chaine de tactiques configurables](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-19-Solver-Choice-and-Tactics-CSharp.ipynb) | BETA | Oui |
+| 19 | [20 — Étendre le DSL : réécriture de prédicats et…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb) | BETA | Oui |
+| 20 | [Z3 (C# / .NET) — Introduction au solveur SMT](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-01-Introduction-CSharp.ipynb) | BETA | Oui |
+| 21 | [Z3-Python 01 — Introduction a la resolution de…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-01-Introduction-Python.ipynb) | BETA | Oui |
+| 22 | [Z3-Rust-01 : Introduction a la resolution de…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-01-Introduction-Rust.ipynb) | BETA | Oui |
+| 23 | [Z3-Python 01b — Du style declaratif LINQ au solveur Z3…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-01b-Style-Declaratif-Linq-Python.ipynb) | BETA | Oui |
+| 24 | [Z3-Rust 01b — Du style declaratif LINQ au solveur Z3 en…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-01b-Style-Declaratif-Linq-Rust.ipynb) | BETA | Oui |
+| 25 | [Z3 (C# / .NET) — Sudoku par contraintes](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-02-Sudoku-CSharp.ipynb) | BETA | Oui |
+| 26 | [Z3-Python 02 — Sudoku comme problème de satisfaction de…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-02-Sudoku-Python.ipynb) | BETA | Oui |
+| 27 | [Z3 (C# / .NET) — Tactiques, théories BitVec et Array](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-03-Tactics-CSharp.ipynb) | BETA | Oui |
+| 28 | [Z3-Python 03 — Tactiques et théories](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-03-Tactics-Python.ipynb) | BETA | Oui |
+| 29 | [Z3-Rust 03 — Tactiques et théories](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-03-Tactics-Rust.ipynb) | BETA | Oui |
+| 30 | [Z3 (C# / .NET) — Théorie des chaînes et expressions…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-04-Strings-Regex-CSharp.ipynb) | BETA | Oui |
+| 31 | [Z3-Python 04 — Chaînes de caractères et expressions…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-04-Strings-Regex-Python.ipynb) | BETA | Oui |
+| 32 | [Z3 (C# / .NET) — Quantificateurs et preuves par…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-05-Quantifiers-Proofs-CSharp.ipynb) | BETA | Oui |
+| 33 | [Z3-Python 05 — Quantificateurs et preuves formelles](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-05-Quantifiers-Proofs-Python.ipynb) | BETA | Oui |
+| 34 | [Z3-Python 06 -- Optimisation avancee (twin C#)](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-06-Advanced-Optimization-CSharp.ipynb) | BETA | Oui |
+| 35 | [Z3-Python 06 — Optimisation avancee](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-06-Advanced-Optimization-Python.ipynb) | BETA | Oui |
+| 36 | [Z3 (C# / .NET) — Ordonnancement de taches (Job-Shop…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-08-Ordonnancement-CSharp.ipynb) | BETA | Oui |
+| 37 | [Z3-Python-08 : Ordonnancement de tâches (Job-Shop…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-08-Ordonnancement-Python.ipynb) | BETA | Oui |
+| 38 | [Z3-Rust-08 : Ordonnancement de taches (Job-Shop…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-08-Ordonnancement-Rust.ipynb) | BETA | Oui |
+| 39 | [Z3-CSharp-09 : L'enigme d'Einstein (Zebra puzzle)](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-09-Enigme-Einstein-CSharp.ipynb) | BETA | Oui |
+| 40 | [Z3-Python-09 : L'enigme d'Einstein (Zebra puzzle)](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-09-Enigme-Einstein-Python.ipynb) | BETA | Oui |
+| 41 | [Z3-Rust 09 — L'enigme d'Einstein (Zebra puzzle)](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-09-Enigme-Einstein-Rust.ipynb) | BETA | Oui |
+| 42 | [10. Cryptarithmes (SEND + MORE = MONEY) — jumeau C#](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-10-Cryptarithmetic-CSharp.ipynb) | BETA | Oui |
+| 43 | [10. Cryptarithmes (SEND + MORE = MONEY)](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-10-Cryptarithmetic-Python.ipynb) | BETA | Oui |
+| 44 | [10. Cryptarithmes (SEND + MORE = MONEY)](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-10-Cryptarithmetic-Rust.ipynb) | BETA | Oui |
+| 45 | [Z3-CSharp-11 : Coloration de graphe avec Z3](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-11-Graph-Coloring-CSharp.ipynb) | BETA | Oui |
+| 46 | [11 - Coloration de Graphe avec Z3](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-11-Graph-Coloring-Python.ipynb) | BETA | Oui |
+| 47 | [11 - Coloration de Graphe avec Z3 (Rust)](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-11-Graph-Coloring-Rust.ipynb) | BETA | Oui |
+| 48 | [12. Arithmetique reelle : raisonner sur les…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-12-Real-Arithmetic-CSharp.ipynb) | BETA | Oui |
+| 49 | [12. Arithmetique reelle : raisonner sur les…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-12-Real-Arithmetic-Python.ipynb) | BETA | Oui |
+| 50 | [12. Arithmetique reelle : raisonner sur les…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-12-Real-Arithmetic-Rust.ipynb) | BETA | Oui |
+| 51 | [13. UNSAT cores : expliquer l'insatisfiabilite (le '…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-13-UnsatCores-CSharp.ipynb) | BETA | Oui |
+| 52 | [13. UNSAT cores : expliquer l'insatisfiabilite (le '…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-13-UnsatCores-Python.ipynb) | BETA | Oui |
+| 53 | [13. UNSAT cores : expliquer l'insatisfiabilité (le «…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-13-UnsatCores-Rust.ipynb) | BETA | Oui |
+| 54 | [Z3-CSharp-13b — UNSAT cores et MUS](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-13b-UnsatCores-MUS-CSharp.ipynb) | BETA | Oui |
+| 55 | [Z3-Python-13b — UNSAT cores : le MUS (sous-ensemble…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-13b-UnsatCores-MUS-Python.ipynb) | BETA | Oui |
+| 56 | [Z3-Rust-13b — UNSAT cores : le MUS (sous-ensemble…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-13b-UnsatCores-MUS-Rust.ipynb) | BETA | Oui |
+| 57 | [14. Bit-vectors : verifier le debordement arithmetique](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-14-BitVectors-Overflow-CSharp.ipynb) | BETA | Oui |
+| 58 | [14. Bit-vectors : verifier le debordement arithmetique](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-14-BitVectors-Overflow-Python.ipynb) | BETA | Oui |
+| 59 | [14. Bit-vectors : verifier le debordement arithmetique](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-14-BitVectors-Overflow-Rust.ipynb) | BETA | Oui |
+| 60 | [15. Tableaux imbriqués et grilles 2D : carrés latins,…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-15-Nested-Arrays-2D-CSharp.ipynb) | BETA | Oui |
+| 61 | [15. Tableaux imbriqués et grilles 2D : carrés latins,…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-15-Nested-Arrays-2D-Python.ipynb) | BETA | Oui |
+| 62 | [15. Tableaux imbriqués et grilles 2D : carrés latins,…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-15-Nested-Arrays-2D-Rust.ipynb) | BETA | Oui |
+| 63 | [16. Meal-Planner déclaratif : du modèle Z3 au plan…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16-Meal-Planner-CSharp.ipynb) | BETA | Oui |
+| 64 | [16. Meal-Planner déclaratif : du modèle Z3 au plan…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16-Meal-Planner-Python.ipynb) | BETA | Oui |
+| 65 | [Z3-CSharp-16b — Meal-Planner : couche de données…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb) | BETA | Oui |
+| 66 | [Z3-Python-16b — Meal-Planner : couche de données…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16b-Meal-Planner-Data-External-Python.ipynb) | BETA | Oui |
+| 67 | [Z3-C#-16c — Meal-Planner : capstone patient…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16c-Meal-Planner-Patient-Capstone-CSharp.ipynb) | BETA | Oui |
+| 68 | [Z3-Python-16c — Meal-Planner : capstone patient…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16c-Meal-Planner-Patient-Capstone-Python.ipynb) | BETA | Oui |
+| 69 | [Z3-C#-16d — Convergence à l'échelle : l'encodage décide…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16d-Meal-Planner-Convergence-Scale-CSharp.ipynb) | BETA | Oui |
+| 70 | [Z3-Python-16d — Convergence à l'échelle : l'encodage…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16d-Meal-Planner-Convergence-Scale-Python.ipynb) | BETA | Oui |
+| 71 | [Z3-C#-16e — Meal-Planner : l'optimisation (du SAT à…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16e-Meal-Planner-Optimize-CSharp.ipynb) | BETA | Oui |
+| 72 | [Z3-Python-16e — Meal-Planner : l'optimisation (du SAT à…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16e-Meal-Planner-Optimize-Python.ipynb) | BETA | Oui |
+| 73 | [Z3 (C# / .NET) 17 — Théorie des tableaux : Select,…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-17-Array-Theory-CSharp.ipynb) | BETA | Oui |
+| 74 | [Z3-Python 17 — Théorie des tableaux : Select, Store et…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-17-Array-Theory-Python.ipynb) | BETA | Oui |
+| 75 | [Z3-Rust 17 — Théorie des tableaux : Select, Store et…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-17-Array-Theory-Rust.ipynb) | BETA | Oui |
+| 76 | [Z3 (C# / .NET) 18 — Sudoku 4x4 : comparaison des modes…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-18-Sudoku-Modes-CSharp.ipynb) | BETA | Oui |
+| 77 | [Z3-Python 18 — Sudoku 4x4 : comparaison des modes Array…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-18-Sudoku-Modes-Python.ipynb) | BETA | Oui |
+| 78 | [Z3-Rust 18 — Sudoku 4x4 : comparaison des modes Array…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-18-Sudoku-Modes-Rust.ipynb) | BETA | Oui |
+| 79 | [Z3 (C# / .NET) — Optimisation multi-objectif…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-19-Optimization-Lexicographic-CSharp.ipynb) | BETA | Oui |
+| 80 | [Z3-19 -- Optimisation multi-objectif (lexicographique,…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-19-Optimization-Lexicographic-Python.ipynb) | BETA | Oui |
+| 81 | [Z3-Rust-19 : Optimisation multi-objectif…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-19-Optimization-Lexicographic-Rust.ipynb) | BETA | Oui |
+| 82 | [Z3-CSharp 20 — La machine de Gödel : se réécrire…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-20-Machine-de-Goedel-CSharp.ipynb) | BETA | Oui |
+| 83 | [Z3-Python 20 — La machine de Gödel : se réécrire…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-20-Machine-de-Goedel-Python.ipynb) | BETA | Oui |
+| 84 | [Z3-Python 21 — Vérification appliquée : un contrat…](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-21-Verification-Appliquee-Contrat-Faible-Python.ipynb) | BETA | Oui |
 
 ## SymbolicAI/SymPy (9 notebooks)
 
