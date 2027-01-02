@@ -15,7 +15,12 @@ Couvre :
 - `place_clues` : les valeurs posees viennent de la solution ;
 - `measure_regime` / `measure_effect` : la mesure principale est definie pour
   **chaque** placement (aucune population ecartee), la propagation seule
-  implique l'unicite, et le meme germe redonne le meme resultat.
+  implique l'unicite — sur un echantillon qui contient aussi des placements
+  que la propagation seule ne resout pas —, l'ecart apparie garde chaque
+  grille, et le meme germe redonne le meme resultat ;
+- `format_report` / `format_sweep` : chaque colonne dit sa population ;
+- `corpus_disposition` : le comptage des grilles a unite vide (saute si les
+  corpus de la serie sont absents du checkout).
 
 Import direct par chemin (sys.path.insert sur core/) pour contourner le
 core/__init__.py qui force-importe torch : ces tests restent numpy-only et
@@ -248,3 +253,82 @@ def test_format_report_renders_the_three_regimes():
     report = clue_layout.format_report(payload)
     for regime in clue_layout.REGIMES:
         assert regime in report
+
+
+def test_propagation_alone_implies_a_unique_solution():
+    """La propagation seule ne remplit que des cases forcees : une grille
+    qu'elle resout n'admet qu'une solution. L'implication est verifiee sur un
+    echantillon melangeant les trois regimes et plusieurs nombres d'indices,
+    et qui contient les deux cas : des placements resolus par la seule
+    propagation, et des placements resolus par la recherche."""
+    resolus_par_propagation = 0
+    resolus_par_recherche = 0
+    for regime in clue_layout.REGIMES:
+        for n_clues in (25, 30, 40, 50):
+            for seed in range(4):
+                puzzle = _puzzle(n_clues, regime, seed=seed)
+                effort = int(clue_layout.search_effort(puzzle))
+                if effort < 0:
+                    continue
+                if effort == 0:
+                    resolus_par_propagation += 1
+                    assert clue_layout.count_solutions(puzzle, 2) == 1
+                else:
+                    resolus_par_recherche += 1
+    assert resolus_par_propagation > 0
+    assert resolus_par_recherche > 0
+
+
+def test_paired_difference_keeps_every_grid():
+    """L'ecart apparie porte sur chaque grille complete : aucune n'est ecartee,
+    meme la ou un regime ne resout rien par la seule propagation."""
+    payload = clue_layout.measure_effect(n_grids=3, n_clues=30, n_samples=3, seed=13)
+    assert payload["paired_propagation_difference"]["n"] == 3
+    assert len(payload["grids"]) == 3
+
+
+def test_format_report_names_the_population_of_each_column():
+    payload = clue_layout.measure_effect(n_grids=1, n_clues=40, n_samples=2, seed=13)
+    report = clue_layout.format_report(payload)
+    assert "resolus" in report
+    assert "placements resolus" in report
+    assert "sans ecarter de grille" in report
+    # Les taux portent sur les tires, l'effort sur les resolus : le pied le dit.
+    for regime in clue_layout.REGIMES:
+        record = payload["per_regime"][regime]
+        assert record["propagation_rate"] == pytest.approx(
+            record["propagation_only"] / record["sampled"]
+        )
+        assert record["stats"]["n"] == record["solvable"]
+
+
+def test_format_sweep_names_the_population_of_each_column():
+    sweep = clue_layout.measure_sweep([40, 45], n_grids=1, n_samples=2, seed=13)
+    report = clue_layout.format_sweep(sweep)
+    assert "tirages resolus" in report
+
+
+def test_corpus_disposition_counts_the_grids_with_an_empty_unit():
+    """La description des corpus compte les unites vides : la phrase qui dit
+    qu'un corpus n'en a aucune se lit sur ce comptage, pas sur son entropie.
+    Le comptage est recalcule ici directement sur les grilles, sans passer
+    par `disposition_measures`."""
+    if not any((clue_layout.PUZZLE_DIR / name).exists() for name in clue_layout.CORPUS_FILES):
+        pytest.skip("corpus de la serie absent de ce checkout")
+    out = clue_layout.corpus_disposition()
+    assert out
+    for name, record in out.items():
+        puzzles = clue_layout.load_corpus(clue_layout.PUZZLE_DIR / name)
+        with_empty = 0
+        maximum = 0
+        for puzzle in puzzles:
+            empty = np.asarray(puzzle, dtype=np.int64).reshape(9, 9) == 0
+            units = int(empty.all(axis=1).sum() + empty.all(axis=0).sum())
+            with_empty += units > 0
+            maximum = max(maximum, units)
+        assert record["grids"] == len(puzzles)
+        assert record["grids_with_empty_units"] == with_empty
+        assert record["max_empty_units"] == maximum
+    # Les corpus de la serie ne sont pas exempts d'unites vides : la page
+    # publie ce comptage, et il n'est pas nul.
+    assert any(record["grids_with_empty_units"] > 0 for record in out.values())

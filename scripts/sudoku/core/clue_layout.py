@@ -503,9 +503,15 @@ def measure_effect(
         seed: graine du generateur numpy.
 
     Returns:
-        Un dictionnaire : `seed`, `clues`, `grids` (mesures par grille et
-        par regime), `per_regime` (statistiques regroupees) et `paired`
-        (comparaison appariee des grilles ou les deux regimes ont reussi).
+        Un dictionnaire : `seed`, `clues`, `samples`, `grids` (mesures par
+        grille et par regime), `per_regime` (statistiques regroupees sur tous
+        les tirages de toutes les grilles) et `paired_propagation_difference`
+        (statistiques de l'ecart de taux de propagation entre les regimes
+        `disperse` et `concentre`, en points). L'appariement est **par grille
+        complete** : les deux regimes y sont echantillonnes a partir de la
+        meme solution, chaque grille fournit une valeur et aucune n'est
+        ecartee — le taux de propagation etant defini pour tout tirage, il
+        n'existe pas de regime qui echoue sur une grille.
     """
     try:
         from .generation import generate_complete_grid
@@ -618,6 +624,9 @@ def format_sweep(payload: dict[str, Any]) -> str:
     Returns:
         Un rapport en texte : une ligne par nombre d'indices et par regime,
         avec le taux de propagation, le taux de retention et l'effort median.
+        Comme `format_report`, ce rapport melange deux populations et le dit
+        en pied de tableau : les deux taux portent sur les placements tires,
+        l'effort median sur les seuls placements resolus.
     """
     lines: list[str] = []
     lines.append(
@@ -638,6 +647,8 @@ def format_sweep(payload: dict[str, Any]) -> str:
                 f"{record['retention'] * 100:>10.1f}%{record['stats']['median']:>9.1f}"
                 f"{disposition['entropy_units']:>11.3f}{disposition['empty_units']:>14.1f}"
             )
+    lines.append("populations : propagation et retenues, parts des tirages ; "
+                 "mediane, effort des tirages resolus")
     return "\n".join(lines)
 
 
@@ -650,9 +661,13 @@ def corpus_disposition() -> dict[str, Any]:
     montrer ce que la donnee ne dit pas.
 
     Returns:
-        Un dictionnaire par fichier de corpus : entropie mediane des lignes
-        et des colonnes, ecart median des cadres, part mediane des indices
-        portes par les cadres de coin, et mediane des decisions de recherche.
+        Un dictionnaire par fichier de corpus : nombre de grilles, entropie
+        mediane des lignes et des colonnes, ecart median des cadres, part
+        mediane des indices portes par les cadres de coin, mediane des
+        decisions de recherche, nombre median d'indices, et comptage des
+        **unites vides** (lignes ou colonnes sans aucun indice) : nombre de
+        grilles qui en portent au moins une, et nombre maximal d'unites
+        vides sur une grille du corpus.
     """
     out: dict[str, Any] = {}
     names = list(CORPUS_FILES) + [
@@ -668,6 +683,8 @@ def corpus_disposition() -> dict[str, Any]:
         measures = [disposition_measures(puzzle) for puzzle in puzzles]
         efforts = [int(search_effort(puzzle)) for puzzle in puzzles]
         efforts = [e for e in efforts if e >= 0]
+        # Unites vides : lignes et colonnes, confondues, comme dans l'experience.
+        empty_units = [m["empty_rows"] + m["empty_cols"] for m in measures]
         out[name] = {
             "grids": len(puzzles),
             "median_entropy_rows": float(statistics.median(m["entropy_rows"] for m in measures)),
@@ -676,6 +693,8 @@ def corpus_disposition() -> dict[str, Any]:
             "median_corner_share": float(statistics.median(m["corner_share"] for m in measures)),
             "median_decisions": float(statistics.median(efforts)) if efforts else None,
             "median_clues": float(statistics.median(m["clues"] for m in measures)),
+            "grids_with_empty_units": sum(1 for n in empty_units if n > 0),
+            "max_empty_units": max(empty_units) if empty_units else 0,
         }
     return out
 
@@ -687,7 +706,11 @@ def format_report(payload: dict[str, Any]) -> str:
         payload: le dictionnaire rendu par `measure_effect`.
 
     Returns:
-        Un rapport en texte.
+        Un rapport en texte. Les colonnes portent sur deux populations, et
+        le rapport le dit en pied : `retenues` et `propagation` sont des parts
+        des placements **tires** ; `mediane` et `p75` resument l'effort des
+        seuls placements **resolus** (l'effort d'un placement non resolvable
+        n'est pas defini).
     """
     lines: list[str] = []
     lines.append(
@@ -696,18 +719,20 @@ def format_report(payload: dict[str, Any]) -> str:
     )
     lines.append("")
     lines.append(
-        f"{'regime':<12}{'tires':>8}{'uniques':>10}{'retenues':>11}"
+        f"{'regime':<12}{'tires':>8}{'resolus':>9}{'uniques':>9}{'retenues':>11}"
         f"{'propagation':>13}{'mediane':>10}{'p75':>8}"
     )
     for regime in REGIMES:
         record = payload["per_regime"][regime]
         stats = record["stats"]
         lines.append(
-            f"{regime:<12}{record['sampled']:>8}{record['unique']:>10}"
+            f"{regime:<12}{record['sampled']:>8}{record['solvable']:>9}{record['unique']:>9}"
             f"{record['retention'] * 100:>10.1f}%"
             f"{record['propagation_rate'] * 100:>12.1f}%{stats['median']:>10.1f}"
             f"{stats['p75']:>8.1f}"
         )
+    lines.append("populations : retenues et propagation, parts des placements tires ; "
+                 "mediane et p75, effort des placements resolus")
     lines.append("")
     lines.append("disposition mesuree (moyenne des placements tires)")
     lines.append(
@@ -724,9 +749,9 @@ def format_report(payload: dict[str, Any]) -> str:
     paired = payload["paired_propagation_difference"]
     lines.append("")
     lines.append(
-        f"ecart apparie de taux de propagation (disperse - concentre), en points : "
-        f"mediane {paired['median']:.1f}, min {paired['min']:.1f}, max {paired['max']:.1f}, "
-        f"n = {paired['n']}"
+        "ecart de taux de propagation (disperse - concentre), en points, une valeur par "
+        f"grille complete, sans ecarter de grille : mediane {paired['median']:.1f}, "
+        f"min {paired['min']:.1f}, max {paired['max']:.1f}, n = {paired['n']}"
     )
     return "\n".join(lines)
 
@@ -793,7 +818,9 @@ def main(argv: Iterable[str] | None = None) -> int:
                     f"entropie lignes {record['median_entropy_rows']:.3f} | "
                     f"ecart cadres {record['median_stack_spread']:.0f} | "
                     f"part des coins {record['median_corner_share']:.2f} | "
-                    f"decisions (mediane) {record['median_decisions']}"
+                    f"decisions (mediane) {record['median_decisions']} | "
+                    f"grilles a unite vide {record['grids_with_empty_units']}/"
+                    f"{record['grids']} (max {record['max_empty_units']})"
                 )
     return 0
 
