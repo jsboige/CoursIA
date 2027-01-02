@@ -1,0 +1,9 @@
+date: '2027-01-02'
+by: myia-po-2025:roo-extensions
+python_sha: ca141459a31dc5c04998a70ed5f92d0e938a79db
+csharp_sha: 059c1cfa61b549a49177b07cdb203d8238aebe6b
+content_python_sha: a44e45e1a43ceded834f617eff814e75d2509545c0892435cf5b8fe458ffcaae
+content_csharp_sha: 4939880982e2d491ef625f443f8600f873cc99f53d16467ce4c4cd2279e4d98a
+reason: 'PR #36585 : rescelle apres fusion de main (carnet Python : navigation et
+  accretion mises a jour)'
+audit_kind: manual
