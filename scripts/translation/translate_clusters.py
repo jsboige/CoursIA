@@ -907,6 +907,9 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     with open(args.notebook, encoding="utf-8") as f:
         nb = json.load(f)
+    if any("id" not in cell for cell in nb["cells"]):
+        print("HORS PERIMETRE : carnet d'un ancien format, sans identifiant de cellule", file=sys.stderr)
+        return 3
     foreign = not_python(nb["cells"])
     if foreign:
         print(f"HORS PERIMETRE : cellules de code qui ne sont pas du Python pur : {foreign}", file=sys.stderr)

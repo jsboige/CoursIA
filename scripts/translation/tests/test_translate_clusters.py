@@ -184,6 +184,17 @@ def test_un_carnet_a_commande_magique_est_hors_perimetre(tmp_path, monkeypatch, 
     assert not (tmp_path / "o.ipynb").exists()
 
 
+def test_un_carnet_sans_identifiant_de_cellule_est_hors_perimetre(tmp_path, monkeypatch, capsys):
+    nb = {"cells": [{"cell_type": "code", "source": "print(1)", "metadata": {}, "outputs": []}]}
+    path = tmp_path / "x.ipynb"
+    path.write_text(tc.json.dumps(nb), encoding="utf-8")
+    monkeypatch.setattr(tc.ap, "anthropic_key", lambda: "factice")
+    monkeypatch.setattr(tc, "execute", lambda *a: (_ for _ in ()).throw(AssertionError("aucune exécution attendue")))
+    code = tc.main(["--notebook", str(path), "--out", str(tmp_path / "o.ipynb"), "--max-cost-usd", "0",
+                    "--spend-file", str(tmp_path / "s.json")])
+    assert code == 3 and "identifiant de cellule" in capsys.readouterr().err
+
+
 def test_le_plafond_de_depense_arrete_avant_l_appel(tmp_path, monkeypatch):
     def appel(*_a, **_k):
         raise AssertionError("aucun appel ne doit partir")
