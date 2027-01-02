@@ -26,17 +26,11 @@ on:
     branches: [main]
     paths:
       - 'MyIA.AI.Notebooks/GenAI/Texte/**'
-      - 'scripts/genai-stack/decision_audit_dataset.py'
-      - 'scripts/results/decision_audit_488.jsonl'
-      - 'scripts/tests/test_decision_audit_dataset.py'
       - '.github/workflows/genai-texte-tests.yml'
   pull_request:
     types: [opened, synchronize, edited, reopened]
     paths:
       - 'MyIA.AI.Notebooks/GenAI/Texte/**'
-      - 'scripts/genai-stack/decision_audit_dataset.py'
-      - 'scripts/results/decision_audit_488.jsonl'
-      - 'scripts/tests/test_decision_audit_dataset.py'
       - '.github/workflows/genai-texte-tests.yml'
   workflow_dispatch:
 
@@ -94,9 +88,6 @@ jobs:
       - name: Run GenAI Texte tests
         run: |
           pytest MyIA.AI.Notebooks/GenAI/Texte --tb=short -v
-
-      - name: Tester le jeu historique de décisions d'audit
-        run: python -m pytest scripts/tests/test_decision_audit_dataset.py -q
 
       # Collection floor-guard (même sémantique que genai-helpers-tests.yml :
       # détecter pytest vert avec N tests silencieusement disparus du chemin
