@@ -30,6 +30,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import shutil
 import sys
 import time
 from datetime import datetime
@@ -412,17 +414,20 @@ def main():
                     "coin": coin, "seed": seed, "error": str(e),
                 })
 
-            # Disk space check
+            # Contrôle d'espace disque : le volume est désigné par DT_WORK_DISK
+            # (obligatoire), hors du try/except qui avalait l'erreur sous Linux.
             if not args.dry_run and seed_idx % 2 == 0:
-                try:
-                    import shutil
-                    free_gb = shutil.disk_usage("D:\\").free / 1e9
-                    print(f"    [D: free: {free_gb:.1f} GB]", flush=True)
-                    if free_gb < 30:
-                        print("    WARNING: D: free space below 30 GB. Aborting.")
-                        sys.exit(1)
-                except Exception:
-                    pass
+                disque = os.environ.get("DT_WORK_DISK")
+                if not disque:
+                    raise SystemExit(
+                        "DT_WORK_DISK n'est pas définie : indiquez la racine du "
+                        "volume dont l'espace libre est contrôlé (ex. /)."
+                    )
+                free_gb = shutil.disk_usage(disque).free / 1e9
+                print(f"    [{disque} free: {free_gb:.1f} GB]", flush=True)
+                if free_gb < 30:
+                    print(f"    WARNING: {disque} free space below 30 GB. Aborting.")
+                    sys.exit(1)
 
         # Aggregate across seeds
         aggregate = aggregate_seeds(coin_seed_results)

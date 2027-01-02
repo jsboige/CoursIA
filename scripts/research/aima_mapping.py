@@ -34,6 +34,7 @@ import csv
 import difflib
 import importlib.util
 import json
+import os
 import re
 import shutil
 import sys
@@ -106,7 +107,6 @@ build_coverage = analyse.build_coverage
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
-DEFAULT_BIB_DIR = Path(r"G:\Mon Drive\MyIA\IA\Bibliographie IA\AI")
 PDF_3E = "2010 - Russell Norvig - Artificial Intelligence - A Modern Approach (3rd Edition).pdf"
 PDF_4E = "2021 - Russell Norvig - Artificial Intelligence - A Modern Approach (4th Edition).pdf"
 
@@ -608,9 +608,18 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("commande", choices=["toc", "map", "check"])
     ap.add_argument("--edition", choices=["3e", "4e", "both"], default="both")
-    ap.add_argument("--bib-dir", type=Path, default=DEFAULT_BIB_DIR)
+    ap.add_argument("--bib-dir", type=Path, default=None,
+                    help="dossier des PDF AIMA (defaut : AIMA_BIB_DIR)")
     ap.add_argument("--out-dir", type=Path, default=Path("docs/curriculum/aima-mapping"))
     args = ap.parse_args(argv)
+    if args.bib_dir is None:
+        brut = os.environ.get("AIMA_BIB_DIR")
+        if not brut:
+            raise SystemExit(
+                "AIMA_BIB_DIR n'est pas définie : indiquez le dossier des PDF AIMA, "
+                "ou passer --bib-dir."
+            )
+        args.bib_dir = Path(brut)
     if args.commande == "toc":
         return cmd_toc(args)
     if args.commande == "map":

@@ -1,7 +1,11 @@
 """Update navigation links in all 27 SmartContracts notebooks."""
 import json, os, re
+from pathlib import Path
 
-SC_BASE = "d:/CoursIA/MyIA.AI.Notebooks/SymbolicAI/SmartContracts"
+# Dossier des carnets, designe depuis l'emplacement du script.
+SC_BASE = str(
+    Path(__file__).resolve().parents[2] / "MyIA.AI.Notebooks/SymbolicAI/SmartContracts"
+)
 
 # Ordered list of all notebooks with their paths relative to SC_BASE
 NOTEBOOKS = [

@@ -43,6 +43,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -61,8 +62,6 @@ if str(_LEAN_UTILS_DIR) not in sys.path:
     sys.path.insert(0, str(_LEAN_UTILS_DIR))
 
 from count_code_sorry import scan_lake, strip_lean_comments  # noqa: E402
-
-DEFAULT_GISTEMENT = "G:/Mon Drive/MyIA/IA/Bibliographie IA"
 
 #: La DECLARATION d'un axiome : les modificateurs de l'organe
 #: (`count_code_sorry._DECL_MODIFIERS`) -- `unsafe`, `partial`, `private`,
@@ -373,16 +372,24 @@ def rapport_texte(rapport: dict[str, Any]) -> str:
 def main(argv: list[str] | None = None) -> int:
     """Point d'entree : compile le rapport et l'ecrit en humain ou en JSON."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--gisement", default=DEFAULT_GISTEMENT,
-                        help="racine du gisement partage (defaut : " + DEFAULT_GISTEMENT + ")")
+    parser.add_argument("--gisement", default=None,
+                        help="racine du gisement partage (defaut : RH27589_GISEMENT)")
     parser.add_argument("--repo-root", default=None,
                         help="racine du depot (defaut : deduite du repertoire courant)")
     parser.add_argument("--json", action="store_true", help="sortie machine")
     args = parser.parse_args(argv)
 
+    gisement_brut = args.gisement or os.environ.get("RH27589_GISEMENT")
+    if not gisement_brut:
+        print(
+            "ERREUR : RH27589_GISEMENT n'est pas définie : indiquez la racine du "
+            "gisement bibliographique partagé, ou passer --gisement.",
+            file=sys.stderr,
+        )
+        return 2
     try:
         racine = Path(args.repo_root).resolve() if args.repo_root else racine_depot(Path.cwd().resolve())
-        gisement = Path(args.gisement)
+        gisement = Path(gisement_brut)
         rapport = compiler(racine, gisement)
     except (RuntimeError, OSError) as exc:
         print(f"ERREUR : {exc}", file=sys.stderr)

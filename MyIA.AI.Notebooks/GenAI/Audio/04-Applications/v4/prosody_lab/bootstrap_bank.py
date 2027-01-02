@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import json
+import os
 import re
 import subprocess
 import sys
@@ -35,8 +36,6 @@ SOURCES = [
     ("bakeoff_small", PROSODY_LAB_ROOT / "bakeoff_small" / "results"),
     ("bakeoff_large", PROSODY_LAB_ROOT / "bakeoff_large" / "results"),
 ]
-# GDrive-mount A0-review (Windows)
-GDrive_REVIEW = Path(r"G:/Mon Drive/MyIA/Projets/BibliothequesSonores")
 
 # Champs du socle main
 _SOCLE_KEYS = [
@@ -79,12 +78,24 @@ def _detect_motor(path: Path) -> str:
     return "unknown"
 
 
+def _gdrive_review_root() -> Path:
+    """Racine Google Drive des re-rendus A0-review, lue dans l'environnement."""
+    brut = os.environ.get("PROSODY_GDRIVE_REVIEW")
+    if not brut:
+        raise SystemExit(
+            "PROSODY_GDRIVE_REVIEW n'est pas définie : indiquez la racine Google "
+            "Drive des re-rendus A0-review (conteneurs `A0-review-*`)."
+        )
+    return Path(brut)
+
+
 def _gdrive_metrics_files() -> list[Path]:
-    """Liste les `*-metrics.json` sous BibliothequesSonores/A0-review-*."""
-    if not GDrive_REVIEW.exists():
+    """Liste les `*-metrics.json` sous la racine A0-review-*."""
+    review_root = _gdrive_review_root()
+    if not review_root.exists():
         return []
     out: list[Path] = []
-    for review_dir in GDrive_REVIEW.glob("A0-review-*"):
+    for review_dir in review_root.glob("A0-review-*"):
         out.extend(review_dir.glob("*-metrics.json"))
     return out
 

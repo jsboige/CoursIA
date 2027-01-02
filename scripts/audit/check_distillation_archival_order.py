@@ -448,11 +448,7 @@ def self_test() -> int:
         attendre("source par nom cite elide", par_nom["trouvee"], True)
         attendre("methode nom_cite", par_nom["methode"], "nom_cite")
 
-        par_chemin = resoudre_source(
-            index,
-            ["G:\\Mon Drive\\MyIA\\IA\\Bibliographie IA\\MachineLearning\\"
-             "2026 - Sona Team et al - Sona Technical Report - arXiv 2608.11015.pdf"],
-        )
+        par_chemin = resoudre_source(index, [str(cible)])
         attendre("source par chemin absolu", par_chemin["trouvee"], True)
 
         cite_trop_court = resoudre_source(index, ["report.pdf"])

@@ -32,7 +32,7 @@ SRC_PATH = HERE.parent / "update_sc_navigation.py"
 # processing loop) into a namespace.
 _full = SRC_PATH.read_text(encoding="utf-8")
 _prefix = _full.split("# Process all notebooks")[0]
-_ns: dict = {}
+_ns: dict = {"__file__": str(SRC_PATH)}
 exec(compile(_prefix, str(SRC_PATH), "exec"), _ns)
 
 NOTEBOOKS = _ns["NOTEBOOKS"]

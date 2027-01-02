@@ -313,14 +313,14 @@ def main():
     subparsers = parser.add_subparsers(dest="command")
 
     p_scan = subparsers.add_parser("scan", help="Scan directories and build catalog")
-    p_scan.add_argument("--output", default="d:/dev/CoursIA/slides/_assets/student-catalog.json",
-                        help="Output JSON path")
+    p_scan.add_argument("--output", default=None,
+                        help="Output JSON path (defaut : SLIDES_CATALOG)")
     p_scan.add_argument("--no-enrich", action="store_true",
                         help="Skip PPTX metadata enrichment (faster)")
 
     p_report = subparsers.add_parser("report", help="Print report from existing catalog")
-    p_report.add_argument("--catalog", default="d:/dev/CoursIA/slides/_assets/student-catalog.json",
-                          help="Catalog JSON path")
+    p_report.add_argument("--catalog", default=None,
+                          help="Catalog JSON path (defaut : SLIDES_CATALOG)")
 
     args = parser.parse_args()
 
@@ -328,13 +328,27 @@ def main():
         parser.print_help()
         return
 
+    catalogue = os.environ.get("SLIDES_CATALOG")
+
     if args.command == "scan":
+        sortie = args.output or catalogue
+        if not sortie:
+            raise SystemExit(
+                "SLIDES_CATALOG n'est pas définie : indiquez le chemin du catalogue "
+                "JSON, ou passer --output."
+            )
         entries = build_catalog(DEFAULT_SOURCES, enrich=not args.no_enrich)
-        save_catalog(entries, args.output)
+        save_catalog(entries, sortie)
         print_report(entries)
 
     elif args.command == "report":
-        with open(args.catalog, "r", encoding="utf-8") as f:
+        source = args.catalog or catalogue
+        if not source:
+            raise SystemExit(
+                "SLIDES_CATALOG n'est pas définie : indiquez le chemin du catalogue "
+                "JSON, ou passer --catalog."
+            )
+        with open(source, "r", encoding="utf-8") as f:
             data = json.load(f)
         entries = [PresentationEntry(**d) for d in data]
         print_report(entries)

@@ -14,10 +14,22 @@ HAR_RV reference numbers are committed. For now, compares to majority class.
 """
 from __future__ import annotations
 import json
+import os
 import statistics
 from pathlib import Path
 
-ROOT = Path(r"d:/CoursIA/MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/results/m8_sota_overnight")
+
+def _results_root() -> Path:
+    """Dossier des resultats m8_sota_overnight, lu dans M8_RESULTS_ROOT."""
+    brut = os.environ.get("M8_RESULTS_ROOT")
+    if not brut:
+        raise SystemExit(
+            "M8_RESULTS_ROOT n'est pas définie : indiquez le dossier "
+            "results/m8_sota_overnight à agréger."
+        )
+    return Path(brut)
+
+
 MODELS = ["tft", "mamba", "itransformer", "patchtst"]
 COINS = ["BTC_USD", "ETH_USD"]
 HORIZONS = [1, 5, 10]
@@ -25,7 +37,7 @@ HORIZONS = [1, 5, 10]
 
 def load_combo(model: str, coin: str, h: int) -> list[dict]:
     """Load all metrics.json (or metadata.json) for one combo across all seeds."""
-    base = ROOT / f"{model}_{coin}_h{h}"
+    base = _results_root() / f"{model}_{coin}_h{h}"
     if not base.is_dir():
         return []
     seeds_data = []
@@ -129,7 +141,7 @@ def main():
         out_md.append(f"- **{model}**: {beats} BEATS / {inc} INCONCLUSIVE / {no_beats} NO BEATS")
 
     md = "\n".join(out_md) + "\n"
-    out_path = ROOT / "_verdict_full.md"
+    out_path = _results_root() / "_verdict_full.md"
     out_path.write_text(md, encoding="utf-8")
     print(md)
     print(f"\nWritten: {out_path}")

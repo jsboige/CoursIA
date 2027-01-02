@@ -1,9 +1,16 @@
 """Aggregate M8 TFT results (the 6 successful combos) into a verdict."""
 from __future__ import annotations
 import json
+import os
 from pathlib import Path
 
-ROOT = Path(r"d:/CoursIA/MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/results/m8_sota_overnight")
+ROOT_BRUT = os.environ.get("M8_RESULTS_ROOT")
+if not ROOT_BRUT:
+    raise SystemExit(
+        "M8_RESULTS_ROOT n'est pas définie : indiquez le dossier "
+        "results/m8_sota_overnight à agréger."
+    )
+ROOT = Path(ROOT_BRUT)
 out = []
 for d in sorted(ROOT.glob("tft_*")):
     if not d.is_dir():

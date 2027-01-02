@@ -32,7 +32,6 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
 log = logging.getLogger(__name__)
 
 # Default paths
-DEFAULT_DATA_ROOT = r"G:\Mon Drive\MyIA\Dev\Trading\Data"
 DEFAULT_OUTPUT_DIR = "MyIA.AI.Notebooks/QuantConnect/datasets/crypto"
 DEFAULT_START_DATE = "2013-01-01"  # 2011 (307/8760h) and 2012 (62.6% coverage) excluded
 
@@ -205,14 +204,21 @@ def quality_report(df: pd.DataFrame) -> dict:
 
 def main():
     parser = argparse.ArgumentParser(description="Stitch crypto datasets into continuous BTC/USD series")
-    parser.add_argument("--data-root", default=DEFAULT_DATA_ROOT, help="Root of personal trading data")
+    parser.add_argument("--data-root", default=None,
+                        help="Root of personal trading data (defaut : TRADING_DATA_ROOT)")
     parser.add_argument("--output-dir", default=DEFAULT_OUTPUT_DIR, help="Output directory")
     parser.add_argument("--skip-download", action="store_true", help="Skip yfinance download")
     parser.add_argument("--start-date", default=DEFAULT_START_DATE, help="Earliest date to include (default: 2012-01-01, 2011 unreliable)")
     parser.add_argument("--overlap-threshold", type=float, default=0.5, help="Max close price diff %% for overlap validation")
     args = parser.parse_args()
 
-    data_root = Path(args.data_root)
+    data_root_brut = args.data_root or os.environ.get("TRADING_DATA_ROOT")
+    if not data_root_brut:
+        raise SystemExit(
+            "TRADING_DATA_ROOT n'est pas définie : indiquez le dossier des données "
+            "Trading, ou passer --data-root."
+        )
+    data_root = Path(data_root_brut)
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 

@@ -78,6 +78,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -674,12 +675,21 @@ def _types_pmon(lignes: str, index: int) -> tuple[int, int]:
     return calcul, clients
 
 
-def lire_disque(chemin: str = "D:/") -> float:
+def _work_disk(volume: str | None = None) -> str:
+    """Volume de travail : l'argument s'il est donne, sinon COURSIA_WORK_DISK."""
+    designe = volume or os.environ.get("COURSIA_WORK_DISK")
+    if not designe:
+        raise RuntimeError("COURSIA_WORK_DISK n'est pas définie : indiquez le "
+                           "volume de travail mesuré (ex. /).")
+    return designe
+
+
+def lire_disque(chemin: str | None = None) -> float:
     """Espace libre du disque de travail, en Go."""
-    return shutil.disk_usage(chemin).free / GIB
+    return shutil.disk_usage(_work_disk(chemin)).free / GIB
 
 
-def mesurer(gpu_index: int = 2, disque: str = "D:/",
+def mesurer(gpu_index: int = 2, disque: str | None = None,
             gpu_uuid: str | None = None) -> Measure:
     """Mesure l'instant : paire, GPU, disque.
 
@@ -728,7 +738,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="identite de la carte a mesurer : elle est "
                              "designee par sa carte, pas par son index ; un "
                              "identite absente de la machine est refusee")
-    parser.add_argument("--disque", default="D:/", help="disque de travail")
+    parser.add_argument("--disque", default=None,
+                        help="disque de travail (defaut : COURSIA_WORK_DISK)")
     parser.add_argument("--json", action="store_true",
                         help="rend la mesure en JSON au lieu du registre")
     parser.add_argument("--check", metavar="FICHIER",

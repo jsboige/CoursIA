@@ -44,19 +44,32 @@ ECE_REPOS = [
 
 EPF_REPO = "jsboigeEPF/2025-MSBNS3IN03-GenAI"
 
-GDRIVE_BASE = Path("G:/Mon Drive/MyIA/Formation")
 
-ROSTER_PATHS = {
-    "epita": {
-        "inscriptions": GDRIVE_BASE / "Epita/2026/SCIA-2026-Inscription-PrCon.csv",
-        "groups": GDRIVE_BASE / "Epita/2026/Groupe Programmation Par Contrainte - Feuille 1.csv",
-    },
-    "ece": {
-        "group1": GDRIVE_BASE / "ECE/2026/Groupe1_participants.csv",
-        "group2": GDRIVE_BASE / "ECE/2026/Groupe2_participants.csv",
-        "group3": GDRIVE_BASE / "ECE/2026/Groupe3_participants.csv",
-    },
-}
+def _roster_root() -> Path:
+    """Racine des listes d'inscrits (donnees privees), COURSIA_ROSTER_ROOT."""
+    brut = os.environ.get("COURSIA_ROSTER_ROOT")
+    if not brut:
+        raise SystemExit(
+            "COURSIA_ROSTER_ROOT n'est pas définie : indiquez la racine Drive des "
+            "listes d'inscrits (données privées, jamais dans le dépôt)."
+        )
+    return Path(brut)
+
+
+def _roster_paths() -> dict[str, dict[str, Path]]:
+    """Listes d'inscrits, sous la racine COURSIA_ROSTER_ROOT (obligatoire)."""
+    base = _roster_root()
+    return {
+        "epita": {
+            "inscriptions": base / "Epita/2026/SCIA-2026-Inscription-PrCon.csv",
+            "groups": base / "Epita/2026/Groupe Programmation Par Contrainte - Feuille 1.csv",
+        },
+        "ece": {
+            "group1": base / "ECE/2026/Groupe1_participants.csv",
+            "group2": base / "ECE/2026/Groupe2_participants.csv",
+            "group3": base / "ECE/2026/Groupe3_participants.csv",
+        },
+    }
 
 
 # --- Data classes ---
@@ -126,7 +139,7 @@ def normalize_name(name: str) -> str:
 def load_epita_roster() -> list[Student]:
     """Load EPITA PrCon student roster from CSV."""
     students = []
-    path = ROSTER_PATHS["epita"]["inscriptions"]
+    path = _roster_paths()["epita"]["inscriptions"]
     if not path.exists():
         print(f"  WARN: EPITA roster not found: {path}", file=sys.stderr)
         return students
@@ -154,8 +167,9 @@ def load_epita_roster() -> list[Student]:
 def load_ece_roster() -> list[Student]:
     """Load ECE student rosters from all 3 group CSVs."""
     students = []
+    rosters = _roster_paths()
     for group_key in ["group1", "group2", "group3"]:
-        path = ROSTER_PATHS["ece"][group_key]
+        path = rosters["ece"][group_key]
         if not path.exists():
             print(f"  WARN: ECE roster not found: {path}", file=sys.stderr)
             continue
