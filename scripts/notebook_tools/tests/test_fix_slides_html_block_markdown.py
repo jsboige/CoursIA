@@ -12,7 +12,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from fix_slides_html_block_markdown import (  # noqa: E402
+from reparation.fix_slides_html_block_markdown import (  # noqa: E402
     parse_scanner_output,
     would_insert_blank,
     apply_fix,

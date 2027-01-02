@@ -100,13 +100,13 @@ d'un script neuf (`scripts/ci/script_size_ceilings.d/`) :
 Usage
 -----
     # voir le plan sans ecrire (defaut)
-    python scripts/notebook_tools/fix_nav_chain_orphans.py
+    python scripts/notebook_tools/reparation/fix_nav_chain_orphans.py
     # une serie seulement
-    python scripts/notebook_tools/fix_nav_chain_orphans.py --series Search/Part1-Foundations
+    python scripts/notebook_tools/reparation/fix_nav_chain_orphans.py --series Search/Part1-Foundations
     # ecrire
-    python scripts/notebook_tools/fix_nav_chain_orphans.py --apply --series Search/Part1-Foundations
+    python scripts/notebook_tools/reparation/fix_nav_chain_orphans.py --apply --series Search/Part1-Foundations
     # sortie machine
-    python scripts/notebook_tools/fix_nav_chain_orphans.py --json
+    python scripts/notebook_tools/reparation/fix_nav_chain_orphans.py --json
 
 Codes de sortie
 ---------------
@@ -130,7 +130,7 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import check_notebook_nav_chain as cnc  # noqa: E402
 from check_notebook_navlinks import (  # noqa: E402

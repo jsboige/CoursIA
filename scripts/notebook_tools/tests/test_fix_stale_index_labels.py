@@ -22,7 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import fix_stale_index_labels as fix  # noqa: E402
+import reparation.fix_stale_index_labels as fix  # noqa: E402
 import stale_index_surfaces as surfaces  # noqa: E402
 
 

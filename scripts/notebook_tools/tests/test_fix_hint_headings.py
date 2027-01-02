@@ -1,4 +1,4 @@
-"""Tests de ``scripts/notebook_tools/fix_hint_headings.py`` (#22477).
+"""Tests de ``scripts/notebook_tools/reparation/fix_hint_headings.py`` (#22477).
 
 Le defaut couvert : le fixer ne voyait que le titre ATX **imbrique** dans une
 puce ou une citation (``- # Indice : X``). Un commentaire d'exercice recopie
@@ -30,7 +30,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from fix_hint_headings import _fix_line, process, scan_cell
+from reparation.fix_hint_headings import _fix_line, process, scan_cell
 
 
 # ---------------------------------------------------------------------------

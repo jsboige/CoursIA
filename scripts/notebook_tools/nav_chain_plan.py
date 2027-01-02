@@ -4,13 +4,13 @@
 Ce module **ne touche pas** aux fichiers : il simule le graphe de navigation
 dans une copie, propose une arete, et la verifie contre l'organe avant de la
 retenir. La regle du donneur (jumeau / reciproque / chaine, par ordre de
-preuve decroissante) est decrite dans `fix_nav_chain_orphans.py`, qui reste le
+preuve decroissante) est decrite dans `reparation/fix_nav_chain_orphans.py`, qui reste le
 point d'entree du fixer ; ce module l'implemente.
 
 Les primitives de cle (notion, ordinal, ancre, conditions d'ecriture)
 vivent dans `nav_chain_keys.py`.
 
-Scission de `fix_nav_chain_orphans.py` (#29348) : le module d'entree
+Scission de `reparation/fix_nav_chain_orphans.py` (#29348) : le module d'entree
 depassait le plafond des 800 lignes fixe pour un script neuf
 (`scripts/ci/script_size_ceilings.d/`, `new_script_max_lines`).
 """

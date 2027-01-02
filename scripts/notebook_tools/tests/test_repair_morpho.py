@@ -29,7 +29,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from repair_morpho import (  # noqa: E402
+from reparation.repair_morpho import (  # noqa: E402
     _build_backtick_mask,
     _scan_cell_source,
     is_donne_legitimate,

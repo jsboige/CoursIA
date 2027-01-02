@@ -1,4 +1,4 @@
-"""Tests for scripts/notebook_tools/fix_nav_chain_orphans.py — nav-chain orphan repair.
+"""Tests for scripts/notebook_tools/reparation/fix_nav_chain_orphans.py — nav-chain orphan repair.
 
 Why this test file exists
 -------------------------
@@ -33,7 +33,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import check_notebook_nav_chain as cnc  # noqa: E402
-import fix_nav_chain_orphans as fix  # noqa: E402
+import reparation.fix_nav_chain_orphans as fix  # noqa: E402
 import nav_chain_keys as keys  # noqa: E402
 import nav_chain_plan as navplan  # noqa: E402
 

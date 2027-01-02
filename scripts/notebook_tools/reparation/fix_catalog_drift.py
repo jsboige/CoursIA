@@ -8,7 +8,7 @@ aucune PR, puisque le catalogue est regenere par catalog-cron.yml sur main
 (#2632/#2744). Le script reste utile comme reparation locale d'un drift de
 tie-break Counter.most_common() non deterministe (tri Windows vs Linux).
 
-Usage: python scripts/notebook_tools/fix_catalog_drift.py
+Usage: python scripts/notebook_tools/reparation/fix_catalog_drift.py
 """
 from pathlib import Path
 

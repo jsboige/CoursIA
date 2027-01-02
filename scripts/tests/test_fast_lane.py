@@ -2075,7 +2075,7 @@ def test_tranche22_markdown_schema_ratchet_guard_is_wired():
     assert "--base-ref" in guard.argv and "{base_ref}" in guard.argv
     assert "MyIA.AI.Notebooks/**/*.ipynb" in guard.iterate_paths
     for needle in (
-        "scripts/notebook_tools/fix_markdown_cell_schema.py",
+        "scripts/notebook_tools/reparation/fix_markdown_cell_schema.py",
         "scripts/notebook_tools/check_markdown_cell_schema_ratchet.py",
         "scripts/notebook_tools/tests/test_check_markdown_cell_schema_ratchet.py",
         "scripts/notebook_tools/tests/test_fix_markdown_cell_schema.py",
@@ -2085,7 +2085,7 @@ def test_tranche22_markdown_schema_ratchet_guard_is_wired():
 
     # Controle positif et negatif du detecteur, sur de vrais fichiers.
     root = Path(__file__).resolve().parents[2]
-    script = root / "scripts" / "notebook_tools" / "fix_markdown_cell_schema.py"
+    script = root / "scripts" / "notebook_tools" / "reparation" / "fix_markdown_cell_schema.py"
     nb_defect = {
         "cells": [{"cell_type": "markdown", "id": "a", "metadata": {},
                    "source": ["x\n"], "outputs": []}],

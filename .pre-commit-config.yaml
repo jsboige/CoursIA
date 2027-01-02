@@ -122,7 +122,7 @@ repos:
           rewrite bytes that the archive convention holds identical — the
           workaround SKIP of #20709 commit d05a3f724b becomes structural
           (#21058).
-        entry: python scripts/notebook_tools/fix_hr_separator.py --apply
+        entry: python scripts/notebook_tools/reparation/fix_hr_separator.py --apply
         language: system
         pass_filenames: true
         files: '\.ipynb$'
@@ -163,7 +163,7 @@ repos:
           (only '\\n' is added — no character is removed). Cells where the
           single-element split cannot find a body marker are reported in
           --scan mode but NOT modified (manual follow-up). See #11737.
-        entry: python scripts/notebook_tools/fix_source_newlines.py --apply
+        entry: python scripts/notebook_tools/reparation/fix_source_newlines.py --apply
         language: system
         pass_filenames: true
         files: '\.ipynb$'

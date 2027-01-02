@@ -37,7 +37,7 @@ Usage:
 
 # Archive header (standard _archive convention, 2026-08)
 # - Date archived : 2026-08-06
-# - Superseded by : scripts/notebook_tools/demote_md_asides.py (partial)
+# - Superseded by : scripts/notebook_tools/reparation/demote_md_asides.py (partial)
 # - Verdict recorded in : PR #8630 (bbf6f9a70), PR #9607
 #
 # Per-function disposition :

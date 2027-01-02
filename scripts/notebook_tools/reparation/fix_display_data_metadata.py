@@ -1,29 +1,33 @@
 #!/usr/bin/env python3
-"""Retire les cles interdites des cellules markdown des carnets (issue #20167).
+"""Ajoute la cle ``metadata`` manquante aux sorties ``display_data`` (issue #30289).
 
-Au schema nbformat, une cellule ``markdown`` ne porte que ``cell_type``,
-``id``, ``metadata``, ``source`` et ``attachments``. Des carnets du depot
-portent pourtant ``execution_count`` et/ou ``outputs`` sur une cellule
-markdown : artefact de conversion d'une cellule de code. Le MCP
-``jupyter-papermill`` valide le carnet ENTIER avant d'ecrire et refuse alors
-toute edition, meme d'une cellule saine.
+Depuis le minor 5 de nbformat, une sortie ``display_data`` exige la cle
+``metadata``. Trois carnets du depot declarent ``nbformat_minor`` 5 et portent
+pourtant une sortie ``display_data`` sans elle -- toutes de la meme forme, un
+``text/html`` produit par un helper .NET. Le MCP ``jupyter-papermill`` valide le
+carnet ENTIER avant d'ecrire et refuse alors toute edition de ces carnets, y
+compris d'une cellule saine :
 
-Perimetre strict : seules ces deux cles, et seulement sur les cellules
-``markdown``, sont retirees. Aucune ``source`` ni aucune sortie de cellule
-``code`` n'est modifiee : aucune re-execution n'est due (C.2).
+    {"error":"'metadata' is a required property ...
+     On instance['cells'][2]['outputs'][0]", "success":false}
+
+Perimetre strict : seule la cle ``metadata`` est AJOUTEE, vide, sur une sortie
+``display_data`` qui ne la porte pas. Aucune ``data``, aucune ``source``, aucun
+``execution_count`` n'est touche : le contenu affiche d'une cellule reste
+identique, aucune re-execution n'est due (C.2).
 
 Serialisation a l'octet pres : le format du fichier est DETECTE par identite.
 Un format n'est retenu que s'il reproduit EXACTEMENT les octets lus
-(indentation, ``ensure_ascii``, ordre des cles, saut de ligne final). Le
-carnet est alors reecrit dans ce format, et les seules differences sont les
-cles retirees. Un fichier qu'aucun format candidat ne reproduit (espaces de
-mise en forme parasites, escapes mixtes) est une EXCEPTION : il n'est jamais
-reecrit, il est rapporte. ``--roundtrip`` mesure cette identite sur le corpus.
+(indentation, ``ensure_ascii``, ordre des cles, saut de ligne final). Le carnet
+est alors reecrit dans ce format, et la seule difference est la cle ajoutee. Un
+fichier qu'aucun format candidat ne reproduit (espaces de mise en forme
+parasites, escapes mixtes) est une EXCEPTION : il n'est jamais reecrit, il est
+rapporte.
 
 Modes :
-    (defaut)        dry-run : liste carnet, cellules et cles, sans ecrire
+    (defaut)        dry-run : liste carnet, cellules et sorties, sans ecrire
     --apply         reecrit les carnets fautifs dont le format est reproductible
-    --check         exit 1 si une cellule fautive existe dans les fichiers donnes
+    --check         exit 1 si une sortie fautive existe dans les fichiers donnes
     --all           balaye MyIA.AI.Notebooks/ (exclusions habituelles)
     --roundtrip     mesure l'aller-retour octet a octet (compte, exceptions)
     --paths-only    n'imprime que les chemins fautifs (construction de lot)
@@ -31,15 +35,15 @@ Modes :
                     a la racine du depot)
 
 Codes de sortie :
-    --check      0 propre, 1 au moins une cellule fautive, 2 fichier illisible
+    --check      0 propre, 1 au moins une sortie fautive, 2 fichier illisible
     --apply      0 tout corrige, 1 exception(s) non reecrite(s), 2 illisible(s)
     dry-run, --roundtrip : 0 (mesure)
 
 Exemples :
-    python scripts/notebook_tools/fix_markdown_cell_schema.py --all
-    python scripts/notebook_tools/fix_markdown_cell_schema.py --all --paths-only > lot.txt
-    python scripts/notebook_tools/fix_markdown_cell_schema.py --apply --list lot.txt
-    python scripts/notebook_tools/fix_markdown_cell_schema.py --check <carnet> [...]
+    python scripts/notebook_tools/reparation/fix_display_data_metadata.py --all
+    python scripts/notebook_tools/reparation/fix_display_data_metadata.py --all --paths-only > lot.txt
+    python scripts/notebook_tools/reparation/fix_display_data_metadata.py --apply --list lot.txt
+    python scripts/notebook_tools/reparation/fix_display_data_metadata.py --check <carnet> [...]
 """
 
 from __future__ import annotations
@@ -52,11 +56,11 @@ from collections import Counter
 from pathlib import Path
 from typing import NamedTuple, Optional
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 NOTEBOOKS_ROOT = REPO_ROOT / "MyIA.AI.Notebooks"
 
-#: Cles que le schema nbformat interdit sur une cellule markdown.
-FORBIDDEN_MARKDOWN_KEYS = ("execution_count", "outputs")
+#: Le type de sortie qui exige ``metadata`` depuis nbformat minor 5.
+DISPLAY_DATA = "display_data"
 
 #: Fragments de chemin exclus du balayage ``--all`` (exclusions habituelles).
 EXCLUDED_FRAGMENTS = (
@@ -65,7 +69,7 @@ EXCLUDED_FRAGMENTS = (
 
 #: Formats candidats : (indent, ensure_ascii, sort_keys, fin_de_fichier).
 #: Le premier format qui reproduit les octets est retenu. Deux formats qui les
-#: reproduisent donnent le meme rendu une fois les cles retirees.
+#: reproduisent donnent le meme rendu une fois la cle ajoutee.
 _FORMATS = tuple(
     (indent, ensure_ascii, sort_keys, suffix)
     for indent in (1, 2, 4, None)
@@ -76,10 +80,10 @@ _FORMATS = tuple(
 
 
 class Defect(NamedTuple):
-    """Une cellule markdown fautive : index dans ``cells`` et cles interdites."""
+    """Une sortie fautive : index de la cellule et index de la sortie."""
 
-    index: int
-    keys: tuple
+    cell: int
+    output: int
 
 
 def load_notebook(path: Path) -> tuple[str, dict]:
@@ -92,26 +96,36 @@ def load_notebook(path: Path) -> tuple[str, dict]:
 
 
 def find_defects(nb: dict) -> list[Defect]:
-    """Cellules markdown portant une cle interdite (``execution_count``/``outputs``)."""
+    """Sorties ``display_data`` qui ne portent pas la cle ``metadata``."""
     defects: list[Defect] = []
     cells = nb.get("cells")
     if not isinstance(cells, list):
         return defects
     for index, cell in enumerate(cells):
-        if isinstance(cell, dict) and cell.get("cell_type") == "markdown":
-            keys = tuple(k for k in FORBIDDEN_MARKDOWN_KEYS if k in cell)
-            if keys:
-                defects.append(Defect(index, keys))
+        if not isinstance(cell, dict) or cell.get("cell_type") != "code":
+            continue
+        outputs = cell.get("outputs")
+        if not isinstance(outputs, list):
+            continue
+        for position, output in enumerate(outputs):
+            if not isinstance(output, dict):
+                continue
+            if output.get("output_type") == DISPLAY_DATA and "metadata" not in output:
+                defects.append(Defect(index, position))
     return defects
 
 
-def strip_markdown_keys(nb: dict) -> dict:
-    """Copie du carnet sans ``execution_count``/``outputs`` sur les cellules markdown."""
+def add_missing_metadata(nb: dict) -> dict:
+    """Copie du carnet ou chaque sortie ``display_data`` porte ``metadata`` vide."""
     fixed = copy.deepcopy(nb)
     for cell in fixed.get("cells", []):
-        if isinstance(cell, dict) and cell.get("cell_type") == "markdown":
-            for key in FORBIDDEN_MARKDOWN_KEYS:
-                cell.pop(key, None)
+        if not isinstance(cell, dict) or cell.get("cell_type") != "code":
+            continue
+        for output in cell.get("outputs", []) or []:
+            if (isinstance(output, dict)
+                    and output.get("output_type") == DISPLAY_DATA
+                    and "metadata" not in output):
+                output["metadata"] = {}
     return fixed
 
 
@@ -134,16 +148,16 @@ def plan_fix(text: str, nb: dict) -> tuple[Optional[str], str]:
     fmt = detect_format(text, nb)
     if fmt is None:
         return None, "format non reproductible (espaces de mise en forme ou escapes mixtes)"
-    fixed = strip_markdown_keys(nb)
+    fixed = add_missing_metadata(nb)
     new_text = render(fixed, fmt)
-    # Garde : le texte produit se relit comme le carnet nettoye, sans defaut.
+    # Garde : le texte produit se relit comme le carnet corrige, sans defaut.
     if json.loads(new_text) != fixed or find_defects(fixed):
         return None, "verification post-ecriture echouee"
     return new_text, ""
 
 
 def iter_notebooks(notebooks_root: Path, repo_root: Path = REPO_ROOT):
-    """Carnets sous ``notebooks_root``, hors exclusions habituelles, triés."""
+    """Carnets sous ``notebooks_root``, hors exclusions habituelles, tries."""
     for path in sorted(notebooks_root.rglob("*.ipynb")):
         rel = path.relative_to(repo_root).as_posix()
         if any(fragment in rel for fragment in EXCLUDED_FRAGMENTS):
@@ -168,17 +182,16 @@ def _analyse(path: Path):
     return ("fautif" if defects else "propre"), text, nb, defects, ""
 
 
-def _keys_label(defects) -> str:
-    keys: list[str] = []
-    for defect in defects:
-        for key in defect.keys:
-            if key not in keys:
-                keys.append(key)
-    return ", ".join(keys)
-
-
 def _cells_label(defects) -> str:
-    return ", ".join(str(d.index) for d in defects)
+    cells: list[int] = []
+    for defect in defects:
+        if defect.cell not in cells:
+            cells.append(defect.cell)
+    return ", ".join(str(c) for c in cells)
+
+
+def _outputs_label(defects) -> str:
+    return ", ".join(f"{d.cell}/{d.output}" for d in defects)
 
 
 def _collect_targets(args, parser) -> list[Path]:
@@ -207,7 +220,7 @@ def cmd_check(targets) -> int:
         elif status == "fautif":
             fautifs += 1
             print(f"[FAUTIF] {_display(path)} : cellules {_cells_label(defects)} "
-                  f"; cles {_keys_label(defects)}")
+                  f"; sorties {_outputs_label(defects)}")
     print(f"Bilan --check : {fautifs} carnet(s) fautif(s), {illisibles} illisible(s), "
           f"sur {len(targets)} examine(s).")
     if fautifs:
@@ -228,7 +241,7 @@ def cmd_dry_run(targets, paths_only: bool) -> int:
             counts["propre"] += 1
             continue
         counts["fautif"] += 1
-        counts["cellules"] += len(defects)
+        counts["sorties"] += len(defects)
         if paths_only:
             print(_display(path))
             continue
@@ -239,17 +252,17 @@ def cmd_dry_run(targets, paths_only: bool) -> int:
             counts["reecrivable"] += 1
             reecriture = "reecriture possible"
         print(f"[FAUTIF] {_display(path)} : cellules {_cells_label(defects)} "
-              f"; cles {_keys_label(defects)} ; {reecriture}")
+              f"; sorties {_outputs_label(defects)} ; {reecriture}")
     if not paths_only:
         print(f"Bilan dry-run : {counts['fautif']} carnet(s) fautif(s), "
-              f"{counts['cellules']} cellule(s) markdown fautive(s), "
+              f"{counts['sorties']} sortie(s) display_data fautive(s), "
               f"{counts['reecrivable']} reecrivable(s), {counts['exception']} exception(s), "
               f"{counts['propre']} propre(s), {counts['illisible']} illisible(s).")
     return 0
 
 
 def cmd_apply(targets) -> int:
-    reecrits = exceptions = illisibles = cellules = 0
+    reecrits = exceptions = illisibles = sorties = 0
     for path in targets:
         status, text, nb, defects, error = _analyse(path)
         if status == "illisible":
@@ -267,11 +280,11 @@ def cmd_apply(targets) -> int:
         if path.read_bytes().decode("utf-8") != new_text:
             raise RuntimeError(f"relecture divergente apres ecriture : {_display(path)}")
         reecrits += 1
-        cellules += len(defects)
-        print(f"[REECRIT] {_display(path)} : {len(defects)} cellule(s) markdown "
-              f"(cellules {_cells_label(defects)}) ; cles {_keys_label(defects)}")
-    print(f"Bilan --apply : {reecrits} carnet(s) reecrit(s), {cellules} cellule(s) nettoyee(s), "
-          f"{exceptions} exception(s), {illisibles} illisible(s).")
+        sorties += len(defects)
+        print(f"[REECRIT] {_display(path)} : {len(defects)} sortie(s) "
+              f"(cellules {_cells_label(defects)} ; sorties {_outputs_label(defects)})")
+    print(f"Bilan --apply : {reecrits} carnet(s) reecrit(s), {sorties} sortie(s) "
+          f"completee(s), {exceptions} exception(s), {illisibles} illisible(s).")
     if exceptions:
         return 1
     return 2 if illisibles else 0
@@ -313,7 +326,7 @@ def cmd_roundtrip(targets) -> int:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(
-        description="Retire execution_count/outputs des cellules markdown (#20167).",
+        description="Ajoute metadata aux sorties display_data (#30289).",
     )
     parser.add_argument("paths", nargs="*", help="carnets a examiner (chemin depuis le cwd)")
     parser.add_argument("--all", action="store_true", help="balaye MyIA.AI.Notebooks/")
@@ -322,7 +335,7 @@ def main(argv=None) -> int:
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--apply", action="store_true", help="reecrit les carnets fautifs")
     mode.add_argument("--check", action="store_true",
-                      help="exit 1 si une cellule markdown fautive existe")
+                      help="exit 1 si une sortie display_data sans metadata existe")
     mode.add_argument("--roundtrip", action="store_true",
                       help="mesure l'aller-retour octet a octet sur les cibles")
     parser.add_argument("--paths-only", action="store_true",

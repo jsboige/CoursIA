@@ -4,7 +4,7 @@
 Module **pur** : ni reseau, ni disque, ni horloge, ni journal. Il porte ce
 qui ressemble a du markdown -- motifs, zones protegees, titres, cellules de
 tableau, blocs de code -- afin que l'organe de reecriture
-(`fix_stale_index_labels.py`) garde la decision et reste sous le plafond de
+(`reparation/fix_stale_index_labels.py`) garde la decision et reste sous le plafond de
 taille des scripts neufs.
 
 Le contrat des surfaces :

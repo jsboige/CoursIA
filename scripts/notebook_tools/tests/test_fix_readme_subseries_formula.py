@@ -14,7 +14,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import fix_readme_subseries_formula as fix  # noqa: E402
+import reparation.fix_readme_subseries_formula as fix  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[3]
 AGENT = REPO / ".claude" / "agents" / "readme-updater.md"

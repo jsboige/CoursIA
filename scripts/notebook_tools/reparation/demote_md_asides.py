@@ -48,13 +48,13 @@ tool via ``--dir <famille>``.
 Usage::
 
     # Demote in a family directory
-    python scripts/notebook_tools/demote_md_asides.py --dir MyIA.AI.Notebooks/Sudoku
+    python scripts/notebook_tools/reparation/demote_md_asides.py --dir MyIA.AI.Notebooks/Sudoku
 
     # Dry-run only
-    python scripts/notebook_tools/demote_md_asides.py --dir MyIA.AI.Notebooks/Sudoku --dry-run
+    python scripts/notebook_tools/reparation/demote_md_asides.py --dir MyIA.AI.Notebooks/Sudoku --dry-run
 
     # Single notebook
-    python scripts/notebook_tools/demote_md_asides.py \\
+    python scripts/notebook_tools/reparation/demote_md_asides.py \\
         --dir MyIA.AI.Notebooks/Sudoku \\
         --target 1-Sudoku-Backtracking-Csharp.ipynb
 """
@@ -419,7 +419,7 @@ def _resolve_dir(dir_arg):
     if p.is_absolute():
         return p
     # Worktree root = two levels up from scripts/notebook_tools/.
-    root = pathlib.Path(__file__).resolve().parent.parent.parent
+    root = pathlib.Path(__file__).resolve().parent.parent.parent.parent
     return (root / dir_arg).resolve()
 
 

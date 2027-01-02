@@ -25,7 +25,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import fix_epic_refs as fer  # noqa: E402
+import reparation.fix_epic_refs as fer  # noqa: E402
 
 
 def _notebook(header: str, tail: str = "## Conclusion\n\nUn bilan.\n") -> dict:

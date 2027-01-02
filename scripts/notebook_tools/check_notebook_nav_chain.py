@@ -484,7 +484,7 @@ def analyse(inbound, outbound, series):
     """Applique le jugement par serie. Retourne un dict de rapport.
 
     ENVELOPPE : le JUGEMENT est dans le module d'analyse. L'organe ne garde que
-    l'enveloppe, sous le nom historique -- `fix_nav_chain_orphans.py` appelle
+    l'enveloppe, sous le nom historique -- `reparation/fix_nav_chain_orphans.py` appelle
     `cnc.analyse(inbound, outbound, series)`, et ce contrat ne change pas.
     L'organe MESURE (le lien directionnel declare par l'entree unique), le
     module DECIDE (les entrees, les departs de chaine, les composants

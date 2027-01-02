@@ -1,4 +1,4 @@
-"""Tests for scripts/notebook_tools/fix_audio_dependencies.py — GPU dependency cell injector.
+"""Tests for scripts/notebook_tools/reparation/fix_audio_dependencies.py — GPU dependency cell injector.
 
 Tests focus on pure functions: create_dependency_cell, find_insert_position,
 fix_notebook. Uses tmp_path for filesystem isolation.
@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from fix_audio_dependencies import (
+from reparation.fix_audio_dependencies import (
     GPU_DEPENDENCIES,
     create_dependency_cell,
     find_insert_position,

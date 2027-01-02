@@ -1,4 +1,4 @@
-"""Tests for scripts/notebook_tools/fix_string_cells.py — STRING→LIST cell converter.
+"""Tests for scripts/notebook_tools/reparation/fix_string_cells.py — STRING→LIST cell converter.
 
 Tests focus on pure functions: convert_string_to_list, fix_list_newlines,
 fix_notebook — covering conversion logic, nbformat conventions, edge cases.
@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from fix_string_cells import (
+from reparation.fix_string_cells import (
     convert_string_to_list,
     fix_list_newlines,
     fix_notebook,

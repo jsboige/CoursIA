@@ -15,7 +15,7 @@ brute, NUL-separee) ou s'il desactive le citement par
 Ce classificateur est partage par deux consommateurs qui ne doivent jamais
 diverger : l'organe de CI (`tests/test_quote_path_notebook_organs.py`, qui en
 fait un test parametre par fichier) et le reparateur
-(`fix_quote_path_calls.py`, qui applique la correction deterministe). La
+(`reparation/fix_quote_path_calls.py`, qui applique la correction deterministe). La
 definition d'un appel fautif vit donc ici, une seule fois.
 
 Le predicat ne depend pas du NOM du helper : `_git`, `git_output`,
