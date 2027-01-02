@@ -1,0 +1,11 @@
+- name: "Resharp-01-Introduction"
+  family: "SymbolicAI/SMT/Resharp"
+  python: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Resharp/Resharp-01-Introduction-Python.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Resharp/Resharp-01-Introduction-Rust.ipynb
+  parity_level: semantic
+  known_differences:
+    - "Portage Rust de Resharp-01-Introduction-Python.ipynb (cible Resharp-01-Introduction-Rust.ipynb) : jumeau independant (evcxr, fancy-regex 0.21.0), approuve par le critique independant du harnais nb_coder ; la mesure de conformite cellule par cellule vit dans rust_conformance.d/resharp-01-introduction.yaml."
+  engines:
+    python: {engine: "bibliotheque standard Python", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+    rust: {engine: "fancy", entry: "fancy"}
+  implementation_independence: distinct-engines

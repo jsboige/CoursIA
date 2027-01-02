@@ -1,0 +1,11 @@
+- name: "PyMC-07b-TrueSkill-Formules-Fermees"
+  family: "Probas/PyMC"
+  python: MyIA.AI.Notebooks/Probas/PyMC/PyMC-07b-TrueSkill-Formules-Fermees-Python.ipynb
+  rust: MyIA.AI.Notebooks/Probas/PyMC/PyMC-07b-TrueSkill-Formules-Fermees-Rust.ipynb
+  parity_level: semantic
+  known_differences:
+    - "Portage Rust de PyMC-07b-TrueSkill-Formules-Fermees-Python.ipynb (cible PyMC-07b-TrueSkill-Formules-Fermees-Rust.ipynb) : jumeau independant (evcxr, caisse standard, aucune dependance externe), approuve par le critique independant du harnais nb_coder ; la mesure de conformite cellule par cellule vit dans rust_conformance.d/pymc-07b-trueskill-formules-fermees.yaml."
+  engines:
+    python: {engine: "scipy", entry: "scipy.stats"}
+    rust: {engine: "libm", entry: "libm::erf"}
+  implementation_independence: distinct-engines

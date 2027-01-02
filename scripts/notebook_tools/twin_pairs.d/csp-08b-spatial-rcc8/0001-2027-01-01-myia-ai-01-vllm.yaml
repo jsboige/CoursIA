@@ -1,0 +1,10 @@
+date: '2027-01-01'
+by: myia-ai-01:vllm
+python_sha: 1dd403d9424a3a17132feead6b096a9b28b8d802
+content_python_sha: 818db9854b2f2f75fa7e00db0db04a52dc290ccbc3a8537e4827c8799a007eb8
+rust_sha: fb87545bdc0335daeb0854efcc5daf6bb1d3fef8
+content_rust_sha: 64149f9064d4d2fcf1efd29ec933a20122487354d3c58b16293a939c228fa503
+reason: 'Serie Rust 46b : la paire est re-attestee sur l''arbre fusionne (la page
+  Python de main et le jumeau Rust tels que fusionnes) ; jumeau approuve par le critique
+  independant, parite relue a la main.'
+audit_kind: manual

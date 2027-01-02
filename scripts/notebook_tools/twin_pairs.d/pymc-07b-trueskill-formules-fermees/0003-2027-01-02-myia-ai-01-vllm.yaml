@@ -1,0 +1,14 @@
+date: '2027-01-02'
+by: myia-ai-01:vllm
+python_sha: 015645b0cd5844a5a06129f011d1098b447e39f5
+content_python_sha: 9b392e20865f42604f5cc0e8fbf6e7a38ddb3a2ee92e81c3cee20e75cb44a106
+rust_sha: 794ce01170fca962ddd5d3eec9c7f1c4df5cbead
+content_rust_sha: 5e2630c29ef9e73453a3fc4cb6307acf756a4c47b569b7819365a36b95c523db
+reason: 'Relu a la main apres l''ajout du lien de navigation vers le jumeau Rust dans
+  la cellule 0 du carnet Python (markdown seul, aucun code ni aucune sortie modifie)
+  : le lien est la correction que demandait la porte « nav chain » (le jumeau Rust
+  etait compte comme une entree orpheline de la serie PyMC, faute de lien entrant
+  depuis un carnet de la serie ; le patron de la serie est porte par la page source,
+  cf. CSP-08b). Le contenu calcule du jumeau Rust reste celui approuve par le critique
+  independant.'
+audit_kind: manual
