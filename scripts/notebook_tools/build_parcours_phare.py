@@ -7,12 +7,12 @@ sont tenues par un outil, pas par une page ecrite a la main.
 
 Deux pages, deux roles, une seule source de chiffres : la page de mesure
 `docs/reference/parcours-phare.md` (ce que la mesure dit, carnet par carnet) et la
-page d'accueil `docs/reference/parcours-phare-accueil.md` (le parcours lui-meme : les modules
+page d'accueil `docs/curriculum/parcours-phare-accueil.md` (le parcours lui-meme : les modules
 dans l'ordre, un bouton de lancement par module, la procedure de lancement).
 
 Ce generateur est cet outil. Il assemble les gabarits
 `docs/reference/parcours-phare.md.tmpl` et
-`docs/reference/parcours-phare-accueil.md.tmpl` et
+`docs/curriculum/parcours-phare-accueil.md.tmpl` et
 l'artefact de mesure `docs/reference/parcours-phare-mesures.json` (releve du
 Codespace du 01/01/2027, transcrit depuis les journaux joints a l'issue). Les pages
 produites portent l'en-tete « fichier genere — ne pas editer a la main » : le garde
