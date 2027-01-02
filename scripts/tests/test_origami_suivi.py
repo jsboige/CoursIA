@@ -409,8 +409,11 @@ def test_une_reprise_sur_un_chemin_accentue_est_comptee(tmp_path):
     citait le chemin et pas l'autre, l'intersection serait vide et la
     reprise disparaitrait -- la fenetre paraissait stable.
     """
+    # Les deux dates au moment de l'appel : DATE_ANCIENNE est figee a la
+    # collecte, avant le gel d'horloge ; seule la paire pose 15 jours
+    # d'ecart doit rester coherente sous freezeclock (#36374).
     depot = _depot_jetable(tmp_path, [
-        ("feat(x): une livraison\n\nCloses #12345", DATE_ANCIENNE),
+        ("feat(x): une livraison\n\nCloses #12345", _date_il_y_a(555)),
         ("fix(x): une reprise\n\nSee #12345", _date_il_y_a(540)),
     ], fichier="docs/été.md")
     suivis = {s.numero: s for s

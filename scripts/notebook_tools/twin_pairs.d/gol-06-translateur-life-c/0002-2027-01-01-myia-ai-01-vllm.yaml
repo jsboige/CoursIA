@@ -1,0 +1,16 @@
+date: '2027-01-01'
+by: myia-ai-01:vllm
+python_sha: 64649078a8ebd2d96420bbf5e4372eba19a09165
+csharp_sha: 6e0182d38e24407992a757fcc29263d3e53e6a4d
+content_python_sha: f421738aeaf07deb5e6177519953c1b0139e42d667388c319135735002b0d27d
+content_csharp_sha: 2a5e94bad83f5f888b868b6904999ca8ea6b76cbd4217187a10527a3621e22ce
+rust_sha: 3f0952e603fb07465ca9f4b47b431ab885154980
+content_rust_sha: 6e11e7c3e1c8af2c6f95c04c6ef47549b25bccb0ddc30238b5da8e9fbe5f2dc3
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [GOL-06-Translateur-Life-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-06-Translateur-Life-Python.ipynb
+  (libellé « jumeau Rust », cellules 0) ; comparée exactement au blob attesté 7cfcbcfd9f13
+  / contenu 2c55bfc80a3b (attestation scripts/notebook_tools/twin_pairs.d/gol-06-translateur-life-c/0001-2026-12-31-myia-po-2025-roo-extensions.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

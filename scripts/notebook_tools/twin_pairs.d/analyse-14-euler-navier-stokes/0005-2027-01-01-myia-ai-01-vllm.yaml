@@ -1,0 +1,16 @@
+date: '2027-01-01'
+by: myia-ai-01:vllm
+python_sha: 2ca31bc2c8af05b2fb98cfeb9d374b11a1e2d280
+csharp_sha: 310912bc431b828d41aecaac5e1d0acfd22c9df3
+content_python_sha: 09e216b10bb673eb5a61e993c261e35d1f1869a0d1de5cb5cb64bfa2273a6b4f
+content_csharp_sha: e36b9f84d835a115d3a122e365c69a656717d5259dce1c53035b8ef8e5d5d2cd
+rust_sha: 084934a431b1638250e9d997dad8857549e73a18
+content_rust_sha: a4d55e26a575ae67af4c6501dee4db454c61cca12024ac441300a3fc1f8afda4
+reason: 'relecture a la main apres la reparation de la mise en page (regle du 31/12)
+  et la reecriture des sorties dans la forme du noyau : la classe Formes (impression
+  des listes et dictionnaires Python) est supprimee, chaque cellule rend sa collection
+  a la .NET (elements joints par leur separateur, sans simples quotes) et la fonction
+  reste dans la cellule qui l''explique ; les 4 cellules de code ont ete REJOUES localement
+  (dotnet-script 10.0.116), 0 erreur, stderr vide ; les valeurs sont inchangees, seule
+  la mise en page change ; cotes python et rust inchanges'
+audit_kind: manual

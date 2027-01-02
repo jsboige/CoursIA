@@ -1,6 +1,6 @@
 # Skill `adjoint-secretary` — détail : récits, verbatims et mesures
 
-> REFERENCE — vivante — dernière révision 2026-12-25
+> REFERENCE — vivante — dernière révision 2027-01-02
 
 Détail de [`.claude/skills/adjoint-secretary/SKILL.md`](../../.claude/skills/adjoint-secretary/SKILL.md), le skill de rôle du secrétariat (`myia-po-2028:CoursIA-3` et `myia-po-2026:CoursIA-3` depuis le 2026-12-21) (harness-hygiene, tier 2).
 
@@ -166,6 +166,10 @@ Lignes 69 à 86 d'origine, verbatim :
 
 **Budget : le quota mesuré, pas un compte d'appels.** Le quota GitHub est partagé par toute la flotte (5 000 points par heure et **par utilisateur** `jsboige`, REST et GraphQL comptés à part). Avant chaque PR, relire les en-têtes : sous 1 000 points restants sur l'un des deux, finir la PR en cours, consigner l'heure du reset, et reprendre après. Tant que le quota le permet, un cycle traite autant de PRs que ses 30 minutes le permettent. Repères du 28/09 : le matin, une salve de 11 READY a donné 9 merges ; l'après-midi, un cycle s'est arrêté après 5 dossiers sur le plafond fixe de 40 appels que cette section portait jusque-là.
 ```
+
+### Cycle long — mesure fondatrice du 30/12
+
+Gestes dans `SKILL.md` : section `## Cycle long — dossiers et dispatchs` (mandat user 30/12/2026). Premier cycle dossier : 80 issues criblées, 0 `candidate` ; les deux dossiers KEEP émis (#35448, #35631) avaient des PR ouvertes non fusionnées — le gate refuse toute PR non fusionnée citée dans l'acceptance (preuve par fichier/lane) et exige `residue: followup #<M>` exact, sans suffixe.
 
 <a id="slim-29600-issues"></a>
 

@@ -7,48 +7,50 @@ import torch.nn as nn
 import numpy as np
 from io import BytesIO
 
+
 class LSTMModel(nn.Module):
     """
     Modele LSTM pour la prediction de prix.
 
-    Architecture identique a celle entrainee dans QC-Py-Research-02-LSTM-Python.ipynb:
+    Architecture identique a celle enregistree par QC-Py-Research-02-LSTM-Python.ipynb :
     - Input: sequence de prix normalises (seq_length, 1)
-    - Hidden: 2 couches LSTM bidirectionnelles de 50 unites
-    - Output: prix predit normalise
+    - Hidden: 2 couches LSTM unidirectionnelles de 50 unites (dropout 0.2 entre couches)
+    - Output: couche lineaire `fc` (50 -> 1), prix predit normalise
+
+    Les cles du state_dict sont donc `lstm.*` et `fc.*` ; un modele bidirectionnel
+    ou muni de fc1/fc2 ne peut pas y etre charge.
     """
 
-    def __init__(self, hidden_size=50, num_layers=2):
+    def __init__(self, hidden_size=50, num_layers=2, dropout=0.2):
         super(LSTMModel, self).__init__()
         self.hidden_size = hidden_size
         self.num_layers = num_layers
 
-        # LSTM bidirectionnel
         self.lstm = nn.LSTM(
             input_size=1,
             hidden_size=hidden_size,
             num_layers=num_layers,
             batch_first=True,
-            bidirectional=True
+            dropout=dropout
         )
-
-        # Couches fully connected
-        self.fc1 = nn.Linear(hidden_size * 2, 32)  # *2 car bidirectionnel
-        self.relu = nn.ReLU()
-        self.fc2 = nn.Linear(32, 1)
+        self.fc = nn.Linear(hidden_size, 1)
 
     def forward(self, x):
         # x shape: (batch, seq_length, 1)
         lstm_out, _ = self.lstm(x)
+        last_out = lstm_out[:, -1, :]
+        return self.fc(last_out)
 
-        # Prendre le dernier output
-        last_output = lstm_out[:, -1, :]
 
-        # Passer par les couches FC
-        x = self.fc1(last_output)
-        x = self.relu(x)
-        x = self.fc2(x)
+def build_input(recent_prices, scaler_min, scaler_max):
+    """Normalise une fenetre de clotures et la met en forme (1, seq_length, 1).
 
-        return x
+    Meme transformation que le carnet : (prix - min) / (max - min), bornes de
+    l'apprentissage enregistrees dans le checkpoint.
+    """
+    recent = np.asarray(recent_prices, dtype=float)
+    normalized = (recent - scaler_min) / (scaler_max - scaler_min)
+    return torch.FloatTensor(normalized).unsqueeze(0).unsqueeze(2)
 
 
 class DLLSTMAlgorithm(QCAlgorithm):
@@ -57,7 +59,7 @@ class DLLSTMAlgorithm(QCAlgorithm):
 
     Workflow:
     1. Entrainer le modele dans QC-Py-Research-02-LSTM-Python.ipynb
-    2. Sauvegarder dans ObjectStore via qb.object_store.save_bytes()
+    2. Sauvegarder dans ObjectStore via qb.object_store.save_bytes('lstm_spy_model', ...)
     3. Charger dans cet algorithme et utiliser pour les predictions
 
     Le modele predit le prix du lendemain a partir d'une sequence de prix.
@@ -74,80 +76,99 @@ class DLLSTMAlgorithm(QCAlgorithm):
 
     def Initialize(self):
         """Initialisation de l'algorithme."""
-        # Fenetre OOS figee, coherente avec le quantbook : le modele (#15509)
-        # est entraine sur 2015-01-01 -> 2026-01-01 (split 80/20, coupure
-        # d'entrainement ~= fin 2023). Backtester depuis 2015 evaluerait le
-        # modele sur ses donnees d'entrainement ; la fenetre deployee couvre
-        # l'annee tenue hors apprentissage, jusqu'a la meme fin figee que
-        # le quantbook.
-        self.SetStartDate(2025, 1, 1)
-        self.SetEndDate(2026, 1, 1)
+        # Fenetre posterieure a l'apprentissage : QC-Py-Research-02 charge
+        # 2023-06-05 -> 2026-06-09 (556 sequences d'entrainement, cibles jusqu'a
+        # fin 2025 ; 140 sequences de test jusqu'au 2026-06-09). Le quantbook du
+        # projet apprend sur 2015 -> 2026-01-01.
+        # Fenetre du checkpoint `lstm_spy_model` (regenere par le trainer Cloud,
+        # qui demande 756 barres journalieres dans Initialize, depart au
+        # 2026-06-10) : une sonde qui rejoue cette demande lit 756 barres du
+        # 2023-06-05 au 2026-06-09 -- la derniere est la veille du premier jour
+        # negocie. Ce que la sonde observe, c'est son propre rejeu : le run du
+        # trainer qui a ecrit le checkpoint n'a pas ete observe. Le
+        # rapprochement entre les deux repose sur l'egalite des bornes
+        # scaler_min / scaler_max du checkpoint avec les extremes de cette
+        # fenetre (mesure du 2027-01-01 ; voir la section "Borne temporelle de
+        # l'apprentissage" du README) -- c'est une inference, pas une
+        # observation. Les dates posees ci-dessous sont celles du rejeu de la
+        # sonde : dans ce rejeu, le backtest commence apres ces trois
+        # historiques. Le run du trainer n'ayant pas ete observe, la position
+        # reelle du debut de backtest du trainer reste une inference.
+        self.SetStartDate(2026, 6, 10)
+        self.SetEndDate(2027, 1, 1)
         self.SetCash(100000)
         self.SetBrokerageModel(BrokerageName.INTERACTIVE_BROKERS_BROKERAGE, AccountType.MARGIN)
 
         # Ajouter le symbole
         self.symbol = self.AddEquity(self.SYMBOL, Resolution.Daily).Symbol
 
-        # Charger le modele LSTM
+        # Valeurs par defaut, remplacees par le contenu du checkpoint
         self.model = None
-        self.seq_length = 20  # Valeur par defaut
-        self.scaler_min = 0
-        self.scaler_max = 1
+        self.seq_length = 60
+        self.scaler_min = 0.0
+        self.scaler_max = 1.0
 
+        # Charge le modele ; leve RuntimeError si absent ou illisible
         self.LoadModel()
 
-        # Historique des prix
+        # Historique des prix, rempli pendant l'echauffement
         self.price_history = []
 
-        # Warm-up pour avoir assez de donnees
-        self.SetWarmUp(50)
+        # Warm-up : la fenetre du modele en clotures avant le premier jour negocie
+        self.SetWarmUp(self.seq_length)
 
         self.Log(f"DLLSTMAlgorithm initialise pour {self.SYMBOL}")
 
     def LoadModel(self):
-        """Charger le modele et les parametres depuis ObjectStore."""
+        """Charger le modele et les parametres depuis ObjectStore.
+
+        Un modele absent ou illisible arretent l'algorithme : aucun reseau neuf
+        n'est construit pour trader a sa place.
+        """
+        if not self.ObjectStore.ContainsKey(self.MODEL_KEY):
+            raise RuntimeError(
+                f"Modele '{self.MODEL_KEY}' absent de l'ObjectStore : executer "
+                "QC-Py-Research-02-LSTM-Python.ipynb pour l'entrainer et le sauvegarder."
+            )
+
         try:
-            # Verifier que la cle existe
-            if not self.ObjectStore.ContainsKey(self.MODEL_KEY):
-                raise Exception(f"Modele non trouve dans ObjectStore: {self.MODEL_KEY}")
-
-            # Charger le checkpoint
             model_bytes = self.ObjectStore.ReadBytes(self.MODEL_KEY)
+            if model_bytes is None:
+                raise ValueError("lecture nulle depuis l'ObjectStore")
             buffer = BytesIO(bytes(model_bytes))
+            # Chargement sur (weights_only=True) : le chargeur sur ne materialize
+            # que des tenseurs et des nombres Python ordinaires, sans jamais
+            # reconstruire un objet arbitraire. Le carnet ecrit des `float(...)`
+            # (et non des scalaires NumPy) pour `scaler_min` / `scaler_max` :
+            # c'est la condition pour que ce mode sur accepte le checkpoint.
+            checkpoint = torch.load(buffer, map_location='cpu', weights_only=True)
 
-            checkpoint = torch.load(buffer, map_location='cpu')
+            self.scaler_min = float(checkpoint['scaler_min'])
+            self.scaler_max = float(checkpoint['scaler_max'])
+            self.seq_length = int(checkpoint['seq_length'])
+            hidden_size = int(checkpoint['hidden_size'])
+            num_layers = int(checkpoint['num_layers'])
 
-            # Recuperer les parametres
-            self.scaler_min = checkpoint.get('scaler_min', 0)
-            self.scaler_max = checkpoint.get('scaler_max', 1)
-            self.seq_length = checkpoint.get('seq_length', 20)
-
-            hidden_size = checkpoint.get('hidden_size', 50)
-            num_layers = checkpoint.get('num_layers', 2)
-
-            # Creer et charger le modele
-            self.model = LSTMModel(hidden_size=hidden_size, num_layers=num_layers)
-            self.model.load_state_dict(checkpoint['model_state_dict'])
-            self.model.eval()
-
-            self.Log(f"Modele LSTM charge avec succes")
-            self.Log(f"  - hidden_size: {hidden_size}")
-            self.Log(f"  - num_layers: {num_layers}")
-            self.Log(f"  - seq_length: {self.seq_length}")
-            self.Log(f"  - scaler range: [{self.scaler_min:.2f}, {self.scaler_max:.2f}]")
-
+            # Reseau construit dans une variable locale : self.model ne recoit
+            # le modele qu'apres le chargement des poids.
+            model = LSTMModel(hidden_size=hidden_size, num_layers=num_layers)
+            model.load_state_dict(checkpoint['model_state_dict'])
+            model.eval()
         except Exception as e:
-            self.Log(f"ERREUR chargement modele: {str(e)}")
-            self.Log("Veuillez executer QC-Py-Research-02-LSTM-Python.ipynb pour entrainer et sauvegarder le modele")
+            raise RuntimeError(
+                f"Modele '{self.MODEL_KEY}' illisible ou incompatible : {e}. "
+                "Re-executer QC-Py-Research-02-LSTM-Python.ipynb pour le regenerer."
+            )
+
+        self.model = model
+        self.Log("Modele LSTM charge avec succes")
+        self.Log(f"  - hidden_size: {hidden_size}")
+        self.Log(f"  - num_layers: {num_layers}")
+        self.Log(f"  - seq_length: {self.seq_length}")
+        self.Log(f"  - scaler range: [{self.scaler_min:.2f}, {self.scaler_max:.2f}]")
 
     def OnData(self, data):
         """Appele a chaque nouveau point de donnees."""
-        if self.IsWarmingUp:
-            return
-
-        if self.model is None:
-            return
-
         # Verifier qu'on a les donnees
         if self.symbol not in data:
             return
@@ -159,21 +180,21 @@ class DLLSTMAlgorithm(QCAlgorithm):
             # maintenue.
             return
 
-        price = bar.Close
+        price = float(bar.Close)
         self.price_history.append(price)
+        if len(self.price_history) > self.seq_length:
+            self.price_history = self.price_history[-self.seq_length:]
+
+        # Pendant l'echauffement, on accumule les clotures sans negocier
+        if self.IsWarmingUp:
+            return
 
         # Attendre d'avoir assez de donnees
         if len(self.price_history) < self.seq_length:
             return
 
-        # Prendre les derniers seq_length prix
-        recent_prices = np.array(self.price_history[-self.seq_length:])
-
-        # Normaliser avec le scaler sauvegarde
-        normalized = (recent_prices - self.scaler_min) / (self.scaler_max - self.scaler_min)
-
         # Convertir en tensor: (1, seq_length, 1)
-        X = torch.FloatTensor(normalized).unsqueeze(0).unsqueeze(2)
+        X = build_input(self.price_history[-self.seq_length:], self.scaler_min, self.scaler_max)
 
         # Prediction
         with torch.no_grad():
@@ -203,7 +224,4 @@ class DLLSTMAlgorithm(QCAlgorithm):
 
     def OnEndOfAlgorithm(self):
         """Appele a la fin de l'algorithme."""
-        if self.model is not None:
-            self.Log("Algorithme LSTM termine avec succes")
-        else:
-            self.Log("ERREUR: Modele non charge - executer QC-Py-Research-02-LSTM-Python.ipynb")
+        self.Log("Algorithme LSTM termine avec succes")

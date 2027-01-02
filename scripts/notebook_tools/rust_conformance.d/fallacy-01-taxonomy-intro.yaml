@@ -1,0 +1,83 @@
+# Conformité différentielle de Fallacy-01-taxonomy-intro (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Empreinte des lignes de tolérance lues à la génération : 6656aab5008c95b3
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c7_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#36541, Tolerances, cellule 7) : invariants, pas le commite : la cellule Rust lit le meme fichier, recalcule le nombre de noeuds, le nombre de feuilles et les cinq familles les plus nombreuses (effectif et ordre de la premiere rencontre), et affiche sa propre ligne de chemin ; les nombres sont des resultats du carnet
+- name: "Fallacy-01-taxonomy-intro"
+  family: "GenAI/FallacyDetection"
+  python: MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-01-taxonomy-intro-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-01-taxonomy-intro-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-01-taxonomy-intro-Rust.ipynb
+  measures:
+    - id: c2_text
+      description: "Sortie de la cellule 2, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 2 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c2_e5_informel_generalisation_hative
+      description: "« E5 [informel] generalisation hative        :: » de la cellule 2, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "(?m:^E5\\ \\[informel\\]\\ generalisation\\ hative\\ \\ \\ \\ \\ \\ \\ \\ ::[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "(?m:^E5\\ \\[informel\\]\\ generalisation\\ hative\\ \\ \\ \\ \\ \\ \\ \\ ::[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 2
+          pattern: "(?m:^E5\\ \\[informel\\]\\ generalisation\\ hative\\ \\ \\ \\ \\ \\ \\ \\ ::[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c7_text
+      description: "Sortie de la cellule 7, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#36541, Tolerances, cellule 7) : invariants, pas le commite : la cellule Rust lit le meme fichier, recalcule le nombre de noeuds, le nombre de feuilles et les cinq familles les plus nombreuses (effectif et ordre de la premiere rencontre), et affiche sa propre ligne de chemin ; les nombres sont des resultats du carnet"
+        csharp:
+          absent: "La cellule C# 7 diffère du texte Python (ligne 1 : « …rgumentum chargee : ..\\..\\SymbolicAI\\ArgumentAnalysis\\data\\a… » contre « …rgumentum chargee : MyIA.AI.Notebooks\\SymbolicAI\\ArgumentAna… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c12_text
+      description: "Sortie de la cellule 12, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 12 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
