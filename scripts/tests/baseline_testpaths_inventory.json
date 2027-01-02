@@ -19,6 +19,7 @@
     "MyIA.AI.Notebooks/QuantConnect/shared/test_indicators.py",
     "MyIA.AI.Notebooks/QuantConnect/shared/test_ml_utils.py",
     "MyIA.AI.Notebooks/QuantConnect/shared/test_plotting.py",
+    "MyIA.AI.Notebooks/Sudoku/scripts/tests/test_multi_solutions.py",
     "MyIA.AI.Notebooks/Sudoku/tests/test_generate_certified_corpus.py",
     "MyIA.AI.Notebooks/Sudoku/tests/test_thermal_safe_train.py",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/integration/test_leandojo_feasibility.py",
@@ -42,5 +43,7 @@
     "MyIA.AI.Notebooks/cross-series/matching-cv/tests/unit/test_simple_matching.py",
     "scripts/tts_verification/test_syllable_variability.py"
   ],
-  "unwatched": []
+  "unwatched": [
+    "MyIA.AI.Notebooks/Sudoku/scripts/tests"
+  ]
 }
