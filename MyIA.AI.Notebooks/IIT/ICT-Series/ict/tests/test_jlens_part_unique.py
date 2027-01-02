@@ -258,6 +258,32 @@ def test_courbe_k_croit_et_la_carte_converge():
     )
 
 
+def test_nouveau_critere_choisit_k_par_majorite_d_energie_jspace_avant_mesure():
+    """K est fixé par la base, avant d'évaluer la cible sans J-space.
+
+    La première direction dont moins de 50 % de l'énergie projetée appartient
+    à la base J-space arrête le préfixe. Cette règle donne K=7 ; la mesure
+    résultante reste publiée sans retoucher l'ancien seuil de 0,1 %.
+    """
+    fab = jpu.fabricate_bands(seed=0)
+    poursuite = jpu.gradient_pursuit_detaille(fab.activations, k=8)
+    k, supports = jpu.choisir_k_par_support_jspace(
+        poursuite.directions,
+        fab.bases["jspace"],
+        seuil_support=0.5,
+    )
+
+    assert k == 7
+    assert np.all(supports[:k] >= 0.5)
+    assert supports[k] < 0.5
+    assert supports[k] == pytest.approx(0.060858, abs=1e-5)
+
+    # La selection est faite avant la construction de la cible testee.
+    cible_sans = jpu.fabricate_target(fab, poids_jspace=0.0, seed=100)
+    mesure = jpu.unique_part(jpu.fabrication_avec_k(fab, k), cible_sans)
+    assert mesure["part_unique_pct"] == pytest.approx(1.5959, abs=1e-3)
+
+
 # --- Deplacement des tokens generiques (J' = J - G, R' = R + G) -----------
 
 

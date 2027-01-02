@@ -130,6 +130,7 @@ __all__ = [
     "similarity_produit_croise",
     "gradient_pursuit",
     "gradient_pursuit_detaille",
+    "choisir_k_par_support_jspace",
     "rsa_gain",
     "rsa_gain_correlation",
     "noise_ceiling",
@@ -293,6 +294,58 @@ def gradient_pursuit_detaille(x: np.ndarray, k: int) -> DecompositionGradientPur
         coefficients=coeffs,
         poids=np.asarray(poids, dtype=float),
     )
+
+
+def choisir_k_par_support_jspace(
+    directions: np.ndarray,
+    base_jspace: np.ndarray,
+    seuil_support: float = 0.5,
+) -> tuple[int, np.ndarray]:
+    """Choisit `K` comme le prefixe majoritairement porte par le J-space.
+
+    La regle, fixee sans regarder la cible mesuree, arrete la poursuite a la
+    premiere direction dont moins de `seuil_support` (50 % par defaut) de
+    l'energie appartient au sous-espace J-space connu. Le support est le
+    rapport energie projetee / energie totale de chaque direction. K est un
+    prefixe : aucune direction apres la premiere direction non supportee n'est
+    retenue, ce qui garde la decomposition imbriquee en K.
+
+    Retourne `(K, supports)`, ou `supports[i]` est la fraction d'energie de la
+    direction `i` dans la base. Cette regle ne valide pas a elle seule le
+    critere d'effondrement de la part unique ; elle fixe seulement la selection
+    de K avant d'evaluer ce critere.
+    """
+    directions = np.asarray(directions, dtype=float)
+    base_jspace = np.asarray(base_jspace, dtype=float)
+    if directions.ndim == 1:
+        directions = directions.reshape(1, -1)
+    if base_jspace.ndim == 1:
+        base_jspace = base_jspace.reshape(1, -1)
+    if directions.ndim != 2 or base_jspace.ndim != 2:
+        raise ValueError("directions et base_jspace doivent etre des matrices 2D")
+    if directions.shape[1] != base_jspace.shape[1]:
+        raise ValueError("directions et base_jspace doivent avoir la meme dimension")
+    if not 0.0 <= seuil_support <= 1.0:
+        raise ValueError("seuil_support doit etre compris entre 0 et 1")
+    if directions.shape[0] == 0 or base_jspace.shape[0] == 0:
+        return 0, np.zeros(directions.shape[0], dtype=float)
+
+    # La base peut contenir des vecteurs non orthogonaux : QR en extrait le
+    # sous-espace sans compter deux fois une direction colineaire.
+    q, _ = np.linalg.qr(base_jspace.T, mode="reduced")
+    rang = int(np.linalg.matrix_rank(base_jspace))
+    q = q[:, :rang]
+    normes_carrees = np.sum(directions ** 2, axis=1)
+    energie_projetee = np.sum((directions @ q) ** 2, axis=1)
+    supports = np.divide(
+        energie_projetee,
+        normes_carrees,
+        out=np.zeros_like(energie_projetee),
+        where=normes_carrees > 0.0,
+    )
+    non_supportee = np.flatnonzero(supports < seuil_support)
+    k = int(non_supportee[0]) if non_supportee.size else int(directions.shape[0])
+    return k, supports
 
 
 def gradient_pursuit(x: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:
