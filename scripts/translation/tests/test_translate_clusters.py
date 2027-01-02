@@ -733,3 +733,12 @@ def test_un_mot_isole_sur_lequel_le_code_calcule_revient_au_francais():
     out = [run({"cells": c})["cells"] for c in (fr, en)]
     assert tc.computed_texts(*out, {"chat"}) == {"chat"}
     assert tc.computed_texts(*out) == set()  # sans la liberté, le contrôle du code l'aurait déjà refusé
+
+
+def test_un_texte_affiche_autour_d_une_adresse_se_traduit_sans_toucher_l_adresse():
+    fr = "print('Voir : https://oeis.org/A014603 (nombres de Heegner)')"
+    to = fr.replace("Voir :", "See:").replace("nombres de Heegner", "Heegner numbers")
+    assert tc.code_problems(fr, to, {}) == []
+    assert "address must stay unchanged" in tc.code_problems(fr, to.replace("oeis.org", "oeis.com"), {})[0]
+    kept = "u = 'base de https://a.fr/x'"
+    assert "address must stay unchanged" in tc.code_problems(kept, kept.replace("base de", "base of"), {})[0]

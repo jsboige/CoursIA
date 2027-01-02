@@ -17,7 +17,7 @@ _TITLE = re.compile(r"(\*{1,3}|_)(?=\S).+?(?<=\S)\1|\"[^\"]+\"|“[^”]+”")
 # Mots qu'un texte anglais n'écrit pas. Ni « de Rham », ni « et al. », ni « \\le », ni un nom de carnet à tirets.
 _PLAIN = re.compile(
     r"(?<![\w\\-])(?:"
-    r"(?i:oui|aucune?|avec|sans|pour|dans|selon|depuis|chaque|[eé]carts?|seuils?|moyennes?|valeurs?|nombres?|temps|moins"
+    r"(?i:oui|voir|aucune?|avec|sans|pour|dans|selon|depuis|chaque|[eé]carts?|seuils?|moyennes?|valeurs?|nombres?|temps|moins"
     r"|fen[eê]tres?|entr[eé]es?|erreurs?|graines?|pertes?|[eé]tapes?|lignes?|colonnes?)"
     r"|les|des|une|sont|aux|et(?! al\b)|est(?!\.)|(?:le|la|du|sur|par|ou|au)(?! [A-Z])"
     r"|(?!na[iï]ve|étale)[a-zà-ÿ]*[àâçéèêîôùûœ][a-zà-ÿ]*)(?![\w-])")

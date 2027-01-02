@@ -16,6 +16,7 @@ ONE_WORD = "a key or a single-word value must stay unchanged:"
 
 _WIDTH = re.compile(r"(.?[<>^])\d+([,_]?(?:\.\d+)?[a-zA-Z%]?)")  # « >14, » ou « <12.2% » : seule la largeur varie
 _SPEC = re.compile(r"((?:.?[<>^=])?[-+ ]?#?0?)\d+([,_]?(?:\.\d+)?[a-zA-Z%]?)")  # et « 14.4g », dans un trou de f-string
+_URL = re.compile(r"\w+://[^\s)>\"']+")
 _QUERY = re.compile(r"\b(?:SELECT|PREFIX|CONSTRUCT|ASK)\b")
 
 PLOT_CALLS = frozenset({"title", "suptitle", "set_title", "xlabel", "ylabel", "set_xlabel", "set_ylabel",
@@ -186,7 +187,7 @@ def code_problems(before: str, after: str, pairs: dict[tuple[str, bool], str],
             continue
         if id(a) not in inside and string_gaps(a.value, b):
             out.append(f"numbers changed in a string: {a.value!r} -> {b!r}")
-        elif frozen(a, shown):
+        elif frozen(a, shown) or _URL.findall(a.value) != _URL.findall(b):
             out.append((ONE_WORD if not (_QUERY.search(a.value) or "://" in a.value) else
                         "a query or an address must stay unchanged:") + f" {a.value[:60]!r}")
     return out
@@ -195,10 +196,11 @@ def code_problems(before: str, after: str, pairs: dict[tuple[str, bool], str],
 def frozen(node: ast.Constant, shown: set[int]) -> bool:
     """Vrai si une chaîne doit rester telle quelle : requête, adresse, clé ou mot isolé non affiché.
 
+    Un texte affiché autour d'une adresse, « Voir : https://… », se traduit ; l'adresse reste.
     Un mot bordé d'espaces, ``' garde '``, sert à composer une phrase : il se traduit.
     """
-    return bool(_QUERY.search(node.value) or "://" in node.value
-                or (id(node) not in shown and not re.search(r"\s", node.value)))
+    return bool(_QUERY.search(node.value)
+                or (id(node) not in shown and ("://" in node.value or not re.search(r"\s", node.value))))
 
 
 def comments_of(src: str) -> list[str]:
