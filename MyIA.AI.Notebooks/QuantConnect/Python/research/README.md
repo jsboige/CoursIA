@@ -30,24 +30,87 @@ le porter dans un `main.py`.
 | [`QC-Py-Research-02-LSTM-Python.ipynb`](QC-Py-Research-02-LSTM-Python.ipynb) | Normaliser des séries de prix, découper des séquences temporelles, définir et entraîner un LSTM PyTorch, suivre la perte, comparer prédictions et réalisé, sauvegarder le modèle dans l'ObjectStore pour l'intégration dans `main.py` | [QC-Py-22-Deep-Learning-LSTM-Python](../QC-Py-22-Deep-Learning-LSTM-Python.ipynb) — support de recherche du projet [`projects/DL-LSTM/`](../../projects/DL-LSTM/README.md) |
 
 **Exécution** : notebooks QuantBook — exécution via QuantConnect Cloud (voir
-[GETTING-STARTED](../../GETTING-STARTED.md)), pas d'exécution locale fictive. Les fenêtres
-d'historique y sont demandées en **nombre de barres** : les dates, les prix et les métriques
-changent à chaque ré-exécution, seule la structure est stable — pour figer un résultat, passer des
-bornes explicites à `qb.history(...)`.
+[GETTING-STARTED](../../GETTING-STARTED.md)), pas d'exécution locale fictive. Le premier carnet fixe
+sa fenêtre (du 2024-06-05 au 2026-06-10, fin exclue) : une ré-exécution retrouve les mêmes séances.
+Le second demande un **nombre de barres** : ses dates, ses prix et ses métriques changent à chaque
+ré-exécution, seule la structure est stable — pour figer un résultat, passer des bornes explicites à
+`qb.history(...)`.
 
-## Ce qui ne se transmet pas encore
+Les dernières cellules écrivent dans l'ObjectStore sous les clés `classification_model`,
+`classification_config` et `lstm_spy_model` : vérifier qu'elles ne remplacent pas une expérience
+précédente.
 
-Les deux projets `main.py` lisent désormais ce que leurs carnets compagnons écrivent, et des contrôles joints le vérifient sans QuantConnect :
+## Ce que disent les sorties enregistrées
 
-- **ML-Classification** — `projects/ML-Classification/check_feature_parity.py` recalcule les quinze variables du carnet (RSI, EMA, MACD, rendements, ratios, volatilités) avec les formules de `QC-Py-Research-01` et les compare à `compute_features` de `main.py`. Sur une même fenêtre de 260 clôtures, l'écart relatif maximal mesuré vaut **4,068 × 10⁻¹⁶** et ne porte que sur les deux volatilités (`volatility_10d` 4,068 × 10⁻¹⁶, `volatility_20d` 1,863 × 10⁻¹⁶) — écart-type en roulement de pandas contre celui de NumPy, les treize autres variables tombant à 0,000 × 10⁰ ; contre un historique de 520 clôtures, l'écart d'amorçage de l'EMA 50 vaut **2,513 × 10⁻⁷** (seuil 5 × 10⁻⁵). Le projet s'arrête avec un message explicite si `classification_model` manque ou est illisible. Backtest Cloud du 2026-06-10 au 2027-01-01 (projet `CoursIA-ML-Classification-36433`, 142 séances) : Sharpe −0,446, rendement annualisé −4,154 %, recul 12,800 %.
-- **DL-LSTM** — `projects/DL-LSTM/check_prediction_parity.py` charge un checkpoint au format de `QC-Py-Research-02` (LSTM unidirectionnel, `fc`) et retrouve, sur une même fenêtre de soixante clôtures, la prévision du carnet au chiffre près ; un modèle absent, corrompu ou d'une autre architecture (l'ancien réseau bidirectionnel) arrête l'algorithme avec un message clair. Backtest Cloud du 2026-06-10 au 2027-01-01 (projet `CoursIA-DL-LSTM-36433`, 142 séances) : Sharpe 0,707, rendement annualisé 14,001 %, recul 3,900 %.
+### 01 — Une forêt qui perd contre « toujours hausse »
 
-Ce qui n'est pas encore transmis, et que ces contrôles ne couvrent pas :
+Le carnet calcule quinze variables sur les 504 séances de SPY, entraîne la forêt sur les 338
+premières lignes utilisables et la teste sur les 145 suivantes.
 
-- **Les carnets eux-mêmes n'ont pas été ré-exécutés sur QuantConnect Cloud.** Le modèle `lstm_spy_model` consommé par `main.py` a été régénéré par un algorithme d'entraînement Cloud qui rejoue la procédure de `QC-Py-Research-02` (mêmes réglages, graine 42 fixée ; **même fenêtre, valeurs non comparées** : une sonde Cloud qui rejoue la demande relative de 756 barres du trainer lit 2023-06-05 → 2026-06-09, mêmes date de début, date de fin et nombre de barres que les données du carnet compagnon — observé de part et d'autre —, mais les clôtures ne sont pas comparées ligne à ligne entre le fournisseur de LEAN et yfinance), pas par une ré-exécution du carnet. Le carnet `QC-Py-Research-01` garde par ailleurs sa cellule de cible dont la dernière ligne vaut NaN (le rendement futur n'existe pas pour le dernier cours) : non corrigée tant que le carnet n'est pas ré-exécuté. Depuis le correctif de chargement sûr, les deux projets `main.py` chargent leurs clés sans désérialisation d'objet arbitraire (`weights_only=True` pour le checkpoint LSTM, JSON pour le modèle de classification) : les clés `lstm_spy_model` et `classification_model` doivent donc être **régénérées** — carnet ré-exécuté, ou trainer Cloud écrivant le format sûr — avant que les algorithmes ne les chargent ; les artefacts en place portent encore l'ancien format.
-- **Les carnets locaux des projets ne sont pas les producteurs des artefacts.** `projects/DL-LSTM/quantbook.ipynb` entraîne un LSTM bidirectionnel sur 2015–2026 et enregistre sous `lstm_spy_research_validation_model` ; `projects/ML-Classification/quantbook.ipynb` s'entraîne sur 2015–2026 avec un découpage 80/20. Leurs chiffres (1 916 / 276 / 554 dates cibles, erreur absolue moyenne 9,94 $ contre 3,63 $, Sharpe 1,691, verdict `INCONCLUSIVE`) décrivent ces expériences-là, pas le modèle chargé par `main.py`. Un réseau bidirectionnel déposé sous `lstm_spy_model` fait échouer le chargement, par construction.
-- **La provenance du checkpoint n'est pas datée.** Le format écrit par `QC-Py-Research-02` contient les poids, `hidden_size`, `num_layers`, `seq_length` et les bornes de normalisation, mais pas la date de dernière barre d'apprentissage ni la fenêtre d'entraînement. Les dates des sorties de carnets, elles, glissent à chaque ré-exécution puisque l'historique est demandé en nombre de barres.
-- **Les backtests restent des démonstrations courtes.** Cent quarante-deux séances, postérieures aux apprentissages (la dernière barre d'apprentissage **lue par la sonde** — qui rejoue la demande du trainer — est le 2026-06-09 ; l'identité de ce rejeu avec le run qui a écrit le checkpoint est **inférée**, l'indice étant l'égalité des bornes de normalisation du checkpoint avec les extrêmes de cette fenêtre, le run du trainer lui-même n'ayant pas été observé ; voir `projects/DL-LSTM/README.md`, « Borne temporelle de l'apprentissage »), sans comparaison à un achat-conservation de SPY dans les README.
+| Sur les 145 jours de test | Prédit baisse | Prédit hausse |
+|---|---|---|
+| **Baisse ou stable** (65 jours) | 20 | 45 |
+| **Hausse** (80 jours) | 33 | 47 |
+
+La forêt a raison 67 fois, soit **46,21 %**. Répondre « hausse » tous les jours donnait 80 bonnes
+réponses, soit **55,17 %**, et cette règle se choisissait dès l'apprentissage, où les hausses étaient
+déjà majoritaires. La ligne du haut montre où se perd l'écart : sur 65 jours sans hausse, la forêt en
+annonce 45 à la hausse.
+
+Regardez le sort de la dernière séance. Le rendement du lendemain y est inconnu, et la comparaison
+`> 0` seule la rangerait parmi les baisses. Le carnet lui laisse une cible vide avec
+`.where(df['next_day_return'].notna())`, puis l'écarte. Retirez cette condition pour voir apparaître une
+146ᵉ ligne de test, une baisse qui n'a pas eu lieu.
+
+### 02 — Un LSTM qui suit les cours avec retard
+
+Sur 756 séances, chaque exemple donne au réseau soixante clôtures pour prédire la suivante : 696
+exemples, dont 556 pour l'apprentissage et 140 pour le test.
+
+![Sur les trente dernières prédictions, la courbe rouge du LSTM reste sous les cours pendant la hausse et passe au-dessus lors du décrochage final.](assets/readme/previsions.png)
+
+Le test donne une RMSE de **10,14 dollars** et une MAPE de **1,21 %**. Ces deux nombres ne disent pas
+encore si le réseau sert à quelque chose : il reste à calculer les mêmes erreurs pour la prévision la
+plus simple, reporter le dernier cours connu.
+
+Autre point à dater : `MinMaxScaler` prend son minimum et son maximum sur toute la série, test
+compris. Un sommet futur change donc l'échelle des exemples passés. Reprendre l'expérience en ajustant
+la transformation sur l'apprentissage seul, et observer ce que devient un nouveau sommet pendant le
+test.
+
+[Provenance de la figure](assets/readme/MANIFEST.md)
+
+### Du carnet au projet — ce que les contrôles vérifient
+
+Les deux projets relisent les modèles que ces carnets enregistrent. Un modèle absent ou illisible arrête
+l'algorithme avec un message qui nomme le carnet à exécuter.
+
+| Projet | Ce que le contrôle compare, sans QuantConnect | Résultat |
+|---|---|---|
+| [ML-Classification](../../projects/ML-Classification/README.md) | Les quinze variables de `main.py` et celles du carnet à la même date, sur 260 clôtures ([`check_feature_parity.py`](../../projects/ML-Classification/check_feature_parity.py)) | Écart relatif d'au plus 4,068 × 10⁻¹⁶, sur les deux volatilités seulement |
+| [DL-LSTM](../../projects/DL-LSTM/README.md) | La prévision du carnet et celle de `main.py` sur les mêmes soixante clôtures ([`check_prediction_parity.py`](../../projects/DL-LSTM/check_prediction_parity.py)) | Même prévision au chiffre près ; l'ancien réseau bidirectionnel est refusé |
+
+Les deux backtests Cloud commencent le 10 juin 2026, après les données des deux carnets. Sur 142 séances,
+la forêt donne un Sharpe de −0,446 et le LSTM de 0,707. Aucun n'est comparé à SPY conservé sur la même
+période, et une fenêtre aussi courte ne départage pas deux modèles.
+
+### Ce que ces contrôles ne disent pas
+
+- **Le modèle du backtest LSTM ne sort pas du carnet.** Un algorithme Cloud a rejoué sa procédure avec les
+  mêmes réglages. Les cours des deux sources n'ont pas été comparés ligne à ligne, et la fenêtre apprise
+  est déduite des bornes de normalisation. Le détail figure dans
+  [DL-LSTM](../../projects/DL-LSTM/README.md), sous « Borne temporelle de l'apprentissage ».
+- **Le fichier du modèle ne porte pas sa date.** Il contient les poids, les dimensions du réseau et les
+  bornes de normalisation, mais pas la dernière séance apprise.
+- **Un ancien enregistrement ne se relit plus.** Les projets n'acceptent désormais que des formats sans objet
+  Python arbitraire, du JSON pour la forêt et `weights_only=True` pour le LSTM. Exécutez de nouveau le
+  carnet pour régénérer `classification_model` ou `lstm_spy_model`.
+- **Les carnets placés dans les projets sont d'autres expériences.** `projects/DL-LSTM/quantbook.ipynb` et
+  `projects/ML-Classification/quantbook.ipynb` apprennent sur 2015 à 2026. Leurs résultats ne décrivent pas
+  les modèles de cette page. Le second enregistre pourtant sous la même clé `classification_model` :
+  vérifiez lequel des deux carnets a écrit en dernier.
+
+Avant d'évaluer un modèle enregistré, commencez la simulation après sa dernière cible connue.
 
 ## Ne pas confondre avec le hub `QuantConnect/research/`
 
