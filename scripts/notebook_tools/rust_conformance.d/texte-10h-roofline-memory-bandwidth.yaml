@@ -1,0 +1,169 @@
+# Conformité différentielle de Texte-10h-Roofline_Memory_Bandwidth (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Empreinte des lignes de tolérance lues à la génération : 06547be25a6db34c
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c2: ligne d'environnement (versions) en tête, non mesurée (1 côté Python, 0 côté Rust)
+#   - c2_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#36645, Tolerances, cellule 2) : invariants du carnet Rust : seules les lignes de résultat sont reprises
+#   - c5: figure côté Python, 0 ligne(s) de son texte mesurée(s), 1 absente(s) ou différente(s) côté Rust : « Point de crete i* = 16.4 FLOP/octet »
+#   - c13: figure côté Python, 0 ligne(s) de son texte mesurée(s), 10 absente(s) ou différente(s) côté Rust : « Premier batch testé atteignant la crête : 64 »
+#   - c18: figure côté Python, 0 ligne(s) de son texte mesurée(s), 8 absente(s) ou différente(s) côté Rust : « k=1: intensité approximative=0.500, projection=3.647 GFLOP/s (mémoire) »
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c8_text : valeur non comparée, déclarée par la spec (#36645, Tolerances, cellule 8) : forme seulement -- 5 morceaux mesurés
+- name: "Texte-10h-Roofline_Memory_Bandwidth"
+  family: "GenAI/Texte"
+  python: MyIA.AI.Notebooks/GenAI/Texte/Texte-10h-Roofline_Memory_Bandwidth-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GenAI/Texte/Texte-10h-Roofline_Memory_Bandwidth-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GenAI/Texte/Texte-10h-Roofline_Memory_Bandwidth-Rust.ipynb
+  measures:
+    - id: c2_text
+      description: "Sortie de la cellule 2, texte identique au jumeau Python (segment 1/1 ; durées murales en présence seule, valeurs jamais comparées) ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "\\A(?:[ \\t]*\\r?\\n)*(?:(?:\\bPython[^\\S\\r\\n]+3\\.\\d+|\\bversion\\b[^\\S\\r\\n]*[:=]?[^\\S\\r\\n]*v?\\d+\\.\\d+|(?m:^[^\\S\\r\\n]*[\\w.-]+[^\\S\\r\\n]*[:=][^\\S\\r\\n]*v?\\d+\\.\\d+\\.\\d+[^\\S\\r\\n]*\\r?$)|(?m:^[^\\S\\r\\n]*configuration[^\\S\\r\\n]+(?:termin[ée]e?|charg[ée]e?|pr[êe]te?|ok)\\b)|[^\\n]*?[A-Za-z_][\\w.-]*(?:[^\\S\\r\\n]*[:=]+[^\\S\\r\\n]*|[^\\S\\r\\n]+)v?\\d+\\.\\d+\\.\\d+[^\\n]*?[A-Za-z_][\\w.-]*(?:[^\\S\\r\\n]*[:=]+[^\\S\\r\\n]*|[^\\S\\r\\n]+)v?\\d+\\.\\d+\\.\\d+|(?im:^(?=[^\\n]*\\b(?:numpy|matplotlib|networkx|scipy|pandas|pulp|nashpy|seaborn|scikit-learn|sklearn|sympy|ortools|statsmodels|torch|tqdm|numba|plotly|pyspiel|open_spiel|python)\\b)(?=[^\\n]*(?:\\d\\.\\d+\\.\\d|\\bimport|\\bcharg|\\bversion|\\bloaded|\\bconfiguration|\\benvironne?ment[^\\S\\r\\n]+pr[êe]t|\\bpython[^\\S\\r\\n]*[:=]?[^\\S\\r\\n]*3\\.))(?:[,;|:=/()+&·•—–.!✓✔✅*-]|[^\\S\\r\\n])*(?:(?:numpy|matplotlib|networkx|scipy|pandas|pulp|nashpy|seaborn|scikit-learn|sklearn|sympy|ortools|statsmodels|torch|tqdm|numba|plotly|pyspiel|open_spiel|python|itertools|dataclasses|collections|functools|typing|random|math|json|time|heapq|copy|abc|statistics|fractions|pathlib|stdlib|only|np|plt|nx|pd|imports?|import[ée]e?s?|loaded|ok|r[ée]ussis?|charg[ée]e?s?|pr[êe]te?s?|versions?|configuration|termin[ée]e?s?|environne?ment|et|and)(?!\\w)|(?:graine|seed)[^\\S\\r\\n]*[:=]?[^\\S\\r\\n]*\\d+|v?\\d+\\.\\d+(?:\\.\\d+)?(?:[a-z]+\\d*)?(?!\\w|\\.\\d))(?:(?:[,;|:=/()+&·•—–.!✓✔✅*-]|[^\\S\\r\\n])+(?:(?:numpy|matplotlib|networkx|scipy|pandas|pulp|nashpy|seaborn|scikit-learn|sklearn|sympy|ortools|statsmodels|torch|tqdm|numba|plotly|pyspiel|open_spiel|python|itertools|dataclasses|collections|functools|typing|random|math|json|time|heapq|copy|abc|statistics|fractions|pathlib|stdlib|only|np|plt|nx|pd|imports?|import[ée]e?s?|loaded|ok|r[ée]ussis?|charg[ée]e?s?|pr[êe]te?s?|versions?|configuration|termin[ée]e?s?|environne?ment|et|and)(?!\\w)|(?:graine|seed)[^\\S\\r\\n]*[:=]?[^\\S\\r\\n]*\\d+|v?\\d+\\.\\d+(?:\\.\\d+)?(?:[a-z]+\\d*)?(?!\\w|\\.\\d)))*(?:[,;|:=/()+&·•—–.!✓✔✅*-]|[^\\S\\r\\n])*\\r?$)|(?im:^(?=[^\\n]*\\b(?:rust|rustc|evcxr)\\b)(?=[^\\n]*(?:))(?:[,;|:=/()+&·•—–.!✓✔✅*-]|[^\\S\\r\\n])*(?:(?:rust|rustc|evcxr|std|stdlib|only|seule?s?|seulement|biblioth[èe]que|library|standard|sans|aucune?|crates?|externes?|[ée]dition|20\\d\\d|imports?|import[ée]e?s?|loaded|ok|r[ée]ussis?|charg[ée]e?s?|pr[êe]te?s?|versions?|configuration|termin[ée]e?s?|environne?ment|et|and)(?!\\w)|(?:graine|seed)[^\\S\\r\\n]*[:=]?[^\\S\\r\\n]*\\d+|v?\\d+\\.\\d+(?:\\.\\d+)?(?:[a-z]+\\d*)?(?!\\w|\\.\\d))(?:(?:[,;|:=/()+&·•—–.!✓✔✅*-]|[^\\S\\r\\n])+(?:(?:rust|rustc|evcxr|std|stdlib|only|seule?s?|seulement|biblioth[èe]que|library|standard|sans|aucune?|crates?|externes?|[ée]dition|20\\d\\d|imports?|import[ée]e?s?|loaded|ok|r[ée]ussis?|charg[ée]e?s?|pr[êe]te?s?|versions?|configuration|termin[ée]e?s?|environne?ment|et|and)(?!\\w)|(?:graine|seed)[^\\S\\r\\n]*[:=]?[^\\S\\r\\n]*\\d+|v?\\d+\\.\\d+(?:\\.\\d+)?(?:[a-z]+\\d*)?(?!\\w|\\.\\d)))*(?:[,;|:=/()+&·•—–.!✓✔✅*-]|[^\\S\\r\\n])*\\r?$))[^\\n]*(?:\\r?\\n|\\Z)(?:[ \\t]*\\r?\\n)*){0,6}(?:.*?)(?m:^Somme\\ 32000000\\ éléments\\ ×\\ 10\\ :\\ 16000388\\.000;\\ B\\ =\\ \\d+(?:[.,]\\d+)?\\ Go/s\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#36645, Tolerances, cellule 2) : invariants du carnet Rust : seules les lignes de résultat sont reprises"
+        csharp:
+          absent: "La cellule C# 2 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c8_text_l1
+      description: "Sortie de la cellule 8, ligne 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement » (#36645, Tolerances, cellule 8))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^[ \\t]*(décodage\\ b=1:\\ 0\\.499878\\ FLOP/octet,\\ régime\\ projeté\\ :\\ mémoire)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^[ \\t]*(décodage\\ b=1:\\ 0\\.499878\\ FLOP/octet,\\ régime\\ projeté\\ :\\ mémoire)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 8 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c8_text_l2
+      description: "Sortie de la cellule 8, ligne 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement » (#36645, Tolerances, cellule 8))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^(prefill\\ b=512:\\ 227\\.555556\\ FLOP/octet,\\ régime\\ projeté\\ :\\ calcul)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^(prefill\\ b=512:\\ 227\\.555556\\ FLOP/octet,\\ régime\\ projeté\\ :\\ calcul)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 8 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c8_text_l3p1
+      description: "Sortie de la cellule 8, ligne 3, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement » (#36645, Tolerances, cellule 8))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^(Crête\\ mesurée\\ :)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+FLOP/octet[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^(Crête\\ mesurée\\ :)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+FLOP/octet[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "(?m:^(Crête\\ mesurée\\ :)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+FLOP/octet[ \\t]*\\r?$)"
+          transform: text
+    - id: c8_text_l3p2
+      description: "Sortie de la cellule 8, ligne 3, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement » (#36645, Tolerances, cellule 8))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^Crête\\ mesurée\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(FLOP/octet)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^Crête\\ mesurée\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(FLOP/octet)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "(?m:^Crête\\ mesurée\\ :[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(FLOP/octet)[ \\t]*\\r?$)"
+          transform: text
+    - id: c8_text_structure
+      description: "Sortie de la cellule 8 : ordre des lignes et des jetons identique au jumeau Python (tolérance « forme seulement » (#36645, Tolerances, cellule 8) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\A\\s*\\s*(décodage)[ \\t\\f\\v]+b=1:[ \\t\\f\\v]+0\\.499878[ \\t\\f\\v]+FLOP/octet,[ \\t\\f\\v]+régime[ \\t\\f\\v]+projeté[ \\t\\f\\v]+:[ \\t\\f\\v]+mémoire[ \\t]*\\r?\\n[ \\t]*prefill[ \\t\\f\\v]+b=512:[ \\t\\f\\v]+227\\.555556[ \\t\\f\\v]+FLOP/octet,[ \\t\\f\\v]+régime[ \\t\\f\\v]+projeté[ \\t\\f\\v]+:[ \\t\\f\\v]+calcul[ \\t]*\\r?\\n[ \\t]*Crête[ \\t\\f\\v]+mesurée[ \\t\\f\\v]+:[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+FLOP/octet\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "\\A\\s*\\s*(décodage)[ \\t\\f\\v]+b=1:[ \\t\\f\\v]+0\\.499878[ \\t\\f\\v]+FLOP/octet,[ \\t\\f\\v]+régime[ \\t\\f\\v]+projeté[ \\t\\f\\v]+:[ \\t\\f\\v]+mémoire[ \\t]*\\r?\\n[ \\t]*prefill[ \\t\\f\\v]+b=512:[ \\t\\f\\v]+227\\.555556[ \\t\\f\\v]+FLOP/octet,[ \\t\\f\\v]+régime[ \\t\\f\\v]+projeté[ \\t\\f\\v]+:[ \\t\\f\\v]+calcul[ \\t]*\\r?\\n[ \\t]*Crête[ \\t\\f\\v]+mesurée[ \\t\\f\\v]+:[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+FLOP/octet\\s*\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 8 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c11_text
+      description: "Sortie de la cellule 11, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 11 diffère du texte Python (ligne 1 : « …ice 1 à compléter : intensité du lot. » contre « …ice 1 à compléter : écrire arithmetic_intensity. » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c16_text
+      description: "Sortie de la cellule 16, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 16 diffère du texte Python (ligne 1 : « …ice 2 à compléter : minimum des deux plafonds. » contre « …ice 2 à compléter : écrire roofline. » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c22_text
+      description: "Sortie de la cellule 22, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 22 diffère du texte Python (ligne 1 : « …ice 3 à compléter : point de crête. » contre « …ice 3 à compléter : écrire ridge_point. » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
