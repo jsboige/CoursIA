@@ -76,6 +76,14 @@
         "ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-Python.ipynb",
         "QuantConnect/Python/QC-Py-12b-Backtest-Validity-Python.ipynb"
       ]
+    },
+    {
+      "id": "reproductibilite-des-tirages",
+      "description": "Détour de méthode après le capstone : à graine, code et noyau identiques, l'état du cache de compilation suffit à changer les tirages MCMC. Le carnet apprend à distinguer cette divergence d'un bruit de Monte-Carlo ; il ne fixe aucune prime.",
+      "branch": "decision-sous-incertitude",
+      "notebooks": [
+        "Probas/DecisionTheory/DecPyMC/DecPyMC-09-Reproductibilite-Tirages-MCMC-Python.ipynb"
+      ]
     }
   ]
 }

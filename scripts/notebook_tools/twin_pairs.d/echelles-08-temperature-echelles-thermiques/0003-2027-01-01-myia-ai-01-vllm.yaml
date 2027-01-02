@@ -1,0 +1,18 @@
+date: '2027-01-01'
+by: myia-ai-01:vllm
+python_sha: 8db414ae19a9a35c2e284e39081fd04e3eb0a282
+csharp_sha: 9e1d6d9175dd51b4d7108777ec3204f5d1b0dd1c
+content_python_sha: 76f10de9fcfc234629b27767243a3c66162a5203281712c78ba2ec86cca5cccb
+content_csharp_sha: 3dc2339ad1a342944755aa4e4c9e50625a72a718c0b33cb844e00cd36d6d696d
+rust_sha: 357ff0d235b59210ce73458d6672bb0fb5ae75b6
+content_rust_sha: 9c1240de7162bcdf56104c8f31872f0a7d543bfd8941c0e2e7ebcc60a5032fac
+reason: 'Relu a la main sur l''arbre de la serie : le cote C# (Echelles-08-Temperature-Echelles-Thermiques-CSharp.ipynb,
+  23 cellules dont 8 de code) a ete rejoue dans un noyau .net-csharp neuf sur ce siege
+  -- 8 cellules de code, 0 erreur, sorties identiques a celles du tapis (0 difference
+  cellule par cellule) ; 18 portes du harnais vertes sur ce jumeau, porte figure-lost
+  comprise ; le verdict du critique independant est lu (approve, sans constat). Cote
+  Python : la seule difference mesuree par l''organe est l''ajout du lien « jumeau
+  C# » dans la navigation (cellule 0), accompagne de la ligne « jumeau C# » du README
+  de la famille ; le reste du carnet (cellules, code, sorties, ordre, prose) est inchange.
+  Cote Rust : inchange (mesure de l''organe), non relu dans cette attestation.'
+audit_kind: manual

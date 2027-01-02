@@ -31,8 +31,8 @@ Convention : `translations/<famille>/<série>.csv`, une ligne par cellule de not
 | SymbolicAI — Tweety | `tweety/tweety.csv` | 864 | `SymbolicAI/Tweety/` |
 | SymbolicAI — SemanticWeb | `semanticweb/semanticweb.csv` | 1367 | `SymbolicAI/SemanticWeb/` |
 | SymbolicAI — Planning | `planners/planners.csv` | 1006 | `SymbolicAI/Planners/` |
-| SymbolicAI — SMT/Z3-API | `smt/z3-api.csv` | 541 | `SymbolicAI/SMT/Z3-API/` |
-| SymbolicAI — SMT/Z3.Linq | `smt/z3-linq2z3.csv` | 525 | `SymbolicAI/SMT/Z3-Linq2Z3/` |
+| SymbolicAI — SolveursSMT/Z3 | `smt/z3-api.csv` | 541 | `SymbolicAI/SolveursSMT/Z3/` |
+| SymbolicAI — SolveursSMT/Z3.Linq | `smt/z3-linq2z3.csv` | 525 | `SymbolicAI/SolveursSMT/Z3-Linq2Z3/` |
 | SymbolicAI — Argument | `symbolicai/argumentanalysis.csv` | 421 | `SymbolicAI/ArgumentAnalysis/` |
 | SymbolicAI — Lean | `symbolicai-lean/symbolicai-lean.csv` | 1178 | `SymbolicAI/Lean/` |
 | SymbolicLearning | `symboliclearning/symboliclearning.csv` | 738 | `ML/ApprentissageSymbolique/` |

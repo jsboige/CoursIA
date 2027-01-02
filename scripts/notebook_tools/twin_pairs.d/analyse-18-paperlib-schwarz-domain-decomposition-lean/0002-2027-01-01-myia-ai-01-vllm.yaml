@@ -1,0 +1,14 @@
+date: '2027-01-01'
+by: myia-ai-01:vllm
+python_sha: 4e4aa0d2335615be2f2e2cc24a406ed9e7783e70
+content_python_sha: e89b47530230f4d1822f1a65825aec71e09f72bda5114ed200205f044c602a51
+rust_sha: 54317416d7732ef37a64a095f9271df8482c5618
+content_rust_sha: 6d1359e2f3ba6dfeb615175436c0939784a46547b054fd9c43445ca96c71a34b
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-CSharp.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-Python.ipynb
+  (libellé « jumeau C# », cellules 0) ; comparée exactement au blob attesté e1255a356ff7
+  / contenu 5934d16dad03 (attestation scripts/notebook_tools/twin_pairs.d/analyse-18-paperlib-schwarz-domain-decomposition-lean/0001-2026-12-30-myia-po-2026-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

@@ -35,10 +35,10 @@
 # (cellule 1) n'est donc pas mesurée : aucun des trois côtés n'est comparable
 # aux deux autres.
 - name: "Z3-18-Sudoku-Modes"
-  family: "SymbolicAI/SMT/Z3-API"
-  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-18-Sudoku-Modes-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-18-Sudoku-Modes-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-18-Sudoku-Modes-Rust.ipynb
+  family: "SymbolicAI/SolveursSMT/Z3"
+  python: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-18-Sudoku-Modes-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-18-Sudoku-Modes-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-18-Sudoku-Modes-Rust.ipynb
   measures:
     - id: c6_statut_constants
       description: "Cellule 6 — verdict du solveur en mode Constants (ligne ancrée ; le jumeau C# rend « SATISFIABLE », il est donc déclaré absent)"

@@ -1,0 +1,12 @@
+date: '2027-01-01'
+by: myia-po-2024:CoursIA
+python_sha: ff1e083d45d6f34d71b54ffb46400ef6aca3bfc4
+csharp_sha: e4dccf1a65deebd7738caa78d822ea66f3f510f4
+content_python_sha: 5c6148c9fe9c964835df2251db5784def9cf826badae28e110b7fbd0b12c245a
+content_csharp_sha: 57fdc33c0407a650375d7fe167853bb04b8316ce3ff52ba5168d3d204fe041fb
+rust_sha: c587c6b4b84820b7b581094a8b179db1dbaf1480
+content_rust_sha: a9c526c0aa21a6dcd9e352b0891afd7dc6110422265cdcff5807fc370cc0f17e
+reason: Reexecution complete du carnet ; sorties telles que le noyau les produit,
+  bandeau probeAddresses retire par l outil prevu ; aucune sortie ne change contre
+  main
+audit_kind: manual

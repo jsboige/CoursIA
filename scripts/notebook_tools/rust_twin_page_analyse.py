@@ -382,18 +382,34 @@ def patch_pair(raw: bytes, rust_rel: str, entry: str, engines_rust: dict | None 
         if eng:
             ei = eng[0]
             base = len(lines[ei]) - len(lines[ei].lstrip(" "))
-            sub = " " * (base + 2)
-            last = None
+            # L'ancrage de `engines.rust` se LIT sur le bloc `engines:`, il ne se
+            # suppose pas a `base + 2` :
+            #  - une fiche sur quatre porte ses enfants a six espaces, ou
+            #    l'ancrage `base + 2` ne voyait aucune sous-cle et n'ecrivait
+            #    pas l'entree en silence (#36429) ;
+            #  - trois fiches portent leurs enfants en FORME BLOC (`python:` puis
+            #    `engine:` et `entry:` sur les lignes suivantes) : ecrire
+            #    l'entree sur la ligne qui suit la cle la glisse DANS ce cote et
+            #    rend le registre illisible par YAML (#36429).
+            # L'entree se place donc APRES le bloc, a l'indentation de ses
+            # enfants directs : l'indentation la plus faible des cles du bloc.
+            sub = None
+            fin = None
             j = ei + 1
             while j < len(lines):
                 l = lines[j]
-                if l.strip() and not l.startswith(sub):
+                if not l.strip():
+                    j += 1
+                    continue
+                indent = len(l) - len(l.lstrip(" "))
+                if indent <= base:
                     break
-                if re.match(rf"^{re.escape(sub)}\w+:", l):
-                    last = j
+                if re.match(rf"^ {{{indent}}}\w+:", l) and (sub is None or indent < len(sub)):
+                    sub = " " * indent
+                fin = j
                 j += 1
-            if last is not None:
-                lines.insert(last + 1, sub + f"rust: {val}")
+            if fin is not None and sub:
+                lines.insert(fin + 1, sub + f"rust: {val}")
     if json.dumps(entry, ensure_ascii=False) in "\n".join(lines):
         return "\n".join(lines).encode("utf-8")
     return _add_known_difference(lines, entry)

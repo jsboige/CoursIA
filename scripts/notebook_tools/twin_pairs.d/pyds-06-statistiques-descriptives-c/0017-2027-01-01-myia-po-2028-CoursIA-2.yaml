@@ -1,0 +1,9 @@
+date: '2027-01-01'
+by: myia-po-2028:CoursIA-2
+python_sha: 868741feb793d54740a3abb289e217bb784ebff2
+csharp_sha: faf3691579dc1ab798e7369fee2bc6e24d92d251
+content_python_sha: 75cb6f3285c8b64b1242f75d99f62285f313aa999e5f3630ec424fb7da2d243d
+content_csharp_sha: 606e91d97f16abeab90d3e058a34e9fe6fa658bcc45c2b8702ed48ff2d281166
+reason: 'REPAIR #36033: DRIFT-INTRO mesuré sur branche rafraîchie 3bd52d47da (merge
+  de main, 0 behind) ; re-scellage du fingerprint de contenu'
+audit_kind: manual

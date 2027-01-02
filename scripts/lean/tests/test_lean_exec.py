@@ -2564,11 +2564,17 @@ def test_find_orphans_ignore_une_racine_recyclee(tmp_path):
     )
     parent = _sleeper_isole([PY, "-c", commande])
     try:
+        # L'existence du fichier ne suffit pas : `open(..., 'w')` le cree
+        # avant l'ecriture du pid, et `int('')` leve. Attendre un contenu
+        # parsable (course observee en CI, shard 2 du run 53185897844).
         deadline = time.time() + 15
-        while time.time() < deadline and not pidfile.exists():
-            time.sleep(0.2)
-        assert pidfile.exists(), "le parent n'a pas ecrit le pid de l'enfant"
-        enfant = int(pidfile.read_text().strip())
+        enfant = None
+        while time.time() < deadline and enfant is None:
+            try:
+                enfant = int(pidfile.read_text().strip())
+            except (FileNotFoundError, ValueError):
+                time.sleep(0.2)
+        assert enfant is not None, "le parent n'a pas ecrit le pid de l'enfant"
         naissance = pids.birth(parent.pid)
         assert naissance is not None
         assert le.find_orphans(parent.pid, None, naissance), (
@@ -2576,7 +2582,11 @@ def test_find_orphans_ignore_une_racine_recyclee(tmp_path):
         assert le.find_orphans(parent.pid, None, naissance - 3600.0) == [], (
             "une racine recyclee ne doit attribuer aucun descendant")
     finally:
-        if pidfile.exists():
-            le.kill_pids([int(pidfile.read_text().strip())])
+        try:
+            enfant = int(pidfile.read_text().strip())
+        except (FileNotFoundError, ValueError):
+            enfant = None
+        if enfant is not None:
+            le.kill_pids([enfant])
         le.kill_pids([parent.pid])
         parent.wait(timeout=30)
