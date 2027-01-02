@@ -1,0 +1,24 @@
+{
+  "serie": "Search",
+  "nom": "Search",
+  "sous_titre": "recherche, contraintes, optimisation",
+  "W": 2880,
+  "H": 1440,
+  "graine": 11,
+  "echelle": 1.2,
+  "titre": [610, 170],
+  "lien": [1440, 1196],
+  "foyer": 590,
+  "etalement": 1.75,
+  "frondes": {
+    "discrepancy_lean": {"encre": "chiku-rin", "penne": 88, "nu": 0.24, "depart": -2.2, "bout": [420, 1010], "arrivee": 2.75},
+    "search_lean": {"encre": "chiku-rin", "penne": 74, "nu": 0.45, "depart": -0.75, "bout": [2230, 1040], "arrivee": 0.5}
+  },
+  "tiges": {
+    "Part1-Foundations": {"titre": "Fondations", "espece": "round", "encre": "kon-peki", "feuillage": "syo-ro", "feuille": "feather", "rang": 3},
+    "Part3-Cas-pratiques": {"titre": "Cas pratiques", "espece": "fan", "encre": "hana-ikada", "feuillage": "sui-gyoku", "feuille": "acanthus", "rang": 1},
+    "Part2-CSP": {"titre": "Contraintes", "espece": "obovate", "encre": "or", "feuillage": "fukurokuju", "feuille": "lance", "rang": 4, "port": "ombelle"},
+    "Part4-Metaheuristics": {"titre": "Métaheuristiques", "espece": "wedge", "encre": "murasaki-shikibu", "feuillage": "shin-ryoku", "feuille": "lance", "rang": 2, "port": "epi"},
+    "Part5-Frontieres": {"titre": "Frontières", "espece": "fan", "encre": "cuivre", "feuillage": "ku-jaku", "feuille": "feather", "rang": 0, "port": "corymbe"}
+  }
+}
