@@ -233,7 +233,7 @@ def moteurs_du_code(langage: str, src: str) -> dict:
                 "crates": crates}
     if ("nuget:" in src or cote.startswith("c#") or cote.startswith("dotnet")
             or cote == ".net-csharp"):
-        paquets = sorted(set(re.findall(r'#r\s+"nuget:\s*([^"/\s]+)', src)))
+        paquets = sorted(set(re.findall(r'#r\s+"nuget:\s*([^"/\s,;]+)', src)))
         return {"engine": ", ".join(paquets) if paquets else MOTEUR_STD["csharp"],
                 "entry": ", ".join(paquets) if paquets
                 else "implementation ecrite dans le carnet (aucun moteur externe)",

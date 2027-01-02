@@ -413,6 +413,17 @@ def test_moteurs_csharp_sans_language_info():
     assert paquet["engine"] == "MathNet.Numerics"
 
 
+def test_moteurs_le_nom_du_paquet_ne_porte_pas_la_virgule_de_vers():
+    """Le nom du paquet NuGet s'arrête avant la virgule de version et le
+    point-virgule de séparation (`MathNet.Numerics, 5.0.0`,
+    `Google.OrTools; 9.8`) : la fiche `engines:` ne doit pas porter la
+    ponctuation de la déclaration (#36564, mesuré sur 233 carnets
+    `.net-csharp`)."""
+    src = '#r "nuget: MathNet.Numerics, 5.0.0"\n#r "nuget: Google.OrTools; 9.8"\n'
+    csharp = organ.moteurs_du_code(".net-csharp", src)
+    assert csharp["crates"] == ["Google.OrTools", "MathNet.Numerics"]
+
+
 def test_moteurs_les_crates_a_tiret_sont_lues_entieres():
     """Une crate a tiret (`num-rational`) s'ecrit `num_rational` dans le code : ni
     le moteur ni le point d'entree ne se tronquent a `num`."""
