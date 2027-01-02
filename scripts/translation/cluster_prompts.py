@@ -22,6 +22,12 @@ REVIEW = """These short texts come from the {lang} translation of a French teach
 
 WORDS = """Each expression below is written in the same way in a French teaching notebook and in its {lang} translation; the line where it stands follows it. Most are already {lang}, or names. Return only those that are French there and that a {lang} reader expects in {lang}, each with the {lang} expression that fits its line: same part of speech, same number, same capitals, as short as the French. First state the language of the expression itself: "French", "other" ({lang} included), "both" when {lang} writes it the same way, "name" for a person, a party, a product, a work or a course, "material" for a text the notebook studies instead of addressing it to its reader: a sentence of a corpus, a joke, a turn of a dialogue, a message sent to a model. Never replace a {lang} word by another one, and never give a French word as an answer. Leave out abbreviations, code, and words that the line itself presents as French or as a quoted French example."""
 
+REVISE = """A French teaching notebook was edited after its {lang} translation. Each item below is one piece that changed: a line of text, or one comment or string of the code. It gives the piece in `french` as it reads now and, when an earlier version exists, that version and its translation in `before`. `above` and `below` are the translated pieces around it. Return the {lang} text of each item.
+- Start from the earlier translation: keep its words wherever the French did not change, and carry over only what the French changed. When the earlier translation is still exact, return it unchanged.
+- Without an earlier version, translate the piece in the style of what surrounds it.
+- Keep Markdown marks, link targets, math, numbers, code spans, quotes around a string, comment signs, placeholders in braces, escapes and the spacing that aligns columns. A code span that quotes a printed label uses its {lang} form.
+- GLOSSARY: reuse the given pairs."""
+
 TOOL = {
     "name": "submit_cluster",
     "description": "Return the translated cluster.",
@@ -40,6 +46,14 @@ TOOL = {
         },
         "required": ["cells", "glossary"],
     },
+}
+
+REVISE_TOOL = {
+    "name": "submit_pieces",
+    "description": "Return the translated pieces.",
+    "input_schema": {"type": "object", "required": ["pieces"], "properties": {"pieces": {"type": "array", "items": {
+        "type": "object", "required": ["id", "text"],
+        "properties": {"id": {"type": "string"}, "text": {"type": "string"}}}}}},
 }
 
 WORDS_TOOL = {

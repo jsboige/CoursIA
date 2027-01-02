@@ -34,19 +34,22 @@ def english_quotes(text: str) -> str:
     return _GUILLEMETS.sub(lambda m: m[1] or f"“{m[2]}”", text)
 
 
-def _plain(source: str, tree: ast.AST) -> list[ast.Constant]:
+def plain_texts(source: str, tree: ast.AST) -> list[ast.Constant]:
     """Textes écrits d'un seul tenant, avec leurs guillemets : un morceau de f-string n'en a pas."""
     return [c for c in cct._string_constants(tree) if re.fullmatch(r"'[^'\\\n]*'|\"[^\"\\\n]*\"", ast.get_source_segment(source, c) or "")]
 
 
-def harmonize(codes: list[tuple[str, dict]], computed: set[str] = frozenset(), free: set[str] = frozenset()) -> None:
+def harmonize(codes: list[tuple[str, dict]], computed: set[str] = frozenset(), free: set[str] = frozenset(),
+              settled: dict[tuple[str, bool], str] | None = None) -> None:
     """Un texte français, une traduction dans tout le carnet : la première fait foi.
 
     Une clé, une requête et un texte sur lequel le code calcule reprennent leur
     français. ``codes`` associe chaque code français à sa réponse, dont ``source``
-    et ``expected_output`` sont corrigés sur place.
+    et ``expected_output`` sont corrigés sur place. ``settled`` porte les choix
+    d'une traduction antérieure : ils passent avant la première réponse.
     """
-    chosen: dict[tuple[str, bool], str] = {}
+    settled = settled or {}
+    chosen: dict[tuple[str, bool], str] = dict(settled)
     held = []
     for before, row in codes:
         try:
@@ -55,11 +58,11 @@ def harmonize(codes: list[tuple[str, dict]], computed: set[str] = frozenset(), f
             continue
         if structure_change(left, right):
             continue
-        shown, plain = shown_ids(left, free), {id(c) for c in _plain(row["source"], right)}
+        shown, plain = shown_ids(left, free), {id(c) for c in plain_texts(row["source"], right)}
         pairs = [(b, (a.value, id(a) in shown)) for a, b in zip(*map(cct._string_constants, (left, right))) if id(b) in plain]
         for a, b in zip(*map(cct._string_constants, (left, right))):
             key = (a.value, id(a) in shown)
-            if a.value in computed or frozen(a, shown):
+            if a.value in computed or key not in settled and frozen(a, shown):
                 chosen[key] = a.value
             elif id(b) in plain and a.value != b.value:
                 chosen.setdefault(key, b.value)

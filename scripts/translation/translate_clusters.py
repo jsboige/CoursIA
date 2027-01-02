@@ -31,7 +31,8 @@ Durées, débits, dates et versions peuvent bouger, tant que la prose ne les cit
 
 Le carnet rendu porte l'empreinte du carnet français dont il vient
 (`metadata.coursia.translation`). Relancer la commande ne coûte rien tant que le
-français n'a pas changé ; s'il a changé, le carnet est traduit à nouveau.
+français n'a pas changé. S'il a changé, `--memory FRANCAIS TRADUIT` donne la version d'avant et sa
+traduction : cellule déplacée, zéro appel ; cellule modifiée, seul le diff part (`cluster_memory`).
 
 Une dernière passe (`cluster_words`) redemande, avec leur voisinage, les mots restés
 identiques dans les deux langues : elle sépare le mot français oublié du mot que
@@ -63,8 +64,9 @@ import check_code_translation as cct  # noqa: E402
 from cluster_cells import _VOLATILE, output_of, steady, text_of  # noqa: E402
 from cluster_code import ONE_WORD, code_problems, comments_of, frozen, shown_ids, sought_ids  # noqa: E402
 from cluster_french import backwards, bare, free_words, french_left, french_words, identifiers  # noqa: E402
+from cluster_memory import TERM_WORDS, Memory, load_csv, load_pair, recall  # noqa: E402
 from cluster_numbers import number_gaps, prints_other_numbers  # noqa: E402
-from cluster_prompts import PAIRS_TOOL, REVIEW, RULES, SEED, SYSTEM, TOOL, WORDS, WORDS_TOOL  # noqa: E402
+from cluster_prompts import PAIRS_TOOL, REVIEW, REVISE, REVISE_TOOL, RULES, SEED, SYSTEM, TOOL, WORDS, WORDS_TOOL  # noqa: E402
 from cluster_repairs import english_quotes, harmonize, restore_names  # noqa: E402
 from cluster_words import last_words  # noqa: E402
 from translate_prompts import LANG_NAMES  # noqa: E402
@@ -73,7 +75,7 @@ CLUSTER_CHARS = 12_000
 OUTPUT_CHARS = 4_000
 MAX_TOKENS = 32_000
 REFUSALS = 2
-TERM_WORDS = 5
+PIECES = 40  # morceaux par question
 # Écarts de jugement : le traducteur qui maintient sa réponse ``REFUSALS`` fois a le dernier mot,
 # et le journal le signale. La structure, les nombres et l'exécution n'en font jamais partie.
 SHARED = "title or comment: the shared term for"
@@ -81,6 +83,7 @@ IN_BLOCK = "French left in a code block:"
 ANNOUNCED = "expected output and real output differ:"
 QUOTED = "nothing prints this quote, keep it only if it names something in the code:"
 JUDGED = (SHARED, ONE_WORD, IN_BLOCK, ANNOUNCED, QUOTED)
+NO_OUTPUT = "expected_output is missing:"  # une cellule reprise d'une mémoire n'en annonce pas
 
 _NAME = re.compile(r"[A-Z][A-Za-z]+(?:-[A-Z][A-Za-z]+)*-\d+[a-z]?(?!\w)")  # un carnet : « Search-02 »
 _SPAN = re.compile(r"(?<!`)`([^`\n]+)`(?!`)")
@@ -148,11 +151,12 @@ def drifted(committed: list[dict], rerun: list[dict]) -> dict[str, list[str]]:
     return found
 
 
-def build_clusters(cells: list[dict], limit: int = CLUSTER_CHARS) -> list[list[int]]:
+def build_clusters(cells: list[dict], limit: int = CLUSTER_CHARS, done: set[str] = frozenset()) -> list[list[int]]:
     """Indices des cellules, groupés sans jamais séparer un code de sa lecture.
 
     Une unité va jusqu'à la première cellule de texte qui suit du code ; les
-    unités voisines sont réunies tant que la grappe reste sous ``limit``.
+    unités voisines sont réunies tant que la grappe reste sous ``limit``. Une
+    unité dont toutes les cellules sont dans ``done`` reste seule : rien à envoyer.
     """
     units, current, seen_code = [], [], False
     for i, cell in enumerate(cells):
@@ -164,15 +168,17 @@ def build_clusters(cells: list[dict], limit: int = CLUSTER_CHARS) -> list[list[i
             current, seen_code = [], False
     if current:
         units.append(current)
-    clusters, size = [], 0
+    clusters, size, last = [], 0, False
     for unit in units:
         weight = sum(len(text_of(cells[i])) + len(output_of(cells[i])[:OUTPUT_CHARS]) for i in unit)
-        if clusters and size + weight <= limit:
+        new = any(cells[i]["id"] not in done for i in unit)
+        if clusters and new and last and size + weight <= limit:
             clusters[-1].extend(unit)
             size += weight
         else:
             clusters.append(list(unit))
             size = weight
+        last = new
     return clusters
 
 
@@ -204,7 +210,7 @@ def records(answer: dict, name: str) -> list[dict]:
 
 
 class Model:
-    """Les quatre questions posées au modèle, sous un seul compteur de dépense."""
+    """Les cinq questions posées au modèle, sous un seul compteur de dépense."""
 
     def __init__(self, lang: str, model: str, key: str, max_cost_usd: float, spend_file: str) -> None:
         self.lang, self.model, self.key = LANG_NAMES[lang], model, key
@@ -243,6 +249,16 @@ class Model:
     def words(self, seen: dict[str, str]) -> dict[str, str]:
         """Parmi des expressions restées telles quelles, montrées dans leur ligne, celles qui sont françaises et leur traduction."""
         return self._pairs(WORDS, seen, WORDS_TOOL)
+
+    def revise(self, asked: dict[str, dict], glossary: dict[str, str]) -> dict[str, str]:
+        """Morceaux changés depuis une traduction antérieure, et leur texte d'aujourd'hui."""
+        rows, out = list(asked.values()), {}
+        for i in range(0, len(rows), PIECES):
+            text = json.dumps(rows[i:i + PIECES], ensure_ascii=False).lower()
+            terms_ = {fr: to for fr, to in glossary.items() if fr.lower() in text}
+            got = records(self._ask(REVISE, {"glossary": terms_, "pieces": rows[i:i + PIECES]}, REVISE_TOOL), "pieces")
+            out |= {str(r["id"]): english_quotes(str(r["text"])) for r in got if r.get("id") in asked and r.get("text")}
+        return out
 
     def cluster(self, payload: dict, previous: list[dict], problems: list[str], solved: list[str]) -> dict:
         """Traduction d'une grappe, ou sa correction quand ``problems`` n'est pas vide."""
@@ -387,10 +403,11 @@ def frozen_words(cells: list[dict], free: set[str] = frozenset()) -> set[str]:
 
 
 def static_problems(cells: list[dict], answer: dict[str, dict], glossary: dict[str, str],
-                    computed: set[str] = frozenset(), free: set[str] = frozenset()) -> dict[str, list[str]]:
+                    computed: set[str] = frozenset(), free: set[str] = frozenset(),
+                    settled: dict[tuple[str, bool], str] | None = None) -> dict[str, list[str]]:
     """Contrôles sans exécution, par identifiant de cellule."""
     found: dict[str, list[str]] = {}
-    pairs: dict[tuple[str, bool], str] = {}
+    pairs: dict[tuple[str, bool], str] = dict(settled or {})
     for cell in cells:
         cid, src = cell["id"], text_of(cell)
         got = answer.get(cid)
@@ -398,7 +415,7 @@ def static_problems(cells: list[dict], answer: dict[str, dict], glossary: dict[s
             found[cid] = ["missing cell"]
             continue
         code = cell["cell_type"] == "code"
-        issues = code_problems(src, got["source"], pairs, computed, free) if code else \
+        issues = code_problems(src, got["source"], pairs, computed, free, settled) if code else \
             markdown_problems(src, got["source"])
         prose, blocks = (got["source"], "") if code else fences(got["source"])
         issues += [f"French left: {x!r}" for x in french_left(without(prose, computed))]
@@ -436,7 +453,7 @@ def execution_problems(french: list[dict], translated: list[dict], answer: dict[
             want = Counter(steady(answer[a["id"]].get("expected_output") or "").split())
             have = Counter(steady(real[:OUTPUT_CHARS] if len(real_fr) > OUTPUT_CHARS else real).split())
             if not want and have:
-                issues.append("expected_output is missing: return it with this cell. "
+                issues.append(f"{NO_OUTPUT} return it with this cell. "
                               f"The translated code printed:\n{real[:OUTPUT_CHARS]}")
             elif want != have and real.strip() and len(real_fr) <= OUTPUT_CHARS:  # rien d'imprimé, rien à citer
                 issues.append(f"{ANNOUNCED} announced only {sorted((want - have))[:8]}, printed only "
@@ -606,27 +623,34 @@ def settle(found: dict[str, list[str]], kept: Counter) -> dict[str, list[str]]:
 
 
 def translate(nb: dict, model, run, retries: int = 3, data: set[str] = frozenset(),
-              log=print, french: dict | None = None) -> tuple[dict | None, dict[str, list[str]], dict]:
+              log=print, french: dict | None = None, memory: Memory | None = None) -> tuple[dict | None, dict[str, list[str]], dict]:
     """Traduit, contrôle, exécute, et renvoie au modèle les grappes en défaut.
 
     ``model`` répond à ``seed``, ``cluster`` et ``review`` ; ``run(carnet)`` rend
     le carnet exécuté ; ``data`` porte les mots des fichiers lus ; ``french`` est
-    le carnet français déjà exécuté. Retourne le carnet ou ``None``, les écarts et
-    les réponses.
+    le carnet français déjà exécuté ; ``memory`` porte des traductions antérieures,
+    et le modèle répond alors aussi à ``revise``. Retourne le carnet ou ``None``, les
+    écarts et les réponses.
     """
-    cells, clusters = nb["cells"], build_clusters(nb["cells"])
+    cells, memory = nb["cells"], memory or Memory()
     french = french or run(nb)
     free = free_words(cells, "\n".join(output_of(c) for c in french["cells"] if c["cell_type"] == "code"))
-    glossary = model.seed(list(dict.fromkeys(t for c in cells for t in texts_of(c, free))))
+    glossary, settled = memory.glossary(texts_of), memory.settled()
+    same, revised = recall(memory, cells, free, lambda asked: model.revise(asked, glossary), log) if memory else ({}, {})
+    answer: dict[str, dict] = {cid: {"source": text} for cid, text in {**same, **revised}.items()}
+    recalled, new = set(answer), [c for c in cells if c["id"] not in answer]
+    if 2 * len(new) > len(cells):  # la mémoire ne suffit pas à fixer le vocabulaire
+        glossary = {**model.seed(list(dict.fromkeys(t for c in new for t in texts_of(c, free)))), **glossary}
     log(f"[vocabulaire] {len(glossary)} termes")
-    answer: dict[str, dict] = {}
     data = data | frozen_words(cells, free)
     french_code = {c["id"]: text_of(c) for c in cells if c["cell_type"] == "code"}
     computed: set[str] = set()
-    known: dict[str, str | None] = {}
+    known: dict[str, str | None] = {t: None for _, b in memory.pairs for t in texts_of(b, free)}
     refused: Counter = Counter()
     judged: Counter = Counter()
-    todo, found = list(range(len(clusters))), {}
+    found = {c["id"]: ["missing cell"] for c in new} if recalled else {}
+    clusters = build_clusters(cells, done=recalled)
+    todo = [k for k, idx in enumerate(clusters) if any(cells[i]["id"] not in recalled for i in idx)]
     past: dict[str, list[str]] = {}
     for attempt in range(1, retries + 2):
         for k in todo:
@@ -638,13 +662,15 @@ def translate(nb: dict, model, run, retries: int = 3, data: set[str] = frozenset
             for row in records(got, "cells"):
                 # Une correction ne touche que les cellules en défaut : les autres sont acquises.
                 if row.get("id") in ids and "source" in row and (not found or row["id"] in found):
+                    recalled.discard(row["id"])
                     answer[row["id"]] = {x: english_quotes(str(row[x])) for x in ("source", "expected_output") if x in row}
                     if french_code.get(row["id"]):
                         answer[row["id"]]["source"] = restore_names(french_code[row["id"]], answer[row["id"]]["source"])
             for pair in records(got, "glossary"):
                 glossary.setdefault(pair.get("fr", ""), pair.get("to", ""))
-        harmonize([(src, answer[c]) for c, src in french_code.items() if c in answer], computed, free)
-        found, result = static_problems(cells, answer, glossary, computed, free), None
+        mine = [c for c in cells if c["id"] not in recalled or c["id"] in revised]  # le reste est acquis, sans relecture
+        harmonize([(text_of(c), answer[c["id"]]) for c in mine if c["id"] in answer and c["id"] in french_code], computed, free, settled)
+        found, result = static_problems(mine, answer, glossary, computed, free, settled), None
         if not any(map(unreadable, found.values())):
             merge(found, untranslated(cells, answer, known, model.review, data, refused, free))
             result = run(assemble(nb, answer))
@@ -653,9 +679,11 @@ def translate(nb: dict, model, run, retries: int = 3, data: set[str] = frozenset
                 computed |= more
                 known.update(dict.fromkeys(more))
                 data = data | {w for t in more for w in words(t)}
-                merge(found, static_problems(cells, answer, glossary, computed, free))
+                merge(found, static_problems(cells, answer, glossary, computed, free, settled))
             merge(found, execution_problems(french["cells"], result["cells"], answer, computed))
             merge(found, glossary_problems(french["cells"], result["cells"], glossary, data))
+        for cid in recalled & set(found):  # le traducteur d'alors a tranché les écarts de jugement
+            found[cid] = [i for i in found[cid] if not i.startswith((*JUDGED, NO_OUTPUT))]
         found = settle(found, judged)
         log(f"[passe {attempt}] {len(todo)} grappe(s) envoyée(s) sur {len(clusters)}, cellules en défaut : {len(found)}")
         merge(past, found)
@@ -688,6 +716,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", required=True, help="carnet traduit, écrit seulement si tout passe")
     p.add_argument("--last-words", action="store_true",
                    help="reprend le carnet déjà traduit, pour ses seuls mots isolés restés en français")
+    p.add_argument("--memory", nargs=2, action="append", default=[], metavar=("FRANCAIS", "TRADUIT"),
+                   help="carnet français et sa traduction : une cellule connue ou à peine changée n'est pas retraduite")
+    p.add_argument("--memory-csv", action="append", default=[], help="CSV de traduction du dépôt, lu comme mémoire")
     p.add_argument("--report", help="journal JSON des réponses et des écarts")
     p.add_argument("--model", default=ap.DEFAULT_MODEL)
     p.add_argument("--kernel", help="noyau d'exécution (défaut : celui du carnet)")
@@ -729,9 +760,18 @@ def main(argv: list[str] | None = None) -> int:
         print("ECARTE : la réexécution française ne redonne pas les sorties du dépôt, aucun appel\n"
               + "\n".join(f"    {cid}: {issues[0]}" for cid, issues in drift.items()), file=sys.stderr)
         return 4
+    memory = Memory()
+    for before, after in args.memory:
+        with open(before, encoding="utf-8") as f:
+            if origin_of(after) != {"lang": args.lang, "source_hash": source_hash(json.load(f)["cells"])}:
+                print(f"MEMOIRE REFUSEE : {after} ne vient pas de {before}", file=sys.stderr)
+                return 2
+        load_pair(memory, before, after)
+    for path in args.memory_csv:
+        load_csv(memory, path, args.lang)
     model = Model(args.lang, args.model, key, args.max_cost_usd, args.spend_file)
     result, found, answer = translate(nb, model, lambda n: execute(n, cwd, args.kernel), args.retries,
-                                      data_words(nb["cells"], cwd), french=french)
+                                      data_words(nb["cells"], cwd), french=french, memory=memory)
     if args.report:
         with open(args.report, "w", encoding="utf-8", newline="\n") as f:
             json.dump({"found": found, "answer": answer, "spend": model.spend}, f, ensure_ascii=False, indent=1)
@@ -740,7 +780,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"REFUSE : {len(found)} cellule(s) en défaut, rien n'est écrit")
         return 1
     try:
-        result = last_words(french["cells"], result, model.words, lambda n: execute(n, cwd, args.kernel))
+        result = last_words(french["cells"], result,
+                            lambda seen: model.words({fr: line for fr, line in seen.items() if fr not in memory.told}), lambda n: execute(n, cwd, args.kernel))
     except SystemExit as stop:  # le plafond arrête cette passe de finition, pas la traduction déjà payée
         print(f"[derniers mots] passe non faite : {stop}")
     result["metadata"].setdefault("coursia", {})["translation"] = origin
