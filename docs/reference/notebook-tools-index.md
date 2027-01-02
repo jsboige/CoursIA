@@ -10,7 +10,7 @@ Elle répond à la remarque du mainteneur du 29/12 sur #35651 : un contrôle CI 
 
 ## Couverture
 
-- Outils de premier niveau : **358**
+- Outils de premier niveau : **359**
 - Dont cités par au moins un contrôle CI : **217**
 - Sans docstring (mentionnés comme tels, jamais effacés) : **0**
 
@@ -29,6 +29,7 @@ Elle répond à la remarque du mainteneur du 29/12 sur #35651 : un contrôle CI 
 | `build_covered_csv.py` | Concatener les résultats de scan_pr_arxiv_diff + scan repo-wide -> delta. | aucun | aucun |
 | `build_french_politics_dataset.py` | Construit le jeu de donnees derive des legislatives 2024 pour GameTheory-15. | aucun | `scripts/notebook_tools/french_politics_officiel.py` |
 | `build_jupyterlite_site.py` | Construit le site JupyterLite du lot Python (pli 2.2 de l'Epic #27543). | `.github/workflows/quarto-pages-deploy.yml`, `scripts/ci/quarto_incremental_render.py`, `scripts/ci/test_cost_table.json` | aucun |
+| `build_parcours_phare.py` | Genere la page de mesure du parcours phare (issue #27553, pli 3.2). | aucun | aucun |
 | `capability_contract.py` | Contrat de capacite au catalogue (#30992) : schéma, validation, rattachement. | `scripts/ci/script_size_ceilings.d/scripts+notebook_tools+generate_catalog.py.json` | `scripts/notebook_tools/capability_contract_crossing.py`, `scripts/notebook_tools/catalog_contract_coverage.py`, `scripts/notebook_tools/generate_catalog.py` |
 | `capability_contract_crossing.py` | Travers complet d'un contrat de capacite : decouverte -> invocation -> verification (#30992). | aucun | aucun |
 | `capture_user_remarks.py` | Capture des remarques user en vrac -> issues GitHub scopées. | aucun | aucun |
@@ -90,7 +91,7 @@ Elle répond à la remarque du mainteneur du 29/12 sur #35651 : un contrôle CI 
 | `check_naming_canon_ratchet.py` | Cliquet advisory du canon strict des noms de notebooks (#31801). | `.github/workflows/naming-canon-advisory.yml`, `scripts/ci/fast_lane_registry.d/tranche61.yaml` | aucun |
 | `check_notebook_introduction.py` | Signaler en advisory les carnets modifies sans introduction pedagogique. | `.github/workflows/always-on-guards.yml` | `scripts/notebook_tools/notebook_ledger.py` |
 | `check_notebook_link_render.py` | Check notebook link rendering in series READMEs. | `.github/workflows/notebook-link-render-check.yml`, `scripts/ci/check_absorbed_argv_scope.py`, `scripts/ci/fast_lane_registry.d/tranche64.yaml` | `scripts/notebook_tools/check_link_label_agreement.py` |
-| `check_notebook_nav_chain.py` | Check that every notebook of a series is REACHABLE through its navigation chain. | `.github/workflows/gametheory-cs-sibling-gate.yml`, `.github/workflows/notebook-nav-chain-guard.yml`, `scripts/ci/fast_lane_registry.d/pilot.yaml` (+3) | `scripts/notebook_tools/check_archipelago_edges.py`, `scripts/notebook_tools/check_cell_id_invalid_ratchet.py`, `scripts/notebook_tools/check_exec_ratchet.py` (+8) |
+| `check_notebook_nav_chain.py` | Check that every notebook of a series is REACHABLE through its navigation chain. | `.github/workflows/gametheory-cs-sibling-gate.yml`, `.github/workflows/notebook-nav-chain-guard.yml`, `scripts/ci/extraction_orphans.d/15-32231-solveurs-smt.json` (+4) | `scripts/notebook_tools/check_archipelago_edges.py`, `scripts/notebook_tools/check_cell_id_invalid_ratchet.py`, `scripts/notebook_tools/check_exec_ratchet.py` (+8) |
 | `check_notebook_nav_coverage.py` | Couverture de la barre de navigation, PAR DOSSIER (#24224, Part of #5081). | `.github/workflows/notebook-nav-coverage-advisory.yml`, `scripts/ci/check_frozen_aggregates.py`, `scripts/ci/extraction_orphans_coverage.py` (+2) | `scripts/notebook_tools/check_archipelago_edges.py`, `scripts/notebook_tools/check_notebook_nav_chain.py` |
 | `check_notebook_navlinks.py` | Check broken relative navigation links INSIDE .ipynb notebook markdown cells. | `.github/workflows/notebook-navlink-check.yml`, `scripts/ci/fast_lane_registry.d/pilot.yaml`, `scripts/ci/test_cost_table.json` (+1) | `scripts/notebook_tools/audit_c1_c3.py`, `scripts/notebook_tools/check_activity_leak.py`, `scripts/notebook_tools/check_archipelago_edges.py` (+21) |
 | `check_notebook_outputs_required.py` | Check every code cell of a Jupyter notebook carries a well-typed `outputs` key. | `.github/workflows/notebook-outputs-required.yml`, `scripts/ci/fast_lane_registry.d/tranche10.yaml`, `scripts/ci/fast_lane_registry.d/tranche42.yaml` (+1) | aucun |
@@ -276,7 +277,7 @@ Elle répond à la remarque du mainteneur du 29/12 sur #35651 : un contrôle CI 
 | `notebook_nav_chain_analyse.py` | La couche d'ANALYSE de la chaîne de navigation (#26364, T7). | aucun | `scripts/notebook_tools/check_notebook_nav_chain.py` |
 | `notebook_size_census.py` | Measure notebook source size at a Git ref without checking out the tree. | `.github/workflows/repo-growth-cron.yml`, `scripts/ci/test_cost_table.json` | aucun |
 | `notebook_source_patch.py` | Patch CHIRURGICAL du tableau ``source`` des cellules d'un carnet (.ipynb). | aucun | `scripts/notebook_tools/fix_stale_index_labels.py` |
-| `notebook_tools.py` | Consolidated Notebook Tools for CoursIA | `.github/workflows/notebook-execution-required.yml`, `.github/workflows/notebook-outputs-required.yml`, `scripts/ci/fast_lane_commenters.py` (+6) | `scripts/notebook_tools/accents_canonical_cure.py`, `scripts/notebook_tools/audit_workflow_chronology.py`, `scripts/notebook_tools/audit_workflow_path_filters.py` (+201) |
+| `notebook_tools.py` | Consolidated Notebook Tools for CoursIA | `.github/workflows/notebook-execution-required.yml`, `.github/workflows/notebook-outputs-required.yml`, `scripts/ci/fast_lane_commenters.py` (+6) | `scripts/notebook_tools/accents_canonical_cure.py`, `scripts/notebook_tools/audit_workflow_chronology.py`, `scripts/notebook_tools/audit_workflow_path_filters.py` (+202) |
 | `notebook_tools_index.py` | Genere la page d'index des outils de premier niveau de scripts/notebook_tools. | `.github/workflows/derived-pages-cron.yml` | aucun |
 | `notebook_walk.py` | Shared directory walker for the notebook scanners (#8650). | `scripts/ci/test_cost_table.json` | `scripts/notebook_tools/audit_pip_install_cells.py`, `scripts/notebook_tools/audit_solution_leaks.py`, `scripts/notebook_tools/census_frozen_subseries.py` (+24) |
 | `nse_reproduction.py` | Vérifie la reproduction pinée d'Euler et de Navier–Stokes. | aucun | aucun |
