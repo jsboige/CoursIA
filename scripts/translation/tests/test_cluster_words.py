@@ -184,6 +184,25 @@ def test_une_cle_lue_par_l_option_de_reprise(tmp_path, monkeypatch, capsys):
     assert tc.text_of(done["cells"][0]) == "| Yes |" and tc.origin_of(str(out))["lang"] == "en"
 
 
+@pytest.mark.parametrize("damage", [lambda c: c[1:], lambda c: c[::-1], lambda c: [*c, {**c[0], "id": "ajout"}]],
+                         ids=["retiree", "permutee", "ajoutee"])
+def test_une_cellule_retiree_ou_deplacee_du_traduit_arrete_la_reprise(tmp_path, monkeypatch, capsys, damage):
+    source, out = tmp_path / "x.ipynb", tmp_path / "x.en.ipynb"
+    nb = notebook(("markdown", "| Oui |"), ("markdown", "| Non |"))
+    source.write_text(json.dumps(nb), encoding="utf-8")
+    origin = {"lang": "en", "source_hash": tc.source_hash(nb["cells"])}
+    done = {**nb, "metadata": {**nb["metadata"], "coursia": {"translation": origin}}}
+    out.write_text(json.dumps(done), encoding="utf-8")
+    assert tc.comes_from(str(out), nb["cells"], origin)
+    before = json.dumps({**done, "cells": damage(done["cells"])})
+    out.write_text(before, encoding="utf-8")
+    monkeypatch.setattr(tc.ap, "anthropic_key", lambda: "factice")
+    monkeypatch.setattr(tc, "Model", lambda *a: pytest.fail("aucun modèle ne doit être appelé"))
+    args = ["--notebook", str(source), "--out", str(out), "--max-cost-usd", "0", "--spend-file", str(tmp_path / "d.json"), "--last-words"]
+    assert tc.main(args) == 4 and "cellule pour cellule" in capsys.readouterr().err
+    assert out.read_text(encoding="utf-8") == before and not tc.comes_from(str(out), nb["cells"], origin)
+
+
 def test_un_texte_du_code_reste_en_francais_se_demande_d_un_bloc_et_un_corpus_reste_entier():
     code = ("code", "# borne large : au-dela, la prime ruine l'assure\nphrases = ['la mer, le soir, est calme']\n"
                     "print('Exercice 2 à compléter.')\nprint(len(phrases[0]))")

@@ -35,7 +35,9 @@ français n'a pas changé ; s'il a changé, le carnet est traduit à nouveau.
 
 Une dernière passe (`cluster_words`) redemande, avec leur voisinage, les mots restés
 identiques dans les deux langues : elle sépare le mot français oublié du mot que
-l'anglais partage. `--last-words` ne fait que cette passe, sur un carnet déjà traduit.
+l'anglais partage. `--last-words` ne fait que cette passe, sur un carnet déjà traduit,
+dont les cellules répondent encore une à une à celles du français. Le carnet n'est
+réexécuté que si un mot change dans le code ; un mot de prose seule ne change pas les sorties.
 
 Usage ::
 
@@ -110,6 +112,19 @@ def origin_of(path: str) -> dict:
         return {}
     with open(path, encoding="utf-8") as f:
         return (json.load(f)["metadata"].get("coursia") or {}).get("translation") or {}
+
+
+def comes_from(path: str, french: list[dict], origin: dict) -> bool:
+    """Vrai si le carnet traduit vient de ce carnet français, cellule pour cellule.
+
+    L'empreinte seule ne suffit pas : elle dit de quel français vient la traduction,
+    pas qu'une cellule du traduit a été retirée, ajoutée ou déplacée depuis.
+    """
+    if origin_of(path) != origin:
+        return False
+    with open(path, encoding="utf-8") as f:
+        done = json.load(f)["cells"]
+    return [(c.get("id"), c["cell_type"]) for c in done] == [(c["id"], c["cell_type"]) for c in french]
 
 
 def drifted(committed: list[dict], rerun: list[dict]) -> dict[str, list[str]]:
@@ -696,8 +711,8 @@ def main(argv: list[str] | None = None) -> int:
     origin = {"lang": args.lang, "source_hash": source_hash(nb["cells"])}
     cwd = os.path.dirname(os.path.abspath(args.notebook))
     if args.last_words:
-        if origin_of(args.out) != origin:
-            print(f"SANS OBJET : {args.out} ne vient pas de ce carnet français", file=sys.stderr)
+        if not comes_from(args.out, nb["cells"], origin):
+            print(f"SANS OBJET : {args.out} ne vient pas de ce carnet français, cellule pour cellule", file=sys.stderr)
             return 4
         with open(args.out, encoding="utf-8") as f:
             done = json.load(f)
@@ -705,7 +720,7 @@ def main(argv: list[str] | None = None) -> int:
         write(last_words(nb["cells"], done, model.words, lambda n: execute(n, cwd, args.kernel)), args.out)
         print(f"[spend] {model.spend['calls']} appels, {model.spend['cost_usd']:.4f} USD\nREPRIS : {args.out}")
         return 0
-    if origin_of(args.out) == origin:
+    if comes_from(args.out, nb["cells"], origin):
         print(f"A JOUR : {args.out} vient déjà de ce carnet français, aucun appel")
         return 0
     french = execute(nb, cwd, args.kernel)
