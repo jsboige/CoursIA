@@ -1177,6 +1177,53 @@ ALLOC_COMMIT_CHILD = (
 
 OPAQUE_RC_CHILD = "import sys\nsys.exit(3221225477)\n"
 
+GIB = 1024 ** 3
+
+
+def test_le_masque_retrouve_le_code_opaque_quand_le_code_est_signe(guarded):
+    """Le masque `& 0xFFFFFFFF` est ce qui fait la correspondance.
+
+    Sur Windows, le noyau rend le code de sortie NON signe : un enfant qui
+    rend `3221225477` donne deja la bonne forme, et le masque ne sert a rien
+    dans ce test de bout en bout. Le cas que le masque traite -- un code lu
+    **signe**, donc negatif -- ne peut pas etre produit par un processus sur
+    cette plateforme ; il se prouve donc sur la **decision** elle-meme.
+    """
+    signe = 3221225477 - 2 ** 32                      # -1073741819
+    assert signe < 0, signe
+    assert guarded._opaque_reason(signe) == "ACCESS_VIOLATION (0xC0000005)"
+    # la forme non signee donne la MEME reponse : c'est le masque qui equate
+    assert guarded._opaque_reason(3221225477) == guarded._opaque_reason(signe)
+
+
+def test_un_code_signe_negatif_hors_dictionnaire_nest_pas_opaque(guarded):
+    """CONTROLE NEGATIF : le masque n'invente pas de correspondance.
+
+    `-11` n'est pas `139` : sans masque, un code signe negatif ne trouve
+    rien ; avec le masque, `-11` donne 4294967285, qui n'est toujours pas
+    dans le dictionnaire. Un code hors liste reste un code hors liste.
+    """
+    assert guarded._opaque_reason(-11) is None
+    assert guarded._opaque_reason(4294967285) is None
+    assert guarded._opaque_reason(None) is None
+
+
+def test_la_marge_negative_du_bilan_est_qualifiee(guarded):
+    """Un pic AU-DESSUS du plafond est qualifie, pas lu comme « proche ».
+
+    C'est le cas que le bilan doit departager : un pic qui depasse le
+    plafond est la preuve la plus forte que le plafond a borne
+    l'engagement. Sans qualification, la phrase laissait le lecteur
+    classer un pic au-dessus du plafond parmi les pics proches.
+    """
+    au_dessus = guarded._commit_report(int(5.2 * GIB), 4 * GIB)
+    assert "plafond DEPASSE" in au_dessus, au_dessus
+    assert "marge -1.2 GiB" in au_dessus, au_dessus
+    # le cas sous plafond garde sa forme d'origine
+    au_dessous = guarded._commit_report(int(0.5 * GIB), 4 * GIB)
+    assert "marge 3.5 GiB" in au_dessous, au_dessous
+    assert "DEPASSE" not in au_dessous, au_dessous
+
 
 def test_le_bilan_rend_le_pic_de_commit_du_job(guarded, tmp_path):
     """Le pic de commit du job est rendu par le bilan, mesure par le noyau.
@@ -1200,6 +1247,12 @@ def test_le_bilan_rend_le_pic_de_commit_du_job(guarded, tmp_path):
     assert float(pic.group(1)) >= 0.4, (
         f"le pic mesure ({pic.group(1)} GiB) doit voir les 512 Mio alloues :\n"
         f"{journal}")
+    # borne SUPERIEURE : l'enfant a tenu sous le plafond de 4.0 GiB, donc
+    # le pic ne peut pas le depasser. Sans cette borne, une valeur rendue
+    # dans la mauvaise unite (GiB au lieu d'octets) passerait le test.
+    assert float(pic.group(1)) <= 4.0, (
+        f"le pic mesure ({pic.group(1)} GiB) ne peut pas depasser le plafond "
+        f"de 4.0 GiB : l'unite rendue n'est pas l'octet ?\n{journal}")
     assert "plafond 4.0 GiB" in journal, journal
 
 
@@ -1225,6 +1278,11 @@ def test_fin_opaque_nomme_la_marge_de_commit(guarded, tmp_path):
     C'est la ligne qui manquait le 02/01 : sans elle, l'operateur ne pouvait
     pas distinguer "le plafond du job a fait echouer l'allocation" de
     "la cause est ailleurs".
+
+    Portee de ce test : il prouve que la **ligne** est emise et qu'elle
+    nomme la marge. Il ne prouve pas le masque `& 0xFFFFFFFF` -- sur
+    Windows, le noyau rend le code deja non signe : le masque se prouve sur
+    la decision (`test_le_masque_retrouve_le_code_opaque_quand_le_code_est_signe`).
     """
     rc, out, journal = _run(
         guarded,

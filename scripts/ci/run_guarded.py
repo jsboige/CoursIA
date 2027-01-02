@@ -221,14 +221,44 @@ def _job_peak_memory(handle_pair):
     return int(info.PeakJobMemoryUsed)
 
 
+def _opaque_reason(rc):
+    """Cause d'une fin opaque, lue sur la FORME NON SIGNEE du code.
+
+    Windows rend le code de sortie sur 32 bits ; Python peut le lire signe
+    (un code > 2**31 devient negatif). La comparaison se fait donc sur
+    ``rc & 0xFFFFFFFF`` : sans ce masque, un code signe negatif ne trouve
+    jamais son entree dans le dictionnaire -- et un code signe negatif
+    **n'est pas** un code opaque hors dictionnaire (139 n'est pas -11).
+
+    La fonction est isolee pour etre **testee sur le code signe** : le
+    tuyautage d'un processus ne rend pas, sur Windows, un code negatif
+    (le noyau le rend non signe), donc c'est ici, et non dans un test de
+    bout en bout, que le masque se prouve.
+    """
+    if rc is None:
+        return None
+    return _OPAQUE_RC.get(rc & 0xFFFFFFFF)
+
+
 def _commit_report(peak_bytes, job_limit_bytes):
-    """Phrase de bilan : le pic de commit du job contre son plafond."""
+    """Phrase de bilan : le pic de commit du job contre son plafond.
+
+    Trois cas nommes : pic **non mesurable**, pic **sous** le plafond (marge
+    positive) et pic **au-dessus** du plafond (marge negative). Le dernier
+    cas est qualifie : un pic au-dessus du plafond est la preuve la plus
+    forte que le plafond a borne l'engagement -- il ne doit pas etre lu
+    comme un pic « proche » du plafond.
+    """
     if not peak_bytes:
         return "pic de commit du job non mesurable"
     if job_limit_bytes:
+        marge = (job_limit_bytes - peak_bytes) / GiB
+        if marge < 0:
+            return (f"pic de commit du job {peak_bytes / GiB:.1f} GiB / plafond "
+                    f"{job_limit_bytes / GiB:.1f} GiB (marge {marge:.1f} GiB : "
+                    f"plafond DEPASSE, mesure du noyau)")
         return (f"pic de commit du job {peak_bytes / GiB:.1f} GiB / plafond "
-                f"{job_limit_bytes / GiB:.1f} GiB (marge "
-                f"{(job_limit_bytes - peak_bytes) / GiB:.1f} GiB)")
+                f"{job_limit_bytes / GiB:.1f} GiB (marge {marge:.1f} GiB)")
     return f"pic de commit du job {peak_bytes / GiB:.1f} GiB (aucun plafond de commit)"
 
 
@@ -1497,22 +1527,33 @@ def main(argv=None):
         return RC_LIMIT if reason.startswith("plafond") else RC_FLOOR
 
     rc = proc.returncode
-    commit_sentence = _commit_report(_job_peak_memory(job), job_limit)
+    peak_commit = _job_peak_memory(job)
+    commit_sentence = _commit_report(peak_commit, job_limit)
     _say(fh, f"termine rc={rc} en {int(time.time() - t0)} s -- sous les deux "
              f"plafonds (pic RSS {peak_rss / GiB:.1f} GiB / {args.limit_gib:.1f} GiB, "
              f"RAM libre minimale {min_free / GiB:.1f} GiB, {commit_sentence})")
-    if rc is not None and (rc & 0xFFFFFFFF) in _OPAQUE_RC:
+    raison_opaque = _opaque_reason(rc)
+    if raison_opaque is not None:
         # Fin opaque : le noyau a rendu un acces refuse a la memoire sans
         # traceback Python. La marge de commit mesuree contre le plafond
         # tranche les deux causes possibles -- elle est NOMEE, pas devinee.
         # Windows rend le code sur 32 bits ; Python peut le lire signe, donc
-        # la comparaison se fait sur la forme non signee.
+        # la comparaison se fait sur la forme non signee (_opaque_reason).
         rc32 = rc & 0xFFFFFFFF
-        _say(fh, f"FIN OPAQUE rc={rc32} ({_OPAQUE_RC[rc32]}) : {commit_sentence}. "
-                 f"Un pic PROCHE du plafond du job indique que le plafond a fait "
-                 f"ECHOUE l'allocation (le noyau ne swappe pas pour le job) ; "
-                 f"un pic LOIN du plafond indique une cause hors commit "
-                 f"(pilote, pagefile de l'hote, contention memoire).")
+        if job_limit and peak_commit > job_limit:
+            # Le pic **depasse** le plafond : le dire, au lieu de classer un
+            # pic au-dessus du plafond parmi les pics « proches » -- c'est
+            # l'inverse de ce que l'operateur doit lire.
+            _say(fh, f"FIN OPAQUE rc={rc32} ({raison_opaque}) : {commit_sentence}. "
+                     f"Le pic de commit **depasse** le plafond du job : c'est la "
+                     f"preuve la plus forte que le plafond a borne l'engagement "
+                     f"(le noyau ne swappe pas pour le job).")
+        else:
+            _say(fh, f"FIN OPAQUE rc={rc32} ({raison_opaque}) : {commit_sentence}. "
+                     f"Un pic PROCHE du plafond du job indique que le plafond a fait "
+                     f"ECHOUE l'allocation (le noyau ne swappe pas pour le job) ; "
+                     f"un pic LOIN du plafond indique une cause hors commit "
+                     f"(pilote, pagefile de l'hote, contention memoire).")
     released_ok = _release_gpu_if_held(gpu_res, fh, "sortie normale", args.gpu_ledger_remote)
     _write_gpu_register(gpu_res, args, fh)
     close_logs()
