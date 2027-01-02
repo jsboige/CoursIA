@@ -1,0 +1,10 @@
+date: '2027-01-02'
+by: myia-ai-01:CoursIA
+python_sha: 3db7ca78b7712b3d0cec233d61b099957d133144
+csharp_sha: e054155422fa9a4e255a9ff49caabc1b80088988
+content_python_sha: df1e359f59532586e366f7145ddd6f9c9aa51824dd3dcf16a2561a6634207b9b
+content_csharp_sha: e5636395199be578e4fd88c2117e5ed731ffd1748db425ce2c8400b8fadd51e8
+reason: main a remplace l'affichage des versions par un tableau dans la cellule d'imports
+  du carnet Python ; calculs, sorties numeriques et exercices inchanges, relus cellule
+  par cellule
+audit_kind: manual
