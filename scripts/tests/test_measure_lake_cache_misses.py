@@ -15,6 +15,7 @@ import io
 import json
 import os
 import subprocess
+import sys
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -26,10 +27,14 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 ORGAN = REPO_ROOT / "scripts" / "ci" / "measure_lake_cache_misses.py"
 
 # L'organe est charge par chemin sous un nom qui n'entre pas en collision
-# avec un import par nom, et n'est JAMAIS inscrit dans `sys.modules` : le
-# verdict de ce fichier ne doit pas dependre de l'ordre de collecte (#29306).
+# avec un import par nom : le verdict de ce fichier ne doit pas dependre de
+# l'ordre de collecte (#29306). Il est inscrit dans `sys.modules` avant
+# execution pour que le gel d'horloge (freezeclock) recalibre sa liaison
+# `datetime` -- sans inscription, `main()` lit l'horloge reelle pendant
+# que ce module lit l'horloge gelee (#36374).
 spec = importlib.util.spec_from_file_location("measure_lake_cache_misses_27727", ORGAN)
 mod = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = mod
 spec.loader.exec_module(mod)
 
 # Lignes reelles : run 46236035888, job `lean-matrix _ Lean CI (discrepancy_lean)`.

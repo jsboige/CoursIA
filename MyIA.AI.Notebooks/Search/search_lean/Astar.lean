@@ -37,12 +37,16 @@ l'**optimalité de A*** sous heuristique admissible (Hart, Nilsson & Raphael,
 - `Astar.SearchState` — relation de transitions partielle : sélection minimale
   en `g + h`, frontière, sommets fermés et arrêt ; préservation de la validité
   des chemins et de leur coût sur toute exécution finie.
+- `Astar.Termination` — terminaison de la variante `graphNoReopen` sur un type
+  de sommets fini, par mesure lexicographique (indicateur d'arrêt, déficit de
+  fermeture, longueur de la frontière).
 
 ## Portée
 
 Le modèle opérationnel est relationnel et partiel : il ne fournit ni file
-exécutable ni preuve de terminaison, de complétude ou d'optimalité. La variante
-avec réouverture ne compare pas encore les meilleurs coûts connus.
+exécutable ni preuve de complétude ou d'optimalité. La variante avec réouverture
+ne compare pas encore les meilleurs coûts connus. La terminaison est démontrée
+pour `graphNoReopen` (`Astar.Termination`), pas pour `tree` ni `graphReopen`.
 
 ## Convention i18n #4980 (sibling pair)
 
@@ -75,3 +79,4 @@ import Astar.OptimalCost
 import Astar.Consistency
 import Astar.Examples
 import Astar.SearchState
+import Astar.Termination

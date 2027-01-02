@@ -38,7 +38,7 @@ Content of the sub-lake:
 - `Astar.Consistency` — locality/globality bridge: **consistency** (local per-arc condition) **implies admissibility** (global per-path condition), by **telescoping** along the arcs; also carries the `g + h` bound without `hStar` (`consistent_prefix_bound`).
 - `Astar.Examples` — controlled witnesses on a three-vertex graph: absent arc rejected, zero-weight arc accepted, unreachable goal, and consistency restricted to existing arcs.
 
-Scope: `Astar.SearchState` adds a partial relational model of frontier selection, closed vertices and stopping, with a proof of path validity over finite runs. It is not an executable priority queue or a proof of termination, completeness or optimality; the reopening policy does not yet compare best known costs.
+Scope: `Astar.SearchState` adds a partial relational model of frontier selection, closed vertices and stopping, with a proof of path validity over finite runs. It is not an executable priority queue or a proof of completeness or optimality; the reopening policy does not yet compare best known costs. Termination of the `graphNoReopen` variant on a finite vertex type is proved in `Astar.Termination`.
 
 i18n convention #4980 (sibling pair): the sub-lake applies the convention ratified 2026-07-04 by ai-01 — **canonical FR + EN sibling `_en.lean` per module**, distinct namespace (`Astar` ↔ `Astar_en`) to avoid any name collision. The present file (`Astar.lean`) is the canonical French root; its English monolingual sibling `Astar_en.lean` is strictly additive (same imports, same order, imports byte-identical to the bit).
 

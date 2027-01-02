@@ -25,8 +25,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from coordination import (frozen_campaigns, gh_bulk, gh_recherche, tapis_acceptance, tapis_assiette,
                          tapis_dernier_grain, tapis_ecarts_fond, tapis_equilibre, tapis_fenetre,
-                         tapis_nature, tapis_origami, tapis_attente, tapis_borne, tapis_cle,
+                         tapis_origami, tapis_attente, tapis_borne, tapis_cle,
                          tapis_sature, tapis_service, tapis_voie_leger, tapis_livree)
+from coordination.tapis_rapide_parents import (  # noqa: F401  (re-export : une seule adresse)
+    PROFONDEUR_FAMILLE, _ancetres, _conteneur_de, _conteneur_propre, parent_de)
 from coordination.tapis_etat_issue import Etat  # noqa: F401  (re-export : une seule adresse)
 from coordination.tapis_tri_service import PART_CONTENEURS, servir  # le service du tapis
 from coordination.tapis_marqueurs import (
@@ -44,7 +46,6 @@ from coordination import plafond_epic
 CLAIM_VIVANT_H = 48  # au-dela, un claim est tenu pour abandonne (meme borne que l'organe)
 # Plafond EPIC (#22500) : meme fenetre que l'organe check_lane_claim.py epic_visit_cap.
 PLAFOND_EPIC_J = plafond_epic.PLAFOND_EPIC_J
-PROFONDEUR_FAMILLE = 5
 LABEL_CONSOLIDATION = "consolidation"
 # Les labels d'un conteneur declare vivent dans `tapis_nature` (regle
 # canonique, sans dependance de coordination) : cette voie y delègue.
@@ -55,50 +56,6 @@ CODES = ("HORSFLOTTE", "LABEL", "DOUBLON", "GEL", "EPAISSE", "PAUSE", "LIVREE", 
          "COUVERTE", "PLAFOND", "ORIGAMI", "RECLAMEE", "SATURE")
 
 _CITE_RE = re.compile(r"#(\d+)\b")
-_PART_OF_RE = re.compile(r"\bpart\s+of\s*:?\s*#(\d+)\b", re.IGNORECASE)
-_TITRE_EPIC_RE = re.compile(r"^\s*\[\s*epic\b[^\]]{0,40}?#(\d+)", re.IGNORECASE)
-_TITRE_CROCHET_RE = re.compile(r"^\s*\[#(\d+)\b")
-_TITRE_KIND_RE = re.compile(r"^\s*[\w.\- ]+?\s*\([^)]*?,\s*#(\d+)[^)]*\)\s*:")
-
-
-def parent_de(it: dict) -> int | None:
-    """`Part of #N` du body, sinon un titre `[EPIC #N]`, `[Epic ... #N]`, `[#N`
-    ou `type(zone,#N):` -- les formes que lit deja l'ancienne voie."""
-    titre = it.get("title") or ""
-    for m in (_PART_OF_RE.search(it.get("body") or ""), _TITRE_EPIC_RE.match(titre),
-              _TITRE_CROCHET_RE.match(titre), _TITRE_KIND_RE.match(titre)):
-        if m and int(m.group(1)) != it.get("number"):
-            return int(m.group(1))
-    return None
-
-
-def _conteneur_de(titre: str, labels: list[str]) -> bool:
-    """Label EPIC/umbrella, ou titre `[EPIC...` qui ne nomme pas de parent
-    (un `[EPIC #N] Phase 2` est une tranche).
-
-    La regle est **canonique** dans `tapis_nature` (module sans dependance de
-    coordination, donc sans cycle) : cette voie y delègue au lieu de la
-    recopier -- une regle dupliquee derive, et Hermes l'a mesure sur le
-    pool reel (83 conteneurs a la voie legere, 80 a la voie lourde)."""
-    return tapis_nature.est_conteneur_declare(titre, labels)
-
-
-def _conteneur_propre(it: dict) -> bool:
-    """Le conteneur, d'apres le titre et les labels de l'issue."""
-    return _conteneur_de(it.get("title") or "", list(it.get("labels") or []))
-
-
-def _ancetres(n: int, parents: dict[int, int | None]) -> tuple[list[int], int]:
-    """Les parents en remontant (5 niveaux au plus) et la racine de famille.
-    Une boucle rend la plus petite issue du cycle, la meme pour tous."""
-    chaine, vus, cur = [], {n}, parents.get(n)
-    while cur is not None and len(chaine) < PROFONDEUR_FAMILLE:
-        if cur in vus:
-            return chaine, min([n, *chaine])
-        chaine.append(cur)
-        vus.add(cur)
-        cur = parents.get(cur)
-    return chaine, (chaine[-1] if chaine else n)
 
 
 def _gel(n: int, body: str, evts: list[Evt], ancetres: list[int]) -> str | None:
