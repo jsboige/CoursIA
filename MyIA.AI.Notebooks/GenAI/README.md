@@ -45,6 +45,12 @@ Pour une courte leçon illustrée, gardez le texte de départ, une prononciation
 
 Une réponse insatisfaisante ne justifie pas à elle seule de réentraîner le modèle. Fixez d’abord des exemples d’évaluation. Les corpus de [sophismes](FallacyDetection/README.md) et [d’humour](HumorDetection/README.md) montrent notamment pourquoi il faut regarder où les annotateurs divergent. Vous pourrez alors comparer une consigne améliorée, une recherche documentaire et une [adaptation des poids](FineTuning/README.md), puis étudier dans [PostTraining](PostTraining/README.md) comment les préférences ou une récompense vérifiable orientent l’apprentissage.
 
+## Techniques et choix des modèles
+
+Pour les nouveaux titres, privilégiez la **technique étudiée** : par exemple, « inférence LLM locale » ou « génération d'image par API ». Le modèle est alors un paramètre de l'expérience, que l'on retrouve dans le code, la prose et les sorties du carnet. La [table de correspondance des modèles](../../docs/genai/model-mapping.md) rassemble des repères dont l'état et les limites sont précisés par famille.
+
+Une présentation ciblée trouve sa place au palier adapté du parcours, sans nécessiter un carnet nommé d'après chaque modèle. Une exception se justifie lorsque le modèle ou le moteur est lui-même l'objet de l'étude, par exemple dans une comparaison : le carnet explicite alors ce choix. La [convention de titre de la série Image](Image/01-Foundation/README.md#convention-de-titre) donne un exemple de cette démarche. Lorsqu'un modèle est remplacé, les paramètres, les sorties et les repères documentaires doivent être vérifiés ensemble ; conserver un titre ne suffit pas à prouver que l'expérience est à jour.
+
 ## Notebooks
 
 | # | Sous-série | README | Charge | Ce qu'on y apprend |
