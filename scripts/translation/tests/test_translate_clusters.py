@@ -228,6 +228,22 @@ def test_une_traduction_se_refait_seulement_si_le_francais_a_change(tmp_path, mo
     assert ("A JOUR" in capsys.readouterr().out) == (attendu == "A JOUR")
 
 
+def test_le_plafond_atteint_sur_les_derniers_mots_ne_perd_pas_la_traduction(tmp_path, monkeypatch, capsys):
+    """Le carnet est admis et payé : la passe de finition s'arrête, lui est écrit."""
+    cell = {"cell_type": "code", "id": "c", "metadata": {}, "execution_count": 1, "outputs": [],
+            "source": "print('moyenne des valeurs')"}
+    nb = {"cells": [cell], "metadata": {}, "nbformat": 4, "nbformat_minor": 5}
+    path, out = tmp_path / "n.ipynb", tmp_path / "o.ipynb"
+    path.write_text(json.dumps(nb), encoding="utf-8")
+    monkeypatch.setattr(tc.ap, "anthropic_key", lambda: "factice")
+    monkeypatch.setattr(tc, "execute", lambda nb, *a: nb)
+    monkeypatch.setattr(tc, "translate", lambda nb, *a, **k: (copy.deepcopy(nb), {}, {}))
+    assert tc.main(["--notebook", str(path), "--out", str(out), "--max-cost-usd", "0",
+                    "--spend-file", str(tmp_path / "s.json")]) == 0
+    printed = capsys.readouterr().out
+    assert "passe non faite : plafond" in printed and "ADMIS" in printed and out.exists()
+
+
 def test_le_plafond_de_depense_arrete_avant_l_appel(tmp_path, monkeypatch):
     def appel(*_a, **_k):
         raise AssertionError("aucun appel ne doit partir")

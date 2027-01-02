@@ -2,12 +2,12 @@
 from __future__ import annotations
 
 import ast
-import io
 import re
 import tokenize
 
 import check_code_translation as cct
 from cluster_code import frozen, joined, shown_ids, structure_change
+from cluster_tokens import code_tokens
 
 _GUILLEMETS = re.compile(r"(`[^`\n]+`)|«\s*([^«»]*?)\s*»")
 
@@ -17,15 +17,12 @@ def restore_names(before: str, after: str) -> str:
     try:
         if not structure_change(joined(before), joined(after)):
             return after
-        left, right = ([t for t in tokenize.generate_tokens(io.StringIO(s).readline) if t.type == tokenize.NAME]
-                       for s in (before, after))
+        left, right = ([t for t in code_tokens(s) if t[0] == tokenize.NAME] for s in (before, after))
     except (tokenize.TokenError, SyntaxError):
         return after  # code invalide : `code_problems` le signale
-    lines = after.splitlines(keepends=True)
-    for old, new in reversed(list(zip(left, right))):
-        row, col = new.start
-        lines[row - 1] = lines[row - 1][:col] + old.string + lines[row - 1][new.end[1]:]
-    restored = "".join(lines)
+    restored = after
+    for (_, name, _, _), (_, _, a, b) in reversed(list(zip(left, right))):
+        restored = restored[:a] + name + restored[b:]
     try:
         return after if structure_change(joined(before), joined(restored)) else restored
     except SyntaxError:

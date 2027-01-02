@@ -33,6 +33,10 @@ Le carnet rendu porte l'empreinte du carnet français dont il vient
 (`metadata.coursia.translation`). Relancer la commande ne coûte rien tant que le
 français n'a pas changé ; s'il a changé, le carnet est traduit à nouveau.
 
+Une dernière passe (`cluster_words`) redemande, avec leur voisinage, les mots restés
+identiques dans les deux langues : elle sépare le mot français oublié du mot que
+l'anglais partage. `--last-words` ne fait que cette passe, sur un carnet déjà traduit.
+
 Usage ::
 
     ANTHROPIC_API_KEY=... python scripts/translation/translate_clusters.py \\
@@ -54,11 +58,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import anthropic_provider as ap  # noqa: E402
 import check_code_translation as cct  # noqa: E402
+from cluster_cells import _VOLATILE, output_of, steady, text_of  # noqa: E402
 from cluster_code import ONE_WORD, code_problems, comments_of, frozen, shown_ids, sought_ids  # noqa: E402
 from cluster_french import backwards, bare, free_words, french_left, french_words, identifiers  # noqa: E402
 from cluster_numbers import number_gaps, prints_other_numbers  # noqa: E402
-from cluster_prompts import PAIRS_TOOL, REVIEW, RULES, SEED, SYSTEM, TOOL  # noqa: E402
+from cluster_prompts import PAIRS_TOOL, REVIEW, RULES, SEED, SYSTEM, TOOL, WORDS, WORDS_TOOL  # noqa: E402
 from cluster_repairs import english_quotes, harmonize, restore_names  # noqa: E402
+from cluster_words import last_words  # noqa: E402
 from translate_prompts import LANG_NAMES  # noqa: E402
 
 CLUSTER_CHARS = 12_000
@@ -75,27 +81,12 @@ QUOTED = "nothing prints this quote, keep it only if it names something in the c
 JUDGED = (SHARED, ONE_WORD, IN_BLOCK, ANNOUNCED, QUOTED)
 
 _NAME = re.compile(r"[A-Z][A-Za-z]+(?:-[A-Z][A-Za-z]+)*-\d+[a-z]?(?!\w)")  # un carnet : « Search-02 »
-# Ce qu'une réexécution change sans rien changer au cours : date, version, durée, débit, bruit d'arrondi.
-_VOLATILE = re.compile(
-    r"\b20\d\d-\d\d-\d\d(?:[T ]\d\d:\d\d(?::\d\d(?:\.\d+)?)?)?"
-    r"|\b\d+\.\d+\.\d+\b"
-    r"|(?<=\bversion)(?:\s*[:=])?\s*\d+(?:\.\d+)+\b"
-    r"|(?:(?<=seconds': )|(?<=time_ms': )|(?<=[a-z]{3}/s=))\d+(?:\.\d+)?(?:e[+-]?\d+)?"
-    r"|(?<![\w.])\d+(?:[.,]\d+)?\s?(?:[kmg]i?)?(?:o|b|octets|bytes|it|tokens)/s\b"
-    r"|(?<![\w.])(?![01]s)\d+(?:[.,]\d+)?(?:e-?\d+)?\s?(?-i:ms|[µu]s|ns|s(?!['’])|sec|secondes?|seconds?|min|minutes?)\b"
-    r"|(?<![\w.])\d(?:\.\d+)?e-1[4-9]\b", re.I)
 _SPAN = re.compile(r"(?<!`)`([^`\n]+)`(?!`)")
 _LINK = re.compile(r"\]\(([^)\s]+)\)")
 _DATA_FILE = re.compile(r"\.(?:csv|tsv|json|jsonl|txt|ttl|nt|rdf|owl|xml|ya?ml)$", re.I)
 
 
 # ---------------------------------------------------------------- lecture
-def text_of(cell: dict) -> str:
-    """Source d'une cellule, en une seule chaîne."""
-    src = cell.get("source", "")
-    return src if isinstance(src, str) else "".join(src)
-
-
 def not_python(cells: list[dict]) -> list[str]:
     """Cellules de code que `ast` ne lit pas : commandes magiques, autre langage."""
     found = []
@@ -105,28 +96,6 @@ def not_python(cells: list[dict]) -> list[str]:
         except SyntaxError:
             found.append(cell["id"])
     return found
-
-
-def output_of(cell: dict) -> str:
-    """Texte des sorties d'une cellule : flux et `text/plain`, images exclues."""
-    parts, flow = [], None
-    for out in cell.get("outputs", []):
-        data = out.get("data", {})
-        if any(k.startswith("image/") for k in data):
-            continue
-        txt = out.get("text") or data.get("text/plain") or ""
-        txt = txt if isinstance(txt, str) else "".join(txt)
-        if flow and out.get("name") == flow:  # un même flux, enregistré en deux morceaux
-            parts[-1] += txt
-        else:
-            parts.append(txt)
-        flow = out.get("name")
-    return "\n".join(p.rstrip("\n") for p in parts if p.strip())
-
-
-def steady(text: str) -> str:
-    """Texte sans ce qui change à chaque exécution ; une durée reste une durée."""
-    return _VOLATILE.sub("<t>", text.replace("\\", "/"))
 
 
 def source_hash(cells: list[dict]) -> str:
@@ -220,7 +189,7 @@ def records(answer: dict, name: str) -> list[dict]:
 
 
 class Model:
-    """Les trois questions posées au modèle, sous un seul compteur de dépense."""
+    """Les quatre questions posées au modèle, sous un seul compteur de dépense."""
 
     def __init__(self, lang: str, model: str, key: str, max_cost_usd: float, spend_file: str) -> None:
         self.lang, self.model, self.key = LANG_NAMES[lang], model, key
@@ -243,9 +212,10 @@ class Model:
         blocks = [b["input"] for b in resp.get("content", []) if b.get("type") == "tool_use"]
         return blocks[0] if blocks and resp.get("stop_reason") == "tool_use" else {}
 
-    def _pairs(self, rules: str, texts: list[str]) -> dict[str, str]:
-        rows = records(self._ask(rules, texts, PAIRS_TOOL), "pairs") if texts else []
-        return {p["fr"]: p["to"] for p in rows if p.get("fr") and p.get("to") and bare(p["fr"]) != bare(p["to"])}
+    def _pairs(self, rules: str, texts: list[str] | dict[str, str], tool: dict = PAIRS_TOOL) -> dict[str, str]:
+        rows = records(self._ask(rules, texts, tool), "pairs") if texts else []
+        return {p["fr"]: p["to"] for p in rows if p.get("fr") and p.get("to") and bare(p["fr"]) != bare(p["to"])
+                and p.get("language", "French") == "French"}
 
     def seed(self, texts: list[str]) -> dict[str, str]:
         """Vocabulaire commun du carnet."""
@@ -254,6 +224,10 @@ class Model:
     def review(self, texts: list[str]) -> dict[str, str]:
         """Parmi des textes traduits, ceux qui sont encore en français."""
         return {fr: to for fr, to in self._pairs(REVIEW, texts).items() if fr in texts}
+
+    def words(self, seen: dict[str, str]) -> dict[str, str]:
+        """Parmi des expressions restées telles quelles, montrées dans leur ligne, celles qui sont françaises et leur traduction."""
+        return self._pairs(WORDS, seen, WORDS_TOOL)
 
     def cluster(self, payload: dict, previous: list[dict], problems: list[str], solved: list[str]) -> dict:
         """Traduction d'une grappe, ou sa correction quand ``problems`` n'est pas vide."""
@@ -685,11 +659,20 @@ def translate(nb: dict, model, run, retries: int = 3, data: set[str] = frozenset
     return None, found, answer
 
 
+def write(nb: dict, path: str) -> None:
+    """Écrit un carnet, fins de ligne Unix."""
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(nb, f, ensure_ascii=False, indent=1)
+        f.write("\n")
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--notebook", required=True)
     p.add_argument("--lang", default="en", choices=sorted(LANG_NAMES))
     p.add_argument("--out", required=True, help="carnet traduit, écrit seulement si tout passe")
+    p.add_argument("--last-words", action="store_true",
+                   help="reprend le carnet déjà traduit, pour ses seuls mots isolés restés en français")
     p.add_argument("--report", help="journal JSON des réponses et des écarts")
     p.add_argument("--model", default=ap.DEFAULT_MODEL)
     p.add_argument("--kernel", help="noyau d'exécution (défaut : celui du carnet)")
@@ -711,10 +694,20 @@ def main(argv: list[str] | None = None) -> int:
         print(f"HORS PERIMETRE : cellules de code qui ne sont pas du Python pur : {foreign}", file=sys.stderr)
         return 3
     origin = {"lang": args.lang, "source_hash": source_hash(nb["cells"])}
+    cwd = os.path.dirname(os.path.abspath(args.notebook))
+    if args.last_words:
+        if origin_of(args.out) != origin:
+            print(f"SANS OBJET : {args.out} ne vient pas de ce carnet français", file=sys.stderr)
+            return 4
+        with open(args.out, encoding="utf-8") as f:
+            done = json.load(f)
+        model = Model(args.lang, args.model, key, args.max_cost_usd, args.spend_file)
+        write(last_words(nb["cells"], done, model.words, lambda n: execute(n, cwd, args.kernel)), args.out)
+        print(f"[spend] {model.spend['calls']} appels, {model.spend['cost_usd']:.4f} USD\nREPRIS : {args.out}")
+        return 0
     if origin_of(args.out) == origin:
         print(f"A JOUR : {args.out} vient déjà de ce carnet français, aucun appel")
         return 0
-    cwd = os.path.dirname(os.path.abspath(args.notebook))
     french = execute(nb, cwd, args.kernel)
     drift = drifted(nb["cells"], french["cells"])
     if drift:
@@ -731,10 +724,12 @@ def main(argv: list[str] | None = None) -> int:
     if result is None:
         print(f"REFUSE : {len(found)} cellule(s) en défaut, rien n'est écrit")
         return 1
+    try:
+        result = last_words(french["cells"], result, model.words, lambda n: execute(n, cwd, args.kernel))
+    except SystemExit as stop:  # le plafond arrête cette passe de finition, pas la traduction déjà payée
+        print(f"[derniers mots] passe non faite : {stop}")
     result["metadata"].setdefault("coursia", {})["translation"] = origin
-    with open(args.out, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(point_decimals(result) if args.lang == "en" else result, f, ensure_ascii=False, indent=1)
-        f.write("\n")
+    write(point_decimals(result) if args.lang == "en" else result, args.out)
     print(f"ADMIS : {args.out}")
     return 0
 
