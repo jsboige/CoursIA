@@ -11,10 +11,7 @@
 # n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
 # d'une PR suit les révisions du carnet).
 #
-# Empreinte des lignes de tolérance lues à la génération : d23bde17b0dab088
-#
-# Cellules non mesurées (motif relevé à la génération) :
-#   - c18_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#36499, Tolerances, cellule 18) : invariants, pas le commité : la cellule Rust garde une sortie vide (zéro caractère) ; les déclarations de Hecke/FltRoute.lean sont citées dans la note markdown qui précède la cellule
+# Empreinte des lignes de tolérance lues à la génération : 8b8612519b0e4db4
 - name: "LANGLANDS-03-chaine-de-modularite-vers-fermat"
   family: "SciencesCalcul/Mathematiques/Langlands"
   python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-03-chaine-de-modularite-vers-fermat-Python.ipynb
@@ -318,7 +315,7 @@
           pattern: "(?m:^3\\ classes\\ pour\\ les\\ 3\\ vecteurs\\ non\\ nuls\\ de\\ \\(Z/2\\)\\^2\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c18_text
-      description: "Sortie de la cellule 18, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      description: "Sortie de la cellule 18, texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
@@ -327,9 +324,62 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          absent: "contrat a invariants declare par la spec (#36499, Tolerances, cellule 18) : invariants, pas le commité : la cellule Rust garde une sortie vide (zéro caractère) ; les déclarations de Hecke/FltRoute.lean sont citées dans la note markdown qui précède la cellule"
+          cell: 18
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
         csharp:
           absent: "La cellule C# 18 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c18_hecke_fltroute_lean
+      description: "« Hecke\\FltRoute.lean : » de la cellule 18, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m:^Hecke\\\\FltRoute\\.lean\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "(?m:^Hecke\\\\FltRoute\\.lean\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 18
+          pattern: "(?m:^Hecke\\\\FltRoute\\.lean\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c18_occurrences_de_sorry_dans_le_fichier
+      description: "« occurrences de 'sorry' dans le fichier : » de la cellule 18, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m:^occurrences\\ de\\ 'sorry'\\ dans\\ le\\ fichier\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "(?m:^occurrences\\ de\\ 'sorry'\\ dans\\ le\\ fichier\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 18
+          pattern: "(?m:^occurrences\\ de\\ 'sorry'\\ dans\\ le\\ fichier\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c18_le_lake_demontre
+      description: "« Le lake demontre : » de la cellule 18, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m:^Le\\ lake\\ demontre\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "(?m:^Le\\ lake\\ demontre\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 18
+          pattern: "(?m:^Le\\ lake\\ demontre\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
     - id: c21_text
       description: "Sortie de la cellule 21, texte identique au jumeau Python"
       tolerance: 0
