@@ -1,4 +1,4 @@
-# Lentilles — trente-quatre carnets, cinq escaliers de lecture d'un substrat
+# Lentilles — trente-cinq carnets, six escaliers de lecture d'un substrat
 
 Dossier de la [série ICT](../README.md) qui rassemble les carnets mesurant chacun **une lecture d'un substrat** : la géométrie factorisée d'un F-Lens, l'auto-localisation d'un S-Lens, les catastrophes de features d'un dictionnaire SAE, l'ignition du workspace, la bifurcation d'une représentation sous inoculation. Ces carnets partagent un objet — les traces internes d'un modèle — et diffèrent par l'instrument qui les lit. Le rangement suit cet instrument : un escalier par famille de lentilles.
 
@@ -191,6 +191,6 @@ Les paliers lettrés ne sont pas des étapes du parcours principal : chacun appr
 
 - **Le capstone 16** (`ICT-16-Capstone-Lentilles-Accord`) : à la racine de la série, point d'entrée du dossier, livré après G4 (#28195).
 - **Les carnets transverses** — le banc de recollement (ICT-34), la synthèse cross-substrat, la strate 7 (ICT-46) — qui ne mesurent pas une lentille unique et restent à la racine.
-- **Le package `ict/`** : il sert tout le dossier depuis `../ict/`, et reste hors de ce répertoire pour que les trente-quatre carnets partagent une seule installation.
+- **Le package `ict/`** : il sert tout le dossier depuis `../ict/`, et reste hors de ce répertoire pour que les trente-cinq carnets partagent une seule installation.
 
 Le retour vers la [série ICT](../README.md) se fait depuis n'importe quel carnet.

@@ -35,8 +35,14 @@ Trois bandes entrent dans le modele, chacune avec **un seul parametre libre**
 Le **gain** d'un ensemble de bandes est le R2 d'une regression **en
 validation croisee** (plis contigus de fenetres) de la similarite de la
 cible sur les similarites predites par ces bandes. Il est exprime en **% du
-plafond de bruit**, plafond mesure par la fiabilite en deux moities du
-dispositif cible, corrigee de Spearman-Brown.
+plafond de bruit**, plafond mesure par la **fiabilite d'une replicate
+complete** du dispositif cible : les deux replicates du banc sont des
+mesures de longueur complete, chacune avec son propre bruit independant,
+donc leur correlation `r` est deja la part de la variance de la cible
+qu'un modele sans bruit peut expliquer. La correction de Spearman-Brown
+(`2r/(1+r)`) extrapole la fiabilite de deux **moities** a la mesure
+complete : elle ne s'applique pas ici, ou les deux replicates sont
+deja completes.
 
 **Les deux ecritures de la part unique, et pourquoi.** Le papier donne ses
 chiffres par une definition operationnelle qu'il faut lire avec attention :
@@ -127,10 +133,26 @@ def _as_2d(x: np.ndarray) -> np.ndarray:
 
 
 def similarity_matrix(z: np.ndarray) -> np.ndarray:
-    """Similarite de Pearson entre les lignes de `z` (fenetres x dim).
+    """Similarite entre les lignes de `z` (fenetres x dim), centree par
+    dimension.
 
     La diagonale vaut 1 ; la matrice est symmetrique. Une dimension nulle
     (fenetre constante) donne une correlation nulle plutot qu'un NaN.
+
+    **Ce que fait le centrage.** Chaque dimension est centree sur sa
+    moyenne **prise sur les fenetres** (`z.mean(axis=0)`) avant le
+    produit scalaire : la similarite compare deux fenetres sur la
+    **variation** de chaque dimension d'une fenetre a l'autre, et la
+    composante **constante** de chaque dimension (son niveau moyen)
+    est retiree. C'est donc une correlation de lignes **sur donnees
+    centrees par colonne**, et non la correlation de Pearson de deux
+    lignes de `z` : Pearson centrerait chaque ligne sur sa propre
+    moyenne (c'est-a-dire sur ses dimensions), la ou ici le centrage
+    porte sur les dimensions, moyenne prise sur les fenetres. Les deux
+    ne coincident pas, et la difference est **nommee** ici parce que
+    elle decide : c'est cette retiree de la composante constante qui
+    rend le deplacement de la seule moyenne des coefficients un
+    **no-op** pour la similarite (voir `deplacer_tokens_generiques`).
     """
     z = _as_2d(z)
     centred = z - z.mean(axis=0, keepdims=True)
@@ -315,13 +337,25 @@ def rsa_gain(bandes: list[np.ndarray], cible: np.ndarray, n_folds: int = 4) -> f
 
 
 def noise_ceiling(replicate_a: np.ndarray, replicate_b: np.ndarray) -> float:
-    """Plafond de bruit : fiabilite en deux moities, corrigee de Spearman-Brown.
+    """Plafond de bruit : la part de la variance de la cible qu'un modele
+    sans bruit peut expliquer.
 
-    La fiabilite brute est la correlation entre les similarites des deux
-    replicates du dispositif cible ; la correction de Spearman-Brown donne
-    la fiabilite de la mesure **complete** :
+    Les deux replicates sont des mesures **completes** (une fenetre par
+    echantillon), chacune avec son propre bruit independant : leur
+    correlation `r` est donc **deja** la fiabilite de la mesure complete,
+    et le plafond est :
 
-        plafond = 2 * r / (1 + r)
+        plafond = r
+
+    La correction de Spearman-Brown (`2 * r / (1 + r)`) donne la
+    fiabilite de la **moyenne de deux moities** : elle extrapole une
+    fiabilite mesuree sur des moities a la mesure complete. Elle
+    s'appliquerait si les deux replicates etaient deux moities de la
+    cible, ou si la cible etait la moyenne de deux mesures
+    independantes ; ici les deux replicates sont deja de longueur
+    complete et la cible est une mesure unique, donc la formule de
+    Spearman-Brown **surestimerait** le plafond (elle rend 0,74 pour
+    `r = 0,59` la ou la mesure complete en rend 0,59).
 
     Une cible parfaitement reproductible donne 1,0 ; deux replicates
     independantes donnent 0,0.
@@ -337,7 +371,7 @@ def noise_ceiling(replicate_a: np.ndarray, replicate_b: np.ndarray) -> float:
     r = float(np.corrcoef(va, vb)[0, 1])
     if r <= -1.0:
         return 0.0
-    return float(2.0 * r / (1.0 + r))
+    return float(r)
 
 
 @dataclass
@@ -422,8 +456,13 @@ def fabricate_bands(
     `J' = J - G, R' = R + G` ne deplacerait rien : le temoin serait vide.
 
     Le residu est ici `x - composante J-space` : il porte donc les
-    controles et le bulk, ce qui reproduit le regime du papier (le residu
-    predit l'essentiel du gain du J-space).
+    controles et le bulk. **Ce n'est pas le regime du papier** : le
+    papier observe que le residu predit l'essentiel du gain du J-space,
+    la ou le banc mesure l'inverse (le residu n'explique qu'une part
+    marginale du gain du J-space -- 0,9 % au seuil de la mesure
+    publiee). Le banc **ne reproduit donc pas** ce regime, et le carnet
+    le dit ; c'est une limite de la fabrication synthetique, pas un
+    resultat du papier.
     """
     rng = np.random.default_rng(seed)
     q, _ = np.linalg.qr(rng.normal(size=(dim, dim)))
@@ -504,8 +543,10 @@ def fabricate_target(
     - `poids_jspace > 0` -> controle inverse : la part unique doit
       retrouver la composante J-space.
 
-    Les deux replicates independantes (projections et bruits distincts)
-    servent au calcul du plafond de bruit.
+    Les deux replicates independantes (bruits distincts, **projection
+    partagee** : le dispositif de mesure est stable d'une replicate a
+    l'autre, comme dans le papier ou le plafond vient des sessions et
+    pas des appareils) servent au calcul du plafond de bruit.
     """
     rng = np.random.default_rng(seed)
     latents = fabrication.latents
@@ -544,7 +585,8 @@ def unique_part(
 
     - `gain_controles`, `gain_controles_jspace`, `gain_controles_residu`,
       `gain_controles_jspace_residu` : R2 en validation croisee ;
-    - `plafond` : fiabilite de la cible corrigee de Spearman-Brown ;
+    - `plafond` : fiabilite d'une replicate complete de la cible, c'est-a-dire
+      la part de sa variance qu'un modele sans bruit peut expliquer ;
     - `part_unique` : `gain(controles + J + residu) - gain(controles + residu)`
       (ce que le J-space ajoute par-dessus le residu) ;
     - `part_unique_pct` : cette difference en **% du plafond** ;
@@ -777,7 +819,9 @@ def deplacer_tokens_generiques(
     **Ce qui est deplace.** La **contribution entiere** de ces directions a
     la bande J-space, c'est-a-dire leurs coefficients, et pas seulement leur
     moyenne : deplier la seule moyenne serait un **no-op** pour la
-    similarite de Pearson, qui centre chaque dimension avant de coreler.
+    similarite, qui centre chaque dimension sur sa moyenne **prise sur les
+    fenetres** -- la moyenne seule des coefficients est constante d'une
+    fenetre a l'autre, donc deja retiree par ce centrage.
     Ce que l'on deplace est donc exactement une somme de termes de la
     decomposition : `J' + R' = J + R` a l'arithmetique machine pres.
     """

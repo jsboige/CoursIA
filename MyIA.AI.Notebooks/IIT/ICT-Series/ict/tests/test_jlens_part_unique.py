@@ -71,6 +71,31 @@ def test_plafond_de_bruit_va_de_zero_a_un_avec_la_reproductibilite():
     assert abs(independant) < 0.5
 
 
+def test_le_plafond_vaut_la_fiabilite_d_une_replicate_complete_pas_une_moyenne_de_moities():
+    """Le plafond vaut `r`, pas `2r/(1+r)`.
+
+    Les deux replicates du banc sont des mesures **completes** : leur
+    correlation `r` est deja la fiabilite de la mesure complete. La
+    correction de Spearman-Brown rend la fiabilite de la *moyenne de
+    deux moities* -- elle ne s'applique pas ici, et surestimerait le
+    plafond (0,74 pour `r = 0,59` la ou la mesure complete en rend
+    0,59).
+    """
+    rng = np.random.default_rng(7)
+    a = rng.normal(size=(40, 40))
+    a = a + a.T
+    b = a + rng.normal(size=a.shape) + rng.normal(size=a.shape).T
+    iu = np.triu_indices(a.shape[0], k=1)
+    r = float(np.corrcoef(a[iu], b[iu])[0, 1])
+
+    plafond = jpu.noise_ceiling(a, b)
+    assert plafond == pytest.approx(r, abs=1e-12)
+    # La formule de Spearman-Brown est explicitement exclue.
+    assert plafond != pytest.approx(2.0 * r / (1.0 + r), abs=1e-6)
+    # Et le plafond d'une mesure reproductible reste 1,0.
+    assert jpu.noise_ceiling(a, a) == pytest.approx(1.0, abs=1e-9)
+
+
 def test_un_gain_rsa_eleve_quand_la_bande_reproduit_la_cible():
     rng = np.random.default_rng(3)
     z = rng.normal(size=(80, 12))
