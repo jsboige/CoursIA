@@ -123,7 +123,7 @@
     },
     {
       "path_glob": "MyIA.AI.Notebooks/ML/ApprentissageProfond/_archive/*",
-      "note": "Archive de la serie ApprentissageProfond (03-Deep-Learning) : les trois carnets 3.9a, 3.9d et 3.9f sont les versions retirees d'une experience de compression, consignees au registre de `MyIA.AI.Notebooks/ML/ApprentissageProfond/_archive/README.md` (section « Registre », lignes 17 a 19 : FUSE le 2026-10-29, ABSORBED le 2026-10-27, FUSE le 2026-10-30, chacune avec son successeur), et « exclues du rendu, de la maintenance pedagogique et des reexecutions » (meme README, ligne 7). Temoin historique hors parcours actif : ni prefixe de serie ni suffixe de noyau n'y ont de sens, et le renommer donnerait a une version retiree l'apparence d'un carnet actif. Table de #31815."
+      "note": "Archive de la serie ApprentissageProfond (03-Deep-Learning) : les trois carnets 3.9a, 3.9d et 3.9f sont les versions retirees d'une experience de compression, consignees au registre de `MyIA.AI.Notebooks/ML/ApprentissageProfond/_archive/README.md` (section « Registre », lignes 17 a 19 : FUSE le 2026-10-29, ABSORBED le 2026-10-27, FUSE le 2026-10-30, chacune avec son successeur), et « exclues du rendu, de la maintenance pedagogique et des reexecutions » (meme README, ligne 7). Temoin historique hors parcours actif : ni prefixe de serie ni suffixe de noyau n'y ont de sens, et le renommer donnerait a une version retiree l'apparence d'un carnet actif. Table de #31802."
     },
     {
       "path_glob": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/RDF.Net-Legacy/*",
