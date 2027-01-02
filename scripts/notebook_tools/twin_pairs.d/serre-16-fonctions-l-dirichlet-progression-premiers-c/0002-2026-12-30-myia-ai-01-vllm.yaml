@@ -1,0 +1,10 @@
+date: '2026-12-30'
+by: myia-ai-01:vllm
+python_sha: 238533804db301866edc7a2961f89e2db868b9ed
+csharp_sha: e03049227215e819afa26de77f7ee90391afde8d
+content_python_sha: 9be78ff003fe44427fb110554e2ad961dec88b035d7212787f6ab3b98b36563c
+content_csharp_sha: 65c9015480f71ed1e7793c9afe2dd5bd6f407c1ebad4ace5edcb08d1db9e854e
+reason: 'Series C# 2 : attestation re-emise sur l''arbre fusionne (page Python de
+  main et jumeau C# fusionnes) ; le jumeau a ete approuve par le critique independant
+  et la parite relue a la main sur cet arbre.'
+audit_kind: manual

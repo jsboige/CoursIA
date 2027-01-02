@@ -215,3 +215,16 @@
           cell: 39
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
+    - id: c41_text
+      description: "Sortie de la cellule 41 (complement D4 / Q8), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 41
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 41
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text

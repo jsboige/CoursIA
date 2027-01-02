@@ -1,0 +1,13 @@
+date: '2027-01-02'
+by: myia-ai-01:CoursIA-2
+python_sha: adf8a1bce2e2b740deca8e3c55fda10db1c31cdf
+csharp_sha: 410165564f08e5ec660a737765f03bb578d3f3b5
+content_python_sha: 0cb8ea7f7b82909ca10f200e9653bcb9eaa9b80318d430e1dcccb3db33e7fda6
+content_csharp_sha: 2de7a3bbbb305898b984a40c3933053c479dd2a9e7919d0c5e3b07a6bba8850e
+rust_sha: f4ab26ddcc9fac076532a4d8cda0e5503fb0a077
+content_rust_sha: cb28aa6bc7757daba03aa86850a14b98fd8f54c2fc4a0d2a7c4f9fd90928b1e6
+reason: 'Accretion mesuree : section complementaire D4 / Q8 ajoutee aux trois jumeaux
+  (+3 cellules, dont 1 de code) ; les trois carnets ont ete re-executes (python3,
+  .net-csharp, rust) et la sortie de la cellule 41 est identique ligne a ligne sur
+  les trois cotes ; check_twin_alignment : 0 ecart non declare sur les 2 familles.'
+audit_kind: manual
