@@ -1,0 +1,12 @@
+date: '2027-01-01'
+by: myia-po-2026:CoursIA-2
+python_sha: 32185adc6f95dee949096195cc1aa3a244dd12f8
+csharp_sha: 3cdc7e17ac4841798e76c05fc2bd6b7173e0820a
+content_python_sha: d1aeedb6f917bd94822aa173e23f1773d65ffafc863d14250c313f206a4485ea
+content_csharp_sha: 83a5b54de9cd2c158dd3086b940327f315f163a5279583c5b36af0bfc1a3db14
+rust_sha: 43e93a3bcf26cf5579ece172610b782a98ae5dcf
+content_rust_sha: 0ae179a537a0945e972f2ed181c254c42155a81f087809bf33cdb6fd92aadf24
+reason: Ajout uniquement de la cellule raw Quarto image au Python ; contenu et sorties
+  preexistants inchanges, C# et Rust inchanges ; revue des structures des trois carnets
+  sans reexecution.
+audit_kind: manual

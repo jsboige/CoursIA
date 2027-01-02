@@ -7,8 +7,9 @@
 # `Vec<f64>`, et la comparaison des posteriors du monde a six etats passe par
 # des rationnels exacts (reduction par pgcd ecrite a la main).
 #
-# Les trois cotes ont la MEME structure de cellules (36 cellules, 12 code aux
-# memes index) : la correspondance des cellules est donc directe.
+# Les carnets C# et Rust ont 36 cellules ; le Python ajoute une cellule raw
+# initiale de vignette, qui decale ses indices de cellules de un. Les numeros
+# de cellules dans les commentaires ci-dessous sont ceux de C# et Rust.
 #
 # Ecarts de forme DECLARES :
 #
@@ -35,7 +36,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "modele valide        : (True)"
           transform: text
         rust:
@@ -52,7 +53,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "K_0\\(E\\)               : \\[([\\d, ]+)\\]"
           transform: digits
         rust:
@@ -69,7 +70,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "K_1\\(E\\)               : \\[([\\d, ]+)\\]"
           transform: digits
         rust:
@@ -87,7 +88,7 @@
       reference: python
       sides:
         python:
-          cell: 8
+          cell: 9
           pattern: "joueur 0 : Veracite: (\\d+)"
           transform: int
         rust:
@@ -104,7 +105,7 @@
       reference: python
       sides:
         python:
-          cell: 8
+          cell: 9
           pattern: "joueur 1 : Veracite: (\\d+)"
           transform: int
         rust:
@@ -121,7 +122,7 @@
       reference: python
       sides:
         python:
-          cell: 8
+          cell: 9
           pattern: "TOTAL violations sur le monde temoin : (\\d+)"
           transform: int
         rust:
@@ -140,7 +141,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "connaissance mutuelle M\\(E\\) : \\[([\\d, ]+)\\]"
           transform: digits
         rust:
@@ -157,7 +158,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "suite des iteres          : \\[([^\\n]*)\\]"
           transform: digits
         rust:
@@ -174,7 +175,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "connaissance commune CK\\(E\\): \\[([\\d, ]*)\\]"
           transform: digits
         rust:
@@ -192,7 +193,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "K_0 K_1\\(E\\)                : \\[([\\d, ]+)\\]"
           transform: digits
         rust:
@@ -209,7 +210,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 12
           pattern: "K_1 K_0\\(E\\)                : \\[([\\d, ]+)\\]"
           transform: digits
         rust:
@@ -227,7 +228,7 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 15
           pattern: "cellules du meet : \\[([\\d, ]+)\\]"
           transform: digits
         rust:
@@ -244,7 +245,7 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 15
           pattern: "(\\d+) contre-exemple\\(s\\)"
           transform: int
         rust:
@@ -262,7 +263,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 20
           pattern: "partitions de 4 mondes              : (\\d+)"
           transform: int
         rust:
@@ -279,7 +280,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 20
           pattern: "evenements non triviaux             : (\\d+)"
           transform: int
         rust:
@@ -298,7 +299,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 20
           pattern: "modeles-evenements balayes          : (\\d+)"
           transform: int
         rust:
@@ -315,7 +316,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 20
           pattern: "paires de valeurs en desaccord      : (\\d+)"
           transform: int
         rust:
@@ -332,7 +333,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 20
           pattern: "violations d'Aumann \\(attendu : 0\\)   : (\\d+)"
           transform: int
         rust:
@@ -349,7 +350,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 20
           pattern: "test naif sur D = \\{q1 != q2\\}        : (\\d+)"
           transform: int
         rust:
@@ -367,7 +368,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 22
           pattern: "prior uniforme  -> q =  (\\d+\\.\\d+)"
           transform: float
         rust:
@@ -385,7 +386,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 22
           pattern: "prior biaise    -> q =  (\\d+\\.\\d+)"
           transform: float
         rust:
@@ -403,7 +404,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 22
           pattern: "desaccord             : \\[([\\d, ]+)\\]"
           transform: digits
         rust:
@@ -422,7 +423,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 22
           pattern: "CK\\(desaccord\\)         : \\[([\\d, ]+)\\]"
           transform: digits
         rust:
@@ -440,7 +441,7 @@
       reference: python
       sides:
         python:
-          cell: 24
+          cell: 25
           pattern: "Monde a 6 etats : (\\d+) partitions"
           transform: int
         rust:
@@ -457,7 +458,7 @@
       reference: python
       sides:
         python:
-          cell: 24
+          cell: 25
           pattern: "partitions \\(nombre de Bell B_6\\), (\\d+) couples"
           transform: int
         rust:
@@ -474,7 +475,7 @@
       reference: python
       sides:
         python:
-          cell: 24
+          cell: 25
           pattern: ", (\\d+) evenements"
           transform: int
         rust:
@@ -491,7 +492,7 @@
       reference: python
       sides:
         python:
-          cell: 24
+          cell: 25
           pattern: "cas de posteriors connaissance commune : ([\\d,]+)"
           transform: digits
         rust:
@@ -508,7 +509,7 @@
       reference: python
       sides:
         python:
-          cell: 24
+          cell: 25
           pattern: "desaccords \\(posteriors ck et differents\\) : (\\d+)"
           transform: int
         rust:
@@ -525,7 +526,7 @@
       reference: python
       sides:
         python:
-          cell: 24
+          cell: 25
           pattern: "Theoreme d'Aumann sur le monde a six etats : (VERIFIE \\(0 desaccord\\)|REFUTE)"
           transform: text
         rust:
@@ -544,7 +545,7 @@
       reference: python
       sides:
         python:
-          cell: 27
+          cell: 28
           pattern: "cas de posteriors connaissance commune : ([\\d,]+)"
           transform: digits
         rust:
@@ -561,7 +562,7 @@
       reference: python
       sides:
         python:
-          cell: 27
+          cell: 28
           pattern: "desaccords \\(posteriors ck et differents\\) : ([\\d,]+)"
           transform: digits
         rust:
@@ -578,7 +579,7 @@
       reference: python
       sides:
         python:
-          cell: 27
+          cell: 28
           pattern: "partition joueur 1 : (\\{[^}]*\\}( \\| \\{[^}]*\\})*)"
           transform: text
         rust:
@@ -597,7 +598,7 @@
       reference: python
       sides:
         python:
-          cell: 27
+          cell: 28
           pattern: "posterior joueur 1 : (\\d+/\\d+ = \\d+\\.\\d+)"
           transform: text
         rust:
@@ -617,7 +618,7 @@
       reference: python
       sides:
         python:
-          cell: 6
+          cell: 7
           pattern: "Exercice a completer : (check_s5)"
           transform: text
         rust:
@@ -634,7 +635,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: "Exercice a completer : (modele_a_connaissance_commune)"
           transform: text
         rust:
@@ -652,7 +653,7 @@
       reference: python
       sides:
         python:
-          cell: 30
+          cell: 31
           pattern: "Exercice a completer : (trois_agents_verification)"
           transform: text
         rust:
@@ -670,7 +671,7 @@
       reference: python
       sides:
         python:
-          cell: 32
+          cell: 33
           pattern: "tours d'elimination : (\\[.*\\])"
           transform: text
         rust:
@@ -688,7 +689,7 @@
       reference: python
       sides:
         python:
-          cell: 32
+          cell: 33
           pattern: "lignes survivantes  : \\['(\\w+)'\\]"
           transform: text
         rust:
@@ -705,7 +706,7 @@
       reference: python
       sides:
         python:
-          cell: 32
+          cell: 33
           pattern: "colonnes survivantes: \\['(\\w+)'\\]"
           transform: text
         rust:
@@ -722,7 +723,7 @@
       reference: python
       sides:
         python:
-          cell: 32
+          cell: 33
           pattern: "nombre de tours     : (\\d+)"
           transform: int
         rust:
