@@ -1,0 +1,12 @@
+date: '2027-01-02'
+by: myia-po-2027:CoursIA
+python_sha: d639d0d7e8507b63fffc2a6302800b66e2bc651c
+csharp_sha: fa1294efc63aebb96777c77431295068b17df78d
+content_python_sha: d367a48dc5c72890cd7a724df0bf38ca88b6273d5dc0443092311966c2998af8
+content_csharp_sha: 251b77c4557d1a318e795f38c8c06eaf10651df30c1d98681dd9e3cdce0bb17c
+rust_sha: 4386f3f540e051ba445ce57042b3e2028b17d5b6
+content_rust_sha: d663fc8b68307509b6150783fcccc57e06714e579415096b920e37b63bf0a949
+reason: 'exposant log-log desormais calcule et affiche par le carnet Python (cellule
+  10) : 0.95 mesure, mention du jumeau C# alignee sur la sortie Python (edition markdown),
+  jumeau Rust inchange ; l''ecart entre les trois cotes est declare dans known_differences'
+audit_kind: manual
