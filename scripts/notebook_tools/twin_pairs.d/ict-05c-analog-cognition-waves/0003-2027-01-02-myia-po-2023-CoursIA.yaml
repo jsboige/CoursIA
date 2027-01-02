@@ -1,0 +1,9 @@
+date: '2027-01-02'
+by: myia-po-2023:CoursIA
+python_sha: 776d9285af4a93caa95cf7082191cb72a50e9826
+csharp_sha: e7fb83f8e337e2757027a677600b86f6953f0a3b
+content_python_sha: d83d932cc0bbd9462ccf12e3132413b1ed2eda49e0b8f63924d4915b04d655ac
+content_csharp_sha: a83f5e435c6da7c98906c96625bca3bf74b9cad3a1f0c84c5f9d7e0ef08ea0b7
+reason: Python exclut les directions sous le seuil de rang numerique ; CSharp conserve
+  son calcul anterieur et les divergences sont explicitees dans la fiche.
+audit_kind: manual
