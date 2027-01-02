@@ -1,0 +1,10 @@
+date: '2026-12-31'
+by: myia-ai-01:vllm
+python_sha: edb43d555993be3ecfb7fb735ae301568698667f
+csharp_sha: 1a6e8eb8ebc11671433e6ca819dcd445c87f985b
+content_python_sha: 3dead63611d65b7a672804654db5157e27b398d6ada49b558880ad5a5eb5dc15
+content_csharp_sha: fd411019c937537bc045e91211d0727f95abf6e1fe5e53286dcf31692925105d
+reason: 'Serie C# 36057 : le carnet jumeau a recu une correction de commentaire ou
+  de message d''assertion (aucune syntaxe Python nommee dans un jumeau) ; l''attestation
+  est re-emise sur l''arbre de la serie.'
+audit_kind: manual

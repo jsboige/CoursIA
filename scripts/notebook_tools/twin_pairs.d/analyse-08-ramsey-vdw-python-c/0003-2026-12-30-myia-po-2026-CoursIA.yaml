@@ -1,0 +1,20 @@
+date: '2026-12-30'
+by: myia-po-2026:CoursIA
+python_sha: 03648e14ba19020f29fed0dbc194782ef233622b
+csharp_sha: c0808a01fced607d6c88682b97fcdb4738557ad9
+content_python_sha: d435ed2b3c9cfaba78167ecdfaee3adf51f6880aadd451e58ce0f616a2879cac
+content_csharp_sha: 0fc62db2040dad4670772d565abd2d76760fe0fc649aae93c6883dffd6a7ba20
+rust_sha: 38f5f5bf66b4f262b510d0eae65741eb245c139b
+content_rust_sha: e19e228ee4f69e0a314205ab15578bbb2259bfd9927db0bd10fc3c60a68cf956
+reason: 'PR #35433 (tranche Analyse, #29533, deplacement de la sous-serie vers SciencesCalcul/Mathematiques/Analyse/)
+  : attestation due par l''inscription de la cle rust au registre des jumeaux, emise
+  apres le commit des fiches et de la fusion de main, en derniere operation (cf #8957).
+  Le portage ANALYSE-08-Ramsey-VdW-Rust suit ses jumeaux au nouveau chemin sans entree
+  a l''ancien. Audit firsthand : plan de 30 cellules identique (11 de code, 0 erreur
+  sous evcxr) ; sorties identiques sur les 11 cellules de code, lignes vides pres
+  (46 lignes non vides) ; 11 mesures de conformite OK ; markdown : 2 cellules differentes
+  sur 19 -- cellule 0 (tableau de navigation, liens jumeaux) et cellule 29 (provenance
+  : pli 4 Origami EPIC #19898 grain #19960 cote Python, EPIC #19898 seul cote Rust)
+  ; un litteral 2.0 est propre au cote Python, sorties identiques. Aucune difference
+  de sortie. Cote Python et C# deja attestes (0002-2026-12-14).'
+audit_kind: manual

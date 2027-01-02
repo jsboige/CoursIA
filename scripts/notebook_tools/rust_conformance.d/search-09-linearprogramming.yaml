@@ -1,0 +1,89 @@
+- name: Search-09 LinearProgramming
+  family: Search/Part1-Foundations
+  python: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09-LinearProgramming-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09-LinearProgramming-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09-LinearProgramming-Rust.ipynb
+  measures:
+    - id: production-profit
+      description: Profit optimal de production
+      tolerance: 0.000001
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: 'Valeur optimale : z = ([\d.]+)'
+          transform: float
+        csharp:
+          cell: 4
+          pattern: 'Profit maximal z: ([\d,]+)'
+          transform: float
+        rust:
+          cell: 5
+          pattern: 'profit=([\d.]+)'
+          transform: float
+    - id: diet-cout
+      description: Coût minimal du régime
+      tolerance: 0.000001
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: 'Cout minimal : z = ([\d.]+)'
+          transform: float
+        csharp:
+          cell: 7
+          pattern: 'Coût minimal : ([\d,]+)'
+          transform: float
+        rust:
+          cell: 7
+          pattern: 'coût=([\d.]+)'
+          transform: float
+    - id: transport-cout
+      description: Coût optimal, sans imposer un plan parmi plusieurs optima
+      tolerance: 0.000001
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: 'Cout total minimal : ([\d.]+)'
+          transform: float
+        csharp:
+          cell: 21
+          pattern: 'Coût total min\.\s*:\s*([\d,]+)'
+          transform: float
+        rust:
+          cell: 11
+          pattern: 'coût minimal : ([\d.]+)'
+          transform: float
+    - id: knapsack-entier
+      description: Valeur optimale binaire
+      tolerance: 0.000001
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: 'Valeur totale : ([\d.]+)'
+          transform: float
+        csharp:
+          cell: 15
+          pattern: 'Valeur optimale : ([\d,]+)'
+          transform: float
+        rust:
+          cell: 15
+          pattern: 'Binaire : valeur ([\d.]+)'
+          transform: float
+    - id: knapsack-relaxation
+      description: Borne supérieure de la relaxation continue bornée
+      tolerance: 0.000001
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: 'Valeur optimale : ([\d.]+)'
+          transform: float
+        csharp:
+          absent: 'Le jumeau C# ne résout pas la relaxation continue.'
+        rust:
+          cell: 15
+          pattern: 'Relaxation : valeur ([\d.]+)'
+          transform: float

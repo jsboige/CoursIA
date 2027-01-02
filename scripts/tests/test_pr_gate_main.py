@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import ast
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -40,6 +41,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 sys.path.insert(0, str(REPO_ROOT / "scripts" / "ci"))
 
+import merge_dwell_decision  # noqa: E402
 import pr_gate  # noqa: E402
 import pr_gate_main  # noqa: E402
 
@@ -209,7 +211,10 @@ def test_l_etat_illisible_nomme_la_cause():
 
 def test_un_plancher_non_ecoule_refuse_la_fusion():
     """Le plancher garde le code 1 et rend un verdict DWELL : la PR reste
-    BLOQUEE, le rouge est le signe."""
+    BLOQUEE, le rouge est le signe.
+
+    Le detail porte l'ATTENTE en tete (#35729) : le rouge ne doit pas se
+    lire comme une panne du code. Le code de sortie, lui, ne bouge pas."""
     decision = pr_gate_main.dwell_decision(
         False, "plancher non ecoule : 12 min")
     assert decision.outcome is not None
@@ -217,7 +222,99 @@ def test_un_plancher_non_ecoule_refuse_la_fusion():
     assert decision.outcome.kind == pr_gate_main.KIND_DWELL
     assert pr_gate.VERDICT_FORMS[decision.outcome.kind] + (
         decision.outcome.detail
-    ) == "DWELL -- plancher non ecoule : 12 min"
+    ) == (
+        "DWELL -- EN ATTENTE (plancher de fusion non ecoule) -- rien a "
+        "corriger : plancher non ecoule : 12 min"
+    )
+
+
+# --- 4 bis. l'ATTENTE nommee (#35729) ----------------------------------------
+
+
+def _message_de_plancher():
+    """Le message REAL du plancher non ecoule, produit par son emetteur.
+
+    Pas une recopie a la main : `merge_dwell_decision.evaluate` est
+    l'emetteur (stdlib seul, importable sans la pile LLM). Le test
+    s'appuie donc sur la meme source que la production.
+    """
+    committed = datetime(2026, 12, 29, 22, 7, tzinfo=timezone.utc)
+    now = committed + timedelta(minutes=43)
+    ok, _remaining, message = merge_dwell_decision.evaluate(
+        committed, now, 120
+    )
+    assert ok is False
+    return message
+
+
+def test_le_verdict_d_attente_annonce_son_heure_de_levee():
+    """L'ATTENTE est nommee EN PREMIER, avec l'heure de levee : c'est la
+    premiere question du lecteur d'un rouge."""
+    message = _message_de_plancher()
+    lift = merge_dwell_decision.parse_pending_message(message)["lift_at"]
+    decision = pr_gate_main.dwell_decision(False, message, lift_at=lift)
+    detail = decision.outcome.detail
+    assert detail.startswith("EN ATTENTE jusqu'a {}".format(lift)), detail
+    assert "rien a corriger" in detail, detail
+    assert message in detail, detail
+
+
+def test_le_lecteur_du_minuteur_relit_le_detail_annonce():
+    """Le LECTEUR du minuteur (la file de l'adjoint) relit le detail
+    annonce : la classe DWELL_PENDING reste atteinte.
+
+    C'est le temoin de non-regression : le prefixe d'affichage ne doit
+    pas deriver la forme que les lecteurs machinaux re-parsent.
+    """
+    message = _message_de_plancher()
+    lift = merge_dwell_decision.parse_pending_message(message)["lift_at"]
+    detail = pr_gate_main.dwell_decision(
+        False, message, lift_at=lift
+    ).outcome.detail
+    pending = merge_dwell_decision.parse_pending_message(detail)
+    assert pending is not None
+    assert pending["lift_at"] == lift
+    assert pending["dwell_min"] == 120
+
+
+def test_le_titre_du_check_run_tient_le_minuteur():
+    """Le TITRE du check-run (tronque a 255 caracteres par l'organe) tient
+    encore le minuteur : c'est ce titre que la file relit."""
+    message = _message_de_plancher()
+    lift = merge_dwell_decision.parse_pending_message(message)["lift_at"]
+    detail = pr_gate_main.dwell_decision(
+        False, message, lift_at=lift
+    ).outcome.detail
+    titre = ("PR gate: " + detail)[:255]
+    assert len(titre) == 255
+    pending = merge_dwell_decision.parse_pending_message(titre)
+    assert pending is not None, titre
+    assert pending["lift_at"] == lift
+
+
+def test_une_attente_sans_heure_illisible_reste_nommee():
+    """Une heure illisible ne degrade que l'affichage : le verdict reste
+    un DWELL, et le detail dit ENCORE qu'il s'agit d'une attente."""
+    decision = pr_gate_main.dwell_decision(False, "plancher non ecoule")
+    detail = decision.outcome.detail
+    assert detail.startswith("EN ATTENTE"), detail
+    assert "rien a corriger" in detail, detail
+    assert decision.outcome.kind == pr_gate_main.KIND_DWELL
+    assert decision.outcome.code == 1
+
+
+def test_la_forme_du_verdict_d_attente_reste_reconnue():
+    """Le selecteur du balayage reconnait toujours la forme DWELL : le
+    journal porte `[pr-gate] DWELL -- ...`, comme avant."""
+    message = _message_de_plancher()
+    lift = merge_dwell_decision.parse_pending_message(message)["lift_at"]
+    detail = pr_gate_main.dwell_decision(
+        False, message, lift_at=lift
+    ).outcome.detail
+    ligne = "[pr-gate] " + pr_gate.VERDICT_FORMS["dwell"] + detail
+    assert "[pr-gate] DWELL -- " in ligne
+    # et la forme de la table du workflow la selectionne toujours
+    assert ligne.split("[pr-gate] ", 1)[1].startswith("DWELL -- ")
 
 
 def test_un_plancher_respecte_conserve_le_verdict():
@@ -350,6 +447,33 @@ def test_l_inconclusive_est_un_avertissement():
 
 def test_le_rouge_est_une_erreur():
     assert pr_gate_main.annotation_level(1) == "error"
+
+
+def test_l_attente_de_plancher_est_un_avertissement():
+    """Une ATTENTE (plancher non ecoule) n'est pas une panne : l'annotation
+    passe en WARNING, la sortie reste non-zero (#35729)."""
+    assert pr_gate_main.annotation_level(
+        1, pr_gate_main.KIND_DWELL) == "warning"
+
+
+def test_un_vraie_faute_reste_une_erreur():
+    """Le CONTROLE NEGATIF : une vraie faute reste une ERREUR, elle ne
+   -profit pas du traitement de l'attente."""
+    assert pr_gate_main.annotation_level(
+        1, pr_gate_main.KIND_FAIL) == "error"
+
+
+def test_l_organe_lit_la_nature_dans_sa_forme():
+    """La nature du verdict se lit dans la FORME que l'organe pose : le
+    module de decision ne connait pas le vocabulaire de l'organe."""
+    assert pr_gate._verdict_kind("DWELL -- EN ATTENTE") == (
+        pr_gate_main.KIND_DWELL)
+    assert pr_gate._verdict_kind("FAIL -- failing checks: x") == (
+        pr_gate_main.KIND_FAIL)
+    assert pr_gate._verdict_kind("INCONCLUSIVE -- quota") == (
+        pr_gate_main.KIND_INCONCLUSIVE)
+    # une forme que le module ne connait pas ne rend aucune nature
+    assert pr_gate._verdict_kind("STARVED -- constituents pending") == ""
 
 
 def test_le_vert_n_est_une_erreur():

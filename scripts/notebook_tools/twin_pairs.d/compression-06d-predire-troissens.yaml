@@ -1,0 +1,11 @@
+- name: "Compression-06d-Predire-TroisSens"
+  family: "SciencesCalcul/Informatique/Compression"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06d-Predire-TroisSens-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06d-Predire-TroisSens-Rust.ipynb
+  parity_level: semantic
+  known_differences:
+    - "Portage Rust de Compression-06d-Predire-TroisSens-Python.ipynb (cible Compression-06d-Predire-TroisSens-Rust.ipynb) : jumeau independant, dependance a la seule crate num (num-rational pour les fractions) ; evcxr et bibliotheque standard sinon, approuve par le critique independant du harnais nb_coder ; la mesure de conformite cellule par cellule vit dans rust_conformance.d/compression-06d-predire-troissens.yaml."
+  engines:
+    python: {engine: "bibliotheque standard Python", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+    rust: {engine: "num", entry: "num"}
+  implementation_independence: distinct-engines

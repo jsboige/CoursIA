@@ -8,11 +8,13 @@ name: Learning lock (PR)
 # voyait : #35157 a régénéré le manifeste sans la projection ni le verrou, et
 # le défaut a atteint `main` (#35261).
 #
-# Ce workflow les joue sur toute PR qui touche l'un des trois artefacts, ou
-# la politique que les deux lisent. Les deux contrôles s'exécutent toujours :
-# un verrou périmé ne masque pas une projection périmée, ni l'inverse. Un
-# contrôle en échec met la jambe en rouge ; `PR gate` agrège toute jambe
-# rouge, la PR est donc bloquée tant que le triple n'est pas cohérent.
+# Ce workflow les joue sur toute PR qui touche l'un des trois artefacts,
+# la politique ou les dépendances d'une série. Il régénère aussi le manifeste
+# pour détecter les conflits ; une différence de projection reste indicative.
+# Une erreur de régénération arrête la jambe avant les contrôles du triple.
+# Sinon, ces deux contrôles s'exécutent tous deux : un verrou périmé ne masque
+# pas une projection périmée, ni l'inverse. Un échec rend la jambe rouge ;
+# `PR gate` agrège toute jambe rouge.
 #
 # La régénération (projection, puis verrou) se fait par les organes, jamais à
 # la main : `docs/reference/verrou-learning-contraintes.md`, section 7.
@@ -21,6 +23,7 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
     paths:
+      - 'MyIA.AI.Notebooks/**/*requirements*.txt'
       - 'docs/curriculum/manifeste-dependances.json'
       - 'docker-configurations/notebook-runner/requirements-learning.txt'
       - 'docker-configurations/notebook-runner/requirements-learning.lock.txt'
@@ -68,17 +71,31 @@ jobs:
             fi
           fi
       - name: Checkout manifeste, image d'apprentissage et organes
-        # En mode non-cône, les chemins se listent SANS slash initial. Les deux
-        # organes sont en stdlib et ne lisent que le manifeste, la politique,
-        # la projection et le verrou, plus leurs modules voisins sous scripts/.
+        # En mode non-cône, les chemins se listent SANS slash initial. La
+        # régénération lit aussi les carnets et leurs fichiers de dépendances ;
+        # les organes et leurs politiques sont sous scripts/.
         uses: actions/checkout@v4
         with:
           filter: blob:none
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             scripts/
+            MyIA.AI.Notebooks/
             docs/curriculum/manifeste-dependances.json
             docker-configurations/notebook-runner/
+
+      - name: Vérifier les dépendances des séries sur un manifeste temporaire
+        run: |
+          set -eu
+          out="$RUNNER_TEMP/learning-dependency-check"
+          mkdir -p "$out"
+          python3 scripts/notebook_tools/dependances/dependency_manifest.py --write --out-dir "$out"
+          python3 scripts/notebook_tools/curriculum/emit_learning_requirements.py \
+            --manifest "$out/manifeste-dependances.json" --out "$out/requirements-learning.txt" --write
+          if ! cmp -s "$out/requirements-learning.txt" docker-configurations/notebook-runner/requirements-learning.txt; then
+            echo "::warning title=Projection différente::La projection régénérée diffère de la version suivie ; examiner les dépendances avant la prochaine livraison du catalogue."
+            diff -u docker-configurations/notebook-runner/requirements-learning.txt "$out/requirements-learning.txt" || true
+          fi
 
       # Chaque organe garde son code de sortie (0 = vert, autre = rouge) ; la
       # jambe est rouge dès que l'un est rouge.

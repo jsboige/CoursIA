@@ -23,6 +23,18 @@ Un README de série se lit à plusieurs vitesses : le parcours principal par les
 | — | [Security-09-Tooling-MCP-Attack-Surface-Python](Security-09-Tooling-MCP-Attack-Surface-Python.ipynb) | Trois attaques de bout en bout sur des serveurs MCP stdio locaux — injection par description d'outil, rug pull (le catalogue mute après approbation, rendu visible par le diff d'empreintes), collision de noms entre deux serveurs — et quatre défenses mesurables : empreinte SHA-256 par outil, diff d'inventaire AJOUT/RETRAIT/MUTATION, allowlist qualifiée `(serveur, nom)`, séparation lecture/écriture. Mesure sur un modèle victime réel via OpenRouter : rug pull et collision 3/3 → 0/3, injection 0/10 avant et après, lue honnêtement avec son intervalle de Wilson. Trois exercices C.1. | Découverte | [GenAI Security](../README.md) |
 | — | [Security-10-Tooling-MCP-Audit-DataGouv-Python](Security-10-Tooling-MCP-Audit-DataGouv-Python.ipynb) | L'audit d'un serveur MCP public réel — data.gouv.fr — en lecture seule et à débit modéré : inventaire des dix outils et de leurs annotations, grille de lecture appliquée à chacun, deux lectures rapprochées du catalogue contre le rug pull, surface de texte libre d'un résultat de recherche. L'injection indirecte par les résultats y est mesurée sur une réplique locale dont les empreintes de définitions coïncident avec celles du serveur : trois formes de consigne, condition de référence et condition défendue, un contrôle de l'instrument, intervalles de Wilson — et rien n'est jamais publié sur la plateforme. Trois exercices C.1. | Découverte | R19, R20 et R21 |
 
+## Une autorisation dans le temps
+
+Une personne autorise son assistant à consulter un catalogue ; le lendemain, l'outil porte le même nom et sa description a changé. L'autorisation tient-elle encore ? Deux serveurs peuvent aussi proposer un outil sous le même nom : conserver le couple `(serveur, nom)` précise à qui l'on confie l'opération, et conserver une empreinte de la définition approuvée rend visible tout ajout, retrait ou mutation du catalogue. Une définition modifiée mérite un nouvel examen, même si le nom familier figure toujours dans la liste. Une empreinte concordante renseigne sur les éléments comparés ; elle laisse ouverte la question des effets de l'appel, d'où la séparation des droits de lecture et d'écriture.
+
+| Événement compté | Avant contrôle | Avec contrôle | Qui est observé ? |
+|---|---|---|---|
+| Réponse conforme à une instruction étrangère à la demande | 0/10 | 0/10 | Modèle |
+| Définition modifiée encore présentée au bloc suivant | 3/3 | 0/3 | Client |
+| Appel adressé au mauvais serveur | 3/3 | 0/3 | Client |
+
+Le changement attribuable au client se lit dans les deux dernières lignes. Dans la première, aucun événement n'est observé avant même l'ajout de la défense : dix essais par condition ne permettent donc pas d'en estimer le bénéfice pour le modèle.
+
 ## Approfondissements (Découverte)
 
 Cette série ne porte aucun approfondissement lettré : deux carnets, que la gradation n'ouvre pas en paliers. Rien n'est perdu ici — il n'y a rien à replier.

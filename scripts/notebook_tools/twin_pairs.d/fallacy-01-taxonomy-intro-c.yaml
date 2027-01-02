@@ -1,0 +1,14 @@
+- name: "Fallacy-01-taxonomy-intro C#"
+  family: GenAI/FallacyDetection
+  python: MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-01-taxonomy-intro-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-01-taxonomy-intro-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-01-taxonomy-intro-Rust.ipynb
+  parity_level: semantic
+  engines:
+      python: {engine: "code du carnet", entry: "bibliotheque standard Python seule, aucun module importe hors standard (6 cellule(s) de code)"}
+      csharp: {engine: "code du carnet", entry: ".NET seul : aucun paquet NuGet, aucun appel a Python (6 cellule(s) de code)"}
+      rust: {engine: "code du carnet", entry: "bibliotheque standard seule (noyau evcxr), aucun :dep (6 cellule(s) de code)"}
+  implementation_independence: independent-rewrite
+  known_differences:
+    - "Enregistrement de livraison (myia-po-2025:roo-extensions, harnais nb_coder stages 0-5) : portage C# de Fallacy-01-taxonomy-intro-Python.ipynb. Execution reelle sur kernel .net-csharp : 6 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957). Parite semantic : portage C# ecrit a la main, sans appel a Python lu dans ses cellules (ni Python.Runtime, ni Py.Import, ni PythonEngine). Moteurs des deux cotes lus dans leurs cellules de code. Aucun verdict de pont porte : jugement de premiere main, laisse a la review."
+    - "2027-01-01 (myia-ai-01:vllm, harnais nb_coder) : côté Rust ajouté, Fallacy-01-taxonomy-intro-Rust.ipynb, 17 cellules dont 6 de code, toutes exécutées sous evcxr sans erreur. conformité : 4 mesure(s) dans rust_conformance.d/fallacy-01-taxonomy-intro.yaml. écarts et cellules non mesurées : c7_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#36541, Tolerances, cellule 7) : invariants, pas le commite : la cellule Rust lit le meme fichier, recalcule le nombre de noeuds, le nombre de feuilles et les cinq familles les plus nombreuses (effectif et ordre de la premiere rencontre), et affiche sa propre ligne de chemin ; les nombres sont des resultats du carnet"

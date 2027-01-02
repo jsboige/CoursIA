@@ -21,7 +21,7 @@ ensemble parce que `ProgramGames` importe `RepeatedGames.Stage`. Les modules ont
 | [Discounting](RepeatedGames/Discounting.lean) | Paiements actualisés et sommes géométriques |
 | [GrimTrigger](RepeatedGames/GrimTrigger.lean) | `grim_trigger_sustains_iff` : la condition incitative `δ ≥ (T−R)/(T−P)` |
 | [Perfect](RepeatedGames/Perfect.lean) | Équilibre parfait en sous-jeux, principe de déviation unique, `grim_isSPE_iff` |
-| [Folk](RepeatedGames/Folk.lean) | Rationalité individuelle et théorème de Folk actualisé (objectif étendu) |
+| [Folk](RepeatedGames/Folk.lean) | Rationalité individuelle et théorème de Folk actualisé (prouvé, voir État des preuves) |
 | [Panel](RepeatedGames/Panel.lean) | Terrains d'entraînement du prouveur automatique |
 
 ### `ProgramGames` — équilibre en programmes
@@ -38,10 +38,14 @@ mêmes preuves, seuls les commentaires diffèrent).
 
 ## État des preuves
 
-Une preuve reste en attente. `folk_theorem_discounted`, dans
-[Folk.lean](RepeatedGames/Folk.lean) et son miroir, est un objectif étendu,
-hors du périmètre certifié : le théorème phare `grim_trigger_sustains_iff` est
-prouvé sans `sorry`. `panel_partial_coop_tendsto`
+Le lake ne porte plus aucun `sorry`. Le théorème phare `grim_trigger_sustains_iff`
+est prouvé sans `sorry`. `folk_theorem_discounted`
+([Folk.lean](RepeatedGames/Folk.lean) et son miroir) l'est aussi depuis la passe
+40 de #1453 : une construction gloutonne de poids réalise toute cible faisable
+comme paiement moyen actualisé, pour tout facteur d'actualisation `δ ≥ 3/4`.
+L'énoncé demande une trajectoire, pas un profil de stratégies : la couche
+d'équilibre du théorème de Fudenberg–Maskin (résistance aux déviations
+unilatérales) reste hors périmètre. `panel_partial_coop_tendsto`
 ([Panel.lean](RepeatedGames/Panel.lean) et son miroir `_en`) est prouvé sans
 `sorry` : ce module est un terrain d'entraînement du prouveur automatique, et
 c'est le premier que le harnais multi-agents a fermé (passe 36, #1453) — preuve

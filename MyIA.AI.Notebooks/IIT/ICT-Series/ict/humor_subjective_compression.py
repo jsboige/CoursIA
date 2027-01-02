@@ -155,19 +155,23 @@ FACTS_FR_BY_ID: dict[str, str] = {
 VARIANTS = ("humour", "unfun", "ctrl_edit")
 
 
-def load_pinned_model() -> tuple[Any, Any]:
-    """Load the pinned tokenizer and causal model on CPU in float32."""
+def load_pinned_model(
+    *, model_id: str = MODEL_ID, revision: str = MODEL_REVISION
+) -> tuple[Any, Any]:
+    """Charger un modèle et sa révision explicite sur CPU en float32."""
+    if not model_id.strip() or not revision.strip():
+        raise ValueError("model_id and revision must be non-empty")
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     tokenizer = AutoTokenizer.from_pretrained(
-        MODEL_ID, revision=MODEL_REVISION, use_fast=True
+        model_id, revision=revision, use_fast=True
     )
     if not tokenizer.is_fast:
         raise RuntimeError("the sealed scorer requires a fast tokenizer with offsets")
     model = AutoModelForCausalLM.from_pretrained(
-        MODEL_ID,
-        revision=MODEL_REVISION,
+        model_id,
+        revision=revision,
         dtype=torch.float32,
         use_safetensors=True,
     ).to("cpu")
@@ -280,6 +284,46 @@ def length_neighbor_permutation(
         pair["id"]: ordered[(index + 1) % len(ordered)]["id"]
         for index, pair in enumerate(ordered)
     }
+
+
+def score_hidden_pairs(
+    model: Any,
+    tokenizer: Any,
+    pairs: Sequence[Mapping[str, Any]],
+    scorer: Callable[[Any, Any, str, str], float] = score_conditional_nll_bits,
+) -> list[dict[str, Any]]:
+    """Calculer G pour deux chutes et une annotation commune par paire cachée.
+
+    Les chutes sont des continuations, non des textes préfixés par le setup.
+    Cette fonction ne valide ni le gel ni l'appariement expérimental.
+    """
+    seen: set[str] = set()
+    rows: list[dict[str, Any]] = []
+    for pair in pairs:
+        identifier = pair["id"]
+        setup = pair["setup"]
+        facts = pair["facts"]
+        endings = pair["endings"]
+        if not isinstance(identifier, str) or not identifier.strip() or identifier in seen:
+            raise ValueError("pair IDs must be non-empty and unique")
+        if not isinstance(setup, str) or not setup.strip():
+            raise ValueError("setup must be non-empty")
+        if not isinstance(facts, str) or not facts.strip():
+            raise ValueError("facts must be non-empty")
+        if (not isinstance(endings, (list, tuple)) or len(endings) != 2
+                or any(not isinstance(ending, str) or not ending.strip() for ending in endings)):
+            raise ValueError("exactly two non-empty continuations are required")
+        seen.add(identifier)
+        base = scorer(model, tokenizer, format_context(setup), facts)
+        costs = [scorer(model, tokenizer, format_context(setup, ending), facts)
+                 for ending in endings]
+        if not all(math.isfinite(value) for value in [base, *costs]):
+            raise ValueError("scores must be finite")
+        gains = [base - cost for cost in costs]
+        rows.append({"id": identifier, "base_nll_bits": base,
+                     "nll_bits": costs, "gain_bits": gains,
+                     "delta_gain_bits": gains[0] - gains[1]})
+    return rows
 
 
 def score_pairs(

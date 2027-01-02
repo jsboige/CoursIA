@@ -1,0 +1,13 @@
+date: '2026-12-30'
+by: myia-po-2026:CoursIA
+python_sha: 312f417027b0870f41c0fb292124b9bc34989552
+csharp_sha: 9a62d34360fb1bd2af5afde59b340abb951bd6b4
+content_python_sha: 535519609c8718faa680003161871b56a83840340d23c9fbc0e3388a553fab20
+content_csharp_sha: 546bed53a6a0163954e07102f5eebbf90b3ceaccaab2a53fdcb9ebbdfafcaf6f
+rust_sha: fb54d5c76e0722e92d3b15288de6f111c04e6cc9
+content_rust_sha: 810ee208b09055f523ccedc920872b8ed3ccf5c9f107bd582698b7f6d48b48b4
+reason: 'Cellule 29 du jumeau Rust : texte inchange (1222 caracteres, identique a
+  la cellule 33 du Python de #35300), sortie envoyee en un bloc de contenu evcxr text/plain
+  au lieu de 19 lignes; carnet re-execute sous papermill (kernel rust), 0 erreur.
+  Python et C# inchanges sur cette branche. Rebaseline du blob Rust.'
+audit_kind: manual

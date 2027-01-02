@@ -1,0 +1,12 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 31e1009836d8af652e6b989e5c95cc2a6e230c3d
+csharp_sha: 18b5c3f44c474fda3e6fcc80f2cf55c1ca731d75
+content_python_sha: d107638cd52efe5dcf0983f918e01d201479b4a01d0ecaee2851e2071a569ac9
+content_csharp_sha: 5dab40bfdcdd663ba4bcd0e7c2b988cba54080d57dd638bfd36bd5f66a126f1a
+rust_sha: fadc59f4e64638d1f9326bd3876a0f760a7ec325
+content_rust_sha: b45d51f8224d8084b36fc0319d0af6f0488541b6ea5a6df001ae9b370ef8cd99
+reason: 'Relecture de la page Rust MIMO-04 : le temoin symetrique passe par les fonctions
+  gains_de_flip et cout du carnet au lieu de formules ecrites a la main ; page rejouee
+  en entier, sorties inchangees.'
+audit_kind: manual

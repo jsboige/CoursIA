@@ -1,6 +1,6 @@
 {
   "schema": "gpu-fleet-devices/v1",
-  "note": "Capacites et roles des devices GPU de la flotte. Chaque entree porte la LIGNE qui etablit sa capacite : une capacite sans source serait une invention. `vram_gib` est la capacite totale du device (la part libre est mesuree a l'admission, sur la machine locale). `lane` est la lane qui PORTE la machine du device : c'est elle qui publie la reservation dans le registre (le registre est un etat par machine) et elle est lue dans les observations publiees par cette machine. Un device absent de ce roster n'est jamais une cible de routage capacitaire : il peut l'etre pour un job sans besoin de VRAM declare.",
+  "note": "Capacites et roles des devices GPU de la flotte. Chaque entree porte la LIGNE qui etablit sa capacite : une capacite sans source serait une invention. `vram_gib` est la capacite totale du device (la part libre est mesuree a l'admission, sur la machine locale ; sur une machine DISTANTE, la machine qui porte la carte peut publier cette mesure dans les champs `vram_free_gib` et `ram_level` de son observation, et le plan juge alors la MARGE et non la seule capacite). `lane` est la lane qui PORTE la machine du device : c'est elle qui publie la reservation dans le registre (le registre est un etat par machine) et elle est lue dans les observations publiees par cette machine. Un device absent de ce roster n'est jamais une cible de routage capacitaire : il peut l'etre pour un job sans besoin de VRAM declare.",
   "devices": [
     {
       "machine": "myia-ai-01",

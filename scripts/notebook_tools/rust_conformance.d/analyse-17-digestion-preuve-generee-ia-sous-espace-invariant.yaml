@@ -16,9 +16,9 @@
 # nommée seule est masquée) :
 #   - c23_text : valeur non comparée, déclarée par la spec (#34615, Tolerances, cellule 23) : forme seulement : les deux résidus d'arrondi de la puissance huit de Y, en notation scientifique ; le reste de la ligne et de la cellule reste comparé -- 10 morceaux mesurés
 - name: "ANALYSE-17-Digestion-Preuve-Generee-IA-Sous-Espace-Invariant"
-  family: "SymbolicAI/Lean/Analyse"
-  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-17-Digestion-Preuve-Generee-IA-Sous-Espace-Invariant-Python.ipynb
-  rust: MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-17-Digestion-Preuve-Generee-IA-Sous-Espace-Invariant-Rust.ipynb
+  family: "SciencesCalcul/Mathematiques/Analyse"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-17-Digestion-Preuve-Generee-IA-Sous-Espace-Invariant-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-17-Digestion-Preuve-Generee-IA-Sous-Espace-Invariant-Rust.ipynb
   measures:
     - id: c5_text
       description: "Sortie de la cellule 5, texte identique au jumeau Python"

@@ -1,0 +1,12 @@
+date: '2026-12-31'
+by: myia-po-2027:CoursIA
+python_sha: 87bf484369f52216a8056beb560114549fc74c22
+csharp_sha: 44e2493553ec0e4ecc4726cc091f3752e6802212
+content_python_sha: 611dcdb68155829848f489ef287aa5548e01516303c21933a892ec31ec0b7071
+content_csharp_sha: f5ecc3026f1027f7bf5bc4362b077b79b8c63410f89948e25d518aae6faee2e3
+rust_sha: 47dc2205ab79a27fe43fda941f43ef603bf18e67
+content_rust_sha: 51478008968bb195df2bb6b171ef03d241e97cf3497477807395865decbb38f3
+reason: 're-execution Rust sur l''instance des 13 regions metropolitaines (76 cellules,
+  27 code, 0 erreur) ; check_rust_conformance : 22 mesures conformes, 0 divergence
+  ; les deux affectations verifiees frontiere par frontiere sur la table d''adjacence'
+audit_kind: manual

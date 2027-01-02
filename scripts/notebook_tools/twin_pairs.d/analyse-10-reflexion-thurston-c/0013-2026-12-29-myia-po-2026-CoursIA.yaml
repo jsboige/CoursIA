@@ -1,0 +1,21 @@
+date: '2026-12-29'
+by: myia-po-2026:CoursIA
+python_sha: 19ed4c48fd6ab8d723fc92aa9e08e7be8f0c703e
+csharp_sha: a0a3cef06548ca861192acc6474766760f43600f
+content_python_sha: d6fd06bcfbd7f19e43e5b49ee15f7effea6194777eed0b218761a74cb0e5c4c2
+content_csharp_sha: 37909becd5a2ee3eccf1d943c6aee1309bee36c5a8a6d631b4d8b45f8e47a598
+reason: 'PR #35433 (tranche Analyse : deplacement de la sous-serie vers SciencesCalcul/Mathematiques/Analyse),
+  depuis l''attestation 0012. Cote Python re-executee apres le deplacement : sorties
+  de la cellule 2 (table des lacs : knot_lean consommateurs 8 -> 7 et LOC 44460 ->
+  45782 ; dynamics_lean sorry 2 -> 1 et LOC 7377 -> 7414 ; decision_theory_lean LOC
+  3742 -> 3744 ; conway_lean desormais sous SciencesCalcul/Informatique/Automata,
+  consommateurs 13 -> 11) et de la cellule 8 (digestion KLS 35543 -> 35568 caracteres,
+  ratio 123.4x -> 123.5x, knot_lean LOC 44460 -> 45782, ratio 4.0x -> 3.9x) ; cellule
+  9 markdown (les memes ratios). Cote C# relue et re-executee en consequence : cellules
+  2 et 8 (Exiger caracteres 841 -> 847, sha1 82a903df -> 81607fa9 et 35775a33 -> 806d0b3d,
+  empreintes et tuples de lacs alignes sur les nouvelles sorties Python), cellules
+  9 (123,5x et 3,9x dans la mesure C#, rapport environ 31 -> 32) et 17 (chemin re-pointe,
+  comme la cellule 16 cote Python). Lecture cote a cote, cellule par cellule : le
+  port suit la reference, aucune divergence de fond nouvelle. Attestation emise apres
+  le commit des carnets, en derniere operation (cf #8957).'
+audit_kind: manual

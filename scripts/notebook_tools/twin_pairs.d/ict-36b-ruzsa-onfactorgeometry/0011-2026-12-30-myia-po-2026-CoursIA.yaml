@@ -1,0 +1,16 @@
+date: '2026-12-30'
+by: myia-po-2026:CoursIA
+python_sha: dfb3c2e2ea397dedd29a6bafd1677afd2ae1eec7
+csharp_sha: 9d103f94228c35c2a7a058745f6df9f7eb55123c
+content_python_sha: 410e3be6a7049f3faa68d81a2b647c4c5bb934c950e99b1a0a45b6117e925561
+content_csharp_sha: 4161772533f5f420b03bbb1ea04bf3fe8617dbb435a5a542eb343c86a48fde12
+rust_sha: 8dbbd990ead946d9a1b41f7c765aea685f209189
+content_rust_sha: 347c32dc848c68d222a304eeacca4997039e029f5cfce39023b442258a6c1194
+reason: 'Liens re-pointes vers SciencesCalcul/Mathematiques/Analyse dans les trois
+  jumeaux (SymbolicAI/Lean/Analyse retire). Python re-execute : cellule 9, sortie
+  stochastique du schema hash LSB, marg={0: 0.659, 1: 0.341} d_ruzsa=0.066838 -> {0:
+  0.66575, 1: 0.33425} d_ruzsa=0.072061. C# re-execute : cellule 3, environnement
+  .NET 10.0.12 au lieu de 10.0.15. Rust re-execute par papermill (kernel rust, 0 erreur)
+  : cellules 0, 2, 3, 17, 24 modifiees (liens et commentaire Source), sorties identiques
+  a la version precedente, 85 objets de sortie ; aucun changement de code.'
+audit_kind: manual

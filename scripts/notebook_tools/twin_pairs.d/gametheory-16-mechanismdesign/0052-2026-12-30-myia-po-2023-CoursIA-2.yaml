@@ -1,0 +1,13 @@
+date: '2026-12-30'
+by: myia-po-2023:CoursIA-2
+python_sha: e711e4bad5ff6ebd96cd52aca21c27d266a9d28b
+csharp_sha: e930843a04255098812d55530ac905386224d206
+content_python_sha: e74f7503ed793eb0abd4598eb4a282c33f94c32b739bbb152cf071b3538c9237
+content_csharp_sha: a8794b76230f5eb1382e082a38e7be3380ce9dd8955f1c39b5d09539bf608ddd
+rust_sha: 1852eef9e4d0acd86ab0abff611d5fa4fe42bb14
+content_rust_sha: 2d18e4a1e379ce07f9074c6e86aa34e0f2034a3e82194959bbd4d6e2057e893d
+reason: 'c0642 re-attestation apres P3-2/P3-3 Hermes cote Python seul : cellule 33
+  commentaire d''en-tete remplace par le texte de po-2026 (re-executee, sortie identique)
+  et cellule 34 paragraphe markdown insere avant Resultat ; jumeaux C# et Rust inchanges
+  (Rust : portage cellules 29/27/30 transfere a po-2026 apres fusion #35250)'
+audit_kind: manual

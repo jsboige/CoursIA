@@ -1,0 +1,100 @@
+name: Relire un lot en spécialiste
+description: Donner un avis extérieur sur trois à cinq carnets de votre domaine
+title: "[Relecture] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de prendre ce temps. La page [Relire un lot en spécialiste](https://github.com/jsboige/CoursIA/blob/main/docs/cadrage/relecture-specialistes.md) décrit les lots et ce que nous vous devons : une réponse écrite à chacune de vos remarques.
+
+        **Cette page est publique et montre votre compte GitHub.** Pour rester anonyme, n'utilisez pas ce formulaire : répondez par message à la personne qui vous a contacté.
+
+  - type: dropdown
+    id: lot
+    attributes:
+      label: Lot relu
+      options:
+        - Probabilités
+        - Théorie des jeux
+        - Théorie intégrée et complexité (ICT)
+        - Autre (à préciser ci-dessous)
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version et carnets lus
+      description: La version indiquée dans le message reçu, ou la date de lecture. Dites aussi quels carnets vous avez lus, si ce n'est pas tout le lot.
+      placeholder: version abc1234, les deux premiers carnets
+    validations:
+      required: true
+
+  - type: textarea
+    id: fragile
+    attributes:
+      label: Les trois affirmations désignées
+      description: Pour chacune, est-elle juste, trop forte ou fausse ? Que faudrait-il écrire à la place ?
+
+  - type: textarea
+    id: accuracy
+    attributes:
+      label: Exactitude
+      description: Ce qui est faux, trop fort, ou vrai seulement sous une condition que le carnet ne dit pas. Une remarque par ligne ; chacune recevra sa réponse.
+      placeholder: Carnet, section, phrase concernée, puis votre remarque.
+    validations:
+      required: true
+
+  - type: textarea
+    id: teaching
+    attributes:
+      label: Pédagogie
+      description: Ce qu'un étudiant comprendra de travers, ou ce qui arrive trop tôt.
+
+  - type: textarea
+    id: missing
+    attributes:
+      label: Ce qui manque
+      description: Le résultat, la référence ou le contre-exemple qu'un spécialiste attendrait ici.
+
+  - type: dropdown
+    id: conclusion
+    attributes:
+      label: Votre conclusion
+      options:
+        - Peut rester en l'état
+        - À corriger sur les points indiqués
+        - À refaire
+        - Je ne peux pas conclure
+    validations:
+      required: true
+
+  - type: dropdown
+    id: credit
+    attributes:
+      label: Comment vous citer
+      description: Relire n'est pas cautionner. La mention dit quel lot vous avez lu et dans quelle version, rien de plus.
+      options:
+        - Ne pas me citer
+        - Par mon pseudonyme GitHub
+        - Par mon nom (je l'indiquerai en réponse)
+        - Je déciderai plus tard
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: independence
+    attributes:
+      label: Regard extérieur
+      options:
+        - label: Je n'ai pas participé à l'écriture de ces carnets, et cet avis est le mien, pas celui d'un agent.
+          required: true
+
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Données publiques
+      options:
+        - label: Je confirme ne pas inclure de secret, de copie étudiante, de note ni de donnée personnelle non destinée à être publique.
+          required: true

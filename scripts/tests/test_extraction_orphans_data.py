@@ -152,6 +152,36 @@ def test_le_module_de_decision_ne_lit_aucun_fichier():
         REPO_ROOT / "scripts" / "ci" / "extraction_orphans_coverage.py"
     ).read_text(encoding="utf-8")
 
+def test_le_registre_des_retraits_declares_est_un_registre_dhistorique():
+    """TEMOIN : le registre des RETRAITS DECLARES des images de slides
+    (#36164) cite, par construction, les images RETIREES de l'arbre -- il
+    n'est pas un consommateur vivant et la garde ne doit pas le signaler
+    (faux positif mesure sur #36165, forme `tail`, 2 constats).
+
+    L'exemption est bornee au CHEMIN EXACT : le registre voisin des
+    DECLARATIONS, qui decrit des images VIVANTES, reste un consommateur
+    vivant.
+
+    Le CHEMIN vient de la DONNEE (le document du registre), pas d'un litteral
+    de chemin recopie dans le test : ce temoin ne LIT aucun fichier de
+    slides -- il ne fait que nommer une entree de registre. Un litteral de
+    chemin racine ici serait mesure comme une lecture par la garde
+    `census-test-reads-outside-filter` (#31204), qui ne verrait qu'un angle
+    mort : le fichier lu n'est pas dans le filtre `paths:` de la jambe qui
+    collecte ce test, alors qu'aucune lecture n'a lieu.
+    """
+    documents = data.load_documents()
+    nom = next(n for n in documents if "retraits-declares" in n)
+    entrees = documents[nom]["excluded_files"]
+    assert entrees, nom
+    chemin = entrees[0]["path"]
+    registre_voisin = chemin.replace("retirements", "declarations")
+    registres = data.load_registries()
+    jour = datetime.date(2026, 12, 31)
+    assert cov.is_historical_record(chemin, jour, registres)
+    assert not cov.is_historical_record(registre_voisin, jour, registres)
+
+
 def test_le_dossier_des_registres_nest_pas_un_consommateur_vivant():
     """TEMOIN : un fichier du dossier des registres cite par construction des
     chemins RETIRES (c'est son objet) ; la garde ne doit pas le signaler comme

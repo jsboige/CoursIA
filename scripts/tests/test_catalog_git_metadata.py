@@ -291,6 +291,30 @@ def test_la_chaine_sarrete_sur_un_cycle():
     assert chaine == [f"{RACINE}/x.ipynb", f"{RACINE}/y.ipynb"]
 
 
+def test_chaine_preserve_deux_chemins_distincts_par_la_casse():
+    ancien = f"{RACINE}/ANALYSE/carnet.ipynb"
+    intermediaire = f"{RACINE}/Analyse/carnet.ipynb"
+    cible = f"{RACINE}/Analyse/carnet-Lean.ipynb"
+    aliases = {intermediaire: cible, ancien: intermediaire}
+    assert cgm.rename_chain(ancien, aliases) == [ancien, intermediaire, cible]
+    assert cgm.rename_chain(intermediaire, aliases) == [intermediaire, cible]
+
+
+def test_chaine_refuse_un_repli_ambigu():
+    aliases = {"A/x.ipynb": "A/y.ipynb", "a/x.ipynb": "a/z.ipynb"}
+    assert cgm.rename_chain("a/X.ipynb", aliases) == ["a/X.ipynb"]
+
+
+def test_audit_reconnait_le_chemin_exact_malgre_la_collision():
+    ancien = f"{RACINE}/ANALYSE/carnet.ipynb"
+    intermediaire = f"{RACINE}/Analyse/carnet.ipynb"
+    cible = f"{RACINE}/Analyse/carnet-Lean.ipynb"
+    commits = [{"added": [cible], "deleted": [intermediaire],
+                "modified": [], "renames": [], "date": "2026-12-24"}]
+    aliases = {intermediaire: cible, ancien: intermediaire}
+    assert cgm.unresolved_renames(commits, aliases, {cible}) == ({}, set())
+
+
 # --- 7. le veto temporel -----------------------------------------------------
 
 

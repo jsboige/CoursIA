@@ -1,0 +1,12 @@
+date: '2027-01-01'
+by: myia-po-2028:CoursIA-2
+python_sha: be82645c4394ecfc13e7ea8c2e75dc202e861b07
+csharp_sha: fc3f948905cc8a9926011edf55734c8da3c5bd76
+content_python_sha: fde4302e451f9192bb5d20afc45b43e48a163041a76c1b0a8fdca0d2c31f24f9
+content_csharp_sha: 1c4feddf6d1a1aa08bb4d3dc33583cd24194418b14df5d6415646d6ef32a69ee
+rust_sha: a00e4db216c41bc24371af39585650834b32c92a
+content_rust_sha: 4f54a8d58f686f534707d8d53ab3338d5230421c2893cfb43b9223a0dfb2a02c
+reason: 'Re-attestation apres re-execution des jumeaux C# et Rust (table de surface
+  rafraichie : T1 27/17, T4 25/13, totaux 131/70) ; source inchangee, sorties seulement
+  (#29627).'
+audit_kind: manual

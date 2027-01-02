@@ -80,6 +80,14 @@ Aucune extension unilatérale côté Python : les 19 carnets PyMC sont tous appa
 > `probas-7b-trueskill-formules-fermees.yaml`). La ligne `Infer-07b` du tableau ci-dessus et
 > le schéma du §1 décrivent l'état d'avant renommage (`08b`) ; ils ne sont pas réécrits.
 
+> **État au 2026-12-29** — la section « 7 bis » de `PyMC-07-TrueSkill-Python.ipynb` est
+> extraite dans le carnet `PyMC-07b-TrueSkill-Formules-Fermees-Python.ipynb` (#29627,
+> geste 5). C'est une extension **sans paire** côté Python : la paire `Probas-7b TrueSkill
+> Formules Fermees` reste de famille `Probas/Infer` (`Infer-07b-…-Python` ↔
+> `Infer-07b-…-CSharp`) et ne couvre pas ce carnet. La phrase « Aucune extension
+> unilatérale côté Python : les 19 carnets PyMC sont tous appariés » décrit l'état de son
+> snapshot et n'est pas réécrite.
+
 ## 3. Trous de l'arc
 
 - **Pas de paire 6** dans le registre ni de `PyMC-06` / `Infer-6` sur l'arbre : le numéro 6 est
@@ -157,7 +165,7 @@ jamais de composite renommage + contenu.
 >   `Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb` (ajouté le 2026-11-22, #27229) a
 >   retiré sa prémisse au retrait du suffixe `-CSharp` : les deux carnets forment la paire
 >   enregistrée `Probas-7b TrueSkill Formules Fermees`
->   (`twin_pairs.d/probas-7b-trueskill-formules-fermees.yaml`, parité `semantic`),
+>   (`twin_pairs.d/Probas/Infer/probas-7b-trueskill-formules-fermees.yaml`, parité `semantic`),
 >   **compagnon déclaré de la paire `Probas-7 TrueSkill`** — et non une extension
 >   unilatérale.
 > - **D — `01b`** : `Infer-01b-Premiers-Modeles-CSharp` reste une **extension unilatérale C#,

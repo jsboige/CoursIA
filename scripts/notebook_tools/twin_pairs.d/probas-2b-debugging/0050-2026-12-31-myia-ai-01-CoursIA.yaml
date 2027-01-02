@@ -1,0 +1,9 @@
+date: '2026-12-31'
+by: myia-ai-01:CoursIA
+python_sha: 05a863792650d795e79085de61d502ba95a4354e
+csharp_sha: e01926951a32098ebf090d4fa1181469ddf40a2e
+content_python_sha: 91e944225d638ffa027c94105d6f9d17e9cf2df3d2ac9fa873545228aefb000c
+content_csharp_sha: 0cd64d85da9c56c0f67f3234764275adb8f461c8d2c488d6152535671d1c6dc4
+reason: Bannière du noyau .NET retirée par l'outil après la ré-exécution de la lane
+  ; code, sorties utiles et texte inchangés.
+audit_kind: manual

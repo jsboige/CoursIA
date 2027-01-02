@@ -1,0 +1,12 @@
+date: '2026-12-30'
+by: myia-po-2026:CoursIA-2
+python_sha: a0af6f84ddaffc47bee46b106f37e097247d4ce7
+csharp_sha: e7fb83f8e337e2757027a677600b86f6953f0a3b
+content_python_sha: d58c27f2d03a7a50fd8f60a39aea264f434ba7f65350598de8573c6179c83260
+content_csharp_sha: a83f5e435c6da7c98906c96625bca3bf74b9cad3a1f0c84c5f9d7e0ef08ea0b7
+reason: 'Relu les 38 cellules du carnet C# apres remplacement de #35861 par #35873
+  dans 3 cellules markdown (0, 16, 25) : comparaison cellule par cellule contre HEAD,
+  seules ces 3 sources changent, identiques a l''attendu ; aucune cellule de code,
+  aucune sortie, aucune metadonnee modifiee ; carnet Python inchange ; README et paire
+  alignes sur #35873.'
+audit_kind: manual

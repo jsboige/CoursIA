@@ -10,7 +10,7 @@
       reference: python
       sides:
         python:
-          cell: 1
+          cell: 2
           pattern: 'BR_entrant\(Acc  \) = (\w+)'
           transform: text
         rust:
@@ -27,7 +27,7 @@
       reference: python
       sides:
         python:
-          cell: 1
+          cell: 2
           pattern: 'BR_entrant\(Fight\) = (\w+)'
           transform: text
         rust:
@@ -44,7 +44,7 @@
       reference: python
       sides:
         python:
-          cell: 1
+          cell: 2
           pattern: 'BR_incumbent\(In  \) = (\w+)'
           transform: text
         rust:
@@ -61,7 +61,7 @@
       reference: python
       sides:
         python:
-          cell: 1
+          cell: 2
           pattern: 'BR_incumbent\(Out \) = (\w+)'
           transform: text
         rust:
@@ -78,7 +78,7 @@
       reference: python
       sides:
         python:
-          cell: 1
+          cell: 2
           pattern: 'BR_entrant\(Acc  \) = In\s+\(gains E : In=\s*(-?\d+)'
           transform: int
         rust:
@@ -95,7 +95,7 @@
       reference: python
       sides:
         python:
-          cell: 1
+          cell: 2
           pattern: 'BR_incumbent\(In  \) = Acc\s+\(gains I : Acc=\s*(-?\d+)'
           transform: int
         rust:
@@ -112,7 +112,7 @@
       reference: python
       sides:
         python:
-          cell: 1
+          cell: 2
           pattern: 'BR_incumbent\(Out \) = Fight\s+\(gains I : Acc=\s*-?\d+, Fight=\s*(-?\d+)'
           transform: int
         rust:
@@ -129,7 +129,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: '\(In, Acc\)  ->  u_E =\s*(-?\d+)'
           transform: int
         rust:
@@ -146,7 +146,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: '\(Out, Fight\)  ->  u_E =\s*(-?\d+)'
           transform: int
         rust:
@@ -163,7 +163,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: 'issue sequentielle : \((\w+, \w+)\)'
           transform: text
         rust:
@@ -180,7 +180,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: 'issue sequentielle : \([\w, ]+\), u_E = (-?\d+)'
           transform: int
         rust:
@@ -197,7 +197,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: 'issue sequentielle : \([\w, ]+\), u_E = -?\d+, u_I = (-?\d+)'
           transform: int
         rust:
@@ -214,7 +214,7 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 6
           pattern: 's engager a Acc   -> E repond In   -> u_I =\s*(-?\d+)'
           transform: int
         rust:
@@ -231,7 +231,7 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 6
           pattern: 's engager a Fight -> E repond Out  -> u_I =\s*(-?\d+)'
           transform: int
         rust:
@@ -248,7 +248,7 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 6
           pattern: 'delta = ([+-]\d+)'
           transform: text
         rust:
@@ -265,7 +265,7 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 6
           pattern: ' 0\.00\s+In\s+([-\d.]+)'
           transform: float
         rust:
@@ -282,7 +282,7 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 6
           pattern: ' 0\.65\s+In\s+([-\d.]+)'
           transform: float
         rust:
@@ -299,7 +299,7 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 6
           pattern: ' 0\.70\s+Out\s+([-\d.]+)'
           transform: float
         rust:
@@ -316,7 +316,7 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 6
           pattern: ' 1\.00\s+Out\s+([-\d.]+)'
           transform: float
         rust:
@@ -333,7 +333,7 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 6
           pattern: ' 0\.65\s+(\w+)\s+-0\.95'
           transform: text
         rust:
@@ -350,7 +350,7 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 6
           pattern: ' 0\.70\s+(\w+)\s+2\.10'
           transform: text
         rust:
@@ -367,7 +367,7 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 6
           pattern: 'u_I favorable=(\d+)'
           transform: int
         rust:
@@ -384,7 +384,7 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 6
           pattern: 'défavorable=(-?\d+)'
           transform: int
         rust:
@@ -401,7 +401,7 @@
       reference: python
       sides:
         python:
-          cell: 8
+          cell: 9
           pattern: '(Exercice 1 à compléter : [^\n]*)'
           transform: text
         rust:
@@ -419,7 +419,7 @@
       reference: python
       sides:
         python:
-          cell: 10
+          cell: 11
           pattern: 'si E joue In   : I choisit en dernier Acc   -> \((\d+), \d+\)'
           transform: int
         rust:
@@ -436,7 +436,7 @@
       reference: python
       sides:
         python:
-          cell: 10
+          cell: 11
           pattern: 'si E joue In   : I choisit en dernier Acc   -> \(\d+, (\d+)\)'
           transform: int
         rust:
@@ -453,7 +453,7 @@
       reference: python
       sides:
         python:
-          cell: 10
+          cell: 11
           pattern: '-> issue : \([^)]*\)  ->  u_E = (\d+)'
           transform: int
         rust:
@@ -471,7 +471,7 @@
       reference: python
       sides:
         python:
-          cell: 10
+          cell: 11
           pattern: 'retombe a (\d+) : dissous'
           transform: int
         rust:
@@ -488,7 +488,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 14
           pattern: '         0\.0    \(''In'', ''Acc''\)     ([-\d.]+)'
           transform: float
         rust:
@@ -505,7 +505,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 14
           pattern: '         2\.5    \(''In'', ''Acc''\)    ([-\d.]+)'
           transform: float
         rust:
@@ -522,7 +522,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 14
           pattern: '         3\.0 \(''Out'', ''Fight''\)     ([-\d.]+)'
           transform: float
         rust:
@@ -539,7 +539,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 14
           pattern: 'Seuil de credibilite : s\* = (-?\d+)'
           transform: int
         rust:
@@ -556,7 +556,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 14
           pattern: 'Au seuil s = 3 : u_I = (-?\d+)'
           transform: int
         rust:
@@ -574,7 +574,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: 'ecart de tentation         = 1 - \(-2\)  = (-?\d+)'
           transform: int
         rust:
@@ -592,7 +592,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: 'seuil de caution   s\*      =           = (-?\d+)'
           transform: int
         rust:
@@ -609,7 +609,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: 'pleine valeur d''engagement =           = (-?\d+)'
           transform: int
         rust:
@@ -626,7 +626,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: 'dommage de la guerre      = \|\(-2\)\|     = (-?\d+)'
           transform: int
         rust:
@@ -643,7 +643,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: 's\* == valeur d''engagement : (\w+)'
           transform: text
         rust:
@@ -660,7 +660,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: 's\*  >  dommage de guerre  : (\w+)'
           transform: text
         rust:
@@ -677,7 +677,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: '   3   3\s+([\d.]+)'
           transform: float
         rust:
@@ -694,7 +694,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: '   1/2   1/2\s+([\d.]+)'
           transform: float
         rust:
@@ -711,7 +711,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 17
           pattern: 'ecart max a l''exact sur le balayage : ([\d.]+)'
           transform: float
         rust:
@@ -728,7 +728,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 20
           pattern: '(Exercice 2 à compléter : [^\n]*)'
           transform: text
         rust:
@@ -746,7 +746,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 22
           pattern: 'atteignables = (\[([^\n]*)\])'
           transform: text
         rust:
@@ -764,7 +764,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 22
           pattern: 'raider une periode rapporte (\d+)'
           transform: int
         rust:
@@ -781,7 +781,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 22
           pattern: '> cooperer (\d+)'
           transform: int
         rust:
@@ -798,7 +798,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 22
           pattern: 'delta immediat = \+(\d+)'
           transform: int
         rust:
@@ -815,7 +815,7 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 24
           pattern: 'trajectoire EXPLOIT.*?trajectoire = (\w+)'
           transform: text
         rust:
@@ -832,7 +832,7 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 24
           pattern: 'trajectoire RETENUE.*?trajectoire = (\w+)'
           transform: text
         rust:
@@ -849,7 +849,7 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 24
           pattern: 'trajectoire EXPLOIT.*?non declare\) = (\d+)'
           transform: int
         rust:
@@ -866,7 +866,7 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 24
           pattern: 'trajectoire RETENUE.*?non declare\) = (\d+)'
           transform: int
         rust:
@@ -883,7 +883,7 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 24
           pattern: 'actions distinctes jouees = (\[([^\n]*)\])'
           transform: text
         rust:
@@ -901,7 +901,7 @@
       reference: python
       sides:
         python:
-          cell: 25
+          cell: 26
           pattern: 'bareme de ''Raider'' : (\(([^\n]*)\))'
           transform: text
         rust:
@@ -920,7 +920,7 @@
       reference: python
       sides:
         python:
-          cell: 25
+          cell: 26
           pattern: 'DISPONIBLE : enumere, \+(\d+) strictement'
           transform: int
         rust:
@@ -937,7 +937,7 @@
       reference: python
       sides:
         python:
-          cell: 25
+          cell: 26
           pattern: 'BAREME : le coup rapporte (\d+) <='
           transform: int
         rust:
@@ -954,7 +954,7 @@
       reference: python
       sides:
         python:
-          cell: 25
+          cell: 26
           pattern: 'Verdicts distincts sur les trois cas : (\d+)/3'
           transform: int
         rust:
@@ -971,7 +971,7 @@
       reference: python
       sides:
         python:
-          cell: 29
+          cell: 30
           pattern: '(Exercice 3 à compléter : [^\n]*)'
           transform: text
         rust:

@@ -1,0 +1,138 @@
+# Conformité différentielle de Complexity-03q-Strassen-Dualite-Conique-Tripode (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Empreinte des lignes de tolérance lues à la génération : e9c88dd2b8b5d92c
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c2: ligne d'environnement (versions) en tête, non mesurée (0 côté Python, 1 côté Rust)
+#   - c2_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35824, Tolerances, cellule 2) : invariants, pas le texte de la source
+- name: "Complexity-03q-Strassen-Dualite-Conique-Tripode"
+  family: "SciencesCalcul/Informatique/Complexity"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03q-Strassen-Dualite-Conique-Tripode-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03q-Strassen-Dualite-Conique-Tripode-Rust.ipynb
+  measures:
+    - id: c2_text
+      description: "Sortie de la cellule 2, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "\\A(?:[ \\t]*\\r?\\n)*(?:(?:\\bPython[^\\S\\r\\n]+3\\.\\d+|\\bversion\\b[^\\S\\r\\n]*[:=]?[^\\S\\r\\n]*v?\\d+\\.\\d+|(?m:^[^\\S\\r\\n]*[\\w.-]+[^\\S\\r\\n]*[:=][^\\S\\r\\n]*v?\\d+\\.\\d+\\.\\d+[^\\S\\r\\n]*\\r?$)|(?m:^[^\\S\\r\\n]*configuration[^\\S\\r\\n]+(?:termin[ée]e?|charg[ée]e?|pr[êe]te?|ok)\\b)|[^\\n]*?[A-Za-z_][\\w.-]*(?:[^\\S\\r\\n]*[:=]+[^\\S\\r\\n]*|[^\\S\\r\\n]+)v?\\d+\\.\\d+\\.\\d+[^\\n]*?[A-Za-z_][\\w.-]*(?:[^\\S\\r\\n]*[:=]+[^\\S\\r\\n]*|[^\\S\\r\\n]+)v?\\d+\\.\\d+\\.\\d+|(?im:^(?=[^\\n]*\\b(?:numpy|matplotlib|networkx|scipy|pandas|pulp|nashpy|seaborn|scikit-learn|sklearn|sympy|ortools|statsmodels|torch|tqdm|numba|plotly|pyspiel|open_spiel|python)\\b)(?=[^\\n]*(?:\\d\\.\\d+\\.\\d|\\bimport|\\bcharg|\\bversion|\\bloaded|\\bconfiguration|\\benvironne?ment[^\\S\\r\\n]+pr[êe]t|\\bpython[^\\S\\r\\n]*[:=]?[^\\S\\r\\n]*3\\.))(?:[,;|:=/()+&·•—–.!✓✔✅*-]|[^\\S\\r\\n])*(?:(?:numpy|matplotlib|networkx|scipy|pandas|pulp|nashpy|seaborn|scikit-learn|sklearn|sympy|ortools|statsmodels|torch|tqdm|numba|plotly|pyspiel|open_spiel|python|itertools|dataclasses|collections|functools|typing|random|math|json|time|heapq|copy|abc|statistics|fractions|pathlib|stdlib|only|np|plt|nx|pd|imports?|import[ée]e?s?|loaded|ok|r[ée]ussis?|charg[ée]e?s?|pr[êe]te?s?|versions?|configuration|termin[ée]e?s?|environne?ment|et|and)(?!\\w)|(?:graine|seed)[^\\S\\r\\n]*[:=]?[^\\S\\r\\n]*\\d+|v?\\d+\\.\\d+(?:\\.\\d+)?(?:[a-z]+\\d*)?(?!\\w|\\.\\d))(?:(?:[,;|:=/()+&·•—–.!✓✔✅*-]|[^\\S\\r\\n])+(?:(?:numpy|matplotlib|networkx|scipy|pandas|pulp|nashpy|seaborn|scikit-learn|sklearn|sympy|ortools|statsmodels|torch|tqdm|numba|plotly|pyspiel|open_spiel|python|itertools|dataclasses|collections|functools|typing|random|math|json|time|heapq|copy|abc|statistics|fractions|pathlib|stdlib|only|np|plt|nx|pd|imports?|import[ée]e?s?|loaded|ok|r[ée]ussis?|charg[ée]e?s?|pr[êe]te?s?|versions?|configuration|termin[ée]e?s?|environne?ment|et|and)(?!\\w)|(?:graine|seed)[^\\S\\r\\n]*[:=]?[^\\S\\r\\n]*\\d+|v?\\d+\\.\\d+(?:\\.\\d+)?(?:[a-z]+\\d*)?(?!\\w|\\.\\d)))*(?:[,;|:=/()+&·•—–.!✓✔✅*-]|[^\\S\\r\\n])*\\r?$)|(?im:^(?=[^\\n]*\\b(?:rust|rustc|evcxr)\\b)(?=[^\\n]*(?:))(?:[,;|:=/()+&·•—–.!✓✔✅*-]|[^\\S\\r\\n])*(?:(?:rust|rustc|evcxr|std|stdlib|only|seule?s?|seulement|biblioth[èe]que|library|standard|sans|aucune?|crates?|externes?|[ée]dition|20\\d\\d|imports?|import[ée]e?s?|loaded|ok|r[ée]ussis?|charg[ée]e?s?|pr[êe]te?s?|versions?|configuration|termin[ée]e?s?|environne?ment|et|and)(?!\\w)|(?:graine|seed)[^\\S\\r\\n]*[:=]?[^\\S\\r\\n]*\\d+|v?\\d+\\.\\d+(?:\\.\\d+)?(?:[a-z]+\\d*)?(?!\\w|\\.\\d))(?:(?:[,;|:=/()+&·•—–.!✓✔✅*-]|[^\\S\\r\\n])+(?:(?:rust|rustc|evcxr|std|stdlib|only|seule?s?|seulement|biblioth[èe]que|library|standard|sans|aucune?|crates?|externes?|[ée]dition|20\\d\\d|imports?|import[ée]e?s?|loaded|ok|r[ée]ussis?|charg[ée]e?s?|pr[êe]te?s?|versions?|configuration|termin[ée]e?s?|environne?ment|et|and)(?!\\w)|(?:graine|seed)[^\\S\\r\\n]*[:=]?[^\\S\\r\\n]*\\d+|v?\\d+\\.\\d+(?:\\.\\d+)?(?:[a-z]+\\d*)?(?!\\w|\\.\\d)))*(?:[,;|:=/()+&·•—–.!✓✔✅*-]|[^\\S\\r\\n])*\\r?$))[^\\n]*(?:\\r?\\n|\\Z)(?:[ \\t]*\\r?\\n)*){0,6}\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35824, Tolerances, cellule 2) : invariants, pas le texte de la source"
+    - id: c4_text
+      description: "Sortie de la cellule 4, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c6_text
+      description: "Sortie de la cellule 6, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c8_text
+      description: "Sortie de la cellule 8, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c10_text
+      description: "Sortie de la cellule 10, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c12_text
+      description: "Sortie de la cellule 12, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c13_text
+      description: "Sortie de la cellule 13, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c14_text
+      description: "Sortie de la cellule 14, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c15_text
+      description: "Sortie de la cellule 15, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text

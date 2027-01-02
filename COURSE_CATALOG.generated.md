@@ -9,23 +9,23 @@ pagetitle: "CoursIA Notebook Catalog"
 
 # CoursIA Notebook Catalog
 
-Total notebooks: 3048
+Total notebooks: 3084
 
 ## Status Summary
 
 - **BROKEN**: 2
-- **DEMO**: 337
+- **DEMO**: 346
 - **NO_CODE**: 1
-- **READY**: 2708
-- **TOTAL**: 3048
+- **READY**: 2735
+- **TOTAL**: 3084
 
 ## Technology Summary
 
-- **Python**: 1690
-- **.NET (C#)**: 797
-- **Rust**: 480
+- **Python**: 1699
+- **.NET (C#)**: 802
+- **Rust**: 502
 - **Lean 4**: 81
-- **TOTAL**: 3048
+- **TOTAL**: 3084
 
 | Technology | Kernel aliases |
 |---|---|
@@ -37,17 +37,17 @@ Total notebooks: 3048
 ## Maturity Summary
 
 - **ALPHA**: 106
-- **BETA**: 2830
-- **DRAFT**: 108
+- **BETA**: 2867
+- **DRAFT**: 107
 - **TEMPLATE**: 4
-- **TOTAL**: 3048
+- **TOTAL**: 3084
 
 ## Series / Sub-series Totals
 
 | Series | Sub-series | Notebooks |
 |--------|-----------|-----------|
 | GenAI | 00-GenAI-Environment | 10 |
-| GenAI | 3D | 12 |
+| GenAI | 3D | 14 |
 | GenAI | AgentFramework | 3 |
 | GenAI | Audio/01-Foundation | 5 |
 | GenAI | Audio/02-Advanced | 15 |
@@ -69,7 +69,7 @@ Total notebooks: 3048
 | GenAI | Image/02-Advanced | 5 |
 | GenAI | Image/03-Orchestration | 5 |
 | GenAI | Image/04-Applications | 7 |
-| GenAI | Image/05-History | 13 |
+| GenAI | Image/05-History | 14 |
 | GenAI | Integrations-DotNet | 1 |
 | GenAI | Integrations-DotNet/Aspire | 11 |
 | GenAI | Integrations-DotNet/CopilotSDK | 1 |
@@ -99,7 +99,7 @@ Total notebooks: 3048
 | GenAI | Security/RedTeam | 1 |
 | GenAI | Security/Tooling | 2 |
 | GenAI | SemanticKernel | 30 |
-| GenAI | Texte | 51 |
+| GenAI | Texte | 52 |
 | GenAI | Texte/TransformerVariants | 12 |
 | GenAI | Vibe-Coding/analyzers | 1 |
 | GenAI | Vibe-Coding/Claude-Code/notebooks | 5 |
@@ -121,10 +121,10 @@ Total notebooks: 3048
 | ML | AgentsDonnees/Day3-Data-Agents/Labs/Lab5-Viz-ML | 1 |
 | ML | AgentsDonnees/Day3-Data-Agents/Labs/Lab6-First-Agent | 1 |
 | ML | AgentsDonnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent | 1 |
-| ML | ApprentissageParRenforcement | 60 |
+| ML | ApprentissageParRenforcement | 62 |
 | ML | ApprentissageParRenforcement/PostTraining | 12 |
-| ML | ApprentissageProfond | 40 |
-| ML | ApprentissageSymbolique | 34 |
+| ML | ApprentissageProfond | 42 |
+| ML | ApprentissageSymbolique | 35 |
 | ML | DataScienceWithAgents/02-ML-Cours | 69 |
 | ML | ML.Net | 31 |
 | ML | OrchestrationAgents/Day4-Foundations | 2 |
@@ -140,8 +140,7 @@ Total notebooks: 3048
 | SymbolicAI | ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete | 9 |
 | SymbolicAI | ArgumentAnalysis/groupe-I2-contre-arguments-aspic | 1 |
 | SymbolicAI | Clips | 2 |
-| SymbolicAI | Lean | 76 |
-| SymbolicAI | Lean/Analyse | 50 |
+| SymbolicAI | Lean | 75 |
 | SymbolicAI | Planners/00-Environment | 1 |
 | SymbolicAI | Planners/01-Foundation | 9 |
 | SymbolicAI | Planners/02-Classical | 10 |
@@ -216,13 +215,13 @@ Total notebooks: 3048
 | QuantConnect | projects/TurnOfMonth | 1 |
 | QuantConnect | projects/VIX-TermStructure | 1 |
 | QuantConnect | Python | 89 |
-| GameTheory | Racine | 198 |
+| GameTheory | Racine | 199 |
 | GameTheory | Coalitions | 15 |
 | GameTheory | Dynamics | 33 |
 | GameTheory | Metajeux | 19 |
 | GameTheory | MultiAgentRL | 13 |
 | GameTheory | SocialChoice | 46 |
-| Sudoku | Racine | 69 |
+| Sudoku | Racine | 70 |
 | Probas | Racine | 1 |
 | Probas | Applications | 8 |
 | Probas | Applications/Marches | 4 |
@@ -249,31 +248,31 @@ Total notebooks: 3048
 | SciencesCalcul | Informatique/Cryptography | 5 |
 | SciencesCalcul | Informatique/InformationTheory | 19 |
 | SciencesCalcul | Informatique/SignalProcessing | 23 |
-| SciencesCalcul | Informatique/Verification | 11 |
+| SciencesCalcul | Informatique/Verification | 12 |
 | SciencesCalcul | Mathematiques | 3 |
 | SciencesCalcul | Mathematiques/AlgebreLineaire | 3 |
-| SciencesCalcul | Mathematiques/Analyse | 1 |
+| SciencesCalcul | Mathematiques/Analyse | 51 |
 | SciencesCalcul | Mathematiques/Galois | 5 |
 | SciencesCalcul | Mathematiques/Geometry | 17 |
-| SciencesCalcul | Mathematiques/Grothendieck | 24 |
+| SciencesCalcul | Mathematiques/Grothendieck | 25 |
 | SciencesCalcul | Mathematiques/Langlands | 13 |
-| SciencesCalcul | Mathematiques/Noeuds | 15 |
+| SciencesCalcul | Mathematiques/Noeuds | 17 |
 | SciencesCalcul | Mathematiques/Nombres | 4 |
 | SciencesCalcul | Mathematiques/Riemann200 | 34 |
 | SciencesCalcul | Mathematiques/Serre100 | 76 |
 | SciencesCalcul | Physique/Chaines | 49 |
 | SciencesCalcul | Physique/Constructeur | 13 |
 | SciencesCalcul | Physique/Echelles | 20 |
-| SciencesCalcul | Physique/InformationQuantique | 11 |
+| SciencesCalcul | Physique/InformationQuantique | 12 |
 | SciencesCalcul | Physique/Integrales | 13 |
 | SciencesCalcul | Physique/Jauge | 15 |
-| SciencesCalcul | Physique/Numerique | 6 |
-| SciencesCalcul | Physique/PhysiqueML | 20 |
+| SciencesCalcul | Physique/Numerique | 7 |
+| SciencesCalcul | Physique/PhysiqueML | 21 |
 | IIT | Racine | 16 |
-| IIT | ICT-Series | 104 |
-| IIT | ICT-Series/ICT-08-ValenceFieldsAndAnimats | 7 |
-| IIT | ICT-Series/ICT-11-Capstone-PhiFK | 25 |
-| IIT | ICT-Series/lentilles | 42 |
+| IIT | ICT-Series | 113 |
+| IIT | ICT-Series/ICT-08-ValenceFieldsAndAnimats | 9 |
+| IIT | ICT-Series/ICT-11-Capstone-PhiFK | 28 |
+| IIT | ICT-Series/lentilles | 45 |
 | CaseStudies | Racine | 3 |
 | CaseStudies | Audit-Algorithme/solution | 1 |
 | CaseStudies | Audit-Algorithme/student | 1 |
@@ -283,17 +282,17 @@ Total notebooks: 3048
 | CaseStudies | Planification-Oncologie/student | 1 |
 | CaseStudies | Reseau-Electrique-Intelligent/solution | 1 |
 | CaseStudies | Reseau-Electrique-Intelligent/student | 3 |
-| NLP | Racine | 23 |
+| NLP | Racine | 25 |
 | cross-series | AgentSystems | 10 |
 | cross-series | Evaluation-Livraison | 1 |
 | cross-series | matching-cv | 1 |
 | cross-series | NotionsInteractives | 1 |
 | cross-series | socle-metadata-driven | 2 |
-| **TOTAL** | | **3048** |
+| **TOTAL** | | **3084** |
 
 ## By Series
 
-### GenAI (387 notebooks) — BROKEN:2, DEMO:60, READY:325 | ALPHA:26, BETA:332, DRAFT:26, TEMPLATE:3
+### GenAI (391 notebooks) — BROKEN:2, DEMO:62, READY:327 | ALPHA:27, BETA:336, DRAFT:25, TEMPLATE:3
 
 #### 00-GenAI-Environment (10)
 
@@ -310,7 +309,7 @@ Total notebooks: 3048
 | 9 | [GenAIEnv-00-8-Admission-et-charge-partagee-Python.ipynb](MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-8-Admission-et-charge-partagee-Python.ipynb) | GenAI Environment 00-8 — Admission : la charge de… | Python3 | READY | BETA | — | — | 30min | po-2025 |
 | 10 | [GenAIEnv-00-9-File-de-reservation-et-equite-Python.ipynb](MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-9-File-de-reservation-et-equite-Python.ipynb) | GenAI Environment 00-9 — La file de réservation et… | Python3 | READY | BETA | — | — | 30min | po-2025 |
 
-#### 3D (12)
+#### 3D (14)
 
 | # | Notebook | Title | Kernel | Status | Maturity | Difficulté | Recherche | Duration | Owner |
 |---|----------|-------|--------|--------|----------|------------|----------|----------|-------|
@@ -326,6 +325,8 @@ Total notebooks: 3048
 | 10 | [Gen3D-11-Qualifier-un-MNT-SIG-Python.ipynb](MyIA.AI.Notebooks/GenAI/3D/Gen3D-11-Qualifier-un-MNT-SIG-Python.ipynb) | 3D-11 — Qualifier un MNT photogrammétrique avant… | Python 3 | READY | DRAFT | — | — | 15min | po-2025 |
 | 11 | [Gen3D-12-Perte-Equilibree-Voxel-Python.ipynb](MyIA.AI.Notebooks/GenAI/3D/Gen3D-12-Perte-Equilibree-Voxel-Python.ipynb) | 3D-12 — Perte équilibrée : pourquoi la… | Python 3 | READY | BETA | — | — | 15min | po-2025 |
 | 12 | [Gen3D-13-Jouet-64-Voxels-GPU-Python.ipynb](MyIA.AI.Notebooks/GenAI/3D/Gen3D-13-Jouet-64-Voxels-GPU-Python.ipynb) | 3D-13 — Le jouet 64³ sur GPU : l'effondrement… | Python 3 | READY | ALPHA | — | — | 45min | po-2025 |
+| 13 | [Gen3D-14-Dust-Sand3D-Programme-3D-Python.ipynb](MyIA.AI.Notebooks/GenAI/3D/Gen3D-14-Dust-Sand3D-Programme-3D-Python.ipynb) | 3D-14 — Dust et Sand3D : écrire un objet 3D comme… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
+| 14 | [Gen3D-15-OneCurve-GS-Basse-Lumiere-Python.ipynb](MyIA.AI.Notebooks/GenAI/3D/Gen3D-15-OneCurve-GS-Basse-Lumiere-Python.ipynb) | 3D-15 — OneCurve-GS : une courbe de tonalité… | Python3 | READY | BETA | — | — | 45min | po-2025 |
 
 #### AgentFramework (3)
 
@@ -538,7 +539,7 @@ Total notebooks: 3048
 | 2 | [Image-03-1-Multi-Model-Comparison-Python.ipynb](MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-1-Multi-Model-Comparison-Python.ipynb) | Comparaison Multi-Modèles : SDXL Lightning-4step,… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
 | 3 | [Image-03-2-Workflow-Orchestration-Python.ipynb](MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-2-Workflow-Orchestration-Python.ipynb) | Workflow Orchestration - Chaînage Multi-Modèles | Python 3 | READY | BETA | — | — | 45min | po-2025 |
 | 4 | [Image-03-4-VLM-Character-Design-Workflow-Python.ipynb](MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-4-VLM-Character-Design-Workflow-Python.ipynb) | Pipeline VLM in-graph : character design depuis… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
-| 5 | [Image-03-5-Cache-Features-LiteCa-Python.ipynb](MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-5-Cache-Features-LiteCa-Python.ipynb) | Cache de caractéristiques : accélérer le… | Python3 | READY | DRAFT | — | — | 45min | po-2025 |
+| 5 | [Image-03-5-Cache-Features-LiteCa-Python.ipynb](MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-5-Cache-Features-LiteCa-Python.ipynb) | Cache de caractéristiques : accélérer le… | Python3 | READY | ALPHA | — | — | 45min | po-2025 |
 
 #### Image/04-Applications (7)
 
@@ -552,7 +553,7 @@ Total notebooks: 3048
 | 6 | [Image-04-6-AesCode-Visual-Documents-Python.ipynb](MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-6-AesCode-Visual-Documents-Python.ipynb) | AesCode-8B — Documents visuels générés comme code | Python 3 | DEMO | BETA | — | — | 30min | po-2025 |
 | 7 | [Image-04-7-Description-Ecart-Humain-Python.ipynb](MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-7-Description-Ecart-Humain-Python.ipynb) | Décrire une image par une phrase : le modèle, la… | Python3 | READY | BETA | — | — | 30min | po-2025 |
 
-#### Image/05-History (13)
+#### Image/05-History (14)
 
 | # | Notebook | Title | Kernel | Status | Maturity | Difficulté | Recherche | Duration | Owner |
 |---|----------|-------|--------|--------|----------|------------|----------|----------|-------|
@@ -561,14 +562,15 @@ Total notebooks: 3048
 | 3 | [Image-05-0b-Demoscene-Intros-Procedurales-Python.ipynb](MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0b-Demoscene-Intros-Procedurales-Python.ipynb) | 05-0b — La démoscène : l'intro comme argument de… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
 | 4 | [Image-05-0c-Low-Complexity-Art-CSharp.ipynb](MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0c-Low-Complexity-Art-CSharp.ipynb) | 05-0c — Low-complexity art : la beauté comme… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
 | 5 | [Image-05-0c-Low-Complexity-Art-Python.ipynb](MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0c-Low-Complexity-Art-Python.ipynb) | 05-0c — Low-complexity art : la beauté comme… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
-| 6 | [Image-05-0d-Groupes-De-Frise-Python.ipynb](MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0d-Groupes-De-Frise-Python.ipynb) | Les 7 groupes de frieze — art génératif de… | Python3 | READY | BETA | — | — | 30min | po-2025 |
-| 7 | [Image-05-0e-MDL-Mesure-Unique-CSharp.ipynb](MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0e-MDL-Mesure-Unique-CSharp.ipynb) | 05-0e — Une seule règle pour mesurer la longueur… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
-| 8 | [Image-05-0e-MDL-Mesure-Unique-Python.ipynb](MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0e-MDL-Mesure-Unique-Python.ipynb) | 05-0e — Une seule règle pour mesurer la longueur… | Python 3 | READY | BETA | — | — | 15min | po-2025 |
-| 9 | [Image-05-0f-Groupes-De-Pavage-Python.ipynb](MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0f-Groupes-De-Pavage-Python.ipynb) | Les 17 groupes de pavage — fermer un groupe, lire… | Python3 | READY | BETA | — | — | 30min | po-2025 |
-| 10 | [Image-05-0g-Groupes-De-Rosace-Python.ipynb](MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0g-Groupes-De-Rosace-Python.ipynb) | 05-0g — Groupes de rosace : ce que le plan… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 11 | [Image-05-1-GANs-Portraits-Moment-NFT-Python.ipynb](MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-1-GANs-Portraits-Moment-NFT-Python.ipynb) | 05-1 — GANs : des portraits adversariaux au moment… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
-| 12 | [Image-05-2-DiscoDiffusion-CLIP-Guided-Diffusion-Python.ipynb](MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-2-DiscoDiffusion-CLIP-Guided-Diffusion-Python.ipynb) | 05-2 — DiscoDiffusion : la CLIP-guided diffusion… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
-| 13 | [Image-05-3-CLIPasso-Semantic-Sketching-Python.ipynb](MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-3-CLIPasso-Semantic-Sketching-Python.ipynb) | 05-3 — CLIPasso : le sketching sémantique par CLIP… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
+| 6 | [Image-05-0c-Low-Complexity-Art-Rust.ipynb](MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0c-Low-Complexity-Art-Rust.ipynb) | 05-0c — Low-complexity art : la beauté comme… | Rust | DEMO | BETA | — | — | 45min | po-2025 |
+| 7 | [Image-05-0d-Groupes-De-Frise-Python.ipynb](MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0d-Groupes-De-Frise-Python.ipynb) | Les 7 groupes de frieze — art génératif de… | Python3 | READY | BETA | — | — | 30min | po-2025 |
+| 8 | [Image-05-0e-MDL-Mesure-Unique-CSharp.ipynb](MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0e-MDL-Mesure-Unique-CSharp.ipynb) | 05-0e — Une seule règle pour mesurer la longueur… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
+| 9 | [Image-05-0e-MDL-Mesure-Unique-Python.ipynb](MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0e-MDL-Mesure-Unique-Python.ipynb) | 05-0e — Une seule règle pour mesurer la longueur… | Python 3 | READY | BETA | — | — | 15min | po-2025 |
+| 10 | [Image-05-0f-Groupes-De-Pavage-Python.ipynb](MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0f-Groupes-De-Pavage-Python.ipynb) | Les 17 groupes de pavage — fermer un groupe, lire… | Python3 | READY | BETA | — | — | 30min | po-2025 |
+| 11 | [Image-05-0g-Groupes-De-Rosace-Python.ipynb](MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0g-Groupes-De-Rosace-Python.ipynb) | 05-0g — Groupes de rosace : ce que le plan… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 12 | [Image-05-1-GANs-Portraits-Moment-NFT-Python.ipynb](MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-1-GANs-Portraits-Moment-NFT-Python.ipynb) | 05-1 — GANs : des portraits adversariaux au moment… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
+| 13 | [Image-05-2-DiscoDiffusion-CLIP-Guided-Diffusion-Python.ipynb](MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-2-DiscoDiffusion-CLIP-Guided-Diffusion-Python.ipynb) | 05-2 — DiscoDiffusion : la CLIP-guided diffusion… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
+| 14 | [Image-05-3-CLIPasso-Semantic-Sketching-Python.ipynb](MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-3-CLIPasso-Semantic-Sketching-Python.ipynb) | 05-3 — CLIPasso : le sketching sémantique par CLIP… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
 
 #### Integrations-DotNet (1)
 
@@ -853,7 +855,7 @@ Total notebooks: 3048
 | 29 | [SemanticKernel-91-Workbook-Template-Python.ipynb](MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-91-Workbook-Template-Python.ipynb) | Notebook de travail | Python 3 | READY | TEMPLATE | — | — | 15min | po-2025 |
 | 30 | [SemanticKernel-99-Notebook-Generated-Python.ipynb](MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-99-Notebook-Generated-Python.ipynb) | Analyse et classification sur Titanic | Python 3 | READY | BETA | — | — | 15min | po-2025 |
 
-#### Texte (51)
+#### Texte (52)
 
 | # | Notebook | Title | Kernel | Status | Maturity | Difficulté | Recherche | Duration | Owner |
 |---|----------|-------|--------|--------|----------|------------|----------|----------|-------|
@@ -883,31 +885,32 @@ Total notebooks: 3048
 | 24 | [Texte-10e-LLamaSharp_DotNet_BakeOff-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-10e-LLamaSharp_DotNet_BakeOff-Python.ipynb) | 10e. LLamaSharp : bake-off binding .NET de… | Python 3 | READY | ALPHA | — | — | 45min | po-2025 |
 | 25 | [Texte-10g-Speculative_Decoding-CSharp.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-10g-Speculative_Decoding-CSharp.ipynb) | 10g — Décodage spéculatif : le draft qui vérifie | .NET C# | READY | BETA | — | — | 30min | po-2025 |
 | 26 | [Texte-10g-Speculative_Decoding-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-10g-Speculative_Decoding-Python.ipynb) | 10g — Décodage spéculatif : le draft qui vérifie | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 27 | [Texte-10h-Roofline_Memory_Bandwidth-CSharp.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-10h-Roofline_Memory_Bandwidth-CSharp.ipynb) | 10h — Toit mémoire et bande passante : pourquoi le… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
-| 28 | [Texte-10h-Roofline_Memory_Bandwidth-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-10h-Roofline_Memory_Bandwidth-Python.ipynb) | 10h — Toit mémoire et bande passante : pourquoi le… | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2025 |
-| 29 | [Texte-11-Quantization-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-11-Quantization-Python.ipynb) | 11. Quantization | Python 3 | READY | BETA | — | — | 45min | po-2025 |
-| 30 | [Texte-11b-Materiel_Debit_Cout-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-11b-Materiel_Debit_Cout-Python.ipynb) | 11b. Matériel, coût, débit : ce que paie… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
-| 31 | [Texte-12-Test_Time_Scaling-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-12-Test_Time_Scaling-Python.ipynb) | 12. Test Time Scaling | Python 3 | READY | BETA | — | — | 45min | po-2025 |
-| 32 | [Texte-13-Agentic_Orchestration-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-13-Agentic_Orchestration-Python.ipynb) | 13. Orchestration agentique du test-time scaling | Python 3 | READY | BETA | — | — | 45min | po-2025 |
-| 33 | [Texte-13b-Agent_Evaluation-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-13b-Agent_Evaluation-Python.ipynb) | 13b — Évaluation d'agents : succès, coût, ablation… | Python 3 (coursia2) | READY | BETA | — | — | 30min | po-2025 |
-| 34 | [Texte-13c-Agent_Gouvernance-CSharp.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-13c-Agent_Gouvernance-CSharp.ipynb) | 13c — Gouverner une boucle d'outils :… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
-| 35 | [Texte-13c-Agent_Gouvernance-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-13c-Agent_Gouvernance-Python.ipynb) | 13c — Gouverner une boucle d'outils :… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
-| 36 | [Texte-14-Persistent_Memory-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-14-Persistent_Memory-Python.ipynb) | 14. Mémoire persistante pour le test-time scaling | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 37 | [Texte-14b-Paginated_Memory-CSharp.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-14b-Paginated_Memory-CSharp.ipynb) | 14b — Mémoire paginée d’agent | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
-| 38 | [Texte-14b-Paginated_Memory-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-14b-Paginated_Memory-Python.ipynb) | 14b. Mémoire paginee d'agent -- fenêtre glissante,… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 39 | [Texte-14b-Paginated_Memory-Rust.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-14b-Paginated_Memory-Rust.ipynb) | 14b. Mémoire paginee d'agent -- fenêtre glissante,… | Rust | READY | BETA | — | — | 30min | po-2025 |
-| 40 | [Texte-15-Tree_of_Thoughts_Search-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-15-Tree_of_Thoughts_Search-Python.ipynb) | 15. Tree-of-Thoughts sur de vrais problèmes de… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 41 | [Texte-16-Scaling_Test_Time_Compute-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-16-Scaling_Test_Time_Compute-Python.ipynb) | 16. Scaling du test-time compute (Snell 2024) | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 42 | [Texte-17-Native_Reasoning_vs_Scaling-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-17-Native_Reasoning_vs_Scaling-Python.ipynb) | 17. Modèles a raisonnement natif vs scaling du… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 43 | [Texte-18-Semantic_Kernel_Plugins-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-18-Semantic_Kernel_Plugins-Python.ipynb) | 18. Plugins Semantic Kernel pour le test-time… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 44 | [Texte-19-OWUI_Orchestration-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-19-OWUI_Orchestration-Python.ipynb) | 19. Orchestration et tâches planifiées avec Open… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 45 | [Texte-20-OWUI_Native_API-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-20-OWUI_Native_API-Python.ipynb) | 20. OWUI Native API — introspection REST et… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 46 | [Texte-21-LoRA_FineTuning-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-21-LoRA_FineTuning-Python.ipynb) | 21. Fine-tuning LoRA / QLoRA — Adapter un LLM sans… | Python (coursia-ml-training) | READY | DRAFT | — | — | 45min | po-2025 |
-| 47 | [Texte-22-Evaluating_Generated_Text-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-22-Evaluating_Generated_Text-Python.ipynb) | 22 — Évaluer les sorties générées : BLEU, ROUGE,… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
-| 48 | [Texte-22b-Profil_Cognitif_CHC-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-22b-Profil_Cognitif_CHC-Python.ipynb) | 22b — Profil cognitif d'un LLM : batterie CHC,… | Python (coursia-ml-training) | READY | BETA | — | — | 45min | po-2025 |
-| 49 | [Texte-22c-DSPy_Prompt_Compile-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-22c-DSPy_Prompt_Compile-Python.ipynb) | 22c. DSPy — du prompt écrit au prompt compilé | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 50 | [Texte-23-Du_Notebook_A_L_Application-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-23-Du_Notebook_A_L_Application-Python.ipynb) | 23. Du notebook a l'application - servir le RAG de… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
-| 51 | [Texte-24-Generative_Agents_MiniMonde-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-24-Generative_Agents_MiniMonde-Python.ipynb) | 24 — Agents génératifs : mémoire, réflexion et… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 27 | [Texte-10g-Speculative_Decoding-Rust.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-10g-Speculative_Decoding-Rust.ipynb) | 10g — Décodage spéculatif : le draft qui vérifie | Rust | DEMO | BETA | — | — | 30min | po-2025 |
+| 28 | [Texte-10h-Roofline_Memory_Bandwidth-CSharp.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-10h-Roofline_Memory_Bandwidth-CSharp.ipynb) | 10h — Toit mémoire et bande passante : pourquoi le… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
+| 29 | [Texte-10h-Roofline_Memory_Bandwidth-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-10h-Roofline_Memory_Bandwidth-Python.ipynb) | 10h — Toit mémoire et bande passante : pourquoi le… | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2025 |
+| 30 | [Texte-11-Quantization-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-11-Quantization-Python.ipynb) | 11. Quantization | Python 3 | READY | BETA | — | — | 45min | po-2025 |
+| 31 | [Texte-11b-Materiel_Debit_Cout-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-11b-Materiel_Debit_Cout-Python.ipynb) | 11b. Matériel, coût, débit : ce que paie… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
+| 32 | [Texte-12-Test_Time_Scaling-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-12-Test_Time_Scaling-Python.ipynb) | 12. Test Time Scaling | Python 3 | READY | BETA | — | — | 45min | po-2025 |
+| 33 | [Texte-13-Agentic_Orchestration-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-13-Agentic_Orchestration-Python.ipynb) | 13. Orchestration agentique du test-time scaling | Python 3 | READY | BETA | — | — | 45min | po-2025 |
+| 34 | [Texte-13b-Agent_Evaluation-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-13b-Agent_Evaluation-Python.ipynb) | 13b — Évaluation d'agents : succès, coût, ablation… | Python 3 (coursia2) | READY | BETA | — | — | 30min | po-2025 |
+| 35 | [Texte-13c-Agent_Gouvernance-CSharp.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-13c-Agent_Gouvernance-CSharp.ipynb) | 13c — Gouverner une boucle d'outils :… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
+| 36 | [Texte-13c-Agent_Gouvernance-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-13c-Agent_Gouvernance-Python.ipynb) | 13c — Gouverner une boucle d'outils :… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
+| 37 | [Texte-14-Persistent_Memory-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-14-Persistent_Memory-Python.ipynb) | 14. Mémoire persistante pour le test-time scaling | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 38 | [Texte-14b-Paginated_Memory-CSharp.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-14b-Paginated_Memory-CSharp.ipynb) | 14b — Mémoire paginée d’agent | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
+| 39 | [Texte-14b-Paginated_Memory-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-14b-Paginated_Memory-Python.ipynb) | 14b. Mémoire paginee d'agent -- fenêtre glissante,… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 40 | [Texte-14b-Paginated_Memory-Rust.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-14b-Paginated_Memory-Rust.ipynb) | 14b. Mémoire paginee d'agent -- fenêtre glissante,… | Rust | READY | BETA | — | — | 30min | po-2025 |
+| 41 | [Texte-15-Tree_of_Thoughts_Search-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-15-Tree_of_Thoughts_Search-Python.ipynb) | 15. Tree-of-Thoughts sur de vrais problèmes de… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 42 | [Texte-16-Scaling_Test_Time_Compute-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-16-Scaling_Test_Time_Compute-Python.ipynb) | 16. Scaling du test-time compute (Snell 2024) | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 43 | [Texte-17-Native_Reasoning_vs_Scaling-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-17-Native_Reasoning_vs_Scaling-Python.ipynb) | 17. Modèles a raisonnement natif vs scaling du… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 44 | [Texte-18-Semantic_Kernel_Plugins-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-18-Semantic_Kernel_Plugins-Python.ipynb) | 18. Plugins Semantic Kernel pour le test-time… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 45 | [Texte-19-OWUI_Orchestration-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-19-OWUI_Orchestration-Python.ipynb) | 19. Orchestration et tâches planifiées avec Open… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 46 | [Texte-20-OWUI_Native_API-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-20-OWUI_Native_API-Python.ipynb) | 20. OWUI Native API — introspection REST et… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 47 | [Texte-21-LoRA_FineTuning-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-21-LoRA_FineTuning-Python.ipynb) | 21. Fine-tuning LoRA / QLoRA — Adapter un LLM sans… | Python (coursia-ml-training) | READY | DRAFT | — | — | 45min | po-2025 |
+| 48 | [Texte-22-Evaluating_Generated_Text-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-22-Evaluating_Generated_Text-Python.ipynb) | 22 — Évaluer les sorties générées : BLEU, ROUGE,… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
+| 49 | [Texte-22b-Profil_Cognitif_CHC-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-22b-Profil_Cognitif_CHC-Python.ipynb) | 22b — Profil cognitif d'un LLM : batterie CHC,… | Python (coursia-ml-training) | READY | BETA | — | — | 45min | po-2025 |
+| 50 | [Texte-22c-DSPy_Prompt_Compile-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-22c-DSPy_Prompt_Compile-Python.ipynb) | 22c. DSPy — du prompt écrit au prompt compilé | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 51 | [Texte-23-Du_Notebook_A_L_Application-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-23-Du_Notebook_A_L_Application-Python.ipynb) | 23. Du notebook a l'application - servir le RAG de… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
+| 52 | [Texte-24-Generative_Agents_MiniMonde-Python.ipynb](MyIA.AI.Notebooks/GenAI/Texte/Texte-24-Generative_Agents_MiniMonde-Python.ipynb) | 24 — Agents génératifs : mémoire, réflexion et… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
 
 #### Texte/TransformerVariants (12)
 
@@ -1287,7 +1290,7 @@ Total notebooks: 3048
 | 29 | [Frontieres-13-Approximation-Guarantee-Audit-Python.ipynb](MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-13-Approximation-Guarantee-Audit-Python.ipynb) | Frontières-13 — Audit de garanties d'approximation… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
 | 30 | [Frontieres-13-Approximation-Guarantee-Audit-Rust.ipynb](MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-13-Approximation-Guarantee-Audit-Rust.ipynb) | Frontières-13 — Audit de garanties d'approximation… | Rust | DEMO | BETA | — | — | 30min | po-2025 |
 
-### ML (301 notebooks) — DEMO:24, READY:277 | ALPHA:7, BETA:291, DRAFT:3
+### ML (306 notebooks) — DEMO:25, READY:281 | ALPHA:7, BETA:296, DRAFT:3
 
 #### AgentsDonnees/Day1-Foundations/Labs (1)
 
@@ -1331,7 +1334,7 @@ Total notebooks: 3048
 |---|----------|-------|--------|--------|----------|------------|----------|----------|-------|
 | 1 | [AgD-07-Data-Analysis-Agent-Python.ipynb](MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent/AgD-07-Data-Analysis-Agent-Python.ipynb) | Lab 7 - Votre premier Agent Analyste de Données | Python 3 | READY | BETA | — | — | 30min | po-2023 |
 
-#### ApprentissageParRenforcement (60)
+#### ApprentissageParRenforcement (62)
 
 | # | Notebook | Title | Kernel | Status | Maturity | Difficulté | Recherche | Duration | Owner |
 |---|----------|-------|--------|--------|----------|------------|----------|----------|-------|
@@ -1339,62 +1342,64 @@ Total notebooks: 3048
 | 2 | [RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb) | Tutoriel Stable Baselines3 - Premiers pas | Python 3 | DEMO | BETA | — | — | 45min | po-2023 |
 | 3 | [RL-01b-Synthese-Logique-Bitwise-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-01b-Synthese-Logique-Bitwise-CSharp.ipynb) | Synthèse logique d'un contrôleur CartPole : le… | .Net-Csharp | READY | BETA | — | — | 1h | po-2023 |
 | 4 | [RL-01b-Synthese-Logique-Bitwise-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-01b-Synthese-Logique-Bitwise-Python.ipynb) | Synthese logique d'un controleur CartPole : le… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
-| 5 | [RL-01c-Distillation-Politique-Prolog-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-01c-Distillation-Politique-Prolog-Python.ipynb) | Distiller une politique RL en programme Prolog… | Python 3 | READY | BETA | — | — | 1h | po-2023 |
-| 6 | [RL-02-Wrappers-Sauvegarde-Callbacks-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-02-Wrappers-Sauvegarde-Callbacks-CSharp.ipynb) | Notebook 2 (jumeau C#) - Wrappers Gym, sauvegarde… | .Net-Csharp | READY | BETA | — | — | 45min | po-2023 |
-| 7 | [RL-02-Wrappers-Sauvegarde-Callbacks-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-02-Wrappers-Sauvegarde-Callbacks-Python.ipynb) | Notebook 2 – Wrappers Gym, Sauvegarde/Chargement,… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
-| 8 | [RL-03-Experience-Replay-HER-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-03-Experience-Replay-HER-CSharp.ipynb) | Notebook 3 (jumeau C#) — Hindsight Experience… | .Net-Csharp | READY | BETA | — | — | 45min | po-2023 |
-| 9 | [RL-03-Experience-Replay-HER-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-03-Experience-Replay-HER-Python.ipynb) | Notebook 3 – Hindsight Experience Replay (HER) :… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
-| 10 | [RL-04-Bandits-Manchots-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb) | RL-04 : Bandits Manchots et le Compromis… | .Net-Csharp | READY | BETA | — | — | 1h | po-2023 |
-| 11 | [RL-04-Bandits-Manchots-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb) | RL-04 : Bandits Manchots et le Compromis… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
-| 12 | [RL-04-Bandits-Manchots-Rust.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Rust.ipynb) | RL-04 : Bandits Manchots et le Compromis… | Rust | READY | BETA | — | — | 45min | po-2023 |
-| 13 | [RL-04b-Bandits-Terrain-Collectif-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04b-Bandits-Terrain-Collectif-CSharp.ipynb) | RL-04b : Bandits Manchots — le Terrain et le… | .Net-Csharp | READY | BETA | — | — | 45min | po-2023 |
-| 14 | [RL-04b-Bandits-Terrain-Collectif-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04b-Bandits-Terrain-Collectif-Python.ipynb) | RL-04b : Bandits Manchots -- le Terrain et le… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
-| 15 | [RL-05-MDP-Programmation-Dynamique-Q-Learning-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-05-MDP-Programmation-Dynamique-Q-Learning-CSharp.ipynb) | RL-05 : MDP, Programmation Dynamique et Q-Learning… | .Net-Csharp | DEMO | BETA | — | — | 1h30 | po-2023 |
-| 16 | [RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb) | RL-05 : MDP, Programmation Dynamique et Q-Learning… | Python 3 | READY | BETA | — | — | 1h | po-2023 |
-| 17 | [RL-06-DQN-Policy-Gradient-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06-DQN-Policy-Gradient-CSharp.ipynb) | RL-06 : Deep Q-Network (DQN) et Policy Gradient… | .Net-Csharp | READY | BETA | — | — | 45min | po-2023 |
-| 18 | [RL-06-DQN-Policy-Gradient-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06-DQN-Policy-Gradient-Python.ipynb) | RL-06 : Deep Q-Network (DQN) et Policy Gradient | Python 3 | READY | BETA | — | — | 45min | po-2023 |
-| 19 | [RL-06b-Actor-Critic-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06b-Actor-Critic-CSharp.ipynb) | RL-06b — Actor-Critic : unir valeur et politique | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
-| 20 | [RL-06b-Actor-Critic-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06b-Actor-Critic-Python.ipynb) | RL-06b - Actor-Critic : unir valeur et politique | Python 3 | READY | BETA | — | — | 30min | po-2023 |
-| 21 | [RL-06c-PPO-Depuis-Zero-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-CSharp.ipynb) | RL-06c — PPO depuis zéro | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
-| 22 | [RL-06c-PPO-Depuis-Zero-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-Python.ipynb) | PPO (Proximal Policy Optimization) depuis zero | Python 3 | READY | BETA | — | — | 30min | po-2023 |
-| 23 | [RL-06d-SAC-Depuis-Zero-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb) | SAC (Soft Actor-Critic) depuis zero | Python 3 | DEMO | BETA | — | — | 30min | po-2023 |
-| 24 | [RL-06e-GRPO-Depuis-Zero-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06e-GRPO-Depuis-Zero-Python.ipynb) | GRPO (Group Relative Policy Optimization) depuis… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
-| 25 | [RL-06f-SAC-Reel-Comparaison-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06f-SAC-Reel-Comparaison-Python.ipynb) | SAC reel : le marchepied mene a la bibliotheque | Python 3 | READY | BETA | — | — | 30min | po-2023 |
-| 26 | [RL-07-Apprentissage-Multi-Agent-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-07-Apprentissage-Multi-Agent-CSharp.ipynb) | RL-07 — Introduction à l’apprentissage multi-agent… | .NET (C#) | DEMO | BETA | — | — | 45min | po-2023 |
-| 27 | [RL-07-Apprentissage-Multi-Agent-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-07-Apprentissage-Multi-Agent-Python.ipynb) | RL-07 : Introduction a l'Apprentissage Multi-Agent | Python 3 | READY | BETA | — | — | 30min | po-2023 |
-| 28 | [RL-07b-Sur-Generalisation-Climbing-Game-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-07b-Sur-Generalisation-Climbing-Game-CSharp.ipynb) | RL-07b — Sur-généralisation relative dans le… | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
-| 29 | [RL-07b-Sur-Generalisation-Climbing-Game-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-07b-Sur-Generalisation-Climbing-Game-Python.ipynb) | RL-07b — Sur-généralisation relative dans le… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
-| 30 | [RL-07b-Sur-Generalisation-Climbing-Game-Rust.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-07b-Sur-Generalisation-Climbing-Game-Rust.ipynb) | RL-07b — Sur-généralisation relative dans le… | Rust | READY | BETA | — | — | 30min | po-2023 |
-| 31 | [RL-08-Dyna-Q-Planification-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-08-Dyna-Q-Planification-CSharp.ipynb) | RL-08 : Model-Based RL — Dyna-Q et planification | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
-| 32 | [RL-08-Dyna-Q-Planification-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-08-Dyna-Q-Planification-Python.ipynb) | RL-08 : Model-Based RL — Dyna-Q et planification | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2023 |
-| 33 | [RL-08-Dyna-Q-Planification-Rust.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-08-Dyna-Q-Planification-Rust.ipynb) | RL-08 : Model-Based RL — Dyna-Q et planification | Rust | READY | BETA | — | — | 30min | po-2023 |
-| 34 | [RL-09-RL-Offline-Behavior-Cloning-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-09-RL-Offline-Behavior-Cloning-CSharp.ipynb) | RL-09 : RL offline — Behavior Cloning et erreur… | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
-| 35 | [RL-09-RL-Offline-Behavior-Cloning-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-09-RL-Offline-Behavior-Cloning-Python.ipynb) | RL-09 : RL offline — Behavior Cloning et erreur… | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2023 |
-| 36 | [RL-09-RL-Offline-Behavior-Cloning-Rust.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-09-RL-Offline-Behavior-Cloning-Rust.ipynb) | RL-09 : RL offline — Behavior Cloning et erreur… | Rust | READY | BETA | — | — | 30min | po-2023 |
-| 37 | [RL-10-Reward-Shaping-Curriculum-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-10-Reward-Shaping-Curriculum-CSharp.ipynb) | RL-10 : Reward shaping et curriculum learning en… | .NET (C#) | READY | BETA | — | — | 30min | po-2023 |
-| 38 | [RL-10-Reward-Shaping-Curriculum-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-10-Reward-Shaping-Curriculum-Python.ipynb) | RL-10 : Reward Shaping et Curriculum Learning | Python 3 | READY | BETA | — | — | 30min | po-2023 |
-| 39 | [RL-10-Reward-Shaping-Curriculum-Rust.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-10-Reward-Shaping-Curriculum-Rust.ipynb) | RL-10 : Reward Shaping et Curriculum Learning | Rust | READY | BETA | — | — | 30min | po-2023 |
-| 40 | [RL-11-POMDP-Croyances-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-11-POMDP-Croyances-CSharp.ipynb) | RL-11 : POMDP - Partial Observability et Belief… | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
-| 41 | [RL-11-POMDP-Croyances-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-11-POMDP-Croyances-Python.ipynb) | RL-11 : POMDP - Partial Observability et Belief… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
-| 42 | [RL-11-POMDP-Croyances-Rust.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-11-POMDP-Croyances-Rust.ipynb) | RL-11 : POMDP - Partial Observability et Belief… | Rust | READY | BETA | — | — | 30min | po-2023 |
-| 43 | [RL-12-Distributional-RL-C51-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-12-Distributional-RL-C51-CSharp.ipynb) | RL-12 — Apprentissage par renforcement… | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
-| 44 | [RL-12-Distributional-RL-C51-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-12-Distributional-RL-C51-Python.ipynb) | RL-12 : Distributional RL — C51 (Categorical DQN)… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
-| 45 | [RL-13-Curiosite-RND-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-13-Curiosite-RND-CSharp.ipynb) | RL 13 - Exploration par curiosité : Random Network… | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
-| 46 | [RL-13-Curiosite-RND-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-13-Curiosite-RND-Python.ipynb) | RL 13 - Exploration par curiosité : Random Network… | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2023 |
-| 47 | [RL-14-RL-Hierarchique-Options-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-14-RL-Hierarchique-Options-CSharp.ipynb) | Hierarchical RL — l'Option framework de Sutton,… | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
-| 48 | [RL-14-RL-Hierarchique-Options-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-14-RL-Hierarchique-Options-Python.ipynb) | Hierarchical RL — l'Option framework de Sutton,… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
-| 49 | [RL-14-RL-Hierarchique-Options-Rust.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-14-RL-Hierarchique-Options-Rust.ipynb) | Hierarchical RL — l'Option framework de Sutton,… | Rust | READY | BETA | — | — | 45min | po-2023 |
-| 50 | [RL-15-GRPO-Comparatif-Multi-Graines-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-15-GRPO-Comparatif-Multi-Graines-Python.ipynb) | RL-15 — GRPO (Group Relative Policy Optimization)… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
-| 51 | [RL-16-Dream-RSI-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-16-Dream-RSI-CSharp.ipynb) | RL-16 : Dream-RSI — l'exploration comme code,… | .NET (C#) | DEMO | BETA | — | — | 45min | po-2023 |
-| 52 | [RL-16-Dream-RSI-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-16-Dream-RSI-Python.ipynb) | RL-16 : Dream-RSI — l'exploration comme code,… | Python 3 (ipykernel) | READY | BETA | — | — | 45min | po-2023 |
-| 53 | [RL-16-Dream-RSI-Rust.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-16-Dream-RSI-Rust.ipynb) | RL-16 : Dream-RSI — l'exploration comme code,… | Rust | DEMO | BETA | — | — | 45min | po-2023 |
-| 54 | [RL-17-Reward-Tampering-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-17-Reward-Tampering-CSharp.ipynb) | RL-17 : Manipulation de la récompense en C# | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
-| 55 | [RL-17-Reward-Tampering-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-17-Reward-Tampering-Python.ipynb) | RL 17 - Reward tampering : quand l'agent peut… | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2023 |
-| 56 | [RL-17-Reward-Tampering-Rust.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-17-Reward-Tampering-Rust.ipynb) | RL 17 - Reward tampering : quand l'agent peut… | Rust | READY | BETA | — | — | 30min | po-2023 |
-| 57 | [RL-18-Randomisation-Domaine-Sim-to-Real-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-18-Randomisation-Domaine-Sim-to-Real-Python.ipynb) | RL-18 — Du simulateur au réel : la randomisation… | Python 3 (ipykernel) | READY | BETA | — | — | 45min | po-2023 |
-| 58 | [RL-19-Auto-Jeu-AlphaZero-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-19-Auto-Jeu-AlphaZero-Python.ipynb) | RL 19 - Auto-jeu à la AlphaZero : quand le réseau… | Python 3 (ipykernel) | READY | BETA | — | — | 45min | po-2023 |
-| 59 | [RL-20-Capstone-PostTraining-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-20-Capstone-PostTraining-CSharp.ipynb) | Capstone (jumeau C#) — ce que la sous-série… | .NET (C#) | READY | BETA | — | — | 30min | po-2023 |
-| 60 | [RL-20-Capstone-PostTraining-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-20-Capstone-PostTraining-Python.ipynb) | Capstone — ce que la sous-série PostTraining… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
+| 5 | [RL-01b-Synthese-Logique-Bitwise-Rust.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-01b-Synthese-Logique-Bitwise-Rust.ipynb) | Synthese logique d'un controleur CartPole : le… | Rust | READY | BETA | — | — | 30min | po-2023 |
+| 6 | [RL-01c-Distillation-Politique-Prolog-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-01c-Distillation-Politique-Prolog-Python.ipynb) | Distiller une politique RL en programme Prolog… | Python 3 | READY | BETA | — | — | 1h | po-2023 |
+| 7 | [RL-02-Wrappers-Sauvegarde-Callbacks-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-02-Wrappers-Sauvegarde-Callbacks-CSharp.ipynb) | Notebook 2 (jumeau C#) - Wrappers Gym, sauvegarde… | .Net-Csharp | READY | BETA | — | — | 45min | po-2023 |
+| 8 | [RL-02-Wrappers-Sauvegarde-Callbacks-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-02-Wrappers-Sauvegarde-Callbacks-Python.ipynb) | Notebook 2 – Wrappers Gym, Sauvegarde/Chargement,… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
+| 9 | [RL-02-Wrappers-Sauvegarde-Callbacks-Rust.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-02-Wrappers-Sauvegarde-Callbacks-Rust.ipynb) | Notebook 2 (jumeau Rust) – Wrappers Gym,… | Rust | READY | BETA | — | — | 30min | po-2023 |
+| 10 | [RL-03-Experience-Replay-HER-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-03-Experience-Replay-HER-CSharp.ipynb) | Notebook 3 (jumeau C#) — Hindsight Experience… | .Net-Csharp | READY | BETA | — | — | 45min | po-2023 |
+| 11 | [RL-03-Experience-Replay-HER-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-03-Experience-Replay-HER-Python.ipynb) | Notebook 3 – Hindsight Experience Replay (HER) :… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
+| 12 | [RL-04-Bandits-Manchots-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb) | RL-04 : Bandits Manchots et le Compromis… | .Net-Csharp | READY | BETA | — | — | 1h | po-2023 |
+| 13 | [RL-04-Bandits-Manchots-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb) | RL-04 : Bandits Manchots et le Compromis… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
+| 14 | [RL-04-Bandits-Manchots-Rust.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Rust.ipynb) | RL-04 : Bandits Manchots et le Compromis… | Rust | READY | BETA | — | — | 45min | po-2023 |
+| 15 | [RL-04b-Bandits-Terrain-Collectif-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04b-Bandits-Terrain-Collectif-CSharp.ipynb) | RL-04b : Bandits Manchots — le Terrain et le… | .Net-Csharp | READY | BETA | — | — | 45min | po-2023 |
+| 16 | [RL-04b-Bandits-Terrain-Collectif-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04b-Bandits-Terrain-Collectif-Python.ipynb) | RL-04b : Bandits Manchots -- le Terrain et le… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
+| 17 | [RL-05-MDP-Programmation-Dynamique-Q-Learning-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-05-MDP-Programmation-Dynamique-Q-Learning-CSharp.ipynb) | RL-05 : MDP, Programmation Dynamique et Q-Learning… | .Net-Csharp | DEMO | BETA | — | — | 1h30 | po-2023 |
+| 18 | [RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb) | RL-05 : MDP, Programmation Dynamique et Q-Learning… | Python 3 | READY | BETA | — | — | 1h | po-2023 |
+| 19 | [RL-06-DQN-Policy-Gradient-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06-DQN-Policy-Gradient-CSharp.ipynb) | RL-06 : Deep Q-Network (DQN) et Policy Gradient… | .Net-Csharp | READY | BETA | — | — | 45min | po-2023 |
+| 20 | [RL-06-DQN-Policy-Gradient-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06-DQN-Policy-Gradient-Python.ipynb) | RL-06 : Deep Q-Network (DQN) et Policy Gradient | Python 3 | READY | BETA | — | — | 45min | po-2023 |
+| 21 | [RL-06b-Actor-Critic-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06b-Actor-Critic-CSharp.ipynb) | RL-06b — Actor-Critic : unir valeur et politique | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
+| 22 | [RL-06b-Actor-Critic-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06b-Actor-Critic-Python.ipynb) | RL-06b - Actor-Critic : unir valeur et politique | Python 3 | READY | BETA | — | — | 30min | po-2023 |
+| 23 | [RL-06c-PPO-Depuis-Zero-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-CSharp.ipynb) | RL-06c — PPO depuis zéro | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
+| 24 | [RL-06c-PPO-Depuis-Zero-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-Python.ipynb) | PPO (Proximal Policy Optimization) depuis zero | Python 3 | READY | BETA | — | — | 30min | po-2023 |
+| 25 | [RL-06d-SAC-Depuis-Zero-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb) | SAC (Soft Actor-Critic) depuis zero | Python 3 | DEMO | BETA | — | — | 30min | po-2023 |
+| 26 | [RL-06e-GRPO-Depuis-Zero-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06e-GRPO-Depuis-Zero-Python.ipynb) | GRPO (Group Relative Policy Optimization) depuis… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
+| 27 | [RL-06f-SAC-Reel-Comparaison-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06f-SAC-Reel-Comparaison-Python.ipynb) | SAC reel : le marchepied mene a la bibliotheque | Python 3 | READY | BETA | — | — | 30min | po-2023 |
+| 28 | [RL-07-Apprentissage-Multi-Agent-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-07-Apprentissage-Multi-Agent-CSharp.ipynb) | RL-07 — Introduction à l’apprentissage multi-agent… | .NET (C#) | DEMO | BETA | — | — | 45min | po-2023 |
+| 29 | [RL-07-Apprentissage-Multi-Agent-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-07-Apprentissage-Multi-Agent-Python.ipynb) | RL-07 : Introduction a l'Apprentissage Multi-Agent | Python 3 | READY | BETA | — | — | 30min | po-2023 |
+| 30 | [RL-07b-Sur-Generalisation-Climbing-Game-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-07b-Sur-Generalisation-Climbing-Game-CSharp.ipynb) | RL-07b — Sur-généralisation relative dans le… | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
+| 31 | [RL-07b-Sur-Generalisation-Climbing-Game-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-07b-Sur-Generalisation-Climbing-Game-Python.ipynb) | RL-07b — Sur-généralisation relative dans le… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
+| 32 | [RL-07b-Sur-Generalisation-Climbing-Game-Rust.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-07b-Sur-Generalisation-Climbing-Game-Rust.ipynb) | RL-07b — Sur-généralisation relative dans le… | Rust | READY | BETA | — | — | 30min | po-2023 |
+| 33 | [RL-08-Dyna-Q-Planification-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-08-Dyna-Q-Planification-CSharp.ipynb) | RL-08 : Model-Based RL — Dyna-Q et planification | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
+| 34 | [RL-08-Dyna-Q-Planification-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-08-Dyna-Q-Planification-Python.ipynb) | RL-08 : Model-Based RL — Dyna-Q et planification | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2023 |
+| 35 | [RL-08-Dyna-Q-Planification-Rust.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-08-Dyna-Q-Planification-Rust.ipynb) | RL-08 : Model-Based RL — Dyna-Q et planification | Rust | READY | BETA | — | — | 30min | po-2023 |
+| 36 | [RL-09-RL-Offline-Behavior-Cloning-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-09-RL-Offline-Behavior-Cloning-CSharp.ipynb) | RL-09 : RL offline — Behavior Cloning et erreur… | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
+| 37 | [RL-09-RL-Offline-Behavior-Cloning-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-09-RL-Offline-Behavior-Cloning-Python.ipynb) | RL-09 : RL offline — Behavior Cloning et erreur… | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2023 |
+| 38 | [RL-09-RL-Offline-Behavior-Cloning-Rust.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-09-RL-Offline-Behavior-Cloning-Rust.ipynb) | RL-09 : RL offline — Behavior Cloning et erreur… | Rust | READY | BETA | — | — | 30min | po-2023 |
+| 39 | [RL-10-Reward-Shaping-Curriculum-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-10-Reward-Shaping-Curriculum-CSharp.ipynb) | RL-10 : Reward shaping et curriculum learning en… | .NET (C#) | READY | BETA | — | — | 30min | po-2023 |
+| 40 | [RL-10-Reward-Shaping-Curriculum-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-10-Reward-Shaping-Curriculum-Python.ipynb) | RL-10 : Reward Shaping et Curriculum Learning | Python 3 | READY | BETA | — | — | 30min | po-2023 |
+| 41 | [RL-10-Reward-Shaping-Curriculum-Rust.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-10-Reward-Shaping-Curriculum-Rust.ipynb) | RL-10 : Reward Shaping et Curriculum Learning | Rust | READY | BETA | — | — | 30min | po-2023 |
+| 42 | [RL-11-POMDP-Croyances-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-11-POMDP-Croyances-CSharp.ipynb) | RL-11 : POMDP - Partial Observability et Belief… | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
+| 43 | [RL-11-POMDP-Croyances-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-11-POMDP-Croyances-Python.ipynb) | RL-11 : POMDP - Partial Observability et Belief… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
+| 44 | [RL-11-POMDP-Croyances-Rust.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-11-POMDP-Croyances-Rust.ipynb) | RL-11 : POMDP - Partial Observability et Belief… | Rust | READY | BETA | — | — | 30min | po-2023 |
+| 45 | [RL-12-Distributional-RL-C51-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-12-Distributional-RL-C51-CSharp.ipynb) | RL-12 — Apprentissage par renforcement… | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
+| 46 | [RL-12-Distributional-RL-C51-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-12-Distributional-RL-C51-Python.ipynb) | RL-12 : Distributional RL — C51 (Categorical DQN)… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
+| 47 | [RL-13-Curiosite-RND-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-13-Curiosite-RND-CSharp.ipynb) | RL 13 - Exploration par curiosité : Random Network… | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
+| 48 | [RL-13-Curiosite-RND-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-13-Curiosite-RND-Python.ipynb) | RL 13 - Exploration par curiosité : Random Network… | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2023 |
+| 49 | [RL-14-RL-Hierarchique-Options-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-14-RL-Hierarchique-Options-CSharp.ipynb) | Hierarchical RL — l'Option framework de Sutton,… | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
+| 50 | [RL-14-RL-Hierarchique-Options-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-14-RL-Hierarchique-Options-Python.ipynb) | Hierarchical RL — l'Option framework de Sutton,… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
+| 51 | [RL-14-RL-Hierarchique-Options-Rust.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-14-RL-Hierarchique-Options-Rust.ipynb) | Hierarchical RL — l'Option framework de Sutton,… | Rust | READY | BETA | — | — | 45min | po-2023 |
+| 52 | [RL-15-GRPO-Comparatif-Multi-Graines-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-15-GRPO-Comparatif-Multi-Graines-Python.ipynb) | RL-15 — GRPO (Group Relative Policy Optimization)… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
+| 53 | [RL-16-Dream-RSI-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-16-Dream-RSI-CSharp.ipynb) | RL-16 : Dream-RSI — l'exploration comme code,… | .NET (C#) | DEMO | BETA | — | — | 45min | po-2023 |
+| 54 | [RL-16-Dream-RSI-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-16-Dream-RSI-Python.ipynb) | RL-16 : Dream-RSI — l'exploration comme code,… | Python 3 (ipykernel) | READY | BETA | — | — | 45min | po-2023 |
+| 55 | [RL-16-Dream-RSI-Rust.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-16-Dream-RSI-Rust.ipynb) | RL-16 : Dream-RSI — l'exploration comme code,… | Rust | DEMO | BETA | — | — | 45min | po-2023 |
+| 56 | [RL-17-Reward-Tampering-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-17-Reward-Tampering-CSharp.ipynb) | RL-17 : Manipulation de la récompense en C# | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
+| 57 | [RL-17-Reward-Tampering-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-17-Reward-Tampering-Python.ipynb) | RL 17 - Reward tampering : quand l'agent peut… | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2023 |
+| 58 | [RL-17-Reward-Tampering-Rust.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-17-Reward-Tampering-Rust.ipynb) | RL 17 - Reward tampering : quand l'agent peut… | Rust | READY | BETA | — | — | 30min | po-2023 |
+| 59 | [RL-18-Randomisation-Domaine-Sim-to-Real-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-18-Randomisation-Domaine-Sim-to-Real-Python.ipynb) | RL-18 — Du simulateur au réel : la randomisation… | Python 3 (ipykernel) | READY | BETA | — | — | 45min | po-2023 |
+| 60 | [RL-19-Auto-Jeu-AlphaZero-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-19-Auto-Jeu-AlphaZero-Python.ipynb) | RL 19 - Auto-jeu à la AlphaZero : quand le réseau… | Python 3 (ipykernel) | READY | BETA | — | — | 45min | po-2023 |
+| 61 | [RL-20-Capstone-PostTraining-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-20-Capstone-PostTraining-CSharp.ipynb) | Capstone (jumeau C#) — ce que la sous-série… | .NET (C#) | READY | BETA | — | — | 30min | po-2023 |
+| 62 | [RL-20-Capstone-PostTraining-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-20-Capstone-PostTraining-Python.ipynb) | Capstone — ce que la sous-série PostTraining… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
 
 #### ApprentissageParRenforcement/PostTraining (12)
 
@@ -1413,7 +1418,7 @@ Total notebooks: 3048
 | 11 | [RLPT-03-Reward-Hacking-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/PostTraining/RLPT-03-Reward-Hacking-Python.ipynb) | RL Post-Training — 3 : Reward hacking — anatomie… | Python (coursia-ml-training) | READY | BETA | — | — | 45min | po-2023 |
 | 12 | [RLPT-04-DPO-Offline-contre-GRPO-Online-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/PostTraining/RLPT-04-DPO-Offline-contre-GRPO-Online-Python.ipynb) | RL Post-Training — 4 : DPO offline vs RL online —… | Python (coursia-ml-training) | READY | BETA | — | — | 45min | po-2023 |
 
-#### ApprentissageProfond (40)
+#### ApprentissageProfond (42)
 
 | # | Notebook | Title | Kernel | Status | Maturity | Difficulté | Recherche | Duration | Owner |
 |---|----------|-------|--------|--------|----------|------------|----------|----------|-------|
@@ -1441,24 +1446,26 @@ Total notebooks: 3048
 | 22 | [DL-06e-Modeles-Generatifs-Conditionnels-from-scratch-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-06e-Modeles-Generatifs-Conditionnels-from-scratch-Python.ipynb) | 3.6e — Génération conditionnelle et… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
 | 23 | [DL-06f-Espace-Latent-Autoencodeur-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-06f-Espace-Latent-Autoencodeur-Python.ipynb) | 3.6f — L'espace latent : ce que l'encodeur garde,… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
 | 24 | [DL-07-Distillation-Maitre-Eleve-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-07-Distillation-Maitre-Eleve-Python.ipynb) | 3.7 — Distillation maître-élève : transférer le… | Python 3 (coursia-ml-training) | READY | BETA | — | — | 1h | po-2023 |
-| 25 | [DL-08-Representations-Contrastives-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-08-Representations-Contrastives-Python.ipynb) | Représentations contrastives modernes — du… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
-| 26 | [DL-08a-Representations-Contrastives-From-Scratch-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-08a-Representations-Contrastives-From-Scratch-CSharp.ipynb) | Accrétion C# from scratch — représentations… | .Net-Csharp | DEMO | BETA | — | — | 45min | po-2023 |
-| 27 | [DL-08b-JEPA-Collapse-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-08b-JEPA-Collapse-Python.ipynb) | 3.8b — Comprendre l’effondrement des… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
-| 28 | [DL-09-Compression-Quantization-FP-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-09-Compression-Quantization-FP-Python.ipynb) | 3.9 — Quantization from scratch : formats… | coursia-ml-training | READY | BETA | — | — | 45min | po-2023 |
-| 29 | [DL-09b-Compression-Pruning-from-scratch-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-09b-Compression-Pruning-from-scratch-Python.ipynb) | 3.9b — Compression par élagage : le réseau amputé… | Python 3 | READY | BETA | — | — | 1h | po-2023 |
-| 30 | [DL-09c-Pruning-From-Scratch-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-09c-Pruning-From-Scratch-Python.ipynb) | 3.9c — Pruning from scratch sur CPU : le compagnon… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
-| 31 | [DL-09d-Quantization-INT8-Calibration-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-09d-Quantization-INT8-Calibration-Python.ipynb) | 3.9d — Quantification INT8 : calibration et… | coursia-ml-training | READY | BETA | — | — | 45min | po-2023 |
-| 32 | [DL-09e-Compression-SOTA-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-09e-Compression-SOTA-Python.ipynb) | 3.9e — Compression SOTA : quantization et élagage… | Python 3 | READY | BETA | — | — | 1h | po-2023 |
-| 33 | [DL-09g-Compression-Comparatif-A-vs-B-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-09g-Compression-Comparatif-A-vs-B-Python.ipynb) | 3.9g — Comparatif compression : from scratch (Bloc… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
-| 34 | [DL-10-Modeles-Generatifs-Diffusion-SOTA-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-10-Modeles-Generatifs-Diffusion-SOTA-Python.ipynb) | 3.10 — Le pendant SOTA : la bibliothèque diffusers… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
-| 35 | [DL-11-Budget-Memoire-Entrainement-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-11-Budget-Memoire-Entrainement-Python.ipynb) | 3.11 — Le budget mémoire d'un entraînement :… | Python 3 | READY | BETA | — | — | 1h | po-2023 |
-| 36 | [DL-12-Les-Collectives-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-12-Les-Collectives-Python.ipynb) | 3.12 — Les collectives : l'anneau à la main contre… | Python 3 (coursia-ml-training) | READY | BETA | — | — | 45min | po-2023 |
-| 37 | [DL-13-Decouper-le-Modele-DDP-ZeRO-FSDP-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-13-Decouper-le-Modele-DDP-ZeRO-FSDP-Python.ipynb) | 3.13 — Découper le modèle : DDP, ZeRO, FSDP — et… | Python 3 (coursia-ml-training) | DEMO | DRAFT | — | — | 45min | po-2023 |
-| 38 | [DL-13b-Deux-Cartes-Reelles-DDP-FSDP-nccl-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-13b-Deux-Cartes-Reelles-DDP-FSDP-nccl-Python.ipynb) | 3.13b — Deux vraies cartes : DDP et FSDP sous… | Python 3 | READY | DRAFT | — | — | 30min | po-2023 |
-| 39 | [DL-14-Debug-Entrainement-N-Apprend-Pas-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-14-Debug-Entrainement-N-Apprend-Pas-Python.ipynb) | 3.14 - Debogage d un entrainement qui tourne mais… | Python 3 | DEMO | BETA | — | — | 30min | po-2023 |
-| 40 | [DL-15-Reseau-Recurrent-a-la-Main-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-15-Reseau-Recurrent-a-la-Main-Python.ipynb) | 3.15 — Le réseau récurrent à la main : mémoire… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
+| 25 | [DL-08-Representations-Contrastives-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-08-Representations-Contrastives-CSharp.ipynb) | Représentations contrastives modernes — du… | .NET (C#) | DEMO | BETA | — | — | 45min | po-2023 |
+| 26 | [DL-08-Representations-Contrastives-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-08-Representations-Contrastives-Python.ipynb) | Représentations contrastives modernes — du… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
+| 27 | [DL-08a-Representations-Contrastives-From-Scratch-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-08a-Representations-Contrastives-From-Scratch-CSharp.ipynb) | Accrétion C# from scratch — représentations… | .Net-Csharp | DEMO | BETA | — | — | 45min | po-2023 |
+| 28 | [DL-08b-JEPA-Collapse-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-08b-JEPA-Collapse-Python.ipynb) | 3.8b — Comprendre l’effondrement des… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
+| 29 | [DL-09-Compression-Quantization-FP-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-09-Compression-Quantization-FP-Python.ipynb) | 3.9 — Quantization from scratch : formats… | coursia-ml-training | READY | BETA | — | — | 45min | po-2023 |
+| 30 | [DL-09b-Compression-Pruning-from-scratch-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-09b-Compression-Pruning-from-scratch-Python.ipynb) | 3.9b — Compression par élagage : le réseau amputé… | Python 3 | READY | BETA | — | — | 1h | po-2023 |
+| 31 | [DL-09c-Pruning-From-Scratch-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-09c-Pruning-From-Scratch-Python.ipynb) | 3.9c — Pruning from scratch sur CPU : le compagnon… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
+| 32 | [DL-09d-Quantization-INT8-Calibration-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-09d-Quantization-INT8-Calibration-Python.ipynb) | 3.9d — Quantification INT8 : calibration et… | coursia-ml-training | READY | BETA | — | — | 45min | po-2023 |
+| 33 | [DL-09e-Compression-SOTA-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-09e-Compression-SOTA-Python.ipynb) | 3.9e — Compression SOTA : quantization et élagage… | Python 3 | READY | BETA | — | — | 1h | po-2023 |
+| 34 | [DL-09g-Compression-Comparatif-A-vs-B-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-09g-Compression-Comparatif-A-vs-B-Python.ipynb) | 3.9g — Comparatif compression : from scratch (Bloc… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
+| 35 | [DL-10-Modeles-Generatifs-Diffusion-SOTA-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-10-Modeles-Generatifs-Diffusion-SOTA-Python.ipynb) | 3.10 — Le pendant SOTA : la bibliothèque diffusers… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
+| 36 | [DL-11-Budget-Memoire-Entrainement-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-11-Budget-Memoire-Entrainement-Python.ipynb) | 3.11 — Le budget mémoire d'un entraînement :… | Python 3 | READY | BETA | — | — | 1h | po-2023 |
+| 37 | [DL-12-Les-Collectives-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-12-Les-Collectives-Python.ipynb) | 3.12 — Les collectives : l'anneau à la main contre… | Python 3 (coursia-ml-training) | READY | BETA | — | — | 45min | po-2023 |
+| 38 | [DL-13-Decouper-le-Modele-DDP-ZeRO-FSDP-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-13-Decouper-le-Modele-DDP-ZeRO-FSDP-Python.ipynb) | 3.13 — Découper le modèle : DDP, ZeRO, FSDP — et… | Python 3 (coursia-ml-training) | DEMO | DRAFT | — | — | 45min | po-2023 |
+| 39 | [DL-13b-Deux-Cartes-Reelles-DDP-FSDP-nccl-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-13b-Deux-Cartes-Reelles-DDP-FSDP-nccl-Python.ipynb) | 3.13b — Deux vraies cartes : DDP et FSDP sous… | Python 3 | READY | DRAFT | — | — | 30min | po-2023 |
+| 40 | [DL-14-Debug-Entrainement-N-Apprend-Pas-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-14-Debug-Entrainement-N-Apprend-Pas-Python.ipynb) | 3.14 - Debogage d un entrainement qui tourne mais… | Python 3 | DEMO | BETA | — | — | 30min | po-2023 |
+| 41 | [DL-15-Reseau-Recurrent-a-la-Main-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-15-Reseau-Recurrent-a-la-Main-Python.ipynb) | 3.15 — Le réseau récurrent à la main : mémoire… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
+| 42 | [DL-16-Lois-d-Echelle-Transformeur-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-16-Lois-d-Echelle-Transformeur-Python.ipynb) | 3.16 — Lois d'échelle : mesurer un exposant, pas… | Python3 | READY | BETA | — | — | 45min | po-2023 |
 
-#### ApprentissageSymbolique (34)
+#### ApprentissageSymbolique (35)
 
 | # | Notebook | Title | Kernel | Status | Maturity | Difficulté | Recherche | Duration | Owner |
 |---|----------|-------|--------|--------|----------|------------|----------|----------|-------|
@@ -1482,94 +1489,95 @@ Total notebooks: 3048
 | 18 | [SL-08-KnowledgeGraphs-ILP-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-08-KnowledgeGraphs-ILP-Python.ipynb) | SL-08 - ILP Moderne et Knowledge Graphs | Python 3 | READY | BETA | — | — | 45min | po-2023 |
 | 19 | [SL-09-LLM-SymbolicLearning-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-09-LLM-SymbolicLearning-CSharp.ipynb) | SL-09 (C#) : LLMs et Apprentissage Symbolique -… | .NET (C#) | READY | BETA | — | — | 1h | po-2023 |
 | 20 | [SL-09-LLM-SymbolicLearning-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-09-LLM-SymbolicLearning-Python.ipynb) | SL-09 - LLMs et Apprentissage Symbolique :… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
-| 21 | [SL-10-ActiveAutomataLearning-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-CSharp.ipynb) | SL-10 --- Apprentissage Actif d'Automates (L*… | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
-| 22 | [SL-10-ActiveAutomataLearning-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Python.ipynb) | SL-10 --- Apprentissage Actif d'Automates (L*… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
-| 23 | [SL-10-ActiveAutomataLearning-Rust.ipynb](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb) | SL-10 --- Apprentissage Actif d'Automates (L*… | Rust | READY | BETA | — | — | 45min | po-2023 |
-| 24 | [SL-11-Capstone-NeuroSymbolic-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-11-Capstone-NeuroSymbolic-Python.ipynb) | SL-11 --- Capstone : un pipeline neuro-symbolique… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
-| 25 | [SL-12-DifferentiableLogicGateNetworks-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12-DifferentiableLogicGateNetworks-Python.ipynb) | SL-12 : Differentiable Logic Gate Networks | Python (difflogic-sl12) | READY | BETA | — | — | 45min | po-2023 |
-| 26 | [SL-12b-SpectralLogicSynthesis-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12b-SpectralLogicSynthesis-CSharp.ipynb) | SL-12b — Synthèse logique spectrale en C# | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
-| 27 | [SL-12b-SpectralLogicSynthesis-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12b-SpectralLogicSynthesis-Python.ipynb) | SL-12b : Synthèse logique spectrale — Fourier… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
-| 28 | [SL-12c-PavlovDLS-Reproduction-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12c-PavlovDLS-Reproduction-Python.ipynb) | SL-12c-PavlovDLS-Reproduction-Python — artefact… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
-| 29 | [SL-13-Discover-TPR-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-13-Discover-TPR-Python.ipynb) | SL-13 : DISCOVER léger — diagnostic de structure… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
-| 30 | [SL-13b-TPR-SAE-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-13b-TPR-SAE-Python.ipynb) | SL-13b : TPR x SAE — deux lectures des mêmes états… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
-| 31 | [SL-14-AIFeynman-Discover-Equations-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-14-AIFeynman-Discover-Equations-Python.ipynb) | SL-14 — AI Feynman : découvrir des équations | Python 3 | READY | BETA | — | — | 45min | po-2023 |
-| 32 | [SL-15-LearnedConjectures-Solver-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-15-LearnedConjectures-Solver-Python.ipynb) | SL-15 — Conjectures apprises pour un vérificateur… | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2023 |
-| 33 | [SL-16-ModelesMinimaux-ReseauxDeRegles-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-16-ModelesMinimaux-ReseauxDeRegles-Python.ipynb) | SL-16 — Modèles minimaux : apprendre avec des… | Python3 | READY | BETA | — | — | 45min | po-2023 |
-| 34 | [SL-17-ModelesMinimaux-EvolutionAdaptative-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-17-ModelesMinimaux-EvolutionAdaptative-Python.ipynb) | SL-17 — Modèles minimaux : l'évolution par… | Python3 | READY | BETA | — | — | 45min | po-2023 |
+| 21 | [SL-09-LLM-SymbolicLearning-Rust.ipynb](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-09-LLM-SymbolicLearning-Rust.ipynb) | SL-09 - LLMs et Apprentissage Symbolique :… | Rust | READY | BETA | — | — | 45min | po-2023 |
+| 22 | [SL-10-ActiveAutomataLearning-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-CSharp.ipynb) | SL-10 --- Apprentissage Actif d'Automates (L*… | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
+| 23 | [SL-10-ActiveAutomataLearning-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Python.ipynb) | SL-10 --- Apprentissage Actif d'Automates (L*… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
+| 24 | [SL-10-ActiveAutomataLearning-Rust.ipynb](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Rust.ipynb) | SL-10 --- Apprentissage Actif d'Automates (L*… | Rust | READY | BETA | — | — | 45min | po-2023 |
+| 25 | [SL-11-Capstone-NeuroSymbolic-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-11-Capstone-NeuroSymbolic-Python.ipynb) | SL-11 --- Capstone : un pipeline neuro-symbolique… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
+| 26 | [SL-12-DifferentiableLogicGateNetworks-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12-DifferentiableLogicGateNetworks-Python.ipynb) | SL-12 : Differentiable Logic Gate Networks | Python (difflogic-sl12) | READY | BETA | — | — | 45min | po-2023 |
+| 27 | [SL-12b-SpectralLogicSynthesis-CSharp.ipynb](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12b-SpectralLogicSynthesis-CSharp.ipynb) | SL-12b — Synthèse logique spectrale en C# | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
+| 28 | [SL-12b-SpectralLogicSynthesis-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12b-SpectralLogicSynthesis-Python.ipynb) | SL-12b : Synthèse logique spectrale — Fourier… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
+| 29 | [SL-12c-PavlovDLS-Reproduction-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12c-PavlovDLS-Reproduction-Python.ipynb) | SL-12c-PavlovDLS-Reproduction-Python — artefact… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
+| 30 | [SL-13-Discover-TPR-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-13-Discover-TPR-Python.ipynb) | SL-13 : DISCOVER léger — diagnostic de structure… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
+| 31 | [SL-13b-TPR-SAE-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-13b-TPR-SAE-Python.ipynb) | SL-13b : TPR x SAE — deux lectures des mêmes états… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
+| 32 | [SL-14-AIFeynman-Discover-Equations-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-14-AIFeynman-Discover-Equations-Python.ipynb) | SL-14 — AI Feynman : découvrir des équations | Python 3 | READY | BETA | — | — | 45min | po-2023 |
+| 33 | [SL-15-LearnedConjectures-Solver-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-15-LearnedConjectures-Solver-Python.ipynb) | SL-15 — Conjectures apprises pour un vérificateur… | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2023 |
+| 34 | [SL-16-ModelesMinimaux-ReseauxDeRegles-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-16-ModelesMinimaux-ReseauxDeRegles-Python.ipynb) | SL-16 — Modèles minimaux : apprendre avec des… | Python3 | READY | BETA | — | — | 45min | po-2023 |
+| 35 | [SL-17-ModelesMinimaux-EvolutionAdaptative-Python.ipynb](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-17-ModelesMinimaux-EvolutionAdaptative-Python.ipynb) | SL-17 — Modèles minimaux : l'évolution par… | Python3 | READY | BETA | — | — | 45min | po-2023 |
 
 #### DataScienceWithAgents/02-ML-Cours (69)
 
 | # | Notebook | Title | Kernel | Status | Maturity | Difficulté | Recherche | Duration | Owner |
 |---|----------|-------|--------|--------|----------|------------|----------|----------|-------|
-| 1 | [2.10-Optimisation-Hyperparametres.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.10-Optimisation-Hyperparametres.ipynb) | 2.10 — Optimisation d'hyperparamètres : grille,… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
-| 2 | [2.11-Regularisation-Sparse-LASSO.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb) | 2.11 — Régularisation sparse : LASSO (L1) vs Ridge… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
-| 3 | [2.11b-Proximal-Operators-From-Scratch-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11b-Proximal-Operators-From-Scratch-CSharp.ipynb) | 2.11b — Opérateurs proximaux : ISTA et FISTA | .NET (C#) | READY | BETA | — | — | 30min | po-2023 |
-| 4 | [2.11b-Proximal-Operators-From-Scratch.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11b-Proximal-Operators-From-Scratch.ipynb) | 2.11b — Operateurs proximaux : ISTA et FISTA from… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
-| 5 | [2.11c-Lasso-SOTA-Comparison.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11c-Lasso-SOTA-Comparison.ipynb) | 2.11c — Lasso SOTA : coordinate descent, LassoCV,… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
-| 6 | [2.11d-Optimisation-ADMM-From-Scratch-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11d-Optimisation-ADMM-From-Scratch-CSharp.ipynb) | 2.11d — ADMM pour le Lasso : consensus et proximal | .NET (C#) | READY | BETA | — | — | 30min | po-2023 |
-| 7 | [2.11d-Optimisation-ADMM-From-Scratch.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11d-Optimisation-ADMM-From-Scratch.ipynb) | 2.11d — ADMM from scratch : Lasso et contrainte… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
-| 8 | [2.11e-CVXPY-Optimisation-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11e-CVXPY-Optimisation-CSharp.ipynb) | 2.11e — CVXPY : le problème déclaré, le solveur… | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
-| 9 | [2.11e-CVXPY-Optimisation.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11e-CVXPY-Optimisation.ipynb) | 2.11e — CVXPY : le problème déclaré, le solveur… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
-| 10 | [2.11f-Comparaison-Optimisation-Convexe.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11f-Comparaison-Optimisation-Convexe.ipynb) | 2.11f — Comparaison from scratch / SOTA : le… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
-| 11 | [2.12-Donnees-Desequilibrees.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.12-Donnees-Desequilibrees.ipynb) | 2.12 — Données déséquilibrées : la courbe PR, les… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
-| 12 | [2.13-Analyse-Erreurs-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.13-Analyse-Erreurs-CSharp.ipynb) | 2.13 — Analyse d’erreurs d’un modèle entraîné en… | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
-| 13 | [2.13-Analyse-Erreurs.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.13-Analyse-Erreurs.ipynb) | 2.13 — Analyse d'erreurs : diagnostiquer un modèle… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
-| 14 | [2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb) | 2.14 — Explicabilité (XAI) : SHAP, LIME et… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
-| 15 | [2.14b-XAI-Shap-Attribution-Causal-Bridge.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.14b-XAI-Shap-Attribution-Causal-Bridge.ipynb) | 2.14b — SHAP et do-calculus : la jonction… | Python 3 (coursia-ml-training) | READY | BETA | — | — | 30min | po-2023 |
-| 16 | [2.15-Donnee-Comme-Responsabilite-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.15-Donnee-Comme-Responsabilite-Python.ipynb) | 2.15 — La donnée comme responsabilité : inférence… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
-| 17 | [2.16-FGD-Representations-Adaptatives-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.16-FGD-Representations-Adaptatives-Python.ipynb) | 2.16 — Descente de gradient fonctionnelle à… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
-| 18 | [MLC-01-Workflow-ML-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-01-Workflow-ML-Python.ipynb) | 2.1 — Le workflow d'apprentissage automatique | Python 3 | DEMO | BETA | — | — | 45min | po-2023 |
-| 19 | [MLC-02-Descente-de-gradient-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-CSharp.ipynb) | 2.2 — La descente de gradient : comment un modèle… | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
-| 20 | [MLC-02-Descente-de-gradient-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb) | 2.2 — La descente de gradient : comment un modèle… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
-| 21 | [MLC-02-Descente-de-gradient-Rust.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Rust.ipynb) | 2.2 — La descente de gradient : comment un modèle… | Rust | READY | BETA | — | — | 45min | po-2023 |
-| 22 | [MLC-03-Regression-lineaire-logistique-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-CSharp.ipynb) | 2.3 — Régression linéaire et régression logistique | .NET (C#) | DEMO | BETA | — | — | 1h | po-2023 |
-| 23 | [MLC-03-Regression-lineaire-logistique-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb) | 2.3 — Régression linéaire et régression logistique | Python 3 | DEMO | BETA | — | — | 45min | po-2023 |
-| 24 | [MLC-03-Regression-lineaire-logistique-Rust.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Rust.ipynb) | 2.3 — Régression linéaire et régression logistique… | Rust | READY | BETA | — | — | 45min | po-2023 |
-| 25 | [MLC-03b-Naive-Bayes-Generatif-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03b-Naive-Bayes-Generatif-CSharp.ipynb) | Naive Bayes génératif vs régression logistique… | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
-| 26 | [MLC-03b-Naive-Bayes-Generatif-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03b-Naive-Bayes-Generatif-Python.ipynb) | Naive Bayes génératif vs régression logistique… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
-| 27 | [MLC-03b-Naive-Bayes-Generatif-Rust.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03b-Naive-Bayes-Generatif-Rust.ipynb) | Naive Bayes génératif vs régression logistique… | Rust | READY | BETA | — | — | 30min | po-2023 |
-| 28 | [MLC-03c-Regression-Grande-Dimension-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-CSharp.ipynb) | Régression en grande dimension — quand p > n :… | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
-| 29 | [MLC-03c-Regression-Grande-Dimension-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-Python.ipynb) | Régression en grande dimension — quand p > n :… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
-| 30 | [MLC-03c-Regression-Grande-Dimension-Rust.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-Rust.ipynb) | 2.3c — Régression en grande dimension : quand p >… | Rust | READY | BETA | — | — | 30min | po-2023 |
-| 31 | [MLC-03d-Modele-Gaussien-LDA-QDA-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03d-Modele-Gaussien-LDA-QDA-CSharp.ipynb) | Modèle gaussien, frontière LDA / QDA | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
-| 32 | [MLC-03d-Modele-Gaussien-LDA-QDA-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03d-Modele-Gaussien-LDA-QDA-Python.ipynb) | Modèle gaussien, frontière LDA / QDA | Python 3 | READY | BETA | — | — | 30min | po-2023 |
-| 33 | [MLC-03d-Modele-Gaussien-LDA-QDA-Rust.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03d-Modele-Gaussien-LDA-QDA-Rust.ipynb) | Modèle gaussien, frontière LDA / QDA — version… | Rust | READY | BETA | — | — | 30min | po-2023 |
-| 34 | [MLC-04-Arbres-Forets-Ensembles-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-CSharp.ipynb) | 2.4 — Arbres de décision, forêts aléatoires et… | .NET (C#) | DEMO | BETA | — | — | 45min | po-2023 |
-| 35 | [MLC-04-Arbres-Forets-Ensembles-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb) | 2.4 — Arbres de décision, forêts aléatoires et… | Python 3 | DEMO | BETA | — | — | 45min | po-2023 |
-| 36 | [MLC-04-Arbres-Forets-Ensembles-Rust.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Rust.ipynb) | 2.4 — Arbres de décision, forêts aléatoires et… | Rust | READY | BETA | — | — | 30min | po-2023 |
-| 37 | [MLC-04b-AdaBoost-From-Scratch-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04b-AdaBoost-From-Scratch-CSharp.ipynb) | 2.4b — AdaBoost *from scratch* : booster des… | .NET (C#) | DEMO | BETA | — | — | 45min | po-2023 |
-| 38 | [MLC-04b-AdaBoost-From-Scratch-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04b-AdaBoost-From-Scratch-Python.ipynb) | 2.4b — AdaBoost *from scratch* : booster des… | Python 3 | DEMO | BETA | — | — | 45min | po-2023 |
-| 39 | [MLC-04b-AdaBoost-From-Scratch-Rust.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04b-AdaBoost-From-Scratch-Rust.ipynb) | 2.4b — AdaBoost *from scratch* : booster des… | Rust | READY | BETA | — | — | 30min | po-2023 |
-| 40 | [MLC-05-Biais-Variance-CV-ROC-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-CSharp.ipynb) | 2.5 — Biais, variance, validation croisée et… | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
-| 41 | [MLC-05-Biais-Variance-CV-ROC-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-Python.ipynb) | 2.5 — Biais, variance, validation croisée et… | Python 3 | DEMO | BETA | — | — | 45min | po-2023 |
-| 42 | [MLC-05b-Calibration-Probabilites-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-CSharp.ipynb) | 2.5b — C# — Calibration des probabilités :… | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
-| 43 | [MLC-05b-Calibration-Probabilites-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-Python.ipynb) | 2.5b — Calibration des probabilités : reliability… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
-| 44 | [MLC-05b-Calibration-Probabilites-Rust.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-Rust.ipynb) | 2.5b — Calibration des probabilités : reliability… | Rust | READY | BETA | — | — | 30min | po-2023 |
-| 45 | [MLC-05c-Equite-Sous-Groupes-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-CSharp.ipynb) | 2.5c — C# — Equite par sous-groupe : compromis… | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
-| 46 | [MLC-05c-Equite-Sous-Groupes-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-Python.ipynb) | 2.5c — Equite par sous-groupe : compromis… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
-| 47 | [MLC-05d-Derive-Distribution-Deploiement-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05d-Derive-Distribution-Deploiement-Python.ipynb) | 2.5d — Dérive de distribution au déploiement :… | Python 3.11 (coursia-drift) | READY | BETA | — | — | 45min | po-2023 |
-| 48 | [MLC-06-Clustering-KMeans-PCA-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-06-Clustering-KMeans-PCA-Python.ipynb) | 2.6 — Clustering (KMeans) et réduction de… | Python 3 | DEMO | BETA | — | — | 45min | po-2023 |
-| 49 | [MLC-06-Clustering-KMeans-PCA-Rust.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-06-Clustering-KMeans-PCA-Rust.ipynb) | 2.6 — Clustering (KMeans) et réduction de… | Rust | READY | BETA | — | — | 45min | po-2023 |
-| 50 | [MLC-07-Modeles-Non-Parametriques-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-CSharp.ipynb) | 2.7 — Modèles non paramétriques : SVM et k plus… | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
-| 51 | [MLC-07-Modeles-Non-Parametriques-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Python.ipynb) | 2.7 — Modèles non paramétriques : SVM et k plus… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
-| 52 | [MLC-07-Modeles-Non-Parametriques-Rust.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Rust.ipynb) | 2.7 — Modèles non paramétriques : SVM et k plus… | Rust | READY | BETA | — | — | 30min | po-2023 |
-| 53 | [MLC-07b-SMO-From-Scratch-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07b-SMO-From-Scratch-CSharp.ipynb) | 2.7b — SMO : SVM à marge souple, KKT et dualité | .NET (C#) | READY | BETA | — | — | 30min | po-2023 |
-| 54 | [MLC-07b-SMO-From-Scratch-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07b-SMO-From-Scratch-Python.ipynb) | 2.7b — SMO from scratch : SVM soft-margin, boucle… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
-| 55 | [MLC-07c-SVM-SOTA-Comparison-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07c-SVM-SOTA-Comparison-CSharp.ipynb) | 2.7c — LIBSVM sous l'interface SVC | .NET (C#) | READY | BETA | — | — | 30min | po-2023 |
-| 56 | [MLC-07c-SVM-SOTA-Comparison-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07c-SVM-SOTA-Comparison-Python.ipynb) | 2.7c — SVM SOTA : LIBSVM sous le capot de… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
-| 57 | [MLC-08-Theorie-PAC-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb) | 2.8 — Théorie de l'apprentissage : PAC et… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
-| 58 | [MLC-08b-Theorie-PAC-Lean.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb) | 2.8b - Théorie PAC en Lean : l'arc du lake… | Lean 4 (WSL) | READY | DRAFT | — | — | 30min | po-2023 |
-| 59 | [MLC-08c-Borne-Temoin-Concentration-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-CSharp.ipynb) | 2.8c — Borne + Témoin extrémal + Concentration :… | .NET (C#) | READY | BETA | — | — | 30min | po-2023 |
-| 60 | [MLC-08c-Borne-Temoin-Concentration-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb) | 2.8c — Borne + Témoin extrémal + Concentration :… | Python (coursia-ml-training) | READY | BETA | — | — | 15min | po-2023 |
-| 61 | [MLC-08d-Novikoff-Convergence-Lean.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb) | Novikoff : la convergence du perceptron, démontrée… | Lean 4 (WSL) | READY | BETA | — | — | 30min | po-2023 |
-| 62 | [MLC-09-Grokking-Generalisation-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb) | 2.9 — Grokking : la généralisation qui arrive en… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
-| 63 | [MLC-09b-GenEFT-Theorie-Effective-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09b-GenEFT-Theorie-Effective-Python.ipynb) | 2.9b — GenEFT : une théorie effective de la… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
-| 64 | [MLC-09c-Grokking-Diagrammes-Phases-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09c-Grokking-Diagrammes-Phases-Python.ipynb) | 2.9c — Grokking : le diagramme de phases | Python 3 | READY | BETA | — | — | 30min | po-2023 |
-| 65 | [MLC-09d-Features-Circulaires-Helice-Nombres-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09d-Features-Circulaires-Helice-Nombres-Python.ipynb) | 2.9d — Features circulaires et hélice des nombres | Python 3 (coursia-ml-training) | READY | BETA | — | — | 1h | po-2023 |
-| 66 | [MLC-09e-MIPS-Extraction-Programme-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09e-MIPS-Extraction-Programme-Python.ipynb) | 2.9e — MIPS : du réseau au programme | Python 3 | READY | BETA | — | — | 45min | po-2023 |
-| 67 | [MLC-09f-Grokking-Theorie-Effective-Lean.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09f-Grokking-Theorie-Effective-Lean.ipynb) | 2.9f - Théorie effective du grokking en Lean :… | Lean 4 (WSL) | READY | BETA | — | — | 30min | po-2023 |
-| 68 | [MLC-09g-Geometrie-de-la-Verite-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb) | 2.9g — La géométrie de la vérité : une direction… | coursia-ml-training | READY | BETA | — | — | 45min | po-2023 |
-| 69 | [MLC-09h-Grokking-Theoreme-Checkpoints-SAE-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09h-Grokking-Theoreme-Checkpoints-SAE-Python.ipynb) | 2.9h — Le théorème de R02 à l'épreuve :… | Coursia-Ml-Training | READY | BETA | — | — | 45min | po-2023 |
+| 1 | [MLC-01-Workflow-ML-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-01-Workflow-ML-Python.ipynb) | 2.1 — Le workflow d'apprentissage automatique | Python 3 | DEMO | BETA | — | — | 45min | po-2023 |
+| 2 | [MLC-02-Descente-de-gradient-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-CSharp.ipynb) | 2.2 — La descente de gradient : comment un modèle… | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
+| 3 | [MLC-02-Descente-de-gradient-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb) | 2.2 — La descente de gradient : comment un modèle… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
+| 4 | [MLC-02-Descente-de-gradient-Rust.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Rust.ipynb) | 2.2 — La descente de gradient : comment un modèle… | Rust | READY | BETA | — | — | 45min | po-2023 |
+| 5 | [MLC-03-Regression-lineaire-logistique-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-CSharp.ipynb) | 2.3 — Régression linéaire et régression logistique | .NET (C#) | DEMO | BETA | — | — | 1h | po-2023 |
+| 6 | [MLC-03-Regression-lineaire-logistique-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb) | 2.3 — Régression linéaire et régression logistique | Python 3 | DEMO | BETA | — | — | 45min | po-2023 |
+| 7 | [MLC-03-Regression-lineaire-logistique-Rust.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Rust.ipynb) | 2.3 — Régression linéaire et régression logistique… | Rust | READY | BETA | — | — | 45min | po-2023 |
+| 8 | [MLC-03b-Naive-Bayes-Generatif-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03b-Naive-Bayes-Generatif-CSharp.ipynb) | Naive Bayes génératif vs régression logistique… | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
+| 9 | [MLC-03b-Naive-Bayes-Generatif-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03b-Naive-Bayes-Generatif-Python.ipynb) | Naive Bayes génératif vs régression logistique… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
+| 10 | [MLC-03b-Naive-Bayes-Generatif-Rust.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03b-Naive-Bayes-Generatif-Rust.ipynb) | Naive Bayes génératif vs régression logistique… | Rust | READY | BETA | — | — | 30min | po-2023 |
+| 11 | [MLC-03c-Regression-Grande-Dimension-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-CSharp.ipynb) | Régression en grande dimension — quand p > n :… | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
+| 12 | [MLC-03c-Regression-Grande-Dimension-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-Python.ipynb) | Régression en grande dimension — quand p > n :… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
+| 13 | [MLC-03c-Regression-Grande-Dimension-Rust.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-Rust.ipynb) | 2.3c — Régression en grande dimension : quand p >… | Rust | READY | BETA | — | — | 30min | po-2023 |
+| 14 | [MLC-03d-Modele-Gaussien-LDA-QDA-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03d-Modele-Gaussien-LDA-QDA-CSharp.ipynb) | Modèle gaussien, frontière LDA / QDA | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
+| 15 | [MLC-03d-Modele-Gaussien-LDA-QDA-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03d-Modele-Gaussien-LDA-QDA-Python.ipynb) | Modèle gaussien, frontière LDA / QDA | Python 3 | READY | BETA | — | — | 30min | po-2023 |
+| 16 | [MLC-03d-Modele-Gaussien-LDA-QDA-Rust.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03d-Modele-Gaussien-LDA-QDA-Rust.ipynb) | Modèle gaussien, frontière LDA / QDA — version… | Rust | READY | BETA | — | — | 30min | po-2023 |
+| 17 | [MLC-04-Arbres-Forets-Ensembles-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-CSharp.ipynb) | 2.4 — Arbres de décision, forêts aléatoires et… | .NET (C#) | DEMO | BETA | — | — | 45min | po-2023 |
+| 18 | [MLC-04-Arbres-Forets-Ensembles-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb) | 2.4 — Arbres de décision, forêts aléatoires et… | Python 3 | DEMO | BETA | — | — | 45min | po-2023 |
+| 19 | [MLC-04-Arbres-Forets-Ensembles-Rust.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Rust.ipynb) | 2.4 — Arbres de décision, forêts aléatoires et… | Rust | READY | BETA | — | — | 30min | po-2023 |
+| 20 | [MLC-04b-AdaBoost-From-Scratch-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04b-AdaBoost-From-Scratch-CSharp.ipynb) | 2.4b — AdaBoost *from scratch* : booster des… | .NET (C#) | DEMO | BETA | — | — | 45min | po-2023 |
+| 21 | [MLC-04b-AdaBoost-From-Scratch-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04b-AdaBoost-From-Scratch-Python.ipynb) | 2.4b — AdaBoost *from scratch* : booster des… | Python 3 | DEMO | BETA | — | — | 45min | po-2023 |
+| 22 | [MLC-04b-AdaBoost-From-Scratch-Rust.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04b-AdaBoost-From-Scratch-Rust.ipynb) | 2.4b — AdaBoost *from scratch* : booster des… | Rust | READY | BETA | — | — | 30min | po-2023 |
+| 23 | [MLC-05-Biais-Variance-CV-ROC-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-CSharp.ipynb) | 2.5 — Biais, variance, validation croisée et… | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
+| 24 | [MLC-05-Biais-Variance-CV-ROC-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-Python.ipynb) | 2.5 — Biais, variance, validation croisée et… | Python 3 | DEMO | BETA | — | — | 45min | po-2023 |
+| 25 | [MLC-05b-Calibration-Probabilites-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-CSharp.ipynb) | 2.5b — C# — Calibration des probabilités :… | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
+| 26 | [MLC-05b-Calibration-Probabilites-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-Python.ipynb) | 2.5b — Calibration des probabilités : reliability… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
+| 27 | [MLC-05b-Calibration-Probabilites-Rust.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-Rust.ipynb) | 2.5b — Calibration des probabilités : reliability… | Rust | READY | BETA | — | — | 30min | po-2023 |
+| 28 | [MLC-05c-Equite-Sous-Groupes-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-CSharp.ipynb) | 2.5c — C# — Equite par sous-groupe : compromis… | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
+| 29 | [MLC-05c-Equite-Sous-Groupes-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-Python.ipynb) | 2.5c — Equite par sous-groupe : compromis… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
+| 30 | [MLC-05d-Derive-Distribution-Deploiement-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05d-Derive-Distribution-Deploiement-Python.ipynb) | 2.5d — Dérive de distribution au déploiement :… | Python 3.11 (coursia-drift) | READY | BETA | — | — | 45min | po-2023 |
+| 31 | [MLC-06-Clustering-KMeans-PCA-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-06-Clustering-KMeans-PCA-Python.ipynb) | 2.6 — Clustering (KMeans) et réduction de… | Python 3 | DEMO | BETA | — | — | 45min | po-2023 |
+| 32 | [MLC-06-Clustering-KMeans-PCA-Rust.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-06-Clustering-KMeans-PCA-Rust.ipynb) | 2.6 — Clustering (KMeans) et réduction de… | Rust | READY | BETA | — | — | 45min | po-2023 |
+| 33 | [MLC-07-Modeles-Non-Parametriques-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-CSharp.ipynb) | 2.7 — Modèles non paramétriques : SVM et k plus… | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
+| 34 | [MLC-07-Modeles-Non-Parametriques-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Python.ipynb) | 2.7 — Modèles non paramétriques : SVM et k plus… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
+| 35 | [MLC-07-Modeles-Non-Parametriques-Rust.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Rust.ipynb) | 2.7 — Modèles non paramétriques : SVM et k plus… | Rust | READY | BETA | — | — | 30min | po-2023 |
+| 36 | [MLC-07b-SMO-From-Scratch-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07b-SMO-From-Scratch-CSharp.ipynb) | 2.7b — SMO : SVM à marge souple, KKT et dualité | .NET (C#) | READY | BETA | — | — | 30min | po-2023 |
+| 37 | [MLC-07b-SMO-From-Scratch-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07b-SMO-From-Scratch-Python.ipynb) | 2.7b — SMO from scratch : SVM soft-margin, boucle… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
+| 38 | [MLC-07c-SVM-SOTA-Comparison-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07c-SVM-SOTA-Comparison-CSharp.ipynb) | 2.7c — LIBSVM sous l'interface SVC | .NET (C#) | READY | BETA | — | — | 30min | po-2023 |
+| 39 | [MLC-07c-SVM-SOTA-Comparison-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07c-SVM-SOTA-Comparison-Python.ipynb) | 2.7c — SVM SOTA : LIBSVM sous le capot de… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
+| 40 | [MLC-08-Theorie-PAC-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb) | 2.8 — Théorie de l'apprentissage : PAC et… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
+| 41 | [MLC-08b-Theorie-PAC-Lean.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb) | 2.8b - Théorie PAC en Lean : l'arc du lake… | Lean 4 (WSL) | READY | DRAFT | — | — | 30min | po-2023 |
+| 42 | [MLC-08c-Borne-Temoin-Concentration-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-CSharp.ipynb) | 2.8c — Borne + Témoin extrémal + Concentration :… | .NET (C#) | READY | BETA | — | — | 30min | po-2023 |
+| 43 | [MLC-08c-Borne-Temoin-Concentration-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb) | 2.8c — Borne + Témoin extrémal + Concentration :… | Python (coursia-ml-training) | READY | BETA | — | — | 15min | po-2023 |
+| 44 | [MLC-08d-Novikoff-Convergence-Lean.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb) | Novikoff : la convergence du perceptron, démontrée… | Lean 4 (WSL) | READY | BETA | — | — | 30min | po-2023 |
+| 45 | [MLC-09-Grokking-Generalisation-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb) | 2.9 — Grokking : la généralisation qui arrive en… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
+| 46 | [MLC-09b-GenEFT-Theorie-Effective-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09b-GenEFT-Theorie-Effective-Python.ipynb) | 2.9b — GenEFT : une théorie effective de la… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
+| 47 | [MLC-09c-Grokking-Diagrammes-Phases-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09c-Grokking-Diagrammes-Phases-Python.ipynb) | 2.9c — Grokking : le diagramme de phases | Python 3 | READY | BETA | — | — | 30min | po-2023 |
+| 48 | [MLC-09d-Features-Circulaires-Helice-Nombres-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09d-Features-Circulaires-Helice-Nombres-Python.ipynb) | 2.9d — Features circulaires et hélice des nombres | Python 3 (coursia-ml-training) | READY | BETA | — | — | 1h | po-2023 |
+| 49 | [MLC-09e-MIPS-Extraction-Programme-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09e-MIPS-Extraction-Programme-Python.ipynb) | 2.9e — MIPS : du réseau au programme | Python 3 | READY | BETA | — | — | 45min | po-2023 |
+| 50 | [MLC-09f-Grokking-Theorie-Effective-Lean.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09f-Grokking-Theorie-Effective-Lean.ipynb) | 2.9f - Théorie effective du grokking en Lean :… | Lean 4 (WSL) | READY | BETA | — | — | 30min | po-2023 |
+| 51 | [MLC-09g-Geometrie-de-la-Verite-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb) | 2.9g — La géométrie de la vérité : une direction… | coursia-ml-training | READY | BETA | — | — | 45min | po-2023 |
+| 52 | [MLC-09h-Grokking-Theoreme-Checkpoints-SAE-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09h-Grokking-Theoreme-Checkpoints-SAE-Python.ipynb) | 2.9h — Le théorème de R02 à l'épreuve :… | Coursia-Ml-Training | READY | BETA | — | — | 45min | po-2023 |
+| 53 | [MLC-10-Optimisation-Hyperparametres-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-10-Optimisation-Hyperparametres-Python.ipynb) | 2.10 — Optimisation d'hyperparamètres : grille,… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
+| 54 | [MLC-11-Regularisation-Sparse-LASSO-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-11-Regularisation-Sparse-LASSO-Python.ipynb) | 2.11 — Régularisation sparse : LASSO (L1) vs Ridge… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
+| 55 | [MLC-11b-Proximal-Operators-From-Scratch-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-11b-Proximal-Operators-From-Scratch-CSharp.ipynb) | 2.11b — Opérateurs proximaux : ISTA et FISTA | .NET (C#) | READY | BETA | — | — | 30min | po-2023 |
+| 56 | [MLC-11b-Proximal-Operators-From-Scratch-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-11b-Proximal-Operators-From-Scratch-Python.ipynb) | 2.11b — Operateurs proximaux : ISTA et FISTA from… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
+| 57 | [MLC-11c-Lasso-SOTA-Comparison-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-11c-Lasso-SOTA-Comparison-Python.ipynb) | 2.11c — Lasso SOTA : coordinate descent, LassoCV,… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
+| 58 | [MLC-11d-Optimisation-ADMM-From-Scratch-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-11d-Optimisation-ADMM-From-Scratch-CSharp.ipynb) | 2.11d — ADMM pour le Lasso : consensus et proximal | .NET (C#) | READY | BETA | — | — | 30min | po-2023 |
+| 59 | [MLC-11d-Optimisation-ADMM-From-Scratch-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-11d-Optimisation-ADMM-From-Scratch-Python.ipynb) | 2.11d — ADMM from scratch : Lasso et contrainte… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
+| 60 | [MLC-11e-CVXPY-Optimisation-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-11e-CVXPY-Optimisation-CSharp.ipynb) | 2.11e — CVXPY : le problème déclaré, le solveur… | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
+| 61 | [MLC-11e-CVXPY-Optimisation-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-11e-CVXPY-Optimisation-Python.ipynb) | 2.11e — CVXPY : le problème déclaré, le solveur… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
+| 62 | [MLC-11f-Comparaison-Optimisation-Convexe-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-11f-Comparaison-Optimisation-Convexe-Python.ipynb) | 2.11f — Comparaison from scratch / SOTA : le… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
+| 63 | [MLC-12-Donnees-Desequilibrees-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-12-Donnees-Desequilibrees-Python.ipynb) | 2.12 — Données déséquilibrées : la courbe PR, les… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
+| 64 | [MLC-13-Analyse-Erreurs-CSharp.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-13-Analyse-Erreurs-CSharp.ipynb) | 2.13 — Analyse d’erreurs d’un modèle entraîné en… | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
+| 65 | [MLC-13-Analyse-Erreurs-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-13-Analyse-Erreurs-Python.ipynb) | 2.13 — Analyse d'erreurs : diagnostiquer un modèle… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
+| 66 | [MLC-14-Explicabilite-SHAP-LIME-Contrefactuels-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-14-Explicabilite-SHAP-LIME-Contrefactuels-Python.ipynb) | 2.14 — Explicabilité (XAI) : SHAP, LIME et… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
+| 67 | [MLC-14b-XAI-Shap-Attribution-Causal-Bridge-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-14b-XAI-Shap-Attribution-Causal-Bridge-Python.ipynb) | 2.14b — SHAP et do-calculus : la jonction… | Python 3 (coursia-ml-training) | READY | BETA | — | — | 30min | po-2023 |
+| 68 | [MLC-15-Donnee-Comme-Responsabilite-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-15-Donnee-Comme-Responsabilite-Python.ipynb) | 2.15 — La donnée comme responsabilité : inférence… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
+| 69 | [MLC-16-FGD-Representations-Adaptatives-Python.ipynb](MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-16-FGD-Representations-Adaptatives-Python.ipynb) | 2.16 — Descente de gradient fonctionnelle à… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
 
 #### ML.Net (31)
 
@@ -1665,21 +1673,21 @@ Total notebooks: 3048
 | # | Notebook | Title | Kernel | Status | Maturity | Difficulté | Recherche | Duration | Owner |
 |---|----------|-------|--------|--------|----------|------------|----------|----------|-------|
 | 1 | [CV-01-Conv-NumPy-Torch-Allclose-CSharp.ipynb](MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-CSharp.ipynb) | 4.1 — Le neurone convolutif from scratch : kernel… | .NET (C#) | READY | BETA | — | — | 45min | po-2023 |
-| 2 | [CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb](MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb) | 4.1 — Le neurone convolutif from scratch : kernel… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
-| 3 | [CV-01-Conv-NumPy-Torch-Allclose-Rust.ipynb](MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-Rust.ipynb) | 4.1 — Le neurone convolutif from scratch : kernel… | Rust | READY | BETA | — | — | 30min | po-2023 |
-| 4 | [CV-02-ConvNet-Profonde-Residuelles-Python.ipynb](MyIA.AI.Notebooks/ML/Vision/CV-02-ConvNet-Profonde-Residuelles-Python.ipynb) | 4.2 — ConvNet profonde : pourquoi les résiduelles | Python 3 | READY | BETA | — | — | 45min | po-2023 |
+| 2 | [CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb](MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb) | CV-01 — Le neurone convolutif from scratch :… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
+| 3 | [CV-01-Conv-NumPy-Torch-Allclose-Rust.ipynb](MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-Rust.ipynb) | CV-01 — Le neurone convolutif from scratch :… | Rust | READY | BETA | — | — | 30min | po-2023 |
+| 4 | [CV-02-ConvNet-Profonde-Residuelles-Python.ipynb](MyIA.AI.Notebooks/ML/Vision/CV-02-ConvNet-Profonde-Residuelles-Python.ipynb) | CV-02 — ConvNet profonde : pourquoi les… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
 | 5 | [CV-02b-Lean-GradientFlow-Vanishing-Lean.ipynb](MyIA.AI.Notebooks/ML/Vision/CV-02b-Lean-GradientFlow-Vanishing-Lean.ipynb) | Le gradient qui s'évanouit, le gradient qui survit… | Lean 4 (WSL) | READY | BETA | — | — | 30min | po-2023 |
-| 6 | [CV-03-TransferLearning-ResNet-Python.ipynb](MyIA.AI.Notebooks/ML/Vision/CV-03-TransferLearning-ResNet-Python.ipynb) | 4.3 — Transfer learning : réutiliser un ResNet18… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
-| 7 | [CV-04-Detection-Anchor-From-Scratch-Python.ipynb](MyIA.AI.Notebooks/ML/Vision/CV-04-Detection-Anchor-From-Scratch-Python.ipynb) | 4.4 — Détection d'objets from scratch : la grille… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
-| 8 | [CV-04b-Detection-AnchorFree-From-Scratch-Python.ipynb](MyIA.AI.Notebooks/ML/Vision/CV-04b-Detection-AnchorFree-From-Scratch-Python.ipynb) | 4.4b — Détection d'objets anchor-free : le… | coursia-ml-training | READY | BETA | — | — | 45min | po-2023 |
-| 9 | [CV-04c-Detection-FocalLoss-From-Scratch-Python.ipynb](MyIA.AI.Notebooks/ML/Vision/CV-04c-Detection-FocalLoss-From-Scratch-Python.ipynb) | 4.4c — Détection d'objets from scratch : la Focal… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
-| 10 | [CV-05-Detection-SOTA-Torchvision-Python.ipynb](MyIA.AI.Notebooks/ML/Vision/CV-05-Detection-SOTA-Torchvision-Python.ipynb) | 4.5 — Détection SOTA : fine-tuner torchvision… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
-| 11 | [CV-05b-Detection-SOTA-Ultralytics-Python.ipynb](MyIA.AI.Notebooks/ML/Vision/CV-05b-Detection-SOTA-Ultralytics-Python.ipynb) | 4.5b — Détection SOTA : YOLO sous ultralytics, la… | Python 3 | DEMO | BETA | — | — | 45min | po-2023 |
-| 12 | [CV-05c-YOLOv5-Bench-Ultralytics-Python.ipynb](MyIA.AI.Notebooks/ML/Vision/CV-05c-YOLOv5-Bench-Ultralytics-Python.ipynb) | 4.5c — Bench yolov5nu sur le terrain du 4.4 (chunk… | Python (coursia-ml-training) | READY | BETA | — | — | 30min | po-2023 |
-| 13 | [CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb](MyIA.AI.Notebooks/ML/Vision/CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb) | 4.5d — Détection SOTA : un second wrapper,… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
-| 14 | [CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb](MyIA.AI.Notebooks/ML/Vision/CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb) | 4.6 — Détection SOTA : YOLO sous ultralytics,… | Python 3 (ipykernel) | READY | BETA | — | — | 45min | po-2023 |
-| 15 | [CV-06b-Detection-Adversarial-Camouflage-Python.ipynb](MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb) | 4.6b — Détection SOTA : le renversement — le… | Python 3 (ipykernel) | READY | BETA | — | — | 45min | po-2023 |
-| 16 | [CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb](MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb) | 4.6c — Du patch collé au vêtement porté : le… | Py310-Gpu | READY | BETA | — | — | 1h | po-2023 |
+| 6 | [CV-03-TransferLearning-ResNet-Python.ipynb](MyIA.AI.Notebooks/ML/Vision/CV-03-TransferLearning-ResNet-Python.ipynb) | CV-03 — Transfer learning : réutiliser un ResNet18… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
+| 7 | [CV-04-Detection-Anchor-From-Scratch-Python.ipynb](MyIA.AI.Notebooks/ML/Vision/CV-04-Detection-Anchor-From-Scratch-Python.ipynb) | CV-04 — Détection d'objets from scratch : la… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
+| 8 | [CV-04b-Detection-AnchorFree-From-Scratch-Python.ipynb](MyIA.AI.Notebooks/ML/Vision/CV-04b-Detection-AnchorFree-From-Scratch-Python.ipynb) | CV-04b — Détection d'objets anchor-free : le… | coursia-ml-training | READY | BETA | — | — | 45min | po-2023 |
+| 9 | [CV-04c-Detection-FocalLoss-From-Scratch-Python.ipynb](MyIA.AI.Notebooks/ML/Vision/CV-04c-Detection-FocalLoss-From-Scratch-Python.ipynb) | CV-04c — Détection d'objets from scratch : la… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
+| 10 | [CV-05-Detection-SOTA-Torchvision-Python.ipynb](MyIA.AI.Notebooks/ML/Vision/CV-05-Detection-SOTA-Torchvision-Python.ipynb) | CV-05 — Détection SOTA : fine-tuner torchvision… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
+| 11 | [CV-05b-Detection-SOTA-Ultralytics-Python.ipynb](MyIA.AI.Notebooks/ML/Vision/CV-05b-Detection-SOTA-Ultralytics-Python.ipynb) | CV-05b — Détection SOTA : YOLO sous ultralytics,… | Python 3 | DEMO | BETA | — | — | 45min | po-2023 |
+| 12 | [CV-05c-YOLOv5-Bench-Ultralytics-Python.ipynb](MyIA.AI.Notebooks/ML/Vision/CV-05c-YOLOv5-Bench-Ultralytics-Python.ipynb) | CV-05c — Bench yolov5nu sur le terrain du CV-04… | Python (coursia-ml-training) | READY | BETA | — | — | 30min | po-2023 |
+| 13 | [CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb](MyIA.AI.Notebooks/ML/Vision/CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb) | CV-05d — Détection SOTA : un second wrapper,… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
+| 14 | [CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb](MyIA.AI.Notebooks/ML/Vision/CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb) | CV-06 — Détection SOTA : YOLO sous ultralytics,… | Python 3 (ipykernel) | READY | BETA | — | — | 45min | po-2023 |
+| 15 | [CV-06b-Detection-Adversarial-Camouflage-Python.ipynb](MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb) | CV-06b — Détection SOTA : le renversement — le… | Python 3 (ipykernel) | READY | BETA | — | — | 45min | po-2023 |
+| 16 | [CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb](MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb) | CV-06c — Du patch collé au vêtement porté : le… | Py310-Gpu | READY | BETA | — | — | 1h | po-2023 |
 
 #### Vision/Scattering (4)
 
@@ -1690,7 +1698,7 @@ Total notebooks: 3048
 | 3 | [WS-02-Scattering-SOTA-Python.ipynb](MyIA.AI.Notebooks/ML/Vision/Scattering/WS-02-Scattering-SOTA-Python.ipynb) | WS-02 — Scattering SOTA : kymatio contre le moteur… | Python 3 | READY | BETA | — | — | 45min | po-2023 |
 | 4 | [WS-03-Synthese-Scattering-vs-ResNet-Python.ipynb](MyIA.AI.Notebooks/ML/Vision/Scattering/WS-03-Synthese-Scattering-vs-ResNet-Python.ipynb) | WS-03 — Synthèse : représentation construite vs… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
 
-### SymbolicAI (478 notebooks) — DEMO:40, READY:438 | ALPHA:16, BETA:455, DRAFT:7
+### SymbolicAI (427 notebooks) — DEMO:35, READY:392 | ALPHA:16, BETA:406, DRAFT:5
 
 #### Racine (1)
 
@@ -1807,7 +1815,7 @@ Total notebooks: 3048
 | 1 | [CLIPS-01-Regles-Exactes-Versus-Appartenance-Floue-Python.ipynb](MyIA.AI.Notebooks/SymbolicAI/Clips/CLIPS-01-Regles-Exactes-Versus-Appartenance-Floue-Python.ipynb) | Règles exactes vs appartenance floue | Python 3 (clipspy FuzzyCLIPS… | READY | BETA | — | — | 15min | po-2024 |
 | 2 | [CLIPS-02-Facteurs-De-Certitude-Python.ipynb](MyIA.AI.Notebooks/SymbolicAI/Clips/CLIPS-02-Facteurs-De-Certitude-Python.ipynb) | Facteurs de certitude : propager une confiance le… | Python 3 (clipspy FuzzyCLIPS… | READY | BETA | — | — | 30min | po-2024 |
 
-#### Lean (76)
+#### Lean (75)
 
 | # | Notebook | Title | Kernel | Status | Maturity | Difficulté | Recherche | Duration | Owner |
 |---|----------|-------|--------|--------|----------|------------|----------|----------|-------|
@@ -1886,62 +1894,6 @@ Total notebooks: 3048
 | 73 | [Lean-47-Ultrafiltres-Tao-Sheydvasser-Python.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-47-Ultrafiltres-Tao-Sheydvasser-Python.ipynb) | Lean-47 — Ultrafiltres : de Tao à Sheydvasser, et… | Python3 | READY | BETA | — | — | 30min | po-2024 |
 | 74 | [Lean-47-Ultrafiltres-Tao-Sheydvasser-Rust.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-47-Ultrafiltres-Tao-Sheydvasser-Rust.ipynb) | Lean-47 — Ultrafiltres : de Tao à Sheydvasser, et… | Rust | READY | BETA | — | — | 30min | po-2024 |
 | 75 | [Lean-48-MORPH-Compilateur-De-Proofs-Lean-Python.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-48-MORPH-Compilateur-De-Proofs-Lean-Python.ipynb) | Lean-48 — MORPH : compiler un proof-sketch vers… | Python3 | READY | BETA | — | — | 30min | po-2024 |
-| 76 | [Lean-49-Compacite-Premier-Ordre-Python.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-49-Compacite-Premier-Ordre-Python.ipynb) | Lean-49 — La compacité du premier ordre : ce… | Python3 | READY | BETA | — | — | 30min | po-2024 |
-
-#### Lean/Analyse (50)
-
-| # | Notebook | Title | Kernel | Status | Maturity | Difficulté | Recherche | Duration | Owner |
-|---|----------|-------|--------|--------|----------|------------|----------|----------|-------|
-| 1 | [ANALYSE-01-Sendov-Lean-Python.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-01-Sendov-Lean-Python.ipynb) | ANALYSE-01 : La Conjecture de Sendov (preuve L.… | Python 3 | READY | BETA | — | — | 30min | po-2024 |
-| 2 | [ANALYSE-02-Tao-Lean-Python.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-02-Tao-Lean-Python.ipynb) | ANALYSE-02 : Le manuel *Analysis I* de T. Tao en… | Python 3 | READY | BETA | — | — | 30min | po-2024 |
-| 3 | [ANALYSE-02b-Entropie-Shannon-CSharp.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-02b-Entropie-Shannon-CSharp.ipynb) | ANALYSE-02b : L'entropie de Shannon — la marche… | .NET (C#) | READY | BETA | — | — | 30min | po-2024 |
-| 4 | [ANALYSE-02b-Entropie-Shannon-Python.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-02b-Entropie-Shannon-Python.ipynb) | ANALYSE-02b : L'entropie de Shannon — la marche… | Python 3 | READY | BETA | — | — | 30min | po-2024 |
-| 5 | [ANALYSE-02b-Entropie-Shannon-Rust.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-02b-Entropie-Shannon-Rust.ipynb) | ANALYSE-02b : L'entropie de Shannon — la marche… | Rust | READY | BETA | — | — | 30min | po-2024 |
-| 6 | [ANALYSE-03-PFR-Lean.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-03-PFR-Lean.ipynb) | ANALYSE-03 : La conjecture de Freiman-Ruzsa… | Lean 4 (WSL) | READY | BETA | — | — | 30min | po-2024 |
-| 7 | [ANALYSE-04-PFR-Primitives-CSharp.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-04-PFR-Primitives-CSharp.ipynb) | ANALYSE-04 : Trois primitives de PFR, et l'endroit… | .NET (C#) | READY | BETA | — | — | 45min | po-2024 |
-| 8 | [ANALYSE-04-PFR-Primitives-Python.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb) | ANALYSE-04 : Trois primitives de PFR, et l'endroit… | Python 3 | READY | BETA | — | — | 30min | po-2024 |
-| 9 | [ANALYSE-04-PFR-Primitives-Rust.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-04-PFR-Primitives-Rust.ipynb) | ANALYSE-04 : Trois primitives de PFR, et l'endroit… | Rust | READY | BETA | — | — | 30min | po-2024 |
-| 10 | [ANALYSE-05-KLS-Lean-Python.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-05-KLS-Lean-Python.ipynb) | ANALYSE-05 : La conjecture KLS démontrée — digérer… | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2024 |
-| 11 | [ANALYSE-05b-KLS-Song-Zhang-O1-Python.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-05b-KLS-Song-Zhang-O1-Python.ipynb) | ANALYSE-05b - Le KLS constant est-il O(1) ? Le… | Python 3 | READY | BETA | — | — | 45min | po-2024 |
-| 12 | [ANALYSE-06-Sensibilite-2026-Lean-CSharp.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-06-Sensibilite-2026-Lean-CSharp.ipynb) | ANALYSE-06 : Sensibilité 2026 — Huang, le décideur… | .NET (C#) | READY | BETA | — | — | 45min | po-2024 |
-| 13 | [ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb) | ANALYSE-06 : Sensibilité 2026 — Huang, le décideur… | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2024 |
-| 14 | [ANALYSE-06-Sensibilite-2026-Lean-Python_en.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python_en.ipynb) | ANALYSE-06: Sensitivity 2026 — Huang, the refuting… | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2024 |
-| 15 | [ANALYSE-06-Sensibilite-2026-Lean-Rust.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Rust.ipynb) | ANALYSE-06 : Sensibilité 2026 — Huang, le décideur… | Rust | READY | BETA | — | — | 30min | po-2024 |
-| 16 | [ANALYSE-06b-Sensibilite-2026-Lean.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-06b-Sensibilite-2026-Lean.ipynb) | ANALYSE-06b — Sensibilité 2026 : notre lac face… | Lean 4 (WSL) | READY | BETA | — | — | 30min | po-2024 |
-| 17 | [ANALYSE-06b-Sensibilite-2026-Lean_en.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-06b-Sensibilite-2026-Lean_en.ipynb) | ANALYSE-06b — Sensitivity 2026: our lake facing… | Lean 4 (WSL) | READY | BETA | — | — | 30min | po-2024 |
-| 18 | [ANALYSE-07-Percolation-Critique-Lean.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-07-Percolation-Critique-Lean.ipynb) | ANALYSE-07 — Percolation critique et Ising sur… | Lean 4 (WSL) | READY | BETA | — | — | 30min | po-2024 |
-| 19 | [ANALYSE-07-Percolation-Critique-Lean_en.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-07-Percolation-Critique-Lean_en.ipynb) | ANALYSE-07 — Critical percolation and Ising on the… | Lean 4 (WSL) | READY | BETA | — | — | 30min | po-2024 |
-| 20 | [ANALYSE-08-Ramsey-VdW-CSharp.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-08-Ramsey-VdW-CSharp.ipynb) | ANALYSE-08 : Ramsey et van der Waerden —… | .NET (C#) | READY | BETA | — | — | 45min | po-2024 |
-| 21 | [ANALYSE-08-Ramsey-VdW-Python.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-08-Ramsey-VdW-Python.ipynb) | ANALYSE-08 : Ramsey et van der Waerden —… | Python 3 | READY | BETA | — | — | 30min | po-2024 |
-| 22 | [ANALYSE-08-Ramsey-VdW-Rust.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-08-Ramsey-VdW-Rust.ipynb) | ANALYSE-08 : Ramsey et van der Waerden —… | Rust | READY | BETA | — | — | 30min | po-2024 |
-| 23 | [ANALYSE-09-Tuilage-Aperiodique-CSharp.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-09-Tuilage-Aperiodique-CSharp.ipynb) | ANALYSE-09 : Un carreau de ℤ³ qui pave sans… | .NET (C#) | DEMO | BETA | — | — | 30min | po-2024 |
-| 24 | [ANALYSE-09-Tuilage-Aperiodique-Python.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-09-Tuilage-Aperiodique-Python.ipynb) | ANALYSE-09 : Un carreau de ℤ³ qui pave sans… | Python 3 | DEMO | BETA | — | — | 15min | po-2024 |
-| 25 | [ANALYSE-09-Tuilage-Aperiodique-Python_en.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-09-Tuilage-Aperiodique-Python_en.ipynb) | ANALYSE-09: A single tile of Z^3 that tiles… | Python 3 | DEMO | BETA | — | — | 15min | po-2024 |
-| 26 | [ANALYSE-09-Tuilage-Aperiodique-Rust.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-09-Tuilage-Aperiodique-Rust.ipynb) | ANALYSE-09 : Un carreau de ℤ³ qui pave sans… | Rust | DEMO | BETA | — | — | 15min | po-2024 |
-| 27 | [ANALYSE-10-Reflexion-Thurston-CSharp.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-10-Reflexion-Thurston-CSharp.ipynb) | ANALYSE-10 : Reflexion sur la these de W. P.… | .NET (C#) | DEMO | BETA | — | — | 30min | po-2024 |
-| 28 | [ANALYSE-10-Reflexion-Thurston-Python.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-10-Reflexion-Thurston-Python.ipynb) | ANALYSE-10 : Reflexion sur la these de W. P.… | Python 3 | READY | BETA | — | — | 15min | po-2024 |
-| 29 | [ANALYSE-11-Synthese-Transverse-Digestions-Python.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-11-Synthese-Transverse-Digestions-Python.ipynb) | ANALYSE-11 : Synthese transverse des pilotes de… | Python 3 | READY | BETA | — | — | 30min | po-2024 |
-| 30 | [ANALYSE-12-Comptage-Matching-Lean-CSharp.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-CSharp.ipynb) | ANALYSE-12 : Compter les couplages parfaits — le… | .NET (C#) | READY | BETA | — | — | 45min | po-2024 |
-| 31 | [ANALYSE-12-Comptage-Matching-Lean-Python.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) | ANALYSE-12 : Compter les couplages parfaits — le… | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2024 |
-| 32 | [ANALYSE-12-Comptage-Matching-Lean-Python_en.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python_en.ipynb) | ANALYSE-12: Counting perfect matchings — the… | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2024 |
-| 33 | [ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python.ipynb) | ANALYSE-13 — Lissage local de Sogge et Kakeya… | Python 3 (ipykernel) | READY | DRAFT | — | — | 30min | po-2024 |
-| 34 | [ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python_en.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python_en.ipynb) | ANALYSE-13 — Sogge local smoothing and Kakeya… | Python 3 (ipykernel) | READY | DRAFT | — | — | 30min | po-2024 |
-| 35 | [ANALYSE-14-Euler-Navier-Stokes-Python.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14-Euler-Navier-Stokes-Python.ipynb) | ANALYSE-14 : Euler et Navier–Stokes — capstone :… | Python 3 | READY | BETA | — | — | 15min | po-2024 |
-| 36 | [ANALYSE-14-Euler-Navier-Stokes-Rust.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14-Euler-Navier-Stokes-Rust.ipynb) | ANALYSE-14 : Euler et Navier–Stokes — capstone :… | Rust | READY | BETA | — | — | 15min | po-2024 |
-| 37 | [ANALYSE-14b-Lire-Ecoulement-CSharp.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14b-Lire-Ecoulement-CSharp.ipynb) | ANALYSE-14b : Euler et Navier–Stokes — lire… | .NET (C#) | READY | BETA | — | — | 30min | po-2024 |
-| 38 | [ANALYSE-14b-Lire-Ecoulement-Python.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14b-Lire-Ecoulement-Python.ipynb) | ANALYSE-14b : Euler et Navier–Stokes — lire… | Python 3 | READY | BETA | — | — | 30min | po-2024 |
-| 39 | [ANALYSE-14c-Certificats-Chaine-Euler-Python.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14c-Certificats-Chaine-Euler-Python.ipynb) | ANALYSE-14c : Euler et Navier–Stokes — les… | Python 3 | READY | BETA | — | — | 30min | po-2024 |
-| 40 | [ANALYSE-14d-Chronologie-Navier-Stokes-CSharp.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14d-Chronologie-Navier-Stokes-CSharp.ipynb) | ANALYSE-14d : Euler et Navier–Stokes — la… | .NET (C#) | READY | BETA | — | — | 30min | po-2024 |
-| 41 | [ANALYSE-14d-Chronologie-Navier-Stokes-Python.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14d-Chronologie-Navier-Stokes-Python.ipynb) | ANALYSE-14d : Euler et Navier–Stokes — la… | Python 3 | READY | BETA | — | — | 15min | po-2024 |
-| 42 | [ANALYSE-15-Pisot-Substitution-Conjecture-Python.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-15-Pisot-Substitution-Conjecture-Python.ipynb) | ANALYSE-15 : la conjecture de substitution Pisot —… | Python3 | READY | BETA | — | — | 30min | po-2024 |
-| 43 | [ANALYSE-15-Pisot-Substitution-Conjecture-Rust.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-15-Pisot-Substitution-Conjecture-Rust.ipynb) | ANALYSE-15 : la conjecture de substitution Pisot —… | Rust | READY | BETA | — | — | 30min | po-2024 |
-| 44 | [ANALYSE-16-Krzyz-Coefficient-Conjecture-Python.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-16-Krzyz-Coefficient-Conjecture-Python.ipynb) | ANALYSE-16 : la conjecture du coefficient de Krzyż… | Python3 | READY | BETA | — | — | 30min | po-2024 |
-| 45 | [ANALYSE-16-Krzyz-Coefficient-Conjecture-Rust.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-16-Krzyz-Coefficient-Conjecture-Rust.ipynb) | ANALYSE-16 : la conjecture du coefficient de Krzyż… | Rust | READY | BETA | — | — | 30min | po-2024 |
-| 46 | [ANALYSE-17-Digestion-Preuve-Generee-IA-Sous-Espace-Invariant-Python.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-17-Digestion-Preuve-Generee-IA-Sous-Espace-Invariant-Python.ipynb) | ANALYSE-17 : digérer une preuve générée par IA —… | Python3 | READY | BETA | — | — | 30min | po-2024 |
-| 47 | [ANALYSE-17-Digestion-Preuve-Generee-IA-Sous-Espace-Invariant-Rust.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-17-Digestion-Preuve-Generee-IA-Sous-Espace-Invariant-Rust.ipynb) | ANALYSE-17 : digérer une preuve générée par IA —… | Rust | READY | BETA | — | — | 30min | po-2024 |
-| 48 | [ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-Python.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-Python.ipynb) | ANALYSE-18 : Schwarz en dimension 3 — une… | Python 3.13.x (CPython… | READY | BETA | — | — | 30min | po-2024 |
-| 49 | [ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-Rust.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-Rust.ipynb) | ANALYSE-18 : Schwarz en dimension 3 — une… | Rust | READY | BETA | — | — | 30min | po-2024 |
-| 50 | [ANALYSE-20-Novikov-Conjecture-Python.ipynb](MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-20-Novikov-Conjecture-Python.ipynb) | ANALYSE-20 — La conjecture de Novikov pour tous… | Python3 | READY | BETA | — | — | 15min | po-2024 |
 
 #### Planners/00-Environment (1)
 
@@ -2268,7 +2220,7 @@ Total notebooks: 3048
 | 8 | [Tweety-02f-Modal-Zoo-Lean-Python.ipynb](MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02f-Modal-Zoo-Lean-Python.ipynb) | Tweety-02f — Le zoo modal : huit systèmes, une… | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2024 |
 | 9 | [Tweety-03-Advanced-Logics-CSharp.ipynb](MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-CSharp.ipynb) | Tweety-3 — Description Logics en C#/.NET (port… | .NET (C#) | READY | BETA | — | — | 45min | po-2024 |
 | 10 | [Tweety-03-Advanced-Logics-Python.ipynb](MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-Python.ipynb) | Logiques Avancees - DL, Modale, QBF, Conditional | Python 3 | READY | BETA | — | — | 45min | po-2024 |
-| 11 | [Tweety-03-Conditional-Logics-CSharp.ipynb](MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Conditional-Logics-CSharp.ipynb) | Tweety-3 — Conditional Logics en C#/.NET (port… | .NET (C#) | READY | BETA | — | — | 30min | po-2024 |
+| 11 | [Tweety-03-Conditional-Logics-CSharp.ipynb](MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Conditional-Logics-CSharp.ipynb) | Tweety-3 — Conditional Logics en C#/.NET (port… | .NET (C#) | READY | BETA | — | — | 45min | po-2024 |
 | 12 | [Tweety-03-Dung-CSharp.ipynb](MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Dung-CSharp.ipynb) | Tweety-3 — Argumentation abstraite de Dung en… | .NET (C#) | READY | BETA | — | — | 45min | po-2024 |
 | 13 | [Tweety-03-ModalLogic-CSharp.ipynb](MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-ModalLogic-CSharp.ipynb) | Tweety-3 Modal Logic en C#/.NET (port natif IKVM) | .NET (C#) | READY | BETA | — | — | 45min | po-2024 |
 | 14 | [Tweety-03-QBF-CSharp.ipynb](MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-QBF-CSharp.ipynb) | Tweety-3 - Quantified Boolean Formulas en C#/.NET… | .NET (C#) | READY | BETA | — | — | 30min | po-2024 |
@@ -2768,9 +2720,9 @@ Total notebooks: 3048
 | 88 | [QC-Py-Cloud-14-DualMomentum-Rust.ipynb](MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-14-DualMomentum-Rust.ipynb) | QC-Py-Cloud-14 — Dual Momentum : le choix des… | Rust | READY | BETA | — | — | 30min | po-2026 |
 | 89 | [QC-Py-Outils-01-Dataset-Workflow-Python.ipynb](MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Outils-01-Dataset-Workflow-Python.ipynb) | Workflow : Téléchargement et gestion des datasets | Python 3 | READY | ALPHA | — | — | 45min | po-2026 |
 
-### GameTheory (324 notebooks) — DEMO:30, READY:294 | ALPHA:10, BETA:311, DRAFT:3
+### GameTheory (325 notebooks) — DEMO:30, READY:295 | ALPHA:10, BETA:312, DRAFT:3
 
-#### Racine (198)
+#### Racine (199)
 
 | # | Notebook | Title | Kernel | Status | Maturity | Difficulté | Recherche | Duration | Owner |
 |---|----------|-------|--------|--------|----------|------------|----------|----------|-------|
@@ -2928,50 +2880,51 @@ Total notebooks: 3048
 | 152 | [GameTheory-14c-Jeux-Spatiaux-Cooperation-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-14c-Jeux-Spatiaux-Cooperation-Python.ipynb) | GameTheory-14c — Jeux spatiaux : la structure… | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2024 |
 | 153 | [GameTheory-14c-Jeux-Spatiaux-Cooperation-Rust.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-14c-Jeux-Spatiaux-Cooperation-Rust.ipynb) | GameTheory-14c — Jeux spatiaux : la structure… | Rust | READY | BETA | — | — | 30min | po-2024 |
 | 154 | [GameTheory-14d-Dilemme-Iteres-Axelrod-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-14d-Dilemme-Iteres-Axelrod-Python.ipynb) | Le dilemme itéré avec le moteur Axelrod | Python 3 | READY | BETA | — | — | 30min | po-2024 |
-| 155 | [GameTheory-15-CooperativeGames-CSharp.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-15-CooperativeGames-CSharp.ipynb) | GameTheory-15 — Jeux Coopératifs (Twin C#) | .NET (C#) | READY | BETA | — | — | 45min | po-2024 |
-| 156 | [GameTheory-15-CooperativeGames-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-15-CooperativeGames-Python.ipynb) | GameTheory-15-CooperativeGames-Python | Python 3 (ipykernel) | READY | BETA | — | — | 45min | po-2024 |
-| 157 | [GameTheory-15-CooperativeGames-Rust.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-15-CooperativeGames-Rust.ipynb) | GameTheory-15-CooperativeGames-Rust | Rust | READY | BETA | — | — | 1h | po-2024 |
-| 158 | [GameTheory-15b-Lean-CooperativeGames-Lean.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-15b-Lean-CooperativeGames-Lean.ipynb) | GameTheory 15b - Jeux Cooperatifs en Lean :… | Lean 4 (WSL) | READY | BETA | — | — | 45min | po-2024 |
-| 159 | [GameTheory-15d-Shapley-Groupes-CSharp.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-15d-Shapley-Groupes-CSharp.ipynb) | GameTheory 15d - Valeur de Shapley de groupe :… | .NET (C#) | READY | BETA | — | — | 1h | po-2024 |
-| 160 | [GameTheory-15d-Shapley-Groupes-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-15d-Shapley-Groupes-Python.ipynb) | GameTheory 15d - Valeur de Shapley de groupe :… | Python 3 | READY | BETA | — | — | 45min | po-2024 |
-| 161 | [GameTheory-15d-Shapley-Groupes-Rust.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-15d-Shapley-Groupes-Rust.ipynb) | GameTheory 15d - Valeur de Shapley de groupe :… | Rust | READY | BETA | — | — | 45min | po-2024 |
-| 162 | [GameTheory-15f-CoalitionGauche2024-CSharp.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-15f-CoalitionGauche2024-CSharp.ipynb) | GameTheory 15f - La coalition de gauche (2024) :… | .NET (C#) | DEMO | BETA | — | — | 45min | po-2024 |
-| 163 | [GameTheory-15f-CoalitionGauche2024-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-15f-CoalitionGauche2024-Python.ipynb) | GameTheory 15f - La coalition de gauche (2024) :… | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2024 |
-| 164 | [GameTheory-15f-CoalitionGauche2024-Rust.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-15f-CoalitionGauche2024-Rust.ipynb) | GameTheory 15f - La coalition de gauche (2024) :… | Rust | READY | BETA | — | — | 30min | po-2024 |
-| 165 | [GameTheory-15g-Capstone-Coalitions-CSharp.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb) | GameTheory-15g : Capstone — la sous-série… | .NET (C#) | READY | BETA | — | — | 45min | po-2024 |
-| 166 | [GameTheory-15g-Capstone-Coalitions-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb) | GameTheory-15g : Capstone — la sous-série… | Python3 | READY | BETA | — | — | 30min | po-2024 |
-| 167 | [GameTheory-16-MechanismDesign-CSharp.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-CSharp.ipynb) | GameTheory-16-MechanismDesign-Python (C#) | .NET (C#) | READY | BETA | — | — | 30min | po-2024 |
-| 168 | [GameTheory-16-MechanismDesign-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-Python.ipynb) | GameTheory-16 : Théorie des Mécanismes et Principe… | Python 3 | READY | BETA | — | — | 45min | po-2024 |
-| 169 | [GameTheory-16-MechanismDesign-Rust.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-Rust.ipynb) | GameTheory-16 : Théorie des Mécanismes et Principe… | Rust | READY | BETA | — | — | 45min | po-2024 |
-| 170 | [GameTheory-16b-Automated-Mechanism-Design-CSharp.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16b-Automated-Mechanism-Design-CSharp.ipynb) | GameTheory-16b : Automated Mechanism Design (AMD) | .NET (C#) | DEMO | BETA | — | — | 30min | po-2024 |
-| 171 | [GameTheory-16b-Automated-Mechanism-Design-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16b-Automated-Mechanism-Design-Python.ipynb) | GameTheory-16b : Automated Mechanism Design (AMD) | Python 3 | READY | BETA | — | — | 15min | po-2024 |
-| 172 | [GameTheory-16b-Automated-Mechanism-Design-Rust.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16b-Automated-Mechanism-Design-Rust.ipynb) | GameTheory-16b : Automated Mechanism Design (AMD) | Rust | DEMO | BETA | — | — | 15min | po-2024 |
-| 173 | [GameTheory-16c-Extraction-de-Revenu-DSIC-IR-CSharp.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16c-Extraction-de-Revenu-DSIC-IR-CSharp.ipynb) | GameTheory-16c : La dimension paiement que le… | .NET (C#) | READY | BETA | — | — | 30min | po-2024 |
-| 174 | [GameTheory-16c-Extraction-de-Revenu-DSIC-IR-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16c-Extraction-de-Revenu-DSIC-IR-Python.ipynb) | GameTheory-16c : La dimension paiement que le… | Python 3 | READY | BETA | — | — | 15min | po-2024 |
-| 175 | [GameTheory-16c-Extraction-de-Revenu-DSIC-IR-Rust.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16c-Extraction-de-Revenu-DSIC-IR-Rust.ipynb) | GameTheory-16c (Rust) : La dimension paiement que… | Rust | READY | BETA | — | — | 15min | po-2024 |
-| 176 | [GameTheory-16d-LLM-Players-Othman-Sandholm-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16d-LLM-Players-Othman-Sandholm-Python.ipynb) | GameTheory-16d : Pilote — joueurs LLM hétérogènes… | Python 3 | READY | BETA | — | — | 45min | po-2024 |
-| 177 | [GameTheory-16e-Populations-Othman-Sandholm-CSharp.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16e-Populations-Othman-Sandholm-CSharp.ipynb) | GameTheory-16e : Populations Othman-Sandholm —… | .NET (C#) | DEMO | BETA | — | — | 45min | po-2024 |
-| 178 | [GameTheory-16e-Populations-Othman-Sandholm-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16e-Populations-Othman-Sandholm-Python.ipynb) | GameTheory-16e : Populations Othman-Sandholm —… | Python 3 | DEMO | BETA | — | — | 45min | po-2024 |
-| 179 | [GameTheory-16h-Cooperation-LLM-CSharp.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16h-Cooperation-LLM-CSharp.ipynb) | GameTheory-16h : Coopération entre agents —… | .NET C# | READY | BETA | — | — | 45min | po-2024 |
-| 180 | [GameTheory-16h-Cooperation-LLM-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16h-Cooperation-LLM-Python.ipynb) | GameTheory-16h : Coopération LLM — protocole… | Python 3 | READY | BETA | — | — | 30min | po-2024 |
-| 181 | [GameTheory-16h-Cooperation-LLM-Rust.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16h-Cooperation-LLM-Rust.ipynb) | GameTheory-16h : Coopération LLM — protocole… | Rust | DEMO | BETA | — | — | 30min | po-2024 |
-| 182 | [GameTheory-16j-Screening-Loyer-Information-CSharp.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-CSharp.ipynb) | GameTheory 16j — Screening et loyer d'information | .NET (C#) | READY | BETA | — | — | 30min | po-2024 |
-| 183 | [GameTheory-16j-Screening-Loyer-Information-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-Python.ipynb) | GameTheory 16j — Screening et loyer d'information | Python 3 | READY | BETA | — | — | 30min | po-2024 |
-| 184 | [GameTheory-16j-Screening-Loyer-Information-Rust.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-Rust.ipynb) | GameTheory 16j — Screening et loyer d'information | Rust | READY | BETA | — | — | 30min | po-2024 |
-| 185 | [GameTheory-16k-Theorie-des-Encheres-Myerson-CSharp.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16k-Theorie-des-Encheres-Myerson-CSharp.ipynb) | GameTheory 16k — Théorie des enchères : le prix… | .NET (C#) | READY | BETA | — | — | 30min | po-2024 |
-| 186 | [GameTheory-16k-Theorie-des-Encheres-Myerson-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16k-Theorie-des-Encheres-Myerson-Python.ipynb) | GameTheory 16k — Théorie des enchères : le prix… | Python 3 | READY | BETA | — | — | 30min | po-2024 |
-| 187 | [GameTheory-16k-Theorie-des-Encheres-Myerson-Rust.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16k-Theorie-des-Encheres-Myerson-Rust.ipynb) | GameTheory 16k — Théorie des enchères : le prix… | Rust | READY | BETA | — | — | 30min | po-2024 |
-| 188 | [GameTheory-16l-Capstone-Choix-Social-CSharp.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-CSharp.ipynb) | GameTheory-16l : Capstone — la sous-série… | .NET (C#) | READY | BETA | — | — | 45min | po-2024 |
-| 189 | [GameTheory-16l-Capstone-Choix-Social-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-Python.ipynb) | GameTheory-16l : Capstone — la sous-série… | Python 3 | READY | BETA | — | — | 30min | po-2024 |
-| 190 | [GameTheory-16l-Capstone-Choix-Social-Rust.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-Rust.ipynb) | GameTheory-16l : Capstone — la sous-série… | Rust | READY | BETA | — | — | 30min | po-2024 |
-| 191 | [GameTheory-17-MultiAgent-RL-CSharp.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL-CSharp.ipynb) | GameTheory-17 (C#) : Multi-Agent Reinforcement… | .NET (C#) | READY | BETA | — | — | 45min | po-2024 |
-| 192 | [GameTheory-17-MultiAgent-RL-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL-Python.ipynb) | GameTheory-17 : Apprentissage par Renforcement… | Python (GameTheory WSL +… | READY | BETA | — | — | 30min | po-2024 |
-| 193 | [GameTheory-17-MultiAgent-RL-Rust.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL-Rust.ipynb) | GameTheory-17 : Apprentissage par Renforcement… | Rust | READY | BETA | — | — | 45min | po-2024 |
-| 194 | [GameTheory-18c-Humour-Banc-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-18c-Humour-Banc-Python.ipynb) | GameTheory-18c : Banc de calibration — humour,… | Python 3 (ipykernel) | READY | BETA | — | — | 1h | po-2024 |
-| 195 | [GameTheory-22-Jeux-Stochastiques-Shapley-CSharp.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-22-Jeux-Stochastiques-Shapley-CSharp.ipynb) | GameTheory-22 — Jeux stochastiques : la valeur… | .NET (C#) | READY | BETA | — | — | 45min | po-2024 |
-| 196 | [GameTheory-22-Jeux-Stochastiques-Shapley-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-22-Jeux-Stochastiques-Shapley-Python.ipynb) | GameTheory-22 : Jeux stochastiques — la valeur… | Python 3 | READY | BETA | — | — | 30min | po-2024 |
-| 197 | [GameTheory-22-Jeux-Stochastiques-Shapley-Rust.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-22-Jeux-Stochastiques-Shapley-Rust.ipynb) | GameTheory-22 (Rust) — Jeux stochastiques : la… | Rust | DEMO | BETA | — | — | 30min | po-2024 |
-| 198 | [GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb) | GameTheory-23 : Trouver des failles légales —… | Python 3 | READY | BETA | — | — | 30min | po-2024 |
+| 155 | [GameTheory-14e-Analyse-Axelrod-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-14e-Analyse-Axelrod-Python.ipynb) | GameTheory-14e — Empreintes de stratégies dans le… | Python3 | READY | BETA | — | — | 15min | po-2024 |
+| 156 | [GameTheory-15-CooperativeGames-CSharp.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-15-CooperativeGames-CSharp.ipynb) | GameTheory-15 — Jeux Coopératifs (Twin C#) | .NET (C#) | READY | BETA | — | — | 45min | po-2024 |
+| 157 | [GameTheory-15-CooperativeGames-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-15-CooperativeGames-Python.ipynb) | GameTheory-15-CooperativeGames-Python | Python 3 (ipykernel) | READY | BETA | — | — | 45min | po-2024 |
+| 158 | [GameTheory-15-CooperativeGames-Rust.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-15-CooperativeGames-Rust.ipynb) | GameTheory-15-CooperativeGames-Rust | Rust | READY | BETA | — | — | 1h | po-2024 |
+| 159 | [GameTheory-15b-Lean-CooperativeGames-Lean.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-15b-Lean-CooperativeGames-Lean.ipynb) | GameTheory 15b - Jeux Cooperatifs en Lean :… | Lean 4 (WSL) | READY | BETA | — | — | 45min | po-2024 |
+| 160 | [GameTheory-15d-Shapley-Groupes-CSharp.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-15d-Shapley-Groupes-CSharp.ipynb) | GameTheory 15d - Valeur de Shapley de groupe :… | .NET (C#) | READY | BETA | — | — | 1h | po-2024 |
+| 161 | [GameTheory-15d-Shapley-Groupes-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-15d-Shapley-Groupes-Python.ipynb) | GameTheory 15d - Valeur de Shapley de groupe :… | Python 3 | READY | BETA | — | — | 45min | po-2024 |
+| 162 | [GameTheory-15d-Shapley-Groupes-Rust.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-15d-Shapley-Groupes-Rust.ipynb) | GameTheory 15d - Valeur de Shapley de groupe :… | Rust | READY | BETA | — | — | 45min | po-2024 |
+| 163 | [GameTheory-15f-CoalitionGauche2024-CSharp.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-15f-CoalitionGauche2024-CSharp.ipynb) | GameTheory 15f - La coalition de gauche (2024) :… | .NET (C#) | DEMO | BETA | — | — | 45min | po-2024 |
+| 164 | [GameTheory-15f-CoalitionGauche2024-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-15f-CoalitionGauche2024-Python.ipynb) | GameTheory 15f - La coalition de gauche (2024) :… | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2024 |
+| 165 | [GameTheory-15f-CoalitionGauche2024-Rust.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-15f-CoalitionGauche2024-Rust.ipynb) | GameTheory 15f - La coalition de gauche (2024) :… | Rust | READY | BETA | — | — | 30min | po-2024 |
+| 166 | [GameTheory-15g-Capstone-Coalitions-CSharp.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-CSharp.ipynb) | GameTheory-15g : Capstone — la sous-série… | .NET (C#) | READY | BETA | — | — | 45min | po-2024 |
+| 167 | [GameTheory-15g-Capstone-Coalitions-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb) | GameTheory-15g : Capstone — la sous-série… | Python3 | READY | BETA | — | — | 30min | po-2024 |
+| 168 | [GameTheory-16-MechanismDesign-CSharp.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-CSharp.ipynb) | GameTheory-16-MechanismDesign-Python (C#) | .NET (C#) | READY | BETA | — | — | 30min | po-2024 |
+| 169 | [GameTheory-16-MechanismDesign-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-Python.ipynb) | GameTheory-16 : Théorie des Mécanismes et Principe… | Python 3 | READY | BETA | — | — | 45min | po-2024 |
+| 170 | [GameTheory-16-MechanismDesign-Rust.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-Rust.ipynb) | GameTheory-16 : Théorie des Mécanismes et Principe… | Rust | READY | BETA | — | — | 45min | po-2024 |
+| 171 | [GameTheory-16b-Automated-Mechanism-Design-CSharp.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16b-Automated-Mechanism-Design-CSharp.ipynb) | GameTheory-16b : Automated Mechanism Design (AMD) | .NET (C#) | DEMO | BETA | — | — | 30min | po-2024 |
+| 172 | [GameTheory-16b-Automated-Mechanism-Design-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16b-Automated-Mechanism-Design-Python.ipynb) | GameTheory-16b : Automated Mechanism Design (AMD) | Python 3 | READY | BETA | — | — | 15min | po-2024 |
+| 173 | [GameTheory-16b-Automated-Mechanism-Design-Rust.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16b-Automated-Mechanism-Design-Rust.ipynb) | GameTheory-16b : Automated Mechanism Design (AMD) | Rust | DEMO | BETA | — | — | 15min | po-2024 |
+| 174 | [GameTheory-16c-Extraction-de-Revenu-DSIC-IR-CSharp.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16c-Extraction-de-Revenu-DSIC-IR-CSharp.ipynb) | GameTheory-16c : La dimension paiement que le… | .NET (C#) | READY | BETA | — | — | 30min | po-2024 |
+| 175 | [GameTheory-16c-Extraction-de-Revenu-DSIC-IR-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16c-Extraction-de-Revenu-DSIC-IR-Python.ipynb) | GameTheory-16c : La dimension paiement que le… | Python 3 | READY | BETA | — | — | 15min | po-2024 |
+| 176 | [GameTheory-16c-Extraction-de-Revenu-DSIC-IR-Rust.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16c-Extraction-de-Revenu-DSIC-IR-Rust.ipynb) | GameTheory-16c (Rust) : La dimension paiement que… | Rust | READY | BETA | — | — | 15min | po-2024 |
+| 177 | [GameTheory-16d-LLM-Players-Othman-Sandholm-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16d-LLM-Players-Othman-Sandholm-Python.ipynb) | GameTheory-16d : Pilote — joueurs LLM hétérogènes… | Python 3 | READY | BETA | — | — | 45min | po-2024 |
+| 178 | [GameTheory-16e-Populations-Othman-Sandholm-CSharp.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16e-Populations-Othman-Sandholm-CSharp.ipynb) | GameTheory-16e : Populations Othman-Sandholm —… | .NET (C#) | DEMO | BETA | — | — | 45min | po-2024 |
+| 179 | [GameTheory-16e-Populations-Othman-Sandholm-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16e-Populations-Othman-Sandholm-Python.ipynb) | GameTheory-16e : Populations Othman-Sandholm —… | Python 3 | DEMO | BETA | — | — | 45min | po-2024 |
+| 180 | [GameTheory-16h-Cooperation-LLM-CSharp.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16h-Cooperation-LLM-CSharp.ipynb) | GameTheory-16h : Coopération entre agents —… | .NET C# | READY | BETA | — | — | 45min | po-2024 |
+| 181 | [GameTheory-16h-Cooperation-LLM-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16h-Cooperation-LLM-Python.ipynb) | GameTheory-16h : Coopération LLM — protocole… | Python 3 | READY | BETA | — | — | 30min | po-2024 |
+| 182 | [GameTheory-16h-Cooperation-LLM-Rust.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16h-Cooperation-LLM-Rust.ipynb) | GameTheory-16h : Coopération LLM — protocole… | Rust | DEMO | BETA | — | — | 30min | po-2024 |
+| 183 | [GameTheory-16j-Screening-Loyer-Information-CSharp.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-CSharp.ipynb) | GameTheory 16j — Screening et loyer d'information | .NET (C#) | READY | BETA | — | — | 30min | po-2024 |
+| 184 | [GameTheory-16j-Screening-Loyer-Information-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-Python.ipynb) | GameTheory 16j — Screening et loyer d'information | Python 3 | READY | BETA | — | — | 30min | po-2024 |
+| 185 | [GameTheory-16j-Screening-Loyer-Information-Rust.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-Rust.ipynb) | GameTheory 16j — Screening et loyer d'information | Rust | READY | BETA | — | — | 30min | po-2024 |
+| 186 | [GameTheory-16k-Theorie-des-Encheres-Myerson-CSharp.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16k-Theorie-des-Encheres-Myerson-CSharp.ipynb) | GameTheory 16k — Théorie des enchères : le prix… | .NET (C#) | READY | BETA | — | — | 30min | po-2024 |
+| 187 | [GameTheory-16k-Theorie-des-Encheres-Myerson-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16k-Theorie-des-Encheres-Myerson-Python.ipynb) | GameTheory 16k — Théorie des enchères : le prix… | Python 3 | READY | BETA | — | — | 30min | po-2024 |
+| 188 | [GameTheory-16k-Theorie-des-Encheres-Myerson-Rust.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16k-Theorie-des-Encheres-Myerson-Rust.ipynb) | GameTheory 16k — Théorie des enchères : le prix… | Rust | READY | BETA | — | — | 30min | po-2024 |
+| 189 | [GameTheory-16l-Capstone-Choix-Social-CSharp.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-CSharp.ipynb) | GameTheory-16l : Capstone — la sous-série… | .NET (C#) | READY | BETA | — | — | 45min | po-2024 |
+| 190 | [GameTheory-16l-Capstone-Choix-Social-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-Python.ipynb) | GameTheory-16l : Capstone — la sous-série… | Python 3 | READY | BETA | — | — | 30min | po-2024 |
+| 191 | [GameTheory-16l-Capstone-Choix-Social-Rust.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-Rust.ipynb) | GameTheory-16l : Capstone — la sous-série… | Rust | READY | BETA | — | — | 30min | po-2024 |
+| 192 | [GameTheory-17-MultiAgent-RL-CSharp.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL-CSharp.ipynb) | GameTheory-17 (C#) : Multi-Agent Reinforcement… | .NET (C#) | READY | BETA | — | — | 45min | po-2024 |
+| 193 | [GameTheory-17-MultiAgent-RL-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL-Python.ipynb) | GameTheory-17 : Apprentissage par Renforcement… | Python (GameTheory WSL +… | READY | BETA | — | — | 30min | po-2024 |
+| 194 | [GameTheory-17-MultiAgent-RL-Rust.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL-Rust.ipynb) | GameTheory-17 : Apprentissage par Renforcement… | Rust | READY | BETA | — | — | 45min | po-2024 |
+| 195 | [GameTheory-18c-Humour-Banc-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-18c-Humour-Banc-Python.ipynb) | GameTheory-18c : Banc de calibration — humour,… | Python 3 (ipykernel) | READY | BETA | — | — | 1h | po-2024 |
+| 196 | [GameTheory-22-Jeux-Stochastiques-Shapley-CSharp.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-22-Jeux-Stochastiques-Shapley-CSharp.ipynb) | GameTheory-22 — Jeux stochastiques : la valeur… | .NET (C#) | READY | BETA | — | — | 45min | po-2024 |
+| 197 | [GameTheory-22-Jeux-Stochastiques-Shapley-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-22-Jeux-Stochastiques-Shapley-Python.ipynb) | GameTheory-22 : Jeux stochastiques — la valeur… | Python 3 | READY | BETA | — | — | 30min | po-2024 |
+| 198 | [GameTheory-22-Jeux-Stochastiques-Shapley-Rust.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-22-Jeux-Stochastiques-Shapley-Rust.ipynb) | GameTheory-22 (Rust) — Jeux stochastiques : la… | Rust | DEMO | BETA | — | — | 30min | po-2024 |
+| 199 | [GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb](MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb) | GameTheory-23 : Trouver des failles légales —… | Python 3 | READY | BETA | — | — | 30min | po-2024 |
 
 #### Coalitions (15)
 
@@ -3124,9 +3077,9 @@ Total notebooks: 3048
 | 45 | [ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb](MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb) | Appariage stable — qui peut tricher dans… | Python 3 | READY | BETA | — | — | 30min | po-2024 |
 | 46 | [ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb](MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb) | Appariage stable (Rust) — qui peut tricher dans… | Rust | READY | BETA | — | — | 30min | po-2024 |
 
-### Sudoku (69 notebooks) — DEMO:13, READY:56 | BETA:69
+### Sudoku (70 notebooks) — DEMO:13, READY:57 | BETA:70
 
-#### Racine (69)
+#### Racine (70)
 
 | # | Notebook | Title | Kernel | Status | Maturity | Difficulté | Recherche | Duration | Owner |
 |---|----------|-------|--------|--------|----------|------------|----------|----------|-------|
@@ -3199,6 +3152,7 @@ Total notebooks: 3048
 | 67 | [Sudoku-23-AlexNot-ProgramSearch-Python.ipynb](MyIA.AI.Notebooks/Sudoku/Sudoku-23-AlexNot-ProgramSearch-Python.ipynb) | Sudoku-23 — AlexNot : le programme comme objet… | Python3 | DEMO | BETA | — | — | 15min | po-2023 |
 | 68 | [Sudoku-24-AlexNot-BudgetComparison-Python.ipynb](MyIA.AI.Notebooks/Sudoku/Sudoku-24-AlexNot-BudgetComparison-Python.ipynb) | Sudoku-24 — AlexNot : la comparaison à grammaire… | Python3 | READY | BETA | — | — | 15min | po-2023 |
 | 69 | [Sudoku-25-AlexNot-EqualOracleBudget-Python.ipynb](MyIA.AI.Notebooks/Sudoku/Sudoku-25-AlexNot-EqualOracleBudget-Python.ipynb) | Sudoku-25 — AlexNot : comparer à budget d’audits… | Python3 | READY | BETA | — | — | 15min | po-2023 |
+| 70 | [Sudoku-26-DifficultyCalibration-Python.ipynb](MyIA.AI.Notebooks/Sudoku/Sudoku-26-DifficultyCalibration-Python.ipynb) | Sudoku-26 — Deux lectures de la difficulté,… | Python3 | READY | BETA | — | — | 45min | po-2023 |
 
 ### Probas (134 notebooks) — DEMO:6, READY:128 | ALPHA:1, BETA:132, DRAFT:1
 
@@ -3396,7 +3350,7 @@ Total notebooks: 3048
 | 21 | [PyMC-18-Survival-Analysis-Python.ipynb](MyIA.AI.Notebooks/Probas/PyMC/PyMC-18-Survival-Analysis-Python.ipynb) | 18. Analyse de survie / fiabilite bayesienne :… | Python 3 | READY | BETA | — | — | 30min | po-2023 |
 | 22 | [PyMC-Observabilite-OTel.ipynb](MyIA.AI.Notebooks/Probas/PyMC/PyMC-Observabilite-OTel.ipynb) | Observabilité OTel — instrumenter un modèle PyMC… | Python 3 | READY | DRAFT | — | — | 30min | po-2023 |
 
-### SciencesCalcul (661 notebooks) — DEMO:82, NO_CODE:1, READY:578 | ALPHA:23, BETA:616, DRAFT:22
+### SciencesCalcul (718 notebooks) — DEMO:89, NO_CODE:1, READY:628 | ALPHA:22, BETA:672, DRAFT:24
 
 #### Biologie/Dynamiques (11)
 
@@ -3776,7 +3730,7 @@ Total notebooks: 3048
 | 22 | [SignalProcessing-06b-Ondelettes-2D-From-Scratch-Rust.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Rust.ipynb) | SignalProcessing-06b — Ondelettes 2D *from… | Rust | READY | BETA | — | — | 30min |  |
 | 23 | [SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06c-Debruitage-Images-Seuillage-Estimateurs-Python.ipynb) | SignalProcessing-06c — Débruitage d'images : du… | Python 3 | READY | BETA | — | — | 30min |  |
 
-#### Informatique/Verification (11)
+#### Informatique/Verification (12)
 
 | # | Notebook | Title | Kernel | Status | Maturity | Difficulté | Recherche | Duration | Owner |
 |---|----------|-------|--------|--------|----------|------------|----------|----------|-------|
@@ -3791,6 +3745,7 @@ Total notebooks: 3048
 | 9 | [VERIF-06-Calculabilite-et-Limites-Lean-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/VERIF-06-Calculabilite-et-Limites-Lean-Python.ipynb) | Lean-34 — Calculabilité et limites : de l'arrêt… | Python 3 | READY | BETA | — | — | 30min |  |
 | 10 | [VERIF-07-FairBot-Loeb-Lean-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/VERIF-07-FairBot-Loeb-Lean-Python.ipynb) | Lean-34b — FairBot par le théorème de Löb :… | Python 3 | READY | BETA | — | — | 30min |  |
 | 11 | [VERIF-08-Contrat-Ambigu-Z3-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/VERIF-08-Contrat-Ambigu-Z3-Python.ipynb) | VERIF-08 — Un contrat ambigu, deux programmes, un… | Python3 | READY | BETA | — | — | 15min |  |
+| 12 | [VERIF-09-Compacite-Premier-Ordre-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/VERIF-09-Compacite-Premier-Ordre-Python.ipynb) | VERIF-09 — La compacité du premier ordre : ce… | Python3 | READY | BETA | — | — | 30min |  |
 
 #### Mathematiques (3)
 
@@ -3808,11 +3763,61 @@ Total notebooks: 3048
 | 2 | [LINEAR-02-Applications-Lineaires-Lean.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb) | LINEAR-02 — Applications lineaires : noyau, image,… | Lean 4 (WSL, linear-build) | READY | BETA | — | — | 30min |  |
 | 3 | [LINEAR-02b-Matrices-Lean.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02b-Matrices-Lean.ipynb) | LINEAR-02b — Matrices : produit, colonnes, lignes… | Lean 4 (WSL) | READY | BETA | — | — | 45min |  |
 
-#### Mathematiques/Analyse (1)
+#### Mathematiques/Analyse (51)
 
 | # | Notebook | Title | Kernel | Status | Maturity | Difficulté | Recherche | Duration | Owner |
 |---|----------|-------|--------|--------|----------|------------|----------|----------|-------|
-| 1 | [ANALYSE-19-Integrales-Complexes-Residus-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-19-Integrales-Complexes-Residus-Python.ipynb) | ANALYSE-19 : intégrales complexes et résidus — de… | Python 3 | READY | BETA | — | — | 30min |  |
+| 1 | [ANALYSE-01-Sendov-Lean-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-01-Sendov-Lean-Python.ipynb) | ANALYSE-01 : La Conjecture de Sendov (preuve L.… | Python 3 | READY | BETA | — | — | 30min |  |
+| 2 | [ANALYSE-02-Tao-Lean-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-02-Tao-Lean-Python.ipynb) | ANALYSE-02 : Le manuel *Analysis I* de T. Tao en… | Python 3 | READY | BETA | — | — | 30min |  |
+| 3 | [ANALYSE-02b-Entropie-Shannon-CSharp.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-02b-Entropie-Shannon-CSharp.ipynb) | ANALYSE-02b : L'entropie de Shannon — la marche… | .NET (C#) | READY | BETA | — | — | 30min |  |
+| 4 | [ANALYSE-02b-Entropie-Shannon-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-02b-Entropie-Shannon-Python.ipynb) | ANALYSE-02b : L'entropie de Shannon — la marche… | Python 3 | READY | BETA | — | — | 30min |  |
+| 5 | [ANALYSE-02b-Entropie-Shannon-Rust.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-02b-Entropie-Shannon-Rust.ipynb) | ANALYSE-02b : L'entropie de Shannon — la marche… | Rust | READY | BETA | — | — | 30min |  |
+| 6 | [ANALYSE-03-PFR-Lean.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-03-PFR-Lean.ipynb) | ANALYSE-03 : La conjecture de Freiman-Ruzsa… | Lean 4 (WSL) | READY | BETA | — | — | 30min |  |
+| 7 | [ANALYSE-04-PFR-Primitives-CSharp.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-04-PFR-Primitives-CSharp.ipynb) | ANALYSE-04 : Trois primitives de PFR, et l'endroit… | .NET (C#) | READY | BETA | — | — | 45min |  |
+| 8 | [ANALYSE-04-PFR-Primitives-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb) | ANALYSE-04 : Trois primitives de PFR, et l'endroit… | Python 3 | READY | BETA | — | — | 30min |  |
+| 9 | [ANALYSE-04-PFR-Primitives-Rust.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-04-PFR-Primitives-Rust.ipynb) | ANALYSE-04 : Trois primitives de PFR, et l'endroit… | Rust | READY | BETA | — | — | 30min |  |
+| 10 | [ANALYSE-05-KLS-Lean-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-05-KLS-Lean-Python.ipynb) | ANALYSE-05 : La conjecture KLS démontrée — digérer… | Python 3 (ipykernel) | READY | BETA | — | — | 30min |  |
+| 11 | [ANALYSE-05b-KLS-Song-Zhang-O1-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-05b-KLS-Song-Zhang-O1-Python.ipynb) | ANALYSE-05b - Le KLS constant est-il O(1) ? Le… | Python 3 | READY | BETA | — | — | 45min |  |
+| 12 | [ANALYSE-06-Sensibilite-2026-Lean-CSharp.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-CSharp.ipynb) | ANALYSE-06 : Sensibilité 2026 — Huang, le décideur… | .NET (C#) | READY | BETA | — | — | 45min |  |
+| 13 | [ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb) | ANALYSE-06 : Sensibilité 2026 — Huang, le décideur… | Python 3 (ipykernel) | READY | BETA | — | — | 30min |  |
+| 14 | [ANALYSE-06-Sensibilite-2026-Lean-Python_en.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python_en.ipynb) | ANALYSE-06: Sensitivity 2026 — Huang, the refuting… | Python 3 (ipykernel) | READY | BETA | — | — | 30min |  |
+| 15 | [ANALYSE-06-Sensibilite-2026-Lean-Rust.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Rust.ipynb) | ANALYSE-06 : Sensibilité 2026 — Huang, le décideur… | Rust | READY | BETA | — | — | 30min |  |
+| 16 | [ANALYSE-06b-Sensibilite-2026-Lean.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06b-Sensibilite-2026-Lean.ipynb) | ANALYSE-06b — Sensibilité 2026 : notre lac face… | Lean 4 (WSL) | READY | BETA | — | — | 30min |  |
+| 17 | [ANALYSE-06b-Sensibilite-2026-Lean_en.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06b-Sensibilite-2026-Lean_en.ipynb) | ANALYSE-06b — Sensitivity 2026: our lake facing… | Lean 4 (WSL) | READY | BETA | — | — | 30min |  |
+| 18 | [ANALYSE-07-Percolation-Critique-Lean.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-07-Percolation-Critique-Lean.ipynb) | ANALYSE-07 — Percolation critique et Ising sur… | Lean 4 (WSL) | READY | BETA | — | — | 30min |  |
+| 19 | [ANALYSE-07-Percolation-Critique-Lean_en.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-07-Percolation-Critique-Lean_en.ipynb) | ANALYSE-07 — Critical percolation and Ising on the… | Lean 4 (WSL) | READY | BETA | — | — | 30min |  |
+| 20 | [ANALYSE-08-Ramsey-VdW-CSharp.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-08-Ramsey-VdW-CSharp.ipynb) | ANALYSE-08 : Ramsey et van der Waerden —… | .NET (C#) | READY | BETA | — | — | 45min |  |
+| 21 | [ANALYSE-08-Ramsey-VdW-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-08-Ramsey-VdW-Python.ipynb) | ANALYSE-08 : Ramsey et van der Waerden —… | Python 3 | READY | BETA | — | — | 30min |  |
+| 22 | [ANALYSE-08-Ramsey-VdW-Rust.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-08-Ramsey-VdW-Rust.ipynb) | ANALYSE-08 : Ramsey et van der Waerden —… | Rust | READY | BETA | — | — | 30min |  |
+| 23 | [ANALYSE-09-Tuilage-Aperiodique-CSharp.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-09-Tuilage-Aperiodique-CSharp.ipynb) | ANALYSE-09 : Un carreau de ℤ³ qui pave sans… | .NET (C#) | DEMO | BETA | — | — | 30min |  |
+| 24 | [ANALYSE-09-Tuilage-Aperiodique-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-09-Tuilage-Aperiodique-Python.ipynb) | ANALYSE-09 : Un carreau de ℤ³ qui pave sans… | Python 3 | DEMO | BETA | — | — | 15min |  |
+| 25 | [ANALYSE-09-Tuilage-Aperiodique-Python_en.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-09-Tuilage-Aperiodique-Python_en.ipynb) | ANALYSE-09: A single tile of Z^3 that tiles… | Python 3 | DEMO | BETA | — | — | 15min |  |
+| 26 | [ANALYSE-09-Tuilage-Aperiodique-Rust.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-09-Tuilage-Aperiodique-Rust.ipynb) | ANALYSE-09 : Un carreau de ℤ³ qui pave sans… | Rust | DEMO | BETA | — | — | 15min |  |
+| 27 | [ANALYSE-10-Reflexion-Thurston-CSharp.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-10-Reflexion-Thurston-CSharp.ipynb) | ANALYSE-10 : Reflexion sur la these de W. P.… | .NET (C#) | DEMO | BETA | — | — | 30min |  |
+| 28 | [ANALYSE-10-Reflexion-Thurston-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-10-Reflexion-Thurston-Python.ipynb) | ANALYSE-10 : Reflexion sur la these de W. P.… | Python 3 | READY | BETA | — | — | 15min |  |
+| 29 | [ANALYSE-11-Synthese-Transverse-Digestions-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-11-Synthese-Transverse-Digestions-Python.ipynb) | ANALYSE-11 : Synthese transverse des pilotes de… | Python 3 | READY | BETA | — | — | 30min |  |
+| 30 | [ANALYSE-12-Comptage-Matching-Lean-CSharp.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-CSharp.ipynb) | ANALYSE-12 : Compter les couplages parfaits — le… | .NET (C#) | READY | BETA | — | — | 45min |  |
+| 31 | [ANALYSE-12-Comptage-Matching-Lean-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) | ANALYSE-12 : Compter les couplages parfaits — le… | Python 3 (ipykernel) | READY | BETA | — | — | 30min |  |
+| 32 | [ANALYSE-12-Comptage-Matching-Lean-Python_en.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python_en.ipynb) | ANALYSE-12: Counting perfect matchings — the… | Python 3 (ipykernel) | READY | BETA | — | — | 30min |  |
+| 33 | [ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python.ipynb) | ANALYSE-13 — Lissage local de Sogge et Kakeya… | Python 3 (ipykernel) | READY | DRAFT | — | — | 30min |  |
+| 34 | [ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python_en.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python_en.ipynb) | ANALYSE-13 — Sogge local smoothing and Kakeya… | Python 3 (ipykernel) | READY | DRAFT | — | — | 30min |  |
+| 35 | [ANALYSE-14-Euler-Navier-Stokes-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-14-Euler-Navier-Stokes-Python.ipynb) | ANALYSE-14 : Euler et Navier–Stokes — capstone :… | Python 3 | READY | BETA | — | — | 15min |  |
+| 36 | [ANALYSE-14-Euler-Navier-Stokes-Rust.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-14-Euler-Navier-Stokes-Rust.ipynb) | ANALYSE-14 : Euler et Navier–Stokes — capstone :… | Rust | READY | BETA | — | — | 15min |  |
+| 37 | [ANALYSE-14b-Lire-Ecoulement-CSharp.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-14b-Lire-Ecoulement-CSharp.ipynb) | ANALYSE-14b : Euler et Navier–Stokes — lire… | .NET (C#) | READY | BETA | — | — | 30min |  |
+| 38 | [ANALYSE-14b-Lire-Ecoulement-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-14b-Lire-Ecoulement-Python.ipynb) | ANALYSE-14b : Euler et Navier–Stokes — lire… | Python 3 | READY | BETA | — | — | 30min |  |
+| 39 | [ANALYSE-14c-Certificats-Chaine-Euler-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-14c-Certificats-Chaine-Euler-Python.ipynb) | ANALYSE-14c : Euler et Navier–Stokes — les… | Python 3 | READY | BETA | — | — | 30min |  |
+| 40 | [ANALYSE-14d-Chronologie-Navier-Stokes-CSharp.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-14d-Chronologie-Navier-Stokes-CSharp.ipynb) | ANALYSE-14d : Euler et Navier–Stokes — la… | .NET (C#) | READY | BETA | — | — | 30min |  |
+| 41 | [ANALYSE-14d-Chronologie-Navier-Stokes-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-14d-Chronologie-Navier-Stokes-Python.ipynb) | ANALYSE-14d : Euler et Navier–Stokes — la… | Python 3 | READY | BETA | — | — | 15min |  |
+| 42 | [ANALYSE-15-Pisot-Substitution-Conjecture-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-15-Pisot-Substitution-Conjecture-Python.ipynb) | ANALYSE-15 : la conjecture de substitution Pisot —… | Python3 | READY | BETA | — | — | 30min |  |
+| 43 | [ANALYSE-15-Pisot-Substitution-Conjecture-Rust.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-15-Pisot-Substitution-Conjecture-Rust.ipynb) | ANALYSE-15 : la conjecture de substitution Pisot —… | Rust | READY | BETA | — | — | 30min |  |
+| 44 | [ANALYSE-16-Krzyz-Coefficient-Conjecture-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-16-Krzyz-Coefficient-Conjecture-Python.ipynb) | ANALYSE-16 : la conjecture du coefficient de Krzyż… | Python3 | READY | BETA | — | — | 30min |  |
+| 45 | [ANALYSE-16-Krzyz-Coefficient-Conjecture-Rust.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-16-Krzyz-Coefficient-Conjecture-Rust.ipynb) | ANALYSE-16 : la conjecture du coefficient de Krzyż… | Rust | READY | BETA | — | — | 30min |  |
+| 46 | [ANALYSE-17-Digestion-Preuve-Generee-IA-Sous-Espace-Invariant-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-17-Digestion-Preuve-Generee-IA-Sous-Espace-Invariant-Python.ipynb) | ANALYSE-17 : digérer une preuve générée par IA —… | Python3 | READY | BETA | — | — | 30min |  |
+| 47 | [ANALYSE-17-Digestion-Preuve-Generee-IA-Sous-Espace-Invariant-Rust.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-17-Digestion-Preuve-Generee-IA-Sous-Espace-Invariant-Rust.ipynb) | ANALYSE-17 : digérer une preuve générée par IA —… | Rust | READY | BETA | — | — | 30min |  |
+| 48 | [ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-Python.ipynb) | ANALYSE-18 : Schwarz en dimension 3 — une… | Python 3.13.x (CPython… | READY | BETA | — | — | 30min |  |
+| 49 | [ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-Rust.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-Rust.ipynb) | ANALYSE-18 : Schwarz en dimension 3 — une… | Rust | READY | BETA | — | — | 30min |  |
+| 50 | [ANALYSE-19-Integrales-Complexes-Residus-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-19-Integrales-Complexes-Residus-Python.ipynb) | ANALYSE-19 : intégrales complexes et résidus — de… | Python 3 | READY | BETA | — | — | 30min |  |
+| 51 | [ANALYSE-20-Novikov-Conjecture-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-20-Novikov-Conjecture-Python.ipynb) | ANALYSE-20 — La conjecture de Novikov pour tous… | Python3 | READY | BETA | — | — | 15min |  |
 
 #### Mathematiques/Galois (5)
 
@@ -3846,7 +3851,7 @@ Total notebooks: 3048
 | 16 | [Lean-38-Capstone-Geometry-Lean-CSharp.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb) | Capstone Geometry — l'escalier d'entrée : de la… | .NET (C#) | READY | BETA | — | — | 30min |  |
 | 17 | [Lean-38-Capstone-Geometry-Lean-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb) | Capstone Geometry — l'escalier d'entrée : de la… | Python 3 | READY | BETA | — | — | 30min |  |
 
-#### Mathematiques/Grothendieck (24)
+#### Mathematiques/Grothendieck (25)
 
 | # | Notebook | Title | Kernel | Status | Maturity | Difficulté | Recherche | Duration | Owner |
 |---|----------|-------|--------|--------|----------|------------|----------|----------|-------|
@@ -3874,6 +3879,7 @@ Total notebooks: 3048
 | 22 | [GROTH-10-SheavesOnSpaces-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-10-SheavesOnSpaces-Python.ipynb) | GROTH-10 — Tiges, faisceaux constants, gratte-ciel… | Python3 | READY | BETA | — | — | 30min |  |
 | 23 | [GROTH-11-Metamathematique-Empirique-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-11-Metamathematique-Empirique-Python.ipynb) | GROTH-11 — Métamathématique empirique : le graphe… | Python3 | READY | BETA | — | — | 15min |  |
 | 24 | [GROTH-12-CohomologieDesFaisceaux-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-12-CohomologieDesFaisceaux-Python.ipynb) | GROTH-12 — Cohomologie des faisceaux : Čech,… | Python3 | READY | BETA | — | — | 30min |  |
+| 25 | [GROTH-13-Injectifs-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-13-Injectifs-Python.ipynb) | GROTH-13 — Objets injectifs : prolonger un… | Python3 | READY | BETA | — | — | 15min |  |
 
 #### Mathematiques/Langlands (13)
 
@@ -3893,7 +3899,7 @@ Total notebooks: 3048
 | 12 | [LANGLANDS-08-bsd-rang-et-coefficient-directeur-Rust.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-08-bsd-rang-et-coefficient-directeur-Rust.ipynb) | BSD : le rang et le coefficient directeur | Rust | READY | BETA | — | — | 15min |  |
 | 13 | [LANGLANDS-09-bsd-complete-varietes-abeliennes-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-09-bsd-complete-varietes-abeliennes-Python.ipynb) | LANGLANDS-09 — BSD complète au-delà des courbes :… | Python3 | READY | BETA | — | — | 15min |  |
 
-#### Mathematiques/Noeuds (15)
+#### Mathematiques/Noeuds (17)
 
 | # | Notebook | Title | Kernel | Status | Maturity | Difficulté | Recherche | Duration | Owner |
 |---|----------|-------|--------|--------|----------|------------|----------|----------|-------|
@@ -3905,13 +3911,15 @@ Total notebooks: 3048
 | 6 | [KNOTS-04-Geometrie-Hyperbolique-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-04-Geometrie-Hyperbolique-Python.ipynb) | KNOTS-04 — Géométrie hyperbolique : tétraèdres… | Python 3 | READY | BETA | — | — | 30min |  |
 | 7 | [KNOTS-05-Dynamique-Tresses-CSharp.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-05-Dynamique-Tresses-CSharp.ipynb) | KNOTS-05 — Dynamique des tresses : action d'Artin,… | .NET (C#) | READY | BETA | — | — | 30min |  |
 | 8 | [KNOTS-05-Dynamique-Tresses-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-05-Dynamique-Tresses-Python.ipynb) | KNOTS-05 — Dynamique des tresses : action d'Artin,… | Python 3 | READY | BETA | — | — | 30min |  |
-| 9 | [KNOTS-06-Empilements-Cercles-CSharp.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-06-Empilements-Cercles-CSharp.ipynb) | KNOTS-06 — Empilements de cercles :… | .NET (C#) | DEMO | BETA | — | — | 45min |  |
-| 10 | [KNOTS-06-Empilements-Cercles-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-06-Empilements-Cercles-Python.ipynb) | KNOTS-06 — Empilements de cercles :… | Python 3 | READY | BETA | — | — | 45min |  |
-| 11 | [KNOTS-07-Feuilletages-Godbillon-Vey-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-07-Feuilletages-Godbillon-Vey-Python.ipynb) | KNOTS-07 — Feuilletages : la classe de… | Python 3 | READY | BETA | — | — | 45min |  |
-| 12 | [KNOTS-08-Trichotomie-Diffeomorphismes-Surfaces-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-08-Trichotomie-Diffeomorphismes-Surfaces-Python.ipynb) | KNOTS-08 — Les trois alternatives de Thurston : ce… | Python 3 | READY | BETA | — | — | 45min |  |
-| 13 | [KNOTS-09-Geometries-Thurston-Orbifoldes-CSharp.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-09-Geometries-Thurston-Orbifoldes-CSharp.ipynb) | KNOTS-09 — Les huit géométries de Thurston et les… | .NET (C#) | READY | BETA | — | — | 45min |  |
-| 14 | [KNOTS-09-Geometries-Thurston-Orbifoldes-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-09-Geometries-Thurston-Orbifoldes-Python.ipynb) | KNOTS-09 — Les huit géométries de Thurston et les… | Python 3 | DEMO | BETA | — | — | 30min |  |
-| 15 | [KNOTS-10-Monoide-Somme-Connexe-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-10-Monoide-Somme-Connexe-Python.ipynb) | KNOTS-10 — Le monoïde de somme connexe des sphères… | Python3 | READY | BETA | — | — | 30min |  |
+| 9 | [KNOTS-05-Dynamique-Tresses-Rust.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-05-Dynamique-Tresses-Rust.ipynb) | KNOTS-05 — Dynamique des tresses : action d'Artin,… | Rust | DEMO | BETA | — | — | 30min |  |
+| 10 | [KNOTS-06-Empilements-Cercles-CSharp.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-06-Empilements-Cercles-CSharp.ipynb) | KNOTS-06 — Empilements de cercles :… | .NET (C#) | DEMO | BETA | — | — | 45min |  |
+| 11 | [KNOTS-06-Empilements-Cercles-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-06-Empilements-Cercles-Python.ipynb) | KNOTS-06 — Empilements de cercles :… | Python 3 | READY | BETA | — | — | 45min |  |
+| 12 | [KNOTS-07-Feuilletages-Godbillon-Vey-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-07-Feuilletages-Godbillon-Vey-Python.ipynb) | KNOTS-07 — Feuilletages : la classe de… | Python 3 | READY | BETA | — | — | 45min |  |
+| 13 | [KNOTS-08-Trichotomie-Diffeomorphismes-Surfaces-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-08-Trichotomie-Diffeomorphismes-Surfaces-Python.ipynb) | KNOTS-08 — Les trois alternatives de Thurston : ce… | Python 3 | READY | BETA | — | — | 45min |  |
+| 14 | [KNOTS-09-Geometries-Thurston-Orbifoldes-CSharp.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-09-Geometries-Thurston-Orbifoldes-CSharp.ipynb) | KNOTS-09 — Les huit géométries de Thurston et les… | .NET (C#) | READY | BETA | — | — | 45min |  |
+| 15 | [KNOTS-09-Geometries-Thurston-Orbifoldes-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-09-Geometries-Thurston-Orbifoldes-Python.ipynb) | KNOTS-09 — Les huit géométries de Thurston et les… | Python 3 | DEMO | BETA | — | — | 30min |  |
+| 16 | [KNOTS-10-Monoide-Somme-Connexe-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-10-Monoide-Somme-Connexe-Python.ipynb) | KNOTS-10 — Le monoïde de somme connexe des sphères… | Python3 | READY | BETA | — | — | 30min |  |
+| 17 | [KNOTS-11-Entrelacs-Legendre-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-11-Entrelacs-Legendre-Python.ipynb) | KNOTS-11 — Du nombre d'enlacement au symbole de… | Python3 | READY | BETA | — | — | 30min |  |
 
 #### Mathematiques/Nombres (4)
 
@@ -4106,10 +4114,10 @@ Total notebooks: 3048
 | 4 | [Constructeur-02-Composition-De-Taches-CSharp.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-CSharp.ipynb) | Constructeur-02 — Composer des tâches sur un… | .NET (C#) | READY | BETA | — | — | 15min |  |
 | 5 | [Constructeur-02-Composition-De-Taches-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Python.ipynb) | Constructeur-02 — Composer des tâches sur un… | Python 3 | READY | BETA | — | — | 15min |  |
 | 6 | [Constructeur-02-Composition-De-Taches-Rust.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Rust.ipynb) | Constructeur-02 — Composer des tâches sur un… | Rust | READY | BETA | — | — | 15min |  |
-| 7 | [Constructeur-03-Effacement-Bit-CSharp.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-CSharp.ipynb) | Constructeur-03 — Effacer un bit : logique et… | .NET (C#) | READY | BETA | — | — | 15min |  |
+| 7 | [Constructeur-03-Effacement-Bit-CSharp.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-CSharp.ipynb) | Constructeur-03 — Effacer un bit : logique et… | .NET (C#) | READY | BETA | — | — | 30min |  |
 | 8 | [Constructeur-03-Effacement-Bit-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Python.ipynb) | Constructeur-03 — Effacer un bit : logique et… | Python 3 | READY | BETA | — | — | 15min |  |
 | 9 | [Constructeur-03-Effacement-Bit-Rust.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Rust.ipynb) | Constructeur-03 — Effacer un bit : logique et… | Rust | READY | BETA | — | — | 15min |  |
-| 10 | [Constructeur-04-Copie-Distinguabilite-CSharp.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-CSharp.ipynb) | Constructeur-04 — Copier et distinguer : la… | .NET (C#) | READY | ALPHA | — | — | 30min |  |
+| 10 | [Constructeur-04-Copie-Distinguabilite-CSharp.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-CSharp.ipynb) | Constructeur-04 — Copier et distinguer : la… | .NET (C#) | READY | BETA | — | — | 30min |  |
 | 11 | [Constructeur-04-Copie-Distinguabilite-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Python.ipynb) | Constructeur-04 — Copier et distinguer : la… | Python 3 | READY | BETA | — | — | 15min |  |
 | 12 | [Constructeur-04-Copie-Distinguabilite-Rust.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Rust.ipynb) | Constructeur-04 — Copier et distinguer : la… | Rust | READY | BETA | — | — | 15min |  |
 | 13 | [Constructeur-05-Exclusion-Etats-PBR-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-05-Exclusion-Etats-PBR-Python.ipynb) | Constructeur-05 — Exclure un état : le théorème de… | Python 3 | READY | BETA | — | — | 30min |  |
@@ -4139,7 +4147,7 @@ Total notebooks: 3048
 | 19 | [Echelles-09-Horizons-Cosmologiques-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-09-Horizons-Cosmologiques-Python.ipynb) | Échelles-09 — Âge et horizon cosmologiques | Python 3 | READY | BETA | — | — | 30min |  |
 | 20 | [Echelles-10-Flot-Renormalisation-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-10-Flot-Renormalisation-Python.ipynb) | Échelles-10 — Flot de renormalisation et… | Python 3 | READY | BETA | — | — | 30min |  |
 
-#### Physique/InformationQuantique (11)
+#### Physique/InformationQuantique (12)
 
 | # | Notebook | Title | Kernel | Status | Maturity | Difficulté | Recherche | Duration | Owner |
 |---|----------|-------|--------|--------|----------|------------|----------|----------|-------|
@@ -4154,6 +4162,7 @@ Total notebooks: 3048
 | 9 | [InfoQuant-05-Intrication-Liee-Bases-Produit-Inextensibles-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-05-Intrication-Liee-Bases-Produit-Inextensibles-Python.ipynb) | InfoQuant-05 — Intrication liée : un état intriqué… | Python3 | READY | BETA | — | — | 30min |  |
 | 10 | [InfoQuant-06-Objet-Trouve-Quantique-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-06-Objet-Trouve-Quantique-Python.ipynb) | InfoQuant-06 — La propriété perdue quantique : une… | Python3 | READY | BETA | — | — | 30min |  |
 | 11 | [InfoQuant-07-Etrange-Ou-Frequent-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-07-Etrange-Ou-Frequent-Python.ipynb) | InfoQuant-07 — Étrange ou fréquent ? Trois… | Python3 | READY | BETA | — | — | 30min |  |
+| 12 | [InfoQuant-08-Descompositions-Sans-Biais-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-08-Descompositions-Sans-Biais-Python.ipynb) | InfoQuant-08 — Les décompositions sans biais : la… | Python3 | READY | BETA | — | — | 30min |  |
 
 #### Physique/Integrales (13)
 
@@ -4193,7 +4202,7 @@ Total notebooks: 3048
 | 14 | [Jauge-05-Twisteurs-Euclidiens-Modele-Standard-CSharp.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-05-Twisteurs-Euclidiens-Modele-Standard-CSharp.ipynb) | Jauge-05 — Twisteurs euclidiens : une sphère de… | .NET (C#) | READY | BETA | — | — | 45min |  |
 | 15 | [Jauge-05-Twisteurs-Euclidiens-Modele-Standard-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-05-Twisteurs-Euclidiens-Modele-Standard-Python.ipynb) | Jauge-05 — Twisteurs euclidiens : une sphère de… | Python 3 | READY | BETA | — | — | 30min |  |
 
-#### Physique/Numerique (6)
+#### Physique/Numerique (7)
 
 | # | Notebook | Title | Kernel | Status | Maturity | Difficulté | Recherche | Duration | Owner |
 |---|----------|-------|--------|--------|----------|------------|----------|----------|-------|
@@ -4202,9 +4211,10 @@ Total notebooks: 3048
 | 3 | [Numerique-01-Burgers-Volumes-Finis-Rust.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Rust.ipynb) | Numérique-01 Rust — Équation de Burgers : volumes… | Rust | DEMO | BETA | — | — | 30min |  |
 | 4 | [Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-CSharp.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-CSharp.ipynb) | Numérique-01b C# — Schémas d'ordre deux : ce que… | .NET (C#) | READY | BETA | — | — | 45min |  |
 | 5 | [Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb) | Numérique-01b — Schémas d'ordre deux : ce que… | Python 3 (ipykernel) | READY | BETA | — | — | 30min |  |
-| 6 | [Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb) | Numérique-02 — Maxwell en relativité : les noyaux… | Python3 | READY | BETA | — | — | 30min |  |
+| 6 | [Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Rust.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Rust.ipynb) | Numérique-01b Rust — Schémas d'ordre deux : ce que… | Rust | DEMO | BETA | — | — | 30min |  |
+| 7 | [Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb) | Numérique-02 — Maxwell en relativité : les noyaux… | Python3 | READY | BETA | — | — | 30min |  |
 
-#### Physique/PhysiqueML (20)
+#### Physique/PhysiqueML (21)
 
 | # | Notebook | Title | Kernel | Status | Maturity | Difficulté | Recherche | Duration | Owner |
 |---|----------|-------|--------|--------|----------|------------|----------|----------|-------|
@@ -4220,160 +4230,172 @@ Total notebooks: 3048
 | 10 | [PhysiqueML-10-Kalman-EKF-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-10-Kalman-EKF-Python.ipynb) | PhysiqueML-10 — Filtre de Kalman et filtre de… | Python3 | READY | BETA | — | — | 30min |  |
 | 11 | [PhysiqueML-11-EnKF-Lorenz96-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-11-EnKF-Lorenz96-Python.ipynb) | PhysiqueML-11 — Assimilation de données :… | Python3 | READY | BETA | — | — | 30min |  |
 | 12 | [PhysiqueML-12-PySINDy-Lorenz-LotkaVolterra-PDE-FIND-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-12-PySINDy-Lorenz-LotkaVolterra-PDE-FIND-Python.ipynb) | PhysiqueML-12 — PySINDy : Lorenz, Lotka–Volterra… | Python3 | READY | BETA | — | — | 30min |  |
-| 13 | [PhysiqueML-13-DeepXDE-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-13-DeepXDE-Python.ipynb) | PhysiqueML-13 — DeepXDE : chaleur, inversion et… | Python 3 | READY | BETA | — | — | 30min |  |
-| 14 | [PhysiqueML-14-PhysicsNeMo-NeuralOperator-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-14-PhysicsNeMo-NeuralOperator-Python.ipynb) | PhysiqueML-14 — opérateurs neuronaux sur Darcy :… | Python 3.11 (PhysiqueML-14) | READY | BETA | — | — | 30min |  |
-| 15 | [PhysiqueML-15-Graphes-Maillage-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-15-Graphes-Maillage-Python.ipynb) | PhysiqueML-15 — Réseaux de neurones sur graphes :… | Python3 | READY | BETA | — | — | 30min |  |
-| 16 | [PhysiqueML-16-Outils-Production-TorchDiffEq-BoTorch-UKF-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-16-Outils-Production-TorchDiffEq-BoTorch-UKF-Python.ipynb) | PhysiqueML-16 — Outillage de production :… | Python3 | READY | BETA | — | — | 30min |  |
-| 17 | [PhysiqueML-17-Symbolic-Regression-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-17-Symbolic-Regression-Python.ipynb) | PhysiqueML 17 — Régression symbolique et PDE-FIND… | Python3 | READY | BETA | — | — | 45min |  |
-| 18 | [PhysiqueML-18-Symetrie-Reseau-Hamiltonien-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-18-Symetrie-Reseau-Hamiltonien-Python.ipynb) | PhysiqueML 18 — Symétrie, équivariance et réseau… | Python3 | READY | BETA | — | — | 30min |  |
-| 19 | [PhysiqueML-19-FFT-Vibrations-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-19-FFT-Vibrations-Python.ipynb) | PhysiqueML 19 — FFT, fenêtrage et vibrations :… | Python3 | READY | BETA | — | — | 30min |  |
-| 20 | [PhysiqueML-20-Modeles-Generatifs-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-20-Modeles-Generatifs-Python.ipynb) | PhysiqueML 20 — Modèles génératifs : un générateur… | Python 3 | READY | BETA | — | — | 30min |  |
+| 13 | [PhysiqueML-12b-Contraintes-a-priori-et-contre-temoins-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-12b-Contraintes-a-priori-et-contre-temoins-Python.ipynb) | PhysiqueML 12b — Contraintes a priori et… | Python3 | READY | BETA | — | — | 45min |  |
+| 14 | [PhysiqueML-13-DeepXDE-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-13-DeepXDE-Python.ipynb) | PhysiqueML-13 — DeepXDE : chaleur, inversion et… | Python 3 | READY | BETA | — | — | 30min |  |
+| 15 | [PhysiqueML-14-PhysicsNeMo-NeuralOperator-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-14-PhysicsNeMo-NeuralOperator-Python.ipynb) | PhysiqueML-14 — opérateurs neuronaux sur Darcy :… | Python 3.11 (PhysiqueML-14) | READY | BETA | — | — | 30min |  |
+| 16 | [PhysiqueML-15-Graphes-Maillage-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-15-Graphes-Maillage-Python.ipynb) | PhysiqueML-15 — Réseaux de neurones sur graphes :… | Python3 | READY | BETA | — | — | 30min |  |
+| 17 | [PhysiqueML-16-Outils-Production-TorchDiffEq-BoTorch-UKF-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-16-Outils-Production-TorchDiffEq-BoTorch-UKF-Python.ipynb) | PhysiqueML-16 — Outillage de production :… | Python3 | READY | BETA | — | — | 30min |  |
+| 18 | [PhysiqueML-17-Symbolic-Regression-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-17-Symbolic-Regression-Python.ipynb) | PhysiqueML 17 — Régression symbolique et PDE-FIND… | Python3 | READY | BETA | — | — | 45min |  |
+| 19 | [PhysiqueML-18-Symetrie-Reseau-Hamiltonien-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-18-Symetrie-Reseau-Hamiltonien-Python.ipynb) | PhysiqueML 18 — Symétrie, équivariance et réseau… | Python3 | READY | BETA | — | — | 30min |  |
+| 20 | [PhysiqueML-19-FFT-Vibrations-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-19-FFT-Vibrations-Python.ipynb) | PhysiqueML 19 — FFT, fenêtrage et vibrations :… | Python3 | READY | BETA | — | — | 30min |  |
+| 21 | [PhysiqueML-20-Modeles-Generatifs-Python.ipynb](MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-20-Modeles-Generatifs-Python.ipynb) | PhysiqueML 20 — Modèles génératifs : un générateur… | Python 3 | READY | BETA | — | — | 30min |  |
 
-### IIT (194 notebooks) — DEMO:17, READY:177 | ALPHA:2, BETA:190, DRAFT:2
+### IIT (211 notebooks) — DEMO:20, READY:191 | ALPHA:2, BETA:207, DRAFT:2
 
 #### Racine (16)
 
 | # | Notebook | Title | Kernel | Status | Maturity | Difficulté | Recherche | Duration | Owner |
 |---|----------|-------|--------|--------|----------|------------|----------|----------|-------|
-| 1 | [IIT-01-IntroToPyPhi-CSharp.ipynb](MyIA.AI.Notebooks/IIT/IIT-01-IntroToPyPhi-CSharp.ipynb) | IIT - Introduction à PyPhi et Integrated… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
-| 2 | [IIT-01-IntroToPyPhi-Python.ipynb](MyIA.AI.Notebooks/IIT/IIT-01-IntroToPyPhi-Python.ipynb) | IIT - Introduction à PyPhi et Integrated… | Python 3 (PyPhi/IIT) | READY | BETA | — | — | 45min | po-2025 |
-| 3 | [IIT-02-AdvancedTopics-CSharp.ipynb](MyIA.AI.Notebooks/IIT/IIT-02-AdvancedTopics-CSharp.ipynb) | IIT - Sujets Avances : Partitionnement,… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
-| 4 | [IIT-02-AdvancedTopics-Python.ipynb](MyIA.AI.Notebooks/IIT/IIT-02-AdvancedTopics-Python.ipynb) | IIT - Sujets Avances : Partitionnement,… | Python 3 (PyPhi/IIT) | READY | BETA | — | — | 45min | po-2025 |
-| 5 | [IIT-03-CoarseGrainingMacroPhi-CSharp.ipynb](MyIA.AI.Notebooks/IIT/IIT-03-CoarseGrainingMacroPhi-CSharp.ipynb) | IIT-3. Coarse-graining, blackboxing et l'échelle… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
-| 6 | [IIT-03-CoarseGrainingMacroPhi-Python.ipynb](MyIA.AI.Notebooks/IIT/IIT-03-CoarseGrainingMacroPhi-Python.ipynb) | IIT-3. Coarse-graining, blackboxing et l'échelle… | pyphi | READY | BETA | — | — | 30min | po-2025 |
-| 7 | [IIT-04-Le-Probleme-de-Frontiere-Python.ipynb](MyIA.AI.Notebooks/IIT/IIT-04-Le-Probleme-de-Frontiere-Python.ipynb) | IIT-4. Le problème de frontière — qui décide où… | Python 3 (PyPhi/IIT) | READY | BETA | — | — | 30min | po-2025 |
-| 8 | [IIT-05-Lentilles-et-Dissociations-CSharp.ipynb](MyIA.AI.Notebooks/IIT/IIT-05-Lentilles-et-Dissociations-CSharp.ipynb) | IIT-5. Les lentilles de conscience comme bancs de… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
-| 9 | [IIT-05-Lentilles-et-Dissociations-Python.ipynb](MyIA.AI.Notebooks/IIT/IIT-05-Lentilles-et-Dissociations-Python.ipynb) | IIT-5. Les lentilles de conscience comme bancs de… | Python 3 (PyPhi/IIT) | READY | BETA | — | — | 30min | po-2025 |
-| 10 | [IIT-05-Lentilles-et-Dissociations-Rust.ipynb](MyIA.AI.Notebooks/IIT/IIT-05-Lentilles-et-Dissociations-Rust.ipynb) | IIT-5. Les lentilles de conscience comme bancs de… | Rust | READY | BETA | — | — | 30min | po-2025 |
-| 11 | [IIT-06-L-Objet-qui-a-Mordu-IIT-Python.ipynb](MyIA.AI.Notebooks/IIT/IIT-06-L-Objet-qui-a-Mordu-IIT-Python.ipynb) | IIT-6. L'objet qui a mordu IIT — l'expander à Φ… | Python 3 (PyPhi/IIT) | READY | BETA | — | — | 45min | po-2025 |
-| 12 | [IIT-07-Integration-Par-Coupes-Lean.ipynb](MyIA.AI.Notebooks/IIT/IIT-07-Integration-Par-Coupes-Lean.ipynb) | IIT-7. Intégration par coupes — la coupe et le… | Lean 4 (WSL) | READY | BETA | — | — | 30min | po-2025 |
-| 13 | [IIT-08-Parite-De-Bout-En-Bout-Lean.ipynb](MyIA.AI.Notebooks/IIT/IIT-08-Parite-De-Bout-En-Bout-Lean.ipynb) | IIT-8. La parité, de bout en bout (Lean) | Lean 4 (WSL) | READY | BETA | — | — | 30min | po-2025 |
-| 14 | [IIT-08b-Parite-et-Broadcast-Lean.ipynb](MyIA.AI.Notebooks/IIT/IIT-08b-Parite-et-Broadcast-Lean.ipynb) | IIT-08b — Parité et broadcast : le couple qui a… | Lean 4 (WSL) | READY | BETA | — | — | 45min | po-2025 |
-| 15 | [IIT-09-Capstone-Integre-et-Trivial-Lean.ipynb](MyIA.AI.Notebooks/IIT/IIT-09-Capstone-Integre-et-Trivial-Lean.ipynb) | IIT-09 — Le capstone : intégré pour toute coupe,… | Lean 4 (WSL) | READY | BETA | — | — | 30min | po-2025 |
-| 16 | [IIT-10-ModeleBoucle-PhiSubstratVsDeroule-Python.ipynb](MyIA.AI.Notebooks/IIT/IIT-10-ModeleBoucle-PhiSubstratVsDeroule-Python.ipynb) | IIT-10 — Modèle bouclé : Φ du substrat récurrent… | Python 3 | READY | ALPHA | — | — | 30min | po-2025 |
+| 1 | [IIT-01-IntroToPyPhi-CSharp.ipynb](MyIA.AI.Notebooks/IIT/IIT-01-IntroToPyPhi-CSharp.ipynb) | IIT - Introduction à PyPhi et Integrated… | .NET (C#) | READY | BETA | D2 | R0 | 45min | po-2025 |
+| 2 | [IIT-01-IntroToPyPhi-Python.ipynb](MyIA.AI.Notebooks/IIT/IIT-01-IntroToPyPhi-Python.ipynb) | IIT - Introduction à PyPhi et Integrated… | Python 3 (PyPhi/IIT) | READY | BETA | D2 | R0 | 45min | po-2025 |
+| 3 | [IIT-02-AdvancedTopics-CSharp.ipynb](MyIA.AI.Notebooks/IIT/IIT-02-AdvancedTopics-CSharp.ipynb) | IIT - Sujets Avances : Partitionnement,… | .NET (C#) | READY | BETA | D2 | R1 | 45min | po-2025 |
+| 4 | [IIT-02-AdvancedTopics-Python.ipynb](MyIA.AI.Notebooks/IIT/IIT-02-AdvancedTopics-Python.ipynb) | IIT - Sujets Avances : Partitionnement,… | Python 3 (PyPhi/IIT) | READY | BETA | D2 | R1 | 45min | po-2025 |
+| 5 | [IIT-03-CoarseGrainingMacroPhi-CSharp.ipynb](MyIA.AI.Notebooks/IIT/IIT-03-CoarseGrainingMacroPhi-CSharp.ipynb) | IIT-3. Coarse-graining, blackboxing et l'échelle… | .NET (C#) | READY | BETA | D2 | R0 | 30min | po-2025 |
+| 6 | [IIT-03-CoarseGrainingMacroPhi-Python.ipynb](MyIA.AI.Notebooks/IIT/IIT-03-CoarseGrainingMacroPhi-Python.ipynb) | IIT-3. Coarse-graining, blackboxing et l'échelle… | pyphi | READY | BETA | D2 | R0 | 30min | po-2025 |
+| 7 | [IIT-04-Le-Probleme-de-Frontiere-Python.ipynb](MyIA.AI.Notebooks/IIT/IIT-04-Le-Probleme-de-Frontiere-Python.ipynb) | IIT-4. Le problème de frontière — qui décide où… | Python 3 (PyPhi/IIT) | READY | BETA | D3 | R2 | 30min | po-2025 |
+| 8 | [IIT-05-Lentilles-et-Dissociations-CSharp.ipynb](MyIA.AI.Notebooks/IIT/IIT-05-Lentilles-et-Dissociations-CSharp.ipynb) | IIT-5. Les lentilles de conscience comme bancs de… | .NET (C#) | READY | BETA | D3 | R1 | 30min | po-2025 |
+| 9 | [IIT-05-Lentilles-et-Dissociations-Python.ipynb](MyIA.AI.Notebooks/IIT/IIT-05-Lentilles-et-Dissociations-Python.ipynb) | IIT-5. Les lentilles de conscience comme bancs de… | Python 3 (PyPhi/IIT) | READY | BETA | D3 | R1 | 30min | po-2025 |
+| 10 | [IIT-05-Lentilles-et-Dissociations-Rust.ipynb](MyIA.AI.Notebooks/IIT/IIT-05-Lentilles-et-Dissociations-Rust.ipynb) | IIT-5. Les lentilles de conscience comme bancs de… | Rust | READY | BETA | D3 | R1 | 30min | po-2025 |
+| 11 | [IIT-06-L-Objet-qui-a-Mordu-IIT-Python.ipynb](MyIA.AI.Notebooks/IIT/IIT-06-L-Objet-qui-a-Mordu-IIT-Python.ipynb) | IIT-6. L'objet qui a mordu IIT — l'expander à Φ… | Python 3 (PyPhi/IIT) | READY | BETA | D4 | R2 | 45min | po-2025 |
+| 12 | [IIT-07-Integration-Par-Coupes-Lean.ipynb](MyIA.AI.Notebooks/IIT/IIT-07-Integration-Par-Coupes-Lean.ipynb) | IIT-7. Intégration par coupes — la coupe et le… | Lean 4 (WSL) | READY | BETA | D2 | R1 | 30min | po-2025 |
+| 13 | [IIT-08-Parite-De-Bout-En-Bout-Lean.ipynb](MyIA.AI.Notebooks/IIT/IIT-08-Parite-De-Bout-En-Bout-Lean.ipynb) | IIT-8. La parité, de bout en bout (Lean) | Lean 4 (WSL) | READY | BETA | D2 | R1 | 30min | po-2025 |
+| 14 | [IIT-08b-Parite-et-Broadcast-Lean.ipynb](MyIA.AI.Notebooks/IIT/IIT-08b-Parite-et-Broadcast-Lean.ipynb) | IIT-08b — Parité et broadcast : le couple qui a… | Lean 4 (WSL) | READY | BETA | D2 | R1 | 45min | po-2025 |
+| 15 | [IIT-09-Capstone-Integre-et-Trivial-Lean.ipynb](MyIA.AI.Notebooks/IIT/IIT-09-Capstone-Integre-et-Trivial-Lean.ipynb) | IIT-09 — Le capstone : intégré pour toute coupe,… | Lean 4 (WSL) | READY | BETA | D3 | R1 | 30min | po-2025 |
+| 16 | [IIT-10-ModeleBoucle-PhiSubstratVsDeroule-Python.ipynb](MyIA.AI.Notebooks/IIT/IIT-10-ModeleBoucle-PhiSubstratVsDeroule-Python.ipynb) | IIT-10 — Modèle bouclé : Φ du substrat récurrent… | Python 3 | READY | ALPHA | D3 | R1 | 30min | po-2025 |
 
-#### ICT-Series (104)
+#### ICT-Series (113)
 
 | # | Notebook | Title | Kernel | Status | Maturity | Difficulté | Recherche | Duration | Owner |
 |---|----------|-------|--------|--------|----------|------------|----------|----------|-------|
 | 1 | [ICT-01-UniverselFragile-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb) | ICT-01 — Universel, fragile : le substrat témoin… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
 | 2 | [ICT-01-UniverselFragile-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb) | ICT-01 — Universel, fragile : le substrat témoin… | Python3 | READY | BETA | — | — | 30min | po-2025 |
-| 3 | [ICT-02-PhiTrajectories-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-02-PhiTrajectories-CSharp.ipynb) | ICT-02 — Trajectoires de $\\Phi$ | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
-| 4 | [ICT-02-PhiTrajectories-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-02-PhiTrajectories-Python.ipynb) | ICT-02 — Trajectoires de $\\Phi$ | Python 3.9 (PyPhi/IIT) | READY | BETA | — | — | 30min | po-2025 |
-| 5 | [ICT-03-SelfSortingMorphogenesis-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03-SelfSortingMorphogenesis-CSharp.ipynb) | ICT-03 — Le tri comme morphogenèse minimale… | .NET (C#) | DEMO | BETA | — | — | 45min | po-2025 |
-| 6 | [ICT-03-SelfSortingMorphogenesis-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03-SelfSortingMorphogenesis-Python.ipynb) | ICT-03 — Le tri comme morphogenèse minimale… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 7 | [ICT-03b-RobustnessDelayedGratification-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03b-RobustnessDelayedGratification-CSharp.ipynb) | ICT-03b — Robustesse & délai de gratification :… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
-| 8 | [ICT-03b-RobustnessDelayedGratification-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03b-RobustnessDelayedGratification-Python.ipynb) | ICT-03b — Robustesse & délai de gratification :… | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2025 |
-| 9 | [ICT-03c-ChimericArraysKinAggregation-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03c-ChimericArraysKinAggregation-CSharp.ipynb) | ICT-03c — Tableaux chimériques & agrégation… | .NET (C#) | DEMO | BETA | — | — | 45min | po-2025 |
-| 10 | [ICT-03c-ChimericArraysKinAggregation-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03c-ChimericArraysKinAggregation-Python.ipynb) | ICT-03c — Tableaux chimériques & agrégation… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 11 | [ICT-04-CausalEmergence-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04-CausalEmergence-CSharp.ipynb) | ICT-04 : Émergence causale — quelle échelle décrit… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
-| 12 | [ICT-04-CausalEmergence-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb) | ICT-04 : Émergence causale — quelle échelle décrit… | Python 3.9 (PyPhi/IIT) | READY | BETA | — | — | 30min | po-2025 |
-| 13 | [ICT-04b-SortingToTPM-CausalEmergence-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04b-SortingToTPM-CausalEmergence-CSharp.ipynb) | ICT-04b — Du tri a la chaîne de Markov : emergence… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
-| 14 | [ICT-04b-SortingToTPM-CausalEmergence-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04b-SortingToTPM-CausalEmergence-Python.ipynb) | ICT-04b — Du tri a la chaîne de Markov : emergence… | Python 3 (coursia-ml-training) | READY | BETA | — | — | 30min | po-2025 |
-| 15 | [ICT-04c-ScaleFreeSignatures-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04c-ScaleFreeSignatures-CSharp.ipynb) | ICT-04c — Signatures scale-free & criticalité —… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
-| 16 | [ICT-04c-ScaleFreeSignatures-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04c-ScaleFreeSignatures-Python.ipynb) | ICT-04c — Signatures *scale-free* & criticalite | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2025 |
-| 17 | [ICT-05-AttractorLandscapesEWS-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05-AttractorLandscapesEWS-CSharp.ipynb) | ICT-05 — Paysages d'attracteurs & signaux… | .NET (C#) | DEMO | BETA | — | — | 45min | po-2025 |
-| 18 | [ICT-05-AttractorLandscapesEWS-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05-AttractorLandscapesEWS-Python.ipynb) | ICT-05 — Paysages d'attracteurs & signaux… | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2025 |
-| 19 | [ICT-05b-AgencyRegeneration-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05b-AgencyRegeneration-Python.ipynb) | ICT-05b — Agence & regeneration : *reparer sa… | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2025 |
-| 20 | [ICT-05c-AnalogCognitionWaves-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05c-AnalogCognitionWaves-Python.ipynb) | ICT-05c — Cognition analogique : les ondes… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 21 | [ICT-06-CatastropheGrammar-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06-CatastropheGrammar-Python.ipynb) | ICT-06 — Grammaire des catastrophes : *l'obstacle… | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2025 |
-| 22 | [ICT-06b-Dissociation-PhatSelfReference-From-Scratch-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06b-Dissociation-PhatSelfReference-From-Scratch-CSharp.ipynb) | Boucle auto-referentielle p_hat (case 2 /) —… | .Net-Csharp | READY | BETA | — | — | 45min | po-2025 |
-| 23 | [ICT-06b-Dissociation-PhatSelfReference-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06b-Dissociation-PhatSelfReference-Python.ipynb) | Boucle auto-referentielle p_hat (case 2 /) | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 24 | [ICT-06c-Turing1952-Thom-Morphogenese-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-CSharp.ipynb) | ICT-06c — Turing 1952 contre Thom 1991 : *la… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
-| 25 | [ICT-06c-Turing1952-Thom-Morphogenese-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-Python.ipynb) | ICT-06c — Turing 1952 contre Thom 1991 : *la… | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2025 |
-| 26 | [ICT-07-CausalAgencyProfiles-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-07-CausalAgencyProfiles-Python.ipynb) | ICT-07 — Profils d'agence causale : à quelle… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 27 | [ICT-08-DissociationSaillancePregnance-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-DissociationSaillancePregnance-Python.ipynb) | ICT-08 — Dissociation saillance / prégnance : le… | Python3 | DEMO | ALPHA | — | — | 30min | po-2025 |
-| 28 | [ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb) | ICT-09 — Morphodynamique stratégique : une… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
-| 29 | [ICT-09b-DecroisementDynamiqueObservable-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-09b-DecroisementDynamiqueObservable-Python.ipynb) | ICT-09b — Décroisement dynamique × observable :… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 30 | [ICT-10-FreeEnergySurprise-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-10-FreeEnergySurprise-CSharp.ipynb) | ICT-14 — Énergie libre et surprise du représentant… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
-| 31 | [ICT-10-FreeEnergySurprise-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-10-FreeEnergySurprise-Python.ipynb) | ICT-14 — Énergie libre et surprise du représentant… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 32 | [ICT-10b-ActiveInferenceEFE-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-10b-ActiveInferenceEFE-Python.ipynb) | ICT-14b — Inférence active : l'expected free… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 33 | [ICT-10c-DouleurComplexiteNonCapturee-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-10c-DouleurComplexiteNonCapturee-Python.ipynb) | ICT-14c — La douleur est-elle une modélisation qui… | Python3 | READY | BETA | — | — | 30min | po-2025 |
-| 34 | [ICT-11-Capstone-PhiFK-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK-Python.ipynb) | ICT-11 — Quand Φ, F et K convergent-ils ? | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 35 | [ICT-11b-BancRecollementLectures-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11b-BancRecollementLectures-CSharp.ipynb) | ICT-34 — Le banc de recollement des lectures :… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
-| 36 | [ICT-11b-BancRecollementLectures-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11b-BancRecollementLectures-Python.ipynb) | ICT-34 — Le banc de recollement des lectures :… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 37 | [ICT-12-MDLTwoPartCode-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-MDLTwoPartCode-Python.ipynb) | ICT-16 — MDL / code en deux parties et bosse… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 38 | [ICT-12b-ModeleLePlusSimple-MDL-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12b-ModeleLePlusSimple-MDL-Python.ipynb) | ICT-16b — Le modèle le plus simple : quatre… | Python 3 | READY | DRAFT | — | — | 45min | po-2025 |
-| 39 | [ICT-13-EpsilonMachine-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-13-EpsilonMachine-Python.ipynb) | ICT-13 -- Mecanique computationnelle… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
-| 40 | [ICT-13b-Grokking-CompressionProgress-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-13b-Grokking-CompressionProgress-Python.ipynb) | ICT-13b — Grokking et compression-progress : la… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
-| 41 | [ICT-13c-TorchLens-InspectionRepresentations-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-13c-TorchLens-InspectionRepresentations-Python.ipynb) | ICT-13c — TorchLens : inspecter les… | Python3 | READY | BETA | — | — | 45min | po-2025 |
-| 42 | [ICT-13d-MUHFibreTegmark-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-13d-MUHFibreTegmark-Python.ipynb) | ICT-MUH — Le texte où Tegmark cite Schmidhuber :… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 43 | [ICT-14-ArrowOfTimeReversibilization-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14-ArrowOfTimeReversibilization-Python.ipynb) | ICT-18 -- Fleche du temps et reversibilisation | Python 3.9 (PyPhi/IIT) | READY | BETA | — | — | 30min | po-2025 |
-| 44 | [ICT-14b-ReversibilityBudget-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14b-ReversibilityBudget-CSharp.ipynb) | ICT-18b — Budget de réversibilité : la jambe « fin… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
-| 45 | [ICT-14b-ReversibilityBudget-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14b-ReversibilityBudget-Python.ipynb) | ICT-18b — Budget de réversibilité : la jambe « fin… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 46 | [ICT-14d-WolframClasses-ThermoSignature-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14d-WolframClasses-ThermoSignature-Python.ipynb) | ICT-48 — Origami Wolfram, pli 2 : quatre classes,… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
-| 47 | [ICT-15-EnjeuBattery-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-EnjeuBattery-Python.ipynb) | ICT-19 — La batterie de l'ENJEU : auto-maintien vs… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 48 | [ICT-15b-EnjeuBattery-Raffinement-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15b-EnjeuBattery-Raffinement-CSharp.ipynb) | ICT-19b — Raffinement et résolution des stubs… | .Net-Csharp | READY | BETA | — | — | 45min | po-2025 |
-| 49 | [ICT-15b-EnjeuBattery-Raffinement-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15b-EnjeuBattery-Raffinement-Python.ipynb) | ICT-19b — Raffinement et résolution des stubs… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 50 | [ICT-17-InoculationRL-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-17-InoculationRL-Python.ipynb) | ICT-17 — InoculationRL : GRPO à récompense… | Python 3 | DEMO | BETA | — | — | 1h30 | po-2025 |
-| 51 | [ICT-18-ArrowOfTimeReversibilization-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18-ArrowOfTimeReversibilization-CSharp.ipynb) | ICT-18 -- Flèche du temps et réversibilisation --… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
-| 52 | [ICT-18c-FlecheCompression-MDL-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb) | ICT-18c — La flèche du temps relue en compression | Python 3 | DEMO | DRAFT | — | — | 45min | po-2025 |
-| 53 | [ICT-19-EnjeuBattery-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19-EnjeuBattery-CSharp.ipynb) | ICT-19 — La batterie de l'ENJEU : auto-maintien vs… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
-| 54 | [ICT-19c-EnjeuBattery-From-Scratch-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19c-EnjeuBattery-From-Scratch-CSharp.ipynb) | ICT-19c — La batterie de l'ENJEU : auto-maintien… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
-| 55 | [ICT-21-Synthese-CrossSubstrat-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb) | ICT-Synthèse — un seul appareil de mesure, cinq… | Python 3.9 (PyPhi/IIT) | READY | BETA | — | — | 45min | po-2025 |
-| 56 | [ICT-26-SignalingConvention-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-26-SignalingConvention-Python.ipynb) | ICT-26 — Convention de signalisation (expérience… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 57 | [ICT-27-SymbolInvention-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-27-SymbolInvention-CSharp.ipynb) | ICT-27 — Invention de symboles (expérience B,… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
-| 58 | [ICT-27-SymbolInvention-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-27-SymbolInvention-Python.ipynb) | ICT-27 — Invention de symboles (expérience B,… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 59 | [ICT-28-CollectiveAdoption-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-28-CollectiveAdoption-CSharp.ipynb) | ICT-28 — Adoption collective et seuil de… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
-| 60 | [ICT-28-CollectiveAdoption-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-28-CollectiveAdoption-Python.ipynb) | ICT-28 — Adoption collective et seuil de… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 61 | [ICT-29-ConceptInoculation-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-29-ConceptInoculation-CSharp.ipynb) | ICT-29 — Inoculation d'un concept (expérience D,… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
-| 62 | [ICT-29-ConceptInoculation-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-29-ConceptInoculation-Python.ipynb) | ICT-29 — Inoculation d'un concept (expérience D,… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 63 | [ICT-30-InhibitedInvention-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30-InhibitedInvention-CSharp.ipynb) | ICT-30 — Invention inhibée (expérience E, strate… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
-| 64 | [ICT-30-InhibitedInvention-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30-InhibitedInvention-Python.ipynb) | ICT-30 — Invention inhibée (expérience E, strate… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 65 | [ICT-31-ContrasteTroisSubstrats-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-31-ContrasteTroisSubstrats-Python.ipynb) | ICT-31 — Le contraste mesuré à trois substrats :… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 66 | [ICT-32-StratificationCausaleLife-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-32-StratificationCausaleLife-CSharp.ipynb) | ICT-32 — Stratification causale du Jeu de la Vie :… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
-| 67 | [ICT-32-StratificationCausaleLife-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-32-StratificationCausaleLife-Python.ipynb) | ICT-32 — Stratification causale du Jeu de la Vie :… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 68 | [ICT-33-SoupCollisions-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-33-SoupCollisions-Python.ipynb) | ICT-33 — Ensembles ouverts : soupes, collisions,… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 69 | [ICT-34-BancRecollementLectures-Rust.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-34-BancRecollementLectures-Rust.ipynb) | ICT-34 — Le banc de recollement des lectures :… | Rust | READY | BETA | — | — | 30min | po-2025 |
-| 70 | [ICT-35-HumorCausalProbe-Pilot-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35-HumorCausalProbe-Pilot-Python.ipynb) | ICT-35 -- HumorCausalProbe-Pilot : substrat HLS,… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
-| 71 | [ICT-35b-HumorCausalPairs-SAE-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35b-HumorCausalPairs-SAE-CSharp.ipynb) | ICT-35b — HumorCausalPairs-SAE : paires minimales,… | C# | READY | BETA | — | — | 45min | po-2025 |
-| 72 | [ICT-35b-HumorCausalPairs-SAE-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35b-HumorCausalPairs-SAE-Python.ipynb) | ICT-35b — HumorCausalPairs-SAE : paires minimales,… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 73 | [ICT-35c-HumorDepthProfile-SAE-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35c-HumorDepthProfile-SAE-CSharp.ipynb) | ICT-35c -- HumorDepthProfile-SAE : le verdict… | .NET (C#) | DEMO | BETA | — | — | 45min | po-2025 |
-| 74 | [ICT-35c-HumorDepthProfile-SAE-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35c-HumorDepthProfile-SAE-Python.ipynb) | ICT-35c -- HumorDepthProfile-SAE : le verdict… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 75 | [ICT-35c-HumorDepthProfile-SAE-Rust.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35c-HumorDepthProfile-SAE-Rust.ipynb) | ICT-35c -- HumorDepthProfile-SAE : le verdict… | Rust | DEMO | BETA | — | — | 30min | po-2025 |
-| 76 | [ICT-35d-HumorTypologyBreakdown-SAE-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35d-HumorTypologyBreakdown-SAE-Python.ipynb) | ICT-35d -- HumorTypologyBreakdown-SAE : le verdict… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 77 | [ICT-35e-HumorCompression-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35e-HumorCompression-Python.ipynb) | ICT-35e -- HumorCompression : une chute de blague… | Python3 | READY | BETA | — | — | 45min | po-2025 |
-| 78 | [ICT-35f-HumorCausalPairs-SAE-From-Scratch-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35f-HumorCausalPairs-SAE-From-Scratch-CSharp.ipynb) | ICT-35f — HumorCausalPairs-SAE : paires minimales,… | .NET (C#) | DEMO | BETA | — | — | 45min | po-2025 |
-| 79 | [ICT-35g-HumorTypologyBreakdown-SAE-From-Scratch-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35g-HumorTypologyBreakdown-SAE-From-Scratch-CSharp.ipynb) | ICT-35g — HumorTypologyBreakdown-SAE : le verdict… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
-| 80 | [ICT-35h-HumorSubjectiveCompression-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35h-HumorSubjectiveCompression-Python.ipynb) | ICT-35h — Quand une chute rend une régularité plus… | Python (coursia-ml-training) | READY | BETA | — | — | 30min | po-2025 |
-| 81 | [ICT-46-Strate7-FreeCoordinates-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-46-Strate7-FreeCoordinates-CSharp.ipynb) | ICT-46 — Strate 7 : freebits de second ordre, le… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
-| 82 | [ICT-46-Strate7-FreeCoordinates-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-46-Strate7-FreeCoordinates-Python.ipynb) | ICT-46 — Strate 7 : freebits de second ordre, le… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 83 | [ICT-46b-BancUnique-Strate7-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-46b-BancUnique-Strate7-Python.ipynb) | ICT-46b — Le banc unique de la strate 7 : six… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 84 | [ICT-Argumentation-BeliefTrajectories-Part2-SpecimensEtTemoins-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Part2-SpecimensEtTemoins-Python.ipynb) | ICT — Substrat argumentation : spécimens… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
-| 85 | [ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique-Python.ipynb) | ICT — Substrat argumentation : tier historique et… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
-| 86 | [ICT-Argumentation-BeliefTrajectories-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Python.ipynb) | ICT — Substrat argumentation : trajectoires de… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 87 | [ICT-Argumentation-Capstone-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-Capstone-Python.ipynb) | ICT — Argumentation et croyances : le capstone du… | Python3 | READY | BETA | — | — | 45min | po-2025 |
-| 88 | [ICT-Argumentation-QBFAcceptance-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-QBFAcceptance-CSharp.ipynb) | Argumentation strate 6 — Acceptabilité QBF :… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
-| 89 | [ICT-Argumentation-QBFAcceptance-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-QBFAcceptance-Python.ipynb) | Argumentation strate 6 — Acceptabilité QBF :… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
-| 90 | [ICT-Argumentation-QBFAcceptance-Rust.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-QBFAcceptance-Rust.ipynb) | Argumentation strate 6 — Acceptabilité QBF :… | Rust | DEMO | BETA | — | — | 45min | po-2025 |
-| 91 | [ICT-Argumentation-TruthMaintenance-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-TruthMaintenance-CSharp.ipynb) | ICT — Substrat argumentation : maintenance de la… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
-| 92 | [ICT-Argumentation-TruthMaintenance-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-TruthMaintenance-Python.ipynb) | ICT — Substrat argumentation : maintenance de la… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 93 | [ICT-Dissociation-SaillancePregnance-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-CSharp.ipynb) | ICT -- Dissociation saillance / pregnance (case s… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
-| 94 | [ICT-Dissociation-SaillancePregnance-From-Scratch-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-From-Scratch-CSharp.ipynb) | ICT -- Dissociation saillance / pregnance (case s… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
-| 95 | [ICT-Dissociation-SaillancePregnance-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb) | ICT -- Dissociation saillance / pregnance (case s… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 96 | [ICT-Greffe2-EspaceAtteignable-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb) | ICT-Greffe2 — Le quadruplet $(A, F, r, \\pi)$ :… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
-| 97 | [ICT-Greffe2-EspaceAtteignable-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb) | ICT-Greffe2 — Le quadruplet $(A, F, r, \\pi)$ :… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 98 | [ICT-Greffe2-EspaceAtteignable-Rust.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb) | ICT-Greffe2 — Le quadruplet $(A, F, r, \\pi)$ :… | Rust | READY | BETA | — | — | 30min | po-2025 |
-| 99 | [ICT-Greffe4-VoteOnChain-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe4-VoteOnChain-CSharp.ipynb) | ICT-Greffe4 — Le vote argumenté sur chaîne :… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
-| 100 | [ICT-Greffe4-VoteOnChain-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe4-VoteOnChain-Python.ipynb) | ICT-Greffe4 — Le vote argumenté sur chaîne :… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 101 | [ICT-Greffe4-VoteOnChain-Rust.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe4-VoteOnChain-Rust.ipynb) | ICT-Greffe4 — Le vote argumenté sur chaîne :… | Rust | READY | BETA | — | — | 30min | po-2025 |
-| 102 | [ICT-Greffe5-AttributionCausale-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-CSharp.ipynb) | ICT-Greffe5 -- Attribution causale de… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
-| 103 | [ICT-Greffe5-AttributionCausale-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-Python.ipynb) | ICT-Greffe5 -- Attribution causale de… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 104 | [ICT-Life-SubstratCertifie-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb) | ICT-Life — Substrat de calibration certifié : le… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 3 | [ICT-01-UniverselFragile-Rust.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Rust.ipynb) | ICT-01 — Universel, fragile : le substrat témoin… | Rust | DEMO | BETA | — | — | 30min | po-2025 |
+| 4 | [ICT-02-PhiTrajectories-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-02-PhiTrajectories-CSharp.ipynb) | ICT-02 — Trajectoires de $\\Phi$ | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
+| 5 | [ICT-02-PhiTrajectories-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-02-PhiTrajectories-Python.ipynb) | ICT-02 — Trajectoires de $\\Phi$ | Python 3.9 (PyPhi/IIT) | READY | BETA | — | — | 30min | po-2025 |
+| 6 | [ICT-03-SelfSortingMorphogenesis-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03-SelfSortingMorphogenesis-CSharp.ipynb) | ICT-03 — Le tri comme morphogenèse minimale… | .NET (C#) | DEMO | BETA | — | — | 45min | po-2025 |
+| 7 | [ICT-03-SelfSortingMorphogenesis-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03-SelfSortingMorphogenesis-Python.ipynb) | ICT-03 — Le tri comme morphogenèse minimale… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 8 | [ICT-03b-RobustnessDelayedGratification-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03b-RobustnessDelayedGratification-CSharp.ipynb) | ICT-03b — Robustesse & délai de gratification :… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
+| 9 | [ICT-03b-RobustnessDelayedGratification-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03b-RobustnessDelayedGratification-Python.ipynb) | ICT-03b — Robustesse & délai de gratification :… | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2025 |
+| 10 | [ICT-03b-RobustnessDelayedGratification-Rust.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03b-RobustnessDelayedGratification-Rust.ipynb) | ICT-03b — Robustesse & délai de gratification :… | Rust | READY | BETA | — | — | 30min | po-2025 |
+| 11 | [ICT-03c-ChimericArraysKinAggregation-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03c-ChimericArraysKinAggregation-CSharp.ipynb) | ICT-03c — Tableaux chimériques & agrégation… | .NET (C#) | DEMO | BETA | — | — | 45min | po-2025 |
+| 12 | [ICT-03c-ChimericArraysKinAggregation-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03c-ChimericArraysKinAggregation-Python.ipynb) | ICT-03c — Tableaux chimériques & agrégation… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 13 | [ICT-03c-ChimericArraysKinAggregation-Rust.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03c-ChimericArraysKinAggregation-Rust.ipynb) | ICT-03c — Tableaux chimériques & agrégation… | Rust | DEMO | BETA | — | — | 30min | po-2025 |
+| 14 | [ICT-04-CausalEmergence-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04-CausalEmergence-CSharp.ipynb) | ICT-04 : Émergence causale — quelle échelle décrit… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
+| 15 | [ICT-04-CausalEmergence-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb) | ICT-04 : Émergence causale — quelle échelle décrit… | Python 3.9 (PyPhi/IIT) | READY | BETA | — | — | 30min | po-2025 |
+| 16 | [ICT-04b-SortingToTPM-CausalEmergence-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04b-SortingToTPM-CausalEmergence-CSharp.ipynb) | ICT-04b — Du tri a la chaîne de Markov : emergence… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
+| 17 | [ICT-04b-SortingToTPM-CausalEmergence-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04b-SortingToTPM-CausalEmergence-Python.ipynb) | ICT-04b — Du tri a la chaîne de Markov : emergence… | Python 3 (coursia-ml-training) | READY | BETA | — | — | 30min | po-2025 |
+| 18 | [ICT-04b-SortingToTPM-CausalEmergence-Rust.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04b-SortingToTPM-CausalEmergence-Rust.ipynb) | ICT-04b — Du tri a la chaîne de Markov : emergence… | Rust | READY | BETA | — | — | 30min | po-2025 |
+| 19 | [ICT-04c-ScaleFreeSignatures-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04c-ScaleFreeSignatures-CSharp.ipynb) | ICT-04c — Signatures scale-free & criticalité —… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
+| 20 | [ICT-04c-ScaleFreeSignatures-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04c-ScaleFreeSignatures-Python.ipynb) | ICT-04c — Signatures *scale-free* & criticalite | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2025 |
+| 21 | [ICT-04c-ScaleFreeSignatures-Rust.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04c-ScaleFreeSignatures-Rust.ipynb) | ICT-04c — Signatures *scale-free* & criticalite | Rust | READY | BETA | — | — | 30min | po-2025 |
+| 22 | [ICT-05-AttractorLandscapesEWS-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05-AttractorLandscapesEWS-CSharp.ipynb) | ICT-05 — Paysages d'attracteurs & signaux… | .NET (C#) | DEMO | BETA | — | — | 45min | po-2025 |
+| 23 | [ICT-05-AttractorLandscapesEWS-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05-AttractorLandscapesEWS-Python.ipynb) | ICT-05 — Paysages d'attracteurs & signaux… | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2025 |
+| 24 | [ICT-05b-AgencyRegeneration-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05b-AgencyRegeneration-Python.ipynb) | ICT-05b — Agence & regeneration : *reparer sa… | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2025 |
+| 25 | [ICT-05c-AnalogCognitionWaves-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05c-AnalogCognitionWaves-Python.ipynb) | ICT-05c — Cognition analogique : les ondes… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 26 | [ICT-06-CatastropheGrammar-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06-CatastropheGrammar-Python.ipynb) | ICT-06 — Grammaire des catastrophes : *l'obstacle… | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2025 |
+| 27 | [ICT-06b-Dissociation-PhatSelfReference-From-Scratch-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06b-Dissociation-PhatSelfReference-From-Scratch-CSharp.ipynb) | Boucle auto-referentielle p_hat (case 2 /) —… | .Net-Csharp | READY | BETA | — | — | 45min | po-2025 |
+| 28 | [ICT-06b-Dissociation-PhatSelfReference-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06b-Dissociation-PhatSelfReference-Python.ipynb) | Boucle auto-referentielle p_hat (case 2 /) | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 29 | [ICT-06c-Turing1952-Thom-Morphogenese-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-CSharp.ipynb) | ICT-06c — Turing 1952 contre Thom 1991 : *la… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
+| 30 | [ICT-06c-Turing1952-Thom-Morphogenese-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-Python.ipynb) | ICT-06c — Turing 1952 contre Thom 1991 : *la… | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2025 |
+| 31 | [ICT-07-CausalAgencyProfiles-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-07-CausalAgencyProfiles-Python.ipynb) | ICT-07 — Profils d'agence causale : à quelle… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 32 | [ICT-08-DissociationSaillancePregnance-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-DissociationSaillancePregnance-Python.ipynb) | ICT-08 — Dissociation saillance / prégnance : le… | Python3 | DEMO | ALPHA | — | — | 30min | po-2025 |
+| 33 | [ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb) | ICT-09 — Morphodynamique stratégique : une… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
+| 34 | [ICT-09b-DecroisementDynamiqueObservable-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-09b-DecroisementDynamiqueObservable-Python.ipynb) | ICT-09b — Décroisement dynamique × observable :… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 35 | [ICT-10-FreeEnergySurprise-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-10-FreeEnergySurprise-CSharp.ipynb) | ICT-14 — Énergie libre et surprise du représentant… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
+| 36 | [ICT-10-FreeEnergySurprise-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-10-FreeEnergySurprise-Python.ipynb) | ICT-14 — Énergie libre et surprise du représentant… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 37 | [ICT-10b-ActiveInferenceEFE-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-10b-ActiveInferenceEFE-Python.ipynb) | ICT-14b — Inférence active : l'expected free… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 38 | [ICT-10c-DouleurComplexiteNonCapturee-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-10c-DouleurComplexiteNonCapturee-Python.ipynb) | ICT-14c — La douleur est-elle une modélisation qui… | Python3 | READY | BETA | — | — | 30min | po-2025 |
+| 39 | [ICT-11-Capstone-PhiFK-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK-Python.ipynb) | ICT-11 — Quand Φ, F et K convergent-ils ? | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 40 | [ICT-11b-BancRecollementLectures-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11b-BancRecollementLectures-CSharp.ipynb) | ICT-34 — Le banc de recollement des lectures :… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
+| 41 | [ICT-11b-BancRecollementLectures-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11b-BancRecollementLectures-Python.ipynb) | ICT-34 — Le banc de recollement des lectures :… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 42 | [ICT-12-MDLTwoPartCode-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-MDLTwoPartCode-Python.ipynb) | ICT-16 — MDL / code en deux parties et bosse… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 43 | [ICT-12b-ModeleLePlusSimple-MDL-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12b-ModeleLePlusSimple-MDL-Python.ipynb) | ICT-16b — Le modèle le plus simple : quatre… | Python 3 | READY | DRAFT | — | — | 45min | po-2025 |
+| 44 | [ICT-13-EpsilonMachine-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-13-EpsilonMachine-Python.ipynb) | ICT-13 -- Mecanique computationnelle… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
+| 45 | [ICT-13b-Grokking-CompressionProgress-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-13b-Grokking-CompressionProgress-Python.ipynb) | ICT-13b — Grokking et compression-progress : la… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
+| 46 | [ICT-13c-TorchLens-InspectionRepresentations-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-13c-TorchLens-InspectionRepresentations-Python.ipynb) | ICT-13c — TorchLens : inspecter les… | Python3 | READY | BETA | — | — | 45min | po-2025 |
+| 47 | [ICT-13d-MUHFibreTegmark-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-13d-MUHFibreTegmark-Python.ipynb) | ICT-MUH — Le texte où Tegmark cite Schmidhuber :… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 48 | [ICT-14-ArrowOfTimeReversibilization-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14-ArrowOfTimeReversibilization-Python.ipynb) | ICT-18 -- Fleche du temps et reversibilisation | Python 3.9 (PyPhi/IIT) | READY | BETA | — | — | 30min | po-2025 |
+| 49 | [ICT-14b-ReversibilityBudget-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14b-ReversibilityBudget-CSharp.ipynb) | ICT-18b — Budget de réversibilité : la jambe « fin… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
+| 50 | [ICT-14b-ReversibilityBudget-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14b-ReversibilityBudget-Python.ipynb) | ICT-18b — Budget de réversibilité : la jambe « fin… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 51 | [ICT-14d-WolframClasses-ThermoSignature-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14d-WolframClasses-ThermoSignature-Python.ipynb) | ICT-48 — Origami Wolfram, pli 2 : quatre classes,… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
+| 52 | [ICT-15-EnjeuBattery-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-EnjeuBattery-Python.ipynb) | ICT-19 — La batterie de l'ENJEU : auto-maintien vs… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 53 | [ICT-15b-EnjeuBattery-Raffinement-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15b-EnjeuBattery-Raffinement-CSharp.ipynb) | ICT-19b — Raffinement et résolution des stubs… | .Net-Csharp | READY | BETA | — | — | 45min | po-2025 |
+| 54 | [ICT-15b-EnjeuBattery-Raffinement-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15b-EnjeuBattery-Raffinement-Python.ipynb) | ICT-19b — Raffinement et résolution des stubs… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 55 | [ICT-17-InoculationRL-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-17-InoculationRL-Python.ipynb) | ICT-17 — InoculationRL : GRPO à récompense… | Python 3 | DEMO | BETA | — | — | 1h30 | po-2025 |
+| 56 | [ICT-18-ArrowOfTimeReversibilization-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18-ArrowOfTimeReversibilization-CSharp.ipynb) | ICT-18 -- Flèche du temps et réversibilisation --… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
+| 57 | [ICT-18c-FlecheCompression-MDL-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb) | ICT-18c — La flèche du temps relue en compression | Python 3 | DEMO | DRAFT | — | — | 45min | po-2025 |
+| 58 | [ICT-19-EnjeuBattery-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19-EnjeuBattery-CSharp.ipynb) | ICT-19 — La batterie de l'ENJEU : auto-maintien vs… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
+| 59 | [ICT-19c-EnjeuBattery-From-Scratch-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19c-EnjeuBattery-From-Scratch-CSharp.ipynb) | ICT-19c — La batterie de l'ENJEU : auto-maintien… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
+| 60 | [ICT-21-Synthese-CrossSubstrat-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb) | ICT-Synthèse — un seul appareil de mesure, cinq… | Python 3.9 (PyPhi/IIT) | READY | BETA | — | — | 45min | po-2025 |
+| 61 | [ICT-26-SignalingConvention-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-26-SignalingConvention-CSharp.ipynb) | ICT-26 — Convention de signalisation (expérience… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
+| 62 | [ICT-26-SignalingConvention-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-26-SignalingConvention-Python.ipynb) | ICT-26 — Convention de signalisation (expérience… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 63 | [ICT-27-SymbolInvention-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-27-SymbolInvention-CSharp.ipynb) | ICT-27 — Invention de symboles (expérience B,… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
+| 64 | [ICT-27-SymbolInvention-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-27-SymbolInvention-Python.ipynb) | ICT-27 — Invention de symboles (expérience B,… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 65 | [ICT-28-CollectiveAdoption-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-28-CollectiveAdoption-CSharp.ipynb) | ICT-28 — Adoption collective et seuil de… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
+| 66 | [ICT-28-CollectiveAdoption-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-28-CollectiveAdoption-Python.ipynb) | ICT-28 — Adoption collective et seuil de… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 67 | [ICT-29-ConceptInoculation-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-29-ConceptInoculation-CSharp.ipynb) | ICT-29 — Inoculation d'un concept (expérience D,… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
+| 68 | [ICT-29-ConceptInoculation-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-29-ConceptInoculation-Python.ipynb) | ICT-29 — Inoculation d'un concept (expérience D,… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 69 | [ICT-30-InhibitedInvention-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30-InhibitedInvention-CSharp.ipynb) | ICT-30 — Invention inhibée (expérience E, strate… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
+| 70 | [ICT-30-InhibitedInvention-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30-InhibitedInvention-Python.ipynb) | ICT-30 — Invention inhibée (expérience E, strate… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 71 | [ICT-31-ContrasteTroisSubstrats-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-31-ContrasteTroisSubstrats-Python.ipynb) | ICT-31 — Le contraste mesuré à trois substrats :… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 72 | [ICT-32-StratificationCausaleLife-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-32-StratificationCausaleLife-CSharp.ipynb) | ICT-32 — Stratification causale du Jeu de la Vie :… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
+| 73 | [ICT-32-StratificationCausaleLife-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-32-StratificationCausaleLife-Python.ipynb) | ICT-32 — Stratification causale du Jeu de la Vie :… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 74 | [ICT-32-StratificationCausaleLife-Rust.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-32-StratificationCausaleLife-Rust.ipynb) | ICT-32 — Stratification causale du Jeu de la Vie :… | Rust | DEMO | BETA | — | — | 45min | po-2025 |
+| 75 | [ICT-33-SoupCollisions-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-33-SoupCollisions-Python.ipynb) | ICT-33 — Ensembles ouverts : soupes, collisions,… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 76 | [ICT-34-BancRecollementLectures-Rust.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-34-BancRecollementLectures-Rust.ipynb) | ICT-34 — Le banc de recollement des lectures :… | Rust | READY | BETA | — | — | 30min | po-2025 |
+| 77 | [ICT-35-HumorCausalProbe-Pilot-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35-HumorCausalProbe-Pilot-Python.ipynb) | ICT-35 -- HumorCausalProbe-Pilot : substrat HLS,… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
+| 78 | [ICT-35b-HumorCausalPairs-SAE-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35b-HumorCausalPairs-SAE-CSharp.ipynb) | ICT-35b — HumorCausalPairs-SAE : paires minimales,… | C# | READY | BETA | — | — | 45min | po-2025 |
+| 79 | [ICT-35b-HumorCausalPairs-SAE-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35b-HumorCausalPairs-SAE-Python.ipynb) | ICT-35b — HumorCausalPairs-SAE : paires minimales,… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 80 | [ICT-35c-HumorDepthProfile-SAE-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35c-HumorDepthProfile-SAE-CSharp.ipynb) | ICT-35c -- HumorDepthProfile-SAE : le verdict… | .NET (C#) | DEMO | BETA | — | — | 45min | po-2025 |
+| 81 | [ICT-35c-HumorDepthProfile-SAE-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35c-HumorDepthProfile-SAE-Python.ipynb) | ICT-35c -- HumorDepthProfile-SAE : le verdict… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 82 | [ICT-35c-HumorDepthProfile-SAE-Rust.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35c-HumorDepthProfile-SAE-Rust.ipynb) | ICT-35c -- HumorDepthProfile-SAE : le verdict… | Rust | DEMO | BETA | — | — | 30min | po-2025 |
+| 83 | [ICT-35d-HumorTypologyBreakdown-SAE-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35d-HumorTypologyBreakdown-SAE-CSharp.ipynb) | ICT-35d — HumorTypologyBreakdown-SAE : le verdict… | .Net-Csharp | READY | BETA | — | — | 45min | po-2025 |
+| 84 | [ICT-35d-HumorTypologyBreakdown-SAE-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35d-HumorTypologyBreakdown-SAE-Python.ipynb) | ICT-35d -- HumorTypologyBreakdown-SAE : le verdict… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 85 | [ICT-35e-HumorCompression-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35e-HumorCompression-Python.ipynb) | ICT-35e -- HumorCompression : une chute de blague… | Python3 | READY | BETA | — | — | 45min | po-2025 |
+| 86 | [ICT-35f-HumorCausalPairs-SAE-From-Scratch-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35f-HumorCausalPairs-SAE-From-Scratch-CSharp.ipynb) | ICT-35f — HumorCausalPairs-SAE : paires minimales,… | .NET (C#) | DEMO | BETA | — | — | 45min | po-2025 |
+| 87 | [ICT-35g-HumorTypologyBreakdown-SAE-From-Scratch-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35g-HumorTypologyBreakdown-SAE-From-Scratch-CSharp.ipynb) | ICT-35g — HumorTypologyBreakdown-SAE : le verdict… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
+| 88 | [ICT-35h-HumorSubjectiveCompression-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35h-HumorSubjectiveCompression-Python.ipynb) | ICT-35h — Quand une chute rend une régularité plus… | Python (coursia-ml-training) | READY | BETA | — | — | 30min | po-2025 |
+| 89 | [ICT-46-Strate7-FreeCoordinates-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-46-Strate7-FreeCoordinates-CSharp.ipynb) | ICT-46 — Strate 7 : freebits de second ordre, le… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
+| 90 | [ICT-46-Strate7-FreeCoordinates-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-46-Strate7-FreeCoordinates-Python.ipynb) | ICT-46 — Strate 7 : freebits de second ordre, le… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 91 | [ICT-46b-BancUnique-Strate7-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-46b-BancUnique-Strate7-Python.ipynb) | ICT-46b — Le banc unique de la strate 7 : six… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 92 | [ICT-Argumentation-BeliefTrajectories-Part2-SpecimensEtTemoins-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Part2-SpecimensEtTemoins-Python.ipynb) | ICT — Substrat argumentation : spécimens… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
+| 93 | [ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique-Python.ipynb) | ICT — Substrat argumentation : tier historique et… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
+| 94 | [ICT-Argumentation-BeliefTrajectories-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Python.ipynb) | ICT — Substrat argumentation : trajectoires de… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 95 | [ICT-Argumentation-Capstone-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-Capstone-Python.ipynb) | ICT — Argumentation et croyances : le capstone du… | Python3 | READY | BETA | — | — | 45min | po-2025 |
+| 96 | [ICT-Argumentation-QBFAcceptance-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-QBFAcceptance-CSharp.ipynb) | Argumentation strate 6 — Acceptabilité QBF :… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
+| 97 | [ICT-Argumentation-QBFAcceptance-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-QBFAcceptance-Python.ipynb) | Argumentation strate 6 — Acceptabilité QBF :… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
+| 98 | [ICT-Argumentation-QBFAcceptance-Rust.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-QBFAcceptance-Rust.ipynb) | Argumentation strate 6 — Acceptabilité QBF :… | Rust | DEMO | BETA | — | — | 45min | po-2025 |
+| 99 | [ICT-Argumentation-TruthMaintenance-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-TruthMaintenance-CSharp.ipynb) | ICT — Substrat argumentation : maintenance de la… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
+| 100 | [ICT-Argumentation-TruthMaintenance-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-TruthMaintenance-Python.ipynb) | ICT — Substrat argumentation : maintenance de la… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 101 | [ICT-Argumentation-TruthMaintenance-Rust.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-TruthMaintenance-Rust.ipynb) | ICT — Substrat argumentation : maintenance de la… | Rust | READY | BETA | — | — | 30min | po-2025 |
+| 102 | [ICT-Dissociation-SaillancePregnance-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-CSharp.ipynb) | ICT -- Dissociation saillance / pregnance (case s… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
+| 103 | [ICT-Dissociation-SaillancePregnance-From-Scratch-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-From-Scratch-CSharp.ipynb) | ICT -- Dissociation saillance / pregnance (case s… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
+| 104 | [ICT-Dissociation-SaillancePregnance-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb) | ICT -- Dissociation saillance / pregnance (case s… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 105 | [ICT-Greffe2-EspaceAtteignable-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb) | ICT-Greffe2 — Le quadruplet $(A, F, r, \\pi)$ :… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
+| 106 | [ICT-Greffe2-EspaceAtteignable-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb) | ICT-Greffe2 — Le quadruplet $(A, F, r, \\pi)$ :… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 107 | [ICT-Greffe2-EspaceAtteignable-Rust.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb) | ICT-Greffe2 — Le quadruplet $(A, F, r, \\pi)$ :… | Rust | READY | BETA | — | — | 30min | po-2025 |
+| 108 | [ICT-Greffe4-VoteOnChain-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe4-VoteOnChain-CSharp.ipynb) | ICT-Greffe4 — Le vote argumenté sur chaîne :… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
+| 109 | [ICT-Greffe4-VoteOnChain-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe4-VoteOnChain-Python.ipynb) | ICT-Greffe4 — Le vote argumenté sur chaîne :… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 110 | [ICT-Greffe4-VoteOnChain-Rust.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe4-VoteOnChain-Rust.ipynb) | ICT-Greffe4 — Le vote argumenté sur chaîne :… | Rust | READY | BETA | — | — | 30min | po-2025 |
+| 111 | [ICT-Greffe5-AttributionCausale-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-CSharp.ipynb) | ICT-Greffe5 -- Attribution causale de… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
+| 112 | [ICT-Greffe5-AttributionCausale-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-Python.ipynb) | ICT-Greffe5 -- Attribution causale de… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 113 | [ICT-Life-SubstratCertifie-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb) | ICT-Life — Substrat de calibration certifié : le… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
 
-#### ICT-Series/ICT-08-ValenceFieldsAndAnimats (7)
+#### ICT-Series/ICT-08-ValenceFieldsAndAnimats (9)
 
 | # | Notebook | Title | Kernel | Status | Maturity | Difficulté | Recherche | Duration | Owner |
 |---|----------|-------|--------|--------|----------|------------|----------|----------|-------|
 | 1 | [ICT-08a-ValenceFieldsAndAnimats-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb) | ICT-08 — Champs de valence et animats : rôles… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
 | 2 | [ICT-08b-LearnedValence-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb) | ICT-08b — Valence APPRISE, transférable,… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
 | 3 | [ICT-08b-LearnedValence-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-Python.ipynb) | ICT-08b — Valence APPRISE, transférable,… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 4 | [ICT-08c-PregnanceAnimat-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08c-PregnanceAnimat-Python.ipynb) | ICT-08c — Animat prégnance/valence incarné : la… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 5 | [ICT-08d-InhibitedActionAnimat-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08d-InhibitedActionAnimat-Python.ipynb) | ICT-08d — Animat inhibé (Laborit) :… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 6 | [ICT-08e-Value-of-Information-Animat-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08e-Value-of-Information-Animat-CSharp.ipynb) | ICT-08e — Valeur de l'information pour l'animat… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
-| 7 | [ICT-08e-Value-of-Information-Animat-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08e-Value-of-Information-Animat-Python.ipynb) | ICT-08e — Valeur de l'information pour l'animat… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 4 | [ICT-08b-LearnedValence-Rust.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-Rust.ipynb) | ICT-08b — Valence APPRISE, transférable,… | Rust | READY | BETA | — | — | 30min | po-2025 |
+| 5 | [ICT-08c-PregnanceAnimat-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08c-PregnanceAnimat-Python.ipynb) | ICT-08c — Animat prégnance/valence incarné : la… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 6 | [ICT-08d-InhibitedActionAnimat-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08d-InhibitedActionAnimat-Python.ipynb) | ICT-08d — Animat inhibé (Laborit) :… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 7 | [ICT-08e-Value-of-Information-Animat-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08e-Value-of-Information-Animat-CSharp.ipynb) | ICT-08e — Valeur de l'information pour l'animat… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
+| 8 | [ICT-08e-Value-of-Information-Animat-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08e-Value-of-Information-Animat-Python.ipynb) | ICT-08e — Valeur de l'information pour l'animat… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 9 | [ICT-08e-Value-of-Information-Animat-Rust.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08e-Value-of-Information-Animat-Rust.ipynb) | ICT-08e — Valeur de l'information pour l'animat… | Rust | READY | BETA | — | — | 30min | po-2025 |
 
-#### ICT-Series/ICT-11-Capstone-PhiFK (25)
+#### ICT-Series/ICT-11-Capstone-PhiFK (28)
 
 | # | Notebook | Title | Kernel | Status | Maturity | Difficulté | Recherche | Duration | Owner |
 |---|----------|-------|--------|--------|----------|------------|----------|----------|-------|
@@ -4382,73 +4404,79 @@ Total notebooks: 3048
 | 3 | [ICT-15b-SensitivityCanonicity-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15b-SensitivityCanonicity-Python.ipynb) | ICT-15b -- Sensitivity Canonicity (Huang 2019… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
 | 4 | [ICT-15c-MetaProxyObstruction-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15c-MetaProxyObstruction-CSharp.ipynb) | ICT-15c — Méta-proxy d'obstruction : structure des… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
 | 5 | [ICT-15c-MetaProxyObstruction-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15c-MetaProxyObstruction-Python.ipynb) | ICT-15c — Méta-proxy d'obstruction : structure des… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 6 | [ICT-15d-CechObstruction-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15d-CechObstruction-CSharp.ipynb) | ICT-15d — Cochaîne de Čech pondérée : obstruction… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
-| 7 | [ICT-15d-CechObstruction-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15d-CechObstruction-Python.ipynb) | ICT-15d — Cochaîne de Čech pondérée : obstruction… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 8 | [ICT-15e-Bridge2-RecoverabilityAgency-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15e-Bridge2-RecoverabilityAgency-CSharp.ipynb) | ICT-15e — Recouvrabilité et agentivité : au-delà… | .Net-Csharp | READY | BETA | — | — | 45min | po-2025 |
-| 9 | [ICT-15e-Bridge2-RecoverabilityAgency-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15e-Bridge2-RecoverabilityAgency-Python.ipynb) | ICT-15e — Recouvrabilité et agentivité : au-delà… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 10 | [ICT-15f-Bridge1bis-DecoupledFamily-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15f-Bridge1bis-DecoupledFamily-CSharp.ipynb) | ICT-15f -- Pont #1-bis : la famille decouplee… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
-| 11 | [ICT-15f-Bridge1bis-DecoupledFamily-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15f-Bridge1bis-DecoupledFamily-Python.ipynb) | ICT-15f -- Pont #1-bis : la famille decouplee… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 12 | [ICT-15g-EmpiricalHuangExploitation-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15g-EmpiricalHuangExploitation-Python.ipynb) | ICT-15g — Test empirique de la borne de Huang… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 13 | [ICT-15h-Bridge1bis-AsymmetricFamily-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15h-Bridge1bis-AsymmetricFamily-CSharp.ipynb) | ICT-15h — Pont nº 1-bis (chantier 2/3) : le régime… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
-| 14 | [ICT-15h-Bridge1bis-AsymmetricFamily-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15h-Bridge1bis-AsymmetricFamily-Python.ipynb) | ICT-15h -- Pont #1-bis (chantier 2/3) : le regime… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 15 | [ICT-15i-Bridge1bis-2DLandscape-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15i-Bridge1bis-2DLandscape-CSharp.ipynb) | ICT-15i -- Pont #1-bis : le paysage 2D anisotrope… | .NET (C#) | DEMO | BETA | — | — | 30min | po-2025 |
-| 16 | [ICT-15i-Bridge1bis-2DLandscape-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15i-Bridge1bis-2DLandscape-Python.ipynb) | ICT-15i -- Pont #1-bis : le paysage 2D anisotrope… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 17 | [ICT-15j-NerveDiscriminant-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15j-NerveDiscriminant-CSharp.ipynb) | ICT-15j — Discriminant Čech par nerf simplicial… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
-| 18 | [ICT-15j-NerveDiscriminant-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15j-NerveDiscriminant-Python.ipynb) | ICT-15j — Discriminant Čech par nerf simplicial… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 19 | [ICT-15k-RecollementMacroCells-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15k-RecollementMacroCells-CSharp.ipynb) | ICT-15k — Recollement des macrocells : le quadtree… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
-| 20 | [ICT-15k-RecollementMacroCells-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15k-RecollementMacroCells-Python.ipynb) | ICT-15k — Recollement des macrocells : le quadtree… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 21 | [ICT-15k-RecollementMacroCells-Rust.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15k-RecollementMacroCells-Rust.ipynb) | ICT-15k — Recollement des macrocells : le quadtree… | Rust | READY | BETA | — | — | 30min | po-2025 |
-| 22 | [ICT-15l-IndependanceGenerateur-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15l-IndependanceGenerateur-CSharp.ipynb) | ICT-15l — Indépendance au générateur de nouveauté… | .NET (C#) | DEMO | BETA | — | — | 45min | po-2025 |
-| 23 | [ICT-15l-IndependanceGenerateur-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15l-IndependanceGenerateur-Python.ipynb) | ICT-15l — Indépendance au générateur de nouveauté… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 24 | [ICT-Annexe-ProxyContextuality-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-Annexe-ProxyContextuality-CSharp.ipynb) | ICT — Annexe : la contextualité du zoo de proxys… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
-| 25 | [ICT-Annexe-ProxyContextuality-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-Annexe-ProxyContextuality-Python.ipynb) | ICT — Annexe : la contextualité du zoo de proxys… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 6 | [ICT-15c-MetaProxyObstruction-Rust.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15c-MetaProxyObstruction-Rust.ipynb) | ICT-15c — Méta-proxy d'obstruction : structure des… | Rust | READY | BETA | — | — | 30min | po-2025 |
+| 7 | [ICT-15d-CechObstruction-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15d-CechObstruction-CSharp.ipynb) | ICT-15d — Cochaîne de Čech pondérée : obstruction… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
+| 8 | [ICT-15d-CechObstruction-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15d-CechObstruction-Python.ipynb) | ICT-15d — Cochaîne de Čech pondérée : obstruction… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 9 | [ICT-15e-Bridge2-RecoverabilityAgency-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15e-Bridge2-RecoverabilityAgency-CSharp.ipynb) | ICT-15e — Recouvrabilité et agentivité : au-delà… | .Net-Csharp | READY | BETA | — | — | 45min | po-2025 |
+| 10 | [ICT-15e-Bridge2-RecoverabilityAgency-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15e-Bridge2-RecoverabilityAgency-Python.ipynb) | ICT-15e — Recouvrabilité et agentivité : au-delà… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 11 | [ICT-15f-Bridge1bis-DecoupledFamily-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15f-Bridge1bis-DecoupledFamily-CSharp.ipynb) | ICT-15f -- Pont #1-bis : la famille decouplee… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
+| 12 | [ICT-15f-Bridge1bis-DecoupledFamily-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15f-Bridge1bis-DecoupledFamily-Python.ipynb) | ICT-15f -- Pont #1-bis : la famille decouplee… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 13 | [ICT-15f-Bridge1bis-DecoupledFamily-Rust.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15f-Bridge1bis-DecoupledFamily-Rust.ipynb) | ICT-15f -- Pont #1-bis : la famille decouplee… | Rust | READY | BETA | — | — | 30min | po-2025 |
+| 14 | [ICT-15g-EmpiricalHuangExploitation-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15g-EmpiricalHuangExploitation-Python.ipynb) | ICT-15g — Test empirique de la borne de Huang… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 15 | [ICT-15h-Bridge1bis-AsymmetricFamily-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15h-Bridge1bis-AsymmetricFamily-CSharp.ipynb) | ICT-15h — Pont nº 1-bis (chantier 2/3) : le régime… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
+| 16 | [ICT-15h-Bridge1bis-AsymmetricFamily-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15h-Bridge1bis-AsymmetricFamily-Python.ipynb) | ICT-15h -- Pont #1-bis (chantier 2/3) : le regime… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 17 | [ICT-15h-Bridge1bis-AsymmetricFamily-Rust.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15h-Bridge1bis-AsymmetricFamily-Rust.ipynb) | ICT-15h -- Pont #1-bis (chantier 2/3) : le regime… | Rust | READY | BETA | — | — | 30min | po-2025 |
+| 18 | [ICT-15i-Bridge1bis-2DLandscape-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15i-Bridge1bis-2DLandscape-CSharp.ipynb) | ICT-15i -- Pont #1-bis : le paysage 2D anisotrope | .NET (C#) | DEMO | BETA | — | — | 45min | po-2025 |
+| 19 | [ICT-15i-Bridge1bis-2DLandscape-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15i-Bridge1bis-2DLandscape-Python.ipynb) | ICT-15i -- Pont #1-bis : le paysage 2D anisotrope | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 20 | [ICT-15j-NerveDiscriminant-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15j-NerveDiscriminant-CSharp.ipynb) | ICT-15j — Discriminant Čech par nerf simplicial… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
+| 21 | [ICT-15j-NerveDiscriminant-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15j-NerveDiscriminant-Python.ipynb) | ICT-15j — Discriminant Čech par nerf simplicial… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 22 | [ICT-15k-RecollementMacroCells-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15k-RecollementMacroCells-CSharp.ipynb) | ICT-15k — Recollement des macrocells : le quadtree… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
+| 23 | [ICT-15k-RecollementMacroCells-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15k-RecollementMacroCells-Python.ipynb) | ICT-15k — Recollement des macrocells : le quadtree… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 24 | [ICT-15k-RecollementMacroCells-Rust.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15k-RecollementMacroCells-Rust.ipynb) | ICT-15k — Recollement des macrocells : le quadtree… | Rust | READY | BETA | — | — | 30min | po-2025 |
+| 25 | [ICT-15l-IndependanceGenerateur-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15l-IndependanceGenerateur-CSharp.ipynb) | ICT-15l — Indépendance au générateur de nouveauté… | .NET (C#) | DEMO | BETA | — | — | 45min | po-2025 |
+| 26 | [ICT-15l-IndependanceGenerateur-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15l-IndependanceGenerateur-Python.ipynb) | ICT-15l — Indépendance au générateur de nouveauté… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 27 | [ICT-Annexe-ProxyContextuality-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-Annexe-ProxyContextuality-CSharp.ipynb) | ICT — Annexe : la contextualité du zoo de proxys… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
+| 28 | [ICT-Annexe-ProxyContextuality-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-Annexe-ProxyContextuality-Python.ipynb) | ICT — Annexe : la contextualité du zoo de proxys… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
 
-#### ICT-Series/lentilles (42)
+#### ICT-Series/lentilles (45)
 
 | # | Notebook | Title | Kernel | Status | Maturity | Difficulté | Recherche | Duration | Owner |
 |---|----------|-------|--------|--------|----------|------------|----------|----------|-------|
-| 1 | [ICT-20-FeatureCatastrophes-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-20-FeatureCatastrophes-CSharp.ipynb) | ICT-20 — FeatureCatastrophes : *calibration de… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
+| 1 | [ICT-20-FeatureCatastrophes-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-20-FeatureCatastrophes-CSharp.ipynb) | ICT-20 — FeatureCatastrophes : *calibration de… | .NET (C#) | READY | BETA | — | — | 1h | po-2025 |
 | 2 | [ICT-20-FeatureCatastrophes-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-20-FeatureCatastrophes-Python.ipynb) | ICT-20 — FeatureCatastrophes : *calibration de… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
 | 3 | [ICT-21-SAETrajectoires-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21-SAETrajectoires-Python.ipynb) | ICT-21 — SAETrajectoires : le substrat S4 entre au… | Python 3 | READY | BETA | — | — | 1h | po-2025 |
 | 4 | [ICT-21b-SAECalibration-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21b-SAECalibration-Python.ipynb) | ICT-21b-SAECalibration-Python — que reconstruit… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
 | 5 | [ICT-21c-SAECatastrophes-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21c-SAECatastrophes-Python.ipynb) | ICT-21c-SAECatastrophes-Python — forme et… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
-| 6 | [ICT-22-LLMSubstrat-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-22-LLMSubstrat-Python.ipynb) | ICT-22 — LLMSubstrat : le transformer comme… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 7 | [ICT-22b-CausalInterventionEngine-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-22b-CausalInterventionEngine-Python.ipynb) | ICT-22b -- Moteur d'intervention causal : operer,… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
-| 8 | [ICT-23-PersonaCatastrophe-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb) | ICT-23 — PersonaCatastrophe : la fronce de Thom… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 9 | [ICT-24-WorkspaceIgnition-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-24-WorkspaceIgnition-Python.ipynb) | ICT-24 — WorkspaceIgnition : l'axe Global… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
-| 10 | [ICT-36-FLens-FactoredGeometry-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36-FLens-FactoredGeometry-Python.ipynb) | ICT-36 — F-Lens : mode factored-geometry,… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
-| 11 | [ICT-36b-RuzsaOnFactorGeometry-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-CSharp.ipynb) | ICT-36b -- Distance de Ruzsa appliquee a la factor… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
-| 12 | [ICT-36b-RuzsaOnFactorGeometry-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.ipynb) | ICT-36b -- Distance de Ruzsa appliquee a la factor… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 13 | [ICT-36c-FLens-HiguchiBridge-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36c-FLens-HiguchiBridge-Python.ipynb) | ICT-36c — Pont F-Lens x Higuchi : quatre… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 14 | [ICT-36d-FLens-DecorrelationTemporelle-From-Scratch-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36d-FLens-DecorrelationTemporelle-From-Scratch-CSharp.ipynb) | ICT-36d — Pont F-Lens x Higuchi, jambe 2 : la… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
-| 15 | [ICT-36d-FLens-DecorrelationTemporelle-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36d-FLens-DecorrelationTemporelle-Python.ipynb) | ICT-36d — Pont F-Lens x Higuchi, jambe 2 : la… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 16 | [ICT-36e-FLens-SNR-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36e-FLens-SNR-Python.ipynb) | ICT-36e — F-Lens x SNR : la référence au plancher… | Ict-Py313 | READY | BETA | — | — | 30min | po-2025 |
-| 17 | [ICT-36f-FLens-SpecParam-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36f-FLens-SpecParam-Python.ipynb) | ICT-36f — F-Lens × specparam : l'instrument… | Python 3.13 (ict) | READY | BETA | — | — | 30min | po-2025 |
-| 18 | [ICT-36g-FLens-InteractionTransmodal-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36g-FLens-InteractionTransmodal-Python.ipynb) | ICT-36g — F-Lens × interaction transmodale : les… | Python 3.13 (ict) | READY | BETA | — | — | 30min | po-2025 |
-| 19 | [ICT-36h-FLens-RFNestedCV-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36h-FLens-RFNestedCV-CSharp.ipynb) | ICT-36h — F-Lens x Random Forest : le decodeur du… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
-| 20 | [ICT-36h-FLens-RFNestedCV-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36h-FLens-RFNestedCV-Python.ipynb) | ICT-36h — F-Lens x Random Forest : le decodeur du… | Python 3.13 (ict) | READY | BETA | — | — | 30min | po-2025 |
-| 21 | [ICT-36i-FLens-TroisSpectres-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36i-FLens-TroisSpectres-Python.ipynb) | ICT-36i — Trois spectres, un même processus : ce… | Python 3.13 (ICT) | READY | BETA | — | — | 45min | po-2025 |
-| 22 | [ICT-36j-FLens-CalibrationMEG-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36j-FLens-CalibrationMEG-Python.ipynb) | ICT-36j — F-Lens x MEG : étalonner une analyse… | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2025 |
-| 23 | [ICT-37-FLens-BeliefState-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-37-FLens-BeliefState-Python.ipynb) | ICT-37 - F-Lens : mode belief-state, probing… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 24 | [ICT-38-SLens-SelfLocation-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-38-SLens-SelfLocation-Python.ipynb) | ICT-38 — S-Lens : la représentation porte-t-elle… | Python 3.13 (ml313-cuda) | READY | BETA | — | — | 45min | po-2025 |
-| 25 | [ICT-39-CompositionRegards-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-39-CompositionRegards-CSharp.ipynb) | ICT-39 — Composition de regards (jumeau C#) | .Net-Csharp | DEMO | BETA | — | — | 45min | po-2025 |
-| 26 | [ICT-39-CompositionRegards-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-39-CompositionRegards-Python.ipynb) | ICT-39 — Composition de regards | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 27 | [ICT-39-CompositionRegards-Rust.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-39-CompositionRegards-Rust.ipynb) | ICT-39 — Composition de regards (jumeau Rust) | Rust | DEMO | BETA | — | — | 30min | po-2025 |
-| 28 | [ICT-40a-TriangulationCausale-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-40a-TriangulationCausale-Python.ipynb) | ICT-40a — Triangulation causale : SAE x J-Lens x… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
-| 29 | [ICT-42-InoculationBifurcation-Pilot-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42-InoculationBifurcation-Pilot-CSharp.ipynb) | ICT-42 — Inoculation et bifurcation… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
-| 30 | [ICT-42-InoculationBifurcation-Pilot-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42-InoculationBifurcation-Pilot-Python.ipynb) | ICT-42 — Inoculation et bifurcation… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 31 | [ICT-42b-InoculationBifurcation-9B-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42b-InoculationBifurcation-9B-CSharp.ipynb) | ICT-42b — Inoculation et bifurcation : la… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
-| 32 | [ICT-42b-InoculationBifurcation-9B-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42b-InoculationBifurcation-9B-Python.ipynb) | ICT-42b — Inoculation et bifurcation : la… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
-| 33 | [ICT-42c-InoculationHysteresis-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42c-InoculationHysteresis-Python.ipynb) | ICT-42c — Hystérésis de l'inoculation (insertion… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 34 | [ICT-42d-InoculationMatchedPair-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42d-InoculationMatchedPair-Python.ipynb) | ICT-42d — Contrôle apparié : la divergence… | Python 3 | DEMO | BETA | — | — | 30min | po-2025 |
-| 35 | [ICT-42e-InoculationNegativeWitness-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42e-InoculationNegativeWitness-Python.ipynb) | ICT-42e — Témoin négatif : la signature d'histoire… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 36 | [ICT-42f-ReadingGrid-SignedArea-Sham-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42f-ReadingGrid-SignedArea-Sham-Python.ipynb) | ICT-42f — Témoin négatif du contrôle apparié :… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 37 | [ICT-43-Calibration-MultiEchelle-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-43-Calibration-MultiEchelle-Python.ipynb) | ICT-43 — Calibration multi-échelle, Phase 0 :… | Python 3 | DEMO | BETA | — | — | 15min | po-2025 |
-| 38 | [ICT-47-PainAxisDistillation-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-47-PainAxisDistillation-Python.ipynb) | ICT-47 — L'axe douleur : une direction linéaire… | Python 3 (py310-gpu) | READY | BETA | — | — | 1h | po-2025 |
-| 39 | [ICT-49-JLensFideliteCrossTaille-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-49-JLensFideliteCrossTaille-CSharp.ipynb) | ICT-49 — Stabilité cross-taille de la fidélité… | .NET (C#) | DEMO | BETA | — | — | 45min | po-2025 |
-| 40 | [ICT-49-JLensFideliteCrossTaille-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-49-JLensFideliteCrossTaille-Python.ipynb) | ICT-49 — Stabilité cross-taille de la fidélité… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
-| 41 | [ICT-Dissociation-DehaeneF2-SelfReport-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-Dissociation-DehaeneF2-SelfReport-Python.ipynb) | ICT -- Dissociation F2 Dehaene : le self-model… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
-| 42 | [ICT-SAE-JLens-TeteATete-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb) | Tete-a-tete SAE <-> J-space -- les deux lentilles… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
+| 6 | [ICT-22-LLMSubstrat-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-22-LLMSubstrat-CSharp.ipynb) | ICT-22 — LLMSubstrat : le transformer comme… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
+| 7 | [ICT-22-LLMSubstrat-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-22-LLMSubstrat-Python.ipynb) | ICT-22 — LLMSubstrat : le transformer comme… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 8 | [ICT-22b-CausalInterventionEngine-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-22b-CausalInterventionEngine-Python.ipynb) | ICT-22b -- Moteur d'intervention causal : operer,… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
+| 9 | [ICT-23-PersonaCatastrophe-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb) | ICT-23 — PersonaCatastrophe : la fronce de Thom… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 10 | [ICT-24-WorkspaceIgnition-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-24-WorkspaceIgnition-Python.ipynb) | ICT-24 — WorkspaceIgnition : l'axe Global… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
+| 11 | [ICT-36-FLens-FactoredGeometry-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36-FLens-FactoredGeometry-Python.ipynb) | ICT-36 — F-Lens : mode factored-geometry,… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
+| 12 | [ICT-36b-RuzsaOnFactorGeometry-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-CSharp.ipynb) | ICT-36b -- Distance de Ruzsa appliquee a la factor… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
+| 13 | [ICT-36b-RuzsaOnFactorGeometry-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.ipynb) | ICT-36b -- Distance de Ruzsa appliquee a la factor… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 14 | [ICT-36b-RuzsaOnFactorGeometry-Rust.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Rust.ipynb) | ICT-36b -- Distance de Ruzsa appliquee a la factor… | Rust | READY | BETA | — | — | 30min | po-2025 |
+| 15 | [ICT-36c-FLens-HiguchiBridge-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36c-FLens-HiguchiBridge-Python.ipynb) | ICT-36c — Pont F-Lens x Higuchi : quatre… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 16 | [ICT-36d-FLens-DecorrelationTemporelle-From-Scratch-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36d-FLens-DecorrelationTemporelle-From-Scratch-CSharp.ipynb) | ICT-36d — Pont F-Lens x Higuchi, jambe 2 : la… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
+| 17 | [ICT-36d-FLens-DecorrelationTemporelle-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36d-FLens-DecorrelationTemporelle-Python.ipynb) | ICT-36d — Pont F-Lens x Higuchi, jambe 2 : la… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 18 | [ICT-36e-FLens-SNR-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36e-FLens-SNR-Python.ipynb) | ICT-36e — F-Lens x SNR : la référence au plancher… | Ict-Py313 | READY | BETA | — | — | 30min | po-2025 |
+| 19 | [ICT-36f-FLens-SpecParam-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36f-FLens-SpecParam-Python.ipynb) | ICT-36f — F-Lens × specparam : l'instrument… | Python 3.13 (ict) | READY | BETA | — | — | 30min | po-2025 |
+| 20 | [ICT-36g-FLens-InteractionTransmodal-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36g-FLens-InteractionTransmodal-Python.ipynb) | ICT-36g — F-Lens × interaction transmodale : les… | Python 3.13 (ict) | READY | BETA | — | — | 30min | po-2025 |
+| 21 | [ICT-36h-FLens-RFNestedCV-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36h-FLens-RFNestedCV-CSharp.ipynb) | ICT-36h — F-Lens x Random Forest : le decodeur du… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
+| 22 | [ICT-36h-FLens-RFNestedCV-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36h-FLens-RFNestedCV-Python.ipynb) | ICT-36h — F-Lens x Random Forest : le decodeur du… | Python 3.13 (ict) | READY | BETA | — | — | 30min | po-2025 |
+| 23 | [ICT-36i-FLens-TroisSpectres-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36i-FLens-TroisSpectres-Python.ipynb) | ICT-36i — Trois spectres, un même processus : ce… | Python 3.13 (ICT) | READY | BETA | — | — | 45min | po-2025 |
+| 24 | [ICT-36j-FLens-CalibrationMEG-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36j-FLens-CalibrationMEG-Python.ipynb) | ICT-36j — F-Lens x MEG : étalonner une analyse… | Python 3 (ipykernel) | READY | BETA | — | — | 30min | po-2025 |
+| 25 | [ICT-37-FLens-BeliefState-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-37-FLens-BeliefState-Python.ipynb) | ICT-37 - F-Lens : mode belief-state, probing… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 26 | [ICT-38-SLens-SelfLocation-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-38-SLens-SelfLocation-Python.ipynb) | ICT-38 — S-Lens : la représentation porte-t-elle… | Python 3.13 (ml313-cuda) | READY | BETA | — | — | 45min | po-2025 |
+| 27 | [ICT-39-CompositionRegards-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-39-CompositionRegards-CSharp.ipynb) | ICT-39 — Composition de regards (jumeau C#) | .Net-Csharp | DEMO | BETA | — | — | 45min | po-2025 |
+| 28 | [ICT-39-CompositionRegards-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-39-CompositionRegards-Python.ipynb) | ICT-39 — Composition de regards | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 29 | [ICT-39-CompositionRegards-Rust.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-39-CompositionRegards-Rust.ipynb) | ICT-39 — Composition de regards (jumeau Rust) | Rust | DEMO | BETA | — | — | 30min | po-2025 |
+| 30 | [ICT-40a-TriangulationCausale-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-40a-TriangulationCausale-Python.ipynb) | ICT-40a — Triangulation causale : SAE x J-Lens x… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
+| 31 | [ICT-42-InoculationBifurcation-Pilot-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42-InoculationBifurcation-Pilot-CSharp.ipynb) | ICT-42 — Inoculation et bifurcation… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
+| 32 | [ICT-42-InoculationBifurcation-Pilot-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42-InoculationBifurcation-Pilot-Python.ipynb) | ICT-42 — Inoculation et bifurcation… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 33 | [ICT-42b-InoculationBifurcation-9B-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42b-InoculationBifurcation-9B-CSharp.ipynb) | ICT-42b — Inoculation et bifurcation : la… | .NET (C#) | READY | BETA | — | — | 45min | po-2025 |
+| 34 | [ICT-42b-InoculationBifurcation-9B-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42b-InoculationBifurcation-9B-Python.ipynb) | ICT-42b — Inoculation et bifurcation : la… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
+| 35 | [ICT-42c-InoculationHysteresis-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42c-InoculationHysteresis-CSharp.ipynb) | ICT-42c — Hystérésis de l'inoculation (insertion… | .NET (C#) | READY | BETA | — | — | 30min | po-2025 |
+| 36 | [ICT-42c-InoculationHysteresis-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42c-InoculationHysteresis-Python.ipynb) | ICT-42c — Hystérésis de l'inoculation (insertion… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 37 | [ICT-42d-InoculationMatchedPair-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42d-InoculationMatchedPair-Python.ipynb) | ICT-42d — Contrôle apparié : la divergence… | Python 3 | DEMO | BETA | — | — | 30min | po-2025 |
+| 38 | [ICT-42e-InoculationNegativeWitness-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42e-InoculationNegativeWitness-Python.ipynb) | ICT-42e — Témoin négatif : la signature d'histoire… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 39 | [ICT-42f-ReadingGrid-SignedArea-Sham-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42f-ReadingGrid-SignedArea-Sham-Python.ipynb) | ICT-42f — Témoin négatif du contrôle apparié :… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 40 | [ICT-43-Calibration-MultiEchelle-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-43-Calibration-MultiEchelle-Python.ipynb) | ICT-43 — Calibration multi-échelle, Phase 0 :… | Python 3 | DEMO | BETA | — | — | 15min | po-2025 |
+| 41 | [ICT-47-PainAxisDistillation-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-47-PainAxisDistillation-Python.ipynb) | ICT-47 — L'axe douleur : une direction linéaire… | Python 3 (py310-gpu) | READY | BETA | — | — | 1h | po-2025 |
+| 42 | [ICT-49-JLensFideliteCrossTaille-CSharp.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-49-JLensFideliteCrossTaille-CSharp.ipynb) | ICT-49 — Stabilité cross-taille de la fidélité… | .NET (C#) | DEMO | BETA | — | — | 45min | po-2025 |
+| 43 | [ICT-49-JLensFideliteCrossTaille-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-49-JLensFideliteCrossTaille-Python.ipynb) | ICT-49 — Stabilité cross-taille de la fidélité… | Python 3 | READY | BETA | — | — | 45min | po-2025 |
+| 44 | [ICT-Dissociation-DehaeneF2-SelfReport-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-Dissociation-DehaeneF2-SelfReport-Python.ipynb) | ICT -- Dissociation F2 Dehaene : le self-model… | Python 3 | READY | BETA | — | — | 30min | po-2025 |
+| 45 | [ICT-SAE-JLens-TeteATete-Python.ipynb](MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb) | Tete-a-tete SAE <-> J-space -- les deux lentilles… | Python 3 | READY | BETA | — | — | 1h | po-2025 |
 
 ### CaseStudies (13 notebooks) — DEMO:2, READY:11 | ALPHA:3, BETA:10
 
@@ -4510,9 +4538,9 @@ Total notebooks: 3048
 | 2 | [CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb](MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb) | CC3 : SmartGrid - Ordonnancement de la production… | Python 3 | READY | BETA | — | — | 30min |  |
 | 3 | [CaseStudy-04-Reseau-Electrique-Intelligent-Rust.ipynb](MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Rust.ipynb) | CC3 : SmartGrid - Ordonnancement de la production… | Rust | DEMO | BETA | — | — | 30min |  |
 
-### NLP (23 notebooks) — DEMO:1, READY:22 | ALPHA:1, BETA:22
+### NLP (25 notebooks) — DEMO:2, READY:23 | ALPHA:1, BETA:24
 
-#### Racine (23)
+#### Racine (25)
 
 | # | Notebook | Title | Kernel | Status | Maturity | Difficulté | Recherche | Duration | Owner |
 |---|----------|-------|--------|--------|----------|------------|----------|----------|-------|
@@ -4530,15 +4558,17 @@ Total notebooks: 3048
 | 12 | [NLP-06-Recherche-Information-TFIDF-BM25-Rust.ipynb](MyIA.AI.Notebooks/NLP/NLP-06-Recherche-Information-TFIDF-BM25-Rust.ipynb) | NLP — Carnet 06 : la recherche d'information… | Rust | DEMO | BETA | D2 | R1 | 30min |  |
 | 13 | [NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-CSharp.ipynb](MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-CSharp.ipynb) | NLP — Carnet 07 : un mot comme un vecteur… | .NET (C#) | READY | BETA | D2 | R1 | 45min |  |
 | 14 | [NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb](MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb) | NLP — Carnet 07 : un mot comme un vecteur… | Python 3 | READY | BETA | D2 | R1 | 30min |  |
-| 15 | [NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb](MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb) | 08 — word2vec from scratch : CBOW, skip-gram et… | .NET (C#) | READY | BETA | D3 | R2 | 45min |  |
-| 16 | [NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb](MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb) | 08 — word2vec from scratch : CBOW, skip-gram et… | Python 3 | READY | BETA | D3 | R2 | 30min |  |
-| 17 | [NLP-09-FastText-Subword-Vectors-CSharp.ipynb](MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb) | 09 — fastText from scratch : subwords et… | .NET (C#) | READY | BETA | D3 | R2 | 45min |  |
-| 18 | [NLP-09-FastText-Subword-Vectors-Python.ipynb](MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb) | 09 — fastText from scratch : subwords et… | Python 3 | READY | BETA | D3 | R2 | 30min |  |
-| 19 | [NLP-10-Classement-Texte-NaiveBayes-FromScratch-CSharp.ipynb](MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-CSharp.ipynb) | Classification de texte : un classifieur Naive… | .NET (C#) | READY | BETA | D2 | R1 | 30min |  |
-| 20 | [NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb](MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb) | Classification de texte : un classifieur Naive… | Python 3 | READY | BETA | D2 | R1 | 30min |  |
-| 21 | [NLP-11-Classement-Texte-RegressionLogistique-FromScratch-CSharp.ipynb](MyIA.AI.Notebooks/NLP/NLP-11-Classement-Texte-RegressionLogistique-FromScratch-CSharp.ipynb) | Classification de texte : régression logistique… | .NET (C#) | READY | BETA | D4 | R2 | 45min |  |
-| 22 | [NLP-11-Classement-Texte-RegressionLogistique-FromScratch-Python.ipynb](MyIA.AI.Notebooks/NLP/NLP-11-Classement-Texte-RegressionLogistique-FromScratch-Python.ipynb) | Classification de texte : régression logistique… | Python3 | READY | BETA | D4 | R2 | 30min |  |
-| 23 | [NLP-12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb](MyIA.AI.Notebooks/NLP/NLP-12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb) | NLP — Carnet 12 : sens lexicaux, similarité et… | Python 3 | READY | BETA | D2 | R1 | 45min |  |
+| 15 | [NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Rust.ipynb](MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Rust.ipynb) | NLP — Carnet 07 : un mot comme un vecteur… | Rust | DEMO | BETA | D2 | R1 | 30min |  |
+| 16 | [NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb](MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb) | 08 — word2vec from scratch : CBOW, skip-gram et… | .NET (C#) | READY | BETA | D3 | R2 | 45min |  |
+| 17 | [NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb](MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb) | 08 — word2vec from scratch : CBOW, skip-gram et… | Python 3 | READY | BETA | D3 | R2 | 30min |  |
+| 18 | [NLP-09-FastText-Subword-Vectors-CSharp.ipynb](MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb) | 09 — fastText from scratch : subwords et… | .NET (C#) | READY | BETA | D3 | R2 | 45min |  |
+| 19 | [NLP-09-FastText-Subword-Vectors-Python.ipynb](MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb) | 09 — fastText from scratch : subwords et… | Python 3 | READY | BETA | D3 | R2 | 30min |  |
+| 20 | [NLP-09-FastText-Subword-Vectors-Rust.ipynb](MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Rust.ipynb) | 09 — fastText from scratch : subwords et… | Rust | READY | BETA | D3 | R2 | 30min |  |
+| 21 | [NLP-10-Classement-Texte-NaiveBayes-FromScratch-CSharp.ipynb](MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-CSharp.ipynb) | Classification de texte : un classifieur Naive… | .NET (C#) | READY | BETA | D2 | R1 | 30min |  |
+| 22 | [NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb](MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb) | Classification de texte : un classifieur Naive… | Python 3 | READY | BETA | D2 | R1 | 30min |  |
+| 23 | [NLP-11-Classement-Texte-RegressionLogistique-FromScratch-CSharp.ipynb](MyIA.AI.Notebooks/NLP/NLP-11-Classement-Texte-RegressionLogistique-FromScratch-CSharp.ipynb) | Classification de texte : régression logistique… | .NET (C#) | READY | BETA | D4 | R2 | 45min |  |
+| 24 | [NLP-11-Classement-Texte-RegressionLogistique-FromScratch-Python.ipynb](MyIA.AI.Notebooks/NLP/NLP-11-Classement-Texte-RegressionLogistique-FromScratch-Python.ipynb) | Classification de texte : régression logistique… | Python3 | READY | BETA | D4 | R2 | 30min |  |
+| 25 | [NLP-12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb](MyIA.AI.Notebooks/NLP/NLP-12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb) | NLP — Carnet 12 : sens lexicaux, similarité et… | Python 3 | READY | BETA | D2 | R1 | 45min |  |
 
 ### cross-series (15 notebooks) — DEMO:6, READY:9 | BETA:15
 
@@ -4585,8 +4615,8 @@ Total notebooks: 3048
 
 ## Requirements
 
-- **API**: 301 notebooks
-- **GPU**: 272 notebooks
+- **API**: 304 notebooks
+- **GPU**: 276 notebooks
 - **Cloud**: 190 notebooks
-- **WSL**: 189 notebooks
-- **Local**: 2214 notebooks
+- **WSL**: 151 notebooks
+- **Local**: 2276 notebooks

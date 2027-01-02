@@ -1,0 +1,11 @@
+- name: "ANALYSE-15-Pisot-Substitution-Conjecture"
+  family: "SciencesCalcul/Mathematiques/Analyse"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-15-Pisot-Substitution-Conjecture-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-15-Pisot-Substitution-Conjecture-Rust.ipynb
+  parity_level: semantic
+  known_differences:
+    - "2026-12-30 (myia-po-2026:CoursIA, #29533 tranche Analyse) : paire inscrite apres le deplacement de la sous-serie vers SciencesCalcul/Mathematiques/Analyse/ -- le portage ANALYSE-15-Pisot-Substitution-Conjecture-Rust.ipynb (cree hors de cette lane, avant la tranche) n'avait pas de fiche : il reprend le plan de 37 cellules du jumeau Python (9 de code, 0 erreur sous evcxr ; aucune crate declaree cote Rust, numpy et fractions cote Python), et le texte de ses sorties est identique a celui du cote Python sur les 9 cellules de code, lignes vides pres (88 lignes non vides) ; aucun jumeau C# ; 9 mesures de conformite differentielle dans rust_conformance.d/analyse-15-pisot-substitution-conjecture.yaml."
+  engines:
+    python: {engine: "numpy", entry: "numpy.zeros"}
+    rust: {engine: "bibliotheque standard Rust", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+  implementation_independence: distinct-engines

@@ -1,0 +1,12 @@
+date: '2026-12-28'
+by: myia-po-2028:CoursIA-2
+python_sha: 215315eb1acf9becbd563b45fe81da4034073748
+csharp_sha: 3f3149fa4afc49f161aa353b22593703b01e7520
+content_python_sha: 7471044bdc88a127a3314ba72b05f3b1dd78c93f221559e1476738eb8f2af096
+content_csharp_sha: c1f0af10ff3446d13fda13c2a21ef9796f753cc043daa312a23dda9e7a3afae5
+reason: 'Premiere attestation de la paire ICT-35d : jumeau C# execute de bout en bout
+  (kernel .net-csharp, 13 cellules code, 0 erreur), chaque valeur assertee contre
+  les sorties commitees de la source Python (18 jambes, IC bootstrap, controle familial,
+  agregat, verdict AUCUNE_FEATURE_STABLE) ; pont Python.NET 3.1.0, meme moteur ict.humor_pairs
+  / ict.humor_typology des deux cotes.'
+audit_kind: manual

@@ -3,9 +3,8 @@
 
 Defaut mesure (25/11, #24461) : quand une issue est livree par PLUSIEURS PR,
 chacune bornee par sa clause `paths:`, la preuve par le diff ne confronte que
-le DERNIER `[DELIVERED]` a l'attribution de l'issue. Ce marqueur ne porte
-qu'une tranche : l'ecart LIVREE est leve, et l'issue attestee livree repart
-dans la rotation (3 grains sur 24 servis avec une attestation vivante).
+le DERNIER `[DELIVERED]` a l'attribution de l'issue : l'ecart LIVREE est
+leve, et l'issue attestee livree repart dans la rotation (3 grains sur 24).
 
 **L'agregat n'ecarte rien par lui-meme.** Il n'intervient que sur un ecart
 LIVREE que la regle legere a DEJA pose (dernier commentaire : une
@@ -49,7 +48,7 @@ from dataclasses import replace
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from coordination import tapis_diff, tapis_doctrine_livraison, tapis_fenetre
+from coordination import tapis_diff, tapis_doctrine_livraison, tapis_fenetre, tapis_joker
 from coordination.tapis_diff import COUVRE, TRANCHE, verdict
 from coordination.tapis_lisibles import perimetre, pr_designee, revocation
 from coordination.tapis_marqueurs import evenements
@@ -120,16 +119,17 @@ def agreger(livres: list, attr: list[str] | None, preuve) -> tuple[str, str]:
         return TRANCHE, "attribution globale, ou melee d'un claim sans clause `paths:`"
     lus = livres[:LIVRAISONS_MAX]
     declares = [p for livre in lus for p in perimetre(_ligne(livre))]
-    manques = [a for a in attr if not couvert_par(a, declares)]
+    mesure = tapis_joker.mesure(declares + list(attr))
+    manques = [a for a in attr if not couvert_par(a, declares, mesure)]
     prouvees: list = []
     for livre in lus if not manques else []:
         per = perimetre(_ligne(livre))
-        etat, _ = verdict(_ligne(livre), preuve(pr_designee(_ligne(livre))), per)
+        etat, _ = verdict(_ligne(livre), preuve(pr_designee(_ligne(livre))), per, mesure)
         if etat != COUVRE:
             continue
         prouvees.append(livre)
         couverts = [p for l in prouvees for p in perimetre(_ligne(l))]
-        if all(couvert_par(a, couverts) for a in attr):
+        if all(couvert_par(a, couverts, mesure) for a in attr):
             return COUVRE, (f"{len(prouvees)} livraisons ({_nums(prouvees)}) : leurs diffs "
                             f"couvrent le perimetre ({len(attr)})")
     if manques:
@@ -172,7 +172,7 @@ def a_agreger(comments: list[dict], preuve) -> list:
     return livres if len(livres) > 1 and not _unique_couvre(comments, preuve) else []
 
 
-def sur_fenetre(etats: list, lec, preuve) -> tuple[list, list]:
+def sur_fenetre(etats: list, lec, preuve, artefact=None) -> tuple[list, list]:
     """(rendus, differees) : ce que la fenetre laisse a la voie unique, et ce
     qu'elle reporte au fil complet.
 
@@ -190,11 +190,11 @@ def sur_fenetre(etats: list, lec, preuve) -> tuple[list, list]:
         elif not tapis_fenetre.suffit(it):
             differees.append(e)
         else:
-            e.ecart = sur_fil_complet(e, it.get("comments") or [], e.ecart, preuve)
+            e.ecart = sur_fil_complet(e, it.get("comments") or [], e.ecart, preuve, artefact)
     return rendus, differees
 
 
-def sur_fil_complet(e, comments: list[dict], code: str | None, preuve) -> str | None:
+def sur_fil_complet(e, comments: list[dict], code: str | None, preuve, artefact=None) -> str | None:
     """Decide sur un fil PROUVE complet : la voie unique, l'union si elle ne
     suffit pas, et la DOCTRINE de la livraison prouvee en dernier recours.
 
@@ -205,11 +205,11 @@ def sur_fil_complet(e, comments: list[dict], code: str | None, preuve) -> str | 
     ferme, et elle ne touche pas les autres ecarts.
     """
     if code != "LIVREE":
-        return tapis_diff.decider(e, comments, code, preuve)
+        return tapis_diff.decider(e, comments, code, preuve, artefact)
     preuve = functools.lru_cache(preuve)  # chaque PR lue une fois par decision
     livres = a_agreger(comments, preuve)
     rendu = decider(e, livres, comments, preuve) if livres else \
-        tapis_diff.decider(e, comments, code, preuve)
+        tapis_diff.decider(e, comments, code, preuve, artefact)
     if rendu == "LIVREE":
         return rendu
     motif = tapis_doctrine_livraison.retrait(comments, preuve)

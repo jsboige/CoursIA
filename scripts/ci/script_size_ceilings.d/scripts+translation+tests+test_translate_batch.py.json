@@ -1,0 +1,5 @@
+{
+  "path": "scripts/translation/tests/test_translate_batch.py",
+  "lines": 1231,
+  "note": "Epingle le 01/01/2027 dans la PR #35412 (#35372) : la suite de la releve par lot passe de 625 lignes sur main a 1231. Les ajouts sont des temoins de panne : reponse facturee dont le compteur n'est pas ecrit, releve rejouee, resultat refuse par la garde, CSV ecrit a cote puis remplace. Les memes faux objets d'API servent a tous ; les scinder les dupliquerait."
+}

@@ -173,6 +173,12 @@ class DeviceState:
     windows: int = 0
     open_windows: int = 0
     vram_gib: float | None = None
+    #: VRAM libre **mesuree** au moment de la derniere observation publiee
+    #: par la machine qui porte le device. `None` = marge non mesuree : le
+    #: plan ne juge alors que la capacite, et le dit.
+    vram_free_gib: float | None = None
+    #: Niveau de la porte de RAM de l'hote distant ("VERT"/"ORANGE"/"ROUGE").
+    ram_level: str = ""
     role: str = ""
     source: str = ""
     lane: str = ""
@@ -225,6 +231,8 @@ def device_states(
             occupancy_pct=round(100.0 * busy / span, 2) if span > 0 else 0.0,
             windows=len(device_windows),
             open_windows=sum(1 for w in device_windows if w.end is None),
+            vram_free_gib=observation.vram_free_gib,
+            ram_level=observation.ram_level,
         )
         if observation.observed_at is not None:
             state.evidence_age_h = round((until - observation.observed_at).total_seconds() / 3600.0, 2)

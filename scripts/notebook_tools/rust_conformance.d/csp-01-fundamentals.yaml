@@ -817,3 +817,20 @@
           transform: text
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 100 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: deg_table_canonique
+      description: "Tableau des degres canonique (#30890) : meme texte sur les trois cotes -- Python cellule 7 (ConstraintGraph.degree_table()), Rust cellule 7 et C# cellule 9 (australiaDegrees derive de la seule liste d'adjacences), trie par degre decroissant puis par nom ; la cellule C# 11 lit ce tableau au lieu de recrire les degres en dur"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "\\A.*?((?m:^Variable \\| Degre.*))\\Z"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "\\A.*?((?m:^Variable \\| Degre.*))\\Z"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "\\A.*?((?m:^Variable \\| Degre.*))\\Z"
+          transform: text_lf
