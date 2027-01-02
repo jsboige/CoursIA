@@ -1,0 +1,12 @@
+date: '2027-01-01'
+by: myia-po-2024:CoursIA
+python_sha: 63f04fd36282a9d52e64cfc964b520e86149ea83
+csharp_sha: b472d9a9868ce45b111b28ae2f228959c5be4780
+content_python_sha: 47e74a66f641ff28e2543c34f67b10f384e2f57f58b7d14bd997188ac808ed52
+content_csharp_sha: 975560b838cbad66217ac0811da817ef96cf241f2c39a77ce06347d02b05924e
+reason: 'cote Python non deplace : seule la cellule 0 du jumeau C# (ligne Fratrie
+  C#) porte un lien vers le carnet déplacé Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,
+  repointé ; la cellule 0 du jumeau Python ne porte pas cette ligne et ne cite pas
+  Lean-20 (0 occurrence dans le jumeau Python). Mesure au 2027-01-01 : 0 cellule de
+  code et 0 sortie modifiee des deux cotes.'
+audit_kind: manual

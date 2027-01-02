@@ -1,0 +1,15 @@
+date: '2027-01-01'
+by: myia-po-2024:CoursIA
+python_sha: bc54b24e01c7768fd72e6624ebbf7eff848816e6
+csharp_sha: ea05fcff5973ea1c7ed70d1b4afd4841dee56823
+content_python_sha: 555cb544a42becb7b719acab3d7d9b8e8eb65fc548f777a287461494862bffed
+content_csharp_sha: ce26793bae9e24cfdd4fe0f17caada1ae415e4a174d348195854ab75aeb40652
+rust_sha: cd338880331e5ac5d41e36ff2601158738ac0b24
+content_rust_sha: ca5d9b464568252c2477b5ec692713be15f6b9b6d7343be51d23c7e5f6f290cc
+reason: 'cote Python non deplace : la cellule 17 du jumeau C# cite le carnet déplacé
+  Lean-20-Capstone-Digestions-Tao-Python.ipynb par un lien Markdown, repointé vers
+  Analyse ; la cellule 17 du jumeau Python cite le meme nom de fichier en texte brut
+  (nom entre accents graves, sans lien), donc l''organe de deplacement ne l''a pas
+  reecrite. Mesure au 2027-01-01 : 0 cellule de code et 0 sortie modifiee des deux
+  cotes.'
+audit_kind: manual

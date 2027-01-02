@@ -511,9 +511,15 @@ lacs qui restent sont en section 6.
 | `Lean-19c-Borne-Bernstein-CSharp.ipynb` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-19c-Borne-Bernstein-CSharp.ipynb` | #36211 | 11 |
 | `Lean-19c-Borne-Bernstein-Python.ipynb` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-19c-Borne-Bernstein-Python.ipynb` | #36211 | 16 |
 | `Lean-19c-Borne-Bernstein-Rust.ipynb` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-19c-Borne-Bernstein-Rust.ipynb` | #36211 | 7 |
+| `Lean-20-Capstone-Digestions-Tao-CSharp.ipynb` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb` | #29533 | 14 |
+| `Lean-20-Capstone-Digestions-Tao-Python.ipynb` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-Python.ipynb` | #29533 | 40 |
+| `Lean-20-Capstone-Digestions-Tao-Rust.ipynb` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-Rust.ipynb` | #29533 | 5 |
+| `Lean-33-Distribution-Spaces-Lean.ipynb` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-33-Distribution-Spaces-Lean.ipynb` | #29533 | 10 |
 | `Lean-38-Capstone-Geometry-Lean-Python.ipynb` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb` | #30518 | 22 |
 | `Lean-42-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb` | #31289 | 1 |
 | `Lean-42-Independance-Arithmetique-BusyBeaver-Lean-Python_en.ipynb` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python_en.ipynb` | #31289 | 1 |
+
+> Etat mesuré au 2027-01-01 (lane myia-po-2024:CoursIA) : les quatre carnets `Lean-20` (capstone Digestions Tao, trois kernels) et `Lean-33` (espaces de Schwartz, kernel natif) ont quitté la racine — déplacement `git mv` sans renommage, les noms de fichiers sont inchangés, vers `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/` (#29533), la destination que la table de la section 3 annonçait déjà (PR 1). Aucun lac ne bouge : `Lean-33` importe `Calibration.Distribution` du lac `calibration_lean`, qui reste sous `MyIA.AI.Notebooks/SymbolicAI/Lean/` et sert de répertoire d'exécution au carnet. Les liens entrants des quatre lignes sont remesurés sur `origin/main` (`d84b31a80b1`) : fichiers qui citent le nom du carnet, hors `docs/` et hors catalogue généré, le carnet lui-même exclu. La table de la section 3 garde la mesure de la PR 1 pour ces lignes.
 
 Le carnet `Lean-42-Independance-Arithmetique-BusyBeaver-Lean-Python` a aussi été renommé
 en `Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python` : le numéro 42 est

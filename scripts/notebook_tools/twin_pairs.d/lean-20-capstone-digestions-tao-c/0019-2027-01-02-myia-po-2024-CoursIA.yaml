@@ -1,0 +1,12 @@
+date: '2027-01-02'
+by: myia-po-2024:CoursIA
+python_sha: f2bb26aa144a779592b9982dc5c8a22499a6d611
+csharp_sha: 0bf770eb2733865045ae37d54dc1403c4b5f020b
+content_python_sha: 342ae5f0b865d9ce317c154bf403d8421f7cb4271526c8a8162c2313aca398a6
+content_csharp_sha: c8337ca04bfd829d8033978d2e3641eb8dcf15000dc151443e679b082da3e826
+rust_sha: 6372b0a4e62ac4b1f7bf2b3a5bf95d97e002b240
+content_rust_sha: af47e35dc861e09642c77b15f2b04fc33773b5177a3630ad5b2a9525728ba138
+reason: Re-execution du carnet Rust apres passage de la cellule 8 au bloc de contenu
+  evcxr text/plain (un objet de sortie au lieu de 135 ; texte identique octet pour
+  octet, 135 lignes) ; les trois cotes relus sur le dossier Analyse, toujours 0 ecart.
+audit_kind: manual

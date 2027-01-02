@@ -1,0 +1,24 @@
+date: '2027-01-02'
+by: myia-po-2024:CoursIA
+python_sha: 1af780d06035a6862e5a934d2b87827529fbc41d
+csharp_sha: 19a3cc5de13be860797426554d013457dff5692e
+content_python_sha: 45f5b2b023f19b19e0e19698510f910eac35421f7ea1cb9ab88d824cc6d30a8f
+content_csharp_sha: b351496fb3f8dc431239b1df156c9afc8ccd49a660a5c6a74bea2d941dfa0210
+rust_sha: 274232a04992827c157e590c6a5e156fa711cb2f
+content_rust_sha: 5429abef0749e67fce87306940e5ab06cabcf3e91a58e2f1d27b8ecf66850fe5
+reason: '2027-01-02 (myia-po-2024:CoursIA, #29533 tranche 2, PR #36549, HEAD 2c8043899bc)
+  : lecture des trois cotes et comparaison cellule a cellule avec origin/main. Cote
+  Python : la seule cellule qui differe est la cellule 0 (markdown), qui gagne le
+  bloc de navigation "Suivant : ANALYSE-17" ; les 26 autres cellules, les sorties,
+  les compteurs d''execution et le bloc metadata sont identiques a origin/main. Cote
+  Rust : meme ajout, meme portee (cellule 0 seule), aucune autre cellule ne differe
+  de origin/main. Cote C# : fichier strictement identique a origin/main (blob 19a3cc5d)
+  -- il a ete porte le 2027-01-01 par myia-ai-01:vllm, posterieurement a cette tranche,
+  et la famille porte la chaine de navigation sur les cotes Python et Rust (7 jumeaux
+  Rust sur 15 portent "Suivant", 1 jumeau C# sur 14) ; l''asymetrie du cote C# est
+  desormais documentee dans known_differences, elle n''est pas un oubli de cette tranche.
+  Aucun code, aucune sortie et aucun metadata n''a bouge sur les deux cotes qui ont
+  bouge : la variation est non structurelle. Mesure : les trois cotes ont ete relues
+  a la main au HEAD, la comparaison est script (verification independante, ecart cellule
+  par cellule).'
+audit_kind: manual

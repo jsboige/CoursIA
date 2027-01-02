@@ -17,9 +17,9 @@
 #   - c8_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35258, Tolerances, cellule 8) : invariants du carnet Rust : une ligne par carnet `.ipynb` présent dans le dossier, les mêmes colonnes et le même ordre que la source, les lacs externes triés sans doublon, le premier titre de chaque carnet
 - name: "Lean-20-Capstone-Digestions-Tao"
   family: "SymbolicAI/Lean"
-  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Rust.ipynb
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-Rust.ipynb
   measures:
     - id: c5_text
       description: "Sortie de la cellule 5, texte identique au jumeau Python"

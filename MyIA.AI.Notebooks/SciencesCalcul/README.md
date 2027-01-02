@@ -112,8 +112,8 @@ Quelques carnets mêlent l'outillage et un sujet — capstones, ateliers, compag
 - [ANALYSE-11-Synthese-Transverse-Digestions-Python](Mathematiques/Analyse/ANALYSE-11-Synthese-Transverse-Digestions-Python.ipynb) — une synthèse de l'outillage qui porte les sujets digérés
 - [GROTH-03-Atelier-Python](Mathematiques/Grothendieck/GROTH-03-Atelier-Python.ipynb) — un atelier pratique sur un sujet
 - [GROTH-04-Companion-Lean](Mathematiques/Grothendieck/GROTH-04-Companion-Lean.ipynb) — le compagnon formel d'un atelier
-- [Lean-20-Capstone-Digestions-Tao-Python](../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb) — un capstone qui digère un travail formel
-- [Lean-20-Capstone-Digestions-Tao-CSharp](../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb) — le même capstone, en C#
+- [Lean-20-Capstone-Digestions-Tao-Python](Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-Python.ipynb) — un capstone qui digère un travail formel
+- [Lean-20-Capstone-Digestions-Tao-CSharp](Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb) — le même capstone, en C#
 - [Lean-37-Capstone-Serre100-Python](../SymbolicAI/Lean/Lean-37-Capstone-Serre100-Python.ipynb) — le capstone d'une sous-série
 - [VERIF-04-Calibration-Lean](Informatique/Verification/VERIF-04-Calibration-Lean.ipynb) — la calibration de la confiance dans les preuves, appliquée à un sujet
 
@@ -236,7 +236,7 @@ Le chaînage est : fondements des limites → intégrales et représentations de
 | Approfondissements ANALYSE-14 | [ANALYSE-14b-Lire-Ecoulement-Python](Mathematiques/Analyse/ANALYSE-14b-Lire-Ecoulement-Python.ipynb), champ modèle et lois d'échelle ; [ANALYSE-14c-Certificats-Chaine-Euler-Python](Mathematiques/Analyse/ANALYSE-14c-Certificats-Chaine-Euler-Python.ipynb), certificats et critère BKM ; [ANALYSE-14d-Chronologie-Navier-Stokes-Python](Mathematiques/Analyse/ANALYSE-14d-Chronologie-Navier-Stokes-Python.ipynb), réception et portée des annonces. Ces trois carnets approfondissent le sommet, sans ajouter la rampe élémentaire manquante. |
 | Carnets périphériques | [ANALYSE-08-Ramsey-VdW-Python](Mathematiques/Analyse/ANALYSE-08-Ramsey-VdW-Python.ipynb), [C#](Mathematiques/Analyse/ANALYSE-08-Ramsey-VdW-CSharp.ipynb), [Rust](Mathematiques/Analyse/ANALYSE-08-Ramsey-VdW-Rust.ipynb) : combinatoire et méthode probabiliste ; [ANALYSE-09-Tuilage-Aperiodique-Python](Mathematiques/Analyse/ANALYSE-09-Tuilage-Aperiodique-Python.ipynb) et [C#](Mathematiques/Analyse/ANALYSE-09-Tuilage-Aperiodique-CSharp.ipynb) : pavages discrets ; [ANALYSE-10-Reflexion-Thurston-Python](Mathematiques/Analyse/ANALYSE-10-Reflexion-Thurston-Python.ipynb) et [ANALYSE-11-Synthese-Transverse-Digestions-Python](Mathematiques/Analyse/ANALYSE-11-Synthese-Transverse-Digestions-Python.ipynb) : méthodologie des preuves et synthèse. Ils restent dans l'inventaire, sans être présentés comme des marches d'analyse classique. |
 
-Le [capstone Lean-20](../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb) est un escalier vers la sous-série `ANALYSE` et ses méthodes de digestion, pas un substitut aux premières notions d'analyse.
+Le [capstone Lean-20](Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-Python.ipynb) est un escalier vers la sous-série `ANALYSE` et ses méthodes de digestion, pas un substitut aux premières notions d'analyse.
 
 ### 7. Géométrie
 

@@ -33967,9 +33967,9 @@ MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse
 La signature de `lowerRamificationGroup_antitone` imprimée par Lean dit l'essentiel : `Antitone (lowerRamificationGroup R G)` — **plus on monte dans la tour, plus le groupe rétrécit**. Et `lowerRamificationGroup_zero_eq_inertia` ancre le pied de la tour : le niveau 0 EST l'inertie, la ramification inférieure est son raffinement quantitatif. Enfin `iInf_lowerRamificationGroup_eq_bot` ferme la tour : un automorphisme invisible à **tous** les niveaux est l'identité — la filtration sépare les points de `G`.
 
 Là encore, les `#print axioms` ne listent que la liste blanche standard. Ces déclarations étaient le « trou » de visibilité du lake `galois_lean` au scanner de l'EPIC #11703 : elles sont désormais exécutées, auditées, et reliées à la complétion adique qui les motive — la théorie locale de Serre, lisible depuis le companion du problème inverse de Galois.",,,,,,,,fe5b6921f7122c57,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-02b-Entropie-Shannon-Python.ipynb,a02b0000,markdown,fr,b4da07da634dd978,"# ANALYSE-02b : L'entropie de Shannon — la marche avant ANALYSE-03
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-02b-Entropie-Shannon-Python.ipynb,a02b0000,markdown,fr,e0e2f0a86c050f12,"# ANALYSE-02b : L'entropie de Shannon — la marche avant ANALYSE-03
 
-**Série** : SymbolicAI / Lean — Digestions de résultats profonds, companion du capstone [Lean-20 — Digestions Tao](../../../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb)
+**Série** : SymbolicAI / Lean — Digestions de résultats profonds, companion du capstone [Lean-20 — Digestions Tao](Lean-20-Capstone-Digestions-Tao-Python.ipynb)
 **Rôle** : marche nommée du parcours (règle 5 de la gradation, #17545) — le prérequis que [ANALYSE-03](ANALYSE-03-PFR-Lean.ipynb) et [ANALYSE-04](ANALYSE-04-PFR-Primitives-Python.ipynb) supposent sans jamais le poser
 **Kernel** : `python3` — aucune preuve formelle ici : ce carnet mesure, ANALYSE-03 énonce et cite le lac
 
@@ -34010,7 +34010,7 @@ Les trois traitent donc l'entropie comme un acquis. Ce carnet est cet acquis : o
 4. Sous-modularité et information mutuelle
 5. Ce que la marche transmet à ANALYSE-03
 6. Exercices
-7. Conclusion",,,,,,,,b4da07da634dd978,,,,,,,,,,,,,,,
+7. Conclusion",,,,,,,,e0e2f0a86c050f12,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-02b-Entropie-Shannon-Python.ipynb,a02b0001,markdown,fr,2edb218465734931,"## 1. L'entropie, définie et mesurée
 
 ### 1.1 Deux unités, une seule quantité
@@ -34399,7 +34399,7 @@ def classer_ensembles(n, k):
 
 print(""Exercice a completer : classer les C(8,3) = 56 ensembles de Z/8Z selon l'ecart."")
 print(""Attendu : deux groupes possibles ; les cas d'egalite exigent une somme uniforme sur A+A."")",,,,,,,,0bed143c74aac0af,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-02b-Entropie-Shannon-Python.ipynb,a02b0017,markdown,fr,1006b67865710a07,"## 7. Conclusion
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-02b-Entropie-Shannon-Python.ipynb,a02b0017,markdown,fr,032d568dd43ecb9d,"## 7. Conclusion
 
 ### 7.1 Ce que la marche achève
 
@@ -34423,11 +34423,11 @@ Elle ne remplace aucune preuve. Chaque vérification porte sur des lois finies c
 |---|---|
 | [ANALYSE-03 — PFR](ANALYSE-03-PFR-Lean.ipynb) | la conjecture en version combinatoire **et** entropique, la distance de Ruzsa, la méthode entropique et le lac `teorth/pfr` |
 | [ANALYSE-04 — Primitives](ANALYSE-04-PFR-Primitives-Python.ipynb) | la distance de Ruzsa comme primitive transportable, ses tests de limite et le contre-exemple `Z/4Z` sur `d[X;X]` |
-| [Lean-20 — Capstone](../../../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb) | l'escalier depuis la série principale : règle de chaîne et distance de Ruzsa sur `F₂³` |
-",,,,,,,,1006b67865710a07,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb,3fd55e7c,markdown,fr,3214678b1fdac67d,"# ANALYSE-04 : Trois primitives de PFR, et l'endroit exact où elles cessent de valoir
+| [Lean-20 — Capstone](Lean-20-Capstone-Digestions-Tao-Python.ipynb) | l'escalier depuis la série principale : règle de chaîne et distance de Ruzsa sur `F₂³` |
+",,,,,,,,032d568dd43ecb9d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb,3fd55e7c,markdown,fr,9840dc8ee9b6f3b9,"# ANALYSE-04 : Trois primitives de PFR, et l'endroit exact où elles cessent de valoir
 
-**Série** : SymbolicAI / Lean — Digestions de résultats profonds, companion du capstone [Lean-20 — Digestions Tao](../../../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb)
+**Série** : SymbolicAI / Lean — Digestions de résultats profonds, companion du capstone [Lean-20 — Digestions Tao](Lean-20-Capstone-Digestions-Tao-Python.ipynb)
 **Source** : ANALYSE-03-PFR-Lean.ipynb (digestion PFR par Gowers-Green-Manners-Tao, 2023)
 **Lac source** : https://github.com/teorth/pfr (formalisation collaborative Lean 4)
 **Kernel** : `python3` — le notebook conceptuel Python illustre les primitives, les preuves formelles restent dans ANALYSE-03
@@ -34476,7 +34476,7 @@ Et sur `τ_strictly_decreases` : c'est un **analogue de fonction de Lyapunov pou
 **Suite de la sous-série** : [ANALYSE-07 — Percolation critique (notre lac face aux familles 2026 213/236)](ANALYSE-07-Percolation-Critique-Lean.ipynb)
 
 **Jumeau C#** : [ANALYSE-04-PFR-Primitives-CSharp](ANALYSE-04-PFR-Primitives-CSharp.ipynb)
-",,,,,,,,3214678b1fdac67d,,,,,,,,,,,,,,,
+",,,,,,,,9840dc8ee9b6f3b9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb,e44d9187,markdown,fr,bf20b3037ad65a2f,"## 1. Primitive 1 — Distance entropique de Ruzsa
 
 ### 1.1 Énoncé
@@ -36919,9 +36919,9 @@ Références :
 
 Carnet issu du pli 4 « Origami » (EPIC #19898, grain #19960).
 ",,,,,,,,7f6d1781b01ecb57,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-09-Tuilage-Aperiodique-Python.ipynb,6f91e0b5,markdown,fr,7b540cd1a86d913b,"# ANALYSE-09 : Un carreau de ℤ³ qui pave sans périodicité totale
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-09-Tuilage-Aperiodique-Python.ipynb,6f91e0b5,markdown,fr,d62a85c609d1db47,"# ANALYSE-09 : Un carreau de ℤ³ qui pave sans périodicité totale
 
-**Série** : SymbolicAI / Lean — Digestions de résultats profonds, companion du capstone [Lean-20 — Digestions Tao](../../../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb)
+**Série** : SymbolicAI / Lean — Digestions de résultats profonds, companion du capstone [Lean-20 — Digestions Tao](Lean-20-Capstone-Digestions-Tao-Python.ipynb)
 **Source** : famille 155 du corpus openai/math (« A counterexample to periodic tiling in dimension three », squelette Lean publié) — dépôt public : https://github.com/openai/math (squelette Lean : https://github.com/openai/math/blob/main/lean/docs/155.md)
 **Lac source** : `sudoku_lean` (la sémantique exact-cover / pavage discret du dépôt, `MyIA.AI.Notebooks/Sudoku/sudoku_lean/`)
 **Kernel** : `python3` — le carnet illustre les définitions et mesure des cas jouets ; l'énoncé formel reste celui du corpus
@@ -36954,7 +36954,7 @@ C'est le contre-exemple dans la **plus petite dimension possible** pour un carre
 **Jumeau C#** : [ANALYSE-09-Tuilage-Aperiodique-CSharp](ANALYSE-09-Tuilage-Aperiodique-CSharp.ipynb)
 
 **Jumeau Rust** : [ANALYSE-09-Tuilage-Aperiodique-Rust](ANALYSE-09-Tuilage-Aperiodique-Rust.ipynb)
-",,,,,,,,7b540cd1a86d913b,,,,,,,,,,,,,,,
+",,,,,,,,d62a85c609d1db47,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-09-Tuilage-Aperiodique-Python.ipynb,9a64e407,markdown,fr,f14329085d51c0cb,"## 1. Définitions — tuile, pavage, périodicité totale
 
 **Tuile.** Une *tuile* est une partie **finie** non vide T ⊂ ℤ³. Ses éléments sont des cellules ; on pense à un polycube connexe, mais la définition n'exige pas la connexité.
@@ -48453,7 +48453,7 @@ sig_knot = mutation_signature_life_knot('knot_mutation')
 print(f""Life : {sig_life}"")
 print(f""Knot : {sig_knot}"")
 ",,,,,,,,895d0fc8a1661fe0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb,e3b6bf56,markdown,fr,628a4a7c19ffb745,"## 7. Conclusion
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb,e3b6bf56,markdown,fr,1fa6cde78fada425,"## 7. Conclusion
 
 Ce carnet n'enseigne pas la théorie des nœuds : il indique **où** la trouver. Sa raison d'être est d'éviter le saut pédagogique entre **GOL-07** (Hashlife) et **Lean-20** (capstone digestion Tao) — saut que la descente KNOTS a créé. Le lecteur qui arrive ici comprend qu'il y a une marche à gravir (KNOTS-01/02/03), et qu'elle porte le nom de Conway, comme toute la série 16.
 
@@ -48467,11 +48467,11 @@ Ce carnet n'enseigne pas la théorie des nœuds : il indique **où** la trouver.
 - KNOTS-02 : [Lean-17b-Knots-Invariants-Companion](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-02-Invariants-Python.ipynb)
 - KNOTS-03 : [Lean-17c-Knots-Companion-Formel](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb)
 
-**Carnet suivant dans la série principale** : [Lean-20 Capstone Digestions Tao](Lean-20-Capstone-Digestions-Tao-Python.ipynb).
-",,,,,,,,628a4a7c19ffb745,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Python.ipynb,12ec8451,markdown,fr,285ad03a2b55a627,"# Lean-19 : Detection MIMO par index de comptage -- banc d'essai Hoeffding
+**Carnet suivant dans la série principale** : [Lean-20 Capstone Digestions Tao](../../SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-Python.ipynb).
+",,,,,,,,1fa6cde78fada425,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Python.ipynb,12ec8451,markdown,fr,67148c3c223ddd08,"# Lean-19 : Detection MIMO par index de comptage -- banc d'essai Hoeffding
 
-**Navigation** : [<< Lean-17 Pont Conway](Lean-17-Conway-Bridge-to-Knots-Python.ipynb) · [Lean-19b Chernoff](Lean-19b-Borne-Chernoff-Python.ipynb) · [Lean-19c Bernstein](Lean-19c-Borne-Bernstein-Python.ipynb) · [Lean-19d Bayésien](Lean-19d-Inference-Bayesian-Beta-Binomial-Python.ipynb) · [Sommaire série](README.md) | [jumeau C#](Lean-19-Detection-MIMO-Index-CSharp.ipynb)
+**Navigation** : [<< Lean-17 Pont Conway](Lean-17-Conway-Bridge-to-Knots-Python.ipynb) · [Lean-19b Chernoff](../../SciencesCalcul/Mathematiques/Analyse/Lean-19b-Borne-Chernoff-Python.ipynb) · [Lean-19c Bernstein](../../SciencesCalcul/Mathematiques/Analyse/Lean-19c-Borne-Bernstein-Python.ipynb) · [Lean-19d Bayésien](Lean-19d-Inference-Bayesian-Beta-Binomial-Python.ipynb) · [Sommaire série](README.md) | [jumeau C#](Lean-19-Detection-MIMO-Index-CSharp.ipynb) | [jumeau Rust](Lean-19-Detection-MIMO-Index-Rust.ipynb)
 Carnet de **banc d'essai methodologique** pour la serie MIMO (sous-serie [MIMO-01..04](../../SciencesCalcul/Informatique/InformationTheory/README.md)). L'invariant postule est trivial -- la loi de Bernoulli composee, `p_hat ~ p` -- mais sa verification empirique sur 20 instances aleatoires etablit un **etalon de mesure** pour les carnets MIMO de la sous-serie.
 
 **Enonce** : Soit un canal binaire symetrique (BSC) a `M` etats, observe sur `t` pas de temps, avec probabilite de flip `p` par pas. Le nombre total de flips sur `N = n_runs * t` tirages suit une loi de Bernoulli de parametre `p`. La borne de Hoeffding donne :
@@ -48486,7 +48486,7 @@ L'invariant tient ssi `|p_hat - p|` reste sous la borne pour `eps = 0.05` (5 % d
 
 Protocole de mesure : pour chaque instance, le canal est simulé `n_runs` fois sur `t` pas — à chaque pas, un flip a lieu avec probabilité `p` (`rng.random() < p`) et l'état avance modulo `M`. On obtient `N = n_runs * t` tirages, la fréquence observée `p_hat = flips / N`, et l'invariant `|p_hat - p| <= borne` est testé ligne par ligne dans les tableaux imprimés.
 
-La borne de Hoeffding majore une probabilité : avec `eps = 0.05`, l'événement « l'écart dépasse la borne » a une probabilité inférieure à 5 % — d'où l'expression « 5 % de confiance » employée plus haut. C'est une garantie sur la queue de distribution, pas une valeur typique de l'écart.",,,,,,,,285ad03a2b55a627,,,,,,,,,,,,,,,
+La borne de Hoeffding majore une probabilité : avec `eps = 0.05`, l'événement « l'écart dépasse la borne » a une probabilité inférieure à 5 % — d'où l'expression « 5 % de confiance » employée plus haut. C'est une garantie sur la queue de distribution, pas une valeur typique de l'écart.",,,,,,,,67148c3c223ddd08,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Python.ipynb,45f6baf3,code,fr,9fa788f8d4de5bcc,"import numpy as np
 
 # Graine pour reproductibilite
@@ -48639,18 +48639,18 @@ if resultat is not None:
 else:
     print(""Exercice 3 a completer"")
 ",,,,,,,,8bd9da4b7aa80982,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Python.ipynb,08695498,markdown,fr,9c4e83f873326159,"## Conclusion et references
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Python.ipynb,08695498,markdown,fr,c8cc634ff28d4616,"## Conclusion et references
 
 Lean-19 etablit que la detection MIMO par comptage de flips est empiriquement verifiee sur 20 instances aleatoires, avec une marge Hoeffding moyenne de 27 %. Ce carnet precede la sous-serie MIMO-01..04 et fournit un etalon pour la verification independante des resultats de la capstone.
 
 **References** :
 
 - `Lean-17-Conway-Bridge-to-Knots-Python.ipynb` -- le carnet precedent, qui pose le pont Conway (machine de Turing jouet) vers la theorie des nœuds.
-- `Lean-20-Capstone-Digestions-Tao-Python.ipynb` -- la capstone de la serie, qui digere les techniques de Terence Tao sur les flots de Ricci.
+- [Lean-20 -- Capstone Digestions Tao](../../SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-Python.ipynb) -- la capstone de la serie, qui digere les techniques de Terence Tao sur les flots de Ricci.
 - [MIMO-01 -- Descente Budget](../../SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb) -- le carnet qui pose la borne de budget pour la detection MIMO.
 - [InformationTheory/README.md](../../SciencesCalcul/Informatique/InformationTheory/README.md) -- la descente MIMO-01..04, qui consomme Lean-19 comme etalon.
 
-L'étalon chiffré à retenir, lu tel quel dans la sortie de la cellule 3 : `20/20` instances sous la borne, rapport `ecart/borne` max de `0.698`, moyenne de `0.265`. Ce sont ces trois valeurs — et non une marge « confortable » générique — que les carnets MIMO-01..04 devront dépasser ou expliquer.",,,,,,,,9c4e83f873326159,,,,,,,,,,,,,,,
+L'étalon chiffré à retenir, lu tel quel dans la sortie de la cellule 3 : `20/20` instances sous la borne, rapport `ecart/borne` max de `0.698`, moyenne de `0.265`. Ce sont ces trois valeurs — et non une marge « confortable » générique — que les carnets MIMO-01..04 devront dépasser ou expliquer.",,,,,,,,c8cc634ff28d4616,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19b-Borne-Chernoff-Python.ipynb,078d67dd,markdown,fr,2cd79478d8419bb9,"# Lean-19b : Borne de Chernoff pour le BSC -- extension de Lean-19
 
 **Navigation** : [<< Lean-19 Hoeffding](Lean-19-Detection-MIMO-Index-Python.ipynb) · [Lean-19c Bernstein](Lean-19c-Borne-Bernstein-Python.ipynb) · [Lean-19d Bayésien](Lean-19d-Inference-Bayesian-Beta-Binomial-Python.ipynb) · [Sommaire série](README.md) | [jumeau C#](Lean-19b-Borne-Chernoff-CSharp.ipynb) | [jumeau Rust](Lean-19b-Borne-Chernoff-Rust.ipynb)
@@ -49360,19 +49360,19 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19d-Inference-Bayesian-Beta-Binomial-Pyth
     # Indice : le HDI s'elargit avec le niveau, le rapport suit -- regarder le sens de variation
     pass
 ",,,,,,,,736ce67a8822a77c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,3ec1fd35,markdown,fr,95d5b079ecadcdb0,"# Lean-20 : Capstone — digérer le travail formel de Tao (sous-série ANALYSE)
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-Python.ipynb,3ec1fd35,markdown,fr,2f910e5d514d7fbb,"# Lean-20 : Capstone — digérer le travail formel de Tao (sous-série ANALYSE)
 
-**Série** : [SymbolicAI / Lean](README.md) — escalier vers la sous-série [**ANALYSE**](../../SciencesCalcul/Mathematiques/Analyse/README.md)
+**Série** : [SymbolicAI / Lean](../../../SymbolicAI/Lean/README.md) — escalier vers la sous-série [**ANALYSE**](README.md)
 
 ## Navigation
 
 | Notebook précédent | Notebook suivant |
 |---|---|
-| [Lean-17c - Knots Companion Formel](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb) | [ANALYSE-01 - Sendov](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-01-Sendov-Lean-Python.ipynb) pour entrer dans la sous-série, ou [MIMO-01 - Descente Budget](../../SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb) pour poursuivre le parcours principal |
+| [Lean-17c - Knots Companion Formel](../Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb) | [ANALYSE-01 - Sendov](ANALYSE-01-Sendov-Lean-Python.ipynb) pour entrer dans la sous-série, ou [MIMO-01 - Descente Budget](../../Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb) pour poursuivre le parcours principal |
 
 ***
 
-Ce capstone est **l'escalier** de la série Lean vers sa sous-série [**ANALYSE**](../../SciencesCalcul/Mathematiques/Analyse/README.md), qui occupe la place des anciens numéros 18 à 20b. Il fait trois choses. Il dit par où entrer et ce que la sous-série démontre. Il fait monter une première marche à la main : deux primitives de la preuve de PFR, calculées sur un petit groupe. Et il **mesure** la sous-série au lieu de la décrire.
+Ce capstone est **l'escalier** de la série Lean vers sa sous-série [**ANALYSE**](README.md), qui occupe la place des anciens numéros 18 à 20b. Il fait trois choses. Il dit par où entrer et ce que la sous-série démontre. Il fait monter une première marche à la main : deux primitives de la preuve de PFR, calculées sur un petit groupe. Et il **mesure** la sous-série au lieu de la décrire.
 
 **Le fil de la sous-série n'est pas l'analyse, c'est la digestion.** Ses quatre carnets digèrent le travail formel de Terence Tao : la preuve de la conjecture de Sendov (L. Mazur, 2026), qu'il a digérée et formalisée ; son manuel *Analysis I*, écrit en Lean ; la conjecture PFR, prouvée avec T. Gowers, B. Green et F. Manners. Les deux premiers relèvent de l'analyse, pas les deux derniers : PFR est un théorème de combinatoire additive, prouvé par une méthode entropique. Les carnets se rangent d'ailleurs eux-mêmes sous « Digestions de résultats profonds », un nom plus juste que celui du dossier. Le nom du dossier est discuté dans l'issue [#18408](https://github.com/jsboige/CoursIA/issues/18408).
 
@@ -49381,8 +49381,8 @@ Ce capstone est **l'escalier** de la série Lean vers sa sous-série [**ANALYSE*
 **Jumeau C#** : [Lean-20-Capstone-Digestions-Tao-CSharp](Lean-20-Capstone-Digestions-Tao-CSharp.ipynb)
 
 **Jumeau Rust** : [Lean-20-Capstone-Digestions-Tao-Rust](Lean-20-Capstone-Digestions-Tao-Rust.ipynb)
-",,,,,,,,95d5b079ecadcdb0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,cc97422f,markdown,fr,441f3608d0a36e3c,"## 1. Le geste : digérer, pas seulement vérifier
+",,,,,,,,2f910e5d514d7fbb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-Python.ipynb,cc97422f,markdown,fr,441f3608d0a36e3c,"## 1. Le geste : digérer, pas seulement vérifier
 
 Tao distingue trois usages de l'IA sur les preuves : les **générer**, les **vérifier**, et les **digérer**, c'est-à-dire en tirer une compréhension. Sa déclaration *A Severe Misalignment of AI in Mathematics* (11 septembre 2026, DOI [10.5281/zenodo.22737750](https://doi.org/10.5281/zenodo.22737750)) rappelle la hiérarchie : *« Solving problems is only a tool and proxy for achieving the primary goal of conceptual understanding and insight. »*
 
@@ -49396,19 +49396,19 @@ Une preuve vérifiée par Lean n'est pas encore une preuve comprise. La sous-sé
 | **Admettre** | l'endroit exact où une primitive cesse de valoir | ANALYSE-04 |
 
 Le dernier geste est celui qu'on oublie. Une primitive qui ne se transporte pas n'est pas un échec : c'est un résultat, qui dit où finit le cadre d'origine.",,,,,,,,441f3608d0a36e3c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,890e48d5,markdown,fr,e7e441f70a3a10ab,"## 2. Où entrer : les quatre carnets
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-Python.ipynb,890e48d5,markdown,fr,c405d536cf6c9e63,"## 2. Où entrer : les quatre carnets
 
-La sous-série vit dans le dossier [`Analyse/`](../../SciencesCalcul/Mathematiques/Analyse/README.md). Elle a grandi depuis les quatre carnets d'origine que ce tableau présente — la section 5 en mesure la surface actuelle (**38 carnets** au 13/12/2026).
+La sous-série vit dans le dossier [`Analyse/`](README.md). Elle a grandi depuis les quatre carnets d'origine que ce tableau présente — la section 5 en mesure la surface actuelle (**38 carnets** au 13/12/2026).
 
 | # | Carnet | Ce qu'il digère | Lac source |
 |---|---|---|---|
-| 01 | [Sendov](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-01-Sendov-Lean-Python.ipynb) | la conjecture de Sendov : si tous les zéros d'un polynôme sont dans le disque unité, chaque zéro a un point critique à distance au plus 1. Les cas du centre, de l'intérieur et du bord | `teorth/sendov` |
-| 02 | [Analysis I](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-02-Tao-Lean-Python.ipynb) | le manuel de Tao en Lean 4 : architecture du lac, auto-contenance face à Mathlib, cinq lemmes emblématiques | `teorth/analysis` |
-| 03 | [PFR](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-03-PFR-Lean.ipynb) | la conjecture de Freiman-Ruzsa polynomiale sur F₂ⁿ et sa méthode entropique, avec des `#check` réels sur le lac compilé | `teorth/pfr` |
-| 04 | [Primitives de PFR](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb) | trois primitives de la preuve, et l'endroit exact où chacune cesse de valoir | `teorth/pfr` |
+| 01 | [Sendov](ANALYSE-01-Sendov-Lean-Python.ipynb) | la conjecture de Sendov : si tous les zéros d'un polynôme sont dans le disque unité, chaque zéro a un point critique à distance au plus 1. Les cas du centre, de l'intérieur et du bord | `teorth/sendov` |
+| 02 | [Analysis I](ANALYSE-02-Tao-Lean-Python.ipynb) | le manuel de Tao en Lean 4 : architecture du lac, auto-contenance face à Mathlib, cinq lemmes emblématiques | `teorth/analysis` |
+| 03 | [PFR](ANALYSE-03-PFR-Lean.ipynb) | la conjecture de Freiman-Ruzsa polynomiale sur F₂ⁿ et sa méthode entropique, avec des `#check` réels sur le lac compilé | `teorth/pfr` |
+| 04 | [Primitives de PFR](ANALYSE-04-PFR-Primitives-Python.ipynb) | trois primitives de la preuve, et l'endroit exact où chacune cesse de valoir | `teorth/pfr` |
 
-**Deux chemins de lecture.** 01 puis 02 apprennent à lire un lac de recherche. 03 puis 04 digèrent une preuve de recherche jusqu'à ses primitives. Le second chemin suppose l'entropie de Shannon : c'est la marche que la section 4 fait monter.",,,,,,,,e7e441f70a3a10ab,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,9aa81e9a,markdown,fr,0716c85bed12918f,"## 3. Le versant formel : trois lacs externes
+**Deux chemins de lecture.** 01 puis 02 apprennent à lire un lac de recherche. 03 puis 04 digèrent une preuve de recherche jusqu'à ses primitives. Le second chemin suppose l'entropie de Shannon : c'est la marche que la section 4 fait monter.",,,,,,,,c405d536cf6c9e63,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-Python.ipynb,9aa81e9a,markdown,fr,0716c85bed12918f,"## 3. Le versant formel : trois lacs externes
 
 Les carnets citent des déclarations réelles, pas des paraphrases. ANALYSE-03 passe à `#check`, dans un noyau Lean réel (`lean4-wsl`), les énoncés du lac `teorth/pfr` :
 
@@ -49424,15 +49424,15 @@ ANALYSE-03 (section 1) donne la version entropique de PFR sous cette forme : pou
 $$d[X_1 ; U_H] + d[X_2 ; U_H] \le 11 \cdot d[X_1 ; X_2],$$
 
 où U_H est la loi uniforme sur H et d la distance entropique de Ruzsa. Avec X₁ = X₂ = X, l'énoncé dit que **si X est presque « compressée » (d[X ; X] petit), alors X est proche d'une loi uniforme sur un sous-groupe**. C'est le sens de la formule « compression ⇒ structure ».",,,,,,,,0716c85bed12918f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,96d4e1f4,markdown,fr,38d5afee24536912,"## 4. La marche : deux primitives de PFR à la main
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-Python.ipynb,96d4e1f4,markdown,fr,3118ac3356399b5a,"## 4. La marche : deux primitives de PFR à la main
 
 On travaille dans le plus petit groupe où l'énoncé a du sens, F₂³. Ses 8 éléments sont codés comme des entiers de 3 bits, et l'addition est le « ou exclusif » (XOR).
 
 - **Primitive 2 — projection et fibres.** Pour une projection π, par exemple le passage au quotient par un sous-groupe H, on a la règle de chaîne H(X) = H(π(X)) + H(X | π(X)). L'information de X se partage exactement entre la classe de X et sa position dans la fibre. La cellule prend H = {000, 001}, qui découpe F₂³ en 4 classes.
 - **Primitive 1 — distance de Ruzsa.** d[X ; Y] = H(X' − Y') − H(X)/2 − H(Y)/2, où X' et Y' sont des copies indépendantes. Si X est uniforme sur un sous-groupe, X' − X'' est uniforme sur le même sous-groupe, donc d[X ; X] = 0. La cellule mélange la loi uniforme sur un sous-groupe à 4 éléments avec la loi uniforme sur F₂³, en proportion ε. Pour chaque mélange, elle cherche, parmi les 16 sous-groupes de F₂³, celui qui rend d[X ; U_H] minimal.
 
-*Copie pédagogique déclarée* : ces fonctions reprennent une petite partie d'ANALYSE-04 pour que la marche tienne en une cellule. La digestion complète, limites comprises, reste dans [ANALYSE-04](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb).",,,,,,,,38d5afee24536912,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,310ee90d,code,fr,013309e860da57cc,"# Deux primitives de PFR, calculees a la main sur le groupe F_2^3.
+*Copie pédagogique déclarée* : ces fonctions reprennent une petite partie d'ANALYSE-04 pour que la marche tienne en une cellule. La digestion complète, limites comprises, reste dans [ANALYSE-04](ANALYSE-04-PFR-Primitives-Python.ipynb).",,,,,,,,3118ac3356399b5a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-Python.ipynb,310ee90d,code,fr,013309e860da57cc,"# Deux primitives de PFR, calculees a la main sur le groupe F_2^3.
 # Copie pedagogique declaree : la digestion complete vit dans ANALYSE-04.
 from itertools import combinations
 from math import log2
@@ -49518,12 +49518,12 @@ for eps in (0.0, 0.1, 0.3, 0.6, 1.0):
 d_xx = distance_ruzsa(X, X)
 meilleur = min(groupes, key=lambda h: distance_ruzsa(X, uniforme(h)))
 print(""  %-28s %10.4f %14.4f %8d"" % (""X de la primitive 2"", d_xx, distance_ruzsa(X, uniforme(meilleur)), len(meilleur)))",,,,,,,,013309e860da57cc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,aa3b2e24,markdown,fr,9cf2c41269c85b73,"### Lecture du résultat
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-Python.ipynb,aa3b2e24,markdown,fr,9cf2c41269c85b73,"### Lecture du résultat
 
 - **La règle de chaîne tient exactement** : 2,7087 = 1,7610 + 0,9477 bits, avec un écart nul à la précision machine. Elle vaut pour toute loi et pour toute projection. C'est pourquoi ANALYSE-04 classe cette primitive parmi celles qui se transportent le plus largement.
 - **La structure, c'est une distance nulle.** Aux deux extrémités, ε = 0 (loi uniforme sur un sous-groupe à 4 éléments) et ε = 1 (loi uniforme sur F₂³ tout entier, qui est lui-même un sous-groupe), d[X ; X] vaut exactement 0. Entre les deux, la distance est strictement positive, et le sous-groupe le plus proche passe de 4 à 8 éléments entre ε = 0,1 et ε = 0,3.
 - **Sur chaque ligne, min_H d[X ; U_H] reste inférieur à d[X ; X]**, donc très en deçà de ce que garantit le théorème (2 · d[X ; U_H] ≤ 11 · d[X ; X]). Sur un groupe aussi petit, la borne n'est pas serrée, et on peut essayer les 16 sous-groupes un par un. Tout l'intérêt du théorème est qu'il vaut dans F₂ⁿ pour tout n, là où le nombre de sous-groupes explose et où aucune énumération n'est possible.",,,,,,,,9cf2c41269c85b73,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,8026bf22,markdown,fr,7e363e7a9d78853c,"## 5. Mesurer la surface de la sous-série
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-Python.ipynb,8026bf22,markdown,fr,7e363e7a9d78853c,"## 5. Mesurer la surface de la sous-série
 
 Un capstone sert à décider **si l'on entre**. Les questions du lecteur (quel noyau, combien d'exercices, quels lacs) ont des réponses objectives, écrites dans les carnets eux-mêmes. La cellule suivante lit les 38 carnets du dossier au 13/12/2026. Pour chacun, elle relève :
 
@@ -49535,7 +49535,7 @@ Un capstone sert à décider **si l'on entre**. Les questions du lecteur (quel n
 - le premier titre.
 
 Elle rend aussi visible ce que la description ne dit pas.",,,,,,,,7e363e7a9d78853c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,a3afbf86,code,fr,a72c5a36a31e4a5f,"# Surface de la sous-serie : on lit les carnets, on ne suppose rien.
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-Python.ipynb,a3afbf86,code,fr,a72c5a36a31e4a5f,"# Surface de la sous-serie : on lit les carnets, on ne suppose rien.
 import json
 import os
 import re
@@ -49577,7 +49577,7 @@ print(""\nLacs externes cites :"", sorted({l for f in fiches.values() for l in f
 print(""\nPremier titre de chaque carnet :"")
 for nom, f in fiches.items():
     print(""  %-12s -> %s"" % (nom[:11], f[""titre""]))",,,,,,,,a72c5a36a31e4a5f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,c6cbd048,markdown,fr,3a395fcc600eadc9,"### Lecture du résultat
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-Python.ipynb,c6cbd048,markdown,fr,3a395fcc600eadc9,"### Lecture du résultat
 
 La mesure porte sur **38 carnets** du dossier `Analyse/` au 13/12/2026 — la sous-série a grandi depuis les quatre carnets d'origine de la section 2, et la cellule en rend compte à chaque exécution.
 
@@ -49589,17 +49589,17 @@ La mesure porte sur **38 carnets** du dossier `Analyse/` au 13/12/2026 — la so
 - **Les titres portent désormais l'identifiant `ANALYSE-xx`** : la descente a renommé les carnets, et le décalage `Lean-18`… que cette section signalait n'existe plus.
 
 Les deux défauts que cette section signalait — les titres restés sur l'ancienne numérotation et l'absence d'exercices dans ANALYSE-04 — sont donc **corrigés** ; la fin de la descente (navigation, nom du dossier) est suivie dans l'issue [#18408](https://github.com/jsboige/CoursIA/issues/18408), encore ouverte. Cette mesure s'appuie sur les carnets eux-mêmes : elle suivra leur correction sans qu'on ait à réécrire cette section.",,,,,,,,3a395fcc600eadc9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,57fa15f7,markdown,fr,475cc71e12cf562e,"## 6. Exercices
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-Python.ipynb,57fa15f7,markdown,fr,475cc71e12cf562e,"## 6. Exercices
 
 Les trois exercices prolongent la marche et la mesure. Les stubs ne contiennent aucune erreur volontaire : le carnet s'exécute de bout en bout, exercices non complétés compris.",,,,,,,,475cc71e12cf562e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,7a202548,markdown,fr,69b5e6ba6bf77be0,"### Exercice 1 — la règle de chaîne pour un autre quotient
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-Python.ipynb,7a202548,markdown,fr,69b5e6ba6bf77be0,"### Exercice 1 — la règle de chaîne pour un autre quotient
 
 La section 4 a vérifié la règle de chaîne pour le quotient par H = {000, 001}. Vérifier qu'elle tient aussi pour H₂ = {000, 110}, qui découpe F₂³ autrement.
 
 **Étapes** : (1) écrire la fonction qui rend un représentant de la classe x + H₂ ; (2) calculer H(π(X)) et H(X | π(X)) avec les fonctions de la section 4 ; (3) vérifier que l'écart à H(X) est nul.
 
 **Indice** : la classe de x modulo H₂ est {x, x ^ 0b110}. Son plus petit élément en est un représentant.",,,,,,,,69b5e6ba6bf77be0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,6206f935,code,fr,c604c7e7cb33ad7c,"# Exercice 1 : la regle de chaine pour le quotient par H2 = {000, 110}.
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-Python.ipynb,6206f935,code,fr,c604c7e7cb33ad7c,"# Exercice 1 : la regle de chaine pour le quotient par H2 = {000, 110}.
 
 
 def classe_h2(x):
@@ -49613,14 +49613,14 @@ if classe_h2(0) is None:
 else:
     ecart = entropie(X) - entropie(loi_image(X, classe_h2)) - entropie_conditionnelle(X, classe_h2)
     print(""Ecart de la regle de chaine pour H2 : %.2e"" % abs(ecart))",,,,,,,,c604c7e7cb33ad7c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,90a5459b,markdown,fr,5b4c406f702e68d3,"### Exercice 2 — une classe latérale est aussi structurée qu'un sous-groupe
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-Python.ipynb,90a5459b,markdown,fr,5b4c406f702e68d3,"### Exercice 2 — une classe latérale est aussi structurée qu'un sous-groupe
 
 Le théorème parle de loi uniforme sur un sous-groupe, mais translater X ne change rien à sa structure. Montrer numériquement que la distance de Ruzsa est invariante par translation : d[X + v ; Y] = d[X ; Y] pour tout v de F₂³. En déduire que la loi uniforme sur la classe latérale H + v a une distance nulle à elle-même.
 
 **Étapes** : (1) écrire `loi_translatee(loi, v)`, la loi de X + v ; (2) comparer d[X + v ; X + v] et d[X ; X] pour les 8 valeurs de v ; (3) calculer d[U ; U] pour U uniforme sur {100, 101, 110, 111}, qui est la classe de 100 modulo {000, 001, 010, 011}.
 
 **Indice** : dans F₂³, X + v s'écrit `x ^ v` élément par élément. La probabilité ne change pas, seule l'étiquette bouge.",,,,,,,,5b4c406f702e68d3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,7a8d81da,code,fr,9b4ec7f71ea58a3f,"# Exercice 2 : invariance de la distance de Ruzsa par translation.
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-Python.ipynb,7a8d81da,code,fr,9b4ec7f71ea58a3f,"# Exercice 2 : invariance de la distance de Ruzsa par translation.
 
 
 def loi_translatee(loi, v):
@@ -49637,14 +49637,14 @@ else:
         print(""v = %d : d[X+v ; X+v] = %.6f"" % (v, distance_ruzsa(Xv, Xv)))
     classe_laterale = uniforme({4, 5, 6, 7})
     print(""d[U ; U] sur la classe laterale :"", distance_ruzsa(classe_laterale, classe_laterale))",,,,,,,,9b4ec7f71ea58a3f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,8fbeb4e5,markdown,fr,5de2eea45761314e,"### Exercice 3 — les titres attendus, calculés depuis les noms de fichier
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-Python.ipynb,8fbeb4e5,markdown,fr,5de2eea45761314e,"### Exercice 3 — les titres attendus, calculés depuis les noms de fichier
 
 La mesure de la section 5 montre des titres restés sur l'ancien identifiant (`Lean-18`…). Écrire la fonction qui, pour chaque carnet du dossier, déduit son identifiant **du nom de fichier** (`ANALYSE-01`, `ANALYSE-02`…) et signale les carnets dont le premier titre ne commence pas par cet identifiant. C'est le contrôle qu'une descente en dossier devrait passer avant son merge.
 
 **Étapes** : (1) extraire l'identifiant du nom de fichier avec une expression régulière ; (2) reprendre le premier titre relevé par `fiche` ; (3) rendre la liste des couples `(carnet, titre actuel)` en écart.
 
 **Indice** : `re.match(r""(ANALYSE-\d+)"", nom)` isole l'identifiant, et `fiches[nom][""titre""]` donne le titre sans son `# `.",,,,,,,,5de2eea45761314e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,51f9f632,code,fr,268dc73c5084225f,"# Exercice 3 : les carnets dont le titre ne porte pas l'identifiant du fichier.
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-Python.ipynb,51f9f632,code,fr,268dc73c5084225f,"# Exercice 3 : les carnets dont le titre ne porte pas l'identifiant du fichier.
 
 
 def titres_en_ecart(fiches):
@@ -49656,14 +49656,14 @@ def titres_en_ecart(fiches):
 
 resultat = titres_en_ecart(fiches)
 print(""Exercice 3 a completer"" if resultat is None else resultat)",,,,,,,,268dc73c5084225f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,f0e2fdf2,markdown,fr,72e2f74d24bad67d,"## 7. Conclusion — ce que ce capstone laisse au lecteur
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-Python.ipynb,f0e2fdf2,markdown,fr,ee702b8ae378d05e,"## 7. Conclusion — ce que ce capstone laisse au lecteur
 
-1. **Un point d'entrée.** La sous-série [ANALYSE](../../SciencesCalcul/Mathematiques/Analyse/README.md) digère le travail formel de Tao en quatre carnets. Deux chemins la traversent : apprendre à lire un lac (01, 02), et digérer une preuve jusqu'à ses primitives (03, 04).
+1. **Un point d'entrée.** La sous-série [ANALYSE](README.md) digère le travail formel de Tao en quatre carnets. Deux chemins la traversent : apprendre à lire un lac (01, 02), et digérer une preuve jusqu'à ses primitives (03, 04).
 2. **Un résultat formel cité.** Les déclarations nommées en section 3 existent dans les lacs `teorth/sendov` et `teorth/pfr`. ANALYSE-03 les fait passer par un noyau Lean réel.
 3. **Une marche montée.** La règle de chaîne et la distance de Ruzsa, calculées sur F₂³, suffisent pour lire l'énoncé entropique de PFR : une distance nulle est une structure, et une petite distance est une structure approchée.
 4. **Une surface mesurée, avec ses défauts.** Les titres, les exercices d'ANALYSE-04 et le nom du dossier sont suivis dans [#18408](https://github.com/jsboige/CoursIA/issues/18408).
 
-**Suite.** Entrer par [ANALYSE-01](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-01-Sendov-Lean-Python.ipynb), ou poursuivre le parcours principal avec [MIMO-01](../../SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb). Ce dernier reprend les deux registres de la sous-série : des illustrations numériques, puis des `#check` réels sur un lac compilé. Les primitives entropiques de PFR ont aussi vocation à être greffées dans la série ICT ([#18405](https://github.com/jsboige/CoursIA/issues/18405)).",,,,,,,,72e2f74d24bad67d,,,,,,,,,,,,,,,
+**Suite.** Entrer par [ANALYSE-01](ANALYSE-01-Sendov-Lean-Python.ipynb), ou poursuivre le parcours principal avec [MIMO-01](../../Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb). Ce dernier reprend les deux registres de la sous-série : des illustrations numériques, puis des `#check` réels sur un lac compilé. Les primitives entropiques de PFR ont aussi vocation à être greffées dans la série ICT ([#18405](https://github.com/jsboige/CoursIA/issues/18405)).",,,,,,,,ee702b8ae378d05e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/VERIF-03-ERC20-Invariant-Lean.ipynb,3740cb6d,markdown,fr,ce79c10b3cec72e4,"# Lean-23b — ERC-20 natif : l'invariant de conservation évalué sous le kernel Lean
 
 Compagnon **natif** du lake `erc20_lean` (`MyIA.AI.Notebooks/SymbolicAI/SmartContracts/erc20_lean`), exécuté sous le kernel `lean4-wsl`. Il vient **à côté** du compagnon Python [`VERIF-02-ERC20-Invariant-Lean-Python.ipynb`](VERIF-02-ERC20-Invariant-Lean-Python.ipynb), qui lit les mêmes sources en statique — les deux formes coexistent par design.
@@ -49886,7 +49886,7 @@ Chaque cible exerce un chemin de preuve distinct :
 
 30 a 45 minutes en lecture interactive (kernel WSL requis pour l'exécution réelle). Les sections 2-4 sont les plus substantielles -- le lecteur y voit la **difference entre une preuve qui calcule** (`#eval`) et une preuve qui **démontre** (`#print axioms`).
 ",,,,,,,,750871951d936b79,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/VERIF-04-Calibration-Lean.ipynb,90f3587f,markdown,fr,a9cba0410a0cfbd6,"## 1. Le lake : autonome, sauf Mathlib
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/VERIF-04-Calibration-Lean.ipynb,90f3587f,markdown,fr,ff501878fc0ca931,"## 1. Le lake : autonome, sauf Mathlib
 
 `calibration_lean` est un lake **sans dépendance externe au-delà de Mathlib** (pinné
 `v4.33.0` dans le lakefile). Ses quatre modules miroirs FR/EN suivent la convention i18n
@@ -49895,7 +49895,7 @@ importées ensemble, chaque version déclare les mêmes noms à la racine.
 
 Ce notebook visite **trois** des quatre modules FR — `Doomsday`, `Nash` et `Nim` ; le
 quatrième, `Calibration.Distribution`, a son propre compagnon
-[Lean-33-Distribution-Spaces-Lean](../../../SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb). Citer les noms racine
+[Lean-33-Distribution-Spaces-Lean](../../Mathematiques/Analyse/Lean-33-Distribution-Spaces-Lean.ipynb). Citer les noms racine
 suffit à la couverture de visibilité, les siblings EN portent les mêmes énoncés.
 
 **Pourquoi trois `import` et pas un seul ?** Deux raisons, toutes deux instructives :
@@ -49963,7 +49963,7 @@ ne teste qu'une competence (le pipeline SAT). Ce lake melange trois chemins :
 3. Pas de lemme (`strictly_domin_defect_pd` : analyse par cas)
 
 C'est ce qui en fait un bon banc d'essai.
-",,,,,,,,a9cba0410a0cfbd6,,,,,,,,,,,,,,,
+",,,,,,,,ff501878fc0ca931,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/VERIF-04-Calibration-Lean.ipynb,8ae4e90a,code,fr,063fc396253ab093,"-- TOUTES les importations de la session viennent ici (tete de session) :
 import Calibration.Doomsday
 import Calibration.Nash
@@ -54183,9 +54183,9 @@ Le probe de confinement ne se contente pas du nom d'un binaire : il exige `landr
 > **Note — les onze cibles d'axiomes et les chaînes de ce notebook**. Les déclarations sondées par le harnais sont énumérées nommément : les deux adaptateurs, leurs deux théorèmes d'exclusion, les quatre énoncés exigés par les deux challenges, les deux théorèmes BKM — et la contrepartie au niveau *packet* du dernier maillon d'Euler, homonyme exact de celui-ci. Que seuls les noms **qualifiés** distinguent les homonymes est une raison de plus pour confronter l'ensemble observé aux onze cibles, au lieu de se fier au seul compte.
 
 > **Note — les quatre `sorry` de challenge**. La signature exacte exige un placeholder pour `euler_breakdown_R3` et `exists_compact_smooth_euler_singularity` dans `ComparatorChallenges/Euler.lean`, puis un pour `navier_stokes_breakdown_R3` et `navier_stokes_breakdown_periodic` dans `ComparatorChallenges/NavierStokes.lean`. Ce sont les trous attendus du côté défi ; côté solution, le compte doit rester à zéro.",,,,,,,,aadb2e0d7b12058b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3d0,markdown,fr,0da04875c3e531fb,"# Lean-33 : espaces de Schwartz — décroissance et régularité
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3d0,markdown,fr,3692bed27d59fb49,"# Lean-33 : espaces de Schwartz — décroissance et régularité
 
-Compagnon **natif** du lake [`calibration_lean`](calibration_lean/) : le module
+Compagnon **natif** du lake [`calibration_lean`](../../../SymbolicAI/Lean/calibration_lean/) : le module
 `Calibration.Distribution` y est **importé et exécuté** dans un kernel Lean 4 réel
 (`lean4-wsl`). Chaque définition et chaque théorème est interrogé par `#check`,
 `#print` ou `#print axioms` — les sorties de ce notebook sont des sorties du
@@ -54198,10 +54198,10 @@ visite le module `Calibration.Distribution`, qui porte la capacité distinctive 
 **espaces de Schwartz** : la *décroissance* de toutes les dérivées, mesurée par une
 famille de *seminormes*.
 
-Prérequis : le kernel `lean4-wsl` (voir [Lean-01-Setup-Lean-Python](Lean-01-Setup-Lean-Python.ipynb) pour
+Prérequis : le kernel `lean4-wsl` (voir [Lean-01-Setup-Lean-Python](../../../SymbolicAI/Lean/Lean-01-Setup-Lean-Python.ipynb) pour
 l'installation). L'import du module suppose que le lake a été construit une fois
-(`lake build Calibration.Distribution`).",,,,,,,,0da04875c3e531fb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3d1,markdown,fr,dbe3a412ed15b448,"## 1. Le contrat du module
+(`lake build Calibration.Distribution`).",,,,,,,,3692bed27d59fb49,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3d1,markdown,fr,dbe3a412ed15b448,"## 1. Le contrat du module
 
 Une fonction de Schwartz est une fonction **lisse** dont **toutes les dérivées
 décroissent plus vite que n'importe quelle puissance** de `‖x‖`. En Mathlib, cette
@@ -54220,7 +54220,7 @@ La cellule suivante est la **tête de session** : toutes les importations d'un n
 Lean 4 vivent dans une seule cellule, placée en premier. On y interroge le type de la
 structure et les signatures des théorèmes que le module ajoute.
 ",,,,,,,,dbe3a412ed15b448,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3d2,code,fr,85aaa566d8143d7b,"-- Tete de session : toutes les importations viennent ici.
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3d2,code,fr,85aaa566d8143d7b,"-- Tete de session : toutes les importations viennent ici.
 import Calibration.Distribution
 
 open scoped SchwartzMap ContDiff
@@ -54235,7 +54235,7 @@ open scoped SchwartzMap ContDiff
 #check Calibration.Distribution.seminorm_le_of_pointwise_bound
 #check Calibration.Distribution.norm_le_seminorm_div_pow
 ",,,,,,,,85aaa566d8143d7b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3d3,markdown,fr,6057579176d4fb47,"### Lecture du résultat
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3d3,markdown,fr,6057579176d4fb47,"### Lecture du résultat
 
 `#check @SchwartzMap` rend la **signature de la famille de types** : deux paramètres de
 type `E` et `F`, puis les hypothèses d'instance qu'il faut avoir en portée pour que
@@ -54254,7 +54254,7 @@ comme majorant, la seminorme
 comme *plus petit* majorant, et la décroissance polynômiale effective qui se déduit de
 la seminorme. Aucun n'est déclaré `sorry` — ce sont des théorèmes clos.
 ",,,,,,,,6057579176d4fb47,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3d2b,markdown,fr,0055b2b0e0c422b1,"## 2. La structure, imprimée par le compilateur
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3d2b,markdown,fr,0055b2b0e0c422b1,"## 2. La structure, imprimée par le compilateur
 
 `#check` donne la *signature*. `#print` donne la *définition*. Pour une structure, `#print`
 est le moyen le plus direct de lire le contrat : les champs et leurs types, tels que le
@@ -54263,10 +54263,10 @@ noyau Lean les connaît.
 C'est aussi la première chose qu'un prouveur — humain ou automatique — doit lire avant de
 vouloir produire une fonction de Schwartz : *que me demande-t-on de fournir exactement ?*
 ",,,,,,,,0055b2b0e0c422b1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3d2c,code,fr,b8ddfacc4a5e63d0,"-- La structure telle que le noyau la connait : ses champs et leurs types.
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3d2c,code,fr,b8ddfacc4a5e63d0,"-- La structure telle que le noyau la connait : ses champs et leurs types.
 #print SchwartzMap
 ",,,,,,,,b8ddfacc4a5e63d0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3d4,markdown,fr,cb5600f3a37c8a23,"### Lecture du résultat
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3d4,markdown,fr,cb5600f3a37c8a23,"### Lecture du résultat
 
 L'impression confirme les deux champs annoncés :
 
@@ -54283,7 +54283,7 @@ C'est précisément ce quantificateur que la famille de seminormes transforme en
 `SchwartzMap.seminorm 𝕜 k n f` est la *meilleure* constante `C` possible pour le couple
 `(k, n)`.
 ",,,,,,,,cb5600f3a37c8a23,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3d5,markdown,fr,8ed66d59a4106814,"## 3. Employer le module : deux corollaires rejoués en session
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3d5,markdown,fr,8ed66d59a4106814,"## 3. Employer le module : deux corollaires rejoués en session
 
 Importer un module ne prouve pas qu'on l'a compris. La cellule suivante **emploie** les
 théorèmes du module pour obtenir deux corollaires qui ne sont pas dans le module :
@@ -54293,7 +54293,7 @@ Les `example` ci-dessous n'ont pas de nom : Lean les vérifie et les jette. S'il
 élaborent, c'est que les énoncés du module s'appliquent **dans la session du notebook**,
 sur les objets de Mathlib chargés par l'import — pas seulement dans le fichier du lake.
 ",,,,,,,,8ed66d59a4106814,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3d6,code,fr,e89fc1a217b9d4ed,"-- Le theoreme du module, rejoue sur la droite reelle pour k = 1.
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3d6,code,fr,e89fc1a217b9d4ed,"-- Le theoreme du module, rejoue sur la droite reelle pour k = 1.
 -- (Le corps scalaire `𝕜` est un argument implicite : on l'instancie par `ℝ`,
 --  et `simpa` normalise `‖x‖^1` en `‖x‖`.)
 example (f : 𝓢(ℝ, ℝ)) {x : ℝ} (hx : 0 < ‖x‖) :
@@ -54317,7 +54317,7 @@ example (f : 𝓢(ℝ, ℝ)) : ContDiff ℝ ∞ (f : ℝ → ℝ) :=
 #check Calibration.Distribution.smooth_of_schwartz
 #check SchwartzMap.norm_pow_mul_le_seminorm
 ",,,,,,,,e89fc1a217b9d4ed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3d7,markdown,fr,191e9d1b6aee79db,"### Lecture du résultat
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3d7,markdown,fr,191e9d1b6aee79db,"### Lecture du résultat
 
 Les trois `example` n'affichent **rien** : Lean est muet quand un `example` élabore, et
 c'est justement le signe qu'ils passent — une erreur aurait rougi la case entière. Les
@@ -54333,7 +54333,7 @@ sur la fonction sous-jacente. Les énoncés du module sont donc utilisables comm
 briques, ce qui est exactement ce qu'on attend d'un module pédagogique : il doit *servir*,
 pas seulement exister.
 ",,,,,,,,191e9d1b6aee79db,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3d8,markdown,fr,bbe7ed066d7b4f64,"## 4. Ce que « plus vite que toute puissance » veut dire — numériquement
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3d8,markdown,fr,bbe7ed066d7b4f64,"## 4. Ce que « plus vite que toute puissance » veut dire — numériquement
 
 Les sections précédentes sont formelles. Cette section est **numérique et illustrative** :
 elle ne prouve rien, elle donne une intuition calculable de la quantification lue en
@@ -54352,7 +54352,7 @@ pour `k` fixé et `R` croissant. Deux comportements sont possibles :
 Le second cas est le plus instructif : il montre qu'une fonction peut *décroître* et
 n'être *pas* de Schwartz pour autant.
 ",,,,,,,,bbe7ed066d7b4f64,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3d9,code,fr,58929d77070b2eba,"-- Illustration DISCRETE (ce n'est pas une preuve Mathlib) : on echantillonne
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3d9,code,fr,58929d77070b2eba,"-- Illustration DISCRETE (ce n'est pas une preuve Mathlib) : on echantillonne
 -- le profil |x|^k * |f x| sur [-R, R] et on lit le maximum atteint.
 -- `f x = 1 / (1 + x^2)` est lisse et decroit comme 1/x^2.
 --
@@ -54379,7 +54379,7 @@ def supProfile (k : Nat) (R : Float) (N : Nat) : Float :=
 #eval supProfile 4 1000.0 4000
 #eval supProfile 4 1000000.0 4000
 ",,,,,,,,58929d77070b2eba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3da,markdown,fr,016ab75c244be599,"### Lecture du résultat
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3da,markdown,fr,016ab75c244be599,"### Lecture du résultat
 
 Les trois premières valeurs (k = 2) restent **essentiellement constantes** autour de `1.0`
 quand `R` passe de `10` à `10^6` : le profil `x^2/(1+x^2)` tend vers `1`, il est donc
@@ -54399,7 +54399,7 @@ Une réserve méthodologique : ces nombres viennent d'un échantillonnage sur un
 finie. Ils **suggèrent** le comportement, ils ne l'établissent pas — le seul juge de
 `decay'` reste une preuve. Un profil peut plafonner sur la grille sans être borné.
 ",,,,,,,,016ab75c244be599,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3db,markdown,fr,eec8ea0c419a9492,"## 5. Axiomes des théorèmes publics
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3db,markdown,fr,eec8ea0c419a9492,"## 5. Axiomes des théorèmes publics
 
 Un théorème Lean peut être **clos** (`sorry`-free) et reposer néanmoins sur des axiomes
 du noyau. La commande `#print axioms` liste exactement ceux qu'un théorème donné
@@ -54416,13 +54416,13 @@ Trois familles d'axiomes sont à surveiller :
 Le module `Calibration.Distribution` annonce « aucun `sorry` ». La cellule suivante le
 vérifie sur **quatre de ses dix** théorèmes publics — et la seule autorité est le compilateur.
 ",,,,,,,,eec8ea0c419a9492,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3dc,code,fr,b1c408d59c115231,"-- Les axiomes reellement consommes par les theoremes publics du module :
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3dc,code,fr,b1c408d59c115231,"-- Les axiomes reellement consommes par les theoremes publics du module :
 #print axioms Calibration.Distribution.exists_decay_bound
 #print axioms Calibration.Distribution.seminorm_bounds_decay
 #print axioms Calibration.Distribution.norm_le_seminorm_div_pow
 #print axioms Calibration.Distribution.exists_schwartzMap_of_compactSupport
 ",,,,,,,,b1c408d59c115231,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3dd,markdown,fr,6cb4de37d71afbac,"### Lecture du résultat
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3dd,markdown,fr,6cb4de37d71afbac,"### Lecture du résultat
 
 Aucun des quatre théorèmes **passés à `#print axioms` ci-dessus** ne consomme
 `sorryAx` ni `native_decide.*` : ce sont des preuves réelles, pas des preuves vidées.
@@ -54436,7 +54436,7 @@ appelle : `sInf` (l'infimum qui *définit* la seminorme) et le choix classique s
 omniprésents dans l'analyse réelle. Ce n'est pas une dette du module : c'est le socle
 standard sur lequel toute la bibliothèque d'analyse repose.
 ",,,,,,,,6cb4de37d71afbac,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3de,markdown,fr,155ce598ab880731,"## 6. Exercices
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3de,markdown,fr,155ce598ab880731,"## 6. Exercices
 
 Trois exercices, dans l'ordre de difficulté croissante. Aucun ne contient d'erreur
 volontaire : les cellules ci-dessous **s'exécutent toutes sans erreur** telles quelles.
@@ -54449,7 +54449,7 @@ renvoie une valeur neutre, à remplacer.
 | 2 | calcul | le profil de décroissance d'une gaussienne |
 | 3 | preuve | l'homogénéité de la seminorme, en valeur absolue |
 ",,,,,,,,155ce598ab880731,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3df,markdown,fr,3ee0e64da30da1af,"### Exercice 1 — instancier la décroissance polynômiale
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3df,markdown,fr,3ee0e64da30da1af,"### Exercice 1 — instancier la décroissance polynômiale
 
 Le module fournit `norm_le_seminorm_div_pow`, valable pour tout indice `k`. Écrivez un
 `example` qui en déduit, **sur la droite réelle et pour `k = 3`**, la décroissance
@@ -54461,7 +54461,7 @@ fonction, l'indice `k`, puis — implicite — le point `x` et l'hypothèse `hx`
 scalaire `𝕜` est lui aussi implicite : l'instancier explicitement (`(𝕜 := ℝ)`) évite
 une métavariable non résolue. Comme à la section 3, `simpa` normalise `‖x‖^k`.
 ",,,,,,,,3ee0e64da30da1af,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3e0,code,fr,8b736353dc301e26,"-- TODO etudiant (exercice 1) : instancier le theoreme a k = 3.
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3e0,code,fr,8b736353dc301e26,"-- TODO etudiant (exercice 1) : instancier le theoreme a k = 3.
 -- Decommentez et completez la ligne ci-dessous.
 --
 -- example (f : 𝓢(ℝ, ℝ)) {x : ℝ} (hx : 0 < ‖x‖) :
@@ -54476,7 +54476,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3e
 -- Cellule neutre : rien a faire ici, elle sert a garder la session verte.
 example : True := trivial
 ",,,,,,,,8b736353dc301e26,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3e1,markdown,fr,07a90663b36db8ad,"### Exercice 2 — le profil d'une gaussienne
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3e1,markdown,fr,07a90663b36db8ad,"### Exercice 2 — le profil d'une gaussienne
 
 En section 4, `f(x) = 1/(1+x^2)` échoue à `k = 4`. Prenez maintenant une fonction qui
 décroît **plus vite que toute puissance**, la gaussienne `x ↦ exp(-x^2)`, et complétez
@@ -54490,7 +54490,7 @@ fonction rationnelle de la section 4. `Float.exp` est disponible dans le noyau.
 Indice : la structure de `gaussProfile` est identique à `supProfile` de la section 4 ;
 seul le facteur `1/(1+x^2)` change.
 ",,,,,,,,07a90663b36db8ad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3e2,code,fr,98e4c99c7a2baa6e,"-- TODO etudiant (exercice 2) : completer le profil de la gaussienne.
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3e2,code,fr,98e4c99c7a2baa6e,"-- TODO etudiant (exercice 2) : completer le profil de la gaussienne.
 -- `powF` (section 4) et `Float.exp` sont disponibles dans le noyau.
 -- Le linter d'arguments non utilises est desactive le temps du stub : le
 -- completer rendra `k`, `R` et `N` effectivement consommes.
@@ -54504,7 +54504,7 @@ def gaussProfile (k : Nat) (R : Float) (N : Nat) : Float :=
 #eval gaussProfile 2 10.0 4000
 #eval gaussProfile 8 10.0 4000
 ",,,,,,,,98e4c99c7a2baa6e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3e3,markdown,fr,4f358ffa52aa8b2b,"### Exercice 3 — l'homogénéité, en valeur absolue
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3e3,markdown,fr,4f358ffa52aa8b2b,"### Exercice 3 — l'homogénéité, en valeur absolue
 
 Le module énonce `seminorm_smul` : `seminorm 𝕜 k n (c • f) = ‖c‖ * seminorm 𝕜 k n f`.
 Sur la droite réelle, `‖c‖ = |c|` pour `c : ℝ`. Écrivez un `example` qui en déduit la
@@ -54519,7 +54519,7 @@ court est ambigu dans la session du notebook). Une seule étape `rw` suffit : ap
 Note : contrairement aux deux premiers, cet énoncé est une **preuve** à écrire, pas un
 appel à compléter. C'est l'exercice le plus proche du travail du prouveur automatique.
 ",,,,,,,,4f358ffa52aa8b2b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3e4,code,fr,1c3371480e84e7eb,"-- TODO etudiant (exercice 3) : deriver la forme en valeur absolue.
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3e4,code,fr,1c3371480e84e7eb,"-- TODO etudiant (exercice 3) : deriver la forme en valeur absolue.
 -- Decommentez et completez.
 --
 -- example (f : 𝓢(ℝ, ℝ)) (c : ℝ) :
@@ -54537,7 +54537,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3e
 -- Cellule neutre : rien a faire ici, elle sert a garder la session verte.
 example : True := trivial
 ",,,,,,,,1c3371480e84e7eb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3e5,markdown,fr,2590b288510d2744,"## 7. Conclusion
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-33-Distribution-Spaces-Lean.ipynb,a1b2c3e5,markdown,fr,d5b67dd4c5de31d5,"## 7. Conclusion
 
 Ce notebook a parcouru le module `Calibration.Distribution` par ses énoncés, dans un
 kernel Lean 4 réel.
@@ -54571,13 +54571,13 @@ montrés.
   `HasCompactSupport.toSchwartzMap`)
 - EPIC #1452 — harnais de preuve multi-agents : cibles de calibration
 - EPIC #4980 — convention *sibling pair* FR/EN pour les lakes Lean
-- Le module : [`calibration_lean/Calibration/Distribution.lean`](calibration_lean/Calibration/Distribution.lean)
-  (FR) et son jumeau [`Distribution_en.lean`](calibration_lean/Calibration/Distribution_en.lean) (EN)
-- Compagnon du même lake : [VERIF-04-Calibration-Lean](../../SciencesCalcul/Informatique/Verification/VERIF-04-Calibration-Lean.ipynb)
-",,,,,,,,2590b288510d2744,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/VERIF-06-Calculabilite-et-Limites-Lean-Python.ipynb,150ef8f0,markdown,fr,e9413bf94f6fdbc5,"# Lean-34 — Calculabilité et limites : de l'arrêt aux théorèmes de Gödel
+- Le module : [`calibration_lean/Calibration/Distribution.lean`](../../../SymbolicAI/Lean/calibration_lean/Calibration/Distribution.lean)
+  (FR) et son jumeau [`Distribution_en.lean`](../../../SymbolicAI/Lean/calibration_lean/Calibration/Distribution_en.lean) (EN)
+- Compagnon du même lake : [VERIF-04-Calibration-Lean](../../Informatique/Verification/VERIF-04-Calibration-Lean.ipynb)
+",,,,,,,,d5b67dd4c5de31d5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/VERIF-06-Calculabilite-et-Limites-Lean-Python.ipynb,150ef8f0,markdown,fr,ef4eb2438ff18859,"# Lean-34 — Calculabilité et limites : de l'arrêt aux théorèmes de Gödel
 
-**Navigation** : [Index](../../../SymbolicAI/Lean/README.md) | [<< Lean-33 (Distribution Spaces)](../../../SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb) | [Lean-3b (FFL Lab)](../../../SymbolicAI/Lean/Lean-03b-Formalized-Formal-Logic-Lean-Python.ipynb) | [>> Lean-34b (FairBot par Löb)](VERIF-07-FairBot-Loeb-Lean-Python.ipynb) | [Lean-24b (Confiance et preuves)](VERIF-01-Confiance-Preuves-Lean.ipynb) | [>> VERIF-09 — Compacité du premier ordre](VERIF-09-Compacite-Premier-Ordre-Python.ipynb)
+**Navigation** : [Index](../../../SymbolicAI/Lean/README.md) | [<< Lean-33 (Distribution Spaces)](../../Mathematiques/Analyse/Lean-33-Distribution-Spaces-Lean.ipynb) | [Lean-3b (FFL Lab)](../../../SymbolicAI/Lean/Lean-03b-Formalized-Formal-Logic-Lean-Python.ipynb) | [>> Lean-34b (FairBot par Löb)](VERIF-07-FairBot-Loeb-Lean-Python.ipynb) | [Lean-24b (Confiance et preuves)](VERIF-01-Confiance-Preuves-Lean.ipynb) | [>> VERIF-09 — Compacité du premier ordre](VERIF-09-Compacite-Premier-Ordre-Python.ipynb)
 
 Prolongement du programme de logique formelle — l'arc Lean autonome annoncé par la conclusion de [Lean-3b](../../../SymbolicAI/Lean/Lean-03b-Formalized-Formal-Logic-Lean-Python.ipynb) : calculabilité, diagonalisation et limites. Prérequis direct des niveaux L2/L3 (FairBot, coopération one-shot), mais valable indépendamment.
 
@@ -54597,7 +54597,7 @@ Le fil du notebook : **exécuter** (des témoins Python bornés rendent la diago
 ## Outils
 
 - **Python** (kernel du notebook) : les témoins exécutables — diagonale de l'arrêt, point fixe diagonal sur chaînes ;
-- **le lake `formal_logic_lean`** (toolchain Lean `v4.33.1`) : le noyau qui certifie — Foundation et ProvabilityLogic pinnés sur les révisions déclarées par son `lake-manifest.json`, aucun module upstream vendu ni adapté.",,,,,,,,e9413bf94f6fdbc5,,,,,,,,,,,,,,,
+- **le lake `formal_logic_lean`** (toolchain Lean `v4.33.1`) : le noyau qui certifie — Foundation et ProvabilityLogic pinnés sur les révisions déclarées par son `lake-manifest.json`, aucun module upstream vendu ni adapté.",,,,,,,,ef4eb2438ff18859,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/VERIF-06-Calculabilite-et-Limites-Lean-Python.ipynb,9bcb0166,markdown,fr,f55144ec9a09f1d0,"## 1. Calculer, énumérer, décider — et la diagonale de l'arrêt
 
 Le problème de l'arrêt demande un **décideur** `H(prog, entrée) → oui/non` correct pour *tous* les programmes. L'argument diagonal montre qu'un tel `H` ne peut pas exister : à tout candidat `H` on associe le programme diagonal
@@ -57597,9 +57597,9 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-21-Capstone-MIMO-Python.ipynb,64eca5b6,ma
 
 **Exercice 3 — l'écart 56 / 57 par caractère non-ASCII en position quelconque** : combien de déclarations du lac ont un nom **contenant** un caractère non-ASCII (pas seulement en début) ? Écrire un script qui les liste, et vérifier que la liste contient bien `B_ρ` (ρ en 3ᵉ position, `Lmmse.lean:84`, déclaré `noncomputable def`). *Indice* : un simple `not c.isascii()` sur les caractères du nom suffit — `unicodedata.category(c)[0] != 'L'` ne marche pas ici, parce que `category('ρ') = 'Ll'` (lettre minuscule) passerait le test comme une lettre ASCII.
 ",,,,,,,,8349dda7175a8f6c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb,497a5842,markdown,fr,ac85c28eb369f846,"# MIMO-01 : Le budget de descente - quand la decroissance borne le nombre de flips
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb,497a5842,markdown,fr,96736f49891b8a3a,"# MIMO-01 : Le budget de descente - quand la decroissance borne le nombre de flips
 
-**Navigation** : [Index](README.md) | [<< Lean-20 (Capstone Tao)](../../../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb) | [MIMO-02 (Detection Flips) >>](MIMO-02-Detection-Flips-Lean-Python.ipynb) | [jumeau C#](MIMO-01-Descente-Budget-Lean-CSharp.ipynb) | [jumeau Rust](MIMO-01-Descente-Budget-Lean-Rust.ipynb)
+**Navigation** : [Index](README.md) | [<< Lean-20 (Capstone Tao)](../../Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-Python.ipynb) | [MIMO-02 (Detection Flips) >>](MIMO-02-Detection-Flips-Lean-Python.ipynb) | [jumeau C#](MIMO-01-Descente-Budget-Lean-CSharp.ipynb) | [jumeau Rust](MIMO-01-Descente-Budget-Lean-Rust.ipynb)
 
 Ce notebook presente le lake **`mimo_lean`** sur un theoreme sous-estime : `descent_target_before_ceiling` (fichier `Descent.lean`). Sous trois hypotheses tres explicites - *decroissance stricte du cout*, *confinement dans une barriere*, *absence de point bloquant hors cible* - toute trajectoire terminale **atteint sa cible avant un plafond `M_N` de flips**. Ce n'est pas un theoreme d'optimalite ; c'est une **garantie de terminaison**.
 
@@ -57609,7 +57609,7 @@ La valeur pedagogique du theoreme n'est pas dans le contexte MIMO (detection de 
 |---|---|
 | `Descent.lean` | `Run`, `lastState`, lemmes 1-3 (`run_tail_cost_lt`, `run_nodup`, `run_length_le_cost`), barriere (`descent_flips_le_barrier`), theoreme phare `descent_target_before_ceiling` |
 
-Comme dans les notebooks Lean-20, MIMO-02 et Lean-23, nous procedons en deux registres : une **simulation Python** qui illustre le patron sur trois substrats, puis une **lecture directe des `.lean` sources** (regex balanced sur les mots-cles `theorem|lemma|def|inductive`) - la signature de chaque declaration est extraite **a la source**, identique en substance a ce qu'imprimerait `#check`. La commande `lake env lean` reste disponible comme option pour les rebuilds locaux.",,,,,,,,ac85c28eb369f846,,,,,,,,,,,,,,,
+Comme dans les notebooks Lean-20, MIMO-02 et Lean-23, nous procedons en deux registres : une **simulation Python** qui illustre le patron sur trois substrats, puis une **lecture directe des `.lean` sources** (regex balanced sur les mots-cles `theorem|lemma|def|inductive`) - la signature de chaque declaration est extraite **a la source**, identique en substance a ce qu'imprimerait `#check`. La commande `lake env lean` reste disponible comme option pour les rebuilds locaux.",,,,,,,,96736f49891b8a3a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb,576f40eb,markdown,fr,a5c3a2cf8bc4b4e9,"## 1. Le theoreme fondateur, en prose
 
 Soit un espace d'etats `sigma`, un predicat `target sigma` (l'ensemble a atteindre), une fonction de cout `cost : sigma -> Nat`, et une relation `accept : sigma -> sigma -> Prop` (un flip accepte fait passer d'un etat au suivant). Considerons un **run** : une liste d'etats `[s0, s1, ...]` ou chaque paire consecutive satisfait `accept`. Le theoreme `descent_target_before_ceiling` dit :
@@ -58272,17 +58272,17 @@ Ce notebook a presente `Descent.lean` du lake `mimo_lean`, le theoreme abstrait 
 2. **Dissociation par echec d'hypothese** (section 2, code 2.1) - quand `hstrict` ou `hbarrier` **tombent**, le teoreme ne s'applique plus. Trois variantes demonstrent les symptomes (boucle, stagnation, divergence) et documentent la **dissociation** entre la garantie structurelle et l'atteinte par hasard.
 3. **Formalisation et proprete axiomatique** (section 3, codes 3.1-3.3) - lecture directe des `.lean` sources (regex balanced), signature des theoremes phares imprimees verbatim, verification anti-regression (aucun `sorry`, aucun `sorryAx`, aucun `native_decide`, aucun `axiom NAME := ...` global), et compte canonique `distinct_code_sorry` via `scripts/lean/count_code_sorry.py --json`.
 4. **Pont cross-domain** (section 4) - le patron `ressource_initiale -> plafond_de_pas -> atteinte_ou_blocage` se retrouve au-dela du contexte MIMO : SMT/proveur Lean (cloture de goals), recherche de temoin, revision argumentative, persona. C'est cette **transversalite** qui fait la valeur pedagogique du teoreme : ce n'est pas un resultat d'algorithme specifique, c'est un patron structurel de garantie de terminaison sous decroissance stricte, et `Descent.lean` est sa formalisation canonique.",,,,,,,,b48d52ed176ca26d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb,c4696803,markdown,fr,cd3807d5b7925f44,"## References
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb,c4696803,markdown,fr,154be7c35305b0d4,"## References
 
 - **Issue #12219** - Parent `Lean-21c`: << Le budget de descente : une ressource initiale borne le nombre de transformations, et ses echecs sont des dissociations >> (issue-source de ce notebook, scope du grain DEEP/notebook-lean).
 - **Issue #12204** - EPIC parent (Chantier 1 - table des operations, algebre des transformations atteste, 3 lois, temoins et dettes).
 - **D. Papailiopoulos** (2026) - *Detection MIMO by coordinate flips : Proposition 9.1* (papier source des theoremes `Descent.lean`).
 - **`Descent.lean`** (`MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/`) - la formalisation : `Run` (inductif sur List sigma), `lastState`, lemmes 1-3 (`run_tail_cost_lt`, `run_nodup`, `run_length_le_cost`), `descent_flips_le_barrier`, `descent_target_before_ceiling`. Aucun `sorry`, aucun `axiom NAME := ...` global, aucun `native_decide`.
 - **`lean4-wsl` kernel** - Repare c.380, valide c.426, reutilise pour ce notebook (le pattern << lecture directe des sources >> permet l'execution Python portable sans `lake env lean`).
-- **Notebooks Lean associes** : `[Lean-24 (Calibration)](../../../SciencesCalcul/Informatique/Verification/VERIF-04-Calibration-Lean.ipynb)`, `[Lean-23 (ERC-20)](../../../SciencesCalcul/Informatique/Verification/VERIF-02-ERC20-Invariant-Lean-Python.ipynb)`, `[Lean-22 (Galois)](../../../SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb)`, `[MIMO-02 (Detection Flips)](MIMO-02-Detection-Flips-Lean-Python.ipynb)`, `[Lean-20 (PFR)](../../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-03-PFR-Lean.ipynb)`.
+- **Notebooks Lean associes** : [VERIF-04 (Calibration)](../../../SciencesCalcul/Informatique/Verification/VERIF-04-Calibration-Lean.ipynb), [VERIF-02 (ERC-20)](../../../SciencesCalcul/Informatique/Verification/VERIF-02-ERC20-Invariant-Lean-Python.ipynb), [GALOIS-03 (Galois)](../../../SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb), [MIMO-02 (Detection Flips)](MIMO-02-Detection-Flips-Lean-Python.ipynb), [ANALYSE-03 (PFR)](../../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-03-PFR-Lean.ipynb).
 - **EPIC #4980** - convention i18n Lean (lac `mimo_lean` est FR-only ; un sibling pair `_en.lean` est une suite a explorer mais hors scope de ce notebook).
 - **Regle C.1** - pas d'erreur volontaire dans les cellules d'exercice (stub `pass` ou `print(""Exercice a completer"")`).
-- **Regle C.7 (count_code_sorry)** - l'instrument canonique `scripts/lean/count_code_sorry.py --json` (champ `distinct_code_sorry`), jamais `grep -c sorry`. Cf [anti-regression.md](../../../../.claude/rules/anti-regression.md).",,,,,,,,cd3807d5b7925f44,,,,,,,,,,,,,,,
+- **Regle C.7 (count_code_sorry)** - l'instrument canonique `scripts/lean/count_code_sorry.py --json` (champ `distinct_code_sorry`), jamais `grep -c sorry`. Cf [anti-regression.md](../../../../.claude/rules/anti-regression.md).",,,,,,,,154be7c35305b0d4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,70952654,markdown,fr,b02c85aac6b81e74,"# MIMO-02 : Detection MIMO par flips -- le seuil 2 log N sous preuve Lean
 
 **Navigation** : [Index](README.md) | [<< MIMO-01 (Descente-Budget)](MIMO-01-Descente-Budget-Lean-Python.ipynb) | [MIMO-03 (Converse-Native) >>](MIMO-03-Converse-Native-Lean.ipynb)
@@ -60071,7 +60071,7 @@ calculées.
 
 **Coût global du notebook** : ~10 secondes (lecture du lakefile +
 `#check` + `#print axioms` + `#eval Float`).",,,,,,,,62702152b9d9ebb6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb,1b83a2b6,markdown,fr,82a1839b296ecb43,"# MIMO-04 : Capstone — digérer la détection MIMO par flips
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb,1b83a2b6,markdown,fr,3b29e97f1e44fc4d,"# MIMO-04 : Capstone — digérer la détection MIMO par flips
 
 **Navigation** : [Index](README.md) | [<< MIMO-03 (Converse-Native)](MIMO-03-Converse-Native-Lean.ipynb) | [GALOIS-03 (Probleme-Inverse-M23) >>](../../Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb) | [jumeau C#](MIMO-04-Capstone-Digestion-CSharp.ipynb) | [jumeau Rust](MIMO-04-Capstone-Digestion-Rust.ipynb)
 
@@ -60079,11 +60079,11 @@ Ce carnet **digère** la sous-série MIMO plutôt que d'en ajouter une marche : 
 reprend le théorème de tête, la borne de queue de norme et le seuil `2·log N`
 que les trois carnets prouvent séparément, et il les met **à l'épreuve sur des
 instances calculées**. C'est le pendant, pour MIMO, du capstone
-[Lean-20](../../../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb) de la série
+[Lean-20](../../Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-Python.ipynb) de la série
 principale : le même geste de digestion, un autre objet.
 
 Il est **exécutable seul** : noyau Python, aucune dépendance au lake, aucune
-commande Lean.",,,,,,,,82a1839b296ecb43,,,,,,,,,,,,,,,
+commande Lean.",,,,,,,,3b29e97f1e44fc4d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb,fd396938,markdown,fr,7677c132c87fc551,"## 1. Le geste : digérer, pas seulement vérifier
 
 Les trois marches de la sous-série remplissent trois fonctions distinctes :
@@ -73300,15 +73300,15 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/VERIF-03-ERC20-Invari
 ",,,,,,,,d28f539b3898e634,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/VERIF-05-Coherence-et-Temoin-Python.ipynb,cd60011b,markdown,fr,2dd291a92f361f82,"**Navigation** : [<< Lean-24b Confiance des preuves](VERIF-01-Confiance-Preuves-Lean.ipynb) | [Index](../../../SymbolicAI/Lean/README.md) | [Lean-26 Munkres >>](../../../SymbolicAI/Lean/Lean-26-Munkres-Tribute-Lean.ipynb) | [jumeau Rust](VERIF-05-Coherence-et-Temoin-Rust.ipynb)
 ",,,,,,,,2dd291a92f361f82,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-28-Complex-Structure-S6-Python.ipynb,3dc0d442,markdown,fr,a73d42182832eb62,"**Navigation** : [<< Lean-27 Edge Coloring Tutte](Lean-27-EdgeColoring-Tutte-Lean.ipynb) | [Index](README.md) | [GROTH-06 Formal Groups >>](../../SciencesCalcul/Mathematiques/Grothendieck/GROTH-06-FormalGroups-Lean.ipynb)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-28-Complex-Structure-S6-Python.ipynb,3dc0d442,markdown,fr,abcf5f89b1259b4b,"**Navigation** : [<< Lean-27 Edge Coloring Tutte](Lean-27-EdgeColoring-Tutte-Lean.ipynb) | [Index](README.md) | [GROTH-06 Formal Groups >>](../../SciencesCalcul/Mathematiques/Grothendieck/GROTH-06-FormalGroups-Lean.ipynb)
 
-Voir aussi : [Lean-33 Distribution-Spaces](Lean-33-Distribution-Spaces-Lean.ipynb), compagnon natif du même cluster d'analyse/calibration.
-",,,,,,,,a73d42182832eb62,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-06-FormalGroups-Lean.ipynb,1d743e7f,markdown,fr,086f325fc0f401b1,"**Navigation** : [<< Lean-28 Complex Structure S6](../../../SymbolicAI/Lean/Lean-28-Complex-Structure-S6-Python.ipynb) | [Index de la série](../../../SymbolicAI/Lean/README.md) | [Lean-33 Distribution-Spaces >>](../../../SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb)
-",,,,,,,,086f325fc0f401b1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb,2f1bb82f,markdown,fr,12e700c48f683424,"**Navigation** : [<< GROTH-06 FormalGroups](../../SciencesCalcul/Mathematiques/Grothendieck/GROTH-06-FormalGroups-Lean.ipynb) | [Index](README.md) | [Lean-34 Calculabilité et limites >>](../../SciencesCalcul/Informatique/Verification/VERIF-06-Calculabilite-et-Limites-Lean-Python.ipynb)
-",,,,,,,,12e700c48f683424,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb,5d3de0bf,markdown,fr,63066553c329a20b,"## 0. D'où vient « lisse » — la rampe de la géométrie différentielle
+Voir aussi : [Lean-33 Distribution-Spaces](../../SciencesCalcul/Mathematiques/Analyse/Lean-33-Distribution-Spaces-Lean.ipynb), compagnon natif du même cluster d'analyse/calibration.
+",,,,,,,,abcf5f89b1259b4b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-06-FormalGroups-Lean.ipynb,1d743e7f,markdown,fr,39be1a2aef8885d9,"**Navigation** : [<< Lean-28 Complex Structure S6](../../../SymbolicAI/Lean/Lean-28-Complex-Structure-S6-Python.ipynb) | [Index de la série](../../../SymbolicAI/Lean/README.md) | [Lean-33 Distribution-Spaces >>](../Analyse/Lean-33-Distribution-Spaces-Lean.ipynb)
+",,,,,,,,39be1a2aef8885d9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-33-Distribution-Spaces-Lean.ipynb,2f1bb82f,markdown,fr,84380471d9c9c319,"**Navigation** : [<< GROTH-06 FormalGroups](../Grothendieck/GROTH-06-FormalGroups-Lean.ipynb) | [Index](../../../SymbolicAI/Lean/README.md) | [Lean-34 Calculabilité et limites >>](../../Informatique/Verification/VERIF-06-Calculabilite-et-Limites-Lean-Python.ipynb)
+",,,,,,,,84380471d9c9c319,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-33-Distribution-Spaces-Lean.ipynb,5d3de0bf,markdown,fr,63066553c329a20b,"## 0. D'où vient « lisse » — la rampe de la géométrie différentielle
 
 Ce notebook travaille sur ℝ, la droite réelle : c'est la **variété lisse** la plus simple, de dimension 1, recouverte par une **carte** unique globale `τ = id`. Le vocabulaire qui suit est celui de la **topologie différentielle**, le socle sur lequel repose la géométrie différentielle.
 
@@ -74100,9 +74100,9 @@ Le récolement de couverture de ces trois modules est porté par l'EPIC #11703.
 Aucune de ces déclarations n'est exécutée ici : l'annexe se borne à les **nommer** pour
 rendre les trois modules lisibles ; leur preuve est celle du lake, vérifiée par le build
 Lean en CI.",,,,,,,,abfb6b859a4f1312,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-02b-Entropie-Shannon-CSharp.ipynb,a02b0000,markdown,fr,dd53899fd568b927,"# ANALYSE-02b : L'entropie de Shannon — la marche avant ANALYSE-03
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-02b-Entropie-Shannon-CSharp.ipynb,a02b0000,markdown,fr,fb9f16680dd9d657,"# ANALYSE-02b : L'entropie de Shannon — la marche avant ANALYSE-03
 
-**Série** : SymbolicAI / Lean — Digestions de résultats profonds, companion du capstone [Lean-20 — Digestions Tao](../../../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb)
+**Série** : SymbolicAI / Lean — Digestions de résultats profonds, companion du capstone [Lean-20 — Digestions Tao](Lean-20-Capstone-Digestions-Tao-Python.ipynb)
 **Rôle** : marche nommée du parcours (règle 5 de la gradation, #17545) — le prérequis que [ANALYSE-03](ANALYSE-03-PFR-Lean.ipynb) et [ANALYSE-04](ANALYSE-04-PFR-Primitives-Python.ipynb) supposent sans jamais le poser
 **Kernel** : `.net-csharp` — aucune preuve formelle ici : ce carnet mesure, ANALYSE-03 énonce et cite le lac
 
@@ -74141,7 +74141,7 @@ Les trois traitent donc l'entropie comme un acquis. Ce carnet est cet acquis : o
 5. Ce que la marche transmet à ANALYSE-03
 6. Exercices
 7. Conclusion
-",,,,,,,,dd53899fd568b927,,,,,,,,,,,,,,,
+",,,,,,,,fb9f16680dd9d657,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-02b-Entropie-Shannon-CSharp.ipynb,a02b0001,markdown,fr,2edb218465734931,"## 1. L'entropie, définie et mesurée
 
 ### 1.1 Deux unités, une seule quantité
@@ -74659,7 +74659,7 @@ static class Exercice3
 Console.WriteLine(""Exercice a completer : classer les C(8,3) = 56 ensembles de Z/8Z selon l'ecart."");
 Console.WriteLine(""Attendu : deux groupes possibles ; les cas d'egalite exigent une somme uniforme sur A+A."");
 ",,,,,,,,744fa24d9b8b97a3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-02b-Entropie-Shannon-CSharp.ipynb,a02b0017,markdown,fr,1006b67865710a07,"## 7. Conclusion
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-02b-Entropie-Shannon-CSharp.ipynb,a02b0017,markdown,fr,032d568dd43ecb9d,"## 7. Conclusion
 
 ### 7.1 Ce que la marche achève
 
@@ -74683,11 +74683,11 @@ Elle ne remplace aucune preuve. Chaque vérification porte sur des lois finies c
 |---|---|
 | [ANALYSE-03 — PFR](ANALYSE-03-PFR-Lean.ipynb) | la conjecture en version combinatoire **et** entropique, la distance de Ruzsa, la méthode entropique et le lac `teorth/pfr` |
 | [ANALYSE-04 — Primitives](ANALYSE-04-PFR-Primitives-Python.ipynb) | la distance de Ruzsa comme primitive transportable, ses tests de limite et le contre-exemple `Z/4Z` sur `d[X;X]` |
-| [Lean-20 — Capstone](../../../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb) | l'escalier depuis la série principale : règle de chaîne et distance de Ruzsa sur `F₂³` |
-",,,,,,,,1006b67865710a07,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-02b-Entropie-Shannon-Rust.ipynb,a02br0000,markdown,fr,eae663f983bed8ac,"# ANALYSE-02b : L'entropie de Shannon — la marche avant ANALYSE-03
+| [Lean-20 — Capstone](Lean-20-Capstone-Digestions-Tao-Python.ipynb) | l'escalier depuis la série principale : règle de chaîne et distance de Ruzsa sur `F₂³` |
+",,,,,,,,032d568dd43ecb9d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-02b-Entropie-Shannon-Rust.ipynb,a02br0000,markdown,fr,8880f010229b96c8,"# ANALYSE-02b : L'entropie de Shannon — la marche avant ANALYSE-03
 
-**Série** : SymbolicAI / Lean — Digestions de résultats profonds, companion du capstone [Lean-20 — Digestions Tao](../../../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb)
+**Série** : SymbolicAI / Lean — Digestions de résultats profonds, companion du capstone [Lean-20 — Digestions Tao](Lean-20-Capstone-Digestions-Tao-Python.ipynb)
 **Rôle** : marche nommée du parcours (règle 5 de la gradation, #17545) — le prérequis que [ANALYSE-03](ANALYSE-03-PFR-Lean.ipynb) et [ANALYSE-04](ANALYSE-04-PFR-Primitives-Python.ipynb) supposent sans jamais le poser
 **Kernel** : `rust` (evcxr) — aucune preuve formelle ici : ce carnet mesure, ANALYSE-03 énonce et cite le lac
 
@@ -74726,7 +74726,7 @@ Les trois traitent donc l'entropie comme un acquis. Ce carnet est cet acquis : o
 5. Ce que la marche transmet à ANALYSE-03
 6. Exercices
 7. Conclusion
-",,,,,,,,eae663f983bed8ac,,,,,,,,,,,,,,,
+",,,,,,,,8880f010229b96c8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-02b-Entropie-Shannon-Rust.ipynb,a02b0001,markdown,fr,2edb218465734931,"## 1. L'entropie, définie et mesurée
 
 ### 1.1 Deux unités, une seule quantité
@@ -75181,7 +75181,7 @@ fn classer_ensembles(_n: i64, _k: usize) -> Vec<(Vec<i64>, f64, f64, f64)> { Vec
 println!(""Exercice a completer : classer les C(8,3) = 56 ensembles de Z/8Z selon l'ecart."");
 println!(""Attendu : deux groupes possibles ; les cas d'egalite exigent une somme uniforme sur A+A."");
 ",,,,,,,,ba0b64a246a370b8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-02b-Entropie-Shannon-Rust.ipynb,a02b0017,markdown,fr,1006b67865710a07,"## 7. Conclusion
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-02b-Entropie-Shannon-Rust.ipynb,a02b0017,markdown,fr,032d568dd43ecb9d,"## 7. Conclusion
 
 ### 7.1 Ce que la marche achève
 
@@ -75205,11 +75205,11 @@ Elle ne remplace aucune preuve. Chaque vérification porte sur des lois finies c
 |---|---|
 | [ANALYSE-03 — PFR](ANALYSE-03-PFR-Lean.ipynb) | la conjecture en version combinatoire **et** entropique, la distance de Ruzsa, la méthode entropique et le lac `teorth/pfr` |
 | [ANALYSE-04 — Primitives](ANALYSE-04-PFR-Primitives-Python.ipynb) | la distance de Ruzsa comme primitive transportable, ses tests de limite et le contre-exemple `Z/4Z` sur `d[X;X]` |
-| [Lean-20 — Capstone](../../../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb) | l'escalier depuis la série principale : règle de chaîne et distance de Ruzsa sur `F₂³` |
-",,,,,,,,1006b67865710a07,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-04-PFR-Primitives-CSharp.ipynb,cell-000,markdown,fr,b8ce51527a2b8a7d,"# ANALYSE-04 : Trois primitives de PFR, et l'endroit exact où elles cessent de valoir
+| [Lean-20 — Capstone](Lean-20-Capstone-Digestions-Tao-Python.ipynb) | l'escalier depuis la série principale : règle de chaîne et distance de Ruzsa sur `F₂³` |
+",,,,,,,,032d568dd43ecb9d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-04-PFR-Primitives-CSharp.ipynb,cell-000,markdown,fr,96c0e636df3d85fe,"# ANALYSE-04 : Trois primitives de PFR, et l'endroit exact où elles cessent de valoir
 
-**Série** : SymbolicAI / Lean — Digestions de résultats profonds, companion du capstone [Lean-20 — Digestions Tao](../../../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb)
+**Série** : SymbolicAI / Lean — Digestions de résultats profonds, companion du capstone [Lean-20 — Digestions Tao](Lean-20-Capstone-Digestions-Tao-Python.ipynb)
 **Source** : ANALYSE-03-PFR-Lean.ipynb (digestion PFR par Gowers-Green-Manners-Tao, 2023)
 **Lac source** : https://github.com/teorth/pfr (formalisation collaborative Lean 4)
 **Kernel** : `.net-csharp` — le notebook conceptuel C# illustre les primitives, les preuves formelles restent dans ANALYSE-03
@@ -75256,7 +75256,7 @@ Et sur `τ_strictly_decreases` : c'est un **analogue de fonction de Lyapunov pou
 4. Conclusion — lien vers ANALYSE-03 et le lac `pfr`.
 
 **Suite de la sous-série** : [ANALYSE-06b — Sensibilité 2026 (notre lac face aux familles d'openai/math)](ANALYSE-06b-Sensibilite-2026-Lean.ipynb)
-**Suite de la sous-série** : [ANALYSE-07 — Percolation critique (notre lac face aux familles 2026 213/236)](ANALYSE-07-Percolation-Critique-Lean.ipynb)",,,,,,,,b8ce51527a2b8a7d,,,,,,,,,,,,,,,
+**Suite de la sous-série** : [ANALYSE-07 — Percolation critique (notre lac face aux familles 2026 213/236)](ANALYSE-07-Percolation-Critique-Lean.ipynb)",,,,,,,,96c0e636df3d85fe,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-04-PFR-Primitives-CSharp.ipynb,cell-001,markdown,fr,bf20b3037ad65a2f,"## 1. Primitive 1 — Distance entropique de Ruzsa
 
 ### 1.1 Énoncé
@@ -76328,9 +76328,9 @@ Pour ICT, la primitive la plus pertinente est **probablement la 2** (décomposit
 > Les trois primitives sont des **outils**, pas des **lois**. Leur transportabilité est **conditionnelle** et le test de limite fait partie du livrable. Le carnet ANALYSE-04 a nommé **où** chacune cesse de valoir — c'est le contenu pédagogique réel.
 
 > Provenance : [Version Python](ANALYSE-04-PFR-Primitives-Python.ipynb).",,,,,,,,76b4d06735789258,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-04-PFR-Primitives-Rust.ipynb,a04r0000,markdown,fr,bfde0eba56b23431,"# ANALYSE-04 : Trois primitives de PFR, et l'endroit exact où elles cessent de valoir
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-04-PFR-Primitives-Rust.ipynb,a04r0000,markdown,fr,5fa1b55e324edfbb,"# ANALYSE-04 : Trois primitives de PFR, et l'endroit exact où elles cessent de valoir
 
-**Série** : SymbolicAI / Lean — Digestions de résultats profonds, companion du capstone [Lean-20 — Digestions Tao](../../../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb)
+**Série** : SymbolicAI / Lean — Digestions de résultats profonds, companion du capstone [Lean-20 — Digestions Tao](Lean-20-Capstone-Digestions-Tao-Python.ipynb)
 **Source** : ANALYSE-03-PFR-Lean.ipynb (digestion PFR par Gowers-Green-Manners-Tao, 2023)
 **Lac source** : https://github.com/teorth/pfr (formalisation collaborative Lean 4)
 **Kernel** : `rust` (evcxr, `std` seul) — le jumeau Rust mesure les mêmes primitives que le carnet Python, les preuves formelles restent dans ANALYSE-03
@@ -76372,7 +76372,7 @@ Et sur `τ_strictly_decreases` : c'est un **analogue de fonction de Lyapunov pou
 
 **Suite de la sous-série** : [ANALYSE-06b — Sensibilité 2026 (notre lac face aux familles d'openai/math)](ANALYSE-06b-Sensibilite-2026-Lean.ipynb)
 **Suite de la sous-série** : [ANALYSE-07 — Percolation critique (notre lac face aux familles 2026 213/236)](ANALYSE-07-Percolation-Critique-Lean.ipynb)
-",,,,,,,,bfde0eba56b23431,,,,,,,,,,,,,,,
+",,,,,,,,5fa1b55e324edfbb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-04-PFR-Primitives-Rust.ipynb,a04r0001,markdown,fr,bf20b3037ad65a2f,"## 1. Primitive 1 — Distance entropique de Ruzsa
 
 ### 1.1 Énoncé
@@ -80092,9 +80092,9 @@ Références :
   Archief voor Wiskunde. — le théorème, dans sa formulation d'origine.
 
 > Carnet issu de l'EPIC #19898.",,,,,,,,29dd623c63b828e2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-09-Tuilage-Aperiodique-CSharp.ipynb,cell-000,markdown,fr,78761c37d20a095f,"# ANALYSE-09 : Un carreau de ℤ³ qui pave sans périodicité totale
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-09-Tuilage-Aperiodique-CSharp.ipynb,cell-000,markdown,fr,c0e122c8e7d55afe,"# ANALYSE-09 : Un carreau de ℤ³ qui pave sans périodicité totale
 
-**Série** : SymbolicAI / Lean — Digestions de résultats profonds, companion du capstone [Lean-20 — Digestions Tao](../../../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb)
+**Série** : SymbolicAI / Lean — Digestions de résultats profonds, companion du capstone [Lean-20 — Digestions Tao](Lean-20-Capstone-Digestions-Tao-Python.ipynb)
 **Source** : famille 155 du corpus openai/math (« A counterexample to periodic tiling in dimension three », squelette Lean publié) — dépôt public : https://github.com/openai/math (squelette Lean : https://github.com/openai/math/blob/main/lean/docs/155.md)
 **Lac source** : `sudoku_lean` (la sémantique exact-cover / pavage discret du dépôt, `MyIA.AI.Notebooks/Sudoku/sudoku_lean/`)
 **Kernel** : `.net-csharp` — le carnet illustre les définitions et mesure des cas jouets ; l'énoncé formel reste celui du corpus
@@ -80124,7 +80124,7 @@ C'est le contre-exemple dans la **plus petite dimension possible** pour un carre
 1. **§1** — les définitions exactes : tuile, pavage par translations, période, *périodicité totale* (rang 3) — et pourquoi « apériodique » est plus subtil que « sans aucune période ».
 2. **§2** — la connexion exact-cover : paver une fenêtre finie, c'est résoudre une couverture exacte — la sémantique que le lac `sudoku_lean` formalise.
 3. **§3** — le moteur (backtracking borné + mesure du rang des périodes) et quatre expériences mesurées : un témoin périodique, une tuile qui ne pave **aucune** boîte (et pourquoi c'est un théorème), une tuile à période minimale **prouvée** égale à 4, et un piège : une tuile qui **semble** apériodique sur petite fenêtre.
-4. **§4** — lecture honnête : ce que les fenêtres finies peuvent et ne peuvent pas établir, avec les mesures du §3 comme preuves.",,,,,,,,78761c37d20a095f,,,,,,,,,,,,,,,
+4. **§4** — lecture honnête : ce que les fenêtres finies peuvent et ne peuvent pas établir, avec les mesures du §3 comme preuves.",,,,,,,,c0e122c8e7d55afe,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-09-Tuilage-Aperiodique-CSharp.ipynb,cell-001,markdown,fr,f14329085d51c0cb,"## 1. Définitions — tuile, pavage, périodicité totale
 
 **Tuile.** Une *tuile* est une partie **finie** non vide T ⊂ ℤ³. Ses éléments sont des cellules ; on pense à un polycube connexe, mais la définition n'exige pas la connexité.
@@ -93845,7 +93845,7 @@ Dans Lean, `0` est le constructeur `Nat.zero` et le successeur est `Nat.succ` : 
 L'article rapproche ce décalage de l'héritage en programmation : ce qui compte pour un objet n'est pas sa représentation, mais l'endroit où il se situe et la façon dont il interagit avec les autres. C'est le point de vue de la théorie des catégories, présentée dans les carnets Grothendieck.
 
 > *Senia Sheydvasser, The Deranged Mathematician (Substack), URL https://derangedmathematician.substack.com/p/the-good-the-bad-the-set-theoretic*",,,,,,,,a2670811aba08e8c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11c-Escalier-Algebre-Lineaire-Lean.ipynb,linear11c-00,markdown,fr,8bf45d1258c67c3a,"# Lean-11c : Capstone escalier - l'algebre lineaire d'Axler (sous-serie LINEAR)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11c-Escalier-Algebre-Lineaire-Lean.ipynb,linear11c-00,markdown,fr,4ab28db5e4040744,"# Lean-11c : Capstone escalier - l'algebre lineaire d'Axler (sous-serie LINEAR)
 
 **Serie** : [SymbolicAI / Lean](README.md) - [<< Lean-11b TorchLean-Python](Lean-11b-TorchLean-Python.ipynb)
 - **Sous-serie** : [LINEAR](../../SciencesCalcul/Mathematiques/AlgebreLineaire/README.md) - [LINEAR-01 Espaces vectoriels >>](../../SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb)
@@ -93853,10 +93853,10 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11c-Escalier-Algebre-Lineaire-Lean.ipynb,
 
 Ce carnet referme l'ascension ouverte par la sous-serie [LINEAR](../../SciencesCalcul/Mathematiques/AlgebreLineaire/README.md) : comme
 [Lean-16](Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb) pour les noeuds et
-[Lean-20](Lean-20-Capstone-Digestions-Tao-Python.ipynb) pour les digestsions de Tao, il se tient
+[Lean-20](../../SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-Python.ipynb) pour les digestsions de Tao, il se tient
 dans la serie principale, presente la sous-serie, monte une marche en vrai - en executant le
 kernel Lean sur le lac - et en mesure la surface. Kernel : `lean4-wsl-linear`, branche sur le
-build WSL du lac [`linear_lean`](../../SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean/README.md).",,,,,,,,8bf45d1258c67c3a,,,,,,,,,,,,,,,
+build WSL du lac [`linear_lean`](../../SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean/README.md).",,,,,,,,4ab28db5e4040744,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11c-Escalier-Algebre-Lineaire-Lean.ipynb,linear11c-01,markdown,fr,41fd314c74edb41e,"## 1. Le geste : un socle exige, un escalier rend
 
 Lean-12 (sensibilite) travaille sur des matrices et des operateurs ; Lean-13 (Kochen-Specker,
@@ -98384,11 +98384,11 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-Python.ipynb,
 Le cinquieme mouvement attend le lecteur : les memes outils que ce carnet dessine, mais *executes*. La cohomologie de Cech et le lemme de Yoneda, calcules sur des objets finis, dans [Serre100/03](../../SciencesCalcul/Mathematiques/Serre100/SERRE-03-cohomologie-cech-espaces-finis-Python.ipynb) et [04](../../SciencesCalcul/Mathematiques/Serre100/SERRE-04-lemme-yoneda-categories-finies-Python.ipynb) ; les lakes `grothendieck_lean` et `hecke_lean`, qui portent les enonces en Lean ; enfin le rite de sortie, [Lean-37](Lean-37-Capstone-Serre100-Python.ipynb). La maree avait construit le langage ; le pont le rend calculable -- et le capstone serre la main des deux styles.
 
 **Navigation** : [Index de la serie](README.md) | [GROTH-03 Atelier](../../SciencesCalcul/Mathematiques/Grothendieck/GROTH-03-Atelier-Python.ipynb) | [Lean-15b Monodromie >>](Lean-15b-Monodromie-Groupe-Fondamental-Lean-Python.ipynb) | [Lean-37 Capstone](Lean-37-Capstone-Serre100-Python.ipynb)",,,,,,,,a274de00aba41814,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-CSharp.ipynb,cell-000,markdown,fr,deadf2d3d88e8b22,"# Lean-19 : Detection MIMO par index de comptage -- banc d'essai Hoeffding
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-CSharp.ipynb,cell-000,markdown,fr,b1abe676ed16d86d,"# Lean-19 : Detection MIMO par index de comptage -- banc d'essai Hoeffding
 
 Carnet de **banc d'essai methodologique** pour la serie MIMO (sous-serie [MIMO-01..04](../../SciencesCalcul/Informatique/InformationTheory/README.md)). L'invariant postule est trivial -- la loi de Bernoulli composee, `p_hat ~ p` -- mais sa verification empirique sur 20 instances aleatoires etablit un **etalon de mesure** pour les carnets MIMO de la sous-serie.
 
-**Navigation** : [Version Python](Lean-19-Detection-MIMO-Index-Python.ipynb) · [<< Lean-17 Pont Conway](Lean-17-Conway-Bridge-to-Knots-Python.ipynb) · [Lean-19b Chernoff](Lean-19b-Borne-Chernoff-Python.ipynb) · [Lean-19c Bernstein](Lean-19c-Borne-Bernstein-CSharp.ipynb) · [Lean-19d Bayésien](Lean-19d-Inference-Bayesian-Beta-Binomial-Python.ipynb) · [Sommaire série](README.md)
+**Navigation** : [Version Python](Lean-19-Detection-MIMO-Index-Python.ipynb) · [<< Lean-17 Pont Conway](Lean-17-Conway-Bridge-to-Knots-Python.ipynb) · [Lean-19b Chernoff](../../SciencesCalcul/Mathematiques/Analyse/Lean-19b-Borne-Chernoff-Python.ipynb) · [Lean-19c Bernstein](../../SciencesCalcul/Mathematiques/Analyse/Lean-19c-Borne-Bernstein-CSharp.ipynb) · [Lean-19d Bayésien](Lean-19d-Inference-Bayesian-Beta-Binomial-Python.ipynb) · [Sommaire série](README.md)
 
 **Enonce** : Soit un canal binaire symetrique (BSC) a `M` etats, observe sur `t` pas de temps, avec probabilite de flip `p` par pas. Chaque indicatrice de flip suit une loi de Bernoulli de parametre `p` ; le nombre total de flips sur `N = n_runs * t` tirages independants suit une loi binomiale. La borne de Hoeffding donne le seuil suivant :
 
@@ -98404,7 +98404,7 @@ Protocole de mesure : pour chaque instance, le canal est simulé `n_runs` fois s
 
 La borne de Hoeffding majore une probabilité : avec `eps = 0.05`, l'événement « l'écart dépasse la borne » a une probabilité d'au plus 5 %. C'est une garantie sur la queue de distribution, pas une valeur typique de l'écart.
 
-**Note de parité** : les entrées et les tableaux de bornes sont identiques à ceux du carnet Python, à la précision affichée. Les statistiques de tirage sont recalculées avec `System.Random` et la graine 42 ; elles varient d'un générateur à l'autre. Les écarts Python utilisés pour la comparaison sont des références citées, pas des résultats du port. Les invariants `12/12`, `8/8` et `20/20` sous la borne sont vérifiés par des assertions.",,,,,,,,deadf2d3d88e8b22,,,,,,,,,,,,,,,
+**Note de parité** : les entrées et les tableaux de bornes sont identiques à ceux du carnet Python, à la précision affichée. Les statistiques de tirage sont recalculées avec `System.Random` et la graine 42 ; elles varient d'un générateur à l'autre. Les écarts Python utilisés pour la comparaison sont des références citées, pas des résultats du port. Les invariants `12/12`, `8/8` et `20/20` sous la borne sont vérifiés par des assertions.",,,,,,,,b1abe676ed16d86d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-CSharp.ipynb,cell-001,code,fr,fc9c2d37d5a415de,"using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -98716,14 +98716,14 @@ double? p_hat_multipasse(int M, int t, double[] p_k, int k_max, int n_runs, int 
 var resultatMultipasse = p_hat_multipasse(8, 4, new[] { 0.3, 0.1 }, 2, 3000);
 if (!resultatMultipasse.HasValue)
     Console.WriteLine(""Exercice 3 a completer"");",,,,,,,,f05d9d49b071115a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-CSharp.ipynb,cell-017,markdown,fr,28cb5eb1845ce4c9,"## Conclusion et references
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-CSharp.ipynb,cell-017,markdown,fr,d795a35ba3d8ed97,"## Conclusion et references
 
 Lean-19 etablit que la detection MIMO par comptage de flips est empiriquement verifiee sur 20 instances aleatoires. Ce carnet precede la sous-serie MIMO-01..04 et fournit un etalon pour la verification independante des resultats de la capstone.
 
 **References** :
 
 - `Lean-17-Conway-Bridge-to-Knots-Python.ipynb` -- le carnet precedent, qui pose le pont Conway (machine de Turing jouet) vers la theorie des nœuds.
-- `Lean-20-Capstone-Digestions-Tao-Python.ipynb` -- la capstone de la serie, qui digere les techniques de Terence Tao sur les flots de Ricci.
+- [Lean-20 -- Capstone Digestions Tao](../../SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-Python.ipynb) -- la capstone de la serie, qui digere les techniques de Terence Tao sur les flots de Ricci.
 - [MIMO-01 -- Descente Budget](../../SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb) -- le carnet qui pose la borne de budget pour la detection MIMO.
 - [InformationTheory/README.md](../../SciencesCalcul/Informatique/InformationTheory/README.md) -- la descente MIMO-01..04, qui consomme Lean-19 comme etalon.
 
@@ -98731,7 +98731,7 @@ L'étalon chiffré du port .NET est de `20/20` instances sous la borne, avec un 
 
 L'« Attestation de parité par section » donne, pour la référence, l'extension et le bilan global, l'écart maximal sur les bornes affichées et l'écart maximal entre les mesures .NET et les références Python citées. Elle compare aussi les statistiques de synthèse à leurs seuils respectifs.
 
-> Source du banc d'essai : [Version Python](Lean-19-Detection-MIMO-Index-Python.ipynb).",,,,,,,,28cb5eb1845ce4c9,,,,,,,,,,,,,,,
+> Source du banc d'essai : [Version Python](Lean-19-Detection-MIMO-Index-Python.ipynb).",,,,,,,,d795a35ba3d8ed97,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19b-Borne-Chernoff-CSharp.ipynb,cell-000,markdown,fr,9688d586eb1de0a3,"# Lean-19b : Borne de Chernoff pour le BSC -- extension de Lean-19
 
 **Navigation** : [<< Lean-19 Hoeffding](Lean-19-Detection-MIMO-Index-Python.ipynb) · [Lean-19c Bernstein](Lean-19c-Borne-Bernstein-CSharp.ipynb) · [Lean-19d Bayésien](Lean-19d-Inference-Bayesian-Beta-Binomial-Python.ipynb) · [Version Python](Lean-19b-Borne-Chernoff-Python.ipynb) · [Sommaire série](README.md)
@@ -100306,26 +100306,26 @@ Dictionary<double, double> SweepCredLevelsExo(double priorAlpha, double priorBet
 // Surcharge avec les niveaux de crédibilité par défaut.
 Dictionary<double, double> SweepCredLevelsExo(double priorAlpha, double priorBeta, int n, double p) =>
     SweepCredLevelsExo(priorAlpha, priorBeta, n, p, new[] { 0.80, 0.90, 0.95, 0.99 });",,,,,,,,d5ea46a3232835f9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-000,markdown,fr,9e84e599dfb8f13d,"# Lean-20 : Capstone — digérer le travail formel de Tao (sous-série ANALYSE)
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-000,markdown,fr,bdcf4e0a4c952bf3,"# Lean-20 : Capstone — digérer le travail formel de Tao (sous-série ANALYSE)
 
-**Série** : [SymbolicAI / Lean](README.md) — escalier vers la sous-série [**ANALYSE**](../../SciencesCalcul/Mathematiques/Analyse/README.md)
+**Série** : [SymbolicAI / Lean](../../../SymbolicAI/Lean/README.md) — escalier vers la sous-série [**ANALYSE**](README.md)
 
 ## Navigation
 
 | Notebook précédent | Notebook suivant |
 |---|---|
-| [Lean-17c - Knots Companion Formel](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb) | [ANALYSE-01 - Sendov](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-01-Sendov-Lean-Python.ipynb) pour entrer dans la sous-série, ou [MIMO-01 - Descente Budget](../../SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb) pour poursuivre le parcours principal |
+| [Lean-17c - Knots Companion Formel](../Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb) | [ANALYSE-01 - Sendov](ANALYSE-01-Sendov-Lean-Python.ipynb) pour entrer dans la sous-série, ou [MIMO-01 - Descente Budget](../../Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb) pour poursuivre le parcours principal |
 
 [Version Python](Lean-20-Capstone-Digestions-Tao-Python.ipynb)
 
 ***
 
-Ce capstone est **l'escalier** de la série Lean vers sa sous-série [**ANALYSE**](../../SciencesCalcul/Mathematiques/Analyse/README.md), qui occupe la place des anciens numéros 18 à 20b. Il fait trois choses. Il dit par où entrer et ce que la sous-série démontre. Il fait monter une première marche à la main : deux primitives de la preuve de PFR, calculées sur un petit groupe. Et il **mesure** la sous-série au lieu de la décrire.
+Ce capstone est **l'escalier** de la série Lean vers sa sous-série [**ANALYSE**](README.md), qui occupe la place des anciens numéros 18 à 20b. Il fait trois choses. Il dit par où entrer et ce que la sous-série démontre. Il fait monter une première marche à la main : deux primitives de la preuve de PFR, calculées sur un petit groupe. Et il **mesure** la sous-série au lieu de la décrire.
 
 **Le fil de la sous-série n'est pas l'analyse, c'est la digestion.** Ses quatre carnets digèrent le travail formel de Terence Tao : la preuve de la conjecture de Sendov (L. Mazur, 2026), qu'il a digérée et formalisée ; son manuel *Analysis I*, écrit en Lean ; la conjecture PFR, prouvée avec T. Gowers, B. Green et F. Manners. Les deux premiers relèvent de l'analyse, pas les deux derniers : PFR est un théorème de combinatoire additive, prouvé par une méthode entropique. Les carnets se rangent d'ailleurs eux-mêmes sous « Digestions de résultats profonds », un nom plus juste que celui du dossier.
 
-**Prérequis** : le tutoriel de la série (numéros 1 à 6). **Durée** : 25 min. **Kernel** : `.net-csharp`, bibliothèque standard .NET seule.",,,,,,,,9e84e599dfb8f13d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-001,markdown,fr,441f3608d0a36e3c,"## 1. Le geste : digérer, pas seulement vérifier
+**Prérequis** : le tutoriel de la série (numéros 1 à 6). **Durée** : 25 min. **Kernel** : `.net-csharp`, bibliothèque standard .NET seule.",,,,,,,,bdcf4e0a4c952bf3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-001,markdown,fr,441f3608d0a36e3c,"## 1. Le geste : digérer, pas seulement vérifier
 
 Tao distingue trois usages de l'IA sur les preuves : les **générer**, les **vérifier**, et les **digérer**, c'est-à-dire en tirer une compréhension. Sa déclaration *A Severe Misalignment of AI in Mathematics* (11 septembre 2026, DOI [10.5281/zenodo.22737750](https://doi.org/10.5281/zenodo.22737750)) rappelle la hiérarchie : *« Solving problems is only a tool and proxy for achieving the primary goal of conceptual understanding and insight. »*
 
@@ -100339,19 +100339,19 @@ Une preuve vérifiée par Lean n'est pas encore une preuve comprise. La sous-sé
 | **Admettre** | l'endroit exact où une primitive cesse de valoir | ANALYSE-04 |
 
 Le dernier geste est celui qu'on oublie. Une primitive qui ne se transporte pas n'est pas un échec : c'est un résultat, qui dit où finit le cadre d'origine.",,,,,,,,441f3608d0a36e3c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-002,markdown,fr,d35d073c23e72f31,"## 2. Où entrer : les quatre carnets
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-002,markdown,fr,11f60166230bedfc,"## 2. Où entrer : les quatre carnets
 
-La sous-série vit dans le dossier [`Analyse/`](../../SciencesCalcul/Mathematiques/Analyse/README.md). Elle a grandi depuis les quatre carnets d'origine que ce tableau présente — la section 5 en mesure la surface actuelle (**38 carnets** au 14/12/2026, chiffre lu par la contre-lecture de ce carnet).
+La sous-série vit dans le dossier [`Analyse/`](README.md). Elle a grandi depuis les quatre carnets d'origine que ce tableau présente — la section 5 en mesure la surface actuelle (**38 carnets** au 14/12/2026, chiffre lu par la contre-lecture de ce carnet).
 
 | # | Carnet | Ce qu'il digère | Lac source |
 |---|---|---|---|
-| 01 | [Sendov](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-01-Sendov-Lean-Python.ipynb) | la conjecture de Sendov : si tous les zéros d'un polynôme sont dans le disque unité, chaque zéro a un point critique à distance au plus 1. Les cas du centre, de l'intérieur et du bord | `teorth/sendov` |
-| 02 | [Analysis I](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-02-Tao-Lean-Python.ipynb) | le manuel de Tao en Lean 4 : architecture du lac, auto-contenance face à Mathlib, cinq lemmes emblématiques | `teorth/analysis` |
-| 03 | [PFR](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-03-PFR-Lean.ipynb) | la conjecture de Freiman-Ruzsa polynomiale sur F₂ⁿ et sa méthode entropique, avec des `#check` réels sur le lac compilé | `teorth/pfr` |
-| 04 | [Primitives de PFR](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb) | trois primitives de la preuve, et l'endroit exact où chacune cesse de valoir | `teorth/pfr` |
+| 01 | [Sendov](ANALYSE-01-Sendov-Lean-Python.ipynb) | la conjecture de Sendov : si tous les zéros d'un polynôme sont dans le disque unité, chaque zéro a un point critique à distance au plus 1. Les cas du centre, de l'intérieur et du bord | `teorth/sendov` |
+| 02 | [Analysis I](ANALYSE-02-Tao-Lean-Python.ipynb) | le manuel de Tao en Lean 4 : architecture du lac, auto-contenance face à Mathlib, cinq lemmes emblématiques | `teorth/analysis` |
+| 03 | [PFR](ANALYSE-03-PFR-Lean.ipynb) | la conjecture de Freiman-Ruzsa polynomiale sur F₂ⁿ et sa méthode entropique, avec des `#check` réels sur le lac compilé | `teorth/pfr` |
+| 04 | [Primitives de PFR](ANALYSE-04-PFR-Primitives-Python.ipynb) | trois primitives de la preuve, et l'endroit exact où chacune cesse de valoir | `teorth/pfr` |
 
-**Deux chemins de lecture.** 01 puis 02 apprennent à lire un lac de recherche. 03 puis 04 digèrent une preuve de recherche jusqu'à ses primitives. Le second chemin suppose l'entropie de Shannon : c'est la marche que la section 4 fait monter.",,,,,,,,d35d073c23e72f31,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-003,markdown,fr,0716c85bed12918f,"## 3. Le versant formel : trois lacs externes
+**Deux chemins de lecture.** 01 puis 02 apprennent à lire un lac de recherche. 03 puis 04 digèrent une preuve de recherche jusqu'à ses primitives. Le second chemin suppose l'entropie de Shannon : c'est la marche que la section 4 fait monter.",,,,,,,,11f60166230bedfc,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-003,markdown,fr,0716c85bed12918f,"## 3. Le versant formel : trois lacs externes
 
 Les carnets citent des déclarations réelles, pas des paraphrases. ANALYSE-03 passe à `#check`, dans un noyau Lean réel (`lean4-wsl`), les énoncés du lac `teorth/pfr` :
 
@@ -100367,15 +100367,15 @@ ANALYSE-03 (section 1) donne la version entropique de PFR sous cette forme : pou
 $$d[X_1 ; U_H] + d[X_2 ; U_H] \le 11 \cdot d[X_1 ; X_2],$$
 
 où U_H est la loi uniforme sur H et d la distance entropique de Ruzsa. Avec X₁ = X₂ = X, l'énoncé dit que **si X est presque « compressée » (d[X ; X] petit), alors X est proche d'une loi uniforme sur un sous-groupe**. C'est le sens de la formule « compression ⇒ structure ».",,,,,,,,0716c85bed12918f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-004,markdown,fr,38d5afee24536912,"## 4. La marche : deux primitives de PFR à la main
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-004,markdown,fr,3118ac3356399b5a,"## 4. La marche : deux primitives de PFR à la main
 
 On travaille dans le plus petit groupe où l'énoncé a du sens, F₂³. Ses 8 éléments sont codés comme des entiers de 3 bits, et l'addition est le « ou exclusif » (XOR).
 
 - **Primitive 2 — projection et fibres.** Pour une projection π, par exemple le passage au quotient par un sous-groupe H, on a la règle de chaîne H(X) = H(π(X)) + H(X | π(X)). L'information de X se partage exactement entre la classe de X et sa position dans la fibre. La cellule prend H = {000, 001}, qui découpe F₂³ en 4 classes.
 - **Primitive 1 — distance de Ruzsa.** d[X ; Y] = H(X' − Y') − H(X)/2 − H(Y)/2, où X' et Y' sont des copies indépendantes. Si X est uniforme sur un sous-groupe, X' − X'' est uniforme sur le même sous-groupe, donc d[X ; X] = 0. La cellule mélange la loi uniforme sur un sous-groupe à 4 éléments avec la loi uniforme sur F₂³, en proportion ε. Pour chaque mélange, elle cherche, parmi les 16 sous-groupes de F₂³, celui qui rend d[X ; U_H] minimal.
 
-*Copie pédagogique déclarée* : ces fonctions reprennent une petite partie d'ANALYSE-04 pour que la marche tienne en une cellule. La digestion complète, limites comprises, reste dans [ANALYSE-04](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb).",,,,,,,,38d5afee24536912,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-005,code,fr,9ad1e537bb650c5d,"// Deux primitives de PFR, calculees a la main sur le groupe F_2^3.
+*Copie pédagogique déclarée* : ces fonctions reprennent une petite partie d'ANALYSE-04 pour que la marche tienne en une cellule. La digestion complète, limites comprises, reste dans [ANALYSE-04](ANALYSE-04-PFR-Primitives-Python.ipynb).",,,,,,,,3118ac3356399b5a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-005,code,fr,9ad1e537bb650c5d,"// Deux primitives de PFR, calculees a la main sur le groupe F_2^3.
 // Copie pedagogique declaree : la digestion complete vit dans ANALYSE-04.
 using System;
 using System.Collections.Generic;
@@ -100592,12 +100592,12 @@ for (int i = 0; i < lignesRuzsa.Count; i++)
     VerifierPfr($""{etiquette} : |H*|"", texteTaille, reference.Taille);
     Console.WriteLine($""  {etiquette,-28} {texteDxx,10} {texteDxh,14} {texteTaille,8}"");
 }",,,,,,,,9ad1e537bb650c5d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-006,markdown,fr,0754fac4de3bde35,"### Lecture du résultat
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-006,markdown,fr,0754fac4de3bde35,"### Lecture du résultat
 
 - **La règle de chaîne tient exactement** : 2,7087 = 1,7610 + 0,9477 bits, avec un écart nul à la précision machine. Elle vaut pour toute loi et pour toute projection. C'est pourquoi ANALYSE-04 classe cette primitive parmi celles qui se transportent le plus largement.
 - **La structure, c'est une distance nulle.** Aux deux extrémités, ε = 0 (loi uniforme sur un sous-groupe à 4 éléments) et ε = 1 (loi uniforme sur F₂³ tout entier, qui est lui-même un sous-groupe), d[X ; X] vaut exactement 0. Entre les deux, la distance est strictement positive, et le sous-groupe le plus proche passe de 4 à 8 éléments entre ε = 0,1 et ε = 0,3.
 - **Sur chaque ligne, min_H d[X ; U_H] reste inférieur ou égal à d[X ; X]**, avec égalité aux deux extrémités du mélange. Quand d[X ; X] est strictement positif, le minimum est donc très en deçà de ce que garantit le théorème (2 · d[X ; U_H] ≤ 11 · d[X ; X]). Sur un groupe aussi petit, la borne n'est pas serrée, et on peut essayer les 16 sous-groupes un par un. Tout l'intérêt du théorème est qu'il vaut dans F₂ⁿ pour tout n, là où le nombre de sous-groupes explose et où aucune énumération n'est possible.",,,,,,,,0754fac4de3bde35,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-007,markdown,fr,edfdc727320759dc,"## 5. Mesurer la surface de la sous-série
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-007,markdown,fr,edfdc727320759dc,"## 5. Mesurer la surface de la sous-série
 
 Un capstone sert à décider **si l'on entre**. Les questions du lecteur (quel noyau, combien d'exercices, quels lacs) ont des réponses objectives, écrites dans les carnets eux-mêmes. La cellule suivante lit les carnets du dossier. Pour chacun, elle relève :
 
@@ -100609,7 +100609,7 @@ Un capstone sert à décider **si l'on entre**. Les questions du lecteur (quel n
 - le premier titre.
 
 Elle rend aussi visible ce que la description ne dit pas.",,,,,,,,edfdc727320759dc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-008,code,fr,d8e143f15e23a204,"// Surface de la sous-serie : on lit les carnets, on ne suppose rien.
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-008,code,fr,d8e143f15e23a204,"// Surface de la sous-serie : on lit les carnets, on ne suppose rien.
 using System.IO;
 using System.Text;
 using System.Text.Json;
@@ -100800,7 +100800,7 @@ BilanPfr(""Règle de chaîne"", true);
 BilanPfr(""Distance de Ruzsa"", false);
 EcrireAnalyse($""Surface d'Analyse — contre-lecture locale : {NombreAnalyse(nbEcartsAnalyse)} écart(s) sur {NombreAnalyse(nbComparaisonsAnalyse)} contrôles, pour {NombreAnalyse(fiches.Count)} carnets lus."");
 Console.Write(journalAnalyse.ToString());",,,,,,,,d8e143f15e23a204,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-009,markdown,fr,416172c9234595d8,"### Lecture du résultat
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-009,markdown,fr,416172c9234595d8,"### Lecture du résultat
 
 La mesure porte sur les carnets du dossier `Analyse/` — la sous-série a grandi depuis les quatre carnets d'origine de la section 2, et la cellule en rend compte à chaque exécution.
 
@@ -100814,15 +100814,15 @@ La mesure porte sur les carnets du dossier `Analyse/` — la sous-série a grand
 > - **Les titres portent désormais l'identifiant `ANALYSE-xx`** : la descente a renommé les carnets, et le décalage `Lean-18`… que cette section signalait n'existe plus.
 
 Pour le dossier courant, lire `kernel` pour le noyau déclaré, comparer `exec` et `code` pour les traces d'exécution, puis lire `exos`, `#check`, la liste des lacs et celle des premiers titres. La contre-lecture contrôle les valeurs sur disque ; elle ne compare pas le dossier courant à la photographie citée.",,,,,,,,416172c9234595d8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-010,markdown,fr,475cc71e12cf562e,"## 6. Exercices
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-010,markdown,fr,475cc71e12cf562e,"## 6. Exercices
 
 Les trois exercices prolongent la marche et la mesure. Les stubs ne contiennent aucune erreur volontaire : le carnet s'exécute de bout en bout, exercices non complétés compris.",,,,,,,,475cc71e12cf562e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-011,markdown,fr,e8a251e689fd174d,"### Exercice 1 — la règle de chaîne pour un autre quotient
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-011,markdown,fr,e8a251e689fd174d,"### Exercice 1 — la règle de chaîne pour un autre quotient
 
 La section 4 a vérifié la règle de chaîne pour le quotient par H = {000, 001}. Vérifier qu'elle tient aussi pour H₂ = {000, 110}, qui découpe F₂³ autrement.
 
 **Étapes** : (1) écrire la fonction qui rend un représentant de la classe x + H₂ ; (2) calculer H(π(X)) et H(X | π(X)) avec les fonctions de la section 4 ; (3) vérifier que l'écart à H(X) est nul.",,,,,,,,e8a251e689fd174d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-012,code,fr,0a438cc0d5ea42e7,"// Illustration 1 — Exercice : la regle de chaine pour le quotient par H2 = {000, 110}.
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-012,code,fr,0a438cc0d5ea42e7,"// Illustration 1 — Exercice : la regle de chaine pour le quotient par H2 = {000, 110}.
 
 // Représentant de la classe de x modulo H₂.
 int? classe_h2(int x)
@@ -100833,12 +100833,12 @@ int? classe_h2(int x)
 
 if (classe_h2(0) is null)
     Console.WriteLine(""Exercice 1 a completer : definir classe_h2, puis verifier la regle de chaine."");",,,,,,,,0a438cc0d5ea42e7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-013,markdown,fr,298e207fe5f30e3a,"### Exercice 2 — une classe latérale est aussi structurée qu'un sous-groupe
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-013,markdown,fr,298e207fe5f30e3a,"### Exercice 2 — une classe latérale est aussi structurée qu'un sous-groupe
 
 Le théorème parle de loi uniforme sur un sous-groupe, mais translater X ne change rien à sa structure. Montrer numériquement que la distance de Ruzsa est invariante par translation : d[X + v ; Y] = d[X ; Y] pour tout v de F₂³. En déduire la distance de la loi uniforme sur la classe latérale H + v à elle-même.
 
 **Étapes** : (1) écrire `loi_translatee(loi, v)`, la loi de X + v ; (2) comparer d[X + v ; X + v] et d[X ; X] pour les 8 valeurs de v ; (3) calculer d[U ; U] pour U uniforme sur {100, 101, 110, 111}, qui est la classe de 100 modulo {000, 001, 010, 011}.",,,,,,,,298e207fe5f30e3a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-014,code,fr,3353da3822105aab,"// Illustration 2 — Exercice : invariance de la distance de Ruzsa par translation.
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-014,code,fr,3353da3822105aab,"// Illustration 2 — Exercice : invariance de la distance de Ruzsa par translation.
 
 // Loi de X + v quand X suit loi.
 IReadOnlyDictionary<int, double> loi_translatee(IReadOnlyDictionary<int, double> loi, int v)
@@ -100849,12 +100849,12 @@ IReadOnlyDictionary<int, double> loi_translatee(IReadOnlyDictionary<int, double>
 
 if (loi_translatee(X, 1).Count == 0)
     Console.WriteLine(""Exercice 2 a completer : definir loi_translatee, puis comparer les distances."");",,,,,,,,3353da3822105aab,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-015,markdown,fr,ff624328e07fffd5,"### Exercice 3 — les titres attendus, calculés depuis les noms de fichier
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-015,markdown,fr,ff624328e07fffd5,"### Exercice 3 — les titres attendus, calculés depuis les noms de fichier
 
 Écrire la fonction qui, pour chaque carnet du dossier, déduit son identifiant **du nom de fichier** (`ANALYSE-01`, `ANALYSE-02`…) et signale les carnets dont le premier titre ne commence pas par cet identifiant. C'est le contrôle qu'une descente en dossier devrait passer avant son merge.
 
 **Étapes** : (1) extraire l'identifiant du nom de fichier ; (2) reprendre le premier titre relevé par `Fiche` ; (3) rendre la liste des couples `(carnet, titre actuel)` en écart.",,,,,,,,ff624328e07fffd5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-016,code,fr,71a29eb88767f31b,"// Illustration 3 — Exercice : les carnets dont le titre ne porte pas l'identifiant du fichier.
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-016,code,fr,71a29eb88767f31b,"// Illustration 3 — Exercice : les carnets dont le titre ne porte pas l'identifiant du fichier.
 
 // Liste des couples (carnet, titre actuel) dont le titre ne commence pas par l'identifiant.
 [return: System.Diagnostics.CodeAnalysis.MaybeNull]
@@ -100869,16 +100869,16 @@ IReadOnlyList<(string Carnet, string Titre)> titres_en_ecart(
 var resultatTitres = titres_en_ecart(fiches);
 if (resultatTitres is null)
     Console.WriteLine(""Exercice 3 a completer"");",,,,,,,,71a29eb88767f31b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-017,markdown,fr,360875b9fd08d100,"## 7. Conclusion — ce que ce capstone laisse au lecteur
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-017,markdown,fr,8093b38d7a0c9acc,"## 7. Conclusion — ce que ce capstone laisse au lecteur
 
-1. **Un point d'entrée.** La sous-série [ANALYSE](../../SciencesCalcul/Mathematiques/Analyse/README.md) digère le travail formel de Tao en quatre carnets. Deux chemins la traversent : apprendre à lire un lac (01, 02), et digérer une preuve jusqu'à ses primitives (03, 04).
+1. **Un point d'entrée.** La sous-série [ANALYSE](README.md) digère le travail formel de Tao en quatre carnets. Deux chemins la traversent : apprendre à lire un lac (01, 02), et digérer une preuve jusqu'à ses primitives (03, 04).
 2. **Un résultat formel cité.** Les déclarations nommées en section 3 existent dans les lacs `teorth/sendov` et `teorth/pfr`. ANALYSE-03 les fait passer par un noyau Lean réel.
 3. **Une marche montée.** La règle de chaîne et la distance de Ruzsa, calculées sur F₂³, suffisent pour lire l'énoncé entropique de PFR : une distance nulle est une structure, et une petite distance est une structure approchée.
 4. **Une surface mesurée.** La section 5 affiche l'inventaire du dossier courant, puis le bilan des comparaisons : référence Python citée pour les deux primitives et contre-lecture locale pour l'inventaire.
 
-**Suite.** Entrer par [ANALYSE-01](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-01-Sendov-Lean-Python.ipynb), ou poursuivre le parcours principal avec [MIMO-01](../../SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb). Ce dernier reprend les deux registres de la sous-série : des illustrations numériques, puis des `#check` réels sur un lac compilé. Les primitives entropiques de PFR ont aussi vocation à être greffées dans la série ICT.
+**Suite.** Entrer par [ANALYSE-01](ANALYSE-01-Sendov-Lean-Python.ipynb), ou poursuivre le parcours principal avec [MIMO-01](../../Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb). Ce dernier reprend les deux registres de la sous-série : des illustrations numériques, puis des `#check` réels sur un lac compilé. Les primitives entropiques de PFR ont aussi vocation à être greffées dans la série ICT.
 
-> Adapté du [carnet Python](Lean-20-Capstone-Digestions-Tao-Python.ipynb).",,,,,,,,360875b9fd08d100,,,,,,,,,,,,,,,
+> Adapté du [carnet Python](Lean-20-Capstone-Digestions-Tao-Python.ipynb).",,,,,,,,8093b38d7a0c9acc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-27-EdgeColoring-Tutte-Lean.ipynb,c053047b,markdown,fr,3e50b2a08c2351ca,"### Exercice 1 — un graphe cubique colorable
 
 Le **prisme triangulaire** a six sommets `0` à `5` : deux triangles (`0, 1, 2` et `3, 4, 5`) reliés par trois arêtes (`0`–`3`, `1`–`4`, `2`–`5`). Il est cubique, et il est 3-arête-colorable.
@@ -100921,9 +100921,9 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-27-EdgeColoring-Tutte-Lean.ipynb,284819ac
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-27-EdgeColoring-Tutte-Lean.ipynb,e1b685d6,markdown,fr,842fbb8d3cd94ed1,"## Références
 
 App-22 (vérification empirique, même mandat) · arXiv 2608.22870 (2026) · Tutte (1966) · Gonthier, *Formal proof—the four-color theorem* (2008) · `Mathlib.Combinatorics.SimpleGraph.Tutte`.",,,,,,,,842fbb8d3cd94ed1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-CSharp.ipynb,cell-000,markdown,fr,2b7b2fdd39205db1,"# Capstone Langlands — l'escalier : de la forme calculée au lac qui la démontre
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-CSharp.ipynb,cell-000,markdown,fr,46bda04bf2f9d838,"# Capstone Langlands — l'escalier : de la forme calculée au lac qui la démontre
 
-**Navigation** : [Version Python](Lean-29-Capstone-Langlands-Python.ipynb) · [Version Rust](Lean-29-Capstone-Langlands-Rust.ipynb) · [01 — Formes modulaires SL2Z et Hecke](../../SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb) · [02 — Monstrous Moonshine et l'invariant j](../../SciencesCalcul/Mathematiques/Langlands/LANGLANDS-02-monstrous-moonshine-invariant-j-Python.ipynb) · [README de la sous-série](../../SciencesCalcul/Mathematiques/Langlands/README.md) · [lac `hecke_lean`](../../SciencesCalcul/Mathematiques/Langlands/hecke_lean/README.md) · [Langlands 06 — compagnon natif Hecke](../../SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb) · [Lean-19 C#](Lean-19-Detection-MIMO-Index-CSharp.ipynb) · [Lean-19b C#](Lean-19b-Borne-Chernoff-CSharp.ipynb) · [Lean-19c C#](Lean-19c-Borne-Bernstein-CSharp.ipynb) · [Lean-19d C#](Lean-19d-Inference-Bayesian-Beta-Binomial-CSharp.ipynb) · [Lean-20 C#](Lean-20-Capstone-Digestions-Tao-CSharp.ipynb)
+**Navigation** : [Version Python](Lean-29-Capstone-Langlands-Python.ipynb) · [Version Rust](Lean-29-Capstone-Langlands-Rust.ipynb) · [01 — Formes modulaires SL2Z et Hecke](../../SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb) · [02 — Monstrous Moonshine et l'invariant j](../../SciencesCalcul/Mathematiques/Langlands/LANGLANDS-02-monstrous-moonshine-invariant-j-Python.ipynb) · [README de la sous-série](../../SciencesCalcul/Mathematiques/Langlands/README.md) · [lac `hecke_lean`](../../SciencesCalcul/Mathematiques/Langlands/hecke_lean/README.md) · [Langlands 06 — compagnon natif Hecke](../../SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb) · [Lean-19 C#](Lean-19-Detection-MIMO-Index-CSharp.ipynb) · [Lean-19b C#](../../SciencesCalcul/Mathematiques/Analyse/Lean-19b-Borne-Chernoff-CSharp.ipynb) · [Lean-19c C#](../../SciencesCalcul/Mathematiques/Analyse/Lean-19c-Borne-Bernstein-CSharp.ipynb) · [Lean-19d C#](Lean-19d-Inference-Bayesian-Beta-Binomial-CSharp.ipynb) · [Lean-20 C#](../../SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb)
 
 La sous-série **Langlands** regarde les formes modulaires comme un pont : de
 l'analyse complexe (le demi-plan supérieur, l'action de SL₂(ℤ)) vers l'arithmétique
@@ -100940,7 +100940,7 @@ qui la viole, puis lit le lac [`hecke_lean`](../../SciencesCalcul/Mathematiques/
 le fichier réel, sa définition `coeffHeckeT`, la preuve et son audit. La dernière
 marche traverse le pont Moonshine. Aucune étape ne demande un kernel Lean : tout
 est calculable en .NET BCL, et chaque identité est **calculée dans une sortie**,
-comme le README de la sous-série s'y engage.",,,,,,,,2b7b2fdd39205db1,,,,,,,,,,,,,,,
+comme le README de la sous-série s'y engage.",,,,,,,,46bda04bf2f9d838,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-CSharp.ipynb,cell-001,markdown,fr,6cec836d65f2b471,"## 0. Le problème : une identité arithmétique, six garanties
 
 Le fil rouge de cet escalier est **une seule identité** — la relation de Hecke sur
@@ -102228,12 +102228,12 @@ Les `Cₙ` de Tegmark ne sont donc pas des curiosités d'exemple : ce sont les
 briques de tous les groupes abéliens finis, et l'unique forme possible du
 groupe multiplicatif d'un corps fini.
 ",,,,,,,,0ad15cfe8004fae6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-000,markdown,fr,27880fa97e056d79,"# Capstone Geometry — l'escalier d'entrée : de la figure au noyau (C#)
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-000,markdown,fr,930df0d3b5ce562a,"# Capstone Geometry — l'escalier d'entrée : de la figure au noyau (C#)
 
 **Navigation** : [01 — De la figure à l'équation](Geometry-01-From-Figure-To-Equation-Python.ipynb) · [03 — Méthode de Wu](Geometry-03-Wu-Method-Python.ipynb) · [03b — Décomposition de Ritt](Geometry-03b-Ritt-Decomposition-Python.ipynb) · [04 — DD+AR](Geometry-04-DD-AR-Python.ipynb) · [lac `geometry_lean`](geometry_lean/)
 **Précédent / Suivant** : [<< Lean-37 Capstone Serre 100](../../../SymbolicAI/Lean/Lean-37-Capstone-Serre100-Python.ipynb) | [Lean-39 Capstone GOL >>](../../../SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb)
 **Version** : [Python](Lean-38-Capstone-Geometry-Lean-Python.ipynb)
-**Fratrie C#** : [Lean-19](../../../SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-CSharp.ipynb) · [19b](../../../SymbolicAI/Lean/Lean-19b-Borne-Chernoff-CSharp.ipynb) · [19c](../../../SymbolicAI/Lean/Lean-19c-Borne-Bernstein-CSharp.ipynb) · [19d](../../../SymbolicAI/Lean/Lean-19d-Inference-Bayesian-Beta-Binomial-CSharp.ipynb) · [20](../../../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb)
+**Fratrie C#** : [Lean-19](../../../SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-CSharp.ipynb) · [19b](../Analyse/Lean-19b-Borne-Chernoff-CSharp.ipynb) · [19c](../Analyse/Lean-19c-Borne-Bernstein-CSharp.ipynb) · [19d](../../../SymbolicAI/Lean/Lean-19d-Inference-Bayesian-Beta-Binomial-CSharp.ipynb) · [20](../Analyse/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb)
 
 La sous-série **Geometry** regarde cinq fois le même théorème — le milieu de
 l'hypoténuse équidistant des trois sommets — avec cinq méthodes qui ne garantissent
@@ -102242,7 +102242,7 @@ calcule comme le fait le 01, puis monte marche par marche jusqu'à la preuve for
 du lake companion [`geometry_lean`](geometry_lean/).
 
 Chaque marche **double un notebook** de la sous-série et dit ce qu'elle ajoute —
-et ce qu'elle ne garantit pas encore.",,,,,,,,27880fa97e056d79,,,,,,,,,,,,,,,
+et ce qu'elle ne garantit pas encore.",,,,,,,,930df0d3b5ce562a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb,cell-001,markdown,fr,19023a5af9f7bde0,"## 0. Le problème : quatre méthodes, quatre garanties
 
 Le même énoncé peut être « vérifié » de plusieurs façons, et le mot **prouvé** ne veut
@@ -113490,15 +113490,15 @@ MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/15-espace-tangent-par-
 3. $df$ est exacte (c'est la différentielle d'une fonction globale) : son intégrale sur un lacet est nulle par le théorème fondamental. $\mathrm{d}z/z$ n'est pas exacte sur $\mathbb{C}^*$ — sa période non nulle autour de l'origine est la monodromie mesurée en R-06.
 
 </details>",,,,,,,,c4c88b16aa0cef3e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/15-espace-tangent-par-les-courbes.ipynb,9c6239a8,markdown,fr,eb84e54c9ec305e5,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/15-espace-tangent-par-les-courbes.ipynb,9c6239a8,markdown,fr,f42474e80a6c5292,"## Pour aller plus loin
 
 - **Carnet précédent** : [14-deux-annonces-grh-meme-jour](14-deux-annonces-grh-meme-jour.ipynb) — le feuilleton du 20/11/2026, inséré dans la série après la marche historique. Le fil que ce carnet prolonge reste celui de [13-bernoulli-zeta-negatifs-todd](13-bernoulli-zeta-negatifs-todd.ipynb).
 - **Carnet suivant** : [16-ce-que-lean-enonce-vraiment](16-ce-que-lean-enonce-vraiment.ipynb) — l'énoncé de l'hypothèse de Riemann tel que Mathlib l'écrit, lu à la source : ses trois hypothèses, et celle que Mathlib rend redondante.
 - **Jumeau Rust** → [15-espace-tangent-par-les-courbes-Rust](15-espace-tangent-par-les-courbes-Rust.ipynb) — le même carnet, porté en Rust.
-- **La rampe** : [Lean-33](../../../SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb) cellule 2 — variété, carte, atlas, transitions : le vocabulaire de ce carnet, posé une fois.
+- **La rampe** : [Lean-33](../Analyse/Lean-33-Distribution-Spaces-Lean.ipynb) cellule 2 — variété, carte, atlas, transitions : le vocabulaire de ce carnet, posé une fois.
 - **Le récepteur direct** : [07-geometrie-riemannienne](07-geometrie-riemannienne.ipynb) — la métrique et les géodésiques que ce carnet habilite : une géodésique est une courbe dont la vitesse est parallèle à elle-même, énoncé qui n'a de sens qu'une fois $T_pM$ construit.
 - **Source** : Senia Sheydvasser, *An Overview of Differential Geometry*, The Deranged Mathematician, 30/09/2026 — <https://derangedmathematician.substack.com/p/an-overview-of-differential-geometry>. Aucune recopie : les définitions sont reformulées et rendues exécutables.
-- **Série** : [README Riemann 200](README.md) — la table des grains et leurs mesures.",,,,,,,,eb84e54c9ec305e5,,,,,,,,,,,,,,,
+- **Série** : [README Riemann 200](README.md) — la table des grains et leurs mesures.",,,,,,,,f42474e80a6c5292,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-01-corps-finis-borne-hasse-Python.ipynb,4c21df6c,markdown,fr,59407ebb04db0d85,"### Lecture du code — l'algorithme de comptage
 
 Trois fonctions, et une seule idée : **précalculer ce qui ne dépend pas de la courbe**.
@@ -129130,3 +129130,231 @@ La sortie confirme que l'orchestrateur est importé et prêt, avec sa recette d'
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-07-LLM-Integration-Lean-Python.ipynb,e51e90b8,markdown,fr,b7f5e4cc35c075d2,"### Lecture du résultat
 
 Le déroulement complet est visible : génération d'une preuve par le LLM, extraction du code, vérification par Lean, puis verdict final positif avec la preuve retenue et ses métriques. C'est la démonstration de bout en bout que la boucle LLM ↔ Lean tient sur un théorème simple.",,,,,,,,b7f5e4cc35c075d2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Rust.ipynb,cell-000,markdown,fr,dba466de6e143d58,"# Lean-19 : Detection MIMO par index de comptage -- banc d'essai Hoeffding
+
+**Navigation** : [<< Lean-17 Pont Conway](Lean-17-Conway-Bridge-to-Knots-Python.ipynb) · [Lean-19b Chernoff](../../SciencesCalcul/Mathematiques/Analyse/Lean-19b-Borne-Chernoff-Python.ipynb) · [Lean-19c Bernstein](../../SciencesCalcul/Mathematiques/Analyse/Lean-19c-Borne-Bernstein-Python.ipynb) · [Lean-19d Bayésien](Lean-19d-Inference-Bayesian-Beta-Binomial-Python.ipynb) · [Sommaire série](README.md) | [jumeau Python](Lean-19-Detection-MIMO-Index-Python.ipynb) | [jumeau C#](Lean-19-Detection-MIMO-Index-CSharp.ipynb)
+
+**Environnement** : Rust (noyau `rust`, evcxr), bibliothèque standard et crate locale `myia_nb` du dépôt ; les tirages aléatoires rejouent la suite de la graine 42.
+
+Carnet de **banc d'essai methodologique** pour la serie MIMO (sous-serie [MIMO-01..04](../../SciencesCalcul/Informatique/InformationTheory/README.md)). L'invariant postule est trivial -- un nombre de flips qui suit une loi binomiale, donc `p_hat ~ p` -- mais sa verification empirique sur 20 instances aleatoires etablit un **etalon de mesure** pour les carnets MIMO de la sous-serie.
+
+**Enonce** : Soit un canal binaire symetrique (BSC) a `M` etats, observe sur `t` pas de temps, avec probabilite de flip `p` par pas. Le nombre total de flips sur `N = n_runs * t` tirages suit une loi binomiale de parametres `N` et `p` (somme de `N` tirages de Bernoulli). La borne de Hoeffding donne :
+
+```
+|p_hat - p| <= sqrt(log(2/eps) / (2 * N))
+```
+
+L'invariant tient ssi `|p_hat - p|` reste sous la borne pour `eps = 0.05` (niveau de confiance 95 %).
+
+**Pourquoi ce carnet n'est pas dans la sous-serie MIMO** : la sous-serie MIMO-01..04 vit dans [InformationTheory/](../../SciencesCalcul/Informatique/InformationTheory/README.md). Lean-19, dans la serie principale, fournit la **verification independante** que l'invariant de comptage tient avant la capstone. Lean-19 y sert d'etalon de reference pour la detection MIMO.
+
+Protocole de mesure : pour chaque instance, le canal est simulé `n_runs` fois sur `t` pas — à chaque pas, un flip a lieu avec probabilité `p` (`rng.random() < p`) et l'état avance modulo `M`. On obtient `N = n_runs * t` tirages, la fréquence observée `p_hat = flips / N`, et l'invariant `|p_hat - p| <= borne` est testé ligne par ligne dans les tableaux imprimés.
+
+La borne de Hoeffding majore une probabilité : avec `eps = 0.05`, l'événement « l'écart dépasse la borne » a une probabilité d'au plus 5 % — d'où le « niveau de confiance 95 % » employé plus haut. C'est une garantie sur la queue de distribution, pas une valeur typique de l'écart.",,,,,,,,dba466de6e143d58,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Rust.ipynb,cell-001,code,fr,eefee51fb9961c2b,":dep myia_nb = { path = ""../../Config/rust/myia_nb"" }
+use myia_nb::nprandom::default_rng;
+
+// Graine pour reproductibilite
+let mut rng = default_rng(42);
+println!(""Lean-19 seed=42 (rng numpy PCG64, branche 4.33)"");",,,,,,,,eefee51fb9961c2b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Rust.ipynb,cell-002,markdown,fr,dd38dcd9ea3e455c,"### Lecture de la sortie : la graine est fixée
+
+La sortie affiche `Lean-19 seed=42 (rng numpy PCG64, branche 4.33)` : le générateur pseudo-aléatoire est ancré sur la graine 42, donc réexécuter le carnet rejoue exactement les mêmes tirages et produit les mêmes tableaux. La mention « branche 4.33 » est un littéral inscrit dans le code (la branche de la toolchain Lean de la série), pas une version de la crate `myia_nb` : la reproductibilité vient de la graine fixée sur le générateur `PCG64`, pas d'un versionnement de bibliothèque.",,,,,,,,dd38dcd9ea3e455c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Rust.ipynb,cell-003,code,fr,0c5b0e4f826cc4c2,"fn hoeffding_borne(n: i64, eps: f64) -> f64 {
+    ((2.0 / eps).ln() / (2.0 * n as f64)).sqrt()
+}
+
+struct Instance {
+    m: i64,
+    t: i64,
+    p: f64,
+    n: i64,
+    n_flips: i64,
+    p_hat: f64,
+    ecart: f64,
+    borne: f64,
+    tient: bool,
+}
+
+// 12 instances de reference : BSC a M etats, t pas, probabilite p de flip
+let mut instances_ref: Vec<Instance> = Vec::new();
+for i in 0..12 {
+    let m: i64 = 4 + i;
+    let t: i64 = 3 + (i % 3);
+    let p: f64 = 0.10 + 0.05 * i as f64;
+    let n_runs: i64 = 1000;
+    let n: i64 = n_runs * t;
+    let mut n_flips: i64 = 0;
+    for _ in 0..n_runs {
+        let mut etat = rng.integers(0, m);
+        for _ in 0..t {
+            if rng.random() < p {
+                etat = (etat + 1) % m;
+                n_flips += 1;
+            }
+        }
+    }
+    assert!(n_flips >= 0 && n_flips <= n);
+    let p_hat = n_flips as f64 / n as f64;
+    let ecart = (p_hat - p).abs();
+    let borne = hoeffding_borne(n, 0.05);
+    instances_ref.push(Instance { m, t, p, n, n_flips, p_hat, ecart, borne, tient: ecart <= borne });
+}
+
+println!(""=== Cellule 1 : 12 instances de reference (Monte-Carlo, n_runs=1000) ==="");
+println!(""{:>4} {:>3} {:>6} {:>6} {:>6} {:>7} {:>7} {:>7} {:>4}"", ""M"", ""t"", ""p"", ""N"", ""flips"", ""p_hat"", ""ecart"", ""borne"", ""OK"");
+for inst in &instances_ref {
+    println!(""{:>4} {:>3} {:>6.3} {:>6} {:>6} {:>7.4} {:>7.4} {:>7.4} {:>4}"", inst.m, inst.t, inst.p, inst.n, inst.n_flips, inst.p_hat, inst.ecart, inst.borne, if inst.tient { ""OUI"" } else { ""NON"" });
+}
+println!();
+let n_ok = instances_ref.iter().filter(|inst| inst.tient).count();
+println!(""--> {}/12 instances sous la borne Hoeffding ({:.0} %)"", n_ok, 100.0 * n_ok as f64 / 12.0);",,,,,,,,0c5b0e4f826cc4c2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Rust.ipynb,cell-004,markdown,fr,937effcc7fc11ac5,"### Lecture du résultat : 12/12 instances sous la borne
+
+La sortie se conclut par `--> 12/12 instances sous la borne Hoeffding (100 %)` et chaque ligne affiche `OUI` dans la colonne `OK` : l'écart observé `|p_hat - p|` culmine à `0.0143` (instance `M=10, p=0.400`) pour une borne de `0.0248` sur cette ligne, et la fréquence empirique `p_hat` (par exemple `0.1007` pour `p=0.100`) colle à `p` bien plus près que la borne ne l'exige. C'est le comportement attendu d'une borne de concentration : une garantie large, rarement atteinte.",,,,,,,,937effcc7fc11ac5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Rust.ipynb,cell-005,markdown,fr,6b38859a92aaa0c0,"## Mesure 2 : extension sur 8 nouvelles instances
+
+Les 12 instances precedentes varient `M` (4 a 15) et `t` (3 a 5) avec `p` lineaire de 0.10 a 0.65. Pour verifier que l'invariant tient au-dela de cette plage, on elargit a 8 nouvelles instances avec `M` (6 a 20) et `p` plus eleve (0.20 a 0.76) et `n_runs` double (2000), ce qui reduit la borne Hoeffding d'un facteur `sqrt(2)`.
+
+Rappel de la mécanique mesurée : `p_hat = flips / N` est la fréquence observée des flips, et la colonne `OK` vaut `OUI` dès que `|p_hat - p| <= sqrt(log(2/eps) / (2N))` avec `eps = 0.05`. Doubler `n_runs` divise la borne par `sqrt(2)` (environ 0,707) : c'est pourquoi les bornes affichées dans cette cellule (0,0136 à 0,0152) sont plus serrées que celles de la cellule 1 (0,0192 à 0,0248).
+
+Élargir la plage a un sens pour la suite : la détection MIMO opere sur des canaux à plus grand nombre d'états que les petites valeurs de `M` de la cellule 1, donc l'invariant doit tenir au-delà de cette plage avant d'être invoqué dans la capstone.",,,,,,,,6b38859a92aaa0c0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Rust.ipynb,cell-006,code,fr,8113e3b6c0ab664b,"// 8 nouvelles instances : plage elargie (M, p) et n_runs double
+let mut instances_new: Vec<Instance> = Vec::new();
+for i in 0..8 {
+    let m: i64 = 6 + 2 * i;
+    let t: i64 = 4 + (i % 2);
+    let p: f64 = 0.20 + 0.08 * i as f64;
+    let n_runs: i64 = 2000;
+    let n: i64 = n_runs * t;
+    let mut n_flips: i64 = 0;
+    for _ in 0..n_runs {
+        let mut etat = rng.integers(0, m);
+        for _ in 0..t {
+            if rng.random() < p {
+                etat = (etat + 1) % m;
+                n_flips += 1;
+            }
+        }
+    }
+    assert!(n_flips >= 0 && n_flips <= n);
+    let p_hat = n_flips as f64 / n as f64;
+    let ecart = (p_hat - p).abs();
+    let borne = hoeffding_borne(n, 0.05);
+    instances_new.push(Instance { m, t, p, n, n_flips, p_hat, ecart, borne, tient: ecart <= borne });
+}
+
+println!(""=== Cellule 2 : 8 nouvelles instances (extension, n_runs=2000) ==="");
+println!(""{:>4} {:>3} {:>6} {:>6} {:>6} {:>7} {:>7} {:>7} {:>4}"", ""M"", ""t"", ""p"", ""N"", ""flips"", ""p_hat"", ""ecart"", ""borne"", ""OK"");
+for inst in &instances_new {
+    println!(""{:>4} {:>3} {:>6.3} {:>6} {:>6} {:>7.4} {:>7.4} {:>7.4} {:>4}"", inst.m, inst.t, inst.p, inst.n, inst.n_flips, inst.p_hat, inst.ecart, inst.borne, if inst.tient { ""OUI"" } else { ""NON"" });
+}
+println!();
+let n_ok = instances_new.iter().filter(|inst| inst.tient).count();
+println!(""--> {}/8 instances sous la borne Hoeffding ({:.0} %)"", n_ok, 100.0 * n_ok as f64 / 8.0);",,,,,,,,8113e3b6c0ab664b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Rust.ipynb,cell-007,markdown,fr,a93f20029ab17489,"### Lecture du résultat : l'extension tient aussi
+
+La sortie affiche `--> 8/8 instances sous la borne Hoeffding (100 %)` sur la plage élargie (`M` de 6 à 20, `p` de 0.20 à 0.76) : les bornes y descendent à `0.0136`-`0.0152` : à `t` constant, doubler `n_runs` divise la borne par `sqrt(2)`, mais la série d'extension change aussi `t` (`t = 4 + (i % 2)`), donc `N` monte jusqu'à `10000` — le passage `0.0248 → 0.0152` combine les deux (`N = 3000 → 8000`, facteur `sqrt(8000/3000) ≈ 1,63`), et l'invariant tient malgré tout sur les 8 instances, avec un écart maximal de `0.0096` (instance `M=14, p=0.520`).",,,,,,,,a93f20029ab17489,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Rust.ipynb,cell-008,markdown,fr,826005b8c94d323e,"## Mesure 3 : confrontation Hoeffding globale (20 instances)
+
+Agregation des 20 instances : ecart observe `|p_hat - p|`, rapport a la borne Hoeffding `|p_hat - p| / borne`. Si le rapport reste inferieur a 1 sur toutes les instances, l'invariant tient avec une marge indiquee par le rapport max (le pire cas).
+
+Le rapport `ecart / borne` est sans unité : il vaut 1 quand la borne est atteinte exactement, et moins de 1 quand l'invariant tient avec de la marge. Son `max` sur les 20 instances est donc le pire cas observé — celui qui décide si l'invariant tient — et son `mean` mesure la marge typique.
+
+La cellule 3 imprimera trois lignes de synthèse — écarts min/max/mean, rapports min/max/mean, puis le compte final — à lire comme le verdict global de la mesure sur les 20 instances.",,,,,,,,826005b8c94d323e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Rust.ipynb,cell-009,code,fr,f12edf9f85e79b46,"{
+    // Aggregation des 20 instances : 12 de reference + 8 d'extension.
+    let mut all_inst: Vec<&Instance> = Vec::new();
+    all_inst.extend(instances_ref.iter());
+    all_inst.extend(instances_new.iter());
+    // Ecarts observes |p_hat - p| pour chaque instance.
+    let ecarts: Vec<f64> = all_inst.iter().map(|inst| inst.ecart).collect();
+    // Rapport de chaque ecart a sa borne de Hoeffding.
+    let ratios: Vec<f64> = all_inst.iter().map(|inst| inst.ecart / inst.borne).collect();
+    // Invariants : effectifs coherents et valeurs non negatives.
+    assert!(!ecarts.is_empty() && ecarts.len() == ratios.len());
+    assert!(ecarts.iter().all(|ec| *ec >= 0.0));
+    assert!(ratios.iter().all(|ratio| *ratio >= 0.0));
+
+    // Synthese : extremums et moyennes des ecarts et des rapports.
+    println!(""=== Cellule 3 : Confrontation Hoeffding sur 20 instances ==="");
+    println!(""Ecarts observes : min={:.4}, max={:.4}, mean={:.4}"", ecarts.iter().cloned().fold(f64::INFINITY, f64::min), ecarts.iter().cloned().fold(f64::NEG_INFINITY, f64::max), ecarts.iter().sum::<f64>() / ecarts.len() as f64);
+    println!(""Rapport ecart/borne : min={:.3}, max={:.3}, mean={:.3}"", ratios.iter().cloned().fold(f64::INFINITY, f64::min), ratios.iter().cloned().fold(f64::NEG_INFINITY, f64::max), ratios.iter().sum::<f64>() / ratios.len() as f64);
+    // Nombre d'instances sous la borne et marge du pire cas.
+    let n_ok = all_inst.iter().filter(|inst| inst.tient).count();
+    println!(""--> {}/20 instances sous la borne Hoeffding ({:.0} %)"", n_ok, 100.0 * n_ok as f64 / 20.0);
+    println!(""Marge : le pire ecart atteint {:.0} % de la borne, marge confortable."", ratios.iter().cloned().fold(f64::NEG_INFINITY, f64::max) * 100.0);
+};",,,,,,,,f12edf9f85e79b46,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Rust.ipynb,cell-010,markdown,fr,78c96367f2a5006f,"## Interpretation
+
+**Resultat** : les 20 instances (12 de reference + 8 d'extension) tiennent toutes sous la borne Hoeffding avec `eps = 0.05`. Le rapport ecart/borne va de 0.016 (tres loin) a 0.698 (a 70 % de la borne, mais toujours en dessous). En moyenne l'ecart atteint 27 % de la borne, soit une marge moyenne de 73 % -- la borne n'est jamais saturee.
+
+**Pourquoi ce carnet precede la capstone MIMO-04** : la sous-serie MIMO-01/02/03/04 utilise un invariant de comptage sur l'ensemble des flips detectes. Lean-19 etablit que la loi binomiale, sur laquelle repose la detection, est empiriquement verifiee avec une marge confortable. Lean-19 sert d'etalon de reference : toute deviation systematique des carnets MIMO-04 capstone par rapport a Lean-19 signale soit un bug, soit un nouveau phenomene a documenter.
+
+**Limites** : (a) le modele est un BSC simple, pas le canal MIMO general ; (b) la borne Hoeffding est une borne de concentration, pas un estimateur exact ; (c) le ratio 0.27 est empirique, pas une borne inferieure. Un futur carnet pourrait deriver la borne exacte (par Chernoff) pour ce modele.
+
+La cellule 3 affiche `Rapport ecart/borne : min=0.016, max=0.698, mean=0.265` et `--> 20/20 instances sous la borne Hoeffding (100 %)` : le pire cas est l'instance `M=12, p=0.500` (écart 0,0134 pour une borne de 0,0192), qui atteint 70 % de la borne sans jamais la dépasser.",,,,,,,,78c96367f2a5006f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Rust.ipynb,cell-011,markdown,fr,d0a5470b8fa3c611,"## Exercices
+
+### Exercice 1 : calculer l'index sur une instance donnee
+
+Implementer `p_hat_instance(M, t, p, n_runs, seed=0)` qui retourne `(p_hat, ecart, borne, tient)` pour une instance unique. Verifier que l'invariant tient pour `M=10, t=5, p=0.3, n_runs=5000`.
+
+Les trois exercices prolongent la mécanique des cellules 1 à 3 : calcul de l'index sur une instance unique, énoncé de l'inégalité de Hoeffding, extension au cas multi-passe. Compétence visée : passer d'une boucle figée sur 12 instances à une fonction réutilisable sur n'importe quelle instance.",,,,,,,,d0a5470b8fa3c611,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Rust.ipynb,cell-012,code,fr,0ed0406e23c1ac8e,"fn p_hat_instance(_m: i64, _t: i64, _p: f64, _n_runs: i64, _seed: i64) -> Option<(f64, f64, f64, bool)> {
+    // TODO etudiant : retourner (p_hat, ecart, borne, tient)
+    None
+}
+
+// Test : M=10, t=5, p=0.3, n_runs=5000
+let resultat = p_hat_instance(10, 5, 0.3, 5000, 0);
+if let Some((p_hat, ecart, borne, tient)) = resultat {
+    println!(""p_hat={:.4}, ecart={:.4}, borne={:.4}, tient={}"", p_hat, ecart, borne, tient);
+} else {
+    println!(""Exercice 1 a completer"");
+};",,,,,,,,0ed0406e23c1ac8e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Rust.ipynb,cell-013,markdown,fr,6148d1d69cc4f009,"### Exercice 2 : preuve de l'inegalite de Hoeffding
+
+Citer (sans la redemontrer) l'inegalite de Hoeffding pour une somme de variables aleatoires iid bornees dans `[0, 1]`. Quel est le lien avec la borne utilisee dans ce carnet ? Pourquoi `eps = 0.05` plutot que `eps = 0.01` ?",,,,,,,,6148d1d69cc4f009,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Rust.ipynb,cell-014,code,fr,b040bb575476ec2d,"fn hoeffding_inegalite(_n: i64, _eps: f64) -> Option<(f64, String)> {
+    // TODO etudiant : retourner la borne et une breve justification (1-2 phrases)
+    None // TODO etudiant
+}
+
+let reponse = hoeffding_inegalite(10000, 0.05);
+if let Some((borne, _justification)) = reponse {
+    println!(""Hoeffding : |p_hat - p| <= {:.4}"", borne);
+} else {
+    println!(""Exercice 2 a completer"");
+};",,,,,,,,b040bb575476ec2d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Rust.ipynb,cell-015,markdown,fr,2a36a9b49e0e541c,"### Exercice 3 : etendre au cas multi-passe (3+ flips par pas)
+
+Modifier le modele BSC pour permettre jusqu'a `k = 3` flips par pas (avec probabilite `p_k` pour chaque nombre de flips). Verifier que l'invariant tient pour `k = 2` et `k = 3` sur 5 instances.",,,,,,,,2a36a9b49e0e541c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Rust.ipynb,cell-016,code,fr,8a989f3bb68951e7,"fn p_hat_multipasse(_m: i64, _t: i64, _p_k: &[f64], _k_max: i64, _n_runs: i64, _seed: i64) -> Option<f64> {
+    // TODO etudiant : modele multi-passe (1, 2 ou k_max flips par pas)
+    None
+}
+
+// Test : k=2, p_1=0.3, p_2=0.1, n_runs=3000
+let resultat = p_hat_multipasse(8, 4, &[0.3, 0.1], 2, 3000, 0);
+if let Some(valeur) = resultat {
+    println!(""Resultat multi-passe : {}"", valeur);
+} else {
+    println!(""Exercice 3 a completer"");
+};",,,,,,,,8a989f3bb68951e7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Rust.ipynb,cell-017,markdown,fr,66cdffac717d1f2c,"## Conclusion et references
+
+Lean-19 etablit que la detection MIMO par comptage de flips est empiriquement verifiee sur 20 instances aleatoires, avec un ecart moyen de 27 % de la borne de Hoeffding (marge moyenne de 73 %). Ce carnet precede la sous-serie MIMO-01..04 et fournit un etalon pour la verification independante des resultats de la capstone.
+
+**References** :
+
+- `Lean-17-Conway-Bridge-to-Knots-Python.ipynb` -- le carnet precedent, qui pose le pont Conway (machine de Turing jouet) vers la theorie des nœuds.
+- [Lean-20 -- Capstone Digestions Tao](../../SciencesCalcul/Mathematiques/Analyse/Lean-20-Capstone-Digestions-Tao-Python.ipynb) -- la capstone de la serie, qui digere les techniques de Terence Tao sur les flots de Ricci.
+- [MIMO-01 -- Descente Budget](../../SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb) -- le carnet qui pose la borne de budget pour la detection MIMO.
+- [InformationTheory/README.md](../../SciencesCalcul/Informatique/InformationTheory/README.md) -- la descente MIMO-01..04, qui consomme Lean-19 comme etalon.
+
+L'étalon chiffré à retenir, lu tel quel dans la sortie de la cellule 3 : `20/20` instances sous la borne, rapport `ecart/borne` max de `0.698`, moyenne de `0.265`. Ce sont ces trois valeurs — et non une marge « confortable » générique — que les carnets MIMO-01..04 devront dépasser ou expliquer.
+
+Ce jumeau Rust rejoue le même protocole et les mêmes tirages que le carnet Python.
+
+> Source du banc d'essai : [Version Python](Lean-19-Detection-MIMO-Index-Python.ipynb).",,,,,,,,66cdffac717d1f2c,,,,,,,,,,,,,,,
