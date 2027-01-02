@@ -42,6 +42,12 @@ Le [cas d'usage éditorial](04-Cas-Usage-livresagites/livresagites-parcours.md) 
 
 Prérequis en plus : aucun pour ces deux lectures.
 
+### Autour de 3 — le MCP et l'asynchrone natifs de WordPress
+
+Le [module WordPress + IA des travaux de Chris Huber](07-Chubes4-IA-Native/README.md) présente l'autre versant du MCP : les abilities déclarées par le cœur de WordPress, exposées par un adaptateur natif, et une file de tâches asynchrones sans accès serveur. Il se lit sans rien installer, ne reprend aucun code, et s'accompagne d'une [note d'adoption pour LivresAgités](07-Chubes4-IA-Native/note-adoption-livresagites.md) qui dit ce qui remplace quoi (rien), ce qui complète (deux cas, à condition), et ce qu'on ne prend pas. L'inventaire des huit dépôts est dans [docs/reference/chubes4-wordpress-ia-inventaire.md](../../../../docs/reference/chubes4-wordpress-ia-inventaire.md).
+
+Prérequis en plus : aucun pour ces deux lectures.
+
 ## Ce que les carnets mesurent
 
 Les carnets compagnons mesurent des comportements que le parcours général
@@ -91,6 +97,8 @@ alors que les vérifications de structure restent vertes.
 **[Sécurité et méthode](06-Securite-et-Methode/README.md).** La règle « pas de secret dans les supports », qui vaut pour toute la série, et un carnet d'audit visuel : un test de structure reste vert sur des pages au rendu cassé, et il faut un détecteur par classe de défaut, mesuré sur le style que le navigateur calcule.
 
 **[Instance jetable](instance-jetable/README.md).** Le terrain commun des carnets : une pile Docker qui installe WordPress, la version gratuite du plugin et un contenu synthétique, branchée sur un moteur de langage local. Son README donne le montage pas à pas, la vérification rapide, une note de maintenance et le nettoyage.
+
+**[WordPress + IA — les travaux de Chris Huber](07-Chubes4-IA-Native/README.md).** Un module de présentation, sans carnet : les abilities natives de WordPress, leur exposition MCP et la file asynchrone sans serveur, à côté de la couche conversationnelle du plugin. Il distingue les copies canoniques des forks et ne reprend aucun code.
 
 ## Installation et prérequis
 
