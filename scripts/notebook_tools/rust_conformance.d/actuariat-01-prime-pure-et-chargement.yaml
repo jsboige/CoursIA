@@ -228,15 +228,15 @@
       reference: python
       sides:
         python:
-          cell: 24
+          cell: 27
           pattern: 'A_auto\s+[\d.]+\s+([\d.]+)'
           transform: float
         csharp:
-          cell: 30
+          cell: 33
           pattern: 'A_auto: pure [\d.]+ € \| multiplicative ([\d.]+) €'
           transform: float
         rust:
-          cell: 24
+          cell: 27
           pattern: 'A_auto\s+[\d.]+\s+([\d.]+)'
           transform: float
     - id: ecart_conventions_b
@@ -247,15 +247,15 @@
       reference: python
       sides:
         python:
-          cell: 24
+          cell: 27
           pattern: 'B_rc_med\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+([\d.]+)'
           transform: float
         csharp:
-          cell: 30
+          cell: 33
           pattern: 'B_rc_med: pure [\d.]+ € \| multiplicative [\d.]+ € \| additive [\d.]+ € \| écart ([\d.]+) €'
           transform: float
         rust:
-          cell: 24
+          cell: 27
           pattern: 'B_rc_med\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+([\d.]+)'
           transform: float
     - id: disposition_payer_bon
@@ -266,15 +266,15 @@
       reference: python
       sides:
         python:
-          cell: 37
+          cell: 40
           pattern: 'Disposition à payer d.un bon risque : (\d+) EUR/an'
           transform: float
         csharp:
-          cell: 37
+          cell: 40
           pattern: 'Disposition à payer d.un bon risque : (\d+) €'
           transform: float
         rust:
-          cell: 37
+          cell: 40
           pattern: 'Disposition à payer d.un bon risque : (\d+) EUR/an'
           transform: float
     - id: pi_mixte_tour0
@@ -285,15 +285,15 @@
       reference: python
       sides:
         python:
-          cell: 37
+          cell: 40
           pattern: '0\s+0\.500\s+(\d+)\s+10988'
           transform: float
         csharp:
-          cell: 37
+          cell: 40
           pattern: '1 \|.*?\|\s+(\d+)'
           transform: float
         rust:
-          cell: 37
+          cell: 40
           pattern: '0\s+0\.500\s+(\d+)\s+10988'
           transform: float
     - id: stub_exercice_1

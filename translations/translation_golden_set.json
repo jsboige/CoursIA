@@ -3590,8 +3590,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/StalledUnique.lean",
    "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/StalledUnique_en.lean",
-   "sha1_fr": "3f7ca54934fa6386d87581d4e15cecec9cedc650",
-   "sha1_en": "bd6eec196bf95f011e8551f5f9e0c6a0c9294821"
+   "sha1_fr": "1991714032b63cf339efbe251cbb8cf4bff784d9",
+   "sha1_en": "6831423b84545c8487b1eb4ebd09524b332a5d1d"
   },
   {
    "kind": "lean",

@@ -1,0 +1,90 @@
+name: Checkout filter guard
+
+# Garde des sites de checkout a historique complet sans filtre (#26383).
+#
+# Une etape `actions/checkout` avec `fetch-depth: 0` **sans** `filter:`
+# telecharge tous les blobs de l'historique. Sur un hote dont le lien est
+# facture a l'octet, chaque job se paie ; le depot pese 15,23 Gio en 429
+# packs sur l'hote `myia-ai-01`.
+#
+# Ce que le controle verifie, site par site :
+#   - soit l'etape porte un `filter:` ;
+#   - soit elle porte une justification ecrite (marqueur
+#     `CHECKOUT-FULL-HISTORY-JUSTIFIED:` avec une raison non vide) -- c'est
+#     la troisieme sortie admise par le critere de fermeture de l'issue.
+#
+# Le comptage se fait par PARSING YAML, jamais par une fenetre de lignes :
+# le decompte historique du dossier (13/11) comptait 25 sites « sans filtre »
+# la ou le parsing YAML en compte 1 (justifie). La fenetre comptait des
+# lignes commentees et des filtres poses plus de quatre lignes plus bas.
+#
+# Pourquoi un workflow a part : `always-on-guards.yml` est sans filtre
+# `paths:` par construction (regle 2 de #10045) ; y ajouter ce controle
+# le ferait tourner sur toutes les PR. Ici, le declencheur est filtre sur
+# les chemins qui portent la configuration des checkouts.
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/**'
+      - 'scripts/ci/check_checkout_filter.py'
+      - 'scripts/tests/test_checkout_filter.py'
+      - '.github/workflows/checkout-filter-guard.yml'
+  push:
+    branches: [ main ]
+    paths:
+      - '.github/workflows/**'
+      - 'scripts/ci/check_checkout_filter.py'
+      - 'scripts/tests/test_checkout_filter.py'
+      - '.github/workflows/checkout-filter-guard.yml'
+  workflow_dispatch:
+
+# Regle de #13372 : sur `push: main`, le groupe est constant -- annuler un
+# run par un autre supprimerait le verdict du run en cours. On n'annule que
+# sur PR.
+concurrency:
+  group: checkout-filter-guard-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Sites de checkout a historique complet sans filtre ni justification
+    # Aiguillage hybride des gardes legeres (#22461, #13363) : PR du meme depot
+    # ET vars.CI_OVERFLOW_LOCAL == 'true' -> jambe Linux locale ; tout le reste
+    # (variable absente ou fausse, forks, push, dispatch) reste sur les machines
+    # de GitHub. Un job fige sur `ubuntu-latest` est refuse par la politique des
+    # runners (HOSTED_PR_JOB_UNEXCEPTED, scripts/ci/check_self_hosted_runner_policy.py).
+    runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Historique complet mais aucun blob : le controle ne lit que les
+          # 207 fichiers de workflow et l'organe. Le checkout clairseme evite
+          # de materialiser les 29 714 fichiers du depot.
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: |
+            /.github/workflows/
+            /scripts/ci/check_checkout_filter.py
+            /scripts/tests/test_checkout_filter.py
+          sparse-checkout-cone-mode: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Installer les dependances
+        # PyYAML pour le parsing des workflows, pytest pour le temoin.
+        run: python -m pip install --quiet --disable-pip-version-check 'pyyaml>=6.0.2' 'pytest>=8.0.0'
+
+      - name: Census des sites de checkout
+        run: python scripts/ci/check_checkout_filter.py
+
+      - name: Test the organ
+        run: python -m pytest scripts/tests/test_checkout_filter.py -q

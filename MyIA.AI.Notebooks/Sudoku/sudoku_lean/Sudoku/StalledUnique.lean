@@ -5,6 +5,7 @@ import Sudoku.Step
 import Sudoku.Singles
 import Sudoku.Certificate
 import Sudoku.TraceCheck
+import Sudoku.NakedSets
 
 /-!
 # Sudoku.StalledUnique — un état d'arrêt 9×9 non dégénéré, à solution unique
@@ -50,6 +51,11 @@ est donc une grille 9×9 réelle, non un jouet.
   solution compatible, et les deux singles ne peuvent pas le réduire.
 - `stalledUnique_no_elim` : aucune élimination de la valeur portée par la
   solution témoin n'est justifiée.
+- `stalledUnique_no_productive_naked_combo` : tout `NakedCombo` (ensemble nu
+  de `Sudoku.NakedSets`) satisfait sur cet état est non-productif — aucune
+  valeur du jeu n'est candidate d'une case libre de la portée hors du
+  sous-ensemble. Les ensembles nus peuvent donc exister sur cet état, mais ils
+  n'y suppriment aucun candidat.
 
 Les faits calculatoires passent par `candB` (`Sudoku.TraceCheck`), prouvée
 équivalente à `State.Candidate` (`candB_iff`) ; les énoncés exportés sont
@@ -62,10 +68,10 @@ Les faits calculatoires passent par `candB` (`Sudoku.TraceCheck`), prouvée
    comptage de solutions sur 23 cases libres, qui relève d'un moteur de
    recherche formel (suite nommée). L'organe Python
    `scripts/stalled_unique_witness.py` le certifie par comptage borné à 2.
-2. **Les six autres familles** (ensembles nus et cachés, candidats
-   verrouillés, poissons, ailes) ne sont pas réfutées ici : leurs prémisses
-   énumèrent des sous-ensembles de portées. Le candidat de suite est de les
-   décider par portées, comme ci-dessus.
+2. **Les autres familles** (ensembles cachés, candidats verrouillés,
+   poissons et ailes) ne sont pas analysées ici. Pour les ensembles nus,
+   `stalledUnique_no_productive_naked_combo` montre qu'ils ne suppriment aucun
+   candidat, sans affirmer que leurs prémisses sont toujours fausses.
 3. **La transcription** des chaînes de grille en littéraux Lean est constatée
    par l'organe Python, pas prouvée — même frontière que `Sudoku.TraceCheck`.
 
@@ -277,5 +283,194 @@ theorem stalledUnique_singles_stop :
     · obtain ⟨c', hc's, hc'ne, hcand'⟩ :=
         stalledUnique_no_hidden_single_cand (.blk b) c hcmem v hfree ((candB_iff _ _ _).mpr hcand)
       exact ⟨c', hc's, hc'ne, (candB_iff _ _ _).mp hcand'⟩
+
+/-- Sous-ensembles (listes) d'une liste. -/
+def subsetsList {α : Type*} : List α → List (List α)
+  | [] => [[]]
+  | a :: t =>
+      let r := subsetsList t
+      r ++ r.map (a :: ·)
+
+/-- Cellules d'une portée `Scope9`, en liste calculable. -/
+def scopeCellsL : Scope9 → List (Fin 81)
+  | .row r => (List.finRange 9).map fun k => ⟨r.val * 9 + k.val, by
+      have hr := r.isLt; have hk := k.isLt; omega⟩
+  | .col k => (List.finRange 9).map fun r => ⟨r.val * 9 + k.val, by
+      have hr := r.isLt; have hk := k.isLt; omega⟩
+  | .blk b => ((List.finRange 3).flatMap fun i => (List.finRange 3).map fun j =>
+      ⟨(b.val / 3 * 3 + i.val) * 9 + (b.val % 3 * 3 + j.val), by
+        have hb := b.isLt; have hi := i.isLt; have hj := j.isLt; omega⟩)
+
+def freeCellsL (u : Scope9) : List (Fin 81) :=
+  (scopeCellsL u).filter fun c => stalledUniqueState c == none
+
+/-- Prémisses calculables d'un `NakedCombo` sur des listes, cardinal d'abord
+    pour court-circuiter l'énumération. -/
+def nakedComboL (cells : List (Fin 81)) (vals : List (Fin 9)) : Bool :=
+  (cells.length == vals.length)
+  && (cells.all fun c => (List.finRange 9).all fun v =>
+        !(candB stalledUniqueState c v) || vals.contains v)
+  && (vals.all fun v => cells.any fun c => candB stalledUniqueState c v)
+
+/-- Aucune valeur du jeu n'est candidate d'une cellule de la portée hors du
+    sous-ensemble. -/
+def nakedNonproductiveL (u : Scope9) (cells : List (Fin 81)) (vals : List (Fin 9)) : Bool :=
+  (scopeCellsL u).all fun c' =>
+    cells.contains c' || (vals.all fun v => !(candB stalledUniqueState c' v))
+
+set_option maxHeartbeats 10000000 in
+set_option maxRecDepth 100000 in
+/-- **Noyau calculatoire (version `List`).** Sur les 27 portées, tout
+    sous-ensemble de cellules libres dont les prémisses calculables d'un
+    `NakedCombo` tiennent est non-productif. -/
+theorem stalledUnique_naked_combo_nonproductive_kernel_list :
+    ∀ u : Scope9,
+      (subsetsList (freeCellsL u)).all fun cells =>
+        (subsetsList (List.finRange 9)).all fun vals =>
+          !nakedComboL cells vals || nakedNonproductiveL u cells vals := by
+  decide +revert
+
+/-- `scopeCellsL` énumère exactement `Scope9.cells`. -/
+theorem mem_scopeCellsL (u : Scope9) (c : Fin 81) :
+    c ∈ scopeCellsL u ↔ c ∈ u.cells := by
+  cases u with
+  | row r =>
+      rw [Scope9.cells, mem_rowCells_iff]
+      constructor
+      · intro hc
+        simp only [scopeCellsL, List.mem_map, List.mem_finRange] at hc
+        obtain ⟨k, _, rfl⟩ := hc
+        apply Fin.ext
+        simp only [rowOf]
+        omega
+      · intro hc
+        have h : rowOf c = r := hc
+        simp only [scopeCellsL, List.mem_map, List.mem_finRange]
+        refine ⟨⟨c.val % 9, by omega⟩, by simp, ?_⟩
+        apply Fin.ext
+        simp only [rowOf] at h
+        have hdiv : c.val / 9 = r.val := by
+          have := congrArg Fin.val h
+          simpa using this
+        show r.val * 9 + c.val % 9 = c.val
+        omega
+  | col k =>
+      rw [Scope9.cells, mem_colCells_iff]
+      constructor
+      · intro hc
+        simp only [scopeCellsL, List.mem_map, List.mem_finRange] at hc
+        obtain ⟨r, _, rfl⟩ := hc
+        apply Fin.ext
+        simp only [colOf]
+        omega
+      · intro hc
+        have h : colOf c = k := hc
+        simp only [scopeCellsL, List.mem_map, List.mem_finRange]
+        refine ⟨⟨c.val / 9, by omega⟩, by simp, ?_⟩
+        apply Fin.ext
+        simp only [colOf] at h
+        have hmod : c.val % 9 = k.val := by
+          have := congrArg Fin.val h
+          simpa using this
+        show c.val / 9 * 9 + k.val = c.val
+        omega
+  | blk b =>
+      rw [Scope9.cells, mem_blocCells_iff]
+      constructor
+      · intro hc
+        simp only [scopeCellsL, List.mem_flatMap, List.mem_map, List.mem_finRange] at hc
+        obtain ⟨i, _, j, _, rfl⟩ := hc
+        apply Fin.ext
+        simp only [blockOf]
+        have hb := b.isLt; have hi := i.isLt; have hj := j.isLt
+        omega
+      · intro hc
+        have h : blockOf c = b := hc
+        simp only [scopeCellsL, List.mem_flatMap, List.mem_map, List.mem_finRange]
+        refine ⟨⟨(c.val / 9) % 3, by omega⟩, by simp, ⟨c.val % 9 % 3, by omega⟩, by simp, ?_⟩
+        apply Fin.ext
+        simp only [blockOf] at h
+        have hdiv : c.val / 9 / 3 * 3 + c.val % 9 / 3 = b.val := by
+          have := congrArg Fin.val h
+          simpa using this
+        show (b.val / 3 * 3 + (c.val / 9) % 3) * 9 + (b.val % 3 * 3 + c.val % 9 % 3) = c.val
+        have hb := b.isLt
+        omega
+
+/-- Toute sous-liste apparaît dans l'énumération des sous-listes. -/
+theorem mem_subsetsList {α : Type*} {xs l : List α} (h : l.Sublist xs) :
+    l ∈ subsetsList xs := by
+  induction h with
+  | slnil => simp [subsetsList]
+  | cons a _ ih => simp only [subsetsList, List.mem_append]; exact Or.inl ih
+  | cons_cons a _ ih =>
+      simp only [subsetsList, List.mem_append, List.mem_map]
+      exact Or.inr ⟨_, ih, rfl⟩
+
+set_option maxHeartbeats 1000000 in
+set_option maxRecDepth 10000 in
+theorem scopeCellsL_nodup (u : Scope9) : (scopeCellsL u).Nodup := by
+  decide +revert
+
+/-- Sur cet état, un ensemble nu ne retire aucun candidat hors de ses cellules.
+    Le pont représente ses cellules et valeurs par des sous-listes filtrées. -/
+theorem stalledUnique_no_productive_naked_combo (u : Scope9) {n : ℕ}
+    (K : NakedCombo Certificate.sudokuScopes stalledUniqueState u.cells n)
+    (c' : Fin 81) (v : Fin 9) (hc' : c' ∈ u.cells) (hnot : c' ∉ K.cells)
+    (hv : v ∈ K.vals) :
+    ¬ State.Candidate Certificate.sudokuScopes stalledUniqueState c' v := by
+  let cs := (freeCellsL u).filter fun c => c ∈ K.cells
+  let vs := (List.finRange 9).filter fun v => v ∈ K.vals
+  have hcs (c : Fin 81) : c ∈ cs ↔ c ∈ K.cells := by
+    simp only [cs, List.mem_filter, decide_eq_true_eq]
+    constructor
+    · exact And.right
+    · intro hc
+      refine ⟨?_, hc⟩
+      simp only [freeCellsL, List.mem_filter, beq_iff_eq]
+      exact ⟨(mem_scopeCellsL u c).mpr (K.cells_mem c hc), K.cells_free c hc⟩
+  have hvs (v : Fin 9) : v ∈ vs ↔ v ∈ K.vals := by
+    simp [vs]
+  have hcs_set : cs.toFinset = K.cells := by
+    ext c
+    simp [hcs]
+  have hvs_set : vs.toFinset = K.vals := by
+    ext v
+    simp [hvs]
+  have hcs_nd : cs.Nodup := by
+    exact (List.filter_sublist.trans List.filter_sublist).nodup (scopeCellsL_nodup u)
+  have hvs_nd : vs.Nodup := (List.filter_sublist).nodup (List.nodup_finRange 9)
+  have hlen : cs.length = vs.length := by
+    rw [← List.toFinset_card_of_nodup hcs_nd, ← List.toFinset_card_of_nodup hvs_nd,
+      hcs_set, hvs_set, K.cells_card, K.vals_card]
+  have hk : nakedComboL cs vs = true := by
+    simp only [nakedComboL, Bool.and_eq_true, beq_iff_eq, hlen, true_and]
+    constructor
+    · apply List.all_eq_true.mpr
+      intro c hc
+      apply List.all_eq_true.mpr
+      intro w hw
+      by_cases hwc : candB stalledUniqueState c w = true
+      · have hm := K.vals_sub c ((hcs c).mp hc) w ((candB_iff _ _ _).mp hwc)
+        simp [hwc, (hvs w).mpr hm]
+      · cases hb : candB stalledUniqueState c w <;> simp_all
+    · apply List.all_eq_true.mpr
+      intro w hw
+      obtain ⟨c, hc, hcan⟩ := K.vals_cover w ((hvs w).mp hw)
+      exact List.any_eq_true.mpr ⟨c, (hcs c).mpr hc, (candB_iff _ _ _).mpr hcan⟩
+  have hcsmem : cs ∈ subsetsList (freeCellsL u) := mem_subsetsList List.filter_sublist
+  have hvsmem : vs ∈ subsetsList (List.finRange 9) := mem_subsetsList List.filter_sublist
+  have hkernel := stalledUnique_naked_combo_nonproductive_kernel_list u
+  have hkernel := (List.all_eq_true.mp hkernel) cs hcsmem
+  have hkernel := (List.all_eq_true.mp hkernel) vs hvsmem
+  have hn : nakedNonproductiveL u cs vs = true := by simpa [hk] using hkernel
+  have hn := (List.all_eq_true.mp hn) c' ((mem_scopeCellsL u c').mpr hc')
+  have hnotcs : c' ∉ cs := fun h => hnot ((hcs c').mp h)
+  have hvals : (vs.all fun w => !(candB stalledUniqueState c' w)) = true := by
+    simpa [nakedNonproductiveL, List.contains_iff_mem, hnotcs] using hn
+  have hfalse := (List.all_eq_true.mp hvals) v ((hvs v).mpr hv)
+  intro hcand
+  have ht := (candB_iff _ _ _).mpr hcand
+  simp [ht] at hfalse
 
 end Sudoku

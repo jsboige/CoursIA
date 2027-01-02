@@ -1,0 +1,14 @@
+date: '2027-01-02'
+by: myia-ai-01:vllm
+python_sha: 042bb957bd91ec7341aec6442322e78ded685c39
+content_python_sha: ca81bdb1926043cd2a6dbca19cc6073759c5ecb7e1145811045bec2056add3f8
+rust_sha: 874a9b55e6128b1d73462fb433ead608012e3f2c
+content_rust_sha: 623504341ec8eb0e5526058f2cd9cc78f75f2faa2f214ba2607c649f05ddcc21
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [Audio-06-3-Diffusion-Comparison-A-vs-B-CSharp.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-3-Diffusion-Comparison-A-vs-B-Python.ipynb
+  (libellé « jumeau C# », cellules 0) ; comparée exactement au blob attesté aa1a592e8705
+  / contenu 638d5b789710 (attestation scripts/notebook_tools/twin_pairs.d/GenAI/Audio/06-Diffusion-SOTA/audio-06-3-diffusion-comparison-a-vs-b/0001-2026-12-28-myia-ai-01-vllm.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

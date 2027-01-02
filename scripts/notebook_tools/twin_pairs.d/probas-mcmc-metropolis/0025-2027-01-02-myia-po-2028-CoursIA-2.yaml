@@ -1,0 +1,12 @@
+date: '2027-01-02'
+by: myia-po-2028:CoursIA-2
+python_sha: b4eabf3f5443ecfa66676245880cdc9d0b449607
+csharp_sha: c16ac2ee310b813f063b29ce13c3558609ff8bfb
+content_python_sha: 89d1dae9099df1e574ea900bfef5978290e0f7b593fb4544c73f971844b2a7dd
+content_csharp_sha: 6388c59f909e0b732e1d1e0a19ef090d36b0ea9bceabdf3b635b4e8c7be23a0e
+rust_sha: 630419275a17589997ea395dbf80cef1d2faf73c
+content_rust_sha: cdc83f64352fbe40dfb9b5b0c2ecfeda15a29d7d05d6b2ab73f9d66f10791172
+reason: 'Lecture des trois jumeaux et exécution Papermill: réversibilité sur étoile,
+  affinité du triangle et TV exacte du film ajoutées de façon concordante; le score
+  dépend des lois initiales et de l''horizon explicités.'
+audit_kind: manual

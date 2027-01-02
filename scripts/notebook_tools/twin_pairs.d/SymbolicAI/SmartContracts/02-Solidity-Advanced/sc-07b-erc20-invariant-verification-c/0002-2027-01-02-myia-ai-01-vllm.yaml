@@ -1,0 +1,10 @@
+date: '2027-01-02'
+by: myia-ai-01:vllm
+python_sha: afd5bfa7bd310bfe19c83939b0a97348c345358b
+csharp_sha: 50393c995dbc48305bfd4e047c58121f3b224e21
+content_python_sha: 71341170f7834c7132b97b11f4583e38ef64ed5b867f5b6696e345b23c555468
+content_csharp_sha: a76a57d25058a6bcc8b286e1f4c0b2db8763deba1b8c6e5667a45222aa6e36b5
+reason: 'Re-attestation apres la correction du compteur de transitions de SC-07b (source
+  et jumeaux) : les sorties des six cellules de code sont identiques a la tete precedente
+  (comparees cellule par cellule), seule la source de la cellule du Monte-Carlo change.'
+audit_kind: manual

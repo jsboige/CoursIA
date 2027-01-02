@@ -139,6 +139,9 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: main
+          # CHECKOUT-FULL-HISTORY-JUSTIFIED: --diff-filter=A lit les blobs
+          # historiques ; un clone partiel ferait un fetch paresseux par
+          # fichier (justification complete dans l'en-tete du workflow).
           fetch-depth: 0          # REQUIRED: lean_material_map.py reads git log
           persist-credentials: true
 

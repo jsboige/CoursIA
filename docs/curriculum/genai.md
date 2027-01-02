@@ -46,19 +46,19 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
 | 1 | [3D-01 — NeRF from scratch : représenter une scène 3D…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-01-NeRF-Depuis-Zero-Python.ipynb) | BETA | Non |
-| 2 | [3D-02 — Critique de NeRF : cinq limitations mesurées](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-02-NeRF-Critique-Python.ipynb) | BETA | Non |
-| 3 | [3D-03 — Gaussian Splats : la transition du volume…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-03-Gaussian-Splats-Concepts-Python.ipynb) | BETA | Non |
-| 4 | [3D-04 — 3DGS avec gsplat : brancher le vrai moteur](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-04-3DGS-From-Scratch-with-gsplat-Python.ipynb) | BETA | Non |
-| 5 | [3D-05 — Tradeoffs d'optimisation 3DGS : densification,…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-05-3DGS-Optimization-Tradeoffs-Python.ipynb) | BETA | Non |
-| 6 | [3D-07 — Générer les niveaux d'une hiérarchie ensemble :…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-07-Flow-Matching-Voxel-Joint-Python.ipynb) | BETA | Non |
-| 7 | [3D-08 — Rendu analytique contre radiance field : quand…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-08-Rendu-Analytique-vs-Radiance-Field-Python.ipynb) | ALPHA | Non |
-| 8 | [3D-09 — Des photos au MNT : reconstruire et contrôler…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-09-Photogrammetrie-MNT-Python.ipynb) | BETA | Oui |
-| 9 | [3D-10 — SIG web : couches, repères et niveaux de détail](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-10-SIG-3D-Tiles-Python.ipynb) | BETA | Oui |
-| 10 | [3D-12 — Perte équilibrée : pourquoi la cross-entropy…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-12-Perte-Equilibree-Voxel-Python.ipynb) | BETA | Oui |
-| 11 | [3D-13 — Le jouet 64³ sur GPU : l'effondrement mesuré,…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-13-Jouet-64-Voxels-GPU-Python.ipynb) | ALPHA | Non |
-| 12 | [3D-14 — Dust et Sand3D : écrire un objet 3D comme un…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-14-Dust-Sand3D-Programme-3D-Python.ipynb) | BETA | Non |
-| 13 | [3D-15 — OneCurve-GS : une courbe de tonalité partagée,…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-15-OneCurve-GS-Basse-Lumiere-Python.ipynb) | BETA | Non |
-| 14 | [Gen3D-16 — Le checkpoint JoVox-64 exécuté : image…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-16-JoVox-64-Checkpoint-Python.ipynb) | BETA | Non |
+| 2 | [Gen3D-01b — Critique de NeRF : cinq limitations…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-01b-NeRF-Critique-Python.ipynb) | BETA | Non |
+| 3 | [Gen3D-02 — Gaussian Splats : la transition du volume…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-02-Gaussian-Splats-Concepts-Python.ipynb) | BETA | Non |
+| 4 | [Gen3D-02b — 3DGS avec gsplat : brancher le vrai moteur](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-02b-3DGS-From-Scratch-with-gsplat-Python.ipynb) | BETA | Non |
+| 5 | [Gen3D-02c — Tradeoffs d'optimisation 3DGS :…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-02c-3DGS-Optimization-Tradeoffs-Python.ipynb) | BETA | Non |
+| 6 | [Gen3D-04 — Générer les niveaux d'une hiérarchie…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-04-Flow-Matching-Voxel-Joint-Python.ipynb) | BETA | Non |
+| 7 | [Gen3D-03 — Rendu analytique contre radiance field :…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-03-Rendu-Analytique-vs-Radiance-Field-Python.ipynb) | ALPHA | Non |
+| 8 | [Gen3D-06 — Des photos au MNT : reconstruire et…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-06-Photogrammetrie-MNT-Python.ipynb) | BETA | Oui |
+| 9 | [Gen3D-06b — SIG web : couches, repères et niveaux de…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-06b-SIG-3D-Tiles-Python.ipynb) | BETA | Oui |
+| 10 | [Gen3D-04b — Perte équilibrée : pourquoi la…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-04b-Perte-Equilibree-Voxel-Python.ipynb) | BETA | Oui |
+| 11 | [Gen3D-04c — Le jouet 64³ sur GPU : l'effondrement…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-04c-Jouet-64-Voxels-GPU-Python.ipynb) | ALPHA | Non |
+| 12 | [Gen3D-05 — Dust et Sand3D : écrire un objet 3D comme un…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-05-Dust-Sand3D-Programme-3D-Python.ipynb) | BETA | Non |
+| 13 | [Gen3D-02d — OneCurve-GS : une courbe de tonalité…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-02d-OneCurve-GS-Basse-Lumiere-Python.ipynb) | BETA | Non |
+| 14 | [Gen3D-04d — Le checkpoint JoVox-64 exécuté : image…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-04d-JoVox-64-Checkpoint-Python.ipynb) | BETA | Non |
 
 ## GenAI/AgentFramework (2 notebooks)
 
