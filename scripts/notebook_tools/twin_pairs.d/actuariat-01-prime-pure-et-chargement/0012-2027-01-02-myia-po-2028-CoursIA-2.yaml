@@ -1,0 +1,12 @@
+date: '2027-01-02'
+by: myia-po-2028:CoursIA-2
+python_sha: d8541bad41143bf6cbd3945875f9d0029d96f5ef
+csharp_sha: fe07f5de12f5e866506590a7af1793575c3fe07a
+content_python_sha: 36b0549fd7a102990e2ca34f4bc72e027a30fcdca63f0f5f9ead4b6c1e2f7b57
+content_csharp_sha: a021a74a5335e6d535b705346a00872e473090161d914c5dce794ac8e64cd89a
+rust_sha: 2b4ecd628de63e2a3056ee8c847a1e25c3a3dba2
+content_rust_sha: d7136bfcf4aa94195fa32b387632b92acdf93c32f9bf80f082640c176acaf0c0
+reason: 'Graine B20 #29627 : accretion zero sinistre n''est pas une preuve d''absence
+  dans les trois jumeaux, re-execution Papermill concordante (P(0)=0.905/0.368/0.050,
+  posterior Gamma(1,1+t))'
+audit_kind: manual
