@@ -146,9 +146,9 @@ from helpers.claude_cli import (
     run_claude,           # Execute claude -p et retourne stdout/stderr
     run_claude_json,      # Execute et parse la reponse JSON
     run_claude_continue,  # Continue une session avec -c
-    run_claude_command,   # Execute une commande slash (/sessions, /status)
+    run_claude_command,   # Transmet une commande slash à la CLI
     get_claude_version,   # Retourne la version de Claude CLI
-    check_claude_status,  # Verifie la connexion
+    check_claude_status,  # Sonde la connexion, ou simule en mode simulation
     verify_installation   # Verifie l'installation
 )
 
@@ -162,6 +162,8 @@ stdout, stderr, code = run_claude_continue("Et pour les tuples ?")
 # Commande slash
 stdout, stderr, code = run_claude_command("/sessions")
 ```
+
+Hors simulation, `check_claude_status()` lance une requête `claude -p` réelle, susceptible d'être facturée. `run_claude_command()` transmet l'argument à la CLI : la disponibilité d'une commande slash dépend du mode et de la version ; notamment, `/status` est réservé à la session interactive selon le helper.
 
 ## Fichiers Exemples
 
