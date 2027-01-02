@@ -2,7 +2,7 @@
 
 [↑ Argumentation](../README.md) · [Entrée : capstone 08](../Argumentation-08-Capstone-Python.ipynb)
 
-Ce dossier rassemble les carnets d'exécution et de restitution du rung 08 — l'agent argumentatif en conditions réelles. Le capstone [08 — valeur démontrée](../Argumentation-08-Capstone-Python.ipynb) reste à la racine de la [série](../README.md) : c'est par lui qu'on entre, avec sa mesure de valeur. Les carnets lettrés et numérotés de ce dossier prolongent chacun une face de ce socle : la préparation du texte, l'exécution du pipeline multi-agents, la restitution en trois actes, la fiche d'identité d'un argument, le catalogue de niveaux, puis les gardes de sûreté — bouclier de pipeline, confidentialité d'export et protocole de débat.
+Ce dossier rassemble les carnets d'exécution et de restitution de la sous-série 08 — l'agent argumentatif en conditions réelles. Le capstone [08 — valeur démontrée](../Argumentation-08-Capstone-Python.ipynb) reste à la racine de la [série](../README.md) : c'est par lui qu'on entre, avec sa mesure de valeur. Les carnets lettrés et numérotés de ce dossier prolongent chacun une face de ce socle : la préparation du texte, l'exécution du pipeline multi-agents, la restitution en trois actes, la fiche d'identité d'un argument, le catalogue de niveaux, puis les gardes de sûreté — bouclier de pipeline, confidentialité d'export et protocole de débat.
 
 Ils gardent leur numéro d'origine (08b à 08f, puis 09, 10, 11) : le numéro dit où le carnet se situe dans le parcours, le dossier dit seulement où il se trouve. Le `argumentation_lib` partagé, les données et le `.env` restent à la racine de la série : les carnets de ce dossier les localisent par remontée, quel que soit le répertoire de travail du noyau.
 
