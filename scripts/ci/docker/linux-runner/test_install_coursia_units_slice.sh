@@ -134,6 +134,24 @@ fi
 if [ "$1" = "start" ]; then exit 0; fi
 # `daemon-reload` : OK.
 if [ "$1" = "daemon-reload" ]; then exit 0; fi
+# `cat` : lecture de l'unite effective -- le CONTROLE FINAL du mode reel.
+# Trois etats pilotes par ICC_TEST_CAT : `sain` (defaut ; unite lisible, sans
+# ExecStart numerique), `fail` (systemctl en echec : la lecture n'a pas eu
+# lieu) et `vide` (page vide sans erreur). Sans ce branch, le stub tombait
+# dans le `exit 0` final sans rien imprimer -- c'est-a-dire l'etat `vide`.
+if [ "$1" = "cat" ]; then
+  case "${ICC_TEST_CAT:-sain}" in
+    fail)
+      echo "System has not been booted with systemd (PID 1). Can't operate." >&2
+      exit 1
+      ;;
+    vide) exit 0 ;;
+    *)
+      printf '[Unit]\nDescription=fixture runner service\n\n[Service]\nExecStart=/bin/true\n\n[Install]\nWantedBy=multi-user.target\n'
+      exit 0
+      ;;
+  esac
+fi
 exit 0
 STUB
 chmod +x "$TEST_DIR/bin/systemctl"
@@ -255,6 +273,81 @@ if grep -q 'ABANDON' "$TEST_DIR/run.log"; then
   ko "le journal contient un ABANDON (le fix n'a pas tenu)"
 else
   ok "aucun ABANDON dans le journal"
+fi
+
+# Assertion 7 (temoin positif du bloc qui suit) : unite lisible, le script va
+# jusqu'au bout, `systemctl restart docker.service` compris. Sans ce temoin,
+# l'absence du restart dans les cas illisibles ne prouverait rien.
+if grep -q 'restart docker.service' "$SYSTEMCTL_LOG"; then
+  ok "unite lisible : le script va jusqu'au systemctl restart docker.service"
+else
+  ko "temoin positif absent : pas de restart docker.service dans la trace de la passe saine"
+fi
+
+# --- controle final de l'unite effective : une unite ILLISIBLE arrete tout --
+# Le controle final du mode reel lit `systemctl cat coursia-runner.service`.
+# Jusqu'ici le stub n'avait PAS de branch `cat` : il tombait dans le `exit 0`
+# final sans rien imprimer, et le script acceptait cette lecture VIDE comme
+# "aucune ExecStart numerique" -- le test passait vert sur une unite que
+# personne n'avait lue, et le script continuait jusqu'au restart de docker.
+# Une lecture qui echoue (`fail`) et une page vide (`vide`) ne sont pas des
+# mesures : dans les deux cas le script doit s'arreter AU controle, apres la
+# pose (daemon-reload journalise) et AVANT le `systemctl restart docker.service`.
+run_iso() {
+  # $1 = valeur de ICC_TEST_CAT ; journalise dans run-$1.log, err-$1.log
+  local tag="$1" rc=0
+  : > "$SYSTEMCTL_LOG"
+  ICC_TEST_CAT="$tag" bash -e "$SCRIPT_ISO" --machine ai-01 \
+    >"$TEST_DIR/out-$tag.log" 2>"$TEST_DIR/err-$tag.log" || rc=$?
+  printf 'rc=%s\n' "$rc" > "$TEST_DIR/run-$tag.log"
+}
+
+run_iso fail
+rc_fail="$(sed 's/rc=//' "$TEST_DIR/run-fail.log")"
+if [ "$rc_fail" = "1" ]; then
+  ok "unite illisible (systemctl en echec) : le script s'arrete en rc=1"
+else
+  ko "unite illisible (systemctl en echec) : le script a continue (rc=$rc_fail)"
+fi
+if grep -q 'unite EFFECTIVE ILLISIBLE' "$TEST_DIR/err-fail.log" \
+   && grep -q "Can't operate" "$TEST_DIR/err-fail.log"; then
+  ok "unite illisible (systemctl en echec) : l'abandon nomme la cause et porte le mot de systemctl"
+else
+  ko "unite illisible (systemctl en echec) : l'abandon ne nomme pas la cause"
+fi
+if grep -q 'daemon-reload' "$SYSTEMCTL_LOG"; then
+  ok "unite illisible (systemctl en echec) : la pose a eu lieu avant le controle (daemon-reload journalise)"
+else
+  ko "unite illisible (systemctl en echec) : le script s'est arrete avant la pose"
+fi
+if grep -q 'restart docker.service' "$SYSTEMCTL_LOG"; then
+  ko "unite illisible (systemctl en echec) : systemctl restart docker.service APPELE apres un controle sans lecture"
+else
+  ok "unite illisible (systemctl en echec) : restart docker.service JAMAIS appele"
+fi
+
+run_iso vide
+rc_vide="$(sed 's/rc=//' "$TEST_DIR/run-vide.log")"
+if [ "$rc_vide" = "1" ]; then
+  ok "unite illisible (lecture vide) : le script s'arrete en rc=1"
+else
+  ko "unite illisible (lecture vide) : le script a continue (rc=$rc_vide)"
+fi
+if grep -q 'unite EFFECTIVE ILLISIBLE' "$TEST_DIR/err-vide.log" \
+   && grep -q 'lecture vide' "$TEST_DIR/err-vide.log"; then
+  ok "unite illisible (lecture vide) : l'abandon nomme la cause (ILLISIBLE, lecture vide)"
+else
+  ko "unite illisible (lecture vide) : l'abandon ne nomme pas la cause"
+fi
+if grep -q 'daemon-reload' "$SYSTEMCTL_LOG"; then
+  ok "unite illisible (lecture vide) : la pose a eu lieu avant le controle (daemon-reload journalise)"
+else
+  ko "unite illisible (lecture vide) : le script s'est arrete avant la pose"
+fi
+if grep -q 'restart docker.service' "$SYSTEMCTL_LOG"; then
+  ko "unite illisible (lecture vide) : systemctl restart docker.service APPELE apres un controle sans lecture"
+else
+  ok "unite illisible (lecture vide) : restart docker.service JAMAIS appele"
 fi
 
 echo ""

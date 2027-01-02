@@ -72,6 +72,19 @@ else
   [ "$rc" -eq 2 ] || { printf 'unexpected rejection code: %s\n' "$rc" >&2; exit 1; }
 fi
 
+# CONTROLE NEGATIF du plafond : un entier hors de la plage de bash. La forme
+# (chiffres seulement) le laisse passer, et `[ N -gt 2 ]` y rend une erreur
+# (code 2), que `if` lit comme « faux » -- le plafond etait saute pour les
+# valeurs les plus eloignees de 2. Il doit etre refuse comme 3 : code 2, le
+# plafond nomme, et le superviseur jamais lance.
+: > "$TRACE"
+rc=0
+run_wrapper COURSIA_RUNNER_SLOTS=99999999999999999999 2>"$TMP/err-huge.txt" || rc=$?
+[ "$rc" -eq 2 ] || { printf 'slot count beyond the bash integer range: rc=%s (supervisor args: %s)\n' "$rc" "$(<"$TRACE")" >&2; exit 1; }
+grep -q 'au plus 2 slots' "$TMP/err-huge.txt" \
+  || { printf 'the rejection of an out-of-range slot count does not name the ceiling\n' >&2; exit 1; }
+[ ! -s "$TRACE" ] || { printf 'the supervisor was launched with an out-of-range slot count: %s\n' "$(<"$TRACE")" >&2; exit 1; }
+
 for file in "$UNIT" "${DROPINS[@]}"; do
   if grep -Eq '^ExecStart=.*coursia-runner-start\.sh[[:space:]]+[0-9]+' "$file"; then
     printf 'fixed slot count remains in %s\n' "$file" >&2

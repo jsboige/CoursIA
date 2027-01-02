@@ -311,7 +311,21 @@ refuse, ou -- avec un wrapper ancien -- sans aucun plafond."
   fi
   log "controle final (DRY-RUN) : aucune source posee ne porte d'ExecStart numerique"
 else
-  icc_effective="$(systemctl cat coursia-runner.service 2>/dev/null || true)"
+  # La lecture de l'unite effective est prise sans `2>/dev/null || true` : elle
+  # est une MESURE. Une lecture en echec ou vide s'arrete ici, AVANT le
+  # `systemctl restart docker.service` des lignes qui suivent -- avec la forme
+  # abregee, un `systemctl cat` muet donnait "aucune ExecStart numerique" sur
+  # une unite que personne n'avait lue, et le script continuait.
+  icc_effective="$(systemctl cat coursia-runner.service 2>&1)" && icc_cat_rc=0 || icc_cat_rc=$?
+  if [ "$icc_cat_rc" -ne 0 ]; then
+    die "unite EFFECTIVE ILLISIBLE : 'systemctl cat coursia-runner.service' a echoue (code $icc_cat_rc) -- rien n'a ete mesure.
+$icc_effective
+Un controle qui n'a pas lu l'unite effective ne peut pas la dire conforme."
+  fi
+  if [ -z "$icc_effective" ]; then
+    die "unite EFFECTIVE ILLISIBLE : 'systemctl cat coursia-runner.service' a rendu une lecture vide -- rien n'a ete mesure.
+Un controle qui n'a pas lu l'unite effective ne peut pas la dire conforme."
+  fi
   if printf '%s\n' "$icc_effective" \
      | grep -qE '^ExecStart=.*coursia-runner-start\.sh[[:space:]]+[0-9]+'; then
     die "l'unite EFFECTIVE porte encore un ExecStart numerique :

@@ -11,7 +11,10 @@
 #                         numerique. RIEN n'est ecrit.
 #   --check-effective  : controle final de l'ETAT EFFECTIF -- lit
 #                         `systemctl cat coursia-runner.service` et ECHOUE si
-#                         un `ExecStart` numerique du wrapper y subsiste.
+#                         un `ExecStart` numerique du wrapper y subsiste, ou
+#                         si l'unite effective est ILLISIBLE (lecture en echec
+#                         ou vide) : rien n'a alors ete mesure, et un controle
+#                         qui n'a pas lu l'unite ne peut pas la dire conforme.
 #
 #   Il n'existe AUCUN mode d'ecriture : le geste de pose reste a Maintenance.
 #   Ce script rend le plan lisible (le `diff -u` des cinq fichiers) et donne
@@ -71,7 +74,22 @@ if [ "$MODE" = "check-effective" ]; then
   if ! command -v systemctl >/dev/null 2>&1; then
     die "systemctl absent : le controle de l'unite effective est impossible ici"
   fi
-  effective="$(systemctl cat coursia-runner.service 2>/dev/null || true)"
+  # La lecture de l'unite effective est une MESURE, pas une formalite. Elle
+  # est prise sans `2>/dev/null || true` : une lecture qui echoue ou qui rend
+  # une page vide arrete le controle ici, en nommant la cause. Avec la forme
+  # abregee, un `systemctl cat` en echec donnait une lecture vide, donc
+  # "aucune ExecStart numerique", donc un OK et un code 0 sur une unite que
+  # personne n'avait lue.
+  effective="$(systemctl cat coursia-runner.service 2>&1)" && cat_rc=0 || cat_rc=$?
+  if [ "$cat_rc" -ne 0 ]; then
+    die "unite EFFECTIVE ILLISIBLE : 'systemctl cat coursia-runner.service' a echoue (code $cat_rc) -- rien n'a ete mesure.
+$effective
+Un controle qui n'a pas lu l'unite effective ne peut pas la dire conforme."
+  fi
+  if [ -z "$effective" ]; then
+    die "unite EFFECTIVE ILLISIBLE : 'systemctl cat coursia-runner.service' a rendu une lecture vide -- rien n'a ete mesure.
+Un controle qui n'a pas lu l'unite effective ne peut pas la dire conforme."
+  fi
   numeric="$(printf '%s\n' "$effective" \
     | grep -E '^ExecStart=.*coursia-runner-start\.sh[[:space:]]+[0-9]+' || true)"
   if [ -n "$numeric" ]; then
@@ -90,7 +108,10 @@ log "== plan de pose (dry-run) : rien n'est ecrit =="
 log "source : $SRC_DIR"
 log ""
 
-changed=0
+# Compteur, pas drapeau : le plan dit COMBIEN de fichiers restent a poser.
+# Un drapeau 0/1 annoncait "1 fichier(s) a poser" des qu'un seul differait,
+# cinq compris -- le plan complet se lisait comme un geste d'un fichier.
+to_pose=0
 for entry in "${FILES[@]}"; do
   src_rel="${entry%%|*}"
   rest="${entry#*|}"
@@ -108,7 +129,7 @@ for entry in "${FILES[@]}"; do
 
   if [ ! -e "$tgt" ]; then
     log "    ABSENT sur la cible -- installation a prevoir"
-    changed=1
+    to_pose=$((to_pose + 1))
     continue
   fi
 
@@ -117,14 +138,14 @@ for entry in "${FILES[@]}"; do
     log "    IDENTIQUE (sha256=${src_sha:0:12}) -- rien a faire"
     continue
   fi
-  changed=1
+  to_pose=$((to_pose + 1))
   log "    DIFF (cible sha256=${tgt_sha:0:12}, source sha256=${src_sha:0:12})"
   diff -u "$tgt" "$src" || true
 done
 
 log ""
-if [ "$changed" -ne 0 ]; then
-  log "RESULTAT : $changed fichier(s) a poser -- le geste reste a Maintenance."
+if [ "$to_pose" -ne 0 ]; then
+  log "RESULTAT : $to_pose fichier(s) a poser -- le geste reste a Maintenance."
 else
   log "RESULTAT : les cinq fichiers sont deja identiques a leurs cibles."
 fi
