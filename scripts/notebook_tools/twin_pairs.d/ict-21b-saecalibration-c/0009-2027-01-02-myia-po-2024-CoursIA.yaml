@@ -1,0 +1,11 @@
+date: '2027-01-02'
+by: myia-po-2024:CoursIA
+python_sha: a03fa0aef4ba906118cac0c5fde840c769b8a065
+csharp_sha: 6755daeaf02bc97b3365a04fe7dd0501fd0c119f
+content_python_sha: 231a111bd12ddc36a824af12cff82daf1acc23c3fcfb58b709c54d9dab634d79
+content_csharp_sha: 4da8521894e3e7035af708bbae38f01e5f3db0423045fa941ddc35e39245b182
+reason: 'PR #36616 (tranche ICT-21d de #32931) : le lien de navigation vers le carnet
+  renomme ICT-SAE-JLens-TeteATete-Python devient ICT-21d-SAETeteATete-Python dans
+  le jumeau Python ; seule ligne source changee, cote C# inchange, audit firsthand
+  du diff -U0 contre origin/main'
+audit_kind: manual

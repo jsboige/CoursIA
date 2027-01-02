@@ -414,9 +414,13 @@ class TestCommittedBaselineIsCanonical:
             "pedagogy_density_baseline.json : cles non triees "
             f"(premiere inversion a l'index {first} : {keys[first]!r} avant "
             f"{keys[first + 1]!r}). Une cle de carnet renomme ne se remplace pas "
-            "sur place dans le JSON : garder la ligne de main puis lancer "
-            "python scripts/notebook_tools/pedagogy_density.py "
-            "--update-baseline --only <chemin du carnet>, qui l'ecrit a sa place."
+            "sur place dans le JSON : partir du fichier de main (ancienne cle, "
+            "valeur figee) et lancer python scripts/notebook_tools/pedagogy_density.py "
+            "--update-baseline --move-key <ancien chemin> <nouveau chemin>, qui la "
+            "deplace a sa place sans la re-mesurer ; si la cle a deja ete remplacee "
+            "sur place, remettre le fichier de main d'abord. Pas --only : il "
+            "re-mesure la valeur (le ratchet se re-ajuste) et, depuis le fichier "
+            "de main, refuse le nouveau chemin comme jamais keye."
         )
 
     def test_aucune_cle_du_baseline_commite_n_est_repetee(self):
