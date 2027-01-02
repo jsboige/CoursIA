@@ -1,0 +1,11 @@
+date: '2027-01-02'
+by: myia-po-2028:CoursIA-2
+python_sha: 35d153c718f12a4f9b867ee17ddd5ef945e584c6
+csharp_sha: 6d01c6252ddcba8737be8482262235a3cb6cc3d2
+content_python_sha: 6fea76ee68f708fdcf63b3e5785464df287eb7ad88481939a469ee923be72426
+content_csharp_sha: e8ebfe5b219115716498bfbc0443066ad533cbe1f14707628d338bf4a28510c3
+rust_sha: 31f3806ced45e4b0c0d53a5d0fdf64af43b3e8f6
+content_rust_sha: eca0aed27d7e8c0c9215a381da43b9bbe4c33e0456aef26c48582c5c9420c429
+reason: 'B9 comment repair: C# and Rust reversibility cells commented and re-executed;
+  numeric outputs unchanged'
+audit_kind: manual
