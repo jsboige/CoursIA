@@ -175,5 +175,30 @@ class TestValidateProviderCredentials(unittest.TestCase):
             )
 
 
+
+class TestUnmeasuredReasonLine(unittest.TestCase):
+    """#35514 — le motif d'admission sort sur une ligne structuree.
+
+    La recolte lit cette ligne ; elle ne depend plus de la phrase anglaise
+    du message FINAL VERIFY, qui tronque un motif contenant un point.
+    """
+
+    MOTIVE = "machine-wide cap 0: native population 0 + requested budget 2 > cap"
+
+    def test_the_line_carries_the_motive_verbatim(self):
+        self.assertEqual(
+            run_prover_bg._unmeasured_reason_line(
+                {"unmeasured_reason": self.MOTIVE}),
+            f"RESULT_UNMEASURED_REASON {self.MOTIVE}",
+        )
+
+    def test_no_line_without_a_motive(self):
+        self.assertIsNone(run_prover_bg._unmeasured_reason_line({}))
+        self.assertIsNone(
+            run_prover_bg._unmeasured_reason_line({"unmeasured_reason": ""}))
+        self.assertIsNone(
+            run_prover_bg._unmeasured_reason_line({"unmeasured_reason": None}))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -272,7 +272,7 @@
       "notebooks": 5
     },
     {
-      "series": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API",
+      "series": "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3",
       "notebooks": 58
     },
     {

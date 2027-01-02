@@ -131,7 +131,7 @@ Une école organise des ateliers le même après-midi. Les salles ont une capaci
 
 | L'école demande de… | Le problème à poser | Où l'étudier |
 |---|---|---|
-| proposer un horaire réalisable | Représenter salles, créneaux et incompatibilités ; si deux exigences se contredisent, retrouver lesquelles. | [Contraintes](MyIA.AI.Notebooks/Search/Part2-CSP/README.md), [ordonnancement](MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-04-JobShopScheduling-Python.ipynb), [SMT](MyIA.AI.Notebooks/SymbolicAI/SMT/README.md) |
+| proposer un horaire réalisable | Représenter salles, créneaux et incompatibilités ; si deux exigences se contredisent, retrouver lesquelles. | [Contraintes](MyIA.AI.Notebooks/Search/Part2-CSP/README.md), [ordonnancement](MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-04-JobShopScheduling-Python.ipynb), [SMT](MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/README.md) |
 | distribuer les places | Arbitrer entre l'efficacité, la stabilité et la sincérité des vœux. | [Coalitions](MyIA.AI.Notebooks/GameTheory/Coalitions/README.md), [choix social](MyIA.AI.Notebooks/GameTheory/SocialChoice/README.md) |
 | anticiper les absences | N'utiliser que l'information connue à l'inscription, et tester sur une autre promotion. | [ML](MyIA.AI.Notebooks/ML/DataScienceWithAgents/README.md), [Probas](MyIA.AI.Notebooks/Probas/README.md) |
 | ouvrir ou non une séance de plus | Comparer le coût d'une salle vide à celui des refus, puis chiffrer ce que vaut une confirmation. | [Théorie de la décision](MyIA.AI.Notebooks/Probas/DecisionTheory/README.md) |
@@ -368,7 +368,7 @@ Le même problème traverse **Search** (retour arrière, métaheuristiques, DLX,
 
 Une machine peut-elle déduire, prouver et justifier, au lieu de donner une réponse seulement plausible ? C'est le pari de l'IA symbolique, l'autre grande tradition de l'intelligence artificielle. Elle écrit la connaissance sous forme de propositions, de règles et de structures logiques, puis en tire mécaniquement de nouvelles conclusions. Chaque étape de ce raisonnement est **explicite, vérifiable et explicable**, ce que l'apprentissage statistique seul ne garantit pas. La série va des systèmes experts des années 80 aux assistants de preuve et aux agents bâtis sur un LLM, un grand modèle de langage. Vous y apprendrez à représenter un domaine, à analyser un débat, à calculer un plan d'action, à interroger un solveur et à écrire une preuve que la machine relit. Un peu de Python et des notions de logique booléenne suffisent pour commencer.
 
-**Pour commencer :** [Z3 en une demi-heure](MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb), qui ne demande que `pip` · **Langages :** Python, C#, Lean 4 et Rust · **Il faut :** Python, puis selon la sous-série un noyau .NET, Java ou WSL (voir le tableau) ; une clé d'API pour les seuls carnets qui appellent un LLM ; pas de GPU · [README détaillé](MyIA.AI.Notebooks/SymbolicAI/README.md)
+**Pour commencer :** [Z3 en une demi-heure](MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-01-Introduction-Python.ipynb), qui ne demande que `pip` · **Langages :** Python, C#, Lean 4 et Rust · **Il faut :** Python, puis selon la sous-série un noyau .NET, Java ou WSL (voir le tableau) ; une clé d'API pour les seuls carnets qui appellent un LLM ; pas de GPU · [README détaillé](MyIA.AI.Notebooks/SymbolicAI/README.md)
 
 #### Par où passer
 
@@ -381,7 +381,7 @@ Chaque sous-série se suit seule. Partez de votre question :
 | Quels arguments résistent à leurs objections ? | [Tweety](MyIA.AI.Notebooks/SymbolicAI/Tweety/README.md) | un JDK 17 portable, installé par le [premier carnet](MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-01-Setup-Python.ipynb) |
 | Que vaut l'argumentation d'un texte ? | [Argument Analysis](MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/README.md) | le JDK de Tweety ; une clé d'API pour les parties LLM |
 | Quelle suite d'actions mène au but ? | [Planners](MyIA.AI.Notebooks/SymbolicAI/Planners/README.md) | rien |
-| Ces contraintes ont-elles une solution ? | [SMT](MyIA.AI.Notebooks/SymbolicAI/SMT/README.md) | rien ; .NET et deux sous-modules pour Z3-Linq2Z3 |
+| Ces contraintes ont-elles une solution ? | [SMT](MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/README.md) | rien ; .NET et deux sous-modules pour Z3-Linq2Z3 |
 | Ces deux expressions sont-elles égales ? | [SymPy](MyIA.AI.Notebooks/SymbolicAI/SymPy/README.md) | rien |
 | Cette démonstration est-elle complète ? | [Lean](MyIA.AI.Notebooks/SymbolicAI/Lean/README.md) | Lean 4, dans WSL sous Windows |
 | Ce contrat peut-il perdre de l'argent ? | [Smart Contracts](MyIA.AI.Notebooks/SymbolicAI/SmartContracts/README.md) | Foundry, dans WSL sous Windows |
@@ -435,10 +435,10 @@ Le parcours part du modèle STRIPS et de l'explosion du nombre d'états, mesuré
 
 La dernière étape rejoint les réseaux de neurones. Un LLM y génère des plans ou réduit l'espace que le solveur doit explorer, et une interface unifiée compare plusieurs planificateurs. [Planners-12](MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic/Planners-12-LOOP-Python.ipynb) entraîne une politique à imiter des plans exacts. Sur des départs jamais vus, elle atteint le but dans 60 % des cas, contre 33 % au hasard et 100 % pour la recherche exacte. L'enjeu est de donner à un modèle de langage une capacité d'action vérifiable, au lieu d'un plan seulement plausible.
 
-**[SMT](MyIA.AI.Notebooks/SymbolicAI/SMT/README.md).** Lean accompagne un humain pas à pas dans une preuve. Un solveur SMT (*satisfiabilité modulo théories*) cherche seul une solution à des formules qui mêlent arithmétique, tableaux, chaînes de caractères et types inductifs. S'il répond `unsat`, il a établi qu'il n'en existe aucune. La sous-série utilise le solveur Z3 de deux façons :
+**[SMT](MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/README.md).** Lean accompagne un humain pas à pas dans une preuve. Un solveur SMT (*satisfiabilité modulo théories*) cherche seul une solution à des formules qui mêlent arithmétique, tableaux, chaînes de caractères et types inductifs. S'il répond `unsat`, il a établi qu'il n'en existe aucune. La sous-série utilise le solveur Z3 de deux façons :
 
-- **[Z3-API](MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/README.md)** l'appelle depuis Python, C# ou Rust, du Sudoku aux tactiques de preuve, en passant par les quantificateurs et les expressions régulières. Dans [Z3-11](MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-Python.ipynb), un algorithme glouton colorie le graphe de Petersen en trois ou quatre couleurs selon l'ordre des sommets. Z3 démontre que trois suffisent et que deux ne suffisent pas.
-- **[Z3-Linq2Z3](MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/README.md)** écrit les contraintes comme des expressions Linq, familières en .NET. On y étudie les tableaux imbriqués (2D et 3D) et la [génération de témoins par automates](MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb), qui fabrique un texte conforme à un motif et contraire à un autre. Un [planificateur de repas](MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb) sur 4 934 recettes montre le poids de l'encodage : ranger d'avance chaque recette par type de plat ramène le problème de 172 690 à 34 538 variables booléennes, et le calcul de 15,5 à 2,5 secondes.
+- **[Z3](MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/README.md)** l'appelle depuis Python, C# ou Rust, du Sudoku aux tactiques de preuve, en passant par les quantificateurs et les expressions régulières. Dans [Z3-11](MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-11-Graph-Coloring-Python.ipynb), un algorithme glouton colorie le graphe de Petersen en trois ou quatre couleurs selon l'ordre des sommets. Z3 démontre que trois suffisent et que deux ne suffisent pas.
+- **[Z3-Linq2Z3](MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/README.md)** écrit les contraintes comme des expressions Linq, familières en .NET. On y étudie les tableaux imbriqués (2D et 3D) et la [génération de témoins par automates](MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb), qui fabrique un texte conforme à un motif et contraire à un autre. Un [planificateur de repas](MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb) sur 4 934 recettes montre le poids de l'encodage : ranger d'avance chaque recette par type de plat ramène le problème de 172 690 à 34 538 variables booléennes, et le calcul de 15,5 à 2,5 secondes.
 
 Un solveur SMT prend le relais quand Lean demande trop d'interaction. Dans l'industrie, les deux se complètent pour auditer des contrats, vérifier des pipelines ou tester un logiciel. Un carnet C# isolé traite le [régime de Stigler](MyIA.AI.Notebooks/SymbolicAI/OR-tools-Stiegler.ipynb), le menu le moins cher qui couvre les besoins nutritifs, par programmation linéaire avec OR-Tools.
 
@@ -1085,7 +1085,7 @@ CoursIA/
       Part1-Foundations/ Part2-CSP/ Part3-Cas-pratiques/ Part4-Metaheuristics/ Part5-Frontieres/
     Sudoku/                      Un même problème, plusieurs paradigmes
     SymbolicAI/                  IA symbolique
-      Tweety/ ArgumentAnalysis/ SemanticWeb/ SMT/ Planners/ SmartContracts/ Lean/ Clips/ SymPy/
+      Tweety/ ArgumentAnalysis/ SemanticWeb/ SolveursSMT/ Planners/ SmartContracts/ Lean/ Clips/ SymPy/
     Probas/                      Programmation probabiliste
       Fondations/ Infer/ PyMC/ DecisionTheory/ Causalite/ Applications/
     GameTheory/                  Théorie des jeux
@@ -1200,8 +1200,8 @@ Un script installe à votre place les paquets Python courants et les noyaux Pyth
 | Carnets | Sous-module (sous `MyIA.AI.Notebooks/`) | Étape suivante |
 |---|---|---|
 | Search/Part4 (MGS-\*), Search-05, Search-05b et Sudoku-05 en C# | `Search/MetaGeneticSharp` | dans ce dossier : `dotnet build`, puis `dotnet build -c Release` pour Search-05 et 05b |
-| SMT/Z3-Linq2Z3, Sudoku-12b et Sudoku-13 en C# | `SymbolicAI/SMT/Z3.Linq` | aucune sous Windows ; ailleurs, `bash scripts/environment/z3-build-deploy.sh` |
-| Linq2Z3-10 et Sudoku-13 en C# | `SymbolicAI/SMT/Automata` | aucune ; sous Linux, voir [#17654](https://github.com/jsboige/CoursIA/issues/17654) |
+| SolveursSMT/Z3-Linq2Z3, Sudoku-12b et Sudoku-13 en C# | `SymbolicAI/SolveursSMT/Z3.Linq` | aucune sous Windows ; ailleurs, `bash scripts/environment/z3-build-deploy.sh` |
+| Linq2Z3-10 et Sudoku-13 en C# | `SymbolicAI/SolveursSMT/Automata` | aucune ; sous Linux, voir [#17654](https://github.com/jsboige/CoursIA/issues/17654) |
 | Argumentation-Onto-01 (C#) et Onto-02 (Python) | `SymbolicAI/ArgumentAnalysis/Argumentum` | aucune |
 | SemanticKernel-16, 17 et 18 en C# | `GenAI/SemanticKernel/semantic-fleet` | `dotnet build` du projet `tools/radix` (16) ou `tools/multiroute` (17 et 18) |
 
@@ -1216,7 +1216,7 @@ Beaucoup de séries s'ouvrent sur un carnet de mise en route, qui installe les d
 | Tweety | [Tweety-01](MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-01-Setup-Python.ipynb) | manifeste | Java et archives JAR, téléchargés par ce carnet ; Clingo sous Windows : [`install_clingo.py`](MyIA.AI.Notebooks/SymbolicAI/scripts/install_clingo.py) |
 | ArgumentAnalysis | [Argumentation-00](MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-00-Setup-Tweety-Python.ipynb) | noyau dédié `coursia-argumentanalysis` | Java (celui de Tweety, sinon `install_jdk_portable.py`) ; clé d'API |
 | SemanticWeb | [SW-01](MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-01-Setup-CSharp.ipynb) (C#) ou [SW-02](MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb) (Python) | manifeste | clé d'API pour SW-12 |
-| SMT | [README](MyIA.AI.Notebooks/SymbolicAI/SMT/README.md) | `Z3-API/requirements.txt` | sous-modules pour Z3-Linq2Z3 |
+| SMT | [README](MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/README.md) | `Z3/requirements.txt` | sous-modules pour Z3-Linq2Z3 |
 | Planners | [Planners-00](MyIA.AI.Notebooks/SymbolicAI/Planners/00-Environment/Planners-00-Setup-Python.ipynb) | manifeste, planificateur Fast-Downward compris | clé d'API pour le 10 |
 | SmartContracts | [SC-01](MyIA.AI.Notebooks/SymbolicAI/SmartContracts/00-Foundations/SC-01-Setup-Foundry-Python.ipynb), [SC-02](MyIA.AI.Notebooks/SymbolicAI/SmartContracts/00-Foundations/SC-02-Setup-Web3py-Python.ipynb) | manifeste, ou `setup_env.py --setup` | Foundry, dans WSL sous Windows : [`setup_wsl_smartcontracts.sh`](MyIA.AI.Notebooks/SymbolicAI/SmartContracts/scripts/setup_wsl_smartcontracts.sh) |
 | Lean | [Lean-01](MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-01-Setup-Lean-Python.ipynb) | manifeste | Lean 4, vérifié par [`validate_lean_setup.py`](MyIA.AI.Notebooks/SymbolicAI/Lean/scripts/validate_lean_setup.py) ; clé d'API pour 07 à 09 |
@@ -1373,7 +1373,7 @@ Ce tableau donne les bibliothèques principales et la version demandée par chaq
 
 | Outil | Séries | Provenance |
 |---|---|---|
-| Z3 | Sudoku, Search, SMT, Tweety, GameTheory | `z3-solver>=4.13` (`>=4.12` pour Z3-API) |
+| Z3 | Sudoku, Search, SMT, Tweety, GameTheory | `z3-solver>=4.13` (`>=4.12` pour la sous-série Z3) |
 | OR-Tools (CP-SAT) | Sudoku, Search, Planners, GameTheory | `ortools>=9.8` (`>=9.11` pour GameTheory) |
 | PySAT (Glucose3, Minisat22, Cadical103) | GameTheory, Search, Tweety | `python-sat>=0.1.8` (GameTheory) |
 | Métaheuristiques | Search, Sudoku | `deap>=1.4`, `pygad>=3.3`, `mealpy>=3.0`, `pymoo>=0.6` ; `simanneal>=0.5` (Sudoku) |

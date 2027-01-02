@@ -1,0 +1,13 @@
+date: '2026-12-31'
+by: myia-po-2024:CoursIA
+python_sha: 87284b36a41af4ff2248e7153c522646f858dae2
+csharp_sha: 9a62d34360fb1bd2af5afde59b340abb951bd6b4
+content_python_sha: 4dce2d2a59d1c33c03fdc4bf1d6174d76397f576c528936990a51da02d528cd4
+content_csharp_sha: 546bed53a6a0163954e07102f5eebbf90b3ceaccaab2a53fdcb9ebbdfafcaf6f
+rust_sha: c11c0133eb0e58431bc16afc79a3bc24dd8640ed
+content_rust_sha: da19888683beff34c1fad399a53ebfb29684fd2a0f8c09759a453e1abbf73e74
+reason: 'Portage Rust de la section 4.6.5 (exemple imprime de la proposition 8 et
+  son controle negatif) : deux cellules inserees cote Rust, sortie de la cellule de
+  code identique au jumeau Python. Cotes Python et C# inchanges depuis l attestation
+  0059.'
+audit_kind: manual

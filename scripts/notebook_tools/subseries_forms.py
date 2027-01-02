@@ -119,7 +119,7 @@ SUB_SERIES_FORMS: dict[str, str] = {
     "ML/ApprentissageParRenforcement": FORME_A,
     # Tranche 3 — `SymbolicAI`.
     "SymbolicAI/Tweety": FORME_A,
-    "SymbolicAI/SMT": FORME_A,
+    "SymbolicAI/SolveursSMT": FORME_A,
     "SymbolicAI/SymPy": FORME_A,
     "SymbolicAI/ArgumentAnalysis": FORME_A,
     "SymbolicAI/Planners": FORME_A,
