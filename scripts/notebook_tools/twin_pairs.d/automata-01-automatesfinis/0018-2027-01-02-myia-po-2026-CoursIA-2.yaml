@@ -1,0 +1,11 @@
+date: '2027-01-02'
+by: myia-po-2026:CoursIA-2
+python_sha: a7bec795b83206d354801f6660cc0f3b7c2958cf
+csharp_sha: 479601fe7e65ca6e285bf2b0c3e443fe568f3366
+content_python_sha: 120405c7d23a39914cb6776faf5d8b075358dde47fb14dad57e6eb674dcbb0dd
+content_csharp_sha: cfc2b22c6232696ecc146aeb917bce27ca04a065d8e90ff6ebaa6c1745753b82
+reason: 'Lecture des deux sections A5 : memes signatures, trois paires, minimum sept
+  par enumeration exhaustive, lectures enrichies et tests sur six tailles ; les assertions
+  different selon les idiomes, les sorties des trois langages sont comparees dans
+  rust_conformance.'
+audit_kind: manual
