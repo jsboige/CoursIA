@@ -1,0 +1,9 @@
+date: '2027-01-02'
+by: myia-po-2028:CoursIA-2
+python_sha: 86e668b21e15bf109903ea438fd256d6a49e3270
+csharp_sha: eeae8ba642e589f8e8a03ff875299a1356be2a86
+content_python_sha: 15edf035dc9c1d375f3fd9b6b1c36629a06a6c6d5d595f94ac3f8608586934de
+content_csharp_sha: 0025b1699b36bad909604ac5fdbb0d4e8711b0387f47c45df51d65694a770e00
+reason: 'Rebaseline apres fusion de main : contenu des jumeaux change sur main depuis
+  le fork (dispatch ai-01 09:10Z, CI Twin parity audit run 53278870702)'
+audit_kind: manual
