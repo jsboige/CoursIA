@@ -79,10 +79,10 @@ _NAME = re.compile(r"[A-Z][A-Za-z]+(?:-[A-Z][A-Za-z]+)*-\d+[a-z]?(?!\w)")  # un 
 _VOLATILE = re.compile(
     r"\b20\d\d-\d\d-\d\d(?:[T ]\d\d:\d\d(?::\d\d(?:\.\d+)?)?)?"
     r"|\b\d+\.\d+\.\d+\b"
-    r"|(?<=version)(?:\s*[:=])?\s*\d+(?:\.\d+)+\b"
+    r"|(?<=\bversion)(?:\s*[:=])?\s*\d+(?:\.\d+)+\b"
     r"|(?:(?<=seconds': )|(?<=time_ms': )|(?<=[a-z]{3}/s=))\d+(?:\.\d+)?(?:e[+-]?\d+)?"
     r"|(?<![\w.])\d+(?:[.,]\d+)?\s?(?:[kmg]i?)?(?:o|b|octets|bytes|it|tokens)/s\b"
-    r"|(?<![\w.])\d+(?:[.,]\d+)?(?:e-?\d+)?\s?(?-i:ms|[µu]s|ns|s|sec|secondes?|seconds?|min|minutes?)\b"
+    r"|(?<![\w.])(?![01]s)\d+(?:[.,]\d+)?(?:e-?\d+)?\s?(?-i:ms|[µu]s|ns|s(?!['’])|sec|secondes?|seconds?|min|minutes?)\b"
     r"|(?<![\w.])\d(?:\.\d+)?e-1[4-9]\b", re.I)
 _SPAN = re.compile(r"(?<!`)`([^`\n]+)`(?!`)")
 _LINK = re.compile(r"\]\(([^)\s]+)\)")

@@ -76,6 +76,12 @@ def test_une_unite_de_duree_s_ecrit_en_minuscules():
     assert tc.steady("8 S->T") == "8 S->T" and tc.steady("8 s, 3 ms, 2 secondes") == "<t>, <t>, <t>"
 
 
+def test_un_chiffre_au_pluriel_ou_une_elision_n_est_pas_une_duree():
+    for text in ("even number of 1s", "b*c/3 s'annule", "incomplete conversion: 3.192754"):
+        assert tc.steady(text) == text
+    assert tc.steady("1 s, 0.1s, 12s, version: 3.19") == "<t>, <t>, <t>, version<t>"
+
+
 def test_un_debit_mesure_peut_bouger_pas_une_vitesse_calculee():
     assert tc.steady("17.61 Mo/s, 20 tokens/s, portes/s=2.6e+08") == "<t>, <t>, portes/s=<t>"
     for computed in ("3100 bits/s", "300 m/s", "v en km/s=12", "4 it"):
