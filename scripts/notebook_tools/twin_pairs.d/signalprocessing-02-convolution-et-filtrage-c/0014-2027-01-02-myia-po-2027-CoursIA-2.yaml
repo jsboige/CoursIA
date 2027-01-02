@@ -1,0 +1,13 @@
+date: '2027-01-02'
+by: myia-po-2027:CoursIA-2
+python_sha: df0a34499d666036d212a45ba2563de6ad85f6ec
+csharp_sha: 8cc5f9beb115745c5f8d3cbd60ac5b5e5f732619
+content_python_sha: 921775840cd12b4ea2d1241a182c79f62f67a479a9e7c61a600acb9775e30416
+content_csharp_sha: f0624b5007f9631a7bcde293a40d9acc7bb4d213fa474c4778bdb055c19d42bd
+rust_sha: d43c2293dbdf5e24b03248e7babe5134159fc764
+content_rust_sha: 35f22a18fe8598a2cfadfbd6163209d3bda1ed7adab0c4b17cdf19aa3cbcb9ea
+reason: 'Relus les deux cotes: diff = renommage du titre ''Synthese'' en ''A retenir''
+  (corps identique) + cellule markdown ''Verifiez votre comprehension'' ajoutee en
+  fin ; aucune cellule de code ni sortie touchee. Finition #19297, parite semantique
+  preservee.'
+audit_kind: manual
