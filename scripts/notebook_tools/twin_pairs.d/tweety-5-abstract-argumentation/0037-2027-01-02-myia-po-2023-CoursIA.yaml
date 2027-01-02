@@ -1,0 +1,10 @@
+date: '2027-01-02'
+by: myia-po-2023:CoursIA
+python_sha: 99199ddfd8377ead2a5b90a89b260d8ca891d484
+csharp_sha: a39ea92753f7ff96c5d183acd2ba23879488ccc8
+content_python_sha: 7892553c9f6adde2f0a7e5c8a1c52ea79260eb86e9a9145b3ac4e5e63ee2b0b5
+content_csharp_sha: 0e349e9322ad4b7bc4c20deac279d1d3557592d2b16867f0b2933b0cf8a4d827
+reason: Retrait de deux references de cycle dans les commentaires C# seulement ; code
+  executable inchange, sorties reexecutees identiques a la base, Python inchange.
+  Les differences pedagogiques et le pont IKVM/JPype restent ceux du registre.
+audit_kind: manual
