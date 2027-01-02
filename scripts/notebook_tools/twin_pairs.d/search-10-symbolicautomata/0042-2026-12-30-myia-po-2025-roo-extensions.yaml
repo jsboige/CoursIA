@@ -1,0 +1,16 @@
+date: '2026-12-30'
+by: myia-po-2025:roo-extensions
+python_sha: 1f863f8a9c17c009945f26c6f874166790ab42b5
+csharp_sha: 6147da6fd0b0c30c36f7125d68252b685c89a28a
+content_python_sha: ac0a6fd843c64e81c1a8d3c70f56a0523cb3f9f34cd0eb71827912455a538f7c
+content_csharp_sha: b7cd082556c10497a83fd66a70bd49034a84d14a539cb27976f3da6a8aee7949
+rust_sha: c9caded32a639414e5fbdf9b692a418eb142408f
+content_rust_sha: 4305f745ad21f9b2ae43058ba0f86866688e7830d3191830818498c246c85051
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [Search-10-SymbolicAutomata-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb
+  (libellé « jumeau Rust », cellules 0,89) ; comparée exactement au blob attesté ad4c8ee5d043
+  / contenu 8641d16cff35 (attestation scripts/notebook_tools/twin_pairs.d/search-10-symbolicautomata/0041-2026-12-28-myia-po-2024-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
