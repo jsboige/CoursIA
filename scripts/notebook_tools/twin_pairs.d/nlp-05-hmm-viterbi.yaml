@@ -2,10 +2,12 @@
   family: NLP
   python: MyIA.AI.Notebooks/NLP/NLP-03-HMM-Viterbi-Python.ipynb
   csharp: MyIA.AI.Notebooks/NLP/NLP-03-HMM-Viterbi-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/NLP/NLP-03-HMM-Viterbi-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
-  bridge_verdict_reason: "Les calculs pédagogiques HMM sont réalisés dans chaque langage ; C# invoque les vrais témoins hmmlearn et NLTK via Python.NET."
+  bridge_verdict_reason: "Les calculs pédagogiques HMM sont réalisés dans chaque langage ; C# invoque les vrais témoins hmmlearn et NLTK via Python.NET. Côté Rust (evcxr) : bibliothèque standard seule, sans les bibliothèques importées par le jumeau Python (matplotlib, numpy)."
   known_differences:
     - "Python utilise NumPy et matplotlib ; C# emploie BCL et SVG statiques, avec Python.NET limité aux témoins hmmlearn et NLTK."
     - "Les trois exercices C# disposent de fixtures indépendantes ; la source Python est modifiée uniquement en Markdown."
     - "Le service Kernel Gateway (section 10, POST /nlp/viterbi) ne vit que dans le carnet Python : contrat historique du service en Python (tranche 5 de #35056), le jumeau C# enseigne la même matière sans endpoint."
+    - "2026-12-30 (myia-po-2025:roo-extensions, harnais nb_coder) : côté Rust ajouté, NLP-03-HMM-Viterbi-Rust.ipynb, 52 cellules dont 19 de code, toutes exécutées sous evcxr sans erreur. figures : matplotlib côté Python, SVG écrit à la main côté Rust (cellules 7, 12, 20, 26). bibliothèques Python remplacées par un calcul en bibliothèque standard Rust : matplotlib, numpy. conformité : 35 mesure(s) dans rust_conformance.d/nlp-03-hmm-viterbi.yaml. écarts et cellules non mesurées : c3: bannière d'environnement (versions) côté Python, non mesurée ; c7: figure côté Python, 4 ligne(s) de son texte mesurée(s) ; c12: figure côté Python, 8 ligne(s) de son texte mesurée(s) ; c20: figure côté Python, 7 ligne(s) de son texte mesurée(s) ; c26: figure côté Python, 3 ligne(s) de son texte mesurée(s) ; c29_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35721, Tolerances, cellule 29) : invariants : 3 lignes ; mêmes étiquettes dans le même ordre, hors la ou les lignes que la clause déclare différentes ; la cellule compare le résultat du carnet à celui d'une implémentation de référence écrite dans le carnet ; la bibliothèque tierce de la source n'est pas appelée ; l'écart annoncé reste de l'ordre de la précision machine ; « viterbi » = 0 ; c34_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35721, Tolerances, cellule 34) : invariants : 13 lignes ; suite dans rust_conformance.d/nlp-03-hmm-viterbi.yaml"
