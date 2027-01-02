@@ -1,7 +1,7 @@
 ---
 title: "CoursIA — Apprendre l'IA par la pratique"
 subtitle: "Notebooks interactifs couvrant l'ensemble du spectre de l'intelligence artificielle"
-description: "CoursIA = collection de notebooks Jupyter (Python, C# .NET Interactive, Lean 4) couvrant recherche, contraintes, théorie des jeux, probabilités, ML, GenAI, et trading algorithmique."
+description: "CoursIA = collection de notebooks Jupyter (Python, C# .NET Interactive, Rust, Lean 4) couvrant recherche, contraintes, théorie des jeux, probabilités, ML, GenAI, et trading algorithmique."
 toc: false
 ---
 
@@ -22,15 +22,16 @@ toc: false
 - **Probabilités & décision** — Infer.NET, PyMC, modèles graphiques, EVPI
 - **Machine learning** — ML.NET, PPO, Decision Transformer, GNN, LSTM
 - **IA générative multimodale** — ComfyUI, Qwen 2.5-VL, Semantic Kernel, Playwright-OWUI
-- **Trading algorithmique** — QuantConnect, 50+ stratégies, Sharpe/CAGR/MaxDD
+- **Trading algorithmique** — QuantConnect, stratégies et backtests, Sharpe/CAGR/MaxDD
 
-## Trois langages, une plateforme
+## Plusieurs langages, une plateforme
 
 | Langage | Usage | Outils |
 |---------|-------|--------|
 | **Python 3.10+** | ML, GenAI, probabilités, trading | Jupyter, Papermill, PyTorch, PyMC |
 | **C# / .NET 9** | Algorithmes, contraintes, raisonnement | .NET Interactive, ML.NET, Semantic Kernel |
 | **Lean 4** | Preuves formelles, vérification | Lake, Mathlib, REPL |
+| **Rust** | Algorithmes et simulations | Jupyter, evcxr, crates spécialisées |
 
 ## Structure du dépôt
 
@@ -43,7 +44,9 @@ MyIA.AI.Notebooks/         # Séries pédagogiques par thème
   GenAI/                   # IA générative multimodale (image, audio, texte, Semantic Kernel, Vibe Coding)
   Probas/                  # Probabilités (Infer.NET, PyMC)
   SymbolicAI/              # Lean, Tweety, SemanticWeb, Planning
-  QuantConnect/            # Trading algorithmique (105 notebooks + 50 stratégies)
+  QuantConnect/            # Trading algorithmique
+  SciencesCalcul/          # Mathématiques, physique et informatique
+  NLP/                     # Traitement automatique des langues
   CaseStudies/             # Études de cas transverses
   IIT/                     # Integrated Information Theory (PyPhi)
   cross-series/            # Applications transverses multi-domaines (Python)

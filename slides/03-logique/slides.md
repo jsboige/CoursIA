@@ -296,6 +296,8 @@ layout: default
 
 *Notebooks : [Tweety-02-Basic-Logics-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02-Basic-Logics-Python.ipynb) (propositionnelle et premier ordre) · [Tweety-03-Advanced-Logics-CSharp](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-CSharp.ipynb) (description, modale, QBF, conditionnelle) · [Lean-01-Setup-Lean-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-01-Setup-Lean-Python.ipynb) (ordre superieur).*
 
+*Autres familles : **polyvalentes** (plus de deux valeurs de vérité), **probabilistes** (degrés de croyance), **floues** (degrés de vérité), **temporelles** (le temps), **non-monotones** (conclusion révisable).*
+
 ---
 layout: section
 ---
@@ -458,7 +460,10 @@ class: fig
 </div>
 
 <template #visual>
+<figure class="m-0">
 <img src="./images/img_011.png" alt="Équivalences logiques — Russell et Norvig, AIMA 4e édition, figure 7.11" />
+<figcaption class="text-xs text-slate-500 mt-1 leading-snug">Équivalences standards, nommées en français (la figure est en anglais) : commutativité et associativité de ET et de OU · élimination de la double négation · contraposition (A =&gt; B) ≡ (NON B =&gt; NON A) · élimination de l'implication (A =&gt; B) ≡ (NON A OU B) · élimination du biconditionnel · lois de De Morgan : NON(A ET B) ≡ (NON A OU NON B) et NON(A OU B) ≡ (NON A ET NON B) · distributivité de ET sur OU et de OU sur ET.</figcaption>
+</figure>
 </template>
 
 </TeachingStep>
@@ -478,6 +483,10 @@ layout: default
 
 - Au plus un litteral positif: P OU NON Q1 OU ... OU NON Qm
 - Equivaut a: (Q1 ET Q2 ET ... ET Qm) => P
+
+## Clause de but
+
+- Clause sans litteral positif (tous les litteraux sont negatifs), utilisee comme requete
 
 ## Règle de resolution
 
@@ -504,6 +513,11 @@ class: fig
 3. Appliquer la resolution jusqu'a obtenir la clause vide (contradiction) ou ne plus pouvoir progresser
 
 **Résultat** : si la clause vide est derivee, alors KB |= alpha (preuve par refutation).
+
+## Reductio ad absurdum
+
+- Pour prouver alpha, on suppose NON alpha et on derive une contradiction : c'est la preuve par refutation
+- A => B s'ecrit NON(A ET NON B)
 
 <template #visual>
 <img src="./images/img_015.png" alt="Pseudocode PL-RESOLUTION : clauses de KB et de NON alpha, résolution par paires jusqu'à la clause vide ou point fixe — Russell et Norvig, AIMA 3e édition, figure 7.12 (p. 255) : le nom PL-RESOLUTION est celui de l'édition 3 (PL-RESOLVE en édition 4)" />
@@ -625,7 +639,7 @@ class: fig
 
 </TeachingStep>
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb" target="_blank" rel="noopener">Z3-Python-01-Introduction</a> (SAT et SMT par API) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-QBF-CSharp.ipynb" target="_blank" rel="noopener">Tweety-03-QBF-CSharp</a> (quantification booleenne).</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-01-Introduction-Python.ipynb" target="_blank" rel="noopener">Z3-Python-01-Introduction</a> (SAT et SMT par API) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-QBF-CSharp.ipynb" target="_blank" rel="noopener">Tweety-03-QBF-CSharp</a> (quantification booleenne).</p>
 
 ---
 layout: default
@@ -647,7 +661,7 @@ layout: default
 - Verification de protocoles
 - Model checking
 
-*Notebooks : [App-23-PRESENT-Differential-Cryptanalysis-SAT-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptanalysis-SAT-Python.ipynb) (cryptanalyse ramenee a SAT) · [Z3-Python-14-BitVectors-Overflow](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-14-BitVectors-Overflow-Python.ipynb) (arithmetique machine, verification de code).*
+*Notebooks : [App-23-PRESENT-Differential-Cryptanalysis-SAT-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptanalysis-SAT-Python.ipynb) (cryptanalyse ramenee a SAT) · [Z3-Python-14-BitVectors-Overflow](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-14-BitVectors-Overflow-Python.ipynb) (arithmetique machine, verification de code).*
 
 ---
 layout: default
@@ -676,7 +690,7 @@ class: fig
 
 </TeachingStep>
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb" target="_blank" rel="noopener">Linq2Z3-14-Optimize-MaxSAT-CSharp</a> (relachement vers MaxSAT) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-Python.ipynb" target="_blank" rel="noopener">Tweety-04-Belief-Revision-Python</a> (MaxSAT et incoherence).</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb" target="_blank" rel="noopener">Linq2Z3-14-Optimize-MaxSAT-CSharp</a> (relachement vers MaxSAT) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-Python.ipynb" target="_blank" rel="noopener">Tweety-04-Belief-Revision-Python</a> (MaxSAT et incoherence).</p>
 
 ---
 class: nb-map nb-k96
@@ -688,17 +702,17 @@ class: nb-map nb-k96
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Premiers pas</p><p class="nb-what">Variables, contraintes, <code>check()</code> et <code>model()</code> : satisfaisable ou non, et avec quel témoin.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb" target="_blank" rel="noopener">Z3-01 Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-CSharp.ipynb" target="_blank" rel="noopener">Z3-01 C#</a></p></div>
+<div class="nb-card"><p class="nb-step">Premiers pas</p><p class="nb-what">Variables, contraintes, <code>check()</code> et <code>model()</code> : satisfaisable ou non, et avec quel témoin.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-01-Introduction-Python.ipynb" target="_blank" rel="noopener">Z3-01 Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-01-Introduction-CSharp.ipynb" target="_blank" rel="noopener">Z3-01 C#</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Des règles aux contraintes</p><p class="nb-what">Sudoku, énigme d’Einstein : traduire des règles en contraintes et laisser le solveur propager.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-02-Sudoku-Python.ipynb" target="_blank" rel="noopener">Z3-02-Sudoku</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-09-Enigme-Einstein-Python.ipynb" target="_blank" rel="noopener">Z3-09-Einstein</a></p></div>
+<div class="nb-card"><p class="nb-step">Des règles aux contraintes</p><p class="nb-what">Sudoku, énigme d’Einstein : traduire des règles en contraintes et laisser le solveur propager.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-02-Sudoku-Python.ipynb" target="_blank" rel="noopener">Z3-02-Sudoku</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-09-Enigme-Einstein-Python.ipynb" target="_blank" rel="noopener">Z3-09-Einstein</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Tactiques et théories</p><p class="nb-what">Bit-vecteurs, tableaux, chaînes : choisir la théorie et la stratégie de résolution.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-03-Tactics-Python.ipynb" target="_blank" rel="noopener">Z3-03-Tactics</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-04-Strings-Regex-Python.ipynb" target="_blank" rel="noopener">Z3-04-Strings</a></p></div>
+<div class="nb-card"><p class="nb-step">Tactiques et théories</p><p class="nb-what">Bit-vecteurs, tableaux, chaînes : choisir la théorie et la stratégie de résolution.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-03-Tactics-Python.ipynb" target="_blank" rel="noopener">Z3-03-Tactics</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-04-Strings-Regex-Python.ipynb" target="_blank" rel="noopener">Z3-04-Strings</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Prouver par réfutation</p><p class="nb-what">Une propriété est valide si sa négation est insatisfaisable : le solveur devient prouveur.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-05-Quantifiers-Proofs-Python.ipynb" target="_blank" rel="noopener">Z3-05-Quantifiers-Proofs</a></p></div>
+<div class="nb-card"><p class="nb-step">Prouver par réfutation</p><p class="nb-what">Une propriété est valide si sa négation est insatisfaisable : le solveur devient prouveur.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-05-Quantifiers-Proofs-Python.ipynb" target="_blank" rel="noopener">Z3-05-Quantifiers-Proofs</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Expliquer l’échec</p><p class="nb-what">Un noyau d’insatisfiabilité désigne les contraintes incompatibles entre elles.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-Python.ipynb" target="_blank" rel="noopener">Z3-13-UnsatCores</a></p></div>
+<div class="nb-card"><p class="nb-step">Expliquer l’échec</p><p class="nb-what">Un noyau d’insatisfiabilité désigne les contraintes incompatibles entre elles.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-13-UnsatCores-Python.ipynb" target="_blank" rel="noopener">Z3-13-UnsatCores</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Optimiser</p><p class="nb-what">Contraintes molles et MaxSAT : de « existe-t-il ? » à « quelle est la meilleure ? ».</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-06-Advanced-Optimization-Python.ipynb" target="_blank" rel="noopener">Z3-06-Optimization</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb" target="_blank" rel="noopener">Linq2Z3-14-Optimize-MaxSAT-CSharp</a></p></div>
+<div class="nb-card"><p class="nb-step">Optimiser</p><p class="nb-what">Contraintes molles et MaxSAT : de « existe-t-il ? » à « quelle est la meilleure ? ».</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-06-Advanced-Optimization-Python.ipynb" target="_blank" rel="noopener">Z3-06-Optimization</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb" target="_blank" rel="noopener">Linq2Z3-14-Optimize-MaxSAT-CSharp</a></p></div>
 
 </div>
 
@@ -726,13 +740,13 @@ class: nb-concept nb-center nb-k90
 
 <p class="nb-foot"><strong>À observer.</strong> Ajoutez la contrainte anti-diagonale de l’exercice 1 : combien de lignes de modèle faut-il changer, et l’algorithme, lui, change-t-il ?</p>
 
-<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-02-Sudoku-Python.ipynb" target="_blank" rel="noopener">Z3-02-Sudoku-Python.ipynb</a>.</p>
+<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-02-Sudoku-Python.ipynb" target="_blank" rel="noopener">Z3-02-Sudoku-Python.ipynb</a>.</p>
 
 ---
 layout: default
 ---
 
-# Agents fondes sur la logique propositionnelle (1/2)
+# Agents fondes sur la logique propositionnelle (1/3)
 
 ## Etat actuel du monde (cf Wumpus)
 
@@ -759,7 +773,7 @@ class: fig
 ---
 
 
-# Agents fondes sur la logique propositionnelle (2/2)
+# Agents fondes sur la logique propositionnelle (2/3)
 
 <TeachingStep placement="end" size="lg">
 
@@ -874,6 +888,7 @@ layout: default
 
 ## Logique du premier ordre
 
+- Modelise le monde en termes d'objets, de proprietes, de relations et de fonctions
 - Permet d'exprimer des generalites
 - "Pour tout x, s'il y a du Wumpus en x, alors il y a une odeur dans toutes les cases adjacentes"
 - Une seule formule pour toutes les cases
@@ -1233,7 +1248,7 @@ layout: default
 layout: default
 ---
 
-# Sémantique de la logique du premier ordre (details)
+# Sémantique de la logique du premier ordre (1/2)
 
 ## Transposition dans le monde
 
@@ -1455,7 +1470,7 @@ h2 { margin-top: 0.3em !important; margin-bottom: 0.1em !important; }
 - Substitution: &#123;x/Jean&#125;
 - Resolvante: (Q(Jean) OU R(y))
 
-*Notebooks : [Tweety-02c-FOL-CSharp](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02c-FOL-CSharp.ipynb) (FOL avec EProver) · [Z3-Python-05-Quantifiers-Proofs](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-05-Quantifiers-Proofs-Python.ipynb) (quantificateurs et preuves).*
+*Notebooks : [Tweety-02c-FOL-CSharp](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02c-FOL-CSharp.ipynb) (FOL avec EProver) · [Z3-Python-05-Quantifiers-Proofs](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-05-Quantifiers-Proofs-Python.ipynb) (quantificateurs et preuves).*
 
 ---
 layout: default
@@ -1570,7 +1585,7 @@ layout: default
   - Noeuds = arguments
   - Aretes = attaques
 - Notion d'ensembles stables / extensions (pas d'attaques internes)
-- Exemple : si A attaque B et B attaque C, alors {A, C} est une extension stable
+- Exemple : si A attaque B et B attaque C, alors \{A, C\} est une extension stable
 
 ---
 layout: default
@@ -1710,7 +1725,7 @@ layout: default
 - **Optimiseurs / solveurs** : MSF, OR-Tools
 - **Exemple** : Linq To Z3
 
-*Notebooks : [Z3-Python-01-Introduction](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb) · [Z3-Python-01b-Style-Declaratif-Linq](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb) (le style declaratif Linq To Z3) · [Z3-Python-06-Advanced-Optimization](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-06-Advanced-Optimization-Python.ipynb) (optimiseurs).*
+*Notebooks : [Z3-Python-01-Introduction](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-01-Introduction-Python.ipynb) · [Z3-Python-01b-Style-Declaratif-Linq](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-01b-Style-Declaratif-Linq-Python.ipynb) (le style declaratif Linq To Z3) · [Z3-Python-06-Advanced-Optimization](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-06-Advanced-Optimization-Python.ipynb) (optimiseurs).*
 
 ---
 layout: default
@@ -1740,13 +1755,13 @@ h2 { margin-top: 0.3em !important; margin-bottom: 0.1em !important; }
 - Debloquer une configuration industrielle : le solveur dit UNSAT, quelle contrainte relacher ?
 - Revision des croyances : quelle croyance retirer pour rester coherent (postulats AGM)
 
-*Notebooks : [Z3-13-UnsatCores-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-Python.ipynb) (noyaux d'insatisfiabilite) · [Z3-13b-UnsatCores-MUS-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13b-UnsatCores-MUS-Python.ipynb) (MUS par deletion-based) · [Linq2Z3-17-Unsat-Cores-CSharp](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-17-Unsat-Cores-CSharp.ipynb) · [Tweety-04-Belief-Revision-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-Python.ipynb) (MUS, MCS, dualite).*
+*Notebooks : [Z3-13-UnsatCores-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-13-UnsatCores-Python.ipynb) (noyaux d'insatisfiabilite) · [Z3-13b-UnsatCores-MUS-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-13b-UnsatCores-MUS-Python.ipynb) (MUS par deletion-based) · [Linq2Z3-17-Unsat-Cores-CSharp](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-17-Unsat-Cores-CSharp.ipynb) · [Tweety-04-Belief-Revision-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-Python.ipynb) (MUS, MCS, dualite).*
 
 ---
 layout: default
 ---
 
-# Agents a base de connaissance (1/2)
+# Agents a base de connaissance (1/3)
 
 ## 3 architectures (par ordre de complexite)
 
@@ -1762,7 +1777,7 @@ layout: default
 class: fig
 ---
 
-# Agents a base de connaissance (2/2)
+# Agents a base de connaissance (2/3)
 
 <TeachingStep placement="end" size="lg">
 
@@ -2141,7 +2156,7 @@ layout: default
 - Variables: Action unique pour chaque étape, Fluent
 - Contraintes: decrivent les effets + etat initial et but
 
-*Notebooks : [Planners-07-OR-Tools-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Planners/03-Advanced/Planners-07-OR-Tools-Python.ipynb) (planification par contraintes) · [Z3-Python-08-Ordonnancement](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-08-Ordonnancement-Python.ipynb) (planning vers scheduling) · [Linq2Z3-11-Job-Shop-Scheduling-CSharp](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb).*
+*Notebooks : [Planners-07-OR-Tools-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Planners/03-Advanced/Planners-07-OR-Tools-Python.ipynb) (planification par contraintes) · [Z3-Python-08-Ordonnancement](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-08-Ordonnancement-Python.ipynb) (planning vers scheduling) · [Linq2Z3-11-Job-Shop-Scheduling-CSharp](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb).*
 
 ---
 layout: default

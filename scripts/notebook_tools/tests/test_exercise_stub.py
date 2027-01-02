@@ -165,3 +165,58 @@ class TestCodeOnly:
     def test_unclosed_literal_or_block_comment_keeps_remainder_visible(self, src):
         assert "sorry" in code_only(src)
         assert is_exercise_stub(src) is True
+
+
+# ---------------------------------------------------------------------------
+# Nested Lean block comments (#34815, remontee de revue sur #34870)
+# ---------------------------------------------------------------------------
+
+class TestNestedLeanBlockComments:
+    """A Lean block comment nests: `/-` opens, `-/` closes the INNERMOST one.
+    Reading the block with `src.find("-/", i + 2)` stopped at the first
+    closing, so `/- a /- b -/ sorry -/` reopened the `sorry` as code and a
+    cell quoting a skeleton became an exercise stub -- a false positive of
+    the class (h) HIGH finding of `scan_solution_leak()`.
+    """
+
+    @pytest.mark.parametrize("label,src", [
+        ("depth 2", "/- a /- b -/ sorry -/\nint x = 1;"),
+        ("depth 3", "/- a /- b /- c -/ sorry -/ -/\nint x = 1;"),
+        ("doc comment", "/-! notice\n  /- interne : sorry -/\n  suite -/\nint x = 1;"),
+        ("nested with apostrophe", "/- l'énoncé /- c'est fini -/ sorry -/\nint x = 1;"),
+    ])
+    def test_nested_comment_hides_its_placeholder(self, label, src):
+        assert "sorry" not in code_only(src), label
+        assert is_exercise_stub(src) is False, label
+
+    def test_placeholder_after_the_outer_closing_is_still_seen(self):
+        src = ("/- a /- b -/ sorry -/\n"
+               "theorem t : True := by\n  sorry\n")
+        out = code_only(src)
+        assert "sorry" in out
+        assert "-/" not in out
+        assert is_exercise_stub(src) is True
+
+    def test_unclosed_nested_comment_keeps_the_remainder_visible(self):
+        # The outer block is still open at the end of the source: malformed
+        # source must not hide a `sorry`, as for a non-nested unclosed block.
+        src = "/- a /- b -/\nsorry\n"
+        assert "sorry" in code_only(src)
+        assert is_exercise_stub(src) is True
+
+    @pytest.mark.parametrize("label,src", [
+        ("plain", "/- une mention : sorry dans un commentaire -/\nint x = 1;"),
+        ("multiline", "/-\n  /- sorry -/\n  suite\n-/\nint x = 1;"),
+    ])
+    def test_non_nested_block_comment_is_unchanged(self, label, src):
+        assert "sorry" not in code_only(src), label
+        assert is_exercise_stub(src) is False, label
+
+    def test_csharp_block_comment_does_not_nest(self):
+        # `/* ... */` closes on the FIRST `*/` in C#: a `/` inside it is not
+        # an opener, and the code after the closing stays visible.
+        src = "/* mention /- sorry */\nsorry\n"
+        out = code_only(src)
+        assert "mention" not in out
+        assert "sorry" in out
+        assert is_exercise_stub(src) is True

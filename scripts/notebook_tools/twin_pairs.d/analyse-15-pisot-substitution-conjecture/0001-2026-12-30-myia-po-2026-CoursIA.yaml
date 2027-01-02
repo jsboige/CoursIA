@@ -1,0 +1,24 @@
+date: '2026-12-30'
+by: myia-po-2026:CoursIA
+python_sha: 058a93909c26ed067bda62aff75e90a3d8eccc14
+content_python_sha: a8c2b4a45fcec65c469bc85e2cddc2f6d443d02f2da2fe2c34d252e327a8200c
+rust_sha: c2d74102b059db5d8908114c6dcd4aed4ed1d2a4
+content_rust_sha: d7213f8f71d8ee5f77771e0a96ce9e7629aa05e378c94b088755b164dd1b85f4
+reason: 'PR #35433 (tranche Analyse, #29533, deplacement de la sous-serie vers SciencesCalcul/Mathematiques/Analyse/)
+  : attestation due par l''inscription de la cle rust au registre des jumeaux, emise
+  apres le commit des fiches et de la fusion de main, en derniere operation (cf #8957).
+  Fiche nouvelle (new-pair, parite semantique) : le portage ANALYSE-15-Pisot-Substitution-Conjecture-Rust
+  suit son jumeau Python au nouveau chemin. Audit firsthand : plan de 37 cellules
+  identique (9 de code, 0 erreur sous evcxr) ; sorties identiques sur les 9 cellules
+  de code, lignes vides pres (88 lignes non vides) ; 9 mesures de conformite OK ;
+  aucun jumeau C# ; markdown : 6 cellules differentes sur 28 (0, 1, 9, 15, 28, 36)
+  -- navigation et liens de portage, prerequis et module memoire (BIBLIOGRAPHY_V020)
+  adaptes aux types Rust, et provenance bibliographique : le cote Rust dit les pieces
+  archivees au gisement Bibliographie IA et lues depuis la copie archivee, le cote
+  Python dit citees avec leurs adresses publiques et relues depuis une copie locale
+  ; gisement verifie present (rayon Analysis : Nakaishi, Berthe-Yassawi, Liu-Liu ;
+  rayon Symbolic/Automated Theorem Proving and Lean : trois fichiers Pisot de RavelLeanLib),
+  l''enonce Python est plus ancien, ecart signale hors de cette PR ; les 22 autres
+  cellules markdown ne different que par le saut de ligne final absent cote Rust.
+  Aucune difference de code executable ni de sortie.'
+audit_kind: manual

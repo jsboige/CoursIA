@@ -1,0 +1,11 @@
+- name: "LANGLANDS-01-formes-modulaires-sl2z-hecke"
+  family: "SciencesCalcul/Mathematiques/Langlands"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Rust.ipynb
+  parity_level: semantic
+  known_differences:
+    - "2026-12-30 (myia-ai-01:vllm, #36041) : portage Rust std du carnet LANGLANDS-01 (38 cellules dont 12 de code, 0 erreur, 3 cellules d'exercice en stub, deux figures SVG tracees a la main, 6025 et 6090 caracteres). Le lac `hecke_lean` est lu depuis le dossier courant (cellule 27) ; apres le constat mineur du critique, le repli de `trouve_lake` echoue avec le message de la source (`panic!(\"hecke_lean introuvable\")`), et la cellule corrigee a ete rejouee dans un noyau `rust` neuf : ses 49 blocs de flux sont egaux, bloc par bloc, a ceux qui sont commites. Les valeurs imprimees sont celles de la source (porte `rust-conformance` : conforme, 0 divergence)."
+  engines:
+    python: {engine: "matplotlib, numpy", entry: "matplotlib.pyplot, numpy.linspace"}
+    rust: {engine: "bibliotheque standard Rust", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+  implementation_independence: distinct-engines

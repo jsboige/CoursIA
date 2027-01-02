@@ -9,7 +9,7 @@ Une pièce a produit davantage de piles que de faces : quelle gamme de biais res
 Pour [choisir sa vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture), partez de la question que vous voulez résoudre.
 
 - Vous découvrez : suivez les numéros du parcours, à partir de la pièce biaisée.
-- Vous creusez un palier : ouvrez 02b pour un diagnostic ou l'instrumentation après 11 pour mesurer le temps de calcul ; après 13 et 16, le capstone confronte les filtres des deux carnets sur un cadre commun.
+- Vous creusez un palier : ouvrez 02b pour un diagnostic, 07b pour le cœur analytique de TrueSkill ou l'instrumentation après 11 pour mesurer le temps de calcul ; après 13 et 16, le capstone confronte les filtres des deux carnets sur un cadre commun.
 - Vous cherchez la recherche en cours : essayez le problème inverse de percolation après les modèles hiérarchiques.
 
 ## Parcours principal — licence et master
@@ -29,11 +29,11 @@ Pour [choisir sa vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
 | 06 | [Évaluer une compétence](PyMC-06-Skills-IRT-Python.ipynb) | Séparer difficulté de la question et aptitude de l’élève ; interpréter une réussite sans confondre les deux paramètres. | Master | — |
-| 07 | [Classer des joueurs](PyMC-07-TrueSkill-Python.ipynb) | Après un match, réviser à la fois le niveau estimé et son incertitude ; un débutant et un vétéran ne reçoivent pas la même correction. | Master | — |
+| 07 | [Classer des joueurs](PyMC-07-TrueSkill-Python.ipynb) | Après un match, réviser à la fois le niveau estimé et son incertitude ; un débutant et un vétéran ne reçoivent pas la même correction. | Master | [Formes fermées](PyMC-07b-TrueSkill-Formules-Fermees-Python.ipynb) |
 | 08 | [Classifier](PyMC-08-Classification-Python.ipynb) | Transformer un score latent en probabilité, puis vérifier si les fréquences observées correspondent aux probabilités annoncées. | Master | — |
 | 09 | [Choisir un modèle](PyMC-09-Model-Selection-Python.ipynb) | Comparer les performances prédictives avec LOO, puis vérifier ce que les simulations du modèle reproduisent réellement. | Master | — |
 | 10 | [Extraire des thèmes](PyMC-10-Topic-Models-Python.ipynb) | Relier documents, thèmes et mots ; étudier comment les lois a priori influencent les thèmes que l’on peut distinguer. | Master | — |
-| 11 | [Partager entre groupes](PyMC-11-Modeles-Hierarchiques-Python.ipynb) | Entre une moyenne commune et une moyenne indépendante par groupe, le partage partiel ramène davantage les groupes peu observés vers la population. | Master | [Instrumentation](PyMC-Observabilite-OTel.ipynb) |
+| 11 | [Partager entre groupes](PyMC-11-Modeles-Hierarchiques-Python.ipynb) | Entre une moyenne commune et une moyenne indépendante par groupe, le partage partiel ramène davantage les groupes peu observés vers la population. | Master | [Instrumentation](PyMC-11b-Observabilite-OTel-Python.ipynb) |
 | 12 | [Agréger des annotations](PyMC-12-Crowdsourcing-Python.ipynb) | Comparer le vote majoritaire à une estimation qui apprend la fiabilité des annotateurs en même temps que les étiquettes. | Master | — |
 
 ### Exploiter une structure temporelle ou spatiale — master
@@ -57,9 +57,13 @@ Dans [le diagnostic des modèles](PyMC-02b-Debugging-Python.ipynb), une loi a pr
 
 Les quatre chaînes se superposent sans tendance visible. Les traits noirs, en bas, marquent les tirages divergents ; leur nombre se lit dans la sortie de l'échantillonneur.
 
+### Autour de 07 : le cœur analytique de TrueSkill
+
+[Les formes fermées de TrueSkill](PyMC-07b-TrueSkill-Formules-Fermees-Python.ipynb) isolent le cœur analytique du classement. La comparaison « l'un gagne » est une troncature de gaussienne ; l'Expectation Propagation la projette sur la meilleure gaussienne avec les fonctions $V(t)$ et $W(t)$. Sur un duel à priors égaux, la cellule numérique fait passer $\sigma$ de 8,33 à 7,19 en $O(1)$. Le terme de dynamique $\tau^2$, qui fait remonter l'incertitude d'un joueur inactif, y est décrit sans être calculé. Ce carnet n'a pas de jumeau C# : la paire `Probas-7b TrueSkill Formules Fermees` du registre twin relie les deux carnets `Infer-07b` de la série Infer.
+
 ### Autour de 11 : partager les observations sans confondre les groupes
 
-Écrire `θ = μ + σ z` avec `z` gaussien standard permet de faire varier l'écart d'un groupe sur une échelle indépendante de `σ`. Cette paramétrisation non centrée évite le « funnel de Neal », l'entonnoir que révèlent les divergences du modèle centré quand `σ` devient petit ; elle aide lorsque les données renseignent peu chaque groupe. [L'instrumentation OpenTelemetry](PyMC-Observabilite-OTel.ipynb) reprend le modèle hiérarchique pour séparer compilation et échantillonnage ; la durée d'une exécution ne mesure pas la qualité des tirages.
+Écrire `θ = μ + σ z` avec `z` gaussien standard permet de faire varier l'écart d'un groupe sur une échelle indépendante de `σ`. Cette paramétrisation non centrée évite le « funnel de Neal », l'entonnoir que révèlent les divergences du modèle centré quand `σ` devient petit ; elle aide lorsque les données renseignent peu chaque groupe. [L'instrumentation OpenTelemetry](PyMC-11b-Observabilite-OTel-Python.ipynb) reprend le modèle hiérarchique pour séparer compilation et échantillonnage ; la durée d'une exécution ne mesure pas la qualité des tirages.
 
 ### Autour de 13 et 16 : le même cadre pour un état discret et un état continu
 

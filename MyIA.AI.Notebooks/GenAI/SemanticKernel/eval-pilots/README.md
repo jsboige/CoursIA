@@ -90,7 +90,7 @@ Les versions du tableau sont celles des essais conservés. Une exception : la tr
 
 T1, T2 et T3 ont aussi été rejoués avec Semantic Kernel 1.48.0 et Google ADK 2.17.1. Leurs sorties sont conservées à part ([T1](traces/out-T1-process-sk-1.48.0.txt), [T2](traces/out-T2-handoff-sk-1.48.0.txt), [T3](traces/out-T3-adk-2.17.1.txt)) et la [référence](#référence--conditions-de-mesure-et-commandes) en donne les commandes.
 
-Les pilotes à modèle utilisent par défaut `gpt-4o-mini`. Avant tout appel, vérifiez le service destinataire et la source de la clé. Pour T2, T4, T5, T7 et T8, les scripts consultent `.secrets/master.env` à la racine du dépôt. En son absence, ils cherchent `OPENAI_API_KEY` dans l’environnement. T3 suit la même règle, mais depuis son dossier actuel il cherche le fichier un niveau au-dessus du dépôt (#34800) : donnez-lui la clé par la variable d’environnement. Gardez ces valeurs hors des commandes partagées.
+Les pilotes à modèle utilisent par défaut `gpt-4o-mini`. Avant tout appel, vérifiez le service destinataire et la source de la clé. Les scripts T2, T4, T5, T7, T8 et T3 consultent `.secrets/master.env` à la racine du dépôt : T3, depuis ce dossier, remonte jusqu’à la racine comme les autres. En son absence, ils cherchent `OPENAI_API_KEY` dans l’environnement. Gardez ces valeurs hors des commandes partagées.
 
 T2 et T4 fixent explicitement la température à zéro. Dans T5, le commentaire annonce cette condition, mais le script ne passe pas explicitement ce réglage au client. Distinguez les paramètres vérifiables des intentions du protocole. Même à température nulle, des tours et des décisions identiques peuvent s’accompagner de textes différents.
 
@@ -98,7 +98,7 @@ T2 et T4 fixent explicitement la température à zéro. Dans T5, le commentaire 
 
 - **Destination et accès.** Vérifiez ensemble `PILOT_BASE_URL`, `PILOT_MODEL` et `PILOT_API_KEY`. Les trois scripts prennent d’abord la clé dédiée. À défaut, ils cherchent `OPENAI_API_KEY` dans `.secrets/master.env` à la racine du dépôt. Ils consultent la variable d’environnement générale si le fichier manque. Pour un autre service, fournissez toujours une clé dédiée à cette destination.
 - **Entrée.** `PILOT_CHARGE` désigne le fichier à lire. Par défaut, les pilotes prennent l’extrait témoin. Après l’extraction ci-dessus, `export PILOT_CHARGE="$essai/charge.md"` sélectionne la copie dans ce terminal.
-- **Génération.** `PILOT_MAX_TOKENS` vaut 400 par défaut et `PILOT_PROBE_TOKENS` vaut 16 pour les sondes. Déclarez une éventuelle graine avec `PILOT_SEED`. Seul P1 transmet aujourd’hui `PILOT_PROBE_TOKENS` et `PILOT_SEED` à ses appels ; P2 et P3 les lisent sans s’en servir (#34800). Un budget trop bas peut laisser un modèle de raisonnement sans texte final.
+- **Génération.** `PILOT_MAX_TOKENS` vaut 400 par défaut et `PILOT_PROBE_TOKENS` vaut 16 pour les sondes. Déclarez une éventuelle graine avec `PILOT_SEED`. Les trois pilotes transmettent `PILOT_PROBE_TOKENS` et `PILOT_SEED` à leurs appels : P2 les passe en `max_tokens` des sondes et en option `seed`, P3 en budget de sondes et en graine. Un budget trop bas peut laisser un modèle de raisonnement sans texte final.
 
 Exécutez `python sk_distillation_pilot.py`, `python maf_distillation_pilot.py` et `python adk_distillation_pilot.py`, chacun dans son environnement. Les scripts actuels impriment une ligne `MESURES:` à la fin d’une mesure réussie, juste avant la ligne `PILOT OK`. Les trois traces du texte long la portent, les quatre traces du texte court non. Comparez les appels, les tours, la décision et la latence. Pour les jetons, `n/d` signifie que la valeur manque. Ne lui attribuez pas la valeur zéro.
 
@@ -160,9 +160,8 @@ Interpréteur `py -3.11` (semantic_kernel 1.41.3). La clé OpenAI est lue dans
 `.secrets/master.env` — jamais affichée. Quand `master.env` est **absent** du poste,
 les pilotes T2 et T3 **replient sur la variable d'environnement `OPENAI_API_KEY`**
 (mesuré : `MASTER_ENV` introuvable → repli sur `os.getenv`), sans jamais l'afficher.
-Depuis son déplacement dans `ML/OrchestrationAgents/eval-pilots/`, T3 cherche
-`master.env` un niveau au-dessus du dépôt (#34800) : pour lui, la clé passe par la
-variable d'environnement.
+Les deux remontent depuis ce dossier jusqu'à la racine du dépôt, là où le fichier
+vit.
 
 Les commandes de cette page sont écrites pour Windows. Sous Linux et macOS :
 
@@ -255,10 +254,9 @@ le modèle effectifs** — la trace est auto-portante, donc rejouable.
 | `PILOT_PROBE_TOKENS` | jetons max des sondes | `16` |
 | `PILOT_SEED` | graine (fixée pour la mesure) | aucune |
 
-Deux précisions lues dans le code (#34800). Sans `PILOT_API_KEY`, la variable
+Deux précisions lues dans le code. Sans `PILOT_API_KEY`, la variable
 d'environnement `OPENAI_API_KEY` n'est consultée que si `.secrets/master.env` manque.
-Et seul P1 transmet `PILOT_PROBE_TOKENS` et `PILOT_SEED` à ses appels : P2 et P3 les
-lisent sans s'en servir.
+Et les trois pilotes transmettent `PILOT_PROBE_TOKENS` et `PILOT_SEED` à leurs appels.
 
 La **charge réelle** se fabrique avec `build_real_charge.py`, qui extrait une
 section du carnet **vivant** (markdown + code + sorties) et écrit sa provenance

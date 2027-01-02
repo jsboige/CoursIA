@@ -63,7 +63,7 @@ préprint : non validé par les pairs, v1.
 - **`COURSE-BUSY-BEAVER.md`** (même dossier) porte la ligne « grands
   cardinaux » et l'indépendance de BB(n) à ZFC. L'article ne parle pas de
   calculabilité : aucune borne du dossier ne bouge.
-- **`MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-46-Conjecture-De-Vaught-Python.ipynb`**,
+- **`MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/VERIF-10-Conjecture-De-Vaught-Python.ipynb`**,
   cellule 1, distingue ce qui tombe sous l'hypothèse du continu et sans elle
   (formulation cardinale contre formulation « ensemble parfait » de la
   conjecture de Vaught). C'est l'axiome V = Ultimate-L qui implique CH, pas

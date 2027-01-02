@@ -1,0 +1,13 @@
+date: '2026-12-28'
+by: myia-po-2026:CoursIA-2
+python_sha: 9304fe842fb6da135341416220f17775a39a89ec
+csharp_sha: 4fb7e20db2323f038b461ec31165f7c266745774
+content_python_sha: bb60181160cd5f99dfc20ecbad20a974b4a70801912e3407692bc25a4f5fd07a
+content_csharp_sha: 4d0a6d9abd7c744c586b9b6038a651cfd45f03bf98cd159de1b5352c2e6eec11
+rust_sha: c85ccf48800dfb673040d3211a605a035e131782
+content_rust_sha: 9a649832aeb5ce72422da5e3c9f773df537d6d2c88b2fd988074f949401307bc
+reason: 'retours de revue de la PR 35044 appliques sur main : 3 corrections de source
+  dans le jumeau Rust (pas d''unwrap sur minimal_clue_set, verdict d''unicite conditionne
+  a la mesure, separateurs markdown retablis), 0 sortie modifiee, re-execution complete
+  12/12 cellules code, conformite differentielle 23 mesures 0 divergence'
+audit_kind: manual

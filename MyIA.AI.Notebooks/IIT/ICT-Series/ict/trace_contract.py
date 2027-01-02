@@ -490,6 +490,70 @@ def check_alignment(meta_a: dict, meta_b: dict,
 
 
 # --------------------------------------------------------------------------- #
+# Fenetre de lecture : provenance des positions
+# --------------------------------------------------------------------------- #
+def position_window(traces: dict, first_position: int) -> dict:
+    """Restreint une trace aux positions a partir de ``first_position``.
+
+    Une lentille ajustee en sautant les premieres positions de chaque texte
+    (J-Lens saute les seize siennes) n'y est pas validee ; une trace
+    historique commence pourtant a zero. Cette fonction produit la lecture
+    d'une meme trace sur une fenetre ulterieure, sans la modifier : chaque
+    texte perd ses premieres positions et le manifeste porte la nouvelle
+    origine dans ``meta['first_position']``.
+
+    L'origine deja declaree par la trace est respectee : redemander une
+    fenetre deja ouverte rend une trace identique, jamais un decalage double.
+
+    Parameters
+    ----------
+    traces : dict
+        ``{"meta": dict, "prompts": {(jeu, indice): {"ids", "vals", "tokens"}}}``
+        telle que la rendent ``ict.sae_traces.load_traces`` ou
+        ``ict.jlens_traces.load_traces``.
+    first_position : int
+        Premiere position lue dans la trace d'origine.
+
+    Returns
+    -------
+    dict
+        Une copie. ``ids``, ``vals`` et ``tokens`` sont recopies pour chaque
+        texte ; les autres champs sont partages avec la trace d'entree.
+
+    Raises
+    ------
+    TraceContractError
+        Si ``first_position`` n'est pas un entier positif ou nul, si la trace
+        declare une origine incompatible avec la fenetre demandee, si un
+        texte est trop court pour la fenetre ou si ses champs ne sont pas
+        alignes.
+    """
+    if not isinstance(first_position, int) or first_position < 0:
+        raise TraceContractError(
+            f"first_position doit etre un entier positif ou nul, recu {first_position!r}")
+    meta = traces.get("meta", {})
+    origin = meta.get("first_position", 0)
+    if not isinstance(origin, int) or origin < 0 or origin > first_position:
+        raise TraceContractError(
+            "origine de trace incompatible avec la fenêtre demandée : "
+            f"la trace commence a {origin!r}, fenetre demandee a {first_position}")
+    skip = first_position - origin
+    prompts = {}
+    for key, entry in traces["prompts"].items():
+        length = len(entry["tokens"])
+        if length <= skip:
+            raise TraceContractError(f"prompt trop court pour la fenêtre : {key}")
+        if any(len(entry[field]) != length for field in ("ids", "vals")):
+            raise TraceContractError(f"trace désalignée : {key}")
+        prompts[key] = {
+            name: value[skip:].copy() if name in ("tokens", "ids", "vals") else value
+            for name, value in entry.items()
+        }
+    return {**traces, "prompts": prompts,
+            "meta": {**meta, "first_position": first_position}}
+
+
+# --------------------------------------------------------------------------- #
 # Asymetrie top-k SAE vs J-Lens (acceptance #3)
 # --------------------------------------------------------------------------- #
 TOPK_EXACT_ZERO: str = "exact_zero"          # SAE top-k : zero par construction

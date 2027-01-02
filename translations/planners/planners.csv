@@ -5656,7 +5656,7 @@ Dans le prochain notebook **Planners-04-Fast-Downward-Python**, nous explorerons
 ***
 
 **Notebook suivant** : [Planners-04-Fast-Downward-Python](../02-Classical/Planners-04-Fast-Downward-Python.ipynb) | [jumeau Rust](Planners-03-State-Space-Rust.ipynb)",,,,,,,,f116aac9b9f64a7e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Planners/02-Classical/Planners-04-Fast-Downward-CSharp.ipynb,f4bc7eae,markdown,fr,1ed462552d9e0388,"# Planners-04-Fast-Downward-Python (C#)
+MyIA.AI.Notebooks/SymbolicAI/Planners/02-Classical/Planners-04-Fast-Downward-CSharp.ipynb,f4bc7eae,markdown,fr,e6bacd92522dce1e,"# Planners-04-Fast-Downward-CSharp - Planificateur Classique
 
 ## Architecture Fast Downward, SAS+, A\*, GBFS et Enforced Hill Climbing
 
@@ -5683,7 +5683,7 @@ A la fin de ce notebook, vous saurez :
 
 ### Durée estimee : 45 minutes
 
-> **Ce que ce carnet exécute.** Un **planificateur SAS+ pédagogique écrit from-scratch** en C#. Le notebook Python [Planners-04-Fast-Downward-Python](Planners-04-Fast-Downward-Python.ipynb) appelle le **vrai Fast Downward** (Helmert 2006 ; service Docker ou plugin local `up-fast-downward`) avec `unified-planning`, et la section « Tranche 2 » de ce carnet l'appelle aussi depuis .NET. Le code from-scratch rend visibles les internes (représentation SAS+, opérateurs prevail/pre/eff, RPG, EHC) que Fast Downward garde dans son binaire C++. Le planificateur from-scratch est écrit en BCL .NET 9 **pure, 0 NuGet**.",,,,,,,,1ed462552d9e0388,,,,,,,,,,,,,,,
+> **Ce que ce carnet exécute.** Un **planificateur SAS+ pédagogique écrit from-scratch** en C#. Le notebook Python [Planners-04-Fast-Downward-Python](Planners-04-Fast-Downward-Python.ipynb) appelle le **vrai Fast Downward** (Helmert 2006 ; service Docker ou plugin local `up-fast-downward`) avec `unified-planning`, et la section « Tranche 2 » de ce carnet l'appelle aussi depuis .NET. Le code from-scratch rend visibles les internes (représentation SAS+, opérateurs prevail/pre/eff, RPG, EHC) que Fast Downward garde dans son binaire C++. Même démarche que le twin [App-19 WFC C#](../../../Search/Part3-Cas-pratiques/App-19-ProceduralGeneration-WFC-CSharp.ipynb). Le planificateur from-scratch est écrit en BCL .NET 9 **pure, 0 NuGet**.",,,,,,,,e6bacd92522dce1e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Planners/02-Classical/Planners-04-Fast-Downward-CSharp.ipynb,3b99f00d,markdown,fr,cb8d37e027b55e90,"## 1. Pourquoi SAS+ ? L'apport cle de Fast Downward
 
 Le **translator** de Fast Downward convertit un problème PDDL (prédicats booléens) en une représentation **SAS+** (Simplified Action Structures) ou l'état est un vecteur de **variables multi-valuees**. C'est le changement de représentation fondateur du planificateur.

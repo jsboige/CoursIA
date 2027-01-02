@@ -1,0 +1,11 @@
+date: '2026-12-29'
+by: myia-po-2027:CoursIA-2
+python_sha: fbfab78155ce2a908d9603043a7758ea2d06488d
+csharp_sha: eea86ce5f6c80c75f50b6410f37ba34a951b9a31
+content_python_sha: 0fad9dedabf61201a10576cf3e414892371b4104baf55842dfc82063d8f0f2c0
+content_csharp_sha: e01b2292e948f91b3d85568183398b0c3ceb000d253a234e62afd9f25ca4fa26
+reason: 'Relu firsthand: seule ligne changee = renommage de lien markdown 2.14-Explicabilite
+  -> MLC-14-Explicabilite-SHAP-LIME-Contrefactuels-Python.ipynb (renommage #16231
+  fait par la PR); cible presente sur HEAD; jumeau C# sans tel lien et inchange; aucun
+  contenu ni valeur de sortie touche.'
+audit_kind: manual

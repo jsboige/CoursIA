@@ -1,0 +1,11 @@
+date: '2027-01-01'
+by: myia-po-2028:CoursIA-2
+python_sha: d458ba27d9a46a6769cb9a4832d8345bba2e9bcf
+csharp_sha: e55de752e3603c82d98d96927b495e6491779c92
+content_python_sha: 3a62f741c8ee9663469dfde777cd976c8698267b727807e74002ea510098c504
+content_csharp_sha: d830551e9d0ec0456fcec02688417fc8bed22f0489ff5be4f2f463fc2eac248d
+rust_sha: 5d1dde4a4a3d7f6d1c90b0b6ec056a2db7e2c13d
+content_rust_sha: 288009f5daa2df27f5bc5848835cad42483e3ca504b79e4b309444bc77080cbf
+reason: 'B17 #29627: annexe petite perte frequente ou grosse perte rare portee Python,
+  Rust et C#, trois jumeaux re-executés'
+audit_kind: manual

@@ -301,10 +301,10 @@ from typing import Dict, Iterable, List, Sequence, Tuple
 
 import numpy as np
 
-from ict.adjonction_saillance_pregnance import CouplingConfig, couple_engagement
-from ict.agency import ablate, disk_mask, recovery_score
-from ict.reaction_diffusion import GrayScott
-from ict.salience_valence_dissociation import partial_spearman
+from .adjonction_saillance_pregnance import CouplingConfig, couple_engagement
+from .agency import ablate, disk_mask, recovery_score
+from .reaction_diffusion import GrayScott
+from .salience_valence_dissociation import partial_spearman
 
 __all__ = [
     "ARMS",

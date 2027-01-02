@@ -1,0 +1,14 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: ba644b8b8e3a527568a8d329d815564118ba1110
+csharp_sha: fd15d1ba1f2cbb232e8a5d0e75fa674630f2962a
+content_python_sha: 3a3be5ddd3aa24d4b5fca8f8d6bc76a03f5d4a3e688d48b39d453e9c23100e26
+content_csharp_sha: 93a62677e50eae642deaec9f0598ebea31bb387f9680775bd6214ecddfe4882d
+rust_sha: fd83e2b19b897ef30c6aec5d6a5aa0697e9fd9b3
+content_rust_sha: 54cabcd401568525bcc037cebfe170a6613fb53064a4e7104d539ccf229beba9
+reason: '#35482, moitié Rust, ré-attestée après la fusion de #35156 : les lectures
+  précisées en C# (moments, ESS, R-hat, nuage T1, traces T2) sont reportées dans deux
+  cellules markdown du carnet Rust, avec ses propres valeurs. Aucune cellule de code
+  ni sortie ne change dans le carnet Rust ; les carnets Python et C# sont ceux de
+  main.'
+audit_kind: manual

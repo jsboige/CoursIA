@@ -17,6 +17,7 @@ import re
 import shutil
 import subprocess
 import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -27,6 +28,8 @@ _spec = importlib.util.spec_from_file_location("merge_ready_under_test", MERGE_R
 mr = importlib.util.module_from_spec(_spec)
 sys.modules["merge_ready_under_test"] = mr
 _spec.loader.exec_module(mr)
+
+_MISSING = object()
 
 HEAD = "0123456789abcdef0123456789abcdef01234567"
 HEAD_MOVED = "fedcba9876543210fedcba9876543210fedcba98"
@@ -316,6 +319,13 @@ class ScriptedRunner:
         # #29225 : racine du depot (pour resoudre un chemin RELATIF de
         # worktree dans le retrait simule).
         worktree_base: Path | None = None,
+        # #21424 T7 : porte de collapse de sortie (etape 5quinquies.bis).
+        # ``collapse_rows`` = lignes rendues par l'organe `check_output_collapse`
+        # (compare) ; defaut [] = aucune regression (chemin nominal, comme
+        # combined_rc). ``collapse_exc`` non None simule une mesure en echec
+        # (fail-closed : skip nomme).
+        collapse_rows: list[dict] | None = None,
+        collapse_exc: Exception | None = None,
     ):
         self.rest_reviews = list(rest_reviews or [])
         self.user_types = user_types or {}
@@ -391,6 +401,8 @@ class ScriptedRunner:
         self.pr_files_rc = pr_files_rc
         self.worktree_remove_rc = worktree_remove_rc
         self.worktree_base = worktree_base
+        self.collapse_rows = collapse_rows if collapse_rows is not None else []
+        self.collapse_exc = collapse_exc
         self.calls: list[tuple[list[str], dict | None]] = []
         self.sleeps: list[float] = []
 
@@ -643,7 +655,11 @@ class ScriptedRunner:
             if self.auto_tree is None:
                 return mr.RunResult(1, "", "conflict")
             return mr.RunResult(0, self.auto_tree + "\n", "")
-        if c[:1] == ["git"] and ("cat-file" in c or "merge-base" in c):
+        if c[:1] == ["git"] and "merge-base" in c:
+            # #21424 T7 : la porte de collapse lit le merge-base ; un stdout
+            # vide la rendrait illisible (fail-closed) sur le chemin nominal.
+            return mr.RunResult(0, self.main_sha + "\n", "")
+        if c[:1] == ["git"] and "cat-file" in c:
             return mr.RunResult(0, "", "")
         if (c[:2] == ["gh", "api"] and "/pulls/" in c[2]
                 and c[2].split("?", 1)[0].endswith("/reviews")):
@@ -698,6 +714,15 @@ class ScriptedRunner:
             return mr.RunResult(self.slot_rc, self.slot_stdout, "")
         if len(c) > 1 and "premerge_combined_check.py" in c[1]:
             return mr.RunResult(self.combined_rc, self.combined_stdout, "")
+        if c[:2] == ["gh", "api"] and "/actions/workflows/" in c[2]:
+            # #25510 (revue ai-01 du 31/12) : le listing des runs du workflow
+            # CI, lu par la sentinelle avant la remontee. Ce double ne
+            # modelise pas les runs : il rend un listing VIDE, donc la
+            # couverture est nulle et l'organe lit les check-runs comme
+            # avant. Les expectations de ces tests restent valides ; le
+            # chemin court a ses propres tests
+            # (`scripts/tests/test_main_red_runs.py`).
+            return mr.RunResult(0, "", "")
         raise AssertionError("commande non scriptee : " + " ".join(c))
 
     def sleep(self, seconds: float) -> None:
@@ -715,10 +740,50 @@ class ScriptedRunner:
         return [self.run(cmd, env) for cmd in cmds]
 
 
+def _collapse_stub(rows: list[dict], exc: Exception | None):
+    """Module `check_output_collapse` factice pour la porte 5quinquies.bis.
+
+    Le contrat de l'organe a ses propres tests ; ici on scripte ses
+    rendus (comme `twin_rc`, `slot_rc`...) pour garder les tests
+    d'orchestration hermetiques : sans stub, `compare` lirait le depot
+    reel contre un SHA fictif et la porte basculerait en unreadable.
+    """
+    stub = types.ModuleType("check_output_collapse")
+
+    def renamed_notebooks(base, head, cwd=None):  # noqa: ARG001
+        return {}
+
+    def compare(base, head, paths, cwd=None, renames=None):  # noqa: ARG001
+        if exc is not None:
+            raise exc
+        return rows
+
+    def parse_collapse_justification(body):  # noqa: ARG001
+        return {}
+
+    def _unaddressed(bad, just):  # noqa: ARG001
+        return bad
+
+    stub.renamed_notebooks = renamed_notebooks
+    stub.compare = compare
+    stub.parse_collapse_justification = parse_collapse_justification
+    stub._unaddressed = _unaddressed
+    return stub
+
+
 def run_organ(tmp_path: Path, runner: ScriptedRunner, extra: tuple[str, ...] = ()) -> tuple[int, list[dict], Path]:
     """Lance un run avec journal isole ; retourne (rc, lignes de journal, chemin)."""
     journal = tmp_path / "journal.jsonl"
-    rc = mr.run(["--journal", str(journal), *extra], runner=runner)
+    previous = sys.modules.get("check_output_collapse", _MISSING)
+    sys.modules["check_output_collapse"] = _collapse_stub(
+        runner.collapse_rows, runner.collapse_exc)
+    try:
+        rc = mr.run(["--journal", str(journal), *extra], runner=runner)
+    finally:
+        if previous is _MISSING:
+            sys.modules.pop("check_output_collapse", None)
+        else:
+            sys.modules["check_output_collapse"] = previous
     lines = []
     if journal.is_file():
         lines = [json.loads(row) for row in journal.read_text(encoding="utf-8").splitlines() if row.strip()]

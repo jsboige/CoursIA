@@ -128,21 +128,23 @@ class LogicAgentPlugin:
         from argumentation_lib._pl_reasoner import (
             EngineUnavailableError,
             FormulaSyntaxError,
-            non_propositional_line,
             normalize_implication,
+            pl_refusal_reason,
         )
 
         formula = normalize_implication(formula)
         # #23120 : la garde précède le parseur — une phrase n'est pas une
-        # formule, même si PlParser l'accepte comme conjonction d'atomes-mots.
-        if non_propositional_line([formula]) is not None:
+        # formule, même si PlParser l'accepte comme conjonction d'atomes-mots ;
+        # une flèche répétée sans parenthèses y est lue comme une autre formule.
+        reason = pl_refusal_reason(formula)
+        if reason is not None:
             return json.dumps(
                 {
                     "is_valid": False,
                     "formula": formula,
-                    "error": "la formule n'est pas propositionnelle (une "
-                    "phrase n'est pas une formule) ; syntaxe PL : atomes = "
-                    "identifiants, connecteurs `!`, `&&`, `||`, `=>`, `<=>`",
+                    "error": f"la formule n'est pas propositionnelle ({reason}) ; "
+                    "syntaxe PL : atomes = identifiants, connecteurs `!`, "
+                    "`&&`, `||`, `=>`, `<=>`",
                 },
                 ensure_ascii=False,
             )
@@ -175,6 +177,7 @@ class LogicAgentPlugin:
             FormulaSyntaxError,
             non_propositional_line,
             normalize_implication,
+            pl_refusal_reason,
             split_formulas,
         )
 
@@ -191,13 +194,13 @@ class LogicAgentPlugin:
         bad_line = non_propositional_line(formulas)
         if bad_line is not None:
             return _error_json(
-                f"ligne non propositionnelle {bad_line[:80]!r} ; une phrase "
-                "n'est pas une formule"
+                f"ligne non propositionnelle {bad_line[:80]!r} ; "
+                f"{pl_refusal_reason(bad_line)}"
             )
-        if non_propositional_line([query]) is not None:
+        query_reason = pl_refusal_reason(query)
+        if query_reason is not None:
             return _error_json(
-                f"requête non propositionnelle {query[:80]!r} ; une phrase "
-                "n'est pas une formule"
+                f"requête non propositionnelle {query[:80]!r} ; {query_reason}"
             )
         try:
             accepted = bool(self._get_engine().entails(formulas, query))
@@ -237,6 +240,7 @@ class LogicAgentPlugin:
             FormulaSyntaxError,
             non_propositional_line,
             normalize_implication,
+            pl_refusal_reason,
             split_formulas,
         )
 
@@ -254,8 +258,8 @@ class LogicAgentPlugin:
         bad_line = non_propositional_line(formulas)
         if bad_line is not None:
             return _error_json(
-                f"ligne non propositionnelle {bad_line[:80]!r} ; une phrase "
-                "n'est pas une formule"
+                f"ligne non propositionnelle {bad_line[:80]!r} ; "
+                f"{pl_refusal_reason(bad_line)}"
             )
         try:
             entailed_contradiction = bool(

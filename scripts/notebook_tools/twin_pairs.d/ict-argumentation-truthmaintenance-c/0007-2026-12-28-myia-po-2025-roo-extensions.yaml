@@ -1,0 +1,16 @@
+date: '2026-12-28'
+by: myia-po-2025:roo-extensions
+python_sha: c6fb1e03057e40e06134b61e1d14bfa79ac21d93
+csharp_sha: fcc42a5386f37f2d56f60d5e145eb836c423df33
+content_python_sha: 8a4298166bcaffbe270937c68564ec9cd225a3f51bdbf466086df7efc38076e6
+content_csharp_sha: 6263a44a3808f20e9837b796f86b660bc898d1e15bbb326466c402e28c739ab0
+rust_sha: c3e4afa59b97bb579d91bf895501018b7301d5c6
+content_rust_sha: f7e75610d7adcc580f1738b4abccc052cc12f8048699801079f7a96a8c60cfb0
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [ICT-Argumentation-TruthMaintenance-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-TruthMaintenance-Python.ipynb
+  (libellé « jumeau Rust », cellules 0,25) ; comparée exactement au blob attesté 0e2e6e3d8ced
+  / contenu c8b3b1867457 (attestation scripts/notebook_tools/twin_pairs.d/ict-argumentation-truthmaintenance-c/0006-2026-12-24-myia-po-2023-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

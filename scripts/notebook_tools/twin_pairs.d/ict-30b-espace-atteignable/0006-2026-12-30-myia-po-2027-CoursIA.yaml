@@ -1,0 +1,15 @@
+date: '2026-12-30'
+by: myia-po-2027:CoursIA
+python_sha: fe029b577e2bb95a11efe9b2744f97af75d91b08
+csharp_sha: 1f2954436e70b8ad8f54577b7ee98ad0bf4f1ed5
+content_python_sha: d6fc705328ad00e23af36d547385b01e2f76db2c060e7b016cb5c8ae7b6198c3
+content_csharp_sha: 151d161e7af12ab8f9067a82f08a973c94be338334140440379fd94866f5743a
+rust_sha: f398dcc8a37506c91f1b154fe3b21117754efb81
+content_rust_sha: 5bd4777efb5424c2e9dcb8642990932130ebf77840018c82be69252cc022a51f
+reason: 'renommage ICT-Greffe2-EspaceAtteignable en ICT-30b-EspaceAtteignable (titre,
+  lien de navigation et renvois des jumeaux Python et C#, aucune cellule de code ni
+  prose pedagogique modifiee) et cote Rust nouveau : portage a structure de cellules
+  identique au jumeau Python, moteur STRIPS sur la seule bibliotheque standard Rust,
+  15 mesures de conformite tenues a egalite stricte du texte Python/Rust (check_rust_conformance.py
+  --entry ICT-30b-EspaceAtteignable : 0 divergence)'
+audit_kind: manual

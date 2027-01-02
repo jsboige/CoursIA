@@ -60,7 +60,7 @@ jobs:
     # Routage analogue a candidate-delivered-advisory : cron pur-Python sur
     # la branche par defaut, jamais declenchable par un fork. Pas de garde
     # same-repo requise (cf en-tete de check_self_hosted_runner_policy.py).
-    runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Checkout

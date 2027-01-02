@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Portage de PyPhi 1.2.0 (c) 2014-2019 William GP Mayner : oeuvre derivee,
+// elle garde la licence de PyPhi (GPL version 3 ou ulterieure).
 #nullable enable
 using System;
 using System.Collections.Generic;

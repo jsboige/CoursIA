@@ -47,7 +47,7 @@ from typing import Dict, List, Sequence
 import numpy as np
 
 from ict import factor_geometry_trained as fgt
-from ict.bench_factorise import (
+from .bench_factorise import (
     ConditionalBench,
     ConditionalStateBench,
     FactoredBench,

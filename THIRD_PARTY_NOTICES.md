@@ -21,6 +21,7 @@
 |-----------|---------|------------------------|
 | CoursIA (ce dépôt) | **MIT** | © 2022 Jean-Sylvain Boige |
 | Crate Rust `myia_pyphi` (`MyIA.AI.Notebooks/Config/rust/myia_pyphi/`) ⚠️ | **GPL-3.0-or-later** | portage de PyPhi 1.2.0, © 2014-2019 William GP Mayner |
+| Fichiers C# `PyPhiBcl.cs` et `PyPhiActual.cs` (`MyIA.AI.Notebooks/IIT/ICT-Series/`) ⚠️ | **GPL-3.0-or-later** | portage de PyPhi 1.2.0, © 2014-2019 William GP Mayner |
 
 Badge : `License: MIT`.
 
@@ -29,6 +30,17 @@ Badge : `License: MIT`.
 > ultérieure. Œuvre dérivée, la crate garde cette licence, porte son texte
 > (`LICENSE`) et reste séparée de `myia_nb`, qui est sous MIT. Aucun fichier de
 > PyPhi n'est copié dans le dépôt.
+>
+> **⚠️ `PyPhiBcl.cs` et `PyPhiActual.cs`** (`MyIA.AI.Notebooks/IIT/ICT-Series/`)
+> sont, pour la même raison, des **portages** de PyPhi 1.2.0 : ils en reprennent
+> l'algorithme — moteur $\Phi$, MIP/CES, module `pyphi.actual` — sans le
+> modifier, ils restent donc sous **GPL-3.0-or-later** et portent en tête un
+> en-tête `SPDX-License-Identifier` qui l'énonce. Ils ne sont pas couverts par la
+> licence MIT du dépôt ; les carnets C# de la série IIT les chargent par
+> `#load` (`"PyPhiBcl.cs"` ou `"ICT-Series/PyPhiBcl.cs"` selon le carnet) ou
+> embarquent le moteur en ligne (carnet `ICT-02-PhiTrajectories-CSharp.ipynb`,
+> mention en attente dans
+> [#35658](https://github.com/jsboige/CoursIA/issues/35658)).
 
 ## 2. Sous-modules git
 

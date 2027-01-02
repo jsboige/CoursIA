@@ -1,0 +1,15 @@
+date: '2026-12-30'
+by: myia-po-2025:roo-extensions
+python_sha: 99154249a9445c47a43aa6cc6d30748fadb18659
+csharp_sha: 75d4d2b2402f594b3065b2b24b62868ae54f1d92
+content_python_sha: 263bb366dc561637f3f25239d2733221bbd1854125f1e9db69d6dcf0ece69538
+content_csharp_sha: ca94d9dbbc001de927a2781b6ef87f377c217648b1d36b90242f983b0280ef33
+rust_sha: f8b8df93d9a7609d17904935f509ae8cf7d02265
+content_rust_sha: c47a7ea24a8aff01ec3972b4427ad08eb172f5b28e061bc0a9258b7401dcf50a
+reason: 'Relecture manuelle du jumeau Rust (PR #35392, issue #35235) : la section
+  7 annonçait un rejeu de la generation alors que la cellule 32 n''execute qu''un
+  passage (n_runs = 1, sans cle API). Phrase ajoutee en markdown (cellule 31) : le
+  rejeu est unique, la stabilite affichee est triviale a 100 %, la mesure multi-tirages
+  est celle du carnet Python. 4 lignes ajoutees, 0 sortie et 0 metadata touchees (strict_outputs.py
+  vs blob HEAD). Attestation ecrite EN DERNIER, apres le carnet.'
+audit_kind: manual

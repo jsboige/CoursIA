@@ -1,0 +1,12 @@
+date: '2026-12-29'
+by: myia-po-2025:CoursIA
+python_sha: 6f99c13dd3253b3ef899fbcd85027c279b0d218b
+csharp_sha: d31fee23506b663f47a6def66aefd6da60416f91
+content_python_sha: 8ecc901aa2ea54bcec844b376a46e2a068816a6e714e3b78d3f2f6b04ad81909
+content_csharp_sha: 7797e31f39f6a4c428838a8501f8b8635311210f313c351919405de37da6d802
+reason: 'Cote Python seul : ajout de l''audit des six ordres des proxys (affine_order_audit
+  et rejeu des permutations), de sa lecture datee et d''une puce dans la section A
+  retenir ; sorties re-executees et figure re-rendue. Cote CSharp inchange : les quatre
+  verdicts publies sont identiques des deux cotes ; l''audit des ordres n''a pas de
+  port CSharp, rattrapage differe derriere la PR 32023.'
+audit_kind: manual

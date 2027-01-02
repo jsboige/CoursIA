@@ -1,0 +1,12 @@
+date: '2026-12-31'
+by: myia-ai-01:CoursIA
+python_sha: 07aa5844be0c23ee5f84548b8932cba4a7e9bea0
+csharp_sha: 2837ade6b8d3331347107b0d6883362d67373387
+content_python_sha: b277b9c059e1072b145d74775a44612cd4b0f1a1d1923ab74d0ca53433662855
+content_csharp_sha: 9e4f06aadaf5b59752906427996621cff40bb06a908b65a386d4e5eb85ef9d2a
+rust_sha: e35e22b713bc250b3258158185e1b851f01d00e3
+content_rust_sha: dadf63026fc278fffd55a1ad45b4e1d33cf85f39ce146c2d920a0097efe6ee68
+reason: 'Le carnet Python a changé sur main par #35305 (énoncé et contexte dédoublonnés,
+  indice de l''exercice 1 qui ne donne plus la réponse, ré-exécution). Le contenu
+  commun avec les jumeaux C# et Rust est inchangé.'
+audit_kind: manual

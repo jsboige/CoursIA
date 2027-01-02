@@ -1,0 +1,19 @@
+date: '2026-12-31'
+by: myia-ai-01:vllm
+python_sha: 21b3c7b8d8b015adacede64037fb908851eef6ca
+csharp_sha: 850b55831105806a2bb97f72d630b51177c81606
+content_python_sha: 13d97cf60166644033d43959de2e0c0110b87b22894859d08bc264a7eae67ee1
+content_csharp_sha: 6cdfb9a871f0111fc87d8d81c67b92eecf78dd9a2a28631bec984ad8d6538ad7
+rust_sha: 96c22b8aa0e37e40709f2f8f02bad20d1666c3cb
+content_rust_sha: d317fb0266577afc51d912c33951325033886a5a7d74ceca621961f75b245596
+reason: 'Fusion de origin/main dans la branche (demande du coordinateur, message du
+  31/12), puis lecture en première main sur l''arbre fusionné. La page Python diffère
+  de celle de main par une seule ligne de texte (cellule 0, le lien vers le jumeau
+  Rust ; 0 cellule de code et 0 sortie changées, mesuré cellule par cellule) ; elle
+  compte 36 cellules (13 de code), le jumeau Rust aussi. Côté C# : le jumeau est celui
+  de main (blob 850b5583), identique à celui qu''atteste l''attestation du 31/12 de
+  sa lane ; je ne l''ai pas relu. Côté Rust : jumeau inchangé depuis l''attestation
+  du 29/12 (blob 96c22b8a). Texte imprimé comparé cellule à cellule, fins de ligne
+  mises à part : identique sur les 13 cellules de code. Non rejoué ici : l''exécution
+  du jumeau Rust.'
+audit_kind: manual

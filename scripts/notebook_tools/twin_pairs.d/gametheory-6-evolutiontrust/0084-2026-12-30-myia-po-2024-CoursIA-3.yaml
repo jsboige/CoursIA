@@ -1,0 +1,13 @@
+date: '2026-12-30'
+by: myia-po-2024:CoursIA-3
+python_sha: 9d2344c3c02ef05107a6a0cf62f2979152c10080
+csharp_sha: 56f2d5d47c1586638223240f91c29bac2d79fa3f
+content_python_sha: 32af76d9474646286e311a64891389d1e1661ffd5ab2bd0a24f2093a71218342
+content_csharp_sha: 8c5d892593907f39a3177d3ce80551301448094609a8623240bf6547afe5b8eb
+rust_sha: 91ec6763753d250147f26d3a73cd67a4ec23978f
+content_rust_sha: d41b9ffcd359331e8bd0b4caa9fb07d684cf478c16a1af0ad7c6296a7b31d12c
+reason: '#35877, markdown seul cote Python (cellules e736cd56 et 118f432c) : le seuil
+  constant de 2 % est un effet du pas de 1 %, ce que le jumeau Rust disait deja ;
+  fonction Python rejouee au pas de 0,1 % : 1,8 / 1,6 / 1,4 / 1,3 / 1,3 %, les valeurs
+  du Rust. Le carnet C# ne porte pas ces phrases. Aucune cellule de code changee.'
+audit_kind: manual

@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 237cc8aaa11e698447311335f28bfeb716e08474
+csharp_sha: 6af7874a8a8c467660033a0b8be0dfc4facc19d3
+content_python_sha: 1d09f6590d80c575d4038139dab865e51871a3302d3f56d0000d600ad3cc55f0
+content_csharp_sha: aa122e0bf23ac8c92b7a52ae5f715341ebeee0593db0956d6e0a6ba916c41b5b
+rust_sha: d0d94f6df31bedbcaff3b8dc34a00bababfe03a5
+content_rust_sha: 6b6b9102b2b3286d50234018f25eb9a3f6daa15112affb3ca4443722c5a3a495
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [KNOTS-05-Dynamique-Tresses-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-05-Dynamique-Tresses-Python.ipynb
+  (libellé « jumeau Rust », cellules 24) ; comparée exactement au blob attesté 7d8d65328366
+  / contenu b90aaa8cd15d (attestation scripts/notebook_tools/twin_pairs.d/knots-05-dynamique-tresses/0003-2026-12-16-myia-po-2026-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

@@ -153,8 +153,8 @@ WATCH_OVERRIDES: dict[str, tuple[str, ...]] = {
     f"{V4}/tests/test_qwen_tts_client.py": (f"{V4}/",),
     f"{V4}/tests/test_p2_segment_dedup.py": (f"{V4}/",),
     f"{V4}/tests/test_narration.py": (f"{V4}/",),
-    "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_run_gateway.py": (
-        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/",),
+    "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/gateway/test_run_gateway.py": (
+        "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/",),
     # #25366 T4 : quatre cibles-FICHIER cables dans le bloc pytest partage
     # (le ratchet de l'inventaire : des fichiers de test qu'aucune jambe ne
     # collectait). Une cible-fichier n'a pas d'aire de veille par derivation
@@ -204,6 +204,9 @@ EXTRA_SELECTORS: dict[str, tuple[str, ...]] = {
         # arete #33637 : test_lean_python_setup_shell.py execute le script
         # d'installation du noyau python3-wsl via une ancre __file__
         "MyIA.AI.Notebooks/SymbolicAI/Lean/scripts/setup_wsl_python.sh",
+        # arete #35385 : test_verify_tweety_tools.py charge verify_all_tweety
+        # depuis Tweety/scripts via une ancre __file__ (parents[2])
+        "MyIA.AI.Notebooks/SymbolicAI/Tweety/scripts/",
     ),
     "tests": ("scripts/ci/", "scripts/notebook_tools/"),
     # arete #30906 : test_check_new_notebook_ids.py (garde cliquet des ids

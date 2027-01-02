@@ -1,0 +1,6 @@
+configuration,description,pas_calcules,pas_reconstruits,temps_s,durees_s,cache_gib,vram_pic_gib,vram_carte_gib,psnr_dB,ecart_moyen_8bits,ancres_retenues
+reference-sans-cache,reference : tous les pas calcules,16,0,15.9,"[15.9, 16.2, 16.1]",0.0,6.72,7.62,,,[]
+residuel-reutilisation,"cache residuel seul, l'etape sautee reutilise celle de l'ancrage",7,9,7.4,"[7.4, 7.5, 7.7]",0.006,6.72,7.62,29.26,4.1,[14]
+residuel-taylor,"cache residuel seul, l'etape sautee est extrapolee (Taylor)",7,9,8.2,"[8.2, 8.5, 8.6]",0.018,6.72,7.62,26.8,6.41,"[8, 11, 14]"
+liteca-rang-1,"LiteCa : une direction de bas rang, en plus du cache residuel",7,9,10.5,"[11.1, 10.7, 10.5]",0.035,6.72,7.66,27.3,6.06,"[8, 11, 14]"
+liteca-rang-2,"LiteCa : deux directions de bas rang, en plus du cache residuel",7,9,9.5,"[10.2, 9.5, 11.4]",0.053,6.72,7.65,27.26,5.97,"[8, 11, 14]"

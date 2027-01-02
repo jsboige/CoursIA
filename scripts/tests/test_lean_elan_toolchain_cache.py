@@ -90,3 +90,51 @@ def test_no_fourth_copy_escapes_the_guard():
     assert trouve == {ORGAN}, sorted(
         str(p.relative_to(REPO)) for p in trouve
     )
+
+
+def test_save_prunes_non_requested_toolchains():
+    """#27727 : le `path` archive tout `~/.elan/toolchains` ; le 31/12, l'entree
+    v4.35.0 pesait 1474 MiB contre environ 700 pour les autres. Le prune doit
+    preceder le save et ne garder que le repertoire de la version demandee,
+    nom echappe par elan (`/` -> `--`, `:` -> `---`)."""
+    lignes = ORGAN.read_text(encoding="utf-8").splitlines()
+    index_save = next(
+        i for i, ligne in enumerate(lignes) if "actions/cache/save@v4" in ligne
+    )
+    prune = next(
+        i for i, ligne in enumerate(lignes)
+        if "Prune non-requested toolchains before save" in ligne
+    )
+    assert prune < index_save, "le prune doit preceder le save"
+    bloc = "\n".join(lignes[prune:index_save])
+    assert "sed 's|/|--|g; s|:|---|g'" in bloc, "le nom echappe d'elan doit etre recalcule"
+    assert '! -name "$ESCAPED"' in bloc, "seul le repertoire de la version demandee doit etre garde"
+    assert 'github.ref == \'refs/heads/main\'' in bloc, (
+        "le prune ne doit tourner que quand le save va tourner (main)"
+    )
+
+
+def test_prune_fails_open_when_escaped_name_is_absent():
+    """Si le schema d'echappement d'elan change, le prune ne doit rien
+    supprimer : le save integral reste le comportement d'avant, jamais
+    un repertoire vide archive."""
+    lignes = ORGAN.read_text(encoding="utf-8").splitlines()
+    prune = next(
+        i for i, ligne in enumerate(lignes)
+        if "Prune non-requested toolchains before save" in ligne
+    )
+    bloc = "\n".join(lignes[prune:prune + 20])
+    assert '[ ! -d "$HOME/.elan/toolchains/$ESCAPED" ]' in bloc
+    assert "Prune saute" in bloc
+
+
+def test_save_is_skipped_on_cache_hit():
+    """Sans garde sur le HIT, chaque restauration reussie tente une
+    reservation sur une cle existante et le save echoue en avertissement
+    (mesure : job 159141730866, run 51495252866, 24/12)."""
+    lignes = ORGAN.read_text(encoding="utf-8").splitlines()
+    index = next(
+        i for i, ligne in enumerate(lignes) if "actions/cache/save@v4" in ligne
+    )
+    condition = lignes[index - 1]
+    assert "steps.toolchain-cache.outputs.cache-hit != 'true'" in condition

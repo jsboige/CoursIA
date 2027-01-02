@@ -2,18 +2,19 @@
   family: SymbolicAI/Lean
   python: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-10-LeanDojo-Lean-Python.ipynb
   csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-10-LeanDojo-Lean-CSharp.ipynb
-  parity_level: semantic
-  bridge_verdict: RECOVERABLE-LOCAL
-  bridge_verdict_reason: "RECOVERABLE-LOCAL : le pont lean_dojo / lean_interact pilote par pythonnet 3.1.0 n'est pas implemente dans le jumeau C#, qui cite explicitement les sorties du jumeau Python (tracing LeanDojo 2.2.0 et REPL lean_interact) et ne recalcule que les filtres, le formatage de prompt et les verdicts de tactiques rejoues. Le C# ne pretend pas tracer ni executer Lean ; l'issue #30968 reste ouverte pour le pont. La paire n'est pas declaree SOTA-OK."
+  parity_level: native-both
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "SOTA-OK : le pont de l'issue #30968 est implemente et execute. Le jumeau C# pilote l'organe de la serie (lean_runner.py) par le pont Python.NET 3.1.0 pour l'execution Lean, et par la CLI de l'organe dans WSL pour le tracing LeanDojo et la preuve automatique : aucune valeur n'est reprise du jumeau Python, toutes sont mesurees au moment de l'execution (26/26 cellules, 0 erreur)."
   engines:
     python:
-      engine: "code du carnet (WSL)"
-      entry: "lean_dojo 2.2.0 + lean_interact (REPL), Python 3.12"
+      engine: "LeanDojo 2.2.0 / Lean 4"
+      entry: "lean_dojo 2.2.0 (Python, toolchain Lean <= v4.11) + REPL lean_interact pour les tactiques"
     csharp:
-      engine: "code du carnet"
-      entry: "bibliotheque standard .NET seule (noyau .net-csharp), resultats LeanDojo/REPL cites"
-  implementation_independence: independent-rewrite
+      engine: "LeanDojo 2.2.0 / Lean 4"
+      entry: "organe lean_runner.py de la serie : pont Python.NET 3.1.0 (backend wsl, lean --json) pour l'execution Lean, CLI de l'organe dans WSL pour le tracing LeanDojo et la sequence de tactiques"
+  implementation_independence: same-engine
   known_differences:
-    - "Copie pedagogique declaree, motif : comparer les concepts de tracing LeanDojo, de Dojo/REPL et de preuve automatique entre Python et C#, tout en rendant visible la frontiere entre sorties Python citees et calcul .NET autonome."
-    - "Python trace lean4-example (cache), extrait 2 theoremes et execute des tactiques via lean_interact ; C# BCL ne clone aucun depot, n'execute ni LeanDojo ni Lean, et rejoue les verdicts cites (apply h / exact hp, sequence intro..omega, extraction hello_world/foo)."
+    - "Les deux cotes obtiennent leurs resultats du meme moteur (LeanDojo 2.2.0 + Lean 4) : la paire donne une preuve ecrite deux fois, pas deux preuves."
+    - "Python appelle lean_dojo 2.2.0 directement et joue les tactiques via le REPL lean_interact ; le C# passe par l'organe lean_runner.py (backend wsl pour Lean, CLI de l'organe dans WSL pour le tracing LeanDojo) -- meme moteur, frontaliers differents."
+    - "Cote C# : le pont passe par PyModule.FromString(nom, code) puis Set/Get, PyScope n'etant pas public en pythonnet 3.1.0 ; les commandes WSL passent par un fichier script, wsl.exe developpant les variables shell avant bash."
     - "Les deux carnets comptent 26 cellules de code et 3 exercices ; les exercices du jumeau C# sont des stubs compiles avec consignes conservees."

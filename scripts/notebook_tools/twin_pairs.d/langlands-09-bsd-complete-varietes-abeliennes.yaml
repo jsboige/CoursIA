@@ -1,0 +1,11 @@
+- name: "LANGLANDS-09-bsd-complete-varietes-abeliennes"
+  family: "SciencesCalcul/Mathematiques/Langlands"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-09-bsd-complete-varietes-abeliennes-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-09-bsd-complete-varietes-abeliennes-Rust.ipynb
+  parity_level: semantic
+  known_differences:
+    - "2026-12-30 (myia-ai-01:vllm, #35911) : portage Rust std du carnet LANGLANDS-09 (14 cellules dont 4 de code, 0 erreur, aucune cellule d'exercice : la source n'en a pas, aucune figure, aucune crate tierce). La prose dit « groupe de Tate-Shafarevich » la ou la source dit « groupe de Ш » (porte `foreign-script` : un caractere cyrillique dans une cellule reecrite) et la reference « Issue #35109 » de la ligne de provenance est retiree (porte `coord-refs`). Les valeurs imprimees sont celles de la source (porte `rust-conformance` : 1 conforme, 0 divergence)."
+  engines:
+    python: {engine: "bibliotheque standard Python", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+    rust: {engine: "bibliotheque standard Rust", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+  implementation_independence: independent-rewrite

@@ -410,18 +410,23 @@ class _ReverifyUnknown:
     etat testent isinstance(rv, _ReverifyUnknown).
     """
 
-    __slots__ = ("reason", "timeout_s")
+    __slots__ = ("reason", "timeout_s", "detail")
 
-    def __init__(self, reason: str, timeout_s=None):
+    def __init__(self, reason: str, timeout_s=None, detail=None):
         self.reason = reason
         self.timeout_s = timeout_s
+        # #35514 : la raison d'admission de l'organe (``organ_refused_reason``)
+        # quand un refus l'a produite ; ``None`` quand elle n'a pas ete
+        # capturee -- le message final le dit explicitement au lieu de la
+        # perdre silencieusement.
+        self.detail = detail
 
     def __bool__(self) -> bool:
         return False
 
     def __repr__(self) -> str:
         return (f"_ReverifyUnknown(reason={self.reason!r}, "
-                f"timeout_s={self.timeout_s!r})")
+                f"timeout_s={self.timeout_s!r}, detail={self.detail!r})")
 
 
 #: Jambe « la re-verification confirme : on preserve ».

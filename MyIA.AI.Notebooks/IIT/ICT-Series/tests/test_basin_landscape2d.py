@@ -24,12 +24,15 @@ Les tests valident :
    reproduit les formes fermees).
 2. **Le knob transverse** : ``d`` varie la courbure sans toucher la largeur.
 3. **Mesure NON triviale** : recuperation stochastique 2D (Langevin) a variance
-   reelle, sensible au kick transverse (sinon la direction ``d`` n'est pas excitée).
+   reelle. Sans couplage elle ne depend ni de ``d`` ni du kick transverse (axes
+   separes, #35639) ; avec un couplage ``c x^2 y^2`` elle depend de ``d`` (temoin
+   positif).
 4. **Decouplage par construction** : ``sigma_min`` (direction molle) est decouple
    de ``width`` (``|corr| < 0.2``) -- la difference cle avec le chantier 2/3.
 5. **GATE decisive** : ``sigma_min`` et ``sigma_mean`` controles par
    (largeur, barriere, anisotropie) restent ~ 0 et sous le null ->
-   CONFIRMED-NEGATIVE. L'Epic est clos.
+   CONFIRMED-NEGATIVE. Sur la direction transverse, ce negatif est vrai par
+   construction : ces tests verifient le protocole, pas un fait mesure.
 6. **Robustesse cross-seed**.
 7. **Controle nul** (b dense, a/d fixes : couplage canonique) reproduit la fronce.
 
@@ -145,19 +148,52 @@ def test_recover_fraction_2d_has_genuine_variance():
     assert fracs.std() > 0.05                               # NON constante
 
 
-def test_recover_fraction_2d_sensitive_to_transverse_kick():
-    # SANITY : sans kick transverse, la direction d n'est pas excitee -> la mesure
-    # perd sa sensibilite a d. Avec kick, la recuperation depend de d.
-    rng = np.random.default_rng(42)
-    # kick = 0 (y reste a 0, direction d non excitee)
-    f_nokick = bl.recover_fraction_2d_stochastic(1.0, 1.0, 2.0, 0.8, rng,
-                                                 n_trials=60, T=2000, transverse_kick=0.0)
-    f_kick = bl.recover_fraction_2d_stochastic(1.0, 1.0, 2.0, 0.8, rng,
-                                               n_trials=60, T=2000, transverse_kick=0.8)
-    # Les deux doivent pouvoir differer (le kick excite la direction molle d=0.8).
-    # On ne teste pas le SIGNE (depend de la geometrie) mais la sensibilite :
-    # avec un d tres mou (0.8) et un kick, la recuperation est plus variable.
-    assert 0.0 <= f_nokick <= 1.0 and 0.0 <= f_kick <= 1.0
+def test_recovery_ignores_transverse_axis_without_coupling():
+    # V separable : la force sur x ne contient ni d ni y. Memes tirages de bruit ->
+    # EXACTEMENT la meme recuperation, quels que soient d et le kick transverse.
+    values = {
+        bl.recover_fraction_2d_stochastic(1.0, 1.0, 2.0, d, np.random.default_rng(42),
+                                          n_trials=60, T=2000, transverse_kick=kick)
+        for d in (0.5, 0.8, 3.0, 20.0) for kick in (0.0, 0.8, 3.0)
+    }
+    assert len(values) == 1
+
+
+def test_coupling_keeps_minima_saddle_and_barrier():
+    # Le terme c x^2 y^2 s'annule sur l'axe y = 0 : equilibres et barriere inchanges ;
+    # seule la raideur transverse au minimum change, 2d + c b / a.
+    a, b, d, c = 0.6, 2.0, 0.5, 3.0
+    for xy, _t in bl.landscape2d_equilibria(a, b):
+        assert np.allclose(bl.landscape2d_force(xy, a, b, d, c), 0.0, atol=1e-9)
+    profs = bg.basin_geometry(bl.landscape2d_potential(a, b, d, c),
+                              bounds=(-2.5, 2.5, -2.5, 2.5), n_grid=24)
+    assert len(profs) == 2
+    for p in profs:
+        assert p.width == pytest.approx(float(np.sqrt(b / (2.0 * a))), rel=1e-2)
+        assert p.barrier == pytest.approx(b ** 2 / (4.0 * a), rel=1e-2)
+        assert np.sort(p.curvature) == pytest.approx(
+            sorted([4.0 * b, 2.0 * d + c * b / a]), rel=1e-2)
+
+
+def test_coupled_force_is_minus_gradient():
+    a, b, d, c, h = 0.6, 2.0, 0.5, 3.0, 1e-6
+    V = bl.landscape2d_potential(a, b, d, c)
+    for x, y in ((0.7, -0.4), (-1.1, 0.9), (0.2, 0.3)):
+        grad = [(V((x + h, y)) - V((x - h, y))) / (2 * h),
+                (V((x, y + h)) - V((x, y - h))) / (2 * h)]
+        assert np.allclose(bl.landscape2d_force(np.array([x, y]), a, b, d, c),
+                           [-g for g in grad], atol=1e-6)
+
+
+def test_coupling_makes_recovery_depend_on_transverse_stiffness():
+    # TEMOIN POSITIF : avec couplage, un axe transverse plus raide retient mieux.
+    # Ecart attendu ~ 0.10 pour une erreur-type ~ 0.015 (2000 essais par point).
+    a, b = 0.6, 2.0
+    xstar = float(np.sqrt(b / (2.0 * a)))
+    soft, stiff = (bl.recover_fraction_2d_stochastic(
+        xstar, a, b, d, np.random.default_rng(1), n_trials=2000, T=2000, coupling=3.0)
+        for d in (0.5, 6.0))
+    assert stiff - soft > 0.05
 
 
 def test_recover_fraction_2d_barrier_matters():
@@ -197,7 +233,7 @@ def test_sigma_mean_reported_but_not_decisive(verdict):
 
 
 # --------------------------------------------------------------------------- #
-#  GATE decisive : verdict CONFIRMED-NEGATIVE (generalisation 2D, Epic clos)   #
+#  GATE decisive : verdict CONFIRMED-NEGATIVE                                  #
 # --------------------------------------------------------------------------- #
 
 
@@ -210,8 +246,8 @@ def verdict():
 def test_verdict_is_confirmed_negative(verdict):
     """LE VERDICT DECISIF : en 2D anisotrope, aucun scalaire de courbure (ni
     sigma_min ni sigma_mean) n'a de pouvoir predictif propre apres controle de
-    la largeur, de la barriere ET de l'anisotropie -> CONFIRMED-NEGATIVE. Le
-    verdict 1D se generalise au paysage anisotrope. L'Epic #9531 est clos."""
+    la largeur, de la barriere ET de l'anisotropie -> CONFIRMED-NEGATIVE. Sur la
+    direction transverse c'est vrai par construction (potentiel separable)."""
     assert verdict["verdict"] == "CONFIRMED-NEGATIVE"
 
 

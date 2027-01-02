@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-po-2028:CoursIA-2
+python_sha: 4b0b48aaa00ae91e452088ef1cceb2067ec3374c
+csharp_sha: 82399c35161ad3b37e1e92dbd0bb7a3d04ace8f6
+content_python_sha: 56ac08cdeffcadc2eefb4dcb3004907fcf0e72dd5920cc89304efb52401c0a6d
+content_csharp_sha: 7b09b89c2e34c1ad46e0e0c8d32dd1c9f39adea02f733511c55c1c1ee87c8597
+rust_sha: ea9681b074c04c6da7884d3948853eafde2243f8
+content_rust_sha: 345e07e873904de87cd6bf677f3c612c0492aa15ebd939c137f8eefb2cb62ad2
+reason: sorties forge cellules 17/19 restaurees depuis le blob atteste 0012 (93e373e314)
+  apres degradation par la re-execution complete ; sequence 1-10 conservee
+audit_kind: manual

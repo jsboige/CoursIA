@@ -22,6 +22,14 @@ Dans la somme développée, huit termes se compensent presque parfaitement. Les 
 2. **Choisir** une transformation adaptée au problème et contrôler son résultat par un calcul indépendant.
 3. **Mesurer** ce qui se perd au passage en virgule flottante et formuler les conditions sous lesquelles une conclusion reste valable.
 
+### À quel moment une simplification change-t-elle le problème ?
+
+Écrivez le quotient de `x² − 1` par `x − 1`. La forme `x + 1` est plus commode à évaluer, mais elle possède une valeur en 1, là où le quotient initial n’en avait pas. Notez le domaine sur une ligne séparée. Cette petite précaution vous servira dans toute la série.
+
+[Les expressions et les symboles](SymPy-01-Expressions-Symboles-Python.ipynb) donnent accès à l’arbre que le programme transforme. Ouvrez la [réécriture](SymPy-02-Simplification-Reecriture-Python.ipynb) et comparez développement, factorisation et réduction à un même dénominateur. Pour une identité polynomiale, ramener la différence à sa forme normale suffit. Une expression simplement laissée intacte par `simplify` n’autorise aucune conclusion semblable.
+
+Dans [la résolution](SymPy-03-Resolution-Python.ipynb), remplacez les inconnues par les valeurs proposées dans les équations d’origine. Ce test contrôle les candidats rendus. Pour déceler une famille de solutions perdue lors d’une division, il faut rouvrir le cas où le facteur divisé était nul. Cette distinction entre correction et exhaustivité accompagne ensuite le [calcul différentiel et intégral](SymPy-04-Calcul-Differentiel-Integral-Python.ipynb) et les [équations différentielles](SymPy-05-Equation-Differentielle-Lineaire-Python.ipynb).
+
 ## Parcours principal — Licence
 
 ### Plan de la série
@@ -163,6 +171,12 @@ Avant ce dénombrement, le carnet distingue les deux obligations d'une récurren
 On peut tester cette formule pour plusieurs tailles, la déduire du dénombrement, puis chercher le même énoncé dans [le fichier Lean de géométrie](../../SciencesCalcul/Mathematiques/Geometry/geometry_lean/Geometry/FromFigureToEquation.lean). Le théorème `zeros_grid_count` porte sur tout entier naturel $s$. Le carnet lit le fichier et le [manifeste de vérification](../../../scripts/lean/ci_lakes.json). La compilation du projet Lean est une opération distincte.
 
 **Exercice.** Le polynôme $n^2+n+41$ produit des nombres premiers pour les entiers de zéro à trente-neuf. À quarante, il donne $41^2$. Remplacez 41 par un nombre premier $p$ et expliquez pourquoi $p-1$ est toujours un bon candidat pour mettre à l'épreuve une conjecture de ce type.
+
+### Du résultat exact à deux usages différents
+
+Dans [l’algèbre linéaire exacte](SymPy-06-Algebre-Lineaire-Exacte-Python.ipynb), gardez le paramètre dont dépend une matrice et cherchez les valeurs où son rang change. Le [passage au numérique](SymPy-07-Passage-Au-Numerique-Lambdify-Python.ipynb) permet d’évaluer rapidement la formule autour de ces valeurs. Près d’une singularité, comparez le résultat numérique à une substitution exacte avant d’attribuer l’écart à la théorie.
+
+Le [dialogue avec Lean](SymPy-08-Dialogue-Avec-Lean-Python.ipynb) part dans l’autre direction. Le calcul sur des grilles suggère une régularité. Le travail de preuve commence quand vous écrivez les quantificateurs, les domaines et les cas limites qui manquent encore à cette observation. Dans le rapprochement entre `solve` et `diophantine`, retrouvez en particulier la branche singulière et expliquez pourquoi la vérification des solutions déjà trouvées ne suffisait pas à la découvrir.
 
 ## Installation — pratique, tous niveaux
 
