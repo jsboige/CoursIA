@@ -27,7 +27,7 @@ Le principe général — les vitesses de lecture et comment les reconnaître da
 
 | # | Notebook | Ce qu'on y apprend |
 |---|----------|--------------------|
-| 1 | [CaseStudy-04-fort-boyard-Python](CaseStudy-04-fort-boyard-Python.ipynb) | Monter un duel d'agents complet avec Semantic Kernel — kernel, prompts système, `ChatCompletionAgent`, stratégies de sélection et de terminaison personnalisées dans un `AgentGroupChat`, jusqu'au système de score et à l'historique de partie |
+| 1 | [CaseStudy-04-fort-boyard-Python](CaseStudy-04-fort-boyard-Python.ipynb) · [jumeau C#](CaseStudy-04-fort-boyard-CSharp.ipynb) | Monter un duel d'agents complet avec Semantic Kernel — kernel, prompts système, `ChatCompletionAgent`, stratégies de sélection et de terminaison personnalisées dans un `AgentGroupChat`, jusqu'au système de score et à l'historique de partie |
 
 ## Approfondissements
 
