@@ -264,13 +264,15 @@
  *    restent sous leur echelle naturelle : bornes en hauteur par le
  *    remplissage d'eau, ils ne sont pas agrandis pour tenir la bande.
  *
- *    Restent a traiter, residuel mesure : diapo 77 (`two-cols` a figure
- *    composee : la colonne de droite porte les formules en affichage, qui
- *    demandent la largeur -- la figure y est a 0,78 de son echelle naturelle,
- *    la limite est la colonne, pas le cadre), 5, 17, 29, 31, 107, 110
- *    (`two-cols` sans figure : le filet du titre reste coupe), 78 (ligne de source du
- *    pseudocode a 11 px sous le bas du contenu ; sans figure) et 69 (apres la
- *    PR #35667). */
+ *    Lot 6 (fournee appliquee, #31388) : diapos 5, 17, 29, 31, 69, 77, 78, 107
+ *    et 110, les neuf dernieres du releve. Voir la section 8 pour le titre a
+ *    deux colonnes et le pseudocode en texte. Mesures sur le rendu servi
+ *    (zone 980 x 552 px) : diapo 69, figure de 400 a 515 px de large (surface
+ *    peinte x1,66), texte de la liste a 0,86 em ; diapo 77, le scan `img_093`
+ *    (0,78 de son echelle naturelle) devient du texte ; diapo 5, schema dessine
+ *    en SVG dans la diapo (il montre la frontiere de l'agent, le critere de
+ *    performance dehors) ; diapo 78, la ligne de source remonte dans le cadre.
+ *    Il ne reste aucune diapo du releve a traiter. */
 .slidev-layout .fig-band {
   position: absolute;
   display: flex;
@@ -321,4 +323,45 @@
 }
 .slidev-layout .fig-col {
   max-width: var(--text-w, 52%);
+}
+
+/* 8. Deux colonnes sous un titre continu (lot 6, #31388).
+ *    Diapos 5, 17, 29, 31, 77, 107 et 110 : elles etaient en `two-cols`, ou
+ *    le titre vit dans la colonne de gauche et son filet s'arrete avec elle.
+ *    Elles passent en `two-cols-header`, le layout de Slidev que la diapo 78
+ *    employait deja : le titre occupe les deux colonnes. Les colonnes restent
+ *    en `1fr 1fr`, et une formule en affichage elargit la sienne. */
+.slidev-layout.two-cols-header {
+  column-gap: 24px;
+}
+
+/* 8b. Pseudocode AIMA en texte (diapos 77 et 78) : meme cadre, net a toute
+ *     taille d'ecran et lisible par un lecteur d'ecran. */
+.slidev-layout .aima-code {
+  margin: 0;
+  padding: 4px 10px;
+  border-left: 3px solid #8b1a1a;
+  font-family: Consolas, 'Cascadia Mono', monospace;
+  font-size: 12px;
+  line-height: 1.14;
+  white-space: pre;
+}
+.slidev-layout .aima-code sub {
+  font-size: 0.75em;
+  line-height: 0;
+}
+.slidev-layout .aima-source {
+  margin: 4px 0 0;
+  font-size: 11px;
+  font-style: italic;
+  line-height: 1.2;
+  opacity: 0.85;
+}
+
+/* 8c. Ligne de reference vers un carnet : secondaire, donc plus petite que
+ *     le texte qu'elle source (elle etait rendue a 18 px, sous des listes
+ *     `.dense-list` a 15 px). */
+.slidev-layout .notebook-reference {
+  font-size: 0.78em;
+  line-height: 1.35;
 }
