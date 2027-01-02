@@ -59,7 +59,7 @@ import os
 import re
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -100,6 +100,29 @@ LANES_URNE_DELIVERED = frozenset({
     "myia-po-2025:CoursIA-2",  # adjoint du coordinateur
     "myia-po-2028:CoursIA-3",  # secretaire
 })
+
+#: G5 (#29540 T6, decision du 30/11, sign-off mainteneur) : une lane ne
+#: reclame que ses ``NB_CLAIMS`` premiers grains du tirage ; le reste de sa
+#: file est inscrit en ``reservations`` dans le fichier de tirage.
+NB_CLAIMS = 2
+#: Une reservation expire apres ``RESERVATION_TTL_CYCLES`` cycles sans PR.
+RESERVATION_TTL_CYCLES = 2
+#: Duree d'un cycle de coordination (cadence du coordinateur) : l'expiration
+#: d'une reservation compte le TEMPS ECoule depuis ``reserve_le``, jamais le
+#: nombre d'appels a ``record`` (le coordinateur enregistre souvent deux ou
+#: trois fois de suite -- une file corrigee, un refus leve).
+DUREE_CYCLE_H = 4
+
+
+def grains_de_la_file(info: dict) -> list[dict]:
+    """La file d'une lane dans la forme ENREGISTREE : claims puis reservations.
+
+    Les lecteurs du tirage precedent (assiettes, adherence, equite,
+    ``lanes_en_file``) lisent cette fonction, jamais ``queue`` seul : une lane
+    de 12 grains dont les deux premiers sont servis n'est pas vide, ses 10
+    reservations restent en file.
+    """
+    return list(info.get("queue") or []) + list(info.get("reservations") or [])
 
 
 def store_dir() -> Path:
@@ -274,12 +297,13 @@ def measure_plates(previous: dict, fetch_issue, pr_states: dict[int, str] | None
     """
     since = previous["assigned_at"]
     plates = {}
-    numbers = [it["number"] for info in previous["lanes"].values() for it in info["queue"]]
+    numbers = [it["number"] for info in previous["lanes"].values()
+               for it in grains_de_la_file(info)]
     payloads, errors = _read_payloads(numbers, fetch_issue)
     for lane, info in previous["lanes"].items():
         remaining = []
         unreadable = []
-        for it in info["queue"]:
+        for it in grains_de_la_file(info):
             number = it["number"]
             if number in errors:
                 unreadable.append({"number": number, "error": errors[number]})
@@ -293,7 +317,10 @@ def measure_plates(previous: dict, fetch_issue, pr_states: dict[int, str] | None
             if payload.get("state", "OPEN").upper() != "OPEN" or lane_served_since(payload, lane, since, pr_states):
                 continue
             remaining.append(it)
-        plates[lane] = {"assigned": len(info["queue"]), "remaining": remaining,
+        plates[lane] = {"assigned": len(grains_de_la_file(info)),
+                        "claims": len(info.get("queue") or []),
+                        "reservations": len(info.get("reservations") or []),
+                        "remaining": remaining,
                         "arc": info.get("arc"), "unreadable": unreadable}
     return plates
 
@@ -469,7 +496,7 @@ def measure_adherence(previous: dict | None, lanes: list[str], *,
                 "lanes": out, "sans_lane": 0}
     since = previous.get("assigned_at") or ""
     queue_by_lane = {
-        lane: {int(it["number"]) for it in (info.get("queue") or [])}
+        lane: {int(it["number"]) for it in grains_de_la_file(info)}
         for lane, info in (previous.get("lanes") or {}).items()
     }
     draws = belt_draws or {}
@@ -712,6 +739,21 @@ def record(assignment: dict, belt: dict | None, now: datetime,
     non plus (27/11, ``belt_occupation``). ``open_prs`` est la lecture des PRs
     ouvertes ; ``None`` quand elle n'a pas pu etre faite -- une absence de
     mesure, ecrite dans la repartition, jamais un ensemble vide.
+
+    **Claims et reservations (G5, #29540 T6)** : la file d'une lane ne porte
+    que ses ``NB_CLAIMS`` premiers grains, ce que la lane peut reclamer au
+    tirage. Les suivants sont des ``reservations`` inscrites dans le tirage
+    (visibles de toutes les lanes, jamais reclamees). Une reservation porte
+    ``reserve_le`` (date de premiere inscription, reprise du tirage
+    precedent) et ``cycles_sans_pr`` compte le TEMPS ECoule depuis cette
+    date, en cycles de ``DUREE_CYCLE_H`` heures -- jamais le nombre d'appels
+    a ``record``. A ``RESERVATION_TTL_CYCLES`` cycles sans PR ouverte, elle
+    expire : elle sort du tirage et figure sous ``reservations_expirees``
+    (le grain revient au tapis), que le CLI imprime. Un champ facultatif par
+    lane dans l'assignation, ``jusqu_au: AAAA-MM-JJ``, suspend l'expiration
+    tant que la date n'est pas passee (programme long). Sans lecture des PRs
+    ouvertes (``open_prs is None``), l'expiration n'est pas mesuree : la date
+    precedente est conservee telle quelle, jamais devinee.
     """
     titles = {int(p["number"]): p for p in grains_du_belt(belt)}
     index = (bo.index_par_issue(open_prs, pr_lane, pr_issue_refs)
@@ -722,6 +764,7 @@ def record(assignment: dict, belt: dict | None, now: datetime,
     avertissements: list[dict] = []
     hors_tirage: list[dict] = []
     avertissements_flux: list[dict] = []
+    reservations_expirees: list[dict] = []
     fetteur = run if run is not None else bc.fetteur_memoise()
     for lane, info in assignment["lanes"].items():
         if avec_cap:
@@ -769,7 +812,20 @@ def record(assignment: dict, belt: dict | None, now: datetime,
                                   "n'est plus couverte ; la repartition est "
                                   "enregistree, le coordinateur decide"})
             queue.append({"number": n, "title": p.get("title"), "family": family_of(p) if p else None})
-        lanes[lane] = {"arc": info.get("arc"), "queue": queue}
+        claims, restes = queue[:NB_CLAIMS], queue[NB_CLAIMS:]
+        reservations = []
+        for item in restes:
+            statut = _reservation_statut(previous, lane, item["number"], index,
+                                         now, info.get("jusqu_au"))
+            if statut["expire"]:
+                reservations_expirees.append({"lane": lane, **item, **statut})
+            else:
+                reservations.append({**item, **statut})
+        bloc = {"arc": info.get("arc"), "queue": claims,
+                "reservations": reservations}
+        if info.get("jusqu_au"):
+            bloc["jusqu_au"] = info["jusqu_au"]
+        lanes[lane] = bloc
     result = {"assigned_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "lanes": lanes,
               "occupation": "mesuree" if index is not None else "non mesuree",
               "equite": equite_dispatch(assignment, belt, previous)}
@@ -780,7 +836,59 @@ def record(assignment: dict, belt: dict | None, now: datetime,
         result["hors_tirage"] = hors_tirage
     if avertissements_flux:
         result["avertissements_flux"] = avertissements_flux
+    if reservations_expirees:
+        result["reservations_expirees"] = reservations_expirees
     return result
+
+
+def _precedent_reservation(previous: dict | None, lane: str, numero: int) -> dict | None:
+    for item in (previous or {}).get("lanes", {}).get(lane, {}).get("reservations", []):
+        if int(item.get("number", -1)) == numero:
+            return item
+    return None
+
+
+def _reservation_statut(previous: dict | None, lane: str, numero: int,
+                        index: dict | None, now: datetime,
+                        jusqu_au: str | None = None) -> dict:
+    """Etat d'une reservation : date d'inscription, cycles ecoules, expiration.
+
+    ``reserve_le`` est repris du tirage precedent quand la reservation y
+    figurait deja (un tirage suivant ne redate pas une inscription ancienne).
+    ``cycles_sans_pr`` compte le TEMPS ECoule depuis cette date, en cycles de
+    ``DUREE_CYCLE_H`` heures : deux ``record`` a cinq minutes d'ecart
+    n'avancent rien. Sans lecture des PRs ouvertes (``index`` absent), rien
+    n'est expire : la date precedente est conservee, jamais devinee. Un
+    numero porte par une PR ouverte ne pere pas. ``jusqu_au`` (AAAA-MM-JJ)
+    suspend l'expiration tant que la date n'est pas passee.
+    """
+    precedent = _precedent_reservation(previous, lane, numero)
+    reserve_le = precedent.get("reserve_le") if precedent else None
+    if not reserve_le and precedent and precedent.get("cycles_sans_pr") is not None:
+        # Tirage ancien, sans date : reconstruire la date depuis le compteur
+        # porte (migration, jamais une invention d'expiration).
+        reserve_le = (now - timedelta(
+            hours=int(precedent["cycles_sans_pr"]) * DUREE_CYCLE_H)).strftime(
+            "%Y-%m-%dT%H:%M:%SZ")
+    if not reserve_le:
+        reserve_le = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    try:
+        debut = datetime.fromisoformat(reserve_le.replace("Z", "+00:00"))
+    except ValueError:
+        debut = now
+    cycles = int((now - debut).total_seconds() // 3600 // DUREE_CYCLE_H)
+    if index is None or numero in index:
+        return {"reserve_le": reserve_le, "cycles_sans_pr": 0, "expire": False}
+    if jusqu_au:
+        try:
+            limite = datetime.fromisoformat(jusqu_au).replace(tzinfo=timezone.utc)
+        except ValueError:
+            limite = None
+        if limite is not None and now < limite:
+            return {"reserve_le": reserve_le, "cycles_sans_pr": cycles,
+                    "expire": False}
+    return {"reserve_le": reserve_le, "cycles_sans_pr": cycles,
+            "expire": cycles >= RESERVATION_TTL_CYCLES}
 
 
 def _load_previous(arg: str | None) -> dict | None:
@@ -869,6 +977,12 @@ def main(argv: list[str] | None = None) -> int:
         # est enregistre et AVERTI (D.4 point 3, T3-c seconde moitie).
         for av in result.get("avertissements_flux") or []:
             print(bqr.msg_avertissement_flux(av['lane'], av['number'], av['motif']))
+        # Les reservations expirees se voient a l'ecran, comme les autres
+        # avertissements : au record suivant, le grain revient a zero sans
+        # que personne l'ait su (revue de la tranche G5).
+        for ex in result.get("reservations_expirees") or []:
+            print(bqr.msg_reservation_expiree(ex['lane'], ex['number'],
+                                              ex.get("cycles_sans_pr", 0)))
         return 0
 
     lanes = [x.strip() for x in args.lanes.split(",") if x.strip()]
