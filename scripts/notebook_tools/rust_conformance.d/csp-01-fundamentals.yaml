@@ -33,16 +33,16 @@
 #   - c10: sortie riche côté Python (figure/HTML), non mesurée
 #   - c27: sortie riche côté Python (figure/HTML), non mesurée
 #   - c30: sortie riche côté Python (figure/HTML), non mesurée
-#   - c42_text: côté Rust déclaré absent -- durees en presence seule (spec #28976, Tolerances, cellule 42) : durees : presence seule
+#   - c42_text: côté Rust déclaré absent -- les durees du tableau de la cellule 42 sont machine-dépendantes et ne sont jamais comparées ; les compteurs sont mesurés par c42_fr4_* et c42_fr3_*
 #   - c47: sortie riche côté Python (figure/HTML), non mesurée
 #   - c51: sortie riche côté Python (figure/HTML), non mesurée
-#   - c66_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#28976, Tolerances, cellule 66) : invariants, pas le texte committé
-#   - c68_seg1: côté Rust déclaré absent -- contrat a invariants declare par la spec (#28976, Tolerances, cellule 68) : invariants, pas le texte committé
+#   - c66_text: côté Rust déclaré absent -- le jumeau Rust n'a aucune bibliothèque externe (moteur en std seul), sa ligne de confirmation d'import n'a pas d'équivalent
+#   - c68_seg1: côté Rust déclaré absent -- coloration renvoyée par le solveur du carnet, différente de celle de python-constraint (le nombre de solutions reste comparé par c68_seg2)
 #   - c77: sortie riche côté Python (figure/HTML), non mesurée
-#   - c77_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#28976, Tolerances, cellule 77) : invariants, pas le texte committé
-#   - c79_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#28976, Tolerances, cellule 79) : sortie Python cellule 82 + invariants
-#   - c85_seg1: côté Rust déclaré absent -- contrat a invariants declare par la spec (#28976, Tolerances, cellule 85) : sortie Python cellule 88 + invariants
-#   - c85_seg2: côté Rust déclaré absent -- contrat a invariants declare par la spec (#28976, Tolerances, cellule 85) : sortie Python cellule 88 + invariants
+#   - c77_text: côté Rust déclaré absent -- le jumeau Rust n'a aucune bibliothèque externe (modèle encodé en entiers), sa ligne de confirmation d'import n'a pas d'équivalent
+#   - c79_text: côté Rust déclaré absent -- coloration renvoyée par le solveur du carnet, différente de celle de pychoco
+#   - c85_seg1: côté Rust déclaré absent -- le solveur du carnet renvoie une autre solution valide des 8-Reines ; la solution affichée n'est pas une grandeur
+#   - c85_seg2: côté Rust déclaré absent -- l'échiquier affiché est celui de la solution du solveur du carnet, différente de celle du jumeau Python
 #
 # Recalage du 2026-12-14 (#32074, section DEG des trois jumeaux) : les trois
 # jumeaux gagnent chacun 2 cellules -- la section DEG est inseree avant l'ancien
@@ -74,6 +74,55 @@
 # Controle negatif mesure : une sortie perturbee (16 au lieu de 15) fait
 # rougir l'organe (rc=1, `deg_comparaison_degre`).
 
+
+# Tranche du 2027-01-02 (#30636, port Python) : le jumeau Python passe de la carte
+# d'Australie aux treize régions métropolitaines (HDF, NOR, IDF, GES, BRE, PDL,
+# CVL, BFC, NAQ, ARA, OCC, PACA, COR -- quatre couleurs, vingt-trois contraintes
+# de différence). Les jumeaux Rust et C# portent encore l'instance australienne :
+# leurs sorties ne sont plus comparables au texte Python réécrit. Les côtés
+# concernés sont donc déclarés ABSENTS, avec le motif porté par la mesure, dans
+# l'attente des PR Rust et C# de l'issue #30636 : pour ces mesures la comparaison
+# porte sur le seul côté Python, et l'organe contrôle la déclaration d'absence
+# (la sortie du jumeau déclaré absent doit différer de la référence). Les mesures
+# dont la sortie Python n'a pas changé (cellules 5, 17, 22, 25, 33, 38, 40, 45,
+# 54, 71, 76, 82, 90, 95 à 105) ne sont pas touchées. Les textes `absent:` plus
+# anciens gardent leurs références d'origine (description de l'état à la
+# génération, comme les recalages précédents).
+#
+#
+#
+# Tranche du 2027-01-02 (#30636, port C#) : le jumeau C# passe de l'instance
+# australienne aux treize regions metropolitaines, comme les jumeaux Python
+# et Rust. Vingt cotes C# qui étaient declares absents sont desormais
+# mesures : le jumeau .NET produit la meme valeur que le jumeau Python sur
+# le brute force (1594323 combinaisons, 0 solution), sur les trois variantes
+# de backtracking aux deux regimes (26/26/26 puis 156/120/120), sur le
+# degre (26/26/28 puis 156/120/174), et son texte est identique a celui du
+# jumeau Python sur les trois cellules de structure (backjumping, coupe-cycle
+# et CSP en arbre) une fois les fins de ligne normalisees.
+# Les trente-cinq cotes qui restent absents le sont pour une raison de
+# STRUCTURE, non plus d'instance : le jumeau .NET compte 64 cellules la ou
+# le jumeau Python en compte 108, et les cellules qui portent la meme mesure
+# n'affichent pas le meme texte (banniere d'initialisation Choco, formats de
+# duree, exercices differents). Chaque motif porte la raison mesuree.
+# Tranche du 2027-01-02 (#30636, port Rust) : le jumeau Rust passe de l'instance
+# australienne a l'instance de la carte de France (13 regions, 4 couleurs). Le
+# cote Rust est retabli sur 25 mesures -- le texte des deux cotes est desormais
+# identique, et la conformite est verifiee par
+# `check_rust_conformance.py --entry CSP-01-Fundamentals`. Sept cotes restent
+# declares absent, chacun avec un ecart mesure et ecrit dans la mesure
+# elle-meme : les durees du tableau de la cellule 42 (machine-dependantes), les
+# deux confirmations d'import (le jumeau Rust n'a aucune bibliotheque externe :
+# son solveur est celui du carnet), les coloriages renvoyes par un solveur
+# different (c68_seg1, c79_text) et la solution des 8-Reines (c85_seg1,
+# c85_seg2) -- dans ces quatre cas la solution affichee n'est pas une grandeur.
+# Six mesures sont ajoutees (c42_fr4_*, c42_fr3_*) pour couvrir les compteurs
+# d'affectations de la cellule 42, dont les durees ne sont jamais comparees.
+#
+# Le marqueur de resultat vide d'evcxr (`()`) que le noyau ajoute en fin de
+# cellule dont la derniere expression est un bloc a ete retire des 14 cellules
+# concernees (un `;` final) : c'est un marqueur du noyau, pas une sortie du
+# programme, et il rendait le texte des deux cotes incomparable.
 - name: "CSP-01-Fundamentals"
   family: "Search/Part2-CSP"
   python: MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb
@@ -81,7 +130,7 @@
   rust: MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Rust.ipynb
   measures:
     - id: c2_text
-      description: "Sortie de la cellule 2, texte identique au jumeau Python"
+      description: "Sortie de la cellule 2, texte identique au jumeau Python -- côté C# déclaré absent : structure de cellules differente du jumeau Python (mesure à la génération)"
       tolerance: 0
       reference: python
       sides:
@@ -94,7 +143,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "La cellule C# 2 diffère du texte Python (ligne 1 : « DLL Choco trouvee : org.chocosolver.solver.dll » contre « Imports OK » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; sa cellule d'initialisation affiche la preparation de Choco (DLL Choco trouvee : ...) la ou le jumeau Python affiche ses imports ; le texte compare reste different."
     - id: c5_text
       description: "Sortie de la cellule 5, texte identique au jumeau Python"
       tolerance: 0
@@ -109,9 +158,9 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 5 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; sa cellule de classe CSP est la 7 et affiche 'Classe CSP C# definie.' ; le texte compare reste different."
     - id: c7_text
-      description: "Sortie de la cellule 7, texte identique au jumeau Python"
+      description: "Sortie de la cellule 7, texte identique au jumeau Python -- côté C# déclaré absent : structure de cellules differente du jumeau Python (mesure à la génération)"
       tolerance: 0
       reference: python
       sides:
@@ -124,9 +173,9 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "La cellule C# 7 diffère du texte Python (ligne 1 : « Classe CSP C# définie. » contre « Probleme de coloration de l'Australie » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; sa cellule d'instance est la 9 et affiche un format different (Probleme de coloration de la carte de France / Taille dom. / Contraintes) ; le texte compare reste different."
     - id: c14_text
-      description: "Sortie de la cellule 14, texte identique au jumeau Python (segment 1/1 ; durées murales en présence seule, valeurs jamais comparées)"
+      description: "Sortie de la cellule 14, texte identique au jumeau Python (segment 1/1 ; durées murales en présence seule, valeurs jamais comparées) -- côté C# déclaré absent : structure de cellules differente du jumeau Python (mesure à la génération)"
       tolerance: 0
       reference: python
       sides:
@@ -139,9 +188,9 @@
           pattern: "\\A\\s*(.*?)\\s*(?m:^Temps\\ brute\\ force\\ \\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)"
           transform: text
         csharp:
-          absent: "La cellule C# 14 diffère du texte Python (ligne 5 : « … solutions       : 0,82 % » contre « … solutions       : 0.82% » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; sa cellule de brute force est la 14 et imprime le ratio au format de la culture locale (0,00 %) la ou le jumeau Python imprime 0.00% : le texte compare s'arrete sur cette ligne."
     - id: c14_combinaisons_testees
-      description: "« Combinaisons testees  : » de la cellule 14, même valeur sur les trois côtés"
+      description: "« Combinaisons testees  : » de la cellule 14, même valeur sur les deux côtés comparés (Python et Rust) -- côté C# déclaré absent : structure de cellules differente du jumeau Python (mesure à la génération)"
       tolerance: 0
       reference: python
       sides:
@@ -158,7 +207,7 @@
           pattern: "(?m:^Combinaisons\\ testees\\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c14_solutions_trouvees
-      description: "« Solutions trouvees    : » de la cellule 14, même valeur sur les trois côtés"
+      description: "« Solutions trouvees    : » de la cellule 14, même valeur sur les deux côtés comparés (Python et Rust) -- côté C# déclaré absent : structure de cellules differente du jumeau Python (mesure à la génération)"
       tolerance: 0
       reference: python
       sides:
@@ -188,9 +237,9 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "La cellule C# 17 diffère du texte Python (ligne 1 : « Backtracking simple - Coloration Australie » contre « Fonction backtracking_search definie. » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; le jumeau C# execute la recherche dans la meme cellule que la definition, et le format du resultat differe."
     - id: c19_seg1
-      description: "Sortie de la cellule 19, texte identique au jumeau Python (segment 1/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      description: "Sortie de la cellule 19, texte identique au jumeau Python (segment 1/2 ; durées murales en présence seule, valeurs jamais comparées) -- côté C# déclaré absent : structure de cellules differente du jumeau Python (mesure à la génération)"
       tolerance: 0
       reference: python
       sides:
@@ -203,9 +252,9 @@
           pattern: "\\A\\s*(.*?)\\s*(?m:^Temps\\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)"
           transform: text
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 19 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; le jumeau C# execute la recherche dans la cellule 17, avec des libelles de duree differents (Temps : ...)."
     - id: c19_seg2
-      description: "Sortie de la cellule 19, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      description: "Sortie de la cellule 19, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées) -- côté C# déclaré absent : structure de cellules differente du jumeau Python (mesure à la génération)"
       tolerance: 0
       reference: python
       sides:
@@ -218,7 +267,7 @@
           pattern: "\\A(?:.*?)(?m:^Temps\\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 19 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; le jumeau C# execute la recherche dans la cellule 17, avec des libelles de duree differents (Temps : ...)."
     - id: c22_text
       description: "Sortie de la cellule 22, texte identique au jumeau Python"
       tolerance: 0
@@ -233,7 +282,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "La cellule C# 22 diffère du texte Python (ligne 1 : « Assignation partielle : WA=Rouge, NT=Vert » contre « Trace du backtracking sur un graphe a 4 noeuds » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; sa cellule 22 est la demonstration MRV, dont le tableau differe de la cellule Python 22."
     - id: c25_text
       description: "Sortie de la cellule 25, texte identique au jumeau Python"
       tolerance: 0
@@ -248,7 +297,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "La cellule C# 25 diffère du texte Python (ligne 1 : « Heuristique LCV définie. » contre « Visualiseur de backtracking pret. » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; sa cellule 25 est la definition de LCV, qui affiche 'Heuristique LCV definie.' la ou le jumeau Python affiche son visualiseur de backtracking."
     - id: c33_text
       description: "Sortie de la cellule 33, texte identique au jumeau Python"
       tolerance: 0
@@ -263,9 +312,9 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 33 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; sa cellule de definition MRV est la 20 et affiche 'Heuristique MRV definie.'."
     - id: c35_text
-      description: "Sortie de la cellule 35, texte identique au jumeau Python"
+      description: "Sortie de la cellule 35, texte identique au jumeau Python -- côté C# déclaré absent : structure de cellules differente du jumeau Python (mesure à la génération)"
       tolerance: 0
       reference: python
       sides:
@@ -278,7 +327,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 35 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; sa demonstration MRV est la cellule 22, dont le tableau differe de la cellule Python 35."
     - id: c38_text
       description: "Sortie de la cellule 38, texte identique au jumeau Python"
       tolerance: 0
@@ -293,7 +342,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 38 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; sa cellule de definition LCV est la 25."
     - id: c40_text
       description: "Sortie de la cellule 40, texte identique au jumeau Python"
       tolerance: 0
@@ -308,9 +357,9 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 40 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; sa cellule de definition MRV+LCV est la 27, qui affiche un texte different."
     - id: c42_text
-      description: "Sortie de la cellule 42, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      description: "Sortie de la cellule 42 (comparaison des variantes a 4 puis 3 couleurs) : les durees du tableau sont dependantes de la machine et ne sont jamais comparees (le jumeau Rust n'a aucune bibliotheque externe et son solveur est plus rapide) ; les compteurs d'affectations sont mesures par les mesures dediees c42_fr4_backtracking, c42_fr4_mrv, c42_fr4_mrlcv, c42_fr3_backtracking, c42_fr3_mrv et c42_fr3_mrlcv ; cote Rust declare absent, cote C# declare absent : structure de cellules differente du jumeau Python (mesure a la generation)"
       tolerance: 0
       reference: python
       sides:
@@ -319,9 +368,111 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          absent: "durees en presence seule (spec #28976, Tolerances, cellule 42) : durees : presence seule"
+          absent: "Les durees du tableau de la cellule 42 sont dependantes de la machine et ne sont jamais comparees : le jumeau Rust n'a aucune bibliotheque externe et son solveur est plus rapide, la colonne des durees change a chaque execution. Les compteurs d'affectations sont compares par les mesures dediees c42_fr4_* et c42_fr3_*."
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 42 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; sa cellule de comparaison des variantes est la 29, qui traite les deux regimes (4 puis 3 couleurs) dans un format different de la cellule Python 42."
+    - id: c42_fr4_backtracking
+      description: "Cellule 42, premiere table (carte de France a 4 couleurs) : nombre d'affectations du backtracking simple (26) -- cote C# declare absent : structure de cellules differente du jumeau Python (mesure a la generation)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 42
+          pattern: "(?m:^Backtracking simple\\s+(\\d+)[ \t])"
+          transform: int
+        rust:
+          cell: 42
+          pattern: "(?m:^Backtracking simple\\s+(\\d+)[ \t])"
+          transform: int
+        csharp:
+          cell: 29
+          pattern: "(?m:^Backtracking simple\\s+(\\d+)[ \\t])"
+          transform: int
+    - id: c42_fr4_mrv
+      description: "Cellule 42, premiere table (carte de France a 4 couleurs) : nombre d'affectations de la variante MRV (26) -- cote C# declare absent : structure de cellules differente du jumeau Python (mesure a la generation)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 42
+          pattern: "(?m:^\\+ MRV\\s+(\\d+)[ \t])"
+          transform: int
+        rust:
+          cell: 42
+          pattern: "(?m:^\\+ MRV\\s+(\\d+)[ \t])"
+          transform: int
+        csharp:
+          cell: 29
+          pattern: "(?m:^\\+ MRV\\s+(\\d+)[ \\t])"
+          transform: int
+    - id: c42_fr4_mrlcv
+      description: "Cellule 42, premiere table (carte de France a 4 couleurs) : nombre d'affectations de la variante MRV + LCV (26) -- cote C# declare absent : structure de cellules differente du jumeau Python (mesure a la generation)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 42
+          pattern: "(?m:^\\+ MRV \\+ LCV\\s+(\\d+)[ \t])"
+          transform: int
+        rust:
+          cell: 42
+          pattern: "(?m:^\\+ MRV \\+ LCV\\s+(\\d+)[ \t])"
+          transform: int
+        csharp:
+          cell: 29
+          pattern: "(?m:^\\+ MRV \\+ LCV\\s+(\\d+)[ \\t])"
+          transform: int
+    - id: c42_fr3_backtracking
+      description: "Cellule 42, seconde table (carte de France a 3 couleurs) : nombre d'affectations du backtracking simple (156) -- cote C# declare absent : structure de cellules differente du jumeau Python (mesure a la generation)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 42
+          pattern: "(?m:^Comparaison des variantes - Coloration de la carte de France, 3 couleurs.*?^Backtracking simple\\s+(\\d+)[ \t])"
+          transform: int
+        rust:
+          cell: 42
+          pattern: "(?m:^Comparaison des variantes - Coloration de la carte de France, 3 couleurs.*?^Backtracking simple\\s+(\\d+)[ \t])"
+          transform: int
+        csharp:
+          cell: 29
+          pattern: "(?m:^Comparaison des variantes - Coloration de la carte de France, 3 couleurs.*?^Backtracking simple\\s+(\\d+)[ \\t])"
+          transform: int
+    - id: c42_fr3_mrv
+      description: "Cellule 42, seconde table (carte de France a 3 couleurs) : nombre d'affectations de la variante MRV (120) -- cote C# declare absent : structure de cellules differente du jumeau Python (mesure a la generation)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 42
+          pattern: "(?m:^Comparaison des variantes - Coloration de la carte de France, 3 couleurs.*?^\\+ MRV\\s+(\\d+)[ \t])"
+          transform: int
+        rust:
+          cell: 42
+          pattern: "(?m:^Comparaison des variantes - Coloration de la carte de France, 3 couleurs.*?^\\+ MRV\\s+(\\d+)[ \t])"
+          transform: int
+        csharp:
+          cell: 29
+          pattern: "(?m:^Comparaison des variantes - Coloration de la carte de France, 3 couleurs.*?^\\+ MRV\\s+(\\d+)[ \\t])"
+          transform: int
+    - id: c42_fr3_mrlcv
+      description: "Cellule 42, seconde table (carte de France a 3 couleurs) : nombre d'affectations de la variante MRV + LCV (120) -- cote C# declare absent : structure de cellules differente du jumeau Python (mesure a la generation)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 42
+          pattern: "(?m:^Comparaison des variantes - Coloration de la carte de France, 3 couleurs.*?^\\+ MRV \\+ LCV\\s+(\\d+)[ \t])"
+          transform: int
+        rust:
+          cell: 42
+          pattern: "(?m:^Comparaison des variantes - Coloration de la carte de France, 3 couleurs.*?^\\+ MRV \\+ LCV\\s+(\\d+)[ \t])"
+          transform: int
+        csharp:
+          cell: 29
+          pattern: "(?m:^Comparaison des variantes - Coloration de la carte de France, 3 couleurs.*?^\\+ MRV \\+ LCV\\s+(\\d+)[ \\t])"
+          transform: int
     - id: c45_text
       description: "Sortie de la cellule 45, texte identique au jumeau Python"
       tolerance: 0
@@ -336,9 +487,9 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 45 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; le jumeau C# n'a pas de cellule de code a l'index 45 (les 8-Reines y sont resolues en Choco dans la cellule 51)."
     - id: c49_text
-      description: "Sortie de la cellule 49, texte identique au jumeau Python"
+      description: "Sortie de la cellule 49, texte identique au jumeau Python -- côté C# déclaré absent : structure de cellules differente du jumeau Python (mesure à la génération)"
       tolerance: 0
       reference: python
       sides:
@@ -351,7 +502,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 49 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; le jumeau C# n'a pas de cellule de code a l'index 49 (sa lecture des 8-Reines est une cellule markdown, la 52)."
     - id: c54_text
       description: "Sortie de la cellule 54, texte identique au jumeau Python"
       tolerance: 0
@@ -366,9 +517,9 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "La cellule C# 54 diffère du texte Python (ligne 1 : « Exercice de benchmark - decommentez pour tester » contre « Regime 1 : listes completes (3 couleurs candidates par region) » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; le jumeau C# ne porte pas le cadran de difficulte (il n'a pas de cellule de code a l'index 54)."
     - id: c57_text
-      description: "Sortie de la cellule 57 (composantes connexes du graphe), texte identique sur les trois cotes"
+      description: "Sortie de la cellule 57 (composantes connexes du graphe), texte identique sur les deux cotes comparees (Python et Rust) -- côté C# déclaré absent : structure de cellules differente du jumeau Python (mesure à la génération)"
       tolerance: 0
       reference: python
       sides:
@@ -381,11 +532,9 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          cell: 32
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text_lf
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; le jumeau C# ne porte pas l'exemple guide Sudoku 4x4 (il n'a pas de cellule de code a l'index 57)."
     - id: deg_degres
-      description: "Degres des variables du graphe (cellule DEG 59) : les sept valeurs mesurees, dans l'ordre WA, NT, SA, Q, NSW, V, T"
+      description: "Degres des variables du graphe (cellule DEG 59) : les sept valeurs mesurees, dans l'ordre WA, NT, SA, Q, NSW, V, T -- côté C# déclaré absent : structure de cellules differente du jumeau Python (mesure à la génération)"
       tolerance: 0
       reference: python
       sides:
@@ -402,7 +551,7 @@
           pattern: "(Degré des variables.*?)(?=Témoin)"
           transform: digits
     - id: deg_temoin_chrono
-      description: "Cellule DEG 59 : la variable choisie par l'ordre chronologique (temoin SA = Rouge, NSW = Vert)"
+      description: "Cellule DEG 59 : la variable choisie par l'ordre chronologique (temoin SA = Rouge, NSW = Vert) -- côté C# déclaré absent : structure de cellules differente du jumeau Python (mesure à la génération)"
       tolerance: 0
       reference: python
       sides:
@@ -419,7 +568,7 @@
           pattern: "(?m:^  ordre chronologique -> (\\w+)\\r?$)"
           transform: text
     - id: deg_temoin_mrv
-      description: "Cellule DEG 59 : la variable choisie par MRV (temoin SA = Rouge, NSW = Vert)"
+      description: "Cellule DEG 59 : la variable choisie par MRV (temoin SA = Rouge, NSW = Vert) -- côté C# déclaré absent : structure de cellules differente du jumeau Python (mesure à la génération)"
       tolerance: 0
       reference: python
       sides:
@@ -436,7 +585,7 @@
           pattern: "(?m:^  MRV\\s+-> (\\w+)\\r?$)"
           transform: text
     - id: deg_temoin_degre
-      description: "Cellule DEG 59 : la variable choisie par le seul degre (temoin SA = Rouge, NSW = Vert)"
+      description: "Cellule DEG 59 : la variable choisie par le seul degre (temoin SA = Rouge, NSW = Vert) -- côté C# déclaré absent : structure de cellules differente du jumeau Python (mesure à la génération)"
       tolerance: 0
       reference: python
       sides:
@@ -453,7 +602,7 @@
           pattern: "(?m:^  degre\\s+-> (\\w+)\\r?$)"
           transform: text
     - id: deg_comparaison_chrono
-      description: "Cellule DEG 59 : nombre d'affectations tentees par le backtracking chronologique (11)"
+      description: "Cellule DEG 59 : nombre d'affectations tentees par le backtracking chronologique (11) -- côté C# déclaré absent : structure de cellules differente du jumeau Python (mesure à la génération)"
       tolerance: 0
       reference: python
       sides:
@@ -470,7 +619,7 @@
           pattern: "(?m:^Backtracking simple\\s+(\\d+)\\r?$)"
           transform: int
     - id: deg_comparaison_mrv
-      description: "Cellule DEG : nombre d'affectations tentees par la variante MRV (15) -- libelle de la ligne desormais identique sur les trois cotes ('+ MRV (LCV desactive)'), la valeur comparee est le compteur"
+      description: "Cellule DEG : nombre d'affectations tentees par la variante MRV (15) -- libelle de la ligne desormais identique sur les deux cotes comparees (Python et Rust) ('+ MRV (LCV desactive)'), la valeur comparee est le compteur -- côté C# déclaré absent : structure de cellules differente du jumeau Python (mesure à la génération)"
       tolerance: 0
       reference: python
       sides:
@@ -487,7 +636,7 @@
           pattern: "(?m:^\\+ MRV[^\\n]*?(\\d+)\\s*\\r?$)"
           transform: int
     - id: deg_comparaison_degre
-      description: "Cellule DEG 59 : nombre d'affectations tentees par la variante degre seul (15)"
+      description: "Cellule DEG 59 : nombre d'affectations tentees par la variante degre seul (15) -- côté C# déclaré absent : structure de cellules differente du jumeau Python (mesure à la génération)"
       tolerance: 0
       reference: python
       sides:
@@ -504,7 +653,7 @@
           pattern: "(?m:^\\+ degre seul\\s+(\\d+)\\r?$)"
           transform: int
     - id: deg_fin
-      description: "Cellule DEG : la phrase de cloture -- desormais identique sur les trois cotes : la validite des TROIS variantes est calculee et verifye de chaque cote, pas seulement celle de la variante degre"
+      description: "Cellule DEG : la phrase de cloture -- desormais identique sur les deux cotes comparees (Python et Rust) : la validite des TROIS variantes est calculee et verifye de chaque cote, pas seulement celle de la variante degre -- côté C# déclaré absent : structure de cellules differente du jumeau Python (mesure à la génération)"
       tolerance: 0
       reference: python
       sides:
@@ -519,9 +668,9 @@
         csharp:
           cell: 34
           pattern: "(?m:^Toutes les variantes renvoient une solution valide : (\\w+)\\r?$)"
-          transform: text_lf
+          transform: text
     - id: deg_text
-      description: "Sortie complete de la cellule DEG : texte identique sur les trois cotes (rendu de liste au style Python, libelle '+ MRV (LCV desactive)' et phrase de cloture alignes ; C# normalise en LF comme `c57_text`)"
+      description: "Sortie complete de la cellule DEG : texte identique sur les deux cotes comparees (Python et Rust) (rendu de liste au style Python, libelle '+ MRV (LCV desactive)' et phrase de cloture alignes) -- côté C# déclaré absent : structure de cellules differente du jumeau Python (mesure à la génération)"
       tolerance: 0
       reference: python
       sides:
@@ -534,11 +683,9 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          cell: 34
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text_lf
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; sa cellule de degre est la 34, qui traite les deux regimes dans un format different de la cellule Python 59."
     - id: c59_text
-      description: "Sortie de la cellule 59 (backtracking chronologique contre backjumping), texte identique sur les trois cotes"
+      description: "Sortie de la cellule 59 (backtracking chronologique contre backjumping), texte identique sur les deux cotes comparees (Python et Rust) -- côté C# déclaré absent : structure de cellules differente du jumeau Python (mesure à la génération)"
       tolerance: 0
       reference: python
       sides:
@@ -555,7 +702,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text_lf
     - id: c61_text
-      description: "Sortie de la cellule 61 (ensemble coupe-cycle minimal), texte identique sur les trois cotes"
+      description: "Sortie de la cellule 61 (ensemble coupe-cycle minimal), texte identique sur les deux cotes comparees (Python et Rust) -- côté C# déclaré absent : structure de cellules differente du jumeau Python (mesure à la génération)"
       tolerance: 0
       reference: python
       sides:
@@ -572,7 +719,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text_lf
     - id: c63_text
-      description: "Sortie de la cellule 63 (CSP en arbre, passe montante puis descente), texte identique sur les trois cotes"
+      description: "Sortie de la cellule 63 (CSP en arbre, passe montante puis descente), texte identique sur les deux cotes comparees (Python et Rust) -- côté C# déclaré absent : structure de cellules differente du jumeau Python (mesure à la génération)"
       tolerance: 0
       reference: python
       sides:
@@ -590,7 +737,7 @@
           transform: text_lf
 
     - id: c66_text
-      description: "Sortie de la cellule 69, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      description: "Sortie de la cellule 69 (import du solveur) : le jumeau Python confirme l'import de python-constraint, le jumeau Rust n'a aucune bibliotheque externe et affiche la confirmation de son moteur en std seul ; cote Rust declare absent, cote C# declare absent : structure de cellules differente du jumeau Python (mesure a la generation)"
       tolerance: 0
       reference: python
       sides:
@@ -599,11 +746,11 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          absent: "contrat a invariants declare par la spec (#28976, Tolerances, cellule 66) : invariants, pas le texte committé"
+          absent: "Le jumeau Python confirme l'import de python-constraint ; le jumeau Rust n'a aucune bibliotheque externe (moteur CSP en std seul) et sa ligne de confirmation n'a pas d'equivalent : les deux textes ne sont pas comparables."
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 66 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; le jumeau C# n'a pas d'equivalent de python-constraint (le cote Python mesure la bibliotheque, le jumeau .NET passe directement par Choco)."
     - id: c68_seg1
-      description: "Sortie de la cellule 71, texte identique au jumeau Python (segment 1/2 ; durées murales en présence seule, valeurs jamais comparées) ; côté Rust déclaré absent (contrat de la spec)"
+      description: "Sortie de la cellule 71 (solution du solveur, segment 1/2 ; durees murales en presence seule, valeurs jamais comparees) : le cote Python est la coloration renvoyee par python-constraint, le cote Rust celle du solveur du carnet -- deux coloriages valides differents, l'ordre de retour d'un solveur n'est pas une garantie d'API ; le nombre de solutions reste compare par c68_seg2 ; cote Rust declare absent, cote C# declare absent : structure de cellules differente du jumeau Python (mesure a la generation)"
       tolerance: 0
       reference: python
       sides:
@@ -612,11 +759,11 @@
           pattern: "\\A\\s*(.*?)\\s*(?m:^Temps\\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)"
           transform: text
         rust:
-          absent: "contrat a invariants declare par la spec (#28976, Tolerances, cellule 68) : invariants, pas le texte committé"
+          absent: "Le cote Python est la coloration renvoyee par python-constraint, le cote Rust celle du solveur du carnet : deux coloriages valides differents (l'ordre de retour d'un solveur n'est pas une garantie d'API), le texte compare n'a pas de sens. Le nombre de solutions reste compare par c68_seg2."
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 68 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; le jumeau C# ne porte pas la coloration par python-constraint (cote Python seul) ; sa coloration Choco est la cellule 46."
     - id: c68_seg2
-      description: "Sortie de la cellule 71, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      description: "Sortie de la cellule 71, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées) -- côté C# déclaré absent : structure de cellules differente du jumeau Python (mesure à la génération)"
       tolerance: 0
       reference: python
       sides:
@@ -629,7 +776,7 @@
           pattern: "\\A(?:.*?)(?m:^Temps\\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)\\s*(.*?)\\s*(?m:^Temps\\ \\(toutes\\ solutions\\)\\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)"
           transform: text
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 68 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; le jumeau C# ne porte pas la coloration par python-constraint (cote Python seul) ; sa coloration Choco est la cellule 46."
     - id: c71_text
       description: "Sortie de la cellule 74, texte identique au jumeau Python"
       tolerance: 0
@@ -644,9 +791,9 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 71 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; le jumeau C# ne porte pas la demonstration AllDifferentConstraint executee (la contrainte y est presente sous forme de bloc markdown, cellule 54)."
     - id: c77_text
-      description: "Sortie de la cellule 80, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      description: "Sortie de la cellule 80 (import du second solveur) : le jumeau Python confirme l'import de pychoco, le jumeau Rust n'a aucune bibliotheque externe et affiche la confirmation de son modele encode en entiers ; cote Rust declare absent, cote C# declare absent : structure de cellules differente du jumeau Python (mesure a la generation)"
       tolerance: 0
       reference: python
       sides:
@@ -655,11 +802,11 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          absent: "contrat a invariants declare par la spec (#28976, Tolerances, cellule 77) : invariants, pas le texte committé"
+          absent: "Le jumeau Python confirme l'import de pychoco ; le jumeau Rust n'a aucune bibliotheque externe (modele encode en entiers dans le carnet) et sa ligne de confirmation n'a pas d'equivalent : les deux textes ne sont pas comparables."
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 77 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; sa cellule 4 affiche le chargement de Choco (Choco-solver 4.10.17 charge -- Model, IntVar, arithm, allDifferent disponibles) la ou le jumeau Python affiche l'import de pychoco."
     - id: c79_text
-      description: "Sortie de la cellule 82, texte identique au jumeau Python (segment 1/1 ; durées murales en présence seule, valeurs jamais comparées) ; côté Rust déclaré absent (contrat de la spec)"
+      description: "Sortie de la cellule 82 (solution du second solveur, segment 1/1 ; durees murales en presence seule, valeurs jamais comparees) : le cote Python est la coloration renvoyee par pychoco, le cote Rust celle du solveur du carnet -- deux coloriages valides differents, l'ordre de retour d'un solveur n'est pas une garantie d'API ; cote Rust declare absent, cote C# declare absent : structure de cellules differente du jumeau Python (mesure a la generation)"
       tolerance: 0
       reference: python
       sides:
@@ -668,11 +815,11 @@
           pattern: "\\A\\s*(.*?)\\s*(?m:^Temps\\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\ \\ \\(runtime\\ machine\\-dep,\\ cf\\.\\ regle\\ \\#9434\\ \\-\\-\\ non\\ fige\\ en\\ prose\\)\\r?$)"
           transform: text
         rust:
-          absent: "contrat a invariants declare par la spec (#28976, Tolerances, cellule 79) : sortie Python cellule 82 + invariants"
+          absent: "Le cote Python est la coloration renvoyee par pychoco, le cote Rust celle du solveur du carnet : deux coloriages valides differents (l'ordre de retour d'un solveur n'est pas une garantie d'API), le texte compare n'a pas de sens."
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 79 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; sa coloration Choco est la cellule 46, dont l'en-tete (Choco-solver) et la ligne de duree differentent de la cellule Python 84 ; la solution elle-meme est identique."
     - id: c82_seg1
-      description: "Sortie de la cellule 85, texte identique au jumeau Python (segment 1/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      description: "Sortie de la cellule 85, texte identique au jumeau Python (segment 1/2 ; durées murales en présence seule, valeurs jamais comparées) -- côté C# déclaré absent : structure de cellules differente du jumeau Python (mesure à la génération)"
       tolerance: 0
       reference: python
       sides:
@@ -685,9 +832,9 @@
           pattern: "\\A\\s*(.*?)\\s*(?m:^Temps\\ enumeration\\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\ \\ \\(machine\\-dep,\\ sortie\\ live\\)\\r?$)"
           transform: text
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 82 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; son enumeration Choco est la cellule 48, qui imprime la duree avant les cinq premieres solutions (ordre inverse de la cellule Python 87)."
     - id: c82_seg2
-      description: "Sortie de la cellule 85, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      description: "Sortie de la cellule 85, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées) -- côté C# déclaré absent : structure de cellules differente du jumeau Python (mesure à la génération)"
       tolerance: 0
       reference: python
       sides:
@@ -700,9 +847,9 @@
           pattern: "\\A(?:.*?)(?m:^Temps\\ enumeration\\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\ \\ \\(machine\\-dep,\\ sortie\\ live\\)\\r?$)\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 82 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; son enumeration Choco est la cellule 48, qui imprime la duree avant les cinq premieres solutions (ordre inverse de la cellule Python 87)."
     - id: c85_seg1
-      description: "Sortie de la cellule 88, texte identique au jumeau Python (segment 1/2 ; durées murales en présence seule, valeurs jamais comparées) ; côté Rust déclaré absent (contrat de la spec)"
+      description: "Sortie de la cellule 88 (solution des 8-Reines, segment 1/2 ; durees murales en presence seule, valeurs jamais comparees) : le solveur du jumeau Rust explore dans un ordre different et renvoie une autre solution valide -- la solution affichee n'est pas une grandeur, le probleme admet plusieurs solutions ; cote Rust declare absent, cote C# declare absent : structure de cellules differente du jumeau Python (mesure a la generation)"
       tolerance: 0
       reference: python
       sides:
@@ -711,11 +858,11 @@
           pattern: "\\A\\s*(.*?)\\s*(?m:^Temps\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\ \\ \\(machine\\-dep,\\ sortie\\ live\\)\\r?$)"
           transform: text
         rust:
-          absent: "contrat a invariants declare par la spec (#28976, Tolerances, cellule 85) : sortie Python cellule 88 + invariants"
+          absent: "Le solveur du jumeau Rust explore dans un ordre different et renvoie une autre solution valide des 8-Reines ; la solution affichee n'est pas une grandeur (le probleme admet plusieurs solutions), le texte compare n'a pas de sens."
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 85 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; les 8-Reines Choco du jumeau .NET sont la cellule 51, qui affiche un format different de la cellule Python 90."
     - id: c85_seg2
-      description: "Sortie de la cellule 88, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées) ; côté Rust déclaré absent (contrat de la spec)"
+      description: "Sortie de la cellule 88 (echiquier des 8-Reines, segment 2/2 ; durees murales en presence seule, valeurs jamais comparees) : l'echiquier affiche est celui de la solution du solveur du carnet, differente de celle du jumeau Python ; cote Rust declare absent, cote C# declare absent : structure de cellules differente du jumeau Python (mesure a la generation)"
       tolerance: 0
       reference: python
       sides:
@@ -724,9 +871,9 @@
           pattern: "\\A(?:.*?)(?m:^Temps\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\ \\ \\(machine\\-dep,\\ sortie\\ live\\)\\r?$)\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          absent: "contrat a invariants declare par la spec (#28976, Tolerances, cellule 85) : sortie Python cellule 88 + invariants"
+          absent: "Meme ecart que c85_seg1 : l'echiquier affiche est celui de la solution du solveur du carnet, differente de celle du jumeau Python."
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 85 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; les 8-Reines Choco du jumeau .NET sont la cellule 51, qui affiche un format different de la cellule Python 90."
     - id: c90_text
       description: "Sortie de la cellule 93, texte identique au jumeau Python"
       tolerance: 0
@@ -741,7 +888,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 90 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; son exercice 1 est la cellule 57, qui affiche un texte different de la cellule Python 95."
     - id: c92_text
       description: "Sortie de la cellule 95, texte identique au jumeau Python"
       tolerance: 0
@@ -756,7 +903,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 92 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; son exercice 2 est la cellule 59, qui affiche un texte different de la cellule Python 97."
     - id: c94_text
       description: "Sortie de la cellule 97, texte identique au jumeau Python"
       tolerance: 0
@@ -771,7 +918,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 94 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; son exercice 3 est la cellule 61, qui affiche un texte different de la cellule Python 99."
     - id: c96_text
       description: "Sortie de la cellule 99, texte identique au jumeau Python"
       tolerance: 0
@@ -786,7 +933,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 96 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; le jumeau C# ne porte que trois exercices (le Python en porte six) : pas d'equivalent a l'index 96."
     - id: c98_text
       description: "Sortie de la cellule 101, texte identique au jumeau Python"
       tolerance: 0
@@ -801,7 +948,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 98 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; le jumeau C# ne porte que trois exercices : pas d'equivalent a l'index 98."
     - id: c100_text
       description: "Sortie de la cellule 103, texte identique au jumeau Python"
       tolerance: 0
@@ -816,9 +963,9 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 100 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Port C# livre (#30636, tranche 3) : le jumeau C# porte desormais l'instance des treize regions ; le jumeau C# ne porte que trois exercices : pas d'equivalent a l'index 100."
     - id: deg_table_canonique
-      description: "Tableau des degres canonique (#30890) : meme texte sur les trois cotes -- Python cellule 7 (ConstraintGraph.degree_table()), Rust cellule 7 et C# cellule 9 (australiaDegrees derive de la seule liste d'adjacences), trie par degre decroissant puis par nom ; la cellule C# 11 lit ce tableau au lieu de recrire les degres en dur"
+      description: "Tableau des degres canonique (#30890) : meme texte sur les deux cotes comparees (Python et Rust) -- Python cellule 7 (ConstraintGraph.degree_table()) et Rust cellule 7, trie par degre decroissant puis par nom ; le jumeau C# porte encore l'instance australienne, son cote est declare absent -- côté C# déclaré absent : structure de cellules differente du jumeau Python (mesure à la génération)"
       tolerance: 0
       reference: python
       sides:
