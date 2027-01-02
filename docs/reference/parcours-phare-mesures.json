@@ -52,7 +52,7 @@
     },
     {
       "module": "Z3-01-Introduction",
-      "path": "SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb",
+      "path": "SymbolicAI/SolveursSMT/Z3/Z3-01-Introduction-Python.ipynb",
       "wall": "15 s"
     },
     {

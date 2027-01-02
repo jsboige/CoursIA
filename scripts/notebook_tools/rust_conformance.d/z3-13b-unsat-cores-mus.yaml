@@ -34,9 +34,9 @@
 # ici — la comparaison à trois côtés est portée par l'organe de parité des
 # jumeaux (`check_twin_parity.py`), pas par celui-ci.
 - name: "Z3-13b-UnsatCores-MUS"
-  family: "SymbolicAI/SMT/Z3-API"
-  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13b-UnsatCores-MUS-Python.ipynb
-  rust: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13b-UnsatCores-MUS-Rust.ipynb
+  family: "SymbolicAI/SolveursSMT/Z3"
+  python: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-13b-UnsatCores-MUS-Python.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-13b-UnsatCores-MUS-Rust.ipynb
   measures:
     - id: verdict_chaine
       description: "Verdict du systeme de planification surcontrainte (4 taches enchainees) — unsat des deux cotes"

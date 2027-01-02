@@ -37,7 +37,7 @@ clé d'API et sans installation préalable. Le temps est le temps de mur du carn
 | Search-03-Informed | `Search/Part1-Foundations/Search-03-Informed-Python.ipynb` | 15 s |
 | Search-06-AdversarialSearch | `Search/Part1-Foundations/Search-06-AdversarialSearch-Python.ipynb` | 18 s |
 | Search-11-Metaheuristics | `Search/Part1-Foundations/Search-11-Metaheuristics-Python.ipynb` | 48 s |
-| Z3-01-Introduction | `SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb` | 15 s |
+| Z3-01-Introduction | `SymbolicAI/SolveursSMT/Z3/Z3-01-Introduction-Python.ipynb` | 15 s |
 | SW-06-RDFS | `SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb` | 5 s |
 | Argumentation-06-JTMS | `SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb` | 5 s |
 | Planners-02-PDDL-Basics | `SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Python.ipynb` | 3 s |

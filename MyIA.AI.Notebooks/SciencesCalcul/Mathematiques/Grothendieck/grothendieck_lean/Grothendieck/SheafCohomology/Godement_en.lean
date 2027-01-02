@@ -50,6 +50,12 @@ definition, prior to any Ext presentation).
    `Exact.epi_kernelLift`) and mono (the Godement unit is mono, Part 90,
    evaluated at `U`) — hence an iso (`isIso_iff_epi_and_mono`,
    `AddCommGrpCat` is balanced).
+8. `godementCanonicalShortComplex` and `godementSectionsShortComplex` assemble
+   the canonical complexes and their sections into short complexes. Their
+   short exactness follows degreewise from Part 108 and pointwise evaluation.
+9. `godementCohomologyMap`, `godementCohomologyConnecting`, and the three
+   `godementCohomology_exact_*` theorems give the connecting map and the
+   exactness of the resulting long sequence under the stated hypotheses.
 
 ## What this brick poses vs. what it leaves open
 
@@ -60,14 +66,13 @@ after the stack is retargeted onto main), and **brick 2**:
 `H⁰_God(U, F) ≅ F(U)` for `F` a sheaf — the sheafification wall identified
 in the P95 plan is not needed here: the monomorphism of the unit (Part 90)
 and step-B exactness (Part 91), both evaluated at `U`, suffice.
-Sheafification remains required by brick 3 alone.
+The long exact sequence below applies to a short exact sequence of
+**presheaves** whose right-hand term has a monic Godement unit.
 
-**Not posed** — named frontiers:
-- **functoriality in `F`**: it first requires functoriality of the
-  *canonical complex* itself (`F ↦ C^●F` on morphisms), which Part 92 did
-  not pose — a distinct grain `godementCanonicalComplex_map`;
-- the long exact sequence (brick 3: cone or dimension-shift — it is the one
-  that will require abelian sheafification).
+**Frontiers**: maps of canonical complexes were constructed in Parts 96–97.
+The conditional long exact sequence does not establish exactness of sections
+for arbitrary short exact sequences of sheaves, nor comparison with the usual
+derived cohomology of sheaves.
 
 ## Stacks correspondence (group #12 of #28537, surveyed 2026-11-26)
 
@@ -136,20 +141,16 @@ open CategoryTheory CategoryTheory.Limits Opposite
 -- `n` of the complex of sections `Γ(U, C^●F)` of the canonical complex
 -- (Part 92). The sections functor is written by hand (`F ↦ F.obj (op U)`,
 -- additive fieldwise), so the definition carries no dependency on an
--- uncertain Mathlib instance name at the pin. **Scope note (rescope at
--- write time, 2026-10-18)**: functoriality in `F` is *deferred* — the
--- canonical complex itself is not yet functorial in `F` (Part 92 posed the
--- object, not the action on morphisms); that is the distinct grain
--- `godementCanonicalComplex_map`. The flabby-resolution route (Part 94,
--- `isFlasque_godementCanonicalComplex`; capstone Part 102, #21072 "flabby ⇒
--- Γ-acyclic") will consume this definition: brick 2 `H⁰_God(U, F) ≅ Γ(U,F)`
--- for `F` a sheaf, then brick 3 the long exact sequence.
+-- uncertain Mathlib instance name at the pin. The canonical complex maps
+-- were subsequently constructed in Parts 96–97. A conditional long exact
+-- sequence for presheaves is assembled in the FR module; comparison with
+-- derived sheaf cohomology remains open.
 --
 -- **Part 95, brick 2, landed in the FR twin (2026-10-19)**: the zeroth
 -- Godement cohomology is the group of sections —
 -- `godementZerothCohomologyIso : godementCohomologyObj U F 0 ≅ F.obj (op U)`
--- for `F` a sheaf, proved WITHOUT sheafification: the P95-plan wall belongs
--- to brick 3 only. The three moves, all named in the FR docstring:
+-- for `F` a sheaf, proved WITHOUT sheafification. Comparison with derived
+-- sheaf cohomology is a separate question. The three moves, named in FR:
 -- (1) `exact_app_toGodement_godementCanonicalDZero` — Part 91's step-B
 -- exactness evaluated at `U`, via `Functor.exact_tfae` and the pointwise
 -- evaluation functor (`evaluationPreservesLimits`,
