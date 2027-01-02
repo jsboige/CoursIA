@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Dépôt audité | `nagisanzenin/nagi-quant`, HEAD `702c1c15c2b60c1e2d377e93810d152e8c5e498e` (clone superficiel, en lecture seule) |
-| Date du rejeu | 2027-01-01 |
+| Date du rejeu | 2027-01-02 |
 | Périmètre | le volet formel (`formal/`) ; les résultats empiriques (quantification 2 bits, scores de référence) ne sont pas mesurés ici |
 | Organe | [`scripts/research/nagi_quant_lean_replay.py`](../../scripts/research/nagi_quant_lean_replay.py), testé par [`scripts/tests/test_nagi_quant_lean_replay.py`](../../scripts/tests/test_nagi_quant_lean_replay.py) |
 | Statuts employés | **Vérifié** : mesuré ici, sur ce poste. **Rapporté** : lu dans le dépôt amont, non mesuré. **Supposé** : non établi. |
@@ -56,13 +56,13 @@ Ce poste dispose du toolchain `leanprover/lean4:v4.37.1` : `Lean (version 4.37.1
    | déclarations, tous mots-clés confondus | 3 333 |
 
    Le mot `sorry` apparaît 20 fois dans les sources, uniquement dans les commentaires d'en-tête (« zero `sorry`, zero custom axioms »).
-3. **Rejeu par l'organe.** Il écrit `lean-toolchain` dans son répertoire de sortie, lit la version de Lean réellement utilisée et refuse de continuer si elle diffère. Chaque pilier est compilé seul (`lean <fichier>`), comme le fait le script amont, quatre compilations en parallèle ; le code de sortie réel et la durée sont consignés.
+3. **Rejeu par l'organe.** Il écrit `lean-toolchain` dans son répertoire de sortie, lit la version de Lean réellement utilisée et refuse de continuer si elle diffère. Chaque pilier est compilé seul (`lean <fichier>`), comme le fait le script amont, quatre compilations en parallèle, bornées à quatre fils d'élaboration chacune (`LEAN_NUM_THREADS=4`) ; le code de sortie réel et la durée sont consignés.
 4. **Lecture de la sortie.** Chaque commande `#print axioms` du source doit donner exactement une déclaration lue : une sortie tronquée est un échec, même sous un code de sortie nul.
-5. **Confrontation aux receipts.** Pour chaque pilier, les noms des déclarations et leurs ensembles d'axiomes sont comparés à ceux du receipt amont.
+5. **Confrontation aux receipts.** Pour chaque pilier, les noms des déclarations et leurs ensembles d'axiomes sont comparés à ceux du receipt amont. L'organe compte les receipts effectivement lus : un pilier dont le receipt manque est nommé dans la sortie et le code de sortie est 3, parce qu'une confrontation qui n'a pas eu lieu ne se lit pas comme une absence d'écart.
 
 ## 4. Résultat du rejeu (vérifié)
 
-Code de sortie de l'organe : 0 — aucun pilier en échec, aucun écart avec les receipts.
+Code de sortie de l'organe : 0 — aucun pilier en échec, aucun écart avec les receipts. Sa sortie compte les confrontations : `receipts   : 24 compare(s) sur 24 pilier(s), 0 absent(s)`.
 
 | P | Fichier | rc | `#print axioms` | Sans axiome | `propext` | `Quot.sound` | `Classical.choice` |
 |---:|---|---:|---:|---:|---:|---:|---:|
@@ -99,7 +99,7 @@ Lectures de la table :
 - les trois dernières colonnes comptent les déclarations qui **dépendent** de l'axiome : une déclaration peut en compter plusieurs, une déclaration « sans axiome » n'en compte aucun ;
 - `propext` apparaît dans toutes les déclarations qui ne sont pas sans axiome (107 + 211 = 318) ;
 - le vocabulaire des axiomes se limite aux trois axiomes standard : aucun `sorryAx`, aucun axiome de `native_decide`, aucun axiome déclaré par le dépôt ;
-- la compilation cumulée des 24 piliers est de 321 s (de 6,5 s à 28 s par pilier), durée mesurée sur ce poste.
+- la compilation cumulée des 24 piliers est de 202 s (de 5,1 s à 16,5 s par pilier), durée mesurée sur ce poste.
 
 ## 5. Confrontation aux chiffres annoncés
 
@@ -118,7 +118,7 @@ Deux nuances. D'une part les 318 déclarations auditées sont les seules que le 
 ## 6. Les deux réserves de l'issue, relues à ce HEAD (vérifié)
 
 1. **`formal/verify_all.sh` ne mesure pas ce qu'il affiche.** Ligne 5 : `LEAN_BIN="${LEAN_BIN:-lean}"`, aucune version épinglée. Ligne 57 : `echo "=== EXIT CODE: 0 ==="`, chaîne constante ; `$?` n'est jamais lu. Un receipt se termine donc toujours par le même code, que la compilation ait réussi ou non ; en cas d'échec, c'est l'interruption du script par `set -euo pipefail` qui s'exprime, pas le receipt.
-2. **`formal/receipts/lean_audit_summary.json` décrit une autre série.** Il annonce `pillars_checked: 18` et `total_printed_theorems: 202`, avec `formal_dir` = `/Users/quanduong/.gemini/antigravity/scratch/nagi-quant-theory/formal`. Ses 18 entrées citent des receipts nommés `Pillar1_RateDistortion_LUT_receipt.txt` et suivants : les 18 sont absents du dépôt, dont les receipts s'appellent `Pillar1_receipt.txt` à `Pillar24_receipt.txt`.
+2. **`formal/receipts/lean_audit_summary.json` décrit une autre série.** Il annonce `pillars_checked: 18` et `total_printed_theorems: 202`, avec un `formal_dir` qui est un chemin absolu d'un autre poste. Ses 18 entrées citent des receipts nommés `Pillar1_RateDistortion_LUT_receipt.txt` et suivants : les 18 sont absents du dépôt, dont les receipts s'appellent `Pillar1_receipt.txt` à `Pillar24_receipt.txt`.
 
 Aucun des deux ne contredit les preuves elles-mêmes : les 24 sources compilent et les 24 receipts sont justes. Ils signifient seulement que la confiance qu'on peut accorder aux receipts ne vient pas du script qui les produit.
 
@@ -154,7 +154,7 @@ La même limite a été mesurée sur les dépôts lanyonai : [reference/gorard-l
 1. **Quelle série possède déjà la sémantique ?** La lecture d'une sortie `#print axioms` et la confrontation à une liste blanche appartiennent aux organes Lean du dépôt : `scripts/lean/audit_nf185_axioms.py` (parseur `parse_print_axioms`, classification `audit_declarations`), adossé au gate `proof-integrity`.
 2. **Peut-on les invoquer ?** Oui, et l'organe de rejeu les invoque au lieu de les réécrire. Le parseur natif lit la liste d'axioms étalée sur plusieurs lignes, forme que Lean produit dès que la liste dépasse sa largeur d'écriture et que portent la plupart des receipts de ce dépôt : un parseur « une ligne, une déclaration » perdrait `Classical.choice` et `Quot.sound` sur ces déclarations. La normalisation des noms d'axiomes est celle du gate (`normalize_axiom_name`), chargée par le même organe.
 3. **Que faut-il exporter ou refactorer ?** Rien : le parseur et la classification sont déjà appelables sans lake. `scripts/lean/axiom_check_step.py` n'a pas pu servir directement : son contrat d'environnement (`MODULES`, `PROJECT_PATH`, `lake env lean`) suppose un lake, et ce corpus n'en a pas.
-4. **Quel témoin négatif ?** Les tests de l'organe vérifient qu'un axiome hors liste blanche, un `sorryAx`, une erreur de compilation, un code de sortie non nul et une commande `#print axioms` sans déclaration lue sont chacun signalés, et que le parseur rend les trois axiomes d'une liste multi-lignes.
+4. **Quel témoin négatif ?** Les tests de l'organe vérifient qu'un axiome hors liste blanche, un `sorryAx`, une erreur de compilation, un code de sortie non nul, une commande `#print axioms` sans déclaration lue et un receipt absent sont chacun signalés, et que le parseur rend les trois axiomes d'une liste multi-lignes.
 5. **Quelle vérification indépendante ?** Les receipts amont, produits sur une autre plateforme par un autre script : leur accord déclaration par déclaration avec le rejeu est la référence disjointe du claim.
 
 L'organe est un outil de rejeu, pas un gate : il n'est branché sur aucun workflow et n'ouvre aucune issue.
@@ -165,7 +165,7 @@ L'organe est un outil de rejeu, pas un gate : il n'est branché sur aucun workfl
 git clone --depth 1 https://github.com/nagisanzenin/nagi-quant <dossier du corpus, hors dépôt>
 git -C <dossier du corpus> rev-parse HEAD        # attendu : 702c1c15c2b60c1e2d377e93810d152e8c5e498e
 
-python scripts/research/nagi_quant_lean_replay.py \
+LEAN_NUM_THREADS=4 python scripts/research/nagi_quant_lean_replay.py \
     --formal-dir <dossier du corpus>/formal \
     --out-dir <dossier de sortie> \
     --receipts-dir <dossier du corpus>/formal/receipts \
@@ -175,6 +175,8 @@ python scripts/research/nagi_quant_lean_replay.py \
 
 Prérequis : `elan` et le toolchain `leanprover/lean4:v4.37.1` installés sur le poste (`elan toolchain install leanprover/lean4:v4.37.1`). Sans eux, l'organe s'arrête avant toute mesure.
 
-Codes de sortie : `0` rejeu propre, sans écart ; `1` au moins un pilier en échec ou un axiome hors liste blanche ; `2` lecture impossible, aucune mesure produite ; `3` rejeu propre mais différent des receipts.
+Témoin du code 3 : avec un `--receipts-dir` vide, le même rejeu rend `receipts   : 0 compare(s) sur 24 pilier(s), 24 absent(s)` et le code 3 ; les codes de sortie et les déclarations lues sont ceux du rejeu propre, seule la colonne `rec` passe à `NON`.
+
+Codes de sortie : `0` rejeu propre, sans écart ; `1` au moins un pilier en échec ou un axiome hors liste blanche ; `2` lecture impossible, aucune mesure produite ; `3` rejeu propre mais différent des receipts, ou `--receipts-dir` fourni alors qu'au moins un pilier n'a pas son receipt.
 
 Pour relire des journaux de compilation déjà produits, sans recompiler : ajouter `--parse-only`.

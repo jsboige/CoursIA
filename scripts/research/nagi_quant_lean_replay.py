@@ -25,14 +25,17 @@ Ce module rejoue un tel corpus ici et rend une preuve rejouable :
 5. chaque declaration est confrontee a la liste blanche par NOM (les trois
    axiomes standard du noyau Lean 4) ;
 6. le resultat est CONFRONTE aux receipts amont quand ils sont fournis :
-   l'ecart est rapporte, pas ignore.
+   l'ecart est rapporte, pas ignore, et les receipts lus sont COMPTES -- un
+   pilier sans receipt est nomme, parce qu'une confrontation qui n'a pas eu
+   lieu ne se lit pas comme une absence d'ecart.
 
 Sortie
 ------
 Codes de retour :
 
 - ``0`` : rejeu complet, aucun echec, aucun axiome hors liste blanche, et
-  (si des receipts sont fournis) aucun ecart ;
+  (si des receipts sont fournis) chaque pilier compare a son receipt sans
+  ecart ;
 - ``1`` : au moins un pilier a echoue -- code de sortie non nul, erreur de
   compilation, mention de `sorry`/`sorryAx`, declaration auditee non lue,
   ou axiome hors liste blanche ;
@@ -40,7 +43,8 @@ Codes de retour :
   ``--parse-only``, version de toolchain inattendue) : AUCUNE mesure n'a ete
   produite, ce qui n'est pas la meme chose qu'un rejet ;
 - ``3`` : le rejeu est propre mais diverge des receipts amont -- l'ecart est
-  dans la sortie et dans le JSON.
+  dans la sortie et dans le JSON -- ou n'a pas pu les confronter :
+  ``--receipts-dir`` est fourni et au moins un pilier n'a pas son receipt.
 
 Usage
 -----
@@ -117,6 +121,7 @@ class PillarReport:
     receipt_only: List[str] = field(default_factory=list)
     replay_only: List[str] = field(default_factory=list)
     axiom_drift: List[str] = field(default_factory=list)
+    receipt_compared: bool = False
 
     @property
     def axiom_free(self) -> int:
@@ -314,8 +319,14 @@ def read_pillar_logs(
     return report
 
 
-def compare_with_receipts(reports: Iterable[PillarReport], receipts_dir: Path) -> None:
-    """Confronte chaque pilier a son receipt amont (noms et ensembles d'axiomes)."""
+def compare_with_receipts(reports: Iterable[PillarReport], receipts_dir: Path) -> int:
+    """Confronte chaque pilier a son receipt amont (noms et ensembles d'axiomes).
+
+    Rend le nombre de receipts lus. Un pilier dont le receipt manque n'est pas
+    compare : il garde `receipt_compared` a faux, et `missing_receipts` le
+    nomme -- sinon un dossier vide ou mal ecrit se lirait comme « aucun ecart ».
+    """
+    compared = 0
     for report in reports:
         receipt = receipts_dir / f"Pillar{report.pillar}_receipt.txt"
         if not receipt.exists():
@@ -331,6 +342,14 @@ def compare_with_receipts(reports: Iterable[PillarReport], receipts_dir: Path) -
             for name in set(mine) & set(theirs)
             if sorted(mine[name]) != sorted(theirs[name])
         )
+        report.receipt_compared = True
+        compared += 1
+    return compared
+
+
+def missing_receipts(reports: Iterable[PillarReport]) -> List[str]:
+    """Piliers qui n'ont pas ete compares faute de receipt, par nom de pilier."""
+    return [f"Pillar{report.pillar}" for report in reports if not report.receipt_compared]
 
 
 def load_gate_normalizer() -> Callable[[str], str]:
@@ -376,8 +395,13 @@ def replay(
                 )
             )
 
+    receipts: Optional[dict] = None
     if receipts_dir is not None:
-        compare_with_receipts(reports, receipts_dir)
+        compared = compare_with_receipts(reports, receipts_dir)
+        receipts = {
+            "compared": compared,
+            "missing": missing_receipts(reports),
+        }
 
     axiom_usage: dict[str, int] = {}
     for report in reports:
@@ -400,6 +424,7 @@ def replay(
         "failed_pillars": {
             report.file: report.violations for report in reports if report.violations
         },
+        "receipts": receipts,
         "receipt_drift": {
             report.pillar: {
                 "replay_only": report.replay_only,
@@ -438,16 +463,28 @@ def render(reports: Sequence[PillarReport], summary: dict) -> str:
         f"{summary['print_commands']})   sans axiome : "
         f"{summary['axiom_free_declarations']}",
         "axiomes    : " + (", ".join(f"{n} {c}" for n, c in usage.items()) or "aucun"),
+    ]
+    receipts = summary.get("receipts")
+    if receipts is None:
+        lines.append("receipts   : aucun fourni -- aucune confrontation")
+    else:
+        lines.append(
+            f"receipts   : {receipts['compared']} compare(s) sur {summary['pillars']} "
+            f"pilier(s), {len(receipts['missing'])} absent(s)"
+            + (" : " + ", ".join(receipts["missing"]) if receipts["missing"] else "")
+        )
+    lines += [
         "",
         f"{'P':>3}  {'fichier':<50} {'rc':>4} {'s':>6} {'cmd':>4} {'aud':>4} "
-        f"{'libre':>6} {'err':>4}",
+        f"{'libre':>6} {'err':>4} {'rec':>4}",
     ]
     for report in reports:
+        receipt_cell = "-" if receipts is None else ("oui" if report.receipt_compared else "NON")
         lines.append(
             f"{report.pillar:>3}  {report.file:<50} "
             f"{str(report.exit_code):>4} {str(report.duration_s):>6} "
             f"{report.print_commands:>4} {len(report.audited):>4} "
-            f"{report.axiom_free:>6} {len(report.errors):>4}"
+            f"{report.axiom_free:>6} {len(report.errors):>4} {receipt_cell:>4}"
         )
     if summary["failed_pillars"]:
         lines.append("")
@@ -513,7 +550,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     if summary["failed_pillars"]:
         return 1
-    if summary["receipt_drift"]:
+    receipts = summary.get("receipts")
+    if summary["receipt_drift"] or (receipts is not None and receipts["missing"]):
         return 3
     return 0
 

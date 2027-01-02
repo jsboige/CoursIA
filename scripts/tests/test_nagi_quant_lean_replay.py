@@ -12,7 +12,9 @@ qu'il ferme :
 2. une **commande `#print axioms` sans declaration lue** est un echec : une
    sortie tronquee ne passe pas sous un code de sortie nul ;
 3. un axiome **hors liste blanche** est signale, comme `sorryAx` et comme une
-   erreur de compilation -- les trois temoins negatifs sont verifies.
+   erreur de compilation -- les trois temoins negatifs sont verifies ;
+4. un pilier **sans receipt** alors que des receipts sont attendus n'est pas
+   lu comme « sans ecart » : il est nomme, compte, et le code de sortie est 3.
 
 Hors-ligne : aucun test ne compile de Lean, ne lance de processus et ne
 touche le reseau ; la compilation est simulee par un log et un code de sortie.
@@ -116,13 +118,36 @@ def test_un_ecart_avec_le_receipt_amont_est_signale(tmp_path):
         encoding="utf-8",
     )
     report = analyse(LOG_SAIN)
-    replay.compare_with_receipts([report], receipts)
+    assert replay.compare_with_receipts([report], receipts) == 1
+    assert report.receipt_compared is True
     assert report.receipt_only == ["Pillar1.theorem1c_ajoute"]
     assert report.replay_only == []
     assert report.axiom_drift == ["Pillar1.theorem1a_bennett_bit_gain"]
 
 
+def test_un_receipt_absent_est_compte_et_ne_passe_pas_silencieusement(tmp_path):
+    # Dossier de receipts vide : aucune confrontation n'a eu lieu.
+    receipts = tmp_path / "receipts"
+    receipts.mkdir()
+    report = analyse(LOG_SAIN)
+    assert replay.compare_with_receipts([report], receipts) == 0
+    assert report.receipt_compared is False
+    assert replay.missing_receipts([report]) == ["Pillar1"]
+
+
 # --- 4. la CLI : codes de retour --------------------------------------------
+
+def ecrire_pilier_sain(tmp_path):
+    """Pose un pilier sain deja compile (source, log, code de sortie, duree)."""
+    formal = tmp_path / "formal"
+    formal.mkdir()
+    (formal / "Pillar1_X.lean").write_text(SOURCE_SAIN, encoding="utf-8")
+    logs = tmp_path / "logs"
+    logs.mkdir()
+    (logs / "Pillar1_X.log").write_text(LOG_SAIN, encoding="utf-8")
+    (logs / "Pillar1_X.rc").write_text("0\n", encoding="utf-8")
+    (logs / "Pillar1_X.secs").write_text("7.5\n", encoding="utf-8")
+
 
 def test_la_cli_rend_2_si_le_dossier_des_piliers_est_absent(tmp_path):
     code = replay.main(
@@ -170,19 +195,144 @@ def test_la_cli_rend_1_et_pose_le_json_si_un_pilier_echoue(tmp_path):
 
 
 def test_la_cli_rend_0_sur_un_pilier_sain(tmp_path):
-    formal = tmp_path / "formal"
-    formal.mkdir()
-    (formal / "Pillar1_X.lean").write_text(SOURCE_SAIN, encoding="utf-8")
-    logs = tmp_path / "logs"
-    logs.mkdir()
-    (logs / "Pillar1_X.log").write_text(LOG_SAIN, encoding="utf-8")
-    (logs / "Pillar1_X.rc").write_text("0\n", encoding="utf-8")
-    (logs / "Pillar1_X.secs").write_text("7.5\n", encoding="utf-8")
+    ecrire_pilier_sain(tmp_path)
 
     code = replay.main(
-        ["--formal-dir", str(formal), "--out-dir", str(tmp_path), "--parse-only"]
+        ["--formal-dir", str(tmp_path / "formal"), "--out-dir", str(tmp_path), "--parse-only"]
     )
     assert code == 0
+
+
+def test_la_cli_rend_3_si_le_dossier_des_receipts_est_vide(tmp_path, capsys):
+    ecrire_pilier_sain(tmp_path)
+    receipts = tmp_path / "receipts"
+    receipts.mkdir()
+    rapport = tmp_path / "replay.json"
+
+    code = replay.main(
+        [
+            "--formal-dir",
+            str(tmp_path / "formal"),
+            "--out-dir",
+            str(tmp_path),
+            "--parse-only",
+            "--receipts-dir",
+            str(receipts),
+            "--json",
+            str(rapport),
+        ]
+    )
+    assert code == 3
+    contenu = json.loads(rapport.read_text(encoding="utf-8"))
+    assert contenu["receipts"] == {"compared": 0, "missing": ["Pillar1"]}
+    assert contenu["receipt_drift"] == {}
+    tableau = capsys.readouterr().out
+    assert "0 compare(s) sur 1 pilier(s), 1 absent(s) : Pillar1" in tableau
+    assert tableau.rstrip().splitlines()[-1].endswith("NON")
+
+
+def test_la_cli_rend_3_si_le_dossier_des_receipts_est_mal_ecrit(tmp_path):
+    ecrire_pilier_sain(tmp_path)
+    rapport = tmp_path / "replay.json"
+
+    code = replay.main(
+        [
+            "--formal-dir",
+            str(tmp_path / "formal"),
+            "--out-dir",
+            str(tmp_path),
+            "--parse-only",
+            "--receipts-dir",
+            str(tmp_path / "recettes"),
+            "--json",
+            str(rapport),
+        ]
+    )
+    assert code == 3
+    contenu = json.loads(rapport.read_text(encoding="utf-8"))
+    assert contenu["receipts"] == {"compared": 0, "missing": ["Pillar1"]}
+
+
+def test_la_cli_rend_0_quand_chaque_pilier_est_compare_sans_ecart(tmp_path, capsys):
+    ecrire_pilier_sain(tmp_path)
+    receipts = tmp_path / "receipts"
+    receipts.mkdir()
+    (receipts / "Pillar1_receipt.txt").write_text(LOG_SAIN, encoding="utf-8")
+    rapport = tmp_path / "replay.json"
+
+    code = replay.main(
+        [
+            "--formal-dir",
+            str(tmp_path / "formal"),
+            "--out-dir",
+            str(tmp_path),
+            "--parse-only",
+            "--receipts-dir",
+            str(receipts),
+            "--json",
+            str(rapport),
+        ]
+    )
+    assert code == 0
+    contenu = json.loads(rapport.read_text(encoding="utf-8"))
+    assert contenu["receipts"] == {"compared": 1, "missing": []}
+    assert contenu["receipt_drift"] == {}
+    tableau = capsys.readouterr().out
+    assert "1 compare(s) sur 1 pilier(s), 0 absent(s)" in tableau
+    assert tableau.rstrip().splitlines()[-1].endswith("oui")
+
+
+def test_la_cli_rend_3_si_un_receipt_diverge(tmp_path):
+    ecrire_pilier_sain(tmp_path)
+    receipts = tmp_path / "receipts"
+    receipts.mkdir()
+    (receipts / "Pillar1_receipt.txt").write_text(
+        "'Pillar1.theorem1a_bennett_bit_gain' depends on axioms: [propext]\n"
+        "'Pillar1.theorem1b_qfield_nonvacuity' does not depend on any axioms\n",
+        encoding="utf-8",
+    )
+    rapport = tmp_path / "replay.json"
+
+    code = replay.main(
+        [
+            "--formal-dir",
+            str(tmp_path / "formal"),
+            "--out-dir",
+            str(tmp_path),
+            "--parse-only",
+            "--receipts-dir",
+            str(receipts),
+            "--json",
+            str(rapport),
+        ]
+    )
+    assert code == 3
+    contenu = json.loads(rapport.read_text(encoding="utf-8"))
+    assert contenu["receipts"] == {"compared": 1, "missing": []}
+    assert contenu["receipt_drift"]["1"]["axiom_drift"] == ["Pillar1.theorem1a_bennett_bit_gain"]
+
+
+def test_sans_receipts_fournis_la_cli_annonce_qu_elle_n_a_rien_compare(tmp_path, capsys):
+    ecrire_pilier_sain(tmp_path)
+    rapport = tmp_path / "replay.json"
+
+    code = replay.main(
+        [
+            "--formal-dir",
+            str(tmp_path / "formal"),
+            "--out-dir",
+            str(tmp_path),
+            "--parse-only",
+            "--json",
+            str(rapport),
+        ]
+    )
+    assert code == 0
+    contenu = json.loads(rapport.read_text(encoding="utf-8"))
+    assert contenu["receipts"] is None
+    tableau = capsys.readouterr().out
+    assert "receipts   : aucun fourni -- aucune confrontation" in tableau
+    assert tableau.rstrip().splitlines()[-1].endswith("-")
 
 
 # --- 5. la decouverte des piliers -------------------------------------------
