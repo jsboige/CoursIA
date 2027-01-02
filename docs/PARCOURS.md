@@ -182,6 +182,7 @@ Les liens sont relatifs à la racine du dépôt (depuis `docs/`, remonter d'un n
 
 ## Liens
 
+- **[Le parcours phare](curriculum/parcours-phare-accueil.md)** — page d'accueil du chemin court qui se joue de bout en bout : ce qu'on y construit, l'ordre des modules, le temps de chaque carnet, un bouton de lancement par module.
 - **Issue [#8051](https://github.com/jsboige/CoursIA/issues/8051)** — décomposer `maturity` en 3 axes.
 - **[`scripts/notebook_tools/generate_catalog.py`](../scripts/notebook_tools/generate_catalog.py)** — générateur (modifié c.763).
 - **[`scripts/notebook_tools/forensic_scan.py`](../scripts/notebook_tools/forensic_scan.py)** — source des catégories A/B/C/D + `last_commit_sha`.

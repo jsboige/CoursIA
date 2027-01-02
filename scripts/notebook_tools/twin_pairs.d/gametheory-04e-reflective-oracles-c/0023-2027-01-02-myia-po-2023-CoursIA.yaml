@@ -1,0 +1,11 @@
+date: '2027-01-02'
+by: myia-po-2023:CoursIA
+python_sha: f4e71486d3220e31bff9d2de167a4ffbcbeb18ac
+csharp_sha: 2283a8ea348a68dc0aa0341d0b6ed71b51779302
+content_python_sha: 5047f573d0e5d1d3ab7357b9f272980b3b1346199dd74bbf9eef2cc745cf10c1
+content_csharp_sha: 6a32059210fff1a31d30d5c6f30af59c36bd0c83218d5a28d96db0771390b937
+rust_sha: be4dfa76b913ca8962984ce04798b210966fdabf
+content_rust_sha: 9ef9061664b4ced61790ea7020b5f6619583850ee508fb3276775c3d5d8bef9d
+reason: 'Lecture des trois cellules de frontière : suppression du même doublon ; le
+  lien C# pointe vers son jumeau natif, les sorties restent inchangées.'
+audit_kind: manual

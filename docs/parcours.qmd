@@ -74,6 +74,8 @@ Aucun des trois parcours n'exige d'installer quoi que ce soit pour commencer : l
 
 :::
 
+**Un chemin court pour commencer tout de suite :** le [parcours phare](curriculum/parcours-phare-accueil.md) est une sélection de carnets qui se jouent de bout en bout dans le Codespace ouvert depuis le haut de cette page — la page donne l'ordre du parcours, le temps de chaque carnet et un bouton de lancement par carnet.
+
 ::: {#entrer-par-objectif}
 
 ## Entrer selon son objectif

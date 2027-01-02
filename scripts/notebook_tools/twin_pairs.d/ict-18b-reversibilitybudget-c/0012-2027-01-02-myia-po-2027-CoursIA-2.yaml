@@ -1,0 +1,14 @@
+date: '2027-01-02'
+by: myia-po-2027:CoursIA-2
+python_sha: 1fe5b50f2dd8329860d24f0a5f519b8934625122
+csharp_sha: 23cdbf24d7ccfe1fd730ebb221297a72959446b4
+content_python_sha: ee4dc830a4f2192ab3c7e92d3874f3b616c204cd72d20daef9769aac4994585f
+content_csharp_sha: 60c84ba98ed6ee8d2b7baba742d2ba5114c2747a669bec50167bacdfb365aa95
+rust_sha: dd5832db00f2ac2a3579b14645fc78ae4decaa94
+content_rust_sha: caae3911fa1030b048cec533eb4db68c674c72f8fed47fdb4915dd448f96b092
+reason: 'Audit manuel #35732 : jumeau Python lu en entier (31 cellules, dump complet)
+  ; cote C# verifie cellule par cellule sur les 9 mesures (cellules 3, 5, 9, 12, 15,
+  18, 22, 24, 26) ; jumeau Rust ecrit et execute sous le kernel rust (9/9, 0 erreur),
+  conformance 9 mesures OK (check_rust_conformance --entry ict-14b-reversibilitybudget,
+  exit 0). Cote rust inconnu au dernier audit (creation du carnet dans ce commit).'
+audit_kind: manual

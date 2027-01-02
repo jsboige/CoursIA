@@ -187,7 +187,41 @@ class TestTravelingWaveTransition:
             [express(self.weights, m, self.pat_to, noise=0.0).ravel() for m in mixtures]
         )
         angle = principal_angle(sub_from, sub_to)
+        direction_from = sub_from[-1] - sub_from[0]
+        direction_to = sub_to[-1] - sub_to[0]
+        cosinus = abs(direction_from @ direction_to) / (
+            np.linalg.norm(direction_from) * np.linalg.norm(direction_to)
+        )
+        attendu = np.degrees(np.arccos(np.clip(cosinus, 0.0, 1.0)))
+        assert angle == pytest.approx(attendu, abs=1e-6)
         assert 15.0 < angle < 90.0
+
+    def test_angle_de_lignes_de_rang_un(self):
+        t = np.array([-2.0, -1.0, 0.0, 1.0, 2.0])[:, None]
+        a = t * np.array([1.0, 0.0, 0.0])
+        b = t * np.array([np.sqrt(3.0) / 2.0, 0.5, 0.0])
+        assert principal_angle(a, b, dim=2) == pytest.approx(30.0, abs=1e-6)
+
+    def test_angle_de_plans_de_rang_deux(self):
+        a = np.array([[1., 0., 0.], [-1., 0., 0.], [0., 1., 0.], [0., -1., 0.]])
+        b = np.array([[1., 0., 0.], [-1., 0., 0.], [0., 0., 1.], [0., 0., -1.]])
+        assert principal_angle(a, b, dim=2) == pytest.approx(90.0, abs=1e-6)
+
+    def test_rangs_distincts_mesurent_les_angles_communs(self):
+        t = np.array([-1.0, 0.0, 1.0])[:, None]
+        ligne = t * np.array([1.0, 0.0, 0.0])
+        plan = np.array([[1., 0., 0.], [-1., 0., 0.], [0., 1., 0.], [0., -1., 0.]])
+        assert principal_angle(ligne, plan) == pytest.approx(0.0, abs=1e-6)
+        assert principal_angle(plan, ligne) == pytest.approx(0.0, abs=1e-6)
+
+    def test_angle_indefini_pour_nuage_constant(self):
+        with pytest.raises(ValueError, match="aucune direction"):
+            principal_angle(np.zeros((3, 3)), np.eye(3))
+        # La moyenne de sept valeurs 0.1 n'est pas exactement 0.1 en flottants.
+        with pytest.raises(ValueError, match="aucune direction"):
+            principal_angle(np.full((7, 3), 0.1), np.eye(3))
+        with pytest.raises(ValueError, match="positif"):
+            principal_angle(np.eye(3), np.eye(3), dim=0)
 
     def test_le_balayage_emporte_la_reponse(self):
         """Sans bruit, la distance cosinus au point de depart croit
