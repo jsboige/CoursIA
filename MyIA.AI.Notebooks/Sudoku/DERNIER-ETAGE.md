@@ -45,6 +45,32 @@ La table complète, grille par grille, est générée par
 `python scripts/last_layer.py --write <fichier>` (temps par grille de
 0,2 à 2,3 s pour les quatre bornes réunies).
 
+## Deuxième essai : les maillons groupés
+
+`GroupedAicSolver` généralise les liens forts, à borne de parcours
+égale : la clique forte d'une cellule vaut pour tout nombre de
+candidats (et non seulement pour les cellules à deux candidats) et la
+clique forte d'une valeur dans une unité vaut aussi pour trois
+positions (et non seulement deux) — un ensemble de trois cases qui
+confine une valeur est « presque verrouillé ». Le balayage
+`python scripts/last_layer.py --grouped` rejoue les 34 grilles aux
+mêmes bornes.
+
+| Borne | Résolues (groupé) | Temps total (34 grilles) |
+|---|---:|---:|
+| 9 liens | 9/34 | 8,6 s |
+| 11 liens | 9/34 | 8,7 s |
+| 13 liens | 9/34 | 8,4 s |
+| 15 liens | 9/34 | 8,7 s |
+
+Les neuf grilles résolues sont les mêmes aux quatre bornes : ce sont
+toutes des grilles de `Sudoku_top95.txt`. Le regroupement débloque ;
+l'allongement, une fois le regroupement en place, ne débloque plus
+rien de nouveau. Le seuil de confirmation (30/34) n'est toujours pas
+atteint : restent 25 grilles, dont les 7 premières du résidu
+(`Sudoku_gen_difficile.txt`, `Sudoku_hardest.txt`) ne tombent ni à
+borne allongée ni groupée.
+
 ## Lecture
 
 Allonger la borne de la recherche actuelle ne débloque aucune des 34
@@ -65,7 +91,8 @@ complète du 8 janvier.
 
 ## Suite du chantier 2
 
-- Chaînes à nœuds groupés et à nœuds presque verrouillés.
+- Chaînes à nœuds groupés et à nœuds presque verrouillés. (Mesuré :
+  9/34 dès 9 liens ; voir ci-dessus.)
 - Un puis deux niveaux d'emboîtement.
 - Table complète et figure le 8 janvier ; synthèse des cinq chantiers
   le 10 janvier.

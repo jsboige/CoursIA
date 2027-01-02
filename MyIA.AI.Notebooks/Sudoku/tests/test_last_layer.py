@@ -7,6 +7,8 @@ Invariants de definition, jamais de valeurs attendues du balayage :
      programme).
   2. La borne mord : a 15 liens, des chaines plus longues qu'a 9 liens
      apparaissent sur les grilles residuelles.
+  3. Les maillons groupes debloquent : a 9 liens, ``GroupedAicSolver``
+     resout une grille residuelle que la borne seule laisse bloquee.
 """
 
 from __future__ import annotations
@@ -22,7 +24,7 @@ for _p in (str(_SUDOKU), str(_SUDOKU / "scripts")):
 
 from inference_trace import InferenceSolver  # noqa: E402
 from frontier_report import residual  # noqa: E402
-from last_layer import AicBoundedSolver  # noqa: E402
+from last_layer import AicBoundedSolver, GroupedAicSolver  # noqa: E402
 
 
 def _chain_lengths(solver) -> list:
@@ -53,3 +55,14 @@ def test_bound_fifteen_reaches_longer_chains():
     at_fifteen = max((_chain_lengths(AicBoundedSolver(puzzle, aic_max_links=15))
                       for _corpus, puzzle in left[:5]), default=[])
     assert max(at_fifteen) > max(at_nine)
+
+
+def test_grouped_nodes_unlock_a_residual_grid_at_nine_links():
+    left, _total = residual()
+    _corpus, puzzle = left[7]
+    bounded = AicBoundedSolver(puzzle, aic_max_links=9)
+    bounded.solve()
+    assert not bounded.is_solved()
+    grouped = GroupedAicSolver(puzzle, aic_max_links=9)
+    grouped.solve()
+    assert grouped.is_solved()

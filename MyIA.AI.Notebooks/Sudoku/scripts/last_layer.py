@@ -110,6 +110,97 @@ class AicBoundedSolver(InferenceSolver):
         return None
 
 
+class GroupedAicSolver(AicBoundedSolver):
+    """``AicBoundedSolver`` dont un maillon peut etre un groupe.
+
+    Deux generalisations des liens forts, a borne de parcours egale :
+
+    * **maillon-groupe de cases** : la clique forte d'une cellule vaut
+      pour tout nombre de candidats, pas seulement pour les cellules a
+      deux candidats (la regle ``aic`` d'origine ne relie que les
+      cellules bivaleurs) ;
+    * **ensemble presque verrouille** : la clique forte d'une valeur
+      dans une unite vaut aussi pour trois positions, pas seulement
+      deux (un ensemble de trois cases qui confine une valeur est
+      « presque verrouille » : la regle ``aic`` d'origine n'en relie
+      que les paires).
+    """
+
+    def _aic(self) -> Optional[Step]:  # noqa: C901 - copie de la construction
+        Node = Tuple[int, int, int]
+        nodes: Set[Node] = {(r, c, v) for r in range(9) for c in range(9)
+                            if not self.grid[r][c] for v in self.cands[r][c]}
+        strong: Dict[Node, Set[Node]] = {node: set() for node in nodes}
+        weak: Dict[Node, Set[Node]] = {node: set() for node in nodes}
+
+        def connect(graph: Dict[Node, Set[Node]], a: Node, b: Node) -> None:
+            graph[a].add(b)
+            graph[b].add(a)
+
+        def clique(graph: Dict[Node, Set[Node]], members: Sequence[Node]) -> None:
+            for i, a in enumerate(members):
+                for b in members[i + 1:]:
+                    connect(graph, a, b)
+
+        def incompatible(a: Node, b: Node) -> bool:
+            return (a[:2] == b[:2] and a[2] != b[2]) or (
+                a[2] == b[2] and a[:2] != b[:2]
+                and b[:2] in _peers(*a[:2]))
+
+        for node in nodes:
+            r, c, value = node
+            weak[node].update((r, c, v) for v in self.cands[r][c] if v != value)
+            weak[node].update((pr, pc, value) for pr, pc in _peers(r, c)
+                              if (pr, pc, value) in nodes)
+        for r in range(9):
+            for c in range(9):
+                if self.grid[r][c]:
+                    continue
+                values = sorted(self.cands[r][c])
+                if len(values) >= 2:
+                    clique(strong, [(r, c, v) for v in values])
+        for _, unit in self._all_units():
+            for value in range(1, 10):
+                positions = [(r, c, value) for r, c in unit
+                             if (r, c, value) in nodes]
+                if len(positions) in (2, 3):
+                    clique(strong, positions)
+
+        max_nodes = self.aic_max_links + 1
+        for start in sorted(nodes):
+            queue = [(start, True, [start])]
+            visited = {(start, True)}
+            for current, want_strong, path in queue:
+                if len(path) > max_nodes:
+                    continue
+                for neighbor in sorted(strong[current] if want_strong else weak[current]):
+                    state = (neighbor, not want_strong)
+                    if neighbor in path or state in visited:
+                        continue
+                    new_path = path + [neighbor]
+                    visited.add(state)
+                    if want_strong and len(new_path) >= 4:
+                        for target in sorted(nodes - set(new_path)):
+                            if incompatible(target, start) and incompatible(target, neighbor):
+                                r, c, value = target
+                                self.cands[r][c].remove(value)
+                                return Step(0, "aic", f"chaine groupee {new_path}",
+                                            eliminations=[target],
+                                            grid_after=grid_to_string(self.grid))
+                    queue.append((neighbor, not want_strong, new_path))
+        return None
+
+
+def measure_grouped(puzzle: str, max_links: int) -> Tuple[bool, int, int, float]:
+    """Rejoue une grille avec les maillons groupes ; meme contrat que ``measure``."""
+    solver = GroupedAicSolver(puzzle, aic_max_links=max_links)
+    started = time.perf_counter()
+    trace = solver.solve()
+    seconds = time.perf_counter() - started
+    aic_steps = sum(1 for step in trace.steps if step.rule == "aic")
+    return solver.is_solved(), len(trace.steps), aic_steps, seconds
+
+
 class Measurement(NamedTuple):
     corpus: str
     puzzle: str
@@ -137,6 +228,18 @@ def sweep(corpus_dir: Path, max_links: Sequence[int] = SWEEP) -> List[Measuremen
     for corpus, puzzle in left:
         for links in max_links:
             solved, steps, aic_steps, seconds = measure(puzzle, links)
+            results.append(Measurement(corpus, puzzle, links, solved, steps,
+                                       aic_steps, seconds))
+    return results
+
+
+def sweep_grouped(corpus_dir: Path, max_links: Sequence[int] = SWEEP) -> List[Measurement]:
+    """Balaye les grilles residuelles avec les maillons groupes."""
+    left, _total = residual(corpus_dir)
+    results: List[Measurement] = []
+    for corpus, puzzle in left:
+        for links in max_links:
+            solved, steps, aic_steps, seconds = measure_grouped(puzzle, links)
             results.append(Measurement(corpus, puzzle, links, solved, steps,
                                        aic_steps, seconds))
     return results
@@ -177,8 +280,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                         help="sortie JSON au lieu de la table markdown")
     parser.add_argument("--write", type=Path, default=None,
                         help="ecrit la table dans ce fichier markdown")
+    parser.add_argument("--grouped", action="store_true",
+                        help="maillons groupes / presque verrouilles "
+                             "(GroupedAicSolver) au lieu de la borne seule")
     args = parser.parse_args(argv)
-    results = sweep(args.corpus_dir)
+    results = sweep_grouped(args.corpus_dir) if args.grouped else sweep(args.corpus_dir)
     if args.json:
         print(json.dumps([row._asdict() for row in results], indent=1,
                          ensure_ascii=False))
