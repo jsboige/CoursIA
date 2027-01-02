@@ -2,9 +2,11 @@
   family: GenAI/Texte
   python: MyIA.AI.Notebooks/GenAI/Texte/Texte-10h-Roofline_Memory_Bandwidth-Python.ipynb
   csharp: MyIA.AI.Notebooks/GenAI/Texte/Texte-10h-Roofline_Memory_Bandwidth-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GenAI/Texte/Texte-10h-Roofline_Memory_Bandwidth-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
-  bridge_verdict_reason: 'NumPy exécute les noyaux CPU sum et matmul ; TorchSharp-cpu 0.107.0 invoque réellement libtorch CPU 2.10 pour les mêmes opérations. La couche roofline est un modèle analytique des deux côtés.'
+  bridge_verdict_reason: "NumPy exécute les noyaux CPU sum et matmul ; TorchSharp-cpu 0.107.0 invoque réellement libtorch CPU 2.10 pour les mêmes opérations. La couche roofline est un modèle analytique des côtés Python et C#. Côté Rust (evcxr) : crates ndarray, rand."
   known_differences:
   - 'NumPy et TorchSharp utilisent des générateurs et noyaux distincts ; les mesures et crêtes sont propres à chaque exécution.'
   - 'La visualisation Matplotlib Python est rendue en SVG statique côté C#.'
+  - "2027-01-02 (myia-ai-01:vllm, harnais nb_coder) : côté Rust ajouté, Texte-10h-Roofline_Memory_Bandwidth-Rust.ipynb, 24 cellules dont 8 de code, toutes exécutées sous evcxr sans erreur. figures : matplotlib côté Python, SVG écrit à la main côté Rust (cellules 5, 13, 18). bibliothèques Python remplacées par un calcul en bibliothèque standard Rust : matplotlib, numpy. conformité : 9 mesure(s) dans rust_conformance.d/texte-10h-roofline-memory-bandwidth.yaml. écarts et cellules non mesurées : c2: ligne d'environnement (versions) en tête, non mesurée (1 côté Python, 0 côté Rust) ; c2_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#36645, Tolerances, cellule 2) : invariants du carnet Rust : seules les lignes de résultat sont reprises ; c5: figure côté Python, 0 ligne(s) de son texte mesurée(s), 1 absente(s) ou différente(s) côté Rust : « Point de crete i* = 16.4 FLOP/octet » ; c13: figure côté Python, 0 ligne(s) de son texte mesurée(s), 10 absente(s) ou différente(s) côté Rust : « Premier batch testé atteignant la crête : 64 » ; c18: figure côté Python, 0 ligne(s) de son texte mesurée(s), 8 absente(s) ou différente(s) côté Rust : « k=1: intensité approximative=0.500, projection=3.647 GFLOP/s (mémoire) » ; c8_text : valeur non comparée, déclarée par la spec (#36645, Tolerances, cellule 8) : forme seulement -- 5 morceaux mesurés"
